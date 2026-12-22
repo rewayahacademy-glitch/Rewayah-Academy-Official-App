@@ -1,0 +1,162 @@
+{
+ "video": "V24",
+ "titre": "J'arrête",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l4",
+   "a": "l5",
+   "source": "c94_5"
+  },
+  {
+   "type": "citation",
+   "de": "l7",
+   "a": "l8",
+   "source": "c94_6"
+  },
+  {
+   "type": "mot",
+   "de": "l9",
+   "a": "l10",
+   "lignes": [
+    {
+     "t": "après",
+     "q": "l9:après",
+     "jeu": "barre"
+    },
+    {
+     "t": "à côté",
+     "q": "l9:côté",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l11",
+   "etapes": [
+    {
+     "v": 2,
+     "l": "lettres hier",
+     "q": "l11:deux"
+    },
+    {
+     "v": 5,
+     "l": "lettres aujourd'hui",
+     "q": "l11:cinq"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "J'arrête. Je n'y arriverai jamais.",
+   "en": "I'm giving up. I'll never manage.",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Attends. Avant, écoute un verset. Un tout petit.",
+   "en": "Wait. First, listen to a verse. A tiny one.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Vas-y…",
+   "en": "Go on…",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "À côté de la difficulté est, certes, une facilité.",
+   "en": "Surely, with hardship comes ease.",
+   "s": "grave"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "C'est beau. Mais moi, je…",
+   "en": "That's beautiful. But I…",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Attends ! Et le verset d'après ?",
+   "en": "Wait! And the next verse?",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "À côté de la difficulté est, certes, une facilité.",
+   "en": "Surely, with hardship comes ease.",
+   "s": "grave"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Deux fois, ma sœur. Allah le dit deux fois !",
+   "en": "Twice, sister. Allah says it twice!",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et « à côté ». Pas « après ».",
+   "dit": "Et à côté. Pas après.",
+   "en": "And \"with\". Not \"after\".",
+   "s": "surpris"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "À côté ! Elle est déjà là. Cherche-la.",
+   "en": "With! It's already there. Look for it.",
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Hier, je connaissais deux lettres. Aujourd'hui, cinq…",
+   "en": "Yesterday I knew two letters. Today, five…",
+   "s": "reflexion cinq:surpris"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "La voilà, ta facilité !",
+   "en": "There it is, your ease!",
+   "s": "enthousiaste",
+   "g": "ouvertes"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Envoyez cette vidéo à quelqu'un qui est sur le point d'abandonner.",
+   "en": "Send this to someone who's about to give up.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l14",
+   "qui": "b",
+   "texte": "Et pour avancer à plusieurs, on est là : rewayahacademy.com.",
+   "dit": "Et pour avancer à plusieurs, on est là : Rewayah academy point com.",
+   "en": "And to keep going together, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "« J'arrête. Je n'y arriverai jamais. » Avant d'arrêter, écoutez ce verset. Allah le dit deux fois.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

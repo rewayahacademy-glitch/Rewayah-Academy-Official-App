@@ -28,6 +28,8 @@ import { M10, V10 } from "./pubs/serie/V10";
 import { M06D, V06D } from "./pubs/serie2/V06D";
 import { M06S, V06S } from "./pubs/serie2/V06S";
 import { M11, V11 } from "./pubs/serie2/V11";
+import { Auto, moteurAuto } from "./pubs/serie2/Auto";
+import { AUTOS } from "./pubs/serie2/autos";
 import { ApercuDuo } from "./pubs/serie2/ApercuDuo";
 import { ApercuInscription } from "./pubs/serie2/ApercuInscription";
 import { FilmPresentateurs, PlanchePresentateurs } from "./pubs/serie2/ApercuPresentateurs";
@@ -54,6 +56,10 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V10" component={V10} durationInFrames={M10.images} {...format} />
     <Composition id="V06S" component={V06S} durationInFrames={M06S.images} {...format} />
     <Composition id="V11" component={V11} durationInFrames={M11.images} {...format} />
+    {/* Les vidéos décrites dans un seul fichier (textes/<nom>.json) : identifiant « S-<nom> ». */}
+    <Folder name="Serie">
+      {Object.keys(AUTOS).map((n) => <Composition key={n} id={`S-${n}`} component={Auto} defaultProps={{ nom: n }} durationInFrames={moteurAuto(n).images} {...format} />)}
+    </Folder>
     <Composition id="V06D" component={V06D} defaultProps={{ dossier: "v06d" }} durationInFrames={M06D.images} {...format} />
     <Composition id="QueVoitUnParent" component={QueVoitUnParent} durationInFrames={DUREE_QUE_VOIT_UN_PARENT} {...format} />
     <Composition id="LaTable" component={LaTable} durationInFrames={DUREE_LA_TABLE} {...format} />

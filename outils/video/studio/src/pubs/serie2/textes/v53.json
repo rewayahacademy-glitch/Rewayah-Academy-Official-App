@@ -1,0 +1,132 @@
+{
+ "video": "V53",
+ "titre": "Six heures de route",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "route",
+   "de": "l2",
+   "a": "l4",
+   "legende": "de route, chaque semaine",
+   "q": [
+    "l2:heure:0",
+    "l2:heure:1",
+    "l3:Trois",
+    "l4:Six"
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l9",
+   "titre": "La classe vient chez vous",
+   "qTitre": "l9:classe",
+   "pieces": [
+    {
+     "f": "maison",
+     "x": 300,
+     "k": 0.95
+    },
+    {
+     "f": "ordinateur",
+     "x": 760,
+     "k": 1.0,
+     "q": "l9:direct"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Le cours de Coran est à une heure de route. Faites le calcul.",
+   "en": "The Quran class is an hour's drive away. Do the maths.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Une heure pour aller, une heure pour rentrer…",
+   "en": "An hour there, an hour back…",
+   "s": "reflexion"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Trois fois par semaine.",
+   "en": "Three times a week.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Six heures de voiture !",
+   "en": "Six hours in the car!",
+   "s": "surpris"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Et le petit frère, à l'arrière ?",
+   "en": "And the little brother in the back?",
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Il pleure. Ou il dort. Ou les deux !",
+   "en": "He's crying. Or sleeping. Or both!",
+   "s": "rire"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "S'il y a un bon enseignant près de chez vous, allez-y. Rien ne remplace sa présence.",
+   "en": "If there's a good teacher near you, go. Nothing replaces being there in person.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Et s'il n'y en a pas ?",
+   "en": "And if there isn't one?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Alors, c'est la classe qui vient chez toi. En direct, à trois, quatre ou cinq enfants.",
+   "en": "Then the class comes to you. Live, with three, four or five children.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Et avec les six heures, je fais quoi ?",
+   "en": "And what do I do with those six hours?",
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Tu lui fais réciter sa leçon… et tu joues avec lui !",
+   "en": "You have him recite his lesson… and you play with him!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Vous vivez loin de tout ? La troisième promotion commence chez vous : rewayahacademy.com.",
+   "dit": "Vous vivez loin de tout ? La troisième promotion commence chez vous : Rewayah academy point com.",
+   "en": "Do you live far from everything? Our third intake starts at your place: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur",
+   "ge": "ouvertes"
+  }
+ ],
+ "legende": "Une heure de route pour un cours de Coran. Faites le calcul de la semaine.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

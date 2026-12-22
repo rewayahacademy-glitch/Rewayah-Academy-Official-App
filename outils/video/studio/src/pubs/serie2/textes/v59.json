@@ -1,0 +1,138 @@
+{
+ "video": "V59",
+ "titre": "En trois mois !",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l3",
+   "a": "l5",
+   "lignes": [
+    {
+     "t": "En 3 mois !",
+     "q": "l3:certains",
+     "jeu": "barre",
+     "qJeu": "l5:date"
+    },
+    {
+     "t": "Il ne t'a jamais",
+     "q": "l3:jamais"
+    },
+    {
+     "t": "entendue",
+     "q": "l3:entendue",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "liste",
+   "de": "l7",
+   "a": "l8",
+   "titre": "Ce qu'on promet",
+   "items": [
+    {
+     "t": "3 séances par semaine",
+     "q": "l7:Trois"
+    },
+    {
+     "t": "Le même enseignant",
+     "q": "l7:même"
+    },
+    {
+     "t": "La vérité",
+     "s": "après chaque séance",
+     "q": "l7:vérité"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "« Lisez le Coran en trois mois ! » Vous l'avez déjà vue, cette publicité ?",
+   "dit": "Lisez le Coran en trois mois ! Vous l'avez déjà vue, cette publicité ?",
+   "en": "\"Read the Quran in three months!\" Ever seen that ad?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Dix fois par jour ! Et ça marche ?",
+   "en": "Ten times a day! Does it work?",
+   "s": "amuse"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Pour certains, peut-être. Mais il ne t'a jamais entendue !",
+   "en": "For some, maybe. But he's never heard you!",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "C'est vrai. Il ne connaît même pas mon prénom.",
+   "en": "True. He doesn't even know my name.",
+   "s": "reflexion"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Celui qui te promet une date avant de t'écouter… te vend une date.",
+   "en": "Anyone who promises you a date before hearing you… is selling you a date.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Oh, celle-là, je la note ! Et toi, tu promets quoi ?",
+   "en": "Oh, I'm writing that one down! And what do you promise?",
+   "s": "surpris toi:invite"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Trois séances par semaine. Le même enseignant. Et la vérité, après chaque séance.",
+   "en": "Three sessions a week. The same teacher. And the truth, after every session.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Même si la vérité, c'est : tu n'as pas travaillé ?",
+   "en": "Even if the truth is: you didn't do the work?",
+   "s": "gene"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Surtout celle-là !",
+   "en": "Especially that one!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Devant la prochaine publicité, demandez : et vous m'avez écouté, avant ?",
+   "en": "When you see the next ad, ask: did you listen to me first?",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Et pour qu'on vous écoute d'abord, on est là : rewayahacademy.com.",
+   "dit": "Et pour qu'on vous écoute d'abord, on est là : Rewayah academy point com.",
+   "en": "And to be listened to first, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "« Lisez le Coran en trois mois ! » Avant de cliquer, posez cette question.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

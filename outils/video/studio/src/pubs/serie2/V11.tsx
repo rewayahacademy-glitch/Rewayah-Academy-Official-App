@@ -64,6 +64,6 @@ const SANS_ECRAN = new Set(["k1", "k2", "k8", "k10", "k11", "k14", "k15"]);
 /** La fin officielle commence quand il dit l'adresse. */
 const FIN_APRES = q("k15", "rewayahacademy.com") - 0.12 - (M11.DEBUT.k15 - 0.1);
 export const V11: React.FC = () => (
-  <Video2 m={M11} dossier="v11" jeux={JEUX} plans={PLANS} sons={sons} finApres={FIN_APRES}
+  <Video2 m={M11} dossier="v11" jeux={JEUX} plans={PLANS} sons={sons} finApres={FIN_APRES} promo
     mention={(id) => (SANS_ECRAN.has(id) ? "Personnages dessinés · voix de synthèse" : "Écrans de démonstration · prénom fictif · voix de synthèse")} />
 );

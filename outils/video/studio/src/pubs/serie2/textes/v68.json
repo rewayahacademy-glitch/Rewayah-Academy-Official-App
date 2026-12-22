@@ -1,0 +1,128 @@
+{
+ "video": "V68",
+ "titre": "Toujours la même sourate",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commenter",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l5",
+   "a": "l6",
+   "etapes": [
+    {
+     "v": 17,
+     "l": "petites sourates",
+     "q": "l5:Dix-sept"
+    },
+    {
+     "v": 105,
+     "l": "versets",
+     "q": "l5:Cent"
+    }
+   ]
+  },
+  {
+   "type": "mois",
+   "de": "l7",
+   "a": "l8",
+   "n": 105,
+   "titre": "Un verset par jour",
+   "q": "l7:verset",
+   "qFin": "l8:fin"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Après la Fatiha, vous récitez toujours la même sourate ?",
+   "en": "After Al-Fatiha, do you always recite the same surah?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "La plus courte. Toujours la plus courte !",
+   "en": "The shortest one. Always the shortest one!",
+   "s": "gene"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Et il y en a seize autres qui t'attendent.",
+   "en": "And there are sixteen others waiting for you.",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Seize ? Ça fait combien de versets, tout ça ?",
+   "en": "Sixteen? How many verses is that?",
+   "s": "surpris"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Dix-sept petites sourates. Cent cinq versets.",
+   "en": "Seventeen short surahs. One hundred and five verses.",
+   "s": "sourire"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "C'est tout ?",
+   "en": "That's all?",
+   "s": "surpris"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "C'est tout. Un verset par jour : cent cinq jours.",
+   "en": "That's all. One verse a day: a hundred and five days.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Un seul verset ? Même moi, j'ai le temps !",
+   "en": "Just one verse? Even I have time for that!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et chaque verset appris, tu le récites dans ta prière, le jour même.",
+   "en": "And every verse you learn, you recite in your prayer that same day.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Comme ça, il ne s'en va plus.",
+   "en": "That way, it never leaves.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Quelle sera votre prochaine sourate ? Écrivez-la en commentaire.",
+   "en": "What will your next surah be? Write it in the comments.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour qu'on vous écoute, verset après verset, on est là : rewayahacademy.com.",
+   "dit": "Et pour qu'on vous écoute, verset après verset, on est là : Rewayah academy point com.",
+   "en": "And to be heard, verse after verse, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Toujours la même sourate après la Fatiha ? Il y en a seize autres qui vous attendent. Laquelle sera la prochaine ?\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

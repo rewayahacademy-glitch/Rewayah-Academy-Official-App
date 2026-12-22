@@ -1,0 +1,141 @@
+{
+ "video": "V65",
+ "titre": "Ne dites rien",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "silence",
+   "de": "l3",
+   "n": 3,
+   "pas": 0.75,
+   "titre": "Chut…",
+   "q": "l3:fin"
+  },
+  {
+   "type": "liste",
+   "de": "l7",
+   "a": "l10",
+   "titre": "Avant de corriger",
+   "items": [
+    {
+     "t": "Trois secondes",
+     "s": "de silence",
+     "q": "l7:Donne-lui"
+    },
+    {
+     "t": "Un son",
+     "s": "le premier du mot",
+     "q": "l7:son"
+    },
+    {
+     "t": "Le mot",
+     "s": "et il le répète",
+     "q": "l9:dis"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Il se trompe en récitant. Ne dites rien.",
+   "en": "He makes a mistake while reciting. Don't say anything.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Rien ? Mais il faut le corriger !",
+   "en": "Nothing? But he needs correcting!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Compte d'abord jusqu'à trois. Dans ta tête.",
+   "en": "First count to three. In your head.",
+   "s": "sourire",
+   "apres": 2.5
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Oh… Il s'est corrigé tout seul !",
+   "en": "Oh… He corrected himself!",
+   "s": "surpris"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Souvent, il lui manquait juste un peu de temps.",
+   "en": "Often, all he needed was a little time.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Et s'il ne trouve pas ?",
+   "en": "And if he can't find it?",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Donne-lui le premier son du mot. Pas le mot.",
+   "en": "Give him the first sound of the word. Not the word.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Et s'il ne trouve toujours pas ?",
+   "en": "And if he still can't?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Là, tu le dis. Et il le répète.",
+   "en": "Then you say it. And he repeats it.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Trois secondes, un son, un mot. C'est tout simple !",
+   "en": "Three seconds, one sound, one word. So simple!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "L'erreur qu'il corrige lui-même, il s'en souvient.",
+   "en": "A mistake he fixes himself, he remembers.",
+   "s": "tendre",
+   "g": "index"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Enregistrez ces trois étapes pour ce soir.",
+   "en": "Save these three steps for tonight.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "Et pour une classe qui lui laisse le temps, on est là : rewayahacademy.com.",
+   "dit": "Et pour une classe qui lui laisse le temps, on est là : Rewayah academy point com.",
+   "en": "And for a class that gives him time, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Il se trompe en récitant ? Ne dites rien. Comptez jusqu'à trois, et regardez.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

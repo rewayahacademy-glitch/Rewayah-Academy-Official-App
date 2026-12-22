@@ -1,0 +1,146 @@
+{
+ "video": "V30",
+ "titre": "Sans te presser",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l3",
+   "a": "l4",
+   "source": "c75_16",
+   "q": "l3:remue",
+   "qFin": "l3:fin"
+  },
+  {
+   "type": "citation",
+   "de": "l5",
+   "source": "c75_18",
+   "q": "l5:quand"
+  },
+  {
+   "type": "chemin",
+   "de": "l11",
+   "etapes": [
+    {
+     "t": "Écouter",
+     "q": "l11:écoutez"
+    },
+    {
+     "t": "Écouter",
+     "q": "l11:verset"
+    },
+    {
+     "t": "Écouter",
+     "q": "l11:trois"
+    },
+    {
+     "t": "Réciter",
+     "q": "l11:dites-le"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Vous voulez retenir vite ? Le Prophète ﷺ aussi le voulait.",
+   "dit": "Vous voulez retenir vite ? Le Prophète, paix et salut sur lui, aussi le voulait.",
+   "en": "You want to memorise fast? The Prophet ﷺ wanted that too.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Lui aussi ?",
+   "en": "He did?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Et Allah lui a dit : ne remue pas ta langue pour hâter sa récitation.",
+   "en": "And Allah told him: do not move your tongue to hurry its recitation.",
+   "s": "grave"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Ne pas se presser…",
+   "en": "Don't rush…",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Et juste après : quand donc Nous le récitons, suis sa récitation.",
+   "en": "And right after: so when We recite it, follow its recitation.",
+   "s": "grave"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "D'abord écouter. Ensuite, suivre.",
+   "en": "First listen. Then follow.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "C'est comme ça que le Coran s'apprend, depuis le premier jour.",
+   "en": "That's how the Quran has been learned since the very first day.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Et moi qui voulais finir ma sourate en une soirée !",
+   "en": "And there I was, trying to finish my surah in one evening!",
+   "s": "gene"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Pourquoi, tu as un train à prendre ?",
+   "en": "Why, do you have a train to catch?",
+   "s": "amuse"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Non !",
+   "en": "No!",
+   "s": "rire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Ce soir : écoutez un verset trois fois. Et seulement après, dites-le.",
+   "en": "Tonight: listen to one verse three times. And only then, say it.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Enregistrez la vidéo, pour les jours où vous êtes pressé.",
+   "en": "Save this video for the days you're in a hurry.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "Et pour avancer à votre pas, on est là : rewayahacademy.com.",
+   "dit": "Et pour avancer à votre pas, on est là : Rewayah academy point com.",
+   "en": "And to move forward at your own pace, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Vous voulez retenir vite ? Voici ce qu'Allah a répondu. Ce soir : écoutez trois fois, puis seulement, dites-le.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

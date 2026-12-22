@@ -1,0 +1,134 @@
+{
+ "video": "V52",
+ "titre": "Et si je paie pour rien ?",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.4,
+ "images": [
+  {
+   "type": "liste",
+   "de": "l4",
+   "a": "l8",
+   "titre": "Dit d'avance",
+   "items": [
+    {
+     "t": "Le premier mois",
+     "s": "se paie avec la demande",
+     "q": "l4:premier"
+    },
+    {
+     "t": "La classe n'ouvre pas ?",
+     "s": "on vous rend le mois entier",
+     "q": "l8:rend"
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l10",
+   "a": "l11",
+   "titre": "Ça ne vous convient pas ?",
+   "etapes": [
+    {
+     "v": 14,
+     "l": "jours pour arrêter",
+     "q": "l10:quatorze"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Et si je paie, et qu'il ne se passe rien ? »",
+   "dit": "Et si je paie, et qu'il ne se passe rien ?",
+   "en": "\"What if I pay, and nothing happens?\"",
+   "s": "interroge"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "C'est la bonne question. Il faut la poser partout.",
+   "en": "That's the right question. Ask it everywhere.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Alors, je te la pose à toi !",
+   "en": "Then I'm asking you!",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Tu paies le premier mois avec ta demande.",
+   "en": "You pay the first month with your request.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Avant même que la classe ouvre ?",
+   "en": "Before the class even opens?",
+   "s": "surpris"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Oui. Et je préfère te le dire maintenant.",
+   "en": "Yes. And I'd rather tell you now.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et si elle n'ouvre pas ?",
+   "en": "And if it doesn't open?",
+   "s": "interroge"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "On te rend tout. Le mois entier.",
+   "en": "We give it all back. The whole month.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et si elle ouvre, et que ça ne nous convient pas ?",
+   "en": "And if it opens, and it doesn't suit us?",
+   "s": "invite"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Tu as quatorze jours pour arrêter. On te rembourse, moins les séances suivies.",
+   "en": "You have fourteen days to stop. We refund you, minus the sessions you attended.",
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Ça, c'est clair. Et ça fait du bien !",
+   "en": "Now that's clear. And it feels good!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "C'est déjà notre troisième promotion. Vos questions, sur WhatsApp. Les inscriptions, ici : rewayahacademy.com.",
+   "dit": "C'est déjà notre troisième promotion. Vos questions, sur WhatsApp. Les inscriptions, ici : Rewayah academy point com.",
+   "en": "This is already our third intake. Questions: WhatsApp. Enrolment: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "inscriptions:ouvertes",
+   "ge": "inscriptions:coeur"
+  }
+ ],
+ "legende": "« Et si je paie, et qu'il ne se passe rien ? » La bonne question. Notre réponse, sans détour.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

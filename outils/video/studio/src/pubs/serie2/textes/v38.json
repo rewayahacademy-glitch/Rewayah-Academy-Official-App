@@ -1,0 +1,140 @@
+{
+ "video": "V38",
+ "titre": "Elles se donnent la main",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "lettre",
+   "de": "l3",
+   "a": "l10",
+   "etapes": [
+    {
+     "ar": "ع",
+     "n": "Toute seule",
+     "q": "l3:celle-ci"
+    },
+    {
+     "ar": "عـ",
+     "n": "Au début : une main tendue",
+     "q": "l5:tend"
+    },
+    {
+     "ar": "ـعـ",
+     "n": "Au milieu : les deux mains",
+     "q": "l7:donne"
+    },
+    {
+     "ar": "ـع",
+     "n": "À la fin : elle se repose",
+     "q": "l9:repose"
+    },
+    {
+     "ar": "ع عـ ـعـ ـع",
+     "l": "une seule lettre",
+     "q": "l10:lettre"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Vingt-huit lettres. Alors pourquoi avez-vous l'impression d'en voir cent ?",
+   "en": "Twenty-eight letters. So why does it feel like you're seeing a hundred?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "C'est exactement ce que je me demandais !",
+   "en": "That's exactly what I was wondering!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Regarde celle-ci. Toute seule.",
+   "en": "Look at this one. All alone.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "D'accord.",
+   "en": "Okay.",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Au début d'un mot, elle tend la main à la suivante.",
+   "en": "At the start of a word, she holds out a hand to the next one.",
+   "s": "sourire"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Oh, elle a perdu sa queue !",
+   "en": "Oh, she lost her tail!",
+   "s": "amuse"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Au milieu, elle donne les deux mains.",
+   "en": "In the middle, she holds hands on both sides.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Et à la fin ?",
+   "en": "And at the end?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "À la fin, elle se repose.",
+   "en": "At the end, she rests.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Une seule lettre, quatre dessins !",
+   "en": "One letter, four drawings!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Elles se donnent la main, c'est tout. Apprends la lettre, et tu reconnaîtras ses mains.",
+   "en": "They hold hands, that's all. Learn the letter, and you'll recognise its hands.",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Enregistrez la vidéo, pour ne plus vous perdre.",
+   "en": "Save this video, so you never get lost again.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "Et pour les lire une par une, on est là : rewayahacademy.com.",
+   "dit": "Et pour les lire une par une, on est là : Rewayah academy point com.",
+   "en": "And to read them one by one, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Vingt-huit lettres. Alors pourquoi en voit-on cent ? Parce qu'elles se donnent la main. Regardez.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

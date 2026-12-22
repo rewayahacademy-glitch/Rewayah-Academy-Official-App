@@ -1,0 +1,133 @@
+{
+ "video": "V17",
+ "titre": "Comment le faire fuir",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l5",
+   "a": "l6",
+   "source": "facilitez",
+   "q": "l5:facilitez",
+   "qFin": "l6:fin"
+  },
+  {
+   "type": "liste",
+   "de": "l8",
+   "a": "l10",
+   "titre": "Ce soir",
+   "items": [
+    {
+     "t": "Un verset",
+     "s": "pas une page",
+     "q": "l8:verset"
+    },
+    {
+     "t": "Ce qu'il a réussi",
+     "s": "avant l'erreur",
+     "q": "l9:réussi"
+    },
+    {
+     "t": "S'arrêter à temps",
+     "s": "avant qu'il en ait assez",
+     "q": "l10:arrête"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Faire fuir un enfant du Coran ? C'est très simple.",
+   "en": "Want to scare a child away from the Quran? It's very simple.",
+   "s": "amuse"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Simple ? Comment ça ?",
+   "en": "Simple? How so?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Une page d'un coup. Des reproches. Et jamais un mot gentil.",
+   "en": "A whole page at once. Constant criticism. And never a kind word.",
+   "s": "reflexion"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Arrête… On dirait une recette !",
+   "en": "Stop… It sounds like a recipe!",
+   "s": "gene"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et le Prophète ﷺ a donné la recette inverse : facilitez, et ne rendez pas difficile.",
+   "dit": "Et le Prophète, paix et salut sur lui, a donné la recette inverse : facilitez, et ne rendez pas difficile.",
+   "en": "And the Prophet ﷺ gave us the opposite recipe: make things easy, and don't make them hard.",
+   "s": "grave"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Annoncez de bonnes nouvelles, et ne faites pas fuir.",
+   "en": "Bring good news, and don't drive people away.",
+   "s": "grave"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et ce soir, à la maison, ça donne quoi ?",
+   "en": "And tonight, at home, what does that look like?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Un verset, pas une page.",
+   "en": "One verse, not a page.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "D'abord, ce qu'il a réussi.",
+   "en": "First, what he got right.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et on s'arrête avant qu'il en ait assez. Il reviendra demain !",
+   "en": "And you stop before he's had enough. He'll be back tomorrow!",
+   "s": "amuse"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Enregistrez ces trois gestes pour ce soir.",
+   "en": "Save these three steps for tonight.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour une classe où il a envie de revenir, on est là : rewayahacademy.com.",
+   "dit": "Et pour une classe où il a envie de revenir, on est là : Rewayah academy point com.",
+   "en": "And for a class he'll want to come back to, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Trois gestes pour qu'il ait envie de revenir demain. À enregistrer avant la leçon de ce soir.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

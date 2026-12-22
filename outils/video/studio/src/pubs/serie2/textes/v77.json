@@ -1,0 +1,130 @@
+{
+ "video": "V77",
+ "titre": "Cinq places",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.6,
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l1",
+   "etapes": [
+    {
+     "v": 5,
+     "l": "places",
+     "q": "l1:Cinq"
+    }
+   ],
+   "de0": 5
+  },
+  {
+   "type": "mois",
+   "de": "l5",
+   "n": 10,
+   "trou": 9,
+   "titre": "À dix, un enfant se tait",
+   "q": "l5:dix",
+   "qFin": "l5:tait"
+  },
+  {
+   "type": "classe",
+   "de": "l6",
+   "a": "l9",
+   "n": 5,
+   "titre": "À cinq, chacun récite",
+   "q": [
+    "l6:cinq",
+    "l7:Chacun",
+    "l7:récite",
+    "l8:prénoms",
+    "l9:cinq"
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Cinq places. Pas une de plus.",
+   "en": "Five places. Not one more.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Dans toute l'académie ?",
+   "en": "In the whole academy?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Non ! Dans chaque classe d'enfants.",
+   "en": "No! In each children's class.",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Ah, tu m'as fait peur ! Et pourquoi pas dix ?",
+   "en": "Ah, you scared me! And why not ten?",
+   "s": "rire pourquoi:invite"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Parce qu'à dix, il y a toujours un enfant qui se tait. Et personne ne le voit.",
+   "en": "Because in a group of ten, there's always one child who stays quiet. And nobody notices.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Alors qu'à cinq…",
+   "en": "Whereas with five…",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Chacun récite. À chaque séance.",
+   "en": "Everyone recites. In every session.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Et l'enseignant connaît les cinq prénoms !",
+   "en": "And the teacher knows all five names!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Et leurs cinq façons de se tromper !",
+   "en": "And their five ways of making mistakes!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Les inscriptions de la troisième promotion sont ouvertes.",
+   "en": "Enrolment for our third intake is open.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Demandez sa place : rewayahacademy.com.",
+   "dit": "Demandez sa place : Rewayah academy point com.",
+   "en": "Ask for his place: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "Cinq places par classe d'enfants. Pas une de plus. Et voilà pourquoi.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

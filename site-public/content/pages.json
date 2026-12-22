@@ -1951,7 +1951,13 @@
           "id": "limites",
           "title": "Comment nous joindre",
           "paragraphs": [
-            "Nous répondons par e-mail. Il n'y a pas de numéro de téléphone ni de WhatsApp."
+            "Écrivez-nous par e-mail, ou sur WhatsApp au +44 20 4620 6465."
+          ],
+          "links": [
+            {
+              "label": "Écrire sur WhatsApp",
+              "href": "https://wa.me/442046206465"
+            }
           ]
         }
       ],

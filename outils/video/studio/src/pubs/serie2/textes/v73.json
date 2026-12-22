@@ -1,0 +1,120 @@
+{
+ "video": "V73",
+ "titre": "Tu peux m'écouter ?",
+ "forme": "seul",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l2",
+   "a": "l3",
+   "pieces": [
+    {
+     "f": "horloge",
+     "x": 300,
+     "k": 0.85
+    },
+    {
+     "f": "eleve-lit",
+     "x": 760,
+     "k": 0.85,
+     "q": "l3:attend"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l6",
+   "a": "l7",
+   "pieces": [
+    {
+     "f": "un-a-un",
+     "x": 540,
+     "k": 1.25
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Maman, tu peux m'écouter ? »",
+   "dit": "Maman, tu peux m'écouter ?",
+   "en": "\"Mum, can you listen to me?\"",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Vous faites à manger. Vous dites : deux minutes.",
+   "en": "You're cooking. You say: two minutes.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Il attend, son livre dans les mains.",
+   "en": "He waits, his book in his hands.",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Un jour, il ne demandera plus.",
+   "en": "One day, he'll stop asking.",
+   "s": "touche",
+   "apres": 0.5
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Alors ce soir, éteignez le feu. Asseyez-vous.",
+   "en": "So tonight, turn off the stove. Sit down.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "« Vas-y, mon cœur. Je t'écoute. »",
+   "dit": "Vas-y, mon cœur. Je t'écoute.",
+   "en": "\"Go ahead, sweetheart. I'm listening.\"",
+   "s": "sourire",
+   "g": "coeur"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Une ligne. Il lève les yeux. Et vous lui souriez.",
+   "en": "One line. He looks up. And you smile at him.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Ça prend une minute. Il s'en souviendra toute sa vie.",
+   "en": "It takes one minute. He'll remember it all his life.",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Envoyez cette vidéo à un parent pressé.",
+   "en": "Send this to a parent in a hurry.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Et pour qu'il ait toujours une ligne à vous réciter, on est là : rewayahacademy.com.",
+   "dit": "Et pour qu'il ait toujours une ligne à vous réciter, on est là : Rewayah academy point com.",
+   "en": "And so he always has a line to recite to you, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:coeur"
+  }
+ ],
+ "legende": "« Maman, tu peux m'écouter ? » Un jour, il ne demandera plus. À envoyer à un parent pressé.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

@@ -1,0 +1,139 @@
+{
+ "video": "V26",
+ "titre": "Le berger",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commenter",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l5",
+   "source": "berger",
+   "q": "l5:chacun"
+  },
+  {
+   "type": "mot",
+   "de": "l7",
+   "lignes": [
+    {
+     "t": "Laquelle boite",
+     "q": "l7:boite"
+    },
+    {
+     "t": "Laquelle s'éloigne",
+     "q": "l7:éloigne"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l8",
+   "a": "l9",
+   "g": {
+    "t": "Tout enseigner",
+    "q": "l8:enseigner"
+   },
+   "d": {
+    "t": "Savoir où il en est",
+    "q": "l9:savoir"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l9:savoir"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Quelle est la dernière sourate que votre enfant a apprise ?",
+   "en": "What's the last surah your child learned?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Euh… attends. Non, pas celle-là…",
+   "en": "Er… wait. No, not that one…",
+   "s": "reflexion"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Tu hésites !",
+   "en": "You're hesitating!",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "C'est mon mari qui s'en occupe !",
+   "en": "My husband takes care of that!",
+   "s": "gene"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Le Prophète ﷺ a dit : chacun de vous est un berger, et chacun de vous est responsable de son troupeau.",
+   "dit": "Le Prophète, paix et salut sur lui, a dit : chacun de vous est un berger, et chacun de vous est responsable de son troupeau.",
+   "en": "The Prophet ﷺ said: each of you is a shepherd, and each of you is responsible for his flock.",
+   "s": "grave"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Un berger… Il connaît chacune de ses brebis.",
+   "en": "A shepherd… He knows every one of his sheep.",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Il sait laquelle boite, et laquelle s'éloigne.",
+   "en": "He knows which one is limping, and which one is drifting away.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Donc je n'ai pas besoin de tout lui enseigner moi-même ?",
+   "en": "So I don't have to teach him everything myself?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Non. Mais tu dois savoir où il en est.",
+   "en": "No. But you need to know where he stands.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Ce soir, je lui dis : récite-moi ta dernière sourate.",
+   "en": "Tonight I'll tell him: recite your latest surah for me.",
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Et vous, vous connaissez la réponse ? Écrivez-la en commentaire.",
+   "en": "What about you, do you know the answer? Write it in the comments.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et pour savoir où il en est après chaque séance, on est là : rewayahacademy.com.",
+   "dit": "Et pour savoir où il en est après chaque séance, on est là : Rewayah academy point com.",
+   "en": "And to know where he stands after every session, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:coeur",
+   "ge": "on:ouvertes"
+  }
+ ],
+ "legende": "Quelle est la dernière sourate que votre enfant a apprise ? Répondez en commentaire, sans tricher.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

@@ -1,0 +1,140 @@
+{
+ "video": "V56",
+ "titre": "Trois minutes chacun",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "part",
+   "de": "l2",
+   "a": "l4",
+   "titre": "Une heure, vingt élèves",
+   "etapes": [
+    {
+     "v": 60,
+     "l": "60 minutes de cours",
+     "q": "l2:heure"
+    },
+    {
+     "v": 3,
+     "l": "3 minutes pour lui",
+     "q": "l3:trois"
+    },
+    {
+     "v": 3,
+     "l": "57 minutes à attendre",
+     "q": "l4:Cinquante-sept"
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "de": "l6",
+   "a": "l8",
+   "titre": "Une heure, quatre élèves",
+   "etapes": [
+    {
+     "v": 60,
+     "l": "60 minutes de cours",
+     "q": "l6:heure"
+    },
+    {
+     "v": 15,
+     "l": "15 minutes pour lui",
+     "q": "l7:Quinze"
+    },
+    {
+     "v": 60,
+     "l": "et 45 minutes à écouter",
+     "q": "l8:écoute"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Avant de payer un cours de Coran, posez une question : ils sont combien ?",
+   "en": "Before you pay for a Quran class, ask one question: how many are they?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Fais le calcul. Une heure, vingt élèves.",
+   "en": "Do the maths. One hour, twenty students.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Ça fait… trois minutes chacun !",
+   "en": "That's… three minutes each!",
+   "s": "reflexion trois:surpris"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Trois minutes à réciter. Cinquante-sept à attendre.",
+   "en": "Three minutes reciting. Fifty-seven waiting.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et c'est ça que je paie ?",
+   "en": "And that's what I'm paying for?",
+   "s": "gene"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Maintenant : une heure, quatre élèves.",
+   "en": "Now: one hour, four students.",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Quinze minutes chacun !",
+   "en": "Fifteen minutes each!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Et quand les autres récitent, il écoute. Donc il apprend encore.",
+   "en": "And when the others recite, he listens. So he's still learning.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Chez nous, c'est trois à cinq enfants. Pas plus.",
+   "en": "With us, it's three to five children. No more.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Enregistrez ce calcul. Il marche partout, pas seulement chez nous.",
+   "en": "Save this maths. It works anywhere, not just with us.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et pour une place dans la troisième promotion : rewayahacademy.com.",
+   "dit": "Et pour une place dans la troisième promotion : Rewayah academy point com.",
+   "en": "And for a place in our third intake: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur",
+   "ge": "ouvertes"
+  }
+ ],
+ "legende": "Avant de payer un cours de Coran, posez cette question : ils sont combien ? Le calcul fait mal.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

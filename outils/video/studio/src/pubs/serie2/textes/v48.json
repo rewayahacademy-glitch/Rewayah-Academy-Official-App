@@ -1,0 +1,149 @@
+{
+ "video": "V48",
+ "titre": "Huit, douze, seize ans",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "liste",
+   "de": "l4",
+   "titre": "Chacun sa classe",
+   "items": [
+    {
+     "t": "6 à 9 ans",
+     "q": "l4:chacun"
+    },
+    {
+     "t": "10 à 13 ans",
+     "q": "l4:classe"
+    },
+    {
+     "t": "14 à 17 ans",
+     "q": "l4:âge"
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l6",
+   "a": "l7",
+   "etapes": [
+    {
+     "v": 1,
+     "l": "compte pour la famille",
+     "q": "l6:seul"
+    },
+    {
+     "v": 3,
+     "l": "profils, un par enfant",
+     "q": "l6:profil"
+    }
+   ],
+   "de0": 0
+  },
+  {
+   "type": "scene",
+   "de": "l8",
+   "a": "l9",
+   "pieces": [
+    {
+     "f": "halqa",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Huit ans, douze ans, seize ans. Un seul cours pour les trois ?",
+   "en": "Eight, twelve, sixteen. One lesson for all three?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Le petit ne suit pas. Le grand s'ennuie.",
+   "en": "The little one can't follow. The big one is bored.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Et celui du milieu les regarde se disputer !",
+   "en": "And the middle one watches them argue!",
+   "s": "rire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Alors : chacun sa classe, avec des élèves de son âge.",
+   "en": "So: each in their own class, with students their own age.",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et moi, je gère trois comptes ?",
+   "en": "And I manage three accounts?",
+   "s": "gene"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Un seul compte. Et un profil pour chaque enfant.",
+   "en": "Just one account. And a profile for each child.",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Ah, je respire !",
+   "en": "Ah, I can breathe!",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Et le soir, chacun montre aux autres ce qu'il a appris.",
+   "en": "And in the evening, each shows the others what they learned.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "J'imagine déjà le petit corriger le grand !",
+   "en": "I can already picture the little one correcting the big one!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et toi, tu apprends quand ?",
+   "en": "And when do you learn?",
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Moi ?",
+   "en": "Me?",
+   "s": "surpris"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Il y a aussi des classes d'adultes ! Toute la famille est attendue : rewayahacademy.com.",
+   "dit": "Il y a aussi des classes d'adultes ! Toute la famille est attendue : Rewayah academy point com.",
+   "en": "There are classes for adults too! The whole family is welcome: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "Toute:ouvertes",
+   "ge": "Toute:coeur"
+  }
+ ],
+ "legende": "Huit ans, douze ans, seize ans : un seul cours pour les trois ? Le petit ne suit pas, le grand s'ennuie.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

@@ -1,0 +1,140 @@
+{
+ "video": "V75",
+ "titre": "C'est pour qui ?",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.6,
+ "images": [
+  {
+   "type": "chaine",
+   "de": "l2",
+   "a": "l8",
+   "n": 7,
+   "titre": "C'est pour qui ?",
+   "q": "l2:adolescent",
+   "qFin": "l7:fin",
+   "qVous": "l8:maintenant"
+  },
+  {
+   "type": "scene",
+   "de": "l9",
+   "titre": "Troisième promotion",
+   "qTitre": "l9:troisième",
+   "pieces": [
+    {
+     "f": "porte-lumiere",
+     "x": 540,
+     "k": 1.15,
+     "q": "l9:portes",
+     "jeu": "saute"
+    }
+   ]
+  },
+  {
+   "type": "liste",
+   "de": "l10",
+   "items": [
+    {
+     "t": "Une petite classe",
+     "q": "l10:petite"
+    },
+    {
+     "t": "Le même enseignant",
+     "q": "l10:même"
+    },
+    {
+     "t": "Une première lettre",
+     "q": "l10:première"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Pour l'enfant qui a déjà arrêté une fois.",
+   "en": "For the child who already quit once.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Pour l'adolescent qui remue les lèvres, et qui n'ose pas le dire.",
+   "en": "For the teenager who just moves his lips, and doesn't dare say so.",
+   "s": "touche"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Pour la maman qui attend que tout le monde dorme, pour essayer de lire.",
+   "en": "For the mother who waits until everyone's asleep to try to read.",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Pour le papa de quarante ans, qui a peur qu'on se moque.",
+   "en": "For the forty-year-old father, afraid of being laughed at.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Pour la grand-mère qui connaît la Fatiha par cœur, et qui n'a jamais lu une lettre.",
+   "en": "For the grandmother who knows Al-Fatiha by heart, and has never read a letter.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Pour ceux qui vivent loin de tout.",
+   "en": "For those who live far from everything.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Pour ceux qui disent : l'an prochain.",
+   "en": "For those who say: next year.",
+   "s": "amuse"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "L'an prochain, c'est maintenant !",
+   "en": "Next year is now!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "La troisième promotion ouvre ses portes. Et elle vous ressemble.",
+   "en": "Our third intake is opening its doors. And it looks like you.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Une petite classe. Le même enseignant. Et une première lettre.",
+   "en": "A small class. The same teacher. And a first letter.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Il manque un prénom. Le vôtre : rewayahacademy.com.",
+   "dit": "Il manque un prénom. Le vôtre : Rewayah academy point com.",
+   "en": "One name is missing. Yours: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur",
+   "ge": "ouvertes"
+  }
+ ],
+ "legende": "Pour l'enfant qui a déjà arrêté. Pour la maman qui attend que tout le monde dorme. Pour vous. La troisième promotion ouvre ses portes.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

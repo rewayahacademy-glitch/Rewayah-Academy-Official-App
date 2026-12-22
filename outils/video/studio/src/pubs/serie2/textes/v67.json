@@ -1,0 +1,126 @@
+{
+ "video": "V67",
+ "titre": "Ma mémoire est trop mauvaise",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire cette semaine",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l8",
+   "a": "l9",
+   "titre": "Combien de fois ?",
+   "etapes": [
+    {
+     "v": 100,
+     "l": "fois, la chanson",
+     "q": "l8:cent"
+    },
+    {
+     "v": 3,
+     "l": "fois, la sourate",
+     "q": "l8:trois"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l10",
+   "source": "c54_17",
+   "q": "l10:Nous"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Moi, le Coran, je n'arrive pas à le retenir. Ma mémoire est trop mauvaise. »",
+   "dit": "Moi, le Coran, je n'arrive pas à le retenir. Ma mémoire est trop mauvaise.",
+   "en": "\"I just can't memorise the Quran. My memory is too bad.\"",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Ton numéro de téléphone, tu le connais ?",
+   "en": "Your phone number, do you know it?",
+   "s": "amuse"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Oui. Et celui de ma mère aussi !",
+   "en": "Yes. And my mother's too!",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et la chanson de ton dessin animé préféré ?",
+   "en": "And the song from your favourite cartoon?",
+   "s": "amuse"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "…Par cœur.",
+   "en": "…By heart.",
+   "s": "rire"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Donc ta mémoire va très bien !",
+   "en": "So your memory is just fine!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Mais alors, pourquoi ma sourate ne rentre pas ?",
+   "en": "But then why won't my surah go in?",
+   "s": "interroge"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "La chanson, tu l'as entendue cent fois. Ta sourate, trois.",
+   "en": "You've heard that song a hundred times. Your surah, three.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Oh. Ce n'est pas ma tête. C'est le nombre de fois !",
+   "en": "Oh. It's not my head. It's the number of times!",
+   "s": "surpris"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et Allah dit : Nous avons rendu le Coran facile pour la méditation. Y a-t-il quelqu'un pour réfléchir ?",
+   "en": "And Allah says: We have made the Quran easy to remember. Is there anyone who will take heed?",
+   "s": "grave"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Choisissez une sourate. La même, toute la semaine, dans la voiture.",
+   "en": "Pick one surah. The same one, all week, in the car.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour la réciter ensuite devant quelqu'un, on est là : rewayahacademy.com.",
+   "dit": "Et pour la réciter ensuite devant quelqu'un, on est là : Rewayah academy point com.",
+   "en": "And then to recite it to someone, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "« Ma mémoire est trop mauvaise pour le Coran. » Et la chanson de votre dessin animé préféré, vous la connaissez ?\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

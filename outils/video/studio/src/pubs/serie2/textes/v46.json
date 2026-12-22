@@ -1,0 +1,133 @@
+{
+ "video": "V46",
+ "titre": "Dix-huit heures",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.4,
+ "images": [
+  {
+   "type": "telephone",
+   "de": "l6",
+   "a": "l8",
+   "notes": [
+    {
+     "t": "L'enseignant sera absent à la séance du mercredi 13 janvier.",
+     "s": "Un remplacement est recherché.",
+     "q": "l6:message"
+    },
+    {
+     "t": "La séance du mercredi 13 janvier sera assurée par un enseignant remplaçant.",
+     "q": "l8:trouvé"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l10",
+   "lignes": [
+    {
+     "t": "Cette séance,",
+     "q": "l10:séance"
+    },
+    {
+     "t": "on vous la doit.",
+     "q": "l10:doit",
+     "jeu": "bandeau"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Dix-huit heures. Il est prêt devant l'écran. Et l'enseignant ne vient pas.",
+   "en": "Six p.m. He's ready at the screen. And the teacher doesn't show up.",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Cinq minutes. Dix minutes…",
+   "en": "Five minutes. Ten minutes…",
+   "s": "touche"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Et personne ne te dit rien !",
+   "en": "And nobody tells you anything!",
+   "s": "gene"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "C'est ça, le pire. Le silence.",
+   "en": "That's the worst part. The silence.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et chez nous, ça se passe comment ?",
+   "en": "So how does it work with us?",
+   "s": "invite"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Si ton enseignant est absent, tu reçois un message.",
+   "en": "If your teacher is away, you get a message.",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et on cherche quelqu'un ?",
+   "en": "And you look for someone?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Tout de suite. Et quand il est trouvé, tu le sais aussi.",
+   "en": "Right away. And when we find someone, you know that too.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et si on ne trouve personne ?",
+   "en": "And if you don't find anyone?",
+   "s": "interroge"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Alors, c'est nous qui avons manqué. Et cette séance, on te la doit.",
+   "en": "Then we're the ones who missed it. And we owe you that session.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Une classe qui te répond, même les mauvais jours.",
+   "en": "A class that answers you, even on bad days.",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Une question ? Écrivez-nous sur WhatsApp. Les inscriptions sont ouvertes : rewayahacademy.com.",
+   "dit": "Une question ? Écrivez-nous sur WhatsApp. Les inscriptions sont ouvertes : Rewayah academy point com.",
+   "en": "A question? Write to us on WhatsApp. Enrolment is open: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "inscriptions:ouvertes",
+   "ge": "inscriptions:coeur"
+  }
+ ],
+ "legende": "Dix-huit heures. Il est prêt, et l'enseignant ne vient pas. Voilà ce qui se passe chez nous.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

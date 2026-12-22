@@ -1,0 +1,137 @@
+{
+ "video": "V45",
+ "titre": "Ça se passe bien",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l4",
+   "a": "l5",
+   "lignes": [
+    {
+     "t": "« Bien. »",
+     "q": "l4:Bien"
+    },
+    {
+     "t": "« Bien. »",
+     "q": "l5:bien"
+    },
+    {
+     "t": "Personne ne sait",
+     "q": "l5:personne",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "liste",
+   "de": "l6",
+   "a": "l9",
+   "titre": "Après chaque séance",
+   "items": [
+    {
+     "t": "Ce qu'il a vu",
+     "q": "l6:vu"
+    },
+    {
+     "t": "Ce qu'il doit préparer",
+     "q": "l6:préparer"
+    },
+    {
+     "t": "Le mot de l'enseignant",
+     "s": "dans l'application",
+     "q": "l7:compte"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "« Ça se passe bien. » C'est tout ce qu'on vous dit de ses cours ?",
+   "dit": "Ça se passe bien. C'est tout ce qu'on vous dit de ses cours ?",
+   "en": "\"It's going well.\" Is that all they tell you about his lessons?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Et quand je demande : bien comment ? « Bien, bien ! »",
+   "dit": "Et quand je demande : bien comment ? Bien, bien !",
+   "en": "And when I ask: well, how? \"Well, well!\"",
+   "s": "amuse"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Et lui, il te dit quoi ?",
+   "en": "And him, what does he tell you?",
+   "s": "invite"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "« Bien. »",
+   "dit": "Bien.",
+   "en": "\"Well.\"",
+   "s": "amuse"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Tout le monde dit bien, et personne ne sait rien !",
+   "en": "Everyone says well, and nobody knows a thing!",
+   "s": "rire"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Moi, je veux savoir ce qu'il a vu, et ce qu'il doit préparer.",
+   "en": "I want to know what he covered, and what he has to prepare.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Alors, après chaque séance, tu reçois le compte rendu de l'enseignant.",
+   "en": "So after every session, you get the teacher's report.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Dans l'application ? À chaque fois ?",
+   "en": "In the app? Every time?",
+   "s": "surpris"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "À chaque fois. Et quand la classe est ouverte à l'observation, tu peux venir écouter.",
+   "en": "Every time. And when the class is open for observation, you can come and listen.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Là, je ne demande plus. Je sais !",
+   "en": "Now I don't ask anymore. I know!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "C'est votre enfant. Vous devez savoir. Les inscriptions sont ouvertes : rewayahacademy.com.",
+   "dit": "C'est votre enfant. Vous devez savoir. Les inscriptions sont ouvertes : Rewayah academy point com.",
+   "en": "He's your child. You should know. Enrolment is open: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "« Ça se passe bien. » C'est tout ce qu'on vous dit de ses cours ? Vous méritez de savoir.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

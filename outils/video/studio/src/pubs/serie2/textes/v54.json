@@ -1,0 +1,132 @@
+{
+ "video": "V54",
+ "titre": "Au prochain Ramadan",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l4",
+   "a": "l5",
+   "lignes": [
+    {
+     "t": "« On a encore",
+     "q": "l4:encore"
+    },
+    {
+     "t": "le temps »",
+     "q": "l4:temps",
+     "jeu": "barre",
+     "qJeu": "l5:exactement"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l9",
+   "a": "l10",
+   "titre": "Le livre sera ouvert",
+   "qTitre": "l10:ouvert",
+   "pieces": [
+    {
+     "f": "pupitre-livre-ouvert",
+     "x": 540,
+     "k": 1.15
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "L'an dernier, vous l'aviez dit : au prochain Ramadan, je lis le Coran.",
+   "en": "Last year, you said it: next Ramadan, I'll read the Quran.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Aïe. Elle n'oublie rien.",
+   "en": "Ouch. She never forgets anything.",
+   "s": "gene"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Et le Ramadan arrive !",
+   "en": "And Ramadan is coming!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "On a encore le temps, non ?",
+   "en": "We still have time, don't we?",
+   "s": "gene"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Ça, c'est exactement ce qu'on a dit l'an dernier.",
+   "en": "That's exactly what we said last year.",
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "D'accord. Alors, on fait quoi ?",
+   "en": "Okay. So what do we do?",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "On n'attend pas la première nuit. On commence avant.",
+   "en": "We don't wait for the first night. We start before.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Même avec trois lettres ?",
+   "en": "Even with three letters?",
+   "s": "surpris"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Surtout avec trois lettres ! Je ne te promets pas que tu liras tout.",
+   "en": "Especially with three letters! I'm not promising you'll read it all.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Mais le livre sera ouvert.",
+   "en": "But the book will be open.",
+   "s": "touche"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Écrivez votre objectif en commentaire. Un vrai. Un petit.",
+   "en": "Write your goal in the comments. A real one. A small one.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour ne pas commencer seul, rejoignez la troisième promotion : rewayahacademy.com.",
+   "dit": "Et pour ne pas commencer seul, rejoignez la troisième promotion : Rewayah academy point com.",
+   "en": "And so you don't start alone, join our third intake: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "L'an dernier, vous l'aviez dit : au prochain Ramadan, je lis le Coran. Écrivez votre objectif en commentaire. Un vrai, un petit.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

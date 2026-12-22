@@ -6,67 +6,127 @@
   {
    "id": "j1",
    "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
    "texte": "Imaginez. Ce soir, au dîner, votre enfant vous corrige.",
-   "en": "Picture this. Tonight, at dinner, your child corrects you."
+   "en": "Picture this. Tonight, at dinner, your child corrects you.",
+   "s": "invite"
   },
   {
    "id": "j2",
    "qui": "k",
-   "exag": 0.9,
-   "cfg": 0.3,
    "texte": "Papa, cette lettre vient de plus loin dans la gorge.",
-   "en": "Dad, that letter comes from deeper in your throat."
+   "en": "Dad, that letter comes from deeper in your throat.",
+   "s": "amuse"
   },
   {
    "id": "j3",
    "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
    "texte": "Vous recommencez. Il sourit.",
-   "en": "You try again. He smiles."
+   "en": "You try again. He smiles.",
+   "s": "sourire"
   },
   {
    "id": "j4",
    "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
    "texte": "Parce que vous apprenez, vous aussi.",
-   "en": "Because you're learning too."
+   "en": "Because you're learning too.",
+   "s": "tendre"
   },
   {
    "id": "j5",
    "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
    "texte": "Papa a sa classe. Maman a la sienne, avec une enseignante. Les enfants ont la leur, dès six ans.",
-   "en": "Dad has his class. Mum has hers, with a woman teacher. The children have theirs, from age six."
+   "en": "Dad has his class. Mum has hers, with a woman teacher. The children have theirs, from age six.",
+   "s": "sourire"
   },
   {
    "id": "j6",
    "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
    "texte": "Trois fois par semaine, chacun retrouve le même enseignant.",
-   "en": "Three times a week, everyone meets the same teacher."
+   "en": "Three times a week, everyone meets the same teacher.",
+   "s": "tendre"
   },
   {
    "id": "j7",
    "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
    "texte": "Et le Coran n'est plus l'affaire d'un seul. C'est celle de toute la maison.",
-   "en": "And the Quran is no longer one person's business. It belongs to the whole house."
+   "en": "And the Quran is no longer one person's business. It belongs to the whole house.",
+   "s": "touche"
   },
   {
    "id": "j8",
    "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
    "texte": "Inscrivez votre famille : rewayahacademy.com.",
    "dit": "Inscrivez votre famille : Rewayah academy point com.",
-   "en": "Sign up your family: rewayahacademy.com"
+   "en": "Sign up your family: rewayahacademy.com",
+   "s": "sourire",
+   "v": true,
+   "g": "coeur"
   }
- ]
+ ],
+ "images": [
+  {
+   "type": "scene",
+   "de": "j2",
+   "a": "j3",
+   "pieces": [
+    {
+     "f": "un-a-un",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  },
+  {
+   "type": "liste",
+   "de": "j5",
+   "titre": "Chacun sa classe",
+   "items": [
+    {
+     "t": "Papa",
+     "s": "une classe d'adultes",
+     "q": "j5:Papa"
+    },
+    {
+     "t": "Maman",
+     "s": "avec une enseignante",
+     "q": "j5:Maman"
+    },
+    {
+     "t": "Les enfants",
+     "s": "dès six ans",
+     "q": "j5:enfants"
+    }
+   ]
+  },
+  {
+   "type": "semaine",
+   "de": "j6",
+   "titre": "Le même enseignant",
+   "jours": [
+    0,
+    2,
+    4
+   ],
+   "q": [
+    "j6:Trois",
+    "j6:semaine",
+    "j6:même"
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "j7",
+   "titre": "Toute la maison",
+   "qTitre": "j7:maison",
+   "pieces": [
+    {
+     "f": "famille",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  }
+ ],
+ "famille": "inscription",
+ "legende": "Ce soir, au dîner, votre enfant vous corrige. Et vous êtes fier de lui.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
 }

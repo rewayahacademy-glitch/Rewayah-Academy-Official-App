@@ -1,0 +1,132 @@
+{
+ "video": "V42",
+ "titre": "Moi, je ne sais pas lire",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "liste",
+   "de": "l4",
+   "a": "l6",
+   "items": [
+    {
+     "t": "L'enseignant corrige",
+     "q": "l4:enseignant"
+    },
+    {
+     "t": "Vous dites : montre-moi",
+     "s": "assis à côté de lui",
+     "q": "l6:montre-moi",
+     "oui": true
+    }
+   ]
+  },
+  {
+   "type": "classe",
+   "de": "l10",
+   "a": "l11",
+   "n": 4,
+   "titre": "Une classe pour vous",
+   "q": [
+    "l10:adultes",
+    "l10:partent",
+    "l10:première",
+    "l11:mienne"
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Comment l'aider ? Moi-même, je ne sais pas lire le Coran. »",
+   "dit": "Comment l'aider ? Moi-même, je ne sais pas lire le Coran.",
+   "en": "\"How can I help him? I can't read the Quran myself.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Beaucoup de parents le pensent, et n'osent pas le dire.",
+   "en": "Many parents think it, and don't dare say it.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Parce qu'on croit qu'il faudrait le corriger.",
+   "en": "Because we think we'd have to correct him.",
+   "s": "gene"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Corriger, c'est le travail de l'enseignant.",
+   "en": "Correcting is the teacher's job.",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et le mien, alors ?",
+   "en": "So what's mine?",
+   "s": "invite"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "T'asseoir à côté de lui, et dire : montre-moi.",
+   "en": "Sitting next to him, and saying: show me.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "C'est tout ?",
+   "en": "That's all?",
+   "s": "surpris"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "C'est énorme ! Il travaille, parce que quelqu'un le regarde.",
+   "en": "That's huge! He works, because someone is watching.",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et si j'ai envie d'apprendre, moi aussi ?",
+   "en": "And what if I want to learn too?",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Il y a une classe pour toi. Avec des adultes qui partent de la première lettre.",
+   "en": "There's a class for you. With adults starting from the very first letter.",
+   "s": "sourire",
+   "g": "coeur"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Lui dans la sienne, moi dans la mienne !",
+   "en": "Him in his, me in mine!",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Une place pour lui, une place pour vous, dans la troisième promotion : rewayahacademy.com.",
+   "dit": "Une place pour lui, une place pour vous, dans la troisième promotion : Rewayah academy point com.",
+   "en": "A place for him, a place for you, in our third intake: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "« Comment l'aider ? Moi-même, je ne sais pas lire le Coran. » Votre rôle n'est pas de corriger. Il est plus simple, et plus beau.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

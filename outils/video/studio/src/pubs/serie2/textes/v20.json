@@ -1,0 +1,142 @@
+{
+ "video": "V20",
+ "titre": "La moitié du verset",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l3",
+   "a": "l5",
+   "source": "c66_6",
+   "q": "l3:Ô",
+   "qFin": "l3:fin"
+  },
+  {
+   "type": "liste",
+   "de": "l7",
+   "a": "l9",
+   "titre": "Ce qu'il regarde",
+   "items": [
+    {
+     "t": "Vous l'ouvrez",
+     "s": "alors c'est pour la vie",
+     "q": "l7:ouvres",
+     "oui": true
+    },
+    {
+     "t": "Il ne vous voit jamais",
+     "s": "alors c'est pour les enfants",
+     "q": "l9:affaire",
+     "non": true
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l11",
+   "pieces": [
+    {
+     "f": "un-a-un",
+     "x": 540,
+     "k": 1.15
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Préservez vos familles. » Ce verset, on le cite souvent à moitié.",
+   "dit": "Préservez vos familles. Ce verset, on le cite souvent à moitié.",
+   "en": "\"Protect your families.\" We often quote only half of that verse.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "À moitié ? Il manque quoi ?",
+   "en": "Half? What's missing?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Le début. « Ô vous qui avez cru ! Préservez vos personnes, et vos familles. »",
+   "dit": "Le début. Ô vous qui avez cru ! Préservez vos personnes, et vos familles.",
+   "en": "The beginning. \"O you who believe! Protect yourselves, and your families.\"",
+   "s": "grave"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Vos personnes… d'abord !",
+   "en": "Yourselves… first!",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "D'abord vous. Ensuite eux.",
+   "en": "You first. Then them.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Donc, si je demande à mon fils d'ouvrir le Coran…",
+   "en": "So if I ask my son to open the Quran…",
+   "s": "reflexion"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Il regarde si toi, tu l'ouvres.",
+   "en": "He looks to see whether you open it.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Et s'il ne me voit jamais le faire ?",
+   "en": "And if he never sees me do it?",
+   "s": "gene"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Il pensera que c'est une affaire d'enfants. Et qu'un jour, on arrête.",
+   "en": "He'll think it's something for kids. And that one day, you stop.",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Oh… Ça, ça fait réfléchir.",
+   "en": "Oh… That makes you think.",
+   "s": "reflexion"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Ce soir, asseyez-vous à côté de lui. Il lit sa ligne, vous lisez la vôtre.",
+   "en": "Tonight, sit down next to him. He reads his line, you read yours.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour apprendre en famille, chacun dans sa classe, on est là : rewayahacademy.com.",
+   "dit": "Et pour apprendre en famille, chacun dans sa classe, on est là : Rewayah academy point com.",
+   "en": "And to learn as a family, each in your own class, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "« Préservez vos familles. » Vous connaissez le début de ce verset ? Il change tout.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

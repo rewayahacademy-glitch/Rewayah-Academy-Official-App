@@ -1,0 +1,144 @@
+{
+ "video": "V74",
+ "titre": "Je dors",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.2,
+ "images": [
+  {
+   "type": "liste",
+   "de": "l2",
+   "a": "l4",
+   "items": [
+    {
+     "t": "Classes en direct",
+     "q": "l2:direct"
+    },
+    {
+     "t": "Enseignant attitré",
+     "q": "l2:attitré"
+    },
+    {
+     "t": "Trois séances",
+     "q": "l2:trois"
+    },
+    {
+     "t": "« Je dors. »",
+     "q": "l3:dors",
+     "non": true
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l6",
+   "a": "l8",
+   "pieces": [
+    {
+     "f": "porte-entrouverte",
+     "x": 330,
+     "k": 1.1,
+     "q": "l6:porte"
+    },
+    {
+     "f": "eleve-lit",
+     "x": 770,
+     "k": 0.9,
+     "q": "l8:récite"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Vas-y, Bilal. Donne-moi envie de venir chez vous.",
+   "en": "Go on, Bilal. Make me want to join you.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Classes en direct, enseignant attitré, trois séances par semaine…",
+   "en": "Live classes, a dedicated teacher, three sessions a week…",
+   "s": "neutre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Je dors.",
+   "en": "I'm asleep.",
+   "s": "neutre"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Pardon ?",
+   "en": "Excuse me?",
+   "s": "surpris"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Ne me dis pas ce que vous faites. Dis-moi ce que je vais voir, chez moi.",
+   "en": "Don't tell me what you do. Tell me what I'll see, in my own home.",
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "D'accord. Un soir, ton fils ferme la porte de sa chambre. Tu crois qu'il joue.",
+   "en": "All right. One evening, your son closes his bedroom door. You think he's playing.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et… ?",
+   "en": "And…?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Tu t'approches. Il récite. Tout bas. Pour être prêt demain.",
+   "en": "You come closer. He's reciting. Very softly. To be ready for tomorrow.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Là… tu m'intéresses.",
+   "en": "Now… you've got my attention.",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et au dîner, il te dit : maman, la lettre difficile, je l'ai eue !",
+   "en": "And at dinner, he tells you: Mum, that hard letter, I got it!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Bon. C'est où, pour s'inscrire ?",
+   "en": "Right. Where do I sign up?",
+   "s": "rire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Juste ici. La troisième promotion t'attend : rewayahacademy.com.",
+   "dit": "Juste ici. La troisième promotion t'attend : Rewayah academy point com.",
+   "en": "Right here. Our third intake is waiting for you: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "« Classes en direct, enseignant attitré… » Je dors. Dis-moi plutôt ce que je vais voir chez moi.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

@@ -16,6 +16,8 @@ export const LIEUX = {
   fond: { x: 288, y: 530 },
   /** Le fond de la langue contre le palais mou, près de la luette (ق). */
   luette: { x: 316, y: 352 },
+  /** Un peu plus en avant que la luette, contre le palais (ك). */
+  palais: { x: 352, y: 338 },
   /** La pointe de la langue derrière les dents du haut. */
   pointe: { x: 462, y: 356 },
   /** Les lèvres. */

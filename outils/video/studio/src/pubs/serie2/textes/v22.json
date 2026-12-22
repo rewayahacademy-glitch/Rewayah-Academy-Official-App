@@ -1,0 +1,155 @@
+{
+ "video": "V22",
+ "titre": "Fermez le livre",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l4",
+   "a": "l5",
+   "pieces": [
+    {
+     "f": "pupitre-livre-ferme",
+     "x": 540,
+     "k": 1.15
+    }
+   ]
+  },
+  {
+   "type": "chemin",
+   "de": "l6",
+   "a": "l7",
+   "etapes": [
+    {
+     "t": "Il récite",
+     "q": "l6:récite"
+    },
+    {
+     "t": "Il bute",
+     "q": "l6:bute"
+    },
+    {
+     "t": "Il rouvre",
+     "q": "l6:rouvre"
+    },
+    {
+     "t": "Il referme",
+     "q": "l6:referme"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l8",
+   "g": {
+    "t": "Relire",
+    "s": "ça rassure",
+    "q": "l8:relire"
+   },
+   "d": {
+    "t": "Se tester",
+    "s": "ça reste",
+    "q": "l8:tester"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l8:mieux"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Dix fois la même page. Et le lendemain, tout s'envole. Pourquoi ?",
+   "en": "Ten times, the same page. And the next day it's all gone. Why?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Parce qu'il relit. Et relire, ça rassure, c'est tout.",
+   "en": "Because he's rereading. And rereading just makes you feel safe.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Ah bon ? Alors, on fait quoi ?",
+   "en": "Really? So what do we do?",
+   "s": "surpris"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Il ferme le livre.",
+   "en": "He closes the book.",
+   "s": "amuse"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Fermer le livre… pour apprendre ?",
+   "en": "Close the book… to learn?",
+   "s": "surpris"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Oui ! Il récite ce qui reste. Il bute, il rouvre, il referme.",
+   "en": "Yes! He recites what's left. He gets stuck, opens it, closes it again.",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "C'est l'effort de chercher qui fait rester !",
+   "en": "It's the effort of searching that makes it stick!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Des chercheurs l'ont mesuré : se tester fait mieux retenir que relire.",
+   "en": "Researchers have measured it: testing yourself beats rereading.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et chez nous, on le dit depuis des siècles : ferme, et récite !",
+   "en": "And we've been saying it for centuries: close it, and recite!",
+   "s": "amuse"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Ce soir, essayez : il lit, il ferme, il récite.",
+   "en": "Try it tonight: he reads, he closes, he recites.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Enregistrez la vidéo pour sa prochaine leçon.",
+   "en": "Save this video for his next lesson.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour réciter devant quelqu'un, on est là : rewayahacademy.com.",
+   "dit": "Et pour réciter devant quelqu'un, on est là : Rewayah academy point com.",
+   "en": "And to recite in front of someone, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Dix fois la même page, et le lendemain tout s'envole ? Fermez le livre. On vous explique pourquoi.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

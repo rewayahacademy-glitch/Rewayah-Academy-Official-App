@@ -3,15 +3,113 @@
  "titre": "Cœur ou chien ?",
  "forme": "dialogue",
  "lignes": [
-  { "id": "b1", "qui": "b", "texte": "En arabe, une seule lettre sépare le mot cœur du mot chien.", "en": "In Arabic, a single letter separates the word heart from the word dog." },
-  { "id": "b2", "qui": "k", "texte": "Une seule lettre ? Tu plaisantes !", "en": "One letter? You're kidding!" },
-  { "id": "b3", "qui": "b", "texte": "Regarde. Ici, le cœur. Là, le chien.", "en": "Look. This one is heart. That one is dog." },
-  { "id": "b4", "qui": "k", "texte": "Ah oui, c'est la première lettre !", "en": "Oh, it's the first letter!" },
-  { "id": "b5", "qui": "b", "texte": "Pour le cœur, c'est tout le fond de la langue qui monte. Pour le chien, elle touche un peu plus en avant.", "en": "For heart, the very back of your tongue goes up. For dog, it touches a little further forward." },
-  { "id": "b6", "qui": "k", "texte": "Un tout petit écart, et le sens n'est plus le même.", "en": "Such a tiny gap, and it's a different word." },
-  { "id": "b7", "qui": "b", "texte": "Et cette lettre du fond, tu la dis dans chaque Fatiha.", "en": "And that back letter? You say it in every Fatiha." },
-  { "id": "b8", "qui": "k", "texte": "Alors, à ma prochaine prière, je m'écoute sur ce mot !", "en": "Then next time I pray, I'll listen to myself on that word!" },
-  { "id": "b9", "qui": "b", "texte": "Enregistrez la vidéo, pour comparer les deux lettres.", "en": "Save this video, so you can compare the two letters." },
-  { "id": "b10", "qui": "k", "texte": "Et pour être écouté et corrigé, on est là : rewayahacademy.com.", "dit": "Et pour être écouté et corrigé, on est là : Rewayah academy point com.", "en": "And to be heard and corrected, we're here: rewayahacademy.com" }
- ]
+  {
+   "id": "b1",
+   "qui": "b",
+   "texte": "En arabe, une seule lettre sépare le mot cœur du mot chien.",
+   "en": "In Arabic, a single letter separates the word heart from the word dog."
+  },
+  {
+   "id": "b2",
+   "qui": "k",
+   "texte": "Une seule lettre ? Tu plaisantes !",
+   "en": "One letter? You're kidding!"
+  },
+  {
+   "id": "b3",
+   "qui": "b",
+   "texte": "Regarde. Ici, le cœur. Là, le chien.",
+   "en": "Look. This one is heart. That one is dog."
+  },
+  {
+   "id": "b4",
+   "qui": "k",
+   "texte": "Ah oui, c'est la première lettre !",
+   "en": "Oh, it's the first letter!"
+  },
+  {
+   "id": "b5",
+   "qui": "b",
+   "texte": "Pour le cœur, c'est tout le fond de la langue qui monte. Pour le chien, elle touche un peu plus en avant.",
+   "en": "For heart, the very back of your tongue goes up. For dog, it touches a little further forward."
+  },
+  {
+   "id": "b6",
+   "qui": "k",
+   "texte": "Un tout petit écart, et le sens n'est plus le même.",
+   "en": "Such a tiny gap, and it's a different word."
+  },
+  {
+   "id": "b7",
+   "qui": "b",
+   "texte": "Et cette lettre du fond, tu la dis dans chaque Fatiha.",
+   "en": "And that back letter? You say it in every Fatiha."
+  },
+  {
+   "id": "b8",
+   "qui": "k",
+   "texte": "Alors, à ma prochaine prière, je m'écoute sur ce mot !",
+   "en": "Then next time I pray, I'll listen to myself on that word!"
+  },
+  {
+   "id": "b9",
+   "qui": "b",
+   "texte": "Enregistrez la vidéo, pour comparer les deux lettres.",
+   "en": "Save this video, so you can compare the two letters.",
+   "v": true
+  },
+  {
+   "id": "b10",
+   "qui": "k",
+   "texte": "Et pour être écouté et corrigé, on est là : rewayahacademy.com.",
+   "dit": "Et pour être écouté et corrigé, on est là : Rewayah academy point com.",
+   "en": "And to be heard and corrected, we're here: rewayahacademy.com",
+   "v": true,
+   "g": "coeur"
+  }
+ ],
+ "images": [
+  {
+   "type": "duel",
+   "de": "b3",
+   "a": "b4",
+   "g": {
+    "ar": "قَلْب",
+    "t": "cœur",
+    "q": "b3:cœur"
+   },
+   "d": {
+    "ar": "كَلْب",
+    "t": "chien",
+    "q": "b3:chien"
+   }
+  },
+  {
+   "type": "tete",
+   "de": "b5",
+   "a": "b6",
+   "etapes": [
+    {
+     "ar": "ق",
+     "lieu": "luette",
+     "l": "cœur : tout au fond",
+     "q": "b5:cœur"
+    },
+    {
+     "ar": "ك",
+     "lieu": "palais",
+     "l": "chien : plus en avant",
+     "q": "b5:chien"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "b7",
+   "source": "c1_6",
+   "titre": "Al-Fatiha"
+  }
+ ],
+ "famille": "valeur",
+ "legende": "Cœur ou chien ? En arabe, une seule lettre les sépare, et vous la dites dans chaque Fatiha. Enregistrez pour comparer.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
 }

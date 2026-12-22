@@ -1,0 +1,141 @@
+{
+ "video": "V50",
+ "titre": "On tremblera ensemble",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "classe",
+   "de": "l4",
+   "a": "l6",
+   "n": 5,
+   "titre": "Tous débutants",
+   "q": [
+    "l4:classe",
+    "l4:personne",
+    "l4:lire",
+    "l5:combien",
+    "l6:Trois"
+   ]
+  },
+  {
+   "type": "chemin",
+   "de": "l8",
+   "a": "l9",
+   "etapes": [
+    {
+     "t": "Tu l'écoutes",
+     "q": "l8:écoutes"
+    },
+    {
+     "t": "Tu la dis",
+     "q": "l8:dis"
+    },
+    {
+     "t": "On te corrige",
+     "q": "l8:corrige"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "À quarante ans, commencer le Coran… J'ai peur qu'on se moque.",
+   "en": "Starting the Quran at forty… I'm afraid people will laugh.",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Qui va se moquer ? Les autres débutants ?",
+   "en": "Who's going to laugh? The other beginners?",
+   "s": "amuse"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Ah… C'est vrai, ça !",
+   "en": "Oh… That's true!",
+   "s": "surpris vrai:rire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Dans ta classe, personne ne sait lire. C'est pour ça qu'ils sont là.",
+   "en": "In your class, nobody can read. That's why they're there.",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et on est combien ?",
+   "en": "And how many of us are there?",
+   "s": "invite"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Trois à six adultes. Toujours le même enseignant.",
+   "en": "Three to six adults. Always the same teacher.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et la première séance, je fais quoi ?",
+   "en": "And in the first session, what do I do?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Une lettre. Tu l'écoutes, tu la dis, on te corrige.",
+   "en": "One letter. You listen, you say it, we correct you.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Devant tout le monde ?",
+   "en": "In front of everyone?",
+   "s": "gene"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Devant des gens qui attendent leur tour, en tremblant eux aussi.",
+   "en": "In front of people waiting for their turn, and trembling too.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Alors, on tremblera ensemble !",
+   "en": "Then we'll tremble together!",
+   "s": "rire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Envoyez cette vidéo à quelqu'un qui n'ose pas.",
+   "en": "Send this to someone who doesn't dare.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Et pour oser à plusieurs, rejoignez la troisième promotion : rewayahacademy.com.",
+   "dit": "Et pour oser à plusieurs, rejoignez la troisième promotion : Rewayah academy point com.",
+   "en": "And to dare together, join our third intake: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur",
+   "ge": "ouvertes"
+  }
+ ],
+ "legende": "Commencer le Coran à quarante ans, et avoir peur qu'on se moque. Qui va se moquer ? Les autres débutants ?\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

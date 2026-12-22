@@ -1,0 +1,159 @@
+{
+ "video": "V37",
+ "titre": "Un point, et tout change",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "lettre",
+   "de": "l3",
+   "a": "l8",
+   "etapes": [
+    {
+     "ar": "ب",
+     "l": "b",
+     "n": "Un point dessous",
+     "q": "l3:point"
+    },
+    {
+     "ar": "ت",
+     "l": "t",
+     "n": "Deux points dessus",
+     "q": "l5:Deux"
+    },
+    {
+     "ar": "ث",
+     "l": "th, comme « think »",
+     "n": "Trois points dessus",
+     "q": "l7:trois"
+    },
+    {
+     "ar": "ب ت ث",
+     "l": "une forme, trois lettres",
+     "q": "l8:forme"
+    }
+   ]
+  },
+  {
+   "type": "lettre",
+   "de": "l9",
+   "a": "l10",
+   "etapes": [
+    {
+     "ar": "ح",
+     "n": "Aucun point",
+     "q": "l9:Aucun"
+    },
+    {
+     "ar": "ج",
+     "n": "Un point dessous",
+     "q": "l9:dessous"
+    },
+    {
+     "ar": "خ",
+     "n": "Un point dessus",
+     "q": "l9:dessus"
+    },
+    {
+     "ar": "ح ج خ",
+     "l": "trois de plus",
+     "q": "l10:Trois"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Un point. Un seul petit point. Et vous lisez une autre lettre.",
+   "en": "A dot. One tiny dot. And you're reading a different letter.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Montre !",
+   "en": "Show me!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Un point dessous : c'est un b.",
+   "en": "One dot below: it's a b.",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Celle-là, je la connais !",
+   "en": "That one I know!",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Deux points dessus : c'est un t.",
+   "en": "Two dots above: it's a t.",
+   "s": "sourire"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Mais… c'est la même forme !",
+   "en": "But… it's the same shape!",
+   "s": "surpris"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et trois points dessus : encore une autre. Comme dans « think », en anglais.",
+   "dit": "Et trois points dessus : encore une autre. Comme dans think, en anglais.",
+   "en": "And three dots above: yet another one. Like in the English word \"think\".",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Donc j'apprends une forme, et j'ai trois lettres !",
+   "en": "So I learn one shape, and I get three letters!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et regarde celles-ci. Aucun point, un point dessous, un point dessus.",
+   "en": "And look at these. No dot, one dot below, one dot above.",
+   "s": "invite"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Trois lettres de plus ! Mais c'est une famille !",
+   "en": "Three more letters! It's a family!",
+   "s": "surpris famille:rire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Ce soir, ouvrez une page du Coran, et cherchez ces six lettres.",
+   "en": "Tonight, open a page of the Quran, and look for these six letters.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour apprendre à les dire, on est là : rewayahacademy.com.",
+   "dit": "Et pour apprendre à les dire, on est là : Rewayah academy point com.",
+   "en": "And to learn how to say them, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Un point, et vous lisez une autre lettre. Six lettres d'un coup, à chercher ce soir dans une page du Coran.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

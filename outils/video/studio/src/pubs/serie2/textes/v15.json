@@ -1,0 +1,140 @@
+{
+ "video": "V15",
+ "titre": "Dix ans sans un ouf",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commenter",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l4",
+   "a": "l6",
+   "source": "ouf",
+   "titre": "Anas raconte",
+   "q": "l4:jamais",
+   "qFin": "l6:fin"
+  },
+  {
+   "type": "mot",
+   "de": "l10",
+   "a": "l11",
+   "lignes": [
+    {
+     "t": "Ouf !",
+     "q": "l10:trompe",
+     "jeu": "barre",
+     "qJeu": "l10:respire"
+    },
+    {
+     "t": "On recommence",
+     "q": "l10:recommence",
+     "jeu": "bandeau"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Dix ans à ses côtés. Et pas un seul « ouf ».",
+   "dit": "Dix ans à ses côtés. Et pas un seul ouf.",
+   "en": "Ten years by his side. And never once an annoyed sigh.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "De qui tu parles ?",
+   "en": "Who are you talking about?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "D'Anas. Il était enfant quand il est entré au service du Prophète ﷺ.",
+   "dit": "D'Anas. Il était enfant quand il est entré au service du Prophète, paix et salut sur lui.",
+   "en": "Anas. He was a child when he came to serve the Prophet ﷺ.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Il raconte : jamais il ne m'a dit : ouf.",
+   "en": "He tells us: never did he say \"uff\" to me.",
+   "s": "grave"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et quand il oubliait quelque chose ?",
+   "en": "And when he forgot something?",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Ni « pourquoi as-tu fait cela ? », ni « pourquoi ne l'as-tu pas fait ? ».",
+   "dit": "Ni pourquoi as-tu fait cela ?, ni pourquoi ne l'as-tu pas fait ?.",
+   "en": "Never \"why did you do that?\", never \"why didn't you do it?\"",
+   "s": "grave"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Dix ans… Et moi, hier soir, pendant sa leçon…",
+   "en": "Ten years… And me, last night, during his lesson…",
+   "s": "touche moi:gene"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Combien de « ouf » ?",
+   "dit": "Combien de ouf ?",
+   "en": "How many sighs?",
+   "s": "amuse"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Ne me demande pas !",
+   "en": "Don't ask!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Ce soir, quand il se trompe, respire. Et dis juste : on recommence.",
+   "en": "Tonight, when he makes a mistake, breathe. And just say: let's try again.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "On recommence. Même ton, même sourire.",
+   "en": "Let's try again. Same voice, same smile.",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Essayez ce soir : une leçon sans un seul « ouf ». Et racontez-nous.",
+   "dit": "Essayez ce soir : une leçon sans un seul ouf. Et racontez-nous.",
+   "en": "Try it tonight: one lesson without a single sigh. And tell us how it went.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Et pour une classe patiente, on est là : rewayahacademy.com.",
+   "dit": "Et pour une classe patiente, on est là : Rewayah academy point com.",
+   "en": "And for a patient class, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:coeur",
+   "ge": "on:ouvertes"
+  }
+ ],
+ "legende": "Dix ans à ses côtés, et pas un seul « ouf ». Défi du soir : une leçon sans soupirer. Racontez-nous en commentaire.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

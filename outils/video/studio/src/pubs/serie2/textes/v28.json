@@ -1,0 +1,151 @@
+{
+ "video": "V28",
+ "titre": "En lettres françaises",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l3",
+   "a": "l6",
+   "g": {
+    "ar": "ح",
+    "t": "h",
+    "q": "l3:Regarde",
+    "qt": "l4:h:0"
+   },
+   "d": {
+    "ar": "ه",
+    "t": "h",
+    "q": "l3:lettres",
+    "qt": "l4:h:1"
+   }
+  },
+  {
+   "type": "lettre",
+   "de": "l7",
+   "etapes": [
+    {
+     "ar": "س ص",
+     "l": "s",
+     "q": "l7:s"
+    },
+    {
+     "ar": "ت ط",
+     "l": "t",
+     "q": "l7:t"
+    },
+    {
+     "ar": "د ض",
+     "l": "d",
+     "q": "l7:d"
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l9",
+   "a": "l10",
+   "etapes": [
+    {
+     "v": 28,
+     "l": "lettres, pas une de plus",
+     "q": "l9:vingt-huit"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Vous apprenez le Coran en lettres françaises ? Elles vous cachent quelque chose.",
+   "en": "Learning the Quran in Latin letters? They're hiding something from you.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Ah bon ? Pourtant, je suis bien ma feuille !",
+   "en": "Really? But I follow my sheet carefully!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Regarde ces deux lettres. En français, tu écris quoi ?",
+   "en": "Look at these two letters. What do you write in Latin letters?",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Ici, un h. Et là… un h aussi !",
+   "en": "Here, an h. And there… an h too!",
+   "s": "reflexion aussi:surpris"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Deux lettres en arabe. Une seule en français.",
+   "en": "Two letters in Arabic. Only one in Latin letters.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Donc, si je me trompe, ma feuille ne me le dit pas.",
+   "en": "So if I get it wrong, my sheet won't tell me.",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Voilà. Et c'est pareil pour le s, pour le t, pour le d.",
+   "en": "Exactly. And it's the same for s, for t, for d.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Alors, je la jette ?",
+   "en": "So do I throw it away?",
+   "s": "gene"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Garde-la pour te dépanner. Mais apprends les vraies lettres : il n'y en a que vingt-huit.",
+   "en": "Keep it for when you're stuck. But learn the real letters: there are only twenty-eight.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Vingt-huit… C'est moins que les jours d'un mois !",
+   "en": "Twenty-eight… That's fewer than the days in a month!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Enregistrez la vidéo, et commencez par ces deux-là.",
+   "en": "Save this video, and start with those two.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et pour les dire devant quelqu'un qui vous corrige, on est là : rewayahacademy.com.",
+   "dit": "Et pour les dire devant quelqu'un qui vous corrige, on est là : Rewayah academy point com.",
+   "en": "And to say them to someone who corrects you, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:coeur",
+   "ge": "on:ouvertes"
+  }
+ ],
+ "legende": "Apprendre le Coran en lettres françaises ? Elles vous cachent quelque chose. Regardez ces deux lettres.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

@@ -1,0 +1,115 @@
+{
+ "video": "V62",
+ "titre": "Trois questions",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "enregistrer",
+ "fin": 2.4,
+ "images": [
+  {
+   "type": "liste",
+   "de": "l3",
+   "a": "l8",
+   "titre": "À demander avant",
+   "items": [
+    {
+     "t": "Toujours le même enseignant ?",
+     "q": "l3:même"
+    },
+    {
+     "t": "Combien dans la classe ?",
+     "q": "l5:combien"
+    },
+    {
+     "t": "Que me direz-vous après ?",
+     "q": "l7:direz"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Trois questions à poser, avant de choisir une académie de Coran en ligne.",
+   "en": "Three questions to ask before you choose an online Quran academy.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Attends, je note !",
+   "en": "Wait, I'm taking notes!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Un : ce sera toujours le même enseignant ?",
+   "en": "One: will it always be the same teacher?",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Sinon, mon enfant recommence à zéro chaque semaine.",
+   "en": "Otherwise my child starts from scratch every week.",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Deux : ils seront combien dans la classe ?",
+   "en": "Two: how many will be in the class?",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Sinon, il attend plus qu'il ne récite.",
+   "en": "Otherwise he waits more than he recites.",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Trois : qu'est-ce que vous me direz, après chaque séance ?",
+   "en": "Three: what will you tell me after each session?",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Et si on me répond : ne vous inquiétez pas, madame ?",
+   "en": "And if they answer: don't you worry, ma'am?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Alors, inquiète-toi !",
+   "en": "Then worry!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Posez-les à tout le monde. Même à nous, sur WhatsApp.",
+   "en": "Ask everyone. Even us, on WhatsApp.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Nos réponses sont ici : rewayahacademy.com.",
+   "dit": "Nos réponses sont ici : Rewayah academy point com.",
+   "en": "Our answers are here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "Trois questions à poser avant de choisir une académie de Coran en ligne. Posez-les à tout le monde. Même à nous.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

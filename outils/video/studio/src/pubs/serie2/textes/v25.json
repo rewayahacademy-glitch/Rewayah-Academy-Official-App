@@ -1,0 +1,148 @@
+{
+ "video": "V25",
+ "titre": "Une ligne dans la cuisine",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "liste",
+   "de": "l1",
+   "items": [
+    {
+     "t": "Le travail",
+     "q": "l1:travail"
+    },
+    {
+     "t": "Les enfants",
+     "q": "l1:enfants"
+    },
+    {
+     "t": "Le repas",
+     "q": "l1:repas"
+    },
+    {
+     "t": "Et le Coran ?",
+     "q": "l1:Coran"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l6",
+   "a": "l7",
+   "source": "c2_286",
+   "q": "l6:Allah",
+   "qFin": "l6:fin"
+  },
+  {
+   "type": "mot",
+   "de": "l9",
+   "a": "l10",
+   "lignes": [
+    {
+     "t": "Ce soir : une ligne",
+     "q": "l9:ligne"
+    },
+    {
+     "t": "Demain : une autre",
+     "q": "l10:demain",
+     "jeu": "bandeau"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Le travail, les enfants, le repas. Et le Coran, à quelle heure ?",
+   "en": "Work, kids, dinner. And the Quran, at what time?",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "À minuit ?",
+   "en": "At midnight?",
+   "s": "amuse"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "À minuit, je dors debout !",
+   "en": "At midnight I'm asleep on my feet!",
+   "s": "rire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et tu t'en veux.",
+   "en": "And you blame yourself.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Oui. Chaque soir.",
+   "en": "Yes. Every night.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Alors, écoute : Allah n'impose à aucune âme une charge supérieure à sa capacité.",
+   "en": "Then listen: Allah does not burden any soul with more than it can bear.",
+   "s": "grave"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "À aucune âme… Même la mienne.",
+   "en": "Any soul… Even mine.",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Même la tienne. Ce soir, ta capacité, c'est quoi ?",
+   "en": "Even yours. Tonight, how much can you bear?",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Une ligne. Dans la cuisine, pendant que l'eau chauffe.",
+   "en": "One line. In the kitchen, while the water boils.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Alors, c'est une ligne. Et demain, une autre.",
+   "en": "Then it's one line. And tomorrow, another.",
+   "s": "sourire",
+   "g": "coeur"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Envoyez cette vidéo à une femme qui porte tout, toute seule.",
+   "en": "Send this to a woman who carries it all on her own.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour apprendre entre femmes, avec une enseignante, on est là : rewayahacademy.com.",
+   "dit": "Et pour apprendre entre femmes, avec une enseignante, on est là : Rewayah academy point com.",
+   "en": "And to learn with other women, with a woman teacher, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Le travail, les enfants, le repas. Et le Coran ? Une ligne, ce soir, c'est assez. À envoyer à celle qui porte tout.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

@@ -1928,7 +1928,13 @@
      "id": "limites",
      "title": "How to reach us",
      "paragraphs": [
-      "We reply by e-mail. There is no phone number and no WhatsApp."
+      "Write to us by e-mail, or on WhatsApp at +44 20 4620 6465."
+     ],
+     "links": [
+      {
+       "label": "Write on WhatsApp",
+       "href": "https://wa.me/442046206465"
+      }
      ]
     }
    ],

@@ -1,0 +1,140 @@
+{
+ "video": "V57",
+ "titre": "On part un mois",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "liste",
+   "de": "l6",
+   "titre": "La règle",
+   "items": [
+    {
+     "t": "Un mois entier",
+     "q": "l6:mois"
+    },
+    {
+     "t": "Demandé 7 jours avant",
+     "q": "l6:sept"
+    }
+   ]
+  },
+  {
+   "type": "telephone",
+   "de": "l8",
+   "notes": [
+    {
+     "t": "La pause d'un mois de Youssouf est acceptée pour juillet.",
+     "s": "Sa date limite recule d'autant. Sa place est gardée.",
+     "q": "l8:place"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l10",
+   "a": "l11",
+   "titre": "Une sourate, chaque soir",
+   "qTitre": "l10:soir",
+   "pieces": [
+    {
+     "f": "un-a-un",
+     "x": 540,
+     "k": 1.15
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "En juillet, on part un mois. On va perdre sa place ?",
+   "en": "In July we're away for a month. Will we lose his place?",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Non.",
+   "en": "No.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Et je paie quand même le mois ?",
+   "en": "And I still pay for the month?",
+   "s": "interroge"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Non plus.",
+   "en": "No, you don't.",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Attends… C'est quoi, le piège ?",
+   "en": "Wait… What's the catch?",
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Une règle : un mois entier, et tu demandes au moins sept jours avant.",
+   "en": "One rule: a full month, and you ask at least seven days ahead.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et c'est tout ?",
+   "en": "And that's it?",
+   "s": "surpris"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "C'est tout. Sa place est gardée, et sa date limite recule d'un mois.",
+   "en": "That's it. His place is kept, and his deadline moves back a month.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et pendant les vacances, il oublie tout !",
+   "en": "And he forgets everything on holiday!",
+   "s": "gene"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Pas si chaque soir, il te récite une sourate. Une seule.",
+   "en": "Not if he recites one surah to you each evening. Just one.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Au bord de l'eau, ça me va !",
+   "en": "By the water, that suits me!",
+   "s": "rire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "La vie bouge, la classe vous attend : rewayahacademy.com.",
+   "dit": "La vie bouge, la classe vous attend : Rewayah academy point com.",
+   "en": "Life moves, the class waits for you: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "En juillet, on part un mois. Et sa place ? Voilà la règle, toute simple.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

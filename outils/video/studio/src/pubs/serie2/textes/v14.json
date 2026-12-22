@@ -1,0 +1,144 @@
+{
+ "video": "V14",
+ "titre": "Pas une punition",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l4",
+   "a": "l5",
+   "lignes": [
+    {
+     "t": "Le Coran",
+     "q": "l4:Coran"
+    },
+    {
+     "t": "une punition ?",
+     "q": "l4:punition",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l8",
+   "g": {
+    "t": "Être ferme",
+    "s": "autrement, ailleurs",
+    "q": "l8:ferme"
+   },
+   "d": {
+    "t": "Le Coran",
+    "s": "les bons moments",
+    "q": "l8:Coran"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l8:bons"
+   }
+  },
+  {
+   "type": "citation",
+   "de": "l9",
+   "source": "douceur",
+   "q": "l9:douceur"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "« Tu n'as pas été sage ? Va réciter ta sourate ! »",
+   "dit": "Tu n'as pas été sage ? Va réciter ta sourate !",
+   "en": "\"You misbehaved? Go recite your surah!\"",
+   "s": "interroge"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Oh non… Pas ça.",
+   "en": "Oh no… Not that.",
+   "s": "touche"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Pourquoi ? Au moins, il révise !",
+   "en": "Why not? At least he's revising!",
+   "s": "surpris"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Non. Il apprend que le Coran, c'est une punition.",
+   "en": "No. He's learning that the Quran is a punishment.",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Oh… Je ne l'avais jamais vu comme ça.",
+   "en": "Oh… I never saw it that way.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Dans sa tête, il range le Coran avec les mauvais souvenirs.",
+   "en": "In his mind, the Quran gets filed with the bad memories.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Et la fermeté, alors ?",
+   "en": "So what about being firm?",
+   "s": "interroge"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Sois ferme, autrement. Et garde le Coran pour les bons moments.",
+   "en": "Be firm some other way. And keep the Quran for the good moments.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Le Prophète ﷺ a dit : la douceur n'a jamais accompagné une chose sans l'embellir.",
+   "dit": "Le Prophète, paix et salut sur lui, a dit : la douceur n'a jamais accompagné une chose sans l'embellir.",
+   "en": "The Prophet ﷺ said: gentleness is never found in anything without making it beautiful.",
+   "s": "grave"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Un câlin, un livre ouvert, cinq minutes. C'est ça qu'il gardera.",
+   "en": "A hug, an open book, five minutes. That's what he'll keep.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Envoyez cette vidéo à quelqu'un qui élève un enfant.",
+   "en": "Send this to someone who's raising a child.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et pour une classe ferme et douce, on est là : rewayahacademy.com.",
+   "dit": "Et pour une classe ferme et douce, on est là : Rewayah academy point com.",
+   "en": "And for a class that's firm and gentle, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:coeur",
+   "ge": "on:ouvertes"
+  }
+ ],
+ "legende": "« Tu n'as pas été sage ? Va réciter ta sourate ! » Et si on lui apprenait, sans le vouloir, que le Coran est une punition ?\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

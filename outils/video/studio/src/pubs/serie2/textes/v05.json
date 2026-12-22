@@ -3,16 +3,132 @@
  "titre": "La question à poser",
  "forme": "dialogue",
  "lignes": [
-  { "id": "e1", "qui": "k", "texte": "Avant de choisir un enseignant de Coran, posez-lui une question.", "en": "Before you choose a Quran teacher, ask him one question." },
-  { "id": "e2", "qui": "b", "texte": "Laquelle ? Ses diplômes ?", "en": "Which one? His degrees?" },
-  { "id": "e3", "qui": "k", "texte": "Non, mon frère ! Et vous, de qui l'avez-vous appris ?", "en": "No, brother! Ask him: who did you learn it from?" },
-  { "id": "e4", "qui": "b", "texte": "Ah… Et pourquoi cette question ?", "en": "Ah… And why that question?" },
-  { "id": "e5", "qui": "k", "texte": "Parce que le Coran se reçoit. D'une bouche à une oreille, depuis le premier jour.", "en": "Because the Quran is something you receive. From mouth to ear, since the very first day." },
-  { "id": "e6", "qui": "b", "texte": "C'est vrai. Le Prophète ﷺ a dit : prenez le Coran de quatre. Et il a donné quatre noms.", "dit": "C'est vrai. Le Prophète, paix et salut sur lui, a dit : prenez le Coran de quatre. Et il a donné quatre noms.", "en": "That's true. The Prophet ﷺ said: take the Quran from four. And he gave four names." },
-  { "id": "e7", "qui": "k", "texte": "Des personnes. Pas des pages !", "en": "People. Not pages!" },
-  { "id": "e8", "qui": "b", "texte": "Un bon enseignant a donc, lui aussi, un enseignant.", "en": "So a good teacher has a teacher too." },
-  { "id": "e9", "qui": "k", "texte": "Et il vous le dit sans hésiter. S'il vous promet d'aller vite, prenez votre temps.", "en": "And he'll tell you without hesitating. If he promises you'll go fast, take your time." },
-  { "id": "e10", "qui": "b", "texte": "Enregistrez cette question. Elle sert partout, même ailleurs que chez nous.", "en": "Save this question. It works anywhere, not just with us." },
-  { "id": "e11", "qui": "k", "texte": "Rewayah, en arabe, ça veut dire : la transmission.", "en": "Rewayah: in Arabic, it means passing it on." }
- ]
+  {
+   "id": "e1",
+   "qui": "k",
+   "texte": "Avant de choisir un enseignant de Coran, posez-lui une question.",
+   "en": "Before you choose a Quran teacher, ask him one question."
+  },
+  {
+   "id": "e2",
+   "qui": "b",
+   "texte": "Laquelle ? Ses diplômes ?",
+   "en": "Which one? His degrees?"
+  },
+  {
+   "id": "e3",
+   "qui": "k",
+   "texte": "Non, mon frère ! Et vous, de qui l'avez-vous appris ?",
+   "en": "No, brother! Ask him: who did you learn it from?"
+  },
+  {
+   "id": "e4",
+   "qui": "b",
+   "texte": "Ah… Et pourquoi cette question ?",
+   "en": "Ah… And why that question?"
+  },
+  {
+   "id": "e5",
+   "qui": "k",
+   "texte": "Parce que le Coran se reçoit. D'une bouche à une oreille, depuis le premier jour.",
+   "en": "Because the Quran is something you receive. From mouth to ear, since the very first day."
+  },
+  {
+   "id": "e6",
+   "qui": "b",
+   "texte": "C'est vrai. Le Prophète ﷺ a dit : prenez le Coran de quatre. Et il a donné quatre noms.",
+   "dit": "C'est vrai. Le Prophète, paix et salut sur lui, a dit : prenez le Coran de quatre. Et il a donné quatre noms.",
+   "en": "That's true. The Prophet ﷺ said: take the Quran from four. And he gave four names."
+  },
+  {
+   "id": "e7",
+   "qui": "k",
+   "texte": "Des personnes. Pas des pages !",
+   "en": "People. Not pages!"
+  },
+  {
+   "id": "e8",
+   "qui": "b",
+   "texte": "Un bon enseignant a donc, lui aussi, un enseignant.",
+   "en": "So a good teacher has a teacher too."
+  },
+  {
+   "id": "e9",
+   "qui": "k",
+   "texte": "Et il vous le dit sans hésiter. S'il vous promet d'aller vite, prenez votre temps.",
+   "en": "And he'll tell you without hesitating. If he promises you'll go fast, take your time."
+  },
+  {
+   "id": "e10",
+   "qui": "b",
+   "texte": "Enregistrez cette question. Elle sert partout, même ailleurs que chez nous.",
+   "en": "Save this question. It works anywhere, not just with us.",
+   "v": true
+  },
+  {
+   "id": "e11",
+   "qui": "k",
+   "texte": "Rewayah, en arabe, ça veut dire : la transmission.",
+   "en": "Rewayah: in Arabic, it means passing it on.",
+   "g": "coeur"
+  }
+ ],
+ "images": [
+  {
+   "type": "mot",
+   "de": "e3",
+   "a": "e4",
+   "lignes": [
+    {
+     "t": "De qui",
+     "q": "e3:qui",
+     "jeu": "geant"
+    },
+    {
+     "t": "l'avez-vous appris ?",
+     "q": "e3:appris",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "e6",
+   "a": "e7",
+   "source": "quatre",
+   "q": "e6:prenez"
+  },
+  {
+   "type": "scene",
+   "de": "e8",
+   "a": "e9",
+   "pieces": [
+    {
+     "f": "enseignant",
+     "x": 300,
+     "k": 1.0,
+     "q": "e8:enseignant"
+    },
+    {
+     "f": "un-a-un",
+     "x": 760,
+     "k": 1.0,
+     "q": "e8:lui"
+    }
+   ]
+  },
+  {
+   "type": "lettre",
+   "de": "e11",
+   "etapes": [
+    {
+     "ar": "رِوَايَة",
+     "l": "la transmission",
+     "q": "e11:transmission"
+    }
+   ]
+  }
+ ],
+ "famille": "valeur",
+ "legende": "Avant de choisir un enseignant de Coran, posez-lui une question. Une seule. Enregistrez-la, elle sert partout.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
 }

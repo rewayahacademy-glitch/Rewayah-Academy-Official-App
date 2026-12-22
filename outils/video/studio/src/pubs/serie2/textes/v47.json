@@ -1,0 +1,128 @@
+{
+ "video": "V47",
+ "titre": "Il a manqué un cours",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "chemin",
+   "de": "l8",
+   "a": "l9",
+   "etapes": [
+    {
+     "t": "Où la classe s'est arrêtée",
+     "q": "l8:arrêtée"
+    },
+    {
+     "t": "Il prépare",
+     "q": "l8:prépare"
+    },
+    {
+     "t": "Vendredi : à la même ligne",
+     "q": "l9:ligne"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l4",
+   "a": "l5",
+   "lignes": [
+    {
+     "t": "La classe",
+     "q": "l4:classe"
+    },
+    {
+     "t": "avance.",
+     "q": "l4:avance",
+     "jeu": "bandeau"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Mercredi, il avait de la fièvre. Son cours est perdu ?",
+   "en": "On Wednesday he had a fever. Is his lesson lost?",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Je vais être franc : la classe a eu lieu sans lui.",
+   "en": "I'll be honest: the class went ahead without him.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Et on ne la refait pas pour lui ?",
+   "en": "And you won't redo it for him?",
+   "s": "gene"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Non. La classe avance. C'est comme ça qu'elle arrive au bout.",
+   "en": "No. The class moves on. That's how it reaches the end.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "C'est ferme…",
+   "en": "That's firm…",
+   "s": "reflexion"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "C'est ferme. Mais on ne le laisse pas perdu.",
+   "en": "It's firm. But we don't leave him lost.",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Comment il rattrape, alors ?",
+   "en": "So how does he catch up?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Il sait où la classe s'est arrêtée. Il prépare, avant la séance suivante.",
+   "en": "He knows where the class stopped. He prepares, before the next session.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et vendredi, il est à la même ligne que les autres !",
+   "en": "And on Friday, he's on the same line as everyone else!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et il a appris autre chose : un rendez-vous, ça se tient.",
+   "en": "And he's learned something else: you keep your appointments.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Si c'est la rigueur que vous cherchez, rejoignez la troisième promotion : rewayahacademy.com.",
+   "dit": "Si c'est la rigueur que vous cherchez, rejoignez la troisième promotion : Rewayah academy point com.",
+   "en": "If discipline is what you're looking for, join our third intake: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "rejoignez:coeur",
+   "ge": "rejoignez:ouvertes"
+  }
+ ],
+ "legende": "Il a manqué un cours ? On vous répond franchement, même si ce n'est pas la réponse la plus vendeuse.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

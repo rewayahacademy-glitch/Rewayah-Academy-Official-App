@@ -1,0 +1,135 @@
+{
+ "video": "V18",
+ "titre": "Une seule erreur",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "liste",
+   "de": "l7",
+   "a": "l9",
+   "titre": "Une seule par soir",
+   "items": [
+    {
+     "t": "Celle qui change le sens",
+     "s": "ce soir",
+     "q": "l9:Celle",
+     "oui": true
+    },
+    {
+     "t": "Toutes les autres",
+     "s": "demain, une par une",
+     "q": "l9:autres"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Récite. Non ! Plus long ! Non, la bouche ! Non, recommence !",
+   "en": "Recite. No! Longer! No, your mouth! No, again!",
+   "s": "interroge"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "J'ai plus envie…",
+   "en": "I don't feel like it anymore…",
+   "s": "gene"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Voilà. Quatre reproches en cinq secondes.",
+   "en": "There. Four corrections in five seconds.",
+   "s": "gene Quatre:tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et je n'en ai retenu aucun !",
+   "en": "And I didn't remember a single one!",
+   "s": "amuse"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "C'est ce que vit un enfant, quand on corrige tout à la fois.",
+   "en": "That's what a child goes through when we correct everything at once.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Alors, on laisse passer ses erreurs ?",
+   "en": "So we just let his mistakes go?",
+   "s": "interroge"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Non ! On en choisit une. Une seule par soir.",
+   "en": "No! You pick one. Just one a night.",
+   "s": "sourire",
+   "g": "index"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Laquelle ?",
+   "en": "Which one?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Celle qui change le sens. Les autres attendront demain.",
+   "en": "The one that changes the meaning. The others can wait till tomorrow.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Vas-y, refais-le avec moi.",
+   "en": "Go on, try it again with me.",
+   "s": "amuse"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Bravo, tu as tenu jusqu'au bout ! On reprend juste ce mot ?",
+   "en": "Well done, you made it to the end! Shall we just redo this word?",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Là, j'ai envie de recommencer !",
+   "en": "Now I want to try again!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Envoyez cette vidéo à celui qui fait réviser les enfants, chez vous.",
+   "en": "Send this to whoever helps the kids revise at home.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l14",
+   "qui": "b",
+   "texte": "Et pour des corrections à sa mesure, on est là : rewayahacademy.com.",
+   "dit": "Et pour des corrections à sa mesure, on est là : Rewayah academy point com.",
+   "en": "And for corrections at his own pace, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Quatre reproches en cinq secondes : il n'en retient aucun. Une seule erreur par soir. Mais laquelle ?\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

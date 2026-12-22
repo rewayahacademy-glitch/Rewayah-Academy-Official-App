@@ -1,0 +1,120 @@
+{
+ "video": "V41",
+ "titre": "Il est timide",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.4,
+ "images": [
+  {
+   "type": "mois",
+   "de": "l2",
+   "a": "l3",
+   "n": 30,
+   "trou": 28,
+   "titre": "Trente élèves. Où est-il ?",
+   "q": "l2:trente",
+   "qFin": "l3:fond"
+  },
+  {
+   "type": "classe",
+   "de": "l5",
+   "a": "l9",
+   "n": 4,
+   "titre": "À quatre",
+   "timide": 3,
+   "q": [
+    "l6:même",
+    "l7:force",
+    "l8:mot"
+   ],
+   "qTimide": "l9:lui"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Mon fils est timide. Devant les autres, il ne dira rien. »",
+   "dit": "Mon fils est timide. Devant les autres, il ne dira rien.",
+   "en": "\"My son is shy. He won't say a word in front of others.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Dans une classe de trente, c'est sûr. Il se cachera.",
+   "en": "In a class of thirty, that's for sure. He'll hide.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Tout au fond, contre le mur. Je le connais !",
+   "en": "Right at the back, against the wall. I know him!",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et à quatre ?",
+   "en": "And in a class of four?",
+   "s": "invite"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "À quatre… on ne peut pas se cacher.",
+   "en": "With four… there's nowhere to hide.",
+   "s": "reflexion"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Et l'enseignant est toujours le même. Il sait que ton fils est timide.",
+   "en": "And the teacher is always the same. He knows your son is shy.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Alors, il ne le force pas ?",
+   "en": "So he doesn't push him?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Il lui demande un mot. Puis une ligne. Puis un verset.",
+   "en": "He asks him for a word. Then a line. Then a verse.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et un jour, c'est lui qui veut commencer !",
+   "en": "And one day, he's the one who wants to go first!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Vous avez un enfant timide ? Parlez-nous de lui sur WhatsApp.",
+   "en": "Is your child shy? Tell us about him on WhatsApp.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Les inscriptions de la troisième promotion sont ouvertes : rewayahacademy.com.",
+   "dit": "Les inscriptions de la troisième promotion sont ouvertes : Rewayah academy point com.",
+   "en": "Enrolment for our third intake is open: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur",
+   "ge": "ouvertes"
+  }
+ ],
+ "legende": "Votre enfant est timide ? Dans une classe de trente, il se cache. À quatre, il finit par vouloir commencer.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

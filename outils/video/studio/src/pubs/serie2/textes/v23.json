@@ -1,0 +1,104 @@
+{
+ "video": "V23",
+ "titre": "La joie des yeux",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l3",
+   "a": "l5",
+   "source": "c25_74",
+   "q": "l3:Notre",
+   "qFin": "l3:fin"
+  },
+  {
+   "type": "citation",
+   "de": "l6",
+   "a": "l7",
+   "source": "c14_40",
+   "q": "l6:fais",
+   "qFin": "l6:fin"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Ce soir, quand il dormira, penchez-vous sur lui. Et dites ces mots.",
+   "en": "Tonight, when he's asleep, lean over him. And say these words.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Quels mots ?",
+   "en": "What words?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Une invocation du Coran. Notre Seigneur ! Donne-nous, en nos épouses et nos descendants, la joie des yeux.",
+   "en": "A prayer from the Quran. Our Lord! Grant us, in our spouses and children, the joy of our eyes.",
+   "s": "grave"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "La joie des yeux… Comme c'est beau.",
+   "en": "The joy of our eyes… How beautiful.",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Quand tu les regardes, et que ton cœur s'apaise.",
+   "en": "When you look at them, and your heart is at peace.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Et Ibrahim a demandé : fais que j'accomplisse la prière, ainsi qu'une partie de ma descendance.",
+   "en": "And Ibrahim asked: let me keep up the prayer, and some of my descendants too.",
+   "s": "grave"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Même un prophète demande pour ses enfants !",
+   "en": "Even a prophet asks for his children!",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Parce qu'on peut tout faire pour eux… et avoir encore besoin d'Allah.",
+   "en": "Because we can do everything for them… and still need Allah.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Enregistrez cette vidéo. Ce soir, dites-les à voix basse.",
+   "en": "Save this video. Tonight, whisper them.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et pour le travail de chaque semaine, on est là : rewayahacademy.com.",
+   "dit": "Et pour le travail de chaque semaine, on est là : Rewayah academy point com.",
+   "en": "And for the work of every week, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Une invocation du Coran, faite pour les parents. À dire ce soir, tout bas, quand il dort.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

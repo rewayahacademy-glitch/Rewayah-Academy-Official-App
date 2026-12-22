@@ -1,0 +1,131 @@
+{
+ "video": "V60",
+ "titre": "Seul, ou à quatre ?",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "classe",
+   "de": "l3",
+   "a": "l5",
+   "n": 1,
+   "titre": "Tout seul",
+   "q": [
+    "l3:récite"
+   ]
+  },
+  {
+   "type": "classe",
+   "de": "l6",
+   "a": "l8",
+   "n": 4,
+   "titre": "À quatre",
+   "q": [
+    "l6:entend",
+    "l6:autres",
+    "l7:copain",
+    "l8:Il"
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l9",
+   "lignes": [
+    {
+     "t": "Assez peu",
+     "q": "l9:peu"
+    },
+    {
+     "t": "pour être entendu",
+     "q": "l9:entendu",
+     "jeu": "bandeau"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Un professeur pour lui tout seul, ce n'est pas mieux ?",
+   "en": "Wouldn't a teacher all to himself be better?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Parfois, oui. Mais regarde ce qui se passe quand il est seul.",
+   "en": "Sometimes, yes. But look at what happens when he's alone.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Il récite, on le corrige. Il récite, on le corrige…",
+   "en": "He recites, he's corrected. He recites, he's corrected…",
+   "s": "reflexion"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et il croit qu'il est le seul à se tromper.",
+   "en": "And he thinks he's the only one making mistakes.",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Oh… Je n'y avais pas pensé.",
+   "en": "Oh… I hadn't thought of that.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "À quatre, il entend les autres buter. Et il se dit : c'est normal !",
+   "en": "In a group of four, he hears others stumble. And he thinks: it's normal!",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et quand un copain y arrive…",
+   "en": "And when a friend gets it right…",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Il veut y arriver aussi !",
+   "en": "He wants to get there too!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Assez peu pour être entendu. Assez nombreux pour s'accrocher.",
+   "en": "Few enough to be heard. Enough of them to keep going.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Trois à cinq enfants, et toujours le même enseignant.",
+   "en": "Three to five children, and always the same teacher.",
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Demandez sa place dans la troisième promotion : rewayahacademy.com.",
+   "dit": "Demandez sa place dans la troisième promotion : Rewayah academy point com.",
+   "en": "Ask for his place in our third intake: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur",
+   "ge": "ouvertes"
+  }
+ ],
+ "legende": "Un professeur pour lui tout seul, ce serait mieux ? Regardez ce qui se passe quand il n'entend jamais les autres se tromper.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

@@ -1,0 +1,151 @@
+{
+ "video": "V43",
+ "titre": "Il a déjà arrêté",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "liste",
+   "de": "l4",
+   "a": "l8",
+   "titre": "Pourquoi il a arrêté",
+   "items": [
+    {
+     "t": "Un nouvel enseignant",
+     "s": "chaque semaine",
+     "q": "l4:nouvel",
+     "non": true
+    },
+    {
+     "t": "Vingt dans la classe",
+     "s": "il attendait son tour",
+     "q": "l6:vingt",
+     "non": true
+    },
+    {
+     "t": "« Ça va, madame. »",
+     "s": "et rien d'autre",
+     "q": "l8:madame",
+     "non": true
+    }
+   ]
+  },
+  {
+   "type": "liste",
+   "de": "l11",
+   "titre": "Chez nous",
+   "items": [
+    {
+     "t": "Le même enseignant",
+     "q": "l11:même",
+     "oui": true
+    },
+    {
+     "t": "Trois à cinq enfants",
+     "q": "l11:trois",
+     "oui": true
+    },
+    {
+     "t": "Un compte rendu",
+     "s": "après chaque séance",
+     "q": "l11:compte",
+     "oui": true
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Il a déjà arrêté une fois. Et vous avez peur que ça recommence.",
+   "en": "He already quit once. And you're afraid it'll happen again.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "« On a payé, et au bout de trois semaines, plus rien ! »",
+   "dit": "On a payé, et au bout de trois semaines, plus rien !",
+   "en": "\"We paid, and after three weeks, nothing!\"",
+   "s": "gene"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Et on sait pourquoi il a arrêté ?",
+   "en": "And do we know why he quit?",
+   "s": "invite"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Chaque semaine, un nouvel enseignant.",
+   "en": "A new teacher every week.",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Il devait tout recommencer.",
+   "en": "He had to start all over again.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Ils étaient vingt. Il attendait son tour.",
+   "en": "There were twenty of them. He waited for his turn.",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Et à toi, on disait quoi ?",
+   "en": "And what did they tell you?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "« Ça va, madame. » C'est tout.",
+   "dit": "Ça va, madame. C'est tout.",
+   "en": "\"It's going fine, ma'am.\" That's all.",
+   "s": "gene"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Alors, ce n'est pas lui qui a abandonné.",
+   "en": "Then he's not the one who gave up.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "C'est la classe qui n'était pas faite pour lui !",
+   "en": "That class just wasn't made for him!",
+   "s": "surpris"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Chez nous : le même enseignant, trois à cinq enfants, un compte rendu après chaque séance.",
+   "en": "With us: the same teacher, three to five children, a report after every session.",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Offrez-lui une vraie deuxième chance, avec la troisième promotion : rewayahacademy.com.",
+   "dit": "Offrez-lui une vraie deuxième chance, avec la troisième promotion : Rewayah academy point com.",
+   "en": "Give him a real second chance, with our third intake: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur",
+   "ge": "ouvertes"
+  }
+ ],
+ "legende": "Il a déjà arrêté une fois ? Ce n'est peut-être pas lui qui a abandonné.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

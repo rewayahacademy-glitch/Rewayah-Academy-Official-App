@@ -3,17 +3,148 @@
  "titre": "Pas toujours",
  "forme": "dialogue",
  "lignes": [
-  { "id": "i1", "qui": "k", "texte": "Bilal, franchement : faut-il apprendre le Coran en ligne ?", "en": "Bilal, honestly: should people learn the Quran online?" },
-  { "id": "i2", "qui": "b", "texte": "Pas toujours.", "en": "Not always." },
-  { "id": "i3", "qui": "k", "texte": "Pas toujours ? Mais tu enseignes en ligne !", "en": "Not always? But you teach online!" },
-  { "id": "i4", "qui": "b", "texte": "Oui ! Mais si un bon enseignant est près de chez vous, commencez par lui. Rien ne remplace sa présence.", "en": "I do! But if there's a good teacher near you, start with him. Nothing replaces being in the same room." },
-  { "id": "i5", "qui": "k", "texte": "Et s'il n'y en a pas ?", "en": "And if there isn't one?" },
-  { "id": "i6", "qui": "b", "texte": "Alors il faut un enseignant en direct, toujours le même, qui vous fait réciter et qui vous corrige.", "en": "Then you need a live teacher, always the same one, who has you recite and corrects you." },
-  { "id": "i7", "qui": "k", "texte": "Et chez nous, à Rewayah ?", "en": "And here at Rewayah?" },
-  { "id": "i8", "qui": "b", "texte": "Trois séances par semaine, en petite classe, avec le même enseignant.", "en": "Three sessions a week, in a small class, with the same teacher." },
-  { "id": "i9", "qui": "k", "texte": "Et si la classe n'ouvre pas ?", "en": "What if the class doesn't open?" },
-  { "id": "i10", "qui": "b", "texte": "On vous rend tout votre argent.", "en": "You get all your money back." },
-  { "id": "i11", "qui": "k", "texte": "Voilà, c'est dit franchement ! On commence ?", "en": "There, that's honest! Shall we start?" },
-  { "id": "i12", "qui": "b", "texte": "On vous attend : rewayahacademy.com.", "dit": "On vous attend : Rewayah academy point com.", "en": "We'll be waiting for you: rewayahacademy.com" }
- ]
+  {
+   "id": "i1",
+   "qui": "k",
+   "texte": "Bilal, franchement : faut-il apprendre le Coran en ligne ?",
+   "en": "Bilal, honestly: should people learn the Quran online?"
+  },
+  {
+   "id": "i2",
+   "qui": "b",
+   "texte": "Pas toujours.",
+   "en": "Not always."
+  },
+  {
+   "id": "i3",
+   "qui": "k",
+   "texte": "Pas toujours ? Mais tu enseignes en ligne !",
+   "en": "Not always? But you teach online!"
+  },
+  {
+   "id": "i4",
+   "qui": "b",
+   "texte": "Oui ! Mais si un bon enseignant est près de chez vous, commencez par lui. Rien ne remplace sa présence.",
+   "en": "I do! But if there's a good teacher near you, start with him. Nothing replaces being in the same room."
+  },
+  {
+   "id": "i5",
+   "qui": "k",
+   "texte": "Et s'il n'y en a pas ?",
+   "en": "And if there isn't one?"
+  },
+  {
+   "id": "i6",
+   "qui": "b",
+   "texte": "Alors il faut un enseignant en direct, toujours le même, qui vous fait réciter et qui vous corrige.",
+   "en": "Then you need a live teacher, always the same one, who has you recite and corrects you."
+  },
+  {
+   "id": "i7",
+   "qui": "k",
+   "texte": "Et chez nous, à Rewayah ?",
+   "en": "And here at Rewayah?"
+  },
+  {
+   "id": "i8",
+   "qui": "b",
+   "texte": "Trois séances par semaine, en petite classe, avec le même enseignant.",
+   "en": "Three sessions a week, in a small class, with the same teacher."
+  },
+  {
+   "id": "i9",
+   "qui": "k",
+   "texte": "Et si la classe n'ouvre pas ?",
+   "en": "What if the class doesn't open?"
+  },
+  {
+   "id": "i10",
+   "qui": "b",
+   "texte": "On vous rend tout votre argent.",
+   "en": "You get all your money back."
+  },
+  {
+   "id": "i11",
+   "qui": "k",
+   "texte": "Voilà, c'est dit franchement ! On commence ?",
+   "en": "There, that's honest! Shall we start?"
+  },
+  {
+   "id": "i12",
+   "qui": "b",
+   "texte": "On vous attend : rewayahacademy.com.",
+   "dit": "On vous attend : Rewayah academy point com.",
+   "en": "We'll be waiting for you: rewayahacademy.com",
+   "v": true,
+   "g": "ouvertes"
+  }
+ ],
+ "images": [
+  {
+   "type": "scene",
+   "de": "i4",
+   "titre": "Commencez par lui",
+   "qTitre": "i4:commencez",
+   "pieces": [
+    {
+     "f": "maison",
+     "x": 270,
+     "k": 0.9
+    },
+    {
+     "f": "un-a-un",
+     "x": 740,
+     "k": 1.05,
+     "q": "i4:enseignant"
+    }
+   ]
+  },
+  {
+   "type": "classe",
+   "de": "i6",
+   "n": 4,
+   "q": [
+    "i6:réciter",
+    "i6:corrige"
+   ],
+   "titre": "Toujours le même",
+   "nomProf": "Votre enseignant"
+  },
+  {
+   "type": "liste",
+   "de": "i8",
+   "items": [
+    {
+     "t": "3 séances par semaine",
+     "q": "i8:Trois"
+    },
+    {
+     "t": "Une petite classe",
+     "q": "i8:petite"
+    },
+    {
+     "t": "Le même enseignant",
+     "q": "i8:enseignant"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "i10",
+   "lignes": [
+    {
+     "t": "Rendu.",
+     "q": "i10:rend",
+     "jeu": "geant"
+    },
+    {
+     "t": "Tout votre argent",
+     "q": "i10:argent",
+     "jeu": "bandeau"
+    }
+   ]
+  }
+ ],
+ "famille": "inscription",
+ "legende": "Faut-il apprendre le Coran en ligne ? Notre réponse va peut-être vous surprendre : pas toujours.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
 }

@@ -1,0 +1,143 @@
+{
+ "video": "V19",
+ "titre": "Regarde ton cousin",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l4",
+   "a": "l5",
+   "lignes": [
+    {
+     "t": "« Tu es moins bien",
+     "q": "l4:moins"
+    },
+    {
+     "t": "que lui. »",
+     "q": "l4:lui"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l6",
+   "source": "c2_148",
+   "q": "l6:rivalisez"
+  },
+  {
+   "type": "duel",
+   "de": "l9",
+   "a": "l10",
+   "g": {
+    "t": "Hier",
+    "s": "il butait sur ce mot",
+    "q": "l9:Hier"
+   },
+   "d": {
+    "t": "Ce soir",
+    "s": "il le lit",
+    "q": "l9:Ce"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l9:lit"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Regarde ton cousin ! Lui, il connaît déjà trois sourates ! »",
+   "dit": "Regarde ton cousin ! Lui, il connaît déjà trois sourates !",
+   "en": "\"Look at your cousin! He already knows three surahs!\"",
+   "s": "interroge"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Aïe. Même à mon âge, ça pique.",
+   "en": "Ouch. Even at my age, that stings.",
+   "s": "gene"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "On croit le pousser. Et lui, il entend quoi ?",
+   "en": "We think we're pushing him. And what does he hear?",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "« Tu es moins bien que lui. »",
+   "dit": "Tu es moins bien que lui.",
+   "en": "\"You're not as good as him.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et un jour, il finit par le croire.",
+   "en": "And one day, he ends up believing it.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Pourtant, le Coran dit : rivalisez dans les bonnes œuvres !",
+   "en": "But the Quran does say: race one another in good deeds!",
+   "s": "grave"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Oui. On court ensemble vers le bien. On ne court pas contre un enfant.",
+   "en": "Yes. We run together towards what's good. We don't run against a child.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Alors, je le compare à qui ?",
+   "en": "So who do I compare him to?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "À lui, hier. Hier, il butait sur ce mot. Ce soir, il le lit.",
+   "en": "To himself, yesterday. Yesterday he stumbled on that word. Tonight he reads it.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et ça, il peut en être fier !",
+   "en": "Now that's something to be proud of!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Ce soir, dites-lui une chose qu'il sait faire, et qu'il ne savait pas faire le mois dernier.",
+   "en": "Tonight, tell him one thing he can do that he couldn't do last month.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour suivre ses progrès à lui, on est là : rewayahacademy.com.",
+   "dit": "Et pour suivre ses progrès à lui, on est là : Rewayah academy point com.",
+   "en": "And to follow his own progress, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "« Regarde ton cousin ! » On croit le pousser. Voilà ce qu'il entend vraiment.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

@@ -1,0 +1,142 @@
+{
+ "video": "V64",
+ "titre": "Tu es intelligent",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l4",
+   "a": "l5",
+   "lignes": [
+    {
+     "t": "Intelligent",
+     "q": "l4:intelligent",
+     "jeu": "barre",
+     "qJeu": "l5:plus"
+    },
+    {
+     "t": "J'ai peur d'essayer",
+     "q": "l5:peur",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l7",
+   "a": "l8",
+   "g": {
+    "t": "Ce qu'il est",
+    "s": "« tu es intelligent »",
+    "q": "l8:est"
+   },
+   "d": {
+    "t": "Ce qu'il a fait",
+    "s": "« tu as recommencé »",
+    "q": "l7:recommencé"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l8:fait"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Ne dites plus à votre enfant : tu es intelligent.",
+   "en": "Stop telling your child: you're so clever.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Pardon ? C'est gentil, pourtant !",
+   "en": "Sorry? But that's a nice thing to say!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Oui. Mais le jour où il se trompe, il se dit quoi ?",
+   "en": "Yes. But the day he gets it wrong, what does he think?",
+   "s": "invite"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Oh… « Je ne suis plus intelligent. »",
+   "dit": "Oh… Je ne suis plus intelligent.",
+   "en": "Oh… \"I'm not clever anymore.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Alors il n'essaie plus. Il a trop peur de perdre son titre.",
+   "en": "So he stops trying. He's too afraid of losing his title.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Et quand il réussit sa sourate, je lui dis quoi ?",
+   "en": "So when he gets his surah right, what do I say?",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "« Tu as recommencé cinq fois, et tu y es arrivé. »",
+   "dit": "Tu as recommencé cinq fois, et tu y es arrivé.",
+   "en": "\"You tried five times, and you did it.\"",
+   "s": "sourire",
+   "g": "coeur"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Ah ! Je félicite ce qu'il a fait. Pas ce qu'il est.",
+   "en": "Ah! I praise what he did. Not what he is.",
+   "s": "surpris"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Et demain, quand c'est dur, il sait quoi faire : recommencer.",
+   "en": "And tomorrow, when it's hard, he knows what to do: try again.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Ce soir, changez une seule phrase.",
+   "en": "Tonight, change just one sentence.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Et envoyez cette vidéo à ses grands-parents !",
+   "en": "And send this to his grandparents!",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Pour une classe où l'on félicite l'effort, on est là : rewayahacademy.com.",
+   "dit": "Pour une classe où l'on félicite l'effort, on est là : Rewayah academy point com.",
+   "en": "For a class where effort gets the praise, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:coeur",
+   "ge": "on:ouvertes"
+  }
+ ],
+ "legende": "Ne dites plus à votre enfant « tu es intelligent ». Dites plutôt ceci. À envoyer à ses grands-parents !\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

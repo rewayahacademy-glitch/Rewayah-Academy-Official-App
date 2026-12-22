@@ -1,0 +1,122 @@
+{
+ "video": "V35",
+ "titre": "Une seule sourate",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commenter",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l5",
+   "a": "l6",
+   "source": "meilleur",
+   "q": "l5:meilleurs",
+   "qFin": "l5:fin"
+  },
+  {
+   "type": "chemin",
+   "de": "l7",
+   "a": "l9",
+   "etapes": [
+    {
+     "t": "J'apprends",
+     "q": "l7:fais"
+    },
+    {
+     "t": "Je fais vérifier",
+     "q": "l7:vérifier"
+    },
+    {
+     "t": "Je la donne",
+     "q": "l7:donne-la"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Vous ne connaissez qu'une seule sourate ? Vous avez déjà un élève.",
+   "en": "You only know one surah? You already have a student.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Un élève ? Moi ?",
+   "en": "A student? Me?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Ton petit frère. Ta fille. Ta mère.",
+   "en": "Your little brother. Your daughter. Your mother.",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Mais avec une seule sourate…",
+   "en": "But with just one surah…",
+   "s": "gene"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Le Prophète ﷺ a dit : les meilleurs d'entre vous sont ceux qui apprennent le Coran et l'enseignent.",
+   "dit": "Le Prophète, paix et salut sur lui, a dit : les meilleurs d'entre vous sont ceux qui apprennent le Coran et l'enseignent.",
+   "en": "The Prophet ﷺ said: the best of you are those who learn the Quran and teach it.",
+   "s": "grave"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Apprendre, et enseigner. Les deux !",
+   "en": "Learning, and teaching. Both!",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Alors, fais vérifier ta sourate. Puis donne-la.",
+   "en": "So have your surah checked. Then pass it on.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "La faire vérifier d'abord ?",
+   "en": "Have it checked first?",
+   "s": "interroge"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Oui ! Sinon, tu donnes aussi tes erreurs !",
+   "en": "Yes! Otherwise you pass on your mistakes too!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Et vous, à qui allez-vous l'apprendre ? Dites-le-nous en commentaire.",
+   "en": "And you, who will you teach it to? Tell us in the comments.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Et pour faire vérifier la vôtre, on est là : rewayahacademy.com.",
+   "dit": "Et pour faire vérifier la vôtre, on est là : Rewayah academy point com.",
+   "en": "And to have yours checked, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Vous ne connaissez qu'une seule sourate ? Alors vous avez déjà un élève. Qui est-ce ?\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

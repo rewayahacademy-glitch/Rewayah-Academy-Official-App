@@ -3,19 +3,158 @@
  "titre": "Cinq minutes",
  "forme": "dialogue",
  "lignes": [
-  { "id": "c1", "qui": "b", "texte": "Demain, je commence. Une heure de Coran par jour !", "en": "Tomorrow I'm starting. An hour of Quran a day!" },
-  { "id": "c2", "qui": "k", "texte": "Une heure ? Et la semaine prochaine ?", "en": "An hour? And next week?" },
-  { "id": "c3", "qui": "b", "texte": "La semaine prochaine…", "en": "Next week..." },
-  { "id": "c4", "qui": "k", "texte": "Je te comprends, j'ai fait pareil ! Commence par cinq minutes.", "en": "I get it, I did the same! Start with five minutes." },
-  { "id": "c5", "qui": "b", "texte": "Cinq minutes ? C'est presque rien !", "en": "Five minutes? That's almost nothing!" },
-  { "id": "c6", "qui": "k", "texte": "Sur une année, c'est plus de trente heures.", "en": "Over a year, that's more than thirty hours." },
-  { "id": "c7", "qui": "b", "texte": "Trente heures ?", "en": "Thirty hours?" },
-  { "id": "c8", "qui": "k", "texte": "Et le Prophète ﷺ a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.", "dit": "Et le Prophète, paix et salut sur lui, a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.", "en": "And the Prophet ﷺ said: the deeds Allah loves most are the regular ones, even if they're small." },
-  { "id": "c9", "qui": "b", "texte": "Donc, petit. Mais chaque jour.", "en": "So: small. But every day." },
-  { "id": "c10", "qui": "k", "texte": "Et toujours après la même prière. Comme ça, tu n'oublies pas.", "en": "And always after the same prayer. That way you don't forget." },
-  { "id": "c11", "qui": "b", "texte": "Et si je rate un jour ?", "en": "And if I miss a day?" },
-  { "id": "c12", "qui": "k", "texte": "Tu reprends le lendemain. Cinq minutes. Pas dix !", "en": "You pick it up the next day. Five minutes. Not ten!" },
-  { "id": "c13", "qui": "b", "texte": "Promis ! Et vous, ce sera après quelle prière ? Écrivez-le en commentaire.", "en": "Promise! What about you? After which prayer? Tell us in the comments." },
-  { "id": "c14", "qui": "k", "texte": "Et pour tenir, à plusieurs, on est là : rewayahacademy.com.", "dit": "Et pour tenir, à plusieurs, on est là : Rewayah academy point com.", "en": "It's easier together, and we're here: rewayahacademy.com" }
- ]
+  {
+   "id": "c1",
+   "qui": "b",
+   "texte": "Demain, je commence. Une heure de Coran par jour !",
+   "en": "Tomorrow I'm starting. An hour of Quran a day!"
+  },
+  {
+   "id": "c2",
+   "qui": "k",
+   "texte": "Une heure ? Et la semaine prochaine ?",
+   "en": "An hour? And next week?"
+  },
+  {
+   "id": "c3",
+   "qui": "b",
+   "texte": "La semaine prochaine…",
+   "en": "Next week..."
+  },
+  {
+   "id": "c4",
+   "qui": "k",
+   "texte": "Je te comprends, j'ai fait pareil ! Commence par cinq minutes.",
+   "en": "I get it, I did the same! Start with five minutes."
+  },
+  {
+   "id": "c5",
+   "qui": "b",
+   "texte": "Cinq minutes ? C'est presque rien !",
+   "en": "Five minutes? That's almost nothing!"
+  },
+  {
+   "id": "c6",
+   "qui": "k",
+   "texte": "Sur une année, c'est plus de trente heures.",
+   "en": "Over a year, that's more than thirty hours."
+  },
+  {
+   "id": "c7",
+   "qui": "b",
+   "texte": "Trente heures ?",
+   "en": "Thirty hours?"
+  },
+  {
+   "id": "c8",
+   "qui": "k",
+   "texte": "Et le Prophète ﷺ a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.",
+   "dit": "Et le Prophète, paix et salut sur lui, a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.",
+   "en": "And the Prophet ﷺ said: the deeds Allah loves most are the regular ones, even if they're small."
+  },
+  {
+   "id": "c9",
+   "qui": "b",
+   "texte": "Donc, petit. Mais chaque jour.",
+   "en": "So: small. But every day."
+  },
+  {
+   "id": "c10",
+   "qui": "k",
+   "texte": "Et toujours après la même prière. Comme ça, tu n'oublies pas.",
+   "en": "And always after the same prayer. That way you don't forget."
+  },
+  {
+   "id": "c11",
+   "qui": "b",
+   "texte": "Et si je rate un jour ?",
+   "en": "And if I miss a day?"
+  },
+  {
+   "id": "c12",
+   "qui": "k",
+   "texte": "Tu reprends le lendemain. Cinq minutes. Pas dix !",
+   "en": "You pick it up the next day. Five minutes. Not ten!"
+  },
+  {
+   "id": "c13",
+   "qui": "b",
+   "texte": "Promis ! Et vous, ce sera après quelle prière ? Écrivez-le en commentaire.",
+   "en": "Promise! What about you? After which prayer? Tell us in the comments.",
+   "v": true
+  },
+  {
+   "id": "c14",
+   "qui": "k",
+   "texte": "Et pour tenir, à plusieurs, on est là : rewayahacademy.com.",
+   "dit": "Et pour tenir, à plusieurs, on est là : Rewayah academy point com.",
+   "en": "It's easier together, and we're here: rewayahacademy.com",
+   "v": true,
+   "g": "coeur"
+  }
+ ],
+ "images": [
+  {
+   "type": "mot",
+   "de": "c4",
+   "a": "c5",
+   "lignes": [
+    {
+     "t": "5 minutes",
+     "q": "c4:cinq",
+     "jeu": "geant"
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "c6",
+   "a": "c7",
+   "titre": "Cinq minutes par jour",
+   "etapes": [
+    {
+     "v": 5,
+     "l": "minutes par jour",
+     "q": "c6:année"
+    },
+    {
+     "v": 30,
+     "l": "heures en un an, et plus",
+     "q": "c6:trente"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "c8",
+   "source": "constance",
+   "q": "c8:actes"
+  },
+  {
+   "type": "semaine",
+   "de": "c10",
+   "a": "c12",
+   "titre": "Toujours après la même prière",
+   "jours": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "q": [
+    "c10:toujours",
+    "c10:même",
+    "c10:prière",
+    "c12:reprends",
+    "c12:Cinq",
+    "c12:dix"
+   ],
+   "texte": "Un jour raté ? Tu reprends le lendemain",
+   "qTexte": "c12:lendemain"
+  }
+ ],
+ "famille": "valeur",
+ "legende": "Une heure demain, ou cinq minutes tous les jours ? Dites-nous en commentaire : après quelle prière ouvrirez-vous le Coran ?\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
 }

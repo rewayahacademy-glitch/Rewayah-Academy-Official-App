@@ -1,0 +1,141 @@
+{
+ "video": "V39",
+ "titre": "Quatre pages",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l3",
+   "a": "l6",
+   "titre": "Le Coran a 604 pages",
+   "etapes": [
+    {
+     "v": 4,
+     "l": "pages après chaque prière",
+     "q": "l3:Quatre"
+    },
+    {
+     "v": 20,
+     "l": "pages par jour",
+     "q": "l4:vingt"
+    },
+    {
+     "v": 600,
+     "l": "pages en trente jours",
+     "q": "l6:Six"
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l9",
+   "a": "l10",
+   "titre": "Plus lentement",
+   "etapes": [
+    {
+     "v": 1,
+     "l": "page après chaque prière",
+     "q": "l9:page"
+    },
+    {
+     "v": 150,
+     "l": "pages : un quart du Coran",
+     "q": "l9:quart"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Lire tout le Coran pendant le Ramadan, c'est quatre pages.",
+   "en": "Reading the whole Quran in Ramadan is just four pages.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Quatre pages ? Il en a six cent quatre !",
+   "en": "Four pages? It has six hundred and four!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Quatre pages, après chaque prière. Compte avec moi.",
+   "en": "Four pages, after each prayer. Count with me.",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Cinq prières… Ça fait vingt pages par jour.",
+   "en": "Five prayers… That's twenty pages a day.",
+   "s": "reflexion"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Et en trente jours ?",
+   "en": "And in thirty days?",
+   "s": "invite"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Six cents ! Il en manque quatre !",
+   "en": "Six hundred! We're four short!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Celles-là, garde-les pour la dernière nuit.",
+   "en": "Keep those for the last night.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Oh, j'aime bien ! Et si je lis lentement ?",
+   "en": "Oh, I like that! And if I read slowly?",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Une page après chaque prière. À la fin du mois, tu as lu un quart du Coran.",
+   "en": "One page after each prayer. By the end of the month, you've read a quarter of the Quran.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Un quart ! Ça, je peux le faire.",
+   "en": "A quarter! That, I can do.",
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Enregistrez ce calcul, et envoyez-le à votre famille.",
+   "en": "Save this maths, and send it to your family.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et si vous ne savez pas encore lire, commencez maintenant : rewayahacademy.com.",
+   "dit": "Et si vous ne savez pas encore lire, commencez maintenant : Rewayah academy point com.",
+   "en": "And if you can't read yet, start now: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur"
+  }
+ ],
+ "legende": "Lire tout le Coran pendant le Ramadan : quatre pages après chaque prière. Enregistrez le calcul, envoyez-le à votre famille.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

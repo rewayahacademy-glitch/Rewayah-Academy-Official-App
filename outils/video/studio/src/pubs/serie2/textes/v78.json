@@ -1,0 +1,111 @@
+{
+ "video": "V78",
+ "titre": "La première séance",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.6,
+ "images": [
+  {
+   "type": "ecranClasse",
+   "de": "l2",
+   "a": "l8",
+   "n": 4,
+   "q": [
+    "l4:voix",
+    "l5:trois",
+    "l6:Chacun",
+    "l6:tour",
+    "l7:trompe",
+    "l8:réussit"
+   ],
+   "lettre": "l6:lettre"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Mardi, dix-huit heures. Quatre visages dans quatre petites fenêtres.",
+   "en": "Tuesday, six p.m. Four faces in four little windows.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Personne ne parle. Une petite fille regarde sa mère, à côté.",
+   "en": "Nobody speaks. A little girl looks at her mother beside her.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "L'enseignante dit : assalamou alaykoum. Et elle attend.",
+   "en": "The teacher says: assalamu alaykum. And she waits.",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Une voix répond. Tout bas.",
+   "en": "One voice answers. Very quietly.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et puis les trois autres !",
+   "en": "And then the three others!",
+   "s": "sourire"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Elle écrit une lettre. Une seule. Chacun la dit, à son tour.",
+   "en": "She writes a letter. Just one. Each of them says it in turn.",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Une petite fille se trompe. Elle rougit. Et l'enseignante lui dit : encore une fois, avec moi.",
+   "en": "One little girl gets it wrong. She blushes. And the teacher says: once more, with me.",
+   "s": "touche encore:tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Elle réussit. Et là, elle regarde la caméra, comme si elle avait gagné une coupe !",
+   "en": "She gets it. And she looks at the camera as if she'd just won a cup!",
+   "s": "rire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "C'est comme ça que ça commence. Toujours.",
+   "en": "That's how it begins. Every time.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "La troisième promotion s'inscrit en ce moment.",
+   "en": "Our third intake is enrolling right now.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Il manque une fenêtre. Celle de votre enfant : rewayahacademy.com.",
+   "dit": "Il manque une fenêtre. Celle de votre enfant : Rewayah academy point com.",
+   "en": "One window is missing. Your child's: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur",
+   "ge": "ouvertes"
+  }
+ ],
+ "legende": "Mardi, dix-huit heures. Quatre petites fenêtres, une lettre, une petite fille qui rougit. La première séance.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

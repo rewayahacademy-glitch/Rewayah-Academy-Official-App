@@ -1,0 +1,134 @@
+{
+ "video": "V33",
+ "titre": "Jamais seuls",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l3",
+   "a": "l4",
+   "source": "cercle",
+   "q": "l3:réunissent",
+   "qFin": "l4:fin"
+  },
+  {
+   "type": "liste",
+   "de": "l5",
+   "a": "l7",
+   "items": [
+    {
+     "t": "La sérénité",
+     "q": "l5:sérénité"
+    },
+    {
+     "t": "La miséricorde",
+     "q": "l5:miséricorde"
+    },
+    {
+     "t": "Les anges autour d'eux",
+     "q": "l6:anges"
+    },
+    {
+     "t": "Allah les mentionne",
+     "q": "l6:mentionne"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Ils sont assis ensemble, ils lisent le Coran. Et ils ne sont pas seuls.",
+   "en": "They're sitting together, reading the Quran. And they're not alone.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Pas seuls ? Qui est avec eux ?",
+   "en": "Not alone? Who's with them?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Le Prophète ﷺ a parlé de ceux qui se réunissent dans une des demeures d'Allah, pour réciter Son Livre et l'étudier ensemble.",
+   "dit": "Le Prophète, paix et salut sur lui, a parlé de ceux qui se réunissent dans une des demeures d'Allah, pour réciter Son Livre et l'étudier ensemble.",
+   "en": "The Prophet ﷺ spoke of those who gather in one of the houses of Allah, to recite His Book and study it together.",
+   "s": "grave"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et que se passe-t-il ?",
+   "en": "And what happens?",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "La sérénité descend sur eux. La miséricorde les couvre.",
+   "en": "Tranquillity comes down upon them. Mercy covers them.",
+   "s": "grave"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Les anges les entourent. Et Allah les mentionne auprès de ceux qui sont auprès de Lui.",
+   "en": "The angels surround them. And Allah mentions them to those who are with Him.",
+   "s": "grave"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Quatre cadeaux. Pour s'être assis ensemble.",
+   "en": "Four gifts. For sitting together.",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Et si on ne sait pas encore lire ?",
+   "en": "And if you can't read yet?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Assieds-toi, et écoute. Tout le monde a commencé comme ça.",
+   "en": "Sit down, and listen. Everyone started that way.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Un cercle près de chez vous ? Allez-y cette semaine, avec votre enfant.",
+   "en": "Is there a circle near you? Go this week, with your child.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Envoyez cette vidéo à la personne que vous voulez emmener.",
+   "en": "Send this to the person you'd like to take with you.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour préparer votre lecture, on est là : rewayahacademy.com.",
+   "dit": "Et pour préparer votre lecture, on est là : Rewayah academy point com.",
+   "en": "And to prepare your reading, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Ils lisent le Coran ensemble, et ils ne sont pas seuls. À envoyer à la personne que vous voulez emmener.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

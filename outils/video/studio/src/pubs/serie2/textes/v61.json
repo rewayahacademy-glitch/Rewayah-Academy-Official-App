@@ -1,0 +1,126 @@
+{
+ "video": "V61",
+ "titre": "Un inconnu sur un écran",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "liste",
+   "de": "l4",
+   "a": "l9",
+   "items": [
+    {
+     "t": "Sa fiche, à lire avant",
+     "q": "l4:lis"
+    },
+    {
+     "t": "Toujours le même",
+     "q": "l6:même"
+    },
+    {
+     "t": "Vous pouvez écouter",
+     "s": "quand la classe est ouverte à l'observation",
+     "q": "l8:écoutes"
+    },
+    {
+     "t": "L'ordinateur au salon",
+     "q": "l9:salon"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Je ne laisse pas mon enfant avec un inconnu sur un écran. »",
+   "dit": "Je ne laisse pas mon enfant avec un inconnu sur un écran.",
+   "en": "\"I'm not leaving my child with a stranger on a screen.\"",
+   "s": "interroge"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Et tu as raison. Moi non plus, je ne le ferais pas.",
+   "en": "And you're right. I wouldn't either.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Alors, comment tu me rassures ?",
+   "en": "So how do you reassure me?",
+   "s": "invite"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Un : tu lis qui il est, sur sa fiche.",
+   "en": "One: you read who he is, on his profile.",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Deux ?",
+   "en": "Two?",
+   "s": "invite"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "C'est toujours le même. Très vite, ce n'est plus un inconnu.",
+   "en": "It's always the same one. Very soon, he's not a stranger anymore.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Trois ?",
+   "en": "Three?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Quand la classe est ouverte à l'observation, tu entres, et tu écoutes.",
+   "en": "When the class is open for observation, you come in, and you listen.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et quatre : l'ordinateur reste dans le salon !",
+   "en": "And four: the computer stays in the living room!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Avec toi à côté. C'est le meilleur conseil de la vidéo !",
+   "en": "With you right there. That's the best advice in this video!",
+   "s": "rire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Ne confiez votre enfant qu'à ceux qui acceptent d'être regardés.",
+   "en": "Only trust your child to people who accept being watched.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Venez voir. Les inscriptions sont ouvertes : rewayahacademy.com.",
+   "dit": "Venez voir. Les inscriptions sont ouvertes : Rewayah academy point com.",
+   "en": "Come and see. Enrolment is open: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "« Je ne laisse pas mon enfant avec un inconnu sur un écran. » Vous avez raison. Quatre choses à exiger.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

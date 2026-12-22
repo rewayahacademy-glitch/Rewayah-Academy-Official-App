@@ -1,0 +1,104 @@
+{
+ "video": "V71",
+ "titre": "Au bout du fil",
+ "forme": "seul",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.2,
+ "images": [
+  {
+   "type": "scene",
+   "de": "l2",
+   "a": "l3",
+   "pieces": [
+    {
+     "f": "telephone",
+     "x": 540,
+     "k": 1.2,
+     "jeu": "saute"
+    }
+   ]
+  },
+  {
+   "type": "mois",
+   "de": "l5",
+   "n": 7,
+   "titre": "Sept versets",
+   "q": "l5:Sept",
+   "qFin": "l5:fin"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Sa grand-mère vit loin. Elle appelle tous les vendredis.",
+   "en": "His grandmother lives far away. She calls every Friday.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "« Passe-moi le petit. » Et vous lui tendez le téléphone.",
+   "dit": "Passe-moi le petit. Et vous lui tendez le téléphone.",
+   "en": "\"Put the little one on.\" And you hand him the phone.",
+   "s": "sourire"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "D'habitude, il dit : ça va, mamie ? Et il retourne jouer.",
+   "en": "Usually he says: hi, Grandma! And goes back to playing.",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Mais ce vendredi, il ne dit rien. Il respire. Et il récite.",
+   "en": "But this Friday, he says nothing. He takes a breath. And he recites.",
+   "s": "tendre récite:touche"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Sept versets. Jusqu'au bout.",
+   "en": "Seven verses. All the way through.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Au bout du fil, plus un bruit.",
+   "en": "On the other end, not a sound.",
+   "s": "touche",
+   "apres": 0.5
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Et puis une voix, tout bas : « Encore, mon petit. Encore. »",
+   "dit": "Et puis une voix, tout bas : Encore, mon petit. Encore.",
+   "en": "And then a voice, very softly: \"Again, my little one. Again.\"",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Cet appel-là se prépare. Un peu chaque semaine, avec quelqu'un qui l'écoute.",
+   "en": "A call like that takes preparing. A little every week, with someone who listens to him.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "On est là pour ça : rewayahacademy.com.",
+   "dit": "On est là pour ça : Rewayah academy point com.",
+   "en": "That's what we're here for: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes"
+  }
+ ],
+ "legende": "Sa grand-mère appelle le vendredi. D'habitude, il dit bonjour et retourne jouer. Mais ce vendredi…\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

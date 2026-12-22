@@ -1,0 +1,117 @@
+{
+ "video": "V66",
+ "titre": "La chaîne",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l3",
+   "a": "l4",
+   "source": "bouche",
+   "titre": "Ibn Mas'oud raconte",
+   "q": "l3:appris",
+   "qFin": "l3:fin"
+  },
+  {
+   "type": "chaine",
+   "de": "l5",
+   "a": "l9",
+   "n": 7,
+   "titre": "De bouche à oreille",
+   "q": "l5:récité",
+   "qFin": "l7:fin",
+   "qVous": "l9:Vous"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Entre le Prophète ﷺ et vous, il y a une chaîne. Et elle est faite de gens.",
+   "dit": "Entre le Prophète, paix et salut sur lui, et vous, il y a une chaîne. Et elle est faite de gens.",
+   "en": "Between the Prophet ﷺ and you, there's a chain. And it's made of people.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Une chaîne de quoi ?",
+   "en": "A chain of what?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "De bouches et d'oreilles. Ibn Mas'oud disait : j'ai appris, de la bouche du Prophète, plus de soixante-dix sourates.",
+   "en": "Mouths and ears. Ibn Mas'ud used to say: I learned more than seventy surahs from the Prophet's own mouth.",
+   "s": "grave"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "De sa bouche. Pas d'un livre !",
+   "en": "From his mouth. Not from a book!",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Puis il a récité à quelqu'un, qui a récité à quelqu'un d'autre…",
+   "en": "Then he recited to someone, who recited to someone else…",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Et ainsi de suite, jusqu'à mon enseignant. Et jusqu'à moi.",
+   "en": "And so on, down to my own teacher. And down to me.",
+   "s": "touche",
+   "g": "moi:coeur"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Quatorze siècles. Et personne n'a lâché.",
+   "en": "Fourteen centuries. And nobody let go.",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Mais il manque quelqu'un, au bout.",
+   "en": "But someone's missing, at the end.",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Vous. Et votre enfant, après vous.",
+   "en": "You. And your child, after you.",
+   "v": true,
+   "s": "sourire",
+   "g": "presente"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Envoyez cette vidéo à la personne qui vous a appris la Fatiha.",
+   "en": "Send this to the person who taught you Al-Fatiha.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et pour prendre votre place, on est là : rewayahacademy.com.",
+   "dit": "Et pour prendre votre place, on est là : Rewayah academy point com.",
+   "en": "And to take your place, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:coeur",
+   "ge": "on:ouvertes"
+  }
+ ],
+ "legende": "Entre le Prophète ﷺ et vous, il y a une chaîne de personnes. À envoyer à celui ou celle qui vous a appris la Fatiha.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

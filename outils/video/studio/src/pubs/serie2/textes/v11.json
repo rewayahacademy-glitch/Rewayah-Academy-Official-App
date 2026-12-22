@@ -3,20 +3,98 @@
  "titre": "Comment s'inscrire",
  "forme": "dialogue",
  "lignes": [
-  { "id": "k1", "qui": "k", "texte": "Apprendre le Coran en ligne, d'accord. Mais comment ça se passe, en vrai ?", "en": "Learning the Quran online, okay. But how does it really work?" },
-  { "id": "k2", "qui": "k", "texte": "Bilal, tu nous montres ?", "en": "Bilal, can you show us?" },
-  { "id": "k3", "qui": "b", "texte": "Avec plaisir ! D'abord, vous dites pour qui : votre enfant, ou vous.", "en": "With pleasure! First, you say who it's for: your child, or you." },
-  { "id": "k4", "qui": "k", "texte": "Et après ?", "en": "And then?" },
-  { "id": "k5", "qui": "b", "texte": "Une vraie personne lit votre demande, et vous répond.", "en": "A real person reads your request, and gets back to you." },
-  { "id": "k6", "qui": "k", "texte": "Ah, ça me rassure ! Et l'horaire ?", "en": "Oh, that's good to know! And the schedule?" },
-  { "id": "k7", "qui": "b", "texte": "C'est vous qui choisissez : trois jours, et votre heure.", "en": "That's up to you: three days, and your own time." },
-  { "id": "k8", "qui": "k", "texte": "Et on paie quand ?", "en": "And when do we pay?" },
-  { "id": "k9", "qui": "b", "texte": "Le premier mois, avec votre demande. Et si aucune classe n'ouvre, on vous rend tout.", "en": "The first month, with your request. And if no class opens, you get it all back." },
-  { "id": "k10", "qui": "k", "texte": "Tout ?", "en": "All of it?" },
-  { "id": "k11", "qui": "b", "texte": "Tout !", "en": "All of it!" },
-  { "id": "k12", "qui": "k", "texte": "Et l'enseignant ?", "en": "And the teacher?" },
-  { "id": "k13", "qui": "b", "texte": "On le choisit pour votre classe, et on vous prévient à chaque étape.", "en": "We choose one for your class, and we keep you posted at every step." },
-  { "id": "k14", "qui": "k", "texte": "Eh bien, c'est simple !", "en": "Well, that's easy!" },
-  { "id": "k15", "qui": "b", "texte": "Alors, on vous attend : rewayahacademy.com.", "dit": "Alors, on vous attend : Rewayah academy point com.", "en": "So, we'll be waiting for you: rewayahacademy.com" }
- ]
+  {
+   "id": "k1",
+   "qui": "k",
+   "texte": "Apprendre le Coran en ligne, d'accord. Mais comment ça se passe, en vrai ?",
+   "en": "Learning the Quran online, okay. But how does it really work?"
+  },
+  {
+   "id": "k2",
+   "qui": "k",
+   "texte": "Bilal, tu nous montres ?",
+   "en": "Bilal, can you show us?"
+  },
+  {
+   "id": "k3",
+   "qui": "b",
+   "texte": "Avec plaisir ! D'abord, vous dites pour qui : votre enfant, ou vous.",
+   "en": "With pleasure! First, you say who it's for: your child, or you."
+  },
+  {
+   "id": "k4",
+   "qui": "k",
+   "texte": "Et après ?",
+   "en": "And then?"
+  },
+  {
+   "id": "k5",
+   "qui": "b",
+   "texte": "Une vraie personne lit votre demande, et vous répond.",
+   "en": "A real person reads your request, and gets back to you."
+  },
+  {
+   "id": "k6",
+   "qui": "k",
+   "texte": "Ah, ça me rassure ! Et l'horaire ?",
+   "en": "Oh, that's good to know! And the schedule?"
+  },
+  {
+   "id": "k7",
+   "qui": "b",
+   "texte": "C'est vous qui choisissez : trois jours, et votre heure.",
+   "en": "That's up to you: three days, and your own time."
+  },
+  {
+   "id": "k8",
+   "qui": "k",
+   "texte": "Et on paie quand ?",
+   "en": "And when do we pay?"
+  },
+  {
+   "id": "k9",
+   "qui": "b",
+   "texte": "Le premier mois, avec votre demande. Et si aucune classe n'ouvre, on vous rend tout.",
+   "en": "The first month, with your request. And if no class opens, you get it all back."
+  },
+  {
+   "id": "k10",
+   "qui": "k",
+   "texte": "Tout ?",
+   "en": "All of it?"
+  },
+  {
+   "id": "k11",
+   "qui": "b",
+   "texte": "Tout !",
+   "en": "All of it!"
+  },
+  {
+   "id": "k12",
+   "qui": "k",
+   "texte": "Et l'enseignant ?",
+   "en": "And the teacher?"
+  },
+  {
+   "id": "k13",
+   "qui": "b",
+   "texte": "On le choisit pour votre classe, et on vous prévient à chaque étape.",
+   "en": "We choose one for your class, and we keep you posted at every step."
+  },
+  {
+   "id": "k14",
+   "qui": "k",
+   "texte": "Eh bien, c'est simple !",
+   "en": "Well, that's easy!"
+  },
+  {
+   "id": "k15",
+   "qui": "b",
+   "texte": "Alors, on vous attend : rewayahacademy.com.",
+   "dit": "Alors, on vous attend : Rewayah academy point com.",
+   "en": "So, we'll be waiting for you: rewayahacademy.com"
+  }
+ ],
+ "famille": "inscription",
+ "legende": "Comment s'inscrire ? On vous montre tout, étape par étape. Inscriptions 2027 ouvertes, troisième promotion.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
 }

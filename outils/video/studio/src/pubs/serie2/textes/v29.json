@@ -1,0 +1,145 @@
+{
+ "video": "V29",
+ "titre": "Tu sais nager ?",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "images": [
+  {
+   "type": "nage",
+   "de": "l4",
+   "a": "l6",
+   "q": "l6:tu"
+  },
+  {
+   "type": "duel",
+   "de": "l8",
+   "a": "l10",
+   "g": {
+    "t": "Écouter",
+    "s": "l'oreille apprend",
+    "q": "l8:oreille"
+   },
+   "d": {
+    "t": "Réciter",
+    "s": "la bouche essaie",
+    "q": "l8:bouche"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l9:quelqu'un"
+   }
+  },
+  {
+   "type": "liste",
+   "de": "l11",
+   "titre": "Ce soir",
+   "items": [
+    {
+     "t": "J'écoute",
+     "q": "l11:écoute"
+    },
+    {
+     "t": "Je récite à voix haute",
+     "q": "l11:récitez"
+    },
+    {
+     "t": "Devant quelqu'un",
+     "q": "l11:quelqu'un"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Vous écoutez le Coran tous les jours. Et votre récitation n'avance pas.",
+   "en": "You listen to the Quran every day. And your recitation isn't improving.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "C'est normal !",
+   "en": "That's normal!",
+   "s": "amuse"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Normal ? J'écoute une heure par jour !",
+   "en": "Normal? I listen for an hour a day!",
+   "s": "surpris"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Tu as déjà regardé quelqu'un nager ?",
+   "en": "Have you ever watched someone swim?",
+   "s": "invite"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Oui, plein de fois.",
+   "en": "Yes, plenty of times.",
+   "s": "sourire"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Et tu sais nager ?",
+   "en": "And can you swim?",
+   "s": "amuse"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "…D'accord. J'ai compris !",
+   "en": "…All right. I get it!",
+   "s": "rire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "L'oreille apprend. Mais la bouche, il faut qu'elle essaie.",
+   "en": "The ear learns. But the mouth has to try.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et que quelqu'un me regarde nager !",
+   "en": "And someone has to watch me swim!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Pour te dire : là, ton bras. Et là, ta lettre.",
+   "en": "To tell you: there, your arm. And there, your letter.",
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Ce soir, après l'écoute, récitez un verset à voix haute. Devant quelqu'un.",
+   "en": "Tonight, after listening, recite one verse out loud. In front of someone.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et s'il vous manque ce quelqu'un, on est là : rewayahacademy.com.",
+   "dit": "Et s'il vous manque ce quelqu'un, on est là : Rewayah academy point com.",
+   "en": "And if you don't have that someone, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Vous écoutez le Coran tous les jours, et votre récitation n'avance pas ? Une question : savez-vous nager ?\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

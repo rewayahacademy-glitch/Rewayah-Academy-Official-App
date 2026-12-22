@@ -1,0 +1,128 @@
+{
+ "video": "V70",
+ "titre": "Une petite voix",
+ "forme": "seul",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.2,
+ "images": [
+  {
+   "type": "scene",
+   "de": "l2",
+   "a": "l3",
+   "pieces": [
+    {
+     "f": "porte-entrouverte",
+     "x": 540,
+     "k": 1.25
+    },
+    {
+     "f": "ondes-sonores",
+     "x": 810,
+     "k": 0.5,
+     "q": "l2:voix"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l5",
+   "pieces": [
+    {
+     "f": "eleve-lit",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  },
+  {
+   "type": "semaine",
+   "de": "l8",
+   "titre": "Le même enseignant",
+   "jours": [
+    0,
+    2,
+    4
+   ],
+   "q": [
+    "l8:Trois",
+    "l8:semaine",
+    "l8:enseignant"
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Six heures du matin. La maison dort encore.",
+   "en": "Six in the morning. The house is still asleep.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Et au bout du couloir, vous entendez une petite voix.",
+   "en": "And down the hall, you hear a small voice.",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Vous marchez sans bruit. La porte est entrouverte.",
+   "en": "You walk quietly. The door is ajar.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "C'est votre fille. Elle récite. Personne ne le lui a demandé.",
+   "en": "It's your daughter. She's reciting. Nobody asked her to.",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Elle bute sur un mot. Elle recommence. Et elle y arrive.",
+   "en": "She stumbles on a word. She tries again. And she gets it.",
+   "s": "tendre arrive:sourire"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Vous, vous n'osez plus bouger.",
+   "en": "And you don't dare move.",
+   "s": "touche",
+   "g": "coeur"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "On ne vous vend pas des cours de Coran. On prépare ce matin-là.",
+   "en": "We're not selling you Quran lessons. We're preparing that morning.",
+   "s": "tendre",
+   "accent": [
+    "ce",
+    "matin-là"
+   ]
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Trois fois par semaine, avec le même enseignant, une lettre après l'autre.",
+   "en": "Three times a week, with the same teacher, one letter at a time.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Préparez-le avec nous. Les inscriptions sont ouvertes : rewayahacademy.com.",
+   "dit": "Préparez-le avec nous. Les inscriptions sont ouvertes : Rewayah academy point com.",
+   "en": "Prepare it with us. Enrolment is open: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur"
+  }
+ ],
+ "legende": "Six heures du matin. Au bout du couloir, une petite voix récite. Personne ne le lui a demandé.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

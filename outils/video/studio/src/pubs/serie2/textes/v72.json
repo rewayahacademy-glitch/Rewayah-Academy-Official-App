@@ -1,0 +1,101 @@
+{
+ "video": "V72",
+ "titre": "Qui veut lire ?",
+ "forme": "seul",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.2,
+ "images": [
+  {
+   "type": "scene",
+   "de": "l4",
+   "a": "l5",
+   "titre": "« Qui veut lire ? »",
+   "qTitre": "l4:lire",
+   "pieces": [
+    {
+     "f": "halqa",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  },
+  {
+   "type": "classe",
+   "de": "l7",
+   "n": 5,
+   "titre": "Des débutants comme vous",
+   "q": [
+    "l7:commence",
+    "l7:lettre",
+    "l7:classe",
+    "l7:débutants",
+    "l7:vous"
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "« Qui veut lire ? » Et là, tout le monde regarde ses pieds.",
+   "dit": "Qui veut lire ? Et là, tout le monde regarde ses pieds.",
+   "en": "\"Who wants to read?\" And suddenly everyone's staring at their feet.",
+   "s": "amuse"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Vous aussi. Depuis des années.",
+   "en": "You too. For years.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Vous connaissez par cœur les dessins du tapis !",
+   "en": "You know the patterns on that carpet by heart!",
+   "s": "rire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et puis un soir, on redemande : qui veut lire ?",
+   "en": "And then one evening, they ask again: who wants to read?",
+   "s": "invite"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Et c'est votre voix qui répond : moi.",
+   "en": "And it's your voice that answers: me.",
+   "s": "surpris moi:sourire",
+   "g": "coeur"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Ça tremble un peu. Une ligne. Deux lignes. Et personne ne rit.",
+   "en": "It shakes a little. One line. Two lines. And nobody laughs.",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Ce soir-là ne tombe pas du ciel. Il commence par une lettre, dans une classe de débutants comme vous.",
+   "en": "That evening doesn't come out of nowhere. It starts with one letter, in a class of beginners like you.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Levez la main. La troisième promotion s'inscrit : rewayahacademy.com.",
+   "dit": "Levez la main. La troisième promotion s'inscrit : Rewayah academy point com.",
+   "en": "Raise your hand. Our third intake is enrolling: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes"
+  }
+ ],
+ "legende": "« Qui veut lire ? » Et là, tout le monde regarde ses pieds. Et si, un soir, c'était vous qui répondiez ?\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

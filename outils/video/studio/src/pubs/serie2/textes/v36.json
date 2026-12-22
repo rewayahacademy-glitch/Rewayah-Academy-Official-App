@@ -1,0 +1,150 @@
+{
+ "video": "V36",
+ "titre": "Votre premier mot",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "lettre",
+   "de": "l3",
+   "a": "l9",
+   "etapes": [
+    {
+     "ar": "ب",
+     "l": "b",
+     "n": "Un bateau, un point dessous",
+     "q": "l3:lettre"
+    },
+    {
+     "ar": "بَ",
+     "l": "ba",
+     "n": "Un petit trait au-dessus",
+     "q": "l5:trait"
+    },
+    {
+     "ar": "بَا",
+     "l": "baa",
+     "n": "Le grand trait allonge",
+     "q": "l7:grand"
+    },
+    {
+     "ar": "بَاب",
+     "l": "bab",
+     "n": "Et la première lettre revient",
+     "q": "l7:remets"
+    },
+    {
+     "ar": "بَاب",
+     "l": "la porte",
+     "q": "l9:porte"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l10",
+   "pieces": [
+    {
+     "f": "porte-lumiere",
+     "x": 540,
+     "k": 1.15,
+     "jeu": "saute"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Donnez-moi trente secondes. Vous allez lire votre premier mot d'arabe.",
+   "en": "Give me thirty seconds. You're going to read your first Arabic word.",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Trente secondes ? Je te chronomètre !",
+   "en": "Thirty seconds? I'm timing you!",
+   "s": "amuse"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Cette lettre, c'est un b. Un bateau, avec un point dessous.",
+   "en": "This letter is a b. A boat, with a dot underneath.",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Un bateau, un point dessous. C'est noté !",
+   "en": "A boat, a dot underneath. Got it!",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Un petit trait au-dessus, et tu lis : ba.",
+   "en": "A little stroke on top, and you read: ba.",
+   "s": "invite"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Ba !",
+   "en": "Ba!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Ce grand trait allonge le son. Et je remets la lettre à la fin.",
+   "en": "This tall stroke makes the sound longer. And I put the letter again at the end.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Ba… b. Bab !",
+   "en": "Baa… b. Bab!",
+   "s": "reflexion Bab:surpris"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Bravo ! Tu viens de lire un mot. Il veut dire : la porte.",
+   "en": "Well done! You just read a word. It means: door.",
+   "s": "enthousiaste",
+   "g": "ouvertes"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "La porte ! Et maintenant, elle est ouverte !",
+   "en": "Door! And now it's open!",
+   "s": "rire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Enregistrez la vidéo, et montrez-la à quelqu'un qui dit : l'arabe, c'est impossible.",
+   "en": "Save this video, and show it to someone who says Arabic is impossible.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et pour les vingt-sept autres lettres, on est là : rewayahacademy.com.",
+   "dit": "Et pour les vingt-sept autres lettres, on est là : Rewayah academy point com.",
+   "en": "And for the twenty-seven other letters, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:coeur",
+   "ge": "on:ouvertes"
+  }
+ ],
+ "legende": "Vous ne lisez pas l'arabe ? Donnez-nous trente secondes. Vous allez lire votre premier mot.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

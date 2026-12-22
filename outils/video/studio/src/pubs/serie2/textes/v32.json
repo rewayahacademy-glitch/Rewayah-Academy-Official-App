@@ -1,0 +1,121 @@
+{
+ "video": "V32",
+ "titre": "Je ne sais pas",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commenter",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l3",
+   "a": "l5",
+   "lignes": [
+    {
+     "t": "Je ne sais pas",
+     "q": "l3:honte"
+    },
+    {
+     "t": "Je fais semblant",
+     "q": "l4:lèvres",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l6",
+   "a": "l7",
+   "source": "c16_43",
+   "q": "l6:demandez",
+   "qFin": "l6:fin"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Dites-le avec moi, à voix haute : « Je ne sais pas. »",
+   "dit": "Dites-le avec moi, à voix haute : Je ne sais pas.",
+   "en": "Say it with me, out loud: \"I don't know.\"",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Je ne sais pas… Pourquoi c'est si dur à dire ?",
+   "en": "I don't know… Why is that so hard to say?",
+   "s": "gene"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Parce qu'on a honte. Surtout quand il s'agit du Coran.",
+   "en": "Because we're ashamed. Especially when it's about the Quran.",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Alors on remue les lèvres, pour que personne ne voie.",
+   "en": "So we move our lips, so that nobody notices.",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Pendant des années, parfois.",
+   "en": "For years, sometimes.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Et pourtant, le Coran le dit : demandez donc aux gens du rappel, si vous ne savez pas.",
+   "en": "And yet the Quran says it: ask those who know, if you don't know.",
+   "s": "grave"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Si vous ne savez pas… C'est prévu !",
+   "en": "If you don't know… It's all been thought of!",
+   "s": "surpris"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Oui ! On n'a pas à savoir. On a à demander.",
+   "en": "Yes! We don't have to know. We have to ask.",
+   "s": "sourire",
+   "g": "ouvertes"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Quelle question n'avez-vous jamais osé poser sur la lecture du Coran ?",
+   "en": "What question have you never dared to ask about reading the Quran?",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Écrivez-la en commentaire. Ici, personne ne se moque.",
+   "en": "Write it in the comments. Nobody laughs here.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Et pour la poser à un enseignant, on est là : rewayahacademy.com.",
+   "dit": "Et pour la poser à un enseignant, on est là : Rewayah academy point com.",
+   "en": "And to ask a teacher, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "« Je ne sais pas. » La phrase la plus difficile à dire. Posez ici la question que vous n'avez jamais osé poser. Personne ne se moque.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

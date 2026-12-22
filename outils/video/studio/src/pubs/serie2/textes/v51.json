@@ -1,0 +1,125 @@
+{
+ "video": "V51",
+ "titre": "Avec une enseignante",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l4",
+   "a": "l5",
+   "titre": "Une classe de femmes",
+   "pieces": [
+    {
+     "f": "classe-femmes",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l7",
+   "a": "l8",
+   "lignes": [
+    {
+     "t": "Entre femmes",
+     "q": "l7:autre"
+    },
+    {
+     "t": "du début à la fin",
+     "q": "l8:début",
+     "jeu": "bandeau"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Je veux bien apprendre. Mais avec une femme. »",
+   "dit": "Je veux bien apprendre. Mais avec une femme.",
+   "en": "\"I'd like to learn. But with a woman.\"",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Et elle a raison de le demander.",
+   "en": "And she's right to ask.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Réciter à voix haute devant un homme, beaucoup n'osent pas.",
+   "en": "Reciting out loud in front of a man, many women don't dare.",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Alors, il y a des classes de femmes, avec une enseignante.",
+   "en": "So there are classes for women, with a woman teacher.",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Toujours la même. Trois fois par semaine.",
+   "en": "Always the same one. Three times a week.",
+   "s": "sourire"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Et si un jour elle est absente ?",
+   "en": "And if she's away one day?",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "C'est une autre enseignante qui la remplace.",
+   "en": "Another woman teacher takes her place.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Entre femmes, du début à la fin.",
+   "en": "Among women, from start to finish.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Là, tu récites à voix haute. Et ta voix, enfin, tu l'entends.",
+   "en": "Then you recite out loud. And you finally hear your own voice.",
+   "s": "touche",
+   "g": "coeur"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Envoyez cette vidéo à votre sœur, à votre femme, à votre fille.",
+   "en": "Send this to your sister, your wife, your daughter.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et venez. Les inscriptions sont ouvertes : rewayahacademy.com.",
+   "dit": "Et venez. Les inscriptions sont ouvertes : Rewayah academy point com.",
+   "en": "And come. Enrolment is open: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur",
+   "ge": "ouvertes"
+  }
+ ],
+ "legende": "« Je veux bien apprendre. Mais avec une femme. » Et elle a raison de le demander.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

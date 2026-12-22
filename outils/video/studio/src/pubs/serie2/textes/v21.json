@@ -1,0 +1,160 @@
+{
+ "video": "V21",
+ "titre": "Vingt-deux heures",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l5",
+   "a": "l6",
+   "titre": "De 6 à 12 ans, par jour",
+   "de0": 0,
+   "etapes": [
+    {
+     "v": 9,
+     "l": "heures de sommeil, au moins",
+     "q": "l5:neuf"
+    },
+    {
+     "v": 12,
+     "l": "heures, s'il en a besoin",
+     "q": "l5:douze:1"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l7",
+   "a": "l8",
+   "lignes": [
+    {
+     "t": "Dormir",
+     "q": "l7:nuit"
+    },
+    {
+     "t": "= réviser",
+     "q": "l8:réviser",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l11",
+   "titre": "Après le goûter",
+   "pieces": [
+    {
+     "f": "horloge",
+     "x": 330,
+     "k": 0.85
+    },
+    {
+     "f": "eleve-lit",
+     "x": 750,
+     "k": 0.9
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Vingt-deux heures. Il récite. Ses yeux se ferment.",
+   "en": "Ten p.m. He's reciting. His eyes are closing.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Allez, encore une fois, et au lit !",
+   "en": "Come on, one more time, then bed!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Non. Au lit tout de suite.",
+   "en": "No. Bed, right now.",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et sa sourate, alors ?",
+   "en": "But what about his surah?",
+   "s": "surpris"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "De six à douze ans, un enfant a besoin de neuf à douze heures de sommeil.",
+   "en": "Between six and twelve, a child needs nine to twelve hours of sleep.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Neuf à douze heures ! Tant que ça ?",
+   "en": "Nine to twelve hours! That much?",
+   "s": "surpris"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et la nuit, son cerveau range ce qu'il a appris le jour.",
+   "en": "And at night, his brain sorts what he learned during the day.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Donc dormir, c'est aussi réviser !",
+   "en": "So sleeping is revising too!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Un enfant qui dort trop peu n'est pas paresseux. Il est fatigué.",
+   "en": "A child who sleeps too little isn't lazy. He's tired.",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et sa sourate, je la mets quand ?",
+   "en": "And when do I fit in his surah?",
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Cinq minutes, juste après le goûter. Avant la fatigue.",
+   "en": "Five minutes, right after his snack. Before he gets tired.",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Envoyez cette vidéo à l'autre parent. Et ce soir, couchez-le plus tôt.",
+   "en": "Send this to the other parent. And tonight, put him to bed earlier.",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Et pour des séances à l'heure qui vous va, on est là : rewayahacademy.com.",
+   "dit": "Et pour des séances à l'heure qui vous va, on est là : Rewayah academy point com.",
+   "en": "And for sessions at a time that suits you, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:coeur",
+   "ge": "on:ouvertes"
+  }
+ ],
+ "legende": "Vingt-deux heures, il récite, ses yeux se ferment. Et si dormir, c'était aussi réviser ? À envoyer à l'autre parent.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

@@ -1,0 +1,162 @@
+---
+name: videos-rewayah
+description: Produire les vidéos courtes de Rewayah Academy (TikTok, Reels, Shorts, Facebook, publicités d'inscription) dans les deux styles approuvés par le directeur le 22/12/2026 - le dialogue de Sayyid Bilal et Sayyida Khadija, et un seul présentateur - avec les voix, les images, les bruitages, les sous-titres français et anglais et la fin officielle. À lire AVANT d'écrire, de fabriquer, de refaire ou de corriger une vidéo - idée, accroche, texte, voix, dessin, son, sous-titres, écran de fin, publication. Contient la recette d'écriture, le format d'un texte, la liste des images prêtes, les commandes de la fabrique et les règles qui ne se discutent plus.
+---
+
+# Les vidéos de Rewayah Academy
+
+Une vidéo = **un seul fichier de texte**. La fabrique fait le reste : voix, choix des prises, mise en scène, images, bruitages,
+sous-titres, fin, contrôle. Le code est dans le dépôt `rewayah-academy-official-app`, dossier `outils/video/` (branche
+`claude/peaceful-babbage-kw51qm` tant qu'elle n'est pas dans `main`). Lire aussi `mots-rewayah` et `marque-rewayah`.
+
+## 1. Ce que le directeur a décidé (ne pas le redemander)
+
+| Quand | Décision |
+| :--- | :--- |
+| 22/12/2026 | « J'aime bien les 2 styles surtout le dialogue » : le dialogue est la règle, une voix seule l'exception. |
+| 22/12/2026 | « plus chaleureux entre les deux, avec une voix moins monotone, et plus naturelle ». |
+| 22/12/2026 | Voix de la vidéo 6 A et de la vidéo 11 approuvées : ce sont **les** voix (section 5). |
+| 22/12/2026 | « les effets sonores liés aux transitions sont trop forts » : baissés dans `moteur2.tsx` (`niveau`). Ne pas les remonter. |
+| 22/12/2026 | « Toujours pense à donner de la valeur, et pour les pubs à s'inscrire traite les douleurs, les inquiétudes, les problèmes ». |
+| 22/12/2026 | Les inscriptions 2027 sont celles de la **troisième promotion** ; WhatsApp officiel : **+44 20 4620 6465** (écran de fin). |
+| 19/12/2026 | Les références se lisent pour leur leçon, « on ne va pas tout prendre à la lettre » ; la porte est un décor, pas un personnage. |
+
+**Rien n'est publié sans l'accord du directeur.** Fabriquer n'est pas publier.
+
+## 2. Fabriquer, en quatre commandes
+
+```bash
+cd outils/video/serie-voix
+bash installer-dialogue.sh                                  # session neuve seulement (voix, 5 min)
+bash restaurer.sh                                           # bruitages et sons rangés en privé
+python3 verifier.py v80                                     # relit le texte : fautes, mots interdits, repères d'images
+export ATELIER=/tmp/atelier-videos LOT=14
+bash usine.sh voix 2 v80 v81 …                              # deux prises de chaque, d'un seul souffle
+bash usine.sh mesurer v80 v81 …                             # coupe, choisit la meilleure prise, cale chaque mot et la bouche
+FILS=3 node planche_serie.mjs planche.png 200 v80 v81 …     # une image par phrase : TOUJOURS regarder avant de rendre
+bash usine.sh rendre v80 v81 …                              # studio/out/v80-fini.mp4 + sous-titres .srt à part
+```
+
+- Pour beaucoup de vidéos : `bash usine.sh file taches.txt` exécute les lignes une par une ; on peut en ajouter pendant ce temps.
+- Durées sur quatre cœurs : 14 textes par lot, environ 15 minutes de voix ; mesures 20 s par prise ; rendu 1 min 30 par vidéo.
+- **Une seule tâche lourde à la fois.** Une planche ou un rendu pendant l'enregistrement le rend trois fois plus lent.
+- `A REFAIRE` à la fin de `mesurer` : relancer `voix 3 vNN` (une prise de plus), puis `mesurer`.
+- Ranger dans le dépôt Hugging Face **privé** : `bash sauver.sh <dossier> <chemin>`. **Le dépôt GitHub est public : jamais de
+  voix, de `studio/public/audio/v*` ni de `studio/out/` dans un commit.**
+
+## 3. Écrire : la recette
+
+**D'abord la personne, pas l'académie.** Une vidéo part d'une seconde de la vie de celui qui regarde : l'enfant qui dit « je veux pas
+y aller », dix-huit heures et personne à l'écran, les lèvres qui bougent pour faire semblant de lire.
+
+Les trois leçons des « vieux experts » envoyés par le directeur :
+1. **Peins-moi une scène.** Jamais une liste de qualités (« classes en direct, enseignant attitré… » : *je dors*). On montre le moment
+   que le parent attend : la petite voix au bout du couloir, la grand-mère au téléphone.
+2. **Coupe le son.** Sans le son, on comprend encore. L'image reste, les mots s'oublient : une image forte par idée.
+3. **Commence au sommet.** La première phrase est le moment le plus fort, puis on revient en arrière. L'un pose la question que la
+   personne se pose ; l'autre répond.
+
+**Structure (30 à 45 secondes, 10 à 14 répliques, 85 à 115 mots)**
+
+| Moment | Ce qu'il fait | Exemple |
+| :--- | :--- | :--- |
+| 1. Accroche, 9 mots environ | surprend, sans introduction | « Il se trompe en récitant. Ne dites rien. » |
+| 2. L'autre réagit | dit tout haut ce que la personne pense | « Rien ? Mais il faut le corriger ! » |
+| 3. Le renversement | une idée, une seule, prouvée (verset, hadith, chiffre, bon sens) | « Compte jusqu'à trois. » |
+| 4. Le geste | ce qu'on fait **ce soir**, en une phrase | « Donne-lui le premier son du mot. » |
+| 5. La demande | une seule : envoyer, enregistrer, écrire en commentaire, s'inscrire | « Enregistrez ces trois étapes. » |
+| 6. L'adresse | « … on est là : rewayahacademy.com. » | dite par l'un, le logo arrive |
+
+- **Vidéo de valeur** (deux sur trois) : utile même si la personne ne s'inscrit jamais. L'académie n'arrive qu'à la dernière phrase.
+- **Vidéo d'inscription** (`"famille": "inscription"`) : part d'une peur vraie, lui donne raison (« Tu as raison. »), répond par **un
+  fait**, reste honnête (« s'il y a un bon enseignant près de chez vous, allez d'abord le voir »). L'écran de fin annonce alors
+  « Inscriptions 2027 ouvertes, troisième promotion d'élèves » (à changer dans `Fin`, `moteur2.tsx`, à la promotion suivante).
+- **Le ton** : ils se disent « tu », comme un frère et une sœur ; à la personne qui regarde, toujours « vous ». Des phrases de la vraie
+  vie : « Aïe. », « Attends, je note ! », « Là, tu m'intéresses. » Un trait d'humour, jamais de moquerie. Chacun apporte quelque chose.
+- **Varier** : jamais deux accroches du même genre de suite (question, chiffre, scène, phrase d'enfant, interdit, test, silence).
+
+**Interdit, partout** : un prix ; « garanti », « certifié », « gratuit », « 100 % » ; une durée ou un résultat promis ; un pays ou un
+continent ; « l'école » pour dire l'académie ; un témoignage ou un chiffre inventé ; le tiret long. `verifier.py` en arrête une partie.
+
+**Faits permis pour l'inscription** (site public et application, relus le 22/12/2026 ; les revérifier) : trois séances par semaine, même
+enseignant ; 3 à 5 enfants (1 h, avec une pause), 3 à 6 adultes (1 h 30) ; dès 6 ans, une classe par tranche d'âge (6-9, 10-13, 14-17,
+18 et plus) ; compte rendu de l'enseignant après chaque séance ; visite d'observation quand la classe est ouverte à l'observation ;
+enseignant absent : remplacé, sinon la séance est due ; élève absent : la classe avance, il rattrape seul ; pause d'un mois demandée sept
+jours avant, non facturée ; premier mois payé avec la demande, rendu en entier si la classe n'ouvre pas ; quatorze jours pour arrêter ;
+langues : poular, malinké, français, anglais, portugais et d'autres ; classes de femmes avec une enseignante.
+
+## 4. La religion : aucune erreur permise
+
+- Une parole du Coran, du Prophète ﷺ ou d'un savant ne vient **que** de la banque `studio/src/pubs/serie2/sources.json` (recopiée des
+  articles publiés par le directeur, jamais retapée). Ajouter une parole : dans `serie-voix/sources_liste.py`, depuis un article relu.
+  La voix dit la traduction de l'article, mot pour mot ou raccourcie sans rien changer au sens.
+- La voix ne prononce jamais l'arabe coranique. `ﷺ` s'écrit après « le Prophète » ; la voix dit « paix et salut sur lui » tout seule.
+- **Aucune figure, aucune silhouette, aucune arche ne représente le Prophète ﷺ, un ange ou un compagnon.**
+- Pendant une parole : visages `grave` ou `touche`, jamais de rire ni de clin d'œil.
+- Femmes voilées ; un homme et une femme ne se touchent jamais ; aucun Coran par terre ; ni musique, ni chant, ni cloche.
+
+## 5. Les voix
+
+Kyutai TTS 1.6B (licence CC-BY 4.0) dit **toute la conversation d'un seul souffle** : c'est ce qui la rend vivante. Phrase par phrase,
+elle redevient monotone. Voix approuvées, déjà réglées par défaut : Khadija `unmute-prod-website/developpeuse-3.wav`, Bilal
+`unmute-prod-website/fabieng-enhanced-v2.wav` (enregistrements libres, CC0). Réglages : chaleur 0,6 ; CFG 2 ; pauses 0.
+
+- Ce qui donne du ton : des répliques courtes qui se répondent, « … », « ! », « ? », un vrai échange. Une longue explication s'aplatit.
+- Écrire les nombres en lettres. L'adresse et ﷺ ont leur version parlée (`dit`), faite par `outil.py` ou à la main.
+- Ne jamais changer la hauteur d'une voix. **Jamais la voix clonée du directeur** dans ces vidéos.
+
+## 6. Le fichier d'une vidéo
+
+`outils/video/studio/src/pubs/serie2/textes/v80.json`. Modèle : `v65.json` (dialogue), `v70.json` (une voix), `v46.json` (téléphone).
+
+```json
+{ "video": "V80", "titre": "Ne dites rien", "famille": "valeur", "demande": "enregistrer",
+  "images": [
+    { "type": "liste", "de": "l3", "a": "l4", "titre": "Avant de corriger",
+      "items": [ { "t": "Trois secondes", "s": "de silence", "q": "l3:trois" }, { "t": "Un son", "q": "l4:son" } ] } ],
+  "lignes": [
+    { "id": "l1", "qui": "b", "texte": "Il se trompe en récitant. Ne dites rien.", "en": "He makes a mistake. Don't say anything.", "s": "tendre" },
+    { "id": "l2", "qui": "k", "texte": "Rien ? Mais il faut le corriger !", "en": "Nothing? But he needs correcting!", "s": "surpris" } ] }
+```
+
+- `qui` : `b` Sayyid Bilal, `k` Sayyida Khadija. `en` : l'anglais écrit de zéro, naturel, pas mot à mot. `apres` : un silence (secondes).
+- `s`, `e` : visage de celui qui parle, de celui qui écoute : `"surpris trois:rire"` (au début, puis sur le mot « trois »). Visages :
+  `tendre` (défaut), `sourire`, `invite` (il pose la question), `surpris`, `amuse`, `rire`, `touche`, `gene`, `reflexion`, `grave`,
+  `enthousiaste`, `interroge`. Pas `complice` en gros plan (un œil fermé trop longtemps).
+- `g`, `ge` : mains : `coeur`, `ouvertes`, `presente`, `index`, `menton`, `haussement`. `v: true` : il parle à la personne qui regarde.
+- `c` : cadre forcé (`gros`, `duo`, `moyen`, `bas`). Sans lui : gros plan au début, à deux ensuite, petits sous une image.
+- **Un repère est toujours un mot dit** : `"l3:trois"` (l'instant où l3 dit « trois »), `"l3:trois:1"` (la deuxième fois), `"l3:fin"`.
+
+## 7. Les images prêtes (`images.tsx`)
+
+| `type` | Ce qu'on voit | Réglages |
+| :--- | :--- | :--- |
+| `citation` | arche de nuit, la parole en arabe mot à mot, la source | `source`, `titre`, `q`, `qFin` |
+| `liste` | 2 à 4 cartes qui arrivent | `titre`, `items[{t, s, q, oui, non}]` |
+| `duel` | deux arches face à face, l'une gagne | `g`, `d` `{t, s, q, ar, qt}`, `gagne{c, q}` |
+| `nombre` | un chiffre géant qui change | `etapes[{v, l, q}]`, `titre`, `brut` (année) |
+| `part` | une heure en 60 petites arches, ce qui est à lui reste allumé | `total`, `etapes[{v, l, q}]` |
+| `mot` | le texte joue : `geant`, `bandeau`, `barre`, `souligne` | `lignes[{t, q, jeu, qJeu}]` |
+| `lettre` | une lettre, un signe, un mot arabe en très grand | `etapes[{ar, l, n, q}]` |
+| `tete` | la tête de profil, le point où naît la lettre | `etapes[{ar, lieu, l, q}]` |
+| `semaine`, `mois` | les jours cochés ; un point par jour (ou un élève caché : `trou`) | `jours`, `n`, `q`, `qFin` |
+| `chemin` | des portes en escalier | `etapes[{t, q}]` |
+| `classe`, `ecranClasse` | la petite classe, chacun son tour (un timide : `timide`, `qTimide`) | `n`, `q[]`, `titre` |
+| `scene` | les figurines officielles (`public/silhouette/`) | `pieces[{f, x, k, q, jeu}]`, `titre` |
+| `telephone` | une notification, **avec les mots exacts de l'application** | `notes[{t, s, q}]` |
+| `chaine`, `silence`, `route`, `nage`, `pierres` | la transmission, trois secondes sans parole, la voiture, le nageur, la tour qui tombe | voir `v66`, `v65`, `v53`, `v29` |
+
+Jamais deux images du même type de suite. Quatre ou cinq phrases en image par vidéo suffisent : entre elles, on regarde les visages.
+Une nouvelle image s'ajoute dans `images.tsx` : aplats, arches, couleurs de `jetons.ts`, un mouvement par mot, un son court.
+
+## 8. Contrôler avant de montrer
+
+1. `verifier.py` sans « NON ». 2. `mesurer` sans « A REFAIRE » qui reste. 3. La planche : texte coupé, arche vide, image absente au bon mot.
+4. Après le rendu : force −14 LUFS, pic sous −1,5 dB, aucune image figée hors de la fin. 5. Une vidéo au moins vue en entier, image par image.
+
+Une machine n'entend pas comme une personne : le dire au directeur, et lui demander d'écouter ce qui compte.
+
+## 9. Livrer au directeur
+
+Des phrases simples, jamais un nom de fichier ni un mot technique. Une page pour tout regarder, les vidéos en pleine qualité à part, ce qui
+reste faux ou non prouvé en premier. Puis tenir à jour `docs/current/marque/masterplan-videos/` (stratégie, passation).

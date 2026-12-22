@@ -1,0 +1,138 @@
+{
+ "video": "V69",
+ "titre": "Apprends-moi",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l5",
+   "a": "l6",
+   "lignes": [
+    {
+     "t": "Apprends-moi",
+     "q": "l5:Apprends-moi",
+     "jeu": "bandeau"
+    },
+    {
+     "t": "ce que tu as appris",
+     "q": "l5:appris"
+    }
+   ]
+  },
+  {
+   "type": "chemin",
+   "de": "l7",
+   "a": "l8",
+   "etapes": [
+    {
+     "t": "Il explique",
+     "q": "l7:explique"
+    },
+    {
+     "t": "Vous répétez",
+     "q": "l7:répètes"
+    },
+    {
+     "t": "Il vous corrige",
+     "q": "l7:corrige"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Ne demandez plus à votre enfant : c'était bien, ta séance ?",
+   "en": "Stop asking your child: how was your session?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Il répond toujours pareil. « Ouais. »",
+   "dit": "Il répond toujours pareil. Ouais.",
+   "en": "He always says the same thing. \"Yeah.\"",
+   "s": "amuse"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Les yeux sur son téléphone !",
+   "en": "Eyes on his phone!",
+   "s": "rire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Alors, je lui demande quoi ?",
+   "en": "So what do I ask him?",
+   "s": "invite"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "« Apprends-moi ce que tu as appris. »",
+   "dit": "Apprends-moi ce que tu as appris.",
+   "en": "\"Teach me what you learned.\"",
+   "s": "sourire"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "C'est lui, le professeur ?",
+   "en": "He's the teacher?",
+   "s": "surpris"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Trois minutes. Il t'explique, tu répètes, il te corrige.",
+   "en": "Three minutes. He explains, you repeat, he corrects you.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Il me corrige, moi ? Il va adorer !",
+   "en": "He corrects me? He'll love it!",
+   "s": "rire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et pour t'expliquer, il doit tout retrouver dans sa tête.",
+   "en": "And to explain it, he has to find it all in his own head.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Donc il révise, sans s'en rendre compte.",
+   "en": "So he's revising, without even noticing.",
+   "s": "amuse"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Posez-lui la question ce soir. Et racontez-nous sa tête !",
+   "en": "Ask him tonight. And tell us the look on his face!",
+   "v": true,
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour qu'il ait quelque chose à vous apprendre, on est là : rewayahacademy.com.",
+   "dit": "Et pour qu'il ait quelque chose à vous apprendre, on est là : Rewayah academy point com.",
+   "en": "And so he has something to teach you, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Ne lui demandez plus « c'était bien ? ». Demandez-lui ceci, trois minutes, ce soir. Et racontez-nous sa tête.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

@@ -332,6 +332,8 @@ export const vient = (t: number, a: number, { de = "bas", d = 70, fin = Infinity
 const MoteurCtx = createContext<Moteur | null>(null);
 const BRUITS = bruits as Record<string, { volume: number; sousVoix: number; duree: number }>;
 export type NomBruit = keyof typeof bruits;
+/** Directeur, 22/12/2026 : « les effets sonores liés aux transitions sont trop forts (volume), diminue un peu ». En décibels. */
+const niveau = (nom: string) => (/^(souffle|bulle-[12])/.test(nom) ? -6 : /^(fond|nuit)$/.test(nom) ? 0 : /^(saut|atterrit|porte|lumiere)/.test(nom) ? -3.5 : -2.5);
 /**
  * Un bruitage à l'instant `a`. Le volume est celui mesuré pour lui (`bruits.json`), plus bas quand quelqu'un parle ;
  * `plus` l'ajuste en décibels. `boucle` (secondes) : une ambiance, avec un fondu à l'entrée et à la sortie.
@@ -342,7 +344,7 @@ export const Bruit: React.FC<{ nom: NomBruit; a: number; plus?: number; duree?: 
   if (!getStaticFiles().some((f) => f.name === `audio/bruits/${nom}.wav`)) return null;
   const b = BRUITS[nom], milieu = a + Math.min(b.duree, 1) * 0.4;
   const parle = !!m && m.IDS.some((x) => milieu > m.DEBUT[x] - 0.03 && milieu < m.finVoix(x) - 0.03);
-  const v = Math.min(1, (parle && !boucle ? b.sousVoix : b.volume) * Math.pow(10, plus / 20));
+  const v = Math.min(1, (parle && !boucle ? b.sousVoix : b.volume) * Math.pow(10, (plus + niveau(nom)) / 20));
   return (
     <Sequence from={Math.max(0, s(a))} durationInFrames={boucle || duree ? s(boucle ?? duree ?? 1) : undefined} layout="none">
       <Audio src={staticFile(`audio/bruits/${nom}.wav`)} loop={!!boucle}
@@ -354,8 +356,11 @@ const Voix: React.FC<{ fichier: string; a: number }> = ({ fichier, a }) =>
   getStaticFiles().some((f) => f.name === `audio/${fichier}`) ? <Sequence from={s(a)} layout="none"><Audio src={staticFile(`audio/${fichier}`)} /></Sequence> : null;
 
 // ---------- La fin officielle ----------
+/** Le numéro WhatsApp officiel de l'académie, donné par le directeur le 22/12/2026. */
+export const WHATSAPP = "+44 20 4620 6465";
 /** Bab arrive en deux sauts, la porte s'éclaire, la lumière remplit l'image, puis le logo, fixe, et l'adresse. */
-export const Fin: React.FC<{ t: number; a: number }> = ({ t, a }) => {
+/** `promo` : les inscriptions en cours. Directeur, 22/12/2026 : « l'inscription pour 2027, c'est pour la troisième promotion ». */
+export const Fin: React.FC<{ t: number; a: number; promo?: boolean }> = ({ t, a, promo }) => {
   const u = t - a;
   if (u < 0) return null;
   const PH = 640, PL = (PH * 457) / 744, PX = 540 - PL / 2;
@@ -388,13 +393,18 @@ export const Fin: React.FC<{ t: number; a: number }> = ({ t, a }) => {
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 890, textAlign: "center", fontFamily: P.arabe, fontSize: 64, color: C.violet, direction: "rtl", ...apres(1.45) }}>بوّابتك نحو القرآن</div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1036, display: "flex", flexDirection: "column", alignItems: "center", gap: 24, ...apres(1.6) }}>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 58, color: C.encre, letterSpacing: -1 }}>Découvrez les classes</div>
+        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 58, color: C.encre, letterSpacing: -1, textAlign: "center", lineHeight: 1.12 }}>{promo ? "Inscriptions 2027 ouvertes" : "Découvrez les classes"}{promo && <div style={{ fontFamily: P.texte, fontWeight: 700, fontSize: 36, color: C.violet, letterSpacing: 0, marginTop: 10 }}>Troisième promotion d'élèves</div>}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "20px 38px", borderRadius: 999, backgroundColor: C.violet }}>
           <Icone nom="loupe" taille={38} couleur={C.blanc} />
           <span style={{ fontFamily: P.texte, fontWeight: 800, fontSize: 43, color: C.blanc }}>rewayahacademy.com</span>
         </div>
+        {/* Le numéro officiel (directeur, 22/12/2026 : « ajoute-le où c'est nécessaire »). */}
+        <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 34px", borderRadius: 999, backgroundColor: C.lilas }}>
+          <span style={{ fontFamily: P.iconesPleines, fontSize: 44, lineHeight: 1, color: C.encre }}>{String.fromCodePoint(0xe5d0)}</span>
+          <span style={{ fontFamily: P.texte, fontWeight: 800, fontSize: 40, color: C.encre, whiteSpace: "nowrap" }}>{WHATSAPP}</span>
+        </div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1330, textAlign: "center", fontFamily: P.texte, fontWeight: 600, fontSize: 25, color: C.encre, ...apres(1.75) }}>Facebook et Instagram @rewayahacademy · TikTok @rewayah.academy</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: promo ? 1462 : 1408, textAlign: "center", fontFamily: P.texte, fontWeight: 600, fontSize: 25, color: C.encre, ...apres(1.75) }}>Facebook et Instagram @rewayahacademy · TikTok @rewayah.academy</div>
     </AbsoluteFill>
   );
 };
@@ -410,7 +420,9 @@ export const Video2: React.FC<{
   finApres?: number;
   /** Les bruitages propres à la vidéo ; le souffle des mises en place et les bulles sont posés tout seuls. */
   sons?: (m: Moteur) => React.ReactNode;
-}> = ({ m, dossier, jeux, plans = [], mention, finApres = 0, sons }) => {
+  /** Vidéo d'inscription : la fin annonce les inscriptions en cours. */
+  promo?: boolean;
+}> = ({ m, dossier, jeux, plans = [], mention, finApres = 0, sons, promo }) => {
   const t = useCurrentFrame() / FORMAT.ips;
   const seul = new Set(m.lignes.map((l) => l.qui)).size === 1;
   const derniere = m.IDS[m.IDS.length - 1];
@@ -446,7 +458,7 @@ export const Video2: React.FC<{
           {ou(id) === "sous" && <SousTitres m={m} id={id} t={t} reste={ou(m.IDS[m.IDS.indexOf(id) + 1] ?? id) === "sous"} />}
         </>
       )}
-      <Fin t={t} a={finA} />
+      <Fin t={t} a={finA} promo={promo} />
       <div style={{ position: "absolute", left: 40, top: 40, width: 64, height: 64, opacity: 1 - glisse(t, finA + 1.1, finA + 1.4) }}>
         <Img src={staticFile("logo/symbole-plein.svg")} style={{ width: 64, height: 63 }} />
       </div>

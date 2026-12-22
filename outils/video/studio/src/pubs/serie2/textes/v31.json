@@ -1,0 +1,119 @@
+{
+ "video": "V31",
+ "titre": "Chronométrez votre Fatiha",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commenter",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l5",
+   "a": "l6",
+   "source": "c73_4",
+   "q": "l5:récite",
+   "qFin": "l6:fin"
+  },
+  {
+   "type": "mois",
+   "de": "l7",
+   "a": "l9",
+   "n": 7,
+   "titre": "Sept versets, sept respirations",
+   "q": "l7:sept",
+   "qFin": "l8:fin"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Faites ce test. Chronométrez votre Fatiha.",
+   "en": "Try this test. Time your Fatiha.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Ma Fatiha ? Pour quoi faire ?",
+   "en": "My Fatiha? What for?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "On la dit tellement souvent… qu'on finit par ne plus l'entendre.",
+   "en": "We say it so often… that we stop hearing it.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "C'est vrai. Des fois, elle part toute seule.",
+   "en": "True. Sometimes it just runs on its own.",
+   "s": "gene"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et le Coran dit : récite le Coran, lentement et clairement.",
+   "en": "And the Quran says: recite the Quran, slowly and clearly.",
+   "s": "grave"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Lentement. Clairement.",
+   "en": "Slowly. Clearly.",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Alors voilà l'exercice : sept versets, sept respirations.",
+   "en": "So here's the exercise: seven verses, seven breaths.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Un verset. On s'arrête. On respire. Et on continue.",
+   "en": "One verse. You stop. You breathe. And you go on.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et là, tu entends chaque mot.",
+   "en": "And then you hear every word.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Comme si je la récitais pour la première fois !",
+   "en": "As if I were reciting it for the first time!",
+   "s": "surpris"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Essayez à votre prochaine prière. Et dites-nous ce que ça change.",
+   "en": "Try it at your next prayer. And tell us what it changes.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour la faire écouter à un enseignant, on est là : rewayahacademy.com.",
+   "dit": "Et pour la faire écouter à un enseignant, on est là : Rewayah academy point com.",
+   "en": "And to have a teacher listen to it, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Chronométrez votre Fatiha. Puis recommencez : sept versets, sept respirations. Dites-nous ce que ça change.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

@@ -3,23 +3,117 @@
  "titre": "Qui vous écoute ?",
  "forme": "dialogue",
  "lignes": [
-  { "id": "d1", "qui": "k", "texte": "Quand vous récitez le Coran, qui vous écoute ?", "en": "When you recite the Quran, who's listening?" },
-  { "id": "d2", "qui": "k", "texte": "Et toi, mon frère ?", "en": "What about you, brother?" },
-  { "id": "d3", "qui": "b", "texte": "Moi ? Mon enseignant. Encore aujourd'hui !", "en": "Me? My teacher. Still today!" },
-  { "id": "d4", "qui": "k", "texte": "Attends… Tu enseignes le Coran, et on t'écoute encore ?", "en": "Wait, you teach the Quran, and someone still listens to you?" },
-  { "id": "d5", "qui": "b", "texte": "Eh oui ! Une erreur qu'on répète cent fois, on ne l'entend plus.", "en": "Oh yes! Repeat a mistake a hundred times, and you stop hearing it." },
-  { "id": "d6", "qui": "k", "texte": "Alors on peut se tromper pendant des années ?", "en": "So you could be wrong for years?" },
-  { "id": "d7", "qui": "b", "texte": "Et ne jamais le savoir.", "en": "And never find out." },
-  { "id": "d8", "qui": "k", "texte": "Et tu sais qui étudiait le Coran avec le Prophète ﷺ ?", "dit": "Et tu sais qui étudiait le Coran avec le Prophète, paix et salut sur lui ?", "en": "And do you know who studied the Quran with the Prophet ﷺ?" },
-  { "id": "d9", "qui": "b", "texte": "L'ange Jibril. Chaque nuit de Ramadan.", "en": "The angel Jibril. Every night of Ramadan." },
-  { "id": "d10", "qui": "k", "texte": "Même lui, il avait quelqu'un. Et nous ?", "en": "Even he had someone. So what about us?" },
-  { "id": "d11", "qui": "b", "texte": "Tu as raison, ma sœur.", "en": "You're right, sister." },
-  { "id": "d12", "qui": "b", "texte": "Ce soir, prenez la sourate que vous connaissez le mieux, et récitez-la à quelqu'un qui sait.", "en": "Tonight, take the surah you know best, and recite it to someone who knows." },
-  { "id": "d13", "qui": "k", "texte": "La plus facile ? Mais pourquoi ?", "en": "The easiest one? But why?" },
-  { "id": "d14", "qui": "b", "texte": "Parce que c'est là que les erreurs se cachent !", "en": "Because that's where mistakes hide!" },
-  { "id": "d15", "qui": "k", "texte": "Moi, je sais déjà qui appeler !", "en": "I already know who I'm calling!" },
-  { "id": "d16", "qui": "b", "texte": "Et vous ?", "en": "What about you?" },
-  { "id": "d17", "qui": "k", "texte": "Envoyez-lui cette vidéo !", "en": "Send them this video!" },
-  { "id": "d18", "qui": "b", "texte": "Et si vous n'avez personne, on est là : rewayahacademy.com.", "dit": "Et si vous n'avez personne, on est là : Rewayah academy point com.", "en": "And if you don't have anyone, we're here: rewayahacademy.com" }
- ]
+  {
+   "id": "d1",
+   "qui": "k",
+   "texte": "Quand vous récitez le Coran, qui vous écoute ?",
+   "en": "When you recite the Quran, who's listening?"
+  },
+  {
+   "id": "d2",
+   "qui": "k",
+   "texte": "Et toi, mon frère ?",
+   "en": "What about you, brother?"
+  },
+  {
+   "id": "d3",
+   "qui": "b",
+   "texte": "Moi ? Mon enseignant. Encore aujourd'hui !",
+   "en": "Me? My teacher. Still today!"
+  },
+  {
+   "id": "d4",
+   "qui": "k",
+   "texte": "Attends… Tu enseignes le Coran, et on t'écoute encore ?",
+   "en": "Wait, you teach the Quran, and someone still listens to you?"
+  },
+  {
+   "id": "d5",
+   "qui": "b",
+   "texte": "Eh oui ! Une erreur qu'on répète cent fois, on ne l'entend plus.",
+   "en": "Oh yes! Repeat a mistake a hundred times, and you stop hearing it."
+  },
+  {
+   "id": "d6",
+   "qui": "k",
+   "texte": "Alors on peut se tromper pendant des années ?",
+   "en": "So you could be wrong for years?"
+  },
+  {
+   "id": "d7",
+   "qui": "b",
+   "texte": "Et ne jamais le savoir.",
+   "en": "And never find out."
+  },
+  {
+   "id": "d8",
+   "qui": "k",
+   "texte": "Et tu sais qui étudiait le Coran avec le Prophète ﷺ ?",
+   "dit": "Et tu sais qui étudiait le Coran avec le Prophète, paix et salut sur lui ?",
+   "en": "And do you know who studied the Quran with the Prophet ﷺ?"
+  },
+  {
+   "id": "d9",
+   "qui": "b",
+   "texte": "L'ange Jibril. Chaque nuit de Ramadan.",
+   "en": "The angel Jibril. Every night of Ramadan."
+  },
+  {
+   "id": "d10",
+   "qui": "k",
+   "texte": "Même lui, il avait quelqu'un. Et nous ?",
+   "en": "Even he had someone. So what about us?"
+  },
+  {
+   "id": "d11",
+   "qui": "b",
+   "texte": "Tu as raison, ma sœur.",
+   "en": "You're right, sister."
+  },
+  {
+   "id": "d12",
+   "qui": "b",
+   "texte": "Ce soir, prenez la sourate que vous connaissez le mieux, et récitez-la à quelqu'un qui sait.",
+   "en": "Tonight, take the surah you know best, and recite it to someone who knows."
+  },
+  {
+   "id": "d13",
+   "qui": "k",
+   "texte": "La plus facile ? Mais pourquoi ?",
+   "en": "The easiest one? But why?"
+  },
+  {
+   "id": "d14",
+   "qui": "b",
+   "texte": "Parce que c'est là que les erreurs se cachent !",
+   "en": "Because that's where mistakes hide!"
+  },
+  {
+   "id": "d15",
+   "qui": "k",
+   "texte": "Moi, je sais déjà qui appeler !",
+   "en": "I already know who I'm calling!"
+  },
+  {
+   "id": "d16",
+   "qui": "b",
+   "texte": "Et vous ?",
+   "en": "What about you?"
+  },
+  {
+   "id": "d17",
+   "qui": "k",
+   "texte": "Envoyez-lui cette vidéo !",
+   "en": "Send them this video!"
+  },
+  {
+   "id": "d18",
+   "qui": "b",
+   "texte": "Et si vous n'avez personne, on est là : rewayahacademy.com.",
+   "dit": "Et si vous n'avez personne, on est là : Rewayah academy point com.",
+   "en": "And if you don't have anyone, we're here: rewayahacademy.com"
+  }
+ ],
+ "famille": "valeur",
+ "legende": "Quand vous récitez le Coran, qui vous écoute ? Envoyez cette vidéo à la personne que vous allez appeler ce soir.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
 }

@@ -1,0 +1,154 @@
+{
+ "video": "V34",
+ "titre": "Le parfum",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l3",
+   "source": "musc",
+   "q": "l3:Prophète"
+  },
+  {
+   "type": "duel",
+   "de": "l5",
+   "a": "l7",
+   "g": {
+    "t": "Le forgeron",
+    "s": "tu sens la fumée",
+    "q": "l5:forgeron"
+   },
+   "d": {
+    "t": "Le musc",
+    "s": "tu repars parfumé",
+    "q": "l6:musc"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l7:parfumé"
+   }
+  },
+  {
+   "type": "liste",
+   "de": "l8",
+   "a": "l9",
+   "titre": "Il ramène à la maison",
+   "items": [
+    {
+     "t": "Leur parfum",
+     "q": "l8:odeur"
+    },
+    {
+     "t": "Leurs mots",
+     "q": "l9:mots"
+    },
+    {
+     "t": "Leurs habitudes",
+     "q": "l9:habitudes"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Dites-moi qui sont ses amis. Je vous dirai ce qu'il sent.",
+   "en": "Tell me who his friends are. I'll tell you what he smells like.",
+   "s": "amuse"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Ce qu'il sent ? Bilal !",
+   "en": "What he smells like? Bilal!",
+   "s": "rire"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "C'est très sérieux ! Le Prophète ﷺ a comparé le bon compagnon au vendeur de musc.",
+   "dit": "C'est très sérieux ! Le Prophète, paix et salut sur lui, a comparé le bon compagnon au vendeur de musc.",
+   "en": "I'm serious! The Prophet ﷺ compared a good companion to a musk seller.",
+   "s": "sourire Prophète:grave"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Et le mauvais ?",
+   "en": "And a bad one?",
+   "s": "invite"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Au forgeron. Au mieux, tu repars avec l'odeur de la fumée.",
+   "en": "To a blacksmith. At best, you leave smelling of smoke.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Et chez le vendeur de musc ?",
+   "en": "And at the musk seller's?",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Même si tu n'achètes rien, tu repars parfumé.",
+   "en": "Even if you buy nothing, you leave smelling sweet.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Donc mon fils ramène à la maison l'odeur de ses amis.",
+   "en": "So my son brings his friends' scent home.",
+   "s": "reflexion"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Et leurs mots. Et leurs habitudes.",
+   "en": "And their words. And their habits.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Alors la question, ce n'est pas seulement : qu'est-ce qu'il apprend ?",
+   "en": "So the question isn't only: what is he learning?",
+   "s": "touche"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "C'est aussi : avec qui.",
+   "en": "It's also: with whom.",
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Envoyez cette vidéo à un parent d'adolescent.",
+   "en": "Send this to a parent of a teenager.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "Et pour une petite classe de son âge, on est là : rewayahacademy.com.",
+   "dit": "Et pour une petite classe de son âge, on est là : Rewayah academy point com.",
+   "en": "And for a small class his own age, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Dites-moi qui sont ses amis, je vous dirai ce qu'il sent. Pour tous les parents d'adolescents.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

@@ -1,0 +1,141 @@
+{
+ "video": "V44",
+ "titre": "C'est qui, aujourd'hui ?",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.4,
+ "images": [
+  {
+   "type": "liste",
+   "de": "l4",
+   "a": "l6",
+   "titre": "Chaque fois, à recommencer",
+   "items": [
+    {
+     "t": "Son prénom",
+     "q": "l4:prénom",
+     "non": true
+    },
+    {
+     "t": "Son niveau",
+     "q": "l4:niveau",
+     "non": true
+    },
+    {
+     "t": "Ce qu'il sait déjà",
+     "q": "l4:sait",
+     "non": true
+    }
+   ]
+  },
+  {
+   "type": "semaine",
+   "de": "l11",
+   "titre": "Le même visage",
+   "jours": [
+    0,
+    2,
+    4
+   ],
+   "q": [
+    "l11:Trois",
+    "l11:semaine",
+    "l11:même"
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Maman, c'est qui, le professeur, aujourd'hui ? »",
+   "dit": "Maman, c'est qui, le professeur, aujourd'hui ?",
+   "en": "\"Mum, who's the teacher today?\"",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Si votre enfant pose cette question, il y a un problème.",
+   "en": "If your child asks this, there's a problem.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Ah bon ? Lequel ?",
+   "en": "Really? What problem?",
+   "s": "surpris"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Chaque fois, il redit son prénom. Son niveau. Ce qu'il sait déjà.",
+   "en": "Every time, he repeats his name. His level. What he already knows.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et chaque fois, on le corrige autrement.",
+   "en": "And every time, he's corrected differently.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Il n'avance pas. Il se présente !",
+   "en": "He's not making progress. He's introducing himself!",
+   "s": "amuse"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Alors qu'avec le même enseignant…",
+   "en": "Whereas with the same teacher…",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Il connaît ta voix. Il sait quelle lettre te résiste.",
+   "en": "He knows your voice. He knows which letter you struggle with.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et s'il est absent, un jour ?",
+   "en": "And if he's away one day?",
+   "s": "invite"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Un remplaçant prend la séance. Et ton enseignant revient.",
+   "en": "A substitute takes the session. And your teacher comes back.",
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Trois séances par semaine, le même visage.",
+   "en": "Three sessions a week, the same face.",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Des questions ? Notre WhatsApp est à la fin. La troisième promotion s'inscrit ici : rewayahacademy.com.",
+   "dit": "Des questions ? Notre WhatsApp est à la fin. La troisième promotion s'inscrit ici : Rewayah academy point com.",
+   "en": "Questions? Our WhatsApp is at the end. Enrol in our third intake here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "troisième:ouvertes",
+   "ge": "troisième:coeur"
+  }
+ ],
+ "legende": "« Maman, c'est qui, le professeur, aujourd'hui ? » Si votre enfant pose cette question, il y a un problème.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

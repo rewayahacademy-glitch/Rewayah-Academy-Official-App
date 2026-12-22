@@ -1,6 +1,7 @@
 """Contrôle d'une vidéo finie, avant de l'envoyer : format, son, images figées, et ce que la machine entend vraiment.
 
-Usage : python controle.py <video.mp4> <texte.json> [planche.png]
+Usage : python controle.py <video.mp4> <texte.json> [planche.png | --vite]
+--vite : format, son et images figées seulement (dans la série, `decouper.py` a déjà réécouté chaque réplique).
 Compare la transcription (Whisper medium) au texte : chaque phrase est notée, celles sous 0,9 sont à réécouter.
 Une machine n'entend pas comme une personne : ce contrôle écarte les fautes, il ne remplace pas une oreille.
 """
@@ -17,6 +18,7 @@ m = re.findall(r"I:\s+(-?[\d.]+) LUFS|Peak:\s+(-?[\d.]+) dBFS", ff("-i", video, 
 print("force et pic :", [x[0] or x[1] for x in m])
 fige = re.findall(r"freeze_start: ([\d.]+)|freeze_duration: ([\d.]+)", ff("-i", video, "-vf", "scale=270:-1,freezedetect=n=0.0002:d=1", "-an", "-f", "null", "-"))
 print("images figées plus d'une seconde :", [x[0] or f"{float(x[1]):.1f} s" for x in fige] or "aucune")
+if sys.argv[3:] == ["--vite"]: sys.exit()
 if len(sys.argv) > 3:
     ff("-y", "-i", video, "-vf", "fps=1.25,scale=216:-1,tile=10x6", "-frames:v", "1", sys.argv[3])
 

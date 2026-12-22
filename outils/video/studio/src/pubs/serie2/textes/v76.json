@@ -1,0 +1,155 @@
+{
+ "video": "V76",
+ "titre": "Décembre 2027",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.6,
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l3",
+   "brut": true,
+   "de0": 2026,
+   "etapes": [
+    {
+     "v": 2027,
+     "l": "décembre",
+     "q": "l3:fils"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l4",
+   "a": "l6",
+   "pieces": [
+    {
+     "f": "un-a-un",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l9",
+   "lignes": [
+    {
+     "t": "Une date",
+     "q": "l9:date",
+     "jeu": "barre",
+     "qJeu": "l9:commence"
+    },
+    {
+     "t": "On commence",
+     "q": "l9:commence",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "semaine",
+   "de": "l10",
+   "titre": "Le même enseignant",
+   "jours": [
+    0,
+    2,
+    4
+   ],
+   "q": [
+    "l10:Trois",
+    "l10:semaine",
+    "l10:même"
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Fermez les yeux. On est en décembre 2027.",
+   "en": "Close your eyes. It's December 2027.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "D'accord… Je vois quoi ?",
+   "en": "Okay… What do I see?",
+   "s": "sourire"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Ton fils prie à côté de toi. Et tu entends sa voix.",
+   "en": "Your son is praying next to you. And you hear his voice.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Il récite ?",
+   "en": "He's reciting?",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Lentement. Il fait attention à une lettre. Celle qui lui résistait.",
+   "en": "Slowly. He's careful with one letter. The one he struggled with.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Oh… Arrête, je vais pleurer.",
+   "en": "Oh… Stop, I'm going to cry.",
+   "s": "touche",
+   "g": "coeur"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Maintenant, ouvre les yeux. On est aujourd'hui.",
+   "en": "Now open your eyes. It's today.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Et c'est possible, ça, en un an ?",
+   "en": "And is that possible, in a year?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Je ne te promets pas une date. Je te promets qu'on commence.",
+   "en": "I don't promise you a date. I promise you we'll start.",
+   "s": "tendre",
+   "accent": [
+    "commence"
+   ]
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Trois fois par semaine, avec le même enseignant.",
+   "en": "Three times a week, with the same teacher.",
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "La troisième promotion s'inscrit : rewayahacademy.com.",
+   "dit": "La troisième promotion s'inscrit : Rewayah academy point com.",
+   "en": "Our third intake is enrolling: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "Fermez les yeux. On est en décembre 2027. Qu'est-ce que vous entendez, chez vous ?\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

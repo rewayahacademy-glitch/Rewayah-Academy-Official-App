@@ -1,0 +1,121 @@
+{
+ "video": "V63",
+ "titre": "La seconde après l'erreur",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l3",
+   "a": "l5",
+   "g": {
+    "t": "Il soupire",
+    "q": "l4:soupire"
+   },
+   "d": {
+    "t": "Il sourit",
+    "q": "l4:sourit"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l5:Voilà"
+   }
+  },
+  {
+   "type": "citation",
+   "de": "l6",
+   "a": "l7",
+   "source": "petits",
+   "q": "l6:pas",
+   "qFin": "l6:fin"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Avant de confier votre enfant à une classe de Coran, regardez une seule seconde.",
+   "en": "Before you trust a Quran class with your child, watch for just one second.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Une seconde ? Laquelle ?",
+   "en": "One second? Which one?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Celle qui vient juste après son erreur.",
+   "en": "The one right after he makes a mistake.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Ah… L'enseignant soupire, ou il sourit ?",
+   "en": "Ah… Does the teacher sigh, or smile?",
+   "s": "reflexion"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Voilà. Tout est là !",
+   "en": "That's it. It's all right there!",
+   "s": "sourire"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Le Prophète ﷺ a dit : n'est pas des nôtres celui qui ne fait pas preuve de miséricorde envers nos jeunes.",
+   "dit": "Le Prophète, paix et salut sur lui, a dit : n'est pas des nôtres celui qui ne fait pas preuve de miséricorde envers nos jeunes.",
+   "en": "The Prophet ﷺ said: he is not one of us who shows no mercy to our young ones.",
+   "s": "grave"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "N'est pas des nôtres… C'est fort.",
+   "en": "Not one of us… That's powerful.",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Un enfant qui a peur ne récite plus. Il se cache.",
+   "en": "A child who's afraid stops reciting. He hides.",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Alors, demandez à voir une séance. Et attendez la première erreur.",
+   "en": "So ask to see a session. And wait for the first mistake.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Enregistrez ce conseil. Il vaut partout, même ailleurs que chez nous.",
+   "en": "Save this tip. It works everywhere, not just with us.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et chez nous, venez voir : rewayahacademy.com.",
+   "dit": "Et chez nous, venez voir : Rewayah academy point com.",
+   "en": "And with us, come and see: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "venez:coeur",
+   "ge": "venez:ouvertes"
+  }
+ ],
+ "legende": "Avant de confier votre enfant à une classe de Coran, regardez une seule seconde. Celle-là.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

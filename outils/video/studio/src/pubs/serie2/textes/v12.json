@@ -1,0 +1,150 @@
+{
+ "video": "V12",
+ "titre": "Le premier mot",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l3",
+   "a": "l4",
+   "lignes": [
+    {
+     "t": "Lis.",
+     "q": "l3:Lis",
+     "jeu": "geant"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l5",
+   "source": "c96_1",
+   "titre": "Le tout premier verset"
+  },
+  {
+   "type": "citation",
+   "de": "l9",
+   "a": "l10",
+   "source": "c96_5",
+   "q": "l9:enseigné",
+   "qFin": "l9:fin"
+  },
+  {
+   "type": "lettre",
+   "de": "l11",
+   "etapes": [
+    {
+     "ar": "ب",
+     "l": "une seule",
+     "q": "l11:lettre"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Le tout premier mot révélé, ce n'est ni « prie », ni « jeûne ».",
+   "dit": "Le tout premier mot révélé, ce n'est ni prie, ni jeûne.",
+   "en": "The very first word revealed wasn't pray. And it wasn't fast.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "C'est quoi, alors ?",
+   "en": "So what was it?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Lis.",
+   "en": "Read.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Juste ça ? Lis ?",
+   "en": "Just that? Read?",
+   "s": "surpris"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Lis, au nom de ton Seigneur qui a créé.",
+   "en": "Read, in the name of your Lord who created.",
+   "s": "grave"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Et le Prophète ﷺ ne savait pas lire !",
+   "dit": "Et le Prophète, paix et salut sur lui, ne savait pas lire !",
+   "en": "And the Prophet ﷺ couldn't read!",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Justement. C'est par là que tout a commencé.",
+   "en": "Exactly. That's where it all began.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Alors, ne pas savoir lire l'arabe, ce n'est pas une honte ?",
+   "en": "So not being able to read Arabic is nothing to be ashamed of?",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "C'est un point de départ. Écoute la suite : il a enseigné à l'homme ce qu'il ne savait pas.",
+   "en": "It's a starting point. Listen to what follows: He taught man what he did not know.",
+   "s": "tendre Écoute:grave"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Ce qu'il ne savait pas… Ça me parle, ça !",
+   "en": "What he did not know… That speaks to me!",
+   "s": "touche parle:sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Ce soir, apprenez une lettre. Une seule.",
+   "en": "Tonight, learn one letter. Just one.",
+   "v": true,
+   "s": "invite",
+   "g": "index"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Envoyez cette vidéo à quelqu'un qui a honte de ne pas savoir lire.",
+   "en": "Send this to someone who's ashamed they can't read.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "Et pour partir de la première lettre, on est là : rewayahacademy.com.",
+   "dit": "Et pour partir de la première lettre, on est là : Rewayah academy point com.",
+   "en": "And to start from the very first letter, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Le tout premier mot révélé n'est ni « prie », ni « jeûne ». Ne pas savoir lire n'est pas une honte, c'est un point de départ.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

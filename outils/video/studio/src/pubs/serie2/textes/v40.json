@@ -1,0 +1,137 @@
+{
+ "video": "V40",
+ "titre": "Encore un écran ?",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l4",
+   "a": "l8",
+   "g": {
+    "t": "Il regarde",
+    "s": "l'écran joue tout seul",
+    "q": "l4:regarde"
+   },
+   "d": {
+    "t": "Il récite",
+    "s": "quelqu'un l'écoute",
+    "q": "l6:second"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l8:apprend"
+   }
+  },
+  {
+   "type": "semaine",
+   "de": "l10",
+   "titre": "Une heure, avec une pause",
+   "jours": [
+    0,
+    2,
+    4
+   ],
+   "q": [
+    "l10:Trois",
+    "l10:fois",
+    "l10:semaine"
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Encore un écran ? Il en a déjà trop ! »",
+   "dit": "Encore un écran ? Il en a déjà trop !",
+   "en": "\"Another screen? He already has too many!\"",
+   "s": "interroge"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Tu as raison.",
+   "en": "You're right.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "J'ai raison ? Mais tu enseignes sur un écran !",
+   "en": "I'm right? But you teach on a screen!",
+   "s": "surpris enseignes:amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Il y a deux sortes d'écrans. Devant le premier, il regarde.",
+   "en": "There are two kinds of screens. In front of the first, he watches.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et il ne sait même plus que je suis là.",
+   "en": "And he forgets I'm even there.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Devant le second, quelqu'un l'attend : « À toi. Récite, je t'écoute. »",
+   "dit": "Devant le second, quelqu'un l'attend : À toi. Récite, je t'écoute.",
+   "en": "In front of the second, someone is waiting: \"Your turn. Recite, I'm listening.\"",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Il parle, il se trompe, il recommence…",
+   "en": "He speaks, he gets it wrong, he tries again…",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Il ne regarde plus. Il apprend !",
+   "en": "He's not watching anymore. He's learning!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et ça dure longtemps ?",
+   "en": "And is it long?",
+   "s": "invite"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Une heure, avec une pause. Trois fois par semaine. Et on éteint.",
+   "en": "One hour, with a break. Three times a week. Then it's off.",
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "S'il y a un bon enseignant près de chez vous, allez d'abord le voir.",
+   "en": "If there's a good teacher near you, go and see him first.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Sinon, les inscriptions de la troisième promotion sont ouvertes : rewayahacademy.com.",
+   "dit": "Sinon, les inscriptions de la troisième promotion sont ouvertes : Rewayah academy point com.",
+   "en": "If not, enrolment for our third intake is open: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "« Encore un écran ? » Vous avez raison. Mais il y a deux sortes d'écrans.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

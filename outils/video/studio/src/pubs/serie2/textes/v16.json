@@ -1,0 +1,129 @@
+{
+ "video": "V16",
+ "titre": "Un bébé pleurait",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l3",
+   "a": "l5",
+   "source": "pleurs",
+   "q": "l3:Prophète",
+   "qFin": "l5:fin"
+  },
+  {
+   "type": "duel",
+   "de": "l9",
+   "a": "l10",
+   "g": {
+    "t": "Annuler",
+    "q": "l9:page"
+   },
+   "d": {
+    "t": "Alléger",
+    "s": "une ligne, et le rendez-vous reste",
+    "q": "l9:ligne"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l10:Alléger"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Il voulait prier longtemps. Puis un bébé s'est mis à pleurer.",
+   "en": "He meant to pray for a long time. Then a baby started to cry.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Et alors ?",
+   "en": "And then?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Alors le Prophète ﷺ a allégé la prière.",
+   "dit": "Alors le Prophète, paix et salut sur lui, a allégé la prière.",
+   "en": "Then the Prophet ﷺ made the prayer lighter.",
+   "s": "grave"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Il a allégé la prière… pour un bébé ?",
+   "en": "He made the prayer lighter… for a baby?",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Pour sa mère. Il ne voulait pas que ce soit dur pour elle.",
+   "en": "For the mother. He didn't want it to be hard on her.",
+   "s": "grave"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Pour elle… Ça me touche beaucoup.",
+   "en": "For her… That really moves me.",
+   "s": "touche",
+   "g": "coeur"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Alors ce soir, tu es épuisée, et la leçon du petit t'attend.",
+   "en": "So tonight you're exhausted, and the little one's lesson is waiting.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Et je culpabilise.",
+   "en": "And I feel guilty.",
+   "s": "gene"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Allège. Une ligne au lieu d'une page. Mais garde le rendez-vous.",
+   "en": "Make it lighter. One line instead of a page. But keep the appointment.",
+   "s": "tendre rendez:sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Alléger, sans annuler. Ça, je peux le faire !",
+   "en": "Lighter, not cancelled. That, I can do!",
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Envoyez cette vidéo à une maman fatiguée.",
+   "en": "Send this to a tired mum.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et pour ne pas porter ça toute seule, on est là : rewayahacademy.com.",
+   "dit": "Et pour ne pas porter ça toute seule, on est là : Rewayah academy point com.",
+   "en": "And so you don't carry it alone, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:coeur",
+   "ge": "on:ouvertes"
+  }
+ ],
+ "legende": "Un bébé pleure, et la prière devient plus légère. Pour une maman. À envoyer à celle qui est fatiguée ce soir.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

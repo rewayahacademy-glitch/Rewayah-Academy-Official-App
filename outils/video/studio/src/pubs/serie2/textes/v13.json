@@ -1,0 +1,130 @@
+{
+ "video": "V13",
+ "titre": "Je veux pas y aller",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "images": [
+  {
+   "type": "liste",
+   "de": "l7",
+   "a": "l10",
+   "titre": "Qu'est-ce qui est dur ?",
+   "items": [
+    {
+     "t": "« Je suis fatigué. »",
+     "s": "Couchez-le plus tôt",
+     "q": "l7:fatigué"
+    },
+    {
+     "t": "« Je m'ennuie. »",
+     "s": "Trop facile, ou trop long",
+     "q": "l8:ennuie"
+    },
+    {
+     "t": "« J'ai peur. »",
+     "s": "Quelqu'un s'est moqué de lui",
+     "q": "l9:peur"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Non ! Je veux pas faire Coran ! »",
+   "dit": "Non ! Je veux pas faire Coran !",
+   "en": "\"No! I don't want to do Quran!\"",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Aïe. Et tu réponds quoi, à ça ?",
+   "en": "Ouch. And what do you say to that?",
+   "s": "gene quoi:tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "D'habitude ? « Tu vas y aller quand même. »",
+   "dit": "D'habitude ? Tu vas y aller quand même.",
+   "en": "Usually? \"You're going anyway.\"",
+   "s": "gene"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et si tu lui posais une question, avant ?",
+   "en": "What if you asked him a question first?",
+   "s": "invite"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Laquelle ?",
+   "en": "Which one?",
+   "s": "surpris"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "« Qu'est-ce qui est dur, aujourd'hui ? » Et là, tu écoutes bien.",
+   "dit": "Qu'est-ce qui est dur, aujourd'hui ? Et là, tu écoutes bien.",
+   "en": "\"What's hard about it today?\" And then you really listen.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "« Je suis fatigué. » Alors c'est l'heure du coucher qu'il faut changer.",
+   "dit": "Je suis fatigué. Alors c'est l'heure du coucher qu'il faut changer.",
+   "en": "\"I'm tired.\" Then it's bedtime that needs to change.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "« Je m'ennuie. » Alors c'est trop facile, ou trop long.",
+   "dit": "Je m'ennuie. Alors c'est trop facile, ou trop long.",
+   "en": "\"I'm bored.\" Then it's too easy, or too long.",
+   "s": "reflexion"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "« J'ai peur. » Alors quelqu'un s'est moqué de lui.",
+   "dit": "J'ai peur. Alors quelqu'un s'est moqué de lui.",
+   "en": "\"I'm scared.\" Then someone laughed at him.",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Trois refus. Et ce n'est pas le Coran qu'il refuse.",
+   "en": "Three kinds of no. And it isn't the Quran he's saying no to.",
+   "s": "touche"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Enregistrez cette vidéo. Un soir, vous en aurez besoin.",
+   "en": "Save this video. One evening, you'll need it.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour une classe où on lui pose la question, on est là : rewayahacademy.com.",
+   "dit": "Et pour une classe où on lui pose la question, on est là : Rewayah academy point com.",
+   "en": "And for a class where someone asks him, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "« Je veux pas faire Coran ! » Avant de répondre, posez-lui cette question. Trois refus, trois réponses différentes.\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

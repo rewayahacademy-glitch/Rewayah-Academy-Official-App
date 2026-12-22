@@ -1,0 +1,151 @@
+{
+ "video": "V27",
+ "titre": "Trop sévère",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commenter",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l3",
+   "titre": "Ibn Khaldoun, la Muqaddima",
+   "etapes": [
+    {
+     "v": 600,
+     "l": "ans, et plus",
+     "q": "l3:six"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l5",
+   "a": "l7",
+   "lignes": [
+    {
+     "t": "Apprendre",
+     "q": "l5:apprend",
+     "jeu": "barre",
+     "qJeu": "l5:pas"
+    },
+    {
+     "t": "Ne pas se faire",
+     "q": "l5:faire"
+    },
+    {
+     "t": "prendre",
+     "q": "l5:prendre",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l9",
+   "a": "l10",
+   "g": {
+    "t": "Ferme",
+    "s": "sur le rendez-vous",
+    "q": "l9:Ferme"
+   },
+   "d": {
+    "t": "Doux",
+    "s": "dans la manière",
+    "q": "l9:Doux"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Trop de sévérité ne fait pas un enfant sage. Ça fait un menteur.",
+   "en": "Too much strictness doesn't make a good child. It makes a liar.",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "C'est fort, ça ! Qui l'a dit ?",
+   "en": "That's strong! Who said that?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Ibn Khaldoun. Il y a plus de six cents ans.",
+   "en": "Ibn Khaldun. More than six hundred years ago.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Un menteur… mais pourquoi ?",
+   "en": "A liar… but why?",
+   "s": "interroge"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Parce qu'il apprend surtout à ne pas se faire prendre.",
+   "en": "Because above all he learns not to get caught.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "« Oui papa, j'ai révisé ! »",
+   "dit": "Oui papa, j'ai révisé !",
+   "en": "\"Yes Dad, I revised!\"",
+   "s": "amuse"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et le livre n'a pas bougé de l'étagère !",
+   "en": "And the book never left the shelf!",
+   "s": "rire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Donc on laisse tout passer ?",
+   "en": "So we let everything go?",
+   "s": "interroge"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Non ! Ferme sur le rendez-vous. Doux dans la manière.",
+   "en": "No! Firm about the appointment. Gentle in the way you do it.",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Ferme, et doux. Les deux ensemble.",
+   "en": "Firm, and gentle. Both together.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et avec vous, enfant, c'était comment ? Racontez-nous en commentaire.",
+   "en": "And when you were a child, how was it? Tell us in the comments.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour une classe ferme et douce, on est là : rewayahacademy.com.",
+   "dit": "Et pour une classe ferme et douce, on est là : Rewayah academy point com.",
+   "en": "And for a class that's firm and gentle, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "on:ouvertes",
+   "ge": "on:coeur"
+  }
+ ],
+ "legende": "Trop de sévérité ne fait pas un enfant sage. Ibn Khaldoun le disait il y a plus de six cents ans. Et vous, enfant, c'était comment ?\n\nrewayahacademy.com\n\n#Coran #ApprendreLeCoran #ParentsMusulmans #Tajwid #RewayahAcademy"
+}

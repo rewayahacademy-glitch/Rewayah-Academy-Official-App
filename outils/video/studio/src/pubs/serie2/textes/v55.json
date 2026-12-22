@@ -1,0 +1,135 @@
+{
+ "video": "V55",
+ "titre": "Il a quinze ans",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "classe",
+   "de": "l7",
+   "a": "l8",
+   "n": 5,
+   "titre": "14 à 17 ans",
+   "q": [
+    "l7:classe",
+    "l7:âge",
+    "l7:Quatorze",
+    "l8:partent",
+    "l8:lui"
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l9",
+   "a": "l10",
+   "g": {
+    "t": "« Tu devrais savoir »",
+    "q": "l9:devrais"
+   },
+   "d": {
+    "t": "« On a trouvé ta classe »",
+    "q": "l10:trouvé"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l10:classe"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Il a quinze ans. Il ne sait pas lire le Coran. Et il ne vous le dira pas.",
+   "en": "He's fifteen. He can't read the Quran. And he won't tell you.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Quand les autres lisent, il remue les lèvres.",
+   "en": "When others read, he just moves his lips.",
+   "s": "touche"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Il a honte. Et il croit que c'est trop tard.",
+   "en": "He's ashamed. And he thinks it's too late.",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "On le met avec les petits, alors ?",
+   "en": "So we put him with the little ones?",
+   "s": "invite"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Avec des enfants de sept ans ? Il ne reviendra jamais !",
+   "en": "With seven-year-olds? He'd never come back!",
+   "s": "surpris"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Et il ne nous parlerait plus !",
+   "en": "And he'd stop talking to us!",
+   "s": "rire"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Il lui faut une classe de son âge. Quatorze à dix-sept ans.",
+   "en": "He needs a class his own age. Fourteen to seventeen.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Des jeunes qui partent du même point que lui.",
+   "en": "Teenagers starting from the same place as him.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Et ne lui dites pas : tu devrais déjà savoir.",
+   "en": "And don't tell him: you should already know this.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Dites-lui : on a trouvé ta classe.",
+   "en": "Tell him: we found your class.",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Envoyez cette vidéo à un parent d'adolescent.",
+   "en": "Send this to a parent of a teenager.",
+   "v": true,
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et pour trouver sa classe, les inscriptions sont ouvertes : rewayahacademy.com.",
+   "dit": "Et pour trouver sa classe, les inscriptions sont ouvertes : Rewayah academy point com.",
+   "en": "And to find his class, enrolment is open: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "coeur",
+   "ge": "ouvertes"
+  }
+ ],
+ "legende": "Il a quinze ans, il ne sait pas lire le Coran, et il ne vous le dira pas. À envoyer à un parent d'adolescent.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}

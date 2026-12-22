@@ -1,0 +1,144 @@
+{
+ "video": "V49",
+ "titre": "Trois heures douze",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l6",
+   "a": "l8",
+   "titre": "Hier",
+   "etapes": [
+    {
+     "v": 192,
+     "l": "minutes d'écran",
+     "q": "l6:Trois"
+    },
+    {
+     "v": 0,
+     "l": "minute de Coran",
+     "q": "l8:Zéro"
+    }
+   ]
+  },
+  {
+   "type": "semaine",
+   "de": "l11",
+   "a": "l12",
+   "titre": "À la même heure",
+   "jours": [
+    1,
+    3,
+    5
+   ],
+   "q": [
+    "l11:Trois",
+    "l11:semaine",
+    "l11:heure"
+   ],
+   "texte": "Des gens vous attendent",
+   "qTexte": "l11:attendent"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "« Je n'ai pas le temps d'apprendre le Coran. »",
+   "dit": "Je n'ai pas le temps d'apprendre le Coran.",
+   "en": "\"I don't have time to learn the Quran.\"",
+   "s": "reflexion"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Ah, moi aussi, je le dis !",
+   "en": "Ah, I say that too!",
+   "s": "sourire"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Montre-moi ton temps d'écran d'hier.",
+   "en": "Show me yesterday's screen time.",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "On… parle d'autre chose ?",
+   "en": "Shall we… talk about something else?",
+   "s": "gene"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Combien ?",
+   "en": "How much?",
+   "s": "invite"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Trois heures douze.",
+   "en": "Three hours twelve.",
+   "s": "gene"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Et pour le Coran ?",
+   "en": "And for the Quran?",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Zéro. Voilà, tu es content ?",
+   "en": "Zero. There, are you happy?",
+   "s": "rire"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Le temps, on ne le trouve jamais. On le réserve.",
+   "en": "You never find time. You book it.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Comme un rendez-vous chez le médecin.",
+   "en": "Like a doctor's appointment.",
+   "s": "surpris"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Trois séances par semaine, à la même heure. Et des gens qui t'attendent.",
+   "en": "Three sessions a week, at the same time. And people waiting for you.",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et là, tu n'annules plus.",
+   "en": "And then you stop cancelling.",
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "Réservez votre heure. La troisième promotion s'inscrit : rewayahacademy.com.",
+   "dit": "Réservez votre heure. La troisième promotion s'inscrit : Rewayah academy point com.",
+   "en": "Book your hour. Our third intake is enrolling: rewayahacademy.com",
+   "v": true,
+   "s": "sourire",
+   "g": "ouvertes",
+   "ge": "coeur"
+  }
+ ],
+ "legende": "« Je n'ai pas le temps. » Et votre temps d'écran d'hier, il disait combien ?\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#Coran #CoursDeCoran #ApprendreLeCoran #FamilleMusulmane #RewayahAcademy"
+}
