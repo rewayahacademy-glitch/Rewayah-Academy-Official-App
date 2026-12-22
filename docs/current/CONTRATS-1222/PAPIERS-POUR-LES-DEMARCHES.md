@@ -35,5 +35,5 @@ Elle est valable trois mois, parce qu'une collaboration peut finir.
 | Contenu | Du {debut} au {fin} : date, mois concerné, montant, monnaie, moyen et référence de chaque versement, puis le total par monnaie. | From {debut} to {fin}: date, month concerned, amount, currency, means and reference of each payment, then the total per currency. | من {debut} إلى {fin}: تاريخ كل تحويل، والشهر المعني، والمبلغ، والعملة، والوسيلة، والمرجع، ثم المجموع بحسب العملة. |
 | Ce que cela ne prouve pas | Ce relevé n'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l'académie a envoyé, pas ce que la banque a reçu. | This statement is not a payslip. The person works independently and remains responsible for their taxes and contributions. It shows what the academy sent, not what the bank received. | هذا الكشف ليس قسيمة راتب. يعمل الشخص بصفة مستقلة، وهو المسؤول عن ضرائبه واشتراكاته. ويبيّن ما أرسلته الأكاديمية، لا ما تسلّمه المصرف. |
 
-Il se crée seulement quand un versement est noté. Au 22/12/2026, aucun ne l'est : la page le dit, elle ne montre pas un
-papier vide.
+Il se crée seulement quand un versement est noté. Au 22/12/2026, aucun ne l'est : la ligne n'apparaît pas encore chez
+l'enseignant.

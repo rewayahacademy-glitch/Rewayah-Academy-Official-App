@@ -709,6 +709,8 @@ const Set<String> motsNotification = <String>{
   'sujet',
   // L'enseignant concerne, dit a la direction.
   'enseignant',
+  // Le jour avant lequel un contrat se signe.
+  'avant',
   // Les jours d'une fermeture, d'une absence, d'un changement d'heure.
   'du',
   'au',
