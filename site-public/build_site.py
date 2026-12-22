@@ -403,7 +403,7 @@ def image_largeurs(images: dict, ident: str) -> list[int]:
 
 
 def validate_link(href: str, pages: dict) -> None:
-    if href.startswith("/fr/") and href.split("#", 1)[0] not in pages:
+    if href.startswith("/fr/") and href != verifier_mod.ROUTE and href.split("#", 1)[0] not in pages:
         raise ValueError(f"Unknown internal route: {href}")
     if href.startswith("/") and not href.startswith("/fr/") and href not in APP_LINKS:
         raise ValueError(f"Unknown application route: {href}")
@@ -1651,7 +1651,10 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
     selecteur_pied = langues_mod.selecteur(_LANGUE["code"], route, _LANGUE["disponibles"], en_pied=True)
     nom_langue = langues_mod.NOMS[_LANGUE["code"]]
     contact = anchor("Nous contacter", "/fr/contact", current=route == "/fr/contact")
-    footer_links = f'<li class="pied-contact pied-contact--bureau">{contact}</li>' + "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in FOOTER if href.startswith('/fr/legal/') or href in ('/fr/protection-des-enfants', '/fr/accessibilite')) + f'<li>{anchor(verifier_mod.LIBELLE, verifier_mod.ROUTE)}</li>'
+    footer_links = f'<li class="pied-contact pied-contact--bureau">{contact}</li>' + "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in FOOTER if href.startswith('/fr/legal/') or href in ('/fr/protection-des-enfants', '/fr/accessibilite'))
+    # Qui tient un papier de l'academie cherche ou le verifier : le menu du telephone et la tete du pied de page le disent.
+    verifier = anchor(verifier_mod.LIBELLE, verifier_mod.ROUTE)
+    pied_verifier = anchor(verifier_mod.LIBELLE, verifier_mod.ROUTE, "pied-verifier")
     discovery_links = "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in (*NAV[:4], ('Comment ça marche', '/fr/comment-ca-marche'), ('L’académie', '/fr/academie'), ('Avis', '/fr/avis'), ('Aide', '/fr/aide'), ('Recrutement', '/fr/recrutement')))
     # Directeur, 23/10/2026 : les quatre adresses quittent le pied de page ; elles restent sur la page Contact (et les
     # mentions legales), que ce lien rend accessible depuis chaque page : dans « Decouvrir » sous 1100 px, en tete des
@@ -1787,7 +1790,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
       <a class="brand site-header__brand" href="/fr/" aria-label="Rewayah Academy, accueil">{logo_entete(ambiance, jour)}</a>
       <nav class="site-nav" aria-label="Navigation principale">{nav_items}</nav>
       {connexion}{selecteur_entete}<a class="site-header__inscription" href="/connexion">S’inscrire</a>
-      <details class="mobile-menu"><summary><span class="mobile-menu__libelle sr-only">Menu</span><span class="mobile-menu__icone" aria-hidden="true"></span></summary><nav aria-label="Navigation mobile">{nav_items}{anchor(NAV[-1][0], NAV[-1][1])}</nav></details>
+      <details class="mobile-menu"><summary><span class="mobile-menu__libelle sr-only">Menu</span><span class="mobile-menu__icone" aria-hidden="true"></span></summary><nav aria-label="Navigation mobile">{nav_items}{verifier}{anchor(NAV[-1][0], NAV[-1][1])}</nav></details>
     </div>
   </header>
   <main class="site-main" id="contenu">
@@ -1795,7 +1798,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
   </main>
   {simulator}
   <footer class="site-footer"><div class="pied-calques" aria-hidden="true"><div class="pied-carte"><span class="pied-carte__points"></span></div><span class="pied-symbole"></span></div><div class="site-footer__inner">
-     <div class="footer-identity"><a class="brand" href="/fr/" aria-label="Rewayah Academy, accueil"><img src="{ASSETS}/{LOGO["horizontal-encre"][0] if jour else "logo-horizontal-white.svg"}" width="1027" height="287" alt=""></a><p class="pied-accroche">{esc(PIED_ACCROCHE)}</p></div>
+     <div class="footer-identity"><a class="brand" href="/fr/" aria-label="Rewayah Academy, accueil"><img src="{ASSETS}/{LOGO["horizontal-encre"][0] if jour else "logo-horizontal-white.svg"}" width="1027" height="287" alt=""></a><p class="pied-accroche">{esc(PIED_ACCROCHE)}</p>{pied_verifier}</div>
     <details class="pied-volet pied-volet--liens" open><summary class="footer-title">Découvrir</summary><nav aria-label="Découvrir Rewayah"><ul>{discovery_links}</ul></nav></details>
     <details class="pied-volet pied-volet--legal" open><summary class="footer-title">Informations légales</summary><div class="pied-legal"><nav class="footer-legal" aria-label="Navigation légale"><ul>{footer_links}</ul></nav>
       <div class="pied-societe"><p><span>REWAYAH ACADEMY LTD</span> <span>Société\u00a0n°\u00a016624644</span></p><address><span>71-75 Shelton Street</span> <span>Covent Garden, London</span> <span>WC2H 9JQ, Royaume-Uni</span></address><p>{anchor(academy_facebook['label'], academy_facebook['href'])}</p><p>{anchor(academy_instagram['label'], academy_instagram['href'])}</p><p>{anchor(author_facebook['label'], author_facebook['href'])}</p><p class="pied-credit"><span>Français</span> <span>{esc(site['author_credit'])}</span></p></div></div></details>
@@ -2194,10 +2197,13 @@ def entetes_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
         {"key": "X-Frame-Options", "value": "DENY"},
         {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()"},
     ]
+    # Une seule page du site ouvre la camera, a la demande : celle qui lit le code carre d'un document.
+    verifier = [{**x, "value": x["value"].replace("camera=()", "camera=(self)")} for x in securite]
     return [
         {"source": "/(.*)", "has": _hote(DOMAINE_APP), "headers": noindex},
         {"source": "/(.*)", "has": _hote(ALIAS_VERCEL), "headers": noindex},
-        *[x for l in langues for x in ({"source": f"/{l}", "headers": securite}, {"source": f"/{l}/(.*)", "headers": securite})],
+        *[x for l in langues for x in ({"source": f"/{l}", "headers": securite}, {"source": f"/{l}/((?!verifier(?:\\.html)?$).*)", "headers": securite},
+                                         {"source": f"/{l}/verifier(\\.html)?", "headers": verifier})],
     ]
 
 

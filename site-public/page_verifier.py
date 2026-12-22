@@ -24,7 +24,7 @@ TONS = {"authentique": "oui", "expire": "attention", "remplace": "attention", "a
 TEXTES: dict[str, dict] = {
     "fr": {
         "titre": "Vérifier un document",
-        "intro": "Carte de membre, attestation ou certificat : saisissez le code écrit sur le document, "
+        "intro": "Certificat, reçu, contrat ou carte de membre : saisissez le code écrit sur le document, "
                  "ou scannez son code carré.",
         "champ": "Code du document", "aide": "12 lettres et chiffres, par exemple 7K2M-9QXR-4TBD",
         "bouton": "Vérifier", "attente": "Vérification", "incomplet": "Un code a 12 lettres et chiffres. Recopiez-le en entier.",
@@ -60,7 +60,7 @@ TEXTES: dict[str, dict] = {
     },
     "en": {
         "titre": "Verify a document",
-        "intro": "Membership card, attestation or certificate: type the code written on the document, or scan its square code.",
+        "intro": "Certificate, receipt, contract or membership card: type the code written on the document, or scan its square code.",
         "champ": "Document code", "aide": "12 letters and digits, for example 7K2M-9QXR-4TBD",
         "bouton": "Verify", "attente": "Verifying", "incomplet": "A code has 12 letters and digits. Copy it in full.",
         "sans_js": "This page needs JavaScript to read the code. Without it, write to us from the Contact page.",
@@ -95,7 +95,7 @@ TEXTES: dict[str, dict] = {
     },
     "ar": {
         "titre": "التحقق من وثيقة",
-        "intro": "بطاقة عضوية أو إفادة أو شهادة: اكتبوا الرمز المدوّن على الوثيقة، أو امسحوا رمزها المربّع.",
+        "intro": "شهادة أو إيصال أو عقد أو بطاقة عضوية: اكتبوا الرمز المدوّن على الوثيقة، أو امسحوا رمزها المربّع.",
         "champ": "رمز الوثيقة", "aide": "12 حرفًا ورقمًا، مثل \u20667K2M-9QXR-4TBD\u2069",
         "bouton": "تحقّق", "attente": "جارٍ التحقق", "incomplet": "يتكوّن الرمز من 12 حرفًا ورقمًا. انسخوه كاملًا.",
         "sans_js": "تحتاج هذه الصفحة إلى JavaScript لقراءة الرمز. من دونه، راسلونا من صفحة التواصل.",
@@ -126,7 +126,7 @@ TEXTES: dict[str, dict] = {
     },
     "es": {
         "titre": "Verificar un documento",
-        "intro": "Carné de miembro, constancia o certificado: escriba el código que figura en el documento, o escanee su código "
+        "intro": "Certificado, recibo, contrato o carné de miembro: escriba el código que figura en el documento, o escanee su código "
                  "cuadrado.",
         "champ": "Código del documento", "aide": "12 letras y cifras, por ejemplo 7K2M-9QXR-4TBD",
         "bouton": "Verificar", "attente": "Verificando", "incomplet": "Un código tiene 12 letras y cifras. Cópielo entero.",
@@ -161,7 +161,7 @@ TEXTES: dict[str, dict] = {
     },
     "pt": {
         "titre": "Verificar um documento",
-        "intro": "Cartão de membro, declaração ou certificado: escreva o código que está no documento, ou leia o seu código quadrado.",
+        "intro": "Certificado, recibo, contrato ou cartão de membro: escreva o código que está no documento, ou leia o seu código quadrado.",
         "champ": "Código do documento", "aide": "12 letras e algarismos, por exemplo 7K2M-9QXR-4TBD",
         "bouton": "Verificar", "attente": "A verificar", "incomplet": "Um código tem 12 letras e algarismos. Copie-o por inteiro.",
         "sans_js": "Esta página precisa de JavaScript para ler o código. Sem ele, escreva-nos a partir da página de contacto.",
@@ -196,6 +196,191 @@ TEXTES: dict[str, dict] = {
     },
 }
 
+# Ce que dit la page de plus : le code carre lu par la camera, les faits propres a chaque sorte de document, l'emetteur.
+PLUS: dict[str, dict] = {
+    "fr": {
+        "scan": {
+            "bouton": 'Scanner le code carré',
+            "consigne": 'Placez le code carré du document dans le cadre.',
+            "photo": 'Choisir une photo',
+            "fermer": 'Fermer la caméra',
+            "refus": 'La caméra n’a pas pu s’ouvrir. Autorisez-la pour ce site, ou choisissez une photo du code carré.',
+            "rien": 'Aucun code carré lisible sur cette photo. Prenez-la de plus près, bien droite.',
+            "autre": 'Ce code carré ne mène pas à Rewayah Academy : ce document ne vient pas de nous. Au moindre doute, écrivez-nous.',
+        },
+        "lignes": {
+            "version": 'Version',
+            "signe_le": 'Signé le',
+            "langue": 'Langue',
+            "membre_depuis": 'Membre depuis le',
+            "rythme": 'Rythme',
+            "reference": 'Référence',
+            "montant": 'Montant payé',
+            "paye_le": 'Payé le',
+            "sans_fin": 'Sans date de fin',
+            "verifie_le": 'Vérifié le',
+            "empreinte": 'Empreinte du texte',
+        },
+        "rythme": '{n} × {minutes} minutes par semaine',
+        "sortes": {
+            "teacher_nda": 'Contrat enseignant',
+            "teacher_religious_framework": 'Cadre religieux et pédagogique',
+            "teacher_conduct_code": 'Code de conduite de l’enseignant',
+            "teacher_pay_conditions": 'Conditions de rémunération',
+            "guardian_terms": 'Conditions du tuteur',
+            "recording_and_control_notice": 'Enregistrement audio et visite de contrôle',
+        },
+        "emetteur": 'Délivré par REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n°\xa016624644.',
+        "registre": 'Voir le registre officiel britannique',
+    },
+    "en": {
+        "scan": {
+            "bouton": 'Scan the square code',
+            "consigne": 'Place the square code of the document in the frame.',
+            "photo": 'Choose a photo',
+            "fermer": 'Close the camera',
+            "refus": 'The camera could not open. Allow it for this site, or choose a photo of the square code.',
+            "rien": 'No readable square code in this photo. Take it closer and straight.',
+            "autre": 'This square code does not lead to Rewayah Academy: this document does not come from us. If in doubt, write to us.',
+        },
+        "lignes": {
+            "version": 'Version',
+            "signe_le": 'Signed on',
+            "langue": 'Language',
+            "membre_depuis": 'Member since',
+            "rythme": 'Schedule',
+            "reference": 'Reference',
+            "montant": 'Amount paid',
+            "paye_le": 'Paid on',
+            "sans_fin": 'No end date',
+            "verifie_le": 'Checked on',
+            "empreinte": 'Fingerprint of the text',
+        },
+        "rythme": '{n} × {minutes} minutes per week',
+        "sortes": {
+            "teacher_nda": 'Teacher contract',
+            "teacher_religious_framework": 'Religious and teaching framework',
+            "teacher_conduct_code": 'Teacher code of conduct',
+            "teacher_pay_conditions": 'Pay conditions',
+            "guardian_terms": 'Guardian terms',
+            "recording_and_control_notice": 'Audio recording and quality visit',
+        },
+        "emetteur": 'Issued by REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No.\xa016624644.',
+        "registre": 'See the official UK register',
+    },
+    "ar": {
+        "scan": {
+            "bouton": 'امسحوا الرمز المربّع',
+            "consigne": 'ضعوا الرمز المربّع للوثيقة داخل الإطار.',
+            "photo": 'اختاروا صورة',
+            "fermer": 'أغلقوا الكاميرا',
+            "refus": 'تعذّر فتح الكاميرا. اسمحوا بها لهذا الموقع، أو اختاروا صورة للرمز المربّع.',
+            "rien": 'لا يوجد رمز مربّع مقروء في هذه الصورة. التقطوها من مسافة أقرب وبشكل مستقيم.',
+            "autre": 'لا يؤدي هذا الرمز المربّع إلى أكاديمية الرواية: هذه الوثيقة ليست منّا. عند أي شك راسلونا.',
+        },
+        "lignes": {
+            "version": 'الإصدار',
+            "signe_le": 'تاريخ التوقيع',
+            "langue": 'اللغة',
+            "membre_depuis": 'عضو منذ',
+            "rythme": 'الوتيرة',
+            "reference": 'المرجع',
+            "montant": 'المبلغ المدفوع',
+            "paye_le": 'تاريخ الدفع',
+            "sans_fin": 'دون تاريخ انتهاء',
+            "verifie_le": 'تاريخ التحقق',
+            "empreinte": 'بصمة النص',
+        },
+        "rythme": '{n} × {minutes} دقيقة في الأسبوع',
+        "sortes": {
+            "teacher_nda": 'عقد المعلم',
+            "teacher_religious_framework": 'الإطار الديني والتربوي',
+            "teacher_conduct_code": 'مدونة سلوك المعلم',
+            "teacher_pay_conditions": 'شروط الأجر',
+            "guardian_terms": 'شروط وليّ الأمر',
+            "recording_and_control_notice": 'التسجيل الصوتي وزيارة المراقبة',
+        },
+        "emetteur": 'صادرة عن أكاديمية الرواية (REWAYAH ACADEMY LTD)، مؤسسة مسجّلة في المملكة المتحدة، رقم\xa016624644.',
+        "registre": 'السجل البريطاني الرسمي',
+    },
+    "es": {
+        "scan": {
+            "bouton": 'Escanear el código cuadrado',
+            "consigne": 'Coloque el código cuadrado del documento dentro del marco.',
+            "photo": 'Elegir una foto',
+            "fermer": 'Cerrar la cámara',
+            "refus": 'No se pudo abrir la cámara. Autorícela para este sitio, o elija una foto del código cuadrado.',
+            "rien": 'No hay ningún código cuadrado legible en esta foto. Tómela de más cerca y bien recta.',
+            "autre": 'Este código cuadrado no lleva a Rewayah Academy: este documento no viene de nosotros. Ante la duda, escríbanos.',
+        },
+        "lignes": {
+            "version": 'Versión',
+            "signe_le": 'Firmado el',
+            "langue": 'Idioma',
+            "membre_depuis": 'Miembro desde',
+            "rythme": 'Ritmo',
+            "reference": 'Referencia',
+            "montant": 'Importe pagado',
+            "paye_le": 'Pagado el',
+            "sans_fin": 'Sin fecha de fin',
+            "verifie_le": 'Verificado el',
+            "empreinte": 'Huella del texto',
+        },
+        "rythme": '{n} × {minutes} minutos por semana',
+        "sortes": {
+            "teacher_nda": 'Contrato del profesor',
+            "teacher_religious_framework": 'Marco religioso y pedagógico',
+            "teacher_conduct_code": 'Código de conducta del profesor',
+            "teacher_pay_conditions": 'Condiciones de remuneración',
+            "guardian_terms": 'Condiciones del tutor',
+            "recording_and_control_notice": 'Grabación de audio y visita de control',
+        },
+        "emetteur": 'Emitido por REWAYAH ACADEMY LTD, institución registrada en el Reino Unido, n.º\xa016624644.',
+        "registre": 'Ver el registro oficial británico',
+    },
+    "pt": {
+        "scan": {
+            "bouton": 'Ler o código quadrado',
+            "consigne": 'Coloque o código quadrado do documento dentro da moldura.',
+            "photo": 'Escolher uma fotografia',
+            "fermer": 'Fechar a câmara',
+            "refus": 'Não foi possível abrir a câmara. Autorize-a para este site, ou escolha uma fotografia do código quadrado.',
+            "rien": 'Nenhum código quadrado legível nesta fotografia. Tire-a de mais perto e bem direita.',
+            "autre": 'Este código quadrado não leva à Rewayah Academy: este documento não vem de nós. Em caso de dúvida, escreva-nos.',
+        },
+        "lignes": {
+            "version": 'Versão',
+            "signe_le": 'Assinado em',
+            "langue": 'Língua',
+            "membre_depuis": 'Membro desde',
+            "rythme": 'Ritmo',
+            "reference": 'Referência',
+            "montant": 'Montante pago',
+            "paye_le": 'Pago em',
+            "sans_fin": 'Sem data de fim',
+            "verifie_le": 'Verificado em',
+            "empreinte": 'Impressão digital do texto',
+        },
+        "rythme": '{n} × {minutes} minutos por semana',
+        "sortes": {
+            "teacher_nda": 'Contrato do professor',
+            "teacher_religious_framework": 'Quadro religioso e pedagógico',
+            "teacher_conduct_code": 'Código de conduta do professor',
+            "teacher_pay_conditions": 'Condições de remuneração',
+            "guardian_terms": 'Condições do tutor',
+            "recording_and_control_notice": 'Gravação de áudio e visita de controlo',
+        },
+        "emetteur": 'Emitido pela REWAYAH ACADEMY LTD, instituição registada no Reino Unido, n.º\xa016624644.',
+        "registre": 'Ver o registo oficial britânico',
+    },
+}
+for _langue, _plus in PLUS.items():
+    _lignes = _plus["lignes"]
+    TEXTES[_langue] = {**TEXTES[_langue], **_plus, "lignes": {**TEXTES[_langue]["lignes"], **_lignes}}
+
+# Le registre public ou n'importe qui retrouve l'academie par son numero.
+REGISTRE = "https://find-and-update.company-information.service.gov.uk/company/16624644"
+
 NOMS_LANGUES = {"fr": "Français", "ar": "العربية", "en": "English", "es": "Español", "pt": "Português"}
 
 # Les jetons clairs de l'application (lib/core/theme/app_palette.dart), avec leur nom d'origine.
@@ -227,6 +412,17 @@ font:600 20px/1 var(--corps);font-variant-numeric:tabular-nums;text-transform:up
 [dir=rtl] input{text-align:right}
 button{height:56px;padding:0 24px;border:0;border-radius:12px;background:var(--violet);color:#fff;font:600 16px/1 var(--corps);cursor:pointer}
 button:hover{background:#7843DA}
+.second{width:100%%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--carte);color:var(--lien);border:1px solid var(--bord)}
+.second:hover{background:#F7F5FE}
+.second svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.camera{margin-top:16px;padding:16px;border-radius:16px;background:var(--carte)}
+.camera p{margin:0 0 12px}
+.vue{position:relative;border-radius:12px;overflow:hidden;background:#110E20;aspect-ratio:1}
+.vue video{display:block;width:100%%;height:100%%;object-fit:cover}
+.vue::after{content:'';position:absolute;inset:14%%;border:3px solid #DCCAFD;border-radius:20px;box-shadow:0 0 0 100vmax rgba(17,14,32,.45)}
+.photo{position:relative;overflow:hidden;height:56px;margin-top:12px;border-radius:12px}
+.photo:focus-within{outline:3px solid var(--lien);outline-offset:3px}
+.photo input{position:absolute;inset:0;width:100%%;height:100%%;opacity:0;cursor:pointer;font-size:0}
 button[aria-busy=true]{cursor:progress}
 button[aria-busy=true]::after{content:'';display:inline-block;width:14px;height:14px;margin-inline-start:10px;vertical-align:-2px;border:2px solid currentColor;
 border-inline-end-color:transparent;border-radius:50%%;animation:tour .8s linear infinite}
@@ -248,6 +444,8 @@ dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;padd
 dl>div:first-child{border-top:0}
 dt{color:var(--douce)}
 dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.long{font:400 13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.emetteur{margin:0;padding:4px 24px 12px;font-size:14px}
 .suite{margin:0;padding:0 24px 24px}
 dl[hidden]+.suite{padding-top:20px}
 a{color:var(--lien)}
@@ -256,9 +454,9 @@ footer ul{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 16px;padding:0;lis
 footer a{display:inline-block;padding-block:6px}
 footer [aria-current]{color:var(--encre);font-weight:600;text-decoration:none}
 @media(max-width:479px){.saisie{flex-direction:column}button{width:100%%}input{flex:none;width:100%%}.porte{width:60px;height:88px}.reponse__tete{gap:16px;padding:20px 20px 0}
-dl{padding:8px 20px}.suite{padding:0 20px 20px}}
+dl{padding:8px 20px}.emetteur{padding:4px 20px 12px}.suite{padding:0 20px 20px}}
 @media(prefers-reduced-motion:reduce){button[aria-busy=true]::after{animation-duration:3s}}
-@media print{form,footer{display:none}}
+@media print{form,.camera,footer{display:none}}
 """
 
 # Un signe par ton : coche, horloge, croix. Le mot du titre dit deja l'etat, le signe le repete.
@@ -280,24 +478,34 @@ function date(s){var p=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!p)return null;
 function role(r){var k=r.fait==='equipe'&&r.fonction&&T.roles[r.fonction]?r.fonction:r.fait;
  var f=r.genre==='female'&&{eleve:'eleveFille',tuteur:'tutrice',enseignant:'enseignante',comptable:'comptableFemme',controleur:'controleuse'}[k];
  return T.roles[f]||T.roles[k]}
+function langue(c){if(!c)return null;try{var n=new Intl.DisplayNames(T.dates,{type:'language'}).of(c);return n.charAt(0).toUpperCase()+n.slice(1)}catch(e){return c}}
+function somme(f){if(!f.devise||f.total_mineur==null)return null;var v=f.total_mineur/100;
+ return new Intl.NumberFormat(T.dates,{style:'currency',currency:f.devise,currencyDisplay:'narrowSymbol',minimumFractionDigits:v%1?2:0}).format(v)}
 function dessiner(etat,r){
  var ton=R.tons[etat],t=T.etats[etat],L=T.lignes,lignes=[];
  if(r&&etat!=='inconnu'&&etat!=='altere'){
-  lignes.push([L.type,T.types[r.type]]);
+  var f=r.faits||{},n=function(k){return[L[k],date(f[k])]};
+  lignes.push([L.type,T.sortes[f.sorte]||T.types[r.type]]);
   if(r.prenom)lignes.push([L.nom,r.prenom+(r.initiale?' '+r.initiale+'.':'')],[L.role,role(r)],[L.matricule,r.matricule,1]);
   lignes.push([L.emis_le,date(r.emis_le)]);
-  if(r.valable_jusqu_au)lignes.push([L.valable,date(r.valable_jusqu_au)]);
+  lignes.push(n('signe_le'),[L.version,f.version,1],[L.langue,langue(f.langue)],n('membre_depuis'),
+   [L.rythme,f.seances&&f.minutes?T.rythme.replace('{n}',f.seances).replace('{minutes}',f.minutes):null],
+   [L.montant,somme(f)],n('paye_le'),[L.reference,f.reference,1]);
+  if(etat==='authentique')lignes.push([L.valable,r.valable_jusqu_au?date(r.valable_jusqu_au):L.sans_fin]);
+  else if(r.valable_jusqu_au)lignes.push([L.valable,date(r.valable_jusqu_au)]);
   if(L[etat]&&r.clos_le)lignes.push([L[etat],date(r.clos_le)]);
-  // Une carte ne porte pas son empreinte, faute de place : ne pas demander de comparer une ligne absente.
-  if(r.empreinte&&r.type!=='carte_membre')lignes.push([L.empreinte,r.empreinte,1]);
+  // L'empreinte telle que le papier la porte ; un papier qui n'en porte pas n'a pas cette ligne.
+  if(f.empreinte_texte)lignes.push([L.empreinte,f.empreinte_texte,2]);
+  lignes.push([L.verifie_le,new Intl.DateTimeFormat(T.dates,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date())]);
  }
  Z.dataset.ton=ton;Z.dataset.etat=etat;
  Z.querySelector('.porte svg').innerHTML=R.signes[ton];
  Z.querySelector('h2').textContent=t[0];Z.querySelector('.reponse__tete p').textContent=t[1];
  var dl=Z.querySelector('dl');dl.textContent='';
  lignes.forEach(function(l){if(!l[1])return;var v=d.createElement('div'),a=d.createElement('dt'),b=d.createElement('dd');
-  a.textContent=l[0];b.textContent=l[1];if(l[2])b.dir='ltr';else b.dir='auto';v.append(a,b);dl.append(v)});
+  a.textContent=l[0];b.textContent=l[1];if(l[2])b.dir='ltr';else b.dir='auto';if(l[2]===2)b.className='long';v.append(a,b);dl.append(v)});
  dl.hidden=!dl.children.length;
+ Z.querySelector('.emetteur').hidden=dl.hidden;
  Z.querySelector('.suite').hidden=!(etat==='authentique'||etat==='altere'||etat==='inconnu');
  Z.hidden=false;d.title=t[0]+' | Rewayah Academy';Z.querySelector('h2').focus({preventScroll:true});
  Z.scrollIntoView({block:'nearest'})}
@@ -314,6 +522,31 @@ function verifier(){
  .then(function(r){if(!r||!T.etats[r.etat])throw 0;dessiner(r.etat,r)})
  .catch(function(){dessiner('panne')})
  .then(function(){clearTimeout(m);B.removeAttribute('aria-busy');B.firstChild.nodeValue=T.bouton})}
+// Le code carre d'un document : l'adresse de cette page et son code. Tout autre code carre n'est pas de nous.
+var C=d.querySelector('.camera'),V=C.querySelector('video'),S=d.getElementById('scanner'),A=C.querySelector('p'),P=C.querySelector('input'),flux=null,tour=0;
+function duCode(x){try{var u=new URL(x);return/(^|\.)rewayahacademy\.com$/.test(u.hostname)&&/\/verifier(\.html)?$/.test(u.pathname)?lire(u.searchParams.get('c')).slice(0,12):''}
+ catch(e){return lire(x).length===12?lire(x):''}}
+function charger(){return window.lireQr?Promise.resolve():new Promise(function(ok,non){var j=d.createElement('script');j.src=R.lecteur;j.onload=ok;j.onerror=non;d.head.append(j)})}
+function fermer(){clearTimeout(tour);if(flux)flux.getTracks().forEach(function(p){p.stop()});flux=null;V.srcObject=null;C.hidden=true;S.setAttribute('aria-expanded','false')}
+function dire(m){A.textContent=m;V.parentNode.hidden=!flux}
+function voir(source,l,h,cote){var e=Math.min(1,(cote||1000)/Math.max(l,h)),k=d.createElement('canvas');k.width=l*e;k.height=h*e;
+ var g=k.getContext('2d',{willReadFrequently:true});g.drawImage(source,0,0,k.width,k.height);return window.lireQr(g.getImageData(0,0,k.width,k.height))}
+function trouve(x){var c=duCode(x);if(c.length===12){fermer();I.value=grouper(c);verifier()}else{if(flux)flux.getTracks().forEach(function(p){p.stop()});flux=null;dire(T.scan.autre)}}
+function regarder(){if(!flux)return;var x=V.videoWidth?voir(V,V.videoWidth,V.videoHeight):null;if(x)trouve(x);else tour=setTimeout(regarder,120)}
+function ouvrir(){
+ if(!C.hidden){fermer();return}
+ // La reponse d'avant ne doit pas passer pour celle du papier qu'on scanne.
+ Z.hidden=true;I.value='';C.hidden=false;S.setAttribute('aria-expanded','true');dire(T.scan.consigne);
+ var m=navigator.mediaDevices;
+ Promise.all([charger(),m&&m.getUserMedia?m.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1280}}}):Promise.reject()])
+ .then(function(r){if(C.hidden){r[1].getTracks().forEach(function(p){p.stop()});return}
+  flux=r[1];V.srcObject=flux;dire(T.scan.consigne);return V.play().then(regarder)})
+ .catch(function(){if(!C.hidden)dire(T.scan.refus)})}
+S.addEventListener('click',ouvrir);C.querySelector('button').addEventListener('click',function(){fermer();S.focus()});
+P.addEventListener('change',function(){var f=P.files[0];if(!f)return;P.value='';
+ Promise.all([charger(),createImageBitmap(f)]).then(function(r){var x=null;
+  [1000,1800,3000,600].forEach(function(k){x=x||voir(r[1],r[1].width,r[1].height,k)});if(x)trouve(x);else dire(T.scan.rien)}).catch(function(){dire(T.scan.rien)})});
+d.addEventListener('visibilitychange',function(){if(d.hidden&&flux)fermer()});
 F.addEventListener('submit',function(e){e.preventDefault();verifier()});
 F.hidden=false;
 var q=new URLSearchParams(location.search).get('c');
@@ -342,7 +575,9 @@ def page(langue: str, disponibles: list[str], source: dict | None, assets: str) 
     # Sans source publiable, la page ne nomme ni adresse, ni cle, ni en-tete : elle dit que la verification n'a pas abouti.
     entetes = {"apikey": source["cle"], "Content-Type": "application/json", "Accept": "application/json"} if source else {}
     reglages = {"url": source["url"] if source else "", "entetes": entetes, "tons": TONS, "signes": SIGNES,
-                "textes": {k: t[k] for k in ("bouton", "attente", "etats", "lignes", "types", "roles", "dates")}}
+                "lecteur": f"{assets}/lecteur-qr.js",
+                "textes": {k: t[k] for k in ("bouton", "attente", "etats", "lignes", "types", "roles", "dates",
+                                                 "sortes", "rythme", "scan")}}
     donnees = json.dumps(reglages, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     marque = "أكاديمية الرواية" if langue == "ar" else "Rewayah Academy"
     logo = "logo-horizontal-rtl.svg" if sens == "rtl" else "logo-horizontal.svg"
@@ -365,9 +600,16 @@ def page(langue: str, disponibles: list[str], source: dict | None, assets: str) 
         '<div class="saisie"><input id="code" name="c" dir="ltr" maxlength="24" autocomplete="off" autocapitalize="characters" '
         'autocorrect="off" spellcheck="false" aria-describedby="aide manque" required>'
         f'<button type="submit">{e(t["bouton"])}</button></div>'
-        f'<p class="manque" id="manque" role="alert" hidden>{e(t["incomplet"])}</p></form>'
+        f'<p class="manque" id="manque" role="alert" hidden>{e(t["incomplet"])}</p>'
+        '<button type="button" class="second" id="scanner" aria-expanded="false" aria-controls="camera">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>'
+        f'{e(t["scan"]["bouton"])}</button></form>'
+        '<section class="camera" id="camera" hidden><p role="status"></p><div class="vue" hidden><video playsinline muted></video></div>'
+        f'<label class="second photo">{e(t["scan"]["photo"])}<input type="file" accept="image/*"></label>'
+        f'<button type="button" class="second">{e(t["scan"]["fermer"])}</button></section>'
         '<section class="reponse" id="reponse" aria-live="polite" hidden><div class="reponse__tete"><div><h2 tabindex="-1"></h2><p></p></div>'
         '<span class="porte" aria-hidden="true"><svg viewBox="0 0 24 24"></svg></span></div><dl></dl>'
+        f'<p class="emetteur">{e(t["emetteur"])} <a href="{REGISTRE}" rel="noopener" target="_blank">{e(t["registre"])}</a></p>'
         f'<p class="suite"><a href="/{langue}/contact">{e(t["contact"])}</a></p></section></main>'
         f'<footer><nav aria-label="{e(t["langues"])}"><ul>{langues}</ul></nav>REWAYAH ACADEMY LTD, n°\u00a016624644</footer>'
         f'<script type="application/json" id="reglages">{donnees}</script><script>{SCRIPT.strip()}</script></body></html>')
