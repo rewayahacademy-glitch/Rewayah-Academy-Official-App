@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // Les routes reelles de l'Accueil de l'eleve adulte (DASH-EA-PROD).
 //
 // **Cette fonction ne construit jamais un `GoRouter`** : elle en rend les
@@ -68,11 +70,18 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
         final List<NonLusFil> nonLus = _conversationsNonLues(ref);
         return AccueilAdultePage(
           messagesNonLus: nonLus.length,
-          onMessages: () => GoRouter.of(contexte).go(
-            nonLus.length == 1
-                ? Routes.tuteurFilPour(nonLus.single.filId)
-                : Routes.tuteurMessages,
-          ),
+          // Une seule conversation : elle s'empile, et le retour rend
+          // l'accueil ; plusieurs : l'onglet Messages.
+          onMessages: () {
+            final GoRouter routeur = GoRouter.of(contexte);
+            if (nonLus.length == 1) {
+              unawaited(
+                routeur.push<void>(Routes.tuteurFilPour(nonLus.single.filId)),
+              );
+            } else {
+              routeur.go(Routes.tuteurMessages);
+            }
+          },
           onRejoindre: (GroupSummaryVM groupe) =>
               preparerSalleEleve(contexte, groupe),
           onVoirRessources: (String groupeId) =>

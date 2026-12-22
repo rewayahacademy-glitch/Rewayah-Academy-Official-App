@@ -140,8 +140,10 @@ class _FeuilleLienEtat extends ConsumerState<_FeuilleLien> {
           key: const ValueKey<String>('lien-qr'),
           libelle: l.telecharger,
           niveau: NiveauAction.secondaire,
-          enCours: _enregistre,
-          onPress: png == null ? null : () => unawaited(_telecharger(png)),
+          enCours: _enregistre || png == null,
+          onPress: () {
+            if (png != null) unawaited(_telecharger(png));
+          },
         ),
         Ecart.vXl,
         for (final (String cle, int n) in <(String, int)>[
@@ -374,6 +376,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         Ecart.vLg,
         Text(f.page, style: textes.labelLarge),
         Ecart.vSm,
+        // Deux menus : un choix de formulaire, pas des filtres.
         Wrap(
           spacing: AppSpacing.md,
           runSpacing: AppSpacing.md,

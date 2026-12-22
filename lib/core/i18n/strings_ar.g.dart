@@ -22085,7 +22085,7 @@ class _Traductions$admin$liensPromotion$formulaire$ar extends Traductions$admin$
 	@override String get manqueSource => 'اختاروا أين سيُنشر هذا الرابط.';
 	@override String get finInvalide => 'اكتبوا نهاية العنوان: حروف لاتينية صغيرة وأرقام وشرطات.';
 	@override String get finPrise => 'نهاية العنوان هذه مستعملة: غيّروها.';
-	@override String get echec => 'لم يُنشأ الرابط: لم يصل ردّ الخادم. أعيدوا المحاولة.';
+	@override String get echec => 'لم يُنشأ الرابط: لم يصل رد الخادم. أعيدوا المحاولة.';
 	@override String get horsLigne => 'يمكن إنشاء الرابط عند عودة الاتصال.';
 	@override String get noms => 'الأسماء، اسم في كل سطر';
 	@override String get nomsAide => 'شخص أو صفحة في كل سطر. لكل واحد رابطه.';
@@ -24212,7 +24212,7 @@ class _Traductions$admin$groupes$individuel$ar extends Traductions$admin$groupes
 	@override String get enregistrer => 'حفظ السعر';
 	@override String get rienAChanger => 'لم يتغيّر شيء: اختاروا سعرًا آخر.';
 	@override String get prixRefuse => 'لم يُقبل هذا السعر. لم يتغيّر شيء.';
-	@override String get nonConfirme => 'لم يتأكّد السعر: لم يصل ردّ الخادم. اضغطوا مرة أخرى.';
+	@override String get nonConfirme => 'لم يتأكّد السعر: لم يصل رد الخادم. اضغطوا مرة أخرى.';
 	@override String get horsLigne => 'يمكن تغيير السعر عند عودة الاتصال.';
 	@override String get lectureErreur => 'تعذّرت قراءة سعر هذا الدرس.';
 	@override String get reessayer => 'إعادة المحاولة';
@@ -44420,7 +44420,7 @@ extension on TraductionsAr {
 			'admin.liensPromotion.formulaire.manqueSource' => 'اختاروا أين سيُنشر هذا الرابط.',
 			'admin.liensPromotion.formulaire.finInvalide' => 'اكتبوا نهاية العنوان: حروف لاتينية صغيرة وأرقام وشرطات.',
 			'admin.liensPromotion.formulaire.finPrise' => 'نهاية العنوان هذه مستعملة: غيّروها.',
-			'admin.liensPromotion.formulaire.echec' => 'لم يُنشأ الرابط: لم يصل ردّ الخادم. أعيدوا المحاولة.',
+			'admin.liensPromotion.formulaire.echec' => 'لم يُنشأ الرابط: لم يصل رد الخادم. أعيدوا المحاولة.',
 			'admin.liensPromotion.formulaire.horsLigne' => 'يمكن إنشاء الرابط عند عودة الاتصال.',
 			'admin.liensPromotion.formulaire.noms' => 'الأسماء، اسم في كل سطر',
 			'admin.liensPromotion.formulaire.nomsAide' => 'شخص أو صفحة في كل سطر. لكل واحد رابطه.',
@@ -46290,7 +46290,7 @@ extension on TraductionsAr {
 			'admin.groupes.individuel.enregistrer' => 'حفظ السعر',
 			'admin.groupes.individuel.rienAChanger' => 'لم يتغيّر شيء: اختاروا سعرًا آخر.',
 			'admin.groupes.individuel.prixRefuse' => 'لم يُقبل هذا السعر. لم يتغيّر شيء.',
-			'admin.groupes.individuel.nonConfirme' => 'لم يتأكّد السعر: لم يصل ردّ الخادم. اضغطوا مرة أخرى.',
+			'admin.groupes.individuel.nonConfirme' => 'لم يتأكّد السعر: لم يصل رد الخادم. اضغطوا مرة أخرى.',
 			'admin.groupes.individuel.horsLigne' => 'يمكن تغيير السعر عند عودة الاتصال.',
 			'admin.groupes.individuel.lectureErreur' => 'تعذّرت قراءة سعر هذا الدرس.',
 			'admin.groupes.individuel.reessayer' => 'إعادة المحاولة',
