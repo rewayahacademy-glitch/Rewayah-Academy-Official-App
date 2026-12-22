@@ -7,6 +7,7 @@ import '../../core/admin/service_plan_classe.dart';
 import '../../core/admin/service_programme.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/reseau/message_serveur.dart';
 import '../../core/suivi/ma_progression.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -620,7 +621,6 @@ String _libelleStatut(StatutVersionProgramme statut) => switch (statut) {
 ///
 /// Meme forme que `admin_groupes/groupes_page.dart` : les exceptions
 /// Postgrest portent le message metier en clair apres le premier « : ».
-String _message(Object erreur) => messageMetier(erreur);
 
 void _ouvrirCreationVersion(
   BuildContext context,
@@ -1101,7 +1101,9 @@ class _FeuilleNiveauEtat extends State<_FeuilleNiveau> {
       widget.onSucces();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(() => _erreur = widget.messageErreur(message: _message(erreur)));
+      setState(
+        () => _erreur = widget.messageErreur(message: messageServeur(erreur)),
+      );
     } finally {
       if (mounted) setState(() => _envoi = false);
     }
@@ -1270,7 +1272,9 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
       widget.onSucces();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(() => _erreur = widget.messageErreur(message: _message(erreur)));
+      setState(
+        () => _erreur = widget.messageErreur(message: messageServeur(erreur)),
+      );
     } finally {
       if (mounted) setState(() => _envoi = false);
     }
@@ -1350,7 +1354,9 @@ class _FeuilleActionEtat extends State<_FeuilleAction> {
       widget.onSucces();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(() => _erreur = widget.messageErreur(message: _message(erreur)));
+      setState(
+        () => _erreur = widget.messageErreur(message: messageServeur(erreur)),
+      );
     } finally {
       if (mounted) setState(() => _envoi = false);
     }

@@ -37,6 +37,7 @@
     "erreurElement": "Cet élément n'a pas pu s'afficher. Réessayez dans un instant.",
     "reessayer": "Réessayer",
     "chargement": "Chargement",
+    "sansReponse": "la réponse n'est pas arrivée. Vérifiez si c'est enregistré avant de recommencer.",
     "changementNonConfirme": {
       "reseau": "Changement non confirmé\u00a0: la connexion de cet appareil est coupée ou trop lente. Il est revenu comme avant\u00a0; réessayez quand la connexion revient.",
       "indisponible": "Changement non confirmé\u00a0: Rewayah ne peut pas le traiter pour le moment. Il est revenu comme avant\u00a0; réessayez dans quelques minutes.",
@@ -14092,6 +14093,12 @@
     }
   },
   "formulaire": {
+    "sortie": {
+      "question": "Abandonner ce que vous avez écrit\u00a0?",
+      "consequence": "Votre texte n'est pas encore envoyé. Si vous fermez, il sera perdu.",
+      "abandonner": "Abandonner",
+      "continuer": "Continuer à écrire"
+    },
     "courrielPropose(param=adresse)": "Vouliez-vous dire {adresse}\u00a0?",
     "motif": {
       "manque": "Il manque le motif : choisissez-en un dans la liste, ou touchez « Autre » et écrivez-le.",

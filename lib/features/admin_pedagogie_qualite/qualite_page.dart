@@ -5,6 +5,7 @@ import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_qualite.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/reseau/message_serveur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -266,14 +267,6 @@ String _depuis(int jours) => switch (jours) {
   ),
 };
 
-String _message(Object erreur) {
-  final String brut = erreur.toString();
-  final int deuxPoints = brut.indexOf(': ');
-  return deuxPoints >= 0 && deuxPoints + 2 < brut.length
-      ? brut.substring(deuxPoints + 2)
-      : brut;
-}
-
 void _ouvrirTraitement(
   BuildContext context,
   WidgetRef ref,
@@ -326,8 +319,9 @@ class _FeuilleTraitementEtat extends State<_FeuilleTraitement> {
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
       setState(
-        () =>
-            _erreur = t.admin.qualite.traiterErreur(message: _message(erreur)),
+        () => _erreur = t.admin.qualite.traiterErreur(
+          message: messageServeur(erreur),
+        ),
       );
     } finally {
       if (mounted) setState(() => _envoi = false);

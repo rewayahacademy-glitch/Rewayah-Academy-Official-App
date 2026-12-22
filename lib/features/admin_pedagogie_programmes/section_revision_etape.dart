@@ -12,12 +12,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/strings.g.dart';
+import '../../core/reseau/message_serveur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/choix_nombre.dart';
-import 'feuille_contenu_niveau.dart' show messageMetier;
 
 /// La saisie du reglage d'une etape.
 class SectionRevisionEtape extends StatefulWidget {
@@ -101,7 +101,7 @@ class _SectionRevisionEtapeEtat extends State<SectionRevisionEtape> {
         _demiHeures = _demiHeuresEnregistrees;
         _repetitions = _repetitionsEnregistrees;
         _erreur = t.admin.programmes.contenu.revisionErreur(
-          message: messageMetier(erreur),
+          message: messageServeur(erreur),
         );
       });
     } finally {

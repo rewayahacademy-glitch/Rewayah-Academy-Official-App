@@ -19,6 +19,7 @@ import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/regles/service_regles.dart';
+import '../../core/reseau/message_serveur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -367,7 +368,7 @@ class _FeuilleRegleEtat extends ConsumerState<FeuilleRegle> {
       }
     } on Object catch (erreur) {
       if (mounted) {
-        setState(() => _erreur = _message(erreur));
+        setState(() => _erreur = messageServeur(erreur));
       }
     } finally {
       if (mounted) {
@@ -479,12 +480,3 @@ String _jour(DateTime? quand) => quand == null
           '${quand.month.toString().padLeft(2, '0')}/${quand.year}';
 
 /// Le message metier d'une exception, sans son type.
-String _message(Object erreur) {
-  final String brut = erreur.toString();
-  // Les exceptions Postgrest portent le message metier en clair : c'est lui
-  // qu'il faut montrer, pas le type de l'exception.
-  final int deuxPoints = brut.indexOf(': ');
-  return deuxPoints >= 0 && deuxPoints + 2 < brut.length
-      ? brut.substring(deuxPoints + 2)
-      : brut;
-}

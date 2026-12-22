@@ -1478,6 +1478,11 @@ Future<void> _initialiserSupabase() async {
       authOptions: const FlutterAuthClientOptions(
         detectSessionInUriPredicate: estRetourAuthentification,
       ),
+      // LG-9 (22/12/2026) : sans delai, un envoi sur un reseau faible gardait
+      // son bouton en attente sans fin.
+      postgrestOptions: const PostgrestClientOptions(
+        requestTimeout: AppDelais.envoiMax,
+      ),
       // Une session finie cote serveur ramene a « Se connecter » (prod du
       // 01/11/2026 : 401 en boucle, ecran sans issue).
       httpClient: ClientHttpGarde(

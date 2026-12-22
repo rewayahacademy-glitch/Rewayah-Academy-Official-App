@@ -243,6 +243,7 @@ class _SelecteurPersonneEtat extends State<SelecteurPersonne> {
       children: <Widget>[
         TextField(
           controller: _recherche,
+          textInputAction: TextInputAction.search,
           onChanged: (String _) => setState(() {}),
           // Une indication sur plusieurs lignes, pas une etiquette : une
           // etiquette flottante tient sur une ligne et se coupait a 320 px en

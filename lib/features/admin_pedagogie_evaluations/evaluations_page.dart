@@ -12,6 +12,7 @@ import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/reseau/message_serveur.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -269,14 +270,6 @@ String _jour(DateTime quand) =>
     '${quand.day.toString().padLeft(2, '0')}/'
     '${quand.month.toString().padLeft(2, '0')}/${quand.year}';
 
-String _message(Object erreur) {
-  final String brut = erreur.toString();
-  final int deuxPoints = brut.indexOf(': ');
-  return deuxPoints >= 0 && deuxPoints + 2 < brut.length
-      ? brut.substring(deuxPoints + 2)
-      : brut;
-}
-
 void _ouvrirPlanification(BuildContext context, WidgetRef ref) {
   AppBottomSheet.ouvrir<void>(
     context,
@@ -383,7 +376,7 @@ class _FeuillePlanificationEtat extends ConsumerState<_FeuillePlanification> {
     } catch (erreur) {
       setState(
         () => _erreur = t.admin.evaluations.planifierErreur(
-          message: _message(erreur),
+          message: messageServeur(erreur),
         ),
       );
     } finally {
@@ -565,7 +558,7 @@ class _FeuilleResultatEtat extends State<_FeuilleResultat> {
     } catch (erreur) {
       setState(
         () => _erreur = t.admin.evaluations.resultatErreur(
-          message: _message(erreur),
+          message: messageServeur(erreur),
         ),
       );
     } finally {
@@ -675,7 +668,9 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
       widget.onSucces();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(() => _erreur = widget.messageErreur(message: _message(erreur)));
+      setState(
+        () => _erreur = widget.messageErreur(message: messageServeur(erreur)),
+      );
     } finally {
       if (mounted) setState(() => _envoi = false);
     }

@@ -37,6 +37,7 @@
     "erreurElement": "This item could not be displayed. Try again in a moment.",
     "reessayer": "Try again",
     "chargement": "Loading",
+    "sansReponse": "the answer did not arrive. Check whether it was saved before trying again.",
     "changementNonConfirme": {
       "reseau": "Change not confirmed: this device's connection is down or too slow. It is back as it was; try again when the connection returns.",
       "indisponible": "Change not confirmed: Rewayah cannot process it right now. It is back as it was; try again in a few minutes.",
@@ -14104,6 +14105,12 @@
     }
   },
   "formulaire": {
+    "sortie": {
+      "question": "Discard what you have written?",
+      "consequence": "Your text has not been sent yet. If you close, it will be lost.",
+      "abandonner": "Discard",
+      "continuer": "Keep writing"
+    },
     "courrielPropose(param=adresse)": "Did you mean {adresse}?",
     "motif": {
       "manque": "The reason is missing: choose one from the list, or tap \"Other\" and write it.",

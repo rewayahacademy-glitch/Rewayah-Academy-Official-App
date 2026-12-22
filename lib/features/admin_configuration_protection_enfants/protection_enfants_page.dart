@@ -10,6 +10,7 @@ import '../../core/conformite/representant_ue.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/protection_enfants/responsable_protection.dart';
+import '../../core/reseau/message_serveur.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -314,19 +315,11 @@ class _FeuilleResponsableEtat extends ConsumerState<FeuilleResponsable> {
         setState(() {
           _envoi = false;
           _erreur = t.admin.protectionEnfants.erreurEcriture(
-            message: _message(e),
+            message: messageServeur(e),
           );
         });
       }
     }
-  }
-
-  static String _message(Object erreur) {
-    final String brut = erreur.toString();
-    final int deuxPoints = brut.indexOf(': ');
-    return deuxPoints >= 0 && deuxPoints + 2 < brut.length
-        ? brut.substring(deuxPoints + 2)
-        : brut;
   }
 
   @override
