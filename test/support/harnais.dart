@@ -1256,9 +1256,13 @@ class FauxServiceVideo implements ServiceVideo {
     return rendu;
   }
 
+  /// Non nul : le serveur tarde a prendre l'annonce de sortie.
+  Completer<void>? annonceEnAttente;
+
   @override
   Future<void> annoncerSortie(String seanceId) async {
     sorties.add(seanceId);
+    await annonceEnAttente?.future;
   }
 }
 
@@ -1296,7 +1300,28 @@ class FauxMoteurSalle
         VideoSessionProvider,
         ChangeurDeCamera,
         SonRecuBloque,
-        VideoSobreDeLaSalle {
+        VideoSobreDeLaSalle,
+        MicroPerduDeLaSalle {
+  final StreamController<void> _microPerdu = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get microPerdu => _microPerdu.stream;
+
+  /// Le nombre d'oublis demandes au debut d'une pause.
+  int microPerduOublie = 0;
+
+  @override
+  void oublierMicroPerdu() => microPerduOublie++;
+
+  /// Le micro s'est arrete seul et ne s'est pas rouvert.
+  void perdreLeMicro() => _microPerdu.add(null);
+
+  /// Non nul : l'appareil tarde a ouvrir ou fermer le micro.
+  Completer<void>? microEnAttente;
+
+  /// Non nul : l'appareil tarde a ouvrir ou fermer la camera.
+  Completer<void>? cameraEnAttente;
+
   /// CHANGER-CAMERA-2 : les bascules demandees, et ce qu'elles doivent lever.
   int changementsCamera = 0;
   Exception? echecChangerCamera;
@@ -1614,6 +1639,7 @@ class FauxMoteurSalle
   @override
   Future<void> reglerMicro({required bool actif}) async {
     microDemande.add(actif);
+    await microEnAttente?.future;
   }
 
   /// D14 : la phrase d'un allumage d'entree refuse.
@@ -1625,6 +1651,7 @@ class FauxMoteurSalle
   @override
   Future<void> reglerCamera({required bool actif}) async {
     cameraDemandee.add(actif);
+    await cameraEnAttente?.future;
     if (erreurCamera case final Error erreur) throw erreur;
   }
 
@@ -1645,6 +1672,7 @@ class FauxMoteurSalle
     await _donnees.close();
     await _sonBloque.close();
     await _coupure.close();
+    await _microPerdu.close();
   }
 }
 

@@ -650,9 +650,44 @@ class ControleurSessionPersistante
       // volontaire d'une perte de reseau, et le webhook la deduplique dans une
       // fenetre de 30 secondes. Annoncer apres laisserait le webhook arriver le
       // premier et inscrire une deconnexion.
-      await _serviceVideo.annoncerSortie(cours.sessionId);
+      final Future<void> annonce = _serviceVideo.annoncerSortie(
+        cours.sessionId,
+      );
+      _annonceSortie = annonce;
+      await annonce;
+      // Une nouvelle entree a pris la main ([sortieAAttendre]) : fermer le
+      // moteur maintenant couperait l'appel qu'elle vient d'ouvrir.
+      if (!identical(_annonceSortie, annonce)) return;
+      _annonceSortie = null;
     }
     await _moteur.quitter();
+  }
+
+  /// L'annonce de la derniere sortie, tant que le serveur ne l'a pas prise.
+  Future<void>? _annonceSortie;
+
+  /// Ce qu'une nouvelle entree attend avant de demander son jeton, ou `null`
+  /// si aucune sortie n'est en route.
+  ///
+  /// L'ecran propose de revenir avant que la sortie soit finie. Au reveil d'un
+  /// telephone, son annonce peut trainer : elle s'ecrirait apres le retour (la
+  /// personne presente serait notee partie), puis fermerait la salle rouverte.
+  /// L'attente est bornee ; l'ancienne salle est fermee ici, sans retenir
+  /// l'entree.
+  Future<void>? sortieAAttendre() {
+    final Future<void>? annonce = _annonceSortie;
+    if (annonce == null) return null;
+    _annonceSortie = null;
+    return _finirSortie(annonce);
+  }
+
+  Future<void> _finirSortie(Future<void> annonce) async {
+    try {
+      await annonce.timeout(AppDelais.annonceSortieMax, onTimeout: () {});
+    } on Object catch (e) {
+      journalDev('sortie d avant non annoncee : $e');
+    }
+    unawaited(_moteur.quitter());
   }
 
   @override

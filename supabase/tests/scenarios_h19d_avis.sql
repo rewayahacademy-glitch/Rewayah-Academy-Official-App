@@ -181,8 +181,12 @@ BEGIN
     AND s.donnees #>> '{places,0,prenom}' = 'Lina' AND s.donnees #>> '{places,0,classe}' = 'H19D Al-Fatiha mardi'
     AND (s.donnees #>> '{places,0,enseignant}')::boolean AND NOT (s.donnees #>> '{places,0,soi}')::boolean
     AND s.donnees #>> '{places,0,fuseau}' = 'Europe/Paris'
+    -- La classe a aussi ses seances du mardi 18 h, creees au placement : selon le jour du controle, l'une d'elles
+    -- precede celle que ce scenario pose dans deux jours. La premiere a venir fait foi.
     AND s.donnees #>> '{places,0,prochaine_local}' = pg_catalog.to_char(
-          (date_trunc('hour', now()) + interval '2 days') AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD"T"HH24:MI:SS'),
+          (SELECT pg_catalog.min(x.started_at) FROM public.sessions x
+            WHERE x.groupe_id = pg_temp.u('ck') AND x.status = 'planned' AND x.started_at > now())
+          AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD"T"HH24:MI:SS'),
     'S1-3 famA : Lina, sa classe, son enseignant, sa premiere seance a l''heure du foyer (' || (s.donnees -> 'places')::text || ')');
   PERFORM pg_temp.vrai(s.donnees #>> '{places,1,prenom}' = 'Yanis' AND s.donnees #>> '{places,1,classe}' = 'H19D Les bases jeudi'
     AND NOT (s.donnees #>> '{places,1,enseignant}')::boolean

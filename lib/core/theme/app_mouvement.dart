@@ -68,6 +68,10 @@ abstract final class AppMouvement {
   /// (HORLOGE-ET-LIEU, choix de la ville) : le temps de finir un mot.
   static const Duration delaiFrappe = Duration(milliseconds: 300);
 
+  /// Un doigt pose dans ce temps apres un defilement l'arrete, sans amorcer
+  /// une selection de texte (`SelectionRacine`).
+  static const Duration reposApresDefilement = Duration(milliseconds: 250);
+
   /// Attente entre la derniere lettre et la recherche des listes de la gestion
   /// des eleves (directeur, 29/11/2026 : la recherche partait en cours de
   /// frappe). La touche « Rechercher » du clavier part tout de suite.

@@ -1,20 +1,14 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
-/// Ce qui se lit, et seulement cela, se sélectionne et se copie (PE-D11,
-/// directeur, 19/11/2026) : le texte d'une bulle de message, un document, un
-/// contrat, le cadre, un texte long de lecture.
+import '../theme/app_mouvement.dart';
+
+/// Une zone de lecture locale (document, contrat, cadre) dont le menu propose
+/// aussi « Tout sélectionner », limité à ce document.
 ///
-/// Remplace le `SelectionArea` global d'avant (cause prouvée, PLAN §14.1) :
-/// posé autour de toute l'application, il ajoutait un appui long à chaque
-/// toucher, boutons compris, et ouvrait « Tout sélectionner » au moindre
-/// doigt posé ; son nœud de focus ne se laissait pas prendre, si bien
-/// qu'une sélection ne s'effaçait jamais. Ici la zone est petite, son nœud
-/// de focus est l'ordinaire : toucher ailleurs efface la sélection.
-///
-/// Il se pose sous le `Navigator` (dans une page) : le menu « Copier » prend
-/// la couche de la page. Le menu est celui de l'application
-/// ([menuSelection]).
+/// Le reste du texte de l'application se copie par [SelectionRacine].
 class TexteSelectionnable extends StatelessWidget {
   /// Rend [child] sélectionnable.
   const TexteSelectionnable({required this.child, super.key});
@@ -31,8 +25,31 @@ class TexteSelectionnable extends StatelessWidget {
 /// l'application. Le bouton Material du menu natif pose un style sans
 /// famille : la police par défaut du système, au lieu de celle du thème
 /// (l'arabe y perd `NotoSansArabic`). Sur iOS et macOS, le menu natif reste.
-Widget menuSelection(BuildContext contexte, SelectableRegionState region) {
-  final List<ContextMenuButtonItem> boutons = region.contextMenuButtonItems;
+///
+/// Sans texte sélectionné, aucun menu : un menu qui n'offrirait que « Tout
+/// sélectionner » s'ouvrirait pour rien.
+Widget menuSelection(BuildContext contexte, SelectableRegionState region) =>
+    _menu(contexte, region, toutSelectionner: true);
+
+Widget _menuRacine(BuildContext contexte, SelectableRegionState region) =>
+    _menu(contexte, region, toutSelectionner: false);
+
+Widget _menu(
+  BuildContext contexte,
+  SelectableRegionState region, {
+  required bool toutSelectionner,
+}) {
+  final List<ContextMenuButtonItem> boutons = region.contextMenuButtonItems
+      .where(
+        (ContextMenuButtonItem b) =>
+            toutSelectionner || b.type != ContextMenuButtonType.selectAll,
+      )
+      .toList();
+  if (!boutons.any(
+    (ContextMenuButtonItem b) => b.type == ContextMenuButtonType.copy,
+  )) {
+    return const SizedBox.shrink();
+  }
   switch (defaultTargetPlatform) {
     case TargetPlatform.iOS:
     case TargetPlatform.macOS:
@@ -68,15 +85,21 @@ Widget menuSelection(BuildContext contexte, SelectableRegionState region) {
   }
 }
 
-/// L'ancienne sélection de toute l'application (directeur, 07/11/2026).
+/// La sélection de toute l'application : tout texte qui se lit se copie, avec
+/// la sensibilité ordinaire du système.
 ///
-/// **Plus posée par `RewayahApp` depuis PE-D11** (19/11/2026) : voir
-/// [TexteSelectionnable]. Elle ne sert plus qu'aux hôtes de test et à la
-/// galerie qui éprouvent `TexteProtege` sur un écran entier ; ne pas la
-/// reposer à la racine.
+/// Un [SelectionArea] posé tel quel autour de l'application écoute chaque
+/// toucher : un doigt posé sur un bouton, sur un vide ou pendant un défilement
+/// ouvrait le menu. Ici, la zone ne reçoit un toucher que s'il tombe
+/// **directement sur un texte à lire** ([_RenderPorte]). Partout ailleurs
+/// (bouton, lien, carte, champ, image, vide, page qui défile), elle n'existe
+/// pas : ni appui long, ni menu, ni focus pris.
 ///
-/// Ce qui ne doit pas se copier se retire par `TexteProtege`, jamais par un
-/// `SelectionContainer.disabled` écrit à la main.
+/// - Au téléphone : appui long sur un texte, puis « Copier ».
+/// - À l'ordinateur : glisser la souris sur le texte, puis Ctrl+C ou le menu.
+/// - Toucher ailleurs efface la sélection.
+///
+/// Ce qui ne doit pas se copier se retire par `TexteProtege`.
 class SelectionRacine extends StatefulWidget {
   /// Rend [child] sélectionnable.
   const SelectionRacine({required this.child, super.key});
@@ -89,22 +112,95 @@ class SelectionRacine extends StatefulWidget {
 }
 
 class _SelectionRacineState extends State<SelectionRacine> {
-  // Le noeud de focus de la selection ne se laisse pas prendre : sans cela,
-  // chaque appui sur l'ecran lui donnerait le focus clavier, au detriment du
-  // bouton qui l'avait (visionneuse de piece : le focus reste sur « Fermer »).
   final FocusNode _focus = FocusNode(
     debugLabel: 'selection-racine',
-    canRequestFocus: false,
     skipTraversal: true,
   );
+  final GlobalKey<SelectionAreaState> _zone = GlobalKey<SelectionAreaState>();
+  final _LienSelection _lien = _LienSelection();
+
+  DateTime? _dernierDefilement;
+  FocusNode? _focusPrecedent;
+  bool _selection = false;
+  bool _renduPrevu = false;
 
   late final OverlayEntry _entree = OverlayEntry(
-    builder: (BuildContext _) => SelectionArea(
-      focusNode: _focus,
-      contextMenuBuilder: menuSelection,
-      child: widget.child,
+    builder: (BuildContext _) => Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: _surAppui,
+      onPointerUp: (PointerUpEvent _) => _prevoirRendu(),
+      onPointerCancel: (PointerCancelEvent _) => _prevoirRendu(),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (ScrollUpdateNotification _) {
+          _dernierDefilement = DateTime.now();
+          return false;
+        },
+        child: _Porte(
+          lien: _lien,
+          child: SelectionArea(
+            key: _zone,
+            focusNode: _focus,
+            contextMenuBuilder: _menuRacine,
+            onSelectionChanged: (SelectedContent? contenu) {
+              _selection = contenu != null && contenu.plainText.isNotEmpty;
+              if (!_selection) _prevoirRendu();
+            },
+            child: _Contenu(lien: _lien, child: widget.child),
+          ),
+        ),
+      ),
     ),
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _lien.enDefilement = () {
+      final DateTime? dernier = _dernierDefilement;
+      return dernier != null &&
+          DateTime.now().difference(dernier) <
+              AppMouvement.reposApresDefilement;
+    };
+  }
+
+  void _surAppui(PointerDownEvent evenement) {
+    final FocusNode? courant = FocusManager.instance.primaryFocus;
+    if (courant != null && courant != _focus) _focusPrecedent = courant;
+    if (_selection && !_lien.appuiSurTexte) {
+      final SelectableRegionState? region =
+          _zone.currentState?.selectableRegion;
+      region?.hideToolbar();
+      region?.clearSelection();
+    }
+  }
+
+  /// Un simple toucher sur un texte ne garde pas le focus : le clavier et les
+  /// raccourcis de la page (Échap, Tab) continuent de lui répondre.
+  void _prevoirRendu() {
+    if (_renduPrevu || !_lien.appuiSurTexte) return;
+    _renduPrevu = true;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      _renduPrevu = false;
+      if (!mounted || _selection || !_focus.hasPrimaryFocus) return;
+      final FocusNode? precedent = _focusPrecedent;
+      _focusPrecedent = null;
+      final BuildContext? contexte = precedent?.context;
+      final bool champ =
+          contexte != null &&
+          contexte.mounted &&
+          contexte.findAncestorWidgetOfExactType<EditableText>() != null;
+      if (precedent == null ||
+          contexte == null ||
+          !contexte.mounted ||
+          !precedent.canRequestFocus ||
+          champ) {
+        _focus.unfocus();
+      } else {
+        precedent.requestFocus();
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
 
   @override
   void didUpdateWidget(SelectionRacine ancien) {
@@ -124,4 +220,121 @@ class _SelectionRacineState extends State<SelectionRacine> {
   @override
   Widget build(BuildContext context) =>
       Overlay(initialEntries: <OverlayEntry>[_entree]);
+}
+
+/// Relie la porte (au-dessus de la zone de sélection) au contenu (dessous).
+class _LienSelection {
+  RenderBox? contenu;
+  bool Function() enDefilement = () => false;
+
+  /// Le dernier toucher est tombé sur un texte à lire.
+  bool appuiSurTexte = false;
+}
+
+class _Porte extends SingleChildRenderObjectWidget {
+  const _Porte({required this.lien, required Widget super.child});
+
+  final _LienSelection lien;
+
+  @override
+  _RenderPorte createRenderObject(BuildContext context) => _RenderPorte(lien);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPorte objet) =>
+      objet.lien = lien;
+}
+
+/// Laisse la zone de sélection recevoir un toucher, ou l'efface du chemin.
+///
+/// La zone est transparente à la mise en page (même taille, même origine que
+/// son contenu) : interroger directement le contenu revient à la retirer pour
+/// ce toucher, sans rien changer à ce que reçoivent les éléments de la page.
+class _RenderPorte extends RenderProxyBox {
+  _RenderPorte(this.lien);
+
+  _LienSelection lien;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final RenderBox? contenu = lien.contenu;
+    if (contenu == null || !contenu.attached || !contenu.hasSize) {
+      return super.hitTest(result, position: position);
+    }
+    final BoxHitTestResult sonde = BoxHitTestResult();
+    contenu.hitTest(sonde, position: position);
+    lien.appuiSurTexte = !lien.enDefilement() && _texteALire(sonde);
+    return lien.appuiSurTexte
+        ? super.hitTest(result, position: position)
+        : contenu.hitTest(result, position: position);
+  }
+
+  bool _texteALire(BoxHitTestResult sonde) {
+    bool texte = false;
+    for (final HitTestEntry entree in sonde.path) {
+      final HitTestTarget cible = entree.target;
+      if (cible is RenderEditable) return false;
+      if (cible is RenderTapRegion && cible.groupId == SelectableRegion) {
+        return false;
+      }
+      if (cible is RenderParagraph && cible.registrar != null) texte = true;
+      if (_seTouche(cible)) return false;
+    }
+    return texte;
+  }
+
+  /// Un élément qui répond au toucher, hors des enveloppes de page entière
+  /// (« toucher ailleurs ferme le clavier »).
+  bool _seTouche(HitTestTarget cible) {
+    if (cible is! RenderBox || cible.size.height > size.height / 2) {
+      return false;
+    }
+    return switch (cible) {
+      RenderSemanticsGestureHandler(:final onTap, :final onLongPress) =>
+        onTap != null || onLongPress != null,
+      RenderSemanticsAnnotations(:final properties) =>
+        properties.onTap != null ||
+            properties.onLongPress != null ||
+            (properties.button ?? false) ||
+            (properties.link ?? false),
+      _ => false,
+    };
+  }
+}
+
+class _Contenu extends SingleChildRenderObjectWidget {
+  const _Contenu({required this.lien, required Widget super.child});
+
+  final _LienSelection lien;
+
+  @override
+  _RenderContenu createRenderObject(BuildContext context) =>
+      _RenderContenu(lien);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderContenu objet) =>
+      objet.lien = lien;
+}
+
+class _RenderContenu extends RenderProxyBox {
+  _RenderContenu(this._lien);
+
+  _LienSelection _lien;
+  set lien(_LienSelection valeur) {
+    if (identical(_lien, valeur)) return;
+    if (identical(_lien.contenu, this)) _lien.contenu = null;
+    _lien = valeur;
+    if (attached) _lien.contenu = this;
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _lien.contenu = this;
+  }
+
+  @override
+  void detach() {
+    if (identical(_lien.contenu, this)) _lien.contenu = null;
+    super.detach();
+  }
 }

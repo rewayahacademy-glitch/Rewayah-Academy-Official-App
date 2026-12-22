@@ -78,21 +78,11 @@ Widget _ecran({List<Widget> avis = const <Widget>[], VoidCallback? onTitre}) =>
     );
 
 void main() {
-  group('PE-D11 : plus de selection globale', () {
-    test('la racine ne pose plus de SelectionArea', () {
+  group('la selection de l application', () {
+    test('la racine pose SelectionRacine, jamais un SelectionArea nu', () {
       final String source = File('lib/app.dart').readAsStringSync();
-      expect(source.contains('SelectionRacine('), isFalse);
+      expect(source.contains('SelectionRacine('), isTrue);
       expect(source.contains('SelectionArea('), isFalse);
-    });
-
-    testWidgets('un appui long sur un bouton n\'ouvre aucun menu', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(hoteCapture(_ecran()));
-      await tester.longPress(find.byKey(_cleContenu));
-      await tester.pumpAndSettle();
-      expect(find.byType(SelectableRegion), findsNothing);
-      expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing);
     });
 
     testWidgets('TexteSelectionnable : le texte se copie, toucher ailleurs '

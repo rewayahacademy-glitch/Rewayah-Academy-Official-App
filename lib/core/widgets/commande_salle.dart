@@ -25,6 +25,7 @@ import '../theme/app_metriques.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import 'action_principale.dart' show AttenteVivante;
 import 'pressable.dart';
 
 /// Le fond d'une [CommandeSalle] qui n'est pas une bascule, ou le fond de sa
@@ -221,8 +222,13 @@ class CommandeSalle extends StatelessWidget {
     this.selectionne,
     this.encreLibelle,
     this.motGarde = false,
+    this.enCours = false,
     super.key,
   });
+
+  /// L'appareil repond (micro, camera) : l'anneau d'attente prend la place de
+  /// l'icone, a sa taille et dans son encre.
+  final bool enCours;
 
   /// TB-2 (fiche TB-2, defaut TB-F « Quitter sans libelle ») : vrai, la
   /// commande garde son mot dans une rangee compacte, comme une bascule
@@ -403,7 +409,15 @@ class CommandeSalle extends StatelessWidget {
             child: DecoratedBox(
               decoration: disque,
               child: Center(
-                child: IconTheme(data: encre, child: Icon(icone)),
+                child: enCours
+                    ? SizedBox.square(
+                        dimension: tailleIcone,
+                        child: AttenteVivante(
+                          encre: encre.color,
+                          taille: tailleIcone,
+                        ),
+                      )
+                    : IconTheme(data: encre, child: Icon(icone)),
               ),
             ),
           ),
@@ -581,8 +595,12 @@ class TuileCommandeSalle extends StatelessWidget {
     this.focusNode,
     this.infobulle,
     this.pastille,
+    this.enCours = false,
     super.key,
   });
+
+  /// Voir [CommandeSalle.enCours].
+  final bool enCours;
 
   /// Un nombre pose en pastille au coin de l'icone (Eleves presents), ou
   /// `null`.
@@ -721,7 +739,12 @@ class TuileCommandeSalle extends StatelessWidget {
             .copyWith(color: encre);
     final Widget icon = IconTheme(
       data: IconThemeData(color: encreIcone, size: AppSpacing.xxl),
-      child: Icon(icone),
+      child: enCours
+          ? SizedBox.square(
+              dimension: AppSpacing.xxl,
+              child: AttenteVivante(encre: encreIcone, taille: AppSpacing.xxl),
+            )
+          : Icon(icone),
     );
     final Widget dessin = rond
         ? SizedBox.square(

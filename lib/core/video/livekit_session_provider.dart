@@ -135,8 +135,9 @@ const bool redPourLeSdk = false;
 bool cameraAllumeeALEntree(AccesSalle acces) => false;
 
 /// ECRAN-EVEILLE (directeur, 11/11/2026) : les attentes entre deux essais de
-/// reprise sans geste, apres que le SDK a epuise les siens. Environ 30
-/// secondes au total : au-dela, la salle dit « connexion perdue » et propose
+/// reprise sans geste, apres que le SDK a epuise les siens. Environ 6 minutes
+/// au total (un reseau domestique qui tombe revient souvent en quelques
+/// minutes) : au-dela, la salle dit « connexion perdue » et propose
 /// « Reessayer », comme avant. Une page cachee qui epuise ces essais attend
 /// son retour au premier plan et recommence, au lieu d'abandonner.
 const List<Duration> delaisRepriseSansGeste = <Duration>[
@@ -145,7 +146,24 @@ const List<Duration> delaisRepriseSansGeste = <Duration>[
   Duration(seconds: 4),
   Duration(seconds: 8),
   Duration(seconds: 16),
+  Duration(seconds: 30),
+  Duration(seconds: 30),
+  Duration(seconds: 30),
+  Duration(seconds: 30),
+  Duration(seconds: 30),
+  Duration(seconds: 30),
+  Duration(seconds: 30),
+  Duration(seconds: 30),
+  Duration(seconds: 30),
+  Duration(seconds: 30),
+  Duration(seconds: 30),
 ];
+
+/// Le nombre d'essais de reprise qui reemploient le jeton de l'entree. Apres,
+/// la seance a pu changer pendant la coupure (remplacant arrive, eleve sorti,
+/// salle fermee) : chaque essai redemande au serveur le droit d'entrer, et son
+/// refus arrete tout.
+const int essaisRepriseMemeJeton = 5;
 
 /// ENTREE-ROBUSTE (directeur, 12/11/2026, retours sur la salle, point 11 :
 /// « quand l'enseignant est deja en classe avec un eleve, l'eleve suivant a
@@ -175,7 +193,7 @@ Future<void> relancerSonRecu({
   required void Function(bool bloque) poser,
 }) async {
   try {
-    await demarrer();
+    await demarrer().timeout(AppDelais.relanceSonMax);
   } catch (e) {
     journalDev('son recu non relance apres reprise : $e');
   }
@@ -232,6 +250,20 @@ bool echecDuLienMedia(Object erreur) => switch (erreur) {
   lk.TimeoutException() ||
   TimeoutException() => false,
   _ => true,
+};
+
+/// L'etape ou l'entree s'est arretee, pour la supervision. Le type de
+/// l'erreur ne suffit pas : la version en ligne porte des noms de classe
+/// abreges, illisibles.
+String etapeEchecEntree(Object erreur) => switch (erreur) {
+  EntreeOuverteAilleurs() => 'autre_appareil',
+  EchecSalle() => 'jeton',
+  lk.MediaConnectException() => 'liaison_media',
+  lk.ConnectException(reason: lk.ConnectionErrorReason.Timeout) =>
+    'reponse_salle',
+  lk.ConnectException() || TimeoutException() => 'signalisation',
+  StateError() => 'tombee_apres_connexion',
+  _ => 'autre',
 };
 
 /// ENTREE-ROBUSTE : le statut HTTP porte par l'erreur, s'il y en a un.
@@ -355,6 +387,52 @@ bool salleFermeeParLeServeur(lk.DisconnectReason? raison) =>
       !repliActif,
 );
 
+/// Ce qu'on fait d'un micro qui s'est arrete sans que la personne le ferme.
+enum SuiteMicroPerdu {
+  /// Rien : ferme par une regle (pause, recitation, droit retire), ou rendu
+  /// par la reprise de la connexion ou le retour a l'ecran.
+  rien,
+
+  /// Le rouvrir, une fois.
+  rouvrir,
+
+  /// Deja rouvert une fois sans tenir : le dire, sans insister.
+  dire,
+}
+
+/// [SuiteMicroPerdu] d'apres l'etat relu apres
+/// [AppDelais.microPerduAvantReprise]. On ne rend que ce que la personne
+/// avait ouvert, et seulement avec le droit du serveur.
+SuiteMicroPerdu suiteMicroPerdu({
+  required bool microVoulu,
+  required bool peutPublier,
+  required bool microOuvert,
+  required bool lienOuvert,
+  required bool auPremierPlan,
+  required bool dejaRouvert,
+}) {
+  if (!microVoulu ||
+      !peutPublier ||
+      microOuvert ||
+      !lienOuvert ||
+      !auPremierPlan) {
+    return SuiteMicroPerdu.rien;
+  }
+  return dejaRouvert ? SuiteMicroPerdu.dire : SuiteMicroPerdu.rouvrir;
+}
+
+/// Vrai quand le navigateur ne trouve plus le micro demande (casque rendu,
+/// debranche) : un autre micro peut servir. Un refus ou un micro occupe ne se
+/// contournent pas.
+bool microChoisiIntrouvable(Object erreur) {
+  final String phrase = '$erreur';
+  return <String>[
+    'Overconstrained',
+    'NotFoundError',
+    'DevicesNotFound',
+  ].any(phrase.contains);
+}
+
 /// La seule implementation du contrat, et le seul endroit ou le SDK est
 /// **traduit**.
 ///
@@ -386,7 +464,9 @@ class LiveKitSessionProvider
         SonRecuBloque,
         RecitantDeLaSalle,
         ChangeurDeCamera,
-        VideoSobreDeLaSalle {
+        VideoSobreDeLaSalle,
+        MicroPerduDeLaSalle,
+        MicroChoisiDeLaSalle {
   /// Cree le fournisseur. [retablirPublication] est l'appel au serveur du
   /// filet de MICRO-AVANT-ENSEIGNANT ([FiletPublication]) ; sans lui, seul le
   /// webhook du serveur rend ses droits a l'eleve. [verifierSalle] est
@@ -395,7 +475,9 @@ class LiveKitSessionProvider
   LiveKitSessionProvider({
     Future<void> Function(AccesSalle acces)? retablirPublication,
     Future<int?> Function(AccesSalle acces)? verifierSalle,
-  }) : _filetPublication = FiletPublication(
+    @visibleForTesting lk.Room Function()? creerSalle,
+  }) : _creerSalle = creerSalle ?? _salleNeuve,
+       _filetPublication = FiletPublication(
          retablirPublication ?? (AccesSalle _) async {},
        ),
        _veilleFermeture = VeilleFermeture(
@@ -403,6 +485,12 @@ class LiveKitSessionProvider
        ) {
     _veilleFermeture.surFinDefinitive = () => unawaited(fermerLocalement());
   }
+
+  /// `RoomOptions` se pose au constructeur : le passer a `connect()` est
+  /// deprecie et sera ignore un jour.
+  static lk.Room _salleNeuve() => lk.Room(roomOptions: optionsSalle());
+
+  final lk.Room Function() _creerSalle;
 
   /// FERMETURE-15 (revue du pilote du 04/12/2026, point 10) : le serveur a
   /// dit que la porte de la seance est fermee pour de bon. Le moteur quitte
@@ -417,6 +505,7 @@ class LiveKitSessionProvider
     _entreeEnCours = false;
     _filetPublication.arreter();
     _veilleFermeture.arreter();
+    _abandonnerReprise();
     await _fermerSalleSeule();
     _salleFermee = true;
     _poser(EtatSalle.echec);
@@ -581,7 +670,143 @@ class LiveKitSessionProvider
   /// quittee ou rejointe a nouveau entre-temps.
   int _generation = 0;
 
-  bool _repriseEnCours = false;
+  /// La generation de la reprise en route. Une reprise d'avant une sortie
+  /// peut finir tard : elle ne retient pas celle de la nouvelle entree.
+  int? _generationReprise;
+
+  bool get _repriseEnCours => _generationReprise == _generation;
+
+  /// La salle qu'un essai de reprise connecte. Laissee en vol apres une
+  /// sortie, elle entrerait apres la nouvelle entree et la chasserait (meme
+  /// compte) : [quitter] la ferme.
+  lk.Room? _salleReprise;
+
+  /// Le nombre d'entrees demandees : une sortie lente voit ainsi qu'une
+  /// nouvelle entree a commence.
+  int _entrees = 0;
+
+  /// L'instant de la derniere sortie, pour la supervision d'une re-entree.
+  DateTime? _derniereSortie;
+
+  /// L'annonce differee d'une coupure courte ([AppDelais.repriseAvantAnnonce]).
+  Timer? _annonceReprise;
+
+  void _finAnnonceReprise() {
+    _annonceReprise?.cancel();
+    _annonceReprise = null;
+  }
+
+  // ---------------------------------------------------------------------
+  // Le micro choisi, et le micro perdu.
+  // ---------------------------------------------------------------------
+
+  String? _microChoisi;
+
+  @override
+  set microChoisi(String? id) => _microChoisi = id;
+
+  final StreamController<void> _microPerduFlux =
+      StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get microPerdu => _microPerduFlux.stream;
+
+  /// Vrai apres une reouverture automatique, jusqu'au prochain geste : un
+  /// casque qui se debranche sans cesse ne fait pas battre le micro.
+  bool _microDejaRouvert = false;
+
+  Timer? _attenteMicroPerdu;
+
+  void _oublierMicroPerdu() {
+    _attenteMicroPerdu?.cancel();
+    _attenteMicroPerdu = null;
+  }
+
+  /// La piste du micro vient d'etre retiree : par le serveur, ou parce que
+  /// l'appareil s'est arrete. Le droit relu apres un instant les distingue.
+  void _microDepublie() {
+    if (!_microVoulu) return;
+    final lk.Room? salle = _salle;
+    _oublierMicroPerdu();
+    _attenteMicroPerdu = Timer(AppDelais.microPerduAvantReprise, () {
+      _attenteMicroPerdu = null;
+      if (identical(_salle, salle)) unawaited(_traiterMicroPerdu());
+    });
+  }
+
+  Future<void> _traiterMicroPerdu() async {
+    final lk.LocalParticipant? local = _salle?.localParticipant;
+    if (local == null) return;
+    final SuiteMicroPerdu suite = suiteMicroPerdu(
+      microVoulu: _microVoulu,
+      peutPublier:
+          (_acces?.capacites.peutPublier ?? false) &&
+          _droitsDe(local.permissions).micro,
+      microOuvert: local.isMicrophoneEnabled(),
+      lienOuvert: _lienOuvert,
+      auPremierPlan: _auPremierPlan,
+      dejaRouvert: _microDejaRouvert,
+    );
+    signalerTransport('micro_perdu', <String, Object?>{
+      'salle': _acces?.nomSalle,
+      'suite': suite.name,
+    });
+    switch (suite) {
+      case SuiteMicroPerdu.rien:
+        return;
+      case SuiteMicroPerdu.rouvrir:
+        _microDejaRouvert = true;
+        try {
+          await _ouvrirOuFermerMicro(actif: true);
+        } on Object {
+          // Une pause a pu commencer pendant l'essai : elle parle deja du
+          // micro.
+          if (_acces?.capacites.peutPublier ?? false) _direMicroPerdu();
+        }
+      case SuiteMicroPerdu.dire:
+        _direMicroPerdu();
+    }
+  }
+
+  /// La personne rouvrira d'un geste : une reprise ne le fait plus pour elle.
+  void _direMicroPerdu() {
+    _microVoulu = false;
+    if (!_microPerduFlux.isClosed) _microPerduFlux.add(null);
+  }
+
+  /// Le SDK n'ecoute la fin de l'appareil que sur la premiere piste : apres
+  /// une reouverture (chaque retour de sourdine), la piste neuve s'arreterait
+  /// sans que personne le sache. On la suit ici, avec la meme suite que lui.
+  void _suivreFinDuMicro() {
+    final lk.LocalParticipant? local = _salle?.localParticipant;
+    lk.LocalTrackPublication<lk.LocalTrack>? publication() =>
+        local?.getTrackPublicationBySource(lk.TrackSource.microphone);
+    final piste = publication()?.track?.mediaStreamTrack;
+    if (local == null || piste == null) return;
+    piste.onEnded ??= () {
+      // Relue : une reconnexion republie la meme piste sous un autre nom.
+      final lk.LocalTrackPublication<lk.LocalTrack>? actuelle = publication();
+      if (actuelle == null ||
+          !identical(actuelle.track?.mediaStreamTrack, piste)) {
+        return;
+      }
+      unawaited(
+        local
+            .removePublishedTrack(actuelle.sid)
+            .catchError(
+              (Object e) => journalDev('micro arrete, piste non retiree : $e'),
+            ),
+      );
+    };
+  }
+
+  @override
+  void oublierMicroPerdu() {
+    _oublierMicroPerdu();
+    if (!(_salle?.localParticipant?.isMicrophoneEnabled() ?? false)) {
+      _microVoulu = false;
+    }
+  }
 
   /// ENTREE-ROBUSTE : vrai pendant les essais de la premiere entree. Une
   /// deconnexion recue alors (essai manque) ne lance pas la reprise sans
@@ -753,6 +978,7 @@ class LiveKitSessionProvider
     // Une entree alors qu'une salle est deja ouverte fuirait la precedente :
     // pistes, rendus et ecouteurs resteraient vivants, et l'audio se
     // doublerait. On ferme avant d'ouvrir, toujours.
+    _entrees++;
     await quitter();
 
     _choixCamera = camera;
@@ -768,9 +994,14 @@ class LiveKitSessionProvider
     // refus du serveur n'est jamais reessaye ; une sortie pendant l'attente
     // arrete tout ([quitter] change la generation et reveille l'attente).
     _entreeEnCours = true;
+    final DateTime? sortieDAvant = _derniereSortie;
+    final Stopwatch duree = Stopwatch();
     try {
       await essayerEntree(
         essayer: (int essai) async {
+          duree
+            ..reset()
+            ..start();
           final AccesSalle courant = essai == 0
               ? acces
               : await _accesPourEssaiEntree();
@@ -789,6 +1020,12 @@ class LiveKitSessionProvider
               essai: essai,
               nature: nature.name,
               erreur: erreur.runtimeType.toString(),
+              etape: etapeEchecEntree(erreur),
+              dureeMs: duree.elapsedMilliseconds,
+              auPremierPlan: _auPremierPlan,
+              secondesDepuisSortie: sortieDAvant == null
+                  ? null
+                  : DateTime.now().difference(sortieDAvant).inSeconds,
               statut: statutEchecEntree(erreur),
               definitif: definitif,
             ),
@@ -817,6 +1054,7 @@ class LiveKitSessionProvider
           essai: 0,
           nature: NatureEchecEntree.ouverteAilleurs.name,
           erreur: 'duplicateIdentity',
+          etape: etapeEchecEntree(const EntreeOuverteAilleurs()),
           definitif: true,
         );
         _poser(EtatSalle.echec);
@@ -880,12 +1118,22 @@ class LiveKitSessionProvider
         _publierParticipants();
         unawaited(_accorderVideos());
       })
+      // La reprise courte du SDK garde les liaisons : souvent finie avant
+      // qu'on ait pu la lire. Elle ne se dit que si elle dure.
+      ..on<lk.RoomResumingEvent>((_) {
+        _annonceReprise ??= Timer(AppDelais.repriseAvantAnnonce, () {
+          _annonceReprise = null;
+          if (_lienOuvert) _poser(EtatSalle.reconnexion);
+        });
+      })
       ..on<lk.RoomReconnectingEvent>((_) {
+        _finAnnonceReprise();
         // Une reconnexion n'est PAS une absence (specification section 27) :
         // l'etat de presence continue, c'est la meme session.
         _poser(EtatSalle.reconnexion);
       })
       ..on<lk.RoomReconnectedEvent>((_) {
+        _finAnnonceReprise();
         // `retabli` et non `connecte` : le protocole exige que le retour d'une
         // coupure se distingue d'une premiere connexion, faute de quoi l'ecran
         // ne peut ni le dire ni rien en deduire.
@@ -992,6 +1240,12 @@ class LiveKitSessionProvider
           unawaited(_appliquerCameraSobre());
         }
       })
+      ..on<lk.LocalTrackUnpublishedEvent>((lk.LocalTrackUnpublishedEvent e) {
+        _publierParticipants();
+        if (e.publication.source == lk.TrackSource.microphone) {
+          _microDepublie();
+        }
+      })
       ..on<lk.TrackMutedEvent>((lk.TrackMutedEvent e) {
         _retenirCoupure(e);
         _publierParticipants();
@@ -1031,6 +1285,7 @@ class LiveKitSessionProvider
 
   /// Une deconnexion non voulue d'une salle ouverte, selon sa raison.
   void _traiterDeconnexion(lk.DisconnectReason? raison) {
+    _finAnnonceReprise();
     final ({EtatSalle etat, bool ailleurs}) issue = issueDeconnexion(raison);
     _ouverteAilleurs = issue.ailleurs;
     // FERMETURE-SALLE : le serveur a ferme la salle elle-meme (seance
@@ -1347,12 +1602,50 @@ class LiveKitSessionProvider
 
   @override
   Future<void> reglerMicro({required bool actif}) async {
+    // Un geste : le micro pourra de nouveau se rouvrir seul une fois.
+    _microDejaRouvert = false;
+    _oublierMicroPerdu();
+    await _ouvrirOuFermerMicro(actif: actif);
+  }
+
+  /// Le micro par le SDK, avec le micro choisi ; s'il n'existe plus, avec
+  /// celui du navigateur.
+  Future<void> _reglerMicroDuSdk(
+    lk.LocalParticipant local, {
+    required bool actif,
+  }) async {
+    Future<void> regler() => local.setMicrophoneEnabled(
+      actif,
+      audioCaptureOptions: _microChoisi == null
+          ? null
+          : lk.AudioCaptureOptions(deviceId: _microChoisi),
+    );
+    try {
+      await regler();
+    } on Object catch (e) {
+      if (!actif || _microChoisi == null || !microChoisiIntrouvable(e)) {
+        rethrow;
+      }
+      _microChoisi = null;
+      // Une piste deja publiee se rouvre avec les options de sa creation : le
+      // micro disparu y est encore nomme.
+      final lk.Track? piste = local
+          .getTrackPublicationBySource(lk.TrackSource.microphone)
+          ?.track;
+      if (piste is lk.LocalAudioTrack) {
+        piste.currentOptions = optionsSalle().defaultAudioCaptureOptions;
+      }
+      await regler();
+    }
+  }
+
+  Future<void> _ouvrirOuFermerMicro({required bool actif}) async {
     final lk.LocalParticipant? local = _salle?.localParticipant;
     if (local == null || !(_acces?.capacites.peutPublier ?? false)) {
       return;
     }
     try {
-      await local.setMicrophoneEnabled(actif);
+      await _reglerMicroDuSdk(local, actif: actif);
     } catch (e) {
       // SITUATIONS-GRAVES (11/11/2026) : le navigateur refuse le micro
       // (permission, micro pris, aucun micro). Rien n'est ouvert : la
@@ -1370,6 +1663,7 @@ class LiveKitSessionProvider
     }
     // ECRAN-EVEILLE : le geste fait foi pour toute reprise a venir.
     _microVoulu = actif;
+    if (actif) _suivreFinDuMicro();
     _publierParticipants();
   }
 
@@ -2086,11 +2380,12 @@ class LiveKitSessionProvider
       audioSeul: _audioSeul,
       repliActif: _repli.niveau != NiveauRepli.aucun,
     );
-    // Par les memes chemins que le geste ([reglerMicro], [reglerCamera]) :
-    // un seul endroit ouvre le micro, et il relit le droit du jeton.
+    // Par les memes chemins que le geste ([_ouvrirOuFermerMicro],
+    // [reglerCamera]) : un seul endroit ouvre le micro, et il relit le droit
+    // du jeton.
     try {
       if (aRouvrir.micro) {
-        await reglerMicro(actif: aRouvrir.micro);
+        await _ouvrirOuFermerMicro(actif: aRouvrir.micro);
       }
       if (aRouvrir.camera) {
         await reglerCamera(actif: aRouvrir.camera);
@@ -2151,6 +2446,7 @@ class LiveKitSessionProvider
       }
       try {
         await piste.restartTrack();
+        if (pub.source == lk.TrackSource.microphone) _suivreFinDuMicro();
         journalDev('reprise : piste ${pub.source.name} relancee');
       } catch (e) {
         journalDev('reprise : piste ${pub.source.name} non relancee ($e)');
@@ -2167,11 +2463,14 @@ class LiveKitSessionProvider
     if (_repriseEnCours) {
       return;
     }
-    _repriseEnCours = true;
     final int generation = _generation;
+    _generationReprise = generation;
     try {
       await _fermerSalleSeule();
       int essai = 0;
+      // Sans retour a zero, lui : le jeton de l'entree ne redevient pas bon
+      // parce que la page a ete cachee entre-temps.
+      int faits = 0;
       while (generation == _generation) {
         if (essai >= delaisRepriseSansGeste.length) {
           if (_auPremierPlan) {
@@ -2184,11 +2483,12 @@ class LiveKitSessionProvider
         }
         await _attendre(delaisRepriseSansGeste[essai]);
         essai++;
+        faits++;
         if (generation != _generation) {
           return;
         }
         final ({AccesSalle? acces, bool definitif}) jeton =
-            await _jetonPourReprise();
+            await _jetonPourReprise(neuf: faits > essaisRepriseMemeJeton);
         if (generation != _generation) {
           return;
         }
@@ -2205,22 +2505,26 @@ class LiveKitSessionProvider
         _poser(EtatSalle.echec);
       }
     } finally {
-      _repriseEnCours = false;
+      if (_generationReprise == generation) _generationReprise = null;
     }
   }
 
-  /// Le jeton d'un essai : celui de l'entree s'il vaut encore, sinon un neuf.
+  /// Le jeton d'un essai : celui de l'entree s'il vaut encore ; sinon, ou
+  /// quand [neuf] le demande, un neuf ([essaisRepriseMemeJeton]).
   /// `definitif` quand le serveur refuse pour une autre raison que le reseau
   /// (seance close, acces retire) : on n'insiste pas.
-  Future<({AccesSalle? acces, bool definitif})> _jetonPourReprise() async {
+  Future<({AccesSalle? acces, bool definitif})> _jetonPourReprise({
+    bool neuf = false,
+  }) async {
     final AccesSalle? courant = _acces;
     if (courant == null) {
       return (acces: null, definitif: true);
     }
-    if (courant.expireLe.isAfter(DateTime.now().add(margeJetonReprise))) {
+    final Future<AccesSalle> Function()? source = _sourceJeton;
+    if (!(neuf && source != null) &&
+        courant.expireLe.isAfter(DateTime.now().add(margeJetonReprise))) {
       return (acces: courant, definitif: false);
     }
-    final Future<AccesSalle> Function()? source = _sourceJeton;
     if (source == null) {
       return (acces: null, definitif: true);
     }
@@ -2256,11 +2560,9 @@ class LiveKitSessionProvider
   /// a ete quittee pendant l'essai ([generation] changee), [quitter] l'a deja
   /// fermee : [EntreeInterrompue].
   Future<void> _essaiEntree(AccesSalle acces, int generation) async {
-    // `RoomOptions` se pose au CONSTRUCTEUR : le passer a `connect()` est
-    // deprecie depuis livekit_client 2.x et sera ignore un jour.
     _tombeePendantEntree = false;
     _raisonPendantEntree = null;
-    final lk.Room salle = lk.Room(roomOptions: optionsSalle());
+    final lk.Room salle = _creerSalle();
     _salle = salle;
     _acces = acces;
     final lk.EventsListener<lk.RoomEvent> ecouteur = salle.createListener();
@@ -2301,41 +2603,64 @@ class LiveKitSessionProvider
   @visibleForTesting
   Future<void> fermerSalleSeule() => _fermerSalleSeule();
 
-  Future<void> _fermerSalleSeule() async {
+  Future<void> _fermerSalleSeule() {
+    // Revue de la PR 804 : les rendus de l'ancienne salle sont oublies.
+    _rendus.vider();
+    return _detacherEtFermer();
+  }
+
+  /// Detache TOUT de suite la salle du moteur, puis la ferme. Apres une
+  /// attente, `_salle` pourrait deja etre celle d'une nouvelle entree : la
+  /// fermeture (jusqu'a 10 secondes quand la liaison est morte) ne travaille
+  /// que sur ce qu'elle a pris au depart.
+  Future<void> _detacherEtFermer() async {
+    _finAnnonceReprise();
+    _oublierMicroPerdu();
     _battementRepli?.cancel();
     _battementRepli = null;
     final lk.EventsListener<lk.RoomEvent>? ecouteur = _ecouteur;
     _ecouteur = null;
-    await ecouteur?.dispose();
     final DiagnosticTransport? diagnostic = _diagnostic;
     _diagnostic = null;
     _dernierLien = null;
-    await diagnostic?.arreter();
     final lk.Room? salle = _salle;
     _salle = null;
-    // Revue de la PR 804 : les rendus de l'ancienne salle sont oublies.
-    _rendus.vider();
-    if (salle != null) {
-      try {
-        await salle.disconnect();
-      } catch (e) {
-        journalDev('reprise : fermeture imparfaite : $e');
-      }
-      await salle.dispose();
+    // L'ordre compte : on cesse d'ecouter AVANT de fermer, sinon la fermeture
+    // republie des etats dans des controleurs qu'on s'apprete a vider.
+    await ecouteur?.dispose();
+    await diagnostic?.arreter();
+    if (salle != null) await _fermer(salle);
+  }
+
+  void _abandonnerReprise() {
+    final lk.Room? reprise = _salleReprise;
+    _salleReprise = null;
+    if (reprise != null) unawaited(_fermer(reprise));
+  }
+
+  static Future<void> _fermer(lk.Room salle) async {
+    try {
+      await salle.disconnect();
+    } catch (e) {
+      journalDev('deconnexion imparfaite : $e');
     }
+    await salle.dispose();
   }
 
   /// Un essai de reprise. Vrai quand l'appel est repris (ou que la salle a
   /// ete quittee entre-temps : il n'y a plus rien a reprendre).
   Future<bool> _connecterSansGeste(AccesSalle acces, int generation) async {
-    final lk.Room salle = lk.Room(roomOptions: optionsSalle());
+    final lk.Room salle = _creerSalle();
+    _salleReprise = salle;
     try {
       await salle.connect(acces.urlServeur, acces.jeton);
     } catch (e) {
       journalDev('reprise : essai manque ($e)');
+      if (identical(_salleReprise, salle)) _salleReprise = null;
       await salle.dispose();
       return false;
     }
+    if (identical(_salleReprise, salle)) _salleReprise = null;
     if (generation != _generation) {
       try {
         await salle.disconnect();
@@ -2394,35 +2719,20 @@ class LiveKitSessionProvider
     // ECRAN-EVEILLE : une reprise en route se tait, et la memoire du micro
     // ne survit pas a la seance.
     _generation++;
+    final int entrees = _entrees;
     _entreeEnCours = false;
     _tombeePendantEntree = false;
     _microVoulu = false;
+    _microDejaRouvert = false;
     _reveiller();
     _filetPublication.arreter();
     _veilleFermeture.arreter();
-    _battementRepli?.cancel();
-    _battementRepli = null;
-    // L'ordre compte : on cesse d'ecouter AVANT de fermer, sinon la fermeture
-    // republie des etats dans des controleurs qu'on s'apprete a vider.
-    final lk.EventsListener<lk.RoomEvent>? ecouteur = _ecouteur;
-    _ecouteur = null;
-    await ecouteur?.dispose();
-
-    final DiagnosticTransport? diagnostic = _diagnostic;
-    _diagnostic = null;
-    _dernierLien = null;
-    await diagnostic?.arreter();
-
-    final lk.Room? salle = _salle;
-    _salle = null;
-    if (salle != null) {
-      try {
-        await salle.disconnect();
-      } catch (e) {
-        journalDev('deconnexion imparfaite : $e');
-      }
-      await salle.dispose();
-    }
+    if (_salle != null) _derniereSortie = DateTime.now();
+    _abandonnerReprise();
+    await _detacherEtFermer();
+    // Une nouvelle entree a commence pendant la fermeture : l'etat est le
+    // sien, l'effacer la rendrait muette.
+    if (entrees != _entrees) return;
 
     _acces = null;
     _derniersParticipants = null;
@@ -2464,6 +2774,7 @@ class LiveKitSessionProvider
     await _sonBloqueFlux.close();
     await _recitantFlux.close();
     await _coupureFlux.close();
+    await _microPerduFlux.close();
   }
 }
 

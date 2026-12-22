@@ -235,8 +235,13 @@ class BoutonAppel extends StatelessWidget {
     this.ouvert,
     this.iconePleine = false,
     this.raccourci,
+    this.enCours = false,
     super.key,
   });
+
+  /// L'appareil n'a pas encore repondu a l'appui : l'anneau d'attente a la
+  /// place de l'icone, rien d'autre ne change.
+  final bool enCours;
 
   /// BARRE-ORDINATEUR (directeur, 11/11/2026), tuile nommee seulement : un
   /// panneau ouvert ou le tableau montre ([TonTuileSalle.ouvert], un trait
@@ -309,9 +314,12 @@ class BoutonAppel extends StatelessWidget {
       true || null => TonAppel.actif,
     };
     final String semantique = libelleSemantique ?? libelle;
-    final String lu = bascule != null && semantique != libelle
+    final String acteEtEtat = bascule != null && semantique != libelle
         ? '$semantique, $libelle'
         : semantique;
+    final String lu = enCours
+        ? '$acteEtEtat, ${t.commun.chargement}'
+        : acteEtEtat;
     // Ordinateur (plan du 26/10/2026) : la tuile nommee de la barre sombre.
     final String? leNom = nom;
     if (leNom != null) {
@@ -336,11 +344,13 @@ class BoutonAppel extends StatelessWidget {
         actif: actif,
         focusNode: focusNode,
         pastille: pastille,
+        enCours: enCours,
         onPress: onPress,
       );
     }
     return BoutonIcone(
       forme: FormeBoutonIcone.appel,
+      enCours: enCours,
       icone: icone,
       tonAppel: ton,
       diametre: diametre,
@@ -368,6 +378,8 @@ class DockSeance extends StatelessWidget {
     this.microOuvert = true,
     this.cameraAllumee = true,
     this.imageRetenue = false,
+    this.microEnAttente = false,
+    this.cameraEnAttente = false,
     this.imageDansLeNom = true,
     this.agrandi = false,
     this.plus,
@@ -441,6 +453,13 @@ class DockSeance extends StatelessWidget {
   /// .imageRetenue]) : la commande dit que l'image n'est pas envoyee.
   final bool imageRetenue;
 
+  /// Le micro ou la camera n'a pas encore repondu a l'appui
+  /// ([BoutonAppel.enCours]).
+  final bool microEnAttente;
+
+  /// Voir [microEnAttente].
+  final bool cameraEnAttente;
+
   /// Faux dans la barre du telephone de l'enseignant (arbitrage du pilote du
   /// 04/12, barre sous 840) : la case garde « Camera », jamais une barre
   /// passee en icones ; c'est l'annonce qui dit l'image non envoyee.
@@ -461,6 +480,7 @@ class DockSeance extends StatelessWidget {
           vue: vue,
           actions: actions,
           microOuvert: microOuvert,
+          enCours: microEnAttente,
           onMicro: micro,
           nom: _nommee ? t.salle.micro : null,
           nomCoupe: rond ? t.salle.microCoupe : null,
@@ -472,6 +492,7 @@ class DockSeance extends StatelessWidget {
         final Widget boutonCamera = BoutonAppel(
           icone: (cameraAllumee ? AppIcons.camera : AppIcons.cameraCoupee),
           bascule: cameraAllumee,
+          enCours: cameraEnAttente,
           // Le mot d'etat sous l'icone (ETATS-BTN-1) ; la reconnexion garde
           // le nom de la commande, qu'elle dit indisponible.
           libelle: cameraAllumee
@@ -1023,6 +1044,7 @@ class _BoutonMicro extends StatefulWidget {
     required this.actions,
     required this.microOuvert,
     required this.onMicro,
+    this.enCours = false,
     this.nom,
     this.nomCoupe,
     this.raccourci,
@@ -1034,6 +1056,9 @@ class _BoutonMicro extends StatefulWidget {
   final VueSeance vue;
   final ActionsSeance actions;
   final bool microOuvert;
+
+  /// Voir [BoutonAppel.enCours].
+  final bool enCours;
   final VoidCallback onMicro;
   final String? nom;
 
@@ -1080,6 +1105,7 @@ class _BoutonMicroState extends State<_BoutonMicro> {
       focusNode: _focus,
       icone: ouvert ? AppIcons.micro : AppIcons.microCoupe,
       bascule: ouvert,
+      enCours: widget.enCours,
       libelle: libelle,
       libelleSemantique:
           vue.libelleIndisponible(

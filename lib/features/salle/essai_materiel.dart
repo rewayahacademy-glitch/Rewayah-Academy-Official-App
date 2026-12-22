@@ -309,10 +309,8 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
     lk.LocalVideoTrack? video;
     bool cameraRefusee = false;
     try {
-      final lk.LocalVideoTrack creee =
-          await lk.LocalVideoTrack.createCameraTrack(
-            optionsCameraEssai(cameraId),
-          );
+      final lk.LocalVideoTrack creee = await lk
+          .LocalVideoTrack.createCameraTrack(optionsCameraEssai(cameraId));
       video = await demarrerOuLiberer(
         creee,
         demarrer: creee.start,
@@ -403,10 +401,8 @@ class _PistesLiveKit implements PistesEssai, PistesReglables {
     }
     if (!_cameraCoupee) return;
     try {
-      final lk.LocalVideoTrack creee =
-          await lk.LocalVideoTrack.createCameraTrack(
-            optionsCameraEssai(cameraId),
-          );
+      final lk.LocalVideoTrack creee = await lk
+          .LocalVideoTrack.createCameraTrack(optionsCameraEssai(cameraId));
       _video = await demarrerOuLiberer(
         creee,
         demarrer: creee.start,
@@ -479,6 +475,10 @@ class _PistesLiveKit implements PistesEssai, PistesReglables {
 
   @override
   Future<void> fermer() async {
+    // La camera et le micro d'abord : la fermeture de l'analyseur peut rester
+    // sans reponse sur iPhone, et ils resteraient pris pendant l'entree.
+    await _audio.stop();
+    await _video?.stop();
     try {
       await _visualiseur?.stop();
       await _ecoute?.dispose();
@@ -486,9 +486,7 @@ class _PistesLiveKit implements PistesEssai, PistesReglables {
     } catch (e) {
       journalDev('essai : fermeture de l analyseur : $e');
     }
-    await _audio.stop();
     await _audio.dispose();
-    await _video?.stop();
     await _video?.dispose();
     _niveau.dispose();
   }

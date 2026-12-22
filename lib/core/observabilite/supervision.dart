@@ -47,10 +47,14 @@ abstract final class Supervision {
   /// Sans effet, et sans erreur, quand `SENTRY_DSN_FLUTTER` est absent :
   /// l'application doit se lancer normalement sur un poste qui n'a pas la
   /// cle. Appeler deux fois ne reinitialise rien.
+  ///
+  /// Sur le web, le demarrage telecharge un script : `main()` ne l'attend pas.
+  /// Ce qui est signale entre-temps est garde puis envoye.
   static Future<void> demarrer() async {
-    if (_demarree || !Env.supervisionActive) {
+    if (_demarree || _enCours || !Env.supervisionActive) {
       return;
     }
+    _enCours = true;
 
     await SentryFlutter.init((SentryFlutterOptions options) {
       options.dsn = Env.sentryDsn;
@@ -76,6 +80,19 @@ abstract final class Supervision {
     });
 
     _demarree = true;
+    _enCours = false;
+    for (final VoidCallback envoi in _enAttente) {
+      envoi();
+    }
+    _enAttente.clear();
+  }
+
+  static bool _enCours = false;
+  static const int _attenteMax = 30;
+  static final List<VoidCallback> _enAttente = <VoidCallback>[];
+
+  static void _garder(VoidCallback envoi) {
+    if (_enCours && _enAttente.length < _attenteMax) _enAttente.add(envoi);
   }
 
   /// Retire d'un evenement ce qui pourrait porter une identite.
@@ -105,10 +122,10 @@ abstract final class Supervision {
       // voyager : modele et parametres du message, requete, `extra` et
       // `contexts` (parcours recursif des chaines).
       request: requete?.copyWith(
-        url: requete.url == null ? null : masquerStockage(requete.url!),
+        url: requete.url == null ? null : masquer(requete.url!),
         queryString: requete.queryString == null
             ? null
-            : masquerStockage(requete.queryString!),
+            : masquer(requete.queryString!),
       ),
       // ignore: deprecated_member_use
       extra: extra == null
@@ -117,16 +134,13 @@ abstract final class Supervision {
       contexts: _nettoyerContextes(evenement.contexts),
       exceptions: exceptions
           ?.map(
-            (SentryException e) => e.value == null
-                ? e
-                : e.copyWith(value: masquerStockage(e.value!)),
+            (SentryException e) =>
+                e.value == null ? e : e.copyWith(value: masquer(e.value!)),
           )
           .toList(),
       message: message?.copyWith(
-        formatted: masquerStockage(message.formatted),
-        template: message.template == null
-            ? null
-            : masquerStockage(message.template!),
+        formatted: masquer(message.formatted),
+        template: message.template == null ? null : masquer(message.template!),
         params: message.params == null
             ? null
             : (_masquerRecursif(message.params)! as List<dynamic>),
@@ -146,10 +160,26 @@ abstract final class Supervision {
   static String masquerStockage(String texte) =>
       texte.replaceAll(_stockage, '/storage/v1/object/[masque]');
 
+  static final RegExp _requete = RegExp(r'(https?://[^\s?"]+)\?[^\s")]*');
+  static final RegExp _jeton = RegExp(r'eyJ[\w-]+\.[\w-]+(\.[\w-]*)?');
+  static final RegExp _courriel = RegExp(r'[\w.+-]+(@|%40)[\w-]+(\.[\w-]+)+');
+  static final RegExp _telephone = RegExp(r'\+\d[\d .-]{7,}\d');
+
+  /// Retire d'un texte libre ce qui designe une personne ou ouvre un acces :
+  /// chemin de stockage, filtre d'une adresse, jeton, courriel, telephone. Le
+  /// message d'une erreur reseau porte l'adresse complete de l'appel.
+  @visibleForTesting
+  static String masquer(String texte) =>
+      masquerStockage(texte)
+          .replaceAllMapped(_requete, (Match m) => '${m[1]}?[masque]')
+          .replaceAll(_jeton, '[jeton]')
+          .replaceAll(_courriel, '[courriel]')
+          .replaceAll(_telephone, '[telephone]');
+
   /// Masque le chemin de stockage dans toute chaine d'une structure JSON
   /// (listes et tables imbriquees) ; les autres valeurs passent telles quelles.
   static Object? _masquerRecursif(Object? valeur) => switch (valeur) {
-    String() => masquerStockage(valeur),
+    String() => masquer(valeur),
     Map() => <String, dynamic>{
       for (final MapEntry<dynamic, dynamic> e in valeur.entries)
         '${e.key}': _masquerRecursif(e.value),
@@ -174,7 +204,7 @@ abstract final class Supervision {
     final Map<String, dynamic>? donnees = miette.data;
     Breadcrumb sortie = miette;
     if (message != null) {
-      sortie = sortie.copyWith(message: masquerStockage(message));
+      sortie = sortie.copyWith(message: masquer(message));
     }
     if (donnees == null) {
       return sortie;
@@ -189,7 +219,7 @@ abstract final class Supervision {
         : url;
 
     return sortie.copyWith(
-      data: <String, dynamic>{...donnees, 'url': masquerStockage(sansRequete)},
+      data: <String, dynamic>{...donnees, 'url': masquer(sansRequete)},
     );
   }
 
@@ -212,6 +242,9 @@ abstract final class Supervision {
   }) {
     temoin?.call('miette', categorie, message, donnees);
     if (!_demarree) {
+      _garder(
+        () => miette(categorie: categorie, message: message, donnees: donnees),
+      );
       return;
     }
     unawaited(
@@ -237,6 +270,10 @@ abstract final class Supervision {
   }) {
     temoin?.call('avertissement', categorie, message, donnees);
     if (!_demarree) {
+      _garder(
+        () =>
+            signaler(categorie: categorie, message: message, donnees: donnees),
+      );
       return;
     }
     unawaited(

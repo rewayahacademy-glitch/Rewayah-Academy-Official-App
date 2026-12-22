@@ -68,7 +68,7 @@ class _ClocheMuette implements JoueurCloche {
 
 class _GestesVides implements PortGestesSalle {
   @override
-  Future<void> appliquer(String s, String e, GesteSalle g) async {}
+  Future<bool> appliquer(String s, String e, GesteSalle g) async => true;
 
   @override
   Future<IssueRecitation> faireReciter(String s, String e) async =>

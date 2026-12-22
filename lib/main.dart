@@ -1348,17 +1348,15 @@ Future<void> main() async {
   // avant tout redirigement du routeur.
   capturerSourceInscription();
 
-  // La supervision avant tout le reste : une erreur du demarrage lui-meme doit
-  // remonter comme les autres, y compris l'ecran de configuration absente.
-  // Sans DSN, cet appel ne fait rien. Il ne passe pas par `appRunner` : sur
-  // Flutter 3.47, `PlatformDispatcher.onError` existe, donc Sentry n'ouvre
-  // aucune zone gardee et `appRunner` ne capterait pas une erreur de plus.
-  await Supervision.demarrer();
-
-  // ANTI-CRASH (12/11/2026) : apres la supervision, pour ENCHAINER ses
-  // gestionnaires d'erreurs sans les ecraser ; une erreur d'affichage donne
-  // une carte « Reessayer », jamais un rectangle gris.
+  // Une erreur d'affichage donne une carte « Reessayer », jamais un rectangle
+  // gris. La supervision s'enchaine a ces gestionnaires ; elle demarre tout de
+  // suite sans retarder le premier ecran.
   installerGardeErreurs();
+  unawaited(
+    Supervision.demarrer().catchError((Object erreur) {
+      journalDev('Supervision indisponible : ${erreur.runtimeType}');
+    }),
+  );
 
   // Jamais `LocaleSettings.useDeviceLocale()` : une langue systeme mal formee
   // (« en-US@posix ») y levait et arretait l'application (CLAVIER-ENTREE-1).

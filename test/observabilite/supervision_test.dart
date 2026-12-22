@@ -30,6 +30,28 @@ void main() {
     });
   });
 
+  group('Rien de personnel dans un texte libre', () {
+    test('le message d une erreur reseau perd filtre, courriel, jeton', () {
+      final String net = Supervision.masquer(
+        'ClientException: https://x.supabase.co/rest/v1/profils?courriel=eq.a.b'
+        '%40exemple.org uri, a.b+c@exemple.org, +49 170 1234567, '
+        'eyJhbGciOi.eyJzdWIi.c2ln',
+      );
+      expect(net, contains('https://x.supabase.co/rest/v1/profils?[masque]'));
+      expect(net, contains('[courriel]'));
+      expect(net, contains('[telephone]'));
+      expect(net, contains('[jeton]'));
+      expect(net, isNot(contains('exemple.org')));
+      expect(net, isNot(contains('1234567')));
+    });
+
+    test('un message technique reste lisible', () {
+      const String texte =
+          'RangeError (index): 5 not in range 0..3 at 2026-12-22 10:00';
+      expect(Supervision.masquer(texte), texte);
+    });
+  });
+
   group('Nettoyage des evenements', () {
     /// Ce que PostgREST met dans une URL : le filtre, donc l'identifiant.
     const String urlAvecFiltre =

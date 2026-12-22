@@ -8,6 +8,7 @@ import '../theme/app_elevation.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import 'action_principale.dart' show AttenteVivante;
 import 'pressable.dart';
 
 /// La forme d'un [BoutonIcone].
@@ -92,7 +93,12 @@ class BoutonIcone extends StatelessWidget {
     this.largeur,
     this.selectionne,
     this.actif = true,
+    this.enCours = false,
   });
+
+  /// [FormeBoutonIcone.appel] : l'appareil repond (micro, camera) ; l'anneau
+  /// d'attente prend la place de l'icone, a sa taille et dans son encre.
+  final bool enCours;
 
   /// [FormeBoutonIcone.appel] : faux, le bouton reste rendu dans la couleur
   /// de son etat mais ne repond pas (reconnexion). Aucun gris (K-56).
@@ -191,7 +197,15 @@ class BoutonIcone extends StatelessWidget {
                     color: plein.onBackground,
                     size: AppSpacing.xxl,
                   ),
-                  child: Icon(icone.actif),
+                  child: enCours
+                      ? SizedBox.square(
+                          dimension: AppSpacing.xxl,
+                          child: AttenteVivante(
+                            encre: plein.onBackground,
+                            taille: AppSpacing.xxl,
+                          ),
+                        )
+                      : Icon(icone.actif),
                 ),
               ),
             ),

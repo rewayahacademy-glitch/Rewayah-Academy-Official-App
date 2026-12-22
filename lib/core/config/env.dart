@@ -118,13 +118,23 @@ abstract final class Env {
 
   /// DSN Sentry du projet Flutter (onboarding etape F, critere 0.6).
   ///
-  /// Vide par defaut, et c'est voulu : **sans DSN, la supervision ne demarre
-  /// pas du tout.** Un poste de developpement, un test et le Playground
-  /// n'envoient donc rien, et le quota du compte n'est pas mange par du bruit
-  /// local. Le DSN n'est pas un secret au sens strict -- il part dans le
-  /// binaire client, c'est sa nature -- mais il reste hors du depot comme les
-  /// autres cles, parce qu'il donne le droit d'ecrire dans le tableau de bord.
-  static const String sentryDsn = String.fromEnvironment('SENTRY_DSN_FLUTTER');
+  /// Vide hors production : **sans DSN, la supervision ne demarre pas du
+  /// tout.** Un poste de developpement, un test et un apercu n'envoient donc
+  /// rien. En production, l'adresse du projet sert de defaut : un secret de
+  /// deploiement oublie ne doit plus eteindre la supervision en silence. Le DSN
+  /// n'est pas un secret : il part dans le binaire client et ne permet que
+  /// d'ecrire des evenements.
+  static const String sentryDsn = _dsnFourni != ''
+      ? _dsnFourni
+      : environnement == 'production'
+      ? _dsnProduction
+      : '';
+
+  static const String _dsnFourni = String.fromEnvironment('SENTRY_DSN_FLUTTER');
+
+  static const String _dsnProduction =
+      'https://5ec3c24aadd82f2e1656bcb6fe500ce3'
+      '@o4512075710660608.ingest.de.sentry.io/4512075735564368';
 
   /// Environnement declare a Sentry : `production`, `staging` ou
   /// `developpement`.

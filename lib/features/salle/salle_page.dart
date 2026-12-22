@@ -356,6 +356,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   StreamSubscription<bool>? _sSon;
   bool _sonBloque = false;
 
+  /// Le micro arrete tout seul, et reste ferme ([MicroPerduDeLaSalle]).
+  StreamSubscription<void>? _sMicroPerdu;
+
+  void _direMicroPerdu() => _annoncer(
+    AnnonceGeste(
+      cle: const ValueKey<String>('micro-perdu-annonce'),
+      titre: _tutoieSalle
+          ? t.salle.situations.microPerduTitreTutoie
+          : t.salle.situations.microPerduTitre,
+      message: _tutoieSalle
+          ? t.salle.situations.microPerduTutoie
+          : t.salle.situations.microPerdu,
+      ton: TonEtat.alerte,
+    ),
+  );
+
   /// VIDEO-SOBRE (directeur, 30/11 et 03/12/2026) : la coupure automatique
   /// de la camera (`VideoSobreDeLaSalle` du moteur), dite par une annonce
   /// discrete.
@@ -647,6 +663,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// CHANGER-CAMERA : la camera choisie dans l'avant-salle (jusqu'a la sortie).
   ChoixCamera? _cameraChoisie;
+
+  /// Le micro choisi dans l'avant-salle (jusqu'a la sortie), donne au moteur
+  /// avant chaque entree.
+  String? _microChoisi;
+
+  void _poserMicroChoisi() {
+    if (_moteur case final MicroChoisiDeLaSalle moteur) {
+      moteur.microChoisi = _microChoisi;
+    }
+  }
+
   CauseImpasse? _impasse;
 
   /// K4 n° 13 : la relecture periodique de la politique de camera de
@@ -888,6 +915,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     required bool camera,
   }) async {
     try {
+      if (_moteur case final MicroPerduDeLaSalle perdu) {
+        perdu.oublierMicroPerdu();
+      }
       if (micro) await _moteur.reglerMicro(actif: false);
       if (camera) await _moteur.reglerCamera(actif: false);
     } on Object catch (erreur) {
@@ -992,7 +1022,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _sEtats = _moteur.etats.listen((EtatSalle etat) {
       if (mounted) {
         setState(() {
-          _etatMoteur = etat;
+          // Une coupure trop courte pour avoir ete dite ne s'annonce pas non
+          // plus « retablie ».
+          _etatMoteur =
+              etat == EtatSalle.retabli &&
+                  (_etatMoteur == EtatSalle.connecte ||
+                      _etatMoteur == EtatSalle.instable)
+              ? EtatSalle.connecte
+              : etat;
           // Lot salle 3 (audit reseau du 25/10/2026) : un echec qui suit une
           // salle ouverte est une connexion perdue pour de bon, pas une salle
           // qui n'a pas pu s'ouvrir ; jamais un ecran « Connexion » fige.
@@ -1055,6 +1092,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       _sSon = son.sonBloqueChange.listen((bool bloque) {
         if (mounted) setState(() => _sonBloque = bloque);
       });
+    }
+    if (_moteur case final MicroPerduDeLaSalle micro) {
+      _sMicroPerdu = micro.microPerdu.listen((_) => _direMicroPerdu());
     }
     // VIDEO-SOBRE : la camera coupee d'elle-meme se dit, une fois.
     if (_moteur case final VideoSobreDeLaSalle sobre) {
@@ -1249,6 +1289,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     unawaited(_sQualite?.cancel());
     unawaited(_sAcces?.cancel());
     unawaited(_sSon?.cancel());
+    unawaited(_sMicroPerdu?.cancel());
     unawaited(_sCoupureCamera?.cancel());
     unawaited(_sHorsApplication?.cancel());
     _veilleCamera?.cancel();
@@ -1349,6 +1390,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       _envoiReleve.remettre();
       _materielPret = false;
       _acces = null;
+      _commandesEnCours.clear();
+      _commandesEnAttente.clear();
     });
 
     // **Un seul chemin vers le pre-vol dans tout le produit** : `preVolProvider`.
@@ -1372,6 +1415,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         _session.etatCourant.cours != null &&
         !_session.tient(widget.seanceId)) {
       await _session.quitter();
+    }
+    // La sortie d'avant se finit d'abord : arrivee apres, elle couperait
+    // l'appel que cette entree ouvre.
+    final Future<void>? sortie = _confiable ? _session.sortieAAttendre() : null;
+    if (sortie != null) {
+      await sortie;
+      if (!mounted) return;
     }
     final AppRole? compte = await _roleDuCompte();
     if (!mounted) {
@@ -1489,6 +1539,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     setState(() => _acces = acces);
 
     try {
+      _poserMicroChoisi();
       await _moteur.rejoindre(acces, camera: _cameraChoisie);
       if (!mounted) {
         // L'ecran est parti pendant l'entree : rien n'a ete confie, rien ne
@@ -1716,6 +1767,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       );
       setState(() => _acces = neuf);
       // `rejoindre` ferme l'ancienne salle avant d'ouvrir la nouvelle.
+      _poserMicroChoisi();
       await _moteur.rejoindre(neuf, camera: _cameraChoisie);
       if (mounted) _confier(neuf);
       if (microOuvert && mounted) {
@@ -1886,11 +1938,25 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // H11-TER : un seul geste a la fois sur un meme eleve.
     await _unALaFois('geste:${eleve.identite}', () async {
       try {
-        await ref
+        final bool applique = await ref
             .read(portGestesSalleProvider)
             .appliquer(widget.seanceId, eleve.identite, geste);
         if (!mounted) return;
         setState(() => _echecGeste = null);
+        if (!applique && geste == GesteSalle.couperMicro) {
+          _annoncer(
+            AnnonceGeste(
+              cle: const ValueKey<String>('micro-deja-ferme'),
+              titre: t.salle.gestes.microDejaFermeTitre(
+                dePrenom: deDevant(
+                  eleve.nom,
+                  cle: 'salle.gestes.microDejaFermeTitre',
+                ),
+              ),
+              message: t.salle.gestes.microDejaFerme,
+            ),
+          );
+        }
         if (geste == GesteSalle.faireSortir) {
           ref.invalidate(elevesSortisProvider(widget.seanceId));
           if (_synchro?.parole.value?.profilId == eleve.identite) {
@@ -1939,7 +2005,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       return;
     }
     if (!mounted) return;
-    if (issue != IssueRecitation.ouverte) {
+    if (issue == IssueRecitation.recitantAbsent ||
+        issue == IssueRecitation.enseignantAbsent) {
       _annoncer(
         AnnonceGeste(
           cle: const ValueKey<String>('recitation-absent'),
@@ -1951,6 +2018,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       return;
     }
     _donnerLaParole(eleve);
+    if (issue == IssueRecitation.ouverteEnPartie) {
+      // « Les micros des autres eleves sont fermes » serait faux.
+      _annoncer(
+        AnnonceGeste(
+          cle: const ValueKey<String>('recitation-partielle'),
+          titre: t.salle.gestes.recitationPartielleTitre,
+          message: t.salle.gestes.recitationPartielle(prenom: eleve.prenom),
+          ton: TonEtat.alerte,
+        ),
+      );
+      return;
+    }
     final PiloteDynamique? dynamique = _seance?.dynamique;
     dynamique?.annoncer(
       AlerteChrono(
@@ -2250,7 +2329,45 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// dit tout de suite en tete de la salle, avec quoi faire (K-59), et la
   /// feuille « micro bloque » la reprend au geste suivant ; un essai reussi
   /// l'efface. Le micro n'est jamais ouvert sans geste.
-  Future<void> _basculerMicro(bool ouvert) async {
+  Future<void> _basculerMicro(bool ouvert) => _attendreAppareil(
+    CommandeDock.micro,
+    () => _basculerMicroUneFois(ouvert),
+  );
+
+  /// Les commandes dont l'appareil n'a pas encore repondu, avec leur appui :
+  /// un second appui est ignore, il refermerait ce que le premier ouvre.
+  final Map<CommandeDock, Object> _commandesEnCours = <CommandeDock, Object>{};
+
+  /// Celles qui montrent leur attente : seulement passe un court delai, sinon
+  /// une fermeture immediate ferait clignoter le bouton.
+  final Set<CommandeDock> _commandesEnAttente = <CommandeDock>{};
+
+  Future<void> _attendreAppareil(
+    CommandeDock commande,
+    Future<void> Function() geste,
+  ) async {
+    if (_commandesEnCours.containsKey(commande)) return;
+    final Object appui = Object();
+    bool encore() => mounted && identical(_commandesEnCours[commande], appui);
+    _commandesEnCours[commande] = appui;
+    final Timer attente = Timer(AppMouvement.delaiSquelette, () {
+      if (encore()) setState(() => _commandesEnAttente.add(commande));
+    });
+    try {
+      await geste();
+    } finally {
+      attente.cancel();
+      // Une nouvelle entree a pu remettre les commandes a zero.
+      if (encore()) {
+        setState(() {
+          _commandesEnCours.remove(commande);
+          _commandesEnAttente.remove(commande);
+        });
+      }
+    }
+  }
+
+  Future<void> _basculerMicroUneFois(bool ouvert) async {
     try {
       await _moteur.reglerMicro(actif: !ouvert);
       if (mounted && !ouvert && _causeMicro != null) {
@@ -2332,7 +2449,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// D14 (S0) : un allumage qui echoue n'est plus silencieux. La phrase
   /// exacte du navigateur s'affiche sous l'en-tete, avec sa cause probable et
   /// quoi faire (K-59) ; un essai reussi l'efface.
-  Future<void> _basculerCamera(bool ouverte) async {
+  Future<void> _basculerCamera(bool ouverte) => _attendreAppareil(
+    CommandeDock.camera,
+    () => _basculerCameraUneFois(ouverte),
+  );
+
+  Future<void> _basculerCameraUneFois(bool ouverte) async {
     if (_erreurCameraFermee) setState(() => _erreurCameraFermee = false);
     if (!ouverte && ref.read(preVolProvider).value?.cameraDisponible == false) {
       setState(() => _cameraAbsente = true);
@@ -3120,6 +3242,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                     microOuvert: moi?.micro ?? false,
                     cameraAllumee: moi?.camera ?? false,
                     imageRetenue: _coupureCamera != null,
+                    microEnAttente: _commandesEnAttente.contains(
+                      CommandeDock.micro,
+                    ),
+                    cameraEnAttente: _commandesEnAttente.contains(
+                      CommandeDock.camera,
+                    ),
                     zoom: _zoom,
                     agrandi: _agrandi,
                   ),
@@ -3994,6 +4122,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // (eleve, ou adulte autonome), celle qui ouvre deja la preparation
         // de l'eleve ; qui enseigne ou observe lit sa variante.
         suitLeCours: _suitLesCours(session),
+        onMicroChoisi: (String? micro) => _microChoisi = micro,
         onRejoindre: (ChoixCamera? camera) {
           _cameraChoisie = camera;
           setState(() {
@@ -4526,6 +4655,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             ? null
             : _Commandes(
                 vue: vue,
+                enAttente: _commandesEnAttente,
                 onMicro: _basculerMicro,
                 onCamera: _basculerCamera,
                 onQuitter: () => _quitter(vue),
@@ -6209,7 +6339,11 @@ class _Commandes extends StatelessWidget {
     required this.onMicro,
     required this.onCamera,
     required this.onQuitter,
+    this.enAttente = const <CommandeDock>{},
   });
+
+  /// Les commandes dont l'appareil n'a pas encore repondu.
+  final Set<CommandeDock> enAttente;
 
   final VueSalle vue;
   final Future<void> Function(bool ouvert) onMicro;
@@ -6286,6 +6420,7 @@ class _Commandes extends StatelessWidget {
         libelle: microOuvert ? t.salle.microOuvert : t.salle.microCoupe,
         acte: microOuvert ? t.salle.fermerMicro : t.salle.ouvrirMicro,
         bascule: microOuvert,
+        enCours: enAttente.contains(CommandeDock.micro),
         onPress: enSalle ? () => unawaited(onMicro(microOuvert)) : null,
       ),
     if (vue.peutMontrer)
@@ -6295,6 +6430,7 @@ class _Commandes extends StatelessWidget {
         libelle: cameraOuverte ? t.salle.cameraAllumee : t.salle.cameraCoupee,
         acte: cameraOuverte ? t.salle.fermerCamera : t.salle.ouvrirCamera,
         bascule: cameraOuverte,
+        enCours: enAttente.contains(CommandeDock.camera),
         onPress: enSalle ? () => unawaited(onCamera(cameraOuverte)) : null,
       ),
     _Commande(
@@ -6361,7 +6497,11 @@ class _Commande extends StatelessWidget {
     required this.onPress,
     this.bascule,
     this.ecart = AppSpacing.sm,
+    this.enCours = false,
   });
+
+  /// Voir [CommandeSalle.enCours].
+  final bool enCours;
 
   final AppIcon icone;
   final String libelle;
@@ -6383,6 +6523,7 @@ class _Commande extends StatelessWidget {
         libelle: libelle,
         libelleSemantique: acte,
         bascule: bascule,
+        enCours: enCours,
         onPress: onPress,
         // SALLE-CORR-3 (releve VERIF-CORR-2) : la rangee se pose TOUJOURS sur
         // le fond du registre `salle` (`surfaceInverse`, `PageImmersive`).

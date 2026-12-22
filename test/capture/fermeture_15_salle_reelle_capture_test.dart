@@ -66,11 +66,11 @@ class _Cloche implements JoueurCloche {
 
 class _Gestes implements PortGestesSalle {
   @override
-  Future<void> appliquer(
+  Future<bool> appliquer(
     String seanceId,
     String eleveId,
     GesteSalle geste,
-  ) async {}
+  ) async => true;
 
   @override
   Future<IssueRecitation> faireReciter(String seanceId, String eleveId) async =>
