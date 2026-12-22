@@ -20,18 +20,23 @@ def lufs(x):
     s = -0.691 + 10 * np.log10(g.mean()) - 10; g = g[-0.691 + 10 * np.log10(g) > s]; return -0.691 + 10 * np.log10(g.mean())
 
 
-def chuchote(x, part=1.0):
-    """Transforme une voix en chuchotement : on garde la forme de la bouche, on remplace les cordes vocales par de l'air. La hauteur ne change pas : elle disparaît."""
-    n, h, o = S(0.026), S(0.0065), 34; w = np.hanning(n); X = np.concatenate([np.zeros(n), np.append(x[0], x[1:] - 0.93 * x[:-1]), np.zeros(n)]); Y, W = np.zeros(len(X)), np.zeros(len(X)) + 1e-6
-    for i in range(0, len(X) - n, h):
-        f = X[i:i + n] * w; r = np.correlate(f, f, "full")[n - 1: n + o]
-        if r[0] < 1e-7: W[i:i + n] += w ** 2; continue
-        r[0] *= 1.0008; a, e = np.zeros(o + 1), r[0]; a[0] = 1
-        for k in range(1, o + 1):
-            c = -(r[k] + a[1:k] @ r[1:k][::-1]) / e; b = a.copy(); b[1:k] += c * a[1:k][::-1]; b[k] = c; a = b; e *= 1 - c * c
-            if e <= 0: break
-        b = R.standard_normal(n) * w * np.sqrt(max(e, 0) / (w ** 2).sum()); y = lfilter([1], a, b); g = np.sqrt((f ** 2).sum() / ((y ** 2).sum() + 1e-12)); Y[i:i + n] += np.clip(y * g, -1, 1) * w; W[i:i + n] += w ** 2
-    y = lfilter([1], [1, -0.86], Y / np.sqrt(W * W.max()))[n:-n]; y = bande(y, 220, 9500, 1); y *= np.sqrt((x ** 2).mean() / ((y ** 2).mean() + 1e-12)); return part * y + (1 - part) * x
+def _lpc(f, o):
+    r = np.correlate(f, f, "full")[len(f) - 1:len(f) + o].copy(); r[0] = r[0] * 1.0005 + 1e-12; a = np.zeros(o + 1); a[0] = 1; e = r[0]
+    for k in range(1, o + 1): c = -(r[k] + a[1:k] @ r[1:k][::-1]) / e; b = a.copy(); b[1:k] += c * a[1:k][::-1]; b[k] = c; a = b; e *= 1 - c * c
+    return a
+
+
+def chuchote(x, ordre=24):
+    """Une voix devient un chuchotement : la forme de la bouche reste, les cordes vocales deviennent du souffle. Les consonnes ne sont pas touchées : c'est par elles qu'on comprend."""
+    y = resample_poly(x, 1, 3); n, h = 400, 80; w = np.hanning(n + 1)[:n]; z = np.zeros(n); y = np.concatenate([z, y, z]); p = np.append(y[0], y[1:] - 0.95 * y[:-1]); Y, W, B = np.zeros(len(y)), np.zeros(len(y)) + 1e-6, R.standard_normal(len(y))
+    for i in range(0, len(y) - n, h):
+        f = p[i:i + n] * w; s = np.sqrt((f ** 2).sum()); W[i:i + n] += w
+        if s < 1e-5: continue
+        c = np.correlate(f, f, "full")[n - 1:]; v = np.clip((c[40:230].max() / (c[0] + 1e-9) - 0.32) / 0.22, 0, 1); g = lfilter([1], _lpc(f, ordre), B[i:i + n] * w)
+        Y[i:i + n] += v * g * s / (np.sqrt((g ** 2).sum()) + 1e-9) + (1 - v) * f
+    y = bande(resample_poly(lfilter([1], [1, -0.55], Y / W)[n:-n], 3, 1), 260, 7600, 2); y = y[: len(x)]
+    # L'air au-dessus de 7,5 kHz, que la voix de départ n'avait pas : il suit les sifflantes.
+    e = np.sqrt(np.convolve(bande(y, 4200, 7600, 2) ** 2, np.ones(S(0.012)) / S(0.012), "same")); air = bande(R.standard_normal(len(y)), 7600, 13500, 2); return y + 0.5 * e * air / (np.std(air) + 1e-9)
 
 
 def pose(M, x, t, g, pan=0.0):
@@ -54,7 +59,7 @@ def main(fiche, voix, mesures, sortie):
         f = f"{voix}/{l['id']}.wav"
         if not os.path.exists(f): print("ABSENT", l["id"]); continue
         x = lire(f); ef = l.get("effet"); cible = -17.5
-        if ef == "chuchote": x = chuchote(x, 0.93); cible = -20.5
+        if ef == "chuchote": x = chuchote(x); cible = -19.5
         x = bande(x, 85, None, 2); x = x * db(np.clip(cible - lufs(x), -24, 24)); x = np.tanh(x * 1.15) / 1.15
         if ef == "porte": x = bande(x, 90, 900, 2) * 1.3
         if ef == "telephone": x = bande(x, 340, 3200, 2) * 1.2
