@@ -1,7 +1,8 @@
 # Les contrats de l'académie : à lire d'abord
 
 Tous les textes sont prêts, en français, en anglais et en arabe. **Rien n'est encore demandé à personne.** Vous lisez, vous
-corrigez, puis vous signez pour l'académie dans l'application : c'est ce geste qui les met en vigueur.
+corrigez, puis vous signez pour l'académie dans l'application (Configuration, puis Contrats) : c'est ce geste qui les met
+en vigueur, un contrat à la fois. Chaque personne concernée reçoit alors une demande et signe à son tour.
 
 ## Ce qui change
 
