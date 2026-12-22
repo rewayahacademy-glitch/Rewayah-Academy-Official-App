@@ -3,10 +3,11 @@
 Usage : python voix/lecteur.py <dossier des sources> <dossier de la page> [sourates]
 Écrit : <page>/lecteur/paroles.mp4, <page>/lecteur/cSSS-K.mp4 et coran.json (les mots calés)              (jamais dans le dépôt)
         lecons/lecteur-mesures.json                                                                    (des nombres seulement)
-Le contenu n'est jamais changé : on coupe entre deux paroles, on met à la même force, rien de plus."""
+Le contenu n'est jamais changé : on coupe entre deux paroles, on met à la même force ; pour les paroles, on baisse aussi le souffle et l'écho (voix/nettoyer.py).
+Il faut alors le modèle de nettoyage : NETTOYEUR=<deepfilter.onnx>. Après, chaque mot se cale : python voix/caler_paroles.py <dossier de la page>."""
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
-ICI = os.path.dirname(os.path.abspath(__file__)); SRC, PAGE = sys.argv[1:3]; SR, REPERE, TETE, MAX = 44100, 0.10, 0.4, 72.0
+ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI); SRC, PAGE = sys.argv[1:3]; SR, REPERE, TETE, MAX = 44100, 0.10, 0.4, 72.0
 # Une lettre seule : sa consonne est bien plus faible que sa voyelle ; on la relève un peu, pour qu'on l'entende aussi sur un petit téléphone.
 CLAIR = "highpass=f=70,compand=attacks=0.004:decays=0.06:soft-knee=6:points=-90/-90|-66/-68|-52/-46|-40/-34|-28/-24|-14/-12|0/-3:gain=0:volume=-60:delay=0.004"
 J = json.load(open(f"{ICI}/../lecons/lecteur.json", encoding="utf-8")); os.makedirs(f"{PAGE}/lecteur", exist_ok=True); r = lambda v: round(float(v), 3)
@@ -15,6 +16,11 @@ def lis(f, a=None, b=None, filtre=None):
     c = ["ffmpeg", "-v", "error"] + ([] if a is None else ["-ss", str(max(0, a - .5)), "-t", str(b - max(0, a - .5) + .5)]) + ["-i", f] + (["-af", filtre] if filtre else []) + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
     x = np.frombuffer(subprocess.run(c, capture_output=True, check=True).stdout, np.float32).copy()
     return x if a is None else x[int(min(a, .5) * SR):int((min(a, .5) + b - a) * SR)]
+def propre(f, a, b, o):
+    """La parole, sans le souffle ni l'écho de la pièce. Le nettoyeur prend quatre secondes d'élan avant elle : il apprend le bruit du lieu."""
+    from nettoyer import nettoyer
+    a0 = max(0, a - 4); x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a0), "-t", str(b - a0), "-i", f, "-ac", "1", "-ar", "48000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
+    w = f"{SRC}/_net.wav"; sf.write(w, nettoyer(x, os.environ["NETTOYEUR"], o["net"])[int((a - a0) * 48000):], 48000, subtype="FLOAT"); y = lis(w, None, None, f"highpass=f=70,treble=g={o['aigus']}:f=3200:w=0.6"); os.remove(w); return y
 def bords(x, a=.012, z=.05):
     n, m = int(a * SR), int(z * SR); x[:n] *= np.linspace(0, 1, n) ** 2; x[-m:] *= np.linspace(1, 0, m) ** 2; return x
 def force(x):
@@ -27,8 +33,8 @@ def ecrire(nom, x, debit):
 M = f"{ICI}/../lecons/lecteur-mesures.json"; sortie = json.load(open(M)) if os.path.exists(M) else {"paroles": None, "coran": {}}
 if not sys.argv[3:]:
     suite, t, sons = [], TETE, {}
-    for i, (s, f, a, b) in J["extraits"].items():
-        x = bords(lis(f"{SRC}/{f}", a, b, CLAIR if s == "bitar" else "highpass=f=60"), z=.3 if i[0] == "v" else .05); x *= min(.15 / force(x), .97 / float(np.abs(x).max()) * 1.5); sons[i] = [r(t), r(len(x) / SR), s]; suite += [x, np.zeros(int(.2 * SR), np.float32)]; t += len(x) / SR + int(.2 * SR) / SR
+    for i, (s, f, a, b, *o) in J["extraits"].items():
+        x = bords(propre(f"{SRC}/{f}", a, b, o[0]) if o else lis(f"{SRC}/{f}", a, b, CLAIR if s == "bitar" else "highpass=f=60"), z=.3 if i[0] == "v" else .09 if i[0] == "p" else .05); x *= min(.15 / force(x), .97 / float(np.abs(x).max()) * 1.5); sons[i] = [r(t), r(len(x) / SR), s]; suite += [x, np.zeros(int(.2 * SR), np.float32)]; t += len(x) / SR + int(.2 * SR) / SR
     sortie["paroles"] = {"fichier": "lecteur/paroles.mp4", "poids": ecrire("paroles", np.concatenate(suite), "72k"), "sons": sons}; print("paroles et lettres :", len(sons), "sons,", sortie["paroles"]["poids"] // 1024, "Ko")
 for s in [int(k) for k in sys.argv[3:]]:
     C = json.load(open(f"{SRC}/coran/cale.json"))[str(s)]; x = lis(f"{SRC}/coran/menshawi_{s:03d}.mp3"); x *= .15 / force(x); L = []  # chaque lecture : [verset, phrases]
