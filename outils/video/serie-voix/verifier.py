@@ -53,6 +53,7 @@ def verifier(n):
         if s["type"] == "chemin":   # une marche fait 1080 / n pixels : au-delà, le mot sort de l'écran
             for x in s["etapes"]:
                 if len(x["t"]) > 54 // len(s["etapes"]): F.append(f"{ou} : « {x['t']} » trop long pour une marche ({54 // len(s['etapes'])} signes au plus)")
+        if s["type"] == "chaine" and not all(isinstance(s.get(c), str) for c in ("q", "qFin", "qVous")): F.append(f"{ou} : il faut q (la lumière part), qFin (elle arrive), qVous (la dernière place)")
         if s["type"] == "citation" and s.get("source") not in SRC: F.append(f"{ou} : source {s.get('source')} absente de la banque")
         fouille({k: x for k, x in s.items() if k not in ("type", "de", "a")}, ou)
     for l in v["lignes"]:

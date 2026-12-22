@@ -165,7 +165,7 @@ elle redevient monotone. Voix approuvées, déjà réglées par défaut : Khadij
 | `tete` | la tête de profil, le point où naît la lettre | `etapes[{ar, lieu, l, q}]` |
 | `semaine`, `mois` | les jours cochés ; un point par jour (ou un élève caché : `trou`) | `jours`, `n`, `q`, `qFin` |
 | `chemin` | des portes en escalier | `etapes[{t, q}]` |
-| `classe`, `ecranClasse` | la petite classe, chacun son tour (un timide : `timide`, `qTimide`) | `n`, `q[]`, `titre` |
+| `classe`, `ecranClasse` | la petite classe, chacun son tour (un timide : `timide`, `qTimide`) | `n`, `q[]`, `titre` ; `femme: true` pour une classe de femmes (« L'enseignante », deux bracelets) |
 | `scene` | les figurines officielles (`public/silhouette/`) | `pieces[{f, x, k, q, jeu}]`, `titre` |
 | `telephone` | une notification, **avec les mots exacts de l'application** | `notes[{t, s, q}]` |
 | `chaine`, `silence`, `route`, `nage`, `pierres` | la transmission, trois secondes sans parole, la voiture, le nageur, la tour qui tombe | voir `v66`, `v65`, `v53`, `v29` |
@@ -173,6 +173,9 @@ elle redevient monotone. Voix approuvées, déjà réglées par défaut : Khadij
 **Les petites illustrations** (`icones.ts`, 57 : cœur, chien, soleil, épée, aigle, figue, argile, lit, bus, casserole, horloge…) se mettent avec `"i": "sun"` dans un côté
 de `duel` (au-dessus du mot arabe), une carte de `liste`, ou une pièce de `scene` (`{"i": "bed", "x": 540, "k": 1.2, "c": "lilas"}`). **Le nom d'une série** : `"serie": "La
 page de maman · 2"` en haut du fichier.
+
+`chaine` : `q` (la lumière part), `qFin` (elle arrive), `qVous` (la dernière place s'allume) ; aucune arche n'y représente le Prophète ﷺ. `nombre` : le dernier chiffre
+met une demi-seconde à monter, placer son repère au moins une seconde avant la fin de la phrase.
 
 Jamais deux images du même type de suite. Quatre ou cinq phrases en image par vidéo suffisent : entre elles, on regarde les visages.
 Une nouvelle image s'ajoute dans `images.tsx` : aplats, arches, couleurs de `jetons.ts`, un mouvement par mot, un son court.
