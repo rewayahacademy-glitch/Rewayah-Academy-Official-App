@@ -1,0 +1,373 @@
+"""La page publique « Verifier un document » : /fr/verifier.html, et la meme dans chaque langue du site.
+
+On y arrive par le code carre d'un document (?c=CODE) ou par le pied de page, sans compte. Elle dit si Rewayah Academy a
+emis ce document et montre ce qui doit y etre ecrit, pour comparer. Une phrase et quoi faire pour chaque reponse.
+
+Elle s'ouvre sur un telephone, dans la rue, avec un reseau faible : son style est dans la page, ni la feuille du site
+(285 Ko), ni ses mouvements, ni ses images. Hors du plan du site et sans indexation, comme la page de desinscription : ce
+que rend un code n'a pas sa place dans un moteur de recherche.
+"""
+from __future__ import annotations
+
+import html
+import json
+
+ROUTE = "/fr/verifier.html"
+LIBELLE = "Vérifier un document"
+
+DIRECTION = {"ar": "rtl"}
+
+# Les trois tons d'une reponse : c'est vrai, attention, ne l'acceptez pas.
+TONS = {"authentique": "oui", "expire": "attention", "remplace": "attention", "annule": "non", "altere": "non",
+        "inconnu": "non", "trop": "attention", "panne": "attention"}
+
+TEXTES: dict[str, dict] = {
+    "fr": {
+        "titre": "Vérifier un document",
+        "intro": "Carte de membre, attestation ou certificat : saisissez le code écrit sur le document, "
+                 "ou scannez son code carré.",
+        "champ": "Code du document", "aide": "12 lettres et chiffres, par exemple 7K2M-9QXR-4TBD",
+        "bouton": "Vérifier", "attente": "Vérification", "incomplet": "Un code a 12 lettres et chiffres. Recopiez-le en entier.",
+        "sans_js": "Cette page a besoin de JavaScript pour lire le code. Sans lui, écrivez-nous depuis la page Contact.",
+        "accueil": "Rewayah Academy, accueil", "contact": "Nous écrire", "langues": "Langue de la page",
+        "etats": {
+            "authentique": ["Document authentique", "Rewayah Academy a émis ce document. Comparez-le avec ces lignes : à la moindre "
+                            "différence, ne l’acceptez pas et écrivez-nous. Du nom de famille, nous ne montrons que l’initiale."],
+            "expire": ["Document échu", "Rewayah Academy a émis ce document, mais sa date est passée. Demandez à la personne son "
+                       "document à jour."],
+            "annule": ["Document annulé", "Rewayah Academy a annulé ce document. Ne l’acceptez pas, et demandez à la personne "
+                       "un document valable."],
+            "remplace": ["Document remplacé", "Un document plus récent a pris la place de celui-ci. Demandez à la personne de "
+                         "vous montrer le nouveau."],
+            "altere": ["Document altéré", "Ce code existe, mais son contenu ne correspond plus au sceau de Rewayah Academy. "
+                       "Ne l’acceptez pas, et écrivez-nous."],
+            "inconnu": ["Code inconnu", "Aucun document de Rewayah Academy ne porte ce code. Relisez-le signe par signe ; s’il "
+                        "est bien recopié, ce document ne vient pas de nous."],
+            "trop": ["Trop de vérifications", "Beaucoup de codes ont été vérifiés depuis votre connexion. Réessayez dans une heure."],
+            "panne": ["La vérification n’a pas abouti", "Nous n’avons pas pu lire ce code. Cela ne dit rien du document : vérifiez "
+                      "votre connexion, puis réessayez."],
+        },
+        "lignes": {"type": "Document", "nom": "Personne", "role": "Rôle", "matricule": "Matricule", "emis_le": "Émis le",
+                   "valable": "Valable jusqu’au", "empreinte": "Empreinte", "annule": "Annulé le", "remplace": "Remplacé le"},
+        "types": {"carte_membre": "Carte de membre", "certificat_inscription": "Certificat d’inscription",
+                  "attestation_activite": "Attestation d’activité", "attestation_niveau": "Attestation de niveau",
+                  "releve_seances": "Relevé de séances", "engagement_signe": "Engagement signé",
+                  "recu_paiement": "Reçu de paiement", "lettre": "Lettre"},
+        "roles": {"eleve": "Élève", "tuteur": "Tuteur", "tutrice": "Tutrice", "enseignant": "Enseignant",
+                  "enseignante": "Enseignante", "equipe": "Équipe", "comptable": "Comptable", "controleur": "Contrôleur",
+                  "controleuse": "Contrôleuse", "direction": "Direction"},
+        "dates": "fr-FR",
+    },
+    "en": {
+        "titre": "Verify a document",
+        "intro": "Membership card, attestation or certificate: type the code written on the document, or scan its square code.",
+        "champ": "Document code", "aide": "12 letters and digits, for example 7K2M-9QXR-4TBD",
+        "bouton": "Verify", "attente": "Verifying", "incomplet": "A code has 12 letters and digits. Copy it in full.",
+        "sans_js": "This page needs JavaScript to read the code. Without it, write to us from the Contact page.",
+        "accueil": "Rewayah Academy, home", "contact": "Write to us", "langues": "Page language",
+        "etats": {
+            "authentique": ["Genuine document", "Rewayah Academy issued this document. Compare it with these lines: at the slightest "
+                            "difference, do not accept it and write to us. Of the surname, we only show the initial."],
+            "expire": ["Out-of-date document", "Rewayah Academy issued this document, but its date has passed. Ask the person for "
+                       "their up-to-date document."],
+            "annule": ["Cancelled document", "Rewayah Academy has cancelled this document. Do not accept it, and ask the person "
+                       "for a valid one."],
+            "remplace": ["Replaced document", "A more recent document has taken the place of this one. Ask the person to show you "
+                         "the new one."],
+            "altere": ["Altered document", "This code exists, but its content no longer matches the seal of Rewayah Academy. Do not "
+                       "accept it, and write to us."],
+            "inconnu": ["Unknown code", "No Rewayah Academy document carries this code. Check it character by character; if it is "
+                        "copied correctly, this document does not come from us."],
+            "trop": ["Too many checks", "Many codes have been checked from your connection. Try again in an hour."],
+            "panne": ["The check did not go through", "We could not read this code. This says nothing about the document: check "
+                      "your connection, then try again."],
+        },
+        "lignes": {"type": "Document", "nom": "Person", "role": "Role", "matricule": "Member ID", "emis_le": "Issued on",
+                   "valable": "Valid until", "empreinte": "Fingerprint", "annule": "Cancelled on", "remplace": "Replaced on"},
+        "types": {"carte_membre": "Membership card", "certificat_inscription": "Certificate of enrolment",
+                  "attestation_activite": "Attestation of activity", "attestation_niveau": "Attestation of level",
+                  "releve_seances": "Session record", "engagement_signe": "Signed agreement",
+                  "recu_paiement": "Payment receipt", "lettre": "Letter"},
+        "roles": {"eleve": "Student", "tuteur": "Guardian", "tutrice": "Guardian", "enseignant": "Teacher",
+                  "enseignante": "Teacher", "equipe": "Team", "comptable": "Accountant", "controleur": "Reviewer",
+                  "controleuse": "Reviewer", "direction": "Management"},
+        "dates": "en-GB",
+    },
+    "ar": {
+        "titre": "التحقق من وثيقة",
+        "intro": "بطاقة عضوية أو إفادة أو شهادة: اكتبوا الرمز المدوّن على الوثيقة، أو امسحوا رمزها المربّع.",
+        "champ": "رمز الوثيقة", "aide": "12 حرفًا ورقمًا، مثل \u20667K2M-9QXR-4TBD\u2069",
+        "bouton": "تحقّق", "attente": "جارٍ التحقق", "incomplet": "يتكوّن الرمز من 12 حرفًا ورقمًا. انسخوه كاملًا.",
+        "sans_js": "تحتاج هذه الصفحة إلى JavaScript لقراءة الرمز. من دونه، راسلونا من صفحة التواصل.",
+        "accueil": "أكاديمية الرواية، الصفحة الرئيسية", "contact": "راسلونا", "langues": "لغة الصفحة",
+        "etats": {
+            "authentique": ["وثيقة صحيحة", "أصدرت أكاديمية الرواية هذه الوثيقة. قارنوها بهذه الأسطر: عند أدنى اختلاف لا تقبلوها "
+                            "وراسلونا. ولا نعرض من اسم العائلة إلا حرفه الأول."],
+            "expire": ["وثيقة منتهية", "أصدرت أكاديمية الرواية هذه الوثيقة، لكن تاريخها انقضى. اطلبوا من صاحبها وثيقته المحدّثة."],
+            "annule": ["وثيقة ملغاة", "ألغت أكاديمية الرواية هذه الوثيقة. لا تقبلوها، واطلبوا من صاحبها وثيقة صالحة."],
+            "remplace": ["وثيقة مستبدلة", "حلّت وثيقة أحدث محلّ هذه الوثيقة. اطلبوا من صاحبها أن يريكم الجديدة."],
+            "altere": ["وثيقة محرّفة", "هذا الرمز موجود، لكن محتواه لم يعد يطابق ختم أكاديمية الرواية. لا تقبلوها وراسلونا."],
+            "inconnu": ["رمز غير معروف", "لا تحمل أي وثيقة من أكاديمية الرواية هذا الرمز. راجعوه حرفًا حرفًا؛ فإن كان منسوخًا "
+                        "بدقة فهذه الوثيقة ليست منّا."],
+            "trop": ["عمليات تحقق كثيرة", "جرى التحقق من رموز كثيرة من اتصالكم. حاولوا مجددًا بعد ساعة."],
+            "panne": ["لم يكتمل التحقق", "تعذّرت قراءة هذا الرمز، ولا يدلّ ذلك على شيء بشأن الوثيقة. تحقّقوا من اتصالكم ثم "
+                      "حاولوا مجددًا."],
+        },
+        "lignes": {"type": "الوثيقة", "nom": "الشخص", "role": "الدور", "matricule": "رقم التسجيل", "emis_le": "تاريخ الإصدار",
+                   "valable": "صالحة حتى", "empreinte": "البصمة", "annule": "تاريخ الإلغاء", "remplace": "تاريخ الاستبدال"},
+        "types": {"carte_membre": "بطاقة عضوية", "certificat_inscription": "شهادة تسجيل",
+                  "attestation_activite": "إفادة نشاط", "attestation_niveau": "إفادة مستوى",
+                  "releve_seances": "كشف الحصص", "engagement_signe": "تعهّد موقّع",
+                  "recu_paiement": "إيصال دفع", "lettre": "رسالة"},
+        "roles": {"eleve": "طالب", "eleveFille": "طالبة", "comptableFemme": "محاسبة", "tuteur": "ولي أمر", "tutrice": "ولية أمر", "enseignant": "معلّم", "enseignante": "معلّمة",
+                  "equipe": "الفريق", "comptable": "محاسب", "controleur": "مراقب", "controleuse": "مراقبة",
+                  "direction": "الإدارة"},
+        "dates": "ar-u-ca-gregory-nu-latn",
+    },
+    "es": {
+        "titre": "Verificar un documento",
+        "intro": "Carné de miembro, constancia o certificado: escriba el código que figura en el documento, o escanee su código "
+                 "cuadrado.",
+        "champ": "Código del documento", "aide": "12 letras y cifras, por ejemplo 7K2M-9QXR-4TBD",
+        "bouton": "Verificar", "attente": "Verificando", "incomplet": "Un código tiene 12 letras y cifras. Cópielo entero.",
+        "sans_js": "Esta página necesita JavaScript para leer el código. Sin él, escríbanos desde la página de contacto.",
+        "accueil": "Rewayah Academy, inicio", "contact": "Escribirnos", "langues": "Idioma de la página",
+        "etats": {
+            "authentique": ["Documento auténtico", "Rewayah Academy emitió este documento. Compárelo con estas líneas: ante la menor "
+                            "diferencia, no lo acepte y escríbanos. Del apellido solo mostramos la inicial."],
+            "expire": ["Documento caducado", "Rewayah Academy emitió este documento, pero su fecha ha pasado. Pida a la persona su "
+                       "documento actualizado."],
+            "annule": ["Documento anulado", "Rewayah Academy anuló este documento. No lo acepte, y pida a la persona uno válido."],
+            "remplace": ["Documento reemplazado", "Un documento más reciente ocupa el lugar de este. Pida a la persona que le "
+                         "muestre el nuevo."],
+            "altere": ["Documento alterado", "Este código existe, pero su contenido ya no corresponde al sello de Rewayah Academy. "
+                       "No lo acepte, y escríbanos."],
+            "inconnu": ["Código desconocido", "Ningún documento de Rewayah Academy lleva este código. Revíselo signo por signo; si "
+                        "está bien copiado, este documento no viene de nosotros."],
+            "trop": ["Demasiadas verificaciones", "Se han verificado muchos códigos desde su conexión. Inténtelo de nuevo en una hora."],
+            "panne": ["La verificación no se completó", "No hemos podido leer este código. Esto no dice nada del documento: "
+                      "compruebe su conexión e inténtelo de nuevo."],
+        },
+        "lignes": {"type": "Documento", "nom": "Persona", "role": "Función", "matricule": "Matrícula", "emis_le": "Emitido el",
+                   "valable": "Válido hasta", "empreinte": "Huella", "annule": "Anulado el", "remplace": "Reemplazado el"},
+        "types": {"carte_membre": "Carné de miembro", "certificat_inscription": "Certificado de inscripción",
+                  "attestation_activite": "Constancia de actividad", "attestation_niveau": "Constancia de nivel",
+                  "releve_seances": "Registro de sesiones", "engagement_signe": "Compromiso firmado",
+                  "recu_paiement": "Recibo de pago", "lettre": "Carta"},
+        "roles": {"eleve": "Alumno", "eleveFille": "Alumna", "tuteur": "Tutor", "tutrice": "Tutora", "enseignant": "Profesor",
+                  "enseignante": "Profesora", "equipe": "Equipo", "comptable": "Contable", "controleur": "Supervisor",
+                  "controleuse": "Supervisora", "direction": "Dirección"},
+        "dates": "es-ES",
+    },
+    "pt": {
+        "titre": "Verificar um documento",
+        "intro": "Cartão de membro, declaração ou certificado: escreva o código que está no documento, ou leia o seu código quadrado.",
+        "champ": "Código do documento", "aide": "12 letras e algarismos, por exemplo 7K2M-9QXR-4TBD",
+        "bouton": "Verificar", "attente": "A verificar", "incomplet": "Um código tem 12 letras e algarismos. Copie-o por inteiro.",
+        "sans_js": "Esta página precisa de JavaScript para ler o código. Sem ele, escreva-nos a partir da página de contacto.",
+        "accueil": "Rewayah Academy, início", "contact": "Escrever-nos", "langues": "Idioma da página",
+        "etats": {
+            "authentique": ["Documento autêntico", "A Rewayah Academy emitiu este documento. Compare-o com estas linhas: à mínima "
+                            "diferença, não o aceite e escreva-nos. Do apelido, mostramos apenas a inicial."],
+            "expire": ["Documento caducado", "A Rewayah Academy emitiu este documento, mas a sua data passou. Peça à pessoa o "
+                       "documento atualizado."],
+            "annule": ["Documento anulado", "A Rewayah Academy anulou este documento. Não o aceite, e peça à pessoa um documento "
+                       "válido."],
+            "remplace": ["Documento substituído", "Um documento mais recente tomou o lugar deste. Peça à pessoa que lhe mostre o novo."],
+            "altere": ["Documento alterado", "Este código existe, mas o seu conteúdo já não corresponde ao selo da Rewayah Academy. "
+                       "Não o aceite, e escreva-nos."],
+            "inconnu": ["Código desconhecido", "Nenhum documento da Rewayah Academy tem este código. Reveja-o sinal a sinal; se "
+                        "estiver bem copiado, este documento não vem de nós."],
+            "trop": ["Demasiadas verificações", "Muitos códigos foram verificados a partir da sua ligação. Tente de novo dentro de "
+                     "uma hora."],
+            "panne": ["A verificação não foi concluída", "Não conseguimos ler este código. Isto nada diz sobre o documento: "
+                      "verifique a sua ligação e tente de novo."],
+        },
+        "lignes": {"type": "Documento", "nom": "Pessoa", "role": "Função", "matricule": "Matrícula", "emis_le": "Emitido em",
+                   "valable": "Válido até", "empreinte": "Impressão digital", "annule": "Anulado em", "remplace": "Substituído em"},
+        "types": {"carte_membre": "Cartão de membro", "certificat_inscription": "Certificado de inscrição",
+                  "attestation_activite": "Declaração de atividade", "attestation_niveau": "Declaração de nível",
+                  "releve_seances": "Registo de sessões", "engagement_signe": "Compromisso assinado",
+                  "recu_paiement": "Recibo de pagamento", "lettre": "Carta"},
+        "roles": {"eleve": "Aluno", "eleveFille": "Aluna", "tuteur": "Tutor", "tutrice": "Tutora", "enseignant": "Professor",
+                  "enseignante": "Professora", "equipe": "Equipa", "comptable": "Contabilista", "controleur": "Supervisor",
+                  "controleuse": "Supervisora", "direction": "Direção"},
+        "dates": "pt-PT",
+    },
+}
+
+NOMS_LANGUES = {"fr": "Français", "ar": "العربية", "en": "English", "es": "Español", "pt": "Português"}
+
+# Les jetons clairs de l'application (lib/core/theme/app_palette.dart), avec leur nom d'origine.
+STYLE = """
+@font-face{font-family:'DM Sans';src:url('%(a)s/dm-sans-latin.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:'Plus Jakarta Sans';src:url('%(a)s/plus-jakarta-sans-latin.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:'Noto Sans Arabic Site';src:url('%(a)s/noto-sans-arabic-site.woff2') format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+200C-200F}
+:root{--encre:#110E20;--douce:#655E70;--toile:#F1EFF4;--carte:#fff;--filet:#E3DEE9;--bord:#84798F;--violet:#8652E6;--lien:#6538E4;
+--oui:#E4F4EB;--oui-encre:#175D3A;--attention:#FEF5E4;--attention-encre:#755200;--non:#FCE8ED;--non-encre:#921734;
+--corps:'Plus Jakarta Sans','Noto Sans Arabic Site',system-ui,sans-serif;--titre:'DM Sans','Noto Sans Arabic Site',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--toile);color:var(--encre);font:400 16px/1.5 var(--corps)}
+[hidden]{display:none!important}
+header,main,footer{width:100%%;max-width:592px;margin-inline:auto;padding-inline:16px}
+header{padding-block:32px 24px}
+header a{display:inline-block;border-radius:8px}
+header img{display:block;height:44px;width:auto}
+main{flex:1}
+h1,h2{font-family:var(--titre);font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,7vw,36px);line-height:1.2}
+h2{font-size:24px;line-height:1.25}
+p{margin:12px 0 0}
+form{margin-top:24px}
+label{display:block;font-weight:600}
+.aide{margin:4px 0 0;color:var(--douce);font-size:14px}
+.saisie{display:flex;gap:12px;margin-top:12px}
+input{flex:1;min-width:0;height:56px;padding:0 16px;border:1px solid var(--bord);border-radius:12px;background:var(--carte);color:var(--encre);
+font:600 20px/1 var(--corps);font-variant-numeric:tabular-nums;text-transform:uppercase}
+[dir=rtl] input{text-align:right}
+button{height:56px;padding:0 24px;border:0;border-radius:12px;background:var(--violet);color:#fff;font:600 16px/1 var(--corps);cursor:pointer}
+button:hover{background:#7843DA}
+button[aria-busy=true]{cursor:progress}
+button[aria-busy=true]::after{content:'';display:inline-block;width:14px;height:14px;margin-inline-start:10px;vertical-align:-2px;border:2px solid currentColor;
+border-inline-end-color:transparent;border-radius:50%%;animation:tour .8s linear infinite}
+@keyframes tour{to{transform:rotate(1turn)}}
+:focus-visible{outline:3px solid var(--lien);outline-offset:3px}
+.manque{margin:8px 0 0;color:var(--non-encre);font-weight:600}
+.reponse{margin-top:32px;border-radius:16px;overflow:hidden;background:var(--carte)}
+.reponse__tete{display:flex;align-items:flex-end;gap:20px;padding:24px 24px 0}
+.reponse__tete>div{flex:1;padding-bottom:24px}
+.porte{flex:none;width:72px;height:104px;border-radius:36px 36px 0 0;display:grid;place-items:center;background:var(--carte);color:inherit}
+.porte svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+[data-ton=oui] .reponse__tete{background:var(--oui);color:var(--oui-encre)}
+[data-ton=attention] .reponse__tete{background:var(--attention);color:var(--attention-encre)}
+[data-ton=non] .reponse__tete{background:var(--non);color:var(--non-encre)}
+.reponse__tete p{color:var(--encre);margin-top:8px}
+.reponse h2:focus{outline:none}
+dl{margin:0;padding:8px 24px}
+dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;padding:12px 0;border-top:1px solid var(--filet)}
+dl>div:first-child{border-top:0}
+dt{color:var(--douce)}
+dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.suite{margin:0;padding:0 24px 24px}
+dl[hidden]+.suite{padding-top:20px}
+a{color:var(--lien)}
+footer{padding-block:48px 32px;color:var(--douce);font-size:14px}
+footer ul{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 16px;padding:0;list-style:none}
+footer a{display:inline-block;padding-block:6px}
+footer [aria-current]{color:var(--encre);font-weight:600;text-decoration:none}
+@media(max-width:479px){.saisie{flex-direction:column}button{width:100%%}input{flex:none;width:100%%}.porte{width:60px;height:88px}.reponse__tete{gap:16px;padding:20px 20px 0}
+dl{padding:8px 20px}.suite{padding:0 20px 20px}}
+@media(prefers-reduced-motion:reduce){button[aria-busy=true]::after{animation-duration:3s}}
+@media print{form,footer{display:none}}
+"""
+
+# Un signe par ton : coche, horloge, croix. Le mot du titre dit deja l'etat, le signe le repete.
+SIGNES = {
+    "oui": '<path d="M5 13l5 5L20 7"/>',
+    "attention": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "non": '<path d="M6 6l12 12M18 6L6 18"/>',
+}
+
+SCRIPT = r"""
+(function(){
+var R=JSON.parse(document.getElementById('reglages').textContent),T=R.textes,d=document,
+F=d.querySelector('form'),I=d.getElementById('code'),B=F.querySelector('button'),M=d.getElementById('manque'),Z=d.getElementById('reponse');
+// Le meme code que celui que lit le serveur : O se lit 0, I et L se lisent 1, tirets et espaces ignores.
+function lire(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1')}
+function grouper(c){return c.replace(/(.{4})(?=.)/g,'$1-')}
+function date(s){var p=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!p)return null;
+ return new Intl.DateTimeFormat(T.dates,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(+p[1],p[2]-1,+p[3])))}
+function role(r){var k=r.fait==='equipe'&&r.fonction&&T.roles[r.fonction]?r.fonction:r.fait;
+ var f=r.genre==='female'&&{eleve:'eleveFille',tuteur:'tutrice',enseignant:'enseignante',comptable:'comptableFemme',controleur:'controleuse'}[k];
+ return T.roles[f]||T.roles[k]}
+function dessiner(etat,r){
+ var ton=R.tons[etat],t=T.etats[etat],L=T.lignes,lignes=[];
+ if(r&&etat!=='inconnu'&&etat!=='altere'){
+  lignes.push([L.type,T.types[r.type]]);
+  if(r.prenom)lignes.push([L.nom,r.prenom+(r.initiale?' '+r.initiale+'.':'')],[L.role,role(r)],[L.matricule,r.matricule,1]);
+  lignes.push([L.emis_le,date(r.emis_le)]);
+  if(r.valable_jusqu_au)lignes.push([L.valable,date(r.valable_jusqu_au)]);
+  if(L[etat]&&r.clos_le)lignes.push([L[etat],date(r.clos_le)]);
+  // Une carte ne porte pas son empreinte, faute de place : ne pas demander de comparer une ligne absente.
+  if(r.empreinte&&r.type!=='carte_membre')lignes.push([L.empreinte,r.empreinte,1]);
+ }
+ Z.dataset.ton=ton;Z.dataset.etat=etat;
+ Z.querySelector('.porte svg').innerHTML=R.signes[ton];
+ Z.querySelector('h2').textContent=t[0];Z.querySelector('.reponse__tete p').textContent=t[1];
+ var dl=Z.querySelector('dl');dl.textContent='';
+ lignes.forEach(function(l){if(!l[1])return;var v=d.createElement('div'),a=d.createElement('dt'),b=d.createElement('dd');
+  a.textContent=l[0];b.textContent=l[1];if(l[2])b.dir='ltr';else b.dir='auto';v.append(a,b);dl.append(v)});
+ dl.hidden=!dl.children.length;
+ Z.querySelector('.suite').hidden=!(etat==='authentique'||etat==='altere'||etat==='inconnu');
+ Z.hidden=false;d.title=t[0]+' | Rewayah Academy';Z.querySelector('h2').focus({preventScroll:true});
+ Z.scrollIntoView({block:'nearest'})}
+function verifier(){
+ var c=lire(I.value);M.hidden=c.length===12;I.setAttribute('aria-invalid',c.length!==12);
+ if(c.length!==12){Z.hidden=true;I.focus();return}
+ I.value=grouper(c);
+ if(B.getAttribute('aria-busy')==='true')return;
+ B.setAttribute('aria-busy','true');B.firstChild.nodeValue=T.attente;
+ var x=new AbortController(),m=setTimeout(function(){x.abort()},12000);
+ (R.url?fetch(R.url,{method:'POST',signal:x.signal,headers:R.entetes,
+  body:JSON.stringify({p_code:c})}):Promise.reject())
+ .then(function(r){if(r.status===429)return{etat:'trop'};if(!r.ok)throw 0;return r.json()})
+ .then(function(r){if(!r||!T.etats[r.etat])throw 0;dessiner(r.etat,r)})
+ .catch(function(){dessiner('panne')})
+ .then(function(){clearTimeout(m);B.removeAttribute('aria-busy');B.firstChild.nodeValue=T.bouton})}
+F.addEventListener('submit',function(e){e.preventDefault();verifier()});
+F.hidden=false;
+var q=new URLSearchParams(location.search).get('c');
+if(q){I.value=grouper(lire(q).slice(0,12));
+ d.querySelectorAll('footer [hreflang]').forEach(function(a){a.href+='?c='+encodeURIComponent(lire(q).slice(0,12))});verifier()}
+})();
+"""
+
+
+def source_verification(source_avis: dict | None) -> dict | None:
+    """La meme base et la meme cle publique que les avis lus par la page Avis, a la porte de la verification."""
+    if not source_avis:
+        return None
+    return {"url": source_avis["url"].rsplit("/", 1)[0] + "/verifier_document", "cle": source_avis["cle"]}
+
+
+def adresse(langue: str) -> str:
+    return f"/{langue}/verifier.html"
+
+
+def page(langue: str, disponibles: list[str], source: dict | None, assets: str) -> str:
+    """La page dans une langue. Sans [source] (construction locale), elle s'ouvre et dit qu'elle n'a pas pu verifier."""
+    t = TEXTES[langue]
+    e = lambda s: html.escape(s, quote=True)  # noqa: E731
+    sens = DIRECTION.get(langue, "ltr")
+    # Sans source publiable, la page ne nomme ni adresse, ni cle, ni en-tete : elle dit que la verification n'a pas abouti.
+    entetes = {"apikey": source["cle"], "Content-Type": "application/json", "Accept": "application/json"} if source else {}
+    reglages = {"url": source["url"] if source else "", "entetes": entetes, "tons": TONS, "signes": SIGNES,
+                "textes": {k: t[k] for k in ("bouton", "attente", "etats", "lignes", "types", "roles", "dates")}}
+    donnees = json.dumps(reglages, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    marque = "أكاديمية الرواية" if langue == "ar" else "Rewayah Academy"
+    logo = "logo-horizontal-rtl.svg" if sens == "rtl" else "logo-horizontal.svg"
+    langues = "".join(
+        f'<li><a href="{adresse(l)}" hreflang="{l}" lang="{l}" dir="{DIRECTION.get(l, "ltr")}"'
+        f'{" aria-current=" + chr(34) + "page" + chr(34) if l == langue else ""}>{NOMS_LANGUES[l]}</a></li>'
+        for l in disponibles if l in TEXTES)
+    return (
+        f'<!doctype html><html lang="{langue}" dir="{sens}"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<meta name="color-scheme" content="light"><meta name="theme-color" content="#F1EFF4">'
+        '<meta name="robots" content="noindex,follow"><meta name="referrer" content="no-referrer">'
+        f'<link rel="icon" type="image/svg+xml" href="{assets}/symbole.svg">'
+        f'<meta name="description" content="{e(t["intro"])} {marque}.">'
+        f'<style>{(STYLE % {"a": assets}).strip()}</style><title>{e(t["titre"])} | {marque}</title></head><body>'
+        f'<header><a href="/{langue}/" aria-label="{e(t["accueil"])}"><img src="{assets}/{logo}" width="1027" height="287" alt=""></a></header>'
+        f'<main id="contenu"><h1>{e(t["titre"])}</h1><p>{e(t["intro"])}</p>'
+        f'<noscript><p><strong>{e(t["sans_js"])}</strong> <a href="/{langue}/contact">{e(t["contact"])}</a></p></noscript>'
+        f'<form hidden novalidate><label for="code">{e(t["champ"])}</label><p class="aide" id="aide">{e(t["aide"])}</p>'
+        '<div class="saisie"><input id="code" name="c" dir="ltr" maxlength="24" autocomplete="off" autocapitalize="characters" '
+        'autocorrect="off" spellcheck="false" aria-describedby="aide manque" required>'
+        f'<button type="submit">{e(t["bouton"])}</button></div>'
+        f'<p class="manque" id="manque" role="alert" hidden>{e(t["incomplet"])}</p></form>'
+        '<section class="reponse" id="reponse" aria-live="polite" hidden><div class="reponse__tete"><div><h2 tabindex="-1"></h2><p></p></div>'
+        '<span class="porte" aria-hidden="true"><svg viewBox="0 0 24 24"></svg></span></div><dl></dl>'
+        f'<p class="suite"><a href="/{langue}/contact">{e(t["contact"])}</a></p></section></main>'
+        f'<footer><nav aria-label="{e(t["langues"])}"><ul>{langues}</ul></nav>REWAYAH ACADEMY LTD, n°\u00a016624644</footer>'
+        f'<script type="application/json" id="reglages">{donnees}</script><script>{SCRIPT.strip()}</script></body></html>')

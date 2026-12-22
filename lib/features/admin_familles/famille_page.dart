@@ -57,6 +57,7 @@ import '../admin_eleves/suppression_compte.dart';
 import '../admin_personnes/dossier/libelles_dossier.dart' show libelleGeste;
 import '../admin_personnes/dossier/menu_corrections_dossier.dart'
     show FeuilleCorrection, peutCorriger;
+import '../carte_membre/ligne_carte_membre.dart';
 import '../suivi_foyer/filtres_historique.dart' show dateCourte, heureMinute;
 import 'arbre_famille.dart';
 import 'familles_donnees.dart';
@@ -435,6 +436,11 @@ class _FamillePageState extends ConsumerState<FamillePage> {
                   onPress: () => _copier(tit.courriel!),
                 ),
               ],
+              LienCarteMembre(
+                personneId: tit.id,
+                onPress: () =>
+                    context.push(RoutesGestionEleves.carteMembrePour(tit.id)),
+              ),
             ],
           ),
         ),

@@ -28,6 +28,7 @@ import '../../core/widgets/groupe_preferences.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_compte.dart';
 import '../../core/widgets/status_pill.dart';
+import '../carte_membre/ligne_carte_membre.dart';
 import '../foyer/photo_eleve.dart';
 import '../nos_enseignants/ligne_nos_enseignants.dart';
 import '../nos_enseignants/routes_nos_enseignants.dart';
@@ -190,6 +191,10 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
               libelle: t.compte.profils,
               legende: t.compte.profilsDetail,
               onPress: () => GoRouter.of(context).go(Routes.tuteurFoyer),
+            ),
+            ?ligneCarteMembre(
+              ref,
+              onPress: () => aller(Routes.compteTuteurSousPage('carte')),
             ),
             // NOS-ENSEIGNANTS (directeur, 03/12/2026) : la page des
             // enseignants de l'academie et des candidats en cours.

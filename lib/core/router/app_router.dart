@@ -144,6 +144,8 @@ import '../../features/candidature/cadre_religieux_page.dart';
 import '../../features/candidature/candidature_page.dart';
 import '../../features/candidature/entretien_candidat_page.dart';
 import '../../features/candidature/lettre/lettre_candidats_page.dart';
+import '../../features/carte_membre/carte_membre_page.dart'
+    deferred as d_carte_membre_page;
 import '../../features/classe_tuteur/classe_tuteur_page.dart';
 import '../../features/classe_tuteur/planning_classe_page.dart';
 import '../../features/classe_tuteur/progression_classe_page.dart';
@@ -978,6 +980,15 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             const _CoquilleSecondaire(child: DoubleVerificationPage()),
       ),
       GoRouteSure(
+        path: Routes.compteCarte,
+        builder: (BuildContext contexte, GoRouterState _) =>
+            _CoquilleSecondaire(
+              child: _carteMembre(
+                () => retourBureau(contexte, repli: Routes.compte),
+              ),
+            ),
+      ),
+      GoRouteSure(
         path: Routes.compteMesDonnees,
         builder: (BuildContext _, GoRouterState _) =>
             const _CoquilleSecondaire(child: MesDonneesPage()),
@@ -1520,6 +1531,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     retour: Routes.tuteurCompte,
                   ),
                   GoRouteSure(
+                    path: 'carte',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => Builder(
+                        builder: (BuildContext context) => _carteMembre(
+                          () =>
+                              retourBureau(context, repli: Routes.tuteurCompte),
+                        ),
+                      ),
+                    ),
+                  ),
+                  GoRouteSure(
                     path: 'mes-donnees',
                     pageBuilder: glissee(
                       (GoRouterState _) => Builder(
@@ -1650,6 +1672,21 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                             eleveId: _parametre(etat, 'eleveId'),
                           ),
                         ),
+                      ),
+                      GoRouteSure(
+                        path: 'carte',
+                        pageBuilder: glissee((GoRouterState etat) {
+                          final String eleveId = _parametre(etat, 'eleveId');
+                          return Builder(
+                            builder: (BuildContext context) => _carteMembre(
+                              () => retourBureau(
+                                context,
+                                repli: Routes.ficheElevePour(eleveId),
+                              ),
+                              personneId: eleveId,
+                            ),
+                          );
+                        }),
                       ),
                       GoRouteSure(
                         path: 'camera',
@@ -2834,6 +2871,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         ),
       ),
       GoRouteSure(
+        path: RoutesGestionEleves.carteMembre,
+        builder: (BuildContext contexte, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: _carteMembre(
+            () => retourBureau(contexte, repli: Routes.admin),
+            personneId: etat.pathParameters['profilId'] ?? '',
+          ),
+        ),
+      ),
+      GoRouteSure(
         path: RoutesGestionEleves.contactsMasques,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
           domaine: AdminDomaine.equipe,
@@ -3772,6 +3819,18 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
 
 /// Un parametre de chemin, ou la chaine vide (jamais une exception : un
 /// identifiant absent donne un ecran « introuvable », pas un plantage).
+/// La carte de membre de [personneId], ou de la personne connectee : la meme page
+/// depuis le Compte, la fiche d'un enfant et les dossiers de la direction. Son
+/// dessin ne se charge qu'a l'ouverture.
+Widget _carteMembre(VoidCallback retour, {String? personneId}) => PageDifferee(
+  cle: 'd_carte_membre_page',
+  charger: d_carte_membre_page.loadLibrary,
+  construire: () => d_carte_membre_page.CarteMembrePage(
+    onRetour: retour,
+    personneId: personneId,
+  ),
+);
+
 String _parametre(GoRouterState etat, String nom) =>
     etat.pathParameters[nom] ?? '';
 

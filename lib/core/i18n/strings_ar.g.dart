@@ -151,6 +151,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$historiqueSeances$ar historiqueSeances = _Traductions$historiqueSeances$ar._(_root);
 	@override late final _Traductions$alertesServeur$ar alertesServeur = _Traductions$alertesServeur$ar._(_root);
 	@override late final _Traductions$fichePartage$ar fichePartage = _Traductions$fichePartage$ar._(_root);
+	@override late final _Traductions$carteMembre$ar carteMembre = _Traductions$carteMembre$ar._(_root);
 	@override late final _Traductions$paieExamen$ar paieExamen = _Traductions$paieExamen$ar._(_root);
 	@override late final _Traductions$h18$ar h18 = _Traductions$h18$ar._(_root);
 }
@@ -3408,6 +3409,38 @@ class _Traductions$fichePartage$ar extends Traductions$fichePartage$fr {
 	@override late final _Traductions$fichePartage$refus$ar refus = _Traductions$fichePartage$refus$ar._(_root);
 	@override String get sansDonnees => 'بطاقة الطالب';
 	@override late final _Traductions$fichePartage$feuille$ar feuille = _Traductions$fichePartage$feuille$ar._(_root);
+}
+
+// Path: carteMembre
+class _Traductions$carteMembre$ar extends Traductions$carteMembre$fr {
+	_Traductions$carteMembre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ligne => 'بطاقة عضويتي';
+	@override String get ligneDetail => 'عرضها وطباعتها ومشاركتها';
+	@override String get lignePersonne => 'بطاقة العضوية';
+	@override String get lignePersonneDetail => 'عرضها وطباعتها وتنزيلها';
+	@override String get titre => 'بطاقة عضويتي';
+	@override String titrePersonne({required Object dePrenom}) => 'بطاقة ⁨${dePrenom}⁩';
+	@override String get titreRepli => 'بطاقة العضوية';
+	@override String get sansDonnees => 'تعذّر تحميل البطاقة';
+	@override late final _Traductions$carteMembre$aucune$ar aucune = _Traductions$carteMembre$aucune$ar._(_root);
+	@override late final _Traductions$carteMembre$espaces$ar espaces = _Traductions$carteMembre$espaces$ar._(_root);
+	@override late final _Traductions$carteMembre$etat$ar etat = _Traductions$carteMembre$etat$ar._(_root);
+	@override late final _Traductions$carteMembre$choix$ar choix = _Traductions$carteMembre$choix$ar._(_root);
+	@override late final _Traductions$carteMembre$langues$ar langues = _Traductions$carteMembre$langues$ar._(_root);
+	@override late final _Traductions$carteMembre$actions$ar actions = _Traductions$carteMembre$actions$ar._(_root);
+	@override String get papier => 'ملف PDF بمقاس البطاقة المصرفية تمامًا، وجهًا وظهرًا. أما الطباعة فتُخرج ورقة A4 تُقصّ وتُطوى.';
+	@override late final _Traductions$carteMembre$refaire$ar refaire = _Traductions$carteMembre$refaire$ar._(_root);
+	@override late final _Traductions$carteMembre$annuler$ar annuler = _Traductions$carteMembre$annuler$ar._(_root);
+	@override late final _Traductions$carteMembre$partage$ar partage = _Traductions$carteMembre$partage$ar._(_root);
+	@override late final _Traductions$carteMembre$apercu$ar apercu = _Traductions$carteMembre$apercu$ar._(_root);
+	@override late final _Traductions$carteMembre$fait$ar fait = _Traductions$carteMembre$fait$ar._(_root);
+	@override late final _Traductions$carteMembre$echec$ar echec = _Traductions$carteMembre$echec$ar._(_root);
+	@override late final _Traductions$carteMembre$carte$ar carte = _Traductions$carteMembre$carte$ar._(_root);
+	@override late final _Traductions$carteMembre$feuille$ar feuille = _Traductions$carteMembre$feuille$ar._(_root);
 }
 
 // Path: paieExamen
@@ -17597,6 +17630,200 @@ class _Traductions$fichePartage$feuille$ar extends Traductions$fichePartage$feui
 	@override String get mot => 'كلمة المعلم';
 	@override late final _Traductions$fichePartage$feuille$billet$ar billet = _Traductions$fichePartage$feuille$billet$ar._(_root);
 	@override String get mention => 'أكاديمية الرواية، مؤسسة مسجّلة في المملكة المتحدة، رقم 16624644';
+}
+
+// Path: carteMembre.aucune
+class _Traductions$carteMembre$aucune$ar extends Traductions$carteMembre$aucune$fr {
+	_Traductions$carteMembre$aucune$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'لا توجد بطاقة بعد';
+	@override String get phrase => 'تُنشأ بطاقة العضوية بعد قبول التسجيل وتفعيل الحساب.';
+	@override String get retour => 'الرجوع';
+}
+
+// Path: carteMembre.espaces
+class _Traductions$carteMembre$espaces$ar extends Traductions$carteMembre$espaces$fr {
+	_Traductions$carteMembre$espaces$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get eleve => 'طالب';
+	@override String get tuteur => 'ولي أمر';
+	@override String get enseignant => 'معلّم';
+	@override String get equipe => 'الفريق';
+	@override String get direction => 'الإدارة';
+}
+
+// Path: carteMembre.etat
+class _Traductions$carteMembre$etat$ar extends Traductions$carteMembre$etat$fr {
+	_Traductions$carteMembre$etat$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String creee({required Object creee, required Object fin}) => 'أُنشئت في ⁨${creee}⁩، وهي صالحة حتى ⁨${fin}⁩.';
+	@override String get aRefaire => 'تغيّر الاسم أو الدور منذ إنشاء هذه البطاقة. أعيدوا إنشاءها لتكون صحيحة.';
+	@override String get pasCreee => 'لم تُنشأ بطاقتكم بعد، وهذه معاينتها.';
+	@override String pasCreeePersonne({required Object dePrenom}) => 'لم تُنشأ بطاقة ⁨${dePrenom}⁩ بعد، وهذه معاينتها.';
+	@override String get pasCreeeEnfant => 'لم تُنشأ بطاقتك بعد. يمكن لوليّ أمرك إنشاؤها من حسابه.';
+}
+
+// Path: carteMembre.choix
+class _Traductions$carteMembre$choix$ar extends Traductions$carteMembre$choix$fr {
+	_Traductions$carteMembre$choix$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get langue => 'لغة البطاقة';
+	@override String get photo => 'إضافة الصورة';
+	@override String get photoDetail => 'من دون صورة، يحلّ باب الأكاديمية محلّها.';
+	@override String get sansPhoto => 'لا توجد صورة في هذا الملف: يحلّ باب الأكاديمية محلّها.';
+}
+
+// Path: carteMembre.langues
+class _Traductions$carteMembre$langues$ar extends Traductions$carteMembre$langues$fr {
+	_Traductions$carteMembre$langues$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get fr => 'Français';
+	@override String get en => 'English';
+	@override String get ar => 'العربية';
+}
+
+// Path: carteMembre.actions
+class _Traductions$carteMembre$actions$ar extends Traductions$carteMembre$actions$fr {
+	_Traductions$carteMembre$actions$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get creer => 'إنشاء البطاقة';
+	@override String get telecharger => 'تنزيل';
+	@override String get imprimer => 'طباعة';
+	@override String get partager => 'مشاركة';
+	@override String get enregistrer => 'حفظ الصورة';
+	@override String get refaire => 'إعادة إنشاء البطاقة';
+	@override String get annuler => 'إلغاء البطاقة';
+}
+
+// Path: carteMembre.refaire
+class _Traductions$carteMembre$refaire$ar extends Traductions$carteMembre$refaire$fr {
+	_Traductions$carteMembre$refaire$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إعادة إنشاء البطاقة';
+	@override String get consequence => 'لن تبقى البطاقة القديمة صالحة: من يمسح رمزها يقرأ أنها استُبدلت.';
+}
+
+// Path: carteMembre.annuler
+class _Traductions$carteMembre$annuler$ar extends Traductions$carteMembre$annuler$fr {
+	_Traductions$carteMembre$annuler$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إلغاء هذه البطاقة؟';
+	@override String get consequence => 'من يمسح رمزها يقرأ أنها ملغاة. البطاقة الملغاة لا تعود، ويمكن إنشاء بطاقة جديدة.';
+}
+
+// Path: carteMembre.partage
+class _Traductions$carteMembre$partage$ar extends Traductions$carteMembre$partage$fr {
+	_Traductions$carteMembre$partage$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الصورة المعدّة للمشاركة';
+	@override String get adulte => 'الاسم والدور ورقم التسجيل، من دون رمز التحقق.';
+	@override String get mineur => 'الاسم الأول فقط: لا صورة ولا اسم عائلة ولا رقم تسجيل ولا رمز.';
+	@override String get carre => 'مربّعة';
+	@override String get vertical => 'عمودية';
+	@override String get texte => 'عضو في أكاديمية الرواية';
+}
+
+// Path: carteMembre.apercu
+class _Traductions$carteMembre$apercu$ar extends Traductions$carteMembre$apercu$fr {
+	_Traductions$carteMembre$apercu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String recto({required Object dePrenom}) => 'وجه بطاقة ⁨${dePrenom}⁩';
+	@override String get verso => 'ظهر البطاقة: الرمز الذي يُمسح';
+	@override String image({required Object dePrenom}) => 'صورة ⁨${dePrenom}⁩ المعدّة للمشاركة';
+}
+
+// Path: carteMembre.fait
+class _Traductions$carteMembre$fait$ar extends Traductions$carteMembre$fait$fr {
+	_Traductions$carteMembre$fait$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get creee => 'أُنشئت البطاقة.';
+	@override String get annulee => 'أُلغيت البطاقة.';
+	@override String get telechargee => 'نُزّلت البطاقة.';
+	@override String get impression => 'فُتحت نافذة الطباعة. أبقوا على المقاس الحقيقي (100%).';
+	@override String get partagee => 'تمت مشاركة الصورة.';
+	@override String get enregistree => 'حُفظت الصورة.';
+}
+
+// Path: carteMembre.echec
+class _Traductions$carteMembre$echec$ar extends Traductions$carteMembre$echec$fr {
+	_Traductions$carteMembre$echec$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get acces => 'هذه البطاقة ليست لكم: لم تُنشأ.';
+	@override String get pasMembre => 'لم تُنشأ البطاقة: التسجيل لم يُقبل بعد أو انتهى.';
+	@override String get tropDeCartes => 'أُنشئت بطاقات كثيرة خلال ساعة. حاولوا مجددًا بعد ساعة.';
+	@override String get panne => 'لم يؤكّد الخادم البطاقة. حاولوا مجددًا.';
+	@override String get rendu => 'تعذّر رسم البطاقة. أعيدوا تحميل الصفحة ثم حاولوا مجددًا.';
+	@override String get impression => 'لم يفتح المتصفح نافذة الطباعة. نزّلوا البطاقة ثم اطبعوها.';
+	@override String get telechargement => 'لم تُنزّل البطاقة. حاولوا مجددًا.';
+	@override String get partage => 'لم تتم المشاركة. احفظوا الصورة ثم أرسلوها.';
+}
+
+// Path: carteMembre.carte
+class _Traductions$carteMembre$carte$ar extends Traductions$carteMembre$carte$fr {
+	_Traductions$carteMembre$carte$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$carteMembre$carte$roles$ar roles = _Traductions$carteMembre$carte$roles$ar._(_root);
+	@override String get matricule => 'رقم التسجيل';
+	@override String get verifier => 'تحقّقوا من هذه البطاقة';
+	@override String get scanner => 'امسحوا الرمز، أو اكتبوه في';
+	@override String get depuis => 'عضو منذ';
+	@override String get jusquAu => 'صالحة حتى';
+	@override String mois({required Object mois, required Object annee}) => '⁨${mois}⁩ ⁨${annee}⁩';
+	@override String date({required Object jour, required Object mois, required Object annee}) => '⁨${jour}⁩ ⁨${mois}⁩ ⁨${annee}⁩';
+	@override String get membre => 'عضو في أكاديمية الرواية';
+}
+
+// Path: carteMembre.feuille
+class _Traductions$carteMembre$feuille$ar extends Traductions$carteMembre$feuille$fr {
+	_Traductions$carteMembre$feuille$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'بطاقة عضوية للقصّ';
+	@override String get decouper => 'قصّوا على امتداد العلامات.';
+	@override String get plier => 'اطووا من الوسط، والرسم إلى الخارج.';
+	@override String get coller => 'ألصقوا الوجهين.';
+	@override String get regle => 'طول هذا الخط 5 سم. وإلا فاطبعوا بنسبة 100%.';
 }
 
 // Path: paieExamen.enseignant
@@ -32355,6 +32582,27 @@ class _Traductions$fichePartage$feuille$billet$ar extends Traductions$ficheParta
 	// Translations
 	@override String get titre => 'أكاديمية الرواية';
 	@override String get phrase => 'امسحوا الرمز لزيارة الأكاديمية.';
+}
+
+// Path: carteMembre.carte.roles
+class _Traductions$carteMembre$carte$roles$ar extends Traductions$carteMembre$carte$roles$fr {
+	_Traductions$carteMembre$carte$roles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get eleve => 'طالب';
+	@override String get eleveFille => 'طالبة';
+	@override String get tuteur => 'ولي أمر';
+	@override String get tutrice => 'ولية أمر';
+	@override String get enseignant => 'معلّم';
+	@override String get enseignante => 'معلّمة';
+	@override String get equipe => 'الفريق';
+	@override String get comptable => 'محاسب';
+	@override String get comptableFemme => 'محاسبة';
+	@override String get controleur => 'مراقب';
+	@override String get controleuse => 'مراقبة';
+	@override String get direction => 'الإدارة';
 }
 
 // Path: classe.entree.demo.roles
@@ -57797,6 +58045,94 @@ extension on TraductionsAr {
 			'fichePartage.feuille.billet.titre' => 'أكاديمية الرواية',
 			'fichePartage.feuille.billet.phrase' => 'امسحوا الرمز لزيارة الأكاديمية.',
 			'fichePartage.feuille.mention' => 'أكاديمية الرواية، مؤسسة مسجّلة في المملكة المتحدة، رقم 16624644',
+			'carteMembre.ligne' => 'بطاقة عضويتي',
+			'carteMembre.ligneDetail' => 'عرضها وطباعتها ومشاركتها',
+			'carteMembre.lignePersonne' => 'بطاقة العضوية',
+			'carteMembre.lignePersonneDetail' => 'عرضها وطباعتها وتنزيلها',
+			'carteMembre.titre' => 'بطاقة عضويتي',
+			'carteMembre.titrePersonne' => ({required Object dePrenom}) => 'بطاقة ⁨${dePrenom}⁩',
+			'carteMembre.titreRepli' => 'بطاقة العضوية',
+			'carteMembre.sansDonnees' => 'تعذّر تحميل البطاقة',
+			'carteMembre.aucune.titre' => 'لا توجد بطاقة بعد',
+			'carteMembre.aucune.phrase' => 'تُنشأ بطاقة العضوية بعد قبول التسجيل وتفعيل الحساب.',
+			'carteMembre.aucune.retour' => 'الرجوع',
+			'carteMembre.espaces.eleve' => 'طالب',
+			'carteMembre.espaces.tuteur' => 'ولي أمر',
+			'carteMembre.espaces.enseignant' => 'معلّم',
+			'carteMembre.espaces.equipe' => 'الفريق',
+			'carteMembre.espaces.direction' => 'الإدارة',
+			'carteMembre.etat.creee' => ({required Object creee, required Object fin}) => 'أُنشئت في ⁨${creee}⁩، وهي صالحة حتى ⁨${fin}⁩.',
+			'carteMembre.etat.aRefaire' => 'تغيّر الاسم أو الدور منذ إنشاء هذه البطاقة. أعيدوا إنشاءها لتكون صحيحة.',
+			'carteMembre.etat.pasCreee' => 'لم تُنشأ بطاقتكم بعد، وهذه معاينتها.',
+			'carteMembre.etat.pasCreeePersonne' => ({required Object dePrenom}) => 'لم تُنشأ بطاقة ⁨${dePrenom}⁩ بعد، وهذه معاينتها.',
+			'carteMembre.etat.pasCreeeEnfant' => 'لم تُنشأ بطاقتك بعد. يمكن لوليّ أمرك إنشاؤها من حسابه.',
+			'carteMembre.choix.langue' => 'لغة البطاقة',
+			'carteMembre.choix.photo' => 'إضافة الصورة',
+			'carteMembre.choix.photoDetail' => 'من دون صورة، يحلّ باب الأكاديمية محلّها.',
+			'carteMembre.choix.sansPhoto' => 'لا توجد صورة في هذا الملف: يحلّ باب الأكاديمية محلّها.',
+			'carteMembre.langues.fr' => 'Français',
+			'carteMembre.langues.en' => 'English',
+			'carteMembre.langues.ar' => 'العربية',
+			'carteMembre.actions.creer' => 'إنشاء البطاقة',
+			'carteMembre.actions.telecharger' => 'تنزيل',
+			'carteMembre.actions.imprimer' => 'طباعة',
+			'carteMembre.actions.partager' => 'مشاركة',
+			'carteMembre.actions.enregistrer' => 'حفظ الصورة',
+			'carteMembre.actions.refaire' => 'إعادة إنشاء البطاقة',
+			'carteMembre.actions.annuler' => 'إلغاء البطاقة',
+			'carteMembre.papier' => 'ملف PDF بمقاس البطاقة المصرفية تمامًا، وجهًا وظهرًا. أما الطباعة فتُخرج ورقة A4 تُقصّ وتُطوى.',
+			'carteMembre.refaire.titre' => 'إعادة إنشاء البطاقة',
+			'carteMembre.refaire.consequence' => 'لن تبقى البطاقة القديمة صالحة: من يمسح رمزها يقرأ أنها استُبدلت.',
+			'carteMembre.annuler.titre' => 'إلغاء هذه البطاقة؟',
+			'carteMembre.annuler.consequence' => 'من يمسح رمزها يقرأ أنها ملغاة. البطاقة الملغاة لا تعود، ويمكن إنشاء بطاقة جديدة.',
+			'carteMembre.partage.titre' => 'الصورة المعدّة للمشاركة',
+			'carteMembre.partage.adulte' => 'الاسم والدور ورقم التسجيل، من دون رمز التحقق.',
+			'carteMembre.partage.mineur' => 'الاسم الأول فقط: لا صورة ولا اسم عائلة ولا رقم تسجيل ولا رمز.',
+			'carteMembre.partage.carre' => 'مربّعة',
+			'carteMembre.partage.vertical' => 'عمودية',
+			'carteMembre.partage.texte' => 'عضو في أكاديمية الرواية',
+			'carteMembre.apercu.recto' => ({required Object dePrenom}) => 'وجه بطاقة ⁨${dePrenom}⁩',
+			'carteMembre.apercu.verso' => 'ظهر البطاقة: الرمز الذي يُمسح',
+			'carteMembre.apercu.image' => ({required Object dePrenom}) => 'صورة ⁨${dePrenom}⁩ المعدّة للمشاركة',
+			'carteMembre.fait.creee' => 'أُنشئت البطاقة.',
+			'carteMembre.fait.annulee' => 'أُلغيت البطاقة.',
+			'carteMembre.fait.telechargee' => 'نُزّلت البطاقة.',
+			'carteMembre.fait.impression' => 'فُتحت نافذة الطباعة. أبقوا على المقاس الحقيقي (100%).',
+			'carteMembre.fait.partagee' => 'تمت مشاركة الصورة.',
+			'carteMembre.fait.enregistree' => 'حُفظت الصورة.',
+			'carteMembre.echec.acces' => 'هذه البطاقة ليست لكم: لم تُنشأ.',
+			'carteMembre.echec.pasMembre' => 'لم تُنشأ البطاقة: التسجيل لم يُقبل بعد أو انتهى.',
+			'carteMembre.echec.tropDeCartes' => 'أُنشئت بطاقات كثيرة خلال ساعة. حاولوا مجددًا بعد ساعة.',
+			'carteMembre.echec.panne' => 'لم يؤكّد الخادم البطاقة. حاولوا مجددًا.',
+			'carteMembre.echec.rendu' => 'تعذّر رسم البطاقة. أعيدوا تحميل الصفحة ثم حاولوا مجددًا.',
+			'carteMembre.echec.impression' => 'لم يفتح المتصفح نافذة الطباعة. نزّلوا البطاقة ثم اطبعوها.',
+			'carteMembre.echec.telechargement' => 'لم تُنزّل البطاقة. حاولوا مجددًا.',
+			'carteMembre.echec.partage' => 'لم تتم المشاركة. احفظوا الصورة ثم أرسلوها.',
+			'carteMembre.carte.roles.eleve' => 'طالب',
+			'carteMembre.carte.roles.eleveFille' => 'طالبة',
+			'carteMembre.carte.roles.tuteur' => 'ولي أمر',
+			'carteMembre.carte.roles.tutrice' => 'ولية أمر',
+			'carteMembre.carte.roles.enseignant' => 'معلّم',
+			'carteMembre.carte.roles.enseignante' => 'معلّمة',
+			'carteMembre.carte.roles.equipe' => 'الفريق',
+			'carteMembre.carte.roles.comptable' => 'محاسب',
+			'carteMembre.carte.roles.comptableFemme' => 'محاسبة',
+			'carteMembre.carte.roles.controleur' => 'مراقب',
+			'carteMembre.carte.roles.controleuse' => 'مراقبة',
+			'carteMembre.carte.roles.direction' => 'الإدارة',
+			'carteMembre.carte.matricule' => 'رقم التسجيل',
+			'carteMembre.carte.verifier' => 'تحقّقوا من هذه البطاقة',
+			'carteMembre.carte.scanner' => 'امسحوا الرمز، أو اكتبوه في',
+			'carteMembre.carte.depuis' => 'عضو منذ',
+			'carteMembre.carte.jusquAu' => 'صالحة حتى',
+			'carteMembre.carte.mois' => ({required Object mois, required Object annee}) => '⁨${mois}⁩ ⁨${annee}⁩',
+			'carteMembre.carte.date' => ({required Object jour, required Object mois, required Object annee}) => '⁨${jour}⁩ ⁨${mois}⁩ ⁨${annee}⁩',
+			'carteMembre.carte.membre' => 'عضو في أكاديمية الرواية',
+			'carteMembre.feuille.titre' => 'بطاقة عضوية للقصّ',
+			'carteMembre.feuille.decouper' => 'قصّوا على امتداد العلامات.',
+			'carteMembre.feuille.plier' => 'اطووا من الوسط، والرسم إلى الخارج.',
+			'carteMembre.feuille.coller' => 'ألصقوا الوجهين.',
+			'carteMembre.feuille.regle' => 'طول هذا الخط 5 سم. وإلا فاطبعوا بنسبة 100%.',
 			'paieExamen.enseignant.contester' => 'أعترض على راتب هذه الحصة',
 			'paieExamen.enseignant.jusquAu' => ({required Object date}) => 'يمكنك الاعتراض على راتب هذه الحصة حتى ⁨${date}⁩.',
 			'paieExamen.enseignant.contestee' => ({required Object date}) => 'اعترضت على راتب هذه الحصة بتاريخ ⁨${date}⁩. تراجع الإدارة أوقات دخولك وخروجك كما قاستها القاعة، ثم تقرّر.',

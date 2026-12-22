@@ -43,6 +43,8 @@ tarifs_mod = _load_module("bloc_tarifs")
 porte_mod = _load_module("scene_porte")
 # Avis publies lus dans la base au build (public.avis_publics), repli sur content/avis.json.
 avis_mod = _load_module("bloc_avis")
+# La page « Verifier un document » de chaque langue, legere et autonome.
+verifier_mod = _load_module("page_verifier")
 # Langues du site (K-41) : une adresse par langue, pages statiques, aucun script de traduction (fiche SITE-LANGUES).
 langues_mod = _load_module("langues")
 # Contexte de la page en cours de rendu : sa langue, et les langues presentes dans cette construction.
@@ -1623,7 +1625,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
     selecteur_pied = langues_mod.selecteur(_LANGUE["code"], route, _LANGUE["disponibles"], en_pied=True)
     nom_langue = langues_mod.NOMS[_LANGUE["code"]]
     contact = anchor("Nous contacter", "/fr/contact", current=route == "/fr/contact")
-    footer_links = f'<li class="pied-contact pied-contact--bureau">{contact}</li>' + "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in FOOTER if href.startswith('/fr/legal/') or href in ('/fr/protection-des-enfants', '/fr/accessibilite'))
+    footer_links = f'<li class="pied-contact pied-contact--bureau">{contact}</li>' + "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in FOOTER if href.startswith('/fr/legal/') or href in ('/fr/protection-des-enfants', '/fr/accessibilite')) + f'<li>{anchor(verifier_mod.LIBELLE, verifier_mod.ROUTE)}</li>'
     discovery_links = "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in (*NAV[:4], ('Comment ça marche', '/fr/comment-ca-marche'), ('L’académie', '/fr/academie'), ('Avis', '/fr/avis'), ('Aide', '/fr/aide'), ('Recrutement', '/fr/recrutement')))
     # Directeur, 23/10/2026 : les quatre adresses quittent le pied de page ; elles restent sur la page Contact (et les
     # mentions legales), que ce lien rend accessible depuis chaque page : dans « Decouvrir » sous 1100 px, en tete des
@@ -1962,6 +1964,10 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
     )
     (output / "fr" / "courriels").mkdir(parents=True, exist_ok=True)
     (output / "fr" / "courriels" / "desinscription.html").write_text(page_desinscription(direction), encoding="utf-8")
+    for langue in disponibles:
+        (output / langue).mkdir(parents=True, exist_ok=True)
+        (output / langue / "verifier.html").write_text(
+            verifier_mod.page(langue, disponibles, verifier_mod.source_verification(_AVIS_SOURCE["v"]), ASSETS), encoding="utf-8")
     multi = len(disponibles) > 1
     if multi:
         (output / "langue.html").write_text(page_choix_langue(disponibles, pages_par_langue, origin, allow_indexing, direction), encoding="utf-8")
@@ -1978,6 +1984,7 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
         for langue in disponibles for route in sorted(pages_par_langue[langue])
     ] + [{"source": f"/{langue}/", "destination": f"/{langue}/index.html"} for langue in disponibles] + [
          {"source": ROUTE_DESINSCRIPTION, "destination": "/fr/courriels/desinscription.html"},
+         *({"source": f"/{langue}/verifier", "destination": verifier_mod.adresse(langue)} for langue in disponibles),
          *([{"source": ROUTE_CHOIX_LANGUE, "destination": "/langue.html"},
             ] if multi else []), fallback]
     config["redirects"] = aiguillage_domaine(tuple(disponibles))

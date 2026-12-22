@@ -53,6 +53,7 @@ import '../admin_equipe/feuilles_equipe.dart'
     show FeuilleAMotif, FeuilleMissionPersonne, GesteAMotif;
 import '../admin_equipe/libelles_equipe.dart'
     show libelleCoteEquipe, phraseDuree, phrasePerimetre;
+import '../carte_membre/ligne_carte_membre.dart';
 import 'equipe_direction_page.dart' show EquipeDirectionPage;
 import 'feuilles_equipe_direction.dart';
 import 'libelles_equipe_direction.dart';
@@ -462,6 +463,12 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
           EmptyState(message: r.historique.aucune, icone: AppIcons.dossiers)
         else
           _historique(c.historique),
+        LienCarteMembre(
+          personneId: widget.profilId,
+          onPress: () => context.push(
+            RoutesGestionEleves.carteMembrePour(widget.profilId),
+          ),
+        ),
       ],
     );
   }

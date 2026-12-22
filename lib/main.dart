@@ -168,6 +168,8 @@ import 'core/config/ecran_configuration_absente.dart';
 import 'core/config/env.dart';
 import 'core/controle/port_tirage_controle.dart';
 import 'core/controle/port_tirage_controle_supabase.dart';
+import 'core/documents/carte_membre.dart';
+import 'core/documents/carte_membre_supabase.dart';
 import 'core/dossier/port_acces_pieces_kyc.dart';
 import 'core/dossier/port_acces_pieces_kyc_supabase.dart';
 import 'core/dossier/service_validation.dart';
@@ -852,6 +854,9 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portMatriculeProvider.overrideWithValue(
     MatriculeSupabase(Supabase.instance.client),
+  ),
+  portCarteMembreProvider.overrideWithValue(
+    CarteMembreSupabase(Supabase.instance.client),
   ),
   // CAND-06 : le genre du titulaire, lu sur son profil pour choisir la variante
   // de la carte a partager (directeur, 22/10/2026). Jamais devine.

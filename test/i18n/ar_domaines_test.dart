@@ -27,6 +27,8 @@ const Map<String, int> _domaines = <String, int>{
   // versement (P7 du guide) et l'historique des seances.
   'pointSeance': 50,
   'historiqueSeances': 15,
+  // DOCUMENTS (22/12/2026) : la carte de membre.
+  'carteMembre': 60,
   // HORLOGE-ET-LIEU, partie B (H5) : la ville de chacun.
   'lieu': 30,
   'tc': 450,
@@ -266,6 +268,13 @@ Map<String, String> _domaine(String langue, String domaine) => _aplatir(
 
 /// Les textes gardes en latin (marque, format de fichier).
 const Set<String> _latins = <String>{
+  // Le nom de chaque langue, dans sa langue (carte de membre).
+  'carteMembre.langues.fr',
+  'carteMembre.langues.en',
+  'carteMembre.langues.ar',
+  // Des dates faites de leurs seuls parametres.
+  'carteMembre.carte.mois',
+  'carteMembre.carte.date',
   // ONBOARDING-PRAXIS (maquette du 22/11/2026) : le nom de chaque langue
   // d'Europe, ecrit dans cette langue, suivi de son nom arabe.
   'onboarding.langues.francais',

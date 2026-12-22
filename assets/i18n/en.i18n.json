@@ -23111,6 +23111,126 @@
       "mention": "REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644"
     }
   },
+  "carteMembre": {
+    "ligne": "My membership card",
+    "ligneDetail": "View it, print it, share it",
+    "lignePersonne": "Membership card",
+    "lignePersonneDetail": "View it, print it, download it",
+    "titre": "My membership card",
+    "titrePersonne": "{dePrenom}'s card",
+    "titreRepli": "Membership card",
+    "sansDonnees": "The card could not be loaded",
+    "aucune": {
+      "titre": "No card yet",
+      "phrase": "A membership card can be created once the enrolment is accepted and the account is active.",
+      "retour": "Go back"
+    },
+    "espaces": {
+      "eleve": "Student",
+      "tuteur": "Guardian",
+      "enseignant": "Teacher",
+      "equipe": "Team",
+      "direction": "Management"
+    },
+    "etat": {
+      "creee": "Created on {creee}. Valid until {fin}.",
+      "aRefaire": "The name or role has changed since this card was made. Remake it so that it tells the truth.",
+      "pasCreee": "Your card has not been created yet. Here is a preview.",
+      "pasCreeePersonne": "{dePrenom}'s card has not been created yet. Here is a preview.",
+      "pasCreeeEnfant": "Your card has not been created yet. Your guardian can create it from their account."
+    },
+    "choix": {
+      "langue": "Card language",
+      "photo": "Include the photo",
+      "photoDetail": "Without a photo, the academy's door takes its place.",
+      "sansPhoto": "No photo on this profile: the academy's door takes its place."
+    },
+    "langues": {
+      "fr": "Français",
+      "en": "English",
+      "ar": "العربية"
+    },
+    "actions": {
+      "creer": "Create the card",
+      "telecharger": "Download",
+      "imprimer": "Print",
+      "partager": "Share",
+      "enregistrer": "Save the image",
+      "refaire": "Remake the card",
+      "annuler": "Cancel the card"
+    },
+    "papier": "The PDF is exactly the size of a bank card, front and back. Printing gives an A4 sheet to cut out and fold.",
+    "refaire": {
+      "titre": "Remake the card",
+      "consequence": "The old card will no longer be valid: anyone who scans it will read that it has been replaced."
+    },
+    "annuler": {
+      "titre": "Cancel this card?",
+      "consequence": "Anyone who scans it will read that it is cancelled. A cancelled card does not come back; a new one can be created."
+    },
+    "partage": {
+      "titre": "The image to share",
+      "adulte": "The name, the role and the member ID, without the verification code.",
+      "mineur": "The first name only: no photo, no surname, no member ID, no code.",
+      "carre": "Square",
+      "vertical": "Vertical",
+      "texte": "Member of Rewayah Academy"
+    },
+    "apercu": {
+      "recto": "Front of {dePrenom}'s card",
+      "verso": "Back of the card: the code to scan",
+      "image": "{dePrenom}'s image to share"
+    },
+    "fait": {
+      "creee": "Card created.",
+      "annulee": "Card cancelled.",
+      "telechargee": "Card downloaded.",
+      "impression": "The print window is open. Keep the actual size (100%).",
+      "partagee": "Image shared.",
+      "enregistree": "Image saved."
+    },
+    "echec": {
+      "acces": "This card is not yours: it was not created.",
+      "pasMembre": "The card was not created: the enrolment is not accepted, or it has ended.",
+      "tropDeCartes": "Too many cards created within the hour. Try again in an hour.",
+      "panne": "The server did not confirm the card. Try again.",
+      "rendu": "The card could not be drawn. Reload the page, then try again.",
+      "impression": "The browser did not open printing. Download the card, then print it.",
+      "telechargement": "The card was not downloaded. Try again.",
+      "partage": "Sharing did not go through. Save the image, then send it."
+    },
+    "carte": {
+      "roles": {
+        "eleve": "Student",
+        "eleveFille": "Student",
+        "tuteur": "Guardian",
+        "tutrice": "Guardian",
+        "enseignant": "Teacher",
+        "enseignante": "Teacher",
+        "equipe": "Team",
+        "comptable": "Accountant",
+        "comptableFemme": "Accountant",
+        "controleur": "Reviewer",
+        "controleuse": "Reviewer",
+        "direction": "Management"
+      },
+      "matricule": "Member ID",
+      "verifier": "Verify this card",
+      "scanner": "Scan the code, or type it at",
+      "depuis": "Member since",
+      "jusquAu": "Valid until",
+      "mois": "{mois} {annee}",
+      "date": "{jour} {mois} {annee}",
+      "membre": "Member of Rewayah Academy"
+    },
+    "feuille": {
+      "titre": "Membership card to cut out",
+      "decouper": "Cut along the marks.",
+      "plier": "Fold in the middle, design facing out.",
+      "coller": "Glue the two sides together.",
+      "regle": "This line measures 5 cm. If not, print at 100%."
+    }
+  },
   "paieExamen": {
     "enseignant": {
       "contester": "I dispute the pay for this session",
