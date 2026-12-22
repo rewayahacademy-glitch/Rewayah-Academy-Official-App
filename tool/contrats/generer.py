@@ -2,7 +2,8 @@
 """Les textes des contrats, une seule source : docs/current/CONTRATS-1222/modeles/.
 
 Deux sorties, jamais ecrites a la main :
-  - la migration qui pose les modeles en base (le serveur remplit les jetons au moment de la signature) ;
+  - les migrations qui posent les modeles en base (le serveur remplit les jetons au moment de la signature), en
+    morceaux courts qui se verifient seuls : un morceau mal recopie n'installe rien ;
   - les versions lisibles, avec les valeurs du jour, dans docs/current/CONTRATS-1222/.
 
   python3 tool/contrats/generer.py             ecrit les deux
@@ -10,15 +11,22 @@ Deux sorties, jamais ecrites a la main :
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
 DOSSIER = RACINE / "docs/current/CONTRATS-1222"
 MODELES = DOSSIER / "modeles"
-MIGRATION = RACINE / "supabase/migrations/20261225110000_contrats_textes.sql"
+MIGRATIONS = RACINE / "supabase/migrations"
+MORCEAU = "2026122511{n:02d}00_contrats_textes_{n}.sql"
+TAILLE_MAX = 30_000
+# Un caractere invisible se perd quand on recopie un fichier : il s'ecrit par un signe absent des textes, et la
+# migration le retablit.
+SIGNES = {"\u2068": "<", "\u2069": ">", "\u00a0": "\u00a4", "\u202f": "\u00a6"}
 VERSION = "2026-12-22"
 LANGUES = ("fr", "en", "ar")
 JETON = re.compile(r"\{([a-z_0-9]+)\}")
@@ -164,50 +172,149 @@ def controler() -> None:
             remplir(lire(nom, l) + "".join(p["titre"] + p["texte"] for p in points(nom, l)), valeurs(l))
 
 
-def migration() -> str:
-    lignes = []
-    for nom, sorte in SORTES.items():
-        for l in LANGUES:
-            pts = json.dumps(points(nom, l), ensure_ascii=False)
-            lignes.append(f"  ('{sorte}', '{VERSION}', '{l}', $texte${lire(nom, l)}$texte$,\n   $points${pts}$points$::jsonb)")
-    return ENTETE + ",\n".join(lignes) + ";\n" + PIED
+def empreinte(texte: str) -> str:
+    return hashlib.sha256(texte.encode("utf-8")).hexdigest()
 
 
-ENTETE = f"""-- Les textes des contrats, version {VERSION} : contrat de l'enseignant, contrat de la famille, et les annexes nouvelles.
+def a_plat(nom: str, langue: str) -> str:
+    """Les points en un seul texte : ce que la migration recompose depuis la base pour comparer."""
+    return "\n\n".join(p["titre"] + "\n" + p["texte"] for p in points(nom, langue))
+
+
+def en_clair(texte: str) -> str:
+    for invisible, signe in SIGNES.items():
+        assert signe not in texte, f"le signe {signe} est dans un texte : en choisir un autre"
+        texte = texte.replace(invisible, signe)
+    reste = {hex(ord(c)) for c in texte if c != "\n" and unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") or c != " " and
+             unicodedata.category(c) == "Zs"}
+    assert not reste, f"caracteres invisibles sans signe : {sorted(reste)}"
+    return texte
+
+
+def valeur(nom: str, langue: str) -> str:
+    pts = json.dumps(points(nom, langue), ensure_ascii=False)
+    return f"  ('{SORTES[nom]}', '{langue}', $texte${en_clair(lire(nom, langue))}$texte$,\n   $points${en_clair(pts)}$points$)"
+
+
+def decoupage() -> list[list[tuple[str, str]]]:
+    """Les plus longs d'abord, chacun dans le premier morceau ou il tient."""
+    def taille(t: tuple[str, str]) -> int:
+        return len(valeur(*t).encode("utf-8")) + 220
+
+    morceaux: list[list[tuple[str, str]]] = []
+    for t in sorted(((nom, l) for nom in SORTES for l in LANGUES), key=taille, reverse=True):
+        for m in morceaux:
+            if sum(map(taille, m)) + taille(t) <= TAILLE_MAX - 4_500:
+                m.append(t)
+                break
+        else:
+            morceaux.append([t])
+    return morceaux
+
+
+def migrations() -> dict[Path, str]:
+    morceaux = decoupage()
+    sortie = {}
+    for n, m in enumerate(morceaux, 1):
+        texte = morceau(n, len(morceaux), m)
+        taille = len(texte.encode("utf-8"))
+        assert taille <= TAILLE_MAX, f"morceau {n} : {taille} octets"
+        assert "\u00a0" not in texte and not re.search("[\u200b-\u200f\u202a-\u202f\u2060-\u2069\ufeff]", texte)
+        sortie[MIGRATIONS / MORCEAU.format(n=n)] = texte
+    return sortie
+
+
+def morceau(n: int, total: int, textes: list[tuple[str, str]]) -> str:
+    # L'empreinte s'ecrit en deux moities : un nombre de 64 chiffres passerait pour un secret oublie.
+    def coupee(e: str) -> str:
+        return f"'{e[:32]}' || '{e[32:]}'"
+
+    utiles = [(i, c) for i, c in SIGNES.items() if any(c in valeur(*t) for t in textes)]
+
+    def retabli(colonne: str) -> str:
+        for invisible, signe in utiles:
+            colonne = f"pg_catalog.replace({colonne}, '{signe}', U&'\\{ord(invisible):04X}')"
+        return colonne
+
+    cles = ", ".join(f"('{SORTES[nom]}', '{l}')" for nom, l in textes)
+    controle = ",\n".join(
+        f"      ('{SORTES[nom]}', '{l}',\n       {coupee(empreinte(lire(nom, l)))},\n       {coupee(empreinte(a_plat(nom, l)))})"
+        for nom, l in textes)
+    signes = "".join(f"\n-- Le signe {c} y tient la place du caractere invisible U+{ord(i):04X}, retabli par la requete."
+                     for i, c in utiles)
+    return f"""-- Les textes des contrats, version {VERSION}, morceau {n} sur {total}.
 --
--- Fichier genere par tool/contrats/generer.py depuis docs/current/CONTRATS-1222/modeles/ : corriger la-bas.
+-- Fichier genere par tool/contrats/generer.py depuis docs/current/CONTRATS-1222/modeles/ : corriger la-bas.{signes}
 -- Un nombre n'est jamais ecrit ici : les jetons entre accolades sont remplis par le serveur, depuis les reglages, au
--- moment ou la personne lit, puis figes dans l'exemplaire qu'elle signe.
--- Poser un texte ne demande rien a personne : il devient demande quand la direction le met en vigueur dans l'application.
--- Les textes deja signes ne sont pas touches. Aucun mot d'effacement.
+-- moment ou la personne lit. Le dernier bloc compare l'empreinte de chaque texte : mal recopie, rien n'est installe.
 
 DO $preflight$
 BEGIN
   IF pg_catalog.to_regclass('private.contrats_modeles') IS NULL THEN
     RAISE EXCEPTION 'contrats : 20261225100000 doit etre installee avant, rien n''est installe';
   END IF;
-  IF EXISTS (SELECT 1 FROM private.contrats_modeles m WHERE m.version = '{VERSION}') THEN
-    RAISE EXCEPTION 'contrats : cette version est deja la, rien n''est installe';
+  IF EXISTS (SELECT 1 FROM private.contrats_modeles m WHERE m.version = '{VERSION}'
+               AND (m.sorte, m.langue) IN ({cles})) THEN
+    RAISE EXCEPTION 'contrats : ces textes sont deja la, rien n''est installe';
   END IF;
 END
 $preflight$;
 
-INSERT INTO private.contrats_modeles (sorte, version, langue, corps, points) VALUES
-"""
-PIED = f"""
+INSERT INTO private.contrats_modeles (sorte, version, langue, corps, points)
+SELECT v.sorte, '{VERSION}', v.langue,
+       {retabli("v.corps")},
+       {retabli("v.points")}::jsonb
+  FROM (VALUES
+""" + ",\n".join(valeur(*t) for t in textes) + f"""
+) AS v(sorte, langue, corps, points);
+
+DO $controle$
+DECLARE
+  v_faux text;
+BEGIN
+  SELECT pg_catalog.string_agg(a.sorte || ' ' || a.langue, ', ') INTO v_faux
+    FROM (VALUES
+{controle}
+    ) AS a(sorte, langue, corps, points)
+    LEFT JOIN private.contrats_modeles m ON m.sorte = a.sorte AND m.langue = a.langue AND m.version = '{VERSION}'
+   WHERE pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(m.corps, 'UTF8')), 'hex') IS DISTINCT FROM a.corps
+      OR pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(coalesce(
+           (SELECT pg_catalog.string_agg((p.v ->> 'titre') || E'\\n' || (p.v ->> 'texte'), E'\\n\\n' ORDER BY p.n)
+              FROM pg_catalog.jsonb_array_elements(m.points) WITH ORDINALITY AS p(v, n)), ''), 'UTF8')), 'hex')
+         IS DISTINCT FROM a.points;
+  IF v_faux IS NOT NULL THEN
+    RAISE EXCEPTION 'contrats : texte mal recopie (%), rien n''est installe', v_faux;
+  END IF;
+END
+$controle$;
+""" + (FIN if n == total else "")
+
+
+FIN = f"""
+-- Les versions ne se posent qu'avec tous leurs textes. Les poser ne demande rien a personne : une version devient
+-- demandee quand la direction la met en vigueur dans l'application.
+DO $complet$
+DECLARE
+  v_manque text;
+BEGIN
+  SELECT pg_catalog.string_agg(s.sorte || ' ' || l.langue, ', ') INTO v_manque
+    FROM pg_catalog.unnest(ARRAY[{", ".join(f"'{x}'" for x in SORTES.values())}]) AS s(sorte)
+    CROSS JOIN pg_catalog.unnest(ARRAY['fr', 'en', 'ar']) AS l(langue)
+   WHERE NOT EXISTS (SELECT 1 FROM private.contrats_modeles m
+                      WHERE m.sorte = s.sorte AND m.langue = l.langue AND m.version = '{VERSION}');
+  IF v_manque IS NOT NULL THEN
+    RAISE EXCEPTION 'contrats : il manque des textes (%), rien n''est installe', v_manque;
+  END IF;
+END
+$complet$;
+
 INSERT INTO private.contrats_versions (sorte, version, version_cadre) VALUES
   ('teacher_service_contract', '{VERSION}',
    (SELECT r.version FROM public.contract_required_versions r WHERE r.contract_kind = 'teacher_religious_framework')),
   ('family_service_contract', '{VERSION}', NULL);
 
 DO $postflight$
-DECLARE
-  v_n integer;
 BEGIN
-  SELECT count(*) INTO v_n FROM private.contrats_modeles m WHERE m.version = '{VERSION}';
-  IF v_n <> {len(SORTES) * len(LANGUES)} THEN
-    RAISE EXCEPTION 'contrats : % textes poses au lieu de {len(SORTES) * len(LANGUES)}', v_n;
-  END IF;
   IF EXISTS (SELECT 1 FROM private.contrats_versions v WHERE v.en_vigueur_le IS NOT NULL) THEN
     RAISE EXCEPTION 'contrats : aucune version ne doit etre en vigueur a l''installation';
   END IF;
@@ -225,7 +332,7 @@ def lisible(nom: str, langue: str) -> str:
     sortie = [f"# {TITRES[nom][LANGUES.index(langue)]}", f"*{note}*"]
     pts = points(nom, langue)
     if pts:
-        sortie.append({"fr": "## L'essentiel", "en": "## The essentials", "ar": "## الخلاصة"}[langue])
+        sortie.append({"fr": "## Les points importants", "en": "## The main points", "ar": "## أهم النقاط"}[langue])
         sortie.append("\n".join(f"- **{remplir(p['titre'], v)}** : {remplir(p['texte'], v)}" for p in pts))
         sortie.append({"fr": "## Le texte entier", "en": "## The full text", "ar": "## النص الكامل"}[langue])
     for bloc in remplir(lire(nom, langue), v).split("\n\n"):
@@ -250,8 +357,7 @@ def lisible(nom: str, langue: str) -> str:
 
 def sorties() -> dict[Path, str]:
     s = {DOSSIER / f"{SORTIES[nom]}-{l}.md": lisible(nom, l) for nom in SORTES for l in LANGUES}
-    s[MIGRATION] = migration()
-    return s
+    return s | migrations()
 
 
 def main() -> int:

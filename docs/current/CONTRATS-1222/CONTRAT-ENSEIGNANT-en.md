@@ -2,7 +2,7 @@
 
 *Version 2026-12-22, ready but not yet in force. The figures are those of the settings on 22/12/2026.*
 
-## The essentials
+## The main points
 
 - **You are independent** : You choose the hours you offer and you may say no to a class. Your taxes, your social contributions and your right to work in your country remain your responsibility.
 - **You are paid per student** : 45% of the price for a child, that is $1.90 per hour. 47% for an adult, that is $1.57 per hour. An absent student counts for 50% if their month is paid.

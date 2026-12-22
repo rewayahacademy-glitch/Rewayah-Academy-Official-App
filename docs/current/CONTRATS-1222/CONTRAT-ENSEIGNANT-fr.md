@@ -2,7 +2,7 @@
 
 *Version 2026-12-22, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
 
-## L'essentiel
+## Les points importants
 
 - **Vous êtes indépendant** : Vous choisissez les heures que vous proposez et vous pouvez dire non à une classe. Vos impôts, vos cotisations et votre droit de travailler dans votre pays restent à votre charge.
 - **Vous êtes payé par élève** : 45 % du prix pour un enfant, soit 1,90 $ par heure. 47 % pour un adulte, soit 1,57 $ par heure. Un élève absent compte pour 50 % si son mois est payé.

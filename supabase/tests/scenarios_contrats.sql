@@ -1,4 +1,4 @@
--- CONTRATS (migrations 20261225100000 et 20261225110000) : 1. droits ; 2. posé, rien n'est demandé ; 3. la direction met en
+-- CONTRATS (migrations 20261225100000 et 20261225110100 à 110600) : 1. droits ; 2. posé, rien n'est demandé ; 3. la direction met en
 -- vigueur ; 4. lire dans trois langues, chaque nombre vient d'un réglage ; 5. signer ce qui a été lu ; 6. l'exemplaire ;
 -- 7. un réglage ou une version suivante ne change pas le signé ; 8. la famille ; 9. les papiers ; 10. le compte effacé.
 -- Données fictives. Tout est annulé à la fin.

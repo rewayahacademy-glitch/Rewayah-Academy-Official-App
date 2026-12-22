@@ -2,7 +2,7 @@
 
 *Version 2026-12-22, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
 
-## L'essentiel
+## Les points importants
 
 - **Vous payez mois par mois** : 55 $ par mois pour un enfant, 65 $ pour un adulte. Rien n'est prélevé automatiquement.
 - **14 jours pour changer d'avis** : Après votre premier paiement, vous pouvez annuler sans raison. Nous vous rendons ce que vous avez payé, moins les séances déjà suivies.

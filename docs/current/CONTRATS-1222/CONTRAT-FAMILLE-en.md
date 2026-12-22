@@ -2,7 +2,7 @@
 
 *Version 2026-12-22, ready but not yet in force. The figures are those of the settings on 22/12/2026.*
 
-## The essentials
+## The main points
 
 - **You pay month by month** : $55 per month for a child, $65 for an adult. Nothing is charged automatically.
 - **14 days to change your mind** : After your first payment, you may cancel without a reason. We give back what you paid, less the sessions already attended.
