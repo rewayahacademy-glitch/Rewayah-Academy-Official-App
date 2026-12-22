@@ -3,6 +3,14 @@
 Statuts permis : `pas commencé`, `en cours` (agent, branche), `PR ouverte` (numéro),
 `dans main` (numéro), `prouvé par le directeur` (date). Aucun autre mot. Mis à jour le 16/11/2026, 19 h UTC.
 
+## Le Studio (directeur, 22/12/2026)
+
+Une personne qui porte une mission arrive au Studio (`/admin/studio`), plus sur la liste entière des candidatures, qui
+reste ouverte par « Voir tout le dossier ». La direction confie et suit depuis Équipe, « Le Studio »
+(`/admin/equipe/studio`). Décisions : trois réponses au plus, jamais « refuser » ; les dossiers déjà acceptés n'entrent
+dans « À faire » que si la direction en a rendu la personne responsable ; ouvrir une page ne note rien ; une couleur par
+espace. Compte rendu : `docs/current/REGISTRE-LOTS.md`.
+
 ## Vague 0 et vague 1 (ordre du directeur du 16/11)
 
 | Lot | Contenu | Cahier | Statut |

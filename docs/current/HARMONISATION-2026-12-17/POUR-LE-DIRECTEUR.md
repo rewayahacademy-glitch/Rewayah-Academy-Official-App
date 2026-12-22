@@ -36,6 +36,22 @@ heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures 
 - **Un code plus propre** : le code mort et des milliers de commentaires inutiles sont partis, sans changer un seul
   écran.
 
+- **Les notifications disent de nouveau tout** : les dates d'une fermeture, l'heure d'avant et celle d'après un
+  changement, le nom de l'enseignant sorti de la salle, l'invitation dans l'équipe. Ces détails se perdaient.
+
+**Ensuite, le Studio** (vos maquettes confirmées le 22 décembre) :
+
+- Une personne à qui vous confiez une mission arrive sur **une seule chose à faire**, avec trois réponses possibles :
+  accepter, demander une précision, vous laisser décider. Puis « C'est fait », et la suivante.
+- Chez vous, dans **Équipe, Le Studio** : confier une mission en trois choix (à qui, pour quoi, combien), voir où en est
+  chacun, dire « Bien fait » ou « À reprendre » avec la raison, décider des dossiers qu'on vous laisse, ajouter une vidéo
+  ou un lien qui aide.
+- **La couleur change avec l'espace** : violet profond au Studio, violet clair dans l'espace élève d'un adulte qui a
+  aussi une famille ; les autres espaces gardent leurs couleurs.
+- **Corrigé au passage** : une personne invitée ne pouvait rien cocher en demandant une précision ; et elle ne peut plus
+  étudier sa propre candidature.
+- **Pas fait** : le Studio du comptable (il n'y a aujourd'hui aucun comptable actif). Les vidéos sont à ajouter par vous.
+
 **À essayer :** ouvrir vous-même un lien de promotion, puis revenir sur la page des liens : la visite doit s'afficher.
 **Pas encore prouvé :** un reçu, tant qu'aucun vrai paiement n'est passé.
 
