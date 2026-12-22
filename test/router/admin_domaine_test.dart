@@ -84,8 +84,9 @@ void main() {
 
         // Les domaines actifs, puis les Communications (sous Operations) et
         // Le Studio, deux ecrans qu'aucun libelle de domaine ne nomme (COM-F),
-        // puis « Les chiffres de l'academie » (CHIFFRES-ACADEMIE).
-        expect(cibles.length, 13);
+        // les liens de promotion (22/12/2026), puis « Les chiffres de
+        // l'academie » (CHIFFRES-ACADEMIE).
+        expect(cibles.length, 14);
         for (final ({String libelle, String chemin}) cible in cibles) {
           expect(cible.libelle, isNotEmpty);
           expect(cible.chemin, startsWith('/admin'));
