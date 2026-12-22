@@ -212,6 +212,14 @@ List<File> _libAvec(File copie) => <File>[
       f,
 ];
 
+/// Un ecran qui remplit une colonne avec une duree, et le composant [copie].
+/// La garde lit `lib/` entier une seule fois, dans la partie 2 : chaque lecture
+/// coute une minute et demie, et chaque mutation la refaisait.
+List<File> _ecranAvec(File copie) => <File>[
+  File('lib/features/admin_comptes/comptes_page.dart'),
+  copie,
+];
+
 void main() {
   group(
     '1. Mode tableau : libelle parle de la cellule sans ancre au milieu',
@@ -494,14 +502,14 @@ Widget seule(Seance s) => Text(s.duree);
         .readAsStringSync();
 
     /// Une copie de data_collection.dart ou [avant] est remplace par
-    /// [apres] ; la garde lancee sur lib/ avec cette copie.
+    /// [apres] ; la garde lancee sur un ecran avec cette copie.
     List<AncreGlissee> garde(String avant, String apres) {
       expect(source, contains(avant));
       final Directory dossier = Directory.systemTemp.createTempSync('dc5b');
       addTearDown(() => dossier.deleteSync(recursive: true));
       final File fautif = File('${dossier.path}/data_collection.dart')
         ..writeAsStringSync(source.replaceFirst(avant, apres));
-      return ancresGlissees(_libAvec(fautif))
+      return ancresGlissees(_ecranAvec(fautif))
           .where((AncreGlissee a) => a.fichier == fautif.path)
           .toList();
     }
@@ -655,7 +663,7 @@ String ailleurs(int l) {
       addTearDown(() => dossier.deleteSync(recursive: true));
       final File fautif = File('${dossier.path}/data_collection.dart')
         ..writeAsStringSync(source.replaceFirst(_libelleCorrige, apres));
-      return ancresGlissees(_libAvec(fautif))
+      return ancresGlissees(_ecranAvec(fautif))
           .where((AncreGlissee a) => a.fichier == fautif.path)
           .toList();
     }

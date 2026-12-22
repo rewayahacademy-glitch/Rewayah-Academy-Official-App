@@ -140,6 +140,9 @@ passée nommément, et une règle archivée qui contredit `docs/current/` est ca
 - **Pousser sur `main` déploie réellement en production** (`.github/workflows/flutter-deploy.yml`,
   secrets Actions présents depuis le 24/09/2026, bilan C0 §1). Toute fusion dans `main` est une
   mise en production. Travailler sur une branche, ne fusionner qu'un lot prouvé.
+- **Les minutes GitHub sont comptées (22/12/2026) : un contrôle entier coûte environ 250 minutes sur les 3 000 du mois.**
+  Une PR s'ouvre en **brouillon** : rien ne se rejoue. Les tests touchés se passent d'abord sur le poste ; la PR devient
+  « prête » une seule fois, à la fin. Pour la base seule : `gh workflow run ci.yml -f portee=base` (20 minutes).
 - **Pour voir une branche « en live », ouvrir une pull request vers `main`** : le même workflow
   déploie un aperçu Vercel (URL unique, `staging`) et l'écrit en commentaire de la PR. Jamais de
   `vercel deploy --prod` à la main depuis un poste.

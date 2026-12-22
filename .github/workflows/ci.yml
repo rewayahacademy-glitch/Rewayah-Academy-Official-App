@@ -5,7 +5,11 @@ on:
   # leur branche `ui/*` n'etaient jamais controlees. GitHub lit ce fichier sur
   # la branche de BASE : il ne sert a une branche `ui/*` qu'une fois present
   # dans cette branche.
+  # Une PR brouillon ne rejoue rien : le controle entier coute environ 250
+  # minutes sur les 3 000 du mois. Il part quand la PR est prete
+  # (« Ready for review »), puis a chaque poussee.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'ccr-1b1bfa0b-m1kvkk', 'ui/**']
     # Une PR qui ne touche que des documents ne rejoue rien (elle coutait une
     # execution entiere). Le dernier motif l'emporte : les documents que les
@@ -42,7 +46,7 @@ jobs:
     name: Migrations applicables (Postgres 17)
     # Le SQL et les fonctions Edge ne sont controles que vers `main` : les
     # branches `ui/*` ne touchent pas `supabase/`.
-    if: (github.event_name != 'pull_request' && inputs.portee != 'web') || github.base_ref == 'main' || github.base_ref == 'ccr-1b1bfa0b-m1kvkk'
+    if: ${{ !github.event.pull_request.draft && ((github.event_name != 'pull_request' && inputs.portee != 'web') || github.base_ref == 'main' || github.base_ref == 'ccr-1b1bfa0b-m1kvkk') }}
     runs-on: ubuntu-latest
     container: postgres:17-alpine
     services:
@@ -1350,7 +1354,7 @@ jobs:
 
   edge-r2:
     name: Fonctions Edge -- stockage R2 (Deno)
-    if: (github.event_name != 'pull_request' && inputs.portee != 'web') || github.base_ref == 'main' || github.base_ref == 'ccr-1b1bfa0b-m1kvkk'
+    if: ${{ !github.event.pull_request.draft && ((github.event_name != 'pull_request' && inputs.portee != 'web') || github.base_ref == 'main' || github.base_ref == 'ccr-1b1bfa0b-m1kvkk') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1434,7 +1438,7 @@ jobs:
   # repartit les tests a l'interieur de chaque fichier, donc chaque lot
   # compilerait les 1 080 fichiers. Meme checkout qu'avant (un test lit git).
   flutter-tests:
-    if: (github.event_name != 'pull_request' && inputs.portee != 'base' && inputs.portee != 'web') || github.base_ref == 'main'
+    if: ${{ !github.event.pull_request.draft && ((github.event_name != 'pull_request' && inputs.portee != 'base' && inputs.portee != 'web') || github.base_ref == 'main') }}
     name: Tests Flutter (lot ${{ matrix.lot }} sur 6)
     runs-on: ubuntu-latest
     strategy:
@@ -1470,7 +1474,7 @@ jobs:
   # moins un fichier de captures. HEAD est le commit de fusion de la PR : son
   # premier parent est la base, d'ou fetch-depth 2.
   captures-r3:
-    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    if: ${{ !github.event.pull_request.draft && github.event_name == 'pull_request' && github.base_ref == 'main' }}
     name: Captures R3 quand lib/ change
     runs-on: ubuntu-latest
     steps:
@@ -1502,7 +1506,7 @@ jobs:
   # protection de branche ; celui-ci echoue a la place. Les captures ne sont
   # exigees que sur une PR : sautees ailleurs (Run workflow), elles passent.
   flutter:
-    if: always() && ((github.event_name != 'pull_request' && inputs.portee != 'base' && inputs.portee != 'web') || github.base_ref == 'main')
+    if: ${{ always() && !github.event.pull_request.draft && ((github.event_name != 'pull_request' && inputs.portee != 'base' && inputs.portee != 'web') || github.base_ref == 'main') }}
     needs: [flutter-tests, flutter-build, captures-r3]
     name: Flutter (web)
     runs-on: ubuntu-latest
@@ -1521,7 +1525,7 @@ jobs:
 
   flutter-build:
     # Les PR backend vers ccr exécutent les migrations/scénarios et Edge; les builds Flutter restent sur les PR main et les lancements manuels.
-    if: (github.event_name != 'pull_request' && inputs.portee != 'base') || github.base_ref == 'main'
+    if: ${{ !github.event.pull_request.draft && ((github.event_name != 'pull_request' && inputs.portee != 'base') || github.base_ref == 'main') }}
     name: Flutter (build ${{ matrix.target }})
     strategy:
       fail-fast: false
