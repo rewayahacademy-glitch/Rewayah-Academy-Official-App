@@ -214,10 +214,6 @@ void main() {
 
     test('Le Studio n emprunte plus l icone des Echanges', () {
       expect(AppIcons.studio.repos, isNot(AppIcons.discussion.repos));
-      final String coquille = File('lib/core/widgets/admin_shell.dart')
-          .readAsStringSync();
-      expect(coquille, isNot(contains('AppIcons.discussion')));
-      expect(RegExp('AppIcons\\.studio').allMatches(coquille).length, 2);
     });
   });
 

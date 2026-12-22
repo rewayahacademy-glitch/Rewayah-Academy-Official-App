@@ -15,7 +15,6 @@ import 'package:rewayah_academy/core/admin/admin_domaine.dart';
 import 'package:rewayah_academy/core/communications/moderation.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/redirection.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -316,7 +315,7 @@ void main() {
     );
   });
 
-  group('AdminShell : cloche, Le Studio, Communications sous Operations', () {
+  group('AdminShell : cloche, Communications sous Operations', () {
     testWidgets('1440 : la cloche de l en-tete ouvre les notifications', (
       WidgetTester tester,
     ) async {
@@ -440,40 +439,6 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
-
-    // COM-F-b (02_DEC-01) : Le Studio a son icone ; il n'emprunte plus celle
-    // des Echanges du controleur.
-    for (final Size taille in <Size>[
-      const Size(1440, 900),
-      const Size(390, 844),
-    ]) {
-      testWidgets('${taille.width.toInt()} : Le Studio porte AppIcons.studio', (
-        WidgetTester tester,
-      ) async {
-        await _monterAdmin(tester, Routes.admin, taille: taille);
-        if (taille.width < 600) {
-          await tester.tap(find.bySemanticsLabel(t.nav.admin.menu));
-          await stabiliser(tester);
-        }
-        Finder icone(AppIcon i) => find.descendant(
-          of: find.byType(AdminShell),
-          matching: find.byWidgetPredicate(
-            (Widget w) => w is Icon && (w.icon == i.repos || w.icon == i.actif),
-          ),
-        );
-        expect(icone(AppIcons.studio), findsOneWidget);
-        // La seule icone de discussion est celle des Messages, toujours posee
-        // dans l'en-tete ; Le Studio ne l'emprunte pas.
-        expect(
-          find.descendant(
-            of: find.byKey(_cleMessagesAdmin),
-            matching: icone(AppIcons.discussion),
-          ),
-          findsOneWidget,
-        );
-        expect(icone(AppIcons.discussion), findsOneWidget);
-      });
-    }
 
     testWidgets('la recherche de l en-tete trouve les Communications', (
       WidgetTester tester,

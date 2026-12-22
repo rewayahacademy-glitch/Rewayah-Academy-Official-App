@@ -614,7 +614,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
               onBackground: Color(0xFFF5F2FA),
             )
           : const AppColorPair(
-              background: Color(0xFFEFEBFC),
+              background: Color(0xFFF0ECFD),
               onBackground: Color(0xFF110E20),
             ),
       surfaceActionDouce: const AppColorPair(
@@ -654,10 +654,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
         onBackground: Color(0xFF25113F),
       ),
       washAccent: const AppColorPair(
-        background: Color(0xFF442F6B),
+        background: Color(0xFF382659),
         onBackground: Color(0xFFEFE4FF),
       ),
       borderHairline: const AppInkColor(Color(0xFF41345C)),
+      inkFaint: const AppInkColor(Color(0xFFA3A6C2)),
       inkAccent: const AppInkColor(Color(0xFFDCCAFD)),
     ),
     TeinteEspace.studio => copyWith(
@@ -686,8 +687,17 @@ class AppPalette extends ThemeExtension<AppPalette> {
         onBackground: Color(0xFF3A1F63),
       ),
       borderHairline: const AppInkColor(Color(0xFFD6CAEA)),
+      // Le fond est plus soutenu : les encres claires descendent d'un cran.
       inkMuted: const AppInkColor(Color(0xFF5D5669)),
+      inkFaint: const AppInkColor(Color(0xFF5D5A72)),
+      inkAlert: const AppInkColor(Color(0xFFB3163A)),
       inkAccent: const AppInkColor(Color(0xFF4E2983)),
+      pointsStatut: AppPointsStatut(
+        succes: const AppIndicatorColor(Color(0xFF178F4E)),
+        attention: const AppIndicatorColor(Color(0xFFA67600)),
+        alerte: pointsStatut.alerte,
+        neutre: const AppIndicatorColor(Color(0xFF7C7B9B)),
+      ),
     ),
   };
 
