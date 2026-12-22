@@ -60,8 +60,16 @@ bash voix/ranger.sh garder sortie             # tout ranger dans le dépôt priv
 1. **Le droit d'abord** : la page qui le dit, son adresse, la date de lecture, dans `REFERENCES-LECONS-VIVANTES.md`. Pas de droit écrit, pas de voix.
 2. La source et l'extrait (début, fin) dans `lecons/lecteur.json`. Couper entre deux paroles, jamais dedans.
 3. `python voix/lecteur.py <dossier des sources> sortie`, puis `sortie` se range dans le dépôt privé.
-4. Pour le Coran : `caler_coran.py` cale chaque mot ; **comparer avec les durées connues des versets avant de s'en servir** (un fichier « sourate 86 » était la
-   sourate 85).
+4. Pour le Coran, chaque mot se cale sur la voix du cheikh, et **on contrôle avant de s'en servir** (un fichier « sourate 86 » était la sourate 85) :
+
+   ```
+   bash voix/coran/prendre.sh <travail> 112                 # la lecture, le texte, les durées connues, les sons entendus, qui parle quand
+   python voix/caler_coran.py <travail> <travail>/texte.json <travail>/cale.json 112
+   python voix/coran/controler.py <travail>                 # quatre contrôles qui ne se connaissent pas
+   ```
+
+   `voix/lecteur.py` attend ce dossier sous `<dossier des sources>/coran`. Un autre lecteur se cale de la même façon : il suffit de poser ses fichiers
+   à la place. S'il n'y a pas d'enfants qui répètent, `caler_coran.py` est à adapter : il cherche chaque phrase deux fois.
 5. Un enseignant l'écoute. Tant que ce n'est pas fait, on le dit.
 
 ## Les règles qui ne se discutent pas

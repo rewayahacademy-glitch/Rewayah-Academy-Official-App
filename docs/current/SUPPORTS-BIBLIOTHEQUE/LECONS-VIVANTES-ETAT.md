@@ -43,7 +43,7 @@ reprend. Une main montre le geste quand il attend. Des portes à allumer disent 
 - **Le droit de s'en servir** est écrit par le site lui-même : `REFERENCES-LECONS-VIVANTES.md`. La source doit toujours être citée.
 - **Chaque mot du Coran s'allume quand le cheikh le dit.** Quand il coupe un long verset et reprend deux ou trois mots, les mots repris se rallument.
   Un mot touché se réentend seul. Calé par `voix/caler_coran.py`, et contrôlé de quatre façons : la hauteur des voix ; les enfants répètent aussi
-  longtemps que lui (631 phrases, rapport de 1,0) ; aucune voix entendue ne reste sans explication ; et les repères de versets publiés par
+  longtemps que lui (632 phrases, rapport de 1,0) ; aucune voix entendue ne reste sans explication ; et les repères de versets publiés par
   mp3quran.net pour cette même lecture (570 versets, deux centièmes de seconde d'écart au milieu ; dans les neuf grands écarts, le site a pris les
   enfants pour le cheikh).
 - **Une page ne se tourne jamais au milieu d'un souffle du cheikh** : à la fin d'un verset, ou là où il s'arrête. Un long verset s'écrit un peu plus
