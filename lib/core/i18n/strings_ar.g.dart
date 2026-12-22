@@ -285,7 +285,7 @@ class _Traductions$commun$ar extends Traductions$commun$fr {
 	@override String get valider => 'تأكيد';
 	@override String get fermer => 'إغلاق';
 	@override String get chargement => 'جارٍ التحميل';
-	@override String get sansReponse => 'لم يصل الرد. تحقّقوا هل حُفظ الأمر قبل إعادة المحاولة.';
+	@override String get sansReponse => 'لم يصل الرد. تحقّقوا هل تمّ الأمر قبل إعادة المحاولة.';
 	@override late final _Traductions$commun$changementNonConfirme$ar changementNonConfirme = _Traductions$commun$changementNonConfirme$ar._(_root);
 	@override String get reussite => 'تمّ.';
 	@override late final _Traductions$commun$demonstration$ar demonstration = _Traductions$commun$demonstration$ar._(_root);
@@ -18341,7 +18341,7 @@ class _Traductions$documentsAttestes$sortes$ar extends Traductions$documentsAtte
 	@override String get contrat => 'عقد المعلم';
 	@override String get cadre => 'الإطار الديني والتربوي';
 	@override String get conduite => 'مدونة سلوك المعلم';
-	@override String get remuneration => 'شروط الأجر';
+	@override String get remuneration => 'شروط الراتب';
 	@override String get tuteur => 'شروط وليّ الأمر';
 	@override String get controle => 'التسجيل الصوتي وزيارة المراقبة';
 }
@@ -40592,7 +40592,7 @@ extension on TraductionsAr {
 			'commun.valider' => 'تأكيد',
 			'commun.fermer' => 'إغلاق',
 			'commun.chargement' => 'جارٍ التحميل',
-			'commun.sansReponse' => 'لم يصل الرد. تحقّقوا هل حُفظ الأمر قبل إعادة المحاولة.',
+			'commun.sansReponse' => 'لم يصل الرد. تحقّقوا هل تمّ الأمر قبل إعادة المحاولة.',
 			'commun.changementNonConfirme.reseau' => 'لم يُؤكَّد التغيير: اتصال هذا الجهاز مقطوع أو بطيء جدًا. عاد كما كان؛ أعد المحاولة عند عودة الاتصال.',
 			'commun.changementNonConfirme.indisponible' => 'لم يُؤكَّد التغيير: لا تستطيع رواية معالجته في الوقت الحالي. عاد كما كان؛ أعد المحاولة بعد بضع دقائق.',
 			'commun.changementNonConfirme.session' => 'لم يُحفظ التغيير: انتهت جلستك. سجّل دخولك من جديد، ثم أعد التغيير.',
@@ -59110,7 +59110,7 @@ extension on TraductionsAr {
 			'documentsAttestes.sortes.contrat' => 'عقد المعلم',
 			'documentsAttestes.sortes.cadre' => 'الإطار الديني والتربوي',
 			'documentsAttestes.sortes.conduite' => 'مدونة سلوك المعلم',
-			'documentsAttestes.sortes.remuneration' => 'شروط الأجر',
+			'documentsAttestes.sortes.remuneration' => 'شروط الراتب',
 			'documentsAttestes.sortes.tuteur' => 'شروط وليّ الأمر',
 			'documentsAttestes.sortes.controle' => 'التسجيل الصوتي وزيارة المراقبة',
 			'documentsAttestes.langue' => 'لغة الوثيقة',

@@ -68,15 +68,18 @@ class _GardeSaisieEtat extends State<GardeSaisie> {
       c.text.trim().isNotEmpty && c.text != _departs[c];
 
   void _relire() {
-    final bool ecrit = _departs.keys.any(_change);
+    // Une feuille qui porte sa propre garde sait si son texte est déjà parti :
+    // celle-ci s'efface, deux gardes poseraient deux questions.
+    final bool ecrit = _departs.keys.any(_change) && _lire().autreGarde == null;
     if (mounted && ecrit != _ecrit) setState(() => _ecrit = ecrit);
   }
 
-  /// Ce que la feuille montre encore : un champ parti de l'écran (envoyé,
-  /// étape suivante) n'est plus à perdre.
-  ({bool texte, bool autreGarde}) _lire() {
+  /// Ce que la feuille montre encore (un champ parti de l'écran, envoyé ou
+  /// étape suivante, n'est plus à perdre) et, si elle porte sa propre garde,
+  /// si celle-ci laisse sortir.
+  ({bool texte, bool? autreGarde}) _lire() {
     bool texte = false;
-    bool autreGarde = false;
+    bool? autreGarde;
     void visiter(Element e) {
       final Widget w = e.widget;
       if (w is EditableText &&
@@ -84,8 +87,8 @@ class _GardeSaisieEtat extends State<GardeSaisie> {
           _change(w.controller)) {
         texte = true;
       }
-      if (w is PopScope && !w.canPop && w.child != widget.child) {
-        autreGarde = true;
+      if (w is PopScope && w.child != widget.child) {
+        autreGarde = (autreGarde ?? true) && w.canPop;
       }
       e.visitChildElements(visiter);
     }
@@ -95,11 +98,11 @@ class _GardeSaisieEtat extends State<GardeSaisie> {
   }
 
   Future<void> _surSortie(bool faite, Object? _) async {
-    if (faite || _demande) return;
-    final ({bool texte, bool autreGarde}) lu = _lire();
-    if (lu.autreGarde) return;
+    if (faite || _demande || !_ecrit) return;
+    final ({bool texte, bool? autreGarde}) lu = _lire();
+    if (lu.autreGarde == false) return;
     final NavigatorState navigateur = Navigator.of(context);
-    if (lu.texte) {
+    if (lu.texte && lu.autreGarde == null) {
       final s = t.formulaire.sortie;
       _demande = true;
       final bool abandon = await ConfirmDestructive.demander(

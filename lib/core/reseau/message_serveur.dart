@@ -17,6 +17,12 @@ String messageServeur(Object erreur) {
     return t.commun.sansReponse;
   }
   final String brut = erreur.toString();
+  const String marque = 'message: ';
+  final int debut = brut.indexOf(marque);
+  if (debut >= 0) {
+    final int fin = brut.indexOf(', code:', debut);
+    return brut.substring(debut + marque.length, fin < 0 ? null : fin);
+  }
   final int deuxPoints = brut.indexOf(': ');
   return deuxPoints >= 0 && deuxPoints + 2 < brut.length
       ? brut.substring(deuxPoints + 2)
