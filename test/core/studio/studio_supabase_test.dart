@@ -15,8 +15,8 @@ void main() {
   setUp(appels.clear);
 
   StudioSupabase port(Object? Function(String) reponse) =>
-      StudioSupabase.avecAppel((String f, Map<String, dynamic> p) async {
-        appels.add((f, p));
+      StudioSupabase.avecAppel((String f, Map<String, dynamic>? p) async {
+        appels.add((f, p ?? const <String, dynamic>{}));
         final Object? r = reponse(f);
         if (r is Exception) throw r;
         return r;
