@@ -41,7 +41,8 @@ INSERT INTO public.contract_texts (contract_kind, version, locale, body, sha256,
    encode(extensions.digest(convert_to(E'Texte d''essai.\nDeuxième ligne.', 'UTF8'), 'sha256'), 'hex'), false);
 INSERT INTO public.contract_acceptances (profile_id, contract_kind, version, accepted_at, signer_name) VALUES
   (pg_temp.u('prof'), 'teacher_nda', 'at-essai', '2026-10-20 08:00:00+00', 'Idris Exemple'),
-  (pg_temp.u('prof'), 'teacher_conduct_code', 'at-sans-texte', '2026-10-21 08:00:00+00', NULL);
+  (pg_temp.u('prof'), 'teacher_conduct_code', 'at-sans-texte', '2026-10-21 08:00:00+00', NULL),
+  (pg_temp.u('prof'), 'teacher_conduct_code', '2026-10-19', '2026-10-19 08:00:00+00', NULL);
 -- La famille est acceptée.
 INSERT INTO public.candidatures (id, type_code, profile_id, genre, nom_complet, etape, issue, source) VALUES
   (pg_temp.u('c'), 'famille', pg_temp.u('mere'), 'female', 'Amina Exemple', 'confirmee', 'en_cours', 'lien_public');
@@ -69,8 +70,9 @@ SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.emettre_certificat_inscr
 
 -- 2. L'exemplaire signé, par la personne.
 SELECT pg_temp.qui(pg_temp.u('prof'));
-SELECT pg_temp.vrai(x -> 'certificat' = 'null'::jsonb AND jsonb_array_length(x -> 'engagements') = 2
-  AND x #> '{engagements,1,langues}' = '["fr"]' AND x #> '{engagements,0,langues}' = '[]', '2. la liste dit ce qui s''imprime')
+SELECT pg_temp.vrai(x -> 'certificat' = 'null'::jsonb AND jsonb_array_length(x -> 'engagements') = 3
+  AND x #> '{engagements,1,langues}' = '["fr"]' AND x #> '{engagements,0,langues}' = '[]'
+  AND x #> '{engagements,2,langues}' = '["ar", "en", "fr"]', '2. la liste dit ce qui s''imprime')
   FROM (SELECT public.documents_personne() AS x) r;
 SELECT pg_temp.vrai((SELECT count(*) FROM public.documents_emis WHERE titulaire_id = pg_temp.u('prof')) = 0, '2. lire n''écrit rien');
 SELECT set_config('t.e', public.emettre_engagement(pg_temp.u('prof'), 'teacher_nda', 'at-essai', 'fr')::text, true);
@@ -84,6 +86,12 @@ SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.emettre_engagement(%L, %
   'teacher_conduct_code', 'at-sans-texte')) = 'P0002'
   AND pg_temp.refus(format('SELECT public.emettre_engagement(%L, %L, %L, %L)', pg_temp.u('prof'), 'teacher_nda', 'at-essai',
   'ar')) = 'P0002', '2. sans le texte signé, aucun exemplaire');
+SELECT pg_temp.vrai(x ->> 'texte' LIKE '%' || E'\n\n9. Si vous refusez ces règles%' AND x #> '{imprime,signataire}' = 'null'::jsonb
+  AND x #>> '{imprime,version}' = '2026-10-19', '2. le code de conduite s''imprime, sans nom écrit')
+  FROM (SELECT public.emettre_engagement(pg_temp.u('prof'), 'teacher_conduct_code', '2026-10-19', 'fr') AS x) r;
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM unnest(ARRAY['private.engagements_textes', 'private.documents_textes']) o,
+  unnest(ARRAY['anon', 'authenticated', 'service_role']) r WHERE has_table_privilege(r, o, 'SELECT')),
+  '2. le texte gardé ne se lit que par les documents');
 
 -- 3. Le certificat.
 SELECT pg_temp.qui(pg_temp.u('adm'));
