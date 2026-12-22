@@ -18,7 +18,8 @@
     "l3:Quatre",
     "l3:dames:1",
     "l3:enseignante"
-   ]
+   ],
+   "femme": true
   },
   {
    "type": "scene",

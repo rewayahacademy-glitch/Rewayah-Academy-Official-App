@@ -139,6 +139,7 @@ const Duel: Vue = ({ t, m, s, a, b }) => {
       {cotes.map((c, i) => {
         const e = ressort(t, inst(m, c.q), REBOND), v = ressort(t, qG, VIF), gagne = i === g, l = 452, h = 610;
         const dy = (1 - e) * 130 + (gagne ? -v * 24 : v * 12), kk = (gagne ? 1 + 0.035 * v : 1 - 0.09 * v) * mix(0.86, 1, e);
+        const ti = c.ar && /\u0651/.test(c.ar) ? 152 : 180;   // une chadda monte haut : le dessin lui laisse la place
         const fond = gagne ? melange(i ? C.lilas : PROFOND, C.blanc, v) : i ? C.lilas : PROFOND, clair = gagne ? i === 1 || v > 0.5 : i === 1;
         return (
           <React.Fragment key={i}>
@@ -146,9 +147,9 @@ const Duel: Vue = ({ t, m, s, a, b }) => {
           <div style={{ position: "absolute", left: c.x - l / 2, top: 985 - h, width: l, height: h, transformOrigin: "50% 100%", transform: `translateY(${dy}px) scale(${kk}) rotate(${gagne ? 0 : v * (i ? 3 : -3)}deg)`, opacity: borne(e * 2) * (gagne ? 1 : 1 - 0.42 * v) }}>
             <div style={{ position: "absolute", inset: 0, borderRadius: `${l / 2}px ${l / 2}px 0 0`, backgroundColor: fond }} />
             {c.f && <Img src={staticFile(`silhouette/${c.f}.svg`)} style={{ position: "absolute", left: l / 2 - 145, top: 70, width: 290, height: 290 }} />}
-            {c.i && <div style={{ position: "absolute", left: l / 2 - (c.ar ? 100 : 122), top: c.ar ? 66 : 92 }}><Icone nom={c.i} taille={c.ar ? 200 : 244} couleur={gagne && v > 0.5 ? C.violet : clair ? C.encre : C.lilas} t={t} /></div>}
-            {c.ar && <div style={{ position: "absolute", left: 0, right: 0, top: c.i ? 262 : 96, height: c.i ? 190 : 270, display: "flex", alignItems: "center", justifyContent: "center", direction: "rtl", fontFamily: c.coran ? P.coran : P.arabe, fontSize: (base(c.ar) < 3 ? 210 : base(c.ar) < 5 ? 158 : 112) * (c.i ? 0.8 : 1), lineHeight: 1.3, color: clair ? C.encre : C.blanc }}>{c.ar}</div>}
-            <div style={{ position: "absolute", left: 28, right: 28, top: c.i && c.ar ? 462 : c.f || c.ar || c.i ? 372 : 226, textAlign: "center", opacity: c.qt ? borne(ressort(t, inst(m, c.qt), VIF) * 2) : 1 }}>
+            {c.i && <div style={{ position: "absolute", left: l / 2 - (c.ar ? ti / 2 : 122), top: c.ar ? 54 : 92 }}><Icone nom={c.i} taille={c.ar ? ti : 244} couleur={gagne && v > 0.5 ? C.violet : clair ? C.encre : C.lilas} t={t} /></div>}
+            {c.ar && <div style={{ position: "absolute", left: 0, right: 0, top: c.i ? 270 : 96, height: c.i ? 190 : 270, display: "flex", alignItems: "center", justifyContent: "center", direction: "rtl", fontFamily: c.coran ? P.coran : P.arabe, fontSize: (base(c.ar) < 3 ? 210 : base(c.ar) < 5 ? 158 : 112) * (c.i ? 0.8 : 1), lineHeight: 1.3, color: clair ? C.encre : C.blanc }}>{c.ar}</div>}
+            <div style={{ position: "absolute", left: 28, right: 28, top: c.i && c.ar ? 468 : c.f || c.ar || c.i ? 372 : 226, textAlign: "center", opacity: c.qt ? borne(ressort(t, inst(m, c.qt), VIF) * 2) : 1 }}>
               <div style={titre(tient(c.t.split(" ").reduce((x, y) => (y.length > x.length ? y : x), ""), 380, c.t.length > 22 ? 48 : 62, 0.56), clair ? C.encre : C.blanc)}>{c.t}</div>
               {c.s && <div style={{ ...petit(31, clair ? rgba(C.encre, 0.72) : rgba(C.blanc, 0.84)), marginTop: 16 }}>{c.s}</div>}
             </div>
@@ -194,7 +195,7 @@ const Lettre: Vue = ({ t, m, s, a, b }) => {
     <Sortie t={t} b={b}>
       <div style={{ position: "absolute", left: 200, top: 290, width: 680, height: 500, borderRadius: 72, backgroundColor: C.blanc, opacity: borne(e0 * 2), transform: `translateY(${(1 - e0) * 90}px) scale(${mix(0.88, 1, e0)})`, overflow: "hidden" }}>
         {et.map((y, j) => (Math.abs(j - i) > 1 ? null : (
-          <div key={j} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", direction: "rtl", fontFamily: y.coran ? P.coran : P.arabe, fontSize: j === i ? taille : 200, lineHeight: 1.3, color: C.encre, opacity: j === i ? borne(e * 1.6) : j < i ? 1 - borne(e * 3) : 0, transform: j === i ? `scale(${mix(0.8, 1, e)})` : `scale(${1 + e * 0.25})`, paddingBottom: base(y.ar) <= 2 && /[جحخعغ]$/.test(y.ar) ? 136 : 26 }}>{y.ar}</div>
+          <div key={j} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", direction: "rtl", fontFamily: y.coran ? P.coran : P.arabe, fontSize: j === i ? taille : 200, lineHeight: 1.3, color: C.encre, opacity: j === i ? borne(e * 1.6) : j < i ? 1 - borne(e * 3) : 0, transform: j === i ? `scale(${mix(0.8, 1, e)})` : `scale(${1 + e * 0.25})`, paddingBottom: base(y.ar) > 2 ? 26 : /[\u0650\u064d]/.test(y.ar) ? 172 : /[جحخعغ]$/.test(y.ar) ? 136 : 26 }}>{y.ar}</div>
         )))}
       </div>
       {x.l && <div style={{ position: "absolute", left: 0, right: 0, top: 742, display: "flex", justifyContent: "center" }}><div key={i} style={{ padding: "12px 54px 18px", borderRadius: 999, backgroundColor: C.lilas, ...titre(tient(x.l, 700, 92, 0.52), C.encre), opacity: borne(e * 2), transform: `scale(${mix(0.7, 1, e)})` }}>{x.l}</div></div>}
@@ -275,7 +276,12 @@ const Classe: Vue = ({ t, m, s, a, b }) => {
         <g style={{ transform: `translateY(${(1 - eP) * 200}px)` }} opacity={borne(eP * 2)}>
           <path d={archeP(540, 676, 178, 292)} fill={C.encre} />
           <path d={`M 612 530 Q 694 ${518 + Math.sin(t * 2.4) * 14} 720 ${478 + Math.sin(t * 2.4) * 22}`} stroke={C.encre} strokeWidth={26} strokeLinecap="round" fill="none" />
-          <text x={540} y={716} textAnchor="middle" fontFamily={P.titre} fontWeight={700} fontSize={30} fill={C.blanc} opacity={0.9}>{s.nomProf ?? "L'enseignant"}</text>
+          {s.femme && [0.7, 0.82].map((u, j) => {   // deux bracelets : le signe des femmes dans les figurines de la marque
+            const y1 = 518 + Math.sin(t * 2.4) * 14, y2 = 478 + Math.sin(t * 2.4) * 22, w = 1 - u, x = w * w * 612 + 2 * u * w * 694 + u * u * 720, y = w * w * 530 + 2 * u * w * y1 + u * u * y2;
+            const dx = w * 82 + u * 26, dy = w * (y1 - 530) + u * (y2 - y1), d = Math.hypot(dx, dy) / 9;
+            return <line key={u} x1={x - dy / d} y1={y + dx / d} x2={x + dy / d} y2={y - dx / d} stroke={j ? C.violet : C.lilas} strokeWidth={10} />;
+          })}
+          <text x={540} y={716} textAnchor="middle" fontFamily={P.titre} fontWeight={700} fontSize={30} fill={C.blanc} opacity={0.9}>{s.nomProf ?? (s.femme ? "L'enseignante" : "L'enseignant")}</text>
         </g>
         {Array.from({ length: n }, (_, i) => {
           const e = ressort(t, a + 0.18 + i * 0.08, REBOND), x = x0 + i * 172, parle = tour === i && qs.length > 0, k = parle ? ressort(t, s.boucle ? a : qs[Math.max(0, actif)], REBOND) : 0, est = i === timide, ose = est ? ressort(t, qT, REBOND) : 1;

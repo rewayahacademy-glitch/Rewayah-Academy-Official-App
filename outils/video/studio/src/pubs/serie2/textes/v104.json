@@ -38,14 +38,10 @@
   {
    "type": "chaine",
    "de": "l10",
-   "q": [
-    "l10:maillon",
-    "l10:Lui",
-    "l10:reçu",
-    "l10:quelqu'un",
-    "l10:quelqu'un:1"
-   ],
-   "qVous": "l10:jusqu'au"
+   "q": "l10:Lui",
+   "qVous": "l10:maillon",
+   "n": 7,
+   "qFin": "l10:quelqu'un:1"
   }
  ],
  "lignes": [

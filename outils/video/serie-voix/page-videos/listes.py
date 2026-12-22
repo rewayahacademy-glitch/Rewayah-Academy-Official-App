@@ -11,7 +11,7 @@ RELIRE = "Parole ajoutée aujourd'hui, copiée du recueil et vérifiée. Relisez
 AVANT = {"v01": "Les voyelles de la phrase d'al-Boukhari ont été ajoutées par nous. Relisez-les.",
          "v07": "Nous appliquons ce hadith à la Fatiha apprise à un enfant. Dites-nous si c'est juste.",
          "v94": RELIRE + "Nous disons : ce Coran avertit « celui qui est vivant » (36:70).",
-         "v96": RELIRE + "Ce hadith a été dit à propos d'une roqya ; beaucoup de savants l'étendent à l'enseignement. Dites-nous si vous êtes d'accord.",
+         "v96": RELIRE + "Ce hadith a été dit à propos d'une roqya ; beaucoup de savants l'étendent à l'enseignement. Dites-nous si vous êtes d'accord. Elle parle aussi de la bourse, limitée à 5 élèves sur 100 : gardez-la si vous êtes prêt à recevoir des demandes.",
          "v98": RELIRE, "v106": RELIRE, "v107": RELIRE + "Ne sont dits que le début et « Mon serviteur M'a loué ».",
          "v104": "Est-ce bien ainsi que se passe une ijaza ? Corrigez-nous.",
          "v105": "Hafs : « Maître du Jour ». Warsh : « Roi du Jour ». Relisez, c'est votre domaine.",

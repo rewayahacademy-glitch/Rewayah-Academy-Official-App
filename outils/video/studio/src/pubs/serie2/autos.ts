@@ -17,6 +17,26 @@ import t_v09 from "./textes/v09.json";
 import m_v09 from "./mesures/v09.json";
 import t_v10 from "./textes/v10.json";
 import m_v10 from "./mesures/v10.json";
+import t_v100 from "./textes/v100.json";
+import m_v100 from "./mesures/v100.json";
+import t_v101 from "./textes/v101.json";
+import m_v101 from "./mesures/v101.json";
+import t_v102 from "./textes/v102.json";
+import m_v102 from "./mesures/v102.json";
+import t_v103 from "./textes/v103.json";
+import m_v103 from "./mesures/v103.json";
+import t_v104 from "./textes/v104.json";
+import m_v104 from "./mesures/v104.json";
+import t_v105 from "./textes/v105.json";
+import m_v105 from "./mesures/v105.json";
+import t_v106 from "./textes/v106.json";
+import m_v106 from "./mesures/v106.json";
+import t_v107 from "./textes/v107.json";
+import m_v107 from "./mesures/v107.json";
+import t_v108 from "./textes/v108.json";
+import m_v108 from "./mesures/v108.json";
+import t_v109 from "./textes/v109.json";
+import m_v109 from "./mesures/v109.json";
 import t_v12 from "./textes/v12.json";
 import m_v12 from "./mesures/v12.json";
 import t_v13 from "./textes/v13.json";
@@ -151,6 +171,48 @@ import t_v77 from "./textes/v77.json";
 import m_v77 from "./mesures/v77.json";
 import t_v78 from "./textes/v78.json";
 import m_v78 from "./mesures/v78.json";
+import t_v79 from "./textes/v79.json";
+import m_v79 from "./mesures/v79.json";
+import t_v80 from "./textes/v80.json";
+import m_v80 from "./mesures/v80.json";
+import t_v81 from "./textes/v81.json";
+import m_v81 from "./mesures/v81.json";
+import t_v82 from "./textes/v82.json";
+import m_v82 from "./mesures/v82.json";
+import t_v83 from "./textes/v83.json";
+import m_v83 from "./mesures/v83.json";
+import t_v84 from "./textes/v84.json";
+import m_v84 from "./mesures/v84.json";
+import t_v85 from "./textes/v85.json";
+import m_v85 from "./mesures/v85.json";
+import t_v86 from "./textes/v86.json";
+import m_v86 from "./mesures/v86.json";
+import t_v87 from "./textes/v87.json";
+import m_v87 from "./mesures/v87.json";
+import t_v88 from "./textes/v88.json";
+import m_v88 from "./mesures/v88.json";
+import t_v89 from "./textes/v89.json";
+import m_v89 from "./mesures/v89.json";
+import t_v90 from "./textes/v90.json";
+import m_v90 from "./mesures/v90.json";
+import t_v91 from "./textes/v91.json";
+import m_v91 from "./mesures/v91.json";
+import t_v92 from "./textes/v92.json";
+import m_v92 from "./mesures/v92.json";
+import t_v93 from "./textes/v93.json";
+import m_v93 from "./mesures/v93.json";
+import t_v94 from "./textes/v94.json";
+import m_v94 from "./mesures/v94.json";
+import t_v95 from "./textes/v95.json";
+import m_v95 from "./mesures/v95.json";
+import t_v96 from "./textes/v96.json";
+import m_v96 from "./mesures/v96.json";
+import t_v97 from "./textes/v97.json";
+import m_v97 from "./mesures/v97.json";
+import t_v98 from "./textes/v98.json";
+import m_v98 from "./mesures/v98.json";
+import t_v99 from "./textes/v99.json";
+import m_v99 from "./mesures/v99.json";
 
 export const AUTOS: Record<string, { texte: unknown; mesures: unknown }> = {
   v01: { texte: t_v01, mesures: m_v01 },
@@ -162,6 +224,16 @@ export const AUTOS: Record<string, { texte: unknown; mesures: unknown }> = {
   v08: { texte: t_v08, mesures: m_v08 },
   v09: { texte: t_v09, mesures: m_v09 },
   v10: { texte: t_v10, mesures: m_v10 },
+  v100: { texte: t_v100, mesures: m_v100 },
+  v101: { texte: t_v101, mesures: m_v101 },
+  v102: { texte: t_v102, mesures: m_v102 },
+  v103: { texte: t_v103, mesures: m_v103 },
+  v104: { texte: t_v104, mesures: m_v104 },
+  v105: { texte: t_v105, mesures: m_v105 },
+  v106: { texte: t_v106, mesures: m_v106 },
+  v107: { texte: t_v107, mesures: m_v107 },
+  v108: { texte: t_v108, mesures: m_v108 },
+  v109: { texte: t_v109, mesures: m_v109 },
   v12: { texte: t_v12, mesures: m_v12 },
   v13: { texte: t_v13, mesures: m_v13 },
   v14: { texte: t_v14, mesures: m_v14 },
@@ -229,4 +301,25 @@ export const AUTOS: Record<string, { texte: unknown; mesures: unknown }> = {
   v76: { texte: t_v76, mesures: m_v76 },
   v77: { texte: t_v77, mesures: m_v77 },
   v78: { texte: t_v78, mesures: m_v78 },
+  v79: { texte: t_v79, mesures: m_v79 },
+  v80: { texte: t_v80, mesures: m_v80 },
+  v81: { texte: t_v81, mesures: m_v81 },
+  v82: { texte: t_v82, mesures: m_v82 },
+  v83: { texte: t_v83, mesures: m_v83 },
+  v84: { texte: t_v84, mesures: m_v84 },
+  v85: { texte: t_v85, mesures: m_v85 },
+  v86: { texte: t_v86, mesures: m_v86 },
+  v87: { texte: t_v87, mesures: m_v87 },
+  v88: { texte: t_v88, mesures: m_v88 },
+  v89: { texte: t_v89, mesures: m_v89 },
+  v90: { texte: t_v90, mesures: m_v90 },
+  v91: { texte: t_v91, mesures: m_v91 },
+  v92: { texte: t_v92, mesures: m_v92 },
+  v93: { texte: t_v93, mesures: m_v93 },
+  v94: { texte: t_v94, mesures: m_v94 },
+  v95: { texte: t_v95, mesures: m_v95 },
+  v96: { texte: t_v96, mesures: m_v96 },
+  v97: { texte: t_v97, mesures: m_v97 },
+  v98: { texte: t_v98, mesures: m_v98 },
+  v99: { texte: t_v99, mesures: m_v99 },
 };

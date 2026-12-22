@@ -12,10 +12,10 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
 - **Publiées ou programmées** : la liste exacte est `outils/video/serie-voix/publication/calendrier.json` (`python calendrier.py` dit la suite).
   Heures : **9 h et 18 h 30, heure de la Guinée** (directeur : « L'heure doit être le soir en Guinée pour les publications mais tu peux te fier
   aux données de ces plate-formes »). Une utile le matin, une d'inscription le soir.
-- **La limite** : Metricool gratuit = 20 publications par mois civil, chaque réseau compte pour une. Les 20 de décembre sont prises : dernière
-  vidéo le **27/12 à 9 h**, reprise possible le 1er janvier (20 de plus). **Buffer gratuit suffit pour tout le reste** (10 publications en attente
-  par réseau, à remplir de nouveau quand on veut), mais il refuse l'envoi de fichiers tant que le directeur ne l'a pas **reconnecté** dans les
-  réglages de ses connecteurs. Programmer : compétence `videos-rewayah`, section 10.
+- **Les outils** : Metricool a pris les dix premières vidéos (22 au 27/12, ses 20 publications gratuites de décembre). **Buffer** (reconnecté par le directeur
+  le 22/12) porte la suite : 10 publications en attente par réseau, qu'on recharge. **YouTube** relié le même jour : une vidéo par vingt-quatre heures au plus.
+  Au 22/12 : TikTok et Facebook programmés jusqu'au 01/01 à 9 h, YouTube jusqu'au 31/12. **Recharger Buffer tous les quatre ou cinq jours** : compétence
+  `videos-rewayah`, section 10.
 - **34 nouvelles vidéos (79 à 112) et 4 refaites (2, 7, 34, 56)** : sur la page « Vos vidéos, à valider »,
   https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH, onglet « Nouvelles ». Personnages, séries, suite de l'histoire :
   `SAISON-1-BILAL-ET-KHADIJA.md`. **Une nouvelle vidéo ne part jamais avant son « Je garde »** (outil ArtifactData, collection `avis`, un document par

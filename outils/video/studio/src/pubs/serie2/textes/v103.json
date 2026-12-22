@@ -28,9 +28,10 @@
     {
      "v": 9,
      "l": "jours sans rien, si tu attends lundi",
-     "q": "l6:six"
+     "q": "l6:et"
     }
-   ]
+   ],
+   "a": "l7"
   },
   {
    "type": "mot",
