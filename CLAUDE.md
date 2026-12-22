@@ -157,6 +157,7 @@ passée nommément, et une règle archivée qui contredit `docs/current/` est ca
 
 ```
 dart run slang
+dart run tool/generer_textes_par_code.dart
 dart run build_runner build --delete-conflicting-outputs
 dart analyze --fatal-infos
 flutter test
@@ -167,6 +168,10 @@ dart run tool/trier_libelles_sources.dart --verifier
 ```
 
 `tool/libelles_sources.json` est trié par clé (#833) : après un ajout, `dart run tool/trier_libelles_sources.dart` ; en cas de conflit de fusion sur ce fichier, prendre la version de `main` puis `dart run tool/trier_libelles_sources.dart --union <version de la PR>`.
+
+Premier chargement (22/12/2026, `docs/current/PREMIER-CHARGEMENT-2026-12-22.md`) : une page secondaire s'importe avec
+`deferred as` et `PageDifferee` ; `flat_map` reste faux dans `slang.yaml` ; un texte lu par un code du serveur passe par
+`texteParCode`. `test/tool/premier_chargement_test.dart` nomme le lien fautif.
 
 `verifier_branchement` (décision du 01/11/2026, `docs/current/DECISION-BRANCHEMENT-2026-11-01.md`) :
 aucun fichier de `lib/` sans chemin depuis `lib/main.dart`, hors `tool/branchement_tolere.txt`, qui

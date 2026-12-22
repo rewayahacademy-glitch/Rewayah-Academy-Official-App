@@ -183,6 +183,7 @@ void main() {
   );
 
   group('Captures ALERTES-SERVEUR', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
     for (final AppLocale langue in <AppLocale>[
       AppLocale.fr,

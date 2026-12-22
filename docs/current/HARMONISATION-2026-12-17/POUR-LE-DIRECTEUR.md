@@ -25,6 +25,16 @@ servent aux agents, pas à vous. Mise à jour : 22 décembre 2026.
 - **Un même papier partout**, avec le logo à droite du nom en arabe, et des pages qui se suivent quand le texte est long.
 - **WhatsApp officiel** dans l'aide des familles et des enseignants admis. Aucun candidat ne le voit.
 
+**Puis, dans une troisième livraison :**
+
+- **L'application s'ouvre plus légère.** Chaque texte était téléchargé deux fois, et la salle de cours partait chez tout
+  le monde dès la première seconde. Une famille télécharge maintenant environ un tiers de moins en tout.
+- **L'application se surveille et vous le dit.** Une fois par jour au plus et par sujet, une alerte dans la cloche et sur
+  votre téléphone : des courriels qui ne partent pas, un travail automatique en panne, un paiement que Stripe annonce
+  sans qu'on sache à quelle famille le rattacher, le forfait de visio presque épuisé. Tout va bien : rien n'arrive.
+- **Un code plus propre** : le code mort et des milliers de commentaires inutiles sont partis, sans changer un seul
+  écran.
+
 **À essayer :** ouvrir vous-même un lien de promotion, puis revenir sur la page des liens : la visite doit s'afficher.
 **Pas encore prouvé :** un reçu, tant qu'aucun vrai paiement n'est passé.
 
