@@ -60,7 +60,7 @@ const poserBarre = () => {
 const situer = (i: number) => { const L = lecon; if (!L || L.seul) return; [...barre.children].forEach((b, k) => { b.classList.toggle("ici", k === i); b.classList.toggle("vu", k < i); }); const o = barre.querySelector(".ou"); if (o) o.textContent = `Page ${i + 1} sur ${L.moments.length}`; $("#nom-moment").textContent = L.moments[i] ?? ""; };
 $("#simple").addEventListener("click", () => { reveiller(); lecon?.basculer(); }); $("#reglages").addEventListener("click", () => lecon?.reglages?.());
 /** Une leçon, ou seulement son texte (`simple`). Au Coran, on rouvre comme la dernière fois. */
-const ouvrir = async (id: NomSupport, ton: Ton, demande: Demande | null = null, fini: ((r: Retour) => void) | null = null, simple = id === "coran" && (ton === "adulte" || (!demande && retenu("coran-texte", false)))) => {
+const ouvrir = async (id: NomSupport, ton: Ton, demande: Demande | null = null, fini: ((r: Retour) => void) | null = null, simple = id === "coran" && (ton === "adulte" || (!demande && retenu("coran-texte", false))), etape = 0) => {
   const tour = ++ouvre, F = SUPPORTS[id], d = DONNEES.supports[id][ton] ?? { repliques: {}, piste: { fichier: "", repliques: {} }, poids: 0 }; reveiller(); fermer(false); son.planche = false; document.body.dataset.ton = ton; document.body.dataset.support = id; document.body.classList.add("dedans"); salle.hidden = false; attente.hidden = false; const j = $("#jauge"), pc = $("#pourcent"); j.style.transform = "scaleX(0.02)"; pc.textContent = "La leçon arrive…"; $("#accueil").inert = true; if (!demande) adresse(`#${id}-${ton}`);
   const [voix] = await Promise.all([d.piste.fichier ? charger(d.piste.fichier, d.poids, (k) => { if (tour === ouvre) { j.style.transform = `scaleX(${k})`; pc.textContent = `La leçon arrive… ${Math.round(k * 100)} %`; } }) : Promise.resolve(false), DONNEES.bruits ? chargerBruits(DONNEES.bruits) : Promise.resolve(false), lecteur.preparer(), document.fonts.load("40px UthmanicHafs", "ب").catch(() => {})]);
   if (tour !== ouvre) return; attente.hidden = true; $("#sans-voix").hidden = voix || simple;
@@ -69,7 +69,7 @@ const ouvrir = async (id: NomSupport, ton: Ton, demande: Demande | null = null, 
   L.quandMoment = situer;
   L.quandBut = (A) => [...barre.children].forEach((b, k) => b.classList.toggle("atteint", L.buts.some((x, n) => x.etape === k && A.has(n)) && L.buts.every((x, n) => x.etape !== k || A.has(n))));
   L.finie = (r) => { if (fini) { fini(r); return; } const h = new Date(); memoire.ecrire({ [`${id}-${ton}`]: { jour: h.toDateString(), h: `${h.getHours()} h ${String(h.getMinutes()).padStart(2, "0")}`, r: r.renforcer } }); etats(); }; L.quitter = () => fermer(true);
-  cadrer(); troupe.cadre = "sortis"; troupe.placer(true); await new Promise((r) => setTimeout(r, 120)); if (tour !== ouvre) return; if (simple) void L.sansGestes(); else void L.aller(demande?.etapes[0] ?? 0);
+  cadrer(); troupe.cadre = "sortis"; troupe.placer(true); await new Promise((r) => setTimeout(r, 120)); if (tour !== ouvre) return; if (simple) void L.sansGestes(); else void L.aller(demande?.etapes[0] ?? etape);
 };
 const fermer = (retour: boolean) => { lecon?.arreter(); lecon = null; troupe?.fermer(); $("#troupe").textContent = ""; troupe = null; if (!retour) return; ouvre++; son.planche = true; salle.hidden = true; document.body.classList.remove("dedans"); $("#accueil").inert = false; adresse(location.pathname + location.search); dernier?.focus({ preventScroll: true }); };
 salle.addEventListener("pointerdown", (e) => { if ((e.target as HTMLElement).closest("button")) return; const r = salle.getBoundingClientRect(); troupe?.toucher({ x: e.clientX - r.left, y: e.clientY - r.top }); });
@@ -84,7 +84,8 @@ document.querySelectorAll<HTMLButtonElement>("[data-ton-choix]").forEach((b) => 
 document.querySelectorAll<HTMLButtonElement>("[data-ouvre]").forEach((b) => b.addEventListener("click", () => { dernier = b; void ouvrir(b.dataset.ouvre as NomSupport, ton); }));
 document.querySelectorAll<HTMLButtonElement>("[data-essai]").forEach((b) => b.addEventListener("click", () => { dernier = b; void ouvrir("lettres", b.dataset.essai as Ton); }));
 // Tout de suite au bon endroit : « support, ton, étape », ou « support, ton, texte ».
-document.querySelectorAll<HTMLButtonElement>("[data-va]").forEach((b) => b.addEventListener("click", () => { dernier = b; const [id, t, ou] = b.dataset.va!.split(","); void ouvrir(id as NomSupport, t as Ton, null, null, ou === "texte").then(() => { if (ou && ou !== "texte") void lecon?.aller(Number(ou)); }); }));
+document.querySelectorAll<HTMLButtonElement>("[data-va]").forEach((b) => b.addEventListener("click", () => { dernier = b; const [id, t, ou] = b.dataset.va!.split(","), etape = Number(ou); void ouvrir(id as NomSupport, t as Ton, null, null, ou === "texte", etape || 0); }));
+document.querySelectorAll<HTMLButtonElement>("[data-vers]").forEach((b) => b.addEventListener("click", () => document.getElementById(b.dataset.vers!)?.scrollIntoView({ behavior: "smooth" })));
 etats();
 
 // ───────── L'élève et l'enseignant, et le studio du lecteur ─────────

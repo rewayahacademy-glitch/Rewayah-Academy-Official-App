@@ -14,8 +14,8 @@ import { reveiller } from "./voix";
 type Ligne = { s: string; titre: string; note?: string; ids: string[] };
 const LIGNES: Ligne[] = [
   { s: "minshawi", titre: "Le Coran", ids: [], note: "Al-Fatiha et toute la partie 'Amma. La sourate 86 vient de mp3quran.net : c'est la même lecture." },
-  { s: "hisn", titre: "Les paroles des ablutions et de la prière", ids: ["p-bismillah", "p-ruku", "p-leve", "p-louange", "p-sujud", "p-pardon"] },
-  { s: "livret", titre: "« Allah est le plus grand » et le salut", ids: ["p-takbir", "p-salut"] },
+  { s: "hisn", titre: "Les paroles des ablutions et de la prière", ids: ["p-bismillah", "p-attestation", "p-takbir", "p-ruku", "p-leve", "p-louange", "p-sujud", "p-pardon"], note: "Le même lecteur, dans un enregistrement plus net, dont j'ai baissé le souffle et l'écho. Je n'ai pas trouvé de voix plus claire qu'on ait le droit de reprendre." },
+  { s: "livret", titre: "Le salut", ids: ["p-salut"], note: "La moins claire des neuf paroles : c'est la première à refaire avec votre lecteur." },
   { s: "bitar", titre: "Les trois lettres", ids: ["l-ba", "l-ta", "l-tha"], note: "Une voix nette, enregistrée de près. C'est une femme. Si vous préférez une autre voix, je la remplace." },
 ];
 const ECRIT: Record<string, string> = { "l-ba": "ب", "l-ta": "ت", "l-tha": "ث", ...Object.fromEntries(Object.entries(PAROLES).map(([k, p]) => [`p-${k}`, p.ar])) };

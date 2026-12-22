@@ -89,7 +89,7 @@ export class Ablutions extends Support {
   private async compteSeul(z: ConstructorParameters<typeof Eau>[2], hote: SVGGElement) {
     const m = this.monde; for (;;) {
       const E = new Eau(m, this.e, z, hote); let n = 0, fini = false, trop = false; this.passes = 0; const B = this.boutons([{ v: "stop", t: "Terminé" }], "droite"), stop = B.p.then(() => { fini = true; }); stop.catch(() => {}); this.guide(() => ["frotter", E.chemin()], 1); this.consigne("Compte dans ta tête, et arrête-toi à trois.");
-      while (!fini && !trop) { const r = await Promise.race([E.passer({ r: n ? 128 : 66, seuil: n ? 0.62 : 0.86 }).then(() => "passe"), stop.then(() => "stop")]); if (r === "stop") break; n++; this.passes = n; bruit("pose-1", 1.1); m.eclat({ x: 500, y: 420 }, 7, EAU[m.ton], 0.7); if (n > 3) trop = true; else { await this.e.pause(0.3); E.effacer(); } }
+      while (!fini && !trop) { const r = await Promise.race([E.passer({ r: n ? 128 : 66, seuil: n ? 0.62 : 0.86, leve: true }).then(() => "passe"), stop.then(() => "stop")]); if (r === "stop") break; n++; this.passes = n; bruit("pose-1", 1.1); m.eclat({ x: 500, y: 420 }, 7, EAU[m.ton], 0.7); if (n > 3) trop = true; else { await this.e.pause(0.7); E.effacer(); } }
       this.guide(null); B.oter(); if (n === 3) { this.reagit(null, "wa36", null, { seg: 1 }); this.consigne(null); await this.e.pause(0.7); return; }
       this.nombreFaux++; E.effacer(); if (n > 3) await this.reagit(null, "wa11", null); else { this.reagit(null, "wa37", null, { seg: 2 }); await this.e.pause(0.6); }
     }

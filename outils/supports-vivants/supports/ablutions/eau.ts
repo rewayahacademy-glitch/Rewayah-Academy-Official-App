@@ -52,7 +52,7 @@ export class Eau {
     this.trace(q, r); this.dernier = q; const t = performance.now(); if (t - this.bruitA > 150) { this.bruitA = t; clapotis(0.34); goutte(this.m, q, this.c); goutte(this.m, { x: q.x + 20, y: q.y + 10 }, this.c); } return true;
   }
   /** Un passage : l'élève frotte. Rend vrai s'il a pensé tout seul à l'endroit qu'on oublie. */
-  passer(o: { r?: number; seuil?: number; piege?: string; oubli?: () => void; frotte?: (p: Pt) => void } = {}): Promise<boolean> {
+  passer(o: { r?: number; seuil?: number; piege?: string; oubli?: () => void; frotte?: (p: Pt) => void; /** Il faut lever le doigt entre deux passages : c'est lui qui compte. */ leve?: boolean } = {}): Promise<boolean> {
     const { p, ok } = promesse<boolean>(), r = o.r ?? 66, seuil = o.seuil ?? 0.88, libres = this.points.filter((x) => !o.piege || x.p !== o.piege), piege = o.piege ? this.points.filter((x) => x.p === o.piege) : [], rond = o.piege ? this.z.pieges[o.piege] : null; let reste = false, tient = false; this.effacer(false);
     const juste = (L: typeof libres) => (L.length ? L.filter((x) => x.m).length / L.length : 1);
     const fini = (seul: boolean) => { lache(); this.suit(null); this.trou.setAttribute("r", "0"); this.plein.setAttribute("opacity", "1"); this.trait.setAttribute("d", ""); indice?.remove(); ok(seul); };
@@ -67,7 +67,7 @@ export class Eau {
       if (!rond || juste(piege) >= 0.5) { clos = true; clearTimeout(sursis); fini(true); return; } if (!sursis) sursis = setTimeout(oublie, 1700);
     };
     const geste = { bas: (q: Pt) => { tient = true; this.dernier = null; this.suit(q, r); if (this.passe(q, r)) { bruit("appui-1", 0.6); o.frotte?.(q); juge(); } return true; }, bouge: (q: Pt) => { if (!tient) return; this.suit(q, r); if (this.passe(q, r)) { o.frotte?.(q); juge(); } }, haut: () => { tient = false; this.dernier = null; this.suit(null); if (sursis && !reste && !clos) { clearTimeout(sursis); sursis = setTimeout(oublie, 380); } } }, lache = this.m.prise(this.e, geste);
-    this.m.adopter(geste); return this.e.attend(p);
+    if (!o.leve) this.m.adopter(geste); return this.e.attend(p);
   }
   /** L'eau s'égoutte : la peau est prête pour un autre passage. */
   effacer(gouttes = true) { this.points.forEach((p) => (p.m = false)); this.d = ""; this.dernier = null; this.trait.setAttribute("d", ""); this.bulles.textContent = ""; this.plein.setAttribute("opacity", "0"); this.trou.setAttribute("r", "0"); if (gouttes) { const [x0, , x1, y1] = this.z.boite; for (let i = 0; i < 7; i++) goutte(this.m, { x: hasard(x0 + 40, x1 - 40), y: y1 - hasard(40, 260) }, this.c); } }

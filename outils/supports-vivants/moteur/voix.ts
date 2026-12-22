@@ -62,24 +62,25 @@ export const charger = async (url: string, poids: number, avance: (k: number) =>
  * Joue un morceau d'un fichier, tout de suite ou dans `retard` secondes ; rend de quoi suivre le temps, baisser la voix, l'arrêter, ou la mettre
  * en attente (`suspendre`) puis la reprendre là où on veut : c'est ce que fait un personnage quand la lettre se dit.
  */
-export const lire = (url: string, id: string, a: number, de: number, duree: number, volume = 1, retard = 0): Lecture => {
-  let fini = false, ok!: () => void; const fin = new Promise<void>((r) => (ok = r)), t0 = maintenant() + retard, tampon = tampons.get(url), bout = de + duree;
+/** `mots` : du premier au dernier mot, dans la réplique ; c'est ce que le journal retient, sans les silences autour. */
+export const lire = (url: string, id: string, a: number, de: number, duree: number, volume = 1, retard = 0, mots?: [number, number]): Lecture => {
+  let fini = false, /** On lui a dit de se taire : elle ne reprendra plus. */ close = false, ok!: () => void; const fin = new Promise<void>((r) => (ok = r)), t0 = maintenant() + retard, tampon = tampons.get(url), bout = de + duree;
   let src: AudioBufferSourceNode | null = null, g: GainNode | null = null, horloge = () => 0, minuterie: ReturnType<typeof setTimeout> | undefined, attente: number | null = null, note: Note | null = null; const clore = () => { fini = true; ok(); };
   const partir = (depuis: number, dans: number, doux: boolean) => {
     if (ctx && gain && tampon && ctx.state === "running") {
       const c = ctx, d0 = c.currentTime + 0.008 + dans; src = c.createBufferSource(); src.buffer = tampon; g = c.createGain(); if (doux) { g.gain.setValueAtTime(0, d0); g.gain.linearRampToValueAtTime(volume, d0 + 0.03); } else g.gain.value = volume; src.connect(g); g.connect(gain); src.start(d0, Math.max(0, a + depuis + (decalages.get(url) ?? 0)), Math.max(0.02, bout - depuis));
       const latence = Math.min(0.2, (c as any).outputLatency || c.baseLatency || 0); horloge = () => c.currentTime - d0 - latence + depuis;
     } else { const t = maintenant() + dans; horloge = () => maintenant() - t + depuis; }
-    clearTimeout(minuterie); minuterie = setTimeout(clore, (dans + bout - depuis) * 1000 + 30); if (!/^[vm]-\d/.test(id)) note = noter("voix", id, dans, dans + bout - depuis);
+    clearTimeout(minuterie); minuterie = setTimeout(clore, (dans + bout - depuis) * 1000 + 30); if (!/^[vm]-\d/.test(id)) note = noter("voix", id, dans + (mots ? Math.max(0, mots[0] - depuis) : 0), dans + (mots ? Math.max(0, Math.min(bout, mots[1]) - depuis) : bout - depuis));
   };
   partir(de, retard, false);
   const eteindre = (dans: number, fondu: number) => { if (src && g && ctx) { const t = ctx.currentTime + dans; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, fondu / 3); try { src.stop(t + fondu * 1.6); } catch { /* déjà fini */ } } couperNote(note, dans + fondu); };
   return {
     id, debut: t0, de, duree, fin, temps: () => attente ?? horloge(), get attend() { return attente != null; },
-    arreter: (dans = 0, fondu = 0.09) => { if (fini) return; clearTimeout(minuterie); if (attente == null) eteindre(dans, fondu); if (dans + fondu < 0.02) clore(); else minuterie = setTimeout(clore, (dans + fondu * 0.5) * 1000); },
+    arreter: (dans = 0, fondu = 0.09) => { if (fini) return; close = true; clearTimeout(minuterie); if (attente == null) eteindre(dans, fondu); if (dans + fondu < 0.02) clore(); else minuterie = setTimeout(clore, (dans + fondu * 0.5) * 1000); },
     volume: (v) => { if (g && ctx) g.gain.setTargetAtTime(v * volume, ctx.currentTime, 0.05); },
-    suspendre: (au) => { if (fini) return; clearTimeout(minuterie); if (attente == null) eteindre(0, 0.06); attente = Math.max(de, Math.min(au, bout - 0.05)); },
-    reprendre: () => { if (fini || attente == null) return; const x = attente; attente = null; partir(x, 0, true); },
+    suspendre: (au) => { if (fini || close) return; clearTimeout(minuterie); if (attente == null) eteindre(0, 0.06); attente = Math.max(de, Math.min(au, bout - 0.05)); },
+    reprendre: () => { if (fini || close || attente == null) return; const x = attente; attente = null; partir(x, 0, true); },
   };
 };
 
@@ -94,7 +95,7 @@ export const ecouterLecteur = (f: (reste: number) => void) => { quandLecteur.add
 /** À appeler à l'instant où un son du lecteur part, pour `d` secondes. */
 export const lecteurParle = (id: string, d: number) => { finLecteur = maintenant() + d; if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(0, t, 0.012); bruits_.gain.setTargetAtTime(1, t + d + 0.1, 0.03); } couperNote(noteLecteur, 0); noteLecteur = noter("lecteur", id, 0, d); quandLecteur.forEach((f) => f(d + SOUFFLE)); };
 export const lecteurSeTait = () => { if (finLecteur <= maintenant()) return; finLecteur = maintenant(); if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(1, t, 0.03); } couperNote(noteLecteur, 0); quandLecteur.forEach((f) => f(SOUFFLE)); };
-/** Ce qui s'est entendu, et quand : pour vérifier que jamais deux sons ne se couvrent (essais/un-seul-son.js). */
+/** Ce qui s'est entendu, et quand : pour vérifier que jamais deux sons ne se couvrent (essais/robot.js, PARLE=1). */
 type Note = { quoi: string; id: string; de: number; a: number };
 export const journal: Note[] = [];
 const noter = (quoi: string, id: string, dans: number, jusque: number): Note => { const t = maintenant(), n = { quoi, id, de: t + dans, a: t + jusque }; journal.push(n); if (journal.length > 900) journal.splice(0, 300); return n; };

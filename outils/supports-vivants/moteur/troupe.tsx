@@ -180,7 +180,7 @@ export class Troupe {
     // Une réplique qui s'achève va jusqu'au bout ; celle qu'on interrompt s'arrête à son prochain souffle ; et la suivante attend son dernier mot.
     for (const x of ["k", "b"] as Qui[]) { const P = this.voix[x]; if (!P) continue; const attend = P.rendue || P.genre === "aparte" || genre === "aparte"; if (!attend && o.tard !== undefined && this.coupure(P, 0.95) > o.tard) return Promise.resolve(); retard = Math.max(retard, (attend ? P.finMots - P.l.temps() : this.finirMot(x, genre === "reaction" ? 0.95 : 0.6)) + (r.vif ? 0.05 : genre === "reaction" ? 0.08 : 0.16) - tete); }
     retard = Math.max(0, retard, lecteurReste()); if (o.tard !== undefined && retard > o.tard) return Promise.resolve();
-    const l = lire(mesure ? this.piste.fichier : "", id, me.a, debut, fin - debut, genre === "aparte" ? 0.8 : 1, retard), { p, ok } = promesse();
+    const l = lire(mesure ? this.piste.fichier : "", id, me.a, debut, fin - debut, genre === "aparte" ? 0.8 : 1, retard, [me.m[i0]?.[0] ?? debut, finMots]), { p, ok } = promesse();
     const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], souffles: new Set(), bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; const vieux = this.voix[q]?.l; if (vieux) { this.queues.add(vieux); void vieux.fin.then(() => this.queues.delete(vieux)); } this.voix[q] = P;
     for (let i = i0; i < i1; i++) if (js[i] !== "|") { if (/[.,;:!?…»]$/.test(js[i])) P.souffles.add(P.mots.length); P.mots.push(me.m[i] ?? [0, 0]); }
     const quandEllePart = (f: () => void) => { if (retard < 0.05) f(); else P.entre = f; };

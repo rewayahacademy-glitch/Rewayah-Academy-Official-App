@@ -43,14 +43,15 @@ export class Lettres extends Support {
 
   // ═════════ Le carnet : ce qui se remplit ═════════
   /** Le montrer. `sauf` : le savoir qu'on vient de travailler, dessiné éteint pour qu'il s'allume devant l'élève. */
-  private carnet(sauf: number[] = []) { this.guide(null); this.consigne(null); const E = Object.fromEntries(NOMS.map((n) => [n, this.etat[n].map((v, s) => (sauf.includes(s) ? 0 : v))])) as Etat, c = new Carnet(this.monde, E, this.D.mot); this.e.apres(() => c.oter()); return c; }
+  private carnet(sauf: number[] = []) { this.guide(null); this.consigne(null); this.reste?.oter(); this.reste = null; const E = Object.fromEntries(NOMS.map((n) => [n, this.etat[n].map((v, s) => (sauf.includes(s) ? 0 : v))])) as Etat, c = new Carnet(this.monde, E, this.D.mot); this.e.apres(() => c.oter()); return c; }
+  private reste: Carnet | null = null;
   /** Une étape est finie : ce que l'élève a réussi sans aide s'allume, lettre par lettre ; ce qui dort encore respire, et reviendra. */
   private async etage(s: number) {
     const sues = NOMS.filter((n) => this.etat[n][s] === 2), restent = NOMS.filter((n) => this.etat[n][s] === 1); if (sues.length === 3) this.valider(s); const c = this.carnet([s]), dit = [["e210", "a210", "d210"], ["e211", "a211", "d211"], ["e212", "a212", "d212"], ["e213", "a213", "d213"], ["e214", "a214", "d214"]][s];
     await this.recit(async () => {
       await this.pause(0.45); c.nommer(s); if (s === 5) c.lampe(); for (const n of sues) { c.allumer(s, n); bruit("bulle-2", 1.4); await this.pause(0.26); } restent.forEach((n) => c.dormir(s, n)); c.approcher();
       if (sues.length === 3 && dit) await this.dit(dit[0], dit[1], dit[2]); if (restent.length) await this.dit("e222", restent.length > 1 ? "a228" : "a222", restent.length > 1 ? "d228" : "d222"); await this.pause(0.5);
-    }, false); await c.cacher();
+    }, false); /* Il reste sous ses yeux jusqu'à ce qu'il continue. */ this.reste = c;
   }
   /** Au tout début : l'histoire, l'objet vide, et la règle du jeu. */
   private async ouverture() {

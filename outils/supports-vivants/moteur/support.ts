@@ -78,7 +78,7 @@ export abstract class Support {
    * reste sous ses yeux, il peut le refaire, et il sait ce qui vient. S'il ne touche à rien, la suite arrive seule ; pas pour l'adulte.
    */
   private async finEtape(n: number): Promise<"suite" | "refaire"> {
-    this.guide(null); this.consigne(null); const c = this.boutons([{ v: "refaire", t: "Refaire", fort: false, ic: "encore" }, { v: "suite", t: "Continuer", sous: this.moments[n], ic: "suite" }], "bas apres"), b = c.boites.suite; let touche = false;
+    this.guide(null); this.consigne(null); this.T.cacher(); const c = this.boutons([{ v: "refaire", t: "Refaire", fort: false, ic: "encore" }, { v: "suite", t: "Continuer", sous: this.moments[n], ic: "suite" }], "bas apres"), b = c.boites.suite; let touche = false;
     this.e.ecoute(this.mains.parentElement!.parentElement!, "pointerdown", () => { touche = true; b.classList.remove("remplit"); }, { capture: true } as AddEventListenerOptions); const jamais = new Promise<never>(() => {});
     const seule = async (): Promise<"suite"> => { await this.T.silence(this.e, 9); await this.e.pause(0.5); if (touche) return jamais; b.style.setProperty("--d", "6s"); b.classList.add("remplit"); await this.e.pause(6); return touche ? jamais : "suite"; };
     const r = await this.e.attend(this.vous || calme ? c.p : Promise.race([c.p, seule()])); this.T.taire(); c.oter(); await this.e.pause(0.12); return r;

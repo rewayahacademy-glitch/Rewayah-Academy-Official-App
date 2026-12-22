@@ -1,6 +1,6 @@
 <title>Du cours à la maison</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Quatre supports animés pour apprendre à la maison ce que la classe a vu : les lettres, les ablutions, la prière, et un Coran aux très grands mots. Une démonstration relie l'enseignant et l'élève en direct : la planche partagée, le travail à préparer, le cours manqué, et ce qui revient à l'enseignant. Un studio permet d'enregistrer les vrais sons d'un lecteur.">
+<meta name="claude:search" content="Quatre supports animés pour apprendre à la maison ce que la classe a vu : les lettres, les ablutions, la prière, et un Coran aux très grands mots, avec ou sans personnages. Les invocations se répètent et s'apprennent par cœur. Une démonstration relie l'enseignant et l'élève en direct : la planche partagée, le travail à préparer, le cours manqué, et ce qui revient à l'enseignant. Un studio permet d'enregistrer les vrais sons d'un lecteur.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500..900&family=Plus+Jakarta+Sans:wght@500..800&display=swap">
 <style>
@@ -80,6 +80,7 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
 .aide{margin:12px 0 0!important;font-size:16px!important;line-height:1.4;min-height:2.8em}
 .gestes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;max-width:720px}
 .b{min-height:52px;border-radius:14px;padding:8px 18px;background:rgba(17,14,32,.3);color:#fff;font:800 17px/1.1 var(--titre);transition:transform .16s,background .16s}
+.demandes{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.demandes li{background:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column}.demandes h3{font:800 21px/1.15 var(--titre);letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}.demandes p{margin:0 0 12px;flex:1;font-size:16.5px;line-height:1.45}.demandes .gestes{margin-top:4px}.b[data-va],.b[data-vers]{border:0;background:#6538E4;color:#fff;flex:1 1 130px;font-size:16.5px}.demo-t{margin-top:0;padding-top:clamp(34px,5.4vw,64px)}.demo-t h2{margin-bottom:10px}.avis-z .version{border:2px solid #E3DEE9}
 .b[data-essai]{border:0;background:var(--accent,#6538E4);color:#fff;flex:1 1 92px;padding-inline:8px}.b:active{transform:scale(.96)}.b.fort{background:#fff;color:var(--encre);flex:1 1 150px}.b.plein{width:100%}.b:disabled{opacity:.45;cursor:default}
 .b.rond{width:52px;padding:0;display:grid;place-items:center}.b.rond svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .coche{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px;margin-right:6px}
@@ -278,7 +279,7 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
 .dedans-i .ar{font-size:calc(var(--u)*var(--t)*13.5);line-height:1.62}.dedans-i .ar{padding-bottom:.06em}.dedans-i .tr{font:700 max(15px,calc(var(--u)*var(--t)*4.3))/1.3 var(--texte)}.dedans-i .fr{font:600 max(15px,calc(var(--u)*var(--t)*4))/1.35 var(--texte);opacity:.86}.dedans-i .tr span,.dedans-i .fr span{transition:opacity .2s}
 .longue .dedans-i .ar{font-size:calc(var(--u)*var(--t)*9.4);line-height:1.7}.longue .dedans-i .tr,.longue .dedans-i .fr{font-size:max(14px,calc(var(--u)*var(--t)*3.6))}
 .mot-i{all:unset;cursor:pointer;border-radius:.2em;padding:0 .06em;transition:background .12s,opacity .2s;touch-action:manipulation}.mot-i span{transition:opacity .16s}.mot-i.loin{display:none}.mot-i.dit{background:#CDB4FA;color:#1C1D21}.mot-i.aussi{background:#FFD98A;color:#1C1D21}.mot-i.cache{background:rgba(134,82,230,.2)}[data-ton=adolescent] .mot-i.cache{background:rgba(220,202,253,.22)}.mot-i.cache span{opacity:0}.mot-i.vu:not(.dit){background:#FFE3A8;color:#1C1D21}
-.invoc[data-temps=memoire]:not(.sue) .tr{display:none}
+.invoc[data-temps=memoire]:not(.sue) .tr,.serre .fr,.serre-2 .tr{display:none}
 .mot-i:focus-visible,.mot-m:focus-visible,.mot-g:focus-visible{outline:3px solid #6538E4;outline-offset:1px}
 .en-partie[data-part="0"] .part-1,.en-partie[data-part="1"] .part-0{display:none}
 .quand-i{margin:0;display:flex;align-items:center;justify-content:center;gap:10px;font:650 clamp(14.5px,3.9vw,17px)/1.3 var(--texte);text-align:center;flex:none}.quand-i svg{height:62px;max-width:112px;flex:none}
@@ -292,7 +293,8 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
 .liste-i{position:absolute;inset:0 0 -66px;overflow-y:auto;touch-action:pan-y;padding:0 14px 14px;color:var(--mot);animation:arrive .3s}.liste-i>p{font:700 clamp(17px,4.6vw,21px)/1.3 var(--titre);margin:4px 0 12px;text-wrap:balance}.liste-i ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .ligne-i{width:100%;height:100%;border:0;border-radius:20px;background:var(--carte);color:var(--sur);padding:8px 16px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;align-content:center}[data-ton=adulte] .ligne-i{border:2px solid #CFC6DB}.ligne-i .ar{grid-column:1/-1;font-size:clamp(27px,7.4vw,36px);line-height:1.65;text-align:right}.ligne-i .fr{grid-column:1/-1;font:700 16px/1.3 var(--texte)}.ligne-i .quand-i{justify-content:flex-start;text-align:left;font-size:14.5px;opacity:.8}
 .etat-i{font:700 13.5px/1 var(--texte);border-radius:999px;padding:6px 11px;align-self:center;background:#FFE3A8;color:#1C1D21}.etat-i.sue{background:#CFF3DC;color:#0C4F2B}
-/* Après chaque étape : refaire, ou continuer */
+/* Après chaque étape : refaire, ou continuer. Sous la scène : ce qu'il a fait reste entier au-dessus. */
+.rang.apres{--w:min(94vw,440px);left:50%;right:auto;width:var(--w);margin-left:calc(var(--w)*-.5);bottom:-78px}@media (max-height:619px){.rang.apres{bottom:-70px}}@media (max-height:519px) and (min-aspect-ratio:13/10){.rang.apres{bottom:-54px}.rang.apres .choix{min-height:46px;padding-block:3px}}
 .apres .choix{position:relative;overflow:hidden;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 9px;text-align:left;min-height:58px;padding:7px 16px}.apres .choix.fort{flex:1 1 auto;max-width:330px}.apres .choix>*{position:relative;z-index:1}.apres .choix .ic{grid-row:span 2}.apres .choix .t:last-child{grid-row:span 2}.apres .sous{font:650 14px/1.15 var(--texte);opacity:.85}
 /* Sous le doigt : l'endroit que l'eau touche ; avant lui, l'endroit à laver s'éclaire */
 .halo{opacity:0;transition:opacity .16s;pointer-events:none}.halo.la{opacity:1}.appel-z{opacity:0;animation:appelz 1.9s ease-in-out infinite}.appel-z.vu{animation:none}@keyframes appelz{50%{opacity:.42}}
@@ -374,22 +376,26 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
     <div class="large">
       <!--MARQUE-->
       <h1>Du cours à la maison</h1>
-      <p>L'enseignant montre. L'élève refait chez lui, avec Bilal et Khadija. Et chacun voit ce que fait l'autre. Jouez les deux rôles, ou ouvrez cette page sur deux téléphones.</p>
-      <div id="demo"></div>
+      <p>L'enseignant montre. L'élève refait chez lui, avec Bilal et Khadija, ou avec le texte seul.</p>
     </div>
   </header>
 
-  <section class="partie bande lila"><div class="large">
-    <h2>Vos remarques sur les lettres</h2>
-    <dl class="manque">
-      <div><dt>La voix étouffée</dt><dd>Retirée. À la place, une voix nette, libre de droits : une professeure d'arabe. C'est une femme : dites-moi si elle vous convient. Votre lien YouTube reste le bienvenu.</dd></div>
-      <div><dt>Ils parlaient sur la lettre</dt><dd>Quand la lettre se dit, ils se taisent. Ils attendent la fin, puis reprennent. Pareil dans les quatre supports.</dd></div>
-      <div><dt>Les choses qui se mélangent</dt><dd>L'image s'arrête au-dessus de la lettre, puis se range dessous. Les trois points restent visibles. Et un point posé dessous ne part plus dessus.</dd></div>
-      <div><dt>Les points carrés</dt><dd>Ils sont ronds. Dans un mot du Coran, ils gardent la forme du mushaf.</dd></div>
-      <div><dt>Le scénario</dt><dd>L'enfant rallume un phare. L'adolescent éclaire un mot du Coran. L'adulte remplit son tableau. Une lumière ne s'allume que s'il réussit sans aide ; ce qui dort encore revient avant la fin.</dd></div>
-    </dl>
-    <h3 class="sous-h">Rejouer les lettres</h3>
-    <div class="gestes"><button type="button" class="b fort" data-essai="enfant">Enfant</button><button type="button" class="b fort" data-essai="adolescent">Adolescent</button><button type="button" class="b fort" data-essai="adulte">Adulte</button></div>
+  <section class="partie bande blanc" id="demandes"><div class="large">
+    <h2>Ce que vous avez demandé</h2>
+    <p>Chaque bouton ouvre la page au bon endroit. Montez le son.</p>
+    <ol class="demandes">
+      <li><h3>Relire les invocations, et les apprendre</h3><p>La carte ne disparaît plus. On écoute, on répète après le lecteur, puis on la dit par cœur, les mots cachés. Autant de fois qu'on veut. La longue parole de la fin s'apprend en deux morceaux.</p><div class="gestes"><button type="button" class="b" data-va="ablutions,enfant,7">La parole de la fin</button><button type="button" class="b" data-va="priere,enfant,texte">Celles de la prière</button></div></li>
+      <li><h3>Le Coran, seulement le texte</h3><p>Sans personnages, page après page, de la Fatiha à An-Nâs. Trois grandeurs de mots, un fond clair ou sombre. On revient toujours au même verset.</p><div class="gestes"><button type="button" class="b" data-va="coran,enfant,texte">Ouvrir le livre</button><button type="button" class="b" data-va="coran,adulte,texte">Pour un adulte</button></div></li>
+      <li><h3>Passer d'un verset à l'autre, répéter un verset</h3><p>Verset d'avant, verset suivant, une fois, trois fois, cinq fois ou sans fin. Avec Bilal et Khadija aussi : on écoute, on lit ou on récite, dans l'ordre qu'on veut.</p><div class="gestes"><button type="button" class="b" data-va="coran,enfant,jeu">Avec Bilal et Khadija</button></div></li>
+      <li><h3>Le doigt, les gestes, les dialogues</h3><p>Jamais deux voix à la fois : l'une finit, l'autre répond. Le bras suit le doigt, et ce qu'on a lavé reste sous les yeux. À chaque étape, on choisit : refaire, ou continuer.</p><div class="gestes"><button type="button" class="b" data-va="ablutions,enfant,1">Laver les mains</button><button type="button" class="b" data-va="ablutions,enfant,4">Laver les bras</button></div></li>
+      <li><h3>Les autres voix</h3><p>Al-Minshâwî reste. Les lettres ont une voix nette. Les paroles sont plus claires qu'avant, sauf le salut, encore un peu étouffé. La vraie solution : votre lecteur, une seule fois, au studio plus bas.</p><div class="gestes"><button type="button" class="b" data-vers="voix">Écouter les voix</button></div></li>
+    </ol>
+  </div></section>
+
+  <section class="tete demo-t bande"><div class="large">
+      <h2>L'enseignant et l'élève</h2>
+      <p>Chacun voit ce que fait l'autre. Jouez les deux rôles, ou ouvrez cette page sur deux téléphones.</p>
+      <div id="demo"></div>
   </div></section>
 
   <section class="partie bande blanc"><div class="large">
@@ -405,6 +411,19 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
   </div></section>
 
   <section class="partie bande lila"><div class="large">
+    <h2>Et vos remarques sur les lettres</h2>
+    <dl class="manque">
+      <div><dt>La voix étouffée</dt><dd>Retirée. À la place, une voix nette, libre de droits : une professeure d'arabe. C'est une femme : dites-moi si elle vous convient. Votre lien YouTube reste le bienvenu.</dd></div>
+      <div><dt>Ils parlaient sur la lettre</dt><dd>Quand la lettre se dit, ils se taisent. Ils attendent la fin, puis reprennent. Pareil dans les quatre supports.</dd></div>
+      <div><dt>Les choses qui se mélangent</dt><dd>L'image s'arrête au-dessus de la lettre, puis se range dessous. Les trois points restent visibles. Et un point posé dessous ne part plus dessus.</dd></div>
+      <div><dt>Les points carrés</dt><dd>Ils sont ronds. Dans un mot du Coran, ils gardent la forme du mushaf.</dd></div>
+      <div><dt>Le scénario</dt><dd>L'enfant rallume un phare. L'adolescent éclaire un mot du Coran. L'adulte remplit son tableau. Une lumière ne s'allume que s'il réussit sans aide ; ce qui dort encore revient avant la fin.</dd></div>
+    </dl>
+    <h3 class="sous-h">Rejouer les lettres</h3>
+    <div class="gestes"><button type="button" class="b fort" data-essai="enfant">Enfant</button><button type="button" class="b fort" data-essai="adolescent">Adolescent</button><button type="button" class="b fort" data-essai="adulte">Adulte</button></div>
+  </div></section>
+
+  <section class="partie bande blanc" id="voix"><div class="large">
     <h2>Les vraies voix</h2>
     <p>Voici celles que j'ai trouvées. On a le droit de les reprendre, et la source est écrite sous chacune. Elles jouent déjà dans les leçons : touchez pour les entendre.</p>
     <div id="trouvees"></div>
@@ -413,9 +432,10 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
     <div id="studio"></div>
   </div></section>
 
-  <section class="partie bande blanc"><div class="large">
+  <section class="partie bande lila"><div class="large">
     <h2>Ce qui manque encore</h2>
     <dl class="manque">
+      <div><dt>Un vrai téléphone</dt><dd>J'ai tout essayé sur des écrans simulés : petit, grand, couché, ordinateur. Pas encore sur le vôtre.</dd></div>
       <div><dt>L'oreille d'un enseignant</dt><dd>J'ai contrôlé ces voix par ordinateur, son par son. Un enseignant doit les écouter avant les élèves.</dd></div>
       <div><dt>Six mots</dt><dd>Porte, maison, dattes, pommes, neige, habit : personne ne les dit encore dans la leçon.</dd></div>
       <div><dt>L'application</dt><dd>Rien n'y est encore branché. Cette page est un modèle qui marche, avec trois élèves inventés.</dd></div>
@@ -426,7 +446,7 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
     </dl>
   </div></section>
 
-  <section class="partie bande lila"><div class="large">
+  <section class="partie bande blanc avis-z"><div class="large">
     <h2>Votre avis</h2>
     <div class="versions">
       <!--VERSIONS-->
