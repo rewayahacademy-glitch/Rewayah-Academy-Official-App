@@ -20,7 +20,7 @@ export const lecteur = {
   source: (id: string) => { const x = extraits.get(id); return x && !banque.has(id) ? trouvees?.sources[x.s] ?? null : null; },
   sources: () => trouvees?.sources ?? {},
   /** Les vraies voix que la page apporte : on les range, puis on les charge. */
-  relier(v: Voix) { trouvees = v; relierCoran(v.coran); if (v.paroles) for (const [id, [a, d, s]] of Object.entries(v.paroles.sons)) extraits.set(id, { u: v.paroles.fichier, a, d, s }); },
+  relier(v: Voix) { trouvees = v; relierCoran(v.coran, (id) => banque.get(id) ?? null); if (v.paroles) for (const [id, [a, d, s]] of Object.entries(v.paroles.sons)) extraits.set(id, { u: v.paroles.fichier, a, d, s }); },
   async preparer() { const P = trouvees?.paroles; if (P && (await charger(P.fichier, P.poids))) curieux.forEach((f) => f()); },
   nombre: (debut = "") => [...banque.keys()].filter((k) => k.startsWith(debut)).length,
   async poser(id: string, brut: ArrayBuffer) { banque.set(id, await decoder(brut)); curieux.forEach((f) => f()); },

@@ -1,12 +1,12 @@
 """Prépare les vraies voix trouvées (lecons/lecteur.json) pour la page : les paroles et les lettres dans un fichier, le Coran en petits morceaux.
 
 Usage : python voix/lecteur.py <dossier des sources> <dossier de la page> [sourates]
-Écrit : <page>/lecteur/paroles.mp4, <page>/lecteur/coran-SSS-K.mp4 et coran-SSS.json (les mots calés)     (jamais dans le dépôt)
+Écrit : <page>/lecteur/paroles.mp4, <page>/lecteur/cSSS-K.mp4 et coran.json (les mots calés)              (jamais dans le dépôt)
         lecons/lecteur-mesures.json                                                                    (des nombres seulement)
 Le contenu n'est jamais changé : on coupe entre deux paroles, on met à la même force, rien de plus."""
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
-ICI = os.path.dirname(os.path.abspath(__file__)); SRC, PAGE = sys.argv[1:3]; SR, REPERE, TETE, MAX = 44100, 0.10, 0.4, 42.0
+ICI = os.path.dirname(os.path.abspath(__file__)); SRC, PAGE = sys.argv[1:3]; SR, REPERE, TETE, MAX = 44100, 0.10, 0.4, 72.0
 J = json.load(open(f"{ICI}/../lecons/lecteur.json", encoding="utf-8")); os.makedirs(f"{PAGE}/lecteur", exist_ok=True); r = lambda v: round(float(v), 3)
 
 def lis(f, a=None, b=None, filtre=None):
@@ -45,9 +45,9 @@ for s in [int(k) for k in sys.argv[3:]]:
     n = 0
     for g in G:
         a0, b0 = limites[n][0], limites[n + len(g) - 1][1]; av = limites[n - 1][1] if n else max(0, a0 - .5); ap = limites[n + len(g)][0] if n + len(g) < len(limites) else min(len(x) / SR, b0 + .6)
-        a, b = max(creux(av, a0) if n else a0 - .2, a0 - .3, 0), min(creux(b0, ap) if n + len(g) < len(limites) else b0 + .5, b0 + .5, len(x) / SR); nom = f"coran-{s:03d}-{len(F) + 1}"; F.append([f"lecteur/{nom}.mp4", ecrire(nom, bords(x[int(a * SR):int(b * SR)].copy(), .02, .12), "56k")])
+        a, b = max(creux(av, a0) if n else a0 - .2, a0 - .3, 0), min(creux(b0, ap) if n + len(g) < len(limites) else b0 + .5, b0 + .5, len(x) / SR); nom = f"c{s:03d}-{len(F) + 1}"; F.append([f"lecteur/{nom}.mp4", ecrire(nom, bords(x[int(a * SR):int(b * SR)].copy(), .02, .12), "56k")])
         c = lambda t: r(t - a + TETE)
         for v, P in g: V[v] = {"f": len(F) - 1, "p": [{"m": [[c(p), c(q)] for p, q in y["m"]], "e": [c(y["e"][0]), c(y["e"][1])], **({"k": [[c(p), c(q)] for p, q in y["k"]]} if "k" in y else {})} for y in P]}
         n += len(g)
-    json.dump({"f": F, "v": V}, open(f"{PAGE}/lecteur/coran-{s:03d}.json", "w"), separators=(",", ":")); sortie["coran"][str(s)] = {"n": len(F), "poids": sum(k for _, k in F)}; print("sourate", s, ":", len(F), "morceaux,", sum(k for _, k in F) // 1024, "Ko", flush=True)
+    T = f"{PAGE}/lecteur/coran.json"; tout = json.load(open(T)) if os.path.exists(T) else {}; tout[str(s)] = {"f": F, "v": V}; json.dump(tout, open(T, "w"), separators=(",", ":")); sortie["coran"][str(s)] = {"n": len(F), "poids": sum(k for _, k in F)}; print("sourate", s, ":", len(F), "morceaux,", sum(k for _, k in F) // 1024, "Ko", flush=True)
 json.dump(sortie, open(M, "w"), separators=(",", ":"))

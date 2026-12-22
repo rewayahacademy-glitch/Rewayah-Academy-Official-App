@@ -53,7 +53,7 @@ export class Coran extends Support {
     for (let n = 0; n < V.length && !saute; n++) {
       const v = V[n], W = M.filter((x) => x.m.v === v); M.forEach((x) => x.b.classList.toggle("tour", x.m.v === v));
       for (const x of R.phrases(v, W[0].m.i, W[W.length - 1].m.i)) {
-        if (saute || reprend !== null) break; this.consigne("Le cheikh al-Minshâwî lit.", undefined, true); await R.cheikh(this.e, v, x, allume(v, "dit")); if (saute || reprend !== null) break;
+        if (saute || reprend !== null) break; this.consigne(R.aLaMaison(v) ? "Le lecteur lit." : "Le cheikh al-Minshâwî lit.", undefined, true); await R.cheikh(this.e, v, x, allume(v, "dit")); if (saute || reprend !== null) break;
         if (this.enfant && x.entiere) { this.consigne("Répète avec les enfants !", ""); await R.enfants(this.e, v, x, allume(v, "aussi")); } else { this.consigne("Répète, au même rythme.", "Répétez, au même rythme."); await this.repeter(R.mesure(x), (k) => allume(v, "aussi")(k === null ? null : x.n + x.de + k), () => saute || reprend !== null); }
       }
       M.forEach((x) => x.b.classList.remove("dit", "aussi")); if (reprend !== null) { n = reprend - 1; reprend = null; } else if (!saute) await this.e.pause(0.12);

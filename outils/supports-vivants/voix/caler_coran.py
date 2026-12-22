@@ -90,11 +90,11 @@ def une(d, s, B, texte, coupes):
     blocs = []; plan = []
     for g, i, M in G:
         k = sum(1 for b in c["versets"][i - 1] if b[0] == 1) if g == "v" else 1; P = [M]
-        if k > 1 and len(M) >= 6:  # le cheikh a coupé le verset : on cherche où, en essayant chaque mot
-            a, z = cadre[i]; e = E[max(0, int((a - 1.2) / F)):int((z + 1.0) / F)]; essais = [[M]] + [[M[:x], M[x:]] for x in range(2, len(M) - 1)]
-            if k > 2: essais += [[M[:x], M[x:y], M[y:]] for x in range(2, len(M) - 3) for y in range(x + 2, len(M) - 1)]
-            if k > 3: essais += [[M[:x], M[x:y], M[y:w], M[w:]] for x in range(2, len(M) - 5) for y in range(x + 2, len(M) - 3) for w in range(y + 2, len(M) - 1)][:900]
-            P = max(essais, key=lambda q: caler(e, [r for p in q for r in (p, p)])[1])
+        if k > 1 and len(M) >= 6:  # le cheikh a coupé le verset : la durée de chacune de ses phrases dit à peu près où, on essaie les mots voisins
+            a, z = cadre[i]; e = E[max(0, int((a - 1.2) / F)):int((z + 1.0) / F)]; D = [b[2] - b[1] for b in c["versets"][i - 1] if b[0] == 1]; poids = np.cumsum([len(x) for x in phrase(M)]); vise = [int(np.searchsorted(poids, poids[-1] * f)) + 1 for f in np.cumsum(D)[:-1] / sum(D)]
+            essais = [()]
+            for m in vise: essais = [q + (x,) for q in essais for x in range(max(2, m - 2), min(len(M) - 1, m + 2) + 1) if not q or x >= q[-1] + 2]
+            P = max(([M[u:w] for u, w in zip((0,) + q, q + (len(M),))] for q in essais + [()]), key=lambda q: caler(e, [r for p in q for r in (p, p)])[1])
         for p in P: blocs += [p, p]; plan.append((g, i, len(p)))
     R, _ = caler(E, blocs); out = {"avant": [], "v": {}}; pire = []
     for n, (g, i, nb) in enumerate(plan):
@@ -107,5 +107,4 @@ if __name__ == "__main__":
     try: tout = json.load(open(sortie))
     except Exception: pass
     for s in [int(x) for x in sys.argv[4:]]:
-        out, pire = une(d, s, None, texte, coupes); tout[str(s)] = out; print(s, "notes les plus basses :", pire, "| phrases :", {k: len(v) for k, v in out["v"].items() if len(v) > 1}, flush=True)
-    json.dump(tout, open(sortie, "w"))
+        out, pire = une(d, s, None, texte, coupes); tout[str(s)] = out; print(s, "notes les plus basses :", pire, "| phrases :", {k: len(v) for k, v in out["v"].items() if len(v) > 1}, flush=True); json.dump(tout, open(sortie, "w"))
