@@ -405,7 +405,7 @@
      "title": "Las fechas del pago",
      "generated": "echeances",
      "paragraphs": [
-      "El plazo de 14 días se aplica a todas las fórmulas; las fechas del mes, a la suscripción mensual. Las reglas completas están en la página Cancelación y reembolso."
+      "Tiene 14 días después de su primer pago para cambiar de opinión. Las reglas completas están en la página Cancelación y reembolso."
      ]
     },
     {
@@ -413,7 +413,7 @@
      "title": "Lo que debe saber antes de contratar",
      "points": [
       "No hay periodo de prueba. Usted paga al principio. Si el curso no le conviene, puede dejarlo dentro de los 14 días siguientes al pago: le reembolsamos lo que pagó, menos las sesiones ya cursadas.",
-      "La suscripción se renueva cada mes y se puede cancelar cada mes.",
+      "Cada mes se paga por separado. No se cobra nada automáticamente, y usted puede parar cuando quiera.",
       "Una inscripción a mitad de mes paga solo las sesiones restantes.",
       "Una sesión perdida no se reembolsa: la plaza sigue reservada en una clase fija.",
       "Una sesión cancelada por la academia se sustituye."
@@ -2074,7 +2074,7 @@
   },
   "/fr/legal/conditions": {
    "title": "Condiciones de uso y de venta | Rewayah Academy",
-   "description": "Las reglas de uso del servicio y de venta de las suscripciones de Rewayah Academy.",
+   "description": "Las reglas de uso del servicio y de venta de los cursos de Rewayah Academy.",
    "h1": "Condiciones de uso y de venta",
    "intro": "Versión 2026-11-v2, texto del 6 de noviembre de 2026. Estas condiciones se aplican desde el momento en que usted crea una cuenta o inscribe a un alumno. Léalas completas, son breves.",
    "sections": [
@@ -2116,7 +2116,7 @@
      "title": "Precio y pago",
      "paragraphs": [
       "Los precios figuran en la página Precios y en la aplicación, en el momento de elegir una fórmula. Están en dólares estadounidenses y sin impuestos.",
-      "La suscripción se renueva cada mes. El sistema calcula los descuentos en la factura del hogar.",
+      "Cada mes es una compra aparte: usted la paga en la aplicación. El sistema calcula los descuentos en la factura del hogar.",
       "El pago se realiza a través de un proveedor de pagos.",
       "No hay prueba gratuita. Usted paga al principio. Si el curso no le conviene, puede dejarlo dentro de los 14 días siguientes al pago: le reembolsamos lo que pagó, menos las sesiones ya cursadas.",
       "Para dejar el curso, obtener un reembolso o pagar con retraso, véase el texto Cancelación y reembolso."
@@ -2185,10 +2185,9 @@
     },
     {
      "id": "s2",
-     "title": "Cancelar la suscripción",
+     "title": "Dejar los cursos",
      "paragraphs": [
-      "La suscripción mensual se cancela en cualquier momento, sin justificación. Termina al final del mes en curso.",
-      "Pasado el plazo de desistimiento, cancelar una fórmula pagada por adelantado, trimestral o anual, sigue siendo un derecho. Los meses empezados se cuentan al precio mensual normal, sin el descuento de la fórmula, y el resto se reembolsa.",
+      "Usted puede parar cuando quiera, sin dar motivos y sin gastos. Las clases continúan hasta el final del mes ya pagado.",
       "Una inscripción a mitad de mes paga solo las sesiones restantes del mes."
      ]
     },
@@ -2205,8 +2204,8 @@
      "id": "s4",
      "title": "Pago con retraso",
      "paragraphs": [
-      "Antes de la renovación, usted recibe recordatorios automáticos.",
-      "Después de la fecha de renovación, se aplica un breve plazo de gracia: el alumno sigue sus cursos y el impago se muestra en la cuenta del tutor.",
+      "Antes del comienzo del mes, usted recibe recordatorios automáticos.",
+      "Si el mes no se paga, el alumno sigue sus clases los primeros días; después, el acceso a las sesiones se detiene.",
       "Si el pago sigue sin llegar, se suspende el acceso a las sesiones y a los recursos. El espacio permanece abierto para ver el perfil, el historial y pagar. La plaza se conserva durante un tiempo.",
       "Después, la plaza se libera para la lista de espera. La vuelta sigue siendo posible sin gastos, en una nueva Clase.",
       "Las fechas exactas son las de la política de precios vigente (página Precios)."
@@ -2216,7 +2215,7 @@
      "id": "s5",
      "title": "Paso a la fórmula para adultos",
      "paragraphs": [
-      "Un alumno que cumple 18 años pasa a la fórmula para adultos en la siguiente renovación. El padre o la madre recibe un aviso con antelación."
+      "Un alumno que cumple 18 años pasa a la fórmula para adultos al mes siguiente. El padre o la madre recibe un aviso con antelación."
      ]
     },
     {
@@ -2281,7 +2280,7 @@
       "Para un alumno: la fecha de nacimiento, que sirve para elegir la fórmula adecuada y las reglas propias de los menores.",
       "Opcional: foto, teléfono, dirección postal, nivel, preferencias de horario.",
       "Durante los cursos: la asistencia, el cuaderno de seguimiento y el progreso del alumno.",
-      "Para pagar: la suscripción y las facturas. El pago en sí se realiza a través de un proveedor de pagos.",
+      "Para pagar: los meses pagados y las facturas. El pago en sí se realiza a través de un proveedor de pagos.",
       "Para un profesor: un documento de identidad, guardado aparte en un espacio privado.",
       "Sus consentimientos: la versión de cada texto aceptado y la fecha.",
       "Informes de errores técnicos, sin captura de pantalla, sin nombre y sin identidad."
@@ -2293,7 +2292,7 @@
      "paragraphs": [
       "Formar las Clases e impartir los cursos.",
       "Seguir la asistencia y el progreso.",
-      "Facturar la suscripción.",
+      "Facturar los cursos.",
       "Proteger a los alumnos y controlar la calidad de las sesiones.",
       "Reparar las averías."
      ]

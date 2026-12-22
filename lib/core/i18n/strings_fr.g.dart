@@ -29412,8 +29412,8 @@ class Traductions$juridique$conditions$fr {
 	/// fr: 'Conditions d'utilisation et de vente'
 	String get titre => 'Conditions d\'utilisation et de vente';
 
-	/// fr: 'Les règles d'utilisation du service et de vente des abonnements.'
-	String get resume => 'Les règles d\'utilisation du service et de vente des abonnements.';
+	/// fr: 'Les règles d'utilisation du service et de vente des cours.'
+	String get resume => 'Les règles d\'utilisation du service et de vente des cours.';
 
 	/// fr: 'Ces conditions s'appliquent dès que vous créez un compte ou que vous inscrivez un élève. Lisez-les en entier, elles sont courtes.'
 	String get intro => 'Ces conditions s\'appliquent dès que vous créez un compte ou que vous inscrivez un élève. Lisez-les en entier, elles sont courtes.';
@@ -59183,7 +59183,7 @@ class Traductions$juridique$conditions$s4$fr {
 
 	List<String> get blocs => [
 		'Les prix figurent sur la page Tarifs et dans l\'application, au moment de choisir une formule. Ils sont en dollars américains et hors taxes.',
-		'L\'abonnement se renouvelle chaque mois. Les remises sont calculées par le système sur la facture du foyer.',
+		'Chaque mois est un achat à part : vous le payez vous-même dans l\'application. Les remises sont calculées par le système sur la facture du foyer.',
 		'Le paiement passe par un prestataire de paiement.',
 		'Il n\'y a pas d\'essai gratuit. Pendant le délai de rétractation, qui court à partir du paiement, vous êtes remboursé de ce que vous avez payé, sauf les séances déjà suivies (voir le texte Annulation et remboursement).',
 		'Sans paiement, l\'élève n\'a plus accès aux séances ni aux ressources. Son espace reste ouvert pour voir son profil, son historique et payer.',
@@ -59274,12 +59274,11 @@ class Traductions$juridique$annulation$s2$fr {
 
 	// Translations
 
-	/// fr: '2. Arrêter l'abonnement'
-	String get titre => '2. Arrêter l\'abonnement';
+	/// fr: '2. Arrêter les cours'
+	String get titre => '2. Arrêter les cours';
 
 	List<String> get blocs => [
-		'L\'abonnement mensuel s\'arrête à tout moment, sans justification. Il prend fin à la fin du mois en cours.',
-		'Après le délai de rétractation, arrêter une formule payée d\'avance, au trimestre ou à l\'année, reste un droit. Les mois commencés sont comptés au prix mensuel normal, sans la remise de la formule, et le reste est remboursé.',
+		'Vous arrêtez quand vous voulez, sans raison et sans frais. Les cours continuent jusqu\'à la fin du mois déjà payé.',
 		'Une inscription en cours de mois paie seulement les séances restantes du mois.',
 	];
 }
@@ -59314,8 +59313,8 @@ class Traductions$juridique$annulation$s4$fr {
 	String get titre => '4. Paiement en retard';
 
 	List<String> get blocs => [
-		'Avant le renouvellement, vous recevez des rappels automatiques.',
-		'Après la date de renouvellement, un court délai de grâce s\'applique : l\'élève suit ses cours et l\'impayé s\'affiche chez le tuteur.',
+		'Avant le début du mois, vous recevez des rappels automatiques.',
+		'Si le mois n\'est pas payé, l\'élève suit encore ses cours les premiers jours, puis l\'accès aux séances s\'arrête.',
 		'Si le paiement n\'arrive toujours pas, l\'accès aux séances et aux ressources est suspendu. L\'espace reste ouvert pour voir le profil, l\'historique et payer. La place est gardée quelque temps.',
 		'Ensuite, la place est libérée pour la liste d\'attente. Le retour reste possible sans frais, dans une nouvelle Classe.',
 		'Les dates exactes sont celles de la politique tarifaire en vigueur (page Tarifs).',
@@ -59334,7 +59333,7 @@ class Traductions$juridique$annulation$s5$fr {
 	String get titre => '5. Passage à la formule adulte';
 
 	List<String> get blocs => [
-		'Un élève qui atteint 18 ans passe à la formule adulte au renouvellement suivant. Le parent est prévenu à l\'avance.',
+		'Un élève qui atteint 18 ans passe à la formule adulte au mois suivant. Le parent est prévenu à l\'avance.',
 	];
 }
 
@@ -59408,7 +59407,7 @@ class Traductions$juridique$confidentialite$s2$fr {
 		'- Pour un élève : la date de naissance, qui sert à choisir la bonne formule et les règles propres aux mineurs.',
 		'- Facultatif : photo, téléphone, adresse, niveau, préférences d\'horaires.',
 		'- Pendant les cours : la présence, le cahier de transmission et la progression de l\'élève.',
-		'- Pour payer : l\'abonnement et les factures. Le paiement lui-même passe par un prestataire de paiement.',
+		'- Pour payer : les mois payés et les factures. Le paiement lui-même passe par un prestataire de paiement.',
 		'- Pour un enseignant : une pièce d\'identité, gardée à part dans un espace privé.',
 		'- Vos accords : la version de chaque texte accepté et la date.',
 		'- Des rapports d\'erreurs techniques, sans capture d\'écran, sans nom et sans identité.',
@@ -59429,7 +59428,7 @@ class Traductions$juridique$confidentialite$s3$fr {
 	List<String> get blocs => [
 		'- Former les Classes et assurer les cours.',
 		'- Suivre la présence et la progression.',
-		'- Facturer l\'abonnement.',
+		'- Facturer les cours.',
 		'- Protéger les élèves et contrôler la qualité des séances.',
 		'- Réparer les pannes.',
 		'- Répondre plus vite à vos messages, avec l\'aide d\'un assistant numérique (voir le point 4).',

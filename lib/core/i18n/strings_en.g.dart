@@ -13960,7 +13960,7 @@ class _Traductions$juridique$conditions$en extends Traductions$juridique$conditi
 
 	// Translations
 	@override String get titre => 'Terms of use and sale';
-	@override String get resume => 'The rules for using the service and selling subscriptions.';
+	@override String get resume => 'The rules for using the service and for the sale of the courses.';
 	@override String get intro => 'These terms apply as soon as you create an account or register a student. Read them in full, they are short.';
 	@override late final _Traductions$juridique$conditions$s1$en s1 = _Traductions$juridique$conditions$s1$en._(_root);
 	@override late final _Traductions$juridique$conditions$s2$en s2 = _Traductions$juridique$conditions$s2$en._(_root);
@@ -28824,7 +28824,7 @@ class _Traductions$juridique$conditions$s4$en extends Traductions$juridique$cond
 	@override String get titre => '4. Prices and payment';
 	@override List<String> get blocs => [
 		'Prices appear on the Prices page and in the app, when choosing a plan. They are in US dollars and exclude tax.',
-		'The subscription renews every month. Discounts are calculated by the system on the household\'s invoice.',
+		'Each month is a separate purchase: you pay for it yourself in the app. Discounts are calculated by the system on the household’s invoice.',
 		'Payment goes through a payment provider.',
 		'There is no free trial. During the withdrawal period, which runs from payment, you are refunded what you paid, except for sessions already attended (see the Cancellation and refund text).',
 		'Without payment, the student no longer has access to sessions or resources. Their space stays open to see their profile, their history and to pay.',
@@ -28898,10 +28898,9 @@ class _Traductions$juridique$annulation$s2$en extends Traductions$juridique$annu
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => '2. Stopping the subscription';
+	@override String get titre => '2. Stopping the lessons';
 	@override List<String> get blocs => [
-		'The monthly subscription may be stopped at any time, without justification. It ends at the end of the current month.',
-		'After the withdrawal period, stopping a plan paid in advance, by the quarter or by the year, remains a right. Months begun are counted at the normal monthly price, without the plan\'s discount, and the remainder is refunded.',
+		'You can stop whenever you want, without giving a reason and at no cost. Lessons continue until the end of the month already paid.',
 		'A registration during the month pays only the remaining sessions of the month.',
 	];
 }
@@ -28930,8 +28929,8 @@ class _Traductions$juridique$annulation$s4$en extends Traductions$juridique$annu
 	// Translations
 	@override String get titre => '4. Late payment';
 	@override List<String> get blocs => [
-		'Before renewal, you receive automatic reminders.',
-		'After the renewal date, a short grace period applies: the student attends their classes and the unpaid amount is shown to the Guardian.',
+		'Before the month begins, you receive automatic reminders.',
+		'If the month is not paid, the student can still attend during the first days, then access to the sessions stops.',
 		'If payment still does not arrive, access to sessions and resources is suspended. The space stays open to see the profile, the history and to pay. The place is kept for some time.',
 		'Then, the place is released to the waiting list. Returning remains possible at no cost, in a new Class.',
 		'The exact dates are those of the pricing policy in force (Prices page).',
@@ -28947,7 +28946,7 @@ class _Traductions$juridique$annulation$s5$en extends Traductions$juridique$annu
 	// Translations
 	@override String get titre => '5. Moving to the adult plan';
 	@override List<String> get blocs => [
-		'A student who reaches 18 moves to the adult plan at the next renewal. The parent is notified in advance.',
+		'A student who turns 18 moves to the adult plan the following month. The parent is told in advance.',
 	];
 }
 
@@ -29007,7 +29006,7 @@ class _Traductions$juridique$confidentialite$s2$en extends Traductions$juridique
 		'- For a student: the date of birth, which is used to choose the right plan and the rules specific to minors.',
 		'- Optional: photo, phone, address, level, timetable preferences.',
 		'- During classes: attendance, the handover notebook and the student\'s progress.',
-		'- To pay: the subscription and invoices. The payment itself goes through a payment provider.',
+		'- To pay: the months paid and the invoices. The payment itself goes through a payment provider.',
 		'- For a Teacher: an ID document, kept apart in a private space.',
 		'- Your agreements: the version of each text accepted and the date.',
 		'- Technical error reports, with no screenshot, no name and no identity.',
@@ -29025,7 +29024,7 @@ class _Traductions$juridique$confidentialite$s3$en extends Traductions$juridique
 	@override List<String> get blocs => [
 		'- To form the Classes and deliver the classes.',
 		'- To follow attendance and progress.',
-		'- To invoice the subscription.',
+		'- To bill the lessons.',
 		'- To protect the students and review the quality of sessions.',
 		'- To repair outages.',
 		'- To answer your messages faster, with the help of a digital assistant (see point 4).',

@@ -405,7 +405,7 @@
      "title": "Payment dates",
      "generated": "echeances",
      "paragraphs": [
-      "The 14-day period applies to every plan; the dates in the month apply to the monthly subscription. The full rules are on the Cancellation and refund page."
+      "You have 14 days after your first payment to change your mind. The full rules are on the Cancellation and refund page."
      ]
     },
     {
@@ -413,7 +413,7 @@
      "title": "Good to know before you order",
      "points": [
       "There is no trial. You pay at the start. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
-      "The subscription renews every month and can be cancelled every month.",
+      "Each month is paid separately. Nothing is charged automatically, and you can stop whenever you want.",
       "If you enrol partway through the month, you pay only for the remaining sessions.",
       "A missed session is not refunded: your place stays reserved in a fixed class.",
       "A session cancelled by the academy is replaced."
@@ -2074,7 +2074,7 @@
   },
   "/fr/legal/conditions": {
    "title": "Terms of use and sale | Rewayah Academy",
-   "description": "The rules for using the service and for the sale of Rewayah Academy subscriptions.",
+   "description": "The rules for using the service and for the sale of Rewayah Academy courses.",
    "h1": "Terms of use and sale",
    "intro": "Version 2026-11-v2, text of 6 November 2026. These terms apply as soon as you create an account or enrol a student. Read them in full; they are short.",
    "sections": [
@@ -2116,7 +2116,7 @@
      "title": "Prices and payment",
      "paragraphs": [
       "Prices are shown on the Prices page and in the app, when you choose a plan. They are in US dollars and before tax.",
-      "The subscription renews every month. Discounts are calculated by the system on the household’s invoice.",
+      "Each month is a separate purchase: you pay for it yourself in the app. Discounts are calculated by the system on the household’s invoice.",
       "Payment goes through a payment provider.",
       "There is no free trial. You pay at the start. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
       "To stop, get a refund or pay late, see the Cancellation and refund text."
@@ -2185,10 +2185,9 @@
     },
     {
      "id": "s2",
-     "title": "Stopping the subscription",
+     "title": "Stopping the lessons",
      "paragraphs": [
-      "The monthly subscription can be stopped at any time, without giving a reason. It ends at the end of the current month.",
-      "After the withdrawal period, stopping a plan paid in advance, by the quarter or by the year, remains your right. The months that have started are charged at the normal monthly price, without the plan’s discount, and the rest is refunded.",
+      "You can stop whenever you want, without giving a reason and at no cost. Lessons continue until the end of the month already paid.",
       "If you enrol partway through the month, you pay only for the remaining sessions of that month."
      ]
     },
@@ -2205,8 +2204,8 @@
      "id": "s4",
      "title": "Late payment",
      "paragraphs": [
-      "Before renewal, you receive automatic reminders.",
-      "After the renewal date, a short grace period applies: the student keeps attending classes and the unpaid amount is shown to the guardian.",
+      "Before the month begins, you receive automatic reminders.",
+      "If the month is not paid, the student can still attend during the first days, then access to the sessions stops.",
       "If the payment still does not arrive, access to sessions and resources is suspended. The space stays open so you can see the profile and the history, and pay. The place is kept for a while.",
       "After that, the place is released to the waiting list. Coming back remains possible at no cost, in a new Class.",
       "The exact dates are those of the pricing policy in force (Prices page)."
@@ -2216,7 +2215,7 @@
      "id": "s5",
      "title": "Moving to the adult plan",
      "paragraphs": [
-      "A student who turns 18 moves to the adult plan at the next renewal. The parent is told in advance."
+      "A student who turns 18 moves to the adult plan the following month. The parent is told in advance."
      ]
     },
     {
@@ -2281,7 +2280,7 @@
       "For a student: date of birth, which is used to choose the right plan and the rules that apply to minors.",
       "Optional: photo, phone number, address, level, schedule preferences.",
       "During classes: attendance, the class logbook and the student’s progress.",
-      "To pay: the subscription and the invoices. The payment itself goes through a payment provider.",
+      "To pay: the months paid and the invoices. The payment itself goes through a payment provider.",
       "For a teacher: an identity document, kept separately in a private space.",
       "Your consents: the version of each text you accepted and the date.",
       "Technical error reports, with no screenshot, no name and no identity."
@@ -2293,7 +2292,7 @@
      "paragraphs": [
       "To form the Classes and run the classes.",
       "To follow attendance and progress.",
-      "To bill the subscription.",
+      "To bill the lessons.",
       "To protect students and check the quality of sessions.",
       "To fix breakdowns."
      ]
