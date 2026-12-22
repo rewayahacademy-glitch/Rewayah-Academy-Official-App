@@ -77,6 +77,8 @@ RETURNS bigint LANGUAGE sql AS $$
 INSERT INTO auth.users (id, email) SELECT pg_temp.u(s), 'studio-' || lower(s) || '@test.invalid'
   FROM unnest(ARRAY['a1', 'a2', 'h1', 'h2', 'h3', 'g1', 'M1', 'M2', 'M3', 'F1', 'C1']) s;
 INSERT INTO public.households (id, timezone) VALUES ('5d10ffff-ffff-4fff-8fff-000000000001', 'Europe/Paris');
+-- Les signatures d'un enseignant ne sont pas l'objet de ce fichier.
+ALTER TABLE public.profiles DISABLE TRIGGER profiles_guard_teacher_activation_signatures;
 INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender) VALUES
  (pg_temp.u('a1'), 'ST-ADM-0001', 'admin', NULL, 'Direction', 'Homme', 'active', 'male'),
  (pg_temp.u('a2'), 'ST-ADM-0002', 'admin', NULL, 'Direction', 'Femme', 'active', 'female'),
@@ -88,6 +90,7 @@ INSERT INTO public.profiles (id, immutable_id, role, first_name, last_name, acco
 SELECT pg_temp.u(s), 'ST-CAN-' || s, 'teacher', 'Candidat', s, 'pending_kyc',
        CASE WHEN s = 'F1' THEN 'female' ELSE 'male' END::public.gender
   FROM unnest(ARRAY['M1', 'M2', 'M3', 'F1', 'C1']) s;
+ALTER TABLE public.profiles ENABLE TRIGGER profiles_guard_teacher_activation_signatures;
 INSERT INTO public.teacher_profiles (profile_id, country, languages, kyc_status)
 SELECT pg_temp.u(s), 'SA', ARRAY[]::text[], 'pending' FROM unnest(ARRAY['h1', 'h3', 'M1', 'M2', 'M3', 'F1', 'C1']) s
 ON CONFLICT (profile_id) DO NOTHING;
