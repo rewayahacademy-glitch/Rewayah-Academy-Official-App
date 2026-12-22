@@ -1,6 +1,7 @@
 """Prépare une publication : tout ce que l'outil demande, prêt à copier. Aucune vidéo ne passe par le dépôt GitHub.
 
 Usage : python3 preparer.py v69 2026-12-23T09:00        heure de la Guinée (GMT) ; 09:00 le matin, 18:30 le soir
+        python3 preparer.py --buffer v74 v18            ce que demande Buffer : texte, titre, image de couverture
         python3 preparer.py --couvertures planche.png   les images de couverture de toutes les vidéos, à regarder
 Rend l'objet `info` de Metricool (outil createScheduledPost, blogId 7521895). L'adresse de la vidéo vient du dépôt privé
 Hugging Face et ne marche qu'une heure : Metricool en garde aussitôt sa propre copie, il faut donc programmer sans attendre.
@@ -32,8 +33,17 @@ def info(v, quand):
             "facebookData": {"type": "REEL", "title": d["titre"]}}
 
 
+def tampon(v):
+    """Ce que demande Buffer (outil create_post), le même texte pour les trois réseaux. YouTube : une vidéo par jour au plus (offre gratuite, 22/12/2026)."""
+    d = texte(v); titres = json.load(open(ICI + "/titres_youtube.json", encoding="utf-8")); promo = d["famille"] != "valeur"
+    return {"text": d["legende"], "couverture": couverture(v), "tiktok": {"title": d["titre"], "isAiGenerated": True, "isBrandOrganic": promo}, "facebook": {"type": "reel"},
+            "youtube": {"type": "short", "title": titres.get(v, d["legende"].split("\n")[0])[:100], "categoryId": "27", "privacy": "public", "madeForKids": False, "isAiGenerated": True}}
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "--couvertures":
+    if sys.argv[1] == "--buffer":
+        for v in sys.argv[2:]: print(v, json.dumps(tampon(v), ensure_ascii=False))
+    elif sys.argv[1] == "--couvertures":
         vs = sorted(f[:3] if f[3] in ".-" else f[:4] for f in os.listdir(STUDIO + "/out") if re.match(r"v\d\d\w?-fini\.mp4$", f)); vs = [v for v in vs if texte(v).get("legende")]; d = sys.argv[2] + ".d"; os.makedirs(d, exist_ok=True)
         for v in vs: subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-ss", str(couverture(v) / 1000), "-i", f"{STUDIO}/out/{v}-fini.mp4", "-frames:v", "1", "-vf", "scale=200:-2,drawtext=text=" + v + ":x=6:y=h-24:fontsize=18:fontcolor=white", f"{d}/{v}.png"], check=True)
         subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-pattern_type", "glob", "-i", f"{d}/v*.png", "-vf", "tile=10x8", "-frames:v", "1", sys.argv[2]], check=True); print(len(vs), "couvertures :", sys.argv[2])

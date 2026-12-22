@@ -208,10 +208,14 @@ télécharge la vidéo.
   l'ordre, un jour sur deux.
 - **Le texte** : l'accroche écrite à la main, puis la fin mise par `publication/legendes.py` (la phrase que les gens cherchent, cinq mots-dièse au plus).
   Des mots français : un mot anglais ou un nom de ville amène un public qui ne nous comprend pas.
-- **Préparer** : `python3 publication/preparer.py v69 2026-12-23T09:00` rend l'objet à donner à Metricool (`createScheduledPost`, blogId 7521895). L'adresse
-  de la vidéo dure une heure ; Metricool garde aussitôt sa copie. Ensuite `python3 publication/calendrier.py ajoute …`, et `calendrier.py` dit la suite.
-- **Les quotas gratuits** (relevés le 22/12/2026) : Metricool, 20 publications par mois, une par réseau, remises à zéro le 1er ; Buffer, 10 en attente par
-  réseau, qu'on recharge autant qu'on veut, trois réseaux. Buffer porte le quotidien dès que le directeur l'a reconnecté (envoi de fichiers autorisé).
-- **Toujours** : voix de synthèse déclarée (`isAigc`), « contenu promotionnel » déclaré pour une vidéo d'inscription, jamais une vidéo de `ATTEND`.
+- **Où** : **Buffer** porte TikTok, Facebook et YouTube (« My organization », trois réseaux, 10 publications en attente par réseau, qu'on recharge autant
+  qu'on veut). **YouTube : une vidéo par vingt-quatre heures au plus** sur l'offre gratuite (relevé le 22/12/2026) : une par jour, à 18 h 30. **Metricool** (blogId
+  7521895) reste en réserve : 20 publications par mois, une par réseau, remises à zéro le 1er ; Instagram y est relié, mais le directeur ne l'a pas demandé.
+- **Programmer dans Buffer** : `python3 publication/calendrier.py` dit la suite ; `upload_asset` pour chaque vidéo ; `publication/envoyer_buffer.py` envoie les
+  fichiers ; `preparer.py --buffer v74 …` donne les textes, le titre YouTube (`titres_youtube.json`, une question ou une phrase qu'on cherche) et l'image de
+  couverture ; `create_post` pour chaque réseau (`mode` customScheduled, `schedulingType` automatic) ; `envoyer_buffer.py --noter` écrit le calendrier.
+- **Programmer dans Metricool** : `python3 publication/preparer.py v69 2026-12-23T09:00` rend l'objet à donner à `createScheduledPost`. L'adresse de la vidéo dure
+  une heure ; Metricool garde aussitôt sa copie. Ensuite `calendrier.py ajoute …`.
+- **Toujours** : voix de synthèse déclarée (`isAigc`, `isAiGenerated`), « contenu promotionnel » déclaré pour une vidéo d'inscription, jamais une vidéo de `ATTEND`.
 - **Les chiffres du 22/12/2026** : TikTok 31 abonnés, 170 à 450 vues par vidéo ; Facebook 1 798 abonnés, dont 61 % en Guinée, 5 % aux États-Unis, 4 % en France,
   240 à 380 vues, 3 à 10 secondes regardées en moyenne. À comparer dans un mois.
