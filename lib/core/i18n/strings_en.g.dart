@@ -17584,7 +17584,7 @@ class _Traductions$documentsAttestes$certificat$en extends Traductions$documents
 
 	// Translations
 	@override String get titre => 'Certificate of enrolment';
-	@override String detail({required Object classe}) => 'Class ${classe}. Valid for three months.';
+	@override String detail({required Object classe}) => '${classe}. Valid for three months.';
 	@override String get sansClasse => 'First place the student in a class.';
 }
 
@@ -57723,7 +57723,7 @@ extension on TraductionsEn {
 			'listesImprimees.genre.homme' => 'Man',
 			'documentsAttestes.section' => 'Other documents',
 			'documentsAttestes.certificat.titre' => 'Certificate of enrolment',
-			'documentsAttestes.certificat.detail' => ({required Object classe}) => 'Class ${classe}. Valid for three months.',
+			'documentsAttestes.certificat.detail' => ({required Object classe}) => '${classe}. Valid for three months.',
 			'documentsAttestes.certificat.sansClasse' => 'First place the student in a class.',
 			'documentsAttestes.engagement.detail' => ({required Object date, required Object version}) => 'Signed on ${date}, version ${version}',
 			'documentsAttestes.engagement.sansTexte' => ({required Object date, required Object version}) => 'Signed on ${date}, version ${version}. The text of this version is not kept here: no copy to print.',

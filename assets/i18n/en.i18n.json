@@ -23615,7 +23615,7 @@
     "section": "Other documents",
     "certificat": {
       "titre": "Certificate of enrolment",
-      "detail": "Class {classe}. Valid for three months.",
+      "detail": "{classe}. Valid for three months.",
       "sansClasse": "First place the student in a class."
     },
     "engagement": {

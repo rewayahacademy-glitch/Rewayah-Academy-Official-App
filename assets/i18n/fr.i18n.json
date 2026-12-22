@@ -23603,7 +23603,7 @@
     "section": "Autres documents",
     "certificat": {
       "titre": "Certificat d'inscription",
-      "detail": "Classe {classe}. Valable trois mois.",
+      "detail": "{classe}. Valable trois mois.",
       "sansClasse": "Placez d'abord l'élève dans une classe."
     },
     "engagement": {

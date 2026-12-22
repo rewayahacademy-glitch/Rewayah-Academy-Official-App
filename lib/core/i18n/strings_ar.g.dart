@@ -285,7 +285,7 @@ class _Traductions$commun$ar extends Traductions$commun$fr {
 	@override String get valider => 'تأكيد';
 	@override String get fermer => 'إغلاق';
 	@override String get chargement => 'جارٍ التحميل';
-	@override String get sansReponse => 'لم يصل الردّ. تحقّقوا هل حُفظ الأمر قبل إعادة المحاولة.';
+	@override String get sansReponse => 'لم يصل الرد. تحقّقوا هل حُفظ الأمر قبل إعادة المحاولة.';
 	@override late final _Traductions$commun$changementNonConfirme$ar changementNonConfirme = _Traductions$commun$changementNonConfirme$ar._(_root);
 	@override String get reussite => 'تمّ.';
 	@override late final _Traductions$commun$demonstration$ar demonstration = _Traductions$commun$demonstration$ar._(_root);
@@ -18293,7 +18293,7 @@ class _Traductions$documentsAttestes$certificat$ar extends Traductions$documents
 
 	// Translations
 	@override String get titre => 'شهادة تسجيل';
-	@override String detail({required Object classe}) => 'الفصل ⁨${classe}⁩. صالحة ثلاثة أشهر.';
+	@override String detail({required Object classe}) => '⁨${classe}⁩. صالحة ثلاثة أشهر.';
 	@override String get sansClasse => 'ضعوا الطالب في فصل أولًا.';
 }
 
@@ -22364,7 +22364,7 @@ class _Traductions$admin$liensPromotion$formulaire$ar extends Traductions$admin$
 	@override String get manqueSource => 'اختاروا أين سيُنشر هذا الرابط.';
 	@override String get finInvalide => 'اكتبوا نهاية العنوان: حروف لاتينية صغيرة وأرقام وشرطات.';
 	@override String get finPrise => 'نهاية العنوان هذه مستعملة: غيّروها.';
-	@override String get echec => 'لم يُنشأ الرابط: لم يصل الردّ. أعيدوا المحاولة.';
+	@override String get echec => 'لم يُنشأ الرابط: لم يصل الرد. أعيدوا المحاولة.';
 	@override String get horsLigne => 'يمكن إنشاء الرابط عند عودة الاتصال.';
 	@override String get noms => 'الأسماء، اسم في كل سطر';
 	@override String get nomsAide => 'شخص أو صفحة في كل سطر. لكل واحد رابطه.';
@@ -40527,7 +40527,7 @@ extension on TraductionsAr {
 			'commun.valider' => 'تأكيد',
 			'commun.fermer' => 'إغلاق',
 			'commun.chargement' => 'جارٍ التحميل',
-			'commun.sansReponse' => 'لم يصل الردّ. تحقّقوا هل حُفظ الأمر قبل إعادة المحاولة.',
+			'commun.sansReponse' => 'لم يصل الرد. تحقّقوا هل حُفظ الأمر قبل إعادة المحاولة.',
 			'commun.changementNonConfirme.reseau' => 'لم يُؤكَّد التغيير: اتصال هذا الجهاز مقطوع أو بطيء جدًا. عاد كما كان؛ أعد المحاولة عند عودة الاتصال.',
 			'commun.changementNonConfirme.indisponible' => 'لم يُؤكَّد التغيير: لا تستطيع رواية معالجته في الوقت الحالي. عاد كما كان؛ أعد المحاولة بعد بضع دقائق.',
 			'commun.changementNonConfirme.session' => 'لم يُحفظ التغيير: انتهت جلستك. سجّل دخولك من جديد، ثم أعد التغيير.',
@@ -44702,7 +44702,7 @@ extension on TraductionsAr {
 			'admin.liensPromotion.formulaire.manqueSource' => 'اختاروا أين سيُنشر هذا الرابط.',
 			'admin.liensPromotion.formulaire.finInvalide' => 'اكتبوا نهاية العنوان: حروف لاتينية صغيرة وأرقام وشرطات.',
 			'admin.liensPromotion.formulaire.finPrise' => 'نهاية العنوان هذه مستعملة: غيّروها.',
-			'admin.liensPromotion.formulaire.echec' => 'لم يُنشأ الرابط: لم يصل الردّ. أعيدوا المحاولة.',
+			'admin.liensPromotion.formulaire.echec' => 'لم يُنشأ الرابط: لم يصل الرد. أعيدوا المحاولة.',
 			'admin.liensPromotion.formulaire.horsLigne' => 'يمكن إنشاء الرابط عند عودة الاتصال.',
 			'admin.liensPromotion.formulaire.noms' => 'الأسماء، اسم في كل سطر',
 			'admin.liensPromotion.formulaire.nomsAide' => 'شخص أو صفحة في كل سطر. لكل واحد رابطه.',
@@ -59010,7 +59010,7 @@ extension on TraductionsAr {
 			'listesImprimees.genre.homme' => 'رجل',
 			'documentsAttestes.section' => 'وثائق أخرى',
 			'documentsAttestes.certificat.titre' => 'شهادة تسجيل',
-			'documentsAttestes.certificat.detail' => ({required Object classe}) => 'الفصل ⁨${classe}⁩. صالحة ثلاثة أشهر.',
+			'documentsAttestes.certificat.detail' => ({required Object classe}) => '⁨${classe}⁩. صالحة ثلاثة أشهر.',
 			'documentsAttestes.certificat.sansClasse' => 'ضعوا الطالب في فصل أولًا.',
 			'documentsAttestes.engagement.detail' => ({required Object date, required Object version}) => 'وُقّع في ⁨${date}⁩، الإصدار ⁨${version}⁩',
 			'documentsAttestes.engagement.sansTexte' => ({required Object date, required Object version}) => 'وُقّع في ⁨${date}⁩، الإصدار ⁨${version}⁩. نص هذا الإصدار غير محفوظ هنا: لا نسخة للطباعة.',

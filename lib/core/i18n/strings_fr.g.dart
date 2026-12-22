@@ -36538,8 +36538,8 @@ class Traductions$documentsAttestes$certificat$fr {
 	/// fr: 'Certificat d'inscription'
 	String get titre => 'Certificat d\'inscription';
 
-	/// fr: 'Classe {classe}. Valable trois mois.'
-	String detail({required Object classe}) => 'Classe ${classe}. Valable trois mois.';
+	/// fr: '{classe}. Valable trois mois.'
+	String detail({required Object classe}) => '${classe}. Valable trois mois.';
 
 	/// fr: 'Placez d'abord l'élève dans une classe.'
 	String get sansClasse => 'Placez d\'abord l\'élève dans une classe.';
@@ -95689,7 +95689,7 @@ extension on Traductions {
 			'listesImprimees.genre.homme' => 'Homme',
 			'documentsAttestes.section' => 'Autres documents',
 			'documentsAttestes.certificat.titre' => 'Certificat d\'inscription',
-			'documentsAttestes.certificat.detail' => ({required Object classe}) => 'Classe ${classe}. Valable trois mois.',
+			'documentsAttestes.certificat.detail' => ({required Object classe}) => '${classe}. Valable trois mois.',
 			'documentsAttestes.certificat.sansClasse' => 'Placez d\'abord l\'élève dans une classe.',
 			'documentsAttestes.engagement.detail' => ({required Object date, required Object version}) => 'Signé le ${date}, version ${version}',
 			'documentsAttestes.engagement.sansTexte' => ({required Object date, required Object version}) => 'Signé le ${date}, version ${version}. Le texte de cette version n\'est pas gardé ici : pas d\'exemplaire à imprimer.',
