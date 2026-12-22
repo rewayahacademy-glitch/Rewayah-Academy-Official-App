@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
+import 'package:rewayah_academy/features/accueil_famille/feuille_autre_appareil.dart';
 import 'package:rewayah_academy/features/appareils/appairage_page.dart';
 import 'package:rewayah_academy/features/appareils/emetteur_qr.dart';
 
@@ -260,7 +261,10 @@ void main() {
 
       expect(service.codesDemandes, <String>['e1']);
       expect(find.text(t.appareils.emetteur.consigneTitre), findsOneWidget);
-      expect(find.text(t.appareils.emetteur.consigne), findsOneWidget);
+      expect(
+        find.text(t.appareils.emetteur.consigne(adresse: adresseATaper())),
+        findsOneWidget,
+      );
       expect(find.byType(EmetteurQr), findsOneWidget);
       expect(find.text(_codeLisible), findsOneWidget);
       // L heure vient de `expires_at`, jamais d une duree codee en dur.

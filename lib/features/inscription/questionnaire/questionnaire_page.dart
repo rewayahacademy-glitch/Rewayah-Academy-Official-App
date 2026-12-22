@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +24,8 @@ import '../../../core/widgets/choice_card_group.dart';
 import '../../../core/widgets/filter_pill.dart';
 import '../../../core/widgets/lien_fleche.dart';
 import '../../connexion/connexion_page.dart' show parametreModeCreation;
+import '../../connexion/feuille_appareil_eleve.dart'
+    show entrerParAppareilEleve;
 import '../../connexion/ordre_entree.dart' show adresseConnexionDemandee;
 import '../invitation_en_cours.dart';
 import 'acces_questionnaire.dart';
@@ -337,6 +341,15 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
     onPress: () => context.go(adresseConnexionDemandee),
   );
 
+  /// La tablette neuve d'un enfant s'ouvre ici, pas sur la connexion : sans ce
+  /// lien, la consigne du tuteur (« touchez Connecter l'appareil d'un eleve »)
+  /// ne menait a rien.
+  LienFleche _lienAppareilEleve() => LienFleche(
+    key: const Key('questionnaire-appareil-eleve'),
+    libelle: t.connexion.appareilEleve,
+    onPress: () => unawaited(entrerParAppareilEleve(context, ref)),
+  );
+
   /// Un groupe de cartes a choix unique.
   Widget _cartes({
     required String cle,
@@ -456,7 +469,7 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
             _c.commencer();
             _avancer();
           }),
-          liens: <Widget>[_lienDejaCompte()],
+          liens: <Widget>[_lienDejaCompte(), _lienAppareilEleve()],
           indice: o.praxisIa,
         );
       case SorteEtape.garde:

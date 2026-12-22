@@ -10,14 +10,17 @@ import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/session/session_controleur.dart' show sessionProvider;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/groupe_reglages.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../accueil_famille/feuille_autre_appareil.dart';
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
 
@@ -46,6 +49,9 @@ class SecuriteComptePage extends ConsumerStatefulWidget {
   /// H12 : « Deconnecter mes autres appareils ».
   static const Key fermerAutresKey = Key('securite.fermerAutres');
 
+  /// « Utiliser un autre appareil », pour l'adulte qui suit les cours.
+  static const Key autreAppareilKey = Key('securite.autreAppareil');
+
   /// H12 : la phrase du resultat (fait ou echec).
   static const Key resultatKey = Key('securite.resultat');
 
@@ -58,6 +64,16 @@ class _SecuriteComptePageState extends ConsumerState<SecuriteComptePage> {
 
   /// `true` : fait ; `false` : echec ; `null` : rien tente.
   bool? _fait;
+
+  /// Le serveur dit que cette personne suit elle-meme les cours. Une page
+  /// montee sans session (demonstration, test) n'en sait rien.
+  bool get _eleveAutonome {
+    try {
+      return ref.watch(sessionProvider.select((s) => s.eleveAutonome));
+    } on Object {
+      return false;
+    }
+  }
 
   Future<void> _fermerAutres() async {
     if (_envoi) return;
@@ -134,6 +150,21 @@ class _SecuriteComptePageState extends ConsumerState<SecuriteComptePage> {
             Text(t.compte.tuteur.pageSecurite.appareils, style: phrase),
             Ecart.vSm,
             Text(t.compte.tuteur.pageSecurite.deconnexion, style: phrase),
+            // L'adulte inscrit pour lui-meme n'a pas d'accueil de la famille :
+            // son Compte est le seul endroit ou il trouve ce geste.
+            if (_eleveAutonome) ...<Widget>[
+              Ecart.vLg,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LienFleche(
+                  key: SecuriteComptePage.autreAppareilKey,
+                  libelle: t.tuteur.accueil.autreAppareil,
+                  icone: AppIcons.appareil,
+                  onPress: () => unawaited(ouvrirFeuilleAutreAppareil(context)),
+                  alignerEnDebut: true,
+                ),
+              ),
+            ],
             // H12 : hors ligne, le geste n'est pas propose (le bandeau de la
             // page le dit) ; sans adaptateur, non plus.
             if (securiteBranchee && !horsLigne) ...<Widget>[

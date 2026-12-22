@@ -31,7 +31,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
@@ -41,15 +40,14 @@ import '../../core/push/reglages_push.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
-import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/qr_lien.dart';
 import '../../core/widgets/skeleton.dart';
 import '../accueil_famille/feuille_autre_appareil.dart' show adresseApplication;
 import '../compte/carte_rubriques.dart';
@@ -440,7 +438,11 @@ class _VersLeTelephone extends StatelessWidget {
         Ecart.vLg,
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: _QrInstallation(key: InstallerPage.cleQr, lien: lien),
+          child: QrLien(
+            key: InstallerPage.cleQr,
+            lien: lien,
+            libelle: t.installer.qr.libelle,
+          ),
         ),
         Ecart.vLg,
         Text(t.installer.menu.telephone, style: _attenue(context)),
@@ -460,71 +462,6 @@ class _VersLeTelephone extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Le QR code du lien d'installation, sur le modele du QR d'appairage
-/// (`EmetteurQr`) : noir sur blanc dans les deux themes (`contenuQr`, un QR
-/// inverse se lit mal), marge de silence de quatre modules, filet du theme.
-/// Le lien n'est pas un secret : il reste ecrit et selectionnable dessous.
-class _QrInstallation extends StatelessWidget {
-  const _QrInstallation({required this.lien, super.key});
-
-  final String lien;
-
-  /// Le cote du carre blanc, marge comprise : le minimum du QR d'appairage,
-  /// lisible a bout de bras devant un ecran d'ordinateur.
-  static const double _cote = 200;
-
-  /// La marge de silence recommandee : quatre modules de chaque cote.
-  static const int _modulesSilence = 4;
-
-  @override
-  Widget build(BuildContext context) {
-    final QrValidationResult lu = QrValidator.validate(
-      data: lien,
-      errorCorrectionLevel: QrErrorCorrectLevel.M,
-    );
-    final QrCode? code = lu.qrCode;
-    // Une adresse trop longue pour un QR : le lien en texte suffit.
-    if (!lu.isValid || code == null) return const SizedBox.shrink();
-    final AppPalette palette = AppPalette.of(context);
-    final AppColorPair couleurs = palette.contenuQr;
-    // La marge suit la taille du code (sa version depend de l'adresse).
-    final double marge =
-        _cote * _modulesSilence / (code.moduleCount + 2 * _modulesSilence);
-    return Semantics(
-      image: true,
-      label: t.installer.qr.libelle,
-      child: ExcludeSemantics(
-        child: SizedBox.square(
-          dimension: _cote,
-          child: DecoratedBox(
-            decoration: couleurs.decoration(
-              borderRadius: AppRadius.arrondiSm,
-              side: palette.borderHairline.asBorderSide(),
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(marge),
-              child: QrImageView.withQr(
-                qr: code,
-                padding: EdgeInsets.zero,
-                size: _cote - 2 * marge,
-                backgroundColor: couleurs.background,
-                eyeStyle: QrEyeStyle(
-                  eyeShape: QrEyeShape.square,
-                  color: couleurs.onBackground,
-                ),
-                dataModuleStyle: QrDataModuleStyle(
-                  dataModuleShape: QrDataModuleShape.square,
-                  color: couleurs.onBackground,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

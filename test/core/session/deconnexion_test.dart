@@ -214,7 +214,7 @@ void main() {
 
   tearDown(() => base.close());
 
-  test('ligne 17 : les tables de la personne sont videes, les reglages de l appareil restent', () async {
+  test('ligne 17 : les tables de la personne sont videes ; les reglages et les eleves connectes a cet appareil restent', () async {
     await _remplir(base);
     expect((await _lignes(base)).values.toList(), everyElement(1));
 
@@ -222,7 +222,10 @@ void main() {
 
     final Map<String, int> apres = await _lignes(base);
     expect(apres.remove('preference_locale'), 1);
-    expect(apres, hasLength(4));
+    // Seul l'appairage ecrit cette table : la vider obligeait l'enfant a
+    // redemander un code au tuteur apres chaque deconnexion.
+    expect(apres.remove('profils_foyer'), 1);
+    expect(apres, hasLength(3));
     expect(apres.values.toList(), everyElement(0));
   });
 
@@ -247,7 +250,7 @@ void main() {
       'session locale fermee',
       'memoire a zero',
     ]);
-    expect((await _lignes(base))['profils_foyer'], 0);
+    expect((await _lignes(base))['sessions_a_venir'], 0);
     expect(auth.serveur.isCompleted, isFalse);
   });
 
@@ -556,7 +559,7 @@ void main() {
 
       expect(auth.deconnexions, 1);
       expect(ouvertures, 1);
-      expect((await _lignes(base))['profils_foyer'], 0);
+      expect((await _lignes(base))['sessions_a_venir'], 0);
       // PREFERENCES-PAR-COMPTE (11/11/2026) : la table des reglages reste,
       // mais le theme et la langue de l'appareil reviennent a « Systeme » et
       // le pointeur vers le compte sorti est efface.

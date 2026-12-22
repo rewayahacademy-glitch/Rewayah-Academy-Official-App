@@ -38,6 +38,11 @@ set local search_path = public, pg_catalog;
 do $$
 declare
   v_liste text[] := array[
+    -- LOT APPAREILS (22/12/2026) : l'appareil d'un eleve dit quelle session il vient d'ouvrir. Qui peut appeler : un
+    -- eleve (app_role() = 'student', app_account_valid()), avec le jeton de SON appareil (profile_id = auth.uid(),
+    -- appareil non retire). Ce qu'elle ecrit : devices.auth_session_id, lue dans son propre jeton d'acces. Aucune
+    -- notification. Relue par l'agent.
+    'rattacher_session_appareil(text)',
     -- ABSENCE-PERIODE (11/12/2026, A3 du guide de l'enseignant) : l'absence annoncee avec une date de depart et
     -- une date de retour. Qui peut appeler : un enseignant (app_role() = 'teacher', app_account_valid()), sur ses
     -- seules periodes (enseignant_id = auth.uid()). Ce qu'elles ecrivent : une ligne de public.absences_enseignant

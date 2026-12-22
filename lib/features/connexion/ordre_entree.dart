@@ -17,6 +17,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/domain/enums.dart' show AppRole;
 import '../../core/router/routes.dart';
 import '../../core/session/session_state.dart';
 import '../inscription/questionnaire/memoire_appareil.dart';
@@ -34,6 +35,62 @@ String get adresseConnexionDemandee => Uri(
   path: Routes.connexion,
   queryParameters: <String, String>{'mode': parametreModeConnexion},
 ).toString();
+
+/// La connexion de l'adulte qui suit lui-meme les cours, sur un autre de ses
+/// appareils : la page de connexion (jamais le questionnaire d'inscription),
+/// puis son espace d'eleve. Aucun secret, aucune adresse de courriel : cette
+/// adresse se montre en QR code et se copie.
+String get adresseConnexionPourMesCours => Uri(
+  path: Routes.connexion,
+  queryParameters: <String, String>{
+    'mode': parametreModeConnexion,
+    'retour': Routes.eleveAdulte,
+  },
+).toString();
+
+/// La clef du repere « la derniere session ouverte ici est celle d'un eleve » :
+/// l'application s'ouvre alors sur « Qui apprend aujourd'hui ? », pas sur la
+/// connexion par e-mail, que l'enfant ne peut pas franchir.
+const String clefAppareilEleve = 'rewayah.entree.appareil_eleve';
+
+/// La clef du repere « cet appareil sert a mes cours » : l'adulte s'y connecte
+/// avec [adresseConnexionPourMesCours] et arrive dans son espace d'eleve, meme
+/// quand la connexion passe par Google ou par le lien du courriel, qui perdent
+/// l'adresse demandee.
+const String clefEspaceEleveIci = 'rewayah.entree.espace_eleve';
+
+/// Vrai quand la derniere session ouverte sur cet appareil est celle d'un
+/// eleve. Lu a chaque decision du routeur, jamais garde en memoire : le repere
+/// change dans la meme vie de l'application.
+bool appareilDEleveIci() => lireMemoireAppareil(clefAppareilEleve) != null;
+
+/// Pose [clefAppareilEleve] : un profil d'eleve vient d'etre connecte ici.
+void retenirAppareilDEleve() => ecrireMemoireAppareil(clefAppareilEleve, '1');
+
+/// Oublie [clefAppareilEleve] : plus aucun eleve n'est connu ici (tous retires
+/// par le tuteur, memoire du navigateur effacee). L'appareil s'ouvre de nouveau
+/// sur la connexion, jamais sur la saisie d'un code que personne n'attend.
+void oublierAppareilDEleve() => effacerMemoireAppareil(clefAppareilEleve);
+
+/// Vrai quand l'adulte a demande son espace d'eleve sur cet appareil.
+bool espaceEleveDemandeIci() => lireMemoireAppareil(clefEspaceEleveIci) != null;
+
+/// Retient la demande portee par [adresse] (requete ou fragment, l'application
+/// route sur `/#/...`). Seule l'adresse exacte de [adresseConnexionPourMesCours]
+/// compte : une session expiree qui repasse par la connexion n'en est pas une.
+void retenirEspaceEleveDepuisAdresse(Uri adresse) {
+  final Map<String, String> p = <String, String>{
+    ...adresse.queryParameters,
+    ...?Uri.tryParse(adresse.fragment)?.queryParameters,
+  };
+  if (p['mode'] == parametreModeConnexion &&
+      p['retour'] == Routes.eleveAdulte) {
+    ecrireMemoireAppareil(clefEspaceEleveIci, '1');
+  }
+}
+
+/// La personne se deconnecte : cet appareil ne garde plus sa demande.
+void oublierEspaceEleveIci() => effacerMemoireAppareil(clefEspaceEleveIci);
 
 /// Les parametres qu'un lien de connexion recu par e-mail ou un retour de
 /// Google pose dans l'adresse (flux PKCE : `code` ; lien a jeton :
@@ -67,15 +124,23 @@ bool lienDeConnexionDansAdresse(Uri adresse) {
 /// `invitation`, `code`...) garde toujours la connexion : elle vient d'un
 /// geste precis, jamais d'un visiteur nouveau. `mode=creer` est decide avant,
 /// par `redirectionCreationCompte`.
+///
+/// [appareilEleve] ([appareilDEleveIci]) : l'appareil d'un eleve s'ouvre sur le
+/// choix du profil. « Je suis le tuteur » porte `mode=connexion` : la connexion
+/// reste a un geste.
 String? redirectionVisiteurNouveau(
   Uri adresse, {
   required bool compteConnu,
   required bool lienRecu,
+  bool appareilEleve = false,
 }) {
-  if (compteConnu || lienRecu || adresse.queryParameters.isNotEmpty) {
+  if (lienRecu || adresse.queryParameters.isNotEmpty) {
     return null;
   }
-  return Routes.commencer;
+  if (appareilEleve) {
+    return Routes.connexionEleve;
+  }
+  return compteConnu ? null : Routes.commencer;
 }
 
 /// Le repere « compte connu » de cet appareil.
@@ -119,5 +184,14 @@ const Set<PorteAcces> _portesAvecCompte = <PorteAcces>{
 void retenirCompteSiSession(Ref ref, SessionState session) {
   if (_portesAvecCompte.contains(session.porte)) {
     ref.read(compteConnuProvider.notifier).retenir();
+  }
+  // Une session active dit a qui sert l'appareil : l'eleve, ou un adulte. Une
+  // session en attente ou sans role ne change rien.
+  if (session.porte == PorteAcces.actif && session.role != null) {
+    if (session.role == AppRole.student) {
+      retenirAppareilDEleve();
+    } else {
+      oublierAppareilDEleve();
+    }
   }
 }
