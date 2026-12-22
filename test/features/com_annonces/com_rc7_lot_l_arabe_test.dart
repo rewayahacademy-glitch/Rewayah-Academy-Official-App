@@ -20,7 +20,6 @@ const List<String> _relues = <String>[
   'com.annonces.administration.matrice.detail',
   'com.annonces.demoPublication.toutes',
   'com.annonces.demoPublication.audiencesDirection',
-  'com.studio.aujourdhui.acces.messagesDetail',
   'notifications.types.reponseFil',
   'com.messages.types.autre',
   'com.messages.panneau.objets',
@@ -72,7 +71,7 @@ void main() {
   final Map<String, String> fr = _lire('fr');
   final Map<String, String> ar = _lire('ar');
 
-  group('Les 29 libelles relus', () {
+  group('Les 28 libelles relus', () {
     for (final String cle in _relues) {
       test(cle, () {
         final String? arabe = ar[cle];

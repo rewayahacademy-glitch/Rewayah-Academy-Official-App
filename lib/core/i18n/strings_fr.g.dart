@@ -38148,11 +38148,11 @@ class Traductions$studio$direction$fr {
 	/// fr: '{fait} sur {objectif} cette semaine'
 	String semaine({required Object fait, required Object objectif}) => '${fait} sur ${objectif} cette semaine';
 
-	/// fr: '{fait} aujourd'hui'
-	String aujourdhuiSeul({required Object fait}) => '${fait} aujourd\'hui';
+	/// fr: 'Aujourd'hui : {fait}'
+	String aujourdhuiSeul({required Object fait}) => 'Aujourd\'hui : ${fait}';
 
-	/// fr: '{fait} cette semaine'
-	String semaineSeule({required Object fait}) => '${fait} cette semaine';
+	/// fr: 'Cette semaine : {fait}'
+	String semaineSeule({required Object fait}) => 'Cette semaine : ${fait}';
 
 	/// fr: 'Étudie les candidatures'
 	String get etudier => 'Étudie les candidatures';
