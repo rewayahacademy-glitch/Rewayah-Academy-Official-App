@@ -11334,7 +11334,7 @@ class _Traductions$contrats$identite$ar extends Traductions$contrats$identite$fr
 	@override String get effacerNaissance => 'محو تاريخ الميلاد';
 	@override String get effacerNationalite => 'محو الجنسية';
 	@override String get enregistrer => 'حفظ';
-	@override String get fait => 'حُفظت معلوماتك.';
+	@override String get fait => 'تم تسجيل معلوماتك.';
 	@override String get erreurNom => 'اكتب اسمك الكامل بالحروف اللاتينية.';
 	@override String get erreurAdresse => 'اكتب عنوانًا من 5 إلى 200 حرف.';
 	@override String get erreurPiece => 'اكتب من حرفين أو رقمين إلى أربعة.';

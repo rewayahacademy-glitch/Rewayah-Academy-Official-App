@@ -70,6 +70,14 @@ heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures 
   non-condamnation.
 - **Avant de signer** : faites relire par un avocat. Je ne suis pas juriste.
 
+**Corrigé d'après les alertes de Sentry du 22 décembre au soir :**
+
+- **Revenir en classe dans un autre onglet du même téléphone** : on entre tout de suite. Une élève est restée dehors deux
+  minutes pendant un vrai cours, parce que l'application attendait la permission d'un onglet qu'elle ne voyait pas.
+- **Un bouton qui disparaît sous le doigt** ne fait plus planter la page.
+- **Les alertes « canal en erreur »** ne partent plus quand un téléphone se met simplement en veille.
+- **Sentry ne garde plus l'adresse IP** de personne.
+
 **Ensuite, le Studio** (vos maquettes confirmées le 22 décembre) :
 
 - Une personne à qui vous confiez une mission arrive sur **une seule chose à faire**, avec trois réponses possibles :

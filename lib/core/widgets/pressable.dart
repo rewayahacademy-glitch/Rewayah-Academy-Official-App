@@ -214,11 +214,29 @@ class _PressableState extends State<Pressable>
   bool _presse = false;
   bool _focus = false;
 
+  /// Lu au toucher : quand la zone disparait sous le doigt, Flutter annule le
+  /// geste alors que [context] ne donne plus rien.
+  bool _sansMouvement = false;
+
   bool get _pressable =>
       widget.actif &&
       (widget.onPress != null ||
           widget.onDoubleTap != null ||
           widget.onLongPress != null);
+
+  bool _actif = true;
+
+  @override
+  void activate() {
+    super.activate();
+    _actif = true;
+  }
+
+  @override
+  void deactivate() {
+    _actif = false;
+    super.deactivate();
+  }
 
   @override
   void dispose() {
@@ -233,16 +251,20 @@ class _PressableState extends State<Pressable>
       return;
     }
     setState(() => _presse = true);
-    if (!AppMouvement.mouvementReduit(context)) {
+    _sansMouvement = AppMouvement.mouvementReduit(context);
+    if (!_sansMouvement) {
       unawaited(_controleur.reverse());
     }
   }
 
   void _relacher() {
-    if (_presse) {
+    if (!_presse) return;
+    if (_actif) {
       setState(() => _presse = false);
+    } else {
+      _presse = false;
     }
-    if (!AppMouvement.mouvementReduit(context)) {
+    if (!_sansMouvement) {
       unawaited(_controleur.forward());
     }
   }

@@ -36,6 +36,10 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   treize points à valider par lui, relecture d'un avocat, annuler un mois ni payé ni suivi, bouton « Arrêter » des
   familles, contrats dans « Mes données », effacement des pièces d'identité à 90 jours (promis, pas codé). Captures :
   `docs/current/captures/E2E/CONTRATS-1222/`.
+- **SENTRY-1222** (directeur, 22/12/2026, deux alertes reçues ; livraison 6) : `Pressable` retiré sous le doigt
+  (FLUTTER-9, reproduit par `pressable_retire_test.dart`) ; la veille temps réel ne signale qu'un canal qui reste coupé, une
+  fois par ouverture ; second onglet du même navigateur : la personne passe sans demander (séance du 22/12, élève dehors
+  1 min 58 s) ; aucune adresse IP chez Sentry ; les tracés du Coran ne questionnent plus la base (22P02).
 - **LE STUDIO** (directeur, 22/12/2026 : « Je confirme les maquettes, il faut juste changer un peu de thème quand on change
   de space pour faciliter la distinction » ; branche `claude/studio-1222`, migration `20261224100000`) : accueil d'une
   personne invitée, tâches en trois réponses, ressources, page « Le Studio » de la direction (Équipe), une teinte par

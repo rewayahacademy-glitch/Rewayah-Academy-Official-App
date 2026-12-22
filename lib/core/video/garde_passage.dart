@@ -147,6 +147,7 @@ class GardePassage extends Notifier<EtatGardePassage> {
         await _ceder(seance);
         return;
       }
+      retenirPlaceDansNavigateur(seance, eleveId: acces?.eleveId);
       if (b.demande != state.demande) {
         state = state.copieAvec(
           demande: b.demande,

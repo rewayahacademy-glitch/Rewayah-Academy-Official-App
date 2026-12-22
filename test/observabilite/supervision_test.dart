@@ -52,6 +52,14 @@ void main() {
     });
   });
 
+  test('aucune adresse IP : le serveur de Sentry n en ecrit pas une', () {
+    final SentryEvent a = Supervision.nettoyer(SentryEvent(), Hint())!;
+    final SentryEvent b = Supervision.nettoyer(SentryEvent(), Hint())!;
+    expect(a.user!.ipAddress, '0.0.0.0');
+    expect(a.user!.id, b.user!.id);
+    expect(a.user!.email, isNull);
+  });
+
   group('Nettoyage des evenements', () {
     /// Ce que PostgREST met dans une URL : le filtre, donc l'identifiant.
     const String urlAvecFiltre =

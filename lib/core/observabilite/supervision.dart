@@ -87,6 +87,13 @@ abstract final class Supervision {
     _enAttente.clear();
   }
 
+  /// Vrai quand un signalement part, ou attend le demarrage pour partir.
+  static bool get ecoutee => _demarree || temoin != null;
+
+  /// Tire au hasard a chaque ouverture : compte les personnes touchees sans en
+  /// designer aucune.
+  static final String _ouverture = SentryId.newId().toString();
+
   static bool _enCours = false;
   static const int _attenteMax = 30;
   static final List<VoidCallback> _enAttente = <VoidCallback>[];
@@ -118,6 +125,9 @@ abstract final class Supervision {
     // ignore: deprecated_member_use
     final Map<String, dynamic>? extra = evenement.extra;
     return evenement.copyWith(
+      // Sans personne nommee, le serveur de Sentry ecrit l'adresse IP de
+      // l'appareil ; une adresse deja remplie l'en empeche.
+      user: SentryUser(id: _ouverture, ipAddress: '0.0.0.0'),
       // Les autres endroits ou une URL de stockage peut voyager : modele et
       // parametres du message, requete, `extra` et `contexts` (parcours
       // recursif des chaines).

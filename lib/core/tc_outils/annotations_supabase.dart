@@ -39,7 +39,7 @@ class AnnotationsSupabase implements PortAnnotations {
     String? sessionId,
     required PorteeAnnotation portee,
   }) async {
-    if (portee == PorteeAnnotation.temporaire) {
+    if (portee == PorteeAnnotation.temporaire || !_enBase(resourceId)) {
       final AnnotationLayer? couche = await _memoire.couche(
         resourceId: resourceId,
         sessionId: sessionId,
@@ -90,6 +90,16 @@ class AnnotationsSupabase implements PortAnnotations {
     }
   }
 
+  /// La base garde les couches des documents deposes, designes par un uuid. Le
+  /// Coran de l'application a un nom fixe : ses traces vivent le temps de la
+  /// page, et la base refuserait la question.
+  static bool _enBase(String resourceId) => _uuid.hasMatch(resourceId);
+
+  static final RegExp _uuid = RegExp(
+    r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
+    caseSensitive: false,
+  );
+
   Future<AnnotationLayer?> _trouverCouche({
     required String resourceId,
     required String? sessionId,
@@ -116,6 +126,9 @@ class AnnotationsSupabase implements PortAnnotations {
     required String resourceId,
     String? sessionId,
   }) {
+    if (!_enBase(resourceId)) {
+      return _memoire.suivre(resourceId: resourceId, sessionId: sessionId);
+    }
     // Un flux Realtime ne porte qu'un seul filtre : la ressource. La portee
     // et la seance se trient ici, la RLS bornant deja les lignes recues.
     final Stream<List<Map<String, dynamic>>> query = _client
