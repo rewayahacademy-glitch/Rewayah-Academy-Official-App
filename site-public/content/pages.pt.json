@@ -323,7 +323,7 @@
   },
   "/fr/comment-ca-marche": {
    "title": "Como funciona a inscrição nas aulas de Alcorão | Rewayah",
-   "description": "Escolhe um horário publicado, a direção forma a turma e designa o professor. Nada é cobrado antes da abertura da turma.",
+   "description": "Escolhe um horário publicado, a direção forma a turma e designa o professor. O primeiro mês é-lhe devolvido por inteiro se a turma não abrir.",
    "h1": "Da inscrição à primeira aula",
    "intro": "Faz a inscrição e acompanha o seu pedido na aplicação Rewayah, em quatro etapas.",
    "sections": [
@@ -1941,7 +1941,13 @@
      "id": "limites",
      "title": "Como nos contactar",
      "paragraphs": [
-      "Respondemos por e-mail. Não há número de telefone nem WhatsApp."
+      "Escreva-nos por e-mail, ou pelo WhatsApp, no +44 20 4620 6465."
+     ],
+     "links": [
+      {
+       "label": "Escrever pelo WhatsApp",
+       "href": "https://wa.me/442046206465"
+      }
      ]
     }
    ],

@@ -323,7 +323,7 @@
   },
   "/fr/comment-ca-marche": {
    "title": "How enrolment in Quran classes works | Rewayah",
-   "description": "You choose a published schedule, the management forms the class and appoints the teacher. Nothing is charged before the class opens.",
+   "description": "You choose a published schedule, the management forms the class and appoints the teacher. The first month is refunded in full if the class does not open.",
    "h1": "From enrolment to the first class",
    "intro": "You enrol and follow your request in the Rewayah app, in four steps.",
    "sections": [
@@ -1941,7 +1941,13 @@
      "id": "limites",
      "title": "How to reach us",
      "paragraphs": [
-      "We reply by e-mail. There is no phone number and no WhatsApp."
+      "Write to us by e-mail, or on WhatsApp at +44 20 4620 6465."
+     ],
+     "links": [
+      {
+       "label": "Write on WhatsApp",
+       "href": "https://wa.me/442046206465"
+      }
      ]
     }
    ],
