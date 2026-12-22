@@ -120,7 +120,9 @@ const Liste: Vue = ({ t, m, s, a, b }) => {
 };
 
 // ---------- duel : deux choses face à face, l'une gagne ----------
-const Duel: Vue = ({ t, m, s, b }) => {
+const attente = (t: number, debut: number, e: number, forme: React.CSSProperties) => <div style={{ position: "absolute", ...forme, boxShadow: `inset 0 0 0 4px ${rgba(C.blanc, 0.22)}`, opacity: borne(ressort(t, debut, DOUX) * 1.5) * (1 - borne(e * 3)) }} />;
+
+const Duel: Vue = ({ t, m, s, a, b }) => {
   const cotes = [{ ...s.g, x: 296 }, { ...s.d, x: 784 }] as { t: string; s?: string; q: string; qt?: string; f?: string; ar?: string; coran?: boolean; x: number }[];
   const qG = s.gagne ? inst(m, s.gagne.q) : Infinity, g = s.gagne?.c === "g" ? 0 : 1;
   return (
@@ -130,7 +132,9 @@ const Duel: Vue = ({ t, m, s, b }) => {
         const dy = (1 - e) * 130 + (gagne ? -v * 24 : v * 12), kk = (gagne ? 1 + 0.035 * v : 1 - 0.09 * v) * mix(0.86, 1, e);
         const fond = gagne ? melange(i ? C.lilas : PROFOND, C.blanc, v) : i ? C.lilas : PROFOND, clair = gagne ? i === 1 || v > 0.5 : i === 1;
         return (
-          <div key={i} style={{ position: "absolute", left: c.x - l / 2, top: 985 - h, width: l, height: h, transformOrigin: "50% 100%", transform: `translateY(${dy}px) scale(${kk}) rotate(${gagne ? 0 : v * (i ? 3 : -3)}deg)`, opacity: borne(e * 2) * (gagne ? 1 : 1 - 0.42 * v) }}>
+          <React.Fragment key={i}>
+          {attente(t, a + 0.16 + i * 0.09, e, { left: c.x - l / 2, top: 985 - h, width: l, height: h, borderRadius: `${l / 2}px ${l / 2}px 0 0` })}
+          <div style={{ position: "absolute", left: c.x - l / 2, top: 985 - h, width: l, height: h, transformOrigin: "50% 100%", transform: `translateY(${dy}px) scale(${kk}) rotate(${gagne ? 0 : v * (i ? 3 : -3)}deg)`, opacity: borne(e * 2) * (gagne ? 1 : 1 - 0.42 * v) }}>
             <div style={{ position: "absolute", inset: 0, borderRadius: `${l / 2}px ${l / 2}px 0 0`, backgroundColor: fond }} />
             {c.f && <Img src={staticFile(`silhouette/${c.f}.svg`)} style={{ position: "absolute", left: l / 2 - 145, top: 70, width: 290, height: 290 }} />}
             {c.ar && <div style={{ position: "absolute", left: 0, right: 0, top: 96, height: 270, display: "flex", alignItems: "center", justifyContent: "center", direction: "rtl", fontFamily: c.coran ? P.coran : P.arabe, fontSize: base(c.ar) < 3 ? 210 : base(c.ar) < 5 ? 158 : 112, lineHeight: 1.3, color: clair ? C.encre : C.blanc }}>{c.ar}</div>}
@@ -139,6 +143,7 @@ const Duel: Vue = ({ t, m, s, b }) => {
               {c.s && <div style={{ ...petit(31, clair ? rgba(C.encre, 0.72) : rgba(C.blanc, 0.84)), marginTop: 16 }}>{c.s}</div>}
             </div>
           </div>
+          </React.Fragment>
         );
       })}
       {s.gagne && <Toile><Coche x={cotes[g].x} y={985 - 610 - 24} r={44} k={ressort(t, qG + 0.12, REBOND)} /></Toile>}
@@ -155,6 +160,7 @@ const Nombre: Vue = ({ t, m, s, a, b }) => {
   const texte = `${et[i].avant ?? ""}${s.brut ? Math.round(v) : espace(v)}${et[i].apres ?? ""}`, taille = tient(texte, 820, 300, 0.6);
   return (
     <Sortie t={t} b={b}>
+      {attente(t, a + 0.16, e, { left: 90, top: 372, width: 900, height: 440, borderRadius: 84 })}
       <div style={{ position: "absolute", left: 90, top: 372, width: 900, height: 440, borderRadius: 84, backgroundColor: C.blanc, opacity: borne(e * 2), transform: `scale(${mix(0.8, 1, e) + coup * 0.05})`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
         <div style={{ ...titre(taille, C.violet), letterSpacing: -taille * 0.05, fontVariantNumeric: "tabular-nums", lineHeight: 1 }}>{texte}</div>
         <div key={i} style={{ ...petit(44, C.encre), fontWeight: 700, marginTop: 14, textAlign: "center", padding: "0 40px", opacity: borne(ressort(t, qs[i], VIF) * 2) }}>{et[i].l}</div>

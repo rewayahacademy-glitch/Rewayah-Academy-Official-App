@@ -27,6 +27,10 @@
    "de": "l10",
    "lignes": [
     {
+     "t": "C'est nous.",
+     "q": "l10:nous"
+    },
+    {
      "t": "Cette séance,",
      "q": "l10:séance"
     },
@@ -43,7 +47,7 @@
    "id": "l1",
    "qui": "k",
    "texte": "Dix-huit heures. Il est prêt devant l'écran. Et l'enseignant ne vient pas.",
-   "en": "Six p.m. He's ready at the screen. And the teacher doesn't show up.",
+   "en": "6 pm. He's ready at the screen. And the teacher doesn't show up.",
    "s": "touche"
   },
   {

@@ -11,6 +11,12 @@
    "a": "l5",
    "lignes": [
     {
+     "t": "Il révise",
+     "q": "l4:Non",
+     "jeu": "barre",
+     "qJeu": "l4:apprend"
+    },
+    {
      "t": "Le Coran",
      "q": "l4:Coran"
     },

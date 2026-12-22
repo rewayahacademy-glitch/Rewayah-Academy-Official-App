@@ -55,6 +55,7 @@ def verifier(n):
         fouille({k: x for k, x in s.items() if k not in ("type", "de", "a")}, ou)
     for l in v["lignes"]:
         if not l.get("en"): F.append(l["id"] + " : pas d'anglais")
+        if re.search(r"\w\.\w", (l.get("en") or "").replace("rewayahacademy.com", "")): F.append(l["id"] + " : un point au milieu d'un mot anglais coupe le sous-titre (écrire « 6 pm »)")
         if "rewayahacademy.com" in l["texte"] and "Rewayah academy point com" not in (l.get("dit") or ""): F.append(l["id"] + " : l'adresse n'a pas de « dit »")
         if "ﷺ" in l["texte"] and "paix et salut sur lui" not in (l.get("dit") or ""): F.append(l["id"] + " : ﷺ sans « dit »")
         if re.search("[ء-ي]", l.get("dit") or l["texte"].replace("ﷺ", "")): F.append(l["id"] + " : de l'arabe dans la voix")

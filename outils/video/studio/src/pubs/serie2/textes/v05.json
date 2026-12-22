@@ -80,6 +80,12 @@
    "a": "e4",
    "lignes": [
     {
+     "t": "Ses diplômes",
+     "q": "e3:Non",
+     "jeu": "barre",
+     "qJeu": "e3:frère"
+    },
+    {
      "t": "De qui",
      "q": "e3:qui",
      "jeu": "geant"

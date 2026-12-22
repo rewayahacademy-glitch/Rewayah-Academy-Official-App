@@ -3,21 +3,35 @@
 La session qui a produit les 11 vidéos s'arrête ici. Tout ce qu'il faut pour continuer est dans ce fichier, dans le dépôt
 et dans le dépôt Hugging Face **privé** `rewayah/voix-rewayah`. Ne rien redemander au directeur qui soit écrit ici.
 
-## 00. État au 22/12/2026, midi (lire avant tout le reste)
+## 00. État au 22/12/2026, après-midi (lire avant tout le reste)
 
-- **Le directeur a approuvé** les voix et le ton de la vidéo 6 A et de la vidéo 11 (« J'aime bien la 6 A et la 11 »), demandé de baisser
-  les bruits de transition (fait), puis : « c'est bon tu peux te lancer sur la production de toutes les vidéos. Quand tu auras fini les
-  vidéos actuelles tu élargis, à mon réveil je veux au moins une cinquantaine de vidéos toutes plus pertinentes et percutantes que
+**78 vidéos sont faites** (44 utiles, 34 d'inscription), dans les deux styles approuvés. **Aucune n'est publiée** : l'accord porte sur la
+production. La suite dépend du directeur : il regarde, il choisit, on publie.
+
+**Première chose à faire en ouvrant une session sur les vidéos** : lire ses choix. Page « Vos vidéos, à valider »,
+https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH (elle remplace la page de stratégie, à la même adresse) ; outil ArtifactData, collection
+`avis`, un document par vidéo (`choix` : `garder` ou `revoir` ; `note`). Ce qui est « à revoir » passe avant toute nouvelle vidéo.
+
+- **Ce que le directeur a dit le 22/12** : voix et ton de la vidéo 6 A et de la vidéo 11 approuvés (« J'aime bien la 6 A et la 11 »),
+  bruits de transition à baisser (fait), puis : « c'est bon tu peux te lancer sur la production de toutes les vidéos. Quand tu auras fini
+  les vidéos actuelles tu élargis, à mon réveil je veux au moins une cinquantaine de vidéos toutes plus pertinentes et percutantes que
   l'autre. Toujours pense à donner de la valeur et pour les pubs à s'inscrire traite les douleurs, les inquiétudes, les problèmes des
   prospects potentiels. […] Et surtout quand tout sera mûr tu écris une skill utilisable pour toutes les sessions futures ».
-- **Troisième promotion** (directeur, 22/12) : « l'inscription actuelle, il s'agit de la troisième promotion. […] l'inscription pour 2027,
-  c'est pour la troisième. […] il faut attirer les gens. Il faut savoir les convaincre. » Il n'est pas nécessaire de refaire les anciennes.
-- **WhatsApp officiel** (directeur, 22/12) : +44 20 4620 6465, « ajoute-le où c'est nécessaire » : fin de toutes les vidéos, page de contact
-  du site (cinq langues, visible seulement après fusion).
+- **Troisième promotion** (registre de la marque, M-35) : « l'inscription actuelle, il s'agit de la troisième promotion. […] l'inscription
+  pour 2027, c'est pour la troisième. […] il faut attirer les gens. Il faut savoir les convaincre. » Il n'est pas nécessaire de refaire
+  les anciennes.
+- **WhatsApp officiel** (M-34) : +44 20 4620 6465, « ajoute-le où c'est nécessaire » : fin de toutes les vidéos, texte des vidéos
+  d'inscription, page de contact du site (cinq langues, visible seulement après fusion de cette branche).
 - **Les vidéos de référence** (« les deux vieux experts ») sont dans le dépôt Hugging Face privé, `serie-2026-12/videos-reference/` : peins
   une scène, coupe le son, commence au sommet. Les leçons sont dans la compétence `videos-rewayah`, section 3.
-- **Comment on fabrique maintenant** : compétence `.claude/skills/videos-rewayah` ; un fichier de texte par vidéo, `usine.sh` fait le reste.
-- **Accord de publication : non donné.** Produire n'est pas publier.
+- **Comment on fabrique** : compétence `.claude/skills/videos-rewayah` ; un fichier de texte par vidéo, `usine.sh` fait le reste.
+- **Où sont les fichiers** : vidéos en pleine qualité dans la page (bouton « Télécharger ») et dans le dépôt Hugging Face privé,
+  `serie-2026-12/videos-2026-12-22/` ; voix choisies `serie-2026-12/studio-public/audio/vNN/` (`restaurer.sh` les remet en place).
+- **Bloqué** : les vidéos 9, 11 et 52 parlent du paiement et disent la vérité de l'application (premier mois payé avec la demande, rendu en
+  entier si la classe n'ouvre pas). Le site dit encore « rien n'est facturé avant l'ouverture », conditions comprises
+  (`STRATEGIE-2026-12-22.md` §0). Le corriger avant de les publier.
+- **Non prouvé** : aucune oreille humaine n'a écouté ces voix ; deux points religieux attendent l'avis du directeur (vidéos 1 et 7).
+- **Programmation** : Metricool est relié au compte de l'académie (Facebook, Instagram, TikTok). Rien n'y a été mis.
 
 ## 0. Suite donnée le 22/12/2026 (lire d'abord)
 
