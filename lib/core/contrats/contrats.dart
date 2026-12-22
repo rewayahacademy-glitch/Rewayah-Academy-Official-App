@@ -220,7 +220,7 @@ class ContratALire {
   /// Le contrat, puis ses annexes.
   final List<PieceLue> pieces;
 
-  /// L'essentiel, en quelques points.
+  /// Les points importants, en quelques phrases.
   final List<({String titre, String texte})> points;
 
   /// Le jour avant lequel la direction attend la signature.
@@ -786,7 +786,8 @@ abstract interface class PortContratsDirection {
 
   /// Le texte d'une version, rempli avec les reglages du moment.
   Future<List<PieceLue>> apercu(
-    VersionContratComplet version,
+    SorteContratComplet sorte,
+    String version,
     LangueCarte langue,
   );
 
@@ -836,5 +837,51 @@ final FutureProvider<ContratsDirection> contratsDirectionProvider =
       (Ref ref) async =>
           await ref.watch(portContratsDirectionProvider)?.lire() ??
           const ContratsDirection(),
+      retry: (int _, Object _) => null,
+    );
+
+/// Les papiers que le dessin sait poser sur la page. Tant qu'un papier n'y est
+/// pas, sa ligne ne se montre pas : elle ouvrirait un document mal rempli.
+final Provider<Set<PapierDemarche>> papiersDessinesProvider =
+    Provider<Set<PapierDemarche>>((Ref _) => const <PapierDemarche>{});
+
+/// Vrai quand le dessin pose le bloc des parties : la personne peut alors
+/// choisir ce qui s'y ajoute (pays, naissance, nationalite, adresse, fin du
+/// passeport).
+final Provider<bool> partiesDessineesProvider = Provider<bool>(
+  (Ref _) => false,
+);
+
+/// Ce que l'enseignant connecte a donne pour ses papiers.
+final FutureProvider<IdentitePapiers> identitePapiersProvider =
+    FutureProvider.autoDispose<IdentitePapiers>(
+      (Ref ref) async =>
+          await ref.watch(portContratsProvider)?.identite() ??
+          const IdentitePapiers(),
+      retry: (int _, Object _) => null,
+    );
+
+/// Le texte garde d'un contrat signe, dans une langue.
+final FutureProviderFamily<List<PieceLue>, (String, LangueCarte)>
+texteSigneProvider = FutureProvider.autoDispose
+    .family<List<PieceLue>, (String, LangueCarte)>(
+      (Ref ref, (String, LangueCarte) cle) async =>
+          await ref.watch(portContratsProvider)?.relire(cle.$1, cle.$2) ??
+          const <PieceLue>[],
+      retry: (int _, Object _) => null,
+    );
+
+/// Le texte d'une version, tel que la direction le relit avant de signer.
+final FutureProviderFamily<
+  List<PieceLue>,
+  (SorteContratComplet, String, LangueCarte)
+>
+apercuContratProvider = FutureProvider.autoDispose
+    .family<List<PieceLue>, (SorteContratComplet, String, LangueCarte)>(
+      (Ref ref, (SorteContratComplet, String, LangueCarte) cle) async =>
+          await ref
+              .watch(portContratsDirectionProvider)
+              ?.apercu(cle.$1, cle.$2, cle.$3) ??
+          const <PieceLue>[],
       retry: (int _, Object _) => null,
     );

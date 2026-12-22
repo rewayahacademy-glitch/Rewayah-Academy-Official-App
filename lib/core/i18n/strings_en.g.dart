@@ -4884,7 +4884,6 @@ class _Traductions$contrats$signe$en extends Traductions$contrats$signe$fr {
 	@override String get titre => 'You have signed';
 	@override String phrase({required Object date, required Object heure, required Object nom}) => 'On ${date} at ${heure}, under the name ${nom}.';
 	@override String phraseSansNom({required Object date, required Object heure}) => 'On ${date} at ${heure}.';
-	@override String get retrouver => 'You will find it here whenever you want.';
 	@override String get exemplaire => 'Download or print';
 	@override String get remplace => 'Replaced by a more recent version';
 	@override String get fini => 'Contract ended';
@@ -17933,6 +17932,8 @@ class _Traductions$documentsAttestes$sortes$en extends Traductions$documentsAtte
 	@override String get remuneration => 'Pay conditions';
 	@override String get tuteur => 'Guardian terms';
 	@override String get controle => 'Audio recording and quality visit';
+	@override String get contratComplet => 'Contract for teaching services';
+	@override String get contratFamille => 'Family contract';
 }
 
 // Path: documentsAttestes.fait

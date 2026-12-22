@@ -11,6 +11,8 @@ String titreEngagement(Traductions t, String sorte) {
     'teacher_pay_conditions' => s.remuneration,
     'guardian_terms' => s.tuteur,
     'recording_and_control_notice' => s.controle,
+    'teacher_service_contract' => s.contratComplet,
+    'family_service_contract' => s.contratFamille,
     _ => sorte,
   };
 }

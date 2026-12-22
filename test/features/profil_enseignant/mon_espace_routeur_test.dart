@@ -34,6 +34,7 @@ import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/compte/informations_page.dart';
 import 'package:rewayah_academy/features/compte/lignes_compte.dart';
 import 'package:rewayah_academy/features/compte/securite_page.dart';
+import 'package:rewayah_academy/features/contrats/contrat_page.dart';
 import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 import 'package:rewayah_academy/features/profil_enseignant/accord_publication_profil.dart';
 import 'package:rewayah_academy/features/profil_enseignant/profil_enseignant_page.dart';
@@ -198,7 +199,6 @@ void main() {
   // retour du systeme.
   for (final (Key cle, String adresse) in <(Key, String)>[
     (ProfilEnseignantPage.identiteKey, Routes.enseignantProfilIdentite),
-    (ProfilEnseignantPage.contratsKey, Routes.enseignantProfilContrats),
     (ProfilEnseignantPage.publicationKey, Routes.enseignantProfilPublication),
   ]) {
     testWidgets('FIN-02 : $adresse est une route, le retour y revient', (
@@ -229,6 +229,28 @@ void main() {
       );
     });
   }
+
+  // Une seule page pour les contrats : l'ancienne adresse y mene, et le retour
+  // revient au Compte.
+  testWidgets('Mon contrat : la ligne et l ancienne adresse ouvrent la meme '
+      'page', (WidgetTester tester) async {
+    final GoRouter routeur = await _monter(tester, const Size(390, 2400));
+    String adresse() =>
+        routeur.routerDelegate.currentConfiguration.last.matchedLocation;
+    final Finder ligne = find.byKey(ProfilEnseignantPage.contratsKey);
+    await tester.ensureVisible(ligne);
+    await tester.pumpAndSettle();
+    await tester.tap(ligne);
+    await tester.pumpAndSettle();
+    expect(adresse(), Routes.compteContrat);
+    expect(find.byType(ContratPage), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(adresse(), Routes.enseignantProfil);
+    routeur.go(Routes.enseignantProfilContrats);
+    await tester.pumpAndSettle();
+    expect(adresse(), Routes.compteContrat);
+  });
 
   // L'enseignant ouvre le Coran hors de la salle, par la capacite.
   testWidgets(

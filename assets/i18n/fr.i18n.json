@@ -1497,7 +1497,6 @@
       "titre": "Vous avez signé",
       "phrase": "Le {date} à {heure}, sous le nom {nom}.",
       "phraseSansNom": "Le {date} à {heure}.",
-      "retrouver": "Vous le retrouvez ici, quand vous voulez.",
       "exemplaire": "Télécharger ou imprimer",
       "remplace": "Remplacé par une version plus récente",
       "fini": "Contrat terminé",
@@ -23576,7 +23575,9 @@
       "conduite": "Code de conduite de l'enseignant",
       "remuneration": "Conditions de rémunération",
       "tuteur": "Conditions du tuteur",
-      "controle": "Enregistrement audio et visite de contrôle"
+      "controle": "Enregistrement audio et visite de contrôle",
+      "contratComplet": "Contrat de prestation d'enseignement",
+      "contratFamille": "Contrat de la famille"
     },
     "langue": "Langue du document",
     "pdf": "Télécharger le PDF",

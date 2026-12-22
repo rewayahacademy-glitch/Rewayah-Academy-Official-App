@@ -1497,7 +1497,6 @@
       "titre": "You have signed",
       "phrase": "On {date} at {heure}, under the name {nom}.",
       "phraseSansNom": "On {date} at {heure}.",
-      "retrouver": "You will find it here whenever you want.",
       "exemplaire": "Download or print",
       "remplace": "Replaced by a more recent version",
       "fini": "Contract ended",
@@ -23588,7 +23587,9 @@
       "conduite": "Teacher code of conduct",
       "remuneration": "Pay conditions",
       "tuteur": "Guardian terms",
-      "controle": "Audio recording and quality visit"
+      "controle": "Audio recording and quality visit",
+      "contratComplet": "Contract for teaching services",
+      "contratFamille": "Family contract"
     },
     "langue": "Document language",
     "pdf": "Download the PDF",

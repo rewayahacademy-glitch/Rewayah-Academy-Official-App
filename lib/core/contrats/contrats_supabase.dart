@@ -1,6 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../documents/carte_membre.dart' show LangueCarte;
+import '../documents/carte_membre.dart'
+    show CarteRefusee, LangueCarte, RefusCarte;
+import '../documents/carte_membre_supabase.dart' show raisonDuRefus;
 import '../documents/documents_attestes.dart' show DocumentAtteste;
 import '../theme/app_delais.dart';
 import 'contrats.dart';
@@ -132,12 +134,23 @@ class ContratsSupabase implements PortContrats {
     },
   );
 
+  // Un exemplaire ou un papier se refuse comme tout document atteste : la meme
+  // feuille dit la raison.
   Future<DocumentAtteste> _emettre(
     String fonction,
     Map<String, Object?> choix,
-  ) async =>
-      DocumentAtteste.depuis(await _appelerContrat(_client, fonction, choix)) ??
-      (throw const ContratRefuse(RefusContrat.panne));
+  ) async {
+    try {
+      return DocumentAtteste.depuis(
+            await _client
+                .rpc<Object?>(fonction, params: choix)
+                .timeout(AppDelais.requeteMax),
+          ) ??
+          (throw const CarteRefusee(RefusCarte.panne));
+    } on PostgrestException catch (e) {
+      throw CarteRefusee(raisonDuRefus(e.code));
+    }
+  }
 }
 
 /// Les contrats, cote direction, par les memes fonctions.
@@ -158,12 +171,13 @@ class ContratsDirectionSupabase implements PortContratsDirection {
 
   @override
   Future<List<PieceLue>> apercu(
-    VersionContratComplet version,
+    SorteContratComplet sorte,
+    String version,
     LangueCarte langue,
   ) async => piecesDepuis(
     await _appelerContrat(_client, 'contrat_apercu', <String, Object?>{
-      'p_sorte': version.sorte.valeurBase,
-      'p_version': version.version,
+      'p_sorte': sorte.valeurBase,
+      'p_version': version,
       'p_langue': langue.name,
     }),
   );
@@ -207,6 +221,9 @@ Future<Object?> _appelerContrat(
         .rpc<Object?>(fonction, params: choix)
         .timeout(AppDelais.requeteMax);
   } on PostgrestException catch (e) {
+    // La fonction n'existe pas : ce serveur ne sert pas encore les contrats. Il
+    // n'y a donc rien a lire, et ce n'est pas une panne.
+    if (e.code == 'PGRST202') return null;
     throw ContratRefuse(raisonDuRefusContrat(e.code, e.message));
   }
 }

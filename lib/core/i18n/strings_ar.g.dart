@@ -11300,7 +11300,6 @@ class _Traductions$contrats$signe$ar extends Traductions$contrats$signe$fr {
 	@override String get titre => 'تم التوقيع';
 	@override String phrase({required Object date, required Object heure, required Object nom}) => 'في ⁨${date}⁩ الساعة ⁨${heure}⁩، بالاسم ⁨${nom}⁩.';
 	@override String phraseSansNom({required Object date, required Object heure}) => 'في ⁨${date}⁩ الساعة ⁨${heure}⁩.';
-	@override String get retrouver => 'يبقى هنا، ويمكن الرجوع إليه في أي وقت.';
 	@override String get exemplaire => 'تنزيل أو طباعة';
 	@override String get remplace => 'حلّ محلّه إصدار أحدث';
 	@override String get fini => 'انتهى العقد';
@@ -13857,7 +13856,7 @@ class _Traductions$recrutement$questionnaire$ar extends Traductions$recrutement$
 
 	// Translations
 	@override String get titre => 'طلب ترشحك';
-	@override String get conditionsTitre => 'شروط الراتب';
+	@override String get conditionsTitre => 'شروط المكافأة';
 	@override String part({required Object part}) => 'حصتك: ⁨${part}⁩ من السعر المعلن، عن كل طالب حاضر.';
 	@override String partPublic({required Object public, required Object part}) => '⁨${public}⁩: ⁨${part}⁩ من السعر المعلن، عن كل طالب حاضر.';
 	@override String get publicEnfant => 'الأطفال (من 6 إلى 17 سنة)';
@@ -13865,7 +13864,7 @@ class _Traductions$recrutement$questionnaire$ar extends Traductions$recrutement$
 	@override String get coordonneesPlusTard => 'لن تُطلب منك بياناتك المالية إلا قبل أول دفعة تتلقاها.';
 	@override String get montantsSurDemande => 'لمعرفة المبالغ، اطلبها من الإدارة.';
 	@override String conditionsDateEffet({required Object date}) => 'تُطبَّق هذه الشروط ابتداءً من ⁨${date}⁩.';
-	@override String get accordRemuneration => 'قرأت شروط الراتب هذه وأوافق عليها.';
+	@override String get accordRemuneration => 'قرأت شروط المكافأة هذه وأوافق عليها.';
 	@override String get accordManquant => 'ضع علامة في المربع لقبول هذه الشروط وإرسال طلب ترشحك.';
 	@override String get envoyer => 'إرسال طلب ترشحي';
 	@override String get cadreManquant => 'اقبل أولًا الإطار الديني والتربوي.';
@@ -13879,14 +13878,14 @@ class _Traductions$recrutement$questionnaire$ar extends Traductions$recrutement$
 	@override String incomplet({required Object question}) => 'تنقص إجابة: ⁨${question}⁩.';
 	@override String reponseInvalide({required Object question}) => 'إجابة لم تعد صالحة: ⁨${question}⁩.';
 	@override String get conflit => 'تغيّر طلب ترشحك منذ فتح هذه الصفحة. راجعه ثم أرسله.';
-	@override String get conditionsPerimees => 'تغيّرت شروط الراتب. راجعها ثم وافق عليها من جديد.';
+	@override String get conditionsPerimees => 'تغيّرت شروط المكافأة. راجعها ثم وافق عليها من جديد.';
 	@override String get interdit => 'لم يعد إرسال طلب ترشحك ممكنًا من هذه الصفحة.';
 	@override String get echec => 'إحدى إجاباتك تحتاج إلى مراجعة. راجعها ثم أعد إرسال طلب ترشحك.';
 	@override String get incertain => 'قد لا يكون طلب ترشحك قد وصل إلى أكاديمية الرواية. أعد المحاولة: لن يُسجَّل مرتين.';
 	@override String get horsLigne => 'سيمكن إرسال طلب ترشحك عند عودة الاتصال.';
 	@override String get nonOuverte => 'هذه الخطوة غير مفتوحة بعد. حسابك محفوظ.';
 	@override String get nonCharge => 'تعذّر تحميل الاستبيان.';
-	@override String get conditionsNonCharge => 'تعذّر تحميل شروط الراتب.';
+	@override String get conditionsNonCharge => 'تعذّر تحميل شروط المكافأة.';
 	@override String get envoyee => 'أُرسل طلب ترشحك. ستُعلمك الأكاديمية هنا إن لزم استكماله.';
 	@override String envoyeeLe({required Object date}) => 'أُرسل في ⁨${date}⁩.';
 	@override String get identiteTitre => 'اسمك ومدينتك';
@@ -18663,9 +18662,11 @@ class _Traductions$documentsAttestes$sortes$ar extends Traductions$documentsAtte
 	@override String get contrat => 'عقد المعلم';
 	@override String get cadre => 'الإطار الديني والتربوي';
 	@override String get conduite => 'مدونة سلوك المعلم';
-	@override String get remuneration => 'شروط الراتب';
+	@override String get remuneration => 'شروط المكافأة';
 	@override String get tuteur => 'شروط وليّ الأمر';
 	@override String get controle => 'التسجيل الصوتي وزيارة المراقبة';
+	@override String get contratComplet => 'عقد تقديم خدمات التعليم';
+	@override String get contratFamille => 'عقد الأسرة';
 }
 
 // Path: documentsAttestes.fait

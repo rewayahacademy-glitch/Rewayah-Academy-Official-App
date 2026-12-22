@@ -166,6 +166,8 @@ import 'core/communications/veille_messages_supabase.dart';
 import 'core/communications/visibilite_onglet.dart';
 import 'core/config/ecran_configuration_absente.dart';
 import 'core/config/env.dart';
+import 'core/contrats/contrats.dart';
+import 'core/contrats/contrats_supabase.dart';
 import 'core/controle/port_tirage_controle.dart';
 import 'core/controle/port_tirage_controle_supabase.dart';
 import 'core/documents/carte_membre.dart';
@@ -855,6 +857,13 @@ List<Override> _surchargesAppReelle() => <Override>[
   // 20261222800000).
   portDocumentsAttestesProvider.overrideWithValue(
     DocumentsAttestesSupabase(Supabase.instance.client),
+  ),
+  // Les contrats complets : a lire et a signer, et cote direction.
+  portContratsProvider.overrideWithValue(
+    ContratsSupabase(Supabase.instance.client),
+  ),
+  portContratsDirectionProvider.overrideWithValue(
+    ContratsDirectionSupabase(Supabase.instance.client),
   ),
   // La trace d'une impression, et les moyens de joindre (`preparer_liste`,
   // migration 20261222700000).

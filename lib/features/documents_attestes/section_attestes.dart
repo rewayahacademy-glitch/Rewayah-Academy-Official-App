@@ -1,7 +1,9 @@
 // « Autres documents », sous la carte de membre : les engagements signes de la
 // personne et le certificat d'inscription d'un eleve (lui-meme s'il est adulte,
 // son tuteur, la direction). Rien ne s'affiche quand il n'y a rien a imprimer.
-// La meme feuille sert au recu d'un paiement, depuis la page Paiements.
+// Puis les contrats complets, et les papiers qu'un enseignant demande pour ses
+// demarches. La meme feuille sert au recu d'un paiement, depuis la page
+// Paiements.
 library;
 
 import 'dart:async';
@@ -10,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/port_paiements_foyer.dart' show PaiementFoyer;
+import '../../core/contrats/contrats.dart';
 import '../../core/documents/carte_membre.dart';
 import '../../core/documents/documents_attestes.dart';
 import '../../core/documents/impression.dart';
@@ -22,11 +25,15 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
+import '../../core/widgets/champ_date.dart' show horlogeFormulairesProvider;
+import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import '../carte_membre/preparation_carte.dart' show motsCarteProvider;
 import '../carte_membre/textes_carte.dart' show dateCarte;
+import '../contrats/contrat_signe.dart' show champsDuPapier;
+import '../contrats/texte_contrat.dart' show nomPiece;
 // Le dessin (portes, QR, mise en pages) ne se charge qu'au moment de creer un
 // document : la page Paiements et les fiches n'en portent pas le poids.
 import 'dessin_attestes.dart' deferred as dessin;
@@ -41,6 +48,22 @@ abstract final class ClesAttestes {
   static Key engagement(String sorte, String version) =>
       ValueKey<String>('atteste-$sorte-$version');
 
+  /// La ligne d'un contrat complet, ou de l'une de ses annexes.
+  static Key contrat(String version, PieceContrat piece) =>
+      ValueKey<String>('atteste-contrat-$version-${piece.name}');
+
+  /// La ligne d'un papier pour une demarche.
+  static Key papier(PapierDemarche p) =>
+      ValueKey<String>('atteste-papier-${p.name}');
+
+  /// Une information ajoutee au papier.
+  static Key champ(ChampPapier c) =>
+      ValueKey<String>('atteste-champ-${c.valeurBase}');
+
+  /// Une periode, en mois ; `null` : depuis le debut.
+  static Key periode(int? mois) =>
+      ValueKey<String>('atteste-periode-${mois ?? 'tout'}');
+
   /// « Télécharger le PDF ».
   static const Key pdf = ValueKey<String>('atteste-pdf');
 
@@ -48,18 +71,36 @@ abstract final class ClesAttestes {
   static const Key imprimer = ValueKey<String>('atteste-imprimer');
 }
 
-void _ouvrirFeuille(
-  BuildContext context,
-  String titre,
-  List<LangueCarte> langues,
-  Future<DocumentAtteste> Function(LangueCarte langue) emettre,
-) => unawaited(
+/// Ce que la personne a choisi avant de creer un document.
+typedef ChoixDocument = ({
+  LangueCarte langue,
+  Set<ChampPapier> champs,
+  DateTime? du,
+  DateTime? au,
+});
+
+/// Ouvre la feuille d'un document : sa langue, ce que l'on peut y ajouter, puis
+/// le PDF ou l'imprimante. [depuis] : le premier mois d'un releve, qui se cree
+/// alors sur une periode.
+void ouvrirFeuilleDocument(
+  BuildContext context, {
+  required String titre,
+  required List<LangueCarte> langues,
+  required Future<DocumentAtteste> Function(ChoixDocument choix) emettre,
+  Set<ChampPapier> Function(WidgetRef ref)? champsPossibles,
+  DateTime? depuis,
+}) => unawaited(
   AppBottomSheet.ouvrir<void>(
     context,
     titre: titre,
     gardeSaisie: false,
-    constructeur: (BuildContext _) =>
-        _FeuilleDocument(titre: titre, langues: langues, emettre: emettre),
+    constructeur: (BuildContext _) => _FeuilleDocument(
+      titre: titre,
+      langues: langues,
+      emettre: emettre,
+      champsPossibles: champsPossibles,
+      depuis: depuis,
+    ),
   ),
 );
 
@@ -71,11 +112,12 @@ VoidCallback? ouvertureDuRecu(
 ) {
   final PortDocumentsAttestes? port = ref.watch(portDocumentsAttestesProvider);
   if (port == null || !paiement.justificatifDisponible) return null;
-  return () => _ouvrirFeuille(
+  return () => ouvrirFeuilleDocument(
     context,
-    t.documentsAttestes.recu.titre,
-    LangueCarte.values,
-    (LangueCarte l) => port.recu(paiementId: paiement.id, langue: l),
+    titre: t.documentsAttestes.recu.titre,
+    langues: LangueCarte.values,
+    emettre: (ChoixDocument c) =>
+        port.recu(paiementId: paiement.id, langue: c.langue),
   );
 }
 
@@ -96,68 +138,194 @@ class SectionDocumentsAttestes extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final List<LigneRubrique> documents = _documents(context, ref);
+    final List<LigneRubrique> papiers = _papiers(context, ref);
+    if (documents.isEmpty && papiers.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.section),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (documents.isNotEmpty) ...<Widget>[
+            SectionHeader(titre: t.documentsAttestes.section),
+            Ecart.vMd,
+            GroupeReglages(lignes: documents),
+          ],
+          if (documents.isNotEmpty && papiers.isNotEmpty) Ecart.vXl,
+          if (papiers.isNotEmpty) ...<Widget>[
+            SectionHeader(titre: t.contrats.papiers.section),
+            Ecart.vMd,
+            GroupeReglages(lignes: papiers),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<LigneRubrique> _documents(BuildContext context, WidgetRef ref) {
     final DocumentsPersonne? d = ref
         .watch(documentsPersonneProvider(demandee))
         .value;
     final PortDocumentsAttestes? port = ref.watch(
       portDocumentsAttestesProvider,
     );
-    if (d == null || port == null || d.estVide) return const SizedBox.shrink();
     final k = t.documentsAttestes;
-    void ouvrir(
-      String titre,
-      List<LangueCarte> langues,
-      Future<DocumentAtteste> Function(LangueCarte langue) emettre,
-    ) => _ouvrirFeuille(context, titre, langues, emettre);
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.section),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SectionHeader(titre: k.section),
-          Ecart.vMd,
-          GroupeReglages(
-            lignes: <LigneRubrique>[
-              if (d.certificat)
-                if (d.classe case final String classe)
-                  LigneRubrique(
-                    cle: ClesAttestes.certificat,
-                    icone: AppIcons.dossiers,
-                    libelle: k.certificat.titre,
-                    legende: k.certificat.detail(classe: classe),
-                    onPress: () => ouvrir(
-                      k.certificat.titre,
-                      LangueCarte.values,
-                      (LangueCarte l) =>
-                          port.certificat(eleveId: personneId, langue: l),
-                    ),
-                  )
-                else
-                  // Une ligne qui informe : rien a presser, rien de grise.
-                  LigneRubrique(
-                    cle: ClesAttestes.certificat,
-                    icone: AppIcons.dossiers,
-                    libelle: k.certificat.titre,
-                    legende: k.certificat.sansClasse,
-                  ),
-              for (final EngagementSigne e in d.engagements)
-                _ligneEngagement(e, port, ouvrir),
-            ],
+    return <LigneRubrique>[
+      if (d != null && port != null && d.certificat)
+        if (d.classe case final String classe)
+          LigneRubrique(
+            cle: ClesAttestes.certificat,
+            icone: AppIcons.dossiers,
+            libelle: k.certificat.titre,
+            legende: k.certificat.detail(classe: classe),
+            onPress: () => ouvrirFeuilleDocument(
+              context,
+              titre: k.certificat.titre,
+              langues: LangueCarte.values,
+              emettre: (ChoixDocument c) =>
+                  port.certificat(eleveId: personneId, langue: c.langue),
+            ),
+          )
+        else
+          // Une ligne qui informe : rien a presser, rien de grise.
+          LigneRubrique(
+            cle: ClesAttestes.certificat,
+            icone: AppIcons.dossiers,
+            libelle: k.certificat.titre,
+            legende: k.certificat.sansClasse,
           ),
-        ],
+      ..._contrats(context, ref),
+      if (d != null && port != null)
+        for (final EngagementSigne e in d.engagements)
+          _ligneEngagement(context, e, port),
+    ];
+  }
+
+  /// Les contrats complets : celui qui vaut avec ses annexes, puis ceux qu'il a
+  /// remplaces.
+  List<LigneRubrique> _contrats(BuildContext context, WidgetRef ref) {
+    final PortContrats? port = ref.watch(portContratsProvider);
+    if (port == null) return const <LigneRubrique>[];
+    final List<ContratSigne> contrats =
+        ref.watch(contratsPersonneProvider(demandee)).value?.contrats ??
+        const <ContratSigne>[];
+    return <LigneRubrique>[
+      for (final ContratSigne c in contrats)
+        for (final PieceContrat p in c.pieces)
+          if (p == PieceContrat.contrat || c.etat != EtatContratSigne.remplace)
+            _ligneContrat(context, port, c, p),
+    ];
+  }
+
+  LigneRubrique _ligneContrat(
+    BuildContext context,
+    PortContrats port,
+    ContratSigne c,
+    PieceContrat piece,
+  ) {
+    final String titre = piece == PieceContrat.contrat
+        ? titreEngagement(t, c.sorte.valeurBase)
+        : nomPiece(piece);
+    return LigneRubrique(
+      cle: ClesAttestes.contrat(c.version, piece),
+      icone: AppIcons.fichierPdf,
+      libelle: titre,
+      legende: t.contrats.signe.detail(
+        date: dateCarte(t, c.signeLe.toLocal()),
+        version: c.version,
+      ),
+      onPress: () => ouvrirFeuilleDocument(
+        context,
+        titre: titre,
+        langues: c.langues,
+        champsPossibles: _sesChamps,
+        emettre: (ChoixDocument x) => port.imprimer(
+          contratId: c.id,
+          piece: piece,
+          langue: x.langue,
+          champs: x.champs,
+        ),
       ),
     );
   }
 
+  /// Seule la personne elle-meme choisit d'ajouter ses informations.
+  Set<ChampPapier> Function(WidgetRef ref)? get _sesChamps =>
+      demandee == null ? champsDuPapier : null;
+
+  List<LigneRubrique> _papiers(BuildContext context, WidgetRef ref) {
+    final PortContrats? port = ref.watch(portContratsProvider);
+    final Set<PapierDemarche> dessines = ref.watch(papiersDessinesProvider);
+    if (port == null || dessines.isEmpty) return const <LigneRubrique>[];
+    final ContratsPersonne? c = ref
+        .watch(contratsPersonneProvider(demandee))
+        .value;
+    if (c == null) return const <LigneRubrique>[];
+    final k = t.contrats.papiers;
+    return <LigneRubrique>[
+      for (final PapierDemarche p in c.papiers.intersection(dessines))
+        switch (p) {
+          PapierDemarche.attestation => _lignePapier(
+            context,
+            port,
+            p,
+            k.attestation,
+            k.attestationDetail,
+            null,
+          ),
+          PapierDemarche.activite => _lignePapier(
+            context,
+            port,
+            p,
+            k.activite,
+            k.activiteDetail,
+            c.activiteDepuis,
+          ),
+          PapierDemarche.versements => _lignePapier(
+            context,
+            port,
+            p,
+            k.versements,
+            k.versementsDetail,
+            c.versementsDepuis,
+          ),
+        },
+    ];
+  }
+
+  LigneRubrique _lignePapier(
+    BuildContext context,
+    PortContrats port,
+    PapierDemarche papier,
+    String titre,
+    String detail,
+    DateTime? depuis,
+  ) => LigneRubrique(
+    cle: ClesAttestes.papier(papier),
+    icone: AppIcons.fichierPdf,
+    libelle: titre,
+    legende: detail,
+    onPress: () => ouvrirFeuilleDocument(
+      context,
+      titre: titre,
+      langues: LangueCarte.values,
+      champsPossibles: _sesChamps,
+      depuis: depuis,
+      emettre: (ChoixDocument x) => port.papier(
+        personneId: personneId,
+        papier: papier,
+        langue: x.langue,
+        du: x.du,
+        au: x.au,
+        champs: x.champs,
+      ),
+    ),
+  );
+
   LigneRubrique _ligneEngagement(
+    BuildContext context,
     EngagementSigne e,
     PortDocumentsAttestes port,
-    void Function(
-      String titre,
-      List<LangueCarte> langues,
-      Future<DocumentAtteste> Function(LangueCarte langue) emettre,
-    )
-    ouvrir,
   ) {
     final k = t.documentsAttestes.engagement;
     final String titre = titreEngagement(t, e.sorte);
@@ -175,14 +343,15 @@ class SectionDocumentsAttestes extends ConsumerWidget {
       icone: AppIcons.fichierPdf,
       libelle: titre,
       legende: k.detail(date: date, version: e.version),
-      onPress: () => ouvrir(
-        titre,
-        e.langues,
-        (LangueCarte l) => port.engagement(
+      onPress: () => ouvrirFeuilleDocument(
+        context,
+        titre: titre,
+        langues: e.langues,
+        emettre: (ChoixDocument c) => port.engagement(
           personneId: personneId,
           sorte: e.sorte,
           version: e.version,
-          langue: l,
+          langue: c.langue,
         ),
       ),
     );
@@ -195,11 +364,15 @@ class _FeuilleDocument extends ConsumerStatefulWidget {
     required this.titre,
     required this.langues,
     required this.emettre,
+    required this.champsPossibles,
+    required this.depuis,
   });
 
   final String titre;
   final List<LangueCarte> langues;
-  final Future<DocumentAtteste> Function(LangueCarte langue) emettre;
+  final Future<DocumentAtteste> Function(ChoixDocument choix) emettre;
+  final Set<ChampPapier> Function(WidgetRef ref)? champsPossibles;
+  final DateTime? depuis;
 
   @override
   ConsumerState<_FeuilleDocument> createState() => _EtatFeuilleDocument();
@@ -211,6 +384,30 @@ class _EtatFeuilleDocument extends ConsumerState<_FeuilleDocument> {
     orElse: () => widget.langues.first,
   );
   Key? _enCours;
+  final Set<ChampPapier> _champs = <ChampPapier>{};
+
+  /// Les derniers mois d'un releve ; `null` : depuis le debut.
+  int? _mois = _periodes.first;
+  static const List<int?> _periodes = <int?>[3, 6, 12, null];
+
+  ChoixDocument get _choix {
+    final Set<ChampPapier> champs = <ChampPapier>{..._champs};
+    final DateTime? depuis = widget.depuis;
+    if (depuis == null) {
+      return (langue: _langue, champs: champs, du: null, au: null);
+    }
+    final DateTime jour = ref.read(horlogeFormulairesProvider)();
+    final DateTime voulu = switch (_mois) {
+      final int m => DateTime(jour.year, jour.month - m + 1),
+      null => depuis,
+    };
+    return (
+      langue: _langue,
+      champs: champs,
+      du: voulu.isBefore(depuis) ? depuis : voulu,
+      au: DateTime(jour.year, jour.month),
+    );
+  }
 
   Future<void> _sortir(Key geste) async {
     if (_enCours != null) return;
@@ -218,7 +415,7 @@ class _EtatFeuilleDocument extends ConsumerState<_FeuilleDocument> {
     final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
     final k = t.documentsAttestes;
     try {
-      final DocumentAtteste d = await widget.emettre(_langue);
+      final DocumentAtteste d = await widget.emettre(_choix);
       final Traductions mots = await ref.read(
         motsCarteProvider((
           langue: d.langue,
@@ -249,7 +446,8 @@ class _EtatFeuilleDocument extends ConsumerState<_FeuilleDocument> {
     } on Object catch (e) {
       avis.echec(switch (e) {
         CarteRefusee(raison: RefusCarte.acces) => k.echec.acces,
-        CarteRefusee(raison: RefusCarte.pasMembre) => k.echec.introuvable,
+        CarteRefusee(raison: RefusCarte.pasMembre) =>
+          widget.depuis == null ? k.echec.introuvable : t.contrats.papiers.vide,
         CarteRefusee(raison: RefusCarte.tropDeCartes) => k.echec.trop,
         _ => k.echec.panne,
       });
@@ -287,6 +485,8 @@ class _EtatFeuilleDocument extends ConsumerState<_FeuilleDocument> {
           ),
           Ecart.vXl,
         ],
+        if (widget.depuis != null) ..._periode(textes),
+        ..._ajouts(textes),
         ActionPrincipale(
           key: ClesAttestes.pdf,
           libelle: k.pdf,
@@ -311,5 +511,65 @@ class _EtatFeuilleDocument extends ConsumerState<_FeuilleDocument> {
         ),
       ],
     );
+  }
+
+  List<Widget> _periode(TextTheme textes) {
+    final p = t.contrats.papiers;
+    return <Widget>[
+      Text(p.periode, style: textes.titleSmall),
+      Ecart.vSm,
+      ChoiceCardGroup(
+        autoriserSaisieLibre: false,
+        compacte: true,
+        valeurInitiale: ReponseChoix(valeurs: <String>{'$_mois'}),
+        options: <OptionChoix>[
+          for (final int? m in _periodes)
+            OptionChoix(
+              cle: ClesAttestes.periode(m),
+              valeur: '$m',
+              libelle: switch (m) {
+                3 => p.troisMois,
+                6 => p.sixMois,
+                12 => p.douzeMois,
+                _ => p.tout,
+              },
+            ),
+        ],
+        onChange: (ReponseChoix r) =>
+            setState(() => _mois = int.tryParse(r.valeurs.firstOrNull ?? '')),
+      ),
+      Ecart.vXl,
+    ];
+  }
+
+  List<Widget> _ajouts(TextTheme textes) {
+    final Set<ChampPapier> possibles =
+        widget.champsPossibles?.call(ref) ?? const <ChampPapier>{};
+    if (possibles.isEmpty) return const <Widget>[];
+    final p = t.contrats.papiers;
+    return <Widget>[
+      Text(p.ajouter, style: textes.titleSmall),
+      Ecart.vSm,
+      GroupeReglages(
+        lignes: <LigneRubrique>[
+          for (final ChampPapier c in possibles)
+            LigneRubrique(
+              cle: ClesAttestes.champ(c),
+              libelle: switch (c) {
+                ChampPapier.pays => p.champs.pays,
+                ChampPapier.naissance => p.champs.naissance,
+                ChampPapier.nationalite => p.champs.nationalite,
+                ChampPapier.adresse => p.champs.adresse,
+                ChampPapier.pieceFin => p.champs.pieceFin,
+              },
+              cochee: _champs.contains(c),
+              onPress: () => setState(
+                () => _champs.contains(c) ? _champs.remove(c) : _champs.add(c),
+              ),
+            ),
+        ],
+      ),
+      Ecart.vXl,
+    ];
   }
 }

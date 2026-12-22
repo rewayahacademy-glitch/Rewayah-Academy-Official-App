@@ -30,6 +30,7 @@ import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/core/widgets/stat_tile.dart';
 import 'package:rewayah_academy/features/compte/lignes_compte.dart';
 import 'package:rewayah_academy/features/compte/mes_donnees_page.dart';
+import 'package:rewayah_academy/features/contrats/contrat_page.dart';
 import 'package:rewayah_academy/features/profil_enseignant/declaration_choix.dart';
 import 'package:rewayah_academy/features/profil_enseignant/profil_enseignant_page.dart';
 
@@ -209,9 +210,9 @@ final List<RouteBase> _routesProfil = <RouteBase>[
         SousPageCompteEnseignant.identite(),
   ),
   GoRoute(
-    path: Routes.enseignantProfilContrats,
-    builder: (BuildContext _, GoRouterState _) =>
-        SousPageCompteEnseignant.contrats(),
+    path: Routes.compteContrat,
+    builder: (BuildContext contexte, GoRouterState _) =>
+        ContratPage(onRetour: () => Navigator.of(contexte).pop()),
   ),
   GoRoute(
     path: Routes.enseignantProfilPublication,

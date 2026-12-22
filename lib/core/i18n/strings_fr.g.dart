@@ -9437,9 +9437,6 @@ class Traductions$contrats$signe$fr {
 	/// fr: 'Le {date} à {heure}.'
 	String phraseSansNom({required Object date, required Object heure}) => 'Le ${date} à ${heure}.';
 
-	/// fr: 'Vous le retrouvez ici, quand vous voulez.'
-	String get retrouver => 'Vous le retrouvez ici, quand vous voulez.';
-
 	/// fr: 'Télécharger ou imprimer'
 	String get exemplaire => 'Télécharger ou imprimer';
 
@@ -37182,6 +37179,12 @@ class Traductions$documentsAttestes$sortes$fr {
 
 	/// fr: 'Enregistrement audio et visite de contrôle'
 	String get controle => 'Enregistrement audio et visite de contrôle';
+
+	/// fr: 'Contrat de prestation d'enseignement'
+	String get contratComplet => 'Contrat de prestation d\'enseignement';
+
+	/// fr: 'Contrat de la famille'
+	String get contratFamille => 'Contrat de la famille';
 }
 
 // Path: documentsAttestes.fait

@@ -31,6 +31,7 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/selecteur_theme.dart';
 import '../../core/widgets/setting_row.dart';
 import '../carte_membre/ligne_carte_membre.dart';
+import '../contrats/ligne_contrat.dart';
 import '../foyer/photo_eleve.dart';
 import '../nos_enseignants/ligne_nos_enseignants.dart';
 import '../nos_enseignants/routes_nos_enseignants.dart';
@@ -217,6 +218,9 @@ class _ComptePageState extends ConsumerState<ComptePage> {
                 onPress: () => unawaited(context.push(Routes.compteConnexion)),
               ),
             ],
+            // L'eleve adulte qui paie pour lui-meme signe aussi son contrat ; le
+            // serveur dit s'il y en a un.
+            ?ligneMonContrat(context, ref),
             // L'eleve adulte autonome decide pour lui-meme du journal des
             // sorties ; seulement quand la direction l'a allume (capacite
             // servie par `accords_sorties`, jamais un role).

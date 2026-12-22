@@ -67,7 +67,7 @@ class ProtectionEnfantsPage extends ConsumerWidget {
     'protection-enfants-enregistrer',
   );
 
-  /// Les onglets de Configuration, avec celui-ci en dernier.
+  /// Son rang parmi les onglets de Configuration, avant les contrats.
   static int indexOnglet({required bool politiqueRevueKyc}) =>
       politiqueRevueKyc ? 4 : 3;
 

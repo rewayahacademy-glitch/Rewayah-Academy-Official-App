@@ -113,3 +113,11 @@ lib/features/studio/portes_objectif.dart | LE STUDIO : l objectif en petites por
 lib/features/studio/ressources_page.dart | LE STUDIO : ce qui aide, range par tache
 lib/features/studio/suivi_studio_page.dart | LE STUDIO : la page de la direction
 lib/features/studio/tache_page.dart | LE STUDIO : une tache, trois reponses, la suivante
+lib/core/contrats/contrats.dart | CONTRATS-1222 : lecture d'un contrat complet (texte rempli par le serveur, empreinte lue, double signature), des papiers des démarches et de la vue de la direction ; le port existant (port_signature_contrat) ne connaît qu'un texte français sans annexes et sert encore le candidat ; réutilise DocumentAtteste, LangueCarte
+lib/core/contrats/contrats_supabase.dart | CONTRATS-1222 : l'adaptateur serveur de ces ports (migration 20261225100000), sur le modèle de documents_attestes_supabase
+lib/features/contrats/contrat_page.dart | CONTRATS-1222 : « Mon contrat », la seule page des contrats pour tous ; elle remplace la sous-page « Contrat et accusés » du Compte de l'enseignant, supprimée et redirigée ; réutilise CaseAccordTexte, BlocAsynchrone, AppBottomSheet.ouvrirLecture, ChoiceCardGroup, ZoneSaisie
+lib/features/contrats/contrat_signe.dart | CONTRATS-1222 : le contrat signé, relu et imprimé, et les accords d'avant (code déplacé de profil_enseignant_page)
+lib/features/contrats/texte_contrat.dart | CONTRATS-1222 : un texte de contrat en articles, titres et listes, dans le sens de sa langue ; aucun rendu d'articles n'existait (TexteSansCoupure affichait un bloc)
+lib/features/contrats/identite_papiers.dart | CONTRATS-1222 : le nom comme sur le passeport et les informations facultatives des papiers ; aucun écran ne les demandait ; réutilise choisirUnPays (extrait de presentation_familles_page), ChampDate, ZoneSaisie
+lib/features/contrats/ligne_contrat.dart | CONTRATS-1222 : la ligne « Mon contrat » et le bandeau d'attente, posés dans les trois Comptes existants
+lib/features/contrats/contrats_direction_page.dart | CONTRATS-1222 : lire les textes, les signer pour l'académie, voir qui a signé ; aucun écran de la direction ne montrait un contrat ; un onglet de la Configuration existante

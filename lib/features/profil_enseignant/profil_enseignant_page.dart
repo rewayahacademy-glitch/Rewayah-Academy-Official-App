@@ -47,6 +47,7 @@ import '../compte/donnees_compte.dart' show identiteTitulaireProvider;
 import '../compte/espaces_compte.dart';
 import '../compte/lignes_compte.dart';
 import '../compte/mes_donnees_page.dart';
+import '../contrats/ligne_contrat.dart';
 import '../dossier/politique_controle.dart';
 import '../paiements_recus/rubrique_recevoir_paiements.dart';
 import '../revenus_enseignant/revenus_enseignant_page.dart'
@@ -138,7 +139,7 @@ class ProfilEnseignantPage extends ConsumerWidget {
   /// La ligne du statut du compte.
   static const Key statutKey = ValueKey<String>('compte-ens-statut');
 
-  /// La ligne « Contrat et accusés ».
+  /// La ligne « Mon contrat ».
   static const Key contratsKey = ValueKey<String>('compte-ens-contrats');
 
   /// La ligne de la politique de controle.
@@ -236,6 +237,7 @@ class ProfilEnseignantPage extends ConsumerWidget {
       // L13 (maquette `famille/compte.html`, meme gabarit que L8) : deux
       // colonnes sur ordinateur, memes lignes, meme ordre de lecture.
       deuxColonnes: true,
+      apresEntete: attenteContrat(context, ref),
       identite: identite,
       onReessayer: () => ref.invalidate(profilEnseignantProvider),
       onDeconnecter: () async {
@@ -379,14 +381,7 @@ class ProfilEnseignantPage extends ConsumerWidget {
           ],
           // Le contrat et les accuses, en lecture seule et pour toujours :
           // `/attente/*` se ferme des que le compte devient actif.
-          LigneRubrique(
-            cle: contratsKey,
-            icone: AppIcons.dossiers,
-            libelle: t.enseignant.profil.contratSection,
-            legende: t.enseignant.profil.contratLectureSeule,
-            onPress: () =>
-                unawaited(context.push(Routes.enseignantProfilContrats)),
-          ),
+          ?ligneMonContrat(context, ref, cle: contratsKey, toujours: true),
           // Les deux lignes communes du titulaire du compte, tous roles, comme
           // chez le tuteur (nom, adresse et methode de connexion, fuseau du
           // profil).
@@ -535,12 +530,6 @@ class SousPageCompteEnseignant extends StatelessWidget {
   factory SousPageCompteEnseignant.identite() => SousPageCompteEnseignant._(
     t.enseignant.profil.identite,
     const _IdentiteProfessionnelle(),
-  );
-
-  /// Le contrat et les accuses.
-  factory SousPageCompteEnseignant.contrats() => SousPageCompteEnseignant._(
-    t.enseignant.profil.contratSection,
-    const _Contrats(),
   );
 
   /// L'accord de publication du profil.
@@ -883,60 +872,4 @@ class _LanguesLues {
 
   /// Vrai tant que le referentiel n'est pas lu.
   final bool enChargement;
-}
-
-/// Le contrat et les accuses, en lecture seule et pour toujours.
-class _Contrats extends ConsumerWidget {
-  const _Contrats();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<List<Acceptation>> acceptations = ref.watch(
-      acceptationsProvider,
-    );
-    return switch (acceptations) {
-      AsyncValue<List<Acceptation>>(hasValue: true) =>
-        acceptations.requireValue.isEmpty
-            ? EmptyState(
-                message: t.enseignant.profil.contratAucun,
-                invitation: t.enseignant.profil.contratAucunDetail,
-                icone: AppIcons.dossiers,
-                registre: RegistreVide.subi,
-              )
-            : GroupeReglages(
-                lignes: <LigneRubrique>[
-                  for (final Acceptation lue in acceptations.requireValue)
-                    LigneRubrique(
-                      libelle: _libelle(lue.sorte),
-                      legende: t.enseignant.profil.contratDetail(
-                        version: lue.version,
-                        date: _date(lue.accepteeLe),
-                      ),
-                      icone: AppIcons.dossiers,
-                    ),
-                ],
-              ),
-      AsyncValue<List<Acceptation>>(hasError: true) => EmptyState(
-        message: t.enseignant.profil.contratErreur,
-        icone: AppIcons.avertissement,
-        libelleAction: t.commun.reessayer,
-        onAction: () => ref.invalidate(acceptationsProvider),
-      ),
-      _ => const Skeleton.liste(lignes: 2),
-    };
-  }
-
-  String _libelle(SorteContrat sorte) => switch (sorte) {
-    SorteContrat.contratEnseignant => t.enseignant.profil.contratEnseignant,
-    SorteContrat.conditionsTuteur => t.enseignant.profil.contratConditions,
-    SorteContrat.accuseEnregistrementControle =>
-      t.enseignant.profil.contratAccuse,
-    SorteContrat.codeConduiteEnseignant =>
-      t.enseignant.profil.contratCodeConduite,
-    SorteContrat.cadreReligieuxEnseignant => t.recrutement.portail.elementCadre,
-  };
-
-  String _date(DateTime quand) =>
-      '${quand.day.toString().padLeft(2, '0')}/'
-      '${quand.month.toString().padLeft(2, '0')}/${quand.year}';
 }

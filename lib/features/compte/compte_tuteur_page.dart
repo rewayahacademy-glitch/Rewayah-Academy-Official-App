@@ -27,6 +27,7 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_compte.dart';
 import '../../core/widgets/status_pill.dart';
 import '../carte_membre/ligne_carte_membre.dart';
+import '../contrats/ligne_contrat.dart';
 import '../foyer/photo_eleve.dart';
 import '../nos_enseignants/ligne_nos_enseignants.dart';
 import '../nos_enseignants/routes_nos_enseignants.dart';
@@ -112,6 +113,7 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
       accesFoyerProvider,
     );
     final LigneRubrique? aide = ligneAideCompte(ref);
+    final Widget? contrat = attenteContrat(context, ref);
 
     // Une lecture en echec se dit en echec (meme pendant une relance
     // automatique) : l'erreur passe avant le chargement.
@@ -138,7 +140,13 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
         onReessayer: () => ref.invalidate(identiteTitulaireProvider),
         onDeconnecter: _deconnecter,
         // Ce qu'il faut regler, en tete, puis deux colonnes au bureau.
-        apresEntete: const CarteAReglerCompte(),
+        apresEntete: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (contrat != null) ...<Widget>[contrat, Ecart.vLg],
+            const CarteAReglerCompte(),
+          ],
+        ),
         deuxColonnes: true,
         sousDeconnexion: _echecDeconnexion
             ? Semantics(
@@ -236,6 +244,7 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
               methode: lue?.methodeConnexion,
               onPress: () => aller(Routes.compteTuteurSousPage('securite')),
             ),
+            ?ligneMonContrat(context, ref),
             LigneRubrique(
               icone: AppIcons.controleQualite,
               libelle: t.compte.tuteur.securite.consentements,

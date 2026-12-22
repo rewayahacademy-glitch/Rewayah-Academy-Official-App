@@ -138,6 +138,9 @@ const Set<String> evenementsNotificationConnus = <String>{
   // Le Studio. A la personne invitee, une mission confiee ou un retour sur son
   // travail ; a la direction, un dossier qui lui est laisse.
   'studio',
+  // Un contrat attend la signature de la personne. Cloche et push, jamais de
+  // courriel.
+  'contrat_a_signer',
   // La paie d'une seance examinee. A la direction, un enseignant conteste ; a
   // l'enseignant, la paie d'une de ses seances est retenue, puis la direction a
   // decide. Cloche et push, jamais de courriel.
@@ -193,6 +196,7 @@ const Set<String> _destinationsAutorisees = <String>{
   '/comptable/tresorerie/paiements-familles',
   '/comptable/paiements/beneficiaires',
   '/compte/paiements-recus',
+  '/compte/contrat',
   // « une Classe à confier » ouvre l'équipe de la direction (la contrainte SQL
   // l'admet déjà).
   '/admin/equipe',
@@ -929,6 +933,7 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'cahier_en_retard' => TypeNotification.changementSeance,
   'dossier_attribue' ||
   'studio' ||
+  'contrat_a_signer' ||
   'capacites_changees' => TypeNotification.decisionDossier,
   'contact_masque' => TypeNotification.messageMetier,
   'fuite_signalee' => TypeNotification.evenementOperationnel,
