@@ -1416,6 +1416,188 @@
     "illisible": "L'état de votre compte ne s'affiche pas pour le moment.",
     "horsLigne": "L'état de votre compte s'affichera dès le retour du réseau."
   },
+  "contrats": {
+    "titre": "Mon contrat",
+    "ligne": {
+      "detail": "Vos accords avec l'académie, à lire et à imprimer",
+      "aSigner": "À signer avant le {date}",
+      "aSignerSansDate": "À lire et à signer",
+      "signe": "Signé le {date}"
+    },
+    "attente": {
+      "titre": "Votre contrat vous attend",
+      "phrase": "Lisez-le à votre rythme, puis signez-le avant le {date}. D'ici là, rien ne change pour vous.",
+      "phraseSansDate": "Lisez-le à votre rythme, puis signez-le. D'ici là, rien ne change pour vous.",
+      "action": "Lire et signer"
+    },
+    "langue": "Langue de lecture",
+    "points": "Les points importants",
+    "texte": "Le texte entier",
+    "version": "Version {version}",
+    "pieces": {
+      "contrat": "Le contrat",
+      "conduite": "Annexe 1 : le code de conduite",
+      "cadre": "Annexe 2 : le cadre religieux et pédagogique",
+      "remuneration": "Annexe 3 : les conditions de rémunération",
+      "information": "Annexe 4 : les visites, les mesures et l'enregistrement"
+    },
+    "parties": {
+      "titre": "Les deux parties",
+      "academie": "L'académie",
+      "academieSigne": "Signé par {nom}, {fonction}, le {date}",
+      "societe": "Rewayah Academy Ltd, société n° 16624644, Angleterre et pays de Galles",
+      "vous": "Vous",
+      "vousFamille": "Vous",
+      "matricule": "Matricule {matricule}",
+      "eleves": "Élèves inscrits : {prenoms}"
+    },
+    "fonctions": {
+      "directeur": "directeur",
+      "fondateurDirecteur": "fondateur et directeur",
+      "representant": "représentant autorisé"
+    },
+    "nom": {
+      "titre": "Votre nom en lettres latines",
+      "manque": "Le contrat doit porter votre nom comme il est écrit sur votre passeport. Donnez-le pour pouvoir signer.",
+      "manqueFamille": "Le contrat doit porter votre nom. Ajoutez-le dans vos informations personnelles pour pouvoir signer.",
+      "donner": "Donner mon nom",
+      "corriger": "Corriger mon nom"
+    },
+    "signature": {
+      "titre": "Signer",
+      "lu": "J'ai lu le contrat et ses annexes, et je les accepte.",
+      "luFamille": "J'ai lu le contrat, et je l'accepte.",
+      "religion": "J'accepte que l'académie traite le fait que j'enseigne le Coran, qui peut révéler ma religion, pour gérer mon contrat et mes classes.",
+      "religionFamille": "J'accepte que l'académie traite le fait que nous suivons des cours de Coran, ce qui peut révéler notre religion, pour donner ces cours.",
+      "debut(plural, param=jours)": {
+        "one": "Vous avez {jours} jour après votre premier paiement pour changer d'avis. Voulez-vous que les cours commencent sans attendre ?",
+        "other": "Vous avez {jours} jours après votre premier paiement pour changer d'avis. Voulez-vous que les cours commencent sans attendre ?"
+      },
+      "debutDetail": "Si vous changez d'avis ensuite, les séances déjà suivies restent dues.",
+      "debutOui": "Oui, sans attendre",
+      "debutNon": "Non, j'attends la fin de ce délai",
+      "champ": "Votre nom complet",
+      "champExplication": "Écrivez-le comme dans le contrat : {nom}.",
+      "signer": "Signer le contrat"
+    },
+    "manque": {
+      "ouvrir": "Ouvrez d'abord le texte du contrat, puis cochez cette case.",
+      "cocher": "Cochez cette case pour signer.",
+      "debut": "Choisissez une réponse pour signer.",
+      "nom": "Écrivez votre nom complet pour signer.",
+      "nomDifferent": "Ce n'est pas le nom du contrat. Écrivez : {nom}."
+    },
+    "echec": {
+      "texteChange": "Le texte a changé pendant votre lecture. Relisez-le, puis signez.",
+      "acces": "Ce contrat ne peut pas être signé depuis ce compte.",
+      "panne": "Votre signature n'est pas confirmée. Vérifiez votre connexion, puis réessayez : un contrat ne se signe jamais deux fois."
+    },
+    "fait": "Contrat signé.",
+    "signe": {
+      "titre": "Vous avez signé",
+      "phrase": "Le {date} à {heure}, sous le nom {nom}.",
+      "phraseSansNom": "Le {date} à {heure}.",
+      "retrouver": "Vous le retrouvez ici, quand vous voulez.",
+      "exemplaire": "Télécharger ou imprimer",
+      "remplace": "Remplacé par une version plus récente",
+      "fini": "Contrat terminé",
+      "detail": "Signé le {date}, version {version}"
+    },
+    "precedents": "Contrats signés avant",
+    "rien": "Quand l'académie vous demandera de signer un contrat, il sera ici.",
+    "erreur": "Votre contrat n'a pas pu être lu. Réessayez dans un instant.",
+    "identite": {
+      "ligne": "Mes informations pour les papiers",
+      "ligneDetail": "Votre nom en lettres latines, et ce que vous choisissez d'ajouter",
+      "intro": "Seul le nom est nécessaire. Le reste est facultatif et ne s'imprime que sur les papiers où vous le choisissez. Vous seul le lisez, et vous pouvez l'effacer quand vous voulez.",
+      "nom": "Nom complet en lettres latines",
+      "commePasseport": "Comme sur votre passeport",
+      "naissance": "Date de naissance (facultatif)",
+      "nationalite": "Nationalité (facultatif)",
+      "choisirPays": "Choisir un pays",
+      "adresse": "Adresse (facultatif)",
+      "pieceFin": "Fin du numéro de passeport (facultatif)",
+      "pieceFinAide": "Quatre caractères au plus, jamais le numéro entier",
+      "effacerNaissance": "Effacer la date de naissance",
+      "effacerNationalite": "Effacer la nationalité",
+      "enregistrer": "Enregistrer",
+      "fait": "Vos informations sont enregistrées.",
+      "erreurNom": "Écrivez votre nom complet en lettres latines.",
+      "erreurAdresse": "Écrivez une adresse de 5 à 200 caractères.",
+      "erreurPiece": "Écrivez de 2 à 4 lettres ou chiffres.",
+      "erreurLecture": "Vos informations n'ont pas pu être lues. Réessayez dans un instant.",
+      "erreur": "L'enregistrement n'est pas confirmé. Vérifiez votre connexion, puis réessayez."
+    },
+    "papiers": {
+      "section": "Papiers pour vos démarches",
+      "attestation": "Attestation de collaboration indépendante",
+      "attestationDetail": "Pour un visa, une banque ou un logement. Valable trois mois.",
+      "activite": "Relevé d'activité",
+      "activiteDetail": "Séances données et heures tenues, mois par mois",
+      "versements": "Relevé des versements",
+      "versementsDetail": "Dates et montants envoyés par l'académie",
+      "periode": "Période",
+      "troisMois": "Les 3 derniers mois",
+      "sixMois": "Les 6 derniers mois",
+      "douzeMois": "Les 12 derniers mois",
+      "tout": "Depuis le début",
+      "vide": "Il n'y a rien à écrire sur ce papier pour cette période. Choisissez-en une plus longue.",
+      "ajouter": "Écrire aussi sur ce papier",
+      "champs": {
+        "pays": "Mon pays de résidence",
+        "naissance": "Ma date de naissance",
+        "nationalite": "Ma nationalité",
+        "adresse": "Mon adresse",
+        "pieceFin": "La fin de mon numéro de passeport"
+      }
+    },
+    "notifications": {
+      "aSigner": "Votre contrat est prêt : lisez-le, puis signez-le avant le {date}.",
+      "aSignerSansDate": "Votre contrat est prêt : lisez-le, puis signez-le."
+    },
+    "direction": {
+      "titre": "Contrats",
+      "intro": "Un contrat est prêt tant que la direction ne l'a pas signé. Le signer le met en vigueur : chaque personne concernée est prévenue et signe à son tour.",
+      "enseignant": "Contrat de l'enseignant",
+      "famille": "Contrat de la famille",
+      "prete": "Prêt. Il n'est encore demandé à personne.",
+      "enVigueur": "En vigueur depuis le {date}, signé par {nom}.",
+      "signatures(plural, param=n)": {
+        "one": "{signes} signature sur {n} personne concernée",
+        "other": "{signes} signatures sur {n} personnes concernées"
+      },
+      "lire": "Lire le texte",
+      "lireIntro": "Les nombres viennent des réglages d'aujourd'hui. Les noms s'écrivent au moment de signer.",
+      "signer": "Signer pour l'académie",
+      "feuille": {
+        "consequence(plural, param=n)": {
+          "one": "{n} personne recevra une demande de signature.",
+          "other": "{n} personnes recevront une demande de signature."
+        },
+        "delai(plural, param=jours)": {
+          "one": "Le délai pour signer est de {jours} jour. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.",
+          "other": "Le délai pour signer est de {jours} jours. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez."
+        },
+        "definitif": "Ce geste ne se défait pas. Pour corriger un texte, il faudra une nouvelle version.",
+        "nom": "Votre nom complet, en lettres latines",
+        "fonction": "Votre fonction",
+        "confirmer": "Signer et mettre en vigueur",
+        "erreurNom": "Écrivez votre nom complet, en lettres latines."
+      },
+      "fait(plural, param=n)": {
+        "one": "Contrat en vigueur. {n} personne est prévenue.",
+        "other": "Contrat en vigueur. {n} personnes sont prévenues."
+      },
+      "echec": "La mise en vigueur n'est pas confirmée. Rechargez la page pour voir l'état du contrat, puis réessayez.",
+      "erreur": "Les contrats n'ont pas pu être lus. Réessayez dans un instant.",
+      "personnes": "Qui a signé",
+      "pasSigne": "Pas encore signé",
+      "ancien": "Ancien accord signé le {date}",
+      "attendre": "Veut attendre la fin du délai pour changer d'avis avant de commencer les cours",
+      "aucune": "Personne n'est concerné pour le moment.",
+      "absent": "Aucun contrat n'est encore posé."
+    }
+  },
   "accords": {
     "titre": "Nos conditions",
     "intro": "Lisez chaque texte, puis cochez la case qui le suit. Le bouton «\u00a0Suivant\u00a0» s'active quand tout est coché.",

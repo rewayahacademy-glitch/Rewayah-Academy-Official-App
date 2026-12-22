@@ -1416,6 +1416,188 @@
     "illisible": "Your account status cannot be displayed for now.",
     "horsLigne": "Your account status will be displayed as soon as the network is back."
   },
+  "contrats": {
+    "titre": "My contract",
+    "ligne": {
+      "detail": "Your agreements with the academy, to read and print",
+      "aSigner": "To sign before {date}",
+      "aSignerSansDate": "To read and sign",
+      "signe": "Signed on {date}"
+    },
+    "attente": {
+      "titre": "Your contract is waiting for you",
+      "phrase": "Read it at your own pace, then sign it before {date}. Until then, nothing changes for you.",
+      "phraseSansDate": "Read it at your own pace, then sign it. Until then, nothing changes for you.",
+      "action": "Read and sign"
+    },
+    "langue": "Reading language",
+    "points": "The main points",
+    "texte": "The full text",
+    "version": "Version {version}",
+    "pieces": {
+      "contrat": "The contract",
+      "conduite": "Annex 1: the code of conduct",
+      "cadre": "Annex 2: the religious and teaching framework",
+      "remuneration": "Annex 3: the pay conditions",
+      "information": "Annex 4: visits, measures and recording"
+    },
+    "parties": {
+      "titre": "The two parties",
+      "academie": "The academy",
+      "academieSigne": "Signed by {nom}, {fonction}, on {date}",
+      "societe": "Rewayah Academy Ltd, company no. 16624644, England and Wales",
+      "vous": "You",
+      "vousFamille": "You",
+      "matricule": "Registration number {matricule}",
+      "eleves": "Students enrolled: {prenoms}"
+    },
+    "fonctions": {
+      "directeur": "director",
+      "fondateurDirecteur": "founder and director",
+      "representant": "authorised representative"
+    },
+    "nom": {
+      "titre": "Your name in Latin letters",
+      "manque": "The contract must carry your name as it is written on your passport. Give it so that you can sign.",
+      "manqueFamille": "The contract must carry your name. Add it to your personal information so that you can sign.",
+      "donner": "Give my name",
+      "corriger": "Correct my name"
+    },
+    "signature": {
+      "titre": "Sign",
+      "lu": "I have read the contract and its annexes, and I accept them.",
+      "luFamille": "I have read the contract, and I accept it.",
+      "religion": "I agree that the academy processes the fact that I teach the Qur'an, which may reveal my religion, to manage my contract and my classes.",
+      "religionFamille": "I agree that the academy processes the fact that we take Qur'an lessons, which may reveal our religion, to give these lessons.",
+      "debut(plural, param=jours)": {
+        "one": "You have {jours} day after your first payment to change your mind. Do you want lessons to start without waiting?",
+        "other": "You have {jours} days after your first payment to change your mind. Do you want lessons to start without waiting?"
+      },
+      "debutDetail": "If you change your mind later, the sessions already attended remain payable.",
+      "debutOui": "Yes, without waiting",
+      "debutNon": "No, I will wait until this period ends",
+      "champ": "Your full name",
+      "champExplication": "Write it as in the contract: {nom}.",
+      "signer": "Sign the contract"
+    },
+    "manque": {
+      "ouvrir": "Open the contract text first, then tick this box.",
+      "cocher": "Tick this box to sign.",
+      "debut": "Choose an answer to sign.",
+      "nom": "Write your full name to sign.",
+      "nomDifferent": "This is not the name in the contract. Write: {nom}."
+    },
+    "echec": {
+      "texteChange": "The text changed while you were reading. Read it again, then sign.",
+      "acces": "This contract cannot be signed from this account.",
+      "panne": "Your signature is not confirmed. Check your connection, then try again: a contract is never signed twice."
+    },
+    "fait": "Contract signed.",
+    "signe": {
+      "titre": "You have signed",
+      "phrase": "On {date} at {heure}, under the name {nom}.",
+      "phraseSansNom": "On {date} at {heure}.",
+      "retrouver": "You will find it here whenever you want.",
+      "exemplaire": "Download or print",
+      "remplace": "Replaced by a more recent version",
+      "fini": "Contract ended",
+      "detail": "Signed on {date}, version {version}"
+    },
+    "precedents": "Contracts signed earlier",
+    "rien": "When the academy asks you to sign a contract, it will be here.",
+    "erreur": "Your contract could not be read. Try again in a moment.",
+    "identite": {
+      "ligne": "My information for papers",
+      "ligneDetail": "Your name in Latin letters, and what you choose to add",
+      "intro": "Only the name is needed. The rest is optional and is printed only on the papers where you choose it. Only you read it, and you can erase it whenever you want.",
+      "nom": "Full name in Latin letters",
+      "commePasseport": "As on your passport",
+      "naissance": "Date of birth (optional)",
+      "nationalite": "Nationality (optional)",
+      "choisirPays": "Choose a country",
+      "adresse": "Address (optional)",
+      "pieceFin": "End of passport number (optional)",
+      "pieceFinAide": "Four characters at most, never the whole number",
+      "effacerNaissance": "Erase the date of birth",
+      "effacerNationalite": "Erase the nationality",
+      "enregistrer": "Save",
+      "fait": "Your information is saved.",
+      "erreurNom": "Write your full name in Latin letters.",
+      "erreurAdresse": "Write an address of 5 to 200 characters.",
+      "erreurPiece": "Write 2 to 4 letters or digits.",
+      "erreurLecture": "Your information could not be read. Try again in a moment.",
+      "erreur": "The save is not confirmed. Check your connection, then try again."
+    },
+    "papiers": {
+      "section": "Papers for your procedures",
+      "attestation": "Certificate of independent collaboration",
+      "attestationDetail": "For a visa, a bank or housing. Valid for three months.",
+      "activite": "Activity statement",
+      "activiteDetail": "Sessions given and hours held, month by month",
+      "versements": "Payment statement",
+      "versementsDetail": "Dates and amounts sent by the academy",
+      "periode": "Period",
+      "troisMois": "The last 3 months",
+      "sixMois": "The last 6 months",
+      "douzeMois": "The last 12 months",
+      "tout": "From the beginning",
+      "vide": "There is nothing to write on this paper for this period. Choose a longer one.",
+      "ajouter": "Also write on this paper",
+      "champs": {
+        "pays": "My country of residence",
+        "naissance": "My date of birth",
+        "nationalite": "My nationality",
+        "adresse": "My address",
+        "pieceFin": "The end of my passport number"
+      }
+    },
+    "notifications": {
+      "aSigner": "Your contract is ready: read it, then sign it before {date}.",
+      "aSignerSansDate": "Your contract is ready: read it, then sign it."
+    },
+    "direction": {
+      "titre": "Contracts",
+      "intro": "A contract is ready until the management signs it. Signing puts it in force: each person concerned is told and signs in turn.",
+      "enseignant": "Teacher contract",
+      "famille": "Family contract",
+      "prete": "Ready. No one is asked to sign it yet.",
+      "enVigueur": "In force since {date}, signed by {nom}.",
+      "signatures(plural, param=n)": {
+        "one": "{signes} signature out of {n} person concerned",
+        "other": "{signes} signatures out of {n} people concerned"
+      },
+      "lire": "Read the text",
+      "lireIntro": "The figures come from today's settings. Names are written at the time of signing.",
+      "signer": "Sign for the academy",
+      "feuille": {
+        "consequence(plural, param=n)": {
+          "one": "{n} person will be asked to sign.",
+          "other": "{n} people will be asked to sign."
+        },
+        "delai(plural, param=jours)": {
+          "one": "The time to sign is {jours} day. After that, no one loses access or a class: you see the list and you decide.",
+          "other": "The time to sign is {jours} days. After that, no one loses access or a class: you see the list and you decide."
+        },
+        "definitif": "This cannot be undone. To correct a text, a new version will be needed.",
+        "nom": "Your full name, in Latin letters",
+        "fonction": "Your role",
+        "confirmer": "Sign and put in force",
+        "erreurNom": "Write your full name, in Latin letters."
+      },
+      "fait(plural, param=n)": {
+        "one": "Contract in force. {n} person has been told.",
+        "other": "Contract in force. {n} people have been told."
+      },
+      "echec": "The entry into force is not confirmed. Reload the page to see the state of the contract, then try again.",
+      "erreur": "The contracts could not be read. Try again in a moment.",
+      "personnes": "Who has signed",
+      "pasSigne": "Not signed yet",
+      "ancien": "Earlier agreement signed on {date}",
+      "attendre": "Wants to wait until the cancellation period ends before lessons start",
+      "aucune": "No one is concerned for now.",
+      "absent": "No contract has been set up yet."
+    }
+  },
   "accords": {
     "titre": "Our terms",
     "intro": "Read each text, then tick the box that follows it. The \"Next\" button becomes active when everything is ticked.",

@@ -71,6 +71,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$appareils$ar appareils = _Traductions$appareils$ar._(_root);
 	@override late final _Traductions$connexion$ar connexion = _Traductions$connexion$ar._(_root);
 	@override late final _Traductions$attente$ar attente = _Traductions$attente$ar._(_root);
+	@override late final _Traductions$contrats$ar contrats = _Traductions$contrats$ar._(_root);
 	@override late final _Traductions$accords$ar accords = _Traductions$accords$ar._(_root);
 	@override late final _Traductions$inscription$ar inscription = _Traductions$inscription$ar._(_root);
 	@override late final _Traductions$consentement$ar consentement = _Traductions$consentement$ar._(_root);
@@ -1351,6 +1352,38 @@ class _Traductions$attente$ar extends Traductions$attente$fr {
 	@override String get refuseSansElement => 'يمكنك التواصل مع الأكاديمية لمعرفة الخطوات المطلوبة.';
 	@override String get illisible => 'حالة ملفك لا تظهر الآن.';
 	@override String get horsLigne => 'أنت غير متصل. ستظهر حالة ملفك بمجرد عودة الشبكة.';
+}
+
+// Path: contrats
+class _Traductions$contrats$ar extends Traductions$contrats$fr {
+	_Traductions$contrats$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'عقدي';
+	@override late final _Traductions$contrats$ligne$ar ligne = _Traductions$contrats$ligne$ar._(_root);
+	@override late final _Traductions$contrats$attente$ar attente = _Traductions$contrats$attente$ar._(_root);
+	@override String get langue => 'لغة القراءة';
+	@override String get points => 'أهم النقاط';
+	@override String get texte => 'النص الكامل';
+	@override String version({required Object version}) => 'الإصدار ⁨${version}⁩';
+	@override late final _Traductions$contrats$pieces$ar pieces = _Traductions$contrats$pieces$ar._(_root);
+	@override late final _Traductions$contrats$parties$ar parties = _Traductions$contrats$parties$ar._(_root);
+	@override late final _Traductions$contrats$fonctions$ar fonctions = _Traductions$contrats$fonctions$ar._(_root);
+	@override late final _Traductions$contrats$nom$ar nom = _Traductions$contrats$nom$ar._(_root);
+	@override late final _Traductions$contrats$signature$ar signature = _Traductions$contrats$signature$ar._(_root);
+	@override late final _Traductions$contrats$manque$ar manque = _Traductions$contrats$manque$ar._(_root);
+	@override late final _Traductions$contrats$echec$ar echec = _Traductions$contrats$echec$ar._(_root);
+	@override String get fait => 'تم توقيع العقد.';
+	@override late final _Traductions$contrats$signe$ar signe = _Traductions$contrats$signe$ar._(_root);
+	@override String get precedents => 'عقود موقّعة من قبل';
+	@override String get rien => 'عندما تطلب الأكاديمية توقيع عقد، يظهر هنا.';
+	@override String get erreur => 'تعذّرت قراءة العقد. أعيدوا المحاولة بعد لحظات.';
+	@override late final _Traductions$contrats$identite$ar identite = _Traductions$contrats$identite$ar._(_root);
+	@override late final _Traductions$contrats$papiers$ar papiers = _Traductions$contrats$papiers$ar._(_root);
+	@override late final _Traductions$contrats$notifications$ar notifications = _Traductions$contrats$notifications$ar._(_root);
+	@override late final _Traductions$contrats$direction$ar direction = _Traductions$contrats$direction$ar._(_root);
 }
 
 // Path: accords
@@ -11118,6 +11151,267 @@ class _Traductions$attente$motifRefus$ar extends Traductions$attente$motifRefus$
 	@override String get niveau => 'المستوى المطلوب غير متاح بعد.';
 	@override String get besoins => 'فصولنا لا تلبي بعد ما تبحث عنه.';
 	@override String get sansReponse => 'لم نتلقَّ ردًا على رسالتنا الأخيرة.';
+}
+
+// Path: contrats.ligne
+class _Traductions$contrats$ligne$ar extends Traductions$contrats$ligne$fr {
+	_Traductions$contrats$ligne$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get detail => 'اتفاقاتكم مع الأكاديمية، للقراءة والطباعة';
+	@override String aSigner({required Object date}) => 'للتوقيع قبل ⁨${date}⁩';
+	@override String get aSignerSansDate => 'للقراءة والتوقيع';
+	@override String signe({required Object date}) => 'وُقّع في ⁨${date}⁩';
+}
+
+// Path: contrats.attente
+class _Traductions$contrats$attente$ar extends Traductions$contrats$attente$fr {
+	_Traductions$contrats$attente$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'عقد بانتظار توقيعكم';
+	@override String phrase({required Object date}) => 'اقرؤوه على مهل، ثم وقّعوه قبل ⁨${date}⁩. وإلى ذلك الحين لا يتغيّر عليكم شيء.';
+	@override String get phraseSansDate => 'اقرؤوه على مهل، ثم وقّعوه. وإلى ذلك الحين لا يتغيّر عليكم شيء.';
+	@override String get action => 'القراءة والتوقيع';
+}
+
+// Path: contrats.pieces
+class _Traductions$contrats$pieces$ar extends Traductions$contrats$pieces$fr {
+	_Traductions$contrats$pieces$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get contrat => 'العقد';
+	@override String get conduite => 'الملحق 1: مدونة السلوك';
+	@override String get cadre => 'الملحق 2: الإطار الديني والتربوي';
+	@override String get remuneration => 'الملحق 3: شروط المكافأة';
+	@override String get information => 'الملحق 4: الزيارات والقياسات والتسجيل';
+}
+
+// Path: contrats.parties
+class _Traductions$contrats$parties$ar extends Traductions$contrats$parties$fr {
+	_Traductions$contrats$parties$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الطرفان';
+	@override String get academie => 'الأكاديمية';
+	@override String academieSigne({required Object nom, required Object fonction, required Object date}) => 'وقّعه ⁨${nom}⁩، ⁨${fonction}⁩، في ⁨${date}⁩';
+	@override String get societe => '⁨Rewayah Academy Ltd⁩، شركة رقم 16624644، إنجلترا وويلز';
+	@override String get vous => 'أنت';
+	@override String get vousFamille => 'أنتم';
+	@override String matricule({required Object matricule}) => 'رقم التسجيل ⁨${matricule}⁩';
+	@override String eleves({required Object prenoms}) => 'الطلاب المسجّلون: ⁨${prenoms}⁩';
+}
+
+// Path: contrats.fonctions
+class _Traductions$contrats$fonctions$ar extends Traductions$contrats$fonctions$fr {
+	_Traductions$contrats$fonctions$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get directeur => 'المدير';
+	@override String get fondateurDirecteur => 'المؤسس والمدير';
+	@override String get representant => 'الممثّل المفوَّض';
+}
+
+// Path: contrats.nom
+class _Traductions$contrats$nom$ar extends Traductions$contrats$nom$fr {
+	_Traductions$contrats$nom$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الاسم بالحروف اللاتينية';
+	@override String get manque => 'يجب أن يحمل العقد اسمك كما هو مكتوب في جواز سفرك. اكتبه حتى تتمكّن من التوقيع.';
+	@override String get manqueFamille => 'يجب أن يحمل العقد اسمكم. أضيفوه في معلوماتكم الشخصية حتى تتمكّنوا من التوقيع.';
+	@override String get donner => 'كتابة اسمي';
+	@override String get corriger => 'تصحيح اسمي';
+}
+
+// Path: contrats.signature
+class _Traductions$contrats$signature$ar extends Traductions$contrats$signature$fr {
+	_Traductions$contrats$signature$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'التوقيع';
+	@override String get lu => 'قرأت العقد وملاحقه، وأوافق عليها.';
+	@override String get luFamille => 'قرأت العقد، وأوافق عليه.';
+	@override String get religion => 'أوافق على أن تعالج الأكاديمية كوني أعلّم القرآن، وهو ما قد يكشف عن ديني، من أجل إدارة عقدي وفصولي.';
+	@override String get religionFamille => 'أوافق على أن تعالج الأكاديمية كوننا نتابع دروس القرآن، وهو ما قد يكشف عن ديننا، من أجل تقديم هذه الدروس.';
+	@override String debut({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours,
+		zero: 'هل تريدون أن تبدأ الدروس دون انتظار؟',
+		one: 'لكم يوم واحد بعد أول دفعة للعدول عن رأيكم. هل تريدون أن تبدأ الدروس دون انتظار؟',
+		two: 'لكم يومان بعد أول دفعة للعدول عن رأيكم. هل تريدون أن تبدأ الدروس دون انتظار؟',
+		few: 'لكم ⁨${jours}⁩ أيام بعد أول دفعة للعدول عن رأيكم. هل تريدون أن تبدأ الدروس دون انتظار؟',
+		many: 'لكم ⁨${jours}⁩ يومًا بعد أول دفعة للعدول عن رأيكم. هل تريدون أن تبدأ الدروس دون انتظار؟',
+		other: 'لكم ⁨${jours}⁩ يوم بعد أول دفعة للعدول عن رأيكم. هل تريدون أن تبدأ الدروس دون انتظار؟',
+	);
+	@override String get debutDetail => 'إذا عدلتم بعد ذلك، تبقى الحصص التي حضرها الطالب مستحقة.';
+	@override String get debutOui => 'نعم، دون انتظار';
+	@override String get debutNon => 'لا، أنتظر نهاية هذه المهلة';
+	@override String get champ => 'الاسم الكامل';
+	@override String champExplication({required Object nom}) => 'يُكتب كما هو في العقد: ⁨${nom}⁩.';
+	@override String get signer => 'توقيع العقد';
+}
+
+// Path: contrats.manque
+class _Traductions$contrats$manque$ar extends Traductions$contrats$manque$fr {
+	_Traductions$contrats$manque$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouvrir => 'يلزم فتح نص العقد أولًا، ثم وضع علامة في هذه الخانة.';
+	@override String get cocher => 'ضعوا علامة في هذه الخانة للتوقيع.';
+	@override String get debut => 'اختاروا جوابًا للتوقيع.';
+	@override String get nom => 'اكتبوا الاسم الكامل للتوقيع.';
+	@override String nomDifferent({required Object nom}) => 'ليس هذا هو الاسم المكتوب في العقد. اكتبوا: ⁨${nom}⁩.';
+}
+
+// Path: contrats.echec
+class _Traductions$contrats$echec$ar extends Traductions$contrats$echec$fr {
+	_Traductions$contrats$echec$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get texteChange => 'تغيّر النص أثناء القراءة. أعيدوا قراءته، ثم وقّعوا.';
+	@override String get acces => 'لا يمكن توقيع هذا العقد من هذا الحساب.';
+	@override String get panne => 'لم يتأكّد التوقيع. تحقّقوا من الاتصال، ثم أعيدوا المحاولة: لا يُوقَّع العقد مرتين أبدًا.';
+}
+
+// Path: contrats.signe
+class _Traductions$contrats$signe$ar extends Traductions$contrats$signe$fr {
+	_Traductions$contrats$signe$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تم التوقيع';
+	@override String phrase({required Object date, required Object heure, required Object nom}) => 'في ⁨${date}⁩ الساعة ⁨${heure}⁩، بالاسم ⁨${nom}⁩.';
+	@override String phraseSansNom({required Object date, required Object heure}) => 'في ⁨${date}⁩ الساعة ⁨${heure}⁩.';
+	@override String get retrouver => 'يبقى هنا، ويمكن الرجوع إليه في أي وقت.';
+	@override String get exemplaire => 'تنزيل أو طباعة';
+	@override String get remplace => 'حلّ محلّه إصدار أحدث';
+	@override String get fini => 'انتهى العقد';
+	@override String detail({required Object date, required Object version}) => 'وُقّع في ⁨${date}⁩، الإصدار ⁨${version}⁩';
+}
+
+// Path: contrats.identite
+class _Traductions$contrats$identite$ar extends Traductions$contrats$identite$fr {
+	_Traductions$contrats$identite$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ligne => 'معلوماتي للوثائق';
+	@override String get ligneDetail => 'اسمك بالحروف اللاتينية، وما تختار إضافته';
+	@override String get intro => 'الاسم وحده ضروري. أما الباقي فاختياري، ولا يُطبع إلا على الوثائق التي تختاره لها. أنت وحدك تقرؤه، ولك أن تمحوه متى شئت.';
+	@override String get nom => 'الاسم الكامل بالحروف اللاتينية';
+	@override String get commePasseport => 'كما هو في جواز سفرك';
+	@override String get naissance => 'تاريخ الميلاد (اختياري)';
+	@override String get nationalite => 'الجنسية (اختياري)';
+	@override String get choisirPays => 'اختيار بلد';
+	@override String get adresse => 'العنوان (اختياري)';
+	@override String get pieceFin => 'آخر رقم جواز السفر (اختياري)';
+	@override String get pieceFinAide => 'أربعة أحرف أو أرقام على الأكثر، ولا يُكتب الرقم كاملًا أبدًا';
+	@override String get effacerNaissance => 'محو تاريخ الميلاد';
+	@override String get effacerNationalite => 'محو الجنسية';
+	@override String get enregistrer => 'حفظ';
+	@override String get fait => 'حُفظت معلوماتك.';
+	@override String get erreurNom => 'اكتب اسمك الكامل بالحروف اللاتينية.';
+	@override String get erreurAdresse => 'اكتب عنوانًا من 5 إلى 200 حرف.';
+	@override String get erreurPiece => 'اكتب من حرفين أو رقمين إلى أربعة.';
+	@override String get erreurLecture => 'تعذّرت قراءة معلوماتك. أعد المحاولة بعد لحظات.';
+	@override String get erreur => 'لم يتأكّد الحفظ. تحقّق من الاتصال، ثم أعد المحاولة.';
+}
+
+// Path: contrats.papiers
+class _Traductions$contrats$papiers$ar extends Traductions$contrats$papiers$fr {
+	_Traductions$contrats$papiers$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'وثائق لمعاملاتك';
+	@override String get attestation => 'شهادة تعاون مستقل';
+	@override String get attestationDetail => 'لتأشيرة أو مصرف أو سكن. صالحة ثلاثة أشهر.';
+	@override String get activite => 'كشف النشاط';
+	@override String get activiteDetail => 'الحصص المقدَّمة والساعات الفعلية، شهرًا شهرًا';
+	@override String get versements => 'كشف التحويلات';
+	@override String get versementsDetail => 'تواريخ ومبالغ ما أرسلته الأكاديمية';
+	@override String get periode => 'الفترة';
+	@override String get troisMois => 'آخر 3 أشهر';
+	@override String get sixMois => 'آخر 6 أشهر';
+	@override String get douzeMois => 'آخر 12 شهرًا';
+	@override String get tout => 'منذ البداية';
+	@override String get vide => 'لا يوجد ما يُكتب على هذه الوثيقة في هذه الفترة. اختر فترة أطول.';
+	@override String get ajouter => 'يُكتب أيضًا على هذه الوثيقة';
+	@override late final _Traductions$contrats$papiers$champs$ar champs = _Traductions$contrats$papiers$champs$ar._(_root);
+}
+
+// Path: contrats.notifications
+class _Traductions$contrats$notifications$ar extends Traductions$contrats$notifications$fr {
+	_Traductions$contrats$notifications$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String aSigner({required Object date}) => 'عقدكم جاهز: اقرؤوه، ثم وقّعوه قبل ⁨${date}⁩.';
+	@override String get aSignerSansDate => 'عقدكم جاهز: اقرؤوه، ثم وقّعوه.';
+}
+
+// Path: contrats.direction
+class _Traductions$contrats$direction$ar extends Traductions$contrats$direction$fr {
+	_Traductions$contrats$direction$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'العقود';
+	@override String get intro => 'يبقى العقد جاهزًا ما لم توقّعه الإدارة. وتوقيعه يجعله معمولًا به: يُبلَّغ كل شخص معنيّ ويوقّع بدوره.';
+	@override String get enseignant => 'عقد المعلّم';
+	@override String get famille => 'عقد الأسرة';
+	@override String get prete => 'جاهز. ولم يُطلب بعد من أحد.';
+	@override String enVigueur({required Object date, required Object nom}) => 'معمول به منذ ⁨${date}⁩، ووقّعه ⁨${nom}⁩.';
+	@override String signatures({required num n, required Object signes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا أحد معنيّ الآن',
+		one: 'التوقيعات: ⁨${signes}⁩ من أصل شخص واحد معنيّ',
+		two: 'التوقيعات: ⁨${signes}⁩ من أصل شخصين معنيّين',
+		few: 'التوقيعات: ⁨${signes}⁩ من أصل ⁨${n}⁩ أشخاص معنيّين',
+		many: 'التوقيعات: ⁨${signes}⁩ من أصل ⁨${n}⁩ شخصًا معنيًّا',
+		other: 'التوقيعات: ⁨${signes}⁩ من أصل ⁨${n}⁩ شخص معنيّ',
+	);
+	@override String get lire => 'قراءة النص';
+	@override String get lireIntro => 'الأرقام مأخوذة من إعدادات اليوم. والأسماء تُكتب عند التوقيع.';
+	@override String get signer => 'التوقيع عن الأكاديمية';
+	@override late final _Traductions$contrats$direction$feuille$ar feuille = _Traductions$contrats$direction$feuille$ar._(_root);
+	@override String fait({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'صار العقد معمولًا به.',
+		one: 'صار العقد معمولًا به. أُبلغ شخص واحد.',
+		two: 'صار العقد معمولًا به. أُبلغ شخصان.',
+		few: 'صار العقد معمولًا به. أُبلغ ⁨${n}⁩ أشخاص.',
+		many: 'صار العقد معمولًا به. أُبلغ ⁨${n}⁩ شخصًا.',
+		other: 'صار العقد معمولًا به. أُبلغ ⁨${n}⁩ شخص.',
+	);
+	@override String get echec => 'لم يتأكّد العمل بالعقد. أعيدوا تحميل الصفحة لمعرفة حالته، ثم أعيدوا المحاولة.';
+	@override String get erreur => 'تعذّرت قراءة العقود. أعيدوا المحاولة بعد لحظات.';
+	@override String get personnes => 'من وقّع';
+	@override String get pasSigne => 'لم يوقّع بعد';
+	@override String ancien({required Object date}) => 'اتفاق سابق وُقّع في ⁨${date}⁩';
+	@override String get attendre => 'يريد انتظار نهاية مهلة العدول قبل بدء الدروس';
+	@override String get aucune => 'لا أحد معنيّ الآن.';
+	@override String get absent => 'لم يُعَدّ أي عقد بعد.';
 }
 
 // Path: inscription.questionnaire
@@ -27612,6 +27906,50 @@ class _Traductions$appareils$emetteur$erreur$ar extends Traductions$appareils$em
 	@override String get comptePhrase => 'يجب فتح حسابك قبل ربط جهاز طالب.';
 	@override String get generiqueTitre => 'تعذّر تحضير الرمز';
 	@override String get generiquePhrase => 'لم يكتمل الطلب. أعد المحاولة بعد لحظة.';
+}
+
+// Path: contrats.papiers.champs
+class _Traductions$contrats$papiers$champs$ar extends Traductions$contrats$papiers$champs$fr {
+	_Traductions$contrats$papiers$champs$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get pays => 'بلد إقامتي';
+	@override String get naissance => 'تاريخ ميلادي';
+	@override String get nationalite => 'جنسيتي';
+	@override String get adresse => 'عنواني';
+	@override String get pieceFin => 'آخر رقم جواز سفري';
+}
+
+// Path: contrats.direction.feuille
+class _Traductions$contrats$direction$feuille$ar extends Traductions$contrats$direction$feuille$fr {
+	_Traductions$contrats$direction$feuille$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String consequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لن يصل طلب توقيع إلى أحد الآن.',
+		one: 'سيصل طلب توقيع إلى شخص واحد.',
+		two: 'سيصل طلب توقيع إلى شخصين.',
+		few: 'سيصل طلب توقيع إلى ⁨${n}⁩ أشخاص.',
+		many: 'سيصل طلب توقيع إلى ⁨${n}⁩ شخصًا.',
+		other: 'سيصل طلب توقيع إلى ⁨${n}⁩ شخص.',
+	);
+	@override String delai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours,
+		zero: 'لا مهلة للتوقيع. ولا يفقد أحد دخوله ولا فصله: ترون القائمة وتقرّرون.',
+		one: 'مهلة التوقيع يوم واحد. ولا يفقد أحد بعدها دخوله ولا فصله: ترون القائمة وتقرّرون.',
+		two: 'مهلة التوقيع يومان. ولا يفقد أحد بعدها دخوله ولا فصله: ترون القائمة وتقرّرون.',
+		few: 'مهلة التوقيع ⁨${jours}⁩ أيام. ولا يفقد أحد بعدها دخوله ولا فصله: ترون القائمة وتقرّرون.',
+		many: 'مهلة التوقيع ⁨${jours}⁩ يومًا. ولا يفقد أحد بعدها دخوله ولا فصله: ترون القائمة وتقرّرون.',
+		other: 'مهلة التوقيع ⁨${jours}⁩ يوم. ولا يفقد أحد بعدها دخوله ولا فصله: ترون القائمة وتقرّرون.',
+	);
+	@override String get definitif => 'لا رجوع عن هذا الإجراء. ولتصحيح نص، يلزم إصدار جديد.';
+	@override String get nom => 'اسمكم الكامل بالحروف اللاتينية';
+	@override String get fonction => 'صفتكم';
+	@override String get confirmer => 'التوقيع والعمل به';
+	@override String get erreurNom => 'اكتبوا اسمكم الكامل بالحروف اللاتينية.';
 }
 
 // Path: inscription.questionnaire.acces
