@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1]
@@ -52,7 +53,9 @@ class RefSuivi(unittest.TestCase):
             self.assertEqual(r["liens"][0], "/connexion")
 
     def test_valeur_gardee_sur_une_autre_page_et_premiere_gagne(self) -> None:
-        r = jouer("", {"rw_ref": "mosquee-a|2026-11-20T10:00:00.000Z"})
+        # Une date ecrite en dur finit par depasser les 30 jours du script, et le test tombe sans que rien ait change.
+        hier = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        r = jouer("", {"rw_ref": f"mosquee-a|{hier}"})
         self.assertIn("ref=mosquee-a", r["liens"][0])
         r = jouer("?ref=mosquee-b", {"rw_ref": "mosquee-a|2999-01-01T00:00:00.000Z"})
         self.assertIn("ref=mosquee-a", r["liens"][0])
