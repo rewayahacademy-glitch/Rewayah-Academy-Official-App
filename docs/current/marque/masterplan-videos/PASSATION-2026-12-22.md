@@ -28,7 +28,7 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
 - **Session des supports** : `claude.ai/code/session_0163Kjrvhgw9vMEQ5SQagJeT`, branche `claude/supports-vivants`, ordre complet dans
   `docs/current/SUPPORTS-BIBLIOTHEQUE/ORDRE-SUPPORTS-VIVANTS-2026-12-22.md`.
 - **La mini-série animée** (directeur, 22/12 au soir : « une mini série tournée par ces personnages mais qu'on rend plus complet […] les personnages doivent être hyper
-  attachants et drôles ») : sa propre session, branche `claude/mini-serie-bilal-khadija`, cahier `../mini-serie/ORDRE-MINI-SERIE-2026-12-22.md`. Elle n'écrit ni dans le
+  attachants et drôles ») : sa propre session (`session_0163Kjrx51NEGqC4HzpPZKGh`), branche `claude/mini-serie-bilal-khadija`, cahier `../mini-serie/ORDRE-MINI-SERIE-2026-12-22.md`. Elle n'écrit ni dans le
   calendrier ni dans les vidéos courtes ; quand il garde un épisode, elle nous l'envoie et nous le programmons. Le feuilleton 79 à 85 part **avant** elle.
 - **Ses « J'adore » du 22/12 au soir** (83, 93, 102, 103), écrits sans toucher « Je garde » : pris pour un accord, et dit au directeur. 93, 102 et 103 sont dans
   `page-videos/gardees.json`. La 83 est l'épisode 5 du feuilleton : elle attend que 79 à 82 soient gardées. La 93 promet de lire un prénom des commentaires : tenir parole.
