@@ -54,7 +54,7 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
 | :--- | :--- |
 | Dialogue plus chaleureux, voix vivantes, bruits de transition moins forts | fait, approuvé (« Les voix sont bien ») |
 | Au moins cinquante vidéos | fait : 116 |
-| Une compétence pour toutes les sessions futures | écrite ici ; à enregistrer dans son compte (outil SavePlugin, il doit dire oui), car une session qui part de `main` ne la voit pas |
+| Une compétence pour toutes les sessions futures | écrite ici ; envoyée au directeur le 22/12 au soir en un fichier (`videos-rewayah.plugin`) : il touche « Save plugin » sur la carte pour la ranger dans son compte, car une session qui part de `main` ne la voit pas (SavePlugin refuse depuis une session dans le nuage) |
 | Numéro WhatsApp « où c'est nécessaire » | fait dans les vidéos et les textes ; **pas en ligne sur le site** (page contact prête, relu le 22/12) |
 | Facturation plus claire | fait dans les vidéos ; **pas en ligne sur le site**, qui dit encore « Rien n'est facturé avant l'ouverture de la classe » (relu le 22/12 au soir) |
 | « À exploiter » sur vingt vidéos | fait ; les 47 et 64 avaient été oubliées, reprises le soir même (113 à 116) ; Ramadan (39) prévu début janvier |
