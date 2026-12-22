@@ -284,20 +284,22 @@ class RelevePages {
           ],
         ];
 
+  TextStyle _encre(double taille) =>
+      AppPaletteFiche.papier.applyTo(papier.styles.corps(taille));
+
   /// La page [i].
   Widget page(int i) {
     final StylesCarte s = papier.styles;
     final (int a, int b) = coupes[i];
     final bool derniere = i == coupes.length - 1;
-    TextStyle corps(double t) => AppPaletteFiche.papier.applyTo(s.corps(t));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (i == 0) ...<Widget>[
-          TexteMele(phrase, style: corps(_phrase)),
+          TexteMele(phrase, style: _encre(_phrase)),
           Ecart.vMd,
           if (precisions.isNotEmpty) ...<Widget>[
-            TexteMele(precisions, style: corps(_precision)),
+            TexteMele(precisions, style: _encre(_precision)),
             Ecart.vMd,
           ],
           Ecart.vMd,
@@ -347,7 +349,7 @@ class RelevePages {
             child: SigneeDirection(papier: papier),
           ),
           Ecart.vXl,
-          TexteMele(mention, style: corps(_mention)),
+          TexteMele(mention, style: _encre(_mention)),
           Ecart.vMd,
         ],
       ],
