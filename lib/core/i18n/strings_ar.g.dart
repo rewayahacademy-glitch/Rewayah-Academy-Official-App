@@ -18812,7 +18812,14 @@ class _Traductions$documentsAttestes$contrat$ar extends Traductions$documentsAtt
 	@override String get mois => 'في الشهر';
 	@override String get enfants => 'الأطفال (من 6 إلى 17 سنة)';
 	@override String get adultes => 'الكبار (18 سنة فأكثر)';
-	@override String minutes({required Object n}) => '⁨${n}⁩ دقيقة';
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا دقائق',
+		one: 'دقيقة واحدة',
+		two: 'دقيقتان',
+		few: '⁨${n}⁩ دقائق',
+		many: '⁨${n}⁩ دقيقة',
+		other: '⁨${n}⁩ دقيقة',
+	);
 	@override String paieNote({required Object part, required Object jour}) => 'يُحسب الطالب الغائب بنسبة ⁨${part}⁩ إذا كان شهره مدفوعًا. ويُحوَّل المبلغ في موعد أقصاه اليوم ⁨${jour}⁩ من الشهر التالي. الأرقام هي أرقام يوم التوقيع.';
 	@override String prixNote({required Object deux, required Object trois}) => 'في الأسرة الواحدة: خصم ⁨${deux}⁩ للمسجّل الثاني، و⁨${trois}⁩ لكل مسجّل بعده. الأسعار هي أسعار يوم التوقيع.';
 	@override String get pourAcademie => 'عن الأكاديمية';

@@ -234,7 +234,7 @@ class TeteContrat extends StatelessWidget {
       _ => 'USD',
     };
     String somme(String cle) => sommePapier(_entier(cle), devise, _d.langue);
-    final String duree = c.minutes(n: '${_entier('duree_$k')}');
+    final String duree = c.minutes(n: _entier('duree_$k'));
     return _famille
         ? <String>[
             nom,

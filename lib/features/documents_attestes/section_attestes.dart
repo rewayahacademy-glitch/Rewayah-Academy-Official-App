@@ -32,7 +32,7 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import '../carte_membre/preparation_carte.dart' show motsCarteProvider;
 import '../carte_membre/textes_carte.dart' show dateCarte;
-import '../contrats/contrat_signe.dart' show champsDuPapier;
+import '../contrats/contrat_signe.dart' show aSesChamps, champsDuPapier;
 import '../contrats/texte_contrat.dart' show nomPiece;
 // Le dessin (portes, QR, mise en pages) ne se charge qu'au moment de creer un
 // document : la page Paiements et les fiches n'en portent pas le poids.
@@ -253,7 +253,7 @@ class SectionDocumentsAttestes extends ConsumerWidget {
         context,
         titre: titre,
         langues: c.langues,
-        champsPossibles: _sesChamps,
+        champsPossibles: aSesChamps(c, piece) ? _sesChamps : null,
         emettre: (ChoixDocument x) => port.imprimer(
           contratId: c.id,
           piece: piece,
@@ -270,15 +270,14 @@ class SectionDocumentsAttestes extends ConsumerWidget {
 
   List<LigneRubrique> _papiers(BuildContext context, WidgetRef ref) {
     final PortContrats? port = ref.watch(portContratsProvider);
-    final Set<PapierDemarche> dessines = ref.watch(papiersDessinesProvider);
-    if (port == null || dessines.isEmpty) return const <LigneRubrique>[];
+    if (port == null) return const <LigneRubrique>[];
     final ContratsPersonne? c = ref
         .watch(contratsPersonneProvider(demandee))
         .value;
     if (c == null) return const <LigneRubrique>[];
     final k = t.contrats.papiers;
     return <LigneRubrique>[
-      for (final PapierDemarche p in c.papiers.intersection(dessines))
+      for (final PapierDemarche p in c.papiers)
         switch (p) {
           PapierDemarche.attestation => _lignePapier(
             context,

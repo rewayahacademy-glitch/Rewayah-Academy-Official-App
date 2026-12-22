@@ -503,12 +503,7 @@ void main() {
       },
     );
 
-    Future<void> section(
-      WidgetTester tester,
-      FauxPortContrats port, {
-      Set<PapierDemarche> dessines = const <PapierDemarche>{},
-      bool parties = false,
-    }) => _monter(
+    Future<void> section(WidgetTester tester, FauxPortContrats port) => _monter(
       tester,
       const SingleChildScrollView(
         child: SectionDocumentsAttestes(personneId: 'p', demandee: null),
@@ -521,24 +516,20 @@ void main() {
         portEnregistrementFichierProvider.overrideWithValue(
           FauxEnregistrement(),
         ),
-        papiersDessinesProvider.overrideWithValue(dessines),
-        partiesDessineesProvider.overrideWithValue(parties),
         horlogeFormulairesProvider.overrideWithValue(
           () => DateTime(2026, 12, 22),
         ),
       ],
     );
 
-    testWidgets('un papier que le dessin ne sait pas poser ne se propose pas', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('l exemplaire du contrat ; sans information donnee, rien a '
+        'ajouter', (WidgetTester tester) async {
       final FauxPortContrats port = FauxPortContrats(documents: documents);
       await section(tester, port);
       expect(
         find.byKey(ClesAttestes.contrat('2026-12-22', PieceContrat.contrat)),
         findsOneWidget,
       );
-      expect(find.text(t.contrats.papiers.section), findsNothing);
       await _toucher(
         tester,
         find.byKey(ClesAttestes.contrat('2026-12-22', PieceContrat.contrat)),
@@ -555,12 +546,7 @@ void main() {
         documents: documents,
         donnees: const IdentitePapiers(nom: 'Idris Modele', pays: 'GN'),
       );
-      await section(
-        tester,
-        port,
-        dessines: PapierDemarche.values.toSet(),
-        parties: true,
-      );
+      await section(tester, port);
       expect(
         find.byKey(ClesAttestes.papier(PapierDemarche.versements)),
         findsNothing,

@@ -23685,7 +23685,10 @@
       "mois": "Per month",
       "enfants": "Children (6 to 17)",
       "adultes": "Adults (18 and over)",
-      "minutes": "{n} minutes",
+      "minutes(plural, param=n)": {
+        "one": "{n} minute",
+        "other": "{n} minutes"
+      },
       "paieNote": "An absent student counts for {part} if their month is paid. Paid no later than day {jour} of the following month. Figures of the day of signing.",
       "prixNote": "Within one family: {deux} off for the second person enrolled, {trois} for each one after. Prices of the day of signing.",
       "pourAcademie": "For the academy",
