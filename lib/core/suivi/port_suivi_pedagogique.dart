@@ -1,15 +1,13 @@
-/// SUIVI-ELEVE (07/11/2026) : ou en est l'eleve sur le programme, pour lui ou
-/// pour sa famille.
+/// Ou en est l'eleve sur le programme, pour lui ou pour sa famille.
 ///
-/// SOCLE-PROGRAMME (lot 1 de la charte, 12/11/2026) : le serveur decide de
-/// tout par LA lecture unique de l'etape de l'eleve (`etape_eleve_lecture`,
-/// migration 20261123900000) : qui lit, l'etape en cours, le chemin des
-/// etapes de son niveau pour sa tranche d'age, la date d'entree dans l'etape,
-/// sa duree prevue et SA date limite (depuis l'entree dans l'etape), l'horizon
-/// du niveau (somme des etapes restantes) et la vitesse ; date limite, horizon
-/// et vitesse sont retenus pour l'enfant de 6 a 9 ans qui lit pour lui-meme. **Rien n'est calcule ici** :
-/// le client lit [Rythme] et les dates tels que la base les rend.
-/// `suivi_pedagogique_eleve` reste en base jusqu'au lot 10, plus appelee.
+/// Le serveur decide de tout par LA lecture unique de l'etape de l'eleve
+/// (`etape_eleve_lecture`, migration 20261123900000) : qui lit, l'etape en
+/// cours, le chemin des etapes de son niveau pour sa tranche d'age, la date
+/// d'entree dans l'etape, sa duree prevue et SA date limite (depuis l'entree
+/// dans l'etape), l'horizon du niveau (somme des etapes restantes) et la
+/// vitesse ; date limite, horizon et vitesse sont retenus pour l'enfant de 6 a
+/// 9 ans qui lit pour lui-meme. **Rien n'est calcule ici** : le client lit
+/// [Rythme] et les dates tels que la base les rend.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,9 +15,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 /// La vitesse de l'eleve sur son etape, calculee par le serveur.
-///
-/// Seuils du garde-cap (07/11/2026), sur les regles deja decidees : il n'y a
-/// pas d'etat « en avance », rien dans le programme ne le mesure.
 enum Rythme {
   /// Le temps ecoule tient dans la duree prevue.
   dansLesTemps('dans_les_temps'),
@@ -203,11 +198,11 @@ class SuiviPedagogique {
   /// La vitesse, calculee par le serveur.
   final Rythme rythme;
 
-  /// La derniere page du Mushaf presentee en classe (CAHIER-C1), nulle quand
-  /// rien n'a ete presente : la ligne se cache.
+  /// La derniere page du Mushaf presentee en classe, nulle quand rien n'a ete
+  /// presente : la ligne se cache.
   final int? pageReprise;
 
-  /// SOCLE-PROGRAMME : le nom du niveau (« Les bases »), nul s'il manque.
+  /// Le nom du niveau (« Les bases »), nul s'il manque.
   final String? niveauNom;
 
   /// La matiere principale de l'etape pour la tranche d'age de l'eleve.

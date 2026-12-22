@@ -1,15 +1,11 @@
-// DASH-ADM-PLANNING et DASH-ADM-INC : le planning de la direction et les
-// incidents des 24 dernieres heures, sur port de demonstration.
-//
 // Ce que le test prouve :
 // - le planning range les seances par jour, dit « Sans enseignant » quand il
-//   manque, pose la pastille d'annulation ; aller d'une semaine a l'autre
-//   relit le port avec le bon lundi et propose de revenir a la semaine en
-//   cours ;
+// manque, pose la pastille d'annulation ; aller d'une semaine a l'autre relit
+// le port avec le bon lundi et propose de revenir a la semaine en cours ;
 // - les incidents listent les seances que compte la tuile, plus recentes
-//   d'abord ;
-// - les 5 etats des deux pages : chargement, contenu, vide, erreur, hors
-//   ligne (et port absent, « disponible au branchement serveur ») ;
+// d'abord ;
+// - les 5 etats des deux pages : chargement, contenu, vide, erreur, hors ligne
+// (et port absent, « disponible au branchement serveur ») ;
 // - 320 px, texte a 200 %, LTR et RTL.
 import 'dart:async';
 

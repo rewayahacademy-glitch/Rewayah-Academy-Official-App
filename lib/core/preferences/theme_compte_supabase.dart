@@ -1,10 +1,7 @@
-// Adaptateur PREFERENCES-PAR-COMPTE : les RPC de la migration 20261123200000
-// (`ma_preference_theme`, `ma_preference_theme_regler`).
-//
 // Une fonction absente (PGRST202, migration pas encore installee) se dit
 // `CapaciteIndisponible` : le theme reste alors celui de l'appareil pour ce
-// compte. Toute autre erreur remonte telle quelle ; la persistance la journalise
-// sans rien casser.
+// compte. Toute autre erreur remonte telle quelle ; la persistance la
+// journalise sans rien casser.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

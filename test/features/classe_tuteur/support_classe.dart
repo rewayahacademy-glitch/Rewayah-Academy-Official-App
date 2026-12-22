@@ -1,6 +1,5 @@
-// Doubles et surcharges partages des tests et captures de la Classe du tuteur
-// (lot C, sous-paquet 2). Donnees fictives uniquement : aucune n'est servie
-// par un provider de `lib/`.
+// Doubles et surcharges partages des tests et captures de la Classe du tuteur.
+// Donnees fictives uniquement : aucune n'est servie par un provider de `lib/`.
 
 import 'dart:async';
 

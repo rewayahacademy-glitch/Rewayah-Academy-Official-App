@@ -6,9 +6,8 @@ import 'package:rewayah_academy/core/recherche/normalisation_recherche.dart';
 import 'package:rewayah_academy/core/recherche/port_recherche.dart';
 import 'package:rewayah_academy/features/recherche/domaines/classes_supports/pagination_domaine.dart';
 
-/// Le moteur « Finance » (RECH-D4, spec RECH-03 §3 « Finance », §12) : les
-/// encaissements que la comptabilite lit deja, par **reference** ou par nom de
-/// famille, rien d'autre.
+/// Le moteur « Finance » : les encaissements que la comptabilite lit deja, par
+/// **reference** ou par nom de famille, rien d'autre.
 ///
 /// Il ne recode ni FI ni CPT : il lit `PortEncaissements.liste`, la source de
 /// l'ecran des encaissements, avec sa propre recherche. Aucun droit
@@ -18,9 +17,8 @@ import 'package:rewayah_academy/features/recherche/domaines/classes_supports/pag
 /// et l'etat, jamais brut, frais, net, moyen ni prestataire. Les montants se
 /// lisent dans l'ecran du module, selon les droits du module.
 ///
-/// **Reserve** : filtre sur la liste que le module charge deja ;
-/// demonstration seulement, jamais raccorde en production (le serveur de
-/// recherche financiere est a Codex).
+/// **Reserve** : filtre sur la liste que le module charge deja ; demonstration
+/// seulement, jamais raccorde en production.
 class MoteurEncaissements implements MoteurRechercheDomaine {
   /// Cree le moteur sur [port].
   const MoteurEncaissements(this.port);

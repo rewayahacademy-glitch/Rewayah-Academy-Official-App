@@ -1,7 +1,7 @@
-// La page Familles de la direction (GESTION-ELEVES, V1-E-ELEVES-FAMILLES) :
-// une liste pleine page, une ligne ouvre la famille (son arbre) a la place de
-// la liste. Memes regles que la page Eleves : vues choisies par le serveur,
-// recherche faite par le serveur, suite par curseur, cinq etats.
+// La page Familles de la direction : une liste pleine page, une ligne ouvre la
+// famille (son arbre) a la place de la liste. Memes regles que la page Eleves :
+// vues choisies par le serveur, recherche faite par le serveur, suite par
+// curseur, cinq etats.
 
 import 'dart:async';
 
@@ -138,8 +138,8 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   late bool _accesEchus = widget.signalInitial == 'acces_echu';
   String _recherche = '';
 
-  /// La vue « Noms a verifier » (V1-BRANCHER-NOMS) : exactement les lignes de
-  /// `noms_a_verifier` pour les titulaires, a la place de la liste.
+  /// La vue « Noms a verifier » : exactement les lignes de `noms_a_verifier`
+  /// pour les titulaires, a la place de la liste.
   bool _nomsVue = false;
   final TextEditingController _saisie = TextEditingController();
   Timer? _attente;
@@ -457,8 +457,8 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
           ),
           Ecart.vMd,
         ],
-        // I7 : les changements d'heure a venir, par fuseau des familles (le
-        // bloc de l'ancienne vue Familles de Comptes, reporte ici).
+        // Les changements d'heure a venir, par fuseau des familles (le bloc de
+        // l'ancienne vue Familles de Comptes, reporte ici).
         const BlocChangementsHeure(),
         _commandes(),
       ],

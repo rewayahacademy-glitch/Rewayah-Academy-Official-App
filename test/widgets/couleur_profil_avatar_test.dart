@@ -1,9 +1,9 @@
-// COHERENCE-VISUELLE (directeur, 11/12/2026) : la couleur de chaque profil
-// (`student_profiles.accent_key`, RPC `accents_profils_du_foyer`) se voit sur
-// le choix du profil et sur le selecteur de l'accueil famille : fond des
-// initiales et anneau complet du cercle (`AvatarNom.couleurDuProfil`), jamais
-// une bande sur un seul cote. Sans couleur choisie, le cercle reste neutre.
-// Donnees de demonstration, port en memoire, aucun appel au serveur.
+// La couleur de chaque profil (`student_profiles.accent_key`, RPC
+// `accents_profils_du_foyer`) se voit sur le choix du profil et sur le
+// selecteur de l'accueil famille : fond des initiales et anneau complet du
+// cercle (`AvatarNom.couleurDuProfil`), jamais une bande sur un seul cote. Sans
+// couleur choisie, le cercle reste neutre. Donnees de demonstration, port en
+// memoire, aucun appel au serveur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

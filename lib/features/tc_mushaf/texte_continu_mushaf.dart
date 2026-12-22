@@ -9,9 +9,9 @@ import '../../core/widgets/rosace_verset.dart';
 import 'police_mushaf.dart';
 
 /// Le rapport interligne / corps des rendus « lecture agrandie » et « focus »
-/// avec la mise en page de Medine (MUSHAF-MODES, regle g). **Fixe**, calibre
-/// sur la hauteur des signes empiles de UthmanicHafs : le meme d'une ligne a
-/// l'autre, d'un verset a l'autre, a tous les zooms.
+/// avec la mise en page de Medine. **Fixe**, calibre sur la hauteur des signes
+/// empiles de UthmanicHafs : le meme d'une ligne a l'autre, d'un verset a
+/// l'autre, a tous les zooms.
 const double ratioInterligneModes = 2.0;
 
 /// Les versets d'une page en **texte continu**, comme dans un Mushaf : un seul
@@ -34,11 +34,10 @@ class ColonneContinueMushaf extends StatelessWidget {
     super.key,
   });
 
-  /// MUSHAF-L20 (directeur, PDF du 01/12, p. 13 : « lecture agrandie est
-  /// trop brute ») : le texte sur le papier de la page (`surfaceRaised`,
-  /// filet net, aucune ombre), dans le cadre a deux filets. Le flux reste un
-  /// seul texte continu (MUSHAF-MODES, regles g et h) : le cartouche de
-  /// sourate n'y entre pas. Faux : la colonne nue (focus de la classe).
+  /// Le texte sur le papier de la page (`surfaceRaised`, filet net, aucune
+  /// ombre), dans le cadre a deux filets. Le flux reste un seul texte continu :
+  /// le cartouche de sourate n'y entre pas. Faux : la colonne nue (focus de la
+  /// classe).
   final bool papier;
 
   /// Les versets, dans l'ordre : KFGQPC avec [policeKfgqpc], Tanzil sinon.
@@ -65,7 +64,6 @@ class ColonneContinueMushaf extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
-        // [RESPONSIVE]
         final MetriqueTexteCoran metrique = MetriqueTexteCoran.calculer(
           largeurDisponible: contraintes.maxWidth,
           zoom: zoom,

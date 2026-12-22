@@ -1,11 +1,9 @@
-// TB-6 (PED-01 a PED-04 ; plan V2 §2, §3, §9, §12) : la surface a page
-// fixe, ses trois affichages et le tableau libre.
+// La surface a page fixe, ses trois affichages et le tableau libre.
 //
-// Page en `BoxFit.contain` (jamais etiree, ratio des donnees) ; Support :
-// notes cachees, jamais demontees ; Avec notes ; Tableau : feuille claire au
-// meme rectangle que la page. Masquer puis reafficher garde le calque. Page
-// jamais inversee en sombre. Tableau libre : la phrase du §12 chez
-// l'enseignant, rien de technique chez l'eleve.
+// Page en `BoxFit.contain` (jamais etiree, ratio des donnees) ; Support : notes
+// cachees, jamais demontees ; Avec notes ; Tableau : feuille claire au meme
+// rectangle que la page. Masquer puis reafficher garde le calque. Page jamais
+// inversee en sombre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -144,7 +142,7 @@ void main() {
           expect(_feuille, findsOneWidget);
           expect(_calqueVisible(tester), isTrue);
           // Meme repere : la feuille occupe exactement le rectangle de la page.
-          // Position comprise (revue du 09/10) : les quatre bords.
+          // Position comprise : les quatre bords.
           final Rect feuille = tester.getRect(_feuille);
           expect(feuille.left, moreOrLessEquals(page.left, epsilon: 0.5));
           expect(feuille.top, moreOrLessEquals(page.top, epsilon: 0.5));
@@ -159,8 +157,6 @@ void main() {
     testWidgets('Avec notes -> Tableau -> Support -> Avec notes', (
       WidgetTester tester,
     ) async {
-      // Revue TB-6 : une situation qui PORTE un trait (le cercle de TB-7a,
-      // PED-03), pour prouver « garde les traits », pas seulement le calque.
       await _monter(tester, RoleSeance.enseignant, SituationTb.ped03);
       if (_affichage(t.salle.seance.commandes.affichageTableau)
           .evaluate()

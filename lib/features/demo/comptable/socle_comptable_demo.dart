@@ -27,8 +27,8 @@ abstract final class SocleComptableDemo {
   /// Le jour de reference de la demonstration (meme jour que la Finance).
   static final DateTime aujourdhui = DateTime(2026, 10, 4);
 
-  /// Le Comptable connecte en demonstration : il est aussi beneficiaire
-  /// (§20), donc « Payer » est absent pour lui-meme (R-FIN-15).
+  /// Le Comptable connecte en demonstration : il est aussi beneficiaire, donc «
+  /// Payer » est absent pour lui-meme.
   static const IdentiteBeneficiaire leComptable = IdentiteBeneficiaire(
     id: 'cpt-01',
     nom: 'Amadou Barry',
@@ -39,7 +39,7 @@ abstract final class SocleComptableDemo {
   /// L'identifiant de session du Comptable de demonstration.
   static const String comptableId = 'cpt-01';
 
-  /// Les quinze enseignants (§44), identifiants `ens-01` a `ens-15`.
+  /// Les quinze enseignants, identifiants `ens-01` a `ens-15`.
   static const List<IdentiteBeneficiaire> enseignants = <IdentiteBeneficiaire>[
     IdentiteBeneficiaire(
       id: 'ens-01',
@@ -115,14 +115,12 @@ abstract final class SocleComptableDemo {
       id: 'ens-15',
       nom: 'Sayyid Saidou Fofana',
       type: TypeBeneficiaire.enseignant,
-      // Lie a l'operateur : son paiement est sensible (§21.4).
+      // Lie a l'operateur : son paiement est sensible.
       lieALOperateur: true,
     ),
   ];
 
-  /// Les cinq contractuels (§44), identifiants `ctr-01` a `ctr-05`. Le
-  /// premier est l'exemple de la spec §22.4 (« Karim Studio - Facture #024 -
-  /// 350 USD ») ; le dernier est un externe sans compte (§18).
+  /// Les cinq contractuels, identifiants `ctr-01` a `ctr-05`.
   static const List<IdentiteBeneficiaire> contractuels = <IdentiteBeneficiaire>[
     IdentiteBeneficiaire(
       id: 'ctr-01',
@@ -151,13 +149,12 @@ abstract final class SocleComptableDemo {
     ),
   ];
 
-  /// L'identifiant de l'obligation de l'exemple §22.4 (« Facture #024 »).
   static const String obligationFacture024 = 'obl-ctr-024';
 
   /// L'identifiant de l'obligation payable de l'exemple §13.3 (ens-01).
   static const String obligationDiallo = 'obl-ens-01-2026-10';
 
-  /// Les Classes de la demonstration (filtre analytique, §14.5).
+  /// Les Classes de la demonstration.
   static const List<String> classes = <String>[
     'Al-Fajr',
     'An-Nour',
@@ -165,8 +162,8 @@ abstract final class SocleComptableDemo {
     'Al-Huda',
   ];
 
-  /// Les prestataires neutres (§42, DR-21) : jamais un vrai nom, jamais un
-  /// logo. Le second est indisponible (§44 « fournisseur indisponible »).
+  /// Les prestataires neutres : jamais un vrai nom, jamais un logo. Le second
+  /// est indisponible.
   static const List<PrestataireFinance> prestataires = <PrestataireFinance>[
     PrestataireFinance(
       id: 'prest-a',
@@ -180,8 +177,8 @@ abstract final class SocleComptableDemo {
     ),
   ];
 
-  /// Une destination masquee de demonstration (§16.3). Le suffixe est
-  /// fictif ; aucune coordonnee reelle.
+  /// Une destination masquee de demonstration. Le suffixe est fictif ; aucune
+  /// coordonnee reelle.
   static const DestinationMasquee destinationMobile = DestinationMasquee(
     type: 'Mobile money',
     operateur: 'Operateur A',
@@ -201,8 +198,8 @@ abstract final class SocleComptableDemo {
   );
 
   /// La synthese de tresorerie **sans chiffre** : ce que les pages « en
-  /// preparation » et une demonstration vide rendent. Les vraies valeurs
-  /// de la demonstration sont dans `tresorerie_demo.dart` (CPT-TRES-1).
+  /// preparation » et une demonstration vide rendent. Les vraies valeurs de la
+  /// demonstration sont dans `tresorerie_demo.dart`.
   static const SyntheseTresorerie syntheseVide = SyntheseTresorerie(
     detenue: zero,
     libre: zero,
@@ -211,8 +208,8 @@ abstract final class SocleComptableDemo {
   );
 
   /// La Reserve strategique **sans chiffre**, regle inactive. Les vraies
-  /// politiques (cible fixe, couverture en mois, allocation automatique)
-  /// sont dans `direction_demo.dart` (CPT-DIR-1).
+  /// politiques (cible fixe, couverture en mois, allocation automatique) sont
+  /// dans `direction_demo.dart`.
   static const IndicateursReserve reserveVide = IndicateursReserve(
     mode: ModeObjectifReserve.montantFixe,
     objectif: zero,

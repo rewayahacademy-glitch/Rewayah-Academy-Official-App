@@ -1,7 +1,3 @@
-// Adaptateur FAC-F-01 : l'acces des eleves, lu par `mon_acces` (la personne
-// connectee) et `acces_du_foyer` (un tuteur du foyer), migration
-// 20261018170000.
-//
 // **Ce que chaque lecteur recoit** : l'enfant ne recoit qu'une ouverture
 // (`seancesPayantesOuvertes: false`), jamais une cause ni un montant ; le
 // tuteur et l'eleve adulte recoivent en plus `place: suspendu_paiement`. Le

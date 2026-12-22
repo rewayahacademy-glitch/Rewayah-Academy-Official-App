@@ -231,7 +231,7 @@ void main() {
         ),
         surcharges: <Override>[
           // Toute la page est mesuree (titre et Bibliotheque compris) : une
-          // session eleve, comme en production (garde-cap, 15:50).
+          // session eleve, comme en production.
           sourceSessionProvider.overrideWithValue(
             FausseSourceSession(sessionActive(AppRole.student)),
           ),
@@ -253,8 +253,8 @@ void main() {
     expect(find.text(t.historique.etat.retardSansDuree), findsOneWidget);
   });
 
-  // SUIVI-ELEVE (07/11/2026) : l'etat en direct d'une salle fermee ne
-  // s'affiche plus jamais dans le Suivi (« Lien coupé »).
+  // L'etat en direct d'une salle fermee ne s'affiche plus jamais dans le Suivi
+  // (« Lien coupé »).
   group('Suivi élève : jamais l etat en direct d une séance finie', () {
     for (final EtatPresence etat in <EtatPresence>[
       EtatPresence.deconnectee,

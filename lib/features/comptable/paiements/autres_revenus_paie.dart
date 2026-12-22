@@ -1,6 +1,3 @@
-// REVENUS-VERITE point 5 (pilote, 06/11/2026 ; arbitrage du garde-cap) :
-// « Autres revenus » dans le detail de la paie d'un enseignant pour un mois,
-// sous Finance > Paie des enseignants (direction) et Paiements (comptabilite).
 // Aucun ecran nouveau : une carte de plus dans le detail existant.
 //
 // La carte lit `autres_revenus_lister` : les lignes du mois (aide Internet,
@@ -12,8 +9,8 @@
 // relus : le total a payer est celui du serveur, jamais additionne ici.
 //
 // Etats : chargement (squelette), contenu, vide (« Aucun autre revenu pour ce
-// mois »), indisponible (serveur d'avant le lot : la carte n'est pas
-// rendue), erreur (phrase et « Reessayer »).
+// mois »), indisponible (serveur d'avant le lot : la carte n'est pas rendue),
+// erreur (phrase et « Reessayer »).
 
 import 'dart:async';
 
@@ -229,11 +226,10 @@ class CarteAutresRevenus extends ConsumerWidget {
   }
 }
 
-/// « Annuler » un autre revenu (H11-TER, directeur, 18/12/2026 : « tout bouton
-/// qui attend le serveur montre son attente »). Annuler un revenu touche la
-/// paie : c'est un geste sensible, on attend le serveur, l'anneau commun prend
-/// la place de la fleche, un second appui ne part pas, et un refus se dit dans
-/// l'avis en haut de l'ecran (un seul canal), jamais dans une bulle du bas.
+/// « Annuler » un autre revenu. Annuler un revenu touche la paie : c'est un
+/// geste sensible, on attend le serveur, l'anneau commun prend la place de la
+/// fleche, un second appui ne part pas, et un refus se dit dans l'avis en haut
+/// de l'ecran (un seul canal), jamais dans une bulle du bas.
 class _LienAnnuler extends ConsumerStatefulWidget {
   const _LienAnnuler({required this.revenu, required this.relire});
 

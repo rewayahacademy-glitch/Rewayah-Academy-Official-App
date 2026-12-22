@@ -1,14 +1,11 @@
-// Une publication ouverte et ses reponses (COM-M02, COM-W02 colonne
-// « Publication/Reponses » ; spec section 4, section 5.5, section 8.3,
-// section 25 « Etats propres Communaute »).
+// Une publication ouverte et ses reponses.
 //
 // L'auteur se lit (nom et fonction autorises) et ne se touche pas : la
-// Communaute n'expose aucun profil, donc aucun « Message prive » ni contact
-// (spec section 4.2, R-COM-07). « Enregistrer » garde une reference a la
-// publication (`PortElementsEnregistres`) ; « Signaler » passe par
-// `PortModeration`. Chaque action n'est rendue qu'avec sa capacite, lue
-// dans le port, jamais deduite d'un role : une action absente n'est pas
-// grisee, elle n'existe pas.
+// Communaute n'expose aucun profil, donc aucun « Message prive » ni contact. «
+// Enregistrer » garde une reference a la publication
+// (`PortElementsEnregistres`) ; « Signaler » passe par `PortModeration`. Chaque
+// action n'est rendue qu'avec sa capacite, lue dans le port, jamais deduite
+// d'un role : une action absente n'est pas grisee, elle n'existe pas.
 
 import 'dart:async';
 
@@ -52,10 +49,10 @@ import 'reponses.dart';
 
 Duration? _sansRetentative(int essai, Object erreur) => null;
 
-/// Les contenus que la personne a deja signales, rendus par le serveur
-/// (revue COM-R, R-18) : un signalement fait avant la visite (autre page,
-/// autre appareil) se dit aussi, et « Signaler » n'est pas repropose. Une
-/// lecture en echec ou sans contrat ne cache rien : l'ensemble est vide.
+/// Les contenus que la personne a deja signales, rendus par le serveur : un
+/// signalement fait avant la visite (autre page, autre appareil) se dit aussi,
+/// et « Signaler » n'est pas repropose. Une lecture en echec ou sans contrat ne
+/// cache rien : l'ensemble est vide.
 final FutureProvider<Set<ObjetLie>> mesSignalementsProvider =
     FutureProvider.autoDispose<Set<ObjetLie>>(
       (Ref ref) async {
@@ -168,7 +165,7 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
     setState(() => _enAttente.add(reponse));
     final IssueEnvoiReponse issue = await _envoyer(reponse);
     // Un premier envoi refuse revient dans le composer, avec son motif : la
-    // ligne en attente disparait (COM-RC tour 4, reserve de R-01).
+    // ligne en attente disparait.
     if (issue is ReponseRefusee && mounted) {
       setState(
         () => _enAttente.removeWhere(
@@ -187,8 +184,8 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
   }
 
   /// Envoie [reponse]. Un refus du serveur au nom de la politique
-  /// ([ContenuRefuse]) n'est pas un echec : la ligne dit le refus et son
-  /// motif, sans « Renvoyer » (COM-RC tour 4, reserve de R-01).
+  /// ([ContenuRefuse]) n'est pas un echec : la ligne dit le refus et son motif,
+  /// sans « Renvoyer ».
   Future<IssueEnvoiReponse> _envoyer(ReponseEnAttente reponse) async {
     setState(() => _remplacer(reponse.avecEchec(false)));
     try {
@@ -267,11 +264,10 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
   /// (H11-SUITE).
   final Map<ObjetLie, bool> _enregistreAvance = <ObjetLie, bool>{};
 
-  /// H11-SUITE (DECISION-FLUIDITE §1, geste instantane) : « Enregistrer la
-  /// publication » se montre fait tout de suite (pastille « Enregistrée »,
-  /// libelle « Retirer… ») ; l'ecriture part ensuite par l'outil commun.
-  /// Si le serveur ne confirme pas, tout revient comme avant et l'avis en
-  /// haut de l'ecran dit la cause.
+  /// « Enregistrer la publication » se montre fait tout de suite (pastille «
+  /// Enregistrée », libelle « Retirer… ») ; l'ecriture part ensuite par l'outil
+  /// commun. Si le serveur ne confirme pas, tout revient comme avant et l'avis
+  /// en haut de l'ecran dit la cause.
   Future<void> _basculerEnregistrement(ObjetLie objet, bool enregistre) async {
     if (_enregistreAvance.containsKey(objet)) return;
     final PortElementsEnregistres port = ref.read(
@@ -355,14 +351,12 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
                     onReessayer: reessayer,
                   ),
                 },
-            // COM-RC tour 2 (R-01) : la publication garde la priorite de
-            // lecture. Le composer de reponse et son garde ne sont plus une
-            // zone fixe qui la reduit : ils defilent avec la page, apres
-            // les reponses.
+            // Le composer de reponse et son garde ne sont plus une zone fixe
+            // qui la reduit : ils defilent avec la page, apres les reponses.
             construire: (PublicationCommunaute publication) =>
                 SingleChildScrollView(
                   key: PublicationDetail.cleDefilement,
-                  // BANDE-SUITE : la fin s'arrete au-dessus de la barre.
+                  // La fin s'arrete au-dessus de la barre.
                   padding: EdgeInsets.only(
                     bottom:
                         AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
@@ -414,10 +408,7 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
       publication.auteur.fonction,
       moment,
     );
-    // COM-RC tour 3 : sur telephone a texte agrandi, la colonne du nom,
-    // serree entre l'avatar, (i) et le menu, faisait quatre lignes de
-    // fonction et de moment (« Il y a 2 / h », 30 % de l'ecran a 320 et
-    // texte x2). La ligne passe sous la rangee, sur toute la largeur.
+    // La ligne passe sous la rangee, sur toute la largeur.
     final bool compacte =
         SeuilsTexteAgrandi.texteAgrandi(context) &&
         MediaQuery.sizeOf(context).width < AppGabarit.seuilTablette;
@@ -425,11 +416,10 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        // Le menu « ... » au bord de fin de la carte, jamais colle au nom
-        // (revue COM-R, R-13). La rangee de l'auteur est l'en-tete du
-        // contenu : (i) s'y pose apres le nom, au lieu d'une rangee a part
-        // qui prenait de la hauteur a la publication ; le menu reste au
-        // bord de fin (R-13).
+        // Le menu « ... » au bord de fin de la carte, jamais colle au nom. La
+        // rangee de l'auteur est l'en-tete du contenu : (i) s'y pose apres le
+        // nom, au lieu d'une rangee a part qui prenait de la hauteur a la
+        // publication ; le menu reste au bord de fin (R-13).
         Row(
           children: <Widget>[
             Expanded(
@@ -439,7 +429,6 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
                   // Compacte, la ligne de l'auteur passe sous la rangee.
                   role: compacte ? null : ligneAuteur,
                   diametre: AppAvatar.petit,
-                  // PHOTOS-2b : la photo de l'auteur par le fournisseur unique.
                   avatar: PhotoEleve(
                     prenom: publication.auteur.nomAffiche,
                     cleAvatar: null,
@@ -488,7 +477,7 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
         Ecart.vSm,
         Text(
           publication.texte,
-          // Le contenu garde le sens de sa langue (COM-RC tour 3).
+          // Le contenu garde le sens de sa langue.
           textDirection: sensDuContenu(context, publication.texte),
           style: palette.inkStrong.applyTo(
             textes.bodyLarge ?? const TextStyle(),
@@ -582,9 +571,9 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
   }
 }
 
-/// La ligne de l'auteur sous sa rangee, sur une ligne (COM-RC tour 3) : la
-/// fonction s'abrege si la place manque, le moment reste entier ; le lecteur
-/// d'ecran lit la ligne complete.
+/// La ligne de l'auteur sous sa rangee, sur une ligne : la fonction s'abrege si
+/// la place manque, le moment reste entier ; le lecteur d'ecran lit la ligne
+/// complete.
 class _LigneAuteurCompacte extends StatelessWidget {
   const _LigneAuteurCompacte({
     required this.fonction,

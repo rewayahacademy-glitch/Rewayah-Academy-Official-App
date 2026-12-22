@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'page_curseur.dart';
 import 'port_arrivees.dart';
 
-/// L'adaptateur des arrivees : `lister_arrivees` (CONTRAT-V1 §3.2).
+/// L'adaptateur des arrivees : `lister_arrivees`.
 class ArriveesSupabase implements PortArrivees {
   /// Cree l'adaptateur.
   const ArriveesSupabase(this._client);

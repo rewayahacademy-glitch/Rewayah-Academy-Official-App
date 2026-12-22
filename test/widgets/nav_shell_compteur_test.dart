@@ -1,7 +1,6 @@
-// ACCUEIL-CANDIDAT (directeur, 20/11/2026) : l'onglet Messages de la barre
-// montre seulement le nombre de messages recus non lus, en pastille. Le
-// compteur de `Destination` est facultatif : nul par defaut, rien ne change
-// pour les autres roles.
+// L'onglet Messages de la barre montre seulement le nombre de messages recus
+// non lus, en pastille. Le compteur de `Destination` est facultatif : nul par
+// defaut, rien ne change pour les autres roles.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

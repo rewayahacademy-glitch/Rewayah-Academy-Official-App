@@ -20,9 +20,8 @@ import 'session_clock_vm.dart';
 /// `public.instant_creneau()` sait deja le faire en base, et la recoder
 /// rejouerait le bug des sept jours d'ecart corrige par la migration `0006`.
 ///
-/// Les trois capacites serveur dont ce port a besoin **n'existent pas encore** :
-/// `join_opens_at` configurable, horloge serveur, et rendu des conversions.
-/// Elles sont chiffrees dans `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_A.md`.
+/// Les trois capacites serveur dont ce port a besoin **n'existent pas encore**
+/// : `join_opens_at` configurable, horloge serveur, et rendu des conversions.
 abstract class PortHorlogeSeance {
   /// L'horloge d'une occurrence, resolue cote serveur (conversions incluses).
   Future<SessionClockVM?> horlogeDe({
@@ -70,11 +69,11 @@ final Provider<PortHorlogeSeance> portHorlogeSeanceProvider =
 ///
 /// **Un seul abonnement par groupe, et aucun minuteur dans un widget.** Le
 /// depot porte deja deux `Timer.periodic` poses dans des ecrans ; en ajouter un
-/// troisieme rendrait le temps dependant de l'ecran affiche.
-/// Une seule lecture de l'horloge d'une Classe (lot salle 3, 25/10/2026) :
-/// `null` quand aucune seance ni occurrence n'existe. [horlogeGroupeProvider]
-/// n'emet rien dans ce cas ; cette lecture dit a la carte que l'attente est
-/// finie (« Aucune seance prevue ») au lieu d'un squelette sans fin.
+/// troisieme rendrait le temps dependant de l'ecran affiche. Une seule lecture
+/// de l'horloge d'une Classe : `null` quand aucune seance ni occurrence
+/// n'existe. [horlogeGroupeProvider] n'emet rien dans ce cas ; cette lecture
+/// dit a la carte que l'attente est finie (« Aucune seance prevue ») au lieu
+/// d'un squelette sans fin.
 final FutureProviderFamily<SessionClockVM?, String> horlogeClasseLueProvider =
     FutureProvider.family<SessionClockVM?, String>(
       (Ref ref, String groupeId) =>
@@ -87,10 +86,10 @@ final StreamProviderFamily<SessionClockVM, String> horlogeGroupeProvider =
           ref.watch(portHorlogeSeanceProvider).suivre(groupeId: groupeId),
     );
 
-/// S08 : le depassement reglé par la direction pour une Classe (le meme que
-/// celui de la salle, `horloge_classe`), ou la valeur de repli de core tant
-/// qu'il n'est pas lu ou que la seance n'a pas de Classe. Toute carte qui
-/// propose un acces a la salle prend cette borne, jamais la constante seule.
+/// Le depassement reglé par la direction pour une Classe (le meme que celui de
+/// la salle, `horloge_classe`), ou la valeur de repli de core tant qu'il n'est
+/// pas lu ou que la seance n'a pas de Classe. Toute carte qui propose un acces
+/// a la salle prend cette borne, jamais la constante seule.
 final ProviderFamily<Duration, String?> depassementClasseProvider =
     Provider.family<Duration, String?>(
       (Ref ref, String? groupeId) => groupeId == null

@@ -62,9 +62,9 @@ import 'garde_promotion.dart';
 import 'port_communaute.dart';
 import 'port_garde_promotion.dart';
 
-/// L'issue de l'envoi d'une reponse au serveur (COM-RC tour 4, reserve de
-/// R-01) : confirmee, non confirmee (a renvoyer), ou refusee au nom de la
-/// politique, avec son verdict et son motif (jamais a renvoyer telle quelle).
+/// L'issue de l'envoi d'une reponse au serveur : confirmee, non confirmee (a
+/// renvoyer), ou refusee au nom de la politique, avec son verdict et son motif
+/// (jamais a renvoyer telle quelle).
 sealed class IssueEnvoiReponse {
   const IssueEnvoiReponse();
 }
@@ -227,7 +227,7 @@ class _LigneReponse extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        // Le menu « ... » au bord de fin de la ligne (revue COM-R, R-13).
+        // Le menu « ... » au bord de fin de la ligne.
         Row(
           children: <Widget>[
             Expanded(
@@ -238,7 +238,6 @@ class _LigneReponse extends StatelessWidget {
                   momentCommunaute(reponse.publieeLe, maintenant),
                 ),
                 diametre: AppAvatar.petit,
-                // PHOTOS-2b : la photo de l'auteur par le fournisseur unique.
                 avatar: PhotoEleve(
                   prenom: reponse.auteur.nomAffiche,
                   cleAvatar: null,
@@ -262,7 +261,7 @@ class _LigneReponse extends StatelessWidget {
         Ecart.vSm,
         Text(
           reponse.texte,
-          // Le contenu garde le sens de sa langue (COM-RC tour 3).
+          // Le contenu garde le sens de sa langue.
           textDirection: sensDuContenu(context, reponse.texte),
           style: palette.inkStrong.applyTo(
             textes.bodyMedium ?? const TextStyle(),
@@ -306,7 +305,7 @@ class _LigneEnAttente extends StatelessWidget {
         children: <Widget>[
           AvatarNom.enLigne(
             prenom: t.com.socle.composants.composer.auteurSoi,
-            // PHOTOS-B : « Vous », avec sa propre photo.
+            // « Vous », avec sa propre photo.
             avatar: Consumer(
               builder: (BuildContext context, WidgetRef ref, Widget? _) =>
                   PhotoEleve(
@@ -578,9 +577,6 @@ class _ComposerReponseState extends ConsumerState<ComposerReponse> {
   @override
   Widget build(BuildContext context) {
     final r = t.com.communaute.reponses;
-    // COM-RC tour 4 (N-2) : Ctrl+Entree (Cmd+Entree) envoie depuis le
-    // champ, comme les trois autres composers ; Entree garde le saut de
-    // ligne.
     final Widget champ = raccourciEnvoi(
       onEnvoyer: () {
         if (!_enCours) unawaited(_envoyer());

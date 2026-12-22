@@ -1,5 +1,4 @@
-// FINANCE-ENSEIGNANT (06/11/2026) : l'adaptateur des versements de paie notes
-// (migration 20261110710000).
+// L'adaptateur des versements de paie notes (migration 20261110710000).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';

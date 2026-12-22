@@ -1,5 +1,5 @@
-// CADRE-ECRAN (pilote, 07/11/2026) : le candidat lit et accepte le cadre
-// religieux et pedagogique publie ; plus de boucle vers la page des accords.
+// Le candidat lit et accepte le cadre religieux et pedagogique publie ; plus de
+// boucle vers la page des accords.
 import 'dart:convert';
 import 'dart:io';
 
@@ -273,7 +273,6 @@ void main() {
   );
 }
 
-/// Arbitrage du garde-cap (07/11/2026) : texte brut, affiche tel quel.
 void _rendu() {
   testWidgets('le texte brut publie s\'affiche tel quel : un paragraphe par '
       'bloc, le premier en en-tete, les puces du texte gardees', (
@@ -309,9 +308,9 @@ void _rendu() {
 }
 
 /// Le corps REEL publie par 20261118000100, tel que le donne
-/// `tool/cadre_texte_publie.py` (PR 294), rendu par le vrai composant : le
-/// rendu recolle redonne le corps octet pour octet. Seul un prefixe de
-/// l'empreinte est verifie ici (la migration porte l'empreinte entiere).
+/// `tool/cadre_texte_publie.py`, rendu par le vrai composant : le rendu recolle
+/// redonne le corps octet pour octet. Seul un prefixe de l'empreinte est
+/// verifie ici (la migration porte l'empreinte entiere).
 void _corpsReel() {
   for (final (String langue, String prefixe) in <(String, String)>[
     ('fr', 'acf60aea3a0f'),

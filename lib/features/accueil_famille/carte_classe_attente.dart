@@ -1,12 +1,11 @@
-// CL-SANS-PROF (directeur, 01/12/2026) : l'eleve place dans une classe qui
-// attend son enseignant a sa place. L'accueil le dit (« Classe confirmee,
-// enseignant a venir ») au lieu de « Aucune classe », qui serait faux.
+// L'eleve place dans une classe qui attend son enseignant a sa place. L'accueil
+// le dit (« Classe confirmee, enseignant a venir ») au lieu de « Aucune classe
+// », qui serait faux.
 //
 // Cinq etats : chargement (squelette de la forme de la carte), contenu (la
-// carte), vide (l'eleve n'est dans aucune classe qui attend : la page garde
-// ses blocs d'avant, ce bloc n'est pas rendu), erreur (« Reessayer »), hors
-// ligne (ce qui manque, sans redire le bandeau, et la derniere lecture qui
-// reste).
+// carte), vide (l'eleve n'est dans aucune classe qui attend : la page garde ses
+// blocs d'avant, ce bloc n'est pas rendu), erreur (« Reessayer »), hors ligne
+// (ce qui manque, sans redire le bandeau, et la derniere lecture qui reste).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,8 +73,8 @@ class BlocClasseAttente extends ConsumerWidget {
     }
     if (attente.hasError) {
       void relire() => ref.invalidate(classesAttenteFoyerProvider);
-      // Hors ligne se dit une fois (EA-HL-DOUBLE-1) : le bandeau de la page
-      // le dit deja ; le bloc dit seulement ce qui manque.
+      // Hors ligne se dit une fois : le bandeau de la page le dit deja ; le
+      // bloc dit seulement ce qui manque.
       if (ref.watch(horsLigneProvider).value ?? false) {
         return EtatSansDonnees(quoi: k.sansDonnees, onAction: relire);
       }

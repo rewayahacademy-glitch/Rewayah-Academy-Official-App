@@ -1,11 +1,11 @@
-// L2-03 : la file des cahiers hors ligne se rejoue vraiment.
+// La file des cahiers hors ligne se rejoue vraiment.
 //
 // Trois preuves, sur la Journee montee seule :
 // - a l'ouverture, `rejouer` part une fois, et « 2 cahiers de transmission
-//   envoyes » s'affiche dans un `LocalFeedback`
-//   quand la file en contenait deux ; une file vide n'affiche rien ;
+// envoyes » s'affiche dans un `LocalFeedback` quand la file en contenait deux ;
+// une file vide n'affiche rien ;
 // - un retour du reseau (hors ligne vers en ligne) rejoue la file une seconde
-//   fois ; le passage en ligne vers hors ligne, lui, ne rejoue rien ;
+// fois ; le passage en ligne vers hors ligne, lui, ne rejoue rien ;
 // - une reconstruction de la page ne rejoue pas une seconde fois.
 import 'dart:async';
 
@@ -69,7 +69,6 @@ class _FauxSoumission implements SoumissionCahier {
       throw UnimplementedError('hors du test');
 }
 
-/// Un faux reseau que le test pilote : `true` hors ligne, `false` en ligne.
 class _ReseauPilote implements ServiceReseau {
   final StreamController<bool> controleur = StreamController<bool>.broadcast();
 

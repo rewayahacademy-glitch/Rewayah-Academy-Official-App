@@ -1,16 +1,13 @@
-// VISAGES (directeur, 12/11/2026, points 7 et 9 de
-// docs/current/salle/PLAN-RETOURS-2026-11-12.md) : le cadre de visage de la
-// salle.
+// VISAGES : le cadre de visage de la salle.
 //
-// - le fond du cadre se detache du fond de la page (contraste mesure, clair
-//   et sombre) ;
-// - dans une petite miniature sans nom, le cercle est au centre exact du
-//   cadre (capture du directeur : il etait pousse vers le haut par une rangee
-//   de nom vide) ;
+// - le fond du cadre se detache du fond de la page (contraste mesure, clair et
+// sombre) ;
+// - dans une petite miniature sans nom, le cercle est au centre exact du cadre
+// ;
 // - sans photo, le cercle prend la couleur de la personne, stable ;
 // - la lumiere de l'orateur est DANS le cadre, absente quand la personne se
-//   tait, presente quand elle parle, et ses vagues ne tournent que pendant la
-//   parole ; mouvement reduit : une bordure fixe.
+// tait, presente quand elle parle, et ses vagues ne tournent que pendant la
+// parole ; mouvement reduit : une bordure fixe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

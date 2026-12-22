@@ -138,9 +138,7 @@ final FutureProvider<AncreServeur?> ancreServeurMesureeProvider =
       final Stopwatch Function() chronometre = ref.watch(
         chronometreAncreProvider,
       );
-      // Revue finale du 04/12 (point 1) : au retour au premier plan, l'heure
-      // du serveur se relit (la veille a pu arreter le chronometre). Pour
-      // tous les ecrans qui la lisent : salle, salle reduite, Accueil.
+      // Pour tous les ecrans qui la lisent : salle, salle reduite, Accueil.
       if (_liaison() != null) {
         final AppLifecycleListener veille = AppLifecycleListener(
           onResume: ref.invalidateSelf,
@@ -195,18 +193,18 @@ final FutureProvider<DateTime?> ancreServeurProvider =
 /// l'horloge de l'appareil depuis cette lecture, et une reconstruction toutes
 /// les trente secondes.
 ///
-/// Partage par l'Accueil et la Classe (lot C) : deux ecrans qui calculeraient
-/// l'instant chacun a sa facon finiraient par ne plus dire la meme chose de la
-/// meme seance.
+/// Partage par l'Accueil et la Classe : deux ecrans qui calculeraient l'instant
+/// chacun a sa facon finiraient par ne plus dire la meme chose de la meme
+/// seance.
 ///
 /// ponytail: une seule lecture de l'horloge serveur par ouverture d'ecran ;
 /// plafond : une derive de l'horloge de l'appareil pendant une tres longue
 /// ouverture. Relire l'ancre periodiquement si cela se mesure.
 mixin AncreHorlogeServeur<T extends ConsumerStatefulWidget>
     on ConsumerState<T> {
-  /// La cadence de rafraichissement (S07, 10/12/2026) : 5 s, pour que l'attente change
-  /// de phase presque en meme temps que le chrono (30 s avant : un bouton restait
-  /// actif jusqu'a 30 s apres la fin).
+  /// La cadence de rafraichissement : 5 s, pour que l'attente change de phase
+  /// presque en meme temps que le chrono (30 s avant : un bouton restait actif
+  /// jusqu'a 30 s apres la fin).
   static const Duration cadence = Duration(seconds: 5);
 
   Timer? _minuteur;

@@ -13,8 +13,8 @@ import 'package:rewayah_academy/core/widgets/status_pill.dart';
 
 import '../../support/hote_theme.dart';
 
-/// L'ornement de la marque (BRAND-ORN-1) : tailles de l'echelle, couleur par
-/// fond, decoratif, et sans effet sur la hauteur des ecrans qui le portent.
+/// L'ornement de la marque : tailles de l'echelle, couleur par fond, decoratif,
+/// et sans effet sur la hauteur des ecrans qui le portent.
 double _luminance(Color c) => c.computeLuminance();
 
 double _contraste(Color a, Color b) {

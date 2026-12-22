@@ -1,5 +1,5 @@
-// HALO 2a-bis (pilote, 11/11/2026 ; conditions du garde-cap) : la lumiere du
-// halo, cercle ou rectangle arrondi, et l'arbitre de l'ecran.
+// HALO 2a-bis : la lumiere du halo, cercle ou rectangle arrondi, et l'arbitre
+// de l'ecran.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -77,8 +77,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(_lumieres(), findsOneWidget);
       expect(tester.getSize(_lumieres()), _carte);
-      // LUMIERE-DOUCE (11/11/2026) : autour d'une carte, la lumiere suit
-      // la duree des cartes, quelle que soit la nature (2 x 2 400 ms).
+      // Autour d'une carte, la lumiere suit la duree des cartes, quelle que
+      // soit la nature (2 x 2 400 ms).
       await tester.pump(
         AppMouvement.tourHaloCarte * AppMouvement.toursHaloCarte,
       );

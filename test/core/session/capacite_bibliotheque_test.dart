@@ -1,7 +1,7 @@
-// PROFILS P3 (11/11/2026) : la capacite d'ouvrir la Bibliotheque suit le
-// routeur (CAP29-F : eleve, tuteur, enseignant), et la Bibliotheque se range
-// dans la page des Classes pour l'eleve et l'enseignant, dans le Compte pour
-// le tuteur. Aucun autre role ne l'ouvre.
+// PROFILS P3 : la capacite d'ouvrir la Bibliotheque suit le routeur (CAP29-F :
+// eleve, tuteur, enseignant), et la Bibliotheque se range dans la page des
+// Classes pour l'eleve et l'enseignant, dans le Compte pour le tuteur. Aucun
+// autre role ne l'ouvre.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -29,8 +29,8 @@ void main() {
         cheminDemande: Routes.tcBibliotheque,
         maintenant: DateTime.utc(2026, 11, 11, 12),
       );
-      // ESPACE-APPRENDRE (lot 5) : l'eleve a une seule Bibliotheque, celle
-      // d'Apprendre ; le routeur l'y conduit, il ne la lui refuse pas.
+      // L'eleve a une seule Bibliotheque, celle d'Apprendre ; le routeur l'y
+      // conduit, il ne la lui refuse pas.
       final bool routeurOuvre =
           decision == null ||
           (role == AppRole.student && decision == Routes.eleveApprendre);

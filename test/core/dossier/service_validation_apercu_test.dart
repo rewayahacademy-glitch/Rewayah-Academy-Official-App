@@ -1,5 +1,5 @@
-// L2-02 : l'apercu d'une piece passe par la porte `piece-identite-acces`.
-// Le client n'envoie que l'identifiant du document, jamais une cle d'objet.
+// L'apercu d'une piece passe par la porte `piece-identite-acces`. Le client
+// n'envoie que l'identifiant du document, jamais une cle d'objet.
 
 import 'dart:convert';
 import 'dart:io';

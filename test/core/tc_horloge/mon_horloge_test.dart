@@ -58,8 +58,6 @@ void main() {
     );
   });
 
-  // Constat du 05/11/2026 : le flux d'authentification rejoue son dernier
-  // evenement a chaque abonne ; relire sur ce rejeu bouclait sans fin.
   group('relire seulement quand le compte change', () {
     test('rejeu de la connexion du meme compte : pas de relecture', () {
       expect(compteAChange(AuthChangeEvent.signedIn, 'a', 'a'), isFalse);
@@ -78,9 +76,9 @@ void main() {
     });
   });
 
-  // L1-SESSION (audit A1, P0-A, 03/12/2026) : une erreur du flux
-  // d'authentification ne remonte plus en erreur non traitee, et l'ecoute
-  // continue : la connexion d'un autre compte relit toujours l'horloge.
+  // Une erreur du flux d'authentification ne remonte plus en erreur non
+  // traitee, et l'ecoute continue : la connexion d'un autre compte relit
+  // toujours l'horloge.
   test(
     'une erreur du flux ne coupe pas l ecoute du changement de compte',
     () async {

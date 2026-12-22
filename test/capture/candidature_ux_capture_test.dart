@@ -1,10 +1,9 @@
-// CANDIDATURE-UX (directeur, 14/11/2026) : captures R3 du parcours candidat
-// corrige. Langue maternelle en lignes compactes, recherche en tete ; riwayat
-// avec « toutes » en tete, les plus connues, puis « Une autre riwaya » ; la
-// mention que candidater ne coute rien (recapitulatif). 390 et
-// 1440, francais, anglais, arabe.
+// Captures R3 du parcours candidat corrige. Langue maternelle en lignes
+// compactes, recherche en tete ; riwayat avec « toutes » en tete, les plus
+// connues, puis « Une autre riwaya » ; la mention que candidater ne coute rien
+// (recapitulatif). 390 et 1440, francais, anglais, arabe.
 //
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

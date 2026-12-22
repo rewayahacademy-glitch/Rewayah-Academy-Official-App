@@ -49,21 +49,19 @@ import '../photo_eleve.dart';
 import '../transactions_foyer.dart' show nombreDernieresTransactions;
 import 'mouvements_page.dart';
 
-/// Les finances d'un profil eleve (`/tuteur/foyer/:eleveId/finances`, FI-6a ;
-/// guide Finance V4 §5.2, §8 F3 ; maquettes 02 et 06).
+/// Les finances d'un profil eleve.
 ///
-/// Tout vient de `financesFoyerProvider` (FI-BR-03) : l'identite, l'etat, la
-/// periode financee, le solde, le prochain debit, la mensualite et ses lignes
+/// Tout vient de `financesFoyerProvider` : l'identite, l'etat, la periode
+/// financee, le solde, le prochain debit, la mensualite et ses lignes
 /// **rendues** (jamais une remise absente, jamais un total recalcule : FI6).
-/// Les montants des maquettes sont faux ; seules les valeurs du port
-/// comptent.
+/// Les montants des maquettes sont faux ; seules les valeurs du port comptent.
 ///
 /// Etats : chargement, contenu, vide (aucune finance rendue pour ce profil),
-/// erreur, hors ligne, et production (`CapaciteIndisponible`), qui n'est ni
-/// un echec ni un vide. Un seul bouton plein, « Recharger {prenom} », qui
-/// ouvre la recharge avec ce profil coche ; le lien « Voir les mouvements »
-/// (ou, sur bureau, « Voir tout » de l'historique) mene a l'historique du
-/// profil (FI-6b). Sans source, ni onglets ni actions : l'etat de production.
+/// erreur, hors ligne, et production (`CapaciteIndisponible`), qui n'est ni un
+/// echec ni un vide. Un seul bouton plein, « Recharger {prenom} », qui ouvre la
+/// recharge avec ce profil coche ; le lien « Voir les mouvements » (ou, sur
+/// bureau, « Voir tout » de l'historique) mene a l'historique du profil. Sans
+/// source, ni onglets ni actions : l'etat de production.
 class FinancesElevePage extends ConsumerWidget {
   /// Cree la page.
   const FinancesElevePage({required this.eleveId, super.key});
@@ -90,16 +88,16 @@ class FinancesElevePage extends ConsumerWidget {
   /// « Recharger {prenom} ».
   static const Key rechargerKey = Key('ficheEleve.finances.recharger');
 
-  /// Le lien « Voir les mouvements » (FI-6b).
+  /// Le lien « Voir les mouvements ».
   static const Key mouvementsKey = Key('ficheEleve.finances.mouvements');
 
   /// La periode financee, dans la vue financiere (une seule fois, revue 3 d).
   static const Key periodeKey = Key('ficheEleve.finances.periode');
 
-  /// La note sur les absences (FIN4-04).
+  /// La note sur les absences.
   static const Key noteAbsencesKey = Key('ficheEleve.finances.noteAbsences');
 
-  /// « Télécharger le reçu » (FI-Q7 (a), FI-BR-05).
+  /// « Télécharger le reçu ».
   static const Key recuKey = Key('ficheEleve.finances.recu');
 
 
@@ -119,8 +117,6 @@ class FinancesElevePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     return PageFiche(
       eleveId: eleveId,
@@ -231,11 +227,11 @@ class _CorpsFinances extends ConsumerWidget {
         historique: _HistoriqueProfil(profil: profil),
       ),
     );
-    // Sous 1200, les onglets Général / Finances (Q-FI-1, revue 3 a) ; a 1200
-    // et plus, aucun segmente (revue 4 b). La regle de la fiche, la meme
-    // fonction (`legendeFinances`) : aucun onglet pendant la lecture ni sans
-    // source (production) ; des onglets des que les finances sont lues, ou
-    // que leur lecture a echoue.
+    // Sous 1200, les onglets Général / Finances ; a 1200 et plus, aucun
+    // segmente (revue 4 b). La regle de la fiche, la meme fonction
+    // (`legendeFinances`) : aucun onglet pendant la lecture ni sans source
+    // (production) ; des onglets des que les finances sont lues, ou que leur
+    // lecture a echoue.
     final bool avecOnglets =
         AppGabarit.de(context) != Gabarit.desktop &&
         legendeFinances(foyer, profil.eleveId) != null;
@@ -252,9 +248,9 @@ class _CorpsFinances extends ConsumerWidget {
 }
 
 /// L'historique des transactions du profil, troisieme colonne sur bureau
-/// (maquette 06, revue 4 a) : les derniers mouvements rendus, puis « Voir
-/// tout » vers la page des mouvements (FI-6b). Rien n'est trie ni filtre
-/// dans Flutter : les premiers de la liste rendue.
+/// (maquette 06, revue 4 a) : les derniers mouvements rendus, puis « Voir tout
+/// » vers la page des mouvements. Rien n'est trie ni filtre dans Flutter : les
+/// premiers de la liste rendue.
 class _HistoriqueProfil extends ConsumerWidget {
   const _HistoriqueProfil({required this.profil});
 
@@ -369,8 +365,8 @@ class _HistoriqueProfil extends ConsumerWidget {
   }
 }
 
-/// Les textes des etats des finances d'un profil, selon qui les lit : le
-/// tuteur (le prenom du profil) ou l'eleve adulte (FI-9b, « vos »).
+/// Les textes des etats des finances d'un profil, selon qui les lit : le tuteur
+/// (le prenom du profil) ou l'eleve adulte.
 typedef TextesEtatsFinances = ({
   String indisponibleTitre,
   String indisponiblePhrase,
@@ -379,9 +375,9 @@ typedef TextesEtatsFinances = ({
   String videPhrase,
 });
 
-/// Les etats des finances d'un profil (FI-6a, repris par FI-9b) :
-/// chargement, contenu, vide (aucune finance rendue), erreur, hors ligne, et
-/// production (`CapaciteIndisponible`), qui n'est ni un echec ni un vide.
+/// Les etats des finances d'un profil : chargement, contenu, vide (aucune
+/// finance rendue), erreur, hors ligne, et production (`CapaciteIndisponible`),
+/// qui n'est ni un echec ni un vide.
 class EtatsFinancesProfil extends ConsumerWidget {
   /// Cree les etats.
   const EtatsFinancesProfil({
@@ -496,9 +492,8 @@ class EtatsFinancesProfil extends ConsumerWidget {
   };
 }
 
-/// Le libelle d'une ligne de mensualite, selon sa nature rendue.
-/// Une remise de rang porte son rang quand la source le rend (« Remise
-/// familiale 3e membre », guide §5.2), jamais un rang suppose.
+/// Le libelle d'une ligne de mensualite, selon sa nature rendue. Une remise de
+/// rang porte son rang quand la source le rend, jamais un rang suppose.
 String libelleLigneMensualite(LigneMensualite ligne, {required bool adulte}) =>
     switch (ligne.nature) {
       NatureLigneMensualite.tarif =>
@@ -521,11 +516,11 @@ String libelleLigneMensualite(LigneMensualite ligne, {required bool adulte}) =>
       NatureLigneMensualite.taxe => t.ficheEleve.finances.taxe,
     };
 
-/// La vue financiere d'un profil (FI-6a, repris par FI-9b pour l'eleve
-/// adulte) : identite, etat et periode, bandeau d'attention, solde, prochain
-/// debit, mensualite et ses lignes rendues ; le lien vers les mouvements et
-/// le seul bouton plein, la recharge. Rien n'est calcule : chaque valeur est
-/// rendue par la source. Les destinations sont passees par l'appelant.
+/// La vue financiere d'un profil : identite, etat et periode, bandeau
+/// d'attention, solde, prochain debit, mensualite et ses lignes rendues ; le
+/// lien vers les mouvements et le seul bouton plein, la recharge. Rien n'est
+/// calcule : chaque valeur est rendue par la source. Les destinations sont
+/// passees par l'appelant.
 class VueFinancesProfil extends ConsumerWidget {
   /// Cree la vue.
   const VueFinancesProfil({
@@ -560,9 +555,8 @@ class VueFinancesProfil extends ConsumerWidget {
   /// Ouvre les mouvements du profil.
   final VoidCallback onMouvements;
 
-  /// La note sur les absences (FIN4-04), sous la vue financiere ; `null` :
-  /// aucune. Sur bureau, avec [faitsBureau], elle passe dans le bandeau du
-  /// bas.
+  /// La note sur les absences, sous la vue financiere ; `null` : aucune. Sur
+  /// bureau, avec [faitsBureau], elle passe dans le bandeau du bas.
   final String? noteAbsences;
 
   /// Les faits du bandeau du bas, sur bureau (maquette 06, revue 4 e) ;
@@ -682,9 +676,9 @@ class VueFinancesProfil extends ConsumerWidget {
                 periode: finance.periode,
               ),
               Ecart.vMd,
-              // Periode en cours non financee : le debit attendu est celui
-              // du mois a financer, jamais un « prochain débit » a une date
-              // passee (guide §1.7).
+              // Periode en cours non financee : le debit attendu est celui du
+              // mois a financer, jamais un « prochain débit » a une date
+              // passee.
               if (debit != null && periodeNonFinancee(finance))
                 LigneCleValeur(
                   key: FinancesElevePage.debitKey,
@@ -732,7 +726,7 @@ class VueFinancesProfil extends ConsumerWidget {
                   ),
                 ),
                 Ecart.vSm,
-                // Seules les lignes RENDUES, dans leur ordre (guide §5.2).
+                // Seules les lignes RENDUES, dans leur ordre.
                 for (final LigneMensualite l in finance.lignesMensualite)
                   LigneFinance(
                     libelle: libelleLigneMensualite(
@@ -753,9 +747,8 @@ class VueFinancesProfil extends ConsumerWidget {
       ),
     );
 
-    // NOUVEAUTES (07/11/2026) : « Nouveau » au coin du bouton, jusqu'au
-    // premier appui ou 14 jours apres la sortie ; le bouton est lu
-    // « Recharger ..., nouveau ».
+    // NOUVEAUTES : « Nouveau » au coin du bouton, jusqu'au premier appui ou 14
+    // jours apres la sortie ; le bouton est lu « Recharger ..., nouveau ».
     final bool rechargerNouveau = estNouveau(ref, CleNouveaute.moyenPaiement);
     final Widget boutonRecharger = ActionPrincipale(
       key: FinancesElevePage.rechargerKey,
@@ -798,14 +791,14 @@ class VueFinancesProfil extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Pendant une confirmation, payer encore serait payer deux fois
-        // (guide §5.4) : aucune recharge proposee.
+        // Pendant une confirmation, payer encore serait payer deux fois :
+        // aucune recharge proposee.
         if (finance.etat != EtatFinancier.enConfirmation)
           Align(alignment: AlignmentDirectional.centerEnd, child: recharger),
         if (colonneHistorique == null) ...<Widget>[
           if (finance.etat != EtatFinancier.enConfirmation) Ecart.vSm,
-          // L'historique du profil (FI-6b) : un lien, jamais un second
-          // bouton plein (K-56).
+          // L'historique du profil : un lien, jamais un second bouton plein
+          // (K-56).
           Align(
             alignment: bureau
                 ? AlignmentDirectional.centerEnd
@@ -937,9 +930,9 @@ class _BandeauFaits extends StatelessWidget {
   }
 }
 
-/// « Télécharger le reçu » (FI-6a, maquette 06) : le recu du dernier paiement
-/// de la famille, precede de son ecart. Rien tant qu'aucun paiement n'a de recu :
-/// le bouton ne promet que ce qui existe (22/12/2026).
+/// « Télécharger le reçu » : le recu du dernier paiement de la famille, precede
+/// de son ecart. Rien tant qu'aucun paiement n'a de recu : le bouton ne promet
+/// que ce qui existe.
 class BoutonRecu extends ConsumerWidget {
   /// Cree le bouton.
   const BoutonRecu({required this.bureau, super.key});

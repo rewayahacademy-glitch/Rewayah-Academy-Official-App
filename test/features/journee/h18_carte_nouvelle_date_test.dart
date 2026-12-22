@@ -1,14 +1,13 @@
-// H18 (18/12/2026) : la tache « nouvelle date » de l'enseignant, dans sa
-// journee, sur port fictif.
+// La tache « nouvelle date » de l'enseignant, dans sa journee, sur port fictif.
 //
 // Ce que le test prouve :
 // - rien sans port ni seance reportee ; une lecture en echec le dit ;
-// - la carte dit la seance, la date proposee et l'echeance ; « Confirmer
-//   cette date » envoie la date proposee, attend le serveur (en cours), puis
-//   la carte dit la verite du geste (« Nouvelle date fixée par vous ») ;
-// - un refus se dit en phrase, le bouton reste ; hors ligne, pas de bouton,
-//   une phrase ; sans date proposee, un seul geste, « Choisir la nouvelle
-//   date », qui ouvre la feuille avec le preavis ;
+// - la carte dit la seance, la date proposee et l'echeance ; « Confirmer cette
+// date » envoie la date proposee, attend le serveur (en cours), puis la carte
+// dit la verite du geste (« Nouvelle date fixée par vous ») ;
+// - un refus se dit en phrase, le bouton reste ; hors ligne, pas de bouton, une
+// phrase ; sans date proposee, un seul geste, « Choisir la nouvelle date », qui
+// ouvre la feuille avec le preavis ;
 // - aucun bouton plein ; 320 px et texte a 200 %, 1440 px en arabe.
 import 'dart:async';
 

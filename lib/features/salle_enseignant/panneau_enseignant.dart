@@ -27,38 +27,36 @@ import 'page_coran_salle.dart';
 import 'presentation_coran.dart';
 import 'vue_presentation.dart';
 
-/// `ENS-03` : la surface de l'enseignant dans la salle, le contenu presente.
-///
-/// **Ce panneau n'est pas un second ecran de salle.** La salle est un seul ecran
-/// pour quatre roles (`lib/features/salle/salle_page.dart`) : la scene video, la
-/// vignette locale, la liste de presence, le micro, la camera, la sortie et le
-/// bandeau permanent y vivent deja, pour l'eleve comme pour l'enseignant. Ce
-/// panneau ajoute la seule chose que l'enseignant a en plus : **le document
-/// presente au groupe, et les gestes qui le tournent.** Il est insere par
-/// l'integration en un seul point, et il ne reproduit aucune commande de
-/// `salle_page` -- un second micro ou une seconde sortie sur le meme ecran
-/// finirait par ne plus dire la meme chose que le premier.
+/// **Ce panneau n'est pas un second ecran de salle.** La salle est un seul
+/// ecran pour quatre roles (`lib/features/salle/salle_page.dart`) : la scene
+/// video, la vignette locale, la liste de presence, le micro, la camera, la
+/// sortie et le bandeau permanent y vivent deja, pour l'eleve comme pour
+/// l'enseignant. Ce panneau ajoute la seule chose que l'enseignant a en plus :
+/// **le document presente au groupe, et les gestes qui le tournent.** Il est
+/// insere par l'integration en un seul point, et il ne reproduit aucune
+/// commande de `salle_page` -- un second micro ou une seconde sortie sur le
+/// meme ecran finirait par ne plus dire la meme chose que le premier.
 ///
 /// Ce qu'il tient, dans l'ordre de la hierarchie de la salle :
 ///
 /// 1. **le contenu pedagogique actif** : la page du mushaf presentee, rendue
-///    ici comme le lecteur de l'eleve la rend chez lui -- a partir des versets,
-///    jamais d'un PDF, d'une image ni d'une video (invariant J6) ;
+/// ici comme le lecteur de l'eleve la rend chez lui -- a partir des versets,
+/// jamais d'un PDF, d'une image ni d'une video (invariant J6) ;
 /// 2. **les controles pedagogiques** : ouvrir le Coran, presenter la page
-///    precedente ou suivante. Ils sont de premier niveau, dans le flux, et **ne
-///    recouvrent jamais le texte** ;
+/// precedente ou suivante. Ils sont de premier niveau, dans le flux, et **ne
+/// recouvrent jamais le texte** ;
 /// 3. **l'etat du lien**, en mots, et seulement quand il change ce que
-///    l'enseignant peut faire de sa page.
+/// l'enseignant peut faire de sa page.
 ///
-/// [QURAN-STAGE] Ce qui voyage est un **pointeur** -- page, sourate, verset --
-/// et chaque client rend le Coran avec son propre lecteur. La position de
-/// lecture personnelle d'un eleve n'est jamais ecrite d'ici (invariant J2) : le
-/// contenu presente est ephemere, il vit le temps de la seance dans le moteur.
+/// La position de lecture personnelle d'un eleve n'est jamais ecrite d'ici
+/// (invariant J2) : le contenu presente est ephemere, il vit le temps de la
+/// seance dans le moteur.
 ///
 /// **Contrat de placement.** Le panneau se pose dans une region de **hauteur
-/// bornee** -- le `child` de `PageImmersive`, une colonne laterale dimensionnee,
-/// un `Expanded` : son texte defile a l'interieur, et rien n'y suppose autre
-/// chose du parent qu'une largeur contrainte. Il se rend aux trois gabarits.
+/// bornee** -- le `child` de `PageImmersive`, une colonne laterale
+/// dimensionnee, un `Expanded` : son texte defile a l'interieur, et rien n'y
+/// suppose autre chose du parent qu'une largeur contrainte. Il se rend aux
+/// trois gabarits.
 class PanneauEnseignantSalle extends ConsumerWidget {
   /// Cree le panneau pour une seance.
   const PanneauEnseignantSalle({
@@ -82,7 +80,7 @@ class PanneauEnseignantSalle extends ConsumerWidget {
   /// Vrai par defaut : l'integration n'insere aujourd'hui ce panneau que pour
   /// un enseignant dont le jeton porte ce droit (voir le commentaire de
   /// `build`). C'est la ligne qui le branchera ; elle permet deja de verifier
-  /// l'etat « sans droit » a sa vraie place (SALLE-ERR-320-1).
+  /// l'etat « sans droit » a sa vraie place.
   final bool peutPresenter;
 
   @override
@@ -147,8 +145,8 @@ class _CorpsEtat extends ConsumerState<_Corps> {
 
   /// Presente une page, et dit ce qui s'est passe si rien n'est parti.
   ///
-  /// CHARGEMENT-CODE-1 : l'echec d'une page parle d'une page, et dit la
-  /// cause (K-59) ; « ce verset » ne vaut que pour un verset choisi.
+  /// L'echec d'une page parle d'une page, et dit la cause (K-59) ; « ce verset
+  /// » ne vaut que pour un verset choisi.
   Future<void> _presenterPage(int page) async {
     Object? erreur;
     await _demander(() async {
@@ -316,9 +314,9 @@ class _Reference extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
-    // SALLE-ENCRE-1 (reserve R1 de C1-SALLE-R) : le panneau se pose sur le
-    // fond de la salle (`surfaceInverse`, `PageImmersive`) ; un style du theme
-    // porte l'encre des surfaces claires et y disparaissait.
+    // Le panneau se pose sur le fond de la salle (`surfaceInverse`,
+    // `PageImmersive`) ; un style du theme porte l'encre des surfaces claires
+    // et y disparaissait.
     final AppColorPair salle = AppPalette.of(context).surfaceInverse;
 
     return Column(
@@ -348,10 +346,9 @@ class _Reference extends StatelessWidget {
   }
 }
 
-/// PAGES-FLUIDES (directeur, 12/11/2026) : l'etat de lecture de la page
-/// presentee [numero], lu dans **le meme cache que le rendu**
-/// ([pageMushafProvider], qui lit [pageCorpusProvider]) : la page que le
-/// presentateur a lue avant de l'envoyer sert aussi a l'afficher, sans
+/// L'etat de lecture de la page presentee [numero], lu dans **le meme cache que
+/// le rendu** ([pageMushafProvider], qui lit [pageCorpusProvider]) : la page
+/// que le presentateur a lue avant de l'envoyer sert aussi a l'afficher, sans
 /// seconde requete.
 EtatLecteur etatPagePresentee(WidgetRef ref, int numero) {
   final PageMushafVM? vue = ref.watch(pageMushafProvider(numero)).value;
@@ -359,15 +356,14 @@ EtatLecteur etatPagePresentee(WidgetRef ref, int numero) {
   return vue.etat;
 }
 
-/// CHARGEMENT-CODE-1 : pourquoi la page presentee [numero] est indisponible.
+/// Pourquoi la page presentee [numero] est indisponible.
 CauseEchecPage causePagePresentee(WidgetRef ref, int numero) =>
     ref.watch(pageMushafProvider(numero)).value?.causeEchec ??
     CauseEchecPage.inconnue;
 
-/// K-56 (pilote, 26/10/2026) : vrai quand la page presentee [numero] montre
-/// un etat d'erreur avec « Reessayer » (page du Coran injoignable, ou page
-/// lue mais qui ne se compose pas) : « Reessayer » reste alors le seul bouton
-/// plein de la salle.
+/// K-56 : vrai quand la page presentee [numero] montre un etat d'erreur avec «
+/// Reessayer » (page du Coran injoignable, ou page lue mais qui ne se compose
+/// pas) : « Reessayer » reste alors le seul bouton plein de la salle.
 bool pagePresenteeEnErreur(WidgetRef ref, int numero) {
   final EtatLecteur etat = etatPagePresentee(ref, numero);
   return etat == EtatLecteur.indisponible ||
@@ -376,13 +372,13 @@ bool pagePresenteeEnErreur(WidgetRef ref, int numero) {
 
 /// Le contenu presente : la page du mushaf, dans ses quatre etats de lecture.
 ///
-/// S0 : aussi posee par `/salle` dans la surface a page fixe de la salle de
-/// seance ([surCarte] : l'encre de la carte, [SurCarteSalle]).
+/// Aussi posee par `/salle` dans la surface a page fixe de la salle de seance
+/// ([surCarte] : l'encre de la carte, [SurCarteSalle]).
 ///
-/// PAGES-FLUIDES : pendant la lecture, c'est encore [PageCoranSalle] qui est
-/// rendue (elle garde l'ancienne page a l'ecran, ou la forme d'une page au
-/// tout premier affichage) ; quand l'enseignant a demande une page qui se
-/// lit encore ([pageEnPreparationProvider]), une barre fine le dit.
+/// Pendant la lecture, c'est encore [PageCoranSalle] qui est rendue (elle garde
+/// l'ancienne page a l'ecran, ou la forme d'une page au tout premier affichage)
+/// ; quand l'enseignant a demande une page qui se lit encore
+/// ([pageEnPreparationProvider]), une barre fine le dit.
 class PageCoranPresentee extends ConsumerWidget {
   /// Cree la page presentee.
   const PageCoranPresentee({
@@ -405,7 +401,7 @@ class PageCoranPresentee extends ConsumerWidget {
       : _etat(context, ref);
 
   Widget _etat(BuildContext context, WidgetRef ref) {
-    // SALLE-ENCRE-1 : les etats sans page se posent sur le fond de la salle.
+    // Les etats sans page se posent sur le fond de la salle.
     final AppColorPair salle = encreSalle(context);
     final int? demandee = ref.watch(pageEnPreparationProvider);
 
@@ -413,12 +409,11 @@ class PageCoranPresentee extends ConsumerWidget {
     // ephemere, il n'a rien a voir avec le marque-page de qui que ce soit, et
     // l'enseignant n'a donc aucune reprise a se voir proposer.
     return switch (etatPagePresentee(ref, contenu.page)) {
-      // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause, plus l'icone
-      // hors ligne pour tout.
+      // Une phrase vraie par cause, plus l'icone hors ligne pour tout.
       EtatLecteur.indisponible => PageNonArrivee(
         page: contenu.page,
         cause: causePagePresentee(ref, contenu.page),
-        // LIVRES-2 : relit aussi la mise en page (sa tranche du moteur).
+        // Relit aussi la mise en page (sa tranche du moteur).
         onReessayer: () => relireSourcesDeLaPage(ref, contenu.page),
         registre: RegistrePageNonArrivee.salle,
         encre: salle,
@@ -430,7 +425,7 @@ class PageCoranPresentee extends ConsumerWidget {
         registre: RegistreVide.subi,
         encre: salle,
       ),
-      // D9 : la page du mushaf a quinze lignes, plus le texte continu.
+      // La page du mushaf a quinze lignes, plus le texte continu.
       EtatLecteur.chargement || EtatLecteur.lecture => PageCoranSalle(
         numero: contenu.page,
         surCarte: surCarte,
@@ -466,7 +461,7 @@ class _Vide extends StatelessWidget {
       // Un vide qu'on ne peut pas combler ne propose rien : tant que la salle
       // n'est pas connectee, ouvrir le Coran n'atteindrait personne.
       registre: possible ? RegistreVide.actionnable : RegistreVide.subi,
-      // SALLE-ENCRE-1 : pose sur le fond de la salle.
+      // Pose sur le fond de la salle.
       encre: AppPalette.of(context).surfaceInverse,
     );
   }
@@ -478,10 +473,9 @@ class _Vide extends StatelessWidget {
 /// l'enseignant pendant un cours de Coran ; le cacher derriere trois points
 /// couterait un geste a chaque verset.
 ///
-/// `[RESPONSIVE]` NAV-FLECHES-1 : deux fleches rondes de part et d'autre de la
-/// page presentee ([BarrePrecedentSuivant]), a toutes les largeurs. Les verbes
-/// complets (« Presenter la page precedente ») sont lus par le lecteur
-/// d'ecran ; a l'ecran, une fleche ne se tronque pas, a 320 points ni a 200 %.
+/// Les verbes complets (« Presenter la page precedente ») sont lus par le
+/// lecteur d'ecran ; a l'ecran, une fleche ne se tronque pas, a 320 points ni a
+/// 200 %.
 class _Commandes extends StatelessWidget {
   const _Commandes({
     required this.vue,
@@ -503,11 +497,11 @@ class _Commandes extends StatelessWidget {
     final int? avant = vue.pagePrecedente;
     final int? apres = vue.pageSuivante;
 
-    // NAV-FLECHES-1 : fleche, page presentee, fleche, a toutes les largeurs.
-    // Premiere ou derniere page : la fleche n'est pas rendue.
+    // Fleche, page presentee, fleche, a toutes les largeurs. Premiere ou
+    // derniere page : la fleche n'est pas rendue.
     final int page = vue.contenu?.page ?? 1;
-    // SALLE-ENCRE-1 : la position et « Ouvrir le Coran » se posent sur le
-    // fond de la salle, et en prennent l'encre.
+    // La position et « Ouvrir le Coran » se posent sur le fond de la salle, et
+    // en prennent l'encre.
     final AppColorPair salle = AppPalette.of(context).surfaceInverse;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -543,13 +537,12 @@ class _Commandes extends StatelessWidget {
 
 /// La bibliotheque : la table des sourates, pour presenter un debut de sourate.
 ///
-/// Elle rend une reference, pas une page : c'est le presentateur qui situe
-/// « 2:1 » dans le mushaf, et lui seul, parce qu'une page ne se devine pas d'un
+/// Elle rend une reference, pas une page : c'est le presentateur qui situe «
+/// 2:1 » dans le mushaf, et lui seul, parce qu'une page ne se devine pas d'un
 /// numero de sourate.
 ///
-/// SOMMAIRE-SOURATES (directeur, 11/11/2026) : la table est celle du core
-/// (`SommaireSourates`), la meme que dans le lecteur de l'eleve : numero, nom
-/// arabe, nom translittere, page de depart.
+/// La table est celle du core (`SommaireSourates`), la meme que dans le lecteur
+/// de l'eleve : numero, nom arabe, nom translittere, page de depart.
 class _Bibliotheque extends StatelessWidget {
   const _Bibliotheque();
 

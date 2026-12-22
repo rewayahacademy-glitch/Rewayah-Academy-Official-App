@@ -17,11 +17,11 @@ import '../widgets/lien_fleche.dart';
 import 'invitation_push.dart';
 import 'port_push.dart';
 
-/// La fenetre de la demande des notifications (NOTIF-DEFAUT, H14) : une
-/// phrase qui dit pourquoi maintenant, puis le geste qui convient a
-/// l'appareil (« Activer », « Installer l'application », « Compris ») et
-/// « Plus tard ». Rien tant qu'il n'y a rien a demander, ni sur la salle, ni
-/// sur la page d'installation (qui fait deja ce chemin).
+/// La fenetre de la demande des notifications : une phrase qui dit pourquoi
+/// maintenant, puis le geste qui convient a l'appareil (« Activer », «
+/// Installer l'application », « Compris ») et « Plus tard ». Rien tant qu'il
+/// n'y a rien a demander, ni sur la salle, ni sur la page d'installation (qui
+/// fait deja ce chemin).
 class BandeauInvitationPush extends ConsumerWidget {
   /// Cree la fenetre. [routeur] : la page ouverte (la fenetre se tait sur la
   /// salle et sur /installer) et le chemin de l'installation ; nul dans les
@@ -113,10 +113,9 @@ class _Fenetre extends ConsumerWidget {
         invitation.plusTard,
       ),
     };
-    // PE-D8 (directeur, 19/11/2026) : une carte flottante posee par-dessus
-    // l'ecran (`CoucheAvis` de `RewayahApp`), aux couleurs de l'application,
-    // plus un bandeau jaune qui pousse la page. Elle se ferme par son geste
-    // ou par « Plus tard ».
+    // PE-D8 : une carte flottante posee par-dessus l'ecran (`CoucheAvis` de
+    // `RewayahApp`), aux couleurs de l'application, plus un bandeau jaune qui
+    // pousse la page. Elle se ferme par son geste ou par « Plus tard ».
     final AppColorPair paire = palette.surfaceRaised;
     final TextTheme textes = Theme.of(context).textTheme;
     return Semantics(

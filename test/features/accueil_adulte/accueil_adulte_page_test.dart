@@ -1,5 +1,5 @@
-// EA-2 : l'accueil de l'eleve adulte, atteint depuis la VRAIE coquille adulte
-// en tapant la VRAIE destination « Accueil » (K-07), puis ses etats.
+// L'accueil de l'eleve adulte, atteint depuis la VRAIE coquille adulte en
+// tapant la VRAIE destination « Accueil » (K-07), puis ses etats.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -69,7 +69,7 @@ class _AucunTravail implements PortTravailAVenir {
   }) async => const <SlotAction>[];
 }
 
-/// R49 : un adulte connecte, pour l'etat sans Classe.
+/// Un adulte connecte, pour l'etat sans Classe.
 class _AdulteConnecte extends SessionControleur {
   @override
   SessionState build() => const SessionState(
@@ -143,8 +143,7 @@ void main() {
     WidgetTester tester,
   ) async {
     taille(tester, const Size(390, 844));
-    // Depart d'une autre destination : Ma classe (Mon espace, le depart
-    // d'avant, est supprime : MON-ESPACE-ADULTE-SUPPR).
+    // Depart d'une autre destination : Ma classe.
     await monterCoquille(tester, adresseDemoAdulte(EcranDemoAdulte.maClasse));
     expect(find.byType(AccueilAdultePage), findsNothing);
 
@@ -270,8 +269,6 @@ void main() {
     expect(find.byType(AccueilAdultePage), findsNothing);
   });
 
-  // FI-9a, revue FI-VAGUE-R R4-01 : l'acces de l'adulte, borne a sa
-  // session, decide de Rejoindre, comme sur l'Accueil de l'enfant.
   Future<void> monterPorteOuverte(
     WidgetTester tester,
     PortMonAcces acces,
@@ -393,7 +390,7 @@ void main() {
       );
       expect(find.text(t.classe.entree.horsLigne), findsOneWidget);
       expect(find.text(t.classe.entree.rejoindre), findsNothing);
-      // EA-HL-DOUBLE-1 : avec donnees, le bandeau seul dit « hors ligne ».
+      // Avec donnees, le bandeau seul dit « hors ligne ».
       expectAvecDonnees();
     },
   );
@@ -415,7 +412,7 @@ void main() {
 
     expect(find.byType(AccueilAdultePage), findsOneWidget);
     expect(find.byWidgetPredicate(estHorsLigne), findsOneWidget);
-    // EA-HL-DOUBLE-1 : le bandeau dit le reseau, le bloc dit ce qui manque.
+    // Le bandeau dit le reseau, le bloc dit ce qui manque.
     expectSansDonnees(t.adulte.accueil.sansDonnees);
     expect(find.text(t.commun.etats.echecServeur.titre), findsNothing);
     expect(find.byType(CarteSession), findsNothing);
@@ -467,8 +464,8 @@ void main() {
     )..invalidate(accueilAdulteProvider);
     await tester.pumpAndSettle();
     expect(lectures, greaterThanOrEqualTo(2));
-    // Le chemin vise est bien parcouru : un echec qui garde sa valeur
-    // (revue EA-HL-DOUBLE-1, m1), pas une relecture encore en cours.
+    // Le chemin vise est bien parcouru : un echec qui garde sa valeur, pas une
+    // relecture encore en cours.
     final AsyncValue<AccueilAdulteVM> etat = conteneur.read(
       accueilAdulteProvider,
     );
@@ -483,8 +480,6 @@ void main() {
     expectAvecDonnees();
   });
 
-  // Revue EA-HL-DOUBLE-1 (m1) : l'historique deja lu, relu en echec hors
-  // ligne, reste affiche, comme l'Accueil.
   testWidgets('hors ligne, Historique deja lu puis relu en echec : il reste '
       'affiche, le bandeau seul le dit', (WidgetTester tester) async {
     int lectures = 0;
@@ -537,8 +532,8 @@ void main() {
     expect(find.byWidgetPredicate(estHorsLigne), findsNothing);
   });
 
-  // DASH-EA-PROD (revue BENTO-3-R m6) : le squelette a la forme de la
-  // grille Bento, plus l'ancienne pile en colonnes.
+  // Le squelette a la forme de la grille Bento, plus l'ancienne pile en
+  // colonnes.
   testWidgets('chargement : le squelette en grille Bento', (
     WidgetTester tester,
   ) async {
@@ -567,15 +562,13 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  // BENTO-3d (remarque hors demande de BENTO-3c-R) : le squelette compare ses
-  // moities au meme seuil que le contenu, [largeurMinCarteClasse] x
-  // max(1, echelle du texte). Monte seul dans une place de largeur donnee :
-  // a texte x1 la bascule est a 2 x 360 + 16 = 736 px ; a texte x2, a
-  // 2 x 720 + 16 = 1456 px. A 1120 px et texte x2 (la grille a 1440 px
-  // d'ecran), chaque moitie offrirait 552 px : sans le facteur d'echelle les
-  // deux premieres grandes tuiles resteraient cote a cote. A texte 0,85,
-  // le seuil ne descend pas sous 736 : sans le plancher max(1, ...), il
-  // tomberait a 2 x 306 + 16 = 628 et 735 px passerait cote a cote.
+  // Monte seul dans une place de largeur donnee : a texte x1 la bascule est a 2
+  // x 360 + 16 = 736 px ; a texte x2, a 2 x 720 + 16 = 1456 px. A 1120 px et
+  // texte x2 (la grille a 1440 px d'ecran), chaque moitie offrirait 552 px :
+  // sans le facteur d'echelle les deux premieres grandes tuiles resteraient
+  // cote a cote. A texte 0,85, le seuil ne descend pas sous 736 : sans le
+  // plancher max(1, ...), il tomberait a 2 x 306 + 16 = 628 et 735 px passerait
+  // cote a cote.
   group('squelette : bascule cote a cote (BENTO-3d)', () {
     for (final TextDirection sens in TextDirection.values) {
       for (final (double, double, bool) cas in const <(double, double, bool)>[
@@ -682,8 +675,8 @@ void main() {
     await tester.pumpWidget(
       app(
         overrides: <Override>[
-          // R49 : sans Classe, l'accueil lit la session et le parcours ;
-          // sans parcours a l'etape « horaire a choisir », l'etat subi.
+          // Sans Classe, l'accueil lit la session et le parcours ; sans
+          // parcours a l'etape « horaire a choisir », l'etat subi.
           sessionProvider.overrideWith(_AdulteConnecte.new),
           parcoursFoyerProvider.overrideWith(
             (Ref _) async => const <ParcoursApprenant>[],
@@ -704,7 +697,6 @@ void main() {
     );
   });
 
-  // BENTO-3 : la grille Bento de DASH_STRATEGIE.md §3.7.
   group('BENTO-3 : grille Bento', () {
     testWidgets('vrai routeur : depuis /demo/adulte, le lien Accueil tape '
         'ouvre l\'accueil sur la grille Bento', (WidgetTester tester) async {
@@ -782,7 +774,7 @@ void main() {
           ])
             rect(tester, f),
         ];
-        // L9 : une seule colonne sous le seuil des deux colonnes.
+        // Une seule colonne sous le seuil des deux colonnes.
         expect(find.byKey(AccueilAdultePage.corpsKey), findsOneWidget);
         for (int i = 1; i < r.length; i++) {
           // Chaque tuile sous la precedente, avec au moins l'ecart de 16.
@@ -827,19 +819,18 @@ void main() {
       });
     }
 
-    // BENTO-3c (ORD-2 de BENTO-3b-R) : le seuil croit avec l'echelle du
-    // texte. A 1440 px, texte x2, la grille fait 1120 px : chaque moitie
-    // offrirait (1120 - 16) / 2 = 552 px, moins que 360 x 2 = 720. Seance et
-    // « Avant » s'empilent ; sans le facteur d'echelle, ils resteraient cote
-    // a cote et le controle « aucun mot coupe » ne le verrait pas.
+    // A 1440 px, texte x2, la grille fait 1120 px : chaque moitie offrirait
+    // (1120 - 16) / 2 = 552 px, moins que 360 x 2 = 720. Seance et « Avant »
+    // s'empilent ; sans le facteur d'echelle, ils resteraient cote a cote et le
+    // controle « aucun mot coupe » ne le verrait pas.
     group('polices du depot (BENTO-3c)', () {
       setUpAll(chargerPolicesDuDepot);
 
-      // L9 : la bascule en deux colonnes a texte x1. La colonne de droite
-      // (deux cinquiemes de la place, moins l'ecart de 16) exige 300 px :
-      // (largeur - 16) x 2/5 >= 300, soit 766 px de corps, donc 894 px d'ecran
-      // (le corps fait l'ecran moins 128 px : rail et gouttieres). Un pixel de
-      // moins et tout s'empile.
+      // La bascule en deux colonnes a texte x1. La colonne de droite (deux
+      // cinquiemes de la place, moins l'ecart de 16) exige 300 px : (largeur -
+      // 16) x 2/5 >= 300, soit 766 px de corps, donc 894 px d'ecran (le corps
+      // fait l'ecran moins 128 px : rail et gouttieres). Un pixel de moins et
+      // tout s'empile.
       for (final (double, bool) cas in const <(double, bool)>[
         (893, false),
         (894, true),
@@ -897,8 +888,8 @@ void main() {
       }
     });
 
-    // Tuiles absentes (revue BENTO-3-R) : la Classe de demonstration, sans
-    // « Avant le prochain cours », avec ou sans parcours et seances passees.
+    // Tuiles absentes : la Classe de demonstration, sans « Avant le prochain
+    // cours », avec ou sans parcours et seances passees.
     Future<void> monterSans(
       WidgetTester tester, {
       required bool parcoursEtDernieres,
@@ -996,11 +987,10 @@ void main() {
       }
     });
   });
-  // EA-HL-DOUBLE-1 (reprise) : captures de preuve de l'Historique hors
-  // ligne, sans donnees et avec donnees deja lues puis relues en echec ;
-  // clair, sombre, 1440 et texte x2 (l'Accueil est capture par
-  // test/capture/ea_hl_double1_capture_test.dart).
-  // Sautees sans CAPTURE_DIR.
+  // Captures de preuve de l'Historique hors ligne, sans donnees et avec donnees
+  // deja lues puis relues en echec ; clair, sombre, 1440 et texte x2 (l'Accueil
+  // est capture par test/capture/ea_hl_double1_capture_test.dart). Sautees sans
+  // CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
 
@@ -1099,10 +1089,6 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1e (K-59, decide par delegation le 05/10, DIR-REP-1) :
-  // l'echec de lecture de l'Accueil et de l'Historique dit la cause probable
-  // sans l'affirmer ; « le serveur n'a pas repondu » est inexact quand c'est
-  // l'appareil qui est hors ligne.
   group('Echec en ligne : cause probable non affirmee (EA-HL-DOUBLE-1e)', () {
     final List<(String, Widget, Override, String Function())> pages =
         <(String, Widget, Override, String Function())>[
@@ -1189,7 +1175,7 @@ void main() {
   });
 }
 
-/// L'acces de l'adulte connecte, borne a sa session (FI-BR-08).
+/// L'acces de l'adulte connecte, borne a sa session.
 class _MonAcces implements PortMonAcces {
   _MonAcces(AccesBeneficiaire acces)
     : _lecture = Future<AccesBeneficiaire?>.value(acces);

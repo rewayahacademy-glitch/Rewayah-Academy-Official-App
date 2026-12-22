@@ -23,14 +23,12 @@ import '../fiche_eleve_page.dart';
 /// seance (`autoriser_jeton_video`, `0033_tc_vues_rpc.sql:1723-1730`) : le
 /// changement compte donc a la prochaine entree, et l'ecran le dit.
 ///
-/// **Distinct de la permission camera de l'appareil** (celle que le scanner
-/// de QR code demande, lot D) : l'ecran le dit aussi.
+/// **Distinct de la permission camera de l'appareil** : l'ecran le dit aussi.
 ///
-/// H11-SUITE (directeur, 18/12/2026 : « tout geste courant se voit tout de
-/// suite ») : l'interrupteur et sa legende changent au toucher
-/// (`BasculeAnticipee`) ; l'ecriture part ensuite. Si le serveur ne la
-/// confirme pas, l'interrupteur revient a la valeur d'avant et l'avis en haut
-/// de l'ecran dit la cause vraie. La relecture du foyer fait foi.
+/// L'interrupteur et sa legende changent au toucher (`BasculeAnticipee`) ;
+/// l'ecriture part ensuite. Si le serveur ne la confirme pas, l'interrupteur
+/// revient a la valeur d'avant et l'avis en haut de l'ecran dit la cause vraie.
+/// La relecture du foyer fait foi.
 class CameraElevePage extends StatelessWidget {
   /// Cree la page.
   const CameraElevePage({required this.eleveId, super.key});

@@ -52,9 +52,9 @@ class PermanentNotice extends StatelessWidget {
           Flexible(
             child: Text(
               t.salle.bandeauPermanent,
-              // DOCK-X2-1 (bidi) : la phrase garde le sens de SA langue ; en
-              // francais dans une interface de droite a gauche, son point
-              // final reste a la fin (« possible. », pas « .controle »).
+              // La phrase garde le sens de SA langue ; en francais dans une
+              // interface de droite a gauche, son point final reste a la fin («
+              // possible. », pas « .controle »).
               textDirection: sensDuTexte(t.salle.bandeauPermanent),
               // Le bloc reste cale sur le cote du point, au sens de
               // l'interface (a droite en droite a gauche).

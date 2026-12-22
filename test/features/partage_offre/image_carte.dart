@@ -1,6 +1,6 @@
-// Lire les pixels de la carte (CAND-06) : le vrai `toImage` de Flutter, decode,
-// pour que les tests mesurent ce qu'une personne voit sur l'image exportee et
-// non ce que l'arbre de widgets declare. Importe par les tests seulement.
+// Lire les pixels de la carte : le vrai `toImage` de Flutter, decode, pour que
+// les tests mesurent ce qu'une personne voit sur l'image exportee et non ce que
+// l'arbre de widgets declare. Importe par les tests seulement.
 
 import 'dart:typed_data';
 import 'dart:ui' as ui;

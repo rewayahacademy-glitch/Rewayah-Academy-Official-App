@@ -1,7 +1,5 @@
-// Captures de recette LIVE-CHRONO-01 : l'en-tete de la salle de classe avec son
-// chrono discret, enseignant et eleve, a 390 et 1440, clair et sombre, plus
-// l'etat « Temps prevu ecoule ». Horloge fixe : les PNG sont reproductibles.
-// Saute sans CAPTURE_DIR. Nommage : livechrono01_<role>_<etat>_<largeur>_<mode>.
+// Horloge fixe : les PNG sont reproductibles. Saute sans CAPTURE_DIR. Nommage :
+// livechrono01_<role>_<etat>_<largeur>_<mode>.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

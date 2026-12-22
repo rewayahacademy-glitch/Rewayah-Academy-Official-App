@@ -48,10 +48,9 @@ const Set<TypeObjetLie> typesObjetsFilMetier = <TypeObjetLie>{
   TypeObjetLie.dossier,
   TypeObjetLie.mission,
   TypeObjetLie.remplacement,
-  // CPT-BR-11 : le fil « Profil de paiement » ouvert par la relance du
-  // Comptable ; le beneficiaire le lit dans ses Messages.
+  // Le fil « Profil de paiement » ouvert par la relance du Comptable ; le
+  // beneficiaire le lit dans ses Messages.
   TypeObjetLie.profilPaiement,
-  // MESSAGES-CANDIDAT (CAND-Q06) : le fil de la candidature.
   TypeObjetLie.candidature,
   TypeObjetLie.autre,
 };
@@ -60,9 +59,9 @@ const Set<TypeObjetLie> typesObjetsFilMetier = <TypeObjetLie>{
 bool estFilMetier(ResumeFil resume) =>
     typesObjetsFilMetier.contains(resume.objet.type);
 
-/// PERSONNES-PERF (20/11/2026) : les messages non lus d'un fil metier, sans
-/// le reste du fil. Ce qu'il faut a l'icone des messages de la coquille et
-/// aux pastilles des candidatures, au lieu de toute la messagerie.
+/// Les messages non lus d'un fil metier, sans le reste du fil. Ce qu'il faut a
+/// l'icone des messages de la coquille et aux pastilles des candidatures, au
+/// lieu de toute la messagerie.
 @immutable
 class NonLusFil {
   /// Cree la ligne.
@@ -115,9 +114,8 @@ Future<List<NonLusFil>> lireNonLus(PortMessagesMetier port) async {
   return nonLusDepuisFils(await port.fils());
 }
 
-/// Une capacite d'action sur un fil, portee par le fil rendu (COM-BR-16,
-/// forme b : la capacite liee a un objet voyage avec l'objet). Fermee par
-/// defaut ; le serveur refuse quand meme.
+/// Une capacite d'action sur un fil, portee par le fil rendu. Fermee par defaut
+/// ; le serveur refuse quand meme.
 enum CapaciteFil {
   /// Ecrire et envoyer un message dans ce fil.
   ecrire,
@@ -182,8 +180,8 @@ class FilMetier {
   /// Les actions ouvertes a la personne qui lit.
   final Set<CapaciteFil> capacites;
 
-  /// MESSAGERIE-LU (migration 20261125860000) : la plus recente lecture du fil
-  /// par l'AUTRE partie, ou `null` (jamais lu, ou serveur plus ancien).
+  /// La plus recente lecture du fil par l'AUTRE partie, ou `null` (jamais lu,
+  /// ou serveur plus ancien).
   final DateTime? luParAutresLe;
 
   /// PE-D1 (chargement par pages) : [messages] n'est que la page la plus
@@ -209,9 +207,9 @@ class FilMetier {
   ];
 }
 
-/// Qui est l'interlocuteur, vu de l'objet de la page (COM-MSG-2) : un fait
-/// rendu par le serveur sur la personne a qui l'on ecrit, jamais le role de
-/// la personne qui lit. Il choisit seulement le libelle de l'entree.
+/// Qui est l'interlocuteur, vu de l'objet de la page : un fait rendu par le
+/// serveur sur la personne a qui l'on ecrit, jamais le role de la personne qui
+/// lit. Il choisit seulement le libelle de l'entree.
 enum NatureInterlocuteur {
   /// La famille d'un eleve (son tuteur).
   famille,
@@ -224,14 +222,13 @@ enum NatureInterlocuteur {
   personne,
 }
 
-/// Une conversation qu'une page peut ouvrir sur son objet (COM-MSG-2 ; spec
-/// section 3.2, section 21) : l'interlocuteur deja autorise, l'objet precis
-/// du fil (la Classe, un eleve de la Classe, le dossier), et le fil s'il
-/// existe deja.
+/// Une conversation qu'une page peut ouvrir sur son objet : l'interlocuteur
+/// deja autorise, l'objet precis du fil (la Classe, un eleve de la Classe, le
+/// dossier), et le fil s'il existe deja.
 ///
-/// La liste est decidee par le SERVEUR (paires autorisees, section 3.2) :
-/// une famille d'un autre foyer n'y figure jamais (R-COM-02). Aucune
-/// coordonnee : le [Participant] du socle n'en porte pas.
+/// La liste est decidee par le SERVEUR (paires autorisees, section 3.2) : une
+/// famille d'un autre foyer n'y figure jamais. Aucune coordonnee : le
+/// [Participant] du socle n'en porte pas.
 @immutable
 class ConversationPossible {
   /// Cree la conversation possible.
@@ -259,13 +256,13 @@ class ConversationPossible {
   final IndicateurAttention attention;
 
   /// La cle de la conversation : la paire (objet, interlocuteur). Deux
-  /// interlocuteurs sur le meme objet (l'enseignant et l'Administration sur
-  /// une Classe, spec section 3.2) sont deux conversations distinctes ; un
-  /// identifiant, jamais une autorisation (COM-BR-01).
+  /// interlocuteurs sur le meme objet (l'enseignant et l'Administration sur une
+  /// Classe, spec section 3.2) sont deux conversations distinctes ; un
+  /// identifiant, jamais une autorisation.
   String get cle => '${objet.type.name}:${objet.id}:${interlocuteur.id}';
 }
 
-/// Les Messages metier (COM-BR-01, COM-BR-02).
+/// Les Messages metier.
 abstract interface class PortMessagesMetier {
   /// Les fils que la personne a le droit de lire, le plus recent d'abord.
   /// Un fil refuse n'y figure pas.
@@ -281,13 +278,13 @@ abstract interface class PortMessagesMetier {
 
   /// Le fil de la conversation [conversation] : la paire (objet,
   /// interlocuteur), jamais l'objet seul (deux interlocuteurs peuvent partager
-  /// un objet, spec section 3.2). Le serveur le cree s'il manque ; `null` si
-  /// la paire n'est pas autorisee (COM-BR-01, COM-MSG-2).
+  /// un objet, spec section 3.2). Le serveur le cree s'il manque ; `null` si la
+  /// paire n'est pas autorisee.
   Future<FilMetier?> ouvrirConversation(ConversationPossible conversation);
 
-  /// Les conversations que la page de l'objet ([type], [objetId]) peut
-  /// ouvrir (une Classe, un dossier), dans l'ordre du serveur (COM-MSG-2).
-  /// Vide : aucune paire autorisee sur cet objet.
+  /// Les conversations que la page de l'objet ([type], [objetId]) peut ouvrir
+  /// (une Classe, un dossier), dans l'ordre du serveur. Vide : aucune paire
+  /// autorisee sur cet objet.
   Future<List<ConversationPossible>> conversationsPourObjet(
     TypeObjetLie type,
     String objetId,
@@ -301,11 +298,11 @@ abstract interface class PortMessagesMetier {
   /// rejouee telle quelle a chaque nouvel essai du meme message.
   Future<void> envoyer(String filId, String texte, String cleIdempotence);
 
-  /// IMAGES-MESSAGERIE : envoie le message [texte] (non vide : le serveur
-  /// n'en accepte pas sans) puis rattache [image] a ce message (demande,
-  /// deux `PUT`, confirmation). [progression] va de 0 a 1. Le futur echoue
-  /// par [EchecImage] (une phrase par cause) ; [cleIdempotence] est rejouee
-  /// telle quelle a chaque nouvel essai.
+  /// Envoie le message [texte] (non vide : le serveur n'en accepte pas sans)
+  /// puis rattache [image] a ce message (demande, deux `PUT`, confirmation).
+  /// [progression] va de 0 a 1. Le futur echoue par [EchecImage] (une phrase
+  /// par cause) ; [cleIdempotence] est rejouee telle quelle a chaque nouvel
+  /// essai.
   Future<void> envoyerImage(
     String filId,
     String texte,
@@ -314,9 +311,8 @@ abstract interface class PortMessagesMetier {
     ProgressionImage? progression,
   });
 
-  /// IMAGES-CORRECTIF : abandonne le depot [imageId] qui n'ira pas au bout
-  /// (« Supprimer » sur une bulle en echec). Sans effet s'il est deja
-  /// confirme ou abandonne.
+  /// Abandonne le depot [imageId] qui n'ira pas au bout (« Supprimer » sur une
+  /// bulle en echec). Sans effet s'il est deja confirme ou abandonne.
   Future<void> annulerImage(String imageId);
 
   /// Les adresses des miniatures du fil, par identifiant d'image : UNE
@@ -373,11 +369,11 @@ abstract interface class PortPagesFil {
   });
 }
 
-/// PERF-C (29/11/2026) : ou reprendre la liste des fils, tel que le serveur le
-/// lit (`com_lister_fils_resume`, `p_avant_activite` et `p_avant_id`) :
-/// l'activite (dernier message, sinon creation) et l'identifiant du dernier
-/// fil recu. L'activite est gardee telle que le serveur l'a ecrite, a la
-/// microseconde : jamais reconstruite par l'appareil.
+/// Ou reprendre la liste des fils, tel que le serveur le lit
+/// (`com_lister_fils_resume`, `p_avant_activite` et `p_avant_id`) : l'activite
+/// (dernier message, sinon creation) et l'identifiant du dernier fil recu.
+/// L'activite est gardee telle que le serveur l'a ecrite, a la microseconde :
+/// jamais reconstruite par l'appareil.
 @immutable
 class CurseurFils {
   /// Cree le curseur.
@@ -411,11 +407,10 @@ class PageFils {
   final CurseurFils? suivante;
 }
 
-/// PERF-C (29/11/2026) : la liste des fils par pages de [taillePage], chaque
-/// fil avec son seul dernier message (`com_lister_fils_resume`, PERF-S #767).
-/// Avant, la liste lisait tous les messages de tous les fils (`com_lister_fils`,
-/// 8,8 s et 18 Mo pour la direction au volume d'ouverture). Un port qui ne la
-/// porte pas (demonstration, faux) rend toute la liste par
+/// La liste des fils par pages de [taillePage], chaque fil avec son seul
+/// dernier message. Avant, la liste lisait tous les messages de tous les fils
+/// (`com_lister_fils`, 8,8 s et 18 Mo pour la direction au volume d'ouverture).
+/// Un port qui ne la porte pas (demonstration, faux) rend toute la liste par
 /// [PortMessagesMetier.fils] ; l'ecran ne demande alors rien de plus.
 abstract interface class PortPagesFils {
   /// Le nombre de fils d'une page.
@@ -426,9 +421,9 @@ abstract interface class PortPagesFils {
   Future<PageFils> pageFils({CurseurFils? apres});
 }
 
-/// PERF-C : lit les pages qui suivent [depuis], une a une, jusqu'a ce que
-/// [assez] soit vrai ou que la liste soit finie ; [aChaquePage] recoit chaque
-/// page lue. Rend le curseur ou reprendre (`null` : la liste est finie).
+/// Lit les pages qui suivent [depuis], une a une, jusqu'a ce que [assez] soit
+/// vrai ou que la liste soit finie ; [aChaquePage] recoit chaque page lue. Rend
+/// le curseur ou reprendre (`null` : la liste est finie).
 Future<CurseurFils?> lirePagesJusqua(
   PortPagesFils port, {
   required CurseurFils? depuis,
@@ -444,9 +439,9 @@ Future<CurseurFils?> lirePagesJusqua(
   return apres;
 }
 
-/// PERF-C : toute la liste des fils, sans limite : toutes les pages d'un port
-/// par pages, sinon [PortMessagesMetier.fils]. Pour une recherche : a des
-/// milliers de fils, il faudra une recherche au serveur.
+/// Toute la liste des fils, sans limite : toutes les pages d'un port par pages,
+/// sinon [PortMessagesMetier.fils]. Pour une recherche : a des milliers de
+/// fils, il faudra une recherche au serveur.
 Future<List<ResumeFil>> lireTousLesFils(PortMessagesMetier port) async {
   if (port is! PortPagesFils) return port.fils();
   final PortPagesFils pages = port as PortPagesFils;
@@ -461,23 +456,22 @@ Future<List<ResumeFil>> lireTousLesFils(PortMessagesMetier port) async {
   return tous;
 }
 
-/// PERF-C : vrai quand plus aucun fil a lire apres [curseur] ne peut etre
-/// « nouveau » : un fil n'est nouveau que cree il y a moins de
-/// [AppDelais.ageFilNouveau] (serveur, `com_fil_json`), et son activite
-/// (dernier message, sinon creation) n'est jamais anterieure a sa creation.
-/// La liste etant triee par activite decroissante, les fils suivants sont
-/// plus anciens que le curseur. Un curseur illisible ne permet pas de
-/// conclure : faux.
+/// Vrai quand plus aucun fil a lire apres [curseur] ne peut etre « nouveau » :
+/// un fil n'est nouveau que cree il y a moins de [AppDelais.ageFilNouveau]
+/// (serveur, `com_fil_json`), et son activite (dernier message, sinon creation)
+/// n'est jamais anterieure a sa creation. La liste etant triee par activite
+/// decroissante, les fils suivants sont plus anciens que le curseur. Un curseur
+/// illisible ne permet pas de conclure : faux.
 bool plusAucunNouveauApres(CurseurFils curseur, DateTime maintenant) {
   final DateTime? activite = DateTime.tryParse(curseur.activite);
   if (activite == null) return false;
   return activite.isBefore(maintenant.subtract(AppDelais.ageFilNouveau));
 }
 
-/// C3 PHOTOS DU CHAT (03/12/2026) : un port qui sait rendre les OCTETS des
-/// images d'un fil, lus par le serveur, quand le navigateur ne lit pas
-/// l'adresse signee. Facultatif (teste par `is`) : les autres ports gardent
-/// le comportement d'avant. L'[AdresseImage] rendue porte ses `octets`.
+/// C3 PHOTOS DU CHAT : un port qui sait rendre les OCTETS des images d'un fil,
+/// lus par le serveur, quand le navigateur ne lit pas l'adresse signee.
+/// Facultatif (teste par `is`) : les autres ports gardent le comportement
+/// d'avant. L'[AdresseImage] rendue porte ses `octets`.
 abstract interface class OctetsImagesMessages {
   /// Les octets de la miniature [imageId] du fil [filId] ; les demandes d'un
   /// meme fil arrivees ensemble partent en UN appel. `null` : rien a rendre.
@@ -493,12 +487,9 @@ abstract interface class OctetsImagesMessages {
   /// Les octets de l'image complete [imageId] deja lus et encore valables.
   AdresseImage? octetsImageGardes(String filId, String imageId);
 
-  /// Notifie a chaque image gardee (revue du 04/12, point 2).
+  /// Notifie a chaque image gardee.
   Listenable get octetsArrives;
 
-  /// Revue finale du 04/12, point 4 : abandonne la lecture de l'image
-  /// complete [imageId] si elle attend encore son tour et que plus personne
-  /// ne l'attend.
   void abandonnerOctetsImage(String filId, String imageId);
 
   /// Revue adverse finale du 04/12, point 2 : l'age du depot de l'image
@@ -506,8 +497,6 @@ abstract interface class OctetsImagesMessages {
   /// ou `null` s'il ne se lit pas.
   Future<Duration?> ageDepotImage(String imageId);
 
-  /// Relecture adverse du 04/12, point 2 : abandonne le depot en attente de
-  /// [imageId] et dit ce qu'il est devenu (verification du 04/12, point 1).
   Future<IssueAbandon> abandonnerDepotImage(String imageId);
 }
 
@@ -586,9 +575,7 @@ class MessagesMetierIndisponibles
       Future<void>.error(const CapaciteIndisponible('COM-BR-02'));
 }
 
-/// Les Messages metier employes par l'application. `lib/main.dart` ne
-/// branche rien avant BR-1 ; la demonstration le remplace par
-/// `overrideWithValue`, sous `environnementAutoriseDemo`.
+/// Les Messages metier employes par l'application.
 final Provider<PortMessagesMetier> portMessagesMetierProvider =
     Provider<PortMessagesMetier>(
       (Ref ref) => const MessagesMetierIndisponibles(),

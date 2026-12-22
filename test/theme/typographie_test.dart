@@ -157,8 +157,8 @@ void main() {
     });
 
     test('la variante enfant est explicite, le document Coran reste isole', () {
-      // HIER-1 : titleLarge (28) passe sous headlineSmall (32) ; les deux
-      // valaient 32 (un titre d'ecran et un nom a la meme taille).
+      // TitleLarge (28) passe sous headlineSmall (32) ; les deux valaient 32
+      // (un titre d'ecran et un nom a la meme taille).
       expect(AppTypography.enfant.titleLarge!.fontSize, 28);
       expect(AppTypography.enfant.headlineSmall!.fontSize, 32);
       expect(AppTypography.enfant.bodyLarge!.fontSize, 20);
@@ -340,9 +340,9 @@ void main() {
           reason: 'retiree de fonts:, elle doit rester un asset',
         );
       }
-      // LIVRES-1 (30/11/2026) : les deux polices du Coran peuvent quitter
-      // `fonts:` pour `assets:` ; le moteur des livres les charge alors a la
-      // demande (`lib/core/livres/catalogue_livres.dart`).
+      // Les deux polices du Coran peuvent quitter `fonts:` pour `assets:` ; le
+      // moteur des livres les charge alors a la demande
+      // (`lib/core/livres/catalogue_livres.dart`).
       final Set<String> coranALaDemande = <String>{
         for (final String famille in policesLivres.keys)
           if (!familles.contains(famille)) famille,

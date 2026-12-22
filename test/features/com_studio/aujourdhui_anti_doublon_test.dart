@@ -1,8 +1,8 @@
-// COM-STU-2 : la regle anti-doublon d'Aujourd'hui (spec section 7, R-COM-11).
-// Chaque ligne ouvre son module canonique (dossier, Classe, Administration
-// des communications, canal) ; une ligne Finance ou Planning, sans page,
-// est nommee sans chevron ni geste ; le Studio n'execute aucune action
-// metier (aucun bouton plein, rien que « ouvrir » et « marquer lu »).
+// La regle anti-doublon d'Aujourd'hui. Chaque ligne ouvre son module canonique
+// (dossier, Classe, Administration des communications, canal) ; une ligne
+// Finance ou Planning, sans page, est nommee sans chevron ni geste ; le Studio
+// n'execute aucune action metier (aucun bouton plein, rien que « ouvrir » et «
+// marquer lu »).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,9 +62,6 @@ void main() {
     final (GoRouter routeur, ActiviteStudioDemo activite) = await _monter(
       tester,
     );
-    // Finance a sa page depuis FI-DIR-1 (ui/fi-dir-1, reunie par
-    // JONCTION-LIGNES-1) ; l'echeancier de la famille Haddad, objet de la
-    // ligne, n'en a pas : la ligne reste nommee, sans chevron ni geste.
     expect(AdminDomaine.finance.chemin, Routes.adminFinance);
     expect(find.text(paiement), findsOneWidget);
     expect(_pressable(paiement), isFalse);
@@ -158,8 +155,8 @@ void main() {
     );
     for (final AccesRapideStudio a in acces) {
       expect(modulesTemoins, contains(a.destination.chemin));
-      // Le module annonce est celui de la page ouverte (R-COM-11) : le
-      // chemin est sous la racine de son module.
+      // Le module annonce est celui de la page ouverte : le chemin est sous la
+      // racine de son module.
       expect(
         destinationModule(a.destination.module, a.destination.chemin),
         a.destination.chemin,

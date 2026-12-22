@@ -1,13 +1,11 @@
-// IMM-ACCUEIL-FRONT : l'accueil d'une famille deja inscrite
-// (`DECISION-IMMATRICULATION-2026-10-12.md` §5, points 3 a 5).
+// L'accueil d'une famille deja inscrite.
 //
 // Une seule vue, posee a deux endroits :
-// - `/tuteur/inscription-reprise`, quand le serveur a cree le profil du
-//   tuteur : le mot de la direction, les profils eleves importes a ajouter
-//   (prenom deja rempli), puis « Continuer » vers l'accueil habituel ;
-// - `/inscription`, dans le cas rare ou la reprise n'a pas pu creer le
-//   profil (aucun nom de tuteur dans l'import) : le mot, puis les questions
-//   habituelles.
+// - `/tuteur/inscription-reprise`, quand le serveur a cree le profil du tuteur
+// : le mot de la direction, les profils eleves importes a ajouter (prenom deja
+// rempli), puis « Continuer » vers l'accueil habituel ;
+// - `/inscription`, dans le cas rare ou la reprise n'a pas pu creer le profil
+// (aucun nom de tuteur dans l'import) : le mot, puis les questions habituelles.
 // Le contenu vient tout entier du serveur ; aucune personne ni aucun texte de
 // famille n'est ecrit dans l'application.
 
@@ -196,11 +194,8 @@ class VueAccueilInscrits extends StatelessWidget {
         ),
     ];
 
-    // Option (c) du garde-cap (07/11/2026, plan des trois salles §2) :
-    // « Continuer » ne conclut ni une lecture ni un choix, il se voit donc
-    // sans defiler (390 x 844), en tete du corps ; le mot et la liste, qui
-    // peuvent etre longs, viennent dessous. Meme pose que les actions de
-    // PageShell : centree, a la largeur de son contenu.
+    // Meme pose que les actions de PageShell : centree, a la largeur de son
+    // contenu.
     return PageShell(
       titre: t.accueilInscrits.titre,
       sousTitre: t.accueilInscrits.phrase,

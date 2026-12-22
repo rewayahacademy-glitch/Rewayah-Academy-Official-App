@@ -1,8 +1,8 @@
-// MA-7 : le Coran en Mode Accessibilite, AUTOUR du rendu. Depuis la VRAIE
-// route /demo/accessibilite : destination « Coran » -> action principale ->
-// le VRAI lecteur (`MushafPage`). « Lecture en grand texte » ouvre le mode
-// verset agrandi existant ; sinon le Mushaf. Reprise « la ou tu t'es
-// arrete(e) » quand le port la connait, tutoiement selon l'age.
+// Le Coran en Mode Accessibilite, AUTOUR du rendu. Depuis la VRAIE route
+// /demo/accessibilite : destination « Coran » -> action principale -> le VRAI
+// lecteur (`MushafPage`). « Lecture en grand texte » ouvre le mode verset
+// agrandi existant ; sinon le Mushaf. Reprise « la ou tu t'es arrete(e) » quand
+// le port la connait, tutoiement selon l'age.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -113,8 +113,7 @@ void main() {
           ),
         );
         await stabiliser(tester);
-        // MA-CMD-1 (decision deleguee du 02/10) : le Coran reste dans la
-        // barre du Mode Accessibilite ; on le tape la.
+        // Le Coran reste dans la barre du Mode Accessibilite ; on le tape la.
         await tester.tap(
           find.descendant(
             of: find.byKey(NavShell.barreBasseKey),
@@ -127,8 +126,7 @@ void main() {
           EcranAccessibiliteDemo.indexCoran,
         );
         // Une seule action dominante ; la demonstration ne connait aucune
-        // position : « Lire le Coran », le nom de la meme action a l'Accueil
-        // (MA-DEC-1, decision A8 = a : libelles existants, rien d'ajoute).
+        // position : « Lire le Coran », le nom de la meme action a l'Accueil.
         final Finder action = find.byKey(_principale);
         expect(action, findsOneWidget);
         expect(
@@ -199,8 +197,8 @@ void main() {
         ),
       );
       await poser(tester);
-      // MA-DEC-1 (A8 = a) : le libelle existant du Coran standard
-      // (« Reprendre ta lecture »), vouvoye pour l'adulte (A4 = a).
+      // Le libelle existant du Coran standard (« Reprendre ta lecture »),
+      // vouvoye pour l'adulte (A4 = a).
       final String libelle = tu
           ? 'Reprendre ta lecture'
           : 'Reprendre votre lecture';
@@ -222,7 +220,7 @@ void main() {
         tester.element(find.byType(LecteurCoranAccessibilite)),
       );
       expect(c.read(lectureCoranProvider).page, page);
-      // MA-CMD-1 : fleches en icones seules, trouvees par leur nom.
+      // Fleches en icones seules, trouvees par leur nom.
       expect(find.byTooltip(t.eleve.coran.pageSuivante), findsOneWidget);
       expect(find.byTooltip(t.eleve.coran.pagePrecedente), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -282,9 +280,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // NAV-FLECHES-1 (K-54, K-56) : a la premiere page, la fleche « page
-  // precedente » DISPARAIT (ni grisee ni inerte) et sa place reste reservee ;
-  // elle revient des qu'il y a une page avant.
+  // A la premiere page, la fleche « page precedente » DISPARAIT (ni grisee ni
+  // inerte) et sa place reste reservee ; elle revient des qu'il y a une page
+  // avant.
   testWidgets('NAV-FLECHES-1 : a la premiere page la fleche disparait, '
       'sa place reste', (WidgetTester tester) async {
     await _taille(tester, const Size(390, 844));
@@ -329,10 +327,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // MA-CMD-1 (directeur, 02/10/2026, capture a 200 %) : a 390 px et texte
-  // x2, en-tete, commandes et attribution restent sous 30 % de l'ecran ; les
-  // commandes se masquent puis reviennent d'une touche ; les fleches changent
-  // de page ; le grossissement de 1,6 est garde.
+  // A 390 px et texte x2, en-tete, commandes et attribution restent sous 30 %
+  // de l'ecran ; les commandes se masquent puis reviennent d'une touche ; les
+  // fleches changent de page ; le grossissement de 1,6 est garde.
   for (final bool grande in <bool>[true, false]) {
     testWidgets('MA-CMD-1 : 390, texte x2, grand texte = $grande, commandes '
         'compactes et masquables', (WidgetTester tester) async {
@@ -387,8 +384,7 @@ void main() {
       );
       // Les commandes sont posees par-dessus le Coran : seuls l'en-tete et
       // l'attribution Tanzil (toujours lisible, licence) lui prennent de la
-      // hauteur ; il garde au moins 70 % du lecteur (la barre MA du bas,
-      // lot 20449b4a, est hors du lecteur).
+      // hauteur ; il garde au moins 70 % du lecteur.
       final double lecteur = tester
           .getSize(find.byType(LecteurCoranAccessibilite))
           .height;
@@ -444,10 +440,10 @@ void main() {
     });
   }
 
-  // MA-CORAN-TETE-1 : a texte x2, a 390 comme a 320, l'en-tete du lecteur
-  // (« Al-Faatiha . Page 1 sur 604 ») tient sur UNE ligne, en entier (sans
-  // points de suspension), dans l'ecran ; le titre se reduit au besoin
-  // (meme principe que MA-TITRE-1). Le rendu du Coran n'est pas concerne.
+  // A texte x2, a 390 comme a 320, l'en-tete du lecteur (« Al-Faatiha . Page 1
+  // sur 604 ») tient sur UNE ligne, en entier (sans points de suspension), dans
+  // l'ecran ; le titre se reduit au besoin. Le rendu du Coran n'est pas
+  // concerne.
   for (final double largeur in <double>[390, 320]) {
     for (final bool grande in <bool>[false, true]) {
       testWidgets('MA-CORAN-TETE-1 : ${largeur.toInt()}, texte x2, grand '
@@ -536,13 +532,11 @@ void main() {
     }
   }
 
-  // MA-CMD-1 (finition, directeur 02/10/2026 : « le support partage n'a plus
-  // de place pour s'afficher ») : a 390 px et texte x2, la barre du bas
-  // s'efface avec les commandes pendant la lecture ; le Coran garde alors au
-  // moins 75 % de l'ecran ; une touche fait revenir commandes et barre ;
-  // l'attribution Tanzil tient sur deux lignes au plus, en entier ; le
-  // chevron de l'en-tete reste atteignable et la barre revient a la sortie.
-  // Avec le lecteur d'ecran, rien ne se masque.
+  // A 390 px et texte x2, la barre du bas s'efface avec les commandes pendant
+  // la lecture ; le Coran garde alors au moins 75 % de l'ecran ; une touche
+  // fait revenir commandes et barre ; l'attribution Tanzil tient sur deux
+  // lignes au plus, en entier ; le chevron de l'en-tete reste atteignable et la
+  // barre revient a la sortie. Avec le lecteur d'ecran, rien ne se masque.
   for (final bool grande in <bool>[true, false]) {
     for (final bool lecteurEcran in <bool>[false, true]) {
       testWidgets('MA-CMD-1 finition : 390, x2, grand texte = $grande, '
@@ -717,9 +711,9 @@ void main() {
               await tester.pump();
               expect(tester.getRect(bouton).bottom, lessThanOrEqualTo(bas));
             }
-            // MA-CMD-1 (directeur, 02/10/2026) : une fleche directionnelle
-            // seule dans chaque bouton, sans libelle visible (donc aucun mot
-            // coupe) ; le nom reste lu et en infobulle, cible d'au moins 48.
+            // Une fleche directionnelle seule dans chaque bouton, sans libelle
+            // visible (donc aucun mot coupe) ; le nom reste lu et en infobulle,
+            // cible d'au moins 48.
             expect(
               find.descendant(of: bouton, matching: find.byType(Icon)),
               findsOneWidget,

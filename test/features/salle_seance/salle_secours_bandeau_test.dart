@@ -1,7 +1,5 @@
-// T-S2 du lot CL-7 (ecrans de secours) : le bandeau de connexion sous
-// l'en-tete, le retour bref « Connexion retablie. » et les commandes de
-// publication desactivees pendant la reconnexion. Les boutons sont tapes.
-// Captures : `cl7_{04,05,06}_{reseau_faible,reconnexion,retablie}_*`.
+// Les boutons sont tapes. Captures :
+// `cl7_{04,05,06}_{reseau_faible,reconnexion,retablie}_*`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,16 +107,16 @@ Future<VueSeance> _monter(
 Finder _dans(Finder parent, String texte) =>
     find.descendant(of: parent, matching: find.text(texte));
 
-/// Le bouton du dock nomme [libelle]. MA-CMD-1 : la salle guidee pose ses
-/// commandes en icones seules (nom lu et montre en infobulle) ; on cherche
-/// donc le bouton, pas un texte. Une bascule porte son mot d'etat en
-/// libelle (ETATS-BTN-1) : son nom est alors celui que la reconnexion dit
-/// indisponible (« Micro. Indisponible... »).
+/// Le bouton du dock nomme [libelle]. La salle guidee pose ses commandes en
+/// icones seules (nom lu et montre en infobulle) ; on cherche donc le bouton,
+/// pas un texte. Une bascule porte son mot d'etat en libelle : son nom est
+/// alors celui que la reconnexion dit indisponible (« Micro. Indisponible...
+/// »).
 Finder _infobulleDock(String etat) =>
     find.descendant(of: _dock, matching: find.byTooltip(etat));
 
-/// Le bouton du dock nomme [libelle]. Standard des commandes d'appel
-/// (24/10/2026) : icones seules, l'etat vit dans l'infobulle.
+/// Le bouton du dock nomme [libelle]. Standard des commandes d'appel : icones
+/// seules, l'etat vit dans l'infobulle.
 Finder _boutonDock(String libelle) => find.descendant(
   of: _dock,
   matching: find.byWidgetPredicate(
@@ -246,7 +244,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        // SALLE-1B (B05) : l'enfant n'a pas de camera.
+        // L'enfant n'a pas de camera.
         if (vue.cameraAutorisee && vue.role != RoleSeance.guidee) {
           expect(_boutonDock('Caméra'), findsOneWidget);
           expect(_infobulleDock('Caméra allumée'), findsOneWidget);
@@ -257,9 +255,8 @@ void main() {
 
         await tester.tap(_boutonDock('Quitter'));
         await stabiliser(tester);
-        // SORTIE-SALLE (11/11/2026) : la question a trois reponses, et
-        // « quitter » y porte sa cle ; l'Interface guidee garde la question
-        // simple.
+        // La question a trois reponses, et « quitter » y porte sa cle ;
+        // l'Interface guidee garde la question simple.
         final Finder quitter = find.byKey(
           const ValueKey<String>('sortie-quitter'),
         );

@@ -1,7 +1,7 @@
-// Revue EA-R (lot L4) : la vague adulte sur le VRAI routeur de l'application
+// Revue EA-R : la vague adulte sur le VRAI routeur de l'application
 // (`routeurProvider`, hors production), jamais un `GoRouter` monte a la main
-// (m16) ; « Refuser l'invitation » tape depuis /demo/adulte (m15) ; et le
-// sens droite-a-gauche sur l'acceptation, la recharge et Ma famille (m8).
+// (m16) ; « Refuser l'invitation » tape depuis /demo/adulte (m15) ; et le sens
+// droite-a-gauche sur l'acceptation, la recharge et Ma famille (m8).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,9 +125,8 @@ void main() {
     expect(find.byKey(InvitationRecuePage.accepterKey), findsNothing);
     expect(find.textContaining('rejoint'), findsNothing);
 
-    // Etat final : pas de retour vers l'invitation repondue ; le bouton
-    // ouvre l'Accueil (Mon espace est supprime, MON-ESPACE-ADULTE-SUPPR)
-    // dans la situation d'apres : le foyer sans second adulte.
+    // Etat final : pas de retour vers l'invitation repondue ; le bouton ouvre
+    // l'Accueil dans la situation d'apres : le foyer sans second adulte.
     expect(find.byType(DisqueRetour), findsNothing);
     await _taper(tester, find.byKey(InvitationRecuePage.suiteKey));
     expect(find.byType(AccueilAdultePage), findsOneWidget);

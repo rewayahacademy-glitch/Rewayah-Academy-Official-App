@@ -1,27 +1,22 @@
-// SYNCHRO-SESSION (directeur, 12/11/2026, point 15 : la barre du chrono
-// « marche bien aussi lorsque l'on reduit la salle, mais la aussi il faut
-// qu'elle soit exploitee au max » ; plan : `docs/current/salle/HARMONIE-
-// 2026-11-13.md`, section 7 et lignes 3.1 a 3.3 ; journal D-045).
-//
 // Ce qui vit le temps d'un appel, et non le temps d'un ecran : la
-// synchronisation de la salle ([SynchroSalle] : traits, page et tableau
-// rejoues a chaque arrivee, parole, rappels, pointeur) et LA Dynamique
-// chrono de la seance ([PiloteDynamique] : une file d'alertes, des marques).
-// La page de la salle et la salle reduite (`BarreSeanceEnDirect`) lisent le
-// meme objet : une marque ou une alerte nee dans l'une se voit dans l'autre.
+// synchronisation de la salle ([SynchroSalle] : traits, page et tableau rejoues
+// a chaque arrivee, parole, rappels, pointeur) et LA Dynamique chrono de la
+// seance ([PiloteDynamique] : une file d'alertes, des marques). La page de la
+// salle et la salle reduite (`BarreSeanceEnDirect`) lisent le meme objet : une
+// marque ou une alerte nee dans l'une se voit dans l'autre.
 //
 // Qui le tient :
-// - en production, le controleur de session (`ControleurSessionPersistante`)
-//   le cree quand il adopte l'appel et le libere quand l'appel finit
-//   (« Quitter », fin subie, sortie de l'eleve hors de l'application) ;
+// - en production, le controleur de session (`ControleurSessionPersistante`) le
+// cree quand il adopte l'appel et le libere quand l'appel finit (« Quitter »,
+// fin subie, sortie de l'eleve hors de l'application) ;
 // - une demonstration ou un test qui surcharge le moteur sous la racine (le
-//   controleur ne tient pas son appel) : la page en cree un a elle, libere
-//   avec elle (l'ancienne regle) ; la salle reduite de meme si le controleur
-//   n'en a pas.
+// controleur ne tient pas son appel) : la page en cree un a elle, libere avec
+// elle (l'ancienne regle) ; la salle reduite de meme si le controleur n'en a
+// pas.
 //
-// Aucune regle ne change : chaque decision reste lue sur les capacites du
-// jeton signe, la pause sur l'etat servi par le serveur, et rien n'est garde
-// au-dela de l'appel.
+// Aucune regle ne change : chaque decision reste lue sur les capacites du jeton
+// signe, la pause sur l'etat servi par le serveur, et rien n'est garde au-dela
+// de l'appel.
 
 import 'dart:async';
 import 'dart:convert';
@@ -59,9 +54,9 @@ import 'vue_salle.dart' show estStaff;
 /// La synchronisation et la Dynamique chrono d'une seance, le temps de
 /// l'appel.
 class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
-  /// RA-STAFF (14/11/2026) : la designation d'une personne de la direction
-  /// dans les arrivees (« #Ra_staff ») ; `null` tant que le composant partage
-  /// n'est pas branche : le nom du jeton reste.
+  /// RA-STAFF : la designation d'une personne de la direction dans les arrivees
+  /// (« #Ra_staff ») ; `null` tant que le composant partage n'est pas branche :
+  /// le nom du jeton reste.
   final String? designationStaff;
 
   /// Raccorde la seance [sessionId] au moteur, avec l'acces [acces].
@@ -102,7 +97,7 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
       dynamique: dynamique,
       maintenant: maintenant,
       commandes: portPause == null ? null : _CommandesPauseSeance(this),
-      // L17 : la fin de la pause se dit tutoyee a l'enfant.
+      // La fin de la pause se dit tutoyee a l'enfant.
       tutoie: () => tutoie,
     );
     final SynchroSalle? s = synchro;
@@ -111,8 +106,8 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
       s.tableauOuvert.addListener(_changer);
       s.rappelsRecus.addListener(_rappelRecu);
     }
-    // DYNAMIQUE-CHRONO-2 : un toucher de la barre coupe la sonnerie et
-    // efface la marque de l'appel recu ; chaque battement relit la pause.
+    // Un toucher de la barre coupe la sonnerie et efface la marque de l'appel
+    // recu ; chaque battement relit la pause.
     dynamique
       ..auToucher(() {
         _sonnerie.arreter();
@@ -156,10 +151,7 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
   /// salle reduite.
   final PiloteDynamique dynamique = PiloteDynamique();
 
-  /// FERMETURE-15, revue finale du 04/12 (point 1) : la fin de la seance
-  /// (cloche, avertissement, compte a rebours, sortie locale), le temps de
-  /// l'appel : la page de la salle et l'ile l'affichent, salle ouverte ou
-  /// reduite. `null` : une seance creee sans (tests de la synchronisation).
+  /// `null` : une seance creee sans (tests de la synchronisation).
   final PiloteFinSeance? finSeance;
 
   /// Le tutoiement de la salle (Interface guidee) : celui du cours, puis
@@ -202,7 +194,7 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
   /// La sonnerie de l'appel recu sonne-t-elle encore ?
   bool get sonne => _sonnerie.sonne;
 
-  /// Toucher l'ecran arrete la sonnerie (DYNAMIQUE-CHRONO-2, point 6).
+  /// Toucher l'ecran arrete la sonnerie.
   void arreterSonnerie() => _sonnerie.arreter();
 
   // ---------------------------------------------------------------------
@@ -229,8 +221,7 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
   /// La derniere recitation vue par cet appareil (eleve).
   ParoleSalle? _paroleVue;
 
-  /// GESTES-POINTEUR : chez un eleve, la recitation se dit en une phrase
-  /// (dans la barre, DYNAMIQUE-CHRONO-2, point 5). Le recitant : « ouvrez
+  /// Chez un eleve, la recitation se dit en une phrase. Le recitant : « ouvrez
   /// votre micro » (son micro n'est jamais ouvert de force). Ses camarades :
   /// leur micro est ferme, et pourquoi. A la fin : ils peuvent le rouvrir.
   /// Ecrit une fois : que la salle soit ouverte ou reduite.
@@ -270,9 +261,9 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
               ? t.salle.gestes.aVousTitreTutoie
               : t.salle.gestes.aVousTitre,
           detail: tu ? t.salle.gestes.aVousTutoie : t.salle.gestes.aVous,
-          // SALLE-ELEVE : le geste demande est dans l'alerte, sans chercher
-          // le micro dans la barre. Le micro ne s'ouvre jamais de force :
-          // c'est l'eleve qui touche.
+          // Le geste demande est dans l'alerte, sans chercher le micro dans la
+          // barre. Le micro ne s'ouvre jamais de force : c'est l'eleve qui
+          // touche.
           actions: <ActionAlerteChrono>[
             ActionAlerteChrono(
               libelle: t.salle.gestes.ouvrirMicro,
@@ -302,9 +293,8 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
     unawaited(_moteur.reglerMicro(actif: true).catchError((Object _) {}));
   }
 
-  /// « Appeler » : l'eleve appele l'entend (sonnerie repetee) et le lit dans
-  /// la barre, qui laisse sa marque jusqu'a son toucher (DYNAMIQUE-CHRONO-2,
-  /// points 5 et 6), salle ouverte ou reduite.
+  /// « Appeler » : l'eleve appele l'entend (sonnerie repetee) et le lit dans la
+  /// barre, qui laisse sa marque jusqu'a son toucher, salle ouverte ou reduite.
   void _rappelRecu() {
     if (_libere) return;
     _sonnerie.lancer();
@@ -323,8 +313,8 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
   void _participantsRecus(List<ParticipantSalle> liste) {
     if (_libere) return;
     _participants = liste;
-    // DYNAMIQUE-CHRONO-2, point 5 : qui conduit la seance voit arriver ses
-    // eleves (+1, +2), sans son, salle ouverte ou reduite.
+    // Point 5 : qui conduit la seance voit arriver ses eleves (+1, +2), sans
+    // son, salle ouverte ou reduite.
     if (_conduit) {
       annoncerArrivees(dynamique, <String>[
         for (final ParticipantSalle p in _arrivees.observer(
@@ -336,7 +326,7 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
       ]);
     }
     _departsEchus();
-    // SITUATIONS-GRAVES : un arrivant recoit la pause en cours.
+    // Un arrivant recoit la pause en cours.
     final PauseSeance? diffusee = _pauseDiffusee;
     if (liste.length > _participantsVus && diffusee != null) {
       unawaited(diffuserPause(diffusee, forcer: true));
@@ -344,11 +334,10 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
     _participantsVus = liste.length;
   }
 
-  /// SALLE-L14-L15 (PDF du 01/12 p. 2 : « elle signale aussi quand quelqu'un
-  /// sort ») : qui conduit la seance voit partir ses eleves (« −1 », le
-  /// prenom, combien restent), apres [SuiviArrivees.attenteDepart] d'absence,
-  /// sans son. Apres la fin prevue, un depart n'est plus annonce (il est
-  /// normal ; le panneau dit « Parti »).
+  /// Qui conduit la seance voit partir ses eleves (« −1 », le prenom, combien
+  /// restent), apres [SuiviArrivees.attenteDepart] d'absence, sans son. Apres
+  /// la fin prevue, un depart n'est plus annonce (il est normal ; le panneau
+  /// dit « Parti »).
   void _departsEchus() {
     final List<ParticipantSalle> partis = _arrivees.departs(dynamique.ecoule);
     if (!_conduit || partis.isEmpty) return;
@@ -376,9 +365,9 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
   /// confirme (K-59), ou `null`.
   String? get echecPause => _echecPause;
 
-  /// SITUATIONS-GRAVES, ligne 3.3 : la pause relayee n'est lue que si elle
-  /// vient de qui conduit la seance (l'identite et le role du jeton signe),
-  /// la meme verification dans la salle et dans la salle reduite.
+  /// Ligne 3.3 : la pause relayee n'est lue que si elle vient de qui conduit la
+  /// seance (l'identite et le role du jeton signe), la meme verification dans
+  /// la salle et dans la salle reduite.
   void _pauseRecueDe(PaquetDonnees paquet) {
     if (_libere || _conduit) return;
     final bool deQuiConduit = _participants.any(
@@ -393,8 +382,7 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
   }
 
   /// La pause lue par la barre (servie chez qui conduit, relayee chez les
-  /// autres) : une fois par changement, apres l'image. [pilote] : la
-  /// capacite `peutPiloter` du serveur.
+  /// autres) : une fois par changement, apres l'image.
   void observerPause(PauseSeance? pause, {required bool pilote}) {
     if (_libere) return;
     if (!_pauseJamaisObservee && pause == _pauseObservee) return;
@@ -405,9 +393,9 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
     });
   }
 
-  /// SITUATIONS-GRAVES (defaut n° 6) : relaie [pause] (l'etat servi) a la
-  /// classe sur le canal fiable, a chaque changement et a chaque arrivant ;
-  /// sans droit de publier, rien ne part. Aucun micro n'est touche.
+  /// Relaie [pause] (l'etat servi) a la classe sur le canal fiable, a chaque
+  /// changement et a chaque arrivant ; sans droit de publier, rien ne part.
+  /// Aucun micro n'est touche.
   Future<void> diffuserPause(PauseSeance pause, {bool forcer = false}) async {
     if (_libere) return;
     if (!forcer && pause == _pauseDiffusee) return;
@@ -425,8 +413,8 @@ class SeanceVivante extends ChangeNotifier implements CompagnonAppel {
   }
 
   /// Une commande de la pause, par le port ; l'etat rendu par le serveur est
-  /// relaye a la classe (HARMONIE-SALLE, 3.4) ; un echec se dit en une
-  /// phrase (K-59), puis l'etat est relu.
+  /// relaye a la classe ; un echec se dit en une phrase (K-59), puis l'etat est
+  /// relu.
   Future<void> _commander(
     Future<PauseSeance> Function(PortPauseSeance port, String cle) commande,
   ) async {
@@ -517,19 +505,19 @@ class _CommandesPauseSeance implements CommandesPause {
 /// Lit un fournisseur (`ref.read` d'un `Ref` comme d'un `WidgetRef`).
 typedef LireFournisseur = T Function<T>(ProviderListenable<T> fournisseur);
 
-/// La seance d'un appel qu'on vient d'adopter (ou que la page tient
-/// elle-meme), raccordee aux fournisseurs de l'application : profil, signal,
-/// horloge du chrono, port de la pause, gestes. [relirePause] relit l'etat
-/// de la pause (invalidation du fournisseur).
+/// La seance d'un appel qu'on vient d'adopter (ou que la page tient elle-meme),
+/// raccordee aux fournisseurs de l'application : profil, signal, horloge du
+/// chrono, port de la pause, gestes. [relirePause] relit l'etat de la pause
+/// (invalidation du fournisseur).
 ///
-/// GESTES-POINTEUR : celui qui conduit entre (ou revient, page rechargee)
-/// sans recitation connue de cet appareil ; si le serveur en tient encore
-/// une, il la termine (jamais une classe muette que l'enseignant ne voit
-/// pas). Une fois, a la naissance de la seance : une salle rouverte depuis la
-/// barre ne coupe plus la recitation en cours. [terminerRecitationALEntree]
-/// faux : la salle reduite qui tient sa propre seance (controleur sans
-/// fabrique) ne le demande pas, comme avant. [profilLocalId] : le profil
-/// deja connu de l'appelant ; sinon il est lu dans la session.
+/// Celui qui conduit entre (ou revient, page rechargee) sans recitation connue
+/// de cet appareil ; si le serveur en tient encore une, il la termine (jamais
+/// une classe muette que l'enseignant ne voit pas). Une fois, a la naissance de
+/// la seance : une salle rouverte depuis la barre ne coupe plus la recitation
+/// en cours. [terminerRecitationALEntree] faux : la salle reduite qui tient sa
+/// propre seance (controleur sans fabrique) ne le demande pas, comme avant.
+/// [profilLocalId] : le profil deja connu de l'appelant ; sinon il est lu dans
+/// la session.
 SeanceVivante creerSeanceVivante({
   required SessionEnCours cours,
   required AccesSalle acces,
@@ -581,12 +569,8 @@ SeanceVivante creerSeanceVivante({
   return seance;
 }
 
-/// FERMETURE-15, revue finale du 04/12 (point 1) : le pilote de la fin
-/// d'un appel, raccorde aux fournisseurs (horloge du chrono, heure du
-/// serveur, cloche et ses marques) et au moteur : a la coupure + 5 s, avec
-/// l'heure du serveur, le moteur quitte la salle lui-meme, page de la salle
-/// ouverte ou non. La fin servie a l'entree ([finDeSalle]) le prepare ; la
-/// page de la salle le precise (bornes des listes, salle tenue ou non).
+/// La fin servie a l'entree ([finDeSalle]) le prepare ; la page de la salle le
+/// precise (bornes des listes, salle tenue ou non).
 PiloteFinSeance creerPiloteFinSeance({
   required String seanceId,
   required AccesSalle acces,

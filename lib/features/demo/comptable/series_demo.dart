@@ -1,6 +1,6 @@
-// Les doubles de demonstration des graphiques et des exports du Comptable
-// (COMPTA-GRAPH-1). Hors production : les series sont fictives, rendues d'un
-// bloc comme la source les rendra (aucun calcul cote client).
+// Les doubles de demonstration des graphiques et des exports du Comptable. Hors
+// production : les series sont fictives, rendues d'un bloc comme la source les
+// rendra (aucun calcul cote client).
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 

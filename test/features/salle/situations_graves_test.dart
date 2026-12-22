@@ -1,6 +1,5 @@
-// SITUATIONS-GRAVES (directeur, 11/11/2026) : les defauts les plus graves du
-// releve des situations de la salle (`docs/current/salle/SITUATIONS-DE-LA-SALLE.md`).
-// Chaque groupe echoue sans la correction du lot.
+// Les defauts les plus graves du releve des situations de la salle. Chaque
+// groupe echoue sans la correction du lot.
 
 import 'dart:convert';
 

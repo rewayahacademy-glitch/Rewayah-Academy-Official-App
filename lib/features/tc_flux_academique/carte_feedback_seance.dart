@@ -53,9 +53,9 @@ class CarteFeedbackSeance extends ConsumerStatefulWidget {
 class _CarteFeedbackSeanceState extends ConsumerState<CarteFeedbackSeance> {
   bool _repondu = false;
 
-  /// La reponse dont l'envoi a echoue (DECISION-FLUIDITE §1, action
-  /// instantanee) : la carte revient a la question, dit en une phrase que la
-  /// reponse n'est pas partie et propose « Reessayer » avec la meme reponse.
+  /// La reponse dont l'envoi a echoue : la carte revient a la question, dit en
+  /// une phrase que la reponse n'est pas partie et propose « Reessayer » avec
+  /// la meme reponse.
   ReponseFeedback? _nonPartie;
 
   /// Vrai quand un identifiant de question inconnu a deja ete journalise.
@@ -77,10 +77,10 @@ class _CarteFeedbackSeanceState extends ConsumerState<CarteFeedbackSeance> {
     if (question == null) {
       return const SizedBox.shrink();
     }
-    // NON-BRANCHE-LIVRAISON 5 : le texte suit l'identifiant envoye par le
-    // serveur, dans la langue de l'ecran ; le sens des valeurs est celui du
-    // serveur (0065). Un identifiant inconnu ne montre aucune carte : jamais
-    // le texte francais du serveur dans une autre langue.
+    // Le texte suit l'identifiant envoye par le serveur, dans la langue de
+    // l'ecran ; le sens des valeurs est celui du serveur (0065). Un identifiant
+    // inconnu ne montre aucune carte : jamais le texte francais du serveur dans
+    // une autre langue.
     final TextesQuestionFeedback? libelles = TextesQuestionFeedback.pour(
       question.id,
       tutoiement: AppMetriques.of(context).mode == InterfaceMode.enfant,
@@ -158,8 +158,8 @@ class _CarteFeedbackSeanceState extends ConsumerState<CarteFeedbackSeance> {
     if (reponse == null || _repondu) {
       return;
     }
-    // Action instantanee (DECISION-FLUIDITE §1) : l'ecran remercie d'abord,
-    // l'eleve n'attend pas le reseau pour savoir que son tap a ete pris.
+    // Action instantanee : l'ecran remercie d'abord, l'eleve n'attend pas le
+    // reseau pour savoir que son tap a ete pris.
     setState(() {
       _repondu = true;
       _nonPartie = null;

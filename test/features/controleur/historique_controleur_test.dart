@@ -231,8 +231,8 @@ void main() {
     // Aucune edition : aucun champ de saisie.
     expect(find.byType(TextField), findsNothing);
 
-    // « Ajouter un complement » ouvre le parcours (CT-8), plus de page
-    // provisoire ; le retour de la premiere etape rend le detail.
+    // « Ajouter un complement » ouvre le parcours, plus de page provisoire ; le
+    // retour de la premiere etape rend le detail.
     await tester.ensureVisible(
       find.byKey(HistoriqueControleurPage.complementKey),
     );
@@ -299,8 +299,8 @@ void main() {
       routeur.state.uri.queryParameters['fil'],
       'demo-mission-an-nour-0921',
     );
-    // CONVERSATIONS-PARTOUT : a 390, le fil de la mission s'ouvre dans la
-    // barre compacte de la conversation, plus sous une phrase de contexte.
+    // A 390, le fil de la mission s'ouvre dans la barre compacte de la
+    // conversation, plus sous une phrase de contexte.
     expect(find.byKey(BarreConversation.cle), findsOneWidget);
   });
 
@@ -376,8 +376,8 @@ void main() {
     expect(ligne, findsOneWidget);
   });
 
-  // CTRL-RETOUR-1 : aux etapes 2 et 3, le retour systeme recule d'une etape,
-  // comme « Retour » a l'ecran, et le texte saisi reste.
+  // Aux etapes 2 et 3, le retour systeme recule d'une etape, comme « Retour » a
+  // l'ecran, et le texte saisi reste.
   testWidgets('retour systeme aux etapes 2 et 3 : une etape, texte garde', (
     WidgetTester tester,
   ) async {
@@ -544,7 +544,7 @@ void main() {
     await tester.pump();
     await _toucher(tester, find.text(t.commun.continuer).last);
     await _toucher(tester, find.text(c.envoyer).last);
-    // D5 : « non confirme », jamais « n'a pas ete envoye » ; rien de simule.
+    // « non confirme », jamais « n'a pas ete envoye » ; rien de simule.
     expect(find.text(c.echec), findsOneWidget);
     expect(find.textContaining("n'a pas été envoyé"), findsNothing);
     expect(find.text(c.envoyeTitre), findsNothing);

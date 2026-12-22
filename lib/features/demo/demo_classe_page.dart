@@ -1,12 +1,12 @@
-// L'entree en classe en demonstration : /demo/classe (hors production, CL-4.2).
+// L'entree en classe en demonstration : /demo/classe.
 //
 // Sans parametre : les liens role x etat. Avec `role` et `etat` :
-// - eleve (CL-4.3) : le VRAI EspaceGroupePage, ses providers surcharges par un
-//   ProviderScope sur les donnees de classe_demo.dart (aucun port reseau
-//   modifie) ;
-// - enseignant (CL-4.4) : le VRAI FicheGroupePage, meme patron ;
-// - Interface guidee : un recapitulatif texte de l'emplacement d'entree.
-// Aucun appel serveur (consigne K-28).
+// - eleve : le VRAI EspaceGroupePage, ses providers surcharges par un
+// ProviderScope sur les donnees de classe_demo.dart (aucun port reseau modifie)
+// ;
+// - enseignant : le VRAI FicheGroupePage, meme patron ;
+// - Interface guidee : un recapitulatif texte de l'emplacement d'entree. Aucun
+// appel serveur (consigne K-28).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -124,17 +124,17 @@ class DemoClassePage extends StatelessWidget {
     super.key,
   });
 
-  /// Le titre de l'enseignant (CL-4.7) : Sayyid par defaut, Sayyida en
-  /// variante (`&titre=sayyida`).
+  /// Le titre de l'enseignant : Sayyid par defaut, Sayyida en variante
+  /// (`&titre=sayyida`).
   final TitreEnseignant titre;
 
-  /// La preparation eleve choisie (CL-4.6).
+  /// La preparation eleve choisie.
   final PreparationEleveDemo? preparationEleve;
 
   /// La preparation eleve en Interface guidee.
   final bool guidee;
 
-  /// La preparation enseignant choisie (CL-4.5).
+  /// La preparation enseignant choisie.
   final PreparationDemo? preparation;
 
   /// Le role choisi.
@@ -223,9 +223,8 @@ class DemoClassePage extends StatelessWidget {
       );
     }
 
-    // CL-4.3 et CL-4.4 : l'eleve et l'enseignant voient le VRAI ecran.
-    // L'Interface guidee rejoint depuis son Accueil (spec 2.2), l'Espace
-    // Classe n'est pas son chemin : elle garde son recapitulatif.
+    // L'Interface guidee rejoint depuis son Accueil (spec 2.2), l'Espace Classe
+    // n'est pas son chemin : elle garde son recapitulatif.
     if (r == RoleEntree.eleve) return EcranEleveDemo(etat: e, titre: titre);
     if (r == RoleEntree.enseignant) {
       return EcranEnseignantDemo(etat: e, titre: titre);
@@ -283,8 +282,8 @@ List<Override> surchargesEleveDemo(
 }) {
   const String id = DonneesClasseDemo.groupeId;
   return <Override>[
-    // CARTES-PERSO-1 : la capacite de modifier les cartes est celle que le
-    // serveur rendrait ; seul l'enseignant de la Classe l'a.
+    // La capacite de modifier les cartes est celle que le serveur rendrait ;
+    // seul l'enseignant de la Classe l'a.
     ...surchargesCartesClasseDemo(id, peutModifier: cartesModifiables),
     groupeProvider(id).overrideWith(
       (Ref _) async => DonneesClasseDemo.groupe(etat, titre: titre),
@@ -383,8 +382,8 @@ List<Override> surchargesEnseignantDemo(
 }
 
 /// Le VRAI Espace Classe enseignant (`FicheGroupePage`) sur les donnees de
-/// demonstration d'une situation (CL-4.4). « Preparer l'entree » n'ouvre pas
-/// la salle : aucun appel serveur en demonstration.
+/// demonstration d'une situation. « Preparer l'entree » n'ouvre pas la salle :
+/// aucun appel serveur en demonstration.
 class EcranEnseignantDemo extends StatelessWidget {
   /// Cree l'ecran.
   const EcranEnseignantDemo({
@@ -407,7 +406,7 @@ class EcranEnseignantDemo extends StatelessWidget {
       child: RepereDemonstration(
         child: FicheGroupePage(
           groupeId: DonneesClasseDemo.groupeId,
-          // EN-4 : toute la ligne d'un eleve ouvre sa fiche (ENS-11).
+          // Toute la ligne d'un eleve ouvre sa fiche.
           onOuvrirEleve: FicheGroupePage.ficheEleve,
           onPreparer: (_) =>
               context.go(adressePreparationDemo(PreparationDemo.pret)),
@@ -418,7 +417,7 @@ class EcranEnseignantDemo extends StatelessWidget {
 }
 
 /// Le VRAI Espace Classe eleve (`EspaceGroupePage`) sur les donnees de
-/// demonstration d'une situation (CL-4.3).
+/// demonstration d'une situation.
 class EcranEleveDemo extends StatelessWidget {
   /// Cree l'ecran.
   const EcranEleveDemo({
@@ -437,18 +436,17 @@ class EcranEleveDemo extends StatelessWidget {
   /// Le titre de l'enseignant.
   final TitreEnseignant titre;
 
-  /// Le titre de destination (Ma classe du Mode Accessibilite, MA-4).
+  /// Le titre de destination.
   final String? titreDestination;
 
-  /// Vrai pour l'eleve mineur (MA-4).
+  /// Vrai pour l'eleve mineur.
   final bool tutoiement;
 
-  /// Le bas de page de l'hote (MA-4 : Suivi, aide).
+  /// Le bas de page de l'hote.
   final Widget? pied;
 
-  /// « Rejoindre » de l'hote (MA-5 : la preparation guidee de la
-  /// demonstration du Mode Accessibilite) ; `null` : la preparation de la
-  /// demonstration de Classe.
+  /// « Rejoindre » de l'hote ; `null` : la preparation de la demonstration de
+  /// Classe.
   final VoidCallback? onRejoindre;
 
   @override
@@ -475,7 +473,7 @@ class EcranEleveDemo extends StatelessWidget {
   }
 }
 
-/// Les situations de la preparation enseignant en demonstration (CL-4.5).
+/// Les situations de la preparation enseignant en demonstration.
 enum PreparationDemo {
   /// Tout est pret.
   pret,
@@ -557,7 +555,7 @@ class EcranPreparationDemo extends StatelessWidget {
   }
 }
 
-/// Les situations de la preparation eleve en demonstration (CL-4.6).
+/// Les situations de la preparation eleve en demonstration.
 enum PreparationEleveDemo {
   /// Les verifications tournent.
   verification,

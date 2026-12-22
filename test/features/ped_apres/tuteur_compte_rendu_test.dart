@@ -1,11 +1,7 @@
-// PED-APRES-1, TUT-PED-APR-01 : le compte rendu pedagogique du detail de
-// seance du tuteur (spec V1 du 11/10/2026, section 3 et scenarios A01 a A14,
-// A17, A19, A22 cote famille).
-//
 // L'application se monte sur son VRAI routeur et sa vraie coquille Tuteur
-// (foyer fictif A). Le serveur est un simulateur (`FauxPartagePedagogique`)
-// qui applique la priorite du contrat : la direction decide, la famille lit.
-// Aucun reseau, aucun Supabase.
+// (foyer fictif A). Le serveur est un simulateur (`FauxPartagePedagogique`) qui
+// applique la priorite du contrat : la direction decide, la famille lit. Aucun
+// reseau, aucun Supabase.
 
 import 'dart:async';
 

@@ -1,8 +1,7 @@
-// Classe a plusieurs creneaux et mixite (decisions D1 et D2 du directeur,
-// 29/10/2026) : la creation d'une classe a la main part par
-// `creer_classe_creneaux_admin` (migration 20261030100000), qui retient enfin
-// le genre choisi et le fuseau, et pose tous les creneaux de la semaine dans
-// une seule transaction. Un refus du predicat arrive en
+// Classe a plusieurs creneaux et mixite : la creation d'une classe a la main
+// part par `creer_classe_creneaux_admin` (migration 20261030100000), qui
+// retient enfin le genre choisi et le fuseau, et pose tous les creneaux de la
+// semaine dans une seule transaction. Un refus du predicat arrive en
 // `CreationClasseRefusee`, comme pour `creer_groupe`.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -35,8 +34,7 @@ List<Map<String, int>> creneauxClasseSql(
     <String, int>{
       'jour': c.jour,
       'heure': c.heure,
-      // HORAIRES-MINUTES (04/12/2026) : 0, 15, 30 ou 45 ; absente, l'heure
-      // pleine (migration 20261210216000).
+      // 0, 15, 30 ou 45 ; absente, l'heure pleine (migration 20261210216000).
       if (c.minute != 0) 'minute': c.minute,
       // Nulle : la duree de la classe, que le serveur retient seul.
       if (i < durees.length && durees[i] != null) 'duree': durees[i]!,
@@ -56,8 +54,7 @@ class CreationClasseSupabase implements PortCreationClasse {
   @override
   bool get retientFuseau => true;
 
-  /// CL-SANS-PROF (migration 20261210208000) : sans enseignant, la classe
-  /// nait « en attente d'enseignant ».
+  /// Sans enseignant, la classe nait « en attente d'enseignant ».
   @override
   bool get accepteSansEnseignant => true;
 

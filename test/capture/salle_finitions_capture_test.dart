@@ -1,7 +1,6 @@
-// SALLE-FINITIONS : captures avant / apres avec les VRAIES polices.
-// SALF-01 : l'enseignant a 1280, page partagee. SALF-02 : la pause a 390 et
-// 1280, deux images a 1 s d'ecart. Saute sans CAPTURE_DIR ; ETAT_CAPTURE
-// (« avant » ou « apres ») prefixe les noms.
+// Captures avant / apres avec les VRAIES polices. L'enseignant a 1280, page
+// partagee. La pause a 390 et 1280, deux images a 1 s d'ecart. Saute sans
+// CAPTURE_DIR ; ETAT_CAPTURE (« avant » ou « apres ») prefixe les noms.
 
 import 'dart:convert';
 import 'dart:io';

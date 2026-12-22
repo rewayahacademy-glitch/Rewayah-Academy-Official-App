@@ -1,7 +1,6 @@
-// H14-B (directeur, 18/12/2026 : « ajouter un lien de téléchargement de l'app
-// là où c'est visible ») : la page `/installer`. Elle s'adapte a l'appareil,
-// s'ouvre sans connexion, et n'installe ni n'abonne rien sans le geste de la
-// personne. Chaque etat : ce qu'il dit, son seul bouton plein, son geste.
+// Elle s'adapte a l'appareil, s'ouvre sans connexion, et n'installe ni n'abonne
+// rien sans le geste de la personne. Chaque etat : ce qu'il dit, son seul
+// bouton plein, son geste.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -329,9 +328,7 @@ void main() {
     expect(find.text(t.installer.menu.ordinateur), findsNothing);
   });
 
-  // H14 (pilote, 18/12/2026 : « Sur ordinateur, /installer montre un code QR
-  // du lien d'installation, au-dessus du lien en texte, qui reste ») : sur
-  // iPhone, l'appareil photo ouvre le lien dans Safari.
+  // Sur iPhone, l'appareil photo ouvre le lien dans Safari.
   group('a l ordinateur : le telephone d abord, par le QR code', () {
     const String lien = 'https://app.rewayahacademy.com/#/installer';
 

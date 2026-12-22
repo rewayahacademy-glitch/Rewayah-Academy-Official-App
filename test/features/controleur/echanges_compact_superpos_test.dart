@@ -1,6 +1,6 @@
-// SUPERPOS-1, reprise du relecteur : l'arrivee dans le fil du controleur a
-// 320 en texte double, avec les vraies polices (la mesure des mots en
-// depend). Depuis la VRAIE route de demonstration.
+// Reprise du relecteur : l'arrivee dans le fil du controleur a 320 en texte
+// double, avec les vraies polices (la mesure des mots en depend). Depuis la
+// VRAIE route de demonstration.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -61,13 +61,13 @@ Future<void> _attendre(WidgetTester tester) async {
 void main() {
   setUpAll(chargerPolicesDuDepot);
 
-  // SUPERPOS-1, reprise : a 320 en texte double, l'arrivee dans le fil
-  // montrait le titre sur quatre lignes de 56, un contexte qui redisait la
-  // Classe et la date, une tranche de bulle et une saisie sous la pliure.
-  // Apres : titre compact (un palier au-dessus d'un titre de section
-  // agrandi), contexte sans redite, une bulle lisible (200 au moins) et la saisie
-  // entiere a l'ecran, sans geste. Contre-epreuve : echoue sur l'ancien
-  // code (titre de 56, saisie hors de l'ecran).
+  // Reprise : a 320 en texte double, l'arrivee dans le fil montrait le titre
+  // sur quatre lignes de 56, un contexte qui redisait la Classe et la date, une
+  // tranche de bulle et une saisie sous la pliure. Apres : titre compact (un
+  // palier au-dessus d'un titre de section agrandi), contexte sans redite, une
+  // bulle lisible (200 au moins) et la saisie entiere a l'ecran, sans geste.
+  // Contre-epreuve : echoue sur l'ancien code (titre de 56, saisie hors de
+  // l'ecran).
   for (final TextDirection sens in TextDirection.values) {
     testWidgets('fil 320 x2 ${sens.name} : titre compact, une bulle lisible '
         'et la saisie a l\'arrivee', (WidgetTester tester) async {
@@ -85,10 +85,9 @@ void main() {
       await _attendre(tester);
       expect(tester.takeException(), isNull);
 
-      // CONVERSATIONS-PARTOUT : le titre est celui de la barre compacte de la
-      // conversation (une ligne, texte plafonne a 150 %), jamais un titre de
-      // page agrandi ; la Classe n'est ecrite qu'au titre, l'heure en ligne
-      // fine dessous.
+      // Le titre est celui de la barre compacte de la conversation (une ligne,
+      // texte plafonne a 150 %), jamais un titre de page agrandi ; la Classe
+      // n'est ecrite qu'au titre, l'heure en ligne fine dessous.
       final Finder barre = find.byKey(BarreConversation.cle);
       expect(barre, findsOneWidget);
       expect(
@@ -112,8 +111,7 @@ void main() {
         lessThanOrEqualTo(bas),
         reason: 'saisie $saisie, barre du bas a $bas',
       );
-      // La zone des messages (le fil des Communications n'est plus une
-      // ListView, JONCTION-LIGNES-1).
+      // La zone des messages.
       final Rect liste = tester.getRect(find.byKey(FilDiscussion.cleMessages));
       // Une bulle en texte double mesure environ 200 : la liste en montre
       // au moins autant, et le dernier message y est lisible jusqu'a son

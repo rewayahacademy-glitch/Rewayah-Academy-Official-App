@@ -1,5 +1,5 @@
-// Ce que l'application sait afficher du questionnaire de la Salle d'examen :
-// la forme de chaque champ, par son code (CAND-01).
+// Ce que l'application sait afficher du questionnaire de la Salle d'examen : la
+// forme de chaque champ, par son code.
 //
 // Le serveur rend des **codes**, jamais des libelles (`Questionnaire`) ; les
 // textes viennent de `assets/i18n` (`recrutement.parcours.q.<code>`), en
@@ -92,12 +92,10 @@ int dureeDeclareeDe(Object? publics) =>
     ? dureeSeanceAdulteMinutes
     : dureeSeanceEnfantMinutes;
 
-/// Les langues proposees d'emblee en cartes, dans l'ordre : celles du public
-/// de l'academie (decision du directeur du 22/10/2026) ; les autres se
-/// trouvent par la recherche. Poular, peul et fulfulde sont une seule langue
-/// (`poular`). CANDIDATS-FLUX (06/11/2026, PLAN-LOTS 22 m, consigne du
-/// directeur qui remplace celle du 22/10) : malinke et mandinka sont une seule
-/// langue (`man`, « Malinke (mandinka) ») et `mnk` n'est plus propose ;
+/// Les langues proposees d'emblee en cartes, dans l'ordre : celles du public de
+/// l'academie ; les autres se trouvent par la recherche. Poular, peul et
+/// fulfulde sont une seule langue (`poular`). Malinke et mandinka sont une
+/// seule langue (`man`, « Malinke (mandinka) ») et `mnk` n'est plus propose ;
 /// l'arabe et le portugais sont des langues de cours.
 const List<String> languesDuPublic = <String>[
   'poular',
@@ -115,18 +113,16 @@ const List<String> languesDuPublic = <String>[
   'autre',
 ];
 
-/// Les codes de langue qui ne sont plus proposes : `mnk` est ramene a `man`
-/// (CANDIDATS-FLUX, 06/11/2026).
+/// Les codes de langue qui ne sont plus proposes : `mnk` est ramene a `man`.
 const Set<String> languesRetirees = <String>{'mnk'};
 
-/// PE-B1 (directeur, 19/11/2026, plan du parcours A10 et §12.1) : la
-/// memorisation se dit « tout le Coran », « rien pour l'instant », ou un
-/// nombre exact de juz, de 1 a 29.
+/// PE-B1 : la memorisation se dit « tout le Coran », « rien pour l'instant »,
+/// ou un nombre exact de juz, de 1 a 29.
 ///
-/// Le format stocke : le meme champ `niveauMemorisationDeclare`, qui garde
-/// ses quatre anciens codes ([memorisationAnciennes] : `moins_10_juz` et
-/// `de_10_a_29_juz` ne sont plus proposes mais restent valides et se
-/// relisent) et accepte `juz_1` a `juz_29` (migration
+/// Le format stocke : le meme champ `niveauMemorisationDeclare`, qui garde ses
+/// quatre anciens codes ([memorisationAnciennes] : `moins_10_juz` et
+/// `de_10_a_29_juz` ne sont plus proposes mais restent valides et se relisent)
+/// et accepte `juz_1` a `juz_29` (migration
 /// `20261130920000_juz_nombre_exact.sql`, qui les propose et les permet).
 const String champMemorisation = 'niveauMemorisationDeclare';
 
@@ -157,9 +153,9 @@ int? juzExact(String? code) {
   return m == null ? null : int.parse(m.group(1)!);
 }
 
-/// PE-B1 (directeur, 19/11/2026, Q3) : les riwayat se choisissent par lecteur.
-/// Les dix lecteurs, dans l'ordre de la tradition, avec leurs deux riwayat
-/// (les codes du questionnaire). Les sept premiers sont « les sept ».
+/// PE-B1 : les riwayat se choisissent par lecteur. Les dix lecteurs, dans
+/// l'ordre de la tradition, avec leurs deux riwayat (les codes du
+/// questionnaire). Les sept premiers sont « les sept ».
 const List<({String lecteur, List<String> riwayat})> lecteursRiwayat =
     <({String lecteur, List<String> riwayat})>[
       (lecteur: 'nafi', riwayat: <String>['qalun', 'warsh']),
@@ -208,10 +204,10 @@ enum ModeRiwayat {
 /// riwaya ; toute autre liste, quelques-unes (la grille, exactement ces codes
 /// coches) ; rien, `null`.
 ///
-/// Les cartes « dix » et « sept » disent « Je recite les dix (sept) qiraat »
-/// (directeur, 20/11/2026) : exactement ce que la liste enregistree porte, sans
-/// ijaza. Elles ne se presentent donc que pour la liste EXACTE : 19 codes, ou
-/// 14 codes qui ne sont pas les sept, s'ouvrent sur la grille.
+/// Les cartes « dix » et « sept » disent « Je recite les dix (sept) qiraat » :
+/// exactement ce que la liste enregistree porte, sans ijaza. Elles ne se
+/// presentent donc que pour la liste EXACTE : 19 codes, ou 14 codes qui ne sont
+/// pas les sept, s'ouvrent sur la grille.
 ModeRiwayat? modeDesRiwayat(Set<String> codes) {
   if (codes.isEmpty) return null;
   if (codes.length == riwayatDix.length && codes.containsAll(riwayatDix)) {

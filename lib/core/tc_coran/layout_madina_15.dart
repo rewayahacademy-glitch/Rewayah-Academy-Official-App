@@ -6,19 +6,17 @@ import '../livres/livre_tranches.dart';
 import '../theme/app_typography.dart' show AppFontFamily;
 import 'port_layout_mushaf.dart';
 
-/// La famille de police du texte de la mise en page de Medine (MUSHAF-15L).
+/// La famille de police du texte de la mise en page de Medine.
 ///
 /// **Un choix par constante, jamais deux endroits.** KFGQPC UthmanicHafs v3.0
 /// porte tous les codepoints du texte officiel et ses signes de pause ;
 /// `UthmanTahaNaskh`, qui sert le reste de l'application, n'en porte pas 16
 /// (alef wasla, tanwin ouvert, petites lettres) ni aucun signe de pause.
 ///
-/// L'entree `pubspec.yaml` qui declare cette famille est decrite dans
-/// `docs/current/coran/PUBSPEC_MUSHAF_15L.md` (decision du directeur du
-/// 11/10/2026). Tant qu'elle n'y est pas, Flutter retombe sur la police de
-/// secours : la composition reste juste, les glyphes manquants sont ceux de la
-/// police de secours. Les tests et les captures chargent le fichier de police
-/// avec `FontLoader` sous ce meme nom.
+/// Tant qu'elle n'y est pas, Flutter retombe sur la police de secours : la
+/// composition reste juste, les glyphes manquants sont ceux de la police de
+/// secours. Les tests et les captures chargent le fichier de police avec
+/// `FontLoader` sous ce meme nom.
 abstract final class FamilleMushaf15L {
   /// Le nom de la famille declaree dans `pubspec.yaml`.
   static const String nom = AppFontFamily.arabeMushaf;
@@ -88,17 +86,16 @@ class TrancheMadina15 {
 
 /// La mise en page du Mushaf de Medine : 604 pages de 15 lignes (8 pour les
 /// pages 1 et 2), d'apres le texte KFGQPC UthmanicHafs v3.0 et ses sauts de
-/// ligne (paquet `@quran.ws/text` 0.1.0, valides contre `hafsData_v2-0.csv`
-/// du KFGQPC). Voir `docs/current/coran/DONNEES-MUSHAF-MADINA-15.md`.
+/// ligne (paquet `@quran.ws/text` 0.1.0, valides contre `hafsData_v2-0.csv` du
+/// KFGQPC).
 ///
 /// Une source **reelle** : elle ne devine ni ne rearrange rien, elle lit ce que
 /// le generateur (`tool/generer_layout_madina_15.dart`) a ecrit.
 ///
-/// LIVRES-2 (30/11/2026) : ces donnees ne sont plus compilees dans le code
-/// (4,04 Mo de JavaScript, arabe echappe). C'est le livre « madina15 » du
-/// moteur des livres : des fichiers statiques versionnes (`web/livres/`), lus
-/// par tranche de vingt pages a la demande, gardes sur l'appareil, et
-/// analyses page par page.
+/// Ces donnees ne sont plus compilees dans le code (4,04 Mo de JavaScript,
+/// arabe echappe). C'est le livre « madina15 » du moteur des livres : des
+/// fichiers statiques versionnes (`web/livres/`), lus par tranche de vingt
+/// pages a la demande, gardes sur l'appareil, et analyses page par page.
 class LayoutMadina15 implements PortLayoutMushaf {
   /// Cree la source sur [chargeur].
   LayoutMadina15({required ChargeurLivres chargeur, LivreTranches? livre})
@@ -190,10 +187,9 @@ LayoutPage analyserPageMadina15(
               for (final String s in ligne.substring(sep + 1).split('¦'))
                 _segment(s),
             ],
-            // MUSHAF-L18 (diagnostic D4, correctif 3.1) : les pages 1 et 2
-            // de l'edition ont des lignes courtes et centrees ; le fichier ne
-            // marque que la page 1. Corrige a la lecture : les fichiers de
-            // `web/livres/` et leur empreinte ne changent pas.
+            // Les pages 1 et 2 de l'edition ont des lignes courtes et centrees
+            // ; le fichier ne marque que la page 1. Corrige a la lecture : les
+            // fichiers de `web/livres/` et leur empreinte ne changent pas.
             centree: flags & 1 != 0 || numeroPage == 2,
             termineLaSourate: flags & 2 != 0,
           ),

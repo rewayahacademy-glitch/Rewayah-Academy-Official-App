@@ -1,9 +1,7 @@
-// OUVERTURE-HORS-LIGNE (directeur, 30/11/2026) : un seul service worker,
-// `web/push_worker.js`, porte le push ET garde le code de l'application sur
-// l'appareil (docs/current/OUVERTURE-HORS-LIGNE.md). Ces tests lisent ses
-// fichiers et rejouent son harnais (`test/web/worker_ouverture_harnais.mjs` :
-// le vrai worker dans un environnement de service worker simule), quand Node
-// 18 ou plus est present.
+// Un seul service worker, `web/push_worker.js`, porte le push ET garde le code
+// de l'application sur l'appareil. Ces tests lisent ses fichiers et rejouent
+// son harnais (`test/web/worker_ouverture_harnais.mjs` : le vrai worker dans un
+// environnement de service worker simule), quand Node 18 ou plus est present.
 
 import 'dart:io';
 
@@ -105,7 +103,7 @@ void main() {
   test('ses caches portent son prefixe, jamais celui du moteur des livres', () {
     expect(worker, contains("var PREFIXE = 'rewayah-ouverture-';"));
     expect(arret, contains("n.indexOf('rewayah-ouverture-') === 0"));
-    // Le moteur des livres (PR 771) garde ses polices sous « rewayah-livres-v1 ».
+    // Le moteur des livres garde ses polices sous « rewayah-livres-v1 ».
     expect('rewayah-livres-v1'.startsWith('rewayah-ouverture-'), isFalse);
     // Toute suppression d'un cache passe par un filtre sur ce prefixe.
     final List<String> lignes = worker.split('\n');
@@ -179,10 +177,9 @@ void main() {
     expect('${r.stdout}', contains('TOUT VERT'));
   }, timeout: const Timeout(Duration(minutes: 2)));
 
-  // H19-E (18/12/2026, rapport H19 enseignant S1-1) : l'alerte touchee alors
-  // que l'application est ouverte arrive par l'historique ; la sonde de
-  // push_client.js dit qu'elle vient d'ailleurs, pour que l'application
-  // l'ouvre au lieu de la refuser comme un retour.
+  // L'alerte touchee alors que l'application est ouverte arrive par
+  // l'historique ; la sonde de push_client.js dit qu'elle vient d'ailleurs,
+  // pour que l'application l'ouvre au lieu de la refuser comme un retour.
   test('H19-E : sonde de l\'historique (Node) : alerte touchee contre '
       'retour', () async {
     expect(client, contains("window.addEventListener('popstate'"));

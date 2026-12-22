@@ -1,5 +1,4 @@
-// FORM-CORR-1 : le calendrier du champ date tient a 320 de large, texte x2
-// (revue C1-FORM-R, M3 : jours 20 et 30 sur deux lignes, en-tete tronque).
+// Le calendrier du champ date tient a 320 de large, texte x2.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

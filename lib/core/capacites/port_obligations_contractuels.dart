@@ -18,7 +18,7 @@ import '../comptable/statuts_comptable.dart';
 import '../finance/montant.dart';
 import 'capacite_indisponible.dart';
 
-/// Une obligation de contractuel (§22.3).
+/// Une obligation de contractuel.
 @immutable
 class ObligationContractuel {
   /// Cree l'obligation.
@@ -50,7 +50,7 @@ class ObligationContractuel {
   /// Le beneficiaire.
   final IdentiteBeneficiaire beneficiaire;
 
-  /// L'objet (« Facture #024 »).
+  /// L'objet.
   final String objet;
 
   /// Le montant, fige apres approbation.
@@ -82,10 +82,9 @@ class ObligationContractuel {
   /// envoyee » pour un externe).
   final EtatProfilPaiement? profilBeneficiaire;
 
-  /// Les lignes du montant, chacune avec sa source, son auteur et sa
-  /// validation (§13.3, §23) : une obligation recurrente calculee en a
-  /// plusieurs, une ponctuelle une seule (le montant saisi a la creation).
-  /// Le Comptable n'en invente aucune.
+  /// Les lignes du montant, chacune avec sa source, son auteur et sa validation
+  /// : une obligation recurrente calculee en a plusieurs, une ponctuelle une
+  /// seule (le montant saisi a la creation). Le Comptable n'en invente aucune.
   final List<LigneCalcul> lignes;
 
   /// Le motif d'un refus, rendu par la source.
@@ -95,11 +94,11 @@ class ObligationContractuel {
   final PermissionsFinance permissions;
 }
 
-/// Ce dont le formulaire « Nouvelle obligation » part (K-57 : on preremplit
-/// ce que la source sait, on propose ce qui se choisit, on ne laisse a
-/// saisir que l'objet et le montant). Rendu par la source avec la capacite
-/// `creerObligation` : un Comptable peut ne pas etre autorise a creer selon
-/// la delegation (§34).
+/// Ce dont le formulaire « Nouvelle obligation » part (K-57 : on preremplit ce
+/// que la source sait, on propose ce qui se choisit, on ne laisse a saisir que
+/// l'objet et le montant). Rendu par la source avec la capacite
+/// `creerObligation` : un Comptable peut ne pas etre autorise a creer selon la
+/// delegation.
 @immutable
 class ContexteCreationObligation {
   /// Cree le contexte.
@@ -178,7 +177,7 @@ class BrouillonObligationContractuel {
   /// Le centre de cout.
   final String? centreCout;
 
-  /// Le nom d'un beneficiaire externe sans compte, a inviter (§18).
+  /// Le nom d'un beneficiaire externe sans compte, a inviter.
   final String? nouveauBeneficiaire;
 }
 
@@ -199,7 +198,7 @@ class FiltreObligationsContractuels {
   final TypeObligationContractuel? type;
 }
 
-/// Les obligations de contractuels (CPT-BR-08).
+/// Les obligations de contractuels.
 abstract interface class PortObligationsContractuels {
   /// La liste, filtree.
   Future<List<ObligationContractuel>> liste(
@@ -226,11 +225,11 @@ abstract interface class PortObligationsContractuels {
   /// Envoie ou renvoie l'invitation securisee a un beneficiaire externe.
   Future<ObligationContractuel> inviterBeneficiaire(String obligationId);
 
-  /// Le journal d'une obligation (CPT-BR-17).
+  /// Le journal d'une obligation.
   Future<List<EntreeJournal>> journal(String obligationId);
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-08).
+/// **Aucune source serveur a ce jour**.
 class ObligationsContractuelsIndisponibles
     implements PortObligationsContractuels {
   /// Cree l'implementation.
@@ -276,10 +275,11 @@ portObligationsContractuelsProvider = Provider<PortObligationsContractuels>(
   (Ref _) => const ObligationsContractuelsIndisponibles(),
 );
 
-/// PORTS-COMPTABLE (pilote, 11/11/2026) : vrai quand l'onglet « Contractuels » du comptable a un serveur,
-/// c'est-a-dire quand [portObligationsContractuelsProvider] n'est plus [ObligationsContractuelsIndisponibles]. Faux en production
-/// tant qu'aucun adaptateur n'est branche : l'entree n'est pas montree,
-/// jamais un « indisponible ». La demonstration le surcharge.
+/// Vrai quand l'onglet « Contractuels » du comptable a un serveur, c'est-a-dire
+/// quand [portObligationsContractuelsProvider] n'est plus
+/// [ObligationsContractuelsIndisponibles]. Faux en production tant qu'aucun
+/// adaptateur n'est branche : l'entree n'est pas montree, jamais un «
+/// indisponible ». La demonstration le surcharge.
 final Provider<bool> contractuelsOuvertsProvider = Provider<bool>(
   (Ref ref) =>
       ref.watch(portObligationsContractuelsProvider)

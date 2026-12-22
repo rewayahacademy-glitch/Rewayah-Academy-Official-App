@@ -1,18 +1,16 @@
-// H11 (directeur, 18/12/2026 : « Il faut que tout soit fluide, rapide » ;
-// DECISION-FLUIDITE-2026-11-07 §1 : marquer une notification comme lue est un
-// geste instantane) : la cloche montre la lecture tout de suite, avant la
-// reponse du serveur, et revient en arriere si le serveur refuse.
+// La cloche montre la lecture tout de suite, avant la reponse du serveur, et
+// revient en arriere si le serveur refuse.
 //
 // Ce que le test prouve :
 // - toucher une notification non lue fait tomber le point de la cloche et le
-//   nombre de son onglet AVANT la reponse du serveur ;
+// nombre de son onglet AVANT la reponse du serveur ;
 // - « Tout marquer comme lu » eteint tout AVANT la reponse ;
 // - un refus du serveur rend la notification non lue (le nombre revient) et
-//   l'avis dit « non confirmee ».
+// l'avis dit « non confirmee ».
 //
-// Contre-preuve : avant H11, la lecture n'etait montree qu'apres la reponse
-// et la relecture de la liste ; les deux premiers tests echouent (le nombre
-// reste a 3 tant que le serveur n'a pas repondu).
+// Contre-preuve : avant H11, la lecture n'etait montree qu'apres la reponse et
+// la relecture de la liste ; les deux premiers tests echouent (le nombre reste
+// a 3 tant que le serveur n'a pas repondu).
 import 'dart:async';
 
 import 'package:flutter/material.dart';

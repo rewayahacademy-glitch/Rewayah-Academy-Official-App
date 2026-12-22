@@ -1,10 +1,10 @@
-// LANGUES (14/11/2026) : la traduction de courtoisie du contrat d'enseignant
-// servi par le serveur, sous le texte francais. Les traductions montrees sont
-// les vraies, lues dans la migration 20261125400000 ; le texte francais est
-// celui de demonstration (le vrai est celui du serveur).
-// 390 clair et 1440 sombre, anglais et arabe.
+// LANGUES : la traduction de courtoisie du contrat d'enseignant servi par le
+// serveur, sous le texte francais. Les traductions montrees sont les vraies,
+// lues dans la migration 20261125400000 ; le texte francais est celui de
+// demonstration (le vrai est celui du serveur). 390 clair et 1440 sombre,
+// anglais et arabe.
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'dart:convert';
 import 'dart:io';

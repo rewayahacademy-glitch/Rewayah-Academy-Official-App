@@ -1,23 +1,20 @@
-// La demonstration de la voie COM-ANN (centre de notifications partage et
-// annonces de Classe) : `/demo/communications?voie=annonces&role=...`.
-//
 // **Jamais en production** : la route n'existe que si
 // `environnementAutoriseDemo` l'autorise (`routesDemoCommunications`), et les
 // doubles de ce fichier ne sont poses que dans la portee de la page de
-// demonstration (K-28) ; les fournisseurs de l'application gardent leurs
-// ports neutres.
+// demonstration (K-28) ; les fournisseurs de l'application gardent leurs ports
+// neutres.
 //
 // Sans role : le choix du role. Avec un role : la VRAIE `NotificationsPage`,
 // remplie du catalogue de la spec section 13.2 pour ce role (fixtures de la
 // section 26 : une notification urgente, une annonce). Avec `classe=...` en
 // plus : l'Espace Classe de demonstration, ou se pose le VRAI emplacement
-// `AnnoncesDeClasse` ; c'est la que mene « Ouvrir la Classe » (R-COM-12).
+// `AnnoncesDeClasse` ; c'est la que mene « Ouvrir la Classe ».
 //
-// COM-ANN-2 : avec `role=admin&ecran=administration&onglet=...`, la VRAIE
-// Administration des communications dans la VRAIE coquille Admin, sur des
-// fixtures marquees « Démonstration » (annonces, regles de portee de la spec
-// section 13.4 seulement, file de moderation) ; avec
-// `role=enseignant&ecran=publier`, le VRAI publieur limite a la Classe.
+// Avec `role=admin&ecran=administration&onglet=...`, la VRAIE Administration
+// des communications dans la VRAIE coquille Admin, sur des fixtures marquees «
+// Démonstration » (annonces, regles de portee de la spec section 13.4
+// seulement, file de moderation) ; avec `role=enseignant&ecran=publier`, le
+// VRAI publieur limite a la Classe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +49,6 @@ import 'package:rewayah_academy/features/notifications/notifications_supabase_pr
 import 'com_messages_demo.dart';
 import 'demo_communications_page.dart';
 
-/// La demonstration de la voie COM-ANN.
 class ComAnnoncesDemo extends StatefulWidget {
   /// Cree la demonstration de la voie.
   const ComAnnoncesDemo({super.key, this.role, this.maintenant});
@@ -97,11 +93,10 @@ abstract final class ClassesDemoAnnonces {
   /// La Classe Al-Fajr (eleve adulte).
   static const String fajr = 'demo-classe-fajr';
 
-  /// L'enseignante de la Classe An-Nour, la meme partout ou la
-  /// demonstration de la Classe la montre : page et carte de la Classe,
-  /// annonce (« Sayyida Mariam », COM-RC tour 7, lot L).
-  /// Son prenom s'ecrit dans l'alphabet de la langue courante (« مريم » en
-  /// arabe, comme le message vocal de demonstration).
+  /// L'enseignante de la Classe An-Nour, la meme partout ou la demonstration de
+  /// la Classe la montre : page et carte de la Classe, annonce. Son prenom
+  /// s'ecrit dans l'alphabet de la langue courante (« مريم » en arabe, comme le
+  /// message vocal de demonstration).
   static EnseignantVM get enseignanteNour => EnseignantVM(
     enseignantId: 'demo-enseignante',
     titre: TitreEnseignant.sayyida,
@@ -189,13 +184,12 @@ Map<String, List<AnnonceClasse>> annoncesDemo(
   };
 }
 
-/// Le catalogue de demonstration de [role] (spec section 13.2), la plus
-/// recente d'abord. Aucune destination vers une page a session : une
-/// destination de demonstration reste dans les adresses de demonstration
-/// (le fil des Messages, la Journee de demonstration de l'enseignant...),
-/// une notification sans destination ouvre son detail, une annonce ouvre
-/// l'Espace Classe de demonstration. Une « Action requise » a toujours une
-/// destination (revue COM-R, R-06).
+/// Le catalogue de demonstration de [role] (spec section 13.2), la plus recente
+/// d'abord. Aucune destination vers une page a session : une destination de
+/// demonstration reste dans les adresses de demonstration (le fil des Messages,
+/// la Journee de demonstration de l'enseignant...), une notification sans
+/// destination ouvre son detail, une annonce ouvre l'Espace Classe de
+/// demonstration. Une « Action requise » a toujours une destination.
 List<NotificationTuteur> notificationsDemo(
   RoleDemoCommunications role,
   DateTime maintenant,
@@ -416,9 +410,8 @@ List<NotificationTuteur> notificationsDemo(
         NiveauAttention.information,
         lue: true,
       ),
-      // Le catalogue « Equipe Studio » (section 13.2) : le Studio est reserve
-      // a l'Administration (reponse du directeur), ses notifications
-      // arrivent donc dans ce meme centre.
+      // Le catalogue « Equipe Studio » (section 13.2) : le Studio est reserve a
+      // l'Administration, ses notifications arrivent donc dans ce meme centre.
       n(
         'demo-d-studio-decision',
         f.adminStudioDecision,
@@ -527,12 +520,11 @@ class NotificationsDemonstration
 
 /// Les annonces de demonstration, en memoire.
 ///
-/// COM-ANN-2 : elles portent aussi les audiences ouvertes ([cibles]), les
-/// annonces de l'Administration ([publiees], [planifiees]) et la
-/// publication. La publication est idempotente par sa cle (un « Reessayer »
-/// ne publie pas deux fois) ; [echecPublication] simule un accuse qui ne
-/// revient pas. Toute la lecture de l'Administration porte
-/// `demonstration: true`, dite a l'ecran.
+/// Elles portent aussi les audiences ouvertes ([cibles]), les annonces de
+/// l'Administration ([publiees], [planifiees]) et la publication. La
+/// publication est idempotente par sa cle (un « Reessayer » ne publie pas deux
+/// fois) ; [echecPublication] simule un accuse qui ne revient pas. Toute la
+/// lecture de l'Administration porte `demonstration: true`, dite a l'ecran.
 class AnnoncesDemonstration implements PortAnnonces {
   /// Cree le double avec les annonces [parClasse].
   AnnoncesDemonstration(
@@ -583,8 +575,8 @@ class AnnoncesDemonstration implements PortAnnonces {
       : a;
 
   /// La capacite de publier pour une Classe suit l'audience ouverte par le
-  /// serveur : une Classe dont l'audience est dans [cibles] peut recevoir
-  /// une annonce (revue COM-R, R-20 : le publieur lit cette capacite).
+  /// serveur : une Classe dont l'audience est dans [cibles] peut recevoir une
+  /// annonce.
   @override
   Future<AnnoncesDeLaClasse> annoncesDeClasse(String classeId) async =>
       AnnoncesDeLaClasse(
@@ -819,11 +811,8 @@ class ReglesAudienceDemo implements PortReglesAudience {
   }
 }
 
-/// L'adresse de la Communaute enseignants en demonstration, ouverte par
-/// « Ouvrir le contexte » : l'aiguillage du socle (`?voie=`, `?role=`), sans
-/// importer la voie COM-COMU (fiche COM-ANN-2). `etat=nominal` est la
-/// situation nominale de la demonstration Communaute ; une voie qui ne lit
-/// pas ce parametre l'ignore.
+/// `etat=nominal` est la situation nominale de la demonstration Communaute ;
+/// une voie qui ne lit pas ce parametre l'ignore.
 final String adresseDemoCommunauteModeration = Uri(
   path: Routes.demoCommunications,
   queryParameters: <String, String>{
@@ -940,9 +929,8 @@ class ModerationAdministrationDemo implements PortModeration {
   }
 }
 
-/// Les publics de la direction en demonstration (ANNONCES-SIMPLES) : des
-/// nombres fixes, comme si le serveur les avait calcules pour le
-/// super-admin (les deux cotes).
+/// Les publics de la direction en demonstration : des nombres fixes, comme si
+/// le serveur les avait calcules pour le super-admin (les deux cotes).
 const List<PublicAnnonce> publicsDemo = <PublicAnnonce>[
   PublicAnnonce(code: CodesPublics.tous, destinataires: 412),
   PublicAnnonce(code: CodesPublics.enseignants, destinataires: 38),
@@ -1097,7 +1085,7 @@ List<Override> surchargesAdministrationDemo({
   AnnoncesDirectionDemonstration? direction,
 }) => <Override>[
   portAnnoncesProvider.overrideWithValue(annonces),
-  // ANNONCES-SIMPLES : les publics de la direction, en demonstration.
+  // Les publics de la direction, en demonstration.
   ...() {
     final AnnoncesDirectionDemonstration d =
         direction ?? AnnoncesDirectionDemonstration(annonces);
@@ -1167,10 +1155,9 @@ String adressePublierDemo() => Uri(
   },
 ).toString();
 
-/// Les onglets de l'Administration de demonstration : les libelles du
-/// socle, des adresses qui restent dans la demonstration. L'onglet Messages
-/// est une autre page (COM-MSG-2, COM-FUS) : il mene a la demonstration des
-/// Messages de l'administration.
+/// Les onglets de l'Administration de demonstration : les libelles du socle,
+/// des adresses qui restent dans la demonstration. L'onglet Messages est une
+/// autre page : il mene a la demonstration des Messages de l'administration.
 List<({String libelle, String chemin})> ongletsAdministrationDemo() =>
     <({String libelle, String chemin})>[
       for (final (int i, ({String libelle, String chemin}) o)
@@ -1402,8 +1389,7 @@ class _ChoixRole extends StatelessWidget {
                 ),
               ),
             ),
-          // COM-ANN-2 : l'Administration des communications et le publieur
-          // de l'enseignant.
+          // L'Administration des communications et le publieur de l'enseignant.
           LienFleche(
             key: const ValueKey<String>('lien-administration'),
             libelle: t.com.annonces.demoPublication.lienAdministration,

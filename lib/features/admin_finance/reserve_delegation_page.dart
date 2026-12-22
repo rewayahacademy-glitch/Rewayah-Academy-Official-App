@@ -1,18 +1,12 @@
-// Delta Direction (spec §37, §9.2 a §9.6, §21) : l'onglet « Reserve et
-// delegation » du domaine Finance de la direction, troisieme onglet de
-// `FinancePage` (`OngletFinance.reserveDelegation`). Pose « en preparation »
-// par CPT-F avec son constructeur definitif ; **propriete de la voie CPT-DIR
-// ensuite**, qui ecrit dans `lib/features/admin_finance/reserve_delegation/**`
-// (`StrategicReservePolicyPanel`, `FinanceDelegationPolicyPanel`) et ici
-// (`20_comptable/02_DECOUPAGE.md`). `finance_page.dart`,
+// Delta Direction : l'onglet « Reserve et delegation » du domaine Finance de la
+// direction, troisieme onglet de `FinancePage`
+// (`OngletFinance.reserveDelegation`). `finance_page.dart`,
 // `politiques_commerciales.dart` et `vue_globale_finance.dart` restent geles.
 //
 // Rendu DANS le `PageShell` de `FinancePage` (comme `VueGlobaleFinanceBloc`),
 // jamais une seconde page : pas de second systeme Finance Direction. Les deux
-// panneaux se suivent : la politique de la Reserve strategique (CPT-BR-12),
-// puis la delegation financiere (CPT-BR-13). Chacun lit son port et porte ses
-// cinq etats. L'ecran de validation des operations sensibles attend la
-// reponse du directeur a CPT-Q1 : il n'est pas construit ici.
+// panneaux se suivent : la politique de la Reserve strategique, puis la
+// delegation financiere. Chacun lit son port et porte ses cinq etats.
 
 import 'package:flutter/material.dart';
 

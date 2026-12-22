@@ -1,12 +1,9 @@
-// H21 (directeur, 18/12/2026 : « tu permets a l'enseignant accepte de
-// modifier dans son profil la bio ») : « Ma bio et ma fiche ».
-//
-// - sans bio, le champ « Ma bio » est prerempli par le texte de l'academie
-//   (le meme que sa fiche), avec « Écrite par l'académie » ; l'enregistrer
-//   tel quel n'ecrit rien (la fiche continue de dire « l'academie ») ;
+// - sans bio, le champ « Ma bio » est prerempli par le texte de l'academie (le
+// meme que sa fiche), avec « Écrite par l'académie » ; l'enregistrer tel quel
+// n'ecrit rien (la fiche continue de dire « l'academie ») ;
 // - avec une bio, le champ la porte ; la modifier l'envoie ;
 // - le serveur refuse un telephone, un courriel ou un lien : la phrase le dit
-//   sous le champ, rien n'est ecrit ;
+// sous le champ, rien n'est ecrit ;
 // - plus de 500 caracteres : la phrase le dit, aucun appel ;
 // - « Enregistrer » montre son attente ;
 // - « Voir ma fiche » ouvre sa fiche publique, seulement quand elle existe ;
@@ -382,8 +379,7 @@ void main() {
     }
   });
 
-  // Les captures du lot : 412 et 1280, vraies polices. Jamais sans
-  // CAPTURE_DIR (CAPTURE_DIR=docs/current/captures/E2E/H21).
+  // Les captures du lot : 412 et 1280, vraies polices. Jamais sans CAPTURE_DIR.
   group('Capture : H21 (ma bio)', skip: sautSansCapture, () {
     for (final double largeur in <double>[412, 1280]) {
       testWidgets('bio-1-texte-academie-${largeur.toInt()}', (

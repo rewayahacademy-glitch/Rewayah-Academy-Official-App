@@ -1,7 +1,7 @@
-// MUSHAF-15L : le rendu de la page du Mushaf de Medine. Chaque ligne justifiee
-// sur la largeur du cadre, cadre de sourate et basmala centres, rosaces,
-// surlignage, 320 px a texte x2, semantique par verset (texte Tanzil), palette
-// seule, et le credit du jeu de donnees a cote de l'attribution Tanzil.
+// Le rendu de la page du Mushaf de Medine. Chaque ligne justifiee sur la
+// largeur du cadre, cadre de sourate et basmala centres, rosaces, surlignage,
+// 320 px a texte x2, semantique par verset (texte Tanzil), palette seule, et le
+// credit du jeu de donnees a cote de l'attribution Tanzil.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -186,8 +186,7 @@ void main() {
         final AppPalette palette = AppPalette.of(
           tester.element(find.byType(PageMadina15)),
         );
-        // Ni parchemin ni brun : la surface la plus claire de l'application
-        // (SALLE-BIBLIOTHEQUE, 12/12/2026 : la page ressort des panneaux), et
+        // Ni parchemin ni brun : la surface la plus claire de l'application, et
         // son encre.
         final ColoredBox fond = tester.widget<ColoredBox>(
           find

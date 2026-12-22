@@ -27,21 +27,17 @@ import 'composants_historique.dart';
 import 'donnees_historique.dart';
 import 'filtres_historique.dart';
 
-/// Le detail des visites d'observation d'une seance, pour un eleve
-/// (`/tuteur/seances/:seanceId/observations?eleve=`, maquette V8 D4, lot E
-/// sous-paquet 2).
+/// Le detail des visites d'observation d'une seance, pour un eleve.
 ///
 /// Composition de D4 : retour, titre = la classe, sous-titre = l'eleve et la
-/// date, l'enseignant ; une carte de resume (observateur, eleve, duree
-/// totale), une carte des visites (« Visite n », plage horaire, duree,
-/// statut), la note de fuseau. Le bouton « Retour a l'historique » de la
-/// maquette n'est pas rendu : il doublerait le disque retour (une fonction,
-/// une place).
+/// date, l'enseignant ; une carte de resume (observateur, eleve, duree totale),
+/// une carte des visites (« Visite n », plage horaire, duree, statut), la note
+/// de fuseau. Le bouton « Retour a l'historique » de la maquette n'est pas
+/// rendu : il doublerait le disque retour (une fonction, une place).
 ///
-/// Ce que le serveur ne garantit pas n'est pas affiche : aucun motif de fin
-/// (DB-OBS-04), aucune duree recollee a partir de deux horodatages (duree
-/// ecrite par le serveur seulement), une visite ouverte dit « sortie non
-/// enregistree » (DB-OBS-03).
+/// Ce que le serveur ne garantit pas n'est pas affiche : aucun motif de fin,
+/// aucune duree recollee a partir de deux horodatages (duree ecrite par le
+/// serveur seulement), une visite ouverte dit « sortie non enregistree ».
 class DetailObservationsPage extends ConsumerWidget {
   /// Cree la page.
   const DetailObservationsPage({
@@ -58,7 +54,6 @@ class DetailObservationsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H4 : la page se redessine quand le fuseau du profil arrive.
     ref.watch(monHorlogeProvider);
     final AsyncValue<ObservationsSeance?> valeur = ref.watch(
       detailObservationsProvider((seanceId, eleveId)),
@@ -74,8 +69,8 @@ class DetailObservationsPage extends ConsumerWidget {
         ref.watch(profilsElevesFoyerProvider).value ??
         const <ProfilEleveFoyer>[];
 
-    // NAV-FAMILLE-ENSEIGNANT : la page empilee se retire (la liste et ses
-    // filtres) ; apres un rechargement, la liste des observations.
+    // La page empilee se retire (la liste et ses filtres) ; apres un
+    // rechargement, la liste des observations.
     void retour() =>
         retourBureau(context, repli: Routes.tuteurSuiviObservations);
 

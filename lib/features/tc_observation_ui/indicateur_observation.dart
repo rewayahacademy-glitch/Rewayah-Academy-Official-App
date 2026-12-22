@@ -50,22 +50,21 @@ bool enfantConcerneParObservation(
 /// fenetre. Et **aucune notification de sortie** : le flux cesse simplement de
 /// porter l'annonce.
 ///
-/// Deux formes, decidees par le nombre d'observateurs (regle dictee par
-/// l'operateur le 21/09) :
+/// Deux formes, decidees par le nombre d'observateurs :
 ///
 /// * **Un seul tuteur** : un oeil et la phrase entiere, « Tuteur de {prenom}
-///   observe », avec le temps restant. Rien ne bouge, rien ne se replie : une
-///   ligne ne merite pas une animation.
+/// observe », avec le temps restant. Rien ne bouge, rien ne se replie : une
+/// ligne ne merite pas une animation.
 /// * **Deux ou plus** : un oeil, les prenoms TRONQUES, et leur nombre. Les
-///   prenoms se montrent quelques secondes a l'arrivee, puis **glissent
-///   derriere l'oeil** et cessent d'etre visibles. Le survol de la souris, la
-///   pression du doigt ou le focus clavier les font ressortir ; leur fin les
-///   renvoie derriere l'oeil.
+/// prenoms se montrent quelques secondes a l'arrivee, puis **glissent derriere
+/// l'oeil** et cessent d'etre visibles. Le survol de la souris, la pression du
+/// doigt ou le focus clavier les font ressortir ; leur fin les renvoie derriere
+/// l'oeil.
 ///
 /// **Pourquoi replier plutot qu'empiler.** Le parent de chaque enfant peut
 /// venir : a cinq enfants, cinq lignes repoussent le contenu pedagogique de
-/// cinq lignes vers le bas, pendant que l'enseignant enseigne. La forme
-/// repliee tient sur une ligne quel que soit le nombre d'observateurs.
+/// cinq lignes vers le bas, pendant que l'enseignant enseigne. La forme repliee
+/// tient sur une ligne quel que soit le nombre d'observateurs.
 ///
 /// **Le tuteur n'est jamais nomme, l'enfant l'est.** C'est la decision de
 /// l'operateur : l'enseignant connait deja les cinq enfants de son groupe, et
@@ -256,7 +255,7 @@ class _BandeRepliable extends StatelessWidget {
         constructeur: (BuildContext context, EtatPression etat) {
           // Trois entrees pour un meme etat : le survol n'existe pas au doigt,
           // le focus n'existe pas au telephone, et la pression n'existe pas au
-          // clavier (`05-regles-responsive.md` section 5).
+          // clavier.
           final bool deploye =
               montreParMinuterie || etat.survole || etat.presse || etat.focus;
 
@@ -364,9 +363,7 @@ class _Prenoms extends StatelessWidget {
 /// dans son WHERE : elle ne peut rendre que la ligne de l'appelant. Un enfant
 /// n'apprend donc jamais que le parent d'un AUTRE enfant observe -- ni son nom,
 /// ni son existence, ni leur nombre (specification 11.3, « les autres eleves
-/// n'ont pas besoin d'etre interrompus »). Mesure du 21/09 sur la base, deux
-/// enfants de foyers differents dans le meme groupe : l'enfant observe recoit
-/// `observe: true`, l'autre `observe: false`.
+/// n'ont pas besoin d'etre interrompus »).
 class IndicateurObservationEnfant extends StatelessWidget {
   /// Cree l'indicateur.
   const IndicateurObservationEnfant({required this.visible, super.key});

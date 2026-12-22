@@ -237,9 +237,9 @@ List<Persona> personasDuBench({required DateTime maintenant}) => <Persona>[
     ),
   ),
   personne(
-    // K-47 (HL-A-6) : le tuteur ne depose aucune piece ; accords signes, il
-    // attend seulement l'ouverture de son acces (BR-1). Plus de persona
-    // famille « en verification » ni « piece refusee ».
+    // K-47 : le tuteur ne depose aucune piece ; accords signes, il attend
+    // seulement l'ouverture de son acces. Plus de persona famille « en
+    // verification » ni « piece refusee ».
     id: 'famille-acces',
     libelle: 'Famille - acces en preparation',
     graine: Graine(

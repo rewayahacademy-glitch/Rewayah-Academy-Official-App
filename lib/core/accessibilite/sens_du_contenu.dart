@@ -1,6 +1,6 @@
 // Le sens d'ecriture d'un contenu ecrit par une personne (message, publication,
 // reponse, annonce), lu sur le contenu lui-meme et non sur la langue de
-// l'interface (COM-RC tour 3).
+// l'interface.
 //
 // En arabe, un message ecrit en francais rendu de droite a gauche mettait son
 // point final en tete de ligne (« .eleves »). Le contenu prend le sens de sa

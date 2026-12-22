@@ -4,9 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 
-/// HORS-SALLE-1 (directeur, 12/11/2026 au soir : « je dois revenir vite pour
-/// que le son revienne ») : apres toute reprise, le son recu est relance ; un
-/// refus du navigateur se dit (`sonBloque`).
+/// Apres toute reprise, le son recu est relance ; un refus du navigateur se dit
+/// (`sonBloque`).
 ///
 /// Limite : `lk.Room` ne se remplace pas par un double dans ce moteur ; la
 /// logique est tenue par [relancerSonRecu], et son branchement aux trois

@@ -1,7 +1,3 @@
-// AVATAR-1 : le defaut releve par le directeur (avatar decale du nom) est
-// mesure sur les ecrans reels, pas seulement sur le composant : le panneau
-// Eleves de la salle (ligne = avatar + prenom + statut) et le cadre video sans
-// image (`AvatarSansImage`), a 320 px et texte x2.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

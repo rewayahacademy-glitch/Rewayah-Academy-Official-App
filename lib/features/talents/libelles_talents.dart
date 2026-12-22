@@ -1,12 +1,11 @@
-// Les textes de « Vos autres talents » (`CAND-07`), retrouves par le code du
-// serveur.
+// Les textes de « Vos autres talents », retrouves par le code du serveur.
 //
 // Le serveur rend des codes (`comptabilite`, `metier`, `mi_temps`...), jamais
-// des libelles de l'application. Pour un code que l'application connait, l'ecran
-// affiche **son propre texte** (`assets/i18n`, sous `recrutement.talents`, en
-// francais et en arabe) ; pour tout autre code, le libelle et l'exemple du
-// catalogue de la direction (en francais). Un code sans aucun texte ne
-// s'affiche jamais tel quel (CONS section 9).
+// des libelles de l'application. Pour un code que l'application connait,
+// l'ecran affiche **son propre texte** (`assets/i18n`, sous
+// `recrutement.talents`, en francais et en arabe) ; pour tout autre code, le
+// libelle et l'exemple du catalogue de la direction (en francais). Un code sans
+// aucun texte ne s'affiche jamais tel quel (CONS section 9).
 library;
 
 import '../../core/candidature/modeles_autres_competences.dart';

@@ -14,9 +14,6 @@
 //    role : signaler que la correction a eu lieu, pour qu'on ajuste le
 //    contrat au lieu de la decouvrir six mois plus tard.
 
-// Suppression du 08/11/2026 (feu vert du directeur) : le groupe sur
-// `dureeAcademique` est retire avec le fichier ; le serveur fait foi
-// (`etat_presence`).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';

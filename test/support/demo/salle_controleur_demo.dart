@@ -1,7 +1,7 @@
-// La salle du controleur en demonstration (CT-3, CTR-02) : la VRAIE salle
-// (`SallePage`, role `masked_controller`), ses ports video, pre-vol et
-// presence remplaces par des doubles locaux. Aucun serveur, aucun WebRTC
-// (K-28) : le moteur rejoue ce que le vrai publie, un etat et une liste.
+// La salle du controleur en demonstration : la VRAIE salle (`SallePage`, role
+// `masked_controller`), ses ports video, pre-vol et presence remplaces par des
+// doubles locaux. Aucun serveur, aucun WebRTC (K-28) : le moteur rejoue ce que
+// le vrai publie, un etat et une liste.
 
 import 'dart:async';
 
@@ -19,10 +19,8 @@ import 'classe_demo.dart' show DonneesClasseDemo, EleveProjectionDemo;
 /// L'identite fictive du controleur dans la salle.
 const String identiteControleurDemo = 'demo-controleur';
 
-/// L'acces tel que `create-room-token` le rendrait a un controleur : muet,
-/// sans camera, sans donnees, invisible (ADR-011). TB-11a : [role]
-/// `guardian_observer` donne l'acces du tuteur observateur, muet lui aussi,
-/// mais visible de l'enseignant.
+/// L'acces tel que `create-room-token` le rendrait a un controleur : muet, sans
+/// camera, sans donnees, invisible.
 AccesSalle accesControleurDemo({String role = roleJetonControleurDemo}) =>
     AccesSalle(
       urlServeur: 'wss://demo.invalid',
@@ -43,7 +41,6 @@ AccesSalle accesControleurDemo({String role = roleJetonControleurDemo}) =>
 /// Le role du jeton du controleur.
 const String roleJetonControleurDemo = 'masked_controller';
 
-/// TB-11a : le role du jeton du tuteur observateur.
 const String roleJetonTuteurDemo = 'guardian_observer';
 
 /// Les personnes de la seance observee : l'enseignant, puis les eleves, tous
@@ -95,7 +92,7 @@ List<ParticipantSalle> participantsControleurDemo({
 /// liste. Il ne publie jamais rien au nom du controleur.
 class MoteurSalleControleurDemo
     implements VideoSessionProvider, ChangeurDeCamera {
-  /// CHANGER-CAMERA-2 : le cote de la camera de demonstration.
+  /// Le cote de la camera de demonstration.
   bool arriere = false;
 
   /// Les bascules demandees (tests, captures).
@@ -181,7 +178,7 @@ class MoteurSalleControleurDemo
     required bool fiable,
     List<String> destinataires = const <String>[],
   }) async {
-    // Le controleur ne publie rien (P-CTR-03 point 7).
+    // Le controleur ne publie rien.
     throw const EchecPublicationDonnees(MotifEchecPublication.droitRefuse);
   }
 
@@ -193,8 +190,7 @@ class MoteurSalleControleurDemo
   AccesSalle? get accesCourant => _acces;
 }
 
-/// Le service video de demonstration : l'acces du controleur (ou du tuteur
-/// observateur, TB-11a), rien d'autre.
+/// Le service video de demonstration : l'acces du controleur, rien d'autre.
 class ServiceVideoControleurDemo implements ServiceVideo {
   /// Cree le service.
   const ServiceVideoControleurDemo({this.role = roleJetonControleurDemo});

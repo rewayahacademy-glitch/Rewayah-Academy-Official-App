@@ -1,5 +1,4 @@
-// Le champ de recherche partage (revue COM-R, R-07 : une fonction, un
-// endroit).
+// Le champ de recherche partage.
 //
 // Un seul champ pour toutes les recherches d'une liste (Messages, Le Studio,
 // Communaute) : etiquete, avec son aide, la loupe en tete et « Effacer la
@@ -66,7 +65,7 @@ class ChampRecherche extends StatelessWidget {
   final ValueChanged<String>? onChange;
 
   /// La validation explicite (touche Entree, bouton de recherche du clavier) :
-  /// la recherche partira sans attendre son delai (RECH-1).
+  /// la recherche partira sans attendre son delai.
   final ValueChanged<String>? onValider;
 
   void _effacer() {
@@ -82,10 +81,8 @@ class ChampRecherche extends StatelessWidget {
   /// Le nombre de lignes de l'aide quand l'etiquette est sortie du champ.
   static const int _lignesAide = 3;
 
-  /// Vrai quand l'etiquette ne tient pas sur une ligne dans le champ, a
-  /// toute taille de texte (RECETTE-NUIT-B : a texte x2 elle etait tronquee ;
-  /// COM-RC tour 2, recette : « Rechercher une
-  /// conve... » dans la colonne de 256 des Messages et du Studio a 768).
+  /// Vrai quand l'etiquette ne tient pas sur une ligne dans le champ, a toute
+  /// taille de texte.
   bool _etiquetteDehors(BuildContext context, double largeur) {
     final TextScaler echelle = MediaQuery.textScalerOf(context);
     if (!largeur.isFinite) return false;

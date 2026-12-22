@@ -1,16 +1,18 @@
-// LISTES-1 : le traitement groupe des candidatures, de la selection au rapport.
+// Le traitement groupe des candidatures, de la selection au rapport.
 //
 // Ce que le test prouve :
-// - l'apercu vient du serveur : les candidatures que le geste fera, celles qu'il
-//   exclut avec leur raison en mots, le nombre a confirmer ; rien n'est ecrit ;
+// - l'apercu vient du serveur : les candidatures que le geste fera, celles
+// qu'il exclut avec leur raison en mots, le nombre a confirmer ; rien n'est
+// ecrit ;
 // - le lot ne part pas sans ce que le geste exige (motif, message) ni sans le
-//   bon nombre, saisi par la direction ; il part avec le jeton de l'apercu et une
-//   cle d'idempotence ;
-// - « non confirme » garde la cle : « Reessayer » rejoue le MEME lot, rien n'est
-//   ecrit deux fois ; un refus nomme (jeton perime...) remet une cle neuve et
-//   demande un nouvel apercu ;
+// bon nombre, saisi par la direction ; il part avec le jeton de l'apercu et une
+// cle d'idempotence ;
+// - « non confirme » garde la cle : « Reessayer » rejoue le MEME lot, rien
+// n'est ecrit deux fois ; un refus nomme (jeton perime...) remet une cle neuve
+// et demande un nouvel apercu ;
 // - le rapport dit chaque ligne : reussie, exclue, refusee ; rien n'est dit
-//   reussi avant la reponse du serveur ; la liste se relit ; les reussies sortent de la selection, les autres restent.
+// reussi avant la reponse du serveur ; la liste se relit ; les reussies sortent
+// de la selection, les autres restent.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -125,8 +127,8 @@ Future<void> _valider(WidgetTester tester) async {
 void main() {
   tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
 
-  // LOT 4 (verification du 14/12) : la phrase du rapport (« N candidatures
-  // traitees ») ne porte la coche que si le serveur n'a rien refuse.
+  // La phrase du rapport (« N candidatures traitees ») ne porte la coche que si
+  // le serveur n'a rien refuse.
   test('la nature du rapport suit les refus du serveur', () {
     RapportLot r(int reussies, int refusees, {bool rejoue = false}) =>
         RapportLot(
@@ -453,8 +455,7 @@ void main() {
     );
 
     testWidgets(
-      // PE-LISTE-CANDIDATURES (seconde relecture adverse de la PR 658, R1) :
-      // pour un geste d'avant (pause, reprise, refus, dispense), le serveur ne
+      // Pour un geste d'avant (pause, reprise, refus, dispense), le serveur ne
       // compare ni le motif ni le modele a la cle ; la garder rendrait en
       // silence le premier rapport. Un champ change : une cle neuve, comme
       // avant le lot. Les trois gestes neufs gardent la cle (voir
@@ -543,8 +544,8 @@ void main() {
     });
   });
 
-  // DISPENSE-ECRAN (BE-1g, pilote 16/11/2026) : « Dispenser d'entretien » sur une
-  // selection. La categorie (fondateur ou autre) part par l'argument du modele.
+  // « Dispenser d'entretien » sur une selection. La categorie (fondateur ou
+  // autre) part par l'argument du modele.
   group('dispenser d\'entretien en lot', () {
     List<LigneCandidature> lignes() => <LigneCandidature>[
       ligneTest(

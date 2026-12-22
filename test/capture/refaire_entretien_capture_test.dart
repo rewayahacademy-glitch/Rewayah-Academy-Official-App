@@ -1,7 +1,6 @@
-// REFAIRE-ENTRETIEN (BE-1h, pilote 16/11/2026) : la feuille « Refaire
-// l'entretien », dans le dossier d'une candidature en Salle de verification
-// (decision en attente). 360 et 1440,
-// francais et arabe. Donnees fictives. Saute sans CAPTURE_DIR.
+// La feuille « Refaire l'entretien », dans le dossier d'une candidature en
+// Salle de verification (decision en attente). 360 et 1440, francais et arabe.
+// Donnees fictives. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

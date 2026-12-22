@@ -1,17 +1,16 @@
-/// CAP29-E : attribuer un support publie a des classes, et le retirer
-/// (spec CAP-29 §3.6 et §3.7).
+/// CAP29-E : attribuer un support publie a des classes, et le retirer.
 ///
 /// - **Attribution** : une liste de classes **paginee a curseur** (trente
-///   classes paralleles et plus), les classes deja servies sont nommees et
-///   non selectionnables (l'attribution est idempotente cote serveur, mais
-///   l'ecran ne propose pas de refaire ce qui est fait), l'epinglage est un
-///   choix explicite. Le bouton n'est jamais grise : sans classe choisie, la
-///   phrase dit quoi faire.
+/// classes paralleles et plus), les classes deja servies sont nommees et non
+/// selectionnables (l'attribution est idempotente cote serveur, mais l'ecran ne
+/// propose pas de refaire ce qui est fait), l'epinglage est un choix explicite.
+/// Le bouton n'est jamais grise : sans classe choisie, la phrase dit quoi
+/// faire.
 /// - **Retrait** : un motif obligatoire, une confirmation qui dit la
-///   consequence (masque pour toutes les classes, rien n'est supprime), puis le
-///   statut dans l'historique. Le retrait est un fait distinct de la version.
+/// consequence (masque pour toutes les classes, rien n'est supprime), puis le
+/// statut dans l'historique. Le retrait est un fait distinct de la version.
 /// - Chaque action suit sa **capacite** (`peutAttribuer`, `peutRetirer`),
-///   jamais un role. Revision perimee : conflit, on recharge.
+/// jamais un role. Revision perimee : conflit, on recharge.
 library;
 
 import 'dart:async';

@@ -1,7 +1,7 @@
-// SALLE-3-ACCUEIL : la carte « Bienvenue dans l'equipe » dit ce qu'il reste a
-// configurer, d'apres les lectures du serveur, et rien d'autre. Chaque ligne
-// disparait quand elle est faite ; une lecture qui echoue ou qui manque n'affiche
-// pas sa ligne (on ne dit pas « a configurer » sur un doute).
+// La carte « Bienvenue dans l'equipe » dit ce qu'il reste a configurer, d'apres
+// les lectures du serveur, et rien d'autre. Chaque ligne disparait quand elle
+// est faite ; une lecture qui echoue ou qui manque n'affiche pas sa ligne (on
+// ne dit pas « a configurer » sur un doute).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,8 +1,7 @@
-// PUSH-1 (07/11/2026, DECISION-PUSH-2026-11-01 amendee le 07/11) : les
-// notifications sur l'appareil. Le serveur decide tout (qui peut s'abonner,
+// Les notifications sur l'appareil. Le serveur decide tout (qui peut s'abonner,
 // ce qui part en push, jamais un compte enfant) ; l'application ne fait que
-// demander l'autorisation apres un geste, transmettre l'abonnement et
-// afficher les reglages que le serveur rend.
+// demander l'autorisation apres un geste, transmettre l'abonnement et afficher
+// les reglages que le serveur rend.
 
 import 'package:flutter/foundation.dart';
 
@@ -33,11 +32,10 @@ enum CategoriePush {
   }
 }
 
-/// H14 (18/12/2026, pilote : « redemander au bon moment, avec la phrase qui
-/// dit pourquoi ») : les moments ou l'application redemande de recevoir les
-/// notifications, une fois par moment et par appareil. Le serveur dit
-/// lesquels valent pour la personne (`push_mes_reglages`, `moments`) ; la
-/// premiere connexion vaut pour tous (NOTIF-DEFAUT).
+/// Les moments ou l'application redemande de recevoir les notifications, une
+/// fois par moment et par appareil. Le serveur dit lesquels valent pour la
+/// personne (`push_mes_reglages`, `moments`) ; la premiere connexion vaut pour
+/// tous.
 enum MomentPush {
   /// La premiere connexion sur cet appareil.
   premiereConnexion(null),
@@ -176,12 +174,12 @@ class ReglagesPushServeur {
     this.moments = const <MomentPush>{},
   });
 
-  /// H14 : un candidat enseignant, qui ne recoit que les nouvelles de sa
-  /// candidature (une seule categorie, rendue par le serveur).
+  /// Un candidat enseignant, qui ne recoit que les nouvelles de sa candidature
+  /// (une seule categorie, rendue par le serveur).
   final bool candidat;
 
-  /// H14 : les moments qui valent pour la personne, sans la premiere
-  /// connexion, qui vaut pour tous. Vide sur un serveur d'avant H14.
+  /// Les moments qui valent pour la personne, sans la premiere connexion, qui
+  /// vaut pour tous. Vide sur un serveur d'avant H14.
   final Set<MomentPush> moments;
 
   /// Le compte peut recevoir des notifications sur l'appareil (jamais un
@@ -215,9 +213,9 @@ abstract interface class PortPush {
   /// Coupe ou garde une categorie, pour tous les appareils de la personne.
   Future<void> reglerCategorie(CategoriePush categorie, {required bool actif});
 
-  /// H14 (18/12/2026) : une notification d'essai sur les appareils abonnes de
-  /// la personne (`push_essai`). Vrai : elle part, dans la minute ; faux :
-  /// aucun appareil abonne.
+  /// Une notification d'essai sur les appareils abonnes de la personne
+  /// (`push_essai`). Vrai : elle part, dans la minute ; faux : aucun appareil
+  /// abonne.
   Future<bool> essai();
 }
 
@@ -245,9 +243,9 @@ class EtatReglagesPush {
   bool get actif => appareil == EtatAppareilPush.actif && serveur.cetAppareil;
 }
 
-/// H14-B (18/12/2026) : l'application est-elle installee sur cet appareil, et
-/// comment l'installer. Il n'y a pas d'application de magasin (decision du
-/// 30/10) : « installer » veut dire l'ajouter a l'ecran d'accueil.
+/// L'application est-elle installee sur cet appareil, et comment l'installer.
+/// Il n'y a pas d'application de magasin : « installer » veut dire l'ajouter a
+/// l'ecran d'accueil.
 enum EtatInstallation {
   /// Ouverte depuis l'ecran d'accueil (mode application).
   ouverte,

@@ -1,16 +1,15 @@
-// H12 PROFILS ET REGLAGES (directeur, 18/12/2026 : « Il faut permettre aux
-// gens de modifier leurs infos en toute securite ») : les deux gestes de
-// securite du titulaire du compte que le service d'authentification sait deja
-// faire, sans fonction nouvelle cote serveur.
+// H12 PROFILS ET REGLAGES : les deux gestes de securite du titulaire du compte
+// que le service d'authentification sait deja faire, sans fonction nouvelle
+// cote serveur.
 //
 // 1. Changer d'adresse electronique : la demande part au service
-//    d'authentification, qui envoie un lien de confirmation a la NOUVELLE
-//    adresse (et, si le projet l'exige, un second a l'adresse actuelle).
-//    L'adresse du compte ne change qu'a la confirmation : rien ne s'ecrit
-//    cote client. Le serveur trace la demande et le changement
-//    (`20261218400000_h12_trace_compte.sql`).
-// 2. Fermer les sessions des autres appareils : le service revoque toutes
-//    les sessions du compte sauf celle-ci.
+// d'authentification, qui envoie un lien de confirmation a la NOUVELLE adresse
+// (et, si le projet l'exige, un second a l'adresse actuelle). L'adresse du
+// compte ne change qu'a la confirmation : rien ne s'ecrit cote client. Le
+// serveur trace la demande et le changement
+// (`20261218400000_h12_trace_compte.sql`).
+// 2. Fermer les sessions des autres appareils : le service revoque toutes les
+// sessions du compte sauf celle-ci.
 //
 // Il n'y a pas de mot de passe a changer : en production, on entre par un code
 // ou un lien recu par courriel, ou par Google (`service_auth.dart`).

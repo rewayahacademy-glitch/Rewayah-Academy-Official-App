@@ -2,11 +2,7 @@ import 'package:flutter/foundation.dart';
 
 /// La fiabilite demandee au transport (CONTRACTS section 9).
 ///
-/// **C'est la decision structurante du lot F.** Pendant un geste -- un doigt
-/// qui suit une ligne, un trait qui se dessine -- ce qui compte est la
-/// fraicheur : perdre un paquet ne coute qu'un sursaut, et exiger une garantie
-/// de livraison pour trente paquets par seconde encombrerait le canal qui porte
-/// les tours de page. A la fin du geste, plus rien ne peut se perdre.
+/// A la fin du geste, plus rien ne peut se perdre.
 ///
 /// Bloquer le canal fiable pour un pointeur est nomme comme une faute dans la
 /// mission du lot : les deux canaux ne se melangent jamais.

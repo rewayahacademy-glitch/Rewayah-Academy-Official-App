@@ -1,11 +1,5 @@
-// Captures du lot NAV-SOUS-LIENS (14/11/2026, regle 19 des consignes du
-// directeur) : le panneau de la direction montre les pages du domaine ouvert
-// (Personnes, page Candidatures), en trois sections ; a 1024 et 800 le rail
-// et son panneau ouvert par-dessus la page avec un voile ; au telephone (390)
-// rien ne change et la page garde son selecteur. 1440, 1024, 800 et 390, en
-// francais et en arabe, clair et sombre ; plus le menu du rail replie et le
-// texte a 200 %. Le VRAI AdminShell, sans personne connectee (aucune donnee
-// reelle). Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Le VRAI AdminShell, sans personne connectee (aucune donnee reelle). Saute
+// sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

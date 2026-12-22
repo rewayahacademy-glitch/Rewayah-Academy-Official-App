@@ -22,8 +22,7 @@ import '../code_comptable_retenu.dart';
 import '../inscription_page.dart';
 import '../questionnaire/questionnaire_inscription.dart';
 
-/// Les deux portes de l'entree (PE-A3, 20/11/2026 ; standard « ecran a
-/// deux portes » du plan du parcours de l'enseignant, §6).
+/// Les deux portes de l'entree.
 enum PorteEntree {
   /// Suivre les cours, pour soi ou pour son enfant.
   apprendre,
@@ -32,12 +31,11 @@ enum PorteEntree {
   enseigner,
 }
 
-/// `/inscription/usage` : d'abord deux grandes cartes de meme poids,
-/// « Apprendre » et « Enseigner », sans preselection (PE-A3). « Apprendre »
-/// ouvre ensuite les deux cartes « pour moi » / « mon enfant » (mandat A,
-/// 05_LOTS_PHASE1.md section A, sous-paquet 2 ; L1-11) ; « Enseigner » mene
-/// au parcours de candidature qui existe deja (identite quand le serveur
-/// ouvre l'entree sans code, sinon le champ du code).
+/// `/inscription/usage` : d'abord deux grandes cartes de meme poids, «
+/// Apprendre » et « Enseigner », sans preselection (PE-A3). « Apprendre » ouvre
+/// ensuite les deux cartes « pour moi » / « mon enfant » ; « Enseigner » mene
+/// au parcours de candidature qui existe deja (identite quand le serveur ouvre
+/// l'entree sans code, sinon le champ du code).
 class UsageEtape extends ConsumerStatefulWidget {
   /// Cree l'etape.
   const UsageEtape({super.key});
@@ -84,17 +82,17 @@ class _UsageEtapeState extends ConsumerState<UsageEtape> {
             usage == UsageInscription.comptable
         ? null
         : usage;
-    // Lot F2 : le lien du comptable n'existe que si le serveur verifie ses
-    // codes (capacite servie, jamais un role).
+    // Le lien du comptable n'existe que si le serveur verifie ses codes
+    // (capacite servie, jamais un role).
     final bool comptableInvitable =
         ref.watch(portVerificationInvitationComptableProvider) != null;
     // Suite de BE-2a-2 : le lien d'un associe invite, tant que l'adaptateur du
     // serveur est branche ; sans lui, il ne pourrait pas aboutir.
     final bool associeInvitable =
         ref.watch(portInscriptionAssocieProvider) != null;
-    // CAND-04 : quand le serveur ouvre l'inscription sans code, « Enseigner »
-    // mene a l'identite ; sinon (fermee, illisible, lot absent), au champ du
-    // code : l'academie invite par courriel, et le code est la seule entree.
+    // Quand le serveur ouvre l'inscription sans code, « Enseigner » mene a
+    // l'identite ; sinon (fermee, illisible, lot absent), au champ du code :
+    // l'academie invite par courriel, et le code est la seule entree.
     final bool sansCodeOuvert =
         ref.watch(ouvertureInscriptionCandidatProvider).value?.ouverte ?? false;
     // Une lecture ratee par panne de reseau est relue au retour de la
@@ -155,8 +153,6 @@ class _UsageEtapeState extends ConsumerState<UsageEtape> {
         _apprendre = false;
         _porte = null;
       }),
-      // Admission, lot B : « pour moi » et « mon enfant » continuent dans le
-      // questionnaire (`/commencer`), qui revient ici une fois repondu.
       onAction: retenu == null
           ? null
           : () {
@@ -165,23 +161,18 @@ class _UsageEtapeState extends ConsumerState<UsageEtape> {
                   .reprendreDepuisCompte(retenu);
               context.go(Routes.commencer);
             },
-      // Le groupe partage (ADR-013), sans carte « Autre » : deux cartes
-      // exactement, a description (demande B-3 levee par COORD).
-      // Admission, lot B (directeur, 29/10/2026, apres une eleve adulte
-      // perdue le 28/10) : deux grands choix egaux, cote a cote, en haut,
-      // « Je m'inscris pour moi » et « J'inscris mon enfant ».
+      // Le groupe partage, sans carte « Autre » : deux cartes exactement, a
+      // description (demande B-3 levee par COORD).
       enfant: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // INSCRIPTION-FACEBOOK (directeur, 04/12/2026 ; R49 b ; revue du
-          // pilote, point 1) : une personne connectee arrive ici sans les
-          // reponses du questionnaire quand elle l'a rempli dans le
-          // navigateur d'une application (Facebook, Instagram). On le dit
-          // seulement apres « Apprendre », jamais sur les deux portes (le
-          // candidat, le comptable et l'associe y passent) ni avec un code
-          // d'invitation retenu ; le lien mene droit a « Qui va suivre les
-          // cours ? ». Pose sous les deux cartes, qui restent en haut
-          // (Admission, lot B, test inscription_choix_egaux).
+          // Une personne connectee arrive ici sans les reponses du
+          // questionnaire quand elle l'a rempli dans le navigateur d'une
+          // application (Facebook, Instagram). On le dit seulement apres «
+          // Apprendre », jamais sur les deux portes (le candidat, le comptable
+          // et l'associe y passent) ni avec un code d'invitation retenu ; le
+          // lien mene droit a « Qui va suivre les cours ? ». Pose sous les deux
+          // cartes, qui restent en haut.
           ChoiceCardGroup(
             key: const Key('inscription-usage'),
             autoriserSaisieLibre: false,
@@ -191,8 +182,8 @@ class _UsageEtapeState extends ConsumerState<UsageEtape> {
                 ? null
                 : ReponseChoix(valeurs: <String>{retenu.name}),
             options: <OptionChoix>[
-              // Lot E2 : chaque option s'explique, avec un exemple, et
-              // s'illustre en bento sur grand ecran.
+              // Chaque option s'explique, avec un exemple, et s'illustre en
+              // bento sur grand ecran.
               OptionChoix(
                 valeur: UsageInscription.moi.name,
                 libelle: t.inscription.usage.moiTitre,

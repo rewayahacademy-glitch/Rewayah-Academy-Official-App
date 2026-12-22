@@ -1,8 +1,9 @@
-// HORLOGE-ET-LIEU, correction I7 (13/11/2026) : les changements d'heure a venir,
-// par fuseau des familles et des enseignants (combien de personnes, quelle date,
-// quel decalage). Depuis que toutes les classes sont a l'heure de La Mecque,
+// Correction I7 : les changements d'heure a venir, par fuseau des familles et
+// des enseignants (combien de personnes, quelle date, quel decalage). Depuis
+// que toutes les classes sont a l'heure de La Mecque,
 // `transitions_fuseau_a_venir` (par classe) est vide : cet ecran lit les
-// fuseaux des PERSONNES. Quand il n'y en a pas, il le dit : jamais un ecran vide.
+// fuseaux des PERSONNES. Quand il n'y en a pas, il le dit : jamais un ecran
+// vide.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

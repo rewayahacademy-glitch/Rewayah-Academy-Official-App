@@ -1,6 +1,6 @@
-// SALLE-2-ENTRETIEN (07/11/2026) : sur le portail (`/attente`), l'en-tete de
-// la salle mene a « Faisons connaissance » quand l'entretien est a fixer ou
-// fixe, et seulement alors (jamais en pause, apres un refus, ni avant).
+// Sur le portail (`/attente`), l'en-tete de la salle mene a « Faisons
+// connaissance » quand l'entretien est a fixer ou fixe, et seulement alors
+// (jamais en pause, apres un refus, ni avant).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature.dart';

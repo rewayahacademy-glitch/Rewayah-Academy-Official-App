@@ -12,21 +12,20 @@ import 'port_layout_mushaf.dart';
 /// disponibles ne permettent pas une fidelite suffisante, l'agent doit STOP et
 /// documenter le manque. Il ne doit pas improviser une composition. »
 ///
-/// **Trois manques mesures, chacun suffisant** (chiffres dans
-/// `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_C.md`) :
+/// **Trois manques mesures, chacun suffisant** :
 ///
 /// 1. `verset.ligne` est NULL sur les 6236 versets. La colonne existe depuis
-///    `0007`, l'index `verset_page_idx (mushaf_id, page_numero, ligne)` la
-///    prevoit, et `0013` refuse de la remplir : le layout QPC v2 compte
-///    83 668 mots contre 77 881 pour Tanzil, et la migration ne veut pas
-///    deviner une correspondance sur un texte sacre.
+/// `0007`, l'index `verset_page_idx (mushaf_id, page_numero, ligne)` la
+/// prevoit, et `0013` refuse de la remplir : le layout QPC v2 compte 83 668
+/// mots contre 77 881 pour Tanzil, et la migration ne veut pas deviner une
+/// correspondance sur un texte sacre.
 /// 2. Aucune granularite sub-verset. Pas de table `mot`, pas de segment, et
-///    `verset.page_numero` designe la page ou le verset **commence** : un
-///    verset a cheval sur deux pages est attribue a une seule, donc on ne sait
-///    pas couper une page au bon mot.
+/// `verset.page_numero` designe la page ou le verset **commence** : un verset a
+/// cheval sur deux pages est attribue a une seule, donc on ne sait pas couper
+/// une page au bon mot.
 /// 3. Aucune police glyphe-par-page ni asset de coordonnees.
-///    `UthmanTahaNaskh-Regular.otf` est une police de texte courant : la
-///    largeur des lignes depend du moteur de texte, pas de l'edition.
+/// `UthmanTahaNaskh-Regular.otf` est une police de texte courant : la largeur
+/// des lignes depend du moteur de texte, pas de l'edition.
 ///
 /// Ce que cette implementation **ne fait pas**, et qui serait le piege : poser
 /// quinze lignes reglees et y repartir le texte au juge. Le resultat
@@ -52,8 +51,7 @@ class LayoutLignesIndisponible implements PortLayoutMushaf {
 /// **C'est le seul point a surcharger** : ni le moteur, ni l'ecran, ni les
 /// tests ne connaissent l'implementation. Derriere le drapeau `MUSHAF_15L`
 /// (`Env.mushaf15LActif`, actif en developpement et en galerie), la source est
-/// la mise en page de Medine en 15 lignes ([LayoutMadina15], lue par le
-/// moteur des livres depuis LIVRES-2) ; sinon, elle n'existe pas
+/// la mise en page de Medine en 15 lignes ; sinon, elle n'existe pas
 /// ([LayoutLignesIndisponible]) et la page dit sa composition approchee.
 final Provider<PortLayoutMushaf> portLayoutMushafProvider =
     Provider<PortLayoutMushaf>(

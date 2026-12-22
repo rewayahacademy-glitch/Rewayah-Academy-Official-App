@@ -48,8 +48,8 @@ extension PaireDeTonEtat on AppPalette {
   };
 
   /// Le point de 8 d'un ton (celui de [StatusPill]) : un seul calcul, repris
-  /// par les marques de la Dynamique chrono de la salle (DYNAMIQUE-CHRONO-1),
-  /// toujours accompagne d'un mot.
+  /// par les marques de la Dynamique chrono de la salle, toujours accompagne
+  /// d'un mot.
   BoxDecoration pastilleDe(TonEtat ton) => switch (ton) {
     TonEtat.neutre => pointsStatut.neutre.pastille(),
     TonEtat.accent => BoxDecoration(
@@ -64,14 +64,12 @@ extension PaireDeTonEtat on AppPalette {
 
 /// Un etat nomme : une pastille de couleur **et** un mot.
 ///
-/// **Jamais la couleur seule** (`docs/archive/2026-09-pre-remise-a-plat/design/01-systeme-visuel.md` section 8).
-/// Une pastille sans mot ne dit rien a qui ne distingue pas le vert du rouge,
-/// et rien du tout a un lecteur d'ecran.
+/// **Jamais la couleur seule**. Une pastille sans mot ne dit rien a qui ne
+/// distingue pas le vert du rouge, et rien du tout a un lecteur d'ecran.
 ///
 /// La pastille est le **seul** endroit du produit ou un aplat sature apparait
 /// sans etre l'action principale : elle mesure 8 points, c'est-a-dire trop peu
-/// pour peser dans la regle de la zone pleine unique
-/// (`01-systeme-visuel.md` section 3).
+/// pour peser dans la regle de la zone pleine unique.
 class StatusPill extends StatelessWidget {
   /// Cree une pilule d'etat.
   const StatusPill({
@@ -82,20 +80,18 @@ class StatusPill extends StatelessWidget {
     this.pointSeul = false,
   });
 
-  /// SYNCHRO-SESSION (13/11/2026) : quand la place manque (salle reduite au
-  /// telephone), la pilule se reduit a son point ; le libelle reste lu par
-  /// le lecteur d'ecran. Reserve aux composants du core
-  /// (`PastilleEtatSeance`).
+  /// Quand la place manque (salle reduite au telephone), la pilule se reduit a
+  /// son point ; le libelle reste lu par le lecteur d'ecran. Reserve aux
+  /// composants du core (`PastilleEtatSeance`).
   final bool pointSeul;
 
   /// Ce qui remplace le disque de statut, ou `null` pour le disque du ton.
   ///
-  /// Reserve aux composants partages du core : `PastilleEtatSeance` (point
-  /// qui pulse, icone d'annulation) et `BadgeNonLu` (icone de la pastille
-  /// d'attention, COM-F). Jamais pose depuis un ecran. Le marqueur prend la
-  /// place du disque : un point de [diametrePastille] ou une petite icone
-  /// (`AppSpacing.lg`, 16, au plus), sans changer la mise en page de la
-  /// pilule.
+  /// Reserve aux composants partages du core : `PastilleEtatSeance` (point qui
+  /// pulse, icone d'annulation) et `BadgeNonLu`. Jamais pose depuis un ecran.
+  /// Le marqueur prend la place du disque : un point de [diametrePastille] ou
+  /// une petite icone (`AppSpacing.lg`, 16, au plus), sans changer la mise en
+  /// page de la pilule.
   final Widget? marqueur;
 
   /// Le mot qui nomme l'etat. Court : deux mots au plus.
@@ -121,14 +117,14 @@ class StatusPill extends StatelessWidget {
           horizontal: pointSeul ? AppSpacing.sm : AppSpacing.md,
           vertical: AppSpacing.xs,
         ),
-        // `arrondiLg` et non `arrondiFull` (CPT-RC, revue CPT-R m8, ecarts
-        // E4 et E5) : sur une ligne, la pilule reste un demi-cercle a chaque
-        // bout (le rayon est ramene a la demi-hauteur, a texte x1 comme x2) ;
-        // quand un libelle long passe sur deux ou trois lignes, la forme
-        // devient un rectangle arrondi et le bord ne touche plus le texte.
+        // `arrondiLg` et non `arrondiFull` : sur une ligne, la pilule reste un
+        // demi-cercle a chaque bout (le rayon est ramene a la demi-hauteur, a
+        // texte x1 comme x2) ; quand un libelle long passe sur deux ou trois
+        // lignes, la forme devient un rectangle arrondi et le bord ne touche
+        // plus le texte.
         decoration: fond.decoration(borderRadius: AppRadius.arrondiLg),
-        // LISTES-1 : le neutre prend `surfaceSunken`, presque la couleur d'une
-        // ligne de tableau en sombre (38,37,52 sur 39,39,52) : la pastille y
+        // Le neutre prend `surfaceSunken`, presque la couleur d'une ligne de
+        // tableau en sombre (38,37,52 sur 39,39,52) : la pastille y
         // disparaissait. Un filet pose **par-dessus** (aucune taille ajoutee)
         // la detache, en clair comme en sombre.
         foregroundDecoration: ton == TonEtat.neutre
@@ -155,10 +151,9 @@ class StatusPill extends StatelessWidget {
                   child: DecoratedBox(decoration: pastille),
                 ),
             if (!pointSeul) Ecart.hSm,
-            // PASTILLE-COUPE-1 : le libelle passe a la ligne entre les mots,
-            // jamais dans un mot (« Remplacem / ent » a 200 %) ; un mot trop
-            // long pour la place reduit son echelle, jamais sous
-            // [echelleMinimaleLisible] (0,85).
+            // Le libelle passe a la ligne entre les mots, jamais dans un mot («
+            // Remplacem / ent » a 200 %) ; un mot trop long pour la place
+            // reduit son echelle, jamais sous [echelleMinimaleLisible] (0,85).
             if (!pointSeul)
               Flexible(
                 child: TexteSansCoupure(

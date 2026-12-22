@@ -1,13 +1,12 @@
-// V2-a (04/11/2026) : le port des entretiens de la direction (`ADM-21`, bloc
-// Entretien), sur les RPC de V1-a et V1-a-bis.
+// Le port des entretiens de la direction, sur les RPC de V1-a et V1-a-bis.
 //
 // Le serveur decide de tout : la portee de genre (le super-admin des deux
 // cotes), le personnel qu'on peut choisir, la regle des fondateurs, l'etat de
 // la candidature. Les refus nommes arrivent en [RefusEntretien] (propres a
 // l'entretien) ou en `RefusGeste` (ceux du moteur des candidatures : version
-// perimee, geste interdit depuis l'etat, cle reutilisee, reponse absente).
-// Un port absent (le provider vaut `null`) rend la capacite indisponible :
-// jamais une liste vide, jamais un entretien fictif.
+// perimee, geste interdit depuis l'etat, cle reutilisee, reponse absente). Un
+// port absent (le provider vaut `null`) rend la capacite indisponible : jamais
+// une liste vide, jamais un entretien fictif.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,7 +47,7 @@ abstract interface class PortEntretiensDirection {
 
   /// Deplace l'entretien planifie de [candidatureId] a [debut] pour
   /// [dureeMinutes] : l'ancien est annule, un nouveau naît aux memes
-  /// participants (BE-1j). [motif] ecrit, interne. Rend la candidature relue.
+  /// participants. [motif] ecrit, interne. Rend la candidature relue.
   Future<ResultatGeste> deplacer({
     required String candidatureId,
     required DateTime debut,

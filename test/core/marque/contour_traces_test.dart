@@ -1,6 +1,3 @@
-// Le symbole en contour (grand format decoratif, filigrane de la carte de
-// partage) : ses traces sont ceux des SVG du directeur, octet pour octet, a
-// jour, et peints dans leur sens d'origine, sans rotation ni miroir.
 
 import 'dart:io';
 import 'dart:typed_data';

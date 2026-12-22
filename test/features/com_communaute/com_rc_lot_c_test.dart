@@ -1,7 +1,3 @@
-// COM-RC, lot C (revue COM-R, R-07) : la Communaute emploie la recherche
-// partagee du core (`ChampRecherche`, `SurfaceRecherche`), avec « Effacer
-// la recherche » comme les Messages et Le Studio. Avant le lot C, son champ
-// n'avait pas d'« Effacer » et sa surface du telephone etait recomposee.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

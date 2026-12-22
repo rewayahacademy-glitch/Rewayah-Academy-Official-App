@@ -1,7 +1,7 @@
-// HORLOGE-ET-LIEU, partie B (13/11/2026, architecte) : la regle des trois cas.
-// A l'ecran : sans ville choisie, l'heure de l'appareil, dite ; avec une ville
-// choisie, l'heure de la ville ; si l'appareil et la ville divergent (voyage),
-// l'heure de l'appareil, dite, sans rien modifier au lieu enregistre.
+// Partie B : la regle des trois cas. A l'ecran : sans ville choisie, l'heure de
+// l'appareil, dite ; avec une ville choisie, l'heure de la ville ; si
+// l'appareil et la ville divergent (voyage), l'heure de l'appareil, dite, sans
+// rien modifier au lieu enregistre.
 //
 // Les attendus se calculent a partir du fuseau de la machine de test : le
 // resultat ne depend pas de l'endroit ou le test tourne.

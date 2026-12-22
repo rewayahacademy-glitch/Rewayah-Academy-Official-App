@@ -1,9 +1,8 @@
-// Captures de recette MA-CORAN-TETE-1 : l'en-tete du lecteur du Coran en Mode
-// Accessibilite (« Al-Faatiha . Page 1 sur 604 ») sur une ligne, en entier,
-// a texte x2 (390 et 320), clair et sombre ; plus 390 et 1440 a texte x1.
-// Corpus de reference des tests, rendu du Coran intouche.
+// Page 1 sur 604 ») sur une ligne, en entier, a texte x2 (390 et 320), clair et
+// sombre ; plus 390 et 1440 a texte x1. Corpus de reference des tests, rendu du
+// Coran intouche.
 //
-// Saute sans CAPTURE_DIR. Mode d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

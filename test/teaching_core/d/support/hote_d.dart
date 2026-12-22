@@ -13,8 +13,6 @@ import 'package:rewayah_academy/core/tc_outils/ancrage_annotation.dart';
 import 'package:rewayah_academy/core/tc_outils/port_dock_hote.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 
-/// L'hote minimal d'un widget du lot D.
-///
 /// Le theme est indispensable : `AppPalette.of` et `AppMetriques.of` lisent des
 /// extensions de theme, et un widget monte sans elles echoue avant d'avoir
 /// rendu quoi que ce soit. `TranslationProvider` l'est aussi des qu'une feuille

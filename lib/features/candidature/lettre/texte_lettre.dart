@@ -1,11 +1,10 @@
-// LETTRE-CANDIDATS (directeur, 20/11/2026) : le corps d'une partie de la
-// lettre aux candidats enseignants.
+// Le corps d'une partie de la lettre aux candidats enseignants.
 //
-// Le texte vient des traductions (`recrutement.lettre.parties.pN.corps`),
-// ecrit dans une forme simple que la direction relit sans outil : un
-// paragraphe par bloc, `### ` pour un sous-titre, `- ` pour une puce, `1. `
-// pour une etape, `|` pour le tableau de la paie, `**...**` pour le gras.
-// Ce fichier lit cette forme ; il n'ecrit aucun mot.
+// Le texte vient des traductions (`recrutement.lettre.parties.pN.corps`), ecrit
+// dans une forme simple que la direction relit sans outil : un paragraphe par
+// bloc, `### ` pour un sous-titre, `- ` pour une puce, `1. ` pour une etape,
+// `|` pour le tableau de la paie, `**...**` pour le gras. Ce fichier lit cette
+// forme ; il n'ecrit aucun mot.
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_palette.dart';

@@ -1,8 +1,7 @@
-// CHAMP-OBLIGATOIRE-2 (directeur, 08/11/2026 ; option (a) du pilote et du
-// garde-cap) : la marque des champs obligatoires reste visible sur le violet
-// de la marque comme sur le parchemin (WCAG 1.4.11 : 3:1 pour un element
-// graphique porteur de sens). Le point est peint avec le point d'alerte de la
-// palette du contexte, jamais une couleur en dur.
+// La marque des champs obligatoires reste visible sur le violet de la marque
+// comme sur le parchemin (WCAG 1.4.11 : 3:1 pour un element graphique porteur
+// de sens). Le point est peint avec le point d'alerte de la palette du
+// contexte, jamais une couleur en dur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

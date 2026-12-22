@@ -1,10 +1,9 @@
-// SALLE-ELEVE (directeur, 12/12/2026) : la salle vue par l'eleve et le
-// tuteur. Un test par point du lot.
+// La salle vue par l'eleve et le tuteur. Un test par point du lot.
 //
 // - 9, 13 : la zone du chrono ne s'etire pas sur toute la largeur d'un
-//   ordinateur ; au telephone, rien ne change ;
+// ordinateur ; au telephone, rien ne change ;
 // - 4, 10, 14 : l'alerte du tour de reciter porte « Ouvrir mon micro » et une
-//   seule impulsion, aucune sous « reduire les animations » ;
+// seule impulsion, aucune sous « reduire les animations » ;
 // - 7 : « Visite de controle possible. » disparait pendant la pause ;
 // - 6 : le trait neutre est une encre sombre, la meme dans les deux themes.
 

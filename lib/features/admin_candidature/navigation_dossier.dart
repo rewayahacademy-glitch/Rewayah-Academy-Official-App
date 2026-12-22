@@ -50,7 +50,6 @@ class NavigationFileDossier extends StatelessWidget {
     final r = t.recrutement.suivant;
     final String? precedent = voisins.precedent;
     final String? suivant = voisins.suivant;
-    // GESTES-RAISON (directeur, 16/11/2026, capture de production en arabe) :
     // « les fleches precedent et suivant sont trop rapprochees » : chacune sur
     // son bord de la carte de profil, le compteur au centre. La barre prend
     // toute la largeur de la carte (`etendue`) ; le miroir en arabe et la cible

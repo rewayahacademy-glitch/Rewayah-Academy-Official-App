@@ -1,6 +1,6 @@
-// POSTULER-ICI (16/11/2026) : la marque du candidat voyage dans l'adresse de
-// retour du lien de connexion, et la reprise la relit meme quand la memoire de
-// l'appareil est vide (lien ouvert dans un autre navigateur).
+// La marque du candidat voyage dans l'adresse de retour du lien de connexion,
+// et la reprise la relit meme quand la memoire de l'appareil est vide (lien
+// ouvert dans un autre navigateur).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/auth/adresse_retour.dart';

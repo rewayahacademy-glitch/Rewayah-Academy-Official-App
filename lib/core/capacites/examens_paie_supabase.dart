@@ -1,10 +1,9 @@
-// Adaptateur H13-EXAMEN (18/12/2026, migration 20261218600100) : les gestes
-// de l'examen de la paie d'un cours (`paie_contester`, `paie_retenir_cours`,
-// `paie_examen_decider`) et la lecture de ce que le serveur en rend (cle
-// `examen` des revenus de l'enseignant et du releve, cle `examens` d'une
-// seance de la file). Le serveur garde chaque geste (role, compte valide,
-// double verification de la direction, delai, plafond) ; rien n'est
-// recalcule ici.
+// Adaptateur H13-EXAMEN : les gestes de l'examen de la paie d'un cours
+// (`paie_contester`, `paie_retenir_cours`, `paie_examen_decider`) et la lecture
+// de ce que le serveur en rend (cle `examen` des revenus de l'enseignant et du
+// releve, cle `examens` d'une seance de la file). Le serveur garde chaque geste
+// (role, compte valide, double verification de la direction, delai, plafond) ;
+// rien n'est recalcule ici.
 
 import 'dart:convert';
 
@@ -122,7 +121,7 @@ class ExamensPaieSupabase implements PortExamensPaie {
     _ => RefusExamenPaie.montant,
   };
 
-  /// H16-CAISSE : ce qui manque, lu dans le detail JSON du refus
+  /// Ce qui manque, lu dans le detail JSON du refus
   /// (`{"manqueMineur": 60, "devise": "USD"}`) ; `null` s'il est illisible.
   static Montant? manqueDe(Object? details) {
     try {

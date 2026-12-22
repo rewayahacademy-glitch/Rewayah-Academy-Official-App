@@ -1,5 +1,5 @@
-// H1-SUITE E2 (18/12/2026) : les seances dont la paie attend la direction,
-// en tete de Finance > Paie des enseignants, et leurs trois gestes.
+// H1-SUITE E2 : les seances dont la paie attend la direction, en tete de
+// Finance > Paie des enseignants, et leurs trois gestes.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -82,8 +82,8 @@ SeancePaie _duree() => SeancePaie(
   montantDuree: _usd(199),
 );
 
-/// H16-CAISSE (18/12/2026) : une seance dont la paie est due mais que
-/// l'argent ne couvre pas ; rien n'est verse.
+/// Une seance dont la paie est due mais que l'argent ne couvre pas ; rien n'est
+/// verse.
 SeancePaie _fonds({int manque = 80, DecisionSeancePaie? decision}) =>
     SeancePaie(
       seanceId: 's7',
@@ -127,7 +127,7 @@ class _File implements PortReglagesPaie {
     this.apresReprise,
   }) : seances = seances ?? <SeancePaie>[_octobre(), _duree()];
 
-  /// H16-CAISSE : ce que le serveur rend apres « Reessayer la paie ».
+  /// Ce que le serveur rend apres « Reessayer la paie ».
   final SeancePaie Function(SeancePaie)? apresReprise;
 
   final bool peutDecider;
@@ -349,7 +349,7 @@ void main() {
         find.byKey(const ValueKey<String>('seance-paie-tarif-s1')),
       );
       expect(tarif.data, contains("Au tarif de paie en vigueur aujourd'hui"));
-      // La politique employee est nommee (Q13, 18/12/2026).
+      // La politique employee est nommee.
       expect(tarif.data, contains('v2.2.0'));
       expect(tarif.data, contains(formaterMontant(_usd(332))));
       expect(tarif.data, contains("Rien n'est appliqué sans votre décision"));

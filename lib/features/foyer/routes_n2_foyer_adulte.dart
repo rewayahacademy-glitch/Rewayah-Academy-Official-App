@@ -28,7 +28,6 @@ import 'invitation_envoyee.dart';
 import 'place_adulte.dart' show AProposForfaitFamillePage, InvitationEnvoyee;
 import 'role_foyer.dart';
 
-/// Les adresses du lot N2.
 abstract final class RoutesN2 {
   /// Ma classe de l'eleve adulte (E1).
   static const String eleveAdulteClasse = Routes.eleveAdulteClasse;
@@ -39,13 +38,12 @@ abstract final class RoutesN2 {
   /// Inviter un second adulte (FA1).
   static const String foyerInviter = '${Routes.tuteurFoyer}/inviter';
 
-  /// L'invitation envoyee qui attend sa reponse : renvoyer, annuler
-  /// (INVITATION-SECOND-ADULTE, 07/11/2026).
+  /// L'invitation envoyee qui attend sa reponse : renvoyer, annuler.
   static const String foyerInvitationEnvoyee =
       '${Routes.tuteurFoyer}/invitation-envoyee';
 
-  /// « A propos du forfait famille » (E6) : une page du routeur, plus une
-  /// page poussee a la main (TRANSITIONS, 11/11/2026).
+  /// « A propos du forfait famille » (E6) : une page du routeur, plus une page
+  /// poussee a la main.
   static const String foyerAProposForfait =
       '${Routes.tuteurFoyer}/a-propos-forfait';
 
@@ -57,7 +55,7 @@ abstract final class RoutesN2 {
       '${Routes.tuteurFoyer}/reprise/titulaire';
 }
 
-/// E1 : Ma classe, dans la branche Apprendre.
+/// Ma classe, dans la branche Apprendre.
 List<GoRoute> routesN2Apprendre() => <GoRoute>[
   GoRouteSure(
     path: RoutesN2.eleveAdulteClasse,
@@ -78,7 +76,7 @@ List<GoRoute> routesN2Foyer() => <GoRoute>[
       void foyer() => GoRouter.of(contexte).go(Routes.tuteurFoyer);
       return InvitationRecuePage(
         onRetour: () => retourBureau(contexte, repli: Routes.tuteurFoyer),
-        // Le bouton mene au Foyer et le dit (MON-ESPACE-ADULTE-SUPPR).
+        // Le bouton mene au Foyer et le dit.
         libelleSuite: t.parcours.retourFoyer,
         onSuite: (EtatInvitationRecue _) => foyer(),
         onRetourApresReponse: (EtatInvitationRecue _) => foyer(),

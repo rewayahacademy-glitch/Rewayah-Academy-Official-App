@@ -1,6 +1,5 @@
-// Les lectures de l'espace de rapprochement et des remboursements (spec §25,
-// §26, §48 ; CPT-BR-14, 15, 17). Les filtres comptent des lignes, jamais un
-// montant (FI6).
+// Les lectures de l'espace de rapprochement et des remboursements. Les filtres
+// comptent des lignes, jamais un montant (FI6).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
@@ -31,7 +30,7 @@ propositionRapprochementProvider =
       dependencies: <ProviderOrFamily>[portRapprochementProvider],
     );
 
-/// Le journal d'un element du rapprochement (§48, CPT-BR-17).
+/// Le journal d'un element du rapprochement.
 final FutureProviderFamily<List<EntreeJournal>, String>
 journalRapprochementProvider =
     FutureProvider.family<List<EntreeJournal>, String>(
@@ -40,7 +39,7 @@ journalRapprochementProvider =
       dependencies: <ProviderOrFamily>[portRapprochementProvider],
     );
 
-/// Les remboursements et avoirs (§26, CPT-BR-15).
+/// Les remboursements et avoirs.
 final FutureProvider<List<Remboursement>> remboursementsProvider =
     FutureProvider<List<Remboursement>>(
       (Ref ref) => ref
@@ -50,7 +49,7 @@ final FutureProvider<List<Remboursement>> remboursementsProvider =
       dependencies: <ProviderOrFamily>[portEncaissementsProvider],
     );
 
-/// Le libelle d'une nature d'element (§25).
+/// Le libelle d'une nature d'element.
 String libelleNatureRapprochement(NatureElementRapprochement n) {
   final r = t.comptable.encaissements.rap;
   return switch (n) {

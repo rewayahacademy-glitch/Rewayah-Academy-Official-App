@@ -97,10 +97,9 @@ void main() {
       final http.Request r = trace.requetes.single;
       expect(r.method, 'GET');
       expect(r.url.path, '/rest/v1/offres_horaires');
-      // Colonnes accordees a `authenticated` par `0049` : rien d'autre (PR
-      // #789, reprise par HORAIRES-MINUTES). `minute_locale` (accordee par
-      // `20261210209000`) n'est pas demandee : la liste ne depend pas de la
-      // migration.
+      // Colonnes accordees a `authenticated` par `0049` : rien d'autre.
+      // `minute_locale` (accordee par `20261210209000`) n'est pas demandee : la
+      // liste ne depend pas de la migration.
       const Set<String> accordees = <String>{
         'id',
         'type_public',
@@ -174,7 +173,6 @@ void main() {
     },
   );
 
-  // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 »).
   test(
     'creer a la minute : p_minute_locale et p_duree_minutes toujours envoyes',
     () async {

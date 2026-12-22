@@ -1,8 +1,8 @@
-// LP-2 : le port de la liste des enseignants (`lister_enseignants`, LP-1).
+// Le port de la liste des enseignants.
 //
 // Absent avant le branchement serveur : sans port, la lecture est une capacite
-// indisponible. Aucune retentative automatique : chaque lecture est
-// journalisee au serveur, un echec se relit par « Reessayer ».
+// indisponible. Aucune retentative automatique : chaque lecture est journalisee
+// au serveur, un echec se relit par « Reessayer ».
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,11 +26,11 @@ abstract interface class PortEnseignants {
   });
 }
 
-/// PERSONNES-UNE-PAGE (d) : les voisins d'un enseignant dans la liste
-/// (`voisins_enseignant`, migration 20261130969000), aux memes filtres et au
-/// meme tri que [PortEnseignants.lister]. Une interface a part : un port qui
-/// ne la porte pas (avant le branchement, ou dans un test) n'affiche
-/// simplement ni rang ni suivant.
+/// Les voisins d'un enseignant dans la liste (`voisins_enseignant`, migration
+/// 20261130969000), aux memes filtres et au meme tri que
+/// [PortEnseignants.lister]. Une interface a part : un port qui ne la porte pas
+/// (avant le branchement, ou dans un test) n'affiche simplement ni rang ni
+/// suivant.
 abstract interface class PortVoisinsEnseignant {
   /// Le precedent, le suivant, le rang et le total de [reference] (`CAND-…`).
   Future<VoisinsCandidature> voisins(

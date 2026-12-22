@@ -1,13 +1,9 @@
-// Contractuels et obligations (FIN-CPT-W06 ; spec §22, §23, §34). **Propriete
-// de la voie CPT-CTR** (`20_comptable/02_DECOUPAGE.md`) : elle ecrit dans
-// `lib/features/comptable/contractuels/**` seulement.
-//
 // Quatre zones (Obligations, A approuver, A payer, Historique) ; le montant
 // manuel n'existe qu'a la creation, fige apres approbation ; « Nouvelle
-// obligation » seulement quand la source rend la capacite `creerObligation` ;
-// « Payer » ouvre le W03 de l'obligation payable, aucun composant de paiement
-// ici (DR-12). Un contractuel est un beneficiaire externe, jamais un role
-// (DR-16). Lit `portObligationsContractuelsProvider` (CPT-BR-08).
+// obligation » seulement quand la source rend la capacite `creerObligation` ; «
+// Payer » ouvre le W03 de l'obligation payable, aucun composant de paiement
+// ici. Un contractuel est un beneficiaire externe, jamais un role. Lit
+// `portObligationsContractuelsProvider`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -215,7 +211,7 @@ String _libelleOnglet(OngletContractuels o) {
   };
 }
 
-/// Le mot du type d'une obligation (§22.1).
+/// Le mot du type d'une obligation.
 String libelleTypeObligation(TypeObligationContractuel type) {
   final c = t.comptable.contractuels;
   return switch (type) {
@@ -390,7 +386,7 @@ class _Tableau extends StatelessWidget {
               c.echeanceLe(date: dateComptable(o.echeance)),
         ),
         // Un montant ne se dit jamais en texte : il passe par
-        // `MontantSensible`, masque par defaut (R-FIN-01).
+        // `MontantSensible`, masque par defaut.
         ColonneDonnees<ObligationContractuel>(
           titre: c.colonneMontant,
           role: RoleColonne.aPart,
@@ -420,8 +416,8 @@ class _Tableau extends StatelessWidget {
           rendreMemeSiTexteVide: true,
           rendu: (BuildContext contexte, ObligationContractuel o) {
             final String? payable = o.obligationPayableId;
-            // « Payer » n'existe que si la source le permet et que
-            // l'obligation payable existe : il ouvre W03 (DR-12).
+            // « Payer » n'existe que si la source le permet et que l'obligation
+            // payable existe : il ouvre W03.
             if (o.etat != EtatObligationContractuel.approuvee ||
                 !o.permissions.permet(ActionFinance.payer) ||
                 payable == null) {

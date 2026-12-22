@@ -5,14 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../journal_sorties/port_journal_sorties.dart';
 import '../theme/app_delais.dart';
 
-/// HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le temps laisse a l'eleve
-/// hors de l'application avant qu'il sorte de la salle.
+/// Le temps laisse a l'eleve hors de l'application avant qu'il sorte de la
+/// salle.
 ///
 /// **Un seul endroit le lit** ([GardeHorsApplication], par le controleur de
-/// session). HORS-SALLE-2 (meme soir : « le delai doit etre reglable par la
-/// direction ») : le reglage du serveur (`salle.sorties.delai_secondes`, lu
-/// dans `regles_academie()`) quand il existe, [AppDelais.horsApplicationEleve]
-/// sinon (serveur d'avant le lot, lecture en cours ou en echec).
+/// session). Le reglage du serveur (`salle.sorties.delai_secondes`, lu dans
+/// `regles_academie()`) quand il existe, [AppDelais.horsApplicationEleve] sinon
+/// (serveur d'avant le lot, lecture en cours ou en echec).
 final Provider<Duration> delaiHorsApplicationProvider = Provider<Duration>((
   Ref ref,
 ) {
@@ -21,10 +20,9 @@ final Provider<Duration> delaiHorsApplicationProvider = Provider<Duration>((
       AppDelais.horsApplicationEleve;
 });
 
-/// HORS-SALLE-1 : la porte d'une exception future. Un geste « Je m'absente un
-/// instant » (autre lot, non construit) suspendra la sortie de l'eleve
-/// pendant un retrait annonce. **Dans ce lot, toujours faux** : aucune
-/// interface ne le pose.
+/// La porte d'une exception future. Un geste « Je m'absente un instant » (autre
+/// lot, non construit) suspendra la sortie de l'eleve pendant un retrait
+/// annonce. **Dans ce lot, toujours faux** : aucune interface ne le pose.
 final Provider<bool> coupureSuspendueProvider = Provider<bool>(
   (Ref ref) => false,
 );
@@ -37,10 +35,8 @@ enum RegleHorsApplication {
   /// Sortie de la salle apres le delai (l'eleve).
   sortieApresDelai,
 
-  /// GUIDE-PRIME (11/12/2026, guide de l'enseignant, partie 10 : « si vous
-  /// quittez la salle plus de 30 secondes pendant votre cours, l'application
-  /// vous en sort et previent la direction ») : qui conduit un cours sort de
-  /// la salle apres le delai, et la direction est prevenue.
+  /// Qui conduit un cours sort de la salle apres le delai, et la direction est
+  /// prevenue.
   sortieEnseignant,
 
   /// Pas concerne : aucun appel tenu, ou un observateur (tuteur, controleur).
@@ -92,31 +88,30 @@ RegleHorsApplication regleHorsApplication({
   return RegleHorsApplication.sortieApresDelai;
 }
 
-/// HORS-SALLE-1 : ce qui se passe quand la page est cachee pendant un appel
-/// tenu (autre application, autre onglet, ecran verrouille).
+/// Ce qui se passe quand la page est cachee pendant un appel tenu (autre
+/// application, autre onglet, ecran verrouille).
 ///
-/// Testable sans widget : l'horloge, la minuterie, la regle et les effets
-/// sont injectes. Branchee sur `ControleurSessionPersistante`, qui lui dit
-/// quand la page est cachee et quand elle revient.
+/// Testable sans widget : l'horloge, la minuterie, la regle et les effets sont
+/// injectes. Branchee sur `ControleurSessionPersistante`, qui lui dit quand la
+/// page est cachee et quand elle revient.
 ///
-/// - L'eleve ([RegleHorsApplication.sortieApresDelai]) : [delai] sans
-///   coupure ; passe ce delai, [sortir] (le meme chemin que « Quitter » :
-///   annonce, puis deconnexion). Un navigateur peut geler les minuteries
-///   d'une page cachee : au retour, la duree reellement passee cachee est
-///   relue sur l'horloge et la meme regle s'applique.
-/// - Qui mene un entretien ([RegleHorsApplication.jamaisCoupe]) : jamais
-///   coupe ; deux traces sans identite ([signaler]) disent ce que le
-///   telephone a fait de l'appel pendant l'absence.
-/// - L'enseignant d'un cours ([RegleHorsApplication.sortieEnseignant],
-///   GUIDE-PRIME) : comme l'eleve, [delai] puis [sortir] ; ensuite
-///   [signalerDirection] recoit la duree de l'absence (le serveur previent la
-///   direction).
+/// - L'eleve ([RegleHorsApplication.sortieApresDelai]) : [delai] sans coupure ;
+/// passe ce delai, [sortir] (le meme chemin que « Quitter » : annonce, puis
+/// deconnexion). Un navigateur peut geler les minuteries d'une page cachee : au
+/// retour, la duree reellement passee cachee est relue sur l'horloge et la meme
+/// regle s'applique.
+/// - Qui mene un entretien ([RegleHorsApplication.jamaisCoupe]) : jamais coupe
+/// ; deux traces sans identite ([signaler]) disent ce que le telephone a fait
+/// de l'appel pendant l'absence.
+/// - L'enseignant d'un cours : comme l'eleve, [delai] puis [sortir] ; ensuite
+/// [signalerDirection] recoit la duree de l'absence (le serveur previent la
+/// direction).
 /// - [coupureSuspendue] vrai : aucune sortie (porte d'un geste futur).
-/// - HORS-SALLE-2 : au retour de l'eleve, qu'il soit sorti de la salle ou non,
-///   [noter] recoit la duree mesuree par l'horloge et le drapeau de la sortie
-///   de la salle (le journal des sorties, que le serveur n'ecrit qu'avec un
-///   accord). Rien pour qui modere, rien pour un observateur. Si l'eleve ne
-///   revient pas (page tuee), rien n'est note : limite connue.
+/// Au retour de l'eleve, qu'il soit sorti de la salle ou non, [noter] recoit la
+/// duree mesuree par l'horloge et le drapeau de la sortie de la salle (le
+/// journal des sorties, que le serveur n'ecrit qu'avec un accord). Rien pour
+/// qui modere, rien pour un observateur. Si l'eleve ne revient pas (page tuee),
+/// rien n'est note : limite connue.
 class GardeHorsApplication {
   /// Cree la garde.
   GardeHorsApplication({
@@ -159,13 +154,12 @@ class GardeHorsApplication {
   /// Le son recu est-il bloque par le navigateur ?
   final bool Function() sonBloque;
 
-  /// HORS-SALLE-2 : une absence de l'eleve, au retour (duree mesuree par
-  /// l'horloge, et vrai quand elle l'a fait sortir de la salle).
+  /// Une absence de l'eleve, au retour (duree mesuree par l'horloge, et vrai
+  /// quand elle l'a fait sortir de la salle).
   final void Function(Duration absence, bool sortieSalle) noter;
 
-  /// GUIDE-PRIME : l'enseignant d'un cours vient d'etre sorti de la salle
-  /// apres le delai ; la duree de son absence part au serveur, qui previent
-  /// la direction.
+  /// L'enseignant d'un cours vient d'etre sorti de la salle apres le delai ; la
+  /// duree de son absence part au serveur, qui previent la direction.
   final void Function(Duration absence) signalerDirection;
 
   final DateTime Function() _maintenant;
@@ -224,8 +218,8 @@ class GardeHorsApplication {
     }
     final bool sortie = _sortieFaite;
     _sortieFaite = false;
-    // HORS-SALLE-2 : seulement pour l'eleve (la regle du depart), jamais pour
-    // qui modere ni pour un observateur.
+    // Seulement pour l'eleve (la regle du depart), jamais pour qui modere ni
+    // pour un observateur.
     if (_regleAuDepart == RegleHorsApplication.sortieApresDelai) {
       noter(absence, sortie);
     }

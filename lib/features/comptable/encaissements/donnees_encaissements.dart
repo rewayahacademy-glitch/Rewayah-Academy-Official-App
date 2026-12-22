@@ -16,13 +16,12 @@ import '../../../core/comptable/modeles_comptable.dart';
 import '../../../core/comptable/statuts_comptable.dart';
 import '../../../core/i18n/strings.g.dart';
 
-/// Les filtres de la liste des encaissements (spec §33), dans l'ordre
-/// d'affichage.
+/// Les filtres de la liste des encaissements, dans l'ordre d'affichage.
 enum FiltreListeEncaissements {
   /// Tous.
   tous(null, <EtatEncaissement>{}),
 
-  /// Confirmes par le prestataire (§24.3), rapproches ou non.
+  /// Confirmes par le prestataire, rapproches ou non.
   confirmes('confirmes', <EtatEncaissement>{
     EtatEncaissement.confirme,
     EtatEncaissement.aRapprocher,
@@ -114,7 +113,7 @@ final FutureProviderFamily<Encaissement, String> detailEncaissementProvider =
       dependencies: <ProviderOrFamily>[portEncaissementsProvider],
     );
 
-/// Le journal d'un encaissement ou d'un remboursement (§48, CPT-BR-17).
+/// Le journal d'un encaissement ou d'un remboursement.
 final FutureProviderFamily<List<EntreeJournal>, String>
 journalEncaissementProvider =
     FutureProvider.family<List<EntreeJournal>, String>(

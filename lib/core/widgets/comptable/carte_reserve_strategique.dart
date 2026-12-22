@@ -13,25 +13,18 @@ import '../pastilles_comptable.dart';
 import 'ligne_activite.dart' show dateComptable;
 import 'pourcentage_sensible.dart';
 
-/// La Reserve strategique en lecture (`StrategicReserveCard`, spec §9 ;
-/// CPT-F) : **le titre est toujours « Reserve strategique »** (§9.1,
-/// R-FIN-05), l'objectif est redige selon le mode (montant fixe : « Objectif :
-/// montant fixe » et le montant ; couverture : « Objectif actuel : N mois de
-/// charges essentielles », R-FIN-06, 07), puis la seule jauge de la vague
-/// (progression du theme, DR-09) avec son pourcentage ecrit, le montant
-/// actuel, le manque, les dates d'allocation et le statut en pastille. Le
-/// pourcentage et la jauge se masquent avec les montants (Q-9, CPT-DIR-2).
+/// La Reserve strategique en lecture : **le titre est toujours « Reserve
+/// strategique »**, l'objectif est redige selon le mode, puis la seule jauge de
+/// la vague avec son pourcentage ecrit, le montant actuel, le manque, les dates
+/// d'allocation et le statut en pastille. Le pourcentage et la jauge se
+/// masquent avec les montants.
 ///
-/// Aucune plage commerciale codee : 10 USD et 1 000 000 USD rendent pareil
-/// (R-FIN-08, 09). Tous les montants sont masquables.
-///
-/// Posee par CPT-F pour W01 (zone 2) et W04 ; **propriete de CPT-TRES-1
-/// ensuite** (`20_comptable/02_DECOUPAGE.md`), CPT-JOUR l'importe seulement.
+/// Aucune plage commerciale codee : 10 USD et 1 000 000 USD rendent pareil.
+/// Tous les montants sont masquables.
 class CarteReserveStrategique extends StatelessWidget {
   /// Cree la carte.
   const CarteReserveStrategique(this.indicateurs, {super.key, this.onOuvrir});
 
-  /// Les indicateurs §9.7, rendus par la source.
   final IndicateursReserve indicateurs;
 
   /// Ouvre la Tresorerie (W04) depuis Aujourd'hui ; nul en W04 meme.
@@ -104,8 +97,8 @@ class CarteReserveStrategique extends StatelessWidget {
               ],
             ),
           Ecart.vMd,
-          // Q-9 = a : le pourcentage atteint et sa jauge se masquent avec
-          // les montants (CPT-DIR-2).
+          // Q-9 = a : le pourcentage atteint et sa jauge se masquent avec les
+          // montants.
           JaugeSensible(
             fraction: fraction,
             libelle: c.atteint(pourcent: i.atteintPourMille ~/ 10),

@@ -34,9 +34,7 @@ import 'interludes_onboarding.dart';
 import 'onboarding_donnees.dart';
 import 'questionnaire_inscription.dart';
 
-/// `/commencer` : le questionnaire avant le compte, guide par Praxis
-/// (ONBOARDING-PRAXIS, directeur, 22/11/2026 ; maquette validee
-/// `docs/current/maquettes/onboarding-praxis/prototype.html`).
+/// `/commencer` : le questionnaire avant le compte, guide par Praxis.
 ///
 /// L'ecran courant se lit dans l'adresse (`?etape=age-0`) : le retour du
 /// navigateur et un rechargement le gardent. Un ecran ouvert trop tot renvoie
@@ -215,7 +213,7 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
   @override
   void initState() {
     super.initState();
-    // INSCRIPTION-MESURE : cet ecran du questionnaire est vu (son nom seul).
+    // Cet ecran du questionnaire est vu (son nom seul).
     ref
         .read(portEntonnoirProvider)
         .noter(EtapesEntonnoir.questionnaire(widget.etape.sorte.name));
@@ -306,8 +304,8 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
     };
   }
 
-  /// « Continuer » n'est jamais grise (BOUTONS-GRISES-1) : sans reponse, il le
-  /// dit sous la question.
+  /// « Continuer » n'est jamais grise : sans reponse, il le dit sous la
+  /// question.
   void _continuer({required bool pret, VoidCallback? avant}) {
     if (!pret) {
       setState(() => _tente = true);
@@ -428,8 +426,8 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
       titre: titre,
       sousTitre: sousTitre,
       corps: <Widget>[
-        // ONBOARDING-BOUCLE (14/11/2026) : la session est arrivee ici sans
-        // les reponses (autre navigateur) : on le dit.
+        // La session est arrivee ici sans les reponses (autre navigateur) : on
+        // le dit.
         if (ref.watch(reponsesResteesAilleursProvider) &&
             !_q.complet &&
             widget.etape.sorte == SorteEtape.accueil) ...<Widget>[
@@ -515,10 +513,10 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
           sousTitre: o.enseigner.sous,
           corps: const <Widget>[],
           action: _bouton(o.enseigner.commencer, () {
-            // POSTULER-ICI : la candidature sans invitation (CAND-04), par le
-            // chemin existant du lien direct du candidat (`candidature=1`) :
-            // la creation du compte, puis l'ecran de la candidature. Aucune
-            // demande d'eleve n'est creee.
+            // La candidature sans invitation, par le chemin existant du lien
+            // direct du candidat (`candidature=1`) : la creation du compte,
+            // puis l'ecran de la candidature. Aucune demande d'eleve n'est
+            // creee.
             retenirInvitationEnCours(candidature: true);
             context.go(
               Uri(
@@ -1016,8 +1014,7 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
           ref,
           _q,
           _ecran,
-          // Sans fuseau, la demande ne part pas : jamais une valeur par
-          // defaut (directeur, 22/11/2026).
+          // Sans fuseau, la demande ne part pas : jamais une valeur par defaut.
           () => _continuer(
             pret: ref.read(questionnaireInscriptionProvider).fuseau != null,
           ),
@@ -1061,15 +1058,13 @@ const String codeEtapeAcces = 'acces';
 const String parametreInvitation = 'invitation';
 
 /// Le parametre de la connexion qui porte l'invitation d'un second adulte a
-/// rejoindre un foyer (INVITATION-SECOND-ADULTE, 07/11/2026).
+/// rejoindre un foyer.
 const String parametreFoyer = 'foyer';
 
-/// Ou mene la creation d'un compte (`/connexion?mode=creer`) : au
-/// questionnaire tant qu'il n'est pas repondu, sauf avec un code
-/// d'invitation ([parametreInvitation]), pour le candidat enseignant
-/// ([parametreCandidature], CAND-04, et la branche « Enseigner » de
-/// l'onboarding) ou pour l'adulte invite a rejoindre un foyer
-/// ([parametreFoyer]). Fonction pure.
+/// Ou mene la creation d'un compte (`/connexion?mode=creer`) : au questionnaire
+/// tant qu'il n'est pas repondu, sauf avec un code d'invitation
+/// ([parametreInvitation]), pour le candidat enseignant ou pour l'adulte invite
+/// a rejoindre un foyer ([parametreFoyer]). Fonction pure.
 String? redirectionCreationCompte(
   Uri adresse, {
   required bool questionnaireComplet,

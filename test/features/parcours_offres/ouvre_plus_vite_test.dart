@@ -1,8 +1,6 @@
-// VT-DEMANDE-RANG (03/12/2026) : la carte d'une place qui porte deja des
-// demandes vivantes dit « Ce creneau ouvre plus vite », jamais un nombre de
-// familles (R11). Le serveur le dit (`ouvre_plus_vite`, un booleen) ; la carte
-// ne calcule rien. Directeur, 01/12/2026 : « est-ce que le creneau signale que
-// "ce creneau ouvre plus vite" pour inciter a completer ? »
+// La carte d'une place qui porte deja des demandes vivantes dit « Ce creneau
+// ouvre plus vite », jamais un nombre de familles (R11). Le serveur le dit
+// (`ouvre_plus_vite`, un booleen) ; la carte ne calcule rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,20 +1,17 @@
-// COM-MSG-2 (K-07) : les entrees reelles des Messages metier de
-// l'Administration, TAPEES depuis la vraie coquille admin et la vraie
-// application (demonstration admin, aucun serveur) :
+// Les entrees reelles des Messages metier de l'Administration, TAPEES depuis la
+// vraie coquille admin et la vraie application (demonstration admin, aucun
+// serveur) :
 //
 // - l'onglet Messages de l'Administration des communications
-//   (`/admin/operations/communications/messages`), atteint par la ligne
-//   « Communications » du tableau de bord puis l'onglet ; on y lit les fils
-//   du controleur sur sa mission (paire Controleur / Administration) ;
-// - « Ecrire a ... » dans le detail d'un dossier (Personnes, puis la ligne
-//   du dossier).
+// (`/admin/operations/communications/messages`), atteint par la ligne «
+// Communications » du tableau de bord puis l'onglet ; on y lit les fils du
+// controleur sur sa mission (paire Controleur / Administration) ;
+// - « Ecrire a ... » dans le detail d'un dossier (Personnes, puis la ligne du
+// dossier).
 //
 // Operations reste le domaine allume : aucun neuvieme domaine (Q4).
 //
-// Depuis COM-FUS, le routeur monte `MessagesAdminPage` sur la route de
-// l'onglet et sur `/:filId` : les tests K-07 parcourent la vraie coquille
-// jusqu'au fil. La page est aussi prouvee montee seule, sur les memes
-// adresses.
+// La page est aussi prouvee montee seule, sur les memes adresses.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -148,9 +145,8 @@ Future<void> _ouvrirOngletMessages(WidgetTester tester) async {
   final Finder ligne = find.byKey(
     const ValueKey<String>('tableau-communications'),
   );
-  // NAV-SOUS-LIENS (14/11/2026) : sur ordinateur, l'Accueil n'a plus ses
-  // cartes outils ; Communications est un sous-lien d'Operations dans le
-  // panneau.
+  // Sur ordinateur, l'Accueil n'a plus ses cartes outils ; Communications est
+  // un sous-lien d'Operations dans le panneau.
   final Finder barre = find.byKey(AdminShell.barreLateraleKey);
   if (ligne.evaluate().isEmpty && barre.evaluate().isNotEmpty) {
     await tester.tap(
@@ -182,12 +178,11 @@ Future<void> _ouvrirOngletMessages(WidgetTester tester) async {
     await tester.tap(ligne);
     await _stabiliser(tester);
   }
-  // Sur telephone, la sous-navigation est un menu (ONGLETS-1) : il s'ouvre
-  // sur la section courante.
+  // Sur telephone, la sous-navigation est un menu : il s'ouvre sur la section
+  // courante.
   final Finder onglet = find.text(t.com.socle.navigation.ongletMessages);
   if (onglet.evaluate().isEmpty) {
-    // Le menu de la sous-navigation, pas le titre de la page (qui peut se
-    // replier sur le nom de l'onglet, revue COM-R R-15).
+    // Le menu de la sous-navigation, pas le titre de la page.
     await tester.tap(
       find
           .descendant(
@@ -241,7 +236,6 @@ void main() {
       expect(_chemin(routeur), Routes.adminCommunicationsMessages);
       expect(find.byType(SousNavigationDomaine), findsOneWidget);
       expect(find.byType(AdminShell), findsOneWidget);
-      // COM-FUS : la page de COM-MSG-2, plus l'ecran provisoire du socle.
       expect(find.byType(MessagesAdminPage), findsOneWidget);
       expect(find.byType(AdministrationCommunicationsPage), findsNothing);
       expect(tester.takeException(), isNull);
@@ -348,7 +342,7 @@ void main() {
         await _stabiliser(tester);
         expect(_chemin(routeur), Routes.adminFilPour('fil-dossier-omar'));
         expect(find.byType(AdminShell), findsOneWidget);
-        // L'onglet Messages, sur le fil du dossier (COM-FUS).
+        // L'onglet Messages, sur le fil du dossier.
         expect(
           tester
               .widget<MessagesAdminPage>(find.byType(MessagesAdminPage))
@@ -428,7 +422,7 @@ void main() {
 }
 
 /// [MessagesAdminPage] montee seule, sur les adresses de l'onglet (liste et
-/// fil), hors de la coquille (le routeur la monte depuis COM-FUS).
+/// fil), hors de la coquille.
 Future<GoRouter> _monterPage(
   WidgetTester tester, {
   Size taille = const Size(1440, 900),

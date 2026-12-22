@@ -1,7 +1,6 @@
-// NON-BRANCHE-LIVRAISON 1 (08/11/2026) : les observations du cahier
-// (points a renforcer, pret pour le petit bilan), lues par
-// `observations_classe` et montrees dans la fiche de l'eleve. Avant ce lot,
-// aucun ecran ne les lisait : chaque test ci-dessous est ROUGE sans le
+// Les observations du cahier (points a renforcer, pret pour le petit bilan),
+// lues par `observations_classe` et montrees dans la fiche de l'eleve. Avant ce
+// lot, aucun ecran ne les lisait : chaque test ci-dessous est ROUGE sans le
 // branchement.
 
 import 'dart:io';

@@ -152,10 +152,8 @@ enum EtatIntention {
 
 /// Une langue d'enseignement, telle que le serveur la publie.
 ///
-/// **La langue du cours n'est pas la langue de l'interface.** ADR-015 a retire
-/// le poular des locales de l'application, et cette decision tient. Le poular
-/// est ici une langue d'ENSEIGNEMENT : une famille peut lire l'application en
-/// francais et suivre son cours en poular (ADR-029).
+/// Le poular est ici une langue d'ENSEIGNEMENT : une famille peut lire
+/// l'application en francais et suivre son cours en poular.
 @immutable
 class LangueCours {
   /// Cree une langue.

@@ -1,24 +1,21 @@
-// FLUIDITE-2 (directeur, 03/12/2026, video de son telephone Android) : la
-// feuille du bas sautait de hauteur sans animation quand un resultat de
+// La feuille du bas sautait de hauteur sans animation quand un resultat de
 // recherche changeait, et quand le clavier s'ouvrait ou se fermait ; la
 // recherche partait avec la liste quand on la faisait defiler.
 //
 // Ce que ces tests prouvent, sur le composant central `AppBottomSheet` :
-// 1. une feuille `hauteurPleine` garde la meme hauteur apres une recherche
-//    sans resultat (et apres « Effacer ») ;
+// 1. une feuille `hauteurPleine` garde la meme hauteur apres une recherche sans
+// resultat (et apres « Effacer ») ;
 // 2. son en-tete fixe (la recherche) reste visible quand la liste defile ;
-// 3. quand le clavier s'ouvre d'un coup (300 px en une image, cas de la
-//    PWA), aucune image ne fait bouger le bord de la feuille de plus de
-//    120 px ;
+// 3. quand le clavier s'ouvre d'un coup (300 px en une image, cas de la PWA),
+// aucune image ne fait bouger le bord de la feuille de plus de 120 px ;
 // 4. une feuille a la hauteur de son contenu descend en douceur quand elle
-//    raccourcit, et prend tout de suite sa hauteur quand elle grandit (rien
-//    n'est jamais rogne, tout ce qui est peint se touche) ;
+// raccourcit, et prend tout de suite sa hauteur quand elle grandit (rien n'est
+// jamais rogne, tout ce qui est peint se touche) ;
 // 5. en mouvement reduit, rien ne s'anime (comme tout `lib/core`).
 //
-// Les tests « temoin » rejouent le meme scenario avec le code de CETTE
-// branche, en mouvement reduit et sans `hauteurPleine` ni en-tete fixe : ils
-// montrent ce que ces reglages evitent. Ils ne rendent PAS le code de `main`
-// (revue finale de #821 : l'ancien libelle « rendu de main » etait faux). Les
+// Les tests « temoin » rejouent le meme scenario avec le code de CETTE branche,
+// en mouvement reduit et sans `hauteurPleine` ni en-tete fixe : ils montrent ce
+// que ces reglages evitent. Ils ne rendent PAS le code de `main`. Les
 // contre-preuves contre le code d'avant sont faites a part, en remettant le
 // fichier d'avant (messages des commits de la revue finale).
 
@@ -377,8 +374,8 @@ void main() {
     // « Effacer » : les 40 lignes reviennent.
     await tester.enterText(find.byKey(_cleRecherche), '');
     await tester.pump();
-    // Avant (AnimatedSize, CI de #821) : la feuille grandissait sur 180 ms
-    // et rognait les lignes revenues ; un toucher tombait sur le fond.
+    // Avant : la feuille grandissait sur 180 ms et rognait les lignes revenues
+    // ; un toucher tombait sur le fond.
     expect(_feuille(tester).top, moreOrLessEquals(ouverte.top));
     expect(
       find.byKey(const ValueKey<String>('ligne-0')).hitTestable(),
@@ -473,9 +470,6 @@ void main() {
     );
   });
 
-  // Revue adverse de #821 (pilote, 04/12/2026) : sur le web, le champ touche
-  // en bas d'une feuille haute passait sous le clavier jusqu'a la premiere
-  // frappe (le curseur etait recale quand le retrait anime valait encore 0).
   for (final bool web in <bool>[true, false]) {
     testWidgets(
       '${web ? 'web' : 'natif'} : le champ du bas d une feuille haute est '
@@ -643,11 +637,10 @@ void main() {
     },
   );
 
-  // Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 5) : quand la
-  // recherche partait (eleve ou famille choisis), le haut de la feuille
-  // tombait d'un coup de la hauteur de l'en-tete avant de descendre en
-  // douceur. Le retrait de l'en-tete fait maintenant partie de la meme
-  // descente.
+  // Revue adverse de 6d6bbd36 : quand la recherche partait (eleve ou famille
+  // choisis), le haut de la feuille tombait d'un coup de la hauteur de
+  // l'en-tete avant de descendre en douceur. Le retrait de l'en-tete fait
+  // maintenant partie de la meme descente.
   for (final bool reduit in <bool>[false, true]) {
     testWidgets(
       'hauteurPleineSi avec en-tete fixe : le retrait de l en-tete fait '
@@ -801,13 +794,11 @@ void main() {
     }
   }
 
-  // Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 2) : en paysage,
-  // ou sur un iPhone SE a 115 %, la hauteur sautait a chaque frappe.
-  // Revue adverse finale (arbitrage du pilote du 04/12/2026, point 1) : la
-  // vue basse se decide desormais avec le clavier ; la feuille peut donc
-  // basculer quand il s'ouvre (toute la feuille defile), mais rien ne
-  // deborde, le champ reste au-dessus du clavier, et le bord haut ne bouge
-  // toujours pas a la frappe.
+  // Revue adverse de 6d6bbd36 : en paysage, ou sur un iPhone SE a 115 %, la
+  // hauteur sautait a chaque frappe. Revue adverse finale : la vue basse se
+  // decide desormais avec le clavier ; la feuille peut donc basculer quand il
+  // s'ouvre (toute la feuille defile), mais rien ne deborde, le champ reste
+  // au-dessus du clavier, et le bord haut ne bouge toujours pas a la frappe.
   for (final (String nom, Size vue, double texte, double clavier)
       in <(String, Size, double, double)>[
         ('paysage 915x412', const Size(915, 412), 1, 180),
@@ -867,8 +858,6 @@ void main() {
     }
   }
 
-  // Revue finale de #821 (pilote, 04/12/2026, point 3) : la liste defilee,
-  // une nouvelle recherche montrait le milieu de ses resultats.
   for (final bool branche in <bool>[true, false]) {
     testWidgets(
       'une nouvelle recherche ramene la liste en haut '

@@ -31,12 +31,11 @@ import '../../core/widgets/status_pill.dart';
 /// qui decide **quel membre du personnel pourra la regarder** (audit 1.3). Il
 /// vient du profil renseigne a l'inscription, pas d'une saisie de plus.
 ///
-/// Lot E7 (DECISION-ENTREE-2026-10-17, qui remplace ici BOUTONS-GRISES-1) :
-/// un retour vers le portail d'attente et « Se deconnecter » ; chaque type de
-/// piece est explique et se choisit dans une selection simple, jamais saisi ;
-/// « Choisir la photo » parait une fois le type choisi et « Envoyer ma
-/// piece », toujours visible, n'agit qu'une fois la photo choisie. Une phrase dit d'avance ce qui reste
-/// a faire : aucun reproche apres coup.
+/// Un retour vers le portail d'attente et « Se deconnecter » ; chaque type de
+/// piece est explique et se choisit dans une selection simple, jamais saisi ; «
+/// Choisir la photo » parait une fois le type choisi et « Envoyer ma piece »,
+/// toujours visible, n'agit qu'une fois la photo choisie. Une phrase dit
+/// d'avance ce qui reste a faire : aucun reproche apres coup.
 class DepotPiecePage extends ConsumerStatefulWidget {
   /// Cree l'ecran de depot.
   const DepotPiecePage({super.key});
@@ -66,9 +65,9 @@ class _DepotPiecePageState extends ConsumerState<DepotPiecePage> {
     try {
       choisie = await ref.read(selecteurFichierProvider).choisirPiece(type);
     } on FichierRefuse catch (refus) {
-      // COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : prevenir au depot
-      // plutot que refuser des jours apres. Un format que la direction ne sait
-      // pas afficher est refuse ici, avec la phrase qui dit quoi faire.
+      // Prevenir au depot plutot que refuser des jours apres. Un format que la
+      // direction ne sait pas afficher est refuse ici, avec la phrase qui dit
+      // quoi faire.
       if (mounted) {
         setState(() {
           _erreur = phraseRefusFichier(refus);
@@ -94,8 +93,8 @@ class _DepotPiecePageState extends ConsumerState<DepotPiecePage> {
       );
       return;
     }
-    // FN-101 : un fichier dont le contenu ne correspond pas a son type (un
-    // texte renomme en `.pdf`) est refuse avant l'envoi, avec la raison.
+    // Un fichier dont le contenu ne correspond pas a son type (un texte renomme
+    // en `.pdf`) est refuse avant l'envoi, avec la raison.
     if (!contenuPieceConforme(choisie.extension, choisie.octets)) {
       setState(() => _erreur = t.kyc.contenuNonConforme);
       return;
@@ -145,11 +144,10 @@ class _DepotPiecePageState extends ConsumerState<DepotPiecePage> {
     final TypePiece? type = _type;
     final PieceAEnvoyer? piece = _piece;
 
-    // Ce qui reste a faire, dit d'avance et sans encre d'alerte : le bouton
-    // qui attend ne reproche rien quand on l'atteint.
-    // SALLE-1-TOUT-ICI : une fois la piece choisie, le lien « Choisir la
-    // photo » dit lui-meme ce qui reste ; la phrase ne le repete plus (elle
-    // poussait l'action hors du premier ecran a 390 x 844).
+    // Ce qui reste a faire, dit d'avance et sans encre d'alerte : le bouton qui
+    // attend ne reproche rien quand on l'atteint. Une fois la piece choisie, le
+    // lien « Choisir la photo » dit lui-meme ce qui reste ; la phrase ne le
+    // repete plus (elle poussait l'action hors du premier ecran a 390 x 844).
     final String? aFaire = type == null ? t.kyc.manqueType : null;
 
     return PageShell(
@@ -159,11 +157,10 @@ class _DepotPiecePageState extends ConsumerState<DepotPiecePage> {
       onRetour: _envoi
           ? null
           : () => retourBureau(context, repli: Routes.attente),
-      // SALLE-1-TOUT-ICI (arbitrage du garde-cap du 07/11, option c) : la
-      // piece ne conclut pas une lecture ; « Envoyer ma piece » se voit donc
+      // La piece ne conclut pas une lecture ; « Envoyer ma piece » se voit donc
       // sans defiler a 390 x 844. Le choix de la piece, puis les gestes, puis
-      // les explications (conservation, confidentialite) SOUS l'action. Seul
-      // « Se deconnecter » reste dans la zone d'action, en fin de page.
+      // les explications (conservation, confidentialite) SOUS l'action. Seul «
+      // Se deconnecter » reste dans la zone d'action, en fin de page.
       actions: Center(
         child: ActionPrincipale(
           key: const Key('piece-deconnexion'),
@@ -197,8 +194,8 @@ class _DepotPiecePageState extends ConsumerState<DepotPiecePage> {
                 libelle: t.kyc.titreSejour,
                 explication: t.kyc.explicationTitreSejour,
               ),
-              // `other` existe en base : « Autre » est un type choisi comme
-              // les trois autres, jamais un champ libre (FORM-L11).
+              // `other` existe en base : « Autre » est un type choisi comme les
+              // trois autres, jamais un champ libre.
               OptionChoix(
                 valeur: TypePiece.autre.valeurSql,
                 libelle: t.kyc.autrePiece,
@@ -239,9 +236,9 @@ class _DepotPiecePageState extends ConsumerState<DepotPiecePage> {
             Ecart.vMd,
           ],
           // Choisir un fichier est une action secondaire : une ligne de lien,
-          // jamais un bouton plein (K-56, PHOTO-LIEN-1). Sans type, le
-          // selecteur ne saurait pas quelle piece il recoit : le lien n'est
-          // pas rendu et la phrase au-dessus dit de choisir la piece d'abord.
+          // jamais un bouton plein. Sans type, le selecteur ne saurait pas
+          // quelle piece il recoit : le lien n'est pas rendu et la phrase
+          // au-dessus dit de choisir la piece d'abord.
           if (type != null) ...<Widget>[
             LienFleche(
               libelle: piece == null
@@ -249,9 +246,7 @@ class _DepotPiecePageState extends ConsumerState<DepotPiecePage> {
                   : t.kyc.fichierChoisi,
               onPress: () => unawaited(_choisir(type)),
             ),
-            // COMPLEMENT-ET-FORMATS : les formats admis, dits avant le choix
-            // (ecarts serres : « Envoyer ma piece » reste au premier ecran a
-            // 390 x 844, SALLE-1-TOUT-ICI).
+            // Les formats admis, dits avant le choix.
             TexteSansCoupure(
               t.fichiers.formatsPiece(
                 taille: '${SorteFichier.piece.tailleMaxMo}',
@@ -264,10 +259,9 @@ class _DepotPiecePageState extends ConsumerState<DepotPiecePage> {
             ),
             Ecart.vSm,
           ],
-          // DECISION-ENTREE-2026-10-17 : inactif tant qu'aucune photo n'est
-          // choisie, comme dans les autres apps.
-          // En cours : la phrase dit de garder la page ouverte, et que les
-          // nouveaux essais se font seuls.
+          // Inactif tant qu'aucune photo n'est choisie, comme dans les autres
+          // apps. En cours : la phrase dit de garder la page ouverte, et que
+          // les nouveaux essais se font seuls.
           if (_envoi) ...<Widget>[
             BandeauAttention(
               key: DepotPiecePage.cleEnCours,

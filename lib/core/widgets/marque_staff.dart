@@ -1,13 +1,13 @@
-// #Ra_staff (decision du directeur, 14/11/2026) : partout ou l'administration
-// ou la direction apparait dans une interaction avec quelqu'un (messages,
-// fils, en-tetes de conversation, echanges), l'expediteur s'affiche avec
-// l'icone de l'application comme avatar et le nom exact « #Ra_staff »,
-// identique dans toutes les langues, jamais le nom de la personne de l'equipe
-// qui a ecrit, jamais « Administration » ni « Direction ».
+// #Ra_staff : partout ou l'administration ou la direction apparait dans une
+// interaction avec quelqu'un (messages, fils, en-tetes de conversation,
+// echanges), l'expediteur s'affiche avec l'icone de l'application comme avatar
+// et le nom exact « #Ra_staff », identique dans toutes les langues, jamais le
+// nom de la personne de l'equipe qui a ecrit, jamais « Administration » ni «
+// Direction ».
 //
-// **Seul point d'entree** de cette identite : un ecran ne recompose ni le
-// logo ni le nom. Le logo passe par `BrandLogo` (symbole, la variante
-// « avatar » du README du logo), le couple avatar + nom par `AvatarNom`.
+// **Seul point d'entree** de cette identite : un ecran ne recompose ni le logo
+// ni le nom. Le logo passe par `BrandLogo` (symbole, la variante « avatar » du
+// README du logo), le couple avatar + nom par `AvatarNom`.
 
 import 'package:flutter/material.dart';
 

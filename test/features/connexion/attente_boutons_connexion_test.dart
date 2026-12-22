@@ -1,21 +1,18 @@
-// H11 (directeur, 18/12/2026 : « les états de chargement partout […] Ils
-// existaient avant, mais tu en as supprimé quelques-uns. Par exemple, les
-// boutons de connexion ») : les deux boutons de la page d'entree qui attendent
-// le serveur montrent leur attente.
+// Les deux boutons de la page d'entree qui attendent le serveur montrent leur
+// attente.
 //
-// Ce que le test prouve, pour « Recevoir le lien » et « Continuer avec
-// Google » :
-// - pendant l'appel, le bouton est inactif et montre l'anneau qui tourne
-//   (« Envoi du lien… » pour le lien) ;
+// Ce que le test prouve, pour « Recevoir le lien » et « Continuer avec Google »
+// :
+// - pendant l'appel, le bouton est inactif et montre l'anneau qui tourne («
+// Envoi du lien… » pour le lien) ;
 // - un second toucher pendant l'appel n'envoie rien ;
 // - l'echec rend la main (bouton actif) avec une phrase vraie ;
-// - Google : au retour sur la page sans session (fenetre fermee, bouton
-//   « Retour » du navigateur), le bouton redevient pressable.
+// - Google : au retour sur la page sans session (fenetre fermee, bouton «
+// Retour » du navigateur), le bouton redevient pressable.
 //
-// Contre-preuve : sans la correction d'`ActionPrincipale` (anneau retire de
-// l'attente pleine le 20/11, aeed714742), le premier test echoue (aucun
-// `CircularProgressIndicator` dans le bouton) ; sans `enCours` sur le bouton
-// de Google, le deuxieme echoue (bouton actif, deux appels).
+// Contre-preuve : sans la correction d'`ActionPrincipale`, le premier test
+// echoue (aucun `CircularProgressIndicator` dans le bouton) ; sans `enCours`
+// sur le bouton de Google, le deuxieme echoue (bouton actif, deux appels).
 import 'dart:async';
 
 import 'package:flutter/material.dart';

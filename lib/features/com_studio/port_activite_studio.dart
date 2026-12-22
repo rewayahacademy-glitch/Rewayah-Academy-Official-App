@@ -1,24 +1,23 @@
-// Le Studio, Aujourd'hui : le port de l'activite et ses modeles (COM-STU-2 ;
-// spec section 7, section 8.1 ; contrat COM-BR-15).
+// Le Studio, Aujourd'hui : le port de l'activite et ses modeles.
 //
 // `Aujourd'hui` est un AGREGATEUR D'ATTENTION, pas un deuxieme centre
 // operationnel (spec section 7) : chaque ligne vient du serveur, deja typee
-// (section 8.1), avec l'objet canonique qu'elle concerne et la destination
-// qui l'ouvre dans son module (Finance, Planning, dossier, Classe,
-// Admissions). Le Studio n'execute aucune action metier : il n'offre que
-// « ouvrir » (R-COM-11) et « marquer lu » (COM-BR-15).
+// (section 8.1), avec l'objet canonique qu'elle concerne et la destination qui
+// l'ouvre dans son module (Finance, Planning, dossier, Classe, Admissions). Le
+// Studio n'execute aucune action metier : il n'offre que « ouvrir » et «
+// marquer lu ».
 //
 // La destination est verifiee deux fois. `ObjetLie` la passe deja par
 // `cheminRetourValide` (aucune URL externe, ni salle, ni stockage). Puis
 // [destinationModule] la garde seulement si elle mene bien au module annonce
 // par la ligne : une ligne Finance n'ouvre jamais un canal du Studio, et une
-// ligne d'un module sans page (Finance, Planning, `admin_domaine.dart:99`)
-// est rendue sans chevron, jamais avec un bouton grise.
+// ligne d'un module sans page (Finance, Planning, `admin_domaine.dart:99`) est
+// rendue sans chevron, jamais avec un bouton grise.
 //
 // Tant qu'aucun contrat n'existe, le port de production rend
-// `CapaciteIndisponible('COM-BR-15')` : l'ecran dit « pas encore
-// disponible », sans « Reessayer » ni liste vide inventee. La demonstration
-// le remplace sous `environnementAutoriseDemo`.
+// `CapaciteIndisponible` : l'ecran dit « pas encore disponible », sans «
+// Reessayer » ni liste vide inventee. La demonstration le remplace sous
+// `environnementAutoriseDemo`.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,8 +77,7 @@ enum ModuleCanonique {
   /// Admissions.
   admissions,
 
-  /// Les demandes a trancher (ADM-06 : demandes des familles, enseignants et
-  /// controleurs), une page des Operations distincte des Classes.
+  /// Les demandes a trancher, une page des Operations distincte des Classes.
   demandes,
 
   /// Administration des communications (annonces, messages).
@@ -262,9 +260,9 @@ class ActiviteStudio {
     return RubriqueAujourdhui.activite;
   }
 
-  /// La destination canonique de la ligne, ou `null` si elle n'en a pas
-  /// (module sans page, chemin hors de son module, aucun chemin) : la ligne
-  /// est alors rendue sans chevron ni geste (R-COM-11).
+  /// La destination canonique de la ligne, ou `null` si elle n'en a pas (module
+  /// sans page, chemin hors de son module, aucun chemin) : la ligne est alors
+  /// rendue sans chevron ni geste.
   ///
   /// Un dossier s'ouvre par son identifiant passe en argument, jamais dans
   /// l'adresse (`app_router.dart`, route des dossiers).
@@ -332,10 +330,10 @@ Map<RubriqueAujourdhui, List<ActiviteStudio>> rangerActivites(
   return rangees;
 }
 
-/// L'activite du Studio (COM-BR-15).
+/// L'activite du Studio.
 abstract interface class PortActiviteStudio {
   /// Les lignes d'activite de la personne, deja autorisees : une ligne d'un
-  /// canal qui ne lui est pas ouvert n'y figure pas (R-COM-08).
+  /// canal qui ne lui est pas ouvert n'y figure pas.
   Future<List<ActiviteStudio>> activites();
 
   /// Marque la ligne [activiteId] comme lue.
@@ -360,9 +358,7 @@ class ActiviteStudioIndisponible implements PortActiviteStudio {
   Future<void> marquerLu(String activiteId) => Future<void>.error(_absente);
 }
 
-/// L'activite employee par l'application. `lib/main.dart` ne branche rien
-/// avant BR-1 ; la demonstration la remplace par `overrideWithValue`, sous
-/// `environnementAutoriseDemo`.
+/// L'activite employee par l'application.
 final Provider<PortActiviteStudio> portActiviteStudioProvider =
     Provider<PortActiviteStudio>(
       (Ref ref) => const ActiviteStudioIndisponible(),

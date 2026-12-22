@@ -76,7 +76,6 @@ import 'vue_observation_tuteur.dart';
 /// pour l'enseignant. Le panneau le dit en clair plutot que d'ouvrir une
 /// seconde surface de rendu.
 ///
-/// **Pour le tuteur, la porte commence par un vestibule** (lot O, sous-paquet
 /// 1) : verification prealable en lecture seule (budget, politique, presence),
 /// puis l'explication de premiere utilisation (maquette V8 M2), ou, quand elle
 /// est deja lue et que la classe a transmis le geste
@@ -196,8 +195,8 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
     // navigation du systeme, onglet ferme proprement) : aucun code serveur ne
     // referme l'intervalle a l'expiration du jeton (cartographie C07, fait 8),
     // et un intervalle laisse ouvert compterait et bloquerait la visite
-    // suivante (DB-OBS-03, DB-OBS-06). Sans effet hors visite. Un onglet tue
-    // ou une coupure reseau restent a la charge du serveur (DB-OBS-03).
+    // suivante. Sans effet hors visite. Un onglet tue ou une coupure reseau
+    // restent a la charge du serveur.
     final MoteurVisiteObservation? visite = _moteurVisite;
     if (visite != null && visite.etat.phase == PhaseVisite.enVisite) {
       unawaited(visite.sortir());
@@ -274,9 +273,9 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
           options,
           etat.requireValue,
         ),
-        // EA-HL-DOUBLE-1f : le flux d'etats du moteur a echoue. Ce qui n'a
-        // pas abouti est dit (« L'observation n'a pas pu s'ouvrir »), jamais
-        // une indisponibilite cote service ; la relecture est offerte.
+        // Ce qui n'a pas abouti est dit (« L'observation n'a pas pu s'ouvrir
+        // »), jamais une indisponibilite cote service ; la relecture est
+        // offerte.
         AsyncValue<EtatVisiteObservation>(hasError: true) => EmptyState(
           message: t.tc.observation.refus.indisponible,
           icone: AppIcons.avertissement,
@@ -315,7 +314,7 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
         PhaseVisite.indisponible => _indisponible(options, etat.echec),
       };
 
-  // --- Le parcours du tuteur (lot O, sous-paquet 1 : entree et explication) --
+  // --- Le parcours du tuteur --
 
   String? _classeId;
   String? _eleveId;
@@ -367,8 +366,8 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
   /// l'ecran precedent ; sinon la racine, que la garde renvoie a l'accueil du
   /// role. Aucune impasse.
   void _retour() {
-    // NAV-FAMILLE-ENSEIGNANT : la page d'ou l'on vient si elle est
-    // empilee ; sinon la classe, avec l'eleve, ou la racine.
+    // La page d'ou l'on vient si elle est empilee ; sinon la classe, avec
+    // l'eleve, ou la racine.
     final String? classe = _classeId;
     retourBureau(
       context,
@@ -689,16 +688,16 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
         : NatureEtat.echecServeur;
   }
 
-  /// Hors ligne se dit une fois (EA-HL-DOUBLE-1) : le « wifi barre » est
-  /// celui du bandeau de `PageShell` ; le bloc dit l'attente de la
-  /// verification. Sinon, l'icone de la nature.
+  /// Hors ligne se dit une fois : le « wifi barre » est celui du bandeau de
+  /// `PageShell` ; le bloc dit l'attente de la verification. Sinon, l'icone de
+  /// la nature.
   AppIcon? _iconeHorsLigne(MotifIndisponibilite motif) =>
       _natureDe(motif) == NatureEtat.horsLigne ? AppIcons.attente : null;
 
-  /// Le titre et la phrase d'un motif. Hors ligne aussi, ceux du motif
-  /// (« Verification impossible ») : le bandeau de `PageShell` dit deja
-  /// l'absence de reseau, le bloc dit ce qui manque (EA-HL-DOUBLE-1) ; seuls
-  /// l'icone et le ton suivent la nature hors ligne.
+  /// Le titre et la phrase d'un motif. Hors ligne aussi, ceux du motif («
+  /// Verification impossible ») : le bandeau de `PageShell` dit deja l'absence
+  /// de reseau, le bloc dit ce qui manque ; seuls l'icone et le ton suivent la
+  /// nature hors ligne.
   ({String? titre, String? phrase}) _textesDe(MotifIndisponibilite motif) {
     final ({String titre, String phrase}) textes = textesIndisponibilite(motif);
     return (titre: textes.titre, phrase: textes.phrase);
@@ -790,11 +789,11 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
     );
   }
 
-  /// L'entree a echoue avant la salle : « Entree impossible » pour une
-  /// panne, le motif sinon. Hors ligne, le bandeau de `PageShell` dit le
-  /// reseau ; le bloc dit ce qui manque, sans « Verifiez votre connexion »
-  /// (EA-HL-DOUBLE-1d). Reessayer revient a la verification prealable : les
-  /// visites restantes sont relues, jamais supposees.
+  /// L'entree a echoue avant la salle : « Entree impossible » pour une panne,
+  /// le motif sinon. Hors ligne, le bandeau de `PageShell` dit le reseau ; le
+  /// bloc dit ce qui manque, sans « Verifiez votre connexion ». Reessayer
+  /// revient a la verification prealable : les visites restantes sont relues,
+  /// jamais supposees.
   Widget _echecEntree(EchecObservation? echec, DemandeVerification demande) {
     final MotifIndisponibilite motif = echec == null
         ? MotifIndisponibilite.capaciteAbsente
@@ -848,7 +847,7 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
     _entrer(options);
   }
 
-  // --- La fin de visite (lot O, sous-paquet 3 : maquette M5 et variantes) --
+  // --- La fin de visite --
 
   /// Le prenom de l'enfant tel que la salle l'a publie pendant la visite.
   String? _prenomEnfant;
@@ -977,12 +976,12 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
       // ouverte, et un cadre noir dirait « panne » la ou il faut lire « pas
       // d'image ».
       videoEnfant: vue.mediaEnfantOuvert ? _video(vue.monEnfant) : null,
-      // SALLE-ELEVE : le parent voit ce que voit l'eleve, en lecture seule
-      // (le meme flux que la salle de l'eleve).
+      // Le parent voit ce que voit l'eleve, en lecture seule (le meme flux que
+      // la salle de l'eleve).
       supportPartage: _supportPartage(),
       budgetIncertain: etat.budgetIncertain,
       videoIndisponible: _salleIndisponible,
-      // O1 : la direction regarde sans etre vue, sans quota de parent.
+      // La direction regarde sans etre vue, sans quota de parent.
       parent: ref.read(sessionProvider).observeEnFamille,
     );
   }
@@ -1143,9 +1142,6 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
     EchecObservation? echec,
   ) {
     final bool reessayable = echec?.seReessaye ?? false;
-    // EA-HL-DOUBLE-1f (K-59) : une panne qui se reessaye (reseau) dit sa
-    // cause probable dans la formulation unique, sans l'affirmer ni redire
-    // le reseau sous le bandeau de `PageShell`.
     return EmptyState(
       message: echec?.motif == MotifEchecObservation.capaciteAbsente
           ? t.tc.observation.refus.capaciteAbsente
@@ -1191,9 +1187,9 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
 
   /// « Quitter » du tuteur (barre de commandes, retour du systeme) : une
   /// confirmation, parce qu'une visite ecourtee est consommee et n'est pas
-  /// reconduite (decision du directeur, `03` section 1 bis-4). Le decompte
-  /// continue pendant la question ; une visite terminee entre-temps par le
-  /// serveur ne se referme pas deux fois (`sortir` est sans effet hors visite).
+  /// reconduite. Le decompte continue pendant la question ; une visite terminee
+  /// entre-temps par le serveur ne se referme pas deux fois (`sortir` est sans
+  /// effet hors visite).
   Future<void> _demanderSortie() async {
     if (_confirmationOuverte) {
       return;

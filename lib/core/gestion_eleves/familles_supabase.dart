@@ -1,4 +1,3 @@
-// V1-E-ELEVES-FAMILLES : adaptateur Supabase des familles (CONTRAT-V1 §3.2).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

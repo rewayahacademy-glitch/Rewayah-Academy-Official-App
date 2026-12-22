@@ -1,11 +1,4 @@
-// Captures R3 de DATE-ARABE-SOURCE : le planning de la direction en arabe,
-// APRES la correction (la date de l'en-tete et des jours dans l'ordre de
-// lecture, l'heure « 5:00 » et non « 5 h »). Meme scene que H5 (donnees
-// synthetiques, profil a +05:30, appareil en UTC). AVANT : les captures
-// arabes de H5-SEMAINE-PROFIL. 390 et 1440, clair et sombre.
-//
-// CAPTURE_DIR=$PWD/docs/current/captures/E2E/date-arabe-source \
-//   flutter test test/capture/date_arabe_source_capture_test.dart
+// Meme scene que H5 (donnees synthetiques, profil a +05:30, appareil en UTC).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +23,6 @@ final MonHorloge _kolkata = MonHorloge.lire(const <String, Object?>{
   },
 });
 
-/// Rend les seances synthetiques de la semaine du lundi 16/11/2026.
 class _PlanningSynthetique implements PortPlanningDirection {
   static final List<SeancePlanning> _toutes = <SeancePlanning>[
     SeancePlanning(

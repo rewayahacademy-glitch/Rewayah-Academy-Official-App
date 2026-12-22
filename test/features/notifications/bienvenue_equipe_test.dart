@@ -1,7 +1,6 @@
-// SALLE-3-ACCUEIL (07/11/2026) : la notification « bienvenue_equipe » dit
-// l'accueil dans l'equipe, en francais et en arabe, sans nom de salle ; elle
-// est lue par l'adaptateur (evenement connu, destination la Journee), jamais
-// remplacee par la phrase de repli.
+// La notification « bienvenue_equipe » dit l'accueil dans l'equipe, en francais
+// et en arabe, sans nom de salle ; elle est lue par l'adaptateur (evenement
+// connu, destination la Journee), jamais remplacee par la phrase de repli.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';

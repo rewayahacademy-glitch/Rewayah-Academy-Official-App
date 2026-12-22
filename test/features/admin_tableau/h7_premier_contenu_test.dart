@@ -1,7 +1,6 @@
-// H7 (17/12/2026, directeur : « les pages se chargent tres difficilement
-// [...] surtout la page d'accueil ») : le tableau de bord montre ses chiffres
-// avant de lancer les lectures secondaires, et les compteurs de la barre
-// attendent ce premier contenu ([attendrePremierContenu]).
+// Le tableau de bord montre ses chiffres avant de lancer les lectures
+// secondaires, et les compteurs de la barre attendent ce premier contenu
+// ([attendrePremierContenu]).
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -127,7 +126,7 @@ void main() {
     expect(find.byType(BentoVivant), findsNothing);
 
     chiffres.complete(
-      // H10-BIS : un dossier attend, la file de la case se lit.
+      // Un dossier attend, la file de la case se lit.
       const IndicateursAdmin(
         dossiersAValider: 1,
         rapportsManquants: 0,
@@ -212,8 +211,8 @@ void main() {
       await tester.pump(const Duration(seconds: 1, milliseconds: 100));
       await tester.pump();
       await tester.pump();
-      // H10-BIS : la file des dossiers ne se lit que quand le compteur dit
-      // qu'un dossier attend ; sans chiffres, elle ne part pas.
+      // La file des dossiers ne se lit que quand le compteur dit qu'un dossier
+      // attend ; sans chiffres, elle ne part pas.
       expect(appels.toSet(), <String>{
         'indicateurs',
         'recrutement',
@@ -223,9 +222,9 @@ void main() {
       });
     },
   );
-  // H10 (18/12/2026) : « Demandes à trancher » porte le nombre de la page
-  // qu'elle ouvre. Cette lecture, deja faite par la barre, ne passe pas avant
-  // les chiffres : la page ne la demande qu'apres leur image, une fois.
+  // « Demandes à trancher » porte le nombre de la page qu'elle ouvre. Cette
+  // lecture, deja faite par la barre, ne passe pas avant les chiffres : la page
+  // ne la demande qu'apres leur image, une fois.
   testWidgets('H10 : le nombre « a traiter » part apres les chiffres, une '
       'fois', (WidgetTester tester) async {
     final Completer<IndicateursAdmin> chiffres = Completer<IndicateursAdmin>();

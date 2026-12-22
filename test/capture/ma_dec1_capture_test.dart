@@ -1,11 +1,10 @@
-// Captures de recette MA-DEC-1 : decisions A3, A5 et A8 du 27/09 en Mode
-// Accessibilite. Accueil (salutation « Assalamou alaykoum », A3 = c), Ma
-// classe (sans la pastille des places, A5 = a), entree du Coran (libelles
-// existants « Reprendre ta lecture » / « Reprendre votre lecture », A8 = a),
-// pour Mariam (mineure) et Idriss (adulte, entree du Coran). Tailles : 390 et
-// 1440 a texte x1, 390 et 320 a texte x2 ; clair et sombre.
+// Accueil (salutation « Assalamou alaykoum », A3 = c), Ma classe (sans la
+// pastille des places, A5 = a), entree du Coran (libelles existants « Reprendre
+// ta lecture » / « Reprendre votre lecture », A8 = a), pour Mariam (mineure) et
+// Idriss (adulte, entree du Coran). Tailles : 390 et 1440 a texte x1, 390 et
+// 320 a texte x2 ; clair et sombre.
 //
-// Saute sans CAPTURE_DIR. Mode d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

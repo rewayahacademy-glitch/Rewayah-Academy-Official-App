@@ -1,12 +1,10 @@
-/// Le cours du moment de chaque Classe, meme sans seance en base (defaut du
-/// 30/10/2026 : une Classe creee pendant son creneau n'apparaissait ni sur
-/// « Aujourd'hui » ni sur « Classes »).
+/// Le cours du moment de chaque Classe, meme sans seance en base.
 ///
 /// `cours_du_moment_mes_classes()` (migration `20261101100100`) rend, pour
 /// chaque Classe de l'appelant, la ligne de `horloge_classe` : la prochaine
 /// seance vivante ou la prochaine occurrence d'un creneau dont le cours n'est
-/// pas fini. Debut, fin et fenetre viennent du serveur ; rien ici ne calcule
-/// un horaire. La lecture ne cree aucune seance : le concierge
+/// pas fini. Debut, fin et fenetre viennent du serveur ; rien ici ne calcule un
+/// horaire. La lecture ne cree aucune seance : le concierge
 /// (`seance_a_rejoindre`) la cree a l'appui sur « Rejoindre ».
 library;
 

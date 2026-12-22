@@ -1,13 +1,10 @@
-// V1-E-ELEVES-FAMILLES-B, CONTRAT-V1 §4.6 : rafraichir la session apres une
-// correction de compte.
-//
 // Le serveur change le profil et augmente `authorization_version`, mais le
 // jeton deja emis garde l'ancien role jusqu'a son renouvellement. A la
 // reception d'une notification `compte_corrige`, `enfant_ajoute` ou
 // `capacites_changees`, l'application renouvelle la session (`rafraichir`),
 // puis relit les capacites. Chaque notification n'est traitee qu'une fois.
 //
-// NON PROUVE tant qu'un essai reel n'est pas fait (CONTRAT-V1 §0.5).
+// NON PROUVE tant qu'un essai reel n'est pas fait.
 
 import 'dart:async';
 

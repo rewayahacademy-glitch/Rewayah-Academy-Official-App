@@ -109,10 +109,9 @@ String dateCourte(DateTime d) {
   );
 }
 
-/// La meme date au milieu d'une phrase (« Zakaria, le dimanche 29
-/// novembre », « avant le mardi 1 decembre ») : en francais, le jour prend
-/// une minuscule ; l'anglais garde sa majuscule, l'arabe n'en a pas (CY-E2,
-/// capture du 03/12/2026 : « le Dimanche »).
+/// La meme date au milieu d'une phrase (« Zakaria, le dimanche 29 novembre », «
+/// avant le mardi 1 decembre ») : en francais, le jour prend une minuscule ;
+/// l'anglais garde sa majuscule, l'arabe n'en a pas.
 String dateDansPhrase(DateTime d) {
   final String s = dateCourte(d);
   if (LocaleSettings.currentLocale != AppLocale.fr || s.isEmpty) return s;
@@ -128,11 +127,10 @@ String etatEnMots(EtatCycle e) => switch (e) {
   EtatCycle.fermee => t.cy.etats.fermee,
 };
 
-/// LOT 4 (CONTRAT-COMPORTEMENT §0 et §4) : la phrase d'etat d'une demande,
-/// la meme sur la ligne de la liste et sur la page de la demande : qui la
-/// suit, depuis quand (« Prise en charge par Nadia B., le mardi 1 decembre a
-/// 06:35 ») ; « A traiter : personne ne suit encore cette demande » ; sinon
-/// l'etat en mots.
+/// La phrase d'etat d'une demande, la meme sur la ligne de la liste et sur la
+/// page de la demande : qui la suit, depuis quand (« Prise en charge par Nadia
+/// B., le mardi 1 decembre a 06:35 ») ; « A traiter : personne ne suit encore
+/// cette demande » ; sinon l'etat en mots.
 String phraseEtatDemande(LigneDemandeCreneau l) {
   final PriseEnCharge? p = l.priseEnCharge;
   final String? prise = p == null || p.nom.isEmpty
@@ -142,8 +140,7 @@ String phraseEtatDemande(LigneDemandeCreneau l) {
     return t.cy.detail.phraseATraiter;
   }
   if (l.etat == EtatCycle.priseEnCharge && prise != null) return prise;
-  // LOT 4 (relecture du 14/12/2026, CONTRAT-COMPORTEMENT §0 et §4) : la
-  // prise en charge reste ecrite sur la demande pour toujours, apres la
+  // La prise en charge reste ecrite sur la demande pour toujours, apres la
   // contre-proposition, le placement ou la fermeture.
   return prise == null ? etatEnMots(l.etat) : '${etatEnMots(l.etat)} · $prise';
 }

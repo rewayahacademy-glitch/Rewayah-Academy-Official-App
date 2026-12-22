@@ -123,9 +123,8 @@ void main() {
     });
   });
 
-  // NUMERO-LONGUEUR-PAYS (directeur, 15/12/2026) : un numero WhatsApp a ete
-  // accepte avec une longueur qu'aucun numero du pays n'a. Numeros fictifs
-  // seulement : le depot est public.
+  // Un numero WhatsApp a ete accepte avec une longueur qu'aucun numero du pays
+  // n'a. Numeros fictifs seulement : le depot est public.
   group('NUMERO-LONGUEUR-PAYS : la longueur admise par pays', () {
     String? t(String indicatif, String saisie) =>
         telephoneInternational(indicatif: indicatif, saisie: saisie);

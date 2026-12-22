@@ -63,8 +63,8 @@ class FeuilleContenuNiveau extends StatefulWidget {
   /// Apres un enregistrement confirme.
   final VoidCallback onSucces;
 
-  /// Le reglage de la revision de l'etape (MA-PROGRESSION-ECRAN), a part du
-  /// contenu : sans lui, la saisie n'est pas proposee.
+  /// Le reglage de la revision de l'etape, a part du contenu : sans lui, la
+  /// saisie n'est pas proposee.
   final Widget? sectionRevision;
 
   /// La cle du bouton d'enregistrement.

@@ -1,9 +1,6 @@
-// ONBOARDING-TUTEUR (09/11/2026, decision du directeur : on garde la question
-// « Suivez-vous aussi des cours ? », donc on la branche).
-//
-// Une seule carte, partagee par l'Accueil famille (entree vers l'espace
-// d'eleve du tuteur qui suit aussi des cours) et par l'Accueil adulte (retour
-// vers l'Accueil famille) : un titre, une phrase, un chevron. Toute la carte se
+// Une seule carte, partagee par l'Accueil famille (entree vers l'espace d'eleve
+// du tuteur qui suit aussi des cours) et par l'Accueil adulte (retour vers
+// l'Accueil famille) : un titre, une phrase, un chevron. Toute la carte se
 // touche et s'annonce comme lien (K-58). Aucun contenu qui defile, aucune
 // lecture : la carte ne decide rien, ses appelants lisent la capacite.
 

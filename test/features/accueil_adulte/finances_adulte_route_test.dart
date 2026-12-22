@@ -1,8 +1,8 @@
-// Lot F1 : les finances de l'eleve adulte autonome sur leur route reelle
+// Les finances de l'eleve adulte autonome sur leur route reelle
 // (`/eleve/finances`), atteintes depuis l'Accueil adulte en un geste, sur le
-// VRAI routeur. En production (aucun double des finances), la page dit que
-// rien n'est encore publie, sans bouton ni chiffre. Contre-epreuve : un
-// compte eleve sans la capacite « eleve autonome » n'y entre pas.
+// VRAI routeur. En production (aucun double des finances), la page dit que rien
+// n'est encore publie, sans bouton ni chiffre. Contre-epreuve : un compte eleve
+// sans la capacite « eleve autonome » n'y entre pas.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

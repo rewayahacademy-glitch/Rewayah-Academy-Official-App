@@ -100,7 +100,8 @@ LignePilotage lignePilotageJson(Map<String, dynamic> l) => LignePilotage(
   creneau: Creneau(
     jour: _entier(l['jour']),
     heure: _entier(l['heure']),
-    // HORAIRES-MINUTES-FIN : la minute de l'horaire (une classe a 18:30 a sa ligne) ; absente d'une ancienne reponse = 0.
+    // La minute de l'horaire (une classe a 18:30 a sa ligne) ; absente d'une
+    // ancienne reponse = 0.
     minute: _entier(l['minute']),
     fuseau: l['fuseau'] as String? ?? 'Europe/Paris',
   ),

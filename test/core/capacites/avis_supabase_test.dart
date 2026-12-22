@@ -1,6 +1,6 @@
-// AVIS-PUBLICS : l'adaptateur des avis. Noms de fonctions et parametres,
-// decodage strict, erreurs serveur mappees (22023 champ, P0002 lien ferme,
-// 55000 etat, 42501 refus, PGRST202 fonction absente), reseau remonte tel quel.
+// Noms de fonctions et parametres, decodage strict, erreurs serveur mappees
+// (22023 champ, P0002 lien ferme, 55000 etat, 42501 refus, PGRST202 fonction
+// absente), reseau remonte tel quel.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/avis_supabase.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';

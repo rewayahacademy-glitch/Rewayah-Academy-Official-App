@@ -1,22 +1,20 @@
-// S0.2c (pilote, 24/10/2026, loi du directeur) : « Sur telephone, la page du
-// Coran EST l'ecran. Une page A4 = un ecran de smartphone. Rien au-dessus,
-// rien en dessous, rien a cote. »
+// S0.2c : « Sur telephone, la page du Coran EST l'ecran. Une page A4 = un ecran
+// de smartphone. Rien au-dessus, rien en dessous, rien a cote. »
 //
 // La composition du telephone (portrait et couche) dans `/salle`
 // ([PorteeMediaSalle.pleinCadre]) : la page bord a bord, sans carte, sans
 // arrondi, sans ombre ; tout le reste en surimpression sur la scene, dans
-// l'espace libre au-dessus et au-dessous de la page (portrait) ou a cote
-// d'elle (couche), masque au delai par [CommandesMasquables]. Rien de neuf :
-// la page est [SurfacePageFixe], les commandes [DockSeance] et
-// [DeclencheurCommandes], le panneau [CommandesPedagogiques], la mention
-// [MentionSeance], la vignette [VignetteVideo].
+// l'espace libre au-dessus et au-dessous de la page (portrait) ou a cote d'elle
+// (couche), masque au delai par [CommandesMasquables]. Rien de neuf : la page
+// est [SurfacePageFixe], les commandes [DockSeance] et [DeclencheurCommandes],
+// le panneau [CommandesPedagogiques], la mention [MentionSeance], la vignette
+// [VignetteVideo].
 //
-// K4 (directeur, 25/10/2026) : la meme composition sur ordinateur et
-// tablette ([pleinEcranSalle]). La page se compose sur la hauteur de la
-// fenetre ([boitePagePleinEcran]) ; la pilule d'etat et « Eleves » en haut a
-// gauche, la vignette en haut a droite, la pilule d'appel en bas au centre,
-// les Commandes ouvertes et la palette du tableau flottent au bord droit ;
-// tout se masque a 3 s.
+// La meme composition sur ordinateur et tablette ([pleinEcranSalle]). La page
+// se compose sur la hauteur de la fenetre ([boitePagePleinEcran]) ; la pilule
+// d'etat et « Eleves » en haut a gauche, la vignette en haut a droite, la
+// pilule d'appel en bas au centre, les Commandes ouvertes et la palette du
+// tableau flottent au bord droit ; tout se masque a 3 s.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -68,12 +66,10 @@ import 'vue_seance.dart';
 import 'zone_support.dart'
     show ZoneSupport, coteFlechesSalle, modeSceneDe, surfaceAMontrer;
 
-/// K4 (directeur, 25/10/2026, essai en production sur ordinateur) : la loi
-/// du telephone vaut pour l'ordinateur : « full screen, full body, no
-/// bezels ; tout ce qui reste est superpose au-dessus et disparait ». Vrai
-/// dans `/salle`, a toutes les largeurs : la page (ou le tableau) occupe la
-/// fenetre, quatre bords ; aucun en-tete reserve, aucun panneau qui prend
-/// de la place.
+/// La loi du telephone vaut pour l'ordinateur : « full screen, full body, no
+/// bezels ; tout ce qui reste est superpose au-dessus et disparait ». Vrai dans
+/// `/salle`, a toutes les largeurs : la page (ou le tableau) occupe la fenetre,
+/// quatre bords ; aucun en-tete reserve, aucun panneau qui prend de la place.
 bool pleinEcranSalle(BuildContext context) =>
     PorteeMediaSalle.de(context)?.pleinCadre ?? false;
 
@@ -83,9 +79,9 @@ bool telephonePleinEcran(BuildContext context) =>
     pleinEcranSalle(context) &&
     MediaQuery.sizeOf(context).shortestSide < AppGabarit.seuilTablette;
 
-/// Fiche 1 (26/10/2026) : la composition du telephone de l'enseignant (la
-/// capsule, « Commandes », le tiroir, la feuille des eleves) vaut pour toute
-/// fenetre de moins de 840 points de large : telephone et iPad en portrait.
+/// Fiche 1 : la composition du telephone de l'enseignant (la capsule, «
+/// Commandes », le tiroir, la feuille des eleves) vaut pour toute fenetre de
+/// moins de 840 points de large : telephone et iPad en portrait.
 bool salleTelephoneEnseignant(BuildContext context, VueSeance vue) =>
     pleinEcranSalle(context) &&
     vue.conduitLaSeance &&
@@ -107,14 +103,12 @@ Size boitePagePleinEcran(Size ecran, {required bool telephone}) {
   );
 }
 
-/// PAGES-FLUIDES (directeur, 12/11/2026 : « les pages du Coran et de tout
-/// document sont trop pres des bords ; il faut un cadre et des marges ») :
-/// la marge autour d'une page de document dans sa [boite] plein cadre. Elle
-/// amende S0.2d et K4 (« zero marge ») : 16 de chaque cote au telephone ;
-/// sur tablette et sur ordinateur, davantage (jusqu'a 24, puis 32) quand la
-/// boite le permet, c'est-a-dire quand la page n'y perd rien de sa largeur
-/// (la hauteur fixe deja sa taille) ; en haut et en bas, une reserve pour
-/// que rien ne colle aux bords.
+/// La marge autour d'une page de document dans sa [boite] plein cadre. Elle
+/// amende S0.2d et K4 (« zero marge ») : 16 de chaque cote au telephone ; sur
+/// tablette et sur ordinateur, davantage (jusqu'a 24, puis 32) quand la boite
+/// le permet, c'est-a-dire quand la page n'y perd rien de sa largeur (la
+/// hauteur fixe deja sa taille) ; en haut et en bas, une reserve pour que rien
+/// ne colle aux bords.
 EdgeInsets margesPageSalle(Size boite) {
   final double vertical = boite.width >= AppGabarit.seuilTablette
       ? AppSpacing.lg
@@ -139,13 +133,13 @@ EdgeInsets margesPageSalle(Size boite) {
   return EdgeInsets.symmetric(horizontal: lateral, vertical: vertical);
 }
 
-/// PAGES-FLUIDES : l'arrondi d'une page de document en plein cadre.
+/// L'arrondi d'une page de document en plein cadre.
 const BorderRadius arrondiPageSalle = AppRadius.arrondiSm;
 
-/// MUSHAF-FLUIDE (10/12/2026) : la feuille vide qui arrive du cote oppose
-/// quand l'enseignant tourne la page au doigt ([GlisserPage.papier]) : le
-/// papier et l'arrondi de la page du Coran de la salle (`surfaceRaised`,
-/// [arrondiPageSalle]), jamais un trou ni du noir.
+/// La feuille vide qui arrive du cote oppose quand l'enseignant tourne la page
+/// au doigt ([GlisserPage.papier]) : le papier et l'arrondi de la page du Coran
+/// de la salle (`surfaceRaised`, [arrondiPageSalle]), jamais un trou ni du
+/// noir.
 class PapierPageSalle extends StatelessWidget {
   /// Cree la feuille.
   const PapierPageSalle({super.key});
@@ -161,14 +155,14 @@ class PapierPageSalle extends StatelessWidget {
 /// La marge d'une grande fleche de page, sa place comprise.
 const double margeFlechePage = coteFlechesSalle + AppSpacing.sm;
 
-/// La boite de la page sur ordinateur quand ses grandes fleches doivent
-/// tenir a cote.
+/// La boite de la page sur ordinateur quand ses grandes fleches doivent tenir a
+/// cote.
 ///
-/// UX-010 (revue UX, lot 10) : a 1200 x 760 avec les deux panneaux, la
-/// boite elargie (plafond 1,4) ne laissait pas la place des fleches, qui
-/// disparaissaient. On rogne la marge vide de la boite, jamais la page : la
-/// boite reste au moins a la largeur naturelle de la page Madina ; en
-/// dessous, la boite ne change pas (les fleches ne tiennent pas).
+/// A 1200 x 760 avec les deux panneaux, la boite elargie (plafond 1,4) ne
+/// laissait pas la place des fleches, qui disparaissaient. On rogne la marge
+/// vide de la boite, jamais la page : la boite reste au moins a la largeur
+/// naturelle de la page Madina ; en dessous, la boite ne change pas (les
+/// fleches ne tiennent pas).
 Size boitePageAvecFleches(
   Size ecran, {
   required bool telephone,
@@ -183,33 +177,28 @@ Size boitePageAvecFleches(
       : large;
 }
 
-/// SALLE-UN-SEUL-CORPS (arbitrage du pilote du 11/12/2026) : la hauteur de
-/// la ligne de la mention permanente posee en haut de la page (16 au plus).
+/// La hauteur de la ligne de la mention permanente posee en haut de la page (16
+/// au plus).
 const double hauteurMentionSalle = AppSpacing.lg;
 
-/// SALLE-UN-SEUL-CORPS : la cle de la ligne de la mention permanente
-/// (tests).
+/// La cle de la ligne de la mention permanente (tests).
 const Key cleLigneMentionSalle = ValueKey<String>('ligne-mention-salle');
 
 /// La vignette flottante du telephone (≈ 96 de large).
 const double largeurVignetteTelephone = AppSpacing.respiration * 1.5;
 
-/// RUBAN-TELEPHONE : la largeur d'un cadre de la bande de cote de l'eleve
-/// (l'enseignant, le recitant) : la meme pour les deux.
-///
-/// Directeur, 11/11/2026 (soir, « attention sur les alignements ») : le cadre
-/// prend toute la largeur utile de la bande, bord a bord avec la pilule de
-/// l'appel posee dessous ; plus de cadre plus etroit que ce qui l'entoure.
+/// La largeur d'un cadre de la bande de cote de l'eleve (l'enseignant, le
+/// recitant) : la meme pour les deux.
 double largeurCadreBande(GeometrieEleve geometrie) =>
     math.max(0, geometrie.bande - 2 * AppSpacing.lg);
 
-/// RUBAN-TELEPHONE : la cle de la grille qui part vers le ruban (tests).
+/// La cle de la grille qui part vers le ruban (tests).
 const Key cleGrilleSortante = ValueKey<String>('grille-sortante');
 
-/// RUBAN-TELEPHONE : la cle du voile qui fait arriver la page en fondu.
+/// La cle du voile qui fait arriver la page en fondu.
 const Key cleVoilePage = ValueKey<String>('voile-page');
 
-/// RUBAN-TELEPHONE : la cle du cadre du recitant dans la bande de cote.
+/// La cle du cadre du recitant dans la bande de cote.
 const Key cleRecitantBande = ValueKey<String>('bande-cadre-recitant');
 
 /// Lot CORAN-ELEVE (directeur, 11/11/2026) : la place de la page de l'eleve
@@ -269,13 +258,10 @@ class GeometrieEleve {
   /// La largeur minimale d'une bande de cote : la pilule de l'appel de quatre
   /// boutons (micro, camera, reduire, quitter) SUR UNE RANGEE, et ses marges.
   ///
-  /// Directeur, 11/11/2026 (« un arriere-plan deborde qui n'a aucune
-  /// forme ») : l'ancienne mesure comptait des ecarts de 8 et quatre boutons
-  /// egaux ; la pilule reelle a des ecarts de 16 et un « Quitter » plus large
-  /// (16 de plus). Elle ne tenait donc pas dans la bande, passait sur deux
-  /// rangees, et son fond arrondi devenait une tache sans forme. La bande se
-  /// mesure maintenant sur la pilule telle qu'elle est dessinee
-  /// ([DockSeance] : ecart `lg`, marge interieure `sm`, Quitter `+ lg`).
+  /// Elle ne tenait donc pas dans la bande, passait sur deux rangees, et son
+  /// fond arrondi devenait une tache sans forme. La bande se mesure maintenant
+  /// sur la pilule telle qu'elle est dessinee ([DockSeance] : ecart `lg`, marge
+  /// interieure `sm`, Quitter `+ lg`).
   static double largeurBande(double diametre) =>
       4 * diametre +
       AppSpacing.lg +
@@ -295,8 +281,7 @@ class GeometrieEleve {
     double mention = 0,
   }) {
     final double bande = largeurBande(diametre);
-    // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « le support est roi ») :
-    // la page prend sa boite pleine (jusqu'au plafond de 1,4 fois sa largeur
+    // La page prend sa boite pleine (jusqu'au plafond de 1,4 fois sa largeur
     // naturelle) ; les bandes de cote ne sont plus reservees d'office. Elles
     // n'existent que s'il reste, a cote de cette boite, la place de la pilule
     // de l'appel ; sinon tout flotte par-dessus la page et s'efface ensemble.
@@ -315,8 +300,8 @@ class GeometrieEleve {
     final double hautVignette = vignette
         ? largeurVignetteTelephone / MesuresVignette.ratio
         : 0;
-    // DYNAMIQUE-CHRONO-1 : la barre a sa propre rangee, au-dessus ; celle-ci
-    // ne porte plus que la vignette et le zoom.
+    // La barre a sa propre rangee, au-dessus ; celle-ci ne porte plus que la
+    // vignette et le zoom.
     final double rangee = math.max(
       hautVignette,
       zoom ? diametre + 2 * AppSpacing.sm : 0,
@@ -324,10 +309,10 @@ class GeometrieEleve {
     final double finRangee =
         (vignette ? largeurVignetteTelephone + AppSpacing.sm : 0) +
         (zoom ? largeurZoom(diametre) + AppSpacing.sm : 0);
-    // SALLE-UN-SEUL-CORPS : seule la zone sure (barre d'etat du systeme)
-    // garde sa place ; l'ile, la vignette, le zoom et les commandes de
-    // l'appel flottent par-dessus la page et s'effacent ensemble
-    // ([CommandesMasquables]). La page ne bouge plus quand ils passent.
+    // Seule la zone sure (barre d'etat du systeme) garde sa place ; l'ile, la
+    // vignette, le zoom et les commandes de l'appel flottent par-dessus la page
+    // et s'effacent ensemble ([CommandesMasquables]). La page ne bouge plus
+    // quand ils passent.
     return GeometrieEleve._(
       cote: false,
       page: Rect.fromLTRB(
@@ -377,10 +362,9 @@ class _RenduMesureHauteur extends RenderProxyBox {
   }
 }
 
-/// La page (ou le tableau) de la salle composee dans [ecran], avec ses
-/// grandes fleches quand elles tiennent a cote ; `null` : rien a montrer
-/// (la scene prend la place). Un seul calcul pour le telephone et
-/// l'ordinateur (plan de composition du 26/10/2026, K-10).
+/// La page (ou le tableau) de la salle composee dans [ecran], avec ses grandes
+/// fleches quand elles tiennent a cote ; `null` : rien a montrer (la scene
+/// prend la place). Un seul calcul pour le telephone et l'ordinateur.
 Widget? pageSalle(
   BuildContext context, {
   required VueSeance vue,
@@ -403,14 +387,10 @@ Widget? pageSalle(
     telephone: telephone,
     avecFleches: avecFleches,
   );
-  // S0.2d (directeur, 24/10/2026) : « Full screen, full body, no
-  // bezels. » Au telephone, la page n'est plus au ratio A4 : son cadre
-  // EST l'ecran, largeur et hauteur. La page Madina se compose sur cette
-  // place (`PageMadina15`, interligne libre). Les notes gardent le repere
-  // de cette page (coordonnees normalisees). Amende par la demande du
-  // directeur du 12/11/2026 (PAGES-FLUIDES, cadre et marges) : la page se
-  // pose dans sa boite avec une marge (`margesPageSalle`), sur le fond de
-  // la salle ; le repere des notes est la page, marge exclue.
+  // S0.2d : « Full screen, full body, no bezels. » Au telephone, la page n'est
+  // plus au ratio A4 : son cadre EST l'ecran, largeur et hauteur. La page
+  // Madina se compose sur cette place (`PageMadina15`, interligne libre). Les
+  // notes gardent le repere de cette page (coordonnees normalisees).
   final SupportPageFixe? support = vue.supportPresente;
   final EdgeInsets marges = support == null
       ? EdgeInsets.zero
@@ -431,8 +411,8 @@ Widget? pageSalle(
             titre: support.titre,
             page: support.page,
             total: support.total,
-            // PARTAGE-GENERIQUE : une page aux proportions fixes garde
-            // les siennes (centree dans la boite, jamais etiree).
+            // Une page aux proportions fixes garde les siennes (centree dans la
+            // boite, jamais etiree).
             largeurCanonique: support.ratioFixe
                 ? support.largeurCanonique
                 : math.max(1, interieure.width.round()),
@@ -459,11 +439,11 @@ Widget? pageSalle(
             ),
             child: SurfacePageFixe(vue: vuePage, surface: surface, zoom: zoom),
           )
-        // PAGES-FLUIDES : la marge, puis la page (claire, arrondie, filet
-        // fin : `SurfacePageFixe`). Rien n'est peint dans la marge : on y
-        // voit le fond de la salle lui-meme, clair en theme clair, sombre en
-        // theme sombre. Pas de boite sombre autour de la page : dans une
-        // salle claire elle faisait un cadre noir (relecture du 12/11).
+        // La marge, puis la page (claire, arrondie, filet fin :
+        // `SurfacePageFixe`). Rien n'est peint dans la marge : on y voit le
+        // fond de la salle lui-meme, clair en theme clair, sombre en theme
+        // sombre. Pas de boite sombre autour de la page : dans une salle claire
+        // elle faisait un cadre noir.
         : Padding(
             key: TelephonePleinEcran.cleFondPage,
             padding: marges,
@@ -480,9 +460,8 @@ Widget? pageSalle(
             ),
           ),
   );
-  // Ordinateur : les grandes fleches de page (reference 4 du
-  // directeur) dans les marges vides a cote de la page, quand elles y
-  // tiennent : elles ne prennent rien a la page.
+  // Ordinateur : les grandes fleches de page dans les marges vides a cote de la
+  // page, quand elles y tiennent : elles ne prennent rien a la page.
   return !telephone &&
           !libre &&
           (precedente != null || suivante != null) &&
@@ -502,10 +481,10 @@ Widget? pageSalle(
             child: page,
           ),
         )
-      // Constat S-1 (11/11/2026) : au telephone, ou les fleches ne tiennent
-      // pas a cote de la page, la page se tourne au doigt. Sans rappel
-      // (eleve, tableau), le geste n'existe pas ; page agrandie, le doigt
-      // la deplace au lieu de la tourner.
+      // Constat S-1 : au telephone, ou les fleches ne tiennent pas a cote de la
+      // page, la page se tourne au doigt. Sans rappel (eleve, tableau), le
+      // geste n'existe pas ; page agrandie, le doigt la deplace au lieu de la
+      // tourner.
       : telephone &&
             !libre &&
             zoom <= 1 &&
@@ -514,9 +493,8 @@ Widget? pageSalle(
           key: const ValueKey<String>('glisser-page-salle'),
           onPrecedente: precedente,
           onSuivante: suivante,
-          // MUSHAF-FLUIDE : la page partie reste dehors jusqu'a l'arrivee de
-          // la suivante ; la feuille qui arrive a la taille, la marge et le
-          // papier de la page.
+          // La page partie reste dehors jusqu'a l'arrivee de la suivante ; la
+          // feuille qui arrive a la taille, la marge et le papier de la page.
           cle: support.page,
           papier: SizedBox.fromSize(
             size: boite,
@@ -533,10 +511,9 @@ Widget? pageSalle(
           ),
           child: page,
         )
-      // Lot CORAN-ELEVE (directeur, 11/11/2026) : l'eleve suit la page de
-      // la classe ; il ne la tourne pas. Un glissement le lui dit un court
-      // instant (« La page suit celle de l'enseignant »), au lieu de laisser
-      // croire a une panne.
+      // L'eleve suit la page de la classe ; il ne la tourne pas. Un glissement
+      // le lui dit un court instant (« La page suit celle de l'enseignant »),
+      // au lieu de laisser croire a une panne.
       : !libre && precedente == null && suivante == null && !vue.conduitLaSeance
       ? GlisserPage(
           key: const ValueKey<String>('glisser-page-salle'),
@@ -558,14 +535,12 @@ bool microOuvertEntendu(VueSeance vue, EtatLocalSeance local) =>
 
 /// La salle au telephone (et sur tablette, et chez l'eleve sur ordinateur).
 ///
-/// DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026 : « le chrono cache le
-/// document ; a refaire pour que rien ne cache rien ») : la Dynamique chrono
-/// a une PLACE RESERVEE ([ZoneChrono]). Au telephone et sur tablette sans
-/// colonne, une rangee de toute la largeur, au-dessus de tout le reste : la
-/// page, la scene, la capsule et les commandes se composent dessous, dans la
-/// place qui reste (la zone sure du haut est deja prise par la rangee). Chez
-/// l'eleve devant une page sur un ecran large (les bandes de cote), la zone
-/// est en haut de la bande de debut, a cote de la page.
+/// La Dynamique chrono a une PLACE RESERVEE ([ZoneChrono]). Au telephone et sur
+/// tablette sans colonne, une rangee de toute la largeur, au-dessus de tout le
+/// reste : la page, la scene, la capsule et les commandes se composent dessous,
+/// dans la place qui reste (la zone sure du haut est deja prise par la rangee).
+/// Chez l'eleve devant une page sur un ecran large (les bandes de cote), la
+/// zone est en haut de la bande de debut, a cote de la page.
 class TelephonePleinEcran extends StatelessWidget {
   const TelephonePleinEcran({
     required this.vue,
@@ -581,18 +556,17 @@ class TelephonePleinEcran extends StatelessWidget {
   /// La cle de la boite de la page (tests, captures).
   static const Key clePage = ValueKey<String>('telephone-page');
 
-  /// PAGES-FLUIDES : la marge autour d'une page de document (le fond de la
-  /// salle s'y voit).
+  /// La marge autour d'une page de document (le fond de la salle s'y voit).
   static const Key cleFondPage = ValueKey<String>('telephone-page-fond');
 
-  /// GRILLE-COMMANDES (11/11/2026) : « Plus », la case de la barre de
-  /// l'enseignant qui ouvre le tiroir (l'ancien bouton « Commandes »).
+  /// « Plus », la case de la barre de l'enseignant qui ouvre le tiroir
+  /// (l'ancien bouton « Commandes »).
   static const Key cleCommandesToucher = BarreCommandesTelephone.clePlus;
 
   /// « Eleves » dans la barre de l'enseignant.
   static const Key cleEleves = BarreCommandesTelephone.cleEleves;
 
-  /// SALLE-L14-L15 : la scene sans page, au-dessus des commandes (tests).
+  /// La scene sans page, au-dessus des commandes (tests).
   static const Key cleSceneSansPage = ValueKey<String>('scene-sans-page');
 
   /// La rangee reservee de la Dynamique chrono (tests de geometrie).
@@ -700,8 +674,8 @@ class _CorpsTelephone extends StatefulWidget {
   final ActionsSeance actions;
   final EtatLocalSeance local;
 
-  /// SALLE-UN-SEUL-CORPS : vrai devant une page, hors des bandes de cote :
-  /// l'ile est posee par le corps, en haut, et s'efface avec les commandes.
+  /// Vrai devant une page, hors des bandes de cote : l'ile est posee par le
+  /// corps, en haut, et s'efface avec les commandes.
   final bool chronoFlottant;
 
   /// Vrai : la zone de la Dynamique chrono est en haut de la bande de debut
@@ -728,13 +702,12 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   final GlobalKey _clePanneau = GlobalKey();
   final GlobalKey _cleBas = GlobalKey();
 
-  /// SCENE-CLASSE : la hauteur mesuree de la barre de l'enseignant au
-  /// telephone ; la grille des visages s'arrete au-dessus (rien ne passe sur
-  /// un visage, MODES-AFFICHAGE §3).
+  /// La hauteur mesuree de la barre de l'enseignant au telephone ; la grille
+  /// des visages s'arrete au-dessus.
   double? _hauteurBasScene;
 
-  /// SALLE-1B (T02) : la hauteur mesuree du haut de l'enseignant au telephone
-  /// (messages, alerte, capsule) ; la page s'arrete dessous.
+  /// La hauteur mesuree du haut de l'enseignant au telephone (messages, alerte,
+  /// capsule) ; la page s'arrete dessous.
   double? _hauteurHautEns;
 
   void _surHauteurHautEns(double h) {
@@ -747,15 +720,14 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     setState(() => _hauteurBasScene = h);
   }
 
-  /// Lot CORAN-ELEVE (pilote, 11/11/2026) : « votre micro s'ouvrira quand
-  /// votre enseignant sera la » doit pouvoir se lire. Les commandes restent
-  /// visibles [AppMouvement.ilePassage] quand la phrase apparait, puis
-  /// suivent le masquage habituel.
+  /// « votre micro s'ouvrira quand votre enseignant sera la » doit pouvoir se
+  /// lire. Les commandes restent visibles [AppMouvement.ilePassage] quand la
+  /// phrase apparait, puis suivent le masquage habituel.
   bool _microAttente = false;
 
-  /// RUBAN-TELEPHONE (MODES-AFFICHAGE §5) : le dernier mode vu, pour savoir
-  /// quel passage jouer quand il change ; `null` avant la premiere image (rien
-  /// ne se joue a l'entree ni a une reconnexion qui remonte l'ecran).
+  /// Le dernier mode vu, pour savoir quel passage jouer quand il change ;
+  /// `null` avant la premiere image (rien ne se joue a l'entree ni a une
+  /// reconnexion qui remonte l'ecran).
   ModeScene? _modeVu;
 
   /// Le passage en cours, seulement pendant l'image ou le mode change (remis
@@ -775,7 +747,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   /// montage).
   int _passage = 0;
 
-  /// RUBAN-TELEPHONE : note le mode de cette image et le passage a jouer.
+  /// Note le mode de cette image et le passage a jouer.
   void _suivreMode(ModeScene mode, Widget? laScene) {
     final ModeScene? avant = _modeVu;
     if (avant == mode) return;
@@ -813,9 +785,9 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     _suivreMicroAttente(avant: false);
   }
 
-  /// SALLE-UN-SEUL-CORPS (SAL-06) : l'ile et la barre depliee (profil,
-  /// tiroir, feuille des eleves) ne sont jamais ouvertes ensemble. L'ile
-  /// depliee d'un toucher les referme ; ouvertes, elles cachent l'ile.
+  /// L'ile et la barre depliee (profil, tiroir, feuille des eleves) ne sont
+  /// jamais ouvertes ensemble. L'ile depliee d'un toucher les referme ;
+  /// ouvertes, elles cachent l'ile.
   PiloteDynamique? _piloteEcoute;
 
   void _surIleDepliee() {
@@ -917,8 +889,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     }
   }
 
-  /// SCENE-CLASSE : le haut de la grille de l'enseignant au telephone, sous
-  /// la capsule (zone sure, marge, capsule, petit ecart).
+  /// Le haut de la grille de l'enseignant au telephone, sous la capsule (zone
+  /// sure, marge, capsule, petit ecart).
   double _hautSceneEnseignant(BuildContext context) =>
       MediaQuery.paddingOf(context).top +
       AppSpacing.lg +
@@ -962,20 +934,17 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           final bool enseignant = salleTelephoneEnseignant(context, vue);
           final bool eleves = enseignant && vue.panneau == PanneauOuvert.eleves;
           final bool libre = vue.supportPresente == null;
-          // Lot CORAN-ELEVE (directeur, 11/11/2026 : « rien ne recouvre le
-          // texte du Coran chez l'eleve ») : l'eleve, le tuteur et le
-          // controleur devant une page ([GeometrieEleve]). Sur un ecran
-          // large, tout passe dans les bandes vides des cotes ; en portrait,
-          // la page garde l'ecran entier et les commandes passent par-dessus
-          // au toucher, puis s'effacent (pilote, 11/11) ; en Interface
-          // guidee, la page se pose entre deux rangees.
+          // L'eleve, le tuteur et le controleur devant une page
+          // ([GeometrieEleve]). Sur un ecran large, tout passe dans les bandes
+          // vides des cotes ; en portrait, la page garde l'ecran entier et les
+          // commandes passent par-dessus au toucher, puis s'effacent ; en
+          // Interface guidee, la page se pose entre deux rangees.
           final bool eleve =
               !vue.conduitLaSeance && !scene && !libre && surface != null;
           final bool sceneDevant = enseignant && scene;
-          // RUBAN-TELEPHONE (MODES-AFFICHAGE §5) : le passage entre modes.
           // La place du ruban : la capsule (enseignant, en haut au centre) ou
-          // la vignette (en haut a la fin) ; l'echelle : la taille de ce
-          // cadre rapportee a la largeur de l'ecran.
+          // la vignette (en haut a la fin) ; l'echelle : la taille de ce cadre
+          // rapportee a la largeur de l'ecran.
           _suivreMode(
             scene
                 ? ModeScene.classe
@@ -1009,8 +978,6 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
             zone: widget.chronoFlottant,
             flottante: widget.chronoFlottant,
           );
-          // Plan §4 : le tiroir des Commandes et la feuille des eleves
-          // montent du bas, au-dessus de la pilule de l'appel.
           final double hauteurFeuille = ecran.height * _partPanneau;
           final bool large = ecran.width >= AppGabarit.seuilTablette;
           // Ordinateur : la palette du tableau, verticale au bord droit.
@@ -1029,12 +996,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                   hauteurMax: ecran.height * _partPanneau,
                 )
               : null;
-          // Fiche 1, ligne 13 : la pilule du zoom ni sur un panneau ouvert,
-          // ni sur le profil deplie.
-          // Directeur, 11/11/2026 : au telephone, plus de bouton de zoom
-          // (« ca ne sert a rien car on peut pincer, en plus ca bloque la
-          // vue ») : le pincement et le double toucher restent, et le tiroir
-          // des Commandes garde plus et moins chez l'enseignant.
+          // Fiche 1, ligne 13 : la pilule du zoom ni sur un panneau ouvert, ni
+          // sur le profil deplie.
           final bool zoom =
               !telephone &&
               !libre &&
@@ -1043,7 +1006,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               commandesADroite == null &&
               !((panneau || eleves) && enseignant) &&
               !_profil &&
-              // SALLE-1B (B05) : l'enfant n'a que le micro et quitter.
+              // L'enfant n'a que le micro et quitter.
               vue.role != RoleSeance.guidee &&
               (actions.onZoomPlus != null || actions.onZoomMoins != null);
           final GeometrieEleve? geometrie = eleve
@@ -1112,13 +1075,12 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             zone: true,
                           ),
                         )
-                      // SALLE-UN-SEUL-CORPS : l'ile, l'alerte et le bandeau
-                      // flottent sur la page et s'effacent avec les
-                      // commandes.
+                      // L'ile, l'alerte et le bandeau flottent sur la page et
+                      // s'effacent avec les commandes.
                       : MasqueAvecCommandes(
-                          // SALLE-DECOMPTE-BARRE : la barre dit la fin ; elle
-                          // reste visible tant que la fin a quelque chose a
-                          // dire, commandes masquees comprises.
+                          // La barre dit la fin ; elle reste visible tant que
+                          // la fin a quelque chose a dire, commandes masquees
+                          // comprises.
                           retenir:
                               widget.chronoFlottant &&
                               PorteeFinSeance.aDire(context),
@@ -1134,19 +1096,18 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                           ),
                         ),
                 );
-          // SALLE-1B (T02, T03) : chez l'enseignant au telephone, la page se pose
-          // ENTRE la capsule (et les messages du haut) et la barre d'appel :
-          // rien ne couvre une ligne de versets. La place reste reservee quand
-          // la capsule et la barre s'effacent (la page ne bouge pas).
+          // Chez l'enseignant au telephone, la page se pose ENTRE la capsule
+          // (et les messages du haut) et la barre d'appel : rien ne couvre une
+          // ligne de versets. La place reste reservee quand la capsule et la
+          // barre s'effacent (la page ne bouge pas).
           final bool pageReservee =
               enseignant &&
               !scene &&
               surface != null &&
               !(media?.pageEnErreur ?? false);
-          // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « le support est
-          // roi ») : la capsule, l'ile et la barre ne reservent plus rien ;
-          // elles flottent sur la page et s'effacent ensemble. Seule la zone
-          // sure (barre d'etat du systeme) garde sa place.
+          // La capsule, l'ile et la barre ne reservent plus rien ; elles
+          // flottent sur la page et s'effacent ensemble. Seule la zone sure
+          // (barre d'etat du systeme) garde sa place.
           final double hautReserve = !pageReservee
               ? 0
               : MediaQuery.paddingOf(context).top +
@@ -1199,9 +1160,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       size: ecran,
                       child: Stack(
                         children: <Widget>[
-                          // SCENE-CLASSE (MODES-AFFICHAGE §3) : la capsule
-                          // en haut et la barre en bas ont leur place
-                          // reservee ; la grille se calcule dans ce qui
+                          // La capsule en haut et la barre en bas ont leur
+                          // place reservee ; la grille se calcule dans ce qui
                           // reste, rien ne passe sur un visage.
                           Positioned.fill(
                             top: _hautSceneEnseignant(context),
@@ -1213,10 +1173,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             child: KeyedSubtree(
                               key: const ValueKey<String>('telephone-scene'),
                               // « Ouvrir le Coran » est pose par la scene,
-                              // jamais par-dessus sa phrase d'attente.
-                              // RUBAN-TELEPHONE : au retour en mode Classe,
-                              // la grille revient en grandissant depuis la
-                              // capsule, plus vite (deux tiers).
+                              // jamais par-dessus sa phrase d'attente. Au
+                              // retour en mode Classe, la grille revient en
+                              // grandissant depuis la capsule, plus vite (deux
+                              // tiers).
                               child: PassageVisages(
                                 key: ValueKey<String>(
                                   'scene-arrivee-$_passage',
@@ -1239,10 +1199,9 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       ),
                     )
                   : null);
-          // RUBAN-TELEPHONE (MODES-AFFICHAGE §5) : la page arrive en fondu
-          // par un voile du fond qui s'efface au-dessus d'elle ([_voilePage]) ;
-          // la page elle-meme n'est jamais enveloppee (elle garde son arbre,
-          // ses lectures et son zoom).
+          // La page arrive en fondu par un voile du fond qui s'efface au-dessus
+          // d'elle ([_voilePage]) ; la page elle-meme n'est jamais enveloppee
+          // (elle garde son arbre, ses lectures et son zoom).
           final Widget? pagePassee = page;
           // Fiche 1, lignes 1, 2, 5 : la capsule (ou le profil deplie) en
           // haut. Sans page ni scene devant une page, rien a reduire : pas de
@@ -1261,20 +1220,13 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       _hauteurHautEns ?? 0,
                     )
               : 0;
-          // TELEPHONE-REDUIT (cahier de la salle §9) : le telephone de
-          // l'enseignant, sous 600 points ; la tablette ne change pas.
+          // Le telephone de l'enseignant, sous 600 points ; la tablette ne
+          // change pas.
           final bool reduit = enseignant && !large;
           // Fiche 1, ligne 2 : la capsule (ou le profil deplie) en haut au
-          // centre. Pilote C12 : le bandeau de secours et l'alerte sont des
-          // alertes, pas des commandes (fiche 0, regle 22) : au-dessus, au
-          // repos comme au toucher, poses sur la page sans la retrecir ; la
-          // capsule se place sous eux et suit le toucher (C10), sauf sur la
-          // scene video en grand.
-          // DYNAMIQUE-CHRONO-2 (relecture du 13/11/2026) : la capsule ne se
-          // rend pas tant que la Dynamique chrono est depliee par-dessus ;
-          // elle revient quand la barre se replie.
-          // VIDEO-SOBRE (arbitrage du pilote du 04/12/2026) : l'annonce ne
-          // passe jamais sous la capsule ; elle se pose dessous.
+          // centre. La capsule ne se rend pas tant que la Dynamique chrono est
+          // depliee par-dessus ; elle revient quand la barre se replie.
+          // L'annonce ne passe jamais sous la capsule ; elle se pose dessous.
           final Widget laCapsule = EviteParAnnonce(
             child: CacheSousDynamique(
               child: _profil
@@ -1288,10 +1240,9 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                         onDeplier: _deplierProfil,
                         onRevenirPage: revenirPage,
                         oeil: !sceneDevant || revenirPage != null,
-                        // RUBAN-TELEPHONE (MODES-AFFICHAGE §4) : en mode
-                        // Document ou Tableau, l'eleve qui recite ; en mode
-                        // Classe il est deja dans la grille (une personne, un
-                        // cadre) : l'enseignant lui-meme.
+                        // En mode Document ou Tableau, l'eleve qui recite ; en
+                        // mode Classe il est deja dans la grille (une personne,
+                        // un cadre) : l'enseignant lui-meme.
                         recitant: sceneDevant ? null : media?.identiteRecitant,
                         nomRecitant: vue.recitantPrenom,
                         // SORTIE-SALLE, Q1 : seulement si l'appel continue hors
@@ -1317,26 +1268,23 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      // SALLE-UN-SEUL-CORPS : l'ile en tete, puis la capsule,
-                      // a la meme place : le profil deplie prend la place de
-                      // l'ile (une seule chose depliee a la fois), la barre
-                      // depliee cache la capsule ([CacheSousDynamique]).
+                      // L'ile en tete, puis la capsule, a la meme place : le
+                      // profil deplie prend la place de l'ile (une seule chose
+                      // depliee a la fois), la barre depliee cache la capsule
+                      // ([CacheSousDynamique]).
                       if (widget.chronoFlottant)
                         Visibility(
-                          // SALLE-DECOMPTE-BARRE : pendant le compte et la
-                          // coupure, la barre reste au-dessus de la feuille
-                          // ou du profil ouverts (ils se posent dessous).
+                          // Pendant le compte et la coupure, la barre reste
+                          // au-dessus de la feuille ou du profil ouverts (ils
+                          // se posent dessous).
                           visible:
                               (!_profil &&
                                   vue.panneau == PanneauOuvert.aucun) ||
                               PorteeFinSeance.presse(context),
                           maintainState: true,
                           child: MasqueAvecCommandes(
-                            // SALLE-DECOMPTE-BARRE (directeur, 16/12/2026 :
-                            // sur sa capture, la barre n'apparaissait pas
-                            // pendant le compte) : tant que la fin a quelque
-                            // chose a dire, la barre reste, commandes
-                            // masquees comprises.
+                            // Tant que la fin a quelque chose a dire, la barre
+                            // reste, commandes masquees comprises.
                             retenir: PorteeFinSeance.aDire(context),
                             child: Padding(
                               padding: const EdgeInsets.only(
@@ -1397,20 +1345,20 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           );
           return CommandesMasquables(
             delai: AppMouvement.masquageSalle,
-            // SCENE-CLASSE (MODES-AFFICHAGE §3) : sans page, la scene (les
-            // visages) s'arrete au-dessus de la barre : rien ne passe sur un
-            // visage. Sur la page, rien ne change (la page garde l'ecran).
+            // Sans page, la scene (les visages) s'arrete au-dessus de la barre
+            // : rien ne passe sur un visage. Sur la page, rien ne change (la
+            // page garde l'ecran).
             margeLecture: page == null,
             maintenir:
                 vue.visioMaintenue ||
-                // Lot CORAN-ELEVE : rien a lire avant qu'un support soit
-                // presente (scene, videos) ; la phrase du micro en attente ;
-                // l'Interface guidee entre ses deux rangees.
+                // Rien a lire avant qu'un support soit presente (scene, videos)
+                // ; la phrase du micro en attente ; l'Interface guidee entre
+                // ses deux rangees.
                 (!vue.conduitLaSeance && page == null) ||
                 (!vue.conduitLaSeance && _microAttente) ||
-                // SALLE-UN-SEUL-CORPS : l'Interface guidee suit la meme regle
-                // (plus de rangees toujours visibles) ; seul un echec, qui
-                // demande un geste, retient les commandes.
+                // L'Interface guidee suit la meme regle (plus de rangees
+                // toujours visibles) ; seul un echec, qui demande un geste,
+                // retient les commandes.
                 vue.titreEchec != null ||
                 (panneau && telephone) ||
                 (_profil && enseignant) ||
@@ -1430,17 +1378,16 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     children: <Widget>[
                       haut,
                       Expanded(
-                        // SALLE-L14-L15 (defaut « hors liste » du 11/12) : au
-                        // telephone couche, la barre du bas depasse le tiers
+                        // Au telephone couche, la barre du bas depasse le tiers
                         // de la hauteur et passe par-dessus ; les visages
-                        // s'arretent au-dessus d'elle (la pastille
-                        // « Quitter » recouvrait la tuile apres la fin).
+                        // s'arretent au-dessus d'elle (la pastille « Quitter »
+                        // recouvrait la tuile apres la fin).
                         child: _AuDessusDesCommandes(
                           child: SafeArea(
                             top: false,
-                            // RUBAN-TELEPHONE : au retour en mode Classe, la
-                            // grille revient en grandissant depuis la
-                            // vignette, plus vite (deux tiers).
+                            // Au retour en mode Classe, la grille revient en
+                            // grandissant depuis la vignette, plus vite (deux
+                            // tiers).
                             child: PassageVisages(
                               key: ValueKey<String>('scene-arrivee-$_passage'),
                               jouer: _versGrille,
@@ -1461,9 +1408,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                   )
                 else
                   MasqueAuToucher(
-                    // SALLE-1B (SPEC §0) : un toucher sur la page efface la
-                    // capsule et la barre ; le pointeur de l'enseignant tient
-                    // le toucher pour lui.
+                    // Un toucher sur la page efface la capsule et la barre ; le
+                    // pointeur de l'enseignant tient le toucher pour lui.
                     actif: !_outilActif(),
                     child: Listener(
                       behavior: HitTestBehavior.translucent,
@@ -1480,10 +1426,9 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             ),
                     ),
                   ),
-                // RUBAN-TELEPHONE : la grille qui part retrecit vers la place
-                // du ruban et s'efface (ni geste ni lecture), pendant que le
-                // cadre du ruban arrive en grandissant ; puis elle est
-                // retiree.
+                // La grille qui part retrecit vers la place du ruban et
+                // s'efface (ni geste ni lecture), pendant que le cadre du ruban
+                // arrive en grandissant ; puis elle est retiree.
                 if (_voilePage && page != null && !sceneDevant)
                   Positioned.fill(
                     child: PassageVisages(
@@ -1530,11 +1475,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     ),
                   ),
                 ?hautEleve,
-                // SALLE-UN-SEUL-CORPS (ADR-011, arbitrage du pilote du
-                // 11/12/2026) : la mention « Visite de controle possible. »
-                // et le mot d'etat du lien quand il y a une situation a dire
-                // (reconnexion, reseau faible) restent toujours visibles,
-                // une ligne discrete en haut ; le reste de l'ile s'efface.
+                // La mention « Visite de controle possible. » et le mot d'etat
+                // du lien quand il y a une situation a dire (reconnexion,
+                // reseau faible) restent toujours visibles, une ligne discrete
+                // en haut ; le reste de l'ile s'efface.
                 if (widget.chronoFlottant)
                   PositionedDirectional(
                     top: MediaQuery.paddingOf(context).top,
@@ -1551,10 +1495,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       ),
                     ),
                   ),
-                // Pilote C10 (27/10) : sur la scene video en grand, rien a
-                // proteger, la capsule reste au repos ; sur la page, elle se
-                // masque avec les commandes (C12 : sous les alertes).
-                // DYNAMIQUE-CHRONO-2 : pas de capsule sous la barre depliee.
+                // Pas de capsule sous la barre depliee.
                 if (capsule) capsuleEnHaut,
                 if (panneau && telephone && !enseignant)
                   PositionedDirectional(
@@ -1568,10 +1509,9 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       hauteurMax: ecran.height * _partPanneau,
                     ),
                   ),
-                // GRILLE-COMMANDES (directeur, 11/11/2026) : au repos, plus
-                // de bouton « Commandes » ; seul le Pointeur tenu reste, a
-                // sa place dans la barre (l'enseignant voit qu'il l'a en
-                // main, et le repose d'un appui).
+                // Au repos, plus de bouton « Commandes » ; seul le Pointeur
+                // tenu reste, a sa place dans la barre (l'enseignant voit qu'il
+                // l'a en main, et le repose d'un appui).
                 if (enseignant &&
                     vue.panneau == PanneauOuvert.aucun &&
                     BarreCommandesTelephone.aLePointeur(context, vue, actions))
@@ -1593,11 +1533,11 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             ),
                           ),
                   ),
-                // SALLE-CONFORT-ELEVE : la vignette de l'enseignant vit dans le
-                // contenu, pas dans la couche des commandes : sa languette
-                // (rangee) reste visible au bord quand les commandes
-                // s'effacent ; la vignette depliee s'efface avec elles
-                // ([MasqueAvecCommandes], dans [VignetteAimantee]).
+                // La vignette de l'enseignant vit dans le contenu, pas dans la
+                // couche des commandes : sa languette (rangee) reste visible au
+                // bord quand les commandes s'effacent ; la vignette depliee
+                // s'efface avec elles ([MasqueAvecCommandes], dans
+                // [VignetteAimantee]).
                 if (page != null && vue.voitVignetteSurSupport)
                   if (geometrie != null)
                     _vignetteEleve(context, geometrie)
@@ -1659,11 +1599,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             end: 0,
                             child: haut,
                           ),
-                        // Plan §4 : le tiroir des Commandes et la feuille
-                        // des eleves montent du bas, AU-DESSUS de la pilule
-                        // de l'appel : a 360 en texte agrandi, ils se tassent
-                        // au lieu de la recouvrir. Fiche 1, ligne 11 : ils
-                        // s'arretent aussi sous la capsule.
+                        // Fiche 1, ligne 11 : ils s'arretent aussi sous la
+                        // capsule.
                         PositionedDirectional(
                           top: hautColonne,
                           start: 0,
@@ -1712,8 +1649,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                                   ),
                                 KeyedSubtree(
                                   key: _cleBas,
-                                  // SALLE-1B : la barre est toujours mesuree ;
-                                  // la page (comme la grille) s'arrete dessus.
+                                  // La barre est toujours mesuree ; la page
+                                  // (comme la grille) s'arrete dessus.
                                   child: _MesureHauteur(
                                     onHauteur: _surHauteurBasScene,
                                     child: bas,
@@ -1723,10 +1660,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             ),
                           ),
                         ),
-                        // SALLE-1B (T02, faute 8 de la tablette) : chez l'enseignant,
-                        // le zoom ne flotte plus a cheval sur le bord de la page ; il
-                        // est dans la bande du haut, au bord de fin, en face de la
-                        // capsule (rien de la page n'est couvert).
+                        // Chez l'enseignant, le zoom ne flotte plus a cheval
+                        // sur le bord de la page ; il est dans la bande du
+                        // haut, au bord de fin, en face de la capsule (rien de
+                        // la page n'est couvert).
                         if (zoom && enseignant && capsule)
                           PositionedDirectional(
                             top:
@@ -1789,8 +1726,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     );
   }
 
-  /// La vignette de l'enseignant chez l'eleve (lot CORAN-ELEVE, deplacee
-  /// dans le contenu par SALLE-CONFORT-ELEVE : sa languette reste visible).
+  /// La vignette de l'enseignant chez l'eleve.
   Widget _vignetteEleve(BuildContext context, GeometrieEleve geometrie) {
     final EdgeInsets zoneSure = MediaQuery.paddingOf(context);
     final bool cote = geometrie.cote;
@@ -1799,8 +1735,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
       vue: vue,
       largeur: cote ? largeurCadreBande(geometrie) : largeurVignetteTelephone,
       haut: zoneSure.top + AppSpacing.lg,
-      // SALLE-ELEVE : hors des bandes de cote, la barre d'appel passe
-      // par-dessus la page : le coin du bas se pose AU-DESSUS d'elle.
+      // Hors des bandes de cote, la barre d'appel passe par-dessus la page : le
+      // coin du bas se pose AU-DESSUS d'elle.
       bas: cote
           ? zoneSure.bottom + AppSpacing.lg
           : zoneSure.bottom +
@@ -1810,21 +1746,21 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                 AppSpacing.lg,
       coinsPermis: cote
           ? const <CoinVignette>[CoinVignette.hautFin, CoinVignette.basDebut]
-          // SALLE-ELEVE : au depart, en bas (au-dessus de la barre) : ni
-          // l'en-tete de la sourate ni la premiere ligne ne sont cachees ;
-          // le haut reste permis, au doigt.
+          // Au depart, en bas (au-dessus de la barre) : ni l'en-tete de la
+          // sourate ni la premiere ligne ne sont cachees ; le haut reste
+          // permis, au doigt.
           : const <CoinVignette>[CoinVignette.basFin, CoinVignette.hautFin],
-      // Lot VIGNETTE-TELEPHONE : sur les cotes, la languette vit au bord de
-      // la bande, hors de la page. En Interface guidee (rangees), l'enfant
-      // garde toujours le visage de son enseignant : pas de rangement.
+      // Sur les cotes, la languette vit au bord de la bande, hors de la page.
+      // En Interface guidee (rangees), l'enfant garde toujours le visage de son
+      // enseignant : pas de rangement.
       rangeable: cote || vue.role != RoleSeance.guidee,
       arrivee: _versRuban,
     );
   }
 
-  /// Lot CORAN-ELEVE : ce qui flotte autour de la page de l'eleve, chacun a
-  /// sa place hors de la page ([GeometrieEleve]) ; tout se masque ensemble
-  /// au delai, et la place reste reservee (la page ne bouge pas).
+  /// Ce qui flotte autour de la page de l'eleve, chacun a sa place hors de la
+  /// page ([GeometrieEleve]) ; tout se masque ensemble au delai, et la place
+  /// reste reservee (la page ne bouge pas).
   Widget _commandesEleve({
     required Size ecran,
     required GeometrieEleve geometrie,
@@ -1839,13 +1775,12 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
       size: ecran,
       child: Stack(
         children: <Widget>[
-          // RUBAN-TELEPHONE (MODES-AFFICHAGE §4) : sur un ecran large, la bande
-          // de cote porte aussi le cadre de l'eleve qui recite, apres celui de
-          // l'enseignant : au milieu de la bande de debut (sous la Dynamique
-          // chrono, au-dessus du coin bas ou l'on peut poser l'enseignant), a
-          // la meme taille. La page garde toute sa taille, rien ne la
-          // recouvre ; une personne, un cadre (le recitant n'est nulle part ailleurs
-          // dans ce mode).
+          // Sur un ecran large, la bande de cote porte aussi le cadre de
+          // l'eleve qui recite, apres celui de l'enseignant : au milieu de la
+          // bande de debut (sous la Dynamique chrono, au-dessus du coin bas ou
+          // l'on peut poser l'enseignant), a la meme taille. La page garde
+          // toute sa taille, rien ne la recouvre ; une personne, un cadre (le
+          // recitant n'est nulle part ailleurs dans ce mode).
           if (PorteeMediaSalle.de(context)?.identiteRecitant
               case final String recitant when cote)
             PositionedDirectional(
@@ -1865,13 +1800,13 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                 ),
               ),
             ),
-          // RUBAN-TELEPHONE : sur les cotes, la phrase d'etat en haut de la
-          // bande de debut, sous la Dynamique chrono ; elle vient et part avec
-          // les commandes. (En Interface guidee, elle reste sur la pilule du
-          // bas, dans sa rangee reservee.)
+          // Sur les cotes, la phrase d'etat en haut de la bande de debut, sous
+          // la Dynamique chrono ; elle vient et part avec les commandes. (En
+          // Interface guidee, elle reste sur la pilule du bas, dans sa rangee
+          // reservee.)
           if (cote)
             PositionedDirectional(
-              // DYNAMIQUE-CHRONO-1 : sous la zone de la barre, mesuree.
+              // Sous la zone de la barre, mesuree.
               top:
                   _hauteurHautBande ??
                   zoneSure.top +
@@ -1884,9 +1819,9 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
             ),
           // Le zoom : debout au milieu du bord de fin, sans fond (les boutons
           // ronds portent le leur). Sur les cotes, dans la bande ; sinon
-          // (tablette en portrait), dans la marge blanche de la page, a
-          // hauteur du texte : il ne couvre plus l'en-tete de la sourate ni
-          // le cadre du haut (DEFAUTS-1212-B), et la page ne bouge pas.
+          // (tablette en portrait), dans la marge blanche de la page, a hauteur
+          // du texte : il ne couvre plus l'en-tete de la sourate ni le cadre du
+          // haut, et la page ne bouge pas.
           if (zoom)
             PositionedDirectional(
               top: 0,
@@ -1942,10 +1877,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   }
 }
 
-/// SALLE-L14-L15 : la scene sans page s'arrete au-dessus des commandes quand
-/// elles passent par-dessus ([CommandesMasquables.recouvrementDe] : au
-/// telephone couche, la barre du bas depasse le tiers de la hauteur). Ailleurs
-/// le recouvrement vaut 0 et rien ne change.
+/// La scene sans page s'arrete au-dessus des commandes quand elles passent
+/// par-dessus ([CommandesMasquables.recouvrementDe] : au telephone couche, la
+/// barre du bas depasse le tiers de la hauteur). Ailleurs le recouvrement vaut
+/// 0 et rien ne change.
 class _AuDessusDesCommandes extends StatelessWidget {
   const _AuDessusDesCommandes({required this.child});
 
@@ -1963,14 +1898,13 @@ class _AuDessusDesCommandes extends StatelessWidget {
   );
 }
 
-/// RUBAN-TELEPHONE (directeur, 11/11/2026, cahier §8 : « messages tantot en
-/// haut, tantot en bas ») : la phrase d'etat de l'eleve posee en haut, sous la
-/// Dynamique chrono, au lieu d'etre posee sans fond sur la page au-dessus de la
-/// pilule. Elle vit dans la couche des commandes : elle se lit a l'entree (le
-/// micro en attente retient les commandes [AppMouvement.ilePassage]) et a
-/// chaque toucher qui les ramene, puis part avec elles ; jamais posee sur la
-/// page pour de bon. Le lecteur d'ecran l'entend comme avant (zone vivante pour
-/// le micro) ; les commandes restent toujours visibles pour lui.
+/// La phrase d'etat de l'eleve posee en haut, sous la Dynamique chrono, au lieu
+/// d'etre posee sans fond sur la page au-dessus de la pilule. Elle vit dans la
+/// couche des commandes : elle se lit a l'entree (le micro en attente retient
+/// les commandes [AppMouvement.ilePassage]) et a chaque toucher qui les ramene,
+/// puis part avec elles ; jamais posee sur la page pour de bon. Le lecteur
+/// d'ecran l'entend comme avant (zone vivante pour le micro) ; les commandes
+/// restent toujours visibles pour lui.
 class _StatutEnHaut extends StatelessWidget {
   const _StatutEnHaut({required this.vue});
 
@@ -1989,7 +1923,7 @@ class _StatutEnHaut extends StatelessWidget {
   }
 }
 
-/// RUBAN-TELEPHONE : la cle de la phrase d'etat posee en haut (tests).
+/// La cle de la phrase d'etat posee en haut (tests).
 const Key cleStatutEnHaut = ValueKey<String>('statut-en-haut');
 
 /// La hauteur de la pilule d'etat ([DynamiqueChrono]).
@@ -1998,18 +1932,16 @@ const double hauteurPiluleEtat = AppSpacing.xxxl + AppSpacing.xs;
 /// Un coin de la scene ou la vignette s'aimante.
 enum CoinVignette { hautDebut, hautFin, basDebut, basFin }
 
-/// Lot salle 2 (directeur, 25/10/2026) : la vignette video, deplacable au
-/// doigt et a la souris, aimantee au coin le plus proche du lacher (standard
-/// Meet, FaceTime). Le coin choisi est garde pendant la seance (stockage de
-/// la route). Toucher la vignette la met toujours en grand.
+/// Lot salle 2 : la vignette video, deplacable au doigt et a la souris,
+/// aimantee au coin le plus proche du lacher (standard Meet, FaceTime). Le coin
+/// choisi est garde pendant la seance (stockage de la route). Toucher la
+/// vignette la met toujours en grand.
 ///
-/// Lot VIGNETTE-TELEPHONE (directeur, 11/11/2026 : « bouger les vignettes de
-/// video ou les cacher comme on le veut ») : quand elle est [rangeable],
-/// glissee au-dela du bord gauche ou droit, elle se range et laisse une
-/// [LanguetteBord] sur ce bord, a la hauteur du rangement ; toucher ou tirer
-/// la languette la ramene au coin le plus proche de ce bord. Une poignee
-/// (« Ranger la video de … ») la range d'un simple appui (WCAG 2.5.7).
-/// Ranger la video ne touche qu'a l'affichage chez soi : la camera de
+/// Quand elle est [rangeable], glissee au-dela du bord gauche ou droit, elle se
+/// range et laisse une [LanguetteBord] sur ce bord, a la hauteur du rangement ;
+/// toucher ou tirer la languette la ramene au coin le plus proche de ce bord.
+/// Une poignee (« Ranger la video de … ») la range d'un simple appui (WCAG
+/// 2.5.7). Ranger la video ne touche qu'a l'affichage chez soi : la camera de
 /// l'enseignant et les droits ne changent pas, rien n'est envoye au serveur.
 /// L'etat range est garde pendant la seance, comme le coin.
 class VignetteAimantee extends StatefulWidget {
@@ -2024,17 +1956,17 @@ class VignetteAimantee extends StatefulWidget {
     super.key,
   });
 
-  /// RUBAN-TELEPHONE (MODES-AFFICHAGE §5) : vrai pendant l'image ou la salle
-  /// passe du mode Classe a la page : la vignette arrive en grandissant
-  /// (une fois, au montage), pendant que la grille retrecit vers elle.
+  /// Vrai pendant l'image ou la salle passe du mode Classe a la page : la
+  /// vignette arrive en grandissant (une fois, au montage), pendant que la
+  /// grille retrecit vers elle.
   final bool arrivee;
 
   final VueSeance vue;
   final double largeur;
 
-  /// Lot CORAN-ELEVE : les coins ou la vignette peut se poser sans recouvrir
-  /// la page de l'eleve (le premier est celui par defaut) ; lachee ailleurs,
-  /// elle rejoint le plus proche. `null` : les quatre coins.
+  /// Les coins ou la vignette peut se poser sans recouvrir la page de l'eleve
+  /// (le premier est celui par defaut) ; lachee ailleurs, elle rejoint le plus
+  /// proche. `null` : les quatre coins.
   final List<CoinVignette>? coinsPermis;
 
   /// La marge des coins du haut (sous la ligne d'etat) et du bas (au-dessus
@@ -2042,8 +1974,8 @@ class VignetteAimantee extends StatefulWidget {
   final double haut;
   final double bas;
 
-  /// Lot VIGNETTE-TELEPHONE : la vignette se range au bord (eleve, tuteur,
-  /// controleur devant une page) ; faux ailleurs (rien ne change).
+  /// La vignette se range au bord (eleve, tuteur, controleur devant une page) ;
+  /// faux ailleurs (rien ne change).
   final bool rangeable;
 
   /// La cle de la vignette deplacable (tests).
@@ -2094,7 +2026,7 @@ class _EtatVignetteAimantee extends State<VignetteAimantee>
   /// La taille de la scene (mesuree a chaque mise en page).
   Size _ecran = Size.zero;
 
-  /// SALLE-ELEVE : la cle de la memoire « indication deja vue ».
+  /// La cle de la memoire « indication deja vue ».
   static const String _cleIndication = 'salle-vignette-indication';
 
   /// Vrai pendant que l'indication de la premiere fois est montree.
@@ -2149,8 +2081,8 @@ class _EtatVignetteAimantee extends State<VignetteAimantee>
       context,
     )?.readState(context, identifier: _cleStockage) as CoinVignette?;
     final List<CoinVignette>? permis = widget.coinsPermis;
-    // SALLE-ELEVE : sans coin impose, la vignette se pose en bas, jamais sur
-    // l'en-tete de la sourate ni sur la premiere ligne.
+    // Sans coin impose, la vignette se pose en bas, jamais sur l'en-tete de la
+    // sourate ni sur la premiere ligne.
     if (permis == null) return lu ?? CoinVignette.basFin;
     return lu != null && permis.contains(lu) ? lu : permis.first;
   }
@@ -2448,8 +2380,8 @@ class _EtatVignetteAimantee extends State<VignetteAimantee>
   Widget build(BuildContext context) {
     final String nom = deDevant(widget.vue.nomEnseignant);
     return Positioned.fill(
-      // DYNAMIQUE-CHRONO-2 : pas de vignette sous la barre depliee, au
-      // telephone (sur les cotes, elle vit dans la bande, hors de la barre).
+      // Pas de vignette sous la barre depliee, au telephone (sur les cotes,
+      // elle vit dans la bande, hors de la barre).
       child: CacheSousDynamique(
         actif: !widget.rangeable,
         child: LayoutBuilder(
@@ -2474,8 +2406,8 @@ class _EtatVignetteAimantee extends State<VignetteAimantee>
                     x: place.dx,
                     largeur: widget.largeur,
                     top: place.dy,
-                    // SALLE-CONFORT-ELEVE : la vignette depliee s'efface avec
-                    // les commandes ; seule la languette reste.
+                    // La vignette depliee s'efface avec les commandes ; seule
+                    // la languette reste.
                     child: MasqueAvecCommandes(
                       child: _glissable(
                         KeyedSubtree(
@@ -2492,8 +2424,8 @@ class _EtatVignetteAimantee extends State<VignetteAimantee>
                                   vue: widget.vue,
                                   largeur: widget.largeur,
                                 ),
-                                // SALLE-ELEVE : le geste se voit. La prise
-                                // ne capte rien : toute la vignette se glisse.
+                                // La prise ne capte rien : toute la vignette se
+                                // glisse.
                                 PositionedDirectional(
                                   top: AppSpacing.xs,
                                   end: AppSpacing.xs,
@@ -2604,8 +2536,8 @@ VoidCallback? _declencheur(ActionsSeance actions, VueSeance vue) =>
     ? actions.onCommandes
     : null;
 
-/// GRILLE-COMMANDES : la barre de l'enseignant ([BarreCommandesTelephone]),
-/// a la marge de l'ecran (16), jamais plus large qu'une feuille du bas.
+/// La barre de l'enseignant ([BarreCommandesTelephone]), a la marge de l'ecran
+/// (16), jamais plus large qu'une feuille du bas.
 class _BarreEnseignant extends StatelessWidget {
   const _BarreEnseignant({
     required this.vue,
@@ -2672,19 +2604,17 @@ class _PointeurTenuAuRepos extends ConsumerWidget {
   }
 }
 
-/// Pilote C8 : la largeur maximale du tiroir et de la feuille des eleves
-/// (feuille du bas Material 3 sur tablette).
 const double largeurMaxFeuille = AppSpacing.respiration * 10;
 
 /// La part maximale de l'ecran que prend le panneau des Commandes.
 const double _partPanneau = 0.6;
 
-/// Le haut de la scene : le bandeau de secours s'il y a lieu, l'alerte
-/// (camera) ; « Eleves », la vignette et la croix en coin.
+/// Le haut de la scene : le bandeau de secours s'il y a lieu, l'alerte (camera)
+/// ; « Eleves », la vignette et la croix en coin.
 ///
-/// DYNAMIQUE-CHRONO-1 : la Dynamique chrono, la presence et la mention n'y
-/// sont plus (elles ont leur rangee reservee, au-dessus), sauf dans la bande
-/// de debut d'un ecran large ([zone]) : c'est alors la place reservee.
+/// La Dynamique chrono, la presence et la mention n'y sont plus (elles ont leur
+/// rangee reservee, au-dessus), sauf dans la bande de debut d'un ecran large
+/// ([zone]) : c'est alors la place reservee.
 class _Haut extends StatelessWidget {
   const _Haut({
     required this.vue,
@@ -2697,8 +2627,8 @@ class _Haut extends StatelessWidget {
     this.flottante = false,
   });
 
-  /// SALLE-UN-SEUL-CORPS : l'ile flotte sur la page ; la mention permanente
-  /// est posee a part, en haut, toujours visible ([cleLigneMentionSalle]).
+  /// L'ile flotte sur la page ; la mention permanente est posee a part, en
+  /// haut, toujours visible ([cleLigneMentionSalle]).
   final bool flottante;
 
   /// Le micro local est ouvert : signe dans la Dynamique chrono.
@@ -2718,9 +2648,9 @@ class _Haut extends StatelessWidget {
     final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
     final Widget? alerte = media?.alerte;
     final ({int nombre, VoidCallback onPress})? eleves = media?.boutonEleves;
-    // Lot salle 3 (directeur, 25/10/2026) : un support ouvert se ferme. La
-    // croix « Ranger dans la bibliotheque » se tient au bord de fin, en haut,
-    // pour l'enseignant qui presente une page.
+    // Lot salle 3 : un support ouvert se ferme. La croix « Ranger dans la
+    // bibliotheque » se tient au bord de fin, en haut, pour l'enseignant qui
+    // presente une page.
     final VoidCallback? ranger = vue.voitRanger ? actions.onRanger : null;
     final Widget? fermer = ranger == null
         ? null
@@ -2748,9 +2678,8 @@ class _Haut extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            // K4 (ordinateur, 25/10/2026) : une rangee ; la pilule d'etat et
-            // « Eleves » a sa droite, en haut a gauche ; la vignette en haut a
-            // droite.
+            // Une rangee ; la pilule d'etat et « Eleves » a sa droite, en haut
+            // a gauche ; la vignette en haut a droite.
             if (aCote)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2886,18 +2815,17 @@ class PiluleZoomSalle extends StatelessWidget {
     super.key,
   });
 
-  /// Directeur, 11/11/2026 : sans fond. Les boutons ronds portent deja le
-  /// leur ; un bouton absent (premier ou dernier palier) garde sa place,
-  /// invisible, et ne laisse plus une pilule a moitie vide.
+  /// Les boutons ronds portent deja le leur ; un bouton absent (premier ou
+  /// dernier palier) garde sa place, invisible, et ne laisse plus une pilule a
+  /// moitie vide.
   final bool nue;
 
-  /// Pilote C2 : la couche sombre de l'enseignant au telephone.
   final bool couche;
 
   final ActionsSeance actions;
 
-  /// Ordinateur (plan du 26/10/2026) : moins puis plus, en rangee, dans la
-  /// ligne du titre de la page.
+  /// Ordinateur : moins puis plus, en rangee, dans la ligne du titre de la
+  /// page.
   final bool horizontale;
 
   @override
@@ -2982,8 +2910,8 @@ class _Bas extends StatelessWidget {
     this.statutEnTete = false,
   });
 
-  /// RUBAN-TELEPHONE : la phrase d'etat de l'eleve est posee en haut
-  /// ([_StatutEnHaut]), pas au-dessus de la pilule.
+  /// La phrase d'etat de l'eleve est posee en haut ([_StatutEnHaut]), pas
+  /// au-dessus de la pilule.
   final bool statutEnTete;
 
   final VueSeance vue;
@@ -3000,27 +2928,25 @@ class _Bas extends StatelessWidget {
   /// ordinateur : au bord droit (posee ailleurs).
   final bool paletteAuDessus;
 
-  // SALLE-UX-SUITE-1216 : masquee, la barre est une zone qui ramene les
-  // commandes ; hors d'elle, la page garde ses touchers.
+  // Masquee, la barre est une zone qui ramene les commandes ; hors d'elle, la
+  // page garde ses touchers.
   @override
   Widget build(BuildContext context) =>
       ZoneCommandes(child: Builder(builder: _construire));
 
   Widget _construire(BuildContext context) {
     final VoidCallback? commandes = actions.onCommandes;
-    // GRILLE-COMMANDES (directeur, 11/11/2026) : chez l'enseignant, UNE
-    // barre aux cases egales (Micro, Camera, Eleves, Pointeur, Plus,
-    // Quitter) ; la palette du tableau ouvert reste juste au-dessus.
+    // Chez l'enseignant, UNE barre aux cases egales (Micro, Camera, Eleves,
+    // Pointeur, Plus, Quitter) ; la palette du tableau ouvert reste juste
+    // au-dessus.
     if (enseignantTelephone) {
       final Widget barreSeule = _BarreEnseignant(
         vue: vue,
         actions: actions,
         local: local,
       );
-      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : la pilule « La classe
-      // voit la page | Cacher » posee entre la page et la barre volait la
-      // place du mushaf) : l'etat du partage est une marque de l'ile, son
-      // geste une ligne du tiroir « Plus » ; rien ne se pose plus ici.
+      // L'etat du partage est une marque de l'ile, son geste une ligne du
+      // tiroir « Plus » ; rien ne se pose plus ici.
       final Widget barre = barreSeule;
       if (!paletteAuDessus || !vue.tableauOuvert || actions.onTableau == null) {
         return barre;
@@ -3040,9 +2966,9 @@ class _Bas extends StatelessWidget {
         ],
       );
     }
-    // Standard des commandes d'appel (24/10/2026) : une seule pilule, « Plus »
-    // dedans ; aucun declencheur a cote. S0.3b : tableau ouvert, sa palette
-    // juste au-dessus, horizontale.
+    // Standard des commandes d'appel : une seule pilule, « Plus » dedans ;
+    // aucun declencheur a cote. S0.3b : tableau ouvert, sa palette juste
+    // au-dessus, horizontale.
     final Widget dock = DockSeance(
       vue: vue,
       actions: actions,
@@ -3126,8 +3052,8 @@ class _PanneauCommandes extends StatelessWidget {
   }
 }
 
-/// SALLE-ELEVE : la prise de la vignette (six points), toujours visible : la
-/// video se deplace et se range, et rien ne le disait.
+/// La prise de la vignette (six points), toujours visible : la video se deplace
+/// et se range, et rien ne le disait.
 class _PriseVignette extends StatelessWidget {
   const _PriseVignette({required this.nom});
 
@@ -3161,9 +3087,9 @@ class _PriseVignette extends StatelessWidget {
   }
 }
 
-/// SALLE-ELEVE : l'indication de la premiere fois, posee a cote de la
-/// vignette (jamais sur la page elle-meme plus que la vignette), une seule
-/// fois, puis elle disparait seule.
+/// L'indication de la premiere fois, posee a cote de la vignette (jamais sur la
+/// page elle-meme plus que la vignette), une seule fois, puis elle disparait
+/// seule.
 class _IndicationVignette extends StatelessWidget {
   const _IndicationVignette({
     required this.place,

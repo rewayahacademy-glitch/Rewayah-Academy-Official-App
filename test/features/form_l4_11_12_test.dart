@@ -86,9 +86,9 @@ Future<FauxEvaluationsFormL2> _ouvrirPlanification(WidgetTester tester) async {
 }
 
 void main() {
-  // ENTREE-ORDRE (05/11/2026) : ces parcours partent de la connexion d'un
-  // appareil qui a deja connu un compte ; l'appareil neuf, qui arrive sur le
-  // questionnaire, est prouve dans test/router/entree_ordre_test.dart.
+  // Ces parcours partent de la connexion d'un appareil qui a deja connu un
+  // compte ; l'appareil neuf, qui arrive sur le questionnaire, est prouve dans
+  // test/router/entree_ordre_test.dart.
   setUp(() => ecrireMemoireAppareil(clefCompteConnu, '1'));
   tearDown(() => effacerMemoireAppareil(clefCompteConnu));
 
@@ -234,7 +234,7 @@ void main() {
       await _presser(tester, _personne('Maryam Sow'));
       expect(
         _libelleJeton(tester),
-        // Duree insecable (DUREE-INSECABLE-3, JONCTION-LIGNES-1).
+        // Duree insecable.
         LibellesGroupe.insecable('Observation de Maryam, le 04/10/2026, 8 h'),
       );
 
@@ -246,14 +246,14 @@ void main() {
       );
       expect(
         _libelleJeton(tester),
-        // Duree insecable (DUREE-INSECABLE-3, JONCTION-LIGNES-1).
+        // Duree insecable.
         LibellesGroupe.insecable('Observation de Maryam, le 04/10/2026, 4 h'),
       );
 
       await _presser(tester, _personne('Yacine Benali'));
       expect(
         _libelleJeton(tester),
-        // Duree insecable (DUREE-INSECABLE-3, JONCTION-LIGNES-1).
+        // Duree insecable.
         LibellesGroupe.insecable('Observation de Yacine, le 04/10/2026, 4 h'),
       );
     });
@@ -293,7 +293,7 @@ void main() {
 
       expect(
         agents.emissions.single.libelle,
-        // Duree insecable (DUREE-INSECABLE-3, JONCTION-LIGNES-1).
+        // Duree insecable.
         LibellesGroupe.insecable('Observation de Maryam, le 04/10/2026, 8 h'),
       );
     });

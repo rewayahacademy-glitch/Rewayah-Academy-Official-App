@@ -1,7 +1,6 @@
-// CORRIGER-SOURATE-DIRECTION (garde-cap, 12/11/2026) : les sourates validees
-// d'une Classe que la personne connectee peut retirer. La liste vient du
-// serveur (capacite par ligne, jamais le role) ; le retrait attend le
-// serveur ; vide, erreur et hors ligne se disent. Donnees fictives.
+// Les sourates validees d'une Classe que la personne connectee peut retirer. La
+// liste vient du serveur (capacite par ligne, jamais le role) ; le retrait
+// attend le serveur ; vide, erreur et hors ligne se disent. Donnees fictives.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -268,8 +267,8 @@ void main() {
     );
   });
 
-  // R3 : la section de la fiche de la Classe, 390, clair, sombre et arabe.
-  // Donnees fictives. Jamais sans CAPTURE_DIR.
+  // La section de la fiche de la Classe, 390, clair, sombre et arabe. Donnees
+  // fictives. Jamais sans CAPTURE_DIR.
   group('Capture : sourates retirables', skip: sautSansCapture, () {
     for (final (String nom, AppLocale langue, ThemeMode theme)
         in <(String, AppLocale, ThemeMode)>[

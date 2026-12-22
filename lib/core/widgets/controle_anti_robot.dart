@@ -1,11 +1,10 @@
-// ANTI-ROBOT (03/11/2026) : le controle « je ne suis pas un robot » d'un
-// ecran de connexion, seul point d'entree de cette fonction (lib/CLAUDE.md).
+// Le controle « je ne suis pas un robot » d'un ecran de connexion, seul point
+// d'entree de cette fonction.
 //
 // Presque invisible : le widget de Cloudflare ne prend de place que s'il
-// demande une interaction. L'ecran dit seulement ce qui compte pour la
-// personne : la verification tourne pendant un envoi, elle n'a pas abouti
-// (« Reessayer »), ou le reseau ne repond pas. Jamais le mot « robot » a une
-// famille (fiche PLAN-LOTS §13).
+// demande une interaction. L'ecran dit seulement ce qui compte pour la personne
+// : la verification tourne pendant un envoi, elle n'a pas abouti (« Reessayer
+// »), ou le reseau ne repond pas. Jamais le mot « robot » a une famille.
 import 'package:flutter/material.dart';
 
 import '../agent/recharger_adresse.dart';
@@ -84,14 +83,13 @@ class _ControleAntiRobotState extends State<ControleAntiRobot> {
         };
         final bool echec =
             etat == EtatAntiRobot.erreur || etat == EtatAntiRobot.horsLigne;
-        // CONNEXION-UX (03/11/2026) : l'ecart avec le champ qui precede ne se
-        // pose que quand la case ou une phrase se montre ; sinon le controle
-        // ne prend qu'un point de haut et la page reste celle d'avant.
+        // L'ecart avec le champ qui precede ne se pose que quand la case ou une
+        // phrase se montre ; sinon le controle ne prend qu'un point de haut et
+        // la page reste celle d'avant.
         final bool montre = _visible || phrase != null;
-        // CAPTCHA-PLACE (directeur, 16/11/2026 ; DECISION-FLUIDITE) : la case
-        // apparait et disparait sans saut : la hauteur s'anime (`AnimatedSize`),
-        // environ 200 ms ; sous « reduire les animations », sans duree. Le
-        // fondu de la case est retire (PE-A5, voir plus bas).
+        // La case apparait et disparait sans saut : la hauteur s'anime
+        // (`AnimatedSize`), environ 200 ms ; sous « reduire les animations »,
+        // sans duree. Le fondu de la case est retire (PE-A5, voir plus bas).
         final Duration duree = AppMouvement.duree(
           context,
           AppMouvement.apparition,
@@ -193,10 +191,10 @@ class _ControleAntiRobotState extends State<ControleAntiRobot> {
   }
 }
 
-/// PE-A5 (20/11/2026) : la phrase d'un echec de la verification, selon sa
-/// cause ; au second echec sans cause precise, elle propose un autre
-/// navigateur (le navigateur d'une application de messagerie est la premiere
-/// cause connue d'echec de Cloudflare Turnstile).
+/// PE-A5 : la phrase d'un echec de la verification, selon sa cause ; au second
+/// echec sans cause precise, elle propose un autre navigateur (le navigateur
+/// d'une application de messagerie est la premiere cause connue d'echec de
+/// Cloudflare Turnstile).
 String phraseEchecControle(CauseEchecAntiRobot cause, int echecs) =>
     switch (cause) {
       CauseEchecAntiRobot.horloge => t.connexion.controle.erreurHorloge,

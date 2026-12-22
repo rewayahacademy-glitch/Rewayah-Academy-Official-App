@@ -1,8 +1,7 @@
-// RECRUT-ECRANS (4/5) : le dossier admin montre le contrat ET l'accuse
-// (signe version courante / ancienne version / non signe), ferme « Approuver »
-// avec sa raison quand l'un n'est pas a la version courante, et dit
-// « Contrat non signe a la version courante » quand le serveur refuse quand
-// meme l'activation (course).
+// Le dossier admin montre le contrat ET l'accuse (signe version courante /
+// ancienne version / non signe), ferme « Approuver » avec sa raison quand l'un
+// n'est pas a la version courante, et dit « Contrat non signe a la version
+// courante » quand le serveur refuse quand meme l'activation (course).
 //
 // Ce que le test prouve : les trois statuts en mots, pour le contrat et pour
 // l'accuse ; sans port, aucune carte et rien de ferme en plus ; le refus du

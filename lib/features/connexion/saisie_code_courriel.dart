@@ -1,4 +1,3 @@
-// ONBOARDING-BOUCLE (directeur, 14/11/2026, demande repetee plus de dix fois) :
 // « ou saisissez le code recu ».
 //
 // Le lien du courriel de connexion s'ouvre souvent dans un autre navigateur
@@ -6,8 +5,8 @@
 // echoue et les reponses du questionnaire, gardees dans l'appareil, n'y sont
 // pas ; la personne repartait du debut. Le courriel porte aussi un code a 6
 // chiffres : saisi ici, dans le MEME navigateur, il ouvre la session sans
-// passer par un autre. La session ouverte, l'ecran la relit lui-meme et
-// demande au routeur la suite (L1-SESSION : sans attendre le flux).
+// passer par un autre. La session ouverte, l'ecran la relit lui-meme et demande
+// au routeur la suite (L1-SESSION : sans attendre le flux).
 library;
 
 import 'dart:async';
@@ -54,17 +53,16 @@ class SaisieCodeCourriel extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// INSCRIPTION-FACEBOOK (revue du pilote, 04/12/2026) : vrai dans le
-  /// navigateur d'une application (Facebook, Instagram), ou le code est le
-  /// seul chemin : le titre ne dit plus « Ou », l'aide ne parle plus du lien,
-  /// et l'echec demande un nouveau code.
+  /// Vrai dans le navigateur d'une application (Facebook, Instagram), ou le
+  /// code est le seul chemin : le titre ne dit plus « Ou », l'aide ne parle
+  /// plus du lien, et l'echec demande un nouveau code.
   final bool codeSeul;
 
   /// L'adresse a laquelle le courriel est parti.
   final String courriel;
 
-  /// ENTREE-PRAXIS : pose sur la carte de la page d'entree (le champ creux de
-  /// la maquette, le bouton violet plein).
+  /// Pose sur la carte de la page d'entree (le champ creux de la maquette, le
+  /// bouton violet plein).
   final bool surCarte;
 
   /// La cle du champ du code (tests).
@@ -114,8 +112,8 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
   }
 
   Future<void> _valider() async {
-    // L1-SESSION : apres un code accepte, plus aucun envoi. Le code a servi ;
-    // le renvoyer, c'est se le faire refuser (U08, 01/12/2026).
+    // Apres un code accepte, plus aucun envoi. Le code a servi ; le renvoyer,
+    // c'est se le faire refuser.
     if (_enCours || _accepte) {
       return;
     }
@@ -124,8 +122,8 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
       setState(() => _erreur = t.connexion.code.erreurLongueur);
       return;
     }
-    // INSCRIPTION-MESURE : un code complet part au serveur (le code lui-meme
-    // n'est jamais envoye a la mesure).
+    // Un code complet part au serveur (le code lui-meme n'est jamais envoye a
+    // la mesure).
     ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.codeSaisi);
     setState(() {
       _enCours = true;
@@ -138,8 +136,8 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
       _accepte = true;
       // R-03 : le code a servi ; l'envoi retenu ne rouvre plus rien.
       oublierTousLesEnvois();
-      // L1-SESSION : si l'ecran est encore la dans 8 s, la personne n'attend
-      // pas un bouton qui tourne sans fin ; on lui dit quoi faire.
+      // Si l'ecran est encore la dans 8 s, la personne n'attend pas un bouton
+      // qui tourne sans fin ; on lui dit quoi faire.
       _attenteSortie = Timer(AppDelais.chargementProlonge, () {
         if (mounted) {
           setState(() => _sansSuite = true);
@@ -168,11 +166,11 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
     }
   }
 
-  /// L1-SESSION (audit A1, P0-A, 03/12/2026) : le code est accepte, la
-  /// session existe dans ce navigateur. On ne compte plus sur un evenement du
-  /// flux d'authentification pour quitter l'ecran (il pouvait ne jamais
-  /// venir) : la session est relue et publiee tout de suite, puis le routeur
-  /// redecide de la page (il emmene la personne la ou elle allait).
+  /// Le code est accepte, la session existe dans ce navigateur. On ne compte
+  /// plus sur un evenement du flux d'authentification pour quitter l'ecran (il
+  /// pouvait ne jamais venir) : la session est relue et publiee tout de suite,
+  /// puis le routeur redecide de la page (il emmene la personne la ou elle
+  /// allait).
   Future<void> _sortirApresCodeAccepte() async {
     try {
       await ref.read(sessionProvider.notifier).relireSession();

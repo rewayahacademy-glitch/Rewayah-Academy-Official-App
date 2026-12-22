@@ -63,21 +63,19 @@ class EspaceGroupePage extends ConsumerWidget {
     this.enPile = false,
   });
 
-  /// Vrai en Mode Accessibilite (pose par l'hote, MA-4) : l'identite en
-  /// pile. Lire ici le fournisseur de session casserait les hotes sans
-  /// session (tests des autres roles).
+  /// Vrai en Mode Accessibilite : l'identite en pile. Lire ici le fournisseur
+  /// de session casserait les hotes sans session (tests des autres roles).
   final bool enPile;
 
-  /// Le titre de destination, quand l'espace EST une destination de la
-  /// coquille (Ma classe du Mode Accessibilite, MA-4) : il remplace alors le
-  /// chemin de sortie « Mes classes », qui contredirait l'onglet. Nul
-  /// partout ailleurs : rendu inchange.
+  /// Le titre de destination, quand l'espace EST une destination de la coquille
+  /// : il remplace alors le chemin de sortie « Mes classes », qui contredirait
+  /// l'onglet. Nul partout ailleurs : rendu inchange.
   final String? titre;
 
-  /// Vrai pour l'eleve mineur : la carte de seance le tutoie (MA4, MA-3).
+  /// Vrai pour l'eleve mineur : la carte de seance le tutoie.
   final bool tutoiement;
 
-  /// Ce que l'hote pose en dernier (MA-4 : le Suivi, puis l'aide, MA14).
+  /// Ce que l'hote pose en dernier.
   final Widget? pied;
 
   /// Le groupe a ouvrir.
@@ -108,11 +106,11 @@ class EspaceGroupePage extends ConsumerWidget {
     // la photo, la couleur et la capacite. Un « Mes groupes » en tete
     // repeterait le libelle du chemin de sortie, juste en dessous.
     final String? titreDestination = titre;
-    // L'acces de l'eleve connecte (FI-9a, revue FI-VAGUE-R R4-01), la meme
-    // regle que son Accueil et Mes groupes : seances fermees, Rejoindre est
-    // retire et la copie neutre le dit, sans cause ni montant ; tant que
-    // l'acces se lit, le bouton reste present et inerte. Lu borne a sa
-    // session : un tuteur ou un enseignant n'a pas de ligne, rien ne change.
+    // L'acces de l'eleve connecte, la meme regle que son Accueil et Mes groupes
+    // : seances fermees, Rejoindre est retire et la copie neutre le dit, sans
+    // cause ni montant ; tant que l'acces se lit, le bouton reste present et
+    // inerte. Lu borne a sa session : un tuteur ou un enseignant n'a pas de
+    // ligne, rien ne change.
     final AsyncValue<AccesBeneficiaire?> ligneAcces = ref.watch(
       accesAppelantProvider,
     );
@@ -137,7 +135,7 @@ class EspaceGroupePage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               // L'adulte autonome y revient depuis la salle : sa copie, jamais
-              // celle du tuteur (contre-revue FI-VAGUE-CORR).
+              // celle du tuteur.
               BandeauAccesFerme(
                 acces: ligneAcces.value,
                 tutoiement: tutoiement,
@@ -162,9 +160,6 @@ class EspaceGroupePage extends ConsumerWidget {
 }
 
 /// Le chemin de sortie, visible et en tete.
-///
-/// L'Espace Groupe s'ouvre depuis une carte : il vit donc hors de la coquille
-/// de navigation et porte sa propre sortie, comme `ENS-07` le fait deja.
 class _Sortie extends StatelessWidget {
   const _Sortie();
 
@@ -211,13 +206,12 @@ class LectureGroupe {
     this.refusEntree,
   });
 
-  /// L'entree de la carte (NAV-REFONTE 2c) : lue dans `entreeGroupeProvider`,
-  /// la meme source que le halo vert du cercle Compte ; `null` sans Classe
-  /// lue.
+  /// L'entree de la carte : lue dans `entreeGroupeProvider`, la meme source que
+  /// le halo vert du cercle Compte ; `null` sans Classe lue.
   final EntreeCarte? entree;
 
-  /// L'eleve mineur est tutoye (MA4, MA-3) ; une entree de la cle du
-  /// provider, donc de la fonction pure.
+  /// L'eleve mineur est tutoye ; une entree de la cle du provider, donc de la
+  /// fonction pure.
   final bool tutoiement;
 
   /// La phrase dite sous « Rejoindre » apres un appui qui n'a pas pu entrer
@@ -242,14 +236,12 @@ class LectureGroupe {
   /// Relit le reseau et l'horloge.
   final VoidCallback onReessayer;
 
-  /// La carte de seance CL-4, cablee sur cette lecture. Hors ligne,
-  /// l'emplacement devient une ligne d'etat avec « Reessayer » ; sans
-  /// [onRejoindre], le bouton n'est pas rendu.
+  /// Hors ligne, l'emplacement devient une ligne d'etat avec « Reessayer » ;
+  /// sans [onRejoindre], le bouton n'est pas rendu.
   ///
-  /// L'emplacement et l'acces viennent de [entree] : seances fermees
-  /// (FI-9a), Rejoindre est retire ; acces qui se lit encore, Rejoindre
-  /// reste present (revue FI-VAGUE-R R4-01), jamais grise : l'appui dit
-  /// d'attendre un instant (BOUTONS-GRISES-1).
+  /// L'emplacement et l'acces viennent de [entree] : seances fermees, Rejoindre
+  /// est retire ; acces qui se lit encore, Rejoindre reste present, jamais
+  /// grise : l'appui dit d'attendre un instant.
   Widget carte({void Function(GroupSummaryVM groupe)? onRejoindre}) {
     final GroupSummaryVM identite = espace.identite;
     final bool accesFerme = entree?.retiree ?? false;
@@ -274,7 +266,7 @@ class LectureGroupe {
   }
 
   /// L'identite du groupe puis la carte de seance, dans cet ordre. [enPile] :
-  /// l'identite en pile (Mode Accessibilite, MA-4).
+  /// l'identite en pile.
   List<Widget> identiteEtCarte({
     void Function(GroupSummaryVM groupe)? onRejoindre,
     bool enPile = false,
@@ -285,8 +277,8 @@ class LectureGroupe {
       // pastille : « Photo a fournir » est une information interne.
       repliInitiales: espace.estCoteFamille,
       enPile: enPile,
-      // MA-DEC-1 (decision A5 = a du 27/09) : en Mode Accessibilite, l'eleve
-      // voit sa progression, pas le nombre de places (il sert la vente).
+      // En Mode Accessibilite, l'eleve voit sa progression, pas le nombre de
+      // places (il sert la vente).
       afficherCapacite: !(enPile && espace.role == RoleEspaceGroupe.eleve),
     ),
     Ecart.vXl,
@@ -317,8 +309,7 @@ class LecteurGroupe extends ConsumerWidget {
   /// garde son bouton. Une entree de la fonction pure.
   final bool seanceParServeur;
 
-  /// La forme du chargement : celle de l'ecran qui lit le groupe (l'Accueil
-  /// adulte garde sa grille Bento, DASH-EA-PROD).
+  /// La forme du chargement : celle de l'ecran qui lit le groupe.
   final Widget squelette;
 
   /// Le groupe a lire.
@@ -398,7 +389,6 @@ class LecteurGroupe extends ConsumerWidget {
           ..invalidate(horsLigneProvider)
           ..invalidate(horlogeGroupeProvider(groupeId)),
         refusEntree: ref.watch(refusEntreeProvider)[groupeId],
-        // NAV-REFONTE 2c : la meme source que le halo vert du cercle.
         entree: ref.watch(
           entreeGroupeProvider((
             groupeId: groupeId,
@@ -486,8 +476,8 @@ class _Colonnes extends StatelessWidget {
       actions: espace.avantProchainCours,
       portBranche: lecture.portTravailBranche,
     );
-    // CARTES-PERSO-1 : les cartes que l'enseignant compose, sous « Avant le
-    // prochain cours ». La capacite de les modifier vient de leur lecture.
+    // Les cartes que l'enseignant compose, sous « Avant le prochain cours ». La
+    // capacite de les modifier vient de leur lecture.
     final Widget cartes = BlocCartesClasse(
       groupeId: identite.groupeId,
       prochaineSeance: identite.prochaineSeance?.debutUtc.toLocal(),
@@ -514,7 +504,7 @@ class _Colonnes extends StatelessWidget {
           identiteEtSeance,
           <Widget>[
             avant,
-            // PORTS-CARTES-CLASSE : sans serveur, aucun bloc de cartes.
+            // Sans serveur, aucun bloc de cartes.
             if (ProviderScope.containerOf(context, listen: false).read(
               cartesClasseOuvertesProvider,
             )) ...<Widget>[Ecart.vSection, cartes],
@@ -639,14 +629,14 @@ class IdentiteGroupe extends StatelessWidget {
   /// (eleve en Mode Accessibilite, decision A5 = a).
   final bool afficherCapacite;
 
-  /// Vrai en Mode Accessibilite (MA-4) : la photo au-dessus, le nom en
-  /// dessous sur toute la largeur, qui ne passe a la ligne qu'entre les mots.
-  /// La pile vient aussi seule des que le texte atteint 200 %.
+  /// Vrai en Mode Accessibilite : la photo au-dessus, le nom en dessous sur
+  /// toute la largeur, qui ne passe a la ligne qu'entre les mots. La pile vient
+  /// aussi seule des que le texte atteint 200 %.
   final bool enPile;
 
   /// Le type de groupe (« Enfants », « Adultes »), deja traduit, ajoute a la
-  /// ligne de contexte cote enseignant : une information pedagogique
-  /// (revue CL-4.R, m7). `null` cote famille.
+  /// ligne de contexte cote enseignant : une information pedagogique. `null`
+  /// cote famille.
   final String? typePublic;
 
   /// Le groupe.
@@ -660,7 +650,7 @@ class IdentiteGroupe extends StatelessWidget {
   final bool repliInitiales;
 
   /// Une ligne discrete sous l'enseignant, quand l'hote en a une : le
-  /// rendez-vous hebdomadaire, cote enseignant (CL-4.4b).
+  /// rendez-vous hebdomadaire, cote enseignant.
   final String? ligneDiscrete;
 
   @override
@@ -677,16 +667,15 @@ class IdentiteGroupe extends StatelessWidget {
     );
 
     // Cote famille, les initiales en repli, jamais d'avertissement pour une
-    // photo manquante. PHOTOS-2b : la photo vient du fournisseur unique
-    // (`PhotoEnseignant`), pour tous les roles.
+    // photo manquante.
     final Widget photo = PhotoEnseignant(
       enseignant: groupe.enseignant,
       diametre: AppAvatar.grand,
       repliInitiales: repliInitiales,
     );
-    // A 200 % (ou en Mode Accessibilite), une colonne a cote d'un grand
-    // cercle couperait le nom au milieu d'un mot : la pile lui rend la
-    // largeur entiere (MA-4).
+    // A 200 % (ou en Mode Accessibilite), une colonne a cote d'un grand cercle
+    // couperait le nom au milieu d'un mot : la pile lui rend la largeur
+    // entiere.
     final bool pile = enPile || MediaQuery.textScalerOf(context).scale(1) >= 2;
     final Widget titre = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -695,9 +684,9 @@ class IdentiteGroupe extends StatelessWidget {
         PastilleGroupe(jeton: groupe.couleurJeton),
         Ecart.hXs,
         Expanded(
-          // En pile seulement (Mode Accessibilite ou 200 %), a l'affichage :
-          // le trait d'union insecable (U+2011) garde « An-Nour » entier
-          // (MA-4). Rendu standard inchange.
+          // En pile seulement (Mode Accessibilite ou 200 %), a l'affichage : le
+          // trait d'union insecable (U+2011) garde « An-Nour » entier. Rendu
+          // standard inchange.
           child: Text(
             pile ? groupe.libelle.replaceAll('-', '‑') : groupe.libelle,
             style: textes.headlineSmall ?? const TextStyle(),
@@ -709,7 +698,7 @@ class IdentiteGroupe extends StatelessWidget {
       coursEtNiveau,
       style: palette.inkMuted.applyTo(textes.bodySmall ?? const TextStyle()),
     );
-    // PHOTOS-A : « Photo a fournir » se decide sur la source unique
+    // « Photo a fournir » se decide sur la source unique
     // (pastillePhotoAFournir), jamais sur la cle lue au chargement.
     final bool aPastilles = afficherCapacite;
     final Widget pastilles = Wrap(
@@ -741,10 +730,10 @@ class IdentiteGroupe extends StatelessWidget {
     final TextStyle styleRole = palette.inkMuted.applyTo(
       textes.bodySmall ?? const TextStyle(),
     );
-    // AVATAR-1 : le couple photo + nom de l'enseignant est celui du composant
-    // partage. En pile (MA-4), la photo est au-dessus de tout le texte, son nom
-    // centre dessous sur le meme axe ; sinon, le nom est centre verticalement
-    // sur le cercle, sous le titre, le cours et le niveau (CLV-02).
+    // Le couple photo + nom de l'enseignant est celui du composant partage. En
+    // pile, la photo est au-dessus de tout le texte, son nom centre dessous sur
+    // le meme axe ; sinon, le nom est centre verticalement sur le cercle, sous
+    // le titre, le cours et le niveau.
     final Widget texte = pile
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,

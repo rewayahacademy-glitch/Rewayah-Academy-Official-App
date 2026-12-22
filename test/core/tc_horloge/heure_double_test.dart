@@ -2,9 +2,9 @@
 // 1440 ; une seule ligne quand tout le monde vit a la meme heure ; le pays
 // affiche est celui du fuseau.
 //
-// SALLE-1C (E06) : l'heure courante qui avance (« En ce moment ») est retiree
-// de la carte de seance : l'heure locale se lit UNE fois. Ces tests lisent
-// maintenant l'heure de la seance elle-meme.
+// L'heure courante qui avance (« En ce moment ») est retiree de la carte de
+// seance : l'heure locale se lit UNE fois. Ces tests lisent maintenant l'heure
+// de la seance elle-meme.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

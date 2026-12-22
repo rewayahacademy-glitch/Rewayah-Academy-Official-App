@@ -1,5 +1,5 @@
-// EN-11 : captures de la Revue de Classe (ENS-08), avec anomalies et vide.
-// Jamais sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md).
+// Captures de la Revue de Classe, avec anomalies et vide. Jamais sans
+// `CAPTURE_DIR`.
 //
 // Donnees de demonstration seulement (K-35, E20) : la Classe An-Nour et ses
 // eleves (`enseignant_demo.dart`) ; les anomalies elles-memes sont fictives,

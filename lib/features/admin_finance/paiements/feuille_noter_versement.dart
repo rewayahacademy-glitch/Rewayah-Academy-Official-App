@@ -1,12 +1,12 @@
-// La feuille « Noter un versement fait » (lot FINANCE-ENSEIGNANT,
-// 06/11/2026), ouverte depuis « Paie des enseignants par Wise »
-// (`paie_wise.dart`). Le versement deja parti (Wise ou autre) est note ;
-// l'enseignant le voit dans « Versements recus ». Une cle d'idempotence est
-// tiree une fois par feuille : « Reessayer » ne note jamais deux versements.
+// La feuille « Noter un versement fait », ouverte depuis « Paie des enseignants
+// par Wise » (`paie_wise.dart`). Le versement deja parti (Wise ou autre) est
+// note ; l'enseignant le voit dans « Versements recus ». Une cle d'idempotence
+// est tiree une fois par feuille : « Reessayer » ne note jamais deux
+// versements.
 //
-// K-57 : deduit (date du jour, mois termine, virement bancaire, devise
-// source), choisi (enseignant, mois, moyen), saisi (montant, reference de
-// l'operation, note : seule la personne qui a verse les connait).
+// K-57 : deduit (date du jour, mois termine, virement bancaire, devise source),
+// choisi (enseignant, mois, moyen), saisi (montant, reference de l'operation,
+// note : seule la personne qui a verse les connait).
 
 import 'dart:async';
 

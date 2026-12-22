@@ -1,12 +1,10 @@
-// TB-5 (UI-02, UI-03 ; plan V2 §6, §18.3, §19.4) : bureau equilibre,
-// tablette et focus local de l'enseignant.
+// Bureau equilibre, tablette et focus local de l'enseignant.
 //
-// UX-13 : Participants a gauche, surface au centre, Commandes a droite si
-// ouvertes. UX-14 : Focus replie les deux cotes. UX-15 : Commandes en focus
-// puis Reduire, la gauche ne revient pas seule. UX-16 : sortie du focus
-// apres redimensionnement. UX-24 : ni reconnexion ni perte d'etat au
-// changement d'orientation. Colonnes decidees sur la largeur divisee par le
-// facteur de texte (UX_REVIEW_CL-4 n. 20).
+// Participants a gauche, surface au centre, Commandes a droite si ouvertes.
+// Focus replie les deux cotes. Commandes en focus puis Reduire, la gauche ne
+// revient pas seule. Sortie du focus apres redimensionnement. Ni reconnexion ni
+// perte d'etat au changement d'orientation. Colonnes decidees sur la largeur
+// divisee par le facteur de texte (UX_REVIEW_CL-4 n. 20).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -181,7 +179,7 @@ void main() {
             droite: PlacePanneau.colonne,
           ),
         );
-        // L'avatar ouvre le contexte sans ouvrir les outils (§18.3).
+        // L'avatar ouvre le contexte sans ouvrir les outils.
         expect(
           _pour(agrandi: true, contexte: true),
           const CompositionSalle(
@@ -349,9 +347,8 @@ void main() {
       expect(_declencheur, findsOneWidget);
     });
 
-    // Verification TB-5 (10/10) : « contenu agrandi » se mesure sur la page
-    // rendue, hauteur et largeur. Avant : 646 px de haut developpe, 620 en
-    // focus a 1440 x1 (le declencheur prenait une rangee sous la surface).
+    // Avant : 646 px de haut developpe, 620 en focus a 1440 x1 (le declencheur
+    // prenait une rangee sous la surface).
     for (final (Size taille, double texte) cas in <(Size, double)>[
       (_bureau, 1),
       (_tabletteLarge, 1),
@@ -492,9 +489,8 @@ void main() {
         expect(chrome, findsOneWidget);
         expect(titre, findsOneWidget);
         final double hautAvant = _zone(tester).top;
-        // Commandes ouvertes d'office (CMD-01) : Focus y est. Amene au
-        // milieu du panneau (a x2, son bord bas passe sous la barre de
-        // l'appel).
+        // Commandes ouvertes d'office : Focus y est. Amene au milieu du panneau
+        // (a x2, son bord bas passe sous la barre de l'appel).
         await Scrollable.ensureVisible(tester.element(_focus), alignment: 0.5);
         await tester.pump();
         await tester.tap(_focus);
@@ -588,7 +584,6 @@ void main() {
       expect(tester.takeException(), isNull);
       // Pendant le partage, pas de rangee « Eleves » au telephone.
       expect(_boutonEleves, findsNothing);
-      // Mesure : 56 avant TB-5 (rangee « Eleves »), 138 apres.
       expect(_zone(tester).height, greaterThan(120));
       await _taper(tester, find.byKey(CapsuleSeance.cleAvatar));
       expect(_participants, findsOneWidget);

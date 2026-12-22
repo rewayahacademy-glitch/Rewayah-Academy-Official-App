@@ -1,12 +1,12 @@
-// La feuille « Suspendre les paiements de... » (W07, spec §16.2 ; CPT-BEN-1).
+// La feuille « Suspendre les paiements de... ».
 //
 // Ce qui arrive est dit avant le geste (K-58) : aucun versement ne part tant
 // que les paiements ne sont pas repris, les coordonnees ne changent pas. Le
-// motif se **choisit** (K-57 : trois motifs courants, chacun explique, et
-// « Autre » en saisie libre pour ce que l'app ne peut pas connaitre) ; il
-// part au journal du profil par le port (`suspendre(motif:)`). Le bouton
-// nomme l'acte et la personne, au niveau destructif (jamais un aplat plein,
-// la page porte deja son bouton plein « Relancer »).
+// motif se **choisit** (K-57 : trois motifs courants, chacun explique, et «
+// Autre » en saisie libre pour ce que l'app ne peut pas connaitre) ; il part au
+// journal du profil par le port (`suspendre(motif:)`). Le bouton nomme l'acte
+// et la personne, au niveau destructif (jamais un aplat plein, la page porte
+// deja son bouton plein « Relancer »).
 
 import 'package:flutter/material.dart';
 

@@ -1,13 +1,12 @@
-// POINT-DE-SEANCE, la paie (11/12/2026, migration 20261211294000) : la ligne P7
-// du guide de l'enseignant, « Tant que ce point manque, la paie du mois
-// attend ». Le serveur decide ; ces tests prouvent que l'enseignant et la
-// direction le lisent tel quel :
-//  * l'enseignant : « Versement en attente du point de fin de seance », la
-//    liste des seances concernees, chacune ouvrant son point ; le montant
-//    calcule reste affiche ;
-//  * la direction : le statut « En attente du point », la phrase dans le detail,
-//    la source de chaque seance sans point ; le fichier Wise met l'enseignant
-//    a part ; noter un versement refuse a son motif.
+// La paie : la ligne P7 du guide de l'enseignant, « Tant que ce point manque,
+// la paie du mois attend ». Le serveur decide ; ces tests prouvent que
+// l'enseignant et la direction le lisent tel quel :
+// * l'enseignant : « Versement en attente du point de fin de seance », la liste
+// des seances concernees, chacune ouvrant son point ; le montant calcule reste
+// affiche ;
+// * la direction : le statut « En attente du point », la phrase dans le detail,
+// la source de chaque seance sans point ; le fichier Wise met l'enseignant a
+// part ; noter un versement refuse a son motif.
 //
 // Captures R3 (`CAPTURE_DIR`, sautees sinon) : francais, arabe et anglais, 390
 // et 1440, donnees de demonstration.

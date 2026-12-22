@@ -57,7 +57,6 @@ import 'photo_publique.dart';
 
 /// Le nom public de l'enseignant, avec son titre Sayyid ou Sayyida (R18, E16).
 ///
-/// Tri du 31/10/2026 : le titre est lu par le profil (`teacher_profiles.titre`,
 /// 0030) ; le nom se compose avec les libelles deja traduits des
 /// Communications. Sans titre, `null` : l'en-tete garde le prenom.
 final Provider<String?> nomPublicEnseignantProvider = Provider<String?>((
@@ -71,9 +70,8 @@ final Provider<String?> nomPublicEnseignantProvider = Provider<String?>((
   );
 });
 
-/// FUSEAU-IDENTITE-PRO : la cle de la ligne « Fuseau horaire » de la feuille
-/// « Identite professionnelle ».
-/// Cle de la ligne « Pays » (H12-TER).
+/// La cle de la ligne « Fuseau horaire » de la feuille « Identite
+/// professionnelle ». Cle de la ligne « Pays » (H12-TER).
 const ValueKey<String> cleLignePays = ValueKey<String>('profil-pays');
 
 const ValueKey<String> cleLigneFuseau = ValueKey<String>('profil-fuseau');
@@ -100,27 +98,24 @@ String? fuseauDuProfilAffiche(MonHorloge? horloge) {
   );
 }
 
-/// `ENS-05` : le Compte de l'enseignant, compose dans le gabarit unique
-/// [PageCompte] (PROFILS P3, pilote et garde-cap du 11/11/2026).
-///
-/// Ordre fixe des sections : Mon espace (identite professionnelle,
-/// publication sur le site, disponibilites), Paiements (revenus, versements),
-/// Preferences, Compte et securite (statut, verification, contrats, double
-/// verification, Mes donnees), Aide et informations (aide, informations
-/// legales, politique de controle, code de conduite) ; puis la ligne rouge
-/// « Se déconnecter » et la version. Des lignes sobres : aucune carte ni
-/// medaillon, le detail s'ouvre par la ligne.
+/// Ordre fixe des sections : Mon espace (identite professionnelle, publication
+/// sur le site, disponibilites), Paiements (revenus, versements), Preferences,
+/// Compte et securite (statut, verification, contrats, double verification, Mes
+/// donnees), Aide et informations (aide, informations legales, politique de
+/// controle, code de conduite) ; puis la ligne rouge « Se déconnecter » et la
+/// version. Des lignes sobres : aucune carte ni medaillon, le detail s'ouvre
+/// par la ligne.
 ///
 /// **C'est elle qui porte la deconnexion de l'enseignant** : la barre n'a pas
-/// d'autre chemin vers elle. La ligne rouge reste rendue dans tous les etats
-/// de la lecture du profil (chargement, vide, echec, hors ligne), et passe par
+/// d'autre chemin vers elle. La ligne rouge reste rendue dans tous les etats de
+/// la lecture du profil (chargement, vide, echec, hors ligne), et passe par
 /// [seDeconnecter], qui demande avant de perdre un cahier non envoye.
 class ProfilEnseignantPage extends ConsumerWidget {
   /// Cree le Compte de l'enseignant.
   const ProfilEnseignantPage({super.key, this.onOuvrirRevenus});
 
-  /// Ouvre Mes revenus (FI-10). Nul : la route `/enseignant/revenus`, la
-  /// demonstration y met sa propre adresse.
+  /// Ouvre Mes revenus. Nul : la route `/enseignant/revenus`, la demonstration
+  /// y met sa propre adresse.
   final void Function(BuildContext context)? onOuvrirRevenus;
 
   /// La ligne « Identité professionnelle ».
@@ -129,7 +124,7 @@ class ProfilEnseignantPage extends ConsumerWidget {
   /// La ligne « Publication sur le site ».
   static const Key publicationKey = ValueKey<String>('compte-ens-publication');
 
-  /// La ligne « Ce que les familles voient de vous » (SUIVI-ATTENTE).
+  /// La ligne « Ce que les familles voient de vous ».
   static const Key presentationKey = ValueKey<String>(
     'compte-ens-presentation',
   );
@@ -152,13 +147,13 @@ class ProfilEnseignantPage extends ConsumerWidget {
   /// La ligne du code de conduite.
   static const Key codeConduiteKey = ValueKey<String>('compte-ens-conduite');
 
-  /// La ligne de la lettre aux candidats enseignants (LETTRE-SERVEUR).
+  /// La ligne de la lettre aux candidats enseignants.
   static const Key lettreCandidatsKey = ValueKey<String>(
     'compte-ens-lettre-candidats',
   );
 
-  /// H12 : la forme d'attente de la ligne `pays` ou `langues` pendant que son
-  /// choix part au serveur.
+  /// La forme d'attente de la ligne `pays` ou `langues` pendant que son choix
+  /// part au serveur.
   static Key ecritureKey(String champ) =>
       ValueKey<String>('profil-enseignant-ecriture-$champ');
 
@@ -267,10 +262,10 @@ class ProfilEnseignantPage extends ConsumerWidget {
         accessibilite: ligneAccessibiliteCompte(context),
       ),
       avantLignes: <SectionCompte, List<Widget>>{
-        // H19-E (STU-3, decision du pilote du 18/12/2026) : un seul geste pour
-        // changer d'espace, au meme endroit partout, le cercle Compte ; au
-        // telephone, c'est cet onglet « Profil ». Le meme selecteur que le
-        // Compte commun (`ComptePage`), qui ecrit l'espace cible.
+        // Un seul geste pour changer d'espace, au meme endroit partout, le
+        // cercle Compte ; au telephone, c'est cet onglet « Profil ». Le meme
+        // selecteur que le Compte commun (`ComptePage`), qui ecrit l'espace
+        // cible.
         if (plusieursEspaces)
           SectionCompte.monEspace: <Widget>[const SelecteurEspaces()],
         if (avisRecevoir != null)
@@ -304,8 +299,6 @@ class ProfilEnseignantPage extends ConsumerWidget {
             ref,
             onPress: () => unawaited(context.push(Routes.compteCarte)),
           ),
-          // SUIVI-ATTENTE (S4), H21 : « Ma bio et ma fiche », ce que les
-          // familles lisent de l'enseignant, tant que le reglage est branche.
           if (ref.watch(portPresentationEnseignantProvider) != null)
             LigneRubrique(
               cle: presentationKey,
@@ -316,8 +309,8 @@ class ProfilEnseignantPage extends ConsumerWidget {
                 context.push(Routes.enseignantPresentationFamilles),
               ),
             ),
-          // NAV-REFONTE (09/11/2026) : les disponibilites s'ouvrent ici ;
-          // `push` : le retour ramene au Compte.
+          // Les disponibilites s'ouvrent ici ; `push` : le retour ramene au
+          // Compte.
           LigneRubrique(
             cle: disponibilitesKey,
             icone: AppIcons.creneaux,
@@ -325,8 +318,8 @@ class ProfilEnseignantPage extends ConsumerWidget {
             legende: t.enseignant.profil.disponibilitesDetail,
             onPress: () => unawaited(context.push(Routes.enseignantCreneaux)),
           ),
-          // PRIERE-1 : les cinq heures du jour, calculees par le serveur pour
-          // son lieu, et leur ajustement.
+          // Les cinq heures du jour, calculees par le serveur pour son lieu, et
+          // leur ajustement.
           LigneRubrique(
             cle: const ValueKey<String>('compte-priere'),
             icone: AppIcons.priere,
@@ -335,8 +328,8 @@ class ProfilEnseignantPage extends ConsumerWidget {
             onPress: () =>
                 unawaited(context.push(Routes.enseignantProfilPriere)),
           ),
-          // ABSENCE-PERIODE (11/12/2026) : l'absence annoncee avec une date
-          // de depart et une date de retour (guide, partie 6).
+          // L'absence annoncee avec une date de depart et une date de retour
+          // (guide, partie 6).
           if (ref.watch(portAbsencesPeriodeProvider) != null)
             LigneRubrique(
               cle: const ValueKey<String>('compte-absences'),
@@ -348,8 +341,8 @@ class ProfilEnseignantPage extends ConsumerWidget {
             ),
         ],
         SectionCompte.paiements: <LigneRubrique>[
-          // REVENUS-VERITE : les heures du mois lues au serveur, sinon la
-          // phrase generale, jamais un chiffre invente.
+          // Les heures du mois lues au serveur, sinon la phrase generale,
+          // jamais un chiffre invente.
           LigneRubrique(
             cle: revenusKey,
             icone: AppIcons.finance,
@@ -394,9 +387,9 @@ class ProfilEnseignantPage extends ConsumerWidget {
             onPress: () =>
                 unawaited(context.push(Routes.enseignantProfilContrats)),
           ),
-          // COMPTE-ENSEIGNANT-IDENTITE (garde-cap, 12/11/2026) : les deux
-          // lignes communes du titulaire du compte, tous roles, comme chez le
-          // tuteur (nom, adresse et methode de connexion, fuseau du profil).
+          // Les deux lignes communes du titulaire du compte, tous roles, comme
+          // chez le tuteur (nom, adresse et methode de connexion, fuseau du
+          // profil).
           ligneInformationsCompte(
             onPress: () =>
                 unawaited(context.push(Routes.enseignantProfilInformations)),
@@ -409,7 +402,7 @@ class ProfilEnseignantPage extends ConsumerWidget {
             onPress: () =>
                 unawaited(context.push(Routes.enseignantProfilSecurite)),
           ),
-          // MFA-DIRECTION : la double verification (capacite de la session).
+          // La double verification (capacite de la session).
           if (session.peutActiverDoubleVerification)
             LigneRubrique(
               cle: const ValueKey<String>('compte-securite'),
@@ -418,7 +411,7 @@ class ProfilEnseignantPage extends ConsumerWidget {
               legende: t.compte.doubleVerification.rubriqueDetail,
               onPress: () => unawaited(context.push(Routes.compteSecurite)),
             ),
-          // CPT-SUPPR-EXPORT : selon la capacite du port.
+          // Selon la capacite du port.
           if (ref.watch(mesDonneesDisponiblesProvider))
             LigneRubrique(
               cle: RubriqueMesDonnees.ligneKey,
@@ -429,15 +422,13 @@ class ProfilEnseignantPage extends ConsumerWidget {
             ),
         ],
         SectionCompte.aide: <LigneRubrique>[
-          // Un enseignant admis seulement (directeur, 22/12/2026) : un
-          // candidat ecrit depuis ses messages.
+          // Un enseignant admis seulement : un candidat ecrit depuis ses
+          // messages.
           if (session.accountStatus == AccountStatus.active ||
               session.accountStatus == AccountStatus.provisionalActive)
             ligneWhatsappAcademie(ref),
           ?aide,
-          // LETTRE-SERVEUR (directeur, 20/11/2026 : « dans l'espace d'attente,
-          // mais aussi dans l'espace enseignant ») : la lettre aux candidats
-          // enseignants ; le serveur decide qui la lit.
+          // La lettre aux candidats enseignants ; le serveur decide qui la lit.
           LigneRubrique(
             cle: lettreCandidatsKey,
             icone: AppIcons.dossiers,
@@ -468,9 +459,8 @@ class ProfilEnseignantPage extends ConsumerWidget {
     );
   }
 
-  /// La ligne « Publication sur le site » (CAND-PHOTO, 06/11/2026) : la
-  /// valeur actuelle a droite, le detail (et le retrait) dans sa page.
-  /// Capacite absente : pas de ligne.
+  /// La ligne « Publication sur le site » : la valeur actuelle a droite, le
+  /// detail (et le retrait) dans sa page. Capacite absente : pas de ligne.
   LigneRubrique? _lignePublication(BuildContext context, WidgetRef ref) {
     final AsyncValue<AccordPublication> accord = ref.watch(
       accordPublicationProvider,
@@ -534,9 +524,9 @@ class ProfilEnseignantPage extends ConsumerWidget {
       ),
     };
 
-/// FIN-02 (FINITIONS-COQUILLE, 12/12/2026) : le detail d'une ligne du Compte
-/// de l'enseignant est une page de route (adresse propre, retour du systeme et
-/// fleche coherents), comme celles du Compte de la famille.
+/// Le detail d'une ligne du Compte de l'enseignant est une page de route
+/// (adresse propre, retour du systeme et fleche coherents), comme celles du
+/// Compte de la famille.
 class SousPageCompteEnseignant extends StatelessWidget {
   /// Cree la page de [titre] qui porte [corps].
   const SousPageCompteEnseignant._(this.titre, this.corps);
@@ -632,18 +622,17 @@ class _Declaration extends ConsumerStatefulWidget {
 class _DeclarationState extends ConsumerState<_Declaration> {
   RetourAvis? _message;
 
-  /// H12 (directeur, 18/12/2026 : « les etats de chargement partout ») : la
-  /// ligne dont la valeur part au serveur, designee par le titre de sa feuille
-  /// (`modifierLangues`), ou `null`.
-  /// Pendant l'ecriture, sa valeur montre sa forme d'attente, et un second
-  /// appui sur la ligne ne fait rien (`_editer` sort tout de
-  /// suite) : aucun second envoi, et la ligne n'est jamais grisee.
+  /// La ligne dont la valeur part au serveur, designee par le titre de sa
+  /// feuille (`modifierLangues`), ou `null`. Pendant l'ecriture, sa valeur
+  /// montre sa forme d'attente, et un second appui sur la ligne ne fait rien
+  /// (`_editer` sort tout de suite) : aucun second envoi, et la ligne n'est
+  /// jamais grisee.
   String? _enEcriture;
 
   /// Ouvre une feuille de choix, puis ecrit la reponse et relit le profil.
   ///
-  /// Pays et langues se **choisissent** (K-57, FORM-L8) : la feuille rend la
-  /// valeur retenue, ou `null` si l'enseignant la referme sans enregistrer.
+  /// Pays et langues se **choisissent** : la feuille rend la valeur retenue, ou
+  /// `null` si l'enseignant la referme sans enregistrer.
   Future<void> _editer<T extends Object>({
     required String titre,
     required Widget Function() feuille,
@@ -713,12 +702,12 @@ class _DeclarationState extends ConsumerState<_Declaration> {
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
     final ProfilEnseignant profil = widget.profil;
-    // FUSEAU-IDENTITE-PRO (garde-cap, 12/11/2026) : le fuseau du profil, lu
-    // par `mon_horloge` (sans repli sur Paris), jamais par `mon_fuseau`.
+    // Le fuseau du profil, lu par `mon_horloge` (sans repli sur Paris), jamais
+    // par `mon_fuseau`.
     final AsyncValue<MonHorloge?> horloge = ref.watch(monHorlogeProvider);
-    // FUSEAU-IDENTITE-PRO : la valeur du serveur, « Riyad · UTC+3 » ; sans
-    // fuseau, « Non renseigne » ; lecture en echec, « Heure de cet appareil »
-    // (les heures retombent alors sur lui).
+    // La valeur du serveur, « Riyad · UTC+3 » ; sans fuseau, « Non renseigne »
+    // ; lecture en echec, « Heure de cet appareil » (les heures retombent alors
+    // sur lui).
     final String valeurFuseau = switch (horloge) {
       AsyncValue<MonHorloge?>(hasValue: true, :final value) =>
         fuseauDuProfilAffiche(value) ?? t.enseignant.profil.nonRenseigne,
@@ -744,14 +733,13 @@ class _DeclarationState extends ConsumerState<_Declaration> {
         GroupeReglages(
           titre: t.enseignant.profil.identite,
           lignes: <LigneRubrique>[
-            // H12-TER (18/12/2026) : le pays est une lecture, celle du pays
-            // de la ville (`/ville` ecrit la ville, le fuseau et le pays ; la
-            // feuille « Pays » est supprimee, un seul editeur). Le nom est
-            // ecrit en toutes lettres dans la langue de l'ecran, jamais le
-            // code ; en ligne la ligne ouvre `/ville`, hors ligne elle est une
-            // lecture sans geste (jamais grisee).
-            // Deux branches, comme la ligne Fuseau : hors ligne, la ligne
-            // n'a pas de geste du tout (regle `bouton-grise`).
+            // Le pays est une lecture, celle du pays de la ville (`/ville`
+            // ecrit la ville, le fuseau et le pays ; la feuille « Pays » est
+            // supprimee, un seul editeur). Le nom est ecrit en toutes lettres
+            // dans la langue de l'ecran, jamais le code ; en ligne la ligne
+            // ouvre `/ville`, hors ligne elle est une lecture sans geste
+            // (jamais grisee). Deux branches, comme la ligne Fuseau : hors
+            // ligne, la ligne n'a pas de geste du tout (regle `bouton-grise`).
             if (widget.horsLigne)
               LigneRubrique(
                 cle: cleLignePays,
@@ -801,14 +789,13 @@ class _DeclarationState extends ConsumerState<_Declaration> {
                       ),
                     ),
             ),
-            // FUSEAU-IDENTITE-PRO : la valeur est celle du serveur,
-            // « Riyad · UTC+3 » ; sans fuseau, « Non renseigne » ; lecture en
-            // echec, « Heure de cet appareil » (les heures retombent sur lui).
-            // H12-BIS (18/12/2026) : le fuseau vient de la ville, et la ville
-            // n'a qu'un editeur : en ligne, la ligne ouvre `/ville` (qui ecrit
-            // la ville ET le fuseau, puis revient ici) ; l'ancienne feuille,
-            // qui n'ecrivait que le fuseau, a disparu. Hors ligne, la ligne
-            // redevient une lecture (le geste est retire, jamais grise).
+            // La valeur est celle du serveur, « Riyad · UTC+3 » ; sans fuseau,
+            // « Non renseigne » ; lecture en echec, « Heure de cet appareil »
+            // (les heures retombent sur lui). Le fuseau vient de la ville, et
+            // la ville n'a qu'un editeur : en ligne, la ligne ouvre `/ville`
+            // (qui ecrit la ville ET le fuseau, puis revient ici) ; l'ancienne
+            // feuille, qui n'ecrivait que le fuseau, a disparu. Hors ligne, la
+            // ligne redevient une lecture (le geste est retire, jamais grise).
             if (widget.horsLigne)
               LigneRubrique(
                 cle: cleLigneFuseau,

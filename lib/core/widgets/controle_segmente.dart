@@ -23,14 +23,13 @@ class Segment<T> {
     this.compteurEntier = false,
   });
 
-  /// LOT 3B : [compteur] est un total (un effectif), ecrit en entier dans sa
-  /// pastille, jamais plafonne a « 9+ ».
+  /// [compteur] est un total (un effectif), ecrit en entier dans sa pastille,
+  /// jamais plafonne a « 9+ ».
   final bool compteurEntier;
 
-  /// CLOCHE-C (pilote, 21/11/2026 : « Annonces (1) » passait sur deux
-  /// lignes) : un nombre pose en pastille compacte apres le libelle (ou sur
-  /// l'icone seule), jamais entre parentheses dans le texte. Nul ou zero :
-  /// aucune pastille.
+  /// Un nombre pose en pastille compacte apres le libelle (ou sur l'icone
+  /// seule), jamais entre parentheses dans le texte. Nul ou zero : aucune
+  /// pastille.
   final int? compteur;
 
   /// Ce que lit le lecteur d'ecran a la place de [libelle] (« Annonces, 1
@@ -52,20 +51,18 @@ class Segment<T> {
   /// Vrai quand une pastille de nombre est posee.
   bool get aUnCompteur => (compteur ?? 0) > 0;
 
-  /// PERSONNES-UNE-PAGE (pilote, 21/11/2026) : un mot court (« Equipe » pour
-  /// « Direction et equipe (3) ») pose sous l'icone quand le libelle entier
-  /// ne tient pas : deux icones voisines ne se distinguent jamais par le seul
-  /// dessin. Le libelle entier reste lu par le lecteur d'ecran. `null` par
-  /// defaut : rien ne change ailleurs.
+  /// Un mot court (« Equipe » pour « Direction et equipe (3) ») pose sous
+  /// l'icone quand le libelle entier ne tient pas : deux icones voisines ne se
+  /// distinguent jamais par le seul dessin. Le libelle entier reste lu par le
+  /// lecteur d'ecran. `null` par defaut : rien ne change ailleurs.
   final String? libelleCourt;
 
   /// Une icone posee au-dessus du libelle (soleil, lune) : elle ne remplace
   /// jamais le libelle, l'etat ne repose pas sur le seul pictogramme.
   final AppIcon? icone;
 
-  /// TB-7b : un apercu peint de la valeur, a la place de l'icone (pastille
-  /// d'une couleur d'encre, trait d'une epaisseur). Comme l'icone, il ne
-  /// remplace jamais le libelle ; il est muet pour le lecteur d'ecran.
+  /// Comme l'icone, il ne remplace jamais le libelle ; il est muet pour le
+  /// lecteur d'ecran.
   final Widget? apercu;
 
   /// La valeur que le segment selectionne.
@@ -118,23 +115,20 @@ class ControleSegmente<T> extends StatelessWidget {
   static TextStyle styleMotCourt(BuildContext context) =>
       Theme.of(context).textTheme.labelMedium ?? const TextStyle();
 
-  /// PERSONNES-UNE-PAGE (b) (directeur, 20/11/2026 : des icones sur les
-  /// onglets, « pour etre plus reconnaissable ») : quand les mots ne tiennent
-  /// pas, un segment **qui porte une icone** la montre seule ; son nom reste
-  /// dit au lecteur d'ecran et en infobulle. Un segment sans icone garde son
-  /// mot. Faux par defaut : rien ne change ailleurs.
+  /// Quand les mots ne tiennent pas, un segment **qui porte une icone** la
+  /// montre seule ; son nom reste dit au lecteur d'ecran et en infobulle. Un
+  /// segment sans icone garde son mot. Faux par defaut : rien ne change
+  /// ailleurs.
   final bool iconesSeules;
 
-  /// Vrai : un petit rectangle a coins arrondis (`AppRadius.md`) au lieu de la
-  /// pilule, pour les segments qui portent une icone au-dessus du libelle
-  /// (choix du theme, THEME-SW-1). Le segment actif prend le rayon `sm`, plus
-  /// petit que celui de la piste.
+  /// Vrai : un petit rectangle a coins arrondis au lieu de la pilule, pour les
+  /// segments qui portent une icone au-dessus du libelle. Le segment actif
+  /// prend le rayon `sm`, plus petit que celui de la piste.
   final bool rectangle;
 
-  /// Densite visuelle (CONNEXION-ALIGN, decision du pilote du 04/11/2026) :
-  /// la piste visible fait 40 de haut et la pastille active 32, centrees dans
-  /// la zone tactile de 48, qui ne change pas. Faux par defaut : rien ne
-  /// change ailleurs.
+  /// Densite visuelle : la piste visible fait 40 de haut et la pastille active
+  /// 32, centrees dans la zone tactile de 48, qui ne change pas. Faux par
+  /// defaut : rien ne change ailleurs.
   final bool dense;
 
   /// Les segments, dans l'ordre de lecture : deux a quatre. Un seul segment
@@ -272,10 +266,9 @@ class _Segment<T> extends StatelessWidget {
                   ),
             child: Center(
               child: Padding(
-                // THEME-SW-1 : marge laterale de 8 (et non 12) ; le libelle
-                // reduit au besoin son echelle (jamais sous 0,85) au lieu
-                // d'etre coupe, sans toucher le contour de la pastille
-                // (relecture COUPE-MOTS-1 : a 4, « Systeme » le touchait).
+                // Marge laterale de 8 (et non 12) ; le libelle reduit au besoin
+                // son echelle (jamais sous 0,85) au lieu d'etre coupe, sans
+                // toucher le contour de la pastille.
                 padding: EdgeInsets.symmetric(
                   horizontal: motCourt == null ? AppSpacing.sm : AppSpacing.xs,
                   vertical: dense ? 0 : AppSpacing.sm,
@@ -301,8 +294,8 @@ class _Segment<T> extends StatelessWidget {
                                   ? palette.washAccent.applyTo(base).color
                                   : palette.inkMuted.applyTo(base).color,
                             ),
-                            // CLOCHE-C : l'icone seule garde son nombre, a
-                            // cote d'elle (jamais par-dessus, meme a 200 %).
+                            // L'icone seule garde son nombre, a cote d'elle
+                            // (jamais par-dessus, meme a 200 %).
                             if (iconeSeule && segment.aUnCompteur) ...<Widget>[
                               Ecart.hXs,
                               Flexible(
@@ -352,8 +345,8 @@ class _Segment<T> extends StatelessWidget {
                         ),
                       )
                     else if (segment.aUnCompteur)
-                      // CLOCHE-C : le libelle et sa pastille sur UNE ligne,
-                      // le libelle se reduit au besoin (jamais coupe).
+                      // Le libelle et sa pastille sur UNE ligne, le libelle se
+                      // reduit au besoin (jamais coupe).
                       Semantics(
                         label: segment.libelleLu ?? segment.libelle,
                         child: ExcludeSemantics(
@@ -386,9 +379,6 @@ class _Segment<T> extends StatelessWidget {
                         ),
                       )
                     else
-                      // COUPE-MOTS-1 point 6 : les segments ont la meme
-                      // largeur ; l'echelle est bornee par le mot le plus long
-                      // de TOUS, pour que les voisins gardent la meme taille.
                       TexteSansCoupure(
                         segment.libelle,
                         voisins: voisins,

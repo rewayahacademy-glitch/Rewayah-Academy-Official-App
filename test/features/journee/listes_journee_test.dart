@@ -243,8 +243,6 @@ void main() {
   final Map<String, (Widget, List<_Etat>)> pages =
       <String, (Widget, List<_Etat>)>{
         'A terminer': (const ListeATerminerPage(), _Etat.values),
-        // REMPL-1b : « Voir tout » et l'alerte urgente menent a l'ecran
-        // commun, qui lit un flux : ses cinq etats.
         'Remplacements': (const RemplacementsPage(), _Etat.values),
         'Alertes': (const ListeAlertesPage(), _Etat.values),
       };
@@ -269,9 +267,8 @@ void main() {
     },
   );
 
-  // REMPL-1b (revue, mineur 6) : la page des alertes lit le tableau commun.
-  // Le groupe ci-dessus garde la mise en page ; celui-ci garde le contenu,
-  // dans chaque etat du flux.
+  // Le groupe ci-dessus garde la mise en page ; celui-ci garde le contenu, dans
+  // chaque etat du flux.
   group(
     'La page des alertes affiche les offres ouvertes du tableau commun',
     () {
@@ -330,9 +327,8 @@ void main() {
     },
   );
 
-  // CAHIER-C3-LISTE : a partir de la coupure, le serveur rend une ligne par
-  // seance ; deux seances de la meme Classe font deux lignes, chacune ouvre
-  // le cahier de SA seance.
+  // A partir de la coupure, le serveur rend une ligne par seance ; deux seances
+  // de la meme Classe font deux lignes, chacune ouvre le cahier de SA seance.
   testWidgets('A terminer : deux seances de la meme Classe, deux lignes', (
     WidgetTester tester,
   ) async {
@@ -356,8 +352,8 @@ void main() {
     expect(find.textContaining(' 5 '), findsOneWidget);
   });
 
-  // DASH-ENS-ROUTE-R, mineur 1 : sans reseau et sans valeur, la page dit
-  // « hors ligne », pas « le serveur n'a pas repondu ».
+  // Mineur 1 : sans reseau et sans valeur, la page dit « hors ligne », pas « le
+  // serveur n'a pas repondu ».
   group('Sans reseau, une lecture ratee se dit hors ligne', () {
     for (final (String, Widget, String, String) cas
         in <(String, Widget, String, String)>[
@@ -389,7 +385,7 @@ void main() {
         expect(etat.nature, NatureEtat.horsLigne);
         expect(find.text(cas.$3), findsNothing);
         expect(etat.onAction, isNotNull);
-        // EA-HL-DOUBLE-1 : le bloc dit ce qui manque, sans redire le reseau.
+        // Le bloc dit ce qui manque, sans redire le reseau.
         expect(find.text(cas.$4), findsOneWidget);
         expectHorsLigneUneFois();
       });
@@ -414,15 +410,15 @@ void main() {
     }
   });
 
-  // DASH-ENS-LISTES-R (contre-revue) : les nouvelles pages suivent le sens de
-  // lecture. A 1440 px, la colonne bornee part du bord de debut : a gauche en
-  // LTR, et a l'exact miroir, a droite, en RTL.
+  // Les nouvelles pages suivent le sens de lecture. A 1440 px, la colonne
+  // bornee part du bord de debut : a gauche en LTR, et a l'exact miroir, a
+  // droite, en RTL.
   group('En RTL, la colonne des listes est le miroir de LTR', () {
     final Finder colonne = find.byWidgetPredicate(
       (Widget w) =>
           w is ConstrainedBox &&
-          // L13 : Remplacements pose ses cartes sur deux colonnes, donc sa
-          // colonne bornee est plus large (RemplacementsPage.largeurPage).
+          // Remplacements pose ses cartes sur deux colonnes, donc sa colonne
+          // bornee est plus large (RemplacementsPage.largeurPage).
           (w.constraints.maxWidth == AppPage.largeurReglages ||
               w.constraints.maxWidth == RemplacementsPage.largeurPage),
     );
@@ -450,9 +446,7 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1c : sombre, Interface guidee et 1440 des listes de la
-  // Journee hors ligne (revue EA-HL-DOUBLE-1-R, m4). Sautees sans
-  // CAPTURE_DIR.
+  // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1c', skip: sautSansCapture, () {
     setUp(masquerRubanDebug);
     for (final (String, Widget) page in <(String, Widget)>[
@@ -488,8 +482,8 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1 (reprise) : captures de preuve des listes de la Journee
-  // hors ligne sans donnees, LTR et RTL, texte x2. Sautees sans CAPTURE_DIR.
+  // Captures de preuve des listes de la Journee hors ligne sans donnees, LTR et
+  // RTL, texte x2. Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1', skip: sautSansCapture, () {
     setUp(masquerRubanDebug);
     for (final (String, Widget) page in <(String, Widget)>[

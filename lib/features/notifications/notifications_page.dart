@@ -33,22 +33,15 @@ import 'detail_notification.dart';
 import 'notifications_supabase_provider.dart';
 import 'reglages_push.dart';
 
-/// Le centre de notifications partage, page complete de la cloche
-/// (« Voir tout »).
+/// Le centre de notifications partage, page complete de la cloche (« Voir tout
+/// »).
 ///
-/// **CLOCHE-C, etape 2 (directeur, 21/11/2026, DECISION-ANNONCES-NOTIFS
-/// regles 1 et 10)** : la page suit la grammaire du panneau et de la
-/// feuille de la cloche, style C : les memes trois onglets avec leur
-/// nombre, les memes lignes, le detail sur place, la croix des annonces avec
-/// « Annuler », « Tout marquer comme lu », 20 a la fois. Largeur de lecture
-/// de 800 au plus sur ordinateur, jamais une colonne etiree. Les sections
-/// « A faire / Nouvelles / Plus anciennes », le regroupement et « Ecarter »
-/// de NOTIFS-L6 sont remplaces par cette grammaire unique.
+/// Largeur de lecture de 800 au plus sur ordinateur, jamais une colonne etiree.
 ///
-/// **Une seule page pour tous les roles** : la cloche de chaque coquille y
-/// mene sous son prefixe (`Routes.notificationsPour`), chacune avec son
-/// retour ([onRetour]). Ce que la page montre vient des ports, deja choisis
-/// pour la personne connectee : aucun role n'est lu ici.
+/// **Une seule page pour tous les roles** : la cloche de chaque coquille y mene
+/// sous son prefixe (`Routes.notificationsPour`), chacune avec son retour
+/// ([onRetour]). Ce que la page montre vient des ports, deja choisis pour la
+/// personne connectee : aucun role n'est lu ici.
 class NotificationsPage extends ConsumerWidget {
   /// Cree la page.
   const NotificationsPage({super.key, this.onRetour});
@@ -56,7 +49,7 @@ class NotificationsPage extends ConsumerWidget {
   /// Le retour ; par defaut, l'Accueil du tuteur. Chaque role passe le sien.
   final VoidCallback? onRetour;
 
-  /// La cle du lien des Reglages des notifications sur l'appareil (PUSH-1).
+  /// La cle du lien des Reglages des notifications sur l'appareil.
   static const ValueKey<String> cleReglagesPush = ValueKey<String>(
     'notifications-reglages-push',
   );
@@ -80,8 +73,8 @@ class NotificationsPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            // PUSH-1 (07/11/2026) : les Reglages des notifications sur
-            // l'appareil, atteints par tous les roles.
+            // Les Reglages des notifications sur l'appareil, atteints par tous
+            // les roles.
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: LienFleche(
@@ -112,36 +105,32 @@ class NotificationsPage extends ConsumerWidget {
 ///
 /// Une seule lecture pour la page et pour le point de la cloche de chaque
 /// coquille (`nonLuesProvider`), relue par la veille de fraicheur a chaque
-/// changement de la table `notifications` (fiche du 27/10, lignes 12 et 14).
-/// Aucune relance automatique (Riverpod 3) : la cloche regarde cette liste
-/// sur toutes les pages, et une relance qui insiste depuis chaque ecran n'est
-/// pas voulue ; une capacite absente ne revient pas en insistant. La liste
-/// se relit par la veille (retour du reseau, canal rejoint, table changee),
-/// par « Reessayer » et apres une lecture. Pendant une relance automatique,
-/// « Reessayer » aurait de plus ete inerte (`BlocAsynchrone` le tient pour
-/// « en cours »).
+/// changement de la table `notifications`. Aucune relance automatique (Riverpod
+/// 3) : la cloche regarde cette liste sur toutes les pages, et une relance qui
+/// insiste depuis chaque ecran n'est pas voulue ; une capacite absente ne
+/// revient pas en insistant. La liste se relit par la veille (retour du reseau,
+/// canal rejoint, table changee), par « Reessayer » et apres une lecture.
+/// Pendant une relance automatique, « Reessayer » aurait de plus ete inerte
+/// (`BlocAsynchrone` le tient pour « en cours »).
 final FutureProvider<List<NotificationTuteur>> notificationsTuteurProvider =
     FutureProvider<List<NotificationTuteur>>((Ref ref) async {
       final PortNotifications port = ref.watch(notificationsPagePortProvider);
-      // H7 : la cloche attend le premier contenu de l'ecran.
+      // La cloche attend le premier contenu de l'ecran.
       await attendrePremierContenu(ref);
       final List<NotificationTuteur> liste = await port.liste();
-      // CONTRAT-V1 §4.6 : une correction de compte renouvelle la session.
       surNotificationsDeSession(ref, liste);
       return liste;
     }, retry: (int _, Object _) => null);
 
-/// H11 (directeur, 18/12/2026 : « Il faut que tout soit fluide, rapide » ;
-/// DECISION-FLUIDITE-2026-11-07 §1 : marquer une notification comme lue est
-/// un geste instantane) : les notifications montrees lues d'avance, avant la
-/// reponse du serveur. Un echec les retire : la notification redevient non
-/// lue, et l'avis le dit. Une lecture confirmee y reste : elle ne fait que
-/// redire ce que la liste relue porte deja.
+/// Les notifications montrees lues d'avance, avant la reponse du serveur. Un
+/// echec les retire : la notification redevient non lue, et l'avis le dit. Une
+/// lecture confirmee y reste : elle ne fait que redire ce que la liste relue
+/// porte deja.
 ///
 /// Une seule source pour tout ce qui compte les non-lus : la cloche (ligne,
 /// onglets, « Tout marquer comme lu »), son point ([nonLuesProvider]) et le
-/// halo du cercle Compte appliquent ces lectures par
-/// [avecLecturesAnticipees] : le point tombe avec la ligne, partout a la fois.
+/// halo du cercle Compte appliquent ces lectures par [avecLecturesAnticipees] :
+/// le point tombe avec la ligne, partout a la fois.
 class LecturesAnticipees extends Notifier<Set<String>> {
   @override
   Set<String> build() => const <String>{};
@@ -173,9 +162,8 @@ List<NotificationTuteur> avecLecturesAnticipees(
       ];
 
 /// L'horloge du centre de notifications : l'instant de reference de la date
-/// compacte des lignes (sans l'annee en cours, N-10). Surchargee par les
-/// tests et les captures, qui ne dependent plus de l'annee courante (revue
-/// COM-R-3, constat 4).
+/// compacte des lignes (sans l'annee en cours, N-10). Surchargee par les tests
+/// et les captures, qui ne dependent plus de l'annee courante.
 final Provider<DateTime Function()> horlogeNotificationsProvider =
     Provider<DateTime Function()>((Ref _) => DateTime.now);
 
@@ -197,8 +185,8 @@ class LigneNotification extends StatelessWidget {
   /// La notification.
   final NotificationTuteur notification;
 
-  /// NOTIFS-L6 : le nombre de repetitions du meme evenement le meme jour
-  /// que la ligne represente (« 3 fois »). 1 : une seule.
+  /// Le nombre de repetitions du meme evenement le meme jour que la ligne
+  /// represente (« 3 fois »). 1 : une seule.
   final int nombre;
 
   /// L'instant de reference de la date compacte (sans l'annee en cours),
@@ -250,10 +238,10 @@ class LigneNotification extends StatelessWidget {
         libelleTypeNotification(notification.type),
       if (nombre > 1) t.notifications.repetitions(n: nombre),
       if (!notification.lue) t.notifications.nonLueSemantique,
-      // Un seul signe (reprise du pilote, 02/11) : le geste attendu sur une
-      // ligne « A faire » ; « Non lue » seul sur une non lue, sans « A
-      // lire » qui le repetait ; « Information » sur une lue, dit en toutes
-      // lettres (spec section 13.1 : chaque niveau est dit).
+      // Un seul signe : le geste attendu sur une ligne « A faire » ; « Non lue
+      // » seul sur une non lue, sans « A lire » qui le repetait ; « Information
+      // » sur une lue, dit en toutes lettres (spec section 13.1 : chaque niveau
+      // est dit).
       if (badge != null)
         badge
       else if (notification.lue)
@@ -286,7 +274,7 @@ class LigneNotification extends StatelessWidget {
         destination.startsWith('/comptable');
     return switch (n.evenement) {
       'paiement_relance' || 'acces_suspendu_paiement' => mots.gesteRecharger,
-      // PUSH-1 (07/11/2026) : les gestes attendus, par role.
+      // Les gestes attendus, par role.
       'paiement_echoue' => gestion ? gestes.voirPaiement : mots.gesteRecharger,
       'admission_recue' ||
       'candidature_enseignant_a_examiner' ||
@@ -313,7 +301,6 @@ class LigneNotification extends StatelessWidget {
       'remplacement_propose' ||
       'remplacement_pre_alerte' => mots.gestePrendreSeance,
       'demande_presentation' ||
-      // MESSAGERIE-PUSH (14/11/2026) : repondre au candidat.
       'message_candidat_recu' ||
       'message_recu' => mots.gesteRepondre,
       'controle_mission_attribuee' => mots.gesteObserver,
@@ -433,7 +420,7 @@ class LigneNotification extends StatelessWidget {
                         child: Icon(AppIcons.chevron.repos),
                       );
                 // Texte agrandi (1,5 et plus) : la date passe au-dessus du
-                // titre, qui garde toute la largeur (revue COM-R, R-09).
+                // titre, qui garde toute la largeur.
                 if (dateAuDessus(context)) {
                   return Row(
                     children: <Widget>[

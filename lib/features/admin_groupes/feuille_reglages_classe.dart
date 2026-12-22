@@ -1,12 +1,10 @@
-// Classe a plusieurs creneaux et mixite (decisions D1 et D2 du directeur,
-// 29/10/2026 ; fiche docs/current/FICHE-CRENEAUX-2026-10-29.md, arbitree par
-// le pilote) : « Creneaux et genre » d'une Classe.
+// Classe a plusieurs creneaux et mixite : « Creneaux et genre » d'une Classe.
 //
-// La direction voit les creneaux de la semaine, en modifie ou en retire un
-// (les seances a venir de ce creneau sont annulees avec le motif, jamais
-// supprimees ; familles et enseignant prevenus par le serveur), en ajoute un
-// (la feuille existante), et regle le genre : hommes, femmes ou mixte. Le
-// serveur decide de tout ; l'ecran dit ses refus en une phrase.
+// La direction voit les creneaux de la semaine, en modifie ou en retire un (les
+// seances a venir de ce creneau sont annulees avec le motif, jamais supprimees
+// ; familles et enseignant prevenus par le serveur), en ajoute un (la feuille
+// existante), et regle le genre : hommes, femmes ou mixte. Le serveur decide de
+// tout ; l'ecran dit ses refus en une phrase.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -129,7 +127,7 @@ class _FeuilleReglagesClasseEtat extends ConsumerState<FeuilleReglagesClasse> {
   CreneauClasse? _cible;
   int? _jour;
 
-  /// L'heure saisie, en minutes depuis minuit (RESTES-CL R-08 : 18:30 = 1110).
+  /// L'heure saisie, en minutes depuis minuit.
   int? _minutes;
 
   /// Le jour et l'heure de depart de la saisie, dans le fuseau de saisie : la

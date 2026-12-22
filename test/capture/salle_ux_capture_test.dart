@@ -1,14 +1,13 @@
-// SALLE-UX (rang 15) : les ecrans de fin de la salle, rendus par les vrais
-// composants, FR et AR, 390 et 1440. Prefixe des PNG : `salle_ux_`. Saute
-// sans CAPTURE_DIR.
+// Les ecrans de fin de la salle, rendus par les vrais composants, FR et AR, 390
+// et 1440. Prefixe des PNG : `salle_ux_`. Saute sans CAPTURE_DIR.
 //
-// - UX-039 : l'eleve en Interface guidee (ou le tuteur qui l'accompagne)
-//   apres « Quitter » : « Vous avez quitte la seance. » et « Retourner dans
-//   la salle », jamais « La seance est terminee. ».
-// - UX-040 : l'enseignant apres « Quitter » : ni « Seance terminee » ni la
-//   pastille « Terminee ».
-// - UX-043 : l'enseignant, seance close par le serveur : aucun « Retourner
-//   dans la salle », le cahier est l'action pleine.
+// L'eleve en Interface guidee (ou le tuteur qui l'accompagne) apres « Quitter »
+// : « Vous avez quitte la seance. » et « Retourner dans la salle », jamais « La
+// seance est terminee. ».
+// L'enseignant apres « Quitter » : ni « Seance terminee » ni la pastille «
+// Terminee ».
+// L'enseignant, seance close par le serveur : aucun « Retourner dans la salle
+// », le cahier est l'action pleine.
 //
 // Ce ne sont pas les captures du robot de la pile locale (R3).
 

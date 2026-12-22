@@ -1,14 +1,10 @@
-// FI-1c : squelette des captures de la vague Finance, depuis la VRAIE route
-// /demo/finance (`routesDemoFinance`), comme `captures_ea10_test.dart`.
+// Chaque etape d'ecran ajoute ses cas a [_cas] : une adresse de demonstration
+// et un nom de fichier `fi<n>_<ecran>`. Le squelette parcourt pour chacun la
+// grille commune de la vague : 390x844, 768x1024 et 1440x900, clair et sombre,
+// puis le texte a 200 % et le sens droite-a-gauche force en 390.
 //
-// Chaque etape d'ecran (FI-4 a FI-11c) ajoute ses cas a [_cas] : une adresse
-// de demonstration et un nom de fichier `fi<n>_<ecran>`. Le squelette
-// parcourt pour chacun la grille commune de la vague (02_DECOUPAGE.md,
-// « Definition de fait » point 4) : 390x844, 768x1024 et 1440x900, clair et
-// sombre, puis le texte a 200 % et le sens droite-a-gauche force en 390.
-//
-// **Jamais execute sans `CAPTURE_DIR`** (`sautSansCapture`) : la CI ne le
-// lance pas et rien n'est ecrit sur le disque.
+// **Jamais execute sans `CAPTURE_DIR`** (`sautSansCapture`) : la CI ne le lance
+// pas et rien n'est ecrit sur le disque.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -26,8 +22,7 @@ import '../../support/demo/demo_finance_page.dart';
 /// Un cas de capture : le nom du fichier et l'adresse de demonstration.
 typedef _Cas = ({String nom, String adresse});
 
-/// Les cas captures. FI-1b : les deux onglets de la direction, sur la page
-/// neutre. Les etapes d'ecran ajoutent les leurs ici.
+/// Les cas captures. Les etapes d'ecran ajoutent les leurs ici.
 final List<_Cas> _cas = <_Cas>[
   (
     nom: 'fi1_vue_globale',
@@ -39,7 +34,7 @@ final List<_Cas> _cas = <_Cas>[
   ),
 ];
 
-/// Les tailles de la vague (guide Finance V4 §6, §10).
+/// Les tailles de la vague.
 const List<(String, Size)> _tailles = <(String, Size)>[
   ('390', Size(390, 844)),
   ('768', Size(768, 1024)),

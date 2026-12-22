@@ -1,4 +1,4 @@
-// COM-STU-3 : le restaurateur du Focus (`FocusStateRestorer`, spec section
+// Le restaurateur du Focus (`FocusStateRestorer`, spec section
 // 20) et la regle du champ minimal (`MinimalComposer`, section 10.4), seuls.
 //
 // Capture avant le Focus, restauration a la sortie : positions et panneaux

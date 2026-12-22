@@ -1,22 +1,20 @@
-// CHRONO-ETAT (directeur, 10 et 11/11/2026, `docs/current/CAHIER-SALLE.md` §8) :
-// le chrono de la salle, visible et vivant.
+// Le chrono de la salle, visible et vivant.
 //
-// - Il montre ce qui reste, avec son mot (« Reste 56:44 », directeur,
-//   12/11/2026, DYNAMIQUE-CHRONO-1), dans une capsule, avec un anneau qui se
-//   remplit a mesure que la seance avance.
+// - Il montre ce qui reste, avec son mot, dans une capsule, avec un anneau qui
+// se remplit a mesure que la seance avance.
 // - A cinq minutes de la fin, la capsule change de teinte : c'est le moment de
-//   conclure.
-// - A zero, il continue en croissant (« Apres la fin +03:12 ») tant que le depassement regle
-//   par la direction n'est pas epuise ([ChronoSeance.enDepassement]) ; ensuite
-//   il dit que le temps prevu est ecoule.
+// conclure.
+// - A zero, il continue en croissant (« Apres la fin +03:12 ») tant que le
+// depassement regle par la direction n'est pas epuise
+// ([ChronoSeance.enDepassement]) ; ensuite il dit que le temps prevu est
+// ecoule.
 // - Chaque chiffre qui change roule (le nouveau monte, l'ancien s'efface),
-//   comme le texte numerique d'iOS ; chaque changement d'etat donne a la
-//   capsule un pouls liquide (ILE-SALLE, 11/11/2026) : elle part un peu plus
-//   petite, sa largeur revient la premiere sur le ressort raide de l'effet
-//   liquide ([AppMouvement.ressortGoutteTete]), sa hauteur suit sur le souple
-//   ([AppMouvement.ressortGoutteQueue]). Elle s'etire, puis se reforme.
-//   **Aucun rebond** : amortissement critique, comme la barre de navigation
-//   (le ressort a rebond du 10/11 est retire).
+// comme le texte numerique d'iOS ; chaque changement d'etat donne a la capsule
+// un pouls liquide : elle part un peu plus petite, sa largeur revient la
+// premiere sur le ressort raide de l'effet liquide
+// ([AppMouvement.ressortGoutteTete]), sa hauteur suit sur le souple
+// ([AppMouvement.ressortGoutteQueue]). Elle s'etire, puis se reforme. **Aucun
+// rebond** : amortissement critique, comme la barre de navigation.
 //
 // Ce composant ne compte rien : il dessine le [ChronoSeance] qu'on lui donne.
 // Le temps reste recalcule depuis les horodatages du serveur par l'appelant
@@ -25,8 +23,8 @@
 //
 // Mouvement reduit (reglage de l'appareil) : aucun roulement, aucun ressort ;
 // les chiffres et la teinte changent d'un coup. L'information reste entiere.
-// Lecteur d'ecran : un seul noeud, annonce par l'appelant (une fois par
-// minute, pas par seconde).
+// Lecteur d'ecran : un seul noeud, annonce par l'appelant (une fois par minute,
+// pas par seconde).
 
 import 'dart:math' as math;
 
@@ -83,27 +81,24 @@ class ChronoVivant extends StatefulWidget {
   /// le decompte.
   final String? libelleAvant;
 
-  /// DYNAMIQUE-CHRONO-2 (directeur, 12/11/2026, relecture : « Pause 38:00 se
-  /// lit une pause de 38 minutes ») : pendant une pause, ce qui reste avant
-  /// la reprise et la duree de la pause. Les chiffres et l'anneau suivent ce
-  /// compte a rebours ; `null` : ceux de la seance.
+  /// Pendant une pause, ce qui reste avant la reprise et la duree de la pause.
+  /// Les chiffres et l'anneau suivent ce compte a rebours ; `null` : ceux de la
+  /// seance.
   final ({Duration restant, Duration duree})? pause;
 
-  /// DYNAMIQUE-CHRONO-2 (directeur, 12/11/2026 : « des couleurs : pause,
-  /// minutes restantes, peu de temps ») : pendant une pause
-  /// ([ChronoSeance.enPause]), la capsule prend la teinte de la pause (chez
-  /// tous, ce n'est pas une urgence) et ce mot remplace « Reste » : jamais la
-  /// couleur seule. `null` : la pause ne change rien (planches anciennes).
+  /// Pendant une pause ([ChronoSeance.enPause]), la capsule prend la teinte de
+  /// la pause (chez tous, ce n'est pas une urgence) et ce mot remplace « Reste
+  /// » : jamais la couleur seule. `null` : la pause ne change rien (planches
+  /// anciennes).
   final String? libellePause;
 
-  /// DYNAMIQUE-CHRONO-1 : vrai dans la Dynamique chrono, ou la ligne entiere
-  /// se reduit d'un bloc plutot que de passer a la ligne (aucun element
-  /// flexible : la ligne est mesuree sans borne).
+  /// Vrai dans la Dynamique chrono, ou la ligne entiere se reduit d'un bloc
+  /// plutot que de passer a la ligne (aucun element flexible : la ligne est
+  /// mesuree sans borne).
   final bool uneLigne;
 
-  /// DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026 : « ajouter un mot au chrono,
-  /// Reste 37:51 ») : le mot visible devant le temps restant. `null` : les
-  /// chiffres seuls (planches anciennes).
+  /// Le mot visible devant le temps restant. `null` : les chiffres seuls
+  /// (planches anciennes).
   final String? libelleReste;
 
   /// Le mot visible devant le depassement (« Apres la fin +03:12 ») : il
@@ -218,7 +213,7 @@ class _ChronoVivantEtat extends State<ChronoVivant>
       _respirer(_echelleChangement);
       widget.onEtat?.call(_etat);
     } else if (ancien.chrono.enPause != widget.chrono.enPause) {
-      // DYNAMIQUE-CHRONO-2 : la pause commence ou finit, la teinte change.
+      // La pause commence ou finit, la teinte change.
       _respirer(_echelleChangement);
     }
   }
@@ -442,9 +437,9 @@ class ChiffresRoulants extends StatelessWidget {
               // instant leurs decalages se completent (une case entiere).
               switchInCurve: AppMouvement.pulsationCourbe,
               switchOutCurve: AppMouvement.pulsationCourbe,
-              // SALLE-1B (B03) : l'ancien chiffre monte et sort de sa case
-              // pendant que le nouveau y monte du dessous ; a chaque instant
-              // ils sont separes d'une case entiere, jamais l'un sur l'autre.
+              // L'ancien chiffre monte et sort de sa case pendant que le
+              // nouveau y monte du dessous ; a chaque instant ils sont separes
+              // d'une case entiere, jamais l'un sur l'autre.
               transitionBuilder: (Widget enfant, Animation<double> a) =>
                   ClipRect(
                     child: AnimatedBuilder(

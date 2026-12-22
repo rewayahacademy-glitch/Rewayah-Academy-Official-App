@@ -17,19 +17,20 @@ import '../../../core/widgets/pressable.dart';
 import '../brouillon_inscription.dart';
 import '../inscription_page.dart';
 
-/// `/inscription/telephone` (CAND-04) : le telephone du candidat enseignant.
+/// `/inscription/telephone` : le telephone du candidat enseignant.
 ///
 /// Deux reponses, la plus facile d'abord. **L'indicatif se choisit** dans la
 /// liste des pays (cartes des pays courants, puis une recherche par nom en
 /// francais ou en arabe, ou par l'indicatif lui-meme) ; **le numero se saisit**
 /// sans l'indicatif, parce qu'un numero ne se choisit pas. Une fois le pays
-/// retenu, la liste se replie en une ligne qui se touche pour le changer, et
-/// le numero prend la place.
+/// retenu, la liste se replie en une ligne qui se touche pour le changer, et le
+/// numero prend la place.
 ///
 /// Le numero partira avec l'indicatif, au format que le serveur lit (`+`, puis
-/// l'indicatif et le numero) : le « 0 » national est retire (`telephoneInternational`),
-/// jamais deviné d'ailleurs. Aucune erreur ne s'affiche avant la premiere
-/// tentative de continuer ; aucun signe n'indique qu'un numero est deja connu.
+/// l'indicatif et le numero) : le « 0 » national est retire
+/// (`telephoneInternational`), jamais deviné d'ailleurs. Aucune erreur ne
+/// s'affiche avant la premiere tentative de continuer ; aucun signe n'indique
+/// qu'un numero est deja connu.
 class TelephoneEtape extends ConsumerStatefulWidget {
   /// Cree l'etape.
   const TelephoneEtape({super.key});
@@ -143,8 +144,8 @@ class _TelephoneEtapeState extends ConsumerState<TelephoneEtape> {
     if (_international != null) {
       return null;
     }
-    // NUMERO-LONGUEUR-PAYS (15/12/2026) : la longueur refusee pour le pays se
-    // dit, chiffres comptes ; sinon la phrase du numero illisible.
+    // La longueur refusee pour le pays se dit, chiffres comptes ; sinon la
+    // phrase du numero illisible.
     final LongueurRefusee? longueur = longueurRefusee(
       indicatif: _indicatif!,
       saisie: _numero.text,
@@ -186,10 +187,7 @@ class _TelephoneEtapeState extends ConsumerState<TelephoneEtape> {
       enfant: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // Un seul champ, demande du directeur (23/10) : le drapeau du pays
-          // a gauche ouvre la liste des pays (avec une recherche), le numero
-          // se saisit a droite. Un numero s'ecrit de gauche a droite, meme en
-          // arabe.
+          // Un numero s'ecrit de gauche a droite, meme en arabe.
           Directionality(
             textDirection: TextDirection.ltr,
             child: ChampNumeroTelephone(
@@ -227,9 +225,8 @@ class _TelephoneEtapeState extends ConsumerState<TelephoneEtape> {
 
 /// Ouvre la liste des pays, avec une recherche en tete ; rend le code choisi.
 ///
-/// FLUIDITE-2 (directeur, 03/12/2026) : la recherche reste en haut (en-tete
-/// fixe) et la feuille garde sa hauteur, quel que soit le nombre de pays
-/// trouves, clavier ouvert ou non.
+/// La recherche reste en haut (en-tete fixe) et la feuille garde sa hauteur,
+/// quel que soit le nombre de pays trouves, clavier ouvert ou non.
 Future<String?> choisirPays(BuildContext context, String? choisi) {
   final TextEditingController saisie = TextEditingController();
   return AppBottomSheet.ouvrir<String>(
@@ -276,8 +273,8 @@ class _ListePays extends StatelessWidget {
     // PE-B8 : noms francais, arabe et anglais, autres noms courants, code et
     // indicatif, un mot n'importe ou dans le nom (`chercherPaysTelephone`).
     final List<PaysIso> pays = chercherPaysTelephone(saisie.text);
-    // FLUIDITE-2 : une simple colonne ; le defilement est celui de la
-    // feuille, sous la recherche fixe (plus de liste dans un cadre).
+    // Une simple colonne ; le defilement est celui de la feuille, sous la
+    // recherche fixe (plus de liste dans un cadre).
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -330,8 +327,8 @@ class _ListePays extends StatelessWidget {
 }
 
 /// Un seul champ : le drapeau du pays et sa fleche a gauche (toucher ouvre la
-/// liste des pays), puis le numero, l'indicatif en tete. Partage avec le
-/// numero WhatsApp de la famille (WHATSAPP-FAMILLE) : un seul composant.
+/// liste des pays), puis le numero, l'indicatif en tete. Partage avec le numero
+/// WhatsApp de la famille : un seul composant.
 class ChampNumeroTelephone extends StatelessWidget {
   /// Cree le champ ; [cle] remplace la cle des tests de l'etape du candidat.
   const ChampNumeroTelephone({

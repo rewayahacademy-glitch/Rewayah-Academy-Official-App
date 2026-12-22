@@ -141,7 +141,7 @@ abstract interface class PortSeriesTresorerie {
   Future<SeriesTresorerie> series();
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-18).
+/// **Aucune source serveur a ce jour**.
 class SeriesTresorerieIndisponibles implements PortSeriesTresorerie {
   /// Cree l'implementation.
   const SeriesTresorerieIndisponibles();

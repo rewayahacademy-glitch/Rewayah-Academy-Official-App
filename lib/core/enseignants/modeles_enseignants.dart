@@ -1,5 +1,3 @@
-// LP-2 (SPEC-LISTE-PERSONNES §2 et §3) : les formes de donnees de la liste des
-// enseignants, telles que `lister_enseignants` (LP-1, migration
 // 20261129400000) les rend.
 //
 // Miroir Dart de ce que le serveur rend, jamais un calcul : la phase, ce qui

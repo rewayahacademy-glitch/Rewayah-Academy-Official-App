@@ -1,10 +1,9 @@
-// Une ligne de la liste des conversations (BULLES-MESSAGERIE, directeur,
-// 16/11/2026) : la photo de 48 (ou les initiales), le nom (en gras tant qu'il
-// y a des non lus), l'apercu du dernier message sur une ligne (plus fonce tant
-// que la conversation n'est pas lue), l'heure en haut cote fin et dessous la
-// pastille violette du nombre de non lus. Aucune fleche ; la conversation
-// ouverte est teintee. Le composant ne lit aucun role ni aucun port : tout lui
-// vient de l'ecran.
+// Une ligne de la liste des conversations : la photo de 48 (ou les initiales),
+// le nom (en gras tant qu'il y a des non lus), l'apercu du dernier message sur
+// une ligne (plus fonce tant que la conversation n'est pas lue), l'heure en
+// haut cote fin et dessous la pastille violette du nombre de non lus. Aucune
+// fleche ; la conversation ouverte est teintee. Le composant ne lit aucun role
+// ni aucun port : tout lui vient de l'ecran.
 
 import 'package:flutter/material.dart';
 
@@ -68,10 +67,9 @@ class LigneConversation extends StatelessWidget {
   /// La conversation ouverte a cote de la liste, ou `null`.
   final bool? selectionnee;
 
-  /// NOUVEAU-FILS (directeur, 16/11/2026) : le serveur dit que la conversation
-  /// est nouvelle (moins de 7 jours, jamais lue par l'equipe) ; la ligne pose
-  /// le badge « Nouveau » (`BadgeNouveau`) devant l'apercu. Le composant ne
-  /// decide rien.
+  /// Le serveur dit que la conversation est nouvelle (moins de 7 jours, jamais
+  /// lue par l'equipe) ; la ligne pose le badge « Nouveau » (`BadgeNouveau`)
+  /// devant l'apercu. Le composant ne decide rien.
   final bool nouveau;
 
   /// L'ouverture de la conversation.
@@ -109,13 +107,12 @@ class LigneConversation extends StatelessWidget {
         ?libelleNonLus,
       ].join(', '),
       constructeur: (BuildContext context, EtatPression etat) => DecoratedBox(
-        // MESSAGERIE-COULEURS (directeur, 16/11/2026) : la ligne est blanche
-        // (la carte qui la porte), sans teinte lavande. La conversation
-        // ouverte se repere par son propre fond entier (`surfaceMiseEnAvant`,
-        // distinct des etats d'interaction), un titre en graisse moyenne et
-        // `selected` pour les technologies d'assistance, jamais par une barre
-        // sur un seul cote (DECISION-ANTI-GENERIQUE du 03/12/2026) ; au
-        // survol ou a l'appui, un calque tres leger par-dessus.
+        // La ligne est blanche (la carte qui la porte), sans teinte lavande. La
+        // conversation ouverte se repere par son propre fond entier
+        // (`surfaceMiseEnAvant`, distinct des etats d'interaction), un titre en
+        // graisse moyenne et `selected` pour les technologies d'assistance,
+        // jamais par une barre sur un seul cote ; au survol ou a l'appui, un
+        // calque tres leger par-dessus.
         decoration: BoxDecoration(
           color: etat.survole || etat.presse
               ? Color.alphaBlend(

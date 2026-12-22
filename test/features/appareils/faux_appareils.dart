@@ -38,8 +38,6 @@ AppareilAppaire appareilDeTest({
   revoqueA: revoqueA,
 );
 
-/// Le service d'appairage du tuteur, pilote par le test.
-///
 /// Comme la base : un appareil revoque reste dans la vue, avec sa date de
 /// revocation ; l'ecran relit et ne le montre plus.
 class FauxAppairagePilote extends FauxServiceAppairage {

@@ -62,9 +62,9 @@ List<LearningAssignment> travauxAffiches(
 
 /// Le travail de la classe pour l'eleve, lu par la famille.
 ///
-/// Leve `CapaciteIndisponible('LOT-C')` tant que la lecture famille n'est pas
-/// branchee ([assignationsFamilleProvider]) : la source existe
-/// (`learning_assignment`, lisible par le foyer), l'adaptateur manque.
+/// Leve `CapaciteIndisponible` tant que la lecture famille n'est pas branchee
+/// ([assignationsFamilleProvider]) : la source existe (`learning_assignment`,
+/// lisible par le foyer), l'adaptateur manque.
 final FutureProviderFamily<List<LearningAssignment>, CleEleveClasse>
 travailClasseProvider =
     FutureProvider.family<List<LearningAssignment>, CleEleveClasse>((
@@ -82,11 +82,11 @@ travailClasseProvider =
 
 /// Le travail a preparer d'une classe (`/tuteur/classes/:classeId/travail`).
 ///
-/// Meme composant que « Avant le prochain cours » de l'Accueil (cercles,
-/// filets en retrait), **sans limite de trois** (manifeste, section 2) ; le
-/// statut vient du service. Les cercles ne se touchent pas : coches seulement
-/// quand le service dit « fait », aucune coche locale, marquer fait attend le
-/// serveur (DB-CRS-10), et « fait » ne vaut pas competence acquise.
+/// Meme composant que « Avant le prochain cours » de l'Accueil (cercles, filets
+/// en retrait), **sans limite de trois** (manifeste, section 2) ; le statut
+/// vient du service. Les cercles ne se touchent pas : coches seulement quand le
+/// service dit « fait », aucune coche locale, marquer fait attend le serveur,
+/// et « fait » ne vaut pas competence acquise.
 class TravailClassePage extends ConsumerWidget {
   /// Cree la page.
   const TravailClassePage({required this.classeId, super.key, this.eleveId});

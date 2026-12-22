@@ -1,13 +1,13 @@
-// EQUIPE-UNE-ENTREE (30/11/2026) : le bloc « Candidatures des enseignants », une
-// seule fois pour toutes les portes qui donnent une mission : la feuille
-// « Inviter une personne » (facultatif) et la page d'un collaborateur (donner ou
-// changer sa mission). On y choisit la mission (non archivee), les langues et
-// les etapes ; le cote n'est jamais choisi : c'est celui de la personne, ecrit
-// par le serveur a l'accord.
+// Le bloc « Candidatures des enseignants », une seule fois pour toutes les
+// portes qui donnent une mission : la feuille « Inviter une personne »
+// (facultatif) et la page d'un collaborateur (donner ou changer sa mission). On
+// y choisit la mission (non archivee), les langues et les etapes ; le cote
+// n'est jamais choisi : c'est celui de la personne, ecrit par le serveur a
+// l'accord.
 //
-// Le bloc ne decide rien : il montre ce que le serveur rend (`lister_missions`),
-// et le serveur refuse ce qui n'est pas permis (mission archivee, perimetre
-// invalide, mission reservee au super administrateur).
+// Le bloc ne decide rien : il montre ce que le serveur rend
+// (`lister_missions`), et le serveur refuse ce qui n'est pas permis (mission
+// archivee, perimetre invalide, mission reservee au super administrateur).
 library;
 
 import 'package:flutter/material.dart';

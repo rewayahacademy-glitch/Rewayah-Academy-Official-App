@@ -16,20 +16,18 @@ import 'vignette_ressource.dart';
 /// La carte d'une ressource.
 ///
 /// Elle porte **toujours** trois choses : la couverture, le titre humain, et
-/// l'etat hors ligne nomme. L'etat est une `StatusPill`, donc une pastille
-/// **et un mot** : jamais une couleur seule (invariant J7 du depot).
+/// l'etat hors ligne nomme. L'etat est une `StatusPill`, donc une pastille **et
+/// un mot** : jamais une couleur seule (invariant J7 du depot).
 ///
 /// **Une carte qui ne peut pas s'ouvrir n'est pas pressable, et elle dit
-/// pourquoi.** Elle n'est ni grisee ni retiree : la retirer ferait croire a
-/// une perte de droit, la griser laisserait chercher le geste qui la
-/// reactiverait (`lib/CLAUDE.md`, rappels de l'etape 3).
+/// pourquoi.** Elle n'est ni grisee ni retiree : la retirer ferait croire a une
+/// perte de droit, la griser laisserait chercher le geste qui la reactiverait.
 ///
-/// **Une seule disposition, en ligne.** Une grille de tuiles a ete ecartee
-/// pour une raison mesurable : une couverture a un rapport fixe, donc une
-/// hauteur qui suit la largeur de sa cellule ; posee dans une grille a hauteur
-/// bornee, elle deborde des que la colonne s'elargit. La couverture grandit
-/// donc avec le gabarit sans changer de disposition -- voir
-/// [largeurVignettePour].
+/// **Une seule disposition, en ligne.** Une grille de tuiles a ete ecartee pour
+/// une raison mesurable : une couverture a un rapport fixe, donc une hauteur
+/// qui suit la largeur de sa cellule ; posee dans une grille a hauteur bornee,
+/// elle deborde des que la colonne s'elargit. La couverture grandit donc avec
+/// le gabarit sans changer de disposition -- voir [largeurVignettePour].
 class CarteRessource extends StatelessWidget {
   /// Cree une carte.
   const CarteRessource({
@@ -42,9 +40,8 @@ class CarteRessource extends StatelessWidget {
     this.pointDeReprise,
   });
 
-  /// TB-9 (plan V2 §3 « Ranger reellement ») : le point de reprise d'un
-  /// support range pendant la seance (« Reprise a la page 3 sur 12 »), ou
-  /// `null`. Une ligne de texte, jamais une couleur seule.
+  /// Le point de reprise d'un support range pendant la seance (« Reprise a la
+  /// page 3 sur 12 »), ou `null`. Une ligne de texte, jamais une couleur seule.
   final String? pointDeReprise;
 
   /// La ressource presentee.
@@ -96,9 +93,9 @@ class CarteRessource extends StatelessWidget {
       // etat ; le texte peint se tait, la carte n'est pas lue deux fois.
       child: ExcludeSemantics(
         excluding: onPress != null,
-        // COUPE-MOTS-FOND-1 : quand le mot le plus long du titre ne tient pas
-        // a cote de la couverture (320 px texte x2, Interface guidee), le
-        // texte passe sous la couverture au lieu de couper « Alphabet ».
+        // Quand le mot le plus long du titre ne tient pas a cote de la
+        // couverture (320 px texte x2, Interface guidee), le texte passe sous
+        // la couverture au lieu de couper « Alphabet ».
         child: LayoutBuilder(
           builder: (BuildContext contexte, BoxConstraints c) {
             final TextTheme textes = Theme.of(contexte).textTheme;
@@ -166,9 +163,9 @@ class CarteRessource extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // COUPE-MOTS-FOND-1 : le titre et le type passent a la ligne entre
-        // leurs mots, jamais tronques (« Les regles du... », « Leçon ·
-        // Taj... » a 320 px texte x2) ; un mot trop long se reduit, borne.
+        // Le titre et le type passent a la ligne entre leurs mots, jamais
+        // tronques (« Les regles du... », « Leçon · Taj... » a 320 px texte x2)
+        // ; un mot trop long se reduit, borne.
         dirigerContenuArabe(
           ressource.title,
           TexteSansCoupure(
@@ -190,8 +187,8 @@ class CarteRessource extends StatelessWidget {
             textes.bodySmall ?? const TextStyle(),
           ),
         ),
-        // La description courte du document (BIBLIOTHEQUE-UNE) : ce qu'on y
-        // trouve, avant de l'ouvrir ; obligatoire pour un lien externe.
+        // La description courte du document : ce qu'on y trouve, avant de
+        // l'ouvrir ; obligatoire pour un lien externe.
         if (_description != null) ...<Widget>[
           Ecart.vXs,
           dirigerContenuArabe(

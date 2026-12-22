@@ -1,20 +1,18 @@
-// Les annonces publiees et planifiees de l'Administration des communications
-// (COM-W04, spec section 17 ; COM-BR-10).
+// Les annonces publiees et planifiees de l'Administration des communications.
 //
-// Deux sections lues par le meme port (`PortAnnonces.annoncesAdministration`)
-// : les annonces publiees sur la periode du serveur, puis les planifiees. Une
-// ligne dit le titre, l'audience, la date et son etat en mot (« Publiee »,
-// « Planifiee ») : cet etat vient de la lecture serveur, jamais d'une
-// supposition de l'ecran (spec section 20).
+// Deux sections lues par le meme port (`PortAnnonces.annoncesAdministration`) :
+// les annonces publiees sur la periode du serveur, puis les planifiees. Une
+// ligne dit le titre, l'audience, la date et son etat en mot (« Publiee », «
+// Planifiee ») : cet etat vient de la lecture serveur, jamais d'une supposition
+// de l'ecran (spec section 20).
 //
-// Ce que la maquette montre et qui n'est pas repris : la fleche de tendance
-// et les commentaires d'une annonce (une annonce n'est pas un fil, spec
-// section 13.3 ; UX_REVIEW L0, ecart 16). ANNONCES-SIMPLES (directeur,
-// 14/11/2026) : chaque annonce publiee dit combien de personnes l'ont vue,
-// nombre lu par le serveur (`com_annonces_direction`).
+// Ce que la maquette montre et qui n'est pas repris : la fleche de tendance et
+// les commentaires d'une annonce (une annonce n'est pas un fil, spec section
+// 13.3 ; UX_REVIEW L0, ecart 16). Chaque annonce publiee dit combien de
+// personnes l'ont vue, nombre lu par le serveur (`com_annonces_direction`).
 //
 // Donnees de demonstration : la section le dit en clair (« Démonstration »)
-// sous son titre (COM-BR-A08).
+// sous son titre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,13 +33,12 @@ import '../../core/widgets/vue_etat_communication.dart';
 import '../suivi_foyer/filtres_historique.dart';
 import 'port_annonces.dart';
 
-/// L'etat propre a une erreur de lecture de l'Administration des
-/// communications : hors ligne, la phrase de la spec section 22 ; sinon le
-/// traitement par defaut de `BlocAsynchrone` (capacite absente sans
-/// « Reessayer », echec avec « Reessayer »).
+/// L'etat propre a une erreur de lecture de l'Administration des communications
+/// : hors ligne, la phrase de la spec section 22 ; sinon le traitement par
+/// defaut de `BlocAsynchrone` (capacite absente sans « Reessayer », echec avec
+/// « Reessayer »).
 ///
-/// [horsLigne] est SUIVI par l'appelant (`ref.watch(horsLigneProvider)`
-/// dans son `build`, revue COM-R, R-24) : la connexion qui tombe ou revient
+/// [horsLigne] est SUIVI par l'appelant : la connexion qui tombe ou revient
 /// change l'etat affiche sans attendre une autre relecture.
 Widget? etatErreurAdministration(
   bool horsLigne,
@@ -50,8 +47,8 @@ Widget? etatErreurAdministration(
 ) {
   if (erreur is CapaciteIndisponible) return null;
   if (horsLigne) {
-    // La page porte le bandeau hors ligne : le bloc dit seulement ce qui
-    // n'est pas charge (COM-RC tour 6, COM-R-4 8.3-2).
+    // La page porte le bandeau hors ligne : le bloc dit seulement ce qui n'est
+    // pas charge.
     return VueEtatCommunication(
       etat: EtatCommunication.horsLigne,
       onReessayer: reessayer,
@@ -150,8 +147,6 @@ class SectionAnnoncesAdministration extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final a = t.com.annonces.administration;
     final String titre = switch (etat) {
@@ -172,7 +167,7 @@ class SectionAnnoncesAdministration extends ConsumerWidget {
           titre: titre,
           compteur: lue.hasError ? null : liste?.length,
           // La pastille « Démonstration » est dite une fois en tete de page
-          // (indicateurs), jamais a chaque section (revue COM-R, R-15).
+          // (indicateurs), jamais a chaque section.
         ),
         Ecart.vMd,
         BlocAsynchrone<AnnoncesAdministration>(
@@ -212,7 +207,6 @@ class SectionAnnoncesAdministration extends ConsumerWidget {
 /// date ».
 LigneRubrique ligneAnnonceAdministration(AnnonceAdministration annonce) {
   final a = t.com.annonces.administration;
-  // HEURES-PROFIL H2 : a l'heure du profil.
   final DateTime le = chezMoi(annonce.le);
   final String date = dateCourte(le);
   final String heure = heureMinute(le);
@@ -226,7 +220,7 @@ LigneRubrique ligneAnnonceAdministration(AnnonceAdministration annonce) {
           date: date,
           heure: heure,
         ),
-        // ANNONCES-SIMPLES : combien de personnes l'ont vue (serveur).
+        // Combien de personnes l'ont vue (serveur).
         if (annonce.vues != null)
           annonce.destinataires == null
               ? a.publiees.mesureSansTotal(vues: '${annonce.vues}')

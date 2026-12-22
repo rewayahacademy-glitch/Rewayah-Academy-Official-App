@@ -1,5 +1,3 @@
-// NAV-REFONTE 2b (directeur, 10/11/2026) : le halo vert de la salle ouverte,
-// lu dans le calcul unique « salle rejoignable » (condition du garde-cap).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +45,7 @@ const ProfilEleveFoyer _adam = ProfilEleveFoyer(
   camera: CameraPolicy.allowed,
 );
 
-/// Ni periode financee ni essai restant : seances fermees (FIN4-13).
+/// Ni periode financee ni essai restant : seances fermees.
 const AccesBeneficiaire _ferme = AccesBeneficiaire(
   eleveId: 'e1',
   prenom: 'Yasmine',
@@ -206,9 +204,9 @@ void main() {
       expect(ouverte?.eleve.eleveId, 'e1');
     });
 
-    // Revue adverse (03/12/2026, point 3) : deux enfants. Adam, premier dans
-    // l'ordre, est a T-18 (avant-salle seulement) ; Yasmine a T-3 (salle
-    // ouverte). Le halo prend Yasmine : l'essai d'Adam ne cache pas sa salle.
+    // Revue adverse : deux enfants. Adam, premier dans l'ordre, est a T-18
+    // (avant-salle seulement) ; Yasmine a T-3 (salle ouverte). Le halo prend
+    // Yasmine : l'essai d'Adam ne cache pas sa salle.
     test('le foyer : deux enfants a T-18 et T-3, la salle reellement '
         'ouverte l emporte', () async {
       final DateTime instant = _debut.subtract(const Duration(minutes: 3));
@@ -227,9 +225,9 @@ void main() {
       expect(c.read(salleOuverteDuFoyerProvider(tot)), isNull);
     });
 
-    // Revue adverse (03/12/2026, point 2) : seance du jour pas encore creee,
-    // la Classe ouvre la porte par son horloge des T-20 ; le halo vert ne
-    // s'allume qu'a T-5, et jamais sans heure connue.
+    // Revue adverse : seance du jour pas encore creee, la Classe ouvre la porte
+    // par son horloge des T-20 ; le halo vert ne s'allume qu'a T-5, et jamais
+    // sans heure connue.
     test('par la Classe : essai a T-15, ouverte a T-4, rien sans horloge', () {
       SessionClockVM horloge(Duration avant) => SessionClockVM.depuisFenetre(
         fenetre: FenetreSeance(
@@ -436,9 +434,8 @@ void main() {
       expect(lus.last, ancre);
     });
 
-    // SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6 : « la salle est
-    // ouverte 20 minutes avant ») : la salle de l'enseignant s'ouvre a T-20 ;
-    // le halo vert s'allume a T-20 pile, avec la cadence de la Journee.
+    // La salle de l'enseignant s'ouvre a T-20 ; le halo vert s'allume a T-20
+    // pile, avec la cadence de la Journee.
     testWidgets('enseignant : le halo vert reste eteint a T-21 et s allume a '
         'T-20 pile, avec la cadence de la Journee', (
       WidgetTester tester,

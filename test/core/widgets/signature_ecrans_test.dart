@@ -81,8 +81,7 @@ void main() {
         await _monterDemarrage(tester);
         expect(find.byType(OrnementMarque), findsNothing);
         expect(find.byType(CircularProgressIndicator), findsNothing);
-        // C6-CHARGEMENT (03/12/2026) : Praxis devant la porte, plus le
-        // logo seul ni la porte du logo.
+        // Praxis devant la porte, plus le logo seul ni la porte du logo.
         expect(find.byType(PorteLumiere), findsNothing);
         expect(find.byKey(EcranDemarrage.cleScene), findsOneWidget);
       },
@@ -157,9 +156,7 @@ void main() {
         expect(coin.dx, inInclusiveRange(0, etroit.width), reason: '$coin');
         expect(coin.dy, inInclusiveRange(0, etroit.height), reason: '$coin');
       }
-      // ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « RIEN SUR LE
-      // LOGO ») : le logo seul en haut, Praxis entierement dessous, puis la
-      // phrase.
+      // Le logo seul en haut, Praxis entierement dessous, puis la phrase.
       final Rect logo = tester.getRect(find.byKey(cleLogoScene));
       expect(logo.left, greaterThanOrEqualTo(0));
       expect(logo.right, lessThanOrEqualTo(etroit.width));

@@ -1,8 +1,8 @@
-// Le suivi d'une demande de validation, cote Comptable (CPT-VAL-1, decision
-// Q-8 = (a) du 05/10 ; CPT-BR-09). Apres « Demander validation », l'objet
-// (paiement, obligation ponctuelle) dit ou en est sa demande, telle que la
-// source la rend : « Validation demandee », puis « Validee » (par qui, quand)
-// ou « Refusee » avec son motif. Rien n'est deduit par l'ecran.
+// Le suivi d'une demande de validation, cote Comptable. Apres « Demander
+// validation », l'objet (paiement, obligation ponctuelle) dit ou en est sa
+// demande, telle que la source la rend : « Validation demandee », puis «
+// Validee » (par qui, quand) ou « Refusee » avec son motif. Rien n'est deduit
+// par l'ecran.
 //
 // Sans demande pour cet objet, ou quand la source n'est pas branchee
 // (`CapaciteIndisponible`, la page porte deja son propre etat honnete), le

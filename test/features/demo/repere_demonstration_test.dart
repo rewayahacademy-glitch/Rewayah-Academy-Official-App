@@ -1,12 +1,9 @@
-// P2-07, P2-10, SUPERPOS-1 : le repere « Démonstration » de l'apercu.
-//
-// SUPERPOS-1 (05/10/2026, decision prise par delegation) : le repere ne
-// recouvre plus rien. Il etait un ruban d'angle peint par-dessus
+// Le repere ne recouvre plus rien. Il etait un ruban d'angle peint par-dessus
 // l'application (`Banner`) ; a 320 en texte double, il couvrait le bouton du
 // compte de la coquille. Il est desormais une bande en tete, dans le flux :
-// l'application est poussee dessous. Contre-epreuve faite sur l'ancien code :
-// « aucun recouvrement » echoue (le ruban couvre le bouton de fin), « la
-// bande pousse l'application » echoue (aucune bande).
+// l'application est poussee dessous. Contre-epreuve faite sur l'ancien code : «
+// aucun recouvrement » echoue (le ruban couvre le bouton de fin), « la bande
+// pousse l'application » echoue (aucune bande).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

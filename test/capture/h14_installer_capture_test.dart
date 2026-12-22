@@ -1,13 +1,11 @@
-// H14-B (18/12/2026) : la page « Installer l'application » (`/installer`),
-// telle que chaque appareil la voit. Captures R3 avec les vraies polices du
-// depot : telephone 390 (premier ecran 844, et page entiere quand elle est
-// plus longue), ordinateur 1440 x 900 et 1280 x 800. Appareil, navigateur
-// et serveur simules. H14 (pilote, 18/12/2026) : sur ordinateur, le QR code
-// du lien, au-dessus du lien en texte, qui reste (08, 09, 14 a 18).
+// La page « Installer l'application » (`/installer`), telle que chaque appareil
+// la voit. Captures R3 avec les vraies polices du depot : telephone 390
+// (premier ecran 844, et page entiere quand elle est plus longue), ordinateur
+// 1440 x 900 et 1280 x 800. Appareil, navigateur et serveur simules. Sur
+// ordinateur, le QR code du lien, au-dessus du lien en texte, qui reste (08,
+// 09, 14 a 18).
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Usage : CAPTURE_DIR=docs/current/captures/E2E/h14-installer flutter test \
-//   --no-pub test/capture/h14_installer_capture_test.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

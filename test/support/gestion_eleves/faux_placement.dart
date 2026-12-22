@@ -13,7 +13,6 @@ class FauxPlacement implements PortPlacement {
   /// Une erreur a lever a chaque geste.
   Exception? erreurGeste;
 
-  /// RESTES-CL R-07d : `changer_enseignant_classe` rend `sansDisponibilite`.
   bool sansDisponibilite = false;
 
   /// Le resultat des gestes groupes.
@@ -26,8 +25,8 @@ class FauxPlacement implements PortPlacement {
   /// Le reglage de mixite.
   bool mixite = false;
 
-  /// La reponse de `relancer_eleves_a_placer` (LOT 3B) ; nulle : toutes les
-  /// familles sont prevenues.
+  /// La reponse de `relancer_eleves_a_placer` ; nulle : toutes les familles
+  /// sont prevenues.
   ReponseGeste? reponseRelance;
 
   ReponseGeste _fait(String geste, Map<String, Object?> params) {

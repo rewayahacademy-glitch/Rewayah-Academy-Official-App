@@ -1,11 +1,10 @@
-// Captures de recette du socle Comptable V1 (CPT-F), sur le VRAI routeur :
-// la coquille du Comptable (quatre destinations) sur Aujourd'hui, Paiements
-// et Tresorerie « en preparation », barre basse a 390x844 @3, barre laterale
-// depliee a 1440x900 @1, clair et sombre ; et 320x640 @2 texte x2 (CPT-F-CORR),
-// clair et sombre en francais, clair en arabe (RTL).
+// Captures de recette du socle Comptable V1, sur le VRAI routeur : la coquille
+// du Comptable (quatre destinations) sur Aujourd'hui, Paiements et Tresorerie «
+// en preparation », barre basse a 390x844 @3, barre laterale depliee a 1440x900
+// @1, clair et sombre ; et 320x640 @2 texte x2, clair et sombre en francais,
+// clair en arabe (RTL).
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Mode
-// d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

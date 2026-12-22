@@ -1,12 +1,10 @@
-// DOSSIER-DIRECTION (PE-C1, 20/11/2026) : la reference du dossier d'un
-// candidat enseignant, depuis son profil, pour que les Comptes, l'Espace de
-// traitement et toute liste de comptes ouvrent LE dossier
-// (`/admin/personnes/candidatures/<reference>`, l'ecran A du plan §3.1) et non
-// « Fichiers a valider ».
+// La reference du dossier d'un candidat enseignant, depuis son profil, pour que
+// les Comptes, l'Espace de traitement et toute liste de comptes ouvrent LE
+// dossier et non « Fichiers a valider ».
 //
 // Lu par `public.references_dossiers_admin(uuid[])` (migration
-// 20261130965000) : la reference seule, dans la portee de genre du lecteur ;
-// le dossier se lit ensuite par `lire_candidature`, avec toutes ses gardes.
+// 20261130965000) : la reference seule, dans la portee de genre du lecteur ; le
+// dossier se lit ensuite par `lire_candidature`, avec toutes ses gardes.
 //
 // Repli honnete : tant que la fonction n'est pas installee (PGRST202, 42883),
 // ou si la lecture echoue, la table est vide et l'entree garde son ancienne

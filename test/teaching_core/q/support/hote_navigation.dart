@@ -104,8 +104,6 @@ class _EcranOrdinaireEtat extends State<EcranOrdinaire> {
   );
 }
 
-/// L'ANTI-PATRON, reproduit volontairement.
-///
 /// C'est la forme exacte du defaut nomme par la decision D-24 :
 /// `_SallePageEtat.dispose()` appelle inconditionnellement `_moteur.quitter()`.
 /// Il existe ici pour une seule raison -- prouver que le test Q-12 sait faire

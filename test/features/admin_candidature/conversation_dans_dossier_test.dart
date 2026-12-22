@@ -1,15 +1,15 @@
-// RECRUTEMENT-SANS-SORTIE (directeur, 14/11/2026) : « Ecrire a {nom} » dans
-// le dossier d'un candidat ne fait plus quitter le dossier.
+// « Ecrire a {nom} » dans le dossier d'un candidat ne fait plus quitter le
+// dossier.
 //
 // Ce que le test prouve :
 // - sur ordinateur (1440), la conversation s'ouvre dans un volet a droite du
-//   dossier ; l'adresse reste celle du dossier ; on ecrit (le message part
-//   par le port des Messages, le meme que la page Messages) ; la croix replie
-//   le volet et le dossier est toujours la ;
+// dossier ; l'adresse reste celle du dossier ; on ecrit (le message part par le
+// port des Messages, le meme que la page Messages) ; la croix replie le volet
+// et le dossier est toujours la ;
 // - au telephone (390), la conversation monte en surface plein ecran ; le
-//   disque « Replier la conversation » ramene au dossier, a la meme adresse ;
+// disque « Replier la conversation » ramene au dossier, a la meme adresse ;
 // - « Ouvrir dans Messages » reste en lien secondaire et empile la page
-//   Messages (son retour ramene au dossier).
+// Messages (son retour ramene au dossier).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

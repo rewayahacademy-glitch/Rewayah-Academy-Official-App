@@ -1,4 +1,4 @@
-// PE-A8 (parcours de l'enseignant, 20/11/2026 ; retours terrain R25) : « Vouliez-vous dire gmail.com ? ».
+// PE-A8 : « Vouliez-vous dire gmail.com ? ».
 //
 // Des dizaines d'invitations ne sont jamais arrivees : l'adresse avait ete
 // tapee avec une faute dans le domaine (gmail.coma, gamil.com, gmail.co,
@@ -21,8 +21,7 @@ library;
 /// Les domaines tres courants, les SEULS que l'on propose, dans l'ordre de
 /// preference en cas d'egalite (le plus repandu chez les candidats d'abord).
 /// Une faute sur un autre domaine (msn.com, gmx.fr...) ne recoit aucune
-/// proposition : en cas de doute, rien (pilote, 20/11/2026, relecture de la
-/// PR 660).
+/// proposition : en cas de doute, rien.
 const List<String> domainesProposes = <String>[
   'gmail.com',
   'yahoo.com',

@@ -1,7 +1,7 @@
 import 'package:rewayah_academy/core/journal_sorties/port_journal_sorties.dart';
 
-/// HORS-SALLE-2 : un faux journal des sorties, qui garde ce qu'on lui
-/// demande et rend ce qu'on lui donne.
+/// Un faux journal des sorties, qui garde ce qu'on lui demande et rend ce qu'on
+/// lui donne.
 class FauxJournalSorties implements PortJournalSorties {
   /// Cree le faux.
   FauxJournalSorties({
@@ -72,7 +72,7 @@ class FauxJournalSorties implements PortJournalSorties {
     return true;
   }
 
-  /// GUIDE-PRIME : les sorties d'enseignant signalees (seance, secondes).
+  /// Les sorties d'enseignant signalees (seance, secondes).
   final List<(String, int)> signalements = <(String, int)>[];
 
   @override

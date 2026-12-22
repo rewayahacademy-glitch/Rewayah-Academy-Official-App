@@ -1,13 +1,11 @@
-// Le domaine Finance en demonstration : /demo/finance (hors production,
-// FI-1b).
+// Le domaine Finance en demonstration : /demo/finance.
 //
-// `?ecran=vueGlobale|politiques|reserveDelegation|aValider` (Vue globale par defaut) : la VRAIE coquille
-// admin (`AdminShell`, domaine Finance actif) sur la VRAIE page Finance. La
-// Vue globale lit le port de la direction, surcharge ici par la
-// demonstration (`FinanceDirectionDemo`, FI-11a) ; Politiques lit
-// `PolitiquesCommercialesDemo` (FI-11b), dont la publication reste
-// indisponible. Les autres vues (tuteur, enfant, adulte, enseignant)
-// arrivent avec leurs ecrans.
+// `?ecran=vueGlobale|politiques|reserveDelegation|aValider` (Vue globale par
+// defaut) : la VRAIE coquille admin (`AdminShell`, domaine Finance actif) sur
+// la VRAIE page Finance. La Vue globale lit le port de la direction, surcharge
+// ici par la demonstration ; Politiques lit `PolitiquesCommercialesDemo`, dont
+// la publication reste indisponible. Les autres vues (tuteur, enfant, adulte,
+// enseignant) arrivent avec leurs ecrans.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -91,11 +89,11 @@ class DemoFinancePage extends StatelessWidget {
         politiquesCommercialesProvider.overrideWith(
           (Ref _) => lirePolitiques(const PolitiquesCommercialesDemo()),
         ),
-        // Reserve et delegation (Comptable V1, CPT-F) : la politique de la
-        // Reserve et la delegation de la demonstration Direction.
+        // Reserve et delegation : la politique de la Reserve et la delegation
+        // de la demonstration Direction.
         ...surchargesDemoDirection(),
-        // DELEG-FIN-1 : le selecteur des beneficiaires a exclure (la coquille
-        // du Comptable pose deja le sien).
+        // Le selecteur des beneficiaires a exclure (la coquille du Comptable
+        // pose deja le sien).
         portBeneficiairesPaiementProvider.overrideWithValue(
           const BeneficiairesPaiementDemo(),
         ),

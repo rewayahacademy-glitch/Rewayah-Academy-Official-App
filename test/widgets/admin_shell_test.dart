@@ -55,10 +55,9 @@ void main() {
 
       expect(find.byKey(const Key('contenu')), findsOneWidget);
       expect(find.byKey(cas.chrome), findsOneWidget, reason: '${cas.largeur}');
-      // Les huit domaines sont tous nommes, actifs ou non : en toutes
-      // lettres dans la barre laterale ; dans le rail (80), icone seule et
-      // nom en infobulle (NAV-SOUS-LIENS : le rail n'est plus un
-      // `NavigationRail` aux libelles invisibles).
+      // Les huit domaines sont tous nommes, actifs ou non : en toutes lettres
+      // dans la barre laterale ; dans le rail (80), icone seule et nom en
+      // infobulle.
       for (final AdminDomaine domaine in domainesAdmin(voitDirection: true)) {
         expect(
           cas.chrome == AdminShell.railKey
@@ -109,10 +108,9 @@ void main() {
     );
     await tester.pump();
 
-    // Direction n'a aucune fonction livree (ADMIN_IA_AUDIT.md) : construire
-    // un ecran vide pour l'occasion est exactement ce que l'audit interdit.
-    // Pedagogie a quitte cet exemple le 19 septembre 2026, Finance le
-    // 3 octobre 2026 (FI-1b, voir admin_domaine_test.dart).
+    // Direction n'a aucune fonction livree : construire un ecran vide pour
+    // l'occasion est exactement ce que l'audit interdit. Pedagogie a quitte cet
+    // exemple le 19 septembre 2026, Finance le 3 octobre 2026.
     await tester.tap(find.text(AdminDomaine.direction.libelle));
     await tester.pump();
 
@@ -134,8 +132,6 @@ void main() {
     // Aucun champ visible : la recherche est un bouton qui ouvre la feuille.
     expect(find.byType(TextField), findsNothing);
     expect(find.bySemanticsLabel(t.nav.admin.recherche), findsOneWidget);
-    // NAV-REFONTE etape 4 : le compte a quitte l'en-tete pour le pied de
-    // la colonne (photo, nom, menu).
     expect(find.byKey(NavShell.piedCompteKey), findsOneWidget);
     expect(find.bySemanticsLabel(t.commun.theme.sombre), findsOneWidget);
     // Pas de cloche tant qu'aucun service de notifications n'existe (Q5).
@@ -143,9 +139,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // RECHERCHE-LOUPE (directeur, 16/11/2026 : « un gros rectangle ») : sous
-  // 600, la barre porte une loupe, plus un champ en ligne ; la loupe ouvre le
-  // meme champ en feuille.
+  // Sous 600, la barre porte une loupe, plus un champ en ligne ; la loupe ouvre
+  // le meme champ en feuille.
   testWidgets('sous 600, la barre mobile porte une loupe qui ouvre le champ', (
     WidgetTester tester,
   ) async {
@@ -214,10 +209,8 @@ void main() {
       ),
     );
     await tester.pump();
-    // LOGO-APP : le logo horizontal tient la tete de la barre laterale.
+    // Le logo horizontal tient la tete de la barre laterale.
     expect(logoRendu(VarianteLogo.horizontal), findsOneWidget);
-    // NAV-REFONTE etape 4 : le pied est celui des roles ; sans prenom lu,
-    // il porte « Mon compte », et son menu mene au compte.
     final Finder pied = find.byKey(NavShell.piedCompteKey);
     expect(
       find.descendant(of: pied, matching: find.text(t.nav.compte)),

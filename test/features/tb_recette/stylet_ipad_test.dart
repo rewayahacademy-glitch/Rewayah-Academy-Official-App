@@ -1,5 +1,5 @@
-// STYLET-IPAD (directeur, 12/12/2026) : un stylet a 240 evenements par
-// seconde ne fige plus l'ecran. Un test par critere STY-xx.
+// Un stylet a 240 evenements par seconde ne fige plus l'ecran. Un test par
+// critere STY-xx.
 
 import 'dart:math' as math;
 

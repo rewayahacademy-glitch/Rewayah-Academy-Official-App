@@ -1,18 +1,16 @@
-// TB-RC (revue croisee TB-R, lot L3-ecriture) : corrections de l'ecriture
-// dans la salle, mesurees sur le rendu.
+// TB-RC : corrections de l'ecriture dans la salle, mesurees sur le rendu.
 //
-// - M5 : un seul « stylet detecte » ; stylet vu en lecture, puis Ecrire,
-//   puis un doigt : aucun trait.
-// - M6 : une seule voie d'Annuler ; Annuler de la palette emet exactement
-//   un `tc.outils.trait_retire`.
+// - M5 : un seul « stylet detecte » ; stylet vu en lecture, puis Ecrire, puis
+// un doigt : aucun trait.
+// - M6 : une seule voie d'Annuler ; Annuler de la palette emet exactement un
+// `tc.outils.trait_retire`.
 // - m6 : l'outil retenu est annonce « selectionne ».
-// - m14 : le deplacement de la page agrandie survit aux Commandes et a
-//   Ecrire.
+// - m14 : le deplacement de la page agrandie survit aux Commandes et a Ecrire.
 // - m15 : une gomme commencee a vide s'arrete au changement de page.
 // - m16 : la gomme respecte la page et sa part visible.
 // - m30 : le trait en cours a sa frontiere de repeint.
 // - m31 : « Effacer les notes » vide l'historique meme si le panneau est
-//   demonte pendant la confirmation.
+// demonte pendant la confirmation.
 // - m32 : Annuler n'est pas propose quand sa cible a disparu.
 //
 // Les parcours partent de la VRAIE salle de demonstration (`/demo/salle`,

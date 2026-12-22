@@ -246,8 +246,8 @@ class _DecisionSommeARemettreEtat
         ref.invalidate(seancesPaieADeciderProvider);
         return;
       }
-      // La reussite se voit apres la confirmation du serveur (FLUIDITE §2) ;
-      // la ligne garde ce que le serveur a ecrit (qui, quand).
+      // La reussite se voit apres la confirmation du serveur ; la ligne garde
+      // ce que le serveur a ecrit (qui, quand).
       setState(() {
         _envoi = false;
         _reussite = Object();

@@ -33,11 +33,11 @@ class PointRappel extends StatefulWidget {
     this.surLaPage = false,
   });
 
-  /// Vrai : une marque posee sur la page, la marque des champs obligatoires
-  /// de `TitreChamp` (directeur, 08/11/2026). Elle est peinte avec
-  /// `AppPalette.pointObligatoire` de la palette du contexte (la couleur
-  /// d'alerte, blanche sur le violet de la marque), fixe, sans battement.
-  /// Faux (par defaut) : `surfaceAlert`, rendu inchange (K-45).
+  /// Vrai : une marque posee sur la page, la marque des champs obligatoires de
+  /// `TitreChamp`. Elle est peinte avec `AppPalette.pointObligatoire` de la
+  /// palette du contexte (la couleur d'alerte, blanche sur le violet de la
+  /// marque), fixe, sans battement. Faux (par defaut) : `surfaceAlert`, rendu
+  /// inchange (K-45).
   final bool surLaPage;
 
   /// Ce que le lecteur d'ecran annonce.

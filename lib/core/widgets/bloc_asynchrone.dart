@@ -12,13 +12,13 @@ import '../theme/app_delais.dart';
 import '../theme/app_spacing.dart';
 import 'etat_systeme.dart';
 
-/// H5-H6 (17/12/2026) : la relance automatique de tout provider en echec,
-/// posee une fois sur la portee de l'application (`RacineReelle`) ; un
-/// provider qui declare la sienne la garde.
+/// La relance automatique de tout provider en echec, posee une fois sur la
+/// portee de l'application (`RacineReelle`) ; un provider qui declare la sienne
+/// la garde.
 ///
 /// Riverpod 3 relance par defaut dix fois (200 ms doublees jusqu'a 6,4 s),
 /// refus du serveur compris : un droit refuse a un collaborateur partait onze
-/// fois au journal (14/12/2026) et l'ecran restait en chargement. Ici, au plus
+/// fois au journal et l'ecran restait en chargement. Ici, au plus
 /// [BlocAsynchrone.reessaisMax] relances, aux delais de
 /// [AppDelais.relancesAutomatiques], et aucune pour un refus definitif
 /// ([refusSansRelance]) : la reponse ne changera pas en insistant. Ensuite
@@ -60,29 +60,27 @@ bool refusSansRelance(Object erreur) {
 /// Quatre temps, dans cet ordre, et jamais un autre :
 ///
 /// 1. **squelette** a la forme du contenu (le delai d'apparition,
-///    `AppMouvement.apparition` soit 180 ms, est tenu par `Skeleton`) ;
+/// `AppMouvement.apparition` soit 180 ms, est tenu par `Skeleton`) ;
 /// 2. passe [AppDelais.chargementProlonge], le squelette reste et une phrase
-///    dit que c'est long (`NatureEtat.chargementProlonge`) ;
+/// dit que c'est long (`NatureEtat.chargementProlonge`) ;
 /// 3. passe [AppDelais.requeteMax], la tentative est **tenue pour perdue** :
-///    erreur de bloc, la page autour reste en place ;
+/// erreur de bloc, la page autour reste en place ;
 /// 4. le contenu, ou [vide] quand la valeur est vide.
 ///
 /// Regles portees ici plutot que par chaque ecran :
 ///
 /// - un `CapaciteIndisponible` n'est pas une erreur : il rend
-///   `NatureEtat.indisponible`, **sans** « Reessayer » (une capacite absente
-///   ne revient pas en insistant) ;
+/// `NatureEtat.indisponible`, **sans** « Reessayer » (une capacite absente ne
+/// revient pas en insistant) ;
 /// - « Reessayer » est borne a [reessaisMax] pressions consecutives sans
-///   succes, jamais relance tout seul : pas de boucle ;
+/// succes, jamais relance tout seul : pas de boucle ;
 /// - une reponse qui arrive **apres** que la tentative a ete declaree perdue
-///   est ignoree jusqu'a la tentative suivante : l'ecran ne passe pas d'un
-///   echec annonce a un contenu sans que la personne l'ait demande ;
-/// - quitter l'ecran annule les minuteries : une reponse tardive ne rouvre
-///   rien ;
-/// - l'`AsyncValue` se lit par `hasValue`, `hasError`, `isLoading`, jamais
-///   par son type (Riverpod 3 relance un provider en echec en gardant
-///   `hasError`, `lib/CLAUDE.md`). Une valeur deja la reste affichee pendant
-///   un rafraichissement.
+/// est ignoree jusqu'a la tentative suivante : l'ecran ne passe pas d'un echec
+/// annonce a un contenu sans que la personne l'ait demande ;
+/// - quitter l'ecran annule les minuteries : une reponse tardive ne rouvre rien
+/// ;
+/// - l'`AsyncValue` se lit par `hasValue`, `hasError`, `isLoading`, jamais par
+/// son type. Une valeur deja la reste affichee pendant un rafraichissement.
 class BlocAsynchrone<T> extends StatefulWidget {
   /// Cree un bloc.
   const BlocAsynchrone({

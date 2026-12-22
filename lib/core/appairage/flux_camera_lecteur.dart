@@ -2,22 +2,21 @@ import 'flux_camera_lecteur_natif.dart'
     if (dart.library.js_interop) 'flux_camera_lecteur_web.dart'
     as plateforme;
 
-/// La prise sur le flux de la camera ouvert par le lecteur de QR
-/// (CAMERA-JUMELAGE, seance du directeur du 12/11/2026).
+/// La prise sur le flux de la camera ouvert par le lecteur de QR.
 ///
-/// Sur le web, `mobile_scanner` 7.4.2 n'arrete jamais les pistes du flux
-/// qu'il ouvre par `getUserMedia` : `stop()` et `dispose()` oublient le flux
-/// sans appeler `track.stop()` (`mobile_scanner_web.dart`,
-/// `polling_barcode_reader.dart`). L'application etant a page unique, la
-/// camera arriere restait ouverte jusqu'a la salle, et la camera avant ne
-/// pouvait plus s'ouvrir (`NotReadableError`).
+/// Sur le web, `mobile_scanner` 7.4.2 n'arrete jamais les pistes du flux qu'il
+/// ouvre par `getUserMedia` : `stop()` et `dispose()` oublient le flux sans
+/// appeler `track.stop()` (`mobile_scanner_web.dart`,
+/// `polling_barcode_reader.dart`). L'application etant a page unique, la camera
+/// arriere restait ouverte jusqu'a la salle, et la camera avant ne pouvait plus
+/// s'ouvrir (`NotReadableError`).
 ///
-/// Le paquet ne rend ni le flux ni l'element `<video>` par une API publique,
-/// et cet element n'est pas encore dans le document quand `start()` se
-/// termine (la vue de plateforme est inseree a la construction suivante).
-/// La prise ecoute donc, pendant le seul demarrage du lecteur, les flux
-/// attaches a un element `<video>` qui porte la signature de celui du
-/// paquet ; elle ne ferme que ceux-la, jamais la visio de la salle.
+/// Le paquet ne rend ni le flux ni l'element `<video>` par une API publique, et
+/// cet element n'est pas encore dans le document quand `start()` se termine (la
+/// vue de plateforme est inseree a la construction suivante). La prise ecoute
+/// donc, pendant le seul demarrage du lecteur, les flux attaches a un element
+/// `<video>` qui porte la signature de celui du paquet ; elle ne ferme que
+/// ceux-la, jamais la visio de la salle.
 abstract interface class PriseFluxCamera {
   /// Ouvre la fenetre d'ecoute, juste avant `start()`.
   void ouvrirCapture();

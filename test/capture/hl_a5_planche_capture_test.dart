@@ -1,11 +1,7 @@
-// Captures de planche HL-A-5 : chaque ecran de la portee AD-6 a AD-10, dans
-// son etat final, sur la VRAIE coque admin et le vrai routeur, en
-// demonstration (`?demo=admin` / `?demo=tuteur`). Modele :
-// `ad10_parcours_capture_test.dart`. Chaque etat est ouvert par des tap reels
-// (K-07) ; « coque et file » n'est qu'observee, jamais modifiee (AD-S et AD-5
-// s'harmonisent en HU-1).
+// Modele : `ad10_parcours_capture_test.dart`. Chaque etat est ouvert par des
+// tap reels (K-07) ; « coque et file » n'est qu'observee, jamais modifiee.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Nommage :
+// Saute sans CAPTURE_DIR. Nommage :
 // <ecran>_<telephone|tablette|ordinateur>_<clair|sombre>.png.
 
 import 'package:flutter/material.dart';
@@ -51,8 +47,8 @@ Future<void> _monter(
   ThemeMode mode,
   List<Override> surcharges,
   String depart, {
-  // AD-NETTOYAGE-2 (n5) : le repere « Demonstration » est pose par l'hote de
-  // capture ; l'ecran 16 (production avant BR-1) se capture sans lui.
+  // Le repere « Demonstration » est pose par l'hote de capture ; l'ecran 16 se
+  // capture sans lui.
   bool repere = true,
 }) async {
   await tester.pumpWidget(
@@ -162,9 +158,8 @@ Finder get _champMotif => find
     )
     .first;
 
-/// FORM-L1 : le motif libre s'ecrit apres « Autre », derniere puce ; le
-/// champ doit alors exister et recevoir le texte (jamais un `enterText` dans
-/// le vide).
+/// Le motif libre s'ecrit apres « Autre », derniere puce ; le champ doit alors
+/// exister et recevoir le texte (jamais un `enterText` dans le vide).
 Future<void> _saisirMotif(WidgetTester tester, String texte) async {
   await tester.ensureVisible(find.byKey(SelecteurMotif.cleAutre));
   await _stabiliser(tester);
@@ -193,8 +188,8 @@ EtatRevueDemo _etat({bool superAdmin = true}) => EtatRevueDemo.initial(
 );
 
 const String _amina = DonneesDossiersDemo.enseignantDocumentaire;
-// K-47 (HL-A-6) : plus de tuteur dans la file ; le retour apres validation
-// est celui d'un enseignant.
+// K-47 : plus de tuteur dans la file ; le retour apres validation est celui
+// d'un enseignant.
 const String _omar = DonneesDossiersDemo.enseignantNominal;
 const String _motif = 'Motif fictif : la photo de la pièce est floue.';
 
@@ -231,13 +226,13 @@ void main() {
           debugPrint('PNG ${await capturer(tester, fichier('fiche_dossier'))}');
 
           // 3. Verifications incompletes : ce que fait le lien. La capture 2
-          //    (AD-NETTOYAGE-2, AD-M2-CAPT) montre deja l'emplacement de
-          //    decision ; le lien ne deplace que le focus sur la premiere case
-          //    manquante (et defile jusqu'a elle si elle est hors ecran). Un
-          //    tap passe en mode de focus « tactile », qui cache l'anneau :
-          //    l'effet du lien resterait invisible et l'image identique a la
-          //    fiche. On capture donc en mode de focus « clavier » (anneau
-          //    visible), comme pour un lecteur qui active le lien au clavier.
+          // montre deja l'emplacement de decision ; le lien ne deplace que le
+          // focus sur la premiere case manquante (et defile jusqu'a elle si
+          // elle est hors ecran). Un tap passe en mode de focus « tactile »,
+          // qui cache l'anneau : l'effet du lien resterait invisible et l'image
+          // identique a la fiche. On capture donc en mode de focus « clavier »
+          // (anneau visible), comme pour un lecteur qui active le lien au
+          // clavier.
           const String lien = 'Terminez les vérifications requises.';
           await tester.ensureVisible(find.text(lien));
           await _stabiliser(tester);
@@ -280,9 +275,9 @@ void main() {
           await _stabiliser(tester);
           await tester.tap(find.text(t.dossiers.refuser).first);
           await _stabiliser(tester);
-          // FORM-L1 : 02D s'ouvre sur les motifs proposes, « Autre » en
-          // dernier ; le champ libre n'existe qu'apres « Autre ». Le focus est
-          // dans la zone du motif (premiere puce).
+          // 02D s'ouvre sur les motifs proposes, « Autre » en dernier ; le
+          // champ libre n'existe qu'apres « Autre ». Le focus est dans la zone
+          // du motif (premiere puce).
           expect(find.byKey(SelecteurMotif.clePuce(0)), findsOneWidget);
           expect(find.byKey(SelecteurMotif.cleAutre), findsOneWidget);
           expect(find.text(t.dossiers.refus.champ), findsNothing);

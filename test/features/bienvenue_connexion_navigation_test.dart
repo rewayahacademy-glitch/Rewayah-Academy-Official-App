@@ -1,6 +1,3 @@
-// Sous-paquet LA-1 (connexion, recuperation) : boutons tapes
-// depuis la navigation reelle (routeur de l'application), pas seulement
-// `routeur.go`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -23,9 +20,9 @@ import '../router/support_routeur.dart';
 import '../support/harnais.dart';
 
 void main() {
-  // ENTREE-ORDRE (05/11/2026) : ces parcours partent de la connexion d'un
-  // appareil qui a deja connu un compte ; l'appareil neuf, qui arrive sur le
-  // questionnaire, est prouve dans test/router/entree_ordre_test.dart.
+  // Ces parcours partent de la connexion d'un appareil qui a deja connu un
+  // compte ; l'appareil neuf, qui arrive sur le questionnaire, est prouve dans
+  // test/router/entree_ordre_test.dart.
   setUp(() => ecrireMemoireAppareil(clefCompteConnu, '1'));
   tearDown(() => effacerMemoireAppareil(clefCompteConnu));
 

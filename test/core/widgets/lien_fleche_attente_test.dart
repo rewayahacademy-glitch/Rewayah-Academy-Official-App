@@ -1,9 +1,8 @@
-// H11-SUITE (directeur, 18/12/2026 : « tout bouton qui attend le serveur
-// montre son attente ») : `LienFleche.enCours`. Le lien dont le geste attend le
-// serveur (« Annuler la pause de … ») montre l'attente partagee
-// d'`ActionPrincipale` (`AttenteVivante`) a la place de sa fleche, a la meme
-// taille et au meme endroit : rien ne bouge. Il ne se presse plus : un second
-// appui ne relance rien. L'attente est dite au lecteur d'ecran.
+// Le lien dont le geste attend le serveur (« Annuler la pause de … ») montre
+// l'attente partagee d'`ActionPrincipale` (`AttenteVivante`) a la place de sa
+// fleche, a la meme taille et au meme endroit : rien ne bouge. Il ne se presse
+// plus : un second appui ne relance rien. L'attente est dite au lecteur
+// d'ecran.
 //
 // Contre-epreuve (18/12) : `enCours` ignore par le lien, les quatre tests
 // echouent (aucun anneau, la fleche reste, le second appui repart, rien n'est

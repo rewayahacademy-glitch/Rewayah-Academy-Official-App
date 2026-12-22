@@ -29,8 +29,8 @@ import '../../core/partage_offre/personnalisation_carte.dart';
 /// tenant au retour a la ligne.
 const String _nbsp = '\u00a0';
 
-/// La signature arabe de la marque (M-26, 20/10/2026), identique dans les
-/// quatre langues : « ta porte vers le Coran ».
+/// La signature arabe de la marque, identique dans les quatre langues : « ta
+/// porte vers le Coran ».
 const String signatureArabe = 'بوّابتك نحو القرآن';
 
 /// Le hadith, identique dans les quatre langues : at-Tirmidhi, d'apres Anas.

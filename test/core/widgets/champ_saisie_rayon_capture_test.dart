@@ -1,6 +1,6 @@
-// MESSAGERIE-COULEURS : captures R3 (sautees sans CAPTURE_DIR). Le champ
-// d'ecriture a 1 et 4 lignes, ordinateur sombre 1440 x 900 et telephone clair
-// 390 x 844, clair et sombre dans les deux tailles, francais et arabe.
+// Captures R3 (sautees sans CAPTURE_DIR). Le champ d'ecriture a 1 et 4 lignes,
+// ordinateur sombre 1440 x 900 et telephone clair 390 x 844, clair et sombre
+// dans les deux tailles, francais et arabe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

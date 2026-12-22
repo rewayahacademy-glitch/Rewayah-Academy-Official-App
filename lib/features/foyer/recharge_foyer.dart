@@ -71,20 +71,19 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
     this.libelleRevenirPaiements,
   });
 
-  /// Les profils deja coches a l'ouverture : « Recharger Mariam » ouvre le
-  /// MEME flux que la recharge de plusieurs profils, Mariam cochee (guide
-  /// Finance V4 §4, FI-4). Un identifiant qui n'est pas un beneficiaire
-  /// rendu ne coche rien.
+  /// Les profils deja coches a l'ouverture : « Recharger Mariam » ouvre le MEME
+  /// flux que la recharge de plusieurs profils, Mariam cochee. Un identifiant
+  /// qui n'est pas un beneficiaire rendu ne coche rien.
   final Set<String> preselection;
 
-  /// Les montants rappeles a l'ouverture (« Reessayer » apres un echec,
-  /// FI-8) : un montant n'est retenu que s'il fait partie de ceux que la
-  /// source propose a ce profil ; sinon le montant suggere s'applique.
+  /// Les montants rappeles a l'ouverture : un montant n'est retenu que s'il
+  /// fait partie de ceux que la source propose a ce profil ; sinon le montant
+  /// suggere s'applique.
   final Map<String, Montant> montantsInitiaux;
 
   /// Faux pour ne jamais lire les finances du foyer (le bandeau « Acces a
-  /// regulariser ») : l'eleve adulte autonome ne recharge que son profil,
-  /// et rien d'un autre membre n'est charge pour lui (FI-9b).
+  /// regulariser ») : l'eleve adulte autonome ne recharge que son profil, et
+  /// rien d'un autre membre n'est charge pour lui.
   final bool regularisation;
 
   /// Le geste qui ramene aux paiements quand le paiement est indisponible ;
@@ -146,19 +145,17 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
   /// « Payer {total} ».
   static const Key payerKey = Key('recharge.payer');
 
-  /// Le lien vers les conditions de remboursement et de contestation (FN-115).
+  /// Le lien vers les conditions de remboursement et de contestation.
   static const Key conditionsKey = Key('recharge.conditions');
 
-  /// La phrase sur les frais d'une contestation bancaire (FN-115).
+  /// La phrase sur les frais d'une contestation bancaire.
   static const Key fraisContestationKey = Key('recharge.fraisContestation');
 
-  /// P6 : pourquoi payer avant le premier cours.
+  /// Pourquoi payer avant le premier cours.
   static const Key pourquoiPayerKey = Key('recharge.pourquoiPayer');
 
-  /// P6 : les jours pour annuler.
   static const Key annulerKey = Key('recharge.annuler');
 
-  /// P6 : la devise et la taxe.
   static const Key prixEtTaxesKey = Key('recharge.prixEtTaxes');
 
   /// « Suivre le paiement », une fois la commande rendue.
@@ -196,7 +193,7 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
   static Key ajouterDe(String beneficiaire) =>
       Key('recharge.ajouter.$beneficiaire');
 
-  /// L'explication du montant choisi pour un beneficiaire (PAIEMENT-FAMILLE-PRIX).
+  /// L'explication du montant choisi pour un beneficiaire.
   static Key explicationDe(String beneficiaire) =>
       Key('recharge.explication.$beneficiaire');
 
@@ -221,18 +218,18 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   final Set<String> _selection = <String>{};
   final Map<String, Montant?> _montants = <String, Montant?>{};
 
-  /// Le titulaire regle seulement les frais dus par la famille (PAIEMENT-SUITE) :
-  /// aucun profil n'est coche, le serveur calcule la dette.
+  /// Le titulaire regle seulement les frais dus par la famille : aucun profil
+  /// n'est coche, le serveur calcule la dette.
   bool _detteSeule = false;
 
   @override
   void initState() {
     super.initState();
-    // PAY-UX (lenteur constatee par le directeur, 02/11/2026) : Stripe.js se
-    // charge pendant que la famille choisit les montants, plus apres « Payer ».
+    // Stripe.js se charge pendant que la famille choisit les montants, plus
+    // apres « Payer ».
     prechargerStripe();
-    // GAINS (06/11/2026) : la fonction de paiement se reveille pendant que la
-    // famille choisit, plus au toucher de « Payer ».
+    // GAINS : la fonction de paiement se reveille pendant que la famille
+    // choisit, plus au toucher de « Payer ».
     if (ref.read(portRechargeFoyerProvider) case final ChauffePaiement c) {
       c.chaufferPaiement();
     }
@@ -255,7 +252,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   String? _dependanceVerif;
   RecapitulatifRecharge? _recapitulatif;
 
-  /// Le moyen de paiement retenu : le seul rendu au lancement (guide §1.6).
+  /// Le moyen de paiement retenu : le seul rendu au lancement.
   RailPaiement _rail = RailPaiement.webStripe;
 
   /// Une cle par recapitulatif : une nouvelle tentative apres une coupure
@@ -270,10 +267,10 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
 
   /// La reponse d'un paiement est perdue (D5) : il est peut-etre passe. Les
   /// choix ne se modifient plus et la cle reste la meme ; seule une nouvelle
-  /// tentative (meme cle) ou le retour aux paiements du foyer, ou l'on
-  /// verifie, reste possible : jamais un second paiement sous une autre cle.
-  /// Une recharge rouverte plus tard tire une autre cle : seul le serveur
-  /// peut alors reconnaitre le paiement en suspens (EA-BR-26).
+  /// tentative (meme cle) ou le retour aux paiements du foyer, ou l'on verifie,
+  /// reste possible : jamais un second paiement sous une autre cle. Une
+  /// recharge rouverte plus tard tire une autre cle : seul le serveur peut
+  /// alors reconnaitre le paiement en suspens.
   bool get _paiementIncertain => _echecPaiement == _EchecRecharge.reseau;
 
   /// Le paiement est parti, part, ou s'est arrete sur l'etat honnete : les
@@ -282,10 +279,10 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       _paiementEnCours || _commande != null || _echecPaiement != null;
 
   /// Le montant retenu pour [b] : celui que le titulaire a choisi, sinon le
-  /// montant rappele s'il est propose (FI-8), sinon le montant suggere par
-  /// la source. Un montant nul n'est jamais retenu. Un profil qui n'a
-  /// qu'un choix (H22, 18/12/2026 : un mois a la fois par defaut) le retient
-  /// a la coche : la case seule decide, il n'y a ni « moins » ni « plus ».
+  /// montant rappele s'il est propose, sinon le montant suggere par la source.
+  /// Un montant nul n'est jamais retenu. Un profil qui n'a qu'un choix le
+  /// retient a la coche : la case seule decide, il n'y a ni « moins » ni « plus
+  /// ».
   Montant? _montantDe(BeneficiaireRecharge b) {
     if (_unSeulChoix(b)) {
       final Montant seul = b.montantsProposes.single;
@@ -462,7 +459,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
 
   Future<void> _payer(RecapitulatifRecharge recapitulatif) async {
     // Double envoi : un seul appel part, le bouton attend la reponse ; une
-    // commande deja rendue ne se repaie pas (FI-8).
+    // commande deja rendue ne se repaie pas.
     if (_paiementEnCours || _verifEnCours || _commande != null) return;
     setState(() {
       _paiementEnCours = true;
@@ -489,7 +486,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       _echecPaiement = echec;
       _commande = commande;
     });
-    // Le resultat relit l'etat de la commande (FI-8) : rien n'est conclu ici.
+    // Le resultat relit l'etat de la commande : rien n'est conclu ici.
     if (commande != null) widget.onPaye(commande);
   }
 
@@ -519,13 +516,13 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       onPopInvokedWithResult: (bool fait, Object? _) {
         if (!fait) _retour();
       },
-      // « Recharge » et « Choisissez les profils et les montants »
-      // (maquette 04, Q-FI-5) : un titre, aucune barre d'etape.
+      // « Recharge » et « Choisissez les profils et les montants » : un titre,
+      // aucune barre d'etape.
       child: PageShell(
         actionsCoquille: false,
         titre: t.adulte.recharge.titre,
-        // Un seul beneficiaire rendu (adulte autonome, foyer d'un enfant) :
-        // la phrase au singulier (revue FI-VAGUE-R R4-06).
+        // Un seul beneficiaire rendu (adulte autonome, foyer d'un enfant) : la
+        // phrase au singulier.
         sousTitre: _unSeul(ref.watch(beneficiairesRechargeProvider).value)
             ? t.adulte.recharge.phraseUnique
             : t.adulte.recharge.phrase,
@@ -554,8 +551,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       accentLu(ref.watch(accentsProfilsProvider), id);
 
   Widget _corps(BuildContext context, bool horsLigne) {
-    // Hors ligne, des beneficiaires deja lus restent affiches
-    // (EA-HL-DOUBLE-1).
+    // Hors ligne, des beneficiaires deja lus restent affiches.
     final AsyncValue<List<BeneficiaireRecharge>> lecture = lectureHorsLigne(
       ref.watch(beneficiairesRechargeProvider),
       horsLigne: horsLigne,
@@ -572,7 +568,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       );
     } else if (sansDonneesHorsLigne(lecture, horsLigne: horsLigne)) {
       // Sans reseau ni beneficiaires deja lus : le bandeau de `PageShell` dit
-      // le reseau, le bloc dit ce qui manque (EA-HL-DOUBLE-1).
+      // le reseau, le bloc dit ce qui manque.
       etat = EtatSansDonnees(
         quoi: t.adulte.recharge.sansDonnees,
         onAction: relire,
@@ -583,7 +579,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         squelette: const _Colonne(auBordDeDebut: true, child: Skeleton.liste()),
         onReessayer: relire,
         estVide: (List<BeneficiaireRecharge> l) => l.isEmpty,
-        // Les textes des soldes vides (EA-9), libelles provisoires D4.
+        // Les textes des soldes vides, libelles provisoires D4.
         vide: _Colonne(
           auBordDeDebut: true,
           child: EtatSysteme(
@@ -611,10 +607,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         AppGabarit.classe(MediaQuery.sizeOf(context).width) ==
         ClasseLargeur.large;
     final Widget profils = _profils(context, liste, large: large);
-    // La repartition (guide §5.3) : un seul paiement, chaque montant au
-    // solde de son profil, jamais un solde commun. Sans objet pour un seul
-    // profil (revue FI-VAGUE-R R4-06). Toujours sous le total qu'elle
-    // explique, dans la colonne du paiement.
+    // La repartition : un seul paiement, chaque montant au solde de son profil,
+    // jamais un solde commun. Sans objet pour un seul profil. Toujours sous le
+    // total qu'elle explique, dans la colonne du paiement.
     final Widget? repartition = _unSeul(liste)
         ? null
         : _Note(
@@ -809,9 +804,8 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
         // La colonne elle-meme doit aussi avoir la place : sur bureau, la
-        // moitie de la page ne fait que 430 a 1200 et 470 a 1280, et le
-        // solde, serre a cote du montant, y passait sur trois lignes
-        // (contre-revue FI-VAGUE-CORR).
+        // moitie de la page ne fait que 430 a 1200 et 470 a 1280, et le solde,
+        // serre a cote du montant, y passait sur trois lignes.
         final bool enLigne =
             place && contraintes.maxWidth >= _colonneMontantEnLigne;
         return _listeProfils(context, liste, enLigne: enLigne, large: large);
@@ -837,7 +831,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Le titre au singulier pour un seul profil (revue FI-VAGUE-R R4-06).
+        // Le titre au singulier pour un seul profil.
         _titreGroupe(
           context,
           _unSeul(liste)
@@ -859,9 +853,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   }
 
   /// « Acces a regulariser » pour chaque profil rendu a cet etat par les
-  /// finances du foyer (guide §1.7), sans croix : l'etat dure tant qu'il
-  /// n'est pas regle (Q-FI-6). Rien tant que les finances ne sont pas lues,
-  /// en echec ou indisponibles (production).
+  /// finances du foyer, sans croix : l'etat dure tant qu'il n'est pas regle.
+  /// Rien tant que les finances ne sont pas lues, en echec ou indisponibles
+  /// (production).
   Widget? _bandeau(List<BeneficiaireRecharge> liste) {
     if (!widget.regularisation) return null;
     final List<FinancesProfil> profils =
@@ -906,7 +900,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
 
   /// La ligne d'un profil : sa case, son identite (avatar, accent, prenom,
   /// solde, montant suggere) et son montant, desactive tant qu'il n'est pas
-  /// coche (guide §5.3).
+  /// coche.
   Widget _ligneProfil(
     BuildContext context,
     BeneficiaireRecharge b, {
@@ -999,9 +993,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     final Widget ligne = enLigne
         ? Row(
             children: <Widget>[
-              // Sur bureau, l'identite prend les deux tiers : un partage
-              // egal laissait au solde et au montant suggere une colonne
-              // de quelques mots (six lignes a 1440, FI-VAGUE-CORR).
+              // Sur bureau, l'identite prend les deux tiers : un partage egal
+              // laissait au solde et au montant suggere une colonne de quelques
+              // mots.
               Expanded(flex: large ? 2 : 1, child: identite),
               Ecart.hMd,
               Flexible(child: montant),
@@ -1016,7 +1010,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
               Align(alignment: AlignmentDirectional.centerEnd, child: montant),
             ],
           );
-    // PAIEMENT-FAMILLE-PRIX : chaque montant a sa phrase, lue du serveur.
+    // Chaque montant a sa phrase, lue du serveur.
     final Widget? explication = _explication(b, coche: coche);
     return KeyedSubtree(
       key: RechargeFoyerPage.profilDe(b.id),
@@ -1036,9 +1030,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// l'explique pas (demonstration d'avant).
   Widget? _explication(BeneficiaireRecharge b, {required bool coche}) {
     final Widget? principale = _explicationPrincipale(b, coche: coche);
-    // PAIEMENT-CORRECTIF (28/11/2026) : pourquoi les mois d'avance s'arretent
-    // (bourse) ou n'existent pas (acces offert), et « un seul mois avant le
-    // debut des cours » meme quand l'offre est choisie. Phrases du serveur.
+    // Pourquoi les mois d'avance s'arretent (bourse) ou n'existent pas (acces
+    // offert), et « un seul mois avant le debut des cours » meme quand l'offre
+    // est choisie. Phrases du serveur.
     final String? limite = phraseLimite(b);
     final String? avant = coche && b.options.isNotEmpty
         ? phraseAvantPremierMois(b)
@@ -1239,8 +1233,8 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     final String? commande = _commande;
     final bool arrete =
         commande != null || _echecPaiement == _EchecRecharge.indisponible;
-    // Les moyens que la politique active ouvre, sinon le seul paiement web
-    // du lancement (guide §1.6) ; jamais un rail StoreKit ou Play.
+    // Les moyens que la politique active ouvre, sinon le seul paiement web du
+    // lancement ; jamais un rail StoreKit ou Play.
     final Set<RailPaiement> ouverts =
         ref.watch(politiqueActiveProvider).value?.railsActifs ??
         const <RailPaiement>{RailPaiement.webStripe};
@@ -1276,16 +1270,16 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       null => null,
     };
     final Widget? etatPaiement = switch ((_echecPaiement, commande)) {
-      // D5 : l'ecran ne dit que ce qu'il sait, le paiement n'est pas
-      // confirme ; la meme cle rend une nouvelle tentative sure.
+      // L'ecran ne dit que ce qu'il sait, le paiement n'est pas confirme ; la
+      // meme cle rend une nouvelle tentative sure.
       (_EchecRecharge.reseau, _) => EtatSysteme(
         nature: NatureEtat.echecServeur,
         titre: t.adulte.recharge.paiementEchecTitre,
         phrase: t.adulte.recharge.paiementEchecPhrase,
       ),
-      // PAIEMENT-FAMILLE-PRIX : la dette ou les mois ont change depuis la
-      // verification ; rien n'est parti chez le prestataire, on relit les
-      // offres et on verifie de nouveau.
+      // La dette ou les mois ont change depuis la verification ; rien n'est
+      // parti chez le prestataire, on relit les offres et on verifie de
+      // nouveau.
       (_EchecRecharge.montantChange, _) => EtatSysteme(
         key: const ValueKey<String>('recharge-montant-change'),
         nature: NatureEtat.echecServeur,
@@ -1294,8 +1288,8 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         libelleAction: t.adulte.recharge.montantChangeAction,
         onAction: _relireApresChangement,
       ),
-      // PAY-UX : le formulaire ouvert avant n'a pas pu etre ferme ; rien
-      // n'est paye deux fois, aucun nouveau formulaire ne s'ouvre.
+      // Le formulaire ouvert avant n'a pas pu etre ferme ; rien n'est paye deux
+      // fois, aucun nouveau formulaire ne s'ouvre.
       (_EchecRecharge.precedentOuvert, _) => EtatSysteme(
         key: const ValueKey<String>('recharge-precedent-ouvert'),
         nature: NatureEtat.echecServeur,
@@ -1331,7 +1325,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         _titreGroupe(context, t.adulte.recharge.recapitulatif),
         Ecart.vSm,
         // Le recapitulatif par profil et le total, tels que la source les
-        // arrete (ligne 16 b, FI6), et la repartition dite a cote (§5.3).
+        // arrete (ligne 16 b, FI6), et la repartition dite a cote.
         _Carte(
           key: RechargeFoyerPage.totalKey,
           lignes: <Widget>[
@@ -1346,8 +1340,8 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
                     if (i > 0) Ecart.vMd,
                     _ligneRecapitulatif(context, l),
                   ],
-                  // PAIEMENT-CORRECTIF : la dette de la famille se paie avec
-                  // les mois d'avance, dite a part, comprise dans le total.
+                  // La dette de la famille se paie avec les mois d'avance, dite
+                  // a part, comprise dans le total.
                   if (recapitulatif.detteFamille
                       case final String dette) ...<Widget>[
                     Ecart.vMd,
@@ -1405,7 +1399,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           _FocusALApparition(key: RechargeFoyerPage.focusEtatKey, child: etat),
         ],
         Ecart.vXl,
-        // Le moyen de paiement (guide §1.6, §5.3) : seul le paiement web.
+        // Le moyen de paiement : seul le paiement web.
         _titreGroupe(context, t.adulte.recharge.moyen),
         Ecart.vSm,
         Column(
@@ -1432,7 +1426,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           _Note(texte: t.adulte.recharge.horsLignePayer),
         ],
         // Un seul bouton dominant, 16 sous le moyen de paiement. Une fois la
-        // commande rendue, le seul geste est son suivi (FI-8).
+        // commande rendue, le seul geste est son suivi.
         if (commande != null || !arrete) ...<Widget>[
           Ecart.vLg,
           _Actions(
@@ -1460,9 +1454,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
             ),
           ),
         ],
-        // FN-115 (directeur, 01/11/2026) : la famille lit les conditions de
-        // remboursement et de contestation AVANT de payer, juste sous « Payer » ; sans cela, les
-        // frais d'une contestation ne lui sont pas opposables.
+        // La famille lit les conditions de remboursement et de contestation
+        // AVANT de payer, juste sous « Payer » ; sans cela, les frais d'une
+        // contestation ne lui sont pas opposables.
         if (commande == null && !arrete) ...<Widget>[
           // PAIEMENT-UNIFIE P6 (directeur, 23/11/2026) : pourquoi payer avant le
           // premier cours, les jours pour annuler (lus de la politique, jamais
@@ -1493,8 +1487,8 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
                   GoRouter.of(context).push(TexteJuridique.annulation.chemin),
             ),
           ),
-          // La phrase qui rend les frais de contestation opposables : lue
-          // avant de payer, sans avoir a ouvrir le texte (pilote, 02/11).
+          // La phrase qui rend les frais de contestation opposables : lue avant
+          // de payer, sans avoir a ouvrir le texte.
           Ecart.vSm,
           _Note(
             key: RechargeFoyerPage.fraisContestationKey,
@@ -1509,8 +1503,8 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// initiales, K-44, son accent, K-62, sans Classe, F6) et le montant paye
   /// pour lui, puis la remise seulement si la source la rend avec SON libelle
   /// (F12, ligne 16 a) et les mois couverts. Chaque valeur telle que rendue
-  /// (F11, F12). LG-33 (22/12/2026) : la meme somme n'est plus redite sous des
-  /// mots de comptable (« Solde attribue », « Statut de l'attribution »).
+  /// (F11, F12). La meme somme n'est plus redite sous des mots de comptable («
+  /// Solde attribue », « Statut de l'attribution »).
   Widget _ligneRecapitulatif(BuildContext context, LigneRecapitulatif l) =>
       Column(
         key: RechargeFoyerPage.ligneDe(l.beneficiaireId),

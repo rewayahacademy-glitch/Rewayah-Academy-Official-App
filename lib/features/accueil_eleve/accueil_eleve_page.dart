@@ -48,12 +48,9 @@ import '../acces_finance/acces_finance.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 
-/// Ce que le bloc principal de `ELV-02` annonce.
-///
 /// Les six etats sont ceux que la fiche produit tabule, dans son ordre : cours
 /// dans plus d'une heure, cours dans moins de cinq minutes, cours en direct,
-/// aucun cours aujourd'hui, seance annulee, hors ligne
-/// (`docs/archive/2026-09-pre-remise-a-plat/produit/parcours-utilisateurs.md`, fiche `ELV-02`).
+/// aucun cours aujourd'hui, seance annulee, hors ligne.
 enum EtatAccueilEleve {
   /// Un cours plus tard dans la journee.
   ///
@@ -100,8 +97,7 @@ const Duration seuilImminence = Duration(minutes: 5);
 /// Vrai quand la salle du cours a venir est deja ouverte : de
 /// [seuilOuvertureSalle] avant le debut (le seuil unique, celui du serveur,
 /// `join_window_minutes`) jusqu'au debut. « Rejoindre » parait alors sur le
-/// bloc du cours a venir, sans la pastille « En direct », qui attend le debut
-/// (directeur, 30/10/2026 : Rejoindre des T-20, sans recharger).
+/// bloc du cours a venir, sans la pastille « En direct », qui attend le debut.
 bool salleOuverteAvantDebut(Seance? prochain, DateTime maintenant) =>
     prochain != null &&
     !prochain.enCoursA(maintenant) &&
@@ -147,16 +143,13 @@ EtatAccueilEleve etatAccueilEleve({
       : EtatAccueilEleve.coursPlusTard;
 }
 
-/// `ELV-02` : l'accueil de l'eleve.
-///
-/// **Deux blocs, rien d'autre.** En mode enfant, aucune navigation : l'ecran est
-/// le produit (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-4-dashboards.md` section 5). Le premier
-/// bloc dit ce qui vient, dans ses six etats ; le second, permanent, mene au
-/// Coran.
+/// **Deux blocs, rien d'autre.** En mode enfant, aucune navigation : l'ecran
+/// est le produit. Le premier bloc dit ce qui vient, dans ses six etats ; le
+/// second, permanent, mene au Coran.
 ///
 /// Les interruptions de priere prevues pendant le cours du jour sont annoncees
-/// **ici, avant le cours** et non decouvertes pendant (ADR-017). En mode enfant
-/// par un pictogramme et un libelle parle, en mode standard en clair.
+/// **ici, avant le cours** et non decouvertes pendant. En mode enfant par un
+/// pictogramme et un libelle parle, en mode standard en clair.
 class AccueilElevePage extends ConsumerStatefulWidget {
   /// Cree l'accueil de l'eleve.
   const AccueilElevePage({super.key, this.horloge = DateTime.now});
@@ -181,12 +174,10 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AsyncValue<List<Seance>> seances = ref.watch(seancesProvider);
-    // LIVRES-1 : une seance prevue, les polices du Coran se prechargent avant
-    // l'appel (tache de fond, appareil libre, jamais pendant l'appel).
+    // Une seance prevue, les polices du Coran se prechargent avant l'appel
+    // (tache de fond, appareil libre, jamais pendant l'appel).
     if (seances.value?.isNotEmpty ?? false) prechargerLivresAvantSeance(ref);
     // Defaut du 30/10/2026 : le cours du moment d'une Classe dont la seance
     // n'existe pas encore (Classe nee pendant son creneau). Une lecture
@@ -212,11 +203,9 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     // reponse manque, l'appareil est repute en ligne.
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
 
-    // DASH-ELV-ERR-b (revue DASH-ELV-ERR-R, m1 et i1) : l'echec passe avant
-    // le squelette. Pendant la relecture lancee par « Reessayer », Riverpod
-    // garde l'erreur precedente (`hasError` reste vrai, `isLoading` monte) :
-    // le message et le Coran restent a l'ecran, seul le bouton dit qu'il
-    // travaille.
+    // Pendant la relecture lancee par « Reessayer », Riverpod garde l'erreur
+    // precedente (`hasError` reste vrai, `isLoading` monte) : le message et le
+    // Coran restent a l'ecran, seul le bouton dit qu'il travaille.
     final bool echec = seances.hasError && !seances.hasValue;
 
     if (!echec && !seances.hasValue && seances.isLoading) {
@@ -239,7 +228,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     // La pause de priere que le serveur a placee dans CE cours : une seule
     // lecture pour l'eleve, son tuteur et l'enseignant, donc la meme minute
     // (invariant I8). Aucune heure n'est calculee ici, et le lieu de
-    // l'enseignant ne voyage jamais jusqu'a l'eleve (PRIERE-1).
+    // l'enseignant ne voyage jamais jusqu'a l'eleve.
     final AsyncValue<PausePrevue?> pause = prochain == null || prochain.aCreer
         ? const AsyncValue<PausePrevue?>.data(null)
         : ref.watch(pausePrevueProvider(prochain.id));
@@ -250,29 +239,25 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     // ce qui est exactement la surprise que l'ADR-017 refuse.
     final List<InterruptionPriere> interruptions = interruptionsDe(pause.value);
 
-    // L'acces de l'eleve connecte (FI-9a) : seances ouvertes, essai ou
-    // fermees, jamais une cause ni un montant (guide §1.7, lecon 15). Lu
-    // borne a sa session (`PortMonAcces`, FI-BR-08, revue FI-VAGUE-R R4-02) :
-    // l'acces des freres et soeurs n'est jamais charge ici. Une lecture
-    // absente ou en echec ne change rien a l'ecran (port neutre en
-    // production) : Rejoindre ne disparait que sur un « ferme » explicite,
-    // et jamais selon un solde, que ce port ne porte pas. L'enfant ne voit
-    // que l'etat « ferme », jamais « Essai : n/2 » ni « Accès actif » (FI-Q12
-    // (b), decide par delegation le 05/10 ; revue FI-VAGUE-R R4-03).
+    // L'acces de l'eleve connecte : seances ouvertes, essai ou fermees, jamais
+    // une cause ni un montant. Lu borne a sa session : l'acces des freres et
+    // soeurs n'est jamais charge ici. Une lecture absente ou en echec ne change
+    // rien a l'ecran (port neutre en production) : Rejoindre ne disparait que
+    // sur un « ferme » explicite, et jamais selon un solde, que ce port ne
+    // porte pas. L'enfant ne voit que l'etat « ferme », jamais « Essai : n/2 »
+    // ni « Accès actif ».
     final AsyncValue<AccesBeneficiaire?>? acces = prochain == null
         ? null
         : ref.watch(accesAppelantProvider);
     final bool accesFerme =
         ouvertureSeances(acces?.value) == OuvertureSeances.fermees;
-    // Tant que l'acces se lit, Rejoindre reste present sans entrer (revue
-    // FI-9a) : un bouton actif qui disparaitrait ensuite serait une promesse
-    // retiree.
+    // Tant que l'acces se lit, Rejoindre reste present sans entrer : un bouton
+    // actif qui disparaitrait ensuite serait une promesse retiree.
     final bool accesEnLecture = acces != null && accesEnAttente(acces);
 
     // `PageShell` porte le fond creme, la gouttiere du gabarit courant, la
-    // colonne centree et bornee a 1200 (« centre et borne, on n'ajoute rien »,
-    // `docs/archive/2026-09-pre-remise-a-plat/design/05-regles-responsive.md` section 3) et le bandeau hors ligne.
-    // L'ecran ne rend plus que ses deux blocs.
+    // colonne centree et bornee a 1200 et le bandeau hors ligne. L'ecran ne
+    // rend plus que ses deux blocs.
     final bool enChargement =
         !echec && seances.isLoading && seances.value == null;
 
@@ -301,16 +286,16 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  // SUIVI-ATTENTE (S6) : le suivi de l'attente de la classe en
-                  // tete, silencieux sans demande.
+                  // Le suivi de l'attente de la classe en tete, silencieux sans
+                  // demande.
                   const CarteSuiviAttente(chemins: CheminsAttente.enfant),
-                  // DASH-ELV-ERR (DASH_STRATEGIE D10, D11) : une lecture en
-                  // echec n'est jamais « pas de cours aujourd'hui ». Le bloc dit
-                  // que les cours manquent et propose de relire ; le Coran, lu
-                  // ailleurs, reste en place. Une erreur apres une valeur deja
-                  // lue garde cette valeur (DASH-ELV-ERR-b, m3) : l'eleve voit
-                  // encore son prochain cours plutot qu'un message. Hors ligne,
-                  // le bloc dit la cause par sa nature (K-59, m2).
+                  // Une lecture en echec n'est jamais « pas de cours
+                  // aujourd'hui ». Le bloc dit que les cours manquent et
+                  // propose de relire ; le Coran, lu ailleurs, reste en place.
+                  // Une erreur apres une valeur deja lue garde cette valeur :
+                  // l'eleve voit encore son prochain cours plutot qu'un
+                  // message. Hors ligne, le bloc dit la cause par sa nature
+                  // (K-59, m2).
                   if (accesFerme) ...<Widget>[
                     BandeauAccesFerme(acces: acces?.value),
                     Ecart.vLg,
@@ -321,9 +306,9 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       nature: horsLigne
                           ? NatureEtat.horsLigne
                           : NatureEtat.echecServeur,
-                      // Hors ligne se dit une fois (EA-HL-DOUBLE-1d) : le
-                      // « wifi barre » est celui du bandeau de `PageShell` ;
-                      // sous lui, le bloc prend l'attente (sablier).
+                      // Hors ligne se dit une fois : le « wifi barre » est
+                      // celui du bandeau de `PageShell` ; sous lui, le bloc
+                      // prend l'attente (sablier).
                       icone: horsLigne ? AppIcons.attente : null,
                       // Le titre commun hors ligne vouvoie ; l'accueil eleve
                       // tutoie.
@@ -338,9 +323,9 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                     _BlocPrincipal(
                       etat: etat,
                       prochain: prochain,
-                      // ELV-2-BIS : le motif de la seance annulee du jour, a
-                      // « tu » pour l'enfant (mineur ou Interface guidee, la
-                      // regle de `_entrerEnSalle`).
+                      // Le motif de la seance annulee du jour, a « tu » pour
+                      // l'enfant (mineur ou Interface guidee, la regle de
+                      // `_entrerEnSalle`).
                       motifAnnulee: annulee?.motifAnnulation?.phrase(
                         pour:
                             AppMetriques.of(context).estEnfant ||
@@ -359,7 +344,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                     ),
                   Ecart.vXl,
                   const _BlocCoran(),
-                  // BRAND-ORN-1 : la signature de la marque, une fois, au pied.
+                  // La signature de la marque, une fois, au pied.
                   Ecart.vXxl,
                   const Center(child: OrnementMarque.signature()),
                 ],
@@ -385,8 +370,7 @@ class _BlocPrincipal extends StatelessWidget {
   final EtatAccueilEleve etat;
   final Seance? prochain;
 
-  /// ELV-2-BIS : pourquoi la seance annulee du jour n'a pas lieu, deja en
-  /// mots, ou `null`.
+  /// Pourquoi la seance annulee du jour n'a pas lieu, deja en mots, ou `null`.
   final String? motifAnnulee;
   final List<InterruptionPriere> interruptions;
   final DateTime maintenant;
@@ -394,7 +378,7 @@ class _BlocPrincipal extends StatelessWidget {
   /// Sans reseau : « Rejoindre », salle ouverte avant le debut, dit l'attente.
   final bool horsLigne;
 
-  /// Seances fermees (FI-9a) : Rejoindre n'est pas rendu.
+  /// Seances fermees : Rejoindre n'est pas rendu.
   final bool accesFerme;
 
   /// L'acces se lit encore : Rejoindre dit d'attendre un instant.
@@ -406,11 +390,10 @@ class _BlocPrincipal extends StatelessWidget {
     final bool imminent = etat == EtatAccueilEleve.coursImminent;
     final bool mouvementReduit = AppMouvement.mouvementReduit(context);
 
-    // **Une seule zone pleine par ecran** (`docs/archive/2026-09-pre-remise-a-plat/design/01-systeme-visuel.md`
-    // section 3) : le bloc imminent, et lui seul. Le cours en direct redevient
-    // une carte normale avec sa pastille verte et son bouton d'entree en
-    // `surfacePrimary`. Une paire dit sur quoi elle s'ecrit : les styles des
-    // enfants la traversent par `applyTo`.
+    // **Une seule zone pleine par ecran** : le bloc imminent, et lui seul. Le
+    // cours en direct redevient une carte normale avec sa pastille verte et son
+    // bouton d'entree en `surfacePrimary`. Une paire dit sur quoi elle s'ecrit
+    // : les styles des enfants la traversent par `applyTo`.
     final AppColorPair paire = imminent
         ? palette.surfacePrimary
         : palette.surfaceRaised;
@@ -418,8 +401,7 @@ class _BlocPrincipal extends StatelessWidget {
     final Widget tuile = BentoTile(
       surface: imminent ? palette.surfacePrimary : null,
       // Sous mouvement reduit, la pulsation disparait et une bordure
-      // `borderStrong` fixe porte a sa place l'information d'imminence
-      // (`docs/archive/2026-09-pre-remise-a-plat/design/04-systeme-mouvement.md` section 5).
+      // `borderStrong` fixe porte a sa place l'information d'imminence.
       contourFort: imminent && mouvementReduit,
       child: switch (etat) {
         EtatAccueilEleve.coursPlusTard ||
@@ -494,7 +476,7 @@ class _CoursAVenir extends StatelessWidget {
   /// Faux sans reseau ou tant que l'acces se lit : l'appui dit pourquoi.
   final bool joignable;
 
-  /// Seances fermees (FI-9a) : le bouton est absent, jamais grise.
+  /// Seances fermees : le bouton est absent, jamais grise.
   final bool accesFerme;
 
   /// L'acces se lit encore : l'appui dit d'attendre un instant.
@@ -517,7 +499,7 @@ class _CoursAVenir extends StatelessWidget {
           style: paire.applyTo(textes.displayMedium ?? const TextStyle()),
         ),
         Ecart.vSm,
-        // Le prenom de l'enseignant, jamais son nom de famille (ADR-008).
+        // Le prenom de l'enseignant, jamais son nom de famille.
         Text(
           t.eleve.accueil.avec(prenom: seance.enseignantPrenom),
           style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
@@ -538,14 +520,12 @@ class _CoursAVenir extends StatelessWidget {
 }
 
 /// Entre dans la salle du cours [seance]. Le billet passe par `extra`, jamais
-/// par l'URL (ADR-005). Un cours sans seance en base (defaut du 30/10/2026)
-/// passe d'abord par le concierge, qui la cree ; un refus se dit sous le
-/// bouton (K-59).
+/// par l'URL. Un cours sans seance en base passe d'abord par le concierge, qui
+/// la cree ; un refus se dit sous le bouton (K-59).
 void _entrerEnSalle(BuildContext context, Seance seance) {
   final GoRouter routeur = GoRouter.of(context);
-  // C1-FENETRE (revue du pilote, 04/12/2026, point 5) : la regle du
-  // tutoiement de l'Accueil de l'eleve (mineur ou Interface guidee) passe
-  // dans le billet ; l'avant-salle tutoie comme cet ecran.
+  // La regle du tutoiement de l'Accueil de l'eleve (mineur ou Interface guidee)
+  // passe dans le billet ; l'avant-salle tutoie comme cet ecran.
   final bool tutoiement =
       AppMetriques.of(context).estEnfant ||
       ProviderScope.containerOf(
@@ -593,14 +573,14 @@ class _CoursEnDirect extends StatelessWidget {
   final List<InterruptionPriere> interruptions;
   final bool joignable;
 
-  /// Seances fermees (FI-9a) : une limite de droit, pas une panne. Le bouton
-  /// est absent, jamais grise ; le bandeau au-dessus du bloc dit l'etat, sans
-  /// cause (guide §1.7).
+  /// Seances fermees : une limite de droit, pas une panne. Le bouton est
+  /// absent, jamais grise ; le bandeau au-dessus du bloc dit l'etat, sans
+  /// cause.
   final bool accesFerme;
 
-  /// L'acces se lit encore (revue FI-9a) : le bouton est present sans entrer
-  /// ([joignable] est alors faux), sans le message hors ligne, le temps que
-  /// la lecture aboutisse.
+  /// L'acces se lit encore : le bouton est present sans entrer ([joignable] est
+  /// alors faux), sans le message hors ligne, le temps que la lecture
+  /// aboutisse.
   final bool accesEnLecture;
 
   @override
@@ -610,9 +590,9 @@ class _CoursEnDirect extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // La pastille verte de la fiche produit, portee par le composant
-        // d'etat : une pastille pleine `surfaceSuccess` et son mot, jamais la
-        // couleur seule (`docs/archive/2026-09-pre-remise-a-plat/design/01-systeme-visuel.md` section 8).
+        // La pastille verte de la fiche produit, portee par le composant d'etat
+        // : une pastille pleine `surfaceSuccess` et son mot, jamais la couleur
+        // seule.
         const Align(
           alignment: AlignmentDirectional.centerStart,
           child: PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
@@ -628,14 +608,14 @@ class _CoursEnDirect extends StatelessWidget {
         if (!accesFerme) ...<Widget>[
           Ecart.vLg,
           // Hors ligne, le bouton reste **present**, contrairement a la regle
-          // du bouton absent qui vaut pour une limite de droit. Ce n'est pas une
-          // limite, c'est une panne passagere : un bouton disparu ferait croire
-          // a l'enfant que son cours n'existe plus, alors qu'il attend le
-          // reseau.
+          // du bouton absent qui vaut pour une limite de droit. Ce n'est pas
+          // une limite, c'est une panne passagere : un bouton disparu ferait
+          // croire a l'enfant que son cours n'existe plus, alors qu'il attend
+          // le reseau.
           //
-          // BOUTONS-GRISES-1 : present, mais jamais grise. Tant que l'entree
-          // ne peut pas aboutir, l'appui dit pourquoi (annonce au lecteur
-          // d'ecran) au lieu de rester sans reponse.
+          // Present, mais jamais grise. Tant que l'entree ne peut pas aboutir,
+          // l'appui dit pourquoi (annonce au lecteur d'ecran) au lieu de rester
+          // sans reponse.
           _Rejoindre(
             joignable: joignable,
             accesEnLecture: accesEnLecture,
@@ -651,8 +631,8 @@ class _CoursEnDirect extends StatelessWidget {
                     color: paire.onBackground,
                     size: AppSpacing.xl,
                   ),
-                  // Hors ligne se dit une fois (EA-HL-DOUBLE-1) : le « wifi
-                  // barre » est celui du bandeau ; ici, l'attente de l'entree.
+                  // Hors ligne se dit une fois : le « wifi barre » est celui du
+                  // bandeau ; ici, l'attente de l'entree.
                   child: Icon(AppIcons.attente.repos),
                 ),
                 Ecart.hSm,
@@ -678,11 +658,11 @@ class _CoursEnDirect extends StatelessWidget {
   }
 }
 
-/// « Rejoindre » du cours en direct, jamais grise (BOUTONS-GRISES-1).
+/// « Rejoindre » du cours en direct, jamais grise.
 ///
-/// Joignable, l'appui entre dans la salle. Sinon, il dit pourquoi : l'acces
-/// se lit encore (phrase sous le bouton, annoncee), ou l'entree attend le
-/// reseau (la phrase deja posee sous le bouton est annoncee).
+/// Joignable, l'appui entre dans la salle. Sinon, il dit pourquoi : l'acces se
+/// lit encore (phrase sous le bouton, annoncee), ou l'entree attend le reseau
+/// (la phrase deja posee sous le bouton est annoncee).
 class _Rejoindre extends StatefulWidget {
   const _Rejoindre({
     required this.joignable,
@@ -751,10 +731,10 @@ class _RejoindreEtat extends State<_Rejoindre> {
 /// Les deux etats partagent leur forme : une illustration neutre, un message
 /// court, et **le prochain cours exprime en jours**. Aucune explication
 /// technique, pas de statut : l'enfant a besoin de savoir quand il revoit son
-/// enseignant, pas pourquoi la base a change une ligne. ELV-2-BIS
-/// (18/12/2026) : le motif ecrit par la direction sur la seance annulee se
-/// lit sous la pastille, resume puis « Lire la suite » ; un motif connu est
-/// dit a « tu » a l'enfant et ne parle jamais d'argent.
+/// enseignant, pas pourquoi la base a change une ligne. Le motif ecrit par la
+/// direction sur la seance annulee se lit sous la pastille, resume puis « Lire
+/// la suite » ; un motif connu est dit a « tu » a l'enfant et ne parle jamais
+/// d'argent.
 class _SansCoursAujourdhui extends StatelessWidget {
   const _SansCoursAujourdhui({
     required this.message,
@@ -768,12 +748,12 @@ class _SansCoursAujourdhui extends StatelessWidget {
 
   final String message;
 
-  /// ELV-2-BIS : pourquoi la seance annulee n'a pas lieu, deja en mots, ou
-  /// `null` quand le serveur ne le dit pas.
+  /// Pourquoi la seance annulee n'a pas lieu, deja en mots, ou `null` quand le
+  /// serveur ne le dit pas.
   final String? motif;
 
   /// Vrai quand le message dit une seance annulee : la pastille « Annulee »
-  /// ouvre le bloc (ANNUL-VIS-1), le mot ne reste pas seul dans le texte.
+  /// ouvre le bloc, le mot ne reste pas seul dans le texte.
   final bool annulee;
   final Seance? prochain;
   final List<InterruptionPriere> interruptions;
@@ -815,7 +795,7 @@ class _SansCoursAujourdhui extends StatelessWidget {
       message: message,
       // Registre **subi** : l'enfant ne peut rien y faire, son enseignant
       // prepare le prochain cours. Proposer un bouton ici mentirait sur ce que
-      // l'enfant peut obtenir (`docs/archive/2026-09-pre-remise-a-plat/design/02-regles-ux.md` section 6).
+      // l'enfant peut obtenir.
       registre: RegistreVide.subi,
       // Un etat vide est une invitation, pas un constat. Le prochain cours peut
       // tomber le jour meme : une seance annulee le matin n'empeche pas celle
@@ -891,33 +871,31 @@ class _Interruptions extends StatelessWidget {
 
 /// Le second bloc, permanent : le Coran.
 ///
-/// Deux etages, une action par zone (demande du directeur du 04/10/2026 :
-/// « chaque element a part et lisible ») :
-/// - en-tete sans texte : le livre au bord de debut, le haut-parleur au bord
-///   de fin ;
+/// Deux etages, une action par zone :
+/// - en-tete sans texte : le livre au bord de debut, le haut-parleur au bord de
+/// fin ;
 /// - une [SettingRow] nue : titre, phrase et chevron, le lien qui ouvre le
-///   Coran (`ELV-04`).
+/// Coran.
 ///
 /// Le livre ouvre aussi le Coran : c'est un [RaccourciTactile] du lien,
-/// touchable au doigt et a la souris, hors du clavier et du lecteur d'ecran
-/// (un seul lien « Le Coran »). La tuile ne se presse pas : les cibles sont
-/// soeurs, jamais l'une dans l'autre.
+/// touchable au doigt et a la souris, hors du clavier et du lecteur d'ecran (un
+/// seul lien « Le Coran »). La tuile ne se presse pas : les cibles sont soeurs,
+/// jamais l'une dans l'autre.
 ///
 /// Le haut-parleur dit « Le Coran » a qui ne lit pas encore ; pour le lecteur
 /// d'ecran, c'est le bouton « Ecouter : Le Coran », distinct du lien.
 ///
 /// Sur grand ecran, le contenu garde la largeur de la colonne de l'etat vide
-/// ([AppPage.largeurEtatVide]), calee sur le bord de debut de la carte comme
-/// le contenu des autres tuiles Bento (a gauche en LTR, a droite en RTL) : le
+/// ([AppPage.largeurEtatVide]), calee sur le bord de debut de la carte comme le
+/// contenu des autres tuiles Bento (a gauche en LTR, a droite en RTL) : le
 /// haut-parleur reste pres du titre qu'il prononce au lieu de partir au bout
 /// d'une carte de 1 100 points.
 ///
-/// Les icones gardent leur taille quand le texte est agrandi (spec
-/// CORAN-CARTE-1, point 6, acte) : elles vivent seules sur leur ligne et
-/// grandissent avec l'Interface guidee (le mode enfant), jamais avec
-/// l'echelle du texte. A 320 points et texte x2, le livre et le haut-parleur
-/// gardent donc leur taille pendant que le titre et la phrase doublent ;
-/// c'est voulu, ce n'est pas un oubli.
+/// Les icones gardent leur taille quand le texte est agrandi : elles vivent
+/// seules sur leur ligne et grandissent avec l'Interface guidee (le mode
+/// enfant), jamais avec l'echelle du texte. A 320 points et texte x2, le livre
+/// et le haut-parleur gardent donc leur taille pendant que le titre et la
+/// phrase doublent ; c'est voulu, ce n'est pas un oubli.
 class _BlocCoran extends StatelessWidget {
   const _BlocCoran();
 
@@ -1009,8 +987,7 @@ class _PulsationEtat extends State<_Pulsation>
 
   // Le battement se compose des deux seules courbes du produit : l'entree a
   // l'aller, la sortie au retour. Aucune troisieme courbe n'est necessaire, et
-  // le systeme de mouvement n'en autorise pas
-  // (`docs/archive/2026-09-pre-remise-a-plat/design/04-systeme-mouvement.md` section 2).
+  // le systeme de mouvement n'en autorise pas.
   late final Animation<double> _echelle = Tween<double>(begin: 1, end: 1.02)
       .animate(
         CurvedAnimation(
@@ -1083,8 +1060,7 @@ int joursCivilsEntre(DateTime debut, DateTime fin) => DateTime.utc(
   fin.day,
 ).difference(DateTime.utc(debut.year, debut.month, debut.day)).inDays;
 
-/// L'heure d'un instant, a l'heure du profil ([heureChezMoi], HEURES-PROFIL
-/// H1, 12/11/2026).
+/// L'heure d'un instant, a l'heure du profil.
 String _hhmm(DateTime quand) => heureChezMoi(quand);
 
 /// Vrai quand deux instants tombent le meme jour civil local.

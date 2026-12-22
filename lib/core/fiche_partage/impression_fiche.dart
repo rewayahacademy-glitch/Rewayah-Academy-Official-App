@@ -30,8 +30,7 @@ final Provider<ImprimerFiche?> imprimerFicheProvider = Provider<ImprimerFiche?>(
   },
 );
 
-// WHATSAPP-FICHE (plan WHATSAPP-LIENS §6.3, chemin c, 15/12/2026) : sur
-// ordinateur, « Envoyer par WhatsApp » copie la feuille A4 dans le
+// Sur ordinateur, « Envoyer par WhatsApp » copie la feuille A4 dans le
 // presse-papiers (`navigator.clipboard.write`, un `ClipboardItem` `image/png`)
 // avant d'ouvrir WhatsApp Web ; l'administrateur la colle (Ctrl+V). Le
 // `Clipboard` de Flutter ne copie que du texte.

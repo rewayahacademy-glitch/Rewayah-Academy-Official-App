@@ -1,6 +1,6 @@
-// Les lectures de « Recevoir mes paiements » (lot FINANCE-ENSEIGNANT,
-// 06/11/2026) : mes coordonnees de versement, leur journal, mes versements
-// recus. Tout vient du serveur ; l'ecran ne deduit aucun etat.
+// Les lectures de « Recevoir mes paiements » : mes coordonnees de versement,
+// leur journal, mes versements recus. Tout vient du serveur ; l'ecran ne deduit
+// aucun etat.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
@@ -20,14 +20,14 @@ import '../../core/session/session_state.dart';
 final FutureProvider<MesCoordonneesVersement> mesCoordonneesVersementProvider =
     FutureProvider<MesCoordonneesVersement>(
       (Ref ref) {
-        // H1 (ENS-5) : le serveur ne sert ces coordonnees qu'a un enseignant
-        // au compte valide (`private.versement_enseignant`). Une famille
-        // (tuteur, eleve) ou un compte qui n'est pas actif ne pose pas la
-        // question : la reponse serait le meme refus (403), a chaque ouverture
-        // de Compte. L'equipe la pose toujours, et le serveur reste le seul
-        // juge de qui est paye (la demonstration du comptable en depend).
-        // Jeton pas encore lu : la question part, le serveur reste le juge.
-        // Session illisible (aucune source) : comme un jeton pas encore lu.
+        // Le serveur ne sert ces coordonnees qu'a un enseignant au compte
+        // valide (`private.versement_enseignant`). Une famille (tuteur, eleve)
+        // ou un compte qui n'est pas actif ne pose pas la question : la reponse
+        // serait le meme refus (403), a chaque ouverture de Compte. L'equipe la
+        // pose toujours, et le serveur reste le seul juge de qui est paye (la
+        // demonstration du comptable en depend). Jeton pas encore lu : la
+        // question part, le serveur reste le juge. Session illisible (aucune
+        // source) : comme un jeton pas encore lu.
         ({AppRole? role, AccountStatus? statut}) jeton = (
           role: null,
           statut: null,

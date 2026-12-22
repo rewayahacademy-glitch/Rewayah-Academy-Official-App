@@ -1,10 +1,9 @@
-// Le tirage des missions de controle de la demonstration (R18, BR-CT-02,
-// BR-CT-03, BR-CT-15, BR-CT-18, `DECISION-CLASSES-SIMULTANEES-2026-10-10.md`).
+// Le tirage des missions de controle de la demonstration.
 //
 // Donnees fictives, jamais envoyees au serveur (`surchargesDemoAdmin`, garde
 // compilee `environnementAutoriseDemo`). **Le serveur portera, et la
-// demonstration SIMULE** : le tirage lui-meme ([tirerMissions], atomique
-// cote serveur par `FOR UPDATE SKIP LOCKED`), l'exclusion de la classe du
+// demonstration SIMULE** : le tirage lui-meme ([tirerMissions], atomique cote
+// serveur par `FOR UPDATE SKIP LOCKED`), l'exclusion de la classe du
 // controleur, un seul controle par classe, l'audit et le signalement d'une
 // mission non controlee. Le controleur ne choisit jamais : il recoit zero ou
 // une mission.
@@ -63,7 +62,7 @@ class ControleurDemo {
   final String libelle;
 
   /// L'identifiant d'enseignant quand le controleur enseigne aussi : ses
-  /// classes sont exclues de ses missions (BR-CT-02).
+  /// classes sont exclues de ses missions.
   final String? enseigneId;
 }
 
@@ -79,11 +78,11 @@ class MissionTiree {
   final String seanceId;
 }
 
-/// Tire au sort les missions. Chaque controleur recoit **au plus une**
-/// mission ; jamais une seance dont il est l'enseignant (BR-CT-02) ; jamais
-/// deux controleurs sur la meme seance (BR-CT-18) ; jamais une seance dont le
-/// controle est deja ouvert ([controlesOuverts]) ; jamais pour un controleur
-/// qui a atteint sa frequence ([missionsRecues] >= [parControleur]).
+/// Tire au sort les missions. Chaque controleur recoit **au plus une** mission
+/// ; jamais une seance dont il est l'enseignant ; jamais deux controleurs sur
+/// la meme seance ; jamais une seance dont le controle est deja ouvert
+/// ([controlesOuverts]) ; jamais pour un controleur qui a atteint sa frequence
+/// ([missionsRecues] >= [parControleur]).
 ///
 /// L'ordre des controleurs et le choix de la seance viennent de [hasard] :
 /// aucun motif previsible. Les poids des seances ([SeanceEnDirect.poids])
@@ -316,10 +315,9 @@ ReglesTirage reglesParDefautDemo() => const ReglesTirage(
   cibles: <CibleTirage>[],
 );
 
-/// Douze semaines de tirages, trois controleurs chacune : de quoi paginer
-/// (36 lignes), avec des missions non controlees (rapport envoye, BR-CT-15),
-/// des classes deja controlees (BR-CT-18) et des controles en cours.
-/// Deterministe : le meme historique a chaque appel.
+/// Douze semaines de tirages, trois controleurs chacune : de quoi paginer (36
+/// lignes), avec des missions non controlees, des classes deja controlees et
+/// des controles en cours. Deterministe : le meme historique a chaque appel.
 List<TirageAudite> historiqueDemo({int semaines = 12}) {
   final List<SeanceEnDirect> seances = seancesSimultaneesDemo();
   final math.Random hasard = math.Random(18);

@@ -1,12 +1,10 @@
-// PROFIL-TITULAIRE (pilote, 07/11/2026) : le profil eleve du titulaire est
-// recharge au tarif ADULTE, 65 $ par mois.
+// Le profil eleve du titulaire est recharge au tarif ADULTE, 65 $ par mois.
 //
 // Le tarif est calcule par le serveur (`private.fac_tarif_profil` : une fiche
 // 'autonomous', celle que `creer_profil_eleve_titulaire` cree, prend
 // `tarif_adulte_mineur`) et prouve sur une base reelle par
 // `supabase/tests/scenarios_profil_titulaire_foyer.sql`. Ce test-ci attache
-// cette preuve a la source unique des prix (DECISION-TARIFS-2026-10-18,
-// `docs/current/tarifs-2026-10-18.json`) : si l'un des deux change sans
+// cette preuve a la source unique des prix : si l'un des deux change sans
 // l'autre, il rougit.
 
 import 'dart:convert';

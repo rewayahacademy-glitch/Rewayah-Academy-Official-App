@@ -1,8 +1,3 @@
-// Captures de recette du lot O, sous-paquet 3 (fins de visite et etats) :
-// 390x844 et 1440x900, clair et sombre, les variantes (duree atteinte, fin de
-// seance, visites epuisees, interrompue, visites restantes illisibles, texte a
-// 200 %), et la planche maquette V8 M5 | rendu.
-//
 // Saute sans CAPTURE_DIR (la CI ne l'execute jamais). Planche :
 // CAPTURE_MAQUETTE_M5 (390 logiques). Donnees : doubles isoles de
 // `test/teaching_core/g/faux`, jamais un service reel.

@@ -1,6 +1,3 @@
-// Adaptateur LIENS-PROMOTION : `liens_promotion`, `liens_promotion_creer` et
-// `lien_promotion_ranger` (migration 20261222600000), réservées à la direction
-// par le serveur.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

@@ -1,9 +1,8 @@
-// Les e-mails sortants en memoire : la demonstration et les tests
-// (COURRIELS-1). Meme contrat que le serveur : memes bornes (sujet 1 a 120,
-// texte 1 a 5000), meme adresse exigee, categorie active exigee, une meme cle
-// rend la ligne deja creee, seuls un echec ou un annule se relancent. Un
-// envoi manuel reste `en_attente` : c'est le serveur qui le fait partir, jamais
-// l'ecran.
+// Les e-mails sortants en memoire : la demonstration et les tests. Meme contrat
+// que le serveur : memes bornes (sujet 1 a 120, texte 1 a 5000), meme adresse
+// exigee, categorie active exigee, une meme cle rend la ligne deja creee, seuls
+// un echec ou un annule se relancent. Un envoi manuel reste `en_attente` :
+// c'est le serveur qui le fait partir, jamais l'ecran.
 //
 // Jamais branche en production : `lib/main.dart` y met `CourrielsSupabase`.
 

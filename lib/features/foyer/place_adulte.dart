@@ -1,15 +1,14 @@
-// Ma famille du titulaire adulte (EA-5, planches 2.1 et 3.1, colonne gauche
-// de 6, UX_REVIEW_07 lignes 6 et 7) : ce que le Foyer existant ajoute quand
-// la personne connectee est titulaire d'un foyer avec une place adulte.
+// Ma famille du titulaire adulte : ce que le Foyer existant ajoute quand la
+// personne connectee est titulaire d'un foyer avec une place adulte.
 //
 // Aucun ecran neuf (K-51) : le Foyer du tuteur (`FoyerPage`) garde toute sa
 // composition ; il lit en plus [foyerTitulaireProvider] et, quand une valeur
 // est rendue, pose la carte du titulaire (`CarteIdentiteCompte` du Compte, avec
 // `PhotoEleve`, K-44), la ligne de la place adulte (un `GroupeReglages`, F21)
-// et la ligne « Paiements du foyer ». Sans valeur, le Foyer du tuteur ne
-// change pas.
+// et la ligne « Paiements du foyer ». Sans valeur, le Foyer du tuteur ne change
+// pas.
 //
-// **Aucune source serveur a ce jour** (EA-BR-14) : le provider rend
+// **Aucune source serveur a ce jour** : le provider rend
 // `CapaciteIndisponible`, la demonstration le surcharge (K-28). La ligne du
 // second adulte ne porte que son prenom et l'etat de la place : ni Classe, ni
 // niveau, ni seance, ni photo (F6, Q4 : les initiales). La date d'un delai est
@@ -33,8 +32,7 @@ sealed class EtatPlaceAdulte {
   const EtatPlaceAdulte();
 }
 
-/// Comment la derniere invitation a pris fin, quand le serveur le rend
-/// (doc section 5.2, EA-6).
+/// Comment la derniere invitation a pris fin, quand le serveur le rend.
 enum FinInvitation {
   /// Elle a expire sans reponse.
   expiree,
@@ -54,9 +52,9 @@ final class PlaceDisponible extends EtatPlaceAdulte {
   final FinInvitation? precedente;
 }
 
-/// Une invitation est envoyee et attend sa reponse. Le prenom et l'adresse
-/// sont ceux que le titulaire a saisis, rendus par le serveur (EA-BR-15) ;
-/// rien ne dit si l'adresse a deja un compte (F4).
+/// Une invitation est envoyee et attend sa reponse. Le prenom et l'adresse sont
+/// ceux que le titulaire a saisis, rendus par le serveur ; rien ne dit si
+/// l'adresse a deja un compte (F4).
 final class InvitationEnvoyee extends EtatPlaceAdulte {
   /// Cree l'etat.
   const InvitationEnvoyee({this.prenom, this.courriel});
@@ -76,9 +74,9 @@ final class PlaceOccupee extends EtatPlaceAdulte {
   /// Le prenom du second adulte.
   final String prenom;
 
-  /// Vrai quand une demande de reprise du foyer attend la reponse du
-  /// titulaire (EA-11, EA-BR-28) : la ligne le dit et ouvre la decision
-  /// (UX_REVIEW_07 ligne 18 d), sans rien dire du demandeur (Q11).
+  /// Vrai quand une demande de reprise du foyer attend la reponse du titulaire
+  /// : la ligne le dit et ouvre la decision (UX_REVIEW_07 ligne 18 d), sans
+  /// rien dire du demandeur (Q11).
   final bool repriseARepondre;
 }
 
@@ -90,7 +88,7 @@ final class ValidationEnAttente extends EtatPlaceAdulte {
 
 /// La direction a refuse le rattachement : aucun compte a rebours (F17). Une
 /// nouvelle demande reste possible (doc section 10.3, decision E5) : elle
-/// relance l'invitation (EA-6, EA-BR-18).
+/// relance l'invitation.
 final class ValidationRefusee extends EtatPlaceAdulte {
   /// Cree l'etat.
   const ValidationRefusee();
@@ -128,10 +126,10 @@ class FoyerTitulaireVM {
   final String? cleAvatar;
 }
 
-/// Le titulaire et sa place adulte. **Aucune source serveur a ce jour**
-/// (EA-BR-14) : `CapaciteIndisponible`, et le Foyer reste celui du tuteur.
-/// Levee tout de suite (pas un futur) : le Foyer du tuteur ne passe pas par
-/// un squelette pour une reponse connue d'avance.
+/// Le titulaire et sa place adulte. **Aucune source serveur a ce jour** :
+/// `CapaciteIndisponible`, et le Foyer reste celui du tuteur. Levee tout de
+/// suite (pas un futur) : le Foyer du tuteur ne passe pas par un squelette pour
+/// une reponse connue d'avance.
 final FutureProvider<FoyerTitulaireVM> foyerTitulaireProvider =
     FutureProvider<FoyerTitulaireVM>(
       (Ref _) => throw const CapaciteIndisponible('foyer_titulaire'),
@@ -146,18 +144,16 @@ const Key paiementsFoyerKey = Key('foyer.paiementsFoyer');
 /// La cle du bouton « Faire une nouvelle demande » (validation refusee, E5).
 const Key nouvelleDemandeKey = Key('foyer.nouvelleDemande');
 
-/// Vrai quand la place permet une nouvelle demande : la direction a refuse
-/// la validation (doc section 10.3, decision E5). La demande relance
-/// l'invitation ; le serveur garde le delai tel quel (EA-BR-18).
+/// Vrai quand la place permet une nouvelle demande : la direction a refuse la
+/// validation (doc section 10.3, decision E5). La demande relance l'invitation
+/// ; le serveur garde le delai tel quel.
 bool placePermetNouvelleDemande(EtatPlaceAdulte place) =>
     place is ValidationRefusee;
 
-/// Vrai quand la ligne de la place est une action : inviter quand la place
-/// est libre, ouvrir l'invitation envoyee (pour l'annuler, EA-6), la place
-/// occupee (pour retirer le second adulte, EA-8) ou le detail du delai
-/// (« Nouvelle invitation indisponible », planche 3.3, EA-8), qui ne propose
-/// aucune invitation (F17, R4). La validation, en attente ou refusee, se lit
-/// sur la ligne seule (UX_REVIEW_07 ligne 13 d).
+/// Vrai quand la ligne de la place est une action : inviter quand la place est
+/// libre, ouvrir l'invitation envoyee, la place occupee ou le detail du delai,
+/// qui ne propose aucune invitation (F17, R4). La validation, en attente ou
+/// refusee, se lit sur la ligne seule (UX_REVIEW_07 ligne 13 d).
 bool placeActionnable(EtatPlaceAdulte place) =>
     place is PlaceDisponible ||
     place is InvitationEnvoyee ||
@@ -167,10 +163,10 @@ bool placeActionnable(EtatPlaceAdulte place) =>
 /// La legende de la ligne de la place : l'invitation a envoyer, la fin de la
 /// precedente, ou l'adresse de celle qui attend (F21).
 ///
-/// « Invitez votre conjointe a rejoindre Rewayah avec son propre compte »
-/// vient de la planche 2.1 ; « Envoyee a {courriel} », la fin expiree et la
-/// fin annulee n'ont aucune source (spec, planche) : libelles provisoires,
-/// lexique D4 (EA-6c).
+/// « Invitez votre conjointe a rejoindre Rewayah avec son propre compte » vient
+/// de la planche 2.1 ; « Envoyee a {courriel} », la fin expiree et la fin
+/// annulee n'ont aucune source (spec, planche) : libelles provisoires, lexique
+/// D4.
 String? legendePlace(FoyerTitulaireVM vue) => switch (vue.place) {
   PlaceDisponible(precedente: FinInvitation.expiree) =>
     t.adulte.famille.place.expiree,
@@ -223,8 +219,7 @@ LigneRubrique lignePlaceAdulte(FoyerTitulaireVM vue, {VoidCallback? onPress}) {
       PlaceOccupee() => null,
 
       DelaiEnCours() || ValidationEnAttente() => AppIcons.horloge,
-      // EA-PL : une icone par etat, comme les ecrans resultat de
-      // l'invitation (directeur, 02/10).
+      // EA-PL : une icone par etat, comme les ecrans resultat de l'invitation.
       InvitationEnvoyee() => AppIcons.invitationEnvoyee,
       ValidationRefusee() => AppIcons.interdit,
     },
@@ -234,7 +229,7 @@ LigneRubrique lignePlaceAdulte(FoyerTitulaireVM vue, {VoidCallback? onPress}) {
         : null,
     libelle: libellePlace(vue),
     legende: legendePlace(vue),
-    // Le courriel de l'autre adulte : hors de la selection (07/11/2026).
+    // Le courriel de l'autre adulte : hors de la selection.
     protegee: place is InvitationEnvoyee,
     onPress: placeActionnable(place) ? onPress : null,
   );

@@ -1,8 +1,7 @@
-// Texte agrandi et contraste de la Classe et de ses quatre sous-pages
-// (lot C, revue C M5) : a 200 pour cent de taille de texte, a 390 et
-// a 1440, aucun debordement ni exception ; en clair et en sombre, le contraste
-// du texte rendu passe la regle d'accessibilite de Flutter
-// (`textContrastGuideline`).
+// Texte agrandi et contraste de la Classe et de ses quatre sous-pages : a 200
+// pour cent de taille de texte, a 390 et a 1440, aucun debordement ni exception
+// ; en clair et en sombre, le contraste du texte rendu passe la regle
+// d'accessibilite de Flutter (`textContrastGuideline`).
 //
 // Donnees : fixtures isolees et doubles de `support_classe.dart`. Le montage
 // passe par le VRAI routeur ; ici `routeur.go` ne sert qu'a poser l'ecran

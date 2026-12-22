@@ -1,6 +1,5 @@
-// V1-E-ELEVES-FAMILLES-B : les mots du dossier de l'eleve (`ge.eleves.*`).
-// Un code que l'application ne connait pas se lit « Autre critere » ou
-// « Autre geste » : jamais le code brut, jamais une phrase inventee.
+// Un code que l'application ne connait pas se lit « Autre critere » ou « Autre
+// geste » : jamais le code brut, jamais une phrase inventee.
 library;
 
 import '../../../core/gestion_eleves/modeles_personnes.dart';

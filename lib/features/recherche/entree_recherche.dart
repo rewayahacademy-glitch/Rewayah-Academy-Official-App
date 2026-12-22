@@ -24,8 +24,7 @@ EspaceRecherche espacePourRoleGroupe(RoleEspaceGroupe role) => switch (role) {
 
 /// L'entree contextuelle « Rechercher dans les supports » d'un module (Espace
 /// Classe) : ouvre la **meme** surface `/recherche`, bornee au domaine des
-/// supports (spec RECH-03 §4.1, §6.1 point 4). Ce n'est pas une seconde
-/// recherche.
+/// supports. Ce n'est pas une seconde recherche.
 ///
 /// **Rendu seulement si le domaine est servi** : tant qu'aucun moteur de
 /// supports n'est raccorde (production), l'entree n'existe pas, plutot qu'un
@@ -83,9 +82,9 @@ final rechercheServieProvider = FutureProvider.autoDispose
 /// La cle de la loupe d'en-tete des coques, pour les tests.
 const Key cleLoupeRecherche = ValueKey<String>('recherche-loupe');
 
-/// La loupe d'en-tete d'une coque (RECH-D5, spec RECH-03 §4.1) : **une seule
-/// entree par coque**, qui ouvre la meme surface `/recherche`. La coque ne la
-/// pose que si [rechercheServieProvider] le dit pour son espace.
+/// La loupe d'en-tete d'une coque : **une seule entree par coque**, qui ouvre
+/// la meme surface `/recherche`. La coque ne la pose que si
+/// [rechercheServieProvider] le dit pour son espace.
 class LoupeRecherche extends StatelessWidget {
   /// Cree la loupe.
   const LoupeRecherche({super.key});
@@ -100,9 +99,8 @@ class LoupeRecherche extends StatelessWidget {
   );
 }
 
-/// Le raccourci clavier Ctrl + K (Cmd + K sur Mac) vers la recherche (RECH-D5,
-/// spec RECH-03 §4.1) : la **meme** route `/recherche` que la loupe, jamais
-/// une seconde surface.
+/// Le raccourci clavier Ctrl + K (Cmd + K sur Mac) vers la recherche : la
+/// **meme** route `/recherche` que la loupe, jamais une seconde surface.
 ///
 /// Pose par la coque, seulement quand un domaine est servi ([actif]) : sans
 /// domaine, la touche ne fait rien. Il ne repart pas depuis la recherche

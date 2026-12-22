@@ -1,9 +1,9 @@
-// SALLE-1C (E03, reprise du 10/12/2026) : les noms d'appareils que l'on lit.
+// Les noms d'appareils que l'on lit.
 //
 // Le navigateur et le systeme donnent des noms techniques (« camera2 1, facing
 // front », « Speakerphone », « Default - Microphone (Realtek) (0bda:0129) »).
-// Une personne ne choisit pas entre « camera 1 » et « camera 2 » : elle lit
-// « Camera avant », « Camera arriere », « Haut-parleur », « Ecouteur ». Ce
+// Une personne ne choisit pas entre « camera 1 » et « camera 2 » : elle lit «
+// Camera avant », « Camera arriere », « Haut-parleur », « Ecouteur ». Ce
 // fichier ne parle jamais a un appareil : il traduit un libelle deja lu.
 import '../../core/i18n/strings.g.dart';
 import 'essai_materiel.dart';
@@ -30,10 +30,10 @@ String nettoyerLibelleAppareil(String libelle) {
   return net.trim();
 }
 
-/// SALLE-1E (8) : vrai quand le libelle est celui d'une SORTIE (haut-parleur,
-/// ecouteur de telephone) : ce n'est pas un micro, il n'a pas sa place dans
-/// « Changer de micro ». Le choix de la sortie son est un autre reglage du
-/// systeme (non branche ici).
+/// Vrai quand le libelle est celui d'une SORTIE (haut-parleur, ecouteur de
+/// telephone) : ce n'est pas un micro, il n'a pas sa place dans « Changer de
+/// micro ». Le choix de la sortie son est un autre reglage du systeme (non
+/// branche ici).
 bool estSortieAudio(String libelle) =>
     _contient(nettoyerLibelleAppareil(libelle), <String>[
       'speakerphone',

@@ -102,7 +102,7 @@ class FicheClasseAdminPage extends ConsumerWidget {
   /// « Fermer la classe », en dernier dans la fiche (CL-E3).
   static const Key cleFermer = ValueKey<String>('classe-fiche-fermer');
 
-  /// « Affecter un enseignant », sous la ligne de l'enseignant (CL-SANS-PROF).
+  /// « Affecter un enseignant », sous la ligne de l'enseignant.
   static const Key cleAffecter = ValueKey<String>('classe-fiche-affecter');
 
   @override
@@ -123,8 +123,8 @@ class FicheClasseAdminPage extends ConsumerWidget {
         : classeListeDeLigne(lu.classe, capacites);
     final bool gerer =
         lu?.droits.gerer ?? capacites.a(CapaciteDirection.classesGerer);
-    // PLAN-DE-CLASSE A : le libelle du geste suit ce que le serveur dit de la
-    // classe (donner une etape, ou changer celle qu'elle a).
+    // Le libelle du geste suit ce que le serveur dit de la classe (donner une
+    // etape, ou changer celle qu'elle a).
     final AsyncValue<EtapeClasse?> etape = ref.watch(
       etapeClasseProvider(groupeId),
     );
@@ -183,8 +183,8 @@ class FicheClasseAdminPage extends ConsumerWidget {
             groupeId: c.groupe.id,
             nomClasse: c.nom,
           ),
-          // CL-SANS-PROF : la classe qui attend son enseignant le recoit ;
-          // CL-E3 : celle qui en a un en change (meme geste, meme feuille).
+          // La classe qui attend son enseignant le recoit ; CL-E3 : celle qui
+          // en a un en change (meme geste, meme feuille).
           onAffecter: c.groupe.actif && gerer
               ? () => ouvrirAffecterEnseignant(
                   context,
@@ -241,9 +241,9 @@ class _CorpsFiche extends ConsumerWidget {
 
   final ClasseListee classe;
 
-  /// CL-SANS-PROF : « Affecter un enseignant » quand la classe attend le
-  /// sien ; CL-E3 : « Changer d'enseignant » quand elle en a un. Rendu
-  /// seulement quand le geste est ouvert a la personne (`classes.gerer`).
+  /// « Affecter un enseignant » quand la classe attend le sien ; CL-E3 : «
+  /// Changer d'enseignant » quand elle en a un. Rendu seulement quand le geste
+  /// est ouvert a la personne (`classes.gerer`).
   final VoidCallback? onAffecter;
 
   /// CL-E3 : « Regler la classe » (`classes.gerer`).
@@ -259,7 +259,7 @@ class _CorpsFiche extends ConsumerWidget {
   final VoidCallback onAjouterCreneau;
   final VoidCallback onObservation;
 
-  /// PLAN-DE-CLASSE A : donner (ou changer) l'etape de la classe.
+  /// Donner (ou changer) l'etape de la classe.
   final VoidCallback onDonnerEtape;
 
   GroupeAdmin get groupe => classe.groupe;
@@ -283,7 +283,6 @@ class _CorpsFiche extends ConsumerWidget {
           valeur: classe.enseignant ?? t.admin.groupes.liste.sansEnseignant,
         ),
         if (onAffecter case final VoidCallback affecter) ...<Widget>[
-          // DESIGN-GOV §4 bis : de l'objet au geste qui agit dessus, 16.
           Ecart.vLg,
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -312,7 +311,7 @@ class _CorpsFiche extends ConsumerWidget {
           ),
         ),
         Ecart.vMd,
-        // COURS-INDIVIDUEL : le prix, a cote de l'horaire dont il depend.
+        // Le prix, a cote de l'horaire dont il depend.
         if (groupe.seuilMax == 1)
           PrixCoursIndividuel(
             classeId: groupe.id,
@@ -327,7 +326,7 @@ class _CorpsFiche extends ConsumerWidget {
           chiffres: true,
         ),
         Ecart.vMd,
-        // PLAN-DE-CLASSE A : l'etape du programme de la classe, lue du serveur.
+        // L'etape du programme de la classe, lue du serveur.
         LigneEtapeClasse(groupeId: groupe.id),
         Ecart.vXxl,
         // CL-E3 : seances a reprogrammer, prochaines seances, journal.
@@ -341,7 +340,7 @@ class _CorpsFiche extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
               MenuActions(
-                // LISTES-1 : le menu d'une ligne ou d'un panneau, « ... ».
+                // Le menu d'une ligne ou d'un panneau, « ... ».
                 points: true,
                 objet: classe.nom,
                 actions: <EntreeAction>[
@@ -403,11 +402,10 @@ class _CorpsFiche extends ConsumerWidget {
   }
 }
 
-/// ECHELLE-ADM-FUSION-1 : les actions de fusion (R9), de transfert (R10) et
-/// l'historique d'une classe. Une action n'est rendue que si le serveur dit
-/// que la personne connectee peut la faire (`peutFusionner`,
-/// `peutTransferer`), jamais selon un role ; l'historique suit l'une ou
-/// l'autre.
+/// Les actions de fusion (R9), de transfert (R10) et l'historique d'une classe.
+/// Une action n'est rendue que si le serveur dit que la personne connectee peut
+/// la faire (`peutFusionner`, `peutTransferer`), jamais selon un role ;
+/// l'historique suit l'une ou l'autre.
 List<EntreeAction> _actionsFusion(BuildContext context, ClasseListee c) =>
     <EntreeAction>[
       if (c.peutFusionner)
@@ -456,8 +454,8 @@ String _nomType(TypePublicGroupe type) => switch (type) {
 };
 
 /// « Mercredi 19:00 · Heure de La Mecque : 21:00 » : l'heure de la personne,
-/// puis celle de La Mecque (B1, 13/11/2026). Sans lecture du fuseau du creneau,
-/// son heure avec la ville de son fuseau.
+/// puis celle de La Mecque. Sans lecture du fuseau du creneau, son heure avec
+/// la ville de son fuseau.
 String _creneau(GroupeAdmin groupe, Map<String, FuseauVu?> fuseaux) =>
     libelleCreneauLu(fuseaux, (
       jour: groupe.creneau.jour.clamp(1, 7),
@@ -465,12 +463,11 @@ String _creneau(GroupeAdmin groupe, Map<String, FuseauVu?> fuseaux) =>
       fuseau: groupe.creneau.fuseau,
     ), minute: groupe.creneau.minute);
 
-/// La phrase d'un echec venu du serveur (C1, UX-019) : jamais le texte brut
-/// de l'exception, ni un code (`P0001`), ni le mot interne « groupe ».
+/// La phrase d'un echec venu du serveur : jamais le texte brut de l'exception,
+/// ni un code (`P0001`), ni le mot interne « groupe ».
 String _message(Object erreur) => phraseEchecServeurClasse(erreur);
 
-/// La feuille « Nouvelle classe » (CL-E2 : la page Classes l'ouvre ; la
-/// feuille reste ici jusqu'au lot CL-E3).
+/// La feuille « Nouvelle classe ».
 void ouvrirCreationClasse(BuildContext context, WidgetRef ref) =>
     _ouvrirCreation(context, ref);
 
@@ -498,8 +495,8 @@ List<EntreeAction> _entreesGestes(
   ClasseListee c, {
   required bool gerer,
 }) => <EntreeAction>[
-  // CL-SANS-PROF : la classe qui attend son enseignant le recoit ici ;
-  // CL-E3 : celle qui en a un en change.
+  // La classe qui attend son enseignant le recoit ici ; CL-E3 : celle qui en a
+  // un en change.
   if (gerer && c.groupe.actif)
     EntreeAction(
       libelle: c.sansEnseignant
@@ -664,10 +661,10 @@ int _seuilParDefaut(TypePublicGroupe type) => switch (type) {
 /// Les seuils proposes : tout le domaine SQL `seuil_max between 1 and 6`.
 const List<int> _seuilsProposes = <int>[1, 2, 3, 4, 5, 6];
 
-/// Le formulaire de creation d'une classe (CLASSE-FORM-1).
+/// Le formulaire de creation d'une classe.
 ///
-/// Semi-automatique (K-57) : le public et le genre se choisissent, la liste
-/// des enseignants se classe d'elle-meme (le plus adapte en premier, D5), le
+/// Semi-automatique (K-57) : le public et le genre se choisissent, la liste des
+/// enseignants se classe d'elle-meme (le plus adapte en premier, D5), le
 /// creneau se choisit dans les creneaux libres de l'enseignant ou dans une
 /// grille 6 h - 21 h (D6), le seuil est prerempli selon le public (D7) et le
 /// nom se deduit du reste (D8), seul champ qui se tape. Le bouton ne se grise
@@ -686,51 +683,48 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
   GenreClasse? _genre;
   String? _enseignantId;
 
-  /// CL-SANS-PROF (directeur, 01/12/2026) : « Sans enseignant pour
-  /// l'instant », choisi par la direction. Ne compte que si l'adaptateur
-  /// l'accepte ([_sans]).
+  /// « Sans enseignant pour l'instant », choisi par la direction. Ne compte que
+  /// si l'adaptateur l'accepte ([_sans]).
   bool _sansEnseignant = false;
   int? _jour;
 
-  /// L'heure du premier creneau, en minutes depuis minuit, au quart d'heure
-  /// (HORAIRES-MINUTES, directeur, 01/12/2026 : « choisir 21h 30 ») : 1110
-  /// pour 18:30.
+  /// L'heure du premier creneau, en minutes depuis minuit, au quart d'heure :
+  /// 1110 pour 18:30.
   int? _minutes;
 
-  /// La duree du premier creneau, en minutes ; nulle pour celle de la classe
-  /// (30/10/2026).
+  /// La duree du premier creneau, en minutes ; nulle pour celle de la classe.
   int? _duree;
 
-  /// D2 (29/10/2026) : les creneaux suivants de la semaine. C1 (UX-003,
-  /// 02/11/2026) : la feuille s'ouvre sur un seul creneau ; « Ajouter un
-  /// creneau » en pose d'autres, aucune ligne vide n'est imposee.
+  /// Les creneaux suivants de la semaine. La feuille s'ouvre sur un seul
+  /// creneau ; « Ajouter un creneau » en pose d'autres, aucune ligne vide n'est
+  /// imposee.
   final List<({int? jour, int? minutes, int? duree})> _autres =
       <({int? jour, int? minutes, int? duree})>[];
   late int? _seuil = _seuilParDefaut(_type);
   bool _seuilChoisi = false;
 
-  /// COURS-INDIVIDUEL (22/12/2026) : les valeurs de depart quand la direction
-  /// a choisi un cours individuel, et le prix retenu ; nul pour une classe.
+  /// Les valeurs de depart quand la direction a choisi un cours individuel, et
+  /// le prix retenu ; nul pour une classe.
   DepartCoursIndividuel? _individuel;
   Montant? _prix;
   bool _envoi = false;
 
-  /// Le fuseau dans lequel les heures de la feuille sont saisies, et les fuseaux
-  /// lus des classes (HORLOGE-ET-LIEU, B1) : pour comparer une heure saisie a
-  /// l'horaire d'une classe enregistre dans un autre fuseau.
+  /// Le fuseau dans lequel les heures de la feuille sont saisies, et les
+  /// fuseaux lus des classes : pour comparer une heure saisie a l'horaire d'une
+  /// classe enregistre dans un autre fuseau.
   String _fuseauSaisie = fuseauAcademieDefaut;
   Map<String, FuseauVu?> _fuseauxLus = const <String, FuseauVu?>{};
 
   String? _erreur;
 
-  /// FN-113 : le dernier refus est le maximum de Classes de l'enseignant ;
-  /// la feuille propose alors d'ouvrir les Regles.
+  /// Le dernier refus est le maximum de Classes de l'enseignant ; la feuille
+  /// propose alors d'ouvrir les Regles.
   bool _plafondClasses = false;
 
   /// Applique un choix et efface le message.
   ///
-  /// NOMS-CLASSES (08/11/2026) : la direction ne saisit plus le nom ; le
-  /// serveur le choisit dans la banque des noms (decision du 25/10/2026).
+  /// La direction ne saisit plus le nom ; le serveur le choisit dans la banque
+  /// des noms.
   void _maj(VoidCallback changement) {
     setState(() {
       changement();
@@ -769,7 +763,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
     PortCreationClasse creation,
     EnseignantPropose? enseignant,
   ) {
-    // C1 (UX-030) : la ville en clair, jamais l'identifiant IANA.
+    // La ville en clair, jamais l'identifiant IANA.
     final c1 = t.admin.groupes.c1;
     if (!creation.retientFuseau) {
       return (
@@ -783,9 +777,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       );
     }
     final String? propre = enseignant?.fuseauIana;
-    // HORLOGE-ET-LIEU (12/11/2026, H1) : sans fuseau connu pour l'enseignant,
-    // les heures se lisent a l'heure de l'academie (La Mecque), jamais a une
-    // heure de Paris inventee.
+    // Sans fuseau connu pour l'enseignant, les heures se lisent a l'heure de
+    // l'academie (La Mecque), jamais a une heure de Paris inventee.
     return propre == null
         ? (
             fuseau: horlogeAcademie?.fuseau ?? fuseauAcademieDefaut,
@@ -827,13 +820,13 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
     for (final ({int? jour, int? minutes, int? duree}) c in _autres) {
       if (!vus.add((c.jour, c.minutes))) return f.creneauEnDouble;
     }
-    // CL-SANS-PROF : sans enseignant, rien a verifier de son cote.
+    // Sans enseignant, rien a verifier de son cote.
     if (sans) return _seuil == null ? f.manqueSeuil : null;
     if (choisi == null) return f.manqueListeEnseignants;
     if (!choisi.choisissable) {
       final String? classe = _classePrise(choisi);
       if (classe != null) {
-        // C1 (UX-020) : la classe qui occupe deja ce creneau, nommee.
+        // La classe qui occupe deja ce creneau, nommee.
         return t.admin.groupes.c1.prisNommee(
           nom: choisi.enseignant.libelle,
           classe: classe,
@@ -852,10 +845,10 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
     return null;
   }
 
-  /// C1 (UX-020) : le nom de la classe active de [choisi] au creneau choisi,
-  /// lu dans la liste des classes deja chargee ; nul si l'enseignant n'est
-  /// pas « pris » a ce creneau ou si la liste ne la montre pas (rien n'est
-  /// invente, la phrase d'avant reste).
+  /// Le nom de la classe active de [choisi] au creneau choisi, lu dans la liste
+  /// des classes deja chargee ; nul si l'enseignant n'est pas « pris » a ce
+  /// creneau ou si la liste ne la montre pas (rien n'est invente, la phrase
+  /// d'avant reste).
   String? _classePrise(EnseignantClasse choisi) {
     if (!choisi.pris ||
         choisi.genreInconnu ||
@@ -900,7 +893,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
   }
 
   /// Vrai quand la classe part sans enseignant : choisi par la direction, et
-  /// accepte par l'adaptateur (CL-SANS-PROF).
+  /// accepte par l'adaptateur.
   bool get _sans =>
       _sansEnseignant &&
       ref.read(portCreationClasseProvider).accepteSansEnseignant;
@@ -959,8 +952,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
               teacherId: enseignantId,
               type: _type,
               genre: genre,
-              // NOMS-CLASSES : vide, le serveur nomme la classe (banque des
-              // noms, migration 20261121100000).
+              // Vide, le serveur nomme la classe (banque des noms, migration
+              // 20261121100000).
               libelle: '',
               creneau: creneaux.first,
               seuilMax: seuil,
@@ -974,8 +967,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         Navigator.of(context).pop();
       }
     } on CreationClasseRefusee catch (refus) {
-      // CAND-Q15 : le serveur a refuse l'enseignant ou le creneau. Une phrase
-      // par motif, jamais le texte SQL ; la feuille garde les choix.
+      // Le serveur a refuse l'enseignant ou le creneau. Une phrase par motif,
+      // jamais le texte SQL ; la feuille garde les choix.
       if (mounted) {
         setState(() {
           _erreur = phraseRefusCreationClasse(
@@ -1009,8 +1002,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
     final DepartCoursIndividuel? depart = ref
         .watch(departCoursIndividuelProvider)
         .value;
-    // C1 (UX-020) : la liste des classes, pour nommer celle qui occupe deja
-    // le creneau de l'enseignant choisi.
+    // La liste des classes, pour nommer celle qui occupe deja le creneau de
+    // l'enseignant choisi.
     ref.watch(groupesProvider);
     final AsyncValue<List<EnseignantPropose>> source = ref.watch(
       enseignantsPourClasseProvider(_type),
@@ -1042,8 +1035,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
             ),
           )
         : const AsyncLoading<List<EnseignantClasse>>();
-    // CL-SANS-PROF : sans enseignant, aucun n'est choisi (ni creneaux libres,
-    // ni fuseau de l'enseignant : celui de l'academie).
+    // Sans enseignant, aucun n'est choisi (ni creneaux libres, ni fuseau de
+    // l'enseignant : celui de l'academie).
     final bool sans = _sansEnseignant && creation.accepteSansEnseignant;
     final EnseignantClasse? choisi = sans
         ? null
@@ -1101,8 +1094,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         ),
         Ecart.vXxl,
 
-        // COURS-INDIVIDUEL : le format d'abord, il decide des places, de la
-        // duree et du prix. Absent quand le serveur ne sert que des classes.
+        // Le format d'abord, il decide des places, de la duree et du prix.
+        // Absent quand le serveur ne sert que des classes.
         if (depart != null) ...<Widget>[
           TitreChamp(
             individuel.formatTitre,
@@ -1176,8 +1169,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         ChoiceCardGroup(
           autoriserSaisieLibre: false,
           options: <OptionChoix>[
-            // D1 (29/10/2026) : une classe nouvelle a un genre, ou elle est
-            // rendue mixte explicitement ; jamais « non determine ».
+            // Une classe nouvelle a un genre, ou elle est rendue mixte
+            // explicitement ; jamais « non determine ».
             for (final GenreClasse g in GenreClasse.values)
               if (g != GenreClasse.indetermine)
                 OptionChoix(
@@ -1204,9 +1197,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         ] else
           Ecart.vXs,
 
-        // 3. Enseignant : avec lui, ou sans enseignant pour l'instant
-        // (CL-SANS-PROF, directeur, 01/12/2026), puis choisi dans une liste
-        // classee (D2, D4, D5).
+        // 3. Enseignant : avec lui, ou sans enseignant pour l'instant, puis
+        // choisi dans une liste classee (D2, D4, D5).
         if (creation.accepteSansEnseignant) ...<Widget>[
           TitreChamp(
             f.titreEnseignantChoix,
@@ -1293,9 +1285,9 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         Ecart.vLg,
         TexteSansCoupure(f.heure, style: textes.labelLarge),
         Ecart.vSm,
-        // HORAIRES-MINUTES (04/12/2026) : le meme champ que les offres et les
-        // demandes, au quart d'heure (18:30), a la place du menu des heures
-        // pleines ; meme place, meme cle.
+        // Le meme champ que les offres et les demandes, au quart d'heure
+        // (18:30), a la place du menu des heures pleines ; meme place, meme
+        // cle.
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: ConstrainedBox(
@@ -1326,10 +1318,10 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         ),
         Ecart.vSm,
         TexteSansCoupure(fuseau.phrase, style: textes.bodySmall),
-        // H3 : a quelle heure de La Mecque le creneau sera enregistre, et ce que
+        // A quelle heure de La Mecque le creneau sera enregistre, et ce que
         // devient l'heure de l'enseignant au prochain changement d'heure.
-        // HORAIRES-MINUTES : `apercu_creneau_academie` ne lit que l'heure
-        // pleine ; a 18:30, aucune phrase plutot qu'une heure fausse.
+        // `apercu_creneau_academie` ne lit que l'heure pleine ; a 18:30, aucune
+        // phrase plutot qu'une heure fausse.
         if (jour != null &&
             heure != null &&
             minutes! % 60 == 0 &&
@@ -1342,10 +1334,10 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
             ),
         Ecart.vXl,
 
-        // 4 bis. Les autres creneaux de la semaine (D2, 29/10/2026).
+        // 4 bis. Les autres creneaux de la semaine.
         TitreChamp(f.autresCreneauxTitre, style: textes.titleMedium),
         Ecart.vXs,
-        // C1 (UX-003) : la phrase suit la feuille a un seul creneau.
+        // La phrase suit la feuille a un seul creneau.
         TexteSansCoupure(switch (_individuel) {
           final DepartCoursIndividuel d => individuel.creneauxContexte(
             n: d.seancesParSemaine,
@@ -1445,8 +1437,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         ],
         Ecart.vXl,
 
-        // 6. Nom : choisi par le serveur (NOMS-CLASSES, decision du
-        // 25/10/2026) ; la direction le change ensuite (« Changer le nom »).
+        // 6. Nom : choisi par le serveur ; la direction le change ensuite («
+        // Changer le nom »).
         TexteSansCoupure(
           f.nomAutomatique,
           key: const ValueKey<String>('classe-nom-automatique'),
@@ -1455,7 +1447,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         if (_erreur case final String erreur) ...<Widget>[
           Ecart.vMd,
           MessageAlerte(erreur),
-          // FN-113 : le maximum de Classes se releve dans les Regles.
+          // Le maximum de Classes se releve dans les Regles.
           if (_plafondClasses) ...<Widget>[
             Ecart.vSm,
             LienFleche(
@@ -1486,8 +1478,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       ],
     );
 
-    // C1 (UX-031) : Echap, le voile ou le retour ne perdent jamais une
-    // saisie sans le demander.
+    // Echap, le voile ou le retour ne perdent jamais une saisie sans le
+    // demander.
     return PopScope(
       canPop: !_saisie || _fermeture,
       onPopInvokedWithResult: (bool fait, Object? _) {
@@ -1497,8 +1489,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
     );
   }
 
-  /// C1 (UX-031) : vrai des que la feuille porte un choix de la personne ;
-  /// la fermer demande alors une confirmation.
+  /// Vrai des que la feuille porte un choix de la personne ; la fermer demande
+  /// alors une confirmation.
   bool get _saisie =>
       _type != TypePublicGroupe.enfant ||
       _genre != null ||
@@ -1606,21 +1598,21 @@ class _FeuilleDetail extends ConsumerWidget {
     final AsyncValue<List<MembreGroupe>> membres = ref.watch(
       membresGroupeProvider(groupe.id),
     );
-    // WHATSAPP-LISTES : la famille de chaque membre, numero lu au toucher.
+    // La famille de chaque membre, numero lu au toucher.
     final bool whatsapp = whatsappDansLesListes(ref);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // PED-APRES-1 (ADM-PED-APR-02) : le partage des comptes rendus, au
-        // meme endroit sur bureau (inspecteur) et sur telephone (feuille).
+        // Le partage des comptes rendus, au meme endroit sur bureau
+        // (inspecteur) et sur telephone (feuille).
         GroupePartageClasse(classeId: groupe.id, nomClasse: groupe.libelle),
         Ecart.vMd,
-        // ADM-CAHIER-LECTURE : les cahiers de la classe, en lecture seule.
+        // Les cahiers de la classe, en lecture seule.
         LienCahiersClasse(classeId: groupe.id),
         Ecart.vXl,
-        // PRIERE-1 : ce que les creneaux de la classe croisent des prieres de
+        // Ce que les creneaux de la classe croisent des prieres de
         // l'enseignant, sur 12 mois (lecture seule, un avertissement).
         BlocPriereClasse(classeId: groupe.id),
         Ecart.vXxl,
@@ -1640,7 +1632,7 @@ class _FeuilleDetail extends ConsumerWidget {
                           contentPadding: EdgeInsets.zero,
                           title: Text(membre.libelle),
                           trailing: MenuActions(
-                            // LISTES-1 : le menu d'une ligne ou d'un panneau, « ... ».
+                            // Le menu d'une ligne ou d'un panneau, « ... ».
                             points: true,
                             objet: membre.libelle,
                             actions: <EntreeAction>[
@@ -1654,9 +1646,8 @@ class _FeuilleDetail extends ConsumerWidget {
                                   groupeId: groupe.id,
                                 ),
                               ),
-                              // POINT-DE-SEANCE : l'historique des seances
-                              // de l'eleve, le meme bloc que chez
-                              // l'enseignant et le tuteur.
+                              // L'historique des seances de l'eleve, le meme
+                              // bloc que chez l'enseignant et le tuteur.
                               EntreeAction(
                                 libelle: t.historiqueSeances.titre,
                                 onChoix: () => AppBottomSheet.ouvrir<void>(
@@ -1695,8 +1686,8 @@ class _FeuilleDetail extends ConsumerWidget {
           ),
           _ => const Skeleton.liste(lignes: 3),
         },
-        // CORRIGER-SOURATE-DIRECTION : les sourates validees par erreur, que
-        // la direction retire sans limite de temps (le serveur en decide).
+        // Les sourates validees par erreur, que la direction retire sans limite
+        // de temps (le serveur en decide).
         Ecart.vXxl,
         SouratesRetirablesClasse(
           groupeId: groupe.id,
@@ -1725,7 +1716,7 @@ class _FeuilleAjout extends StatefulWidget {
 class _FeuilleAjoutEtat extends State<_FeuilleAjout> {
   final TextEditingController _motif = TextEditingController();
 
-  /// L'eleve choisi dans la liste (FORM-L2) : plus d'identifiant tape.
+  /// L'eleve choisi dans la liste : plus d'identifiant tape.
   String? _eleveId;
   bool _envoi = false;
   String? _erreur;
@@ -1784,8 +1775,8 @@ class _FeuilleAjoutEtat extends State<_FeuilleAjout> {
         children: <Widget>[
           SelecteurPersonne(
             sorte: SortePersonne.eleve,
-            // D5 : les eleves, et l'adulte titulaire si la classe est adulte
-            // et de son genre.
+            // Les eleves, et l'adulte titulaire si la classe est adulte et de
+            // son genre.
             personnes: ref.watch(
               elevesProposablesClasseProvider(widget.groupe.id),
             ),
@@ -1845,7 +1836,7 @@ class _FeuilleMotif extends StatefulWidget {
     required this.onSucces,
   });
 
-  /// Les motifs proposes en puces (FORM-L1), « Autre » en dernier.
+  /// Les motifs proposes en puces, « Autre » en dernier.
   final List<String> motifs;
   final String libelleEnvoyer;
   final Future<void> Function(String motif) onEnvoyer;
@@ -1876,9 +1867,8 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
     // Bouton jamais grise (K-56) : sans motif, on dit ce qui manque.
     if (_motif.text.trim().isEmpty) {
       setState(() => _motifManquant = true);
-      // Le focus va sur la liste des motifs (constat du 01/11/2026 : le
-      // message passait inapercu et la boite etait refermee). Aucun motif
-      // n'est choisi a la place de la personne.
+      // Le focus va sur la liste des motifs. Aucun motif n'est choisi a la
+      // place de la personne.
       _cleMotifs.currentState?.focaliser();
       return;
     }
@@ -1919,7 +1909,7 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
         // Motif manquant : la liste des motifs est entouree d'un filet
         // d'alerte, en plus du message et du focus. L'anneau de focus ne se
         // peint qu'au clavier ; apres un clic, c'est ce filet qui montre ou
-        // agir (pilote, 01/11/2026).
+        // agir.
         DecoratedBox(
           key: const ValueKey<String>('feuille-motif-cadre'),
           decoration: BoxDecoration(
@@ -1957,9 +1947,8 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
   }
 }
 
-/// Un creneau de plus dans la creation d'une classe : le jour en puces,
-/// l'heure et la duree en menus, et « Retirer ce creneau » (D2, 29/10/2026 ;
-/// duree, 30/10/2026).
+/// Un creneau de plus dans la creation d'une classe : le jour en puces, l'heure
+/// et la duree en menus, et « Retirer ce creneau ».
 class _LigneAutreCreneau extends StatelessWidget {
   const _LigneAutreCreneau({
     required this.numero,
@@ -1976,7 +1965,7 @@ class _LigneAutreCreneau extends StatelessWidget {
   final int numero;
   final int? jour;
 
-  /// L'heure en minutes depuis minuit, au quart d'heure (HORAIRES-MINUTES).
+  /// L'heure en minutes depuis minuit, au quart d'heure.
   final int? minutes;
   final int? duree;
   final ValueChanged<int> onJour;

@@ -2,13 +2,13 @@ import 'package:flutter/foundation.dart';
 
 import 'modeles_recherche.dart';
 
-/// Ou en est la recherche : une phase, un texte (spec RECH-03 §5).
+/// Ou en est la recherche : une phase, un texte.
 ///
 /// L'ecran rend **une phase, un texte** : jamais un « aucun resultat » pour
 /// autre chose qu'un vide confirme (`ok` et aucun element, dans chaque domaine
 /// interroge).
 enum PhaseRecherche {
-  /// Champ vide : rien n'est interroge (§5 « Initial »).
+  /// Champ vide : rien n'est interroge.
   inactif,
 
   /// Du texte, mais trop court : « Saisissez au moins 3 caracteres. ».
@@ -168,7 +168,7 @@ class EtatRecherche {
   Iterable<EtatDomaine> get avecElements =>
       domaines.where((EtatDomaine d) => d.elements.isNotEmpty);
 
-  /// Les domaines en echec, a dire un par un (§5 « Domaine indisponible »).
+  /// Les domaines en echec, a dire un par un.
   Iterable<EtatDomaine> get enEchec => domaines.where(
     (EtatDomaine d) => d.avancement == AvancementDomaine.enEchec,
   );

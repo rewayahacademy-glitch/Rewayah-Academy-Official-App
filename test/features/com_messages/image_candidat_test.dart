@@ -1,11 +1,11 @@
-// IMAGE-CANDIDAT (directeur, 16/11/2026) : dans le dossier d'un candidat, la bulle
-// du candidat montrait « [image] » sans photo (le depot avait ete refuse, 403, et
-// aucune image ne s'etait rattachee au message).
-// 1. un message dont le texte n'est que « [image] » et qui ne porte aucune image
-//    n'est montre a personne ; avec son image, il se montre sans texte ;
+// Dans le dossier d'un candidat, la bulle du candidat montrait « [image] » sans
+// photo (le depot avait ete refuse, 403, et aucune image ne s'etait rattachee
+// au message).
+// 1. un message dont le texte n'est que « [image] » et qui ne porte aucune
+// image n'est montre a personne ; avec son image, il se montre sans texte ;
 // 2. un texte ecrit par une personne reste lisible, meme « Image » ;
 // 3. sans envoi d'image offert par la page (le serveur ferme l'ecriture), le
-//    bouton image n'est pas propose.
+// bouton image n'est pas propose.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

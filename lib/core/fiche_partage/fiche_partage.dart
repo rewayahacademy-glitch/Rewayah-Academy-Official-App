@@ -1,20 +1,17 @@
-// LOT 7 (plan maitre du 13/12/2026, inventaire 59 a 62) : la fiche d'un eleve
-// a imprimer (feuille A4) ou a partager (story 9:16).
+// La fiche d'un eleve a imprimer (feuille A4) ou a partager (story 9:16).
 //
 // **Aucune donnee sensible, par la forme.** Comme `CompteRenduFamille`, ce type
 // n'a aucun champ pour un nom de famille, un matricule, un telephone, un
 // courriel, un montant, une remise, une note interne ou un autre eleve : il ne
-// peut pas les transporter. Le prenom, l'age et l'horaire y figurent sur
-// decision du directeur (13/12/2026 : « Oui, on peut les montrer », plan maitre
-// §5 point 4). Le paiement n'y est qu'un mot (« Regle », « A regler », « En
-// retard ») et seulement sur la feuille A4 ; un acces offert n'y figure pas
-// (une exoneration ne se lit pas sur une feuille qui circule).
+// peut pas les transporter. Le paiement n'y est qu'un mot (« Regle », « A
+// regler », « En retard ») et seulement sur la feuille A4 ; un acces offert n'y
+// figure pas (une exoneration ne se lit pas sur une feuille qui circule).
 //
 // Tout vient de lectures serveur existantes : `fiche_eleve_direction` (prenom,
 // classe et horaire, presences, etape du programme, etat du paiement) et
-// `dossier_eleve` (la situation, l'annee de naissance). Rien n'est calcule
-// ici qui ne soit deja dans ces lectures, sauf l'age (annee en cours moins
-// annee de naissance).
+// `dossier_eleve` (la situation, l'annee de naissance). Rien n'est calcule ici
+// qui ne soit deja dans ces lectures, sauf l'age (annee en cours moins annee de
+// naissance).
 //
 // **Le mot de l'enseignant** (inventaire, ligne 60) n'a aucune source en
 // production : la projection familiale du partage pedagogique rend
@@ -188,10 +185,9 @@ class FichePartage {
   /// `true` fille, `false` garcon, `null` inconnu (tournure neutre).
   final bool? feminin;
 
-  /// L'identifiant du profil de l'eleve (directeur, 14/12 : sa photo dans
-  /// l'arc du logo). Jamais imprime : il ne sert qu'a lire la photo par
-  /// `photoPersonneProvider`, qui applique au serveur la regle de qui voit
-  /// quoi, et a donner a l'eleve sans photo sa couleur stable.
+  /// L'identifiant du profil de l'eleve. Jamais imprime : il ne sert qu'a lire
+  /// la photo par `photoPersonneProvider`, qui applique au serveur la regle de
+  /// qui voit quoi, et a donner a l'eleve sans photo sa couleur stable.
   final String? personneId;
 
   /// Pourquoi aucune fiche ne peut etre faite pour cet eleve, ou `null`.

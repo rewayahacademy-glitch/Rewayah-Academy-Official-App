@@ -1,8 +1,7 @@
-// LANGUES-3 (14/11/2026) : les textes juridiques et la politique de controle
-// du contrat en anglais, avec la mention « la version francaise fait foi ».
-// 390 clair et 1440 sombre.
+// Les textes juridiques et la politique de controle du contrat en anglais, avec
+// la mention « la version francaise fait foi ». 390 clair et 1440 sombre.
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

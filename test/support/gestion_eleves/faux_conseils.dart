@@ -62,7 +62,7 @@ class FauxConseils implements PortConseils {
     return _page;
   }
 
-  /// Les enseignants possibles d'un creneau (LOT 4).
+  /// Les enseignants possibles d'un creneau.
   EnseignantsDuCreneau enseignantsCreneau = const EnseignantsDuCreneau(
     lignes: <EnseignantPossible>[],
   );

@@ -108,9 +108,9 @@ class CarteVitrineVue extends ConsumerWidget {
     super.key,
   });
 
-  /// LIEN-NOS-ENSEIGNANTS : sur la carte **choisie**, la ligne « N enseignantes
-  /// disponibles » devient un lien discret vers « Nos enseignants » ; `null`
-  /// (la direction, une carte non choisie) : la ligne reste un texte.
+  /// Sur la carte **choisie**, la ligne « N enseignantes disponibles » devient
+  /// un lien discret vers « Nos enseignants » ; `null` (la direction, une carte
+  /// non choisie) : la ligne reste un texte.
   final VoidCallback? ouvrirEnseignants;
 
   /// La carte du serveur.
@@ -167,10 +167,9 @@ class CarteVitrineVue extends ConsumerWidget {
                   child: Icon(iconeMoment(heure).repos),
                 ),
               ),
-              // VT-DEMANDE-RANG (03/12/2026) : « Dernieres places » et
-              // « Choisie » ensemble debordaient de la carte au telephone
-              // (119 points a 320, texte x1) ; elles passent a la ligne,
-              // « Choisie » reste au bout de la ligne.
+              // « Dernieres places » et « Choisie » ensemble debordaient de la
+              // carte au telephone (119 points a 320, texte x1) ; elles passent
+              // a la ligne, « Choisie » reste au bout de la ligne.
               if (carte.dernieresPlaces || choisie) ...<Widget>[
                 Ecart.hSm,
                 Expanded(
@@ -230,11 +229,10 @@ class CarteVitrineVue extends ConsumerWidget {
             style: textes.titleMedium,
           ),
           Ecart.vMd,
-          // VT-DEMANDE-RANG (03/12/2026) : la ligne d'etat de la maquette
-          // (`carteV`) : l'etat, puis « Ce creneau ouvre plus vite » quand le
-          // serveur le dit (d'autres familles ont deja demande ce creneau ;
-          // jamais leur nombre, R11). Meme carte pour toute place, un badge
-          // de plus.
+          // La ligne d'etat de la maquette (`carteV`) : l'etat, puis « Ce
+          // creneau ouvre plus vite » quand le serveur le dit (d'autres
+          // familles ont deja demande ce creneau ; jamais leur nombre, R11).
+          // Meme carte pour toute place, un badge de plus.
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,

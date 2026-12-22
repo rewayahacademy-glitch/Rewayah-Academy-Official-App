@@ -4,10 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 
 /// Le role de la personne connectee dans son propre foyer, tel que le serveur
-/// le rend (`mon_role_foyer()`, migration 20261106700000 ; lot N2). Une
-/// capacite lue, jamais un role devine : le Foyer montre « Inviter un second
-/// adulte » au titulaire et « Demander la reprise du foyer » au second
-/// adulte.
+/// le rend. Une capacite lue, jamais un role devine : le Foyer montre « Inviter
+/// un second adulte » au titulaire et « Demander la reprise du foyer » au
+/// second adulte.
 enum RoleFoyer {
   /// Titulaire du foyer.
   titulaire,

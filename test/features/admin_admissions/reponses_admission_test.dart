@@ -1,12 +1,10 @@
-// ADMISSIONS-REPONSES (directeur, 22/11/2026) : la direction lit tout ce que
-// la famille a repondu, sans rien ouvrir d'autre.
+// La direction lit tout ce que la famille a repondu, sans rien ouvrir d'autre.
 //
 // Ce que le test prouve : le titulaire (nom, e-mail, date, reference) ; une
 // carte par apprenant avec age ou « Adulte », genre en mots (Garcon, Fille,
 // Homme, Femme), niveau, objectif, moments et langue en mots, titulaire oui ou
-// non ; une reponse absente dit « Non renseigne » ; aucun code brut a
-// l'ecran ; 320 et 1440 px, texte x1 et x2, clair et sombre, sans
-// debordement.
+// non ; une reponse absente dit « Non renseigne » ; aucun code brut a l'ecran ;
+// 320 et 1440 px, texte x1 et x2, clair et sombre, sans debordement.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admission/port_admissions_direction.dart';

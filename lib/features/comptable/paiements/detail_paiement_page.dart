@@ -93,7 +93,6 @@ class DetailPaiementPage extends ConsumerStatefulWidget {
   /// validation »).
   static const Key clePayer = ValueKey<String>('detail-payer');
 
-  /// La cle de l'encart permanent §31.
   static const Key cleEncart = ValueKey<String>('detail-encart-31');
 
   @override
@@ -101,7 +100,7 @@ class DetailPaiementPage extends ConsumerStatefulWidget {
 }
 
 class _DetailPaiementPageState extends ConsumerState<DetailPaiementPage> {
-  /// Le dernier signalement depose depuis cette page (§13.4).
+  /// Le dernier signalement depose depuis cette page.
   SignalementEcart? _signalement;
 
   Future<void> _signaler(ObligationPayable o) async {
@@ -112,8 +111,8 @@ class _DetailPaiementPageState extends ConsumerState<DetailPaiementPage> {
     }
   }
 
-  /// Ouvre la confirmation (CPT-PAY-2), puis relit le detail et le journal :
-  /// l'etat affiche est celui que rend la source apres l'envoi.
+  /// Ouvre la confirmation, puis relit le detail et le journal : l'etat affiche
+  /// est celui que rend la source apres l'envoi.
   Future<void> _payer(ObligationPayable o) async {
     final bool change = await ouvrirConfirmationPayout(
       context,
@@ -156,14 +155,14 @@ class _DetailPaiementPageState extends ConsumerState<DetailPaiementPage> {
           obligation: o,
           signalement: _signalement,
           horsLigne: horsLigne,
-          // PORTS-DIRECTION : sans serveur de paiement, aucun bouton « Payer »
-          // (il menait a « indisponible »).
+          // Sans serveur de paiement, aucun bouton « Payer » (il menait a «
+          // indisponible »).
           onPayer: ref.watch(payoutOuvertProvider) ? () => _payer(o) : null,
           onSignaler: o.permissions.permet(ActionFinance.signalerEcart)
               ? () => _signaler(o)
               : null,
-          // PORTS-COMPTABLE, point 6 : sans serveur des profils de paiement,
-          // ni « Relancer » ni lien vers le profil.
+          // Point 6 : sans serveur des profils de paiement, ni « Relancer » ni
+          // lien vers le profil.
           onVoirProfil:
               beneficiaire == null || !ref.watch(beneficiairesOuvertsProvider)
               ? null
@@ -208,7 +207,7 @@ class _Contenu extends StatelessWidget {
   });
 
   /// Relit le detail et le releve apres l'attribution ou l'annulation d'un
-  /// autre revenu (REVENUS-VERITE point 5).
+  /// autre revenu.
   final VoidCallback onAutresRevenus;
 
   final ObligationPayable obligation;
@@ -241,14 +240,12 @@ class _Contenu extends StatelessWidget {
         ),
         Ecart.vLg,
         _CarteLignes(obligation: o, onSignaler: onSignaler),
-        // REGLAGES-PAIE : la part des remplacements (P5 du guide), quand
-        // l'enseignant en a fait ce mois ou en a en report.
+        // La part des remplacements (P5 du guide), quand l'enseignant en a fait
+        // ce mois ou en a en report.
         if (o.remplacement case final PartRemplacement r) ...<Widget>[
           Ecart.vLg,
           _CarteRemplacement(part: r),
         ],
-        // REVENUS-VERITE point 5 : l'aide Internet, les primes et les
-        // missions du mois de cet enseignant, attribuees par la direction.
         if (o.beneficiaire.type == TypeBeneficiaire.enseignant)
           if (ObligationsPayablesSupabase.lireIdObligation(o.id) case (
             enseignant: final String ens,
@@ -279,9 +276,8 @@ class _Contenu extends StatelessWidget {
       children: <Widget>[
         _Identite(obligation: o),
         for (final Widget alerte in alertes) ...<Widget>[Ecart.vLg, alerte],
-        // CPT-VAL-1 : ou en est la demande de validation, rendue par la
-        // source (« Validation demandee », « Validee », « Refusee » et son
-        // motif).
+        // Ou en est la demande de validation, rendue par la source («
+        // Validation demandee », « Validee », « Refusee » et son motif).
         SuiviValidation(objetId: o.id),
         if (s != null) ...<Widget>[
           Ecart.vLg,
@@ -309,7 +305,7 @@ class _Contenu extends StatelessWidget {
   }
 }
 
-/// Les alertes rendues par la source, en phrases (§31 « alertes »).
+/// Les alertes rendues par la source, en phrases.
 List<Widget> _alertes(ObligationPayable o, VoidCallback? onVoirProfil) {
   final d = t.comptable.paiements.detail;
   final RaisonBlocage? raison = raisonSansPaiement(o);
@@ -332,8 +328,8 @@ List<Widget> _alertes(ObligationPayable o, VoidCallback? onVoirProfil) {
         titre: libelleRaisonBlocage(RaisonBlocage.validationRequise),
         message: d.alerteLieeOperateur,
       ),
-    // POINT-DE-SEANCE (P7 du guide) : le versement attend les points de fin
-    // de seance de l'enseignant ; le montant, lui, est calcule.
+    // Le versement attend les points de fin de seance de l'enseignant ; le
+    // montant, lui, est calcule.
     if (o.pointsManquants > 0)
       BandeauAttention(
         key: const ValueKey<String>('detail-attente-point'),
@@ -413,8 +409,8 @@ class _Identite extends StatelessWidget {
   }
 }
 
-/// Le total, en grand, masquable, et l'action principale de la page
-/// (CPT-PAY-2) : le montant exact ne s'affiche que dans la confirmation.
+/// Le total, en grand, masquable, et l'action principale de la page : le
+/// montant exact ne s'affiche que dans la confirmation.
 class _CarteTotal extends StatelessWidget {
   const _CarteTotal({required this.obligation, required this.action});
 
@@ -454,11 +450,10 @@ class _CarteTotal extends StatelessWidget {
   }
 }
 
-/// L'unique bouton plein de W03, decide par les permissions rendues
-/// (DR-19) : « Payer maintenant », « Demander validation » pour un paiement
-/// sensible, « Relancer » quand les infos manquent, sinon la raison rendue
-/// en phrase (« Traitement par un autre responsable requis », R-FIN-15).
-/// Hors ligne, aucun bouton d'envoi : une phrase.
+/// L'unique bouton plein de W03, decide par les permissions rendues : « Payer
+/// maintenant », « Demander validation » pour un paiement sensible, « Relancer
+/// » quand les infos manquent, sinon la raison rendue en phrase. Hors ligne,
+/// aucun bouton d'envoi : une phrase.
 class _ActionPrincipaleDetail extends StatelessWidget {
   const _ActionPrincipaleDetail({
     required this.obligation,
@@ -504,14 +499,14 @@ class _ActionPrincipaleDetail extends StatelessWidget {
           onPress: voirProfil,
         );
       case ActionLigne.voir:
-        // La raison est deja dite par l'alerte rendue en tete (R-FIN-15).
+        // La raison est deja dite par l'alerte rendue en tete.
         return const SizedBox.shrink();
     }
   }
 }
 
-/// Les lignes de calcul, chacune avec sa source (§13.3), puis le total et
-/// « Signaler un ecart ».
+/// Les lignes de calcul, chacune avec sa source, puis le total et « Signaler un
+/// ecart ».
 class _CarteLignes extends StatelessWidget {
   const _CarteLignes({required this.obligation, required this.onSignaler});
 
@@ -544,7 +539,7 @@ class _CarteLignes extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
-              // A texte agrandi, le total passe sous son libelle (§45).
+              // A texte agrandi, le total passe sous son libelle.
               child: Wrap(
                 spacing: AppSpacing.md,
                 runSpacing: AppSpacing.xs,
@@ -584,14 +579,14 @@ class _CarteLignes extends StatelessWidget {
   }
 }
 
-/// Une ligne de calcul : libelle, source, auteur et validation d'un
-/// ajustement (§23), montant masquable au bord de fin.
+/// Une ligne de calcul : libelle, source, auteur et validation d'un ajustement,
+/// montant masquable au bord de fin.
 class _LigneDeCalcul extends StatelessWidget {
   const _LigneDeCalcul({required this.ligne, this.enseignantId});
 
   final LigneCalcul ligne;
 
-  /// L'enseignant du releve (H13, PR 2) : retenir la paie d'une seance.
+  /// L'enseignant du releve : retenir la paie d'une seance.
   final String? enseignantId;
 
   @override
@@ -610,7 +605,7 @@ class _LigneDeCalcul extends StatelessWidget {
       signe: ligne.montant.mineur < 0,
     );
     // A texte agrandi, le montant passe sous le libelle : jamais un nombre
-    // coupe ni une ligne qui deborde a 320 (§45).
+    // coupe ni une ligne qui deborde a 320.
     final bool empile = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
     final Widget libelles = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -643,8 +638,8 @@ class _LigneDeCalcul extends StatelessWidget {
           Ecart.vXs,
           _Correction(correction: c),
         ],
-        // H13 (PR 2) : le signalement ou la contestation de cette seance, et
-        // « Retenir la paie de cette seance » tant que le serveur le permet.
+        // Le signalement ou la contestation de cette seance, et « Retenir la
+        // paie de cette seance » tant que le serveur le permet.
         if (enseignantId case final String id)
           ExamenLigneReleveVue(ligne: ligne, enseignantId: id),
       ],
@@ -668,9 +663,9 @@ class _LigneDeCalcul extends StatelessWidget {
   }
 }
 
-/// La correction de paie d'une seance (PAIE-SUITE, decembre 2026) : le
-/// motif ecrit par le serveur, puis l'ancien montant, le nouveau et l'ecart,
-/// masquables comme le reste du detail.
+/// La correction de paie d'une seance : le motif ecrit par le serveur, puis
+/// l'ancien montant, le nouveau et l'ecart, masquables comme le reste du
+/// detail.
 class _Correction extends StatelessWidget {
   const _Correction({required this.correction});
 
@@ -772,7 +767,6 @@ class _CarteRemplacement extends StatelessWidget {
   }
 }
 
-/// La methode de paiement masquee et l'encart permanent §31.
 class _CarteMethode extends StatelessWidget {
   const _CarteMethode({required this.obligation});
 
@@ -868,7 +862,7 @@ class _CarteInformations extends StatelessWidget {
   }
 }
 
-/// L'historique de l'obligation (§48), tel que la source le rend.
+/// L'historique de l'obligation, tel que la source le rend.
 class _CarteHistorique extends ConsumerWidget {
   const _CarteHistorique({required this.obligationId});
 

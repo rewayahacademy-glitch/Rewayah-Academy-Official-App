@@ -1,6 +1,4 @@
-// Defaut du 30/10/2026 : une Classe creee pendant son creneau (« Garcons,
-// vendredi 19 h ») n'apparaissait ni sur « Aujourd'hui » ni sur « Classes »,
-// faute de seance en base. Le cours du moment, lu sur l'horloge du serveur
+// Le cours du moment, lu sur l'horloge du serveur
 // (`cours_du_moment_mes_classes`), y entre sans seance ; « Rejoindre » passe
 // par le concierge, qui la cree.
 
@@ -25,8 +23,6 @@ import '../../support/demo/enseignant_demo.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
 
-/// Vendredi 30/10/2026, 19:25 a Paris (18:25 UTC) : le cours de 19:00 dure
-/// 90 minutes, la Classe est nee a 18:15 UTC.
 final DateTime _debut = DateTime.utc(2026, 10, 30, 18);
 final DateTime _maintenant = DateTime.utc(2026, 10, 30, 18, 25).toLocal();
 

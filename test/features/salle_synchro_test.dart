@@ -30,10 +30,10 @@ import '../support/harnais.dart';
 import '../support/transport_memoire.dart';
 import '../teaching_core/f/support/fabriques.dart' show accesSalle;
 
-// S1 (plan de nuit du pilote, 24/10/2026) : ce que l'enseignant ecrit sur la
-// page arrive chez l'eleve. Deux preuves : deux clients sur un transport en
-// memoire partage, puis la synchronisation de la salle au-dessus du moteur
-// LiveKit simule (le paquet publie par l'un est recu par l'autre).
+// Ce que l'enseignant ecrit sur la page arrive chez l'eleve. Deux preuves :
+// deux clients sur un transport en memoire partage, puis la synchronisation de
+// la salle au-dessus du moteur LiveKit simule (le paquet publie par l'un est
+// recu par l'autre).
 
 const String _seance = 's1';
 
@@ -249,8 +249,7 @@ void main() {
 
     enseignant.diffuserPointeur!(const Offset(0.3, 0.4));
     await pumpEventQueue();
-    // GESTES-POINTEUR : une position part sans retransmission, une seule
-    // fois.
+    // Une position part sans retransmission, une seule fois.
     expect(moteurEnseignant.donneesPubliees, hasLength(1));
     expect(moteurEnseignant.donneesPubliees.single.fiable, isFalse);
     relayer(moteurEnseignant.donneesPubliees.single);
@@ -735,8 +734,8 @@ void main() {
     expect(recus.map((TraitVectoriel t) => t.id), <String>['trait-reseau']);
   });
 
-  // FN-018 : une erreur d'un flux de la synchronisation ne passe plus en
-  // silence ; elle est signalee, avec le nom du flux.
+  // Une erreur d'un flux de la synchronisation ne passe plus en silence ; elle
+  // est signalee, avec le nom du flux.
   test('FN-018 : une erreur du flux des participants est signalee', () async {
     final List<(String, Object)> signales = <(String, Object)>[];
     final _MoteurEnErreur moteur = _MoteurEnErreur();
@@ -758,18 +757,13 @@ void main() {
   _synchroSession();
 }
 
-/// FN-018 : un moteur dont le flux des participants tombe en erreur.
+/// Un moteur dont le flux des participants tombe en erreur.
 class _MoteurEnErreur extends FauxMoteurSalle {
   @override
   Stream<List<ParticipantSalle>> get participants =>
       Stream<List<ParticipantSalle>>.error(StateError('flux coupe'));
 }
 
-// ---------------------------------------------------------------------------
-// SYNCHRO-SESSION (13/11/2026, `docs/current/salle/HARMONIE-2026-11-13.md`
-// section 7, journal D-045) : la synchronisation et la Dynamique chrono vivent
-// avec l'appel, tenues par le controleur de session, et non avec la page.
-// ---------------------------------------------------------------------------
 
 AccesSalle _accesSession({required bool enseignant}) => AccesSalle(
   urlServeur: 'wss://exemple.invalid',

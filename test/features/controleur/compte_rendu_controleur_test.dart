@@ -1,8 +1,7 @@
-// CT-4 : CTR-03 Compte rendu, depuis la VRAIE route de demonstration.
 // « Commencer le controle » -> « Quitter » -> compte rendu : faits replies,
-// trois cartes sans preselection, « Rien a signaler » puis « Envoyer le
-// compte rendu » -> resultat. « Plus tard » laisse un compte rendu « a
-// terminer » sur le Controle. Sans serveur, l'envoi echoue honnetement.
+// trois cartes sans preselection, « Rien a signaler » puis « Envoyer le compte
+// rendu » -> resultat. « Plus tard » laisse un compte rendu « a terminer » sur
+// le Controle. Sans serveur, l'envoi echoue honnetement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -384,8 +383,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CompteRenduControlePage), findsOneWidget);
 
-    // Ajouter une observation mene a CTR-03A (CT-5). Les cartes illustrees
-    // sont plus hautes : amener la carte a l'ecran avant de la toucher.
+    // Les cartes illustrees sont plus hautes : amener la carte a l'ecran avant
+    // de la toucher.
     await tester.ensureVisible(
       find.byKey(
         CompteRenduControlePage.cleChoix(ChoixCompteRendu.ajouterObservation),
@@ -501,8 +500,8 @@ void main() {
     });
   }
 
-  // CTRL-RETOUR-1 : l'observation (CTR-03A) part sur la visite de l'adresse
-  // (A), meme quand la mission courante est devenue B.
+  // L'observation part sur la visite de l'adresse (A), meme quand la mission
+  // courante est devenue B.
   testWidgets('Observation de A, mission courante B : rattachee a A', (
     WidgetTester tester,
   ) async {
@@ -603,8 +602,7 @@ void main() {
       mission: _missionB(),
       seance: 'seance-inconnue',
     );
-    // CTRL-MSG-1 (K-59) : la vraie cause, jamais « annulee ou confiee a un
-    // autre controleur ».
+    // La vraie cause, jamais « annulee ou confiee a un autre controleur ».
     final String message = t.controleur.compteRendu.visiteInconnue;
     expect(find.text(message), findsOneWidget);
     expect(find.text(t.controleur.controle.indisponible), findsNothing);
@@ -612,8 +610,8 @@ void main() {
     expect(find.textContaining('autre contrôleur'), findsNothing);
     final String aide = t.controleur.compteRendu.visiteInconnueAide;
     expect(find.text(aide), findsOneWidget);
-    // CTRL-MSG-2 (m1) : ce que l'ecran ne peut pas confirmer, sans affirmer
-    // d'abord que la visite « reste transmise ».
+    // Ce que l'ecran ne peut pas confirmer, sans affirmer d'abord que la visite
+    // « reste transmise ».
     expect(aide, contains('ne peut pas le confirmer'));
     expect(aide, isNot(contains('reste transmise')));
     expect(port.transmises, isEmpty);

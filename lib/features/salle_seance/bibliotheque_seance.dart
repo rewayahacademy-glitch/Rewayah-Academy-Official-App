@@ -36,12 +36,12 @@ import '../../core/widgets/lien_fleche.dart';
 import '../tc_catalogue/libelles_bibliotheque.dart';
 import '../tc_catalogue/surface_bibliotheque.dart';
 
-/// TB-8 : « Presenter » un support choisi dans la Bibliotheque. Le futur
-/// charge le support et se termine avec son ACTIVATION (le changement vu
-/// par la classe), sans l'executer ; il echoue si le support n'est pas
-/// charge, et la classe garde le support d'avant. La Bibliotheque n'appelle
-/// l'activation que si l'enseignant n'a pas renonce pendant le chargement
-/// (« Revenir aux supports », panneau ferme).
+/// « Presenter » un support choisi dans la Bibliotheque. Le futur charge le
+/// support et se termine avec son ACTIVATION (le changement vu par la classe),
+/// sans l'executer ; il echoue si le support n'est pas charge, et la classe
+/// garde le support d'avant. La Bibliotheque n'appelle l'activation que si
+/// l'enseignant n'a pas renonce pendant le chargement (« Revenir aux supports
+/// », panneau ferme).
 typedef PresenterSupport = Future<VoidCallback> Function(
   LibraryResource ressource,
   ContentPosition? position,
@@ -49,16 +49,16 @@ typedef PresenterSupport = Future<VoidCallback> Function(
 
 /// Ou en est la Bibliotheque en seance.
 enum EtapeBibliotheque {
-  /// LIB-01 : le catalogue et sa recherche.
+  /// Le catalogue et sa recherche.
   catalogue,
 
-  /// LIB-02 : l'apercu personnel d'un support choisi.
+  /// L'apercu personnel d'un support choisi.
   apercu,
 
-  /// LIB-03 : « Ouverture du support... », Presenter en cours.
+  /// « Ouverture du support... », Presenter en cours.
   ouverture,
 
-  /// LIB-03 : le support n'a pas pu etre ouvert.
+  /// Le support n'a pas pu etre ouvert.
   echec,
 }
 
@@ -71,9 +71,9 @@ class BibliothequeSeance extends StatefulWidget {
     super.key,
   });
 
-  /// TB-9 : les supports ranges pendant la seance, en tete du catalogue,
-  /// chacun avec son point de reprise ; « Presenter » les reprend a leur
-  /// page, avec leurs notes de la seance.
+  /// Les supports ranges pendant la seance, en tete du catalogue, chacun avec
+  /// son point de reprise ; « Presenter » les reprend a leur page, avec leurs
+  /// notes de la seance.
   final List<RepriseEnSeance> reprises;
 
   /// Charge l'apercu et rend son activation pour la classe ; echoue si le
@@ -205,12 +205,10 @@ class _BibliothequeSeanceState extends State<BibliothequeSeance> {
   }
 }
 
-/// LIB-02 et LIB-03 : l'apercu personnel, Presenter, l'ouverture et l'echec.
-///
-/// Deux etages : le contenu, qui defile (retour, etat de l'ouverture,
-/// apercu), et le pied de la feuille, fixe, qui porte « Presenter » /
-/// « Reessayer » (K-56 : le bouton plein au bas de la feuille). Le pied ne
-/// defile jamais : l'action reste dans la vue a 320 et 390, texte x1 et x2.
+/// Deux etages : le contenu, qui defile (retour, etat de l'ouverture, apercu),
+/// et le pied de la feuille, fixe, qui porte « Presenter » / « Reessayer »
+/// (K-56 : le bouton plein au bas de la feuille). Le pied ne defile jamais :
+/// l'action reste dans la vue a 320 et 390, texte x1 et x2.
 class _Apercu extends StatelessWidget {
   const _Apercu({
     required this.cleEtat,
@@ -342,8 +340,8 @@ class _Apercu extends StatelessWidget {
                   ),
                 ),
                 Ecart.vMd,
-                // Ce que voit la classe, dit une fois dans l'apercu (UX-17) ;
-                // le message d'echec ne le repete pas.
+                // Ce que voit la classe, dit une fois dans l'apercu ; le
+                // message d'echec ne le repete pas.
                 Text(
                   t.salle.seance.bibliotheque.apercuClasse,
                   style: style(palette.inkMuted, textes.bodySmall),
@@ -375,7 +373,7 @@ class _Apercu extends StatelessWidget {
 }
 
 /// L'apercu garde le ratio d'une page A4 en portrait, comme la page de
-/// demonstration ; la vraie page viendra du fournisseur des pages (BR-1).
+/// demonstration ; la vraie page viendra du fournisseur des pages.
 const double _ratioApercu = 1240 / 1754;
 
 /// La hauteur maximale de l'apercu : trois respirations (192), assez pour

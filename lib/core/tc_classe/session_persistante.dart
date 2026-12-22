@@ -83,12 +83,11 @@ class EtatSessionPersistante {
   /// seance qui s'entend encore.
   final bool lienPerdu;
 
-  /// HORS-SALLE-1 (directeur, 12/11/2026 au soir) : l'eleve est sorti de la
-  /// salle parce qu'il a quitte l'application plus longtemps que le delai
-  /// permis. Porte la seance quittee, pour l'ecran du retour
-  /// (`IssueSeance.horsApplication`) ; `null` sinon. Retombe des que la salle
-  /// l'a lu ([ControleurSessionPersistante.oublierSortieHorsApplication]) ou
-  /// a la prochaine entree.
+  /// L'eleve est sorti de la salle parce qu'il a quitte l'application plus
+  /// longtemps que le delai permis. Porte la seance quittee, pour l'ecran du
+  /// retour (`IssueSeance.horsApplication`) ; `null` sinon. Retombe des que la
+  /// salle l'a lu ([ControleurSessionPersistante.oublierSortieHorsApplication])
+  /// ou a la prochaine entree.
   final SessionEnCours? sortieHorsApplication;
 
   /// Vrai quand une salle est rejointe pour cette seance.
@@ -147,12 +146,11 @@ class EtatSessionPersistante {
   );
 }
 
-/// SYNCHRO-SESSION (13/11/2026, `docs/current/salle/HARMONIE-2026-11-13.md`
-/// section 7) : ce qui vit le temps d'un appel confie, a cote de lui (la
-/// synchronisation de la salle et la Dynamique chrono de la seance,
-/// `SeanceVivante`). Il nait quand le controleur adopte l'appel et meurt
-/// quand l'appel finit, par l'un des trois chemins : « Quitter », fin subie,
-/// sortie de l'eleve hors de l'application.
+/// Ce qui vit le temps d'un appel confie, a cote de lui (la synchronisation de
+/// la salle et la Dynamique chrono de la seance, `SeanceVivante`). Il nait
+/// quand le controleur adopte l'appel et meurt quand l'appel finit, par l'un
+/// des trois chemins : « Quitter », fin subie, sortie de l'eleve hors de
+/// l'application.
 abstract interface class CompagnonAppel {
   /// La seance accompagnee.
   String get sessionId;
@@ -170,11 +168,11 @@ typedef FabriqueCompagnonAppel = CompagnonAppel? Function({
 
 /// Le proprietaire **applicatif** du cycle de vie de la salle.
 ///
-/// **C'est le deuxieme invariant du lot** (spec section 9.4, decision D-24).
-/// Le controleur de room ne vit pas dans le widget de la page Classe : il vit
-/// ici, au niveau de l'application, aussi longtemps que le conteneur Riverpod.
-/// Retourner au Groupe, a l'Accueil ou ouvrir la Bibliotheque demonte un ecran ;
-/// cela **ne doit pas** couper un cours.
+/// **C'est le deuxieme invariant du lot** (spec section 9.4, decision D-24). Le
+/// controleur de room ne vit pas dans le widget de la page Classe : il vit ici,
+/// au niveau de l'application, aussi longtemps que le conteneur Riverpod.
+/// Retourner au Groupe, a l'Accueil ou ouvrir la Bibliotheque demonte un ecran
+/// ; cela **ne doit pas** couper un cours.
 ///
 /// Le socle etait deja bon : `moteurSalleProvider` est un Provider **racine**,
 /// donc unique pour l'application et non attache a un ecran. Ce qui manquait
@@ -183,51 +181,44 @@ typedef FabriqueCompagnonAppel = CompagnonAppel? Function({
 /// revient a couper le cours des qu'on regarde ailleurs.
 ///
 /// **Ce controleur n'appelle `quitter()` sur le moteur qu'en deux endroits** :
-/// dans [_quitter], atteint par un geste explicite ([quitter]) ou, pour
-/// l'eleve seulement, apres une absence hors de l'application plus longue
-/// que le delai permis (HORS-SALLE-1, [_sortirHorsApplication]), et dans
-/// [_fermerApresFin], quand le moteur dit que l'appel est deja fini (seance
-/// close par le serveur, lien perdu pour de bon, participant retire) : il ne
-/// reste alors qu'a liberer le micro. C'est verifiable d'un `grep` sur ce
-/// fichier.
+/// dans [_quitter], atteint par un geste explicite ([quitter]) ou, pour l'eleve
+/// seulement, apres une absence hors de l'application plus longue que le delai
+/// permis, et dans [_fermerApresFin], quand le moteur dit que l'appel est deja
+/// fini (seance close par le serveur, lien perdu pour de bon, participant
+/// retire) : il ne reste alors qu'a liberer le micro. C'est verifiable d'un
+/// `grep` sur ce fichier.
 ///
-/// Branche a `/salle` le 31/10/2026 (directeur : l'enseignant quitte l'ecran
-/// de la salle et continue d'entendre l'eleve, comme dans un appel) : la
-/// salle entre par son propre chemin (pre-vol selon le role, jeton de
-/// l'eleve D6), puis confie l'appel ouvert a ce controleur par [adopter].
 /// La barre « Seance toujours en direct » (`BarreSeanceEnDirect`) le lit sur
 /// tous les autres ecrans.
 ///
-/// Passage en arriere-plan : rien n'est coupe chez qui modere la seance.
-/// Chez l'eleve, depuis le 12/11/2026 (HORS-SALLE-1, directeur), un court
-/// delai sans coupure, puis la sortie de la salle ([GardeHorsApplication]).
-/// La machine de reconnexion du
-/// moteur existe deja (`EtatSalle.reconnexion`, `retabli`, `echec`), et c'est
-/// elle qui decide. L'ecran lit [EtatSessionPersistante.enArrierePlan] pour **ne
-/// pas promettre** une connexion que la plateforme ne permet pas quand le
-/// systeme a reellement suspendu le processus.
+/// Passage en arriere-plan : rien n'est coupe chez qui modere la seance. La
+/// machine de reconnexion du moteur existe deja (`EtatSalle.reconnexion`,
+/// `retabli`, `echec`), et c'est elle qui decide. L'ecran lit
+/// [EtatSessionPersistante.enArrierePlan] pour **ne pas promettre** une
+/// connexion que la plateforme ne permet pas quand le systeme a reellement
+/// suspendu le processus.
 class ControleurSessionPersistante
     with WidgetsBindingObserver
     implements PortSessionPersistante {
-  /// Cree le controleur et s'abonne au cycle de vie de l'application.
-  /// Les deux dependances sont **positionnelles et privees** : le moteur et le
-  /// service video restent enfermes ici. Les exposer en champs publics
-  /// donnerait a n'importe quel appelant un `moteur.quitter()` a portee de main,
-  /// et l'invariant « un seul endroit quitte la salle » ne serait plus
-  /// verifiable d'un `grep` sur ce fichier.
+  /// Cree le controleur et s'abonne au cycle de vie de l'application. Les deux
+  /// dependances sont **positionnelles et privees** : le moteur et le service
+  /// video restent enfermes ici. Les exposer en champs publics donnerait a
+  /// n'importe quel appelant un `moteur.quitter()` a portee de main, et
+  /// l'invariant « un seul endroit quitte la salle » ne serait plus verifiable
+  /// d'un `grep` sur ce fichier.
   ///
-  /// [ecranEveille] : le gardien de l'ecran allume (ECRAN-EVEILLE) ; celui
-  /// de la plateforme par defaut, un double dans les tests.
+  /// [ecranEveille] : le gardien de l'ecran allume ; celui de la plateforme par
+  /// defaut, un double dans les tests.
   ///
-  /// HORS-SALLE-1 : [delaiHorsApplication] et [coupureSuspendue] sont lus a
-  /// chaque absence (`delaiHorsApplicationProvider`,
-  /// `coupureSuspendueProvider`) ; [maintenant] et [minuterie] sont l'horloge
-  /// et la minuterie de la garde (doubles dans les tests) ; [signalerAbsence]
-  /// recoit les traces de l'enseignant (`signalerAbsencePage` par defaut).
+  /// [delaiHorsApplication] et [coupureSuspendue] sont lus a chaque absence
+  /// (`delaiHorsApplicationProvider`, `coupureSuspendueProvider`) ;
+  /// [maintenant] et [minuterie] sont l'horloge et la minuterie de la garde
+  /// (doubles dans les tests) ; [signalerAbsence] recoit les traces de
+  /// l'enseignant (`signalerAbsencePage` par defaut).
   ///
-  /// HORS-SALLE-2 : [noterSortieApp] note une absence de l'eleve a son
-  /// retour (le port du journal des sorties ; le serveur n'ecrit qu'avec un
-  /// accord) ; rien par defaut.
+  /// [noterSortieApp] note une absence de l'eleve a son retour (le port du
+  /// journal des sorties ; le serveur n'ecrit qu'avec un accord) ; rien par
+  /// defaut.
   ControleurSessionPersistante(
     this._moteur,
     this._serviceVideo, {
@@ -271,17 +262,17 @@ class ControleurSessionPersistante
     _suiviMoteur = _moteur.etats.listen(_moteurDit);
   }
 
-  /// HORS-SALLE-1 : ce qui se passe quand la page est cachee pendant un
-  /// appel tenu ([GardeHorsApplication]).
+  /// Ce qui se passe quand la page est cachee pendant un appel tenu
+  /// ([GardeHorsApplication]).
   late final GardeHorsApplication _garde;
 
-  /// SYNCHRO-SESSION : cree le compagnon de l'appel adopte ; `null` (tests
-  /// du controleur seul) : aucun.
+  /// Cree le compagnon de l'appel adopte ; `null` (tests du controleur seul) :
+  /// aucun.
   final FabriqueCompagnonAppel? _fabriqueCompagnon;
   CompagnonAppel? _compagnon;
 
-  /// SYNCHRO-SESSION : le compagnon de l'appel tenu, ou `null` (aucun appel,
-  /// ou aucune fabrique). Il change avant que [etats] ne le dise.
+  /// Le compagnon de l'appel tenu, ou `null` (aucun appel, ou aucune fabrique).
+  /// Il change avant que [etats] ne le dise.
   CompagnonAppel? get compagnon => _compagnon;
 
   void _libererCompagnon() {
@@ -290,7 +281,7 @@ class ControleurSessionPersistante
     if (compagnon != null) unawaited(compagnon.liberer());
   }
 
-  /// HORS-SALLE-2 : note une absence de l'eleve au journal des sorties.
+  /// Note une absence de l'eleve au journal des sorties.
   final Future<bool> Function({
     required String seanceId,
     required int secondes,
@@ -299,17 +290,16 @@ class ControleurSessionPersistante
   })?
   noterSortieApp;
 
-  /// GUIDE-PRIME (11/12/2026, guide de l'enseignant, partie 10) : signale au
-  /// serveur que l'enseignant d'un cours a ete sorti de la salle apres le
-  /// delai ; le serveur verifie tout et previent la direction.
+  /// Signale au serveur que l'enseignant d'un cours a ete sorti de la salle
+  /// apres le delai ; le serveur verifie tout et previent la direction.
   final Future<bool> Function({
     required String seanceId,
     required int secondes,
   })?
   signalerSortieEnseignant;
 
-  /// GUIDE-PRIME : l'enseignant vient d'etre sorti de la salle ; rien ne
-  /// s'affiche de plus, quoi que le serveur reponde.
+  /// L'enseignant vient d'etre sorti de la salle ; rien ne s'affiche de plus,
+  /// quoi que le serveur reponde.
   void _signalerSortieEnseignant(Duration absence) {
     final SessionEnCours? cours = _coursCache ?? _etat.cours;
     final signaler = signalerSortieEnseignant;
@@ -317,12 +307,12 @@ class ControleurSessionPersistante
     unawaited(signaler(seanceId: cours.sessionId, secondes: absence.inSeconds));
   }
 
-  /// HORS-SALLE-2 : la seance tenue quand la page a ete cachee (apres une
-  /// sortie de la salle, l'etat ne la porte plus).
+  /// La seance tenue quand la page a ete cachee (apres une sortie de la salle,
+  /// l'etat ne la porte plus).
   SessionEnCours? _coursCache;
 
-  /// HORS-SALLE-2 : au retour de l'eleve, la duree mesuree par l'horloge part
-  /// au port ; rien ne s'affiche, quoi que le serveur reponde.
+  /// Au retour de l'eleve, la duree mesuree par l'horloge part au port ; rien
+  /// ne s'affiche, quoi que le serveur reponde.
   void _noterSortie(Duration absence, bool sortieSalle) {
     final SessionEnCours? cours = _coursCache;
     final noter = noterSortieApp;
@@ -337,12 +327,12 @@ class ControleurSessionPersistante
     );
   }
 
-  /// HORS-SALLE-1 : les reprises de la connexion depuis le debut (chaque
-  /// passage a `reconnexion`), pour les traces de l'enseignant.
+  /// Les reprises de la connexion depuis le debut (chaque passage a
+  /// `reconnexion`), pour les traces de l'enseignant.
   int _reprises = 0;
 
-  /// HORS-SALLE-1 : la regle de l'appel tenu, lue sur les capacites signees
-  /// par le serveur (jamais sur un role).
+  /// La regle de l'appel tenu, lue sur les capacites signees par le serveur
+  /// (jamais sur un role).
   RegleHorsApplication _regleHorsApplication() {
     final AccesSalle? acces = _moteur.accesCourant ?? _etat.acces;
     return regleHorsApplication(
@@ -355,16 +345,16 @@ class ControleurSessionPersistante
     );
   }
 
-  /// HORS-SALLE-1 : l'eleve a quitte l'application trop longtemps. Le meme
-  /// chemin que « Quitter » (annonce, puis deconnexion) ; l'etat garde la
-  /// seance quittee pour l'ecran du retour.
+  /// L'eleve a quitte l'application trop longtemps. Le meme chemin que «
+  /// Quitter » (annonce, puis deconnexion) ; l'etat garde la seance quittee
+  /// pour l'ecran du retour.
   Future<void> _sortirHorsApplication() async {
     final SessionEnCours? cours = _etat.cours;
     if (cours == null) return;
     await _quitter(horsApplication: cours);
   }
 
-  /// HORS-SALLE-1 : la salle a lu la sortie et montre l'ecran du retour.
+  /// La salle a lu la sortie et montre l'ecran du retour.
   void oublierSortieHorsApplication() {
     if (_etat.sortieHorsApplication == null) return;
     _poser(
@@ -385,7 +375,7 @@ class ControleurSessionPersistante
   final VideoSessionProvider _moteur;
   final ServiceVideo _serviceVideo;
 
-  /// L'ecran reste allume tant qu'un appel est confie (ECRAN-EVEILLE).
+  /// L'ecran reste allume tant qu'un appel est confie.
   final EcranEveille _ecran;
 
   /// Vrai tant que l'application est visible (ni onglet cache, ni ecran
@@ -517,10 +507,10 @@ class ControleurSessionPersistante
   /// ferait deux entrees qui divergeraient. Elle rejoint, puis confie l'appel.
   /// Des cet instant, quitter l'ecran de la salle ne coupe plus rien.
   void adopter({required SessionEnCours cours, required AccesSalle acces}) {
-    // SYNCHRO-SESSION : le compagnon nait avec l'appel adopte. Une seconde
-    // adoption de la meme seance (droits de publication rendus par le
-    // serveur, `_confier` de la salle) garde le sien : rien ne repart de
-    // zero ; une autre seance en a un neuf (`_poser` libere l'ancien).
+    // Le compagnon nait avec l'appel adopte. Une seconde adoption de la meme
+    // seance (droits de publication rendus par le serveur, `_confier` de la
+    // salle) garde le sien : rien ne repart de zero ; une autre seance en a un
+    // neuf (`_poser` libere l'ancien).
     if (_compagnon?.sessionId != cours.sessionId) {
       _libererCompagnon();
       try {
@@ -542,16 +532,14 @@ class ControleurSessionPersistante
         lienPerdu: _moteur.etatCourant == EtatSalle.reconnexion,
       ),
     );
-    // HORS-SALLE-2 : lit le delai de la direction des l'entree, pour que la
-    // premiere absence l'applique deja (la constante tant qu'il n'est pas lu).
+    // Lit le delai de la direction des l'entree, pour que la premiere absence
+    // l'applique deja (la constante tant qu'il n'est pas lu).
     _garde.delai();
   }
 
   /// Vrai quand l'appel de [sessionId] est ouvert et confie a ce controleur.
   bool tient(String sessionId) => _dejaEnSalle(sessionId);
 
-  /// Vrai quand ce controleur pilote [moteur].
-  ///
   /// Une demonstration ou un test qui surcharge le moteur dans une portee
   /// imbriquee a un autre moteur que ce controleur racine : la salle ne lui
   /// confie alors rien, et garde son ancienne regle (l'ecran ferme l'appel).
@@ -624,8 +612,8 @@ class ControleurSessionPersistante
 
   @override
   Future<void> quitter() async {
-    // HORS-SALLE-1 : une sortie voulue pendant le delai de l'eleve hors de
-    // l'application : plus rien a couper, une seule sortie.
+    // Une sortie voulue pendant le delai de l'eleve hors de l'application :
+    // plus rien a couper, une seule sortie.
     _garde.annuler();
     await _quitter();
   }
@@ -692,11 +680,11 @@ class ControleurSessionPersistante
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // ECRAN-EVEILLE (11/11/2026) : dans un navigateur, Flutter ne dit jamais
-    // `paused` ; un onglet cache ou un ecran eteint arrive en `hidden`
-    // (moteur web : `visibilitychange`). Le moteur l'apprend pour reprendre
-    // l'appel au retour, sans geste. `inactive` (fenetre sans le focus) n'est
-    // pas un arriere-plan : la page reste visible.
+    // Dans un navigateur, Flutter ne dit jamais `paused` ; un onglet cache ou
+    // un ecran eteint arrive en `hidden` (moteur web : `visibilitychange`). Le
+    // moteur l'apprend pour reprendre l'appel au retour, sans geste. `inactive`
+    // (fenetre sans le focus) n'est pas un arriere-plan : la page reste
+    // visible.
     final bool visible =
         state == AppLifecycleState.resumed ||
         state == AppLifecycleState.inactive;
@@ -705,8 +693,8 @@ class ControleurSessionPersistante
       if (_moteur case final RepriseAutomatique moteur) {
         moteur.premierPlan(visible: visible);
       }
-      // HORS-SALLE-1 (directeur, 12/11/2026 au soir) : l'enseignant n'est
-      // jamais coupe ; l'eleve a un court delai, puis il sort de la salle.
+      // L'enseignant n'est jamais coupe ; l'eleve a un court delai, puis il
+      // sort de la salle.
       if (visible) {
         unawaited(_garde.revenue());
       } else {
@@ -767,9 +755,9 @@ class ControleurSessionPersistante
   }
 
   void _poser(EtatSessionPersistante etat) {
-    // SYNCHRO-SESSION : un etat sans cette seance (« Quitter », fin subie,
-    // sortie hors de l'application, nouvelle entree) libere le compagnon,
-    // avant que quiconque ne lise l'etat : un seul endroit.
+    // Un etat sans cette seance (« Quitter », fin subie, sortie hors de
+    // l'application, nouvelle entree) libere le compagnon, avant que quiconque
+    // ne lise l'etat : un seul endroit.
     if (_compagnon != null && etat.cours?.sessionId != _compagnon!.sessionId) {
       _libererCompagnon();
     }
@@ -786,12 +774,12 @@ class ControleurSessionPersistante
       etat == EtatSalle.retabli ||
       etat == EtatSalle.instable;
 
-  /// ECRAN-EVEILLE (directeur, 11/11/2026) : tant qu'un appel est confie, et
-  /// **seulement** tant qu'il l'est, l'ecran reste allume et le moteur sait
-  /// d'ou tirer un jeton neuf pour une reprise sans geste. Un seul endroit,
-  /// ici, parce que chaque changement d'etat y passe : entree ([adopter]),
-  /// sortie voulue ([quitter]), fin de l'appel ([_fermerApresFin]). La salle
-  /// reduite continue de tenir l'appel, donc l'ecran.
+  /// Tant qu'un appel est confie, et **seulement** tant qu'il l'est, l'ecran
+  /// reste allume et le moteur sait d'ou tirer un jeton neuf pour une reprise
+  /// sans geste. Un seul endroit, ici, parce que chaque changement d'etat y
+  /// passe : entree ([adopter]), sortie voulue ([quitter]), fin de l'appel
+  /// ([_fermerApresFin]). La salle reduite continue de tenir l'appel, donc
+  /// l'ecran.
   void _suivreLAppel(SessionEnCours? cours) {
     final RepriseAutomatique? moteur = switch (_moteur) {
       final RepriseAutomatique r => r,
@@ -833,15 +821,15 @@ final Provider<ControleurSessionPersistante>
 controleurSessionProvider = Provider<ControleurSessionPersistante>((Ref ref) {
   final ControleurSessionPersistante controleur = ControleurSessionPersistante(
     ref.watch(moteurSalleProvider),
-    // Lu au moment d'ouvrir ou de quitter, jamais a la construction :
-    // la barre lit ce controleur sur tous les ecrans, et le service
-    // video reel ouvre Supabase (31/10/2026).
+    // Lu au moment d'ouvrir ou de quitter, jamais a la construction : la barre
+    // lit ce controleur sur tous les ecrans, et le service video reel ouvre
+    // Supabase.
     _ServiceVideoDiffere(() => ref.read(serviceVideoProvider)),
-    // HORS-SALLE-1 : lus a chaque absence, pour qu'un reglage de la
-    // direction s'applique sans recreer le controleur.
+    // Lus a chaque absence, pour qu'un reglage de la direction s'applique sans
+    // recreer le controleur.
     delaiHorsApplication: () => ref.read(delaiHorsApplicationProvider),
     coupureSuspendue: () => ref.read(coupureSuspendueProvider),
-    // HORS-SALLE-2 : le journal des sorties, lu au moment de noter.
+    // Le journal des sorties, lu au moment de noter.
     noterSortieApp:
         ({
           required String seanceId,
@@ -856,14 +844,13 @@ controleurSessionProvider = Provider<ControleurSessionPersistante>((Ref ref) {
               sortieSalle: sortieSalle,
               eleveId: eleveId,
             ),
-    // GUIDE-PRIME : l'enseignant sorti de la salle, la direction
-    // prevenue par le serveur.
+    // L'enseignant sorti de la salle, la direction prevenue par le serveur.
     signalerSortieEnseignant:
         ({required String seanceId, required int secondes}) => ref
             .read(portJournalSortiesProvider)
             .signalerSortieEnseignant(seanceId: seanceId, secondes: secondes),
-    // SYNCHRO-SESSION : la synchronisation de la salle et la
-    // Dynamique chrono vivent avec l'appel, pas avec l'ecran.
+    // La synchronisation de la salle et la Dynamique chrono vivent avec
+    // l'appel, pas avec l'ecran.
     fabriqueCompagnon:
         ({
           required SessionEnCours cours,

@@ -1,8 +1,5 @@
-// Ce qui reste de NOTIFS-L6 apres CLOCHE-C (decision du directeur du
-// 21/11/2026) : le mot du geste attendu sur une ligne « A faire », et la
-// lecture de l'adaptateur Supabase (geste requis, ecartee, faite, cle de
-// regroupement). Les sections, le regroupement a l'ecran et « Ecarter » de la
-// page sont remplaces par la grammaire de la cloche (`cloche_c_test.dart`).
+// Les sections, le regroupement a l'ecran et « Ecarter » de la page sont
+// remplaces par la grammaire de la cloche (`cloche_c_test.dart`).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';

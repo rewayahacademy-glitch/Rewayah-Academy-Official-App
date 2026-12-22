@@ -33,7 +33,7 @@ class QuestionFeedback {
   final Map<ReponseFeedback, String> libelles;
 }
 
-/// Le micro-feedback occasionnel (`TEACHING_CORE_CONTRACTS.md` section 15).
+/// Le micro-feedback occasionnel.
 ///
 /// **Contrat produit par Agent H**, consomme par H et Q.
 ///
@@ -93,10 +93,10 @@ class EchecFeedback implements Exception {
 
 /// Le micro-feedback quand aucun serveur n'est branche.
 ///
-/// SALLE-ROBUSTE : aucune question n'est posee (`null`, le cas le plus
-/// frequent du contrat : la carte n'affiche rien), la tendance est vide et
-/// sous le seuil, et un depot echoue en [EchecFeedback], que l'ecran ignore
-/// deja en silence. Rien n'est enregistre ni simule.
+/// Aucune question n'est posee (`null`, le cas le plus frequent du contrat : la
+/// carte n'affiche rien), la tendance est vide et sous le seuil, et un depot
+/// echoue en [EchecFeedback], que l'ecran ignore deja en silence. Rien n'est
+/// enregistre ni simule.
 class FeedbackIndisponible implements PortFeedback, PortIndisponible {
   /// Cree le micro-feedback indisponible.
   const FeedbackIndisponible();

@@ -1,8 +1,5 @@
-// V1-E-ELEVES-FAMILLES-B : « Écrire un e-mail » a la famille, depuis le
-// dossier de l'eleve (DECISIONS C9 : le formulaire dit « e-mail », pas
-// « message » ni « contacter »). Le geste `contacter_famille` ecrit au titulaire
-// du foyer de l'eleve (capacite `messages.ecrire_familles`) ; rien d'autre ne
-// change.
+// Le geste `contacter_famille` ecrit au titulaire du foyer de l'eleve (capacite
+// `messages.ecrire_familles`) ; rien d'autre ne change.
 library;
 
 import 'package:flutter/material.dart';

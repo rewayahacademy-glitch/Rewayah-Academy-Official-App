@@ -1,7 +1,7 @@
-// CALENDRIER-ET-PAUSES (lot 2, revue du 13/11/2026, I2) : « Terminer la pause
-// d'exception a telle date ». La direction raccourcit une pause d'exception
-// accordee : l'eleve reprend plus tot. Jamais dans le passe ; la fin d'origine et
-// le geste sont gardes par le serveur, les jours deja passes restent comptes.
+// « Terminer la pause d'exception a telle date ». La direction raccourcit une
+// pause d'exception accordee : l'eleve reprend plus tot. Jamais dans le passe ;
+// la fin d'origine et le geste sont gardes par le serveur, les jours deja
+// passes restent comptes.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

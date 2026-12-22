@@ -1,9 +1,8 @@
-// H2-BIS TEXTES (17/12/2026) : la notification d'avertissement du titulaire
-// (« Vous n'êtes pas dans la salle »), vraie aussi quand il sort en cours de
-// séance. 390 x 844, FR et AR, vraies polices.
+// H2-BIS TEXTES : la notification d'avertissement du titulaire (« Vous n'êtes
+// pas dans la salle »), vraie aussi quand il sort en cours de séance. 390 x
+// 844, FR et AR, vraies polices.
 //
-// Saute sans CAPTURE_DIR. Usage : CAPTURE_DIR=docs/current/captures/E2E/h2bis-textes \
-//   flutter test --no-pub test/capture/h2bis_textes_capture_test.dart
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

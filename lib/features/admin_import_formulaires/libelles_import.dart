@@ -1,8 +1,8 @@
-// Les mots de l'import des formulaires (`ADM-23`) : chaque code que le serveur
-// rend (champ, issue, motif, avertissement, nature de cle) devient une phrase
-// de `admin.importFormulaires.*`, en francais et en arabe. **Aucun code n'est
-// jamais affiche** (`CATALOGUE_ECRANS_RECRUTEMENT.md`, 5.4) : un code que ce
-// client ne connait pas devient « un point est a verifier dans cette ligne ».
+// Les mots de l'import des formulaires : chaque code que le serveur rend
+// (champ, issue, motif, avertissement, nature de cle) devient une phrase de
+// `admin.importFormulaires.*`, en francais et en arabe. **Aucun code n'est
+// jamais affiche** : un code que ce client ne connait pas devient « un point
+// est a verifier dans cette ligne ».
 library;
 
 import '../../core/candidature/modeles_import_candidatures.dart';

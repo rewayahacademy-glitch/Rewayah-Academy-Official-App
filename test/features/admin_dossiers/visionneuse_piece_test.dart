@@ -1,6 +1,6 @@
-// AD-7 : la visionneuse de piece sur la VRAIE coque admin et le vrai routeur,
-// en demonstration (`?demo=admin`). Chaque ouverture part du bouton reel
-// « Voir la piece » de la revue (K-07).
+// La visionneuse de piece sur la VRAIE coque admin et le vrai routeur, en
+// demonstration (`?demo=admin`). Chaque ouverture part du bouton reel « Voir la
+// piece » de la revue (K-07).
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -80,9 +80,9 @@ Future<void> _voirPiece(WidgetTester tester, String prenom) async {
           )
           .first,
     );
-    // PERSONNES-UNE-PAGE (e) : le menu de Personnes ne garde qu'Importer et
-    // Suppressions ; on le referme, on ouvre la page Personnes, et « Dossiers
-    // a valider » se choisit dans son menu « Outils ».
+    // Le menu de Personnes ne garde qu'Importer et Suppressions ; on le
+    // referme, on ouvre la page Personnes, et « Dossiers a valider » se choisit
+    // dans son menu « Outils ».
     await _stabiliser(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await _stabiliser(tester);
@@ -222,8 +222,7 @@ void main() {
     );
     expect(tester.getSize(agrandir).width, greaterThanOrEqualTo(48));
     expect(tester.getSize(agrandir).height, greaterThanOrEqualTo(48));
-    // BOUTONS-GRISES-1 : a la borne, le bouton disparait (jamais grise),
-    // sa place reste reservee (NAV-FLECHES-1).
+    // A la borne, le bouton disparait (jamais grise), sa place reste reservee.
     bool visible(String libelle) => tester
         .widget<Visibility>(
           find.ancestor(

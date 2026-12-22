@@ -1,20 +1,16 @@
-// COM-RC tour 7, lot L, apres revue : les defauts que la revue du lot a vus
-// sur ses captures (com_annonce_classe_tuteur_390_clair, _390_rtl_clair) et
-// dans son jeu de demonstration.
-//
-// - la date ne se coupe pas entre le jour et le mois (« Dimanche 4 /
-//   octobre ») : le nombre est lie au mot suivant par une espace insecable ;
+// - la date ne se coupe pas entre le jour et le mois (« Dimanche 4 / octobre »)
+// : le nombre est lie au mot suivant par une espace insecable ;
 // - en arabe, la carte de seance est entierement en arabe et dans l'ordre de
-//   lecture (« 45 د », « 14:10 باريس », plus de « min 45 » ni de « Paris
-//   14:10 » ni de point en tete de phrase) ;
+// lecture (« 45 د », « 14:10 باريس », plus de « min 45 » ni de « Paris 14:10 »
+// ni de point en tete de phrase) ;
 // - la demonstration dit la meme enseignante sur la Classe : l'annonce de la
-//   Classe An-Nour est signee « Sayyida Mariam », comme la page et la carte ;
+// Classe An-Nour est signee « Sayyida Mariam », comme la page et la carte ;
 // - le compte a rebours arrondit au superieur : a 14:00 et une poussiere pour
-//   un cours a 14:10, « Cours dans 10 min », jamais « 9 min » ;
+// un cours a 14:10, « Cours dans 10 min », jamais « 9 min » ;
 // - le nom « Classe An-Nour » reste entier aussi dans le sous-titre des
-//   sous-pages et dans la ligne « Annonce · Classe An-Nour » ;
-// - le planning de la Classe An-Nour se lit a 320 px en texte x2 (la
-//   pastille passait a cote de la date et la reduisait a « Di / ma / nc »).
+// sous-pages et dans la ligne « Annonce · Classe An-Nour » ;
+// - le planning de la Classe An-Nour se lit a 320 px en texte x2 (la pastille
+// passait a cote de la date et la reduisait a « Di / ma / nc »).
 
 import 'dart:io';
 
@@ -325,7 +321,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(CarteSeanceClasse),
-          // Insecable a l'ecran (DUREE-INSECABLE-1, JONCTION-LIGNES-1).
+          // Insecable a l'ecran.
           matching: find.text(
             LibellesGroupe.insecable(
               t.tc.groupe.temps.dansMinutes(minutes: 10),

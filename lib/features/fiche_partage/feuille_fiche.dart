@@ -1,9 +1,9 @@
-// LOT 7 (inventaire 59 a 62) : la fiche d'un eleve sur une feuille A4, faite
-// pour le papier. Une page blanche (l'encre se garde pour le texte), le logo
-// violet en tete, le prenom en grand, la situation dans la bande lavande des
-// affiches, puis des tableaux simples (jour et heure, seance et presence) a
-// une taille qui se lit sur papier ; en bas, le billet a encoches et son QR,
-// qui relie la feuille a l'academie, et le pied de page a medaillon.
+// La fiche d'un eleve sur une feuille A4, faite pour le papier. Une page
+// blanche (l'encre se garde pour le texte), le logo violet en tete, le prenom
+// en grand, la situation dans la bande lavande des affiches, puis des tableaux
+// simples (jour et heure, seance et presence) a une taille qui se lit sur
+// papier ; en bas, le billet a encoches et son QR, qui relie la feuille a
+// l'academie, et le pied de page a medaillon.
 //
 // La feuille est une image : 595 x 842 points (A4 a 72 points par pouce),
 // exportee a [FeuilleFiche.echelleExport] (environ 250 points par pouce). Elle
@@ -711,10 +711,9 @@ class _Bloc extends StatelessWidget {
   );
 }
 
-/// Un tableau simple, lisible sur papier : une ligne d'en-tete sur fond
-/// lavande entier (jamais un filet d'un seul cote), puis des lignes separees
-/// par un filet neutre tres fin (un separateur, pas une levre : decision du
-/// 03/12, §1).
+/// Un tableau simple, lisible sur papier : une ligne d'en-tete sur fond lavande
+/// entier (jamais un filet d'un seul cote), puis des lignes separees par un
+/// filet neutre tres fin.
 class TableauFiche extends StatelessWidget {
   /// Cree le tableau.
   const TableauFiche({

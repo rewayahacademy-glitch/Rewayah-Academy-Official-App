@@ -1,7 +1,7 @@
-// CPT-PAY-1 : la liste W02 « Paiements a effectuer ». Tableau au bureau,
-// cartes sur telephone, filtres de l'adresse et de la page, selection et
-// « Selectionner tous les paiements prets », montant en lecture seule
-// (R-FIN-16), auto-payout sans case ni bouton (R-FIN-15), cinq etats.
+// La liste W02 « Paiements a effectuer ». Tableau au bureau, cartes sur
+// telephone, filtres de l'adresse et de la page, selection et « Selectionner
+// tous les paiements prets », montant en lecture seule, auto-payout sans case
+// ni bouton, cinq etats.
 
 import 'dart:async';
 
@@ -31,8 +31,8 @@ import '../../../support/demo/comptable/validations_demo.dart';
 import 'support_paiements.dart';
 
 void main() {
-  // Le registre unique des validations de la demonstration (CPT-VAL-1)
-  // repart de l'etat de depart a chaque test.
+  // Le registre unique des validations de la demonstration repart de l'etat de
+  // depart a chaque test.
   setUp(RegistreValidationsDemo.instance.reinitialiser);
 
   final p = t.comptable.paiements;
@@ -162,8 +162,8 @@ void main() {
       await monterPaiements(
         tester,
         const PaiementsAEffectuerPage(),
-        // PORTS-COMPTABLE, point 6 : « Relancer » n'existe qu'avec le
-        // serveur des profils de paiement.
+        // Point 6 : « Relancer » n'existe qu'avec le serveur des profils de
+        // paiement.
         surcharges: <Override>[
           ...surchargesDemo(EtatDemoPaiements()),
           portBeneficiairesPaiementProvider.overrideWithValue(
@@ -227,8 +227,8 @@ void main() {
       await tester.tap(find.text(p.filtres.enseignants));
       await tester.pumpAndSettle();
       expect(find.text(p.compteur(n: 15)), findsOneWidget);
-      // FILTRES-1 : une seule RangeeFiltres qui defile ; « Effacer les
-      // filtres » est en bout de rangee, amene a l'ecran avant le toucher.
+      // Une seule RangeeFiltres qui defile ; « Effacer les filtres » est en
+      // bout de rangee, amene a l'ecran avant le toucher.
       await tester.ensureVisible(find.text(p.filtres.effacer));
       await tester.pumpAndSettle();
       await tester.tap(find.text(p.filtres.effacer));

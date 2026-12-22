@@ -32,12 +32,12 @@ final FutureProvider<DonneesAppareilsFoyer> donneesAppareilsFoyerProvider =
       return (eleves: eleves, appareils: appareils);
     });
 
-/// Les profils a qui l'on peut connecter un appareil : tous les profils
-/// eleves du foyer, SAUF le profil eleve du titulaire connecte [moi]
-/// (PROFIL-TITULAIRE, garde-cap, 07/11/2026). Depuis 20261111100000, ce
-/// profil est dans `profils_du_foyer_v` ; or `creer_code_appairage` ne
-/// connecte que l'appareil d'un eleve (role student) : le proposer menerait a
-/// un refus. Le titulaire suit ses cours sur son propre compte.
+/// Les profils a qui l'on peut connecter un appareil : tous les profils eleves
+/// du foyer, SAUF le profil eleve du titulaire connecte [moi]. Depuis
+/// 20261111100000, ce profil est dans `profils_du_foyer_v` ; or
+/// `creer_code_appairage` ne connecte que l'appareil d'un eleve (role student)
+/// : le proposer menerait a un refus. Le titulaire suit ses cours sur son
+/// propre compte.
 List<EleveDuFoyer> elevesConnectables(List<EleveDuFoyer> eleves, String? moi) =>
     <EleveDuFoyer>[
       for (final EleveDuFoyer e in eleves)
@@ -62,8 +62,7 @@ void relireAppareilsFoyer(WidgetRef ref) {
 ///
 /// Le tri est fait ici, en sens explicite (date de connexion croissante, puis
 /// identifiant) : la lecture `mes_appareils_v` appelle `.order('paired_at')`
-/// sans preciser `ascending` (`service_appairage.dart:212`, fichier du
-/// coordinateur, demande D-2), et l'ecran ne doit pas dependre du sens par
+/// sans preciser `ascending`, et l'ecran ne doit pas dependre du sens par
 /// defaut du serveur. Un appareil retire ne compte plus et n'est pas liste.
 List<AppareilAppaire> appareilsActifsDe(
   String eleveId,
@@ -89,11 +88,11 @@ List<EleveDuFoyer> elevesParPrenom(List<EleveDuFoyer> eleves) =>
       return parPrenom != 0 ? parPrenom : a.id.compareTo(b.id);
     });
 
-/// Le nom lisible d'un appareil, d'apres la plateforme que le serveur a
-/// retenue (`android`, `ios`, `web`, `windows`). Jamais la valeur brute.
+/// Le nom lisible d'un appareil, d'apres la plateforme que le serveur a retenue
+/// (`android`, `ios`, `web`, `windows`). Jamais la valeur brute.
 ///
-/// Le serveur ne rend pas de nom d'appareil que l'on puisse ecrire
-/// (DB-APP-05) : « iPad de Mariam » n'est pas representable.
+/// Le serveur ne rend pas de nom d'appareil que l'on puisse ecrire : « iPad de
+/// Mariam » n'est pas representable.
 String libellePlateforme(String plateforme) {
   final p = t.appareils.plateforme;
   return switch (plateforme.toLowerCase()) {
@@ -112,8 +111,7 @@ AppIcon iconePlateforme(String plateforme) =>
       _ => AppIcons.appareil,
     };
 
-/// Une date lisible, a l'heure du profil ([chezMoi], HEURES-PROFIL H1) :
-/// « 18 septembre 2026, 14:20 ».
+/// Une date lisible, a l'heure du profil : « 18 septembre 2026, 14:20 ».
 String dateLisible(DateTime quand) {
   final DateTime local = chezMoi(quand);
   final String mois = t.commun.dates.mois[local.month - 1];
@@ -122,7 +120,7 @@ String dateLisible(DateTime quand) {
 }
 
 /// Le resume des appareils d'un profil, pour sa ligne dans les appareils du
-/// foyer : nombre et noms, sans aucun plafond fige (DB-APP-04).
+/// foyer : nombre et noms, sans aucun plafond fige.
 String resumeAppareils(List<AppareilAppaire> actifs) {
   final f = t.appareils.foyer;
   if (actifs.isEmpty) {

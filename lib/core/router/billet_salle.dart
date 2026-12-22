@@ -40,10 +40,9 @@ class BilletSalle {
     this.tutoiement = false,
   });
 
-  /// VISION-RECRUTEMENT (directeur, 14/11/2026) : l'adresse ou ramene la
-  /// sortie de la salle, quand on y est entre depuis un ecran precis (le
-  /// dossier d'un candidat pour un entretien). `null` : la racine du role.
-  /// Une adresse interne de l'application, jamais un droit.
+  /// L'adresse ou ramene la sortie de la salle, quand on y est entre depuis un
+  /// ecran precis (le dossier d'un candidat pour un entretien). `null` : la
+  /// racine du role. Une adresse interne de l'application, jamais un droit.
   final String? retour;
 
   /// L'eleve qui rejoint la salle depuis l'appareil de son tuteur (D6), ou
@@ -54,13 +53,12 @@ class BilletSalle {
   /// Vrai quand la salle s'ouvre dans l'Interface guidee de l'eleve [eleveId].
   final bool interfaceGuidee;
 
-  /// Vrai quand l'ecran d'origine tutoie l'eleve (mineur ou Interface
-  /// guidee, la regle de l'Accueil de l'eleve) : l'avant-salle le tutoie
-  /// aussi (C1-FENETRE, revue du pilote du 04/12/2026, point 5). Un
+  /// Vrai quand l'ecran d'origine tutoie l'eleve (mineur ou Interface guidee,
+  /// la regle de l'Accueil de l'eleve) : l'avant-salle le tutoie aussi. Un
   /// affichage, jamais un droit.
   final bool tutoiement;
 
-  /// Ouvrir d'abord la preparation de l'enseignant (CLV-03, CL-4.5).
+  /// Ouvrir d'abord la preparation de l'enseignant.
   final bool preparation;
 
   /// La classe d'origine, pour « Retour a la Classe ».
@@ -81,18 +79,17 @@ class BilletSalle {
       maintenant.difference(emisA) < duree && !maintenant.isBefore(emisA);
 }
 
-/// SITUATIONS-GRAVES (directeur, 11/11/2026, defaut n° 4 du releve) : de quoi
-/// redemander l'entree apres un rechargement de la page ou un plantage du
-/// navigateur, dans le MEME onglet.
+/// De quoi redemander l'entree apres un rechargement de la page ou un plantage
+/// du navigateur, dans le MEME onglet.
 ///
-/// **Aucun droit n'est garde** : ni jeton, ni capacite, ni role. Seulement
-/// la seance, la classe et l'eleve, ce que portait deja le billet. La salle
+/// **Aucun droit n'est garde** : ni jeton, ni capacite, ni role. Seulement la
+/// seance, la classe et l'eleve, ce que portait deja le billet. La salle
 /// redemande un jeton neuf a `create-room-token`, qui reverifie tout (heure,
 /// inscription, acces) ; micro et camera fermes, comme a toute entree.
 ///
-/// Le stockage est celui de l'onglet (`sessionStorage`) : il meurt avec lui
-/// et ne passe a aucun autre onglet. Une adresse copiee dans un autre onglet
-/// ou rouverte le lendemain arrive toujours sans billet (ADR-005 tenu).
+/// Le stockage est celui de l'onglet (`sessionStorage`) : il meurt avec lui et
+/// ne passe a aucun autre onglet. Une adresse copiee dans un autre onglet ou
+/// rouverte le lendemain arrive toujours sans billet.
 abstract final class RepriseSalle {
   /// La cle du stockage de l'onglet.
   static const String cle = 'rewayah.reprise_salle';

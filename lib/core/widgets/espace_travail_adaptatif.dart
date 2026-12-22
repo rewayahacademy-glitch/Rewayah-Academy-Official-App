@@ -1,45 +1,44 @@
-// L'espace de travail adaptatif des communications
-// (`ResponsiveWorkspaceShell`, spec section 20, section 23 « Responsive »).
+// L'espace de travail adaptatif des communications (`ResponsiveWorkspaceShell`,
+// spec section 20, section 23 « Responsive »).
 //
 // UN seul composant, pas trois ecrans mobile, tablette et bureau. Il se pose
 // DANS la coquille du role (NavShell, AdminShell) : la navigation reste celle
 // du role, l'espace ne rend que ses panneaux. Il compte donc la largeur qu'il
-// recoit (LayoutBuilder), pas celle de la fenetre, mais la classe sur la
-// grille unique du depot, `AppGabarit.classe` (600 / 840 / 1200) : aucun
-// seuil parallele. Ses colonnes laterales ont la largeur de la barre laterale
+// recoit (LayoutBuilder), pas celle de la fenetre, mais la classe sur la grille
+// unique du depot, `AppGabarit.classe` (600 / 840 / 1200) : aucun seuil
+// parallele. Ses colonnes laterales ont la largeur de la barre laterale
 // permanente (`AppGabarit.largeurBarreLaterale`).
 //
-// Mesure dans la vraie coquille : a 768 (rail 80, gouttieres 2 x 24),
-// l'espace recoit 640, classe « moyenne » : deux colonnes (maitre-detail) ;
-// a 1440 (barre laterale, gouttieres 2 x 32), il recoit 1120, classe
-// « etendue » : trois colonnes ; a 390, une.
+// Mesure dans la vraie coquille : a 768 (rail 80, gouttieres 2 x 24), l'espace
+// recoit 640, classe « moyenne » : deux colonnes (maitre-detail) ; a 1440
+// (barre laterale, gouttieres 2 x 32), il recoit 1120, classe « etendue » :
+// trois colonnes ; a 390, une.
 //
 // L'arbre ne change pas de forme quand le contexte se ferme, se rouvre ou que
-// le nombre de colonnes change : le contenu garde son etat (brouillon du
-// champ, position de lecture).
+// le nombre de colonnes change : le contenu garde son etat (brouillon du champ,
+// position de lecture).
 //
 // - Une colonne : une surface a la fois (liste OU contenu) ; le contexte
-//   s'ouvre en feuille temporaire (`AppBottomSheet`).
+// s'ouvre en feuille temporaire (`AppBottomSheet`).
 // - Deux colonnes : liste et contenu (maitre-detail) ; sans liste, contenu et
-//   contexte ; le contexte qui n'a pas de place s'ouvre en feuille.
+// contexte ; le contexte qui n'a pas de place s'ouvre en feuille.
 // - Trois colonnes : liste, contenu, contexte.
 //
 // Le panneau de contexte se ferme et se rouvre. Un panneau absent ou ferme ne
 // laisse AUCUNE colonne vide : le contenu prend la place.
 //
-// COM-RC (R-10) : la liste s'elargit avec la place recue, de 256 a 336
-// (DESIGN-GOV-2026-09-26, section 4 bis.4 : file 336, gap 24), donc au moins
-// 320 a 1440 ; deux colonnes voisines sont separees par un ecart de 24
+// La liste s'elargit avec la place recue, de 256 a 336, donc au moins 320 a
+// 1440 ; deux colonnes voisines sont separees par un ecart de 24
 // (`ecartColonnes`) puis le filet, et le contenu pose apres un filet est en
-// retrait de 16 (`retraitFilet`) : rien ne touche le filet. L'espace porte
-// ces ecarts ; les ecrans n'en ajoutent pas. Le contexte ne prend une
-// colonne que si le contenu garde au moins `largeurContenuMin` ; sinon il
-// s'ouvre en feuille.
+// retrait de 16 (`retraitFilet`) : rien ne touche le filet. L'espace porte ces
+// ecarts ; les ecrans n'en ajoutent pas. Le contexte ne prend une colonne que
+// si le contenu garde au moins `largeurContenuMin` ; sinon il s'ouvre en
+// feuille.
 //
-// COM-RC (R-02) : avec `barreDansEntete`, le retour a la liste et
-// l'ouverture du contexte ne forment plus une rangee a part au-dessus du
-// contenu ; l'en-tete du contenu les pose dans sa propre rangee
-// ([RangeeEnteteEspace]), et ils defilent avec lui quand il defile.
+// Avec `barreDansEntete`, le retour a la liste et l'ouverture du contexte ne
+// forment plus une rangee a part au-dessus du contenu ; l'en-tete du contenu
+// les pose dans sa propre rangee ([RangeeEnteteEspace]), et ils defilent avec
+// lui quand il defile.
 
 import 'package:flutter/material.dart';
 
@@ -112,9 +111,9 @@ class EspaceTravailAdaptatif extends StatefulWidget {
   /// aucun bouton de retour n'est rendu (le retour de la page suffit).
   final VoidCallback? onRetourListe;
 
-  /// BULLES-MESSAGERIE (directeur, 16/11/2026) : une largeur fixe pour la
-  /// colonne de liste (360 pour les conversations), la conversation prenant
-  /// le reste ; `null` : la largeur proportionnelle de [largeurListePour].
+  /// Une largeur fixe pour la colonne de liste (360 pour les conversations), la
+  /// conversation prenant le reste ; `null` : la largeur proportionnelle de
+  /// [largeurListePour].
   final double? largeurListeFixe;
 
   /// Le contexte est-il ouvert a l'arrivee (bureau) ?
@@ -134,8 +133,6 @@ class EspaceTravailAdaptatif extends StatefulWidget {
   /// laterale permanente (256), la colonne de navigation du produit.
   static const double largeurListe = AppGabarit.largeurBarreLaterale;
 
-  /// La largeur maximale de la colonne de liste : la file de 336 du
-  /// maitre-detail de DESIGN-GOV-2026-09-26, section 4 bis.4 (R-10).
   static const double largeurListeLarge =
       AppGabarit.largeurBarreLaterale + AppSpacing.section * 2;
 
@@ -144,8 +141,7 @@ class EspaceTravailAdaptatif extends StatefulWidget {
   /// admin (1088 recus).
   static const double partListe = 0.3;
 
-  /// L'ecart entre deux colonnes, avant le filet (DESIGN-GOV-2026-09-26,
-  /// section 4 bis.4 : gap 24).
+  /// L'ecart entre deux colonnes, avant le filet.
   static const double ecartColonnes = AppSpacing.xxl;
 
   /// Le retrait du contenu pose apres un filet : il ne touche jamais le

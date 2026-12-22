@@ -127,8 +127,8 @@ void main() {
       await tester.pumpWidget(ecran());
       await poser(tester);
 
-      // CORAN-320-FOND-1 : le telephone a l'habillage serre a toute echelle ;
-      // la mention est dans le panneau « Mode de lecture ».
+      // Le telephone a l'habillage serre a toute echelle ; la mention est dans
+      // le panneau « Mode de lecture ».
       await tester.tap(find.byKey(MushafPage.optionsKey));
       await poser(tester);
       expect(find.text(t.tc.coran.zoom.renvoiLectureAgrandie), findsOneWidget);
@@ -197,9 +197,8 @@ void main() {
     });
   });
 
-  // Directeur, 11/11/2026 : « Le troisieme, il ne marche pas. Et il ne sert a
-  // rien. » Le focus du lecteur rendait, sur la page de Medine, la meme
-  // colonne que la lecture agrandie : il quitte le choix.
+  // Et il ne sert a rien. » Le focus du lecteur rendait, sur la page de Medine,
+  // la meme colonne que la lecture agrandie : il quitte le choix.
   group('le rendu focus, retire du choix', () {
     testWidgets('le choix n offre plus que la page du mushaf et la lecture '
         'agrandie', (WidgetTester tester) async {
@@ -211,8 +210,8 @@ void main() {
       expect(choix, findsOneWidget);
       Finder dans(String texte) =>
           find.descendant(of: choix, matching: find.text(texte));
-      // MUSHAF-L20 : « Page du mushaf » devient « Une page » (et « Deux
-      // pages » la ou elles tiennent).
+      // « Page du mushaf » devient « Une page » (et « Deux pages » la ou elles
+      // tiennent).
       expect(dans(t.tc.coran.modes.unePage), findsOneWidget);
       expect(dans(t.tc.coran.modes.verset), findsOneWidget);
       expect(find.text(t.tc.coran.modes.focus), findsNothing);

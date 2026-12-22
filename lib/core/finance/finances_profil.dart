@@ -1,23 +1,21 @@
 // La finance d'un profil eleve et la synthese du foyer, telles qu'une source
-// les rend (FI-1c, guide Finance V4 §1.1, §1.2, §1.7, §5.1, §5.2 ; FI-BR-03,
-// FI-BR-04).
+// les rend.
 //
 // **Aucun calcul dans Flutter** (FI6) : chaque montant, chaque ligne de
 // mensualite et chaque etat arrivent deja arretes. Le total du foyer est une
-// LECTURE : jamais un portefeuille, jamais une autorisation (FI1, FIN4-07).
+// LECTURE : jamais un portefeuille, jamais une autorisation.
 //
-// **Donnees par role** (lecon 15, revue FI-1a:96-106) : ces objets ne sont
-// rendus qu'au titulaire et a l'eleve adulte pour son seul profil ; l'enfant
-// et le second adulte n'en recoivent jamais, meme en chargement ou en
-// erreur. L'acces de l'enfant passe par `PortAccesFoyer`, sans montant ni
-// cause.
+// **Donnees par role** : ces objets ne sont rendus qu'au titulaire et a l'eleve
+// adulte pour son seul profil ; l'enfant et le second adulte n'en recoivent
+// jamais, meme en chargement ou en erreur. L'acces de l'enfant passe par
+// `PortAccesFoyer`, sans montant ni cause.
 
 import 'package:flutter/foundation.dart';
 
 import 'montant.dart';
 
-/// L'etat financier d'un profil (guide §5.1 « etats visuels »). Un etat se
-/// dit toujours par un texte, jamais par la couleur seule (FI17).
+/// L'etat financier d'un profil. Un etat se dit toujours par un texte, jamais
+/// par la couleur seule (FI17).
 enum EtatFinancier {
   /// Le mois courant est finance.
   finance,
@@ -41,8 +39,8 @@ enum EtatFinancier {
   aRegulariser,
 }
 
-/// La nature d'une ligne de mensualite (guide §1.3, §1.8, FI5). Seules les
-/// lignes RENDUES s'affichent : jamais une remise qui n'existe pas.
+/// La nature d'une ligne de mensualite. Seules les lignes RENDUES s'affichent :
+/// jamais une remise qui n'existe pas.
 enum NatureLigneMensualite {
   /// Le tarif academique de base.
   tarif,
@@ -53,18 +51,17 @@ enum NatureLigneMensualite {
   /// La reduction du calendrier (prorata du premier mois payant).
   prorata,
 
-  /// La bourse Rewayah (18/10/2026), jamais cumulee avec une autre remise.
+  /// La bourse Rewayah, jamais cumulee avec une autre remise.
   bourse,
 
-  /// Un acces offert par la direction (lot A, 02/11/2026), meme place que la
-  /// bourse sur la facture.
+  /// Un acces offert par la direction, meme place que la bourse sur la facture.
   accesOffert,
 
-  /// Un prix special accorde par la direction (lot A, 02/11/2026), meme
-  /// place que la bourse sur la facture.
+  /// Un prix special accorde par la direction, meme place que la bourse sur la
+  /// facture.
   prixSpecial,
 
-  /// La part d'un trimestre ou d'une annee paye d'avance (18/10/2026).
+  /// La part d'un trimestre ou d'une annee paye d'avance.
   remisePrepaiement,
 
   /// Un avoir.
@@ -90,10 +87,10 @@ class LigneMensualite {
   /// Son montant, signe compris (negatif pour une remise ou un avoir).
   final Montant montant;
 
-  /// Le rang familial du membre payant (3 = troisieme), **rendu par la
-  /// source** pour une remise de rang (« Remise familiale 3e membre », guide
-  /// §5.2) ; `null` pour les autres lignes, ou quand la source ne le rend pas
-  /// (le libelle reste alors « Remise familiale », jamais un rang suppose).
+  /// Le rang familial du membre payant (3 = troisieme), **rendu par la source**
+  /// pour une remise de rang ; `null` pour les autres lignes, ou quand la
+  /// source ne le rend pas (le libelle reste alors « Remise familiale », jamais
+  /// un rang suppose).
   final int? rang;
 }
 
@@ -170,7 +167,7 @@ class FinancesProfil {
   /// Le nom de la classe, deja redige, ou `null`.
   final String? classe;
 
-  /// L'age, seulement s'il est rendu (revue FI-1a E-13).
+  /// L'age, seulement s'il est rendu.
   final int? age;
 
   /// L'etat financier.
@@ -202,7 +199,7 @@ class FinancesProfil {
   final DateTime? finConservation;
 }
 
-/// La synthese du foyer, en LECTURE seulement (FI1, guide §5.1).
+/// La synthese du foyer, en LECTURE seulement.
 @immutable
 class SyntheseFoyer {
   /// Cree la synthese.
@@ -230,7 +227,7 @@ class SyntheseFoyer {
   final int paiementsDuMois;
 }
 
-/// Les finances du foyer vues par le titulaire (FI-BR-03, FI-BR-04).
+/// Les finances du foyer vues par le titulaire.
 @immutable
 class FinancesFoyer {
   /// Cree la vue.

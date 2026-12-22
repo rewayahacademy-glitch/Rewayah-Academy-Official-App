@@ -1,7 +1,7 @@
-// DELEG-FIN-1 : les sorties retenues par le delai de securite (au-dessus du
-// plafond par transaction), que la Direction peut annuler avant leur
-// liberation. La liste, le delai et la date de liberation sont rendus par la
-// source (CPT-BR-13) ; l'ecran n'additionne rien et ne calcule aucun delai.
+// Les sorties retenues par le delai de securite (au-dessus du plafond par
+// transaction), que la Direction peut annuler avant leur liberation. La liste,
+// le delai et la date de liberation sont rendus par la source ; l'ecran
+// n'additionne rien et ne calcule aucun delai.
 //
 // Cinq etats : chargement (`Skeleton`), contenu, vide (phrase), erreur
 // (`EtatSysteme`, « Reessayer »), hors ligne ; plus « pas encore disponible »

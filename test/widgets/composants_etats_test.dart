@@ -266,9 +266,9 @@ void main() {
   });
 
   group('BlocAsynchrone : squelette, prolonge, perdu, contenu', () {
-    // MA-2COL-1 : `piedEchec` reste sous tout echec et indisponibilite
-    // (erreur typee, erreur par defaut, tentative perdue), jamais sous le
-    // squelette ni le contenu.
+    // `piedEchec` reste sous tout echec et indisponibilite (erreur typee,
+    // erreur par defaut, tentative perdue), jamais sous le squelette ni le
+    // contenu.
     testWidgets('piedEchec : sous l echec, l indisponible et la tentative '
         'perdue ; ni sous le squelette ni sous le contenu', (
       WidgetTester tester,
@@ -610,8 +610,8 @@ void main() {
       semantique.dispose();
     });
 
-    // COM-F-Q5-R : sur sa page, la cloche est pleine et a l'encre d'accent ;
-    // au repos, contour et encre de la coquille. Clair et sombre.
+    // Sur sa page, la cloche est pleine et a l'encre d'accent ; au repos,
+    // contour et encre de la coquille. Clair et sombre.
     for (final Brightness luminosite in Brightness.values) {
       testWidgets(
         'active : icone pleine a l encre d accent (${luminosite.name})',

@@ -1,7 +1,6 @@
-// LOT 4 (CONTRAT-COMPORTEMENT §2, verificateur du 14/12/2026) : la mention
-// « Donnees fictives, aucun envoi. » de la demonstration est une information
-// neutre : ni coche de reussite, ni icone d'echec ; et elle ne reste pas
-// d'une page a l'autre (retiree quand son ecran s'en va).
+// La mention « Donnees fictives, aucun envoi. » de la demonstration est une
+// information neutre : ni coche de reussite, ni icone d'echec ; et elle ne
+// reste pas d'une page a l'autre (retiree quand son ecran s'en va).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

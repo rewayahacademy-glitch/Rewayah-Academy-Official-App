@@ -84,11 +84,11 @@ import 'pile_a_faire.dart';
 import 'salle_rejoignable.dart';
 import 'seances_reportees_famille.dart';
 
-/// SALLE-1D (E06, reprise du 10/12/2026) : le bouton « Rejoindre » de l'Accueil
-/// du parent, epingle en bas de l'ecran au telephone, au-dessus de la barre
-/// basse : sous le pouce, dans la moitie basse, comme le bouton « Participer »
-/// de Meet. Le corps de l'Accueil le publie ; la page le pose. Rien d'autre ne
-/// change de place : l'ordre du reste de l'Accueil est celui d'avant.
+/// Le bouton « Rejoindre » de l'Accueil du parent, epingle en bas de l'ecran au
+/// telephone, au-dessus de la barre basse : sous le pouce, dans la moitie
+/// basse, comme le bouton « Participer » de Meet. Le corps de l'Accueil le
+/// publie ; la page le pose. Rien d'autre ne change de place : l'ordre du reste
+/// de l'Accueil est celui d'avant.
 final Provider<ValueNotifier<Widget?>> actionEpingleeAccueilProvider =
     Provider<ValueNotifier<Widget?>>((Ref ref) {
       final ValueNotifier<Widget?> epinglee = ValueNotifier<Widget?>(null);
@@ -144,22 +144,20 @@ presenceEleveProvider =
       return maPresence(lignes, cle.eleveId);
     });
 
-/// L'Accueil du tuteur (`/tuteur`, lot C, sous-paquet 1).
+/// L'Accueil du tuteur.
 ///
-/// Ordre de lecture du mandat et des maquettes V1 / V2 : titre et
-/// notifications (portes par la coquille), selecteur des profils eleves,
-/// prochaine seance du profil selectionne, blocage eventuel, « Avant le
-/// prochain cours », « Derniere seance ».
+/// Ordre de lecture du mandat et des maquettes V1 / V2 : titre et notifications
+/// (portes par la coquille), selecteur des profils eleves, prochaine seance du
+/// profil selectionne, blocage eventuel, « Avant le prochain cours », «
+/// Derniere seance ».
 ///
-/// Une seule composition, la grille Bento partagee (BENTO-2, DASH_STRATEGIE.md
-/// §3.4) : une colonne sur telephone, tuiles de tailles variees au-dela. Seul
-/// le format change la composition, jamais le theme.
+/// Une seule composition, la grille Bento partagee : une colonne sur telephone,
+/// tuiles de tailles variees au-dela. Seul le format change la composition,
+/// jamais le theme.
 ///
 /// **Ce que l'ecran ne fait plus**, et ou la fonction vit desormais (une
-/// fonction = un seul endroit) : « Assister » (l'observation se fait depuis
-/// la classe, lot O) ; « Gerer le foyer » et les dates d'acces (Foyer, lot B ;
-/// Compte, lot E) ; le lien « Mes groupes » (remplace par « Voir la
-/// classe »).
+/// fonction = un seul endroit) : « Assister » ; « Gerer le foyer » et les dates
+/// d'acces ; le lien « Mes groupes » (remplace par « Voir la classe »).
 class AccueilFamillePage extends ConsumerStatefulWidget {
   /// Cree l'Accueil.
   const AccueilFamillePage({
@@ -169,11 +167,10 @@ class AccueilFamillePage extends ConsumerStatefulWidget {
     this.titulaireId,
   });
 
-  /// La cle de la carte des finances du profil choisi (lot F1).
+  /// La cle de la carte des finances du profil choisi.
   static const Key financesKey = Key('tuteur.accueil.finances');
 
-  /// L'entree vers l'espace d'eleve du tuteur qui suit aussi des cours
-  /// (ONBOARDING-TUTEUR, 09/11/2026).
+  /// L'entree vers l'espace d'eleve du tuteur qui suit aussi des cours.
   static const Key espaceEleveKey = Key('tuteur.accueil.espaceEleve');
 
   /// Le lien discret « Utiliser un autre appareil » du titulaire sans appareil
@@ -200,9 +197,9 @@ class AccueilFamillePage extends ConsumerStatefulWidget {
   /// « eleve autonome » est servie (`AccueilFamilleRelie`).
   final VoidCallback? onOuvrirEspaceEleve;
 
-  /// L'identifiant du profil eleve du titulaire (le sien). Le lien « Ouvrir
-  /// mon espace eleve » ne se montre que sous son profil, jamais sous celui
-  /// d'un enfant (ACCUEIL-TUTEUR-UNE-PORTE, 09/11/2026).
+  /// L'identifiant du profil eleve du titulaire (le sien). Le lien « Ouvrir mon
+  /// espace eleve » ne se montre que sous son profil, jamais sous celui d'un
+  /// enfant.
   final String? titulaireId;
 
   /// L'horloge de l'appareil, **pour mesurer un ecoulement seulement** :
@@ -228,8 +225,6 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
     // L'invitation au forfait famille se glisse en tete quand elle existe :
     // elle fait partie de la meme porte que le reste (un seul squelette).
     final bool invitationArrivee = _arrivee(ref.watch(invitationRecueProvider));
-    // Admission, lot C : a la premiere ouverture apres l'acceptation, les
-    // enfants de la demande recoivent leur profil ; le foyer se relit.
     ref.listen<AsyncValue<int>>(profilsDemandeCreesProvider, (
       AsyncValue<int>? _,
       AsyncValue<int> lies,
@@ -258,8 +253,7 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
                     unawaited(GoRouter.of(context).push<void>(chemin)),
                 avecReprise: false,
               ),
-            // PARCOURS-BOUT-EN-BOUT (B4) : l'appareil n'est pas a l'heure de la
-            // ville du foyer.
+            // L'appareil n'est pas a l'heure de la ville du foyer.
             const AvertissementFuseau(),
             BlocAsynchrone<List<ProfilEleveFoyer>>(
               // Tant que l'invitation n'est pas arrivee : l'attente, pas le vide.
@@ -289,9 +283,8 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
         ),
       ),
     );
-    // SALLE-1D (E06) : le bouton « Rejoindre » epingle, s'il y en a un.
-    // SALLE-1E (29) : il a un fond plein et le contenu lui reserve sa place en
-    // bas : rien ne passe sous lui.
+    // Le bouton « Rejoindre » epingle, s'il y en a un. Il a un fond plein et le
+    // contenu lui reserve sa place en bas : rien ne passe sous lui.
     final AppPalette palette = AppPalette.of(context);
     return ValueListenableBuilder<Widget?>(
       valueListenable: ref.read(actionEpingleeAccueilProvider),
@@ -443,11 +436,11 @@ class _ContenuEtat extends ConsumerState<_Contenu> {
 
   @override
   Widget build(BuildContext context) {
-    // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : l'enfant choisi est dans
-    // l'adresse (`?eleve=`) : un rechargement le garde. H19-F (S1-07) : la
-    // memoire de session est le seul detenteur du choix ; l'adresse n'est
-    // lue qu'a une ouverture (`EnfantDeLAdresse`), jamais a chaque redessin :
-    // le retour sur l'onglet ne defait plus le choix fait dans Suivi.
+    // L'enfant choisi est dans l'adresse (`?eleve=`) : un rechargement le
+    // garde. H19-F (S1-07) : la memoire de session est le seul detenteur du
+    // choix ; l'adresse n'est lue qu'a une ouverture (`EnfantDeLAdresse`),
+    // jamais a chaque redessin : le retour sur l'onglet ne defait plus le choix
+    // fait dans Suivi.
     final String? memoire = ref.watch(selectionEleveProvider);
     final String? demande = widget.enfantDemande ?? memoire;
     final String choisi = profilRetenu(widget.profils, demande)!.eleveId;
@@ -484,11 +477,10 @@ class _ContenuEtat extends ConsumerState<_Contenu> {
   }
 }
 
-/// C1-FENETRE (revue du pilote, 04/12/2026, point 5) : l'Accueil change a
-/// T-5 pile, pas jusqu'a 30 s plus tard (battement de l'ancre). La bascule de
-/// la seance du profil (debut moins [seuilEntreeSalle], comme
-/// `CadenceSeance`) arme un seul minuteur ; a son heure, le corps se refait
-/// avec l'instant serveur de la bascule. Aucune lecture ajoutee.
+/// L'Accueil change a T-5 pile, pas jusqu'a 30 s plus tard (battement de
+/// l'ancre). La bascule de la seance du profil (debut moins [seuilEntreeSalle],
+/// comme `CadenceSeance`) arme un seul minuteur ; a son heure, le corps se
+/// refait avec l'instant serveur de la bascule. Aucune lecture ajoutee.
 class _CorpsAccueil extends ConsumerWidget {
   const _CorpsAccueil({
     required this.profils,
@@ -547,8 +539,6 @@ class _CorpsAccueilA extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final Gabarit gabarit = AppGabarit.de(context);
     final bool compact = gabarit == Gabarit.mobile;
@@ -582,8 +572,8 @@ class _CorpsAccueilA extends ConsumerWidget {
             presenceEleveProvider((seanceId: derniereId, eleveId: eleveId)),
           );
 
-    // UX-009 : le profil choisi lit aussi l'horloge de sa classe, comme sa
-    // carte ; le selecteur ne dit pas « Prévue » au-dessus de « En direct ».
+    // Le profil choisi lit aussi l'horloge de sa classe, comme sa carte ; le
+    // selecteur ne dit pas « Prévue » au-dessus de « En direct ».
     Widget selecteurAvec(SessionClockVM? horloge) => SelecteurProfils(
       profils: <ProfilSelectionnable>[
         for (final ProfilEleveFoyer p in profils)
@@ -603,9 +593,9 @@ class _CorpsAccueilA extends ConsumerWidget {
     );
     final Widget selecteur = selecteurAvec(null);
 
-    // ACCUEIL-TUTEUR-UNE-PORTE (09/11/2026) : sous la rangee, et seulement
-    // quand le profil choisi est celui du titulaire et que la capacite est
-    // servie. La rangee reste le premier bloc, a la meme place pour tous.
+    // Sous la rangee, et seulement quand le profil choisi est celui du
+    // titulaire et que la capacite est servie. La rangee reste le premier bloc,
+    // a la meme place pour tous.
     final VoidCallback? ouvrirEspace = onOuvrirEspaceEleve;
     final Widget? lienEspaceEleve =
         ouvrirEspace != null && titulaireId != null && eleveId == titulaireId
@@ -626,15 +616,15 @@ class _CorpsAccueilA extends ConsumerWidget {
         classe.value == null &&
         prochaine.hasValue &&
         prochaine.value == null;
-    // CL-SANS-PROF : une lecture groupee pour tout le foyer, et seulement
-    // quand l'application a son serveur (sinon, la page d'avant).
+    // Une lecture groupee pour tout le foyer, et seulement quand l'application
+    // a son serveur (sinon, la page d'avant).
     final AsyncValue<List<ClasseAttenteFoyer>>? attente =
         sansClasse && ref.watch(portClassesAttenteFoyerProvider) != null
         ? ref.watch(classesAttenteFoyerProvider)
         : null;
-    // ACCUEIL-HORAIRE (05/11/2026) : l'enfant choisi a un horaire a choisir ;
-    // une seule carte le dit (CarteChoisirClasse), a la place du bloc du
-    // parcours et de « Aucune classe pour ... », qui disaient la meme chose.
+    // L'enfant choisi a un horaire a choisir ; une seule carte le dit
+    // (CarteChoisirClasse), a la place du bloc du parcours et de « Aucune
+    // classe pour ... », qui disaient la meme chose.
     final ParcoursApprenant? horaireAChoisir = ref
         .watch(parcoursFoyerProvider)
         .value
@@ -644,19 +634,16 @@ class _CorpsAccueilA extends ConsumerWidget {
               etapeParcours(p) == EtapeParcours.horaireAChoisir,
         )
         .firstOrNull;
-    // PROFILS-EFFET (directeur, 12/11/2026) : entre deux profils, le contenu
-    // change par un fondu court (FonduContenuProfil) ; le rond choisi, lui,
-    // est pris des le toucher. La porte unique de la 422 reste la regle :
-    // `eleveId` (le contenu) ne change que quand les donnees sont la ;
-    // `selectionId` suit le toucher.
-    // 432 (train du 11/11, choix du garde-cap) : le lien discret « Utiliser
-    // un autre appareil » reste fixe avec la rangee, juste apres
-    // lienEspaceEleve ; seul le contenu du profil change.
-    // H14-C (directeur, 18/12/2026 : « sans oublier les élèves/famille ») :
-    // « Installer l'application sur ce téléphone », fixe avec la rangée comme
-    // « Utiliser un autre appareil », rendu seulement sur un téléphone où
-    // l'application n'est pas installée. Comme lui, il s'efface devant
-    // « Rejoindre » ou une alerte, qui restent en tête (lu a l'appel).
+    // Entre deux profils, le contenu change par un fondu court
+    // (FonduContenuProfil) ; le rond choisi, lui, est pris des le toucher. La
+    // porte unique de la 422 reste la regle : `eleveId` (le contenu) ne change
+    // que quand les donnees sont la ; `selectionId` suit le toucher. 432 : le
+    // lien discret « Utiliser un autre appareil » reste fixe avec la rangee,
+    // juste apres lienEspaceEleve ; seul le contenu du profil change. «
+    // Installer l'application sur ce téléphone », fixe avec la rangée comme «
+    // Utiliser un autre appareil », rendu seulement sur un téléphone où
+    // l'application n'est pas installée. Comme lui, il s'efface devant «
+    // Rejoindre » ou une alerte, qui restent en tête (lu a l'appel).
     bool lienInstaller = true;
     Widget contenuProfil(
       Widget rangee,
@@ -686,9 +673,8 @@ class _CorpsAccueilA extends ConsumerWidget {
       child: LienFleche(
         key: AccueilFamillePage.autreAppareilKey,
         libelle: t.tuteur.accueil.autreAppareil,
-        // AUTRE-PROFIL-ELEVE (12/11/2026) : le titulaire se connecte a
-        // son propre compte sur l'autre appareil, sans jumelage (le
-        // serveur refuse d'appairer un compte tuteur).
+        // Le titulaire se connecte a son propre compte sur l'autre appareil,
+        // sans jumelage (le serveur refuse d'appairer un compte tuteur).
         onPress: () => unawaited(ouvrirFeuilleAutreAppareil(context)),
         alignerEnDebut: true,
       ),
@@ -697,15 +683,14 @@ class _CorpsAccueilA extends ConsumerWidget {
       publierActionEpinglee(ref, null);
       return contenuProfil(selecteur, <Widget>[
         Ecart.vXl,
-        // L2 : ce qui attend un geste (demande, presentation, accord des
-        // visites, WhatsApp) vit dans la pile « A faire », jamais empile
-        // au-dessus de la carte.
+        // Ce qui attend un geste (demande, presentation, accord des visites,
+        // WhatsApp) vit dans la pile « A faire », jamais empile au-dessus de la
+        // carte.
         const PileAFaire(),
-        // CL-SANS-PROF (03/12/2026) : place dans une classe qui attend son
-        // enseignant, l'eleve a sa classe ; « Aucune classe » serait faux.
-        // Sur ordinateur, la carte prend la place de la carte de la classe
-        // (une demi-grille, meme regle que la grille des inscrits), jamais
-        // toute la largeur (directeur, 21/11/2026). Une grille a une seule
+        // Place dans une classe qui attend son enseignant, l'eleve a sa classe
+        // ; « Aucune classe » serait faux. Sur ordinateur, la carte prend la
+        // place de la carte de la classe (une demi-grille, meme regle que la
+        // grille des inscrits), jamais toute la largeur. Une grille a une seule
         // tuile la remplirait : la largeur se pose ici.
         if (blocAttenteARendre(attente, eleveId))
           LayoutBuilder(
@@ -730,8 +715,8 @@ class _CorpsAccueilA extends ConsumerWidget {
             },
           )
         // Entree transitoire du questionnaire (revue C, M3 ; demande C-7) :
-        // gardee tant que Fiche > Inscription (lot B) n'est pas integree.
-        // Silencieuse quand aucun apprenant n'a de parcours a suivre.
+        // gardee tant que Fiche > Inscription n'est pas integree. Silencieuse
+        // quand aucun apprenant n'a de parcours a suivre.
         else if (horaireAChoisir != null)
           CarteChoisirClasse(apprenant: horaireAChoisir)
         else ...<Widget>[
@@ -752,12 +737,11 @@ class _CorpsAccueilA extends ConsumerWidget {
     }
 
     final bool inscrit = classe.value != null || prochaine.value != null;
-    // TITULAIRE-SANS-APPAREIL (directeur, 11/11/2026) : le titulaire, qui suit
-    // lui-meme ses cours (son id est celui du profil, jamais son role), entre
-    // en salle depuis cet appareil : le serveur ne demande aucun appareil
-    // jumele (`autoriser_jeton_video`). Aucune alerte, aucune lumiere rouge, il
-    // n'est jamais compte parmi les bloques ; un lien discret et facultatif
-    // mene a l'appairage.
+    // Le titulaire, qui suit lui-meme ses cours (son id est celui du profil,
+    // jamais son role), entre en salle depuis cet appareil : le serveur ne
+    // demande aucun appareil jumele (`autoriser_jeton_video`). Aucune alerte,
+    // aucune lumiere rouge, il n'est jamais compte parmi les bloques ; un lien
+    // discret et facultatif mene a l'appairage.
     final bool sansAppareil =
         inscrit &&
         appareils.hasValue &&
@@ -765,12 +749,9 @@ class _CorpsAccueilA extends ConsumerWidget {
         aucunAppareilPret(appareils.requireValue, eleveId);
     final bool blocage = sansAppareil && !titulaire;
 
-    // D6 et R8 (24/10/2026) : salle ouverte ou seance en direct, la tache
-    // immediate est d'y entrer ; le bouton prend la place du blocage en tete
-    // (un seul bouton plein, jamais un bouton dans la carte-lien).
-    // NAV-REFONTE 2b : « salle rejoignable » se lit dans le provider unique,
-    // celui du halo vert du cercle Compte (seances fermees, seance ouverte,
-    // concierge (a) par l'horloge de la Classe).
+    // D6 et R8 : salle ouverte ou seance en direct, la tache immediate est d'y
+    // entrer ; le bouton prend la place du blocage en tete (un seul bouton
+    // plein, jamais un bouton dans la carte-lien).
     final SalleDeLEleve salle = ref.watch(
       salleDeLEleveProvider((
         eleveId: eleveId,
@@ -784,10 +765,6 @@ class _CorpsAccueilA extends ConsumerWidget {
     );
     final bool rejoindre = salle.parSeance;
     final SessionClockVM? horlogeClasse = salle.horlogeClasse;
-    // Defaut du 30/10/2026 : le cours du moment d'une Classe sans seance en
-    // base (nee pendant son creneau) passe avant la prochaine seance creee,
-    // celle de la semaine suivante ; la carte le dit, l'horloge du serveur
-    // donne ses bornes.
     final SeanceFamille? coursDuMoment = coursSansSeanceAvant(
       horlogeClasse,
       prochaine: prochaine.value,
@@ -812,7 +789,7 @@ class _CorpsAccueilA extends ConsumerWidget {
               // `parSeance` n'est vrai qu'avec une seance.
               seance: seanceOuverte!,
               eleve: profil,
-              // C1-FENETRE : de T-20 a T-5, « Essayer la camera et le micro ».
+              // De T-20 a T-5, « Essayer la camera et le micro ».
               essai: !salle.reellementOuverte(maintenantServeurUtc),
             ),
           )
@@ -843,23 +820,23 @@ class _CorpsAccueilA extends ConsumerWidget {
                     )
                   : null);
     final Widget? bandeau = actionSeance ?? alerte;
-    // SALLE-1D (E06) : au telephone (portrait), le bouton « Rejoindre » est
-    // epingle en bas de la page, sous le pouce ; la carte ne le porte plus.
+    // Au telephone (portrait), le bouton « Rejoindre » est epingle en bas de la
+    // page, sous le pouce ; la carte ne le porte plus.
     final bool epingler =
         actionSeance != null &&
         compact &&
         MediaQuery.sizeOf(context).height >= hauteurMinEpingle;
 
-    // PHOTOS-B : la photo vient de `photoPersonneProvider`, jamais de la cle
-    // copiee dans le profil ; posee ailleurs, elle apparait ici sans recharger.
+    // La photo vient de `photoPersonneProvider`, jamais de la cle copiee dans
+    // le profil ; posee ailleurs, elle apparait ici sans recharger.
     final Widget carte = CarteClasseSeance(
       profil: profil,
       urlPhotoEleve: ref.watch(photoPersonneProvider(profil.eleveId)).value,
       classe: classe,
       seance: seanceAffichee,
       maintenantServeurUtc: maintenantServeurUtc,
-      // UX-009 : la meme horloge que le bouton « Rejoindre la salle avec » ;
-      // la carte ne dit plus « non confirmée » sous un bouton qui ouvre.
+      // La meme horloge que le bouton « Rejoindre la salle avec » ; la carte ne
+      // dit plus « non confirmée » sous un bouton qui ouvre.
       horlogeClasse: horlogeClasse,
       compact: compact,
       onVoirClasse: (String id) => unawaited(
@@ -878,9 +855,8 @@ class _CorpsAccueilA extends ConsumerWidget {
       },
     );
 
-    // LUMIERE-ACCUEILS (11/11/2026) : trois lumieres, toutes tirees d'etats que
-    // le serveur rend (voir `signauxFamille`) ; l'arbitre n'en fait tourner
-    // qu'une seule par ecran.
+    // Trois lumieres, toutes tirees d'etats que le serveur rend (voir
+    // `signauxFamille`) ; l'arbitre n'en fait tourner qu'une seule par ecran.
     final bool fermees =
         ouvertureSeances(ref.watch(accesEleveProvider(eleveId)).value) ==
         OuvertureSeances.fermees;
@@ -893,10 +869,10 @@ class _CorpsAccueilA extends ConsumerWidget {
             )),
           );
     final List<SignalAccueil<MotifFamille>> signaux = signauxFamille(
-      // Le blocage n'est la tuile du haut que si la salle n'est pas
-      // rejoignable : sinon la tuile est le bouton « Rejoindre ».
-      // C1-FENETRE (04/12/2026) : de T-20 a T-5, seul l'essai est ouvert ;
-      // la lueur verte attend T-5, comme le cercle Compte et la Classe.
+      // Le blocage n'est la tuile du haut que si la salle n'est pas rejoignable
+      // : sinon la tuile est le bouton « Rejoindre ». De T-20 a T-5, seul
+      // l'essai est ouvert ; la lueur verte attend T-5, comme le cercle Compte
+      // et la Classe.
       salleRejoignable:
           salle.rejoignable && salle.reellementOuverte(maintenantServeurUtc),
       accesBloque:
@@ -948,10 +924,10 @@ class _CorpsAccueilA extends ConsumerWidget {
       onReessayer: () => ref.invalidate(derniereSeanceProvider(eleveId)),
     );
 
-    // Lot F1 : les finances du profil choisi en un geste (solde, prochain
-    // debit, ce qu'il reste a financer). Aucun chiffre ici : la fiche
-    // Finances est la seule lecture, et dit « pas encore publie » tant que
-    // le serveur ne rend rien (FI-BR-03).
+    // Les finances du profil choisi en un geste (solde, prochain debit, ce
+    // qu'il reste a financer). Aucun chiffre ici : la fiche Finances est la
+    // seule lecture, et dit « pas encore publie » tant que le serveur ne rend
+    // rien.
     final Widget finances = CarteAccesFinance(
       key: AccueilFamillePage.financesKey,
       titre: t.tuteur.accueil.financesTitre(
@@ -963,13 +939,13 @@ class _CorpsAccueilA extends ConsumerWidget {
       ),
     );
 
-    // L2 (maquettes famille, accueil.html) : sur ordinateur, deux colonnes ;
-    // a gauche la carte de la seance (qui porte le temporaire) et la
-    // Bibliotheque, a droite la pile « A faire » et « Avant le prochain
-    // cours » ; dessous, la derniere seance et les finances. Sur telephone,
-    // une colonne, dans cet ordre. Les deux colonnes ne s'ouvrent que si la
-    // carte de la classe garde [largeurMinCarteClasse] x echelle du texte
-    // (BENTO-2b) ; sinon tout s'empile, comme sur tablette etroite.
+    // L2 (maquettes famille, accueil.html) : sur ordinateur, deux colonnes ; a
+    // gauche la carte de la seance (qui porte le temporaire) et la
+    // Bibliotheque, a droite la pile « A faire » et « Avant le prochain cours »
+    // ; dessous, la derniere seance et les finances. Sur telephone, une
+    // colonne, dans cet ordre. Les deux colonnes ne s'ouvrent que si la carte
+    // de la classe garde [largeurMinCarteClasse] x echelle du texte ; sinon
+    // tout s'empile, comme sur tablette etroite.
     final double marge = compact ? AppSpacing.lg : AppSpacing.xxl;
     final double echelle = MediaQuery.textScalerOf(context).scale(1);
     final Widget? lumiereAction = actionSeance == null
@@ -992,8 +968,8 @@ class _CorpsAccueilA extends ConsumerWidget {
           Ecart.vLg,
         ],
         carte,
-        // H18 (18/12/2026) : une seance que personne n'a donnee, et sa
-        // nouvelle date, sous la carte de la seance ; rien sinon.
+        // Une seance que personne n'a donnee, et sa nouvelle date, sous la
+        // carte de la seance ; rien sinon.
         BlocSeancesReporteesFamille(eleveId: eleveId),
         // PROFILS P2 : la Bibliotheque, sous la classe du profil choisi.
         const LigneBibliothequeClasse(),
@@ -1028,7 +1004,7 @@ class _CorpsAccueilA extends ConsumerWidget {
       LayoutBuilder(
         builder: (BuildContext _, BoxConstraints contraintes) {
           // Gauche 3/5, droite 2/5 : la carte garde la plus grande place, et la
-          // colonne de droite garde de quoi lire sa pile (BENTO-2b).
+          // colonne de droite garde de quoi lire sa pile.
           final double utile = contraintes.maxWidth - GrilleBento.ecart;
           final bool colonnes =
               utile * 2 / 5 >=
@@ -1138,13 +1114,13 @@ class _CorpsAccueilA extends ConsumerWidget {
   }
 }
 
-/// Le cours du moment d'une Classe, tire de son horloge ([horloge], lue sur
-/// le serveur par `horloge_classe`), quand sa seance n'existe pas encore et
-/// qu'il passe avant [prochaine] (defaut du 30/10/2026). `null` sinon : la
-/// carte garde la prochaine seance creee.
+/// Le cours du moment d'une Classe, tire de son horloge ([horloge], lue sur le
+/// serveur par `horloge_classe`), quand sa seance n'existe pas encore et qu'il
+/// passe avant [prochaine]. `null` sinon : la carte garde la prochaine seance
+/// creee.
 ///
-/// La seance rendue n'a pas d'identifiant (`seanceId` vide) : la carte ne
-/// fait que l'afficher ; « Rejoindre » passe par l'horloge et le concierge
+/// La seance rendue n'a pas d'identifiant (`seanceId` vide) : la carte ne fait
+/// que l'afficher ; « Rejoindre » passe par l'horloge et le concierge
 /// (`BoutonRejoindreClasseAvecEleve`).
 SeanceFamille? coursSansSeanceAvant(
   SessionClockVM? horloge, {

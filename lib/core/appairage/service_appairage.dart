@@ -164,14 +164,12 @@ abstract interface class ServiceAppairage {
     String? genre,
   });
 
-  /// Ecrit les trois reglages de `TUT-05` pour un enfant du foyer.
-  ///
   /// **Deux colonnes, pas une de plus.** Ce que la base autorise ici est un
   /// `GRANT UPDATE (interface_mode, camera_policy)` ; la photo ([cleAvatar])
-  /// passe par la fonction `poser_photo_eleve` (PHOTOS-2a) :
-  /// le niveau, la riwaya et le type d'eleve sont des donnees pedagogiques, et
-  /// la porte de l'administration pour les changer est ailleurs. Une RLS borne
-  /// les lignes, pas les colonnes, d'ou ce grant (invariant I6, defaut 3.3).
+  /// passe par la fonction `poser_photo_eleve` : le niveau, la riwaya et le
+  /// type d'eleve sont des donnees pedagogiques, et la porte de
+  /// l'administration pour les changer est ailleurs. Une RLS borne les lignes,
+  /// pas les colonnes, d'ou ce grant (invariant I6, defaut 3.3).
   ///
   /// Chaque parametre laisse a `null` ce qui ne change pas : cet ecran regle un
   /// reglage a la fois, et envoyer les trois a chaque fois ecraserait ce qu'un
@@ -261,9 +259,8 @@ class ServiceAppairageSupabase implements ServiceAppairage {
         'last_name': nom,
         'age': age,
         'level': ?niveau,
-        // MINEUR-FANTOME B (07/11/2026) : valeur SQL de public.gender
-        // (male, female) ; la fonction Edge l'exige et la pose dans
-        // app_metadata.
+        // Valeur SQL de public.gender (male, female) ; la fonction Edge l'exige
+        // et la pose dans app_metadata.
         'gender': ?genre,
       },
     );

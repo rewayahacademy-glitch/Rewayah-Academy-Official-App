@@ -1,8 +1,8 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : Pedagogie > Calendrier, monte par
-// le VRAI routeur (l'application en demonstration d'administration). Les dates
-// de l'ecole (liste, ajout, modification, publication, retrait) et les pauses
-// (demandes a traiter, decisions recentes, pause d'exception). Cinq etats par
-// section : chargement, contenu, vide, erreur, hors ligne. Un seul bouton plein.
+// Pedagogie > Calendrier, monte par le VRAI routeur (l'application en
+// demonstration d'administration). Les dates de l'ecole (liste, ajout,
+// modification, publication, retrait) et les pauses (demandes a traiter,
+// decisions recentes, pause d'exception). Cinq etats par section : chargement,
+// contenu, vide, erreur, hors ligne. Un seul bouton plein.
 
 import 'dart:async';
 
@@ -860,9 +860,6 @@ void main() {
     );
   });
 
-  // FLUIDITE-2, revue finale de #821 (points 5 et 6) : sur la vraie feuille,
-  // la recherche de l'eleve est l'en-tete fixe, la feuille garde toute sa
-  // hauteur tant qu'on cherche, et descend quand l'eleve est choisi.
   group('pause d exception au telephone (FLUIDITE-2)', () {
     testWidgets(
       '412x1400 : hauteur pleine et recherche fixe pendant la recherche ; '

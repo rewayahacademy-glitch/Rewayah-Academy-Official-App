@@ -18,30 +18,24 @@ import 'vue_globale_finance.dart';
 
 /// Les onglets du domaine Finance, dans l'ordre de `ongletsFinance()`.
 enum OngletFinance {
-  /// Vue globale (`/admin/finance`, guide Finance V4 §5.6, FI-11a).
+  /// Vue globale.
   vueGlobale,
 
-  /// Politiques commerciales (`/admin/finance/politiques`, guide §5.7,
-  /// FI-11b).
+  /// Politiques commerciales.
   politiques,
 
-  /// Reserve et delegation (`/admin/finance/reserve-delegation`, Comptable
-  /// V1 : spec Finance operationnelle §37, voie CPT-DIR).
+  /// Reserve et delegation.
   reserveDelegation,
 
-  /// A valider (`/admin/finance/a-valider`, decision Q-8 = (a) du 05/10,
-  /// CPT-VAL-1) : les demandes du Comptable a valider ou refuser.
+  /// A valider : les demandes du Comptable a valider ou refuser.
   aValider,
 
-  /// Paiements (`/admin/finance/paiements`, passation du 17/10/2026 point 3,
-  /// FAC-C-01) : un paiement recu hors de l'application, attribue a un eleve.
+  /// Paiements : un paiement recu hors de l'application, attribue a un eleve.
   paiements,
 
-  /// Paie des enseignants (`/admin/finance/paie`, directeur, 31/10/2026 :
-  /// la direction voit la paie avec son compte). Le meme ecran et la meme
-  /// source que les paiements a effectuer du Comptable
-  /// ([paie.PaiementsAEffectuerPage], `releve_paie_mensuel`), dans l'espace
-  /// de la direction.
+  /// Paie des enseignants. Le meme ecran et la meme source que les paiements a
+  /// effectuer du Comptable ([paie.PaiementsAEffectuerPage],
+  /// `releve_paie_mensuel`), dans l'espace de la direction.
   paie,
 }
 
@@ -84,8 +78,7 @@ class FinancePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<({String libelle, String chemin})> tous =
         onglets ?? ongletsFinance();
-    // PORTS-DIRECTION (pilote, 11/11/2026) : un onglet sans serveur n'est
-    // pas montre, jamais un « indisponible ».
+    // Un onglet sans serveur n'est pas montre, jamais un « indisponible ».
     final ({List<({String libelle, String chemin})> onglets, int indexActif})
     ouverts = ongletsOuverts(
       tous,

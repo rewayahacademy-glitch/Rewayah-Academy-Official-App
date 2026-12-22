@@ -1,6 +1,6 @@
-// IMAGE-CANDIDAT : captures R3 (sautees sans CAPTURE_DIR). Le fil du dossier d'un
-// candidat, telephone 390 x 844, francais et arabe : le message « [image] » sans
-// image (depot refuse) n'est plus ecrit.
+// Captures R3 (sautees sans CAPTURE_DIR). Le fil du dossier d'un candidat,
+// telephone 390 x 844, francais et arabe : le message « [image] » sans image
+// (depot refuse) n'est plus ecrit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

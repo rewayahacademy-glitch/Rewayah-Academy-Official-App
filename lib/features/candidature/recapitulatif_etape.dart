@@ -1,11 +1,10 @@
-// La derniere etape du parcours (CAND-01) : le recapitulatif en cartes (chaque
-// reponse se touche pour la changer), puis la carte des conditions de
-// remuneration en pourcentage et sa case, puis « Envoyer ma candidature ».
+// La derniere etape du parcours : le recapitulatif en cartes (chaque reponse se
+// touche pour la changer), puis la carte des conditions de remuneration en
+// pourcentage et sa case, puis « Envoyer ma candidature ».
 //
-// Les conditions viennent a la FIN, juste avant l'envoi (decision du directeur,
-// `PROPOSITION_REPARTITION_PAIEMENT.md` section 2) : la part de l'enseignant
-// est lue au serveur, jamais ecrite ici, et aucun montant n'est affiche
-// (decision du 22/10). Le succes ne se dit qu'apres la reponse du serveur.
+// Les conditions viennent a la FIN, juste avant l'envoi : la part de
+// l'enseignant est lue au serveur, jamais ecrite ici, et aucun montant n'est
+// affiche. Le succes ne se dit qu'apres la reponse du serveur.
 //
 // Le bouton plein n'est rendu que s'il peut aboutir : cadre religieux et
 // pedagogique publie et accepte, conditions lues, reseau present. Sinon une
@@ -439,13 +438,13 @@ class CarteConditions extends StatelessWidget {
             ),
           ],
           Ecart.vMd,
-          // Le moyen de versement (SPEC 4.2, CAND-01) : la case ne porte plus
-          // que sur les conditions, qui disent donc aussi par quel moyen la
-          // personne est payee.
+          // Le moyen de versement : la case ne porte plus que sur les
+          // conditions, qui disent donc aussi par quel moyen la personne est
+          // payee.
           Text(r.moyenValide, key: moyenValideKey, style: textes.bodyMedium),
           Ecart.vSm,
-          // La continuite (decision du directeur du 22/10/2026) : une clause
-          // des conditions que la personne accepte, pas une question.
+          // La continuite : une clause des conditions que la personne accepte,
+          // pas une question.
           Text(r.continuite, key: continuiteKey, style: textes.bodyMedium),
           Ecart.vSm,
           Text(r.coordonneesPlusTard, style: textes.bodyMedium),
@@ -556,16 +555,15 @@ class RecapitulatifEtape extends ConsumerStatefulWidget {
   /// La cle de la case des conditions.
   static const Key caseKey = ValueKey<String>('recap-accord');
 
-  /// CAND-PHOTO : le titre de la photo.
   static const Key photoTitreKey = ValueKey<String>('recap-photo');
 
-  /// CAND-PHOTO : la phrase sous la photo qui manque.
+  /// La phrase sous la photo qui manque.
   static const Key photoManqueKey = ValueKey<String>('recap-photo-manque');
 
-  /// CAND-PHOTO : la case de l'accord de publication.
+  /// La case de l'accord de publication.
   static const Key publicationKey = ValueKey<String>('recap-publication');
 
-  /// CAND-PHOTO : le nom du compte, qui vaut signature.
+  /// Le nom du compte, qui vaut signature.
   static const Key signatureKey = ValueKey<String>('recap-publication-nom');
 
   /// La cle du message d'etat de l'envoi.
@@ -578,17 +576,16 @@ class RecapitulatifEtape extends ConsumerStatefulWidget {
   ConsumerState<RecapitulatifEtape> createState() => _RecapitulatifEtapeState();
 }
 
-/// CAND-PHOTO : ce qui manque, signale apres « Envoyer » (UX-047).
+/// Ce qui manque, signale apres « Envoyer ».
 enum _Manque { photo, publication }
 
 class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
   bool _accord = false;
 
-  /// CAND-PHOTO : la case de l'accord de publication, requise.
+  /// La case de l'accord de publication, requise.
   bool _publication = false;
 
-  /// UX-047 : ce qui manque, signale sous lui-meme, jusqu'a ce qu'il soit
-  /// fait.
+  /// Ce qui manque, signale sous lui-meme, jusqu'a ce qu'il soit fait.
   _Manque? _manque;
   final GlobalKey _placePhoto = GlobalKey(debugLabel: 'recap-photo');
   final GlobalKey _placePublication = GlobalKey(
@@ -617,8 +614,8 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     return moi != null && ref.read(photoPersonneProvider(moi)).value != null;
   }
 
-  /// UX-047 : rien ne part ; la page descend jusqu'a ce qui manque, la
-  /// phrase s'affiche sous lui, le lecteur d'ecran l'annonce, le focus y va.
+  /// Rien ne part ; la page descend jusqu'a ce qui manque, la phrase s'affiche
+  /// sous lui, le lecteur d'ecran l'annonce, le focus y va.
   void _signaler(_Manque manque) {
     setState(() {
       _manque = manque;
@@ -662,7 +659,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
       setState(() => _message = r.accordManquant);
       return;
     }
-    // CAND-PHOTO : la photo, puis l'accord de publication (UX-047).
+    // La photo, puis l'accord de publication.
     if (!_photoPresente) {
       _signaler(_Manque.photo);
       return;
@@ -820,13 +817,12 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     final ConditionsRemuneration? lues = conditions.value;
     final bool peutEnvoyer =
         cadre.publie && cadre.accepte && lues != null && !horsLigne;
-    // CAND-PHOTO : la photo relue (sa propre photo) et l'accord a signer.
+    // La photo relue (sa propre photo) et l'accord a signer.
     final String? moi = ref.watch(sessionProvider).profileId;
     if (moi != null) ref.watch(photoPersonneProvider(moi));
     ref.watch(photoPubliqueProvider);
-    // INCIDENT-CANDIDATS (14/11/2026) : une photo envoyee pendant cette
-    // visite efface la phrase « photo requise » posee avant elle ; elle ne
-    // reste jamais sous une photo bien recue.
+    // Une photo envoyee pendant cette visite efface la phrase « photo requise »
+    // posee avant elle ; elle ne reste jamais sous une photo bien recue.
     ref.listen<String?>(photoPubliqueProvider, (String? _, String? cle) {
       if (cle != null && _manque == _Manque.photo) {
         setState(() => _manque = null);
@@ -872,8 +868,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
       enfant: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // CANDIDATURE-UX (directeur, 14/11/2026) : l'ecran d'envoi dit que
-          // candidater est gratuit.
+          // L'ecran d'envoi dit que candidater est gratuit.
           Text(
             t.recrutement.parcours.recap.gratuit,
             key: RecapitulatifEtape.gratuitKey,
@@ -886,9 +881,9 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
             onModifier: _envoi ? null : _c.modifier,
           ),
           Ecart.vSection,
-          // CAND-PHOTO (06/11/2026) : la photo, obligatoire (le serveur refuse
-          // l'envoi sans elle), avec l'editeur des enseignants (PHOTOS-2a) ;
-          // elle restera celle de l'enseignant, sans nouvel envoi.
+          // La photo, obligatoire (le serveur refuse l'envoi sans elle), avec
+          // l'editeur des enseignants ; elle restera celle de l'enseignant,
+          // sans nouvel envoi.
           KeyedSubtree(
             key: _placePhoto,
             child: Column(
@@ -922,9 +917,8 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
             ),
           ),
           Ecart.vSection,
-          // L'accord de publication, requis (directeur : « signe et accepte
-          // par chacun ») : une case par texte (modele des accords, UX-047),
-          // le nom du compte en lecture seule dessous, qui vaut signature.
+          // L'accord de publication, requis : une case par texte, le nom du
+          // compte en lecture seule dessous, qui vaut signature.
           KeyedSubtree(
             key: _placePublication,
             child: Column(

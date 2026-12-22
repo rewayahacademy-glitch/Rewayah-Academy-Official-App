@@ -1,7 +1,7 @@
-// S1 (24/10/2026) : la reception des evenements d'ecriture de la salle, en
-// face de [DiffusionOutils]. L'enseignant pose un trait (ou le retire) ; le
-// message part sur le canal fiable du protocole pedagogique ; chez l'eleve,
-// cette reception le pose dans son depot local, que la surface relit deja
+// La reception des evenements d'ecriture de la salle, en face de
+// [DiffusionOutils]. L'enseignant pose un trait (ou le retire) ; le message
+// part sur le canal fiable du protocole pedagogique ; chez l'eleve, cette
+// reception le pose dans son depot local, que la surface relit deja
 // (`notesDeposeesProvider`). Aucune table : le depot est en memoire, le temps
 // de la seance.
 

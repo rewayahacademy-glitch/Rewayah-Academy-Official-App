@@ -1,6 +1,6 @@
-// FLUIDITE-1 (DECISION-FLUIDITE-2026-11-07 §2) : le reflet lent du Skeleton.
+// Le reflet lent du Skeleton.
 // - Un reflet traverse les blocs, en translation seule, dans le sens de
-//   lecture.
+// lecture.
 // - Aucune fausse donnee : aucun texte.
 // - Sous mouvement reduit : aucun reflet, aucune boucle.
 // - Le delai de 180 ms avant toute image est garde.

@@ -82,8 +82,6 @@ class _SuiviElevePageEtat extends ConsumerState<SuiviElevePage> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AsyncValue<List<Seance>> seances = ref.watch(
       seancesDeMonSuiviProvider,
@@ -100,11 +98,11 @@ class _SuiviElevePageEtat extends ConsumerState<SuiviElevePage> {
 
     return PageShell(
       // Le titre de la page est le libelle de son onglet, lu dans la meme
-      // fonction que la barre (garde-cap, 11/11/2026) : une seule source.
+      // fonction que la barre : une seule source.
       titre: titreOngletSuivi(ref.watch(sessionProvider)),
       defilante: false,
-      // BANDE-SUITE (11/11/2026) : la liste passe sous la barre flottante ;
-      // `DataCollection` et `_VideDefilant` ajoutent l'encart a leur fin.
+      // La liste passe sous la barre flottante ; `DataCollection` et
+      // `_VideDefilant` ajoutent l'encart a leur fin.
       encartBasDansLeCorps: true,
       // Plus d'`Expanded` ici : `PageShell` borne desormais la hauteur de son
       // contenu en mode `defilante: false`.
@@ -116,9 +114,8 @@ class _SuiviElevePageEtat extends ConsumerState<SuiviElevePage> {
         horsLigne:
             seances.hasError && (ref.watch(horsLigneProvider).value ?? false),
         maintenant: _maintenant,
-        // H26 (18/12/2026) : la raison d'une annulation, a « tu » pour
-        // l'enfant (mineur ou Interface guidee), la regle de l'Accueil de
-        // l'eleve (ELV-2-BIS).
+        // La raison d'une annulation, a « tu » pour l'enfant (mineur ou
+        // Interface guidee), la regle de l'Accueil de l'eleve.
         lecteur:
             AppMetriques.of(context).estEnfant ||
                 ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement
@@ -167,24 +164,22 @@ class _Corps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // SUIVI-ELEVE (07/11/2026) : « Où j'en suis » en tete, dans tous les
-    // etats de la liste des seances (un eleve sans seance passee a deja une
-    // etape), puis les messages de l'academie (D1-ter). Defile avec la page.
-    // La Bibliotheque passe avant tout (garde-cap, 11/11/2026).
+    // « Où j'en suis » en tete, dans tous les etats de la liste des seances (un
+    // eleve sans seance passee a deja une etape), puis les messages de
+    // l'academie (D1-ter). Defile avec la page. La Bibliotheque passe avant
+    // tout.
     const Widget tete = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // La Bibliotheque en tete de « Ma classe » (garde-cap, 11/11/2026) :
-        // un raccourci vers l'espace Apprendre (lot 5), qui n'a qu'une
-        // Bibliotheque.
+        // La Bibliotheque en tete de « Ma classe » : un raccourci vers l'espace
+        // Apprendre, qui n'a qu'une Bibliotheque.
         EntreeBibliothequeMaClasse(chemin: Routes.eleveApprendre),
         CarteSuiviPedagogique(),
-        // CALENDRIER-ET-PAUSES (12/11/2026) : l'eleve adulte demande sa pause ;
-        // jamais rendue a un enfant.
+        // L'eleve adulte demande sa pause ; jamais rendue a un enfant.
         EntreePause(),
-        // POINT-DE-SEANCE : l'historique des seances (rien pour le compte
-        // d'un enfant de 6 a 9 ans : le serveur ne l'ouvre pas).
+        // L'historique des seances (rien pour le compte d'un enfant de 6 a 9
+        // ans : le serveur ne l'ouvre pas).
         BlocHistoriqueSeances(lignesMax: 4, seulementPoints: true),
         CarteMessagesAcademie(),
       ],
@@ -194,8 +189,7 @@ class _Corps extends StatelessWidget {
       return _VideDefilant(
         tete: tete,
         child: horsLigne
-            // EA-HL-DOUBLE-1 : le bandeau dit l'absence de reseau ; le bloc
-            // dit ce qui manque.
+            // Le bandeau dit l'absence de reseau ; le bloc dit ce qui manque.
             ? EtatSansDonnees(quoi: t.eleve.suivi.erreur, onAction: onReessayer)
             : EmptyState(
                 message: t.eleve.suivi.erreur,
@@ -241,9 +235,9 @@ class _Corps extends StatelessWidget {
         : null;
 
     return DataCollection<LigneSuivi>(
-      // D1-ter (03/11/2026) : « Messages de l'académie » de l'eleve qui lit,
-      // s'il y en a ; le serveur ne rend rien a un mineur. SUIVI-ELEVE : le
-      // bloc « Où j'en suis » au-dessus. Defile avec la liste.
+      // « Messages de l'académie » de l'eleve qui lit, s'il y en a ; le serveur
+      // ne rend rien a un mineur. Le bloc « Où j'en suis » au-dessus. Defile
+      // avec la liste.
       tete: tete,
       lignes: vue.lignes,
       cle: (LigneSuivi ligne) => ValueKey<String>(ligne.seance.id),
@@ -311,11 +305,11 @@ List<ColonneDonnees<LigneSuivi>> _colonnesSuiviEleve({
     flex: 5,
     texte: _enseignant,
   ),
-  // SUIVI-ELEVE (07/11/2026) : la meme regle que l'Historique du tuteur
-  // (`statutDe`, `libelleStatut`) : la presence mesuree par le serveur, sinon
-  // « en cours de verification » les premieres heures, puis « pas encore
-  // connue ». Jamais l'etat en direct d'une salle fermee (« Lien coupe ») ;
-  // l'etat en direct reste pour un cours a venir ou en cours.
+  // La meme regle que l'Historique du tuteur (`statutDe`, `libelleStatut`) : la
+  // presence mesuree par le serveur, sinon « en cours de verification » les
+  // premieres heures, puis « pas encore connue ». Jamais l'etat en direct d'une
+  // salle fermee (« Lien coupe ») ; l'etat en direct reste pour un cours a
+  // venir ou en cours.
   ColonneDonnees<LigneSuivi>(
     titre: t.eleve.suivi.colonneEtat,
     role: RoleColonne.aPart,
@@ -328,7 +322,7 @@ List<ColonneDonnees<LigneSuivi>> _colonnesSuiviEleve({
         excludeSemantics: true,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          // Une seance annulee se reconnait d'un coup d'oeil (ANNUL-VIS-1).
+          // Une seance annulee se reconnait d'un coup d'oeil.
           child: ligne.sort == SortDuCours.annule
               ? PastilleEtatSeance(
                   etat: EtatPastilleSeance.annulee,
@@ -346,9 +340,9 @@ List<ColonneDonnees<LigneSuivi>> _colonnesSuiviEleve({
                 ),
         ),
       );
-      // H26 (18/12/2026) : la raison d'une annulation sous sa pastille, la
-      // meme phrase que l'Accueil (ELV-2-BIS) ; deux lignes, puis « Lire la
-      // suite » (regle 7). Sans raison connue, la pastille seule.
+      // La raison d'une annulation sous sa pastille, la meme phrase que
+      // l'Accueil ; deux lignes, puis « Lire la suite » (regle 7). Sans raison
+      // connue, la pastille seule.
       final String? raison = ligne.sort == SortDuCours.annule
           ? ligne.seance.motifAnnulation?.phrase(pour: lecteur)
           : null;
@@ -371,12 +365,11 @@ List<ColonneDonnees<LigneSuivi>> _colonnesSuiviEleve({
   ),
 ];
 
-/// H26 : la raison d'une seance annulee, sous sa pastille, dans la liste
-/// « Ma classe » de l'eleve.
+/// La raison d'une seance annulee, sous sa pastille, dans la liste « Ma classe
+/// » de l'eleve.
 const Key cleRaisonSuiviEleve = ValueKey<String>('suivi-eleve-motif');
 
-/// H26 : une ligne de liste, pas un bloc : deux lignes avant « Lire la
-/// suite ».
+/// Une ligne de liste, pas un bloc : deux lignes avant « Lire la suite ».
 const int lignesRaisonSuiviEleve = 2;
 
 /// Vrai tant que le cours n'est pas fini : l'etat en direct a alors un sens
@@ -393,7 +386,7 @@ String _libelleEtat(LigneSuivi ligne, DateTime maintenant) =>
 String _enseignant(LigneSuivi ligne) =>
     '${ligne.seance.enseignantPrenom} · ${ligne.seance.enseignantIdentifiant}';
 
-/// Jour et heure a l'heure du profil ([chezMoi], HEURES-PROFIL H1).
+/// Jour et heure a l'heure du profil.
 String _quand(DateTime instant, DateTime maintenantInstant) {
   final DateTime debut = chezMoi(instant);
   final DateTime maintenant = chezMoi(maintenantInstant);
@@ -422,9 +415,9 @@ String _quand(DateTime instant, DateTime maintenantInstant) {
 String _jjmmaaaa(DateTime quand) =>
     '${quand.day.toString().padLeft(2, '0')}/${quand.month.toString().padLeft(2, '0')}/${quand.year}';
 
-/// Un etat vide centre qui defile quand il ne tient pas : la page ne defile
-/// pas (`defilante: false`), et la barre du bas du Mode Accessibilite
-/// (MA-CMD-1, onglets de 72) lui laisse moins de hauteur a 390.
+/// Un etat vide centre qui defile quand il ne tient pas : la page ne defile pas
+/// (`defilante: false`), et la barre du bas du Mode Accessibilite lui laisse
+/// moins de hauteur a 390.
 class _VideDefilant extends StatelessWidget {
   const _VideDefilant({required this.tete, required this.child});
 
@@ -438,7 +431,7 @@ class _VideDefilant extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
         return SingleChildScrollView(
-          // BANDE-SUITE : la fin s'arrete au-dessus de la barre flottante.
+          // La fin s'arrete au-dessus de la barre flottante.
           padding: EdgeInsets.only(
             bottom: MediaQuery.paddingOf(context).bottom,
           ),

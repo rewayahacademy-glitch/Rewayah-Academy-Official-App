@@ -56,10 +56,8 @@ class _FauxProgramme implements ServiceProgramme {
   }) async {}
 }
 
-/// BUG-PROG-1 (revue du directeur) : « il faut cliquer deux fois sur
-/// « Créer une version » pour ouvrir la feuille ». La feuille reprenait le
-/// meme libelle pour son bouton d'envoi : apres la premiere frappe, le
-/// directeur voyait encore « Créer une version » et croyait devoir recliquer.
+/// « il faut cliquer deux fois sur « Créer une version » pour ouvrir la feuille
+/// ».
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 

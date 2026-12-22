@@ -1,22 +1,22 @@
-/// CAP29-F : le rendu d'un support selon son type (spec CAP-29 §6.1, §6.2).
+/// CAP29-F : le rendu d'un support selon son type.
 ///
 /// - **Image** : rendue pour de bon, depuis l'artefact image de la version
-///   publiee courante (octets lus par `LecteurArtefact`, jamais une URL
-///   signee gardee cote client). Etats : chargement, contenu, absent, echec
-///   avec relance.
+/// publiee courante (octets lus par `LecteurArtefact`, jamais une URL signee
+/// gardee cote client). Etats : chargement, contenu, absent, echec avec
+/// relance.
 /// - **Coran** : jamais rendu ici. Le lecteur dedie est le seul a l'afficher ;
-///   l'ecran le dit et, quand la capacite de lecture du Coran est la (eleve,
-///   adulte eleve autonome), propose « Ouvrir le mushaf » vers ce lecteur.
-///   Sans la capacite, la phrase seule : jamais un bouton grise.
+/// l'ecran le dit et, quand la capacite de lecture du Coran est la (eleve,
+/// adulte eleve autonome), propose « Ouvrir le mushaf » vers ce lecteur. Sans
+/// la capacite, la phrase seule : jamais un bouton grise.
 /// - **PDF, texte structure, lecon** : aucun lecteur n'est present dans
-///   l'application. Quand la source rend un lien de lecture court
-///   (`PortTelechargement.lienLectureServi`, C-35) et qu'on est dans un
-///   navigateur, « Ouvrir » demande ce lien, l'ouvre dans un nouvel onglet,
-///   puis l'oublie : jamais garde ni journalise. Sinon l'ecran le dit au lieu
-///   de faire semblant, et la copie reste proposee par la fiche.
+/// l'application. Quand la source rend un lien de lecture court
+/// (`PortTelechargement.lienLectureServi`, C-35) et qu'on est dans un
+/// navigateur, « Ouvrir » demande ce lien, l'ouvre dans un nouvel onglet, puis
+/// l'oublie : jamais garde ni journalise. Sinon l'ecran le dit au lieu de faire
+/// semblant, et la copie reste proposee par la fiche.
 /// - Les droits sont recontroles a la resolution : la fiche n'existe que si le
-///   serveur rend la ressource, et l'artefact n'est demande qu'a travers la
-///   version publiee courante.
+/// serveur rend la ressource, et l'artefact n'est demande qu'a travers la
+/// version publiee courante.
 library;
 
 import 'dart:async';
@@ -249,7 +249,7 @@ class _EtatRenduLien extends ConsumerState<_RenduLien> {
   _EtatLecture _etat = _EtatLecture.repos;
 
   /// Un lien mene hors de l'application : on le dit et on demande avant
-  /// d'ouvrir, a chaque fois (BIBLIOTHEQUE-UNE, D1).
+  /// d'ouvrir, a chaque fois.
   Future<void> _confirmer(Uri adresse) async {
     final r = t.tc.bibliotheque.rendu;
     final bool? accord = await AppBottomSheet.ouvrir<bool>(

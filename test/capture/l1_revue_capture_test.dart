@@ -1,5 +1,3 @@
-// ENS-02 Aujourd'hui (EN-2) : carte « Prochaine seance » (E11), « Ma
-// journee », « A terminer » (K-45), « Alertes utiles », une ou deux colonnes.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -72,10 +70,8 @@ SeanceEnseignant _anNour({StatutSeance statut = StatutSeance.planifiee}) =>
       groupeLibelle: 'An-Nour',
     );
 
-// ---------------------------------------------------------------------------
-// Captures avant / apres du lot 1 : CTA-FIN-1 (Journee), AVATAR-1, ETATS-BTN-1,
-// NAV-FLECHES-1 (salle), THEME-SW-1 (Apparence). Les memes ecrans reels, sur la
-// base et sur la branche. Saute sans CAPTURE_DIR (voir LISEZ-MOI.md).
+// Les memes ecrans reels, sur la base et sur la branche. Saute sans
+// CAPTURE_DIR.
 // ---------------------------------------------------------------------------
 
 void _rien() {}

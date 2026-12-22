@@ -1,7 +1,6 @@
-// MESSAGERIE-TEMPS-REEL (14/11/2026) : quand un message attend la direction,
-// l'acces aux Messages se pose dans l'en-tete de la coquille, avec son nombre,
-// au telephone comme sur ordinateur ; le toucher mene aux Messages. Sans
-// message, rien n'est pose.
+// Quand un message attend la direction, l'acces aux Messages se pose dans
+// l'en-tete de la coquille, avec son nombre, au telephone comme sur ordinateur
+// ; le toucher mene aux Messages. Sans message, rien n'est pose.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

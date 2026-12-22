@@ -125,10 +125,10 @@ class _ComplementRapportPageState extends ConsumerState<ComplementRapportPage> {
     _Etape.envoye => null,
   };
 
-  // CTRL-RETOUR-1 : le retour systeme (Android, navigateur) fait comme
-  // « Retour » a l'ecran : il recule d'une etape et garde la saisie ; il ne
-  // ferme le complement qu'a la premiere etape. Apres l'envoi, il rend le
-  // detail a jour ; pendant l'envoi, il attend.
+  // Le retour systeme (Android, navigateur) fait comme « Retour » a l'ecran :
+  // il recule d'une etape et garde la saisie ; il ne ferme le complement qu'a
+  // la premiere etape. Apres l'envoi, il rend le detail a jour ; pendant
+  // l'envoi, il attend.
   void _retourSysteme() {
     if (_enCours) return;
     final RapportControle? fait = _resultat;
@@ -148,9 +148,8 @@ class _ComplementRapportPageState extends ConsumerState<ComplementRapportPage> {
   }
 
   /// Amene le debut de l'echec en haut de la vue apres son rendu : sous un
-  /// recapitulatif long, il naitrait hors de la vue, et a 320 px et texte x2
-  /// il est plus haut que l'ecran, sa lecture commence donc par son debut
-  /// (revue C1-CTRL-R M2).
+  /// recapitulatif long, il naitrait hors de la vue, et a 320 px et texte x2 il
+  /// est plus haut que l'ecran, sa lecture commence donc par son debut.
   void _montrerEchec() =>
       WidgetsBinding.instance.addPostFrameCallback((Duration _) {
         final BuildContext? c = _cleEchec.currentContext;
@@ -187,7 +186,7 @@ class _ComplementRapportPageState extends ConsumerState<ComplementRapportPage> {
             texte: texte,
             motif: m == null ? null : ComplementRapportPage.libelleMotif(m),
           )
-          // Serveur muet : « non confirme » et Reessayer (CTRL-DELAI-1).
+          // Serveur muet : « non confirme » et Reessayer.
           .timeout(AppDelais.requeteMax);
       if (!mounted) return;
       setState(() {
@@ -209,8 +208,6 @@ class _ComplementRapportPageState extends ConsumerState<ComplementRapportPage> {
   Widget build(BuildContext context) => PopScope(
     canPop: false,
     onPopInvokedWithResult: (bool fait, Object? _) {
-      // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-      // quand il arrive apres son premier rendu, ses heures se redessinent.
       ref.watch(monHorlogeProvider);
       if (!fait) _retourSysteme();
     },
@@ -272,10 +269,9 @@ class _ComplementRapportPageState extends ConsumerState<ComplementRapportPage> {
           const _Bandeau(key: ComplementRapportPage.bandeauKey),
           Ecart.vLg,
           ApparitionDouce(key: ValueKey<_Etape>(_etape), child: corps),
-          // L'echec est dans le corps qui defile, sous le recapitulatif,
-          // jamais dans la zone fixe du bouton : a 320 px et texte x2, il y
-          // coupait le bouton (revue C1-CTRL-R M2, meme defaut que
-          // l'observation).
+          // L'echec est dans le corps qui defile, sous le recapitulatif, jamais
+          // dans la zone fixe du bouton : a 320 px et texte x2, il y coupait le
+          // bouton.
           if (_etape == _Etape.recapitulatif && _echec) ...<Widget>[
             Ecart.vXl,
             Semantics(
@@ -330,8 +326,8 @@ class _ComplementRapportPageState extends ConsumerState<ComplementRapportPage> {
     );
   }
 
-  // Zone de saisie partagee (SUPERPOS-1) : l'etiquette au-dessus du champ,
-  // l'aide du document lisible avant la saisie.
+  // Zone de saisie partagee : l'etiquette au-dessus du champ, l'aide du
+  // document lisible avant la saisie.
   Widget _champTexte() => ZoneSaisie(
     cleChamp: ComplementRapportPage.texteKey,
     controleur: _texte,
@@ -340,8 +336,7 @@ class _ComplementRapportPageState extends ConsumerState<ComplementRapportPage> {
     erreur: _texteManquant ? t.controleur.complement.texteRequis : null,
     minLignes: 4,
     maxLignes: 8,
-    // L'erreur disparait des la saisie (BAY-IV) ; aucune validation pendant
-    // la frappe.
+    // L'erreur disparait des la saisie ; aucune validation pendant la frappe.
     onChanged: (String _) {
       if (_texteManquant) setState(() => _texteManquant = false);
     },

@@ -44,18 +44,16 @@ abstract final class AppElevation {
   ];
 
   /// Ce qui flotte au dessus du contenu : menu, popover, barre collee, carte
-  /// pressee. Opacites remontees au lot T2 (0.05/0.08 -> 0.08/0.14).
+  /// pressee.
   static List<BoxShadow> niveau2(AppShadowColor ombre) => <BoxShadow>[
     ombre.asBoxShadow(y: 4, flou: 12, opacite: 0.08),
     ombre.asBoxShadow(y: 16, flou: 40, opacite: 0.10, etalement: -8),
   ];
 
-  // COHERENCE-VISUELLE (directeur, 11/12/2026) : l'ombre de la barre du bas
-  // (`barreBasse`, C7-BUGS 5 du 01/12) est retiree, « primitive, années
-  // 1990 » ; la barre se detache par sa teinte (`AppPalette.surfaceMatiere`).
+  // L'ombre de la barre du bas est retiree, « primitive, années 1990 » ; la
+  // barre se detache par sa teinte (`AppPalette.surfaceMatiere`).
 
-  /// Ce qui recouvre : feuille de bas d'ecran, boite de dialogue. Opacite
-  /// remontee au lot T2 (0.14 -> 0.22).
+  /// Ce qui recouvre : feuille de bas d'ecran, boite de dialogue.
   static List<BoxShadow> niveau3(AppShadowColor ombre) => <BoxShadow>[
     ombre.asBoxShadow(y: 12, flou: 32, opacite: 0.22),
   ];
@@ -90,17 +88,16 @@ abstract final class AppElevation {
     );
   }
 
-  /// BULLES-MESSAGERIE (directeur, 16/11/2026) : UNE ombre legere, une seule
-  /// couche, sous la bulle d'un message recu (une bulle par message : la liste
-  /// peint beaucoup de bulles, jamais deux couches chacune).
+  /// UNE ombre legere, une seule couche, sous la bulle d'un message recu (une
+  /// bulle par message : la liste peint beaucoup de bulles, jamais deux couches
+  /// chacune).
   static List<BoxShadow> bulle(AppShadowColor ombre) => <BoxShadow>[
     ombre.asBoxShadow(y: 1, flou: 4, opacite: 0.10),
   ];
 
-  /// NAV-REFONTE (09/11/2026) : la lueur fixe du halo du cercle Compte, apres
-  /// la rotation ou sous mouvement reduit. Bornee : flou de 8, etalement de 2
-  /// (portee sous 16, elle ne deborde pas sur l'onglet voisin). Le theme
-  /// clair la renforce ([forte]).
+  /// La lueur fixe du halo du cercle Compte, apres la rotation ou sous
+  /// mouvement reduit. Bornee : flou de 8, etalement de 2 (portee sous 16, elle
+  /// ne deborde pas sur l'onglet voisin). Le theme clair la renforce ([forte]).
   static List<BoxShadow> lueurHalo(
     AppShadowColor lueur, {
     bool forte = false,
@@ -108,17 +105,15 @@ abstract final class AppElevation {
     lueur.asBoxShadow(y: 0, flou: 8, opacite: forte ? 0.6 : 0.45, etalement: 2),
   ];
 
-  /// LUMIERE-DOUCE (directeur, 11/11/2026) : la lueur fixe autour d'une
-  /// carte, tres legere et sans etalement. Flou de 6 : sa portee reste sous
-  /// `HaloLumiere.debordementCarte` (12), dans la gouttiere de 16 de la page.
-  /// Une seule couche, dans les deux themes.
+  /// La lueur fixe autour d'une carte, tres legere et sans etalement. Flou de 6
+  /// : sa portee reste sous `HaloLumiere.debordementCarte` (12), dans la
+  /// gouttiere de 16 de la page. Une seule couche, dans les deux themes.
   static List<BoxShadow> lueurHaloCarte(AppShadowColor lueur) => <BoxShadow>[
     lueur.asBoxShadow(y: 0, flou: 6, opacite: 0.22),
   ];
 
-  /// NAV-REFONTE (09/11/2026) : la tuile Compte du Mode Accessibilite, qui
-  /// n'est pas un cercle : une lueur fixe, sans rotation (decision du
-  /// directeur du 09/11).
+  /// La tuile Compte du Mode Accessibilite, qui n'est pas un cercle : une lueur
+  /// fixe, sans rotation.
   static List<BoxShadow> lueurHaloTuile(AppShadowColor lueur) => <BoxShadow>[
     lueur.asBoxShadow(y: 0, flou: 12, opacite: 0.5, etalement: 3),
   ];

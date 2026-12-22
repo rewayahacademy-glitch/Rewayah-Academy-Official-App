@@ -1,5 +1,5 @@
-// VT-STOCK-E (01/12/2026) : les phrases du parcours « Choisir un creneau ».
-// Aucune logique de classement ici : l'ordre et les places viennent du serveur.
+// Les phrases du parcours « Choisir un creneau ». Aucune logique de classement
+// ici : l'ordre et les places viennent du serveur.
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';

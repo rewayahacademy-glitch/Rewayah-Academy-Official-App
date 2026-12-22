@@ -8,8 +8,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/menu_commun.dart';
 
-/// Ce que le menu d'un verset propose (MUSHAF-L19, SPEC §6 : « Toucher un
-/// verset le surligne et ouvre un petit menu »).
+/// Ce que le menu d'un verset propose.
 enum ActionVerset {
   /// Pose (ou retire) un marque-page sur le verset.
   marquePage,

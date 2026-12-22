@@ -1,13 +1,10 @@
-// VIDEO-SOBRE (directeur, 30/11 et 03/12/2026,
-// `docs/current/DECISION-VIDEO-SOBRE-2026-11-30.md`) : LA politique video de
-// la salle, cas par cas.
+// LA politique video de la salle, cas par cas.
 //
-// Chaque cas est prouve a la frontiere du SDK : une piste que personne ne
-// doit recevoir est DESABONNEE (`desabonner`, qui envoie au serveur
+// Chaque cas est prouve a la frontiere du SDK : une piste que personne ne doit
+// recevoir est DESABONNEE (`desabonner`, qui envoie au serveur
 // `UpdateSubscription(subscribe: false)` dans le moteur), une camera coupee
-// l'est par `mettreEnSourdine` (plus aucune image ne part, la capture
-// continue : la reprise ne redemande jamais la camera). Le son n'est jamais
-// touche.
+// l'est par `mettreEnSourdine` (plus aucune image ne part, la capture continue
+// : la reprise ne redemande jamais la camera). Le son n'est jamais touche.
 
 import 'dart:async';
 
@@ -493,8 +490,7 @@ void main() {
         moi: 'e1',
         scene: partage,
       );
-      // L16 (regle 7 du directeur, 30/11 ; ordre du pilote du 11/12) : un
-      // document a l'ecran, l'eleve ne recoit la video de personne, pas meme
+      // Un document a l'ecran, l'eleve ne recoit la video de personne, pas meme
       // celle de l'enseignant qui aurait rallume sa camera.
       expect(_recues(eleve), isEmpty);
     });
@@ -545,8 +541,8 @@ void main() {
           scene: scene,
           recitant: 'e3',
         );
-        // L16 : un document a l'ecran, l'eleve ne recoit aucune video ; la
-        // grille des visages garde l'enseignant et le recitant.
+        // Un document a l'ecran, l'eleve ne recoit aucune video ; la grille des
+        // visages garde l'enseignant et le recitant.
         expect(
           _recues(eleve),
           scene.vignettesSeulement
@@ -686,7 +682,7 @@ void main() {
         ),
         isNull,
       );
-      // L'eleve qui ne parle pas garde sa camera (arbitrage du 03/12).
+      // L'eleve qui ne parle pas garde sa camera.
       expect(
         coupureCamera(roleLocal: 'student', partage: true, horsEcran: false),
         isNull,
@@ -799,8 +795,6 @@ void main() {
         );
       }
       expect(camera.appels, isEmpty);
-      // Coupee par le pilote, puis eteinte par l'enseignant : elle reste
-      // eteinte a la fin du partage.
       camera.allumee = true;
       await pilote.appliquer(
         roleLocal: 'teacher',
@@ -1205,9 +1199,6 @@ void main() {
 
     test('reprise sans geste, camera coupee par le pilote, micro voulu : le '
         'micro d\'abord, la camera ensuite', () async {
-      // Le chemin de `_connecterSansGeste` : `retabli` est pose (le lien se
-      // rouvre, une application attendait), puis la voix (son, micro), et
-      // seulement apres, la camera rendue par le pilote.
       final List<String> journal = <String>[];
       final PiloteCameraSobre pilote = PiloteCameraSobre();
       final _Camera camera = _Camera();

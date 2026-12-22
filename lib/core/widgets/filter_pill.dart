@@ -59,8 +59,7 @@ class FilterPill extends StatelessWidget {
     this.focusNode,
   });
 
-  /// TB-7b : un apercu peint avant le libelle (la pastille d'une couleur
-  /// d'encre). Il ne remplace jamais le libelle ; muet au lecteur d'ecran.
+  /// Il ne remplace jamais le libelle ; muet au lecteur d'ecran.
   final Widget? apercu;
 
   /// Ce qui s'affiche.
@@ -74,7 +73,7 @@ class FilterPill extends StatelessWidget {
   final bool retenue;
 
   /// Le nombre d'elements derriere cette valeur. **Zero s'affiche comme les
-  /// autres valeurs** (`02-regles-ux.md` section 2).
+  /// autres valeurs**.
   final int? compteur;
 
   /// Le noeud de focus de la pilule, facultatif.
@@ -104,11 +103,8 @@ class FilterPill extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
 
-    // Un seul noeud pour le lecteur d'ecran : bouton, `selected`, et le
-    // libelle (compteur compris) dit une fois. Avant FILTERPILL-ETAT-1,
-    // `selected` vivait sur un noeud sans libelle, au-dessus d'un noeud qui
-    // disait le libelle deux fois (« Lundi Lundi ») : celui de `Pressable` et
-    // celui du texte peint, fusionnes.
+    // Un seul noeud pour le lecteur d'ecran : bouton, `selected`, et le libelle
+    // (compteur compris) dit une fois.
     return Pressable.selon(
       onPress: onPress,
       focusNode: focusNode,
@@ -118,7 +114,7 @@ class FilterPill extends StatelessWidget {
       constructeur: (BuildContext contexte, EtatPression etat) {
         // La paire douce d'accent quand le filtre porte, la surface elevee
         // sinon : jamais un aplat sature, une pilule n'est pas l'action
-        // principale de l'ecran (`01-systeme-visuel.md` section 3).
+        // principale de l'ecran.
         final AppColorPair fond = retenue
             ? palette.washAccent
             : palette.surfaceRaised;
@@ -137,9 +133,8 @@ class FilterPill extends StatelessWidget {
           runSpacing: AppSpacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            // Aucun mot coupe (COUPE-MOTS-4 sur les puces de motifs de
-            // FORM-L1, reuni par JONCTION-LIGNES-1) : un mot plus long que la
-            // puce reduit juste assez l'echelle au lieu de se couper.
+            // Aucun mot coupe : un mot plus long que la puce reduit juste assez
+            // l'echelle au lieu de se couper.
             if (apercu case final Widget a) a,
             TexteSansCoupure(
               libelle,

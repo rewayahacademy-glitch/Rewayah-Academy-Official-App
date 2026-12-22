@@ -1,8 +1,8 @@
-// DATE-ARABE-ISOLAT (garde-cap, 12/11/2026) : dateLongue met la marque de
-// lettre arabe (U+061C) en tete en arabe. Sans elle, une phrase qui isole la
-// date entiere (« انتهى في {date} », date isolee) recevait un isolat exterieur de gauche
-// a droite (aucune lettre forte hors des isolats imbriques du jour, du mois
-// et de l'annee), et la date se lisait a l'envers.
+// DateLongue met la marque de lettre arabe (U+061C) en tete en arabe. Sans
+// elle, une phrase qui isole la date entiere (« انتهى في {date} », date isolee)
+// recevait un isolat exterieur de gauche a droite (aucune lettre forte hors des
+// isolats imbriques du jour, du mois et de l'annee), et la date se lisait a
+// l'envers.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;

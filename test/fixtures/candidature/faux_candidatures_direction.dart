@@ -1,13 +1,10 @@
-// Le double du port de la direction, oracle des tests de widget d'`ADM-20`.
-// Importe par aucune ligne de production (`CONTRAT_PORTS_CANDIDATURES.md`,
-// section 6, premier double).
+// Importe par aucune ligne de production.
 //
-// Il rejoue ce que fait `lister_candidatures` (CAND-L1, redefinie par
-// CAND-L2A2) : filtre sur les axes que le serveur connait, tri par derniere
-// activite, date de reception ou nom, pages de 50, total reel du filtre,
-// compteurs d'etapes sur toute la portee, deux alertes servies et deux non
-// servies (`NULL`). Aucune regle metier de plus : un test qui veut un refus
-// le programme.
+// Il rejoue ce que fait `lister_candidatures` : filtre sur les axes que le
+// serveur connait, tri par derniere activite, date de reception ou nom, pages
+// de 50, total reel du filtre, compteurs d'etapes sur toute la portee, deux
+// alertes servies et deux non servies (`NULL`). Aucune regle metier de plus :
+// un test qui veut un refus le programme.
 
 import 'dart:async';
 
@@ -34,10 +31,10 @@ const CapacitesCandidatures capacitesQuiLit = CapacitesCandidatures(
   genreLecteurConnu: true,
 );
 
-/// Ce que le **serveur** rendrait dans la cle `gestes` d'une ligne, pour un etat
-/// donne (GESTES-DU-SERVEUR). C'est l'ancienne table de l'ecran, deplacee ici :
-/// les tests simulent le serveur, l'ecran ne la contient plus. Les noms sont ceux
-/// du moteur (`GesteCandidature.nomServeur`). `restrictionCause` : la cause de la
+/// Ce que le **serveur** rendrait dans la cle `gestes` d'une ligne, pour un
+/// etat donne. C'est l'ancienne table de l'ecran, deplacee ici : les tests
+/// simulent le serveur, l'ecran ne la contient plus. Les noms sont ceux du
+/// moteur (`GesteCandidature.nomServeur`). `restrictionCause` : la cause de la
 /// restriction, que le serveur lit (la ligne ne la porte pas).
 List<String> gestesFauxServeur({
   required EtapeCandidature? etape,
@@ -60,9 +57,9 @@ List<String> gestesFauxServeur({
       etape == EtapeCandidature.prequalification &&
       etat == EtatCandidature.enExamen;
   return <String>[
-    // COMPLEMENT-SALLE-EXAMEN : demander (en examen, en salle de verification,
-    // en paiement non disponible : variante 4) ou modifier (a_completer avec un
-    // complement en cours : variante 3) ; annuler dans ce dernier cas.
+    // Demander (en examen, en salle de verification, en paiement non disponible
+    // : variante 4) ou modifier (a_completer avec un complement en cours :
+    // variante 3) ; annuler dans ce dernier cas.
     if (sansPause &&
         (enExamen ||
             etape == EtapeCandidature.verifications ||
@@ -104,8 +101,8 @@ List<String> gestesFauxServeur({
     if (enCours && avantSalle3) 'retirer',
     if (!enCours && !enPause && avantSalle3) 'rouvrir',
     if (sansPause && etape != null) 'definir_responsable',
-    // APRES-CONFIRMEE : apres l'accueil, restreindre ou demander une verification ;
-    // lever la restriction quand la ligne en porte une.
+    // Apres l'accueil, restreindre ou demander une verification ; lever la
+    // restriction quand la ligne en porte une.
     if (sansPause &&
         etape == EtapeCandidature.confirmee &&
         !restreinte) ...<String>[
@@ -328,8 +325,8 @@ DetailCandidature detailTest({
 );
 
 /// [capacitesGestes] avec en plus le geste « Debloquer le versement » que le
-/// serveur ouvre (DEBLOQUER-VERSEMENT-ECRAN) : le fixture commun ne l'ouvre pas,
-/// pour que les ecrans deja testes gardent leur menu.
+/// serveur ouvre : le fixture commun ne l'ouvre pas, pour que les ecrans deja
+/// testes gardent leur menu.
 final CapacitesCandidatures capacitesAvecDeblocage = CapacitesCandidatures(
   peutLire: capacitesGestes.peutLire,
   peutVoirContact: capacitesGestes.peutVoirContact,
@@ -339,8 +336,6 @@ final CapacitesCandidatures capacitesAvecDeblocage = CapacitesCandidatures(
   listes: capacitesGestes.listes,
 );
 
-/// Les capacites d'une direction qui decide et dont le serveur ouvre les
-/// gestes de CAND-L2A2, avec leurs listes fermees.
 const CapacitesCandidatures capacitesGestes = CapacitesCandidatures(
   peutLire: true,
   peutVoirContact: true,
@@ -388,7 +383,6 @@ const CapacitesCandidatures capacitesGestes = CapacitesCandidatures(
       'publics',
       'versement',
       'cadre_religieux',
-      // COMPLEMENT-ET-FORMATS (migration 20261126800000).
       'contrat',
       'avis',
       'code_conduite',
@@ -601,8 +595,8 @@ class FauxCandidaturesDirection implements PortCandidaturesDirection {
   /// Les lectures de liste, dans l'ordre.
   final List<AppelLister> appels = <AppelLister>[];
 
-  /// PE-LISTE-CANDIDATURES : la pile de Praxis de chaque candidature (par
-  /// identifiant), son etiquette, et les dossiers complets.
+  /// La pile de Praxis de chaque candidature (par identifiant), son etiquette,
+  /// et les dossiers complets.
   final Map<String, String> pilesPraxis = <String, String>{};
 
   /// L'etiquette de Praxis de chaque candidature (par identifiant).
@@ -611,8 +605,8 @@ class FauxCandidaturesDirection implements PortCandidaturesDirection {
   /// Les candidatures dont le dossier est complet (identifiants).
   final Set<String> dossiersComplets = <String>{};
 
-  /// PE-LISTE-CANDIDATURES : le premier controle d'admission faux de chaque
-  /// candidature (par identifiant) ; absente, elle passe les controles.
+  /// Le premier controle d'admission faux de chaque candidature (par
+  /// identifiant) ; absente, elle passe les controles.
   final Map<String, String> controlesAdmissionFaux = <String, String>{};
 
   /// Les candidatures sans compte (aucune conversation possible).
@@ -715,7 +709,7 @@ class FauxCandidaturesDirection implements PortCandidaturesDirection {
               .length,
       },
       compteursAlertes: alertes ?? _alertesDuServeur(),
-      // NOUVEAU-LISTE : les nouvelles en cours, sans les autres filtres.
+      // Les nouvelles en cours, sans les autres filtres.
       compteurNouveaux:
           <LigneCandidature>[
                 ...lignes,
@@ -981,7 +975,7 @@ class FauxCandidaturesDirection implements PortCandidaturesDirection {
             issue: l.issue,
             enPause: l.enPause,
             version: _versionDuLot(l.id),
-            // PE-LISTE-CANDIDATURES : les elements que l'etape accepte.
+            // Les elements que l'etape accepte.
             elementsPermis: geste == GesteLot.demanderComplement
                 ? (l.etape == EtapeCandidature.verifications
                       ? capacitesRendues.listes.complementSalleVerification

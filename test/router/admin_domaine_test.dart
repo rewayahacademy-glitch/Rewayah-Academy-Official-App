@@ -19,7 +19,6 @@ void main() {
 
     test('l ordre impose n est jamais reordonne', () {
       expect(domainesAdmin(voitDirection: true), <AdminDomaine>[
-        // Decision du directeur du 28/11/2026 (etude §9, CONTRAT-V1 §4.5).
         AdminDomaine.accueil,
         AdminDomaine.inscriptions,
         AdminDomaine.elevesFamilles,
@@ -82,10 +81,9 @@ void main() {
         final List<({String libelle, String chemin})> cibles =
             ciblesRechercheAdmin(voitDirection: true);
 
-        // Les domaines actifs, puis les Communications (sous Operations) et
-        // Le Studio, deux ecrans qu'aucun libelle de domaine ne nomme (COM-F),
-        // les liens de promotion (22/12/2026), puis « Les chiffres de
-        // l'academie » (CHIFFRES-ACADEMIE).
+        // Les domaines actifs, puis les Communications (sous Operations) et Le
+        // Studio, deux ecrans qu'aucun libelle de domaine ne nomme, les liens
+        // de promotion, puis « Les chiffres de l'academie ».
         expect(cibles.length, 14);
         for (final ({String libelle, String chemin}) cible in cibles) {
           expect(cible.libelle, isNotEmpty);

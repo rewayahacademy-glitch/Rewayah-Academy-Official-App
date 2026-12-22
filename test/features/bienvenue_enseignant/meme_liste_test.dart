@@ -1,6 +1,6 @@
-// SALLE-3-ACCUEIL (garde-cap, 07/11/2026) : « Premiers pas » et la carte de la
-// Journee lisent UNE seule liste. Pour chaque etat des lectures, les deux ecrans
-// montrent exactement les memes lignes, dans le meme ordre.
+// « Premiers pas » et la carte de la Journee lisent UNE seule liste. Pour
+// chaque etat des lectures, les deux ecrans montrent exactement les memes
+// lignes, dans le meme ordre.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;

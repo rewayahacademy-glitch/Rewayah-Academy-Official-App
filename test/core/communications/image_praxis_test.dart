@@ -1,4 +1,3 @@
-// PRAXIS-IMAGE : l'image du directeur, en code, comme avatar de Praxis.
 // Rendue a 24, 32 et 48 points ; reservee au code serveur `praxis` ; captures
 // agrandies en clair et en sombre (sautees sans CAPTURE_DIR).
 

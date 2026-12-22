@@ -1,8 +1,7 @@
-// Q-2 = a (decision du directeur du 05/10/2026, JUR-LIEN-385-1) : quand la
-// politique de controle est publiee, un enseignant qui a signe le contrat
-// 2026-09 signe la nouvelle version 2026-10-jur a sa prochaine entree, avec
-// une phrase courte qui dit pourquoi. Tant que l'interrupteur reste faux,
-// rien ne change.
+// Q-2 = a : quand la politique de controle est publiee, un enseignant qui a
+// signe le contrat 2026-09 signe la nouvelle version 2026-10-jur a sa prochaine
+// entree, avec une phrase courte qui dit pourquoi. Tant que l'interrupteur
+// reste faux, rien ne change.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -204,8 +203,7 @@ void main() {
       },
     );
 
-    // Lot E6 (decision du directeur du 17/10/2026) : la nouvelle signature se
-    // fait sur la page unique des accords.
+    // La nouvelle signature se fait sur la page unique des accords.
     test('enseignant en attente a re-signer : la page des accords', () {
       expect(
         decider(

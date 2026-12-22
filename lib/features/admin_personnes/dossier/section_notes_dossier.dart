@@ -270,7 +270,7 @@ class _EtatNotes extends ConsumerState<SectionNotesDossier> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  // LOT 3B (ligne 14) : une note longue se replie.
+                  // Une note longue se replie.
                   if (n.contactCanal case final String canal) ...<Widget>[
                     Text(
                       _ligneContact(canal, n.contactLe),

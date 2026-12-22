@@ -1,7 +1,7 @@
-// COM-ANN-1 : la carte d'une annonce de Classe (`ClassAnnouncementCard`,
-// spec section 13.3) et le port neutre des annonces (COM-BR-10). Le RENDU est
-// verifie : niveau dit par un mot, actions rendues seulement quand elles
-// aboutissent, texte coupe puis entier, 320 et 1440, texte x2, sombre, RTL.
+// La carte d'une annonce de Classe (`ClassAnnouncementCard`, spec section 13.3)
+// et le port neutre des annonces. Le RENDU est verifie : niveau dit par un mot,
+// actions rendues seulement quand elles aboutissent, texte coupe puis entier,
+// 320 et 1440, texte x2, sombre, RTL.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -66,7 +66,7 @@ void main() {
       await _poser(tester, CarteAnnonceClasse(annonce: annonceDeTest()));
       expect(find.byType(CarteGroupee), findsOneWidget);
       expect(
-        // « An-Nour » insecable au trait d'union (lot L).
+        // « An-Nour » insecable au trait d'union.
         find.text('${t.com.annonces.annonce} · Classe An-\u2060Nour'),
         findsOneWidget,
       );

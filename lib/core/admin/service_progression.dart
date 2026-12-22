@@ -26,11 +26,6 @@ enum TypeExceptionProgression {
 }
 
 /// Un eleve, sa progression courante, vu par l'administration.
-///
-/// **Groupe et niveau peuvent etre nuls** : un eleve sans groupe actif (entre
-/// deux groupes) ou sans niveau decide (diagnostic non encore fait, voir
-/// `ADM-10`) reste visible -- c'est la meme discipline que `ADM-08`
-/// (« une personne sans piece deposee est visible »).
 @immutable
 class EleveProgression {
   /// Cree une ligne de progression.

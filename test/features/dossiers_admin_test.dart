@@ -32,8 +32,6 @@ DossierAValider _dossier({String id = 'doc1', String prenom = 'Moussa'}) =>
       role: AppRole.teacher,
     );
 
-/// Monte la revue sur l'adaptateur branche comme apres BR-1, ou, avec
-/// [production], sur le vrai branchement de `lib/main.dart` (AD-M3-PROD).
 Future<FauxServiceValidation> _monter(
   WidgetTester tester,
   FauxServiceValidation service, {
@@ -89,16 +87,16 @@ Future<void> _taper(WidgetTester tester, String libelle) async {
   await tester.pumpAndSettle();
 }
 
-/// Attend, en temps reel, que la piece de la visionneuse soit decodee et
-/// peinte (premiere image : `RawImage.image` non nul), puis laisse passer le
-/// rappel de lecture (`onLecture`, apres la trame).
+/// Attend, en temps reel, que la piece de la visionneuse soit decodee et peinte
+/// (premiere image : `RawImage.image` non nul), puis laisse passer le rappel de
+/// lecture (`onLecture`, apres la trame).
 ///
-/// FINITIONS-CORR2-1 (7) : le decodage de l'image se fait hors de l'horloge
-/// factice. Une attente fixe de 100 ms suffisait seule, pas sous charge
-/// (suite complete, 4 coeurs partages) : la piece n'etait pas encore peinte
-/// quand la visionneuse se fermait, la lecture n'etait pas comptee et
-/// AD-T-LECTURE trouvait les cases fermees. On attend donc la condition,
-/// avec un plafond large (10 s de temps reel) qui ne sert qu'en panne.
+/// Le decodage de l'image se fait hors de l'horloge factice. Une attente fixe
+/// de 100 ms suffisait seule, pas sous charge (suite complete, 4 coeurs
+/// partages) : la piece n'etait pas encore peinte quand la visionneuse se
+/// fermait, la lecture n'etait pas comptee et AD-T-LECTURE trouvait les cases
+/// fermees. On attend donc la condition, avec un plafond large (10 s de temps
+/// reel) qui ne sert qu'en panne.
 Future<void> _attendrePiecePeinte(WidgetTester tester) async {
   final Finder images = find.descendant(
     of: find.byType(VisionneusePiece),
@@ -120,8 +118,7 @@ Future<void> _attendrePiecePeinte(WidgetTester tester) async {
 }
 
 /// Ouvre la visionneuse, attend que l'image soit decodee et peinte (hors
-/// horloge factice), puis la ferme par « Fermer » : la piece a ete vue
-/// (P-ADM-06 point 5).
+/// horloge factice), puis la ferme par « Fermer » : la piece a ete vue.
 Future<void> _voirEtFermer(WidgetTester tester) async {
   await _taper(tester, t.dossiers.revue.voirPiece);
   await _attendrePiecePeinte(tester);
@@ -177,7 +174,7 @@ void main() {
     );
     await tester.pump();
 
-    // AD-5 : la file a son squelette (quatre lignes) et son texte visible.
+    // La file a son squelette (quatre lignes) et son texte visible.
     expect(find.byType(Skeleton), findsWidgets);
     expect(find.text(t.dossiers.file.chargement), findsOneWidget);
     expect(find.text(t.commun.chargement), findsNothing);
@@ -200,8 +197,8 @@ void main() {
       );
 
       // Le detail ouvert (titre « Dossier de Moussa Barry » et constat) : une
-      // personne, une revue. Les deux pieces d'une meme personne ne font
-      // qu'une ligne (AD-BR-01), la plus ancienne gardee.
+      // personne, une revue. Les deux pieces d'une meme personne ne font qu'une
+      // ligne, la plus ancienne gardee.
       expect(find.text('Dossier de Moussa Barry'), findsOneWidget);
       expect(find.textContaining('Aissatou'), findsNothing);
     });
@@ -214,7 +211,7 @@ void main() {
           FauxServiceValidation()..file = <DossierAValider>[_dossier()],
         );
 
-        // AD-6 : identite, piece, verifications, puis la decision.
+        // Identite, piece, verifications, puis la decision.
         final double yIdentite = tester
             .getTopLeft(find.text(t.dossiers.revue.identite))
             .dy;
@@ -299,7 +296,7 @@ void main() {
       await _taper(tester, t.dossiers.refuser);
       // 02D ouvert : titre, corps, champ etiquete, aide ; rien n'est parti.
       expect(find.text(t.dossiers.refus.corps), findsOneWidget);
-      // FORM-L1 : motifs en puces, « Autre » en dernier ouvre le champ.
+      // Motifs en puces, « Autre » en dernier ouvre le champ.
       expect(find.text(t.motifs.refusDossier.illisible), findsOneWidget);
       expect(find.byKey(SelecteurMotif.cleAutre), findsOneWidget);
       expect(find.text(t.dossiers.refus.aide), findsOneWidget);
@@ -404,15 +401,14 @@ void main() {
       await _taper(tester, t.dossiers.pointLisible);
       await _taper(tester, t.dossiers.pointNom);
       await _taper(tester, t.dossiers.pointValidite);
-      // AD-8, Q21 : en production 02E reste ferme (consequence inconnue).
       await _allerA(tester, t.dossiers.refuser);
       expect(find.text(t.dossiers.approuver), findsNothing);
       expect(service.verdicts, isEmpty);
     });
 
-    // AD-T-LECTURE : la porte de lecture (P-ADM-06 point 5). Les cases sont
-    // fermees tant que la piece n'a pas ete affichee, ouvertes apres. Ce test
-    // echoue si la porte est neutralisee (_lectureFaite toujours vrai).
+    // AD-T-LECTURE : la porte de lecture. Les cases sont fermees tant que la
+    // piece n'a pas ete affichee, ouvertes apres. Ce test echoue si la porte
+    // est neutralisee (_lectureFaite toujours vrai).
     testWidgets('AD-T-LECTURE : cases fermees avant la lecture de la piece, '
         'ouvertes apres', (WidgetTester tester) async {
       await _monter(
@@ -574,7 +570,7 @@ void main() {
   });
 }
 
-/// FORM-L1 : le motif libre s'ecrit apres « Autre », derniere puce.
+/// Le motif libre s'ecrit apres « Autre », derniere puce.
 Future<void> _ouvrirAutre(WidgetTester tester) async {
   if (find.byKey(SelecteurMotif.cleAutre).evaluate().isEmpty) return;
   if (find.text(t.dossiers.refus.champ).evaluate().isNotEmpty) return;

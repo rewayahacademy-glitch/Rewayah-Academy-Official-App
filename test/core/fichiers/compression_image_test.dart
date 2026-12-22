@@ -1,5 +1,5 @@
-// IMAGES-MESSAGERIE : la compression sur l'appareil (taille, metadonnees,
-// miniature, couleur moyenne, limites).
+// La compression sur l'appareil (taille, metadonnees, miniature, couleur
+// moyenne, limites).
 
 import 'package:flutter/services.dart';
 // Le plugin natif est simule : sa mise en oeuvre commune porte le canal.

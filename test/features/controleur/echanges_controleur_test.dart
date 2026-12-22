@@ -1,8 +1,7 @@
-// CT-6 : CTR-04 Echanges, depuis la VRAIE route de demonstration.
-// Destination Echanges -> un fil -> ecrire -> envoyer -> message affiche,
-// en cours puis envoye sur reponse seulement ; echec honnete avec
-// « Reessayer » ; depuis le resultat du compte rendu, « Ecrire a
-// l'administration » ouvre le fil de la mission.
+// Destination Echanges -> un fil -> ecrire -> envoyer -> message affiche, en
+// cours puis envoye sur reponse seulement ; echec honnete avec « Reessayer » ;
+// depuis le resultat du compte rendu, « Ecrire a l'administration » ouvre le
+// fil de la mission.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -154,7 +153,7 @@ void main() {
     expect(find.text('Classe Al-Badr'), findsOneWidget);
     expect(find.text('17:00'), findsOneWidget);
     expect(find.textContaining('huit minutes de retard'), findsOneWidget);
-    // #Ra_staff (directeur, 14/11/2026) : jamais « Administration ».
+    // #Ra_staff : jamais « Administration ».
     expect(find.text(MarqueStaff.designation), findsOneWidget);
     expect(find.text(e.auteurAdmin), findsNothing);
 
@@ -261,9 +260,9 @@ void main() {
     expect(find.text(t.controleur.echanges.vide), findsNothing);
     expect(find.text(t.controleur.echanges.reponseRecue), findsNothing);
   });
-  // Hors demonstration (revue CT-6) : sans `onEcrireAdmin`, le resultat du
-  // compte rendu mene au fil de CETTE mission par l'adresse reelle, la
-  // liste seulement si l'identifiant de la mission n'est pas connu.
+  // Hors demonstration : sans `onEcrireAdmin`, le resultat du compte rendu mene
+  // au fil de CETTE mission par l'adresse reelle, la liste seulement si
+  // l'identifiant de la mission n'est pas connu.
   for (final (String cas, bool connu) in <(String, bool)>[
     ('avec identifiant', true),
     ('sans identifiant', false),
@@ -372,11 +371,9 @@ void main() {
     });
   }
 
-  // SUPERPOS-1 : en-tete compact (au telephone, desormais la barre de la
-  // conversation partagee, CONVERSATIONS-PARTOUT). A 320 en texte double, le contexte en
-  // trois lignes cle / valeur et le titre prenaient tout l'ecran ; le
-  // contexte tient alors en une phrase, sans rien retirer. Contre-epreuve :
-  // echoue sur l'ancien code (aucune forme compacte).
+  // A 320 en texte double, le contexte en trois lignes cle / valeur et le titre
+  // prenaient tout l'ecran ; le contexte tient alors en une phrase, sans rien
+  // retirer. Contre-epreuve : echoue sur l'ancien code (aucune forme compacte).
   for (final (Size, double, bool) cas in <(Size, double, bool)>[
     (const Size(320, 640), 2, true),
     (const Size(390, 844), 1, true),
@@ -398,10 +395,10 @@ void main() {
       );
       await _attendre(tester);
       expect(tester.takeException(), isNull);
-      // CONVERSATIONS-PARTOUT (directeur, 16/11/2026) : au telephone, le
-      // fil du controleur est une page a elle, la barre compacte de Messages
-      // (titre de la mission, heure en ligne fine) ; la phrase de contexte
-      // epinglee n'existe plus. Sur ordinateur, le contexte reste en lignes.
+      // Au telephone, le fil du controleur est une page a elle, la barre
+      // compacte de Messages (titre de la mission, heure en ligne fine) ; la
+      // phrase de contexte epinglee n'existe plus. Sur ordinateur, le contexte
+      // reste en lignes.
       expect(
         find.byKey(EchangesControleurPage.contexteCompactKey),
         findsNothing,
@@ -410,9 +407,8 @@ void main() {
         find.byKey(BarreConversation.cle),
         cas.$3 ? findsOneWidget : findsNothing,
       );
-      // Rien n'est retire : classe, date et heure restent ecrites.
-      // Le titre peut porter un gluon invisible apres le trait d'union
-      // (« Al-Badr » reste entier, SUPERPOS-1) : lu sans lui.
+      // Rien n'est retire : classe, date et heure restent ecrites. Le titre
+      // peut porter un gluon invisible apres le trait d'union : lu sans lui.
       expect(
         find.byWidgetPredicate(
           (Widget w) =>

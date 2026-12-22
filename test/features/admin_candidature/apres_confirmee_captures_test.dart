@@ -1,6 +1,7 @@
-// APRES-CONFIRMEE : captures R3 (fr et ar, 360 px) des feuilles « Demander une verification de la piece » (candidature
-// confirmee) et « Lever la restriction » (confirmee, restreinte). Ne tourne que sur demande :
-//   CAPTURE_R3=1 flutter test test/features/admin_candidature/apres_confirmee_captures_test.dart
+// Captures R3 (fr et ar, 360 px) des feuilles « Demander une verification de la
+// piece » (candidature confirmee) et « Lever la restriction » (confirmee,
+// restreinte). Ne tourne que sur demande : CAPTURE_R3=1 flutter test
+// test/features/admin_candidature/apres_confirmee_captures_test.dart
 
 import 'dart:io';
 import 'dart:ui' as ui;

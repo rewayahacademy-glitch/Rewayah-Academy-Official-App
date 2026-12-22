@@ -1,6 +1,6 @@
-// L4-06 : captures de la Pedagogie (Programmes) a 9 s (chargement prolonge
-// explique) et a 21 s (lecture perdue, recuperable). Le temps est simule.
-// Lancer avec CAPTURE_DIR (voir LISEZ-MOI.md).
+// Captures de la Pedagogie (Programmes) a 9 s (chargement prolonge explique) et
+// a 21 s (lecture perdue, recuperable). Le temps est simule. Lancer avec
+// CAPTURE_DIR.
 import 'dart:async';
 import 'dart:io';
 

@@ -17,10 +17,8 @@ final FutureProviderFamily<UsageTitulaire?, String> usageTitulaireProvider =
     );
 
 /// Vrai quand le compte doit atterrir sur l'accueil de l'eleve adulte plutot
-/// que sur celui du tuteur (admission, lot B, 29/10/2026 : une eleve adulte
-/// inscrite « pour moi » arrivait sur l'accueil du tuteur et a du ajouter un
-/// profil eleve) : un titulaire, eleve autonome (capacite servie), inscrit
-/// « Je m'inscris pour moi ». Un parent qui suit aussi des cours garde
+/// que sur celui du tuteur : un titulaire, eleve autonome (capacite servie),
+/// inscrit « Je m'inscris pour moi ». Un parent qui suit aussi des cours garde
 /// l'accueil du tuteur : il a des enfants a suivre.
 final Provider<bool> atterrissageAdulteProvider = Provider<bool>((Ref ref) {
   final SessionState session = ref.watch(sessionProvider);

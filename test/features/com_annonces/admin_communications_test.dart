@@ -1,9 +1,8 @@
-// COM-ANN-2 : l'Administration des communications (COM-W04), onglet
-// Annonces. La VRAIE coquille Admin, les quatre indicateurs venus seulement
-// de lectures (ou de demonstration marquee), les annonces publiees et
-// planifiees, la matrice des regles de portee sans ligne inventee, la
-// capacite qui ouvre « Nouvelle annonce ». Rendu verifie a 390, 768 et
-// 1440, clair et sombre, et en arabe.
+// L'Administration des communications, onglet Annonces. La VRAIE coquille
+// Admin, les quatre indicateurs venus seulement de lectures (ou de
+// demonstration marquee), les annonces publiees et planifiees, la matrice des
+// regles de portee sans ligne inventee, la capacite qui ouvre « Nouvelle
+// annonce ». Rendu verifie a 390, 768 et 1440, clair et sombre, et en arabe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -228,10 +227,9 @@ void main() {
             );
             await tester.ensureVisible(find.byKey(MatriceAudience.cle));
             await tester.pumpAndSettle();
-            // ANNONCES-DEFILEMENT (directeur, 15/11/2026) : une liste qui
-            // ne defile pas mais garde un defileur vole le geste de la page
-            // au telephone. La matrice defile avec la page : aucun defileur
-            // interieur ne peut prendre le doigt.
+            // Une liste qui ne defile pas mais garde un defileur vole le geste
+            // de la page au telephone. La matrice defile avec la page : aucun
+            // defileur interieur ne peut prendre le doigt.
             for (final Element e in liste.evaluate()) {
               final Scrollable defileur = e.widget as Scrollable;
               expect(
@@ -287,8 +285,8 @@ void main() {
     });
   });
 
-  // Captures R3 : CAPTURE_DIR=docs/current/captures/E2E. Le haut et le bas
-  // de la page, pour montrer qu'elle defile jusqu'en bas au telephone.
+  // Le haut et le bas de la page, pour montrer qu'elle defile jusqu'en bas au
+  // telephone.
   group('captures ANNONCES-DEFILEMENT', () {
     setUpAll(chargerPolicesDuDepot);
     for (final (Size taille, AppLocale langue) in <(Size, AppLocale)>[
@@ -331,8 +329,8 @@ void main() {
       ]) {
         expect(find.text(i.indisponible(libelle: libelle)), findsOneWidget);
       }
-      // PORTS-DIRECTION (pilote, 11/11/2026) : sans serveur de moderation,
-      // aucune tuile de file, jamais « indisponible ».
+      // Sans serveur de moderation, aucune tuile de file, jamais « indisponible
+      // ».
       expect(find.text(i.indisponible(libelle: i.moderation)), findsNothing);
       expect(find.text(i.moderation), findsNothing);
       expect(

@@ -1,9 +1,10 @@
 // Un ecran reel par role, monte dans sa vraie coquille (routeur, theme,
 // navigation), pour mesurer qu'aucun mot de l'ECRAN ENTIER n'est coupe ni
-// tronque (COUPE-MOTS-1, revue COUPE-MOTS-1-R M2).
+// tronque.
 //
-// Partage entre les captures de recette (`test/capture/coupe_mots1_capture_test.dart`,
-// sautees sans CAPTURE_DIR) et la mesure qui tourne toujours en CI
+// Partage entre les captures de recette
+// (`test/capture/coupe_mots1_capture_test.dart`, sautees sans CAPTURE_DIR) et
+// la mesure qui tourne toujours en CI
 // (`test/accessibilite/ecrans_roles_sans_coupure_test.dart`) : les deux
 // mesurent exactement les memes ecrans.
 //
@@ -176,10 +177,10 @@ Future<void> monterEcranRole(
 );
 
 /// L'ecran ENTIER (tout le cadre capture : corps, cartes, legendes, titres,
-/// navigation, salle comprise) : aucun mot coupe ni tronque. Aucune
-/// exception d'ellipse. Seule permission : un nom compose passe a la ligne
-/// APRES son trait d'union (« Classe Al- / Badr »), chaque partie restant
-/// entiere, comme le fait le moteur de texte (question au directeur).
+/// navigation, salle comprise) : aucun mot coupe ni tronque. Aucune exception
+/// d'ellipse. Seule permission : un nom compose passe a la ligne APRES son
+/// trait d'union (« Classe Al- / Badr »), chaque partie restant entiere, comme
+/// le fait le moteur de texte.
 void mesurerEcranEntier(WidgetTester tester) {
   final List<String> fautes = motsCoupes(
     tester,

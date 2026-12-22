@@ -1,9 +1,9 @@
-// Donnees de demonstration de l'entree en classe (CL-4.2).
+// Donnees de demonstration de l'entree en classe.
 //
 // Donnees fictives, jamais envoyees au serveur (K-28), sur le patron de
-// seance_demo.dart. Aucune photo reelle : l'enseignant
-// est rendu par ses initiales. Par defaut un homme au titre Sayyid (CL-4.7) ;
-// la variante Sayyida se choisit par `&titre=sayyida`. Les eleves ne portent qu'une projection
+// seance_demo.dart. Aucune photo reelle : l'enseignant est rendu par ses
+// initiales. Par defaut un homme au titre Sayyid ; la variante Sayyida se
+// choisit par `&titre=sayyida`. Les eleves ne portent qu'une projection
 // pedagogique (R15), sans donnee famille.
 
 import 'package:flutter/foundation.dart';
@@ -31,7 +31,7 @@ class EleveProjectionDemo {
     required this.objectif,
   });
 
-  /// Objectif en cours, en texte neutre (fiche ENS-11, EN-4).
+  /// Objectif en cours, en texte neutre.
   final String objectif;
 
   /// Prenom. La photo s'affiche chez l'enseignant (E5, K-44) ; aucune photo
@@ -114,8 +114,7 @@ enum EtatDemoClasse {
   /// Avis de changement d'heure.
   changementHeure,
 
-  /// Cours dans 110 h 14 : plus d'un jour avant le debut
-  /// (COMPTE-A-REBOURS-JOURS, tests seulement).
+  /// Cours dans 110 h 14 : plus d'un jour avant le debut.
   dansQuatreJours,
 }
 
@@ -266,9 +265,9 @@ abstract final class DonneesClasseDemo {
     ),
     EtatDemoClasse.fenetreOuverte ||
     EtatDemoClasse.preparation ||
-    // C1-FENETRE (03/12/2026) : la classe ouvre a T-5 ; la situation
-    // « fenetre ouverte » de la demonstration est a T-4 (classe ouverte,
-    // « Rejoindre »). L'avant-salle seule (T-20 a T-5) a ses tests datés.
+    // La classe ouvre a T-5 ; la situation « fenetre ouverte » de la
+    // demonstration est a T-4 (classe ouverte, « Rejoindre »). L'avant-salle
+    // seule (T-20 a T-5) a ses tests datés.
     EtatDemoClasse.attente => debutUtc.subtract(const Duration(minutes: 4)),
     EtatDemoClasse.enDirect => debutUtc.add(const Duration(minutes: 12)),
     EtatDemoClasse.tempsEcoule => finPrevueUtc.add(const Duration(minutes: 4)),

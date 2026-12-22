@@ -1,29 +1,29 @@
-/// R14, R15 (`DECISION-CLASSES-SIMULTANEES-2026-10-10.md`) : une relecture
-/// reguliere qui ne fait pas partir tous les appareils a la meme seconde.
+/// R14, R15 : une relecture reguliere qui ne fait pas partir tous les appareils
+/// a la meme seconde.
 ///
 /// Avec 300 eleves qui entrent a 18:00, un `Timer.periodic` de 10 s pose a
-/// l'ouverture de la salle fait tomber 300 requetes sur la meme seconde,
-/// toutes les 10 s, pendant tout le cours. Trois corrections, sans changer
-/// la cadence moyenne :
+/// l'ouverture de la salle fait tomber 300 requetes sur la meme seconde, toutes
+/// les 10 s, pendant tout le cours. Trois corrections, sans changer la cadence
+/// moyenne :
 ///
-/// - **la premiere lecture reste immediate** (l'ecran ne reste pas sur
-///   « inconnu » une periode entiere) ;
-/// - **la deuxieme part apres un decalage tire au hasard**, uniforme entre
-///   la moitie et une fois et demie la cadence (moyenne : la cadence) : les
-///   appareils se repartissent sur toute la periode ;
+/// - **la premiere lecture reste immediate** (l'ecran ne reste pas sur «
+/// inconnu » une periode entiere) ;
+/// - **la deuxieme part apres un decalage tire au hasard**, uniforme entre la
+/// moitie et une fois et demie la cadence (moyenne : la cadence) : les
+/// appareils se repartissent sur toute la periode ;
 /// - **chaque intervalle suivant varie de plus ou moins 20 %** (moyenne : la
-///   cadence) : les appareils ne se resynchronisent pas d'eux-memes ;
-/// - **apres un echec, l'intervalle double** (2, 4, 8 fois la cadence, borne
-///   a [SondageRegulier.reculMax] fois), avec la meme variation ; la
-///   premiere lecture qui aboutit le ramene a la cadence. Un serveur sature
-///   n'est pas relance plus fort par ceux qui n'obtiennent pas de reponse.
+/// cadence) : les appareils ne se resynchronisent pas d'eux-memes ;
+/// - **apres un echec, l'intervalle double** (2, 4, 8 fois la cadence, borne a
+/// [SondageRegulier.reculMax] fois), avec la meme variation ; la premiere
+/// lecture qui aboutit le ramene a la cadence. Un serveur sature n'est pas
+/// relance plus fort par ceux qui n'obtiennent pas de reponse.
 ///
-/// Une minuterie annulable a chaque tour, et non une boucle `async*` qui
-/// attend : le depot a mesure le defaut inverse (un `Future.delayed` qui
-/// continue apres la sortie de salle, `service_presence.dart`).
+/// Une minuterie annulable a chaque tour, et non une boucle `async*` qui attend
+/// : le depot a mesure le defaut inverse (un `Future.delayed` qui continue
+/// apres la sortie de salle, `service_presence.dart`).
 ///
-/// L'intervalle est compte d'un depart de lecture au suivant, sans attendre
-/// la reponse : une lecture lente ne ralentit pas la cadence, comme le
+/// L'intervalle est compte d'un depart de lecture au suivant, sans attendre la
+/// reponse : une lecture lente ne ralentit pas la cadence, comme le
 /// `Timer.periodic` qu'il remplace.
 library;
 

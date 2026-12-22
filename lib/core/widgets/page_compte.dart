@@ -15,8 +15,8 @@ import 'offline_banner.dart';
 import 'page_shell.dart';
 import 'skeleton.dart';
 
-/// Les sections du Compte, dans leur ordre fixe (PROFILS P1, pilote du
-/// 11/11/2026). « Se déconnecter » et la version viennent toujours apres.
+/// Les sections du Compte, dans leur ordre fixe. « Se déconnecter » et la
+/// version viennent toujours apres.
 enum SectionCompte {
   /// 1. Mon espace.
   monEspace,
@@ -43,24 +43,24 @@ enum SectionCompte {
   };
 }
 
-/// Le gabarit unique du Compte, pour tous les roles (PROFILS P1, pilote du
-/// 11/11/2026). Une page Compte se compose ici et nulle part ailleurs (garde
+/// Le gabarit unique du Compte, pour tous les roles. Une page Compte se compose
+/// ici et nulle part ailleurs (garde
 /// `test/core/widgets/page_compte_garde_test.dart`).
 ///
 /// Dans l'ordre : l'[EnteteCompte] (photo, nom, role, matricule, statut), les
-/// sections titrees de [SectionCompte] (au style de [GroupeReglages]), avec
-/// les [preferences] posees dans la section 3, puis la ligne rouge « Se
-/// déconnecter » (confirmation avant tout) et la version.
+/// sections titrees de [SectionCompte] (au style de [GroupeReglages]), avec les
+/// [preferences] posees dans la section 3, puis la ligne rouge « Se déconnecter
+/// » (confirmation avant tout) et la version.
 ///
-/// Chaque role ne fournit que ses lignes ; une section sans ligne ne
-/// s'affiche pas. L'ecran du role decide de chaque ligne selon une capacite,
-/// jamais selon un role.
+/// Chaque role ne fournit que ses lignes ; une section sans ligne ne s'affiche
+/// pas. L'ecran du role decide de chaque ligne selon une capacite, jamais selon
+/// un role.
 ///
 /// Etats, ceux de l'identite : chargement (squelette de l'en-tete), contenu,
-/// vide (identite absente : une phrase), erreur (« Réessayer »). Hors ligne,
-/// le bandeau de la page ([PageShell]) ; dans tous les etats, les sections,
-/// les preferences et la deconnexion restent la : on peut toujours changer
-/// le theme et se deconnecter.
+/// vide (identite absente : une phrase), erreur (« Réessayer »). Hors ligne, le
+/// bandeau de la page ([PageShell]) ; dans tous les etats, les sections, les
+/// preferences et la deconnexion restent la : on peut toujours changer le theme
+/// et se deconnecter.
 class PageCompte extends StatelessWidget {
   /// Cree la page.
   const PageCompte({
@@ -82,7 +82,7 @@ class PageCompte extends StatelessWidget {
   });
 
   /// Ce que la page pose juste sous l'en-tete, avant les sections : ce qu'il
-  /// faut regler (L8, 11/12/2026). Nul : rien.
+  /// faut regler. Nul : rien.
   final Widget? apresEntete;
 
   /// Vrai (L8, maquette `famille/compte.html`) : a partir de
@@ -311,10 +311,10 @@ class PageCompte extends StatelessWidget {
 }
 
 /// La colonne du Compte et de ses sous-pages : largeur de lecture des reglages
-/// (`AppPage.largeurReglages`), calee au debut. Sur bureau, la page ne
-/// s'etire pas sur 1 100 points de large (regle du directeur du 21/11/2026).
+/// (`AppPage.largeurReglages`), calee au debut. Sur bureau, la page ne s'etire
+/// pas sur 1 100 points de large.
 ///
-/// H12-BIS (18/12/2026) : le composant vivait avec les sous-pages
+/// Le composant vivait avec les sous-pages
 /// (`features/compte/carte_rubriques.dart`, qui le reexporte) ; il sert
 /// desormais aussi la page Compte elle-meme, en une colonne : une seule
 /// largeur, un seul alignement pour tout le Compte.

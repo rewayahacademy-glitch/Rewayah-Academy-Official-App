@@ -1,9 +1,8 @@
-// LUMIERE-DOUCE (pilote, 11/11/2026) : PageShell pose desormais la gouttiere
-// a l'interieur de son defilement. Deux pages sans lumiere, a 320, capturees
-// avant et apres le changement pour prouver qu'elles n'ont pas bouge : une
-// page a liste longue (la file des candidatures) et le fil de discussion,
-// dont la tete est une liste (`TetePageConfiee`). Donnees de demonstration.
-// Jamais sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md) ;
+// PageShell pose desormais la gouttiere a l'interieur de son defilement. Deux
+// pages sans lumiere, a 320, capturees avant et apres le changement pour
+// prouver qu'elles n'ont pas bouge : une page a liste longue (la file des
+// candidatures) et le fil de discussion, dont la tete est une liste
+// (`TetePageConfiee`). Donnees de demonstration. Jamais sans `CAPTURE_DIR` ;
 // `CAPTURE_SUFFIXE` (avant / apres) nomme la serie.
 
 import 'dart:io';

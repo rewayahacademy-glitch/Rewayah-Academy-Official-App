@@ -1,16 +1,16 @@
-/// DASH-ADM-PLANNING : la page « Planning » de la direction, les seances de
-/// la semaine toutes classes confondues, jour par jour.
+/// La page « Planning » de la direction, les seances de la semaine toutes
+/// classes confondues, jour par jour.
 ///
 /// La navigation d'une semaine a l'autre passe par `BarrePrecedentSuivant`
 /// (jamais deux boutons a libelle). Le jour porte un en-tete et une carte a
 /// lignes fines (K-55) ; une ligne dit la classe (son nom distinct, R16),
-/// l'horaire, l'enseignant ou « Sans enseignant », et l'etat en pastille.
-/// Rien n'est appuyable : un rapport, jamais un bouton grise (D9).
+/// l'horaire, l'enseignant ou « Sans enseignant », et l'etat en pastille. Rien
+/// n'est appuyable : un rapport, jamais un bouton grise (D9).
 ///
 /// Etats : chargement (`Skeleton`), contenu, vide (`EmptyState`), erreur
 /// (`EtatSysteme`, « Reessayer »), hors ligne (le bandeau de `PageShell` ;
-/// `EtatSansDonnees` seulement si rien n'a pu etre lu), et port absent
-/// (« disponible au branchement serveur »).
+/// `EtatSansDonnees` seulement si rien n'a pu etre lu), et port absent («
+/// disponible au branchement serveur »).
 library;
 
 import 'package:flutter/material.dart';
@@ -70,10 +70,8 @@ class PlanningPage extends ConsumerStatefulWidget {
 }
 
 class _PlanningPageEtat extends ConsumerState<PlanningPage> {
-  // HEURES-PROFIL H5 (12/11/2026) : un ecart en semaines, et non un lundi
-  // fige au premier rendu. Le lundi courant se recalcule a chaque rendu, au
-  // fuseau du profil : quand ce fuseau arrive apres le premier rendu, la
-  // semaine affichee suit.
+  // Le lundi courant se recalcule a chaque rendu, au fuseau du profil : quand
+  // ce fuseau arrive apres le premier rendu, la semaine affichee suit.
   int _ecart = 0;
 
   void _aller(int semaines) => setState(() => _ecart += semaines);
@@ -86,8 +84,6 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final DateTime courante = lundiDe(widget.semaineInitiale ?? DateTime.now());
     final DateTime lundi = DateTime(
@@ -116,11 +112,11 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
       sousTitre: l.sousTitre,
       child: ColonneCorps(
         children: <Widget>[
-          // SNT (03/11/2026) : les seances reportees, un geste attendu, en
-          // tete ; rien quand il n'y en a pas.
+          // SNT : les seances reportees, un geste attendu, en tete ; rien quand
+          // il n'y en a pas.
           const SectionSeancesReportees(),
-          // ABSENCE-PERIODE (11/12/2026) : les absences annoncees par les
-          // enseignants, en cours et a venir ; rien quand il n'y en a pas.
+          // Les absences annoncees par les enseignants, en cours et a venir ;
+          // rien quand il n'y en a pas.
           const SectionAbsencesAnnoncees(),
           BarrePrecedentSuivant(
             key: const ValueKey<String>('planning-navigation'),
@@ -185,9 +181,9 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
               peutDesigner: remplacementsBranches,
               onDesigner: (SeancePlanning s) =>
                   ouvrirDesignationRemplacant(context, ref, s),
-              // O1 (02/11/2026) : la capacite d'observer en direction, lue
-              // dans la session (jamais un role en dur dans l'ecran) ; le
-              // serveur rejuge tout a l'entree (`entrer_observation`).
+              // La capacite d'observer en direction, lue dans la session
+              // (jamais un role en dur dans l'ecran) ; le serveur rejuge tout a
+              // l'entree (`entrer_observation`).
               peutRegarder: ref.watch(sessionProvider).observeEnDirection,
               onRegarder: (SeancePlanning s) =>
                   context.push(RoutesTcG.versObservation(s.id)),
@@ -222,7 +218,7 @@ class _Jours extends StatelessWidget {
   final bool peutDesigner;
   final void Function(SeancePlanning seance) onDesigner;
 
-  /// O1 : la direction peut regarder la salle d'une seance en direct.
+  /// La direction peut regarder la salle d'une seance en direct.
   final bool peutRegarder;
   final void Function(SeancePlanning seance)? onRegarder;
 
@@ -232,11 +228,11 @@ class _Jours extends StatelessWidget {
   bool _regardable(SeancePlanning s, DateTime maintenant) =>
       peutRegarder && onRegarder != null && s.enCoursA(maintenant);
 
-  /// Le geste est propose sur une seance prevue, a venir, pas encore
-  /// remplacee ; H28 (19/12/2026) : et pendant la seance, remplacee ou non
-  /// (le remplacant retenu a pu la laisser). Le serveur rejuge tout a
-  /// l'envoi : fenetre (`seance_non_tenue_minutes`), enseignant dans la
-  /// salle, eleves, enseignant libre et jamais deja retenu.
+  /// Le geste est propose sur une seance prevue, a venir, pas encore remplacee
+  /// ; H28 : et pendant la seance, remplacee ou non (le remplacant retenu a pu
+  /// la laisser). Le serveur rejuge tout a l'envoi : fenetre
+  /// (`seance_non_tenue_minutes`), enseignant dans la salle, eleves, enseignant
+  /// libre et jamais deja retenu.
   bool _designable(SeancePlanning s, DateTime maintenant) =>
       peutDesigner &&
       (s.enCoursA(maintenant) ||
@@ -368,8 +364,8 @@ class _BilanRemplacements extends StatelessWidget {
                     remplacees: '${l.remplacees}',
                     sans: '${l.sansRemplacant}',
                   ),
-                  // REAFFECTER-CLASSE (31/10) : la direction peut retirer la
-                  // classe et la confier a un autre enseignant.
+                  // La direction peut retirer la classe et la confier a un
+                  // autre enseignant.
                   lien: true,
                   onPress: () => ouvrirReaffectationClasse(
                     context,

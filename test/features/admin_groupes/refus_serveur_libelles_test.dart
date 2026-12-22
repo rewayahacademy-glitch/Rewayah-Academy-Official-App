@@ -1,5 +1,5 @@
-// C1 (02/11/2026, UX-019) : un echec venu du serveur dans la page des classes
-// se dit en mots, jamais par le texte brut de l'exception ni par un code.
+// Un echec venu du serveur dans la page des classes se dit en mots, jamais par
+// le texte brut de l'exception ni par un code.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -36,7 +36,7 @@ void main() {
         final Map<String, String> attendus = <String, String>{
           "cet eleve n'existe pas ou son compte n'est pas valide":
               c1.eleveInvalide,
-          // AUDIT-FAMILLE-8 (22/11/2026) : freres et soeurs, classes differentes.
+          // Freres et soeurs, classes differentes.
           'deux enfants du meme foyer : jamais dans la meme classe':
               c1.fratrieMemeClasse,
           "cet eleve n'est pas membre actif de ce groupe": c1.eleveNonMembre,

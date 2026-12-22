@@ -30,8 +30,6 @@ import 'questionnaire/questionnaire_inscription.dart';
 /// ailleurs que « Pour qui creez-vous ce compte ? ».
 const Key cleAttenteDestination = Key('inscription-attente-destination');
 
-/// `TUT-00c` : creer son profil, en pages courtes.
-///
 /// Atteignable seulement par la porte `inscription`, donc avec une session
 /// valide et aucune ligne `profiles`. `/inscription` n'est plus qu'une entree :
 /// au depart elle montre directement l'etape d'usage (le routeur y envoie la
@@ -48,19 +46,19 @@ class InscriptionPage extends ConsumerStatefulWidget {
 class _InscriptionPageState extends ConsumerState<InscriptionPage> {
   bool _parcoursOuvert = false;
 
-  /// PE-A9 (20/11/2026) : la destination du parcours, calculee une seule
-  /// fois, avant la premiere image du parcours. `null` : « Pour qui creez-vous
-  /// ce compte ? » est vraiment la destination.
+  /// PE-A9 : la destination du parcours, calculee une seule fois, avant la
+  /// premiere image du parcours. `null` : « Pour qui creez-vous ce compte ? »
+  /// est vraiment la destination.
   String? _destination;
   bool _destinationConnue = false;
 
   @override
   void initState() {
     super.initState();
-    // POSTULER-ICI (16/11/2026) : le lien de connexion ouvert dans un autre
-    // navigateur n'a pas la memoire de l'appareil ; la marque du candidat
-    // (`candidature=1`, l'invitation) revient dans l'adresse de retour. Lue
-    // avant toute image (PE-A9), pour que la destination la connaisse.
+    // Le lien de connexion ouvert dans un autre navigateur n'a pas la memoire
+    // de l'appareil ; la marque du candidat (`candidature=1`, l'invitation)
+    // revient dans l'adresse de retour. Lue avant toute image (PE-A9), pour que
+    // la destination la connaisse.
     retenirInvitationDepuisAdresse(Uri.base);
     // Apres la premiere image : modifier un provider pendant la construction
     // est refuse.
@@ -68,10 +66,10 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
       if (!mounted) {
         return;
       }
-      // IMM-ACCUEIL-FRONT : une famille deja inscrite par la direction est
-      // reconnue avant toute question (une seule fois par compte ; le
-      // serveur ne regarde l'import qu'apres la preuve de l'adresse). Sans
-      // pre-inscription, le parcours habituel s'ouvre, inchange.
+      // Une famille deja inscrite par la direction est reconnue avant toute
+      // question (une seule fois par compte ; le serveur ne regarde l'import
+      // qu'apres la preuve de l'adresse). Sans pre-inscription, le parcours
+      // habituel s'ouvre, inchange.
       if (!ref.read(portReclamationPreinscriptionProvider).disponible) {
         _ouvrirParcours();
         return;
@@ -127,8 +125,8 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
       return;
     }
     _parcoursOuvert = true;
-    // I1 (UX-013) : au retour du lien de connexion, une invitation
-    // d'enseignant en cours reprend sur son code, pas sur « Pour qui ».
+    // Au retour du lien de connexion, une invitation d'enseignant en cours
+    // reprend sur son code, pas sur « Pour qui ».
     final String? invitation = routeInvitationEnCours(
       ref.read(brouillonInscriptionProvider),
     );
@@ -136,8 +134,6 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
       context.go(invitation);
       return;
     }
-    // Admission, lot B : « Pour qui » a sa reponse dans le questionnaire
-    // pose avant le compte ; l'inscription la reprend.
     final UsageInscription? usageQuestionnaire = ref
         .read(questionnaireInscriptionProvider)
         .usage;
@@ -151,9 +147,9 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
       brouillonInscriptionProvider,
     );
     // Un titulaire dont le questionnaire n'est pas fini le reprend d'abord.
-    // ONBOARDING-BOUCLE (14/11/2026) : sans reponses ici (le lien s'est ouvert
-    // dans un autre navigateur que celui du questionnaire), le questionnaire
-    // le dira quand elle y sera menee (bandeau).
+    // Sans reponses ici (le lien s'est ouvert dans un autre navigateur que
+    // celui du questionnaire), le questionnaire le dira quand elle y sera menee
+    // (bandeau).
     final bool reponsesAbsentes =
         brouillon.titulaire &&
         !brouillon.profilCree &&
@@ -161,10 +157,6 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
     if (reponsesAbsentes) {
       ref.read(reponsesResteesAilleursProvider.notifier).signaler();
     }
-    // Demande du pilote (14/11/2026) : la personne connectee continue dans
-    // l'inscription, elle n'est plus renvoyee au debut ; les reponses
-    // manquantes lui sont demandees au recapitulatif, qui la mene alors aux
-    // questions (bandeau ci-dessus).
     final String manquante = brouillon.premiereEtapeManquante;
     if (manquante != Routes.inscriptionUsage) {
       context.go(manquante);
@@ -190,8 +182,8 @@ class _InscriptionPageState extends ConsumerState<InscriptionPage> {
         onContinuer: ref.read(accueilInscritsProvider.notifier).marquerVu,
       );
     }
-    // Aucun titre tant qu'on ne sait pas : rien ne dit a une personne
-    // inconnue qu'on la connait (§5.2).
+    // Aucun titre tant qu'on ne sait pas : rien ne dit a une personne inconnue
+    // qu'on la connait.
     return PageShell(child: EtatReclamationVue(etat: etat));
   }
 }
@@ -206,9 +198,9 @@ void exigerEtapesPrecedentes(
 ) {
   final String premiere = brouillon.premiereEtapeManquante;
   if (rangEtape(brouillon, premiere) < rangEtape(brouillon, route)) {
-    // I1 (UX-017) : apres un rechargement au milieu de l'inscription d'un
-    // enseignant invite, on reprend sur le code (relu et reverifie), pas sur
-    // « Pour qui creez-vous ce compte ? ».
+    // Apres un rechargement au milieu de l'inscription d'un enseignant invite,
+    // on reprend sur le code (relu et reverifie), pas sur « Pour qui creez-vous
+    // ce compte ? ».
     final String manquante = premiere == Routes.inscriptionUsage
         ? routeInvitationEnCours(brouillon) ?? premiere
         : premiere;
@@ -220,10 +212,10 @@ void exigerEtapesPrecedentes(
   }
 }
 
-/// I1 (UX-013, UX-017) : l'ecran du code quand une invitation d'enseignant
-/// est en cours sur cet appareil et que le profil n'est pas encore cree ;
-/// `null` sinon (le parcours habituel). Un brouillon d'une autre sorte
-/// (famille, adulte, comptable) n'est jamais detourne.
+/// L'ecran du code quand une invitation d'enseignant est en cours sur cet
+/// appareil et que le profil n'est pas encore cree ; `null` sinon (le parcours
+/// habituel). Un brouillon d'une autre sorte (famille, adulte, comptable) n'est
+/// jamais detourne.
 String? routeInvitationEnCours(BrouillonInscription brouillon) {
   if (brouillon.profilCree) return null;
   final UsageInscription? usage = brouillon.usage;
@@ -349,12 +341,12 @@ class CoquilleEtape extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    // INSCRIPTION-MESURE : cet ecran de l'inscription est vu (son nom seul ;
-    // le port ne note qu'une fois par ecran et ignore ce qu'il ne connait pas).
+    // Cet ecran de l'inscription est vu (son nom seul ; le port ne note qu'une
+    // fois par ecran et ignore ce qu'il ne connait pas).
     ref
         .read(portEntonnoirProvider)
         .noter(EtapesEntonnoir.inscription(route.split('/').last));
-    // I1 : une deconnexion efface aussi l'invitation en cours sur l'appareil.
+    // Une deconnexion efface aussi l'invitation en cours sur l'appareil.
     void deconnecter() => unawaited(
       seDeconnecter(context, ref).then((bool sortie) {
         if (sortie) {
@@ -418,8 +410,8 @@ class CoquilleEtape extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           if (nomEspace != null) ...<Widget>[NomEspace(nomEspace), Ecart.vXs],
-          // COUPE-MOTS-4 : « souhaitez-vous » reduit son echelle plutot que
-          // de se couper en Interface guidee a 320 px texte x2.
+          // « souhaitez-vous » reduit son echelle plutot que de se couper en
+          // Interface guidee a 320 px texte x2.
           TexteSansCoupure(
             question,
             style: textes.headlineSmall ?? const TextStyle(),

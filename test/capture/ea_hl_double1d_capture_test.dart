@@ -211,9 +211,9 @@ void main() {
       });
     }
   });
-  // La carte de session d'une classe a T-20, hors ligne : la ligne d'etat
-  // dit l'attente de l'entree avec le sablier ; le « wifi barre » reste
-  // celui du bandeau (EA-HL-DOUBLE-1).
+  // La carte de session d'une classe a T-20, hors ligne : la ligne d'etat dit
+  // l'attente de l'entree avec le sablier ; le « wifi barre » reste celui du
+  // bandeau.
   group('Capture : EA-HL-DOUBLE-1d, carte de session', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final _Cas cas in _cas) {
@@ -256,8 +256,8 @@ void main() {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
 
-    // La file des dossiers hors ligne, quand rien n'a pu etre lu : le bloc
-    // dit ce qui manque, avec le sablier (EA-HL-DOUBLE-1).
+    // La file des dossiers hors ligne, quand rien n'a pu etre lu : le bloc dit
+    // ce qui manque, avec le sablier.
     for (final _Cas cas in _cas) {
       if (cas.$6 == InterfaceMode.enfant) continue;
       testWidgets('file des dossiers ${cas.$1}', (WidgetTester tester) async {
@@ -277,8 +277,8 @@ void main() {
       });
     }
 
-    // La piece d'un dossier hors ligne (EA-HL-DOUBLE-1d) : la feuille dit
-    // la piece qui manque, avec le sablier.
+    // La piece d'un dossier hors ligne : la feuille dit la piece qui manque,
+    // avec le sablier.
     for (final _Cas cas in _cas) {
       if (cas.$2.width != 1440) continue;
       for (final ThemeMode mode in <ThemeMode>[

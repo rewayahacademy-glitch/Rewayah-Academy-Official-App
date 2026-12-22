@@ -1,11 +1,5 @@
-// FILTRES-1b (1) : Pedagogie > Qualite plantait des qu'une anomalie ouverte
-// existait (« Vertical viewport was given unbounded height » a 320 px texte
-// x2, « RenderFlex children have non-zero flex but incoming height
-// constraints are unbounded » a 1440 texte x2) : la liste paresseuse, dans
-// un `Expanded`, etait posee sous une tete qui defile (PageShell non
-// defilant, defilement global) ou une colonne non bornee. Chaque cas monte
-// le vrai ecran avec des anomalies ouvertes et verifie qu'il rend sa liste
-// sans exception, en LTR et en RTL.
+// Chaque cas monte le vrai ecran avec des anomalies ouvertes et verifie qu'il
+// rend sa liste sans exception, en LTR et en RTL.
 
 import 'dart:math' as math;
 

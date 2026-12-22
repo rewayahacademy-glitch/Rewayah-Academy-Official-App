@@ -1,13 +1,13 @@
-// La langue de l'application au demarrage, lue sur l'appareil sans jamais
-// faire tomber l'application.
+// La langue de l'application au demarrage, lue sur l'appareil sans jamais faire
+// tomber l'application.
 //
-// CLAVIER-ENTREE-1 (relecture PUB-1b) : Chromium sans `LANG` annonce la
-// langue « en-US@posix ». Le moteur Web de Flutter la passe a `Intl.Locale`,
-// qui la refuse (`RangeError: Incorrect locale information provided`), et
+// Chromium sans `LANG` annonce la langue « en-US@posix ». Le moteur Web de
+// Flutter la passe a `Intl.Locale`, qui la refuse
+// (`RangeError: Incorrect locale information provided`), et
 // `LocaleSettings.useDeviceLocale()` remontait l'erreur jusqu'a `main` :
 // l'application s'arretait avant le premier ecran. Toute langue systeme
-// inconnue, vide ou mal formee retombe desormais sur le francais, la langue
-// de base (`slang.yaml`, `base_locale: fr`).
+// inconnue, vide ou mal formee retombe desormais sur le francais, la langue de
+// base (`slang.yaml`, `base_locale: fr`).
 //
 // La meme normalisation est faite cote navigateur, avant le moteur, par
 // `web/index.html` : c'est elle qui empeche le moteur de lever ; celle-ci est

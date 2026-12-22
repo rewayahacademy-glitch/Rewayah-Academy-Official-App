@@ -1,22 +1,19 @@
-/// LOT 4 (13/12/2026, inventaire ligne 39) : le dossier d'un creneau de
-/// demandes, a la place de la liste « Par creneau » (maquette B : « la liste
-/// en pleine page, puis le dossier a sa place », precedent et suivant pour
-/// enchainer sans revenir).
+/// Le dossier d'un creneau de demandes, a la place de la liste « Par creneau »
+/// (maquette B : « la liste en pleine page, puis le dossier a sa place »,
+/// precedent et suivant pour enchainer sans revenir).
 ///
 /// Ce qu'il montre, sans rien calculer : la phrase d'etat du creneau (lue des
 /// drapeaux du serveur), ce qui manque face au reglage du minimum d'ouverture
 /// (`groupe.minimum_lancement`, rendu par le serveur dans `seuil`) et au
-/// maximum d'une classe (`groupe.capacite_*`, rendu dans `taille_classe`),
-/// ses eleves (chacun ouvre sa demande), et ses enseignants possibles, lus par
-/// le moteur (`enseignants_conseilles` avec un projet, candidats en
-/// recrutement compris, lot 1-B). Le geste : « Creer la classe avec ces
-/// demandes », seulement quand le serveur le permet.
+/// maximum d'une classe (`groupe.capacite_*`, rendu dans `taille_classe`), ses
+/// eleves (chacun ouvre sa demande), et ses enseignants possibles, lus par le
+/// moteur. Le geste : « Creer la classe avec ces demandes », seulement quand le
+/// serveur le permet.
 ///
-/// Regarder n'ecrit rien (CONTRAT-COMPORTEMENT §1) : ouvrir le dossier ne fait
-/// qu'une lecture.
+/// Regarder n'ecrit rien : ouvrir le dossier ne fait qu'une lecture.
 ///
-/// Etats des enseignants : chargement (`Skeleton`), contenu, vide, erreur
-/// (« Reessayer »), droit manquant (`EtatSysteme`).
+/// Etats des enseignants : chargement (`Skeleton`), contenu, vide, erreur («
+/// Reessayer »), droit manquant (`EtatSysteme`).
 library;
 
 import 'dart:async';

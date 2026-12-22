@@ -1,7 +1,6 @@
-// PRAXIS-VISIBLE : les mots du travail de Praxis, en un seul endroit, pour la
-// carte du dossier, la page « Le travail de Praxis » et la marque d'une ligne
-// de la file. Une valeur du serveur a un mot et un ton ; aucun ecran n'en
-// recompose un.
+// Les mots du travail de Praxis, en un seul endroit, pour la carte du dossier,
+// la page « Le travail de Praxis » et la marque d'une ligne de la file. Une
+// valeur du serveur a un mot et un ton ; aucun ecran n'en recompose un.
 library;
 
 import '../../core/agent/travail_praxis.dart';

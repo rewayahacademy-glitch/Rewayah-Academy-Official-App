@@ -1,8 +1,8 @@
-// CHANGER-CAMERA, partie 2 : « Changer de camera » dans le menu « Plus » de
-// la salle (CAM-01 a CAM-03, CAM-06) et le basculement du moteur (CAM-02).
+// Partie 2 : « Changer de camera » dans le menu « Plus » de la salle et le
+// basculement du moteur.
 //
-// Le basculement reel (la camera arriere d'un iPad) n'est pas prouve ici :
-// il ne l'est qu'essaye sur un vrai appareil.
+// Le basculement reel (la camera arriere d'un iPad) n'est pas prouve ici : il
+// ne l'est qu'essaye sur un vrai appareil.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

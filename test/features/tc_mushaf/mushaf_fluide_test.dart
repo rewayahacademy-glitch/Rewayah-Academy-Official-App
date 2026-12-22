@@ -1,20 +1,20 @@
-// MUSHAF-FLUIDE (directeur, 10/12/2026) : « le changement de page du Moushaf
-// est devenu plus lourd, comme de l'elastique [...] une sorte de blocage
-// comme si ca plantait un peu avant d'afficher l'autre page ».
+// « le changement de page du Moushaf est devenu plus lourd, comme de
+// l'elastique [...] une sorte de blocage comme si ca plantait un peu avant
+// d'afficher l'autre page ».
 //
 // 1. Le feuilletage garde la physique native de la plateforme, meme pose sous
-//    le plafond du lancer de `PageShell` (`AppDefilement.plafonner`) :
-//    `PageScrollPhysics` sur Bouncing (iOS) ou Clamping (Android), vitesse
-//    maximale de Flutter (8000), aucun plafond. Sans `AppDefilement
-//    .feuilletage`, la chaine contient `PhysiqueLancerPlafonne` et la vitesse
-//    maximale tombe a 4000 : le test echoue.
+// le plafond du lancer de `PageShell` (`AppDefilement.plafonner`) :
+// `PageScrollPhysics` sur Bouncing (iOS) ou Clamping (Android), vitesse
+// maximale de Flutter (8000), aucun plafond. Sans `AppDefilement .feuilletage`,
+// la chaine contient `PhysiqueLancerPlafonne` et la vitesse maximale tombe a
+// 4000 : le test echoue.
 // 2. Une pichenette a 8000 px/s tourne une page, une seule, en une animation
-//    courte.
+// courte.
 // 3. Au repos, N-1 et N+1 sont composees ; le glisser ne compose ni ne mesure
-//    aucune page (la page N+2, montee des le premier point, attend le repos).
-//    Contre-epreuve : un PageView nu construit N+2 au premier point.
+// aucune page (la page N+2, montee des le premier point, attend le repos).
+// Contre-epreuve : un PageView nu construit N+2 au premier point.
 // 4. La salle : la precedente et la suivante sont mesurees apres le tour
-//    (`PreparationPagesMadina15`).
+// (`PreparationPagesMadina15`).
 
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
@@ -189,8 +189,8 @@ void main() {
         ProviderScope.containerOf(tester.element(find.byType(VuePageMushaf)))
             .read(pageMushafProvider(page))
             .value!;
-    // Lues en avance par la salle (PAGES-FLUIDES) ; la lecture des livres est
-    // une vraie lecture de fichier, hors du temps simule.
+    // Lues en avance par la salle ; la lecture des livres est une vraie lecture
+    // de fichier, hors du temps simule.
     final ProviderContainer conteneur = ProviderScope.containerOf(
       tester.element(find.byType(VuePageMushaf)),
     );

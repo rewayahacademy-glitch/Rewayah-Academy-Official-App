@@ -1,7 +1,7 @@
-// Textes juridiques (lot « levee des blocages », 18/10/2026) : les six textes
-// se lisent sans erreur a 320 et 1440, texte 100 et 200 %, en francais et en
-// arabe (sens droite a gauche), avec leur version et leur date ; rien n'est
-// invente (un champ non donne reste un repere), aucun montant, aucun mot interdit.
+// Textes juridiques : les six textes se lisent sans erreur a 320 et 1440, texte
+// 100 et 200 %, en francais et en arabe (sens droite a gauche), avec leur
+// version et leur date ; rien n'est invente (un champ non donne reste un
+// repere), aucun montant, aucun mot interdit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,9 +1,9 @@
-// VT-STOCK-E : le parcours « Choisir un creneau ». La liste blanche des cles
-// lues (la carte `sorte: 'cellule'` comprise), le genre demande sur place, les
-// jours en trois temps, l'heure en un seul champ, Retour qui garde les
-// reponses, Quitter puis Reprendre, la photo demandee sur place avant l'envoi,
-// les places les plus proches, la recherche trop longue, les textes interdits
-// absents des trois langues, 390 et 1440, l'arabe.
+// Le parcours « Choisir un creneau ». La liste blanche des cles lues (la carte
+// `sorte: 'cellule'` comprise), le genre demande sur place, les jours en trois
+// temps, l'heure en un seul champ, Retour qui garde les reponses, Quitter puis
+// Reprendre, la photo demandee sur place avant l'envoi, les places les plus
+// proches, la recherche trop longue, les textes interdits absents des trois
+// langues, 390 et 1440, l'arabe.
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -263,8 +263,8 @@ Widget _ecran({
     horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
     elevesDuFoyerProvider.overrideWith((Ref _) async => _eleves),
     photoPersonneProvider.overrideWith((Ref _, String _) async => null),
-    // NOS-ENSEIGNANTS-VISIBLE : sans personne connectee, aucun lien ; une
-    // famille connectee, qui peut lire la liste, le voit.
+    // Sans personne connectee, aucun lien ; une famille connectee, qui peut
+    // lire la liste, le voit.
     if (!famille && !vraieListe) sansPersonneConnectee(),
     if (famille && !vraieListe)
       sourceSessionProvider.overrideWithValue(
@@ -296,8 +296,8 @@ Widget _ecran({
     surchargeTarifs(),
   ],
   routes: <RouteBase>[
-    // LIEN-NOS-ENSEIGNANTS : la page « Nos enseignants », remplacee par un
-    // repere qui dit le genre recu (le vrai ecran a ses propres tests).
+    // La page « Nos enseignants », remplacee par un repere qui dit le genre
+    // recu (le vrai ecran a ses propres tests).
     if (vraieListe)
       ...routesNosEnseignants(
         chemin: RoutesNosEnseignants.liste,
@@ -405,8 +405,7 @@ Future<void> _chercher(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Mardi, jeudi, samedi, puis « Continuer » : la page n'avance jamais seule
-/// (directeur, 12/12/2026).
+/// Mardi, jeudi, samedi, puis « Continuer » : la page n'avance jamais seule.
 Future<void> _troisJours(WidgetTester tester) async {
   for (final int j in <int>[2, 4, 6]) {
     await _jour(tester, j);
@@ -576,8 +575,8 @@ void main() {
       expect(find.text(t.vitrine.heureQuestion), findsOneWidget);
     });
 
-    // DEM-01 : le bouton principal reste visible sans defiler, avec 100
-    // creneaux ; la derniere ligne du contenu n'est pas cachee dessous.
+    // Le bouton principal reste visible sans defiler, avec 100 creneaux ; la
+    // derniere ligne du contenu n'est pas cachee dessous.
     testWidgets('100 places : « Choisir » reste en bas, hors du defilement', (
       WidgetTester tester,
     ) async {
@@ -611,7 +610,7 @@ void main() {
       expect(tester.getRect(barre), r);
     });
 
-    // DEM-07 : Retour depuis l'heure garde les trois jours.
+    // Retour depuis l'heure garde les trois jours.
     testWidgets('Retour garde les jours choisis', (WidgetTester tester) async {
       _vue(tester, 390, 844);
       await tester.pumpWidget(_ecran(port: _Port()));
@@ -654,9 +653,8 @@ void main() {
       expect(ChampHeure.lire('17:00'), 17);
     });
 
-    // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : le voeu
-    // part au serveur avec sa minute ; sans place a 17:30, la phrase des
-    // places proches dit 17:30, jamais 17:00.
+    // Le voeu part au serveur avec sa minute ; sans place a 17:30, la phrase
+    // des places proches dit 17:30, jamais 17:00.
     testWidgets('« 17:30 » : le voeu porte la minute', (
       WidgetTester tester,
     ) async {
@@ -785,7 +783,7 @@ void main() {
       }
     });
 
-    // DEM-04 : apres l'envoi, le suivi des etapes remplace le formulaire.
+    // Apres l'envoi, le suivi des etapes remplace le formulaire.
     testWidgets('apres l envoi : le suivi s ouvre tout de suite, le retour '
         'ne ramene pas au formulaire', (WidgetTester tester) async {
       _vue(tester, 390, 844);
@@ -1091,9 +1089,6 @@ void main() {
     });
   });
 
-  // Captures du lot NOS-ENSEIGNANTS-VISIBLE (CAPTURE_DIR=docs/current/
-  // captures/E2E/NOS-ENSEIGNANTS-VISIBLE) : le lien au choix de l'heure, sous
-  // les places, dans la demande envoyee ; francais et arabe, 390 et 1280.
   group('Capture : NOS-ENSEIGNANTS-VISIBLE', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
@@ -1141,9 +1136,6 @@ void main() {
     }
   });
 
-  // Captures du lot LIEN-NOS-ENSEIGNANTS (CAPTURE_DIR=docs/current/captures/
-  // E2E/LIEN-NOS-ENSEIGNANTS) : la carte choisie avant (texte) et apres (lien),
-  // puis la liste ouverte par-dessus, filtree sur le genre de la classe.
   group('Capture : LIEN-NOS-ENSEIGNANTS', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (double, double) v in <(double, double)>[
@@ -1174,9 +1166,6 @@ void main() {
     }
   });
 
-  // Captures du lot PARCOURS-DEMANDE-CRENEAU (CAPTURE_DIR=docs/current/captures/
-  // E2E/DEMANDE-CRENEAU) : la barre d'action fixe avec 100 places, les jours
-  // (deux choisis, puis trois), le suivi juste apres l'envoi ; 390 et 1280.
   group('Capture : PARCOURS-DEMANDE-CRENEAU', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final double l in <double>[390, 1280]) {
@@ -1217,9 +1206,6 @@ void main() {
     }
   });
 
-  // Captures R3 du lot VT-CARTES-E (CAPTURE_DIR=docs/current/captures/E2E/
-  // VT-CARTES-E/<date>) : les jours avec deux jours pris, puis les places ;
-  // 390 et 1440, clair en francais, sombre en arabe.
   group('Capture : VT-CARTES-E', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));

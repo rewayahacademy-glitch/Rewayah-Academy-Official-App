@@ -1,9 +1,9 @@
-// COM-MSG-2 : les etats de l'entree des Messages (spec section 25), sur un
-// routeur minimal qui reprend les adresses reelles (`/enseignant/groupe/:id`,
-// `/admin/...`, `/demo/...`) : chargement, contenu, vide, erreur, hors
-// ligne, indisponible, ecriture fermee, plus de cinq conversations, fil
-// inaccessible et ouverture en echec ; puis le RENDU a 390, 768 et 1440, en
-// clair et en sombre, en arabe (RTL) et a 200 % de texte.
+// Les etats de l'entree des Messages (spec section 25), sur un routeur minimal
+// qui reprend les adresses reelles (`/enseignant/groupe/:id`, `/admin/...`,
+// `/demo/...`) : chargement, contenu, vide, erreur, hors ligne, indisponible,
+// ecriture fermee, plus de cinq conversations, fil inaccessible et ouverture en
+// echec ; puis le RENDU a 390, 768 et 1440, en clair et en sombre, en arabe
+// (RTL) et a 200 % de texte.
 
 import 'dart:async';
 

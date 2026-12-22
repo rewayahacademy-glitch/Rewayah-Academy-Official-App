@@ -1,11 +1,7 @@
-// Captures du point 4 du pilote (07/11/2026) : l'Historique du tuteur nomme
-// la Classe d'une seance passee meme quand cette Classe est quittee ou close
-// (le nom vient avec la seance, `mes_seances_v.groupe_libelle`). Liste et
-// detail, a 390x844 @3 et 1440x900 @1, en francais et en arabe.
+// Liste et detail, a 390x844 @3 et 1440x900 @1, en francais et en arabe.
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Mode d'emploi : `test/capture/LISEZ-MOI.md`. Donnees : fixtures isolees,
-// aucune classe courante (`avecClasses: false`).
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees :
+// fixtures isolees, aucune classe courante (`avecClasses: false`).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

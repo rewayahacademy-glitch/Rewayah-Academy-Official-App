@@ -1,7 +1,7 @@
-// SOMMAIRE-SOURATES (directeur, 11/11/2026) : la table standard, de
-// 1 Al-Fatiha a 114 An-Nas, du haut vers le bas ; le nom ARABE de chaque
-// sourate, son nom translittere, son numero, sa page de depart. Les noms
-// viennent du corpus du depot (migration 0013), jamais d'une liste recopiee.
+// La table standard, de 1 Al-Fatiha a 114 An-Nas, du haut vers le bas ; le nom
+// ARABE de chaque sourate, son nom translittere, son numero, sa page de depart.
+// Les noms viennent du corpus du depot (migration 0013), jamais d'une liste
+// recopiee.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

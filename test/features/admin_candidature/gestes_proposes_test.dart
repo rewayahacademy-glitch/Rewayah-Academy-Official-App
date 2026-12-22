@@ -1,9 +1,9 @@
-// ADM-21 : les gestes que la page propose, selon l'etat que le serveur a rendu.
+// Les gestes que la page propose, selon l'etat que le serveur a rendu.
 //
-// Une table de presentation (sources permises de CAND-L2A1), jamais une regle :
-// le serveur refuse tout ce qui est interdit. Ce que le test prouve : un geste
-// que le serveur n'ouvre pas n'est jamais propose ; chaque etat propose ce que
-// sa source permet, et rien d'autre ; la prochaine action est au plus une.
+// Une table de presentation, jamais une regle : le serveur refuse tout ce qui
+// est interdit. Ce que le test prouve : un geste que le serveur n'ouvre pas
+// n'est jamais propose ; chaque etat propose ce que sa source permet, et rien
+// d'autre ; la prochaine action est au plus une.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/gestes_candidature.dart';

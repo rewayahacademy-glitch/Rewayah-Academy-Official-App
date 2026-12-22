@@ -39,7 +39,7 @@ enum OngletApprendre {
   /// Le niveau, l'etape, le chemin, les dates de l'academie.
   programme,
 
-  /// Resultats, bilans, attestations (lot 8).
+  /// Resultats, bilans, attestations.
   livret;
 
   /// Lit le parametre `onglet` de l'adresse ; la Bibliotheque sinon.

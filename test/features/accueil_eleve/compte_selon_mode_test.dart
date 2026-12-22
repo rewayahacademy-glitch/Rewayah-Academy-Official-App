@@ -1,8 +1,5 @@
-// Garde-cap, 08/11/2026 (PR 375) : en Interface guidee, `/compte` ne montre
-// « Mon espace » guide qu'au compte qui peut demander la presentation
-// standard (eleve mineur). Tout autre compte garde le Compte entier, avec
-// « Mes donnees ». Le mineur garde « Mes donnees » dans « Mon espace ».
-// Par le vrai routeur.
+// Tout autre compte garde le Compte entier, avec « Mes donnees ». Le mineur
+// garde « Mes donnees » dans « Mon espace ». Par le vrai routeur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

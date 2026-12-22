@@ -1,12 +1,10 @@
-// Captures de recette de la Tresorerie (CPT-TRES-1, CPT-TRES-2) : la VRAIE
-// coquille de demonstration (`/demo/comptable?ecran=tresorerie` et
-// `?ecran=alimenter`, `CoquilleComptableDemo`), 390x844 @3 et 1440x900 @1,
-// clair et sombre, montants masques et affiches ; 320 avec le texte a 200 % ;
-// la page entiere en hauteur ; la Reserve sous deux politiques (mois,
-// 1 000 000 USD).
+// Captures de recette de la Tresorerie : la VRAIE coquille de demonstration
+// (`/demo/comptable?ecran=tresorerie` et `?ecran=alimenter`,
+// `CoquilleComptableDemo`), 390x844 @3 et 1440x900 @1, clair et sombre,
+// montants masques et affiches ; 320 avec le texte a 200 % ; la page entiere en
+// hauteur ; la Reserve sous deux politiques (mois, 1 000 000 USD).
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Mode
-// d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -160,8 +158,7 @@ void main() {
       );
     });
 
-    // La Reserve sous deux politiques (la demonstration Direction, propriete
-    // de CPT-DIR, est encore neutre) : la page seule, ports de test.
+    // La Reserve sous deux politiques : la page seule, ports de test.
     for (final (String nom, FaussePolitique politique) cas
         in <(String, FaussePolitique)>[
           (

@@ -1,13 +1,8 @@
-// Captures de recette de FILTRES-1 : chaque ecran a filtres de la branche
-// commune, 320 px texte x2, LTR et RTL, vraies polices, theme clair. La
-// rangee de filtres est amenee dans la vue avant la capture, sans la faire
+// La rangee de filtres est amenee dans la vue avant la capture, sans la faire
 // defiler : on la voit comme a l'ouverture.
 //
-// Les memes cas que `test/features/filtres1_rangee_unique_test.dart`
-// (doubles en memoire, aucun service reel). Saute sans CAPTURE_DIR (voir
-// `test/capture/LISEZ-MOI.md`). Sortie versionnee dans
-// `docs/current/captures/FILTRES-1/avant` (code d'avant, `Wrap`) et
-// `.../apres` (`RangeeFiltres`).
+// Les memes cas que `test/features/filtres1_rangee_unique_test.dart` (doubles
+// en memoire, aucun service reel). Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

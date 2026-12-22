@@ -1,16 +1,16 @@
-// MOTIF-DEJA-EN-CLASSE : « l'eleve a deja une place en classe » est un motif
-// de cloture du port de suivi (R20), au meme titre que le retrait, l'offre
-// retiree, la classe non constituee et le refus de la direction.
+// « l'eleve a deja une place en classe » est un motif de cloture du port de
+// suivi (R20), au meme titre que le retrait, l'offre retiree, la classe non
+// constituee et le refus de la direction.
 //
 // Ce que le test prouve, et qui tombe si la valeur `MotifCloture.dejaEnClasse`
 // est retiree :
 // - la valeur existe dans le port et chaque motif a un libelle (pas de repli
-//   silencieux sur « inconnu ») ;
+// silencieux sur « inconnu ») ;
 // - le motif nomme l'eleve, n'est ni un retrait ni un refus suppose, et l'etat
-//   court dit « Demande close » ;
+// court dit « Demande close » ;
 // - la notification de cloture a son titre propre ;
 // - l'ecran de suivi des demandes affiche le motif et la frise de la famille
-//   affiche le meme motif (demo : Hana), a 320 px, texte a 200 %, LTR ;
+// affiche le meme motif (demo : Hana), a 320 px, texte a 200 %, LTR ;
 // - le libelle arabe existe et isole le prenom.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

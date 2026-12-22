@@ -23,8 +23,7 @@ class ProfilEnseignant {
     this.clePhoto,
   });
 
-  /// Le titre (`sayyid`, `sayyida`) de `teacher_profiles.titre`, ou `null`
-  /// (salle, directeur, 26/10/2026 : « Sayyida Prenom » dans sa propre salle).
+  /// Le titre (`sayyid`, `sayyida`) de `teacher_profiles.titre`, ou `null`.
   final String? titre;
 
   /// La cle de la photo publique (`teacher_profiles.photo_storage_key`, seau
@@ -195,10 +194,10 @@ final FutureProvider<ProfilEnseignant?> profilEnseignantProvider =
       return ref.watch(serviceProfilEnseignantProvider).profil(profilId);
     });
 
-/// La fiche d'un enseignant par son profil, quand l'appelant a le droit de
-/// la lire (lui-meme : `teacher_profiles_self` ; la direction :
-/// `teacher_profiles_admin_all`). Ailleurs, `null` : la salle se replie sur
-/// la Classe de la famille (salle, annuaire de seance, 26/10/2026).
+/// La fiche d'un enseignant par son profil, quand l'appelant a le droit de la
+/// lire (lui-meme : `teacher_profiles_self` ; la direction :
+/// `teacher_profiles_admin_all`). Ailleurs, `null` : la salle se replie sur la
+/// Classe de la famille.
 final FutureProviderFamily<ProfilEnseignant?, String>
 profilEnseignantParIdProvider =
     FutureProvider.family<ProfilEnseignant?, String>(

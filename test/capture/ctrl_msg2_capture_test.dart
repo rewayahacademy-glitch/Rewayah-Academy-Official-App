@@ -1,7 +1,6 @@
-// CTRL-MSG-2 (revue C1-CTRL-R) : la seance inconnue avec ses deux sorties
-// (compte rendu et observation), et l'echec d'envoi de l'observation et du
-// complement a 320 px et VRAI texte x2 (densite 1), en LTR et en RTL, clair
-// et sombre. Jamais sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md).
+// La seance inconnue avec ses deux sorties (compte rendu et observation), et
+// l'echec d'envoi de l'observation et du complement a 320 px et VRAI texte x2
+// (densite 1), en LTR et en RTL, clair et sombre. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.
@@ -149,8 +148,8 @@ void main() {
             tester,
             find.text(t.controleur.compteRendu.envoyer).last,
           );
-          // L11 : de droite a gauche, la phrase est isolee (U+2068 ...
-          // U+2069) ; on la cherche donc par son contenu.
+          // De droite a gauche, la phrase est isolee (U+2068 ... U+2069) ; on
+          // la cherche donc par son contenu.
           expect(
             find.textContaining(t.controleur.observation.echecSansTexte),
             findsOneWidget,

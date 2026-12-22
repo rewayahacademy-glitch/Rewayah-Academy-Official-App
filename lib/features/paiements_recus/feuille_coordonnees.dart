@@ -148,7 +148,7 @@ class _FeuilleCoordonneesEtat extends ConsumerState<FeuilleCoordonnees> {
 
   Future<void> _choisirPays() async {
     final f = t.avis.form.pays;
-    // FLUIDITE-2 : la recherche reste en haut, la feuille garde sa hauteur.
+    // La recherche reste en haut, la feuille garde sa hauteur.
     final TextEditingController recherche = TextEditingController();
     final String? code = await AppBottomSheet.ouvrir<String>(
       context,
@@ -310,7 +310,7 @@ class _FeuilleCoordonneesEtat extends ConsumerState<FeuilleCoordonnees> {
             ),
           Ecart.vLg,
         ],
-        // Le compte : a mon nom, ou a celui d'un proche (directeur, 06/11).
+        // Le compte : a mon nom, ou a celui d'un proche.
         Text(
           w.aMonNomQuestion,
           style: palette.inkStrong.applyTo(

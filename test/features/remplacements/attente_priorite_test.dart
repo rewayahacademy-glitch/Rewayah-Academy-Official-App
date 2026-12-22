@@ -1,6 +1,6 @@
-// REMPLACEMENT-TEMPS-REEL (07/11/2026, DECISION-REMPLACEMENT §5) : pendant la
-// fenetre de priorite, « Vous etes en tete, confirmation dans quelques
-// secondes » et un compte a rebours vivant ; sinon, la phrase d'attente.
+// Pendant la fenetre de priorite, « Vous etes en tete, confirmation dans
+// quelques secondes » et un compte a rebours vivant ; sinon, la phrase
+// d'attente.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';

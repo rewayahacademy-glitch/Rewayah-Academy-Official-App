@@ -1,7 +1,6 @@
-/// PHOTO-CANDIDATURE-FIGEE (07/11/2026) : la photo envoyee avec une
-/// candidature, figee dans le dossier a l'envoi des reponses
-/// (`candidatures.photo_cle_figee`, migration 20261121300000). La direction
-/// la lit par `photo_dossier_candidat(p_id)`, sous la garde de
+/// La photo envoyee avec une candidature, figee dans le dossier a l'envoi des
+/// reponses (`candidatures.photo_cle_figee`, migration 20261121300000). La
+/// direction la lit par `photo_dossier_candidat(p_id)`, sous la garde de
 /// `lire_candidature` ; la photo d'affichage de la personne, elle, reste libre
 /// et n'est jamais lue ici.
 library;
@@ -88,10 +87,10 @@ photoDossierProvider = FutureProvider.autoDispose
       Ref ref,
       String candidatureId,
     ) async {
-      // H5-H6 (STU-1) : le fichier de la photo n'est lisible qu'a la direction
-      // (regle du stockage) ; un collaborateur voit les initiales, sans
-      // demande perdue d'avance. Indisponible, et non « aucune photo » : ce
-      // serait faux quand le candidat en a envoye une.
+      // Le fichier de la photo n'est lisible qu'a la direction (regle du
+      // stockage) ; un collaborateur voit les initiales, sans demande perdue
+      // d'avance. Indisponible, et non « aucune photo » : ce serait faux quand
+      // le candidat en a envoye une.
       if (!ref.watch(lecturesDirectionProvider)) {
         throw const CapaciteIndisponible('photo_dossier_candidat');
       }

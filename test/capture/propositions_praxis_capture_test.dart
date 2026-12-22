@@ -1,10 +1,10 @@
-// Captures des propositions de Praxis dans le dossier d'une candidature (PX-2,
-// R3) : 360 px de large, francais et arabe (de droite a gauche), clair.
+// Captures des propositions de Praxis dans le dossier d'une candidature : 360
+// px de large, francais et arabe (de droite a gauche), clair.
 //
 // Etats : un complement (le texte et le motif de Praxis mot pour mot), un
 // entretien a planifier (les participants a choisir), un dossier qui a change
-// (plus de « Valider », une phrase). Les donnees sont fictives : aucune personne
-// reelle. Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// (plus de « Valider », une phrase). Les donnees sont fictives : aucune
+// personne reelle. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

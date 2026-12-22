@@ -1,7 +1,7 @@
-// L'Historique du controleur en demonstration (CT-7) : les trois rapports de
+// L'Historique du controleur en demonstration : les trois rapports de
 // `DonneesControleurDemo.rapports`, completes de leurs faits, observation et
-// complements, en memoire. L'ajout d'un complement (CT-8) est simule : rien
-// ne part (K-28).
+// complements, en memoire. L'ajout d'un complement est simule : rien ne part
+// (K-28).
 
 import '../../core/mouvement/mouvement.dart';
 import '../../core/tc_groupe/group_summary_vm.dart' show TitreEnseignant;
@@ -26,7 +26,7 @@ class HistoriqueDemo implements PortHistorique {
     ];
   }
 
-  /// Le complement de demonstration (CT-8) : date de l'instant, rien ne part.
+  /// Le complement de demonstration : date de l'instant, rien ne part.
   @override
   Future<ComplementRapport> ajouterComplement(
     String rapportId, {

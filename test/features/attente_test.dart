@@ -47,8 +47,8 @@ Future<void> _monter(WidgetTester tester, FauxServiceDossier dossier) async {
   await tester.pumpAndSettle();
 }
 
-// K-47 (HL-A-6) : la piece, sa verification et son refus ne concernent que
-// l'enseignant ; le tuteur se construit avec [role] explicite.
+// K-47 : la piece, sa verification et son refus ne concernent que l'enseignant
+// ; le tuteur se construit avec [role] explicite.
 EtatDossier _etat({
   AppRole role = AppRole.teacher,
   AccountStatus statut = AccountStatus.pendingKyc,
@@ -76,7 +76,7 @@ EtatDossier _etat({
   usage: usage,
 );
 
-/// INSCRIPTION-3 : la demande vient de partir.
+/// La demande vient de partir.
 class _DepartEnCours extends DepartDemande {
   @override
   bool build() => true;
@@ -124,7 +124,6 @@ void main() {
     expect(container.read(departDemandeProvider), isFalse);
   });
 
-  // AD-NETTOYAGE-2 (m6, m7, m8, m11).
   group('mise en page du portail d attente', () {
     testWidgets('une seule tete : le titre de la page, pas le mot-marque', (
       WidgetTester tester,
@@ -199,8 +198,8 @@ void main() {
       await _monter(tester, dossier);
 
       expect(find.text(t.attente.dossierIncomplet), findsOneWidget);
-      // Lot E6 : l'accuse et le contrat ne font plus qu'une ligne, la page
-      // unique des accords ; la piece reste une etape a part.
+      // L'accuse et le contrat ne font plus qu'une ligne, la page unique des
+      // accords ; la piece reste une etape a part.
       expect(find.text(t.attente.nosConditions), findsOneWidget);
       expect(find.text(t.attente.carteAccuse), findsNothing);
       expect(find.text(t.attente.signatureContrat), findsNothing);
@@ -276,11 +275,10 @@ void main() {
     testWidgets('suspendu : « Contacter l academie » mene aux mentions '
         'legales, la phrase de copie des donnees est sous le lien, et le '
         'retour ramene au portail', (WidgetTester tester) async {
-      // COMPTE-SUSPENDU (11/11/2026, verdict du garde-cap) : « Contacter
-      // l'academie » etait un texte sans moyen de contact. Les mentions
-      // legales sont la seule page atteignable sans role (`/juridique`) qui
-      // donne le courriel. Pas de « Mes donnees » (l'export refuse un compte
-      // desactive) : une phrase dit d'ecrire a l'academie.
+      // « Contacter l'academie » etait un texte sans moyen de contact. Les
+      // mentions legales sont la seule page atteignable sans role
+      // (`/juridique`) qui donne le courriel. Pas de « Mes donnees » (l'export
+      // refuse un compte desactive) : une phrase dit d'ecrire a l'academie.
       final FauxServiceDossier dossier = FauxServiceDossier()
         ..etatRendu = _etat(statut: AccountStatus.disabled);
       await tester.pumpWidget(
@@ -406,8 +404,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // HL-A-5 : l'action est sous la carte d'etat, dans le corps defilant.
-      // Lot E6 : une seule action, vers la page unique des accords.
+      // L'action est sous la carte d'etat, dans le corps defilant. Une seule
+      // action, vers la page unique des accords.
       expect(find.text(t.attente.signerLeContrat), findsNothing);
       await tester.ensureVisible(find.text(t.attente.lireEtAccepter));
       await tester.pumpAndSettle();
@@ -621,8 +619,6 @@ void main() {
         ),
       );
 
-      // Le texte nomme l'element que « Corriger » ouvre, et non la piece :
-      // depuis le lot E6, la page unique des accords.
       expect(
         find.text(t.attente.refuseDetail(element: t.attente.nosConditions)),
         findsOneWidget,
@@ -760,16 +756,16 @@ void main() {
       expect(source.rafraichissements, 1);
     });
 
-    // K-47 (HL-A-6) : le tuteur ne depose aucune piece et n'attend aucune
-    // validation ; ses accords restent.
+    // K-47 : le tuteur ne depose aucune piece et n'attend aucune validation ;
+    // ses accords restent.
     testWidgets('tuteur incomplet : ses accords, jamais la piece', (
       WidgetTester tester,
     ) async {
       await monter(tester, _etat(role: AppRole.guardian));
 
       expect(find.text(t.attente.accordsARelire), findsOneWidget);
-      // Lot E6 : une seule ligne pour les accords, et aucun « element a
-      // fournir » pour qui n'a rien a fournir (E11).
+      // Une seule ligne pour les accords, et aucun « element a fournir » pour
+      // qui n'a rien a fournir (E11).
       expect(find.text(t.attente.nosConditions), findsOneWidget);
       expect(find.text(t.attente.etatAAccepter), findsOneWidget);
       expect(find.text(t.attente.reste(n: 1)), findsNothing);
@@ -789,7 +785,6 @@ void main() {
           _etat(role: AppRole.guardian, accuse: true, contrat: true),
         );
 
-        // Admission, lot B : la demande attend la decision de la direction.
         expect(find.text(t.attente.demandeTitre), findsOneWidget);
         expect(find.text(t.attente.demandeMessage), findsOneWidget);
         expect(find.text(t.attente.demandeDetail), findsOneWidget);
@@ -816,7 +811,6 @@ void main() {
       },
     );
 
-    // Admission, lot B (fiche du 29/10, §4) : la demande dit qui apprend.
     testWidgets('tuteur en attente : la demande dit qui elle concerne', (
       WidgetTester tester,
     ) async {
@@ -876,7 +870,7 @@ void main() {
       );
       expect(find.text(t.attente.demandeRefuseeTitre), findsOneWidget);
       expect(find.text(t.attente.demandeTitre), findsNothing);
-      // AUDIT-FAMILLE-7 : la raison se lit dans l'application.
+      // La raison se lit dans l'application.
       expect(find.textContaining(t.attente.motifRefus.niveau), findsOneWidget);
       expect(
         find.textContaining(t.attente.demandeRefuseeDetail),
@@ -900,8 +894,6 @@ void main() {
       expect(find.textContaining(t.attente.motifRefus.niveau), findsNothing);
     });
 
-    // AUDIT-FAMILLE-1 et 3 : une famille en attente ecrit a la direction par
-    // la messagerie existante, et lit l'adresse d'aide ; sans canal, rien.
     testWidgets('tuteur en attente : ecrire a la direction et l aide', (
       WidgetTester tester,
     ) async {

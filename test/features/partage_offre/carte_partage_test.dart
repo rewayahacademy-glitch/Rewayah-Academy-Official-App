@@ -1,19 +1,13 @@
-// CAND-06 : la carte a partager, redessinee le 22/10/2026 sur la direction du
-// directeur : un fond violet profond, le symbole contour officiel tres agrandi et
-// tamise, le portail (une porte en arche, un faisceau de lumiere) qui dit l'eleve
-// entrant dans la lumiere du Coran, une typographie suisse ; puis, le 23/10/2026,
-// la lumiere et les tenebres : « une sorte de degrade qui montre la dissipation de
-// la lumiere de l'immensite des tenebres ».
-//
-// Ce que la carte porte (un titre sur ce que l'eleve y gagne, la signature de la
-// marque pres de la porte, l'appel « Decouvrir l'offre » avec le QR et le lien,
-// le logo, le hadith tout en bas, tres discret), ce qu'elle ne porte pas (aucun
-// prix, aucune promesse, jamais l'academie comme motif, aucun personnage), ses
-// deux variantes (les hommes et le genre inconnu, les femmes), ses quatre langues,
-// la scene de lumiere (la geometrie droite du faisceau, la lumiere qui decroit
-// du seuil, les tenebres des bords, mesurees sur les pixels du rendu), sa
-// lisibilite (contraste mesure sur le pixel le plus clair sous chaque texte) et
-// son independance du theme, de la taille de texte et de l'interface guidee.
+// Ce que la carte porte (un titre sur ce que l'eleve y gagne, la signature de
+// la marque pres de la porte, l'appel « Decouvrir l'offre » avec le QR et le
+// lien, le logo, le hadith tout en bas, tres discret), ce qu'elle ne porte pas
+// (aucun prix, aucune promesse, jamais l'academie comme motif, aucun
+// personnage), ses deux variantes (les hommes et le genre inconnu, les femmes),
+// ses quatre langues, la scene de lumiere (la geometrie droite du faisceau, la
+// lumiere qui decroit du seuil, les tenebres des bords, mesurees sur les pixels
+// du rendu), sa lisibilite (contraste mesure sur le pixel le plus clair sous
+// chaque texte) et son independance du theme, de la taille de texte et de
+// l'interface guidee.
 
 import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
@@ -566,7 +560,6 @@ void main() {
     });
 
     test('la proportion du symbole officiel, jamais deformee', () {
-      // Le symbole du directeur : 743 x 734, lu dans le fichier.
       expect(symboleContour.largeur, 743);
       expect(symboleContour.hauteur, 734);
       expect(symboleContour.proportion, closeTo(743 / 734, 1e-9));

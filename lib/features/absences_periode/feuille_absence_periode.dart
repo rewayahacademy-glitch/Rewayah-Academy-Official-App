@@ -1,4 +1,4 @@
-/// ABSENCE-PERIODE (11/12/2026) : la feuille d'une absence annoncee.
+/// La feuille d'une absence annoncee.
 ///
 /// « Avancer mon retour » (une nouvelle date de retour, choisie dans le
 /// calendrier) et, avant le depart, « Annuler cette absence ». La feuille dit

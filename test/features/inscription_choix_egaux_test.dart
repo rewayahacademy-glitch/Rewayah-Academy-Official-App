@@ -1,8 +1,5 @@
-// Admission, lot B (directeur, 29/10/2026, apres une eleve adulte perdue a
-// l'onboarding le 28/10) : le premier ecran pose deux grands choix egaux,
-// cote a cote, « Je m'inscris pour moi » et « J'inscris mon enfant ». Mesure
-// avec les polices du depot, a 390 et 1440 points ; a 320 en texte x2, les
-// cartes s'empilent plutot que de couper un mot.
+// Mesure avec les polices du depot, a 390 et 1440 points ; a 320 en texte x2,
+// les cartes s'empilent plutot que de couper un mot.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

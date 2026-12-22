@@ -17,21 +17,21 @@ import 'pressable.dart';
 /// sections 3.3 et 3.4).
 ///
 /// - Titre en DM Sans 700 : `headlineSmall` (28) sur telephone,
-///   `headlineMedium` (32) au-dela ; annonce comme en-tete.
+/// `headlineMedium` (32) au-dela ; annonce comme en-tete.
 /// - Disque retour de 48, `surfaceOverlay`, fleche d'accent : seulement pour
-///   une page de niveau 2 ou une tache focalisee ([onRetour]).
+/// une page de niveau 2 ou une tache focalisee ([onRetour]).
 /// - Actions a droite, dans l'ordre donne : la bascule de theme
-///   (`BasculeTheme`, tablette et bureau seulement) puis la cloche
-///   ([ClocheNotifications]).
+/// (`BasculeTheme`, tablette et bureau seulement) puis la cloche
+/// ([ClocheNotifications]).
 ///
 /// Ce n'est pas la coquille : `PageShell` reste le seul gabarit de page ;
 /// l'en-tete se pose dans son corps ou dans son emplacement d'en-tete.
 ///
-/// **En-tete compact** (SUPERPOS-1, decide par delegation le 05/10) : a texte
-/// agrandi (au-dela de 130 %) ou sur une vue basse, voir [EnteteCompact].
+/// **En-tete compact** : a texte agrandi (au-dela de 130 %) ou sur une vue
+/// basse, voir [EnteteCompact].
 ///
-/// **Barre compacte du telephone** (10/11/2026) : sous 600, une page de niveau
-/// 2 ou plus ([onRetour]) pose le retour et le titre sur une seule ligne.
+/// **Barre compacte du telephone** : sous 600, une page de niveau 2 ou plus
+/// ([onRetour]) pose le retour et le titre sur une seule ligne.
 class EntetePage extends StatelessWidget {
   /// Cree un en-tete.
   const EntetePage({
@@ -98,8 +98,8 @@ class EntetePage extends StatelessWidget {
     final TextStyle titreComplet = palette.inkStrong.applyTo(styleTitre);
     final Widget titreW = titreFocalisable(
       focusTitre,
-      // COUPE-MOTS-1 : entre les mots, jamais dans un mot
-      // (« Centre de com / mande », « Cahier de trans / mission »).
+      // Entre les mots, jamais dans un mot (« Centre de com / mande », « Cahier
+      // de trans / mission »).
       Semantics(
         header: true,
         child: MediaQuery(
@@ -108,8 +108,8 @@ class EntetePage extends StatelessWidget {
             titre,
             key: EnteteCompact.titreKey,
             style: titreComplet,
-            // SUPERPOS-1 : « Classe Al- / Badr » a 320 en texte double ;
-            // en mode compact seulement (texte agrandi, vue basse).
+            // « Classe Al- / Badr » a 320 en texte double ; en mode compact
+            // seulement (texte agrandi, vue basse).
             nomsComposesEntiers: compact,
           ),
         ),
@@ -121,9 +121,8 @@ class EntetePage extends StatelessWidget {
         ligne,
       ] else if (sousTitre != null) ...<Widget>[
         Ecart.vXs,
-        // WEB-BUREAU (B4) : un texte suivi ne depasse pas la largeur de
-        // lecture (800), meme quand l'en-tete n'a plus d'action a sa fin
-        // (NAV-REFONTE etape 3 : le menu du compte a quitte l'en-tete).
+        // Un texte suivi ne depasse pas la largeur de lecture (800), meme quand
+        // l'en-tete n'a plus d'action a sa fin.
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: ConstrainedBox(
@@ -229,7 +228,7 @@ class EntetePage extends StatelessWidget {
       // du titre. Quand le mot le plus long du titre ne tient pas a cote du
       // disque retour et des actions, ils passent sur une rangee au-dessus et
       // le titre prend lui aussi toute la largeur : sinon, le mot se serait
-      // reduit sous la taille d'un titre de section agrandi (HIER-1).
+      // reduit sous la taille d'un titre de section agrandi.
       return LayoutBuilder(
         builder: (BuildContext contexte, BoxConstraints c) {
           final double aCote =
@@ -242,13 +241,13 @@ class EntetePage extends StatelessWidget {
             titreComplet,
             echelleTitre,
           );
-          // JONCTION-LIGNES-1 : avec le seul retour a cote (aucune action),
-          // passer au-dessus ne sert que si le mot y garde sa taille. Plus
-          // large que toute la colonne (« enseignants » a 320 en texte x2), il
-          // se reduit de toute facon : il reste a cote du retour, et la rangee
-          // gagnee laisse une publication au premier ecran de la Communaute
-          // (COM-RC tour 3). Avec des actions, le titre passe sous leur rangee
-          // (R-05, R-09) : il y gagne toute leur largeur.
+          // Avec le seul retour a cote (aucune action), passer au-dessus ne
+          // sert que si le mot y garde sa taille. Plus large que toute la
+          // colonne (« enseignants » a 320 en texte x2), il se reduit de toute
+          // facon : il reste a cote du retour, et la rangee gagnee laisse une
+          // publication au premier ecran de la Communaute. Avec des actions, le
+          // titre passe sous leur rangee (R-05, R-09) : il y gagne toute leur
+          // largeur.
           final bool auDessus =
               (retour != null || actions.isNotEmpty) &&
               motLong + AppSpacing.xs > aCote &&
@@ -379,7 +378,7 @@ class _TitreBarre extends StatelessWidget {
           key: EnteteCompact.titreKey,
           style: style,
           // La taille de la barre : un palier au-dessus d'un titre de section,
-          // jamais reduite (HIER-1).
+          // jamais reduite.
           textScaler: echelle,
         );
         // Abrege : le titre entier se lit a la pression longue, comme il se
@@ -445,7 +444,7 @@ String? _titreDeBarre(
 /// Vrai quand [titre], a [style] et [echelle], tient dans [largeur] sur deux
 /// lignes au plus, entre ses mots : aucun mot plus large que la ligne, et le
 /// nom compose (« Al-Badr ») ne se coupe pas apres son trait d'union. Aucune
-/// reduction : la barre compacte garde la taille du titre (HIER-1).
+/// reduction : la barre compacte garde la taille du titre.
 bool _tientSurDeuxLignes(
   BuildContext context,
   String titre,
@@ -515,8 +514,6 @@ abstract final class EnteteCompact {
   /// La hauteur de vue sous laquelle l'en-tete est compact.
   static const double hauteurSeuil = 800;
 
-  /// L'ecart minimal entre deux niveaux de l'echelle HIER-1 (titre de carte
-  /// 18, titre de carte secondaire 16).
   static const double palier = 2;
 
   /// Le titre de l'en-tete (tests, captures).
@@ -542,7 +539,7 @@ abstract final class EnteteCompact {
   /// L'echelle du titre [style] dans la barre compacte du telephone : la taille
   /// d'un titre de section (`titleLarge`, a l'echelle de l'appareil) plus un
   /// [palier] (24 en echelle standard, 30 en Interface guidee), donc
-  /// strictement plus grand qu'un titre de section (HIER-1). Contrairement a
+  /// strictement plus grand qu'un titre de section. Contrairement a
   /// [echelleTitre], elle peut descendre sous la taille du theme : c'est la
   /// raison d'etre de la barre.
   static TextScaler echelleBarre(BuildContext context, TextStyle style) {
@@ -576,13 +573,12 @@ Widget titreFocalisable(FocusNode? noeud, Widget titre) => noeud == null
     ? titre
     : Focus(focusNode: noeud, skipTraversal: true, child: titre);
 
-/// Le disque retour de 48 : surface des superpositions, filet de carte,
-/// fleche d'accent miroitee en arabe. Lu « Retour ».
+/// Le disque retour de 48 : surface des superpositions, filet de carte, fleche
+/// d'accent miroitee en arabe. Lu « Retour ».
 ///
-/// H19-G (contrat de navigation §4 et §9) : le disque affiche s'inscrit dans
-/// [FlecheDePage] ; le glissement depuis le bord, la touche Echap (sur
-/// ordinateur) et la touche retour du systeme font alors exactement ce que
-/// fait ce disque, quelle que soit la page.
+/// Le disque affiche s'inscrit dans [FlecheDePage] ; le glissement depuis le
+/// bord, la touche Echap (sur ordinateur) et la touche retour du systeme font
+/// alors exactement ce que fait ce disque, quelle que soit la page.
 class DisqueRetour extends StatefulWidget {
   /// Cree le disque.
   const DisqueRetour({
@@ -654,15 +650,15 @@ class _DisqueRetourState extends State<DisqueRetour> {
 
 /// La cloche de l'en-tete, et son point de non-lus.
 ///
-/// **Le point n'existe que pour de vrais non-lus** : [nonLues] vient du
-/// service de notifications ; tant qu'aucune source n'existe (DB-CPT-04), il
-/// vaut `null` et la cloche n'a pas de point. Lue « Notifications » ou
-/// « Notifications, n non lues ».
+/// **Le point n'existe que pour de vrais non-lus** : [nonLues] vient du service
+/// de notifications ; tant qu'aucune source n'existe, il vaut `null` et la
+/// cloche n'a pas de point. Lue « Notifications » ou « Notifications, n non
+/// lues ».
 ///
-/// **Active sur sa propre page** ([actif]) : icone pleine a l'encre d'accent
-/// et etat selectionne, le meme traitement qu'une destination active de la
-/// barre. La personne voit ou elle est, la cloche ne se lit plus comme une
-/// entree vers une page deja ouverte.
+/// **Active sur sa propre page** ([actif]) : icone pleine a l'encre d'accent et
+/// etat selectionne, le meme traitement qu'une destination active de la barre.
+/// La personne voit ou elle est, la cloche ne se lit plus comme une entree vers
+/// une page deja ouverte.
 class ClocheNotifications extends StatelessWidget {
   /// Cree la cloche.
   const ClocheNotifications({
@@ -674,9 +670,8 @@ class ClocheNotifications extends StatelessWidget {
     this.icone = AppIcons.notifications,
   });
 
-  /// L'icone dessinee. Une seule cloche par en-tete (garde-cap, 06/11/2026) :
-  /// celle des notifications ; l'entree des alertes de la direction porte
-  /// [AppIcons.avertissement].
+  /// L'icone dessinee. Une seule cloche par en-tete : celle des notifications ;
+  /// l'entree des alertes de la direction porte [AppIcons.avertissement].
   final AppIcon icone;
 
   /// L'ouverture des notifications (`/tuteur/notifications`).
@@ -686,8 +681,8 @@ class ClocheNotifications extends StatelessWidget {
   final int? nonLues;
 
   /// Ce que lit le lecteur d'ecran, quand la cloche dit autre chose que des
-  /// notifications non lues : la cloche des alertes de la direction annonce
-  /// ses alertes urgentes (ALERTE-1). Nul : le libelle des notifications.
+  /// notifications non lues : la cloche des alertes de la direction annonce ses
+  /// alertes urgentes. Nul : le libelle des notifications.
   final String? libelleSemantique;
 
   /// La page des notifications est celle qui est ouverte.
@@ -722,8 +717,8 @@ class ClocheNotifications extends StatelessWidget {
           dimension: AppTouchTarget.standard,
           child: Stack(
             children: <Widget>[
-              // Trois signaux sur la page ouverte : fond doux, icone pleine
-              // a l'encre d'accent, etat selectionne (MA-NAV-1).
+              // Trois signaux sur la page ouverte : fond doux, icone pleine a
+              // l'encre d'accent, etat selectionne.
               if (actif)
                 Positioned.fill(
                   child: DecoratedBox(

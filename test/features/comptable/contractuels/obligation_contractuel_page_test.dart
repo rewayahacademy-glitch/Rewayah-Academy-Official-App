@@ -1,7 +1,6 @@
-// CPT-CTR-1 : la vue d'une obligation. Le montant ne se modifie nulle part ;
-// « Payer » ouvre W03 ; « Approuver » seulement si la source le permet, sinon
-// sa raison ; lignes avec source, auteur et validation ; invitation du
-// beneficiaire externe ; les cinq etats.
+// Le montant ne se modifie nulle part ; « Payer » ouvre W03 ; « Approuver »
+// seulement si la source le permet, sinon sa raison ; lignes avec source,
+// auteur et validation ; invitation du beneficiaire externe ; les cinq etats.
 
 import 'dart:async';
 
@@ -71,8 +70,8 @@ void main() {
         tester,
         depart: _adresse(SocleComptableDemo.obligationFacture024),
       );
-      // SANS-BARRE-FIXE : l'action suit le contenu, dans le fil de la page
-      // (PLAN-TROIS-SALLES §2.2) ; on la fait venir dans la vue.
+      // L'action suit le contenu, dans le fil de la page ; on la fait venir
+      // dans la vue.
       await tester.ensureVisible(_action);
       await tester.pumpAndSettle();
       await tester.tap(_action);
@@ -115,8 +114,8 @@ void main() {
       await monterContractuels(tester, depart: _adresse('obl-ctr-027'));
       expect(find.text(c.approuver), findsOneWidget);
       expect(find.text(c.payer), findsNothing);
-      // SANS-BARRE-FIXE : l'action suit le contenu, dans le fil de la page
-      // (PLAN-TROIS-SALLES §2.2) ; on la fait venir dans la vue.
+      // L'action suit le contenu, dans le fil de la page ; on la fait venir
+      // dans la vue.
       await tester.ensureVisible(_action);
       await tester.pumpAndSettle();
       await tester.tap(_action);

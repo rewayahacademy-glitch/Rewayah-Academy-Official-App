@@ -8,8 +8,7 @@ import 'support/contraste.dart';
 void main() {
   final AppPalette palette = AppPalette.claire();
 
-  // Paires interdites mesurees le 24/09/2026 (revue phase 0, jetons D7) :
-  // `inkFaint` sur `washAccent` = 4,45:1. Aucun usage connu ; a ne pas creer.
+  // Aucun usage connu ; a ne pas creer.
   testsDeContraste(
     'clair',
     palette,

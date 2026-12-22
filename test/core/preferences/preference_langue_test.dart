@@ -1,6 +1,3 @@
-// Lot 22 a, PREFERENCES-WEB : la langue choisie se garde d'une session a
-// l'autre, et le stockage du web n'est plus une memoire perdue au
-// rechargement.
 
 import 'dart:ui' show Locale;
 
@@ -27,8 +24,8 @@ ProviderContainer _conteneur(StockagePreferences stockage) {
 }
 
 void main() {
-  // LANGUES-1 : l'appareil de test annonce « en-US », desormais traduit ; ces
-  // tests veulent une langue d'appareil inconnue, qui retombe sur le francais.
+  // L'appareil de test annonce « en-US », desormais traduit ; ces tests veulent
+  // une langue d'appareil inconnue, qui retombe sur le francais.
   setUp(() {
     TestWidgetsFlutterBinding.ensureInitialized()
         .platformDispatcher

@@ -1,6 +1,5 @@
-// OUVRIR-WHATSAPP (directeur, 14/12/2026) : le lien qui ouvre une
-// conversation WhatsApp, selon le systeme lu dans l'agent utilisateur.
-// Numeros fictifs uniquement.
+// Le lien qui ouvre une conversation WhatsApp, selon le systeme lu dans l'agent
+// utilisateur. Numeros fictifs uniquement.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';

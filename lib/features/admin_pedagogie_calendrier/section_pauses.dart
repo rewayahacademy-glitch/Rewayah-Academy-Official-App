@@ -1,10 +1,9 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : la section « Pauses » de la
-// direction. Les demandes au-dela du plafond (deux mois sur douze) qu'elle
-// accepte ou refuse, les decisions recentes, et la pause d'exception (maladie
-// soudaine, interruption accordee : motif, date de fin, son nom). Une demande
-// dans la regle est acceptee seule par le serveur et n'apparait pas ici.
-// Pedagogie seulement : la date limite recule, la place est gardee ; rien
-// d'argent.
+// La section « Pauses » de la direction. Les demandes au-dela du plafond (deux
+// mois sur douze) qu'elle accepte ou refuse, les decisions recentes, et la
+// pause d'exception (maladie soudaine, interruption accordee : motif, date de
+// fin, son nom). Une demande dans la regle est acceptee seule par le serveur et
+// n'apparait pas ici. Pedagogie seulement : la date limite recule, la place est
+// gardee ; rien d'argent.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,9 +1,9 @@
-// T3 : Interface guidee (CLV-05) et fin de seance eleve (CLV-09).
+// Interface guidee et fin de seance eleve.
 //
-// Guidee : rien de reserve a l'enseignant, ni zoom, ni indicateur, ni
-// signal, ni sous-titre ; dock de disques egaux ; point fixe pendant la
-// visite ; video a cote du support en desktop. Fin : textes exacts, sans
-// recapitulatif ni presence ni mention d'enregistrement.
+// Guidee : rien de reserve a l'enseignant, ni zoom, ni indicateur, ni signal,
+// ni sous-titre ; dock de disques egaux ; point fixe pendant la visite ; video
+// a cote du support en desktop. Fin : textes exacts, sans recapitulatif ni
+// presence ni mention d'enregistrement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,9 +24,9 @@ import '../../support/demo/seance_demo.dart';
 
 void _rien() {}
 
-/// Le bouton du dock nomme [libelle]. MA-CMD-1 : a 390 et 640, la salle
-/// guidee pose ses commandes en icones seules (le nom est lu par le lecteur
-/// d'ecran et montre en infobulle) ; on cherche donc le bouton, pas un texte.
+/// Le bouton du dock nomme [libelle]. A 390 et 640, la salle guidee pose ses
+/// commandes en icones seules (le nom est lu par le lecteur d'ecran et montre
+/// en infobulle) ; on cherche donc le bouton, pas un texte.
 Finder _bouton(String libelle) => find.byWidgetPredicate(
   (Widget w) => w is BoutonAppel && w.libelle == libelle,
 );
@@ -157,13 +157,13 @@ void main() {
           expect(find.byKey(ValueKey<String>(cle)), findsNothing, reason: cle);
         }
         for (final String bouton in <String>[
-          // ETATS-BTN-1 : le mot d'etat des deux bascules.
+          // Le mot d'etat des deux bascules.
           'Micro ouvert',
           'Quitter',
         ]) {
           expect(_bouton(bouton), findsOneWidget, reason: bouton);
         }
-        // TB-2 (VIS-01) : Agrandir a quitte la barre de l'appel.
+        // Agrandir a quitte la barre de l'appel.
         expect(_bouton('Agrandir'), findsNothing);
         expect(find.text('Micro'), findsNothing);
         expect(find.text('Parler'), findsNothing);
@@ -286,8 +286,8 @@ void main() {
     // Environ 41 % de la largeur du support (image), rapport garde.
     expect(video.width / support.width, closeTo(0.41, 0.03));
     expect(video.width / video.height, closeTo(MesuresVignette.ratio, 0.01));
-    // Le support de demonstration n'a plus d'encadre (E16, EN-RC lot 6) :
-    // sans texte, aucune pastille vide n'est dessinee.
+    // Le support de demonstration n'a plus d'encadre : sans texte, aucune
+    // pastille vide n'est dessinee.
     expect(find.byKey(const ValueKey<String>('encadre-support')), findsNothing);
     // Un espace separe la carte du dock.
     expect(dock.top - support.bottom, greaterThan(40));
@@ -302,8 +302,8 @@ void main() {
       for (int i = 0; i < trouves.evaluate().length; i++)
         tester.getRect(trouves.at(i)),
     ]..sort((Rect a, Rect b) => a.left.compareTo(b.left));
-    // TB-2 : Micro, Camera, Quitter (Agrandir a quitte la barre).
-    // SALLE-1B (B05) : Micro et Quitter seuls pour l'enfant.
+    // Micro, Camera, Quitter (Agrandir a quitte la barre). Micro et Quitter
+    // seuls pour l'enfant.
     expect(disques.length, 2);
     // Un ecart de 16 entre deux boutons (bureau), sans aucun mot dessous.
     for (int i = 1; i < disques.length; i++) {

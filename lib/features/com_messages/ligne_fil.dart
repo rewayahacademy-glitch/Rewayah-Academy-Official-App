@@ -1,8 +1,8 @@
 // La ligne d'un fil dans une liste de conversations : le SEUL endroit qui la
 // compose (avatar du premier interlocuteur, titre, apercu, heure, non lus,
-// badge « Nouveau »). Extraite de `ListeFils` (PX-4, 17/11/2026) pour que le
-// choix des conversations d'essai de Praxis montre les conversations comme la
-// messagerie les montre, sans recomposer la ligne (CONVERSATIONS-PARTOUT).
+// badge « Nouveau »). Extraite de `ListeFils` pour que le choix des
+// conversations d'essai de Praxis montre les conversations comme la messagerie
+// les montre, sans recomposer la ligne.
 
 import 'package:flutter/material.dart';
 
@@ -56,7 +56,6 @@ class LigneFil extends StatelessWidget {
                   : t.com.messages.ligne.sansApercu);
     return LigneConversation(
       key: ValueKey<String>('ligne-${f.id}'),
-      // PHOTOS-2b et #Ra_staff : l'avatar du premier interlocuteur.
       meneur: KeyedSubtree(
         key: cleLigne(f.id),
         child: AvatarParticipant(

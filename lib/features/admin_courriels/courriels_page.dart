@@ -253,8 +253,8 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
   }
 
   Future<void> _envoyer() async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,
@@ -320,8 +320,8 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
   // --- Envois -------------------------------------------------------------
 
   Future<void> _relancer(CourrielSortant c) async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,
@@ -431,8 +431,6 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final a = t.courriels.admin;
     // Suit le reseau pour que l'etat « sans donnees » se redessine.
@@ -791,7 +789,6 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
   }
 }
 
-// HEURES-PROFIL H2 : a l'heure du profil.
 String _dateHeure(DateTime d) =>
     '${dateDeLAppareil(chezMoi(d))} · ${heureChezMoi(d)}';
 

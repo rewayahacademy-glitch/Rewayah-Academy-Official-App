@@ -2,14 +2,12 @@
 // disconnect.
 //
 // Spec section 9.4 et section 15 (« la session reste coherente apres
-// reconnect/background »), decision D-24 (« naviguer dans Rewayah ne doit
-// pas, a lui seul, couper la classe Live active »).
+// reconnect/background »), decision D-24 (« naviguer dans Rewayah ne doit pas,
+// a lui seul, couper la classe Live active »).
 //
-// CE QUI REND CE TEST NON VIDE. Le montage contient l ANTI-PATRON du depot :
-// `EcranQuiPossedeLaRoom` appelle `moteur.quitter()` dans son `dispose`,
-// exactement comme `_SallePageEtat` le fait aujourd hui (salle_page.dart:122).
-// Un des tests l exerce et constate la coupure. Sans lui, « zero deconnexion »
-// pourrait tout aussi bien venir d un double incapable d en compter une.
+// CE QUI REND CE TEST NON VIDE. Un des tests l exerce et constate la coupure.
+// Sans lui, « zero deconnexion » pourrait tout aussi bien venir d un double
+// incapable d en compter une.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

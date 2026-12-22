@@ -1,8 +1,7 @@
-// Demarrage et connexion. C6-CHARGEMENT (directeur, 03/12/2026) : le
-// demarrage montre Praxis devant la porte (la scene pleine, la meme que
-// l'ouverture HTML), plus le logo seul du lot ouverture rapide (29/10/2026) ;
-// la connexion qui suit joue sa porte une fois ; mouvement reduit : fondus
-// seuls ; a 8 s, le message au-dessus de la phrase du bas.
+// Demarrage et connexion. Le demarrage montre Praxis devant la porte (la scene
+// pleine, la meme que l'ouverture HTML), plus le logo seul du lot ouverture
+// rapide ; la connexion qui suit joue sa porte une fois ; mouvement reduit :
+// fondus seuls ; a 8 s, le message au-dessus de la phrase du bas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -27,17 +27,11 @@ import '../ligne_membre.dart';
 /// (aucune contradiction entre les deux ecrans). « Expire » est un **calcul
 /// d'affichage** (`etatAccesAffiche`, contrat K6) : une date passee ne se dit
 /// jamais valide. Le debut, le statut detaille et le motif n'existent pas
-/// encore cote serveur (DB-FOY-05) : l'ecran le dit une fois, sans inventer
-/// de motif.
+/// encore cote serveur : l'ecran le dit une fois, sans inventer de motif.
 ///
-/// FI-9a (guide §1.2, §1.7) : quand la finance du profil dit « a
-/// regulariser », la carte porte la pastille « À régulariser » et la fin de
-/// conservation de la place, et le bandeau « Accès à régulariser » dit le
-/// manque exact ; pendant l'essai, la pastille dit « Essai : n/2 ». Sans
-/// finance lue (chargement, echec, production), la carte reste celle de
-/// l'echeance : rien n'est invente. Seances fermees sans « a regulariser »
-/// (essais epuises, FIN4-13) : le bandeau dit le manque quand la finance le
-/// rend, sinon une phrase neutre (revue FI-9a).
+/// Sans finance lue (chargement, echec, production), la carte reste celle de
+/// l'echeance : rien n'est invente. Seances fermees sans « a regulariser » : le
+/// bandeau dit le manque quand la finance le rend, sinon une phrase neutre.
 class AccesElevePage extends StatelessWidget {
   /// Cree la page.
   const AccesElevePage({required this.eleveId, super.key});
@@ -57,7 +51,7 @@ class AccesElevePage extends StatelessWidget {
   /// Le bandeau neutre des seances fermees sans manque rendu.
   static const Key bandeauFermeKey = Key('ficheEleve.acces.fermees');
 
-  /// La pastille « Suspendu » d'une place liberee (FI-BR-08).
+  /// La pastille « Suspendu » d'une place liberee.
   static const Key pastilleSuspenduKey = Key('ficheEleve.acces.suspendu');
 
   @override
@@ -93,17 +87,17 @@ class _Acces extends ConsumerWidget {
         .watch(accesEleveProvider(profil.eleveId))
         .value;
     final String? essai = libelleEssai(acces);
-    // Seances fermees sans etat « a regulariser » (revue FI-9a) : essais
-    // epuises (2/2) avant la premiere periode financee (FIN4-13). L'enfant lit
-    // sa copie neutre ; le tuteur lit la cause utile des que la finance rend
-    // un manque, sinon une phrase neutre qui dit l'etat sans l'inventer.
+    // Seances fermees sans etat « a regulariser » : essais epuises (2/2) avant
+    // la premiere periode financee. L'enfant lit sa copie neutre ; le tuteur
+    // lit la cause utile des que la finance rend un manque, sinon une phrase
+    // neutre qui dit l'etat sans l'inventer.
     final bool fermeSansRegulariser =
         !regulariser && ouvertureSeances(acces) == OuvertureSeances.fermees;
     final bool causeRendue =
         regulariser || (fermeSansRegulariser && finances?.manque != null);
-    // L'etat de la place rendu par la source (FI-BR-08) : la place liberee
-    // passe avant tout, elle dit ce qui a change ; la reactivation ne
-    // masque ni un nouveau manque ni des seances de nouveau fermees.
+    // L'etat de la place rendu par la source : la place liberee passe avant
+    // tout, elle dit ce qui a change ; la reactivation ne masque ni un nouveau
+    // manque ni des seances de nouveau fermees.
     final BandeauPlace? place = BandeauPlace.pour(acces, prenom: profil.prenom);
     final Widget? bandeau = acces?.place.ferme ?? false
         ? place
@@ -231,8 +225,8 @@ class _Acces extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          // A regulariser, l'eleve garde son compte et sa place (guide
-          // §1.7) : « ne peut plus entrer dans Rewayah » serait faux.
+          // A regulariser, l'eleve garde son compte et sa place : « ne peut
+          // plus entrer dans Rewayah » serait faux.
           if (etat == EtatAccesAffiche.expire && !regulariser)
             NoteFiche(t.ficheEleve.acces.expirePhrase(prenom: profil.prenom)),
           NoteFiche(t.ficheEleve.acces.detailIndisponible),

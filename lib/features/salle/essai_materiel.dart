@@ -1,5 +1,5 @@
-// C1-FENETRE (directeur, 03/12/2026) : l'essai de la camera et du micro dans
-// l'avant-salle, de T-20 a T-5, SANS aucune connexion a LiveKit.
+// L'essai de la camera et du micro dans l'avant-salle, de T-20 a T-5, SANS
+// aucune connexion a LiveKit.
 //
 // « Les 20 minutes avant, on ne permet pas de rentrer dans la classe, mais tu
 // dois permettre aux utilisateurs de tester leur camera et leur micro. »
@@ -11,9 +11,9 @@
 // donc rien n'est facture.
 //
 // Le pre-vol existant (`lib/core/video/pre_vol.dart`) ne fait qu'enumerer les
-// appareils sans les ouvrir ; il reste la seule verification avant le jeton.
-// Ce fichier ne le remplace pas : il ajoute ce que le pre-vol ne fait pas
-// (voir son image, voir sa voix bouger, choisir un appareil).
+// appareils sans les ouvrir ; il reste la seule verification avant le jeton. Ce
+// fichier ne le remplace pas : il ajoute ce que le pre-vol ne fait pas (voir
+// son image, voir sa voix bouger, choisir un appareil).
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -82,21 +82,21 @@ abstract interface class PistesEssai {
   /// Le micro ouvert, ou `null`.
   String? get microId;
 
-  /// Vrai quand le navigateur a refuse la camera alors que le micro est
-  /// accorde (revue du 04/12/2026, point 4) : le refus se nomme et se repare
-  /// dans les reglages du site, ce n'est pas « aucune camera ».
+  /// Vrai quand le navigateur a refuse la camera alors que le micro est accorde
+  /// : le refus se nomme et se repare dans les reglages du site, ce n'est pas «
+  /// aucune camera ».
   bool get cameraRefusee;
 
   /// Ferme les pistes : la camera s'eteint, le micro se libere.
   Future<void> fermer();
 }
 
-/// Les deux interrupteurs de l'essai (R-12, directeur 03/12/2026 : « Ma camera
-/// (ou mon avatar si elle est fermee), deux boutons : micro, camera »).
+/// Les deux interrupteurs de l'essai.
 ///
 /// Des pistes qui les offrent implementent aussi cette interface : l'ecran ne
 /// propose les interrupteurs qu'a elles. Fermer la camera l'ETEINT (le voyant
-/// de l'appareil s'eteint) ; couper le micro le rend muet, la barre retombe a 0.
+/// de l'appareil s'eteint) ; couper le micro le rend muet, la barre retombe a
+/// 0.
 abstract interface class PistesReglables {
   /// Vrai quand la personne a ferme sa camera ici.
   bool get cameraCoupee;
@@ -114,9 +114,8 @@ abstract interface class PistesReglables {
 
 /// Le son d'essai du haut-parleur (« Ecouter un son »).
 ///
-/// Un bip court et doux, joue par l'appareil sur sa sortie par defaut : rien
-/// ne part sur le reseau. La sortie ne se CHOISIT pas ici (c'est du moteur
-/// video, SALLE-1E point 8).
+/// Un bip court et doux, joue par l'appareil sur sa sortie par defaut : rien ne
+/// part sur le reseau. La sortie ne se CHOISIT pas ici.
 abstract interface class SonDeTest {
   /// Joue le son. Leve si l'appareil ne peut pas le jouer.
   Future<void> jouer();
@@ -221,9 +220,9 @@ abstract interface class EssaiMateriel {
 }
 
 /// Demarre [piste] ; si [demarrer] echoue, [liberer] l'arrete et la libere
-/// avant de relancer l'erreur : une piste creee ne reste jamais ouverte
-/// (C1-FENETRE, revue adverse du 03/12/2026, point 6). Un echec de la
-/// liberation elle-meme est journalise, l'erreur d'origine est relancee.
+/// avant de relancer l'erreur : une piste creee ne reste jamais ouverte. Un
+/// echec de la liberation elle-meme est journalise, l'erreur d'origine est
+/// relancee.
 Future<T> demarrerOuLiberer<T>(
   T piste, {
   required Future<void> Function() demarrer,
@@ -242,9 +241,9 @@ Future<T> demarrerOuLiberer<T>(
   }
 }
 
-/// CHANGER-CAMERA : sur un telephone ou une tablette, le navigateur
-/// n'enumere souvent qu'une camera (Safari iOS) ; le cote est alors un
-/// identifiant virtuel, accepte partout ou un `cameraId` l'est.
+/// Sur un telephone ou une tablette, le navigateur n'enumere souvent qu'une
+/// camera (Safari iOS) ; le cote est alors un identifiant virtuel, accepte
+/// partout ou un `cameraId` l'est.
 const String cameraAvantId = 'position:avant';
 
 /// Voir [cameraAvantId].
@@ -289,9 +288,8 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
         lk.AudioCaptureOptions(deviceId: microId),
       );
       // Sur Android et iOS (livekit 2.12.0), une piste creee hors salle ne
-      // capte qu'apres `start()` (a prouver sur un vrai telephone). Un echec
-      // de `start()` arrete et libere la piste : le micro ne reste jamais
-      // ouvert (revue adverse, 03/12/2026, point 6).
+      // capte qu'apres `start()` (a prouver sur un vrai telephone). Un echec de
+      // `start()` arrete et libere la piste : le micro ne reste jamais ouvert.
       audio = await demarrerOuLiberer(
         creee,
         demarrer: creee.start,

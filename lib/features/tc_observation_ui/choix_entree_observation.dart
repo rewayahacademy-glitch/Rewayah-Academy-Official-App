@@ -62,9 +62,8 @@ class ChoixEntreeObservation extends StatelessWidget {
         if (options.choisitSonMode) ...<Widget>[
           Ecart.vXl,
           // `ChoiceCardGroup` est le seul point d'entree d'un choix propose a
-          // l'utilisateur (ADR-013). La saisie libre est fermee : les deux
-          // modes sont une liste administrative close, pas une question
-          // ouverte.
+          // l'utilisateur. La saisie libre est fermee : les deux modes sont une
+          // liste administrative close, pas une question ouverte.
           ChoiceCardGroup(
             options: <OptionChoix>[
               for (final ModeEntreeAdmin mode in options.modes)

@@ -1,9 +1,7 @@
-// H4-BIS (directeur, 18/12/2026 : « si le texte est long, d'écrire une portion
-// et proposer un lien pour lire le reste ») : le composant commun
-// `TexteToutLire`. Le resume se lit seul, « Lire la suite » deplie la suite
-// sur place, « Réduire » la replie ; l'apercu court n'a pas de lien. La carte
-// de la verite du candidat (`CarteRienAFaire.verite`) s'en sert : le resume,
-// puis le texte entier derriere « Lire la suite ».
+// Le composant commun `TexteToutLire`. Le resume se lit seul, « Lire la suite »
+// deplie la suite sur place, « Réduire » la replie ; l'apercu court n'a pas de
+// lien. La carte de la verite du candidat (`CarteRienAFaire.verite`) s'en sert
+// : le resume, puis le texte entier derriere « Lire la suite ».
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -63,9 +61,8 @@ void main() {
     expect(find.byKey(TexteToutLire.cleLien), findsNothing);
   });
 
-  // H24 (regle 7 du directeur, 18/12/2026 : « écrire une portion et proposer
-  // un lien pour lire le reste ») : la portion montre quatre lignes, puis
-  // « Lire la suite » ouvre le texte entier ; « Réduire » le replie.
+  // La portion montre quatre lignes, puis « Lire la suite » ouvre le texte
+  // entier ; « Réduire » le replie.
   testWidgets('portion : quatre lignes, puis « Lire la suite » ouvre tout', (
     tester,
   ) async {

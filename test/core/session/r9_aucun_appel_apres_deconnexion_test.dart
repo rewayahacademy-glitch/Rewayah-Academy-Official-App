@@ -1,8 +1,5 @@
-// R9 (30/10/2026) : apres la deconnexion, plus aucune lecture ne part vers le
-// serveur. Pendant l'essai K4 du 24/10, trois lectures sont revenues en 401
-// apres la sortie : `presence_seance_v` (minuterie de 20 s), `acces_du_foyer`
-// (relu aussitot sans session) et `offres_remplacement` (toutes les 30 s).
-// Chaque test compte les appels du port avant et apres la deconnexion.
+// Apres la deconnexion, plus aucune lecture ne part vers le serveur. Chaque
+// test compte les appels du port avant et apres la deconnexion.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

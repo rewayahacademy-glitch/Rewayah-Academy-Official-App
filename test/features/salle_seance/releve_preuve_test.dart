@@ -1,6 +1,5 @@
-// Lot RESEAU-PREUVE (directeur, 11/11/2026) : la salle envoie au serveur le
-// premier etat stable du lien du participant local, et seulement le sien.
-// Le rythme et les refus sont prouves dans
+// La salle envoie au serveur le premier etat stable du lien du participant
+// local, et seulement le sien. Le rythme et les refus sont prouves dans
 // `test/core/video/releve_qualite_test.dart` ; ici, le branchement.
 
 import 'package:flutter/material.dart';

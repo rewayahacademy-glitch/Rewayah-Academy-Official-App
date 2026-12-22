@@ -54,27 +54,23 @@ class EntreeAction {
 /// ceux de [MenuFiltre] : jamais un style local.
 ///
 /// **L'ordre est celui de l'appelant** : l'action la plus frequente d'abord,
-/// les actions destructives a la suite. Un trait fin se pose a chaque changement
-/// de groupe (de l'ordinaire au destructif, ou l'inverse) et devant une entree
-/// qui le demande ([EntreeAction.separateurAvant]). Le composant **ne reordonne
-/// rien** : l'ordre d'un menu est une regle de l'ecran (par exemple
-/// `gestes_proposes.dart`), prouvee par ses tests ; un ecran qui entremele les
-/// destructifs et les autres obtient autant de traits, et range ses entrees s'il
-/// veut un seul groupe. Une action incompatible avec l'etat de l'objet n'est pas
-/// proposee (elle n'est pas grisee, `lib/CLAUDE.md`).
+/// les actions destructives a la suite. Un trait fin se pose a chaque
+/// changement de groupe (de l'ordinaire au destructif, ou l'inverse) et devant
+/// une entree qui le demande ([EntreeAction.separateurAvant]). Le composant
+/// **ne reordonne rien** : l'ordre d'un menu est une regle de l'ecran (par
+/// exemple `gestes_proposes.dart`), prouvee par ses tests ; un ecran qui
+/// entremele les destructifs et les autres obtient autant de traits, et range
+/// ses entrees s'il veut un seul groupe. Une action incompatible avec l'etat de
+/// l'objet n'est pas proposee.
 ///
 /// **Pas d'infobulle** sur le declencheur : le libelle (« Actions : {objet} »)
-/// reste dans la voix du lecteur d'ecran. L'infobulle de Material couvrait
-/// la ligne suivante et restait affichee apres le clic, ce qui se voyait
-/// comme un petit panneau sombre et transparent.
+/// reste dans la voix du lecteur d'ecran. L'infobulle de Material couvrait la
+/// ligne suivante et restait affichee apres le clic, ce qui se voyait comme un
+/// petit panneau sombre et transparent.
 ///
-/// **Quand l'employer** (regle LISTES-1) : le menu « ... » d'une ligne porte
-/// toutes les actions de la ligne ; au plus une action rapide visible peut le
-/// precede (DESIGN-GOV 4 bis). Il ne remplace pas le geste principal de la
-/// ligne.
-///
-/// Regle LISTES-1 : `docs/current/DECISION-LISTES-2026-10-23.md`
-/// (List-first, human-first).
+/// **Quand l'employer** : le menu « ... » d'une ligne porte toutes les actions
+/// de la ligne ; au plus une action rapide visible peut le precede. Il ne
+/// remplace pas le geste principal de la ligne.
 class MenuActions extends StatelessWidget {
   /// Cree un menu d'actions.
   const MenuActions({
@@ -91,8 +87,8 @@ class MenuActions extends StatelessWidget {
     super.key,
   });
 
-  /// GESTION-ELEVES : le toucher fait cela (aller a la page) et le menu
-  /// s'ouvre a l'appui long. Nul : le toucher ouvre le menu.
+  /// Le toucher fait cela (aller a la page) et le menu s'ouvre a l'appui long.
+  /// Nul : le toucher ouvre le menu.
   final VoidCallback? auToucher;
 
   /// Vrai : le declencheur montre [libelle] en toutes lettres, suivi du
@@ -100,19 +96,16 @@ class MenuActions extends StatelessWidget {
   /// place du disque d'icone. Faux par defaut : rien ne change ailleurs.
   final bool etiquette;
 
-  /// IMAGES-MESSAGERIE : ouvre le menu depuis un appui long, sans passer par
-  /// le declencheur.
+  /// Ouvre le menu depuis un appui long, sans passer par le declencheur.
   final MenuAncreControleur? controleur;
 
-  /// NAV-REFONTE etape 3 (11/11/2026) : un declencheur dessine par
-  /// l'appelant (le pied Compte du panneau : photo, prenom, chevron), a la
-  /// place du disque d'icone. Recoit l'etat de pression (survol, appui) pour
-  /// se montrer avant le clic. Nul : le disque d'icone de 48.
+  /// Recoit l'etat de pression (survol, appui) pour se montrer avant le clic.
+  /// Nul : le disque d'icone de 48.
   final Widget Function(BuildContext context, EtatPression etat)? declencheur;
 
-  /// WEB-BUREAU (P1, 06/11/2026) : l'icone du declencheur quand ce n'est pas
-  /// celle du menu (le profil, pour le menu du compte en haut a droite).
-  /// Nul : l'icone de menu, ou les trois points ([points]).
+  /// L'icone du declencheur quand ce n'est pas celle du menu (le profil, pour
+  /// le menu du compte en haut a droite). Nul : l'icone de menu, ou les trois
+  /// points ([points]).
   final AppIcon? icone;
 
   /// Vrai : le menu s'ouvre et disparait d'un coup, sans fondu (le fondu de
@@ -122,9 +115,8 @@ class MenuActions extends StatelessWidget {
   /// encore). L'action part aussitot, comme avant.
   final bool fermetureNette;
 
-  /// Vrai pour le declencheur « ... » (trois points horizontaux, image CLV-07)
-  /// au lieu de l'icone de menu : le menu d'un panneau, **et le menu d'une
-  /// ligne de table ou d'une carte** (LISTES-1).
+  /// Vrai pour le declencheur « ... » au lieu de l'icone de menu : le menu d'un
+  /// panneau, **et le menu d'une ligne de table ou d'une carte**.
   final bool points;
 
   /// Les actions proposees.

@@ -1,7 +1,6 @@
-// VIDEO-SOBRE (arbitrage du pilote du 04/12/2026) : l'annonce d'un geste ne
-// passe jamais sous ce qui est marque [EviteParAnnonce] (la capsule de la
-// video de l'enseignant au telephone) ; elle se pose dessous, sans le
-// deplacer. Contre-epreuve : sans zone evitee, l'annonce reste en tete.
+// L'annonce d'un geste ne passe jamais sous ce qui est marque [EviteParAnnonce]
+// (la capsule de la video de l'enseignant au telephone) ; elle se pose dessous,
+// sans le deplacer. Contre-epreuve : sans zone evitee, l'annonce reste en tete.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

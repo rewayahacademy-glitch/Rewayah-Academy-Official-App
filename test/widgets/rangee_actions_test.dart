@@ -1,6 +1,6 @@
-// HU-1 (EA-PL) : la rangee du contrat B. Sur une ligne quand elle tient,
-// chaque action a sa largeur, groupe au bord de fin ; sinon empilee dans le
-// meme ordre, a largeur egale, toujours au bord de fin (jamais en escalier).
+// Sur une ligne quand elle tient, chaque action a sa largeur, groupe au bord de
+// fin ; sinon empilee dans le meme ordre, a largeur egale, toujours au bord de
+// fin (jamais en escalier).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

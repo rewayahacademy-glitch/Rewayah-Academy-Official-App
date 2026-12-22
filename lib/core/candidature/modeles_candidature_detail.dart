@@ -224,8 +224,7 @@ class DetailCandidature {
       responsableNom: texte('responsableNom'),
       majorite: MajoriteCandidature.depuisJson(brut['majorite']),
       autreCote: brut['autreCote'] == true,
-      // DOSSIER-DIRECTION (PE-C2, PE-C10) : servis par la migration
-      // 20261130965000 ; absents d'un serveur d'avant.
+      // Servis par la migration 20261130965000 ; absents d'un serveur d'avant.
       derniereConnexionServie: brut.containsKey('derniereConnexion'),
       derniereConnexion: switch (brut['derniereConnexion']) {
         final String v => DateTime.tryParse(v),
@@ -268,18 +267,18 @@ class DetailCandidature {
   /// L'etat de la piece, ou `null` : le serveur ne le sert pas encore.
   final EtatPiece? piece;
 
-  /// Les autres competences de la personne (« Vos autres talents », CAND-07),
-  /// ou `null` quand elle n'a rien repondu. Dans la meme portee que le dossier.
-  /// Jamais lues pour decider : un controle de passage, le paiement et l'etat de
-  /// la candidature ne les connaissent pas.
+  /// Les autres competences de la personne, ou `null` quand elle n'a rien
+  /// repondu. Dans la meme portee que le dossier. Jamais lues pour decider : un
+  /// controle de passage, le paiement et l'etat de la candidature ne les
+  /// connaissent pas.
   final ReponsesAutresCompetences? autresCompetences;
 
   /// Le nom affichable du responsable du dossier, ou `null` sans responsable
   /// (BE-S1). Le serveur ne le rend qu'a la direction, dans la portee du dossier.
   final String? responsableNom;
 
-  /// MAJEUR (16/11/2026) : l'attestation « 18 ans ou plus » du candidat (non servie
-  /// par un serveur d'avant). Dans la meme portee que le dossier.
+  /// MAJEUR : l'attestation « 18 ans ou plus » du candidat (non servie par un
+  /// serveur d'avant). Dans la meme portee que le dossier.
   final MajoriteCandidature majorite;
 
   /// Vrai quand la candidature est de l'autre cote (femmes ou hommes) que le
@@ -289,9 +288,9 @@ class DetailCandidature {
   /// qu'il ne la rend pas.
   final bool autreCote;
 
-  /// DOSSIER-DIRECTION (PE-C2) : vrai quand le serveur rend la cle
-  /// `derniereConnexion` (meme nulle). Faux sur un serveur d'avant : la ligne
-  /// ne se montre pas, plutot que de dire « aucune connexion » a tort.
+  /// Vrai quand le serveur rend la cle `derniereConnexion` (meme nulle). Faux
+  /// sur un serveur d'avant : la ligne ne se montre pas, plutot que de dire «
+  /// aucune connexion » a tort.
   final bool derniereConnexionServie;
 
   /// La derniere connexion du compte de la personne, ou `null` : jamais

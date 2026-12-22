@@ -20,16 +20,16 @@ enum NiveauRepli {
 }
 
 /// L'hysteresis du repli : on descend des la premiere mauvaise mesure, on ne
-/// remonte qu'apres [mesuresPourRevenir] bonnes mesures consecutives (bonne
-/// ou excellente). Une mesure inconnue ne change rien. Ainsi une suite
-/// mauvais, bon, mauvais ne fait jamais clignoter la video.
+/// remonte qu'apres [mesuresPourRevenir] bonnes mesures consecutives (bonne ou
+/// excellente). Une mesure inconnue ne change rien. Ainsi une suite mauvais,
+/// bon, mauvais ne fait jamais clignoter la video.
 ///
-/// **Le battement (11/11/2026, defaut R-3 du constat de la salle).** LiveKit
-/// ne publie la qualite du lien que lorsqu'elle **change** : un lien qui
-/// passe de mediocre a bon et y reste ne donne qu'UNE bonne mesure, et
-/// l'image ne revenait jamais (« Image coupee » restait affiche). Le moteur
-/// appelle donc [battre] a intervalle regulier ([intervalleBattement]) : la
-/// derniere qualite connue compte alors comme une mesure de plus.
+/// **Le battement.** LiveKit ne publie la qualite du lien que lorsqu'elle
+/// **change** : un lien qui passe de mediocre a bon et y reste ne donne qu'UNE
+/// bonne mesure, et l'image ne revenait jamais (« Image coupee » restait
+/// affiche). Le moteur appelle donc [battre] a intervalle regulier
+/// ([intervalleBattement]) : la derniere qualite connue compte alors comme une
+/// mesure de plus.
 class RepliAudio {
   /// Le nombre de bonnes mesures consecutives qui ramenent la video.
   static const int mesuresPourRevenir = 2;

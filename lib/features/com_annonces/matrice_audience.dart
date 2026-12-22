@@ -79,11 +79,10 @@ class MatriceAudience extends ConsumerWidget {
             titre: m.vide,
             phrase: '',
           ),
-          // ANNONCES-DEFILEMENT (directeur, 15/11/2026) : la matrice defile
-          // avec la page, sans defileur propre. L'ancienne boite a hauteur
-          // calculee gardait une liste qui defile dans la page qui defile :
-          // au telephone, le doigt pose sur les cartes ne faisait plus
-          // defiler la page (DECISION-DEFILEMENT-2026-11-01).
+          // La matrice defile avec la page, sans defileur propre. L'ancienne
+          // boite a hauteur calculee gardait une liste qui defile dans la page
+          // qui defile : au telephone, le doigt pose sur les cartes ne faisait
+          // plus defiler la page.
           construire: (ReglesAudience v) => KeyedSubtree(
             key: cleCollection,
             child: DataCollection<RegleAudience>(

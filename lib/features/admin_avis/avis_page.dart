@@ -284,8 +284,8 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
   }
 
   Future<void> _moderer(AvisAdmin a, StatutAvis statut, String? motif) async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,
@@ -338,8 +338,8 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
   }
 
   Future<void> _creer() async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,
@@ -393,8 +393,8 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
   }
 
   Future<void> _fermer(LienAvis l) async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,

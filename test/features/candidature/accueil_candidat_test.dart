@@ -1,15 +1,10 @@
-// ACCUEIL-CANDIDAT (PARCOURS-ENSEIGNANT, vague 2 ; directeur, 19 et
-// 20/11/2026) : l'accueil du candidat enseignant.
+// L'accueil du candidat enseignant.
 //
-// PE-B4 : trois onglets (Dossier, Messages, Academie), l'onglet dans
-// l'adresse, l'annonce en une ligne qui se ferme puis reste rangee dans
-// Academie. PE-B5 : la ligne d'etapes, UN seul « a faire maintenant », « rien
-// a faire », les lignes qui se deplient. PE-A6 : l'ecran qui explique le
-// retrait, puis la reprise pendant 7 jours.
-//
-// Captures (sautees sans CAPTURE_DIR) :
-// CAPTURE_DIR=docs/current/captures/E2E flutter test --no-pub
-//   test/features/candidature/accueil_candidat_test.dart
+// PE-B4 : trois onglets (Dossier, Messages, Academie), l'onglet dans l'adresse,
+// l'annonce en une ligne qui se ferme puis reste rangee dans Academie. PE-B5 :
+// la ligne d'etapes, UN seul « a faire maintenant », « rien a faire », les
+// lignes qui se deplient. PE-A6 : l'ecran qui explique le retrait, puis la
+// reprise pendant 7 jours.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -262,8 +257,8 @@ Future<FauxServiceDossier> _accueil(
   int nonLus = 2,
   bool lectureRemetAZero = false,
   bool? guideLu,
-  // H14-C : l'appareil simule (par defaut, celui des tests : rien a
-  // installer, aucun lien).
+  // L'appareil simule (par defaut, celui des tests : rien a installer, aucun
+  // lien).
   List<Override> surchargesEnPlus = const <Override>[],
 }) async {
   final FauxServiceDossier dossier = FauxServiceDossier()
@@ -637,8 +632,8 @@ void main() {
           .widget<SelecteurSection<SectionMessages>>(
             find.byType(SelecteurSection<SectionMessages>),
           );
-      // C4 CANDIDATS (03/12/2026) : « A savoir » est retiree, le guide ouvre
-      // l'onglet Dossier.
+      // C4 CANDIDATS : « A savoir » est retiree, le guide ouvre l'onglet
+      // Dossier.
       expect(
         selecteur.sections.map((Segment<SectionMessages> g) => g.libelle),
         <String>[s.messages, s.annonces],
@@ -869,9 +864,8 @@ void main() {
         _texte(t.recrutement.accueil.etapes.position(n: 1, total: 3)),
         findsOneWidget,
       );
-      // A cote de la position : l'etat de la candidature, sans second titre
-      // (pilote, 20/11/2026). Le nom de l'etape et ce qui s'y passe se
-      // deplient au toucher.
+      // A cote de la position : l'etat de la candidature, sans second titre. Le
+      // nom de l'etape et ce qui s'y passe se deplient au toucher.
       expect(
         tester.widget<Text>(find.byKey(StatutCandidature.titreKey)).data,
         t.recrutement.portail.aCompleterTitre,
@@ -1137,9 +1131,8 @@ void main() {
     });
   });
 
-  // H14-C (directeur, 18/12/2026 : « un lien de téléchargement de l'app là où
-  // c'est visible surtout pour les candidats ») : une ligne discrete sous ce
-  // qu'il y a a faire, cachee en mode application et sur ordinateur.
+  // Une ligne discrete sous ce qu'il y a a faire, cachee en mode application et
+  // sur ordinateur.
   group('H14-C : le lien d installation dans le dossier', () {
     testWidgets('iPhone dans Safari : la ligne sous « a faire », avant les '
         'lignes du dossier ; elle mene a /installer', (
@@ -1181,9 +1174,7 @@ void main() {
       expect(find.byKey(LienInstallerApplication.cle), findsNothing);
     });
 
-    // H14 (pilote, 18/12/2026 : « Sur ordinateur, sur l'accueil du candidat
-    // seulement, garde une ligne discrète « Installer l'application sur votre
-    // téléphone » qui ouvre /installer (et donc le QR) »).
+    // H14.
     testWidgets('sur ordinateur : « Installer l application sur votre '
         'telephone », au meme endroit ; elle mene a /installer', (
       WidgetTester tester,
@@ -1623,7 +1614,6 @@ void main() {
     });
   });
 
-  // Captures R3 : CAPTURE_DIR=docs/current/captures/E2E.
   group('captures', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -1730,8 +1720,7 @@ void main() {
       });
     }
 
-    // C4 CANDIDATS (03/12/2026) : l'accueil, le guide en premier, aux trois
-    // tailles du lot (docs/current/captures/E2E/C4-CANDIDATS).
+    // C4 CANDIDATS : l'accueil, le guide en premier, aux trois tailles du lot.
     for (final (Size taille, String s) in <(Size, String)>[
       (const Size(412, 915), '412x915'),
       (const Size(1280, 800), '1280x800'),
@@ -1756,8 +1745,8 @@ void main() {
       }
     }
 
-    // Les trois rubriques de Messages (directeur, 20/11/2026) : le premier
-    // etat de chacune, francais et arabe, au telephone.
+    // Les trois rubriques de Messages : le premier etat de chacune, francais et
+    // arabe, au telephone.
     for (final (AppLocale langue, String l) in <(AppLocale, String)>[
       (AppLocale.fr, 'fr'),
       (AppLocale.ar, 'ar'),
@@ -2044,9 +2033,6 @@ void main() {
     });
   }, skip: sautSansCapture);
 
-  // H14-C, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h14-liens
-  // flutter test --no-pub test/features/candidature/accueil_candidat_test.dart
-  //   --plain-name 'captures H14-C'
   group('captures H14-C', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -2084,8 +2070,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    // H14 (pilote, 18/12) : sur ordinateur, la ligne « sur votre
-    // telephone », le candidat seulement.
+    // Sur ordinateur, la ligne « sur votre telephone », le candidat seulement.
     for (final (AppLocale langue, String l, Size taille)
         in <(AppLocale, String, Size)>[
           (AppLocale.fr, '', const Size(1440, 900)),

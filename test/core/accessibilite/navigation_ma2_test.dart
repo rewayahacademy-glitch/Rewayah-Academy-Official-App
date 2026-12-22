@@ -1,8 +1,8 @@
-// MA-2 : navigation eleve a quatre destinations (Accueil, Ma classe, Apprendre (ex-Coran, lot 5),
-// Mon espace) dans les DEUX presentations, standard et Mode Accessibilite,
-// dans ses trois formes (barre 390, rail 768, barre laterale 1440). On ouvre
-// la VRAIE coquille sur le vrai routeur et on TAPE chaque destination ; puis
-// la demonstration /demo/accessibilite, posee dans la meme `NavShell`.
+// Navigation eleve a quatre destinations dans les DEUX presentations, standard
+// et Mode Accessibilite, dans ses trois formes (barre 390, rail 768, barre
+// laterale 1440). On ouvre la VRAIE coquille sur le vrai routeur et on TAPE
+// chaque destination ; puis la demonstration /demo/accessibilite, posee dans la
+// meme `NavShell`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -36,8 +36,8 @@ const List<(Size, Key)> _formes = <(Size, Key)>[
 Finder _dans(Key forme, String libelle) =>
     find.descendant(of: find.byKey(forme), matching: find.text(libelle));
 
-/// NAV-REFONTE (09/11/2026) : dans la barre flottante standard, seul l'onglet
-/// ouvert ecrit son nom ; les autres se trouvent par leur nom lu.
+/// Dans la barre flottante standard, seul l'onglet ouvert ecrit son nom ; les
+/// autres se trouvent par leur nom lu.
 Finder _nomme(Key forme, String libelle) => find.descendant(
   of: find.byKey(forme),
   matching: find.bySemanticsLabel(libelle),
@@ -101,8 +101,6 @@ Future<GoRouter> _monterRacine(
   return routeur;
 }
 
-/// NAV-REFONTE etape 3 (11/11/2026) : sur tablette et ordinateur, Mon espace
-/// quitte la liste du panneau et vit a son pied (photo, menu).
 bool _auPied(Key forme, String libelle) =>
     libelle == t.nav.eleve.monEspace && forme != NavShell.barreBasseKey;
 
@@ -141,9 +139,8 @@ void main() {
           'les 4 destinations se tapent', (WidgetTester tester) async {
         final GoRouter routeur = await _monterRacine(tester, mode, taille);
         expect(find.byKey(forme), findsOneWidget);
-        // Libelles visibles a toutes les largeurs, sauf dans la barre
-        // flottante standard (NAV-REFONTE, 09/11/2026) : la, chaque nom
-        // reste lu par le lecteur d'ecran.
+        // Libelles visibles a toutes les largeurs, sauf dans la barre flottante
+        // standard : la, chaque nom reste lu par le lecteur d'ecran.
         final bool barreStandard =
             mode == InterfaceMode.standard && forme == NavShell.barreBasseKey;
         for (final String l in <String>[

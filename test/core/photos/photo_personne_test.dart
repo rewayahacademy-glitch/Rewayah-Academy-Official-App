@@ -144,8 +144,8 @@ void main() {
     );
   });
 
-  // PHOTO-CAPACITE : sans serveur, aucun geste ; une lecture en erreur n'est
-  // jamais un oui, et elle n'est pas retentee seule.
+  // Sans serveur, aucun geste ; une lecture en erreur n'est jamais un oui, et
+  // elle n'est pas retentee seule.
   test('sans serveur, on ne peut pas poser sa photo', () async {
     final ProviderContainer c = ProviderContainer(
       overrides: <Override>[

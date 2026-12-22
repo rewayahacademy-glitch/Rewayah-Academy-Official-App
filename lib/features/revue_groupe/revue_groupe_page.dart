@@ -55,9 +55,9 @@ class RevueGroupePage extends ConsumerWidget {
       anomaliesGroupeProvider(groupeId),
     );
 
-    // Le nom de la Classe dans le titre (recette EN-12, decision EN-RC) : sans
-    // lui, « Revue de la Classe » ne dit pas laquelle. Tant que la liste des
-    // Classes n'est pas lue, le titre d'origine.
+    // Le nom de la Classe dans le titre : sans lui, « Revue de la Classe » ne
+    // dit pas laquelle. Tant que la liste des Classes n'est pas lue, le titre
+    // d'origine.
     final AsyncValue<List<GroupeEnseignant>> mesClasses = ref.watch(
       groupesEnseignantProvider,
     );
@@ -165,9 +165,8 @@ class RevueGroupePage extends ConsumerWidget {
   }
 }
 
-/// Une ligne par anomalie dans un seul groupe (K-42 §4) ; l'appui ouvre la
-/// fiche de l'eleve, d'ou « Signaler un besoin » (doc 04 §13.6 : anomalies
-/// actionnables).
+/// Une ligne par anomalie dans un seul groupe ; l'appui ouvre la fiche de
+/// l'eleve, d'ou « Signaler un besoin ».
 class _Liste extends ConsumerWidget {
   const _Liste({
     required this.anomalies,

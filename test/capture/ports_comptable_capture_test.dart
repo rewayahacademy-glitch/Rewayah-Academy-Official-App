@@ -1,8 +1,7 @@
-// PORTS-COMPTABLE (garde-cap, 11/11/2026) : les Paiements du Comptable, seul
-// domaine des lots a, b et d qui tombe a un seul onglet, en production (ports
-// des contractuels et des profils de paiement « indisponibles ») : la barre
-// d'onglets n'est plus montree, et le titre dit toujours ou l'on est.
-// Sautees sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Les Paiements du Comptable, seul domaine des lots a, b et d qui tombe a un
+// seul onglet, en production (ports des contractuels et des profils de paiement
+// « indisponibles ») : la barre d'onglets n'est plus montree, et le titre dit
+// toujours ou l'on est. Sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

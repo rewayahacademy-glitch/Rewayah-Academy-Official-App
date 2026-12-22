@@ -1,19 +1,16 @@
-// FN-101 (parcours 1, piege 1.12, 31/10/2026) : un fichier de 53 octets de
-// texte, nomme `.pdf`, passait pour une piece d'identite et entrait dans la
-// file de validation.
+// Un fichier de 53 octets de texte, nomme `.pdf`, passait pour une piece
+// d'identite et entrait dans la file de validation.
 //
-// Le meme controle que le serveur (`supabase/functions/_shared/r2/
-// contenu_piece.ts`, decision de la direction du 03/11/2026, option a) : les
-// premiers octets du fichier sont compares a la signature de son type, deduit
-// de l'extension. Ici, avant l'envoi : la personne apprend tout de suite que
-// le fichier ne convient pas, au lieu d'attendre une validation qui ne
-// viendra pas.
+// Le meme controle que le serveur : les premiers octets du fichier sont
+// compares a la signature de son type, deduit de l'extension. Ici, avant
+// l'envoi : la personne apprend tout de suite que le fichier ne convient pas,
+// au lieu d'attendre une validation qui ne viendra pas.
 //
 // Ce controle n'est pas une barriere : un client se contourne. La barriere est
 // cote serveur (la liste fermee du seau `kyc`, migration 20261108400000, et la
 // lecture des 16 premiers octets de `piece-identite-confirme`). Il ne pretend
-// pas prouver qu'une image est lisible ; il ferme le cas grossier (un texte,
-// un fichier vide ou d'un autre type renomme).
+// pas prouver qu'une image est lisible ; il ferme le cas grossier (un texte, un
+// fichier vide ou d'un autre type renomme).
 
 import 'dart:typed_data';
 

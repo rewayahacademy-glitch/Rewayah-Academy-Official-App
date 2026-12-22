@@ -1,11 +1,10 @@
-// Un montant d'argent, tel qu'une source le rend (FI-1c, guide Finance V4
-// §7, §11.3 ; K-41.5).
+// Un montant d'argent, tel qu'une source le rend.
 //
 // **Entier en unites mineures + code ISO 4217**, jamais un `double` (regle
-// transverse du depot : « l'argent est un entier en unites mineures »).
-// Flutter formate un montant ; il ne calcule ni prix, ni remise, ni taxe, ni
-// paie (FI6). Le formatage selon la langue active arrive avec les composants
-// d'argent (FI-3a).
+// transverse du depot : « l'argent est un entier en unites mineures »). Flutter
+// formate un montant ; il ne calcule ni prix, ni remise, ni taxe, ni paie
+// (FI6). Le formatage selon la langue active arrive avec les composants
+// d'argent.
 
 import 'package:flutter/foundation.dart';
 

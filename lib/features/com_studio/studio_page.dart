@@ -1,58 +1,53 @@
-// Le Studio (COM-M03, COM-W03, COM-M04, COM-W00 ; spec section 6, section 7,
-// section 8, section 9, section 14, section 15, section 18, section 23,
-// section 25 ; QUESTIONS Q1).
+// Le Studio.
 //
 // `/admin/studio` (Aujourd'hui, l'accueil du Studio, spec section 14),
 // `/admin/studio?vue=canaux|enregistres|brouillons` (les autres vues) et
-// `/admin/studio/canaux/:canalId` (un canal), ouverts par l'action « Le
-// Studio » de l'en-tete de l'`AdminShell` (et du tiroir sous 600). En V1,
-// seule la direction (admin) y entre : la garde est celle du routeur, la page
-// ne lit aucun role.
+// `/admin/studio/canaux/:canalId` (un canal), ouverts par l'action « Le Studio
+// » de l'en-tete de l'`AdminShell` (et du tiroir sous 600). En V1, seule la
+// direction (admin) y entre : la garde est celle du routeur, la page ne lit
+// aucun role.
 //
 // Hors de la coquille admin : Le Studio a SA coquille, posee ici sur les
 // composants du depot (`NavShell`, `PageShell`), avec sa navigation propre
-// (Aujourd'hui, Canaux, Elements enregistres, Brouillons : spec section 15 ;
-// la recherche est un etat des Canaux, le Focus un etat du canal). La sortie
-// (disque retour) ramene a l'Accueil admin. Rien de la
-// maquette sombre n'est repris hors du perimetre : ni Taches, ni visio, ni
-// « Nouvel espace », ni Projets, ni favoris (UX_REVIEW L0, ecart 14).
+// (Aujourd'hui, Canaux, Elements enregistres, Brouillons : spec section 15 ; la
+// recherche est un etat des Canaux, le Focus un etat du canal). La sortie
+// (disque retour) ramene a l'Accueil admin. Rien de la maquette sombre n'est
+// repris hors du perimetre : ni Taches, ni visio, ni « Nouvel espace », ni
+// Projets, ni favoris (UX_REVIEW L0, ecart 14).
 //
 // Disposition, sur l'espace de travail adaptatif du socle :
 //
 // - ordinateur : Navigation | Canaux | Fil | Contexte ;
 // - tablette : Navigation (rail) | Canaux | Fil, le contexte en feuille ;
-// - telephone : une surface a la fois, les canaux (`/admin/studio`) OU le
-//   canal (`/admin/studio/canaux/:canalId`) ; le disque retour du canal
-//   ramene a la liste, celui de la liste quitte Le Studio ; la barre basse
-//   du Studio accompagne la liste et s'efface dans un canal ouvert (tache
-//   focalisee, comme la saisie d'un message).
+// - telephone : une surface a la fois, les canaux (`/admin/studio`) OU le canal
+// (`/admin/studio/canaux/:canalId`) ; le disque retour du canal ramene a la
+// liste, celui de la liste quitte Le Studio ; la barre basse du Studio
+// accompagne la liste et s'efface dans un canal ouvert (tache focalisee, comme
+// la saisie d'un message).
 //
 // Aucune colonne vide : sans canal ouvert, la colonne du fil dit quoi faire ;
-// sans liste a montrer (chargement, vide, erreur, indisponible), l'etat
-// prend la place et aucune colonne n'est reservee.
+// sans liste a montrer (chargement, vide, erreur, indisponible), l'etat prend
+// la place et aucune colonne n'est reservee.
 //
-// Mode focus (COM-W03F, COM-M05 ; spec section 10, section 20, section 23 ;
-// COM-STU-3, dossier `focus/`) : un ETAT local du canal ouvert, jamais une
-// route ni le plein ecran du navigateur. La coquille porte l'etat
-// (`EtatFocusStudio`) ; en Focus, elle retire sa navigation (colonne, rail,
-// barre basse), son titre, son disque retour et les actions de coquille, et
-// ne pose au-dessus du canal que le bandeau de sortie (« Le Studio »,
-// « Focus active », « Quitter le focus »). L'espace des canaux retire la
-// liste, la recherche et le panneau de contexte, et centre le fil a la
-// largeur de lecture (« Contenu centre + composer + sortie », section 23).
-// Le bandeau hors ligne et les erreurs du fil restent. Le contenu de la
-// coquille garde son sous-arbre d'une disposition a l'autre (cle globale) :
-// canal, fil, brouillon, envois en attente, recherche et panneau ne sont
-// jamais reconstruits ; le restaurateur remet la position de lecture, que le
-// changement de largeur deplace. Sortie : « Quitter le focus », Echap sans
-// dialogue prioritaire, retour explicite du telephone.
+// Mode focus : un ETAT local du canal ouvert, jamais une route ni le plein
+// ecran du navigateur. La coquille porte l'etat (`EtatFocusStudio`) ; en Focus,
+// elle retire sa navigation (colonne, rail, barre basse), son titre, son disque
+// retour et les actions de coquille, et ne pose au-dessus du canal que le
+// bandeau de sortie (« Le Studio », « Focus active », « Quitter le focus »).
+// L'espace des canaux retire la liste, la recherche et le panneau de contexte,
+// et centre le fil a la largeur de lecture (« Contenu centre + composer +
+// sortie », section 23). Le bandeau hors ligne et les erreurs du fil restent.
+// Le contenu de la coquille garde son sous-arbre d'une disposition a l'autre
+// (cle globale) : canal, fil, brouillon, envois en attente, recherche et
+// panneau ne sont jamais reconstruits ; le restaurateur remet la position de
+// lecture, que le changement de largeur deplace. Sortie : « Quitter le focus »,
+// Echap sans dialogue prioritaire, retour explicite du telephone.
 //
 // Etats (spec section 25) : chargement (squelette), contenu, vide (« Aucun
 // canal pour le moment »), erreur (« Reessayer »), hors ligne (bandeau des
-// communications, contenu deja lu garde), capacite indisponible (port
-// neutre, sans « Reessayer »), canal retire ou prive non autorise (rien du
-// canal n'est rendu, R-COM-08), envoi en cours, envoi non confirme
-// (R-COM-13), non lu (badge), panneau de contexte ferme, Focus.
+// communications, contenu deja lu garde), capacite indisponible (port neutre,
+// sans « Reessayer »), canal retire ou prive non autorise, envoi en cours,
+// envoi non confirme, non lu (badge), panneau de contexte ferme, Focus.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -98,7 +93,7 @@ import 'visibilite_canal.dart';
 /// Les vues de premier niveau du Studio (sa navigation propre), dans
 /// l'ordre de la navigation.
 enum VueStudio {
-  /// Aujourd'hui : l'accueil du Studio (COM-W00, COM-M04).
+  /// Aujourd'hui : l'accueil du Studio.
   aujourdhui,
 
   /// Les canaux, et le canal ouvert.
@@ -143,8 +138,8 @@ class StudioPage extends StatelessWidget {
   /// Cree la page.
   const StudioPage({super.key, this.canalId});
 
-  /// Le canal demande par l'adresse, s'il y en a un. Jamais une
-  /// autorisation : le port decide (COM-BR-08).
+  /// Le canal demande par l'adresse, s'il y en a un. Jamais une autorisation :
+  /// le port decide.
   final String? canalId;
 
   @override
@@ -238,8 +233,8 @@ class CoquilleStudio extends StatefulWidget {
 
   /// Ouvre « Mon compte » ; donne, la colonne de navigation porte, sous les
   /// vues, l'identite de la personne connectee (« Administrateur », comme le
-  /// pied de l'`AdminShell`), qui y mene (revue COM-R, R-05). Nul (la
-  /// demonstration) : aucune identite.
+  /// pied de l'`AdminShell`), qui y mene. Nul (la demonstration) : aucune
+  /// identite.
   final VoidCallback? onCompte;
 
   /// L'entree d'identite de la colonne (« Administrateur »), vers le compte.
@@ -268,7 +263,6 @@ class CoquilleStudio extends StatefulWidget {
           ),
           VueStudio.enregistres => Destination(
             libelle: n.enregistres,
-            // D-FUS-9 : le signet, plus le repli « cahier ».
             icone: AppIcons.signet,
             chemin: v.name,
           ),
@@ -337,21 +331,19 @@ class _CoquilleStudioState extends State<CoquilleStudio> {
   );
 
   /// En Focus : ni navigation, ni titre, ni retour, ni actions de coquille
-  /// (cloche) ; le contenu seul. Le bandeau de sortie est pose par l'espace
-  /// des canaux, dans la MEME colonne centree que le fil (revue COM-R,
-  /// R-12) : il s'aligne sur le fil a toutes les largeurs.
+  /// (cloche) ; le contenu seul. Le bandeau de sortie est pose par l'espace des
+  /// canaux, dans la MEME colonne centree que le fil : il s'aligne sur le fil a
+  /// toutes les largeurs.
   ///
-  /// Il reste le premier element d'un CORPS non defilant, jamais l'`entete`
-  /// de la page : sur telephone a texte agrandi (200 %) ou sur une vue tres
-  /// basse, `PageShell` fait defiler sa tete avec le corps, et « Quitter le
-  /// focus » sortait de l'ecran pendant la lecture. Sans titre ni entete, la
-  /// tete n'est plus qu'une respiration ; le bandeau, pose juste dessous,
-  /// reste donc toujours entier a l'ecran (section 10.6, R-COM-09). Seul le
-  /// fil defile.
+  /// Il reste le premier element d'un CORPS non defilant, jamais l'`entete` de
+  /// la page : sur telephone a texte agrandi (200 %) ou sur une vue tres basse,
+  /// `PageShell` fait defiler sa tete avec le corps, et « Quitter le focus »
+  /// sortait de l'ecran pendant la lecture. Sans titre ni entete, la tete n'est
+  /// plus qu'une respiration ; le bandeau, pose juste dessous, reste donc
+  /// toujours entier a l'ecran. Seul le fil defile.
   Widget _enFocus(Widget contenu) => PageShell(
     actionsCoquille: false,
     defilante: false,
-    // D-FUS-3 : le corps du Focus pose le bandeau des Communications.
     bandeauHorsLigne: const SizedBox.shrink(),
     child: contenu,
   );
@@ -372,12 +364,11 @@ class _CoquilleStudioState extends State<CoquilleStudio> {
           ? const <Destination>[]
           : <Destination>[CoquilleStudio.identite()],
       onAllerSecondaire: onCompte == null ? null : (String _) => onCompte(),
-      // Sur telephone, un canal ouvert est une tache focalisee : la barre
-      // basse s'efface, le disque retour ramene a la liste, et le fil garde
-      // sa hauteur au-dessus du clavier (R-COM-15).
+      // Sur telephone, un canal ouvert est une tache focalisee : la barre basse
+      // s'efface, le disque retour ramene a la liste, et le fil garde sa
+      // hauteur au-dessus du clavier.
       masquerBarreBasse: onRetourListe != null,
       child: PageShell(
-        // D-FUS-3 : chaque vue du Studio pose le bandeau des Communications.
         bandeauHorsLigne: const SizedBox.shrink(),
         titre: switch (vue) {
           VueStudio.aujourdhui => t.com.studio.aujourdhui.titre,
@@ -584,8 +575,8 @@ class _EspaceStudioState extends ConsumerState<EspaceStudio> {
     }
     final AsyncValue<List<ResumeCanal>> lus =
         await AsyncValue.guard<List<ResumeCanal>>(() async {
-          // Defense de surface (R-COM-08) : un canal absent n'est jamais
-          // rendu, meme si le port le laissait passer.
+          // Defense de surface : un canal absent n'est jamais rendu, meme si le
+          // port le laissait passer.
           return canauxRendus(
             await _port.canaux(),
             (ResumeCanal c) => c.visibilite,
@@ -643,8 +634,8 @@ class _EspaceStudioState extends ConsumerState<EspaceStudio> {
     unawaited(_chargerCanaux(silencieux: true));
   }
 
-  /// L'envoi d'un vocal (COM-FUS) : par le port des vocaux (COM-BR-03),
-  /// neutre en production ; la liste suit le vocal confirme.
+  /// L'envoi d'un vocal : par le port des vocaux, neutre en production ; la
+  /// liste suit le vocal confirme.
   Future<void> _envoyerVocal(
     String canalId,
     EnregistrementVocal vocal,
@@ -680,10 +671,9 @@ class _EspaceStudioState extends ConsumerState<EspaceStudio> {
   /// Les enregistrements dont l'envoi est en vol (H11-SUITE).
   final Set<ObjetLie> _enregistrementsEnVol = <ObjetLie>{};
 
-  /// H11-SUITE (DECISION-FLUIDITE §1, geste instantane, comme « marquer
-  /// comme lu ») : l'element se montre enregistre (ou retire) tout de suite ;
-  /// l'ecriture part ensuite par l'outil commun. Si le serveur ne confirme
-  /// pas, il revient comme avant et l'avis le dit (« non confirme »).
+  /// L'element se montre enregistre (ou retire) tout de suite ; l'ecriture part
+  /// ensuite par l'outil commun. Si le serveur ne confirme pas, il revient
+  /// comme avant et l'avis le dit (« non confirme »).
   Future<void> _basculerEnregistrement(ObjetLie objet) async {
     final EtatEnregistrements? etat = _enregistrements;
     if (etat == null || !etat.disponible) return;
@@ -996,11 +986,11 @@ class _EspaceStudioState extends ConsumerState<EspaceStudio> {
     }
     final Canal? canal = _canal.value;
     if (canal == null) {
-      // Retire, ou prive et non autorise : rien du canal n'est rendu, ni
-      // nom, ni membre, ni message (R-COM-08). Une seule phrase pour les
-      // deux, pour ne pas dire qu'un canal prive existe. La nature est
-      // « introuvable », jamais « acces refuse » : son cadenas laisserait
-      // entendre qu'un canal verrouille est la (sans cadenas, R-COM-08).
+      // Retire, ou prive et non autorise : rien du canal n'est rendu, ni nom,
+      // ni membre, ni message. Une seule phrase pour les deux, pour ne pas dire
+      // qu'un canal prive existe. La nature est « introuvable », jamais « acces
+      // refuse » : son cadenas laisserait entendre qu'un canal verrouille est
+      // la.
       final c = t.com.studio.canal;
       return SingleChildScrollView(
         child: EtatSysteme(
@@ -1016,8 +1006,8 @@ class _EspaceStudioState extends ConsumerState<EspaceStudio> {
       key: ValueKey<String>('studio-canal-${canal.id}'),
       canal: canal,
       onEnvoyer: (String texte, String cle) => _envoyer(canal.id, texte, cle),
-      // COM-FUS : le composer vocal seulement si la capacite `envoyerVocal`
-      // est ouverte (COM-BR-16) ; fermee en production, rien n'est rendu.
+      // Le composer vocal seulement si la capacite `envoyerVocal` est ouverte ;
+      // fermee en production, rien n'est rendu.
       onEnvoyerVocal: vocalOuvert(ref)
           ? (EnregistrementVocal v, String cle) =>
                 _envoyerVocal(canal.id, v, cle)

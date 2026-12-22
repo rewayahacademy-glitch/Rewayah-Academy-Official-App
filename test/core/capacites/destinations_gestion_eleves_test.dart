@@ -1,8 +1,7 @@
-// Lot 2, ligne 50 de la carte des consequences (13/12/2026) : la liste
-// blanche des destinations de notification, cote application, admet
-// exactement ce que la contrainte `notifications_destination_check` admet
-// pour la gestion des eleves (migration 20261210115500, relue en production
-// le 13/12/2026), ni plus ni moins, et chaque destination a sa route.
+// Ligne 50 de la carte des consequences : la liste blanche des destinations de
+// notification, cote application, admet exactement ce que la contrainte
+// `notifications_destination_check` admet pour la gestion des eleves, ni plus
+// ni moins, et chaque destination a sa route.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
 import 'package:rewayah_academy/core/router/routes.dart';

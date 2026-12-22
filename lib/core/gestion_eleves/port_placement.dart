@@ -221,8 +221,7 @@ abstract interface class PortPlacement {
     required String cle,
   });
 
-  /// Les deux reglages des classes, lus en une fois
-  /// (`lire_reglages_placement`, CL-SANS-PROF : « Reglages des classes »).
+  /// Les deux reglages des classes, lus en une fois.
   Future<ReglagesPlacement> reglagesPlacement();
 
   /// Exige, ou non, la photo de l'enfant pour le placer
@@ -233,9 +232,8 @@ abstract interface class PortPlacement {
     required String cle,
   });
 
-  /// Affecte l'enseignant d'une classe qui attend le sien
-  /// (`changer_enseignant_classe`, CL-SANS-PROF) : ses seances sont posees
-  /// et les familles prevenues par le serveur.
+  /// Affecte l'enseignant d'une classe qui attend le sien : ses seances sont
+  /// posees et les familles prevenues par le serveur.
   Future<ReponseGeste> changerEnseignantClasse(
     String classe,
     String enseignant, {
@@ -243,12 +241,12 @@ abstract interface class PortPlacement {
     required String cle,
   });
 
-  /// Envoie aux familles d'eleves « A placer » les horaires ouverts
-  /// (`relancer_eleves_a_placer`, LOT 3B lignes 65/72) : une notification
-  /// « places disponibles » par eleve relance, seulement si sa page « Choisir
-  /// un creneau » a un creneau pour lui ; une ligne de journal par eleve.
-  /// `donnees.relances` compte les eleves relances, `donnees.familles` les
-  /// familles prevenues, `donnees.refus` liste `{eleve, code}` pour les autres.
+  /// Envoie aux familles d'eleves « A placer » les horaires ouverts : une
+  /// notification « places disponibles » par eleve relance, seulement si sa
+  /// page « Choisir un creneau » a un creneau pour lui ; une ligne de journal
+  /// par eleve. `donnees.relances` compte les eleves relances,
+  /// `donnees.familles` les familles prevenues, `donnees.refus` liste
+  /// `{eleve, code}` pour les autres.
   Future<ReponseGeste> relancerAPlacer(
     List<String> eleves, {
     required String cle,

@@ -1,19 +1,17 @@
-// Le port du garde anti-promotion de la Communaute enseignants (COM-COMU-2,
-// spec section 5 ; contrat serveur COM-BR-07).
+// Le port du garde anti-promotion de la Communaute enseignants.
 //
-// Le garde (`CommunityPromotionGuard`, `garde_promotion.dart`) ne detecte
-// RIEN lui-meme : il affiche le verdict que ce port lui rend. Aucun moteur
-// artisanal de detection cote client (spec section 20), et jamais
-// « Verifie » sur la seule base du client (spec section 5.4). La detection
-// reelle (liens affilies, vente) est un contrat serveur, COM-BR-07.
+// Le garde (`CommunityPromotionGuard`, `garde_promotion.dart`) ne detecte RIEN
+// lui-meme : il affiche le verdict que ce port lui rend. Aucun moteur artisanal
+// de detection cote client (spec section 20), et jamais « Verifie » sur la
+// seule base du client (spec section 5.4).
 //
 // Production : `GardePromotionIndisponible`, chaque appel echoue avec
-// `CapaciteIndisponible('COM-BR-07')`. Le composer le dit honnetement : il
-// ne pretend pas avoir relu la publication, il la transmet au serveur, qui
-// reste seul juge (COM-BR-05, COM-BR-07). Toute AUTRE erreur retient le
-// contenu (revue COM-R, R-17) : voir le contrat sur `PortGardePromotion`. `GardePromotionFixtures` est un
-// double de demonstration et de test : une TABLE de contenus marques
-// d'avance (spec section 26), jamais une analyse du texte.
+// `CapaciteIndisponible`. Le composer le dit honnetement : il ne pretend pas
+// avoir relu la publication, il la transmet au serveur, qui reste seul juge.
+// Toute AUTRE erreur retient le contenu : voir le contrat sur
+// `PortGardePromotion`. `GardePromotionFixtures` est un double de demonstration
+// et de test : une TABLE de contenus marques d'avance (spec section 26), jamais
+// une analyse du texte.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,8 +72,8 @@ class VerificationPromotion {
   final List<LienAnalyse> liens;
 }
 
-/// Le brouillon d'une reponse a une publication, tel que le garde le lit
-/// avant l'envoi (COM-BR-07, revue COM-R, R-01).
+/// Le brouillon d'une reponse a une publication, tel que le garde le lit avant
+/// l'envoi.
 @immutable
 class BrouillonReponse {
   /// Cree le brouillon.
@@ -111,8 +109,8 @@ abstract interface class PortGardePromotion {
   Future<EtatLien> etatLien(String adresse);
 }
 
-/// Le garde tant qu'aucun contrat n'existe (COM-BR-07) : chaque appel
-/// echoue avec [CapaciteIndisponible], jamais un verdict invente.
+/// Le garde tant qu'aucun contrat n'existe : chaque appel echoue avec
+/// [CapaciteIndisponible], jamais un verdict invente.
 class GardePromotionIndisponible implements PortGardePromotion {
   /// Cree l'implementation.
   const GardePromotionIndisponible();
@@ -215,10 +213,9 @@ class GardePromotionFixtures implements PortGardePromotion {
   }
 }
 
-/// Le serveur refuse un contenu au nom de la politique (COM-BR-05,
-/// COM-BR-07 ; COM-RC tour 4, reserve de R-01) : le port qui publie ou
-/// repond echoue avec ce refus, qui porte le verdict et son motif. L'ecran
-/// le dit comme un refus, avec son motif, jamais comme un echec a renvoyer :
+/// Le serveur refuse un contenu au nom de la politique : le port qui publie ou
+/// repond echoue avec ce refus, qui porte le verdict et son motif. L'ecran le
+/// dit comme un refus, avec son motif, jamais comme un echec a renvoyer :
 /// renvoyer le meme contenu serait refuse de nouveau.
 class ContenuRefuse implements Exception {
   /// Cree le refus. Le verdict d'un refus retient le contenu.
@@ -231,10 +228,10 @@ class ContenuRefuse implements Exception {
   String toString() => 'ContenuRefuse(${verification.verdict.name})';
 }
 
-/// Relit un contenu par le garde (revue COM-R, R-17) : rend le verdict, ou
-/// `null` quand le garde n'a pas de contrat (`CapaciteIndisponible`,
-/// COM-BR-07), et le contenu part au serveur, seul juge. Toute autre erreur
-/// est relancee : l'appelant retient le contenu et propose « Réessayer ».
+/// Relit un contenu par le garde : rend le verdict, ou `null` quand le garde
+/// n'a pas de contrat, et le contenu part au serveur, seul juge. Toute autre
+/// erreur est relancee : l'appelant retient le contenu et propose « Réessayer
+/// ».
 Future<VerificationPromotion?> relireParLeGarde(
   Future<VerificationPromotion> Function() verifier,
 ) async {

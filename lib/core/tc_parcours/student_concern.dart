@@ -14,10 +14,10 @@ enum CategorieSignalement {
   /// Demande de changement de groupe, d'horaire, d'enseignant.
   changement('changement'),
 
-  /// La securite d'un enfant (PE, 18/10/2026). **Prioritaire** : la direction
-  /// le lit tout de suite ; l'enseignant (meme celui qui le depose, une fois
-  /// envoye) et les familles ne le lisent jamais. Il n'a pas de message pour la
-  /// famille et ne se transmet pas.
+  /// La securite d'un enfant. **Prioritaire** : la direction le lit tout de
+  /// suite ; l'enseignant (meme celui qui le depose, une fois envoye) et les
+  /// familles ne le lisent jamais. Il n'a pas de message pour la famille et ne
+  /// se transmet pas.
   securiteEnfant('securite_enfant'),
 
   /// Ce qui n'entre dans aucune des autres.
@@ -97,7 +97,7 @@ enum CibleTransmission {
   }
 }
 
-/// Le signalement structure (`TEACHING_CORE_CONTRACTS.md` section 16).
+/// Le signalement structure.
 ///
 /// **Contrat produit par Agent H**, consomme par H, E (action de fiche), Q et
 /// l'administration a l'integration.

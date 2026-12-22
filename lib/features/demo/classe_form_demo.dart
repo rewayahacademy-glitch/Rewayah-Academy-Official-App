@@ -1,10 +1,9 @@
-// Creation de classe du mode demonstration admin (CLASSE-FORM-1).
+// Creation de classe du mode demonstration admin.
 //
 // Donnees fictives, jamais envoyees au serveur (`surchargesDemoAdmin`, garde
 // compilee `environnementAutoriseDemo`). Les enseignants sont ceux des classes
 // de `groupesDemo()` (memes identifiants), plus un enseignant dont le genre
-// n'est pas connu, pour que la regle D3 se voie (CAND-Q15, 21/10 : visible,
-// non choisissable, avec sa raison). Les disponibilites reprennent
+// n'est pas connu, pour que la regle D3 se voie. Les disponibilites reprennent
 // celles de `DonneesEnseignantDemo` (une seule source de demonstration).
 
 import '../../core/admin/service_groupes.dart';
@@ -82,8 +81,7 @@ const List<_EnseignantDemo> _enseignants = <_EnseignantDemo>[
     prenom: 'Nour',
     nom: 'Démo',
     identifiant: 'TEACHER-ND-000004',
-    // Genre non renseigne (D3 revue, CAND-Q15) : visible, non choisissable,
-    // avec sa raison.
+    // Genre non renseigne : visible, non choisissable, avec sa raison.
     genre: null,
     disponibilites: <Creneau>[
       Creneau(jour: 2, heure: 17, fuseau: _fuseau),
@@ -177,7 +175,7 @@ class CreationClasseDemo implements PortCreationClasse {
     List<Creneau> autresCreneaux = const <Creneau>[],
     List<int?> durees = const <int?>[],
   }) async {
-    // CL-SANS-PROF : sans enseignant, la classe attend le sien.
+    // Sans enseignant, la classe attend le sien.
     final _EnseignantDemo? e = teacherId == null
         ? null
         : _enseignants.firstWhere((_EnseignantDemo e) => e.id == teacherId);

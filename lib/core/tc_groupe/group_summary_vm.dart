@@ -153,7 +153,7 @@ class EnseignantVM {
 /// [sessionId] est `null` tant que l'occurrence n'est pas materialisee. C'est
 /// l'etat reel du depot aujourd'hui : `public.sessions` n'a pas de `groupe_id`
 /// et `materialiser_seances()` raisonne par affectation 1-a-1, donc un groupe
-/// cree ne produit aucune seance (section 1 de `TC_CONTRACT_REQUEST_A.md`).
+/// cree ne produit aucune seance.
 @immutable
 class OccurrenceSeance {
   /// Cree une occurrence.
@@ -240,8 +240,6 @@ class GroupSummaryVM {
   /// Nom humain du niveau. **Jamais `code_technique`.**
   final String? niveauHumain;
 
-  /// Le genre de la classe tel que le serveur le dit (`hommes`, `femmes`,
-  /// `mixte`, `indetermine`), P6-AGE-GENRE-CLASSE ; `null` : rien ne s'affiche.
   final String? genre;
 
   /// Effectif actuel, lu du serveur.
@@ -317,11 +315,11 @@ class GroupSummaryVM {
 ///
 /// **Ce n'est PAS un type de contrat.** C'est la forme executable de la
 /// decision D-01 : l'absence de photo declenche un etat d'erreur ou de
-/// migration EXPLICITE. L'enumeration ne compte volontairement que deux
-/// valeurs : il n'existe aucun `avatarGenerique`, et c'est tout le sujet.
+/// migration EXPLICITE. L'enumeration ne compte volontairement que deux valeurs
+/// : il n'existe aucun `avatarGenerique`, et c'est tout le sujet.
 ///
-/// Promu par Agent Q depuis son double de contrat (TC_CONTRACT_REQUEST_Q.md) :
-/// aucun type canonique ne couvrait ce besoin avant l'integration.
+/// Promu par Agent Q depuis son double de contrat : aucun type canonique ne
+/// couvrait ce besoin avant l'integration.
 enum EtatPhotoEnseignant {
   /// La cle de photo est presente et exploitable.
   presente,

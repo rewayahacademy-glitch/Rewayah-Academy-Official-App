@@ -1,5 +1,4 @@
-// CHIFFRES-ACADEMIE : les chiffres de la demonstration. Des nombres fictifs,
-// fixes, sans serveur.
+// Les chiffres de la demonstration. Des nombres fictifs, fixes, sans serveur.
 
 import '../../core/admin/port_chiffres_academie.dart';
 

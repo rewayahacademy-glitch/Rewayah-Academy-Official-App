@@ -128,7 +128,7 @@ enum IssueEnvoiLien {
   inscriptionFermee,
 
   /// Le controle anti-robot n'a pas abouti : Supabase a refuse le jeton
-  /// (`captcha_failed`), ou l'ecran n'en a pas obtenu (ANTI-ROBOT, 03/11).
+  /// (`captcha_failed`), ou l'ecran n'en a pas obtenu.
   verificationNonAboutie,
 
   /// Le serveur d'authentification a plante (500) : rien n'a ete envoye,
@@ -204,9 +204,9 @@ class RecuperationPage extends ConsumerStatefulWidget {
   /// Le motif d'arrivee, pour les tests et la galerie.
   final MotifRecuperation? motif;
 
-  /// Le courriel deja saisi sur l'ecran de connexion (FORM-L10), pre-rempli
-  /// ici pour ne pas le faire retaper. Transmis par le routeur (`extra`), pas
-  /// par l'URL : une adresse n'a rien a faire dans un lien.
+  /// Le courriel deja saisi sur l'ecran de connexion, pre-rempli ici pour ne
+  /// pas le faire retaper. Transmis par le routeur (`extra`), pas par l'URL :
+  /// une adresse n'a rien a faire dans un lien.
   final String? courrielInitial;
 
   @override
@@ -223,17 +223,17 @@ class _RecuperationPageState extends ConsumerState<RecuperationPage> {
   String? _erreurChamp;
   String? _erreurEnvoi;
 
-  /// Le controle anti-robot de l'ecran (ANTI-ROBOT, 03/11/2026) : pose
-  /// seulement quand une cle publique est reglee.
+  /// Le controle anti-robot de l'ecran : pose seulement quand une cle publique
+  /// est reglee.
   late final ControleurAntiRobot _controle;
 
   @override
   void initState() {
     super.initState();
     _controle = ref.read(fabriqueControleurAntiRobotProvider)();
-    // INSCRIPTIONS-P2 (R-03) : un envoi de moins d'une heure rouvre l'etat
-    // « envoye » avec son champ du code, sauf quand la page arrive d'un lien
-    // en echec (la personne doit alors en demander un autre).
+    // Un envoi de moins d'une heure rouvre l'etat « envoye » avec son champ du
+    // code, sauf quand la page arrive d'un lien en echec (la personne doit
+    // alors en demander un autre).
     if (ref.read(persistanceBrouillonProvider) &&
         widget.motif == null &&
         widget.courrielInitial == null) {
@@ -337,8 +337,8 @@ class _RecuperationPageState extends ConsumerState<RecuperationPage> {
             envoiEnCours: _envoi,
           );
 
-    // Meme habillage que la connexion (parcours d'entree, 25/10/2026, §3 D) ;
-    // le retour vers la connexion reste visible a chaque etat.
+    // Meme habillage que la connexion ; le retour vers la connexion reste
+    // visible a chaque etat.
     return CoquilleEntree(
       onRetour: _revenir,
       formulaire: (bool bureau) => _envoye
@@ -521,7 +521,7 @@ class _Saisie extends StatelessWidget {
             pleineLargeur: !bureau,
           ),
         ),
-        // CAPTCHA-PLACE : la case se pose juste sous le bouton principal.
+        // La case se pose juste sous le bouton principal.
         ?controle,
         Ecart.vXxl,
         LienEntree(
@@ -619,7 +619,7 @@ class _Envoye extends StatelessWidget {
             pleineLargeur: !bureau,
           ),
         ),
-        // CAPTCHA-PLACE : la case se pose juste sous le bouton.
+        // La case se pose juste sous le bouton.
         ?controle,
         Ecart.vLg,
         LienEntree(

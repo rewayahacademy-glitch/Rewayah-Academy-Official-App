@@ -1,4 +1,4 @@
-// S09 : la coupure de la salle est connue meme quand le serveur n'a pas servi
+// La coupure de la salle est connue meme quand le serveur n'a pas servi
 // `coupure_a` (depassement regle par la direction, lu) ; sans lui, rien n'est
 // suppose.
 

@@ -355,7 +355,6 @@ void main() {
       // Historique : trois paiements, montants masques par defaut.
       expect(find.byType(MontantSensible), findsNWidgets(3));
       expect(find.textContaining('205'), findsNothing);
-      // R-FIN-11.
       expect(find.textContaining('Modifier'), findsNothing);
       expect(
         find.text(
@@ -365,7 +364,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Journal du profil (§48).
+      // Journal du profil.
       expect(
         find.text(t.comptable.beneficiaires.profil.journalTitre),
         findsOneWidget,

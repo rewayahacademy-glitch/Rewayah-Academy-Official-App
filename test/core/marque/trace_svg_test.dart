@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/marque/trace_svg.dart';
 
-/// Le lecteur de traces SVG du logo (LOGO-APP) : commandes, repetitions
-/// implicites, ecritures de nombres, refus des commandes inconnues.
+/// Le lecteur de traces SVG du logo : commandes, repetitions implicites,
+/// ecritures de nombres, refus des commandes inconnues.
 CommandeTrace _c(NatureCommande n, List<double> p) => CommandeTrace(n, p);
 
 void main() {

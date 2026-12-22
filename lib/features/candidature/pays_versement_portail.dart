@@ -39,7 +39,7 @@ import 'question_etape.dart' show motsClesDuPays, paysCourants;
 
 /// Vrai quand le candidat peut modifier son versement : candidature en cours,
 /// hors refus et retrait, avec des reponses deja envoyees, et dossier pas
-/// encore valide (la prequalification : directeur, 16/11/2026).
+/// encore valide.
 bool peutChangerPaysVersement(CandidatureDossier c) =>
     c.existe &&
     c.issue == IssueCandidature.enCours &&
@@ -114,8 +114,8 @@ class _LienPaysVersementState extends ConsumerState<LienPaysVersement> {
       context,
       titre: t.recrutement.portail.paysVersementTitre,
       panneauLateral: true,
-      // FLUIDITE-2 : la liste des pays se filtre a la frappe ; au telephone,
-      // la feuille garde sa hauteur.
+      // La liste des pays se filtre a la frappe ; au telephone, la feuille
+      // garde sa hauteur.
       hauteurPleine: true,
       constructeur: (BuildContext contexte) =>
           _ContenuVersement(saisie: saisie),
@@ -140,8 +140,6 @@ class _LienPaysVersementState extends ConsumerState<LienPaysVersement> {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     if (versementFerme(widget.candidature)) {
-      // Directeur, 16/11/2026 : les modifications s'arretent apres la
-      // validation du dossier ; une phrase et le renvoi vers la messagerie.
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,

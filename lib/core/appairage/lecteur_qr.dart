@@ -31,12 +31,11 @@ enum EtatCamera {
   erreur,
 }
 
-/// Le port `LecteurQr` (contrat K6, lot D) : la camera qui lit le QR code
-/// affiche par le tuteur.
+/// Le port `LecteurQr` : la camera qui lit le QR code affiche par le tuteur.
 ///
 /// Un lecteur par visite de l'ecran : il est cree a l'ouverture, arrete en
-/// arriere-plan, et [liberer] rend la camera a la sortie. Les lectures sont
-/// le texte BRUT du QR : c'est a l'ecran de le valider
+/// arriere-plan, et [liberer] rend la camera a la sortie. Les lectures sont le
+/// texte BRUT du QR : c'est a l'ecran de le valider
 /// (`FormatCodeAppairage.normaliser`), jamais de l'ouvrir.
 abstract interface class LecteurQr {
   /// Demande la camera (et donc l'autorisation, a la premiere fois).

@@ -14,14 +14,13 @@ import 'personnes_proposables.dart';
 import 'service_comptes.dart';
 import 'service_groupes.dart';
 
-/// Vrai, faux ou inconnu : un enseignant de ce genre peut-il prendre une
-/// classe de ce genre ? (D2, decide par delegation le 09/10.)
+/// Vrai, faux ou inconnu : un enseignant de ce genre peut-il prendre une classe
+/// de ce genre ?
 ///
-/// Classe d'hommes : un enseignant ; classe de femmes : une enseignante ;
-/// genre non determine : tous. Nul quand le genre de l'enseignant n'est pas
-/// connu ou que celui de la classe n'est pas encore choisi : cette fonction
-/// ne conclut rien. Un genre d'enseignant non renseigne se traite a part
-/// ([EnseignantClasse.genreInconnu], D3 revue le 21/10).
+/// Classe d'hommes : un enseignant ; classe de femmes : une enseignante ; genre
+/// non determine : tous. Nul quand le genre de l'enseignant n'est pas connu ou
+/// que celui de la classe n'est pas encore choisi : cette fonction ne conclut
+/// rien. Un genre d'enseignant non renseigne se traite a part.
 bool? genreCompatible(GenreClasse? classe, GenreEnseignant? enseignant) {
   if (classe == GenreClasse.indetermine || classe == GenreClasse.mixte) {
     return true;
@@ -36,9 +35,9 @@ bool? genreCompatible(GenreClasse? classe, GenreEnseignant? enseignant) {
 
 /// Deux creneaux designent la meme heure de la semaine.
 ///
-/// Le fuseau n'entre pas dans la comparaison : la source rend tous les
-/// creneaux d'un enseignant dans son fuseau, et le formulaire lit l'heure
-/// dans ce meme fuseau (limite ecrite dans `UX_REVIEW_CLASSE-FORM-1.md`).
+/// Le fuseau n'entre pas dans la comparaison : la source rend tous les creneaux
+/// d'un enseignant dans son fuseau, et le formulaire lit l'heure dans ce meme
+/// fuseau.
 bool memeHeure(Creneau a, Creneau b) => a.jour == b.jour && a.heure == b.heure;
 
 /// Un enseignant classe pour une classe a creer.
@@ -70,14 +69,12 @@ class EnseignantClasse {
   /// Vrai pour le seul enseignant mentionne « le plus adapte ».
   final bool plusAdapte;
 
-  /// Vrai quand la source dit le genre des enseignants mais pas le sien :
-  /// son genre n'est pas renseigne. Le serveur ne lui confie alors aucune
-  /// classe, quel que soit son public (decision du directeur sur CAND-Q15,
-  /// 21/10 : controle strict sauf les disponibilites ; D3 revue).
+  /// Vrai quand la source dit le genre des enseignants mais pas le sien : son
+  /// genre n'est pas renseigne. Le serveur ne lui confie alors aucune classe,
+  /// quel que soit son public.
   ///
-  /// Faux quand la source ne dit le genre de personne (repli sur les
-  /// comptes) : l'ecran ne sait pas, il ne conclut rien, et le serveur
-  /// tranche a l'envoi.
+  /// Faux quand la source ne dit le genre de personne (repli sur les comptes) :
+  /// l'ecran ne sait pas, il ne conclut rien, et le serveur tranche a l'envoi.
   final bool genreInconnu;
 
   /// Faux quand le choisir menerait a une classe que la regle refuse (genre
@@ -91,18 +88,17 @@ class EnseignantClasse {
 /// Ordre : les choisissables d'abord (genre compatible et renseigne, pas de
 /// collision), puis libres au creneau, puis inconnus, puis non libres ; a
 /// egalite, le moins charge (classes actives), puis le nom. Le premier
-/// choisissable **libre** est « le plus adapte » ; si aucun n'est libre, ou
-/// si les disponibilites ne sont pas rendues, personne ne l'est : la mention
-/// ne s'invente pas.
+/// choisissable **libre** est « le plus adapte » ; si aucun n'est libre, ou si
+/// les disponibilites ne sont pas rendues, personne ne l'est : la mention ne
+/// s'invente pas.
 ///
-/// Une classe a plusieurs seances par semaine (OFFRES-ADM-1 : les jours d'un
-/// regroupement de demandes) passe [creneaux] a la place de [creneau] : libre
-/// veut alors dire libre a **chacun** d'eux, et une seule collision suffit a
-/// rendre l'enseignant non choisissable.
+/// Une classe a plusieurs seances par semaine passe [creneaux] a la place de
+/// [creneau] : libre veut alors dire libre a **chacun** d'eux, et une seule
+/// collision suffit a rendre l'enseignant non choisissable.
 ///
 /// Un genre d'enseignant nul ne veut dire « non renseigne » que si la source
 /// dit le genre d'au moins un enseignant (meme lecture que l'ecran) : il est
-/// alors visible, non choisissable, avec sa raison (D3 revue le 21/10).
+/// alors visible, non choisissable, avec sa raison.
 List<EnseignantClasse> classerEnseignants(
   List<EnseignantPropose> enseignants, {
   GenreClasse? genre,
@@ -174,10 +170,10 @@ List<EnseignantClasse> classerEnseignants(
   return lignes;
 }
 
-/// Le repli tant que la source dediee est indisponible : les enseignants
-/// actifs de `comptes_admin()` (meme filtre que FORM-L2), avec leur charge
-/// et leurs creneaux pris lus dans les classes deja chargees. Ni genre ni
-/// disponibilites : ils restent nuls, rien n'est devine.
+/// Le repli tant que la source dediee est indisponible : les enseignants actifs
+/// de `comptes_admin()`, avec leur charge et leurs creneaux pris lus dans les
+/// classes deja chargees. Ni genre ni disponibilites : ils restent nuls, rien
+/// n'est devine.
 List<EnseignantPropose> enseignantsDepuisComptes(
   List<CompteAdmin> comptes,
   List<GroupeAdmin> groupes,

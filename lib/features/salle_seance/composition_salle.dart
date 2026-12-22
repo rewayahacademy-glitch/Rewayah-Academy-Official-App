@@ -1,13 +1,12 @@
-// TB-5 (UI-02, UI-03 ; plan V2 §6, §18.3, §19.4) : la composition de la
-// salle de l'enseignant, en logique pure.
+// La composition de la salle de l'enseignant, en logique pure.
 //
 // Participants a gauche, surface au centre, panneau pedagogique (Commandes,
 // Supports, Bibliotheque) a droite seulement s'il est ouvert. Les colonnes se
-// decident sur la largeur utile divisee par le facteur de texte
-// (UX_REVIEW_CL-4 n. 20) : en dessous du seuil, le panneau devient
-// temporaire (volet ou feuille par-dessus la surface), jamais une colonne
-// qui comprime le texte. Le focus local replie les deux cotes. Rien n'est
-// diffuse : ce sont des etats locaux d'interface (§18.1).
+// decident sur la largeur utile divisee par le facteur de texte (UX_REVIEW_CL-4
+// n. 20) : en dessous du seuil, le panneau devient temporaire (volet ou feuille
+// par-dessus la surface), jamais une colonne qui comprime le texte. Le focus
+// local replie les deux cotes. Rien n'est diffuse : ce sont des etats locaux
+// d'interface.
 
 import 'dart:math' as math;
 
@@ -105,8 +104,7 @@ class CompositionSalle {
   /// - [participantsReplies] : il a replie la colonne des Participants ;
   /// - [agrandi] : le focus local (Commandes > Focus) ;
   /// - [contexteOuvert] : le contexte deplie depuis la capsule, qui s'ouvre
-  ///   dans le panneau des Participants (TB-3), meme en focus (§18.3 : « un
-  ///   clic sur l'avatar ouvre le contexte sans ouvrir les outils ») ;
+  /// dans le panneau des Participants, meme en focus ;
   /// - [participantsDisponibles] : la salle de l'enseignant a des Participants.
   static CompositionSalle pour({
     required double largeur,
@@ -150,7 +148,7 @@ class CompositionSalle {
   }
 
   /// Un panneau temporaire recouvre la surface : le bouton « Eleves » et le
-  /// declencheur se retirent (le panneau les remplace, images CLV-07-08).
+  /// declencheur se retirent.
   bool get recouvre =>
       gauche == PlacePanneau.temporaire || droite == PlacePanneau.temporaire;
 

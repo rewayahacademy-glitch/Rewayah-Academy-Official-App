@@ -188,11 +188,9 @@ void main() {
   for (final Size vue in <Size>[const Size(320, 640), vueBureau]) {
     testWidgets('connexion : la porte du logo dans la scene de Praxis, '
         'la marque annoncee (${vue.width} px)', (WidgetTester tester) async {
-      // ENTREE-PRAXIS (directeur, 20/11/2026, maquette « Praxis vous
-      // accueille » confirmee) : la page d'entree n'a plus de logo horizontal
-      // en tete (decision du 25/10/2026, remplacee) ; le symbole du logo est
-      // la porte de la scene, d'ou sort Praxis. La marque reste annoncee par
-      // son nom, une fois.
+      // La page d'entree n'a plus de logo horizontal en tete ; le symbole du
+      // logo est la porte de la scene, d'ou sort Praxis. La marque reste
+      // annoncee par son nom, une fois.
       fixerVue(tester, vue);
       await tester.pumpWidget(
         hoteTheme(
@@ -225,9 +223,7 @@ void main() {
     });
   }
 
-  // C6-CHARGEMENT (directeur, 03/12/2026 ; DECISION-ANTI-GENERIQUE du
-  // 03/12/2026 : le logo reste a sa place sur les ecrans de chargement) : le
-  // demarrage montre Praxis devant la porte ET le logo vertical, au meme
+  // Le demarrage montre Praxis devant la porte ET le logo vertical, au meme
   // endroit que l'ouverture HTML ; Praxis ne le recouvre pas.
   for (final Size taille in const <Size>[
     Size(412, 915),
@@ -302,10 +298,9 @@ void main() {
           expect(pied.dx, closeTo(m.pied.dx, 1));
           expect(pied.dy, closeTo(m.pied.dy, 1));
           expect(scene.regie.th.largeurPraxis, closeTo(m.largeur, 1));
-          // ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « j'ai bien dit
-          // RIEN SUR LE LOGO ») : le logo seul en haut, Praxis dessous ; la
-          // boite de son dessin, lumiere, mains et pieds compris, 64 points
-          // au moins sous le logo ; ses mots restent sous le logo.
+          // Le logo seul en haut, Praxis dessous ; la boite de son dessin,
+          // lumiere, mains et pieds compris, 64 points au moins sous le logo ;
+          // ses mots restent sous le logo.
           expect(pied.dy, greaterThan(dessin.bottom));
           final Rect praxis = Rect.fromPoints(
             scene.regie.th.versEcran(const Offset(-14, -13)),
@@ -317,8 +312,8 @@ void main() {
           // Aucune etincelle ne monte vers le logo.
           scene.regie.th.etincelle();
           expect(scene.regie.th.etincelles, isEmpty);
-          // Rien ne va vers la porte invisible (16/12/2026) : ni la lumiere,
-          // ni les etincelles, ni les mots (Theatre.sansPorte).
+          // Rien ne va vers la porte invisible : ni la lumiere, ni les
+          // etincelles, ni les mots (Theatre.sansPorte).
           expect(scene.regie.th.sansPorte, isTrue);
           expect(scene.regie.th.eclairage.dir, const Offset(0, -1));
           expect(
@@ -366,7 +361,6 @@ void main() {
     );
   });
 
-  // Revue du 04/12/2026, trois defauts du passage de la page a Flutter.
   Future<void> monterDemarrage(
     WidgetTester tester, {
     double echelleTexte = 1,
@@ -419,10 +413,6 @@ void main() {
     4 + 12 + 1.5 * 16 * echelle * lignes + math.max(24, zone + 8),
   );
 
-  // Revue finale du 04/12/2026 : la reserve REELLE de la scene (celle vers
-  // laquelle elle va) est celle de la page, avec ou sans zone sure, texte a
-  // 100 % et a 200 % ; la phrase est a 24 ou 42 du bord ; le logo et Praxis
-  // a la place de mesuresOuverture pour cette reserve ; rien ne glisse.
   for (final double zone in const <double>[0, 34]) {
     for (final double echelle in const <double>[1, 2]) {
       for (final Size taille in const <Size>[Size(390, 844), Size(1280, 800)]) {
@@ -454,9 +444,8 @@ void main() {
           if (piedHaut == null) {
             expect(taille.height - titre.bottom, closeTo(bord, 0.5));
           } else {
-            // ECRAN-CHARGEMENT-1216 : le pied suit le logo (24 points, puis
-            // la place de la barre) dans le bloc centre, la phrase toujours
-            // hors de la zone sure.
+            // Le pied suit le logo (24 points, puis la place de la barre) dans
+            // le bloc centre, la phrase toujours hors de la zone sure.
             expect(
               titre.top,
               closeTo(piedHaut + PiedScenePraxis.placeBarre, 0.5),
@@ -498,10 +487,6 @@ void main() {
       final Rect titre = tester.getRect(
         find.byKey(const ValueKey<String>('scene-pleine-titre')),
       );
-      // Seconde reprise du pilote (04/12/2026) : a l'attente longue, la
-      // phrase, 16 points, puis « Recharger » dessous, comme l'ouverture
-      // HTML ; c'est le bas du bouton, l'element le plus bas du pied, qui est
-      // a 24 ou 42 du bord.
       final Rect bouton = tester.getRect(
         find.descendant(
           of: find.byType(PiedScenePraxis),
@@ -509,8 +494,7 @@ void main() {
         ),
       );
       expect(bouton.top - titre.bottom, closeTo(16, 0.5));
-      // ECRAN-CHARGEMENT-LOGO : le pied est dans le bloc centre, jamais
-      // dans la zone sure.
+      // Le pied est dans le bloc centre, jamais dans la zone sure.
       expect(
         360 - bouton.bottom,
         greaterThanOrEqualTo((zone == 0 ? 24 : 42) - 0.5),

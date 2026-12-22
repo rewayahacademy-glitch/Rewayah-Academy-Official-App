@@ -1,17 +1,8 @@
-// Captures R3 de GOROUTERSTATE-SUR : les ecrans dont la lecture de l'etat du
-// routeur passe maintenant par etatRouteurSur s'affichent comme avant, y
-// compris dans les deux formes qui gelaient (donnees de demonstration).
-//
-// - le Compte de l'enseignant, puis « Identite professionnelle » ouverte
-//   (page poussee par Navigator.push : la forme de CRASH-MON-ESPACE) ;
-// - la demonstration des Messages (lecture `?situation=` substituee), dans
-//   un onglet d'une coquille StatefulShellRoute ;
+// - le Compte de l'enseignant, puis « Identite professionnelle » ouverte ;
+// - la demonstration des Messages (lecture `?situation=` substituee), dans un
+// onglet d'une coquille StatefulShellRoute ;
 // - une feuille du bas ouverte au-dessus de cette demonstration, qui lit
-//   l'adresse de la page du dessous.
-// 390 et 1440, clair ; arabe pour chacune.
-//
-// CAPTURE_DIR=$PWD/docs/current/captures/E2E/GOROUTERSTATE-SUR \
-//   flutter test test/capture/gorouterstate_sur_capture_test.dart
+// l'adresse de la page du dessous. 390 et 1440, clair ; arabe pour chacune.
 
 import 'dart:async';
 

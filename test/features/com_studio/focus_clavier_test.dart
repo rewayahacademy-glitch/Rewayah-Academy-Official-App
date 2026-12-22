@@ -1,14 +1,13 @@
-// COM-STU-3 : Le Studio, Mode focus, au clavier et sans mouvement (spec
-// section 10.5, section 10.6, section 24, R-COM-09, R-COM-10).
+// Le Studio, Mode focus, au clavier et sans mouvement.
 //
 // - Echap quitte le Focus seulement sans dialogue prioritaire : un dialogue
-//   ouvert par-dessus recoit Echap et se ferme, le Focus reste.
+// ouvert par-dessus recoit Echap et se ferme, le Focus reste.
 // - Echap marche depuis le champ (texte garde) et quand aucun element de la
-//   page n'a le focus clavier ; hors Focus, il ne fait rien.
-// - Le focus clavier n'est jamais piege : aucune portee de focus n'est
-//   creee, la tabulation va du bandeau au champ et revient ; a l'entree il
-//   passe a « Quitter le focus », a la sortie il revient a « Mode focus »,
-//   sauf depuis le champ : le champ le garde, avec sa selection.
+// page n'a le focus clavier ; hors Focus, il ne fait rien.
+// - Le focus clavier n'est jamais piege : aucune portee de focus n'est creee,
+// la tabulation va du bandeau au champ et revient ; a l'entree il passe a «
+// Quitter le focus », a la sortie il revient a « Mode focus », sauf depuis le
+// champ : le champ le garde, avec sa selection.
 // - Avec la reduction de mouvement, la transition est directe.
 
 import 'dart:async';

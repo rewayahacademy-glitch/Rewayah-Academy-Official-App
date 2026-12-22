@@ -121,8 +121,8 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      // Configuration garde son selecteur sur ordinateur, voulu : le panneau
-      // ne porte pas la politique KYC (app_router.dart, NAV-SOUS-LIENS).
+      // Configuration garde son selecteur sur ordinateur, voulu : le panneau ne
+      // porte pas la politique KYC.
       if (domaine != AdminDomaine.configuration) {
         testWidgets('1440 : ${domaine.name} ${page.chemin} ne double pas le '
             'panneau', (WidgetTester tester) async {

@@ -87,7 +87,7 @@ Future<void> _poser(
   await tester.pump();
 }
 
-/// PHOTOS-A : la source unique connait une photo pour chacun.
+/// La source unique connait une photo pour chacun.
 class _AvecPhoto extends PhotosNeutres {
   const _AvecPhoto();
 
@@ -184,8 +184,8 @@ void main() {
       CarteGroupe(
         groupe: _groupe(
           // Fin prevue 16 h 30 + grace 15 min : 16 h 40 est encore dans la
-          // prolongation. A 16 h 45 (S08, directeur, 10/12/2026), la seance
-          // est terminee quoi que dise le statut : voir le test suivant.
+          // prolongation. A 16 h 45, la seance est terminee quoi que dise le
+          // statut : voir le test suivant.
           maintenant: DateTime.utc(2026, 9, 21, 16, 40),
           seanceOuverte: true,
         ),
@@ -255,7 +255,7 @@ void main() {
   testWidgets('une photo presente reutilise AvatarTile', (
     WidgetTester tester,
   ) async {
-    // PHOTOS-A : la photo vient de la source unique, par l'id.
+    // La photo vient de la source unique, par l'id.
     await _poser(
       tester,
       CarteGroupe(

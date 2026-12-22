@@ -47,7 +47,6 @@ final MonHorloge _sansFuseau = MonHorloge.lire(const <String, Object?>{
   'maintenant': '2026-11-12T12:00:00Z',
 });
 
-/// Profil a +02:00 qui passe a +01:00 le dimanche 25/10/2026 a 01:00 UTC.
 final MonHorloge _heureHiver = _horloge(const <String, Object?>{
   'fuseau': 'Europe/Paris',
   'decalage_secondes': 7200,
@@ -55,7 +54,6 @@ final MonHorloge _heureHiver = _horloge(const <String, Object?>{
   'decalage_apres': 3600,
 });
 
-/// Profil a +01:00 qui passe a +02:00 le dimanche 28/03/2027 a 01:00 UTC.
 final MonHorloge _heureEte = _horloge(const <String, Object?>{
   'fuseau': 'Europe/Paris',
   'decalage_secondes': 3600,

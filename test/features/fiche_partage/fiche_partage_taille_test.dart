@@ -118,7 +118,7 @@ double _echelleXY(Matrix4 m) {
 
 /// Verifie que chaque texte de la story est dessine a l'echelle 1 (a 0,001
 /// pres), hors du pied de page et du lien du billet, qui ont leur reduction
-/// locale justifiee (LOT 7 suite, 14/12).
+/// locale justifiee.
 void _echellesALUn(WidgetTester tester) {
   final RenderBox story = tester.renderObject<RenderBox>(
     find.byType(StoryFiche),

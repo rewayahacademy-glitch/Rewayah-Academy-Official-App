@@ -5,29 +5,25 @@ import '../theme/accent_profil.dart';
 import '../theme/app_palette.dart';
 import 'avatar_nom.dart';
 
-/// Le bandeau de couleur d'un profil, derriere son avatar
-/// (`ProfileIdentityAvatar`, guide Finance V4 §3 ; decision du directeur du
-/// 04/10/2026, K-62 ; maquette 11 « Foyer »).
+/// Le bandeau de couleur d'un profil, derriere son avatar.
 ///
 /// Ce que la maquette montre, fixe ici une fois pour toutes :
 ///
-/// - un **rectangle vertical** de la couleur [accent], centre sur le cercle,
-///   un peu moins large que lui ([largeurRelative]) ;
-/// - dans une carte, il part **du bord haut de la carte, colle a lui**
-///   ([remontee] = la marge interne de la carte, revue du directeur du
-///   04/10) et descend jusqu'a la moitie du cercle ([recouvrementRelatif]),
-///   le reste passant **derriere** le cercle ;
+/// - un **rectangle vertical** de la couleur [accent], centre sur le cercle, un
+/// peu moins large que lui ([largeurRelative]) ;
+/// - dans une carte, il part **du bord haut de la carte, colle a lui** et
+/// descend jusqu'a la moitie du cercle ([recouvrementRelatif]), le reste
+/// passant **derriere** le cercle ;
 /// - hors carte (galerie), il depasse au-dessus du cercle
-///   ([depassementRelatif]) ;
-/// - le cercle reste un cercle entier, jamais masque ni deforme ; le bandeau
-///   ne sort jamais de la carte.
+/// ([depassementRelatif]) ;
+/// - le cercle reste un cercle entier, jamais masque ni deforme ; le bandeau ne
+/// sort jamais de la carte.
 ///
-/// Sans [accent] (aucun choix, lecture en cours ou indisponible), le cercle
-/// est rendu seul, sans place reservee : jamais une couleur au hasard.
+/// Sans [accent] (aucun choix, lecture en cours ou indisponible), le cercle est
+/// rendu seul, sans place reservee : jamais une couleur au hasard.
 ///
-/// La couleur n'est **ni un statut, ni une classe, ni une alerte** (guide
-/// §3.2) : elle est decorative et toujours posee a cote du prenom, donc
-/// exclue de la semantique.
+/// La couleur n'est **ni un statut, ni une classe, ni une alerte** : elle est
+/// decorative et toujours posee a cote du prenom, donc exclue de la semantique.
 class BandeauProfil extends StatelessWidget {
   /// Habille [avatar], un cercle de [diametre], du bandeau [accent].
   const BandeauProfil({
@@ -117,7 +113,7 @@ class BandeauProfil extends StatelessWidget {
   }
 }
 
-/// La taille d'une identite de profil (guide §3.3).
+/// La taille d'une identite de profil.
 enum TailleIdentite {
   /// Carte de liste ou de bureau.
   carte,
@@ -136,9 +132,9 @@ enum TailleIdentite {
   };
 }
 
-/// L'identite d'un profil eleve (`ProfileIdentityRow`, guide §3.2) : le
-/// cercle et son bandeau, le prenom, puis une ligne « age · classe » dans cet
-/// ordre constant ; l'age seulement s'il est rendu (revue FI-1a E-13).
+/// L'identite d'un profil eleve : le cercle et son bandeau, le prenom, puis une
+/// ligne « age · classe » dans cet ordre constant ; l'age seulement s'il est
+/// rendu.
 ///
 /// Construit sur [AvatarNom] (seul couple avatar + nom de l'application),
 /// jamais recompose. Le lecteur d'ecran lit une phrase entiere : « Mariam,

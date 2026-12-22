@@ -1,9 +1,7 @@
-// MUSHAF-MODES : captures des modes « Lecture agrandie » et « Focus » avec la
-// mise en page de Medine : 1440 et 390, clair et sombre, a 100 % et au zoom
-// maximal, plus la variante sans la police (texte Tanzil simple, police arabe de
-// l'application). Page 293. Saute sans CAPTURE_DIR. Sortie de preuve :
-// docs/current/captures/MUSHAF-15L/modes/ (les `avant_*` sont ceux de
-// claude/mushaf-15l-captures).
+// Captures des modes « Lecture agrandie » et « Focus » avec la mise en page de
+// Medine : 1440 et 390, clair et sombre, a 100 % et au zoom maximal, plus la
+// variante sans la police (texte Tanzil simple, police arabe de l'application).
+// Page 293. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

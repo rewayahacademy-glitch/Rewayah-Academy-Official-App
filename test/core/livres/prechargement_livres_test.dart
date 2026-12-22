@@ -1,6 +1,6 @@
-// LIVRES-1 : le prechargement au bon moment. Jamais avant le premier ecran,
-// jamais pendant un appel video, jamais en economie de donnees ; hors ligne
-// ou en appel, relance plus tard.
+// Le prechargement au bon moment. Jamais avant le premier ecran, jamais pendant
+// un appel video, jamais en economie de donnees ; hors ligne ou en appel,
+// relance plus tard.
 
 import 'dart:async';
 

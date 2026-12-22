@@ -1,9 +1,4 @@
-// RECH-REC : captures de l'ecran de recherche reel contre les sept maquettes
-// IMG-RECH-01 a 07 (spec RECH-03 §11), avec les domaines D2 (RA exact) et D4
-// (encaissements, fils et canaux) sur les doubles de demonstration.
-//
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Sortie de preuve : docs/current/captures/RECH-REC/.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -1,38 +1,30 @@
-// Le fil contextuel des Messages metier (COM-M01, COM-W01 ; spec section 3,
-// R-COM-01, R-COM-13, R-COM-15).
+// Le fil contextuel des Messages metier.
 //
-// Il n'y a PAS de second fil : c'est `FilDiscussion` (CT-6), celui des
-// Echanges du controleur, avec l'emplacement d'en-tete pose par le socle
-// (COM-F) et les textes des communications (`textesFilCommunication`) :
-// « Envoye » seulement sur accuse du serveur, « Ce message n'a pas encore
-// ete confirme » et « Reessayer » sinon, le texte garde (R-COM-13). Le champ
-// reste au-dessus du clavier logiciel et la liste garde le dernier message
-// visible (R-COM-15).
+// Il n'y a PAS de second fil : c'est `FilDiscussion`, celui des Echanges du
+// controleur, avec l'emplacement d'en-tete pose par le socle et les textes des
+// communications (`textesFilCommunication`) : « Envoye » seulement sur accuse
+// du serveur, « Ce message n'a pas encore ete confirme » et « Reessayer »
+// sinon, le texte garde. Le champ reste au-dessus du clavier logiciel et la
+// liste garde le dernier message visible.
 //
-// Une piece jointe se montre dans la bulle par sa carte (`CartePieceJointe`,
-// COM-RC, R-11), et aussi dans le panneau de contexte (« Fichiers
-// partages »). Un vocal recu se lit dans la bulle, par le lecteur de COM-VOC
-// (`LecteurVocalRecu`, COM-FUS).
+// Une piece jointe se montre dans la bulle par sa carte, et aussi dans le
+// panneau de contexte (« Fichiers partages »).
 //
-// Le texte du champ est garde comme brouillon le temps de la session et
-// remis a la reouverture du fil (« Brouillon restaure ») : `FilDiscussion`
-// le porte seul, sous la cle du fil (COM-RC, R-22).
+// Le texte du champ est garde comme brouillon le temps de la session et remis a
+// la reouverture du fil (« Brouillon restaure ») : `FilDiscussion` le porte
+// seul, sous la cle du fil.
 //
-// Le composer vocal (COM-VOC) se pose sous le champ seulement si la page
-// donne [FilContextuel.onEnvoyerVocal] : elle ne le fait que si la capacite
-// `envoyerVocal` est ouverte (COM-BR-16), donc jamais en production tant que
-// le port des capacites est neutre. Aucun envoi automatique : seul
-// « Envoyer » du composer envoie, sous une cle par vocal (COM-BR-02).
+// Le composer vocal se pose sous le champ seulement si la page donne
+// [FilContextuel.onEnvoyerVocal] : elle ne le fait que si la capacite
+// `envoyerVocal` est ouverte, donc jamais en production tant que le port des
+// capacites est neutre. Aucun envoi automatique : seul « Envoyer » du composer
+// envoie, sous une cle par vocal.
 //
 // Un fil ou la personne ne peut pas ecrire se lit sans champ ni bouton : une
 // phrase dit la limite, aucun bouton grise. C'est le mode lecture seule de
-// `FilDiscussion` (memes bulles, meme etat vide), et le texte et la date
-// d'un message viennent de l'adaptateur unique du socle
-// (`lecture_fil_communication.dart`) : aucune copie avec le canal du Studio
-// (revue COM-R, R-07). Ecrire demande les deux
-// capacites de COM-BR-16 : `ecrireDansFil` du port neutre du socle
-// (`capacitesCommunicationProvider`, lu par la page et passe ici en
-// [FilContextuel.ecritureOuverte]) ET `ecrire` portee par CE fil rendu.
+// `FilDiscussion` (memes bulles, meme etat vide), et le texte et la date d'un
+// message viennent de l'adaptateur unique du socle
+// (`lecture_fil_communication.dart`) : aucune copie avec le canal du Studio.
 
 import 'dart:ui' show FlutterView;
 
@@ -94,59 +86,58 @@ class FilContextuel extends StatefulWidget {
   /// [avantId] (le plus ancien montre), ou `null` : le fil rendu est entier.
   final Future<PageMessagesFil> Function(String avantId)? onPlusAnciens;
 
-  /// IMAGES-MESSAGERIE : les adresses des images du fil, ou `null`.
+  /// Les adresses des images du fil, ou `null`.
   final SourceImagesFil? images;
 
-  /// IMAGES-MESSAGERIE : poser ou retirer son coeur (le fil lu en garde le
-  /// droit, meme en lecture seule), ou `null`.
+  /// Poser ou retirer son coeur (le fil lu en garde le droit, meme en lecture
+  /// seule), ou `null`.
   final Future<EtatCoeur> Function(String messageId, bool aime)? onAimer;
 
-  /// IMAGES-MESSAGERIE : envoyer un message avec son image, ou `null` : pas
-  /// d'icone (compte eleve de moins de 18 ans).
+  /// Envoyer un message avec son image, ou `null` : pas d'icone (compte eleve
+  /// de moins de 18 ans).
   final EnvoiImageFil? onEnvoyerImage;
 
-  /// IMAGES-CORRECTIF : abandonne le depot d'une bulle supprimee, ou `null`.
+  /// Abandonne le depot d'une bulle supprimee, ou `null`.
   final Future<void> Function(String imageId)? onAnnulerImage;
 
   /// Le fil ouvert.
   final FilMetier fil;
 
-  /// La capacite `ecrireDansFil` de la personne connectee (COM-BR-16), lue
-  /// par la page dans `capacitesCommunicationProvider` : fermee, le fil se
-  /// lit seulement, quelle que soit la capacite portee par le fil.
+  /// La capacite `ecrireDansFil` de la personne connectee, lue par la page dans
+  /// `capacitesCommunicationProvider` : fermee, le fil se lit seulement, quelle
+  /// que soit la capacite portee par le fil.
   final bool ecritureOuverte;
 
-  /// L'envoi d'un texte avec sa cle d'idempotence (COM-BR-02) : le futur se
-  /// termine sur l'accuse du serveur, et echoue sinon.
+  /// L'envoi d'un texte avec sa cle d'idempotence : le futur se termine sur
+  /// l'accuse du serveur, et echoue sinon.
   final Future<void> Function(String texte, String cleIdempotence) onEnvoyer;
 
-  /// L'envoi d'un vocal avec sa cle d'idempotence (COM-BR-03, COM-BR-02), ou
-  /// `null` : aucun composer vocal n'est rendu (capacite `envoyerVocal`
-  /// fermee, production).
+  /// L'envoi d'un vocal avec sa cle d'idempotence, ou `null` : aucun composer
+  /// vocal n'est rendu (capacite `envoyerVocal` fermee, production).
   final Future<void> Function(EnregistrementVocal vocal, String cleIdempotence)?
   onEnvoyerVocal;
 
-  /// Le retour de la page vers la liste des conversations, ou `null`. A
-  /// texte agrandi ou sur une vue basse, la tete de la page (et son disque
-  /// retour) defile avec les messages : ce retour se pose alors dans la
-  /// ligne compacte, fixe (COM-R-3, constat 8).
+  /// Le retour de la page vers la liste des conversations, ou `null`. A texte
+  /// agrandi ou sur une vue basse, la tete de la page (et son disque retour)
+  /// defile avec les messages : ce retour se pose alors dans la ligne compacte,
+  /// fixe.
   final VoidCallback? onRetour;
 
-  /// MESSAGERIE-PLEIN-ECRAN : le fil est une page a lui (telephone) : une
-  /// barre compacte (`BarreConversation`), les messages en ordre inverse, la
-  /// saisie fixe en bas. Faux : le fil a son en-tete dans une page a titre
-  /// (tablette et ordinateur, ou le fil vit a cote de la liste).
+  /// Le fil est une page a lui (telephone) : une barre compacte
+  /// (`BarreConversation`), les messages en ordre inverse, la saisie fixe en
+  /// bas. Faux : le fil a son en-tete dans une page a titre (tablette et
+  /// ordinateur, ou le fil vit a cote de la liste).
   final bool pleinEcran;
 
-  /// CONVERSATIONS-PARTOUT : le mot et l'icone du retour de la barre (voir
-  /// `BarreConversation`), et le lien « Ouvrir dans Messages » ; passes tels
-  /// quels a la barre, jamais recomposes par la page qui pose le fil.
+  /// Le mot et l'icone du retour de la barre (voir `BarreConversation`), et le
+  /// lien « Ouvrir dans Messages » ; passes tels quels a la barre, jamais
+  /// recomposes par la page qui pose le fil.
   final String? libelleRetour;
   final AppIcon? iconeRetour;
   final VoidCallback? onOuvrirMessages;
 
-  /// MESSAGERIE-COULEURS : la croix « Fermer la conversation » d'un volet, au
-  /// bord de fin de la barre (voir `BarreConversation.onFermer`).
+  /// La croix « Fermer la conversation » d'un volet, au bord de fin de la barre
+  /// (voir `BarreConversation.onFermer`).
   final VoidCallback? onFermer;
 
   /// Vrai : la barre ne se replie jamais quand on remonte vers les anciens
@@ -168,14 +159,12 @@ class FilContextuel extends StatefulWidget {
 
 class _FilContextuelState extends State<FilContextuel>
     with WidgetsBindingObserver {
-  /// Les cles d'idempotence, par identifiant local de bulle
-  /// (`FilDiscussion.onEnvoyerMessage`, COM-FUS) : chaque bulle a SA cle,
-  /// rejouee a son « Reessayer » ; le serveur ne compte pas deux fois le
-  /// meme message. Deux bulles au meme texte ont deux cles (R-COM-13).
-  /// PE-D1 : la cle est gardee apres l'accuse (la copie confirmee peut revenir
-  /// plus tard), et retrouvee par la cle que le serveur rend
-  /// ([_localParCleServeur]) : c'est elle, jamais le texte, qui rapproche la
-  /// bulle locale de son message.
+  /// Les cles d'idempotence, par identifiant local de bulle : chaque bulle a SA
+  /// cle, rejouee a son « Reessayer » ; le serveur ne compte pas deux fois le
+  /// meme message. Deux bulles au meme texte ont deux cles. PE-D1 : la cle est
+  /// gardee apres l'accuse (la copie confirmee peut revenir plus tard), et
+  /// retrouvee par la cle que le serveur rend ([_localParCleServeur]) : c'est
+  /// elle, jamais le texte, qui rapproche la bulle locale de son message.
   final Map<String, String> _cles = <String, String>{};
   final Map<String, String> _localParCleServeur = <String, String>{};
   int _compteur = 0;
@@ -211,22 +200,22 @@ class _FilContextuelState extends State<FilContextuel>
     if (mounted) setState(() {});
   }
 
-  /// Les cles des vocaux de ce fil, une par vocal (COM-BR-02).
+  /// Les cles des vocaux de ce fil, une par vocal.
   late final ClesVocales _clesVocales = ClesVocales(
     DestinationVocal.fil(widget.fil.id),
   );
 
-  /// Les vocaux confirmes depuis l'ouverture du fil (COM-FUS, revue) : la
-  /// page ne relit que la liste apres un envoi, le fil ouvert les montre donc
-  /// lui-meme, apres les messages connus.
+  /// Les vocaux confirmes depuis l'ouverture du fil : la page ne relit que la
+  /// liste apres un envoi, le fil ouvert les montre donc lui-meme, apres les
+  /// messages connus.
   final List<VocalConfirme> _vocauxConfirmes = <VocalConfirme>[];
 
   /// La hauteur du clavier logiciel au dernier releve, en points logiques.
   double _clavier = 0;
 
-  /// La liste des messages du fil, donnee a `FilDiscussion` (R-COM-15 :
-  /// la lecture suit le clavier). Elle porte aussi l'en-tete du fil et,
-  /// a texte agrandi, la tete de la page (R-02) : c'est la meme position.
+  /// La liste des messages du fil, donnee a `FilDiscussion`. Elle porte aussi
+  /// l'en-tete du fil et, a texte agrandi, la tete de la page (R-02) : c'est la
+  /// meme position.
   final ScrollController _defilement = ScrollController();
 
   /// La barre compacte est repliee : le fil remonte vers les anciens messages.
@@ -288,9 +277,6 @@ class _FilContextuelState extends State<FilContextuel>
     return vue.viewInsets.bottom / vue.devicePixelRatio;
   }
 
-  /// R-COM-15 : quand le clavier logiciel s'ouvre, la zone des messages
-  /// raccourcit par le bas ; la lecture glisse d'autant pour que le dernier
-  /// message reste au-dessus du champ, au lieu de passer sous le clavier.
   /// Quand il se ferme, elle revient.
   @override
   void didChangeMetrics() {
@@ -316,8 +302,8 @@ class _FilContextuelState extends State<FilContextuel>
   Future<void> _envoyer(String idLocal, String texte) =>
       widget.onEnvoyer(texte, _cleDe(idLocal));
 
-  /// IMAGES-MESSAGERIE : envoie le message [texte] avec [image], sous la cle
-  /// de sa bulle (rejouee au « Reessayer »).
+  /// Envoie le message [texte] avec [image], sous la cle de sa bulle (rejouee
+  /// au « Reessayer »).
   Future<void> _envoyerImage(
     String idLocal,
     String texte,
@@ -341,14 +327,13 @@ class _FilContextuelState extends State<FilContextuel>
     setState(() => _vocauxConfirmes.add((cle: cle, duree: vocal.duree)));
   }
 
-  /// BULLES-MESSAGERIE : le nom de l'auteur ne se lit que dans une
-  /// conversation de groupe (plus de deux participants) ; a deux, l'autre est
-  /// deja nomme dans la barre.
+  /// Le nom de l'auteur ne se lit que dans une conversation de groupe (plus de
+  /// deux participants) ; a deux, l'autre est deja nomme dans la barre.
   bool get _estGroupe => widget.fil.participants.length > 2;
 
-  /// BULLES-MESSAGERIE : sur tablette et ordinateur, la liste est a cote du
-  /// fil ; la tete de la page reste au-dessus des deux colonnes. Au telephone
-  /// (texte agrandi), le fil la prend avec ses messages.
+  /// Sur tablette et ordinateur, la liste est a cote du fil ; la tete de la
+  /// page reste au-dessus des deux colonnes. Au telephone (texte agrandi), le
+  /// fil la prend avec ses messages.
   bool get _prendTete => AppGabarit.de(context) == Gabarit.mobile;
 
   /// Le fil plein ecran : la barre compacte, puis le fil (messages, saisie).
@@ -424,9 +409,9 @@ class _FilContextuelState extends State<FilContextuel>
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: EnteteFilContexte.duFil(fil),
     );
-    // N-1 (COM-RC tour 4) : quand l'en-tete defile (texte agrandi, vue
-    // basse), la ligne compacte (noms, objets, et (i)) reste fixe ; le
-    // badge d'attention defile avec les messages.
+    // N-1 : quand l'en-tete defile (texte agrandi, vue basse), la ligne
+    // compacte (noms, objets, et (i)) reste fixe ; le badge d'attention defile
+    // avec les messages.
     final Widget compacte = EnteteFilContexte.duFil(fil, compacte: true);
     final Widget? suite = EnteteFilContexte.badgeDuFil(fil);
     final List<MessageFil> connus = <MessageFil>[
@@ -434,16 +419,15 @@ class _FilContextuelState extends State<FilContextuel>
         messageFilDe(
           m,
           idLocal: _localParCleServeur[m.cleIdempotence],
-          // #Ra_staff (directeur, 14/11/2026) : les liens https d'un message
-          // de l'equipe s'ouvrent ; ceux des autres restent du texte. Praxis,
-          // compte officiel de l'academie, en fait partie (ANNONCE-LIENS,
-          // 21/11/2026 : il donne le lien du guide de l'enseignant).
+          // #Ra_staff : les liens https d'un message de l'equipe s'ouvrent ;
+          // ceux des autres restent du texte. Praxis, compte officiel de
+          // l'academie, en fait partie.
           complement: complementAvecLiens(
             pieces: piecesDuMessage(m.piecesJointes),
             equipe: m.auteur.equipe || m.auteur.officiel,
             texte: m.texte,
           ),
-          // MESSAGERIE-LU : envoye (une coche, pale) ou lu (deux coches).
+          // Envoye (une coche, pale) ou lu (deux coches).
           suiviLecture: true,
           luParAutresLe: fil.luParAutresLe,
         ),

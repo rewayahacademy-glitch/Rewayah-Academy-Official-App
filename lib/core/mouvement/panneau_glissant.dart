@@ -1,15 +1,15 @@
-// TRANSITIONS-SALLE (directeur, 11/11/2026) : les panneaux et les feuilles
-// de la salle s'ouvrent dans le langage du reste de l'application.
+// Les panneaux et les feuilles de la salle s'ouvrent dans le langage du reste
+// de l'application.
 //
 // - Ce qui se deplace suit un ressort sans rebond
-//   ([AppMouvement.ressortDeplacement]) ; le contenu, lui, apparait en fondu
-//   ([AppMouvement.courbeFondu]).
+// ([AppMouvement.ressortDeplacement]) ; le contenu, lui, apparait en fondu
+// ([AppMouvement.courbeFondu]).
 // - La sortie est plus rapide que l'entree (les deux tiers).
 // - Interruptible : un nouveau geste reprend le mouvement la ou il est.
 // - Rien ne se joue au montage d'un panneau deja ouvert (arrivee, retour,
-//   reconnexion) : seul un changement voulu s'anime.
+// reconnexion) : seul un changement voulu s'anime.
 // - « Reduire les animations » : le panneau est la, ou n'est pas, sans
-//   mouvement.
+// mouvement.
 
 import 'package:flutter/widgets.dart';
 

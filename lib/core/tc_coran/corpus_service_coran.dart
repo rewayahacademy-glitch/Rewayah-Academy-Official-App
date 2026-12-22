@@ -61,7 +61,7 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
     try {
       lue = await _service.page(numeroPage);
     } on EchecLivre catch (erreur) {
-      // CHARGEMENT-CODE-1 : la cause suit l'echec jusqu'a l'ecran.
+      // La cause suit l'echec jusqu'a l'ecran.
       throw EchecCorpusCoran(
         'page $numeroPage illisible : ${erreur.raison}',
         cause: erreur.motif,
@@ -98,10 +98,8 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
 
   @override
   Future<int?> pageDeDebutDeJuz(int juz) async {
-    // `ServiceCoran.debutDeJuz` lit `public.juz` (sourate_depart, verset_depart,
-    // migration 0007, remplie par 0013) depuis la demande §4 de
-    // TC_CONTRACT_REQUEST_C.md, entérinée le 21/09 par Agent Z. Un juz hors
-    // bornes n'a simplement aucune ligne : `null` traverse naturellement.
+    // Un juz hors bornes n'a simplement aucune ligne : `null` traverse
+    // naturellement.
     final ({int sourate, int verset})? debut = await _service.debutDeJuz(juz);
     if (debut == null) {
       return null;
@@ -201,9 +199,7 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
     }
 
     // Reste le nom d'une sourate. Au dela, il faudrait interroger l'index
-    // texte. Il existe en base (mesure le 21/09/2026 : `pg_trgm` 1.6 dans le
-    // schema `extensions`, colonne generee `verset.texte_recherche`, index
-    // `verset_recherche_idx`), mais rien ici ne l'interroge : aucune RPC,
+    // texte. Il existe en base, mais rien ici ne l'interroge : aucune RPC,
     // aucun appel Dart. L'ecran le dit, il ne rend pas une liste vide muette.
     final String cle = normaliser(propre);
     if (cle.isEmpty) {

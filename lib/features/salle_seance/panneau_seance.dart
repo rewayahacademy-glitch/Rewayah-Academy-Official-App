@@ -1,12 +1,12 @@
 // Le panneau ouvert a cote du support (enseignant) : Eleves ou Supports.
 //
-// Trois formes (plan de code T5, I-8 ; TB-5 : `CompositionSalle` choisit) :
+// Trois formes :
 // - colonne a cote du support, jamais par-dessus (Participants a gauche,
-//   panneau pedagogique a droite) ;
+// panneau pedagogique a droite) ;
 // - volet par-dessus le support quand la colonne ne tient pas, avec la croix ;
-// - telephone : feuille du bas (grammaire d'`AppBottomSheet` : poignee,
-//   arrondi de feuille, filet et ombre de niveau 3) avec la croix, le haut du
-//   support restant visible au-dessus.
+// - telephone : feuille du bas (grammaire d'`AppBottomSheet` : poignee, arrondi
+// de feuille, filet et ombre de niveau 3) avec la croix, le haut du support
+// restant visible au-dessus.
 
 import 'dart:math' as math;
 
@@ -25,11 +25,10 @@ import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/pressable.dart';
 
-/// La largeur du volet en web etroit (image CLV-07 : ≈ 313 a 640 de large).
+/// La largeur du volet en web etroit.
 const double largeurPanneauSeance = AppSpacing.respiration * 5;
 
-/// La largeur de la colonne en desktop (image CLV-07 : ≈ 328 a 1440 de large,
-/// le support gardant son titre sur deux lignes).
+/// La largeur de la colonne en desktop.
 const double largeurColonneSeance = AppSpacing.respiration * 5 + AppSpacing.sm;
 
 /// La hauteur de support laissee visible au-dessus de la feuille du
@@ -89,13 +88,13 @@ class PanneauSeance extends StatefulWidget {
   final String titre;
   final VoidCallback? onFermer;
 
-  /// TB-4 (plan V2 §20) : le mot visible de la fermeture (« Reduire ») a la
-  /// place de la croix, et son nom lu ([semantiqueFermer], « Reduire les
-  /// commandes »), qui contient le mot visible (W-253). `null` : la croix.
+  /// Le mot visible de la fermeture (« Reduire ») a la place de la croix, et
+  /// son nom lu ([semantiqueFermer], « Reduire les commandes »), qui contient
+  /// le mot visible (W-253). `null` : la croix.
   final String? libelleFermer;
   final String? semantiqueFermer;
 
-  /// La zone qu'on tire vers le bas pour fermer la feuille (FIN-05).
+  /// La zone qu'on tire vers le bas pour fermer la feuille.
   static const Key cleTirage = ValueKey<String>('panneau-seance-tirage');
 
   /// La vitesse minimale (points par seconde) d'un tirage qui ferme.
@@ -104,8 +103,8 @@ class PanneauSeance extends StatefulWidget {
   /// La cle de « Reduire » quand [libelleFermer] remplace la croix.
   static const Key cleReduire = ValueKey<String>('panneau-seance-reduire');
 
-  /// TB-5 : la « Reduire » de la colonne des Participants, distincte de
-  /// celle des Commandes (les deux colonnes coexistent sur bureau).
+  /// La « Reduire » de la colonne des Participants, distincte de celle des
+  /// Commandes (les deux colonnes coexistent sur bureau).
   static const Key cleReduireParticipants = ValueKey<String>(
     'panneau-participants-reduire',
   );
@@ -113,17 +112,14 @@ class PanneauSeance extends StatefulWidget {
   /// La cle de « Reduire » de ce panneau.
   final Key cleFermer;
 
-  /// Image CLV-07 desktop : un menu « … » (Fermer le panneau) a la place de
-  /// la croix. Colonne seulement.
+  /// Colonne seulement.
   final bool enMenu;
 
-  /// Image CLV-07 desktop : la colonne s'arrete apres la liste au lieu de
-  /// descendre jusqu'en bas. L'[enfant] doit alors se mesurer (liste
-  /// `shrinkWrap`). Colonne seulement.
+  /// L'[enfant] doit alors se mesurer (liste `shrinkWrap`). Colonne seulement.
   final bool ajusteAuContenu;
 
-  /// Fiche 1 (pilote C8) : la feuille du telephone posee au-dessus de la
-  /// pilule, sans ombre portee (elle faisait une bande grise dessous).
+  /// Fiche 1 : la feuille du telephone posee au-dessus de la pilule, sans ombre
+  /// portee (elle faisait une bande grise dessous).
   final bool sansOmbre;
 
   /// Le contenu, deja defilant (une liste) ou court.
@@ -252,10 +248,10 @@ class _PanneauSeanceState extends State<PanneauSeance> {
                     ? AppElevation.niveau3(palette.ombre)
                     : AppElevation.niveau1(palette.ombre),
               );
-    // Revue TB-R M4 (plan V2 §18.3, WCAG 2.4.3) : le panneau est une region
-    // du parcours au clavier. Tab en parcourt toutes les commandes, dans
-    // l'ordre du contenu (celui de la lecture, miroite en arabe), avant
-    // d'en sortir ; le second tour suit le premier.
+    // Revue TB-R M4 : le panneau est une region du parcours au clavier. Tab en
+    // parcourt toutes les commandes, dans l'ordre du contenu (celui de la
+    // lecture, miroite en arabe), avant d'en sortir ; le second tour suit le
+    // premier.
     final Widget cadre = FocusTraversalGroup(
       policy: WidgetOrderTraversalPolicy(),
       child: Semantics(
@@ -279,9 +275,8 @@ class _PanneauSeanceState extends State<PanneauSeance> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: ajuste ? MainAxisSize.min : MainAxisSize.max,
                 children: <Widget>[
-                  // FIN-05 (FINITIONS-COQUILLE, 12/12/2026) : la feuille se
-                  // ferme en la tirant vers le bas par sa poignee et son
-                  // titre (le contenu garde son propre defilement).
+                  // La feuille se ferme en la tirant vers le bas par sa poignee
+                  // et son titre (le contenu garde son propre defilement).
                   GestureDetector(
                     key: PanneauSeance.cleTirage,
                     behavior: HitTestBehavior.translucent,
@@ -333,10 +328,10 @@ class _PanneauSeanceState extends State<PanneauSeance> {
                     Flexible(child: suivi)
                   else
                     Expanded(child: suivi),
-                  // Web etroit : le chevron de bas de volet (image CLV-07-08-10),
-                  // seulement s'il reste du contenu sous le bord (revue TB-R
-                  // m4, TB_RAPPORT n. 21). Les Commandes posent le leur sur
-                  // leur fondu ([DefilementAFondu]), sans prendre de place.
+                  // Web etroit : le chevron de bas de volet, seulement s'il
+                  // reste du contenu sous le bord (revue TB-R m4, TB_RAPPORT n.
+                  // 21). Les Commandes posent le leur sur leur fondu
+                  // ([DefilementAFondu]), sans prendre de place.
                   if (forme == FormePanneau.volet && _suite)
                     ExcludeSemantics(
                       key: PanneauSeance.cleSuite,
@@ -479,10 +474,9 @@ class _EnTete extends StatelessWidget {
         semantique: semantiqueFermer ?? mot,
         onPress: fermer,
       );
-      // TB-10 (COUPE-MOTS-1) : quand le mot le plus long du titre ne tient
-      // plus a cote de « Reduire » (Mode Accessibilite, 320 a 200 %), le
-      // titre prend toute la ligne et « Reduire » passe dessous, au bord de
-      // fin : jamais « Comman / des ».
+      // Quand le mot le plus long du titre ne tient plus a cote de « Reduire »
+      // (Mode Accessibilite, 320 a 200 %), le titre prend toute la ligne et «
+      // Reduire » passe dessous, au bord de fin : jamais « Comman / des ».
       return Padding(
         padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
         child: LayoutBuilder(
@@ -543,9 +537,8 @@ class _Titre extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     header: true,
-    // TB-3 : jamais de points de suspension (« Informations de la sea... »,
-    // COUPE-MOTS-1) ; le titre passe a la ligne entre les mots, un mot trop
-    // long se reduit juste assez pour tenir.
+    // Jamais de points de suspension ; le titre passe a la ligne entre les
+    // mots, un mot trop long se reduit juste assez pour tenir.
     child: TexteSansCoupure(
       titre,
       style: AppPalette.of(context).inkStrong
@@ -554,8 +547,8 @@ class _Titre extends StatelessWidget {
   );
 }
 
-/// Le menu « … » de la colonne desktop (image CLV-07) : une seule entree,
-/// « Fermer le panneau ».
+/// Le menu « … » de la colonne desktop : une seule entree, « Fermer le panneau
+/// ».
 class _MenuPanneau extends StatelessWidget {
   const _MenuPanneau({required this.titre, required this.onFermer});
 

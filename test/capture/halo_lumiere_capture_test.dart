@@ -1,9 +1,4 @@
-// Captures du lot HALO 2a-bis (pilote, 11/11/2026) : la lumiere « a
-// preparer » autour d'un rectangle arrondi (une carte), en mouvement puis en
-// lueur fixe, clair et sombre ; et l'arbitre de l'ecran : le cercle Compte
-// en urgence tourne, la carte orange de la page reste en lueur fixe.
-//
-// Donnees de test seulement. Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Donnees de test seulement. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

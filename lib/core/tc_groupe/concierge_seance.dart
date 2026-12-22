@@ -1,12 +1,11 @@
-// B2.2 bis (b), « le concierge » (plan de nuit du pilote, 24/10/2026) :
-// `seance_a_rejoindre(classe)` rend la seance de l'emploi du temps qu'on peut
-// rejoindre maintenant, et la cree sans doublon si elle manque (Classe creee
-// pendant le cours du jour, horizon de materialisation epuise). Migration
-// `20261025010000_seances_concierge.sql`.
+// B2.2 bis (b), « le concierge » : `seance_a_rejoindre(classe)` rend la seance
+// de l'emploi du temps qu'on peut rejoindre maintenant, et la cree sans doublon
+// si elle manque (Classe creee pendant le cours du jour, horizon de
+// materialisation epuise). Migration `20261025010000_seances_concierge.sql`.
 //
-// « Rejoindre » ne l'appelle que lorsque la seance n'est pas lisible alors
-// que la fenetre d'entree est ouverte ; une seance deja connue entre comme
-// avant, sans appel.
+// « Rejoindre » ne l'appelle que lorsque la seance n'est pas lisible alors que
+// la fenetre d'entree est ouverte ; une seance deja connue entre comme avant,
+// sans appel.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

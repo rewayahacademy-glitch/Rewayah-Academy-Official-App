@@ -1,20 +1,19 @@
-// ABSENCE-PERIODE (11/12/2026) : l'absence annoncee avec une date de depart et
-// une date de retour (guide de l'enseignant, partie 6, ligne A3), sur ports
-// fictifs.
+// L'absence annoncee avec une date de depart et une date de retour (guide de
+// l'enseignant, partie 6, ligne A3), sur ports fictifs.
 //
 // Ce que le test prouve :
 // - la lecture du serveur (periodes, regle, non-retours) ; une ligne illisible
-//   est ecartee ; chaque refus est traduit, jamais le texte SQL ;
+// est ecartee ; chaque refus est traduit, jamais le texte SQL ;
 // - « Mes absences » : la regle du guide, le formulaire (deux dates au
-//   calendrier), « Annoncer mon absence » envoie les deux jours, la liste se
-//   relit ; sans dates, la page le dit ; un refus est dit en mots ; un seul
-//   bouton plein ; une lecture en echec dit « Reessayer » ;
+// calendrier), « Annoncer mon absence » envoie les deux jours, la liste se
+// relit ; sans dates, la page le dit ; un refus est dit en mots ; un seul
+// bouton plein ; une lecture en echec dit « Reessayer » ;
 // - la feuille d'une absence a venir : « Avancer mon retour » envoie la
-//   nouvelle date, « Annuler cette absence » annule ;
+// nouvelle date, « Annuler cette absence » annule ;
 // - la direction : la section « Absences annoncées », la Classe a confier ;
-//   rien sans absence ;
+// rien sans absence ;
 // - les notifications de la direction : annonce, retour avance, annulation,
-//   non-retour (la meme alerte que A2, motif « non_retour »).
+// non-retour (la meme alerte que A2, motif « non_retour »).
 //
 // Ce qu'il ne prouve pas : le serveur (scenario
 // supabase/tests/scenarios_absence_periode.sql), un telephone, la production.
@@ -504,8 +503,8 @@ void main() {
   });
 
   group('Captures ABSENCE-PERIODE', skip: sautSansCapture, () {
-    // COHERENCE-VISUELLE (11/12/2026) : les vraies polices ; sans elles, le
-    // texte etait rendu en blocs pleins (police de test).
+    // Les vraies polices ; sans elles, le texte etait rendu en blocs pleins
+    // (police de test).
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
     for (final AppLocale langue in <AppLocale>[

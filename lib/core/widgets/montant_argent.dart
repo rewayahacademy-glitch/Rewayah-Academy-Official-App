@@ -18,13 +18,13 @@ enum TailleMontant {
   grand,
 }
 
-/// Un montant d'argent (`MoneyAmount`, guide Finance V4 §7 et §11.3 ; FI-3a).
+/// Un montant d'argent.
 ///
 /// - chiffres tabulaires : une colonne de montants reste calme ;
 /// - la devise toujours dite, jamais collee au nombre (« 50 $ ») ;
 /// - le signe explicite sur demande (« +5 $ », « −5 $ ») ;
-/// - jamais la couleur seule : un montant attenue reste lisible par son
-///   texte, et un debit se lit par son signe, pas par une teinte.
+/// - jamais la couleur seule : un montant attenue reste lisible par son texte,
+/// et un debit se lit par son signe, pas par une teinte.
 ///
 /// La mise en mots vient de [formaterMontant], seul formateur du depot ; ce
 /// widget ne calcule rien (FI6).
@@ -67,10 +67,10 @@ class MontantArgent extends StatelessWidget {
         AppTypography.tabulaire(base),
       ),
     );
-    // Un montant ne se coupe jamais dans le nombre (revue FI-3-R m1) : le
-    // grand chiffre d'un resume, trop large pour la ligne (320 px, texte
-    // 200 %), se reduit d'un seul tenant au lieu de passer a la ligne dans
-    // « 234,56 ». Les autres tailles tiennent sur la ligne des 320 px.
+    // Un montant ne se coupe jamais dans le nombre : le grand chiffre d'un
+    // resume, trop large pour la ligne (320 px, texte 200 %), se reduit d'un
+    // seul tenant au lieu de passer a la ligne dans « 234,56 ». Les autres
+    // tailles tiennent sur la ligne des 320 px.
     if (taille != TailleMontant.grand) return texte;
     return FittedBox(
       fit: BoxFit.scaleDown,

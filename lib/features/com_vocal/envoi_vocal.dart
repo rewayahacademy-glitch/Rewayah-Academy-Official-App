@@ -1,23 +1,21 @@
 // L'envoi d'un message vocal dans un fil des Messages metier ou un canal du
-// Studio (COM-FUS ; spec Communications V1, section 11 ; contrat serveur
-// COM-BR-03 pour le transport, COM-BR-16 pour la capacite, COM-BR-02 pour
-// l'idempotence).
+// Studio.
 //
 // Le composer vocal (`ComposerVocal`) ne sait pas OU part le vocal : l'ecran
 // qui le pose (fil contextuel, canal) donne la destination et passe par ce
 // port. Regles :
 //
 // - **capacite d'abord** : le composer n'est rendu que si
-//   `CapaciteCommunication.envoyerVocal` est ouverte
-//   ([vocalOuvert]). En production, le port des capacites est
-//   neutre : elle est fermee, et AUCUN composer vocal n'est rendu ;
+// `CapaciteCommunication.envoyerVocal` est ouverte ([vocalOuvert]). En
+// production, le port des capacites est neutre : elle est fermee, et AUCUN
+// composer vocal n'est rendu ;
 // - **port neutre** : en production, [EnvoiVocalIndisponible] leve
-//   `CapaciteIndisponible('COM-BR-03')`, jamais un faux accuse ;
+// `CapaciteIndisponible`, jamais un faux accuse ;
 // - **jamais d'envoi automatique** : seul « Envoyer » du composer appelle
-//   l'envoi ([ClesVocales.envoyer], puis [PortEnvoiVocal.envoyer]) ;
+// l'envoi ([ClesVocales.envoyer], puis [PortEnvoiVocal.envoyer]) ;
 // - **idempotence** : une cle par vocal, gardee d'un essai a l'autre du MEME
-//   vocal ([ClesVocales]) : le serveur ne compte pas deux fois un vocal
-//   renvoye apres un accuse perdu.
+// vocal ([ClesVocales]) : le serveur ne compte pas deux fois un vocal renvoye
+// apres un accuse perdu.
 //
 // La demonstration (sous `environnementAutoriseDemo` seulement) surcharge le
 // port et la capacite ; jamais `main.dart`.
@@ -32,10 +30,10 @@ import 'port_enregistreur_vocal.dart';
 
 /// Ou part un message vocal.
 enum NatureDestinationVocal {
-  /// Un fil des Messages metier (COM-BR-01).
+  /// Un fil des Messages metier.
   filMessages,
 
-  /// Un canal du Studio (COM-BR-08).
+  /// Un canal du Studio.
   canalStudio,
 }
 
@@ -80,7 +78,7 @@ abstract interface class PortEnvoiVocal {
   });
 }
 
-/// L'envoi tant qu'aucun contrat serveur n'existe (COM-BR-03) : il leve
+/// L'envoi tant qu'aucun contrat serveur n'existe : il leve
 /// [CapaciteIndisponible], jamais un faux accuse.
 class EnvoiVocalIndisponible implements PortEnvoiVocal {
   /// Cree l'implementation.
@@ -98,10 +96,9 @@ class EnvoiVocalIndisponible implements PortEnvoiVocal {
 final Provider<PortEnvoiVocal> portEnvoiVocalProvider =
     Provider<PortEnvoiVocal>((Ref ref) => const EnvoiVocalIndisponible());
 
-/// Vrai si la personne connectee peut enregistrer et envoyer un vocal
-/// (`CapaciteCommunication.envoyerVocal`, COM-BR-16), lu dans la source
-/// unique des capacites. Faux tant que la capacite n'est pas lue, en echec,
-/// ou fermee (production).
+/// Vrai si la personne connectee peut enregistrer et envoyer un vocal, lu dans
+/// la source unique des capacites. Faux tant que la capacite n'est pas lue, en
+/// echec, ou fermee (production).
 bool vocalOuvert(WidgetRef ref) =>
     ref
         .watch(capacitesCommunicationProvider)
@@ -109,8 +106,8 @@ bool vocalOuvert(WidgetRef ref) =>
         ?.peut(CapaciteCommunication.envoyerVocal) ??
     false;
 
-/// Les cles d'idempotence des vocaux d'une destination : une cle par vocal,
-/// la meme a chaque essai de ce vocal (COM-BR-02).
+/// Les cles d'idempotence des vocaux d'une destination : une cle par vocal, la
+/// meme a chaque essai de ce vocal.
 class ClesVocales {
   /// Cree la reserve de cles de [destination].
   ClesVocales(this.destination);
@@ -153,11 +150,11 @@ class ClesVocales {
 /// adresse).
 typedef VocalConfirme = ({String cle, Duration duree});
 
-/// La bulle d'un vocal confirme (COM-FUS, revue) : le fil ouvert montre le
-/// vocal envoye sans attendre sa relecture. Tant que le serveur n'a pas rendu
-/// le message (COM-BR-03), la bulle n'a pas de lecteur : elle dit le vocal
-/// par sa duree ([ligneVocal], « Message vocal de 0:06 ») et son etat
-/// [envoye] (« Envoye »), annonce comme toute bulle arrivee.
+/// La bulle d'un vocal confirme : le fil ouvert montre le vocal envoye sans
+/// attendre sa relecture. Tant que le serveur n'a pas rendu le message, la
+/// bulle n'a pas de lecteur : elle dit le vocal par sa duree ([ligneVocal], «
+/// Message vocal de 0:06 ») et son etat [envoye] (« Envoye »), annonce comme
+/// toute bulle arrivee.
 MessageFil bulleVocalConfirme(
   VocalConfirme vocal, {
   required String auteurSoi,

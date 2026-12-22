@@ -1,10 +1,8 @@
-// H7 (17/12/2026, directeur : « des lignes qui traversent l'ecran [...] très
-// fines, comme s'il y avait un contenu en dessous qui se bat avec la premiere
-// couche ») : le filet d'une carte a lignes reparaissait en trait fin sous une
-// ligne a fond plein, a chaque position du defilement ou la ligne ne tombait
-// pas juste sur un pixel (rapport de pixels 2,625 ou 2,75). [FondDeLigne]
-// couvre le pixel partage ; ce test le mesure sur l'image rendue, et verifie
-// que rien ne change a l'arret quand la ligne tombe juste.
+// Le filet d'une carte a lignes reparaissait en trait fin sous une ligne a fond
+// plein, a chaque position du defilement ou la ligne ne tombait pas juste sur
+// un pixel (rapport de pixels 2,625 ou 2,75). [FondDeLigne] couvre le pixel
+// partage ; ce test le mesure sur l'image rendue, et verifie que rien ne change
+// a l'arret quand la ligne tombe juste.
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 

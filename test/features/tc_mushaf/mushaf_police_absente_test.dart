@@ -1,7 +1,6 @@
-// D9 (24/10/2026, decision du pilote) : dans le lecteur `/eleve/coran`, en
-// mode page, la police du mushaf absente ne retombe plus sur le flux Tanzil
-// simple ; un etat visible dit ce qui manque et quoi faire (K-59). Avec la
-// police, la page de quinze lignes reste rendue.
+// Dans le lecteur `/eleve/coran`, en mode page, la police du mushaf absente ne
+// retombe plus sur le flux Tanzil simple ; un etat visible dit ce qui manque et
+// quoi faire (K-59). Avec la police, la page de quinze lignes reste rendue.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

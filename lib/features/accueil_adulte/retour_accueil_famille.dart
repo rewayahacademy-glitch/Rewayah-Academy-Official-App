@@ -1,8 +1,8 @@
-// ONBOARDING-TUTEUR (09/11/2026) : le tuteur qui suit aussi des cours entre dans
-// son espace d'eleve depuis l'Accueil famille ; il doit pouvoir en revenir sans
-// second compte. Ce fichier dit quand le retour se montre ; la carte est posee
-// par `AccueilAdultePage`, qui ne lit pas la session (ses tests la montent
-// sans) : le routeur lui donne le rappel (`routes_accueil_adulte.dart`).
+// Le tuteur qui suit aussi des cours entre dans son espace d'eleve depuis
+// l'Accueil famille ; il doit pouvoir en revenir sans second compte. Ce fichier
+// dit quand le retour se montre ; la carte est posee par `AccueilAdultePage`,
+// qui ne lit pas la session (ses tests la montent sans) : le routeur lui donne
+// le rappel (`routes_accueil_adulte.dart`).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

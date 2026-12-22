@@ -1,12 +1,11 @@
-// La deconnexion (fiche du 27/10/2026, lignes 16 a 18, arbitrages du pilote
-// du 27/10, revue de la PR 63) : les cahiers de transmission encore en file
-// ont une derniere chance de partir (envoi borne) ; s'il en reste, la personne
-// choisit de les perdre ou d'annuler ; puis les donnees de la personne sont
-// retirees de la base locale (les reglages de l'appareil restent), et
-// seulement ensuite la session locale est fermee, le serveur prevenu au mieux
-// sans bloquer ; la memoire de l'application repart de zero. Une base locale
-// qui ne se vide pas laisse la personne connectee : un autre compte sur le
-// meme appareil ne doit jamais relire ses profils.
+// La deconnexion : les cahiers de transmission encore en file ont une derniere
+// chance de partir (envoi borne) ; s'il en reste, la personne choisit de les
+// perdre ou d'annuler ; puis les donnees de la personne sont retirees de la
+// base locale (les reglages de l'appareil restent), et seulement ensuite la
+// session locale est fermee, le serveur prevenu au mieux sans bloquer ; la
+// memoire de l'application repart de zero. Une base locale qui ne se vide pas
+// laisse la personne connectee : un autre compte sur le meme appareil ne doit
+// jamais relire ses profils.
 
 import 'dart:async';
 
@@ -43,8 +42,7 @@ final Provider<void Function()> remiseAZeroProvider = Provider<void Function()>(
 /// Vide les tables de la personne dans la base locale, en une transaction :
 /// seances a venir, ressources hors ligne, rapports en attente.
 /// `PreferenceLocale` (theme, repli de navigation, raccourcis) est un reglage
-/// de l'appareil, pas une donnee de la personne : elle reste (arbitrage du
-/// pilote, 27/10/2026).
+/// de l'appareil, pas une donnee de la personne : elle reste.
 ///
 /// `ProfilsFoyer` reste aussi : seul l'appairage y ecrit, un prenom par eleve
 /// connecte a cet appareil. La vider obligeait l'enfant qui se deconnecte, ou
@@ -80,16 +78,15 @@ class Deconnexion {
 
   static Future<void> _aucunePreference() async {}
 
-  /// PREFERENCES-PAR-COMPTE (11/11/2026) : apres la fermeture de la session,
-  /// l'appareil revient au theme et a la langue par defaut (« Systeme »),
-  /// jamais aux reglages du compte qui sort, et le pointeur vers ce compte
-  /// est efface : la memoire remise a zero ne les relit pas. Ne leve jamais.
+  /// Apres la fermeture de la session, l'appareil revient au theme et a la
+  /// langue par defaut (« Systeme »), jamais aux reglages du compte qui sort,
+  /// et le pointeur vers ce compte est efface : la memoire remise a zero ne les
+  /// relit pas. Ne leve jamais.
   final Future<void> Function() oublierPreferences;
 
-  /// PUSH-1 (07/11/2026, correction 2 du garde-cap) : retire l'abonnement
-  /// push de CET appareil (navigateur, puis serveur), avant la fermeture de
-  /// la session. Sans cela, la personne suivante sur le meme appareil (un
-  /// enfant qui prend le telephone de son tuteur) recevrait les
+  /// Retire l'abonnement push de CET appareil (navigateur, puis serveur), avant
+  /// la fermeture de la session. Sans cela, la personne suivante sur le meme
+  /// appareil (un enfant qui prend le telephone de son tuteur) recevrait les
   /// notifications du compte sorti. Au mieux, borne : jamais une raison de
   /// rester connecte.
   final Future<void> Function() oublierAppareilPush;

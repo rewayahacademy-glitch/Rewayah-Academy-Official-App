@@ -1,13 +1,11 @@
-// SALLE-UX-1216 (directeur, 16/12/2026, essai reel au telephone, enseignant) :
-//
 // 1. Un toucher sur le contenu cache l'ile et la barre meme quand le focus est
-//    reste dans les commandes (apres un bouton, une feuille refermee) ; un
-//    autre les ramene ; le masquage automatique reste.
-// 6. L'entree depuis l'avant-salle rend la camera et le micro de l'essai
-//    AVANT de se connecter ; une connexion audio et video qui echoue apres le
-//    jeton se dit comme telle, jamais « la demande n'est pas parvenue ».
-// 5. Le chrono : voir `test/features/salle_seance/chrono_salle_test.dart`
-//    (« avant T0, la barre est la et dit l heure du debut »).
+// reste dans les commandes (apres un bouton, une feuille refermee) ; un autre
+// les ramene ; le masquage automatique reste.
+// 6. L'entree depuis l'avant-salle rend la camera et le micro de l'essai AVANT
+// de se connecter ; une connexion audio et video qui echoue apres le jeton se
+// dit comme telle, jamais « la demande n'est pas parvenue ».
+// 5. Le chrono : voir `test/features/salle_seance/chrono_salle_test.dart` («
+// avant T0, la barre est la et dit l heure du debut »).
 //
 // Tout se joue dans la VRAIE `SallePage`.
 import 'package:flutter/foundation.dart';
@@ -33,8 +31,6 @@ import '../../support/faux_essai.dart';
 import '../../support/harnais.dart';
 import '../../support/scene_salle.dart';
 
-/// Le moteur qui note si l'essai etait rendu quand l'entree a commence, et
-/// qui echoue a la liaison (jeton deja la), comme l'iPhone du 16/12.
 class _MoteurEssaiRendu extends FauxMoteurSalle {
   _MoteurEssaiRendu(this.essai);
 
@@ -50,7 +46,6 @@ class _MoteurEssaiRendu extends FauxMoteurSalle {
   }
 }
 
-/// Le serveur rend la page de la classe (494), comme en production le 16/12.
 class _Reprise494 implements PortPositionReprise {
   @override
   Future<int?> pageDeLaClasse(String groupeId) async => 494;
@@ -196,9 +191,7 @@ void main() {
     });
   });
 
-  // Point 2 (directeur, 16/12) : non reproduit. Le meme chemin, avant
-  // (be6713109) et apres #978 (b69e6e8f2), propose la page au rendu ; ce test
-  // tient le chemin complet par l'avant-salle.
+  // Point 2 : non reproduit.
   group('2. la derniere page a l arrivee', () {
     testWidgets('enseignant 390, avant-salle puis « Rejoindre » : Plus, la '
         'Bibliotheque dit la page ou la classe s est arretee', (

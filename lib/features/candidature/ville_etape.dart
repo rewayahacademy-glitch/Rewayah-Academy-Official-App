@@ -1,16 +1,14 @@
-// HORLOGE-ET-LIEU, partie B (Q5, architecte, 12/11/2026) : la ville du
-// candidat remplace l'etape du fuseau, et devient le lieu de l'enseignant (la
-// direction la verifie). Le serveur recopie le nom, le pays, le fuseau et les
-// coordonnees ; le questionnaire ne garde que le fuseau de la ville, qui
-// commande l'heure de l'entretien comme avant (`fuseauIana`).
+// Partie B : la ville du candidat remplace l'etape du fuseau, et devient le
+// lieu de l'enseignant (la direction la verifie). Le serveur recopie le nom, le
+// pays, le fuseau et les coordonnees ; le questionnaire ne garde que le fuseau
+// de la ville, qui commande l'heure de l'entretien comme avant (`fuseauIana`).
 //
 // Repli : tant que les fonctions du lieu ne sont pas installees sur le serveur
 // (ou sans serveur), l'ancienne etape du fuseau reste celle de la personne.
 //
-// H20 (directeur, 18/12/2026) : le pays ou la personne vit est demande juste
-// avant (`planifierParcours`) ; ses villes viennent en tete, et une ville d'un
-// autre pays ne part qu'apres « Oui, c'est ma ville », reponse ecrite avec la
-// ville (`confirmer_ma_ville`).
+// Le pays ou la personne vit est demande juste avant (`planifierParcours`) ;
+// ses villes viennent en tete, et une ville d'un autre pays ne part qu'apres «
+// Oui, c'est ma ville », reponse ecrite avec la ville (`confirmer_ma_ville`).
 library;
 
 import 'dart:async';
@@ -38,8 +36,8 @@ class VilleEtape extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// H20 : le pays ou la personne a dit vivre (reponse `paysResidence`), ou
-  /// `null` quand elle ne l'a pas encore donne.
+  /// Le pays ou la personne a dit vivre (reponse `paysResidence`), ou `null`
+  /// quand elle ne l'a pas encore donne.
   final String? paysDeclare;
 
   /// Les fuseaux que le serveur accepte pour le questionnaire.
@@ -62,9 +60,8 @@ class _EtatVilleEtape extends ConsumerState<VilleEtape> {
   bool _repli = false;
   bool _echec = false;
 
-  /// H11-TER (directeur, 18/12/2026 : « tout bouton qui attend le serveur
-  /// montre son attente ») : l'enregistrement de la ville attend le serveur ;
-  /// l'attente se voit sous la liste, un second choix ne part pas.
+  /// L'enregistrement de la ville attend le serveur ; l'attente se voit sous la
+  /// liste, un second choix ne part pas.
   bool _enCours = false;
 
   Future<void> _choisir(Ville v) async {
@@ -81,8 +78,8 @@ class _EtatVilleEtape extends ConsumerState<VilleEtape> {
     });
     try {
       final String? pays = widget.paysDeclare;
-      // H20 : une ville hors du pays declare a ete confirmee dans la liste ;
-      // la reponse s'ecrit avec elle, sur le lieu.
+      // Une ville hors du pays declare a ete confirmee dans la liste ; la
+      // reponse s'ecrit avec elle, sur le lieu.
       await (horsDuPaysDeclare(v, pays)
           ? ref.read(portVillePaysProvider).confirmer(v.id, paysDeclare: pays)
           : ref.read(portLieuProvider).enregistrer(v.id));

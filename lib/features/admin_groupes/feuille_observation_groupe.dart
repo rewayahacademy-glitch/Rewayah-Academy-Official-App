@@ -182,16 +182,13 @@ class _FeuilleObservationGroupeEtat
       // `t.tc.observation.refus.capaciteAbsente` (« L'observation n'est pas
       // encore activee sur cette installation. ») est ecrit pour un tuteur a
       // qui la salle se refuse ; servi a un administrateur, il est faux : la
-      // base porte bien les quatre fonctions d'observation de `0033`
-      // (verifie en production le 21/09/2026, `0033_tc_vues_rpc` est la
-      // derniere migration appliquee). Ce qui manque est la seule migration
-      // `0036`, qui ajoute le cinquieme argument `p_max_secondes_par_visite` :
-      // PostgREST resout par NOM d'argument, l'appel a cinq revient donc en
-      // `PGRST202` contre la fonction a quatre arguments encore en place
-      // (`pg_get_function_identity_arguments` rejoue le 21/09 : `p_groupe_id
-      // uuid, p_source text, p_max_visites smallint, p_max_secondes integer`).
-      // Un administrateur a qui l'on dit « l'observation n'est pas activee »
-      // ira la chercher dans Configuration et ne la trouvera jamais.
+      // base porte bien les quatre fonctions d'observation de `0033`. Ce qui
+      // manque est la seule migration `0036`, qui ajoute le cinquieme argument
+      // `p_max_secondes_par_visite` : PostgREST resout par NOM d'argument,
+      // l'appel a cinq revient donc en `PGRST202` contre la fonction a quatre
+      // arguments encore en place. Un administrateur a qui l'on dit «
+      // l'observation n'est pas activee » ira la chercher dans Configuration et
+      // ne la trouvera jamais.
       if (mounted) {
         setState(
           () => _erreur = echec.motif == MotifEchecObservation.capaciteAbsente

@@ -116,11 +116,10 @@ class BienvenueEnseignantPage extends ConsumerWidget {
 
     return PageShell(
       titre: t.enseignant.bienvenue.titre,
-      // Les sorties survivent a l'echec de la lecture du profil : la
-      // bienvenue n'est pas un cul-de-sac. Quand le profil est lu, elles
-      // viennent dans le corps, juste sous « A completer » (garde-cap,
-      // 07/11/2026) : l'action se voit sans defiler et ne depend pas de la
-      // place d'une zone d'action en bas de page.
+      // Les sorties survivent a l'echec de la lecture du profil : la bienvenue
+      // n'est pas un cul-de-sac. Quand le profil est lu, elles viennent dans le
+      // corps, juste sous « A completer » : l'action se voit sans defiler et ne
+      // depend pas de la place d'une zone d'action en bas de page.
       actions: profil.hasValue
           ? null
           : _Sorties(horsLigne: horsLigne, liste: liste, prenom: prenom),
@@ -175,10 +174,9 @@ class _Corps extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         // En-tete d'identite sobre (K-42 point 5) : le nom, une ligne de
-        // contexte, une pastille discrete.
-        // Aucun mot coupe a 320 texte x2 (lecon 8) : « Bienvenue, » ne
-        // tient pas en titre a 200 % ; l'echelle se borne juste assez
-        // (EA-HL-DOUBLE-1d, vu sur la capture).
+        // contexte, une pastille discrete. Aucun mot coupe a 320 texte x2
+        // (lecon 8) : « Bienvenue, » ne tient pas en titre a 200 % ; l'echelle
+        // se borne juste assez.
         TexteSansCoupure(
           prenom.isEmpty
               ? t.enseignant.bienvenue.salutationSansNom
@@ -199,13 +197,11 @@ class _Corps extends StatelessWidget {
           Ecart.vSection,
           _ACompleter(liste: liste, prenom: prenom),
         ],
-        // L'action, juste sous ce qui reste a configurer (garde-cap, 07/11).
+        // L'action, juste sous ce qui reste a configurer.
         Ecart.vSection,
         _Sorties(horsLigne: horsLigne, liste: liste, prenom: prenom),
         Ecart.vSection,
-        // **Les deux dispositifs de l'ADR-011, nommes en clair**, une ligne
-        // chacun. Ils ont deja ete accuses a l'inscription. Le texte est celui
-        // de l'accuse E1 valide le 02/10/2026, mot pour mot.
+        // Ils ont deja ete accuses a l'inscription.
         GroupeReglages(
           titre: t.enseignant.bienvenue.rappels,
           lignes: <LigneRubrique>[
@@ -227,8 +223,7 @@ class _Corps extends StatelessWidget {
 }
 
 /// La carte groupee « A completer » : compteur en texte, une ligne par
-/// prerequis manquant ; une tache deja confirmee n'est pas affichee
-/// (spec 04 §10.1).
+/// prerequis manquant ; une tache deja confirmee n'est pas affichee.
 class _ACompleter extends StatelessWidget {
   const _ACompleter({required this.liste, required this.prenom});
 
@@ -243,7 +238,7 @@ class _ACompleter extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Le compteur est lu avec le titre (UX_REVIEW_04 ENS-01 a).
+        // Le compteur est lu avec le titre.
         MergeSemantics(
           child: Row(
             children: <Widget>[

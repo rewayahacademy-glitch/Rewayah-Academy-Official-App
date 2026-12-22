@@ -1,7 +1,4 @@
-// Le montage du VRAI routeur du tuteur pour COM-ANN-1 : session de tuteur,
-// foyer fictif A, Classe fictive A (`support_classe.dart`), plus les ports
-// des notifications et des annonces donnes par le test. La langue suit
-// `LocaleSettings` (arabe : de droite a gauche).
+// La langue suit `LocaleSettings` (arabe : de droite a gauche).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

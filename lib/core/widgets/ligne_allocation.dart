@@ -46,10 +46,9 @@ class LigneAllocation extends StatelessWidget {
   /// Une precision : la periode financee, le nouveau solde.
   final String? detail;
 
-  /// Vrai quand la source dit la part creditee (paiement `termine`, guide
-  /// §5.4, maquette 01) : le montant porte son signe « + » et une coche lue
-  /// « Credite » le precede. Jamais avant : une part en attente n'est pas un
-  /// credit (FI9).
+  /// Vrai quand la source dit la part creditee : le montant porte son signe « +
+  /// » et une coche lue « Credite » le precede. Jamais avant : une part en
+  /// attente n'est pas un credit (FI9).
   final bool credite;
 
   @override

@@ -37,8 +37,8 @@ class TetePanneau extends StatelessWidget {
     this.actions = const <Widget>[],
   });
 
-  /// Pose a la place de la pastille du titre, sur la meme ligne (le champ de
-  /// recherche deplie, SALLE-BIBLIOTHEQUE). `null` : la pastille.
+  /// Pose a la place de la pastille du titre, sur la meme ligne. `null` : la
+  /// pastille.
   final Widget? milieu;
 
   /// Les actions posees avant la croix (la loupe de recherche).

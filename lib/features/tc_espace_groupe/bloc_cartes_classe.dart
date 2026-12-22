@@ -1,17 +1,15 @@
-// CARTES-PERSO-1 : l'emplacement « Cartes de la classe » de l'espace de
-// classe (decision du 05/10, deleguee par le directeur ; fiche CLS-CARTES,
-// `docs/current/DASH_STRATEGIE.md` annexe A).
+// L'emplacement « Cartes de la classe » de l'espace de classe.
 //
 // L'enseignant de la Classe touche une carte pour la modifier ; le tuteur,
 // l'eleve enfant (Interface guidee) et l'eleve adulte la lisent. Le droit de
 // modifier est une CAPACITE rendue par la lecture
 // (`CartesClasseVM.peutModifier`), jamais un role.
 //
-// Cinq etats : chargement (squelette en liste), contenu, vide, erreur
-// (« Reessayer »), hors ligne. Hors ligne se dit une fois (K-42) : le bandeau
-// de `PageShell` est le signal ; des cartes deja lues restent affichees ; sans
-// elles, `EtatSansDonnees` dit ce qui manque. Une capacite absente (production
-// avant BR-1) est dite « pas encore ouvertes », sans « Reessayer ».
+// Cinq etats : chargement (squelette en liste), contenu, vide, erreur («
+// Reessayer »), hors ligne. Hors ligne se dit une fois (K-42) : le bandeau de
+// `PageShell` est le signal ; des cartes deja lues restent affichees ; sans
+// elles, `EtatSansDonnees` dit ce qui manque. Une capacite absente est dite «
+// pas encore ouvertes », sans « Reessayer ».
 
 import 'dart:async';
 
@@ -60,10 +58,10 @@ String libelleTypeCarte(TypeCarteClasse type) => switch (type) {
   TypeCarteClasse.rappel => t.classe.cartes.types.rappel,
 };
 
-/// L'icone d'un modele de carte, une par modele, prise dans le jeu gele.
-/// Le devoir garde celle du « Travail » de la Classe ; le lien utile prend
-/// celle des supports (`file-text`) : `livreOuvert` dessinait le meme livre
-/// que le devoir (revue CARTES-PERSO-1, deuxieme passe).
+/// L'icone d'un modele de carte, une par modele, prise dans le jeu gele. Le
+/// devoir garde celle du « Travail » de la Classe ; le lien utile prend celle
+/// des supports (`file-text`) : `livreOuvert` dessinait le meme livre que le
+/// devoir.
 AppIcon iconeTypeCarte(TypeCarteClasse type) => switch (type) {
   TypeCarteClasse.annonce => AppIcons.info,
   TypeCarteClasse.devoir => AppIcons.lecon,
@@ -106,7 +104,7 @@ class _BlocCartesClasseEtat extends ConsumerState<BlocCartesClasse> {
     // La feuille vit sur le Navigator du routeur, au-dessus d'un eventuel
     // `ProviderScope` imbrique (la demonstration, EcranEnseignantDemo) : sans
     // le conteneur de l'emplacement, elle lirait le port du conteneur racine
-    // (indisponible) et aucun envoi n'aboutirait (revue CARTES-PERSO-1).
+    // (indisponible) et aucun envoi n'aboutirait.
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,
@@ -115,9 +113,9 @@ class _BlocCartesClasseEtat extends ConsumerState<BlocCartesClasse> {
       context,
       titre: carte == null
           ? t.classe.cartes.feuille.titreNouvelle
-          // Le titre de la feuille, isole avec le titre de la carte dedans :
-          // en arabe, « Modifier la carte « « Récitation modèle » se lisait
-          // dans le desordre (revue CARTES-PERSO-1, deuxieme passe).
+          // Le titre de la feuille, isole avec le titre de la carte dedans : en
+          // arabe, « Modifier la carte « « Récitation modèle » se lisait dans
+          // le desordre.
           : isolerSens(
               t.classe.cartes.feuille.titreModifier(
                 titre: isolerSens(carte.titre),
@@ -227,9 +225,8 @@ class _Contenu extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (vue.peutModifier) ...<Widget>[
-          // Une phrase de l'interface encore en francais dans l'interface
-          // arabe : isolee, elle garde son point a la fin (revue
-          // CARTES-PERSO-1, comme les mots de l'enseignant).
+          // Une phrase de l'interface encore en francais dans l'interface arabe
+          // : isolee, elle garde son point a la fin.
           Text(
             isolerSens(
               modifiable
@@ -279,18 +276,17 @@ class _Contenu extends StatelessWidget {
 }
 
 /// Un texte de l'enseignant a l'affichage : ses traits d'union rendus
-/// insecables, et isole dans son propre sens de lecture (un texte francais
-/// dans l'interface arabe garde son point a la fin, CTRL-ROSTER-C7-1b).
+/// insecables, et isole dans son propre sens de lecture.
 String texteAffiche(String texte) =>
     isolerSens(texte.replaceAll('-', '\u2011'));
 
 /// Une carte de la Classe.
 ///
-/// [onModifier] non nul (l'enseignant, en ligne) : TOUTE la carte se presse
-/// et ouvre sa modification ; le lien se lit alors en clair, sans bouton
-/// (jamais un bouton dans un bouton). Sinon, le lien est une action : une
-/// ligne avec fleche en presentation standard, un bouton pleine largeur en
-/// Interface guidee (decision du 05/10 : « lien en bouton »).
+/// [onModifier] non nul (l'enseignant, en ligne) : TOUTE la carte se presse et
+/// ouvre sa modification ; le lien se lit alors en clair, sans bouton (jamais
+/// un bouton dans un bouton). Sinon, le lien est une action : une ligne avec
+/// fleche en presentation standard, un bouton pleine largeur en Interface
+/// guidee.
 class VueCarteClasse extends StatelessWidget {
   /// Cree la carte.
   const VueCarteClasse({
@@ -327,7 +323,7 @@ class VueCarteClasse extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         // En Interface guidee, le modele ne se dit pas : le titre et le texte
-        // suffisent (decision du 05/10).
+        // suffisent.
         if (!guidee) ...<Widget>[
           Row(
             children: <Widget>[
@@ -349,9 +345,9 @@ class VueCarteClasse extends StatelessWidget {
           ),
           Ecart.vSm,
         ],
-        // Des mots de l'enseignant : un mot plus large que la carte se
-        // resserre au lieu d'etre coupe (lecon 8, K-61), et un mot compose
-        // (« Al-Fil ») garde son trait d'union insecable (U+2011, MA-4).
+        // Des mots de l'enseignant : un mot plus large que la carte se resserre
+        // au lieu d'etre coupe (lecon 8, K-61), et un mot compose (« Al-Fil »)
+        // garde son trait d'union insecable.
         TexteSansCoupure(texteAffiche(carte.titre), style: textes.titleSmall),
         if (texte != null && texte.isNotEmpty) ...<Widget>[
           Ecart.vXs,
@@ -359,8 +355,6 @@ class VueCarteClasse extends StatelessWidget {
         ],
         if (echeance != null) ...<Widget>[
           Ecart.vSm,
-          // CARTES-PERSO-1c : isolee dans son sens de lecture (revue
-          // CARTES-PERSO-1b, reserve 1).
           Text(
             isolerSens(
               t.classe.cartes.echeance(date: echeanceRendue(echeance)),
@@ -389,9 +383,9 @@ class VueCarteClasse extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: LienFleche(
-                // La phrase entiere isolee, et le titre dedans : en RTL,
-                // « Copier le lien de « Récitation » « modèle » se lisait
-                // dans le desordre (revue CARTES-PERSO-1, capture tuteur).
+                // La phrase entiere isolee, et le titre dedans : en RTL, «
+                // Copier le lien de « Récitation » « modèle » se lisait dans le
+                // desordre.
                 libelle: isolerSens(
                   t.classe.cartes.copierLien(titre: isolerSens(carte.titre)),
                 ),

@@ -1,17 +1,14 @@
-// Historique (CTR-05) et Detail d'un controle (CTR-06), CT-7 : la deuxieme
-// destination de la coquille controleur (C13).
-//
 // La liste reutilise TELS QUELS les composants de l'Historique du tuteur
 // (`ColonneHistorique`, `CarteLignes`, `LigneHistorique`, modele
 // `Historique.png`, C18) et ses filtres (`FiltresHistorique`,
 // `PeriodeHistorique`, `MenuFiltre`) : Periode, Classe, Etat, jamais
-// Enseignant (doc 08 CTR-05). Plus recent d'abord, statut ecrit en mots.
+// Enseignant. Plus recent d'abord, statut ecrit en mots.
 //
 // Le detail est en lecture seule (C10) : Mission, Faits automatiques,
 // Observation du Controleur, Complements, Echanges Admin. « Ajouter un
-// complement » est le seul bouton principal (parcours CT-8, `ComplementRapportPage`) ;
-// « Ecrire a l'administration » est un lien vers le fil de la mission. Un
-// rapport « A terminer » n'a pas de detail : la ligne reprend le compte rendu.
+// complement » est le seul bouton principal ; « Ecrire a l'administration » est
+// un lien vers le fil de la mission. Un rapport « A terminer » n'a pas de
+// detail : la ligne reprend le compte rendu.
 //
 // Aucun serveur (K-28) : le port par defaut echoue, la demonstration le
 // remplace.
@@ -55,7 +52,7 @@ import 'historique_controleur.dart';
 import 'observation_controle.dart';
 import 'observation_controle_page.dart';
 
-/// Le libelle d'un statut (doc 08 CTR-05).
+/// Le libelle d'un statut.
 String libelleStatutRapport(StatutRapport s) => switch (s) {
   StatutRapport.envoye => t.controleur.historique.envoye,
   StatutRapport.complementAjoute => t.controleur.historique.complementAjoute,
@@ -82,8 +79,6 @@ class HistoriqueControleurPage extends ConsumerStatefulWidget {
   /// L'instant de reference du filtre Periode (maintenant par defaut).
   final DateTime? maintenant;
 
-  /// Reprendre le compte rendu « A terminer » de la seance donnee ; par
-  /// defaut, la route CTR-03 avec `?seance=` (revue CT-R B1).
   final ValueChanged<String>? onReprendreCompteRendu;
 
   /// Ouvrir le fil de la mission ; par defaut, ce fil dans Echanges
@@ -187,14 +182,12 @@ class _HistoriqueControleurPageState
 
   // Revue CT-R m3 : le Detail et le Complement sont des etats internes ; le
   // retour systeme (Android, navigateur) ne quitte pas l'Historique. Dans le
-  // Complement, c'est sa propre PopScope qui recule d'une etape en gardant
-  // la saisie (CTRL-RETOUR-1) ; ici, seul le detail se ferme.
+  // Complement, c'est sa propre PopScope qui recule d'une etape en gardant la
+  // saisie ; ici, seul le detail se ferme.
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: _ouvert == null,
     onPopInvokedWithResult: (bool fait, Object? _) {
-      // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-      // quand il arrive apres son premier rendu, ses heures se redessinent.
       ref.watch(monHorlogeProvider);
       if (fait || _enComplement) return;
       setState(() => _ouvert = null);
@@ -341,9 +334,9 @@ class _HistoriqueControleurPageState
   Widget _ligne(RapportControle r) {
     final h = t.controleur.historique;
     final String date = dateDeLAppareil(chezMoi(r.debut));
-    // DUREE-INSECABLE-4 : la duree ne s'affiche jamais seule ici, elle suit
-    // l'heure (« 18:00 · 12 min observees ») et la date de la phrase lue :
-    // insecable, sans ancre de sens au milieu du libelle.
+    // La duree ne s'affiche jamais seule ici, elle suit l'heure (« 18:00 · 12
+    // min observees ») et la date de la phrase lue : insecable, sans ancre de
+    // sens au milieu du libelle.
     final String duree = LibellesGroupe.insecable(
       h.duree(minutes: r.dureeObservee.inMinutes),
     );
@@ -368,7 +361,7 @@ class _HistoriqueControleurPageState
   }
 }
 
-/// Le detail d'un controle (CTR-06), en lecture seule (C10).
+/// Le detail d'un controle, en lecture seule (C10).
 class _DetailRapport extends StatelessWidget {
   const _DetailRapport({
     required this.rapport,
@@ -448,9 +441,8 @@ class _DetailRapport extends StatelessWidget {
                 if (r.presents.isNotEmpty)
                   LigneCleValeur(
                     cle: h.cleElevesPresents,
-                    // Chaque nom dans son isolat : la virgule et le point
-                    // de l'initiale restent a leur place, nom arabe ou
-                    // latin (CTRL-ROSTER-C7-1b).
+                    // Chaque nom dans son isolat : la virgule et le point de
+                    // l'initiale restent a leur place, nom arabe ou latin.
                     valeur: r.presents.map(isolerSens).join(', '),
                   ),
               ],

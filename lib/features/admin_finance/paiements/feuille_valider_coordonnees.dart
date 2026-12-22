@@ -1,14 +1,13 @@
-// La feuille « Coordonnees a valider » (lot FINANCE-ENSEIGNANT, 06/11/2026 ;
-// consigne du directeur du 06/11, 22:55 UTC, relayee par le garde-cap) :
-// protection contre le detournement de la paie. Tout enregistrement de
-// coordonnees (premier ou changement), et tout compte au nom d'un tiers,
-// n'entre dans le fichier Wise qu'apres validation par la direction.
+// La feuille « Coordonnees a valider » : protection contre le detournement de
+// la paie. Tout enregistrement de coordonnees (premier ou changement), et tout
+// compte au nom d'un tiers, n'entre dans le fichier Wise qu'apres validation
+// par la direction.
 //
 // La direction lit ce qu'il faut pour verifier, et rien de plus : le titulaire,
 // le lien et la date de l'accord pour un compte d'un tiers, le pays, le numero
 // masque sauf les 4 derniers caracteres. Elle valide la ligne qu'elle a lue :
-// si l'enseignant a change entre-temps, le serveur refuse. Journalise,
-// courriel a l'enseignant (serveur).
+// si l'enseignant a change entre-temps, le serveur refuse. Journalise, courriel
+// a l'enseignant (serveur).
 
 import 'dart:async';
 
@@ -105,7 +104,7 @@ class _FeuilleValiderCoordonneesEtat
 
   @override
   Widget build(BuildContext context) =>
-      // Coordonnees de versement : hors de la selection (directeur, 07/11/2026).
+      // Coordonnees de versement : hors de la selection.
       TexteProtege(child: _construireProtege(context));
 
   Widget _construireProtege(BuildContext context) {

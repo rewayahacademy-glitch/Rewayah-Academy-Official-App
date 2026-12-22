@@ -1,6 +1,4 @@
-// CT-1b : squelette des captures de la vague Controleur. Jamais sans
-// `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md). Chaque lot CT-2 a CT-11
-// ajoute ses ecrans ici ; CT-12 en fait la recette.
+// Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -37,9 +35,9 @@ Future<void> _capturer(
   debugPrint('PNG ${await capturer(tester, fichier)}');
 }
 
-/// Heberge [route] sur la VRAIE route de demonstration
-/// (`routesDemoControleur`) : la salle (CTR-02) et le compte rendu (CTR-03)
-/// lisent le routeur (Quitter, retour), un `home:` nu ne suffit pas.
+/// Heberge [route] sur la VRAIE route de demonstration (`routesDemoControleur`)
+/// : la salle et le compte rendu lisent le routeur (Quitter, retour), un
+/// `home:` nu ne suffit pas.
 Future<void> _capturerRoute(
   WidgetTester tester,
   String fichier,
@@ -149,8 +147,7 @@ void main() {
     skip: sautSansCapture,
     () {
       setUpAll(chargerPolicesDuDepot);
-      // La salle (CTR-02, `SalleControleurDemo(seanceId: 'demo-controle')`) et
-      // le compte rendu provisoire (CTR-03), tous deux atteints par la VRAIE
+      // La salle et le compte rendu provisoire, tous deux atteints par la VRAIE
       // route de demonstration `/demo/controleur/salle` et
       // `/demo/controleur/compte-rendu`.
       for (final (String l, Size taille) in <(String, Size)>[

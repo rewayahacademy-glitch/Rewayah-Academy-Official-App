@@ -51,9 +51,9 @@ class ConfirmDestructive extends StatelessWidget {
 
   /// Une saisie exigee avant le destructif (prenom d'un enfant, par exemple).
   ///
-  /// SUPPRIMER-PRENOM (pilote et garde-cap, 07/11/2026) : deux appuis rapides
-  /// ne suffisent plus a supprimer. Le bouton n'est **jamais grise** (K-56) :
-  /// une saisie fausse met le champ en rouge, le dit et lui rend le focus.
+  /// Deux appuis rapides ne suffisent plus a supprimer. Le bouton n'est
+  /// **jamais grise** (K-56) : une saisie fausse met le champ en rouge, le dit
+  /// et lui rend le focus.
   final SaisieConfirmation? saisie;
 
   /// L'etat du champ, partage avec les actions de la feuille ([demander]).
@@ -331,11 +331,11 @@ class _Actions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // La feuille est ancree au bas de l'ecran : le bas est la zone du pouce.
-    // Le destructif n'y est donc **jamais** le premier atteint au doigt, et
-    // l'ordre de clavier est force pour qu'il ne le soit pas non plus la
-    // (`02-regles-ux.md` section 5). D'ou la dissociation : le destructif est
-    // physiquement en haut, « Annuler » en bas et au rang de tabulation 1.
+    // La feuille est ancree au bas de l'ecran : le bas est la zone du pouce. Le
+    // destructif n'y est donc **jamais** le premier atteint au doigt, et
+    // l'ordre de clavier est force pour qu'il ne le soit pas non plus la. D'ou
+    // la dissociation : le destructif est physiquement en haut, « Annuler » en
+    // bas et au rang de tabulation 1.
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
       child: Column(

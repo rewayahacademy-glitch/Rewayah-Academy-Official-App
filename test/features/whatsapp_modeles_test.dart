@@ -1,19 +1,15 @@
-// WHATSAPP-MODELES (directeur, 15/12/2026) : ecrire a une famille avec un
-// modele (partie 1) et noter le contact (partie 5), plan
-// docs/current/WHATSAPP-LIENS/PLAN.md.
-//
 // Ce que le test prouve, un critere par test :
-// - la ligne WhatsApp d'un eleve propose « Ecrire avec un modele » sous
-//   « Ouvrir WhatsApp » et ecrit la phrase du dernier contact note ; sans
-//   eleve (demande d'admission), rien de nouveau ;
-// - la feuille montre le modele propose par le serveur, son texte, les
-//   modeles impossibles avec leur raison ; « Ouvrir dans WhatsApp » ouvre le
-//   numero avec le texte et n'ecrit rien ;
+// - la ligne WhatsApp d'un eleve propose « Ecrire avec un modele » sous «
+// Ouvrir WhatsApp » et ecrit la phrase du dernier contact note ; sans eleve
+// (demande d'admission), rien de nouveau ;
+// - la feuille montre le modele propose par le serveur, son texte, les modeles
+// impossibles avec leur raison ; « Ouvrir dans WhatsApp » ouvre le numero avec
+// le texte et n'ecrit rien ;
 // - « Le message est-il parti ? » : « Non » n'ecrit rien ; « Oui, noter le
-//   contact » ecrit une note avec le modele, le texte et un moment ;
+// contact » ecrit une note avec le modele, le texte et un moment ;
 // - changer de langue relit les modeles dans cette langue ;
-// - les reglages montrent chaque modele et « Modifier » ecrit le texte.
-// Donnees fictives seulement : le depot est public.
+// - les reglages montrent chaque modele et « Modifier » ecrit le texte. Donnees
+// fictives seulement : le depot est public.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

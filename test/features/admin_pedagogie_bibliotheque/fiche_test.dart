@@ -61,9 +61,9 @@ Future<void> _toucher(WidgetTester tester, String k) async {
   // dans la zone libre avant de toucher.
   final double haut = tester.getCenter(_cle(k)).dy;
   if (haut < 300) {
-    // Remonter la page, de juste assez pour passer sous l'en-tete : la page
-    // est le seul contenu qui defile (decision du 01/11/2026), on remonte
-    // celle-la et pas le premier defilement venu.
+    // Remonter la page, de juste assez pour passer sous l'en-tete : la page est
+    // le seul contenu qui defile, on remonte celle-la et pas le premier
+    // defilement venu.
     final ScrollableState page = tester
         .stateList<ScrollableState>(find.byType(Scrollable))
         .firstWhere(
@@ -173,11 +173,10 @@ void main() {
       await _monter(tester, _publie, port: port);
       expect(_cle('fiche-figee'), findsOneWidget);
       expect(find.text(f.figee), findsOneWidget);
-      // Adapte le 13/11/2026 (DEPOT-SIMPLE, arbitrage de l'architecte, point
-      // 4) : CAP-29 figeait TOUT sur une version publiee. Desormais seuls le
-      // fichier et les droits sont figes ; le nom, la description et le rayon
-      // se corrigent sans redeposer (le serveur l'a toujours permis et en
-      // garde la trace). Les champs propres au brouillon restent absents.
+      // Desormais seuls le fichier et les droits sont figes ; le nom, la
+      // description et le rayon se corrigent sans redeposer (le serveur l'a
+      // toujours permis et en garde la trace). Les champs propres au brouillon
+      // restent absents.
       expect(_cle('fiche-champ-titre'), findsOneWidget);
       expect(_cle('fiche-champ-description'), findsOneWidget);
       expect(_cle('fiche-champ-titreCourt'), findsNothing);

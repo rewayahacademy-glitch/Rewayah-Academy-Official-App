@@ -1,8 +1,7 @@
-// MA-PROGRESSION-ECRAN (12/11/2026) : l'adaptateur Supabase de la progression
-// de l'eleve, sur la RPC `ma_progression` (migration 20261123830000, lecture
-// seule). Le serveur porte la garde et calcule tout ; l'adaptateur ne fait
-// que lire. Une seule RPC : l'etape, les etapes du cycle, les sourates et le
-// reglage viennent ensemble.
+// L'adaptateur Supabase de la progression de l'eleve, sur la RPC
+// `ma_progression` (migration 20261123830000, lecture seule). Le serveur porte
+// la garde et calcule tout ; l'adaptateur ne fait que lire. Une seule RPC :
+// l'etape, les etapes du cycle, les sourates et le reglage viennent ensemble.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

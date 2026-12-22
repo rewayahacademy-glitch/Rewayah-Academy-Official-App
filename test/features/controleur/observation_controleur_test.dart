@@ -1,9 +1,8 @@
-// CT-5 : CTR-03A Observation structuree, depuis la VRAIE route de
-// demonstration. « Commencer le controle » -> « Quitter » -> « Ajouter une
-// observation » -> nature, domaine, personne (roster), texte, recapitulatif
-// -> « Envoyer le compte rendu » -> resultat. « Intervention Admin
-// souhaitee » sans texte ne part pas ; le retour garde les reponses ; sans
-// serveur, l'envoi echoue et la saisie reste.
+// « Commencer le controle » -> « Quitter » -> « Ajouter une observation » ->
+// nature, domaine, personne (roster), texte, recapitulatif -> « Envoyer le
+// compte rendu » -> resultat. « Intervention Admin souhaitee » sans texte ne
+// part pas ; le retour garde les reponses ; sans serveur, l'envoi echoue et la
+// saisie reste.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -59,7 +58,6 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 
 Finder _bouton(String libelle) => find.text(libelle).last;
 
-/// De la carte de mission jusqu'a la premiere etape de CTR-03A.
 Future<void> _jusquALObservation(
   WidgetTester tester,
   ChoixCompteRendu choix,
@@ -384,7 +382,7 @@ void main() {
     expect(find.text(t.controleur.compteRendu.envoyer), findsOneWidget);
   });
 
-  // CTRL-MSG-1 : un texte facultatif laisse vide n'est pas « garde ».
+  // Un texte facultatif laisse vide n'est pas « garde ».
   testWidgets('Sans serveur ni texte : l echec ne parle pas d un texte garde', (
     WidgetTester tester,
   ) async {
@@ -451,7 +449,7 @@ void main() {
     expect(find.text(t.controleur.compteRendu.envoyer), findsOneWidget);
   });
 
-  // CTRL-MSG-1 : seance inconnue (rechargement de la PWA) par la route reelle.
+  // Seance inconnue (rechargement de la PWA) par la route reelle.
   testWidgets('Seance inconnue : visite plus en memoire, cause vraie', (
     WidgetTester tester,
   ) async {
@@ -501,8 +499,6 @@ void main() {
     expect(find.text(t.controleur.controle.indisponible), findsNothing);
     expect(find.textContaining('autre contrôleur'), findsNothing);
   });
-  // Revue CT-5 : le choix est porte par l'adresse, un rechargement de la PWA
-  // ou un lien direct (sans `extra`) garde le « point important ».
   test('le choix se lit dans l adresse, puis dans extra', () {
     for (final ChoixCompteRendu c in ChoixCompteRendu.values) {
       final Uri u = Uri.parse(adresseObservation('/x', c));

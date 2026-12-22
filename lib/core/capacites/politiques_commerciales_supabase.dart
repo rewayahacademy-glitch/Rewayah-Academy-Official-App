@@ -1,12 +1,9 @@
-// Adaptateur FI-BR-01 / FI-BR-02 : la politique commerciale versionnee, lue
-// et publiee par les RPC de FAC-A-01 (migration 20261017170000).
-//
 // **Aucun calcul** : les apercus (mensualites par rang, taux horaire) sont
-// arretes par le serveur, comme les tarifs et les remises. Le brouillon edite
-// a l'ecran repart au serveur dans la meme forme que celle qu'il a rendue ;
-// le serveur le valide (numero, date d'effet future, montants, devise) et
-// refuse toute forme inattendue (22023), ou un appelant autre que la
-// direction en double verification (42501).
+// arretes par le serveur, comme les tarifs et les remises. Le brouillon edite a
+// l'ecran repart au serveur dans la meme forme que celle qu'il a rendue ; le
+// serveur le valide (numero, date d'effet future, montants, devise) et refuse
+// toute forme inattendue (22023), ou un appelant autre que la direction en
+// double verification (42501).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -329,7 +326,7 @@ Map<String, Object?> politiqueVersJson(PolitiqueCommerciale p) =>
       'bourseDureeMois': p.bourseDureeMois,
       'cumulMaxPourMille': p.cumulMaxPourMille,
       'jourSuspension': p.jourSuspension,
-      // REMB-14 : absent (null), le serveur reprend le delai precedent.
+      // Absent (null), le serveur reprend le delai precedent.
       'remboursementDelaiJours': p.remboursementDelaiJours,
     };
 

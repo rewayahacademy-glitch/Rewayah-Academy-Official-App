@@ -1,6 +1,6 @@
-// L1-10 : la seconde etape de connexion du controleur ferme la navigation.
-// MFA-ADMIN (15/12/2026) : celle de la direction aussi, par la meme page.
-// La redirection lit la capacite `mfaRequise`, jamais le role.
+// La seconde etape de connexion du controleur ferme la navigation. Celle de la
+// direction aussi, par la meme page. La redirection lit la capacite
+// `mfaRequise`, jamais le role.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';

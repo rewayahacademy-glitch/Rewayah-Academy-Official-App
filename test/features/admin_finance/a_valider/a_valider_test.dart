@@ -1,16 +1,15 @@
-// CPT-VAL-1 (decision Q-8 = (a) du 05/10) : l'onglet « A valider » de la
-// Finance de la direction et le suivi cote Comptable.
+// L'onglet « A valider » de la Finance de la direction et le suivi cote
+// Comptable.
 //
 // - cinq etats (chargement, contenu, vide « Rien a valider », erreur, hors
-//   ligne) et la production honnete (port non branche : « Pas encore
-//   disponible », aucun bouton) ;
-// - le demandeur ne valide jamais lui-meme : capacite rendue par la source
-//   (pas de bouton) ET refus de la source si on essaie ;
+// ligne) et la production honnete (port non branche : « Pas encore disponible
+// », aucun bouton) ;
+// - le demandeur ne valide jamais lui-meme : capacite rendue par la source (pas
+// de bouton) ET refus de la source si on essaie ;
 // - motif obligatoire pour refuser (puces + Autre), rien ne part sans lui ;
-// - aucune promesse de succes non confirmee (envoi en cours, issue
-//   inconnue) ;
-// - cote Comptable : « Demander validation » envoie la demande, qui arrive
-//   dans l'onglet de la direction, puis « Validee » ou « Refusee (motif) ».
+// - aucune promesse de succes non confirmee (envoi en cours, issue inconnue) ;
+// - cote Comptable : « Demander validation » envoie la demande, qui arrive dans
+// l'onglet de la direction, puis « Validee » ou « Refusee (motif) ».
 
 import 'dart:async';
 
@@ -61,7 +60,7 @@ class ValidationsPilotees implements PortValidationsFinance {
   Completer<DemandeValidation>? decision;
   Object? erreurDecision;
 
-  /// L'erreur que jette la lecture du journal (COMPTA-RECON-1 §3.2).
+  /// L'erreur que jette la lecture du journal.
   Object? erreurJournal;
   final List<(DecisionValidation, String?, String)> decisions =
       <(DecisionValidation, String?, String)>[];

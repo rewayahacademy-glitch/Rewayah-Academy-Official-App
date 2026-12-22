@@ -1,7 +1,7 @@
-// SORTIE-SALLE (directeur, 11/11/2026) : deux gestes distincts et nommes,
-// « Reduire la salle » (la seance continue) et « Quitter la seance » (on
-// sort de l'appel) ; la consequence dite avant le choix (K-58) ; un seul
-// bouton plein (K-56) ; la garde de fermeture de l'onglet.
+// Deux gestes distincts et nommes, « Reduire la salle » (la seance continue) et
+// « Quitter la seance » (on sort de l'appel) ; la consequence dite avant le
+// choix (K-58) ; un seul bouton plein (K-56) ; la garde de fermeture de
+// l'onglet.
 
 import 'dart:async';
 

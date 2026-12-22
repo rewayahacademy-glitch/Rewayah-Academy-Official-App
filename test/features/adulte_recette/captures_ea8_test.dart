@@ -1,11 +1,10 @@
-// EA-8 : les captures de la sortie du forfait famille et du delai, depuis la
-// VRAIE route /demo/adulte (`adresseDemoAdulte`), comme `captures_ea7_test.dart` :
-// 390x844, 768x1024 et 1440x900, clair et sombre, plus le texte a 200 % en
-// 390, sur la place occupee (titulaire), sa confirmation destructive, son
-// resultat sans coche ni « succes », le delai (planche 3.3) et sa feuille
-// « Pourquoi cette attente ? », puis la page Forfait famille du second
-// adulte, sa confirmation et son resultat. Jamais sans `CAPTURE_DIR` (voir
-// test/capture/LISEZ-MOI.md).
+// Les captures de la sortie du forfait famille et du delai, depuis la VRAIE
+// route /demo/adulte (`adresseDemoAdulte`), comme `captures_ea7_test.dart` :
+// 390x844, 768x1024 et 1440x900, clair et sombre, plus le texte a 200 % en 390,
+// sur la place occupee (titulaire), sa confirmation destructive, son resultat
+// sans coche ni « succes », le delai (planche 3.3) et sa feuille « Pourquoi
+// cette attente ? », puis la page Forfait famille du second adulte, sa
+// confirmation et son resultat. Jamais sans `CAPTURE_DIR`.
 //
 // Fichier propre a l'agent : ne pas confondre avec `captures_ea_test.dart`
 // (poste B, ne pas modifier) ni avec les fichiers des agents precedents

@@ -1,12 +1,12 @@
-/// CAP29-0 : la porte commune des ecrans de la bibliotheque d'administration.
+/// La porte commune des ecrans de la bibliotheque d'administration.
 ///
-/// Elle lit le port et les capacites rendues par le serveur, jamais un role,
-/// et ne laisse passer a l'ecran que s'il peut lire :
+/// Elle lit le port et les capacites rendues par le serveur, jamais un role, et
+/// ne laisse passer a l'ecran que s'il peut lire :
 /// - port absent (production avant branchement) : « disponible au branchement
-///   serveur », rien d'invente ;
+/// serveur », rien d'invente ;
 /// - capacites en cours de lecture : squelette ;
 /// - lecture en echec : erreur et « Reessayer » (ou le bloc sans donnees hors
-///   ligne) ;
+/// ligne) ;
 /// - pas de capacite de lecture : « vous n'avez pas acces ».
 library;
 

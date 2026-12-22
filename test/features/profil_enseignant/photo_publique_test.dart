@@ -1,4 +1,3 @@
-// EN-6 : ENS-05A, la photo publique professionnelle (doc 04 section 24).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

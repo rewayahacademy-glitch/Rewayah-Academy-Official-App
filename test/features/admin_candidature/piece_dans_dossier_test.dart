@@ -1,10 +1,10 @@
-// PIECE-DANS-DOSSIER (directeur, 16/11/2026) : la piece d'identite d'un candidat
-// de la Salle d'examen se voit dans sa rubrique, sans impasse.
+// La piece d'identite d'un candidat de la Salle d'examen se voit dans sa
+// rubrique, sans impasse.
 //
-// Ce que le test prouve : la piece deposee hors de la file « Fichiers a
-// valider » (ou la revue sur place ne la retrouve pas) s'affiche en vignette ;
-// un toucher l'ouvre en grand ; aucun lien vers la liste de tous les fichiers ;
-// la pastille dit la verite (a voir si deposee, bonne si validee, manquante
+// Ce que le test prouve : la piece deposee hors de la file « Fichiers a valider
+// » (ou la revue sur place ne la retrouve pas) s'affiche en vignette ; un
+// toucher l'ouvre en grand ; aucun lien vers la liste de tous les fichiers ; la
+// pastille dit la verite (a voir si deposee, bonne si validee, manquante
 // seulement sans piece) ; Valider et Refuser ne sont pas rendus (une phrase dit
 // ou la piece se decide).
 

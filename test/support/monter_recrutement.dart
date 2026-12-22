@@ -1,5 +1,5 @@
-// L'hote commun des tests du recrutement (RECRUT-ECRANS) : un ecran dans un
-// routeur minimal, dont les destinations sont des temoins.
+// L'hote commun des tests du recrutement : un ecran dans un routeur minimal,
+// dont les destinations sont des temoins.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -59,13 +59,13 @@ Future<void> monterRecrutement(
         horsLigneProvider.overrideWith(
           (Ref _) => Stream<bool>.value(horsLigne),
         ),
-        // PX-2 : aucune proposition de Praxis, lecture qui reussit (le bloc du
-        // dossier ne montre alors rien).
+        // Aucune proposition de Praxis, lecture qui reussit (le bloc du dossier
+        // ne montre alors rien).
         servicePropositionsPraxisProvider.overrideWithValue(
           const PropositionsPraxisVides(),
         ),
-        // PRAXIS-VISIBLE : rien de range ni de lu, lecture qui reussit (la
-        // carte « L'avis de Praxis » dit alors « pas encore lu »).
+        // Rien de range ni de lu, lecture qui reussit (la carte « L'avis de
+        // Praxis » dit alors « pas encore lu »).
         serviceTravailPraxisProvider.overrideWithValue(
           const TravailPraxisVide(),
         ),

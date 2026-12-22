@@ -1,11 +1,11 @@
-// Pas 2 de l'import des formulaires (`ADM-23`) : l'apercu.
+// Pas 2 de l'import des formulaires : l'apercu.
 //
 // Une question : est-ce le bon fichier ? La reponse se lit en un coup d'oeil :
-// combien de lignes, combien de colonnes reconnues, et les premieres lignes avec
-// ce que le serveur en a fait. **Aucun nom, courriel ni telephone n'est montre**
-// (5.5) : le serveur n'en rend pas, et l'ecran n'en lit aucun dans le fichier.
-// Seules deux marques voyagent, « courriel a obtenir » et « indicatif a
-// confirmer ».
+// combien de lignes, combien de colonnes reconnues, et les premieres lignes
+// avec ce que le serveur en a fait. **Aucun nom, courriel ni telephone n'est
+// montre** (5.5) : le serveur n'en rend pas, et l'ecran n'en lit aucun dans le
+// fichier. Seules deux marques voyagent, « courriel a obtenir » et « indicatif
+// a confirmer ».
 library;
 
 import 'package:flutter/material.dart';

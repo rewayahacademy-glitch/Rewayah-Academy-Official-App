@@ -1,18 +1,14 @@
-// B2.2 bis (c), plan de nuit du pilote (24/10/2026) : la direction ajoute un
-// creneau hebdomadaire a une Classe. Le serveur repasse le predicat
-// d'affectation (memes refus que le deplacement d'une Classe) puis cree aussitot
-// les seances des quatre prochaines semaines
+// Le serveur repasse le predicat d'affectation (memes refus que le deplacement
+// d'une Classe) puis cree aussitot les seances des quatre prochaines semaines
 // (`ajouter_creneau_classe_admin`, migration 20261025020000).
 //
-// Classe a plusieurs creneaux et mixite (decisions D1 et D2 du 29/10/2026,
-// migration 20261030100000) : la direction lit les creneaux d'une Classe, en
-// modifie ou en retire un (ses seances a venir sont annulees avec le motif,
-// jamais supprimees ; familles et enseignant prevenus), et regle son genre
-// (hommes, femmes ou mixte).
+// Classe a plusieurs creneaux et mixite : la direction lit les creneaux d'une
+// Classe, en modifie ou en retire un (ses seances a venir sont annulees avec le
+// motif, jamais supprimees ; familles et enseignant prevenus), et regle son
+// genre (hommes, femmes ou mixte).
 //
-// Duree par creneau (30/10/2026, meme migration) : chaque creneau porte sa
-// duree en minutes, nulle quand il suit la duree de la Classe ; deplacer un
-// creneau garde sa duree.
+// Duree par creneau : chaque creneau porte sa duree en minutes, nulle quand il
+// suit la duree de la Classe ; deplacer un creneau garde sa duree.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
@@ -22,8 +18,8 @@ import '../capacites/port_enseignants_classe.dart' show GenreClasse;
 import 'creneaux_classe_supabase.dart';
 
 /// Un creneau hebdomadaire d'une Classe, dans son fuseau. [minute] : 0, 15, 30
-/// ou 45 (RESTES-CL R-08) ; [duree] en minutes (15 a 240), `null` quand le
-/// creneau suit la duree de la Classe.
+/// ou 45 ; [duree] en minutes (15 a 240), `null` quand le creneau suit la duree
+/// de la Classe.
 typedef CreneauClasse = ({int jour, int heure, int minute, int? duree});
 
 /// Pourquoi le serveur refuse un geste sur un creneau.
@@ -48,8 +44,8 @@ enum MotifRefusCreneau {
   /// heure : le serveur la refuse (« Rechargez l'application »).
   rechargerApplication,
 
-  /// MIX-S1 (30/11/2026) : la classe compte un eleve de 14 ans ou plus ; une
-  /// classe d'enfants ne devient pas mixte au-dela de 13 ans.
+  /// La classe compte un eleve de 14 ans ou plus ; une classe d'enfants ne
+  /// devient pas mixte au-dela de 13 ans.
   mixteTranche,
 }
 
@@ -67,15 +63,14 @@ class CreneauRefuse implements Exception {
 
 /// Les creneaux d'une Classe.
 abstract interface class ServiceCreneauxClasse {
-  /// Ajoute le creneau ([jour] ISO 1 a 7, [heure] 0 a 23, dans le fuseau de
-  /// la Classe) et rend le nombre de seances creees : 0 quand la Classe
-  /// avait deja ce creneau. Un refus du predicat arrive en
-  /// `AffectationRefusee`.
+  /// Ajoute le creneau ([jour] ISO 1 a 7, [heure] 0 a 23, dans le fuseau de la
+  /// Classe) et rend le nombre de seances creees : 0 quand la Classe avait deja
+  /// ce creneau. Un refus du predicat arrive en `AffectationRefusee`.
   ///
-  /// [fuseau] est le fuseau de l'heure saisie (HORLOGE-ET-LIEU, correction B2) :
-  /// le serveur la convertit vers le fuseau de la Classe. [fuseauClasse] sert au
-  /// repli quand le serveur n'est pas encore a jour : l'ancienne fonction n'est
-  /// appelee que si l'heure est deja dans le fuseau de la Classe.
+  /// [fuseau] est le fuseau de l'heure saisie : le serveur la convertit vers le
+  /// fuseau de la Classe. [fuseauClasse] sert au repli quand le serveur n'est
+  /// pas encore a jour : l'ancienne fonction n'est appelee que si l'heure est
+  /// deja dans le fuseau de la Classe.
   Future<int> ajouter({
     required String groupeId,
     required int jour,

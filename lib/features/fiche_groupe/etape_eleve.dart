@@ -1,15 +1,14 @@
-// CAHIER-C2 (06/11/2026, ETUDE-CAHIER-2026-11.md §4.5) : l'etape du programme
-// de chaque eleve d'une Classe, lue au serveur (`etapes_eleves_classe`,
-// migration 20261110600000).
+// L'etape du programme de chaque eleve d'une Classe, lue au serveur
+// (`etapes_eleves_classe`, migration 20261110600000).
 //
 // Ce que la fiche de l'eleve en montre : l'etape, ses objectifs et la date a
 // laquelle elle doit etre finie, pour la tranche d'age de l'eleve. Seule une
-// version publiee du programme compte ; le serveur choisit l'etape (decision
-// de niveau de l'eleve, sinon etape de la Classe) et calcule la date limite.
-// Rien n'est deduit ici.
+// version publiee du programme compte ; le serveur choisit l'etape (decision de
+// niveau de l'eleve, sinon etape de la Classe) et calcule la date limite. Rien
+// n'est deduit ici.
 //
-// Sans branchement (tests, demonstration), le port ne lit rien : la fiche
-// dit qu'aucune etape n'est encore publiee, jamais une etape supposee.
+// Sans branchement (tests, demonstration), le port ne lit rien : la fiche dit
+// qu'aucune etape n'est encore publiee, jamais une etape supposee.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

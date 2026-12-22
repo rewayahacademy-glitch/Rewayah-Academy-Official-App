@@ -1,7 +1,6 @@
-// Les lectures de la Tresorerie (W04 ; CPT-BR-04, 05, 12) et les regles
-// d'affichage des mouvements entre coffres que l'ecran tient en seconde
-// barriere (spec §10.3, §10.4 ; DR-15). La regle reste serveur : ces filtres
-// n'ajoutent jamais un mouvement, ils en retirent ou en durcissent.
+// Les lectures de la Tresorerie et les regles d'affichage des mouvements entre
+// coffres que l'ecran tient en seconde barriere. La regle reste serveur : ces
+// filtres n'ajoutent jamais un mouvement, ils en retirent ou en durcissent.
 //
 // `retry` nul partout : pas de retentative silencieuse de Riverpod 3 derriere
 // le bouton « Reessayer » des blocs (meme reglage que la Vue globale).
@@ -63,7 +62,7 @@ final mouvementsTresorerieProvider =
       dependencies: <ProviderOrFamily>[portTresorerieProvider],
     );
 
-/// Les indicateurs de la Reserve strategique (lecture, CPT-BR-12).
+/// Les indicateurs de la Reserve strategique.
 final indicateursReserveProvider =
     FutureProvider.autoDispose<IndicateursReserve>(
       (Ref ref) => ref.watch(portPolitiqueReserveProvider).indicateurs(),
@@ -71,9 +70,8 @@ final indicateursReserveProvider =
       dependencies: <ProviderOrFamily>[portPolitiqueReserveProvider],
     );
 
-// La politique en vigueur (lecture, CPT-BR-12) : `politiqueReserveProvider`,
-// defini une seule fois dans `core/capacites/port_politique_reserve.dart`
-// (NETTOYAGE-1).
+// La politique en vigueur : `politiqueReserveProvider`, defini une seule fois
+// dans `core/capacites/port_politique_reserve.dart`.
 
 /// Relit tout ce que l'ecran affiche, apres un mouvement ou sur
 /// « Reessayer » de la page.
@@ -89,10 +87,9 @@ void relireTresorerie(WidgetRef ref) {
 }
 
 /// Vrai pour un couple que le Comptable ne doit **jamais** se voir proposer,
-/// quoi que rende la source (spec §10.4, DR-15) : un coffre vers lui-meme,
-/// Fonds clients engages ou Taxes & obligations vers la Tresorerie libre
-/// (ni vider les fonds clients, ni payer une depense ordinaire avec les
-/// taxes).
+/// quoi que rende la source : un coffre vers lui-meme, Fonds clients engages ou
+/// Taxes & obligations vers la Tresorerie libre (ni vider les fonds clients, ni
+/// payer une depense ordinaire avec les taxes).
 bool coupleInterdit(Coffre origine, Coffre destination) =>
     origine == destination ||
     (destination == Coffre.tresorerieLibre &&
@@ -150,7 +147,7 @@ class MouvementsCoffres {
     (MouvementBloque b) => b.destination == Coffre.reserveStrategique,
   );
 
-  /// Le refus rendu pour le retrait de la Reserve, s'il y en a un (R-FIN-10).
+  /// Le refus rendu pour le retrait de la Reserve, s'il y en a un.
   MouvementBloque? get retraitBloque =>
       _bloque((MouvementBloque b) => b.origine == Coffre.reserveStrategique);
 

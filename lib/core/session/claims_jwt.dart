@@ -35,9 +35,9 @@ class ClaimsJwt {
   /// Le `sub` du jeton, c'est-a-dire l'identite sous laquelle la base repondra.
   ///
   /// Pour une session humaine, c'est le compte connecte, et `Session.user.id`
-  /// dit la meme chose. Pour une session d'observation (ADR-025), c'est **la
-  /// personne observee** : il n'y a alors aucun `Session` gotrue d'ou le tirer,
-  /// et c'est le seul endroit ou cette identite se lit.
+  /// dit la meme chose. Pour une session d'observation, c'est **la personne
+  /// observee** : il n'y a alors aucun `Session` gotrue d'ou le tirer, et c'est
+  /// le seul endroit ou cette identite se lit.
   final String? sujet;
 
   /// Le niveau d'assurance de l'authentification (`aal1` ou `aal2`), pose par

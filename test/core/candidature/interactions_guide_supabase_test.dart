@@ -1,12 +1,13 @@
-// GUIDE-AVIS : l'adaptateur Supabase des avis du guide de l'enseignant, sur
-// `public.lire_interactions_guide()` et `public.donner_avis_guide(p_partie,
-// p_avis)` (`20261130971000_guide_avis.sql`). Ce que le test prouve :
+// L'adaptateur Supabase des avis du guide de l'enseignant, sur
+// `public.lire_interactions_guide()` et
+// `public.donner_avis_guide(p_partie, p_avis)`
+// (`20261130971000_guide_avis.sql`). Ce que le test prouve :
 // - la forme envoyee : la partie et l'avis sous `p_partie` et `p_avis`, nul
-//   pour retirer ;
-// - la lecture rend les totaux, l'avis du lecteur et `commentairesOuverts`
-//   faux quand le serveur le dit ;
+// pour retirer ;
+// - la lecture rend les totaux, l'avis du lecteur et `commentairesOuverts` faux
+// quand le serveur le dit ;
 // - 42501 devient `PermissionInsuffisante`, une fonction absente du serveur
-//   `CapaciteIndisponible` ; `commenter` envoie la partie et le texte.
+// `CapaciteIndisponible` ; `commenter` envoie la partie et le texte.
 
 import 'dart:convert';
 

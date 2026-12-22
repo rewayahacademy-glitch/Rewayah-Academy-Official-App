@@ -1,8 +1,8 @@
 // VIVANT : le haut de l'accueil de la direction en bento vivant.
 //
-// Donnees reelles uniquement : une case sans lecture ne s'affiche pas. Une
-// case qui porte un nombre ouvre la liste deja filtree, a son adresse (contrat de
-// navigation §2). La phrase de Praxis suit des regles ecrites.
+// Donnees reelles uniquement : une case sans lecture ne s'affiche pas. Une case
+// qui porte un nombre ouvre la liste deja filtree, a son adresse. La phrase de
+// Praxis suit des regles ecrites.
 
 import 'dart:async';
 
@@ -112,9 +112,7 @@ PageCandidatures _pageListe(
   ],
 });
 
-/// Les trois personnes de la file des pieces, dans l'ordre du serveur
-/// (PE-LISTE-CANDIDATURES : tri `ancienne`, la plus ancienne activite
-/// d'abord).
+/// Les trois personnes de la file des pieces, dans l'ordre du serveur.
 const List<(String, String, int)> _troisPieces = <(String, String, int)>[
   ('RA-26-6031', 'Essai Modele', 3),
   ('RA-26-5920', 'Exemple Fictif', 1),
@@ -144,9 +142,9 @@ List<Override> _surcharges({
           CompteursGestion(situations: situations),
         ),
   ),
-  // H10 : avec la capacite de voir les classes, « Demandes à trancher » porte
-  // le nombre de la page qu'elle ouvre (celui de la barre) ; 4 par defaut.
-  // H10-BIS : sans elle, la case ne s'affiche pas.
+  // Avec la capacite de voir les classes, « Demandes à trancher » porte le
+  // nombre de la page qu'elle ouvre (celui de la barre) ; 4 par defaut. Sans
+  // elle, la case ne s'affiche pas.
   if (voitClasses) ...<Override>[
     capacitesDirectionProvider.overrideWith(
       (_) async => const CapacitesDirection(codes: <String>{'classes.voir'}),
@@ -297,8 +295,8 @@ void main() {
       expect(p.texte, t.admin.tableau.vivant.praxisCommencer.creneaux);
     });
 
-    // H10 (directeur, 18/12/2026 : « il affiche des doublons ») : la phrase
-    // dit par quoi commencer, jamais le nombre de la case d'en dessous.
+    // La phrase dit par quoi commencer, jamais le nombre de la case d'en
+    // dessous.
     test('H10 : la phrase ne porte aucun nombre', () {
       final c = t.admin.tableau.vivant.praxisCommencer;
       for (final (SujetPraxis, String) cas in <(SujetPraxis, String)>[
@@ -599,8 +597,7 @@ void main() {
         'demandes',
         Routes.adminOperationsDemandesCreneaux,
       ),
-      // H10 : la vue « À placer » de la page Eleves, dont elle porte le
-      // nombre.
+      // La vue « À placer » de la page Eleves, dont elle porte le nombre.
       (
         BentoVivant.cleEleves,
         'eleves',
@@ -629,8 +626,7 @@ void main() {
                 joursEstimes: 0,
               ),
               messages: 7,
-              // H10-BIS : la case des dossiers n'existe que si un dossier
-              // attend.
+              // La case des dossiers n'existe que si un dossier attend.
               indicateurs: const IndicateursAdmin(
                 dossiersAValider: 2,
                 rapportsManquants: 1,
@@ -655,8 +651,8 @@ void main() {
         await tester.tap(cible);
         await _vivre(tester, 10);
         expect(find.text('ALLE ${cas.$3}'), findsOneWidget);
-        // L'adresse du routeur dit la page et son filtre : un rechargement
-        // rend le meme ecran (contrat §5).
+        // L'adresse du routeur dit la page et son filtre : un rechargement rend
+        // le meme ecran.
         final BuildContext contexte = tester.element(
           find.text('ALLE ${cas.$3}'),
         );
@@ -665,7 +661,7 @@ void main() {
           // H19-G (direction S2-11) : le dossier d'une personne descend d'un
           // niveau, il s'empile sur le tableau de bord (le retour le rend) ;
           // son adresse est celle de la page du dessus. Limite connue : la
-          // barre d'adresse garde celle du tableau de bord (H19G-RETOUR §0).
+          // barre d'adresse garde celle du tableau de bord.
           expect(routeur.canPop(), isTrue);
           expect(routeur.state.uri.toString(), cas.$3);
         } else {
@@ -677,9 +673,9 @@ void main() {
       });
     }
 
-    // H10 : « Vérifier les N pièces » et « Répondre aux N messages »
-    // repetaient le nombre et l'adresse des cases voisines ; seul « Ouvrir
-    // des créneaux », qui n'a pas de case, reste dans la case de Praxis.
+    // « Vérifier les N pièces » et « Répondre aux N messages » repetaient le
+    // nombre et l'adresse des cases voisines ; seul « Ouvrir des créneaux »,
+    // qui n'a pas de case, reste dans la case de Praxis.
     testWidgets('le geste de Praxis : ouvrir des creneaux, et lui seul', (
       WidgetTester tester,
     ) async {
@@ -858,8 +854,8 @@ void main() {
       expect(find.text(t.admin.tableau.dossiers), findsNothing);
       for (final (Key, String, String) cas in <(Key, String, String)>[
         (BentoVivant.cleDemandes, t.admin.tableau.demandes, '4'),
-        // H10 : les eleves a placer de la page Eleves (2), jamais les foyers
-        // des indicateurs (7).
+        // Les eleves a placer de la page Eleves (2), jamais les foyers des
+        // indicateurs (7).
         (BentoVivant.cleEleves, t.admin.tableau.foyers, '2'),
         (BentoVivant.cleCahiers, t.admin.tableau.rapports, '1'),
         (BentoVivant.cleIncidents, t.admin.tableau.incidents, '0'),
@@ -889,8 +885,8 @@ void main() {
       expect(find.byType(ActiviteRecente), findsOneWidget);
       expect(find.text(t.admin.tableau.vivant.activiteTitre), findsOneWidget);
       expect(find.byKey(BentoVivant.cleDate), findsOneWidget);
-      // H10 : la section des eleves ne repete ni les eleves a placer ni les
-      // demandes ; elle garde ce qu'elle seule montre (l'effectif).
+      // La section des eleves ne repete ni les eleves a placer ni les demandes
+      // ; elle garde ce qu'elle seule montre (l'effectif).
       expect(
         find.byKey(const ValueKey<String>('tableau-eleves-a_placer')),
         findsNothing,
@@ -942,8 +938,7 @@ void main() {
       );
     });
 
-    // H10-BIS : plus de second nombre. L'ancien repli lisait les demandes
-    // d'avant les classes des indicateurs.
+    // L'ancien repli lisait les demandes d'avant les classes des indicateurs.
     testWidgets('H10-BIS : nombre « a traiter » illisible, pas de case', (
       WidgetTester tester,
     ) async {
@@ -1159,8 +1154,8 @@ void main() {
         WidgetTester tester,
       ) async {
         await monter(tester, total: 80, nombre: 80);
-        // PE-LISTE-CANDIDATURES : le serveur trie toute la file ; la premiere
-        // page commence par les plus anciennes, quelle que soit sa longueur.
+        // Le serveur trie toute la file ; la premiere page commence par les
+        // plus anciennes, quelle que soit sa longueur.
         expect(carte('Essai Modele'), findsOneWidget);
         expect(find.text(t.admin.tableau.vivant.piecesAide), findsOneWidget);
         // Le nombre est celui du serveur, pas celui des cartes lues.
@@ -1389,9 +1384,8 @@ void main() {
       await tester.pump();
       PraxisVivant praxis() =>
           tester.widget<PraxisVivant>(find.byType(PraxisVivant));
-      // H10-BIS : la phrase attend les nombres qu'elle compare (les
-      // demandes se lisent apres les chiffres) ; des qu'elle s'ecrit, il
-      // parle.
+      // La phrase attend les nombres qu'elle compare (les demandes se lisent
+      // apres les chiffres) ; des qu'elle s'ecrit, il parle.
       for (int i = 0; i < 60 && !praxis().parle; i++) {
         await tester.pump(const Duration(milliseconds: 32));
       }

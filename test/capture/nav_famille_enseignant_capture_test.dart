@@ -1,10 +1,10 @@
-// NAV-FAMILLE-ENSEIGNANT (11/12/2026) : les parcours de retour du tuteur et
-// de l'enseignant, sur le VRAI routeur, en captures (390 et 1280), avec les
-// vraies polices et des donnees de demonstration (`test/fixtures`).
+// Les parcours de retour du tuteur et de l'enseignant, sur le VRAI routeur, en
+// captures (390 et 1280), avec les vraies polices et des donnees de
+// demonstration (`test/fixtures`).
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Mode
-// d'emploi : `test/capture/LISEZ-MOI.md`. Chaque parcours verifie aussi ou
-// mene le retour : la capture n'est que la preuve visuelle.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Chaque
+// parcours verifie aussi ou mene le retour : la capture n'est que la preuve
+// visuelle.
 
 import 'dart:async';
 

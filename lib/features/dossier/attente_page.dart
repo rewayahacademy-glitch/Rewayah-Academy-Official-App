@@ -40,17 +40,14 @@ import '../partage_offre/tuile_partage.dart';
 import '../talents/tuile_talents.dart';
 import 'apprenants_demande.dart';
 
-/// `TUT-00b` : le portail d'attente, refondu (05 section A, sous-paquet 3).
-///
 /// **Le statut exact et UNE prochaine action**, jamais des cartes empilees ni
 /// plusieurs boutons pleins : les pieces manquantes sont listees en une carte
 /// groupee, sans bouton par ligne, et la seule action pleine ouvre la premiere
 /// d'entre elles. La deconnexion reste toujours possible, en action discrete.
 ///
-/// Lot E6 (decision du directeur du 17/10/2026) : le portail ne fait plus
-/// que montrer l'etat. L'accuse et le contrat ne s'ouvrent plus un a un : une
-/// seule action, « Lire et accepter nos conditions », mene a la page unique
-/// des accords (`/attente/accords`).
+/// Le portail ne fait plus que montrer l'etat. L'accuse et le contrat ne
+/// s'ouvrent plus un a un : une seule action, « Lire et accepter nos conditions
+/// », mene a la page unique des accords (`/attente/accords`).
 ///
 /// Quatre etats, calcules en base par `etat_dossier()` et non ici : le portail
 /// doit dire exactement ce que l'administration voit, et deux calculs finissent
@@ -64,22 +61,22 @@ class AttentePage extends ConsumerStatefulWidget {
 }
 
 class _AttentePageState extends ConsumerState<AttentePage> {
-  /// Relit l'etat au retour dans l'application (P-ADM-11.1) : aucun signal
-  /// serveur n'existe (AD-BR-26), la relecture est le seul moyen honnete de
-  /// voir une decision prise pendant l'absence.
+  /// Relit l'etat au retour dans l'application : aucun signal serveur n'existe,
+  /// la relecture est le seul moyen honnete de voir une decision prise pendant
+  /// l'absence.
   late final AppLifecycleListener _cycle;
 
-  /// SALLE-3-ACCUEIL : la session a deja ete relue pour une candidature
-  /// confirmee (une seule fois, pas de boucle).
+  /// La session a deja ete relue pour une candidature confirmee (une seule
+  /// fois, pas de boucle).
   bool _sessionRelueConfirmee = false;
 
   @override
   void initState() {
     super.initState();
     _cycle = AppLifecycleListener(onResume: () => unawaited(_relire()));
-    // INSCRIPTION-3 : la demande vient de partir ; arrive ici, les reponses
-    // du questionnaire quittent l'appareil (le recapitulatif les gardait
-    // affichees jusqu'au depart).
+    // La demande vient de partir ; arrive ici, les reponses du questionnaire
+    // quittent l'appareil (le recapitulatif les gardait affichees jusqu'au
+    // depart).
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (mounted && ref.read(departDemandeProvider)) {
         ref.read(questionnaireInscriptionProvider.notifier).effacer();
@@ -128,11 +125,10 @@ class _AttentePageState extends ConsumerState<AttentePage> {
     final bool vueCand = candidatEnseignant && vueCandidature(lu);
     final CandidatureDossier? candidature =
         candidatEnseignant && lu.candidature.existe ? lu.candidature : null;
-    // SALLE-3-ACCUEIL : la candidature est confirmee (le serveur a active le
-    // compte). `/attente` ne retient pas ce compte : la session est relue une
-    // fois, et la garde existante l'envoie a son espace enseignant. Si la
-    // session ne change pas, la page reste, sans boucle ; reprendre l'application
-    // relit de nouveau.
+    // La candidature est confirmee (le serveur a active le compte). `/attente`
+    // ne retient pas ce compte : la session est relue une fois, et la garde
+    // existante l'envoie a son espace enseignant. Si la session ne change pas,
+    // la page reste, sans boucle ; reprendre l'application relit de nouveau.
     if (candidature != null &&
         candidature.etape == EtapeCandidature.confirmee &&
         candidature.issue == IssueCandidature.enCours &&
@@ -144,13 +140,12 @@ class _AttentePageState extends ConsumerState<AttentePage> {
         }
       });
     }
-    // PE-B4 (directeur, 19/11/2026, PARCOURS-ENSEIGNANT A9) : un candidat
-    // enseignant a son accueil a trois onglets (Dossier, Messages, Academie),
-    // dans `features/candidature`. La page ne lui garde que le compte suspendu.
-    // Familles, eleve adulte et compte sans candidature : la page d'avant,
-    // inchangee. « Candidat enseignant » se lit sur ce que le serveur rend (le
-    // dossier porte une candidature et n'est pas celui d'un titulaire de
-    // foyer), comme `candidatEnseignant` ci-dessus.
+    // PE-B4 : un candidat enseignant a son accueil a trois onglets (Dossier,
+    // Messages, Academie), dans `features/candidature`. La page ne lui garde
+    // que le compte suspendu. Familles, eleve adulte et compte sans candidature
+    // : la page d'avant, inchangee. « Candidat enseignant » se lit sur ce que
+    // le serveur rend (le dossier porte une candidature et n'est pas celui d'un
+    // titulaire de foyer), comme `candidatEnseignant` ci-dessus.
     if (lu != null &&
         candidature != null &&
         lu.etape != EtapeDossier.suspendu) {
@@ -167,15 +162,15 @@ class _AttentePageState extends ConsumerState<AttentePage> {
         ? (actionCand == null
               ? null
               : _Prochaine.vers(actionCand.libelle, actionCand.chemin))
-        // AUDIT-PORTAIL-CANDIDAT (14/11/2026) : en salle 2, un cadre neuf a
-        // accepter passe avant les accords et la piece.
+        // En salle 2, un cadre neuf a accepter passe avant les accords et la
+        // piece.
         : candidature != null && cadreAAccepterEnSalle2(candidature)
         ? _Prochaine.vers(t.attente.lireEtAccepter, Routes.attenteCadre)
         : lu != null
         ? _prochaine(
             lu,
-            // L5-01 : l'usage garde par le serveur d'abord ; le brouillon
-            // ne sert qu'aux comptes crees avant.
+            // L'usage garde par le serveur d'abord ; le brouillon ne sert
+            // qu'aux comptes crees avant.
             adulte: switch (lu.usage) {
               UsageTitulaire.moi => true,
               UsageTitulaire.famille => false,
@@ -204,16 +199,15 @@ class _AttentePageState extends ConsumerState<AttentePage> {
 
     return PageShell(
       // K-47 : un tuteur n'a pas de dossier a faire verifier, seulement un
-      // compte a ouvrir.
-      // INSCRIPTION-3 : avant que l'etat du dossier soit lu, l'inscription
-      // qui vient de s'achever sait deja que c'est un titulaire (famille ou
-      // « pour moi ») ; le titre ne passe plus de « Votre dossier » a « Votre
-      // compte » une fraction de seconde apres l'arrivee.
+      // compte a ouvrir. Avant que l'etat du dossier soit lu, l'inscription qui
+      // vient de s'achever sait deja que c'est un titulaire (famille ou « pour
+      // moi ») ; le titre ne passe plus de « Votre dossier » a « Votre compte »
+      // une fraction de seconde apres l'arrivee.
       titre: lu?.estTuteur ?? ref.watch(brouillonInscriptionProvider).titulaire
           ? t.attente.titreCompte
           : t.attente.titreDossier,
-      // HL-A-5 : le pied ne garde que Se deconnecter ; la prochaine action
-      // se place 16 sous la carte d'etat qu'elle confirme.
+      // Le pied ne garde que Se deconnecter ; la prochaine action se place 16
+      // sous la carte d'etat qu'elle confirme.
       actions: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -225,7 +219,7 @@ class _AttentePageState extends ConsumerState<AttentePage> {
             LienPaysVersement(candidature: candidature),
             Ecart.vXs,
           ],
-          // CAND-03 : le retrait est un lien discret, tant qu'il est permis.
+          // Le retrait est un lien discret, tant qu'il est permis.
           if (candidature != null && candidature.peutRetirer) ...<Widget>[
             LienRetraitCandidature(candidature: candidature),
             Ecart.vXs,
@@ -237,20 +231,20 @@ class _AttentePageState extends ConsumerState<AttentePage> {
           ),
         ],
       ),
-      // AD-NETTOYAGE-2 (m6, m8) : une seule tete (le titre de la page ; la
-      // carte d'etat porte le sien) et une colonne bornee comme la politique
-      // KYC, sans etirer la carte a 1140 sur bureau.
+      // Une seule tete (le titre de la page ; la carte d'etat porte le sien) et
+      // une colonne bornee comme la politique KYC, sans etirer la carte a 1140
+      // sur bureau.
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              // SALLE2-ENTRETIEN (directeur, 14/11/2026) : l'entretien proche
-              // ou ouvert, en tete, avec sa lumiere.
+              // SALLE2-ENTRETIEN : l'entretien proche ou ouvert, en tete, avec
+              // sa lumiere.
               if (candidature != null) const CarteEntretienProche(),
-              // ANNONCES-SIMPLES (14/11/2026) : les annonces de l'academie au
-              // candidat, dont le compte en attente ne lit pas la cloche.
+              // Les annonces de l'academie au candidat, dont le compte en
+              // attente ne lit pas la cloche.
               if (candidature != null) const AnnoncesRecues(),
               // En-tete de la salle, pour les etats qui gardent leurs ecrans.
               if (candidature != null &&
@@ -271,9 +265,9 @@ class _AttentePageState extends ConsumerState<AttentePage> {
                     ? _Illisible(erreur: etat.error ?? const FormatException())
                     : const _Patience(),
               ),
-              // HL-A-5 (DESIGN-GOV B) : les actions rattachees a la carte d'etat
-              // se placent 16 sous elle, au bord de fin, et non dans le pied ;
-              // pleine largeur sur mobile, largeur naturelle au-dela.
+              // Les actions rattachees a la carte d'etat se placent 16 sous
+              // elle, au bord de fin, et non dans le pied ; pleine largeur sur
+              // mobile, largeur naturelle au-dela.
               if (prochaine != null) ...<Widget>[
                 Ecart.vLg,
                 Align(
@@ -311,8 +305,8 @@ class _AttentePageState extends ConsumerState<AttentePage> {
                 Ecart.vLg,
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
-                  // AD-NETTOYAGE-2 (m7) : sans IntrinsicWidth, le Container centre
-                  // d'ActionPrincipale s'etire et le bouton se centre.
+                  // Sans IntrinsicWidth, le Container centre d'ActionPrincipale
+                  // s'etire et le bouton se centre.
                   child: _AuContenu(
                     actif: true,
                     child: ActionPrincipale(
@@ -326,41 +320,39 @@ class _AttentePageState extends ConsumerState<AttentePage> {
                   ),
                 ),
               ],
-              // PARCOURS-BOUT-EN-BOUT (directeur, 22/11/2026) : la frise de
-              // l'inscription d'une famille ou d'un eleve adulte, de la
-              // demande a l'enseignant affecte.
+              // La frise de l'inscription d'une famille ou d'un eleve adulte,
+              // de la demande a l'enseignant affecte.
               if (lu != null &&
                   lu.estTuteur &&
                   lu.etape == EtapeDossier.accesEnPreparation) ...<Widget>[
                 Ecart.vLg,
                 const BlocFriseInscription(),
               ],
-              // CAND-06 : « Aidez une personne a apprendre la parole d'Allah. »,
-              // facultatif.
-              // Pour qui candidate encore (pas apres un refus ni un retrait),
-              // sous l'etat et sa prochaine action, jamais avant.
+              // « Aidez une personne a apprendre la parole d'Allah. »,
+              // facultatif. Pour qui candidate encore (pas apres un refus ni un
+              // retrait), sous l'etat et sa prochaine action, jamais avant.
               if (candidature != null &&
                   candidature.issue == IssueCandidature.enCours)
                 const TuilePartageOffre(),
-              // CAND-07 : « Vos autres talents », facultatif, sous la tuile de
-              // partage. Le serveur dit si elle s'ouvre (apres l'envoi de la
+              // « Vos autres talents », facultatif, sous la tuile de partage.
+              // Le serveur dit si elle s'ouvre (apres l'envoi de la
               // candidature) ou s'il reste des reponses a relire ou a retirer
               // (candidature terminee) : sinon rien n'est rendu.
               if (candidature != null) const TuileTalents(),
-              // MESSAGES-CANDIDAT (CAND-Q06) : ecrire a l'Administration, et les
-              // messages non lus de la candidature.
+              // Ecrire a l'Administration, et les messages non lus de la
+              // candidature.
               if (candidature != null)
                 const EntreeMessagesCandidature(ecartAvant: Ecart.vLg),
-              // AUDIT-FAMILLE-3 (22/11/2026) : la famille ou l'eleve adulte
-              // dont la demande attend, est a completer ou refusee ecrit a la
-              // direction par la messagerie existante (fil « candidature »),
-              // sans nouvel ecran. Le candidat enseignant a la sienne.
+              // La famille ou l'eleve adulte dont la demande attend, est a
+              // completer ou refusee ecrit a la direction par la messagerie
+              // existante (fil « candidature »), sans nouvel ecran. Le candidat
+              // enseignant a la sienne.
               if (lu != null &&
                   lu.estTuteur &&
                   lu.etape == EtapeDossier.accesEnPreparation)
                 const EntreeMessagesCandidature(ecartAvant: Ecart.vLg),
-              // AUDIT-FAMILLE-1 : l'aide, pour qui n'arrive pas a joindre la
-              // direction autrement (courriel perdu, compte suspendu).
+              // L'aide, pour qui n'arrive pas a joindre la direction autrement
+              // (courriel perdu, compte suspendu).
               if (candidature == null) ...<Widget>[
                 Ecart.vLg,
                 const AideEntree(),
@@ -407,8 +399,7 @@ enum _Element {
 }
 
 /// Les elements restants, dans l'ordre : l'accuse, le contrat et le code de
-/// conduite se lisent et s'acceptent ensemble, sur une seule page
-/// (DECISION-ENTREE du 17/10/2026 ; CAND-Q15 pour le code de conduite).
+/// conduite se lisent et s'acceptent ensemble, sur une seule page.
 List<_Element> _elements(EtatDossier etat) {
   final List<PieceManquante> manquants = etat.manquants;
   return <_Element>[
@@ -431,8 +422,8 @@ _Prochaine? _prochaine(EtatDossier etat, {required bool adulte}) {
       _action(restants.first),
       _chemin(restants.first, adulte: adulte),
     ),
-    // « Corriger » mene au premier element a corriger (P-ADM-09.2) : la piece
-    // refusee figure dans manquants, apres les accords.
+    // « Corriger » mene au premier element a corriger : la piece refusee figure
+    // dans manquants, apres les accords.
     EtapeDossier.refuse
         when etat.correctionAutorisee != false && restants.isNotEmpty =>
       _Prochaine.vers(
@@ -489,8 +480,8 @@ class _Statut extends StatelessWidget {
                 : t.attente.dossierIncomplet,
             style: textes.headlineSmall,
           ),
-          // E11 : « Il reste N elements a fournir » ne se dit qu'a qui doit
-          // fournir une piece ; le tuteur n'a que des accords a accepter.
+          // « Il reste N elements a fournir » ne se dit qu'a qui doit fournir
+          // une piece ; le tuteur n'a que des accords a accepter.
           if (!etat.estTuteur) ...<Widget>[
             Ecart.vMd,
             Text(t.attente.reste(n: restants.length), style: textes.bodyMedium),
@@ -526,9 +517,7 @@ class _Statut extends StatelessWidget {
         ].join('\n'),
         icone: AppIcons.dossiers,
       ),
-      // Admission, lot B (decision du 27/10/2026, regle 1) : la famille et
-      // l'eleve adulte attendent la decision de la direction. Ni piece, ni
-      // delai promis ; l'e-mail dit la suite (regle 4).
+      // Ni piece, ni delai promis ; l'e-mail dit la suite (regle 4).
       EtapeDossier.accesEnPreparation => const _DemandeFamille(),
       EtapeDossier.refuse => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -539,9 +528,9 @@ class _Statut extends StatelessWidget {
           // toujours quand on arrive ici.
           Text(etat.motifRefus ?? '', style: textes.bodyLarge),
           Ecart.vMd,
-          // La phrase suit le premier element a corriger, celui que « Corriger »
-          // ouvre (P-ADM-09.2) ; sans element, la sortie est de joindre
-          // l'academie (K-47 : seul l'enseignant passe par ce refus).
+          // La phrase suit le premier element a corriger, celui que « Corriger
+          // » ouvre ; sans element, la sortie est de joindre l'academie (K-47 :
+          // seul l'enseignant passe par ce refus).
           Text(
             etat.correctionAutorisee == false
                 ? t.attente.correctionImpossible
@@ -552,18 +541,16 @@ class _Statut extends StatelessWidget {
           ),
         ],
       ),
-      // COMPTE-SUSPENDU (11/11/2026, lot reduit accepte par le pilote,
-      // verdict du garde-cap) : « Contacter l'academie » n'etait qu'un texte,
-      // sans moyen de contact. C'est maintenant un lien vers les mentions
-      // legales, la seule page atteignable sans role (`/juridique`,
-      // `deciderRedirection`) qui donne le courriel de contact ; ouverte par
-      // `push`, son retour ramene au portail. Le libelle reste « Contacter
-      // l'academie » : « Aide et contact » promettrait une aide que la page
-      // ne donne pas. Pas de bouton « Mes donnees » (RGPD art. 12.3 : une
-      // demande ecrite traitee dans le mois suffit ; l'export reste ferme aux
-      // comptes desactives) : une phrase, sous le lien, dit d'ecrire. Aucune
-      // raison affichee (aucune donnee en base). « Se deconnecter » reste
-      // dans le pied de la page.
+      // « Contacter l'academie » n'etait qu'un texte, sans moyen de contact.
+      // C'est maintenant un lien vers les mentions legales, la seule page
+      // atteignable sans role (`/juridique`, `deciderRedirection`) qui donne le
+      // courriel de contact ; ouverte par `push`, son retour ramene au portail.
+      // Le libelle reste « Contacter l'academie » : « Aide et contact »
+      // promettrait une aide que la page ne donne pas. Pas de bouton « Mes
+      // donnees » (RGPD art. 12.3 : une demande ecrite traitee dans le mois
+      // suffit ; l'export reste ferme aux comptes desactives) : une phrase,
+      // sous le lien, dit d'ecrire. Aucune raison affichee (aucune donnee en
+      // base). « Se deconnecter » reste dans le pied de la page.
       EtapeDossier.suspendu => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -663,8 +650,8 @@ class _DemandeFamille extends ConsumerWidget {
               key: const Key('attente-demande-refusee'),
               titre: t.attente.demandeRefuseeTitre,
               message: t.attente.demandeRefuseeMessage,
-              // AUDIT-FAMILLE-7 : la raison se lit ici, sans dependre d'un
-              // courriel perdu ou classe en pourriel.
+              // La raison se lit ici, sans dependre d'un courriel perdu ou
+              // classe en pourriel.
               detail: <String>[
                 ?_phraseMotifRefus(motif),
                 t.attente.demandeRefuseeDetail,
@@ -717,9 +704,8 @@ String? _phraseMotifRefus(String? modele) => switch (modele) {
   _ => null,
 };
 
-/// Admission, lot B (fiche du 29/10, §4) : qui la demande concerne, relu
-/// sur le serveur. Sans lecture (en cours, en echec, aucune ligne), rien :
-/// la page dit deja l'essentiel.
+/// Sans lecture (en cours, en echec, aucune ligne), rien : la page dit deja
+/// l'essentiel.
 class _ApprenantsDemande extends ConsumerWidget {
   const _ApprenantsDemande();
 

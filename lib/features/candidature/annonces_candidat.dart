@@ -1,15 +1,13 @@
-// ACCUEIL-CANDIDAT (directeur, 20/11/2026) : la rubrique « Annonces » de
-// l'onglet Messages du candidat. Les annonces detaillees EN GRILLE, chacune
-// avec sa pastille de priorite.
+// La rubrique « Annonces » de l'onglet Messages du candidat. Les annonces
+// detaillees EN GRILLE, chacune avec sa pastille de priorite.
 //
-// Source : le fil d'ANNONCES-SIMPLES (`mesAnnoncesProvider`,
-// `com_mes_annonces`), tel quel. Ce que le serveur rend pour une annonce :
-// id, titre, texte, publiee_le, vue. AUCUNE priorite :
+// Ce que le serveur rend pour une annonce : id, titre, texte, publiee_le, vue.
+// AUCUNE priorite :
 // - « Nouvelle » se lit sur `vue` (pas encore vue par ce candidat) ;
-// - « Urgent » a sa place prete ([PrioriteAnnonce.urgente]) mais ne
-//   s'affiche jamais tant que le serveur ne rend pas de priorite (champ
-//   manquant : une colonne `priorite` sur `public.com_annonces`, rendue par
-//   `com_mes_annonces`). Rien n'est devine ici.
+// - « Urgent » a sa place prete ([PrioriteAnnonce.urgente]) mais ne s'affiche
+// jamais tant que le serveur ne rend pas de priorite (champ manquant : une
+// colonne `priorite` sur `public.com_annonces`, rendue par `com_mes_annonces`).
+// Rien n'est devine ici.
 //
 // Etats : chargement (squelette), contenu, vide (une phrase), erreur et hors
 // connexion (une phrase vraie et « Reessayer »), capacite indisponible (la
@@ -170,7 +168,6 @@ class _EtatAnnoncesCandidat extends ConsumerState<AnnoncesCandidat> {
 }
 
 String _date(AnnonceRecue a) => t.com.annonces.fil.date(
-  // HEURES-PROFIL H2 : a l'heure du profil.
   date: dateCourte(chezMoi(a.publieeLe)),
   heure: heureMinute(chezMoi(a.publieeLe)),
 );

@@ -1,9 +1,6 @@
-// Captures de recette MA-NAV-1 sur le VRAI routeur : la navigation de l'eleve
-// (barre basse, rail, barre laterale), session eleve en Mode Accessibilite
-// (enfant) et en standard, clair et sombre, texte x1 et x2, a 320, tablette et
-// bureau (1440 x1 et x2). Le prefixe vient de CAPTURE_PREFIX (avant, apres).
+// Le prefixe vient de CAPTURE_PREFIX (avant, apres).
 //
-// Saute sans CAPTURE_DIR. Mode d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR.
 
 import 'dart:io';
 

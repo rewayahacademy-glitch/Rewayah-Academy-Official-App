@@ -1,5 +1,4 @@
-// Directeur, 13/11/2026 : tout l'arabe de CONTENU dans la police du Coran. Le
-// repere est pur : il lit le texte, jamais la langue de l'interface.
+// Le repere est pur : il lit le texte, jamais la langue de l'interface.
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';

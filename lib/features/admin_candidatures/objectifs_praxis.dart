@@ -1,6 +1,6 @@
-// PRAXIS-VISIBLE : les objectifs que Praxis se fixe (`direction_praxis_objectifs`,
-// PX-3), en tete de la page « Le travail de Praxis ». Lecture seule : Praxis
-// les fixe et les clot lui-meme, la direction les regarde.
+// Les objectifs que Praxis se fixe, en tete de la page « Le travail de Praxis
+// ». Lecture seule : Praxis les fixe et les clot lui-meme, la direction les
+// regarde.
 //
 // Trois parties dans une seule carte : les objectifs du jour ouverts, ceux de
 // la semaine ouverts (avec leur cible quand Praxis en a fixe une, et « Periode

@@ -1,11 +1,11 @@
-// ELV-VIDE-COUPE-1 : l'etat vide partage (`EmptyState`) ne coupe aucun mot,
-// meme a 320 px et texte x2, en mode standard comme en Interface guidee, en
-// LTR comme en RTL. Avant la correction, « Pas de cours aujourd'hui » rendait
-// « aujourd'hu / i » (standard) et « aujour / d'hui » (Interface guidee) sur
-// l'accueil eleve, et l'invitation coupait « enseignant ».
+// L'etat vide partage (`EmptyState`) ne coupe aucun mot, meme a 320 px et texte
+// x2, en mode standard comme en Interface guidee, en LTR comme en RTL. Avant la
+// correction, « Pas de cours aujourd'hui » rendait « aujourd'hu / i »
+// (standard) et « aujour / d'hui » (Interface guidee) sur l'accueil eleve, et
+// l'invitation coupait « enseignant ».
 //
-// Le constat et l'invitation passent par `TexteSansCoupure` : a l'echelle 1,
-// ou chaque mot tient, le rendu ne change pas (echelle de l'appareil gardee).
+// Le constat et l'invitation passent par `TexteSansCoupure` : a l'echelle 1, ou
+// chaque mot tient, le rendu ne change pas (echelle de l'appareil gardee).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

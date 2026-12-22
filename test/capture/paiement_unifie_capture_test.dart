@@ -1,8 +1,6 @@
-// Captures de recette PAIEMENT-UNIFIE P5 (23/11/2026) : la section « Paiement »
-// de la fiche d'un eleve lue par la direction, a 390, 1280 et 1440, en arabe,
-// puis la feuille « Reporter ». Donnees : fixtures synthetiques.
+// Donnees : fixtures synthetiques.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

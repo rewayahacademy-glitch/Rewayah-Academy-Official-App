@@ -1,6 +1,6 @@
-// La synthese d'une candidature (BE-DOSSIER, coordinateur, 16/11/2026) : la
-// table de correspondance reponse vers mot-cle et la fonction qui fabrique les
-// lignes du tableau. Les colonnes de la liste la reprendront telle quelle.
+// La synthese d'une candidature : la table de correspondance reponse vers
+// mot-cle et la fonction qui fabrique les lignes du tableau. Les colonnes de la
+// liste la reprendront telle quelle.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature_detail.dart';

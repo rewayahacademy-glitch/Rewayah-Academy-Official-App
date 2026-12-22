@@ -1,31 +1,22 @@
-// Les validations des operations sensibles (spec §21.4, §9.5 ; CPT-BR-09).
-// Interface posee par CPT-F, completee par CPT-VAL-1 (05/10) apres la
-// decision Q-8 = (a) du directeur : un onglet « A valider » dans la Finance
-// de la direction recoit les demandes du Comptable (paiement sensible,
-// retrait de la Reserve strategique, obligation ponctuelle, sa propre paie),
-// avec Valider et Refuser (motif obligatoire). Cote Comptable, la demande
-// passe « Validation demandee » puis « Validee » ou « Refusee (motif) ».
+// Les validations des operations sensibles. Cote Comptable, la demande passe «
+// Validation demandee » puis « Validee » ou « Refusee (motif) ».
 //
 // Une decision est prise par une **autre personne que le demandeur** : le
 // serveur le garantit et le rend en capacite sur chaque demande
 // ([DemandeValidation.permissions] : `approuver` permise, ou bloquee avec
-// `autoPaiement` quand la personne connectee est le demandeur). L'ecran ne
-// lit jamais un role et ne compare jamais deux noms : il rend la capacite.
-// Aucune decision n'est annoncee avant la reponse de la source.
+// `autoPaiement` quand la personne connectee est le demandeur). L'ecran ne lit
+// jamais un role et ne compare jamais deux noms : il rend la capacite. Aucune
+// decision n'est annoncee avant la reponse de la source.
 //
-// RPC servies depuis FAC-D-01 (migration 20261018090000,
-// `validations_finance_supabase.dart`), pour la nature `paiementRecu` ; les
-// autres natures attendent leur propre lot :
 // - `finance_validations_lister(etat?, nature?, objet_id?)` : les demandes
-//   visibles par l'appelant (la direction : toutes ; le Comptable : les
-//   siennes), chacune avec `actions_permises` / `raison_blocage` calcules
-//   pour l'appelant ;
+// visibles par l'appelant (la direction : toutes ; le Comptable : les siennes),
+// chacune avec `actions_permises` / `raison_blocage` calcules pour l'appelant ;
 // - `finance_validation_decider(demande_id, decision, motif?, cle)` :
-//   `security definer`, refuse `demandeur_ne_peut_pas_valider` si
-//   `auth.uid()` est le demandeur, `motif_obligatoire` pour un refus sans
-//   motif, `deja_decidee` si la demande n'est plus en attente ; idempotent
-//   par cle ; ecrit le journal ;
-// - `finance_validation_journal(demande_id)` (CPT-BR-17).
+// `security definer`, refuse `demandeur_ne_peut_pas_valider` si `auth.uid()`
+// est le demandeur, `motif_obligatoire` pour un refus sans motif,
+// `deja_decidee` si la demande n'est plus en attente ; idempotent par cle ;
+// ecrit le journal ;
+// - `finance_validation_journal(demande_id)`.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,23 +28,23 @@ import 'capacite_indisponible.dart';
 
 /// La nature d'une demande de validation.
 enum NatureDemandeValidation {
-  /// Un payout sensible (§21.4).
+  /// Un payout sensible.
   payoutSensible,
 
-  /// Un retrait de la Reserve strategique (§9.5).
+  /// Un retrait de la Reserve strategique.
   retraitReserve,
 
-  /// Une obligation de contractuel a approuver (§22.3).
+  /// Une obligation de contractuel a approuver.
   obligationAApprouver,
 
-  /// Le payout du Comptable lui-meme (§20).
+  /// Le payout du Comptable lui-meme.
   payoutDuComptable,
 
-  /// Un mouvement sortant d'un coffre protege (§10.3).
+  /// Un mouvement sortant d'un coffre protege.
   sortieCoffreProtege,
 
   /// Un paiement recu hors application, saisi par la comptabilite : il est
-  /// credite a l'eleve apres la validation de la direction (FAC-D-01).
+  /// credite a l'eleve apres la validation de la direction.
   paiementRecu,
 }
 
@@ -188,7 +179,7 @@ class RefusDecision implements Exception {
   String toString() => 'RefusDecision(${motif.name})';
 }
 
-/// Les validations (CPT-BR-09).
+/// Les validations.
 abstract interface class PortValidationsFinance {
   /// Les demandes, filtrees.
   Future<List<DemandeValidation>> demandes(FiltreDemandesValidation filtre);
@@ -204,11 +195,11 @@ abstract interface class PortValidationsFinance {
     String? motif,
   });
 
-  /// Le journal d'une demande (CPT-BR-17).
+  /// Le journal d'une demande.
   Future<List<EntreeJournal>> journal(String demandeId);
 }
 
-/// Aucune source : l'ecran dit « Pas encore disponible » (CPT-BR-09).
+/// Aucune source : l'ecran dit « Pas encore disponible ».
 class ValidationsFinanceIndisponibles implements PortValidationsFinance {
   /// Cree l'implementation.
   const ValidationsFinanceIndisponibles();

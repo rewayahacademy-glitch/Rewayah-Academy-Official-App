@@ -1,7 +1,4 @@
-// Admission, lot C (decision du directeur du 27/10/2026, §3 et §4 ; fiche
-// docs/current/FICHE-ADMISSION-LOT-C-2026-10-30.md) : les demandes des
-// familles et des eleves adultes, telles que la direction les traite. Le
-// serveur decide de tout (migration 20261030140000) : chaque geste est une
+// Le serveur decide de tout (migration 20261030140000) : chaque geste est une
 // regle serveur avec motif, auteur et journal, et son e-mail part par la file.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,11 +6,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'admissions_direction_supabase.dart';
 
-/// Les deux populations des admissions.
-/// L2 des listes (01/11/2026) : la demande a ouvrir depuis une ligne
-/// « En attente » de Comptes : la population et le nom de la personne, que la
-/// page des demandes cherche. Passee en `extra` de la navigation, jamais dans
-/// l'adresse (`DECISION-LISTES-2026-10-23.md` §5.9).
+/// Les deux populations des admissions. L2 des listes : la demande a ouvrir
+/// depuis une ligne « En attente » de Comptes : la population et le nom de la
+/// personne, que la page des demandes cherche. Passee en `extra` de la
+/// navigation, jamais dans l'adresse.
 typedef DemandeAdmissionAOuvrir = ({
   PopulationAdmission population,
   String recherche,

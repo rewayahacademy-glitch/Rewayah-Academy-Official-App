@@ -1,9 +1,6 @@
-// Captures R3 de PROFILS P3 (points 1 et 2) : la Bibliotheque en tete de
-// « Mes classes » de l'enseignant (demonstration, donnees synthetiques).
-// 390 et 1440, clair, sombre, arabe, texte x2.
-//
-// CAPTURE_DIR=$PWD/docs/current/captures/E2E/profils-p3 \
-//   flutter test test/capture/profils_p3_capture_test.dart
+// Captures R3 de PROFILS P3 (points 1 et 2) : la Bibliotheque en tete de « Mes
+// classes » de l'enseignant (demonstration, donnees synthetiques). 390 et 1440,
+// clair, sombre, arabe, texte x2.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

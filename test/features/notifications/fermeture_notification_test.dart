@@ -1,8 +1,8 @@
-// CALENDRIER-ET-PAUSES (13/11/2026) : les notifications de fermeture de
-// l'academie (« fermeture_annoncee », « fermeture_levee »). Le contenu en
-// francais et en arabe, jamais une date limite ni une duree, l'heure de La
-// Mecque toujours dite ; l'adaptateur lit l'evenement ; la ligne s'affiche dans
-// le centre de notifications et MENE A LA CLASSE, par le vrai routeur.
+// Les notifications de fermeture de l'academie (« fermeture_annoncee », «
+// fermeture_levee »). Le contenu en francais et en arabe, jamais une date
+// limite ni une duree, l'heure de La Mecque toujours dite ; l'adaptateur lit
+// l'evenement ; la ligne s'affiche dans le centre de notifications et MENE A LA
+// CLASSE, par le vrai routeur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

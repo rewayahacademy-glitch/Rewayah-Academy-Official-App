@@ -1,11 +1,11 @@
-// L'ajout d'un profil eleve (lot B, sous-paquet 2), sur le VRAI routeur.
+// L'ajout d'un profil eleve, sur le VRAI routeur.
 //
-// Chaque parcours part de la navigation (onglet Foyer de la barre basse, puis
-// « Ajouter un profil eleve ») et TOUCHE les cartes, les champs et les
-// boutons : un `routeur.go` seul ne prouve pas qu'un ecran est atteignable
-// (registre, section 5 bis). Le port de creation reel (`CreationProfilEleve
-// Appairage`, contrat K3) tourne sur un faux service d'appairage ; le double
-// du port sert seulement a tenir un envoi ouvert (double soumission).
+// Chaque parcours part de la navigation (onglet Foyer de la barre basse, puis «
+// Ajouter un profil eleve ») et TOUCHE les cartes, les champs et les boutons :
+// un `routeur.go` seul ne prouve pas qu'un ecran est atteignable (registre,
+// section 5 bis). Le port de creation reel (`CreationProfilEleve Appairage`,
+// contrat K3) tourne sur un faux service d'appairage ; le double du port sert
+// seulement a tenir un envoi ouvert (double soumission).
 
 import 'dart:async';
 
@@ -149,7 +149,7 @@ Future<void> _ouvrirAjout(WidgetTester tester, {bool bureau = false}) async {
         .go(Routes.tuteurFoyer);
     await stabiliser(tester);
   } else {
-    // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre.
+    // Le Foyer n'est plus dans la barre.
     GoRouter.of(tester.element(find.byType(NavShell).first))
         .go(Routes.tuteurFoyer);
     await stabiliser(tester);
@@ -251,10 +251,8 @@ void main() {
         await _ouvrirAjout(tester);
 
         // Les cles « procheTitre » et « procheDescription » sont retirees de
-        // l'i18n (EA-5c) : le texte ne peut plus revenir a l'ecran.
+        // l'i18n : le texte ne peut plus revenir a l'ecran.
         expect(find.text('Un proche adulte'), findsNothing);
-        // Directeur, 08/11/2026 : « Moi-meme » est LA place de la demarche
-        // de l'adulte, un choix du groupe, jamais une carte a part.
         expect(
           find.descendant(
             of: find.byKey(FormulaireProfilEleve.choixKey),
@@ -331,10 +329,9 @@ void main() {
   });
 
   group('Ajout : erreurs sous les champs', () {
-    // Directeur, 08/11/2026 : « les champs obligatoires doivent avoir une
-    // étoile rouge ou point ». La marque partagee (point d'alerte de
-    // TitreChamp) sur les quatre champs de « Qui est l'eleve ? », et le
-    // lecteur d'ecran dit « champ obligatoire ».
+    // La marque partagee (point d'alerte de TitreChamp) sur les quatre champs
+    // de « Qui est l'eleve ? », et le lecteur d'ecran dit « champ obligatoire
+    // ».
     testWidgets('qui est l eleve : prenom, nom, age et genre portent la '
         'marque des champs obligatoires, lue par le lecteur d ecran', (
       WidgetTester tester,
@@ -412,7 +409,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        // MINEUR-FANTOME (06/11/2026) : 18 ans et plus ne se choisissent pas.
+        // 18 ans et plus ne se choisissent pas.
         expect(find.byKey(FormulaireProfilEleve.ageChoixKey(18)), findsNothing);
         expect(find.byKey(FormulaireProfilEleve.ageChoixKey(19)), findsNothing);
 
@@ -421,9 +418,9 @@ void main() {
           'Aya',
         );
         await tester.enterText(find.byKey(FormulaireProfilEleve.nomKey), 'Ba');
-        // SANS-BARRE-FIXE : l'action suit le contenu, dans le fil de la page
-        // (PLAN-TROIS-SALLES §2.2). Le champ saisi ramene d'abord son curseur
-        // dans la vue ; ensuite seulement on fait venir l'action.
+        // L'action suit le contenu, dans le fil de la page. Le champ saisi
+        // ramene d'abord son curseur dans la vue ; ensuite seulement on fait
+        // venir l'action.
         await stabiliser(tester);
         await _toucher(tester, find.byKey(FormulaireProfilEleve.actionKey));
         expect(find.text(t.foyer.ajout.erreurs.ageRequis), findsOneWidget);
@@ -762,7 +759,7 @@ void main() {
 
       expect(find.text(t.foyer.ajout.refus.ageHorsBornes), findsOneWidget);
       expect(
-        // DUREE-INSECABLE-4 : « 17 ans » insecable a l'ecran.
+        // « 17 ans » insecable a l'ecran.
         find.text(
           LibellesGroupe.insecable(
             t.foyer.ajout.erreurs.ageHorsBornes(min: 6, max: 17),
@@ -960,7 +957,7 @@ void main() {
       await _remplir(tester);
 
       expect(find.text(t.foyer.ajout.horsLigne), findsOneWidget);
-      // EA-HL-DOUBLE-1 : la note dit ce qui attend, le bandeau dit le reseau.
+      // La note dit ce qui attend, le bandeau dit le reseau.
       expectHorsLigneUneFois();
       expect(_action(tester), isNull);
       expect(service.enfantsCrees, isEmpty);
@@ -1025,8 +1022,8 @@ void main() {
       });
     }
 
-    // RECHARGE-1 (03/11/2026) : « Reessayer » n'invalidait qu'un provider
-    // qui relisait la session deja en memoire ; il redemande la session.
+    // « Reessayer » n'invalidait qu'un provider qui relisait la session deja en
+    // memoire ; il redemande la session.
     testWidgets('session illisible : Reessayer redemande la session', (
       WidgetTester tester,
     ) async {

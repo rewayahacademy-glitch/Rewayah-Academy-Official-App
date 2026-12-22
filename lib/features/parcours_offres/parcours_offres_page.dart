@@ -28,13 +28,13 @@ import 'libelles_vitrine.dart';
 /// Le parcours de personnalisation, puis le choix d'un horaire vitrine.
 ///
 /// **Une question par page, jamais un formulaire.** Le gabarit est celui de
-/// l'inscription (`PageParcours`, ADR-013) et les cartes sont celles du produit
-/// (`ChoiceCardGroup`) : ce parcours n'invente aucun composant.
+/// l'inscription et les cartes sont celles du produit (`ChoiceCardGroup`) : ce
+/// parcours n'invente aucun composant.
 ///
 /// **Ce que ce parcours ne demande jamais** : ni « quel horaire voulez-vous »,
 /// ni champ libre pour un cours sur mesure, ni date de naissance, ni position
-/// precise. Les horaires proposes sont ceux que l'academie publie, et
-/// seulement eux.
+/// precise. Les horaires proposes sont ceux que l'academie publie, et seulement
+/// eux.
 ///
 /// **Ce qu'il ne promet jamais** : aucune place reservee, aucun enseignant,
 /// aucun groupe. Le dernier ecran enregistre une preference et le dit avec ce
@@ -61,7 +61,7 @@ class ParcoursOffresPage extends ConsumerStatefulWidget {
   /// Le choix de l'age, pose seulement si la fiche n'a pas de tranche.
   static const Key ageKey = Key('parcours.age');
 
-  /// Le recapitulatif d'un profil deja rempli (FOYER-PARCOURS, 07/11/2026).
+  /// Le recapitulatif d'un profil deja rempli.
   static const Key recapitulatifKey = Key('parcours.recapitulatif');
 
   /// La puce d'un age.
@@ -97,10 +97,9 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
   String? get _fuseau => _b.fuseau ?? _apprenant?.fuseauFoyer;
   NiveauDeclare? get _niveau => _b.niveau ?? _apprenant?.niveauDeclare;
 
-  // Aucune branche codee cote client (mandat LA-4 : branches serveur
-  // seulement). L'ancienne deduction « debut_lettres => apprendre_a_lire »
-  // a ete retiree (REVUE LA-F) : 0043 ne rend aucune regle de branchement,
-  // la question de l'objectif est donc posee a tous.
+  // Aucune branche codee cote client. L'ancienne deduction « debut_lettres =>
+  // apprendre_a_lire » a ete retiree (REVUE LA-F) : 0043 ne rend aucune regle
+  // de branchement, la question de l'objectif est donc posee a tous.
   ObjectifApprentissage? get _objectif => _b.objectif ?? _apprenant?.objectif;
 
   /// Le fuseau retenu, ou une suggestion d'apres l'horloge de l'appareil tant
@@ -120,13 +119,13 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
       ?.where((ParcoursApprenant p) => p.eleveId == widget.eleveId)
       .firstOrNull;
 
-  /// Les questions de cet apprenant ; le total « n sur N » se calcule sur
-  /// cette liste.
+  /// Les questions de cet apprenant ; le total « n sur N » se calcule sur cette
+  /// liste.
   ///
-  /// **L'age n'est demande qu'une fois** (DECISION-ENTREE-2026-10-17) : a
-  /// l'ajout du profil, en annees. Le serveur en a deduit la tranche ; le
-  /// parcours la reprend et ne repose pas la question. Elle ne revient, sous
-  /// la meme forme (en annees), que si la fiche n'a pas encore de tranche.
+  /// **L'age n'est demande qu'une fois** : a l'ajout du profil, en annees. Le
+  /// serveur en a deduit la tranche ; le parcours la reprend et ne repose pas
+  /// la question. Elle ne revient, sous la meme forme (en annees), que si la
+  /// fiche n'a pas encore de tranche.
   List<_Question> get _questions => <_Question>[
     for (final _Question q in _Question.values)
       if (q != _Question.age || _ageADemander) q,
@@ -157,9 +156,8 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
 
   /// Quitte le questionnaire sans rien perdre : le brouillon reste, et la
   /// prochaine visite reprend a la meme question.
-  // NAV-FAMILLE-ENSEIGNANT : la page d'ou l'on est entre ; sinon l'Accueil.
-  // H19-F (S1-05) : l'Accueil de son espace ; pour soi, celui de l'eleve
-  // adulte, jamais celui de la famille.
+  // La page d'ou l'on est entre ; sinon l'Accueil. H19-F (S1-05) : l'Accueil de
+  // son espace ; pour soi, celui de l'eleve adulte, jamais celui de la famille.
   void _quitter() => retourBureau(
     context,
     repli: widget.soi ? Routes.eleveAdulte : Routes.tuteurAccueil,
@@ -200,10 +198,10 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
     return t.commun.retour;
   }
 
-  /// FOYER-PARCOURS (07/11/2026) : apres un envoi reussi (horaire choisi ou
-  /// demande enregistree), les reponses en cours sont effacees. La prochaine
-  /// visite part de ce que le serveur sait (le recapitulatif), jamais de la
-  /// derniere question ni de la question de l'age.
+  /// Apres un envoi reussi (horaire choisi ou demande enregistree), les
+  /// reponses en cours sont effacees. La prochaine visite part de ce que le
+  /// serveur sait (le recapitulatif), jamais de la derniere question ni de la
+  /// question de l'age.
   void _oublierBrouillon() {
     ref.read(brouillonsParcoursProvider).remove(widget.eleveId);
     ref.read(_agesParcoursProvider).remove(widget.eleveId);
@@ -219,9 +217,8 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
     )[widget.eleveId];
     // Seulement quand une demande vit deja : « horaire a choisir » ouvre
     // directement les horaires, comme le promet « Voir les horaires » de
-    // l'Accueil.
-    // VT-STOCK-E : un parcours de la vitrine ouvert (jusqu'a « Demande
-    // envoyee ») garde sa page ; le recapitulatif ne la remplace pas.
+    // l'Accueil. Un parcours de la vitrine ouvert (jusqu'a « Demande envoyee »)
+    // garde sa page ; le recapitulatif ne la remplace pas.
     final bool vitrineOuverte =
         ref.watch(brouillonsVitrineProvider)[widget.eleveId]?.pile.isNotEmpty ??
         false;
@@ -358,8 +355,7 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
 
     // Une cle par question : sans elle, Flutter reprend l'etat du groupe de
     // choix de la question voisine (meme type, meme place), et un retour
-    // arriere montrait le lieu du foyer sans le cocher (robot de la pile,
-    // 07/11/2026).
+    // arriere montrait le lieu du foyer sans le cocher.
     final _Question question = _questions[_pageCourante];
     return KeyedSubtree(
       key: ValueKey<_Question>(question),
@@ -465,8 +461,7 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
             style: textes.bodyMedium,
           ),
         ],
-        // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
-        // enseignants, visible dans le suivi de la demande.
+        // La liste des enseignants, visible dans le suivi de la demande.
         const LienNosEnseignants(),
         Ecart.vXl,
         if (horaire != null) ...<Widget>[
@@ -629,7 +624,7 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
             : ReponseChoix(valeurs: <String>{retenu}),
         options: <OptionChoix>[
           if (foyerHorsListe)
-            // La fonction unique des villes de fuseau (FUSEAU-UNIQUE).
+            // La fonction unique des villes de fuseau.
             OptionChoix(
               valeur: duFoyer,
               libelle: villeDuFuseauLibelle(duFoyer),
@@ -686,9 +681,9 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
       question: t.parcours.objectifQuestion,
       explication: _pour(t.parcours.objectifRaison),
       libelleAction: t.commun.continuer,
-      // VT-STOCK-E : la question des moments de la journee a disparu (les
-      // jours et l'heure du parcours de la vitrine la remplacent) ; la
-      // derniere question enregistre le profil.
+      // La question des moments de la journee a disparu (les jours et l'heure
+      // du parcours de la vitrine la remplacent) ; la derniere question
+      // enregistre le profil.
       onAction: _objectif == null
           ? null
           : () => unawaited(_enregistrerProfil()),
@@ -738,9 +733,8 @@ class _EtatParcours extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
-    // ADULTE-FICHE (14/12/2026) : jamais une colonne de telephone etiree sur
-    // ordinateur (directeur, 21/11/2026 ; garde de bureau B4 et B5) : la
-    // colonne d'un formulaire, centree, pour les deux routes de cette page
+    // Jamais une colonne de telephone etiree sur ordinateur : la colonne d'un
+    // formulaire, centree, pour les deux routes de cette page
     // (`/tuteur/parcours/:eleveId`, `/eleve/adulte/parcours`).
     return PageShell(
       key: cle,

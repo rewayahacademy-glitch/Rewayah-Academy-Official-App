@@ -64,7 +64,7 @@ class GestePush {
   /// Un geste attend la reponse.
   final bool enCours;
 
-  /// H14-A : la notification d'essai attend la reponse du serveur.
+  /// La notification d'essai attend la reponse du serveur.
   final bool envoiEssai;
 
   /// Le dernier retour, a dire a la personne.
@@ -136,9 +136,8 @@ class GestesPush extends Notifier<GestePush> {
     _fin(message, nature: nature);
   }
 
-  /// H14-A (18/12/2026) : « Recevoir une notification d'essai ». Le serveur la
-  /// pose pour la personne seule ; elle arrive dans la minute sur ses appareils
-  /// abonnes.
+  /// « Recevoir une notification d'essai ». Le serveur la pose pour la personne
+  /// seule ; elle arrive dans la minute sur ses appareils abonnes.
   Future<void> essayer() async {
     final PortPush? port = ref.read(portPushProvider);
     if (port == null || state.enCours || state.envoiEssai) return;
@@ -240,8 +239,8 @@ class ReglagesPushVue extends ConsumerWidget {
         // L'etat de cet appareil d'abord : c'est ce que la personne vient
         // regler ; le bouton est au pied de la feuille.
         Text(phraseAppareil(e), style: textes.titleSmall),
-        // H14-A : l'essai, seulement quand cet appareil recoit (sinon le pied
-        // propose d'activer).
+        // L'essai, seulement quand cet appareil recoit (sinon le pied propose
+        // d'activer).
         if (e.actif)
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -269,9 +268,8 @@ class ReglagesPushVue extends ConsumerWidget {
                 LigneRubrique(
                   libelle: _libelle(c),
                   legende: _legende(c),
-                  // H11-SUITE : la bascule se pose au toucher ; si le
-                  // serveur ne confirme pas, elle revient et l'avis en haut
-                  // dit la cause.
+                  // La bascule se pose au toucher ; si le serveur ne confirme
+                  // pas, elle revient et l'avis en haut dit la cause.
                   controle: BasculeAnticipee(
                     valeur: e.serveur.categories[c] ?? true,
                     actif: !geste.enCours && port != null,

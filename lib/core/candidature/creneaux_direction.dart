@@ -1,9 +1,8 @@
-/// SALLE-2-ENTRETIEN (07/11/2026) : les creneaux d'entretien, cote direction,
-/// sur V1-b (`20261109200000_v1b_creneaux_entretien.sql`, en production,
-/// jamais appele jusqu'ici) : `lister_creneaux_entretien`,
-/// `ouvrir_creneau_entretien`, `annuler_creneau_entretien`, et
-/// `personnel_entretiens` (le personnel de son cote) pour choisir les
-/// personnes qui menent l'entretien.
+/// Les creneaux d'entretien, cote direction, sur V1-b
+/// (`20261109200000_v1b_creneaux_entretien.sql`, en production, jamais appele
+/// jusqu'ici) : `lister_creneaux_entretien`, `ouvrir_creneau_entretien`,
+/// `annuler_creneau_entretien`, et `personnel_entretiens` (le personnel de son
+/// cote) pour choisir les personnes qui menent l'entretien.
 ///
 /// Le serveur decide de tout : la portee de genre (un creneau declare son
 /// cote), la regle des fondateurs, les bornes du debut et de la duree. Les
@@ -125,9 +124,9 @@ abstract interface class PortCreneauxDirection {
   /// 20261119200100). La meme source que le serveur, jamais une liste ici.
   Future<List<String>> langues();
 
-  /// Ouvre un creneau. [RefusCreneau] sur un refus metier. Avec [finPlage]
-  /// (SALLE2-ENTRETIEN, 14/11/2026), publie la plage de [debut] a [finPlage],
-  /// decoupee par le serveur en creneaux de [dureeMinutes], tout ou rien.
+  /// Ouvre un creneau. [RefusCreneau] sur un refus metier. Avec [finPlage],
+  /// publie la plage de [debut] a [finPlage], decoupee par le serveur en
+  /// creneaux de [dureeMinutes], tout ou rien.
   Future<void> ouvrir({
     required String cote,
     required DateTime debut,

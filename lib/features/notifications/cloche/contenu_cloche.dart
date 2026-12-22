@@ -1,13 +1,12 @@
 // Le contenu de la cloche, le meme dans le panneau d'ordinateur, la feuille du
-// telephone et la page complete (CLOCHE-C, decision du directeur du
-// 21/11/2026, `DECISION-ANNONCES-NOTIFS-2026-11-21.md` ; maquette : style C).
+// telephone et la page complete.
 //
 // Trois onglets (« Tout », « Annonces », « A faire ») avec leur nombre, une
 // ligne par element, le detail dans la meme surface (toucher la ligne l'ouvre
-// et la marque lue), la croix des annonces avec « Annuler » pendant 5 s,
-// « Tout marquer comme lu », 20 elements a la fois puis « Voir plus ». Tous
-// les etats : chargement (squelette), vide par onglet, echec avec sa cause et
-// « Reessayer », hors ligne, page suivante en cours, tout lu.
+// et la marque lue), la croix des annonces avec « Annuler » pendant 5 s, « Tout
+// marquer comme lu », 20 elements a la fois puis « Voir plus ». Tous les etats
+// : chargement (squelette), vide par onglet, echec avec sa cause et « Reessayer
+// », hors ligne, page suivante en cours, tout lu.
 
 import 'dart:async';
 
@@ -163,11 +162,11 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
 
   // -- Gestes ---------------------------------------------------------------
 
-  /// H11 (DECISION-FLUIDITE §1, geste instantane) : la notification est
-  /// montree lue tout de suite, partout (ligne, onglets, point de la cloche,
-  /// halo du cercle Compte) ; le serveur est appele ensuite. Un echec la
-  /// rend non lue et l'avis le dit, meme si la cloche a ete fermee entre-temps
-  /// (une notification qui mene ailleurs ferme la surface).
+  /// La notification est montree lue tout de suite, partout (ligne, onglets,
+  /// point de la cloche, halo du cercle Compte) ; le serveur est appele
+  /// ensuite. Un echec la rend non lue et l'avis le dit, meme si la cloche a
+  /// ete fermee entre-temps (une notification qui mene ailleurs ferme la
+  /// surface).
   Future<void> _lireNotification(NotificationTuteur n) async {
     if (n.lue) return;
     final PortNotifications port = ref.read(notificationsPagePortProvider);
@@ -226,9 +225,9 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
     }
   }
 
-  /// Ferme [a] : la ligne devient « Annonce fermee. Annuler » pendant 5 s,
-  /// puis s'efface ; le serveur est appele tout de suite, un echec rouvre la
-  /// ligne et le dit (DECISION-FLUIDITE).
+  /// Ferme [a] : la ligne devient « Annonce fermee. Annuler » pendant 5 s, puis
+  /// s'efface ; le serveur est appele tout de suite, un echec rouvre la ligne
+  /// et le dit.
   Future<void> _fermer(AnnonceCloche a) async {
     final FermeturesCloche fermetures = ref.read(
       fermeturesClocheProvider.notifier,
@@ -344,7 +343,7 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
 
     final bool notifsIndispo = valeur.error is CapaciteIndisponible;
-    // H11 : les lectures faites d'avance s'appliquent a la liste montree.
+    // Les lectures faites d'avance s'appliquent a la liste montree.
     final Set<String> luesAvance = ref.watch(lecturesAnticipeesProvider);
     final List<NotificationTuteur> notifs = valeur.hasValue && !notifsIndispo
         ? avecLecturesAnticipees(<NotificationTuteur>[
@@ -624,7 +623,7 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
                 key: ContenuCloche.cleOnglets,
                 libelle: c.ongletsLibelle,
                 // A l'etroit (320, texte agrandi), des icones et non un menu
-                // deroulant (RESTE-A-FAIRE §0 bis).
+                // deroulant.
                 iconesEnRepli: true,
                 sections: <Segment<OngletCloche>>[
                   segment(
@@ -1187,9 +1186,8 @@ class ActionToutLireCloche extends ConsumerWidget {
 }
 
 /// Marque lues toutes les notifications (si le port le sait) et vues les
-/// annonces lues. H11 (DECISION-FLUIDITE §1, geste instantane) : tout est
-/// montre lu tout de suite ; un echec rend les notifications non lues et le
-/// dit ([retourClocheProvider]).
+/// annonces lues. Tout est montre lu tout de suite ; un echec rend les
+/// notifications non lues et le dit ([retourClocheProvider]).
 Future<void> toutLireCloche(
   WidgetRef ref, {
   required List<NotificationTuteur> notifications,

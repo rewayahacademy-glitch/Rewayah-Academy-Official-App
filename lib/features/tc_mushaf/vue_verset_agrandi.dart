@@ -39,7 +39,7 @@ class VueVersetAgrandi extends ConsumerWidget {
   /// Cree le rendu verset.
   ///
   /// [pageFeuilletee] : la page a rendre quand ce rendu est un feuillet d'un
-  /// feuilletage (MUSHAF-MODES) ; `null`, la page ouverte du lecteur.
+  /// feuilletage ; `null`, la page ouverte du lecteur.
   const VueVersetAgrandi({
     this.pageFeuilletee,
     this.lecteur = false,
@@ -49,9 +49,8 @@ class VueVersetAgrandi extends ConsumerWidget {
   /// La page du feuillet, ou `null` pour la page ouverte.
   final int? pageFeuilletee;
 
-  /// MUSHAF-L20 (directeur, PDF du 01/12, p. 13 : « lecture agrandie est
-  /// trop brute ») : dans le lecteur, le texte agrandi est pose sur le meme
-  /// papier, dans le meme cadre que la page.
+  /// Dans le lecteur, le texte agrandi est pose sur le meme papier, dans le
+  /// meme cadre que la page.
   final bool lecteur;
 
   @override
@@ -79,9 +78,9 @@ class VueVersetAgrandi extends ConsumerWidget {
       return _EtatNonLisible(vue: vue);
     }
 
-    // MUSHAF-MODES : avec la mise en page de Medine, les versets se suivent en
-    // texte continu, la rosace en ligne. Le texte KFGQPC va avec UthmanicHafs,
-    // et seulement avec elle ; sans la police, le texte Tanzil simple.
+    // Avec la mise en page de Medine, les versets se suivent en texte continu,
+    // la rosace en ligne. Le texte KFGQPC va avec UthmanicHafs, et seulement
+    // avec elle ; sans la police, le texte Tanzil simple.
     if (vue.estMadina15) {
       return ColonneContinueDeLaPage(
         vue: vue,
@@ -128,8 +127,8 @@ class ColonneContinueDeLaPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<bool> lecture = ref.watch(policeMushafDisponibleProvider);
-    // LIVRES-1 : tant que la police se charge, l'attente de la page ; jamais
-    // le texte simple puis le texte de l'edition sous les yeux du lecteur.
+    // Tant que la police se charge, l'attente de la page ; jamais le texte
+    // simple puis le texte de l'edition sous les yeux du lecteur.
     if (!lecture.hasValue && !lecture.hasError) {
       return const Center(child: CircularProgressIndicator.adaptive());
     }
@@ -153,13 +152,13 @@ class _EtatNonLisible extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // MA-TUTOIEMENT-1 : l'enrobage peut fournir ses phrases (vouvoiement).
+    // L'enrobage peut fournir ses phrases (vouvoiement).
     final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
     return switch (vue.etat) {
-      // LIVRES-2 : la page arrive du moteur des livres ; le squelette.
-      // Revue finale (04/12, point 6) : passe 20 s sans un octet recu, « la
-      // page n'est pas arrivee » et « Reessayer », comme le lecteur et la vue
-      // de la classe ; jamais un squelette sans fin.
+      // La page arrive du moteur des livres ; le squelette. Revue finale
+      // (04/12, point 6) : passe 20 s sans un octet recu, « la page n'est pas
+      // arrivee » et « Reessayer », comme le lecteur et la vue de la classe ;
+      // jamais un squelette sans fin.
       EtatLecteur.chargement => AttentePageCoran(
         page: vue.numero,
         attente: const Skeleton.texte(lignes: 6),
@@ -173,7 +172,7 @@ class _EtatNonLisible extends ConsumerWidget {
           icone: AppIcons.rienAAfficher,
         ),
       ),
-      // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause.
+      // Une phrase vraie par cause.
       EtatLecteur.indisponible || EtatLecteur.lecture => EtatSansTexteLecteur(
         PageNonArrivee(
           page: vue.numero,
@@ -211,7 +210,6 @@ class ColonneVersetsReflow extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
-        // [RESPONSIVE]
         final MetriqueTexteCoran metrique = MetriqueTexteCoran.calculer(
           largeurDisponible: contraintes.maxWidth,
           zoom: zoom,

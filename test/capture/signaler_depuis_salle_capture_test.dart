@@ -1,7 +1,4 @@
-// Captures de NON-BRANCHE-LIVRAISON 7 (08/11/2026) : dans la salle, la carte
-// d'un eleve porte « Signaler un besoin » ; la feuille ouverte dit, sans
-// reseau, que rien n'est parti. 390x844 @3 et 1440x900 @1, clair, francais
-// et arabe. Donnees de test uniquement.
+// Donnees de test uniquement.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 

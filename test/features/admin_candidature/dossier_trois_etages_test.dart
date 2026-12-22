@@ -354,8 +354,8 @@ void main() {
     );
   });
 
-  // MAJEUR-DIRECTION (17/11/2026) : l'age attesté par le candidat est la
-  // premiere ligne du resume, visible des l'ouverture du dossier.
+  // L'age attesté par le candidat est la premiere ligne du resume, visible des
+  // l'ouverture du dossier.
   group('age : la premiere ligne du resume', () {
     final s = t.recrutement.dossier3.synthese;
     final MajoriteCandidature attestee = MajoriteCandidature(
@@ -1024,8 +1024,8 @@ void main() {
       expect(_texte(tester), contains(t.recrutement.dossier3.raison.droit));
     });
 
-    // GESTES-RAISON (directeur, 16/11/2026) : la rangee dit toujours son etat,
-    // au meme endroit, quels que soient les boutons rendus.
+    // La rangee dit toujours son etat, au meme endroit, quels que soient les
+    // boutons rendus.
     for (final (
           String nom,
           DetailCandidature Function() detail,

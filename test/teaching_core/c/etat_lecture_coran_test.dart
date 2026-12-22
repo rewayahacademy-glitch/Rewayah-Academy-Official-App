@@ -76,8 +76,7 @@ void main() {
       );
 
       expect(apres.page, 100);
-      // Le focus, retire du choix (directeur, 11/11/2026), retombe sur la
-      // page du mushaf.
+      // Le focus, retire du choix, retombe sur la page du mushaf.
       expect(apres.mode, ModeRenduCoran.mushaf);
       expect(apres.origine, OrigineNavigation.groupe);
       expect(apres.revisionPartageeSuivie, 3);
@@ -203,8 +202,6 @@ void main() {
       expect(etat.origine, OrigineNavigation.personnelle);
     });
 
-    // Directeur, 11/11/2026 : le focus n'est plus offert ; demande, il
-    // retombe sur la page du mushaf.
     test('demander le focus retombe sur la page du mushaf', () {
       final EtatLectureCoran etat = const EtatLectureCoran.ouverture()
           .versMode(ModeRenduCoran.versetAgrandi)

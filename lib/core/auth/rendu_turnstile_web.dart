@@ -1,7 +1,7 @@
-// ANTI-ROBOT (03/11/2026) : le widget Turnstile monte dans la page web.
+// Le widget Turnstile monte dans la page web.
 //
-// Le script `challenges.cloudflare.com/turnstile/v0/api.js?render=explicit`
-// est charge par web/index.html (aucun paquet nouveau : `dart:js_interop` et
+// Le script `challenges.cloudflare.com/turnstile/v0/api.js?render=explicit` est
+// charge par web/index.html (aucun paquet nouveau : `dart:js_interop` et
 // `dart:ui_web` du SDK). Le widget est en mode gere, `interaction-only` :
 // invisible tant que Cloudflare ne demande rien ; quand il demande une
 // interaction, la case apparait et l'ecran lui reserve sa place.
@@ -61,8 +61,8 @@ class _RenduTurnstileState extends State<RenduTurnstile> {
       'createElement'.toJS,
       'div'.toJS,
     );
-    // PE-CASE-VERIFICATION : en bloc (la largeur du champ), rogne a sa place
-    // (rien ne deborde), aux coins des champs ; voir `styleHoteTurnstile`.
+    // En bloc (la largeur du champ), rogne a sa place (rien ne deborde), aux
+    // coins des champs ; voir `styleHoteTurnstile`.
     (hote['style']! as JSObject)['cssText'] = styleHoteTurnstile(
       rayon: AppRadius.sm,
     ).toJS;
@@ -112,8 +112,8 @@ class _RenduTurnstileState extends State<RenduTurnstile> {
       ..['sitekey'] = widget.cle.toJS
       ..['appearance'] = 'interaction-only'.toJS
       ..['language'] = widget.langue.toJS
-      // CAPTCHA-PLACE : le thème clair, jamais « auto » (la case sombre
-      // jurait sur le violet) ; taille flexible : la largeur du champ.
+      // Le thème clair, jamais « auto » (la case sombre jurait sur le violet) ;
+      // taille flexible : la largeur du champ.
       ..['theme'] = 'light'.toJS
       ..['size'] = 'flexible'.toJS
       ..['callback'] = ((JSString jeton) {

@@ -127,20 +127,20 @@ class AdminShell extends StatelessWidget {
   /// Ouvre « Mon compte », partage par tous les roles.
   final VoidCallback onCompte;
 
-  /// WEB-BUREAU (P1, 06/11/2026) : la deconnexion, dans le menu du compte en
-  /// haut a droite, a partir de 600 (au telephone, elle reste en bas du
-  /// Compte). Nul : le bouton « Mon compte » seul, comme avant.
+  /// La deconnexion, dans le menu du compte en haut a droite, a partir de 600
+  /// (au telephone, elle reste en bas du Compte). Nul : le bouton « Mon compte
+  /// » seul, comme avant.
   final VoidCallback? onDeconnexion;
 
   /// L'autre espace de la meme personne (« Mon espace enseignant »), dans le
   /// menu du compte au pied de la colonne. Nul : rien.
   final EntreeEspace? entreeEspace;
 
-  /// H5-H6 (17/12/2026, STU-3) : le contexte, ecrit en permanence pour une
-  /// personne qui en a plusieurs (« Bureau de la direction » pour un
-  /// enseignant ou un comptable) : sous son nom au pied de la colonne
-  /// (tablette, ordinateur), et dans la barre du haut au telephone, a cote du
-  /// Menu. Nul : rien (la direction elle-meme n'a que ce bureau).
+  /// Le contexte, ecrit en permanence pour une personne qui en a plusieurs («
+  /// Bureau de la direction » pour un enseignant ou un comptable) : sous son
+  /// nom au pied de la colonne (tablette, ordinateur), et dans la barre du haut
+  /// au telephone, a cote du Menu. Nul : rien (la direction elle-meme n'a que
+  /// ce bureau).
   final String? contexte;
 
   /// Le retour pose sur chaque page de la coquille (spec section 26 ter,
@@ -150,22 +150,20 @@ class AdminShell extends StatelessWidget {
   /// La cloche des alertes, ou `null` sans capacite « alertes » (Q5).
   final Widget? cloche;
 
-  /// MESSAGERIE-TEMPS-REEL (14/11/2026) : l'acces aux Messages avec le nombre
-  /// de non lus, pose seulement quand un message attend ; `null` sinon. Il
-  /// se range a cote de la cloche des alertes, a toutes les tailles.
+  /// L'acces aux Messages avec le nombre de non lus, pose seulement quand un
+  /// message attend ; `null` sinon. Il se range a cote de la cloche des
+  /// alertes, a toutes les tailles.
   final Widget? messages;
 
-  /// Le bandeau pose tout en haut de chaque page : l'alerte urgente
-  /// (ALERTE-1). Nul : aucun.
+  /// Le bandeau pose tout en haut de chaque page : l'alerte urgente. Nul :
+  /// aucun.
   ///
-  /// **Fige au-dessus de la page, jamais dans sa tete** (ALERTE-1b) : la
-  /// coquille le pose au-dessus de la page ouverte, hors de la zone qui
-  /// defile. Il reste en vue tant que l'alerte est ouverte, et pousse la page
-  /// vers le bas sans jamais la recouvrir (« tout en haut de l'ecran,
-  /// jusqu'a ce qu'elle soit traitee », decision du 05/10). Sa hauteur est
-  /// bornee a la moitie de la vue : au-dela (vue tres basse, texte a 400 %),
-  /// il defile dans sa propre zone et la page garde l'autre moitie
-  /// (WCAG 1.4.10).
+  /// **Fige au-dessus de la page, jamais dans sa tete** : la coquille le pose
+  /// au-dessus de la page ouverte, hors de la zone qui defile. Il reste en vue
+  /// tant que l'alerte est ouverte, et pousse la page vers le bas sans jamais
+  /// la recouvrir. Sa hauteur est bornee a la moitie de la vue : au-dela (vue
+  /// tres basse, texte a 400 %), il defile dans sa propre zone et la page garde
+  /// l'autre moitie (WCAG 1.4.10).
   final Widget? bandeau;
 
   /// Ouvre les notifications (`/admin/notifications`). Nul : aucune cloche.
@@ -175,14 +173,14 @@ class AdminShell extends StatelessWidget {
   /// active (icone pleine, etat selectionne), aucun domaine ne l'etant.
   final bool notificationsActives;
 
-  /// CLOCHE-C (directeur, 21/11/2026) : la cloche posee par la route, qui
-  /// ouvre le panneau des notifications (ordinateur) ou la feuille
-  /// (telephone). Nulle : la cloche de [onNotifications], qui ouvre la page.
+  /// La cloche posee par la route, qui ouvre le panneau des notifications
+  /// (ordinateur) ou la feuille (telephone). Nulle : la cloche de
+  /// [onNotifications], qui ouvre la page.
   final Widget? clocheNotifications;
 
-  /// Ouvre la recherche metier (`/recherche`, RECH-D5) : la loupe d'en-tete
-  /// garde sa recherche de navigation et y ajoute ce lien. Nul quand aucun
-  /// domaine n'est servi a cet espace : la loupe est alors inchangee.
+  /// Ouvre la recherche metier : la loupe d'en-tete garde sa recherche de
+  /// navigation et y ajoute ce lien. Nul quand aucun domaine n'est servi a cet
+  /// espace : la loupe est alors inchangee.
   final VoidCallback? onRechercheMetier;
 
   /// Ouvre Le Studio (`/admin/studio`). Nul : aucune action Studio.
@@ -191,31 +189,26 @@ class AdminShell extends StatelessWidget {
   /// L'ecran affiche.
   final Widget child;
 
-  /// NAV-SOUS-LIENS (14/11/2026) : les pages de chaque domaine, montrees
-  /// par le panneau sur tablette et ordinateur (`sousLiensAdmin`). Vide :
-  /// aucun sous-lien, et les pages gardent leur sous-navigation.
+  /// Les pages de chaque domaine, montrees par le panneau sur tablette et
+  /// ordinateur (`sousLiensAdmin`). Vide : aucun sous-lien, et les pages
+  /// gardent leur sous-navigation.
   final Map<AdminDomaine, List<SousLien>> sousLiens;
 
   /// L'adresse de la page ouverte, pour allumer son sous-lien.
   final String? cheminCourant;
 
-  /// GESTION-ELEVES (CONTRAT-V1 §4.5) : le nombre « a faire » de chaque
-  /// sous-lien, par son adresse. Un nombre nul ou absent ne s'affiche pas.
+  /// Le nombre « a faire » de chaque sous-lien, par son adresse. Un nombre nul
+  /// ou absent ne s'affiche pas.
   final Map<String, int> compteursSousLiens;
 
   /// Le nombre « a faire » de chaque domaine (la somme de ses sous-liens
   /// utiles). Un nombre nul ou absent ne s'affiche pas.
   final Map<AdminDomaine, int> compteursDomaines;
 
-  /// MESSAGERIE-PLEIN-ECRAN : une conversation est ouverte ; au telephone
-  /// (moins de 600), la coquille rend la page seule, la conversation porte sa
-  /// propre barre.
+  /// Une conversation est ouverte ; au telephone (moins de 600), la coquille
+  /// rend la page seule, la conversation porte sa propre barre.
   final bool conversationOuverte;
 
-  /// Le nombre maximal de domaines. **Onze** depuis la decision du directeur
-  /// du 28/11/2026 : dix domaines (Inscriptions, Eleves et familles, Classes
-  /// et Equipe remplacent Personnes) et Direction, reserve ; distinct de
-  /// `NavShell.maxDestinations`.
   static const int maxDomaines = 11;
 
   /// Cles stables pour verifier les trois presentations adaptatives.
@@ -230,7 +223,7 @@ class AdminShell extends StatelessWidget {
     'admin-shell-contexte-barre',
   );
 
-  /// Cle du bouton du panneau, a partir de 1200 (NAV-REFONTE etape 4).
+  /// Cle du bouton du panneau, a partir de 1200.
   static const Key boutonPanneauKey = ValueKey<String>(
     'admin-shell-bouton-panneau',
   );
@@ -246,21 +239,20 @@ class AdminShell extends StatelessWidget {
   /// quatre autres roles pour un besoin qui n'est que le sien.
   static const double largeurBarreLaterale = 288;
 
-  /// La place que le titre de la page garde a cote des actions de l'en-tete,
-  /// en tailles de son texte (em, `headlineMedium` a l'echelle courante) :
-  /// en dessous, les actions quittent la ligne du titre (COUPE-MOTS-FOND-1).
+  /// La place que le titre de la page garde a cote des actions de l'en-tete, en
+  /// tailles de son texte (em, `headlineMedium` a l'echelle courante) : en
+  /// dessous, les actions quittent la ligne du titre.
   static const double _emTitreMinimum = 10;
 
-  // HALO 2a-bis (garde-cap, 11/11/2026) : l'arbitre des lumieres de la
-  // direction, pose une seule fois ici, comme dans NavShell ; aucun ecran ne
-  // le recopie.
+  // HALO 2a-bis : l'arbitre des lumieres de la direction, pose une seule fois
+  // ici, comme dans NavShell ; aucun ecran ne le recopie.
   @override
   Widget build(BuildContext context) =>
       ArbitreLumieres(child: _construire(context));
 
-  /// Le compte au pied de la colonne (NAV-REFONTE etape 4) : le meme pied
-  /// que les roles ([PiedComptePanneau]), photo, nom et menu (Mon compte,
-  /// theme, Se deconnecter).
+  /// Le compte au pied de la colonne : le meme pied que les roles
+  /// ([PiedComptePanneau]), photo, nom et menu (Mon compte, theme, Se
+  /// deconnecter).
   Widget _pied({required bool repliee}) => PiedComptePanneau(
     destination: Destination(
       libelle: t.nav.compte,
@@ -291,7 +283,7 @@ class AdminShell extends StatelessWidget {
       return child;
     }
 
-    // LOGO-APP : le logo d'en-tete ramene a l'Accueil admin.
+    // Le logo d'en-tete ramene a l'Accueil admin.
     void accueil() {
       if (AdminDomaine.accueil.chemin case final String chemin) {
         onAller(chemin);
@@ -310,22 +302,14 @@ class AdminShell extends StatelessWidget {
     // Les actions de l'en-tete de page, a partir de 600 : Recherche, theme,
     // compte, dans cet ordre (maquette 02A).
     //
-    // ALERTE-1b : le bandeau n'est plus rendu par `PageShell` (il etait dans
-    // la tete, qui defile avec le corps, et sortait de la vue) ; il est pose
-    // ici, au-dessus de la page, par [_ZoneBandeau], et reste en vue.
-    // PAGESHELL-200-1e (decide par delegation le 09/10) : la tete de la page
-    // (titre, onglets et, des 600, Recherche, theme, cloche, compte) reste
-    // fixe sous le bandeau, qui la pousse sans la recouvrir. `PageShell` le
-    // sait ([ActionsEnteteCoquille.sousBandeau]) : la presence du bandeau ne
-    // fait jamais defiler la tete. Elle ne defile que si elle ne laisse plus
-    // au corps une cible tactile (d'abord son complement, la chaine et les
-    // filtres du Journal ; le titre et les onglets en dernier), dans une
-    // fenetre de moins de 360 de haut, ou a texte agrandi (au-dela de 130 %
-    // sur une page defilante, 200 % sur telephone : la page defile pour le
-    // reste, PAGESHELL-200-1d). Le bandeau, lui, ne bouge jamais.
-    // COM-F : Le Studio apres la Recherche, et la cloche des notifications
-    // en dernier ; sous 600, cette cloche seule (la barre mobile garde
-    // Menu, Recherche, alertes et compte).
+    // `PageShell` le sait ([ActionsEnteteCoquille.sousBandeau]) : la presence
+    // du bandeau ne fait jamais defiler la tete. Elle ne defile que si elle ne
+    // laisse plus au corps une cible tactile (d'abord son complement, la chaine
+    // et les filtres du Journal ; le titre et les onglets en dernier), dans une
+    // fenetre de moins de 360 de haut, ou a texte agrandi. Le bandeau, lui, ne
+    // bouge jamais. Le Studio apres la Recherche, et la cloche des
+    // notifications en dernier ; sous 600, cette cloche seule (la barre mobile
+    // garde Menu, Recherche, alertes et compte).
     final VoidCallback? notifications = onNotifications;
     final VoidCallback? studio = onStudio;
     Widget contenu({required bool avecActions}) {
@@ -340,13 +324,10 @@ class AdminShell extends StatelessWidget {
           const BasculeTheme(),
           ?messages,
           ?cloche,
-          // NAV-REFONTE etape 4 : le compte vit au pied de la colonne
-          // (photo, nom, menu), il quitte l'en-tete, comme pour les roles.
         ],
-        // CLOCHE-EN-HAUT (directeur, 16/11/2026 : « pourquoi la cloche
-        // reste la au lieu d'etre en haut ? ») : la cloche est globale ; sous
-        // 600 elle vit dans la barre du haut ([_BarreMobile]), joignable de
-        // partout, jamais dans l'en-tete d'une page.
+        // La cloche est globale ; sous 600 elle vit dans la barre du haut
+        // ([_BarreMobile]), joignable de partout, jamais dans l'en-tete d'une
+        // page.
         if (notifications != null && avecActions)
           clocheNotifications ??
               ClocheNotifications(
@@ -360,12 +341,12 @@ class AdminShell extends StatelessWidget {
         sousBandeau: bandeau != null,
         child: child,
       );
-      // COUPE-MOTS-FOND-1 : en Interface guidee (cibles de 72) ou dans une
-      // colonne etroite (rail a 800), sept cibles a cote du titre ne lui
-      // laissaient plus que deux lettres par ligne (« Diagnosti / cs »,
-      // « Centre de commande » lettre a lettre). Quand elles ne laissent plus
-      // au titre dix fois la taille de son texte, elles passent sur leur
-      // propre rangee, au-dessus de la page, et le titre reprend la ligne.
+      // En Interface guidee (cibles de 72) ou dans une colonne etroite (rail a
+      // 800), sept cibles a cote du titre ne lui laissaient plus que deux
+      // lettres par ligne (« Diagnosti / cs », « Centre de commande » lettre a
+      // lettre). Quand elles ne laissent plus au titre dix fois la taille de
+      // son texte, elles passent sur leur propre rangee, au-dessus de la page,
+      // et le titre reprend la ligne.
       final Widget page = !avecActions
           ? pageAvec(actions)
           : LayoutBuilder(
@@ -410,12 +391,12 @@ class AdminShell extends StatelessWidget {
 
     // **Un seul `Scaffold`, quel que soit le gabarit.** La barre mobile porte
     // un `TextField`, qui exige un ancetre `Material` ; le mobile a de toute
-    // facon besoin d'un `Scaffold` pour son tiroir ouvrable.
-    // FIL-ARIANE : la barre laterale (au telephone, le menu) est une sortie
-    // visible ; `PageShell` n'y ajoute pas de disque retour de repli.
-    // NAV-SOUS-LIENS : sur tablette et ordinateur, le panneau montre les
-    // pages du domaine ouvert ; les pages le savent et ne repetent pas leur
-    // sous-navigation (`SousLiensCoquille`). Au telephone, rien ne change.
+    // facon besoin d'un `Scaffold` pour son tiroir ouvrable. La barre laterale
+    // (au telephone, le menu) est une sortie visible ; `PageShell` n'y ajoute
+    // pas de disque retour de repli. Sur tablette et ordinateur, le panneau
+    // montre les pages du domaine ouvert ; les pages le savent et ne repetent
+    // pas leur sous-navigation (`SousLiensCoquille`). Au telephone, rien ne
+    // change.
     final bool avecSousLiens =
         sousLiens.isNotEmpty && chrome != ChromeNavigation.barreBasse;
     Widget pageCouverte() {
@@ -435,14 +416,10 @@ class AdminShell extends StatelessWidget {
       domaines: compteursDomaines,
       child: NavigationDeCoquille(
         child: Scaffold(
-          // Telephone : le tiroir du bouton Menu. Tablette (600 a 1199) : le
-          // panneau entier, ouvert par le bouton du rail, PAR-DESSUS la page
-          // avec un voile (Material 3 « Modal navigation drawer » ; point 6 de
-          // la revue, NAV-SOUS-LIENS) : la page garde sa largeur.
+          // Telephone : le tiroir du bouton Menu.
           drawer: switch (chrome) {
-            // PORTRAIT-LIENS (30/11/2026) : le meme panneau qu'a l'ordinateur,
-            // lu dans la meme table : d'un toucher sur Menu, les pages du
-            // domaine ouvert.
+            // Le meme panneau qu'a l'ordinateur, lu dans la meme table : d'un
+            // toucher sur Menu, les pages du domaine ouvert.
             ChromeNavigation.barreBasse => _Tiroir(
               domaines: domaines,
               indexActif: actif,
@@ -468,9 +445,7 @@ class AdminShell extends StatelessWidget {
             ),
             ChromeNavigation.barreLaterale => null,
           },
-          // H19-G (contrat de navigation §4 : « le glissement depuis le bord
-          // et la fleche font exactement la meme chose » ; enseignant S2-7) :
-          // hors de la racine, glisser depuis le bord recule (la coquille le
+          // Hors de la racine, glisser depuis le bord recule (la coquille le
           // lit) ; il n'ouvre plus le menu, qui reste sur son bouton.
           drawerEnableOpenDragGesture: onRetour == null,
           body: switch (chrome) {
@@ -503,10 +478,10 @@ class AdminShell extends StatelessWidget {
                     builder: (BuildContext corps) => MediaQuery.removePadding(
                       context: corps,
                       removeTop: true,
-                      // PORTRAIT-LIENS (29/11/2026) : au telephone, la coquille
-                      // annonce aux pages la table que le panneau montrerait ;
-                      // la sous-navigation de chaque page la lit, elle ne
-                      // recopie plus sa propre liste.
+                      // Au telephone, la coquille annonce aux pages la table
+                      // que le panneau montrerait ; la sous-navigation de
+                      // chaque page la lit, elle ne recopie plus sa propre
+                      // liste.
                       child: sousLiens.isEmpty
                           ? contenu(avecActions: false)
                           : SousNavigationCoquille(
@@ -521,8 +496,8 @@ class AdminShell extends StatelessWidget {
             ),
             ChromeNavigation.rail => Row(
               children: <Widget>[
-                // NAV-SOUS-LIENS (point 6) : sous 1200, le bouton du rail ouvre
-                // le panneau par-dessus la page, avec un voile.
+                // Sous 1200, le bouton du rail ouvre le panneau par-dessus la
+                // page, avec un voile.
                 Builder(
                   builder: (BuildContext dansScaffold) => _Rail(
                     domaines: domaines,
@@ -589,8 +564,8 @@ class AdminShell extends StatelessWidget {
   }
 }
 
-/// GESTION-ELEVES : les nombres « a faire » de la barre, lus par ses entrees
-/// sans passer par chaque constructeur (le tiroir, le rail et le panneau).
+/// Les nombres « a faire » de la barre, lus par ses entrees sans passer par
+/// chaque constructeur (le tiroir, le rail et le panneau).
 class CompteursBarre extends InheritedWidget {
   /// Cree la porte des compteurs.
   const CompteursBarre({
@@ -650,12 +625,12 @@ class _NombreBarre extends StatelessWidget {
   }
 }
 
-/// La zone du bandeau d'alerte urgente (ALERTE-1b) : le bandeau fige en
-/// haut, la page dessous, dans la hauteur qui reste.
+/// La zone du bandeau d'alerte urgente : le bandeau fige en haut, la page
+/// dessous, dans la hauteur qui reste.
 ///
 /// Le bandeau prend la gouttiere et la largeur bornee de la colonne de page
-/// (`PageShell`), pour s'aligner sur le titre. Sa hauteur ne depasse jamais
-/// la moitie de la vue : au-dela, il defile dans sa zone.
+/// (`PageShell`), pour s'aligner sur le titre. Sa hauteur ne depasse jamais la
+/// moitie de la vue : au-dela, il defile dans sa zone.
 class _ZoneBandeau extends StatelessWidget {
   const _ZoneBandeau({
     required this.bandeau,
@@ -721,10 +696,10 @@ class _ZoneBandeau extends StatelessWidget {
   }
 }
 
-/// Les actions de l'en-tete sur leur propre rangee, au-dessus de la page,
-/// au bord de fin (COUPE-MOTS-FOND-1) : quand elles ne laisseraient plus au
-/// titre dix fois la taille de son texte. Meme ordre, memes composants ; la
-/// rangee passe a la ligne plutot que de deborder.
+/// Les actions de l'en-tete sur leur propre rangee, au-dessus de la page, au
+/// bord de fin : quand elles ne laisseraient plus au titre dix fois la taille
+/// de son texte. Meme ordre, memes composants ; la rangee passe a la ligne
+/// plutot que de deborder.
 class _RangeeActions extends StatelessWidget {
   const _RangeeActions({required this.actions});
 
@@ -762,8 +737,8 @@ class _RangeeActions extends StatelessWidget {
 /// fautes de frappe -- une liste de cette taille n'en a pas besoin, et aucune
 /// donnee n'est interrogee, seulement des libelles et leurs routes.
 ///
-/// [studio] faux retire Le Studio des cibles quand il n'a pas de serveur
-/// (PORTS-DIRECTION) : la recherche ne mene jamais a un « indisponible ».
+/// [studio] faux retire Le Studio des cibles quand il n'a pas de serveur : la
+/// recherche ne mene jamais a un « indisponible ».
 String? _cheminRecherche(String saisie, {required bool studio}) {
   final String requete = saisie.trim().toLowerCase();
   if (requete.isEmpty) {
@@ -853,11 +828,11 @@ Widget _iconeEntree(
   );
 }
 
-/// L'info-bulle du rail : le libelle complet, au survol ou a l'appui long.
-/// Hors semantique : le libelle de la destination l'annonce deja.
+/// L'info-bulle du rail : le libelle complet, au survol ou a l'appui long. Hors
+/// semantique : le libelle de la destination l'annonce deja.
 ///
-/// [aDesPages] : l'appui long ouvre les pages du domaine en menu
-/// (GESTION-ELEVES) ; l'info-bulle ne se montre alors qu'au survol.
+/// [aDesPages] : l'appui long ouvre les pages du domaine en menu ; l'info-bulle
+/// ne se montre alors qu'au survol.
 Widget _infoBulle(
   AdminDomaine domaine,
   Widget icone, {
@@ -869,9 +844,8 @@ Widget _infoBulle(
   child: icone,
 );
 
-/// La tete du tiroir et de la barre laterale : le logo horizontal (LOGO-APP,
-/// README du logo : en-tete de navigation large), au debut de ligne, seul
-/// logo de l'ecran et seul cliquable : il ramene a l'Accueil admin.
+/// La tete du tiroir et de la barre laterale : le logo horizontal, au debut de
+/// ligne, seul logo de l'ecran et seul cliquable : il ramene a l'Accueil admin.
 ///
 /// Le logo porte sa zone de protection (25 % de sa hauteur, 8) : les 8 de
 /// retrait et les 16 au-dessus et au-dessous completent les 16 et 24 de
@@ -881,8 +855,7 @@ class _TeteNavigation extends StatelessWidget {
 
   final VoidCallback onAccueil;
 
-  /// NAV-REFONTE etape 4 : le bouton du panneau, devant le logo, a la meme
-  /// place que dans le rail replie. Nul dans le tiroir du telephone.
+  /// Nul dans le tiroir du telephone.
   final VoidCallback? onBasculer;
 
   @override
@@ -957,8 +930,8 @@ class _PiedUtilisateur extends StatelessWidget {
         child: ExcludeSemantics(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            // AD-11 (1.4.4) : nom et role jamais coupes a 200 %, ils passent
-            // a la ligne. AVATAR-1 : couple avatar + nom du composant partage.
+            // Nom et role jamais coupes a 200 %, ils passent a la ligne. Couple
+            // avatar + nom du composant partage.
             child: AvatarNom.enLigne(
               prenom: nom,
               role: role,
@@ -996,7 +969,7 @@ class _Tiroir extends StatelessWidget {
   final VoidCallback onCompte;
   final VoidCallback onAccueil;
 
-  /// NAV-SOUS-LIENS : les pages des domaines (vide au telephone).
+  /// Les pages des domaines (vide au telephone).
   final Map<AdminDomaine, List<SousLien>> sousLiens;
 
   /// L'adresse ouverte, pour allumer son sous-lien.
@@ -1010,28 +983,28 @@ class _Tiroir extends StatelessWidget {
   /// rail ; le compte reste au pied du rail.
   final bool surTablette;
 
-  /// Ouvre Le Studio ; nul, aucun lien (COM-F).
+  /// Ouvre Le Studio ; nul, aucun lien.
   final VoidCallback? onStudio;
 
-  /// Ouvre la recherche metier (RECH-D5) ; nul, aucun lien. Le champ de la
-  /// barre mobile reste une recherche de navigation : la recherche metier
-  /// s'ouvre d'ici, comme Le Studio.
+  /// Ouvre la recherche metier ; nul, aucun lien. Le champ de la barre mobile
+  /// reste une recherche de navigation : la recherche metier s'ouvre d'ici,
+  /// comme Le Studio.
   final VoidCallback? onRechercheMetier;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    // AD-11 (1.4.10) : l'indicateur M3 mesure 336 de large (tiroir de 360) ;
-    // a 320 de large (1280 a 400 %), il deborderait de 40. Il suit donc la
-    // largeur de la vue, retrait de tuile compris.
+    // L'indicateur M3 mesure 336 de large (tiroir de 360) ; a 320 de large
+    // (1280 a 400 %), il deborderait de 40. Il suit donc la largeur de la vue,
+    // retrait de tuile compris.
     final double largeurIndicateur =
         (MediaQuery.sizeOf(context).width - 2 * _retraitTuileNav)
             .clamp(0, 336)
             .toDouble();
-    // AD-11 (1.4.4) : a 200 %, un libelle ne tient plus sur une ligne dans la
-    // rangee M3 (non flexible) et la faisait deborder. Il passe a deux lignes
-    // flexibles, et la tuile grandit d'autant : 2 lignes de 20 + 16 = 56 a
-    // 100 %, soit la hauteur M3 inchangee.
+    // A 200 %, un libelle ne tient plus sur une ligne dans la rangee M3 (non
+    // flexible) et la faisait deborder. Il passe a deux lignes flexibles, et la
+    // tuile grandit d'autant : 2 lignes de 20 + 16 = 56 a 100 %, soit la
+    // hauteur M3 inchangee.
     final double hauteurTuile = math.max(
       56,
       2 * MediaQuery.textScalerOf(context).scale(20) + 16,
@@ -1140,15 +1113,12 @@ class _Tiroir extends StatelessWidget {
 /// replie) : icone seule, libelle en info-bulle et en semantique, symbole du
 /// logo en tete, compte au pied.
 ///
-/// **NAV-SOUS-LIENS (14/11/2026)** : un domaine qui a des pages ouvre leur
-/// menu au clic (Windows « NavigationView » compact, Material 3 « Navigation
-/// rail » + menu) : deux gestes vers n'importe quelle page, sans deplier le
-/// panneau. Un domaine sans pages y mene directement. Le bouton du panneau,
-/// en tete, l'ouvre en entier (par-dessus la page sous 1200).
+/// Un domaine sans pages y mene directement. Le bouton du panneau, en tete,
+/// l'ouvre en entier (par-dessus la page sous 1200).
 ///
-/// Les libelles complets (« Opérations », « Configuration ») ne tiennent pas
-/// en 80 : le rail n'affiche que l'icone, le libelle reste dans l'infobulle
-/// et dans la voix du lecteur d'ecran.
+/// Les libelles complets (« Opérations », « Configuration ») ne tiennent pas en
+/// 80 : le rail n'affiche que l'icone, le libelle reste dans l'infobulle et
+/// dans la voix du lecteur d'ecran.
 class _Rail extends StatelessWidget {
   const _Rail({
     required this.domaines,
@@ -1207,10 +1177,9 @@ class _Rail extends StatelessWidget {
         final SousLien? courant = sousLienCourant(pages, cheminCourant);
         entrees.add(
           MenuActions(
-            // GESTION-ELEVES (directeur, 28/11/2026) : toucher un domaine
-            // ouvre toujours sa page, barre reduite comprise ; ses pages
-            // s'ouvrent en menu a l'appui long, ou dans le panneau du bouton
-            // du rail.
+            // Toucher un domaine ouvre toujours sa page, barre reduite comprise
+            // ; ses pages s'ouvrent en menu a l'appui long, ou dans le panneau
+            // du bouton du rail.
             auToucher: () => onChoisir(i),
             libelle: t.nav.admin.sousLiens.pagesDe(domaine: domaine.libelle),
             actions: <EntreeAction>[
@@ -1275,8 +1244,8 @@ class _Rail extends StatelessWidget {
                     child: Column(
                       children: <Widget>[
                         Ecart.vSm,
-                        // LOGO-APP : en tete du rail, le symbole seul,
-                        // cliquable vers l'Accueil.
+                        // En tete du rail, le symbole seul, cliquable vers
+                        // l'Accueil.
                         BrandLogo(
                           variante: VarianteLogo.symbole,
                           hauteur: AppSpacing.xxxl,
@@ -1387,12 +1356,11 @@ class _SeparationRail extends StatelessWidget {
   );
 }
 
-/// NAV-SOUS-LIENS : les entrees du panneau (tiroir et barre laterale) : le
-/// titre de chaque section, ses domaines, et sous le domaine ouvert ses
-/// pages (Apple HIG « Sidebars » : groupes et elements deplies ; Stripe,
-/// GitHub : la section ouverte montre ses pages). L'ordre des domaines ne
-/// change pas, et `NavigationDrawer` compte toujours ses destinations dans
-/// le meme ordre.
+/// Les entrees du panneau (tiroir et barre laterale) : le titre de chaque
+/// section, ses domaines, et sous le domaine ouvert ses pages (Apple HIG «
+/// Sidebars » : groupes et elements deplies ; Stripe, GitHub : la section
+/// ouverte montre ses pages). L'ordre des domaines ne change pas, et
+/// `NavigationDrawer` compte toujours ses destinations dans le meme ordre.
 List<Widget> _entreesPanneau({
   required List<AdminDomaine> domaines,
   required int? indexActif,
@@ -1601,8 +1569,7 @@ class _Sidebar extends StatelessWidget {
   final void Function(int index) onChoisir;
   final VoidCallback onAccueil;
 
-  /// NAV-SOUS-LIENS : les pages des domaines, depliees sous le domaine
-  /// ouvert.
+  /// Les pages des domaines, depliees sous le domaine ouvert.
   final Map<AdminDomaine, List<SousLien>> sousLiens;
 
   /// L'adresse ouverte, pour allumer son sous-lien.
@@ -1640,9 +1607,9 @@ class _Sidebar extends StatelessWidget {
     return SizedBox(
       key: AdminShell.barreLateraleKey,
       width: AdminShell.largeurBarreLaterale,
-      // NAV-SOUS-LIENS : le panneau deplie peut defiler ; Tab le parcourt
-      // dans l'ordre de lecture des entrees, jamais selon leur position a
-      // l'ecran (qui change quand il defile), puis passe a la page.
+      // Le panneau deplie peut defiler ; Tab le parcourt dans l'ordre de
+      // lecture des entrees, jamais selon leur position a l'ecran (qui change
+      // quand il defile), puis passe a la page.
       child: FocusTraversalGroup(
         policy: WidgetOrderTraversalPolicy(),
         child: DecoratedBox(
@@ -1812,8 +1779,7 @@ class _BoutonStudio extends StatelessWidget {
 }
 
 /// « Mon compte », dans la barre du telephone : la deconnexion y est, donc
-/// atteignable partout. A partir de 600, le compte vit au pied de la colonne
-/// ([PiedComptePanneau], NAV-REFONTE etape 4).
+/// atteignable partout. A partir de 600, le compte vit au pied de la colonne.
 class _BoutonCompte extends StatelessWidget {
   const _BoutonCompte({required this.onCompte});
 
@@ -1841,7 +1807,7 @@ class _BoutonRecherche extends StatelessWidget {
   /// Vrai quand Le Studio a un serveur, et peut donc etre une cible.
   final bool studio;
 
-  /// RECH-D5 : le lien vers la recherche metier, quand un domaine est servi.
+  /// Le lien vers la recherche metier, quand un domaine est servi.
   final VoidCallback? onRechercheMetier;
 
   Future<void> _ouvrir(BuildContext context) async {
@@ -1913,21 +1879,21 @@ class _BarreMobile extends StatefulWidget {
     this.contexte,
   });
 
-  /// H5-H6 (STU-3) : le contexte ecrit a cote du Menu ; nul : rien.
+  /// Le contexte ecrit a cote du Menu ; nul : rien.
   final String? contexte;
 
-  /// CLOCHE-EN-HAUT : la cloche des notifications, globale, dans la barre.
+  /// La cloche des notifications, globale, dans la barre.
   final Widget? notifications;
 
   final void Function(String chemin) onRecherche;
   final VoidCallback onCompte;
   final Widget? cloche;
 
-  /// RECHERCHE-LOUPE : la recherche de tout l'espace (conversations
-  /// comprises), proposee aussi par la loupe du telephone.
+  /// La recherche de tout l'espace (conversations comprises), proposee aussi
+  /// par la loupe du telephone.
   final VoidCallback? onRechercheMetier;
 
-  /// L'acces aux Messages quand un message attend (MESSAGERIE-TEMPS-REEL).
+  /// L'acces aux Messages quand un message attend.
   final Widget? messages;
 
   /// Vrai quand Le Studio a un serveur, et peut donc etre une cible.
@@ -1950,8 +1916,8 @@ class _BarreMobileState extends State<_BarreMobile> {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          // CLOCHE-EN-HAUT : la cloche rejoint la barre ; une marge de 8
-          // laisse tenir cinq cibles de 72 a 390 (Interface guidee).
+          // La cloche rejoint la barre ; une marge de 8 laisse tenir cinq
+          // cibles de 72 a 390 (Interface guidee).
           padding: const EdgeInsetsDirectional.symmetric(
             horizontal: AppSpacing.sm,
             vertical: AppSpacing.sm,
@@ -1972,16 +1938,16 @@ class _BarreMobileState extends State<_BarreMobile> {
                   c.maxWidth <
                   boutons * AppMetriques.of(context).cibleTactile +
                       (boutons - 1) * AppSpacing.sm;
-              // CLOCHE-EN-HAUT : quand meme serrees les cibles ne tiennent
-              // pas (320, Interface guidee), « Mon compte » quitte la barre ;
-              // il reste dans le menu (tiroir), la cloche reste en haut.
+              // Quand meme serrees les cibles ne tiennent pas (320, Interface
+              // guidee), « Mon compte » quitte la barre ; il reste dans le menu
+              // (tiroir), la cloche reste en haut.
               final bool sansCompte =
                   c.maxWidth < boutons * AppMetriques.of(context).cibleTactile;
-              // BUREAU-NAV (contrat §2) : l'icone des messages reste toujours
-              // dans la barre, compteur a zero compris. Quand meme sans le
-              // compte les cibles ne tiennent pas (320, Interface guidee),
-              // l'icone des alertes cede sa place : le bandeau d'alerte
-              // urgente, en tete de page, y mene deja, et l'Accueil aussi.
+              // L'icone des messages reste toujours dans la barre, compteur a
+              // zero compris. Quand meme sans le compte les cibles ne tiennent
+              // pas (320, Interface guidee), l'icone des alertes cede sa place
+              // : le bandeau d'alerte urgente, en tete de page, y mene deja, et
+              // l'Accueil aussi.
               final bool sansAlertes =
                   sansCompte &&
                   c.maxWidth <
@@ -2016,8 +1982,8 @@ class _BarreMobileState extends State<_BarreMobile> {
             ),
           ),
           ecart,
-          // H5-H6 (STU-3) : le contexte, dans la place libre entre le Menu et
-          // la loupe ; il se coupe avant de pousser une cible.
+          // Le contexte, dans la place libre entre le Menu et la loupe ; il se
+          // coupe avant de pousser une cible.
           if (widget.contexte case final String ici)
             Expanded(
               child: Text(
@@ -2032,10 +1998,8 @@ class _BarreMobileState extends State<_BarreMobile> {
               ),
             )
           else
-            // RECHERCHE-LOUPE (directeur, 16/11/2026 : « un gros rectangle,
-            // moche, mal place ») : au telephone, la recherche est toujours
-            // une loupe qui ouvre le meme champ en feuille, jamais un champ
-            // en ligne dans la barre.
+            // Au telephone, la recherche est toujours une loupe qui ouvre le
+            // meme champ en feuille, jamais un champ en ligne dans la barre.
             const Spacer(),
           _BoutonRecherche(
             onRecherche: widget.onRecherche,

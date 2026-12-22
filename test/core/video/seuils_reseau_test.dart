@@ -1,7 +1,6 @@
-// Lot RESEAU-ELEVES (directeur, 11/11/2026) : la qualite du lien de chaque
-// participant, filtree contre le clignotement. Un signe ne s'allume ni ne
-// s'eteint pour un passage d'une seconde ; la phrase ne vient qu'apres
-// plusieurs secondes de mauvais lien.
+// La qualite du lien de chaque participant, filtree contre le clignotement. Un
+// signe ne s'allume ni ne s'eteint pour un passage d'une seconde ; la phrase ne
+// vient qu'apres plusieurs secondes de mauvais lien.
 
 // fake_async est la dependance de flutter_test qui porte son horloge simulee.
 // ignore: depend_on_referenced_packages
@@ -58,7 +57,7 @@ void main() {
     expect(f.etat(_a(12)).barres, 3);
     expect(f.etat(_a(13)).barres, 1);
     expect(f.etat(_a(13)).faible, isTrue);
-    // SALLE-L14-L15 (SPEC salle §3) : une qualite qui remonte tient 5 s.
+    // Une qualite qui remonte tient 5 s.
     f.mesurer(QualiteLien.bonne, _a(30));
     expect(f.etat(_a(34)).barres, 1);
     expect(f.etat(_a(35)).barres, 2);

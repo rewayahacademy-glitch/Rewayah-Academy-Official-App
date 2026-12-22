@@ -1,5 +1,5 @@
-// LETTRE-CANDIDATS : captures R3 de la lettre aux candidats (le haut avec
-// Praxis, la paie, le verrou), sautees sans CAPTURE_DIR.
+// Captures R3 de la lettre aux candidats (le haut avec Praxis, la paie, le
+// verrou), sautees sans CAPTURE_DIR.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -147,8 +147,8 @@ void main() {
           await stabiliser(tester);
           await capturerVue(tester, 'lettre-candidats/commentaire-$nom');
         });
-        // GUIDE-AVIS (21/11/2026) : les avis servis par le serveur, sans
-        // « Commenter » tant que la direction ne lit pas les commentaires.
+        // Les avis servis par le serveur, sans « Commenter » tant que la
+        // direction ne lit pas les commentaires.
         testWidgets('avis-$nom', (WidgetTester tester) async {
           await tester.runAsync(() => LocaleSettings.setLocale(langue));
           await _monter(

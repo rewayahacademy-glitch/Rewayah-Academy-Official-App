@@ -1,16 +1,16 @@
-// FN-111 (parcours 3, piege 3.1, 31/10/2026) : un lien de connexion ouvert
-// sur un autre appareil, ou dans un autre navigateur, que celui ou il a ete
-// demande arrivait sur « Se connecter » sans un mot.
+// Un lien de connexion ouvert sur un autre appareil, ou dans un autre
+// navigateur, que celui ou il a ete demande arrivait sur « Se connecter » sans
+// un mot.
 //
 // Le lien porte un code a usage unique (`?code=`, flux PKCE). Le client ne
-// l'echange contre une session qu'avec la cle de verification posee, au
-// moment de la demande, dans le stockage du navigateur qui a demande le lien.
+// l'echange contre une session qu'avec la cle de verification posee, au moment
+// de la demande, dans le stockage du navigateur qui a demande le lien.
 // Ailleurs, la cle manque : l'echange echoue avant tout appel au serveur
 // (`Code verifier could not be found in local storage`), l'adresse garde son
 // `?code=`, et l'erreur part sur un flux que personne n'ecoute encore.
 //
-// On le dit donc depuis ce qui reste visible : un code dans l'adresse, sans
-// cle de verification sur cet appareil, et aucune session ouverte (la page de
+// On le dit donc depuis ce qui reste visible : un code dans l'adresse, sans cle
+// de verification sur cet appareil, et aucune session ouverte (la page de
 // connexion ne s'affiche que sans session).
 
 import '../inscription/questionnaire/memoire_appareil.dart';

@@ -1,12 +1,11 @@
-// PROFIL-DEJA (directeur, 11/11/2026) : le tuteur touche « Moi-meme » ou
-// « Creer mon profil eleve » alors que son profil eleve existe deja. Il
-// cherche en realite son espace eleve.
+// Le tuteur touche « Moi-meme » ou « Creer mon profil eleve » alors que son
+// profil eleve existe deja. Il cherche en realite son espace eleve.
 //
 // - Capacite « eleve autonome » servie (lue, jamais le role) : « Ouvrir mon
-//   espace eleve » est la seule action pleine (K-56) et mene a l'espace
-//   d'eleve ; « Retour au foyer » est un lien discret sous elle.
+// espace eleve » est la seule action pleine (K-56) et mene a l'espace d'eleve ;
+// « Retour au foyer » est un lien discret sous elle.
 // - Capacite non servie (acces pas encore ouvert) : « Retour au foyer » reste
-//   la seule action, et une phrase dit pourquoi.
+// la seule action, et une phrase dit pourquoi.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -169,7 +168,7 @@ void main() {
 
       await tester.tap(find.byKey(CreerMonProfilPage.ouvrirEspaceKey));
       await stabiliser(tester);
-      // NAV-FAMILLE-ENSEIGNANT : l'espace porte son origine, le Foyer.
+      // L'espace porte son origine, le Foyer.
       expect(
         lieu(routeur),
         '${Routes.eleveAdulte}?retour=${Uri.encodeComponent(Routes.tuteurFoyer)}',

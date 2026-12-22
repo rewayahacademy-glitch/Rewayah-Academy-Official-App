@@ -1,8 +1,7 @@
-// CALENDRIER-ET-PAUSES (12/11/2026) : l'adaptateur Supabase du calendrier de
-// la direction, sur les RPC `calendrier_ecole_liste`,
-// `calendrier_ecole_enregistrer`, `calendrier_ecole_publier`,
-// `calendrier_ecole_retirer`, `calendrier_retrait_conflits` et
-// `calendrier_seances_concernees` (migration
+// L'adaptateur Supabase du calendrier de la direction, sur les RPC
+// `calendrier_ecole_liste`, `calendrier_ecole_enregistrer`,
+// `calendrier_ecole_publier`, `calendrier_ecole_retirer`,
+// `calendrier_retrait_conflits` et `calendrier_seances_concernees` (migration
 // 20261123910000). Le serveur decide de tout ; l'adaptateur traduit ses
 // reponses et ses refus, il ne calcule rien.
 

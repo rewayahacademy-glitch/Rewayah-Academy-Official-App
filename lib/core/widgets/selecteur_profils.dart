@@ -46,12 +46,11 @@ class ProfilSelectionnable {
     this.annulee = false,
   });
 
-  /// Vrai quand la seance du profil est annulee : l'icone d'annulation
-  /// remplace le point (ANNUL-VIS-1). Le mot est dans [etat].
+  /// Vrai quand la seance du profil est annulee : l'icone d'annulation remplace
+  /// le point. Le mot est dans [etat].
   final bool annulee;
 
-  /// Vrai quand la seance du profil est en direct : le point bat doucement
-  /// (le meme point que la pastille « En direct », ON-AIR-1).
+  /// Vrai quand la seance du profil est en direct : le point bat doucement.
   final bool enDirect;
 
   /// L'identifiant du profil eleve.
@@ -124,11 +123,10 @@ class SelecteurProfils extends StatelessWidget {
         ? diametreMobile
         : diametreLarge;
 
-    // DUREE-INSECABLE-1 : chaque etat garde sa ligne unique tant que la
-    // rangee entiere tient dans la largeur offerte (telephone nominal,
-    // bureau). Seulement quand elle deborderait, et rognerait le dernier
-    // item au bord de l'ecran (« Aucune séan » a 320 px texte x2), chaque
-    // etat passe a la ligne entre ses mots.
+    // Chaque etat garde sa ligne unique tant que la rangee entiere tient dans
+    // la largeur offerte (telephone nominal, bureau). Seulement quand elle
+    // deborderait, et rognerait le dernier item au bord de l'ecran (« Aucune
+    // séan » a 320 px texte x2), chaque etat passe a la ligne entre ses mots.
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
         final bool compacte =
@@ -277,15 +275,15 @@ class _Item extends StatelessWidget {
         ),
         arrondiFocus: AppRadius.arrondiSm,
         child: ExcludeSemantics(
-          // AVATAR-1 : avatar centre, prenom et etat centres dessous sur le
-          // meme axe (composant partage). L'anneau de selection et le point de
-          // statut habillent le cercle sans le deformer.
+          // Avatar centre, prenom et etat centres dessous sur le meme axe
+          // (composant partage). L'anneau de selection et le point de statut
+          // habillent le cercle sans le deformer.
           //
-          // DUREE-INSECABLE-1 : quand la rangee deborderait ([compacte]),
-          // l'item a la largeur de sa couronne, de son prenom entier ou du
-          // plus long mot de son etat. L'etat passe alors a la ligne entre
-          // ses mots (« Aucune / séance ») au lieu d'etre rogne au bord de
-          // l'ecran (« Aucune séan »). Sinon, largeur naturelle, une ligne.
+          // Quand la rangee deborderait ([compacte]), l'item a la largeur de sa
+          // couronne, de son prenom entier ou du plus long mot de son etat.
+          // L'etat passe alors a la ligne entre ses mots (« Aucune / séance »)
+          // au lieu d'etre rogne au bord de l'ecran (« Aucune séan »). Sinon,
+          // largeur naturelle, une ligne.
           child: ConstrainedBox(
             constraints: compacte
                 ? BoxConstraints(
@@ -295,8 +293,8 @@ class _Item extends StatelessWidget {
             child: AvatarNom.vertical(
               prenom: profil.prenom,
               urlSignee: profil.urlPhoto,
-              // COHERENCE-VISUELLE (11/12/2026) : la couleur du profil,
-              // choisie par le tuteur, en fond et en anneau du cercle.
+              // La couleur du profil, choisie par le tuteur, en fond et en
+              // anneau du cercle.
               couleurDuProfil: profil.id,
               // La photo est construite a sa taille choisie, puis reduite
               // au repos par le rond (une seule image, jamais rechargee).
@@ -304,15 +302,12 @@ class _Item extends StatelessWidget {
               role: profil.etat,
               styleNom: styleNom,
               styleRole: styleEtat,
-              // Decisions du directeur du 10/11/2026 : le meme rond que le
-              // cercle Compte de la barre, aux memes proportions ; le profil
-              // choisi grandit au ressort, bord d'accent.
               enveloppeAvatar: (Widget avatar) => Stack(
                 clipBehavior: Clip.none,
                 children: <Widget>[
-                  // PROFILS-EFFET : le profil choisi se reconnait a son rond qui
-                  // grandit au ressort et a son anneau qui prend l'accent
-                  // en douceur ; la selection est prise des le toucher.
+                  // Le profil choisi se reconnait a son rond qui grandit au
+                  // ressort et a son anneau qui prend l'accent en douceur ; la
+                  // selection est prise des le toucher.
                   CercleSelectionnable(
                     choisi: selectionne,
                     mesures: mesures,

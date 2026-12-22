@@ -1,7 +1,4 @@
-// CPT-F : `MontantSensible` (SensitiveAmount, spec Finance operationnelle
-// §7.1, §46 ; DR-06) et `BasculeMontants` (§7.2). R-FIN-01 : masque a
-// l'entree ; R-FIN-02 : affiche apres « Afficher les montants » ; masque de
-// longueur fixe quelle que soit la valeur ; lu « Montant masque ».
+// `MontantSensible` et `BasculeMontants`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

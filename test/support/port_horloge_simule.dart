@@ -1,13 +1,12 @@
-// Mes classes (30/10/2026) : un port d'horloge dont le serveur suit une heure
-// simulee, pour prouver « Rejoindre » a T-20 pile sans recharger.
+// Mes classes : un port d'horloge dont le serveur suit une heure simulee, pour
+// prouver « Rejoindre » a T-20 pile sans recharger.
 
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 
-/// Le serveur simule : une seance de [duree] a [debutUtc], fenetre de 20 min
-/// (`join_window_minutes` lu en production le 30/10/2026), grace de 15 min.
-/// [maintenant] est l'heure serveur, avancee par le test ; [lectures] compte
-/// les appels a `horloge_classe`.
+/// Le serveur simule : une seance de [duree] a [debutUtc], fenetre de 20 min,
+/// grace de 15 min. [maintenant] est l'heure serveur, avancee par le test ;
+/// [lectures] compte les appels a `horloge_classe`.
 class PortHorlogeSimule implements PortHorlogeSeance {
   /// Cree le serveur simule.
   PortHorlogeSimule({

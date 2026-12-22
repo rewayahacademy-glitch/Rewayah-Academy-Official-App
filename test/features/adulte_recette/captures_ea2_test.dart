@@ -1,14 +1,13 @@
-// EA-2 : les captures finales de l'accueil de l'eleve adulte. Jamais sans
-// `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md). Fichier propre a l'agent :
-// ne pas confondre avec `captures_ea_test.dart` (poste B).
+// Les captures finales de l'accueil de l'eleve adulte. Jamais sans
+// `CAPTURE_DIR`. Fichier propre a l'agent : ne pas confondre avec
+// `captures_ea_test.dart` (poste B).
 //
 // Chaque capture passe par la VRAIE route /demo/adulte (`adresseDemoAdulte`)
-// sous un GoRouter, comme `captures_ea_test.dart`, et montre la page
-// ENTIERE : la hauteur de la vue suffit a « Ressources de la classe », en
-// bas de page (390 et 768 en clair et en sombre, 1440, 200 %). L'etat porte
-// ouverte (`seance=fenetreOuverte`) montre le bouton dominant de
-// l'emplacement d'entree (pleine largeur sur telephone, au bord de fin
-// au-dela, K-42 point 2).
+// sous un GoRouter, comme `captures_ea_test.dart`, et montre la page ENTIERE :
+// la hauteur de la vue suffit a « Ressources de la classe », en bas de page
+// (390 et 768 en clair et en sombre, 1440, 200 %). L'etat porte ouverte
+// (`seance=fenetreOuverte`) montre le bouton dominant de l'emplacement d'entree
+// (pleine largeur sur telephone, au bord de fin au-dela, K-42 point 2).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

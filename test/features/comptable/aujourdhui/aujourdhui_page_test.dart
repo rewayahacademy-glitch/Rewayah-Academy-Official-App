@@ -120,9 +120,8 @@ Future<void> _monter(
 
 /// Les signatures du defaut connu de l'en-tete a 320 px et 390 px quand le
 /// titre est long : `BasculeMontants(avecEtat: true)` ecrase le titre. Il est
-/// corrige hors de cette voie (`bascule_montants.dart`, fichier gele, branche
-/// `ui/cpt-socle-fix`, fusionnee par CPT-FUS) : ces tests ne le contournent
-/// pas dans la page et ne le comptent pas contre elle.
+/// corrige hors de cette voie : ces tests ne le contournent pas dans la page et
+/// ne le comptent pas contre elle.
 const List<String> _signaturesEntete = <String>[
   'EntetePage',
   'entete_page.dart',
@@ -208,7 +207,7 @@ void main() {
       }
       expect(find.text(t.comptable.commun.tresorerieLibre), findsOneWidget);
       expect(find.text(t.comptable.commun.reserveStrategique), findsOneWidget);
-      // DR-07 : un seul vocabulaire, jamais « Disponible » ni « Reservee ».
+      // Un seul vocabulaire, jamais « Disponible » ni « Reservee ».
       expect(find.textContaining('Disponible'), findsNothing);
       expect(find.textContaining('Réservée'), findsNothing);
       expect(tester.takeException(), isNull);

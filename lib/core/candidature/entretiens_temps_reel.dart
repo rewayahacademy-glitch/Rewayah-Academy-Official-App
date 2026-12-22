@@ -1,17 +1,16 @@
-/// SALLE2-ENTRETIEN (14/11/2026) : les entretiens en temps reel, et les
-/// entretiens du jour de la personne qui les mene.
+/// SALLE2-ENTRETIEN : les entretiens en temps reel, et les entretiens du jour
+/// de la personne qui les mene.
 ///
 /// Le signal : la migration 20261125820000 diffuse, apres tout changement de
 /// creneau ou d'entretien, un message sans contenu sur le canal public
 /// `entretiens` (Supabase Realtime, diffusion). Il ne porte aucune donnee :
 /// chacun relit ses listes par les RPC, qui gardent leurs gardes. Avant, une
-/// reservation n'apparaissait chez la direction qu'au rechargement (le
-/// directeur, 14/11 : « plusieurs minutes »).
+/// reservation n'apparaissait chez la direction qu'au rechargement.
 ///
-/// Les entretiens du jour : `mes_entretiens()` (V1-a) rend a la direction
-/// ceux de son cote et a toute personne ceux ou elle participe (enseignant
-/// compris). Le bouton « Rejoindre l'entretien » ouvre la meme seance que
-/// celle du candidat (`/salle`, billet en `extra`).
+/// Les entretiens du jour : `mes_entretiens()` (V1-a) rend a la direction ceux
+/// de son cote et a toute personne ceux ou elle participe (enseignant compris).
+/// Le bouton « Rejoindre l'entretien » ouvre la meme seance que celle du
+/// candidat (`/salle`, billet en `extra`).
 library;
 
 import 'dart:async';
@@ -79,11 +78,10 @@ final Provider<double Function()> hasardEntretiensProvider =
 /// La veille : tant qu'un ecran l'ecoute, chaque signal fait relire les
 /// entretiens et les creneaux. Sans source, ne fait rien.
 ///
-/// PERF-C (29/11/2026) : les signaux sont regroupes. Le premier arme une
-/// attente tiree au hasard sous [AppDelais.regroupementEntretiens] ; ceux qui
-/// arrivent pendant cette attente la rejoignent ; a son terme, une seule
-/// relecture. L'application cachee ne relit pas : le signal est note, et le
-/// retour relit une fois.
+/// Les signaux sont regroupes. Le premier arme une attente tiree au hasard sous
+/// [AppDelais.regroupementEntretiens] ; ceux qui arrivent pendant cette attente
+/// la rejoignent ; a son terme, une seule relecture. L'application cachee ne
+/// relit pas : le signal est note, et le retour relit une fois.
 final Provider<void> veilleEntretiensProvider = Provider.autoDispose<void>((
   Ref ref,
 ) {

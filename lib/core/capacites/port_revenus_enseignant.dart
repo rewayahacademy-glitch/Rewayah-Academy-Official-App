@@ -24,8 +24,8 @@ import 'port_examens_paie.dart' show ExamenSeanceEnseignant;
 
 export 'port_autres_revenus.dart' show AutreRevenu, NatureAutreRevenu;
 
-/// Le type d'une classe, qui fixe sa capacite de politique (guide §1.4 :
-/// enfant 5, debutant 4, adulte 6). L'ecran le nomme, il n'en deduit rien.
+/// Le type d'une classe, qui fixe sa capacite de politique. L'ecran le nomme,
+/// il n'en deduit rien.
 enum TypeClasseRevenus {
   /// Classe d'enfants, capacite standard.
   enfants,
@@ -60,7 +60,7 @@ class RevenusClasse {
   /// devant, jamais « groupe ».
   final String classe;
 
-  /// Le type de la classe (FI-BR-11).
+  /// Le type de la classe.
   final TypeClasseRevenus type;
 
   /// La duree assuree sur la periode, en minutes.
@@ -76,21 +76,21 @@ class RevenusClasse {
   /// Le montant estime pour cette classe.
   final Montant montantEstime;
 
-  /// Vrai quand l'enseignant n'est pas le titulaire de la classe et y a
-  /// assure des seances en remplacement. Choix de contrat (revue FI-VAGUE-R,
-  /// R5-01) : la seance est remuneree a celui qui l'assure, au taux de la
-  /// classe ; la ligne ne porte que les minutes assurees par cet enseignant,
-  /// et le titulaire ne les retrouve pas dans ses propres revenus.
+  /// Vrai quand l'enseignant n'est pas le titulaire de la classe et y a assure
+  /// des seances en remplacement. Choix de contrat : la seance est remuneree a
+  /// celui qui l'assure, au taux de la classe ; la ligne ne porte que les
+  /// minutes assurees par cet enseignant, et le titulaire ne les retrouve pas
+  /// dans ses propres revenus.
   final bool enRemplacement;
 
-  /// Ce que la Classe rapporte a recevoir : les montants ecrits de ses
-  /// seances sans attente (cahier ou direction). Rendu par le serveur depuis REVENUS
-  /// (07/11/2026) ; `null` avec un serveur plus ancien.
+  /// Ce que la Classe rapporte a recevoir : les montants ecrits de ses seances
+  /// sans attente (cahier ou direction). Rendu par le serveur depuis REVENUS ;
+  /// `null` avec un serveur plus ancien.
   final Montant? montantARecevoir;
 }
 
-/// La ligne de total du detail par classe, telle que la source la rend
-/// (FI-BR-11) : l'ecran n'additionne ni ne divise rien.
+/// La ligne de total du detail par classe, telle que la source la rend :
+/// l'ecran n'additionne ni ne divise rien.
 @immutable
 class TotalRevenus {
   /// Cree le total.
@@ -111,9 +111,9 @@ class TotalRevenus {
   final Montant tauxHoraireMoyen;
 }
 
-/// Un mois du releve arrete par l'academie (guide §4, FI-BR-11). Aucun statut
-/// « paye » : la paie reelle et son versement sont hors lot (ADR-007), le
-/// releve dit seulement ce que l'academie a arrete.
+/// Un mois du releve arrete par l'academie. Aucun statut « paye » : la paie
+/// reelle et son versement sont hors lot, le releve dit seulement ce que
+/// l'academie a arrete.
 @immutable
 class LigneReleve {
   /// Cree la ligne.
@@ -135,22 +135,22 @@ class LigneReleve {
 
 /// Pourquoi le versement d'une seance attend.
 enum AttenteVersement {
-  /// Le cahier de la semaine manque : le montant est du, il sera verse une
-  /// fois le cahier depose (DECISION-TARIFS, 18/10).
+  /// Le cahier de la semaine manque : le montant est du, il sera verse une fois
+  /// le cahier depose.
   cahier,
 
   /// La direction doit encore trancher la duree : aucun montant tant
   /// qu'elle ne l'a pas fait.
   direction,
 
-  /// H13 : le cours est signale (une famille, un eleve ou la direction) ; sa
-  /// paie attend la decision de la direction, le reste du mois est verse.
+  /// Le cours est signale (une famille, un eleve ou la direction) ; sa paie
+  /// attend la decision de la direction, le reste du mois est verse.
   signalee,
 }
 
-/// H16-CAISSE (directeur, 18/12/2026, Q11) : la seance est due a
-/// l'enseignant, mais son versement attend que l'argent arrive (la paie n'est
-/// pas encore ecrite). Rendu par le serveur ; jamais calcule ici.
+/// La seance est due a l'enseignant, mais son versement attend que l'argent
+/// arrive (la paie n'est pas encore ecrite). Rendu par le serveur ; jamais
+/// calcule ici.
 @immutable
 class AttenteFonds {
   /// Cree l'attente.
@@ -174,8 +174,8 @@ enum PresenceRevenus {
   /// Present une partie de la seance : paye comme present.
   partielle,
 
-  /// Absent : paye a moitie ou pas du tout selon le motif ecrit par le
-  /// serveur (PAIE-45-47) ; avant, jamais paye.
+  /// Absent : paye a moitie ou pas du tout selon le motif ecrit par le serveur
+  /// ; avant, jamais paye.
   absente;
 
   /// Lit la valeur du serveur ; `null` pour une valeur absente ou inconnue.
@@ -188,8 +188,7 @@ enum PresenceRevenus {
 }
 
 /// Le motif de la paie d'un eleve a une seance, ecrit par le serveur avec le
-/// montant (PAIE-45-47, `paie_seance_eleves.motif`). L'ecran le dit, il ne le
-/// deduit jamais.
+/// montant. L'ecran le dit, il ne le deduit jamais.
 enum MotifPaieEleve {
   /// Connecte assez longtemps (ou presence corrigee par la direction) : la
   /// seance est payee en entier pour cet eleve.
@@ -218,8 +217,7 @@ enum MotifPaieEleve {
   };
 }
 
-/// Le motif de la paie d'une seance, ecrit par le serveur (PAIE-45-47,
-/// `paie_seances_motifs.motif`).
+/// Le motif de la paie d'une seance, ecrit par le serveur.
 enum MotifPaieSeance {
   /// Au moins un eleve present : le detail par eleve dit tout.
   normale,
@@ -299,9 +297,9 @@ class RevenusEleveSeance {
 
   final PresenceRevenus? _presence;
 
-  /// Le motif de sa paie pour cette seance, ecrit par le serveur (PAIE-45-47) ;
-  /// `null` pour une seance payee avant cette regle : l'ecran garde alors la
-  /// presence seule.
+  /// Le motif de sa paie pour cette seance, ecrit par le serveur ; `null` pour
+  /// une seance payee avant cette regle : l'ecran garde alors la presence
+  /// seule.
   final MotifPaieEleve? motif;
 
   /// Ses minutes de connexion a la seance, mesurees par la salle ; `null`
@@ -371,8 +369,8 @@ class RevenusSeance {
   /// quand la fenetre est inconnue ou la lecture absente.
   final int? minutesConnectees;
 
-  /// Le motif de la paie de la seance, ecrit par le serveur (PAIE-45-47) ;
-  /// `null` pour une seance payee avant cette regle.
+  /// Le motif de la paie de la seance, ecrit par le serveur ; `null` pour une
+  /// seance payee avant cette regle.
   final MotifPaieSeance? motifPaie;
 
   /// Les minutes de presence de l'enseignant mesurees pour la preuve d'une
@@ -393,9 +391,9 @@ class RevenusSeance {
   /// Pourquoi le versement attend, ou `null`.
   final AttenteVersement? attente;
 
-  /// H16-CAISSE : avec [AttenteVersement.direction], la seance est due
-  /// (ce montant) et son versement attend l'argent ; `null` sinon (et pour un
-  /// serveur d'avant le lot).
+  /// Avec [AttenteVersement.direction], la seance est due (ce montant) et son
+  /// versement attend l'argent ; `null` sinon (et pour un serveur d'avant le
+  /// lot).
   final AttenteFonds? attenteFonds;
 
   /// Vrai quand la seance a ete assuree en remplacement.
@@ -407,21 +405,20 @@ class RevenusSeance {
   /// compte deja.
   final CorrectionPaie? correction;
 
-  /// H13 : pourquoi la seance est payee cette duree, en valeurs ecrites par
-  /// le serveur avec la paie (`mes_durees_payees_enseignant`, cle `duree`) ;
+  /// Pourquoi la seance est payee cette duree, en valeurs ecrites par le
+  /// serveur avec la paie (`mes_durees_payees_enseignant`, cle `duree`) ;
   /// `null` pour une seance comptee avant H13 ou quand la duree n'est pas
   /// affirmable.
   final DureePayee? duree;
 
-  /// H13 (PR 2) : l'examen de la paie de ce cours (s'il peut le contester et
-  /// jusqu'a quand, sa contestation, le signalement, chaque decision) ;
-  /// `null` pour un serveur d'avant le lot.
+  /// L'examen de la paie de ce cours (s'il peut le contester et jusqu'a quand,
+  /// sa contestation, le signalement, chaque decision) ; `null` pour un serveur
+  /// d'avant le lot.
   final ExamenSeanceEnseignant? examen;
 
   /// Vrai quand le serveur a ecrit un montant non nul pour la seance. Sinon
-  /// (montant nul, ou `null` en attente de la direction), l'ecran dit
-  /// « aucun montant » : il ne redit aucune regle (revue du garde-cap,
-  /// 08/11/2026, option i).
+  /// (montant nul, ou `null` en attente de la direction), l'ecran dit « aucun
+  /// montant » : il ne redit aucune regle.
   bool get aUnMontant => (montant?.mineur ?? 0) > 0;
 }
 
@@ -514,9 +511,8 @@ class DureePayee {
   final bool remplacant;
 }
 
-/// La correction de la paie d'une seance (PAIE-SUITE), telle que le serveur
-/// l'a ecrite : l'ancien montant, le nouveau, l'ecart. Aucun calcul cote
-/// application.
+/// La correction de la paie d'une seance, telle que le serveur l'a ecrite :
+/// l'ancien montant, le nouveau, l'ecart. Aucun calcul cote application.
 @immutable
 class CorrectionPaie {
   /// Cree la correction.
@@ -536,9 +532,9 @@ class CorrectionPaie {
   final Montant ecart;
 }
 
-/// Les gains de remplacement du mois et le montant minimum de versement
-/// (PAIE-SUITE, P5 du guide) : sous le minimum fixe par la direction, ils
-/// sont gardes et reportes au mois suivant. Rendu par le serveur.
+/// Les gains de remplacement du mois et le montant minimum de versement : sous
+/// le minimum fixe par la direction, ils sont gardes et reportes au mois
+/// suivant. Rendu par le serveur.
 @immutable
 class RemplacementsVersement {
   /// Cree la ligne.
@@ -566,8 +562,8 @@ class RemplacementsVersement {
   final Montant retenu;
 }
 
-/// Une seance du mois dont le point de fin de seance manque (POINT-DE-SEANCE,
-/// P7 du guide de l'enseignant). Rendue par le serveur.
+/// Une seance du mois dont le point de fin de seance manque. Rendue par le
+/// serveur.
 @immutable
 class SeanceSansPoint {
   /// Cree la ligne.
@@ -661,7 +657,7 @@ class RevenusEnseignant {
   final FenetreVersement? versement;
 
   /// Les autres revenus du mois (aide Internet, primes, missions), attribues
-  /// par la direction, payables avec la paie (REVENUS-VERITE point 5).
+  /// par la direction, payables avec la paie.
   final List<AutreRevenu> autres;
 
   /// Le total des autres revenus, rendu par la source ; nul si elle ne le rend
@@ -672,10 +668,9 @@ class RevenusEnseignant {
   /// aucune ne l'est.
   final Montant? allocationInternet;
 
-  /// Le total a recevoir du mois : les montants ecrits des seances sans
-  /// attente (cahier de la semaine manquant, duree a trancher par la
-  /// direction).
-  /// Rendu par le serveur depuis REVENUS (07/11/2026) ; `null` avant.
+  /// Le total a recevoir du mois : les montants ecrits des seances sans attente
+  /// (cahier de la semaine manquant, duree a trancher par la direction). Rendu
+  /// par le serveur depuis REVENUS ; `null` avant.
   final Montant? totalARecevoir;
 
   /// Ce qui attend le cahier de la semaine, montre a part du total a
@@ -687,41 +682,41 @@ class RevenusEnseignant {
   /// avec un serveur plus ancien. Le serveur compte, l'ecran le dit.
   final int? seancesSansDureePayee;
 
-  /// La regle d'absence du mois (PAIE-45-47), rendue par le serveur ; `null`
-  /// pour un mois paye avec l'ancienne regle ou quand la lecture manque.
+  /// La regle d'absence du mois, rendue par le serveur ; `null` pour un mois
+  /// paye avec l'ancienne regle ou quand la lecture manque.
   final RegleAbsence? regleAbsence;
 
-  /// Les gains de remplacement et le minimum de versement (PAIE-SUITE) ;
-  /// `null` sans remplacement ou avec un serveur plus ancien.
-  /// [totalARecevoir] tient deja compte de ce qui est garde.
+  /// Les gains de remplacement et le minimum de versement ; `null` sans
+  /// remplacement ou avec un serveur plus ancien. [totalARecevoir] tient deja
+  /// compte de ce qui est garde.
   final RemplacementsVersement? remplacements;
 
-  /// Le versement du mois attend le point de fin de seance (POINT-DE-SEANCE,
-  /// P7 du guide) ; `null` quand aucun point ne manque ou avec un serveur
-  /// plus ancien. [totalARecevoir] reste le montant calcule.
+  /// Le versement du mois attend le point de fin de seance ; `null` quand aucun
+  /// point ne manque ou avec un serveur plus ancien. [totalARecevoir] reste le
+  /// montant calcule.
   final AttentePoint? attentePoint;
 }
 
 /// Les revenus de l'enseignant connecte.
 abstract interface class PortRevenusEnseignant {
-  /// Les revenus estimes du mois en cours (FI-BR-11).
+  /// Les revenus estimes du mois en cours.
   Future<RevenusEnseignant> moisEnCours();
 
   /// Les revenus estimes du mois [mois] (premier jour), parmi
-  /// [moisDisponibles] (FI-BR-11 ; choix du mois garde, FI-Q18 (a)).
+  /// [moisDisponibles].
   Future<RevenusEnseignant> duMois(DateTime mois);
 
-  /// Les mois que la source sait rendre, le plus recent d'abord (premier
-  /// jour de chaque mois) : le choix du mois ne propose qu'eux (FI-BR-11).
+  /// Les mois que la source sait rendre, le plus recent d'abord (premier jour
+  /// de chaque mois) : le choix du mois ne propose qu'eux.
   Future<List<DateTime>> moisDisponibles();
 
-  /// Le releve des mois arretes par l'academie, du plus recent au plus
-  /// ancien (FI-BR-11). Une capacite absente se dit indisponible : l'ecran
-  /// n'invente jamais un mois « paye ».
+  /// Le releve des mois arretes par l'academie, du plus recent au plus ancien.
+  /// Une capacite absente se dit indisponible : l'ecran n'invente jamais un
+  /// mois « paye ».
   Future<List<LigneReleve>> releve();
 }
 
-/// **Aucune source serveur a ce jour** (FI-BR-11).
+/// **Aucune source serveur a ce jour**.
 class RevenusEnseignantIndisponibles implements PortRevenusEnseignant {
   /// Cree l'implementation.
   const RevenusEnseignantIndisponibles();

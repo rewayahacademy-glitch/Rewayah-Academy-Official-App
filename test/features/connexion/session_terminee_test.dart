@@ -1,6 +1,3 @@
-// Demande du directeur (01/11/2026) : une session coupee par le serveur
-// (deux connexions, un autre compte ouvert ici ou ailleurs) se dit clairement
-// sur « Se connecter », et ne se dit plus apres une nouvelle connexion.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

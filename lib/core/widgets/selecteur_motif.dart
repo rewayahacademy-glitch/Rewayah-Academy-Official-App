@@ -256,9 +256,8 @@ class SelecteurMotifEtat extends State<SelecteurMotif> {
         ],
         if (autre) ...<Widget>[
           if (!_sansPuce) Ecart.vMd,
-          // Zone de saisie partagee (SUPERPOS-1, reunie par
-          // JONCTION-LIGNES-1) : l'etiquette passe a la ligne au-dessus du
-          // champ (AD-11, 1.4.4), l'aide et l'erreur ne sont jamais coupees.
+          // Zone de saisie partagee : l'etiquette passe a la ligne au-dessus du
+          // champ, l'aide et l'erreur ne sont jamais coupees.
           ZoneSaisie(
             cleChamp: widget.cleChampLibre,
             controleur: _libre,
@@ -286,7 +285,7 @@ class SelecteurMotifEtat extends State<SelecteurMotif> {
 }
 
 /// Le choix d'un entier parmi des valeurs proposees, « Autre » ouvrant une
-/// saisie libre (FORM-L13).
+/// saisie libre.
 ///
 /// Meme rangee que [SelecteurMotif]. Les puces ne sont que des raccourcis :
 /// sans [max], « Autre » accepte tout entier a partir de [min]. « Autre »
@@ -497,8 +496,7 @@ class RangeePuces extends StatelessWidget {
     final TextScaler echelle = MediaQuery.textScalerOf(context);
     final TextDirection sens = Directionality.of(context);
     final double cible = AppMetriques.of(context).cibleTactile;
-    // Le retrait interieur de `FilterPill`, lu sur la pilule elle-meme
-    // (FILTERPILL-ETAT-1 : il compte la place reservee a la coche).
+    // Le retrait interieur de `FilterPill`, lu sur la pilule elle-meme.
     const double retraitLargeur = FilterPill.retraitLargeur;
     const double retraitHauteur = AppSpacing.sm * 2;
 
@@ -562,9 +560,9 @@ class RangeePuces extends StatelessWidget {
             key: cles?[indices[k]],
             width: tailles[indices[k]].width,
             height: hauteur,
-            // AD-11 (2.4.11) : une puce qui recoit le focus au clavier est
-            // ramenee dans la vue de son defilement (feuille 02D a 320x640 :
-            // Tab laissait la premiere puce hors de la vue, au-dessus).
+            // Une puce qui recoit le focus au clavier est ramenee dans la vue
+            // de son defilement (feuille 02D a 320x640 : Tab laissait la
+            // premiere puce hors de la vue, au-dessus).
             child: Builder(
               builder: (BuildContext contexte) => Focus(
                 canRequestFocus: false,
@@ -610,8 +608,8 @@ class RangeePuces extends StatelessWidget {
     // ligne un libelle mesure sur une seule.
     final double naturelle = peintre.width.ceilToDouble() + retraitLargeur + 1;
     final double largeur = math.min(largeurMax, naturelle);
-    // FILTERPILL-ETAT-1 : sans la place de sa coche sur la ligne du libelle,
-    // une puce retenue la pose au-dessus de lui.
+    // Sans la place de sa coche sur la ligne du libelle, une puce retenue la
+    // pose au-dessus de lui.
     final double hauteur =
         peintre.height.ceilToDouble() +
         retraitHauteur +

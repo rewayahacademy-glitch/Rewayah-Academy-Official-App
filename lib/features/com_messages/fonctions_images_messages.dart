@@ -1,8 +1,7 @@
-// IMAGES-MESSAGERIE : l'appel des fonctions Edge `message-image-depot` et
-// `message-images-lecture` (contrat : `docs/current/IMAGES-MESSAGERIE.md`).
+// L'appel des fonctions Edge `message-image-depot` et `message-images-lecture`.
 //
-// Le client se regle sur le `code` du refus, jamais sur sa phrase ; un statut
-// 0 (aucune reponse) est la seule cause qui soit « la connexion ».
+// Le client se regle sur le `code` du refus, jamais sur sa phrase ; un statut 0
+// (aucune reponse) est la seule cause qui soit « la connexion ».
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -15,15 +14,13 @@ typedef AppelFonction = Future<Map<String, dynamic>> Function(
   Map<String, dynamic> corps,
 );
 
-/// C3 PHOTOS DU CHAT (revue du 04/12, point 4) : l'etat de l'image du message
-/// [messageId] (`en_attente`, `confirmee`, `supprimee`), ou `null` s'il n'en a
-/// pas. Lu sur `com_message_images` (participants du fil, RLS).
+/// C3 PHOTOS DU CHAT : l'etat de l'image du message [messageId] (`en_attente`,
+/// `confirmee`, `supprimee`), ou `null` s'il n'en a pas. Lu sur
+/// `com_message_images` (participants du fil, RLS).
 typedef EtatImageDuMessage = Future<String?> Function(String messageId);
 
-/// C3 (relecture adverse du 04/12, point 1 ; verification du 04/12, point
-/// 1) : l'etat et la date de creation de l'image [imageId] (`etat`,
-/// `cree_le`, lisibles par les participants), ou `null` si la ligne ne se lit
-/// pas.
+/// 1) : l'etat et la date de creation de l'image [imageId] (`etat`, `cree_le`,
+/// lisibles par les participants), ou `null` si la ligne ne se lit pas.
 typedef LireDepotImage = Future<({String etat, DateTime? creeLe})?> Function(
   String imageId,
 );

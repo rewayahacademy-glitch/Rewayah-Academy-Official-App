@@ -1,15 +1,9 @@
-// FLUIDITE-4 (directeur, 03/12/2026, video de son telephone, carte
-// « A regarder ») : l'avatar passait par un cercle vide avant sa photo.
+// L'avatar passait par un cercle vide avant sa photo.
 //
-// Revue adverse de #829 (pilote, 04/12/2026) : ce test passe par le VRAI
-// chemin de l'application, `urlSignee` puis `NetworkImage`, avec un serveur
-// HTTP local qui envoie la photo en morceaux, lentement (des
-// `ImageChunkEvent`, comme sur le telephone). A aucune image le cercle n'est
-// vide : on voit les initiales, ou la photo.
+// A aucune image le cercle n'est vide : on voit les initiales, ou la photo.
 //
 // Il n'utilise que l'API publique d'AvatarTile qui existe aussi sur `main`
-// (`prenom`, `urlSignee`) : on peut le rejouer contre l'ancien composant
-// (contre-epreuve, voir la PR 829).
+// (`prenom`, `urlSignee`) : on peut le rejouer contre l'ancien composant.
 
 import 'dart:io';
 import 'dart:typed_data';

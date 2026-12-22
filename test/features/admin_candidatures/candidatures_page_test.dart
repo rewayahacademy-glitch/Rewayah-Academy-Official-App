@@ -1,17 +1,17 @@
-// ADM-20 : la file des candidatures de la direction.
+// La file des candidatures de la direction.
 //
 // Ce que le test prouve :
-// - les cinq etats (chargement, contenu, vide, erreur, hors ligne) et les
-//   etats propres de la fiche : capacite indisponible, recherche sans
-//   resultat (filtres rappeles), acces refuse, genre du lecteur inconnu,
-//   exception du super-admin, alertes a zero, compteur non servi ;
-// - rien de ce que la fiche interdit ne se voit : ni courriel, ni telephone,
-//   ni code d'etat brut, ni code de dependance ;
+// - les cinq etats (chargement, contenu, vide, erreur, hors ligne) et les etats
+// propres de la fiche : capacite indisponible, recherche sans resultat (filtres
+// rappeles), acces refuse, genre du lecteur inconnu, exception du super-admin,
+// alertes a zero, compteur non servi ;
+// - rien de ce que la fiche interdit ne se voit : ni courriel, ni telephone, ni
+// code d'etat brut, ni code de dependance ;
 // - tout est lu au serveur : le filtre, le tri et la page partent au port, une
-//   seule page de 50 est demandee a la fois, le total est celui du filtre ;
+// seule page de 50 est demandee a la fois, le total est celui du filtre ;
 // - « Gardees pour suivi » n'existe que si le serveur l'ouvre ;
 // - zero bouton plein sans selection, un seul avec ; un bouton qui ne peut pas
-//   aboutir n'est pas rendu (hors ligne, destination absente) ;
+// aboutir n'est pas rendu (hors ligne, destination absente) ;
 // - 320 px a texte x2, en francais et en arabe (droite a gauche), et 1440.
 import 'dart:async';
 
@@ -356,7 +356,7 @@ void main() {
       );
       expect(_cle('candidatures-exception'), findsOneWidget);
       expect(find.text(t.admin.candidatures.exception.titre), findsOneWidget);
-      // BE-LISTE-2 : la phrase est dite, « J'ai compris » la ferme.
+      // La phrase est dite, « J'ai compris » la ferme.
       expect(find.text(t.admin.candidatures.exception.message), findsOneWidget);
       expect(_cle('candidatures-jai-compris'), findsOneWidget);
     });
@@ -404,8 +404,8 @@ void main() {
       expect(find.text(t.admin.candidatures.filtres.gardees), findsWidgets);
     });
 
-    // MAJEUR-DIRECTION (17/11/2026) : la cle serveur `majorite` a enfin son
-    // controle, avec les trois valeurs du serveur.
+    // La cle serveur `majorite` a enfin son controle, avec les trois valeurs du
+    // serveur.
     for (final (String, String, String) c in <(String, String, String)>[
       ('attestee', t.recrutement.file.ageAttestee, 'attestee'),
       ('non attestee', t.recrutement.file.ageNonAttestee, 'non_attestee'),
@@ -719,8 +719,8 @@ void main() {
         find.text(t.admin.candidatures.lot.selectionnees(n: 2)),
         findsOneWidget,
       );
-      // REPRISE-CAND-1 : la barre compacte du lot ; ses operations ne sont
-      // pas des boutons pleins (K-56).
+      // La barre compacte du lot ; ses operations ne sont pas des boutons
+      // pleins (K-56).
       expect(_boutonsPleins(tester), 0);
       verifierUnSeulBoutonPlein(tester);
     });
@@ -766,8 +766,8 @@ void main() {
       await tester.tap(_cle('candidature-a1'));
       await laisser(tester);
       expect(find.byKey(CandidaturesPage.cleBarreLot), findsOneWidget);
-      // PE-LISTE-CANDIDATURES : « Ecrire » n'est pas un geste de la fiche ;
-      // il suit le seul droit d'agir en lot, que ces capacites ouvrent.
+      // « Ecrire » n'est pas un geste de la fiche ; il suit le seul droit
+      // d'agir en lot, que ces capacites ouvrent.
       expect(
         await gestesOffertsDuLot(tester, CandidaturesPage.cleOperationLot),
         <GesteLot>{GesteLot.ecrire},
@@ -938,8 +938,8 @@ void main() {
         port: FauxCandidaturesDirection(lignes: _lignes()),
         invitations: true,
       );
-      // BE-LISTE-2 : « Outils » est sur la premiere rangee, avec la loupe ; le
-      // champ ne s'ouvre qu'au toucher de la loupe.
+      // « Outils » est sur la premiere rangee, avec la loupe ; le champ ne
+      // s'ouvre qu'au toucher de la loupe.
       expect(_cle('candidatures-recherche'), findsNothing);
       await ouvrirRecherche(tester);
       expect(
@@ -1125,8 +1125,8 @@ void main() {
       final r = t.admin.candidatures;
       expect(r.titre, isNot('Candidatures'));
       expect(find.text(r.titre), findsWidgets);
-      // BE-LISTE-2 : le menu « File » (« Toutes · n ») et la ligne du nombre
-      // se disent en arabe.
+      // Le menu « File » (« Toutes · n ») et la ligne du nombre se disent en
+      // arabe.
       expect(find.textContaining(r.filtres.toutes), findsWidgets);
       expect(_cle('candidatures-total'), findsOneWidget);
       expect(find.textContaining('Candidatures'), findsNothing);

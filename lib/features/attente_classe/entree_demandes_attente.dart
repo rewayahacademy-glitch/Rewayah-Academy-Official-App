@@ -1,14 +1,14 @@
-/// SUIVI-ATTENTE (arbitrage du 13/11/2026) : « Mes demandes » du tuteur mene au
-/// suivi quand il n'y a qu'un suivi en cours.
+/// « Mes demandes » du tuteur mene au suivi quand il n'y a qu'un suivi en
+/// cours.
 ///
 /// Les notifications et les courriels d'une demande (classe prete, enseignant
 /// affecte, tout est pret, creneau change...) pointent vers `/tuteur/demandes`,
-/// destination figee par une contrainte du serveur. Quand le foyer n'a qu'**un**
-/// suivi en cours, visible et non clos, cette adresse ouvre directement l'ecran
-/// du suivi (un seul ecran de suivi ; celui de l'adulte pour un adulte
-/// autonome sur sa propre demande, celui du tuteur sinon) ; avec plusieurs, ou aucun, la liste des
-/// demandes reste la liste de raccourcis. Sans port (production avant
-/// branchement), la liste ancienne, inchangee.
+/// destination figee par une contrainte du serveur. Quand le foyer n'a
+/// qu'**un** suivi en cours, visible et non clos, cette adresse ouvre
+/// directement l'ecran du suivi (un seul ecran de suivi ; celui de l'adulte
+/// pour un adulte autonome sur sa propre demande, celui du tuteur sinon) ; avec
+/// plusieurs, ou aucun, la liste des demandes reste la liste de raccourcis.
+/// Sans port (production avant branchement), la liste ancienne, inchangee.
 library;
 
 import 'package:flutter/material.dart';

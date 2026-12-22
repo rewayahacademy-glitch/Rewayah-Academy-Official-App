@@ -1,11 +1,11 @@
-// SOCLE-PROGRAMME (lot 1 de la charte, 12/11/2026), sur le hub `ma_progression`
-// (13/11/2026) : l'etape de l'eleve, lue par `etape_eleve_lecture` DEDANS, rendue
-// par le meme appel que les sourates et le reglage. Lecture de la reponse, puis
-// les ecrans touches a travers le VRAI routeur : contenu (etape, matieres,
-// date d'entree, duree prevue, date limite de l'etape, horizon du niveau,
-// chemin), dates retenues par le serveur pour l'enfant de 6 a 9 ans (et la
-// regle d'avant, quand le serveur ne le dit pas), attente de l'entretien de
-// lecture, et les etats : chargement, contenu, erreur, hors ligne.
+// Sur le hub `ma_progression` : l'etape de l'eleve, lue par
+// `etape_eleve_lecture` DEDANS, rendue par le meme appel que les sourates et le
+// reglage. Lecture de la reponse, puis les ecrans touches a travers le VRAI
+// routeur : contenu (etape, matieres, date d'entree, duree prevue, date limite
+// de l'etape, horizon du niveau, chemin), dates retenues par le serveur pour
+// l'enfant de 6 a 9 ans (et la regle d'avant, quand le serveur ne le dit pas),
+// attente de l'entretien de lecture, et les etats : chargement, contenu,
+// erreur, hors ligne.
 
 import 'dart:async';
 
@@ -328,7 +328,7 @@ void main() {
       expect(find.textContaining(s.etapeFranchie), findsOneWidget);
       // Les sourates validees au cahier, du meme appel.
       expect(find.text(s.souratesDe(validees: 3, total: 17)), findsOneWidget);
-      // « Etape validee » est reserve au resultat d'une evaluation (lot 8).
+      // « Etape validee » est reserve au resultat d'une evaluation.
       expect(find.textContaining('Étape validée'), findsNothing);
       // La ligne de l'etape en cours et sa ligne dans le chemin.
       expect(

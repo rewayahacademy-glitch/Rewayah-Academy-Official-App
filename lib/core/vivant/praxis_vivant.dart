@@ -1,20 +1,17 @@
-// VIVANT : Praxis, le personnage entier, dessine pour etre anime (directeur,
-// 20/11/2026 ; amende `assets/brand/praxis/README.md` : l'image fixe reste
-// celle des messages).
+// VIVANT : Praxis, le personnage entier, dessine pour etre anime.
 //
-// **Ses yeux sont sa signature** (decision du directeur du 20/11/2026,
-// PARCOURS-ENSEIGNANT/PLAN §18.6) : l'ovale d'encre de 26 sur 36 et sa pupille
+// **Ses yeux sont sa signature** : l'ovale d'encre de 26 sur 36 et sa pupille
 // blanche de rayon 6, aux memes centres que le dessin d'origine. Ils ne
 // changent jamais de forme : ils clignent et se ferment le long de leur propre
-// ovale. Les expressions passent par la bouche, la tete, la toque, les mains
-// et la posture. La toque est posee sur le crane : elle ne traverse jamais le
+// ovale. Les expressions passent par la bouche, la tete, la toque, les mains et
+// la posture. La toque est posee sur le crane : elle ne traverse jamais le
 // visage.
 //
-// Un seul dessin (`CustomPainter`) : le corps (une boule lilas, en volume),
-// la toque (calotte, plateau, cordon, gland en pendule), deux mains, deux
-// pieds, une bouche. Il respire, cligne, balance les pieds, suit le pointeur
-// des yeux ; apres vingt secondes sans geste il s'endort et plus aucune image
-// n'est produite (PLAN §13.1, regle 5). Un geste le reveille.
+// Un seul dessin (`CustomPainter`) : le corps (une boule lilas, en volume), la
+// toque (calotte, plateau, cordon, gland en pendule), deux mains, deux pieds,
+// une bouche. Il respire, cligne, balance les pieds, suit le pointeur des yeux
+// ; apres vingt secondes sans geste il s'endort et plus aucune image n'est
+// produite. Un geste le reveille.
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -312,8 +309,8 @@ class EtatPraxisVivant extends State<PraxisVivant>
         penche = 0.12;
       case HumeurPraxis.soucieux:
         // Serieux, pas triste : il accueille la direction chaque jour, et un
-        // blocage qui dure ne doit pas lui donner un visage abattu (pilote,
-        // 20/11/2026). La bouche tombante reste a [HumeurPraxis.pleure].
+        // blocage qui dure ne doit pas lui donner un visage abattu. La bouche
+        // tombante reste a [HumeurPraxis.pleure].
         sourire = -0.12;
         large = 0.8;
         penche = -0.05;

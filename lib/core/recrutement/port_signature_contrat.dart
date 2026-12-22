@@ -1,13 +1,12 @@
-/// RECRUT-ECRANS : la signature probante du contrat (contrats C-15 et C-16 de
-/// la feuille de liaison, 10/10/2026).
+/// La signature probante du contrat.
 ///
-/// La version, l'empreinte et le texte viennent du serveur
-/// ([ContratCourant]) : l'application ne porte plus de constante de version
-/// pour cet ecran. L'empreinte [ContratCourant.sha256] ne sert qu'a un
-/// controle d'affichage (le texte montre doit hasher a l'empreinte annoncee,
-/// sinon la signature n'est pas proposee) ; aucune empreinte de reference
-/// n'est calculee cote Flutter. L'horodatage d'une [Signature] est celui du
-/// serveur, jamais celui de l'appareil.
+/// La version, l'empreinte et le texte viennent du serveur ([ContratCourant]) :
+/// l'application ne porte plus de constante de version pour cet ecran.
+/// L'empreinte [ContratCourant.sha256] ne sert qu'a un controle d'affichage (le
+/// texte montre doit hasher a l'empreinte annoncee, sinon la signature n'est
+/// pas proposee) ; aucune empreinte de reference n'est calculee cote Flutter.
+/// L'horodatage d'une [Signature] est celui du serveur, jamais celui de
+/// l'appareil.
 ///
 /// L'adaptateur de production [SignatureContratSupabase] est branche dans
 /// `lib/main.dart` ; ici le port vaut `null` (tests, demonstration).
@@ -45,10 +44,10 @@ class ContratCourant {
   final String sha256;
 }
 
-/// La traduction de courtoisie d'un contrat (LANGUES, directeur, 14/11/2026) :
-/// le meme contrat, meme version, dans une autre langue. Elle se lit sous le
-/// texte francais ; elle ne se signe jamais, et l'empreinte de la signature
-/// reste celle du francais ([ContratCourant.sha256]).
+/// La traduction de courtoisie d'un contrat : le meme contrat, meme version,
+/// dans une autre langue. Elle se lit sous le texte francais ; elle ne se signe
+/// jamais, et l'empreinte de la signature reste celle du francais
+/// ([ContratCourant.sha256]).
 @immutable
 class TraductionContrat {
   /// Cree la traduction.
@@ -126,7 +125,7 @@ final class NomTropLong extends ErreurSignature {
   const NomTropLong();
 }
 
-/// FN-102 : le compte n'a pas de nom ; le serveur signe au nom du compte
+/// Le compte n'a pas de nom ; le serveur signe au nom du compte
 /// (`nom_compte_vide`, migration 20261108400000), donc rien ne se signe.
 final class NomCompteVide extends ErreurSignature {
   /// Cree l'erreur.
@@ -162,10 +161,10 @@ abstract interface class PortSignatureContrat {
   /// Le contrat courant.
   Future<ContratCourant> contratCourant(SorteContrat kind);
 
-  /// FN-102 : le nom du compte connecte (prenom puis nom, sans espaces en
-  /// trop), vide s'il n'en a pas. C'est le nom que le serveur ecrit sur la
-  /// signature, quel que soit le nom envoye (migration 20261108400000) :
-  /// l'ecran le montre en lecture seule, il ne le fait plus taper.
+  /// Le nom du compte connecte (prenom puis nom, sans espaces en trop), vide
+  /// s'il n'en a pas. C'est le nom que le serveur ecrit sur la signature, quel
+  /// que soit le nom envoye (migration 20261108400000) : l'ecran le montre en
+  /// lecture seule, il ne le fait plus taper.
   Future<String> nomDuCompte();
 
   /// Signe. Idempotent : une signature existante pour (profil, kind, version)
@@ -421,7 +420,7 @@ PortSignatureContrat _port(Ref ref) {
   return port;
 }
 
-/// FN-102 : le nom du compte connecte, celui que porte la signature.
+/// Le nom du compte connecte, celui que porte la signature.
 final FutureProvider<String> nomDuCompteProvider = FutureProvider<String>(
   (Ref ref) => _port(ref).nomDuCompte(),
   retry: (int _, Object _) => null,

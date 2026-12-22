@@ -1,10 +1,5 @@
-// Captures R3 de MA-PROGRESSION-ECRAN : le bloc « Ou j'en suis » (etape, sourates,
-// etapes franchies / en cours / a venir, reglage de la direction) et la saisie
-// de la direction dans la feuille du contenu d'une etape. 390 et 1440, clair,
-// sombre, francais, arabe, texte x1 et x2.
-//
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Donnees d'essai : jamais celles d'un vrai eleve.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees
+// d'essai : jamais celles d'un vrai eleve.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

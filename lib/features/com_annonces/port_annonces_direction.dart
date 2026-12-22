@@ -1,11 +1,9 @@
-// Les annonces de la direction vers des publics (ANNONCES-SIMPLES, directeur,
-// 14/11/2026 ; migration 20261126900000).
+// Les annonces de la direction vers des publics.
 //
 // Les publics et leurs nombres sont CALCULES PAR LE SERVEUR : l'ecran ne
 // compose aucun public et ne compte personne. Il envoie des codes, il recoit
 // des nombres et une raison quand un public est vide. La separation des cotes
-// (CAND-Q07) et la protection des mineurs vivent dans la fonction serveur,
-// jamais ici.
+// et la protection des mineurs vivent dans la fonction serveur, jamais ici.
 //
 // Le port de production est NEUTRE (`CapaciteIndisponible`) tant que
 // l'adaptateur Supabase n'est pas branche (main.dart).
@@ -83,7 +81,7 @@ enum RaisonVide {
   /// Personne ne correspond.
   personne,
 
-  /// Le profil de la direction ne dit pas son cote (CAND-Q07).
+  /// Le profil de la direction ne dit pas son cote.
   coteInconnu,
 }
 

@@ -1,20 +1,18 @@
-/// CAP29-0 : les modeles de la bibliotheque, vue de l'administration.
+/// Les modeles de la bibliotheque, vue de l'administration.
 ///
-/// Spec `REWAYAH_CAP29_BIBLIOTHEQUE_HANDOFF_CANONIQUE_V1.md`, §3 a §5 : le
-/// catalogue, la fiche d'un support, ses versions, ses droits, le controle
-/// de publication, l'attribution aux classes. Aucun appel serveur ici : ces
-/// classes sont rendues par [PortBibliothequeAdmin] (`port_bibliotheque_admin.dart`).
+/// Aucun appel serveur ici : ces classes sont rendues par
+/// [PortBibliothequeAdmin] (`port_bibliotheque_admin.dart`).
 ///
-/// Trois vocabulaires distincts, **jamais melanges** (spec §3.3) :
+/// Trois vocabulaires distincts, **jamais melanges** :
 /// - la version d'un support : [StatutVersionRessource] (brouillon, publiee,
-///   archivee), le triplet SQL existant ;
+/// archivee), le triplet SQL existant ;
 /// - la revue juridique des droits : [RevueDroits] (a verifier, approuve,
-///   refuse, expire) ;
+/// refuse, expire) ;
 /// - le retrait du catalogue : [SupportAdmin.retire], un fait distinct.
 ///
 /// Les dates sont en UTC cote port ; l'affichage local revient aux ecrans.
-/// Aucune URL signee, aucune cle R2, aucun nom de fichier interne n'existe
-/// dans ces modeles : le client ne les voit jamais (spec §4.2).
+/// Aucune URL signee, aucune cle R2, aucun nom de fichier interne n'existe dans
+/// ces modeles : le client ne les voit jamais.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -26,7 +24,7 @@ export '../tc_bibliotheque/library_resource.dart'
     show PolitiqueAcces, PolitiqueOffline, TypeRessource;
 export '../tc_bibliotheque/resource_version.dart' show StatutVersionRessource;
 
-/// La revue juridique des droits d'une version (spec §4.3).
+/// La revue juridique des droits d'une version.
 enum RevueDroits {
   /// Source ou preuve a controler : bloque la publication.
   aVerifier,
@@ -41,8 +39,8 @@ enum RevueDroits {
   expire,
 }
 
-/// Les usages que les droits autorisent, **independants** les uns des autres
-/// et des permissions de consultation de l'application (spec §4.3).
+/// Les usages que les droits autorisent, **independants** les uns des autres et
+/// des permissions de consultation de l'application.
 enum UsageDroit {
   /// Lecture dans l'application.
   application,
@@ -57,7 +55,7 @@ enum UsageDroit {
   horsLigne,
 }
 
-/// Le segment du catalogue (spec §3.2).
+/// Le segment du catalogue.
 enum EtatCatalogue {
   /// Tous les supports que l'administration peut voir.
   tous,
@@ -138,7 +136,7 @@ class SupportAdmin {
 }
 
 /// Les filtres du catalogue, **bornes** : le serveur filtre et pagine, jamais
-/// le client (spec §6.1).
+/// le client.
 @immutable
 class FiltreCatalogue {
   /// Cree le filtre.
@@ -235,7 +233,7 @@ class FacettesCatalogue {
 }
 
 /// Une page du catalogue, a curseur. **Aucun total** : un compteur global
-/// pourrait reveler un support non autorise (spec §3.2).
+/// pourrait reveler un support non autorise.
 @immutable
 class PageSupports {
   /// Cree la page.
@@ -248,7 +246,7 @@ class PageSupports {
   final String? curseur;
 }
 
-/// Une version d'un support (spec §3.3).
+/// Une version d'un support.
 @immutable
 class VersionSupport {
   /// Cree la version.
@@ -286,7 +284,7 @@ class VersionSupport {
   bool get modifiable => statut == StatutVersionRessource.brouillon;
 }
 
-/// Les droits d'une version (spec §4.3), non publics : admin seulement.
+/// Les droits d'une version, non publics : admin seulement.
 @immutable
 class DroitsSupport {
   /// Cree les droits.
@@ -325,7 +323,7 @@ class DroitsSupport {
   final DateTime? expireLeUtc;
 }
 
-/// Ce que l'audit d'un support a enregistre (spec §4.2, point 9).
+/// Ce que l'audit d'un support a enregistre.
 enum ActionAudit {
   /// Brouillon cree.
   creation,
@@ -378,9 +376,9 @@ class EvenementAudit {
   final int? numeroVersion;
 }
 
-/// Ce que la personne connectee peut faire d'un support : des capacites
-/// rendues par le serveur, lues par l'ecran, jamais deduites d'un role
-/// (spec §4.1). Distinctes : voir, modifier, publier, attribuer, retirer.
+/// Ce que la personne connectee peut faire d'un support : des capacites rendues
+/// par le serveur, lues par l'ecran, jamais deduites d'un role. Distinctes :
+/// voir, modifier, publier, attribuer, retirer.
 @immutable
 class CapacitesSupport {
   /// Cree les capacites.
@@ -407,7 +405,7 @@ class CapacitesSupport {
   final bool peutRetirer;
 }
 
-/// La fiche complete d'un support (spec §3.3).
+/// La fiche complete d'un support.
 @immutable
 class FicheSupport {
   /// Cree la fiche.
@@ -512,7 +510,7 @@ class FicheSupport {
       versions.isEmpty ? null : versions.first;
 }
 
-/// Ce que l'on saisit pour creer un brouillon (spec §3.4, section 1).
+/// Ce que l'on saisit pour creer un brouillon.
 @immutable
 class NouveauSupport {
   /// Cree la saisie.
@@ -647,9 +645,9 @@ class ModificationSupport {
   final PolitiqueOffline? politiqueHorsLigne;
 }
 
-/// Ce que l'administrateur saisit en revoyant les droits d'une version
-/// (spec §4.3, `admin_library_review_rights`). [approuver] demande
-/// l'approbation de la revue ; le serveur decide, il peut la refuser.
+/// Ce que l'administrateur saisit en revoyant les droits d'une version.
+/// [approuver] demande l'approbation de la revue ; le serveur decide, il peut
+/// la refuser.
 @immutable
 class SaisieDroits {
   /// Cree la saisie.
@@ -688,7 +686,7 @@ class SaisieDroits {
   final bool approuver;
 }
 
-/// L'etat d'un critere de controle, **rendu par le serveur** (spec §3.5).
+/// L'etat d'un critere de controle, **rendu par le serveur**.
 enum EtatCritere {
   /// Valide.
   valide,
@@ -700,7 +698,7 @@ enum EtatCritere {
   inconnu,
 }
 
-/// Les criteres de controle d'une version avant publication (spec §3.5).
+/// Les criteres de controle d'une version avant publication.
 enum CleCritere {
   /// Source confirmee.
   source,
@@ -769,8 +767,8 @@ class ControleVersion {
   ];
 }
 
-/// L'intention d'un depot de fichier (spec §5.2) : le client ne choisit
-/// jamais la cle, le serveur la genere.
+/// L'intention d'un depot de fichier : le client ne choisit jamais la cle, le
+/// serveur la genere.
 @immutable
 class IntentionUpload {
   /// Cree l'intention.
@@ -791,7 +789,7 @@ enum FinaliteUpload {
   /// Le fichier du support.
   support,
 
-  /// La preuve d'autorisation (spec §4.3).
+  /// La preuve d'autorisation.
   preuve,
 
   /// La vignette (image de couverture) du document : 2 Mio au plus, deposee
@@ -800,7 +798,7 @@ enum FinaliteUpload {
   vignette,
 }
 
-/// Les phases d'un depot (spec §3.4, §7).
+/// Les phases d'un depot.
 enum PhaseUpload {
   /// Intention creee, rien envoye.
   attente,
@@ -841,8 +839,8 @@ enum ErreurUpload {
   /// Hash different de celui annonce.
   empreinte,
 
-  /// Le depot de fichiers n'est pas encore active sur le serveur (BIBLIOTHEQUE-UNE,
-  /// C2) : la direction le sait en mots simples, le lien externe reste possible.
+  /// Le depot de fichiers n'est pas encore active sur le serveur : la direction
+  /// le sait en mots simples, le lien externe reste possible.
   nonActive,
 
   /// La session a expire : il faut se reconnecter (401).
@@ -942,7 +940,7 @@ class FichierADeposer {
   final String sha256;
 }
 
-/// Une classe a laquelle on peut attribuer un support (spec §3.6).
+/// Une classe a laquelle on peut attribuer un support.
 @immutable
 class ClasseAttribuable {
   /// Cree la ligne.
@@ -979,7 +977,7 @@ class PageClasses {
   final String? curseur;
 }
 
-/// L'acces au fichier d'un document (DEPOT-SIMPLE) : deux choix simples.
+/// L'acces au fichier d'un document : deux choix simples.
 enum AccesDocument {
   /// Lire dans l'application seulement (par defaut).
   lecture,
@@ -988,8 +986,8 @@ enum AccesDocument {
   telechargement,
 }
 
-/// Le public d'un document (DEPOT-SIMPLE) : deux choix simples. Le serveur en
-/// tire les tranches d'age, jamais le client.
+/// Le public d'un document : deux choix simples. Le serveur en tire les
+/// tranches d'age, jamais le client.
 enum PublicDocument {
   /// Tous les inscrits, enfants compris (par defaut).
   tous,

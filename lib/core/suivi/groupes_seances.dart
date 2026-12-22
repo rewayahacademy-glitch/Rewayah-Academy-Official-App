@@ -6,12 +6,10 @@ import '../observabilite/journal_dev.dart';
 import '../planning/fenetre_seances.dart';
 import 'service_suivi.dart';
 
-/// La classe de chaque seance du foyer : son identifiant et son nom
-/// (Historique du tuteur, lot E du chantier Tuteur V1 ; point 4 du pilote,
-/// 07/11/2026).
+/// La classe de chaque seance du foyer : son identifiant et son nom.
 ///
-/// **Le nom vient avec la seance, cote serveur.** Avant le point 4, le nom
-/// se cherchait parmi les classes COURANTES du foyer (`mes_groupes_famille_v`) :
+/// **Le nom vient avec la seance, cote serveur.** Avant le point 4, le nom se
+/// cherchait parmi les classes COURANTES du foyer (`mes_groupes_famille_v`) :
 /// une seance d'une Classe quittee ou close perdait son nom (« Classe non
 /// disponible »), alors que chaque seance porte son `groupe_id`. Depuis la
 /// migration `20261110900000`, `mes_seances_v` rend `groupe_id` et

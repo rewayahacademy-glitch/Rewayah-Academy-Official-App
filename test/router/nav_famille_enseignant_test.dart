@@ -1,12 +1,3 @@
-// NAV-FAMILLE-ENSEIGNANT (11/12/2026) : les criteres d'acceptation NAV-xx du
-// pilote, sur le VRAI routeur (`support_routeur.dart`), tuteur (deux enfants
-// de demonstration, A1 et A2) et enseignant. Contrat de navigation §3 et §4 :
-// descendre empile, le retour rend la page d'avant (filtres, position,
-// enfant choisi), a la racine d'un onglet l'Accueil, a l'Accueil rien.
-//
-// NAV-07 vit dans `test/features/foyer/fiche_eleve_finances_test.dart`
-// (les finances de demonstration) et NAV-11 dans
-// `test/features/accueil_famille/une_porte_test.dart` (le titulaire adulte).
 
 import 'dart:async';
 
@@ -234,7 +225,7 @@ Future<GoRouter> _enseignant(
 
 const String _groupe = 'demo-classe-an-nour';
 
-/// LIEN-NOS-ENSEIGNANTS : une vitrine de demonstration (deux places).
+/// Une vitrine de demonstration (deux places).
 class _VitrineFausse implements PortVitrine {
   @override
   Future<PageVitrine> lire({
@@ -323,8 +314,7 @@ class _ProfsFaux implements PortNosEnseignants {
   Future<FicheEnseignantVitrine?> fiche(String id) async => null;
 }
 
-/// LIEN-NOS-ENSEIGNANTS : le parcours de A2 sur le vrai routeur, jusqu'a la
-/// carte `k-a` choisie.
+/// Le parcours de A2 sur le vrai routeur, jusqu'a la carte `k-a` choisie.
 Future<GoRouter> _versCarteChoisie(WidgetTester tester) async {
   final GoRouter routeur = await _famille(
     tester,
@@ -418,8 +408,8 @@ void main() {
       expect(_choisi(tester), _a2);
     });
 
-    // H5-H6 (17/12/2026, FAM-6) : le retour ne change jamais d'enfant ;
-    // seul le selecteur, qui nomme l'enfant, le fait.
+    // Le retour ne change jamais d'enfant ; seul le selecteur, qui nomme
+    // l'enfant, le fait.
     testWidgets('FAM-6 : a l Accueil (A2), le retour du systeme et le '
         'glissement du bord ne changent ni de page ni d enfant', (
       WidgetTester tester,
@@ -491,9 +481,8 @@ void main() {
       expect(_choisi(tester), _a2);
     });
 
-    // H19-F (S1-07, directeur 18/12/2026 : « ratisser large ») : l'enfant
-    // choisi a un seul detenteur ; l'onglet Accueil ne defait plus le choix
-    // fait dans Suivi, et l'adresse de chaque page le dit.
+    // L'enfant choisi a un seul detenteur ; l'onglet Accueil ne defait plus le
+    // choix fait dans Suivi, et l'adresse de chaque page le dit.
     testWidgets('H19-F S1-07 : A2 choisi dans Suivi reste choisi au retour sur '
         'l Accueil (ouvert sur A1), puis dans Suivi ; les adresses le disent', (
       WidgetTester tester,
@@ -945,10 +934,10 @@ void main() {
       expect(find.text('Recu fictif'), findsNothing);
       expect(find.byType(AccueilFamillePage), findsOneWidget);
     });
-    // LIEN-NOS-ENSEIGNANTS : « Nos enseignants » est ouvert depuis le choix
-    // d'un creneau (branche Foyer) alors que sa route est sous le Compte : le
-    // retour (fleche et retour systeme) rend la meme carte choisie, et la
-    // barre ne change pas d'onglet.
+    // « Nos enseignants » est ouvert depuis le choix d'un creneau (branche
+    // Foyer) alors que sa route est sous le Compte : le retour (fleche et
+    // retour systeme) rend la meme carte choisie, et la barre ne change pas
+    // d'onglet.
     testWidgets('NOS-ENSEIGNANTS : le lien de la carte choisie, retour fleche '
         'et retour systeme', (WidgetTester tester) async {
       final GoRouter routeur = await _versCarteChoisie(tester);

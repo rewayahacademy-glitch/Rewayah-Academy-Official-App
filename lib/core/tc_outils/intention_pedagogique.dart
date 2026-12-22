@@ -1,14 +1,13 @@
 /// L'intention pedagogique : ce qu'un marqueur, un trait ou un travail VEUT
 /// dire, et non la couleur qu'il prend.
 ///
-/// **Contrat produit par Agent D** (`TEACHING_CORE_CONTRACTS.md` section 10),
-/// consomme par C, E, F, H et Q. Il n'existe **pas** un second vocabulaire
-/// d'intentions : `LearningAssignment.purpose` reutilise exactement celui-ci
-/// (invariant 3 de la section 11).
+/// **Contrat produit par Agent D**, consomme par C, E, F, H et Q. Il n'existe
+/// **pas** un second vocabulaire d'intentions : `LearningAssignment.purpose`
+/// reutilise exactement celui-ci (invariant 3 de la section 11).
 ///
 /// **La couleur derive de l'intention, jamais l'inverse.** La derivation vit
-/// dans `couleur_intention.dart`, elle n'est ni dans cet enum ni dans un ecran :
-/// on marque une intention semantique, on ne choisit pas une couleur brute.
+/// dans `couleur_intention.dart`, elle n'est ni dans cet enum ni dans un ecran
+/// : on marque une intention semantique, on ne choisit pas une couleur brute.
 library;
 
 /// Les cinq intentions pedagogiques.

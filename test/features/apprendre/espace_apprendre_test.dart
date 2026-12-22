@@ -2504,10 +2504,6 @@ void main() {
       expect(find.byType(OngletProgramme), findsOneWidget);
       expect(find.text('Lire avec les voyelles'), findsWidgets);
       // Ce que l'onglet ajoute (les dates de l'academie) : refus par defaut.
-      // La carte du lot 1 qu'il embarque (`CarteSuiviPedagogique`) garde, elle,
-      // sa regle d'avant le socle quand le drapeau manque (`!guidee`) : un
-      // eleve en presentation standard y lirait les dates de l'etape. C'est
-      // le lot 1 qui la change (signale a l'architecte).
       expect(find.byKey(ClesProgramme.datesEcole), findsNothing);
     });
 

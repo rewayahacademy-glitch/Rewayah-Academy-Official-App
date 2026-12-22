@@ -1,15 +1,15 @@
-// GARDE-FOUS-COHERENCE (11/12/2026), regle `rayon-imbrique` : une forme
-// arrondie posee dans une autre, avec une marge entre les deux, porte le
-// rayon interieur `AppRadius.interieur(exterieur, marge)` et la meme marge de
-// tous les cotes, sinon les deux courbes ne sont plus paralleles.
+// Regle `rayon-imbrique` : une forme arrondie posee dans une autre, avec une
+// marge entre les deux, porte le rayon interieur
+// `AppRadius.interieur(exterieur, marge)` et la meme marge de tous les cotes,
+// sinon les deux courbes ne sont plus paralleles.
 //
 // Une detection fiable par regex est impossible (la marge, le conteneur et
 // l'enfant arrondis vivent souvent dans trois widgets differents) : ce test
 // mesure le cas qui a ete releve, la capsule de l'onglet ouvert de la barre
-// flottante (`NavShell`, `retraitCapsule`). A 390 de large, pour chaque
-// onglet ouvert a son tour, la capsule doit etre a la meme distance du bord
-// de la pilule en haut et en bas, et a la meme distance des bords de sa
-// colonne a gauche et a droite, soit `NavShell.retraitCapsule`.
+// flottante (`NavShell`, `retraitCapsule`). A 390 de large, pour chaque onglet
+// ouvert a son tour, la capsule doit etre a la meme distance du bord de la
+// pilule en haut et en bas, et a la meme distance des bords de sa colonne a
+// gauche et a droite, soit `NavShell.retraitCapsule`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,15 +1,14 @@
-// COMPTA-GRAPH-1 : les graphiques du Comptable (decision du directeur du
-// 11/10, qui leve DR-09), sur port de demonstration.
+// Les graphiques du Comptable, sur port de demonstration.
 //
 // Ce que le test prouve :
 // - montants masques, aucun graphique n'est dessine (la forme dirait le
-//   montant) et la variation en pourcentage est masquee avec eux (Q-9) ;
-//   affiches, le dessin, sa legende ecrite et le tableau des valeurs
-//   (l'alternative accessible) sont la ;
+// montant) et la variation en pourcentage est masquee avec eux (Q-9) ;
+// affiches, le dessin, sa legende ecrite et le tableau des valeurs
+// (l'alternative accessible) sont la ;
 // - les cinq etats de chaque bloc : chargement, contenu, vide, erreur, hors
-//   ligne, plus la source absente (« en preparation ») ;
+// ligne, plus la source absente (« en preparation ») ;
 // - les exports passent par un port : la reference rendue, l'echec dit en une
-//   phrase, et sans capacite une phrase a la place de l'action ;
+// phrase, et sans capacite une phrase a la place de l'action ;
 // - l'onglet « Rapports » est le quatrieme de Tresorerie ;
 // - 320 px, texte a 200 %, LTR et RTL.
 import 'dart:async';

@@ -1,27 +1,22 @@
-// TB-7b (CMD-02, CMD-03 ; plan V2 §4.2, §7, §19.1, §20) : l'ecriture dans
-// la salle.
-//
-// Commandes > Outils > « Ecrire » retient l'outil d'ecriture ; dessous,
-// la barre du stylet ([BarreStylet], reprise du Teaching Dock) : Stylo,
-// Surligner, Gomme, Annuler, Terminer ; puis les options de l'outil actif,
-// « Couleur » et « Epaisseur », en choix courts lisibles par forme, texte
-// et couleur. Aucune couleur nouvelle : la couleur derive de l'intention
-// (`CouleurIntention`, encres du theme), et le trait garde son intention.
+// Commandes > Outils > « Ecrire » retient l'outil d'ecriture ; dessous, la
+// barre du stylet ([BarreStylet], reprise du Teaching Dock) : Stylo, Surligner,
+// Gomme, Annuler, Terminer ; puis les options de l'outil actif, « Couleur » et
+// « Epaisseur », en choix courts lisibles par forme, texte et couleur. Aucune
+// couleur nouvelle : la couleur derive de l'intention (`CouleurIntention`,
+// encres du theme), et le trait garde son intention.
 //
 // Panneau ferme, une palette courte reste : l'outil actif (qui rouvre les
 // Commandes), Annuler, Terminer. « Terminer » repose l'outil : la surface
 // revient a la lecture, l'encre demeure.
 //
-// « Annuler » ne defait que la derniere operation personnelle de la
-// surface montree (`historiquePersonnelProvider`), jamais le travail d'un
-// autre (§7, UX_REVIEW_TB n. 21).
+// « Annuler » ne defait que la derniere operation personnelle de la surface
+// montree (`historiquePersonnelProvider`), jamais le travail d'un autre.
 //
-// TB-RC (revue TB-R, M6, m32) : une seule voie d'annulation pour le
-// clavier de la couche, le panneau et la palette
-// (`ControleurHistorique.annuler`), qui rend l'operation defaite a la
-// classe par le rappel de la couche ([emettreEcriture]) ; Annuler n'est
-// propose que si sa cible est encore sur la surface (meme regle que la
-// couche, `HistoriquePersonnel.peutAnnulerParmi`).
+// TB-RC (revue TB-R, M6, m32) : une seule voie d'annulation pour le clavier de
+// la couche, le panneau et la palette (`ControleurHistorique.annuler`), qui
+// rend l'operation defaite a la classe par le rappel de la couche
+// ([emettreEcriture]) ; Annuler n'est propose que si sa cible est encore sur la
+// surface (meme regle que la couche, `HistoriquePersonnel.peutAnnulerParmi`).
 
 import 'dart:async';
 
@@ -68,21 +63,20 @@ diffusionEcritureProvider = Provider<void Function(EvenementOutil)?>(
   (Ref _) => null,
 );
 
-/// S1 (24/10/2026) : le pointeur de l'enseignant vers la classe, en point
-/// normalise de la page (0 a 1), `null` quand il se leve ; ou `null` sans
-/// transport.
+/// Le pointeur de l'enseignant vers la classe, en point normalise de la page (0
+/// a 1), `null` quand il se leve ; ou `null` sans transport.
 final Provider<void Function(Offset? point)?> diffusionPointeurProvider =
     Provider<void Function(Offset?)?>((Ref _) => null);
 
-/// S1 : le pointeur recu de l'enseignant (point normalise de la page), ou
-/// `null` sans transport.
+/// Le pointeur recu de l'enseignant (point normalise de la page), ou `null`
+/// sans transport.
 final Provider<ValueListenable<Offset?>?> pointeurDistantProvider =
     Provider<ValueListenable<Offset?>?>((Ref _) => null);
 
-/// TB-RC (M6) : le seul rappel des evenements d'ecriture de la salle,
-/// celui de la couche de la surface ET des boutons Annuler. Il tient la
-/// marque des traits non partages (TB-11b) et passe l'evenement au
-/// transport ([diffusionEcritureProvider]).
+/// TB-RC (M6) : le seul rappel des evenements d'ecriture de la salle, celui de
+/// la couche de la surface ET des boutons Annuler. Il tient la marque des
+/// traits non partages et passe l'evenement au transport
+/// ([diffusionEcritureProvider]).
 void emettreEcriture(WidgetRef ref, VueSeance vue, EvenementOutil evenement) {
   final TraitsNonPartages suivi = ref.read(traitsNonPartagesProvider.notifier);
   if (evenement is EvenementTraitTermine && vue.encreNonPartagee) {
@@ -152,9 +146,9 @@ Future<void> annulerSurLaSurface(WidgetRef ref, VueSeance vue) async {
   }
   // m32 : une cible disparue ne consomme pas l'operation en silence.
   if (!peutAnnulerSurLaSurface(ref, vue, suivre: false)) return;
-  // H11-TER : un seul « Annuler » a la fois ; un double appui ne part pas
-  // deux fois (le controleur l'ignore aussi, mais il rendrait `null`, et ce
-  // `null` ne doit pas se lire comme un echec).
+  // Un seul « Annuler » a la fois ; un double appui ne part pas deux fois (le
+  // controleur l'ignore aussi, mais il rendrait `null`, et ce `null` ne doit
+  // pas se lire comme un echec).
   if (_annulationEnVol) return;
   _annulationEnVol = true;
   final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
@@ -178,8 +172,6 @@ Future<void> annulerSurLaSurface(WidgetRef ref, VueSeance vue) async {
 
 bool _annulationEnVol = false;
 
-/// Plan de la salle du 26/10/2026 (§3) : « Retablir » a-t-il quelque chose
-/// a refaire sur la surface montree ?
 bool peutRetablirSurLaSurface(WidgetRef ref, VueSeance vue) => ref
     .watch(historiquePersonnelProvider)
     .peutRetablir(surLaSurface(vue.ancrageSurface));
@@ -202,18 +194,16 @@ Future<void> retablirSurLaSurface(WidgetRef ref, VueSeance vue) async {
       );
 }
 
-/// TB-10 (plan V2 §5) : l'outil de trace revient au Stylo s'il n'est pas
-/// propose a cette personne (Surligner, reserve a l'enseignant).
+/// L'outil de trace revient au Stylo s'il n'est pas propose a cette personne
+/// (Surligner, reserve a l'enseignant).
 void garderOutilPropose(WidgetRef ref, VueSeance vue) {
   if (!vue.outilsEcriture.contains(ref.read(etatOutilsProvider).outilTrait)) {
     ref.read(etatOutilsProvider.notifier).choisirOutilTrait(OutilTrait.stylet);
   }
 }
 
-/// La personne ecrit-elle sur la surface montree ? Outil d'ecriture retenu
-/// et capacite de la vue.
-/// TB-11b (tour 2) : pendant la reprise du tableau (ou l'ecriture distante
-/// suspendue), non : l'outil reste retenu, la barre revient avec le tableau.
+/// La personne ecrit-elle sur la surface montree ? Outil d'ecriture retenu et
+/// capacite de la vue.
 bool ecritSurLaSurface(WidgetRef ref, VueSeance vue) =>
     vue.ecritureProposee &&
     ref.watch(etatOutilsProvider.select((EtatOutils e) => e.styletArme));
@@ -224,9 +214,6 @@ class AideOutil extends ConsumerWidget {
   /// Cree la phrase.
   const AideOutil({this.ecritureSuspendue = false, super.key = cle});
 
-  /// TB-11b (tour 2) : le tableau suspend l'ecriture ; la phrase d'Ecrire
-  /// (« ecrivez sur la page ») mentirait, elle n'est pas rendue (la phrase
-  /// de la suspension est posee a cote).
   final bool ecritureSuspendue;
 
   /// La cle de la phrase.
@@ -275,9 +262,8 @@ class EcritureSeance extends ConsumerWidget {
     final ControleurOutils controleur = ref.read(etatOutilsProvider.notifier);
     final bool peutAnnuler = peutAnnulerSurLaSurface(ref, vue);
     final AppPalette palette = AppPalette.of(context);
-    // La gomme n'a ni couleur ni epaisseur : ses options ne sont pas
-    // rendues (options de l'outil actif, plan V2 §4.2). TB-10 : la barre de
-    // l'eleve reste courte, sans options (plan V2 §5).
+    // La gomme n'a ni couleur ni epaisseur : ses options ne sont pas rendues.
+    // La barre de l'eleve reste courte, sans options.
     final bool options =
         vue.voitOptionsEcriture && etat.outilTrait != OutilTrait.gomme;
     return Column(
@@ -352,11 +338,11 @@ String libelleEpaisseur(EpaisseurTrait epaisseur) => switch (epaisseur) {
   EpaisseurTrait.epaisse => t.salle.seance.ecriture.epaisse,
 };
 
-/// La palette courte (plan V2 §4.2) : panneau ferme, l'outil actif, Annuler
-/// et Terminer. Elle prend la place du declencheur « Commandes », qui devient
-/// le dernier bouton de sa rangee (une seule rangee, la hauteur reste a la
-/// page) ; toucher l'outil actif rouvre aussi les Commandes ([onCommandes]),
-/// ou reparaissent les autres outils.
+/// La palette courte : panneau ferme, l'outil actif, Annuler et Terminer. Elle
+/// prend la place du declencheur « Commandes », qui devient le dernier bouton
+/// de sa rangee (une seule rangee, la hauteur reste a la page) ; toucher
+/// l'outil actif rouvre aussi les Commandes ([onCommandes]), ou reparaissent
+/// les autres outils.
 class PaletteEcriture extends ConsumerWidget {
   /// Cree la palette.
   const PaletteEcriture({
@@ -481,10 +467,10 @@ class _Epaisseur extends StatelessWidget {
   );
 }
 
-/// S0.3b (pilote, 24/10/2026) : « Tout effacer » de la palette du tableau.
-/// Chaque trait de la surface montree est retire du depot et le retrait part
-/// a la classe ; l'ensemble entre dans l'historique comme un geste de gomme,
-/// qu'« Annuler » defait.
+/// S0.3b : « Tout effacer » de la palette du tableau. Chaque trait de la
+/// surface montree est retire du depot et le retrait part a la classe ;
+/// l'ensemble entre dans l'historique comme un geste de gomme, qu'« Annuler »
+/// defait.
 Future<void> toutEffacerSurLaSurface(WidgetRef ref, VueSeance vue) async {
   final ContentPosition? surface = vue.ancrageSurface;
   if (surface == null) return;

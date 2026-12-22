@@ -1,6 +1,6 @@
-// CTA-FIN-1 : le bouton principal d'une seance selon son moment. Toutes les
-// transitions, sans widget : l'etat sort de l'heure, du statut de la salle et
-// du cahier. Jamais de bouton grise : chaque etat a un sens.
+// Le bouton principal d'une seance selon son moment. Toutes les transitions,
+// sans widget : l'etat sort de l'heure, du statut de la salle et du cahier.
+// Jamais de bouton grise : chaque etat a un sens.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/cta_seance.dart';
@@ -165,9 +165,9 @@ void main() {
   });
 
   group('ctaSeance : un cours qui deborde', () {
-    // S08 (directeur, 10/12/2026) : apres fin prevue + delai (grace), plus
-    // aucun bouton d'acces actif, meme si le statut serveur dit encore
-    // « en cours ». Dans la grace, « Rejoindre » reste.
+    // Apres fin prevue + delai (grace), plus aucun bouton d'acces actif, meme
+    // si le statut serveur dit encore « en cours ». Dans la grace, « Rejoindre
+    // » reste.
     test(
       'salle ouverte : Rejoindre dans la grace, plus apres fin + grace (S08)',
       () {
@@ -397,7 +397,6 @@ void main() {
       );
     });
 
-    // Defaut du 30/10/2026 : un cours sans seance en base (cours du moment).
     test(
       'un cours sans seance en base : Rejoindre, puis il quitte la carte',
       () {
@@ -474,8 +473,7 @@ void main() {
     });
   });
 
-  // SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6 : « la salle est ouverte
-  // 20 minutes avant ») : l'enseignant n'a plus d'etape « essai seulement ».
+  // L'enseignant n'a plus d'etape « essai seulement ».
   group('SALLE-20-ENSEIGNANT : la salle de l enseignant des T-20', () {
     CtaSeance a(DateTime m) => ctaSeance(
       maintenant: m,

@@ -1,5 +1,5 @@
-// Les adaptateurs Supabase de l'invitation d'un comptable (BF1-03), sur les
-// RPC `inviter_comptable`, `invitations_comptable_admin`,
+// Les adaptateurs Supabase de l'invitation d'un comptable, sur les RPC
+// `inviter_comptable`, `invitations_comptable_admin`,
 // `revoquer_invitation_comptable`, `verifier_invitation_comptable` et
 // `inscrire_comptable_invite` (migration 20261017160200).
 //

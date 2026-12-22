@@ -1,6 +1,6 @@
-// PHOTOS-A (04/11/2026) : dans la salle, le compte et la capsule lisent la
-// photo de la personne a la source unique (`photoPersonneProvider(id)`),
-// par l'id que la vue de la seance porte. Jamais une cle copiee ailleurs.
+// Dans la salle, le compte et la capsule lisent la photo de la personne a la
+// source unique (`photoPersonneProvider(id)`), par l'id que la vue de la seance
+// porte. Jamais une cle copiee ailleurs.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

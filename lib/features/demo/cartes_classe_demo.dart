@@ -1,5 +1,5 @@
-// CARTES-PERSO-1 : les cartes de la Classe en demonstration. Donnees fictives,
-// aucun appel serveur ; les modifications vivent le temps de la page.
+// Les cartes de la Classe en demonstration. Donnees fictives, aucun appel
+// serveur ; les modifications vivent le temps de la page.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.

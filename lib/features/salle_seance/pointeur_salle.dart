@@ -302,12 +302,11 @@ class _PointeurSalleState extends State<PointeurSalle>
   }
 }
 
-/// Le point : un ANNEAU CREUX. Le centre est vide, on lit le mot dessous
-/// (directeur, 12/11/2026 : « la tete cache la chose pointee »). Le trait est
-/// de la couleur de marque, borde d'un filet clair de chaque cote : il se
-/// detache d'une page claire comme d'une page sombre, sur du texte comme sur
-/// du blanc (directeur, 11/11/2026 : « trop discret », il reste tres visible).
-/// Un pointeur immobile n'a pas de sillage : l'anneau le garde visible.
+/// Le point : un ANNEAU CREUX. Le centre est vide, on lit le mot dessous. Le
+/// trait est de la couleur de marque, borde d'un filet clair de chaque cote :
+/// il se detache d'une page claire comme d'une page sombre, sur du texte comme
+/// sur du blanc. Un pointeur immobile n'a pas de sillage : l'anneau le garde
+/// visible.
 class _Point extends StatelessWidget {
   const _Point({super.key, required this.palette});
 

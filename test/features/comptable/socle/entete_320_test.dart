@@ -1,10 +1,10 @@
-// CPT-RC (M3 de la revue CPT-R) : l'en-tete des pages de detail a 320 px,
-// texte x2, en VRAIES polices, avec le disque retour ET la bascule des
-// montants. Sur 8fb00a71, le titre n'etait pose sous le retour que si son mot
-// le plus long ne tenait pas a cote : chaque mot tenant, titre et sous-titre
-// etaient composes dans environ la moitie de la largeur, un mot par ligne
-// (« A / traiter / et / alertes »), et le premier ecran ne montrait aucun
-// contenu (captures `attention_320x640@2_texte2_light_masques`,
+// L'en-tete des pages de detail a 320 px, texte x2, en VRAIES polices, avec le
+// disque retour ET la bascule des montants. Sur 8fb00a71, le titre n'etait pose
+// sous le retour que si son mot le plus long ne tenait pas a cote : chaque mot
+// tenant, titre et sous-titre etaient composes dans environ la moitie de la
+// largeur, un mot par ligne (« A / traiter / et / alertes »), et le premier
+// ecran ne montrait aucun contenu (captures
+// `attention_320x640@2_texte2_light_masques`,
 // `detailPaiement_320x640@2_texte2_light_masques`).
 //
 // Criteres : le titre dispose de toute la largeur de l'en-tete (retour et
@@ -67,12 +67,8 @@ void main() {
       final RenderParagraph paragraphe = tester.renderObject<RenderParagraph>(
         find.descendant(of: titre, matching: find.byType(RichText)).first,
       );
-      // JONCTION-LIGNES-1 : l'en-tete compact de SUPERPOS-1 (texte agrandi)
-      // garde le titre, reduit a l'echelle HIER-1, a cote du retour quand
-      // son plus long mot y tient, et pose le sous-titre sur toute la
-      // largeur, sous la rangee : ce qui corrige le defaut M3 (titre et
-      // sous-titre un mot par ligne). Le titre recoit alors au moins
-      // [EntetePage.partMinTitre] de la largeur ; sinon, toute la largeur.
+      // Le titre recoit alors au moins [EntetePage.partMinTitre] de la largeur
+      // ; sinon, toute la largeur.
       final bool aCote = find
           .descendant(
             of: entete,
@@ -126,9 +122,8 @@ void main() {
   for (final double texte in const <double>[1, 2]) {
     testWidgets(
       'W06 (obligation de contractuel) a 320 px, texte x$texte : '
-      // SANS-BARRE-FIXE : plus de barre collante ; les actions sont dans le
-      // fil de la page (PLAN-TROIS-SALLES §2.2). A x1, elles gardent leur
-      // phrase d'aide ; a x2, la phrase reste dans le corps.
+      // Plus de barre collante ; les actions sont dans le fil de la page. A x1,
+      // elles gardent leur phrase d'aide ; a x2, la phrase reste dans le corps.
       'SANS-BARRE-FIXE : ${texte >= 1.5 ? 'actions compactes, la phrase d aide dans le corps qui defile' : 'les actions, dans le fil, gardent leur phrase d aide'}',
       (WidgetTester tester) async {
         fixerVueCapture(tester, const Size(320, _hauteurEcran), 2);

@@ -1,4 +1,4 @@
-// CAP-29 : decodage du catalogue et de la fiche rendus par les RPC
+// Decodage du catalogue et de la fiche rendus par les RPC
 // `library_get_catalogue` et `library_get_detail` (aucun reseau).
 
 import 'package:flutter_test/flutter_test.dart';

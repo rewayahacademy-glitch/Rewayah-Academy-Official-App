@@ -1,6 +1,5 @@
-// CAND-01 et CAND-03 : le portail `/attente` d'un candidat. Ou en est la
-// candidature (a completer, en examen, en pause, refusee, retiree), la
-// prochaine action, et le retrait avec sa confirmation.
+// Ou en est la candidature (a completer, en examen, en pause, refusee,
+// retiree), la prochaine action, et le retrait avec sa confirmation.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,9 +19,6 @@ import 'hote_candidature.dart';
 
 Finder _texte(String t) => find.text(t);
 
-/// Deplie la ligne [code] du dossier : depuis le 20/11/2026 (directeur,
-/// « lignes du dossier simples »), ce que le serveur dit d'un element (piece
-/// recue, accord a envoyer...) se lit en depliant sa ligne.
 Future<void> _deplier(WidgetTester tester, String code) =>
     toucherCle(tester, 'dossier-ligne-$code');
 
@@ -82,7 +78,7 @@ Future<FauxServiceDossier> _portail(
   return dossier;
 }
 
-/// AUDIT-PORTAIL-CANDIDAT : en salle 2, une version neuve du cadre a accepter.
+/// En salle 2, une version neuve du cadre a accepter.
 const CandidatureDossier _salle2CadreNeuf = CandidatureDossier(
   existe: true,
   etape: EtapeCandidature.verifications,
@@ -110,9 +106,8 @@ void main() {
         accordsFaits: false,
         pieceDeposee: false,
       );
-      // ACCUEIL-CANDIDAT (pilote, 20/11/2026, retours du directeur sur la
-      // planche) : ecran allege, ni phrase « Tout se fait ici », ni titre de
-      // section ; les elements se lisent dans les lignes.
+      // Ecran allege, ni phrase « Tout se fait ici », ni titre de section ; les
+      // elements se lisent dans les lignes.
       expect(_texte(t.recrutement.portail.toutIci), findsNothing);
       expect(_texte(t.recrutement.portail.listeTitre), findsNothing);
       expect(_texte(t.recrutement.portail.elementAccords), findsOneWidget);
@@ -144,7 +139,7 @@ void main() {
         expect(_texte(t.recrutement.portail.completer), findsOneWidget);
         expect(_texte(t.recrutement.portail.etatFait), findsNWidgets(3));
         expect(_texte(t.recrutement.portail.elementReponses), findsOneWidget);
-        // INCIDENT-CANDIDATS : la piece recue se dit en mots, ligne depliee.
+        // La piece recue se dit en mots, ligne depliee.
         await _deplier(tester, 'piece');
         expect(_texte(t.recrutement.portail.pieceRecue), findsOneWidget);
         verifierUnSeulBoutonPlein(tester);
@@ -275,9 +270,8 @@ void main() {
       expect(_texte(t.recrutement.portail.etatFait), findsNWidgets(4));
     });
 
-    // INCIDENT-CANDIDATS (14/11/2026) : la photo envoyee ne s'affiche plus
-    // « À ajouter » quand seul l'accord de publication manque ; l'accord qui
-    // reste se dit en mots sous la ligne.
+    // La photo envoyee ne s'affiche plus « À ajouter » quand seul l'accord de
+    // publication manque ; l'accord qui reste se dit en mots sous la ligne.
     testWidgets('photo posee sans accord : photo recue, accord a cocher', (
       WidgetTester tester,
     ) async {
@@ -306,9 +300,8 @@ void main() {
       },
     );
 
-    // RECRUTEMENT-SANS-SORTIE (directeur, 14/11/2026 ; migration
-    // 20261126300000) : la piece demandee en salle 1 se depose pendant toute
-    // la salle 1, apres l'envoi aussi. L'ancienne regle (suspendue en examen)
+    // 20261126300000) : la piece demandee en salle 1 se depose pendant toute la
+    // salle 1, apres l'envoi aussi. L'ancienne regle (suspendue en examen)
     // laissait 27 candidats sans page pour la donner.
     test('apres l\'envoi, en salle 1, la piece n\'est plus suspendue', () {
       const CandidatureDossier envoyee = CandidatureDossier(
@@ -354,8 +347,8 @@ void main() {
       },
     );
 
-    // SIGNER-APRES-ENVOI (directeur, 14/11/2026) : envoyee sans signer le
-    // contrat et nos accords, la page des accords reste a portee.
+    // Envoyee sans signer le contrat et nos accords, la page des accords reste
+    // a portee.
     test('en examen sans accords : « Lire et accepter » avant la piece', () {
       final r = prochaineCandidature(
         _enExamen,
@@ -429,7 +422,7 @@ void main() {
         );
         // Lot 4 SALLE-1-TOUT-ICI : jamais un nom de salle de la direction.
         expect(find.textContaining('Salle'), findsNothing);
-        // CANDIDATURE-UX : « Etape 1 sur 3 », sans phrase de passage.
+        // « Etape 1 sur 3 », sans phrase de passage.
         expect(_texte(t.commun.etape.surLue(n: 1, total: 3)), findsOneWidget);
         expect(_cle('portail-passage'), findsNothing);
         expect(_texte(t.recrutement.portail.aCompleterTitre), findsOneWidget);
@@ -469,8 +462,8 @@ void main() {
     ) async {
       await _portail(tester, _enExamen);
       expect(_texte(t.recrutement.portail.enExamenTitre), findsOneWidget);
-      // ACCUEIL-CANDIDAT (20/11/2026) : la phrase qui redisait la carte
-      // « Rien a faire pour l'instant » est retiree ; la carte le dit.
+      // La phrase qui redisait la carte « Rien a faire pour l'instant » est
+      // retiree ; la carte le dit.
       expect(_texte(t.recrutement.portail.enExamen), findsNothing);
       expect(_texte(t.recrutement.accueil.aFaire.rien), findsOneWidget);
       expect(_texte(t.recrutement.portail.completer), findsNothing);
@@ -647,8 +640,8 @@ void main() {
           _texte(t.recrutement.sallesCandidat.connaissance),
           findsOneWidget,
         );
-        // CANDIDATURE-UX (directeur, 14/11/2026) : la bonne nouvelle au-dessus,
-        // puis « Etape 2 sur 3 », lus de l'etape rendue par le serveur.
+        // La bonne nouvelle au-dessus, puis « Etape 2 sur 3 », lus de l'etape
+        // rendue par le serveur.
         expect(_texte(t.recrutement.sallesCandidat.retenue), findsOneWidget);
         expect(_texte(t.commun.etape.surLue(n: 2, total: 3)), findsOneWidget);
         expect(
@@ -963,8 +956,6 @@ void main() {
     }
   });
 
-  // INCIDENT-CANDIDATS (14/11/2026), captures R3 :
-  // CAPTURE_DIR=docs/current/captures/E2E/incident-candidats.
   group('captures incident candidats', () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String nom, AppLocale langue) in <(String, AppLocale)>[
@@ -986,9 +977,8 @@ void main() {
     }
   }, skip: sautSansCapture);
 
-  // SIGNER-APRES-ENVOI (14/11/2026), captures R3 (sautees sans CAPTURE_DIR) :
-  // CAPTURE_DIR=docs/current/captures/E2E. Envoyee sans signer : le portail
-  // propose « Lire et accepter » avant la piece. 1440 et 390, fr et ar.
+  // Envoyee sans signer : le portail propose « Lire et accepter » avant la
+  // piece. 1440 et 390, fr et ar.
   group('captures signer apres envoi', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -1018,8 +1008,7 @@ void main() {
     }
   }, skip: sautSansCapture);
 
-  // COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : chaque element que la
-  // direction redemande a son chemin depuis le portail.
+  // Chaque element que la direction redemande a son chemin depuis le portail.
   group('complement et formats', () {
     final DateTime demande = DateTime.utc(2026, 11, 14, 10);
     final CandidatureDossier pieceDemandee = candidatureAFaire(
@@ -1137,8 +1126,8 @@ void main() {
     }, skip: sautSansCapture);
   });
 
-  // AUDIT-PORTAIL-CANDIDAT (directeur, 14/11/2026) : chaque obligation que le
-  // serveur accepte a un chemin depuis le portail, a toute etape.
+  // Chaque obligation que le serveur accepte a un chemin depuis le portail, a
+  // toute etape.
   group('audit portail candidat', () {
     test('salle 1, en examen, piece refusee : « Deposer ma piece »', () {
       final r = prochaineCandidature(
@@ -1228,8 +1217,6 @@ void main() {
     });
   });
 
-  // AUDIT-PORTAIL-CANDIDAT, captures R3 (sautees sans CAPTURE_DIR) :
-  // CAPTURE_DIR=docs/current/captures/E2E. 1440 et 390, fr et ar.
   group('captures audit portail candidat', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

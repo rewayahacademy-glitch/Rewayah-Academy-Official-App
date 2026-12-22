@@ -1,10 +1,9 @@
-// Le selecteur de ressources de la salle enseignant (EN-10, 04 §19).
+// Le selecteur de ressources de la salle enseignant.
 //
-// Ordre : Recents, Cette Classe, Tous les supports, puis la recherche
-// (04 §19.1). Mobile : dans la feuille du panneau Supports ; bureau : dans le
-// panneau lateral (04 §19.2). Choisir une ressource appelle
-// `ActionsSeance.onOuvrirSupport` : la salle reste ouverte (04 §19.3), rien
-// n'est publie ici (aucun branchement serveur, K-28).
+// Ordre : Recents, Cette Classe, Tous les supports, puis la recherche. Mobile :
+// dans la feuille du panneau Supports ; bureau : dans le panneau lateral.
+// Choisir une ressource appelle `ActionsSeance.onOuvrirSupport` : la salle
+// reste ouverte, rien n'est publie ici (aucun branchement serveur, K-28).
 
 import 'package:flutter/material.dart';
 
@@ -18,7 +17,6 @@ import '../../core/widgets/selecteur_section.dart';
 import 'actions_seance.dart';
 import 'vue_seance.dart';
 
-/// Les trois onglets, dans l'ordre de 04 §19.1.
 enum OngletRessources { recents, cetteClasse, tous }
 
 /// Le selecteur : onglets, recherche, liste.
@@ -92,7 +90,7 @@ class _SelecteurRessourcesState extends State<SelecteurRessources> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           // Trois sections exclusives : controle segmente, ou menu si les
-          // libelles ne tiennent pas (ONGLETS-1).
+          // libelles ne tiennent pas.
           SelecteurSection<OngletRessources>(
             libelle: t.tc.bibliotheque.sections.groupe,
             valeur: _onglet,

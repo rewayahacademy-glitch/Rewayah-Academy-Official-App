@@ -184,8 +184,8 @@ void main() {
       expect(tester.getSize(rendu).height, greaterThan(0));
     });
 
-    // PE-CASE-VERIFICATION (20/11/2026) : la case avait 300 de large sous un
-    // champ de 358 (390 de large), et « Succes ! » recouvrait le bouton.
+    // La case avait 300 de large sous un champ de 358 (390 de large), et «
+    // Succes ! » recouvrait le bouton.
     testWidgets('la place de la case a la largeur exacte du champ', (
       WidgetTester tester,
     ) async {
@@ -342,7 +342,6 @@ void main() {
     );
   });
 
-  // Preuve visuelle (R3) : `CAPTURE_DIR=docs/current/captures/E2E`.
   group('captures de l echec et de sa sortie', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

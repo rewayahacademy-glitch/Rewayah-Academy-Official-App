@@ -1,10 +1,10 @@
-// S1 (24/10/2026, plan de nuit du pilote) : la synchronisation reelle de la
-// salle. Ce que l'enseignant ecrit sur la page arrive chez chaque eleve.
+// La synchronisation reelle de la salle. Ce que l'enseignant ecrit sur la page
+// arrive chez chaque eleve.
 //
 // Rien de neuf, tout est raccorde : le transport est
 // [AdaptateurTransportLiveKit] (canal de donnees du seul moteur de la salle),
-// le protocole [ServiceRealtimePedagogique], l'emission [DiffusionOutils],
-// la reception [ReceptionOutils], le depot [AnnotationsMemoire] que la surface
+// le protocole [ServiceRealtimePedagogique], l'emission [DiffusionOutils], la
+// reception [ReceptionOutils], le depot [AnnotationsMemoire] que la surface
 // relit deja (`notesDeposeesProvider`). Aucune table : les traits vivent le
 // temps de la seance, sur chaque appareil.
 
@@ -28,27 +28,27 @@ import '../../core/theme/app_mouvement.dart';
 import '../../core/video/video_session_provider.dart';
 import '../salle_seance/relais_salle.dart';
 
-/// S1 : le type du message du pointeur de l'enseignant (point normalise de
-/// la page, canal ephemere). `EvenementPointeur` porte une position dans le
-/// texte, pas un point de la page : il reste tel quel.
+/// Le type du message du pointeur de l'enseignant (point normalise de la page,
+/// canal ephemere). `EvenementPointeur` porte une position dans le texte, pas
+/// un point de la page : il reste tel quel.
 const String typePointeurSalle = 'tc.salle.pointeur';
 
 /// S0.3 : le type du message qui ouvre ou ferme le tableau blanc pour la
 /// classe (canal fiable).
 const String typeTableauSalle = 'tc.salle.tableau';
 
-/// Salle en groupe (30/10/2026) : le type du message qui donne la parole a
-/// un eleve, ou la reprend (canal fiable). La charge porte le profil de
-/// l'eleve, qui est son identite dans la salle, et son prenom.
+/// Salle en groupe : le type du message qui donne la parole a un eleve, ou la
+/// reprend (canal fiable). La charge porte le profil de l'eleve, qui est son
+/// identite dans la salle, et son prenom.
 const String typeParoleSalle = 'tc.salle.parole';
 
-/// FN-018 : ce que fait la synchronisation d'une erreur de l'un de ses flux
-/// ([flux] : pointeur, fiable, page, participants).
+/// Ce que fait la synchronisation d'une erreur de l'un de ses flux ([flux] :
+/// pointeur, fiable, page, participants).
 typedef SignalErreurSynchro = void Function(String flux, Object erreur);
 
-/// FN-018 : la voie par defaut, journal de developpement et supervision. Le
-/// signalement ne porte que le nom du flux et le type de l'erreur, jamais
-/// d'identite ni de contenu.
+/// La voie par defaut, journal de developpement et supervision. Le signalement
+/// ne porte que le nom du flux et le type de l'erreur, jamais d'identite ni de
+/// contenu.
 void signalerErreurSynchro(String flux, Object erreur) {
   journalDev('synchronisation de la salle, flux $flux : ${erreur.runtimeType}');
   Supervision.signaler(
@@ -135,8 +135,8 @@ class SynchroSalle {
     required this._peutDiffuser,
     required SignalErreurSynchro signalerErreur,
   }) : _moteur = moteur {
-    // FN-018 : une erreur d'un flux ne passe plus en silence ; elle est
-    // journalisee et dite a la supervision, comme la veille de fraicheur.
+    // Une erreur d'un flux ne passe plus en silence ; elle est journalisee et
+    // dite a la supervision, comme la veille de fraicheur.
     void Function(Object) erreurDe(String flux) =>
         (Object erreur) => signalerErreur(flux, erreur);
     _abonnementPointeur = _realtime
@@ -173,20 +173,19 @@ class SynchroSalle {
   /// L'etat du tableau que l'enseignant a diffuse en dernier.
   bool _tableauDiffuse = false;
 
-  /// SYNCHRO-SESSION : le tableau que cet appareil a ouvert pour la classe
-  /// (enseignant) ; la page rouverte le reprend.
+  /// Le tableau que cet appareil a ouvert pour la classe (enseignant) ; la page
+  /// rouverte le reprend.
   bool get tableauDiffuse => _tableauDiffuse;
 
   /// Les participants vus a la derniere liste, hors soi.
   Set<String> _presents = const <String>{};
 
-  /// Le rejeu (retour du pilote, 24/10) : LiveKit ne garde aucun paquet, un
-  /// eleve qui entre apres un tour de page, l'ouverture du tableau ou un
-  /// trait ne recevait rien. Quand quelqu'un arrive (ou revient), l'appareil
-  /// de l'enseignant renvoie a la classe l'etat courant : la page, le
-  /// tableau, puis chaque trait de son depot. La reception ignore ce qu'elle
-  /// a deja (meme identifiant de trait, meme page), donc ceux qui etaient la
-  /// ne voient rien changer.
+  /// Le rejeu : LiveKit ne garde aucun paquet, un eleve qui entre apres un tour
+  /// de page, l'ouverture du tableau ou un trait ne recevait rien. Quand
+  /// quelqu'un arrive (ou revient), l'appareil de l'enseignant renvoie a la
+  /// classe l'etat courant : la page, le tableau, puis chaque trait de son
+  /// depot. La reception ignore ce qu'elle a deja (meme identifiant de trait,
+  /// meme page), donc ceux qui etaient la ne voient rien changer.
   void _accueillir(List<ParticipantSalle> liste) {
     final Set<String> presents = <String>{
       for (final ParticipantSalle p in liste)
@@ -259,8 +258,8 @@ class SynchroSalle {
     );
   }
 
-  /// Salle en groupe (30/10/2026) : l'eleve qui a la parole, chez tous
-  /// (l'enseignant le pose, la classe le recoit), ou `null`.
+  /// Salle en groupe : l'eleve qui a la parole, chez tous (l'enseignant le
+  /// pose, la classe le recoit), ou `null`.
   final ValueNotifier<ParoleSalle?> parole = ValueNotifier<ParoleSalle?>(null);
 
   void _recevoirParole(MessagePedagogique message) {
@@ -304,13 +303,13 @@ class SynchroSalle {
     );
   }
 
-  /// Le rappel discret (30/10/2026) : le nombre de rappels recus par cet
-  /// appareil. Le paquet est adresse au seul eleve vise (`emettreCible`) :
-  /// le recevoir, c'est etre appele. Aucun accuse ne repart.
+  /// Le rappel discret : le nombre de rappels recus par cet appareil. Le paquet
+  /// est adresse au seul eleve vise (`emettreCible`) : le recevoir, c'est etre
+  /// appele. Aucun accuse ne repart.
   final ValueNotifier<int> rappelsRecus = ValueNotifier<int>(0);
 
   void _recevoirRappel(MessagePedagogique message) {
-    // DYNAMIQUE-CHRONO-2 : la meme lecture que la salle reduite.
+    // La meme lecture que la salle reduite.
     if (!estRappelPour(message, profilLocalId)) return;
     rappelsRecus.value++;
   }
@@ -349,18 +348,18 @@ class SynchroSalle {
   /// normalise de la page), `null` quand il se leve.
   final ValueNotifier<Offset?> pointeurDistant = ValueNotifier<Offset?>(null);
 
-  /// GESTES-POINTEUR : le dernier lever recu et la derniere position retenue
-  /// (heure d'emission, et heure de reception sur cet appareil). Le canal du
-  /// pointeur ne garantit ni la livraison ni l'ordre : une position emise
-  /// avant le dernier lever, ou avant la position deja affichee, est ecartee.
-  /// La regle ne vaut que le temps d'une peremption : passe ce delai, tout
-  /// paquet est accepte (un enseignant revenu sur un autre appareil, dont
-  /// l'horloge retarde, n'est jamais ignore).
+  /// Le dernier lever recu et la derniere position retenue (heure d'emission,
+  /// et heure de reception sur cet appareil). Le canal du pointeur ne garantit
+  /// ni la livraison ni l'ordre : une position emise avant le dernier lever, ou
+  /// avant la position deja affichee, est ecartee. La regle ne vaut que le
+  /// temps d'une peremption : passe ce delai, tout paquet est accepte (un
+  /// enseignant revenu sur un autre appareil, dont l'horloge retarde, n'est
+  /// jamais ignore).
   ({DateTime emis, DateTime recu})? _dernierLever;
   ({DateTime emis, DateTime recu})? _dernierePosition;
 
-  /// GESTES-POINTEUR : sans nouvelle pendant [AppMouvement.pointeurPerime],
-  /// le pointeur s'efface seul (un lever perdu ne le laisse jamais fige).
+  /// Sans nouvelle pendant [AppMouvement.pointeurPerime], le pointeur s'efface
+  /// seul (un lever perdu ne le laisse jamais fige).
   Timer? _peremptionPointeur;
 
   bool _recent(({DateTime emis, DateTime recu})? repere, DateTime maintenant) =>
@@ -466,7 +465,7 @@ class SynchroSalle {
 
   /// Le rappel de `diffusionEcritureProvider` : l'evenement part a la classe
   /// (enseignant, jeton `can_publish_data`) ; un echec se journalise, le trait
-  /// reste chez son auteur et la surface le marque non partage (TB-11b).
+  /// reste chez son auteur et la surface le marque non partage.
   void Function(EvenementOutil)? get diffuser => _peutDiffuser
       ? (EvenementOutil evenement) => unawaited(
           _diffusion
@@ -481,9 +480,9 @@ class SynchroSalle {
   @mustCallSuper
   Future<void> liberer() async {
     _peremptionPointeur?.cancel();
-    // SYNCHRO-SESSION : tout se coupe tout de suite (la seance vit avec
-    // l'appel : a sa fin, plus rien ne doit ecouter le moteur), puis on
-    // attend que chaque fin soit faite.
+    // Tout se coupe tout de suite (la seance vit avec l'appel : a sa fin, plus
+    // rien ne doit ecouter le moteur), puis on attend que chaque fin soit
+    // faite.
     final List<Future<void>> fins = <Future<void>>[
       _abonnementPointeur.cancel(),
       _abonnementTableau.cancel(),

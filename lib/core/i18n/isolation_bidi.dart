@@ -1,12 +1,8 @@
-// AR-SALLE-1 / AR-TC-1 (revue du 09/10) : une donnee (prenom, titre, date,
-// compteur venus des donnees, en latin) rendue dans un paragraphe de droite a
-// gauche garde son propre sens de lecture.
-//
-// Sans isolation, « Chapitre 1 (les bonnes manieres) » sort
-// « les bonnes) (manieres » et « 3 seances cette semaine » sort
-// « seances cette semaine 3 » : l'algorithme bidi range les chiffres et la
-// ponctuation de bord du cote du paragraphe arabe. Les libelles (slang)
-// isolent deja leurs parametres ; ce module isole la donnee rendue seule.
+// Sans isolation, « Chapitre 1 (les bonnes manieres) » sort « les bonnes)
+// (manieres » et « 3 seances cette semaine » sort « seances cette semaine 3 » :
+// l'algorithme bidi range les chiffres et la ponctuation de bord du cote du
+// paragraphe arabe. Les libelles (slang) isolent deja leurs parametres ; ce
+// module isole la donnee rendue seule.
 
 import 'package:flutter/widgets.dart';
 

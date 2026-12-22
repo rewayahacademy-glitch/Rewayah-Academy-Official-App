@@ -1,11 +1,5 @@
-// Captures de CAHIER-C3-LISTE (07/11/2026) : a partir de la coupure, la liste
-// « Cahiers a remplir » montre une ligne PAR SEANCE ; deux seances de la meme
-// Classe font deux lignes, et la carte de la seance dit que le cahier se
-// remplit apres chaque seance. 390x844 @3 et 1440x900 @1, en francais et en
-// arabe.
-//
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Mode d'emploi : `test/capture/LISEZ-MOI.md`. Donnees : fixtures synthetiques.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees :
+// fixtures synthetiques.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

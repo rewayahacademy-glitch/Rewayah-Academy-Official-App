@@ -11,12 +11,12 @@ import 'action_principale.dart';
 /// Trois raisons d'en faire un composant plutot qu'une `Row` recopiee :
 ///
 /// 1. le compteur porte les **chiffres tabulaires** ; sans eux, un compteur qui
-///    passe de 17 a 18 deplace le titre a cote ;
+/// passe de 17 a 18 deplace le titre a cote ;
 /// 2. **le zero s'affiche comme les autres valeurs**, jamais masque : un
-///    compteur qui disparait a zero fait douter s'il a ete charge ou s'il est
-///    reellement nul (`02-regles-ux.md` section 2) ;
+/// compteur qui disparait a zero fait douter s'il a ete charge ou s'il est
+/// reellement nul ;
 /// 3. l'action de droite est **tertiaire**, jamais un second bouton plein a
-///    cote de l'action principale de l'ecran.
+/// cote de l'action principale de l'ecran.
 class SectionHeader extends StatelessWidget {
   /// Cree un en-tete de section.
   const SectionHeader({
@@ -45,7 +45,7 @@ class SectionHeader extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     // Un titre de SECTION : `titleLarge`, un cran sous le titre d'ecran
     // (`headline*`). Avant, `headlineSmall` valait le titre d'`EntetePage` sur
-    // telephone : titre d'ecran et titre de section a la meme taille (HIER-1).
+    // telephone : titre d'ecran et titre de section a la meme taille.
     final TextStyle styleTitre = textes.titleLarge ?? const TextStyle();
 
     final bool actionSousTitre =

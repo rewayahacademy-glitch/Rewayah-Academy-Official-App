@@ -1,6 +1,5 @@
-// Une seule source pour la navigation d'un domaine (directeur, 29/11/2026 :
-// « Equipe de la direction » introuvable en portrait). A 390 px il n'y a pas
-// de panneau lateral : la page d'entree de chaque domaine montre, dans sa
+// Une seule source pour la navigation d'un domaine. A 390 px il n'y a pas de
+// panneau lateral : la page d'entree de chaque domaine montre, dans sa
 // sous-navigation, chaque page que le panneau montrerait
 // (`sousLiensAdmin()[domaine]`).
 

@@ -1,7 +1,7 @@
-// NOUVEAUTES (07/11/2026) : le badge sur la fiche eleve du tuteur (ligne
-// « Couleur du profil » et bouton « Recharger »), lu « nouveau », parti au
-// premier appui. Le robot local ne peut pas voir « Recharger » : sur la pile,
-// les finances de l'eleve de test ne sont pas disponibles.
+// NOUVEAUTES : le badge sur la fiche eleve du tuteur (ligne « Couleur du profil
+// » et bouton « Recharger »), lu « nouveau », parti au premier appui. Le robot
+// local ne peut pas voir « Recharger » : sur la pile, les finances de l'eleve
+// de test ne sont pas disponibles.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

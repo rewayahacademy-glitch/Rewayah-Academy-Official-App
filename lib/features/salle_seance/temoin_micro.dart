@@ -1,8 +1,6 @@
-// SALLE-1B (SPEC §4, PDF du 01/12 p. 2 : « un petit effet quand le micro est
-// allume pour permettre de le voir d'un coup ») : le temoin du micro ouvert,
-// un anneau et trois barres qui suivent la voix. Il reste dans la barre du haut
-// quand la barre d'actions s'efface, et dit « micro ouvert » sans la couleur
-// seule (l'anneau, les barres, le libelle lu).
+// Le temoin du micro ouvert, un anneau et trois barres qui suivent la voix. Il
+// reste dans la barre du haut quand la barre d'actions s'efface, et dit « micro
+// ouvert » sans la couleur seule (l'anneau, les barres, le libelle lu).
 //
 // La voix est lue sur l'appareil (`ParticipantSalle.parle`), rien n'est envoye.
 // Mouvement reduit : les barres restent fixes, l'information reste.

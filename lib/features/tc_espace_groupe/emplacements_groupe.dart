@@ -33,9 +33,9 @@ class EmplacementNonBranche extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // SALLE-1E (28) : un bloc vide ne montre plus « Bientot disponible » ; il
-    // n'est pas dessine tant que son port n'est pas branche (le manque reste
-    // dit dans l'inventaire des emplacements, pas devant la famille).
+    // Un bloc vide ne montre plus « Bientot disponible » ; il n'est pas dessine
+    // tant que son port n'est pas branche (le manque reste dit dans
+    // l'inventaire des emplacements, pas devant la famille).
     return const SizedBox.shrink();
   }
 }
@@ -83,7 +83,7 @@ class EmplacementAvantProchainCours extends StatelessWidget {
             registre: RegistreVide.bonneNouvelle,
           )
         else
-          // R17 : trois actions au plus, jamais une longue liste.
+          // Trois actions au plus, jamais une longue liste.
           GroupeReglages(
             lignes: <LigneRubrique>[
               for (final SlotAction action in actions.take(3))
@@ -116,11 +116,11 @@ class BlocBibliotheque extends ConsumerWidget {
   final SlotBibliotheque emplacement;
 
   /// Le titre de section ; par defaut celui de la Bibliotheque. L'enseignant
-  /// lit « Ressources recentes » (EN-3).
+  /// lit « Ressources recentes ».
   final String? titre;
 
-  /// Le nombre de ressources montrees au plus, ou nul pour toutes.
-  /// L'Espace Classe enseignant en montre trois (EN-3, planche 2).
+  /// Le nombre de ressources montrees au plus, ou nul pour toutes. L'Espace
+  /// Classe enseignant en montre trois.
   final int? limite;
 
   /// L'acces au catalogue complet.
@@ -144,7 +144,7 @@ class BlocBibliotheque extends ConsumerWidget {
           );
     // A grande taille de texte, le titre prend toute la largeur et le lien
     // passe dessous, au bord de debut : un titre borne aux deux tiers se
-    // couperait au milieu d'un mot (« Ressour / ces », revue EA-2).
+    // couperait au milieu d'un mot.
     final bool empile =
         MediaQuery.textScalerOf(context).scale(1) >=
         AppGabarit.seuilTexteColonne;
@@ -228,9 +228,8 @@ class _Couvertures extends StatelessWidget {
               lignes: <LigneRubrique>[
                 for (final LibraryResource ressource in ressources)
                   LigneRubrique(
-                    // Une taille de fichier venue des donnees (« 8,1 Mo »)
-                    // ne se coupe jamais entre le nombre et l'unite
-                    // (COUPE-MOTS-3).
+                    // Une taille de fichier venue des donnees (« 8,1 Mo ») ne
+                    // se coupe jamais entre le nombre et l'unite.
                     libelle: lierTaillesFichier(ressource.shortTitle),
                     icone: AppIcons.bibliotheque,
                   ),
@@ -285,14 +284,12 @@ class ProgressionCompacte {
 }
 
 /// La progression compacte d'un groupe. **`null` = non branche** : aucune
-/// source serveur a ce jour (backend reporte a BR-1). La demonstration la
-/// surcharge.
+/// source serveur a ce jour. La demonstration la surcharge.
 final ProviderFamily<ProgressionCompacte?, String> progressionGroupeProvider =
     Provider.family<ProgressionCompacte?, String>((Ref ref, String _) => null);
 
-/// L'annulation de la prochaine seance d'un groupe, selon le serveur.
-/// `false` tant que la source n'est pas branchee (BR-1) ; la demonstration la
-/// surcharge.
+/// L'annulation de la prochaine seance d'un groupe, selon le serveur. `false`
+/// tant que la source n'est pas branchee ; la demonstration la surcharge.
 final ProviderFamily<bool, String> seanceAnnuleeProvider =
     Provider.family<bool, String>((Ref ref, String _) => false);
 
@@ -334,9 +331,9 @@ class _BarreProgression extends StatelessWidget {
 ///
 /// **Il ne porte aucune donnee privee famille**, et cette garantie ne tient pas
 /// a ce widget : elle tient a ce que la vue serveur ne delivre pas ces
-/// colonnes. `teacher_roster_v` a retire `last_name` des la migration `0005`
-/// (ADR-008), et la desambiguisation se fait par prenom et identifiant
-/// immuable, jamais par une initiale de nom (decision `D-08`).
+/// colonnes. `teacher_roster_v` a retire `last_name` des la migration `0005`,
+/// et la desambiguisation se fait par prenom et identifiant immuable, jamais
+/// par une initiale de nom (decision `D-08`).
 ///
 /// Le contenu vient d'Agent E par `PortRosterEnseignant`. Agent A pose
 /// l'emplacement, il ne compose pas la projection.

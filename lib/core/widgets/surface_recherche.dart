@@ -1,11 +1,9 @@
-// La recherche plein ecran du telephone, partagee (revue COM-R, R-07 : une
-// fonction, un endroit).
+// La recherche plein ecran du telephone, partagee.
 //
-// Ce n'est ni une route ni un ecran : un ETAT temporaire d'une liste
-// (Messages, Le Studio, Communaute ; spec section 18). Le retour en tete,
-// puis le champ partage (`ChampRecherche`), puis les resultats que l'ecran
-// donne. Le retour referme la surface et rend la liste a l'appelant, qui
-// garde sa position.
+// Ce n'est ni une route ni un ecran : un ETAT temporaire d'une liste (Messages,
+// Le Studio, Communaute ; spec section 18). Le retour en tete, puis le champ
+// partage (`ChampRecherche`), puis les resultats que l'ecran donne. Le retour
+// referme la surface et rend la liste a l'appelant, qui garde sa position.
 
 import 'package:flutter/material.dart';
 

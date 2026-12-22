@@ -45,7 +45,6 @@ class ObservationsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H4 : la page se redessine quand le fuseau du profil arrive.
     ref.watch(monHorlogeProvider);
     final DateTime maintenant = horloge();
     final FiltresHistorique<StatutObservation> filtres = ref.watch(
@@ -252,7 +251,7 @@ class _Liste extends ConsumerWidget {
         classe: nom,
         etat: statut.libelle,
       ),
-      // NAV-FAMILLE-ENSEIGNANT : empile ; la liste reste dessous.
+      // Empile ; la liste reste dessous.
       onPress: () => unawaited(
         GoRouter.of(context).push<void>(
           Routes.observationsSeancePour(o.seanceId, eleveId: o.enfantId),

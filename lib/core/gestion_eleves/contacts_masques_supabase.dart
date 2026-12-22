@@ -1,4 +1,4 @@
-// GESTION-ELEVES, V1-E-EQUIPE : l'adaptateur Supabase des contacts masques
+// V1-E-EQUIPE : l'adaptateur Supabase des contacts masques
 // (`lister_signalements_contact`, `lire_signalement_contact`,
 // `traiter_signalement_contact`). Il ne decide rien : `42501` devient
 // `CapaciteManquante`, `PGRST202` « pas encore installe », `ok: false` un

@@ -1,13 +1,10 @@
-// V1-E-ELEVES-FAMILLES-B : la section « Classe » du dossier de l'eleve
-// (DECISIONS M1 ; MOTEURS.md §7.4 ; CONTRAT-V1 §3.3).
-//
 // En classe : la classe, « Ouvrir la classe », « Transferer », « Retirer ».
 // Sans classe : les classes conseillees, dans l'ordre du serveur, en trois
-// bandes (conseillees, aussi possibles, ne conviennent pas) ; rien n'est
-// cache, rien n'est reordonne ni recalcule ici. Une classe qui ne convient
-// pas n'a pas de bouton : elle dit pourquoi. Un enfant sans photo ne peut pas
-// etre place (F1) : une phrase le dit une fois, en tete, et le bouton
-// « Placer ici » n'est pas rendu (il ne pourrait pas aboutir).
+// bandes (conseillees, aussi possibles, ne conviennent pas) ; rien n'est cache,
+// rien n'est reordonne ni recalcule ici. Une classe qui ne convient pas n'a pas
+// de bouton : elle dit pourquoi. Un enfant sans photo ne peut pas etre place
+// (F1) : une phrase le dit une fois, en tete, et le bouton « Placer ici » n'est
+// pas rendu (il ne pourrait pas aboutir).
 library;
 
 import 'dart:async';
@@ -81,7 +78,7 @@ class SectionPlacementDossier extends ConsumerStatefulWidget {
     'dossier-bande-ne-convient-pas',
   );
 
-  /// « Demander au tuteur » sous la photo manquante (MANQUES-GESTES).
+  /// « Demander au tuteur » sous la photo manquante.
   static const Key cleDemanderTuteur = ValueKey<String>(
     'dossier-placement-demander-tuteur',
   );
@@ -90,11 +87,10 @@ class SectionPlacementDossier extends ConsumerStatefulWidget {
   ConsumerState<SectionPlacementDossier> createState() => _EtatPlacement();
 }
 
-/// MANQUES-GESTES (14/12/2026) : « Placer dans une classe » ouvre directement
-/// le placement, sans passer par le dossier : cette meme section, dans un
-/// panneau a droite sur ordinateur, une feuille du bas au telephone. Rien
-/// n'est recopie : les classes conseillees, « Placer ici » et ses reserves
-/// sont ceux du dossier.
+/// « Placer dans une classe » ouvre directement le placement, sans passer par
+/// le dossier : cette meme section, dans un panneau a droite sur ordinateur,
+/// une feuille du bas au telephone. Rien n'est recopie : les classes
+/// conseillees, « Placer ici » et ses reserves sont ceux du dossier.
 Future<void> ouvrirPlacementEleve(
   BuildContext context, {
   required String eleveId,
@@ -428,8 +424,8 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
     // active. Il previent, il ne cache pas le bouton ; le serveur refuse avec
     // `photo_manquante`, dont la phrase dit quoi faire.
     final bool peutPlacer = caps.a(CapaciteDirection.classesPlacer);
-    // MANQUES-GESTES (14/12/2026) : « demandez-la au tuteur » a son vrai
-    // geste, la relance de la famille, qui nomme ce qui manque.
+    // « demandez-la au tuteur » a son vrai geste, la relance de la famille, qui
+    // nomme ce qui manque.
     final Widget? prerequis = sansPhoto
         ? BandeauAttention(
             titre: k.photoTitre,
@@ -572,7 +568,7 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
     final bool ouverte = _pourquoi.contains(c.classe.id);
     final List<RaisonConseil> toutes = c.raisons;
     // Deux ou trois premieres raisons favorables ; toute reserve et tout
-    // blocage sont toujours montres (MOTEURS §7.4.3).
+    // blocage sont toujours montres.
     final List<RaisonConseil> plus = <RaisonConseil>[
       for (final RaisonConseil r in toutes)
         if (r.sens == 'plus') r,

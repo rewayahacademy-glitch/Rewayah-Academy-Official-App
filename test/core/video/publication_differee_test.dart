@@ -1,6 +1,5 @@
-// MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026, defaut SEC-1) : tant que
-// l'enseignant n'est pas dans la salle, le serveur refuse le micro et la
-// camera d'un eleve. L'application lit ce que le serveur accorde, et le lui
+// Tant que l'enseignant n'est pas dans la salle, le serveur refuse le micro et
+// la camera d'un eleve. L'application lit ce que le serveur accorde, et le lui
 // redemande si un message s'est perdu ; elle ne decide rien.
 
 // fake_async est la dependance de flutter_test qui porte son horloge simulee
@@ -172,8 +171,8 @@ void main() {
     });
   });
 
-  // RECITATION-MICRO-SEUL (directeur, 11/11/2026) : pendant la recitation
-  // d'un camarade, le serveur ferme le micro SEUL ; la camera reste.
+  // Pendant la recitation d'un camarade, le serveur ferme le micro SEUL ; la
+  // camera reste.
   group('RECITATION-MICRO-SEUL : le droit se lit source par source', () {
     final AccesSalle ouvert = AccesSalle.depuisJson(_reponse(video: true));
 

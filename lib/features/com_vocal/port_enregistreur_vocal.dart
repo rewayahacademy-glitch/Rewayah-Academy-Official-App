@@ -1,23 +1,22 @@
-// Le port d'enregistrement des messages vocaux (spec Communications V1,
-// section 11 ; contrat serveur COM-BR-03).
+// Le port d'enregistrement des messages vocaux.
 //
-// **Aucun enregistrement reel dans cette version** : `pubspec.yaml` ne porte
-// ni `record` ni `permission_handler` (K-19, UX_REVIEW_COMMUNICATIONS_L0
-// point 10), et il est interdit de l'ouvrir. Le composer vocal vit donc
-// entierement derriere ce port :
+// **Aucun enregistrement reel dans cette version** : `pubspec.yaml` ne porte ni
+// `record` ni `permission_handler` (K-19, UX_REVIEW_COMMUNICATIONS_L0 point
+// 10), et il est interdit de l'ouvrir. Le composer vocal vit donc entierement
+// derriere ce port :
 //
 // - en production, `EnregistreurVocalIndisponible` leve `CapaciteIndisponible`
-//   (`COM-BR-03`) a chaque appel : le composer dit « indisponible », il ne
-//   simule jamais un micro ;
+// a chaque appel : le composer dit « indisponible », il ne simule jamais un
+// micro ;
 // - en demonstration seulement (`environnementAutoriseDemo`), un faux
-//   enregistreur le remplace (`com_vocal_demo.dart`) ;
-// - dans les tests, une horloge fixe ([horlogeVocaleProvider]) rend les
-//   durees exactes.
+// enregistreur le remplace (`com_vocal_demo.dart`) ;
+// - dans les tests, une horloge fixe ([horlogeVocaleProvider]) rend les durees
+// exactes.
 //
 // Un vocal enregistre ne porte qu'un identifiant local opaque et sa duree :
-// jamais une URL de stockage, un chemin ou un jeton. La lecture d'un vocal
-// recu passe par [PortLectureVocale], qui demandera un lien signe de courte
-// duree au serveur au moment du toucher (BR-1), jamais garde ni affiche.
+// jamais une URL de stockage, un chemin ou un jeton. La lecture d'un vocal recu
+// passe par [PortLectureVocale], qui demandera un lien signe de courte duree au
+// serveur au moment du toucher, jamais garde ni affiche.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,7 +31,7 @@ const Duration dureeMaxVocal = Duration(minutes: 3);
 /// reste trente secondes (choix d'interface, la spec ne fixe que la limite).
 const Duration seuilLimiteProcheVocal = Duration(minutes: 2, seconds: 30);
 
-/// La dependance serveur des messages vocaux (`COM-BR.md`, ligne COM-BR-03).
+/// La dependance serveur des messages vocaux.
 const String dependanceVocal = 'COM-BR-03';
 
 /// L'heure courante, injectee : `DateTime.now` dans l'application, une
@@ -175,8 +174,8 @@ abstract interface class PortEnregistreurVocal {
   Future<LectureVocale> preEcoute(EnregistrementVocal vocal);
 }
 
-/// L'enregistreur tant qu'aucun paquet ni contrat n'existe (COM-BR-03) :
-/// chaque appel echoue avec [CapaciteIndisponible], jamais un faux micro.
+/// L'enregistreur tant qu'aucun paquet ni contrat n'existe : chaque appel
+/// echoue avec [CapaciteIndisponible], jamais un faux micro.
 class EnregistreurVocalIndisponible implements PortEnregistreurVocal {
   /// Cree l'implementation.
   const EnregistreurVocalIndisponible();
@@ -228,7 +227,7 @@ abstract interface class PortLectureVocale {
   Future<LectureVocale> ouvrir(PieceJointe vocal);
 }
 
-/// La lecture tant qu'aucun contrat serveur n'existe (COM-BR-03).
+/// La lecture tant qu'aucun contrat serveur n'existe.
 class LectureVocaleIndisponible implements PortLectureVocale {
   /// Cree l'implementation.
   const LectureVocaleIndisponible();

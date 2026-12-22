@@ -1,9 +1,9 @@
-// QUESTIONNAIRE-FIN (directeur, 04/11/2026) : la carte choisie se lit sur le
-// violet de la marque. Sur la marque, la carte retenue devient blanche
-// (`washAccent`) mais toutes les encres de la page sont blanches : la
-// description et le repere disparaissaient. La carte prend desormais la
-// palette de son fond : titre, description et repere lisibles (4,5:1 pour le
-// texte, 3:1 pour le repere), sur la marque comme sur le clair et le sombre.
+// La carte choisie se lit sur le violet de la marque. Sur la marque, la carte
+// retenue devient blanche (`washAccent`) mais toutes les encres de la page sont
+// blanches : la description et le repere disparaissaient. La carte prend
+// desormais la palette de son fond : titre, description et repere lisibles
+// (4,5:1 pour le texte, 3:1 pour le repere), sur la marque comme sur le clair
+// et le sombre.
 //
 // Contre-epreuve : sur `main` (c0f36a01), `paletteDeCarte` n'existe pas et la
 // description de la carte retenue est blanche sur blanc (1:1).

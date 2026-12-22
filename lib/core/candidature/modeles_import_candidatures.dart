@@ -1,6 +1,4 @@
-// Les formes de donnees de l'import des formulaires (`ADM-23`,
-// `PortImportCandidatures`,
-// `docs/current/CANDIDATURES/CONTRAT_PORTS_CANDIDATURES.md`, section 2).
+// Les formes de donnees de l'import des formulaires.
 //
 // Miroir Dart de ce que rendent `apercu_import_formulaires` et
 // `confirmer_import_formulaires`
@@ -10,9 +8,9 @@
 //
 // **Aucune donnee personnelle.** Le serveur ne rend ni nom, ni courriel, ni
 // telephone, ni reponse : une ligne ne porte que son numero dans le fichier,
-// son issue, des codes de motif et deux marques (« courriel a obtenir »,
-// « indicatif a confirmer »). Un groupe de doublons dit la **nature** de sa
-// cle, jamais sa valeur. Ce fichier n'a aucun champ pour les recevoir.
+// son issue, des codes de motif et deux marques (« courriel a obtenir », «
+// indicatif a confirmer »). Un groupe de doublons dit la **nature** de sa cle,
+// jamais sa valeur. Ce fichier n'a aucun champ pour les recevoir.
 //
 // La lecture est stricte : une forme inattendue est une [FormatException],
 // jamais un zero silencieux.
@@ -255,7 +253,7 @@ enum IssueLigne {
   /// Une reponse connue dont le contenu a change dans le classeur.
   corrigee('corrigee'),
 
-  /// Une reponse deja en base (ou une personne de l'import du 12/10).
+  /// Une reponse deja en base.
   dejaConnue('deja_connue'),
 
   /// Une ligne vide, ou repetee a l'identique.

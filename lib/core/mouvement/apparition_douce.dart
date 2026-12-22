@@ -97,14 +97,13 @@ class ListeEchelonnee extends StatelessWidget {
 }
 
 /// Un bloc qui peut **arriver apres le premier affichage** (une carte qui
-/// n'existe qu'une fois la reponse du serveur lue) : [child] `null` ne
-/// laisse aucune place ; quand il arrive, ou repart, la place s'ouvre ou se
-/// ferme en [Mouvement.moyen] et le contenu fond (fondu seul, aucun
-/// glissement : le reste de la page ne saute pas d'un coup).
+/// n'existe qu'une fois la reponse du serveur lue) : [child] `null` ne laisse
+/// aucune place ; quand il arrive, ou repart, la place s'ouvre ou se ferme en
+/// [Mouvement.moyen] et le contenu fond (fondu seul, aucun glissement : le
+/// reste de la page ne saute pas d'un coup).
 ///
-/// Ce qui est la des le premier affichage (cache, retour sur la page)
-/// s'affiche tel quel, sans mouvement. Neutralise quand les animations sont
-/// reduites (R-35, directeur, 03/12/2026 : « ca surgit sans transition »).
+/// Ce qui est la des le premier affichage (cache, retour sur la page) s'affiche
+/// tel quel, sans mouvement. Neutralise quand les animations sont reduites.
 class ApparitionPresence extends StatelessWidget {
   /// Cree la presence ; [child] `null` : rien.
   const ApparitionPresence({super.key, required this.child});

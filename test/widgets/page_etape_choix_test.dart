@@ -74,8 +74,8 @@ void main() {
         );
 
     testWidgets(
-      // SANS-BARRE-FIXE : le CTA n'est plus colle en bas ; il suit le contenu,
-      // dans le fil de la page (PLAN-TROIS-SALLES §2.2).
+      // Le CTA n'est plus colle en bas ; il suit le contenu, dans le fil de la
+      // page.
       'SANS-BARRE-FIXE : sans actions de coquille, rangee avant le contenu, '
       'CTA apres le contenu, dans la vue',
       (WidgetTester tester) async {

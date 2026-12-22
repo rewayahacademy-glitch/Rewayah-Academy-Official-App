@@ -1,12 +1,11 @@
-// EA-6 : les captures d'« Ajouter une conjointe / un conjoint » et de
-// « Invitation envoyee ». Jamais sans `CAPTURE_DIR` (voir
-// test/capture/LISEZ-MOI.md). Fichier propre a l'agent : ne pas confondre
-// avec `captures_ea_test.dart` (poste B).
+// Les captures d'« Ajouter une conjointe / un conjoint » et de « Invitation
+// envoyee ». Jamais sans `CAPTURE_DIR`. Fichier propre a l'agent : ne pas
+// confondre avec `captures_ea_test.dart` (poste B).
 //
 // Chaque capture passe par la VRAIE route /demo/adulte (`adresseDemoAdulte`)
 // sous un GoRouter, comme `captures_ea5_test.dart` : 390x844, 768x1024 et
-// 1440x900, clair et sombre, plus le texte a 200 % en 390, et l'etape 2
-// (« Verifier et envoyer »), le detail de l'invitation envoyee, et les etats
+// 1440x900, clair et sombre, plus le texte a 200 % en 390, et l'etape 2 («
+// Verifier et envoyer »), le detail de l'invitation envoyee, et les etats
 // d'echec (erreur reseau, refus, hors ligne).
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -218,9 +217,9 @@ void main() {
       });
     }
 
-    // Refus neutre et hors ligne (EA-6c) : la demonstration ne rend ni l'un
-    // ni l'autre sur sa route (sa coquille fixe la connexion), la page
-    // reelle est donc montee seule avec le port et la connexion surcharges.
+    // Refus neutre et hors ligne : la demonstration ne rend ni l'un ni l'autre
+    // sur sa route (sa coquille fixe la connexion), la page reelle est donc
+    // montee seule avec le port et la connexion surcharges.
     for (final (String nom, bool horsLigne) in <(String, bool)>[
       ('refus', false),
       ('hors_ligne', true),

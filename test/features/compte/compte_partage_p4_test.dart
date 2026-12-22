@@ -1,12 +1,12 @@
-// PROFILS P4 (pilote, 11/11/2026) : le Compte partage (eleve standard,
-// controleur, comptable, administration) compose dans `PageCompte`.
+// PROFILS P4 : le Compte partage (eleve standard, controleur, comptable,
+// administration) compose dans `PageCompte`.
 //
 // - Une seule ligne « Langue » : elle ecrit la langue du compte
-//   (`ma_langue_communication_regler`, donc `langue_communication`) ET change
-//   la langue de l'interface ; francais et arabe seulement ; un refus du
-//   serveur est dit (garde-cap, 11/11/2026).
-// - « 100 % operationnel » (directeur, 11/11/2026) : aucune ligne grisee,
-//   aucune valeur « Non disponible », aucune ligne qui n'agit sur rien.
+// (`ma_langue_communication_regler`, donc `langue_communication`) ET change la
+// langue de l'interface ; francais et arabe seulement ; un refus du serveur est
+// dit.
+// - « 100 % operationnel » : aucune ligne grisee, aucune valeur « Non
+// disponible », aucune ligne qui n'agit sur rien.
 // - Le matricule de `LigneMatricule` ne se met plus deux fois a l'echelle.
 
 import 'package:flutter/material.dart';
@@ -185,7 +185,7 @@ void main() {
         expect(find.text(t.compte.accessibilite), findsOneWidget);
         expect(find.text(t.compte.tuteur.aide.legal), findsOneWidget);
         expect(find.byKey(PageCompte.deconnecterKey), findsOneWidget);
-        // La ligne de version, pour chaque role (directeur, 11/11/2026).
+        // La ligne de version, pour chaque role.
         expect(
           find.descendant(
             of: find.byKey(PageCompte.versionKey),
@@ -368,10 +368,10 @@ class ProviderContainerLecture {
   bool get effetsReduits => _preferences.effetsReduits;
 }
 
-/// Captures R3 de P4 : la vraie `ComptePage` de chaque role (eleve,
-/// controleur, comptable, direction) et l'Interface guidee (Mon espace), a
-/// 390 et 1440, en clair, sombre, arabe et texte x2 (garde-cap, 11/11/2026).
-/// Donnees de test seulement. Jamais sans `CAPTURE_DIR`.
+/// Captures R3 de P4 : la vraie `ComptePage` de chaque role (eleve, controleur,
+/// comptable, direction) et l'Interface guidee (Mon espace), a 390 et 1440, en
+/// clair, sombre, arabe et texte x2. Donnees de test seulement. Jamais sans
+/// `CAPTURE_DIR`.
 void capturesP4() {
   group('Capture : PROFILS P4', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -389,7 +389,7 @@ void capturesP4() {
       ('controleur', const ComptePage(), AppRole.controller),
       ('comptable', const ComptePage(), AppRole.accountant),
       ('direction', const ComptePage(), AppRole.admin),
-      // La Bibliotheque en tete de « Ma classe » (garde-cap, 11/11/2026).
+      // La Bibliotheque en tete de « Ma classe ».
       (
         'ma_classe',
         SuiviElevePage(horloge: () => DateTime(2026, 11, 11, 10)),

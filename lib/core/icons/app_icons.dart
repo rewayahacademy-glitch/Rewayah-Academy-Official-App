@@ -22,17 +22,15 @@ class AppIcon {
 /// Le catalogue d'icones de l'application.
 ///
 /// **C'est le seul fichier du depot autorise a construire un [IconData].** Une
-/// seule librairie d'icones dans tout le projet, pas de melange Material,
-/// Font Awesome ou autre, et zero emoji
-/// (`docs/archive/2026-09-pre-remise-a-plat/produit/design-tokens.md` section 3).
-/// `tool/verifier_jetons.dart` echoue si un autre fichier de `lib/` en
-/// construit un.
+/// seule librairie d'icones dans tout le projet, pas de melange Material, Font
+/// Awesome ou autre, et zero emoji. `tool/verifier_jetons.dart` echoue si un
+/// autre fichier de `lib/` en construit un.
 ///
 /// Les polices Phosphor sont **integrees en assets** plutot que tirees du
-/// paquet `phosphor_flutter` : sa version 2.1.0 ne compile plus avec
-/// Flutter 3.47, ou `IconData` est devenue une classe `final` qu'il ne peut
-/// plus etendre, et aucune version corrigee n'est publiee. Deux graisses
-/// seulement sont embarquees au lieu des six du paquet.
+/// paquet `phosphor_flutter` : sa version 2.1.0 ne compile plus avec Flutter
+/// 3.47, ou `IconData` est devenue une classe `final` qu'il ne peut plus
+/// etendre, et aucune version corrigee n'est publiee. Deux graisses seulement
+/// sont embarquees au lieu des six du paquet.
 ///
 /// Les [IconData] sont declares `const` pour que l'elagage d'icones des
 /// versions de production fonctionne : seuls les points de code cites ici sont
@@ -82,10 +80,7 @@ abstract final class AppIcons {
   );
 
   /// Historique du tuteur (seances et observations passees) : Phosphor
-  /// `clock-counter-clockwise` (0xe1a0, releve dans `phosphor_flutter` 2.1.0,
-  /// `phosphor_icons_regular.dart` et `phosphor_icons_fill.dart` ; present
-  /// dans les tables `cmap` des deux polices embarquees, verifie le 24/09).
-  /// Une horloge ne se miroite pas en arabe (`06-accessibilite.md` section 5).
+  /// `clock-counter-clockwise`. Une horloge ne se miroite pas en arabe.
   static const AppIcon historique = AppIcon._(
     IconData(0xe1a0, fontFamily: _repos),
     IconData(0xe1a0, fontFamily: _actif),
@@ -121,7 +116,7 @@ abstract final class AppIcons {
     IconData(0xe4c2, fontFamily: _actif),
   );
 
-  // --- VT-F (30/11/2026) : la vitrine des classes ---------------------------
+  // --- VT-F : la vitrine des classes ---------------------------
 
   /// Le matin et le soir d'une carte : Phosphor `sun-horizon` (0xe5b6).
   static const AppIcon momentHorizon = AppIcon._(
@@ -203,7 +198,7 @@ abstract final class AppIcons {
     IconData(0xeb7a, fontFamily: _actif),
   );
 
-  // --- Navigation, domaines admin (lot IA-01) -----------------------------
+  // --- Navigation, domaines admin -----------------------------
 
   /// Domaine Pedagogie : feuille de regles par eleve.
   static const AppIcon pedagogie = AppIcon._(
@@ -211,7 +206,7 @@ abstract final class AppIcons {
     IconData(0xe62c, fontFamily: _actif),
   );
 
-  /// Domaine Finance. Reserve, aucun ecran construit (ADR-003).
+  /// Domaine Finance. Reserve, aucun ecran construit.
   static const AppIcon finance = AppIcon._(
     IconData(0xe68a, fontFamily: _repos),
     IconData(0xe68a, fontFamily: _actif),
@@ -262,7 +257,7 @@ abstract final class AppIcons {
   );
 
   /// Camera allumee. N'est jamais rendue quand la politique camera du profil
-  /// vaut `forbidden` : le bouton n'existe pas, il n'est pas grise (ADR-009).
+  /// vaut `forbidden` : le bouton n'existe pas, il n'est pas grise.
   static const AppIcon camera = AppIcon._(
     IconData(0xe4da, fontFamily: _repos),
     IconData(0xe4da, fontFamily: _actif),
@@ -318,7 +313,7 @@ abstract final class AppIcons {
 
   // --- Journee et interruptions ------------------------------------------
 
-  /// Interruption de priere prevue pendant une seance (ADR-017).
+  /// Interruption de priere prevue pendant une seance.
   ///
   /// C'est le pictogramme du mode enfant : a six ans, on ne lit pas « Dhuhr,
   /// vers 13:20 », on reconnait une forme. Le libelle audio l'accompagne.
@@ -371,22 +366,20 @@ abstract final class AppIcons {
     IconData(0xe4c2, fontFamily: _actif),
   );
 
-  /// MESSAGERIE-LU (14/11/2026) : message envoye, pas encore lu par l'autre
-  /// partie (Phosphor `check`).
+  /// Message envoye, pas encore lu par l'autre partie (Phosphor `check`).
   static const AppIcon messageEnvoye = AppIcon._(
     IconData(0xe182, fontFamily: _repos),
     IconData(0xe182, fontFamily: _actif),
   );
 
-  /// NAV-SOUS-LIENS (14/11/2026) : la page ouverte, dans le menu des pages
-  /// d'un domaine du rail (Phosphor `check`).
+  /// La page ouverte, dans le menu des pages d'un domaine du rail (Phosphor
+  /// `check`).
   static const AppIcon pageOuverte = AppIcon._(
     IconData(0xe182, fontFamily: _repos),
     IconData(0xe182, fontFamily: _actif),
   );
 
-  /// MESSAGERIE-LU (14/11/2026) : message lu par l'autre partie (Phosphor
-  /// `checks`, deux coches).
+  /// Message lu par l'autre partie (Phosphor `checks`, deux coches).
   static const AppIcon messageLu = AppIcon._(
     IconData(0xe53a, fontFamily: _repos),
     IconData(0xe53a, fontFamily: _actif),
@@ -417,8 +410,8 @@ abstract final class AppIcons {
     IconData(0xe3e6, fontFamily: _actif),
   );
 
-  /// L'appareil d'un eleve, a la connexion (CONNEXION-UX, 03/11/2026) :
-  /// Phosphor `baby` (0xe774), un visage d'enfant.
+  /// L'appareil d'un eleve, a la connexion : Phosphor `baby` (0xe774), un
+  /// visage d'enfant.
   static const AppIcon enfant = AppIcon._(
     IconData(0xe774, fontFamily: _repos),
     IconData(0xe774, fontFamily: _actif),
@@ -442,8 +435,8 @@ abstract final class AppIcons {
     IconData(0xe4f6, fontFamily: _actif),
   );
 
-  /// Filtres d'une liste (LISTES-3, 01/11/2026) : Phosphor `funnel-simple`
-  /// (0xe268, releve dans `phosphor_flutter` 2.1.0).
+  /// Filtres d'une liste : Phosphor `funnel-simple` (0xe268, releve dans
+  /// `phosphor_flutter` 2.1.0).
   static const AppIcon filtrer = AppIcon._(
     IconData(0xe268, fontFamily: _repos),
     IconData(0xe268, fontFamily: _actif),
@@ -568,9 +561,8 @@ abstract final class AppIcons {
   ///
   /// **Meme glyphe que [suivant], et pourtant une entree separee** : celle-ci
   /// porte `matchTextDirection`, donc elle se miroite en arabe, alors que
-  /// [suivant] designe la progression du temps, qui ne se miroite pas
-  /// (`docs/archive/2026-09-pre-remise-a-plat/design/06-accessibilite.md` section 5). Les deux ne peuvent donc
-  /// pas etre la meme icone, malgre le meme dessin.
+  /// [suivant] designe la progression du temps, qui ne se miroite pas. Les deux
+  /// ne peuvent donc pas etre la meme icone, malgre le meme dessin.
   static const AppIcon chevron = AppIcon._(
     IconData(0xe13a, fontFamily: _repos, matchTextDirection: true),
     IconData(0xe13a, fontFamily: _actif, matchTextDirection: true),
@@ -581,42 +573,40 @@ abstract final class AppIcons {
   /// **Pas [chevron], et c'est tout l'objet de cette entree** : un chevron vers
   /// la droite promet d'emmener ailleurs, alors qu'un menu s'ouvre en dessous
   /// et rend la main sur place. Et [chevron] porte `matchTextDirection`, donc
-  /// en arabe il finirait par pointer a gauche : une direction cardinale
-  /// fausse pour un menu, qui ne s'ouvre pas plus a gauche qu'a droite. Le bas
-  /// ne se miroite pas (`docs/archive/2026-09-pre-remise-a-plat/design/06-accessibilite.md` section 5).
+  /// en arabe il finirait par pointer a gauche : une direction cardinale fausse
+  /// pour un menu, qui ne s'ouvre pas plus a gauche qu'a droite. Le bas ne se
+  /// miroite pas.
   static const AppIcon menuDeroulant = AppIcon._(
     IconData(0xe136, fontFamily: _repos),
     IconData(0xe136, fontFamily: _actif),
   );
 
-  /// Le menu du Compte au pied du panneau de navigation (NAV-REFONTE etape
   /// 3) : il s'ouvre au-dessus ou au-dessous selon la place, d'ou le double
-  /// chevron Phosphor `caret-up-down` (0xe140 ; releve dans
-  /// `phosphor_flutter` 2.1.0). Direction cardinale : ne se miroite pas.
+  /// chevron Phosphor `caret-up-down` (0xe140 ; releve dans `phosphor_flutter`
+  /// 2.1.0). Direction cardinale : ne se miroite pas.
   static const AppIcon menuCompte = AppIcon._(
     IconData(0xe140, fontFamily: _repos),
     IconData(0xe140, fontFamily: _actif),
   );
 
-  /// Le tri d'une colonne de table, **pas encore applique** : deux fleches,
-  /// une vers le bas, une vers le haut (Phosphor `arrows-down-up`). Dit
-  /// qu'un en-tete de colonne se touche pour trier, sans dire dans quel
-  /// sens. LISTES-1.
+  /// Le tri d'une colonne de table, **pas encore applique** : deux fleches, une
+  /// vers le bas, une vers le haut (Phosphor `arrows-down-up`). Dit qu'un
+  /// en-tete de colonne se touche pour trier, sans dire dans quel sens.
   static const AppIcon triNeutre = AppIcon._(
     IconData(0xe098, fontFamily: _repos),
     IconData(0xe098, fontFamily: _actif),
   );
 
   /// Le tri croissant d'une colonne de table : une fleche vers le haut
-  /// (Phosphor `arrow-up`). Les icones de tri ne se miroitent pas : le haut
-  /// et le bas sont les memes en arabe. LISTES-1.
+  /// (Phosphor `arrow-up`). Les icones de tri ne se miroitent pas : le haut et
+  /// le bas sont les memes en arabe.
   static const AppIcon triCroissant = AppIcon._(
     IconData(0xe08e, fontFamily: _repos),
     IconData(0xe08e, fontFamily: _actif),
   );
 
   /// Le tri decroissant d'une colonne de table : une fleche vers le bas
-  /// (Phosphor `arrow-down`). LISTES-1.
+  /// (Phosphor `arrow-down`).
   static const AppIcon triDecroissant = AppIcon._(
     IconData(0xe03e, fontFamily: _repos),
     IconData(0xe03e, fontFamily: _actif),
@@ -633,7 +623,7 @@ abstract final class AppIcons {
   // Vingt icones, issues du recensement `grep -rn 'TC-ICONE:' lib/` sur les
   // neuf branches teaching-core/*. Chaque site d'appel portait un placeholder
   // emprunte au catalogue existant ; ces vingt entrees le remplacent au moment
-  // du merge de leur lot producteur. Voir TEACHING_CORE_INTEGRATION_CONTRACT_PLAN.md §9.1.
+  // du merge de leur lot producteur.
 
   /// Espace Groupe (A) : conseil « rejoignez depuis une tablette ou un
   /// ordinateur ». Remplace le placeholder [appareil].
@@ -654,13 +644,13 @@ abstract final class AppIcons {
     IconData(0xe0a8, fontFamily: _actif),
   );
 
-  /// IMAGES-MESSAGERIE : le coeur d'un « J'aime » (plein quand il est donne).
+  /// Le coeur d'un « J'aime » (plein quand il est donne).
   static const AppIcon coeur = AppIcon._(
     IconData(0xe2a8, fontFamily: _repos),
     IconData(0xe2a8, fontFamily: _actif),
   );
 
-  /// IMAGES-MESSAGERIE : une image retiree (apres 90 jours).
+  /// Une image retiree (apres 90 jours).
   static const AppIcon imageRetiree = AppIcon._(
     IconData(0xe7a8, fontFamily: _repos),
     IconData(0xe7a8, fontFamily: _actif),
@@ -727,8 +717,8 @@ abstract final class AppIcons {
     IconData(0xe29a, fontFamily: _actif),
   );
 
-  // --- Salle de seance, enseignant (CLV-06, vague Classe) -----------------
-  // Points de code verifies sur une planche rendue de la police embarquee.
+  // --- Salle de seance, enseignant ----------------- Points de code verifies
+  // sur une planche rendue de la police embarquee.
 
   /// Outil Pointeur de la salle : Phosphor `cursor` (0xe1dc).
   static const AppIcon curseur = AppIcon._(
@@ -748,8 +738,8 @@ abstract final class AppIcons {
     IconData(0xe220, fontFamily: _actif),
   );
 
-  /// Outil Annoter de la salle : Phosphor `note-pencil` (0xe34c), un carre
-  /// et un crayon (images CLV-06), distinct du crayon seul de Marquer.
+  /// Outil Annoter de la salle : Phosphor `note-pencil` (0xe34c), un carre et
+  /// un crayon, distinct du crayon seul de Marquer.
   static const AppIcon annoter = AppIcon._(
     IconData(0xe34c, fontFamily: _repos),
     IconData(0xe34c, fontFamily: _actif),
@@ -761,22 +751,22 @@ abstract final class AppIcons {
     IconData(0xe4ea, fontFamily: _actif),
   );
 
-  /// S0.3b (24/10/2026) : « Tout effacer » de la palette du tableau.
-  /// Phosphor `trash` (0xe4a6).
+  /// S0.3b : « Tout effacer » de la palette du tableau. Phosphor `trash`
+  /// (0xe4a6).
   static const AppIcon toutEffacer = AppIcon._(
     IconData(0xe4a6, fontFamily: _repos),
     IconData(0xe4a6, fontFamily: _actif),
   );
 
-  /// Standard des commandes d'appel (24/10/2026) : la gomme de la palette du
-  /// tableau, distincte de « Fermer ». Phosphor `eraser` (0xe21e).
+  /// Standard des commandes d'appel : la gomme de la palette du tableau,
+  /// distincte de « Fermer ». Phosphor `eraser` (0xe21e).
   static const AppIcon gomme = AppIcon._(
     IconData(0xe21e, fontFamily: _repos),
     IconData(0xe21e, fontFamily: _actif),
   );
 
-  /// Standard des commandes d'appel (24/10/2026) : « Plus » de la pilule
-  /// d'appel, qui ouvre les Commandes. Phosphor `dots-three` (0xe1fe).
+  /// Standard des commandes d'appel : « Plus » de la pilule d'appel, qui ouvre
+  /// les Commandes. Phosphor `dots-three` (0xe1fe).
   static const AppIcon plusCommandes = AppIcon._(
     IconData(0xe1fe, fontFamily: _repos),
     IconData(0xe1fe, fontFamily: _actif),
@@ -812,40 +802,40 @@ abstract final class AppIcons {
     IconData(0xe4f6, fontFamily: _actif),
   );
 
-  /// Panneau Eleves (CLV-07) : Rappeler, Phosphor `phone` (0xe3b8).
+  /// Panneau Eleves : Rappeler, Phosphor `phone` (0xe3b8).
   static const AppIcon rappeler = AppIcon._(
     IconData(0xe3b8, fontFamily: _repos),
     IconData(0xe3b8, fontFamily: _actif),
   );
 
-  /// Panneau Eleves (CLV-07) : Choisir pour reciter, Phosphor `play`
-  /// (0xe3d0). Le triangle ne se miroite pas : il dit « lancer ».
+  /// Panneau Eleves : Choisir pour reciter, Phosphor `play` (0xe3d0). Le
+  /// triangle ne se miroite pas : il dit « lancer ».
   static const AppIcon reciter = AppIcon._(
     IconData(0xe3d0, fontFamily: _repos),
     IconData(0xe3d0, fontFamily: _actif),
   );
 
-  /// Panneau Eleves (CLV-07) : Noter, Phosphor `file-text` (0xe23a).
+  /// Panneau Eleves : Noter, Phosphor `file-text` (0xe23a).
   static const AppIcon noter = AppIcon._(
     IconData(0xe23a, fontFamily: _repos),
     IconData(0xe23a, fontFamily: _actif),
   );
 
-  /// Panneau Eleves (CLV-07) : Signaler un besoin, Phosphor `flag` (0xe244).
+  /// Panneau Eleves : Signaler un besoin, Phosphor `flag` (0xe244).
   static const AppIcon signaler = AppIcon._(
     IconData(0xe244, fontFamily: _repos),
     IconData(0xe244, fontFamily: _actif),
   );
 
-  /// Panneau Eleves (CLV-07) : fiche depliee, Phosphor `caret-up` (0xe13c).
-  /// Direction cardinale : ne se miroite pas.
+  /// Panneau Eleves : fiche depliee, Phosphor `caret-up` (0xe13c). Direction
+  /// cardinale : ne se miroite pas.
   static const AppIcon replier = AppIcon._(
     IconData(0xe13c, fontFamily: _repos),
     IconData(0xe13c, fontFamily: _actif),
   );
 
-  /// Volet Eleves (CLV-07, web etroit) : la liste continue plus bas, Phosphor
-  /// `caret-down` (0xe136). Direction cardinale : ne se miroite pas.
+  /// Volet Eleves : la liste continue plus bas, Phosphor `caret-down` (0xe136).
+  /// Direction cardinale : ne se miroite pas.
   static const AppIcon suiteEnBas = AppIcon._(
     IconData(0xe136, fontFamily: _repos),
     IconData(0xe136, fontFamily: _actif),
@@ -863,8 +853,6 @@ abstract final class AppIcons {
     IconData(0xe038, fontFamily: _actif),
   );
 
-  /// Plan de la salle du 26/10/2026 (§3) : Retablir, la fleche horaire
-  /// (Phosphor `arrow-clockwise`), le pendant d'[annuler].
   static const AppIcon retablir = AppIcon._(
     IconData(0xe036, fontFamily: _repos),
     IconData(0xe036, fontFamily: _actif),
@@ -904,8 +892,8 @@ abstract final class AppIcons {
     IconData(0xe6ec, fontFamily: _actif),
   );
 
-  /// Couleur d'un profil (`ph-palette`) : la ligne « Couleur du profil » de
-  /// la fiche eleve (K-62, FI-2).
+  /// Couleur d'un profil (`ph-palette`) : la ligne « Couleur du profil » de la
+  /// fiche eleve.
   static const AppIcon palette = AppIcon._(
     IconData(0xe6c8, fontFamily: _repos),
     IconData(0xe6c8, fontFamily: _actif),
@@ -942,14 +930,12 @@ abstract final class AppIcons {
     IconData(0xe220, fontFamily: _actif),
   );
 
-  // --- Genre et horloge (demande du directeur, 25/09) ---------------------
+  // --- Genre et horloge ---------------------
   //
   // Points de code **lus dans la police embarquee** : la table `post` n'a pas
-  // de noms, mais la table GSUB porte les ligatures Phosphor (suite de
-  // lettres vers glyphe). Les noms ci-dessous sont ces ligatures, relues sur
-  // `assets/fonts/Phosphor-Regular.ttf` le 25/09/2026 ; chaque point de code
-  // est present dans les DEUX graisses. Phosphor n'a ni `woman`, ni `girl`,
-  // ni `lady`, ni `user-female` : le symbole de genre est ce qu'il offre.
+  // de noms, mais la table GSUB porte les ligatures Phosphor (suite de lettres
+  // vers glyphe). Phosphor n'a ni `woman`, ni `girl`, ni `lady`, ni
+  // `user-female` : le symbole de genre est ce qu'il offre.
 
   /// Genre : femme. Phosphor `gender-female` (0xe6e0).
   static const AppIcon femme = AppIcon._(
@@ -970,16 +956,15 @@ abstract final class AppIcons {
     IconData(0xe19a, fontFamily: _actif),
   );
 
-  /// Discussion, fil de messages : Phosphor `chats-circle` (0xe17e, releve
-  /// dans les ligatures de la police embarquee). Destination Echanges du
-  /// controleur (CTR-04, CT-6).
+  /// Discussion, fil de messages : Phosphor `chats-circle` (0xe17e, releve dans
+  /// les ligatures de la police embarquee). Destination Echanges du controleur.
   static const AppIcon discussion = AppIcon._(
     IconData(0xe17e, fontFamily: _repos),
     IconData(0xe17e, fontFamily: _actif),
   );
 
-  /// Envoyer un message : Phosphor `paper-plane-right` (0xe396, releve dans
-  /// les ligatures de la police embarquee). Bouton d'envoi du fil (CT-6).
+  /// Envoyer un message : Phosphor `paper-plane-right` (0xe396, releve dans les
+  /// ligatures de la police embarquee). Bouton d'envoi du fil.
   static const AppIcon envoyerMessage = AppIcon._(
     IconData(0xe396, fontFamily: _repos),
     IconData(0xe396, fontFamily: _actif),
@@ -1002,72 +987,65 @@ abstract final class AppIcons {
   // « Mention » n'est pas posee : son besoin n'est pas prouve (02_DEC-01) ;
   // le badge dit « Mention » avec [profil].
 
-  /// Piece jointe : l'entree « Joindre un fichier » et la carte d'une piece
-  /// (COM-F, spec section 12).
+  /// Piece jointe : l'entree « Joindre un fichier » et la carte d'une piece.
   /// Phosphor `paperclip` (0xe39a).
   static const AppIcon pieceJointe = AppIcon._(
     IconData(0xe39a, fontFamily: _repos),
     IconData(0xe39a, fontFamily: _actif),
   );
 
-  /// Element epingle d'un canal du Studio (COM-STU, « Elements epingles »).
-  /// Phosphor `push-pin` (0xe3e2).
+  /// Element epingle d'un canal du Studio. Phosphor `push-pin` (0xe3e2).
   static const AppIcon epingle = AppIcon._(
     IconData(0xe3e2, fontFamily: _repos),
     IconData(0xe3e2, fontFamily: _actif),
   );
 
-  /// Bibliotheque (BIBLIOTHEQUE-UNE) : vignette d'un enregistrement audio.
-  /// Phosphor `speaker-high` (0xe44a).
+  /// Bibliotheque : vignette d'un enregistrement audio. Phosphor `speaker-high`
+  /// (0xe44a).
   static const AppIcon audio = AppIcon._(
     IconData(0xe44a, fontFamily: _repos),
     IconData(0xe44a, fontFamily: _actif),
   );
 
-  /// Bibliotheque (BIBLIOTHEQUE-UNE) : vignette d'une video.
-  /// Phosphor `video-camera` (0xe4da).
+  /// Bibliotheque : vignette d'une video. Phosphor `video-camera` (0xe4da).
   static const AppIcon video = AppIcon._(
     IconData(0xe4da, fontFamily: _repos),
     IconData(0xe4da, fontFamily: _actif),
   );
 
-  /// Lien partage dans un fil ou une publication (COM-MSG, COM-COMU, COM-STU).
-  /// Phosphor `link-simple` (0xe2e6).
+  /// Lien partage dans un fil ou une publication. Phosphor `link-simple`
+  /// (0xe2e6).
   static const AppIcon lien = AppIcon._(
     IconData(0xe2e6, fontFamily: _repos),
     IconData(0xe2e6, fontFamily: _actif),
   );
 
   /// Signet : les elements enregistres d'une personne (Studio, « Enregistres »,
-  /// spec section 18). Ajoute par decision du directeur du 05/10 (D-FUS-9,
-  /// choix a), a la place du repli [cahier].
-  /// Phosphor `bookmark-simple` (0xe0ea), ligature verifiee dans les deux
-  /// polices de `assets/fonts`.
+  /// spec section 18). Phosphor `bookmark-simple` (0xe0ea), ligature verifiee
+  /// dans les deux polices de `assets/fonts`.
   static const AppIcon signet = AppIcon._(
     IconData(0xe0ea, fontFamily: _repos),
     IconData(0xe0ea, fontFamily: _actif),
   );
 
-  /// Telecharger un fichier partage, par jeton ephemere seulement (COM-BR-04).
-  /// Distinct de [enAttenteEnvoi] (`cloud-arrow-up`), qui dit un envoi.
-  /// Phosphor `download-simple` (0xe20c).
+  /// Telecharger un fichier partage, par jeton ephemere seulement. Distinct de
+  /// [enAttenteEnvoi] (`cloud-arrow-up`), qui dit un envoi. Phosphor
+  /// `download-simple` (0xe20c).
   static const AppIcon telecharger = AppIcon._(
     IconData(0xe20c, fontFamily: _repos),
     IconData(0xe20c, fontFamily: _actif),
   );
 
-  /// Arreter l'enregistrement d'un message vocal (COM-VOC). Jamais un envoi
-  /// automatique : l'arret mene a la pre-ecoute. Distinct de [pause]
-  /// (`coffee`), qui dit une pause de la journee.
-  /// Phosphor `stop` (0xe46c).
+  /// Arreter l'enregistrement d'un message vocal. Jamais un envoi automatique :
+  /// l'arret mene a la pre-ecoute. Distinct de [pause] (`coffee`), qui dit une
+  /// pause de la journee. Phosphor `stop` (0xe46c).
   static const AppIcon arret = AppIcon._(
     IconData(0xe46c, fontFamily: _repos),
     IconData(0xe46c, fontFamily: _actif),
   );
 
-  /// Annonce de Classe et Administration des communications (COM-ANN,
-  /// COM-W04).
-  /// Phosphor `megaphone` (0xe324).
+  /// Annonce de Classe et Administration des communications. Phosphor
+  /// `megaphone` (0xe324).
   static const AppIcon annonce = AppIcon._(
     IconData(0xe324, fontFamily: _repos),
     IconData(0xe324, fontFamily: _actif),
@@ -1075,17 +1053,16 @@ abstract final class AppIcons {
 
   /// Le Studio, l'espace de travail de l'equipe interne (Q1, `/admin/studio`).
   /// Propre au Studio : il n'emprunte plus [discussion], qui reste l'icone des
-  /// Echanges du controleur (revue COM-F-R, M1).
-  /// Phosphor `briefcase` (0xe0ee).
+  /// Echanges du controleur. Phosphor `briefcase` (0xe0ee).
   static const AppIcon studio = AppIcon._(
     IconData(0xe0ee, fontFamily: _repos),
     IconData(0xe0ee, fontFamily: _actif),
   );
 
-  // --- Etats d'une invitation au forfait famille (EA-PL) -----------------
-  // Une icone par etat, pour le lire sans le texte (demande du directeur,
-  // 02/10). Points de code releves dans `phosphor_flutter` 2.1.0, dont les
-  // polices sont celles de `assets/fonts` (meme empreinte).
+  // --- Etats d'une invitation au forfait famille (EA-PL) ----------------- Une
+  // icone par etat, pour le lire sans le texte. Points de code releves dans
+  // `phosphor_flutter` 2.1.0, dont les polices sont celles de `assets/fonts`
+  // (meme empreinte).
 
   /// Invitation envoyee : Phosphor `paper-plane-tilt` (0xe398).
   static const AppIcon invitationEnvoyee = AppIcon._(
@@ -1113,13 +1090,11 @@ abstract final class AppIcons {
     IconData(0xe2b2, fontFamily: _actif),
   );
 
-  // --- Comptable V1 (CPT-F, `UX_REVIEW_FINANCE_COMPTABLE_L0.md` §6.1) ------
+  // --- Comptable V1 ------
   //
-  // Toutes les icones de la vague Comptable, posees d'un coup par CPT-F :
-  // ce fichier est gele ensuite, une voie qui en veut une autre ecrit une
-  // ligne pour CPT-FUS. Aucune icone de marque de prestataire (DR-21). Points
-  // de code releves dans `phosphor_flutter` 2.1.0 (memes polices que
-  // `assets/fonts`), et verifies presents dans les deux graisses embarquees.
+  // Aucune icone de marque de prestataire. Points de code releves dans
+  // `phosphor_flutter` 2.1.0 (memes polices que `assets/fonts`), et verifies
+  // presents dans les deux graisses embarquees.
 
   /// Destination Paiements du Comptable (paiements sortants) : Phosphor
   /// `hand-coins` (0xea8c).
@@ -1216,7 +1191,6 @@ abstract final class AppIcons {
     IconData(0xe46a, fontFamily: _actif),
   );
 
-  // --- ESPACE-APPRENDRE (lot 5, 12/11/2026) : la planche de documents -----
 
   /// La destination « Apprendre » de la barre de l'eleve : Phosphor
   /// `graduation-cap` (0xe62c).
@@ -1237,8 +1211,7 @@ abstract final class AppIcons {
     IconData(0xe2f2, fontFamily: _actif),
   );
 
-  // `audio` et `video` : ceux de la Bibliotheque une (BIBLIOTHEQUE-UNE, lot 3),
-  // une seule icone par type (ESPACE-APPRENDRE les reprend).
+  // `audio` et `video` : ceux de la Bibliotheque une, une seule icone par type.
 
   /// Un lien qui s'ouvre hors de l'application : Phosphor `arrow-square-out`
   /// (0xe5de).
@@ -1247,8 +1220,8 @@ abstract final class AppIcons {
     IconData(0xe5de, fontFamily: _actif),
   );
 
-  // --- Installer l'application (H14-B, 18/12/2026) : les boutons tels que la
-  // personne les voit dans son navigateur ----------------------------------
+  // --- Installer l'application : les boutons tels que la personne les voit
+  // dans son navigateur ----------------------------------
 
   /// Le bouton Partager de Safari (carre et fleche vers le haut) : Phosphor
   /// `export` (0xeaf0).
@@ -1314,15 +1287,14 @@ abstract final class AppIcons {
     IconData(0xe1ca, fontFamily: _actif),
   );
 
-  /// Envoyer l'offre a un proche par une carte a partager (CAND-06, la tuile
-  /// « Aidez une personne a apprendre la parole d'Allah. » du portail) : Phosphor
+  /// Envoyer l'offre a un proche par une carte a partager : Phosphor
   /// `share-network` (0xe408), present dans les deux graisses embarquees.
   static const AppIcon partager = AppIcon._(
     IconData(0xe408, fontFamily: _repos),
     IconData(0xe408, fontFamily: _actif),
   );
 
-  // --- Fiches imprimables (LOT 7) : les reseaux du pied de page -----------
+  // --- Fiches imprimables : les reseaux du pied de page -----------
 
   /// WhatsApp : Phosphor `whatsapp-logo` (0xe5d0).
   static const AppIcon whatsapp = AppIcon._(

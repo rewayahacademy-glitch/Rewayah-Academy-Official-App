@@ -1,7 +1,7 @@
-// GESTION-ELEVES (CONTRAT-V1 §4.4) : la garde d'une page de la gestion des
-// eleves. Sans la capacite exigee, la page ne s'ouvre pas : retour a `/admin`.
-// Ce n'est qu'une commodite de navigation : la barriere est le serveur (chaque
-// lecture et chaque geste verifie la capacite).
+// La garde d'une page de la gestion des eleves. Sans la capacite exigee, la
+// page ne s'ouvre pas : retour a `/admin`. Ce n'est qu'une commodite de
+// navigation : la barriere est le serveur (chaque lecture et chaque geste
+// verifie la capacite).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

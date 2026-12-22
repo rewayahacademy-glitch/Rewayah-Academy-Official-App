@@ -1,6 +1,6 @@
 // Un message qui attend se voit sans ouvrir Messages : son nombre sur l'onglet
 // de la famille et de l'enseignant, une ligne sur l'accueil de l'eleve adulte,
-// dont la barre n'a pas d'onglet Messages (LG-1, 22/12/2026).
+// dont la barre n'a pas d'onglet Messages.
 //
 // CAPTURE_DIR : le temoin visuel, telephone et ordinateur.
 

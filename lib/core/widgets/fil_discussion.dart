@@ -207,10 +207,10 @@ class MessageFil {
     this.cleEnvoiConnue = false,
   });
 
-  /// PE-D1 (MESSAGERIE-FIABLE) : l'identifiant de la bulle locale dont ce
-  /// message est la copie confirmee, retrouve par la CLE D'ENVOI que le serveur
-  /// rend (jamais par le texte) ; `null` sinon. La bulle locale s'efface devant
-  /// lui, quel que soit son etat (en cours, en echec) : le message est parti.
+  /// PE-D1 : l'identifiant de la bulle locale dont ce message est la copie
+  /// confirmee, retrouve par la CLE D'ENVOI que le serveur rend (jamais par le
+  /// texte) ; `null` sinon. La bulle locale s'efface devant lui, quel que soit
+  /// son etat (en cours, en echec) : le message est parti.
   final String? idLocal;
 
   /// PE-D1 : vrai quand le serveur a rendu la cle d'envoi de ce message (un
@@ -219,20 +219,20 @@ class MessageFil {
   /// restent deux messages.
   final bool cleEnvoiConnue;
 
-  /// PX-BULLE (directeur, 17/11/2026) : l'avatar d'un compte officiel (Praxis)
-  /// qui parle, de [AppAvatar.petit] de diametre, ou `null` : une bulle
-  /// ordinaire, sans avatar. Quand il est donne, la bulle porte aussi le nom de
-  /// son auteur, meme dans une conversation a deux ; le toucher du nom ou de
-  /// l'avatar ouvre le panneau de contexte (le profil du compte officiel).
+  /// PX-BULLE : l'avatar d'un compte officiel (Praxis) qui parle, de
+  /// [AppAvatar.petit] de diametre, ou `null` : une bulle ordinaire, sans
+  /// avatar. Quand il est donne, la bulle porte aussi le nom de son auteur,
+  /// meme dans une conversation a deux ; le toucher du nom ou de l'avatar ouvre
+  /// le panneau de contexte (le profil du compte officiel).
   final Widget? avatarAuteur;
 
-  /// IMAGES-MESSAGERIE : l'image du message, ou `null`.
+  /// L'image du message, ou `null`.
   final ImageMessage? image;
 
-  /// IMAGES-MESSAGERIE : le nombre de coeurs donnes.
+  /// Le nombre de coeurs donnes.
   final int coeurs;
 
-  /// IMAGES-MESSAGERIE : la personne qui lit a donne le sien.
+  /// La personne qui lit a donne le sien.
   final bool aimeParMoi;
 
   /// Identifiant stable, pour qu'un message ne soit jamais annonce deux fois.
@@ -250,29 +250,27 @@ class MessageFil {
   /// Vrai pour un message de la personne qui lit le fil.
   final bool deSoi;
 
-  /// Ce qui se pose sous le texte dans la bulle (lecteur d'un vocal recu,
-  /// COM-VOC), ou `null` : rien.
+  /// Ce qui se pose sous le texte dans la bulle, ou `null` : rien.
   final Widget? complement;
 
   /// Le texte annonce a l'arrivee du message, quand il differe de [texte]
   /// (un vocal se dit par sa duree) ; `null` : [texte].
   final String? annonceTexte;
 
-  /// MESSAGERIE-LU : pour un message de soi, envoye ou lu par l'autre partie ;
-  /// `null` : aucun signe (le fil ne connait pas la lecture de l'autre).
+  /// Pour un message de soi, envoye ou lu par l'autre partie ; `null` : aucun
+  /// signe (le fil ne connait pas la lecture de l'autre).
   final RemiseMessage? remise;
 
-  /// BULLES-MESSAGERIE : l'instant du message (UTC), d'ou viennent l'heure
-  /// sous la bulle, les groupes de messages rapproches et les separateurs de
-  /// jour ; `null` : le fil ne les calcule pas et garde [horodatage] sous la
-  /// bulle.
+  /// L'instant du message (UTC), d'ou viennent l'heure sous la bulle, les
+  /// groupes de messages rapproches et les separateurs de jour ; `null` : le
+  /// fil ne les calcule pas et garde [horodatage] sous la bulle.
   final DateTime? instant;
 }
 
-/// MESSAGERIE-LU (directeur, 14/11/2026, « comme WhatsApp ») : ou en est un
-/// message de soi. Trois signaux, jamais la couleur seule : l'icone (horloge,
-/// une coche, deux coches), le mot (« Envoi en cours », « Envoye », « Lu ») et
-/// l'encre (pale tant qu'il n'est pas lu, foncee une fois lu).
+/// Ou en est un message de soi. Trois signaux, jamais la couleur seule :
+/// l'icone (horloge, une coche, deux coches), le mot (« Envoi en cours », «
+/// Envoye », « Lu ») et l'encre (pale tant qu'il n'est pas lu, foncee une fois
+/// lu).
 enum RemiseMessage {
   /// L'envoi n'a pas encore repondu.
   enCours,
@@ -346,8 +344,7 @@ class TextesFilDiscussion {
   /// « Brouillon restaure ».
   final String? brouillonRestaure;
 
-  /// L'etat d'un message de soi lu par l'autre partie (MESSAGERIE-LU) ;
-  /// `null` : « Lu ».
+  /// L'etat d'un message de soi lu par l'autre partie ; `null` : « Lu ».
   final String? lu;
 }
 
@@ -378,11 +375,11 @@ class EnvoiNonConfirme implements Exception {
   String toString() => 'EnvoiNonConfirme($cause)';
 }
 
-/// PE-D1 (MESSAGERIE-FIABLE) : un envoi coupe en route (reseau, delai
-/// depasse), sans reponse du serveur. Le fil le reessaie seul, sous la meme
-/// cle d'envoi ([FilDiscussion.delaisReessai]), puis propose « Reessayer » :
-/// jamais deux messages, puisque la cle est la meme. Un refus du serveur, lui,
-/// est un [EnvoiRefuse] et n'est jamais reessaye.
+/// PE-D1 : un envoi coupe en route (reseau, delai depasse), sans reponse du
+/// serveur. Le fil le reessaie seul, sous la meme cle d'envoi
+/// ([FilDiscussion.delaisReessai]), puis propose « Reessayer » : jamais deux
+/// messages, puisque la cle est la meme. Un refus du serveur, lui, est un
+/// [EnvoiRefuse] et n'est jamais reessaye.
 class EnvoiCoupe implements Exception {
   /// Cree la coupure ; [cause] sert au journal seulement, jamais a l'ecran.
   const EnvoiCoupe([this.cause]);
@@ -416,24 +413,23 @@ class _MessageLocal {
   });
 
   /// L'heure de l'envoi : la bulle garde sa place dans l'ordre du fil, meme en
-  /// echec (IMAGES-CORRECTIF).
+  /// echec.
   final DateTime cree;
 
-  /// IMAGES-CORRECTIF : l'identifiant du message serveur des qu'il est cree, et
-  /// celui du depot de l'image. La bulle locale le garde : la copie serveur du
-  /// meme message ne s'affiche pas a cote d'elle.
+  /// L'identifiant du message serveur des qu'il est cree, et celui du depot de
+  /// l'image. La bulle locale le garde : la copie serveur du meme message ne
+  /// s'affiche pas a cote d'elle.
   String? idMessage;
   String? idImage;
 
-  /// IMAGES-MESSAGERIE : la photo choisie, pour une bulle d'image.
+  /// La photo choisie, pour une bulle d'image.
   final Uint8List? source;
 
   /// Prete (reduite, miniature faite) : la place de l'image est connue.
   ImagePrete? prete;
 
-  /// C3 (revue adverse du 04/12, point 8) : la preparation en cours, gardee
-  /// apres sa borne : « Reessayer » l'attend de nouveau au lieu de relancer
-  /// une compression. Oubliee si elle echoue.
+  /// La preparation en cours, gardee apres sa borne : « Reessayer » l'attend de
+  /// nouveau au lieu de relancer une compression. Oubliee si elle echoue.
   Future<ImagePrete>? preparation;
 
   /// L'envoi de l'image, de 0 a 1.
@@ -449,11 +445,11 @@ class _MessageLocal {
   /// le garde (constat 1).
   final String brut;
 
-  /// FLUIDITE-1 : l'envoi passe par l'outil commun d'affichage anticipe
-  /// (`lib/core/fluidite/action_anticipee.dart`), sous la cle fixe [id] :
-  /// « Reessayer » rejoue la meme. Un message est un CONTENU : en echec, sa
-  /// bulle reste a sa place, « non confirme », avec « Reessayer » et
-  /// « Supprimer » (menu de la bulle).
+  /// L'envoi passe par l'outil commun d'affichage anticipe
+  /// (`lib/core/fluidite/action_anticipee.dart`), sous la cle fixe [id] : «
+  /// Reessayer » rejoue la meme. Un message est un CONTENU : en echec, sa bulle
+  /// reste a sa place, « non confirme », avec « Reessayer » et « Supprimer »
+  /// (menu de la bulle).
   final ActionAnticipee action;
 
   EtatEnvoiMessage get etat => switch (action.etat) {
@@ -473,24 +469,24 @@ class _MessageLocal {
   String? refus;
 }
 
-/// Le fil : la liste des messages, puis le champ et le bouton d'envoi ; ou,
-/// en lecture seule ([lectureSeule]), la phrase qui dit la limite.
+/// Le fil : la liste des messages, puis le champ et le bouton d'envoi ; ou, en
+/// lecture seule ([lectureSeule]), la phrase qui dit la limite.
 ///
-/// A poser dans une zone de hauteur bornee (`PageShell(defilante: false)`) :
-/// la liste defile, le champ reste visible au-dessus du clavier (W-2411).
-/// Entree fait un retour a la ligne ; le bouton envoie, et Ctrl+Entree
-/// (Cmd+Entree) aussi (UX_REVIEW_08 ligne 12 e, R-25). Un message arrive ou
-/// ecrit apres l'ouverture est annonce une fois (region live polie) ; ceux
-/// presents a l'ouverture ne le sont pas.
+/// A poser dans une zone de hauteur bornee (`PageShell(defilante: false)`) : la
+/// liste defile, le champ reste visible au-dessus du clavier (W-2411). Entree
+/// fait un retour a la ligne ; le bouton envoie, et Ctrl+Entree (Cmd+Entree)
+/// aussi (UX_REVIEW_08 ligne 12 e, R-25). Un message arrive ou ecrit apres
+/// l'ouverture est annonce une fois (region live polie) ; ceux presents a
+/// l'ouverture ne le sont pas.
 ///
 /// A texte agrandi (au moins 150 %) ou sous 480 points de hauteur
 /// (`SeuilsTexteAgrandi`), l'en-tete defile avec les messages, et la saisie
-/// aussi, apres le dernier message : le fil s'ouvre sur le bas de la
-/// saisie, « Envoyer » entier (R-02, COM-RC tour 3). La ligne compacte de
-/// contexte ([enteteCompacte]), elle, reste fixe au-dessus (N-1). Sinon,
-/// la saisie reste sous la liste et ne prend jamais plus de
-/// [partSaisieMax] de la hauteur de l'ecran, ni plus de [partSaisieFilMax]
-/// de celle du fil (clavier ouvert) : au-dela, elle defile (R-02).
+/// aussi, apres le dernier message : le fil s'ouvre sur le bas de la saisie, «
+/// Envoyer » entier. La ligne compacte de contexte ([enteteCompacte]), elle,
+/// reste fixe au-dessus (N-1). Sinon, la saisie reste sous la liste et ne prend
+/// jamais plus de [partSaisieMax] de la hauteur de l'ecran, ni plus de
+/// [partSaisieFilMax] de celle du fil (clavier ouvert) : au-dela, elle defile
+/// (R-02).
 class FilDiscussion extends StatefulWidget {
   /// Cree le fil, avec [onEnvoyer] ou [onEnvoyerMessage], ou en lecture
   /// seule avec [lectureSeule].
@@ -535,19 +531,18 @@ class FilDiscussion extends StatefulWidget {
   /// Les messages connus, du plus ancien au plus recent.
   final List<MessageFil> messages;
 
-  /// IMAGES-MESSAGERIE : les adresses des images du fil (miniatures en UNE
-  /// demande par fil, image complete a l'ouverture) ; `null` : aucune image.
+  /// Les adresses des images du fil (miniatures en UNE demande par fil, image
+  /// complete a l'ouverture) ; `null` : aucune image.
   final SourceImagesFil? images;
 
-  /// IMAGES-MESSAGERIE : pose (`true`) ou retire (`false`) son coeur sur le
-  /// message ; l'affichage est immediat, retour arriere si l'appel echoue.
-  /// `null` : pas de coeur.
+  /// Pose (`true`) ou retire (`false`) son coeur sur le message ; l'affichage
+  /// est immediat, retour arriere si l'appel echoue. `null` : pas de coeur.
   final Future<EtatCoeur> Function(String messageId, bool aime)? onAimer;
 
-  /// IMAGES-MESSAGERIE : envoie un message avec son image (texte, image prete,
-  /// progression). `null` : l'icone image n'est pas rendue (fil en lecture
-  /// seule, ou compte eleve de moins de 18 ans : le serveur refuse de toute
-  /// facon, l'ecran ne montre pas un bouton voue a l'echec).
+  /// Envoie un message avec son image (texte, image prete, progression). `null`
+  /// : l'icone image n'est pas rendue (fil en lecture seule, ou compte eleve de
+  /// moins de 18 ans : le serveur refuse de toute facon, l'ecran ne montre pas
+  /// un bouton voue a l'echec).
   final Future<void> Function(
     String idLocal,
     String texte,
@@ -556,9 +551,8 @@ class FilDiscussion extends StatefulWidget {
   )?
   onEnvoyerImage;
 
-  /// IMAGES-CORRECTIF : abandonne le depot d'une bulle d'image supprimee
-  /// apres un echec (`message_image_annuler`). `null` : la bulle disparait
-  /// seule.
+  /// Abandonne le depot d'une bulle d'image supprimee apres un echec
+  /// (`message_image_annuler`). `null` : la bulle disparait seule.
   final Future<void> Function(String imageId)? onAnnulerImage;
 
   /// Le choix d'une photo (le selecteur du systeme ; les tests le remplacent).
@@ -613,13 +607,12 @@ class FilDiscussion extends StatefulWidget {
   /// le message n'est pas parti. Ignore si [onEnvoyerMessage] est donne.
   final Future<void> Function(String texte)? onEnvoyer;
 
-  /// L'envoi d'un message avec son identifiant local, unique et stable
-  /// d'un essai a l'autre de la meme bulle (COM-FUS) : l'ecran y attache sa
-  /// cle d'idempotence (COM-BR-02).
+  /// L'envoi d'un message avec son identifiant local, unique et stable d'un
+  /// essai a l'autre de la meme bulle : l'ecran y attache sa cle d'idempotence.
   final Future<void> Function(String idLocal, String texte)? onEnvoyerMessage;
 
-  /// Un en-tete pose au-dessus des messages (contexte du fil, COM-MSG), ou
-  /// `null` : rien n'est rendu, le fil reste celui du controleur.
+  /// Un en-tete pose au-dessus des messages, ou `null` : rien n'est rendu, le
+  /// fil reste celui du controleur.
   final Widget? entete;
 
   /// La ligne compacte du contexte (interlocuteur, objet), ou `null`. Quand
@@ -642,8 +635,8 @@ class FilDiscussion extends StatefulWidget {
   /// « Joindre un fichier »), pose juste au-dessus du champ ; `null` : rien.
   final Widget? emplacementPieceJointe;
 
-  /// L'emplacement du message vocal (COM-VOC), pose sous le champ ; `null`
-  /// par defaut : rien n'est rendu, aucune place n'est reservee.
+  /// L'emplacement du message vocal, pose sous le champ ; `null` par defaut :
+  /// rien n'est rendu, aucune place n'est reservee.
   final Widget? emplacementVocal;
 
   /// Le controleur du champ, quand l'ecran doit le tenir (restauration du
@@ -656,10 +649,10 @@ class FilDiscussion extends StatefulWidget {
   /// fil a le sien. Un controleur donne n'est jamais libere par le fil.
   final ScrollController? defilement;
 
-  /// L'endroit du brouillon du champ (`PortBrouillons`, COM-BR-12), ou
-  /// `null` : aucun brouillon. Le texte est garde a chaque frappe et remis a
-  /// la reouverture, avec la phrase « Brouillon restaure » ; un envoi vide
-  /// le champ, donc efface le brouillon (R-22).
+  /// L'endroit du brouillon du champ, ou `null` : aucun brouillon. Le texte est
+  /// garde a chaque frappe et remis a la reouverture, avec la phrase «
+  /// Brouillon restaure » ; un envoi vide le champ, donc efface le brouillon
+  /// (R-22).
   final CleBrouillon? cleBrouillon;
 
   /// La phrase qui dit pourquoi on ne peut pas ecrire ici (« Vous pouvez lire
@@ -676,35 +669,31 @@ class FilDiscussion extends StatefulWidget {
   /// quand l'espace de travail confie deja son retour a l'en-tete.
   final VoidCallback? retourCompacte;
 
-  /// Vrai en Focus du Studio (decision du directeur, « Focus a 320 ») : a
-  /// texte agrandi sur un telephone etroit (ecran de moins de
-  /// [largeurReduite]), la saisie se reduit a une ligne (le champ, et le
-  /// micro) tant que le champ est vide et n'a pas le focus ; elle reprend sa
-  /// forme entiere des qu'on y ecrit ou qu'il prend le focus. Une bulle au
+  /// Vrai en Focus du Studio : a texte agrandi sur un telephone etroit (ecran
+  /// de moins de [largeurReduite]), la saisie se reduit a une ligne (le champ,
+  /// et le micro) tant que le champ est vide et n'a pas le focus ; elle reprend
+  /// sa forme entiere des qu'on y ecrit ou qu'il prend le focus. Une bulle au
   /// moins reste a l'ecran.
   final bool saisieReduite;
 
-  /// MESSAGERIE-PLEIN-ECRAN (15/11/2026) : le fil est une page a lui, comme
-  /// dans toute messagerie. Aucun en-tete ni tete de page : la barre de la
-  /// conversation est posee au-dessus par l'appelant. Les messages sont la
-  /// seule zone qui defile, en ordre inverse (le dernier message est le bas
-  /// de la liste, il y reste quand le clavier s'ouvre) ; la saisie est
-  /// fixe en bas, sans phrase d'aide, et grandit jusqu'a cinq lignes puis
-  /// defile en elle-meme. Source : `docs/current/UX_REVIEW_MESSAGERIE-PLEIN-ECRAN.md`.
+  /// Le fil est une page a lui, comme dans toute messagerie. Aucun en-tete ni
+  /// tete de page : la barre de la conversation est posee au-dessus par
+  /// l'appelant. Les messages sont la seule zone qui defile, en ordre inverse
+  /// (le dernier message est le bas de la liste, il y reste quand le clavier
+  /// s'ouvre) ; la saisie est fixe en bas, sans phrase d'aide, et grandit
+  /// jusqu'a cinq lignes puis defile en elle-meme.
   final bool pleinEcran;
 
-  /// BULLES-MESSAGERIE : vrai (par defaut), le nom de l'auteur se lit sur les
-  /// messages recus (conversation de groupe, canal) ; faux dans une
-  /// conversation a deux, ou le nom de l'autre est deja dans la barre. Les
-  /// messages de soi ne portent jamais de nom ; le lecteur d'ecran annonce
-  /// toujours l'auteur.
+  /// Vrai (par defaut), le nom de l'auteur se lit sur les messages recus
+  /// (conversation de groupe, canal) ; faux dans une conversation a deux, ou le
+  /// nom de l'autre est deja dans la barre. Les messages de soi ne portent
+  /// jamais de nom ; le lecteur d'ecran annonce toujours l'auteur.
   final bool afficherAuteur;
 
-  /// BULLES-MESSAGERIE : vrai (par defaut), un fil qui porte son en-tete prend
-  /// la tete de la page qui la lui confie (`PageShell(teteAvecLaListe:)`) ;
-  /// faux, il la laisse a la page : sur ordinateur et tablette, la liste des
-  /// conversations est a cote du fil, la tete reste au-dessus des deux
-  /// colonnes, une seule fois.
+  /// Vrai (par defaut), un fil qui porte son en-tete prend la tete de la page
+  /// qui la lui confie (`PageShell(teteAvecLaListe:)`) ; faux, il la laisse a
+  /// la page : sur ordinateur et tablette, la liste des conversations est a
+  /// cote du fil, la tete reste au-dessus des deux colonnes, une seule fois.
   final bool prendTeteDePage;
 
   /// L'heure courante, pour dire « Aujourd'hui » et « Hier » sur les
@@ -715,18 +704,17 @@ class FilDiscussion extends StatefulWidget {
   /// 390 non).
   static const double largeurReduite = 360;
 
-  /// BULLES-MESSAGERIE : la part de la colonne qu'une bulle prend au plus.
+  /// La part de la colonne qu'une bulle prend au plus.
   static const double partBulle = 0.75;
 
-  /// BULLES-MESSAGERIE : la largeur qu'une bulle ne depasse jamais sur
-  /// ordinateur.
+  /// La largeur qu'une bulle ne depasse jamais sur ordinateur.
   static const double largeurBulleMax = 560;
 
-  /// BULLES-MESSAGERIE : la marge toujours libre du cote oppose a la bulle.
+  /// La marge toujours libre du cote oppose a la bulle.
   static const double margeOpposee = AppSpacing.respiration;
 
-  /// BULLES-MESSAGERIE : l'ecart au plus entre deux messages d'un meme auteur
-  /// pour qu'ils forment un groupe.
+  /// L'ecart au plus entre deux messages d'un meme auteur pour qu'ils forment
+  /// un groupe.
   static const Duration ecartGroupe = Duration(minutes: 5);
 
   /// La part de la hauteur de l'ecran que la saisie occupe au plus (R-02).
@@ -783,11 +771,11 @@ class FilDiscussion extends StatefulWidget {
   static const Key envoyerKey = ValueKey<String>('fil-discussion-envoyer');
 
   /// La hauteur sous laquelle la liste des messages n'est plus lisible : une
-  /// bulle entiere, a l'echelle de texte de [context] (SUPERPOS-1, reunie
-  /// par JONCTION-LIGNES-1). La bulle comptee est celle d'un message de deux
-  /// lignes : son auteur, son texte, son pied, ses marges, et la respiration
-  /// sous la liste. Un minimum fixe (96) ne laissait voir a 320 en texte
-  /// double qu'une tranche de bulle (une bulle y mesure environ 200).
+  /// bulle entiere, a l'echelle de texte de [context]. La bulle comptee est
+  /// celle d'un message de deux lignes : son auteur, son texte, son pied, ses
+  /// marges, et la respiration sous la liste. Un minimum fixe (96) ne laissait
+  /// voir a 320 en texte double qu'une tranche de bulle (une bulle y mesure
+  /// environ 200).
   static double minimumListe(BuildContext context) {
     final TextScaler echelle = MediaQuery.textScalerOf(context);
     final TextTheme textes = Theme.of(context).textTheme;
@@ -805,9 +793,9 @@ class FilDiscussion extends StatefulWidget {
         AppSpacing.lg;
   }
 
-  /// Le micro a cote d'« Envoyer » (decision R-28), pour les tests.
-  /// IMAGES-CORRECTIF : l'icone d'alerte et la ligne « Non confirme » d'une
-  /// bulle en echec, qui ouvrent toutes deux le menu (tests).
+  /// Le micro a cote d'« Envoyer » (decision R-28), pour les tests. L'icone
+  /// d'alerte et la ligne « Non confirme » d'une bulle en echec, qui ouvrent
+  /// toutes deux le menu (tests).
   static const Key cleIconeEchec = ValueKey<String>(
     'fil-discussion-echec-icone',
   );
@@ -818,20 +806,18 @@ class FilDiscussion extends StatefulWidget {
   /// La cle de l'icone « Joindre une image », pour les tests.
   static const Key cleImage = ValueKey<String>('fil-discussion-image');
 
-  /// C3 (revue finale du 04/12, point 1) : la phrase d'une photo dont l'envoi
-  /// n'a pas abouti (image « en attente » rendue a son auteur, sans brouillon
-  /// local : application fermee pendant l'envoi).
+  /// La phrase d'une photo dont l'envoi n'a pas abouti (image « en attente »
+  /// rendue a son auteur, sans brouillon local : application fermee pendant
+  /// l'envoi).
   static const Key cleEnvoiInabouti = ValueKey<String>(
     'fil-discussion-envoi-inabouti',
   );
 
-  /// Relecture adverse du 04/12, point 1 : la ligne d'une photo encore en
-  /// attente dont l'abandon n'est pas prouve.
   static const Key cleEnvoiEnAttente = ValueKey<String>(
     'fil-discussion-envoi-en-attente',
   );
 
-  /// C3 (revue du 04/12) : la phrase d'un choix de photo en echec.
+  /// La phrase d'un choix de photo en echec.
   static const Key cleChoixEchec = ValueKey<String>(
     'fil-discussion-choix-echec',
   );
@@ -867,21 +853,21 @@ class _FilDiscussionState extends State<FilDiscussion> {
   ScrollController get _defilement =>
       widget.defilement ?? (_defilementPropre ??= ScrollController());
 
-  /// La tete de page prise par le fil (COM-RC tour 2, R-02) : le relais de
-  /// la page ou il s'est declare, et la tete qu'elle lui confie.
+  /// La tete de page prise par le fil : le relais de la page ou il s'est
+  /// declare, et la tete qu'elle lui confie.
   RelaisTetePage? _relaisTete;
   Widget? _teteDePage;
   final List<_MessageLocal> _locaux = <_MessageLocal>[];
 
-  /// IMAGES-MESSAGERIE : les miniatures du fil, lues UNE fois (renouvelees a
-  /// l'expiration, ou quand un message a une image que la lecture ne connait
-  /// pas encore), et les images deja demandees.
+  /// Les miniatures du fil, lues UNE fois (renouvelees a l'expiration, ou quand
+  /// un message a une image que la lecture ne connait pas encore), et les
+  /// images deja demandees.
   Map<String, AdresseImage> _miniatures = const <String, AdresseImage>{};
   final Set<String> _idsDemandes = <String>{};
   bool _miniaturesEnCours = false;
 
   /// Une lecture des miniatures a abouti : une image sans adresse n'en aura
-  /// pas, l'image complete prend le relais (IMAGES-CORRECTIF).
+  /// pas, l'image complete prend le relais.
   bool _miniaturesLues = false;
 
   /// Revue adverse finale du 04/12, point 4 : la derniere lecture de la
@@ -893,20 +879,19 @@ class _FilDiscussionState extends State<FilDiscussion> {
   ProviderSubscription<AsyncValue<bool>>? _reseauListe;
   DateTime _derniereLectureMiniatures = DateTime.fromMillisecondsSinceEpoch(0);
 
-  /// IMAGES-MESSAGERIE : les coeurs affiches tout de suite, avant la reponse
-  /// du serveur, et les appels en vol.
+  /// Les coeurs affiches tout de suite, avant la reponse du serveur, et les
+  /// appels en vol.
   final Map<String, EtatCoeur> _coeursLocaux = <String, EtatCoeur>{};
   final Set<String> _coeursEnVol = <String>{};
   bool _coeurEchec = false;
 
-  /// C3 (revue du 04/12) : le selecteur de photo a echoue ; la phrase vraie
-  /// reste sous le champ jusqu'au prochain choix.
+  /// Le selecteur de photo a echoue ; la phrase vraie reste sous le champ
+  /// jusqu'au prochain choix.
   String? _choixEchec;
-  // DOUBLON-ENVOI (directeur, 16/11/2026) : lu a l'ouverture, dans
-  // [initState]. Un `late final` paresseux n'etait lu qu'au premier besoin :
-  // dans une conversation vide, ce besoin venait avec le retour du serveur du
-  // premier message envoye, qui passait alors pour « present a l'ouverture »
-  // et gardait sa bulle locale a cote (deux bulles).
+  // Lu a l'ouverture, dans [initState]. Un `late final` paresseux n'etait lu
+  // qu'au premier besoin : dans une conversation vide, ce besoin venait avec le
+  // retour du serveur du premier message envoye, qui passait alors pour «
+  // present a l'ouverture » et gardait sa bulle locale a cote (deux bulles).
   // PE-D1 : une page plus ancienne chargee ensuite y entre aussi (ses messages
   // etaient la avant l'ouverture, ils ne sont ni annonces ni rapproches).
   late final Set<String> _presentsALOuverture;
@@ -976,12 +961,11 @@ class _FilDiscussionState extends State<FilDiscussion> {
     });
   }
 
-  /// SUPERPOS-1 (repris par JONCTION-LIGNES-1) : quand la page entiere
-  /// defile (texte double, vue basse) et que le fil n'a pas pris sa tete (le
-  /// Controleur), l'arrivee dans le fil montre la saisie et le dernier
-  /// message, l'en-tete de la page passant au-dessus, comme dans toute
-  /// messagerie. Sans effet quand tout tient deja dans l'ecran, ni pour un
-  /// fil qui porte son en-tete (sa saisie est dans la liste, deja au bas).
+  /// Quand la page entiere defile (texte double, vue basse) et que le fil n'a
+  /// pas pris sa tete (le Controleur), l'arrivee dans le fil montre la saisie
+  /// et le dernier message, l'en-tete de la page passant au-dessus, comme dans
+  /// toute messagerie. Sans effet quand tout tient deja dans l'ecran, ni pour
+  /// un fil qui porte son en-tete (sa saisie est dans la liste, deja au bas).
   void _montrerSaisie() {
     if (widget.pleinEcran) return;
     if (widget.entete != null || widget.enteteCompacte != null) return;
@@ -1005,9 +989,8 @@ class _FilDiscussionState extends State<FilDiscussion> {
                   _defilement.position.maxScrollExtent - 1);
     setState(() {});
     if (enBas && _noeudChamp.hasFocus) {
-      // Une seule fois, a l'image suivante (la disposition du focus) :
-      // aucune reprise qui viendrait defaire une position restauree ensuite
-      // (sortie du Focus, R-COM-10).
+      // Une seule fois, a l'image suivante (la disposition du focus) : aucune
+      // reprise qui viendrait defaire une position restauree ensuite.
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _allerEnBas(false, 0),
       );
@@ -1017,15 +1000,14 @@ class _FilDiscussionState extends State<FilDiscussion> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // R-02 (COM-RC tour 2) : dans une page non defilante, le fil prend la
-    // tete de la page. Quand la page la lui confie (texte agrandi sur
-    // telephone, vue basse), elle defile avec les messages, avant l'en-tete
-    // du fil ; le premier ecran montre la fin du fil et son champ.
-    // JONCTION-LIGNES-1 : seul un fil qui porte son propre en-tete
-    // (Messages, Studio : [FilDiscussion.entete] ou
+    // R-02 : dans une page non defilante, le fil prend la tete de la page.
+    // Quand la page la lui confie (texte agrandi sur telephone, vue basse),
+    // elle defile avec les messages, avant l'en-tete du fil ; le premier ecran
+    // montre la fin du fil et son champ. Seul un fil qui porte son propre
+    // en-tete (Messages, Studio : [FilDiscussion.entete] ou
     // [FilDiscussion.enteteCompacte]) prend la tete de la page. Le fil du
-    // Controleur n'en a pas : la page garde sa tete, compacte et fixe
-    // (SUPERPOS-1), au-dessus du fil et de sa saisie.
+    // Controleur n'en a pas : la page garde sa tete, compacte et fixe,
+    // au-dessus du fil et de sa saisie.
     final bool preneur =
         !widget.pleinEcran &&
         widget.prendTeteDePage &&
@@ -1036,9 +1018,9 @@ class _FilDiscussionState extends State<FilDiscussion> {
       _relaisTete?.rendre(this);
       _relaisTete = relais?..prendre(this);
     }
-    // Un seul preneur recoit la tete (COM-RC tour 3) : elle porte une cle
-    // globale et ne se monte jamais a deux endroits. Un second fil sous la
-    // meme page attend que le premier la rende.
+    // Un seul preneur recoit la tete : elle porte une cle globale et ne se
+    // monte jamais a deux endroits. Un second fil sous la meme page attend que
+    // le premier la rende.
     final Widget? tete = page != null && identical(page.titulaire, this)
         ? page.tete
         : null;
@@ -1101,10 +1083,10 @@ class _FilDiscussionState extends State<FilDiscussion> {
         !identical(ancien.messages, widget.messages)) {
       _verifierAnciensApresImage();
     }
-    // MESSAGERIE-TEMPS-REEL (14/11/2026) : un message arrive en direct
-    // descend la lecture jusqu'a lui, si elle etait deja en bas (un lecteur
-    // remonte dans l'historique n'est pas deplace). PE-D1 : « arrive » se lit
-    // au dernier message (une page plus ancienne allonge aussi la liste).
+    // Un message arrive en direct descend la lecture jusqu'a lui, si elle etait
+    // deja en bas (un lecteur remonte dans l'historique n'est pas deplace).
+    // PE-D1 : « arrive » se lit au dernier message (une page plus ancienne
+    // allonge aussi la liste).
     final String? dernierAvant = ancien.messages.isEmpty
         ? null
         : ancien.messages.last.id;
@@ -1398,9 +1380,9 @@ class _FilDiscussionState extends State<FilDiscussion> {
     }
   }
 
-  /// IMAGES-MESSAGERIE : lit les miniatures du fil (UNE demande), seulement si
-  /// un message a une image dont l'adresse manque ou est perimee. Une relecture
-  /// n'a pas lieu deux fois en moins de trente secondes.
+  /// Lit les miniatures du fil (UNE demande), seulement si un message a une
+  /// image dont l'adresse manque ou est perimee. Une relecture n'a pas lieu
+  /// deux fois en moins de trente secondes.
   void _lireMiniatures() {
     final SourceImagesFil? source = widget.images;
     if (source == null || !mounted || _miniaturesEnCours) return;
@@ -1424,9 +1406,9 @@ class _FilDiscussionState extends State<FilDiscussion> {
     _miniaturesEnCours = true;
     _derniereLectureMiniatures = maintenant;
     _idsDemandes.addAll(visibles);
-    // IMAGES-CORRECTIF : la liste gardee par le port ne connait pas une image
-    // arrivee depuis sa lecture (cache d'une heure). Si une image visible n'y
-    // figure pas, on relit une fois le serveur sans le cache.
+    // La liste gardee par le port ne connait pas une image arrivee depuis sa
+    // lecture (cache d'une heure). Si une image visible n'y figure pas, on
+    // relit une fois le serveur sans le cache.
     Future<Map<String, AdresseImage>> lecture() async {
       final Map<String, AdresseImage> lues = await source.miniatures();
       if (visibles.every(lues.containsKey)) return lues;
@@ -1446,10 +1428,6 @@ class _FilDiscussionState extends State<FilDiscussion> {
         });
       },
       onError: (Object _) {
-        // Revue adverse finale du 04/12, point 4 : rien n'est affirme sur
-        // l'adresse, mais chaque photo sans adresse cherche par ses autres
-        // sources (repli, secours du serveur) au lieu d'attendre la liste
-        // sans fin ; la liste est relue au retour du reseau.
         _miniaturesEnCours = false;
         _idsDemandes.removeAll(visibles);
         if (!mounted) return;
@@ -1459,8 +1437,7 @@ class _FilDiscussionState extends State<FilDiscussion> {
     );
   }
 
-  /// Revue adverse finale du 04/12, point 4 : apres un echec de la liste, le
-  /// retour du reseau la relit. Sans `ProviderScope` (tests isoles), rien.
+  /// Sans `ProviderScope` (tests isoles), rien.
   void _ecouterReseauListe() {
     if (_reseauListe != null) return;
     final ProviderContainer conteneur;
@@ -1479,11 +1456,11 @@ class _FilDiscussionState extends State<FilDiscussion> {
     });
   }
 
-  /// IMAGE-CANDIDAT : un message dont le texte n'est que le remplissage d'une
-  /// image (« [image] ») et qui ne porte aucune image n'est montre a personne :
-  /// le texte brut n'a aucun sens a lire. Le serveur le masque deja
-  /// (`com_fil_json`) ; ceci couvre un serveur pas encore a jour et la bulle
-  /// arrivee avant son image. L'auteur voit l'echec dans sa bulle locale.
+  /// Un message dont le texte n'est que le remplissage d'une image (« [image]
+  /// ») et qui ne porte aucune image n'est montre a personne : le texte brut
+  /// n'a aucun sens a lire. Le serveur le masque deja (`com_fil_json`) ; ceci
+  /// couvre un serveur pas encore a jour et la bulle arrivee avant son image.
+  /// L'auteur voit l'echec dans sa bulle locale.
   static bool _imageFantome(MessageFil m) =>
       m.image == null && m.texte.trim() == texteImageSeule;
 
@@ -1491,9 +1468,7 @@ class _FilDiscussionState extends State<FilDiscussion> {
   static String _texteAffiche(MessageFil m) =>
       m.image != null && estTexteImageSeule(m.texte) ? '' : m.texte;
 
-  /// IMAGES-MESSAGERIE : pose ou retire mon coeur. L'affichage est immediat
-  /// (action courante, DECISION-FLUIDITE) ; il revient en arriere si l'appel
-  /// echoue.
+  /// L'affichage est immediat ; il revient en arriere si l'appel echoue.
   Future<void> _basculerCoeur(MessageFil m) async {
     final Future<EtatCoeur> Function(String, bool)? aimer = widget.onAimer;
     if (aimer == null || _coeursEnVol.contains(m.id)) return;
@@ -1557,9 +1532,9 @@ class _FilDiscussionState extends State<FilDiscussion> {
     );
   }
 
-  /// IMAGES-MESSAGERIE : choisit une photo ; sa bulle apparait tout de suite
-  /// (cercle de preparation puis d'envoi), la photo est reduite sur l'appareil
-  /// avant l'envoi. Le texte du champ part dans le meme message.
+  /// Choisit une photo ; sa bulle apparait tout de suite (cercle de preparation
+  /// puis d'envoi), la photo est reduite sur l'appareil avant l'envoi. Le texte
+  /// du champ part dans le meme message.
   Future<void> _joindreImage([SourceImage source = SourceImage.galerie]) async {
     if (_vocalOuvert || widget.onEnvoyerImage == null) return;
     // C3 (revue) : chaque etape laisse une trace, sans donnee personnelle.
@@ -1601,13 +1576,13 @@ class _FilDiscussionState extends State<FilDiscussion> {
             ImagePrete? prete = m.prete;
             if (prete == null) {
               debutEtapeEnvoiImage(EtapeEnvoiImage.preparation);
-              // C3 (revue adverse du 04/12, point 8) : « Reessayer » reprend la
-              // preparation deja en cours, jamais une seconde compression.
+              // « Reessayer » reprend la preparation deja en cours, jamais une
+              // seconde compression.
               final Future<ImagePrete> preparation = m.preparation ??=
                   widget.preparer(choisie)..ignore();
               try {
-                // C3 (revue du 04/12) : une preparation figee s'arrete a sa
-                // borne (TimeoutException), avec sa phrase et « Reessayer ».
+                // Une preparation figee s'arrete a sa borne (TimeoutException),
+                // avec sa phrase et « Reessayer ».
                 prete = m.prete = await preparation.timeout(
                   AppDelais.preparationImageMax,
                 );
@@ -1677,15 +1652,15 @@ class _FilDiscussionState extends State<FilDiscussion> {
       texte,
       _champ.text,
       ActionAnticipee(
-        // Un message est une action instantanee (DECISION-FLUIDITE §1).
+        // Un message est une action instantanee.
         nature: NatureAction.instantanee,
         cle: id,
         envoi: (String cle) async {
           final Future<void> Function(String, String)? identifie =
               widget.onEnvoyerMessage;
-          // K-59 (PR 304) : un refus dont « Reessayer » ne change pas la
-          // cause est dit par sa phrase, sans « Reessayer » ; tout autre
-          // echec reste ordinaire.
+          // K-59 : un refus dont « Reessayer » ne change pas la cause est dit
+          // par sa phrase, sans « Reessayer » ; tout autre echec reste
+          // ordinaire.
           m.refus = null;
           m.precision = null;
           // PE-D1 : un envoi coupe est reessaye seul, sous la meme cle ; un
@@ -1730,33 +1705,23 @@ class _FilDiscussionState extends State<FilDiscussion> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _allerEnBas(true));
   }
 
-  /// C3 (revue finale du 04/12, point 1) : les messages dont l'auteur a
-  /// supprime la photo en attente ; le serveur ne les rend plus (depot
-  /// abandonne, `com_fil_json`), ils disparaissent ici tout de suite. Revue
-  /// adverse finale du 04/12, point 3 : un message reste masque tant que son
-  /// abandon est seulement differe par le serveur (`depot_en_cours`).
+  /// Les messages dont l'auteur a supprime la photo en attente ; le serveur ne
+  /// les rend plus (depot abandonne, `com_fil_json`), ils disparaissent ici
+  /// tout de suite.
   final Set<String> _inaboutisSupprimes = <String>{};
 
-  /// Revue adverse finale du 04/12, point 2 : l'age des depots « en
-  /// attente », RENDU PAR LA BASE (`age_s`) ; `null` tant qu'il n'est pas lu.
   /// Jamais l'horloge de l'appareil : l'abandon n'est declare que sur un age
-  /// rendu par la base ; une minuterie fait seulement relire cet age au
-  /// moment ou il devrait passer la borne.
+  /// rendu par la base ; une minuterie fait seulement relire cet age au moment
+  /// ou il devrait passer la borne.
   final Map<String, Duration?> _agesDepots = <String, Duration?>{};
   final Map<String, Timer> _relecturesAge = <String, Timer>{};
 
-  /// Revue adverse finale du 04/12, point 3 : les abandons differes par le
-  /// serveur, relances quand son delai est ecoule (par message).
   final Map<String, Timer> _relancesAbandon = <String, Timer>{};
 
   /// Les messages dont la suppression a echoue pour une cause vraie : la
   /// bulle revient avec sa phrase et « Supprimer ».
   final Set<String> _suppressionsEchouees = <String>{};
 
-  /// Relecture adverse du 04/12, point 2 : l'issue de « Supprimer » : la
-  /// phrase d'un echec, par message ; les images confirmees entre-temps
-  /// (le serveur a repondu que le depot n'etait plus en attente) ; les
-  /// abandons en vol.
   final Map<String, String> _inaboutisErreurs = <String, String>{};
   final Set<String> _inaboutisConfirmes = <String>{};
   final Set<String> _inaboutisEnVol = <String>{};
@@ -1833,8 +1798,8 @@ class _FilDiscussionState extends State<FilDiscussion> {
     });
   }
 
-  /// La phrase vraie d'un abandon refuse, par cause (verification du 04/12,
-  /// point 1) ; la connexion n'est nommee que pour un echec du reseau.
+  /// La phrase vraie d'un abandon refuse, par cause ; la connexion n'est nommee
+  /// que pour un echec du reseau.
   String _phraseAbandon(Object e) {
     final images = t.com.messages.images;
     return switch (e) {
@@ -1850,12 +1815,11 @@ class _FilDiscussionState extends State<FilDiscussion> {
     };
   }
 
-  /// C3 (relecture adverse du 04/12, point 2) : « Supprimer » sur une photo
-  /// dont l'abandon est prouve, ou dont la suppression a echoue. La reponse
-  /// du serveur est attendue : depot abandonne, le message disparait ; image
-  /// confirmee entre-temps, elle s'affiche ; abandon differe par le serveur,
-  /// le message reste masque et l'abandon est relance ; echec, une phrase
-  /// vraie par cause sous la bulle.
+  /// « Supprimer » sur une photo dont l'abandon est prouve, ou dont la
+  /// suppression a echoue. La reponse du serveur est attendue : depot
+  /// abandonne, le message disparait ; image confirmee entre-temps, elle
+  /// s'affiche ; abandon differe par le serveur, le message reste masque et
+  /// l'abandon est relance ; echec, une phrase vraie par cause sous la bulle.
   Future<void> _supprimerInabouti(MessageFil m, ImageMessage image) async {
     if (_abandonner == null || !_inaboutisEnVol.add(m.id)) return;
     setState(() => _inaboutisErreurs.remove(m.id));
@@ -1866,13 +1830,12 @@ class _FilDiscussionState extends State<FilDiscussion> {
     }
   }
 
-  /// Revue adverse finale du 04/12, point 3 : abandonne le depot [imageId]
-  /// du message [idMessage] et en tire la suite. La source pose d'abord
-  /// l'intention en base (revue adverse finale 2, point 1) ; le serveur
-  /// differe le retrait d'un depot de moins de 10 minutes (`depot_en_cours`) :
-  /// le message reste masque pour son auteur et l'abandon est relance quand
-  /// l'age rendu par la base passe la borne. Un echec vrai (intention non
-  /// enregistree) fait revenir la bulle, avec sa phrase et « Supprimer ».
+  /// La source pose d'abord l'intention en base (revue adverse finale 2, point
+  /// 1) ; le serveur differe le retrait d'un depot de moins de 10 minutes
+  /// (`depot_en_cours`) : le message reste masque pour son auteur et l'abandon
+  /// est relance quand l'age rendu par la base passe la borne. Un echec vrai
+  /// (intention non enregistree) fait revenir la bulle, avec sa phrase et «
+  /// Supprimer ».
   Future<void> _abandonnerDepot(String idMessage, String imageId) async {
     final Future<IssueAbandon> Function(String)? abandonner = _abandonner;
     if (abandonner == null) return;
@@ -1945,11 +1908,8 @@ class _FilDiscussionState extends State<FilDiscussion> {
     });
   }
 
-  /// IMAGES-CORRECTIF : « Supprimer » sur une bulle en echec. La bulle
-  /// disparait tout de suite ; le texte n'est pas remis dans le champ. Revue
-  /// adverse finale du 04/12, point 3 : la copie du serveur reste masquee
-  /// pendant l'abandon du depot, attendu puis relance s'il est differe ; un
-  /// echec vrai la fait revenir avec sa phrase et « Supprimer ».
+  /// « Supprimer » sur une bulle en echec. La bulle disparait tout de suite ;
+  /// le texte n'est pas remis dans le champ.
   void _supprimerLocal(_MessageLocal m) {
     final String? imageId = m.idImage;
     final String? idMessage = m.idMessage;
@@ -2011,8 +1971,6 @@ class _FilDiscussionState extends State<FilDiscussion> {
     if (cle == null || persistance == null || _garde != m.brut) return;
     if (mounted && !_vide) return;
     _garde = '';
-    // COM-RC tour 6 (8.3-1) : seulement si le brouillon garde encore ce
-    // texte ; un fil rouvert ou l'on a tape autre chose le conserve.
     unawaited(persistance.effacerSi(cle, m.brut));
   }
 
@@ -2096,8 +2054,8 @@ class _FilDiscussionState extends State<FilDiscussion> {
       children: <Widget>[
         Expanded(
           key: FilDiscussion.cleMessages,
-          // BULLES-MESSAGERIE : le fond du fil, un peu plus sombre que les
-          // bulles recues, de bord a bord.
+          // Le fond du fil, un peu plus sombre que les bulles recues, de bord a
+          // bord.
           child: ColoredBox(
             color: AppPalette.of(context).fondFil.background,
             child: _ecouterAnciens(
@@ -2128,9 +2086,8 @@ class _FilDiscussionState extends State<FilDiscussion> {
         ),
         // La saisie prend sa hauteur naturelle : le champ grandit jusqu'a cinq
         // lignes puis defile en lui-meme (seule exception admise, comme dans
-        // toute messagerie) ; les messages gardent tout le reste.
-        // FINITIONS-MESSAGERIE : aucun bandeau derriere la saisie, le champ
-        // repose sur le fond du fil.
+        // toute messagerie) ; les messages gardent tout le reste. Aucun bandeau
+        // derriere la saisie, le champ repose sur le fond du fil.
         KeyedSubtree(
           key: FilDiscussion.cleSaisie,
           child: ColoredBox(
@@ -2204,12 +2161,11 @@ class _FilDiscussionState extends State<FilDiscussion> {
         RemiseMessage.lu => x.lu ?? t.com.socle.composants.composer.lu,
         RemiseMessage.envoye || RemiseMessage.enCours => x.envoye,
       };
-      // C3 (relecture adverse du 04/12, points 1 et 2) : une photo « en
-      // attente » rendue par le serveur, sans brouillon local (ceux-la
-      // masquent la copie du serveur). Elle avance peut-etre ailleurs (autre
-      // appareil, fil rouvert) : tant que l'abandon n'est pas prouve par son
-      // age, une ligne d'attente honnete, sans reflet ; ensuite la phrase de
-      // l'envoi qui n'a pas abouti, et « Supprimer » pour son auteur.
+      // Une photo « en attente » rendue par le serveur, sans brouillon local
+      // (ceux-la masquent la copie du serveur). Elle avance peut-etre ailleurs
+      // (autre appareil, fil rouvert) : tant que l'abandon n'est pas prouve par
+      // son age, une ligne d'attente honnete, sans reflet ; ensuite la phrase
+      // de l'envoi qui n'a pas abouti, et « Supprimer » pour son auteur.
       final ImageMessage? image = _imageDe(m);
       final ImageMessage? enAttente = image?.etat == EtatImageMessage.enAttente
           ? image
@@ -2217,8 +2173,6 @@ class _FilDiscussionState extends State<FilDiscussion> {
       // Revue adverse finale 2 du 04/12, point 5 : l'age d'un depot ne se lit
       // que pour un message de soi (la base ne le rend qu'a son auteur).
       if (enAttente != null && m.deSoi) _lireAgeDepot(enAttente);
-      // Revue adverse finale du 04/12, point 3 : une suppression qui a
-      // echoue pour une cause vraie rend la bulle et « Supprimer ».
       final bool inaboutie =
           enAttente != null &&
           (_abandonProuve(enAttente) || _suppressionsEchouees.contains(m.id));
@@ -2332,8 +2286,8 @@ class _FilDiscussionState extends State<FilDiscussion> {
       texte: local.source != null && estTexteImageSeule(local.texte)
           ? ''
           : local.texte,
-      // IMAGES-MESSAGERIE : la bulle porte l'image locale des que sa place est
-      // connue ; avant, un cercle de preparation sur un cadre 4 / 3.
+      // La bulle porte l'image locale des que sa place est connue ; avant, un
+      // cercle de preparation sur un cadre 4 / 3.
       image: local.source == null
           ? null
           : ImageMessage(
@@ -2417,10 +2371,10 @@ class _FilDiscussionState extends State<FilDiscussion> {
         _jourGarde == _aujourdhui()) {
       return gardees;
     }
-    // IMAGES-CORRECTIF : UNE seule liste, triee par date. Une bulle locale (en
-    // cours ou en echec) garde sa place a l'heure de son envoi ; les messages
-    // arrives ensuite passent en dessous. La copie serveur d'un message dont la
-    // bulle locale est encore la est ecartee (jamais deux bulles).
+    // UNE seule liste, triee par date. Une bulle locale (en cours ou en echec)
+    // garde sa place a l'heure de son envoi ; les messages arrives ensuite
+    // passent en dessous. La copie serveur d'un message dont la bulle locale
+    // est encore la est ecartee (jamais deux bulles).
     final List<Object> entrees = <Object>[
       for (final MessageFil m in widget.messages)
         if (!masques.contains(m.id) && !_imageFantome(m)) m,
@@ -2523,19 +2477,17 @@ class _FilDiscussionState extends State<FilDiscussion> {
   @override
   Widget build(BuildContext context) {
     final TextesFilDiscussion x = widget.textes;
-    // MESSAGERIE-TEMPS-REEL (14/11/2026) : le fil ouvert se relit en direct ;
-    // un message envoye d'ici revient alors du serveur. Sa bulle locale
-    // confirmee s'efface devant lui (meme texte, un pour un) : jamais deux
-    // bulles pour un message. Une bulle non confirmee (echec) reste.
-    // DOUBLON-ENVOI (directeur, 16/11/2026, capture : le message s'affichait
-    // deux fois) : le serveur renvoie souvent le message AVANT que l'envoi
+    // Le fil ouvert se relit en direct ; un message envoye d'ici revient alors
+    // du serveur. Sa bulle locale confirmee s'efface devant lui (meme texte, un
+    // pour un) : jamais deux bulles pour un message. Une bulle non confirmee
+    // (echec) reste. Le serveur renvoie souvent le message AVANT que l'envoi
     // ait repondu ; la bulle encore « en cours » s'efface donc aussi devant
-    // lui, puisque son retour prouve qu'il est arrive.
-    // PE-D1 (MESSAGERIE-FIABLE) : quand le serveur rend la cle d'envoi, le
-    // rapprochement se fait par elle seule ([MessageFil.idLocal]) : la bulle
-    // locale s'efface devant sa copie confirmee, MEME en echec (le message
-    // etait en fait parti), et un message au meme texte n'efface rien.
-    // Le texte ne sert plus que pour un serveur qui ne rend pas la cle.
+    // lui, puisque son retour prouve qu'il est arrive. PE-D1 : quand le serveur
+    // rend la cle d'envoi, le rapprochement se fait par elle seule
+    // ([MessageFil.idLocal]) : la bulle locale s'efface devant sa copie
+    // confirmee, MEME en echec (le message etait en fait parti), et un message
+    // au meme texte n'efface rien. Le texte ne sert plus que pour un serveur
+    // qui ne rend pas la cle.
     final Set<String> revenusParCle = <String>{
       for (final MessageFil m in widget.messages)
         if (m.idLocal case final String id) id,
@@ -2549,10 +2501,10 @@ class _FilDiscussionState extends State<FilDiscussion> {
             !_presentsALOuverture.contains(m.id))
           m.texte.trim(),
     ];
-    // IMAGES-CORRECTIF : une bulle d'image garde l'identifiant du message
-    // serveur ; elle s'efface devant lui seulement une fois l'image confirmee
-    // et relue. Jusque-la (en cours, en echec) la copie serveur est ecartee :
-    // une seule bulle a tout moment.
+    // Une bulle d'image garde l'identifiant du message serveur ; elle s'efface
+    // devant lui seulement une fois l'image confirmee et relue. Jusque-la (en
+    // cours, en echec) la copie serveur est ecartee : une seule bulle a tout
+    // moment.
     final Map<String, MessageFil> serveur = <String, MessageFil>{
       for (final MessageFil m in widget.messages) m.id: m,
     };
@@ -2714,10 +2666,10 @@ class _FilDiscussionState extends State<FilDiscussion> {
         final FlutterView vue = View.of(context);
         final double hauteurSansClavier =
             hauteur + vue.viewInsets.bottom / vue.devicePixelRatio;
-        // Constat 2 (COM-R-3) : en lecture seule comme ailleurs, l'en-tete
-        // ne defile (et la ligne compacte ne le remplace) que quand la
-        // hauteur l'exige : texte agrandi ou vue basse. A 1440, le canal en
-        // lecture seule garde son en-tete complet, fixe.
+        // Constat 2 : en lecture seule comme ailleurs, l'en-tete ne defile (et
+        // la ligne compacte ne le remplace) que quand la hauteur l'exige :
+        // texte agrandi ou vue basse. A 1440, le canal en lecture seule garde
+        // son en-tete complet, fixe.
         final bool texteAgrandi = SeuilsTexteAgrandi.texteAgrandi(context);
         final bool enteteDefilante =
             texteAgrandi ||
@@ -2736,17 +2688,12 @@ class _FilDiscussionState extends State<FilDiscussion> {
           // ancien message montre.
           ?_rangeeAnciens(context),
         ];
-        // COM-RC tour 3 (R-02) : quand l'en-tete defile (texte agrandi, vue
-        // basse), la saisie defile aussi, apres le dernier message. Bornee
-        // sous la liste, elle depassait sa borne a 320 et texte x2 et
-        // coupait « Envoyer » au bas de l'ecran ; dans la liste, le
-        // defilement initial va jusqu'au bas de la saisie : le dernier
-        // message, le champ et « Envoyer » entier au premier ecran. Elle est
-        // une tranche a part de la liste : un message ajoute ne la
-        // reconstruit pas (le champ garde son focus).
-        // JONCTION-LIGNES-1 : un fil sans en-tete (le Controleur) garde sa
-        // saisie sous la liste, dans la colonne de corps de SUPERPOS-1, et
-        // la page garde sa tete compacte au-dessus.
+        // Bornee sous la liste, elle depassait sa borne a 320 et texte x2 et
+        // coupait « Envoyer » au bas de l'ecran ; dans la liste, le defilement
+        // initial va jusqu'au bas de la saisie : le dernier message, le champ
+        // et « Envoyer » entier au premier ecran. Elle est une tranche a part
+        // de la liste : un message ajoute ne la reconstruit pas (le champ garde
+        // son focus).
         final bool saisieDansListe =
             limite == null &&
             enteteDefilante &&
@@ -2769,9 +2716,9 @@ class _FilDiscussionState extends State<FilDiscussion> {
           child: zoneSaisie(reduite: reduite),
         );
         final bool vocalBorne = limite == null && _vocalOuvert;
-        // SUPERPOS-1 : une colonne de corps qui dit a `PageShell` la hauteur
-        // qui lui manque (clavier ouvert, texte double) : la page defile au
-        // lieu d'ecraser la liste, qui garde au moins une bulle entiere.
+        // Une colonne de corps qui dit a `PageShell` la hauteur qui lui manque
+        // (clavier ouvert, texte double) : la page defile au lieu d'ecraser la
+        // liste, qui garde au moins une bulle entiere.
         return ColonneCorps(
           minimumEtire: FilDiscussion.minimumListe(context),
           children: <Widget>[
@@ -2787,8 +2734,8 @@ class _FilDiscussionState extends State<FilDiscussion> {
                   CustomScrollView(
                     controller: _defilement,
                     slivers: <Widget>[
-                      // BULLES-MESSAGERIE : les bulles se construisent au fil du
-                      // defilement ; l'en-tete qui defile les precede.
+                      // Les bulles se construisent au fil du defilement ;
+                      // l'en-tete qui defile les precede.
                       SliverList.builder(
                         itemCount: debut.length + lignes.length,
                         itemBuilder: (BuildContext _, int i) => i < debut.length
@@ -2822,15 +2769,13 @@ class _FilDiscussionState extends State<FilDiscussion> {
                 ),
               ),
             ),
-            // Hors de ce cas, la saisie, vocal compris, reste sous la liste
-            // et ne prend jamais plus de 40 % de la hauteur de l'ecran
-            // (60 % du fil, clavier ouvert) : au-dela, elle defile
-            // elle-meme.
-            // CONVERSATIONS-PARTOUT (directeur, 16/11/2026, « supprime le
-            // rectangle ») : le champ et le bouton image flottent sur le fond
-            // du fil, jamais sur une bande a part : le meme fond que la liste
-            // des messages, aucun bord, aucune ombre (`FilDiscussion` pose ici
-            // le fond du fil derriere la saisie, comme au telephone).
+            // Hors de ce cas, la saisie, vocal compris, reste sous la liste et
+            // ne prend jamais plus de 40 % de la hauteur de l'ecran (60 % du
+            // fil, clavier ouvert) : au-dela, elle defile elle-meme. Le champ
+            // et le bouton image flottent sur le fond du fil, jamais sur une
+            // bande a part : le meme fond que la liste des messages, aucun
+            // bord, aucune ombre (`FilDiscussion` pose ici le fond du fil
+            // derriere la saisie, comme au telephone).
             if (!saisieDansListe)
               _SurFondDuFil(
                 child: ConstrainedBox(
@@ -2886,10 +2831,10 @@ class _FilDiscussionState extends State<FilDiscussion> {
   }
 }
 
-/// Le fond du fil derriere la saisie (CONVERSATIONS-PARTOUT) : le meme fond que
-/// la liste des messages, sans bord ni ombre. Les bords du champ ne bougent pas
-/// (ils restent alignes sur ceux des bulles) : seul le fond se prolonge. C'est
-/// le SEUL paint admis entre le champ et le fil : le test de rendu
+/// Le fond du fil derriere la saisie : le meme fond que la liste des messages,
+/// sans bord ni ombre. Les bords du champ ne bougent pas (ils restent alignes
+/// sur ceux des bulles) : seul le fond se prolonge. C'est le SEUL paint admis
+/// entre le champ et le fil : le test de rendu
 /// (`fil_saisie_sans_rectangle_test.dart`) refuse tout autre fond, bord ou
 /// ombre.
 class _SurFondDuFil extends StatelessWidget {
@@ -2987,11 +2932,11 @@ class _PastilleJour extends StatelessWidget {
   }
 }
 
-/// La bulle d'un message (BULLES-MESSAGERIE, directeur, 16/11/2026) : la
-/// taille de son contenu sans depasser les trois quarts de la colonne, une
-/// marge toujours libre du cote oppose, le recu cote debut sur une carte claire
-/// a une ombre legere, le sien cote fin sur un violet profond a texte casse.
-/// Aucune bordure ; l'heure se pose sous la bulle, de son cote.
+/// La bulle d'un message : la taille de son contenu sans depasser les trois
+/// quarts de la colonne, une marge toujours libre du cote oppose, le recu cote
+/// debut sur une carte claire a une ombre legere, le sien cote fin sur un
+/// violet profond a texte casse. Aucune bordure ; l'heure se pose sous la
+/// bulle, de son cote.
 class _Bulle extends StatelessWidget {
   const _Bulle({
     required this.auteur,
@@ -3034,7 +2979,7 @@ class _Bulle extends StatelessWidget {
     this.onCopier,
   });
 
-  /// IMAGES-MESSAGERIE : l'image, son adresse, l'envoi en cours.
+  /// L'image, son adresse, l'envoi en cours.
   final ImageMessage? image;
   final AdresseImage? adresse;
   final ValueListenable<double>? progression;
@@ -3048,12 +2993,10 @@ class _Bulle extends StatelessWidget {
   final bool adresseIntrouvable;
   final bool attendImage;
 
-  /// C3 (revue finale du 04/12, point 1) : l'envoi de la photo n'a pas abouti ;
-  /// une phrase a la place du cadre, jamais un reflet sans fin.
+  /// L'envoi de la photo n'a pas abouti ; une phrase a la place du cadre,
+  /// jamais un reflet sans fin.
   final bool envoiInabouti;
 
-  /// Relecture adverse du 04/12, point 1 : l'image est encore en attente et
-  /// son abandon n'est pas prouve ; une ligne d'attente, sans cadre ni reflet.
   final bool envoiEnAttente;
 
   /// Le coeur : son compte, le mien, et si le fil a plus de deux personnes.
@@ -3092,10 +3035,10 @@ class _Bulle extends StatelessWidget {
   final bool etatVivant;
   final bool echec;
 
-  /// IMAGES-CORRECTIF : en echec, la ligne courte sous la bulle, a la place de
-  /// l'heure (« Non confirme · Toucher pour reessayer »), la cause connue
-  /// au-dessus d'elle, et le menu que la ligne et l'icone d'alerte ouvrent
-  /// (« Reessayer », « Supprimer »).
+  /// En echec, la ligne courte sous la bulle, a la place de l'heure (« Non
+  /// confirme · Toucher pour reessayer »), la cause connue au-dessus d'elle, et
+  /// le menu que la ligne et l'icone d'alerte ouvrent (« Reessayer », «
+  /// Supprimer »).
   final String? ligneEchec;
   final String? causeEchec;
   final List<EntreeAction>? actionsEchec;
@@ -3162,9 +3105,8 @@ class _Bulle extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    // IMAGES-MESSAGERIE : une image retiree n'est pas un cadre
-                    // vide, une fine ligne discrete la dit ; le texte reste
-                    // lisible dessous.
+                    // Une image retiree n'est pas un cadre vide, une fine ligne
+                    // discrete la dit ; le texte reste lisible dessous.
                     if (imageRetiree) ...<Widget>[
                       LigneImageRetiree(
                         encre: deSoi ? fond.onBackground : null,
@@ -3199,8 +3141,8 @@ class _Bulle extends StatelessWidget {
                             if (afficherNom)
                               _NomAuteur(
                                 auteur: auteur,
-                                // PX-BULLE-2 : sur la bulle de soi (violet),
-                                // l'encre de la paire, sinon le nom est illisible.
+                                // Sur la bulle de soi (violet), l'encre de la
+                                // paire, sinon le nom est illisible.
                                 style: deSoi
                                     ? fond.applyTo(
                                         textes.labelMedium ?? const TextStyle(),
@@ -3231,8 +3173,8 @@ class _Bulle extends StatelessWidget {
                           imageRetiree ||
                           inaboutie)
                         Ecart.vSm,
-                      // IMAGE-CANDIDAT : dans MA bulle (fond violet), les liens
-                      // prennent l'encre de la bulle, la meme que le texte.
+                      // Dans MA bulle (fond violet), les liens prennent l'encre
+                      // de la bulle, la meme que le texte.
                       deSoi
                           ? EncreLienSurFond(
                               encre: fond.applyTo,
@@ -3291,8 +3233,8 @@ class _Bulle extends StatelessWidget {
               construire: (BuildContext _, MenuAncreControleur menu) => Stack(
                 clipBehavior: Clip.none,
                 children: <Widget>[
-                  // IMAGES-MESSAGERIE : toucher l'image l'ouvre ; double toucher =
-                  // coeur ; appui long = menu (J'aime, Copier le texte).
+                  // Toucher l'image l'ouvre ; double toucher = coeur ; appui
+                  // long = menu (J'aime, Copier le texte).
                   Pressable(
                     onPress: onOuvrirImage,
                     onDoubleTap: onAimer,
@@ -3394,9 +3336,8 @@ class _Bulle extends StatelessWidget {
             children: <Widget>[
               MenuActions(
                 key: FilDiscussion.cleLigneEchec,
-                // La cause connue n'est plus ecrite sous la bulle (redondante
-                // avec la ligne, directeur 16/11/2026) : elle reste dite au
-                // lecteur d'ecran.
+                // La cause connue n'est plus ecrite sous la bulle : elle reste
+                // dite au lecteur d'ecran.
                 libelle: <String>[ligne, ?causeEchec].join('. '),
                 actions: menuEchec,
                 declencheur: (BuildContext _, EtatPression _) => ConstrainedBox(
@@ -3558,7 +3499,7 @@ class _AvecAvatar extends StatelessWidget {
 
   final Widget? avatar;
 
-  /// PX-BULLE-2 : bulle « de soi » : l'avatar passe cote fin (droite en LTR).
+  /// Bulle « de soi » : l'avatar passe cote fin (droite en LTR).
   final bool aDroite;
   final VoidCallback? onOuvrir;
   final String libelle;
@@ -3612,12 +3553,11 @@ class _PorteMenuEtat extends State<_PorteMenu> {
 }
 
 /// Le pied d'un message : l'heure en petit, et pour un message de soi les
-/// coches « envoye / lu » (MESSAGERIE-LU, directeur, 14/11/2026). Trois
-/// signaux, jamais la couleur seule : l'icone (horloge, une coche, deux
-/// coches), le mot (dit au lecteur d'ecran, ecrit quand il n'y a pas d'heure)
-/// et l'encre (discrete tant que le message n'est pas lu, d'accent une fois
-/// lu). L'icone reste au trait : la graisse pleine de `checks` dessine un
-/// carre plein, illisible a 16.
+/// coches « envoye / lu ». Trois signaux, jamais la couleur seule : l'icone
+/// (horloge, une coche, deux coches), le mot (dit au lecteur d'ecran, ecrit
+/// quand il n'y a pas d'heure) et l'encre (discrete tant que le message n'est
+/// pas lu, d'accent une fois lu). L'icone reste au trait : la graisse pleine de
+/// `checks` dessine un carre plein, illisible a 16.
 class _PiedMessage extends StatelessWidget {
   const _PiedMessage({
     required this.heure,
@@ -3715,8 +3655,8 @@ class _Saisie extends StatelessWidget {
   /// vocal, capacite `envoyerVocal` fermee, enregistreur absent).
   final VoidCallback? onMicro;
 
-  /// IMAGES-MESSAGERIE : le choix d'une photo, ou `null` : aucune icone (fil
-  /// en lecture seule, ou compte eleve de moins de 18 ans).
+  /// Le choix d'une photo, ou `null` : aucune icone (fil en lecture seule, ou
+  /// compte eleve de moins de 18 ans).
   final void Function([SourceImage source])? onImage;
 
   /// Deux choix au toucher de l'icone : appareil photo ou galerie.
@@ -3760,25 +3700,22 @@ class _Saisie extends StatelessWidget {
   }
 
   Widget _rangee() {
-    // SUPERPOS-1 (decide par delegation le 05/10), repris dans le fil des
-    // Communications par JONCTION-LIGNES-1 : la zone de saisie partagee du
-    // core. L'envoi est une icone nommee DANS le champ, centree en hauteur ;
-    // tant que le champ est vide, elle n'est pas rendue (jamais grisee, ni
-    // « Envoyer » inerte) et la raison est ecrite sous le champ. Le champ
-    // prend toute la largeur, moins le micro : a 320 en texte double, il ne
-    // cede plus la moitie de la ligne a un bouton, et la saisie n'a plus a
-    // s'empiler (COM-FUS, lot K).
+    // L'envoi est une icone nommee DANS le champ, centree en hauteur ; tant que
+    // le champ est vide, elle n'est pas rendue (jamais grisee, ni « Envoyer »
+    // inerte) et la raison est ecrite sous le champ. Le champ prend toute la
+    // largeur, moins le micro : a 320 en texte double, il ne cede plus la
+    // moitie de la ligne a un bouton, et la saisie n'a plus a s'empiler.
     final Widget saisie = KeyedSubtree(
       key: cleChamp,
       child: raccourciEnvoi(
         onEnvoyer: onEnvoyer,
         child: LayoutBuilder(
           builder: (BuildContext contexte, BoxConstraints contraintes) {
-            // Lot K, point 4 (COM-RC) : l'aide ne se peint que si elle tient
-            // entiere sur une ligne du champ, place de l'envoi deduite ; le
-            // champ garde une ligne au repos comme au toucher et ne grandit
-            // qu'avec le texte saisi. Peinte ou non, le lecteur d'ecran la
-            // dit toujours, une seule fois.
+            // Point 4 : l'aide ne se peint que si elle tient entiere sur une
+            // ligne du champ, place de l'envoi deduite ; le champ garde une
+            // ligne au repos comme au toucher et ne grandit qu'avec le texte
+            // saisi. Peinte ou non, le lecteur d'ecran la dit toujours, une
+            // seule fois.
             final double placeEnvoi = reduite
                 ? 0
                 : AppTouchTarget.standard + AppSpacing.xs;
@@ -3833,17 +3770,15 @@ class _Saisie extends StatelessWidget {
     controleur: champ,
     noeud: noeudChamp,
     libelle: textes.libelleChamp,
-    // Un champ d'envoi ne montre pas son etiquette : l'invite la dit,
-    // le lecteur d'ecran la lit (SUPERPOS-1), saisie reduite comprise.
+    // Un champ d'envoi ne montre pas son etiquette : l'invite la dit, le
+    // lecteur d'ecran la lit, saisie reduite comprise.
     libelleVisible: false,
     aide: aidePeinte ? textes.aideChamp : null,
-    // La raison de l'envoi absent ; la saisie reduite n'a pas d'envoi.
-    // SUPERPOS-1 modifiee (directeur, 16/11/2026 : supprimer la phrase d'aide
-    // sous le champ) : la demande explicite la plus recente du directeur
-    // prevaut. Plus aucune phrase d'aide permanente sous le champ, dans aucune
-    // conversation. Le texte indicatif du champ (`aideChamp`) reste ; une
-    // erreur ou une limite ne s'ecrit qu'au moment ou elle sert, jamais en
-    // permanence. `textes.champVide` n'est plus ecrit nulle part.
+    // La raison de l'envoi absent ; la saisie reduite n'a pas d'envoi. Plus
+    // aucune phrase d'aide permanente sous le champ, dans aucune conversation.
+    // Le texte indicatif du champ (`aideChamp`) reste ; une erreur ou une
+    // limite ne s'ecrit qu'au moment ou elle sert, jamais en permanence.
+    // `textes.champVide` n'est plus ecrit nulle part.
     explication: null,
     maxLignes: reduite ? 1 : 5,
     envoi: reduite
@@ -3901,7 +3836,7 @@ class _Saisie extends StatelessWidget {
             icone: AppIcons.micro,
             libelle: t.com.socle.composants.composer.enregistrerVocal,
             onPress: onMicro,
-            // Lot K, point 2 : a texte agrandi, le micro grandit avec le texte.
+            // Point 2 : a texte agrandi, le micro grandit avec le texte.
             suitTexte: true,
           ),
         ],

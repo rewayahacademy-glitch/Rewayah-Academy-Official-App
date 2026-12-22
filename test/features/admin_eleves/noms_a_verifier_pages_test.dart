@@ -1,7 +1,3 @@
-// V1-BRANCHER-NOMS (directeur, 29/11/2026) : la pastille « Nom a verifier » sur
-// les listes Eleves et Familles, la vue « Noms a verifier » et son compteur, le
-// lien de l'enfant dans l'arbre de la famille.
-//
 // Ce que le test prouve : la pastille n'est posee que sur les lignes dont
 // l'identifiant figure dans `noms_a_verifier` ; la vue liste exactement ces
 // lignes et le chiffre du filtre est leur nombre (meme port factice) ; une
@@ -9,8 +5,8 @@
 // 390, texte x2, arabe (RTL). Ce qu'il ne prouve pas : le serveur (les ports
 // sont des faux).
 //
-// Captures R3 seulement avec CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
-// Donnees de test seulement : aucun nom reel.
+// Captures R3 seulement avec CAPTURE_DIR. Donnees de test seulement : aucun nom
+// reel.
 
 import 'dart:async';
 
@@ -289,8 +285,8 @@ Future<void> _ouvrirLaVue(WidgetTester tester) async {
     await laisser(tester);
     return;
   }
-  // Au telephone, la rangee est en mode liste (verificateur de #951) : le
-  // filtre peut etre range sous « Plus », dans sa feuille.
+  // Au telephone, la rangee est en mode liste : le filtre peut etre range sous
+  // « Plus », dans sa feuille.
   final Finder plus = find.byWidgetPredicate(
     (Widget w) =>
         w.key is ValueKey<String> &&

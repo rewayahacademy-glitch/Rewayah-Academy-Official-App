@@ -18,9 +18,8 @@ import 'pressable.dart';
 /// Utilise partout ou le zero-lecture s'applique : un enfant de 6 ans doit
 /// pouvoir comprendre un ecran sans savoir lire.
 ///
-/// Le composant consomme une [CleAudio], jamais un chemin de fichier libre :
-/// la meme cle designe le texte et le son, donc les deux ne peuvent pas
-/// diverger (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-2-core-flutter.md` section 5).
+/// Le composant consomme une [CleAudio], jamais un chemin de fichier libre : la
+/// meme cle designe le texte et le son, donc les deux ne peuvent pas diverger.
 class AudioLabel extends StatefulWidget {
   /// Cree un libelle audio.
   const AudioLabel({
@@ -50,8 +49,8 @@ class AudioLabel extends StatefulWidget {
   ///
   /// Pour un haut-parleur seul ([afficherTexte] faux) pose pres d'un lien qui
   /// porte deja le meme texte : « Ecouter : Le Coran » dit l'action et evite
-  /// deux arrets de meme nom de suite (CORAN-CARTE-3). Nul (defaut) : le
-  /// texte de la cle, rendu inchange.
+  /// deux arrets de meme nom de suite. Nul (defaut) : le texte de la cle, rendu
+  /// inchange.
   final String? libelleSemantique;
 
   /// La paire de la surface qui porte ce libelle.
@@ -115,9 +114,8 @@ class _AudioLabelState extends State<AudioLabel> {
     return Pressable(
       onPress: () => unawaited(_jouer()),
       libelleSemantique: widget.libelleSemantique ?? texte,
-      // Le libelle se lit une fois, par le nom du bouton (UX-027, WCAG 2.2
-      // AA 4.1.2) : le texte dessine est exclu de la semantique, sinon
-      // « Entre ton code » etait lu deux fois.
+      // Le libelle se lit une fois, par le nom du bouton : le texte dessine est
+      // exclu de la semantique, sinon « Entre ton code » etait lu deux fois.
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -136,7 +134,7 @@ class _AudioLabelState extends State<AudioLabel> {
             if (widget.afficherTexte) ...<Widget>[
               Ecart.hSm,
               Flexible(
-                // R8-03 : « Ton cours a commencé » entier a 320 px et 200 %.
+                // « Ton cours a commencé » entier a 320 px et 200 %.
                 child: TexteSansCoupure(
                   texte,
                   style: paire == null ? base : paire.applyTo(base),

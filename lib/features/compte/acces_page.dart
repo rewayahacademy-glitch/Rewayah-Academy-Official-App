@@ -23,18 +23,14 @@ import 'donnees_compte.dart';
 /// L'acces de chaque profil eleve du foyer (`/tuteur/compte/acces`).
 ///
 /// **Jamais « abonnement »** : un acces date n'est pas un paiement recurrent
-/// (mandat section 5). Seule l'echeance reelle (`access_until`) est dite ;
-/// « Termine » est un calcul d'affichage, jamais un statut serveur, et aucun
-/// motif n'est invente (DB-FOY-05). Le titulaire n'a pas d'echeance propre.
+/// (mandat section 5). Seule l'echeance reelle (`access_until`) est dite ; «
+/// Termine » est un calcul d'affichage, jamais un statut serveur, et aucun
+/// motif n'est invente. Le titulaire n'a pas d'echeance propre.
 ///
 /// Une ligne par profil eleve : c'est la place reservee au futur solde par
-/// enfant (decision du directeur, 24/09, section 1 ter-9), rien n'est construit.
+/// enfant, rien n'est construit.
 ///
-/// FI-9a (guide §1.2, §1.7) : un profil dont la finance dit « a
-/// regulariser » porte la pastille « À régulariser » et le manque exact en
-/// legende (« Il manque 8 $ pour financer octobre. ») ; un profil en essai
-/// porte « Essai : n/2 ». Sans finance lue, la ligne reste celle de
-/// l'echeance.
+/// Sans finance lue, la ligne reste celle de l'echeance.
 class AccesComptePage extends ConsumerWidget {
   /// Cree la page.
   const AccesComptePage({super.key});
@@ -94,8 +90,8 @@ class AccesComptePage extends ConsumerWidget {
   static LigneRubrique _ligne(AccesBeneficiaire a, FinancesProfil? finance) {
     final String? essai = libelleEssai(a);
     final bool regulariser = aRegulariser(finance);
-    // La place rendue par la source (FI-BR-08) : liberee, elle passe avant
-    // le manque ; reactivee, elle se dit tant qu'aucun manque n'est rendu.
+    // La place rendue par la source : liberee, elle passe avant le manque ;
+    // reactivee, elle se dit tant qu'aucun manque n'est rendu.
     final bool liberee = a.place.ferme;
     final String? place = phrasePlace(a, prenom: a.prenom);
     return LigneRubrique(

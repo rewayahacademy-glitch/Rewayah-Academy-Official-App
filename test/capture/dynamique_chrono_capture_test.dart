@@ -1,10 +1,5 @@
-// Captures de recette DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026, retours sur
-// la salle, points 2, 3, 5 et 15) : la Dynamique chrono a sa place reservee,
-// repliee et depliee, dans la vraie page `/salle` (faux moteur, page 42 du
-// Coran presentee) ; eleve et enseignant a 390, tablette 834, ordinateur
-// 1440 ; la salle reduite a 390. Clair, plus un sombre et l'arabe.
-// Captures de test, pas la preuve en production.
-// Saute sans CAPTURE_DIR. Nommage : <role>_<largeur>_<etat>_<mode>.
+// Clair, plus un sombre et l'arabe. Captures de test, pas la preuve en
+// production. Saute sans CAPTURE_DIR. Nommage : <role>_<largeur>_<etat>_<mode>.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

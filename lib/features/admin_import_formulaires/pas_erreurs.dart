@@ -1,12 +1,12 @@
-// Pas 5 de l'import des formulaires (`ADM-23`) : les erreurs et les avertissements,
-// ligne par ligne.
+// Pas 5 de l'import des formulaires : les erreurs et les avertissements, ligne
+// par ligne.
 //
-// Une question : y a-t-il des lignes a corriger ? Trois listes, dans cet ordre :
-// ce qui n'est pas importe (« A corriger »), ce qui l'est avec un point a verifier
-// (« A regarder »), ce qui est ignore. Chaque ligne se nomme par son numero dans
-// le fichier et dit sa cause en mots ; **aucun nom, courriel ni telephone**. Une
-// ligne a corriger se corrige dans le classeur, puis le fichier se rejoue : les
-// lignes deja importees ne sont pas ajoutees deux fois.
+// Une question : y a-t-il des lignes a corriger ? Trois listes, dans cet ordre
+// : ce qui n'est pas importe (« A corriger »), ce qui l'est avec un point a
+// verifier (« A regarder »), ce qui est ignore. Chaque ligne se nomme par son
+// numero dans le fichier et dit sa cause en mots ; **aucun nom, courriel ni
+// telephone**. Une ligne a corriger se corrige dans le classeur, puis le
+// fichier se rejoue : les lignes deja importees ne sont pas ajoutees deux fois.
 library;
 
 import 'package:flutter/material.dart';

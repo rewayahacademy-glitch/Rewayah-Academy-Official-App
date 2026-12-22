@@ -1,7 +1,6 @@
-// SOURATES (11/11/2026) : l'adaptateur Supabase des sourates des eleves
-// d'une Classe. Une RPC de la migration 20261122900000 :
-// `sourates_bases_classe`. Le serveur porte la garde (titulaire, remplacant
-// de la seance, direction en lecture). CORRIGER-SOURATE (migration
+// SOURATES : l'adaptateur Supabase des sourates des eleves d'une Classe. Une
+// RPC de la migration 20261122900000 : `sourates_bases_classe`. Le serveur
+// porte la garde (titulaire, remplacant de la seance, direction en lecture).
 // 20261123820000) : `sourates_retirables_classe` et `retirer_sourate_validee`.
 
 import 'package:supabase_flutter/supabase_flutter.dart';

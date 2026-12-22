@@ -1,14 +1,13 @@
-// H1-TER (18/12/2026) : un remboursement refuse par Stripe apres son envoi
-// (migration 20261218720000_h1ter_remboursement_echoue.sql). Dans les
-// mouvements d'un profil du foyer, sur le VRAI routeur
-// (`/tuteur/foyer/:eleveId/mouvements`) : sous le paiement, « Le remboursement
-// de 30,00 $ n'a pas abouti ; l'academie s'en occupe » (jamais « envoye ») ; la
-// somme revenue sur le solde se lit « Avoir », +30 $, sans suivi de
-// remboursement. 390 x 844 et 1440 x 900, francais et arabe, vraies polices.
-// Donnees fictives seulement (aucun nom reel).
+// Un remboursement refuse par Stripe apres son envoi (migration
+// 20261218720000_h1ter_remboursement_echoue.sql). Dans les mouvements d'un
+// profil du foyer, sur le VRAI routeur (`/tuteur/foyer/:eleveId/mouvements`) :
+// sous le paiement, « Le remboursement de 30,00 $ n'a pas abouti ; l'academie
+// s'en occupe » (jamais « envoye ») ; la somme revenue sur le solde se lit «
+// Avoir », +30 $, sans suivi de remboursement. 390 x 844 et 1440 x 900,
+// francais et arabe, vraies polices. Donnees fictives seulement (aucun nom
+// reel).
 //
-// Saute sans CAPTURE_DIR. Usage : CAPTURE_DIR=docs/current/captures/E2E/h1-ter \
-//   flutter test --no-pub test/features/foyer/h1_ter_remboursement_capture_test.dart
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

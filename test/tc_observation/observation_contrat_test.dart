@@ -75,9 +75,9 @@ void main() {
   );
 
   group('K4 puis O1 : le client n ouvre plus rien, le serveur decide', () {
-    // O1 (02/11/2026) : `OBSERVATION_TUTEUR_REELLE` est sans effet ;
-    // l'observation est ouverte cote client dans tout environnement, et le
-    // serveur ferme (politique, quota, seance, acces paye) et coupe la visite
+    // `OBSERVATION_TUTEUR_REELLE` est sans effet ; l'observation est ouverte
+    // cote client dans tout environnement, et le serveur ferme (politique,
+    // quota, seance, acces paye) et coupe la visite
     // (scenarios_o1_observation.sql).
     test(
       'ouverte dans tout environnement, quelle que soit la valeur compilee',

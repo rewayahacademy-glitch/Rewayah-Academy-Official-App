@@ -32,7 +32,7 @@ const List<int> pagesDebutJuzMedine = <int>[
   402, 422, 442, 462, 482, 502, 522, 542, 562, 582, //
 ];
 
-/// Les onglets de la feuille « Aller a » (MUSHAF-L19).
+/// Les onglets de la feuille « Aller a ».
 enum OngletAllerA {
   /// La table des 114 sourates.
   sourates,
@@ -52,11 +52,9 @@ enum OngletAllerA {
 /// tri se fait a la lecture de ce qu'il a tape, pas par quatre onglets.
 ///
 /// **Ce qu'elle ne sait pas faire, elle le dit.** La recherche dans le texte du
-/// Coran n'est pas branchee. L'index existe pourtant en base (mesure le
-/// 21/09/2026 : `pg_trgm` installee, colonne generee `verset.texte_recherche`,
-/// index trigramme `verset_recherche_idx`), mais aucun code ne l'interroge
-/// encore. Afficher « aucun resultat » a un lecteur qui cherche un mot du Coran
-/// serait faux : il croirait que le mot n'y est pas.
+/// Coran n'est pas branchee. L'index existe pourtant en base, mais aucun code
+/// ne l'interroge encore. Afficher « aucun resultat » a un lecteur qui cherche
+/// un mot du Coran serait faux : il croirait que le mot n'y est pas.
 class FeuilleNavigationCoran extends ConsumerStatefulWidget {
   /// Cree la feuille.
   const FeuilleNavigationCoran({
@@ -86,15 +84,15 @@ class FeuilleNavigationCoran extends ConsumerStatefulWidget {
     'mushaf-aller-a-marque-pages',
   );
 
-  /// La saisie, posee dans l'en-tete fixe de la feuille (FLUIDITE-2) : elle
-  /// reste en haut quand on fait defiler les resultats ou les sourates.
+  /// La saisie, posee dans l'en-tete fixe de la feuille : elle reste en haut
+  /// quand on fait defiler les resultats ou les sourates.
   final TextEditingController saisie;
 
   /// Appele avec la page choisie.
   final void Function(int page) onAller;
 
-  /// Ouvre la feuille « A propos de cette edition » (MUSHAF-15L) : `null` hors
-  /// de la page du Mushaf de Medine, l'entree n'est alors pas rendue.
+  /// Ouvre la feuille « A propos de cette edition » : `null` hors de la page du
+  /// Mushaf de Medine, l'entree n'est alors pas rendue.
   final VoidCallback? onAPropos;
 
   /// La cle de l'entree « A propos de cette edition ».
@@ -112,20 +110,18 @@ class FeuilleNavigationCoran extends ConsumerStatefulWidget {
     return AppBottomSheet.ouvrir<void>(
       context,
       titre: t.tc.coran.navigation.titre,
-      // FLUIDITE-2 (directeur, 03/12/2026) : la feuille garde sa hauteur
-      // quand les resultats changent, et la recherche reste en haut.
+      // La feuille garde sa hauteur quand les resultats changent, et la
+      // recherche reste en haut.
       hauteurPleine: true,
       rechercheFixe: saisie,
       enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
         objets: <ChangeNotifier>[saisie],
         child: TextField(
           controller: saisie,
-          // SOMMAIRE-SOURATES : plus de clavier ouvert d'office, il cachait
-          // la table des sourates au telephone. On touche le champ pour
-          // chercher, ou une sourate pour y aller.
+          // Plus de clavier ouvert d'office, il cachait la table des sourates
+          // au telephone. On touche le champ pour chercher, ou une sourate pour
+          // y aller.
           textInputAction: TextInputAction.search,
-          // Arbitrage du pilote du 04/12/2026 (revue finale de #821, point
-          // 3c) : l'aide reste dans le champ, comme sur `main`.
           decoration: InputDecoration(
             labelText: t.tc.coran.navigation.champ,
             helperText: t.tc.coran.navigation.indice,
@@ -235,11 +231,9 @@ class _FeuilleNavigationCoranEtat
               widget.onAPropos!();
             },
           ),
-        // MUSHAF-L19 (directeur, PDF du 01/12, p. 11 : « ses fonctionnalites
-        // sont nulles ») : tant que rien n'est cherche, trois onglets, comme
-        // Quran.com et Ayah : Sourates (SOMMAIRE-SOURATES, de 1 a 114), Juz
-        // (une grille de 30), Marque-pages. La feuille entiere defile
-        // (DEFIL-FEUILLE) : aucune liste n'a de cadre.
+        // Tant que rien n'est cherche, trois onglets, comme Quran.com et Ayah :
+        // Sourates, Juz (une grille de 30), Marque-pages. La feuille entiere
+        // defile : aucune liste n'a de cadre.
         if (!_aCherche) ...<Widget>[
           const SizedBox(height: AppSpacing.lg),
           SelecteurSection<OngletAllerA>(
@@ -291,9 +285,9 @@ class _LigneResultat extends StatelessWidget {
   final ResultatRechercheCoran resultat;
   final VoidCallback onPress;
 
-  /// LANGUES-1 : « Juz 18 » et « Page 18 » viennent du corpus en francais ;
-  /// l'ecran les ecrit dans la langue choisie (le nom d'une sourate, lui, est
-  /// celui de l'edition).
+  /// « Juz 18 » et « Page 18 » viennent du corpus en francais ; l'ecran les
+  /// ecrit dans la langue choisie (le nom d'une sourate, lui, est celui de
+  /// l'edition).
   String get _libelle {
     switch (resultat.type) {
       case TypeResultatRecherche.juz:

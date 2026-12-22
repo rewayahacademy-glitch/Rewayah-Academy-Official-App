@@ -90,8 +90,8 @@ class _LigneEtat extends ConsumerState<LignePlacementDirect> {
             title: k.titre,
             description: description,
             icon: AppIcons.classes,
-            // H11-SUITE : une regle des inscriptions de toutes les familles
-            // attend le serveur, attente visible, jamais posee d'avance.
+            // Une regle des inscriptions de toutes les familles attend le
+            // serveur, attente visible, jamais posee d'avance.
             enCours: commande && _enCours,
             controle: commande
                 ? Switch.adaptive(

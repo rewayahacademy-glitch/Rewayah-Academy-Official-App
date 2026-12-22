@@ -13,11 +13,11 @@ import '../finance/format_montant.dart';
 import '../finance/montant.dart';
 import 'ligne_cle_valeur.dart';
 
-/// Une ligne de decomposition (`FinanceLineItem`) : « Tarif enfant 50 $ »,
-/// « Remise familiale, 3e membre −5 $ », « Total a financer 145 $ ».
+/// Une ligne de decomposition (`FinanceLineItem`) : « Tarif enfant 50 $ », «
+/// Remise familiale, 3e membre −5 $ », « Total a financer 145 $ ».
 ///
 /// Les lignes viennent de la source, jamais d'une maquette : une remise qui
-/// n'existe pas ne s'affiche pas (guide §5.2).
+/// n'existe pas ne s'affiche pas.
 class LigneFinance extends StatelessWidget {
   /// Cree la ligne.
   const LigneFinance({

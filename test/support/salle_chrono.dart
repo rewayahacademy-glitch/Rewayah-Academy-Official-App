@@ -1,6 +1,6 @@
-// DYNAMIQUE-CHRONO-1 : monte la vraie page `/salle` (`SallePage`, faux moteur
-// du harnais) avec un chrono, une pause programmee (chez l'enseignant), la
-// page 42 du Coran presentee, pour les tests et les captures du lot.
+// Monte la vraie page `/salle` (`SallePage`, faux moteur du harnais) avec un
+// chrono, une pause programmee (chez l'enseignant), la page 42 du Coran
+// presentee, pour les tests et les captures du lot.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -141,8 +141,8 @@ List<Override> surchargesSalleChrono(
         finPrevueUtc: t0.add(const Duration(minutes: 90)),
       ),
     ),
-    // DYNAMIQUE-CHRONO-2 : l'horloge du chrono et de la pause, le port et la
-    // pause servie, au choix du test.
+    // L'horloge du chrono et de la pause, le port et la pause servie, au choix
+    // du test.
     if (horloge != null) horlogeChronoProvider.overrideWithValue(horloge),
     if (portPause != null) portPauseSeanceProvider.overrideWithValue(portPause),
     ...autres,

@@ -20,9 +20,10 @@ import '../../fixtures/candidature/faux_candidatures_direction.dart';
 import '../../support/monter_recrutement.dart' show laisser;
 import 'hote_candidature.dart';
 
-// PIECE-SUR-LA-FICHE : captures R3 (fr et ar, 360 px). Ne tourne que sur demande :
-//   CAPTURE_R3=1 flutter test test/features/admin_candidature/piece_sur_la_fiche_captures_test.dart
-// Les polices du depot sont chargees (sinon le texte serait des carres).
+// Captures R3 (fr et ar, 360 px). Ne tourne que sur demande : CAPTURE_R3=1
+// flutter test
+// test/features/admin_candidature/piece_sur_la_fiche_captures_test.dart Les
+// polices du depot sont chargees (sinon le texte serait des carres).
 
 class _Signature implements ServiceValidation {
   @override

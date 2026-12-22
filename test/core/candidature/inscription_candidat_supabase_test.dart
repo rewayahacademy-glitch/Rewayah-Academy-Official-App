@@ -1,15 +1,13 @@
-// CAND-04 : l'adaptateur Supabase de l'inscription du candidat sur les RPC de
-// CAND-L3 (`inscription_candidat_ouverte`, `inscrire_candidat`). Ce que le test
-// prouve :
+// Ce que le test prouve :
 // - la forme envoyee : le code (nul pour le lien public), l'identite, le genre
-//   SQL, le telephone international, la langue de l'ecran, la version de
-//   confidentialite acceptee ; aucune autre cle ;
+// SQL, le telephone international, la langue de l'ecran, la version de
+// confidentialite acceptee ; aucune autre cle ;
 // - les dix issues du serveur deviennent chacune un resultat type, et
-//   `acceptee` n'en a qu'un : le port ne distingue pas un succes d'un
-//   depassement du plafond horaire (CAND-F03) ;
+// `acceptee` n'en a qu'un : le port ne distingue pas un succes d'un depassement
+// du plafond horaire ;
 // - 42501 devient `PermissionInsuffisante`, une fonction absente du serveur
-//   (lot non verse) devient `CapaciteIndisponible`, une panne reseau devient
-//   `HorsLigneCandidature` (issue non confirmee) ;
+// (lot non verse) devient `CapaciteIndisponible`, une panne reseau devient
+// `HorsLigneCandidature` (issue non confirmee) ;
 // - une reponse mal formee n'est jamais un succes (`FormatException`).
 
 import 'dart:convert';

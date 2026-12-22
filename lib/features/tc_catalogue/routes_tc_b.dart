@@ -14,15 +14,13 @@ import 'detail_ressource_page.dart';
 /// **Aucun `GoRouter` n'est construit ici.** `tool/verifier_jetons.dart` fait
 /// echouer la CI des qu'un second fichier de `lib/` en construit un : le
 /// produit n'a qu'un routeur, `lib/core/router/app_router.dart`, et il est
-/// PROTECTED. Ce fichier **rend des routes**, Agent Z les monte
-/// (decision D-04).
+/// PROTECTED. Ce fichier **rend des routes**, Agent Z les monte (decision
+/// D-04).
 ///
 /// **Une route ne suffit pas.** `redirection.dart` renvoie toute route hors du
 /// prefixe de role vers la racine du role : sans ajustement, ces deux routes
 /// seront inatteignables. Et une route sans entree de navigation n'existe pas,
-/// or `nav_shell.dart` est plafonne a quatre destinations par assertion. Les
-/// deux points sont formules dans
-/// `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_B.md`.
+/// or `nav_shell.dart` est plafonne a quatre destinations par assertion.
 abstract final class RoutesTcB {
   /// La Bibliotheque.
   static const String bibliotheque = '/tc/bibliotheque';
@@ -51,7 +49,6 @@ abstract final class RoutesTcB {
   /// L'adresse est partageable et survit a un rechargement de page sur le Web,
   /// ce qu'aucune autre forme de passage ne fait.
   ///
-  /// Ce qu'elle n'ouvre pas, et rien de plus : un NON-MEMBRE n'obtient rien.
   /// `ressources_du_groupe` (migration `0033`) refuse l'appelant qui n'est ni
   /// membre, ni tuteur du foyer, ni enseignant, ni admin du groupe demande.
   ///
@@ -82,10 +79,10 @@ abstract final class RoutesTcB {
 List<RouteBase> routesTcB() => <RouteBase>[
   GoRouteSure(
     path: RoutesTcB.bibliotheque,
-    // ESPACE-APPRENDRE (lot 5) : l'eleve n'a pas cette liste, il a celle
-    // d'Apprendre. `redirection.dart` l'y conduit quand il la demande ; ce
-    // constructeur couvre le retour depuis une fiche (le systeme depile et
-    // retombe ici sans repasser par la redirection).
+    // L'eleve n'a pas cette liste, il a celle d'Apprendre. `redirection.dart`
+    // l'y conduit quand il la demande ; ce constructeur couvre le retour depuis
+    // une fiche (le systeme depile et retombe ici sans repasser par la
+    // redirection).
     builder: (BuildContext context, GoRouterState state) =>
         _ListeOuApprendre(groupeId: _groupeDe(state)),
     routes: <RouteBase>[

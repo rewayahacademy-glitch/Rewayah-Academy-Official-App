@@ -1,8 +1,6 @@
-// Admission, lot B (directeur, 29/10/2026) : une eleve adulte inscrite « pour
-// moi » arrivait sur l'accueil du tuteur et a du ajouter un profil eleve pour
-// etre placee dans une classe. Le titulaire « Je m'inscris pour moi », eleve
-// autonome, atterrit desormais sur l'accueil de l'eleve adulte ; le parent qui
-// suit aussi des cours garde l'accueil du tuteur.
+// Le titulaire « Je m'inscris pour moi », eleve autonome, atterrit desormais
+// sur l'accueil de l'eleve adulte ; le parent qui suit aussi des cours garde
+// l'accueil du tuteur.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -72,9 +70,9 @@ void main() {
       }
     });
 
-    // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : le retour volontaire depuis
-    // l'espace de l'eleve porte `retour` ; la redirection ne le renvoie pas a
-    // l'espace qu'il quitte (boucle /tuteur <-> /eleve/adulte).
+    // Le retour volontaire depuis l'espace de l'eleve porte `retour` ; la
+    // redirection ne le renvoie pas a l'espace qu'il quitte (boucle /tuteur <->
+    // /eleve/adulte).
     test('« pour moi » : un retour volontaire vers l accueil du tuteur n est '
         'pas un atterrissage', () {
       final Uri adresse = Uri.parse(Routes.familleDepuisEspaceEleve);

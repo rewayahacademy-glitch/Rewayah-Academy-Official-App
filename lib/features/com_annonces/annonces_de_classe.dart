@@ -96,8 +96,8 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
   /// Le retour local d'une lecture non confirmee ; `null` : rien a dire.
   String? _retour;
 
-  /// FLUIDITE-2 : les annonces marquees lues d'avance, par identifiant, tant
-  /// que le serveur n'a pas confirme (`lib/core/fluidite/action_anticipee.dart`).
+  /// Les annonces marquees lues d'avance, par identifiant, tant que le serveur
+  /// n'a pas confirme (`lib/core/fluidite/action_anticipee.dart`).
   final Map<String, ActionAnticipee> _lectures = <String, ActionAnticipee>{};
 
   @override
@@ -128,13 +128,12 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
     );
   }
 
-  /// FLUIDITE-2 (DECISION-FLUIDITE §1, action instantanee) : l'annonce se
-  /// montre lue tout de suite, puis `com_annonce_marquer_lue` part par l'outil
-  /// commun. Le RPC est idempotent cote serveur (`ON CONFLICT DO NOTHING`) :
-  /// la cle de l'outil ne part pas au serveur. Un echec remet l'annonce « a
-  /// lire » et le dit (`lectureNonConfirmee`) ; sans source
-  /// (`CapaciteIndisponible`), elle revient sans rien dire, comme avant. Le
-  /// bouton « Marquer comme lue », revenu, est le nouvel essai.
+  /// L'annonce se montre lue tout de suite, puis `com_annonce_marquer_lue` part
+  /// par l'outil commun. Le RPC est idempotent cote serveur
+  /// (`ON CONFLICT DO NOTHING`) : la cle de l'outil ne part pas au serveur. Un
+  /// echec remet l'annonce « a lire » et le dit (`lectureNonConfirmee`) ; sans
+  /// source (`CapaciteIndisponible`), elle revient sans rien dire, comme avant.
+  /// Le bouton « Marquer comme lue », revenu, est le nouvel essai.
   Future<void> _marquerLue(AnnonceClasse annonce) async {
     if (annonce.lue) return;
     if (_lectures[annonce.id]?.etat == EtatAnticipe.enCours) return;
@@ -213,8 +212,6 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AsyncValue<AnnoncesDeLaClasse> valeur = ref.watch(
       annoncesDeClasseProvider(widget.classeId),

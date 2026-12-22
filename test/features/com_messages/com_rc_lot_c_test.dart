@@ -1,14 +1,10 @@
-// COM-RC, lot C (revue COM-R) : contre-preuves cote Messages et socle.
-//
-// - R-07 : une seule lecture de fil (adaptateur du socle, mode lecture seule
-//   de `FilDiscussion`) et une seule recherche (`ChampRecherche`,
-//   `SurfaceRecherche` du core) ;
-// - R-23 : `VueEtatCommunication.depuisErreur`, une vue « choisir »
-//   partagee qui defile, un seul provider des capacites de moderation ;
-// - R-10 : liste d'au moins 320 a 1440, ecart de 24 entre colonnes, retrait
-//   de 16 apres le filet, portes par `EspaceTravailAdaptatif`.
-//
-// Chaque test echouait avant le lot C.
+// - R-07 : une seule lecture de fil (adaptateur du socle, mode lecture seule de
+// `FilDiscussion`) et une seule recherche (`ChampRecherche`, `SurfaceRecherche`
+// du core) ;
+// - R-23 : `VueEtatCommunication.depuisErreur`, une vue « choisir » partagee
+// qui defile, un seul provider des capacites de moderation ;
+// - R-10 : liste d'au moins 320 a 1440, ecart de 24 entre colonnes, retrait de
+// 16 apres le filet, portes par `EspaceTravailAdaptatif`.
 
 import 'dart:io';
 

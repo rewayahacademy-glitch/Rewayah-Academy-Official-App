@@ -229,9 +229,6 @@ class BandeauAvisEphemere extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String? avis = ref.watch(avisEphemereProvider);
-    // FINITIONS-COQUILLE FIN-01 (directeur, 12/12/2026) : a la coupure du
-    // reseau, un avis bref (celui des mises a jour et des messages), au lieu
-    // d'un bandeau qui poussait le contenu ; au retour, l'avis part.
     ref.listen<AsyncValue<bool>>(horsLigneProvider, (
       AsyncValue<bool>? avant,
       AsyncValue<bool> apres,

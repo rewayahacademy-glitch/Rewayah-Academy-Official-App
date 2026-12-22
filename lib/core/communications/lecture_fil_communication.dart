@@ -1,5 +1,4 @@
-// La lecture d'un fil des communications (revue COM-R, R-07 : une fonction,
-// un endroit).
+// La lecture d'un fil des communications.
 //
 // Un seul adaptateur de `MessageCommunication` (le modele du socle) vers
 // `MessageFil` (la bulle de `FilDiscussion`) : texte, ligne des pieces,
@@ -51,10 +50,9 @@ String texteDuMessage(
   ].join('\n');
 }
 
-/// La date et l'heure d'un message, a l'heure du profil ([chezMoi],
-/// HEURES-PROFIL H1). Le jour reste
-/// avec son mois : jamais « Dimanche 4 / octobre, 09:54 » dans une bulle a
-/// 320 px en texte x2 (COM-RC tour 7, lot L).
+/// La date et l'heure d'un message, a l'heure du profil. Le jour reste avec son
+/// mois : jamais « Dimanche 4 / octobre, 09:54 » dans une bulle a 320 px en
+/// texte x2.
 String horodatageMessage(DateTime instant) {
   final DateTime local = chezMoi(instant);
   return t.com.socle.composants.lecture.horodatage(
@@ -78,8 +76,8 @@ MessageFil messageFilDe(
   // d'envoi), et si le serveur a rendu cette cle.
   idLocal: idLocal,
   cleEnvoiConnue: m.cleIdempotence != null,
-  // PX-BULLE-2 : le compte officiel (Praxis) porte son nom « #Ra_Praxis » meme
-  // dans une bulle « de soi » cote administration, jamais « Vous ».
+  // Le compte officiel (Praxis) porte son nom « #Ra_Praxis » meme dans une
+  // bulle « de soi » cote administration, jamais « Vous ».
   auteur: m.deSoi && m.auteur.compteOfficiel != codeComptePraxis
       ? t.com.socle.composants.composer.auteurSoi
       : m.auteur.nomMarque,
@@ -92,15 +90,15 @@ MessageFil messageFilDe(
   coeurs: m.coeurs,
   aimeParMoi: m.aimeParMoi,
   deSoi: m.deSoi,
-  // PX-BULLE (directeur, 17/11/2026) : chaque bulle de Praxis porte son avatar
-  // et son nom « #Ra_Praxis », meme dans une conversation a deux. Seul le code
-  // serveur `praxis` (jamais un nom, jamais un autre compte officiel) ; aucune
-  // bulle humaine n'est touchee.
+  // PX-BULLE : chaque bulle de Praxis porte son avatar et son nom « #Ra_Praxis
+  // », meme dans une conversation a deux. Seul le code serveur `praxis` (jamais
+  // un nom, jamais un autre compte officiel) ; aucune bulle humaine n'est
+  // touchee.
   avatarAuteur: m.auteur.compteOfficiel == codeComptePraxis
       ? const ImagePraxis(diametre: AppAvatar.petit)
       : null,
-  // MESSAGERIE-LU : avec [suiviLecture], un message de soi dit s'il est lu
-  // par l'autre partie (lu au plus tard a [luParAutresLe]).
+  // Avec [suiviLecture], un message de soi dit s'il est lu par l'autre partie
+  // (lu au plus tard a [luParAutresLe]).
   remise: !suiviLecture || !m.deSoi
       ? null
       : luParAutresLe != null && !m.envoyeLe.isAfter(luParAutresLe)

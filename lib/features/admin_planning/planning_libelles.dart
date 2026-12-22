@@ -1,6 +1,5 @@
-/// DASH-ADM-PLANNING : la mise en mots du planning de la direction et des
-/// incidents. Fonctions pures : l'ecran ne decide rien, il dit ce que le port
-/// rend.
+/// La mise en mots du planning de la direction et des incidents. Fonctions
+/// pures : l'ecran ne decide rien, il dit ce que le port rend.
 library;
 
 import '../../core/admin/port_planning_direction.dart';
@@ -13,8 +12,7 @@ import '../admin_regroupements/regroupements_libelles.dart'
     show libelleHeureMinute;
 import '../suivi_foyer/filtres_historique.dart' show dateLongueHistorique;
 
-/// « 18 h » ou « 18 h 30 » : l'heure d'un instant, a l'heure du profil
-/// ([chezMoi], HEURES-PROFIL H2, 12/11/2026).
+/// « 18 h » ou « 18 h 30 » : l'heure d'un instant, a l'heure du profil.
 String libelleHeure(DateTime instant) {
   final DateTime l = chezMoi(instant);
   return libelleHeureMinute(l.hour, l.minute);
@@ -45,7 +43,7 @@ String? libelleRemplacementSeance(
   null => null,
   RemplacementSeanceDirection(etat: EtatRemplacementSeance.absenceDeclaree) =>
     t.admin.planning.remplacement.absenceSansRemplacant,
-  // H18-BIS : la phrase ecrite sur la seance par le serveur.
+  // La phrase ecrite sur la seance par le serveur.
   RemplacementSeanceDirection(
     etat: EtatRemplacementSeance.sansEleveAccesSuspendu,
   ) =>
@@ -93,8 +91,6 @@ Map<DateTime, List<SeancePlanning>> parJour(List<SeancePlanning> seances) {
   final Map<DateTime, List<SeancePlanning>> jours =
       <DateTime, List<SeancePlanning>>{};
   for (final SeancePlanning s in triees) {
-    // HEURES-PROFIL H3 (12/11/2026) : le jour du fuseau du PROFIL, pas celui
-    // de l'appareil (une seance a 23:30 UTC est deja le lendemain a +05:30).
     final DateTime l = chezMoi(s.debut);
     final DateTime jour = DateTime(l.year, l.month, l.day);
     (jours[jour] ??= <SeancePlanning>[]).add(s);

@@ -1,7 +1,7 @@
-// Les annonces faites au lecteur d'ecran (BOUTONS-GRISES-1) : un bouton
-// presse trop tot dit ce qui manque, et le lecteur d'ecran doit l'entendre.
-// `SemanticsService.sendAnnouncement` passe par le canal d'accessibilite ;
-// ce harnais l'ecoute et rend les messages, dans l'ordre.
+// Les annonces faites au lecteur d'ecran : un bouton presse trop tot dit ce qui
+// manque, et le lecteur d'ecran doit l'entendre.
+// `SemanticsService.sendAnnouncement` passe par le canal d'accessibilite ; ce
+// harnais l'ecoute et rend les messages, dans l'ordre.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

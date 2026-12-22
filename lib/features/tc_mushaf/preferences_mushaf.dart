@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/preferences/preferences_locales.dart';
 import '../../core/session/session_controleur.dart';
 
-/// L'affichage de la page du mushaf choisi par la personne (MUSHAF-L20) :
-/// une page par ecran, ou deux pages en vis-a-vis la ou elles tiennent.
+/// L'affichage de la page du mushaf choisi par la personne : une page par
+/// ecran, ou deux pages en vis-a-vis la ou elles tiennent.
 ///
 /// `null` (rien de choisi) : deux pages la ou elles tiennent, une ailleurs,
 /// comme avant ce lot.
@@ -27,8 +27,8 @@ enum AffichagePagesMushaf {
   }
 }
 
-/// Un marque-page pose a la main (MUSHAF-L19) : une page, et le verset quand
-/// il a ete pose depuis le menu d'un verset.
+/// Un marque-page pose a la main : une page, et le verset quand il a ete pose
+/// depuis le menu d'un verset.
 @immutable
 class MarquePageMushaf {
   /// Cree un marque-page.
@@ -241,8 +241,8 @@ preferencesMushafProvider =
       PreferencesMushaf
     >(ControleurPreferencesMushaf.new);
 
-/// Le verset dont le menu est ouvert (MUSHAF-L19), au format `sourate:rang` :
-/// il se surligne le temps du menu. `null` hors menu.
+/// Le verset dont le menu est ouvert, au format `sourate:rang` : il se surligne
+/// le temps du menu. `null` hors menu.
 class ControleurVersetChoisi extends Notifier<String?> {
   @override
   String? build() => null;

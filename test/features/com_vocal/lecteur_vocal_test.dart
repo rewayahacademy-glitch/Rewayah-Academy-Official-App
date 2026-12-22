@@ -1,8 +1,7 @@
-// COM-VOC-1 : le lecteur d'un vocal (spec section 11.2, etats 14 a 17 ;
-// section 24). Chaque etat se dit en mots, la position s'ecrit en toutes
-// lettres, l'action change de sens sans jamais se griser ; la lecture n'est
-// ouverte qu'au toucher ; port neutre : une phrase, aucun bouton ; echec :
-// « Reessayer ».
+// Le lecteur d'un vocal (spec section 11.2, etats 14 a 17 ; section 24). Chaque
+// etat se dit en mots, la position s'ecrit en toutes lettres, l'action change
+// de sens sans jamais se griser ; la lecture n'est ouverte qu'au toucher ; port
+// neutre : une phrase, aucun bouton ; echec : « Reessayer ».
 
 import 'dart:async';
 

@@ -1,9 +1,8 @@
-// CPT-PAY-2 : la confirmation d'un payout (`PayoutConfirmationSheet`).
-// Montant exact meme masque (R-FIN-04), preflight obligatoire, seuls les
-// prets partent et les exclus sont dits (R-FIN-22, 23), paiement sensible :
-// « Demander validation » (R-FIN-14), auto-payout sans « Payer » (R-FIN-15),
-// idempotence (double appui, reponse perdue), recalcul pendant la
-// confirmation (R-FIN-18, DR-13), jamais « Reussi » sur simple appui (§5.3).
+// La confirmation d'un payout (`PayoutConfirmationSheet`). Montant exact meme
+// masque, preflight obligatoire, seuls les prets partent et les exclus sont
+// dits, paiement sensible : « Demander validation », auto-payout sans « Payer
+// », idempotence (double appui, reponse perdue), recalcul pendant la
+// confirmation, jamais « Reussi » sur simple appui.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -51,8 +50,8 @@ class PayoutReponsePerdue extends PayoutDemo {
 }
 
 void main() {
-  // Le registre unique des validations de la demonstration (CPT-VAL-1)
-  // repart de l'etat de depart a chaque test.
+  // Le registre unique des validations de la demonstration repart de l'etat de
+  // depart a chaque test.
   setUp(RegistreValidationsDemo.instance.reinitialiser);
 
   final p = t.comptable.paiements;
@@ -329,8 +328,8 @@ void main() {
           findsNothing,
         );
         await appuyer(tester, find.byKey(PayoutConfirmationSheet.cleConfirmer));
-        // Un des prets est recalcule a la source pendant la confirmation :
-        // tout le lot est refuse, rien ne part (DR-13).
+        // Un des prets est recalcule a la source pendant la confirmation : tout
+        // le lot est refuse, rien ne part.
         expect(find.text(c.recalculeTitre), findsOneWidget);
         expect(etat.envoisAcceptes, 0);
         await appuyer(tester, find.byKey(PayoutConfirmationSheet.cleRelancer));

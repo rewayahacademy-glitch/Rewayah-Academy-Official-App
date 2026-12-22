@@ -1,16 +1,14 @@
-// Les elements enregistres, vus depuis Le Studio (`SavedForLater`, spec
-// section 8.3 ; arborescence section 15, « Le Studio > Elements
-// enregistres » ; contrat COM-BR-12).
+// Les elements enregistres, vus depuis Le Studio.
 //
-// Une liste de REFERENCES : chaque ligne nomme l'objet et sa nature, et
-// l'ouvre a sa place d'origine (le canal, l'element) ; rien n'est copie ici.
-// Un objet sans destination est nomme sans chevron ni geste (rien n'est
-// grise). On retire un element la ou il vit (« Retirer » dans le panneau du
-// canal), pour ne pas offrir deux endroits a la meme action.
+// Une liste de REFERENCES : chaque ligne nomme l'objet et sa nature, et l'ouvre
+// a sa place d'origine (le canal, l'element) ; rien n'est copie ici. Un objet
+// sans destination est nomme sans chevron ni geste (rien n'est grise). On
+// retire un element la ou il vit (« Retirer » dans le panneau du canal), pour
+// ne pas offrir deux endroits a la meme action.
 //
 // Tant qu'aucun contrat n'existe, le port de production rend
-// `CapaciteIndisponible('COM-BR-12')` : l'ecran le dit, sans « Reessayer »
-// ni liste vide inventee.
+// `CapaciteIndisponible` : l'ecran le dit, sans « Reessayer » ni liste vide
+// inventee.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,8 +47,6 @@ String libelleTypeEnregistre(TypeObjetLie type) {
 AppIcon _icone(TypeObjetLie type) => switch (type) {
   TypeObjetLie.canal => AppIcons.discussion,
   TypeObjetLie.message => AppIcons.envoyerMessage,
-  // D-FUS-9 : un element sans icone propre porte le signet des
-  // « Enregistres ».
   _ => AppIcons.signet,
 };
 

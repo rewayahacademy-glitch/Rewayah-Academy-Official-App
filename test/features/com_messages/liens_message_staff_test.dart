@@ -1,7 +1,7 @@
-// #Ra_staff (directeur, 14/11/2026) : seuls les messages de l'equipe donnent
-// des liens a ouvrir ; https seulement, jamais javascript:, data:, http ni
-// une adresse avec identifiants ; la ponctuation de la phrase n'en fait pas
-// partie ; le lien s'ouvre dans un nouvel onglet par l'ouvreur unique.
+// #Ra_staff : seuls les messages de l'equipe donnent des liens a ouvrir ; https
+// seulement, jamais javascript:, data:, http ni une adresse avec identifiants ;
+// la ponctuation de la phrase n'en fait pas partie ; le lien s'ouvre dans un
+// nouvel onglet par l'ouvreur unique.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

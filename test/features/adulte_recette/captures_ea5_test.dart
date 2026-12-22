@@ -1,12 +1,12 @@
-// EA-5 : les captures de « Ma famille » du titulaire adulte. Jamais sans
-// `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md). Fichier propre a l'agent :
-// ne pas confondre avec `captures_ea_test.dart` (poste B).
+// Les captures de « Ma famille » du titulaire adulte. Jamais sans
+// `CAPTURE_DIR`. Fichier propre a l'agent : ne pas confondre avec
+// `captures_ea_test.dart` (poste B).
 //
 // Chaque capture passe par la VRAIE route /demo/adulte (`adresseDemoAdulte`)
 // sous un GoRouter, comme `captures_ea4_test.dart` : 390x844, 768x1024 et
-// 1440x900, clair et sombre, plus le texte a 200 % en 390, et les variantes
-// de la place adulte (titulaire femme, adulte seul, delai) et « Paiements du
-// foyer ».
+// 1440x900, clair et sombre, plus le texte a 200 % en 390, et les variantes de
+// la place adulte (titulaire femme, adulte seul, delai) et « Paiements du foyer
+// ».
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -181,8 +181,8 @@ void main() {
       }
     }
 
-    // Les chemins de Ma famille (revue d'EA-5) : les vraies pages du tuteur
-    // dans sa coquille, et la place adulte provisoire.
+    // Les chemins de Ma famille : les vraies pages du tuteur dans sa coquille,
+    // et la place adulte provisoire.
     for (final (String nom, String adresse) in <(String, String)>[
       ('ajouter_profil', adresseDemoAdulte(EcranDemoAdulte.ajouterProfil)),
       ('fiche_enfant', adresseDemoAdulte(EcranDemoAdulte.ficheEleve)),

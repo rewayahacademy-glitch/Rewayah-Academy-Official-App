@@ -1,7 +1,6 @@
-// Lot RESEAU-PREUVE (directeur, 11/11/2026) : l'envoi borne du releve de
-// qualite de connexion. L'appareil n'envoie que SA ligne, seulement quand
-// l'etat change, jamais plus d'une fois toutes les 10 secondes, et il se tait
-// quand le serveur refuse.
+// L'envoi borne du releve de qualite de connexion. L'appareil n'envoie que SA
+// ligne, seulement quand l'etat change, jamais plus d'une fois toutes les 10
+// secondes, et il se tait quand le serveur refuse.
 
 // fake_async est la dependance de flutter_test qui porte son horloge simulee.
 // ignore: depend_on_referenced_packages

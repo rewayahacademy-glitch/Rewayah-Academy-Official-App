@@ -1,7 +1,7 @@
-// BE-2b : le port de l'ecran « Equipe ». Absent avant le branchement serveur :
-// sans port, chaque lecture est une capacite indisponible. Le serveur decide de
-// tout (direction active, double verification, portee de genre, journal) ; le
-// port ne fait que transmettre et traduire ses refus.
+// Absent avant le branchement serveur : sans port, chaque lecture est une
+// capacite indisponible. Le serveur decide de tout (direction active, double
+// verification, portee de genre, journal) ; le port ne fait que transmettre et
+// traduire ses refus.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,8 +60,8 @@ abstract interface class PortEquipe {
   /// Les attributions, de la plus recente a la plus ancienne.
   Future<List<Attribution>> attributions();
 
-  /// Les attributions actives d'une personne (EQUIPE-UNE-ENTREE : sa page
-  /// collaborateur), de la plus recente a la plus ancienne.
+  /// Les attributions actives d'une personne, de la plus recente a la plus
+  /// ancienne.
   Future<List<Attribution>> attributionsDe(String profil);
 
   /// Les codes des gestes que le serveur admet dans une mission.

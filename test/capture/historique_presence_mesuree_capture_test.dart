@@ -1,13 +1,11 @@
-// Captures du point 3 du pilote et de la decision du directeur (07/11/2026) :
-// la presence est automatique. Une seance terminee dit la presence MESUREE
-// (Presence, Presence partielle et ses minutes, Retard et ses minutes,
-// Absence), sans « non confirmee », et plus jamais « En cours de
-// verification » pour toujours. Liste des seances et detail de la seance
-// coupee (presence partielle, 23 min sur 60), a 390x844 @3 et 1440x900 @1,
-// en francais et en arabe.
+// Une seance terminee dit la presence MESUREE (Presence, Presence partielle et
+// ses minutes, Retard et ses minutes, Absence), sans « non confirmee », et plus
+// jamais « En cours de verification » pour toujours. Liste des seances et
+// detail de la seance coupee (presence partielle, 23 min sur 60), a 390x844 @3
+// et 1440x900 @1, en francais et en arabe.
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Mode d'emploi : `test/capture/LISEZ-MOI.md`. Donnees : fixtures isolees.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees :
+// fixtures isolees.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

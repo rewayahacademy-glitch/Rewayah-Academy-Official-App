@@ -8,9 +8,8 @@ import '../icons/app_icons.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 
-/// La periode financee d'un profil (`FinancedPeriodBadge`, guide Finance V4
-/// §5.2 ; FI-3b) : « Financé jusqu'au 31 octobre 2026 », ou « Aucune periode
-/// financee » (essai, aucun paiement).
+/// La periode financee d'un profil : « Financé jusqu'au 31 octobre 2026 », ou «
+/// Aucune periode financee » (essai, aucun paiement).
 ///
 /// Une icone et une phrase, sans fond : la date porte l'information, pas une
 /// teinte. L'etat (financé, a regulariser...) se dit a cote, par

@@ -1,4 +1,3 @@
-// CL-4.2 : le modele d'etats de l'emplacement d'entree unique (R4 a R6).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -60,8 +59,8 @@ void main() {
           final EmplacementEntree e = a(m, role: role);
           expect(e.etat, EtatEntree.fenetreOuverte);
           expect(e.forme, FormeEntree.bouton);
-          // C1-FENETRE (arbitrage du pilote, 03/12/2026) : de T-20 a T-5, le
-          // bouton dit ce qu'il fait ; a T-5, il redevient « Rejoindre ».
+          // De T-20 a T-5, le bouton dit ce qu'il fait ; a T-5, il redevient «
+          // Rejoindre ».
           expect(e.libelle, 'Essayer la caméra et le micro');
           expect(
             e.libelleLecteur,
@@ -74,8 +73,7 @@ void main() {
           );
           expect(t4.libelle, 'Rejoindre');
           expect(t4.libelleLecteur, 'Rejoindre la séance de Classe An-Nour');
-          // C1-FENETRE : a T-8, l'essai de la camera et du micro ; la salle
-          // ouvre a T-5.
+          // A T-8, l'essai de la camera et du micro ; la salle ouvre a T-5.
           expect(
             e.detail,
             'Vous pouvez essayer votre caméra et votre micro. La salle ouvre '
@@ -86,8 +84,8 @@ void main() {
             'La salle est ouverte. La séance commence dans 4\u00A0min.',
           );
         }
-        // SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6) : la salle de
-        // l'enseignant s'ouvre avec l'avant-salle, jamais « Essayer ».
+        // La salle de l'enseignant s'ouvre avec l'avant-salle, jamais « Essayer
+        // ».
         final EmplacementEntree ens = a(m, role: RoleEntree.enseignant);
         expect(ens.libelle, 'Rejoindre la salle');
         expect(ens.essaiSeulement, isFalse);
@@ -165,7 +163,7 @@ void main() {
     test('en direct puis temps prevu ecoule, jamais negatif (R6)', () {
       final EmplacementEntree direct = a(t0.add(const Duration(minutes: 10)));
       expect(direct.etat, EtatEntree.enDirect);
-      // FN-027 : le temps restant jusqu'a la fin prevue, a la minute.
+      // Le temps restant jusqu'a la fin prevue, a la minute.
       final int reste = fin.difference(t0).inMinutes - 10;
       expect(
         direct.detail,
@@ -356,8 +354,7 @@ void main() {
     expect(DonneesClasseDemo.enseignant.photoUrlOuCle, isNull);
   });
 
-  // Directeur, 30/10/2026 : « Dans 116 h 52 » sur la fiche de classe de
-  // l'enseignant. Au-dela du jour, le formateur unique parle en jours.
+  // Au-dela du jour, le formateur unique parle en jours.
   test('enseignant, a plus de 48 h : en jours, jamais en heures', () {
     const Duration reste = Duration(hours: 116, minutes: 52);
     final EmplacementEntree e = a(

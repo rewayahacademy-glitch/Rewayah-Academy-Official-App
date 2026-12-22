@@ -22,8 +22,7 @@ import 'pressable.dart';
 /// **Le code ne quitte jamais l'appareil.** Ce composant ne transmet aucune
 /// valeur : il appelle [onCodeComplet] avec le code saisi, et c'est a la
 /// verification **locale** de le comparer a l'empreinte conservee dans le
-/// stockage securise. Aucun chemin de ce widget n'envoie le code au reseau
-/// (ADR-005, authentification enfant).
+/// stockage securise. Aucun chemin de ce widget n'envoie le code au reseau.
 class PinPad extends StatefulWidget {
   /// Cree un pave numerique.
   const PinPad({
@@ -61,10 +60,9 @@ class _PinPadState extends State<PinPad> {
     if (_saisie.length >= widget.longueur) {
       return;
     }
-    // Le passage d'un cran, l'un des trois seuls usages haptiques du produit
-    // (`docs/archive/2026-09-pre-remise-a-plat/design/04-systeme-mouvement.md` section 6). Il double la pastille
-    // qui se remplit : un enfant qui ne regarde pas l'ecran sait qu'un chiffre
-    // est entre.
+    // Le passage d'un cran, l'un des trois seuls usages haptiques du produit.
+    // Il double la pastille qui se remplit : un enfant qui ne regarde pas
+    // l'ecran sait qu'un chiffre est entre.
     unawaited(HapticFeedback.selectionClick());
     setState(() => _saisie += '$chiffre');
     if (_saisie.length == widget.longueur) {
@@ -102,10 +100,10 @@ class _PinPadState extends State<PinPad> {
     return table[touche];
   }
 
-  /// Clavier physique (lot L1) : un appui de touche saisit un chiffre, comme un
-  /// toucher ; la repetition d'une touche maintenue ne saisit rien de plus.
-  /// Le focus reste sur le pave : aucun champ texte, donc aucun clavier a
-  /// l'ecran sur telephone, et aucun collage possible.
+  /// Clavier physique : un appui de touche saisit un chiffre, comme un toucher
+  /// ; la repetition d'une touche maintenue ne saisit rien de plus. Le focus
+  /// reste sur le pave : aucun champ texte, donc aucun clavier a l'ecran sur
+  /// telephone, et aucun collage possible.
   KeyEventResult _surTouche(FocusNode noeud, KeyEvent evenement) {
     if (evenement is! KeyDownEvent) {
       return KeyEventResult.ignored;
@@ -284,9 +282,8 @@ class _Touche extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     // Registre doux, et non l'aplat violet d'origine : dix touches pleines
     // faisaient dix zones saturees sur un meme ecran, la ou la regle n'en
-    // autorise qu'une (`docs/archive/2026-09-pre-remise-a-plat/design/01-systeme-visuel.md` section 3). Le
-    // contour fort porte la lisibilite du bouton, la teinte porte son
-    // appartenance a l'accent.
+    // autorise qu'une. Le contour fort porte la lisibilite du bouton, la teinte
+    // porte son appartenance a l'accent.
     final AppColorPair paire = palette.washAccent;
 
     return Pressable.selon(
@@ -294,9 +291,8 @@ class _Touche extends StatelessWidget {
       libelleSemantique: '$chiffre',
       respecterCibleTactile: false,
       arrondiFocus: AppRadius.arrondiFull,
-      // Le chiffre se lit une fois, par le libelle de la touche (UX-027,
-      // WCAG 2.2 AA 4.1.2) : le dessin est exclu de la semantique, sinon la
-      // touche etait lue « 2, 2 ».
+      // Le chiffre se lit une fois, par le libelle de la touche : le dessin est
+      // exclu de la semantique, sinon la touche etait lue « 2, 2 ».
       constructeur: (BuildContext contexte, EtatPression etat) =>
           ExcludeSemantics(
             child: Container(
@@ -309,13 +305,14 @@ class _Touche extends StatelessWidget {
                     ? palette.borderStrong.asBorderSide(width: 2)
                     : palette.borderResting.asBorderSide(width: 2),
               ),
-              // Le style chiffre, et non `headlineMedium` : ce role est un titre en
-              // DM Sans, police sans chiffres tabulaires. Un chiffre de touche se
-              // lit en Plus Jakarta Sans, comme tous les codes du produit.
+              // Le style chiffre, et non `headlineMedium` : ce role est un
+              // titre en DM Sans, police sans chiffres tabulaires. Un chiffre
+              // de touche se lit en Plus Jakarta Sans, comme tous les codes du
+              // produit.
               //
               // La touche a une taille fixe : a 200 % de texte, le chiffre
-              // debordait sur l'anneau (capture 0b du 24/09/2026). Il remplit
-              // desormais la touche au plus, sans jamais etre coupe.
+              // debordait sur l'anneau. Il remplit desormais la touche au plus,
+              // sans jamais etre coupe.
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 child: FittedBox(

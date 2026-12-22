@@ -1,18 +1,16 @@
 import '../theme/app_typography.dart' show AppFontFamily;
 import 'ressource_livre.dart';
 
-/// Le catalogue des ressources lourdes des livres (lot LIVRES-1, directeur,
-/// 30/11/2026). Une ligne par fichier : son identite, son empreinte sha256
-/// (sa version) et sa taille, relues sur le fichier du depot par
-/// `test/core/livres/catalogue_livres_test.dart`. Un fichier change sans que
-/// sa ligne change : le test echoue.
+/// Le catalogue des ressources lourdes des livres. Une ligne par fichier : son
+/// identite, son empreinte sha256 (sa version) et sa taille, relues sur le
+/// fichier du depot par `test/core/livres/catalogue_livres_test.dart`. Un
+/// fichier change sans que sa ligne change : le test echoue.
 ///
 /// Les deux polices du Coran. Tant que `pubspec.yaml` les declare dans sa
-/// section `fonts`, le moteur web les telecharge avant la premiere image et
-/// ce catalogue ne charge rien (`PolicesLivres`). Une fois deplacees dans la
-/// section `assets` (diff de `docs/current/LIVRES-MOTEUR.md`), le moteur des
-/// livres les charge a la demande, les garde sur l'appareil et les precharge
-/// au bon moment.
+/// section `fonts`, le moteur web les telecharge avant la premiere image et ce
+/// catalogue ne charge rien (`PolicesLivres`). Une fois deplacees dans la
+/// section `assets`, le moteur des livres les charge a la demande, les garde
+/// sur l'appareil et les precharge au bon moment.
 const RessourceLivre policeCoranHafs = RessourceLivre(
   id: 'police/UthmanicHafs',
   nature: NatureRessource.police,

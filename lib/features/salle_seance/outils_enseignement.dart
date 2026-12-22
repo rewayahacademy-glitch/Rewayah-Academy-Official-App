@@ -29,14 +29,11 @@ import 'actions_seance.dart';
 
 /// La disposition des tuiles.
 enum FormeOutils {
-  /// Desktop CLV-06 (au-dessus du support) et telephone (entre support et
-  /// dock, tuiles reparties sur la largeur).
   rangee,
 
   /// Web etroit : colonne a droite du support.
   colonne,
 
-  /// Desktop CLV-07/08 : carte « Outils d'enseignement » (T5, T6).
   carte,
 }
 
@@ -69,7 +66,6 @@ AppIcon iconeOutilEnseignement(OutilEnseignement outil) => switch (outil) {
   OutilEnseignement.masquer => AppIcons.oeil,
 };
 
-/// TB-7b : l'outil de l'etat des outils que retient chaque tuile.
 OutilDock outilDock(OutilEnseignement outil) => switch (outil) {
   OutilEnseignement.pointeur => OutilDock.pointeur,
   OutilEnseignement.ecrire => OutilDock.stylet,
@@ -78,8 +74,8 @@ OutilDock outilDock(OutilEnseignement outil) => switch (outil) {
 };
 
 /// La salle a-t-elle un depot d'annotations ? Ni quand le provider leve, ni
-/// quand il rend le depot indisponible du defaut de production (SALLE-ROBUSTE) :
-/// aucun serveur, rien ne serait conserve (TB-BR).
+/// quand il rend le depot indisponible du defaut de production : aucun serveur,
+/// rien ne serait conserve (TB-BR).
 bool depotAnnotationsDisponible(WidgetRef ref) {
   try {
     return ref.read(portAnnotationsProvider) is! PortIndisponible;
@@ -99,19 +95,15 @@ class OutilsEnseignement extends ConsumerWidget {
     super.key,
   });
 
-  /// TB-10 (plan V2 §19.3 point 4) : les outils proposes ; l'eleve autorise
-  /// n'a que « Ecrire ».
+  /// Les outils proposes ; l'eleve autorise n'a que « Ecrire ».
   final List<OutilEnseignement> outils;
 
   final ValueChanged<OutilEnseignement>? onOutil;
   final FormeOutils forme;
 
-  /// TB-7b : « Ecrire » n'est rendu que si la surface montree prend des
-  /// notes (page fixe ou tableau libre, `VueSeance.voitEcriture`).
   final bool avecEcrire;
 
-  /// Carte seulement : ce qui suit les outils dans la meme carte (CLV-08 :
-  /// Eleves et Supports en liste).
+  /// Carte seulement : ce qui suit les outils dans la meme carte.
   final Widget? pied;
 
   @override
@@ -170,8 +162,8 @@ class OutilsEnseignement extends ConsumerWidget {
           );
         },
       ),
-      // Desktop avec panneau ouvert (CLV-07/08, Q2) : carte titree, quatre
-      // tuiles de meme largeur sur une rangee.
+      // Desktop avec panneau ouvert : carte titree, quatre tuiles de meme
+      // largeur sur une rangee.
       FormeOutils.carte => DecoratedBox(
         decoration: AppPalette.of(context).surfaceRaised.decoration(
           borderRadius: AppRadius.arrondiLg,
@@ -265,9 +257,9 @@ class _Tuile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // L'icone, le mot et la surface sont peints par le composant du core
-    // (K-54) ; texte agrandi (DESIGN-GOV, 200 %) : l'icone seule, le libelle en
-    // infobulle et pour le lecteur d'ecran, plutot qu'un mot tronque.
+    // L'icone, le mot et la surface sont peints par le composant du core (K-54)
+    // ; texte agrandi : l'icone seule, le libelle en infobulle et pour le
+    // lecteur d'ecran, plutot qu'un mot tronque.
     final bool agrandi = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     // Verification TB-10 : une tuile seule sur sa rangee (« Ecrire » de
     // l'eleve) a la place de son mot, meme agrandi : elle le garde.

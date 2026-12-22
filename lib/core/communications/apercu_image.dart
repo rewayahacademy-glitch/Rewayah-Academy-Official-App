@@ -1,7 +1,7 @@
-// IMAGES-MESSAGERIE : l'apercu en grand d'une image de message (plan du
-// directeur du 16/11/2026) : plein ecran sur fond sombre, zoom a deux doigts
-// et double toucher qui zoome (`InteractiveViewer`), glisser vers le bas ou
-// croix pour fermer, le texte du message en bas, « Enregistrer l'image ».
+// L'apercu en grand d'une image de message : plein ecran sur fond sombre, zoom
+// a deux doigts et double toucher qui zoome (`InteractiveViewer`), glisser vers
+// le bas ou croix pour fermer, le texte du message en bas, « Enregistrer
+// l'image ».
 //
 // L'adresse de l'image COMPLETE n'est demandee qu'a l'ouverture (jamais
 // prechargee) ; la miniature, deja a l'ecran, remplit la place en attendant.
@@ -95,8 +95,8 @@ class ApercuImage extends ConsumerStatefulWidget {
 
 class _ApercuImageState extends ConsumerState<ApercuImage> {
   final TransformationController _transformation = TransformationController();
-  // C3 (revue du 04/12) : la demande de l'adresse est bornee ; une adresse
-  // absente ou en echec n'est plus une attente sans fin.
+  // La demande de l'adresse est bornee ; une adresse absente ou en echec n'est
+  // plus une attente sans fin.
   late final Future<AdresseImage?> _complete = widget.adresseComplete().timeout(
     AppDelais.requeteMax,
   );
@@ -128,11 +128,10 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
     );
   }
 
-  /// C3 (revue finale du 04/12, point 5) : l'adresse complete n'est pas
-  /// venue alors que la miniature est peinte : les octets de l'image
-  /// complete sont demandes au serveur ; s'ils ne viennent pas non plus, la
-  /// miniature reste a l'ecran. (Sans miniature, la bulle passe elle-meme au
-  /// secours.)
+  /// L'adresse complete n'est pas venue alors que la miniature est peinte : les
+  /// octets de l'image complete sont demandes au serveur ; s'ils ne viennent
+  /// pas non plus, la miniature reste a l'ecran. (Sans miniature, la bulle
+  /// passe elle-meme au secours.)
   void _secoursSurMiniature() {
     final Future<AdresseImage?> Function()? secours = widget.secoursComplet;
     if (widget.miniature == null || secours == null) return;
@@ -163,11 +162,10 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
     }
   }
 
-  /// C3 (revue finale du 04/12, point 7) : une phrase vraie par cause. Les
-  /// octets d'abord (adresse, puis serveur) : une lecture en echec dit le
-  /// serveur (plafond, stockage, delai), jamais l'appareil ; une image que le
-  /// serveur n'a plus le dit ; seul un refus de l'appareil ou du navigateur
-  /// garde « votre appareil ».
+  /// Une phrase vraie par cause. Les octets d'abord (adresse, puis serveur) :
+  /// une lecture en echec dit le serveur (plafond, stockage, delai), jamais
+  /// l'appareil ; une image que le serveur n'a plus le dit ; seul un refus de
+  /// l'appareil ou du navigateur garde « votre appareil ».
   Future<void> _enregistrer() async {
     setState(() => _etat = null);
     final images = t.com.messages.images;
@@ -199,10 +197,9 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
     }
   }
 
-  /// Relecture adverse du 04/12, point 4 : la phrase d'une lecture en echec,
-  /// une par cause (K-59). Hors ligne ou reseau : l'appareil ; delai depasse :
-  /// le delai ; plafond ou refus du stockage : le serveur. Jamais « ce n'est
-  /// pas votre appareil » quand le reseau manque.
+  /// Hors ligne ou reseau : l'appareil ; delai depasse : le delai ; plafond ou
+  /// refus du stockage : le serveur. Jamais « ce n'est pas votre appareil »
+  /// quand le reseau manque.
   String _phraseLecture(Object e) {
     final images = t.com.messages.images;
     final AsyncValue<bool> reseau = ref.read(horsLigneProvider);
@@ -253,8 +250,6 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
 
   @override
   Widget build(BuildContext context) {
-    // Relecture adverse du 04/12, point 4 : l'etat du reseau est suivi, pour
-    // dire « hors ligne » a « Enregistrer » plutot qu'une panne du serveur.
     ref.watch(horsLigneProvider);
     final AppPalette palette = AppPalette.of(context);
     final AdresseImage? source = _adresse ?? widget.miniature;

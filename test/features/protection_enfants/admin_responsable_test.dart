@@ -1,7 +1,7 @@
-// PE (18/10/2026) : Configuration > Protection des enfants.
+// PE : Configuration > Protection des enfants.
 //
-// Ce que le test prouve : les deux reglages vides disent « Non renseigne » ;
-// la saisie du courriel est verifiee avant l'envoi ; un nom valide part vers la
+// Ce que le test prouve : les deux reglages vides disent « Non renseigne » ; la
+// saisie du courriel est verifiee avant l'envoi ; un nom valide part vers la
 // bonne cle de `app_config` ; une panne de lecture se dit avec « Reessayer ».
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

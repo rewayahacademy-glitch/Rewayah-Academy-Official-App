@@ -1,6 +1,6 @@
-// La langue de communication en memoire : la demonstration et les tests
-// (COURRIELS-2). Meme contrat que le serveur : un code inconnu est refuse, la
-// langue reglee se relit, `null` veut dire francais.
+// La langue de communication en memoire : la demonstration et les tests. Meme
+// contrat que le serveur : un code inconnu est refuse, la langue reglee se
+// relit, `null` veut dire francais.
 //
 // Jamais branche en production : `lib/main.dart` y met
 // `LanguesCommunicationSupabase`.

@@ -1,9 +1,6 @@
-// Les formes de donnees des autres competences d'un candidat (`CAND-07`,
-// « Vos autres talents », `CAND-BR-19`,
-// `docs/current/CANDIDATURES/CONTRAT_PORTS_CANDIDATURES.md`, sections 3 bis et
-// 3 ter) : miroir Dart de ce que rendent `lire_autres_competences()`,
-// `lire_catalogue_competences()` et, pour la direction, la cle
-// `autresCompetences` de `lire_candidature()`.
+// Les formes de donnees des autres competences d'un candidat : miroir Dart de
+// ce que rendent `lire_autres_competences()`, `lire_catalogue_competences()`
+// et, pour la direction, la cle `autresCompetences` de `lire_candidature()`.
 //
 // **Rien n'est calcule ici.** Les familles, les competences du catalogue, les
 // niveaux, les disponibilites et la borne du texte viennent du serveur ; la

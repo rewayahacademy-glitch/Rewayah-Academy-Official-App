@@ -1,7 +1,7 @@
-// SOMMAIRE-SOURATES (directeur, 11/11/2026) : la meme table des sourates dans
-// les deux lecteurs. Le lecteur de l'eleve : la feuille « Aller a », ouverte
-// par le bouton du lecteur. La salle : la bibliotheque de l'enseignant
-// (« Choisir une sourate »). Deux gestes : ouvrir, toucher la sourate.
+// La meme table des sourates dans les deux lecteurs. Le lecteur de l'eleve : la
+// feuille « Aller a », ouverte par le bouton du lecteur. La salle : la
+// bibliotheque de l'enseignant (« Choisir une sourate »). Deux gestes : ouvrir,
+// toucher la sourate.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

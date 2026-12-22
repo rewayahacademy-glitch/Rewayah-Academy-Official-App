@@ -1,19 +1,15 @@
-// La demonstration de la voie COM-VOC (Message vocal) :
-// `/demo/communications?voie=vocal&role=...`.
-//
 // **Jamais en production** : la route n'existe que sous
 // `environnementAutoriseDemo` (`routesDemoCommunications`). Les doubles de ce
-// fichier (faux enregistreur, lecture simulee) ne sont branches qu'ici, dans
-// un `ProviderScope` propre a la page : l'application garde ses ports neutres
+// fichier (faux enregistreur, lecture simulee) ne sont branches qu'ici, dans un
+// `ProviderScope` propre a la page : l'application garde ses ports neutres
 // (`EnregistreurVocalIndisponible`, `LectureVocaleIndisponible`), et aucun
 // micro reel n'est ouvert (K-19 : ni `record` ni `permission_handler`).
 //
 // La page montre le composer dans l'emplacement vocal du composer des
-// communications (`FilDiscussion.emplacementVocal`, pose par COM-F), un vocal
-// recu (fixture section 26 : « 1 vocal ») et les vocaux envoyes. Cinq
-// situations se choisissent avec `SelecteurSection` : micro autorise, a
-// demander, refuse, envoi non confirme (le premier envoi echoue, le second
-// passe), micro indisponible (le port neutre de production).
+// communications, un vocal recu (fixture section 26 : « 1 vocal ») et les
+// vocaux envoyes. Cinq situations se choisissent avec `SelecteurSection` :
+// micro autorise, a demander, refuse, envoi non confirme (le premier envoi
+// echoue, le second passe), micro indisponible (le port neutre de production).
 
 import 'dart:async';
 
@@ -50,7 +46,7 @@ const Duration _intervalleLecture = Duration(seconds: 1);
 /// Le delai d'un envoi de demonstration, pour voir « Envoi en cours ».
 const Duration _delaiEnvoi = Duration(seconds: 1);
 
-/// La duree du vocal recu de demonstration (0:28, maquette COM-W01).
+/// La duree du vocal recu de demonstration.
 const Duration dureeVocalRecuDemo = Duration(seconds: 28);
 
 /// La hauteur de la conversation de demonstration, a texte normal : le fil
@@ -258,12 +254,11 @@ class EnvoiVocalDemonstration implements PortEnvoiVocal {
   }
 }
 
-/// Les doubles du vocal pour une autre demonstration (Messages, Studio,
-/// COM-FUS) : faux enregistreur autorise, lecture simulee, envoi accuse.
-/// Hors production seulement : ces surcharges ne sont posees que par les
-/// pages de `/demo/communications`, sous `environnementAutoriseDemo`. La
-/// capacite `envoyerVocal` s'ouvre a part, avec les autres capacites de la
-/// demonstration.
+/// Les doubles du vocal pour une autre demonstration : faux enregistreur
+/// autorise, lecture simulee, envoi accuse. Hors production seulement : ces
+/// surcharges ne sont posees que par les pages de `/demo/communications`, sous
+/// `environnementAutoriseDemo`. La capacite `envoyerVocal` s'ouvre a part, avec
+/// les autres capacites de la demonstration.
 List<Override> surchargesVocalDemo({HorlogeVocale horloge = DateTime.now}) =>
     <Override>[
       portEnregistreurVocalProvider.overrideWithValue(
@@ -315,7 +310,6 @@ final PieceJointe vocalRecuDemo = PieceJointe(
   peutOuvrir: true,
 );
 
-/// La demonstration de la voie COM-VOC.
 class ComVocalDemo extends ConsumerStatefulWidget {
   /// Cree la demonstration de la voie.
   const ComVocalDemo({super.key, this.role});
@@ -389,7 +383,6 @@ class _ComVocalDemoState extends ConsumerState<ComVocalDemo> {
         portLectureVocaleProvider.overrideWithValue(_lectures),
       ],
       child: PageShell(
-        // D-FUS-3 : le corps pose le bandeau des Communications.
         bandeauHorsLigne: const SizedBox.shrink(),
         titre: t.com.vocal.titre,
         sousTitre: t.com.socle.navigation.demo.detail,

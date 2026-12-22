@@ -1,4 +1,4 @@
-// BE-LISTE-2 : les files de la liste des candidatures.
+// Les files de la liste des candidatures.
 //
 // Les deux cartes « Qui attend quoi » et « A traiter » deviennent une seule
 // rangee de puces : chaque file porte son nombre, une puce touchee choisit la
@@ -30,7 +30,7 @@ String? depuisQuand(DateTime? plusAncien, DateTime maintenant) {
   if (plusAncien == null) return null;
   final Duration d = maintenant.difference(plusAncien);
   final a = t.admin.candidatures.attentes;
-  // DUREE-INSECABLE : le nombre et son unite ne se separent jamais.
+  // Le nombre et son unite ne se separent jamais.
   if (d.inDays >= 1) {
     return LibellesGroupe.insecable(a.depuisJours(n: d.inDays));
   }
@@ -139,9 +139,9 @@ List<FileCandidatures> filesDe({
 
   final int creneaux = attentes?.creneauxOuverts ?? 0;
   final List<FileCandidatures?> files = <FileCandidatures?>[
-    // NOUVEAU-LISTE : les candidatures « nouvelles » (moins de 7 jours, dossier
-    // jamais ouvert), comptees par le serveur (`compteurNouveaux`) : en cours,
-    // pause comprise, comme le filtre `nouveau` que la file pose.
+    // Les candidatures « nouvelles » (moins de 7 jours, dossier jamais ouvert),
+    // comptees par le serveur (`compteurNouveaux`) : en cours, pause comprise,
+    // comme le filtre `nouveau` que la file pose.
     if (compteurNouveaux > 0)
       FileCandidatures(
         cle: 'nouveaux',
@@ -166,8 +166,8 @@ List<FileCandidatures> filesDe({
           depuisQuand(attentes.pieceAValider.plusAncien, maintenant),
           a.pieceAide,
         ]),
-        // La cle serveur `pieceEnAttente` (PR 505) compte exactement ce que
-        // la puce annonce : en cours, hors pause.
+        // La cle serveur `pieceEnAttente` compte exactement ce que la puce
+        // annonce : en cours, hors pause.
         appliquer: (FiltreCandidatures f) => f.avec(
           pieceEnAttente: () => true,
           etat: () => null,

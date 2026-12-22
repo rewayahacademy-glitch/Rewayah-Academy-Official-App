@@ -8,15 +8,15 @@ import 'port_regroupements_admin.dart';
 /// Adaptateur Supabase des regroupements C-11 bis/F74.
 ///
 /// Les clés, le public de genre, le niveau et l'éligibilité sont fournis ou
-/// validés par PostgreSQL. Le paramètre `genre` historique du port est ignoré
-/// à l'appel RPC : le client ne peut donc pas choisir le genre de la classe.
+/// validés par PostgreSQL. Le paramètre `genre` historique du port est ignoré à
+/// l'appel RPC : le client ne peut donc pas choisir le genre de la classe.
 ///
-/// C11BIS-AFFECTATION (21/10/2026) : la capacité de confirmer l'enseignant
-/// vient toujours du serveur, y compris juste après une création (la classe
-/// créée est relue). Un refus de la fonction à la confirmation (P0001, 42501,
-/// [estRefusAffectation]) est levé en [AffectationRefusee], avec un motif
-/// fermé ; une réponse perdue, une passerelle en échec, un délai ou un
-/// interblocage restent l'exception d'origine.
+/// C11BIS-AFFECTATION : la capacité de confirmer l'enseignant vient toujours du
+/// serveur, y compris juste après une création (la classe créée est relue). Un
+/// refus de la fonction à la confirmation (P0001, 42501, [estRefusAffectation])
+/// est levé en [AffectationRefusee], avec un motif fermé ; une réponse perdue,
+/// une passerelle en échec, un délai ou un interblocage restent l'exception
+/// d'origine.
 class RegroupementsC11bisSupabase implements PortRegroupementsAdmin {
   const RegroupementsC11bisSupabase(this._client);
 

@@ -1,7 +1,4 @@
-// Plan de la salle du 26/10/2026 (§3) : « Retablir » refait la derniere
-// operation annulee, par la meme voie que Annuler (le depot, puis la
-// classe) ; la pile se vide a tout nouveau trait. La couleur franche
-// voyage dans le message du trait, a cote de l'intention.
+// La couleur franche voyage dans le message du trait, a cote de l'intention.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';

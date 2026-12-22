@@ -15,9 +15,6 @@ import 'etat_file_dossiers.dart';
 import 'file_dossiers.dart';
 import 'revue_dossier.dart';
 
-/// Le detail d'un dossier selectionne (`ADM-02B`, AD-6), lu par le port
-/// (`dossierPourRevueProvider`) : en production l'adaptateur d'AD-5 le
-/// reconstruit depuis le cache deja charge, sans appel serveur de plus.
 class DetailDossier extends ConsumerWidget {
   /// Cree le detail du dossier [id].
   const DetailDossier({
@@ -103,11 +100,10 @@ class DetailDossier extends ConsumerWidget {
                   onDecision: (String message) => onDecision(id, message),
                   onActualiser: () => actualiserDossiers(ref),
                 ),
-                // COM-MSG-2 : ecrire a la personne du dossier (« Ecrire a la
-                // famille » quand le serveur la designe ainsi ; spec section
-                // 3.2, Administration / Tuteur ou Enseignant). Rien n'est
-                // rendu tant que les Messages n'ont pas de contrat
-                // (COM-BR-01).
+                // Ecrire a la personne du dossier (« Ecrire a la famille »
+                // quand le serveur la designe ainsi ; spec section 3.2,
+                // Administration / Tuteur ou Enseignant). Rien n'est rendu tant
+                // que les Messages n'ont pas de contrat.
                 EntreeMessagesContexte(
                   type: TypeObjetLie.dossier,
                   objetId: id,

@@ -1,11 +1,11 @@
-// Lot CORAN-ELEVE (cahier de la salle, §8, directeur) : « "Reprendre la
-// lecture" s'affiche en haut (surtout chez l'eleve), ne disparait jamais et
-// est laid. Il devrait s'effacer seul apres quelques secondes. »
+// « "Reprendre la lecture" s'affiche en haut (surtout chez l'eleve), ne
+// disparait jamais et est laid. Il devrait s'effacer seul apres quelques
+// secondes. »
 //
-// Le lecteur de l'eleve (`/eleve/coran`, `MushafPage`) : la bande de reprise
-// se pose par-dessus le haut de la page (elle ne la pousse plus), s'efface
-// seule apres `AppMouvement.ilePassage`, et le signet de l'en-tete la rappelle
-// d'un appui.
+// Le lecteur de l'eleve (`/eleve/coran`, `MushafPage`) : la bande de reprise se
+// pose par-dessus le haut de la page (elle ne la pousse plus), s'efface seule
+// apres `AppMouvement.ilePassage`, et le signet de l'en-tete la rappelle d'un
+// appui.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -66,8 +66,6 @@ void main() {
       expect(bande, findsOneWidget);
       expect(signet, findsNothing);
 
-      // Directeur, 11/11/2026 : une petite languette d'une ligne, « Revenir
-      // page N », jamais un panneau en travers de l'ecran.
       final Finder languette = find.byKey(MushafPage.languettePersonnelleKey);
       expect(languette, findsOneWidget);
       final Size cadre = tester.getSize(bande);

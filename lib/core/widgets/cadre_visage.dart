@@ -1,11 +1,10 @@
-// SCENE-CLASSE (directeur, 11/11/2026) : LE cadre d'une personne dans la
-// salle (MODES-AFFICHAGE §2, regle 2) : la grille, et demain le ruban, la
-// vignette, la capsule et les cartes du panneau. Meme forme, memes coins,
-// meme etiquette du nom, meme signe du micro, meme anneau de parole, meme
-// repli quand la camera est eteinte. Seule la taille change.
+// LE cadre d'une personne dans la salle : la grille, et demain le ruban, la
+// vignette, la capsule et les cartes du panneau. Meme forme, memes coins, meme
+// etiquette du nom, meme signe du micro, meme anneau de parole, meme repli
+// quand la camera est eteinte. Seule la taille change.
 //
-// Le composant ne connait ni LiveKit ni Riverpod : il recoit un widget
-// d'image deja monte (ou `null`), et ce qu'il doit dire.
+// Le composant ne connait ni LiveKit ni Riverpod : il recoit un widget d'image
+// deja monte (ou `null`), et ce qu'il doit dire.
 
 import 'package:flutter/material.dart';
 
@@ -24,30 +23,30 @@ import 'halo_lumiere.dart';
 import 'marque_staff.dart';
 import 'status_pill.dart';
 
-/// Le cadre d'une personne : son image, recadree au centre (jamais etiree),
-/// ou sa photo et son initiale quand la camera est eteinte.
+/// Le cadre d'une personne : son image, recadree au centre (jamais etiree), ou
+/// sa photo et son initiale quand la camera est eteinte.
 ///
-/// - **Forme** : celle que l'appelant lui donne (la grille la calcule, entre
-///   le carre et 4/3) ; l'image **couvre** le cadre, centree.
+/// - **Forme** : celle que l'appelant lui donne (la grille la calcule, entre le
+/// carre et 4/3) ; l'image **couvre** le cadre, centree.
 /// - **Nom** : en bas au debut, sur une petite pastille sombre translucide
-///   (lisible sur n'importe quelle image), jamais coupe dans un mot.
+/// (lisible sur n'importe quelle image), jamais coupe dans un mot.
 /// - **Micro ferme** : une icone, et le mot lu (jamais la couleur seule).
-/// - **Fond** : un ecran sombre ([AppPalette.surfaceVisage]), qui se
-///   detache du fond de la page dans les deux themes (VISAGES, 12/11/2026).
-/// - **Sans image** : la photo de la personne quand le serveur la rend,
-///   sinon un cercle de sa couleur et ses initiales, au centre exact du
-///   cadre a toutes les tailles.
-/// - **Parole** (VISAGES, point 9) : la lumiere du bouton Compte, DANS le
-///   cadre ([HaloLumiere.voix]), en vagues tant que la personne parle ; elle
-///   apparait et s'efface en fondu, sans rien deplacer ; rien quand elle se
-///   tait. Mouvement ou effets reduits : une bordure `borderStrong` fixe. Le
-///   lecteur d'ecran le dit aussi (« parle »).
+/// - **Fond** : un ecran sombre ([AppPalette.surfaceVisage]), qui se detache du
+/// fond de la page dans les deux themes.
+/// - **Sans image** : la photo de la personne quand le serveur la rend, sinon
+/// un cercle de sa couleur et ses initiales, au centre exact du cadre a toutes
+/// les tailles.
+/// - **Parole** (VISAGES, point 9) : la lumiere du bouton Compte, DANS le cadre
+/// ([HaloLumiere.voix]), en vagues tant que la personne parle ; elle apparait
+/// et s'efface en fondu, sans rien deplacer ; rien quand elle se tait.
+/// Mouvement ou effets reduits : une bordure `borderStrong` fixe. Le lecteur
+/// d'ecran le dit aussi (« parle »).
 /// - **Recite** : la marque « Recite » et un contour franc.
 /// - **Gestes** : un emplacement au milieu du bord de fin ([menu]).
-/// - **Petites tailles** (de 64 a 480 de cote) : sous [seuilNom], le nom
-///   part (il reste lu et en infobulle), le signe du micro reste ; sous
-///   [seuilMarque], la marque « Recite » part (le contour reste, et le mot
-///   est lu) ; sous [seuilMenu], l'emplacement des gestes part.
+/// - **Petites tailles** (de 64 a 480 de cote) : sous [seuilNom], le nom part
+/// (il reste lu et en infobulle), le signe du micro reste ; sous [seuilMarque],
+/// la marque « Recite » part (le contour reste, et le mot est lu) ; sous
+/// [seuilMenu], l'emplacement des gestes part.
 class CadreVisage extends StatelessWidget {
   /// Cree le cadre.
   const CadreVisage({
@@ -66,25 +65,24 @@ class CadreVisage extends StatelessWidget {
     this.staff = false,
   });
 
-  /// RA-STAFF (directeur, 14/11/2026) : la personne est de la direction ;
-  /// camera eteinte, le cadre montre l'icone de l'academie
-  /// ([MarqueStaff.avatar]), jamais sa photo ni son initiale. Son nom est
-  /// deja « #Ra_staff » (la salle le donne).
+  /// RA-STAFF : la personne est de la direction ; camera eteinte, le cadre
+  /// montre l'icone de l'academie ([MarqueStaff.avatar]), jamais sa photo ni
+  /// son initiale. Son nom est deja « #Ra_staff » (la salle le donne).
   final bool staff;
 
-  /// RUBAN-TELEPHONE (11/11/2026) : un signe pose DANS le cadre, en haut a
-  /// la fin (les barres du reseau de la capsule de l'enseignant), ou `null`.
-  /// Le cadre ne le lit pas : l'appelant le rend lisible lui-meme.
+  /// Un signe pose DANS le cadre, en haut a la fin (les barres du reseau de la
+  /// capsule de l'enseignant), ou `null`. Le cadre ne le lit pas : l'appelant
+  /// le rend lisible lui-meme.
   final Widget? coin;
 
-  /// RUBAN-TELEPHONE : ce que le lecteur d'ecran dit a la place du nom
-  /// (« Video de Khadija » dans la vignette), ou `null` : le nom.
+  /// Ce que le lecteur d'ecran dit a la place du nom (« Video de Khadija » dans
+  /// la vignette), ou `null` : le nom.
   final String? libelleNom;
 
-  /// RUBAN-TELEPHONE : vrai quand le cadre est pose seul sur une page ou un
-  /// fond de la meme teinte que lui (la vignette sur le Coran) : un filet le
-  /// detache, pour que son bord se voie (WCAG 1.4.11). La grille, sur sa
-  /// propre scene, n'en a pas besoin.
+  /// Vrai quand le cadre est pose seul sur une page ou un fond de la meme
+  /// teinte que lui (la vignette sur le Coran) : un filet le detache, pour que
+  /// son bord se voie (WCAG 1.4.11). La grille, sur sa propre scene, n'en a pas
+  /// besoin.
   final bool detache;
 
   /// La cle du signe pose dans le coin (tests).
@@ -100,8 +98,8 @@ class CadreVisage extends StatelessWidget {
   /// encore recue.
   final Widget? image;
 
-  /// L'id de la personne : sa photo quand la camera est eteinte (PHOTOS-A),
-  /// et le suffixe des cles de test (`recite-<id>`, `gestes-<id>`).
+  /// L'id de la personne : sa photo quand la camera est eteinte, et le suffixe
+  /// des cles de test (`recite-<id>`, `gestes-<id>`).
   final String? personneId;
 
   /// Vrai : le micro est ferme.

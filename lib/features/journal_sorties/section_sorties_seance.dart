@@ -7,10 +7,10 @@ import '../../core/journal_sorties/port_journal_sorties.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 
-/// HORS-SALLE-2 : « Sorties de l'application » dans le detail d'une seance
-/// vu par le parent, sous le temps de presence : le nombre, la duree totale,
-/// puis chaque sortie « De 20:12 a 20:13 », avec la mention quand elle a mene
-/// a la sortie de la salle.
+/// « Sorties de l'application » dans le detail d'une seance vu par le parent,
+/// sous le temps de presence : le nombre, la duree totale, puis chaque sortie «
+/// De 20:12 a 20:13 », avec la mention quand elle a mene a la sortie de la
+/// salle.
 ///
 /// **Rien, pas meme un titre**, tant que la lecture n'a rien rendu de lisible
 /// pour cet eleve (aucun accord, journal eteint, serveur ancien, lecture en

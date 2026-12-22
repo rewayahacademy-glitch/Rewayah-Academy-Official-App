@@ -1,9 +1,10 @@
-/// L2-05 : la feuille « Retirer cette offre » (motif obligatoire).
+/// La feuille « Retirer cette offre » (motif obligatoire).
 ///
 /// Le serveur refuse un retrait sans motif (`retirer_offre_horaire`) : la
 /// feuille le dit avant l'envoi, sans griser le bouton. Les demandes deja
-/// posees sur l'offre ne sont pas effacees (la phrase le dit) : l'administration
-/// doit les traiter. Echec honnete (K-59) : « non confirme », la saisie reste.
+/// posees sur l'offre ne sont pas effacees (la phrase le dit) :
+/// l'administration doit les traiter. Echec honnete (K-59) : « non confirme »,
+/// la saisie reste.
 library;
 
 import 'dart:async';

@@ -31,7 +31,7 @@ class AlertesSecondAdulte extends ConsumerWidget {
   final void Function(String chemin) aller;
 
   /// Faux sur l'accueil du tuteur : la demande de reprise se lit au Foyer
-  /// seulement (decision du pilote du 03/11/2026, Q3).
+  /// seulement.
   final bool avecReprise;
 
   /// La carte de l'invitation recue.
@@ -85,13 +85,13 @@ class AlertesSecondAdulte extends ConsumerWidget {
 }
 
 /// Dans le Foyer (N2, FA1 et FA3) : « Inviter un second adulte » pour le
-/// titulaire, « Demander la reprise du foyer » pour le second adulte, selon
-/// la capacite rendue par `mon_role_foyer()`, jamais selon un role devine.
-/// Sans lecture : aucune ligne.
+/// titulaire, « Demander la reprise du foyer » pour le second adulte, selon la
+/// capacite rendue par `mon_role_foyer()`, jamais selon un role devine. Sans
+/// lecture : aucune ligne.
 ///
-/// L2-L3 (11/12/2026) : la ligne n'est plus un groupe a part (« Forfait
-/// famille ») ; elle entre dans le groupe « Actions utiles » du Foyer. Memes
-/// gestes, memes cles, posees sur la ligne ([LigneRubrique.cle]).
+/// La ligne n'est plus un groupe a part (« Forfait famille ») ; elle entre dans
+/// le groupe « Actions utiles » du Foyer. Memes gestes, memes cles, posees sur
+/// la ligne ([LigneRubrique.cle]).
 abstract final class LignesSecondAdulte {
   /// La ligne « Inviter … ».
   static const Key inviterKey = Key('foyer.n2.inviter');
@@ -109,9 +109,9 @@ abstract final class LignesSecondAdulte {
     void Function(String chemin) aller,
   ) {
     final RoleFoyerLu? lu = ref.watch(roleFoyerProvider).value;
-    // INVITATION-SECOND-ADULTE (07/11/2026) : une invitation en attente
-    // remplace « Inviter … » (une seule par foyer) et ouvre son detail, ou se
-    // renvoie et s'annule. Sans lecture, la ligne « Inviter … » reste.
+    // Une invitation en attente remplace « Inviter … » (une seule par foyer) et
+    // ouvre son detail, ou se renvoie et s'annule. Sans lecture, la ligne «
+    // Inviter … » reste.
     final InvitationEnAttente? enAttente = lu?.role == RoleFoyer.titulaire
         ? ref.watch(invitationEnvoyeeProvider).value
         : null;

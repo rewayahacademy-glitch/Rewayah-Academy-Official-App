@@ -18,20 +18,20 @@ import 'etat_file_dossiers.dart';
 import 'revue_dossier.dart';
 
 /// Relit la file, le service existant (cache de production partage) et le
-/// detail lu par le port (AD-6).
+/// detail lu par le port.
 void actualiserDossiers(WidgetRef ref) {
-  // H10-BIS : la liste (`dossiers_a_valider`) et la revue d'une piece
+  // La liste (`dossiers_a_valider`) et la revue d'une piece
   // (`dossiers_en_attente`) se relisent ensemble.
   ref.invalidate(dossiersAValiderProvider);
   ref.invalidate(dossiersEnAttenteProvider);
   ref.invalidate(dossierPourRevueProvider);
-  // AD-11 : le compteur de l'Accueil (ADM-01) suit la file apres decision.
+  // Le compteur de l'Accueil suit la file apres decision.
   ref.invalidate(indicateursProvider);
   ref.read(fileDossiersProvider.notifier).actualiser();
 }
 
-/// Les etats d'erreur propres a la file (§9.7, §26 ter), avant le cas par
-/// defaut de [BlocAsynchrone].
+/// Les etats d'erreur propres a la file, avant le cas par defaut de
+/// [BlocAsynchrone].
 Widget? etatErreurDossiers(
   BuildContext context,
   WidgetRef ref,
@@ -64,7 +64,7 @@ Widget? etatErreurDossiers(
   if (ref.read(horsLigneProvider).value ?? false) {
     return EtatSysteme(
       nature: NatureEtat.horsLigne,
-      // Le « wifi barre » est celui du bandeau (EA-HL-DOUBLE-1).
+      // Le « wifi barre » est celui du bandeau.
       icone: AppIcons.attente,
       titre: t.dossiers.file.horsLigne,
       phrase: '',

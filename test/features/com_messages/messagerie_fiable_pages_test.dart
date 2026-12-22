@@ -1,8 +1,6 @@
-// PE-D1 MESSAGERIE-FIABLE : le chargement par pages d'un long fil, au
-// telephone (fil plein ecran, liste inversee) et sur ordinateur (fil a cote de
-// la liste, liste dans le sens de lecture). Une page qui arrive au-dessus ne
-// deplace pas le message lu ; la rangee « Chargement des messages precedents »
-// se voit pendant la lecture ; un echec se dit, avec « Reessayer ».
+// Une page qui arrive au-dessus ne deplace pas le message lu ; la rangee «
+// Chargement des messages precedents » se voit pendant la lecture ; un echec se
+// dit, avec « Reessayer ».
 
 import 'dart:async';
 

@@ -1,11 +1,10 @@
-/// FICHE-ELEVE-DIRECTION (directeur, 22/11/2026) : la fiche complete d'un
-/// eleve, lue par la direction d'un seul appel, `fiche_eleve_direction`
-/// (migration 20261201010000).
+/// La fiche complete d'un eleve, lue par la direction d'un seul appel,
+/// `fiche_eleve_direction` (migration 20261201010000).
 ///
 /// Le serveur decide de tout : la garde (direction active), le masquage
 /// d'identite, l'etape et le rythme de la progression, l'etat de presence.
-/// **Rien n'est calcule ici, rien n'est invente** : une donnee absente cache
-/// sa ligne, un eleve inconnu rend `null` (page « introuvable »).
+/// **Rien n'est calcule ici, rien n'est invente** : une donnee absente cache sa
+/// ligne, un eleve inconnu rend `null` (page « introuvable »).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -82,8 +81,8 @@ class CreneauFiche {
   /// L'heure pleine, dans le fuseau de la classe.
   final int heure;
 
-  /// La minute de l'heure : 0, 15, 30 ou 45 (HORAIRES-MINUTES-FIN : une classe a
-  /// 18:30). 0 pour une heure pleine et pour une reponse qui ne la rend pas.
+  /// La minute de l'heure : 0, 15, 30 ou 45. 0 pour une heure pleine et pour
+  /// une reponse qui ne la rend pas.
   final int minute;
 
   /// La duree, quand le serveur la dit.
@@ -288,8 +287,8 @@ class AdmissionFiche {
       source == null;
 }
 
-/// L'etat de paiement d'un eleve, tel que le serveur le deduit (PAIEMENT-UNIFIE
-/// P4/P5) : quatre mots, jamais calcules ici.
+/// L'etat de paiement d'un eleve, tel que le serveur le deduit : quatre mots,
+/// jamais calcules ici.
 enum EtatPaiementEleve {
   /// Une facture attend, ou rien n'a encore ete paye.
   aPayer,
@@ -672,7 +671,7 @@ String? _texte(Object? v) {
   return s.isEmpty ? null : s;
 }
 
-/// Ce que rend « Demander maintenant » (PAIEMENT-UNIFIE P5).
+/// Ce que rend « Demander maintenant ».
 enum ResultatDemandePaiement {
   /// La facture du mois est emise et la famille prevenue.
   demandee,

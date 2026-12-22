@@ -15,22 +15,22 @@ import '../../core/widgets/carte_groupee.dart' show FiletCarte;
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../journee/journee_page.dart' show dateLisible;
 
-/// H26 (18/12/2026) : les seances annulees de la Classe [groupeId] qui
-/// viennent avant sa prochaine seance vivante, chacune avec sa raison.
+/// Les seances annulees de la Classe [groupeId] qui viennent avant sa prochaine
+/// seance vivante, chacune avec sa raison.
 ///
 /// Pourquoi ce bloc : la carte de la prochaine seance (`CarteSession`) lit
 /// l'horloge de la Classe (`horloge_classe`), qui ne rend que les seances
-/// vivantes et saute un creneau deja occupe par une seance, meme annulee.
-/// Cette carte ne montre donc jamais une seance annulee (`seanceAnnuleeProvider`
+/// vivantes et saute un creneau deja occupe par une seance, meme annulee. Cette
+/// carte ne montre donc jamais une seance annulee (`seanceAnnuleeProvider`
 /// reste a `false`) : l'enseignant voyait la seance d'apres sans savoir que
 /// celle-ci tombait. Les seances de l'enseignant (`mes_seances_enseignant_v`)
-/// portent le statut et le motif ecrits par le serveur (ELV-2-BIS) : on les
-/// lit, on n'invente rien.
+/// portent le statut et le motif ecrits par le serveur : on les lit, on
+/// n'invente rien.
 ///
-/// Retenues : les seances annulees de la Classe pas encore finies, plus tot
-/// que la prochaine seance vivante ; sans seance vivante a venir (Classe
-/// fermee), la plus proche seulement. Rien a dire : rien de rendu, ni
-/// l'ecart [ecartApres].
+/// Retenues : les seances annulees de la Classe pas encore finies, plus tot que
+/// la prochaine seance vivante ; sans seance vivante a venir (Classe fermee),
+/// la plus proche seulement. Rien a dire : rien de rendu, ni l'ecart
+/// [ecartApres].
 class SeancesAnnuleesClasse extends ConsumerWidget {
   /// Cree le bloc.
   const SeancesAnnuleesClasse({
@@ -58,7 +58,6 @@ class SeancesAnnuleesClasse extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H1 : les heures suivent le fuseau du profil.
     ref.watch(monHorlogeProvider);
     final List<SeanceEnseignant> annulees = seancesAnnuleesAvantProchaine(
       ref.watch(seancesEnseignantProvider).value,

@@ -1,7 +1,4 @@
-// Ce que les ecrans de la voie CPT-ENC partagent (W05, detail, rapprochement)
-// : la lecture d'une valeur du port avec les cinq etats, la ligne « libelle
-// · montant masquable », la carte de section. Aucun fichier partage n'est
-// modifie (`20_comptable/02_DECOUPAGE.md`, liste C) : ces habits vivent ici.
+// Aucun fichier partage n'est modifie : ces habits vivent ici.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,8 +31,7 @@ bool composeEnPanneau(BuildContext context) =>
     AppGabarit.de(context) == Gabarit.desktop && !texteAgrandi(context);
 
 /// L'etat d'un port sans source serveur (`CapaciteIndisponible`, K-09) :
-/// l'ecran est « en preparation », honnete, sans chiffre (meme phrase que
-/// les pages posees par CPT-F).
+/// l'ecran est « en preparation », honnete, sans chiffre.
 class EnPreparationComptable extends StatelessWidget {
   /// Cree l'etat.
   const EnPreparationComptable({super.key});
@@ -188,10 +184,10 @@ class LigneMontant extends StatelessWidget {
   }
 }
 
-/// Une entree du journal (§48) : `LigneActivite` du socle, telle quelle.
-/// Quand le texte est agrandi, la ligne du socle garde son montant cote a
-/// cote et deborde a 320 px : le montant passe alors sous la ligne, au bord
-/// de fin, masquable comme partout (meme parade que [LigneMontant]).
+/// Une entree du journal : `LigneActivite` du socle, telle quelle. Quand le
+/// texte est agrandi, la ligne du socle garde son montant cote a cote et
+/// deborde a 320 px : le montant passe alors sous la ligne, au bord de fin,
+/// masquable comme partout (meme parade que [LigneMontant]).
 class LigneJournal extends StatelessWidget {
   /// Cree la ligne.
   const LigneJournal(this.entree, {super.key});
@@ -263,7 +259,7 @@ class TitreZone extends StatelessWidget {
   }
 }
 
-/// Une phrase d'information attenuee (note §24.3, politique §26).
+/// Une phrase d'information attenuee.
 class NoteAttenuee extends StatelessWidget {
   /// Cree la note.
   const NoteAttenuee(this.texte, {super.key});

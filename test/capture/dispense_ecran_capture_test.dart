@@ -1,7 +1,7 @@
-// DISPENSE-ECRAN (BE-1g, pilote 16/11/2026) : la feuille « Dispenser
-// d'entretien », dans le dossier d'une candidature en Salle de verification
-// (entretien a planifier) puis sur une selection de la liste. 360 et 1440,
-// francais et arabe. Donnees fictives. Saute sans CAPTURE_DIR.
+// La feuille « Dispenser d'entretien », dans le dossier d'une candidature en
+// Salle de verification (entretien a planifier) puis sur une selection de la
+// liste. 360 et 1440, francais et arabe. Donnees fictives. Saute sans
+// CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

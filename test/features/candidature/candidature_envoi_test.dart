@@ -1,6 +1,6 @@
-// CAND-01 : la relecture, les conditions de remuneration (en pourcentage,
-// jamais un montant), le cadre religieux, l'envoi et chacun de ses refus, la
-// lecture seule apres l'envoi, l'arabe de droite a gauche.
+// La relecture, les conditions de remuneration (en pourcentage, jamais un
+// montant), le cadre religieux, l'envoi et chacun de ses refus, la lecture
+// seule apres l'envoi, l'arabe de droite a gauche.
 
 import 'dart:async';
 
@@ -275,8 +275,6 @@ void main() {
         );
         expect(clause, findsOneWidget);
         expect(_texte(t.recrutement.questionnaire.continuite), findsOneWidget);
-        // Les jours et les heures de la Classe, chaque semaine : l'engagement
-        // decide par le directeur le 22/10, dit avant la case a cocher.
         expect(
           t.recrutement.questionnaire.continuite,
           allOf(contains('mêmes jours'), contains('mêmes heures')),
@@ -545,9 +543,9 @@ void main() {
       );
     }
 
-    // CAND-PHOTO (06/11/2026) : la photo et l'accord de publication, requis.
-    // UX-047 : « Envoyer » reste actif ; touche alors qu'il manque quelque
-    // chose, rien ne part, la phrase s'affiche sous ce qui manque.
+    // La photo et l'accord de publication, requis. « Envoyer » reste actif ;
+    // touche alors qu'il manque quelque chose, rien ne part, la phrase
+    // s'affiche sous ce qui manque.
     testWidgets('sans photo : la phrase sous la photo, rien n est envoye', (
       WidgetTester tester,
     ) async {
@@ -773,7 +771,7 @@ void main() {
       expect(
         _texte(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       expect(_texte(t.recrutement.questionnaire.envoyer), findsNothing);
       expect(_cle('recap-hors-ligne'), findsOneWidget);
       expect(port.envois, isEmpty);

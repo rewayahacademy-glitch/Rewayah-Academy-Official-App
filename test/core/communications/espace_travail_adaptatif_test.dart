@@ -1,10 +1,9 @@
-// COM-F : ResponsiveWorkspaceShell (spec sections 20 et 23). Mesure a 390,
-// 768 et 1440, seul ET pose dans la vraie coquille (NavShell + PageShell) :
-// nombre de panneaux, panneau droit fermable puis reouvrable, etat du contenu
-// conserve quand le contexte se ferme ou que les colonnes changent,
-// aucune colonne vide (un panneau absent ou ferme rend sa place au contenu),
-// une surface a la fois sur telephone, contexte en feuille quand il n'a pas
-// de colonne.
+// ResponsiveWorkspaceShell (spec sections 20 et 23). Mesure a 390, 768 et 1440,
+// seul ET pose dans la vraie coquille (NavShell + PageShell) : nombre de
+// panneaux, panneau droit fermable puis reouvrable, etat du contenu conserve
+// quand le contexte se ferme ou que les colonnes changent, aucune colonne vide
+// (un panneau absent ou ferme rend sa place au contenu), une surface a la fois
+// sur telephone, contexte en feuille quand il n'a pas de colonne.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

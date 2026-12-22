@@ -1,16 +1,12 @@
-// MUSHAF-DIR-1 et MA-CORAN-X2-1 (05/10/2026) : la preuve que le TEXTE
-// CORANIQUE n'a pas bouge.
-//
 // L'etape ne touche que les messages francais et les etats sans texte du
 // lecteur (sens d'ecriture, defilement sous les commandes). Ce test releve,
-// pour une page LUE, chaque paragraphe de versets rendu (versets du rendu page et
-// du verset agrandi) : la chaine exacte, la police, la taille, l'interligne,
-// l'alignement, le sens, la taille du paragraphe, le nombre et la largeur
-// de ses lignes, et l'arbre des widgets qui le portent. Le releve est compare
-// a l'empreinte enregistree sur l'ancien code (base
-// origin/ccr-1b1bfa0b-m1kvkk @ 8cb178b9), dans
-// `empreinte_texte_coran.txt` : un seul caractere, un seul pixel de mesure
-// ou un seul widget de difference fait echouer le test.
+// pour une page LUE, chaque paragraphe de versets rendu (versets du rendu page
+// et du verset agrandi) : la chaine exacte, la police, la taille, l'interligne,
+// l'alignement, le sens, la taille du paragraphe, le nombre et la largeur de
+// ses lignes, et l'arbre des widgets qui le portent. Le releve est compare a
+// l'empreinte enregistree sur l'ancien code (base origin/ccr-1b1bfa0b-m1kvkk @
+// 8cb178b9), dans `empreinte_texte_coran.txt` : un seul caractere, un seul
+// pixel de mesure ou un seul widget de difference fait echouer le test.
 //
 // Regenerer (seulement sur l'ancien code) : EMPREINTE_CORAN=ecrire.
 
@@ -46,10 +42,8 @@ const String _fichier = 'test/features/tc_mushaf/empreinte_texte_coran.txt';
 /// Le releve des paragraphes de versets sous [racines].
 String _releve(WidgetTester tester, String scenario, Finder racines) {
   final StringBuffer sortie = StringBuffer('== $scenario\n');
-  // Les paragraphes des versets : rendu page (flux continu ou lignes) et
-  // verset agrandi, rosaces comprises. L'en-tete de sourate n'est pas
-  // releve : CORAN-320-1 (autre session) le refait ; cette etape n'y touche
-  // pas (voir le diff).
+  // Les paragraphes des versets : rendu page (flux continu ou lignes) et verset
+  // agrandi, rosaces comprises.
   final Finder porteurs = find.descendant(
     of: racines,
     matching: find.byWidgetPredicate(

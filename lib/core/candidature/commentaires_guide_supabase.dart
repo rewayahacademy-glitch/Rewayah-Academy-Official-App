@@ -1,5 +1,5 @@
-// GUIDE-COMMENTAIRES (21/11/2026) : l'adaptateur Supabase de la page de la
-// direction (`PortCommentairesGuide`), sur `commentaires_guide_direction()` et
+// L'adaptateur Supabase de la page de la direction (`PortCommentairesGuide`),
+// sur `commentaires_guide_direction()` et
 // `repondre_commentaire_guide(p_commentaire, p_corps)` de
 // `20261130972000_guide_commentaires.sql`.
 

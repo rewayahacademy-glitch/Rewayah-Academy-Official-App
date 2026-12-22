@@ -65,13 +65,13 @@ class PagesOuvertesCoquille extends InheritedWidget {
       !setEquals(oldWidget.chemins, chemins);
 }
 
-/// PORTRAIT-LIENS (directeur, 29/11/2026) : au telephone, la coquille de la
-/// direction ne montre ni panneau ni rail ; elle annonce aux pages **la table
-/// des sous-liens qu'elle montrerait** (la meme que le panneau, avec les memes
-/// interrupteurs) et l'adresse courante. `SousNavigationDomaine` la lit : une
-/// seule source par coquille, plus une liste d'onglets recopiee page par page
-/// (celles-ci divergeaient : Classes sans « Seances reportees », Finance sans
-/// ses interrupteurs, Configuration sans la politique KYC).
+/// Au telephone, la coquille de la direction ne montre ni panneau ni rail ;
+/// elle annonce aux pages **la table des sous-liens qu'elle montrerait** (la
+/// meme que le panneau, avec les memes interrupteurs) et l'adresse courante.
+/// `SousNavigationDomaine` la lit : une seule source par coquille, plus une
+/// liste d'onglets recopiee page par page (celles-ci divergeaient : Classes
+/// sans « Seances reportees », Finance sans ses interrupteurs, Configuration
+/// sans la politique KYC).
 class SousNavigationCoquille extends InheritedWidget {
   /// Annonce [domaines] et [chemin] aux pages posees sous [child].
   const SousNavigationCoquille({

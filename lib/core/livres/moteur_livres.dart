@@ -1,8 +1,4 @@
-// Le moteur des livres (lot LIVRES-1, directeur, 30/11/2026 : « il faut
-// penser des maintenant a un algo ou moteur [...] que l'app marche bien,
-// rapidement, sans surcharger la base »). Un seul point d'entree pour les
-// ecrans : ces providers. Etat des lieux et regles :
-// `docs/current/LIVRES-MOTEUR.md`.
+// Le moteur des livres. Un seul point d'entree pour les ecrans : ces providers.
 
 import 'package:flutter/foundation.dart' show Listenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,12 +32,11 @@ List<String> clesRessourcesDeLaPage(int numero) => <String>[
     ],
 ];
 
-/// CHARGEMENT-CODE-1 (revue adverse finale, 04/12, point 2) : le signal de
-/// progres des seuls fichiers de la page [numero]
-/// ([ChargeurLivres.progresDe]). Un ecran qui attend cette page ne la dit
-/// « pas arrivee » qu'apres un delai **sans aucun octet recu pour elle** ; un
-/// autre telechargement (le livre en tache de fond, une police, une voisine)
-/// ne le repousse pas.
+/// Le signal de progres des seuls fichiers de la page [numero]
+/// ([ChargeurLivres.progresDe]). Un ecran qui attend cette page ne la dit « pas
+/// arrivee » qu'apres un delai **sans aucun octet recu pour elle** ; un autre
+/// telechargement (le livre en tache de fond, une police, une voisine) ne le
+/// repousse pas.
 final ProviderFamily<Listenable, int> progresPageCoranProvider =
     Provider.family<Listenable, int>((Ref ref, int numero) {
       final ChargeurLivres chargeur = ref.watch(chargeurLivresProvider);
@@ -56,8 +51,8 @@ final Provider<PolicesLivres> policesLivresProvider = Provider<PolicesLivres>(
   (Ref ref) => PolicesLivres(chargeur: ref.watch(chargeurLivresProvider)),
 );
 
-/// Les livres du Coran (lot LIVRES-2) : le texte Tanzil, et la mise en page
-/// de Medine quand elle est active (`MUSHAF_15L`, vrai en production).
+/// Les livres du Coran : le texte Tanzil, et la mise en page de Medine quand
+/// elle est active (`MUSHAF_15L`, vrai en production).
 List<LivreTranches> livresDuCoran({bool madina15 = true}) => <LivreTranches>[
   livreTanzil,
   if (madina15) livreMadina15,
@@ -112,9 +107,9 @@ final Provider<PrechargementLivres> prechargementLivresProvider =
 void prechargerLivresAvantSeance(WidgetRef ref) =>
     ref.read(prechargementLivresProvider).avantSeance();
 
-/// A l'ouverture du Coran (lot LIVRES-2) : la page demandee se lit tout de
-/// suite (sa tranche seule) ; le reste du livre suit en tache de fond, aux
-/// memes conditions (appareil libre, ni appel, ni hors ligne, ni economie de
-/// donnees). Une seule fois par visite, comme avant une seance.
+/// A l'ouverture du Coran : la page demandee se lit tout de suite (sa tranche
+/// seule) ; le reste du livre suit en tache de fond, aux memes conditions
+/// (appareil libre, ni appel, ni hors ligne, ni economie de donnees). Une seule
+/// fois par visite, comme avant une seance.
 void prechargerLivresALaLecture(WidgetRef ref) =>
     ref.read(prechargementLivresProvider).avantSeance();

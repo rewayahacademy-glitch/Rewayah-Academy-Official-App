@@ -1,7 +1,7 @@
-// Consultation admin des observations (lot E, sous-paquet 3), sur le VRAI
-// routeur et une session d'administration : l'ecran s'atteint en TOUCHANT
-// l'onglet « Observations » du Journal (Securite et audit), et la barre
-// laterale y ramene. Donnees : doubles isoles, aucun Supabase.
+// Consultation admin des observations, sur le VRAI routeur et une session
+// d'administration : l'ecran s'atteint en TOUCHANT l'onglet « Observations » du
+// Journal (Securite et audit), et la barre laterale y ramene. Donnees : doubles
+// isoles, aucun Supabase.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -233,7 +233,7 @@ void main() {
       );
       expect(pastille, findsOneWidget);
 
-      // L4-07 : la personne retenue est au bout de la rangee, sous « Plus ».
+      // La personne retenue est au bout de la rangee, sous « Plus ».
       await toucherFiltre(tester, pastille);
       await stabiliser(tester);
       expect(port.recherches.last.$1.tuteurId, isNull);
@@ -340,7 +340,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
     });
   });
 

@@ -31,7 +31,7 @@ import '../../core/widgets/zone_saisie.dart' show ZoneSaisie;
 import '../connexion/ordre_entree.dart' show adresseConnexionDemandee;
 
 /// Le titre et la phrase d'un refus, dits simplement, jamais le texte brut du
-/// serveur (DB-APP-06). Partages par la saisie et le scanner.
+/// serveur. Partages par la saisie et le scanner.
 ({String titre, String phrase}) libellesRefusAppairage(
   MotifRefusAppairage motif,
 ) {
@@ -90,11 +90,11 @@ ProfilsLocaux? profilsLocauxSiDisponibles(WidgetRef ref) {
   }
 }
 
-/// La composition tablette et bureau des trois taches focalisees de
-/// l'appareil eleve (saisie du code, scanner, choix du profil et code
-/// personnel) : un panneau centre de 560 au plus (manifeste section 2, D1
-/// #24), dont l'en-tete (disque retour 48 et titre) est aligne sur le
-/// panneau, jamais laisse en haut a gauche de la page (REVUE R-07).
+/// La composition tablette et bureau des trois taches focalisees de l'appareil
+/// eleve (saisie du code, scanner, choix du profil et code personnel) : un
+/// panneau centre de 560 au plus, dont l'en-tete (disque retour 48 et titre)
+/// est aligne sur le panneau, jamais laisse en haut a gauche de la page (REVUE
+/// R-07).
 ///
 /// Une seule composition pour les trois ecrans : la page n'a alors ni titre ni
 /// retour propres (`PageShell` sans `titre` ni `onRetour`).
@@ -150,18 +150,17 @@ class PanneauAppareilEleve extends StatelessWidget {
 /// `/connexion/eleve/code` : la saisie du code d'appairage, sur l'appareil de
 /// l'eleve (sans session).
 ///
-/// L'ecran s'adresse a l'adulte qui prepare l'appareil (la feuille
-/// « Connecter l'appareil d'un eleve » de la connexion le dit « reserve aux
-/// tuteurs »). Un seul champ, en chiffres tabulaires, qui n'accepte que
-/// l'alphabet du serveur ; les refus sont dits sous le champ ; le scanner est
-/// propose la ou la plateforme sait lire un QR code.
+/// L'ecran s'adresse a l'adulte qui prepare l'appareil (la feuille « Connecter
+/// l'appareil d'un eleve » de la connexion le dit « reserve aux tuteurs »). Un
+/// seul champ, en chiffres tabulaires, qui n'accepte que l'alphabet du serveur
+/// ; les refus sont dits sous le champ ; le scanner est propose la ou la
+/// plateforme sait lire un QR code.
 ///
 /// Etats : vide (action active : l'appui dit sous le champ qu'un code compte
-/// six caractères, l'annonce et rend le focus au champ), saisie, erreur sous
-/// le champ (format ou refus du serveur), verification (action en cours,
-/// champ fige, double envoi bloque), hors ligne (action non rendue, phrase
-/// sous le champ), succes (passage au code personnel). Jamais de bouton
-/// grise (BOUTONS-GRISES-1).
+/// six caractères, l'annonce et rend le focus au champ), saisie, erreur sous le
+/// champ (format ou refus du serveur), verification (action en cours, champ
+/// fige, double envoi bloque), hors ligne (action non rendue, phrase sous le
+/// champ), succes (passage au code personnel). Jamais de bouton grise.
 class SaisieCodePage extends ConsumerStatefulWidget {
   /// Cree la page.
   const SaisieCodePage({super.key});
@@ -196,7 +195,7 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage> {
     final String? code = FormatCodeAppairage.normaliser(_champ.text);
     if (code == null) {
       // Code incomplet : la phrase sous le champ, annoncee, et le focus au
-      // champ (BOUTONS-GRISES-1).
+      // champ.
       final String message = t.eleveConnexion.refus.format;
       setState(() => _erreur = message);
       signalerManque(context, message, champ: _focusChamp);
@@ -284,9 +283,9 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage> {
           : null,
     );
 
-    // Telephone : l'action est ancree en bas (champ E3, manifeste #14).
-    // Tablette et bureau : le panneau centre commun, qui porte son en-tete et
-    // son action, jamais une feuille mobile etiree.
+    // Telephone : l'action est ancree en bas. Tablette et bureau : le panneau
+    // centre commun, qui porte son en-tete et son action, jamais une feuille
+    // mobile etiree.
     if (mobile) {
       return PageShell(
         titre: t.eleveConnexion.saisie.titre,
@@ -328,13 +327,12 @@ class _Formulaire extends StatelessWidget {
   final Widget? actionDansLeCorps;
   final VoidCallback? scanner;
 
-  /// [erreur] telle qu'elle se rend sous le champ sans couper un mot apres
-  /// son trait d'union (SUPERPOS-1b : « Demandez- / lui » a 320 en texte
-  /// double). L'erreur d'un champ est posee par `InputDecorator`, sur la
+  /// [erreur] telle qu'elle se rend sous le champ sans couper un mot apres son
+  /// trait d'union. L'erreur d'un champ est posee par `InputDecorator`, sur la
   /// largeur du champ moins ses marges interieures et l'ecart du filet
-  /// (`AppSpacing.xs` de chaque cote, champ rempli) : un gluon invisible
-  /// n'est ajoute que si la ligne s'y coupait vraiment, a cette largeur ou
-  /// un peu moins (arrondis). Sinon, le texte donne, tel quel.
+  /// (`AppSpacing.xs` de chaque cote, champ rempli) : un gluon invisible n'est
+  /// ajoute que si la ligne s'y coupait vraiment, a cette largeur ou un peu
+  /// moins (arrondis). Sinon, le texte donne, tel quel.
   String _erreurEntiere(BuildContext context, String erreur, double largeur) {
     final ThemeData theme = Theme.of(context);
     final TextStyle style = (theme.textTheme.bodySmall ?? const TextStyle())
@@ -374,7 +372,7 @@ class _Formulaire extends StatelessWidget {
             key: SaisieCodePage.champKey,
             controller: champ,
             focusNode: focusChamp,
-            // Champ de code : ni copier ni coller (directeur, 07/11/2026).
+            // Champ de code : ni copier ni coller.
             enableInteractiveSelection: false,
             enabled: !enCours,
             autocorrect: false,

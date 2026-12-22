@@ -1,8 +1,6 @@
-// Mesure demandee par le pilote (11/11/2026, PR 410, HALO 2b) : combien de
-// lectures reseau la coquille du tuteur fait-elle, au repos sur l'Accueil,
-// avec 1 et 3 profils ? Chaque appel a un port (seances, classes, horloge de
-// Classe, foyer) est une requete. Le vrai routeur, le vrai Accueil, la vraie
-// coquille et son halo ; seuls les ports sont faux, et comptent.
+// Chaque appel a un port (seances, classes, horloge de Classe, foyer) est une
+// requete. Le vrai routeur, le vrai Accueil, la vraie coquille et son halo ;
+// seuls les ports sont faux, et comptent.
 //
 // Le temps avance de 5 minutes par pas de 30 s (le battement du halo et de
 // l'Accueil). La regle verifiee : au repos, aucune lecture ne se repete toutes

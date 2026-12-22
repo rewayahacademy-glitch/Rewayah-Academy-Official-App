@@ -1,7 +1,7 @@
-// CTRL-SEANCE-1 : le releve (faits automatiques) et le roster autorise sont
-// lus PAR SEANCE. Deux visites A et B a terminer en meme temps : le compte
-// rendu de A montre les faits de A, l'observation de A propose les prenoms
-// de A, jamais ceux de la Classe B. Les vrais ecrans, horloge fixe.
+// Le releve (faits automatiques) et le roster autorise sont lus PAR SEANCE.
+// Deux visites A et B a terminer en meme temps : le compte rendu de A montre
+// les faits de A, l'observation de A propose les prenoms de A, jamais ceux de
+// la Classe B. Les vrais ecrans, horloge fixe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

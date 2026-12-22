@@ -1,7 +1,5 @@
-// SCENE-CLASSE (directeur, 11/11/2026) : la grille des visages
-// (MODES-AFFICHAGE §3 et §5). Le calcul d'abord (fonction pure), sur les
-// ecrans de reference ; puis le widget : arrivee, depart, reconnexion,
-// mouvement reduit, pages.
+// Le calcul d'abord (fonction pure), sur les ecrans de reference ; puis le
+// widget : arrivee, depart, reconnexion, mouvement reduit, pages.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,10 +88,10 @@ void main() {
           // Jamais minuscule : 96 au moins, sinon des pages.
           expect(d.cadre.height, greaterThanOrEqualTo(coteMinCadre));
           expect(d.pages * d.parPage, greaterThanOrEqualTo(n));
-          // Jusqu'a sept (une classe pleine et son enseignant), tout tient
-          // sur une page, sauf a sept sur le plus petit telephone (320 de
-          // large : trois colonnes de 96 n'y entrent pas) : deux pages,
-          // jamais des cadres de 85 (signale au pilote).
+          // Jusqu'a sept (une classe pleine et son enseignant), tout tient sur
+          // une page, sauf a sept sur le plus petit telephone (320 de large :
+          // trois colonnes de 96 n'y entrent pas) : deux pages, jamais des
+          // cadres de 85.
           if (n <= 6 || (n == 7 && e.taille.width > 320)) {
             expect(d.pages, 1, reason: '$d');
           }

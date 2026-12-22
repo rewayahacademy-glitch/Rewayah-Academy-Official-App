@@ -1,6 +1,5 @@
-// H11-SUITE (directeur, 18/12/2026 : « tout geste courant se voit tout de
-// suite ») : `BasculeAnticipee`, l'interrupteur de reglage pose au toucher et
-// remis en arriere si le serveur ne confirme pas (DECISION-FLUIDITE §1).
+// `BasculeAnticipee`, l'interrupteur de reglage pose au toucher et remis en
+// arriere si le serveur ne confirme pas.
 //
 // Contre-epreuve (18/12) : une bascule qui attend le serveur avant de changer
 // (l'ancien comportement des pages Camera, Notifications, Reglages) fait

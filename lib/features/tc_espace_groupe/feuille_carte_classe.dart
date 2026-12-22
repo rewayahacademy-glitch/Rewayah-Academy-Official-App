@@ -1,11 +1,10 @@
-// CARTES-PERSO-1 : la feuille ou l'enseignant compose une carte de sa
-// Classe (fiche CLS-CARTES, `docs/current/DASH_STRATEGIE.md` annexe A).
+// La feuille ou l'enseignant compose une carte de sa Classe.
 //
 // K-57, deduit > choisi > saisi : le modele (choisi) preremplit le titre
-// propose et, pour un devoir ou un rappel, l'echeance (deduite : la date de
-// la prochaine seance) ; seuls le titre, le texte et le lien se saisissent,
-// parce que ce sont des mots de l'enseignant. K-58 : la feuille commence par
-// une phrase de contexte et chaque modele dit quand le choisir. Le bouton
+// propose et, pour un devoir ou un rappel, l'echeance (deduite : la date de la
+// prochaine seance) ; seuls le titre, le texte et le lien se saisissent, parce
+// que ce sont des mots de l'enseignant. K-58 : la feuille commence par une
+// phrase de contexte et chaque modele dit quand le choisir. Le bouton
 // d'enregistrement n'est jamais grise : il dit ce qui manque (K-59).
 
 import 'dart:async';
@@ -45,8 +44,8 @@ String _quandChoisir(TypeCarteClasse type) => switch (type) {
 /// Le sens de lecture d'une saisie de l'enseignant : celui de sa premiere
 /// lettre (arabe, hebreu : droite a gauche ; une autre lettre : gauche a
 /// droite), ou `null` sans lettre, et le champ suit alors l'interface. En
-/// arabe, « Lire la sourate. » saisi en francais s'affichait « .Lire la
-/// sourate » (revue CARTES-PERSO-1, deuxieme passe).
+/// arabe, « Lire la sourate. » saisi en francais s'affichait « .Lire la sourate
+/// ».
 TextDirection? sensDeLaSaisie(String texte) {
   final RegExpMatch? lettre = _lettre.firstMatch(texte);
   if (lettre == null) return null;
@@ -267,8 +266,7 @@ class _FeuilleCarteClasseEtat extends ConsumerState<FeuilleCarteClasse> {
     }
   }
 
-  /// Le message du premier defaut concerne, isole dans son sens de lecture
-  /// (en RTL, « par .//:https » se lisait a rebours, revue CARTES-PERSO-1).
+  /// Le message du premier defaut concerne, isole dans son sens de lecture.
   String? _erreur(Iterable<DefautCarte> concernes) {
     for (final DefautCarte d in concernes) {
       if (_defauts.contains(d)) return isolerSens(messageDefaut(d));
@@ -289,7 +287,7 @@ class _FeuilleCarteClasseEtat extends ConsumerState<FeuilleCarteClasse> {
       textes.bodyMedium ?? const TextStyle(),
     );
     // Les aides des champs, isolees : en RTL, « 60 caracteres au plus » se
-    // lisait « caracteres au plus 60 » (revue CARTES-PERSO-1).
+    // lisait « caracteres au plus 60 ».
     final String aideLongueurTitre = isolerSens(
       t.classe.cartes.feuille.aideLongueur(max: BornesCarteClasse.titreMax),
     );
@@ -317,8 +315,8 @@ class _FeuilleCarteClasseEtat extends ConsumerState<FeuilleCarteClasse> {
                 valeur: type.name,
                 libelle: libelleTypeCarte(type),
                 icone: iconeTypeCarte(type),
-                // Une phrase de l'interface : isolee, son point reste a la
-                // fin en RTL (« .classe » a 320 px x2, revue CARTES-PERSO-1).
+                // Une phrase de l'interface : isolee, son point reste a la fin
+                // en RTL.
                 description: isolerSens(_quandChoisir(type)),
                 cle: ValueKey<String>('classe.cartes.modele.${type.name}'),
               ),
@@ -331,8 +329,8 @@ class _FeuilleCarteClasseEtat extends ConsumerState<FeuilleCarteClasse> {
         ),
         _Libelle(t.classe.cartes.feuille.champTitre),
         Ecart.vXs,
-        // FINITIONS-CORR2-1 : le champ porte son nom pour le lecteur
-        // d'ecran ; l'ecrit au-dessus le montre deja (comme le cahier).
+        // Le champ porte son nom pour le lecteur d'ecran ; l'ecrit au-dessus le
+        // montre deja (comme le cahier).
         ZoneSaisie(
           cleChamp: FeuilleCarteClasse.titreKey,
           controleur: _titre,
@@ -385,10 +383,6 @@ class _FeuilleCarteClasseEtat extends ConsumerState<FeuilleCarteClasse> {
           ),
         ),
         Ecart.vLg,
-        // CARTES-PERSO-1c : la ligne d'echeance isolee dans son sens de
-        // lecture, comme les aides et les erreurs (revue CARTES-PERSO-1b,
-        // reserve 1) : un libelle termine par un point le garderait a la fin
-        // en RTL.
         Text(
           isolerSens(
             echeance == null
@@ -443,9 +437,9 @@ class _FeuilleCarteClasseEtat extends ConsumerState<FeuilleCarteClasse> {
 }
 
 /// Le libelle d'un champ, pose au-dessus de lui, en entier : celui de la
-/// decoration se tronque a 320 px et texte x2 (« Lien de la carte
-/// (facu... »). Le lecteur d'ecran lit le nom sur le champ lui-meme
-/// (FINITIONS-CORR2-1) : l'ecrit ne le redit pas.
+/// decoration se tronque a 320 px et texte x2 (« Lien de la carte (facu... »).
+/// Le lecteur d'ecran lit le nom sur le champ lui-meme : l'ecrit ne le redit
+/// pas.
 class _Libelle extends StatelessWidget {
   const _Libelle(this.texte);
 

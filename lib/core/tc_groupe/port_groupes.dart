@@ -15,11 +15,10 @@ import 'groupes_supabase.dart';
 /// un calcul (`GroupHomeVM.pourRole`), pas une lecture : lui donner une methode
 /// de port ferait croire a un aller-retour serveur qui n'existe pas.
 ///
-/// Le filtrage par role est **serveur**, jamais ici : `mesGroupes()` rend ce que
-/// l'appelant a le droit de voir. Aujourd'hui, la seule lecture de groupes du
-/// depot est `groupes_admin()`, **reservee a l'administration** et qui ne rend
-/// ni le fuseau, ni la prochaine occurrence. Une variante par role est demandee
-/// en section 2 de `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_A.md`.
+/// Le filtrage par role est **serveur**, jamais ici : `mesGroupes()` rend ce
+/// que l'appelant a le droit de voir. Aujourd'hui, la seule lecture de groupes
+/// du depot est `groupes_admin()`, **reservee a l'administration** et qui ne
+/// rend ni le fuseau, ni la prochaine occurrence.
 abstract class PortGroupes {
   /// Les groupes visibles par l'appelant, selon son role serveur.
   Future<List<GroupSummaryVM>> mesGroupes();
@@ -32,10 +31,9 @@ abstract class PortGroupes {
 ///
 /// **En production, la source est strictement reelle** (`mes_groupes_famille_v`
 /// par [GroupesSupabase]). Le double de demonstration ne sort que sous
-/// `PLAYGROUND=true`, que `flutter-deploy.yml` force a `false`. Avant le
-/// 23 septembre 2026, le double etait le defaut pour tout le monde et un tuteur
-/// en production voyait six groupes fictifs (decision V0 de
-/// `docs/current/08_DECISIONS_ET_FEUILLE_DE_ROUTE_2026-09-23.md`).
+/// `PLAYGROUND=true`, que `flutter-deploy.yml` force a `false`. Avant le 23
+/// septembre 2026, le double etait le defaut pour tout le monde et un tuteur en
+/// production voyait six groupes fictifs.
 PortGroupes portGroupesSelon({required bool demo}) => demo
     ? GroupesDemonstrationLocale()
     : GroupesSupabase(Supabase.instance.client);

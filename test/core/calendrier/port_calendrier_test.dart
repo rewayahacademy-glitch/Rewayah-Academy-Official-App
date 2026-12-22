@@ -1,6 +1,5 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : la lecture des reponses du
-// serveur (forme exacte des fonctions de la migration 20261123910000) et ses
-// refus, en motifs fermes. Pur, sans ecran.
+// La lecture des reponses du serveur (forme exacte des fonctions de la
+// migration 20261123910000) et ses refus, en motifs fermes. Pur, sans ecran.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/calendrier/port_calendrier.dart';

@@ -1,4 +1,4 @@
-// S01 : une seule page courante de la Classe.
+// Une seule page courante de la Classe.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

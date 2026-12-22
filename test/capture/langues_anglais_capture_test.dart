@@ -1,8 +1,7 @@
-// LANGUES-1 (13/11/2026), etape 2 : l'anglais du chemin d'entree (connexion,
-// recuperation d'acces) et le choix de la langue du compte a trois langues.
-// 390 clair et 1440 sombre.
+// Etape 2 : l'anglais du chemin d'entree (connexion, recuperation d'acces) et
+// le choix de la langue du compte a trois langues. 390 clair et 1440 sombre.
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

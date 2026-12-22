@@ -1,11 +1,11 @@
-// DELEG-FIN-1 : lever la suspension des delegations.
+// Lever la suspension des delegations.
 //
 // Un acte explicite de la Direction, jamais automatique : une feuille dit la
-// consequence, demande une raison **obligatoire** (le bouton reste actif ;
-// une raison vide est dite en clair, jamais un bouton grise), puis rend la
-// raison saisie. La capacite et la MFA sont exigees par le serveur ; la
-// reactivation est inscrite au journal et ne restaure jamais une delegation
-// expiree (seul le renouvellement le fait).
+// consequence, demande une raison **obligatoire** (le bouton reste actif ; une
+// raison vide est dite en clair, jamais un bouton grise), puis rend la raison
+// saisie. La capacite et la MFA sont exigees par le serveur ; la reactivation
+// est inscrite au journal et ne restaure jamais une delegation expiree (seul le
+// renouvellement le fait).
 
 import 'package:flutter/material.dart';
 

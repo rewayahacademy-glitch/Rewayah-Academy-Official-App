@@ -1,13 +1,9 @@
-// Captures du lot DEPOT-SIMPLE (13/11/2026) : « Ajouter un document », reduit au
-// strict necessaire. Les trois etats du depot du fichier et de la vignette (en
-// cours, reussi, echoue), l'enregistrement, le reglage manquant nomme, le
-// document d'un tiers, « Plus de reglages », le detail replie d'un echec,
-// le blocage du serveur nomme, la fonction pas encore activee, « Pour qui »,
-// la fiche d'un document publie (nom, description, rayon, acces modifiables). Francais et arabe, clair et
-// sombre, 1440 et 390. Par le vrai routeur, sur le double de demonstration.
-//
-// CAPTURE_DIR=docs/current/captures/E2E/depot-simple flutter test \
-//   test/capture/capture_depot_simple_test.dart
+// Les trois etats du depot du fichier et de la vignette (en cours, reussi,
+// echoue), l'enregistrement, le reglage manquant nomme, le document d'un tiers,
+// « Plus de reglages », le detail replie d'un echec, le blocage du serveur
+// nomme, la fonction pas encore activee, « Pour qui », la fiche d'un document
+// publie (nom, description, rayon, acces modifiables). Francais et arabe, clair
+// et sombre, 1440 et 390. Par le vrai routeur, sur le double de demonstration.
 import 'dart:convert';
 import 'dart:typed_data';
 

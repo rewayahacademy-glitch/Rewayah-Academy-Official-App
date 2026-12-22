@@ -1,9 +1,9 @@
-// DASH-MA-PROD : la source de l'Accueil de l'eleve en Mode Accessibilite.
+// La source de l'Accueil de l'eleve en Mode Accessibilite.
 //
-// Aucun serveur ici (K-28, avant BR-1) : en production, le port neutre dit
-// « pas encore disponible » (`CapaciteIndisponible`) ; la demonstration et
-// les tests posent un double. Une donnee absente ne remplit jamais l'ecran
-// (D10) : ni prenom de remplacement, ni Classe inventee.
+// Aucun serveur ici : en production, le port neutre dit « pas encore disponible
+// » (`CapaciteIndisponible`) ; la demonstration et les tests posent un double.
+// Une donnee absente ne remplit jamais l'ecran (D10) : ni prenom de
+// remplacement, ni Classe inventee.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,8 +44,7 @@ abstract interface class PortAccueilAccessibilite {
   Future<DonneesAccueilAccessibilite> lire();
 }
 
-/// Le port neutre de production : la lecture de l'Accueil cote serveur
-/// arrive avec BR-1 (ligne MA-BR). L'ecran le dit, sans rien inventer.
+/// L'ecran le dit, sans rien inventer.
 class AccueilAccessibiliteIndisponible implements PortAccueilAccessibilite {
   /// Cree le port neutre.
   const AccueilAccessibiliteIndisponible();

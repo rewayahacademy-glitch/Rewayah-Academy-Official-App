@@ -1,7 +1,6 @@
-// NAV-REFONTE 2c (garde-cap, 11/11/2026) : `CarteSession` recoit son
-// emplacement, calcule hors d'elle. Les tests qui la montent seule le
-// calculent ici, par la meme fonction pure que la production
-// (`CarteSession.emplacementPour`), avec les memes entrees que la carte.
+// Les tests qui la montent seule le calculent ici, par la meme fonction pure
+// que la production (`CarteSession.emplacementPour`), avec les memes entrees
+// que la carte.
 
 import 'package:flutter/widgets.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';

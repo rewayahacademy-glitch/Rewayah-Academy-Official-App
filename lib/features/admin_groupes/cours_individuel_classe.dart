@@ -1,5 +1,5 @@
-// COURS-INDIVIDUEL (directeur, 22/12/2026) : le prix d'un cours individuel, a
-// cote de la classe qu'il concerne ; le meme choix de prix a la creation.
+// Le prix d'un cours individuel, a cote de la classe qu'il concerne ; le meme
+// choix de prix a la creation.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,6 +1,6 @@
-// Les prerequis de l'enseignant connecte (ENS-01), lus par la RPC
-// `prerequis_enseignant` (migration 20261016100500). Le serveur calcule les
-// quatre elements ; rien n'est deduit ici (E6).
+// Les prerequis de l'enseignant connecte, lus par la RPC `prerequis_enseignant`
+// (migration 20261016100500). Le serveur calcule les quatre elements ; rien
+// n'est deduit ici (E6).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.

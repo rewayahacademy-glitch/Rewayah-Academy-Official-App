@@ -1,10 +1,9 @@
-// SALLE-UX-SUITE-1216 (verificateur independant, 16/12/2026, defaut A) :
-// masquees, les commandes de l'appel ne gardent une action (« Afficher les
+// Masquees, les commandes de l'appel ne gardent une action (« Afficher les
 // commandes de l'appel ») QUE sur la place de leurs zones (la barre, l'ile).
-// Avant : un seul noeud couvrait tout l'ecran (0,0,390,844 ; 1280 aussi) ;
-// sur le web, le moteur en fait une cible qui change tout toucher bref en
-// action semantique : la page et les outils ne recevaient plus rien, et le
-// lecteur d'ecran lisait l'ecran entier comme ce seul bouton.
+// Avant : un seul noeud couvrait tout l'ecran (0,0,390,844 ; 1280 aussi) ; sur
+// le web, le moteur en fait une cible qui change tout toucher bref en action
+// semantique : la page et les outils ne recevaient plus rien, et le lecteur
+// d'ecran lisait l'ecran entier comme ce seul bouton.
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';

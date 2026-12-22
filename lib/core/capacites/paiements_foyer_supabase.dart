@@ -1,13 +1,9 @@
-// Adaptateur DB-CPT-03, FI-BR-03, FI-BR-05 : les paiements et la finance du
-// foyer, pour le titulaire seulement, lus par `paiements_foyer`,
-// `finances_foyer`, `mouvements_profil_foyer` et `derniers_mouvements_foyer`
-// (migration 20261017160100). Le serveur verifie le titulaire en base
-// (households.primary_guardian_id) : le second adulte et l'enfant sont
-// refuses (42501).
+// Le serveur verifie le titulaire en base (households.primary_guardian_id) : le
+// second adulte et l'enfant sont refuses (42501).
 //
 // `soldes()` reste indisponible : sa forme rend des soldes deja rediges en
-// texte, que le serveur ne produit pas ; `finances()` porte les memes soldes
-// en unites mineures.
+// texte, que le serveur ne produit pas ; `finances()` porte les memes soldes en
+// unites mineures.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -65,7 +61,7 @@ class PaiementsFoyerSupabase implements PortPaiementsFoyer {
       'FI-BR-03',
     );
     // Aucun portefeuille pour ce foyer : la finance n'est pas encore ouverte,
-    // mais le foyer peut payer (lot B, UX-025).
+    // mais le foyer peut payer.
     if (brut == null) throw const FinancesNonOuvertes();
     final Map<String, dynamic> j = objetJson(brut, 'foyer');
     final Map<String, dynamic> s = objetJson(j['synthese'], 'synthese');

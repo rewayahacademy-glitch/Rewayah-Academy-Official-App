@@ -5,11 +5,9 @@ import '../capacites/capacite_indisponible.dart';
 import '../icons/app_icons.dart';
 import '../widgets/etat_systeme.dart';
 
-// Hors ligne se dit UNE fois (EA-HL-DOUBLE-1, decision du 04/10 deleguee par
-// le directeur, K-42) : le bandeau de `PageShell` est LE signal. Une page
-// n'ajoute un bloc que si elle ne peut rien afficher, et ce bloc dit ce qui
-// manque, jamais « hors ligne » ni « pas de reseau »
-// (`docs/current/03_DESIGN_SYSTEM_ET_UX.md`, section « Etats »).
+// Hors ligne se dit UNE fois : le bandeau de `PageShell` est LE signal. Une
+// page n'ajoute un bloc que si elle ne peut rien afficher, et ce bloc dit ce
+// qui manque, jamais « hors ligne » ni « pas de reseau ».
 
 /// Hors ligne, une lecture en echec qui garde sa derniere valeur se montre
 /// telle quelle : ce qui est deja la reste consultable, et le bandeau dit
@@ -35,13 +33,13 @@ bool sansDonneesHorsLigne(
     lecture.error is! CapaciteIndisponible;
 
 /// Le bloc d'une page hors ligne qui ne peut rien afficher : il dit ce qui
-/// manque ([quoi]) et propose de relire, sans redire l'absence de reseau que
-/// le bandeau de `PageShell` porte deja.
+/// manque ([quoi]) et propose de relire, sans redire l'absence de reseau que le
+/// bandeau de `PageShell` porte deja.
 ///
-/// La nature reste [NatureEtat.horsLigne] : son ton d'avertissement, pas
-/// celui d'un echec du serveur, qui n'a rien refuse. L'icone, elle, n'est pas
-/// le « wifi barre » du bandeau, qui serait un second signal : c'est
-/// l'attente de ce qui manque (revue EA-HL-DOUBLE-1, m3).
+/// La nature reste [NatureEtat.horsLigne] : son ton d'avertissement, pas celui
+/// d'un echec du serveur, qui n'a rien refuse. L'icone, elle, n'est pas le «
+/// wifi barre » du bandeau, qui serait un second signal : c'est l'attente de ce
+/// qui manque.
 class EtatSansDonnees extends StatelessWidget {
   /// Cree le bloc.
   const EtatSansDonnees({required this.quoi, super.key, this.onAction});

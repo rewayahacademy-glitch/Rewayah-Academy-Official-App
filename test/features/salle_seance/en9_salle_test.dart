@@ -1,6 +1,6 @@
-// EN-9 : la salle A cote enseignant (panneau Eleves et file de recitation,
-// resume mobile, fiche en seance et ses quatre actions), l'appel discret cote
-// eleve et la notice du parent, sans fenetre ni minuteur (E8, E9, E16).
+// La salle A cote enseignant (panneau Eleves et file de recitation, resume
+// mobile, fiche en seance et ses quatre actions), l'appel discret cote eleve et
+// la notice du parent, sans fenetre ni minuteur (E8, E9, E16).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,8 +107,8 @@ void main() {
         EtatDemoSalle.eleves,
       );
       expect(find.byKey(const ValueKey<String>('fiche-eleve')), findsOneWidget);
-      // GESTES-POINTEUR (11/11/2026) : Mariam recite ; son bouton est
-      // « Terminer la recitation », jamais « Faire reciter ».
+      // Mariam recite ; son bouton est « Terminer la recitation », jamais «
+      // Faire reciter ».
       for (final String libelle in <String>[
         t.salle.gestes.terminerRecitation,
         t.salle.seance.rappeler,
@@ -117,7 +117,7 @@ void main() {
       ]) {
         expect(find.text(libelle), findsOneWidget, reason: libelle);
       }
-      // GESTES-POINTEUR (11/11/2026) : « Appeler », en mots clairs.
+      // « Appeler », en mots clairs.
       expect(t.salle.seance.rappeler, 'Appeler');
       expect(t.salle.seance.faireReciter, 'Faire réciter');
       expect(find.text(t.salle.seance.faireReciter), findsNothing);
@@ -171,7 +171,7 @@ void main() {
       );
       await tester.pump();
       for (final String libelle in <String>[
-        // GESTES-POINTEUR : Mariam recite, son bouton termine la recitation.
+        // Mariam recite, son bouton termine la recitation.
         t.salle.gestes.terminerRecitation,
         t.salle.seance.rappeler,
         t.tc.classe.action.noter,
@@ -315,7 +315,6 @@ void main() {
       final Rect support = tester.getRect(
         find.byKey(const ValueKey<String>('zone-support')),
       );
-      // TB-5 (n. 12, remplace EN-9 « a droite ») : Participants a gauche.
       expect(panneau.right, lessThan(support.left));
     });
 

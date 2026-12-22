@@ -1,10 +1,9 @@
-// TB-RC m21 (verification non auteur du 11/10) : la salle de la demonstration
-// SANS situation (`DemoSallePage(role:, etat:)`) lit aussi des outils neufs.
-// Le test m21 de `rc_ecarts_test.dart` monte une situation, dont le
-// `ProviderScope` portait deja ces overrides ; ce chemin-ci (la branche
-// `situation == null` de `demo_salle_page.dart`) n'etait garde par aucun test.
-// Contre-epreuve : remplacer `PorteeOutilsSalle(child: salle)` par `salle`
-// fait echouer ce test.
+// TB-RC m21 : la salle de la demonstration SANS situation
+// (`DemoSallePage(role:, etat:)`) lit aussi des outils neufs. Le test m21 de
+// `rc_ecarts_test.dart` monte une situation, dont le `ProviderScope` portait
+// deja ces overrides ; ce chemin-ci (la branche `situation == null` de
+// `demo_salle_page.dart`) n'etait garde par aucun test. Contre-epreuve :
+// remplacer `PorteeOutilsSalle(child: salle)` par `salle` fait echouer ce test.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

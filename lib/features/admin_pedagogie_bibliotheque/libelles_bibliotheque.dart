@@ -1,10 +1,10 @@
-/// CAP-29 : les mots de la bibliotheque d'administration, en fonctions pures
-/// partagees par le catalogue, la fiche, l'import, la publication et
-/// l'attribution : un meme etat dit la meme chose partout.
+/// Les mots de la bibliotheque d'administration, en fonctions pures partagees
+/// par le catalogue, la fiche, l'import, la publication et l'attribution : un
+/// meme etat dit la meme chose partout.
 ///
-/// Trois vocabulaires distincts (spec §3.3), jamais melanges : la version
-/// (Brouillon / Publie / Archive), la revue des droits (A verifier /
-/// Approuve / Refuse / Expire) et le retrait (un fait, « Retire »).
+/// Trois vocabulaires distincts, jamais melanges : la version (Brouillon /
+/// Publie / Archive), la revue des droits (A verifier / Approuve / Refuse /
+/// Expire) et le retrait (un fait, « Retire »).
 library;
 
 import '../../core/admin/modeles_bibliotheque_admin.dart';

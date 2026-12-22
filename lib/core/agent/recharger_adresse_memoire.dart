@@ -1,4 +1,4 @@
-/// Hors web : aucun tunnel d'agent, donc rien a relancer (ADR-025).
+/// Hors web : aucun tunnel d'agent, donc rien a relancer.
 void rechargerAdresse() {}
 
 /// Hors web : pas de page a recharger.

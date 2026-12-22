@@ -1,9 +1,8 @@
-// T-S4 du lot CL-7 (ecrans de secours) : micro bloque par le systeme (P09).
 // Le geste Micro ouvre la feuille (`AppBottomSheet.ouvrir`), texte exact par
-// role ; « Ouvrir les reglages » seulement si la plateforme le permet ;
-// « Continuer sans micro » ferme, appelle le rappel et rend le focus au
-// bouton Micro, qui reste coupe. Les boutons sont tapes.
-// Captures : `cl7_{04,05,06}_micro_bloque_*`.
+// role ; « Ouvrir les reglages » seulement si la plateforme le permet ; «
+// Continuer sans micro » ferme, appelle le rappel et rend le focus au bouton
+// Micro, qui reste coupe. Les boutons sont tapes. Captures :
+// `cl7_{04,05,06}_micro_bloque_*`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -70,7 +69,7 @@ const Map<RoleSeance, String> _noms = <RoleSeance, String>{
   RoleSeance.enseignant: 'cl7_06',
 };
 
-/// Le corps exact par role (07_SECOURS §2.3).
+/// Le corps exact par role.
 const Map<RoleSeance, String> _textes = <RoleSeance, String>{
   RoleSeance.eleve: 'Le micro est bloqué dans les réglages de cet appareil.',
   RoleSeance.guidee: 'Le micro est bloqué sur cet appareil.',
@@ -124,9 +123,9 @@ final Finder _reglages = find.byKey(
   const ValueKey<String>('micro-bloque-reglages'),
 );
 
-/// Le micro est montre coupe : l'icone barree est dans le bouton. Standard
-/// des commandes d'appel (24/10/2026) : le bouton d'appel dessine toujours la
-/// graisse pleine, quel que soit le role.
+/// Le micro est montre coupe : l'icone barree est dans le bouton. Standard des
+/// commandes d'appel : le bouton d'appel dessine toujours la graisse pleine,
+/// quel que soit le role.
 Finder _iconeCoupee(RoleSeance role) => find.descendant(
   of: _micro,
   matching: find.byIcon(AppIcons.microCoupe.actif),
@@ -159,7 +158,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        // Aucun paquet de permission (BR-1) : pas de reglages.
+        // Aucun paquet de permission : pas de reglages.
         expect(_reglages, findsNothing);
         // Le geste n'a pas bascule le micro.
         expect(journal.micro, 0);

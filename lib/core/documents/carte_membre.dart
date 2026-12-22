@@ -93,7 +93,6 @@ class FaitsCarte {
   /// Le nom de famille ; vide si la personne n'en a pas donne.
   final String nom;
 
-  /// Le matricule, `RA-26-4817`.
   final String matricule;
 
   /// L'espace.

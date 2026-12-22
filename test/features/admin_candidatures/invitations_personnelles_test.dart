@@ -1,12 +1,12 @@
-// INVITATIONS-PERSONNELLES (lot 7, 07/11/2026) : le lien « Envoyer les codes
-// personnels » de la file des candidatures et sa feuille.
+// Le lien « Envoyer les codes personnels » de la file des candidatures et sa
+// feuille.
 //
 // Ce que le test prouve :
-// - le lien n'existe que pour qui peut importer (super administrateur) et si
-//   le port est servi, jamais grise ;
+// - le lien n'existe que pour qui peut importer (super administrateur) et si le
+// port est servi, jamais grise ;
 // - les comptes par situation, le rythme du jour, un seul bouton plein ;
 // - l'envoi : « {n} messages mis en file », le nombre attendu est celui de
-//   l'apercu, puis celui que le serveur a rendu ;
+// l'apercu, puis celui que le serveur a rendu ;
 // - « le nombre a change » : rien n'est dit parti, l'apercu se relit ;
 // - la limite du jour : aucun bouton, « reprenez demain » ;
 // - plus personne a inviter : l'etat vide, sans bouton ;
@@ -315,8 +315,8 @@ void main() {
       );
     });
 
-    // HARMONISATION-B, dette 4 : les deja inscrits ne recoivent rien, et la
-    // ligne dit pourquoi ; a zero, aucune ligne.
+    // Dette 4 : les deja inscrits ne recoivent rien, et la ligne dit pourquoi ;
+    // a zero, aucune ligne.
     testWidgets('les deja inscrits : la ligne dit qu ils ne recoivent rien', (
       tester,
     ) async {

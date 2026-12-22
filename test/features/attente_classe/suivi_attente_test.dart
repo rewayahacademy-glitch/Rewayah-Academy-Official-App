@@ -1,19 +1,19 @@
-// SUIVI-ATTENTE : l'ecran du suivi, monte dans un vrai GoRouter (le routeur
-// de l'ecran porte son parametre `demandeId` ; aucune page montee seule).
+// L'ecran du suivi, monte dans un vrai GoRouter (le routeur de l'ecran porte
+// son parametre `demandeId` ; aucune page montee seule).
 //
 // Ce que le test prouve :
 // - les cinq etapes, toujours les memes, et leur mot (S1) ;
 // - chaque etape franchie par le serveur seulement : aucune barre, aucun
-//   pourcentage, un marqueur qui change quand le serveur le dit ;
+// pourcentage, un marqueur qui change quand le serveur le dit ;
 // - ce que dit chaque etape, la date, le delai honnete, le delai depasse, le
-//   delai absent (S2) ;
+// delai absent (S2) ;
 // - les cas hors du chemin droit : refusee, retiree, classe en attente
-//   d'enseignant, liste d'attente, changement de creneau (S3) ;
+// d'enseignant, liste d'attente, changement de creneau (S3) ;
 // - la carte de l'enseignant : tout, ou seulement nom et langue ; jamais avant
-//   l'etape 4 (S4) ;
+// l'etape 4 (S4) ;
 // - la version simple de l'enfant : tutoiement, aucun delai chiffre (S6) ;
 // - les cinq etats : chargement, contenu, vide (avec son geste), erreur, hors
-//   ligne (S9) ;
+// ligne (S9) ;
 // - 320 px, texte x2, arabe (RTL), un seul bouton plein, aucun mot coupe.
 
 import 'package:flutter/material.dart';
@@ -384,14 +384,14 @@ void main() {
   });
 
   group('la carte de l\'enseignant (S4)', () {
-    // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : un seul
-    // pays, la residence ; le pays d'origine n'est plus affiche.
+    // DRAPEAUX : un seul pays, la residence ; le pays d'origine n'est plus
+    // affiche.
     testWidgets(
       'a l\'etape 4 : nom, langue, un seul pays, mot ; rien d\'autre',
       (WidgetTester tester) async {
         await _avecSuivi(tester, suiviToutEstPret());
         expect(_cle('attente-carte-enseignant'), findsOneWidget);
-        // Civilite et prenom ; jamais le nom de famille (revue du 13/11).
+        // Civilite et prenom ; jamais le nom de famille.
         expect(find.text('Sayyid Ibrahim'), findsOneWidget);
         expect(find.textContaining('Camara'), findsNothing);
         expect(_cle('attente-enseignant-langue'), findsOneWidget);
@@ -817,9 +817,8 @@ void main() {
     });
   });
 
-  // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
-  // enseignants se voit dans le suivi de la demande ; le toucher l'ouvre
-  // par-dessus (push) ; jamais dans la version simple de l'enfant.
+  // La liste des enseignants se voit dans le suivi de la demande ; le toucher
+  // l'ouvre par-dessus (push) ; jamais dans la version simple de l'enfant.
   group('NOS-ENSEIGNANTS-VISIBLE : le lien du suivi', () {
     final Override famille = sourceSessionProvider.overrideWithValue(
       FausseSourceSession(

@@ -1,9 +1,5 @@
-// WHATSAPP-FAMILLE (23/11/2026) puis LOT 5A (14/12/2026, lignes 41 et 42 de
-// l'inventaire) : le numero WhatsApp d'une famille vu par la direction, et ses
-// deux gestes, « Demander le numero » et « Ajouter le numero ».
-//
-// Une seule lecture, `whatsapp_fiche_direction` (migration 20261214500000) :
-// le numero, et ce qui est ecrit sur l'objet (qui l'a demande ou ajoute, et
+// Une seule lecture, `whatsapp_fiche_direction` (migration 20261214500000) : le
+// numero, et ce qui est ecrit sur l'objet (qui l'a demande ou ajoute, et
 // quand), et ce que le serveur permet (`peutDemander`, `peutAjouter`, ou la
 // raison pour laquelle aucun geste ne peut aboutir). L'adaptateur lit, il ne
 // calcule rien : direction active seulement, rien sous masquage d'identite,
@@ -251,9 +247,9 @@ final Provider<SystemeAppareil> systemeAppareilProvider =
 String _chiffres(String numero) => numero.replaceAll(RegExp('[^0-9]'), '');
 
 /// Le lien web de la conversation avec [numero] : `https://wa.me/<chiffres>`,
-/// sans le « + » ni rien qui ne soit un chiffre. Avec [texte]
-/// (WHATSAPP-MODELES, 15/12/2026), le message est pose dans la zone de
-/// saisie (`?text=`) ; sans lui, le lien est celui d'avant, a l'octet pres.
+/// sans le « + » ni rien qui ne soit un chiffre. Avec [texte], le message est
+/// pose dans la zone de saisie (`?text=`) ; sans lui, le lien est celui
+/// d'avant, a l'octet pres.
 Uri lienWhatsapp(String numero, {String? texte}) =>
     _avecTexte(Uri.https('wa.me', '/${_chiffres(numero)}'), texte);
 
@@ -283,9 +279,8 @@ Uri lienOuvertureWhatsapp(
 }) {
   final Uri web = lienWhatsapp(numero, texte: texte);
   if (systeme == SystemeAppareil.autre && professionnel) {
-    // Ordinateur (directeur, 14/12/2026 : « je n'ai pas l'app de bureau,
-    // juste le Web ») : WhatsApp Web directement sur la conversation, sans la
-    // page intermediaire de wa.me.
+    // Ordinateur : WhatsApp Web directement sur la conversation, sans la page
+    // intermediaire de wa.me.
     return _avecTexte(
       Uri.https('web.whatsapp.com', '/send', <String, String>{
         'phone': _chiffres(numero),
@@ -340,8 +335,7 @@ final Provider<OuvreurWhatsapp> ouvreurWhatsappProvider =
       };
     });
 
-// WHATSAPP-MODELES (directeur, 15/12/2026, PLAN WHATSAPP-LIENS parties 1 et 5) :
-// ecrire a une famille avec un modele, et noter le contact apres coup.
+// Ecrire a une famille avec un modele, et noter le contact apres coup.
 //
 // Le serveur remplit chaque modele (prenoms, classe, jours, heures chez la
 // famille puis a La Mecque, ce qui manque, mois et jour de suspension) et dit

@@ -1,13 +1,13 @@
-// RTL-ISOL-1 : valeurs et phrases francaises dans l'interface arabe (RTL).
-// Pages entieres, de haut en bas, pour que la pastille de capacite et le
-// conseil d'appareil soient dans le cadre (reserve de COUPE-MOTS-3b) :
-// - `espaceclasse_ens` / `espaceclasse_elv` : l'Espace Classe de
-//   demonstration (pastille « 3 élèves sur 6 places », conseil d'appareil,
-//   progression, ligne des eleves, duree avant le cours) ;
+// Valeurs et phrases francaises dans l'interface arabe (RTL). Pages entieres,
+// de haut en bas, pour que la pastille de capacite et le conseil d'appareil
+// soient dans le cadre :
+// - `espaceclasse_ens` / `espaceclasse_elv` : l'Espace Classe de demonstration
+// (pastille « 3 élèves sur 6 places », conseil d'appareil, progression, ligne
+// des eleves, duree avant le cours) ;
 // - `ma_classe_adulte` : la section « A propos » (« ... règles de tajwid. ») ;
-// - `comptes` : l'introduction de Comptes (point final) ;
-// Prefixe des PNG : variable `CAPTURE_PREFIXE` (avant | apres).
-// `CAPTURE_ARABE_SEUL=1` ne garde que l'arabe. Saute sans CAPTURE_DIR.
+// - `comptes` : l'introduction de Comptes (point final) ; Prefixe des PNG :
+// variable `CAPTURE_PREFIXE` (avant | apres). `CAPTURE_ARABE_SEUL=1` ne garde
+// que l'arabe. Saute sans CAPTURE_DIR.
 
 import 'dart:io';
 

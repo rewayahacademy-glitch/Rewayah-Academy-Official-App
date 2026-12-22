@@ -1,17 +1,14 @@
-// ACCUEIL-CANDIDAT (directeur, 20/11/2026) : l'onglet Messages de l'accueil
-// du candidat, en deux rubriques horizontales (`SelecteurSection`,
-// ONGLETS-1) :
-// - Messages : la conversation existante avec l'academie (`FilEnPlace`, le
-//   meme fil que la page Messages, employe sans le modifier) ; tant que la
-//   conversation n'est pas ouverte, l'entree existante
-//   (`EntreeMessagesCandidature`) l'ouvre a la demande du candidat ;
+// L'onglet Messages de l'accueil du candidat, en deux rubriques horizontales :
+// - Messages : la conversation existante avec l'academie (`FilEnPlace`, le meme
+// fil que la page Messages, employe sans le modifier) ; tant que la
+// conversation n'est pas ouverte, l'entree existante
+// (`EntreeMessagesCandidature`) l'ouvre a la demande du candidat ;
 // - Annonces : la grille des annonces (`AnnoncesCandidat`).
 //
-// C4 CANDIDATS (directeur, 03/12/2026) : la rubrique « A savoir » est
-// retiree. Elle ne portait que le lien du guide (a trois gestes de l'accueil)
-// et deux emplacements « bientot » vides ; le guide est desormais la premiere
-// carte de l'onglet Dossier. Une ancienne adresse `section=savoir` ouvre
-// Messages (`depuis`).
+// C4 CANDIDATS : la rubrique « A savoir » est retiree. Elle ne portait que le
+// lien du guide (a trois gestes de l'accueil) et deux emplacements « bientot »
+// vides ; le guide est desormais la premiere carte de l'onglet Dossier. Une
+// ancienne adresse `section=savoir` ouvre Messages (`depuis`).
 //
 // La rubrique est dans l'adresse (`/attente?onglet=messages&section=...`) :
 // recharger rend la meme rubrique.

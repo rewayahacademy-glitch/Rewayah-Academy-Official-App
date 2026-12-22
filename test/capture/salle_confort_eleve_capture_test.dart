@@ -1,8 +1,7 @@
-// SALLE-CONFORT-ELEVE : captures AVANT / APRES de la salle de l'eleve (page
-// presentee, camera allumee) : la barre avec ses commandes, puis le repos
-// (vignette rangee, commandes effacees : la languette reste-t-elle ?).
-// Saute sans CAPTURE_DIR ; le prefixe du nom (`CAPTURE_PHASE`) dit AVANT ou
-// APRES.
+// Captures AVANT / APRES de la salle de l'eleve (page presentee, camera
+// allumee) : la barre avec ses commandes, puis le repos (vignette rangee,
+// commandes effacees : la languette reste-t-elle ?). Saute sans CAPTURE_DIR ;
+// le prefixe du nom (`CAPTURE_PHASE`) dit AVANT ou APRES.
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
@@ -77,8 +76,8 @@ PresenceParticipant _ligne(String id, String prenom, String role) =>
       entreLe: DateTime.now(),
     );
 
-/// SALLE-ELEVE : la memoire « indication deja vue » ; `null` : le stockage du
-/// harnais (illisible, donc aucune indication).
+/// La memoire « indication deja vue » ; `null` : le stockage du harnais
+/// (illisible, donc aucune indication).
 StockagePreferences? _stockage;
 
 List<Override> _surcharges(FauxMoteurSalle moteur, FauxServiceVideo video) =>

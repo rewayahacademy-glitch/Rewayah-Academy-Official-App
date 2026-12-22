@@ -1,5 +1,4 @@
-/// SUIVI-FAMILLE (R20, directeur, 10/10/2026) : la frise « comme une
-/// livraison » de chaque demande de creneau, par eleve.
+/// La frise « comme une livraison » de chaque demande de creneau, par eleve.
 ///
 /// Etapes : demande envoyee, liste d'attente (seulement s'il y a lieu), classe
 /// creee, enseignant affecte, eleve integre, premiere seance. Le serveur
@@ -8,18 +7,18 @@
 ///
 /// Garanties du modele (R11, R20) :
 /// - **aucun rang de file, aucun autre demandeur** : le contrat ne porte ni
-///   position ni nombre ; seul le motif d'attente, en categories fermees ;
+/// position ni nombre ; seul le motif d'attente, en categories fermees ;
 /// - **heures murales du fuseau du foyer** ([EtapeFrise.quand]) : un instant
-///   UTC est refuse, aucune heure ne s'affiche plutot qu'une heure fausse
-///   (meme regle que `port_suivi_demandes.dart`) ;
+/// UTC est refuse, aucune heure ne s'affiche plutot qu'une heure fausse (meme
+/// regle que `port_suivi_demandes.dart`) ;
 /// - **jamais d'estimation inventee** : une date future n'existe que pour la
-///   premiere seance, et seulement si le serveur la connait ;
+/// premiere seance, et seulement si le serveur la connait ;
 /// - l'etat de chaque etape (fait, en cours, a venir) se deduit de la seule
-///   etape courante donnee par le serveur.
+/// etape courante donnee par le serveur.
 ///
 /// Aucun branchement serveur ici : en production le port est absent
-/// ([portFriseDemandesProvider] vaut `null`) ; l'ecran de suivi existant
-/// reste alors intact. Signature proposee en Contrats (C-20).
+/// ([portFriseDemandesProvider] vaut `null`) ; l'ecran de suivi existant reste
+/// alors intact. Signature proposee en Contrats (C-20).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -59,8 +58,8 @@ enum MotifAttente {
   inconnu,
 }
 
-/// Pourquoi une demande est close (BACK-FRONT-SUIVI-1). Texte de
-/// l'application, jamais un texte libre du serveur.
+/// Pourquoi une demande est close. Texte de l'application, jamais un texte
+/// libre du serveur.
 enum MotifClotureFrise {
   /// La famille a retire sa demande.
   retraitFamille,

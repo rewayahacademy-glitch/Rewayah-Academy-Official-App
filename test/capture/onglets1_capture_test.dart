@@ -115,8 +115,8 @@ void main() {
       }
     }
 
-    // ONGLETS-COUPE-1 : les quatre autres pages de Pedagogie a 320 px, ou la
-    // colonne debordait de 52 a 480 px (texte x1 et x2, clair et sombre).
+    // Les quatre autres pages de Pedagogie a 320 px, ou la colonne debordait de
+    // 52 a 480 px (texte x1 et x2, clair et sombre).
     for (final (String nom, String route) p in <(String, String)>[
       ('progression', Routes.adminPedagogieProgression),
       ('evaluations', Routes.adminPedagogieEvaluations),

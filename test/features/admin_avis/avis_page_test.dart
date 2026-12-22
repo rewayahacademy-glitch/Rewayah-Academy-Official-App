@@ -1,12 +1,12 @@
-// AVIS-PUBLICS : l'ecran de la direction (liens de collecte et moderation).
+// L'ecran de la direction (liens de collecte et moderation).
 //
 // Ce que le test prouve : les cinq etats de chaque section et le port absent ;
-// tous les champs d'un avis ; le texte n'est jamais modifiable ; publier
-// passe par une confirmation, refuser et retirer demandent un motif puis
-// redisent la consequence ; renoncer n'envoie rien ; chaque refus du serveur a
-// sa phrase et la liste est relue ; la creation d'un lien montre l'adresse
-// complete une seule fois, avec un bouton pour la copier ; fermer un lien
-// demande une confirmation ; 320 px, texte x2, francais et arabe, LTR et RTL.
+// tous les champs d'un avis ; le texte n'est jamais modifiable ; publier passe
+// par une confirmation, refuser et retirer demandent un motif puis redisent la
+// consequence ; renoncer n'envoie rien ; chaque refus du serveur a sa phrase et
+// la liste est relue ; la creation d'un lien montre l'adresse complete une
+// seule fois, avec un bouton pour la copier ; fermer un lien demande une
+// confirmation ; 320 px, texte x2, francais et arabe, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

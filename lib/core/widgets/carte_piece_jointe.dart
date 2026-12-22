@@ -1,11 +1,11 @@
 // La carte d'une piece jointe et l'entree « Joindre un fichier » des
-// communications (spec section 12, COM-BR-04).
+// communications.
 //
-// La carte affiche le nom (sans chemin), le type, la taille si elle est
-// connue, l'etat en toutes lettres, et l'action « Ouvrir » seulement si elle
-// est autorisee. Elle n'affiche JAMAIS la reference opaque, une URL de
-// stockage, un chemin interne ou un jeton : le modele `PieceJointe` ne les
-// porte pas, et rien ici ne lit `reference.valeur`.
+// La carte affiche le nom (sans chemin), le type, la taille si elle est connue,
+// l'etat en toutes lettres, et l'action « Ouvrir » seulement si elle est
+// autorisee. Elle n'affiche JAMAIS la reference opaque, une URL de stockage, un
+// chemin interne ou un jeton : le modele `PieceJointe` ne les porte pas, et
+// rien ici ne lit `reference.valeur`.
 //
 // L'entree « Joindre un fichier » est pilotee par `PortPolitiquePiecesJointes`
 // : tant que le serveur ne donne pas de politique (port de production,
@@ -55,7 +55,7 @@ class CartePieceJointe extends StatelessWidget {
   /// La piece a montrer.
   final PieceJointe piece;
 
-  /// Ouvre la piece (jeton ephemere demande au serveur au toucher, BR-1).
+  /// Ouvre la piece.
   final VoidCallback? onOuvrir;
 
   /// Retire la piece du message en preparation.
@@ -237,9 +237,9 @@ class CartePieceJointe extends StatelessWidget {
           ),
           if (_peutOuvrir) ...<Widget>[
             Ecart.vSm,
-            // m3 (revue COM-F-R) : le verbe seul a l'ecran, le nom dans
-            // le libelle semantique ; a 320 et texte double, « Ouvrir
-            // <nom long> » prenait quatre lignes.
+            // m3 : le verbe seul a l'ecran, le nom dans le libelle semantique ;
+            // a 320 et texte double, « Ouvrir <nom long> » prenait quatre
+            // lignes.
             LienFleche(
               key: cleOuvrir,
               libelle: p.ouvrir,

@@ -1,12 +1,11 @@
-// Mes classes (directeur, 30/10/2026) : « Rejoindre » parait a T-20 pile,
-// « En cours » a T0, la fin a la fin, sans recharger et sans lire le serveur
-// toutes les 30 s par carte (decision du pilote, point (d)).
+// Mes classes : « Rejoindre » parait a T-20 pile, « En cours » a T0, la fin a
+// la fin, sans recharger et sans lire le serveur toutes les 30 s par carte.
 //
-// Une horloge de Classe est lue une fois a l'affichage, puis une fois a
-// chacune de ses bascules (ouverture de la salle, debut, fin, fin de grace),
-// et a chaque signal de la veille temps reel. Entre deux lectures, le compte a
-// rebours avance a la minute, derive de l'instant serveur de la lecture plus
-// le temps attendu : jamais de l'horloge de l'appareil, qui derive.
+// Une horloge de Classe est lue une fois a l'affichage, puis une fois a chacune
+// de ses bascules (ouverture de la salle, debut, fin, fin de grace), et a
+// chaque signal de la veille temps reel. Entre deux lectures, le compte a
+// rebours avance a la minute, derive de l'instant serveur de la lecture plus le
+// temps attendu : jamais de l'horloge de l'appareil, qui derive.
 
 import 'dart:async';
 

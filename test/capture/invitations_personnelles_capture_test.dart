@@ -1,10 +1,9 @@
-// Captures du lot 7 INVITATIONS-PERSONNELLES (07/11/2026) :
 // - la feuille « Envoyer les codes personnels » de la direction, 390 et 1440 ;
 // - la page « Continuer » des familles deja inscrites, 390 x 844, avant et
-//   apres l'option (c) (PHASE=avant ou apres nomme les fichiers).
+// apres l'option (c) (PHASE=avant ou apres nomme les fichiers).
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Donnees inventees ; aucune adresse, aucune personne reelle.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees
+// inventees ; aucune adresse, aucune personne reelle.
 
 import 'dart:io';
 

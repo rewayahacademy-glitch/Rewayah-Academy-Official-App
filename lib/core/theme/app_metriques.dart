@@ -25,16 +25,14 @@ class AppMetriques extends ThemeExtension<AppMetriques> {
   /// Le mode d'interface courant.
   final InterfaceMode mode;
 
-  /// Cible tactile minimale : 72pt en mode enfant, 48pt en mode standard
-  /// (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-2-core-flutter.md` section 2).
+  /// Cible tactile minimale : 72pt en mode enfant, 48pt en mode standard.
   final double cibleTactile;
 
   /// Vrai en mode enfant.
   bool get estEnfant => mode == InterfaceMode.enfant;
 
   /// Rayon d'arrondi des surfaces, plus genereux en mode enfant : la tuile
-  /// Bento en mode enfant, la carte en mode standard
-  /// (`docs/archive/2026-09-pre-remise-a-plat/produit/design-tokens.md` section 8).
+  /// Bento en mode enfant, la carte en mode standard.
   double get rayon => estEnfant ? AppRadius.lg : AppRadius.md;
 
   /// L'arrondi correspondant a [rayon].

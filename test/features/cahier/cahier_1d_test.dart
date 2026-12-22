@@ -1,8 +1,7 @@
-// SALLE-1D (reprise du 10/12/2026, `fonctions.json` F03) : le cahier montre
-// « Obligatoire » une seule fois et une seule action principale, qui dit quoi
-// faire en premier. Chaque critere est joue sur le VRAI `CahierPage`, aux six
-// tailles de la recette, dans chaque etat (constat, exception, sans constat,
-// erreur, deja depose).
+// Le cahier montre « Obligatoire » une seule fois et une seule action
+// principale, qui dit quoi faire en premier. Chaque critere est joue sur le
+// VRAI `CahierPage`, aux six tailles de la recette, dans chaque etat (constat,
+// exception, sans constat, erreur, deja depose).
 //
 // Les tests ECHOUENT sur le cahier d'avant : « Obligatoire » se lisait deux
 // fois (la pastille et « Obligatoire apres chaque seance »), et « A valider »

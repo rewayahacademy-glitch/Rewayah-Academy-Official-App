@@ -1,12 +1,12 @@
 // Les mots et les tons des phases, des signaux et des etats de famille, et la
 // marque de famille. Un seul endroit pour les pages Eleves, Familles et
-// Famille (GESTION-ELEVES, V1-E-ELEVES-FAMILLES).
+// Famille.
 //
-// LOT 3 (13/12/2026, PLAN-MAITRE §2) : la situation d'un eleve, sa phrase
-// d'etat et sa ligne d'identite, ici aussi : un seul endroit pour la ligne de
-// la liste, le volet d'apercu, le dossier et la page Famille (ligne 16 : la
-// meme phrase partout). La phrase se compose de ce que le serveur ecrit
-// (`private.ge_etat_eleve`) : l'ecran ne devine aucune date.
+// La situation d'un eleve, sa phrase d'etat et sa ligne d'identite, ici aussi :
+// un seul endroit pour la ligne de la liste, le volet d'apercu, le dossier et
+// la page Famille (ligne 16 : la meme phrase partout). La phrase se compose de
+// ce que le serveur ecrit (`private.ge_etat_eleve`) : l'ecran ne devine aucune
+// date.
 
 import 'package:flutter/material.dart';
 
@@ -170,9 +170,9 @@ TonEtat tonSituation(SituationEleve s) => switch (s) {
 SituationEleve situationDe(LigneEleve e) =>
     situationOuPhase(e.situation, e.phase);
 
-/// La situation lue du serveur ; un serveur plus ancien ne l'ecrit pas :
-/// la phase seule (sans classe vaut « A placer »). Le meme mot dans la
-/// liste, le volet, le dossier et la famille (verificateur de #951).
+/// La situation lue du serveur ; un serveur plus ancien ne l'ecrit pas : la
+/// phase seule (sans classe vaut « A placer »). Le meme mot dans la liste, le
+/// volet, le dossier et la famille.
 SituationEleve situationOuPhase(SituationEleve situation, PhaseEleve? phase) {
   if (situation != SituationEleve.inconnue) return situation;
   return switch (phase ?? PhaseEleve.inconnue) {
@@ -277,8 +277,7 @@ String? nomLangueConnu(String? code) {
   return nom == code ? null : nom;
 }
 
-/// Le pays du fuseau en toutes lettres, sans drapeau (le drapeau n'est que
-/// dans le detail d'un profil : DECISION-DRAPEAUX-2026-12-03).
+/// Le pays du fuseau en toutes lettres, sans drapeau.
 String? paysEnLettres(String? fuseau) {
   final String? code = paysDuFuseau(fuseau);
   return code == null ? null : nomDuPays(code);
@@ -306,7 +305,7 @@ String ligneIdentite(LigneEleve e, {DateTime? maintenant}) => <String?>[
 /// « 2026 » seul a la ligne : verificateur de #951, 1280).
 String dateInsecable(DateTime d) => dateCourte(d).replaceAll(' ', '\u00A0');
 
-/// La raison d'une relance qui n'est pas partie (LOT 3B, lignes 65/72).
+/// La raison d'une relance qui n'est pas partie.
 String raisonRelance(String code) => switch (code) {
   'deja_relance' => t.ge.eleves.relance.raison.dejaRelance,
   'famille_injoignable' => t.ge.eleves.relance.raison.familleInjoignable,

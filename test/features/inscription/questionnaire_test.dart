@@ -1,9 +1,7 @@
-// ONBOARDING-PRAXIS (directeur, 22/11/2026 ; maquette validee
-// docs/current/maquettes/onboarding-praxis/prototype.html) : le questionnaire
-// avant le compte, guide par Praxis. Le plan des ecrans et ses branches
-// (lecture, memorise, detail), les prenoms en lettres, ce qui part au
-// serveur, la garde « Enseigner » (la candidature sans invitation, sans
-// compte eleve), « Pour plusieurs enfants », l'acces, et les captures R3.
+// Le questionnaire avant le compte, guide par Praxis. Le plan des ecrans et ses
+// branches (lecture, memorise, detail), les prenoms en lettres, ce qui part au
+// serveur, la garde « Enseigner » (la candidature sans invitation, sans compte
+// eleve), « Pour plusieurs enfants », l'acces, et les captures R3.
 
 import 'dart:async';
 
@@ -163,7 +161,7 @@ void main() {
         'recap',
       ]);
       expect(_moiComplet.complet, isTrue);
-      // Aucune question « enseignante obligatoire » (directeur, 22/11).
+      // Aucune question « enseignante obligatoire ».
       expect(
         SorteEtape.values.map((SorteEtape s) => s.name),
         isNot(contains('enseignante')),
@@ -426,8 +424,7 @@ void main() {
       expect(_titre(tester), t.onboarding.accueil.titre);
       expect(_bulle(tester), t.onboarding.accueil.dit);
       expect(find.byKey(PraxisGuide.cle), findsOneWidget);
-      // Les gestes de la maquette (directeur, 22/11/2026) : salut a
-      // l'accueil.
+      // Les gestes de la maquette : salut a l'accueil.
       PraxisGuide praxis() =>
           tester.widget<PraxisGuide>(find.byType(PraxisGuide));
       expect(praxis().geste, Geste.salut);
@@ -835,8 +832,8 @@ void main() {
       expect(_bulle(tester), t.onboarding.pourQui.mineurReponse);
     });
 
-    // La garde « Enseigner » (directeur, 22/11/2026) : la candidature
-    // commence ici, sans invitation ; aucun apprenant, aucun compte eleve.
+    // La garde « Enseigner » : la candidature commence ici, sans invitation ;
+    // aucun apprenant, aucun compte eleve.
     testWidgets('« Enseigner » : la candidature sans invitation, par le lien '
         'du candidat, sans rien du questionnaire', (WidgetTester tester) async {
       ecrireMemoireAppareil(
@@ -964,7 +961,7 @@ void main() {
     });
 
     // Sur ordinateur, jamais une carte de telephone etiree : deux colonnes
-    // bornees (directeur, regle repetee le 21/11/2026).
+    // bornees.
     for (final Size taille in <Size>[
       const Size(320, 640),
       const Size(1280, 800),
@@ -999,11 +996,9 @@ void main() {
       });
     }
   });
-  // Directeur, 22/11/2026 (sur la maquette) : avec deux enfants, seul le
-  // prenom du deuxieme a ete demande, et les deux cartes « point de depart »
-  // portaient le meme prenom. Dans l'application, c'est impossible : chaque
-  // enfant passe par toutes ses questions, a son prenom ; chaque apprenant est
-  // un objet distinct ; chaque prenom est la ou il doit etre.
+  // Dans l'application, c'est impossible : chaque enfant passe par toutes ses
+  // questions, a son prenom ; chaque apprenant est un objet distinct ; chaque
+  // prenom est la ou il doit etre.
   group('deux enfants : chacun ses questions, son prenom partout', () {
     testWidgets('« Pour plusieurs enfants », ajout depuis la famille, retour '
         'arriere : aucun ecran saute, aucun prenom melange', (

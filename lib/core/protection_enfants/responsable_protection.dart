@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Le responsable de la protection des enfants, tel que l'administration l'a
-/// saisi (PE, 18/10/2026).
+/// saisi.
 ///
 /// **Rien n'est en dur** : le nom affiche et le courriel de contact sont deux
 /// reglages de `app_config` (`protection_enfants.responsable_nom` et

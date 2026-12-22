@@ -8,9 +8,9 @@ import 'package:rewayah_academy/core/widgets/commande_salle.dart';
 
 import '../../support/hote_theme.dart';
 
-/// ETATS-BTN-1 (revue du directeur, 01/10/2026) : une bascule de la salle
-/// montre son etat par trois signaux cumules (disque plein ou contour seul,
-/// icone differente, mot d'etat), jamais par la couleur seule.
+/// Une bascule de la salle montre son etat par trois signaux cumules (disque
+/// plein ou contour seul, icone differente, mot d'etat), jamais par la couleur
+/// seule.
 
 const Key _micro = ValueKey<String>('micro');
 const Key _camera = ValueKey<String>('camera');

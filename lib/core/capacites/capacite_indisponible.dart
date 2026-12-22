@@ -29,8 +29,6 @@ class CapaciteIndisponible implements Exception {
   /// Cree l'exception pour une dependance donnee.
   const CapaciteIndisponible(this.dependance);
 
-  /// L'identifiant de ce qui manque : `DB-xxx`, `LOT-x`, `AD-BR-nn` ou
-  /// `COM-BR-nn`.
   final String dependance;
 
   @override

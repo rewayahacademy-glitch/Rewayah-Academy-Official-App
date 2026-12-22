@@ -62,9 +62,9 @@ import '../suivi_eleve/entree_bibliotheque.dart';
 /// Ce que `mes_groupes_v` ne porte pas encore d'une Classe : son niveau, sa
 /// langue, et le fait que l'enseignant l'assure en remplacement.
 ///
-/// **Aucune source serveur a ce jour** (backend reporte a BR-1) : la
-/// demonstration surcharge [detailsClassesProvider]. Sans detail, la ligne
-/// n'affiche simplement pas ces mots ; rien n'est invente (DESIGN-GOV §1).
+/// **Aucune source serveur a ce jour** : la demonstration surcharge
+/// [detailsClassesProvider]. Sans detail, la ligne n'affiche simplement pas ces
+/// mots ; rien n'est invente.
 @immutable
 class DetailClasse {
   /// Cree le detail.
@@ -94,8 +94,8 @@ class DetailClasse {
   final bool remplacement;
 }
 
-/// Les details des Classes, par identifiant de groupe. Vide tant que la
-/// source n'est pas branchee (BR-1).
+/// Les details des Classes, par identifiant de groupe. Vide tant que la source
+/// n'est pas branchee.
 final Provider<Map<String, DetailClasse>> detailsClassesProvider =
     Provider<Map<String, DetailClasse>>(
       (Ref _) => const <String, DetailClasse>{},
@@ -158,9 +158,8 @@ class ClasseListee {
   bool get aCompleter => pointAEcrire || cahierAValider;
 }
 
-/// Compose les lignes et les trie selon le doc 04 §12.2 :
 /// 1. la Classe dont la seance est la plus proche, puis les suivantes dans
-///    l'ordre de leur prochaine seance ;
+/// l'ordre de leur prochaine seance ;
 /// 2. les autres Classes actives, sans prochaine seance, par nom.
 ///
 /// `mes_groupes_v` ne rend que les groupes actifs de l'enseignant : une Classe
@@ -216,13 +215,12 @@ List<ClasseListee> classesTriees({
   return lignes;
 }
 
-/// `ENS-09` : les Classes de l'enseignant.
 class MesClassesPage extends ConsumerWidget {
   /// Cree la page.
   const MesClassesPage({super.key, this.onOuvrirClasse, this.ouvrable});
 
-  /// Ce que fait une ligne pressee. Par defaut, l'Espace Classe (`ENS-07`) ;
-  /// la demonstration le remplace pour rester dans ses donnees.
+  /// Ce que fait une ligne pressee. Par defaut, l'Espace Classe ; la
+  /// demonstration le remplace pour rester dans ses donnees.
   final void Function(String groupeId)? onOuvrirClasse;
 
   /// Vrai pour une Classe qui s'ouvre ; par defaut, toutes. La demonstration
@@ -232,8 +230,6 @@ class MesClassesPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AsyncValue<List<GroupeEnseignant>> groupes = ref.watch(
       groupesEnseignantProvider,
@@ -284,10 +280,8 @@ class MesClassesPage extends ConsumerWidget {
           (ouvrable?.call(l.groupe.id) ?? true)
           ? () => ouvrir(l.groupe.id)
           : null;
-      // Mes classes (directeur, 30/10/2026) : l'ordre se recalcule a chaque
-      // bascule (ouverture a T-20, debut, fin) et a chaque minute, sans
-      // recharger.
-      // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : T-5 a l'heure du
+      // Mes classes : l'ordre se recalcule a chaque bascule (ouverture a T-20,
+      // debut, fin) et a chaque minute, sans recharger. T-5 a l'heure du
       // serveur, lue dans l'ancre (une seule lecture par session).
       final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
       corps = CadenceSeance(
@@ -383,11 +377,11 @@ class MesClassesPage extends ConsumerWidget {
       );
     }
 
-    // L11 (maquette `enseignant/classes.html`, 11/12/2026) : sur ordinateur,
-    // les Classes a gauche et, a droite, « Commun a toutes vos classes » (la
-    // Bibliotheque, la presentation aux familles, l'entree des Messages) ;
-    // sur telephone, la Bibliotheque en tete, puis les Classes, puis le reste,
-    // dans l'ordre d'avant. Aucune entree n'est retiree, aucune n'est doublee.
+    // Sur ordinateur, les Classes a gauche et, a droite, « Commun a toutes vos
+    // classes » (la Bibliotheque, la presentation aux familles, l'entree des
+    // Messages) ; sur telephone, la Bibliotheque en tete, puis les Classes,
+    // puis le reste, dans l'ordre d'avant. Aucune entree n'est retiree, aucune
+    // n'est doublee.
     final Widget bibliotheque = EntreeBibliothequeMaClasse(
       legende: t.tc.bibliotheque.detail.entreeDetailEnseignant,
     );
@@ -537,8 +531,8 @@ class _GrilleClasses extends StatelessWidget {
   );
 }
 
-/// L'etat du bouton d'une Classe a [maintenant] (CTA-FIN-1, `ctaSeance`) :
-/// le seuil d'ouverture est [seuilOuvertureSalle], la source unique.
+/// L'etat du bouton d'une Classe a [maintenant] : le seuil d'ouverture est
+/// [seuilOuvertureSalle], la source unique.
 CtaSeance? _cta(
   ClasseListee l,
   DateTime maintenant,
@@ -571,10 +565,9 @@ String? _etape(ClasseListee l) {
   return isolerSens(t.enseignant.classes.etape(n: ordre, nom: nom));
 }
 
-/// La teinte d'identite d'une Classe : stable (FNV-1a sur son identifiant),
-/// prise parmi les teintes d'identite pastel (les plus douces, en clair comme en
-/// sombre).
-/// Public : le dossier de la Classe (`FicheGroupePage`) porte la meme teinte.
+/// La teinte d'identite d'une Classe : stable, prise parmi les teintes
+/// d'identite pastel (les plus douces, en clair comme en sombre). Public : le
+/// dossier de la Classe (`FicheGroupePage`) porte la meme teinte.
 AppColorPair teinteClasse(AppPalette palette, String cle) {
   final List<AppColorPair> douces = <AppColorPair>[
     for (final AppColorPair c in palette.teintesIdentite)
@@ -609,8 +602,8 @@ String _monogramme(String libelle) {
 }
 
 /// Pour qui est la Classe : « Enfants » ou « Adultes », ou, quand le serveur
-/// dit son genre (P6-AGE-GENRE-CLASSE), « Filles », « Hommes », « Enfants ·
-/// Mixte ». Le serveur ne porte aucune tranche d'age : elle n'est pas dite.
+/// dit son genre, « Filles », « Hommes », « Enfants · Mixte ». Le serveur ne
+/// porte aucune tranche d'age : elle n'est pas dite.
 String _public(ClasseListee l) =>
     libellePublicClasse(l.groupe.type, l.groupe.genre) ??
     (l.groupe.type == TypePublicGroupe.adulte
@@ -784,7 +777,7 @@ class _EleveursClasse extends ConsumerWidget {
               afficherNom: false,
             ),
           ),
-        // COUPE-MOTS-2 : chaque ligne dans un isolat a sens detecte.
+        // Chaque ligne dans un isolat a sens detecte.
         Text(isolerSens(_effectif(classe)), style: doux),
       ],
     );
@@ -1120,10 +1113,10 @@ class _BasculeVue extends StatelessWidget {
   }
 }
 
-/// La Classe en cours ou la plus proche, en tete et mise en avant : une
-/// carte a elle (K-55, separee de la liste par un ecart), avec « Rejoindre la
-/// salle » seulement quand la salle est ouverte (CTA-FIN-1). C'est le seul
-/// bouton plein de l'ecran (K-56) ; avant l'ouverture, la carte n'en a pas.
+/// La Classe en cours ou la plus proche, en tete et mise en avant : une carte a
+/// elle (K-55, separee de la liste par un ecart), avec « Rejoindre la salle »
+/// seulement quand la salle est ouverte. C'est le seul bouton plein de l'ecran
+/// (K-56) ; avant l'ouverture, la carte n'en a pas.
 class ClasseALaUne extends ConsumerWidget {
   /// Cree la carte.
   const ClasseALaUne({
@@ -1168,8 +1161,8 @@ class ClasseALaUne extends ConsumerWidget {
     final String groupeId = classe.groupe.id;
     final bool rejoindre =
         cta?.etat == EtatCtaSeance.rejoindre && seance != null;
-    // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : de T-20 a T-5, le
-    // bouton dit ce qu'il fait ; « Rejoindre la salle » a T-5.
+    // De T-20 a T-5, le bouton dit ce qu'il fait ; « Rejoindre la salle » a
+    // T-5.
     final bool essai = cta?.essaiSeulement ?? false;
     return _CarteClasse(
       classe: classe,
@@ -1191,7 +1184,7 @@ class ClasseALaUne extends ConsumerWidget {
               onPress: () {
                 final GoRouter routeur = GoRouter.of(context);
                 // Le cours du moment sans seance en base : le concierge la
-                // cree, puis l'enseignant entre avec elle (30/10/2026).
+                // cree, puis l'enseignant entre avec elle.
                 unawaited(
                   rejoindreClasse(
                     context,
@@ -1207,9 +1200,9 @@ class ClasseALaUne extends ConsumerWidget {
   }
 }
 
-/// Les marques d'une ligne de Mes Classes : le rappel « Cahier de
-/// transmission a valider » et la pastille « Remplacement ». Public pour que
-/// la galerie montre le composant reel (revue COUPE-MOTS-1-R, m7).
+/// Les marques d'une ligne de Mes Classes : le rappel « Cahier de transmission
+/// a valider » et la pastille « Remplacement ». Public pour que la galerie
+/// montre le composant reel.
 class MarquesClasse extends StatelessWidget {
   /// Cree les marques ; au moins l'une des deux est vraie.
   const MarquesClasse({
@@ -1223,7 +1216,7 @@ class MarquesClasse extends StatelessWidget {
   /// Une seance de la Classe attend son point de fin de seance.
   final bool pointAEcrire;
 
-  /// La seance de la Classe se tient (« En direct », ON-AIR-1).
+  /// La seance de la Classe se tient.
   final bool enDirect;
 
   /// Un cahier de la Classe attend sa validation (K-45).
@@ -1234,11 +1227,11 @@ class MarquesClasse extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    // Wrap, jamais Row : le mot « Cahier de transmission a valider »
-    // (LIB-CAHIER-1) passe a la ligne et la pastille passe sous lui, au lieu
-    // de deborder a 320 px ou a 200 % (lecon 8, K-41.6). La borne vient de
-    // `LigneRubrique`, qui mesure sa ligne (CORR-SUITE-2) : plus de largeur
-    // fixe de 200, qui repliait la marque meme a 1280 px.
+    // Wrap, jamais Row : le mot « Cahier de transmission a valider » passe a la
+    // ligne et la pastille passe sous lui, au lieu de deborder a 320 px ou a
+    // 200 % (lecon 8, K-41.6). La borne vient de `LigneRubrique`, qui mesure sa
+    // ligne : plus de largeur fixe de 200, qui repliait la marque meme a 1280
+    // px.
     spacing: AppSpacing.sm,
     runSpacing: AppSpacing.xs,
     crossAxisAlignment: WrapCrossAlignment.center,

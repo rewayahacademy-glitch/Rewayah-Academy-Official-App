@@ -1,5 +1,5 @@
-// CANDIDATS-FLUX (06/11/2026) : la route de l'import des formulaires de
-// candidature (ADM-23, portee de la PR 50), sous Personnes > Candidatures.
+// La route de l'import des formulaires de candidature, sous Personnes >
+// Candidatures.
 //
 // **Aucun `GoRouter` n'est construit ici** (un seul routeur,
 // `lib/core/router/app_router.dart`) : ce fichier rend une route, que le
@@ -7,12 +7,8 @@
 // par le routeur, qui seul la connait.
 //
 // La route se declare AVANT `Routes.adminPersonnesCandidature`
-// (`/admin/personnes/candidatures/:reference`, contrainte R5) : sinon
-// « import » serait lu comme une reference `CAND-...`.
-//
-// Une vraie route et non une page empilee : le robot du 06/11 a montre qu'une
-// page posee par `Navigator.push` restait au-dessus quand la direction allait
-// ailleurs par l'adresse.
+// (`/admin/personnes/candidatures/:reference`, contrainte R5) : sinon « import
+// » serait lu comme une reference `CAND-...`.
 library;
 
 import 'package:flutter/widgets.dart';

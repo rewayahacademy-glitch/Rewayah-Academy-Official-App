@@ -1,27 +1,23 @@
-// Inviter la conjointe ou le conjoint (EA-6, planche 2.2, UX_REVIEW_07
-// ligne 9) : deux etapes, les coordonnees puis « Verifier et envoyer », et le
-// detail de l'invitation envoyee, qui se laisse annuler. Etats du doc
-// section 5.2 cote titulaire : en preparation (etape 2), envoyee, expiree et
-// annulee (sur la ligne de Ma famille, F21), erreur reseau, double envoi,
-// reponse tardive apres annulation (le serveur ne rattache personne, la
-// ligne reste « annulee » ; la demonstration fait arriver cette acceptation
-// tardive, `DonneesAdulteDemo.acceptationRecue`, EA-6c).
+// Inviter la conjointe ou le conjoint : deux etapes, les coordonnees puis «
+// Verifier et envoyer », et le detail de l'invitation envoyee, qui se laisse
+// annuler. Etats du doc section 5.2 cote titulaire : en preparation (etape 2),
+// envoyee, expiree et annulee (sur la ligne de Ma famille, F21), erreur reseau,
+// double envoi, reponse tardive apres annulation.
 //
-// Textes (EA-6c) : le titre « Inviter ma conjointe / mon conjoint » et les
-// boutons « Continuer » puis « Envoyer l'invitation » suivent la decision
-// E4 ; l'en-tete, sa phrase et l'aide de l'adresse viennent de la planche
-// 2.2 et du doc section 19 ; les echecs reseau suivent D5 mot pour mot.
-// Les autres libelles n'ont aucune source (spec, planche) : chacun est
-// marque « libelle provisoire, lexique D4 » la ou il est lu.
+// Textes : le titre « Inviter ma conjointe / mon conjoint » et les boutons «
+// Continuer » puis « Envoyer l'invitation » suivent la decision E4 ; l'en-tete,
+// sa phrase et l'aide de l'adresse viennent de la planche 2.2 et du doc section
+// 19 ; les echecs reseau suivent D5 mot pour mot. Les autres libelles n'ont
+// aucune source (spec, planche) : chacun est marque « libelle provisoire,
+// lexique D4 » la ou il est lu.
 //
 // Rien de recree (K-51) : `PageEtape` et sa rangee d'etape, `ActionPrincipale`,
 // `EtatSysteme`, `ConfirmDestructive`, `LigneCleValeur`, `PageShell`.
 //
-// **Aucune source serveur a ce jour** (EA-BR-15) : le port rend
-// `CapaciteIndisponible`, la demonstration le surcharge (K-28). L'envoi est
-// neutre (F4) : aucune reponse ne dit si l'adresse a deja un compte, ni quel
-// genre il porte ; seule une erreur de format est dite, apres la sortie du
-// champ.
+// **Aucune source serveur a ce jour** : le port rend `CapaciteIndisponible`, la
+// demonstration le surcharge (K-28). L'envoi est neutre (F4) : aucune reponse
+// ne dit si l'adresse a deja un compte, ni quel genre il porte ; seule une
+// erreur de format est dite, apres la sortie du champ.
 
 import 'dart:async';
 
@@ -95,18 +91,18 @@ import 'ligne_membre.dart' show dateEcheance;
 import 'photo_eleve.dart';
 import 'place_adulte.dart';
 
-// Le cote du second adulte (EA-7) partage les briques privees de cette page
-// (titre, note, actions, colonne, focus a l'apparition) : rien de recree.
+// Le cote du second adulte partage les briques privees de cette page (titre,
+// note, actions, colonne, focus a l'apparition) : rien de recree.
 part 'acceptation_invitation.dart';
 // « Ajouter ma famille » (EA-PL parcours) aussi.
 part 'ajouter_ma_famille.dart';
-// La recharge du foyer (EA-10) aussi.
+// La recharge du foyer aussi.
 part 'recharge_foyer.dart';
-// La reprise du foyer (EA-11) aussi.
+// La reprise du foyer aussi.
 part 'reprise_foyer.dart';
-// Et son resultat, les huit etats du paiement (FI-8).
+// Et son resultat, les huit etats du paiement.
 part 'resultat_recharge.dart';
-// La sortie et le delai (EA-8) aussi.
+// La sortie et le delai aussi.
 part 'sortie_forfait.dart';
 
 /// Ce que le titulaire envoie : le prenom et l'adresse (obligatoires), le nom
@@ -178,7 +174,7 @@ final class AnnulationEchecReseau extends ResultatAnnulation {
   const AnnulationEchecReseau();
 }
 
-/// L'invitation du second adulte, cote titulaire (EA-BR-15).
+/// L'invitation du second adulte, cote titulaire.
 abstract interface class PortInvitationConjoint {
   /// Envoie l'invitation. Une seule invitation active par foyer : le serveur
   /// le verifie.
@@ -188,7 +184,7 @@ abstract interface class PortInvitationConjoint {
   Future<ResultatAnnulation> annuler();
 }
 
-/// **Aucune source serveur a ce jour** (EA-BR-15).
+/// **Aucune source serveur a ce jour**.
 class _InvitationIndisponible implements PortInvitationConjoint {
   const _InvitationIndisponible();
 
@@ -232,8 +228,8 @@ class InviterConjointPage extends ConsumerStatefulWidget {
   });
 
   /// Vrai pour une conjointe, faux pour un conjoint (F3) ; `null` quand le
-  /// genre du titulaire n'est pas enregistre : une forme neutre, jamais
-  /// devinee d'apres le prenom (N2, decision du pilote du 03/11/2026).
+  /// genre du titulaire n'est pas enregistre : une forme neutre, jamais devinee
+  /// d'apres le prenom.
   final bool? placeFeminine;
 
   /// Vrai quand la page s'ouvre depuis le Foyer du tuteur (N2, FA1) : le
@@ -256,7 +252,7 @@ class InviterConjointPage extends ConsumerStatefulWidget {
   /// Le champ adresse.
   static const Key courrielKey = Key('invitation.courriel');
 
-  /// « Continuer » (etape 1, decision E4 ; corrige en EA-5c).
+  /// « Continuer ».
   static const Key verifierKey = Key('invitation.verifier');
 
   /// « Modifier » (etape 2).
@@ -558,7 +554,7 @@ class _InviterConjointPageState extends ConsumerState<InviterConjointPage> {
   Widget _pageVerification(BuildContext context, bool horsLigne) {
     final String nom = _nom.text.trim();
     final Widget? etat = switch (_echec) {
-      // D5 : l'ecran ne dit que ce qu'il sait, l'envoi n'est pas confirme.
+      // L'ecran ne dit que ce qu'il sait, l'envoi n'est pas confirme.
       _Echec.reseau => EtatSysteme(
         nature: NatureEtat.echecServeur,
         titre: t.adulte.invitation.echecTitre,
@@ -637,9 +633,8 @@ class _InviterConjointPageState extends ConsumerState<InviterConjointPage> {
             niveau: NiveauAction.secondaire,
             pleineLargeur: false,
           ),
-          // Hors ligne, indisponible ou refuse : l'envoi ne peut pas
-          // aboutir, il n'est pas rendu ; la note ou l'etat au-dessus le dit
-          // (BOUTONS-GRISES-1).
+          // Hors ligne, indisponible ou refuse : l'envoi ne peut pas aboutir,
+          // il n'est pas rendu ; la note ou l'etat au-dessus le dit.
           principale:
               horsLigne ||
                   _echec == _Echec.indisponible ||
@@ -673,9 +668,9 @@ class InvitationEnvoyeePage extends ConsumerStatefulWidget {
   /// L'invitation, telle que le serveur la rend.
   final InvitationEnvoyee invitation;
 
-  /// INVITATION-SECOND-ADULTE (07/11/2026) : l'echeance et les renvois
-  /// restants, lus sur le serveur (`mon_invitation_envoyee`) ; `null` en
-  /// demonstration, ou « Renvoyer l'invitation » n'est pas rendu.
+  /// L'echeance et les renvois restants, lus sur le serveur
+  /// (`mon_invitation_envoyee`) ; `null` en demonstration, ou « Renvoyer
+  /// l'invitation » n'est pas rendu.
   final InvitationEnAttente? attente;
 
   /// « Renvoyer l'invitation ».
@@ -803,7 +798,7 @@ class _InvitationEnvoyeePageState extends ConsumerState<InvitationEnvoyeePage> {
     return PageShell(
       titre: t.adulte.famille.place.invitationEnvoyee,
       onRetour: widget.onRetour,
-      // Le contenu part du bord du titre de la page, aussi a 1440 (EA-6c).
+      // Le contenu part du bord du titre de la page, aussi a 1440.
       child: _Colonne(
         auBordDeDebut: true,
         child: Column(
@@ -823,7 +818,7 @@ class _InvitationEnvoyeePageState extends ConsumerState<InvitationEnvoyeePage> {
                       valeur: prenom,
                     ),
                   // Coordonnee d'un autre membre de la famille : hors de la
-                  // selection (directeur, 07/11/2026).
+                  // selection.
                   if (invitation.courriel case final String courriel)
                     TexteProtege(
                       child: LigneCleValeur(
@@ -862,7 +857,7 @@ class _InvitationEnvoyeePageState extends ConsumerState<InvitationEnvoyeePage> {
                 child: phrase,
               ),
             ],
-            // D5 : l'annulation n'est pas confirmee, rien de plus.
+            // L'annulation n'est pas confirmee, rien de plus.
             if (_echec == _Echec.reseau) ...<Widget>[
               Ecart.vLg,
               _FocusALApparition(
@@ -886,8 +881,8 @@ class _InvitationEnvoyeePageState extends ConsumerState<InvitationEnvoyeePage> {
               _Note(texte: t.adulte.invitation.annulerHorsLigne),
             ],
             // Destructif : jamais un second bouton plein (contrat B). Hors
-            // ligne ou indisponible, l'annulation n'est pas rendue : la note
-            // ou l'etat au-dessus le dit (BOUTONS-GRISES-1).
+            // ligne ou indisponible, l'annulation n'est pas rendue : la note ou
+            // l'etat au-dessus le dit.
             if (!horsLigne && _echec != _Echec.indisponible) ...<Widget>[
               Ecart.vLg,
               _Actions(
@@ -924,9 +919,9 @@ class _InvitationEnvoyeePageState extends ConsumerState<InvitationEnvoyeePage> {
   }
 }
 
-/// Le resultat de l'envoi : ce que la reponse dit, et seulement cela (E7),
-/// dans la grammaire partagee `EcranResultat` (M4), comme la sortie (EA-8) :
-/// aucune coche, aucun « succes », le ton neutre.
+/// Le resultat de l'envoi : ce que la reponse dit, et seulement cela (E7), dans
+/// la grammaire partagee `EcranResultat` (M4), comme la sortie : aucune coche,
+/// aucun « succes », le ton neutre.
 class _Resultat extends StatelessWidget {
   const _Resultat({required this.courriel, required this.onRevenir});
 
@@ -1050,9 +1045,9 @@ class _Carte extends StatelessWidget {
 class _Actions extends StatelessWidget {
   const _Actions({required this.principale, this.secondaire});
 
-  /// L'action principale ; `null` quand elle ne peut pas aboutir (hors
-  /// ligne, fonction indisponible) : elle n'est pas rendue, jamais grisee,
-  /// et la note ou l'etat au-dessus dit pourquoi (BOUTONS-GRISES-1).
+  /// L'action principale ; `null` quand elle ne peut pas aboutir (hors ligne,
+  /// fonction indisponible) : elle n'est pas rendue, jamais grisee, et la note
+  /// ou l'etat au-dessus dit pourquoi.
   final Widget? principale;
   final Widget? secondaire;
 
@@ -1065,10 +1060,10 @@ class _Actions extends StatelessWidget {
   );
 }
 
-/// La colonne bornee a la largeur de dialogue (contrat D) : pleine largeur
-/// sur telephone, jamais etiree sur bureau. Centree sous la rangee d'etape ;
-/// au bord de debut sous le titre d'un `PageShell`, pour que le contenu parte
-/// du meme bord que le titre (EA-6c).
+/// La colonne bornee a la largeur de dialogue (contrat D) : pleine largeur sur
+/// telephone, jamais etiree sur bureau. Centree sous la rangee d'etape ; au
+/// bord de debut sous le titre d'un `PageShell`, pour que le contenu parte du
+/// meme bord que le titre.
 class _Colonne extends StatelessWidget {
   const _Colonne({required this.child, this.auBordDeDebut = false});
 
@@ -1087,8 +1082,8 @@ class _Colonne extends StatelessWidget {
   }
 }
 
-/// Prend le focus a son apparition (EA-6c) : le titre de l'etape 2, un echec
-/// ou le resultat sont lus d'abord, au clavier comme au lecteur d'ecran.
+/// Prend le focus a son apparition : le titre de l'etape 2, un echec ou le
+/// resultat sont lus d'abord, au clavier comme au lecteur d'ecran.
 class _FocusALApparition extends StatefulWidget {
   const _FocusALApparition({required this.child, super.key});
 

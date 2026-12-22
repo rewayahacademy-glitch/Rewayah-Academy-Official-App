@@ -25,7 +25,7 @@ import '../../core/widgets/raccourci_tactile.dart';
 /// Le seul point d'affichage du portrait d'un eleve dans le Foyer et sa fiche.
 /// Lue par `value`, jamais par le type de l'`AsyncValue` : tant que l'URL
 /// manque ou echoue, la tuile montre les initiales, ce qui est le repli prevu
-/// par `AvatarTile` (ADR-012).
+/// par `AvatarTile`.
 class PhotoEleve extends ConsumerWidget {
   /// Cree la photo.
   const PhotoEleve({
@@ -36,10 +36,9 @@ class PhotoEleve extends ConsumerWidget {
     this.personneId,
   });
 
-  /// L'identifiant de profil de la personne (PHOTOS-2a). Quand il est connu,
-  /// la photo vient du fournisseur unique `photoPersonneProvider`, qui
-  /// applique au serveur la regle de qui voit quoi ; [cleAvatar] ne sert plus
-  /// qu'a defaut.
+  /// L'identifiant de profil de la personne. Quand il est connu, la photo vient
+  /// du fournisseur unique `photoPersonneProvider`, qui applique au serveur la
+  /// regle de qui voit quoi ; [cleAvatar] ne sert plus qu'a defaut.
   final String? personneId;
 
   /// Le prenom, source des initiales de repli.
@@ -134,8 +133,8 @@ class _EditeurPhotoEleveState extends ConsumerState<EditeurPhotoEleve> {
     try {
       photo = await ref.read(selecteurPhotoProvider).choisirPhoto();
     } on FichierRefuse catch (refus) {
-      // COMPLEMENT-ET-FORMATS : format ou taille refuses au choix, avant tout
-      // envoi, avec la phrase qui dit quoi faire.
+      // Format ou taille refuses au choix, avant tout envoi, avec la phrase qui
+      // dit quoi faire.
       if (mounted) setState(() => _refus = phraseRefusFichier(refus));
       return;
     } on Object {
@@ -199,9 +198,9 @@ class _EditeurPhotoEleveState extends ConsumerState<EditeurPhotoEleve> {
     }
     setState(() => _phase = _Phase.enregistrement);
     try {
-      // PHOTO-FOYER (07/11/2026) : une seule cle par personne. La photo du
-      // tuteur lui-meme passe par sa porte d'adulte (`poser_ma_photo`) ; celle
-      // d'un membre du foyer sans compte propre, par `poser_photo_eleve`.
+      // Une seule cle par personne. La photo du tuteur lui-meme passe par sa
+      // porte d'adulte (`poser_ma_photo`) ; celle d'un membre du foyer sans
+      // compte propre, par `poser_photo_eleve`.
       if (_profil.eleveId == ref.read(sessionProvider).profileId) {
         await ref.read(portPhotosProvider).poserMaPhoto(cle);
       } else {
@@ -261,8 +260,8 @@ class _EditeurPhotoEleveState extends ConsumerState<EditeurPhotoEleve> {
 
     final Widget portrait = avecApercu
         ? _Apercu(photo: photo)
-        // Toucher la photo ouvre aussi le choix (PHOTO-LIEN-1) : le lien en
-        // dessous reste le controle du clavier et du lecteur d'ecran.
+        // Toucher la photo ouvre aussi le choix : le lien en dessous reste le
+        // controle du clavier et du lecteur d'ecran.
         : RaccourciTactile(
             onPress: enCours ? null : _choisir,
             child: PhotoEleve(
@@ -350,13 +349,12 @@ class _EditeurPhotoEleveState extends ConsumerState<EditeurPhotoEleve> {
             Text(t.ficheEleve.informations.horsLigne, style: attenue),
             Ecart.vMd,
           ],
-          // L'envoi est l'unique bouton plein de cet etat (K-56) : les
-          // autres actions sont des liens. Hors ligne, l'envoi ne peut pas
-          // aboutir : il n'est pas rendu, la phrase au-dessus dit pourquoi
-          // (lib/CLAUDE.md, BOUTONS-GRISES-1).
-          // DECISION-FLUIDITE (07/11/2026) : pendant l'envoi, ce meme bouton
-          // porte l'attente animee partagee (ActionPrincipale.enCours) ; il
-          // garde sa place, il n'est plus pressable. Jamais une barre.
+          // L'envoi est l'unique bouton plein de cet etat (K-56) : les autres
+          // actions sont des liens. Hors ligne, l'envoi ne peut pas aboutir :
+          // il n'est pas rendu, la phrase au-dessus dit pourquoi. Pendant
+          // l'envoi, ce meme bouton porte l'attente animee partagee
+          // (ActionPrincipale.enCours) ; il garde sa place, il n'est plus
+          // pressable. Jamais une barre.
           if (!horsLigne || enCours) ...<Widget>[
             ActionPrincipale(
               key: _phase == _Phase.apercu || enCours
@@ -406,9 +404,8 @@ class _EditeurPhotoEleveState extends ConsumerState<EditeurPhotoEleve> {
             ),
             Ecart.vMd,
           ],
-          // Une action secondaire n'est jamais un bouton plein (K-56,
-          // PHOTO-LIEN-1) : une ligne de lien, texte et fleche, au bord de
-          // debut, sous la photo.
+          // Une action secondaire n'est jamais un bouton plein : une ligne de
+          // lien, texte et fleche, au bord de debut, sous la photo.
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: LienFleche(

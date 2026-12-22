@@ -1,7 +1,6 @@
-// CTRL-PREVOL-1 : la salle du controleur SANS micro (releve VERIF-CT-1). Il
-// entre dans la vraie `SallePage`, zone de controle visible, sans l'impasse
-// « Aucun micro utilisable sur cet appareil ». 320 x2, 390 x3 et 1440 x1,
-// clair et sombre. Jamais sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md).
+// La salle du controleur SANS micro. Il entre dans la vraie `SallePage`, zone
+// de controle visible, sans l'impasse « Aucun micro utilisable sur cet appareil
+// ». 320 x2, 390 x3 et 1440 x1, clair et sombre. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

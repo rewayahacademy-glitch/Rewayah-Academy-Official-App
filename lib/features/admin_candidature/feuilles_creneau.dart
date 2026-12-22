@@ -1,6 +1,6 @@
-/// SALLE-2-ENTRETIEN (07/11/2026) : les feuilles de la page des creneaux,
-/// « Ouvrir un creneau » et « Retirer ce creneau ». Les refus du serveur sont
-/// dits avec les mots de l'entretien quand il les connait deja.
+/// Les feuilles de la page des creneaux, « Ouvrir un creneau » et « Retirer ce
+/// creneau ». Les refus du serveur sont dits avec les mots de l'entretien quand
+/// il les connait deja.
 library;
 
 import 'dart:async';
@@ -198,8 +198,6 @@ class _EtatOuvrir extends ConsumerState<FeuilleOuvrirCreneau>
       return;
     }
     final DateTime j = _jour!;
-    // HEURES-PROFIL H3 (12/11/2026) : le jour et l'heure choisis sont ceux du
-    // fuseau du PROFIL ; l'instant envoye en est l'inverse exact.
     final DateTime debut = instantChezMoi(
       j.year,
       j.month,
@@ -233,7 +231,7 @@ class _EtatOuvrir extends ConsumerState<FeuilleOuvrirCreneau>
     final c = t.admin.candidatures.creneaux;
     final e = t.admin.candidatures.entretien;
     final f = e.feuille;
-    // Aujourd'hui au fuseau du profil (HEURES-PROFIL H3).
+    // Aujourd'hui au fuseau du profil.
     final DateTime maintenant = chezMoi(ref.read(horlogeFormulairesProvider)());
     final DateTime aujourdhui = DateTime(
       maintenant.year,
@@ -348,8 +346,8 @@ class _EtatOuvrir extends ConsumerState<FeuilleOuvrirCreneau>
             },
           ),
         ),
-        // SALLE2-ENTRETIEN (directeur, 14/11/2026) : la direction publie une
-        // plage, le candidat choisit lui-meme un moment dedans.
+        // SALLE2-ENTRETIEN : la direction publie une plage, le candidat choisit
+        // lui-meme un moment dedans.
         Ecart.vMd,
         Align(
           alignment: AlignmentDirectional.centerStart,

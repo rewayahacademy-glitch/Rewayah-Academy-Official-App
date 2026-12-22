@@ -6,23 +6,19 @@ import '../icons/app_icons.dart';
 import '../router/routes.dart';
 import '../router/routes_gestion_eleves.dart';
 
-/// Un domaine de premier niveau du panneau admin (gel d'architecture,
-/// `docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_IA_AUDIT.md`).
+/// Un domaine de premier niveau du panneau admin.
 ///
-/// Dix domaines au plus (onze avec Direction, reserve) : la sidebar admin ne contient jamais rien de plus
-/// granulaire que cette liste, quel que soit le nombre d'ecrans qu'elle
-/// recouvre. Decision du directeur du 28/11/2026 (DECISIONS C4, etude §9,
-/// CONTRAT-V1 §4.5) : le domaine melange « Personnes » cede la place a
-/// Inscriptions, Eleves et familles, Classes et Equipe, dans l'ordre du
-/// travail ; Operations garde le reste. Voir [domainesAdmin].
+/// Dix domaines au plus (onze avec Direction, reserve) : la sidebar admin ne
+/// contient jamais rien de plus granulaire que cette liste, quel que soit le
+/// nombre d'ecrans qu'elle recouvre. Voir [domainesAdmin].
 enum AdminDomaine {
-  /// Le centre de commande (`ADM-01`). Racine `/admin`.
+  /// Le centre de commande. Racine `/admin`.
   accueil,
 
-  /// Les demandes des familles et des eleves adultes (GESTION-ELEVES).
+  /// Les demandes des familles et des eleves adultes.
   inscriptions,
 
-  /// Les eleves et leurs familles (GESTION-ELEVES).
+  /// Les eleves et leurs familles.
   elevesFamilles,
 
   /// Les classes, leur planning et les classes a ouvrir (sorti d'Operations).
@@ -36,25 +32,20 @@ enum AdminDomaine {
   /// (reaffectation, regles).
   operations,
 
-  /// Diagnostics de placement, progression, evaluations, programme
-  /// pedagogique versionne et controle qualite -- cinq fonctions livrees le
-  /// 19 septembre 2026. Les regles individuelles operationnelles (ADM-06)
-  /// restent sous Operations, distinctes des exceptions pedagogiques de ce
-  /// domaine.
+  /// Diagnostics de placement, progression, evaluations, programme pedagogique
+  /// versionne et controle qualite -- cinq fonctions livrees le 19 septembre
+  /// 2026. Les regles individuelles operationnelles restent sous Operations,
+  /// distinctes des exceptions pedagogiques de ce domaine.
   pedagogie,
 
-  /// Vue globale et politiques commerciales (FI-1b, guide Finance V4 du
-  /// directeur, 02/10/2026), routes du contrat metier
-  /// `docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_FINANCE_CONFIGURATION.md`.
   /// Sans port branche, chaque onglet dit « Pas encore disponible ».
   finance,
 
-  /// Regles globales du systeme -- distinctes de Finance par nature, jamais
-  /// par ecran d'origine (contrat metier du 19 septembre 2026,
-  /// `docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_FINANCE_CONFIGURATION.md`). Trois fonctions
-  /// livrees le 19 septembre 2026 : Regles, Fonctionnalites, Conservation
-  /// des donnees. Academie, Classe en ligne, Notifications et Localisation
-  /// restent a construire (schema absent ou RPC d'ecriture manquante).
+  /// Regles globales du systeme -- distinctes de Finance par nature, jamais par
+  /// ecran d'origine. Trois fonctions livrees le 19 septembre 2026 : Regles,
+  /// Fonctionnalites, Conservation des donnees. Academie, Classe en ligne,
+  /// Notifications et Localisation restent a construire (schema absent ou RPC
+  /// d'ecriture manquante).
   configuration,
 
   /// Journal d'audit et acces des agents IA.
@@ -131,16 +122,16 @@ extension AdminDomaineX on AdminDomaine {
   bool get actif => chemin != null;
 }
 
-/// Les domaines visibles dans la sidebar admin, dans l'ordre impose :
-/// Accueil, Inscriptions, Eleves et familles, Classes, Equipe, Operations,
-/// Pedagogie, Finance, Configuration, Securite et audit (CONTRAT-V1 §4.5).
+/// Les domaines visibles dans la sidebar admin, dans l'ordre impose : Accueil,
+/// Inscriptions, Eleves et familles, Classes, Equipe, Operations, Pedagogie,
+/// Finance, Configuration, Securite et audit.
 ///
 /// La liste se calcule depuis les capacites ([capacites]) : un domaine de la
 /// gestion des eleves n'est montre qu'a qui a la capacite de le voir ;
-/// Operations, Pedagogie, Finance, Configuration et Securite sont ceux du
-/// super administrateur. [capacites] nul vaut « toutes » (le role `admin`).
-/// Direction ne parait meme pas tant que [voitDirection] ne l'accorde pas
-/// (regle 6 de l'audit).
+/// Operations, Pedagogie, Finance, Configuration et Securite sont ceux du super
+/// administrateur. [capacites] nul vaut « toutes » (le role `admin`). Direction
+/// ne parait meme pas tant que [voitDirection] ne l'accorde pas (regle 6 de
+/// l'audit).
 List<AdminDomaine> domainesAdmin({
   required bool voitDirection,
   CapacitesDirection? capacites,
@@ -164,11 +155,11 @@ List<AdminDomaine> domainesAdmin({
   ];
 }
 
-/// Les domaines d'un associe (collaborateur) calcules par ses capacites
-/// (decision du pilote, 29/11/2026), ou `null` : sans capacites lues (la lecture
-/// echoue, ou elle ne rend rien), l'associe garde l'ancienne coquille, une seule
-/// page, jamais enferme et jamais avec plus de droits. Equipe est toujours
-/// montre, pour que les candidatures restent atteignables s'il les avait.
+/// Les domaines d'un associe (collaborateur) calcules par ses capacites, ou
+/// `null` : sans capacites lues (la lecture echoue, ou elle ne rend rien),
+/// l'associe garde l'ancienne coquille, une seule page, jamais enferme et
+/// jamais avec plus de droits. Equipe est toujours montre, pour que les
+/// candidatures restent atteignables s'il les avait.
 List<AdminDomaine>? domainesDeLAssocie(CapacitesDirection? capacites) {
   if (capacites == null || capacites.vide) return null;
   final List<AdminDomaine> permis = domainesAdmin(
@@ -211,11 +202,10 @@ Map<AdminDomaine, List<SousLien>> sousLiensDeLAssocie(
 }
 
 /// Les domaines montres a un enseignant ou a un comptable qui porte des
-/// capacites d'equipe (V1-EQUIPE-INVITER-EXISTANT) : seulement les rubriques
-/// que ses capacites ouvrent, jamais l'Accueil ni un domaine du super
-/// administrateur. Vide tant que ses capacites ne se lisent pas.
-/// EQUIPE-UNE-ENTREE : une mission active montre aussi Equipe, ou sont les
-/// Candidatures.
+/// capacites d'equipe : seulement les rubriques que ses capacites ouvrent,
+/// jamais l'Accueil ni un domaine du super administrateur. Vide tant que ses
+/// capacites ne se lisent pas. Une mission active montre aussi Equipe, ou sont
+/// les Candidatures.
 List<AdminDomaine> domainesDuBureau(CapacitesDirection? capacites) {
   if (capacites == null || !capacites.ouvreLeBureau) {
     return const <AdminDomaine>[];
@@ -254,16 +244,15 @@ Map<AdminDomaine, List<SousLien>> sousLiensDuBureau(
 /// domaines qui ont une route reelle.
 ///
 /// **Une recherche de navigation, pas une recherche metier** : aucune donnee
-/// n'est interrogee, seulement des libelles fixes et leurs routes -- ce
-/// qu'une coquille a le droit de faire, rien de plus. Un domaine sans
-/// fonction (Direction) n'y figure pas : il n'a pas de route a trouver.
+/// n'est interrogee, seulement des libelles fixes et leurs routes -- ce qu'une
+/// coquille a le droit de faire, rien de plus. Un domaine sans fonction
+/// (Direction) n'y figure pas : il n'a pas de route a trouver.
 ///
 /// Les Communications (sous Operations, QUESTIONS Q4) et Le Studio (action de
 /// l'en-tete, Q1) s'y ajoutent apres les domaines : ce ne sont pas des
-/// domaines, mais des ecrans qu'aucun libelle de domaine ne nomme (COM-F).
+/// domaines, mais des ecrans qu'aucun libelle de domaine ne nomme.
 ///
-/// [studio] faux retire Le Studio quand il n'a pas de serveur
-/// (PORTS-DIRECTION, `studioOuvertProvider`).
+/// [studio] faux retire Le Studio quand il n'a pas de serveur.
 List<({String libelle, String chemin})> ciblesRechercheAdmin({
   required bool voitDirection,
   bool studio = true,
@@ -282,7 +271,7 @@ List<({String libelle, String chemin})> ciblesRechercheAdmin({
   if (studio)
     (libelle: t.com.socle.navigation.studio, chemin: Routes.adminStudio),
   (libelle: t.admin.liensPromotion.titre, chemin: Routes.adminOperationsLiens),
-  // CHIFFRES-ACADEMIE : trouvable a toutes les largeurs, telephone compris.
+  // Trouvable a toutes les largeurs, telephone compris.
   (libelle: t.admin.chiffres.lien, chemin: Routes.adminOperationsChiffres),
 ];
 
@@ -307,8 +296,8 @@ ongletsPedagogie() => <({String libelle, String chemin})>[
     chemin: Routes.adminPedagogieEvaluations,
   ),
   (libelle: t.admin.programmes.titre, chemin: Routes.adminPedagogieProgrammes),
-  // CAP29-0 : la bibliotheque est la 6e fonction de Pedagogie, apres
-  // Programmes et avant Qualite (aucun neuvieme domaine).
+  // La bibliotheque est la 6e fonction de Pedagogie, apres Programmes et avant
+  // Qualite (aucun neuvieme domaine).
   (
     libelle: t.admin.bibliotheque.titre,
     chemin: Routes.adminPedagogieBibliotheque,
@@ -340,25 +329,21 @@ ongletsFinance() => <({String libelle, String chemin})>[
     libelle: t.admin.finance.reserveDelegation,
     chemin: Routes.adminFinanceReserveDelegation,
   ),
-  // CPT-VAL-1 (decision Q-8 = (a) du 05/10) : les demandes du Comptable.
+  // Les demandes du Comptable.
   (libelle: t.admin.finance.aValider, chemin: Routes.adminFinanceAValider),
-  // FAC-C-01 (passation du 17/10, point 3) : les paiements recus.
   (libelle: t.admin.finance.paiements, chemin: Routes.adminFinancePaiements),
-  // Directeur, 31/10/2026 : la direction voit la paie avec son compte.
   (libelle: t.admin.finance.paieEnseignants, chemin: Routes.adminFinancePaie),
 ];
 
 /// Les fonctions livrees du domaine Configuration, dans l'ordre du contrat
-/// metier (`docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_FINANCE_CONFIGURATION.md`) parmi les
-/// sept qu'il liste. **Seules celles construites y figurent** : Academie,
-/// Classe en ligne, Notifications et Localisation n'ont ni route ni ecran --
-/// les y lister ferait echouer la navigation au clic, exactement ce que
-/// l'audit interdit pour un domaine sans fonction reelle. Cette liste
-/// grandit lot par lot (`CFG-02`, `CFG-03`), jamais d'un coup comme
-/// Pedagogie.
+/// metier parmi les sept qu'il liste. **Seules celles construites y figurent**
+/// : Academie, Classe en ligne, Notifications et Localisation n'ont ni route ni
+/// ecran -- les y lister ferait echouer la navigation au clic, exactement ce
+/// que l'audit interdit pour un domaine sans fonction reelle. Cette liste
+/// grandit lot par lot, jamais d'un coup comme Pedagogie.
 ///
-/// [politiqueRevueKyc] ajoute l'onglet de la politique de genre (AD-9) ; il
-/// ne vaut vrai que pour la capacite Super Admin lue par le port.
+/// [politiqueRevueKyc] ajoute l'onglet de la politique de genre ; il ne vaut
+/// vrai que pour la capacite Super Admin lue par le port.
 List<({String libelle, String chemin})> ongletsConfiguration({
   bool politiqueRevueKyc = false,
 }) => <({String libelle, String chemin})>[
@@ -384,10 +369,9 @@ List<({String libelle, String chemin})> ongletsConfiguration({
 ];
 
 /// Les deux fonctions pairs du domaine Operations (AD-X) : l'Espace de
-/// traitement (`ADM-18`, image ADMIN-SHELL-02), racine du domaine, et les
-/// Classes (`ADM-09`, image ADMIN-SHELL-03). Regroupements et Demandes restent
-/// des fonctions secondaires, atteintes depuis l'Accueil et depuis la file.
-/// Consommee par `SousNavigationDomaine` dans l'en-tete des deux ecrans.
+/// traitement, racine du domaine, et les Classes. Regroupements et Demandes
+/// restent des fonctions secondaires, atteintes depuis l'Accueil et depuis la
+/// file. Consommee par `SousNavigationDomaine` dans l'en-tete des deux ecrans.
 List<({String libelle, String chemin})> ongletsOperations() =>
     <({String libelle, String chemin})>[
       (
@@ -400,17 +384,15 @@ List<({String libelle, String chemin})> ongletsOperations() =>
 /// Toutes les pages d'Operations, celles du panneau de la direction
 /// (`sousLiensAdmin`), pour le selecteur de pages des ecrans d'Operations.
 ///
-/// CHIFFRES-ACADEMIE (directeur, 21/11/2026, telephone en portrait) : le
-/// panneau ne s'affiche pas sur un ecran etroit, et le selecteur ne montrait
+/// Le panneau ne s'affiche pas sur un ecran etroit, et le selecteur ne montrait
 /// que Traitement et Classes ; les huit autres pages, dont « Les chiffres de
 /// l'academie », n'etaient atteignables qu'en paysage.
 List<SousLien> pagesOperations() {
   final Map<AdminDomaine, List<SousLien>> liens = sousLiensAdmin();
   final List<SousLien> operations =
       liens[AdminDomaine.operations] ?? ongletsOperations();
-  // GESTION-ELEVES : les classes ont leur domaine dans la barre, mais leurs
-  // pages restent dans le selecteur de pages d'Operations (telephone), qui
-  // n'a pas de panneau.
+  // Les classes ont leur domaine dans la barre, mais leurs pages restent dans
+  // le selecteur de pages d'Operations (telephone), qui n'a pas de panneau.
   return <SousLien>[
     ...operations,
     for (final SousLien l in liens[AdminDomaine.classes] ?? const <SousLien>[])
@@ -429,13 +411,12 @@ int indexDuDomaine(AdminDomaine domaine, String chemin) =>
     ongletsDuDomaine(domaine).indexWhere((SousLien o) => o.chemin == chemin);
 
 /// Les deux fonctions pairs du domaine Securite et audit : le Journal et
-/// l'historique des observations (complement observation du mandat Tuteur
-/// V1, section 8 ; mapping des routes, ligne C4). Les acces des agents IA
-/// restent une fonction secondaire atteinte depuis l'Accueil.
+/// l'historique des observations (complement observation du mandat Tuteur V1,
+/// section 8 ; mapping des routes, ligne C4). Les acces des agents IA restent
+/// une fonction secondaire atteinte depuis l'Accueil.
 ///
 /// Consommee par `SousNavigationDomaine` dans l'en-tete des deux ecrans : le
-/// Journal (lot E, `journal_page.dart`) et l'historique des observations (lot
-/// E, `observations_admin_page.dart`).
+/// Journal et l'historique des observations.
 List<({String libelle, String chemin})>
 ongletsSecurite() => <({String libelle, String chemin})>[
   (libelle: t.admin.journal.titre, chemin: Routes.adminSecuriteAuditJournal),
@@ -443,8 +424,7 @@ ongletsSecurite() => <({String libelle, String chemin})>[
     libelle: t.admin.observations.titre,
     chemin: Routes.adminSecuriteAuditObservations,
   ),
-  // ECHELLE-CTRL-DIRECT-1 : le tirage des controles (regles et
-  // historique), la direction seule.
+  // Le tirage des controles (regles et historique), la direction seule.
   (libelle: t.admin.tirage.titre, chemin: Routes.adminSecuriteAuditTirages),
   (
     libelle: t.admin.tableau.outilsAccesAgents,
@@ -453,9 +433,9 @@ ongletsSecurite() => <({String libelle, String chemin})>[
 ];
 
 /// Les trois onglets pairs de l'Administration des communications, sous
-/// Operations (QUESTIONS Q4) : Annonces, Moderation, Messages, dans cet
-/// ordre. Consommee par `SousNavigationDomaine` dans l'en-tete de l'ecran ;
-/// aucun neuvieme domaine, aucun second niveau de barre (COM-F).
+/// Operations (QUESTIONS Q4) : Annonces, Moderation, Messages, dans cet ordre.
+/// Consommee par `SousNavigationDomaine` dans l'en-tete de l'ecran ; aucun
+/// neuvieme domaine, aucun second niveau de barre.
 List<({String libelle, String chemin})> ongletsCommunications() =>
     <({String libelle, String chemin})>[
       (
@@ -472,12 +452,12 @@ List<({String libelle, String chemin})> ongletsCommunications() =>
       ),
     ];
 
-/// PORTS-DIRECTION (pilote, 11/11/2026) : les onglets montres, sans ceux dont
-/// le serveur manque, et l'index de l'onglet actif dans cette liste.
+/// Les onglets montres, sans ceux dont le serveur manque, et l'index de
+/// l'onglet actif dans cette liste.
 ///
 /// [tous] suit l'ordre de son enumeration (Finance, Communications) ;
-/// [indexActif] est l'index de l'onglet ouvert dans [tous] ; [fermes] les
-/// index a retirer. L'onglet ouvert reste toujours montre, pour que la
+/// [indexActif] est l'index de l'onglet ouvert dans [tous] ; [fermes] les index
+/// a retirer. L'onglet ouvert reste toujours montre, pour que la
 /// sous-navigation ne perde jamais sa page (une adresse tapee a la main).
 ({List<({String libelle, String chemin})> onglets, int indexActif})
 ongletsOuverts(
@@ -496,10 +476,9 @@ ongletsOuverts(
 /// Un sous-lien du panneau de la direction : une page d'un domaine.
 typedef SousLien = ({String libelle, String chemin});
 
-/// NAV-SOUS-LIENS (14/11/2026, regle 19 des consignes du directeur) : les
-/// trois sections du panneau de la direction, dans l'ordre des domaines.
-/// Des titres de groupe sobres (Apple HIG « Sidebars », Material 3
-/// « Navigation drawer » : en-tetes de section), jamais un neuvieme domaine.
+/// Les trois sections du panneau de la direction, dans l'ordre des domaines.
+/// Des titres de groupe sobres (Apple HIG « Sidebars », Material 3 « Navigation
+/// drawer » : en-tetes de section), jamais un neuvieme domaine.
 enum SectionAdmin {
   /// Accueil, Inscriptions, Eleves et familles, Classes, Equipe, Operations.
   quotidien,
@@ -536,16 +515,16 @@ SectionAdmin sectionDe(AdminDomaine domaine) => switch (domaine) {
   AdminDomaine.direction => SectionAdmin.reglages,
 };
 
-/// NAV-SOUS-LIENS : les pages de chaque domaine, montrees dans le panneau
-/// sur tablette et ordinateur (le domaine ouvert deplie les siennes, le rail
-/// replie les ouvre en menu). Memes routes et memes droits que la
-/// sous-navigation des pages (`SousNavigationDomaine`) et que les raccourcis
-/// de l'Accueil : rien n'est ajoute, tout est deja atteignable.
+/// Les pages de chaque domaine, montrees dans le panneau sur tablette et
+/// ordinateur (le domaine ouvert deplie les siennes, le rail replie les ouvre
+/// en menu). Memes routes et memes droits que la sous-navigation des pages
+/// (`SousNavigationDomaine`) et que les raccourcis de l'Accueil : rien n'est
+/// ajoute, tout est deja atteignable.
 ///
-/// Les pages sans serveur ne sont pas montrees (PORTS-DIRECTION) : la
-/// Finance suit les memes interrupteurs que sa page ([vueGlobaleFinance],
-/// [reserveDelegation]) ; Configuration montre la politique KYC seulement a
-/// qui peut la regler ([politiqueRevueKyc]).
+/// Les pages sans serveur ne sont pas montrees : la Finance suit les memes
+/// interrupteurs que sa page ([vueGlobaleFinance], [reserveDelegation]) ;
+/// Configuration montre la politique KYC seulement a qui peut la regler
+/// ([politiqueRevueKyc]).
 Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
   bool vueGlobaleFinance = true,
   bool reserveDelegation = true,
@@ -553,10 +532,10 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
 }) {
   final List<SousLien> finance = ongletsFinance();
   return <AdminDomaine, List<SousLien>>{
-    // Les raccourcis de l'Accueil (« Outils ») rejoignent leur domaine :
-    // le travail des classes, puis ce qui parle aux familles.
-    // GESTION-ELEVES (CONTRAT-V1 §4.5) : les classes, leur planning et les
-    // classes a ouvrir ont leur domaine ; Operations garde le reste.
+    // Les raccourcis de l'Accueil (« Outils ») rejoignent leur domaine : le
+    // travail des classes, puis ce qui parle aux familles. Les classes, leur
+    // planning et les classes a ouvrir ont leur domaine ; Operations garde le
+    // reste.
     AdminDomaine.inscriptions: <SousLien>[
       (
         libelle: t.ge.barre.aDecider,
@@ -587,17 +566,15 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
       // foyer).
       (libelle: t.reprisesAdmin.onglet, chemin: Routes.adminPersonnesReprises),
     ],
-    // CL-E1 (etude des classes §4.1, maquette) : quatre entrees, chacune avec
-    // le compteur que le serveur lui sert. Toucher « Classes » ouvre toujours
-    // la liste. « Demandes des familles » (ADM-06) n'est plus dans la barre :
-    // sa page attend le lot CL-11 (signaux sur les dossiers).
+    // CL-E1 : quatre entrees, chacune avec le compteur que le serveur lui sert.
+    // Toucher « Classes » ouvre toujours la liste.
     AdminDomaine.classes: <SousLien>[
       (
         libelle: t.ge.classes.barre.classes,
         chemin: Routes.adminOperationsGroupes,
       ),
-      // CY-E1 (01/12/2026) : « Demandes de creneaux » remplace « A ouvrir »
-      // (vue Par creneau) et l'ancienne « Demandes et regles ».
+      // CY-E1 : « Demandes de creneaux » remplace « A ouvrir » (vue Par
+      // creneau) et l'ancienne « Demandes et regles ».
       (libelle: t.cy.barre, chemin: Routes.adminOperationsDemandesCreneaux),
       (
         libelle: t.ge.classes.barre.seances,
@@ -637,9 +614,9 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
         chemin: Routes.adminOperationsLiens,
       ),
       (libelle: t.avis.admin.outil, chemin: Routes.adminOperationsAvis),
-      // CHIFFRES-ACADEMIE : une entree discrete, la derniere du domaine.
+      // Une entree discrete, la derniere du domaine.
       (libelle: t.admin.chiffres.lien, chemin: Routes.adminOperationsChiffres),
-      // GUIDE-COMMENTAIRES (21/11/2026) : les commentaires du guide.
+      // Les commentaires du guide.
       (
         libelle: t.admin.guideCommentaires.lien,
         chemin: Routes.adminOperationsGuide,
@@ -702,8 +679,7 @@ SousLien? sousLienCourant(List<SousLien> liens, String? chemin) {
 }
 
 /// L'adresse d'un sous-lien -> la cle de son compteur dans
-/// `CompteursGestion.pourSousLien` (CONTRAT-V1 §4.5). Un compteur nul ou a
-/// zero ne s'affiche pas.
+/// `CompteursGestion.pourSousLien`. Un compteur nul ou a zero ne s'affiche pas.
 Map<String, String> compteurDuSousLien() => <String, String>{
   RoutesGestionEleves.inscriptionsVue('a_decider'): 'inscriptions.aDecider',
   RoutesGestionEleves.inscriptionsVue('a_completer'): 'inscriptions.aCompleter',
@@ -719,10 +695,10 @@ Map<String, String> compteurDuSousLien() => <String, String>{
 /// sous-lien utile (Inscriptions : a decider ; Eleves et familles : a placer ;
 /// Classes : a surveiller).
 ///
-/// H10-BIS (18/12/2026) : Eleves et familles montre les eleves « à placer »,
-/// le nombre de la case du tableau de bord et de la vue de la page Eleves
-/// (`situations.aPlacer`) ; « sans classe » comptait aussi les eleves dont la
-/// demande attend, deja dans « Demandes à trancher ».
+/// Eleves et familles montre les eleves « à placer », le nombre de la case du
+/// tableau de bord et de la vue de la page Eleves (`situations.aPlacer`) ; «
+/// sans classe » comptait aussi les eleves dont la demande attend, deja dans «
+/// Demandes à trancher ».
 String? cleCompteurDuDomaine(AdminDomaine domaine) => switch (domaine) {
   AdminDomaine.inscriptions => 'inscriptions.aDecider',
   AdminDomaine.elevesFamilles => 'eleves.aPlacer',

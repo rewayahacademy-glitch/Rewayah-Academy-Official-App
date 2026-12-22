@@ -1,10 +1,10 @@
-/// IMM-ACCUEIL-FRONT : lecture d'un fichier CSV colle ou charge, sans paquet.
+/// Lecture d'un fichier CSV colle ou charge, sans paquet.
 ///
 /// Les fichiers viennent du classeur des formulaires Google (separateur
 /// virgule) mais un tableur en francais exporte avec un point-virgule : le
 /// separateur est donc devine sur l'en-tete. Guillemets RFC 4180 (une cellule
-/// peut contenir le separateur, un saut de ligne ou un guillemet double), marque
-/// d'ordre des octets (BOM) retiree, lignes vides ignorees.
+/// peut contenir le separateur, un saut de ligne ou un guillemet double),
+/// marque d'ordre des octets (BOM) retiree, lignes vides ignorees.
 ///
 /// Le serveur ne lit que la virgule : [TableCsv.versCsv] reecrit toujours la
 /// table en virgules, avec les guillemets qu'il faut, pour que ce qui part soit

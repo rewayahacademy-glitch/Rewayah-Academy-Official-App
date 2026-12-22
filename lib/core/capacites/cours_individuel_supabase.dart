@@ -1,6 +1,3 @@
-// Adaptateur COURS-INDIVIDUEL : `cours_individuel`,
-// `cours_individuel_fixer_prix` et `creer_cours_individuel` (migration
-// 20261222500000), reservees a la direction par le serveur.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

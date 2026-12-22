@@ -4,10 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// La page des migrations (`tool/page_migrations/generer.py`) refuse un fichier
 /// qui porte `BEGIN;` ou `COMMIT;` seul sur une ligne, et le dit en mots
-/// simples (pilote, 08/11/2026, lot « page-push1 »). Elle laisse passer un
-/// fichier sans ces lignes : l'enveloppe ouvre elle-meme la transaction unique.
-///
-/// Le test lance l'outil Python tel que le pilote le lance (`python3 -I`).
+/// simples. Elle laisse passer un fichier sans ces lignes : l'enveloppe ouvre
+/// elle-meme la transaction unique.
 bool get _python =>
     Process.runSync('python3', <String>['--version']).exitCode == 0;
 
@@ -70,8 +68,8 @@ void main() {
     expect(r.exitCode, 0, reason: '${r.stderr}');
   }, skip: _python ? false : 'python3 absent');
 
-  // Les fichiers B (PR 350) et E (PR 353) doivent passer ; ils entrent dans ce
-  // controle des qu'ils sont dans `main`.
+  // Les fichiers B et E doivent passer ; ils entrent dans ce controle des
+  // qu'ils sont dans `main`.
   for (final String nom in <String>[
     '20261121100000_noms_classes.sql',
     '20261121200000_revenus_presence.sql',

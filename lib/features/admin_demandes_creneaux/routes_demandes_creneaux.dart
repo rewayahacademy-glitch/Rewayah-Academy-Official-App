@@ -1,10 +1,8 @@
-// CY-E2 (03/12/2026) : la route de la demande en entier, sous « Demandes de
-// creneaux » (`docs/current/GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md`).
+// CY-E2 : la route de la demande en entier, sous « Demandes de creneaux ».
 //
-// Directeur, 01/12/2026 : « quand je clique sur la notif [...] ça ne permet
-// pas de visualiser totalement ». La notification d'une seule demande et la
-// ligne de la liste ouvrent cette page ; elle remplace la feuille « Voir la
-// demande » de CY-E1 (supprimee dans la meme PR, une page par chose).
+// La notification d'une seule demande et la ligne de la liste ouvrent cette
+// page ; elle remplace la feuille « Voir la demande » de CY-E1 (supprimee dans
+// la meme PR, une page par chose).
 //
 // **Aucun `GoRouter` n'est construit ici** (un seul routeur,
 // `lib/core/router/app_router.dart`) : ce fichier rend une route, que le

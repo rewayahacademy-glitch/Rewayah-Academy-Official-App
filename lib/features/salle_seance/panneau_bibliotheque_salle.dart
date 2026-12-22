@@ -1,10 +1,4 @@
-// Plan de composition du 26/10/2026 (docs/current/maquettes/salle/
-// PLAN-SALLE-COMPOSITION-2026-10-26.md §2) : la Bibliotheque de la salle de
-// l'enseignant, panneau de droite sur ordinateur, onglet « Support » du
-// tiroir au telephone.
-//
-// Lot SUPPORTS-ETAGERE (directeur, 11/11/2026 ; CAHIER-SALLE §7) : le
-// contenu est l'etagere des supports ([EtagereSupports], dans
+// Le contenu est l'etagere des supports ([EtagereSupports], dans
 // `salle_enseignant/etagere_supports.dart`, reutilisable dans « Ma classe ») ;
 // ce fichier ne garde que le point d'insertion de la salle, inchange.
 
@@ -28,7 +22,7 @@ class PanneauBibliothequeSalle extends StatelessWidget {
     super.key,
   });
 
-  /// Le document ouvert et ses actions discretes (SALLE-BIBLIOTHEQUE).
+  /// Le document ouvert et ses actions discretes.
   final String? idOuvert;
   final List<ActionDocument> actionsOuvert;
 

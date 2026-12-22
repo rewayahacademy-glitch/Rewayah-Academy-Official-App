@@ -145,7 +145,7 @@ class _AgeMineur implements PortAgeEleve {
   AgeEleve ageDeLEleve() => AgeEleve.mineur;
 }
 
-/// Salle en groupe (30/10/2026) : les gestes de l'enseignant, sans reseau.
+/// Salle en groupe : les gestes de l'enseignant, sans reseau.
 class FauxGestesSalle implements PortGestesSalle {
   /// Les gestes demandes, dans l'ordre : (eleve, geste).
   final List<(String, GesteSalle)> gestes = <(String, GesteSalle)>[];
@@ -156,7 +156,7 @@ class FauxGestesSalle implements PortGestesSalle {
   /// Les eleves sortis que la base rendrait.
   List<EleveSorti> sortisRendus = const <EleveSorti>[];
 
-  /// H11-TER : le serveur ne repond pas encore (le geste attend) ou refuse.
+  /// Le serveur ne repond pas encore (le geste attend) ou refuse.
   Completer<void>? appliquerEnAttente;
   Exception? appliquerEchec;
 
@@ -176,8 +176,8 @@ class FauxGestesSalle implements PortGestesSalle {
   /// Ce que le serveur repond a un geste ; faux : rien a faire.
   bool applique = true;
 
-  /// GESTES-POINTEUR : les recitations demandees au serveur, dans l'ordre
-  /// (`null` : « Terminer la recitation »).
+  /// Les recitations demandees au serveur, dans l'ordre (`null` : « Terminer la
+  /// recitation »).
   final List<String?> recitations = <String?>[];
 
   /// Ce que le serveur repond a « Faire reciter ».
@@ -252,9 +252,8 @@ List<Override> _surcharges({
   signalRappelProvider.overrideWithValue(signalRappel ?? () {}),
   sourceSessionProvider.overrideWithValue(FausseSourceSession(_session(role))),
   servicePreVolProvider.overrideWithValue(preVol),
-  // SALLE-1C : l'attente ouvre l'essai des l'arrivee ; sans geste du test, il
-  // rend ses pistes tout de suite (les tests qui le surveillent posent le
-  // leur apres).
+  // L'attente ouvre l'essai des l'arrivee ; sans geste du test, il rend ses
+  // pistes tout de suite (les tests qui le surveillent posent le leur apres).
   essaiMaterielProvider.overrideWithValue(essai ?? FauxEssaiMateriel()),
   serviceVideoProvider.overrideWithValue(video),
   moteurSalleProvider.overrideWithValue(moteur),
@@ -333,8 +332,8 @@ Future<void> _monterSalle(
   String? groupeId,
   bool tutoiement = false,
   String? retour,
-  // TRANSITIONS-SALLE : les captures de l'arche prennent la main des la
-  // premiere image (0 : aucune image de plus apres le montage).
+  // Les captures de l'arche prennent la main des la premiere image (0 : aucune
+  // image de plus apres le montage).
   int images = 10,
 }) async {
   await tester.pumpWidget(
@@ -355,7 +354,7 @@ Future<void> _monterSalle(
             retour: retour,
           ),
         ),
-        // SALF-03 : un ecran d'origine quelconque.
+        // Un ecran d'origine quelconque.
         GoRoute(
           path: '/origine-test/:nom',
           builder: (BuildContext _, GoRouterState etat) =>
@@ -391,9 +390,9 @@ Future<void> _monterSalle(
         // nomme et non avec la vraie `CahierPage` : ce qui se mesure ici est
         // **ou mene la sortie**, pas ce que le cahier montre --
         // `test/features/cahier_test.dart` s'en charge, et le brancher pour de
-        // vrai obligerait ce fichier a surcharger les lectures du cahier.
-        // POINT-DE-SEANCE (11/12/2026) : la sortie mene au point de fin de
-        // seance, qui remplace le cahier ; meme talon nomme.
+        // vrai obligerait ce fichier a surcharger les lectures du cahier. La
+        // sortie mene au point de fin de seance, qui remplace le cahier ; meme
+        // talon nomme.
         GoRoute(
           path: '${Routes.enseignantSeance}/:seanceId/point',
           builder: (BuildContext _, GoRouterState etat) => Column(
@@ -418,16 +417,15 @@ Future<void> _monterSalle(
   }
 }
 
-/// S0 : dans la salle de seance, la liste de presence de l'enseignant
-/// s'ouvre par le lien « Presence » sous l'en-tete (feuille).
+/// Dans la salle de seance, la liste de presence de l'enseignant s'ouvre par le
+/// lien « Presence » sous l'en-tete (feuille).
 Future<void> _ouvrirPresence(WidgetTester tester) async {
   // S0.2 : la presence (J3) et le roster vivent dans le panneau Eleves de la
   // salle de seance : colonne deja ouverte, ou bouton « Eleves » a toucher.
   if (find.byType(LignePresence).evaluate().isNotEmpty) return;
-  // K4 (25/10/2026) : dans `/salle`, a toutes les largeurs, le bouton rond
-  // « Eleves » de la ligne d'etat ; ailleurs, celui de l'en-tete.
-  // Fiche 1 (pilote C9, 27/10/2026) : l'enseignant au telephone ouvre ses
-  // eleves par « Eleves » de la pilule, qui se montre au toucher.
+  // Dans `/salle`, a toutes les largeurs, le bouton rond « Eleves » de la ligne
+  // d'etat ; ailleurs, celui de l'en-tete. Fiche 1 : l'enseignant au telephone
+  // ouvre ses eleves par « Eleves » de la pilule, qui se montre au toucher.
   final Finder pilule = find.byKey(TelephonePleinEcran.cleEleves);
   if (pilule.evaluate().isNotEmpty) {
     if (pilule.hitTestable().evaluate().isEmpty) {
@@ -447,9 +445,9 @@ Future<void> _ouvrirPresence(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Fiche 1 (pilote, 27/10/2026) : dans la feuille des eleves du telephone,
-/// la presence (J3, qui ouvre la fiche) est en tete, les cartes dessous ; la
-/// ligne de presence de [prenom] est la premiere. Ailleurs, la derniere.
+/// Fiche 1 : dans la feuille des eleves du telephone, la presence (J3, qui
+/// ouvre la fiche) est en tete, les cartes dessous ; la ligne de presence de
+/// [prenom] est la premiere. Ailleurs, la derniere.
 Finder _ligneDePresence(String prenom) {
   final Finder dansFeuille = find.descendant(
     of: find.byKey(FeuilleElevesTelephone.cle),
@@ -460,9 +458,9 @@ Finder _ligneDePresence(String prenom) {
       : find.text(prenom).last;
 }
 
-/// Fiche 1 (pilote C9, 27/10/2026) : chez l'enseignant au telephone, la
-/// ligne d'etat (mention, notice d'observation) se lit dans le profil
-/// deplie depuis la capsule ; ailleurs, rien a faire.
+/// Fiche 1 : chez l'enseignant au telephone, la ligne d'etat (mention, notice
+/// d'observation) se lit dans le profil deplie depuis la capsule ; ailleurs,
+/// rien a faire.
 Future<void> _deplierProfilSiCapsule(WidgetTester tester) async {
   final Finder capsule = find.byKey(CapsuleVideoTelephone.cleDeplier);
   if (capsule.evaluate().isEmpty) return;
@@ -471,13 +469,12 @@ Future<void> _deplierProfilSiCapsule(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-/// SORTIE-SALLE (11/11/2026) : « Quitter la seance » de la question de sortie,
-/// quand l'appel tenu propose aussi de reduire la salle.
+/// « Quitter la seance » de la question de sortie, quand l'appel tenu propose
+/// aussi de reduire la salle.
 final Finder _sortieQuitter = find.byKey(
   const ValueKey<String>('sortie-quitter'),
 );
 void main() {
-  // SALLE-FINITIONS, SALF-03 : « Quitter » ramene a l'ecran d'origine.
   group('SALF-03 : quitter la salle ramene a l ecran d origine', () {
     Future<void> quitterEleve(WidgetTester tester, String? retour) async {
       await _monterSalle(
@@ -669,8 +666,7 @@ void main() {
       expect(find.text(t.salle.refusMateriel), findsOneWidget);
     });
 
-    // CTRL-PREVOL-1 (releve VERIF-CT-1 ; P-CTR-03 point 4, R8, R13) : le micro
-    // n'est exige que de qui parle.
+    // Le micro n'est exige que de qui parle.
     testWidgets('un controleur sans micro entre, et lit sa zone de controle', (
       WidgetTester tester,
     ) async {
@@ -751,10 +747,8 @@ void main() {
     testWidgets('rien ne publie a l entree, pour aucun role', (
       WidgetTester tester,
     ) async {
-      // **L'invariant du catalogue**, et un defaut corrige du lot N2 : « micro
-      // et camera fermes a l'entree, un tap les ouvre. Vrai pour tous les
-      // roles. » Le moteur ne doit donc recevoir aucun reglage tant que
-      // personne n'a touche l'ecran.
+      // Vrai pour tous les roles. » Le moteur ne doit donc recevoir aucun
+      // reglage tant que personne n'a touche l'ecran.
       for (final String role in <String>[
         'teacher',
         'student',
@@ -780,10 +774,10 @@ void main() {
     testWidgets(
       'le bandeau permanent est la pour les trois roles participants',
       (WidgetTester tester) async {
-        // ADR-011 : la meme ligne, inchangee, quel que soit le role et que la
-        // visite de controle ait lieu ou non. CTRL-SALLE-1 : elle s'adresse aux
-        // participants ; le controleur, qui EST la visite, ne la voit pas
-        // (teste dans le groupe de l'invisibilite du controleur).
+        // La meme ligne, inchangee, quel que soit le role et que la visite de
+        // controle ait lieu ou non. Elle s'adresse aux participants ; le
+        // controleur, qui EST la visite, ne la voit pas (teste dans le groupe
+        // de l'invisibilite du controleur).
         for (final String role in <String>[
           'teacher',
           'student',
@@ -826,16 +820,14 @@ void main() {
 
       expect(_commande(t.salle.ouvrirMicro), findsOneWidget);
       expect(_commande(t.salle.ouvrirCamera), findsNothing);
-      // S0 : le dock de la salle de seance (« Sortir de la seance »).
+      // Le dock de la salle de seance (« Sortir de la seance »).
       expect(_commande(t.salle.seance.sortir), findsOneWidget);
     });
 
     testWidgets('un eleve autorise a sa camera, meme en mode enfant', (
       WidgetTester tester,
     ) async {
-      // Le nombre de commandes decoule du JETON. Coder « deux commandes en mode
-      // enfant » priverait de sa camera l'enfant dont le tuteur l'a justement
-      // autorisee dans `TUT-05`.
+      // Le nombre de commandes decoule du JETON.
       await _monterSalle(
         tester,
         surcharges: _surcharges(
@@ -846,8 +838,8 @@ void main() {
         mode: InterfaceMode.enfant,
       );
 
-      // SALLE-1B (B05) : l'enfant en Interface guidee n'a que le micro et
-      // quitter, meme avec la camera autorisee.
+      // L'enfant en Interface guidee n'a que le micro et quitter, meme avec la
+      // camera autorisee.
       expect(_commande(t.salle.ouvrirCamera), findsNothing);
     });
 
@@ -875,9 +867,8 @@ void main() {
         expect(moteur.cameraDemandee, <bool>[true]);
         expect(find.text(t.salle.cameraEchec), findsOneWidget);
         expect(find.text(t.salle.cameraEchecOccupee), findsOneWidget);
-        // ENTREE-ROBUSTE (directeur, 12/11/2026 au soir) : la phrase technique
-        // du navigateur ne s'affiche plus a l'eleve (elle part a la
-        // supervision) ; la cause probable et quoi faire restent.
+        // La phrase technique du navigateur ne s'affiche plus a l'eleve (elle
+        // part a la supervision) ; la cause probable et quoi faire restent.
         expect(find.textContaining('NotReadableError'), findsNothing);
         expect(find.textContaining('Could not start'), findsNothing);
 
@@ -891,8 +882,7 @@ void main() {
 
     testWidgets('Lot salle 3 : le message de la camera se ferme, et revient '
         'si un nouvel essai echoue', (WidgetTester tester) async {
-      // Directeur, 25/10/2026 : « La camera ne s'allume pas » ne se fermait
-      // pas. Une croix « Fermer », cible de 48, le ferme.
+      // Une croix « Fermer », cible de 48, le ferme.
       final FauxMoteurSalle moteur = FauxMoteurSalle()
         ..erreurCamera = StateError(
           'NotFoundError: Requested device not found',
@@ -928,8 +918,6 @@ void main() {
 
     testWidgets('Lot salle 3 : sans camera, l appui dit la phrase existante '
         'sans rien demander au navigateur', (WidgetTester tester) async {
-      // Audit reseau du pilote (25/10/2026) : sur un poste sans camera, la
-      // salle demandait quand meme la camera au navigateur.
       final FauxMoteurSalle moteur = FauxMoteurSalle();
       await _monterSalle(
         tester,
@@ -1059,8 +1047,8 @@ void main() {
       expect(video.demandes, hasLength(2), reason: 'le jeton redemande');
       expect(find.byType(ResultatSeance), findsOneWidget);
       expect(find.text(t.salle.fin.titre), findsOneWidget);
-      // HEURE-PROFIL : sans fuseau de profil lu (ce test), l'heure est celle
-      // de l'appareil, et la phrase le dit.
+      // Sans fuseau de profil lu (ce test), l'heure est celle de l'appareil, et
+      // la phrase le dit.
       expect(
         find.text(
           t.salle.fin.phraseHeure(heure: heureDeLAppareil(fin.toLocal())),
@@ -1297,7 +1285,7 @@ void main() {
         );
         expect(_commande(t.salle.ouvrirMicro), findsNothing, reason: role);
         expect(_commande(t.salle.ouvrirCamera), findsNothing, reason: role);
-        // CTR-02 (CT-3) : le controleur sort par « Quitter » de sa zone haute.
+        // Le controleur sort par « Quitter » de sa zone haute.
         expect(
           role == 'masked_controller'
               ? find.text(t.salle.quitter)
@@ -1358,9 +1346,9 @@ void main() {
     testWidgets('il lit deux personnes, et ne s y trouve pas', (
       WidgetTester tester,
     ) async {
-      // Le test visuel de la fonction (fiche produit `CTR-02`). La fenetre par
-      // defaut de flutter_test fait 800 points de large, donc un gabarit
-      // tablette : la colonne des participants y est rendue.
+      // Le test visuel de la fonction. La fenetre par defaut de flutter_test
+      // fait 800 points de large, donc un gabarit tablette : la colonne des
+      // participants y est rendue.
       final FauxMoteurSalle moteur = FauxMoteurSalle();
       await _monterSalle(
         tester,
@@ -1464,9 +1452,9 @@ void main() {
       moteur.publierQualite(QualiteLien.mediocre);
       await tester.pumpAndSettle();
 
-      // S0 : la salle le dit en mots. RESEAU-ELEVES (C6-4) : une seule fois,
-      // dans l'ile ; la camera locale coupee par le repli audio, c'est la
-      // phrase de l'image coupee qui le dit (la plus precise), sans bandeau.
+      // Une seule fois, dans l'ile ; la camera locale coupee par le repli
+      // audio, c'est la phrase de l'image coupee qui le dit (la plus precise),
+      // sans bandeau.
       expect(find.text(t.salle.videoSuspendue), findsOneWidget);
       expect(find.text(t.salle.secours.reseauFaible), findsNothing);
     });
@@ -1488,7 +1476,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // La salle reste montee, le bandeau reste la, et l'ecran le dit, une
-      // seule fois, dans l'ile (RESEAU-ELEVES, C6-4).
+      // seule fois, dans l'ile.
       expect(find.text(t.salle.secours.reconnexion), findsOneWidget);
       expect(find.text(t.salle.bandeauPermanent), findsOneWidget);
       expect(find.text(t.salle.refusReseau), findsNothing);
@@ -1809,8 +1797,8 @@ void main() {
         const ValueKey<String>('scene-premier-plan'),
       );
       expect(scene, findsOneWidget);
-      // RUBAN-ORDINATEUR : « Revenir a la page » vit sous la grille, avec
-      // « Ouvrir le Coran » (le bouton de la scene), jamais sur un visage.
+      // « Revenir a la page » vit sous la grille, avec « Ouvrir le Coran » (le
+      // bouton de la scene), jamais sur un visage.
       expect(find.text(t.salle.revenirALaPage), findsNothing);
 
       moteur.publierContenu(_contenu());
@@ -1872,7 +1860,7 @@ void main() {
 
     for (final Size taille in <Size>[
       const Size(1366, 768),
-      // UX-010 : a 1200 x 760, les fleches tiennent a cote de la page.
+      // A 1200 x 760, les fleches tiennent a cote de la page.
       const Size(1200, 760),
     ]) {
       testWidgets('S0.2 : les grandes fleches tournent la page pour la classe '
@@ -2002,8 +1990,7 @@ void main() {
         find.byKey(const ValueKey<String>('surface-feuille')),
         findsOneWidget,
       );
-      // BARRE-ORDINATEUR (11/11/2026) : l'infobulle dit l'etat, puis la
-      // touche (« Tableau ouvert (touche T) »).
+      // L'infobulle dit l'etat, puis la touche (« Tableau ouvert (touche T) »).
       expect(
         find.byTooltip(
           RegExp('^${RegExp.escape(t.salle.seance.tableauOuvert)}'),
@@ -2048,10 +2035,9 @@ void main() {
       );
 
       moteur.publierContenu(_contenu());
-      // RUBAN-TELEPHONE : le passage de la classe a la page dure plus que le
-      // delai du squelette, et la page de ce test ne se charge jamais (son
-      // squelette boucle) : on laisse passer le passage, sans attendre le
-      // repos.
+      // Le passage de la classe a la page dure plus que le delai du squelette,
+      // et la page de ce test ne se charge jamais (son squelette boucle) : on
+      // laisse passer le passage, sans attendre le repos.
       await tester.pump();
       await tester.pump(AppMouvement.deplacementEntree);
 
@@ -2105,8 +2091,8 @@ void main() {
       expect(find.text(t.commun.reessayer), findsNothing);
     });
 
-    // FN-025 (lot « Fin de seance », etape 2) : a qui avait droit a la salle,
-    // le serveur dit pourquoi elle est fermee, avec ses heures.
+    // A qui avait droit a la salle, le serveur dit pourquoi elle est fermee,
+    // avec ses heures.
     final DateTime finServeur = DateTime.utc(2026, 11, 1, 18);
     for (final (DetailRefusSalle detail, String titre, String phrase) cas
         in <(DetailRefusSalle, String, String)>[
@@ -2124,8 +2110,8 @@ void main() {
             t.salle.refusAcces,
             t.salle.refusAnnulee,
           ),
-          // A3 (prod du 01/11/2026) : le titulaire ecarte lit la vraie
-          // raison, jamais « la salle s'ouvre peu avant l'heure du cours ».
+          // Le titulaire ecarte lit la vraie raison, jamais « la salle s'ouvre
+          // peu avant l'heure du cours ».
           (
             DetailRefusSalle(
               motif: MotifServeurSalle.accesPerdu,
@@ -2134,7 +2120,7 @@ void main() {
             t.salle.refusAccesPerduTitre,
             t.salle.refusAccesPerdu,
           ),
-          // A3-bis (03/11/2026) : le refus dit qui est entre le premier.
+          // Le refus dit qui est entre le premier.
           (
             DetailRefusSalle(
               motif: MotifServeurSalle.titulaireEntre,
@@ -2151,8 +2137,8 @@ void main() {
             t.a3bis.salle.remplacantEntreTitre,
             t.a3bis.salle.remplacantEntre,
           ),
-          // H28 (19/12/2026) : le remplacant parti qui revient lit que la
-          // seance a ete confiee a un autre enseignant pendant son absence.
+          // Le remplacant parti qui revient lit que la seance a ete confiee a
+          // un autre enseignant pendant son absence.
           (
             DetailRefusSalle(
               motif: MotifServeurSalle.confieeAutre,
@@ -2161,7 +2147,7 @@ void main() {
             t.a3bis.salle.confieeAutreTitre,
             t.a3bis.salle.confieeAutre,
           ),
-          // SNT (03/11/2026) : la seance n'a pas ete tenue, elle est reportee.
+          // SNT : la seance n'a pas ete tenue, elle est reportee.
           (
             DetailRefusSalle(
               motif: MotifServeurSalle.seanceReportee,
@@ -2192,9 +2178,9 @@ void main() {
       });
     }
 
-    // C1-FENETRE (directeur, 03/12/2026) : « pas encore ouverte » n'est plus
-    // une impasse. De T-20 a T-5, la salle montre l'avant-salle (heure
-    // d'ouverture, essai de la camera et du micro), sans aucune connexion.
+    // « pas encore ouverte » n'est plus une impasse. De T-20 a T-5, la salle
+    // montre l'avant-salle (heure d'ouverture, essai de la camera et du micro),
+    // sans aucune connexion.
     testWidgets('C1-FENETRE : pas encore ouverte ouvre l avant-salle, '
         'sans connexion', (WidgetTester tester) async {
       final DateTime ouverture = DateTime.now().toUtc().add(
@@ -2252,15 +2238,13 @@ void main() {
           ),
         );
         expect(find.text(t.avantSalle.titre), findsOneWidget);
-        // SALLE-1C : l'essai s'ouvre a l'arrivee ; sa carte est la, aucune
-        // phrase « sans essai ».
+        // L'essai s'ouvre a l'arrivee ; sa carte est la, aucune phrase « sans
+        // essai ».
         expect(find.text(t.avantSalle.essaiTitre), findsOneWidget);
         expect(find.text(t.avantSalle.introSansEssai), findsNothing);
       });
     }
 
-    // Revue du pilote (04/12/2026, point 5) : le billet de l'Accueil de
-    // l'eleve porte le tutoiement ; la salle le donne a l'avant-salle.
     testWidgets('C1-FENETRE : billet tutoye, avant-salle tutoyee', (
       WidgetTester tester,
     ) async {
@@ -2289,9 +2273,6 @@ void main() {
     // salle », second jeton accorde, connecte. Le service video est un faux.
     testWidgets('C1-FENETRE : de l avant-salle a la salle, second jeton, '
         'connecte', (WidgetTester tester) async {
-      // L'horloge de l'appareil avance avec le temps simule du test
-      // (revue du pilote, 04/12/2026 : `pump` n'avance pas DateTime.now ;
-      // l'avant-salle lit `ancre.a(horloge())`).
       final DateTime maintenant = DateTime.utc(2026, 12, 4, 15, 50);
       final DateTime zero = tester.binding.clock.now();
       DateTime horloge() =>
@@ -2344,8 +2325,8 @@ void main() {
       expect(moteur.etatCourant, EtatSalle.connecte);
     });
 
-    // Revue adverse (03/12/2026, point 1) : l'avant-salle compte a l'heure du
-    // SERVEUR (ancre serveur), jamais a celle de l'appareil.
+    // Revue adverse : l'avant-salle compte a l'heure du SERVEUR (ancre
+    // serveur), jamais a celle de l'appareil.
     Future<FauxServiceVideo> monterDecale(
       WidgetTester tester, {
       required Duration ecartAppareil,
@@ -2464,9 +2445,9 @@ void main() {
       expect(rejoindre, findsOneWidget);
     });
 
-    // Revue adverse finale (04/12/2026, point 1) : plusieurs appuis sur
-    // « Rejoindre la salle » ne font partir qu'une entree, et seulement une
-    // fois l'essai ferme (camera et micro rendus).
+    // Revue adverse finale : plusieurs appuis sur « Rejoindre la salle » ne
+    // font partir qu'une entree, et seulement une fois l'essai ferme (camera et
+    // micro rendus).
     Future<
       ({
         FauxServiceVideo video,
@@ -2512,7 +2493,7 @@ void main() {
         ..motifARefuser = null
         ..detailARefuser = null
         ..acces0 = _acces('student');
-      // SALLE-1C : l'essai s'est ouvert a l'arrivee, sans geste.
+      // L'essai s'est ouvert a l'arrivee, sans geste.
       expect(essai.ouvertures, 1);
       return (video: video, moteur: moteur, essai: essai, preVol: preVol);
     }
@@ -2540,8 +2521,8 @@ void main() {
       await appuyerPlusieursFois(tester, 2);
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(seconds: 1));
-      // SALLE-1C : une seule entree est partie (verification, jeton, moteur),
-      // et l'image et le micro sont rendus quand la salle s'ouvre.
+      // Une seule entree est partie (verification, jeton, moteur), et l'image
+      // et le micro sont rendus quand la salle s'ouvre.
       expect(r.preVol.verifications, 1);
       expect(r.video.demandes, hasLength(2));
       expect(r.moteur.entrees, hasLength(1));
@@ -2557,8 +2538,8 @@ void main() {
       await appuyerPlusieursFois(tester, 3);
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(seconds: 1));
-      // SALLE-1C : une seule entree, et le moteur ne reste pas bloque sur
-      // un accord que la personne n'a pas donne.
+      // Une seule entree, et le moteur ne reste pas bloque sur un accord que la
+      // personne n'a pas donne.
       expect(r.video.demandes, hasLength(2));
       expect(r.preVol.verifications, 1);
       expect(r.moteur.entrees, hasLength(1));
@@ -2573,9 +2554,9 @@ void main() {
       expect(r.moteur.entrees, hasLength(1));
     });
 
-    // Revue adverse finale (04/12/2026, point 3) : avant T-20 (ouverture a
-    // plus de 15 minutes, heure de l'ancre), l'etat « pas encore ouverte »
-    // avec l'heure, comme avant ce lot, et non l'avant-salle.
+    // Revue adverse finale : avant T-20 (ouverture a plus de 15 minutes, heure
+    // de l'ancre), l'etat « pas encore ouverte » avec l'heure, comme avant ce
+    // lot, et non l'avant-salle.
     Future<FauxServiceVideo> monterOuvertureDans(
       WidgetTester tester,
       Duration dans,
@@ -2667,8 +2648,8 @@ void main() {
       expect(find.text(t.salle.refusAcces), findsOneWidget);
     });
 
-    // C1-FENETRE : la salle est une page immersive, sans bandeau hors ligne ;
-    // l'avant-salle dit elle-meme qu'elle n'ouvrira pas sans reseau.
+    // La salle est une page immersive, sans bandeau hors ligne ; l'avant-salle
+    // dit elle-meme qu'elle n'ouvrira pas sans reseau.
     testWidgets('C1-FENETRE : hors ligne, la phrase de l avant-salle, '
         'aucun bandeau', (WidgetTester tester) async {
       await _monterSalle(
@@ -2728,10 +2709,8 @@ void main() {
 
       expect(find.text(t.salle.refusLienMedia), findsOneWidget);
       expect(preVol.verifications, 1);
-      // EA-HL-DOUBLE-1f (K-59) : « La salle n'a pas repondu » affirmait une
-      // cause ; la cause probable est dite sans l'affirmer.
-      // SALLE-UX-1216 : le jeton est obtenu, la demande est donc parvenue ;
-      // l'ecran ne dit plus « la demande n'est peut-etre pas parvenue ».
+      // Le jeton est obtenu, la demande est donc parvenue ; l'ecran ne dit plus
+      // « la demande n'est peut-etre pas parvenue ».
       expect(causesAffirmees(), findsNothing);
       expect(find.textContaining(formulationCauseProbable), findsNothing);
 
@@ -2746,10 +2725,8 @@ void main() {
       expect(find.text(t.salle.bandeauPermanent), findsOneWidget);
     });
 
-    // ENTREE-ROBUSTE (directeur, 12/11/2026, point 11 : « l'eleve suivant a
-    // du mal a rejoindre ; ca marche, mais apres plusieurs tentatives ») :
-    // le moteur reessaie seul la premiere connexion (immediat, 2 s, 4 s),
-    // sans ecran d'echec entre deux essais ; un refus n'est jamais reessaye.
+    // Le moteur reessaie seul la premiere connexion (immediat, 2 s, 4 s), sans
+    // ecran d'echec entre deux essais ; un refus n'est jamais reessaye.
     group('ENTREE-ROBUSTE', () {
       List<Override> surcharges(FauxMoteurSalle moteur) => _surcharges(
         video: FauxServiceVideo(acces0: _acces('student')),
@@ -2918,10 +2895,9 @@ void main() {
         expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
       });
 
-      // Directeur, 12/11/2026 au soir : le meme compte deja dans la salle sur
-      // un autre appareil affichait le message de reseau. Jamais un essai
-      // seul apres lui (deux appareils se chasseraient sans fin) ; la salle
-      // dit « ouverte ailleurs », et seul « Reessayer » entre ici.
+      // Jamais un essai seul apres lui (deux appareils se chasseraient sans
+      // fin) ; la salle dit « ouverte ailleurs », et seul « Reessayer » entre
+      // ici.
       testWidgets('(f) le meme compte deja dans la salle ailleurs : zero '
           'nouvel essai, « ouverte ailleurs » et non « reseau »', (
         WidgetTester tester,
@@ -3060,8 +3036,8 @@ void main() {
       await tester.tap(find.text(t.salle.gestes.faireReciter(prenom: 'Yusuf')));
       await tester.pump();
       await tester.pump();
-      // Le serveur a ferme les micros des camarades ; l'enseignant le lit.
-      // DYNAMIQUE-CHRONO-2 : dans la Dynamique chrono, montre a tous.
+      // Le serveur a ferme les micros des camarades ; l'enseignant le lit. Dans
+      // la Dynamique chrono, montre a tous.
       expect(gestes.recitations, <String?>['e1']);
       expect(
         find.descendant(
@@ -3274,7 +3250,6 @@ void main() {
       recevoirParole('e2', 'Aicha', 1);
       await tester.pump();
       await tester.pump();
-      // DYNAMIQUE-CHRONO-2 : dans la Dynamique chrono.
       expect(
         find.descendant(
           of: find.byKey(DynamiqueChrono.cleAlerte),
@@ -3392,9 +3367,8 @@ void main() {
       expect(video.demandes, hasLength(2));
     });
 
-    // UX-038 (31/10/2026) : le meme compte ouvre la salle ailleurs ; le
-    // premier onglet dit ce qui s'est passe et quoi faire, jamais « La
-    // connexion au cours est perdue ».
+    // Le meme compte ouvre la salle ailleurs ; le premier onglet dit ce qui
+    // s'est passe et quoi faire, jamais « La connexion au cours est perdue ».
     testWidgets('UX-038 : salle ouverte ailleurs, la phrase juste, et '
         'Reessayer la reprend ici', (WidgetTester tester) async {
       final _MoteurOuvertAilleurs moteur = _MoteurOuvertAilleurs();
@@ -3424,9 +3398,8 @@ void main() {
       expect(video.demandes, hasLength(2));
     });
 
-    // FERMETURE-SALLE (directeur, 11/11/2026, D-018) : le serveur ferme la
-    // salle quand la seance est finie. Ni « La connexion au cours est
-    // perdue », ni « Votre enseignant vous a fait sortir du cours ».
+    // Le serveur ferme la salle quand la seance est finie. Ni « La connexion au
+    // cours est perdue », ni « Votre enseignant vous a fait sortir du cours ».
     testWidgets('FERMETURE-SALLE : salle fermee par le serveur, l eleve '
         'arrive sur « Seance terminee », sans « Reessayer »', (
       WidgetTester tester,
@@ -3457,9 +3430,9 @@ void main() {
       expect(video.demandes, hasLength(1));
     });
 
-    // FERMETURE-15 (directeur, 03/12/2026) : a l'heure de la coupure, le
-    // serveur ferme la salle meme avec l'enseignant ; il arrive sur son ecran
-    // de fin et le cahier, jamais sur « Retourner dans la salle ».
+    // A l'heure de la coupure, le serveur ferme la salle meme avec l'enseignant
+    // ; il arrive sur son ecran de fin et le cahier, jamais sur « Retourner
+    // dans la salle ».
     testWidgets('FERMETURE-15 : salle coupee par le serveur, l enseignant '
         'arrive sur son ecran de fin, sans retour dans la salle', (
       WidgetTester tester,
@@ -3489,10 +3462,6 @@ void main() {
       expect(video.demandes, hasLength(1));
     });
 
-    // FERMETURE-15, revue du pilote du 04/12/2026 : la coupure servie a
-    // l'entree (point 2, sans Classe ni horloge de Classe), lue par la
-    // capacite d'animer (point 7), et la salle qui se quitte d'elle-meme
-    // quand le reseau tombe 30 s avant la coupure (point 4).
     AccesSalle accesAvecCoupure({
       required DateTime finPrevue,
       required DateTime coupure,
@@ -3555,9 +3524,6 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    // Revue adverse du 04/12 (K) : la cloche a travers la vraie salle, pour
-    // ceux dont la fin n'est servie que par fin_prevue_a (ni liste de
-    // seances, ni coupure), et la reconnexion sans demontage.
     AccesSalle accesFinSeule(String role, DateTime finPrevue) {
       final AccesSalle a = _acces(role);
       return AccesSalle(
@@ -3590,8 +3556,7 @@ void main() {
     for (final (AppRole compte, String jeton) in <(AppRole, String)>[
       (AppRole.guardian, 'guardian_observer'),
       (AppRole.admin, 'admin_masked'),
-      // SALLE-DECOMPTE-BARRE (revue independante du 16/12) : le controleur
-      // voit aussi la fin, dans sa zone haute.
+      // Le controleur voit aussi la fin, dans sa zone haute.
       (AppRole.controller, 'masked_controller'),
     ]) {
       testWidgets('K : $jeton, fin servie seulement par fin_prevue_a : la '
@@ -3850,9 +3815,8 @@ void main() {
       moteur.accorder(acces);
       await tester.pump();
 
-      // L'enseignant sort : l'eleve le sait tout de suite (SITUATIONS-GRAVES,
-      // « il peut revenir dans un instant »), sans rien sur son micro, que le
-      // serveur n'a pas encore ferme.
+      // L'enseignant sort : l'eleve le sait tout de suite, sans rien sur son
+      // micro, que le serveur n'a pas encore ferme.
       moteur.publier(<ParticipantSalle>[
         _participantFermeture('p1', 'student', local: true),
       ]);
@@ -3914,8 +3878,8 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      // DYNAMIQUE-CHRONO-2 (directeur, 12/11/2026, point 5) : l'appel se
-      // dit dans la Dynamique chrono, en plus du son et de la vibration.
+      // L'appel se dit dans la Dynamique chrono, en plus du son et de la
+      // vibration.
       expect(
         find.descendant(
           of: find.byKey(DynamiqueChrono.cleAlerte),
@@ -3993,7 +3957,6 @@ void main() {
       expect(moteur.departs, greaterThan(departs));
     });
 
-    // SORTIE-SALLE (directeur, 11/11/2026).
     testWidgets('SORTIE-SALLE : le retour du telephone, salle seule dans la '
         'pile, reduit la salle au lieu de fermer l application ; l appel '
         'continue', (WidgetTester tester) async {
@@ -4065,7 +4028,6 @@ void main() {
     });
   });
 
-  // HORS-SALLE-1 (directeur, 12/11/2026 au soir).
   group('HORS-SALLE-1 : l eleve hors de l application', () {
     Future<(FauxMoteurSalle, FauxServiceVideo)> entrer(
       WidgetTester tester, {
@@ -4208,16 +4170,14 @@ void main() {
 
       expect(video.sorties, <String>[_seance]);
       expect(moteur.departs, greaterThanOrEqualTo(1));
-      // CLV-09 d'abord : la sortie se dit, sans recapitulatif ni presence.
       expect(find.text(t.salle.fin.quitteTitre), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('fin-recapitulatif')),
         findsNothing,
       );
       expect(find.text(t.salle.bandeauPermanent), findsNothing);
-      // Lot salle 2 (pilote, 25/10/2026, standard Meet « You left the
-      // meeting / Rejoin ») : « Retourner dans la salle » d'abord, puis
-      // « Retour a l'accueil » ; libelle et destination concordent.
+      // Lot salle 2 : « Retourner dans la salle » d'abord, puis « Retour a
+      // l'accueil » ; libelle et destination concordent.
       expect(find.byKey(ResultatSeance.revenirKey), findsOneWidget);
       await tester.tap(find.text(t.salle.fin.retourAccueil));
       await tester.pumpAndSettle();
@@ -4351,10 +4311,10 @@ void main() {
       );
 
       // Le moteur retombe en `connexion` : la phase n'est plus `enSalle`, donc
-      // `dansLaSalle` est faux, mais on n'est pas en impasse. SALLE-1C :
-      // l'attente de l'entree est l'ecran « Rejoindre la classe », et son
-      // « Retour » est la sortie. C'est exactement l'etat d'un enseignant qui
-      // renonce pendant que la salle s'ouvre.
+      // `dansLaSalle` est faux, mais on n'est pas en impasse. L'attente de
+      // l'entree est l'ecran « Rejoindre la classe », et son « Retour » est la
+      // sortie. C'est exactement l'etat d'un enseignant qui renonce pendant que
+      // la salle s'ouvre.
       moteur.poser(EtatSalle.connexion);
       await tester.pumpAndSettle();
 
@@ -4450,8 +4410,8 @@ void main() {
 
       // S0.2 : dans la feuille, et dans la colonne Eleves de la salle.
       expect(find.text('Khadija'), findsWidgets);
-      // SALLE-1E (21) : un seul mot par etat, le meme dans la feuille et dans
-      // la colonne des eleves : « Pas encore arrive », « En ligne ».
+      // Un seul mot par etat, le meme dans la feuille et dans la colonne des
+      // eleves : « Pas encore arrive », « En ligne ».
       expect(find.text(t.presence.enAttente), findsWidgets);
       expect(find.text(t.presence.presente), findsWidgets);
       // Lui-meme se nomme « Vous », pas par son prenom : c'est deja la regle
@@ -4578,8 +4538,8 @@ void main() {
         auRepos: false,
       );
 
-      // S0 : la notice de la salle de seance (« Votre parent observe le
-      // cours », mots-rewayah), a l'enfant concerne seulement.
+      // La notice de la salle de seance (« Votre parent observe le cours »,
+      // mots-rewayah), a l'enfant concerne seulement.
       expect(find.text(t.salle.seance.votreParentObserve), findsOneWidget);
       // Sans bouton : un enfant de sept ans n'a rien a decider ici.
       expect(find.byType(ActionPrincipale), findsNothing);
@@ -4632,8 +4592,8 @@ void main() {
     testWidgets(
       'l enseignant lance son cours ICI et apprend qu un parent regarde',
       (WidgetTester tester) async {
-        // **Le chemin reel de l'enseignant.** Le bouton « Lancer » de sa journee
-        // (`ENS-02`) mene a cette salle, pas a `/tc/classe`. L'annonce n'etait
+        // **Le chemin reel de l'enseignant.** Le bouton « Lancer » de sa
+        // journee mene a cette salle, pas a `/tc/classe`. L'annonce n'etait
         // montee que sur l'autre : il enseignait deux minutes devant un parent
         // sans le savoir.
         await _monterSalle(
@@ -4656,7 +4616,7 @@ void main() {
           auRepos: false,
         );
 
-        // S0 : la notice de la salle de seance, sans prenom (EN-9).
+        // La notice de la salle de seance, sans prenom.
         await _deplierProfilSiCapsule(tester);
         expect(
           find.text(t.salle.seance.parentsObservent(n: 1)),
@@ -4694,8 +4654,6 @@ void main() {
     );
   });
 
-  // EA-HL-DOUBLE-1f : le titre et le detail de l'impasse prenaient l'encre
-  // du fond creme (style du theme), illisible sur le fond de la salle.
   for (final ThemeMode theme in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
     testWidgets('l impasse ecrit avec l encre du fond de la salle, $theme', (
       WidgetTester tester,
@@ -4724,9 +4682,6 @@ void main() {
     });
   }
 
-  // EA-HL-DOUBLE-1f (reprise) : « Votre presence », pose sur le fond de la
-  // salle, prenait l'encre du fond creme (captures 1440 : sombre sur sombre
-  // en clair, clair sur clair en sombre).
   for (final ThemeMode theme in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
     testWidgets('votre presence ecrit avec l encre du fond de la salle, '
         '$theme', (WidgetTester tester) async {
@@ -4741,11 +4696,10 @@ void main() {
       );
       final Finder f = find.text(t.presence.mienne);
       expect(f, findsOneWidget);
-      // JONCTION-LIGNES-1 : la ligne ccr (SALLE-ENCRE-1, SALLE-CORR-4) pose
-      // « Votre presence » sur la surface des vignettes (`surfaceSunken`)
-      // pour tous les roles, au lieu de l'ecrire sur le fond de la salle.
-      // Ce qui compte reste le defaut de 1f : jamais sombre sur sombre ni
-      // clair sur clair. Le texte se lit sur la surface qui le porte.
+      // La ligne ccr pose « Votre presence » sur la surface des vignettes
+      // (`surfaceSunken`) pour tous les roles, au lieu de l'ecrire sur le fond
+      // de la salle. Ce qui compte reste le defaut de 1f : jamais sombre sur
+      // sombre ni clair sur clair. Le texte se lit sur la surface qui le porte.
       final Color? encre = tester.widget<Text>(f).style?.color;
       expect(encre, isNotNull);
       final BoxDecoration surface =
@@ -4765,9 +4719,7 @@ void main() {
     });
   }
 
-  // EA-HL-DOUBLE-1f : captures de preuve de l'impasse « reseau » de la salle
-  // (sans bandeau, `PageImmersive`), 390 clair et sombre, 320 texte x2 en
-  // LTR et RTL. Sautees sans CAPTURE_DIR.
+  // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1f', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -4840,8 +4792,6 @@ void main() {
     }
   });
 
-  // Point 7 de la passation du 17/10 (spec section 10) : la fiche
-  // pedagogique de seance, portee de l'ancienne classe dans `/salle`.
   group('La fiche de seance de l enseignant', () {
     Future<FauxRappelDiscret> monter(
       WidgetTester tester, {
@@ -4950,9 +4900,9 @@ void main() {
     });
   });
 
-  // D9 (24/10/2026) : captures de la page du Coran en salle, enseignant et
-  // eleve, avec les VRAIES polices (UthmanicHafs comprise) et les vraies
-  // lignes de l'edition de Medine. Sautees sans CAPTURE_DIR.
+  // Captures de la page du Coran en salle, enseignant et eleve, avec les VRAIES
+  // polices (UthmanicHafs comprise) et les vraies lignes de l'edition de
+  // Medine. Sautees sans CAPTURE_DIR.
   group('D9 : captures de la page du Coran en salle', () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
@@ -5037,9 +4987,9 @@ void main() {
     }
   }, skip: sautSansCapture);
 
-  // H11-TER (directeur, 18/12/2026, regle 9) : captures R3 d'une commande en
-  // direct refusee. La page est tournee ; la salle ne confirme pas ; la phrase
-  // vraie est en haut de l'ecran. Vraies polices. Sautees sans CAPTURE_DIR.
+  // Captures R3 d'une commande en direct refusee. La page est tournee ; la
+  // salle ne confirme pas ; la phrase vraie est en haut de l'ecran. Vraies
+  // polices. Sautees sans CAPTURE_DIR.
   group('H11-TER : captures d une commande de la salle refusee', () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
@@ -5130,8 +5080,8 @@ void main() {
     }
   }, skip: sautSansCapture);
 
-  // S0 (arbitrage du pilote, 24/10/2026) : la salle de seance montee dans
-  // `/salle`, aux trois largeurs, des deux cotes, en clair et en sombre.
+  // La salle de seance montee dans `/salle`, aux trois largeurs, des deux
+  // cotes, en clair et en sombre.
   group('S0 : captures de la salle de seance', () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
@@ -5281,10 +5231,10 @@ void main() {
     }
   }, skip: sautSansCapture);
 
-  // Standard des commandes d'appel (directeur, 24/10/2026) : Google Meet
-  // (Material 3). Captures std-* : 390 portrait (eleve, enseignant, tableau
-  // ouvert) et 1366 (enseignant, tableau ouvert), clair et sombre. Verifie
-  // sur le rendu : aucun texte sous un bouton de la pilule, une seule rangee.
+  // Standard des commandes d'appel : Google Meet (Material 3). Captures std-* :
+  // 390 portrait (eleve, enseignant, tableau ouvert) et 1366 (enseignant,
+  // tableau ouvert), clair et sombre. Verifie sur le rendu : aucun texte sous
+  // un bouton de la pilule, une seule rangee.
   group('Standard des commandes d appel : captures std', () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
@@ -5452,11 +5402,11 @@ void main() {
     }
   }, skip: sautSansCapture);
 
-  // K4 (directeur, 25/10/2026, essai en production sur ordinateur) : « full
-  // screen, full body, no bezels ; tout ce qui reste est superpose au-dessus
-  // et disparait ». Sur ordinateur, la page du Coran occupe toute la hauteur
-  // de la fenetre, aucun widget opaque ne reduit sa boite, les Commandes sont
-  // repliees ; le tableau occupe la fenetre (feuille 16:9 ajustee).
+  // « full screen, full body, no bezels ; tout ce qui reste est superpose
+  // au-dessus et disparait ». Sur ordinateur, la page du Coran occupe toute la
+  // hauteur de la fenetre, aucun widget opaque ne reduit sa boite, les
+  // Commandes sont repliees ; le tableau occupe la fenetre (feuille 16:9
+  // ajustee).
   group('K4 : plein ecran sur ordinateur', () {
     // Les vraies polices seulement pour les captures : apres les autres
     // groupes du fichier, leur chargement par `rootBundle` restait en attente
@@ -5520,9 +5470,6 @@ void main() {
       const Size(1920, 1080),
     ]) {
       final String nom = '${taille.width.toInt()}x${taille.height.toInt()}';
-      // Plan de composition du 26/10/2026 (remplace K4 sur ordinateur) :
-      // la page occupe toute la hauteur du centre, entre les deux panneaux,
-      // et rien ne la recouvre.
       testWidgets('enseignant, $nom : la page prend toute la hauteur du '
           'centre, rien ne reduit sa boite, Commandes repliees', (
         WidgetTester tester,
@@ -5535,8 +5482,8 @@ void main() {
         final Rect centre = tester.getRect(
           find.byKey(SalleOrdinateur.cleCentre),
         );
-        // CORAN-GRAND (11/11/2026) : toute la hauteur que la largeur permet
-        // (fleches comprises), centree dans le centre.
+        // Toute la hauteur que la largeur permet (fleches comprises), centree
+        // dans le centre.
         expect(boite.center.dy, closeTo(centre.center.dy, 0.5));
         expect(boite.top, greaterThanOrEqualTo(centre.top - 0.5));
         expect(boite.bottom, lessThanOrEqualTo(centre.bottom + 0.5));
@@ -5561,9 +5508,8 @@ void main() {
           avecFleches: true,
         );
         expect(boite.width, closeTo(attendue.width, 0.5));
-        // La page composee remplit la hauteur de sa boite, moins la reserve
-        // du haut et du bas (PAGES-FLUIDES, demande du directeur du
-        // 12/11/2026 : un cadre et des marges ; avant, zero marge).
+        // La page composee remplit la hauteur de sa boite, moins la reserve du
+        // haut et du bas.
         final Rect page = tester.getRect(find.byKey(PageCoranSalle.cle));
         expect(
           page.height,
@@ -5592,9 +5538,8 @@ void main() {
     }
 
     for (final Size taille in <Size>[
-      // TELEPHONE-REDUIT (11/11/2026) : sous 600, le tableau ne s'ouvre
-      // plus au telephone de l'enseignant ; l'iPad en portrait garde le
-      // tiroir a onglets.
+      // Sous 600, le tableau ne s'ouvre plus au telephone de l'enseignant ;
+      // l'iPad en portrait garde le tiroir a onglets.
       const Size(834, 1194),
       const Size(1366, 768),
     ]) {
@@ -5638,18 +5583,16 @@ void main() {
         final Rect canevas = tester.getRect(
           find.byKey(TelephonePleinEcran.clePage),
         );
-        // Telephone : la fenetre. Ordinateur (plan du 26/10/2026) : tout le
-        // centre, sous la ligne du titre.
+        // Telephone : la fenetre. Ordinateur : tout le centre, sous la ligne du
+        // titre.
         if (taille.width < 840) {
-          // DYNAMIQUE-CHRONO-1 (12/11/2026) : la fenetre sous la rangee
-          // reservee de la Dynamique chrono.
-          // SALLE-UN-SEUL-CORPS : seule la ligne de la mention garde sa
-          // place en haut.
+          // La fenetre sous la rangee reservee de la Dynamique chrono. Seule la
+          // ligne de la mention garde sa place en haut.
           final double haut = tester
               .getRect(find.byKey(cleLigneMentionSalle))
               .bottom;
-          // SALLE-1B : la feuille se pose entre la capsule et la barre ; elle
-          // ne couvre plus rien, ni n'est couverte.
+          // La feuille se pose entre la capsule et la barre ; elle ne couvre
+          // plus rien, ni n'est couverte.
           expect(canevas.left, 0);
           expect(canevas.right, taille.width);
           expect(canevas.top, greaterThanOrEqualTo(haut));
@@ -5658,8 +5601,7 @@ void main() {
           final Rect centre = tester.getRect(
             find.byKey(SalleOrdinateur.cleCentre),
           );
-          // CORAN-GRAND (11/11/2026) : ranger et focus dans une marge de
-          // fin, a cote du tableau.
+          // Ranger et focus dans une marge de fin, a cote du tableau.
           expect(canevas.left, closeTo(centre.left, 0.5));
           expect(canevas.right, lessThan(centre.right));
           expect(canevas.right, greaterThan(centre.right - 80));
@@ -5686,9 +5628,8 @@ void main() {
           await capturerVue(tester, 'k4-tableau-enseignant-$nom');
         }
 
-        // Retour du directeur (25/10) : le tableau « devient bizarre » quand
-        // les commandes se masquent. La boite ne bouge plus au masquage, et
-        // meme si la fenetre change, un trait garde son rapport x / y.
+        // La boite ne bouge plus au masquage, et meme si la fenetre change, un
+        // trait garde son rapport x / y.
         PointNormalise a = const PointNormalise(0.1, 0.2);
         PointNormalise b = const PointNormalise(0.6, 0.5);
         double rapport(Rect f) =>
@@ -5756,9 +5697,8 @@ void main() {
       });
     }
 
-    // EN-KB (25/10/2026) : la bascule K4 avait perdu M, V, R, B avec
-    // `_FocusPanneaux` ; ils reviennent a l'enseignant sur ordinateur, une
-    // touche par test.
+    // EN-KB : la bascule K4 avait perdu M, V, R, B avec `_FocusPanneaux` ; ils
+    // reviennent a l'enseignant sur ordinateur, une touche par test.
     Future<FauxMoteurSalle> monterAvecMoi(
       WidgetTester tester, {
       Size taille = const Size(1366, 768),
@@ -5801,9 +5741,6 @@ void main() {
       expect(eteinte.cameraDemandee, isEmpty);
     });
 
-    // Plan de composition du 26/10/2026 : sur ordinateur, R et B ouvrent
-    // et ferment les panneaux (Eleves a gauche, Bibliotheque a droite) ;
-    // rien ne s'ouvre au milieu.
     const Key panneauEleves = ValueKey<String>('salle-ordinateur-eleves');
 
     testWidgets('EN-KB, ordinateur : R ferme puis rouvre les Eleves', (
@@ -5846,8 +5783,8 @@ void main() {
         findsNothing,
       );
       final Rect barre = tester.getRect(find.byKey(BarreOutilsSalle.cle));
-      // CORAN-GRAND (11/11/2026) : la colonne des commandes est sur le bord
-      // de debut ; la palette ne la recouvre pas.
+      // La colonne des commandes est sur le bord de debut ; la palette ne la
+      // recouvre pas.
       expect(
         barre.overlaps(tester.getRect(find.byKey(SalleOrdinateur.cleBas))),
         isFalse,
@@ -5910,10 +5847,9 @@ void main() {
     });
   });
 
-  // Lot salle 2 (directeur, 25/10/2026, capture du telephone de l'eleve) :
-  // l'attente etait un texte blanc sur gris clair. Surface teintee (jamais
-  // du blanc pur), ornement, titre qui nomme l'enseignant attendu, une
-  // phrase ; contraste >= 4,5:1, en clair et en sombre.
+  // Lot salle 2 : l'attente etait un texte blanc sur gris clair. Surface
+  // teintee (jamais du blanc pur), ornement, titre qui nomme l'enseignant
+  // attendu, une phrase ; contraste >= 4,5:1, en clair et en sombre.
   group('Lot salle 2 : l attente de l eleve se lit', () {
     for (final ThemeMode theme in <ThemeMode>[
       ThemeMode.light,
@@ -6064,8 +6000,8 @@ void main() {
     }
   });
 
-  // Lot salle 2 (directeur, 25/10/2026) : la Bibliotheque montre le choix des
-  // supports ; la salle reprend a la derniere page presentee dans la classe.
+  // Lot salle 2 : la Bibliotheque montre le choix des supports ; la salle
+  // reprend a la derniere page presentee dans la classe.
   group('Lot salle 2 : choix du support et reprise de la page', () {
     List<Override> surcharges(FauxMoteurSalle moteur) => <Override>[
       ..._surcharges(
@@ -6118,16 +6054,15 @@ void main() {
         find.byKey(const ValueKey<String>('bibliotheque-support-coran')),
         findsOneWidget,
       );
-      // SALLE-UN-SEUL-CORPS : le Coran est en tete, une seule fois.
+      // Le Coran est en tete, une seule fois.
       await tester.tap(
         find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
       );
       await tester.pumpAndSettle();
       final int avant = moteur.contenusPresentesDemandes.length;
-      // SALLE 1A (S01, 10/12/2026) : la classe voit deja la page 604 ; la
-      // Bibliotheque ne propose pas de « Reprendre » la page qu'elle voit
-      // (un seul bouton plein). La reprise apres Quitter est verifiee par le
-      // test suivant.
+      // SALLE 1A : la classe voit deja la page 604 ; la Bibliotheque ne propose
+      // pas de « Reprendre » la page qu'elle voit (un seul bouton plein). La
+      // reprise apres Quitter est verifiee par le test suivant.
       expect(
         find.byKey(const ValueKey<String>('bibliotheque-reprendre-coran')),
         findsNothing,
@@ -6135,8 +6070,8 @@ void main() {
       expect(moteur.contenusPresentesDemandes.length, avant);
     });
 
-    // Lot salle 3 (directeur, 25/10/2026) : la page ne se rouvre plus seule
-    // a l'entree ; la Bibliotheque la propose, au choix de l'enseignant.
+    // Lot salle 3 : la page ne se rouvre plus seule a l'entree ; la
+    // Bibliotheque la propose, au choix de l'enseignant.
     testWidgets('page 604, Quitter, retourner : rien ne se rouvre seul, la '
         'Bibliotheque reprend a la page 604', (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1366, 768);
@@ -6168,8 +6103,7 @@ void main() {
       expect(moteur.contenusPresentesDemandes.length, avant);
       expect(find.byKey(_croixRanger), findsNothing);
 
-      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 ; arbitrage du pilote) :
-      // le Coran en tete de la Bibliotheque s'ouvre a la page 604 et se
+      // Le Coran en tete de la Bibliotheque s'ouvre a la page 604 et se
       // partage, une seule action.
       await tester.tap(
         find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
@@ -6206,7 +6140,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(_croixRanger), findsOneWidget);
-      // SALLE-1B (T07) : plus de croix muette ; la ligne a son nom.
+      // Plus de croix muette ; la ligne a son nom.
       expect(
         find.descendant(
           of: find.byKey(_croixRanger),
@@ -6623,8 +6557,8 @@ void main() {
           profilEnseignantParIdProvider.overrideWith(
             (Ref _, String id) async => id == idProf ? profil : null,
           ),
-          // PHOTOS-A : la photo vient de la source unique, par l'id de la
-          // personne ; plus de cle copiee de l'annuaire.
+          // La photo vient de la source unique, par l'id de la personne ; plus
+          // de cle copiee de l'annuaire.
           photoPersonneProvider.overrideWith(
             (Ref _, String id) async =>
                 id == idProf && photo != null ? url : null,
@@ -6715,8 +6649,8 @@ void main() {
         tester.widget<SalleSeance>(find.byType(SalleSeance)).vue.nomEnseignant,
         'Sayyida Amina',
       );
-      // PHOTOS-A : la vignette porte l'id de la personne montree ; sa photo
-      // se lit a la source unique, plus jamais par une URL copiee.
+      // La vignette porte l'id de la personne montree ; sa photo se lit a la
+      // source unique, plus jamais par une URL copiee.
       final PorteeMediaSalle portee = tester.widget<PorteeMediaSalle>(
         find.byType(PorteeMediaSalle),
       );
@@ -6806,10 +6740,9 @@ void main() {
     });
   });
 
-  // SALLE-1C (reprise du 10/12/2026, E01, E02, E04) : plus d'arche claire.
   // L'attente REELLE de l'entree est l'avant-salle elle-meme : l'image et le
-  // micro y sont, une phrase dit ce qu'on attend, et la salle prete arrive a
-  // la meme image qu'avant, sans voile.
+  // micro y sont, une phrase dit ce qu'on attend, et la salle prete arrive a la
+  // meme image qu'avant, sans voile.
   group('SALLE-1C : l attente de l entree, sans arche', () {
     setUp(RepriseSalle.oublier);
 
@@ -7010,17 +6943,14 @@ void main() {
     }
   });
 
-  // C7-BUGS 1, revue independante du pilote : les 16 cas ci-dessus ne passent
-  // ni par la racine de production (`RewayahApp`, son `builder`, son
-  // `AnimatedTheme`) ni par un rendu video. Ici : la VRAIE racine, le VRAI
-  // routeur, une sonde a la place de l'image video, et le theme change par
-  // deux entrees reelles : le controleur des preferences (celui qu'ecrivent
-  // la bascule soleil / lune et la page Apparence), puis le theme de
-  // l'appareil sous « Systeme » (le geste du directeur). La salle ne doit ni
-  // se remonter, ni liberer son moteur, ni remonter la video.
-  // Constat : dans la vraie `/salle` a 1280, ni l'enseignant (colonne) ni
-  // l'eleve (en-tete plein cadre) n'affichent de `BasculeTheme` ; la bascule
-  // se teste donc par le controleur qu'elle appelle.
+  // Ici : la VRAIE racine, le VRAI routeur, une sonde a la place de l'image
+  // video, et le theme change par deux entrees reelles : le controleur des
+  // preferences (celui qu'ecrivent la bascule soleil / lune et la page
+  // Apparence), puis le theme de l'appareil sous « Systeme ». La salle ne doit
+  // ni se remonter, ni liberer son moteur, ni remonter la video. Constat : dans
+  // la vraie `/salle` a 1280, ni l'enseignant (colonne) ni l'eleve (en-tete
+  // plein cadre) n'affichent de `BasculeTheme` ; la bascule se teste donc par
+  // le controleur qu'elle appelle.
   for (final (String role, bool parAppareil) cas in <(String, bool)>[
     ('teacher', false),
     ('student', false),
@@ -7067,8 +6997,8 @@ void main() {
       for (int i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
-      // SALLE-FIN-ET-ENTREE : la route /salle montre l'avant-salle ; on
-      // n'entre qu'au toucher de « Rejoindre la salle ».
+      // La route /salle montre l'avant-salle ; on n'entre qu'au toucher de «
+      // Rejoindre la salle ».
       final Finder rejoindre = find.byKey(
         const ValueKey<String>('avant-salle-rejoindre'),
       );
@@ -7211,8 +7141,8 @@ class _MoteurSonde extends FauxMoteurSalle {
   }
 }
 
-/// TRANSITIONS-SALLE : un moteur dont l'entree attend qu'on lui ouvre la
-/// porte (la connexion reelle prend du temps).
+/// Un moteur dont l'entree attend qu'on lui ouvre la porte (la connexion reelle
+/// prend du temps).
 class _MoteurLent extends FauxMoteurSalle {
   final Completer<void> porte = Completer<void>();
 
@@ -7226,15 +7156,14 @@ class _MoteurLent extends FauxMoteurSalle {
 /// La croix « Ranger dans la bibliotheque » de la salle plein ecran.
 const Key _croixRanger = ValueKey<String>('salle-ranger-support');
 
-/// UX-038 : un moteur qui sait dire que la salle a ete ouverte ailleurs.
+/// Un moteur qui sait dire que la salle a ete ouverte ailleurs.
 class _MoteurOuvertAilleurs extends FauxMoteurSalle implements MotifEchecSalle {
   @override
   bool ouverteAilleurs = false;
 }
 
-/// FERMETURE-SALLE : un moteur qui sait dire que le serveur a ferme la salle,
-/// et qui annonce les droits que le serveur change.
-/// Revue adverse du 04/12 (K) : une cloche qui compte, sans son.
+/// Un moteur qui sait dire que le serveur a ferme la salle, et qui annonce les
+/// droits que le serveur change.
 class _ClocheSalle implements JoueurCloche {
   int sonneries = 0;
 
@@ -7253,7 +7182,7 @@ class _MoteurFermeture extends FauxMoteurSalle
   @override
   DateTime? finPorteUtc;
 
-  /// FERMETURE-15, point 4 : les coupures locales demandees.
+  /// Point 4 : les coupures locales demandees.
   int fermeturesLocales = 0;
 
   @override
@@ -7288,9 +7217,8 @@ ParticipantSalle _participantFermeture(
   qualite: QualiteLien.bonne,
 );
 
-/// C1-FENETRE (revue du 04/12/2026, point 1) : des pistes d'essai dont la
-/// fermeture attend [liberation] ; [fermee] ne passe a vrai qu'une fois la
-/// camera et le micro rendus.
+/// Des pistes d'essai dont la fermeture attend [liberation] ; [fermee] ne passe
+/// a vrai qu'une fois la camera et le micro rendus.
 class _PistesLentes implements PistesEssai {
   final Completer<void> liberation = Completer<void>();
   bool fermee = false;
@@ -7354,7 +7282,7 @@ class _PreVolApresEssai extends FauxServicePreVol {
   }
 }
 
-/// H11-TER : « Faire reciter » dont le serveur n'a pas encore repondu.
+/// « Faire reciter » dont le serveur n'a pas encore repondu.
 class _GestesLents extends FauxGestesSalle {
   int appels = 0;
   final Completer<IssueRecitation> accord = Completer<IssueRecitation>();

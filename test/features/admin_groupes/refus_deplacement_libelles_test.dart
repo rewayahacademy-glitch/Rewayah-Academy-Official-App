@@ -1,7 +1,7 @@
-// CLASSES-DUREE (23/10/2026) : les phrases du refus de deplacement d'une classe.
-// Une phrase par motif, en francais et en arabe, sans duree en dur (la duree
-// d'une classe vient de son offre ou des reglages, jusqu'a 240 minutes), sans
-// texte SQL, et une phrase propre a la feuille « Seuil maximal ».
+// Les phrases du refus de deplacement d'une classe. Une phrase par motif, en
+// francais et en arabe, sans duree en dur (la duree d'une classe vient de son
+// offre ou des reglages, jusqu'a 240 minutes), sans texte SQL, et une phrase
+// propre a la feuille « Seuil maximal ».
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/affectation_refusee.dart';

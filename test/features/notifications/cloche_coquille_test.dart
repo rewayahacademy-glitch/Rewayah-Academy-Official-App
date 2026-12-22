@@ -1,9 +1,8 @@
-// Fiche « Fraicheur et notifications » (27/10/2026), lignes 12 et 14 : la
-// cloche et son point de non-lus sur l'accueil du tuteur et de l'enseignante,
-// sur le VRAI routeur ; le point vient d'un seul provider alimente par le
-// port de notifications ; ouvrir la page marque tout lu et le point
-// disparait. L'eleve mineur n'a pas de cloche (reponse Q5 du directeur du
-// 04/10, maintenue le 27/10 : le foyer est prevenu) ; le test des coquilles
+// Fiche « Fraicheur et notifications », lignes 12 et 14 : la cloche et son
+// point de non-lus sur l'accueil du tuteur et de l'enseignante, sur le VRAI
+// routeur ; le point vient d'un seul provider alimente par le port de
+// notifications ; ouvrir la page marque tout lu et le point disparait. L'eleve
+// mineur n'a pas de cloche ; le test des coquilles
 // (`routes_communications_test`) le tient.
 //
 // Le port est un faux en memoire ; aucun Supabase.
@@ -150,10 +149,8 @@ void main() {
     });
   });
 
-  // NOTIFS-L6 (pilote, 02/11/2026, regle 2) : ouvrir la page ne marque plus
-  // rien comme lu (la ligne 14 de la fiche du 27/10 le faisait : « Non lues »
-  // etait vide a l'arrivee). « Tout marquer comme lu » le fait, et le point
-  // de la cloche suit.
+  // Ouvrir la page ne marque plus rien comme lu. « Tout marquer comme lu » le
+  // fait, et le point de la cloche suit.
   group(
     'NOTIFS-L6 : ouvrir la page ne marque rien ; Tout marquer comme lu',
     () {

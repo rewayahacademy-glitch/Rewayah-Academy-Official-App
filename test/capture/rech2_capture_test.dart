@@ -1,10 +1,4 @@
-// RECH-2 : captures de l'ecran de recherche reel (vrai routeur, vraies
-// polices, vrai theme) sur le port de demonstration, aux formats de la spec
-// RECH-03 §10.3 : 390, 768, 1440, 320 texte x2, clair, sombre, arabe RTL,
-// Interface guidee, et les etats de la planche IMG-RECH-06.
-//
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Sortie de preuve : docs/current/captures/RECH-2/.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

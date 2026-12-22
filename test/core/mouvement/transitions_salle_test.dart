@@ -1,6 +1,5 @@
-// TRANSITIONS-SALLE (directeur, 11/11/2026) : chaque transition de la salle
-// a son depart, a son arrivee, en mouvement reduit et interrompue a
-// mi-course ; et la preuve qu'aucune ne retarde rien.
+// Chaque transition de la salle a son depart, a son arrivee, en mouvement
+// reduit et interrompue a mi-course ; et la preuve qu'aucune ne retarde rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,8 +66,7 @@ class _Banc extends StatelessWidget {
   );
 }
 
-/// L'ecran d'attente du test (SALLE-1C : l'arche n'existe plus ; le passage
-/// garde son voile, genre d'habillage de la salle prete).
+/// L'ecran d'attente du test.
 const Key _cleAttente = ValueKey<String>('attente-test');
 
 void main() {

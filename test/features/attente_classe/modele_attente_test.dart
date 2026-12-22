@@ -1,12 +1,12 @@
-// SUIVI-ATTENTE : le modele et la projection de la lecture serveur.
+// Le modele et la projection de la lecture serveur.
 //
 // Ce que le test prouve :
 // - cinq etapes, toujours les memes, rangees dans l'ordre ;
 // - aucun enseignant avant l'etape 4 (S4), meme si la source le fournit ;
 // - un instant UTC est refuse, jamais pris pour une heure du foyer ;
 // - la projection de `suivi_attente_foyer()` : etapes, delai, cas, carte de
-//   l'enseignant, creneau ; une ligne invalide leve une erreur (jamais un
-//   suivi devine) ; un enseignant qui ne montre rien n'a ni photo ni pays.
+// l'enseignant, creneau ; une ligne invalide leve une erreur (jamais un suivi
+// devine) ; un enseignant qui ne montre rien n'a ni photo ni pays.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/attente_classe/attente_supabase.dart';
 import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';

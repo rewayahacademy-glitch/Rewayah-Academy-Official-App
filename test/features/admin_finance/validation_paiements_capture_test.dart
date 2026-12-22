@@ -1,7 +1,6 @@
-// FAC-D-01 : captures de la validation des paiements saisis par la
-// comptabilite (page « Paiements des familles », fiche « Validation
-// demandee », onglet « A valider » de la direction et sa decision).
-// Sautees sans `CAPTURE_DIR` (test/capture/LISEZ-MOI.md).
+// Captures de la validation des paiements saisis par la comptabilite (page «
+// Paiements des familles », fiche « Validation demandee », onglet « A valider »
+// de la direction et sa decision). Sautees sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

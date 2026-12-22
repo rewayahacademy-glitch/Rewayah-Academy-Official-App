@@ -9,14 +9,14 @@ typedef HeureSemaine = ({int jour, int heure});
 
 /// Une plage de disponibilite : un jour, une heure de debut, une heure de fin.
 ///
-/// DISPO-1 (directeur, 01/10) : l'enseignant ne coche plus des cases jour x
-/// heure, il lit et saisit des plages « Lundi | de 17 h | a 23 h ».
+/// L'enseignant ne coche plus des cases jour x heure, il lit et saisit des
+/// plages « Lundi | de 17 h | a 23 h ».
 ///
-/// **Rien ne change cote serveur** (K-19) : `weekly_availability` ne stocke
-/// que des heures pleines ([Creneau.jour], [Creneau.heure]). Une plage n'est
-/// donc qu'une lecture des heures posees : les heures consecutives d'un meme
-/// jour forment une plage, et [a] est l'heure qui suit la derniere heure
-/// posee (17, 18, ..., 22 donnent « de 17 h a 23 h »). Le pas est d'une heure.
+/// **Rien ne change cote serveur** (K-19) : `weekly_availability` ne stocke que
+/// des heures pleines ([Creneau.jour], [Creneau.heure]). Une plage n'est donc
+/// qu'une lecture des heures posees : les heures consecutives d'un meme jour
+/// forment une plage, et [a] est l'heure qui suit la derniere heure posee (17,
+/// 18, ..., 22 donnent « de 17 h a 23 h »). Le pas est d'une heure.
 @immutable
 class Plage {
   /// Cree une plage. [a] est strictement apres [de], 24 au plus.
@@ -111,11 +111,10 @@ class PlanPlage {
   /// d'enregistrer.
   final List<Plage> fusions;
 
-  /// Pour chaque jour choisi ou RIEN ne change : toutes les heures saisies
-  /// sont deja posees (plage identique, ou entierement contenue dans une
-  /// plage posee) et aucune heure de ce jour n'est retiree. La plage posee
-  /// qui les contient ; la feuille le dit au lieu d'annoncer une fusion
-  /// (DISPO-1b).
+  /// Pour chaque jour choisi ou RIEN ne change : toutes les heures saisies sont
+  /// deja posees (plage identique, ou entierement contenue dans une plage
+  /// posee) et aucune heure de ce jour n'est retiree. La plage posee qui les
+  /// contient ; la feuille le dit au lieu d'annoncer une fusion.
   final List<Plage> dejaPosees;
 
   /// Vrai quand rien ne change.
@@ -171,10 +170,10 @@ PlanPlage planifier({
       apres.where((HeureSemaine h) => h.jour == j),
     ).firstWhere((Plage p) => p.contient((jour: j, heure: de)));
     // Une saisie identique a une plage posee, ou entierement contenue dans
-    // elle, ne reunit rien : elle se dit deja posee, pas comme une fusion
-    // (DISPO-1b). Seulement si RIEN ne change ce jour-la : une plage touchee
-    // du meme jour deplacee dans une plage posee perd ses anciennes heures
-    // (retraits), c'est alors bien une fusion, et elle se dit comme telle.
+    // elle, ne reunit rien : elle se dit deja posee, pas comme une fusion.
+    // Seulement si RIEN ne change ce jour-la : une plage touchee du meme jour
+    // deplacee dans une plage posee perd ses anciennes heures (retraits), c'est
+    // alors bien une fusion, et elle se dit comme telle.
     final bool retraitCeJour = retraits.any((HeureSemaine h) => h.jour == j);
     if (!retraitCeJour && autres.containsAll(saisie.heures)) {
       dejaPosees.add(resultat);

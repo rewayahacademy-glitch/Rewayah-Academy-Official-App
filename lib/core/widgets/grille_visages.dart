@@ -1,13 +1,10 @@
-// SCENE-CLASSE (directeur, 11/11/2026 : « il faut juste des carres comme sur
-// Zoom, et pense a les rendre esthetiques ») : la grille des visages de la
-// salle, en mode Classe. La regle : `docs/current/salle/MODES-AFFICHAGE.md`
-// §3 ; la revue : `docs/current/UX_REVIEW_SCENE-CLASSE.md`.
+// La grille des visages de la salle, en mode Classe.
 //
-// Deux pieces separees : le CALCUL ([calculerGrille], [rectsGrille]),
-// fonction pure et testee, et le WIDGET ([GrilleVisages]), qui pose les
-// cadres aux places calculees et anime les arrivees, les departs et les
-// glissements. Le composant ne connait ni LiveKit ni Riverpod : il recoit des
-// cadres ([EntreeGrille]) deja construits (`CadreVisage`).
+// Deux pieces separees : le CALCUL ([calculerGrille], [rectsGrille]), fonction
+// pure et testee, et le WIDGET ([GrilleVisages]), qui pose les cadres aux
+// places calculees et anime les arrivees, les departs et les glissements. Le
+// composant ne connait ni LiveKit ni Riverpod : il recoit des cadres
+// ([EntreeGrille]) deja construits (`CadreVisage`).
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -83,9 +80,9 @@ class DispositionGrille {
 /// La largeur maximale d'un cadre : **480 points** (sept respirations et
 /// demie). A deux ou trois dans une fenetre de 1440, la grille ne remplit pas
 /// l'ecran pour le remplir : 480 x 360 a 4/3, c'est un visage a taille
-/// naturelle a un bras de distance (la taille d'une vignette de Meet en
-/// grand) ; au-dela, l'image d'une webcam de 720 lignes s'etale et l'oeil doit
-/// balayer d'un visage a l'autre. Justification : `UX_REVIEW_SCENE-CLASSE.md`.
+/// naturelle a un bras de distance (la taille d'une vignette de Meet en grand)
+/// ; au-dela, l'image d'une webcam de 720 lignes s'etale et l'oeil doit balayer
+/// d'un visage a l'autre.
 const double largeurMaxCadre = AppSpacing.respiration * 7.5;
 
 /// Le plus petit cote qu'un cadre de grille peut avoir : **96 points**. En
@@ -156,8 +153,8 @@ Size _taillePour(
   return (meilleures, taille);
 }
 
-/// SCENE-CLASSE : la disposition de [n] cadres de forme [rapport] dans
-/// [place], separes de [ecart], chacun au plus de [largeurMax] de large.
+/// La disposition de [n] cadres de forme [rapport] dans [place], separes de
+/// [ecart], chacun au plus de [largeurMax] de large.
 ///
 /// Quand le plus petit cote d'un cadre tomberait sous [coteMin], la grille
 /// passe en **pages entieres** : autant de cadres par page que possible a
@@ -273,21 +270,17 @@ class EntreeGrille {
   final bool attendreAuDepart;
 }
 
-/// SCENE-CLASSE : la grille des visages (MODES-AFFICHAGE §3 et §5).
-///
-/// - le plus grand cadre possible a la forme donnee ([rapportCadreDe]),
-///   borne a [largeurMaxCadre] ; grille centree, derniere rangee centree,
-///   ecart de 16 ;
+/// - le plus grand cadre possible a la forme donnee ([rapportCadreDe]), borne a
+/// [largeurMaxCadre] ; grille centree, derniere rangee centree, ecart de 16 ;
 /// - **arrivee** : le cadre grandit en fondu ; **depart** : il retrecit en
-///   fondu, puis les autres glissent a leur nouvelle place sur le ressort sans
-///   rebond ([AppMouvement.ressortDeplacement]) ; une taille de fenetre qui
-///   change ne s'anime pas (la grille suit la fenetre) ;
+/// fondu, puis les autres glissent a leur nouvelle place sur le ressort sans
+/// rebond ([AppMouvement.ressortDeplacement]) ; une taille de fenetre qui
+/// change ne s'anime pas (la grille suit la fenetre) ;
 /// - **reconnexion** : une personne qui disparait garde sa place, attenuee,
-///   pendant [AppMouvement.graceDepartVisage] ; revenue a temps, rien ne
-///   bouge ;
+/// pendant [AppMouvement.graceDepartVisage] ; revenue a temps, rien ne bouge ;
 /// - « Reduire les animations » : fondu seul, les cadres sautent a leur place ;
 /// - trop de monde pour des cadres de 96 au moins : des pages entieres, la
-///   barre precedent / suivant dessous (et le glisser du doigt).
+/// barre precedent / suivant dessous (et le glisser du doigt).
 class GrilleVisages extends StatefulWidget {
   /// Cree la grille.
   const GrilleVisages({

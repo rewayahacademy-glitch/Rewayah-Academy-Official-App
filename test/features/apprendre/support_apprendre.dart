@@ -1,8 +1,8 @@
-// ESPACE-APPRENDRE (lot 5) : outils partages par les tests de l'espace et par
-// le script de capture. L'espace est monte par le VRAI routeur de
-// l'application (jamais une page seule), pour l'eleve adulte (compte tuteur
-// servi « eleve autonome ») et pour l'eleve mineur (Interface guidee).
-// Donnees de test seulement : rien ne vient de la production.
+// Outils partages par les tests de l'espace et par le script de capture.
+// L'espace est monte par le VRAI routeur de l'application (jamais une page
+// seule), pour l'eleve adulte (compte tuteur servi « eleve autonome ») et pour
+// l'eleve mineur (Interface guidee). Donnees de test seulement : rien ne vient
+// de la production.
 
 import 'dart:async';
 
@@ -58,11 +58,9 @@ Map<String, Object?> etapeLue(
   if (dates && statut == 'franchie') 'atteinte_le': '2026-10-01T10:00:00Z',
 };
 
-/// La lecture `ma_progression` (hub de l'ecran « Ma progression », qui lit
-/// `etape_eleve_lecture` : lot 1) : l'eleve est a l'etape 2, la 1 est
-/// franchie (« Etape precedente »). [dates] : `eleve_voit_dates` (faux de 6 a
-/// 9 ans : le serveur retient alors la date limite, l'horizon, le rythme et
-/// les durees).
+/// La lecture `ma_progression` : l'eleve est a l'etape 2, la 1 est franchie («
+/// Etape precedente »). [dates] : `eleve_voit_dates` (faux de 6 a 9 ans : le
+/// serveur retient alors la date limite, l'horizon, le rythme et les durees).
 Map<String, Object?> lectureDemo({required bool dates}) => <String, Object?>{
   'eleve_voit_dates': dates,
   'etape': <String, Object?>{

@@ -37,9 +37,9 @@ import '../accueil_adulte/support_accueil_adulte_route.dart';
 /// La part minimale de la hauteur de l'ecran donnee aux versets : la moitie.
 const double _partMinimale = 0.5;
 
-/// Le plus grand ecart de part entre deux pas de 0,05 du texte (decide par
-/// delegation, CORAN-320-FOND-1) : la part ne chute jamais brutalement. Avant,
-/// la rupture a 130 % faisait passer la part de 1 % a 54 %.
+/// Le plus grand ecart de part entre deux pas de 0,05 du texte : la part ne
+/// chute jamais brutalement. Avant, la rupture a 130 % faisait passer la part
+/// de 1 % a 54 %.
 const double _ecartMaximalParPas = 0.04;
 
 Type _zone(ModeRenduCoran mode) => switch (mode) {
@@ -99,7 +99,7 @@ void main() {
       tester.getSize(find.byType(_zone(mode))).height / taille.height;
 
   group('(1)(2) la part des versets est continue et tient la moitie', () {
-    // Les rendus offerts (le focus est retire du choix le 11/11/2026).
+    // Les rendus offerts.
     for (final ModeRenduCoran mode in modesRenduOfferts) {
       for (final Size taille in <Size>[
         const Size(320, 568),

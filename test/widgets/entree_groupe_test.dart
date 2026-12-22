@@ -1,7 +1,3 @@
-// NAV-REFONTE 2c (schema accepte par le garde-cap le 11/11/2026) : l'entree
-// de la carte de seance d'une Classe se calcule une fois
-// (`entreeGroupeProvider`) ; les ecrans de `LecteurGroupe` et le halo vert de
-// l'eleve adulte la lisent ; `CarteSession` la recoit, sans repli.
 
 import 'dart:io';
 
@@ -29,7 +25,7 @@ import '../support/harnais.dart';
 
 const String _id = DonneesClasseDemo.groupeId;
 
-/// Ni periode financee ni essai restant : seances fermees (FIN4-13).
+/// Ni periode financee ni essai restant : seances fermees.
 const AccesBeneficiaire _ferme = AccesBeneficiaire(
   eleveId: 'e1',
   prenom: 'Élève',
@@ -162,10 +158,9 @@ void main() {
       );
     });
 
-    // C1-FENETRE (03/12/2026) : de T-20 a T-5 (ici T-8), seul l'essai de la
-    // camera et du micro est ouvert : aucun halo vert ; a T-4 (la
-    // demonstration `fenetreOuverte`) et en direct, la carte offre
-    // « Rejoindre » et le halo s'allume.
+    // De T-20 a T-5 (ici T-8), seul l'essai de la camera et du micro est ouvert
+    // : aucun halo vert ; a T-4 (la demonstration `fenetreOuverte`) et en
+    // direct, la carte offre « Rejoindre » et le halo s'allume.
     for (final (EtatDemoClasse etat, Duration? avant, NatureHalo? attendu) cas
         in <(EtatDemoClasse, Duration?, NatureHalo?)>[
           (EtatDemoClasse.fenetreOuverte, const Duration(minutes: 8), null),

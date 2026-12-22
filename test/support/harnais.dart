@@ -72,26 +72,26 @@ Widget hote(
   child: TranslationProvider(
     child: MaterialApp(
       theme: AppTheme.pour(mode, Brightness.light),
-      // LOT 4 : [avis], la couche des avis de l'application.
+      // [avis], la couche des avis de l'application.
       builder: avis ? coucheAvisDeTest : null,
       home: enfant,
     ),
   ),
 );
 
-/// Un appareil sans personne connectee, pour un ecran monte seul : les
-/// lectures d'argent suivent la personne de la session (revue FI-VAGUE-R
-/// R7-04), et la source reelle lirait Supabase. La session reste « sans
-/// profil » du debut a la fin : aucune relecture parasite.
+/// Un appareil sans personne connectee, pour un ecran monte seul : les lectures
+/// d'argent suivent la personne de la session, et la source reelle lirait
+/// Supabase. La session reste « sans profil » du debut a la fin : aucune
+/// relecture parasite.
 Override sansPersonneConnectee() =>
     sourceSessionProvider.overrideWithValue(FausseSourceSession());
 
 /// Une base locale vide, en memoire, fermee avec le conteneur.
 ///
-/// La deconnexion vide la base locale avant de fermer la session (revue de la
-/// PR 63) : la base reelle de l'appareil ne repond jamais sous test, et une
-/// base qui ne se vide pas refuse la sortie. Tout test qui va au bout d'une
-/// deconnexion fournit donc cette base vide, explicitement.
+/// La deconnexion vide la base locale avant de fermer la session : la base
+/// reelle de l'appareil ne repond jamais sous test, et une base qui ne se vide
+/// pas refuse la sortie. Tout test qui va au bout d'une deconnexion fournit
+/// donc cette base vide, explicitement.
 Override baseLocaleEnMemoire() => baseLocaleProvider.overrideWith((Ref ref) {
   final AppDatabase base = AppDatabase.surExecuteur(NativeDatabase.memory());
   ref.onDispose(base.close);
@@ -105,11 +105,10 @@ Override baseLocaleEnMemoire() => baseLocaleProvider.overrideWith((Ref ref) {
 /// reussi. Le routeur du test reste minimal, il ne rejoue pas celui de
 /// l'application.
 ///
-/// [themeMode], [direction] et [echelle] servent aux captures (sombre, RTL,
-/// texte x2 ; EA-HL-DOUBLE-1d) ; par defaut, l'arbre reste celui d'avant.
-/// [avis] : la couche des avis de l'application (`CoucheAvis` et
-/// `BandeauAvisEphemere`) est montee, comme dans `app.dart` : les retours de
-/// geste s'y lisent, en haut (LOT 4, CONTRAT-COMPORTEMENT §2).
+/// [themeMode], [direction] et [echelle] servent aux captures ; par defaut,
+/// l'arbre reste celui d'avant. [avis] : la couche des avis de l'application
+/// (`CoucheAvis` et `BandeauAvisEphemere`) est montee, comme dans `app.dart` :
+/// les retours de geste s'y lisent, en haut.
 Widget hoteRoutant({
   required String depart,
   required List<RouteBase> routes,
@@ -126,10 +125,6 @@ Widget hoteRoutant({
       theme: AppTheme.pour(mode, Brightness.light),
       darkTheme: AppTheme.pour(mode, Brightness.dark),
       themeMode: themeMode,
-      // LOT 4 ter : le sens et l'echelle coiffent aussi la couche des avis,
-      // comme en production ou la langue (`MaterialApp.locale`) pose le sens
-      // au-dessus de `CoucheAvis` ; poses dessous, l'avis restait de gauche a
-      // droite dans une capture en arabe.
       builder: avis
           ? (BuildContext contexte, Widget? enfant) {
               final Widget couche = Overlay.wrap(
@@ -150,8 +145,8 @@ Widget hoteRoutant({
   ),
 );
 
-/// LOT 4 : la couche des avis de l'application, a poser en `builder` d'un
-/// `MaterialApp` de test (comme `app.dart`) : les retours y montent.
+/// La couche des avis de l'application, a poser en `builder` d'un `MaterialApp`
+/// de test (comme `app.dart`) : les retours y montent.
 Widget coucheAvisDeTest(BuildContext _, Widget? enfant) => Overlay.wrap(
   child: CoucheAvis(
     avis: const <Widget>[BandeauAvisEphemere()],
@@ -196,21 +191,20 @@ class FauxServiceDossier implements ServiceDossier {
   /// enseignant invite).
   final List<String?> codesInvitation = <String?>[];
 
-  /// L5-01 : l'usage et la reponse « suit des cours » de chaque creation.
+  /// L'usage et la reponse « suit des cours » de chaque creation.
   final List<({UsageTitulaire? usage, bool suitDesCours})> usages =
       <({UsageTitulaire? usage, bool suitDesCours})>[];
 
-  /// Admission, lot B : les apprenants envoyes a chaque creation.
   final List<List<Map<String, Object?>>?> apprenantsEnvoyes =
       <List<Map<String, Object?>>?>[];
 
-  /// ONBOARDING-PRAXIS : la source declaree envoyee a chaque creation.
+  /// La source declaree envoyee a chaque creation.
   final List<String?> sourcesEnvoyees = <String?>[];
 
-  /// ONBOARDING-PRAXIS : le fuseau envoye a chaque creation (`p_timezone`).
+  /// Le fuseau envoye a chaque creation (`p_timezone`).
   final List<String?> fuseauxEnvoyes = <String?>[];
 
-  /// WHATSAPP-FAMILLE : les numeros WhatsApp partis avec les demandes.
+  /// Les numeros WhatsApp partis avec les demandes.
   final List<String?> whatsappsEnvoyes = <String?>[];
 
   /// Vrai pour simuler le service de la demonstration.
@@ -408,8 +402,8 @@ class FauxServiceAppairage implements ServiceAppairage {
   final List<({String prenom, String nom, int age, String? genre})>
   enfantsCrees = <({String prenom, String nom, int age, String? genre})>[];
 
-  /// H11-SUITE : retient l'ecriture des reglages jusqu'a sa completion, pour
-  /// voir ce que l'ecran montre avant la reponse du serveur.
+  /// Retient l'ecriture des reglages jusqu'a sa completion, pour voir ce que
+  /// l'ecran montre avant la reponse du serveur.
   Completer<void>? attenteEcriture;
 
   /// Les reglages ecrits, dans l'ordre.
@@ -586,10 +580,10 @@ class FauxServiceValidation implements ServiceValidation {
     return file;
   }
 
-  /// Les cles signees, dans l'ordre (AD-7).
+  /// Les cles signees, dans l'ordre.
   final List<String> apercus = <String>[];
 
-  /// Ce que la signature doit jeter (AD-7 : StorageException 404...).
+  /// Ce que la signature doit jeter.
   Object? erreurApercu;
 
   @override
@@ -701,10 +695,6 @@ class FauxServiceMatching implements ServiceMatching {
 }
 
 /// Un service d'administration en memoire.
-///
-/// Le dernier des sept services a en recevoir un : personne n'en avait eu
-/// besoin avant `ADM-01`, dont le scenario 11 se mesure precisement par un test
-/// de widget.
 class FauxServiceAdmin implements ServiceAdmin {
   /// Les six compteurs rendus. **Tous a zero par defaut**, parce que c'est
   /// l'etat que l'invariant I9 demande de savoir afficher.
@@ -959,7 +949,7 @@ class FauxServicePriere implements ServicePriere {
   /// Les lieux retires, dans l'ordre.
   final List<String> retires = <String>[];
 
-  /// Les corrections de la direction, dans l'ordre (PRIERE-2).
+  /// Les corrections de la direction, dans l'ordre.
   final List<
     ({
       String enseignantId,
@@ -975,7 +965,7 @@ class FauxServicePriere implements ServicePriere {
   /// Vrai : toute ecriture echoue.
   bool echecEcriture = false;
 
-  /// La liste a lire rendue a la direction (PRIERE-2).
+  /// La liste a lire rendue a la direction.
   List<VueEnseignantPriere> vueRendue = const <VueEnseignantPriere>[];
 
   /// Les positions partagees par l'enseignant, dans l'ordre.
@@ -1077,7 +1067,7 @@ class FauxSelecteurFichier implements SelecteurFichier {
   /// Ce que le selecteur rendra. `null` simule un abandon.
   PieceAEnvoyer? reponse;
 
-  /// COMPLEMENT-ET-FORMATS : un refus de format ou de taille au choix.
+  /// Un refus de format ou de taille au choix.
   FichierRefuse? refus;
 
   @override
@@ -1207,7 +1197,7 @@ class FauxServiceVideo implements ServiceVideo {
   /// Le refus a lever, s'il y en a un.
   MotifRefusSalle? motifARefuser;
 
-  /// FN-025 : le motif que le serveur joint au refus, s'il en donne un.
+  /// Le motif que le serveur joint au refus, s'il en donne un.
   DetailRefusSalle? detailARefuser;
 
   /// Les seances pour lesquelles un acces a ete demande.
@@ -1308,7 +1298,7 @@ class FauxMoteurSalle
   /// Non nul : l'appareil tarde a ouvrir ou fermer la camera.
   Completer<void>? cameraEnAttente;
 
-  /// CHANGER-CAMERA-2 : les bascules demandees, et ce qu'elles doivent lever.
+  /// Les bascules demandees, et ce qu'elles doivent lever.
   int changementsCamera = 0;
   Exception? echecChangerCamera;
 
@@ -1318,8 +1308,8 @@ class FauxMoteurSalle
     if (echecChangerCamera case final Exception e) throw e;
   }
 
-  // VIDEO-SOBRE (03/12/2026) : la scene posee par l'ecran et la coupure
-  // automatique de la camera, comme le vrai moteur.
+  // La scene posee par l'ecran et la coupure automatique de la camera, comme le
+  // vrai moteur.
   SceneVideo _sceneVideo = SceneVideo.ordinaire;
   RaisonCoupureCamera? _raisonCoupure;
   final StreamController<RaisonCoupureCamera?> _coupure =
@@ -1392,23 +1382,22 @@ class FauxMoteurSalle
   /// Ce que `rejoindre` doit lever, quand on teste un echec de connexion.
   Object? erreurEntree;
 
-  /// ENTREE-ROBUSTE : les erreurs des essais d'entree successifs, une par
-  /// essai, rejouees par la VRAIE logique des essais du moteur
-  /// ([essayerEntree], memes attentes : immediat, 2 s, 4 s). Vide : l'essai
-  /// reussit.
+  /// Les erreurs des essais d'entree successifs, une par essai, rejouees par la
+  /// VRAIE logique des essais du moteur ([essayerEntree], memes attentes :
+  /// immediat, 2 s, 4 s). Vide : l'essai reussit.
   final List<Object> erreursDesEssais = <Object>[];
 
-  /// ENTREE-ROBUSTE : le nombre d'essais d'entree faits.
+  /// Le nombre d'essais d'entree faits.
   int essaisFaits = 0;
 
-  /// ENTREE-ROBUSTE : les echecs signales a la supervision, dans l'ordre
-  /// (numero de l'essai, nature, definitif).
+  /// Les echecs signales a la supervision, dans l'ordre (numero de l'essai,
+  /// nature, definitif).
   final List<({int essai, NatureEchecEntree nature, bool definitif})>
   echecsSignales = <({int essai, NatureEchecEntree nature, bool definitif})>[];
 
   int _generation = 0;
 
-  // ENTREE-ROBUSTE : le son recu bloque par le navigateur.
+  // Le son recu bloque par le navigateur.
   final StreamController<bool> _sonBloque = StreamController<bool>.broadcast();
   bool _sonEstBloque = false;
 
@@ -1427,8 +1416,8 @@ class FauxMoteurSalle
   @override
   Stream<bool> get sonBloqueChange => _sonBloque.stream;
 
-  /// SALLE-1B (T01) : faux, le navigateur refuse encore apres le geste (le
-  /// son reste muet) : l'avis du son doit alors se montrer.
+  /// Faux, le navigateur refuse encore apres le geste (le son reste muet) :
+  /// l'avis du son doit alors se montrer.
   bool activerSonDebloque = true;
 
   @override
@@ -1440,9 +1429,8 @@ class FauxMoteurSalle
   /// Les identites pour lesquelles une image existe.
   final Set<String> avecImage = <String>{};
 
-  /// SYNCHRO-SESSION : quelqu'un ecoute-t-il encore les participants, les
-  /// paquets de donnees, les contenus presentes ? (Aucune fuite apres la fin
-  /// de l'appel.)
+  /// Quelqu'un ecoute-t-il encore les participants, les paquets de donnees, les
+  /// contenus presentes ? (Aucune fuite apres la fin de l'appel.)
   bool get ecouteParticipants => _participants.hasListener;
 
   /// Voir [ecouteParticipants].
@@ -1544,10 +1532,10 @@ class FauxMoteurSalle
     yield* _contenus.stream;
   }
 
-  /// H11-TER : la presentation attend la reponse du serveur / de la salle.
+  /// La presentation attend la reponse du serveur / de la salle.
   Completer<void>? presentationEnAttente;
 
-  /// H11-TER : la presentation est refusee (erreur levee a l'appelant).
+  /// La presentation est refusee (erreur levee a l'appelant).
   Exception? presentationEchec;
 
   @override
@@ -1616,7 +1604,7 @@ class FauxMoteurSalle
     // Comme le vrai moteur : quitter efface l'etat pedagogique, une coupure ne
     // l'efface pas.
     _dernierContenu = null;
-    // VIDEO-SOBRE : ni la scene ni la coupure ne survivent a la sortie.
+    // Ni la scene ni la coupure ne survivent a la sortie.
     _sceneVideo = SceneVideo.ordinaire;
     _raisonCoupure = null;
     poser(EtatSalle.absent);
@@ -1628,7 +1616,7 @@ class FauxMoteurSalle
     await microEnAttente?.future;
   }
 
-  /// D14 : la phrase d'un allumage d'entree refuse.
+  /// La phrase d'un allumage d'entree refuse.
   String? erreurEntreeCamera;
 
   @override
@@ -1662,8 +1650,8 @@ class FauxMoteurSalle
   }
 }
 
-/// SYNCHRO-SESSION (ligne 3.1) : le faux moteur qui dit aussi le recitant
-/// des metadonnees de la salle, comme le vrai ([RecitantDeLaSalle]).
+/// Le faux moteur qui dit aussi le recitant des metadonnees de la salle, comme
+/// le vrai ([RecitantDeLaSalle]).
 class FauxMoteurAvecRecitant extends FauxMoteurSalle
     implements RecitantDeLaSalle {
   final StreamController<String?> _recitant =
@@ -1821,13 +1809,12 @@ class FauxServiceSuivi implements ServiceSuivi {
 
 /// Le service du role Enseignant, en memoire.
 ///
-/// Le huitieme service a recevoir un faux, et il en fallait un : le lot
-/// « role Enseignant » construit cinq ecrans sur ce seul contrat, et aucun
-/// d'entre eux ne peut se monter en test contre Supabase.
+/// Le huitieme service a recevoir un faux, et il en fallait un : le lot « role
+/// Enseignant » construit cinq ecrans sur ce seul contrat, et aucun d'entre eux
+/// ne peut se monter en test contre Supabase.
 ///
 /// **Aucun agent metier ne modifie ce faux.** Un besoin non couvert se demande
-/// par `CONTRACT_REQUEST_<AGENT>.md`
-/// (`docs/archive/2026-09-pre-remise-a-plat/architecture/TEACHER_FILE_OWNERSHIP.md`).
+/// par `CONTRACT_REQUEST_<AGENT>.md`.
 class FauxServiceEnseignant implements ServiceEnseignant {
   /// Les seances rendues.
   List<SeanceEnseignant> seancesRendues = const <SeanceEnseignant>[];
@@ -2087,10 +2074,8 @@ final Uint8List pngSynthetique = Uint8List.fromList(<int>[
   0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
 ]);
 
-/// FERMETURE-15, arbitrage du pilote du 04/12, 05:20 (c) : le faux moteur
-/// qui sait dire que la salle est fermee, comme le moteur LiveKit. La sortie
-/// locale a la coupure passe par [fermerLocalement], une seule fois, et la
-/// page n'appelle pas [quitter] en plus.
+/// La sortie locale a la coupure passe par [fermerLocalement], une seule fois,
+/// et la page n'appelle pas [quitter] en plus.
 class FauxMoteurFermeture extends FauxMoteurSalle
     implements FermetureParLeServeur {
   @override

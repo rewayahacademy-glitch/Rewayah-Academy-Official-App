@@ -15,7 +15,7 @@ class FormatPage {
     required this.unitesParMm,
   });
 
-  /// La carte bancaire (ISO/IEC 7810, ID-1), au dixieme de millimetre.
+  /// La carte bancaire, au dixieme de millimetre.
   static const FormatPage carte = FormatPage(
     largeurMm: 85.6,
     hauteurMm: 54,

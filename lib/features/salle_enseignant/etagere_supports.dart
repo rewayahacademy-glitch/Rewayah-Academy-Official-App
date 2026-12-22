@@ -1,19 +1,14 @@
-// Lot SUPPORTS-ETAGERE (directeur, 11/11/2026 ; CAHIER-SALLE §7) :
-// l'etagere des supports de la salle.
+// L'etagere des supports de la salle.
 //
 // Le support est generique : le Coran n'est qu'un support parmi d'autres. Ce
 // fichier ne connait aucun support en particulier ; chacun arrive avec sa
 // couverture et son geste d'ouverture.
 //
-// L16 (refonte des espaces, 04/12/2026 ; salle/SPEC.md §8) : la fiche,
-// « Afficher », la liste des pages et « Partager a partir d'un autre
-// endroit » disparaissent. Directeur, PDF du 01/12 p. 4 et 5 : « pourquoi
-// d'ailleurs ne pas permettre au prof d'afficher le mushaf pour lui sans
-// qu'il le partage ? » ; « diminuer les actions unitiles » ; « Le systeme doit
-// toujours aussi proposer le dernier document a etre utilise ». En tete, le
-// dernier document de la classe et « Ouvrir » ; une couverture touchee ouvre
-// le document pour l'enseignant seul, au centre de la salle ; « Partager »
-// est accroche au document (`partage_support.dart`).
+// La fiche, « Afficher », la liste des pages et « Partager a partir d'un autre
+// endroit » disparaissent. En tete, le dernier document de la classe et «
+// Ouvrir » ; une couverture touchee ouvre le document pour l'enseignant seul,
+// au centre de la salle ; « Partager » est accroche au document
+// (`partage_support.dart`).
 //
 // Reutilisable tel quel dans « Ma classe » : aucune dependance a la seance.
 
@@ -53,7 +48,7 @@ class SupportBibliotheque {
     this.partage = false,
   });
 
-  /// S03 : la classe voit ce support en ce moment.
+  /// La classe voit ce support en ce moment.
   final bool partage;
 
   final String id;
@@ -64,34 +59,33 @@ class SupportBibliotheque {
   final String detail;
   final CouvertureRessource couverture;
 
-  /// L16 : ouvre le support pour l'enseignant seul, au centre de la salle, a
-  /// la page ou la classe s'est arretee ; `null` quand le support ne s'ouvre
-  /// pas encore dans la salle (une phrase le dit, la couverture ne se touche
-  /// pas).
+  /// Ouvre le support pour l'enseignant seul, au centre de la salle, a la page
+  /// ou la classe s'est arretee ; `null` quand le support ne s'ouvre pas encore
+  /// dans la salle (une phrase le dit, la couverture ne se touche pas).
   final VoidCallback? onOuvrir;
 
   /// La page ou la classe s'est arretee (ou celle qu'elle voit), ou `null`.
   final int? pageArret;
 
-  /// Support de demonstration a valider par la direction (CAHIER-SALLE §7) :
-  /// jamais presente comme officiel.
+  /// Support de demonstration a valider par la direction : jamais presente
+  /// comme officiel.
   final bool aValider;
 
   /// Le repere du support dans le parcours (« Etape 1 »), ecrit sur sa
   /// couverture, ou `null`.
   final String? repere;
 
-  /// PARTAGE-GENERIQUE (11/11/2026) : une phrase a dire sous la couverture
-  /// (« La page de ce support n'est pas encore retenue d'une seance a
-  /// l'autre »), ou `null`. Une information, jamais une erreur.
+  /// Une phrase a dire sous la couverture (« La page de ce support n'est pas
+  /// encore retenue d'une seance a l'autre »), ou `null`. Une information,
+  /// jamais une erreur.
   final String? note;
 
   /// Ouvert dans cette Classe (une page est retenue).
   bool get recent => pageArret != null;
 }
 
-/// L16 : le dernier document de la classe, pour l'en-tete de l'etagere : celui
-/// que la classe voit, sinon le premier dont une page est retenue, ou `null`.
+/// Le dernier document de la classe, pour l'en-tete de l'etagere : celui que la
+/// classe voit, sinon le premier dont une page est retenue, ou `null`.
 SupportBibliotheque? dernierDocument(List<SupportBibliotheque> supports) {
   for (final SupportBibliotheque s in supports) {
     if (s.partage && s.pageArret != null && s.onOuvrir != null) return s;
@@ -102,8 +96,8 @@ SupportBibliotheque? dernierDocument(List<SupportBibliotheque> supports) {
   return null;
 }
 
-/// SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : une action discrete du
-/// document ouvert (« Cacher la page », « Ranger »), posee juste sous lui.
+/// Une action discrete du document ouvert (« Cacher la page », « Ranger »),
+/// posee juste sous lui.
 @immutable
 class ActionDocument {
   const ActionDocument({
@@ -137,9 +131,9 @@ class EtagereSupports extends StatefulWidget {
     super.key,
   });
 
-  /// SALLE-BIBLIOTHEQUE : le document ouvert par l'enseignant, marque comme
-  /// actif ; lui seul porte [actionsOuvert] sous lui. `null` : rien d'ouvert,
-  /// aucune action, et la phrase d'aide reste.
+  /// Le document ouvert par l'enseignant, marque comme actif ; lui seul porte
+  /// [actionsOuvert] sous lui. `null` : rien d'ouvert, aucune action, et la
+  /// phrase d'aide reste.
   final String? idOuvert;
 
   /// Les actions du document ouvert, deux par rangee.
@@ -197,8 +191,8 @@ class _EtatEtagere extends State<EtagereSupports> {
     super.dispose();
   }
 
-  /// SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : chaque support une seule
-  /// fois ; celui d'en tete ([dernier]) n'est pas repete sur les planches.
+  /// Chaque support une seule fois ; celui d'en tete ([dernier]) n'est pas
+  /// repete sur les planches.
   List<SupportBibliotheque> _visibles(SupportBibliotheque? dernier) {
     final String cherche = _recherche.text.trim().toLowerCase();
     return <SupportBibliotheque>[
@@ -233,14 +227,13 @@ class _EtatEtagere extends State<EtagereSupports> {
   Widget build(BuildContext context) => ListView(
     key: widget.cle,
     children: <Widget>[
-      // SALLE-BIBLIOTHEQUE : le titre d'un panneau s'ecrit en haut, avec sa
-      // croix ; ce qui s'y ajoute (tiroir du telephone) vient apres.
+      // Le titre d'un panneau s'ecrit en haut, avec sa croix ; ce qui s'y
+      // ajoute (tiroir du telephone) vient apres.
       if (widget.onFermer case final VoidCallback fermer) ...<Widget>[
         _Languette(
           onFermer: fermer,
-          // SALLE-BIBLIOTHEQUE (directeur, 11/12/2026) : la recherche est sur
-          // la ligne du titre, a gauche de la croix ; elle deplie son champ
-          // sur cette meme ligne.
+          // La recherche est sur la ligne du titre, a gauche de la croix ; elle
+          // deplie son champ sur cette meme ligne.
           milieu: _rechercheEnTete && _rechercheOuverte
               ? _champ(autofocus: true)
               : null,
@@ -340,10 +333,9 @@ class _EtatEtagere extends State<EtagereSupports> {
           ),
           Ecart.vXl,
         ],
-      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : plus de filtres
-      // « Cette classe » / « Tout » ; la loupe sur la meme ligne que la
-      // phrase de tete, la recherche ne s'ouvre qu'a la demande (ou d'office
-      // au-dela de huit supports).
+      // Plus de filtres « Cette classe » / « Tout » ; la loupe sur la meme
+      // ligne que la phrase de tete, la recherche ne s'ouvre qu'a la demande
+      // (ou d'office au-dela de huit supports).
       if (ouvert == null || !_rechercheEnTete)
         Row(
           children: <Widget>[
@@ -417,12 +409,11 @@ class _EtatEtagere extends State<EtagereSupports> {
   }
 }
 
-/// La languette du panneau, aux couleurs de la marque : le titre, l'ornement
-/// en blanc sur le violet, et la croix qui referme le panneau.
+/// La languette du panneau, aux couleurs de la marque : le titre, l'ornement en
+/// blanc sur le violet, et la croix qui referme le panneau.
 ///
-/// RUBAN-ORDINATEUR (11/11/2026) : la tete commune des panneaux de la salle
-/// ([TetePanneau]), la meme que celle des Eleves ; la couleur de la marque
-/// reste (D-016).
+/// La tete commune des panneaux de la salle ([TetePanneau]), la meme que celle
+/// des Eleves ; la couleur de la marque reste (D-016).
 class _Languette extends StatelessWidget {
   const _Languette({
     required this.onFermer,
@@ -613,9 +604,9 @@ class _Legende extends StatelessWidget {
   }
 }
 
-/// L16 : le dernier document de la classe, en tete de l'etagere : « Reprendre
-/// : Coran », la page ou la classe s'est arretee ; marque « En cours » quand
-/// la classe le voit. Il se touche tout entier.
+/// Le dernier document de la classe, en tete de l'etagere : « Reprendre : Coran
+/// », la page ou la classe s'est arretee ; marque « En cours » quand la classe
+/// le voit. Il se touche tout entier.
 class _Dernier extends StatelessWidget {
   const _Dernier({
     required this.support,
@@ -639,9 +630,8 @@ class _Dernier extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final int page = support.pageArret ?? 1;
-    // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : plus de bouton « Ouvrir »
-    // ni de titre habille en bouton ; toucher le document l'ouvre et le
-    // partage, une seule action.
+    // Plus de bouton « Ouvrir » ni de titre habille en bouton ; toucher le
+    // document l'ouvre et le partage, une seule action.
     final Widget document = Pressable(
       key: ValueKey<String>('bibliotheque-ouvrir-${support.id}'),
       onPress: onOuvrir,
@@ -653,9 +643,9 @@ class _Dernier extends StatelessWidget {
       child: ExcludeSemantics(child: _corps(context, palette, textes, page)),
     );
     if (!actif) return document;
-    // SALLE-BIBLIOTHEQUE : le document ouvert est un aplat doux (pas une
-    // barre sur un cote) ; ses actions, deux par rangee, occupent la largeur
-    // de la colonne du nom, du bord de la couverture au bord de la ligne.
+    // Le document ouvert est un aplat doux (pas une barre sur un cote) ; ses
+    // actions, deux par rangee, occupent la largeur de la colonne du nom, du
+    // bord de la couverture au bord de la ligne.
     return DecoratedBox(
       key: const ValueKey<String>('bibliotheque-ouvert'),
       decoration: palette.washAccent.decoration(
@@ -745,7 +735,7 @@ class _Dernier extends StatelessWidget {
                   textes.bodySmall ?? const TextStyle(),
                 ),
               ),
-              // Rien de la legende n'est perdu en tete (PARTAGE-GENERIQUE).
+              // Rien de la legende n'est perdu en tete.
               if (support.note case final String note)
                 Text(
                   note,

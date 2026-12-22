@@ -1,16 +1,14 @@
-// CTRL-ROSTER-C7-1 (releve VERIF-CT-1) : la liste des eleves de
-// l'observation du Controleur montre le prenom et l'initiale du nom
-// (decision du directeur C7 = a, 27/09), comme l'Historique, et par la MEME
-// fonction (`prenomEtInitiale`). Nom compose, prenom compose, arabe ; a
-// 320 px, texte x2, en LTR et en RTL, aucun mot coupe.
+// La liste des eleves de l'observation du Controleur montre le prenom et
+// l'initiale du nom, comme l'Historique, et par la MEME fonction
+// (`prenomEtInitiale`). Nom compose, prenom compose, arabe ; a 320 px, texte
+// x2, en LTR et en RTL, aucun mot coupe.
 //
-// CTRL-ROSTER-C7-1b : chaque libelle est affiche dans un isolat a sens
-// detecte (`isolerSens`, U+2068 ... U+2069), partage avec l'Historique et
-// « Mes Classes ». Le sens RTL est celui de la vraie locale arabe (et non
-// une Directionality posee a la main) ; l'ordre visuel du point final est
-// mesure sur le rendu : nom arabe en interface francaise, nom latin en
-// interface arabe. Les cles `controleur.*` n'existent pas encore dans
-// `ar.i18n.json` : les titres de la page restent en francais (repli slang).
+// U+2069), partage avec l'Historique et « Mes Classes ». Le sens RTL est celui
+// de la vraie locale arabe (et non une Directionality posee a la main) ;
+// l'ordre visuel du point final est mesure sur le rendu : nom arabe en
+// interface francaise, nom latin en interface arabe. Les cles `controleur.*`
+// n'existent pas encore dans `ar.i18n.json` : les titres de la page restent en
+// francais (repli slang).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -237,9 +235,9 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       for (final String libelle in _attendus) {
-        // COUPE-MOTS-4 : le titre d'une carte de choix garde un nom compose
-        // entier (gluon invisible U+2060 apres le trait quand la ligne s'y
-        // couperait) ; le texte lu est le meme.
+        // Le titre d'une carte de choix garde un nom compose entier (gluon
+        // invisible U+2060 apres le trait quand la ligne s'y couperait) ; le
+        // texte lu est le meme.
         expect(
           find.byWidgetPredicate(
             (Widget w) =>
@@ -279,9 +277,8 @@ void main() {
     expect(find.textContaining('· ${isolerSens('Yusuf B.')}'), findsOneWidget);
   });
 
-  // CTRL-ROSTER-C7-1b : l'ordre bidi, mesure sur le rendu. Sans isolat, le
-  // point de « Mariam S. » passait a gauche en interface arabe (« .Mariam
-  // S ») et celui de « عائشة ن. » a droite en interface francaise.
+  // Sans isolat, le point de « Mariam S. » passait a gauche en interface arabe
+  // (« .Mariam S ») et celui de « عائشة ن. » a droite en interface francaise.
   for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
     for (final Size taille in <Size>[
       const Size(320, 900),

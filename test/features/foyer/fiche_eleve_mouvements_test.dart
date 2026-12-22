@@ -1,11 +1,10 @@
-// FI-6b (guide Finance V4 §4, §5.2, §5.4 ; maquettes 05 et 06) : les
-// mouvements d'un profil et le recu. Atteints depuis le Foyer, la fiche puis
-// Finances, sur le vrai routeur ; montants toujours signes (formaterMontant) ;
-// filtre par personne ; recu (date, reference, moyen, montant, repartition) ;
-// historique en ajout seul (aucune suppression ni edition) ; donnees de
-// demonstration coherentes avec les soldes et les mensualites ; etats
-// chargement, contenu, vide, erreur, hors ligne et production ; liste a 390,
-// tableau a 1440 ; 320 px texte x2, clair et sombre, LTR et RTL.
+// Atteints depuis le Foyer, la fiche puis Finances, sur le vrai routeur ;
+// montants toujours signes (formaterMontant) ; filtre par personne ; recu
+// (date, reference, moyen, montant, repartition) ; historique en ajout seul
+// (aucune suppression ni edition) ; donnees de demonstration coherentes avec
+// les soldes et les mensualites ; etats chargement, contenu, vide, erreur, hors
+// ligne et production ; liste a 390, tableau a 1440 ; 320 px texte x2, clair et
+// sombre, LTR et RTL.
 
 import 'dart:async';
 
@@ -196,11 +195,10 @@ List<String> _montantsAffiches(WidgetTester tester) => <String>[
     formaterMontant(l.montant, signe: true),
 ];
 
-/// Aucune action qui efface ou modifie l'historique (guide §5.7).
+/// Aucune action qui efface ou modifie l'historique.
 void _verifierAjoutSeul(WidgetTester tester) {
   expect(find.byType(ActionPrincipale), findsNothing);
-  // Le menu du Compte de la coquille (au pied du panneau depuis NAV-REFONTE
-  // etape 3) n'est pas une action sur l'historique.
+  // Le menu du Compte de la coquille n'est pas une action sur l'historique.
   expect(
     find.byWidgetPredicate(
       (Widget w) =>
@@ -511,7 +509,7 @@ void main() {
                 montant: DonneesFinanceDemo.usd(10),
                 statut: StatutMouvement.enConfirmation,
                 // La source rend deja un recu : l'ecran ne doit pas le
-                // presenter comme un paiement reussi (guide §5.4).
+                // presenter comme un paiement reussi.
                 recu: RecuPaiement(
                   reference: 'REF-2',
                   date: DonneesFinanceDemo.aujourdhui,
@@ -633,7 +631,7 @@ void main() {
         expect(lignes[i].icone, iconeMouvement(m.nature));
         expect(lignes[i].date, dateHeureMouvement(m.date));
         // L'heure s'affiche quand elle est reelle ; minuit pile est la date
-        // d'une periode, sans heure (contre-revue FI-DIR-1).
+        // d'une periode, sans heure.
         final bool minuit = m.date.hour == 0 && m.date.minute == 0;
         expect(
           lignes[i].date,
@@ -757,8 +755,8 @@ void main() {
     });
   });
 
-  // Lot F2 : debit de seance, correction et remboursement ont leur libelle,
-  // jamais « Mensualite ».
+  // Debit de seance, correction et remboursement ont leur libelle, jamais «
+  // Mensualite ».
   group('Natures sans mensualite', () {
     for (final (NatureMouvement nature, String libelle)
         in <(NatureMouvement, String)>[

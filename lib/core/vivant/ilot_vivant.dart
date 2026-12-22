@@ -1,12 +1,11 @@
-// H7 (17/12/2026) : un ilot pour ce qui se redessine a chaque image.
+// Un ilot pour ce qui se redessine a chaque image.
 //
-// Cause prouvee (docs/current/HARMONISATION-2026-12-17/H7-DIAGNOSTIC.md) :
-// un widget qui se reconstruit a chaque image (Praxis eveille, l'eau qui
-// respire, la lumiere qui tourne) sous un `LayoutBuilder` (le bento du tableau
-// de bord, la coquille des pages) oblige ce `LayoutBuilder` a se remettre en
-// page a chaque image. La mise en page remonte jusqu'a la premiere frontiere
-// de mise en page, et tout ce qui se trouve sur ce chemin se repeint : tout le
-// contenu de la page, a chaque image, meme a l'arret.
+// Cause prouvee : un widget qui se reconstruit a chaque image (Praxis eveille,
+// l'eau qui respire, la lumiere qui tourne) sous un `LayoutBuilder` (le bento
+// du tableau de bord, la coquille des pages) oblige ce `LayoutBuilder` a se
+// remettre en page a chaque image. La mise en page remonte jusqu'a la premiere
+// frontiere de mise en page, et tout ce qui se trouve sur ce chemin se repeint
+// : tout le contenu de la page, a chaque image, meme a l'arret.
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 

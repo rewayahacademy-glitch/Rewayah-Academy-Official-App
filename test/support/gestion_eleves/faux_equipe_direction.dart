@@ -1,7 +1,7 @@
-// GESTION-ELEVES, V1-E-EQUIPE : le faux port de l'equipe de la direction et
-// ses lignes de test (donnees de test seulement : aucun nom reel).
-// `retenue` simule le chargement, `erreurLecture` et `erreurGeste` les echecs,
-// `gestes` garde ce que le port a recu.
+// V1-E-EQUIPE : le faux port de l'equipe de la direction et ses lignes de test
+// (donnees de test seulement : aucun nom reel). `retenue` simule le chargement,
+// `erreurLecture` et `erreurGeste` les echecs, `gestes` garde ce que le port a
+// recu.
 import 'dart:async';
 
 import 'package:rewayah_academy/core/gestion_eleves/modeles_equipe_direction.dart';
@@ -10,7 +10,7 @@ import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_equipe_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 
-/// Le catalogue de la vague 1 (contrat §2.2), tel que le serveur le rend.
+/// Le catalogue de la vague 1, tel que le serveur le rend.
 const List<RubriqueCapacites> catalogueDeTest = <RubriqueCapacites>[
   RubriqueCapacites(
     rubrique: 'inscriptions',
@@ -462,7 +462,7 @@ final InvitationCollaborateur invitationDeTest = InvitationCollaborateur(
   capacitesPrevues: const <String>['inscriptions.voir', 'eleves.voir'],
 );
 
-/// Le routage de depart (contrat §3.5).
+/// Le routage de depart.
 const List<RoutageNotification> routageDeTest = <RoutageNotification>[
   RoutageNotification(
     evenement: 'admission_recue',

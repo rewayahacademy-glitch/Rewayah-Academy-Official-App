@@ -1,12 +1,12 @@
-// CAND-07 : la tuile « Vos autres talents » du portail `/attente`, sous la tuile
-// de partage. Ce que le test prouve :
+// La tuile « Vos autres talents » du portail `/attente`, sous la tuile de
+// partage. Ce que le test prouve :
 // - sobre : une carte entiere qui se touche, un titre, une ligne ; aucun bouton
-//   plein de plus (le portail garde son action unique) ;
+// plein de plus (le portail garde son action unique) ;
 // - elle ne se rend que si le serveur dit que c'est ouvert, ou s'il reste des
-//   reponses a relire ou a retirer : jamais pendant la lecture, jamais en cas
-//   d'echec, jamais sans lot serveur, jamais avant l'envoi de la candidature ;
+// reponses a relire ou a retirer : jamais pendant la lecture, jamais en cas
+// d'echec, jamais sans lot serveur, jamais avant l'envoi de la candidature ;
 // - sa ligne dit l'etat : facultatif, reponses enregistrees (a modifier), ou
-//   enregistrees (a retirer) apres un refus ou un retrait ;
+// enregistrees (a retirer) apres un refus ou un retrait ;
 // - elle est sous la tuile de partage ;
 // - elle mene a la page.
 
@@ -65,8 +65,8 @@ Future<void> _portail(
   ];
   await tester.pumpWidget(
     hoteRoutant(
-      // PE-B4 (20/11/2026) : « Vos autres talents » vit dans l'onglet
-      // Academie de l'accueil du candidat.
+      // PE-B4 : « Vos autres talents » vit dans l'onglet Academie de l'accueil
+      // du candidat.
       depart: '${Routes.attente}?onglet=academie',
       routes: routesTalents(),
       surcharges: surcharges,

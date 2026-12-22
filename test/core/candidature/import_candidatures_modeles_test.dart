@@ -1,12 +1,12 @@
-// ADM-23 : les formes de donnees de l'import des formulaires et le fichier que
-// la direction depose.
+// Les formes de donnees de l'import des formulaires et le fichier que la
+// direction depose.
 //
 // Ce que le test prouve : la lecture stricte de chaque reponse du serveur (une
-// forme inattendue est une erreur, jamais un zero) ; qu'aucune donnee de contact
-// n'a de champ ; le mappage des colonnes (une colonne par champ, un mappage vide
-// ne part pas) ; les champs manquants ; la deduction du classeur et de l'onglet
-// d'un export Google Sheets ; la reference source d'une ligne, telle que le
-// serveur la forme.
+// forme inattendue est une erreur, jamais un zero) ; qu'aucune donnee de
+// contact n'a de champ ; le mappage des colonnes (une colonne par champ, un
+// mappage vide ne part pas) ; les champs manquants ; la deduction du classeur
+// et de l'onglet d'un export Google Sheets ; la reference source d'une ligne,
+// telle que le serveur la forme.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/fichier_formulaires.dart';
 import 'package:rewayah_academy/core/candidature/modeles_import_candidatures.dart';

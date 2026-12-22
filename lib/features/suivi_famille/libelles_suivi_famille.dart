@@ -1,4 +1,4 @@
-/// SUIVI-FAMILLE (R20) : les mots de la frise des demandes.
+/// Les mots de la frise des demandes.
 ///
 /// Fonctions pures, partagees par l'ecran, la frise et les notifications.
 /// Aucune ne lit un rang ni une identite d'autrui : le contrat n'en porte pas.
@@ -36,10 +36,9 @@ String libelleMotifAttente(MotifAttente motif) => switch (motif) {
   MotifAttente.inconnu => t.suiviFamille.motif.inconnu,
 };
 
-/// La date d'un jour. [milieu] : la date est au milieu d'une phrase
-/// (« Prévue le lundi 12 octobre »), le jour s'ecrit en minuscule ; en tete
-/// de ligne, il garde sa majuscule (PREVUE-MINUSCULE, 08/11/2026). Sans effet
-/// en arabe, qui n'a pas de casse.
+/// La date d'un jour. [milieu] : la date est au milieu d'une phrase (« Prévue
+/// le lundi 12 octobre »), le jour s'ecrit en minuscule ; en tete de ligne, il
+/// garde sa majuscule. Sans effet en arabe, qui n'a pas de casse.
 String _date(DateTime d, {bool milieu = false}) {
   final String jour = t.commun.dates.jours[d.weekday - 1];
   return enTeteArabe(
@@ -59,7 +58,7 @@ String horodatage(DateTime d) => t.commun.formats.dateHeure(
 );
 
 /// « Lundi 19 octobre » : le jour seul, quand le serveur n'a donne qu'un
-/// instant et pas l'heure du foyer (FRISE-HEURE, 08/11/2026).
+/// instant et pas l'heure du foyer.
 String jourSeul(DateTime d) => _date(d);
 
 /// « Prévue le lundi 19 octobre » : la premiere seance, jour seul.
@@ -72,8 +71,8 @@ String datePrevue(DateTime d) => t.suiviFamille.prevue(
   heure: hhmmDemande(d.hour, d.minute),
 );
 
-/// L'intervalle entre deux etapes dont l'une n'a que son jour : compte en
-/// jours entiers ; nul (aucun intervalle dit) le meme jour (FRISE-HEURE).
+/// L'intervalle entre deux etapes dont l'une n'a que son jour : compte en jours
+/// entiers ; nul (aucun intervalle dit) le meme jour.
 String? intervalleEnJours(DateTime avant, DateTime apres) {
   final int jours = DateTime(
     apres.year,

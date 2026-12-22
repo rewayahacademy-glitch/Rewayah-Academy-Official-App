@@ -39,20 +39,20 @@ enum MotifEchecRappel {
 
 /// Le rappel discret adresse a un eleve.
 ///
-/// **Contrat produit par Agent E** (`TEACHING_CORE_CONTRACTS.md` section 12).
+/// **Contrat produit par Agent E**.
 ///
 /// Ce que ce port garantit, et qui n'est pas negociable :
 ///
-/// - **aucun micro n'est ouvert a distance.** Rien ici ne touche un peripherique
-///   de qui que ce soit ; l'evenement demande une vibration breve, un son doux
-///   si le profil l'autorise, et une impulsion visuelle ;
+/// - **aucun micro n'est ouvert a distance.** Rien ici ne touche un
+/// peripherique de qui que ce soit ; l'evenement demande une vibration breve,
+/// un son doux si le profil l'autorise, et une impulsion visuelle ;
 /// - **reussite silencieuse.** [rappeler] ne rend rien. Un message n'apparait
-///   qu'en levant [EchecRappel] ;
+/// qu'en levant [EchecRappel] ;
 /// - **aucun accuse de reception.** Il n'existe pas de methode qui dirait que
-///   l'eleve a vu le rappel, et il n'en existera pas : ce serait la boucle de
-///   notifications que la spec refuse ;
+/// l'eleve a vu le rappel, et il n'en existera pas : ce serait la boucle de
+/// notifications que la spec refuse ;
 /// - **un cooldown court**, expose par [cooldown] pour que l'interface puisse
-///   desactiver l'action plutot que la laisser echouer.
+/// desactiver l'action plutot que la laisser echouer.
 abstract class PortRappelDiscret {
   /// Appelle un eleve, discretement.
   ///
@@ -65,12 +65,9 @@ abstract class PortRappelDiscret {
 
   /// Depuis quand cet eleve est encore sous cooldown. `null` = il ne l'est pas.
   ///
-  /// **Ajout d'Agent E au contrat, sans divergence de signature** :
-  /// `TEACHING_CORE_CONTRACTS.md` expose `cooldown` mais rien qui dise ou l'on
-  /// en est. Sans cette lecture, l'interface ne pourrait qu'envoyer pour
-  /// apprendre que c'est trop tot -- donc afficher un echec la ou la spec
-  /// demande de ne rien afficher. La demande d'amendement est ecrite en section
-  /// 2 de `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_E.md`.
+  /// Sans cette lecture, l'interface ne pourrait qu'envoyer pour apprendre que
+  /// c'est trop tot -- donc afficher un echec la ou la spec demande de ne rien
+  /// afficher.
   Duration? cooldownRestant({
     required String sessionId,
     required String academyId,

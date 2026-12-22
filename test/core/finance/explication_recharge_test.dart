@@ -1,12 +1,11 @@
-// PAIEMENT-FAMILLE-PRIX (23/11/2026) : l'explication d'un paiement, mise en
-// mots. Le JSON de reference est celui que rend `recharge_beneficiaires`
-// (migration 20261203000000) pour un profil entre en cours de mois, 2e
-// inscrit, qui doit encore son premier mois : 25,30 USD (novembre, au
-// prorata de 4 seances sur 8), puis N mois d'avance.
+// L'explication d'un paiement, mise en mots. Le JSON de reference est celui que
+// rend `recharge_beneficiaires` (migration 20261203000000) pour un profil entre
+// en cours de mois, 2e inscrit, qui doit encore son premier mois : 25,30 USD
+// (novembre, au prorata de 4 seances sur 8), puis N mois d'avance.
 //
 // Rien n'est calcule ici : chaque montant, chaque mois, chaque taux est une
-// valeur du serveur ; le test verifie que chaque code a sa phrase, en
-// francais, en anglais et en arabe, et qu'un code inconnu est ignore.
+// valeur du serveur ; le test verifie que chaque code a sa phrase, en francais,
+// en anglais et en arabe, et qu'un code inconnu est ignore.
 
 import 'dart:convert';
 import 'dart:io';
@@ -190,9 +189,9 @@ BeneficiaireRecharge _lu() =>
 void main() {
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  // H24 (relevé de H22, 18/12/2026) : « 2ᵉ inscrit » s'affichait « 2≡
-  // inscrit », la lettre en exposant n'etant pas dans les polices du depot.
-  // Le rang se dit en toutes lettres ; sans rang rendu, aucun rang suppose.
+  // « 2ᵉ inscrit » s'affichait « 2≡ inscrit », la lettre en exposant n'etant
+  // pas dans les polices du depot. Le rang se dit en toutes lettres ; sans rang
+  // rendu, aucun rang suppose.
   group('le rang de famille, en toutes lettres', () {
     test('francais : deuxieme, troisieme, puis un numero', () {
       expect(inscritDeRang(2), 'deuxième inscrit');

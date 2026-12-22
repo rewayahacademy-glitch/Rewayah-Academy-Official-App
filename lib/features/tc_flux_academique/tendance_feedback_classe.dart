@@ -1,10 +1,10 @@
-// NON-BRANCHE-LIVRAISON 5 (08/11/2026) : le Retour eclair, cote enseignant.
+// Le Retour eclair, cote enseignant.
 //
 // Les eleves repondent, apres certaines seances, a une question courte
 // (`CarteFeedbackSeance`). L'enseignant ne lit jamais une reponse : il lit
-// l'agregat de comprehension de sa Classe, et seulement au-dessus du seuil
-// du serveur (`tendance_feedback_comprehension`, migration 0065). Rien a
-// faire pour lui : c'est une lecture.
+// l'agregat de comprehension de sa Classe, et seulement au-dessus du seuil du
+// serveur (`tendance_feedback_comprehension`, migration 0065). Rien a faire
+// pour lui : c'est une lecture.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

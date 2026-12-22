@@ -1,8 +1,4 @@
-// P6-AGE-GENRE-CLASSE : pour qui est la classe (« Filles ») sous le nom de la
-// classe chez l'enseignant (Aujourd'hui, Classes) et chez la famille (bloc
-// seance de l'Accueil), 390 et 1440,
-// clair et sombre, donnees de demonstration. Sautees sans CAPTURE_DIR
-// (test/capture/LISEZ-MOI.md).
+// Sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

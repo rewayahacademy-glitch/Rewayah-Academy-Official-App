@@ -1,14 +1,12 @@
-/// SUIVI-ATTENTE (S6) : la carte compacte des accueils, en tete tant que le
-/// suivi n'est pas termine. Elle dit en une ligne ou en est la demande de
-/// chaque enfant et ouvre l'ecran complet : **un seul ecran de suivi**, cette
-/// carte n'en est que le raccourci.
+/// La carte compacte des accueils, en tete tant que le suivi n'est pas termine.
+/// Elle dit en une ligne ou en est la demande de chaque enfant et ouvre l'ecran
+/// complet : **un seul ecran de suivi**, cette carte n'en est que le raccourci.
 ///
 /// Silencieuse tant qu'il n'y a rien a suivre : sans port (production avant
 /// branchement) elle rend [repli] (l'ancienne carte, inchangee), pendant la
 /// premiere lecture et sans demande elle ne rend rien. Une demande disparait de
-/// l'accueil 7 jours apres le premier cours (le serveur rend
-/// `visible_accueil`) et reste consultable dans le parcours. En echec de
-/// lecture, la carte le dit.
+/// l'accueil 7 jours apres le premier cours (le serveur rend `visible_accueil`)
+/// et reste consultable dans le parcours. En echec de lecture, la carte le dit.
 library;
 
 import 'package:flutter/material.dart';
@@ -26,12 +24,11 @@ import '../../core/widgets/pile_cartes.dart';
 import 'libelles_attente.dart';
 import 'suivi_attente_page.dart' show CheminsAttente;
 
-/// Les suivis a montrer sur l'accueil : **une seule carte par enfant** (le
-/// directeur, 12/12/2026 : deux cartes « Votre demande de classe » l'une sous
-/// l'autre), celle de la demande active ; une demande dont le premier cours est
-/// passe ne s'affiche plus (le suivi ne sert qu'un temps). Une demande close
-/// n'est gardee que si l'enfant n'a aucune demande active : elle devient alors
-/// une ligne discrete « Choisir un autre creneau », jamais une carte.
+/// Les suivis a montrer sur l'accueil : **une seule carte par enfant**, celle
+/// de la demande active ; une demande dont le premier cours est passe ne
+/// s'affiche plus (le suivi ne sert qu'un temps). Une demande close n'est
+/// gardee que si l'enfant n'a aucune demande active : elle devient alors une
+/// ligne discrete « Choisir un autre creneau », jamais une carte.
 List<SuiviAttente> suivisPourAccueil(List<SuiviAttente> suivis) {
   final List<SuiviAttente> visibles = <SuiviAttente>[
     for (final SuiviAttente s in suivis)

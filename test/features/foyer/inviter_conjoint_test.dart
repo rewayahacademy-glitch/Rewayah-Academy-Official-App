@@ -1,10 +1,10 @@
-// EA-6 : inviter la conjointe ou le conjoint, atteint depuis la VRAIE
-// coquille adulte (K-07) : on tape la VRAIE destination « Mon espace », la
-// VRAIE ligne « Ma famille », puis la VRAIE ligne de la place. Puis les deux
-// etapes (retour avec la saisie gardee), l'envoi neutre (F4), les libelles
-// selon le genre (F3), l'annulation confirmee, et les etats du doc section
-// 5.2 cote titulaire : envoyee, expiree, annulee, erreur reseau, double
-// envoi, reponse tardive apres annulation, hors ligne, indisponible.
+// Inviter la conjointe ou le conjoint, atteint depuis la VRAIE coquille adulte
+// (K-07) : on tape la VRAIE destination « Mon espace », la VRAIE ligne « Ma
+// famille », puis la VRAIE ligne de la place. Puis les deux etapes (retour avec
+// la saisie gardee), l'envoi neutre (F4), les libelles selon le genre (F3),
+// l'annulation confirmee, et les etats du doc section 5.2 cote titulaire :
+// envoyee, expiree, annulee, erreur reseau, double envoi, reponse tardive apres
+// annulation, hors ligne, indisponible.
 
 import 'dart:async';
 import 'dart:convert';
@@ -110,7 +110,7 @@ void main() {
     await tester.pump();
   }
 
-  // Vrai quand le noeud pose sous [cle] a le focus (EA-6c).
+  // Vrai quand le noeud pose sous [cle] a le focus.
   bool aLeFocus(WidgetTester tester, Key cle) => tester
       .widget<Focus>(
         find
@@ -148,7 +148,7 @@ void main() {
     expect(find.text(t.adulte.invitation.enteteElle), findsOneWidget);
     expect(find.text(t.adulte.invitation.phraseElle), findsOneWidget);
     expect(find.text(t.adulte.invitation.courrielAideElle), findsOneWidget);
-    // E4 : « Continuer » a l'etape 1.
+    // « Continuer » a l'etape 1.
     expect(
       tester
           .widget<ActionPrincipale>(find.byKey(InviterConjointPage.verifierKey))

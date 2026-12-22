@@ -17,8 +17,7 @@ enum RegistreImmersif {
   salle,
 
   /// La lecture du Coran. Fond plus chaud que le reste de l'application, pour
-  /// signaler qu'on entre dans un espace different du produit
-  /// (`docs/archive/2026-09-pre-remise-a-plat/produit/parcours-utilisateurs.md`, direction artistique `ELV-04`).
+  /// signaler qu'on entre dans un espace different du produit.
   lecture,
 }
 
@@ -82,10 +81,10 @@ class PageImmersive extends StatelessWidget {
   /// le registre decide.
   final AppColorPair? surface;
 
-  /// D9 (24/10/2026) : sur un telephone en paysage, l'en-tete, le bandeau et
-  /// les commandes passent dans une colonne laterale, et le contenu primaire
-  /// (la page du Coran en salle) prend toute la hauteur. Faux par defaut :
-  /// les autres ecrans immersifs gardent leur composition.
+  /// Sur un telephone en paysage, l'en-tete, le bandeau et les commandes
+  /// passent dans une colonne laterale, et le contenu primaire (la page du
+  /// Coran en salle) prend toute la hauteur. Faux par defaut : les autres
+  /// ecrans immersifs gardent leur composition.
   final bool lateraleEnPaysage;
 
   /// La hauteur d'ecran sous laquelle un paysage est un telephone couche.
@@ -99,7 +98,7 @@ class PageImmersive extends StatelessWidget {
       MediaQuery.orientationOf(context) == Orientation.landscape &&
       MediaQuery.sizeOf(context).height < hauteurTelephonePaysage;
 
-  /// La cle de la zone du contenu primaire (tests de geometrie, SALLE-200-1).
+  /// La cle de la zone du contenu primaire.
   static const Key contenuKey = ValueKey<String>('page-immersive-contenu');
 
   @override
@@ -151,8 +150,8 @@ class PageImmersive extends StatelessWidget {
                         Padding(
                           padding: EdgeInsetsDirectional.symmetric(
                             horizontal: gabarit.gouttiere,
-                            // SALLE-200-1 : texte tres agrandi, les commandes
-                            // compactes se serrent pour laisser le support respirer.
+                            // Texte tres agrandi, les commandes compactes se
+                            // serrent pour laisser le support respirer.
                             vertical: texteAgrandi
                                 ? AppSpacing.sm
                                 : AppSpacing.lg,

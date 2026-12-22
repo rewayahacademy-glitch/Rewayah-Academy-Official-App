@@ -130,11 +130,10 @@ Future<void> _monter(
 
 /// La largeur utile de l'Accueil : celle que `PageShell` donne a son corps.
 ///
-/// LUMIERE-DOUCE (11/11/2026) : mesuree sur le corps de la page
-/// ([TetePageConfiee], qui enveloppe le corps a l'interieur des gouttieres),
-/// et non sur le premier `LayoutBuilder` venu : celui de `PageShell` va
-/// desormais d'un bord a l'autre (la gouttiere est dans le defilement), le
-/// corps garde la meme largeur qu'avant.
+/// Mesuree sur le corps de la page ([TetePageConfiee], qui enveloppe le corps a
+/// l'interieur des gouttieres), et non sur le premier `LayoutBuilder` venu :
+/// celui de `PageShell` va desormais d'un bord a l'autre (la gouttiere est dans
+/// le defilement), le corps garde la meme largeur qu'avant.
 double _largeurUtile(WidgetTester tester) => tester
     .getSize(
       find
@@ -149,10 +148,9 @@ double _largeurUtile(WidgetTester tester) => tester
 Rect _rect(WidgetTester tester, String texte) =>
     tester.getRect(find.text(texte));
 
-/// Deux colonnes (L9, 11/12/2026) : la Classe a gauche (sa seance, puis
-/// « Lire le Coran » et l'aide), « Avant le prochain cours » a droite, au
-/// meme niveau que « Prochaine seance ». Le Coran est sous la seance, l'aide
-/// sous le Coran.
+/// Deux colonnes : la Classe a gauche (sa seance, puis « Lire le Coran » et
+/// l'aide), « Avant le prochain cours » a droite, au meme niveau que «
+/// Prochaine seance ». Le Coran est sous la seance, l'aide sous le Coran.
 void _verifierDeuxColonnes(WidgetTester tester, TextDirection sens) {
   expect(find.byKey(AccueilAccessibilite.cleDeuxColonnes), findsOneWidget);
   final Rect seance = _rect(tester, t.accessibilite.accueil.prochaineSeance);

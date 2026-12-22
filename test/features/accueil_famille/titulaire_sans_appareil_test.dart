@@ -84,7 +84,7 @@ Future<GoRouter> _monter(
   ThemeMode theme = ThemeMode.light,
   String depart = Routes.tuteurAccueil,
   UsageTitulaire usage = UsageTitulaire.famille,
-  // H14-C : l'appareil simule (par defaut, celui des tests : aucun lien
+  // L'appareil simule (par defaut, celui des tests : aucun lien
   // d'installation).
   List<Override> surcharges = const <Override>[],
 }) async {
@@ -255,8 +255,7 @@ void main() {
     });
   });
 
-  // H14-C (directeur, 18/12/2026 : « sans oublier les élèves/famille ») : le
-  // lien « Installer l'application sur ce téléphone », fixe avec la rangee,
+  // Le lien « Installer l'application sur ce téléphone », fixe avec la rangee,
   // sous « Utiliser un autre appareil » ; cache dans l'application installee.
   group('H14-C : le lien d installation sur l accueil de la famille', () {
     Finder lienInstaller() => find.byKey(LienInstallerApplication.cle);
@@ -316,10 +315,6 @@ void main() {
     });
   });
 
-  // H14-C, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h14-liens
-  // flutter test --no-pub
-  //   test/features/accueil_famille/titulaire_sans_appareil_test.dart
-  //   --plain-name 'captures H14-C'
   group('captures H14-C', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

@@ -161,7 +161,7 @@ void main() {
       expect(retour, contains('Il avait quitté 2 classes'));
       // La liste est relue apres le geste.
       expect(port.lectures.length, 2);
-      // D2 : les autres listes de personnes (Comptes d'abord) sont relues.
+      // Les autres listes de personnes (Comptes d'abord) sont relues.
       expect(
         ProviderScope.containerOf(tester.element(find.byType(RetraitsSection)))
             .read(personnesModifieesProvider),

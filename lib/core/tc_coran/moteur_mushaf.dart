@@ -157,12 +157,12 @@ final FutureProviderFamily<LayoutPage?, int> layoutPageProvider =
 /// qui oublierait d'interroger la disponibilite du layout, et afficherait une
 /// page approximee sans le dire.
 ///
-/// LIVRES-2 (30/11/2026) : la mise en page arrive par le reseau (une tranche
-/// de vingt pages du moteur des livres), plus du code compile. Tant qu'une
-/// source qui promet des lignes reelles ne les a pas rendues, la page est
-/// **en chargement** (le squelette), jamais composee en texte continu pour
-/// sauter ensuite en page de Medine sous les yeux du lecteur ; si elle n'a
-/// pas pu les lire, la page est **indisponible** (« Reessayer »).
+/// La mise en page arrive par le reseau (une tranche de vingt pages du moteur
+/// des livres), plus du code compile. Tant qu'une source qui promet des lignes
+/// reelles ne les a pas rendues, la page est **en chargement** (le squelette),
+/// jamais composee en texte continu pour sauter ensuite en page de Medine sous
+/// les yeux du lecteur ; si elle n'a pas pu les lire, la page est
+/// **indisponible** (« Reessayer »).
 final FutureProviderFamily<PageMushafVM, int>
 pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
   Ref ref,
@@ -200,15 +200,13 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
       !layout.hasValue &&
       !layout.isLoading;
 
-  // CHARGEMENT-CODE-1 (K-59) : la cause de l'echec n'est plus perdue ici.
-  // La mise en page d'abord (c'est elle qui rend la page indisponible quand
-  // elle manque), puis le texte.
+  // La cause de l'echec n'est plus perdue ici. La mise en page d'abord (c'est
+  // elle qui rend la page indisponible quand elle manque), puis le texte.
   final Object? erreur = layoutEnEchec
       ? layout.error
       : (page.hasError && !page.hasValue ? page.error : null);
 
-  // Revue du pilote (04/12, point 5) : le texte peut arriver sans la
-  // composition de Medine (disponibilite illisible). Sa cause ne se perd pas.
+  // Sa cause ne se perd pas.
   final Object? erreurComposition =
       disponibilite.hasError && !disponibilite.hasValue
       ? disponibilite.error
@@ -236,12 +234,12 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
 }, name: lectureFixe);
 
 /// La cause d'un echec de lecture d'une page, d'apres l'erreur levee par le
-/// corpus ou la mise en page (CHARGEMENT-CODE-1, 03/12/2026, K-59).
+/// corpus ou la mise en page.
 ///
-/// Une erreur dont on ne connait pas la cause rend
-/// [CauseEchecPage.inconnue] : la phrase ne devine jamais le reseau. Seul un
-/// fait le dit : l'appareil se sait hors ligne ([horsLigne], lu dans
-/// `horsLigneProvider`), ou le transport a prouve la coupure (`motifEchecDe`).
+/// Une erreur dont on ne connait pas la cause rend [CauseEchecPage.inconnue] :
+/// la phrase ne devine jamais le reseau. Seul un fait le dit : l'appareil se
+/// sait hors ligne ([horsLigne], lu dans `horsLigneProvider`), ou le transport
+/// a prouve la coupure (`motifEchecDe`).
 CauseEchecPage causeEchecDe(Object? erreur, {bool horsLigne = false}) {
   final MotifEchecLivre motif = switch (erreur) {
     EchecCorpusCoran(:final MotifEchecLivre? cause) =>
@@ -258,15 +256,12 @@ CauseEchecPage causeEchecDe(Object? erreur, {bool horsLigne = false}) {
 }
 
 /// « Reessayer » sur la page [numero] : relit chacune de ses sources (corpus,
-/// sourates, mise en page), pas seulement celle qui a echoue (RECHARGE-1,
-/// 03/11/2026 : une source en echec restait en echec si on n'invalidait que
-/// la page).
+/// sourates, mise en page), pas seulement celle qui a echoue.
 void relireSourcesDeLaPage(WidgetRef ref, int numero) {
-  // CHARGEMENT-CODE-1 (revue finale, 04/12) : la lecture bloquee qui tenait la
-  // place est abandonnee, pour que « Reessayer » envoie une nouvelle requete
-  // au lieu de se raccrocher a elle.
-  // Globale : les cles de ressources de la page ne sont pas joignables d'ici
-  // (corpus et mise en page les gardent), donc toutes les lectures en vol sont
+  // La lecture bloquee qui tenait la place est abandonnee, pour que « Reessayer
+  // » envoie une nouvelle requete au lieu de se raccrocher a elle. Globale :
+  // les cles de ressources de la page ne sont pas joignables d'ici (corpus et
+  // mise en page les gardent), donc toutes les lectures en vol sont
   // abandonnees, police comprise.
   ref.read(chargeurLivresProvider).relancer();
   PolicesLivres.relancer();

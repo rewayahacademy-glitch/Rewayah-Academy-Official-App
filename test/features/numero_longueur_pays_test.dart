@@ -1,20 +1,19 @@
-// NUMERO-LONGUEUR-PAYS (directeur, 15/12/2026) : un numero WhatsApp a ete
-// accepte avec une longueur qu'aucun numero du pays n'a ; WhatsApp ne le
-// trouve pas. Exemple pris ici : le Senegal (« +221 »), dont les numeros ont
-// 9 chiffres.
+// Un numero WhatsApp a ete accepte avec une longueur qu'aucun numero du pays
+// n'a ; WhatsApp ne le trouve pas. Exemple pris ici : le Senegal (« +221 »),
+// dont les numeros ont 9 chiffres.
 //
 // Ce que le test prouve, un critere par test :
 // - le champ WhatsApp (inscription, accueil de la famille, feuille de la
-//   direction) refuse un numero dont la longueur ne correspond pas au pays,
-//   et la phrase dit combien de chiffres il a et combien il en faut ;
+// direction) refuse un numero dont la longueur ne correspond pas au pays, et la
+// phrase dit combien de chiffres il a et combien il en faut ;
 // - un numero de la bonne longueur part, international ;
-// - la feuille « Corriger le numero » de la direction dit la meme phrase,
-//   et rien ne part ;
+// - la feuille « Corriger le numero » de la direction dit la meme phrase, et
+// rien ne part ;
 // - dans le dossier, un numero ENREGISTRE trop long pour son pays porte une
-//   phrase sous le numero ; « Ouvrir WhatsApp » et « Corriger le numero »
-//   restent a leur place ; un numero conforme n'a aucune phrase.
-// Numeros fictifs seulement : le depot est public.
-// Captures (CAPTURE_DIR) : 390 et 1440, francais et arabe.
+// phrase sous le numero ; « Ouvrir WhatsApp » et « Corriger le numero » restent
+// a leur place ; un numero conforme n'a aucune phrase. Numeros fictifs
+// seulement : le depot est public. Captures (CAPTURE_DIR) : 390 et 1440,
+// francais et arabe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

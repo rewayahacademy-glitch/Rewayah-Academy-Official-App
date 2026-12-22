@@ -1,11 +1,8 @@
-// V1-NOMS-DOUBLES (directeur, 29/11/2026) : un nom ecrit deux fois (« Bah Bah »)
-// ou un nom de famille deja dans le prenom (« Amina Bah » + « Bah »).
-//
-// Cette detection est la meme que celle du serveur
-// (`private.nom_a_verifier`, migration 20261210180000) : memes motifs, memes
-// regles de comparaison. Elle SIGNALE, elle ne corrige jamais seule : des noms
-// repetes sont legitimes (« Mohamed Mohamed », « Salah Salah »). La personne
-// repond a une question (`QuestionNom`) ; sa reponse fait foi.
+// Cette detection est la meme que celle du serveur (`private.nom_a_verifier`,
+// migration 20261210180000) : memes motifs, memes regles de comparaison. Elle
+// SIGNALE, elle ne corrige jamais seule : des noms repetes sont legitimes («
+// Mohamed Mohamed », « Salah Salah »). La personne repond a une question
+// (`QuestionNom`) ; sa reponse fait foi.
 
 import 'package:flutter/foundation.dart';
 

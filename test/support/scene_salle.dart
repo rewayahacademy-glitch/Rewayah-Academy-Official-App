@@ -1,7 +1,5 @@
-// Harnais commun des preuves de SALLE-1B (la scene libre) : la VRAIE `SallePage`,
-// un moteur factice, une classe (enseignant, deux eleves), le Coran presente
-// page 42 avec la police du mushaf 15 lignes. Copie de celui de
-// `salle_ruban_telephone_test.dart`, sans le dupliquer dans les tests neufs.
+// Copie de celui de `salle_ruban_telephone_test.dart`, sans le dupliquer dans
+// les tests neufs.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -47,8 +45,8 @@ AccesSalle accesScene(
     peutPublierDonnees: role == 'teacher',
     peutRecevoir: true,
     invisible: role == 'masked_controller',
-    // SALLE-L14-L15 : la capacite de conduire (arrivees et departs dans la
-    // barre), donnee par le serveur ; faux par defaut (tests anciens).
+    // La capacite de conduire (arrivees et departs dans la barre), donnee par
+    // le serveur ; faux par defaut (tests anciens).
     peutModerer: moderer,
   ),
   publicationDifferee: differee,
@@ -96,8 +94,8 @@ List<Override> surchargesScene(
   FauxMoteurSalle moteur, {
   bool differee = false,
   InterfaceMode mode = InterfaceMode.standard,
-  // SALLE-1C : l'attente de l'entree ouvre l'essai des l'arrivee ; un test
-  // peut aussi tenir le pre-vol ou le jeton pour regarder chaque etape.
+  // L'attente de l'entree ouvre l'essai des l'arrivee ; un test peut aussi
+  // tenir le pre-vol ou le jeton pour regarder chaque etape.
   EssaiMateriel? essai,
   ServicePreVol? preVol,
   ServiceVideo? video,

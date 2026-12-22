@@ -1,9 +1,7 @@
-// NON-BRANCHE (tolere n° 1 et 18, 08/11/2026, feu vert du pilote) : la
-// demande de presentation standard du mineur, sur le serveur.
-// Une RPC de la migration 0080 : `demander_presentation_standard()`.
-// Le serveur porte la garde (eleve mineur actif d'un foyer actif ; 42501
-// sinon) et l'idempotence (une demande deja en attente n'est pas recreee) ;
-// il notifie le tuteur.
+// La demande de presentation standard du mineur, sur le serveur. Une RPC de la
+// migration 0080 : `demander_presentation_standard()`. Le serveur porte la
+// garde (eleve mineur actif d'un foyer actif ; 42501 sinon) et l'idempotence
+// (une demande deja en attente n'est pas recreee) ; il notifie le tuteur.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

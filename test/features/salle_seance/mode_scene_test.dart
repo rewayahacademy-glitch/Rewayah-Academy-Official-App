@@ -1,5 +1,5 @@
-// SCENE-CLASSE (MODES-AFFICHAGE §2, regle 7) : un seul etat de la scene,
-// calcule a un seul endroit, qui redit exactement les drapeaux d'avant.
+// Un seul etat de la scene, calcule a un seul endroit, qui redit exactement les
+// drapeaux d'avant.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/salle_seance/media_salle.dart';

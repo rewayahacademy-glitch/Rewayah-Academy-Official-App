@@ -1,13 +1,12 @@
-/// La phrase dite quand le serveur refuse de creer une classe (CAND-Q15, lot
-/// creer_groupe, 21/10/2026).
+/// La phrase dite quand le serveur refuse de creer une classe.
 ///
-/// Une phrase par motif, qui dit quoi, pourquoi et quoi faire (K-59). Jamais
-/// le texte SQL du serveur : il est technique, et en francais meme dans
+/// Une phrase par motif, qui dit quoi, pourquoi et quoi faire (K-59). Jamais le
+/// texte SQL du serveur : il est technique, et en francais meme dans
 /// l'interface arabe. Le motif inconnu a sa phrase generique.
 ///
-/// C1 (02/11/2026, UX-020) : un chevauchement nomme la classe et l'heure en
-/// conflit quand le serveur les donne (DETAIL, migration 20261105200000) ;
-/// sinon la phrase d'avant, sans rien inventer.
+/// Un chevauchement nomme la classe et l'heure en conflit quand le serveur les
+/// donne (DETAIL, migration 20261105200000) ; sinon la phrase d'avant, sans
+/// rien inventer.
 library;
 
 import '../../core/admin/creation_classe_refusee.dart';
@@ -23,9 +22,9 @@ import '../suivi_demandes/libelles_suivi_demandes.dart' show deFuseau;
 
 /// La phrase du refus [motif].
 ///
-/// FN-113 : pour le maximum de Classes, [actives] et [maximum] viennent du
-/// DETAIL du serveur ; sans eux, la phrase sans nombre. C1 : [conflit] nomme
-/// la classe et l'heure d'un chevauchement.
+/// Pour le maximum de Classes, [actives] et [maximum] viennent du DETAIL du
+/// serveur ; sans eux, la phrase sans nombre. [conflit] nomme la classe et
+/// l'heure d'un chevauchement.
 String phraseRefusCreationClasse(
   MotifRefusCreationClasse motif, {
   int? actives,
@@ -71,8 +70,8 @@ String quandConflit(ConflitHoraire conflit) {
   final c1 = t.admin.groupes.c1;
   final String jourNom = t.disponibilites.joursLongs[conflit.jour - 1];
   final String? fuseau = conflit.fuseau;
-  // HORLOGE-ET-LIEU (B1) : l'heure du conflit se lit chez la personne, puis a
-  // l'heure de La Mecque ; jamais l'heure enregistree brute, jamais « Riyad ».
+  // L'heure du conflit se lit chez la personne, puis a l'heure de La Mecque ;
+  // jamais l'heure enregistree brute, jamais « Riyad ».
   if (fuseau != null) {
     final String? lu = _quandChezMoi(conflit, fuseau);
     if (lu != null) return lu;
@@ -144,8 +143,7 @@ String? _quandChezMoi(ConflitHoraire conflit, String fuseau) {
   return t.admin.groupes.c1.quandSansVille(jour: jour, heure: heure);
 }
 
-/// « lundi 9 novembre » quand [date] (`AAAA-MM-JJ`) se lit ; sinon le jour
-/// seul.
+/// « lundi 9 novembre » quand [date] se lit ; sinon le jour seul.
 String _avecDate(String jour, String? date) {
   if (date == null) return jour;
   final List<String> morceaux = date.split('-');

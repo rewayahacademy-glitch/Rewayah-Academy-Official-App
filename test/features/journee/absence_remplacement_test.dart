@@ -1,7 +1,5 @@
-// EN-8 : ENS-13 absence sur une seance et ENS-13B offre de remplacement,
-// dans Aujourd'hui, sur la demonstration (/demo/enseignant). Pas de faux
-// succes (E7) : aucun etat sans reponse, jamais « Remplacant confirme » sur
-// la seule declaration.
+// Pas de faux succes (E7) : aucun etat sans reponse, jamais « Remplacant
+// confirme » sur la seule declaration.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,8 +57,8 @@ final Finder _carteRemplacement = find.byKey(
 );
 
 void main() {
-  // H23 (18/12/2026) : un septieme etat, rendu par le serveur quand aucun
-  // eleve ne peut entrer (l'absence n'est proposee a personne).
+  // Un septieme etat, rendu par le serveur quand aucun eleve ne peut entrer
+  // (l'absence n'est proposee a personne).
   test('les sept etats serveur, mot pour mot du doc 04 §17.2 et de H23', () {
     expect(EtatAbsence.values.map(libelleEtatAbsence).toList(), <String>[
       'Absence enregistrée',
@@ -179,8 +177,8 @@ void main() {
     });
   });
 
-  // H23 (18/12/2026) : quand le serveur rend « sansEleve », la seance dit sa
-  // verite en une phrase sur l'objet : l'absence n'est proposee a personne.
+  // Quand le serveur rend « sansEleve », la seance dit sa verite en une phrase
+  // sur l'objet : l'absence n'est proposee a personne.
   testWidgets('H23 : sans eleve, la seance le dit, aucune recherche promise', (
     WidgetTester tester,
   ) async {

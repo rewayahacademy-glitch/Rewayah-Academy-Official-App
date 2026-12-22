@@ -1,5 +1,4 @@
-/// CAP29-B : la fiche et la preparation d'un support (spec CAP-29 §3.3, §4,
-/// maquette M02).
+/// CAP29-B : la fiche et la preparation d'un support.
 ///
 /// Bureau : deux colonnes, a gauche l'apercu, l'edition et les metadonnees, a
 /// droite le workflow, les versions, les droits, le perimetre, l'historique et
@@ -7,19 +6,18 @@
 /// **seule** action principale, en bas, sans doublon.
 ///
 /// - Le FICHIER et les DROITS d'une version publiee sont **immuables** : pour
-///   les changer, « Creer une nouvelle version » (un nouveau brouillon). Le nom,
-///   la description, le rayon, le public, l'acces et la vignette, eux, se
-///   changent sans redeposer (DEPOT-SIMPLE, arbitrage du 13/11/2026) ; chaque
-///   ecriture laisse sa trace cote serveur.
+/// les changer, « Creer une nouvelle version » (un nouveau brouillon). Le nom,
+/// la description, le rayon, le public, l'acces et la vignette, eux, se
+/// changent sans redeposer ; chaque ecriture laisse sa trace cote serveur.
 /// - Les trois vocabulaires restent distincts : version, revue des droits,
-///   retrait.
+/// retrait.
 /// - Chaque action existe selon une capacite rendue par le serveur
-///   ([CapacitesSupport]), jamais selon un role ; un geste impossible n'est pas
-///   rendu (jamais grise).
+/// ([CapacitesSupport]), jamais selon un role ; un geste impossible n'est pas
+/// rendu (jamais grise).
 /// - L'apercu n'invente aucun document : sans fichier il le dit ; le rendu reel
-///   se controle a l'etape « Verifier et publier ».
+/// se controle a l'etape « Verifier et publier ».
 /// - Ecriture sous controle de revision : un conflit d'edition est dit et la
-///   fiche se recharge.
+/// fiche se recharge.
 library;
 
 import 'dart:async';
@@ -353,7 +351,7 @@ class _FicheEtat extends ConsumerState<_Fiche> {
 
   bool _vignetteEnCours = false;
 
-  /// « Plus de reglages » : replie par defaut (DEPOT-SIMPLE).
+  /// « Plus de reglages » : replie par defaut.
   bool _plus = false;
 
   /// Le retour du dernier geste sur la vignette : reussi (coche, ton de
@@ -833,8 +831,7 @@ class _Edition extends StatelessWidget {
   final ValueChanged<String?> onRayon;
   final VoidCallback onRetirerVignette;
 
-  /// Choisit une image et la depose comme vignette (DEPOT-SIMPLE : la
-  /// vignette s'ajoute depuis la fiche, plus dans le formulaire d'ajout).
+  /// Choisit une image et la depose comme vignette.
   final VoidCallback onAjouterVignette;
 
   /// Change l'acces au fichier, sans redeposer.
@@ -1043,7 +1040,7 @@ class _Edition extends StatelessWidget {
       final bool lien = fiche.support.type == TypeRessource.lienExterne;
       // Version publiee : son FICHIER et ses DROITS sont immuables, la phrase
       // dit pourquoi. Le nom, la description, le rayon, le public, l'acces et
-      // la vignette se changent sans redeposer (DEPOT-SIMPLE).
+      // la vignette se changent sans redeposer.
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -1119,8 +1116,8 @@ class _Edition extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Le strict necessaire d'abord (DEPOT-SIMPLE) : le nom, la description,
-        // le rayon, la vignette. Tout le reste vit dans « Plus de reglages ».
+        // Le strict necessaire d'abord : le nom, la description, le rayon, la
+        // vignette. Tout le reste vit dans « Plus de reglages ».
         champ('titre', a.champs.titre, erreur: erreurTitre),
         Ecart.vMd,
         champ('description', a.champs.description, lignes: 3),

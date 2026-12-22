@@ -118,8 +118,6 @@ class _FeuilleAffecterEnseignantEtat
   String? _enseignantId;
   String _cle = nouvelleCleEnvoi();
 
-  /// RESTES-CL R-07d : vrai quand le serveur a affecte l'enseignant sans que
-  /// sa disponibilite declaree couvre l'horaire de la classe.
   bool _sansDisponibilite = false;
 
   TypePublicGroupe get _type => widget.classe.groupe.type;

@@ -1,6 +1,6 @@
-// PREVUE-MINUSCULE (08/11/2026) : au milieu d'une phrase, le jour de la
-// semaine s'ecrit en minuscule (« Prévue le lundi 12 octobre ») ; en tete de
-// ligne, il garde sa majuscule (« Lundi 12 octobre »).
+// Au milieu d'une phrase, le jour de la semaine s'ecrit en minuscule (« Prévue
+// le lundi 12 octobre ») ; en tete de ligne, il garde sa majuscule (« Lundi 12
+// octobre »).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

@@ -30,11 +30,10 @@ abstract final class RoutesTcG {
 /// racine du role, et l'ecran serait inatteignable.
 ///
 /// Attention : une route sans entree de navigation n'existe pas.
-/// `nav_shell.dart` est
-/// protege et plafonne a quatre destinations par assertion : l'entree du tuteur
-/// se greffe donc sur `accueil_famille_page.dart`, qui porte deja `_assister`,
-/// et celle du controle qualite sur `controle_page.dart` (CTR-01). Les deux
-/// demandes sont dans `TC_CONTRACT_REQUEST_G.md`.
+/// `nav_shell.dart` est protege et plafonne a quatre destinations par assertion
+/// : l'entree du tuteur se greffe donc sur `accueil_famille_page.dart`, qui
+/// porte deja `_assister`, et celle du controle qualite sur
+/// `controle_page.dart`.
 List<RouteBase> routesTcG() => <RouteBase>[
   GoRouteSure(
     path: RoutesTcG.observation,

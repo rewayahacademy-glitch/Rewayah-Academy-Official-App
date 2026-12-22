@@ -31,13 +31,12 @@ TonEtat tonGravite(GraviteAlerte gravite) => switch (gravite) {
   GraviteAlerte.info => TonEtat.neutre,
 };
 
-/// Le titre d'une alerte tel qu'il s'affiche : un nom compose (« An-Nour »,
-/// « Al-Falaq ») garde son trait d'union insecable et ne passe jamais a la
-/// ligne en son milieu (lecon 8, COUPE-MOTS-1). Le lecteur d'ecran lit le
-/// titre d'origine.
+/// Le titre d'une alerte tel qu'il s'affiche : un nom compose (« An-Nour », «
+/// Al-Falaq ») garde son trait d'union insecable et ne passe jamais a la ligne
+/// en son milieu. Le lecteur d'ecran lit le titre d'origine.
 String titreAffiche(String titre) => titre.replaceAll('-', '\u2011');
 
-/// « Le 5 oct. 2026 à 17:35 », a l'heure du profil (HEURES-PROFIL H1).
+/// « Le 5 oct. 2026 à 17:35 », a l'heure du profil.
 String quandAlerte(Alerte alerte) {
   final DateTime local = chezMoi(alerte.creeeLe);
   return t.alertes.creeeLe(date: dateCourte(local), heure: heureMinute(local));
@@ -127,8 +126,8 @@ class LigneAlerte extends StatelessWidget {
       StatutSignalement.ouvert || null => null,
       final StatutSignalement s => s,
     };
-    // H7 : le fond de la ligne couvre aussi le filet qui la precede, a
-    // toutes les positions du defilement ([FondDeLigne]).
+    // Le fond de la ligne couvre aussi le filet qui la precede, a toutes les
+    // positions du defilement ([FondDeLigne]).
     return FondDeLigne(
       couleur: actif
           ? Color.alphaBlend(
@@ -159,7 +158,7 @@ class LigneAlerte extends StatelessWidget {
                             libelle: libelleGravite(alerte.gravite),
                             ton: tonGravite(alerte.gravite),
                           ),
-                          // D1-bis : un signalement deja pris en main le dit.
+                          // Un signalement deja pris en main le dit.
                           if (statut != null)
                             StatusPill(
                               libelle: libelleStatutSignalement(statut),

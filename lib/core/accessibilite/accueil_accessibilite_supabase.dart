@@ -1,21 +1,21 @@
-// RACCORDEMENT-1016 (A) : l'Accueil de l'eleve en Mode Accessibilite lu sur
-// le serveur, a la place du port neutre (« pas encore disponible »).
+// L'Accueil de l'eleve en Mode Accessibilite lu sur le serveur, a la place du
+// port neutre (« pas encore disponible »).
 //
 // Quatre lectures, toutes sous la session de l'eleve, aucune ecriture :
 //
 // 1. `profiles` : son prenom (policy de lecture de soi) ;
 // 2. `student_profiles` : mineur ou non, ce qui decide du tutoiement (MA4) ;
 // 3. ses Classes courantes, par le meme adaptateur que le foyer
-//    (`ClassesFoyerSupabase` : `groupe_membres`, puis `mes_groupes_famille_v`) ;
+// (`ClassesFoyerSupabase` : `groupe_membres`, puis `mes_groupes_famille_v`) ;
 // 4. pour chacune, la prochaine seance reelle (`prochaine_seance_groupe`, puis
-//    `horloge_seance`, par `HorlogeSeanceSupabase`).
+// `horloge_seance`, par `HorlogeSeanceSupabase`).
 //
-// La Classe montree est celle dont la prochaine seance arrive en premier ;
-// sans seance programmee, la premiere Classe, sans horloge (la carte dit
-// alors qu'aucune seance n'est planifiee, jamais un compte a rebours
-// fabrique). Sans Classe : l'etat vide. « Avant le prochain cours » vient du
-// travail a venir de la Classe ; s'il manque ou echoue, la liste est vide et
-// le reste de l'Accueil s'affiche (D11).
+// La Classe montree est celle dont la prochaine seance arrive en premier ; sans
+// seance programmee, la premiere Classe, sans horloge (la carte dit alors
+// qu'aucune seance n'est planifiee, jamais un compte a rebours fabrique). Sans
+// Classe : l'etat vide. « Avant le prochain cours » vient du travail a venir de
+// la Classe ; s'il manque ou echoue, la liste est vide et le reste de l'Accueil
+// s'affiche (D11).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

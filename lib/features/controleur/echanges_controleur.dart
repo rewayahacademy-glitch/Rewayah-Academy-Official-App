@@ -1,19 +1,18 @@
-// Echanges avec l'administration (CTR-04, CT-6) : le modele des fils et le
-// port de lecture et d'envoi.
+// Echanges avec l'administration : le modele des fils et le port de lecture et
+// d'envoi.
 //
-// Un fil par mission seulement en V1 (UX_REVIEW_08 question 8) : il nait de
-// « Ecrire a l'administration » ou de l'administration. Son titre est la
-// Classe et la date de la mission, jamais un nom de personne (question 7).
-// Le contexte de la visite est joint par le serveur (P-CTR-06) : le
-// controleur ne le recopie pas.
+// Un fil par mission seulement en V1 (UX_REVIEW_08 question 8) : il nait de «
+// Ecrire a l'administration » ou de l'administration. Son titre est la Classe
+// et la date de la mission, jamais un nom de personne (question 7). Le contexte
+// de la visite est joint par le serveur : le controleur ne le recopie pas.
 //
-// Aucun serveur n'est branche (K-28) : le port par defaut echoue, honnete,
-// et la demonstration le remplace. Besoin serveur : `14_controleur/CT-BR.md`.
+// Aucun serveur n'est branche (K-28) : le port par defaut echoue, honnete, et
+// la demonstration le remplace.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// L'etat d'un fil (doc 08 CTR-04).
+/// L'etat d'un fil.
 enum EtatFilEchange {
   /// L'administration a repondu au dernier message.
   reponseRecue,
@@ -97,7 +96,7 @@ abstract interface class PortEchanges {
   Future<List<FilEchange>> fils();
 
   /// Le fil canonique d'une mission, cree par le serveur s'il n'existe pas
-  /// encore (P-CTR-06, point 2).
+  /// encore.
   Future<FilEchange> filDeMission(String missionId);
 
   /// Envoie un message dans un fil ; se termine sur la reponse, echoue si le

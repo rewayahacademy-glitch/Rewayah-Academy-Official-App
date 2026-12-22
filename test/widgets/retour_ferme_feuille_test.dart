@@ -1,7 +1,6 @@
-// RETOUR-FERME-FEUILLE (garde-cap, 12/11/2026) : le retour du navigateur
-// ferme d'abord la feuille du bas ouverte, au lieu de changer d'onglet. Le
-// navigateur web arrive comme une nouvelle adresse (`handlePushRoute`) ; le
-// retour Android comme `handlePopRoute`.
+// Le retour du navigateur ferme d'abord la feuille du bas ouverte, au lieu de
+// changer d'onglet. Le navigateur web arrive comme une nouvelle adresse
+// (`handlePushRoute`) ; le retour Android comme `handlePopRoute`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

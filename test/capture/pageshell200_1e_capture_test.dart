@@ -1,14 +1,9 @@
-// PAGESHELL-200-1e : captures de preuve, avant et apres (prefixe lu dans
-// `CAPTURE_PREFIXE`, « apres » par defaut). Coque admin (demonstration)
-// avec une alerte urgente ouverte : tete de page fixe sous le bandeau fige
-// en defilant (compact, rail, large ; LTR et RTL ; Interface guidee), ecart
-// bandeau-titre en Interface guidee, bandeau de la chaine du Journal a
-// 320 px texte x2, Journal en Interface guidee a 390x684 (avec et sans
-// alerte), titre simple a
-// texte agrandi (Accueil admin, sans bandeau). Reprise du 09/10 : Journal,
-// Regles et Dossiers defiles a 800x600, 1024x768, 1440x700, 1440x500 et
-// 1440x900 (standard et Interface guidee), barre mobile guidee a 320 x2.
-// Jamais sans `CAPTURE_DIR`.
+// Coque admin (demonstration) avec une alerte urgente ouverte : tete de page
+// fixe sous le bandeau fige en defilant (compact, rail, large ; LTR et RTL ;
+// Interface guidee), ecart bandeau-titre en Interface guidee, bandeau de la
+// chaine du Journal a 320 px texte x2, Journal en Interface guidee a 390x684
+// (avec et sans alerte), titre simple a texte agrandi (Accueil admin, sans
+// bandeau). Jamais sans `CAPTURE_DIR`.
 
 import 'dart:io';
 

@@ -91,7 +91,7 @@ Future<FauxMoteurClasse> _monterSalle(
   final FauxPortPolitique politique = FauxPortPolitique();
   addTearDown(politique.fermer);
   final FauxMoteurClasse moteur = FauxMoteurClasse();
-  // TUILE-TUTEUR-1 : sans image, les vignettes prennent la tuile partagee.
+  // Sans image, les vignettes prennent la tuile partagee.
   if (!sansImage) {
     moteur
       ..videos['prof-1'] = _videoDouble(const Color(0xFF6F6A86))
@@ -207,8 +207,7 @@ Future<(int, int)> _taillePx(WidgetTester tester, String chemin) async {
 Future<void> _capturer(WidgetTester tester, String nom) async =>
     debugPrint('PNG ${await capturer(tester, nom)}');
 
-/// PAGESHELL-200-1b : fait defiler la page de la salle tout en haut, ou
-/// tout au bout (la barre). Sans defileur de page (tete fixe), ne fait rien.
+/// Sans defileur de page (tete fixe), ne fait rien.
 Future<void> _defilerPage(WidgetTester tester, {required bool bout}) async {
   final List<ScrollableState> page = tester
       .stateList<ScrollableState>(
@@ -343,7 +342,7 @@ void main() {
       await _capturer(tester, 'o2_salle_vide_390x844@3_light');
     });
 
-    // TUILE-TUTEUR-1 : vignettes sans image (cercle, nom centre dessous).
+    // Vignettes sans image (cercle, nom centre dessous).
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       testWidgets('sans image 390x844 @3, ${mode.name}', (
         WidgetTester tester,
@@ -374,15 +373,12 @@ void main() {
       await _capturer(tester, 'o2_sans_image_texte200_320x844@2_light');
     });
 
-    // TUILE-TUTEUR-1b : droite a gauche.
     testWidgets('sans image 390x844 @3, rtl', (WidgetTester tester) async {
       fixerVueCapture(tester, const Size(390, 844), 3, zoneSure: _zoneSure);
       await _monterSalle(tester, sansImage: true, sens: TextDirection.rtl);
       await _capturer(tester, 'o2_sans_image_390x844@3_rtl_light');
     });
 
-    // OBS-COUPE-1b : la barre sur les telephones etroits, texte a 100 %,
-    // agrandi ou non, son recu ou interrompu.
     for (final (Size, double) vue in const <(Size, double)>[
       (Size(320, 844), 2),
       (Size(360, 800), 3),
@@ -424,7 +420,7 @@ void main() {
       await _capturer(tester, 'o2_texte200_390x844@2_light');
     });
 
-    // PAGESHELL-200-1 : barre entiere dans la zone sure au premier affichage.
+    // Barre entiere dans la zone sure au premier affichage.
     testWidgets('texte a 200 % 320x844 @2', (WidgetTester tester) async {
       fixerVueCapture(tester, const Size(320, 844), 2, zoneSure: _zoneSure);
       await _monterSalle(tester, echelleTexte: 2);
@@ -437,8 +433,8 @@ void main() {
       await _capturer(tester, 'o2_texte200_390x844@2_light_rtl');
     });
 
-    // PAGESHELL-200-1 (reserve 2) : barre large en deux rangees quand une
-    // seule coupe « Quitter » ; D1 tenue la ou elle tient.
+    // Barre large en deux rangees quand une seule coupe « Quitter » ; D1 tenue
+    // la ou elle tient.
     testWidgets('large 700x900 @1, texte a 300 %', (WidgetTester tester) async {
       fixerVueCapture(tester, const Size(700, 900), 1);
       await _monterSalle(tester, echelleTexte: 3);
@@ -459,11 +455,9 @@ void main() {
       await _capturer(tester, 'o2_large_texte200_768x900@1_light');
     });
 
-    // PAGESHELL-200-1b : a 200 % sous une tete qui defile, le corps recoit
-    // max(minimum utile, vue - tete). Portrait a hauteur atypique et
-    // telephone en paysage sous les barres d'Android : en haut de la page,
-    // le bandeau ; au bout, la barre entiere dans la zone sure. Sombre, 1440
-    // et Interface guidee en non-regression.
+    // Portrait a hauteur atypique et telephone en paysage sous les barres
+    // d'Android : en haut de la page, le bandeau ; au bout, la barre entiere
+    // dans la zone sure. Sombre, 1440 et Interface guidee en non-regression.
     for (final (String, Size, EdgeInsets, ThemeMode, InterfaceMode) cas
         in const <(String, Size, EdgeInsets, ThemeMode, InterfaceMode)>[
           (
@@ -557,17 +551,16 @@ void main() {
       }
     }
 
-    // PAGESHELL-200-1c : le minimum utile du corps garde le support visible.
     // Quand la page defile, la zone du support montre l'en-tete (pastille du
-    // direct comprise) et le support entiers : en haut, au support, au bout
-    // (la barre). 667x375 sans zone sure a 200 % : la page passe en
-    // defilement global au lieu de deborder (standard et Interface guidee).
-    // RTL pour l'en-tete en `Wrap`.
-    // Reprise apres revue adverse : les vues ou la salle « tenait » en
-    // ecrasant le support (390x844 et 414x896 en Interface guidee a 200 %,
-    // 360x800 a 200 %, 390x844 en Interface guidee a 100 %) et le paysage a
-    // 100 % (667x375, standard et Interface guidee) defilent maintenant avec
-    // le support entier ; 320x568 a 100 % montre le bandeau sans debordement.
+    // direct comprise) et le support entiers : en haut, au support, au bout (la
+    // barre). 667x375 sans zone sure a 200 % : la page passe en defilement
+    // global au lieu de deborder (standard et Interface guidee). RTL pour
+    // l'en-tete en `Wrap`. Reprise apres revue adverse : les vues ou la salle «
+    // tenait » en ecrasant le support (390x844 et 414x896 en Interface guidee a
+    // 200 %, 360x800 a 200 %, 390x844 en Interface guidee a 100 %) et le
+    // paysage a 100 % (667x375, standard et Interface guidee) defilent
+    // maintenant avec le support entier ; 320x568 a 100 % montre le bandeau
+    // sans debordement.
     for (final (
           String,
           Size,
@@ -810,9 +803,6 @@ void main() {
       }
     }
 
-    // PAGESHELL-200-1d : sur telephone, les vignettes defilent avec la page
-    // (au bout : support, vignettes, barre) ; captures standard a 100 %
-    // demandees par la revue (1440 et 390x844), et 320x568 a 100 %.
     for (final (String, Size, double, ThemeMode, InterfaceMode, bool, double)
         cas
         in const <
@@ -918,8 +908,8 @@ void main() {
       }
     }
 
-    // PAGESHELL-200-1 (reserve 2) : la barre large seule, la ou l'ancienne
-    // coupait « Quitter » (440 px de barre, texte a 300 %).
+    // La barre large seule, la ou l'ancienne coupait « Quitter » (440 px de
+    // barre, texte a 300 %).
     for (final TextDirection sens in TextDirection.values) {
       testWidgets('barre large 440 px, texte a 300 %, ${sens.name}', (
         WidgetTester tester,

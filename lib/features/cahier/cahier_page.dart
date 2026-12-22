@@ -65,8 +65,6 @@ import 'makharij.dart';
 import 'selecteur_reprise.dart';
 import 'vue_cahier.dart';
 
-/// `ENS-04` : le cahier de seance (doc 04 §20, planche 4, K-45).
-///
 /// **L'ecran de sortie de seance, et le seul.** On y arrive en quittant la
 /// salle, jamais depuis la barre de navigation (planche 4, R5).
 ///
@@ -76,9 +74,9 @@ import 'vue_cahier.dart';
 /// L'enseignant juge, la machine ne juge jamais (K-45, point 4).
 ///
 /// **Ordre de la planche 4** : resume et pastilles de statut, eleves (et leur
-/// devoir), position de reprise, phrase d'integrite, « Valider le cahier ».
-/// Sur bureau, deux colonnes : le resume et les eleves sans exception, puis
-/// les exceptions et la reprise.
+/// devoir), position de reprise, phrase d'integrite, « Valider le cahier ». Sur
+/// bureau, deux colonnes : le resume et les eleves sans exception, puis les
+/// exceptions et la reprise.
 ///
 /// **Le cahier reste corrigeable apres validation** (K-45, point 5) :
 /// l'enseignant ne voit que « Corrige le ... », l'historique est reserve a
@@ -95,8 +93,6 @@ class CahierPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AsyncValue<BrouillonCahier?> lecture = ref.watch(
       brouillonCahierProvider(seanceId),
@@ -107,10 +103,8 @@ class CahierPage extends ConsumerWidget {
     final bool enFile =
         ref.watch(cahiersEnFileProvider).value?.contains(seanceId) ?? false;
 
-    // K-42 §5 : l'en-tete dit quelle Classe et quelle seance, avec les
-    // libelles de « A terminer » (cahierLigne, cahierDetail). La Classe se
-    // lit dans la seance ou dans la ligne « A terminer » ; sinon, le titre
-    // generique reste.
+    // La Classe se lit dans la seance ou dans la ligne « A terminer » ; sinon,
+    // le titre generique reste.
     SeanceEnseignant? seance;
     for (final SeanceEnseignant s
         in ref.watch(seancesEnseignantProvider).value ??
@@ -125,9 +119,8 @@ class CahierPage extends ConsumerWidget {
     }
     final String? classe = seance?.groupeLibelle ?? enRetard?.groupeLibelle;
 
-    // D10 : tant que la salle de cette seance est ouverte (meme calcul que la
-    // carte de la Journee, sans la base locale), l'enseignant sorti y
-    // retourne d'ici.
+    // Tant que la salle de cette seance est ouverte (meme calcul que la carte
+    // de la Journee, sans la base locale), l'enseignant sorti y retourne d'ici.
     final SeanceEnseignant? ouverte = seance;
     final bool salleOuverte =
         ouverte != null &&
@@ -164,8 +157,7 @@ class CahierPage extends ConsumerWidget {
   }
 }
 
-/// Le retour porte par l'adresse du cahier (`?retour=`), s'il est permis
-/// (SALF-03).
+/// Le retour porte par l'adresse du cahier (`?retour=`), s'il est permis.
 String? retourDuCahier(GoRouter routeur) => cheminRetourValide(
   routeur.routeInformationProvider.value.uri.queryParameters['retour'],
 );
@@ -186,7 +178,7 @@ class _Cahier extends ConsumerStatefulWidget {
 
   final String seanceId;
 
-  /// D10 : retourner dans la salle, tant qu'elle est ouverte ; `null` sinon.
+  /// Retourner dans la salle, tant qu'elle est ouverte ; `null` sinon.
   final VoidCallback? retourSalle;
   final VueCahier vue;
 
@@ -209,9 +201,9 @@ class _CahierState extends ConsumerState<_Cahier> {
   final FocusNode _focusReprise = FocusNode();
   final GlobalKey _cleReprise = GlobalKey();
 
-  /// La reprise choisie au selecteur (FORM-L9). [_reprise] garde la phrase
-  /// envoyee : elle est ecrite depuis ce choix, ou tapee quand la liste des
-  /// sourates est illisible.
+  /// La reprise choisie au selecteur. [_reprise] garde la phrase envoyee : elle
+  /// est ecrite depuis ce choix, ou tapee quand la liste des sourates est
+  /// illisible.
   PositionReprise? _position;
 
   bool _envoiEnCours = false;
@@ -220,8 +212,8 @@ class _CahierState extends ConsumerState<_Cahier> {
   bool _repriseProposee = false;
   bool _enCorrection = false;
 
-  /// CAHIER-C3 : vrai quand l'enseignant corrige la page proposee par la
-  /// salle (il choisit alors sourate et verset, comme avant).
+  /// Vrai quand l'enseignant corrige la page proposee par la salle (il choisit
+  /// alors sourate et verset, comme avant).
   bool _corrigerPage = false;
   DateTime? _corrigeLe;
   SortCahier? _sort;
@@ -258,7 +250,7 @@ class _CahierState extends ConsumerState<_Cahier> {
   }
 
   /// Preremplit la reprise une seule fois, quand le brouillon arrive : c'est
-  /// une proposition que l'enseignant verifie (doc 04 §20.1).
+  /// une proposition que l'enseignant verifie.
   void _proposerReprise(VueCahier vue) {
     if (_repriseProposee) return;
     final BrouillonCahier? brouillon = vue.brouillon;
@@ -289,13 +281,13 @@ class _CahierState extends ConsumerState<_Cahier> {
     final SortCahier? sort =
         _sort ?? (widget.enFile && !_enCorrection ? SortCahier.enFile : null);
     _proposerReprise(vue);
-    // CAHIER-C3 : les etapes des eleves se lisent des l'ouverture du cahier,
-    // pour que la feuille d'un eleve propose aussitot ses objectifs.
+    // Les etapes des eleves se lisent des l'ouverture du cahier, pour que la
+    // feuille d'un eleve propose aussitot ses objectifs.
     if (vue.brouillon?.groupeId case final String groupeId) {
       ref.watch(etapesElevesClasseProvider(groupeId));
       // SOURATES : de meme pour les sourates des bases de chaque eleve.
       ref.watch(souratesClasseProvider(groupeId));
-      // CORRIGER-SOURATE : et celles que la personne connectee peut retirer.
+      // Et celles que la personne connectee peut retirer.
       ref.watch(souratesRetirablesProvider(groupeId));
     }
     final String? classe = widget.classe;
@@ -355,8 +347,8 @@ class _CahierState extends ConsumerState<_Cahier> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // LIB-CAHIER-1 : ce qu'est le cahier de transmission, et qu'il est
-          // obligatoire, avant tout le reste.
+          // Ce qu'est le cahier de transmission, et qu'il est obligatoire,
+          // avant tout le reste.
           if (!lectureSeule) ...<Widget>[const _IntroCahier(), Ecart.vLg],
           if (_echecEnvoi) ...<Widget>[
             LocalFeedback(
@@ -375,8 +367,8 @@ class _CahierState extends ConsumerState<_Cahier> {
                 libelleAction: t.commun.reessayer,
                 onAction: _relire,
               ),
-              // F03 : « Reessayer » est LA action pleine de l'ecran ; deposer
-              // sans le constat est la sortie de secours, au second rang.
+              // « Reessayer » est LA action pleine de l'ecran ; deposer sans le
+              // constat est la sortie de secours, au second rang.
               validation: _validation(vue, large: false, secondaire: true),
             ),
             EtatCahier.vide => _SansConstat(
@@ -394,8 +386,8 @@ class _CahierState extends ConsumerState<_Cahier> {
               vue: vue,
               decisions: _decisions,
               projections: _projections(vue),
-              // HORS-SALLE-2 : les sorties de l'application de chaque eleve,
-              // lues (rien a saisir) ; vide sans accord ni journal allume.
+              // Les sorties de l'application de chaque eleve, lues (rien a
+              // saisir) ; vide sans accord ni journal allume.
               sorties: ResumeSorties.parEleve(
                 ref.watch(sortiesSeanceProvider(widget.seanceId)).value ??
                     const <SortieApp>[],
@@ -413,11 +405,11 @@ class _CahierState extends ConsumerState<_Cahier> {
     );
   }
 
-  /// La fin du cahier : la reprise obligatoire, la phrase d'integrite, puis
-  /// le seul bouton dominant, 16 sous ce qu'il confirme (contrat B).
-  /// CAHIER-C3 : la derniere page du Mushaf presentee dans la salle pour la
-  /// Classe de la seance (CAHIER-C1), proposee comme reprise ; `null` si
-  /// rien n'a ete presente, ou si l'enseignant la corrige.
+  /// La fin du cahier : la reprise obligatoire, la phrase d'integrite, puis le
+  /// seul bouton dominant, 16 sous ce qu'il confirme (contrat B). La derniere
+  /// page du Mushaf presentee dans la salle pour la Classe de la seance,
+  /// proposee comme reprise ; `null` si rien n'a ete presente, ou si
+  /// l'enseignant la corrige.
   int? get _pageProposee => _corrigerPage
       ? null
       : ref.watch(
@@ -428,9 +420,8 @@ class _CahierState extends ConsumerState<_Cahier> {
           )),
         );
 
-  /// SALLE-1D (F03) : la premiere chose a faire. Les eleves a regarder
-  /// d'abord (ils demandent un regard), puis la reprise si elle manque, puis
-  /// le seul bouton plein.
+  /// La premiere chose a faire. Les eleves a regarder d'abord (ils demandent un
+  /// regard), puis la reprise si elle manque, puis le seul bouton plein.
   String _consigne(VueCahier vue) {
     final int exceptions = vue.exceptions.length;
     if (exceptions == 1) return t.enseignant.cahier.premierException;
@@ -460,20 +451,18 @@ class _CahierState extends ConsumerState<_Cahier> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Le titre nomme le champ : pas de label flottant qui le repete
-        // (K-42 §1). Le champ garde ce nom au lecteur d'ecran par sa
-        // semantique, et le titre n'est donc pas relu (W-243).
+        // Le titre nomme le champ : pas de label flottant qui le repete. Le
+        // champ garde ce nom au lecteur d'ecran par sa semantique, et le titre
+        // n'est donc pas relu (W-243).
         ExcludeSemantics(
           child: Text(t.enseignant.cahier.reprise, style: textes.titleSmall),
         ),
         Ecart.vSm,
         KeyedSubtree(
           key: _cleReprise,
-          // CAHIER-C3 : la page presentee dans la salle est proposee ;
-          // l'enseignant la confirme en validant, ou la corrige.
-          // K-57, FORM-L9 : la correction se choisit (sourate puis verset).
-          // Le clavier ne revient que si la liste des sourates est
-          // illisible, et l'ecran le dit.
+          // La page presentee dans la salle est proposee ; l'enseignant la
+          // confirme en validant, ou la corrige. Le clavier ne revient que si
+          // la liste des sourates est illisible, et l'ecran le dit.
           child: page != null
               ? Column(
                   key: const ValueKey<String>('cahier-c3-page-proposee'),
@@ -533,8 +522,8 @@ class _CahierState extends ConsumerState<_Cahier> {
             child: ActionPrincipale(
               key: const ValueKey<String>('cahier-valider'),
               libelle: libelle,
-              // SALLE-1E (33) : le bouton principal est franc (aplat), il
-              // ne se lit pas comme desactive.
+              // Le bouton principal est franc (aplat), il ne se lit pas comme
+              // desactive.
               affirmee: !secondaire,
               niveau: secondaire
                   ? NiveauAction.secondaire
@@ -558,7 +547,6 @@ class _CahierState extends ConsumerState<_Cahier> {
   static bool _illisible(AsyncValue<List<SourateVM>> sourates) =>
       sourates.hasError && !sourates.hasValue;
 
-  /// Le repli au clavier, tel qu'avant FORM-L9, avec sa raison.
   Widget _repriseTapee(TextTheme textes) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
@@ -568,8 +556,8 @@ class _CahierState extends ConsumerState<_Cahier> {
         style: textes.bodySmall,
       ),
       Ecart.vSm,
-      // Zone de saisie partagee (SUPERPOS-1, reunie par JONCTION-LIGNES-1) :
-      // a 320 de large et texte x2, la position passe a la ligne (FORM-L9).
+      // Zone de saisie partagee : a 320 de large et texte x2, la position passe
+      // a la ligne.
       ZoneSaisie(
         cleChamp: ChampReprise.champKey,
         controleur: _reprise,
@@ -591,9 +579,9 @@ class _CahierState extends ConsumerState<_Cahier> {
     ],
   );
 
-  /// F04 : apres l'envoi, la page de reprise confirmee est retenue au serveur
-  /// pour la Classe (jamais une page supposee : seulement celle que le cahier
-  /// vient de porter), puis les lectures de la page de la classe sont relues.
+  /// Apres l'envoi, la page de reprise confirmee est retenue au serveur pour la
+  /// Classe (jamais une page supposee : seulement celle que le cahier vient de
+  /// porter), puis les lectures de la page de la classe sont relues.
   Future<void> _publierTransmission(int? page, String? groupeId) async {
     if (page != null) {
       try {
@@ -602,8 +590,8 @@ class _CahierState extends ConsumerState<_Cahier> {
             .enregistrer(sessionId: widget.seanceId, page: page);
       } on Object {
         // Le cahier est parti ; la page se relit telle que le serveur l'a.
-        // LG-29 : l'enseignant le sait, sinon le cours suivant repart de
-        // l'ancienne page sans que personne ne l'ait vu.
+        // L'enseignant le sait, sinon le cours suivant repart de l'ancienne
+        // page sans que personne ne l'ait vu.
         if (mounted) {
           ref
               .read(avisEphemereProvider.notifier)
@@ -618,8 +606,8 @@ class _CahierState extends ConsumerState<_Cahier> {
     if (groupeId != null) ref.invalidate(pageRepriseClasseProvider(groupeId));
   }
 
-  /// SALF-03 : le cahier ouvert depuis la salle revient la ou la salle avait
-  /// ete ouverte (`?retour=`), sinon a la Journee.
+  /// Le cahier ouvert depuis la salle revient la ou la salle avait ete ouverte
+  /// (`?retour=`), sinon a la Journee.
   String _origine() =>
       retourDuCahier(GoRouter.of(context)) ?? Routes.enseignantJournee;
 
@@ -661,8 +649,8 @@ class _CahierState extends ConsumerState<_Cahier> {
         participant: participant,
         brouillon: brouillon,
         decision: _decisions[eleveId] ?? DecisionEleve.preremplie(participant),
-        // CAHIER-C3 : les objectifs de l'etape publiee de l'eleve, lus au
-        // serveur ; vide quand aucune etape n'est publiee.
+        // Les objectifs de l'etape publiee de l'eleve, lus au serveur ; vide
+        // quand aucune etape n'est publiee.
         objectifsEtape: switch (brouillon.groupeId) {
           final String groupeId =>
             ref
@@ -680,7 +668,7 @@ class _CahierState extends ConsumerState<_Cahier> {
                 const <SourateBases>[],
           null => const <SourateBases>[],
         },
-        // CORRIGER-SOURATE : le serveur dit ce qui se retire, et par qui.
+        // Le serveur dit ce qui se retire, et par qui.
         retirables: switch (brouillon.groupeId) {
           final String groupeId =>
             ref.read(souratesRetirablesProvider(groupeId)).value?[eleveId] ??
@@ -763,9 +751,9 @@ class _CahierState extends ConsumerState<_Cahier> {
         ..invalidate(cahiersEnRetardProvider)
         ..invalidate(cahiersEnFileProvider);
       if (sort == SortCahier.envoye) {
-        // F04 : le cahier est parti ; la page de la classe le montre (la
-        // seance n'attend plus son cahier) et dit la page de reprise que
-        // l'enseignant vient de confirmer.
+        // Le cahier est parti ; la page de la classe le montre (la seance
+        // n'attend plus son cahier) et dit la page de reprise que l'enseignant
+        // vient de confirmer.
         unawaited(_publierTransmission(page, vue.brouillon?.groupeId));
       }
       final bool correction = _enCorrection;
@@ -823,12 +811,11 @@ class _Constat extends StatelessWidget {
   final Map<String, DecisionEleve> decisions;
   final Map<String, ProjectionEleve> projections;
 
-  /// HORS-SALLE-2 : le resume des sorties de l'application, par eleve.
+  /// Le resume des sorties de l'application, par eleve.
   final Map<String, ResumeSorties> sorties;
   final bool lectureSeule;
 
-  /// SALLE-1D (F03) : ce qu'il faut faire EN PREMIER, ou `null` en lecture
-  /// seule (rien a faire).
+  /// Ce qu'il faut faire EN PREMIER, ou `null` en lecture seule (rien a faire).
   final String? consigne;
   final Future<void> Function(ParticipantBrouillon participant) onAjuster;
   final VoidCallback onCorriger;
@@ -902,8 +889,8 @@ class _Constat extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  // Meme ordre de lecture que sur mobile (K-42 §6, E2) :
-                  // « A regarder » juste apres le resume.
+                  // Meme ordre de lecture que sur mobile : « A regarder » juste
+                  // apres le resume.
                   resume,
                   if (aRegarder != null) ...<Widget>[ecart, aRegarder],
                 ],
@@ -939,7 +926,7 @@ class _Constat extends StatelessWidget {
     final NiveauPerformance? niveau = d?.performance;
     final String? legende = d != null && !d.confirme
         ? t.enseignant.cahier.exceptionConsignee
-        // K-45 : ce qui est consigne se relit avant de valider (EN-7).
+        // K-45 : ce qui est consigne se relit avant de valider.
         : d?.pointPhonetique != null
         ? t.enseignant.cahier.pointPhonetiqueNote
         : d?.suite == SuiteEleve.renforcer
@@ -951,8 +938,8 @@ class _Constat extends StatelessWidget {
         : devoir != null
         ? '${t.enseignant.cahier.travailMaison(deEleve: deDevant(p.membre.libelle))} : $devoir'
         : p.unite?.nomHumain;
-    // HORS-SALLE-2 (directeur, 12/11/2026 au soir) : « 3 sorties, 4 min »,
-    // une ligne lue, jamais une corvee ; seulement quand le journal en a.
+    // « 3 sorties, 4 min », une ligne lue, jamais une corvee ; seulement quand
+    // le journal en a.
     final ResumeSorties? sortiesEleve = sorties[p.membre.studentId];
     final String? resumeSorties = sortiesEleve == null
         ? null
@@ -962,7 +949,6 @@ class _Constat extends StatelessWidget {
     return LigneRubrique(
       // La photo s'affiche chez l'enseignant (E5, K-44) ; les initiales en
       // repli seulement, sans cle d'avatar.
-      // PHOTOS-2b : par le fournisseur unique (`personneId`).
       meneur: PhotoEleve(
         prenom: p.membre.libelle,
         personneId: p.membre.studentId,
@@ -989,7 +975,7 @@ class _Constat extends StatelessWidget {
   }
 }
 
-/// Le ton d'une presence dans le cahier (EN-7b, K-45 point 6).
+/// Le ton d'une presence dans le cahier.
 ///
 /// Apres la seance, rien n'a « echoue » : une absence demande un regard, pas
 /// une sanction. Le cahier lit donc le role « a surveiller » (ambre) la ou la
@@ -1013,7 +999,7 @@ class _Resume extends StatelessWidget {
   final BrouillonCahier brouillon;
   final VueCahier vue;
 
-  /// SALLE-1D (F03) : la premiere chose a faire, dite en une phrase.
+  /// La premiere chose a faire, dite en une phrase.
   final String? consigne;
 
   @override
@@ -1028,9 +1014,8 @@ class _Resume extends StatelessWidget {
         if (consigne case final String premiere) ...<Widget>[
           Row(
             children: <Widget>[
-              // SALLE-1E (33) : « Tout est pret » n'est pas une alerte : une
-              // coche verte ; le point d'attention reste pour ce qui demande
-              // un regard.
+              // « Tout est pret » n'est pas une alerte : une coche verte ; le
+              // point d'attention reste pour ce qui demande un regard.
               if (premiere == t.enseignant.cahier.premierValider)
                 ExcludeSemantics(
                   child: Icon(
@@ -1046,8 +1031,8 @@ class _Resume extends StatelessWidget {
                   libelle: t.enseignant.classes.rappelCahier,
                 ),
               Ecart.hSm,
-              // F03 : « A valider » ne disait pas quoi faire ; la phrase dit
-              // la premiere chose a faire, puis le seul bouton plein valide.
+              // « A valider » ne disait pas quoi faire ; la phrase dit la
+              // premiere chose a faire, puis le seul bouton plein valide.
               Flexible(
                 child: Text(
                   premiere,
@@ -1061,8 +1046,6 @@ class _Resume extends StatelessWidget {
           ),
           Ecart.vSm,
         ],
-        // Doc 04 §20.3 et §33 n. 7 : la seance est dite une fois, dans
-        // l'en-tete (K-42 §5), sous le nom de la Classe.
         // La duree du cahier est celle que la base a calculee, et une seule.
         Text(
           LibellesGroupe.valeurSeule(
@@ -1247,13 +1230,14 @@ class _Actions extends StatelessWidget {
 /// La feuille de reglage d'un eleve.
 ///
 /// **La correction de presence n'est pas redessinee** : c'est
-/// `PresenceCorrectionPanneau`, deja teste, avec ses quatre etats de mutation et
-/// sa regle de motif obligatoire, que son propre commentaire destinait « a la
-/// salle enseignant ou a l'espace administration ». Le cahier le branche ici.
+/// `PresenceCorrectionPanneau`, deja teste, avec ses quatre etats de mutation
+/// et sa regle de motif obligatoire, que son propre commentaire destinait « a
+/// la salle enseignant ou a l'espace administration ». Le cahier le branche
+/// ici.
 ///
-/// Publique pour les tests seulement (EN-7c-SUGG-T) : aucune source de devoir
-/// suggere n'existe encore, le cas « suggestion » ne s'atteint donc pas depuis
-/// la coquille ; il se teste en montant la feuille avec une decision suggeree.
+/// Publique pour les tests seulement : aucune source de devoir suggere n'existe
+/// encore, le cas « suggestion » ne s'atteint donc pas depuis la coquille ; il
+/// se teste en montant la feuille avec une decision suggeree.
 @visibleForTesting
 class FeuilleAjusterCahier extends StatefulWidget {
   /// Cree la feuille d'un eleve.
@@ -1268,17 +1252,16 @@ class FeuilleAjusterCahier extends StatefulWidget {
     super.key,
   });
 
-  /// CAHIER-C3 : les objectifs de l'etape de l'eleve, a toucher pour un
-  /// point a renforcer.
+  /// Les objectifs de l'etape de l'eleve, a toucher pour un point a renforcer.
   final List<String> objectifsEtape;
 
   /// SOURATES (option A) : les 17 sourates des bases de l'eleve, dans
   /// l'ordre d'etude, lues au serveur ; vide sans lecture.
   final List<SourateBases> sourates;
 
-  /// CORRIGER-SOURATE : les sourates validees de l'eleve que le serveur dit
-  /// retirables par la personne connectee, par numero, avec leur limite
-  /// (`null` : sans limite). Vide : aucun geste « Retirer ».
+  /// Les sourates validees de l'eleve que le serveur dit retirables par la
+  /// personne connectee, par numero, avec leur limite (`null` : sans limite).
+  /// Vide : aucun geste « Retirer ».
   final Map<int, DateTime?> retirables;
 
   /// Le retrait au serveur ; sans lui, aucun geste « Retirer ».
@@ -1314,8 +1297,8 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
   late bool _pretBilan = widget.decision.pretBilan;
   late Set<int> _sourates = widget.decision.souratesValidees;
 
-  /// CORRIGER-SOURATE : les sourates telles que la feuille les montre ; une
-  /// sourate retiree ici redevient a valider sans attendre une relecture.
+  /// Les sourates telles que la feuille les montre ; une sourate retiree ici
+  /// redevient a valider sans attendre une relecture.
   late List<SourateBases> _vues = widget.sourates;
   late Map<int, DateTime?> _retirables = widget.retirables;
 
@@ -1326,9 +1309,8 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
   late final String _devoirInitial =
       widget.decision.travailMaison?.trim() ?? '';
 
-  /// Vrai quand le devoir arrive d'une vraie suggestion du systeme, a
-  /// ajuster (K-57). Un devoir deja saisi par l'enseignant n'en est pas une
-  /// (EN-7c-SUGG-T).
+  /// Vrai quand le devoir arrive d'une vraie suggestion du systeme, a ajuster
+  /// (K-57). Un devoir deja saisi par l'enseignant n'en est pas une.
   late final bool _suggestionDevoir =
       widget.decision.devoirSuggere && _devoirInitial.isNotEmpty;
 
@@ -1387,8 +1369,8 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
             style: textes.bodyMedium,
           ),
         ],
-        // CAHIER-C3 : seulement les exceptions, par objectif de l'etape ;
-        // le reste vaut « comme prevu ».
+        // Seulement les exceptions, par objectif de l'etape ; le reste vaut «
+        // comme prevu ».
         if (widget.objectifsEtape.isNotEmpty) ...<Widget>[
           Ecart.vLg,
           Text(t.cahierC3.renforcerTitre, style: textes.titleSmall),
@@ -1428,14 +1410,12 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
                 setState(() => _pretBilan = r.valeurs.contains('pret')),
           ),
         ],
-        // SOURATES (directeur, 11/11/2026, option A) : l'enseignant coche la
-        // sourate recitee de memoire, sans erreur de mot. Seules les
-        // sourates pas encore validees se proposent ; une validation n'est
-        // jamais perdue.
+        // SOURATES : l'enseignant coche la sourate recitee de memoire, sans
+        // erreur de mot. Seules les sourates pas encore validees se proposent ;
+        // une validation n'est jamais perdue.
         if (_vues.isNotEmpty) ..._souratesAProposer(textes, discret),
-        // Performance et faiblesses (K-45 point 3, N1 du directeur 27/09) :
-        // preremplies depuis la seance precedente, l'enseignant les confirme
-        // ou les change d'un geste.
+        // Performance et faiblesses : preremplies depuis la seance precedente,
+        // l'enseignant les confirme ou les change d'un geste.
         EmplacementEvaluation(
           key: const ValueKey<String>('cahier-emplacement-performance'),
           titre: t.enseignant.cahier.performance,
@@ -1481,9 +1461,6 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
           ),
         ),
         Ecart.vSection,
-        // Doc 04 §20.4 : « Continuer » par defaut, « Renforcer », et
-        // « Suspendre le nouveau » seulement si la logique academique le
-        // permet.
         Text(
           t.enseignant.cahier.suite(eleve: participant.membre.libelle),
           style: textes.titleSmall,
@@ -1531,9 +1508,8 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
             ),
           ),
           // Des capacites, jamais un role : un `if (role == admin)` dans un
-          // ecran est un defaut (lib/CLAUDE.md). L'enseignant de la seance peut
-          // signaler les deux exceptions que le contrat autorise, et rien de
-          // plus.
+          // ecran est un defaut. L'enseignant de la seance peut signaler les
+          // deux exceptions que le contrat autorise, et rien de plus.
           capacites: const PresenceCorrectionCapacites(
             peutCorriger: true,
             // « Excuser l'absence » retire : l'enseignant ne juge pas une
@@ -1566,8 +1542,7 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
         // La marge autorisee d'un objectif personnel n'existe pas encore comme
         // regle : `CleRegle` ne porte que quatre cles, toutes en minutes ou en
         // nombre d'eleves. L'ecran ne borne donc rien avec une constante
-        // inventee ; il dit ce qui encadre l'objectif
-        // (`CONTRACT_REQUEST_C.md`).
+        // inventee ; il dit ce qui encadre l'objectif.
         Text(
           t.enseignant.cahier.objectifDetail(
             queEleve: queDevant(participant.membre.libelle),
@@ -1575,13 +1550,10 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
           style: discret,
         ),
         Ecart.vMd,
-        // EN-7c-200 : le titre nomme le champ, sans label flottant qui le
-        // repete (K-42 §1) ; a 200 % de texte et 320 de large, ce label se
-        // coupait en « Objectif de No… ». Le lecteur d'ecran garde le nom
-        // par la semantique du champ.
-        // Le champ grandit avec son texte : a 200 % et 320 de large, deux
-        // lignes fixes cachaient la fin du devoir (EN-7c-200). Zone de
-        // saisie partagee (SUPERPOS-1) ; le titre au-dessus la nomme deja.
+        // Le lecteur d'ecran garde le nom par la semantique du champ. Le champ
+        // grandit avec son texte : a 200 % et 320 de large, deux lignes fixes
+        // cachaient la fin du devoir. Zone de saisie partagee ; le titre
+        // au-dessus la nomme deja.
         ZoneSaisie(
           cleChamp: const ValueKey<String>('cahier-objectif'),
           controleur: _objectif,
@@ -1600,10 +1572,9 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
             style: textes.titleSmall,
           ),
         ),
-        // « Ajustez la suggestion » seulement quand une vraie suggestion
-        // existe (EN-7c, EN-7c-SUGG-T) : sur un champ vide, la phrase ne
-        // decrirait rien, et le texte que l'enseignant a lui-meme saisi n'est
-        // pas une suggestion.
+        // « Ajustez la suggestion » seulement quand une vraie suggestion existe
+        // : sur un champ vide, la phrase ne decrirait rien, et le texte que
+        // l'enseignant a lui-meme saisi n'est pas une suggestion.
         if (_suggestionDevoir) ...<Widget>[
           Ecart.vXs,
           Text(
@@ -1668,7 +1639,7 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
     });
   }
 
-  /// Retient la suite choisie ; sans choix, « Continuer » (doc 04 §20.4).
+  /// Retient la suite choisie ; sans choix, « Continuer ».
   void _choisirSuite(ReponseChoix reponse) {
     final String? valeur = reponse.valeurs.isEmpty
         ? null
@@ -1726,8 +1697,8 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
     );
   }
 
-  /// CORRIGER-SOURATE : demande confirmation, retire [s] au serveur, puis la
-  /// montre a valider de nouveau. Rien ne change avant la reponse.
+  /// Demande confirmation, retire [s] au serveur, puis la montre a valider de
+  /// nouveau. Rien ne change avant la reponse.
   Future<void> _retirer(
     SourateBases s,
     Future<void> Function(int, String?) onRetirer,
@@ -1798,8 +1769,8 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
           style: discret,
         ),
       ],
-      // CORRIGER-SOURATE : une sourate validee par erreur se retire, si le
-      // serveur le permet a la personne connectee (capacite par ligne).
+      // Une sourate validee par erreur se retire, si le serveur le permet a la
+      // personne connectee (capacite par ligne).
       if (onRetirer != null && aRetirer.isNotEmpty) ...<Widget>[
         Ecart.vSm,
         Text(t.cahierSourates.retirerTitre, style: textes.labelLarge),
@@ -1944,7 +1915,7 @@ PresenceCorrectionLibelles libellesCorrectionCahier() =>
       motifManquant: t.formulaire.motif.manque,
     );
 
-/// Ce que l'ecran dit une fois le cahier parti (doc 04 §20.7 et §20.8).
+/// Ce que l'ecran dit une fois le cahier parti.
 ///
 /// « Cahier enregistre » seulement sur la confirmation du serveur ; en file
 /// locale, « En attente d'envoi ». Aucune minuterie : rien ne se ferme seul.
@@ -1968,7 +1939,7 @@ class _ApresDepot extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         // Au bord de debut, comme le reste de la page, et non centre au-dessus
-        // d'actions tenues au bord de fin (K-42 §2 et §7).
+        // d'actions tenues au bord de fin.
         switch (sort) {
           SortCahier.envoye => _EtatDepot(
             titre: t.enseignant.cahier.depose,
@@ -2056,7 +2027,7 @@ class _Borne extends StatelessWidget {
 
 /// « Seance du {jour} {numero} {mois} a {heure} » (libelle de « A terminer »).
 ///
-/// Jour et heure a l'heure du profil ([chezMoi], HEURES-PROFIL H1).
+/// Jour et heure a l'heure du profil.
 String _seanceDu(DateTime instant) {
   final DateTime debut = chezMoi(instant);
   return t.enseignant.journee.cahierDetail(
@@ -2067,9 +2038,8 @@ String _seanceDu(DateTime instant) {
   );
 }
 
-/// LIB-CAHIER-1 : la pastille « Obligatoire » (composant partage
-/// [StatusPill]), le sous-titre et ce que le cahier de transmission sert a
-/// faire, en une phrase.
+/// La pastille « Obligatoire » (composant partage [StatusPill]), le sous-titre
+/// et ce que le cahier de transmission sert a faire, en une phrase.
 class _IntroCahier extends StatelessWidget {
   const _IntroCahier();
 
@@ -2110,8 +2080,8 @@ class _IntroCahier extends StatelessWidget {
   }
 }
 
-/// SALLE-1E (21) : la seance est finie, un seul mot par etat : « Present »,
-/// « Absent », « Parti » ; les autres etats gardent leur mot.
+/// La seance est finie, un seul mot par etat : « Present », « Absent », « Parti
+/// » ; les autres etats gardent leur mot.
 String _motApresSeance(EtatPresence etat) => switch (etat) {
   EtatPresence.presente ||
   EtatPresence.reconnectee => t.salle.seance.statutFin.present,

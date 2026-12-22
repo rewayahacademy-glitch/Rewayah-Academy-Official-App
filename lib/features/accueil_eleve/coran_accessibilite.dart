@@ -74,7 +74,7 @@ class CoranAccessibilite extends ConsumerStatefulWidget {
   ConsumerState<CoranAccessibilite> createState() => _CoranAccessibiliteEtat();
 }
 
-/// L'etat de la lecture de la position de reprise (revue MA-7, MA-11).
+/// L'etat de la lecture de la position de reprise.
 enum EtatRepriseCoran {
   /// Lecture en cours : l'action principale attend (pas d'ouverture a la
   /// mauvaise page).
@@ -107,8 +107,7 @@ class _CoranAccessibiliteEtat extends ConsumerState<CoranAccessibilite>
   void relireAuTirage() => unawaited(_lireReprise());
 
   /// La reprise vient du port existant : aucune position inventee. Un echec
-  /// n'est plus avale en silence (revue MA-7) : il est dit, avec ce qu'il
-  /// reste a faire.
+  /// n'est plus avale en silence : il est dit, avec ce qu'il reste a faire.
   Future<void> _lireReprise() async {
     final PositionLecture? position;
     try {
@@ -218,11 +217,10 @@ class _CoranAccessibiliteEtat extends ConsumerState<CoranAccessibilite>
     final PositionLecture? reprise = _reprise;
     final bool recherche = _etatReprise == EtatRepriseCoran.recherche;
 
-    // MA-DEC-1 (decision A8 = a du 27/09) : les libelles existants sont
-    // reutilises, rien n'est ajoute. « Reprendre ta lecture » et « Tu en
-    // etais page {page} » sont ceux du Coran standard (`MushafPage`) ;
-    // « Lire le Coran » est le nom de la meme action a l'Accueil (MA9) ;
-    // « Chargement » et « Retour » sont communs.
+    // Les libelles existants sont reutilises, rien n'est ajoute. « Reprendre ta
+    // lecture » et « Tu en etais page {page} » sont ceux du Coran standard
+    // (`MushafPage`) ; « Lire le Coran » est le nom de la meme action a
+    // l'Accueil (MA9) ; « Chargement » et « Retour » sont communs.
     return PageShell(
       key: const ValueKey<String>('coran-ma-entree'),
       titre: t.eleve.coran.titre,
@@ -258,9 +256,9 @@ class _CoranAccessibiliteEtat extends ConsumerState<CoranAccessibilite>
             ),
             const SizedBox(height: AppSpacing.md),
           ],
-          // Pas d'action avant l'arrivee de la reprise (revue MA-7), et jamais
-          // de bouton grise (K-54) : pendant la lecture, seule la ligne
-          // « Chargement » est montree, au plus le delai de reprise.
+          // Pas d'action avant l'arrivee de la reprise, et jamais de bouton
+          // grise (K-54) : pendant la lecture, seule la ligne « Chargement »
+          // est montree, au plus le delai de reprise.
           if (!recherche)
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -295,19 +293,17 @@ class _CoranAccessibiliteEtat extends ConsumerState<CoranAccessibilite>
 /// (`VuePageMushaf`, `VueVersetAgrandi`), reprises telles quelles, dans un
 /// enrobage propre au mode.
 ///
-/// MA-CMD-1 (directeur, 02/10/2026, capture a 200 % : « des fleches et sans
-/// texte, compacte en bas, qui s'affiche a la touche de l'ecran pour laisser
-/// le Coran et le support respirer ») : le Coran garde tout l'ecran. L'en-tete
-/// tient sur une ligne (retour en icone, sourate et page en petit) ; les
-/// commandes reprennent la disposition de `_Commandes` de `MushafPage`
-/// (page precedente, navigation, page suivante, et la taille du texte en
-/// verset agrandi), en icones seules posees par-dessus le bas du Mushaf dans
-/// [CommandesMasquables] : masquees apres quelques secondes, rappelees d'une
-/// touche ou au focus, toujours visibles avec lecteur d'ecran ou clavier.
-/// Chaque icone garde son nom pour le lecteur d'ecran et une infobulle.
+/// Le Coran garde tout l'ecran. L'en-tete tient sur une ligne (retour en icone,
+/// sourate et page en petit) ; les commandes reprennent la disposition de
+/// `_Commandes` de `MushafPage` (page precedente, navigation, page suivante, et
+/// la taille du texte en verset agrandi), en icones seules posees par-dessus le
+/// bas du Mushaf dans [CommandesMasquables] : masquees apres quelques secondes,
+/// rappelees d'une touche ou au focus, toujours visibles avec lecteur d'ecran
+/// ou clavier. Chaque icone garde son nom pour le lecteur d'ecran et une
+/// infobulle.
 ///
-/// Repris de `MushafPage` sans rien y changer : l'enregistrement differe de
-/// la position personnelle (seulement apres une navigation du lecteur) et
+/// Repris de `MushafPage` sans rien y changer : l'enregistrement differe de la
+/// position personnelle (seulement apres une navigation du lecteur) et
 /// l'attribution Tanzil, toujours visible au pied de l'ecran (jamais masquee
 /// avec les commandes : la licence demande qu'elle soit lisible).
 class LecteurCoranAccessibilite extends ConsumerStatefulWidget {
@@ -321,9 +317,9 @@ class LecteurCoranAccessibilite extends ConsumerStatefulWidget {
   /// Le retour a l'entree ; nul : pas de bouton de retour.
   final VoidCallback? onRetour;
 
-  /// Vrai pour l'eleve mineur (tutoiement) ; un adulte, ou un age inconnu,
-  /// est vouvoye (MA-TUTOIEMENT-1, decision A4 = a). Les phrases des etats
-  /// sans texte des vues de rendu suivent, par [TextesLecteurCoran].
+  /// Vrai pour l'eleve mineur (tutoiement) ; un adulte, ou un age inconnu, est
+  /// vouvoye. Les phrases des etats sans texte des vues de rendu suivent, par
+  /// [TextesLecteurCoran].
   final bool tutoiement;
 
   /// La cle de l'en-tete (tests, captures).
@@ -332,8 +328,7 @@ class LecteurCoranAccessibilite extends ConsumerStatefulWidget {
   /// La cle de l'attribution (tests, captures).
   static const Key attributionKey = ValueKey<String>('coran-ma-attribution');
 
-  /// La place reservee de la fleche « page precedente » a la premiere page
-  /// (NAV-FLECHES-1 : la fleche disparait, sa place reste).
+  /// La place reservee de la fleche « page precedente » a la premiere page.
   static const Key placePrecedenteKey = ValueKey<String>(
     'coran-ma-place-precedente',
   );
@@ -409,19 +404,18 @@ class _LecteurCoranAccessibiliteEtat
     final int? precedente = vue?.pagePrecedente;
     final int? suivante = vue?.pageSuivante;
     final bool agrandi = etat.mode == ModeRenduCoran.versetAgrandi;
-    // DUREE-INSECABLE-4 : « 150 % » insecable ; la valeur suit le nom de la
-    // commande (« Agrandir, 150 % »), donc sans ancre de sens.
+    // « 150 % » insecable ; la valeur suit le nom de la commande (« Agrandir,
+    // 150 % »), donc sans ancre de sens.
     final String taille = LibellesGroupe.insecable(
       t.tc.coran.zoom.valeur(pourcent: (etat.zoomLocal * 100).round()),
     );
 
     // La disposition de `_Commandes` (MushafPage), en icones seules : les
-    // fleches aux deux bouts, la navigation au milieu, la taille du texte
-    // entre les deux en verset agrandi. Ecarts serres : les cinq disques de
-    // la cible du mode guide (72) tiennent sur une seule rangee a 390.
-    // NAV-FLECHES-1 (K-54, K-56) : a la premiere ou a la derniere page, la
-    // fleche DISPARAIT (jamais grisee) et sa place reste reservee, pour que
-    // les autres commandes ne bougent pas.
+    // fleches aux deux bouts, la navigation au milieu, la taille du texte entre
+    // les deux en verset agrandi. Ecarts serres : les cinq disques de la cible
+    // du mode guide (72) tiennent sur une seule rangee a 390. A la premiere ou
+    // a la derniere page, la fleche DISPARAIT (jamais grisee) et sa place reste
+    // reservee, pour que les autres commandes ne bougent pas.
     final double cible = AppMetriques.of(context).cibleTactile;
     final Widget commandes = Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
@@ -511,8 +505,8 @@ class _LecteurCoranAccessibiliteEtat
         ),
         Expanded(
           child: CommandesMasquables(
-            // MA-TUTOIEMENT-1 : les vues de rendu, inchangees, recoivent les
-            // phrases de leurs etats sans texte au registre de l'eleve.
+            // Les vues de rendu, inchangees, recoivent les phrases de leurs
+            // etats sans texte au registre de l'eleve.
             contenu: TextesLecteurCoran(
               vouvoiement: !widget.tutoiement,
               // Le lecteur de l'eleve : « dites-le a votre enseignant ».
@@ -526,17 +520,15 @@ class _LecteurCoranAccessibiliteEtat
               },
             ),
             commandes: commandes,
-            // Finition MA-CMD-1 : la barre du bas s'efface avec les
-            // commandes et revient a la meme touche.
             effacerBarreBasse: true,
-            // MA-CORAN-X2-1 : une page sans texte (non chargee, vide) ne passe
-            // plus sous les commandes : son titre, sa phrase et « Reessayer »
-            // restent lisibles a texte x2. Une page lue garde tout l'ecran,
-            // exactement comme avant (le rendu du Coran ne change pas).
+            // Une page sans texte (non chargee, vide) ne passe plus sous les
+            // commandes : son titre, sa phrase et « Reessayer » restent
+            // lisibles a texte x2. Une page lue garde tout l'ecran, exactement
+            // comme avant (le rendu du Coran ne change pas).
             margeLecture: vue != null && !vue.aDuTexte,
-            // SUPERPOS-1 : avec lecteur d'ecran ou clavier, les commandes ne
-            // se ferment jamais ; elles passent alors sous le Mushaf au lieu
-            // d'en recouvrir le bas.
+            // Avec lecteur d'ecran ou clavier, les commandes ne se ferment
+            // jamais ; elles passent alors sous le Mushaf au lieu d'en
+            // recouvrir le bas.
             placeReservee: true,
           ),
         ),
@@ -561,14 +553,12 @@ class _LecteurCoranAccessibiliteEtat
   }
 }
 
-/// L'attribution Tanzil du lecteur, **toujours affichee en entier** (la
-/// licence demande que la source soit clairement indiquee) mais tenue sur
-/// [lignesMax] lignes au plus : quand le texte agrandi par l'utilisateur la
-/// ferait deborder, son echelle descend, par pas, jusqu'a la taille de base
-/// au minimum (jamais en dessous). Si meme la taille de base ne tient pas,
-/// le texte passe a la ligne autant qu'il le faut : il n'est jamais coupe
-/// ni masque. Finition MA-CMD-1 (02/10/2026) : a 200 %, quatre lignes
-/// prenaient au Coran une hauteur dont il a besoin.
+/// L'attribution Tanzil du lecteur, **toujours affichee en entier** (la licence
+/// demande que la source soit clairement indiquee) mais tenue sur [lignesMax]
+/// lignes au plus : quand le texte agrandi par l'utilisateur la ferait
+/// deborder, son echelle descend, par pas, jusqu'a la taille de base au minimum
+/// (jamais en dessous). Si meme la taille de base ne tient pas, le texte passe
+/// a la ligne autant qu'il le faut : il n'est jamais coupe ni masque.
 class AttributionCoranCompacte extends StatelessWidget {
   /// Cree l'attribution.
   const AttributionCoranCompacte({
@@ -621,9 +611,9 @@ class AttributionCoranCompacte extends StatelessWidget {
   }
 }
 
-/// L'en-tete minimal du lecteur, sur une ligne : le retour en icone seule
-/// (nom lu « Retour », infobulle) et le titre en petit, reduit si besoin
-/// pour tenir en entier sur cette ligne (MA-CORAN-TETE-1).
+/// L'en-tete minimal du lecteur, sur une ligne : le retour en icone seule (nom
+/// lu « Retour », infobulle) et le titre en petit, reduit si besoin pour tenir
+/// en entier sur cette ligne.
 class EnteteLecteurCoranAccessibilite extends StatelessWidget {
   /// Cree l'en-tete.
   const EnteteLecteurCoranAccessibilite({
@@ -666,8 +656,7 @@ class EnteteLecteurCoranAccessibilite extends StatelessWidget {
             ),
             Ecart.hXs,
           ],
-          // MA-CORAN-TETE-1 (meme principe que MA-TITRE-1) : l'en-tete reste
-          // sur une ligne (MA-CMD-1) a texte x2 ; jamais de points de
+          // L'en-tete reste sur une ligne a texte x2 ; jamais de points de
           // suspension, le titre se reduit juste assez pour tenir en entier.
           Expanded(
             child: FittedBox(

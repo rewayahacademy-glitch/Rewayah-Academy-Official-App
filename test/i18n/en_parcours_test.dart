@@ -1,7 +1,6 @@
-// LANGUES-1 (13/11/2026), etape 2 : l'anglais du chemin des candidats et des
-// familles. Le fichier n'est qu'un sous-ensemble du francais ; ce qui n'est pas
-// traduit retombe sur le francais (`fallback_strategy: base_locale`), jamais
-// sur une cle brute.
+// Etape 2 : l'anglais du chemin des candidats et des familles. Le fichier n'est
+// qu'un sous-ensemble du francais ; ce qui n'est pas traduit retombe sur le
+// francais (`fallback_strategy: base_locale`), jamais sur une cle brute.
 
 import 'dart:convert';
 import 'dart:io';

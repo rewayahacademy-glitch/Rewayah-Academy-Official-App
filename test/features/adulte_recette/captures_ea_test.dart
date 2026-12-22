@@ -1,10 +1,8 @@
-// EA-1b : squelette des captures de la vague Eleves adultes, complete en
-// EA-12 (recette) pour chaque ecran et les 25 cas du doc section 18. Jamais
-// sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md). Modele :
-// `captures_en_test.dart`. Chaque ecran passe par la VRAIE route
-// /demo/adulte (routesDemoAdulte) sous un GoRouter, comme dans l'application :
-// le Foyer de « Ma famille » lit GoRouter.of(context) des sa construction.
-// Sortie a plat dans CAPTURE_DIR (le lancer avec CAPTURE_DIR=...\ea1b).
+// Jamais sans `CAPTURE_DIR`. Modele : `captures_en_test.dart`. Chaque ecran
+// passe par la VRAIE route /demo/adulte (routesDemoAdulte) sous un GoRouter,
+// comme dans l'application : le Foyer de « Ma famille » lit
+// GoRouter.of(context) des sa construction. Sortie a plat dans CAPTURE_DIR (le
+// lancer avec CAPTURE_DIR=...\ea1b).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -66,9 +64,8 @@ Future<void> _capturer(
 
 void main() {
   // -------------------------------------------------------------------
-  // Coquille de l'eleve adulte (EA-1b) : 3 destinations, plus Ma famille
-  // (coquille du tuteur sur le Foyer). Les variantes de Mon espace sont
-  // retirees avec lui (MON-ESPACE-ADULTE-SUPPR, 11/11/2026).
+  // Coquille de l'eleve adulte : 3 destinations, plus Ma famille (coquille du
+  // tuteur sur le Foyer). Les variantes de Mon espace sont retirees avec lui.
   // -------------------------------------------------------------------
   group('Capture EA-1b : coquille', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);

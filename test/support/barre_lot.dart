@@ -1,7 +1,6 @@
-// La barre du lot tient sur une rangee (pilote, 21/11/2026) : deux gestes en
-// boutons a l'ordinateur, le reste dans le menu « Autres actions » ; un seul
-// menu « Actions » au telephone. Les tests demandent ici l'operation d'un
-// geste, ou qu'elle soit.
+// La barre du lot tient sur une rangee : deux gestes en boutons a l'ordinateur,
+// le reste dans le menu « Autres actions » ; un seul menu « Actions » au
+// telephone. Les tests demandent ici l'operation d'un geste, ou qu'elle soit.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

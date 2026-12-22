@@ -1,6 +1,5 @@
-// CTRL-SON-1 : la salle du controleur sans « Son reçu » (decision C5 = a),
-// a 320 x2, 390 x3 et 1440 x1, clair et sombre. Jamais sans `CAPTURE_DIR`
-// (voir test/capture/LISEZ-MOI.md).
+// La salle du controleur sans « Son reçu » (decision C5 = a), a 320 x2, 390 x3
+// et 1440 x1, clair et sombre. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

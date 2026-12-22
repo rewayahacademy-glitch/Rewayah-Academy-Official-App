@@ -48,12 +48,12 @@ class ControleControleurPage extends ConsumerWidget {
     this.onReprendreCompteRendu,
   });
 
-  /// L'entree en salle ; par defaut `/salle` avec le billet (ADR-005). La
-  /// demonstration la redirige vers sa salle fictive (CT-3).
+  /// L'entree en salle ; par defaut `/salle` avec le billet. La demonstration
+  /// la redirige vers sa salle fictive.
   final void Function(MissionControle mission)? onCommencer;
 
-  /// Le retour au compte rendu a terminer de la seance donnee ; par defaut,
-  /// sa route avec `?seance=` (CT-4, revue CT-R B1).
+  /// Le retour au compte rendu a terminer de la seance donnee ; par defaut, sa
+  /// route avec `?seance=`.
   final ValueChanged<String>? onReprendreCompteRendu;
 
   /// La cle de « Reprendre » pour la visite [seanceId] ; la plus recente
@@ -64,7 +64,7 @@ class ControleControleurPage extends ConsumerWidget {
   /// La cle du bouton d'entree.
   static const Key commencerKey = ValueKey<String>('ctr01-commencer');
 
-  /// La cle du message « Un controle est deja en cours » (CTRL-SALLE-1).
+  /// La cle du message « Un controle est deja en cours ».
   static const Key dejaControleeKey = ValueKey<String>('ctr01-deja-controlee');
 
   /// La cle de « Reprendre le compte rendu ».
@@ -75,8 +75,6 @@ class ControleControleurPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AsyncValue<MissionControle?> mission = ref.watch(
       missionControleProvider,
@@ -96,9 +94,9 @@ class ControleControleurPage extends ConsumerWidget {
         child: const Skeleton(hauteur: 180),
       ),
     };
-    // Le compte rendu commence et non envoye (CT-4, doc 08 CTR-01).
-    // Chaque visite a terminer garde son bloc, la plus recente d'abord :
-    // aucune n'en remplace une autre (revue CT-R B1).
+    // Le compte rendu commence et non envoye. Chaque visite a terminer garde
+    // son bloc, la plus recente d'abord : aucune n'en remplace une autre (revue
+    // CT-R B1).
     final List<CompteRenduEnSuspens> aTerminer = ref
         .watch(compteRenduATerminerProvider)
         .values
@@ -227,8 +225,8 @@ class _Mission extends StatelessWidget {
       );
     }
     if (m.etat == EtatMissionControle.indisponible) {
-      // Aucun contenu de la mission ne reste visible (P-CTR-01 point 6,
-      // P-CTR-08) : le message generique seul.
+      // Aucun contenu de la mission ne reste visible : le message generique
+      // seul.
       return EmptyState(
         message: t.controleur.controle.indisponible,
         registre: RegistreVide.subi,
@@ -246,7 +244,7 @@ class _CarteMission extends StatelessWidget {
 
   bool get _enDirect => mission.etat == EtatMissionControle.enDirect;
 
-  /// CTRL-SALLE-1 : la seance est en direct, mais deja controlee.
+  /// La seance est en direct, mais deja controlee.
   bool get _dejaControlee => mission.etat == EtatMissionControle.dejaControlee;
 
   /// N3, D3 : la visite commence au serveur (`demarrer_mission_controle`)
@@ -273,8 +271,8 @@ class _CarteMission extends StatelessWidget {
     }
     routeur.go(
       Routes.salle,
-      // Le billet passe par `extra`, jamais par l'URL (ADR-005) ; le serveur
-      // reste seul juge de l'entree (BR-1).
+      // Le billet passe par `extra`, jamais par l'URL ; le serveur reste seul
+      // juge de l'entree.
       extra: BilletSalle(
         sessionId: mission.seanceId,
         emisA: DateTime.now(),
@@ -299,7 +297,7 @@ class _CarteMission extends StatelessWidget {
         debut: heureChezMoi(mission.debut),
         fin: heureChezMoi(mission.finPrevue),
       ),
-      // DUREE-INSECABLE-1 : la duree prevue n'est jamais scindee.
+      // La duree prevue n'est jamais scindee.
       LibellesGroupe.insecable(
         t.controleur.controle.duree(minutes: mission.dureePrevue.inMinutes),
       ),
@@ -313,12 +311,11 @@ class _CarteMission extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          // COUPE-MOTS-CTRL-1 (revue BENTO-3b-R C7) : le libelle et la
-          // pastille partagent la ligne quand elle suffit (pastille au bord
-          // de fin) ; sinon la pastille passe dessous. Dans une `Row`, a
-          // 320 px et texte x2, la pastille ne laissait au libelle qu'une
-          // colonne etroite : « Classe / a obser / ver mai / ntenan / t ».
-          // Le libelle passe a la ligne entre les mots, jamais dans un mot.
+          // Le libelle et la pastille partagent la ligne quand elle suffit
+          // (pastille au bord de fin) ; sinon la pastille passe dessous. Dans
+          // une `Row`, a 320 px et texte x2, la pastille ne laissait au libelle
+          // qu'une colonne etroite : « Classe / a obser / ver mai / ntenan / t
+          // ». Le libelle passe a la ligne entre les mots, jamais dans un mot.
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -327,8 +324,6 @@ class _CarteMission extends StatelessWidget {
             children: <Widget>[
               Semantics(
                 header: true,
-                // Decision du directeur C1 = a (27/09), textes revus le
-                // 02/10 : un titre pendant le direct, un autre avant.
                 child: TexteSansCoupure(
                   _enDirect
                       ? t.controleur.controle.missionEnDirect
@@ -336,8 +331,8 @@ class _CarteMission extends StatelessWidget {
                   style: doux,
                 ),
               ),
-              // La seance en direct se reconnait au premier coup d'oeil
-              // (ON-AIR-1) : le meme composant que partout ailleurs.
+              // La seance en direct se reconnait au premier coup d'oeil : le
+              // meme composant que partout ailleurs.
               if (_enDirect || _dejaControlee)
                 const PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
             ],
@@ -345,8 +340,8 @@ class _CarteMission extends StatelessWidget {
           Ecart.vSm,
           Text(mission.classeDistincte, style: fort),
           Ecart.vLg,
-          // AVATAR-1 : l'enseignant est un couple avatar + nom du composant
-          // partage, avec au plus une ligne de role (horaire, duree, effectif).
+          // L'enseignant est un couple avatar + nom du composant partage, avec
+          // au plus une ligne de role (horaire, duree, effectif).
           AvatarNom.enLigne(
             prenom: mission.enseignant,
             role: details,
@@ -400,10 +395,9 @@ class _CarteMission extends StatelessWidget {
                         },
                       ),
                     )
-                  // CTRL-SALLE-1 : un seul controle a la fois par Classe. Jamais
-                  // de bouton grise (K-56) : ce qui se passe, et quoi faire
-                  // (K-59). Le serveur refuse de toute facon le second
-                  // controle (BR-1).
+                  // Un seul controle a la fois par Classe. Jamais de bouton
+                  // grise (K-56) : ce qui se passe, et quoi faire (K-59). Le
+                  // serveur refuse de toute facon le second controle.
                   : _dejaControlee
                   ? Column(
                       key: ControleControleurPage.dejaControleeKey,

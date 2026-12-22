@@ -1,25 +1,21 @@
-// EA-12b : jeu de captures complet pour la planche du directeur, comblant
-// cinq trous connus (voir 05_recette/EA/RAPPORT.md) :
-// 1. EA-10 : l'etat hors ligne de la recharge, jamais capture (la VRAIE
-//    route de demonstration force `horsLigneProvider` a `false` pour tout
-//    ecran hors Accueil/Ma classe, donc impossible a produire par la route).
-// 2. EA-8 : le lien tertiaire « Demande de reprise du foyer » de Forfait
-//    famille (ajoute en EA-11, apres les captures EA-8), rendu visible a
-//    l'ecran par un defilement explicite.
-// 3. EA-4 : Mon espace de l'adulte seul, a 768 et 1440 (seul 390 existait).
-// 4. EA-7 : l'invitation recue (acceptee, refusee, erreur reseau) a 768 et
-//    1440 (seul 390 existait).
-// 5. EA-11 : les cinq etats rendus de la reprise, a 768 et 1440 (seul 390
-//    existait).
+// 1. L'etat hors ligne de la recharge, jamais capture (la VRAIE route de
+// demonstration force `horsLigneProvider` a `false` pour tout ecran hors
+// Accueil/Ma classe, donc impossible a produire par la route).
+// 2. Le lien tertiaire « Demande de reprise du foyer » de Forfait famille,
+// rendu visible a l'ecran par un defilement explicite.
+// 3. Mon espace de l'adulte seul, a 768 et 1440 (seul 390 existait).
+// 4. L'invitation recue (acceptee, refusee, erreur reseau) a 768 et 1440 (seul
+// 390 existait).
+// 5. Les cinq etats rendus de la reprise, a 768 et 1440 (seul 390 existait).
 //
 // Depuis la VRAIE route /demo/adulte (`adresseDemoAdulte`), vrais boutons
 // tapes, comme les fichiers precedents (K-07). Le hors ligne de la recharge,
 // seul cas que la route ne peut pas produire, est monte directement sur
-// `RechargeFoyerPage` avec `hoteCapture`, comme `captures_ea11_test.dart`
-// (D5) le fait deja pour `RepriseTitulairePage`.
+// `RechargeFoyerPage` avec `hoteCapture`, comme `captures_ea11_test.dart` (D5)
+// le fait deja pour `RepriseTitulairePage`.
 //
-// 390x844, 768x1024 et 1440x900, clair et sombre, plus le texte a 200 % en
-// 390 clair. Jamais sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// 390x844, 768x1024 et 1440x900, clair et sombre, plus le texte a 200 % en 390
+// clair. Jamais sans CAPTURE_DIR.
 //
 // Fichier propre a l'agent : ne pas confondre avec `captures_ea_test.dart`
 // (poste B, ne pas modifier) ni avec les fichiers des agents precedents
@@ -171,8 +167,7 @@ Future<void> _capturerRechargeHorsLigne(
   debugPrint('PNG ${await capturer(tester, fichier)}');
 }
 
-/// 2. Adresse de Forfait famille, second adulte (porte le lien « Demande de
-/// reprise du foyer » depuis EA-11).
+/// 2. Adresse de Forfait famille, second adulte.
 String get _adresseForfait => adresseDemoAdulte(
   EcranDemoAdulte.forfaitFamille,
   vue: VueDemoAdulte.secondAdulte,

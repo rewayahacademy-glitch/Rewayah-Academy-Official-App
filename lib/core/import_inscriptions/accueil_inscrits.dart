@@ -1,12 +1,11 @@
-/// IMM-ACCUEIL-FRONT : l'accueil d'une famille deja inscrite, importee par la
-/// direction (`DECISION-IMMATRICULATION-2026-10-12.md` §5).
+/// L'accueil d'une famille deja inscrite, importee par la direction.
 ///
-/// Le controleur appelle la reclamation **une seule fois par compte**, quand
-/// la session est valide et qu'aucun profil n'existe encore (porte
-/// `inscription`) : la connexion par lien ou par Google a deja prouve
-/// l'adresse, et le serveur le revérifie. Il garde le resultat en memoire le
-/// temps de l'accueil, puis redemande un jeton : le profil cree par le serveur
-/// y apporte son role et son foyer, et le routeur mene a l'accueil.
+/// Le controleur appelle la reclamation **une seule fois par compte**, quand la
+/// session est valide et qu'aucun profil n'existe encore (porte `inscription`)
+/// : la connexion par lien ou par Google a deja prouve l'adresse, et le serveur
+/// le revérifie. Il garde le resultat en memoire le temps de l'accueil, puis
+/// redemande un jeton : le profil cree par le serveur y apporte son role et son
+/// foyer, et le routeur mene a l'accueil.
 library;
 
 import 'dart:async';
@@ -86,7 +85,6 @@ final Provider<bool> accueilInscritsEnAttenteProvider = Provider<bool>((
   return etat is AccueilConnu && !etat.vu;
 });
 
-/// Pilote la reclamation et l'accueil.
 class AccueilInscritsControleur extends Notifier<EtatAccueilInscrits> {
   String? _compte;
 

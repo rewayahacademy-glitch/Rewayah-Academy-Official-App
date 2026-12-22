@@ -1,13 +1,13 @@
-// COUPE-MOTS-FOND-1 : la garde du rendu sur les coquilles des roles en
-// demonstration, a chacune de leurs destinations : enseignant (Aujourd'hui,
-// Mes Classes, Disponibilites, Profil), controleur (Controle, Historique,
-// Echanges, Compte), tuteur (Accueil, Foyer, Historique, Compte), adulte
-// (Accueil, Ma classe, Mon espace). Trois gabarits, francais et arabe,
-// standard et Interface guidee (`test/support/balayage_ecrans.dart`).
+// La garde du rendu sur les coquilles des roles en demonstration, a chacune de
+// leurs destinations : enseignant (Aujourd'hui, Mes Classes, Disponibilites,
+// Profil), controleur (Controle, Historique, Echanges, Compte), tuteur
+// (Accueil, Foyer, Historique, Compte), adulte (Accueil, Ma classe, Mon
+// espace). Trois gabarits, francais et arabe, standard et Interface guidee
+// (`test/support/balayage_ecrans.dart`).
 //
 // Hors balayage, ecrans d'autres voies de travail (fiche) : la salle et la
-// classe en direct (TB), les Echanges du controleur restent mesures (ecran
-// de role, pas de la voie COM), le Coran de l'adulte (rendu du Coran, hors
+// classe en direct (TB), les Echanges du controleur restent mesures (ecran de
+// role, pas de la voie COM), le Coran de l'adulte (rendu du Coran, hors
 // perimetre de modification).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

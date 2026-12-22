@@ -1,5 +1,5 @@
-// IMM-ACCUEIL-FRONT : lecture de `reclamer_preinscription_apres_preuve()` et
-// controleur de l'accueil des inscrits (un seul appel par compte).
+// Lecture de `reclamer_preinscription_apres_preuve()` et controleur de
+// l'accueil des inscrits (un seul appel par compte).
 
 import 'dart:async';
 

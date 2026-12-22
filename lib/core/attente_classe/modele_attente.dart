@@ -1,5 +1,4 @@
-/// SUIVI-ATTENTE (directeur, 12/11/2026 ; arbitrages S1 a S9) : le suivi de
-/// l'attente de la classe choisie, « comme une livraison ».
+/// Le suivi de l'attente de la classe choisie, « comme une livraison ».
 ///
 /// Cinq etapes, toujours les memes, dans cet ordre :
 /// 1. Demande recue ; 2. Classe en formation ; 3. Classe confirmee ;
@@ -9,11 +8,11 @@
 /// modele ne calcule ni etape, ni pourcentage, ni delai. Il range ce que la
 /// lecture `suivi_attente_foyer()` rend et refuse ce qui serait faux :
 /// - **aucun enseignant avant l'etape 4** (S4) : le constructeur efface la
-///   carte de l'enseignant si l'etape 4 n'est pas franchie ;
+/// carte de l'enseignant si l'etape 4 n'est pas franchie ;
 /// - **aucune promesse sans date** (S2) : le delai n'existe que si le serveur
-///   l'a rendu, c'est-a-dire si la valeur est dans les reglages ;
+/// l'a rendu, c'est-a-dire si la valeur est dans les reglages ;
 /// - **heures murales du foyer** : un instant UTC est refuse (aucune heure
-///   plutot qu'une heure fausse, comme `port_frise_demande.dart`).
+/// plutot qu'une heure fausse, comme `port_frise_demande.dart`).
 ///
 /// Aucun branchement serveur ici : en production le port est absent tant que
 /// `lib/main.dart` ne le pose pas ; sans port, aucune carte n'est inventee.
@@ -42,9 +41,9 @@ enum EtatEtapeAttente {
   aVenir,
 }
 
-/// A qui l'ecran parle (arbitrage du 13/11/2026). Ce n'est pas l'age de l'eleve
-/// seul qui decide : un tuteur lit toujours le suivi d'un enfant avec les mots
-/// des adultes, l'enfant le lit dans son propre espace.
+/// A qui l'ecran parle. Ce n'est pas l'age de l'eleve seul qui decide : un
+/// tuteur lit toujours le suivi d'un enfant avec les mots des adultes, l'enfant
+/// le lit dans son propre espace.
 enum AudienceAttente {
   /// Un adulte ou un tuteur : vouvoiement, dates et delais.
   adulte,
@@ -145,7 +144,7 @@ class CarteEnseignantAttente {
   });
 
   /// Son prenom. Jamais son nom de famille : la famille n'a jamais eu que le
-  /// prenom (revue du 13/11/2026).
+  /// prenom.
   final String prenom;
 
   /// `sayyid`, `sayyida`, ou nul.
@@ -388,10 +387,10 @@ class PresentationAuxFamilles {
 /// Longueur maximale du mot de presentation (miroir de la contrainte serveur).
 const int longueurMaxMotPresentation = 500;
 
-/// H21 : le serveur refuse une bio qui contient un numero de telephone, une
-/// adresse de courriel ou un lien (`regler_presentation_aux_familles`, code
-/// `RWBIO`, migration 20261220010000) ; rien n'est ecrit. Les familles
-/// ecrivent a l'enseignant dans l'application.
+/// Le serveur refuse une bio qui contient un numero de telephone, une adresse
+/// de courriel ou un lien (`regler_presentation_aux_familles`, code `RWBIO`,
+/// migration 20261220010000) ; rien n'est ecrit. Les familles ecrivent a
+/// l'enseignant dans l'application.
 class BioRefusee implements Exception {
   /// Cree le refus.
   const BioRefusee();

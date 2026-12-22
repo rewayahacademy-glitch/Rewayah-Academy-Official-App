@@ -1,8 +1,6 @@
-// CLORE-COMPLEMENT-VRAI (directeur, 16/11/2026, capture de production
-// CAND-00068 : « Clore le complement » propose sans demande en cours). Le menu
-// « ... » du dossier en Salle de verification et d'entretien, ouvert : sans
-// complement en cours (le geste n'y est pas), avec un complement en cours (il y
-// est). 360, francais et arabe. Donnees fictives. Saute sans CAPTURE_DIR.
+// Le menu « ... » du dossier en Salle de verification et d'entretien, ouvert :
+// sans complement en cours (le geste n'y est pas), avec un complement en cours
+// (il y est). 360, francais et arabe. Donnees fictives. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

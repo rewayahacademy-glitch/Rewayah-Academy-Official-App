@@ -1,15 +1,10 @@
-// C6-CHARGEMENT (directeur, 03/12/2026) : captures de la premiere image de
-// l'ecran de demarrage et de l'ecran de mise a jour, a 390 x 844, 412 x 915,
-// 1280 x 800 et 1440 x 900, en clair et en sombre, en francais et en arabe
-// (de droite a gauche). Revue finale du 04/12/2026 (arbitrage du pilote) :
-// le demarrage prolonge a toutes ces tailles, et l'ecran de mise a jour lente
-// (« Le chargement est lent… » et « Recharger », la phrase de Praxis finie),
-// et le demarrage prolonge hors ligne. Elles se comparent a l'ouverture HTML
-// (`web/index.html`) capturee aux memes tailles : meme ciel, meme Praxis a la
-// meme place.
+// Captures de la premiere image de l'ecran de demarrage et de l'ecran de mise a
+// jour, a 390 x 844, 412 x 915, 1280 x 800 et 1440 x 900, en clair et en
+// sombre, en francais et en arabe (de droite a gauche). Elles se comparent a
+// l'ouverture HTML (`web/index.html`) capturee aux memes tailles : meme ciel,
+// meme Praxis a la meme place.
 //
-// Saute sans CAPTURE_DIR. Sortie de preuve :
-// docs/current/captures/E2E/C6-CHARGEMENT/.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -125,9 +120,6 @@ void main() {
           );
         });
 
-        // Seconde reprise du pilote (04/12/2026) : la premiere image du
-        // demarrage qui suit « Mettre a jour » (« Mise a jour de
-        // l'application »), a comparer a l'ouverture HTML dans le meme etat.
         testWidgets('demarrage apres une mise a jour, premiere image $n', (
           WidgetTester tester,
         ) async {

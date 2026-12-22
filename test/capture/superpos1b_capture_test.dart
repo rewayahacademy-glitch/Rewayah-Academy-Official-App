@@ -1,7 +1,6 @@
-// SUPERPOS-1b : captures de preuve, avant (tete `5a52ff30`) et apres
-// (variable `PHASE`, par defaut `apres`). Saisie du code
-// de l'appareil eleve (refus « revoque » a 320 x2, francais et arabe), apercu
-// avec bandeaux (un seul point d'attention). Jamais sans `CAPTURE_DIR`.
+// Saisie du code de l'appareil eleve (refus « revoque » a 320 x2, francais et
+// arabe), apercu avec bandeaux (un seul point d'attention). Jamais sans
+// `CAPTURE_DIR`.
 
 import 'dart:io';
 

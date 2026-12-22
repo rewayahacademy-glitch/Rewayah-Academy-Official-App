@@ -1,8 +1,8 @@
-// IMAGES-MESSAGERIE : la pastille de coeur d'une bulle (plan du directeur du
-// 16/11/2026). Une petite pastille avec l'icone coeur Phosphor, jamais un
-// emoji ; coeur plein et couleur de marque quand la personne a donne le sien.
-// Le compte s'ecrit dans un fil de plus de deux personnes. Une legere
-// animation a la pose, coupee quand les animations sont reduites.
+// La pastille de coeur d'une bulle. Une petite pastille avec l'icone coeur
+// Phosphor, jamais un emoji ; coeur plein et couleur de marque quand la
+// personne a donne le sien. Le compte s'ecrit dans un fil de plus de deux
+// personnes. Une legere animation a la pose, coupee quand les animations sont
+// reduites.
 
 import 'package:flutter/material.dart';
 

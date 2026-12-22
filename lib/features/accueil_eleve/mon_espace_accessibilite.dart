@@ -80,9 +80,9 @@ class MonEspaceAccessibilite extends StatefulWidget {
     super.key,
   });
 
-  /// Se deconnecter, la meme ligne que le Compte, en dernier ; nul : la
-  /// ligne n'est pas montree. Au telephone, le menu d'en-tete n'existe pas :
-  /// c'est le seul moyen de se deconnecter (garde-cap, 08/11/2026).
+  /// Se deconnecter, la meme ligne que le Compte, en dernier ; nul : la ligne
+  /// n'est pas montree. Au telephone, le menu d'en-tete n'existe pas : c'est le
+  /// seul moyen de se deconnecter.
   final VoidCallback? onDeconnecter;
 
   /// La cle de la ligne « Se deconnecter ».
@@ -105,8 +105,7 @@ class MonEspaceAccessibilite extends StatefulWidget {
   /// Le prenom de l'eleve (jamais l'age).
   final String prenom;
 
-  /// PHOTOS-B : le profil de l'eleve. Connu, sa photo vient de
-  /// `photoPersonneProvider` ; nul, les initiales.
+  /// Connu, sa photo vient de `photoPersonneProvider` ; nul, les initiales.
   final String? personneId;
 
   /// L'etat du Mode Accessibilite.
@@ -178,7 +177,7 @@ class _MonEspaceAccessibiliteEtat extends State<MonEspaceAccessibilite> {
           ? t.compte.reessayer
           : null,
       icone: AppIcons.reglages,
-      // H11-SUITE : pendant l'envoi, l'anneau a la place du chevron.
+      // Pendant l'envoi, l'anneau a la place du chevron.
       enCours: _demande == EtatDemandePresentation.enCours,
       onPress: pressable ? () => unawaited(_demander(port)) : null,
     );
@@ -197,8 +196,8 @@ class _MonEspaceAccessibiliteEtat extends State<MonEspaceAccessibilite> {
           AppCard(
             key: const ValueKey<String>('mon-espace-identite'),
             dominante: true,
-            // MA15 : a texte agrandi, l'avatar passe au-dessus du prenom, qui
-            // prend toute la largeur (aucun mot coupe).
+            // A texte agrandi, l'avatar passe au-dessus du prenom, qui prend
+            // toute la largeur (aucun mot coupe).
             child: MediaQuery.textScalerOf(context).scale(1) > seuilTexteEmpile
                 ? AvatarNom.vertical(
                     prenom: widget.prenom,
@@ -259,8 +258,8 @@ class _MonEspaceAccessibiliteEtat extends State<MonEspaceAccessibilite> {
           ),
           if (widget.onCarteMembre case final VoidCallback ouvrir)
             RubriqueCarteMembre(onOuvrir: ouvrir),
-          // Le Compte montre « Mes donnees » au mineur (selon sa capacite) :
-          // « Mon espace » le garde (garde-cap, 08/11/2026).
+          // Le Compte montre « Mes donnees » au mineur (selon sa capacite) : «
+          // Mon espace » le garde.
           if (widget.onMesDonnees case final VoidCallback ouvrir)
             RubriqueMesDonnees(onOuvrir: ouvrir),
           if (widget.onDeconnecter case final VoidCallback sortir) ...<Widget>[
@@ -273,12 +272,12 @@ class _MonEspaceAccessibiliteEtat extends State<MonEspaceAccessibilite> {
               onPress: sortir,
             ),
           ],
-          // MISE-A-JOUR-SILENCIEUSE (15/12/2026) : « Version de
-          // l'application », son etat et l'action choisie, comme au Compte.
+          // « Version de l'application », son etat et l'action choisie, comme
+          // au Compte.
           Ecart.vSection,
           const LigneMiseAJour(),
-          // La ligne de version, comme dans le Compte de tous les roles
-          // (directeur, 11/11/2026) ; rien si `version.json` est illisible.
+          // La ligne de version, comme dans le Compte de tous les roles ; rien
+          // si `version.json` est illisible.
           Ecart.vLg,
           const Center(
             child: KeyedSubtree(
@@ -292,19 +291,18 @@ class _MonEspaceAccessibiliteEtat extends State<MonEspaceAccessibilite> {
   }
 }
 
-/// « Mon espace » du Mode Accessibilite, branche sur la vraie application
-/// (tolere n° 18 et n° 1, 08/11/2026) : `/compte` le montre quand le Mode
-/// Accessibilite est actif.
+/// « Mon espace » du Mode Accessibilite, branche sur la vraie application :
+/// `/compte` le montre quand le Mode Accessibilite est actif.
 ///
-/// - Le prenom vient de `prenomDuCompteProvider` (`profiles` par soi) :
-///   pendant la lecture, la page dit qu'elle charge ; sans prenom (lecture
-///   refusee, impossible ou vide), le libelle du role, comme le Compte.
+/// - Le prenom vient de `prenomDuCompteProvider` (`profiles` par soi) : pendant
+/// la lecture, la page dit qu'elle charge ; sans prenom (lecture refusee,
+/// impossible ou vide), le libelle du role, comme le Compte.
 /// - La demande de presentation standard suit une capacite de la session
-///   (`peutDemanderPresentationStandard`), jamais le role ; elle part par
-///   `portDemandePresentationProvider` (RPC `demander_presentation_standard`).
-///   Sans serveur, la ligne ne s'affiche pas.
-/// - Hors ligne : le bandeau de la page, et la demande ne part pas ; elle
-///   reste a refaire avec « Reessayer ».
+/// (`peutDemanderPresentationStandard`), jamais le role ; elle part par
+/// `portDemandePresentationProvider` (RPC `demander_presentation_standard`).
+/// Sans serveur, la ligne ne s'affiche pas.
+/// - Hors ligne : le bandeau de la page, et la demande ne part pas ; elle reste
+/// a refaire avec « Reessayer ».
 class MonEspaceAccessibiliteBranche extends ConsumerWidget {
   /// Cree la destination branchee.
   const MonEspaceAccessibiliteBranche({super.key});

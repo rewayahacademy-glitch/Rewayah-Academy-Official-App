@@ -1,7 +1,6 @@
-// C4 CANDIDATS (03/12/2026) : l'adaptateur Supabase de l'état de lecture du
-// guide de l'enseignant (`PortLectureGuide`), sur les RPC
-// `public.guide_lecture_etat()` et `public.marquer_guide_lu()` de
-// `20261210213000_c4_guide_lectures.sql`.
+// C4 CANDIDATS : l'adaptateur Supabase de l'état de lecture du guide de
+// l'enseignant (`PortLectureGuide`), sur les RPC `public.guide_lecture_etat()`
+// et `public.marquer_guide_lu()` de `20261210213000_c4_guide_lectures.sql`.
 //
 // Une fonction que le serveur ne connaît pas encore (migration non installée)
 // est une capacité indisponible : la carte du guide reste, sans pastille.

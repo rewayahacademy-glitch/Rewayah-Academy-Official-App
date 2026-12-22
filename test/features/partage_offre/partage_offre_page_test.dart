@@ -1,12 +1,12 @@
-// CAND-06 : la page « Aidez une personne a apprendre la parole d'Allah. »
+// La page « Aidez une personne a apprendre la parole d'Allah. »
 // (`/attente/partage`), qui parle de la personne qui apprendra et non de
-// l'academie (consigne du directeur du 22/10/2026), avec tres peu de mots :
-// l'invitation en titre (« une soeur » pour une femme), la langue de la carte,
-// l'apercu, la mention « Facultatif » et les gestes (Je partage, Enregistrer
-// l'image, Copier le lien) avec leur retour. Chaque etat : lecture du dossier et
-// des reglages de la carte, pas de candidature en cours, pas de lien, image en
-// preparation, image non preparee, hors ligne, arabe de droite a gauche, texte
-// agrandi. La variante et la langue de la carte : lues, jamais devinees.
+// l'academie, avec tres peu de mots : l'invitation en titre (« une soeur » pour
+// une femme), la langue de la carte, l'apercu, la mention « Facultatif » et les
+// gestes (Je partage, Enregistrer l'image, Copier le lien) avec leur retour.
+// Chaque etat : lecture du dossier et des reglages de la carte, pas de
+// candidature en cours, pas de lien, image en preparation, image non preparee,
+// hors ligne, arabe de droite a gauche, texte agrandi. La variante et la langue
+// de la carte : lues, jamais devinees.
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -536,8 +536,8 @@ void main() {
           ),
         );
         expect(find.byType(CartePartage), findsNothing, reason: '$issue');
-        // PE-B4 (20/11/2026) : le portail est l'accueil du candidat ; son
-        // onglet Dossier dit l'issue (« Se deconnecter » vit dans Academie).
+        // PE-B4 : le portail est l'accueil du candidat ; son onglet Dossier dit
+        // l'issue (« Se deconnecter » vit dans Academie).
         expect(
           find.text(
             issue == IssueCandidature.refusee
@@ -614,7 +614,7 @@ void main() {
         expect(
           find.text(t.reseau.horsLigne),
           findsNothing,
-        ); // FIN-01 : plus de bandeau
+        );
         expect(find.byType(CartePartage), findsOneWidget);
         await _toucher(tester, 'partage-partager');
         expect(m.partage.appels, hasLength(1));
@@ -637,7 +637,7 @@ void main() {
         expect(
           find.text(t.reseau.horsLigne),
           findsNothing,
-        ); // FIN-01 : plus de bandeau
+        );
         expect(find.text(t.recrutement.portail.nonCharge), findsWidgets);
         expect(find.byType(CartePartage), findsNothing);
       },
@@ -844,7 +844,7 @@ void main() {
         expect(appel.titre, textesCarte[LangueCarte.portugais]!.titre);
         expect(appel.texte, textesCarte[LangueCarte.portugais]!.sousTitre);
         // Le lien suit la langue de la carte : l'accueil portugais du site
-        // public (directeur, 14/11/2026).
+        // public.
         expect(appel.lien.toString(), 'https://rewayah.test/pt/');
         // Puis l'arabe, de droite a gauche, sur une page qui reste en francais.
         await _puce(tester, 'العربية');
@@ -883,8 +883,8 @@ void main() {
         // Une autre : le rendu est en cours tant que le test ne le finit pas.
         rendu.enCours = Completer<Uint8List>();
         await _puce(tester, 'English');
-        // BOUTON-ATTENTE : les deux boutons sont en attente vivante (une
-        // boucle) tant que le rendu court ; on avance d'un temps fixe.
+        // Les deux boutons sont en attente vivante (une boucle) tant que le
+        // rendu court ; on avance d'un temps fixe.
         for (int i = 0; i < 10; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }

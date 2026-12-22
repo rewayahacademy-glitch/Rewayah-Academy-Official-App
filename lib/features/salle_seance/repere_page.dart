@@ -32,10 +32,8 @@ class ReperePage {
     : lecture = lecture ?? Matrix4.identity();
 
   /// Le repere d'une page de [ratio] dans la [boite] de la surface, lue au
-  /// [zoom] local autour du centre de la boite, puis deplacee de
-  /// [deplacement] (en points de la surface). Le centre de la page est celui
-  /// de la boite (`Alignment.center`) : le zoom garde la page centree,
-  /// comme le `Transform.scale` de TB-6.
+  /// [zoom] local autour du centre de la boite, puis deplacee de [deplacement]
+  /// (en points de la surface).
   factory ReperePage.de({
     required double ratio,
     required Size boite,
@@ -62,17 +60,17 @@ class ReperePage {
   /// (`BoxFit.contain`, centre).
   final Rect page;
 
-  /// La transformation locale de lecture, appliquee ENSEMBLE a l'image et
-  /// aux notes. Jamais diffusee (plan V2 §8 : zoom local).
+  /// La transformation locale de lecture, appliquee ENSEMBLE a l'image et aux
+  /// notes. Jamais diffusee.
   final Matrix4 lecture;
 
-  /// Le controleur de la transformation : `toScene` est l'inverse du zoom
-  /// et du deplacement (plan V2 §9.2).
+  /// Le controleur de la transformation : `toScene` est l'inverse du zoom et du
+  /// deplacement.
   TransformationController controleur() => TransformationController(lecture);
 
   /// Le point de la page sous [pointSurface] (coordonnees de la boite de la
   /// surface), normalise dans la page reelle ; `null` hors de la page : le
-  /// geste est rejete, pas rabattu sur le bord (§9.4).
+  /// geste est rejete, pas rabattu sur le bord.
   PointNormalise? versPage(Offset pointSurface) {
     final TransformationController c = controleur();
     final Offset scene = c.toScene(pointSurface);

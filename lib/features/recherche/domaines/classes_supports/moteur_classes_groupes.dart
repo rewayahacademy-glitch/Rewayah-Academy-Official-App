@@ -6,10 +6,9 @@ import '../../../../core/tc_groupe/group_summary_vm.dart';
 import '../../../../core/tc_groupe/port_groupes.dart';
 import 'pagination_domaine.dart';
 
-/// Le moteur « Classes » (RECH-D1, spec RECH-03 §3 « Classes inscrites ») :
-/// les classes **de la personne**, lues sur `PortGroupes.mesGroupes()`, le
-/// port que l'Accueil et l'Espace Classe lisent deja. Aucune classe d'autrui,
-/// aucun catalogue d'offres.
+/// Le moteur « Classes » : les classes **de la personne**, lues sur
+/// `PortGroupes.mesGroupes()`, le port que l'Accueil et l'Espace Classe lisent
+/// deja. Aucune classe d'autrui, aucun catalogue d'offres.
 ///
 /// Champs cherches : le nom de la classe, le cours, le niveau et le nom
 /// d'affichage de l'enseignant ; rien d'autre n'est lu (ni effectif, ni
@@ -17,13 +16,13 @@ import 'pagination_domaine.dart';
 /// L'ouverture reautorise la classe (route canonique).
 ///
 /// Une classe fermee (`actif` faux) n'est jamais trouvee. Aucune copie des
-/// classes n'est gardee entre deux recherches : un retrait de droit se voit
-/// a la recherche suivante (SEC-R06, R19).
+/// classes n'est gardee entre deux recherches : un retrait de droit se voit a
+/// la recherche suivante.
 ///
-/// **Reserve** : le filtre est local, sur un petit corpus charge en entier
-/// (les classes de la personne) : il n'est pas un moteur serveur et n'a aucun
-/// sens pour un volume. Il n'est raccorde qu'en demonstration ; la recherche
-/// reelle des classes est l'affaire du moteur serveur (ligne Contrats C-32).
+/// **Reserve** : le filtre est local, sur un petit corpus charge en entier (les
+/// classes de la personne) : il n'est pas un moteur serveur et n'a aucun sens
+/// pour un volume. Il n'est raccorde qu'en demonstration ; la recherche reelle
+/// des classes est l'affaire du moteur serveur (ligne Contrats C-32).
 class MoteurClassesGroupes implements MoteurRechercheDomaine {
   /// Cree le moteur sur [port], ouvert aux [espaces].
   const MoteurClassesGroupes(

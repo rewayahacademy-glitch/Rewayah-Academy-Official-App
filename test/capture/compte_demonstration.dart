@@ -1,6 +1,6 @@
-// Le compte de demonstration des captures (pilote, 11/11/2026) : une photo
-// synthetique dessinee ici, jamais l'image d'une personne reelle. Partage par
-// les captures du panneau des roles et de la direction.
+// Le compte de demonstration des captures : une photo synthetique dessinee ici,
+// jamais l'image d'une personne reelle. Partage par les captures du panneau des
+// roles et de la direction.
 
 import 'dart:typed_data';
 import 'dart:ui' as ui;

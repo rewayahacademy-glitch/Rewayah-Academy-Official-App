@@ -1,12 +1,10 @@
-// C7-BUGS 3 (directeur, 01/12/2026 : « le halo autour du profil quand il
-// indique une notification (« A lire ») ne mene nulle part a l'ouverture en
-// cliquant dessus »).
+// C7-BUGS 3.
 //
-// Cause prouvee : la coquille des roles (`app_router.dart`) ne savait aller
-// que vers un onglet ; l'adresse des notifications (et la destination d'une
-// alerte) n'en est pas un, et `onAller` rendait la main sans rien faire.
-// Ce test part de la VRAIE coquille, sur le vrai routeur, et touche le vrai
-// cercle : rouge avant le correctif, vert apres.
+// Cause prouvee : la coquille des roles (`app_router.dart`) ne savait aller que
+// vers un onglet ; l'adresse des notifications (et la destination d'une alerte)
+// n'en est pas un, et `onAller` rendait la main sans rien faire. Ce test part
+// de la VRAIE coquille, sur le vrai routeur, et touche le vrai cercle : rouge
+// avant le correctif, vert apres.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

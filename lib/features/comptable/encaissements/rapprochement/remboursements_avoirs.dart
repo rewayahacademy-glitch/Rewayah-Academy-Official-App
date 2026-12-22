@@ -1,12 +1,12 @@
-// Les remboursements et avoirs vus par le Comptable (spec §26, §48 ;
-// CPT-BR-15, 17) : demande, beneficiaire, motif, montant, source, etat,
-// approbation requise ou non, et le journal de chacun.
+// Les remboursements et avoirs vus par le Comptable : demande, beneficiaire,
+// motif, montant, source, etat, approbation requise ou non, et le journal de
+// chacun.
 //
-// Les regles commerciales appartiennent a la politique Finance : aucun champ
-// ne les modifie ici. « Executer le remboursement » ne se montre que si la
-// source permet `rembourser` ; sinon la raison rendue (DR-19). L'etat
-// affiche apres l'execution est celui que la source rend (§5.3) ; la cle
-// d'idempotence est gardee jusqu'a la reponse.
+// Les regles commerciales appartiennent a la politique Finance : aucun champ ne
+// les modifie ici. « Executer le remboursement » ne se montre que si la source
+// permet `rembourser` ; sinon la raison rendue. L'etat affiche apres
+// l'execution est celui que la source rend ; la cle d'idempotence est gardee
+// jusqu'a la reponse.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,8 +1,7 @@
-// COUPE-MOTS-3 (revue BLOC-BIB-1b-R, observation 3) : une taille de fichier
-// ne se lit jamais « 8,1 / Mo » sur deux lignes. Le nombre et son unite sont
-// lies par une espace insecable (U+00A0), comme une duree
-// (DUREE-INSECABLE-1) : le moteur de texte passe a la ligne avant le nombre,
-// jamais entre le nombre et l'unite.
+// Une taille de fichier ne se lit jamais « 8,1 / Mo » sur deux lignes. Le
+// nombre et son unite sont lies par une espace insecable (U+00A0), comme une
+// duree : le moteur de texte passe a la ligne avant le nombre, jamais entre le
+// nombre et l'unite.
 
 /// L'espace insecable qui lie un nombre a son unite de taille.
 const String espaceInsecableTaille = '\u00A0';

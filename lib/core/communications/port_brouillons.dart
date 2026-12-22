@@ -1,13 +1,12 @@
-// Les brouillons des communications (`DraftPersistence`, spec section 8.2 et
-// section 20 ; COM-BR-12).
+// Les brouillons des communications.
 //
-// V1 : MEMOIRE DE SESSION seulement. Le brouillon survit a la navigation
-// locale (changer de fil, ouvrir le Focus, revenir), pas a la fermeture de
+// MEMOIRE DE SESSION seulement. Le brouillon survit a la navigation locale
+// (changer de fil, ouvrir le Focus, revenir), pas a la fermeture de
 // l'application. Aucun stockage local : `StockagePreferencesDrift` n'est
-// approuve que pour des preferences, jamais pour le texte d'un message
-// (spec section 20 : ne jamais persister en clair des donnees sensibles dans
-// un stockage non approuve). Aucune synchronisation entre appareils n'est
-// promise sans contrat serveur.
+// approuve que pour des preferences, jamais pour le texte d'un message (spec
+// section 20 : ne jamais persister en clair des donnees sensibles dans un
+// stockage non approuve). Aucune synchronisation entre appareils n'est promise
+// sans contrat serveur.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

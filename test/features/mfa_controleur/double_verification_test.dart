@@ -1,8 +1,7 @@
-// MFA-DIRECTION : la montee en aal2 au moment d'un geste qui l'exige.
-// Refus 42501 en aal1 -> feuille du code -> code accepte -> geste rejoue une
-// fois. Sans facteur : la feuille mene a Compte > Securite. Hors direction,
-// ou deja en aal2 : le refus remonte, aucune feuille. Code refuse : le champ
-// le dit.
+// La montee en aal2 au moment d'un geste qui l'exige. Refus 42501 en aal1 ->
+// feuille du code -> code accepte -> geste rejoue une fois. Sans facteur : la
+// feuille mene a Compte > Securite. Hors direction, ou deja en aal2 : le refus
+// remonte, aucune feuille. Code refuse : le champ le dit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -2,14 +2,14 @@
 // Compte (`compte_page.dart`) et dans le Profil de l'enseignant
 // (`profil_enseignant_page.dart`), une ligne chacun.
 //
-// Elle n'apparait que si le port de mes coordonnees de versement repond :
-// c'est la capacite rendue par la source qui decide, **jamais le role** (un
-// widget ne lit pas un role). Sans source, ou pour une personne qui n'est pas
-// payee, le port rend `CapaciteIndisponible` : rien, aucun lien mort.
+// Elle n'apparait que si le port de mes coordonnees de versement repond : c'est
+// la capacite rendue par la source qui decide, **jamais le role** (un widget ne
+// lit pas un role). Sans source, ou pour une personne qui n'est pas payee, le
+// port rend `CapaciteIndisponible` : rien, aucun lien mort.
 //
 // Quand les coordonnees manquent ou sont incompletes, la notice « Informations
 // de paiement a completer » vient avant la ligne, avec « Configurer mes
-// paiements » (lot FINANCE-ENSEIGNANT, 06/11/2026).
+// paiements ».
 
 import 'dart:async';
 
@@ -78,15 +78,15 @@ void _ouvrirRecevoir(BuildContext context, WidgetRef ref) {
   unawaited(context.push(Routes.comptePaiementsRecus));
 }
 
-/// La ligne « Recevoir mes paiements » (CPT-BEN-2), selon la capacite du
-/// port : `null` quand elle est absente ou pas encore lue. Partagee par la
-/// rubrique et par le Compte (PROFILS P4).
+/// La ligne « Recevoir mes paiements », selon la capacite du port : `null`
+/// quand elle est absente ou pas encore lue. Partagee par la rubrique et par le
+/// Compte (PROFILS P4).
 LigneRubrique? ligneRecevoirPaiements(BuildContext context, WidgetRef ref) {
   if (_etatServi(ref) == null) return null;
   final r = t.comptable.beneficiaires.recevoir;
   return LigneRubrique(
     libelle: r.titre,
-    // NOUVEAUTES (07/11/2026).
+    // NOUVEAUTES.
     pastille: estNouveau(ref, CleNouveaute.recevoirPaiements)
         ? const BadgeNouveau(cle: CleNouveaute.recevoirPaiements)
         : null,

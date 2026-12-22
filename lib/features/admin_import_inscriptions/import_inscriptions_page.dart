@@ -1,19 +1,16 @@
-/// IMM-ACCUEIL-FRONT : « Importer les inscriptions », cote administration.
+/// « Importer les inscriptions », cote administration.
 ///
-/// Decision du directeur du 12/10/2026 (`DECISION-IMMATRICULATION-2026-10-12.md`,
-/// section 5) : les inscrits actuels sont importes depuis les deux CSV du
-/// classeur des formulaires Google, accueillis sans tout ressaisir, avec un mot
-/// d'accueil. Trois temps sur le meme ecran :
+/// Trois temps sur le meme ecran :
 ///
 /// 1. **Deposer** : coller le contenu ou choisir le fichier (eleves,
-///    enseignants) ;
+/// enseignants) ;
 /// 2. **Apercu** : ligne par ligne, ce qui sera refuse (champ manquant, adresse
-///    mal ecrite, date, ligne d'essai) et ce qui merite un coup d'oeil
-///    (doublon, age hors tranche, foyer de mineurs sans adulte), les foyers qui
-///    seront crees, l'essai a blanc du serveur, puis les mots d'accueil (un mot
-///    commun, la case « a patiente », un mot par foyer) et la confirmation ;
-/// 3. **Resultat** : personnes creees, deja presentes, lignes refusees avec leur
-///    motif, invitations a envoyer.
+/// mal ecrite, date, ligne d'essai) et ce qui merite un coup d'oeil (doublon,
+/// age hors tranche, foyer de mineurs sans adulte), les foyers qui seront
+/// crees, l'essai a blanc du serveur, puis les mots d'accueil (un mot commun,
+/// la case « a patiente », un mot par foyer) et la confirmation ;
+/// 3. **Resultat** : personnes creees, deja presentes, lignes refusees avec
+/// leur motif, invitations a envoyer.
 ///
 /// L'ecran lit une capacite (`capacites_import_inscriptions`), jamais un role.
 /// Aucune regle metier n'est decidee ici : le serveur relit tout a la
@@ -387,8 +384,8 @@ class _ImportInscriptionsPageState
             },
             construire: (CapacitesImport c) {
               if (!c.peutImporter) {
-                // MFA-DIRECTION : la direction en aal1 saisit son code ici, puis
-                // les capacites sont relues.
+                // La direction en aal1 saisit son code ici, puis les capacites
+                // sont relues.
                 final bool monter = peutMonterIci(ref);
                 return c.doubleVerificationRequise
                     ? EtatSysteme(
@@ -1100,8 +1097,8 @@ class _ImportInscriptionsPageState
                   ),
                 ],
               ),
-              // I1 (02/11/2026) : les familles s'invitent juste en dessous,
-              // une a la fois ou toutes ; rien ne part tout seul.
+              // Les familles s'invitent juste en dessous, une a la fois ou
+              // toutes ; rien ne part tout seul.
               child: Text(
                 t.i1.import.invitationsAide,
                 style: textes.bodyMedium,

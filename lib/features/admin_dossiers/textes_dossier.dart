@@ -43,19 +43,16 @@ String _heure(DateTime local) => '${_deux(local.hour)}:${_deux(local.minute)}';
 
 /// « dd/MM/yyyy à HH:mm », a l'heure de l'appareil.
 ///
-/// L5 des listes (pilote, 02/11/2026) : **une seule source d'heure**. La
-/// revue disait l'heure UTC (« 02:39 (UTC) ») quand l'Espace de traitement
-/// et le reste de l'application disent l'heure de l'appareil (« 03:39 ») :
-/// le meme depot lisait deux heures. L'heure de l'appareil partout, sans
-/// suffixe : `DateTime.toLocal` n'a besoin d'aucun paquet de fuseaux (la
-/// reserve AD-BR-19 visait la conversion vers un fuseau IANA nomme, qui n'a
-/// pas lieu ici). Espaces insecables, sauf autour de la date : « à HH:mm »
-/// passe en bloc, la date en un autre, et la ligne se coupe entre les deux
-/// plutot qu'au milieu de « 15:18 » (relecture COUPE-MOTS-1, 320 px a 200 %).
-/// Sans date (valeur absente), « Date de dépôt indisponible » (AD-11).
+/// L5 des listes : **une seule source d'heure**. La revue disait l'heure UTC («
+/// 02:39 (UTC) ») quand l'Espace de traitement et le reste de l'application
+/// disent l'heure de l'appareil (« 03:39 ») : le meme depot lisait deux heures.
+/// L'heure de l'appareil partout, sans suffixe : `DateTime.toLocal` n'a besoin
+/// d'aucun paquet de fuseaux. Espaces insecables, sauf autour de la date : « à
+/// HH:mm » passe en bloc, la date en un autre, et la ligne se coupe entre les
+/// deux plutot qu'au milieu de « 15:18 ». Sans date (valeur absente), « Date de
+/// dépôt indisponible ».
 String dateRevue(DateTime? instant) {
   if (instant == null) return t.dossiers.revue.dateIndisponible;
-  // HEURES-PROFIL H2 : a l'heure du profil.
   final DateTime l = chezMoi(instant);
   final String date = t.dossiers.file.dateChiffres(
     jour: _deux(l.day),
@@ -76,11 +73,10 @@ String dateRevue(DateTime? instant) {
   return '$avant$date$apres';
 }
 
-/// Depuis quand un dossier ou une demande attend, dans une liste :
-/// « Aujourd'hui · 14:05 », « Hier · 09:12 », sinon « 31 oct. · 22:32 »
-/// (« 31 oct. 2025 · 22:32 » une autre annee). A l'heure du profil
-/// (HEURES-PROFIL H2), comme [dateRevue] : la liste et le dossier disent la
-/// meme heure (L5).
+/// Depuis quand un dossier ou une demande attend, dans une liste : «
+/// Aujourd'hui · 14:05 », « Hier · 09:12 », sinon « 31 oct. · 22:32 » (« 31
+/// oct. 2025 · 22:32 » une autre annee). A l'heure du profil, comme [dateRevue]
+/// : la liste et le dossier disent la meme heure (L5).
 String quandDepuis(DateTime instant, DateTime maintenant) {
   final DateTime l = chezMoi(instant);
   final DateTime m = chezMoi(maintenant);

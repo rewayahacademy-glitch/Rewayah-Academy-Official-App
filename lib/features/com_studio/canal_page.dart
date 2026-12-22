@@ -1,49 +1,41 @@
-// Un canal du Studio (COM-M03, COM-W03 ; spec section 9, section 23,
-// R-COM-13, R-COM-15).
+// Un canal du Studio.
 //
-// Il n'y a PAS de second fil : c'est `FilDiscussion` (CT-6), celui des
-// Echanges du controleur et des Messages metier, avec l'emplacement
-// d'en-tete pose par le socle (COM-F) et les textes des communications
-// (`textesFilCommunication`) : « Envoye » seulement sur accuse du serveur,
-// « Ce message n'a pas encore ete confirme » et « Reessayer » sinon, le
-// texte garde (R-COM-13). Chaque message ecrit part avec une cle
-// d'idempotence, rejouee telle quelle au nouvel essai (COM-BR-02). Le champ
-// reste au-dessus du clavier logiciel et la lecture garde le dernier message
-// visible (R-COM-15).
+// Il n'y a PAS de second fil : c'est `FilDiscussion`, celui des Echanges du
+// controleur et des Messages metier, avec l'emplacement d'en-tete pose par le
+// socle et les textes des communications (`textesFilCommunication`) : « Envoye
+// » seulement sur accuse du serveur, « Ce message n'a pas encore ete confirme »
+// et « Reessayer » sinon, le texte garde. Chaque message ecrit part avec une
+// cle d'idempotence, rejouee telle quelle au nouvel essai. Le champ reste
+// au-dessus du clavier logiciel et la lecture garde le dernier message visible.
 //
-// Une piece jointe se montre dans la bulle par sa carte (`CartePieceJointe`,
-// COM-RC, R-11) ; le fichier est aussi dans le panneau du canal (« Fichiers
-// recents »). Un vocal recu se lit
-// dans la bulle, par le lecteur de COM-VOC (`LecteurVocalRecu`, COM-FUS).
-// Les reactions secondaires (COM-BR-08) ne sont pas encore rendues.
+// Une piece jointe se montre dans la bulle par sa carte ; le fichier est aussi
+// dans le panneau du canal (« Fichiers recents »). Les reactions secondaires ne
+// sont pas encore rendues.
 //
-// Le composer vocal (COM-VOC) se pose sous le champ, hors Focus comme en
-// Focus (`ComposerMinimal`), seulement si la page donne
-// [CanalStudio.onEnvoyerVocal] : elle ne le fait que si la capacite
-// `envoyerVocal` est ouverte (COM-BR-16), donc jamais en production tant que
-// le port des capacites est neutre. Aucun envoi automatique.
+// Le composer vocal se pose sous le champ, hors Focus comme en Focus
+// (`ComposerMinimal`), seulement si la page donne [CanalStudio.onEnvoyerVocal]
+// : elle ne le fait que si la capacite `envoyerVocal` est ouverte, donc jamais
+// en production tant que le port des capacites est neutre. Aucun envoi
+// automatique.
 //
-// Le texte du champ est garde comme brouillon le temps de la session et
-// remis a la reouverture du canal, avec la phrase « Brouillon restaure »
-// (COM-STU-2, spec section 8.2) : `FilDiscussion` porte seul cette
-// persistance, sous la cle du canal (`cleBrouillonCanal`, COM-RC, R-22). Le
-// canal tient le controleur du champ, qu'il donne au fil et au restaurateur
-// du Focus : aucun parcours de l'arbre pour le retrouver.
+// Le texte du champ est garde comme brouillon le temps de la session et remis a
+// la reouverture du canal, avec la phrase « Brouillon restaure » :
+// `FilDiscussion` porte seul cette persistance, sous la cle du canal. Le canal
+// tient le controleur du champ, qu'il donne au fil et au restaurateur du Focus
+// : aucun parcours de l'arbre pour le retrouver.
 //
-// Un canal ou la personne ne peut pas ecrire (capacite `ecrire` absente du
-// canal rendu, COM-BR-16) se lit sans champ ni bouton : une phrase dit la
-// limite, aucun bouton grise. C'est le mode lecture seule de
-// `FilDiscussion` (memes bulles, meme etat vide que les Messages metier), et
-// le texte et la date d'un message viennent de l'adaptateur unique du socle
-// (`lecture_fil_communication.dart`, revue COM-R, R-07).
+// Un canal ou la personne ne peut pas ecrire se lit sans champ ni bouton : une
+// phrase dit la limite, aucun bouton grise. C'est le mode lecture seule de
+// `FilDiscussion` (memes bulles, meme etat vide que les Messages metier), et le
+// texte et la date d'un message viennent de l'adaptateur unique du socle.
 //
-// Mode focus (COM-STU-3, spec section 10) : « Mode focus » est dans
-// l'en-tete du canal (`BasculeFocus`). En Focus, l'en-tete ne garde que le
-// nom du canal et son statut (sa section et son nombre de membres, compteurs
-// non essentiels, s'effacent) ; le fil et son champ restent les MEMES (meme
-// controleur, meme brouillon, memes envois en attente), selon la regle du
-// champ minimal (`ComposerMinimal`). Le canal inscrit sa position de lecture
-// et son champ aupres du restaurateur du Focus (`FocusStateRestorer`).
+// Mode focus : « Mode focus » est dans l'en-tete du canal (`BasculeFocus`). En
+// Focus, l'en-tete ne garde que le nom du canal et son statut (sa section et
+// son nombre de membres, compteurs non essentiels, s'effacent) ; le fil et son
+// champ restent les MEMES (meme controleur, meme brouillon, memes envois en
+// attente), selon la regle du champ minimal (`ComposerMinimal`). Le canal
+// inscrit sa position de lecture et son champ aupres du restaurateur du Focus
+// (`FocusStateRestorer`).
 
 import 'dart:ui' show FlutterView;
 
@@ -89,21 +81,21 @@ TextesFilDiscussion textesCanal(ResumeCanal canal) {
   );
 }
 
-/// L'en-tete d'un canal : son nom, son statut s'il est restreint ou prive,
-/// sa section et son nombre de membres.
+/// L'en-tete d'un canal : son nom, son statut s'il est restreint ou prive, sa
+/// section et son nombre de membres.
 ///
 /// Volontairement court (deux lignes) : en taille normale il reste fixe
 /// au-dessus du fil, qui doit garder sa place au-dessus du champ ; a texte
 /// agrandi ou sur une vue basse, il defile avec les messages (R-02). La
-/// description du canal est dans son panneau (« A propos ») ; ses non-lus
-/// sont dans la liste, et tombent quand il s'ouvre.
+/// description du canal est dans son panneau (« A propos ») ; ses non-lus sont
+/// dans la liste, et tombent quand il s'ouvre.
 ///
 /// [minimal] (Mode focus) : le nom et le statut seulement, sans la ligne
 /// section et membres.
 ///
-/// [compacte] (COM-RC tour 4, N-1) : le nom seul, sur une ligne, fixe
-/// au-dessus du fil quand le reste de l'en-tete defile (texte agrandi, vue
-/// basse) ; le statut et la ligne section et membres defilent dessous.
+/// [compacte] : le nom seul, sur une ligne, fixe au-dessus du fil quand le
+/// reste de l'en-tete defile (texte agrandi, vue basse) ; le statut et la ligne
+/// section et membres defilent dessous.
 class EnteteCanal extends StatelessWidget {
   /// Cree l'en-tete du canal [canal].
   const EnteteCanal({
@@ -136,9 +128,9 @@ class EnteteCanal extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final ResumeCanal r = canal.resume;
     if (compacte) {
-      // Lot K, point 5 (COM-CAPT tour 4, n. 1) : le nom passe a la ligne,
-      // deux lignes au plus (« Organisation generale » se coupait a 320 en
-      // texte x2) ; le lecteur d'ecran l'entend toujours en entier.
+      // Point 5 : le nom passe a la ligne, deux lignes au plus (« Organisation
+      // generale » se coupait a 320 en texte x2) ; le lecteur d'ecran l'entend
+      // toujours en entier.
       return Semantics(
         key: cle,
         header: true,
@@ -183,9 +175,9 @@ class EnteteCanal extends StatelessWidget {
   }
 }
 
-/// La ligne section et membres d'un canal : sous son nom dans l'en-tete,
-/// ou, quand l'en-tete defile (texte agrandi, vue basse), sous la ligne
-/// compacte fixe, avec les messages (COM-RC tour 4, N-1).
+/// La ligne section et membres d'un canal : sous son nom dans l'en-tete, ou,
+/// quand l'en-tete defile (texte agrandi, vue basse), sous la ligne compacte
+/// fixe, avec les messages.
 class LegendeCanal extends StatelessWidget {
   /// Cree la ligne du canal [canal].
   const LegendeCanal({required this.canal, super.key});
@@ -221,13 +213,12 @@ class CanalStudio extends StatefulWidget {
   /// Le canal ouvert.
   final Canal canal;
 
-  /// L'envoi d'un texte avec sa cle d'idempotence (COM-BR-02) : le futur se
-  /// termine sur l'accuse du serveur, et echoue sinon.
+  /// L'envoi d'un texte avec sa cle d'idempotence : le futur se termine sur
+  /// l'accuse du serveur, et echoue sinon.
   final Future<void> Function(String texte, String cleIdempotence) onEnvoyer;
 
-  /// L'envoi d'un vocal avec sa cle d'idempotence (COM-BR-03, COM-BR-02), ou
-  /// `null` : aucun composer vocal n'est rendu (capacite `envoyerVocal`
-  /// fermee, production).
+  /// L'envoi d'un vocal avec sa cle d'idempotence, ou `null` : aucun composer
+  /// vocal n'est rendu (capacite `envoyerVocal` fermee, production).
   final Future<void> Function(EnregistrementVocal vocal, String cleIdempotence)?
   onEnvoyerVocal;
 
@@ -252,31 +243,30 @@ class CanalStudio extends StatefulWidget {
 }
 
 class _CanalStudioState extends State<CanalStudio> with WidgetsBindingObserver {
-  /// Les cles d'idempotence, par identifiant local de bulle
-  /// (`FilDiscussion.onEnvoyerMessage`, COM-FUS) : chaque bulle a SA cle,
-  /// rejouee a son « Reessayer » ; le serveur ne compte pas deux fois le
-  /// meme message (COM-BR-02). Deux bulles au meme texte ont deux cles. La
-  /// cle est oubliee a l'accuse.
+  /// Les cles d'idempotence, par identifiant local de bulle : chaque bulle a SA
+  /// cle, rejouee a son « Reessayer » ; le serveur ne compte pas deux fois le
+  /// meme message. Deux bulles au meme texte ont deux cles. La cle est oubliee
+  /// a l'accuse.
   final Map<String, String> _cles = <String, String>{};
   int _compteur = 0;
 
-  /// Les cles des vocaux de ce canal, une par vocal (COM-BR-02).
+  /// Les cles des vocaux de ce canal, une par vocal.
   late final ClesVocales _clesVocales = ClesVocales(
     DestinationVocal.canal(widget.canal.id),
   );
 
-  /// Les vocaux confirmes depuis l'ouverture du canal (COM-FUS, revue) : la
-  /// page ne relit que la liste apres un envoi, le canal ouvert les montre
-  /// donc lui-meme, apres les messages connus.
+  /// Les vocaux confirmes depuis l'ouverture du canal : la page ne relit que la
+  /// liste apres un envoi, le canal ouvert les montre donc lui-meme, apres les
+  /// messages connus.
   final List<VocalConfirme> _vocauxConfirmes = <VocalConfirme>[];
 
   /// La hauteur du clavier logiciel au dernier releve, en points logiques.
   double _clavier = 0;
 
-  /// La liste des messages du canal, donnee a `FilDiscussion` : la lecture
-  /// suit le clavier (R-COM-15) et le Focus garde sa position. Elle porte
-  /// aussi l'en-tete du canal et, a texte agrandi, la tete de la page
-  /// (R-02) : c'est la meme position.
+  /// La liste des messages du canal, donnee a `FilDiscussion` : la lecture suit
+  /// le clavier et le Focus garde sa position. Elle porte aussi l'en-tete du
+  /// canal et, a texte agrandi, la tete de la page (R-02) : c'est la meme
+  /// position.
   final ScrollController _defilement = ScrollController();
 
   /// Le Focus du Studio qui entoure le canal ; nul hors d'un Studio.
@@ -331,8 +321,8 @@ class _CanalStudioState extends State<CanalStudio> with WidgetsBindingObserver {
     }
   }
 
-  /// COM-R-3, constat 6 : une entree dans le Focus se compte ici, au
-  /// changement d'`EtatFocusStudio`, jamais pendant la construction.
+  /// Constat 6 : une entree dans le Focus se compte ici, au changement
+  /// d'`EtatFocusStudio`, jamais pendant la construction.
   void _surFocus() {
     final bool actif = _focus?.actif ?? false;
     if (actif == _focusActif) return;
@@ -366,9 +356,7 @@ class _CanalStudioState extends State<CanalStudio> with WidgetsBindingObserver {
     return vue.viewInsets.bottom / vue.devicePixelRatio;
   }
 
-  /// R-COM-15 : quand le clavier logiciel s'ouvre, la zone des messages
-  /// raccourcit par le bas ; la lecture glisse d'autant pour que le dernier
-  /// message reste au-dessus du champ. Quand il se ferme, elle revient.
+  /// Quand il se ferme, elle revient.
   @override
   void didChangeMetrics() {
     if (!mounted) return;
@@ -415,17 +403,17 @@ class _CanalStudioState extends State<CanalStudio> with WidgetsBindingObserver {
   }
 
   /// L'en-tete du canal. Hors Focus, « Mode focus » apres le nom, aligne au
-  /// debut (R-12, decision du directeur ; RTL respecte) ;
-  /// en Focus, l'en-tete minimal (la sortie est dans le bandeau du Focus).
-  /// La phrase « Brouillon restaure » est posee par le fil, sur son champ.
+  /// debut ; en Focus, l'en-tete minimal (la sortie est dans le bandeau du
+  /// Focus). La phrase « Brouillon restaure » est posee par le fil, sur son
+  /// champ.
   Widget _entete(Canal canal, {required bool focus}) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-    // R-12 : « Mode focus » suit le nom, aligne au debut (a droite en
-    // arabe), s'il y tient ; sinon dessous (a 390 en texte double, le nom
-    // garde toute la largeur). Jamais repousse au bout de la ligne.
-    // Lot K, point 3 : « Mode focus » glisse de sa marge interne vers le
-    // debut (libelle aligne sur le titre quand il passe dessous) ; a cote du
-    // nom, 16 entre les deux gardent son libelle a l'ecart du nom.
+    // R-12 : « Mode focus » suit le nom, aligne au debut (a droite en arabe),
+    // s'il y tient ; sinon dessous (a 390 en texte double, le nom garde toute
+    // la largeur). Jamais repousse au bout de la ligne. Point 3 : « Mode focus
+    // » glisse de sa marge interne vers le debut (libelle aligne sur le titre
+    // quand il passe dessous) ; a cote du nom, 16 entre les deux gardent son
+    // libelle a l'ecart du nom.
     child: Wrap(
       spacing: AppSpacing.lg,
       runSpacing: AppSpacing.xs,
@@ -457,9 +445,9 @@ class _CanalStudioState extends State<CanalStudio> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final Canal canal = widget.canal;
     final bool focus = _focus?.actif ?? false;
-    // N-1 (COM-RC tour 4) : quand l'en-tete defile (texte agrandi, vue
-    // basse), le nom du canal reste fixe au-dessus du fil ; son statut, sa
-    // ligne section et membres et « Mode focus » defilent dessous.
+    // N-1 : quand l'en-tete defile (texte agrandi, vue basse), le nom du canal
+    // reste fixe au-dessus du fil ; son statut, sa ligne section et membres et
+    // « Mode focus » defilent dessous.
     final Widget compacte = EnteteCanal(canal: canal, compacte: true);
     final Widget suite = _suiteEntete(canal, focus: focus);
     final List<MessageFil> connus = <MessageFil>[
@@ -495,8 +483,7 @@ class _CanalStudioState extends State<CanalStudio> with WidgetsBindingObserver {
     );
     final String soi = t.com.socle.composants.composer.auteurSoi;
     // Le texte du champ est garde comme brouillon par le fil (memoire de
-    // session, spec section 8.2) et remis a la reouverture du canal
-    // (COM-STU-2, R-22).
+    // session, spec section 8.2) et remis a la reouverture du canal.
     return FilDiscussion(
       defilement: _defilement,
       key: ValueKey<String>('studio-fil-${canal.id}'),

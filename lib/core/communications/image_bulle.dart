@@ -1,12 +1,10 @@
-// IMAGES-MESSAGERIE : l'image dans une bulle (plan du directeur du 16/11/2026).
-//
 // - le rapport largeur / hauteur est connu d'avance : la place est reservee
-//   (`tailleImageBulle`), rien ne saute au chargement ;
+// (`tailleImageBulle`), rien ne saute au chargement ;
 // - pendant le chargement, la place est peinte de la couleur moyenne, puis
-//   l'image apparait en fondu (duree de `Mouvement`) ;
+// l'image apparait en fondu (duree de `Mouvement`) ;
 // - la miniature se decode a sa taille d'affichage (`cacheWidth`) ;
 // - une image retiree (90 jours) n'est JAMAIS un cadre vide : une fine ligne
-//   discrete la dit (`LigneImageRetiree`).
+// discrete la dit (`LigneImageRetiree`).
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -133,9 +131,6 @@ class ImageDeBulle extends StatefulWidget {
     this.abandonComplet,
   });
 
-  /// Revue finale du 04/12, point 4 : appele au demontage si la demande de
-  /// [secoursComplet] n'est pas revenue (une lecture encore en file
-  /// d'attente est abandonnee) ; `null` : rien.
   final VoidCallback? abandonComplet;
 
   /// L'image rendue par le serveur (dimensions, couleur moyenne).
@@ -157,12 +152,12 @@ class ImageDeBulle extends StatefulWidget {
   /// repli.
   final Future<AdresseImage?> Function()? repli;
 
-  /// C3 : les octets de l'image lus par le serveur (une [AdresseImage] qui
-  /// porte ses `octets`), quand l'adresse ne se lit pas ; `null` : aucun.
+  /// Les octets de l'image lus par le serveur (une [AdresseImage] qui porte ses
+  /// `octets`), quand l'adresse ne se lit pas ; `null` : aucun.
   final Future<AdresseImage?> Function()? secours;
 
-  /// C3 : les octets de l'image COMPLETE lus par le serveur, quand le secours
-  /// de la miniature revient vide ; `null` : aucun.
+  /// Les octets de l'image COMPLETE lus par le serveur, quand le secours de la
+  /// miniature revient vide ; `null` : aucun.
   final Future<AdresseImage?> Function()? secoursComplet;
 
   /// Vrai quand la lecture des miniatures est finie et n'a rien rendu pour
@@ -172,8 +167,8 @@ class ImageDeBulle extends StatefulWidget {
   /// Faux quand rien n'arrivera (envoi en echec) : le reflet ne tourne pas.
   final bool attend;
 
-  /// C3 (revue du 04/12, point 2) : notifie quand de nouveaux octets sont
-  /// gardes ; la bulle qui n'a rien de peint relit alors [octetsGardes].
+  /// Notifie quand de nouveaux octets sont gardes ; la bulle qui n'a rien de
+  /// peint relit alors [octetsGardes].
   final Listenable? ecouteOctets;
 
   /// Les octets gardes de cette image (miniature, sinon complete), ou `null`.
@@ -201,9 +196,9 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
   /// illisibles, rien de peint a l'echeance) : on passe a la suivante.
   final Set<_Source> _echouees = <_Source>{};
 
-  /// C3 (revue du 04/12) : une demande en ERREUR (reseau, delai, plafond)
-  /// arrete la chaine : jamais une rafale vers l'image complete. La bulle dit
-  /// pourquoi et propose « Reessayer », qui ne relit que [_sourceEnErreur].
+  /// Une demande en ERREUR (reseau, delai, plafond) arrete la chaine : jamais
+  /// une rafale vers l'image complete. La bulle dit pourquoi et propose «
+  /// Reessayer », qui ne relit que [_sourceEnErreur].
   Object? _erreur;
   _Source? _sourceEnErreur;
 
@@ -214,14 +209,14 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
   /// renouvelee (ni reflet ni fondu).
   AdresseImage? _miniatureGardee;
 
-  /// C3 (revue du 04/12, point 1) : l'image deja peinte quand arrive un AUTRE
-  /// objet (l'apercu passe de la miniature a l'image complete) ; elle reste
-  /// dessous jusqu'a ce que le nouvel objet soit peint.
+  /// L'image deja peinte quand arrive un AUTRE objet (l'apercu passe de la
+  /// miniature a l'image complete) ; elle reste dessous jusqu'a ce que le
+  /// nouvel objet soit peint.
   AdresseImage? _dessous;
 
-  /// C3 (revue du 04/12, point 7) : la phrase d'echec affichee, gardee avec
-  /// « Reessayer » tant que la nouvelle adresse (renouvellement) n'est pas
-  /// peinte : la bulle en echec ne clignote pas.
+  /// La phrase d'echec affichee, gardee avec « Reessayer » tant que la nouvelle
+  /// adresse (renouvellement) n'est pas peinte : la bulle en echec ne clignote
+  /// pas.
   String? _phraseGardee;
 
   /// La minuterie de la source affichee : sans image a l'echeance, elle
@@ -354,9 +349,9 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
     // Les octets du serveur doivent etre la ; une adresse seule ne vaut que
     // pour le repli.
     final bool octetsExiges = s != _Source.repli;
-    // C3 (revue du 04/12, point 2) : aucune borne ici ; celles du port font
-    // foi, une par etape (sa file d'attente, sa sonde et sa nouvelle
-    // tentative n'y comptent pas). Une reussite tardive est peinte.
+    // Aucune borne ici ; celles du port font foi, une par etape (sa file
+    // d'attente, sa sonde et sa nouvelle tentative n'y comptent pas). Une
+    // reussite tardive est peinte.
     f().then<void>(
       (AdresseImage? a) {
         if (!mounted) return;
@@ -376,9 +371,9 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
           _erreur = e;
           _sourceEnErreur = s;
         });
-        // C3 (revue finale du 04/12, point 6) : une image deja peinte reste
-        // dessous (la miniature de l'apercu) ; l'image complete du serveur en
-        // erreur ne l'efface pas, et le repli est essaye quand meme.
+        // Une image deja peinte reste dessous (la miniature de l'apercu) ;
+        // l'image complete du serveur en erreur ne l'efface pas, et le repli
+        // est essaye quand meme.
         if (s == _Source.secoursComplet &&
             _dessous != null &&
             !_demandees.contains(_Source.repli)) {
@@ -391,9 +386,8 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
     );
   }
 
-  /// C3 (revue du 04/12, point 2) : de nouveaux octets sont gardes ; si cette
-  /// bulle n'a rien de peint et rien qui se lise (echec, abandon, attente),
-  /// elle les peint d'elle-meme.
+  /// De nouveaux octets sont gardes ; si cette bulle n'a rien de peint et rien
+  /// qui se lise (echec, abandon, attente), elle les peint d'elle-meme.
   void _surOctets() {
     if (!mounted || _peinte != null) return;
     if (_erreur == null && _affichee != null) return;
@@ -634,8 +628,6 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
               _EchecAffichage(
                 phrase: phrase,
                 reessayer: _reessayer,
-                // Revue finale du 04/12, point 6 : sur une image deja peinte,
-                // la phrase et « Reessayer » se posent dessous, sans la couvrir.
                 surImage: _dessous != null && !peinte,
               ),
             if (w.progression != null || w.enPreparation)
@@ -647,9 +639,8 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
   }
 }
 
-/// C3 (revue du 04/12, point 1) : vrai quand [a] et [b] designent le MEME
-/// objet (meme chemin, seule la requete signee change) : un renouvellement
-/// d'adresse, pas une autre image.
+/// Vrai quand [a] et [b] designent le MEME objet (meme chemin, seule la requete
+/// signee change) : un renouvellement d'adresse, pas une autre image.
 bool memeObjetImage(AdresseImage a, AdresseImage b) {
   final Uri? ua = Uri.tryParse(a.url);
   final Uri? ub = Uri.tryParse(b.url);
@@ -675,9 +666,9 @@ Widget _imageSimple(AdresseImage a, int cache) => a.octets != null
         webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       );
 
-/// C3 (revue du 04/12) : une photo qui ne s'affiche pas le dit, et propose
-/// « Reessayer » (jamais un aplat muet). Dans une petite bulle, seule l'action
-/// reste, sa phrase passe dans la voix du lecteur d'ecran.
+/// Une photo qui ne s'affiche pas le dit, et propose « Reessayer » (jamais un
+/// aplat muet). Dans une petite bulle, seule l'action reste, sa phrase passe
+/// dans la voix du lecteur d'ecran.
 class _EchecAffichage extends StatelessWidget {
   const _EchecAffichage({
     required this.phrase,
@@ -850,20 +841,18 @@ class _CercleEnvoi extends StatelessWidget {
 /// Une image retiree ou expiree : une fine ligne discrete, a la place du cadre
 /// vide, de la largeur de son contenu.
 class LigneImageRetiree extends StatelessWidget {
-  /// Cree la ligne. C3 (revue finale du 04/12, point 1) : [texte] remplace la
-  /// phrase de l'image retiree (photo dont l'envoi n'a pas abouti).
+  /// Cree la ligne. [texte] remplace la phrase de l'image retiree (photo dont
+  /// l'envoi n'a pas abouti).
   const LigneImageRetiree({super.key, this.texte, this.encre, this.icone});
 
   /// La phrase ; `null` : « Image retiree apres 90 jours ».
   final String? texte;
 
-  /// C3 (relecture adverse du 04/12, point 5) : l'encre de la bulle qui porte
-  /// la ligne (la bulle de soi est violette : l'encre attenuee de la page n'y
-  /// se lit pas) ; `null` : l'encre attenuee.
+  /// L'encre de la bulle qui porte la ligne (la bulle de soi est violette :
+  /// l'encre attenuee de la page n'y se lit pas) ; `null` : l'encre attenuee.
   final Color? encre;
 
-  /// C3 (verification du 04/12, point 5) : l'icone de la ligne ; `null` :
-  /// celle de l'image retiree.
+  /// L'icone de la ligne ; `null` : celle de l'image retiree.
   final AppIcon? icone;
 
   @override

@@ -22,15 +22,14 @@ import 'contexte_classe.dart';
 
 /// Les ressources de la classe, telles que le serveur les laisse voir.
 ///
-/// Leve `CapaciteIndisponible('LOT-C')` tant que la Bibliotheque sert son
-/// catalogue local vide : la source existe (`library_resource`,
-/// `ressources_du_groupe`, `0032` a `0035`), l'adaptateur Supabase
-/// (`lib/core/tc_bibliotheque/catalogue_supabase.dart`, lot C) manque. Un
-/// catalogue local vide ferait dire « aucune ressource » a tort.
+/// Leve `CapaciteIndisponible` tant que la Bibliotheque sert son catalogue
+/// local vide : la source existe (`library_resource`, `ressources_du_groupe`,
+/// `0032` a `0035`), l'adaptateur Supabase manque. Un catalogue local vide
+/// ferait dire « aucune ressource » a tort.
 ///
-/// ponytail: le type du catalogue dit s'il est branche ; plafond : un
-/// catalogue local peuple (Playground) passe aussi pour « non branche ».
-/// Remplacer par un indicateur du port quand l'adaptateur existera.
+/// ponytail: le type du catalogue dit s'il est branche ; plafond : un catalogue
+/// local peuple (Playground) passe aussi pour « non branche ». Remplacer par un
+/// indicateur du port quand l'adaptateur existera.
 final FutureProviderFamily<List<LibraryResource>, String>
 ressourcesClasseProvider = FutureProvider.family<List<LibraryResource>, String>(
   (Ref ref, String classeId) async {

@@ -1,9 +1,4 @@
-// COUPE-MOTS-FOND-1 (5) et (3) : la garde du rendu sur la coque de
-// l'administration aux gabarits intermediaires et grands, ou la fiche a vu
-// des mots tronques : 700 x 900 texte x1 (rangee de filtres
-// d'Observations, menus sortis de la vue), 800 x 900 texte x2 (rail),
-// 1280 x 800 texte x2 (barre laterale et son pied, Journal). Francais et
-// arabe, standard et Interface guidee ; memes ecrans que
+// Francais et arabe, standard et Interface guidee ; memes ecrans que
 // `coupe_mots_balayage_admin_test.dart`.
 
 import 'package:flutter/material.dart';

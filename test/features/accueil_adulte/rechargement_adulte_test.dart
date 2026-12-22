@@ -1,8 +1,8 @@
-// FN-112, second defaut (prod du 01/11/2026) : l'eleve adulte accepte qui
-// recharge `/eleve/adulte` tombait sur « Vous n'avez pas acces a cette
-// page ». Au rechargement, la session arrive avant sa capacite « eleve
-// autonome » : le routeur refusait sur un faux qui n'etait pas une reponse,
-// puis la capacite lue ne le sortait plus de `/acces-refuse`.
+// Second defaut : l'eleve adulte accepte qui recharge `/eleve/adulte` tombait
+// sur « Vous n'avez pas acces a cette page ». Au rechargement, la session
+// arrive avant sa capacite « eleve autonome » : le routeur refusait sur un faux
+// qui n'etait pas une reponse, puis la capacite lue ne le sortait plus de
+// `/acces-refuse`.
 //
 // Le vrai routeur, une session qui se resout pendant le test (comme au
 // rechargement), et un port de capacite qui repond quand le test le dit.

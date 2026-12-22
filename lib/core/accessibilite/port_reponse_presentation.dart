@@ -1,5 +1,5 @@
-/// BACK-FRONT-AGE-1 (MA-9) : la reponse du tuteur a la demande de presentation
-/// standard d'un eleve mineur (MA-8, `port_demande_presentation.dart`).
+/// La reponse du tuteur a la demande de presentation standard d'un eleve
+/// mineur.
 ///
 /// Le tuteur voit les demandes en attente de son foyer et les accepte ou les
 /// refuse. Aucune date de naissance, aucun age : le client ne lit que la

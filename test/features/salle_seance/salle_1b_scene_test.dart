@@ -1,9 +1,8 @@
-// SALLE-1B (reprise du 10/12/2026, parcours 1, `fonctions.json` T01 a T08 et
-// B01 a B05) : la scene libre. Chaque critere est joue dans la VRAIE salle
-// (`SallePage`), enseignant et eleve, aux tailles de la recette (390 x 844,
-// 844 x 390, 768 x 1024, 1024 x 768, 1280 x 800, 1440 x 900), le Coran
-// presente page 42 avec la police du mushaf. Les captures de preuve sont dans
-// `salle_1b_capture_test.dart` (sautees sans CAPTURE_DIR).
+// Chaque critere est joue dans la VRAIE salle (`SallePage`), enseignant et
+// eleve, aux tailles de la recette (390 x 844, 844 x 390, 768 x 1024, 1024 x
+// 768, 1280 x 800, 1440 x 900), le Coran presente page 42 avec la police du
+// mushaf. Les captures de preuve sont dans `salle_1b_capture_test.dart`
+// (sautees sans CAPTURE_DIR).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,10 +81,9 @@ Map<String, Rect> flottants(WidgetTester tester) {
   return r;
 }
 
-/// SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « le support est roi ») :
-/// visibles, la capsule, la barre et le zoom flottent sur la page ; au delai
-/// ([AppMouvement.masquageSalle]) ils s'effacent ensemble et rien ne la
-/// couvre plus. On attend donc le masquage avant de mesurer.
+/// Visibles, la capsule, la barre et le zoom flottent sur la page ; au delai
+/// ([AppMouvement.masquageSalle]) ils s'effacent ensemble et rien ne la couvre
+/// plus. On attend donc le masquage avant de mesurer.
 Future<void> rienNeCouvre(WidgetTester tester, String contexte) async {
   await tester.pump(AppMouvement.masquageSalle + const Duration(seconds: 1));
   await tester.pump(const Duration(milliseconds: 600));
@@ -139,9 +137,9 @@ void main() {
           await tester.pump(const Duration(milliseconds: 800));
           await tester.pump();
           expect(find.text(t.salle.secours.reconnexion), findsWidgets);
-          // SALLE-UN-SEUL-CORPS : la reconnexion retient les commandes (elles
-          // flottent sur la page tant qu'elle dure) ; son mot se lit dans la
-          // ligne du haut, hors de la page.
+          // La reconnexion retient les commandes (elles flottent sur la page
+          // tant qu'elle dure) ; son mot se lit dans la ligne du haut, hors de
+          // la page.
           expect(
             find.descendant(
               of: find.byKey(cleLigneMentionSalle),
@@ -193,9 +191,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(SallePage.activerSonKey), findsOneWidget);
       expect(find.text(t.salle.sonBloque), findsNothing);
-      // SALLE-UN-SEUL-CORPS : tant que le son reste muet, sa pastille d'icone
-      // seule se tient au coin de fin du haut (une cible, rien de plus) ; elle
-      // part des que le son passe.
+      // Tant que le son reste muet, sa pastille d'icone seule se tient au coin
+      // de fin du haut (une cible, rien de plus) ; elle part des que le son
+      // passe.
       final Rect son = tester.getRect(find.byKey(SallePage.activerSonKey));
       expect(son.width, lessThanOrEqualTo(48 + 0.5));
       expect(son.top, lessThan(pageRect(tester).top + 48));
@@ -203,9 +201,8 @@ void main() {
   });
 
   group('T04 : la camera eteinte se lit barree, sans rouge', () {
-    // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : le fond de la barre dans
-    // tous les etats ; fermee, l'icone barree seule ; le rouge reste a
-    // Quitter. Remplace SALLE-1B T04 (camera eteinte rouge).
+    // Le fond de la barre dans tous les etats ; fermee, l'icone barree seule ;
+    // le rouge reste a Quitter.
     testWidgets('telephone : eteinte = barree, fond de la barre', (
       WidgetTester tester,
     ) async {
@@ -286,8 +283,8 @@ void main() {
           .widgetList<TuileCommandeSalle>(find.byType(TuileCommandeSalle))
           .where((TuileCommandeSalle t) => t.ton == TonTuileSalle.ouvert)
           .length;
-      // SALLE-1E (4) : sous 1200 points un panneau est par-dessus la page ;
-      // rien n'est ouvert d'office, on demande les Eleves.
+      // Sous 1200 points un panneau est par-dessus la page ; rien n'est ouvert
+      // d'office, on demande les Eleves.
       expect(marques(), 0, reason: 'aucun panneau par-dessus au depart');
       await tester.tap(find.byKey(const ValueKey<String>('salle-eleves')));
       await tester.pumpAndSettle();
@@ -509,8 +506,8 @@ void main() {
           lessThanOrEqualTo(capsule.height + 4),
           reason: 'meme hauteur que la capsule : $p / $capsule',
         );
-        // SALLE-UN-SEUL-CORPS : le profil deplie flotte sur la page, a la
-        // place de l'ile, et part avec les commandes.
+        // Le profil deplie flotte sur la page, a la place de l'ile, et part
+        // avec les commandes.
         expect(find.byKey(ZoneChrono.cle).hitTestable(), findsNothing);
       });
     }
@@ -618,8 +615,8 @@ void main() {
     ) async {
       for (final Size taille in toutes) {
         await monterScene(tester, role: 'teacher', taille: taille);
-        // SALLE-1E (21) : « En ligne » est le mot du panneau des eleves ; la
-        // ligne d'etat de la salle ne le dit toujours pas.
+        // « En ligne » est le mot du panneau des eleves ; la ligne d'etat de la
+        // salle ne le dit toujours pas.
         expect(
           find.descendant(
             of: find.byKey(LigneEtatSalle.cle),

@@ -1,14 +1,13 @@
-// GESTES-POINTEUR (directeur, 11/11/2026, cahier de la salle §8) : ce qu'un
-// geste de la salle dit a la personne, a UNE place, la meme pour tous les
-// roles et tous les ecrans.
+// Ce qu'un geste de la salle dit a la personne, a UNE place, la meme pour tous
+// les roles et tous les ecrans.
 //
 // Le defaut G-1 : « Le professeur vous appelle » vivait dans une couche que le
 // telephone masque au bout de trois secondes ; l'eleve qui lisait ne voyait
 // rien, et l'enseignant ne savait jamais si son geste etait parti.
 //
 // [CoucheAnnonceGeste] pose l'annonce par-dessus la salle, en tete, un court
-// instant ([AppMouvement.annonceGesteMaintien], tenu par l'ecran qui la
-// pose) : elle ne pousse rien, ne reduit pas la page, et s'efface seule.
+// instant ([AppMouvement.annonceGesteMaintien], tenu par l'ecran qui la pose) :
+// elle ne pousse rien, ne reduit pas la page, et s'efface seule.
 
 import 'package:flutter/material.dart';
 
@@ -42,10 +41,10 @@ class AnnonceGeste {
   /// La cle posee sur le bandeau (tests).
   final Key? cle;
 
-  /// ENTREE-ROBUSTE (12/11/2026) : le lien qui regle la situation
-  /// (`LienFleche`), au plus un, pour une annonce qui reste tant que la
-  /// situation dure (« Activer le son »). Hors de l'egalite : un lien
-  /// reconstruit a chaque dessin ne doit pas rejouer l'entree de l'annonce.
+  /// Le lien qui regle la situation (`LienFleche`), au plus un, pour une
+  /// annonce qui reste tant que la situation dure (« Activer le son »). Hors de
+  /// l'egalite : un lien reconstruit a chaque dessin ne doit pas rejouer
+  /// l'entree de l'annonce.
   final Widget? action;
 
   @override
@@ -60,10 +59,9 @@ class AnnonceGeste {
   int get hashCode => Object.hash(titre, message, ton, cle);
 }
 
-/// VIDEO-SOBRE (arbitrage du pilote du 04/12/2026) : ce qui ne doit jamais
-/// passer sous l'annonce (la capsule de la video de l'enseignant au
-/// telephone). L'annonce se pose sous lui, a sa place reservee ; lui ne
-/// bouge pas.
+/// Ce qui ne doit jamais passer sous l'annonce (la capsule de la video de
+/// l'enseignant au telephone). L'annonce se pose sous lui, a sa place reservee
+/// ; lui ne bouge pas.
 class EviteParAnnonce extends StatefulWidget {
   /// Cree la zone evitee.
   const EviteParAnnonce({required this.child, super.key});
@@ -240,9 +238,8 @@ class _CoucheAnnonceGesteState extends State<CoucheAnnonceGeste> {
                     maxWidth: AppPage.largeurDialogue,
                   ),
                   // « Reduire les animations » : l'annonce reste, le fondu
-                  // disparait.
-                  // TRANSITIONS-SALLE (11/11/2026) : elle entre par le haut
-                  // sur le ressort sans rebond, et sort en fondu, plus vite.
+                  // disparait. Elle entre par le haut sur le ressort sans
+                  // rebond, et sort en fondu, plus vite.
                   child: AnimatedSwitcher(
                     duration: AppMouvement.duree(
                       context,
@@ -281,10 +278,10 @@ class _CoucheAnnonceGesteState extends State<CoucheAnnonceGeste> {
   }
 }
 
-/// TRANSITIONS-SALLE : l'annonce qui arrive descend du haut (une part de sa
-/// hauteur, [AppMouvement.glisseAnnonce]) sur le ressort sans rebond, en
-/// apparaissant ; celle qui part s'efface seulement (aucun glissement de
-/// sortie). Partage avec toute couche qui annonce en tete.
+/// L'annonce qui arrive descend du haut (une part de sa hauteur,
+/// [AppMouvement.glisseAnnonce]) sur le ressort sans rebond, en apparaissant ;
+/// celle qui part s'efface seulement (aucun glissement de sortie). Partage avec
+/// toute couche qui annonce en tete.
 Widget entreeParLeHaut(Widget enfant, Animation<double> animation) =>
     AnimatedBuilder(
       animation: animation,

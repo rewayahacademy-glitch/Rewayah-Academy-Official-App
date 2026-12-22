@@ -83,47 +83,40 @@ class ActionPrincipale extends StatelessWidget {
   });
 
   /// La paire de la surface sur laquelle une action [NiveauAction.tertiaire]
-  /// est posee, quand ce n'est pas celle de la page : la salle en direct
-  /// (`surfaceInverse`, SALLE-ENCRE-1), ou `inkAccent` disparait (sombre sur
-  /// sombre en clair, clair sur clair en sombre). Au repos, le texte en prend
-  /// l'encre ; au survol, la paire douce de l'accent garde son propre couple.
-  /// Ignore pour les autres niveaux, qui portent leur fond. `null` :
-  /// `inkAccent`.
+  /// est posee, quand ce n'est pas celle de la page : la salle en direct, ou
+  /// `inkAccent` disparait (sombre sur sombre en clair, clair sur clair en
+  /// sombre). Au repos, le texte en prend l'encre ; au survol, la paire douce
+  /// de l'accent garde son propre couple. Ignore pour les autres niveaux, qui
+  /// portent leur fond. `null` : `inkAccent`.
   final AppColorPair? encre;
 
   /// Vrai pour peindre le niveau [NiveauAction.principale] en aplat
   /// `surfacePrimary` (violet plein et encre claire en clair, accent plein en
-  /// sombre) au lieu de la lavande douce, comme en Interface guidee. Reserve a
-  /// l'action qui fait avancer un parcours (« Continuer », « Envoyer ma
-  /// candidature ») et a l'unique invitation d'un ecran de la Salle d'examen
-  /// (« Partager », CAND-06) : demande du directeur du 22/10/2026, la lavande
-  /// douce y paraissait desactivee meme apres un choix. Un bouton inerte garde
-  /// son propre aspect. Ignore pour les autres niveaux.
+  /// sombre) au lieu de la lavande douce, comme en Interface guidee. Un bouton
+  /// inerte garde son propre aspect. Ignore pour les autres niveaux.
   final bool affirmee;
 
-  /// VT-F (maquette de la vitrine, directeur 30/11/2026) : le bouton « Choisir »
-  /// d'une carte est **sombre** (`surfaceInverse`), sa fleche dans un petit
-  /// carre arrondi teinte. Vaut pour tous les niveaux. Les cartes de
-  /// la vitrine n'ont pas de bouton plein : celui-ci est la signature de la
-  /// carte, pas une action principale d'ecran.
+  /// VT-F : le bouton « Choisir » d'une carte est **sombre**
+  /// (`surfaceInverse`), sa fleche dans un petit carre arrondi teinte. Vaut
+  /// pour tous les niveaux. Les cartes de la vitrine n'ont pas de bouton plein
+  /// : celui-ci est la signature de la carte, pas une action principale
+  /// d'ecran.
   final bool sombre;
 
   /// VT-F : une icone apres le libelle (le chevron de « Tous les details »).
   final AppIcon? iconeFin;
 
-  /// Vrai pour poser le LIBELLE au bord de debut du contenu (lot K, point
-  /// 3) : un bouton texte ([NiveauAction.tertiaire]) seul en debut de ligne
-  /// se lisait en retrait de sa marge interne (12 en format reduit, 20
-  /// sinon), « Mode focus » sous le titre du canal par exemple. Le bouton
-  /// glisse de cette marge vers le debut (vers la droite en arabe) : son
-  /// texte s'aligne sur le titre, sa cible garde ses 48 points et son fond
-  /// de survol deborde dans la gouttiere. La mise en page ne change pas.
-  /// Reserve aux boutons sans fond ni filet au repos, en debut de ligne.
+  /// 3) : un bouton texte ([NiveauAction.tertiaire]) seul en debut de ligne se
+  /// lisait en retrait de sa marge interne (12 en format reduit, 20 sinon), «
+  /// Mode focus » sous le titre du canal par exemple. Le bouton glisse de cette
+  /// marge vers le debut (vers la droite en arabe) : son texte s'aligne sur le
+  /// titre, sa cible garde ses 48 points et son fond de survol deborde dans la
+  /// gouttiere. La mise en page ne change pas. Reserve aux boutons sans fond ni
+  /// filet au repos, en debut de ligne.
   final bool affleurant;
 
-  /// Ce que lit le lecteur d'ecran quand le verbe visible ne suffit pas :
-  /// « Retirer devoir.pdf » sous un « Retirer » (revue COM-F-R, m3). Par
-  /// defaut, le libelle.
+  /// Ce que lit le lecteur d'ecran quand le verbe visible ne suffit pas : «
+  /// Retirer devoir.pdf » sous un « Retirer ». Par defaut, le libelle.
   final String? libelleSemantique;
 
   /// Vrai pour prendre le focus clavier a l'ouverture de l'ecran : un ecran
@@ -144,43 +137,37 @@ class ActionPrincipale extends StatelessWidget {
   /// lire actif, jamais comme un bouton grise. Ignore pour les autres niveaux.
   final bool doux;
 
-  /// Marges laterales reduites (8 au lieu de 20) et ecart de 4 entre l'icone
-  /// et le libelle, **meme hauteur** : pour des boutons egaux cote a cote qui
-  /// doivent garder leur libelle sur une ligne (CONNEXION-ALIGN, decision du
-  /// pilote du 04/11/2026). Faux par defaut : rien ne change ailleurs. Sans
-  /// effet sur le format reduit ([compacte]), qui a deja ses marges.
+  /// Marges laterales reduites (8 au lieu de 20) et ecart de 4 entre l'icone et
+  /// le libelle, **meme hauteur** : pour des boutons egaux cote a cote qui
+  /// doivent garder leur libelle sur une ligne. Faux par defaut : rien ne
+  /// change ailleurs. Sans effet sur le format reduit ([compacte]), qui a deja
+  /// ses marges.
   final bool margeHorizontaleReduite;
 
   /// Libelle au registre `labelMedium` au lieu de `labelLarge`, pour des
   /// boutons egaux cote a cote dont le libelle doit tenir en deux lignes au
-  /// plus (CONNEXION-ALIGN, decision du pilote du 04/11/2026). Faux par
-  /// defaut : rien ne change ailleurs.
+  /// plus. Faux par defaut : rien ne change ailleurs.
   final bool libelleReduit;
 
-  /// ENTREE-PRAXIS (maquette « Praxis vous accueille », pilote, 20/11/2026) :
-  /// pendant [enCours], le bouton garde la peinture de son niveau (plein et
+  /// Pendant [enCours], le bouton garde la peinture de son niveau (plein et
   /// violet pour l'action principale affirmee) au lieu de la peinture inerte,
-  /// affiche ce libelle d'attente (« Envoi du lien… ») a la place de
-  /// [libelle], et le fait battre doucement (aucun battement sous « Réduire
-  /// les effets »). Il reste inactif : pas de second envoi. Le lecteur
-  /// d'ecran garde [libelle] et la region vivante. Nul par defaut : rien ne
-  /// change ailleurs.
+  /// affiche ce libelle d'attente (« Envoi du lien… ») a la place de [libelle],
+  /// et le fait battre doucement (aucun battement sous « Réduire les effets »).
+  /// Il reste inactif : pas de second envoi. Le lecteur d'ecran garde [libelle]
+  /// et la region vivante. Nul par defaut : rien ne change ailleurs.
   ///
-  /// H11 (directeur, 18/12/2026 : « les états de chargement […] tu en as
-  /// supprimé quelques-uns. Par exemple, les boutons de connexion ») :
-  /// l'anneau qui tourne ([AttenteVivante]) revient devant ce libelle. Le
-  /// 20/11 (aeed714742), il avait ete retire de l'attente pleine : sous
-  /// « Réduire les effets », le bouton de connexion ne montrait plus rien qui
-  /// attende (ni anneau, ni battement), seulement un autre mot.
+  /// L'anneau qui tourne ([AttenteVivante]) revient devant ce libelle. Le 20/11
+  /// (aeed714742), il avait ete retire de l'attente pleine : sous « Réduire les
+  /// effets », le bouton de connexion ne montrait plus rien qui attende (ni
+  /// anneau, ni battement), seulement un autre mot.
   final String? libelleAttente;
 
-  /// ENTREE-PRAXIS (maquette) : un bouton secondaire au filet le plus pale de
-  /// la rampe (`borderHairline`, 1,5) au lieu de `borderStrong`. Faux par
-  /// defaut : rien ne change ailleurs.
+  /// Un bouton secondaire au filet le plus pale de la rampe (`borderHairline`,
+  /// 1,5) au lieu de `borderStrong`. Faux par defaut : rien ne change ailleurs.
   final bool filetPale;
 
   /// Le libelle du bouton. **Un verbe et son objet** : « Poser un creneau »,
-  /// pas « Valider » (`02-regles-ux.md` section 9).
+  /// pas « Valider ».
   final String libelle;
 
   /// L'action. `null` rend le bouton inerte, et le dit visuellement.
@@ -192,12 +179,10 @@ class ActionPrincipale extends StatelessWidget {
   /// Remplace le libelle par un indicateur d'activite, et bloque la pression.
   final bool enCours;
 
-  /// FLUIDITE-1 (DECISION-FLUIDITE-2026-11-07 §2) : « une reussite se
-  /// voit ». A chaque nouvelle valeur non nulle, posee par l'ecran **apres
-  /// la confirmation du serveur**, une coche breve est jouee une seule fois
-  /// sur le bouton (opacite et echelle), puis le libelle revient. Nul : rien.
-  /// En mouvement reduit, la coche s'affiche fixe le meme temps, sans
-  /// mouvement.
+  /// A chaque nouvelle valeur non nulle, posee par l'ecran **apres la
+  /// confirmation du serveur**, une coche breve est jouee une seule fois sur le
+  /// bouton (opacite et echelle), puis le libelle revient. Nul : rien. En
+  /// mouvement reduit, la coche s'affiche fixe le meme temps, sans mouvement.
   final Object? reussite;
 
   /// Vrai pour que le bouton prenne toute la largeur offerte, faux pour qu'il
@@ -213,16 +198,15 @@ class ActionPrincipale extends StatelessWidget {
   /// usage est le logo Google du bouton de connexion, qu'une marque tierce
   /// impose de montrer tel quel. Ce n'est pas une porte d'entree pour
   /// l'iconographie du produit : une action du produit se nomme, elle ne
-  /// s'illustre pas (`docs/archive/2026-09-pre-remise-a-plat/design/02-regles-ux.md` section 9).
+  /// s'illustre pas.
   ///
   /// L'indicateur d'activite le remplace tant que [enCours] vaut vrai : les
   /// deux occuperaient la meme place, et c'est l'attente qui prime.
   final Widget? prefixe;
 
   /// Pose une fleche apres le libelle : « Voir la classe -> ». C'est l'anatomie
-  /// du CTA dominant des maquettes Tuteur (decisions du coordinateur, section
-  /// 3, point 3). Decorative : le libelle seul porte le sens, l'etiquette
-  /// semantique ne change pas. Miroitee en arabe.
+  /// du CTA dominant des maquettes Tuteur. Decorative : le libelle seul porte
+  /// le sens, l'etiquette semantique ne change pas. Miroitee en arabe.
   final bool fleche;
 
   /// Forme pilule (`AppRadius.full`) au lieu du rayon `sm` des boutons.
@@ -260,8 +244,7 @@ class ActionPrincipale extends StatelessWidget {
     final AppMetriques metriques = AppMetriques.of(context);
     final bool actif = onPress != null && !enCours;
     final bool reduit = compacte && !metriques.estEnfant;
-    // ENTREE-PRAXIS : l'attente pleine peint le bouton comme actif, sans
-    // le rendre pressable.
+    // L'attente pleine peint le bouton comme actif, sans le rendre pressable.
     final bool peintActif = actif || _attentePleine;
 
     final Widget bouton = Pressable.selon(
@@ -282,13 +265,12 @@ class ActionPrincipale extends StatelessWidget {
           actif: peintActif,
           reduit: reduit,
         );
-        // R-12 (decision du directeur du 05/10, choix a) : `widthFactor: 1`.
-        // Un `Center` sans facteur prenait toute la largeur offerte par un
-        // parent souple (`Wrap`, `Align`, `Column` en debut) et y centrait la
-        // pastille : « Mode focus », « Quitter le focus », « Enregistrer » se
-        // posaient au milieu de leur ligne. Il ne garde que la cible tactile
-        // autour de la pastille ; c'est le parent qui place le bouton (en
-        // debut de ligne, miroir en arabe).
+        // R-12 : `widthFactor: 1`. Un `Center` sans facteur prenait toute la
+        // largeur offerte par un parent souple (`Wrap`, `Align`, `Column` en
+        // debut) et y centrait la pastille : « Mode focus », « Quitter le focus
+        // », « Enregistrer » se posaient au milieu de leur ligne. Il ne garde
+        // que la cible tactile autour de la pastille ; c'est le parent qui
+        // place le bouton (en debut de ligne, miroir en arabe).
         return reduit ? Center(widthFactor: 1, child: corps) : corps;
       },
     );
@@ -343,9 +325,9 @@ class ActionPrincipale extends StatelessWidget {
                 : Border.fromBorderSide(peinture.filet!),
           ),
           child: Padding(
-            // FLUIDITE-1 : en attente, sans prefixe, l'anneau entre dans la
-            // rangee ; la marge laterale lui cede sa place de chaque cote,
-            // pour que le bouton garde sa largeur.
+            // En attente, sans prefixe, l'anneau entre dans la rangee ; la
+            // marge laterale lui cede sa place de chaque cote, pour que le
+            // bouton garde sa largeur.
             padding: EdgeInsets.symmetric(
               horizontal: _margeLaterale(
                 reduit
@@ -361,12 +343,11 @@ class ActionPrincipale extends StatelessWidget {
               heightFactor: 1,
               child: Semantics(
                 liveRegion: enCours,
-                // Correction du garde-cap (07/11) : l'attente se voit dans
-                // TOUS les modes. Le contenu passe a [_opaciteAttente] :
-                // anime sur `micro` en mouvement normal, immediat en
-                // mouvement reduit (ou l'anneau ne tourne pas).
+                // Le contenu passe a [_opaciteAttente] : anime sur `micro` en
+                // mouvement normal, immediat en mouvement reduit (ou l'anneau
+                // ne tourne pas).
                 child: _AvecIndicateur(
-                  // H11 : l'attente pleine garde l'anneau devant son libelle.
+                  // L'attente pleine garde l'anneau devant son libelle.
                   enCours: enCours,
                   reussite: reussite,
                   // L'attente pleine ne montre pas le prefixe : l'anneau
@@ -396,11 +377,11 @@ class ActionPrincipale extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
-                              // BOUTON-ATTENTE (DECISION-FLUIDITE-2026-11-07 §2) : le
-                              // prefixe, le libelle et la fleche restent en place pendant
-                              // l'attente : le bouton garde sa taille, et un libelle
-                              // d'attente (« Ouverture du support... ») se lit entier.
-                              // L'attente vivante passe par-dessus (voir plus bas).
+                              // Le prefixe, le libelle et la fleche restent en
+                              // place pendant l'attente : le bouton garde sa
+                              // taille, et un libelle d'attente (« Ouverture du
+                              // support... ») se lit entier. L'attente vivante
+                              // passe par-dessus (voir plus bas).
                               if (prefixe != null) ...<Widget>[
                                 // En attente, l'anneau prend la place du prefixe :
                                 // le prefixe garde sa place, invisible.
@@ -418,9 +399,9 @@ class ActionPrincipale extends StatelessWidget {
                               // annonce le bouton deux fois.
                               Flexible(
                                 child: ExcludeSemantics(
-                                  // DASH-MA-PROD (lecon 8) : a 200 % dans une place
-                                  // etroite, « Reessay / er » ; le mot entier se
-                                  // reduit plutot que d'etre coupe.
+                                  // A 200 % dans une place etroite, « Reessay /
+                                  // er » ; le mot entier se reduit plutot que
+                                  // d'etre coupe.
                                   child: TexteSansCoupure(
                                     libelle,
                                     textAlign: TextAlign.center,
@@ -522,15 +503,13 @@ class ActionPrincipale extends StatelessWidget {
   /// l'opacite ferait tomber tout le sous-arbre sous le seuil de contraste. Il
   /// change de paire, donc son texte reste lisible et suit son fond.
   ///
-  /// **Un [NiveauAction.principale] desactive reste plus lourd qu'un
-  /// secondaire au repos** (lot T2, cause n2 mesuree du rejet du 11 septembre
   /// 2026) : avant ce lot, le fond `surfaceSunken` se fondait presque dans
   /// `surfaceCanvas` (1,06:1 d'ecart) et le filet `borderResting` etait le plus
   /// faible de la rampe, si bien que le bouton le plus important de l'ecran
-  /// disparaissait au premier champ vide et se lisait comme une panne. Il
-  /// passe desormais sur `surfaceRaised` avec le filet `borderStrong`, plus
-  /// epais que celui d'un secondaire (3 contre 1) : la forme reste visible et
-  /// pese plus, seule l'encre `inkMuted` dit qu'il attend une condition.
+  /// disparaissait au premier champ vide et se lisait comme une panne. Il passe
+  /// desormais sur `surfaceRaised` avec le filet `borderStrong`, plus epais que
+  /// celui d'un secondaire (3 contre 1) : la forme reste visible et pese plus,
+  /// seule l'encre `inkMuted` dit qu'il attend une condition.
   ///
   /// Le survol n'invente aucune couleur : il passe au registre doux de la meme
   /// famille pour les niveaux plats, et pose le filet fort sur le niveau plein.
@@ -590,8 +569,8 @@ class ActionPrincipale extends StatelessWidget {
           final AppColorPair paire = etat.survole
               ? palette.washAccent
               : palette.surfaceRaised;
-          // Surface pleine a filet fin (images CLV-10) : `borderStrong` garde
-          // le contraste du contour, l'epaisseur 1 le rend discret.
+          // Surface pleine a filet fin : `borderStrong` garde le contraste du
+          // contour, l'epaisseur 1 le rend discret.
           return _Peinture(
             fond: paire.background,
             encre: paire.applyTo,
@@ -645,17 +624,16 @@ class _Peinture {
   final BorderSide? filet;
 }
 
-/// La rangee d'actions du contrat B (DESIGN-GOV-2026-09-26 section 4 bis.2) :
-/// la sortie avant la poursuite, groupees au bord de fin, chacune a la
-/// largeur de son libelle, 8 entre les deux.
+/// La rangee d'actions du contrat B : la sortie avant la poursuite, groupees au
+/// bord de fin, chacune a la largeur de son libelle, 8 entre les deux.
 ///
-/// Quand la rangee ne tient pas sur une ligne, les actions s'empilent dans
-/// le meme ordre, **a la meme largeur** (celle du plus long libelle, bornee a
-/// la place offerte), le groupe toujours cale au bord de fin : jamais une
-/// colonne en escalier (HU-1, EA-PL).
+/// Quand la rangee ne tient pas sur une ligne, les actions s'empilent dans le
+/// meme ordre, **a la meme largeur** (celle du plus long libelle, bornee a la
+/// place offerte), le groupe toujours cale au bord de fin : jamais une colonne
+/// en escalier.
 ///
-/// Extraite de `EtatSysteme` et de l'invitation du Foyer (HU-1) : une seule
-/// rangee, jamais recopiee. Elle vit ici, avec les actions qu'elle range.
+/// Extraite de `EtatSysteme` et de l'invitation du Foyer : une seule rangee,
+/// jamais recopiee. Elle vit ici, avec les actions qu'elle range.
 class RangeeActions extends MultiChildRenderObjectWidget {
   /// Cree la rangee ; [children] dans l'ordre de lecture du contrat B.
   const RangeeActions({
@@ -665,9 +643,9 @@ class RangeeActions extends MultiChildRenderObjectWidget {
   });
 
   /// Vrai pour qu'une rangee qui ne tient pas s'empile **pleine largeur**
-  /// (toute la place offerte) au lieu de la largeur du plus long libelle :
-  /// le formulaire d'entree sur ordinateur a texte agrandi, qui retrouve
-  /// alors la colonne du telephone (directeur, 25/10/2026). Faux par defaut.
+  /// (toute la place offerte) au lieu de la largeur du plus long libelle : le
+  /// formulaire d'entree sur ordinateur a texte agrandi, qui retrouve alors la
+  /// colonne du telephone. Faux par defaut.
   final bool pileePleineLargeur;
 
   @override
@@ -941,11 +919,11 @@ class AttenteVivante extends StatelessWidget {
   }
 }
 
-/// La coche de reussite (FLUIDITE-1, decision §2) : le libelle s'efface, la
-/// coche entre (opacite et echelle), reste [AppMouvement.reussiteMaintien],
-/// puis sort et le libelle revient. **Une seule fois par jeton** : l'etat vit
-/// tant que le jeton ne change pas. Mouvement reduit : la coche s'affiche
-/// fixe le meme temps, sans mouvement. Annoncee au lecteur d'ecran.
+/// La coche de reussite : le libelle s'efface, la coche entre (opacite et
+/// echelle), reste [AppMouvement.reussiteMaintien], puis sort et le libelle
+/// revient. **Une seule fois par jeton** : l'etat vit tant que le jeton ne
+/// change pas. Mouvement reduit : la coche s'affiche fixe le meme temps, sans
+/// mouvement. Annoncee au lecteur d'ecran.
 @visibleForTesting
 class CocheReussite extends StatefulWidget {
   /// Cree la coche, dans l'encre du bouton, par-dessus [child].
@@ -1047,9 +1025,9 @@ class _CocheReussiteState extends State<CocheReussite>
   }
 }
 
-/// ENTREE-PRAXIS : le battement du libelle d'attente pleine
-/// ([ActionPrincipale.libelleAttente]) : l'opacite va et vient doucement,
-/// comme dans la maquette. Sous « Réduire les effets », le libelle reste fixe.
+/// Le battement du libelle d'attente pleine ([ActionPrincipale.libelleAttente])
+/// : l'opacite va et vient doucement, comme dans la maquette. Sous « Réduire
+/// les effets », le libelle reste fixe.
 class _BattementAttente extends StatefulWidget {
   const _BattementAttente({required this.child});
 

@@ -30,9 +30,9 @@ final Provider<ImageProvider<Object> Function(Uri url)> imagePieceProvider =
           (Uri url) => NetworkImage(url.toString()),
     );
 
-/// Ouvre la visionneuse de la piece (AD-7) par le composant partage
-/// [AppBottomSheet.ouvrirLecture]. La future se complete a la fermeture,
-/// quel qu'en soit le chemin : l'appelant y rend le focus.
+/// Ouvre la visionneuse de la piece par le composant partage
+/// [AppBottomSheet.ouvrirLecture]. La future se complete a la fermeture, quel
+/// qu'en soit le chemin : l'appelant y rend le focus.
 Future<void> ouvrirVisionneusePiece(
   BuildContext context, {
   required DossierPourRevue dossier,
@@ -86,9 +86,9 @@ class VisionneusePiece extends ConsumerStatefulWidget {
   /// Le dossier dont la piece est lue.
   final DossierPourRevue dossier;
 
-  /// Vrai quand la piece s'est affichee (premiere image peinte) ; faux sur
-  /// un echec de lecture (erreur, format, acces retire, indisponible,
-  /// aucune). La revue y ouvre ou referme ses verifications (P-ADM-06).
+  /// Vrai quand la piece s'est affichee (premiere image peinte) ; faux sur un
+  /// echec de lecture (erreur, format, acces retire, indisponible, aucune). La
+  /// revue y ouvre ou referme ses verifications.
   final ValueChanged<bool>? onLecture;
 
   /// Echelle maximale (400 %).
@@ -290,7 +290,7 @@ class _VisionneusePieceState extends ConsumerState<VisionneusePiece> {
 
   @override
   Widget build(BuildContext context) =>
-      // Piece d'identite : hors de la selection (directeur, 07/11/2026).
+      // Piece d'identite : hors de la selection.
       TexteProtege(child: _construireProtege(context));
 
   Widget _construireProtege(BuildContext context) {
@@ -322,10 +322,10 @@ class _VisionneusePieceState extends ConsumerState<VisionneusePiece> {
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints c) {
               final Widget actions = _actions(contenu);
-              // AD-11 (1.4.10) : a 400 % (320x256), la visionneuse n'a que
-              // 108 de haut et les actions empilees en prennent 108 (16 en
-              // bas). Sous 360, la piece garde la hauteur de la vue et les
-              // actions defilent dessous ; au-dessus, rendu inchange.
+              // A 400 % (320x256), la visionneuse n'a que 108 de haut et les
+              // actions empilees en prennent 108 (16 en bas). Sous 360, la
+              // piece garde la hauteur de la vue et les actions defilent
+              // dessous ; au-dessus, rendu inchange.
               if (c.maxHeight.isFinite && c.maxHeight < 360) {
                 return SingleChildScrollView(
                   child: Column(
@@ -420,13 +420,13 @@ class _VisionneusePieceState extends ConsumerState<VisionneusePiece> {
           liveRegion: true,
           child: EtatSysteme(
             nature: nature,
-            // Hors ligne se dit une fois (EA-HL-DOUBLE-1d) : le « wifi
-            // barre » est celui du bandeau de la page, visible au-dessus de
-            // la feuille ; la piece qui manque prend l'attente (sablier).
+            // Hors ligne se dit une fois : le « wifi barre » est celui du
+            // bandeau de la page, visible au-dessus de la feuille ; la piece
+            // qui manque prend l'attente (sablier).
             icone: nature == NatureEtat.horsLigne ? AppIcons.attente : null,
             titre: phrase,
             // Phrase vide : seul le texte exact de la spec s'affiche, sans la
-            // phrase generique commun.etats.* (§11.5, §26 ter).
+            // phrase generique commun.etats.*.
             phrase: '',
             libelleAction: action,
             onAction: onAction,
@@ -442,8 +442,8 @@ class _VisionneusePieceState extends ConsumerState<VisionneusePiece> {
         child: Center(
           child: AspectRatio(
             aspectRatio: _PieceFictive.ratio,
-            // Hauteur mesuree : `Skeleton` pose ses blocs dans une colonne
-            // non bornee, une hauteur infinie y echoue (HL-A-3, capture).
+            // Hauteur mesuree : `Skeleton` pose ses blocs dans une colonne non
+            // bornee, une hauteur infinie y echoue.
             child: LayoutBuilder(
               builder: (BuildContext context, BoxConstraints boite) =>
                   Skeleton(hauteur: boite.maxHeight),
@@ -549,8 +549,7 @@ class _BoutonZoom extends StatelessWidget {
 
   /// Faux a la borne (100 % pour reduire, 400 % pour agrandir) : le bouton
   /// disparait, sa place reste reservee pour que les autres ne bougent pas,
-  /// comme la fleche de `BarrePrecedentSuivant` (NAV-FLECHES-1). Jamais
-  /// grise (BOUTONS-GRISES-1).
+  /// comme la fleche de `BarrePrecedentSuivant`. Jamais grise.
   final bool visible;
 
   final AppIcon icone;
@@ -585,7 +584,7 @@ class _BoutonZoom extends StatelessWidget {
 class _PieceFictive extends StatelessWidget {
   const _PieceFictive();
 
-  /// Le rapport largeur / hauteur d'une carte (ID-1).
+  /// Le rapport largeur / hauteur d'une carte.
   static const double ratio = 1.586;
 
   @override
@@ -659,11 +658,10 @@ class _PieceFictive extends StatelessWidget {
       aspectRatio: ratio,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints c) {
-          // AD-11 (1.4.10) : a 400 % (320x256) la piece n'a que 123x60, moins
-          // que ses marges (34 en bas). La piece tient lieu d'image : sous
-          // 240 de large, elle est dessinee a sa taille nominale, texte non
-          // agrandi, puis reduite comme une image (le zoom l'agrandit).
-          // Au-dessus, rendu inchange.
+          // A 400 % (320x256) la piece n'a que 123x60, moins que ses marges (34
+          // en bas). La piece tient lieu d'image : sous 240 de large, elle est
+          // dessinee a sa taille nominale, texte non agrandi, puis reduite
+          // comme une image (le zoom l'agrandit). Au-dessus, rendu inchange.
           if (c.maxWidth >= 240) return carte;
           return FittedBox(
             child: SizedBox(

@@ -1,6 +1,5 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : le detail d'une date du
-// calendrier : ce qu'elle change, puis publier ou retirer de la publication,
-// ou la modifier.
+// Le detail d'une date du calendrier : ce qu'elle change, puis publier ou
+// retirer de la publication, ou la modifier.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

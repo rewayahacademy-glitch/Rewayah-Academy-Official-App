@@ -145,9 +145,8 @@ void main() {
       for (final bool avec in <bool>[false, true]) {
         final String etat = avec ? 'avec_donnees' : 'sans_donnees';
 
-        // L11 : les soldes ne sont plus sur Paiements du foyer (FI-VAGUE-R
-        // R1-06 : la synthese et les cartes de Ma famille les portent) ; la
-        // capture des soldes sur cette page n'a plus d'objet.
+        // Les soldes ne sont plus sur Paiements du foyer ; la capture des
+        // soldes sur cette page n'a plus d'objet.
         testWidgets('recharge $etat ${cas.$1}', (WidgetTester tester) async {
           final Future<List<BeneficiaireRecharge>> Function() lire = lecture(
             beneficiaires,

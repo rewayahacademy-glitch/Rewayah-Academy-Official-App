@@ -1,19 +1,16 @@
-// Lot VIGNETTE-TELEPHONE (directeur, 11/11/2026 : « est-ce qu'on peut bouger
-// les vignettes de video ou les cacher comme on le veut ? ... je parlais du
-// mobile, telephone »). La vraie composition de l'eleve dans `/salle`
-// (`TelephonePleinEcran`), page presentee par l'enseignant :
-// - glisser la vignette au-dela d'un bord la range ; une languette reste sur
-//   ce bord, a la hauteur du rangement ;
+// La vraie composition de l'eleve dans `/salle` (`TelephonePleinEcran`), page
+// presentee par l'enseignant :
+// - glisser la vignette au-dela d'un bord la range ; une languette reste sur ce
+// bord, a la hauteur du rangement ;
 // - un glissement court ne range rien ; un appui la met toujours en grand ;
 // - la poignee range d'un simple appui (WCAG 2.5.7), la languette la ramene
-//   d'un appui ou d'un tirage ; clavier et lecteur d'ecran ;
-// - l'etat range reste pendant la seance (masquage a 3 s, camera eteinte
-//   puis rallumee) ; rien n'est envoye au serveur ;
-// - arabe : les bords sont miroites ; 320 x 568, 390 x 844, 820 x 1180,
-//   1440 x 900 ; texte x2 ; clair et sombre.
+// d'un appui ou d'un tirage ; clavier et lecteur d'ecran ;
+// - l'etat range reste pendant la seance (masquage a 3 s, camera eteinte puis
+// rallumee) ; rien n'est envoye au serveur ;
+// - arabe : les bords sont miroites ; 320 x 568, 390 x 844, 820 x 1180, 1440 x
+// 900 ; texte x2 ; clair et sombre.
 //
-// Captures (docs/current/captures/E2E/vignette-telephone/) seulement avec
-// CAPTURE_DIR.
+// Captures seulement avec CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -93,8 +90,8 @@ PresenceParticipant _ligne(String id, String prenom, String role) =>
       entreLe: DateTime.now(),
     );
 
-/// SALLE-ELEVE : la memoire « indication deja vue » ; `null` : le stockage du
-/// harnais (illisible, donc aucune indication).
+/// La memoire « indication deja vue » ; `null` : le stockage du harnais
+/// (illisible, donc aucune indication).
 StockagePreferences? _stockage;
 
 List<Override> _surcharges(FauxMoteurSalle moteur, FauxServiceVideo video) =>
@@ -204,11 +201,11 @@ List<ParticipantSalle> _classe({required bool camera}) => <ParticipantSalle>[
 
 /// Un toucher de l'ecran (hors d'un bouton) : les commandes reviennent.
 ///
-/// DYNAMIQUE-CHRONO-1 : le coin de l'ecran est la rangee reservee de la
-/// Dynamique chrono ; le toucher se fait juste dessous, sur la page.
+/// Le coin de l'ecran est la rangee reservee de la Dynamique chrono ; le
+/// toucher se fait juste dessous, sur la page.
 Future<void> _toucher(WidgetTester tester) async {
-  // SALLE-1B : un toucher efface des commandes visibles ; on ne touche que
-  // pour les ramener quand elles sont cachees.
+  // Un toucher efface des commandes visibles ; on ne touche que pour les
+  // ramener quand elles sont cachees.
   if (commandesVisibles(tester)) return;
   final Finder rangee = find.byKey(TelephonePleinEcran.cleRangeeChrono);
   final double haut = rangee.evaluate().isEmpty
@@ -253,7 +250,7 @@ void _verifierRangee(WidgetTester tester, Size ecran, {required bool droite}) {
   }
   expect(r.top, greaterThanOrEqualTo(0));
   expect(r.bottom, lessThanOrEqualTo(ecran.height));
-  // A l'oeil, la languette fait 32 de large (SALLE-L14-L15, defaut 18).
+  // A l'oeil, la languette fait 32 de large.
   final Rect visible = tester.getRect(
     find.descendant(
       of: _languette,
@@ -403,8 +400,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     _verifierRangee(tester, ecran, droite: true);
-    // Tirage franc : elle revient au coin de depart (SALLE-ELEVE : en bas, a
-    // droite).
+    // Tirage franc : elle revient au coin de depart.
     await tester.timedDrag(
       _languette,
       const Offset(-80, 0),
@@ -434,9 +430,8 @@ void main() {
     expect(salle.moteur.cameraDemandee, isEmpty);
     expect(salle.moteur.microDemande, isEmpty);
     expect(salle.moteur.departs, 0);
-    // SALLE-CONFORT-ELEVE : au repos, les commandes s'effacent mais la
-    // languette reste au bord, toujours touchable (petite, par-dessus la
-    // page, sans la pousser).
+    // Au repos, les commandes s'effacent mais la languette reste au bord,
+    // toujours touchable (petite, par-dessus la page, sans la pousser).
     await tester.pump(AppMouvement.ileMention + const Duration(seconds: 1));
     await tester.pumpAndSettle();
     await tester.pump(AppMouvement.masquageSalle + const Duration(seconds: 1));
@@ -512,11 +507,11 @@ void main() {
     expect(tester.widget<LanguetteBord>(_poignee).focusNode!.hasFocus, isTrue);
   });
 
-  // Tailles, themes et texte double : ranger puis rappeler, la languette
-  // reste dans l'ecran et ne recouvre ni l'ile ni la pilule de l'appel.
-  // SALLE-1B : en portrait (320, 390, 820), la vignette de l'enseignant n'est plus
-  // une pastille flottante a ranger : elle a sa place dans la rangee du haut, la
-  // page entre les rangees. Le rangement ne se joue que sur les cotes (1440).
+  // Tailles, themes et texte double : ranger puis rappeler, la languette reste
+  // dans l'ecran et ne recouvre ni l'ile ni la pilule de l'appel. En portrait
+  // (320, 390, 820), la vignette de l'enseignant n'est plus une pastille
+  // flottante a ranger : elle a sa place dans la rangee du haut, la page entre
+  // les rangees. Le rangement ne se joue que sur les cotes (1440).
   for (final Size taille in <Size>[const Size(1440, 900)]) {
     for (final ThemeMode theme in <ThemeMode>[
       ThemeMode.light,
@@ -540,8 +535,8 @@ void main() {
             _verifierRangee(tester, taille, droite: true);
             verifierSansChevauchement(tester, <Finder>[
               _languette,
-              // DYNAMIQUE-CHRONO-1 : la zone reservee de la barre (sans
-              // chrono dans ce harnais, la barre n'a rien a dire).
+              // La zone reservee de la barre (sans chrono dans ce harnais, la
+              // barre n'a rien a dire).
               find.byKey(ZoneChrono.cle),
             ]);
             if (taille.width >= taille.height) {
@@ -549,9 +544,8 @@ void main() {
               // la page.
               verifierSansChevauchement(tester, <Finder>[_languette, _page]);
             }
-            // Le rappel par la languette est joue par les tests « clavier »
-            // et « lecteur d'ecran » ci-dessus (les commandes s'effacent au
-            // delai, SALLE-1B : et au toucher sur la page).
+            // Le rappel par la languette est joue par les tests « clavier » et
+            // « lecteur d'ecran » ci-dessus.
             expect(tester.takeException(), isNull);
           },
         );

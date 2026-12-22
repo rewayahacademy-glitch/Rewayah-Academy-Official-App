@@ -11,8 +11,8 @@ import 'package:rewayah_academy/core/video/video_session_provider.dart';
 
 import '../../teaching_core/e/faux/faux_classe.dart';
 
-/// ECRAN-EVEILLE (directeur, 11/11/2026) : « il ne faut pas que l'extinction
-/// de l'ecran coupe le reseau ou bien coupe la voix ou le micro ».
+/// « il ne faut pas que l'extinction de l'ecran coupe le reseau ou bien coupe
+/// la voix ou le micro ».
 void main() {
   group('verrou de l ecran', () {
     test('pris a l entree, rendu a la sortie', () async {
@@ -227,8 +227,8 @@ void main() {
       expect(apres(cameraVoulue: true).micro, isFalse);
     });
 
-    // RECITATION-MICRO-SEUL (11/11/2026) : pendant la recitation d'un
-    // camarade, le serveur ferme le micro seul ; la camera reste permise.
+    // Pendant la recitation d'un camarade, le serveur ferme le micro seul ; la
+    // camera reste permise.
     test('micro ferme par le serveur, camera permise : seule la camera '
         'est rendue', () {
       expect(apres(microVoulu: true, cameraVoulue: true, peutPublier: false), (

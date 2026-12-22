@@ -1,13 +1,8 @@
-// COM-STU-3 : Le Studio, Mode focus (COM-W03F, COM-M05 ; spec section 10,
-// section 20, section 23, R-COM-09, R-COM-10), sur la vraie `StudioPage`.
+// Le Studio, Mode focus, sur la vraie `StudioPage`.
 //
-// R-COM-09 : en Focus, navigation (colonne, rail, barre basse), canaux,
-// panneau droit, recherche et actions de coquille disparaissent ; contenu,
-// champ et sortie restent. Ce n'est ni une route (l'adresse ne change pas)
-// ni le plein ecran du navigateur (aucun appel `SystemChrome`).
-// R-COM-10 : a la sortie, canal, position de lecture, brouillon (sans perte
-// du texte ecrit en Focus), recherche et panneau sont restaures.
-// A 390, 768 et 1440, en arabe, et dans la demonstration.
+// Ce n'est ni une route (l'adresse ne change pas) ni le plein ecran du
+// navigateur (aucun appel `SystemChrome`). A 390, 768 et 1440, en arabe, et
+// dans la demonstration.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -86,7 +81,7 @@ void main() {
         depart: _adresseC1,
         taille: _bureau,
       );
-      // Avant : la vraie disposition du canal (COM-W03).
+      // Avant : la vraie disposition du canal.
       expect(find.byKey(NavShell.barreLateraleKey), findsOneWidget);
       expect(find.byType(ListeCanaux), findsOneWidget);
       expect(find.byKey(ClesRechercheStudio.champ), findsOneWidget);
@@ -242,15 +237,11 @@ void main() {
           await entrer(tester);
           expect(find.byKey(BandeauSortieFocus.cle), findsOneWidget);
           expect(quitterFocus, findsOneWidget);
-          // COM-RC tour 4 (N-4, section 23 : contenu centre, composer et
-          // sortie) : a texte x2, la saisie defile avec le fil ; a l'entree
-          // du Focus, le fil la ramene a l'ecran, meme lu depuis le haut
-          // (pris pour toucher « Mode focus »). Contre-preuve : a 022cc31e,
-          // le champ restait hors ecran, et le test l'acceptait
-          // (`skipOffstage: false`).
+          // Contre-preuve : a 022cc31e, le champ restait hors ecran, et le test
+          // l'acceptait (`skipOffstage: false`).
           final Rect ecran = Offset.zero & taille;
-          // L'envoi est dans le champ (SUPERPOS-1, JONCTION-LIGNES-1) :
-          // champ vide, sa place y est reservee ; le champ se touche.
+          // L'envoi est dans le champ : champ vide, sa place y est reservee ;
+          // le champ se touche.
           for (final (String cle, Finder f, bool touche)
               in <(String, Finder, bool)>[
                 ('champ', find.byKey(FilDiscussion.champKey), true),
@@ -315,8 +306,7 @@ void main() {
       await tester.dragFrom(const Offset(195, 4), const Offset(0, -400));
       await tester.pumpAndSettle();
       sortieVisible('un geste sur le haut de la page');
-      // Le champ prend le focus (et se rend visible). COM-RC tour 3 (R-02) :
-      // a texte x2, la saisie defile avec le fil ; on revient au bas du fil.
+      // Le champ prend le focus (et se rend visible).
       final ScrollPosition fil = positionFil(tester);
       fil.jumpTo(fil.maxScrollExtent);
       await tester.pumpAndSettle();

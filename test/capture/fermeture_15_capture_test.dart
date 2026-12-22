@@ -315,9 +315,8 @@ Future<void> _prendre(
 
 /// Point 5 : la phrase de la fin ne cache aucun visage (cadre video de
 /// l'enseignant ou d'un eleve) ; au telephone (arbitrage de 04:35, point 2)
-/// puis a 1280 et 1440 (revue adverse finale du 04/12, point 5), aucun cadre
-/// n'est recouvert, ni la carte du contenu de la lecon, ni un texte de la
-/// salle, compte a rebours de l'enseignant compris.
+/// puis a 1280 et 1440, aucun cadre n'est recouvert, ni la carte du contenu de
+/// la lecon, ni un texte de la salle, compte a rebours de l'enseignant compris.
 void _verifierVisages(WidgetTester tester) {
   final Finder bandeau = find.byWidgetPredicate(
     (Widget w) =>

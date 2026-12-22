@@ -1,8 +1,7 @@
-// NOM-PROPRE (INCIDENT-CANDIDATS, directeur, 14/11/2026) : a l'ouverture, une
-// personne dont le nom enregistre ne suit pas la regle (chiffres, signes, une
-// seule lettre) le corrige sur un ecran court avant de continuer. Le serveur
-// dit qui est concerne (`mon_nom_a_corriger`) ; une lecture qui echoue ne
-// bloque jamais l'application.
+// A l'ouverture, une personne dont le nom enregistre ne suit pas la regle
+// (chiffres, signes, une seule lettre) le corrige sur un ecran court avant de
+// continuer. Le serveur dit qui est concerne (`mon_nom_a_corriger`) ; une
+// lecture qui echoue ne bloque jamais l'application.
 
 import 'dart:async';
 

@@ -1,11 +1,4 @@
-// Captures de recette de la voie CPT-ENC (W05, detail, rapprochement), dans
-// la VRAIE coquille du Comptable en demonstration
-// (`/demo/comptable?ecran=...`, `CoquilleComptableDemo`) : 390x844 @3 et
-// 1440x900 @1, clair et sombre, plus 320 texte x2 ; montants masques (par
-// defaut) et une variante montants affiches.
-//
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Mode
-// d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -1,13 +1,11 @@
-// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS : les capacites que les pages et la
-// barre lisent. Elles viennent de `capacitesDirectionProvider` (socle) ; une
-// seule chose s'y ajoute, dite ici.
+// Elles viennent de `capacitesDirectionProvider` (socle) ; une seule chose s'y
+// ajoute, dite ici.
 //
 // **Repli** : tant que `mes_capacites()` n'est pas installee en base (migration
-// du socle) ou ne repond pas, un compte `admin` est le super administrateur
-// (CONTRAT-V1 §2.1 : « tout compte de role `admin` »), jamais une direction sans
-// aucun droit. Ce repli ne donne rien de plus que ce que le serveur laisse
-// faire : la barriere est la RLS et la garde de chaque fonction. Un autre role
-// sans reponse n'a aucune capacite.
+// du socle) ou ne repond pas, un compte `admin` est le super administrateur,
+// jamais une direction sans aucun droit. Ce repli ne donne rien de plus que ce
+// que le serveur laisse faire : la barriere est la RLS et la garde de chaque
+// fonction. Un autre role sans reponse n'a aucune capacite.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

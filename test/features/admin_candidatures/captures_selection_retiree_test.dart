@@ -1,7 +1,5 @@
-// SELECTION-RETIREE (2a, pilote du 11/11/2026) : la file des candidatures
-// apres un changement de filtre, selection retiree et message affiche.
-// Donnees de test seulement. Jamais sans `CAPTURE_DIR` (voir
-// test/capture/LISEZ-MOI.md).
+// La file des candidatures apres un changement de filtre, selection retiree et
+// message affiche. Donnees de test seulement. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

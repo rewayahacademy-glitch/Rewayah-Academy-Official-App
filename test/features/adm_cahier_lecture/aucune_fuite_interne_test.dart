@@ -1,10 +1,10 @@
-// ADM-CAHIER-LECTURE : aucun champ interne de `CahierAdmin` n'atteint
-// l'apercu familial ni le detail du tuteur. Deux gardes :
-// 1. rendu : le texte interne servi par `lireCahierAdmin` n'apparait dans
-//    aucun des deux rendus de la famille ;
+// Aucun champ interne de `CahierAdmin` n'atteint l'apercu familial ni le detail
+// du tuteur. Deux gardes :
+// 1. rendu : le texte interne servi par `lireCahierAdmin` n'apparait dans aucun
+// des deux rendus de la famille ;
 // 2. source : le code qui rend la famille ne nomme ni `CahierAdmin`, ni
-//    `detailsInternes`, ni `lireCahierAdmin` (un champ interne ajoute a
-//    l'apercu fait tomber ce test).
+// `detailsInternes`, ni `lireCahierAdmin` (un champ interne ajoute a l'apercu
+// fait tomber ce test).
 
 import 'dart:io';
 

@@ -1,11 +1,9 @@
-// La liste des classes de la demonstration admin a grande echelle (R16, R17,
-// `DECISION-CLASSES-SIMULTANEES-2026-10-10.md`).
+// La liste des classes de la demonstration admin a grande echelle.
 //
 // Donnees fictives, jamais envoyees au serveur (`surchargesDemoAdmin`, garde
 // compilee `environnementAutoriseDemo`). Le numero dans la famille de classes
 // paralleles, le genre, l'etat « en attente d'enseignant » et la pagination
-// sont SIMULES ici ; le serveur les portera (ligne Contrats de
-// ECHELLE-CORR-ECRANS-1). Aucun nom d'eleve.
+// sont SIMULES ici ; le serveur les portera. Aucun nom d'eleve.
 
 import 'dart:async';
 
@@ -139,9 +137,9 @@ List<ClasseListee> volumeDemo({int nombre = 600}) {
   ];
 }
 
-/// Le port de demonstration : la famille de 30 classes, le volume simule et
-/// les classes creees pendant la demonstration (CLASSE-FORM-1), pagines en
-/// memoire comme le serveur le fera en SQL.
+/// Le port de demonstration : la famille de 30 classes, le volume simule et les
+/// classes creees pendant la demonstration, pagines en memoire comme le serveur
+/// le fera en SQL.
 class ClassesAdminDemo implements PortClassesAdmin {
   /// Cree le port.
   ClassesAdminDemo({
@@ -153,7 +151,7 @@ class ClassesAdminDemo implements PortClassesAdmin {
     this.ajuster,
   }) : _classes = classes ?? <ClasseListee>[...familleDemo(), ...volumeDemo()];
 
-  /// Les classes creees pendant la demonstration (CLASSE-FORM-1).
+  /// Les classes creees pendant la demonstration.
   final ClassesCreeesDemo? creees;
 
   /// L'enseignant confirme pour une classe pendant la demonstration (la

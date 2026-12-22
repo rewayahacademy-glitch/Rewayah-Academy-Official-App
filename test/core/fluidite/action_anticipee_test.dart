@@ -1,5 +1,4 @@
-// FLUIDITE-1 : l'outil « afficher d'avance, revenir en arriere si echec »
-// (DECISION-FLUIDITE-2026-11-07 §1 et §3).
+// L'outil « afficher d'avance, revenir en arriere si echec ».
 
 import 'dart:async';
 

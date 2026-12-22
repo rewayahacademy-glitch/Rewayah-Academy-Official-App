@@ -1,5 +1,4 @@
-// Une ligne de mouvement (FI-3a, guide Finance V4 §5.2 et §7 :
-// `TransactionRow`), habit de `LigneCleValeur`, jamais une recopie.
+// Une ligne de mouvement, habit de `LigneCleValeur`, jamais une recopie.
 
 import 'package:flutter/widgets.dart';
 
@@ -37,8 +36,8 @@ class LigneTransaction extends StatelessWidget {
   /// la couleur.
   final Widget? statut;
 
-  /// L'icone du type de mouvement (guide §5.2, revue 5 b), posee en tete :
-  /// decorative, le libelle dit deja le type. `null` : aucune.
+  /// L'icone du type de mouvement, posee en tete : decorative, le libelle dit
+  /// deja le type. `null` : aucune.
   final AppIcon? icone;
 
   @override

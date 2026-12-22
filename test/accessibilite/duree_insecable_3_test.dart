@@ -1,15 +1,12 @@
-// DUREE-INSECABLE-3 : reserves de la relecture de DUREE-INSECABLE-2.
-//
-// 1. La garde de source juge chaque appel seul (test/support/garde_durees.dart) :
-//    l'appel qui entoure immediatement un libelle a unite doit etre
-//    `insecable` ou `valeurSeule`. La liste des libelles se deduit de
-//    `assets/i18n/fr.i18n.json` : tout parametre suivi d'une unite.
+// 1. La garde de source juge chaque appel seul (test/support/garde_durees.dart)
+// : l'appel qui entoure immediatement un libelle a unite doit etre `insecable`
+// ou `valeurSeule`. La liste des libelles se deduit de
+// `assets/i18n/fr.i18n.json` : tout parametre suivi d'une unite.
 // 2. Les valeurs rendues du silence et de l'attente de `LignePresence` sont
-//    verifiees, pas seulement leur source.
+// verifiees, pas seulement leur source.
 // 3. L'ancre de sens (U+200E) n'est posee que la ou la valeur commence le
-//    libelle. « Duree 45 min » (carte de groupe) et « Lundi 21 septembre ·
-//    45 min » (derniere seance) commencent par un mot : aucune ancre au
-//    milieu du texte.
+// libelle. « Duree 45 min » (carte de groupe) et « Lundi 21 septembre · 45 min
+// » (derniere seance) commencent par un mot : aucune ancre au milieu du texte.
 
 import 'dart:io';
 
@@ -54,7 +51,6 @@ void main() {
     final List<String> cles = libellesAUnite();
 
     test('les libelles a unite sont deduits du francais', () {
-      // Ceux que la relecture de DUREE-INSECABLE-2 a nommes en font partie.
       expect(
         cles,
         containsAll(<String>[
@@ -171,8 +167,6 @@ String b() {
   });
 
   group('Durees et unites restantes : valeurs rendues', () {
-    // DUREE-INSECABLE-4 : le rappel se verifiait sur la fiche de seance de
-    // l'ancienne Classe Live, supprimee le 17/10/2026 (DECISION-ENTREE).
 
     test('regles de l academie : « 45 min » insecable et ancree', () {
       expect(uniteMinutesRegle(45), '${_lrm}45${_nbsp}min');

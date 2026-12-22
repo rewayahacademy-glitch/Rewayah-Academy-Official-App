@@ -1,5 +1,5 @@
-// HORS-SALLE-2 : l'adaptateur Supabase du journal des sorties, sur les cinq
-// fonctions de `20261124200000_journal_sorties.sql` (accords_sorties,
+// L'adaptateur Supabase du journal des sorties, sur les cinq fonctions de
+// `20261124200000_journal_sorties.sql` (accords_sorties,
 // accepter_accord_sorties, retirer_accord_sorties, noter_sortie_app,
 // sorties_seance) et sur `regles_academie()` pour les reglages publics.
 //

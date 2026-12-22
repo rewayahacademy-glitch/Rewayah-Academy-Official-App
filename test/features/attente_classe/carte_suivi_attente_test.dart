@@ -1,11 +1,12 @@
-// SUIVI-ATTENTE (S6) : la carte compacte des accueils.
+// La carte compacte des accueils.
 //
 // Ce que le test prouve :
 // - sans port (production avant branchement) : l'ancienne carte, inchangee ;
 // - sans demande ou pendant la premiere lecture : rien, silence ;
 // - une carte par demande visible, la ligne de l'etape, un lien qui ouvre
-//   l'ecran complet (un seul ecran de suivi) ;
-// - une demande qui a quitte l'accueil (visible_accueil faux) ne s'y montre pas ;
+// l'ecran complet (un seul ecran de suivi) ;
+// - une demande qui a quitte l'accueil (visible_accueil faux) ne s'y montre pas
+// ;
 // - une lecture en echec le dit ;
 // - 320 px, texte x2, un seul bouton plein (aucun).
 import 'package:flutter/material.dart';
@@ -103,9 +104,9 @@ void main() {
     expect(find.text('temoin:/tuteur/attente/:demandeId'), findsOneWidget);
   });
 
-  // DEM-05 : une carte par enfant (la demande active) ; une demande close
-  // n'est jamais une carte de premier rang, seulement une ligne discrete quand
-  // l'enfant n'a rien d'actif.
+  // Une carte par enfant (la demande active) ; une demande close n'est jamais
+  // une carte de premier rang, seulement une ligne discrete quand l'enfant n'a
+  // rien d'actif.
   testWidgets('une seule carte par enfant ; une close devient une ligne', (
     WidgetTester tester,
   ) async {
@@ -143,7 +144,7 @@ void main() {
     );
   });
 
-  // DEM-06 : le premier cours est passe, la classe a commence.
+  // Le premier cours est passe, la classe a commence.
   testWidgets('la classe a commence : plus de carte de demande', (
     WidgetTester tester,
   ) async {

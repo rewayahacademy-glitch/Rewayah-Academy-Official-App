@@ -1,12 +1,10 @@
-// FLUIDITE-0 (03-04/12/2026) : captures de preuve de la ligne d'etat du
-// mouvement reduit, clair.
-// - La feuille Accessibilite du Compte, a 412 (telephone) et 1280
-//   (ordinateur) : sans demande, demande de l'appareil, preference locale,
-//   les deux ensemble ; et en arabe a 412 (les deux ensemble).
+// Captures de preuve de la ligne d'etat du mouvement reduit, clair.
+// - La feuille Accessibilite du Compte, a 412 (telephone) et 1280 (ordinateur)
+// : sans demande, demande de l'appareil, preference locale, les deux ensemble ;
+// et en arabe a 412 (les deux ensemble).
 // - La page des reglages (`ReglagesComptePage`, sa `SettingRow`
-//   `cleEtatMouvement`) a 1280 et 1440 : la ligne bornee a la largeur de
-//   lecture (B4).
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// `cleEtatMouvement`) a 1280 et 1440 : la ligne bornee a la largeur de lecture
+// (B4). Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -9,11 +9,11 @@ import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_section.dart';
 
-/// Les helpers de test de `SelecteurSection` (ONGLETS-1).
+/// Les helpers de test de `SelecteurSection`.
 ///
-/// Le composant rend un controle segmente ou un menu selon la largeur : un
-/// test qui change de section ne doit pas dependre de ce choix. Les finders
-/// ne dependent pas du type de la valeur (`int`, enum...).
+/// Le composant rend un controle segmente ou un menu selon la largeur : un test
+/// qui change de section ne doit pas dependre de ce choix. Les finders ne
+/// dependent pas du type de la valeur (`int`, enum...).
 
 /// Le selecteur de section, quel que soit le type de ses valeurs.
 final Finder selecteurSection = find.byWidgetPredicate(
@@ -23,9 +23,8 @@ final Finder selecteurSection = find.byWidgetPredicate(
 /// Le libelle de la section est visible dans le selecteur (segment, ou section
 /// courante du menu ferme).
 ///
-/// NAV-SOUS-LIENS (14/11/2026) : sur tablette et ordinateur, les sections
-/// d'une page de la direction sont les sous-liens du panneau ; elles y
-/// comptent comme visibles.
+/// Sur tablette et ordinateur, les sections d'une page de la direction sont les
+/// sous-liens du panneau ; elles y comptent comme visibles.
 Finder sectionVisible(String libelle) => find.byElementPredicate((Element e) {
   final Widget w = e.widget;
   if (w is! Text || w.data != libelle) return false;
@@ -48,14 +47,14 @@ Finder _dansSelecteur(String libelle) =>
 /// Choisit la section [libelle] : touche le segment, ou ouvre le menu puis
 /// touche l'entree.
 ///
-/// NAV-SOUS-LIENS (14/11/2026) : sur tablette et ordinateur, la page de la
-/// direction ne montre plus son selecteur quand le panneau porte deja ses
-/// sections ; la section se choisit alors par son sous-lien du panneau.
+/// Sur tablette et ordinateur, la page de la direction ne montre plus son
+/// selecteur quand le panneau porte deja ses sections ; la section se choisit
+/// alors par son sous-lien du panneau.
 Future<void> choisirSection(WidgetTester tester, String libelle) async {
-  // V1-MENAGE (29/11/2026) : « Dossiers a valider » et « Comptes » ne sont plus
-  // des sections d'un selecteur (les listes d'avant ont quitte le menu de
-  // Personnes) : ces pages s'ouvrent par leur adresse, comme un lien de
-  // l'Accueil ou d'une notification.
+  // « Dossiers a valider » et « Comptes » ne sont plus des sections d'un
+  // selecteur (les listes d'avant ont quitte le menu de Personnes) : ces pages
+  // s'ouvrent par leur adresse, comme un lien de l'Accueil ou d'une
+  // notification.
   final String? adresse = libelle == t.dossiers.titre
       ? Routes.adminPersonnesDossiers
       : libelle == t.admin.comptes.titre
@@ -125,8 +124,8 @@ Future<void> choisirSection(WidgetTester tester, String libelle) async {
       await tester.pumpAndSettle();
     }
   }
-  // PERSONNES-UNE-PAGE (b) : « Personnes » ouvre la page unique ; ses
-  // anciennes pages se choisissent dans son menu « Autres pages ».
+  // « Personnes » ouvre la page unique ; ses anciennes pages se choisissent
+  // dans son menu « Autres pages ».
   final Finder autresPages = find.byKey(
     const ValueKey<String>('personnes-autres-pages'),
   );

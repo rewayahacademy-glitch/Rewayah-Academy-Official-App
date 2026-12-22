@@ -1,12 +1,12 @@
-// LUMIERE-RETARD (11/11/2026) : le rouge « retard » des accueils. La seance
-// est en direct et l'eleve n'est pas encore entre, au-dela du seuil du
-// serveur (`presence.seuil_retard_secondes`). La reponse vient de la fonction
-// serveur `retard_en_direct(uuid)` (migration 20261122700000) : l'appareil ne
-// compare ni heure ni seuil, il ne fait que lire la liste.
+// Le rouge « retard » des accueils. La seance est en direct et l'eleve n'est
+// pas encore entre, au-dela du seuil du serveur
+// (`presence.seuil_retard_secondes`). La reponse vient de la fonction serveur
+// `retard_en_direct(uuid)` (migration 20261122700000) : l'appareil ne compare
+// ni heure ni seuil, il ne fait que lire la liste.
 //
 // Une lecture absente ou en echec rend `null` : aucune lumiere, rien n'est
-// devine. Le rouge « absents / en retard » de l'enseignant (lot E) lit la meme
-// fonction par ce meme port.
+// devine. Le rouge « absents / en retard » de l'enseignant lit la meme fonction
+// par ce meme port.
 library;
 
 import 'dart:async';

@@ -8,8 +8,7 @@ import 'package:rewayah_academy/core/marque/peinture_ornement.dart';
 import 'package:rewayah_academy/features/tc_mushaf/cadre_ornement.dart';
 
 /// Un canevas qui note les transformations demandees et les compose dans une
-/// matrice : l'ornement doit rester dans le sens du SVG (decision du
-/// directeur, 11/10/2026).
+/// matrice : l'ornement doit rester dans le sens du SVG.
 class _CanevasEspion extends Fake implements Canvas {
   final List<String> appels = <String>[];
   final List<Matrix4> pile = <Matrix4>[];

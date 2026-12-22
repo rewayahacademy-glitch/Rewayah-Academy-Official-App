@@ -33,11 +33,11 @@ import 'carte_rubriques.dart';
 /// La demande de suppression en cours et ce qui reste du, lus au serveur
 /// (`ma_situation_suppression`). Relu a chaque ouverture de l'ecran.
 ///
-/// Un refus ou une capacite absente ne se relance pas (R10, essai du
-/// 24/10/2026) : le Compte de la direction et de l'eleve mineur pose la
-/// question pour masquer la rubrique, le serveur repond 403, et la relance
-/// par defaut de Riverpod 3 refaisait l'appel dix fois en quarante secondes.
-/// Les autres echecs (reseau) gardent la relance par defaut.
+/// Un refus ou une capacite absente ne se relance pas : le Compte de la
+/// direction et de l'eleve mineur pose la question pour masquer la rubrique, le
+/// serveur repond 403, et la relance par defaut de Riverpod 3 refaisait l'appel
+/// dix fois en quarante secondes. Les autres echecs (reseau) gardent la relance
+/// par defaut.
 final FutureProvider<SituationSuppression> situationSuppressionProvider =
     FutureProvider.autoDispose<SituationSuppression>(
       (Ref ref) => ref.watch(portMesDonneesProvider).situation(),
@@ -103,12 +103,11 @@ enum RetourDemande {
   refuse,
 }
 
-/// La rubrique « Mes donnees » du Compte (CPT-SUPPR-EXPORT).
+/// La rubrique « Mes donnees » du Compte.
 ///
 /// Elle n'apparait que si le port repond : c'est la capacite rendue par la
-/// source qui decide, jamais le role (un widget ne lit pas un role). Un
-/// serveur sans la fonction, ou qui refuse ce compte, ne montre rien : aucun
-/// lien mort.
+/// source qui decide, jamais le role (un widget ne lit pas un role). Un serveur
+/// sans la fonction, ou qui refuse ce compte, ne montre rien : aucun lien mort.
 class RubriqueMesDonnees extends ConsumerWidget {
   /// Cree la rubrique. [onOuvrir] ouvre l'ecran.
   const RubriqueMesDonnees({required this.onOuvrir, super.key});
@@ -510,8 +509,8 @@ class _CarteSuppression extends StatelessWidget {
           LienFleche(
             key: MesDonneesPage.annulerKey,
             libelle: s.annuler,
-            // H11-SUITE : la demande attend le serveur (compte, sensible) :
-            // l'anneau a la place de la fleche, aucun second envoi.
+            // La demande attend le serveur (compte, sensible) : l'anneau a la
+            // place de la fleche, aucun second envoi.
             enCours: enCours,
             onPress: onAnnuler,
           ),
@@ -529,8 +528,8 @@ class _CarteSuppression extends StatelessWidget {
           LienFleche(
             key: MesDonneesPage.demanderKey,
             libelle: s.demander,
-            // H11-SUITE : la demande attend le serveur (compte, sensible) :
-            // l'anneau a la place de la fleche, aucun second envoi.
+            // La demande attend le serveur (compte, sensible) : l'anneau a la
+            // place de la fleche, aucun second envoi.
             enCours: enCours,
             onPress: onDemander,
           ),

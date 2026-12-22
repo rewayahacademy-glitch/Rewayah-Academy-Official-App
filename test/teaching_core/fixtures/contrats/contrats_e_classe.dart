@@ -1,11 +1,9 @@
-// TC-DOUBLE-CONTRAT: canonique =
-// lib/core/tc_classe/teacher_student_projection.dart (Agent E).
-// Signature copiee depuis TEACHING_CORE_CONTRACTS.md section 12.
+// Canonique = lib/core/tc_classe/teacher_student_projection.dart (Agent E).
 //
 // CE FICHIER EST LE PLUS SURVEILLE DU CHANTIER. La liste de ses champs EST
 // l'invariant « aucune PII famille chez l'enseignant » (D-08). Le test Q-01
-// relit ce fichier caractere par caractere : y ajouter `lastName`, meme sous
-// la forme d'une initiale, fait echouer la suite.
+// relit ce fichier caractere par caractere : y ajouter `lastName`, meme sous la
+// forme d'une initiale, fait echouer la suite.
 
 import 'package:flutter/foundation.dart';
 
@@ -97,7 +95,7 @@ class TeacherStudentProjection {
 
   /// L'identifiant d'academie, `profiles.immutable_id`, ex. `RA-AB0012`.
   ///
-  /// Il remplace le nom de famille dans toute desambiguisation (ADR-008).
+  /// Il remplace le nom de famille dans toute desambiguisation.
   final String academyId;
 
   /// Le niveau.

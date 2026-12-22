@@ -25,8 +25,7 @@ const String codeMushafReference = 'madina-hafs-604';
 /// que l'edition ne soit chargee.
 const int pagesMushafMedine = 604;
 
-/// Une sourate, telle que le corpus Tanzil la decrit (table `sourate`, et
-/// depuis LIVRES-2 le sommaire du livre « tanzil » du moteur des livres).
+/// Une sourate, telle que le corpus Tanzil la decrit.
 @immutable
 class Sourate {
   /// Cree une sourate.
@@ -66,8 +65,7 @@ class Sourate {
   bool get mecquoise => lieuRevelation == 'mecque';
 }
 
-/// Un verset, tel que le corpus Tanzil le donne (table `verset`, et depuis
-/// LIVRES-2 les tranches du livre « tanzil » du moteur des livres).
+/// Un verset, tel que le corpus Tanzil le donne.
 ///
 /// **Aucun champ ne porte d'identifiant de fichier**, et c'est l'invariant J6
 /// de l'etape 5 : le Coran n'est pas un PDF pagine, c'est un contenu structure
@@ -219,9 +217,9 @@ class PositionLecture {
 
 /// La lecture du corpus coranique et de la position personnelle.
 ///
-/// LIVRES-2 (30/11/2026) : le corpus (sourates, pages, versets, juz) vient du
-/// moteur des livres, jamais de la base ; seules l'edition et la position de
-/// lecture, donnees de la personne, y restent.
+/// Le corpus (sourates, pages, versets, juz) vient du moteur des livres, jamais
+/// de la base ; seules l'edition et la position de lecture, donnees de la
+/// personne, y restent.
 abstract interface class ServiceCoran {
   /// L'identifiant de l'edition de reference en base, ou `null` si elle est
   /// absente. Sert a la position de lecture (sa cle), et a rien d'autre.
@@ -271,15 +269,15 @@ abstract interface class ServiceCoran {
 
   /// Le verset ou commence un juz, ou `null` si le juz n'existe pas.
   ///
-  /// Ajoute a la demande d'Agent C (`TC_CONTRACT_REQUEST_C.md` §4) : les
-  /// trente debuts de juz de Tanzil (les memes que `public.juz` en base).
+  /// Ajoute a la demande d'Agent C : les trente debuts de juz de Tanzil (les
+  /// memes que `public.juz` en base).
   Future<({int sourate, int verset})?> debutDeJuz(int juz);
 }
 
-/// L'implementation reelle (lot LIVRES-2, 30/11/2026) : le texte du Coran du
-/// moteur des livres ([CorpusTanzil] : fichiers statiques versionnes, gardes
-/// sur l'appareil, zero requete en base pour lire une page), la position de
-/// lecture en base (`student_reading_position`, une donnee de la personne).
+/// L'implementation reelle : le texte du Coran du moteur des livres
+/// ([CorpusTanzil] : fichiers statiques versionnes, gardes sur l'appareil, zero
+/// requete en base pour lire une page), la position de lecture en base
+/// (`student_reading_position`, une donnee de la personne).
 ///
 /// Avant ce lot, chaque page faisait deux lectures PostgREST (`verset`,
 /// `page_mushaf`), et la salle en lisait autant pour les pages voisines. Les
@@ -334,9 +332,9 @@ class ServiceCoranLivres implements ServiceCoran {
       return await _corpus.page(numero);
     } on EchecLivre catch (erreur) {
       journalDev('page $numero indisponible : $erreur');
-      // CHARGEMENT-CODE-1 : la cause connue (reseau, refus du serveur,
-      // integrite) remonte jusqu'a l'ecran, qui dit une phrase vraie (K-59).
-      // Sans cause connue, `null`, comme le dit le contrat ci-dessus.
+      // La cause connue (reseau, refus du serveur, integrite) remonte jusqu'a
+      // l'ecran, qui dit une phrase vraie (K-59). Sans cause connue, `null`,
+      // comme le dit le contrat ci-dessus.
       if (erreur.motif == MotifEchecLivre.inconnue) {
         return null;
       }
@@ -443,8 +441,6 @@ final FutureProvider<List<Sourate>?> souratesProvider =
 /// Une page du mushaf.
 ///
 /// **Une famille par numero de page** : un lecteur ouvre une page a la fois.
-/// Depuis LIVRES-2, la lire ne coute rien a la base : elle vient de la tranche
-/// de vingt pages du moteur des livres, gardee sur l'appareil.
 final FutureProviderFamily<PageCoran?, int> pageCoranProvider =
     FutureProvider.family<PageCoran?, int>(
       (Ref ref, int numero) => ref.watch(serviceCoranProvider).page(numero),

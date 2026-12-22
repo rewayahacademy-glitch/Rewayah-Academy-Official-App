@@ -1,20 +1,19 @@
-// ECHELLE-FAM-ETATS-1 : cote famille, les etats « classe prete, en attente
-// d'enseignant » et « en liste d'attente », la frise datee (R20), et le
-// resultat d'une fusion ou d'un transfert (R7, R9, R10, R11,
-// DECISION-CLASSES-SIMULTANEES-2026-10-10).
+// Cote famille, les etats « classe prete, en attente d'enseignant » et « en
+// liste d'attente », la frise datee (R20), et le resultat d'une fusion ou d'un
+// transfert.
 //
 // Ce que le test prouve :
-// - la liste d'attente se dit sans rang ni delai ; la classe prete dit
-//   qu'elle attend son enseignant, sans delai ni nom propose ;
+// - la liste d'attente se dit sans rang ni delai ; la classe prete dit qu'elle
+// attend son enseignant, sans delai ni nom propose ;
 // - la frise (demande envoyee, liste d'attente, classe validee, enseignant
-//   affecte, eleve integre, debut des cours) date chaque etape franchie, dit
-//   le temps ecoule depuis la precedente, met l'etape en cours en avant, et
-//   n'invente aucune date ;
+// affecte, eleve integre, debut des cours) date chaque etape franchie, dit le
+// temps ecoule depuis la precedente, met l'etape en cours en avant, et
+// n'invente aucune date ;
 // - l'ecran de resultat d'un changement de classe : nouvelle classe, titre de
-//   l'enseignant, horaire dans le fuseau du foyer, date ; jamais le nombre de
-//   classes paralleles ni d'autres eleves ;
+// l'enseignant, horaire dans le fuseau du foyer, date ; jamais le nombre de
+// classes paralleles ni d'autres eleves ;
 // - fratrie (R4 corrigee) : chaque enfant a son suivi, aucun message ne dit
-//   qu'ils sont ensemble ou separes ;
+// qu'ils sont ensemble ou separes ;
 // - les notifications d'un changement ;
 // - les 5 etats de l'ecran de resultat, 320 px texte x2, RTL.
 import 'dart:async';

@@ -69,13 +69,12 @@ BornesChrono? bornesDeLaSeance({
     FenetreSeance(
       debutUtc: trouvee.debut.toUtc(),
       finPrevueUtc: trouvee.fin.toUtc(),
-      // Le seuil et la grace de core (ADR-005), jamais redeclares ici ; le
-      // chrono n'en lit que le debut et la fin prevue.
+      // Le seuil et la grace de core, jamais redeclares ici ; le chrono n'en
+      // lit que le debut et la fin prevue.
       fenetreAcces: seuilOuvertureSalle,
-      // CHRONO-ETAT (11/11/2026) : le depassement compte par le chrono est
-      // le reglage de la direction, servi par le serveur (`horloge_classe`).
-      // Tant qu'il n'est pas lu, la valeur de repli de core, la meme que
-      // celle du serveur par defaut.
+      // Le depassement compte par le chrono est le reglage de la direction,
+      // servi par le serveur (`horloge_classe`). Tant qu'il n'est pas lu, la
+      // valeur de repli de core, la meme que celle du serveur par defaut.
       graceApresFin: depassement ?? graceApresFin,
     ),
   );

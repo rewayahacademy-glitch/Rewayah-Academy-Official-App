@@ -51,7 +51,7 @@ class FauxPrevenirCandidats implements PortPrevenirCandidats {
   /// Le nombre d'appels a `apercu()`.
   int appelsApercu = 0;
 
-  /// Ce que `etatFile()` rend (CANDIDATS-FLUX) : 300 par jour, rien en attente.
+  /// Ce que `etatFile()` rend : 300 par jour, rien en attente.
   EtatFileCourriels etatRendu = const EtatFileCourriels(
     parJour: 300,
     partis24h: 0,

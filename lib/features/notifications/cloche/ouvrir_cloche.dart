@@ -1,6 +1,5 @@
-// Ouvrir la cloche (CLOCHE-C, decision du directeur du 21/11/2026, regle 1) :
-// a 840 points et plus, le panneau ancre de 400 sous la cloche
-// (`AppBottomSheet.ouvrirAncre`) ; en dessous, la feuille du bas
+// Ouvrir la cloche : a 840 points et plus, le panneau ancre de 400 sous la
+// cloche (`AppBottomSheet.ouvrirAncre`) ; en dessous, la feuille du bas
 // (`AppBottomSheet.ouvrir`, 90 % de la hauteur au plus, poignee, croix).
 
 import 'dart:async';
@@ -17,14 +16,14 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import 'contenu_cloche.dart';
 
-/// La largeur du panneau de la cloche (decision du 21/11, regle 1).
+/// La largeur du panneau de la cloche.
 const double largeurPanneauCloche = AppPage.largeurVolet;
 
 /// La cle du panneau d'ordinateur, pour les tests.
 const ValueKey<String> clePanneauCloche = ValueKey<String>('cloche-panneau');
 
 /// Ouvre l'objet d'une notification, le meme chemin depuis la cloche et depuis
-/// la page Notifications (LG-17) : le retour rend l'endroit d'ou l'on vient.
+/// la page Notifications : le retour rend l'endroit d'ou l'on vient.
 void ouvrirObjetNotification(GoRouter routeur, String chemin) {
   // H19-E (regle 2, rapports H19 enseignant S1-2, direction S1-1 et S1-2,
   // famille S1-03) : une page d'un autre espace s'ouvre en remplacant,
@@ -34,14 +33,12 @@ void ouvrirObjetNotification(GoRouter routeur, String chemin) {
     routeur.go(chemin);
     return;
   }
-  // BUREAU-NAV : dans le bureau, l'objet d'une notification s'empile ;
-  // ailleurs, et pour la page complete, il remplace.
-  // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : chez le tuteur et l'enseignant,
-  // tout s'empile, la page complete comprise : le retour rend la page
-  // d'ou l'on a ouvert la cloche.
-  // H19-G (direction S2-8) : la direction aussi ; « Tout voir » s'empile
-  // et le retour rend la page d'ou l'on a ouvert la cloche. La page deja
-  // ouverte ne s'empile pas sur elle-meme.
+  // Dans le bureau, l'objet d'une notification s'empile ; ailleurs, et pour la
+  // page complete, il remplace. Chez le tuteur et l'enseignant, tout s'empile,
+  // la page complete comprise : le retour rend la page d'ou l'on a ouvert la
+  // cloche. H19-G (direction S2-8) : la direction aussi ; « Tout voir »
+  // s'empile et le retour rend la page d'ou l'on a ouvert la cloche. La page
+  // deja ouverte ne s'empile pas sur elle-meme.
   final bool empile =
       chemin.startsWith('${Routes.tuteurAccueil}/') ||
       chemin.startsWith('/enseignant/') ||

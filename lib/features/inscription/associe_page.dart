@@ -1,9 +1,9 @@
-// L'inscription d'un associe invite (suite de BE-2a-2, ordre du pilote du
-// 17/11/2026) : `/inscription/associe`. La personne a recu un code de la
-// direction et s'est connectee avec l'adresse invitee. Elle verifie le code,
-// puis dit son prenom, son nom et son genre (requis : une mission se porte du
-// cote de la personne). Le serveur decide de tout (code lie a l'adresse, usage
-// unique, compte sans aucun droit) ; l'ecran ne calcule rien.
+// L'inscription d'un associe invite : `/inscription/associe`. La personne a
+// recu un code de la direction et s'est connectee avec l'adresse invitee. Elle
+// verifie le code, puis dit son prenom, son nom et son genre (requis : une
+// mission se porte du cote de la personne). Le serveur decide de tout (code lie
+// a l'adresse, usage unique, compte sans aucun droit) ; l'ecran ne calcule
+// rien.
 //
 // Cinq etats : chargement (verification, creation : le bouton le dit), contenu
 // (le formulaire), vide (code inconnu, expire ou deja utilise : une phrase qui

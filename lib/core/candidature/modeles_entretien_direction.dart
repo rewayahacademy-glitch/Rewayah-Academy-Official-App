@@ -1,14 +1,13 @@
-// V2-a (04/11/2026) : les formes de donnees de l'entretien, cote direction
-// (`ADM-21`, bloc Entretien), miroir de ce que rendent les RPC de V1-a et
-// V1-a-bis (`20261108000001_v1a_entretiens.sql`,
+// Les formes de donnees de l'entretien, cote direction, miroir de ce que
+// rendent les RPC de V1-a et V1-a-bis (`20261108000001_v1a_entretiens.sql`,
 // `20261109100000_v1a_bis_super_admin_entretiens.sql`) :
 //
 // - `mes_entretiens(p_jours)` : les entretiens de ce cote (une ligne par
-//   seance), dont l'ecran garde ceux de la candidature ouverte ;
+// seance), dont l'ecran garde ceux de la candidature ouverte ;
 // - `lire_entretien(p_session)` : les participants, les comptes rendus et le
-//   journal des presents ;
+// journal des presents ;
 // - `personnel_pour_entretien(p_candidature)` : le personnel qu'on peut
-//   choisir, du cote de la candidature, plus le super-admin.
+// choisir, du cote de la candidature, plus le super-admin.
 //
 // **Aucun calcul ici.** Le compte des fondateurs, la regle en vigueur, le cote
 // de chaque personne et l'issue sont rendus par le serveur ; l'ecran les lit.

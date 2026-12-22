@@ -1,12 +1,6 @@
-// Le lien « En savoir plus » du bandeau de la salle et les textes
-// d'information des eleves sur les visites de controle (E-1, E-2), valides
-// par le directeur le 02/10/2026 (pilotage
-// `14_controleur/juridique/INFO_ELEVES_PARENTS.md`).
-//
-// RESEAU-PREUVE (11/11/2026) : la meme lecture porte, a la suite et sous son
-// propre titre, la phrase d'information du releve de qualite de connexion
-// (`docs/current/TEXTES-VALIDES/INFORMATION-RELEVE-QUALITE.md`). Les textes
-// E-1 et E-2 ne changent pas d'un mot.
+// La meme lecture porte, a la suite et sous son propre titre, la phrase
+// d'information du releve de qualite de connexion. Les textes E-1 et E-2 ne
+// changent pas d'un mot.
 
 import 'package:flutter/material.dart';
 
@@ -29,11 +23,6 @@ abstract final class InformationControle {
   /// Le contact confidentialite (`{contact_confidentialite}`) : une seule
   /// constante, citee par le texte E-2 de l'eleve et par la section 10 de la
   /// politique de controle des enseignants (`politique_controle.dart`).
-  ///
-  /// Valeur du pilotage `14_controleur/juridique/COORDONNEES_LEGALES.md`
-  /// (choix du directeur du 05/10/2026, porte par delegation le 05/10/2026).
-  /// L'alias support@rewayahacademy.com est cree depuis le 05/10/2026
-  /// (`docs/current/JUR-APP-1_RESTES.md`, « Conditions restantes »).
   static const String contactConfidentialite = 'support@rewayahacademy.com';
 
   /// Le bouton « Signaler » de l'eleve n'existe pas encore dans la salle
@@ -41,27 +30,25 @@ abstract final class InformationControle {
   /// texte suit la realite).
   static const bool boutonSignalerEleve = false;
 
-  /// La largeur de fenetre sous laquelle le lien n'est pas affiche (Q-3 = b,
-  /// decision du directeur du 05/10/2026 : « cacher le lien sous 385
-  /// environ »). Seuil exact : **388**.
+  /// La largeur de fenetre sous laquelle le lien n'est pas affiche. Seuil exact
+  /// : **388**.
   ///
-  /// Mesures du 05/10/2026, polices du depot :
   ///
   /// - texte x1, salle guidee : le lien tient sur la ligne de la mention a
-  ///   partir de 388 de large (387 : il passe dessous et le cours descend de
-  ///   16 ; dans la salle du Mode Accessibilite il tient des 385). Sous 388,
-  ///   le lien ne peut donc que pousser le cours ;
+  /// partir de 388 de large (387 : il passe dessous et le cours descend de 16 ;
+  /// dans la salle du Mode Accessibilite il tient des 385). Sous 388, le lien
+  /// ne peut donc que pousser le cours ;
   /// - texte x2 (salle du Mode Accessibilite, telephone de hauteur
-  ///   proportionnelle a 390 x 844) : le lien passe sous la mention (+32) et
-  ///   en-tete + commandes depassent 30 % de l'ecran sous 375 (30,8 % a 360,
-  ///   30,0 % a 370, 29,6 % a 375 ; sans lien 26,7 %, 26,0 %, 25,6 %) ; a
-  ///   375 x 667, 36 % avec le lien ;
+  /// proportionnelle a 390 x 844) : le lien passe sous la mention (+32) et
+  /// en-tete + commandes depassent 30 % de l'ecran sous 375 (30,8 % a 360, 30,0
+  /// % a 370, 29,6 % a 375 ; sans lien 26,7 %, 26,0 %, 25,6 %) ; a 375 x 667,
+  /// 36 % avec le lien ;
   /// - texte x1,5 : 31,3 % a 320 x 690 avec le lien, 27,8 % sans.
   ///
-  /// A 390 x 844 le lien reste (texte x2 : 28,8 %, MA-CMD-1).
+  /// A 390 x 844 le lien reste.
   ///
-  /// Sous ce seuil, l'information reste accessible : la mention elle-meme
-  /// ouvre la meme lecture ([MentionSeance]), sans hauteur ni ecran nouveaux.
+  /// Sous ce seuil, l'information reste accessible : la mention elle-meme ouvre
+  /// la meme lecture ([MentionSeance]), sans hauteur ni ecran nouveaux.
   static const double largeurMinimaleLien = 388;
 
   /// Vrai si un texte existe pour ce role, avec ses valeurs : E-1 pour
@@ -80,13 +67,12 @@ abstract final class InformationControle {
 
 /// Le texte, avec des points de coupure possibles dans une adresse e-mail.
 ///
-/// Une adresse est un seul « mot » plus large que l'ecran a 320 et texte
-/// 200 % : sans aide, le moteur la couperait n'importe ou. Une espace sans
-/// chasse (U+200B, invisible, rien n'est ajoute a la lecture) est posee apres
-/// « @ » et avant chaque point interieur de l'adresse : elle ne passe a la
-/// ligne qu'a ces endroits, comme le veut l'usage typographique pour les
-/// adresses (decide par delegation le 05/10/2026). Le reste du texte n'est
-/// pas touche.
+/// Une adresse est un seul « mot » plus large que l'ecran a 320 et texte 200 %
+/// : sans aide, le moteur la couperait n'importe ou. Une espace sans chasse
+/// (U+200B, invisible, rien n'est ajoute a la lecture) est posee apres « @ » et
+/// avant chaque point interieur de l'adresse : elle ne passe a la ligne qu'a
+/// ces endroits, comme le veut l'usage typographique pour les adresses. Le
+/// reste du texte n'est pas touche.
 String coupuresAdresse(String texte) => texte.replaceAllMapped(
   RegExp(r'[^\s@]+@[^\s@]*[^\s@.]'),
   (Match m) => m[0]!
@@ -156,9 +142,9 @@ class TexteInformationControle extends StatelessWidget {
   /// du releve de qualite suit, comme le reste de la salle.
   final bool tutoie;
 
-  /// RESEAU-PREUVE (11/11/2026) : le titre et la phrase d'information du
-  /// releve de qualite de connexion pour ce role, mot pour mot ; `null` pour
-  /// l'enseignant, qui n'a pas cette lecture sur son bandeau.
+  /// Le titre et la phrase d'information du releve de qualite de connexion pour
+  /// ce role, mot pour mot ; `null` pour l'enseignant, qui n'a pas cette
+  /// lecture sur son bandeau.
   ({String titre, String texte})? get releve {
     if (!avecReleve) return null;
     final Traductions$salle$releve$fr r = t.salle.releve;

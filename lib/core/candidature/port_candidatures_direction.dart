@@ -45,25 +45,25 @@ class GenreLecteurInconnu implements Exception {
 
 /// Le port de lecture de la direction.
 abstract interface class PortCandidaturesDirection {
-  /// Ce que ce lecteur peut faire de la file.
-  /// `CapaciteIndisponible('CAND-BR-02')` quand le serveur ne les sert pas.
+  /// Ce que ce lecteur peut faire de la file. `CapaciteIndisponible` quand le
+  /// serveur ne les sert pas.
   Future<CapacitesCandidatures> capacites();
 
   /// Une page de la file, filtree et triee au serveur, dans la portee de genre
   /// du lecteur. Chaque appel est journalise cote serveur.
   ///
   /// [PermissionInsuffisante] sans droit, [GenreLecteurInconnu] sans genre
-  /// connu, `CapaciteIndisponible('CAND-BR-02')` sans lot serveur.
+  /// connu, `CapaciteIndisponible` sans lot serveur.
   Future<PageCandidatures> lister({
     required FiltreCandidatures filtre,
     required TriCandidatures tri,
     required int page,
   });
 
-  /// « Selectionner les N resultats » (PE-LISTE-CANDIDATURES) : le nombre
-  /// exact et les identifiants de tous les resultats de [filtre], dans l'ordre
-  /// de [tri], meme portee que [lister]. Journalise cote serveur.
-  /// `CapaciteIndisponible('CAND-BR-02')` tant que le serveur ne la sert pas.
+  /// « Selectionner les N resultats » : le nombre exact et les identifiants de
+  /// tous les resultats de [filtre], dans l'ordre de [tri], meme portee que
+  /// [lister]. Journalise cote serveur. `CapaciteIndisponible` tant que le
+  /// serveur ne la sert pas.
   Future<SelectionCandidatures> selectionnerTout({
     required FiltreCandidatures filtre,
     required TriCandidatures tri,
@@ -101,12 +101,13 @@ abstract interface class PortCandidaturesDirection {
   /// repondu : rejouer la meme [DemandeGeste.cleIdempotence] est sans risque.
   Future<ResultatGeste> geste(DemandeGeste demande);
 
-  /// L'apercu d'un lot (LISTES-1) : les candidatures que le serveur ferait, celles
-  /// qu'il exclut avec leur raison, le nombre a confirmer et le jeton. **Rien
-  /// n'est ecrit.** [ids] : de 1 a [plafondLotCandidatures].
+  /// L'apercu d'un lot : les candidatures que le serveur ferait, celles qu'il
+  /// exclut avec leur raison, le nombre a confirmer et le jeton. **Rien n'est
+  /// ecrit.** [ids] : de 1 a [plafondLotCandidatures].
   ///
   /// [GesteNonGroupable] pour un autre geste que les trois du lot,
-  /// [PermissionInsuffisante] sans droit, [GenreLecteurInconnu] sans genre connu.
+  /// [PermissionInsuffisante] sans droit, [GenreLecteurInconnu] sans genre
+  /// connu.
   Future<ApercuLot> preparerLot({
     required GesteLot geste,
     required List<String> ids,
@@ -122,8 +123,8 @@ abstract interface class PortCandidaturesDirection {
   Future<RapportLot> executerLot(DemandeLot demande);
 
   /// Les membres de la direction que la candidature peut avoir pour
-  /// responsable. `CapaciteIndisponible('CAND-BR-04')` tant que le serveur ne
-  /// sert pas la liste.
+  /// responsable. `CapaciteIndisponible` tant que le serveur ne sert pas la
+  /// liste.
   Future<List<ResponsablePossible>> responsablesPossibles(String candidatureId);
 
   /// Les moyens de versement que Rewayah a confirmes pour [paysVersement] (code
@@ -133,19 +134,19 @@ abstract interface class PortCandidaturesDirection {
 }
 
 /// L'identifiant de la dependance serveur du detail, du contact et des erreurs
-/// de portee (`CAND-BR-03`), pour la trace et les tests : jamais affiche.
+/// de portee, pour la trace et les tests : jamais affiche.
 const String dependanceDetailCandidature = 'CAND-BR-03';
 
-/// L'identifiant de la dependance serveur des gestes et du responsable
-/// (`CAND-BR-04`), pour la trace et les tests : jamais affiche.
+/// L'identifiant de la dependance serveur des gestes et du responsable, pour la
+/// trace et les tests : jamais affiche.
 const String dependanceGestesCandidature = 'CAND-BR-04';
 
-/// L'identifiant de la dependance serveur de l'historique (`CAND-BR-07`), pour
-/// la trace et les tests : jamais affiche.
+/// L'identifiant de la dependance serveur de l'historique, pour la trace et les
+/// tests : jamais affiche.
 const String dependanceHistoriqueCandidature = 'CAND-BR-07';
 
-/// L'identifiant de la dependance serveur de la file (`CAND-BR-02`), pour la
-/// trace et les tests : jamais affiche.
+/// L'identifiant de la dependance serveur de la file, pour la trace et les
+/// tests : jamais affiche.
 const String dependanceFileCandidatures = 'CAND-BR-02';
 
 /// Le port de la direction : absent avant le branchement serveur.
@@ -191,10 +192,8 @@ pageCandidaturesProvider = FutureProvider.autoDispose
       );
     }, retry: (int _, Object _) => null);
 
-/// Ce que la page `ADM-21` ouvre : la reference `CAND-…` de l'adresse, et
-/// l'identifiant quand la navigation le connait deja (depuis une ligne de la
-/// file). Sans identifiant (adresse tapee, page rechargee), la reference est
-/// resolue par la recherche exacte de la file, dans la portee du lecteur.
+/// Sans identifiant (adresse tapee, page rechargee), la reference est resolue
+/// par la recherche exacte de la file, dans la portee du lecteur.
 @immutable
 class DemandeDossier {
   /// Cree la demande.

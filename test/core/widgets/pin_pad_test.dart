@@ -1,6 +1,5 @@
-// PinPad (UX-027, lot A11Y-1, WCAG 2.2 AA 4.1.2) : chaque touche est un
-// bouton a son propre noeud, nomme une seule fois par son chiffre ; « Effacer »
-// est nomme ; un appui saisit le chiffre.
+// PinPad : chaque touche est un bouton a son propre noeud, nomme une seule fois
+// par son chiffre ; « Effacer » est nomme ; un appui saisit le chiffre.
 
 import 'dart:async';
 
@@ -88,7 +87,7 @@ void main() {
     semantique.dispose();
   });
 
-  // Lot L1 : le clavier physique saisit comme un toucher, sans le doubler.
+  // Le clavier physique saisit comme un toucher, sans le doubler.
   group('clavier physique', () {
     Future<List<String>> monter(WidgetTester tester) async {
       final List<String> codes = <String>[];

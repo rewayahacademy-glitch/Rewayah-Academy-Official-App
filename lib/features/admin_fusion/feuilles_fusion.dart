@@ -1,17 +1,17 @@
-/// ECHELLE-ADM-FUSION-1 : les feuilles de la direction pour fusionner une
-/// classe avec une classe parallele (R9), transferer un eleve vers une classe
-/// parallele (R10, R5) et lire l'historique de ces mouvements.
+/// Les feuilles de la direction pour fusionner une classe avec une classe
+/// parallele (R9), transferer un eleve vers une classe parallele (R10, R5) et
+/// lire l'historique de ces mouvements.
 ///
 /// Rien ne se fait sans l'apercu des effets puis la confirmation de la
 /// direction. L'ecran ne decide d'aucune regle : quelles classes sont des
-/// cibles, ce que la fusion fera, le refus en cas de chevauchement viennent
-/// du port. Quand la reponse n'arrive pas, aucun etat n'est suppose (D5) :
-/// « non confirme », la meme cle d'envoi est reprise (idempotence).
+/// cibles, ce que la fusion fera, le refus en cas de chevauchement viennent du
+/// port. Quand la reponse n'arrive pas, aucun etat n'est suppose (D5) : « non
+/// confirme », la meme cle d'envoi est reprise (idempotence).
 ///
 /// Etats de chaque feuille : chargement (`Skeleton`), contenu, vide
-/// (`EmptyState`), erreur (`EtatSysteme`, « Reessayer »), hors ligne (le
-/// bouton n'est pas rendu, une phrase dit pourquoi ; `EtatSansDonnees` si
-/// rien n'a pu etre lu).
+/// (`EmptyState`), erreur (`EtatSysteme`, « Reessayer »), hors ligne (le bouton
+/// n'est pas rendu, une phrase dit pourquoi ; `EtatSansDonnees` si rien n'a pu
+/// etre lu).
 library;
 
 import 'dart:async';

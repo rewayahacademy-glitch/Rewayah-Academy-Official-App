@@ -1,6 +1,6 @@
-// INCIDENT-CANDIDATS (14/11/2026) : un candidat dont la photo est deja
-// enregistree au serveur le voit dit en mots, et le lien propose de la
-// remplacer, jamais d'en « choisir » une comme si elle manquait.
+// Un candidat dont la photo est deja enregistree au serveur le voit dit en
+// mots, et le lien propose de la remplacer, jamais d'en « choisir » une comme
+// si elle manquait.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,7 +72,6 @@ void main() {
     expect(find.text(t.enseignant.photo.choisir), findsOneWidget);
   });
 
-  // Captures R3 : CAPTURE_DIR=docs/current/captures/E2E/incident-candidats.
   group('captures', () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String nom, ThemeMode theme, AppLocale langue)

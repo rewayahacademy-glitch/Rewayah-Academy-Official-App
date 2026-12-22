@@ -1,12 +1,11 @@
-// Lot VIGNETTE-TELEPHONE (directeur, 11/11/2026 : « est-ce qu'on peut bouger
-// les vignettes de video ou les cacher comme on le veut ? ») : la languette
-// d'une vignette rangee au bord de l'ecran, et la poignee qui la range.
+// La languette d'une vignette rangee au bord de l'ecran, et la poignee qui la
+// range.
 //
-// Standard : l'image dans l'image de FaceTime (Apple HIG, Picture in
-// Picture) : glissee vers le bord, la video se range et laisse une languette ;
-// toucher ou tirer la languette la ramene. WCAG 2.5.7 : le glissement a une
-// alternative au simple appui (ce composant) ; WCAG 2.5.8 : la cible fait 48
-// sur 48 alors que la languette fait 32 de large a l'oeil.
+// Standard : l'image dans l'image de FaceTime (Apple HIG, Picture in Picture) :
+// glissee vers le bord, la video se range et laisse une languette ; toucher ou
+// tirer la languette la ramene. WCAG 2.5.7 : le glissement a une alternative au
+// simple appui (ce composant) ; WCAG 2.5.8 : la cible fait 48 sur 48 alors que
+// la languette fait 32 de large a l'oeil.
 
 import 'package:flutter/material.dart';
 
@@ -40,8 +39,7 @@ class LanguetteBord extends StatelessWidget {
     super.key,
   });
 
-  /// La largeur visible de la languette. SALLE-L14-L15 (defaut 18 du
-  /// 11/12 : « languette de 22 pt ») : 32, dans la meme cible de 48 sur 48
+  /// La largeur visible de la languette. 32, dans la meme cible de 48 sur 48
   /// (la place prise dans la salle ne change pas : rien ne deborde).
   static const double largeurVisible = AppSpacing.xxxl;
 
@@ -99,8 +97,7 @@ class LanguetteBord extends StatelessWidget {
                 borderRadius: gauche
                     ? const BorderRadius.horizontal(right: arrondi)
                     : const BorderRadius.horizontal(left: arrondi),
-                // Filet net : le filet fin disparait sur une page sombre
-                // (DEFAUTS-1212-B).
+                // Filet net : le filet fin disparait sur une page sombre.
                 side: palette.borderStrong.asBorderSide(),
               ),
               child: Center(

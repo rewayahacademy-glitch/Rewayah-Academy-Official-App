@@ -1,7 +1,3 @@
-// L'hote des tests de la voie CPT-ENC : vrai theme clair ou sombre, sens,
-// echelle du texte, reseau simule, visibilite des montants partant masquee
-// (R-FIN-01), et un routeur minimal (liste, detail, rapprochement) pour les
-// navigations de la page.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

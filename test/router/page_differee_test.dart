@@ -1,12 +1,10 @@
-// Lot ouverture rapide (29/10/2026) : un ecran differe montre la zone vide
-// pendant le chargement de son morceau, puis l'ecran ; la phrase du
-// chargement prolonge apres 8 s ; un morceau deja charge se construit des la
-// premiere image.
+// Lot ouverture rapide : un ecran differe montre la zone vide pendant le
+// chargement de son morceau, puis l'ecran ; la phrase du chargement prolonge
+// apres 8 s ; un morceau deja charge se construit des la premiere image.
 //
-// Lot RECHARGE-1 (03/11/2026) : un echec ne se dit « hors ligne » que hors
-// ligne ; en ligne, « Reessayer » puis « Recharger » ; un morceau d'une autre
-// version (deploiement) : « Recharger » d'emblee ; le retour du reseau relance
-// seul l'ecran.
+// Un echec ne se dit « hors ligne » que hors ligne ; en ligne, « Reessayer »
+// puis « Recharger » ; un morceau d'une autre version (deploiement) : «
+// Recharger » d'emblee ; le retour du reseau relance seul l'ecran.
 
 import 'dart:async';
 
@@ -57,8 +55,8 @@ Widget _page(
   defilant: false,
   surcharges: <Override>[
     if (reseau != null) horsLigneProvider.overrideWith((Ref _) => reseau),
-    // CHARGEMENT (03/11/2026) : les versions servies, lues dans l'ordre (la
-    // premiere au demarrage), la derniere ensuite.
+    // CHARGEMENT : les versions servies, lues dans l'ordre (la premiere au
+    // demarrage), la derniere ensuite.
     if (versions != null) ...<Override>[
       surveillanceVersionActiveProvider.overrideWithValue(true),
       lecteurVersionProvider.overrideWithValue(() async {
@@ -149,9 +147,8 @@ void main() {
     expect(rechargements, 1);
   });
 
-  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : apres un deploiement,
-  // l'ecran d'une version retiree met la page a jour seule, a la meme
-  // adresse ; plus de grand bouton.
+  // Apres un deploiement, l'ecran d'une version retiree met la page a jour
+  // seule, a la meme adresse ; plus de grand bouton.
   testWidgets('apres un deploiement, hors seance : la mise a jour part '
       'seule, une fois, sans bouton ni avis', (WidgetTester tester) async {
     var rechargements = 0;
@@ -254,8 +251,8 @@ void main() {
       '« nouvelle version », un echec ordinaire avec Recharger', (
     WidgetTester tester,
   ) async {
-    // CHARGEMENT (directeur, 03/11/2026) : « Nouvelle mise a jour » seulement
-    // si une nouvelle version est reellement detectee.
+    // CHARGEMENT : « Nouvelle mise a jour » seulement si une nouvelle version
+    // est reellement detectee.
     var rechargements = 0;
     await tester.pumpWidget(
       _page(
@@ -350,8 +347,8 @@ void main() {
     expect(find.byKey(_ecran), findsOneWidget);
   });
 
-  // MISE-A-JOUR-SILENCIEUSE (15/12/2026) : apres l'ouverture, au repos, chaque
-  // morceau differe se charge une fois, jamais pendant une seance.
+  // Apres l'ouverture, au repos, chaque morceau differe se charge une fois,
+  // jamais pendant une seance.
   group('prechargement des morceaux', () {
     setUp(PrechargementMorceaux.oublier);
 

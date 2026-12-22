@@ -1,6 +1,5 @@
-// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS : ce que la liste et le dossier
-// lisent du port des arrivees. Une page de la liste est gardee tant que
-// l'ecran vit ; un geste la relit (`ref.invalidate`).
+// Une page de la liste est gardee tant que l'ecran vit ; un geste la relit
+// (`ref.invalidate`).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
@@ -106,6 +105,6 @@ dossierInscriptionProvider = FutureProvider.autoDispose
 /// Relit la liste, le dossier ouvert et les compteurs de la barre, apres un
 /// geste.
 ///
-/// Ligne 53 (lot 2, 13/12/2026) : la liste des lectures relues vit en un seul
-/// endroit, [apresGeste] ; elle contient la file, le dossier et les compteurs.
+/// Ligne 53 : la liste des lectures relues vit en un seul endroit, [apresGeste]
+/// ; elle contient la file, le dossier et les compteurs.
 void relireInscriptions(WidgetRef ref) => apresGeste(ref.invalidate);

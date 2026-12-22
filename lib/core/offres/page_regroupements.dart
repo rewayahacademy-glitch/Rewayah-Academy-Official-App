@@ -1,13 +1,12 @@
-/// R17 (`DECISION-CLASSES-SIMULTANEES-2026-10-10.md`) : la liste des demandes
-/// reunies (regroupements), paginee et filtree.
+/// La liste des demandes reunies (regroupements), paginee et filtree.
 ///
 /// **Le contrat attendu du serveur** (ligne Contrats a demander) : une RPC
 /// paginee qui rend une page de regroupements filtree (texte, public, etat,
 /// jour, heure, fuseau), le total, les compteurs par etat et les valeurs de
 /// filtre possibles. Tant qu'il n'existe pas, [portRegroupementsPagesProvider]
 /// vaut `null` et [pageRegroupementsAdminProvider] pagine **en memoire** la
-/// liste de [PortRegroupementsAdmin.regroupements]. La demonstration
-/// surcharge le port avec un grand volume simule.
+/// liste de [PortRegroupementsAdmin.regroupements]. La demonstration surcharge
+/// le port avec un grand volume simule.
 ///
 /// L'ecran ne decide d'aucun droit : il lit ce que le port rend.
 library;

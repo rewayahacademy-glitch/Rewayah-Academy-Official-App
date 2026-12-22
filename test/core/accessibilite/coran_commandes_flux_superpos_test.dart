@@ -1,11 +1,9 @@
-// SUPERPOS-1, reprise du relecteur : les commandes du lecteur du Coran en
-// Mode Accessibilite (`CommandesMasquables`, MA-CMD-1) etaient posees
-// par-dessus le bas du Mushaf. Au toucher, elles se ferment au bout de
-// quelques secondes (MA-CMD-1 garde) ; mais avec un lecteur d'ecran ou au
-// clavier, elles restent TOUJOURS visibles, et recouvraient donc en
-// permanence le bas du texte. Decide par delegation le 05/10 : dans ces cas,
-// elles passent sous le Mushaf, dans le flux. Contre-epreuve faite : sur
-// l'ancien code, le bas du contenu passe sous les commandes.
+// Reprise du relecteur : les commandes du lecteur du Coran en Mode
+// Accessibilite etaient posees par-dessus le bas du Mushaf. Au toucher, elles
+// se ferment au bout de quelques secondes ; mais avec un lecteur d'ecran ou au
+// clavier, elles restent TOUJOURS visibles, et recouvraient donc en permanence
+// le bas du texte. Contre-epreuve faite : sur l'ancien code, le bas du contenu
+// passe sous les commandes.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -136,8 +134,8 @@ void main() {
     );
     await ouvrirLecteur(tester, const Size(390, 844));
     expect(tester.takeException(), isNull);
-    // TB-2 (UX-06) : le parcours clavier ne compte qu'apres une touche
-    // pressee dans la zone ; la souris seule laisse la barre se masquer.
+    // Le parcours clavier ne compte qu'apres une touche pressee dans la zone ;
+    // la souris seule laisse la barre se masquer.
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     final Rect c = contenu(tester);

@@ -1,9 +1,8 @@
-// Selection du texte et routes hors ecran (directeur, 07/11/2026) : une route
-// que le `Navigator` garde construite sous une page opaque est hors ecran et
-// n'est parfois jamais mise en page. Ses textes ne doivent ni lever
-// l'assertion `hasSize` du tri des selectionnables (constatee sur le detail
-// d'un dossier de la direction, `entrees_admin_test`), ni etre copies par
-// « Tout selectionner ».
+// Selection du texte et routes hors ecran : une route que le `Navigator` garde
+// construite sous une page opaque est hors ecran et n'est parfois jamais mise
+// en page. Ses textes ne doivent ni lever l'assertion `hasSize` du tri des
+// selectionnables (constatee sur le detail d'un dossier de la direction,
+// `entrees_admin_test`), ni etre copies par « Tout selectionner ».
 
 import 'dart:async';
 

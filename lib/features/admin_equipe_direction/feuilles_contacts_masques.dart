@@ -1,8 +1,8 @@
-// GESTION-ELEVES, V1-E-EQUIPE : les deux feuilles de la page « Contacts
-// masques » : lire le message signale (motif obligatoire, lecture tracee par le
-// serveur) et traiter le signalement (une decision, une note facultative).
-// Mêmes regles que les autres feuilles de l'equipe : action attendue, cle
-// d'idempotence gardee, refus nomme dans la feuille.
+// V1-E-EQUIPE : les deux feuilles de la page « Contacts masques » : lire le
+// message signale (motif obligatoire, lecture tracee par le serveur) et traiter
+// le signalement (une decision, une note facultative). Mêmes regles que les
+// autres feuilles de l'equipe : action attendue, cle d'idempotence gardee,
+// refus nomme dans la feuille.
 library;
 
 import 'package:flutter/material.dart';

@@ -106,11 +106,9 @@ void main() {
     expect(motsCoupes(tester, find.byType(Text)), isEmpty);
   });
 
-  // BENTO-3c (M8-1 de BENTO-3b-R) : le meme cas dans le bon regime. En
-  // police de test, « An‑Nour » ne donne qu'une boite ; avec la vraie police
+  // En police de test, « An‑Nour » ne donne qu'une boite ; avec la vraie police
   // des titres, le U+2011 vient du repli et sa boite est plus haute, sur la
-  // MEME ligne. L'ancien critere ({top arrondi}) l'y prenait pour une
-  // coupure.
+  // MEME ligne. L'ancien critere ({top arrondi}) l'y prenait pour une coupure.
   for (final TextDirection sens in TextDirection.values) {
     testWidgets('vraie police, ${sens.name} : le U+2011 du repli, plus haut '
         'sur la meme ligne, n est pas une coupure', (
@@ -136,10 +134,8 @@ void main() {
     });
   }
 
-  // BENTO-3c (M8-2 de BENTO-3b-R) : un mot coupe sur exactement deux
-  // lignes, la seconde collee a la premiere (boites [0..16] puis [16..32]).
-  // Garde le seuil du « milieu vertical » : un intervalle elargi, ou le haut
-  // de la boite pris pour son milieu, ne verraient qu'une ligne.
+  // Garde le seuil du « milieu vertical » : un intervalle elargi, ou le haut de
+  // la boite pris pour son milieu, ne verraient qu'une ligne.
   testWidgets('un mot coupe sur exactement deux lignes est nomme', (
     WidgetTester tester,
   ) async {
@@ -157,11 +153,10 @@ void main() {
     ]);
   });
 
-  // BENTO-3c (d2 de M8-2) : la clause symetrique. Un mot dont la fin est
-  // composee plus grand (64 px apres 16 px) : la petite boite est posee sur
-  // la ligne de base, en bas de la grande. Le milieu de la grande tombe
-  // au-dessus de la petite ; seul le milieu de la petite, dans la grande,
-  // montre qu'elles partagent la ligne.
+  // Un mot dont la fin est composee plus grand (64 px apres 16 px) : la petite
+  // boite est posee sur la ligne de base, en bas de la grande. Le milieu de la
+  // grande tombe au-dessus de la petite ; seul le milieu de la petite, dans la
+  // grande, montre qu'elles partagent la ligne.
   for (final TextDirection sens in TextDirection.values) {
     testWidgets('${sens.name} : un mot en deux tailles sur une ligne passe', (
       WidgetTester tester,

@@ -65,9 +65,6 @@ abstract final class DepuisSalle {
       return null;
     }
 
-    // Directeur, 26/10/2026 : « Sayyid Prenom » ou « Sayyida Prenom »,
-    // celui de l'annuaire de la seance ([nomEnseignantConnu], connu avant
-    // meme son entree), sinon le prenom de la presence.
     final String nomEnseignant =
         nomEnseignantConnu ?? prenomDe(RoleSalle.enseignant) ?? '';
 
@@ -96,9 +93,9 @@ abstract final class DepuisSalle {
       visite = VisiteSeance(prenomEnfant: prenomEleve ?? '', concerneMoi: true);
     }
 
-    // RESEAU-ELEVES (11/11/2026) : le reseau de chacun, filtre contre le
-    // clignotement par la salle (`SuiviReseau`), par identite LiveKit (le
-    // profil). Le micro publie de chaque participant choisit la phrase.
+    // Le reseau de chacun, filtre contre le clignotement par la salle
+    // (`SuiviReseau`), par identite LiveKit (le profil). Le micro publie de
+    // chaque participant choisit la phrase.
     final Map<String, ParticipantSalle> parIdentite =
         <String, ParticipantSalle>{
           for (final ParticipantSalle p in salle.participantsListes)
@@ -132,18 +129,17 @@ abstract final class DepuisSalle {
       // la presence seul n'en porte pas).
       paysEnseignant: nomEnseignantConnu == null ? null : paysEnseignant,
       initialesEnseignant: initiales(nomEnseignant),
-      // PHOTOS-A : les ids, pour lire les photos a la source unique.
+      // Les ids, pour lire les photos a la source unique.
       idEnseignant: idEnseignant,
       idEleve: enseignant ? null : monProfil,
       titreEnseignant: titreEnseignant,
       prenomEleve: prenomEleve,
-      // FN-023 : T0 et la fin prevue servies par le serveur
-      // (`bornesSalleProvider`), ou `null` : pas de chrono, rien d'invente.
+      // T0 et la fin prevue servies par le serveur (`bornesSalleProvider`), ou
+      // `null` : pas de chrono, rien d'invente.
       chrono: chrono,
       connexion: connexionDe(salle.phase, qualite: salle.qualite),
-      // Defaut R-1 (11/11/2026) : les barres disent la qualite reelle.
-      // RESEAU-ELEVES : filtree contre le clignotement quand la salle la
-      // suit ; sinon la mesure brute.
+      // Defaut R-1 : les barres disent la qualite reelle. Filtree contre le
+      // clignotement quand la salle la suit ; sinon la mesure brute.
       signalEnseignant: reseaux.isEmpty
           ? barresDuLien(salle.qualite)
           : monReseau?.barres,
@@ -160,7 +156,7 @@ abstract final class DepuisSalle {
       cameraEnseignantActive:
           (enseignant ? salle.moi?.camera : salle.dominant?.camera) ?? false,
       cameraAutorisee: salle.peutMontrer,
-      // MICRO-AVANT-ENSEIGNANT : decide par le serveur, lu ici.
+      // Decide par le serveur, lu ici.
       microEnAttente: salle.microEnAttente,
       // L'eleve ne lit jamais la liste de ses camarades (roster enseignant).
       // Plan de composition du 26/10/2026 : presence illisible (lecture en
@@ -178,12 +174,12 @@ abstract final class DepuisSalle {
       ],
       fin: fin,
       groupeId: groupeId,
-      // MA-TUTOIEMENT-1 : le registre suit l'age, jamais la presentation ;
-      // un age inconnu (avant BR-1) vouvoie.
+      // Le registre suit l'age, jamais la presentation ; un age inconnu
+      // vouvoie.
       tutoiement: age.tutoiement,
       releveTenu: releveTenu,
-      // S0 : la page du Coran presentee (canal de donnees, D9), dans la
-      // surface a page fixe, au seul affichage « Avec notes ».
+      // La page du Coran presentee (canal de donnees, D9), dans la surface a
+      // page fixe, au seul affichage « Avec notes ».
       supportPresente: supportPresente,
       videoSuspendue: videoSuspendue,
     );
@@ -229,8 +225,8 @@ abstract final class DepuisSalle {
         ]
       : const <EleveSeance>[];
 
-  /// S0 : la page [numero] du mushaf de Medine comme support a page fixe,
-  /// au ratio du papier A4 (directeur, 24/10/2026), jamais etiree.
+  /// La page [numero] du mushaf de Medine comme support a page fixe, au ratio
+  /// du papier A4, jamais etiree.
   static SupportPageFixe pageCoran(int numero) => SupportPageFixe(
     id: 'mushaf-madina-15',
     version: '1',
@@ -277,13 +273,11 @@ abstract final class DepuisSalle {
   }
 
   /// La connexion vue par la salle de seance : seulement les phases DEJA
-  /// connues du moteur (lot CL-7). Echec durable et hors ligne confirme
-  /// viendront du moteur a BR-1.
+  /// connues du moteur.
   ///
-  /// S0 : un lien que le SDK mesure mediocre se dit « Reseau faible » meme
-  /// quand la phase reste en salle (« un etat ne se dit jamais par la couleur
-  /// seule », J7).
-  /// Les barres de signal (0 a 3) que donne la qualite du lien mesuree par
+  /// Un lien que le SDK mesure mediocre se dit « Reseau faible » meme quand la
+  /// phase reste en salle (« un etat ne se dit jamais par la couleur seule »,
+  /// J7). Les barres de signal (0 a 3) que donne la qualite du lien mesuree par
   /// le serveur de visio, ou `null` tant qu'elle n'est pas connue : on ne
   /// montre jamais un signal qu'on n'a pas mesure.
   static int? barresDuLien(QualiteLien qualite) => switch (qualite) {
@@ -335,10 +329,10 @@ abstract final class DepuisSalle {
     return mots.take(2).map((String m) => m[0].toUpperCase()).join();
   }
 
-  /// « 15:16 », a l'heure du profil de la personne ([heureChezMoi]), sinon
-  /// a celle de l'appareil. HEURE-PROFIL (12/11/2026) : [moment] est un
-  /// INSTANT reel (jamais une valeur deja convertie), et ce texte se forme au
-  /// dessin, a partir de l'instant garde : il suit le fuseau quand il arrive.
+  /// « 15:16 », a l'heure du profil de la personne ([heureChezMoi]), sinon a
+  /// celle de l'appareil. [moment] est un INSTANT reel (jamais une valeur deja
+  /// convertie), et ce texte se forme au dessin, a partir de l'instant garde :
+  /// il suit le fuseau quand il arrive.
   static String heure(DateTime moment) => heureChezMoi(moment);
 
   /// [heure], suivie de « Heure de cet appareil » quand le fuseau du profil

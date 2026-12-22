@@ -133,11 +133,11 @@ class _Port implements PortPolitiquesCommerciales {
   }
 }
 
-/// Une version de forme v1 (avant les tarifs du 18/10/2026) : remises en
-/// montant, base et plafond horaires, aucune paie par eleve present. L'ecran
-/// sait encore lire cette forme (versions anciennes de l'historique) ; ces
-/// deux versions sont des fixtures de test de cette forme, jamais des valeurs
-/// de la demonstration (`DonneesFinanceDemo.politiqueLancement`, v2).
+/// Une version de forme v1 : remises en montant, base et plafond horaires,
+/// aucune paie par eleve present. L'ecran sait encore lire cette forme
+/// (versions anciennes de l'historique) ; ces deux versions sont des fixtures
+/// de test de cette forme, jamais des valeurs de la demonstration
+/// (`DonneesFinanceDemo.politiqueLancement`, v2).
 PolitiqueCommerciale _versionV1({
   required String version,
   required StatutPolitique statut,
@@ -266,9 +266,8 @@ PolitiqueCommerciale _brouillon({
   );
 }
 
-/// Le brouillon v1 avec la paie par eleve present (1,99 et 1,57 USD par
-/// eleve present et par heure, DECISION-TARIFS du 19/10) : l'apercu de
-/// l'enseignant ne s'applique qu'a une version qui la porte (REVENUS-VERITE).
+/// Le brouillon v1 avec la paie par eleve present : l'apercu de l'enseignant ne
+/// s'applique qu'a une version qui la porte.
 final PolitiqueCommerciale _v2Brouillon = () {
   final PolitiqueCommerciale b = _v1Brouillon;
   return PolitiqueCommerciale(
@@ -439,7 +438,7 @@ void main() {
       expect(find.text(pol.eleves(n: 4)), findsNWidgets(2));
       // Essai, place conservee.
       expect(find.text(pol.seances(n: 2)), findsOneWidget);
-      // Insecable a l'ecran (DUREE-INSECABLE-3, JONCTION-LIGNES-1).
+      // Insecable a l'ecran.
       expect(
         find.text(LibellesGroupe.insecable(pol.jours(n: 7))),
         findsOneWidget,
@@ -601,7 +600,6 @@ void main() {
       final Finder carte = find.byKey(
         PolitiquesCommercialesContenu.invariantsKey,
       );
-      // Les six invariants du guide §5.7.
       for (final String regle in <String>[
         pol.invariantIdempotence,
         pol.invariantSoldes,
@@ -1342,8 +1340,8 @@ void main() {
         findsNothing,
       );
 
-      // Enseignant : une version sans paie par eleve present n'a pas
-      // d'exemple (REVENUS-VERITE) ; le port n'est pas appele.
+      // Enseignant : une version sans paie par eleve present n'a pas d'exemple
+      // ; le port n'est pas appele.
       expect(_dans(enseignant, find.text(pol.apercuSansTaux)), findsOneWidget);
       expect(port.apercusEnseignant, isEmpty);
       verifierUnSeulBoutonPlein(tester);
@@ -2006,8 +2004,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(pol.dateEffetReglable), findsOneWidget);
       // Le calendrier s'ouvre sur la date du brouillon, ou sur le lendemain
-      // quand elle est passee : la cible se calcule depuis l'horloge, jamais
-      // en dur (contre-revue FI-DIR-1).
+      // quand elle est passee : la cible se calcule depuis l'horloge, jamais en
+      // dur.
       final DateTime maintenant = DateTime.now();
       final DateTime demain = DateTime(
         maintenant.year,

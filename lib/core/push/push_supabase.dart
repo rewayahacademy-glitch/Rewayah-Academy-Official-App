@@ -1,6 +1,6 @@
-// PUSH-1 : l'adaptateur Supabase des notifications sur l'appareil
-// (migration 20261112000200, fonction Edge push-cle). Aucune regle ici : le
-// serveur dit qui peut s'abonner et ce qui part.
+// L'adaptateur Supabase des notifications sur l'appareil (migration
+// 20261112000200, fonction Edge push-cle). Aucune regle ici : le serveur dit
+// qui peut s'abonner et ce qui part.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -101,8 +101,8 @@ ReglagesPushServeur reglagesPushJson(Object? brut) {
     }
   }
   final Object? appareils = brut['appareils'];
-  // H14 : les moments de la demande ; un code inconnu est ignore, une
-  // reponse sans `moments` (serveur d'avant H14) n'en a aucun.
+  // Les moments de la demande ; un code inconnu est ignore, une reponse sans
+  // `moments` (serveur d'avant H14) n'en a aucun.
   final Set<MomentPush> moments = <MomentPush>{};
   final Object? codes = brut['moments'];
   if (codes is List) {

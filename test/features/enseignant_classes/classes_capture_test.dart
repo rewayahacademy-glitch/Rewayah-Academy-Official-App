@@ -1,6 +1,5 @@
-// CLASSES-ENSEIGNANT : captures de la page Classes (grille et liste), vraies
-// polices, donnees de demonstration, 412 et 1280. Sautees sans CAPTURE_DIR
-// (test/capture/LISEZ-MOI.md).
+// Captures de la page Classes (grille et liste), vraies polices, donnees de
+// demonstration, 412 et 1280. Sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

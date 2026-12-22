@@ -15,11 +15,10 @@ abstract interface class PortProfilEleveTitulaire {
   Future<void> ouvrirEspaceEleve();
 }
 
-/// Le profil eleve du titulaire tant que le serveur ne sait pas le creer
-/// (DB-FOY-01 : `creer_mon_profil_eleve()`, capacite projetee, bascule de
-/// session). **Jamais un profil fictif, jamais le conseil de s'ajouter comme
-/// « enfant »** (cela creerait un second compte mineur). [existe] ne rend pas
-/// « faux » : il ne sait pas. Aucun adaptateur prevu.
+/// Le profil eleve du titulaire tant que le serveur ne sait pas le creer.
+/// **Jamais un profil fictif, jamais le conseil de s'ajouter comme « enfant »**
+/// (cela creerait un second compte mineur). [existe] ne rend pas « faux » : il
+/// ne sait pas. Aucun adaptateur prevu.
 class ProfilEleveTitulaireIndisponible implements PortProfilEleveTitulaire {
   /// Cree l'implementation.
   const ProfilEleveTitulaireIndisponible();

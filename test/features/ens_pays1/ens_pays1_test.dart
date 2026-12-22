@@ -30,10 +30,10 @@ Future<void> _monter(
     hotePays(e, theme: theme, echelle: echelle, sens: sens),
   );
   await stabiliser(tester);
-  // PROFILS-EFFET (12/11/2026) : la premiere apparition du contenu de
-  // l'Accueil famille ne joue PAS de fondu (il ne joue qu'au changement de
-  // profil) ; cette attente de `AppMouvement.fonduContenuProfil` est gardee par
-  // prudence, duree tiree du jeton : si elle change, le test suit.
+  // La premiere apparition du contenu de l'Accueil famille ne joue PAS de fondu
+  // (il ne joue qu'au changement de profil) ; cette attente de
+  // `AppMouvement.fonduContenuProfil` est gardee par prudence, duree tiree du
+  // jeton : si elle change, le test suit.
   await tester.pump(AppMouvement.fonduContenuProfil);
   await tester.pump(const Duration(milliseconds: 16));
   if (e.toucher != null) {
@@ -123,8 +123,8 @@ void main() {
       expect(find.byKey(PaysEnseignant.ligneKey), findsNothing);
     });
 
-    // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : l'avatar
-    // n'ecrit plus jamais de pays ni de drapeau sous le nom.
+    // DRAPEAUX : l'avatar n'ecrit plus jamais de pays ni de drapeau sous le
+    // nom.
     testWidgets('AvatarNom n ecrit aucun pays, aucun drapeau', (
       WidgetTester tester,
     ) async {
@@ -138,8 +138,8 @@ void main() {
       expect(find.byType(Image), findsNothing);
     });
 
-    // ENS-DRAPEAU-1 : un seul rendu, l'image embarquee, sur TOUTES les
-    // plateformes ; Windows (ou les drapeaux emoji ne s'affichent pas) en tete.
+    // Un seul rendu, l'image embarquee, sur TOUTES les plateformes ; Windows
+    // (ou les drapeaux emoji ne s'affichent pas) en tete.
     for (final TargetPlatform plateforme in <TargetPlatform>[
       TargetPlatform.windows,
       TargetPlatform.linux,

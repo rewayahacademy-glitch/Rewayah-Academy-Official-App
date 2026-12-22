@@ -1,8 +1,6 @@
-// V1-E-ELEVES-FAMILLES-B : les signalements ouverts du dossier de l'eleve
-// (DECISIONS C7 : ils apparaissent sur le dossier de l'eleve, visibles par la
-// direction). Lecture seule : un signalement se traite depuis les alertes de
-// la direction (D1-bis). Un signalement de securite d'un enfant n'est jamais
-// notifie a la famille (C2) : ici, c'est la direction qui lit.
+// Lecture seule : un signalement se traite depuis les alertes de la direction
+// (D1-bis). Un signalement de securite d'un enfant n'est jamais notifie a la
+// famille (C2) : ici, c'est la direction qui lit.
 //
 // Source unique aujourd'hui : les signalements deposes par un enseignant. La
 // section le dit. Aucune lecture serveur n'existe pour ceux de la famille ni de

@@ -69,10 +69,8 @@ const Duration cadenceAnnonceObservation = Duration(seconds: 10);
 
 /// L'implementation reelle.
 ///
-/// La fonction `annonces_observation` n'existe pas encore : voir la section
-/// DEMANDE SQL de `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_G.md`. Elle ne rend
-/// **que** les visites de role `guardian_observer` : une visite incognito qui
-/// apparaitrait ici cesserait d'etre incognito.
+/// Elle ne rend **que** les visites de role `guardian_observer` : une visite
+/// incognito qui apparaitrait ici cesserait d'etre incognito.
 class AnnonceObservationSupabase implements PortAnnonceObservation {
   /// Cree le service.
   const AnnonceObservationSupabase(this._client);
@@ -114,8 +112,8 @@ class AnnonceObservationSupabase implements PortAnnonceObservation {
 
     sortie
       ..onListen = () {
-        // R14 : decalage au hasard et recul apres echec, cadence moyenne
-        // inchangee (`SondageRegulier`).
+        // Decalage au hasard et recul apres echec, cadence moyenne inchangee
+        // (`SondageRegulier`).
         sondage = SondageRegulier(
           cadence: cadenceAnnonceObservation,
           lire: lire,

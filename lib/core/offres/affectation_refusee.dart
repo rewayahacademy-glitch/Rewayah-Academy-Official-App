@@ -1,5 +1,5 @@
-/// C11BIS-AFFECTATION (21/10/2026, `CAND-Q15`, lot c11bis) : le refus, par le
-/// serveur, de confirmer un enseignant pour une classe en attente.
+/// C11BIS-AFFECTATION : le refus, par le serveur, de confirmer un enseignant
+/// pour une classe en attente.
 ///
 /// Depuis la migration `20261021210100`, `affecter_enseignant_classe_c11bis`
 /// delegue a `tc_verifier_affectation_enseignant` : le serveur refuse donc
@@ -11,9 +11,9 @@
 /// disponible: jour %, heure %... » est technique, et en francais meme dans
 /// l'interface arabe) ; un motif inconnu donne une phrase generique honnete.
 ///
-/// Hors d'un fichier `port_*.dart` a dessein (`AGENTS.md:43-45`) : le port
-/// `PortRegroupementsAdmin` reste inchange, sans ligne Contrats a ouvrir. Un
-/// autre adaptateur du meme port peut lever la meme erreur.
+/// Hors d'un fichier `port_*.dart` a dessein : le port `PortRegroupementsAdmin`
+/// reste inchange, sans ligne Contrats a ouvrir. Un autre adaptateur du meme
+/// port peut lever la meme erreur.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -49,7 +49,7 @@ enum MotifRefusAffectation {
   /// Il a deja une seance ponctuelle au meme instant.
   chevauchementSeance,
 
-  /// FN-113 : il tient deja le nombre maximum de Classes actives
+  /// Il tient deja le nombre maximum de Classes actives
   /// (`plafond_classes_atteint`, reglage `enseignant.classes_max`).
   plafondClasses,
 
@@ -63,8 +63,8 @@ class AffectationRefusee implements Exception {
   /// Cree le refus.
   const AffectationRefusee(this.motif, {this.actives, this.maximum});
 
-  /// FN-113 : le refus [motif], avec les nombres du DETAIL du serveur quand
-  /// le motif est [MotifRefusAffectation.plafondClasses].
+  /// Le refus [motif], avec les nombres du DETAIL du serveur quand le motif est
+  /// [MotifRefusAffectation.plafondClasses].
   factory AffectationRefusee.depuis(
     MotifRefusAffectation motif,
     Object? detail,
@@ -78,11 +78,10 @@ class AffectationRefusee implements Exception {
     return AffectationRefusee(motif, actives: n.actives, maximum: n.maximum);
   }
 
-  /// FN-113 : le nombre de Classes actives de l'enseignant (DETAIL), ou
-  /// `null`.
+  /// Le nombre de Classes actives de l'enseignant (DETAIL), ou `null`.
   final int? actives;
 
-  /// FN-113 : le maximum fixe dans les Regles (DETAIL), ou `null`.
+  /// Le maximum fixe dans les Regles (DETAIL), ou `null`.
   final int? maximum;
 
   /// Le motif, ferme. L'ecran le met en mots ; le texte du serveur n'est pas
@@ -125,8 +124,8 @@ _prefixes = <(String, MotifRefusAffectation)>[
   ('enseignant non disponible', MotifRefusAffectation.nonDisponible),
   ('chevauchement avec une classe', MotifRefusAffectation.chevauchementClasse),
   ('chevauchement avec une s', MotifRefusAffectation.chevauchementSeance),
-  // FN-113 : codes leves par le predicat et les fonctions d'affectation,
-  // jusqu'ici rendus par la phrase generique.
+  // Codes leves par le predicat et les fonctions d'affectation, jusqu'ici
+  // rendus par la phrase generique.
   (messagePlafondClasses, MotifRefusAffectation.plafondClasses),
   ('deja_affecte', MotifRefusAffectation.classeIndisponible),
   ('affectation reservee', MotifRefusAffectation.reservee),
@@ -147,8 +146,8 @@ MotifRefusAffectation motifRefusAffectation({
   return MotifRefusAffectation.inconnu;
 }
 
-/// CLASSES-DUREE (23/10/2026) : le motif d'un refus de DEPLACEMENT d'une
-/// classe qui a deja son enseignant, ou `null` quand l'erreur n'en est pas un.
+/// Le motif d'un refus de DEPLACEMENT d'une classe qui a deja son enseignant,
+/// ou `null` quand l'erreur n'en est pas un.
 ///
 /// `modifier_groupe` repasse le predicat d'affectation quand le jour, l'heure
 /// ou le fuseau d'une classe change (migration `20261023000000`) : le serveur

@@ -1,14 +1,8 @@
-// SUPERPOS-1 (decision du 05/10/2026, prise par delegation) : la zone de
-// saisie partagee est le seul point d'entree d'un champ de plusieurs lignes.
+// La zone de saisie partagee est le seul point d'entree d'un champ de plusieurs
+// lignes.
 //
-// Garde de source : aucun `TextField` / `TextFormField` multiligne (minLines
-// ou maxLines) hors de `lib/core/widgets/zone_saisie.dart`. Les voies
-// actives d'autres equipes (communications et messages, finance et
-// comptable, salle et classe en direct) sont hors de ce lot : leurs defauts
-// sont releves dans la fiche SUPERPOS-1 pour relais.
-//
-// Contre-epreuve faite : sur la base `corrections/revue-directeur-2026-10`
-// (6e2c91c4), ce test echoue sur 18 fichiers.
+// Garde de source : aucun `TextField` / `TextFormField` multiligne (minLines ou
+// maxLines) hors de `lib/core/widgets/zone_saisie.dart`.
 
 import 'dart:io';
 
@@ -18,13 +12,13 @@ import 'package:flutter_test/flutter_test.dart';
 const List<String> _horsLot = <String>[
   'lib/features/communications/',
   'lib/features/com_messages/',
-  // JONCTION-LIGNES-1 : la voie Communications (ui/communications-v1) a ses
-  // ecrans sous lib/features/com_* et son fil partage ; leur passage sur
-  // ZoneSaisie reste a la voie COM (releve de b061fd81, relais 47).
+  // La voie Communications (ui/communications-v1) a ses ecrans sous
+  // lib/features/com_* et son fil partage ; leur passage sur ZoneSaisie reste a
+  // la voie COM (releve de b061fd81, relais 47).
   'lib/features/com_',
   'lib/core/widgets/fil_discussion.dart',
   'lib/features/finance',
-  // La voie Finance a aussi ses ecrans de direction (JONCTION-LIGNES-1).
+  // La voie Finance a aussi ses ecrans de direction.
   'lib/features/admin_finance/',
   'lib/features/comptable',
   'lib/features/salle/',

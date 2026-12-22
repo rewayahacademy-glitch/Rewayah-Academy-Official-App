@@ -1,7 +1,7 @@
-// Suite de BE-2a-2 : l'inscription d'un associe invite. Chaque etat (port
-// absent, saisie, verification, formulaire, code inconnu, expire ou deja utilise,
-// hors ligne, panne, creation refusee ou non confirmee), le lien avec `code`
-// verifie des l'ouverture, et ce que le serveur recoit.
+// Chaque etat (port absent, saisie, verification, formulaire, code inconnu,
+// expire ou deja utilise, hors ligne, panne, creation refusee ou non
+// confirmee), le lien avec `code` verifie des l'ouverture, et ce que le serveur
+// recoit.
 
 import 'dart:async';
 

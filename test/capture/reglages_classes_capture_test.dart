@@ -1,10 +1,8 @@
-// REGLAGES-CLASSES (directeur, 13/12/2026) : captures de la section « Classes »
-// de la page Regles de la direction, a 390, 1280 et 1440, clair en francais,
-// vraies polices : (1) la section et ses quatre lignes ; (2) la feuille du
-// minimum, avec ses bornes ; (3) le refus du declencheur serveur
-// (`app_config_classes_bornes`) tel qu'il s'affiche dans la feuille.
-// Rangees dans `docs/current/captures/E2E/REGLAGES-CLASSES/`. Sautees sans
-// CAPTURE_DIR. Aucune donnee de personne.
+// Captures de la section « Classes » de la page Regles de la direction, a 390,
+// 1280 et 1440, clair en francais, vraies polices : (1) la section et ses
+// quatre lignes ; (2) la feuille du minimum, avec ses bornes ; (3) le refus du
+// declencheur serveur (`app_config_classes_bornes`) tel qu'il s'affiche dans la
+// feuille. Sautees sans CAPTURE_DIR. Aucune donnee de personne.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -16,8 +14,6 @@ import 'package:rewayah_academy/features/admin_configuration_regles/regles_page.
 
 import 'outil_capture.dart';
 
-/// Ce que `app_config` rendrait : les valeurs de production du 13/12/2026
-/// pour les quatre reglages des classes.
 class _Config implements ServiceConfiguration {
   _Config({this.refus});
 

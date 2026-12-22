@@ -1,14 +1,14 @@
-// La deuxieme etape de « Vos autres talents » (`CAND-07`) : les competences.
+// La deuxieme etape de « Vos autres talents » : les competences.
 //
-// **Precises, jamais des domaines vagues** (directeur, 22/10/2026) : la liste
-// est celle du catalogue du serveur, que la direction complete sans nouvelle
-// version de l'app, regroupee par famille pour se lire d'un coup d'oeil. Chaque
-// competence est une carte decrite (ce que c'est, un cas concret) ; plusieurs
-// choix. Sur grand ecran, chaque famille passe en Bento (`ChoiceCardGroup`),
-// jamais les cartes du telephone etirees.
+// **Precises, jamais des domaines vagues** : la liste est celle du catalogue du
+// serveur, que la direction complete sans nouvelle version de l'app, regroupee
+// par famille pour se lire d'un coup d'oeil. Chaque competence est une carte
+// decrite (ce que c'est, un cas concret) ; plusieurs choix. Sur grand ecran,
+// chaque famille passe en Bento (`ChoiceCardGroup`), jamais les cartes du
+// telephone etirees.
 //
-// **Un seul champ au clavier** : « Autre domaine », quelques mots, qui n'apparait
-// qu'une fois la carte choisie. Tout le reste se touche.
+// **Un seul champ au clavier** : « Autre domaine », quelques mots, qui
+// n'apparait qu'une fois la carte choisie. Tout le reste se touche.
 //
 // Une competence que la direction a desactivee depuis reste affichee, avec sa
 // phrase, quand la personne l'avait deja choisie : elle la garde ou la decoche.

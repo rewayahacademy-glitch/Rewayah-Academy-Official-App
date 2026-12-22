@@ -1,6 +1,6 @@
-// HORLOGE-ET-LIEU (revue du 13/11/2026) : la ligne de repli de la classe (quand
-// ni l'identifiant de la classe ni l'heure de l'enseignant ne sont connus) dit
-// « Heure de La Mecque : 21:00 », jamais « Heure de la classe : 21:00 Riyadh ».
+// La ligne de repli de la classe (quand ni l'identifiant de la classe ni
+// l'heure de l'enseignant ne sont connus) dit « Heure de La Mecque : 21:00 »,
+// jamais « Heure de la classe : 21:00 Riyadh ».
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

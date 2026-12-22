@@ -1,8 +1,7 @@
-// LUMIERE-DOUCE (directeur, 11/11/2026) : la lumiere d'une carte n'est jamais
-// coupee. Mesure sur l'ecran reel, apres mise en page : chaque `HaloLumiere`
-// en rectangle, agrandi de sa portee totale (`HaloLumiere.debordementCarte`),
-// doit tenir dans l'ecran et dans toute coupe posee par un parent (liste,
-// defilement, colonne qui deborde).
+// La lumiere d'une carte n'est jamais coupee. Mesure sur l'ecran reel, apres
+// mise en page : chaque `HaloLumiere` en rectangle, agrandi de sa portee totale
+// (`HaloLumiere.debordementCarte`), doit tenir dans l'ecran et dans toute coupe
+// posee par un parent (liste, defilement, colonne qui deborde).
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,10 +1,8 @@
-// BRAND-ORN-1 : captures de la signature discrete de la marque, une par
-// emplacement propose : demarrage, accueil de l'eleve, confirmation (fin de
-// « recu »). Plus le cadre du Coran (MUSHAF-15L), deja decide, pour memoire.
-// A 390 points, en clair et en sombre.
+// Captures de la signature discrete de la marque, une par emplacement propose :
+// demarrage, accueil de l'eleve, confirmation (fin de « recu »). Plus le cadre
+// du Coran, deja decide, pour memoire. A 390 points, en clair et en sombre.
 //
-// Saute sans CAPTURE_DIR. Sortie de preuve :
-// docs/current/captures/BRAND-ORN-1/.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

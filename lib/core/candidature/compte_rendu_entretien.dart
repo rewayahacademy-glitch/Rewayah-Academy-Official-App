@@ -1,11 +1,11 @@
-/// SALLE-2-ENTRETIEN (07/11/2026) : le compte rendu d'une personne qui mene
-/// l'entretien, sur `ecrire_compte_rendu_entretien` (V1-a, deja en
-/// production, jamais appelee jusqu'ici).
+/// Le compte rendu d'une personne qui mene l'entretien, sur
+/// `ecrire_compte_rendu_entretien` (V1-a, deja en production, jamais appelee
+/// jusqu'ici).
 ///
 /// Le serveur decide : seul un participant de l'entretien, du cote de la
 /// candidature, au compte valide, ecrit SON compte rendu, apres le debut et
-/// tant que l'issue n'est pas consignee. Il le reecrit autant qu'il veut
-/// (une ligne par auteur). Les refus metier arrivent dans la reponse.
+/// tant que l'issue n'est pas consignee. Il le reecrit autant qu'il veut (une
+/// ligne par auteur). Les refus metier arrivent dans la reponse.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

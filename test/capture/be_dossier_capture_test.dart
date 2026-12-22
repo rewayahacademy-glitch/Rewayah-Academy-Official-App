@@ -1,7 +1,7 @@
-// BE-DOSSIER (directeur, 16/11/2026) : captures du dossier en trois etages sur
-// la VRAIE application et le vrai routeur en demonstration d'administration :
-// 360 (plie), 673 et 884 (deplie), 1366, arabe de droite a gauche. Donnees
-// fictives. Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// BE-DOSSIER : captures du dossier en trois etages sur la VRAIE application et
+// le vrai routeur en demonstration d'administration : 360 (plie), 673 et 884
+// (deplie), 1366, arabe de droite a gauche. Donnees fictives. Saute sans
+// CAPTURE_DIR.
 
 import 'dart:async';
 import 'dart:convert';

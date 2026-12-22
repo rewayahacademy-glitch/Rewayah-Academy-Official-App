@@ -1,6 +1,4 @@
-// B2.2 bis (c), plan de nuit du pilote (24/10/2026) : l'ecran Classes de la
-// direction ajoute un creneau a une Classe. Le serveur
-// (`ajouter_creneau_classe_admin`) est prouve par
+// Le serveur (`ajouter_creneau_classe_admin`) est prouve par
 // supabase/tests/scenarios_seances_cloche_concierge.sql ; ici, l'ecran : le
 // geste, le jour et l'heure envoyes, la phrase d'un refus, jamais le SQL.
 
@@ -36,13 +34,12 @@ class _FauxCreneaux implements ServiceCreneauxClasse {
   final List<(String, int, int)> ajouts = <(String, int, int)>[];
 
   /// Le fuseau de l'heure saisie et celui de la Classe, pour chaque ajout et
-  /// chaque deplacement (HORLOGE-ET-LIEU, correction B2).
+  /// chaque deplacement.
   final List<(String?, String?)> fuseauxAjouts = <(String?, String?)>[];
   final List<(String?, String?)> fuseauxModifications = <(String?, String?)>[];
   Exception? echec;
   int rendu = 4;
 
-  /// RESTES-CL R-08 : la minute de chaque creneau ajoute.
   final List<int> minutesAjoutees = <int>[];
 
   @override
@@ -61,7 +58,7 @@ class _FauxCreneaux implements ServiceCreneauxClasse {
     return rendu;
   }
 
-  /// D2 (29/10/2026) : les creneaux de la Classe et les gestes recus.
+  /// Les creneaux de la Classe et les gestes recus.
   List<CreneauClasse> creneaux = <CreneauClasse>[
     (jour: 2, heure: 18, minute: 0, duree: null),
   ];
@@ -161,7 +158,7 @@ Future<void> _ouvrirFeuille(
   );
 }
 
-/// D2 et D1 (29/10/2026) : « Creneaux et genre », depuis le menu de la Classe.
+/// D2 et D1 : « Creneaux et genre », depuis le menu de la Classe.
 Future<void> _ouvrirReglages(WidgetTester tester) async {
   await _presser(tester, find.byType(MenuActions).first);
   await _presser(tester, find.text(t.admin.groupes.reglagesClasse.action).last);
@@ -194,8 +191,7 @@ Future<void> _gesteCreneau(WidgetTester tester, String libelle) async {
   await _presser(tester, find.text(libelle).last);
 }
 
-/// Saisit [texte] dans le champ d'heure de cle [cle] (RESTES-CL R-08 : l'heure
-/// se tape, au quart d'heure).
+/// Saisit [texte] dans le champ d'heure de cle [cle].
 Future<void> _saisir(WidgetTester tester, String cle, String texte) async {
   final Finder champ = find.descendant(
     of: find.byKey(ValueKey<String>(cle)),
@@ -223,8 +219,7 @@ Future<void> _choisir(
 void main() {
   final c = t.admin.groupes.creneau;
 
-  /// F0 (29/11/2026) : les 24 heures, nuit comprise, dans chaque champ d'heure
-  /// (RESTES-CL R-08 : le champ se tape ; 00:00 et 23:45 passent, 24:00 non).
+  /// Les 24 heures, nuit comprise, dans chaque champ d'heure.
   Future<void> peutChoisirNuit(WidgetTester tester, String cle) async {
     for (final String ok in <String>['00:00', '23:45']) {
       await _saisir(tester, cle, ok);
@@ -271,9 +266,8 @@ void main() {
     },
   );
 
-  // R3 (RESTES-CL R-08, CAPTURE_DIR=docs/current/captures/E2E/RESTES-CL-HORAIRES) :
-  // modifier l'horaire d'une classe existante, a la minute (18:00 -> 18:30),
-  // et l'ajout d'un creneau a 20:45, a 390 et 1440.
+  // Modifier l'horaire d'une classe existante, a la minute (18:00 -> 18:30), et
+  // l'ajout d'un creneau a 20:45, a 390 et 1440.
   group(
     'RESTES-CL capture : l\'horaire d\'une classe a la minute',
     skip: sautSansCapture,

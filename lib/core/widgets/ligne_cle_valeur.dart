@@ -55,15 +55,15 @@ class LigneCleValeur extends StatelessWidget {
   final bool chiffres;
 
   /// Vrai quand la valeur est l'horaire d'une seance annulee : barree et
-  /// attenuee, annoncee « Annulee : ... » (ANNUL-VIS-1).
+  /// attenuee, annoncee « Annulee : ... ».
   final bool annulee;
 
   /// Une precision sous la cle, en plus petit : la date d'un mouvement, la
-  /// periode d'un profil (lignes d'argent, FI-3a).
+  /// periode d'un profil.
   final String? detailCle;
 
-  /// Ce qui se pose avant la cle : l'avatar d'un profil (lignes d'argent,
-  /// FI-3a). Reste en tete quand la ligne s'empile.
+  /// Ce qui se pose avant la cle : l'avatar d'un profil. Reste en tete quand la
+  /// ligne s'empile.
   final Widget? meneur;
 
   /// Vrai pour une valeur qui conclut un bloc (un total) : au rang des noms
@@ -71,12 +71,11 @@ class LigneCleValeur extends StatelessWidget {
   final bool valeurForte;
 
   /// Vrai pour une valeur posee au bord de fin de la ligne (droite en LTR,
-  /// gauche en RTL) : les montants des lignes d'argent (revue FI-3-R, M1 ;
-  /// guide Finance V4 §7, §11.3 « colonnes calmes et stables »). Les fins de
-  /// montants d'une meme carte tombent alors sur un seul bord, et les
-  /// chiffres tabulaires alignent les decimales. Le complement (une
-  /// pastille) passe avant la valeur, pour que le montant reste au bord.
-  /// Faux par defaut : les autres lignes gardent leur valeur au debut.
+  /// gauche en RTL) : les montants des lignes d'argent. Les fins de montants
+  /// d'une meme carte tombent alors sur un seul bord, et les chiffres
+  /// tabulaires alignent les decimales. Le complement (une pastille) passe
+  /// avant la valeur, pour que le montant reste au bord. Faux par defaut : les
+  /// autres lignes gardent leur valeur au debut.
   final bool valeurEnFin;
 
   @override
@@ -89,10 +88,10 @@ class LigneCleValeur extends StatelessWidget {
     final TextStyle styleValeur = palette.inkStrong.applyTo(
       chiffres ? AppTypography.tabulaire(base) : base,
     );
-    // COUPE-MOTS-1 : la cle passe a la ligne entre les mots, a la taille du
-    // theme ; un mot trop long pour sa colonne (« Reconnexions » a 320 px,
-    // texte a 100 %) ne se reduit pas : la cle passe au-dessus de la valeur,
-    // sur toute la largeur (voir [_cleTientEnColonne]).
+    // La cle passe a la ligne entre les mots, a la taille du theme ; un mot
+    // trop long pour sa colonne (« Reconnexions » a 320 px, texte a 100 %) ne
+    // se reduit pas : la cle passe au-dessus de la valeur, sur toute la largeur
+    // (voir [_cleTientEnColonne]).
     final TextStyle styleCle = palette.inkMuted.applyTo(
       textes.bodyMedium ?? const TextStyle(),
     );

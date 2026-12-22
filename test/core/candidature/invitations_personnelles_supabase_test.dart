@@ -1,5 +1,4 @@
-// INVITATIONS-PERSONNELLES (lot 7, 07/11/2026) : l'adaptateur Supabase traduit
-// les RPC de 20261120000000 sans rien decider.
+// L'adaptateur Supabase traduit les RPC de 20261120000000 sans rien decider.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/invitations_personnelles_supabase.dart';
 import 'package:rewayah_academy/core/candidature/port_invitations_personnelles.dart';

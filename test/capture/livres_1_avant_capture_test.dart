@@ -1,11 +1,11 @@
-// LIVRES-1, captures « avant » : la page du Mushaf telle qu'elle s'affichait
-// avant le moteur des livres (police UthmanicHafs chargee par le harnais, la
-// police dite disponible, comme quand le manifeste la declare). Page 544
-// (Al-Mujadila, la page de l'image du directeur), 390 et 1440, clair.
+// Captures « avant » : la page du Mushaf telle qu'elle s'affichait avant le
+// moteur des livres (police UthmanicHafs chargee par le harnais, la police dite
+// disponible, comme quand le manifeste la declare). Page 544, 390 et 1440,
+// clair.
 //
-// Saute sans CAPTURE_DIR. Sortie : docs/current/captures/E2E/LIVRES-1/.
-// Les captures « apres » sont dans un autre fichier, donc un autre processus :
-// une police enregistree l'est pour tout le processus.
+// Saute sans CAPTURE_DIR. Les captures « apres » sont dans un autre fichier,
+// donc un autre processus : une police enregistree l'est pour tout le
+// processus.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

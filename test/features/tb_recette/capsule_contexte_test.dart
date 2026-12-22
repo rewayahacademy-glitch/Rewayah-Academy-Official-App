@@ -1,11 +1,10 @@
-// TB-3 (UI-01, CTX-01, CTX-02) : la capsule compacte pendant le partage et
-// le contexte de la seance (plan V2 §4.3, §19.6, §20 ; UX-10 a UX-12).
+// La capsule compacte pendant le partage et le contexte de la seance.
 //
 // Les parcours partent de la VRAIE coquille (`routeurProvider`), ouvrent
 // /demo/salle, tapent le lien de la situation (K-07), puis tapent l'avatar,
 // l'oeil, « Reduire » comme une personne. Les cas de rendu (enregistrement
-// inactif ou inconnu, 150 %, RTL, 320 px a 200 %) montent la page que sert
-// la meme route.
+// inactif ou inconnu, 150 %, RTL, 320 px a 200 %) montent la page que sert la
+// meme route.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -115,8 +114,8 @@ void main() {
             ),
             findsNothing,
           );
-          // Pas d'oeil sans donnee de controle (TB-BR-24) ; aucun temoin
-          // d'enregistrement, meme en demonstration (A-01, 17/10/2026).
+          // Pas d'oeil sans donnee de controle ; aucun temoin d'enregistrement,
+          // meme en demonstration.
           expect(_oeil, findsNothing);
           expect(
             find.descendant(

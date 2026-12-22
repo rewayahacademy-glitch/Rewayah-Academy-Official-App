@@ -58,7 +58,7 @@ enum TypeRessource {
 /// Un rayon de la Bibliotheque : une place du catalogue, en donnee (« Documents
 /// des cours », « Pour aller plus loin »). Le serveur en tient la liste ; aucun
 /// ecran n'en code le nom. **Aucun prix** : le second rayon est une place
-/// preparee, rien n'y est vendu (directeur, 12/11/2026).
+/// preparee, rien n'y est vendu.
 @immutable
 class RayonBibliotheque {
   /// Cree un rayon.
@@ -114,8 +114,8 @@ const List<String> tranchesToutes = <String>[
   'adulte_18_plus',
 ];
 
-/// Les tranches par defaut d'un document donne par un lien : la tranche 6-9
-/// en est exclue, la direction la coche expressement (decision du 12/11/2026).
+/// Les tranches par defaut d'un document donne par un lien : la tranche 6-9 en
+/// est exclue, la direction la coche expressement.
 const List<String> tranchesParDefautLien = <String>[
   'enfant_10_13',
   'ado_14_17',

@@ -1,23 +1,22 @@
-// LETTRE-CANDIDATS (directeur, 20/11/2026) : la lettre aux candidats
-// enseignants, en page interne.
+// La lettre aux candidats enseignants, en page interne.
 //
 // « tu devras le creer ce texte en forme de site interne que les candidats
-// verront dans l'espace d'attente, mais aussi dans l'espace enseignant » ;
-// le lien se partage, et seule une personne connectee le lit (directeur,
-// 20/11). La page vit sous `/lire` (`Routes.lettreEnseignants`) : le routeur
-// l'ouvre a tout compte connecte, en attente comme actif, et envoie un
-// visiteur sans session a la connexion, qui le ramene ici.
+// verront dans l'espace d'attente, mais aussi dans l'espace enseignant » ; le
+// lien se partage, et seule une personne connectee le lit. La page vit sous
+// `/lire` (`Routes.lettreEnseignants`) : le routeur l'ouvre a tout compte
+// connecte, en attente comme actif, et envoie un visiteur sans session a la
+// connexion, qui le ramene ici.
 //
 // Le texte vient du SERVEUR (`port_lettre.dart`), qui ne le rend qu'a un
-// enseignant ou a un candidat dont les accords sont acceptes ; sinon il dit
-// ce qui manque, sans une ligne du texte. Aucun texte de la lettre n'est
-// compile dans l'application. Le routeur ne laisse entrer que le role
-// enseignant ; le serveur decide quand meme.
+// enseignant ou a un candidat dont les accords sont acceptes ; sinon il dit ce
+// qui manque, sans une ligne du texte. Aucun texte de la lettre n'est compile
+// dans l'application. Le routeur ne laisse entrer que le role enseignant ; le
+// serveur decide quand meme.
 //
 // Les cinq etats : chargement (squelette), contenu (la lettre), refus (ce qui
 // manque et le chemin), erreur (« Reessayer »), hors ligne (le bloc de ce qui
-// manque, sous le bandeau de la coquille) ; capacite pas encore branchee :
-// la phrase de l'etape non ouverte.
+// manque, sous le bandeau de la coquille) ; capacite pas encore branchee : la
+// phrase de l'etape non ouverte.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -87,9 +86,9 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
     MomentLettre.accueil,
   );
   final ValueNotifier<int> _secousses = ValueNotifier<int>(0);
-  // C4 CANDIDATS (03/12/2026, revue) : une ouverture comptee UNE fois par
-  // ouverture de la page, hors de build : l'ecoute part de initState et ne
-  // compte que quand le serveur a rendu le guide (acces vrai).
+  // C4 CANDIDATS : une ouverture comptee UNE fois par ouverture de la page,
+  // hors de build : l'ecoute part de initState et ne compte que quand le
+  // serveur a rendu le guide (acces vrai).
   bool _ouvertureComptee = false;
 
   @override
@@ -131,15 +130,11 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
     super.dispose();
   }
 
-  // H19-G : le retour commun (la page fermee ne se rouvre pas).
+  // Le retour commun (la page fermee ne se rouvre pas).
   void _retour() => retourBureau(context, repli: Routes.racine);
 
-  // Praxis suit la lecture (directeur, 20/11 : « il est en haut, il saute et
-  // rebondit avec le scroll pour suivre ») : quand il est la, la tete de la
-  // page (titre court et bande de Praxis, sous les 160 points de WEB-BUREAU
-  // B6) reste fixe et le corps defile seul, avec la seule barre de
-  // defilement de l'ecran. Ecart date a DECISION-DEFILEMENT, sur ordre du
-  // directeur : `REGLES-NOUVELLES.md`, I4.
+  // Praxis suit la lecture : quand il est la, la tete de la page reste fixe et
+  // le corps defile seul, avec la seule barre de defilement de l'ecran.
   Widget _page({required Widget corps, bool guide = false}) {
     final Widget lecture = Align(
       alignment: AlignmentDirectional.topCenter,
@@ -153,7 +148,7 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
       titre: t.recrutement.lettre.nom,
       onRetour: _retour,
       defilante: !guide,
-      // La bande de Praxis a la largeur de la lecture (WEB-BUREAU B4).
+      // La bande de Praxis a la largeur de la lecture.
       enteteSecondaire: guide
           ? Align(
               alignment: AlignmentDirectional.topCenter,
@@ -177,10 +172,9 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
     );
   }
 
-  // LETTRE-SERVEUR (relecture S3, 21/11/2026) : chargement, echec, hors
-  // ligne et guide indisponible vivent dans la page du guide elle-meme, avec
-  // son retour (`pop`, sinon la racine) ; jamais la page de la candidature,
-  // dont le retour mene au portail d'attente.
+  // Chargement, echec, hors ligne et guide indisponible vivent dans la page du
+  // guide elle-meme, avec son retour (`pop`, sinon la racine) ; jamais la page
+  // de la candidature, dont le retour mene au portail d'attente.
   @override
   Widget build(BuildContext context) {
     final String langue = TranslationProvider.of(context).locale.languageCode;

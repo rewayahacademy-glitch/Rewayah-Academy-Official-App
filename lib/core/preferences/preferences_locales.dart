@@ -16,9 +16,8 @@ import '../observabilite/journal_dev.dart';
 import '../theme/polices_differees.dart' show chargerPoliceArabe;
 import 'preferences_compte.dart';
 
-/// Le choix du theme. Porte par le compte (PREFERENCES-PAR-COMPTE, 11/11/2026) :
-/// garde au serveur et dans le cache de ce compte sur l'appareil
-/// ([persistanceApparenceProvider]).
+/// Le choix du theme. Porte par le compte : garde au serveur et dans le cache
+/// de ce compte sur l'appareil ([persistanceApparenceProvider]).
 enum PreferenceTheme {
   systeme,
   clair,
@@ -53,11 +52,11 @@ enum PreferenceTheme {
   }
 }
 
-/// Le choix local de la langue de l'application (lot 22 a, PREFERENCES-WEB).
+/// Le choix local de la langue de l'application.
 ///
-/// « Systeme » suit la langue de l'appareil ([appliquerLangueDeLAppareil]) ;
-/// un autre choix impose sa langue sur cet appareil, garde d'une session a
-/// l'autre par le meme stockage que le theme.
+/// « Systeme » suit la langue de l'appareil ([appliquerLangueDeLAppareil]) ; un
+/// autre choix impose sa langue sur cet appareil, garde d'une session a l'autre
+/// par le meme stockage que le theme.
 enum PreferenceLangue {
   systeme,
   francais,
@@ -172,10 +171,10 @@ class PreferencesLocalesControleur extends Notifier<PreferencesLocales> {
   /// Vrai des qu'un choix de langue a ete fait pendant cette session.
   bool _langueChoisie = false;
 
-  /// SOMBRE-SANS-ECLAIR (directeur, 11/11/2026) : le theme choisi est connu
-  /// **avant la premiere image**. Sur le web, le stockage du navigateur se lit
-  /// sans attendre ([lecturePreferencesImmediateProvider]) : le controleur part
-  /// du theme persiste. Hors web, il part de « Systeme », puis
+  /// Le theme choisi est connu **avant la premiere image**. Sur le web, le
+  /// stockage du navigateur se lit sans attendre
+  /// ([lecturePreferencesImmediateProvider]) : le controleur part du theme
+  /// persiste. Hors web, il part de « Systeme », puis
   /// [persistanceApparenceProvider] le restaure. Sans cela, chaque chargement
   /// de page peignait ses premieres images en clair avant de basculer.
   @override
@@ -294,9 +293,9 @@ PreferenceTheme? _themeImmediat(LecturePreferencesImmediate? lecture) {
   }
 }
 
-/// Un stockage qui se lit sans attendre : le navigateur (`localStorage`) et
-/// la memoire des tests. Il permet de connaitre une preference d'affichage
-/// avant la premiere image (SOMBRE-SANS-ECLAIR).
+/// Un stockage qui se lit sans attendre : le navigateur (`localStorage`) et la
+/// memoire des tests. Il permet de connaitre une preference d'affichage avant
+/// la premiere image.
 abstract interface class LecturePreferencesImmediate {
   /// La valeur de [clef], lue sans attendre, ou `null`.
   String? lireImmediat(String clef);
@@ -316,16 +315,15 @@ const String clefPreferenceTheme = 'apparence.theme';
 /// Clef de la preference de langue dans le stockage local.
 const String clefPreferenceLangue = 'apparence.langue';
 
-/// Clef du pointeur vers le dernier compte connecte sur cet appareil
-/// (PREFERENCES-PAR-COMPTE) : son identifiant de profil, vide apres une
-/// deconnexion. Le script d'`index.html` le lit avant Flutter.
+/// Clef du pointeur vers le dernier compte connecte sur cet appareil : son
+/// identifiant de profil, vide apres une deconnexion. Le script d'`index.html`
+/// le lit avant Flutter.
 const String clefPointeurCompte = 'compte.dernier';
 
-/// Clef du marqueur de version des preferences de l'appareil
-/// (PREFERENCES-PAR-COMPTE, garde-cap, 11/11/2026). Tant qu'il ne vaut pas
-/// [versionPreferences], le theme et la langue de l'appareil ont ete ecrits
-/// avant ce lot, peut-etre par un autre compte : ils ne sont jamais lus, et
-/// [purgerPreferencesHeritees] les remet a « Systeme ».
+/// Clef du marqueur de version des preferences de l'appareil. Tant qu'il ne
+/// vaut pas [versionPreferences], le theme et la langue de l'appareil ont ete
+/// ecrits avant ce lot, peut-etre par un autre compte : ils ne sont jamais lus,
+/// et [purgerPreferencesHeritees] les remet a « Systeme ».
 const String clefVersionPreferences = 'preferences.v2';
 
 /// La valeur du marqueur une fois la purge faite.
@@ -475,9 +473,8 @@ class StockagePreferencesNavigateur
       ecrireMemoireAppareil('$prefixe$clef', valeur);
 }
 
-/// Le stockage des preferences d'affichage de cet appareil : le navigateur
-/// sur le web (lot 22 a : avant, une memoire perdue a chaque rechargement),
-/// la base locale ailleurs.
+/// Le stockage des preferences d'affichage de cet appareil : le navigateur sur
+/// le web, la base locale ailleurs.
 final Provider<StockagePreferences> stockagePreferencesProvider =
     Provider<StockagePreferences>(
       (Ref ref) => kIsWeb
@@ -497,12 +494,11 @@ PreferenceLangue? langueMemoriseeAuDemarrage() => kIsWeb
       )
     : null;
 
-/// Applique [choix] : sa langue s'il en impose une, sinon celle de
-/// l'appareil. Ne leve jamais.
+/// Applique [choix] : sa langue s'il en impose une, sinon celle de l'appareil.
+/// Ne leve jamais.
 ///
 /// En arabe, la police arabe d'interface est chargee a ce moment-la, en
-/// arriere-plan ([chargerPoliceArabe]) : jamais en francais (regle du
-/// directeur du 05/11).
+/// arriere-plan ([chargerPoliceArabe]) : jamais en francais.
 Future<AppLocale> appliquerPreferenceLangue(PreferenceLangue? choix) async {
   final AppLocale langue = await _appliquerLangue(choix?.langue);
   if (langue == AppLocale.ar) {
@@ -525,24 +521,24 @@ Future<AppLocale> _appliquerLangue(AppLocale? imposee) async {
 }
 
 /// Relie une preference d'affichage (theme ou langue) a son stockage **par
-/// compte** et au serveur (PREFERENCES-PAR-COMPTE, directeur, 11/11/2026).
+/// compte** et au serveur.
 ///
 /// * Au lancement, tant que la session n'est pas connue, la valeur vient du
-///   dernier compte connecte sur cet appareil ([lirePreferenceAuLancement]).
+/// dernier compte connecte sur cet appareil ([lirePreferenceAuLancement]).
 /// * A la connexion d'un compte : son cache sur l'appareil, puis sa valeur au
-///   serveur, qui fait foi. Rien du compte precedent ne passe.
-///   Exception : un choix fait sans compte juste avant (candidat qui choisit
-///   sa langue, puis dont le compte nait a l'envoi) devient celui du compte.
+/// serveur, qui fait foi. Rien du compte precedent ne passe. Exception : un
+/// choix fait sans compte juste avant (candidat qui choisit sa langue, puis
+/// dont le compte nait a l'envoi) devient celui du compte.
 /// * Sans personne connectee apres un compte (deconnexion, session expiree) :
-///   retour au defaut de l'appareil (« Systeme »), jamais aux reglages du
-///   compte sorti. Sans compte avant, le choix fait sur l'appareil reste.
+/// retour au defaut de l'appareil (« Systeme »), jamais aux reglages du compte
+/// sorti. Sans compte avant, le choix fait sur l'appareil reste.
 /// * Un choix de la personne est ecrit dans le cache de son compte, et au
-///   serveur quand elle est connectee et que [ecrireServeur] est donne (le
-///   theme ; la langue a son propre ecrivain, [choisirLangueCompte]). Un
-///   reglage repris du cache ou du serveur n'est jamais renvoye au serveur.
+/// serveur quand elle est connectee et que [ecrireServeur] est donne (le theme
+/// ; la langue a son propre ecrivain, [choisirLangueCompte]). Un reglage repris
+/// du cache ou du serveur n'est jamais renvoye au serveur.
 ///
-/// Une panne du stockage ou du serveur ne casse rien : elle est journalisee
-/// et la preference reste en memoire.
+/// Une panne du stockage ou du serveur ne casse rien : elle est journalisee et
+/// la preference reste en memoire.
 void _persisterParCompte<T extends Enum>({
   required Ref ref,
   required String clef,
@@ -702,9 +698,8 @@ void _persisterParCompte<T extends Enum>({
 }
 
 /// Les langues proposees par la ligne « Langue » du compte, dans l'ordre : le
-/// francais, l'arabe et (LANGUES-1, 13/11/2026) l'anglais. « Systeme » n'existe pas au serveur : une
-/// fois connecte, la langue est celle du compte (garde-cap et pilote,
-/// 11/11/2026).
+/// francais, l'arabe et l'anglais. « Systeme » n'existe pas au serveur : une
+/// fois connecte, la langue est celle du compte.
 const List<PreferenceLangue> languesDuCompte = <PreferenceLangue>[
   PreferenceLangue.francais,
   PreferenceLangue.arabe,
@@ -731,10 +726,10 @@ PreferenceLangue? langueCompteDepuis(String? code) => switch (code) {
 /// Une lecture de provider : `ref.read` d'un widget ou d'un conteneur.
 typedef LireProvider = T Function<T>(ProviderListenable<T> provider);
 
-/// La ligne « Langue » du compte : l'interface change d'abord (instantane,
-/// DECISION-FLUIDITE), puis la langue du compte est ecrite au serveur
-/// (`ma_langue_communication_regler`). Rend `false` si le serveur ne l'a pas
-/// enregistree : l'interface garde la langue choisie, l'ecran le dit.
+/// La ligne « Langue » du compte : l'interface change d'abord, puis la langue
+/// du compte est ecrite au serveur (`ma_langue_communication_regler`). Rend
+/// `false` si le serveur ne l'a pas enregistree : l'interface garde la langue
+/// choisie, l'ecran le dit.
 ///
 /// C'est le **seul** ecrivain de la langue au serveur : la persistance ne la
 /// renvoie jamais, il n'y a donc jamais deux appels.
@@ -828,11 +823,10 @@ final Provider<void> persistanceApparenceProvider = Provider<void>((Ref ref) {
   );
 });
 
-/// Ce que la deconnexion efface sur l'appareil (PREFERENCES-PAR-COMPTE) : le
-/// pointeur vers le dernier compte, et le theme et la langue de l'appareil
-/// remis a « Systeme » ; la langue de l'appareil est appliquee tout de suite.
-/// Le cache de chaque compte reste : il sert a son prochain retour. Ne leve
-/// jamais.
+/// Ce que la deconnexion efface sur l'appareil : le pointeur vers le dernier
+/// compte, et le theme et la langue de l'appareil remis a « Systeme » ; la
+/// langue de l'appareil est appliquee tout de suite. Le cache de chaque compte
+/// reste : il sert a son prochain retour. Ne leve jamais.
 Future<void> oublierPreferencesDuCompte(StockagePreferences stockage) async {
   try {
     await stockage.ecrire(clefPointeurCompte, '');

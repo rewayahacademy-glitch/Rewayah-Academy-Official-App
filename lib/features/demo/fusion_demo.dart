@@ -1,14 +1,13 @@
 // La fusion de classes paralleles, le transfert d'un eleve et l'historique de
-// la demonstration admin (R5, R9, R10,
-// `DECISION-CLASSES-SIMULTANEES-2026-10-10.md`).
+// la demonstration admin.
 //
 // Donnees fictives, jamais envoyees au serveur (`surchargesDemoAdmin`, garde
 // compilee `environnementAutoriseDemo`). Le serveur portera, et la
-// demonstration SIMULE : les classes cibles (meme horaire, meme categorie,
-// meme genre, assez de place), l'apercu des effets, l'atomicite (la fusion
-// deplace tous les eleves d'un coup), l'idempotence par cle d'envoi, le
-// refus d'un chevauchement (R5 : l'eleve n° 4 de chaque classe suit un autre
-// cours au meme moment) et l'historique. Les prenoms sont fictifs.
+// demonstration SIMULE : les classes cibles (meme horaire, meme categorie, meme
+// genre, assez de place), l'apercu des effets, l'atomicite (la fusion deplace
+// tous les eleves d'un coup), l'idempotence par cle d'envoi, le refus d'un
+// chevauchement (R5 : l'eleve n° 4 de chaque classe suit un autre cours au meme
+// moment) et l'historique. Les prenoms sont fictifs.
 
 import 'dart:async';
 

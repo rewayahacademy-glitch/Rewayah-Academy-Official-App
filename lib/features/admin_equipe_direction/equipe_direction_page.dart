@@ -1,22 +1,21 @@
-// GESTION-ELEVES, V1-E-EQUIPE : la page « Equipe de la direction » (contrat
-// §3.5, §4.4). Les collaborateurs qui aident le super administrateur : une
-// ligne par personne (capacites, dossiers), les invitations en cours, et le
-// reglage de qui recoit quelle alerte (C8). Cliquer une personne ouvre sa page,
-// ou se decident ses capacites une par une, par rubrique.
+// V1-E-EQUIPE : la page « Equipe de la direction ». Les collaborateurs qui
+// aident le super administrateur : une ligne par personne (capacites,
+// dossiers), les invitations en cours, et le reglage de qui recoit quelle
+// alerte (C8). Cliquer une personne ouvre sa page, ou se decident ses capacites
+// une par une, par rubrique.
 //
-// EQUIPE-UNE-ENTREE (30/11/2026) : « Inviter une personne » est la seule porte
-// pour donner des droits a quelqu'un (capacites et, pour le super
-// administrateur, une mission sur les candidatures) ; les porteurs de mission
-// sont dans la liste des collaborateurs ; la section du bas ne garde que les
-// missions elles-memes, repliee.
+// « Inviter une personne » est la seule porte pour donner des droits a
+// quelqu'un (capacites et, pour le super administrateur, une mission sur les
+// candidatures) ; les porteurs de mission sont dans la liste des collaborateurs
+// ; la section du bas ne garde que les missions elles-memes, repliee.
 //
 // L'ecran lit une capacite, jamais un role : `equipe.voir` ouvre la page,
 // `equipe.inviter` montre « Inviter un collaborateur », `equipe.notifications`
-// rend les alertes reglables. Une commande que la personne ne peut pas
-// utiliser n'est pas rendue. Sur ordinateur : deux colonnes bornees (les
-// collaborateurs a gauche, les alertes a droite), jamais une carte de
-// telephone etiree. Etats : chargement (`Skeleton`), contenu, vide, erreur
-// (« Reessayer »), hors ligne (bandeau de `PageShell`).
+// rend les alertes reglables. Une commande que la personne ne peut pas utiliser
+// n'est pas rendue. Sur ordinateur : deux colonnes bornees (les collaborateurs
+// a gauche, les alertes a droite), jamais une carte de telephone etiree. Etats
+// : chargement (`Skeleton`), contenu, vide, erreur (« Reessayer »), hors ligne
+// (bandeau de `PageShell`).
 library;
 
 import 'dart:async';
@@ -422,16 +421,14 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
               libelleRoleCollaborateur(p.role),
               r.capacites(n: p.capacites),
               r.dossiers(n: p.dossiers),
-              // EQUIPE-UNE-ENTREE : les porteurs de mission sont dans cette
-              // liste, avec le nom de leurs missions.
+              // Les porteurs de mission sont dans cette liste, avec le nom de
+              // leurs missions.
               if (p.missionsNoms.isNotEmpty)
                 t.ge.equipe.uneEntree.mission.ligne(
                   noms: p.missionsNoms.join(', '),
                 )
               else if (p.missions > 0)
                 r.missions(n: p.missions),
-              // Relecture du 30/11 (R4) : la mission proposee et non donnee a
-              // l'acceptation, et pourquoi.
               if (p.missionNonDonnee case final MissionNonDonnee m)
                 phraseMissionNonDonnee(m),
               if (p.compte.isNotEmpty && p.compte != 'active') r.compteInactif,

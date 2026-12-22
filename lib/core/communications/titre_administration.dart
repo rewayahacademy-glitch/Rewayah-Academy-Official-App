@@ -1,13 +1,11 @@
-// Le titre de page de l'Administration des communications et son repli
-// (revue COM-R, R-09 et R-15).
+// Le titre de page de l'Administration des communications et son repli.
 //
-// Le titre de la spec est « Administration des communications ». Un titre
-// de page passe a la ligne entre ses mots, et un mot trop long se reduit
-// jusqu'a `echelleMinimaleLisible` (`TexteSansCoupure`, COUPE-MOTS-1) ; a
-// 320 et texte x2, « Administration » ne tient pas meme reduit et serait
-// coupe au milieu. Dans ce seul cas, le titre se replie sur le nom de
-// l'onglet ouvert (« Annonces », « Modération », « Messages »), qui tient :
-// jamais un mot coupe, jamais une ellipse.
+// Le titre de la spec est « Administration des communications ». Un titre de
+// page passe a la ligne entre ses mots, et un mot trop long se reduit jusqu'a
+// `echelleMinimaleLisible` ; a 320 et texte x2, « Administration » ne tient pas
+// meme reduit et serait coupe au milieu. Dans ce seul cas, le titre se replie
+// sur le nom de l'onglet ouvert (« Annonces », « Modération », « Messages »),
+// qui tient : jamais un mot coupe, jamais une ellipse.
 
 import 'dart:math' as math;
 

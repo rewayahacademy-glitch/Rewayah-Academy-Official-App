@@ -1,6 +1,6 @@
-// SALLE-DECOMPTE-BARRE : la vraie page `/salle` (`SallePage`, faux moteur,
-// la page 42 du Coran presentee a la classe), a un instant choisi de la fin
-// de la seance, pour le test de la barre et ses captures. Donnees fictives.
+// La vraie page `/salle` (`SallePage`, faux moteur, la page 42 du Coran
+// presentee a la classe), a un instant choisi de la fin de la seance, pour le
+// test de la barre et ses captures. Donnees fictives.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -29,7 +29,6 @@ final DateTime finDecompte = DateTime.utc(2026, 12, 3, 18);
 /// L'heure de la coupure (fin prevue + 15 min).
 final DateTime coupureDecompte = finDecompte.add(const Duration(minutes: 15));
 
-/// L'instant du decompte montre au directeur : « 0:06 ».
 final DateTime instantDecompte = coupureDecompte.subtract(
   const Duration(seconds: 6),
 );

@@ -1,4 +1,4 @@
-// L'en-tete de la salle de seance (CLV-04, 05, 06 ; I-1, I-8, I-9).
+// L'en-tete de la salle de seance.
 
 import 'package:flutter/material.dart';
 
@@ -46,23 +46,20 @@ class ChromeSeance extends StatelessWidget {
   final VueSeance vue;
   final ActionsSeance actions;
 
-  /// TB-3 : le noeud de l'avatar de la capsule (retour du focus quand le
-  /// contexte se reduit).
+  /// Le noeud de l'avatar de la capsule (retour du focus quand le contexte se
+  /// reduit).
   final FocusNode? focusCapsule;
 
-  /// MA-CMD-1 : en Mode Accessibilite (telephone et web etroit), l'en-tete
-  /// tient sur une ligne ; la ligne d'etat et la mention restent lues par le
-  /// lecteur d'ecran.
+  /// En Mode Accessibilite (telephone et web etroit), l'en-tete tient sur une
+  /// ligne ; la ligne d'etat et la mention restent lues par le lecteur d'ecran.
   final bool compacte;
 
   @override
   Widget build(BuildContext context) {
     final Gabarit gabarit = AppGabarit.de(context);
     final AppPalette palette = AppPalette.of(context);
-    // L'en-tete garde l'echelle standard, meme en guidee : sur CLV-05, « Ma
-    // seance » a la taille de « Seance en direct » et la notice reste un petit
-    // texte, plus petit que « En ligne ». Le theme n'est pas modifie : seul ce
-    // sous-arbre lit l'echelle standard au lieu de l'echelle enfant.
+    // Le theme n'est pas modifie : seul ce sous-arbre lit l'echelle standard au
+    // lieu de l'echelle enfant.
     return Theme(
       data: Theme.of(context).copyWith(
         textTheme: AppTypography.standard.apply(
@@ -98,9 +95,9 @@ class ChromeSeance extends StatelessWidget {
     );
   }
 
-  /// S0.2 (pilote, 24/10/2026) : dans `/salle`, l'en-tete tient sur une
-  /// ligne de 56 au plus ; a texte agrandi au-dela de 130 %, il reprend la
-  /// tete compacte (titre et etat, mention dessous), rien n'est coupe.
+  /// S0.2 : dans `/salle`, l'en-tete tient sur une ligne de 56 au plus ; a
+  /// texte agrandi au-dela de 130 %, il reprend la tete compacte (titre et
+  /// etat, mention dessous), rien n'est coupe.
   static bool _uneLigne(BuildContext context) =>
       (PorteeMediaSalle.de(context)?.pleinCadre ?? false) &&
       MediaQuery.textScalerOf(context).scale(1) <= _seuilUneLigne;
@@ -179,9 +176,9 @@ class _UneLigne extends StatelessWidget {
               _Retour(onPress: actions.onRetour),
               Ecart.hXs,
             ],
-            // Standard des commandes d'appel (24/10/2026) : sur ordinateur
-            // aussi, une pilule d'etat et pas une barre de titre ; le titre
-            // n'est que lu (en-tete du lecteur d'ecran).
+            // Standard des commandes d'appel : sur ordinateur aussi, une pilule
+            // d'etat et pas une barre de titre ; le titre n'est que lu (en-tete
+            // du lecteur d'ecran).
             Semantics(
               header: true,
               label: vue.titre,
@@ -219,12 +216,12 @@ class _UneLigne extends StatelessWidget {
   }
 }
 
-/// L'en-tete de la fin de seance enseignant (CLV-10).
+/// L'en-tete de la fin de seance enseignant.
 ///
-/// Desktop : chevron, « Seance terminee », « Classe An-Nour » + pastille
-/// « Terminee », coin droit complet (theme, cloche, reglages, compte). Web
-/// etroit : le chevron seul (image CLV-07-08-10 web). Telephone : rien (image
-/// mobile). Jamais de mention d'enregistrement : la seance est finie.
+/// Desktop : chevron, « Seance terminee », « Classe An-Nour » + pastille «
+/// Terminee », coin droit complet (theme, cloche, reglages, compte). Web etroit
+/// : le chevron seul. Telephone : rien (image mobile). Jamais de mention
+/// d'enregistrement : la seance est finie.
 class EnteteFinSeance extends StatelessWidget {
   const EnteteFinSeance({required this.vue, required this.actions, super.key});
 
@@ -269,8 +266,8 @@ class EnteteFinSeance extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  // UX-040 : apres « Quitter », la seance continue ; ni
-                  // « Seance terminee », ni la pastille « Terminee ».
+                  // Apres « Quitter », la seance continue ; ni « Seance
+                  // terminee », ni la pastille « Terminee ».
                   _Titre(
                     texte: (vue.fin?.close ?? true)
                         ? t.salle.fin.titre
@@ -370,8 +367,8 @@ class _Large extends StatelessWidget {
               ],
             ),
           ),
-          // TB-3 (UI-01) : pendant le partage, la capsule a la place de la
-          // vignette, avant le coin de l'en-tete.
+          // Pendant le partage, la capsule a la place de la vignette, avant le
+          // coin de l'en-tete.
           if (vue.voitCapsule) ...<Widget>[
             Ecart.hLg,
             CapsuleSeance(
@@ -412,17 +409,17 @@ class _Etroit extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final String? ligne = vue.ligneEtat;
     final bool retour = actions.onRetour != null;
-    // SALLE-1D (F02) : la pastille d'etat ne prend jamais plus de 40 % de la
-    // largeur : le titre garde le reste, la pastille reduit son mot avant lui.
+    // La pastille d'etat ne prend jamais plus de 40 % de la largeur : le titre
+    // garde le reste, la pastille reduit son mot avant lui.
     final double largeurMax = MediaQuery.sizeOf(context).width * 0.4;
     final bool mention = vue.texteMention != null;
-    // TB-3 (UI-01) : la capsule suit la mention sur la meme ligne quand la
-    // place le permet ; sinon elle passe dessous (Wrap), rien n'est coupe.
+    // La capsule suit la mention sur la meme ligne quand la place le permet ;
+    // sinon elle passe dessous (Wrap), rien n'est coupe.
     final bool capsule = vue.voitCapsule;
     final Widget? laCapsule = capsule
         ? CapsuleSeance(vue: vue, actions: actions, focusAvatar: focusCapsule)
         : null;
-    // LIVE-CHRONO-01 : une ligne discrete, sous la ligne d'etat.
+    // Une ligne discrete, sous la ligne d'etat.
     final bool chrono = vue.voitChrono;
     final Widget? leChrono = chrono
         ? ChronoSalle(
@@ -437,11 +434,10 @@ class _Etroit extends StatelessWidget {
           )
         : null;
     if (compacte) {
-      // MA-CMD-1 : une seule ligne (chevron, titre, « En ligne ») ; la ligne
-      // d'etat reste lue sans prendre de hauteur. La mention (observation
-      // du parent, enregistrement) reste VISIBLE dessous quand elle existe :
-      // transparence due a l'enfant (Children's Code), elle n'est pas
-      // masquee.
+      // Une seule ligne (chevron, titre, « En ligne ») ; la ligne d'etat reste
+      // lue sans prendre de hauteur. La mention (observation du parent,
+      // enregistrement) reste VISIBLE dessous quand elle existe : transparence
+      // due a l'enfant (Children's Code), elle n'est pas masquee.
       final String lu = ligne ?? '';
       return Padding(
         key: const ValueKey<String>('entete-seance-compacte'),
@@ -463,9 +459,9 @@ class _Etroit extends StatelessWidget {
                     _Retour(onPress: actions.onRetour),
                     Ecart.hXs,
                   ],
-                  // MA-TITRE-1 : jamais de points de suspension. L'en-tete
-                  // reste sur une ligne (MA-CMD-1) : le titre se reduit
-                  // juste assez pour tenir en entier.
+                  // Jamais de points de suspension. L'en-tete reste sur une
+                  // ligne : le titre se reduit juste assez pour tenir en
+                  // entier.
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -504,7 +500,7 @@ class _Etroit extends StatelessWidget {
       );
     }
     // Gouttiere de 16 des deux cotes ; le web etroit laisse plus d'air
-    // au-dessus du titre (CLV-04-05-06_web_etroit).
+    // au-dessus du titre.
     return Padding(
       padding: EdgeInsetsDirectional.only(
         start: AppPage.gouttiereMobile,
@@ -605,14 +601,13 @@ class _Titre extends StatelessWidget {
   final String texte;
   final TextStyle? style;
 
-  /// Doc 04 §28, §33 n. 13 : a 200 %, le titre passe sur deux lignes. Une
-  /// seule quand un bloc de secours occupe deja l'ecran etroit.
+  /// Une seule quand un bloc de secours occupe deja l'ecran etroit.
   ///
-  /// COUPE-MOTS-1 : c'est un nombre de lignes VISE, plus une troncature. Un
-  /// titre de page n'a jamais de points de suspension (« Seance en d... ») :
-  /// son echelle se reduit pour tenir dans ces lignes, au plus jusqu'a
-  /// [plancherTitreSeance] (le titre reste plus grand que son sous-titre) ; au-dela, il
-  /// prend une ligne de plus. Les mots ne sont jamais coupes.
+  /// C'est un nombre de lignes VISE, plus une troncature. Un titre de page n'a
+  /// jamais de points de suspension (« Seance en d... ») : son echelle se
+  /// reduit pour tenir dans ces lignes, au plus jusqu'a [plancherTitreSeance]
+  /// (le titre reste plus grand que son sous-titre) ; au-dela, il prend une
+  /// ligne de plus. Les mots ne sont jamais coupes.
   final int lignes;
 
   @override
@@ -639,8 +634,8 @@ class _Connexion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // SALLE-1D (F02) : la pastille d'etat de la salle est LA pastille du
-    // produit, au telephone comme sur ordinateur ; plus de variante a la main.
+    // La pastille d'etat de la salle est LA pastille du produit, au telephone
+    // comme sur ordinateur ; plus de variante a la main.
     final Widget pastille = StatusPill(
       libelle: vue.texteConnexion,
       ton: vue.connexion.etablie ? TonEtat.succes : TonEtat.avertissement,
@@ -797,8 +792,8 @@ class _Identite extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final ThemeData theme = Theme.of(context);
-    // AVATAR-1 : le meme couple avatar + nom que partout (plus de cercle
-    // d'initiales maison), le nom centre verticalement sur le cercle.
+    // Le meme couple avatar + nom que partout (plus de cercle d'initiales
+    // maison), le nom centre verticalement sur le cercle.
     return AvatarNom.enLigne(
       prenom: compte.nom,
       personneId: compte.id,
@@ -816,8 +811,8 @@ class _Identite extends StatelessWidget {
   }
 }
 
-/// DYNAMIQUE-CHRONO-1 : l'ancien en-tete d'une ligne (hors plein cadre) garde
-/// les marques de la salle en pastilles (point et mot), comme avant.
+/// L'ancien en-tete d'une ligne (hors plein cadre) garde les marques de la
+/// salle en pastilles (point et mot), comme avant.
 Widget? _pastillesDes(List<MarqueChrono>? marques) {
   if (marques == null || marques.isEmpty) return null;
   return Row(

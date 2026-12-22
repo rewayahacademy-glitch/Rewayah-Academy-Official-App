@@ -1,28 +1,22 @@
-// VIVANT (directeur, 20/11/2026) : l'accueil de la direction, une seule page
-// et une seule grammaire. Une grande case sombre ou Praxis, assis sur le
-// bord, dit le blocage du moment, montre les sept prochains jours de creneaux
-// d'entretien et propose les gestes ; une case haute (la pile des pieces a
-// valider, qu'on feuillette) ; deux petites (conversations non lues,
-// courriels des 24 heures en reservoir) ; le parcours des candidats, chaque
-// tuile large comme son nombre ; les cases-chiffres de l'academie ; la case
-// large « Ce qui a changé ».
+// VIVANT : l'accueil de la direction, une seule page et une seule grammaire.
+// Une grande case sombre ou Praxis, assis sur le bord, dit le blocage du
+// moment, montre les sept prochains jours de creneaux d'entretien et propose
+// les gestes ; une case haute (la pile des pieces a valider, qu'on feuillette)
+// ; deux petites (conversations non lues, courriels des 24 heures en reservoir)
+// ; le parcours des candidats, chaque tuile large comme son nombre ; les
+// cases-chiffres de l'academie ; la case large « Ce qui a changé ».
 //
 // **Donnees reelles uniquement.** Chaque case lit une lecture serveur qui
 // existe deja ; une case sans lecture (capacite indisponible, echec) ne
 // s'affiche pas. Aucun nombre d'exemple, aucun nombre affiche deux fois.
 //
-// H10 (directeur, 18/12/2026 : « il affiche des doublons (une donnée mais de
-// deux manières différentes j'ai l'impression) ») : la case de Praxis ne
-// repete plus les nombres des cases (ni dans sa phrase, ni dans ses gestes) ;
-// « Demandes à trancher » porte le nombre de la page qu'elle ouvre (celui de
-// la barre laterale), « Élèves à placer » celui de la page Eleves.
+// La case de Praxis ne repete plus les nombres des cases (ni dans sa phrase, ni
+// dans ses gestes) ; « Demandes à trancher » porte le nombre de la page qu'elle
+// ouvre (celui de la barre laterale), « Élèves à placer » celui de la page
+// Eleves.
 //
-// Contrat de navigation §2 : une case qui porte un nombre ouvre la liste deja
-// filtree, le filtre dans l'adresse ; une personne (une carte de la pile, un
-// nom) ouvre SON dossier. Une liste s'ouvre par `go` (on change de
-// rubrique : l'adresse du navigateur la dit, un rechargement rend le meme
-// ecran, contrat §5). H19-G (direction S2-11, 19/12/2026) : un dossier
-// descend d'un niveau, il s'empile ; le retour rend le tableau de bord.
+// Une liste s'ouvre par `go`. Un dossier descend d'un niveau, il s'empile ; le
+// retour rend le tableau de bord.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -179,7 +173,7 @@ class BentoVivant extends StatefulWidget {
   /// La date du jour, sur grand ecran.
   final String? date;
 
-  /// Les lumieres des cases (LUMIERE-ACCUEILS 4), par motif.
+  /// Les lumieres des cases, par motif.
   final Map<MotifDirection, NatureHalo?> lumieres;
 
   /// Les alertes ouvertes non urgentes, apres les cases ; `null` : aucune.
@@ -329,10 +323,10 @@ class _EtatBentoVivant extends State<BentoVivant> {
           grand: deux,
           date: deux ? widget.date : null,
           hauteurMin: quatre ? BentoVivant.hauteurRang : (deux ? 288 : 0),
-          // H10 : « Vérifier les N pièces » et « Répondre aux N messages »
-          // repetaient le nombre et l'adresse des cases voisines (la pile des
-          // pieces, les conversations non lues) : seules les cases restent.
-          // « Ouvrir des créneaux » n'a pas de case : il reste.
+          // « Vérifier les N pièces » et « Répondre aux N messages » repetaient
+          // le nombre et l'adresse des cases voisines (la pile des pieces, les
+          // conversations non lues) : seules les cases restent. « Ouvrir des
+          // créneaux » n'a pas de case : il reste.
           gestes: <GestePraxis>[
             if (attentes != null && attentes.creneauxOuverts == 0)
               (
@@ -388,8 +382,8 @@ class _EtatBentoVivant extends State<BentoVivant> {
                 ],
               );
 
-        // H10-BIS : les dossiers que le parcours des candidats ne compte pas
-        // deja ; presque toujours aucun, et la case n'existe pas a zero.
+        // Les dossiers que le parcours des candidats ne compte pas deja ;
+        // presque toujours aucun, et la case n'existe pas a zero.
         final Widget? dossiers = widget.dossiers <= 0
             ? null
             : lumiere(
@@ -406,8 +400,8 @@ class _EtatBentoVivant extends State<BentoVivant> {
         // La forme d'une case-chiffre le temps de sa lecture : la hauteur
         // d'une case, a sa place.
         Widget forme(Key cle) => Skeleton.tuileBento(key: cle, hauteur: 128);
-        // H10 : le nombre de la page « Demandes de créneaux » qu'ouvre la
-        // case, le meme que la barre laterale. Hors lecture, pas de case.
+        // Le nombre de la page « Demandes de créneaux » qu'ouvre la case, le
+        // meme que la barre laterale. Hors lecture, pas de case.
         final int? nombreDemandes = widget.demandes;
         final Widget? demandes = widget.demandesEnLecture
             ? forme(BentoVivant.cleDemandes)
@@ -421,8 +415,8 @@ class _EtatBentoVivant extends State<BentoVivant> {
                 Routes.adminOperationsDemandesCreneaux,
                 motif: MotifDirection.demandes,
               );
-        // H10 : les eleves a placer de la page Eleves, qui s'ouvre sur cette
-        // vue (« Élèves sans enseignant » comptait les foyers sans affectation
+        // Les eleves a placer de la page Eleves, qui s'ouvre sur cette vue («
+        // Élèves sans enseignant » comptait les foyers sans affectation
         // individuelle, une autre population, et ouvrait les demandes).
         final int? aPlacer = widget.elevesAPlacer;
         final Widget? casEleves = widget.elevesEnLecture
@@ -688,7 +682,7 @@ class CaseVivante extends StatelessWidget {
           children: <Widget>[
             if (eau != null && eau > 0)
               Positioned.fill(
-                // H7 : l'eau respire a chaque image, dans son ilot.
+                // L'eau respire a chaque image, dans son ilot.
                 child: IlotVivant.remplit(
                   child: NiveauEau(
                     niveau: eau,
@@ -840,8 +834,7 @@ class CaseNombre extends StatelessWidget {
 }
 
 /// « Dossiers à valider » : le nombre ouvre la file ; chaque nom ouvre SON
-/// dossier (contrat de navigation §2 : une personne ouvre son dossier, un
-/// nombre ouvre sa liste).
+/// dossier.
 class _CaseDossiers extends StatelessWidget {
   const _CaseDossiers({
     required this.nombre,

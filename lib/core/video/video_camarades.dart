@@ -1,24 +1,23 @@
-// CAMARADES (directeur, 12/11/2026) : « la vraie video, c'est seulement
-// celui qui recite ; sinon on ne voit que sa photo. »
+// CAMARADES : « la vraie video, c'est seulement celui qui recite ; sinon on ne
+// voit que sa photo. »
 //
 // Chez un ELEVE qui regarde, la camera d'un camarade (un autre eleve) n'est
 // recue que pendant que ce camarade a la parole ; celle de l'enseignant qui
 // conduit la seance l'est toujours. Le son n'est jamais concerne.
 //
-// VIDEO-SOBRE (directeur, 03/12/2026) : la regle s'etend a tous les roles et
-// vit desormais dans LA politique (`video_sobre.dart`) ; ce fichier garde la
-// lecture du recitant, la lecture d'affichage ([videoRecue]) et l'alignement
-// des abonnements ([accorderAbonnementsVideo]). Le moteur (`LiveKitSession
-// Provider`) s'en sert pour ne pas s'ABONNER a la piste, l'ecran
-// (`videoMontree`, `media_salle.dart`) pour ne pas la montrer. Une seule
-// regle, deux endroits qui la tiennent.
+// La regle s'etend a tous les roles et vit desormais dans LA politique
+// (`video_sobre.dart`) ; ce fichier garde la lecture du recitant, la lecture
+// d'affichage ([videoRecue]) et l'alignement des abonnements
+// ([accorderAbonnementsVideo]). Le moteur (`LiveKitSession Provider`) s'en sert
+// pour ne pas s'ABONNER a la piste, l'ecran (`videoMontree`,
+// `media_salle.dart`) pour ne pas la montrer. Une seule regle, deux endroits
+// qui la tiennent.
 //
-// Limite, dite au directeur (journal D-040) : c'est le client qui choisit
-// ses abonnements. Le jeton signe de chaque eleve garde `can_subscribe`, et
-// un client modifie pourrait encore s'abonner a la camera d'un camarade.
-// Pour le fermer cote serveur, il faudrait que la fonction de la recitation
-// (ou une fonction de la salle) pose les permissions d'abonnement LiveKit
-// (`UpdateSubscriptions` / permissions de piste) depuis le serveur.
+// Le jeton signe de chaque eleve garde `can_subscribe`, et un client modifie
+// pourrait encore s'abonner a la camera d'un camarade. Pour le fermer cote
+// serveur, il faudrait que la fonction de la recitation (ou une fonction de la
+// salle) pose les permissions d'abonnement LiveKit (`UpdateSubscriptions` /
+// permissions de piste) depuis le serveur.
 
 import 'dart:convert';
 
@@ -49,19 +48,19 @@ String? recitantDesMetadonnees(String? metadonnees) {
   }
 }
 
-/// LA regle d'affichage : la video de [identite] (role [roleDistant] dans
-/// la seance) est-elle recue et montree chez la personne qui regarde ?
+/// LA regle d'affichage : la video de [identite] (role [roleDistant] dans la
+/// seance) est-elle recue et montree chez la personne qui regarde ?
 ///
-/// VIDEO-SOBRE (03/12/2026) : ce n'est qu'une lecture de LA politique
-/// ([qualiteVideoRecue]) ; recue a une qualite quelconque, elle est montree.
+/// Ce n'est qu'une lecture de LA politique ([qualiteVideoRecue]) ; recue a une
+/// qualite quelconque, elle est montree.
 ///
 /// - soi-meme ([local]) : toujours (sa propre image) ;
 /// - chez un eleve : l'enseignant qui conduit ([roleQuiConduit]), et le
-///   camarade qui a la parole ([recitant], ou la parole donnee de la
-///   [scene]) ; personne d'autre ;
-/// - chez l'enseignant, le tuteur, le controleur : tous les eleves, sauf
-///   quand un eleve a la parole (lui seul) ou que le support ou le tableau
-///   occupe la scene (aucun, sauf celui qui a la parole).
+/// camarade qui a la parole ([recitant], ou la parole donnee de la [scene]) ;
+/// personne d'autre ;
+/// - chez l'enseignant, le tuteur, le controleur : tous les eleves, sauf quand
+/// un eleve a la parole (lui seul) ou que le support ou le tableau occupe la
+/// scene (aucun, sauf celui qui a la parole).
 bool videoRecue({
   required bool regardEleve,
   required bool local,
@@ -108,12 +107,12 @@ abstract interface class PisteDistante {
   /// Se desabonner de la piste.
   Future<void> desabonner();
 
-  /// VIDEO-SOBRE : la couche recue maintenant ([QualiteVideoRecue.basse] ou
+  /// La couche recue maintenant ([QualiteVideoRecue.basse] ou
   /// [QualiteVideoRecue.haute]) ; elle n'est redemandee que si elle change.
   QualiteVideoRecue get qualite;
 
-  /// VIDEO-SOBRE : demander au serveur la couche [qualite] d'une piste
-  /// recue ([QualiteVideoRecue.basse] ou [QualiteVideoRecue.haute]).
+  /// Demander au serveur la couche [qualite] d'une piste recue
+  /// ([QualiteVideoRecue.basse] ou [QualiteVideoRecue.haute]).
   Future<void> reglerQualite(QualiteVideoRecue qualite);
 }
 

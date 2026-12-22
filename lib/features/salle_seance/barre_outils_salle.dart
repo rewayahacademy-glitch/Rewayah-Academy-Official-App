@@ -1,16 +1,13 @@
-// Plan de la salle du 26/10/2026 (§3, docs/current/maquettes/salle/
-// PLAN-SALLE-COMPOSITION-2026-10-26.md) : la barre d'outils de l'ordinateur,
-// au standard de la tablette. Quand l'enseignant ecrit (Ecrire retenu, ou
-// tableau ouvert), la palette se pose et reste tant qu'il ecrit : Stylo,
-// Surligneur, Gomme, Annuler, Retablir, Tout effacer, dix couleurs, trois
-// epaisseurs. Tout visible d'un coup, rien dans un menu. BARRE-ORDINATEUR
-// (11/11/2026) : une colonne contre la page, et non plus une rangee qui
+// Quand l'enseignant ecrit (Ecrire retenu, ou tableau ouvert), la palette se
+// pose et reste tant qu'il ecrit : Stylo, Surligneur, Gomme, Annuler, Retablir,
+// Tout effacer, dix couleurs, trois epaisseurs. Tout visible d'un coup, rien
+// dans un menu. Une colonne contre la page, et non plus une rangee qui
 // reduisait la page ([BarreOutilsSalle]).
 //
 // Les couleurs : les quatre tons d'intention d'abord, avec leurs noms (la
 // pedagogie reste lisible), puis les six couleurs franches
-// ([AppNuancierTrait]). Les pastilles montrent la couleur du trait sur la
-// page, qui reste claire dans les deux themes.
+// ([AppNuancierTrait]). Les pastilles montrent la couleur du trait sur la page,
+// qui reste claire dans les deux themes.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -93,24 +90,20 @@ List<Widget> pastillesCouleurSalle(
   ];
 }
 
-/// BARRE-ORDINATEUR (directeur, 11/11/2026) : cinq cases de 48 et leurs
-/// quatre ecarts de 8 (272), la largeur de la palette d'ecriture de
-/// l'ordinateur, posee contre la page ; les trois epaisseurs y tiennent
-/// avec leurs mots entiers, texte x1,3 compris.
+/// Cinq cases de 48 et leurs quatre ecarts de 8 (272), la largeur de la palette
+/// d'ecriture de l'ordinateur, posee contre la page ; les trois epaisseurs y
+/// tiennent avec leurs mots entiers, texte x1,3 compris.
 const double largeurPaletteEcriture =
     5 * AppTouchTarget.standard + 4 * AppSpacing.sm;
 
 /// La palette d'ecriture de l'ordinateur.
 ///
-/// BARRE-ORDINATEUR (directeur, 11/11/2026 : « rien ne recouvre ni ne
-/// reduit la page du Coran », « un outil se pose pres de l'objet sur lequel
-/// il agit ») : la palette n'est plus une rangee posee entre la page et la
-/// barre du bas (elle volait 80 points de hauteur a la page a chaque appui
-/// sur Ecrire, et la page sautait). C'est une colonne de 272 posee contre la
-/// page, du cote d'Ecrire dans la barre, dans la largeur libre a cote d'elle :
-/// la page ne bouge pas. Tout reste visible d'un coup, rien dans un menu
-/// (plan du 26/10, §3) : les six outils et les dix couleurs par rangees de
-/// cinq, les trois epaisseurs.
+/// La palette n'est plus une rangee posee entre la page et la barre du bas
+/// (elle volait 80 points de hauteur a la page a chaque appui sur Ecrire, et la
+/// page sautait). C'est une colonne de 272 posee contre la page, du cote
+/// d'Ecrire dans la barre, dans la largeur libre a cote d'elle : la page ne
+/// bouge pas. Tout reste visible d'un coup, rien dans un menu : les six outils
+/// et les dix couleurs par rangees de cinq, les trois epaisseurs.
 class BarreOutilsSalle extends ConsumerWidget {
   const BarreOutilsSalle({required this.vue, super.key = cle});
 
@@ -275,10 +268,9 @@ class BarreOutilsSalle extends ConsumerWidget {
   }
 }
 
-/// Un groupe de la barre : au telephone (plan §4, PR B), la place manque pour
-/// dix couleurs sur une rangee ; le groupe defile alors au doigt, sans
-/// qu'aucune couleur ni aucun outil disparaisse. Sur ordinateur, il garde sa
-/// largeur naturelle.
+/// Un groupe de la barre : au telephone, la place manque pour dix couleurs sur
+/// une rangee ; le groupe defile alors au doigt, sans qu'aucune couleur ni
+/// aucun outil disparaisse. Sur ordinateur, il garde sa largeur naturelle.
 class _Groupe extends StatelessWidget {
   const _Groupe({required this.child});
 
@@ -289,16 +281,13 @@ class _Groupe extends StatelessWidget {
       SingleChildScrollView(scrollDirection: Axis.horizontal, child: child);
 }
 
-/// Pilote C8 : la largeur maximale d'une case d'outil du telephone.
 const double largeurMaxTuileOutil = AppSpacing.respiration * 2 - AppSpacing.sm;
 
-/// Fiche 1 (26/10/2026), ligne 8 : l'onglet Outils du tiroir du telephone.
-/// Une rangee de quatre tuiles de meme taille, Stylo, Surligner, Gomme,
-/// Annuler, l'outil retenu seul en couleur ; dessous, seulement quand Stylo
-/// ou Surligner est retenu, la rangee des couleurs, qui defile au doigt.
-/// Retablir, Tout effacer et les epaisseurs restent sur ordinateur. Toucher
-/// un outil arme l'ecriture (reponse L8 a du pilote : Stylo arme l'ecriture,
-/// Pointeur n'est pas au telephone).
+/// Fiche 1, ligne 8 : l'onglet Outils du tiroir du telephone. Une rangee de
+/// quatre tuiles de meme taille, Stylo, Surligner, Gomme, Annuler, l'outil
+/// retenu seul en couleur ; dessous, seulement quand Stylo ou Surligner est
+/// retenu, la rangee des couleurs, qui defile au doigt. Retablir, Tout effacer
+/// et les epaisseurs restent sur ordinateur. Toucher un outil arme l'ecriture.
 class OutilsTelephone extends ConsumerWidget {
   const OutilsTelephone({
     required this.vue,

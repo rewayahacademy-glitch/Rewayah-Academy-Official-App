@@ -1,5 +1,4 @@
-// REVENUS-VERITE point 5 : l'adaptateur des autres revenus (aide Internet,
-// primes, missions). Decodage strict, sans calcul ; parametres envoyes.
+// Decodage strict, sans calcul ; parametres envoyes.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/autres_revenus_supabase.dart';

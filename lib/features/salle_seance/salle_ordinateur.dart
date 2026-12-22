@@ -79,19 +79,18 @@ import 'zone_support.dart'
     show SceneDeLaClasse, ZoneSupport, coteFlechesSalle, modeSceneDe;
 
 /// Vrai quand `/salle` montre la composition a trois panneaux : enseignant,
-/// fenetre de 840 points et plus (plan §2). En dessous, la composition du
-/// telephone ([TelephonePleinEcran]).
+/// fenetre de 840 points et plus. En dessous, la composition du telephone
+/// ([TelephonePleinEcran]).
 bool salleOrdinateur(BuildContext context, VueSeance vue) =>
     pleinEcranSalle(context) &&
     vue.conduitLaSeance &&
     MediaQuery.sizeOf(context).width >= AppGabarit.seuilEtendu;
 
-/// La largeur du panneau de gauche : la video de l'enseignant et ses Eleves
-/// (300, plan §2).
+/// La largeur du panneau de gauche : la video de l'enseignant et ses Eleves.
 const double largeurPanneauGauche =
     AppSpacing.respiration * 4 + AppSpacing.section + AppSpacing.xs;
 
-/// La largeur du panneau de droite : la Bibliotheque (320, plan §2).
+/// La largeur du panneau de droite : la Bibliotheque.
 const double largeurPanneauDroit = largeurPanneauSeance;
 
 /// La salle de l'enseignant sur ordinateur.
@@ -116,8 +115,8 @@ class SalleOrdinateur extends ConsumerStatefulWidget {
   static const Key cleCentre = ValueKey<String>('salle-ordinateur-centre');
   static const Key cleDroite = ValueKey<String>('salle-ordinateur-droite');
 
-  /// CORAN-GRAND (11/11/2026) : la barre sombre des commandes, en colonne
-  /// sur le bord de debut. [cleBas] reste son ancien nom (tests voisins).
+  /// La barre sombre des commandes, en colonne sur le bord de debut. [cleBas]
+  /// reste son ancien nom (tests voisins).
   static const Key cleCommandes = ValueKey<String>(
     'salle-ordinateur-commandes-colonne',
   );
@@ -128,16 +127,14 @@ class SalleOrdinateur extends ConsumerStatefulWidget {
   static const Key cleTete = ValueKey<String>('salle-ordinateur-tete');
   static const Key cleFocus = ValueKey<String>('salle-ordinateur-focus');
 
-  /// SALLE-1B (T06) : le panneau pose par-dessus la page, et son voile.
+  /// Le panneau pose par-dessus la page, et son voile.
   static const Key cleSuperpose = ValueKey<String>(
     'salle-ordinateur-superpose',
   );
   static const Key cleVoile = ValueKey<String>('salle-ordinateur-voile');
 
-  /// Directeur, 11/11/2026 : la video de l'enseignant, en tete du panneau
-  /// des Eleves. CORAN-GRAND : ranger et focus dans la marge de fin de la
-  /// page ([cleSupport]) ; le titre du support en tete de la colonne des
-  /// commandes.
+  /// Ranger et focus dans la marge de fin de la page ([cleSupport]) ; le titre
+  /// du support en tete de la colonne des commandes.
   static const Key cleVideo = ValueKey<String>('salle-ordinateur-video');
   static const Key cleSupport = ValueKey<String>('salle-ordinateur-support');
   static const Key cleTitreSupport = ValueKey<String>(
@@ -145,7 +142,7 @@ class SalleOrdinateur extends ConsumerStatefulWidget {
   );
   static const Key cleClasse = ValueKey<String>('salle-ordinateur-classe');
 
-  /// RUBAN-ORDINATEUR : la tete du panneau des Eleves et sa croix.
+  /// La tete du panneau des Eleves et sa croix.
   static const Key cleTeteEleves = ValueKey<String>(
     'salle-ordinateur-eleves-tete',
   );
@@ -160,8 +157,8 @@ class SalleOrdinateur extends ConsumerStatefulWidget {
 class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
   static const String _cleEleves = 'salle-ordinateur-eleves';
 
-  /// DYNAMIQUE-CHRONO-1 : la colonne dit quand le mot d'etat et la mention
-  /// n'y tiennent pas (voir [_Colonne.etatHorsColonne]).
+  /// La colonne dit quand le mot d'etat et la mention n'y tiennent pas (voir
+  /// [_Colonne.etatHorsColonne]).
   final ValueNotifier<bool> _etatHorsColonne = ValueNotifier<bool>(false);
 
   @override
@@ -179,10 +176,10 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
           as bool? ??
       defaut;
 
-  /// SALLE-1B (T06) : sous [AppGabarit.seuilDesktop], un seul panneau a la
-  /// fois (tablette, telephone couche) : en ouvrir un referme l'autre, et un
-  /// seul onglet de la barre est marque actif. Au-dela, les deux se posent
-  /// cote a cote comme avant.
+  /// Sous [AppGabarit.seuilDesktop], un seul panneau a la fois (tablette,
+  /// telephone couche) : en ouvrir un referme l'autre, et un seul onglet de la
+  /// barre est marque actif. Au-dela, les deux se posent cote a cote comme
+  /// avant.
   bool get _unSeulPanneau =>
       MediaQuery.sizeOf(context).width < AppGabarit.seuilDesktop;
 
@@ -206,7 +203,7 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
   static double _centreGarde(double largeur, double panneaux) =>
       largeur - 3 * AppSpacing.lg - _largeurBarreEstimee - panneaux;
 
-  /// La largeur d'une barre de commandes nommee (mesure du 11/12/2026).
+  /// La largeur d'une barre de commandes nommee.
   static const double _largeurBarreEstimee = AppSpacing.respiration * 2;
 
   /// SALLE-1B (T06) : un panneau se pose en colonne seulement si le centre
@@ -228,9 +225,7 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
   /// Sous cette largeur, les fleches de page sont comptees hors du centre.
   static const double _seuilFleches = 1060;
 
-  /// Bibliotheque demandee (tuile ou touche B). Revue de la PR 61 : quand les
-  /// Commandes occupent la droite, elles se ferment et la Bibliotheque
-  /// s'ouvre, au lieu d'un drapeau bascule sans effet visible.
+  /// Bibliotheque demandee (tuile ou touche B).
   void _bibliotheque() {
     if (widget.vue.panneau == PanneauOuvert.commandes) {
       widget.actions.onCommandes?.call();
@@ -240,9 +235,8 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
     }
   }
 
-  /// BIBLIOTHEQUE-SALLE (directeur, 12/11/2026) : le bouton du milieu de la
-  /// scene ouvre ce meme panneau, sans jamais le refermer (la tuile, elle,
-  /// bascule).
+  /// Le bouton du milieu de la scene ouvre ce meme panneau, sans jamais le
+  /// refermer (la tuile, elle, bascule).
   void _ouvrirBibliotheque() {
     if (widget.vue.panneau == PanneauOuvert.commandes) {
       widget.actions.onCommandes?.call();
@@ -259,14 +253,12 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
   bool get _bibliothequeDefaut =>
       MediaQuery.sizeOf(context).width >= AppGabarit.seuilDesktop;
 
-  /// Les Eleves sont ouverts d'office quand leur colonne tient (SALLE-1B) :
-  /// sur un telephone couche, ils attendent d'etre demandes.
+  /// Les Eleves sont ouverts d'office quand leur colonne tient : sur un
+  /// telephone couche, ils attendent d'etre demandes.
   bool get _elevesDefaut =>
       _tientEnColonne(MediaQuery.sizeOf(context).width, largeurPanneauGauche);
 
-  /// SALLE-1B (T06) : un panneau pose PAR-DESSUS la page (largeur qui manque) :
-  /// un voile cliquable sur la page, qui ferme le panneau d'un toucher, et le
-  /// panneau colle a son bord. Rien ne change de taille sous lui.
+  /// Rien ne change de taille sous lui.
   List<Widget> _superposition({
     required Widget panneau,
     required bool fin,
@@ -368,19 +360,18 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
         ? PanneauBibliothequeSalle(
             supports: media?.supports ?? const <SupportBibliotheque>[],
             onFermer: () => _basculer(_cleBibliotheque, _bibliothequeDefaut),
-            // CHANGER-CAMERA-2 : iPad couche (iOS, Android), camera ouverte ;
-            // jamais sur un vrai ordinateur (la salle ne donne pas le geste).
+            // IPad couche (iOS, Android), camera ouverte ; jamais sur un vrai
+            // ordinateur (la salle ne donne pas le geste).
             entete: <Widget>[
               if (actions.onChangerCamera case final geste?) ...<Widget>[
                 CarteLignes(lignes: <Widget>[LigneChangerCamera(geste: geste)]),
                 Ecart.vLg,
               ],
             ],
-            // SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : le titre en haut
-            // avec sa croix ; le document ouvert est marque, et lui seul
-            // porte ses actions discretes (cacher ou montrer la page, ranger).
-            // Le Coran presente porte l'identifiant du paquet du mushaf ; sa
-            // couverture de l'etagere, 'coran'.
+            // Le titre en haut avec sa croix ; le document ouvert est marque,
+            // et lui seul porte ses actions discretes (cacher ou montrer la
+            // page, ranger). Le Coran presente porte l'identifiant du paquet du
+            // mushaf ; sa couverture de l'etagere, 'coran'.
             idOuvert: switch (vue.supportPresente?.id) {
               ContenuPresente.supportCoran => 'coran',
               final String? id => id,
@@ -394,9 +385,6 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
     final Widget? gaucheOuvert = !focus && eleves
         ? _PanneauGauche(vue: vue, actions: actions, local: local)
         : null;
-    // SALLE-1B (T06) : un panneau qui ferait passer la page sous la moitie
-    // de la largeur se pose PAR-DESSUS elle ; il se ferme d'un toucher sur
-    // la page, ou par sa tete.
     final bool gaucheSuperpose =
         gaucheOuvert != null &&
         !_tientEnColonne(largeurEcran, largeurPanneauGauche);
@@ -443,9 +431,9 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    // DYNAMIQUE-CHRONO-1 : serre, le mot d'etat et la mention
-                    // permanente (ADR-011) ont leur rangee ici, au-dessus du
-                    // contenu, focus compris ; jamais sur la page.
+                    // Serre, le mot d'etat et la mention permanente ont leur
+                    // rangee ici, au-dessus du contenu, focus compris ; jamais
+                    // sur la page.
                     ValueListenableBuilder<bool>(
                       valueListenable: _etatHorsColonne,
                       builder: (BuildContext _, bool hors, Widget? _) => hors
@@ -467,23 +455,18 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
                         children: <Widget>[
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            // TRANSITIONS-SALLE : l'ecart de 16 entre un panneau
-                            // et la page vit dans le panneau ([PanneauGlissant]),
-                            // qui l'ouvre et le ferme avec lui : aucun saut.
+                            // L'ecart de 16 entre un panneau et la page vit
+                            // dans le panneau ([PanneauGlissant]), qui l'ouvre
+                            // et le ferme avec lui : aucun saut.
                             children: <Widget>[
-                              // Directeur, 11/11/2026 : la video de l'enseignant
-                              // est dans le panneau des Eleves ; panneau ferme ou
-                              // focus, elle part avec lui.
-                              //
-                              // CORAN-GRAND : quand l'enseignant ecrit, la palette
-                              // prend la place du panneau des Eleves (garde en
-                              // vie, cache), contre la page : la page ne perd pas
-                              // un point. Panneau ferme, elle prend sa propre
-                              // place, comme avant (lot BARRE-ORDINATEUR).
-                              // TRANSITIONS-SALLE (11/11/2026) : le panneau
-                              // glisse depuis son bord sur le ressort sans
-                              // rebond ; la page change de largeur sur le meme
-                              // ressort, sans saut.
+                              // Quand l'enseignant ecrit, la palette prend la
+                              // place du panneau des Eleves (garde en vie,
+                              // cache), contre la page : la page ne perd pas un
+                              // point. Panneau ferme, elle prend sa propre
+                              // place, comme avant. Le panneau glisse depuis
+                              // son bord sur le ressort sans rebond ; la page
+                              // change de largeur sur le meme ressort, sans
+                              // saut.
                               PanneauGlissant(
                                 ouvert: gauche != null,
                                 largeur: largeurPanneauGauche,
@@ -585,10 +568,10 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
       ),
     );
     if (!widget.raccourcis) return salle;
-    // BARRE-ORDINATEUR (11/11/2026) : P, E et T font ce que font Pointeur,
-    // Ecrire et Tableau ; Echap repose l'outil tenu. Poses AU-DESSUS des
-    // raccourcis M, V, R, B, F de la salle (le focus est sur leur noeud) :
-    // une touche que la salle ne prend pas remonte jusqu'ici.
+    // P, E et T font ce que font Pointeur, Ecrire et Tableau ; Echap repose
+    // l'outil tenu. Poses AU-DESSUS des raccourcis M, V, R, B, F de la salle
+    // (le focus est sur leur noeud) : une touche que la salle ne prend pas
+    // remonte jusqu'ici.
     return _RaccourcisOutils(
       vue: vue,
       actions: actions,
@@ -612,10 +595,10 @@ bool _saisieEnCours() {
       focus.findAncestorWidgetOfExactType<EditableText>() != null;
 }
 
-/// Les raccourcis des tuiles de la page (BARRE-ORDINATEUR, 11/11/2026) :
-/// P (Pointeur), E (Ecrire), T (Tableau), Echap (reposer l'outil tenu).
-/// Chacun n'agit que si sa tuile est rendue (un geste qui ne peut pas
-/// aboutir ne fait rien), jamais pendant une saisie.
+/// Les raccourcis des tuiles de la page : P (Pointeur), E (Ecrire), T
+/// (Tableau), Echap (reposer l'outil tenu). Chacun n'agit que si sa tuile est
+/// rendue (un geste qui ne peut pas aboutir ne fait rien), jamais pendant une
+/// saisie.
 class _RaccourcisOutils extends ConsumerWidget {
   const _RaccourcisOutils({
     required this.vue,
@@ -727,7 +710,7 @@ class _Panneau extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     return DecoratedBox(
-      // SALLE-BIBLIOTHEQUE : les panneaux sont un ton sous la page.
+      // Les panneaux sont un ton sous la page.
       decoration: palette.surfaceCanvas.decoration(
         borderRadius: AppRadius.arrondiLg,
         side: palette.borderHairline.asBorderSide(),
@@ -746,7 +729,7 @@ String? _titreSupport(BuildContext context, VueSeance vue) {
   if (_sceneAuPremierPlan(context, vue)) return null;
   final SupportPageFixe? support = vue.supportPresente;
   if (support != null) {
-    // PARTAGE-GENERIQUE : un autre support que le Coran dit son propre titre.
+    // Un autre support que le Coran dit son propre titre.
     return support.id == ContenuPresente.supportCoran
         ? t.salle.seance.bibliotheque.titreCoranPage(page: support.page)
         : t.salle.support.titrePage(titre: support.titre, page: support.page);
@@ -754,10 +737,10 @@ String? _titreSupport(BuildContext context, VueSeance vue) {
   return vue.tableauOuvert ? t.salle.seance.commandes.affichageTableau : null;
 }
 
-/// CORAN-GRAND (directeur, 11/11/2026) : les outils du support qui ne sont
-/// pas le zoom (ranger le support, focus), l'un sous l'autre, dans la marge
-/// de fin de la page, au-dessus de la fleche de page (un outil se pose pres
-/// de l'objet sur lequel il agit) ; `null` quand aucun ne peut servir.
+/// Les outils du support qui ne sont pas le zoom (ranger le support, focus),
+/// l'un sous l'autre, dans la marge de fin de la page, au-dessus de la fleche
+/// de page (un outil se pose pres de l'objet sur lequel il agit) ; `null` quand
+/// aucun ne peut servir.
 Widget? _outilsSupport(
   BuildContext context, {
   required VueSeance vue,
@@ -766,9 +749,9 @@ Widget? _outilsSupport(
   bool zoom = false,
 }) {
   final VoidCallback? agrandir = actions.onAgrandir;
-  // GRILLE-COMMANDES (directeur, 11/11/2026) : le zoom rejoint les autres
-  // outils de la page, dans la meme pile, les memes boutons ronds. Plus de
-  // pilule blanche a part, avec une case vide quand un seul sens est permis.
+  // Le zoom rejoint les autres outils de la page, dans la meme pile, les memes
+  // boutons ronds. Plus de pilule blanche a part, avec une case vide quand un
+  // seul sens est permis.
   final VoidCallback? plus = zoom ? actions.onZoomPlus : null;
   final VoidCallback? moins = zoom ? actions.onZoomMoins : null;
   final bool aZoom = plus != null || moins != null;
@@ -784,10 +767,10 @@ Widget? _outilsSupport(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.sm,
       children: <Widget>[
-        // SALLE-1B (T07) : plus de croix dans la marge de la page. Elle ne
-        // disait pas ce qu'elle fermait (le support, un panneau ?) ; un panneau
-        // se ferme par SA tete, et « Ranger le support » reste dans les
-        // Commandes (menu du support), avec son nom.
+        // Plus de croix dans la marge de la page. Elle ne disait pas ce qu'elle
+        // fermait (le support, un panneau ?) ; un panneau se ferme par SA tete,
+        // et « Ranger le support » reste dans les Commandes (menu du support),
+        // avec son nom.
         if (agrandir != null)
           BoutonIcone(
             key: SalleOrdinateur.cleFocus,
@@ -846,18 +829,17 @@ bool _sceneAuPremierPlan(BuildContext context, VueSeance vue) =>
     // SCENE-CLASSE : un seul etat de la scene (MODES-AFFICHAGE §2, regle 7).
     modeSceneDe(context, vue) == ModeScene.classe;
 
-/// Le panneau de gauche, une seule liste (directeur, 11/11/2026) : en tete
-/// le titre « Eleves 2/3 » et sa croix, puis le cadre de l'enseignant, puis
-/// une carte par eleve, qui se deplie sur place. Tout defile avec la liste.
+/// Le panneau de gauche, une seule liste : en tete le titre « Eleves 2/3 » et
+/// sa croix, puis le cadre de l'enseignant, puis une carte par eleve, qui se
+/// deplie sur place. Tout defile avec la liste.
 ///
-/// RUBAN-ORDINATEUR (MODES-AFFICHAGE §4, directeur, 11/11/2026) :
-/// - la tete est celle de la Bibliotheque ([TetePanneau]) : un titre au
-///   debut, « Fermer » a la fin, meme hauteur, meme style ;
-/// - l'enseignant est un cadre de la salle comme les autres ([CadreVivant],
-///   en 4/3, jamais etire), son seul cadre a l'ecran ;
-/// - en mode Document ou Tableau, chaque carte d'eleve porte son cadre
-///   vivant ; en mode Classe, les visages sont deja dans la grille : les
-///   cartes gardent l'initiale ou la photo (une personne, un cadre).
+/// - la tete est celle de la Bibliotheque ([TetePanneau]) : un titre au debut,
+/// « Fermer » a la fin, meme hauteur, meme style ;
+/// - l'enseignant est un cadre de la salle comme les autres ([CadreVivant], en
+/// 4/3, jamais etire), son seul cadre a l'ecran ;
+/// - en mode Document ou Tableau, chaque carte d'eleve porte son cadre vivant ;
+/// en mode Classe, les visages sont deja dans la grille : les cartes gardent
+/// l'initiale ou la photo (une personne, un cadre).
 class _PanneauGauche extends StatelessWidget {
   const _PanneauGauche({
     required this.vue,
@@ -968,12 +950,9 @@ Size tailleCadreEnseignant({
   required double hauteurEcran,
   bool cameraAllumee = true,
 }) {
-  // Directeur, 11/11/2026 (soir) : « la vignette de l'enseignant a ete
-  // detachee, elle flotte au milieu, c'est tres moche ; je prefere la version
-  // qui prend toute la largeur du panneau ». Le cadre prend donc TOUTE la
-  // largeur du panneau, aligne sur les cartes des eleves ; seule sa hauteur
-  // est bornee (4:3 au plus, jamais plus du sixieme de l'ecran). L'image se
-  // recadre au centre, elle n'est jamais deformee.
+  // Le cadre prend donc TOUTE la largeur du panneau, aligne sur les cartes des
+  // eleves ; seule sa hauteur est bornee (4:3 au plus, jamais plus du sixieme
+  // de l'ecran). L'image se recadre au centre, elle n'est jamais deformee.
   final double hauteur = math.max(
     0,
     math.min(
@@ -995,14 +974,13 @@ const double ratioVideoPanneau = 4 / 3;
 
 /// Le centre : la page, le tableau ou la scene.
 ///
-/// CORAN-GRAND (directeur, 11/11/2026 : « Sur PC, il faut que le Coran soit
-/// grand ») : plus rien au-dessus ni au-dessous de la page ; elle prend
-/// toute la hauteur de l'ecran (aux marges pres). Ses grandes fleches restent
-/// a cote d'elle, a mi-hauteur ; au-dessus d'elles, dans ces memes marges,
-/// le zoom (cote debut) et ranger, focus (cote fin). Quand la largeur manque
-/// (panneaux ouverts sur un ecran etroit), la page se compose plus basse,
-/// centree, pour que ses fleches tiennent toujours a cote : elle n'est
-/// jamais coupee, aucun panneau ne se ferme a la place de l'enseignant.
+/// Plus rien au-dessus ni au-dessous de la page ; elle prend toute la hauteur
+/// de l'ecran (aux marges pres). Ses grandes fleches restent a cote d'elle, a
+/// mi-hauteur ; au-dessus d'elles, dans ces memes marges, le zoom (cote debut)
+/// et ranger, focus (cote fin). Quand la largeur manque (panneaux ouverts sur
+/// un ecran etroit), la page se compose plus basse, centree, pour que ses
+/// fleches tiennent toujours a cote : elle n'est jamais coupee, aucun panneau
+/// ne se ferme a la place de l'enseignant.
 class _Centre extends StatelessWidget {
   const _Centre({
     required this.vue,
@@ -1016,8 +994,8 @@ class _Centre extends StatelessWidget {
   final ActionsSeance actions;
   final EtatLocalSeance local;
 
-  /// BIBLIOTHEQUE-SALLE : ouvre le panneau de la Bibliotheque (jamais ne le
-  /// referme) ; le bouton du milieu de la scene le fait.
+  /// Ouvre le panneau de la Bibliotheque (jamais ne le referme) ; le bouton du
+  /// milieu de la scene le fait.
   final VoidCallback? ouvrirBibliotheque;
 
   /// Vrai quand le panneau de la Bibliotheque est deja ouvert a droite : le
@@ -1026,10 +1004,10 @@ class _Centre extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // RUBAN-ORDINATEUR (MODES-AFFICHAGE §5) : un seul etat de la scene, et
-    // le passage d'un mode a l'autre ([PassageScene]) : la grille retrecit
-    // et s'efface vers le panneau des Eleves pendant que la page arrive en
-    // fondu (et l'inverse) ; la page et le tableau, en fondu court.
+    // Un seul etat de la scene, et le passage d'un mode a l'autre
+    // ([PassageScene]) : la grille retrecit et s'efface vers le panneau des
+    // Eleves pendant que la page arrive en fondu (et l'inverse) ; la page et le
+    // tableau, en fondu court.
     final ModeScene mode = modeSceneDe(context, vue);
     final bool scene = mode == ModeScene.classe;
     return PassageScene(
@@ -1058,8 +1036,8 @@ class _Centre extends StatelessWidget {
         if (!scene && support != null) {
           final bool fleches =
               media?.onPagePrecedente != null || media?.onPageSuivante != null;
-          // SALF-01 : l'etat du partage est dans l'ile, son geste dans la
-          // Bibliotheque ; plus de capsule posee sur la page.
+          // L'etat du partage est dans l'ile, son geste dans la Bibliotheque ;
+          // plus de capsule posee sur la page.
           final double h = math.max(
             0,
             math.min(
@@ -1211,13 +1189,12 @@ void basculerOutilSalle(
   actions.onOutil?.call(o);
 }
 
-/// La tuile nommee d'un outil de l'enseignant (Pointeur, Ecrire), dans la
-/// barre de l'ordinateur. [outil] : l'outil tenu.
+/// La tuile nommee d'un outil de l'enseignant (Pointeur, Ecrire), dans la barre
+/// de l'ordinateur. [outil] : l'outil tenu.
 ///
-/// BARRE-ORDINATEUR (11/11/2026) : l'outil tenu est le SEUL aplat lilas de la
-/// barre, dit par trois signaux : l'aplat, l'icone pleine, l'etat
-/// « selectionne » lu (et l'infobulle « Pointeur en main »). [raccourci] : la
-/// touche, montree dans l'infobulle.
+/// L'outil tenu est le SEUL aplat lilas de la barre, dit par trois signaux :
+/// l'aplat, l'icone pleine, l'etat « selectionne » lu (et l'infobulle «
+/// Pointeur en main »). [raccourci] : la touche, montree dans l'infobulle.
 Widget tuileOutilSalle(
   WidgetRef ref, {
   required ActionsSeance actions,
@@ -1290,18 +1267,17 @@ class _Colonne extends ConsumerWidget {
   final bool focus;
   final bool eleves;
 
-  /// DYNAMIQUE-CHRONO-1 : vrai quand le mot d'etat et la mention ne tiennent
-  /// pas dans la tete de la colonne (serre) ; la salle les pose alors dans
-  /// une rangee reservee au-dessus du contenu.
+  /// Vrai quand le mot d'etat et la mention ne tiennent pas dans la tete de la
+  /// colonne (serre) ; la salle les pose alors dans une rangee reservee
+  /// au-dessus du contenu.
   final ValueNotifier<bool> etatHorsColonne;
 
   /// Le panneau des Eleves est a l'ecran, a cote de la colonne : la colonne
   /// ne s'elargit pour la barre que si la page garde sa place.
   final bool panneauEleves;
 
-  /// DYNAMIQUE-CHRONO-1 : un panneau est ouvert au bord de fin (Bibliotheque
-  /// ou Commandes) ; la colonne ne s'elargit pour la barre que si la page
-  /// garde sa place.
+  /// Un panneau est ouvert au bord de fin (Bibliotheque ou Commandes) ; la
+  /// colonne ne s'elargit pour la barre que si la page garde sa place.
   final bool panneauDroit;
   final bool bibliotheque;
 
@@ -1318,8 +1294,8 @@ class _Colonne extends ConsumerWidget {
   /// La hauteur d'un filet entre deux groupes, ses marges comprises.
   static const double _filet = 2 * AppSpacing.sm + 1;
 
-  /// DYNAMIQUE-CHRONO-1 : la largeur que le centre (la page et ses fleches)
-  /// garde au moins quand la colonne s'elargit pour la barre.
+  /// La largeur que le centre (la page et ses fleches) garde au moins quand la
+  /// colonne s'elargit pour la barre.
   static const double _centreMin = AppSpacing.respiration * 6;
 
   @override
@@ -1446,8 +1422,8 @@ class _Colonne extends ConsumerWidget {
     );
 
     final List<Widget> debut = <Widget>[
-      // SALLE-1E (13) : apres la fin, plus de micro ni de camera : le groupe
-      // n'existe plus (ni sa place vide, ni ses deux filets).
+      // Apres la fin, plus de micro ni de camera : le groupe n'existe plus (ni
+      // sa place vide, ni ses deux filets).
       if (dock(CommandeDock.micro) || dock(CommandeDock.camera))
         groupe(cleVoix, t.salle.barre.groupes.voix, <Widget>[
           dockSeance(const <CommandeDock>[
@@ -1510,16 +1486,15 @@ class _Colonne extends ConsumerWidget {
     ];
     final List<Widget> fin = <Widget>[
       groupe(cleSortir, t.salle.barre.groupes.sortir, <Widget>[
-        // « Reduire » se pose avant Quitter (SORTIE-SALLE, inchange) ; la
-        // sortie du focus n'y est pas : elle reste contre la page (touche F).
+        // « Reduire » se pose avant Quitter ; la sortie du focus n'y est pas :
+        // elle reste contre la page (touche F).
         dockSeance(const <CommandeDock>[CommandeDock.quitter]),
       ]),
     ];
-    // GRILLE-COMMANDES (vraie application, 11/11/2026) : sans page ni
-    // tableau, Pointeur et Ecrire ne peuvent pas servir. Leur groupe est le
-    // DERNIER du haut (on ouvre un document, puis on agit sur la page) : sa
-    // place reste, vide, filet compris, et rien ne glisse ; mais elle ne
-    // fait plus un trou au milieu de la colonne.
+    // Sans page ni tableau, Pointeur et Ecrire ne peuvent pas servir. Leur
+    // groupe est le DERNIER du haut (on ouvre un document, puis on agit sur la
+    // page) : sa place reste, vide, filet compris, et rien ne glisse ; mais
+    // elle ne fait plus un trou au milieu de la colonne.
     final bool pageUtile = vue.voitOutils || vue.ecritureProposee;
     List<Widget> avecFilets(List<Widget> groupes) => <Widget>[
       for (int i = 0; i < groupes.length; i++)
@@ -1550,16 +1525,14 @@ class _Colonne extends ConsumerWidget {
                 (false, true),
                 (false, false),
               ];
-        // DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026 : « le panneau cache le
-        // chrono ») : la tete de la colonne n'a plus de hauteur fixe. Elle
-        // porte la Dynamique chrono (au moins assez large pour sa ligne
-        // repliee : l'anneau, « Reste 37:51 », une marque), puis le mot
-        // d'etat et la mention ; sa hauteur suit son contenu, et la barre
-        // depliee s'y deplie, en poussant les tuiles, jamais par-dessus le
-        // panneau voisin ni dessous la colonne. La hauteur estimee ici ne
-        // sert qu'a choisir le repli (noms des tuiles, titre).
-        // Sans chrono (bornes inconnues), aucune barre a loger : la colonne
-        // garde la largeur de ses tuiles.
+        // La tete de la colonne n'a plus de hauteur fixe. Elle porte la
+        // Dynamique chrono (au moins assez large pour sa ligne repliee :
+        // l'anneau, « Reste 37:51 », une marque), puis le mot d'etat et la
+        // mention ; sa hauteur suit son contenu, et la barre depliee s'y
+        // deplie, en poussant les tuiles, jamais par-dessus le panneau voisin
+        // ni dessous la colonne. La hauteur estimee ici ne sert qu'a choisir le
+        // repli (noms des tuiles, titre). Sans chrono (bornes inconnues),
+        // aucune barre a loger : la colonne garde la largeur de ses tuiles.
         final double largeurIle = vue.voitChrono
             ? largeurBarreColonne(context)
             : 0;
@@ -1594,9 +1567,9 @@ class _Colonne extends ConsumerWidget {
                 : AppSpacing.xs + hauteurTexteLibre(mention, styleMention, l));
         // Ce que la barre depliee ajoute dans la tete (la pause en clair, sa
         // commande, la marge du bas). Elle se deplie toujours a sa place,
-        // jamais par-dessus la colonne, un panneau ou la page (directeur,
-        // 12/11/2026) : la tete est choisie pour que la barre depliee y
-        // tienne aussi, les tuiles gardant au moins leurs icones.
+        // jamais par-dessus la colonne, un panneau ou la page : la tete est
+        // choisie pour que la barre depliee y tienne aussi, les tuiles gardant
+        // au moins leurs icones.
         final PauseSeance? pause = vue.voitPause ? vue.pause : null;
         final double hauteurDepliee =
             // La marque de la pause en clair : deux lignes dans la colonne
@@ -1653,11 +1626,10 @@ class _Colonne extends ConsumerWidget {
             avecNom = nom;
             avecTitre = montreTitre;
             largeur = l;
-            // HARMONIE-SALLE (13/11/2026, retour du pilote) : la tete suit
-            // son contenu ; l'etat de repos prime. Au repos, aucun vide sous
-            // la barre et les noms des tuiles quand ils tiennent ; depliee
-            // sur un ecran bas, la colonne se tasse (noms, puis icones),
-            // rien ne chevauche.
+            // La tete suit son contenu ; l'etat de repos prime. Au repos, aucun
+            // vide sous la barre et les noms des tuiles quand ils tiennent ;
+            // depliee sur un ecran bas, la colonne se tasse (noms, puis
+            // icones), rien ne chevauche.
             trouve =
                 tete + hauteurBarre(nom) <= c.maxHeight &&
                 tete + hauteurDepliee + hauteurBarre(false) <= c.maxHeight;
@@ -1665,10 +1637,9 @@ class _Colonne extends ConsumerWidget {
           }
           if (trouve) break;
         }
-        // SALLE-1B (B04, telephone couche : 844 x 390) : meme sans noms, les
-        // huit tuiles ne tiennent pas sur une colonne. La barre passe alors sur
-        // DEUX colonnes d'icones (aucun bouton coupe, aucun defilement) et le
-        // centre, la page, garde la plus grande part.
+        // Meme sans noms, les huit tuiles ne tiennent pas sur une colonne. La
+        // barre passe alors sur DEUX colonnes d'icones (aucun bouton coupe,
+        // aucun defilement) et le centre, la page, garde la plus grande part.
         final bool deuxColonnes = !trouve;
         if (deuxColonnes) {
           largeur = math.max(
@@ -1722,9 +1693,9 @@ class _Colonne extends ConsumerWidget {
                         avecNom && hauteurBarre(true) <= cb.maxHeight;
                     return DecoratedBox(
                       key: SalleOrdinateur.cleCommandes,
-                      // SALLE-1B (T05) : la barre suit le theme (claire en
-                      // clair, sombre en sombre). `surfaceInverse` est
-                      // l'inverse du theme : une barre CLAIRE en theme sombre.
+                      // La barre suit le theme (claire en clair, sombre en
+                      // sombre). `surfaceInverse` est l'inverse du theme : une
+                      // barre CLAIRE en theme sombre.
                       decoration: palette.surfaceCanvas.decoration(
                         borderRadius: AppRadius.arrondiLg,
                         side: palette.borderHairline.asBorderSide(),
@@ -1819,14 +1790,13 @@ class _Colonne extends ConsumerWidget {
   }
 }
 
-/// DYNAMIQUE-CHRONO-1 : la largeur de la Dynamique chrono repliee, sur une
-/// ligne : ses marges, l'anneau, « Reste », le temps (au style du chrono :
-/// `titleMedium`, chiffres tabulaires ; le mot en `labelLarge`). La colonne
-/// des commandes n'est jamais plus etroite : la barre repliee y tient sur une
-/// ligne, sans deborder sur le panneau voisin (RUBAN-ORDINATEUR). Une marque
-/// (la pause), une heure de plus ou un texte tres agrandi : la ligne se
-/// reduit d'un bloc (`ChronoSalle`), elle ne deborde pas, et la colonne ne
-/// s'elargit pas aux depens de la page.
+/// La largeur de la Dynamique chrono repliee, sur une ligne : ses marges,
+/// l'anneau, « Reste », le temps (au style du chrono : `titleMedium`, chiffres
+/// tabulaires ; le mot en `labelLarge`). La colonne des commandes n'est jamais
+/// plus etroite : la barre repliee y tient sur une ligne, sans deborder sur le
+/// panneau voisin. Une marque (la pause), une heure de plus ou un texte tres
+/// agrandi : la ligne se reduit d'un bloc (`ChronoSalle`), elle ne deborde pas,
+/// et la colonne ne s'elargit pas aux depens de la page.
 double largeurBarreColonne(BuildContext context) {
   final TextStyle style =
       (Theme.of(context).textTheme.titleMedium ?? const TextStyle()).copyWith(

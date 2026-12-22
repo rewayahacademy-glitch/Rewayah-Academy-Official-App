@@ -1,9 +1,8 @@
-// Dette D2 (garde-cap, journaux de production du 07/11) : la direction
-// retire un profil ; dans une session deja ouverte, le foyer du tuteur le
-// montre encore, jusqu'a la reconnexion. La liste du foyer suit desormais la
-// veille de fraicheur : relue au retour sur un onglet, au retour dans
-// l'application, a « tirer pour rafraichir », et quand le profil quitte ses
-// classes (signal `groupe_membres`). ROUGE sans la ligne de
+// Dette D2 : la direction retire un profil ; dans une session deja ouverte, le
+// foyer du tuteur le montre encore, jusqu'a la reconnexion. La liste du foyer
+// suit desormais la veille de fraicheur : relue au retour sur un onglet, au
+// retour dans l'application, a « tirer pour rafraichir », et quand le profil
+// quitte ses classes (signal `groupe_membres`). ROUGE sans la ligne de
 // `lecturesVeillees`.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

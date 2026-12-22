@@ -1,6 +1,6 @@
-// IMAGES-MESSAGERIE : ce qu'un fil recoit pour les images et les coeurs, tire
-// du port des Messages metier. Un seul assemblage, pour tous les ecrans qui
-// posent un `FilContextuel`.
+// Ce qu'un fil recoit pour les images et les coeurs, tire du port des Messages
+// metier. Un seul assemblage, pour tous les ecrans qui posent un
+// `FilContextuel`.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,8 +11,8 @@ import 'port_messages_metier.dart';
 /// Les adresses d'images d'un fil, lues par le port : les miniatures en UNE
 /// demande par fil, l'image complete a l'ouverture.
 ///
-/// C3 PHOTOS DU CHAT (03/12/2026) : elle rend aussi les octets par le serveur
-/// quand le port le sait ([OctetsImagesMessages]) ; sinon `null`.
+/// C3 PHOTOS DU CHAT : elle rend aussi les octets par le serveur quand le port
+/// le sait ([OctetsImagesMessages]) ; sinon `null`.
 class SourceImagesPort
     implements
         SourceImagesFil,

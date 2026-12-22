@@ -8,18 +8,18 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import 'controle_segmente.dart';
 
-/// Le choix du theme (Apparence), partage par toutes les pages qui le
-/// proposent : **un seul petit rectangle, trois bascules cote a cote**, soleil
-/// (clair), systeme, lune (sombre) (THEME-SW-1, demande repetee du directeur).
+/// Le choix du theme (Apparence), partage par toutes les pages qui le proposent
+/// : **un seul petit rectangle, trois bascules cote a cote**, soleil (clair),
+/// systeme, lune (sombre).
 ///
 /// Il lit et ecrit la meme preference que la bascule de l'en-tete
 /// (`preferencesLocalesProvider`) : un choix fait ailleurs se reflete ici.
 /// L'ordre visuel suit le sens de lecture, il se miroite donc tout seul en
 /// arabe. Dessous, une seule ligne courte ; les trois definitions des options
-/// sont retirees (garde-cap, 11/11/2026 : les libelles et icones suffisent).
+/// sont retirees.
 ///
 /// Une page qui propose le theme pose ce composant ; elle ne recompose jamais
-/// trois cartes ou trois lignes radio (lib/CLAUDE.md, interdits d'interface).
+/// trois cartes ou trois lignes radio.
 class SelecteurTheme extends ConsumerWidget {
   /// Cree le selecteur.
   const SelecteurTheme({super.key});

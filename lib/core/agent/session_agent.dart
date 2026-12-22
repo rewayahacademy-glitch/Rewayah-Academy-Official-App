@@ -80,11 +80,11 @@ class ErreurAgent implements Exception {
   String toString() => 'ErreurAgent(${cause.name})';
 }
 
-/// Le porteur d'une session d'observation (ADR-025).
+/// Le porteur d'une session d'observation.
 ///
-/// Il detient le jeton `rag_` en memoire **et nulle part ailleurs** : ni disque,
-/// ni stockage du navigateur. Fermer l'onglet met fin a l'observation, et une
-/// adresse copiee ne rouvre rien sans le jeton.
+/// Il detient le jeton `rag_` en memoire **et nulle part ailleurs** : ni
+/// disque, ni stockage du navigateur. Fermer l'onglet met fin a l'observation,
+/// et une adresse copiee ne rouvre rien sans le jeton.
 ///
 /// Son unique responsabilite est de rendre un jeton signe **frais** a chaque
 /// fois que le client Supabase en demande un. Il n'existe deliberement aucun

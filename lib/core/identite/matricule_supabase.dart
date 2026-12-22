@@ -10,7 +10,7 @@ import 'port_matricule.dart';
 /// titulaire, `profiles_family_select` celles du foyer pour le tuteur. Le
 /// serveur decide ; une ligne illisible ou une valeur hors forme rend `null`.
 /// Ce port n'appelle pas `rechercher_personne_par_matricule` : la loupe de
-/// recherche, elle, l'appelle (`ResolutionRaSupabase`, RECHERCHE-LIVRAISON D2).
+/// recherche, elle, l'appelle.
 class MatriculeSupabase implements PortMatricule {
   /// Cree l'adaptateur.
   const MatriculeSupabase(this._client);

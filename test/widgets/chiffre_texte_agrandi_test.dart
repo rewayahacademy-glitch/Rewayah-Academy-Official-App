@@ -5,10 +5,9 @@ import 'package:rewayah_academy/core/widgets/pin_pad.dart';
 
 import '../support/harnais.dart';
 
-/// Les deux composants partages qui portent un chiffre ou une initiale dans
-/// une boite de taille FIXE : a 200 % de texte, leur contenu doit rester
-/// entierement dans la boite. La capture 0b du 24/09/2026 montrait « MA »
-/// coupe en « M » par le disque, et les chiffres du pave sur l'anneau.
+/// Les deux composants partages qui portent un chiffre ou une initiale dans une
+/// boite de taille FIXE : a 200 % de texte, leur contenu doit rester
+/// entierement dans la boite.
 Widget _agrandi(Widget enfant) => hote(
   Builder(
     builder: (BuildContext context) => MediaQuery(

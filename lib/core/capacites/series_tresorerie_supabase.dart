@@ -1,4 +1,4 @@
-// Adaptateur CPT-BR-18. Les agrégats et conversions restent exclusivement SQL.
+// Les agrégats et conversions restent exclusivement SQL.
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../comptable/statuts_comptable.dart';

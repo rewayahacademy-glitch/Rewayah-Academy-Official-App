@@ -4,17 +4,17 @@ import 'package:uuid/uuid.dart';
 import '../tc_outils/fonction_indisponible.dart';
 import 'student_concern.dart';
 
-/// Le signalement structure (`TEACHING_CORE_CONTRACTS.md` section 16).
+/// Le signalement structure.
 ///
 /// **Contrat produit par Agent H**, consomme par H, E (action de fiche), Q et
 /// l'administration a l'integration.
 ///
 /// **Le contexte est prerempli par l'implementation, pas saisi par
 /// l'enseignant.** Les trois identifiants que porte [signaler] viennent de
-/// l'ecran ou il se trouve deja -- la seance ouverte, le groupe ouvert, la fiche
-/// ouverte -- et l'identite de l'enseignant vient du jeton, jamais d'un champ.
-/// Le professeur choisit une categorie et ecrit ce qu'il a a dire ; il ne retape
-/// aucun identifiant.
+/// l'ecran ou il se trouve deja -- la seance ouverte, le groupe ouvert, la
+/// fiche ouverte -- et l'identite de l'enseignant vient du jeton, jamais d'un
+/// champ. Le professeur choisit une categorie et ecrit ce qu'il a a dire ; il
+/// ne retape aucun identifiant.
 abstract class PortSignalement {
   /// Depose un signalement.
   ///
@@ -143,9 +143,9 @@ class SignalementMemoire implements PortSignalement {
 
 /// Le signalement quand aucun serveur n'est branche.
 ///
-/// SALLE-ROBUSTE : aucun signalement n'est connu, et signaler ou transmettre
-/// leve [FonctionIndisponible]. Il n'avale jamais un signalement : un
-/// enseignant ne doit pas croire que l'administration a ete prevenue.
+/// Aucun signalement n'est connu, et signaler ou transmettre leve
+/// [FonctionIndisponible]. Il n'avale jamais un signalement : un enseignant ne
+/// doit pas croire que l'administration a ete prevenue.
 class SignalementIndisponible implements PortSignalement, PortIndisponible {
   /// Cree le signalement indisponible.
   const SignalementIndisponible();

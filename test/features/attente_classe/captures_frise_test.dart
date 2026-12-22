@@ -1,7 +1,6 @@
-// PARCOURS-BOUT-EN-BOUT (22/11/2026) : la frise de l'inscription et
-// l'avertissement de fuseau, 390, 1280 et 1440, clair et sombre, francais et
-// arabe. Donnees de test seulement. Jamais sans `CAPTURE_DIR` (voir
-// test/capture/LISEZ-MOI.md).
+// La frise de l'inscription et l'avertissement de fuseau, 390, 1280 et 1440,
+// clair et sombre, francais et arabe. Donnees de test seulement. Jamais sans
+// `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

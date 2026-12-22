@@ -1,6 +1,5 @@
-// CTRL-SALLE-1 : la salle vue par le controleur, a 320 et 1440 px, et la
-// carte de mission d'une Classe deja controlee. Jamais sans `CAPTURE_DIR`
-// (voir test/capture/LISEZ-MOI.md).
+// La salle vue par le controleur, a 320 et 1440 px, et la carte de mission
+// d'une Classe deja controlee. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

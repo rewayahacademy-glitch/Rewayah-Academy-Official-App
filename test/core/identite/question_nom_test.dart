@@ -1,5 +1,3 @@
-// V1-NOMS-DOUBLES (directeur, 29/11/2026) : la question posee avant l'envoi et
-// les deux questions de chaque enfant (nom, lien), sans carte choisie d'avance.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -74,7 +74,7 @@ class DossierDemo {
   String? documentId;
   int? revisionDocument;
 
-  /// Le motif du dernier refus, lu par le portail de la personne (AD-10).
+  /// Le motif du dernier refus, lu par le portail de la personne.
   String? motifRefus;
 
   /// Faux quand l'administration interdit la correction du refus (AD-BR-28,
@@ -164,9 +164,9 @@ class EtatRevueDemo {
       .where((DossierDemo d) => d.statut == StatutRevue.aVerifier)
       .length;
 
-  /// La personne corrige son dossier refuse (AD-10, P-ADM-09.4) : une
-  /// nouvelle revision revient dans la file, sans reprendre les cases de
-  /// l'ancienne piece (la cle de revue porte la revision).
+  /// La personne corrige son dossier refuse : une nouvelle revision revient
+  /// dans la file, sans reprendre les cases de l'ancienne piece (la cle de
+  /// revue porte la revision).
   void resoumettre(String id) {
     final DossierDemo d = dossiers[id]!;
     final int n = (d.revisionDocument ?? 0) + 1;
@@ -194,8 +194,8 @@ class EtatRevueDemo {
 /// Le jeu synthetique, dates relatives a l'ouverture.
 abstract final class DonneesDossiersDemo {
   static const String enseignantNominal = 'demo-dossier-01';
-  // K-47 (HL-A-6) : la file ne porte que des enseignants. D03 (famille
-  // dispensee, un tuteur) est retire ; D02 garde son identifiant.
+  // K-47 : la file ne porte que des enseignants. D03 (famille dispensee, un
+  // tuteur) est retire ; D02 garde son identifiant.
   static const String enseignantDocumentaire = 'demo-dossier-02';
   static const String pieceAbsente = 'demo-dossier-04';
   static const String conflit = 'demo-dossier-05';
@@ -690,9 +690,9 @@ class ServiceValidationDemo implements ServiceValidation {
 
   final EtatRevueDemo etat;
 
-  /// Toute la file, dans l'ordre du port (AD-5) : chaque ligne de la file
-  /// doit trouver son detail ici, sinon elle ouvrirait « Ce dossier n'est
-  /// plus disponible ». La revue actuelle sait deja dire « rien a trancher ».
+  /// Toute la file, dans l'ordre du port : chaque ligne de la file doit trouver
+  /// son detail ici, sinon elle ouvrirait « Ce dossier n'est plus disponible ».
+  /// La revue actuelle sait deja dire « rien a trancher ».
   @override
   Future<List<DossierAValider>> enAttente() async {
     if (etat.politiqueGenre && !etat.genreRelecteurRenseigne) {
@@ -733,11 +733,11 @@ class ServiceValidationDemo implements ServiceValidation {
   Future<String> apercu(String cleObjet) =>
       Future<String>.error(const CapaciteIndisponible('AD-BR-03'));
 
-  /// AD-NETTOYAGE-2 (n10) : ce pont n'a aucun appelant dans l'application (la
-  /// demonstration branche `RevueDossiersDemo` sur le port, qui lit les
-  /// verifications reellement cochees). Il transmettait jusqu'ici les trois
-  /// verifications comme faites, quoi qu'ait coche l'administrateur : un
-  /// chemin de decision qui contournait les cases. Il refuse donc.
+  /// Ce pont n'a aucun appelant dans l'application (la demonstration branche
+  /// `RevueDossiersDemo` sur le port, qui lit les verifications reellement
+  /// cochees). Il transmettait jusqu'ici les trois verifications comme faites,
+  /// quoi qu'ait coche l'administrateur : un chemin de decision qui contournait
+  /// les cases. Il refuse donc.
   @override
   Future<void> decider({
     required String documentId,
@@ -746,9 +746,9 @@ class ServiceValidationDemo implements ServiceValidation {
   }) => Future<void>.error(const CapaciteIndisponible('AD-8'));
 }
 
-/// Le dossier vu par la personne elle-meme (AD-10), lu dans le meme etat que
-/// la revue admin : une decision de l'administration s'y voit a la relecture.
-/// Accuse et contrat sont tenus pour signes (le jeu ne simule que la piece).
+/// Le dossier vu par la personne elle-meme, lu dans le meme etat que la revue
+/// admin : une decision de l'administration s'y voit a la relecture. Accuse et
+/// contrat sont tenus pour signes (le jeu ne simule que la piece).
 class ServiceDossierDemo implements ServiceDossier {
   ServiceDossierDemo(this.etatRevue, this.titulaire);
 

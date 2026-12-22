@@ -1,6 +1,6 @@
-// CHIFFRES-ACADEMIE : la page « Les chiffres de l'academie ».
-// Etats, regles des pastilles, lecture du serveur, legerete (aucune trame
-// une fois la page posee), une seule zone de defilement.
+// La page « Les chiffres de l'academie ». Etats, regles des pastilles, lecture
+// du serveur, legerete (aucune trame une fois la page posee), une seule zone de
+// defilement.
 
 import 'dart:async';
 

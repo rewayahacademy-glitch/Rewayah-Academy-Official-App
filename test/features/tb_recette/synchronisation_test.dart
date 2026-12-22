@@ -1,12 +1,8 @@
-// TB-11b (plan V2 §10, §11, §12 lignes reseau et sauvegarde, §19.5 ; K-59,
-// D5 ; ERR-01 a ERR-03) : etats de synchronisation et de conservation,
-// sans faux succes.
-//
-// Mesures sur le rendu : le bandeau monte et son rectangle, les traits et
-// la saisie passes au calque, les pixels du trait non partage (tirets), le
-// micro qui repond, la ligne de conservation montee ; jamais le texte du
-// code. Deux recherches lisent le depot lui-meme : aucun « Sauvegarde »
-// (succes) dans le code ni dans les cles, aucun « Suivre ».
+// Mesures sur le rendu : le bandeau monte et son rectangle, les traits et la
+// saisie passes au calque, les pixels du trait non partage (tirets), le micro
+// qui repond, la ligne de conservation montee ; jamais le texte du code. Deux
+// recherches lisent le depot lui-meme : aucun « Sauvegarde » (succes) dans le
+// code ni dans les cles, aucun « Suivre ».
 
 import 'dart:convert' show jsonDecode;
 import 'dart:io';
@@ -351,7 +347,7 @@ void main() {
       }
       expect(SituationTb.err03.concerne(RoleSeance.eleve), isFalse);
       expect(SituationTb.err03.concerne(RoleSeance.guidee), isFalse);
-      // Meme avec la donnee, l'eleve n'a aucune alerte de sauvegarde (§12).
+      // Meme avec la donnee, l'eleve n'a aucune alerte de sauvegarde.
       final VueSeance eleve = DonneesSeanceDemo.vueTb(
         RoleSeance.eleve,
         SituationTb.sal00,
@@ -392,7 +388,6 @@ void main() {
       final String bandeau = _texteBandeau(tester);
       expect(bandeau, contains(t.salle.seance.synchro.nonPartagees));
       expect(bandeau, contains(t.salle.seance.synchro.nonPartageesSuite));
-      // TB-11b (tour 2) : le bandeau se voit, en entier, et se touche.
       _bandeauVu(tester, taille, <String>[
         t.salle.seance.synchro.nonPartagees,
         t.salle.seance.synchro.nonPartageesSuite,
@@ -456,7 +451,7 @@ void main() {
         t.salle.seance.synchro.nonSauvegardees,
         t.salle.seance.synchro.nonSauvegardeesSuite,
       ]);
-      // TB-BR-18 : aucun « Reessayer » tant que le contrat durable manque.
+      // Aucun « Reessayer » tant que le contrat durable manque.
       expect(find.text(t.salle.secours.reessayer), findsNothing);
       expect(find.text(t.commun.reessayer), findsNothing);
       await _taper(tester, _entreeCommandes);
@@ -469,10 +464,7 @@ void main() {
     });
   }
 
-  // TB-11b (tour 2) : pendant la suspension, rien ne propose d'ecrire :
-  // ni tuile « Ecrire », ni barre (Stylo, Gomme, Annuler, Terminer), ni
-  // aide qui dit d'ecrire ; la phrase de la suspension a leur place. Un
-  // stylet deja retenu ne prend rien et ne rend pas sa barre.
+  // Un stylet deja retenu ne prend rien et ne rend pas sa barre.
   for (final (Size taille, double texte) in <(Size, double)>[
     (_telephone, 1),
     (_etroit, 2),
@@ -601,9 +593,6 @@ void main() {
     });
   }
 
-  // Tour 2 : la guidee autorisee, a 320 x2 en Mode Accessibilite : le
-  // bandeau court du §20, en entier, sans debordement de la page ; la
-  // suspension se lit dans les Commandes.
   for (final (Size taille, double texte) in <(Size, double)>[
     (_telephone, 1),
     (_etroit, 2),
@@ -804,9 +793,8 @@ void main() {
     expect(_conteneur(tester).read(traitsNonPartagesProvider), contains(pose));
     expect(_calque(tester).traitsNonPartages, contains(pose));
     // Le tableau revient : la marque est levee sans renvoi ni accuse de
-    // reception par trait (TB-RC, m19 : ecart ecrit, la levee sur accuse
-    // arrive avec TB-BR-42). Le depot local garde le trait ; rien ne prouve
-    // que la classe l'a recu.
+    // reception par trait. Le depot local garde le trait ; rien ne prouve que
+    // la classe l'a recu.
     await tester.pumpWidget(salle(SituationTb.ped03));
     await _attendre(tester);
     expect(_depot(tester).map((TraitVectoriel x) => x.id), contains(pose));
@@ -904,8 +892,6 @@ void main() {
     );
     final int tirets = await _segmentsEncre(tester, 0.8, 0.27, 0.73);
     expect(tirets, greaterThanOrEqualTo(4), reason: 'tirets : $tirets');
-    // Temoin : en PED-03 (tableau partage), la ligne mesuree est vide ;
-    // les tirets ci-dessus sont donc bien le trait non partage.
     await tester.pumpWidget(const SizedBox());
     await _monter(
       tester,
@@ -956,8 +942,6 @@ void main() {
       ]) {
         await _monter(tester, role: role, situation: s);
         expect(_page, findsOneWidget, reason: 'la page presentee, directement');
-        // TB-11b (tour 2) : arriver tard, c'est recevoir l'etat actuel, deja
-        // ecrit : le trait pose avant l'arrivee est au calque, sans geste.
         if (s != SituationTb.ped03) {
           expect(
             _calque(tester).traits.map((TraitVectoriel x) => x.id),
@@ -1032,9 +1016,8 @@ void main() {
         );
         await tester.pumpAndSettle();
         // La phrase amenee en haut de la vue : sa premiere ligne n'est pas
-        // coupee au bord haut, et tant qu'elle depasse en bas, le fondu du
-        // bas le dit (la vue de la feuille fait 80 px a 320 x2 en francais
-        // pour une phrase de 96 : limite notee, disposition TB-4 / HU-1).
+        // coupee au bord haut, et tant qu'elle depasse en bas, le fondu du bas
+        // le dit.
         await tester.runAsync(
           () => Scrollable.ensureVisible(tester.element(_conservation)),
         );
@@ -1085,15 +1068,10 @@ void main() {
       caseSensitive: false,
     );
 
-    // Verification TB-11b (lot D-surface) : la garde lit les VALEURS des
-    // cles (JSON lu) et les chaines entieres du code (multilignes ''' et
-    // chaines adjacentes jointes), et connait les synonymes de succes.
-    //
     // Partout (toutes les cles, tout lib) : « sauvegarde » sous toutes ses
-    // formes, l'arabe « تم الحفظ » / « تم حفظ » et le passif « حُفظ »
-    // (« حُفظت » : a ete sauvegardee). Le simple « حفظ » n'est pas un
-    // succes : c'est le bouton « Enregistrer » ou la memorisation du Coran
-    // (« للحفظ »).
+    // formes, l'arabe « تم الحفظ » / « تم حفظ » et le passif « حُفظ » (« حُفظت
+    // » : a ete sauvegardee). Le simple « حفظ » n'est pas un succes : c'est le
+    // bouton « Enregistrer » ou la memorisation du Coran (« للحفظ »).
     final List<RegExp> partout = <RegExp>[
       succes,
       RegExp(r'تم\s+(?:ال)?حفظ'),

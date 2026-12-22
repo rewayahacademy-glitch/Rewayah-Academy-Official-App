@@ -1,11 +1,8 @@
-// TB-7a (plan V2 §7, §9, §13 ; TB19, TB21) : le calque d'annotation au
-// repere de la page.
-//
-// Ce qui est mesure ici est le RENDU : le rectangle de la page a l'ecran
-// (zoom compris, `tester.getRect`), le rectangle de la couche montee, et le
+// Ce qui est mesure ici est le RENDU : le rectangle de la page a l'ecran (zoom
+// compris, `tester.getRect`), le rectangle de la couche montee, et le
 // `PointNormalise` effectivement range par la couche apres un vrai geste.
-// Aucune attente n'est recalculee avec le code teste : le point vise est
-// pris sur le rectangle de la page tel qu'il s'affiche.
+// Aucune attente n'est recalculee avec le code teste : le point vise est pris
+// sur le rectangle de la page tel qu'il s'affiche.
 
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -39,8 +36,7 @@ import '../../capture/outil_capture.dart' hide stabiliser;
 import '../../support/demo/demo_salle_page.dart';
 import '../../support/demo/seance_demo.dart';
 
-/// L'outil d'ecriture arme (TB-7b le donnera par « Ecrire ») : sans lui,
-/// rien n'ecrit (TB-STYLET-1).
+/// L'outil d'ecriture arme : sans lui, rien n'ecrit.
 class _ControleurArme extends ControleurOutils {
   @override
   EtatOutils build() => const EtatOutils(outilActif: OutilDock.stylet);
@@ -50,8 +46,8 @@ final double _ratio = DonneesSeanceDemo.supportPageFixe.ratio;
 
 final Finder _page = find.byKey(SurfacePageFixe.clePage);
 
-/// L'entree « Commandes » : le declencheur, ou, pendant l'ecriture, le
-/// dernier bouton de la palette courte qui a pris sa place (TB-7b).
+/// L'entree « Commandes » : le declencheur, ou, pendant l'ecriture, le dernier
+/// bouton de la palette courte qui a pris sa place.
 final Finder _entreeCommandes = find.byWidgetPredicate(
   (Widget w) =>
       w.key == DeclencheurCommandes.cle || w.key == BarreStylet.cleCommandes,
@@ -72,8 +68,6 @@ const List<(String, Size)> _ecrans = <(String, Size)>[
 const PointNormalise _depart = PointNormalise(0.40, 0.45);
 const PointNormalise _arrivee = PointNormalise(0.55, 0.52);
 
-/// TB-7b : outil arme, les Commandes s'ouvrent sur « Outils » ; la
-/// Lecture (zoom) est sous « Support ».
 Future<void> _ongletSupport(WidgetTester tester) async {
   final Finder support = find.descendant(
     of: find.byKey(CommandesPedagogiques.cleOnglets),
@@ -560,8 +554,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // §9 : « un changement d'orientation recalcule l'affichage, pas les
-    // traits stockes ». La meme salle, montee une fois, tourne.
+    // La meme salle, montee une fois, tourne.
     testWidgets('rotation : le cercle suit la page, rien de stocke ne change', (
       WidgetTester tester,
     ) async {
@@ -605,9 +598,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // UX-04 (UX_REVIEW_TB) : l'outil arme, toucher Micro ne laisse aucun
-    // trait ; la barre consomme son toucher, meme quand la page zoomee
-    // deborde vers elle. Le toucher atteint bien la commande (elle bascule).
+    // L'outil arme, toucher Micro ne laisse aucun trait ; la barre consomme son
+    // toucher, meme quand la page zoomee deborde vers elle. Le toucher atteint
+    // bien la commande (elle bascule).
     for (final (Size ecran, int clics) in <(Size, int)>[
       (const Size(390, 844), 0),
       (const Size(390, 844), 10),
@@ -773,10 +766,10 @@ void main() {
     });
   });
 
-  // Revue du tour 2 (TB-7a) : l'encre posee par la personne doit rester
-  // peinte apres le lever du doigt, et suivre la page au zoom. Mesure sur
-  // l'image : l'encre est cherchee sur l'horizontale du milieu du trait,
-  // la ou la page affichee le place.
+  // Revue du tour 2 : l'encre posee par la personne doit rester peinte apres le
+  // lever du doigt, et suivre la page au zoom. Mesure sur l'image : l'encre est
+  // cherchee sur l'horizontale du milieu du trait, la ou la page affichee le
+  // place.
   group('l encre posee reste peinte', () {
     const PointNormalise milieu = PointNormalise(
       (0.40 + 0.55) / 2,

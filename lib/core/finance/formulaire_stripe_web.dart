@@ -17,9 +17,9 @@ const Duration _delaiChargement = Duration(seconds: 20);
 
 Future<void>? _chargement;
 
-/// PAY-UX : charge Stripe.js en avance (ouverture de la recharge), sans
-/// attendre ni rien dire ; le formulaire le retrouvera deja la. Un echec se
-/// retente a l'ouverture du formulaire, qui le dit alors.
+/// Charge Stripe.js en avance (ouverture de la recharge), sans attendre ni rien
+/// dire ; le formulaire le retrouvera deja la. Un echec se retente a
+/// l'ouverture du formulaire, qui le dit alors.
 void prechargerStripe() {
   unawaited(_chargerStripe().then<void>((_) {}, onError: (Object _) {}));
 }
@@ -126,25 +126,25 @@ class FormulaireStripe extends StatefulWidget {
   final String phrase;
   final String libelleRetour;
 
-  /// PAY-UX : la ligne sous le formulaire (le paiement est traite par
-  /// Stripe ; Rewayah ne voit ni ne garde le numero de carte), deja traduite.
+  /// La ligne sous le formulaire (le paiement est traite par Stripe ; Rewayah
+  /// ne voit ni ne garde le numero de carte), deja traduite.
   final String rassurance;
 
-  /// LINK-CHOIX : le bouton de paiement par carte, la ligne entre les
-  /// boutons et la carte, l'etat pendant le paiement et le refus, traduits.
+  /// Le bouton de paiement par carte, la ligne entre les boutons et la carte,
+  /// l'etat pendant le paiement et le refus, traduits.
   final String libellePayer;
   final String libelleOuCarte;
   final String libelleEnCours;
   final String libelleRefus;
 
-  /// H1 (17/12/2026) : « Total a payer », pose devant le total que Stripe
-  /// rend pour la session (le meme, au centime, que celui de la commande), et
-  /// la phrase d'un envoi impossible (une erreur du formulaire, jamais un
-  /// refus de la carte), deja traduits.
+  /// « Total a payer », pose devant le total que Stripe rend pour la session
+  /// (le meme, au centime, que celui de la commande), et la phrase d'un envoi
+  /// impossible (une erreur du formulaire, jamais un refus de la carte), deja
+  /// traduits.
   final String libelleTotal;
   final String libelleEnvoiImpossible;
 
-  /// H1 : une erreur du formulaire (session illisible, confirmation levee par
+  /// Une erreur du formulaire (session illisible, confirmation levee par
   /// Stripe.js) est signalee au serveur, qui la journalise : sans cela, la
   /// cause d'un paiement qui n'aboutit pas reste invisible. Jamais une donnee
   /// de carte : l'etape et le message de Stripe.js seulement.
@@ -158,8 +158,8 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     with WidgetsBindingObserver {
   JSObject? _checkout;
 
-  /// H1 : les actions de la session, chargees une seule fois ; le total s'y
-  /// lit avant toute confirmation (exigence de Stripe.js : `confirm` leve une
+  /// Les actions de la session, chargees une seule fois ; le total s'y lit
+  /// avant toute confirmation (exigence de Stripe.js : `confirm` leve une
   /// erreur tant que la page n'a pas lu `total.total.amount`).
   Future<JSObject>? _actions;
   JSObject? _page;
@@ -237,8 +237,8 @@ class _FormulaireStripeState extends State<FormulaireStripe>
 
   Future<void> _ouvrir() async {
     final double debut = _maintenant();
-    // PAY-UX : le fond clair du formulaire, dans tous les themes ; le
-    // serveur a donne le meme fond au formulaire de Stripe (plus de cadre).
+    // Le fond clair du formulaire, dans tous les themes ; le serveur a donne le
+    // meme fond au formulaire de Stripe (plus de cadre).
     final ColorScheme couleurs = couleursFormulairePaiement();
     final bool droiteAGauche = Directionality.of(context) == TextDirection.rtl;
     final String langue = Localizations.localeOf(context).languageCode;
@@ -248,7 +248,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     final JSObject style = _element('style', '')
       ..['textContent'] =
           // Au telephone, une colonne : titre, phrase, formulaire, puis la
-          // ligne rassurante sous le formulaire (PAY-UX).
+          // ligne rassurante sous le formulaire.
           '.rwy-paiement-grille{display:grid;grid-template-columns:minmax(0,1fr);'
                   'max-width:640px;margin:0 auto;}'
                   '.rwy-paiement-texte{display:contents;}'
@@ -400,8 +400,8 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     }
   }
 
-  /// Le temps jusqu'au formulaire utilisable, lisible par le robot et dans
-  /// la console du navigateur (consigne du garde-cap du 06/11 : le mesurer).
+  /// Le temps jusqu'au formulaire utilisable, lisible par le robot et dans la
+  /// console du navigateur.
   void _noterPret(JSObject page, double debut) {
     if (_ferme) return;
     final int ms = (_maintenant() - debut).round();
@@ -416,9 +416,8 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     );
   }
 
-  /// LINK-CHOIX : les boutons (Link, portefeuilles), puis la carte et
-  /// « Payer ». Les deux chemins confirment la meme session ; Stripe n'en
-  /// laisse passer qu'un.
+  /// Les boutons (Link, portefeuilles), puis la carte et « Payer ». Les deux
+  /// chemins confirment la meme session ; Stripe n'en laisse passer qu'un.
   Future<void> _monterElements(
     JSObject stripe,
     JSObject zone,
@@ -472,8 +471,8 @@ class _FormulaireStripeState extends State<FormulaireStripe>
           )
           ..['type'] = 'button'.toJS
           ..['className'] = 'rwy-paiement-payer'.toJS;
-    // H1 : le total de la session, tel que Stripe le rend, juste au-dessus
-    // de « Payer » : ce que la personne paie est ecrit avant qu'elle confirme.
+    // Le total de la session, tel que Stripe le rend, juste au-dessus de «
+    // Payer » : ce que la personne paie est ecrit avant qu'elle confirme.
     final JSObject total =
         _element(
             'p',

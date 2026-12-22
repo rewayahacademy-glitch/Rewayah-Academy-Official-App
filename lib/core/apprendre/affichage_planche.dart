@@ -1,5 +1,5 @@
-/// ESPACE-APPRENDRE (lot 5) : grille ou liste, au choix de l'eleve, **garde
-/// sur l'appareil** (charte, partie 11).
+/// Grille ou liste, au choix de l'eleve, **garde sur l'appareil** (charte,
+/// partie 11).
 ///
 /// Meme stockage que les autres preferences d'affichage de l'appareil
 /// ([stockagePreferencesProvider], jamais sensible). Une lecture qui echoue ou

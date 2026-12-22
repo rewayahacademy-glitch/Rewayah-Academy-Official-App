@@ -1,6 +1,4 @@
-// TB-4 (CMD-01) : le declencheur « Commandes » et le panneau pedagogique de
-// l'enseignant (plan V2 §4.2, §6, §18.3, §20 ; decision TB-Q1 = a, deux
-// onglets « Support » et « Outils »).
+// Le declencheur « Commandes » et le panneau pedagogique de l'enseignant.
 //
 // Les parcours partent de la VRAIE coquille (`routeurProvider`), ouvrent
 // /demo/salle, tapent le lien de la situation puis le declencheur, comme une
@@ -188,11 +186,10 @@ Future<void> _feuilleSansCoupureMuette(WidgetTester tester, String cas) async {
           '$cas : $nom coupee ; le fondu finit a ${bande.bottom}, la part '
           'vue a ${vu.bottom} : fondu hors de la vue',
     );
-    // TB-RC, reunion des lots (decide par delegation le 10/10) : le fondu
-    // reste borne au huitieme d'une vue basse (L2, m29 : 80 a 100 px de
-    // feuille a 320 x2 restent lisibles) ; ce qui le rend visible est le
-    // chevron « suite en bas » pose sur lui (L2, n. 2 et m4), entier dans la
-    // part vue.
+    // TB-RC, reunion des lots : le fondu reste borne au huitieme d'une vue
+    // basse (L2, m29 : 80 a 100 px de feuille a 320 x2 restent lisibles) ; ce
+    // qui le rend visible est le chevron « suite en bas » pose sur lui (L2, n.
+    // 2 et m4), entier dans la part vue.
     final Finder chevron = find.byKey(PanneauSeance.cleSuite);
     expect(
       chevron,
@@ -242,7 +239,7 @@ void main() {
           SituationTb.ped03,
           taille: taille,
         );
-        // Ferme : un seul declencheur, aucun outil permanent (§4.2).
+        // Ferme : un seul declencheur, aucun outil permanent.
         expect(_declencheur, findsOneWidget);
         expect(_contenu, findsNothing);
         expect(
@@ -294,7 +291,7 @@ void main() {
         for (int i = 1; i < ordre.length; i++) {
           expect(ordre[i], greaterThan(ordre[i - 1]), reason: 'rang $i');
         }
-        // Page {numero} sur {total} (§20), en entier.
+        // Page {numero} sur {total}, en entier.
         expect(
           _dans(_pagination, t.salle.seance.pageSemantique(page: 1, pages: 12)),
           findsOneWidget,
@@ -315,7 +312,7 @@ void main() {
             );
           }
         }
-        // « Reduire » ferme (plan V2 §20) et rend le focus au declencheur.
+        // « Reduire » ferme et rend le focus au declencheur.
         await tester.tap(find.byKey(PanneauSeance.cleReduire));
         await _attendre(tester);
         expect(_contenu, findsNothing);
@@ -429,7 +426,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await _ouvrir(tester, RoleSeance.enseignant, SituationTb.cmd01);
-      // A la premiere page, pas de fleche precedente (NAV-FLECHES-1).
+      // A la premiere page, pas de fleche precedente.
       expect(find.byKey(const ValueKey<String>('nav-precedent')), findsNothing);
       // TB-RC (M7) : la ligne « La classe voit… » descend la pagination ;
       // comme une personne, on l'amene dans la vue.
@@ -475,8 +472,6 @@ void main() {
           reason: autre,
         );
       }
-      // TB-7b : les outils d'ecriture n'apparaissent que sous « Ecrire »
-      // (plan V2 §4.2, « sous-barre seulement apres Ecrire »).
       for (final String absent in <String>[
         'Stylo',
         'Surligner',
@@ -600,9 +595,9 @@ void main() {
       await tester.pump();
       await tester.tap(focus);
       await _attendre(tester);
-      // TB-5 (UX-14) : Focus replie les deux cotes, Commandes compris ; la
-      // sortie reste dans la barre de l'appel (« Reduire ») et dans les
-      // Commandes, que le declencheur rouvre seules (UX-15).
+      // Focus replie les deux cotes, Commandes compris ; la sortie reste dans
+      // la barre de l'appel (« Reduire ») et dans les Commandes, que le
+      // declencheur rouvre seules.
       expect(find.byType(PanneauEleves), findsNothing);
       expect(_contenu, findsNothing);
       expect(
@@ -620,7 +615,7 @@ void main() {
       await tester.pump();
       await tester.tap(focus);
       await _attendre(tester);
-      // UX-16 : la composition d'avant revient (Participants, Commandes).
+      // La composition d'avant revient (Participants, Commandes).
       expect(_dans(focus, t.salle.seance.commandes.focus), findsOneWidget);
       expect(find.byType(PanneauEleves), findsOneWidget);
     });
@@ -642,9 +637,8 @@ void main() {
             '${role.name} ${situation.name} ${taille.width.toInt()}',
             (WidgetTester tester) async {
               await _ouvrir(tester, role, situation, taille: taille);
-              // TB-10 (plan V2 §19.3 point 4) : l'eleve a ses Commandes,
-              // qui ne montrent que la lecture et le focus (sans
-              // autorisation, pas d'Ecrire) ; rien de l'enseignant.
+              // L'eleve a ses Commandes, qui ne montrent que la lecture et le
+              // focus (sans autorisation, pas d'Ecrire) ; rien de l'enseignant.
               expect(_declencheur, findsOneWidget);
               expect(_contenu, findsNothing);
               await tester.ensureVisible(_declencheur);

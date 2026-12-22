@@ -1,6 +1,4 @@
-// L16 (refonte des espaces, 04/12/2026 ; salle/SPEC.md §8) : l'etat du
-// partage du document ouvert par l'enseignant. Directeur, PDF
-// du 01/12 p. 5 : « n'oublie pas ses autres etats "partager, cacher" etc. ».
+// L'etat du partage du document ouvert par l'enseignant.
 //
 // Captures R3 de chaque etat (clair et sombre, 390, 1280 et 1440) avec
 // CAPTURE_DIR seulement.

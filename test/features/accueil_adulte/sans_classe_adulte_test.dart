@@ -1,10 +1,9 @@
-// R49 (RETOURS-TERRAIN-INSCRIPTIONS, 04/12/2026) : l'adulte admis, sans Classe
-// et sans demande, voit « Choisir un creneau » a son Accueil ; le bouton mene
-// a son parcours. Avant, l'ecran disait seulement « Aucune classe pour le
-// moment », sans chemin vers la vitrine.
-// ADULTE-FICHE (14/12/2026) : son parcours est `Routes.eleveAdulteParcours`
-// (dans `/eleve`, ouvert au role `student`) ; a l'etape « Parcours a
-// personnaliser », la carte « Personnaliser le parcours » y mene aussi.
+// L'adulte admis, sans Classe et sans demande, voit « Choisir un creneau » a
+// son Accueil ; le bouton mene a son parcours. Avant, l'ecran disait seulement
+// « Aucune classe pour le moment », sans chemin vers la vitrine. Son parcours
+// est `Routes.eleveAdulteParcours` (dans `/eleve`, ouvert au role `student`) ;
+// a l'etape « Parcours a personnaliser », la carte « Personnaliser le parcours
+// » y mene aussi.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -131,9 +130,6 @@ Future<void> _monterBloc(
 }
 
 void main() {
-  // Verification #965 : l'adulte deja place (import, placement par la
-  // direction) dont la fiche n'est pas terminee voit le bouton que la relance
-  // lui promet, au-dessus de sa Classe.
   testWidgets('adulte place, fiche non terminee : le bouton est la', (
     WidgetTester tester,
   ) async {
@@ -239,8 +235,7 @@ void main() {
     expect(find.text(t.adulte.accueil.aucuneClasse), findsOneWidget);
   });
 
-  // R3 : captures de l'ecran corrige, a 412, 1280 et 1440 (sautees sans
-  // CAPTURE_DIR, voir test/capture/LISEZ-MOI.md).
+  // Captures de l'ecran corrige, a 412, 1280 et 1440.
   group('Captures R49 accueil adulte sans classe', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final Size taille in const <Size>[

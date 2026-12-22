@@ -1,9 +1,9 @@
-// P2-07 : entree « Essayer la demonstration » et repere permanent.
+// Entree « Essayer la demonstration » et repere permanent.
 //
 // Le parcours : Bienvenue -> entree -> Accueil, Foyer, Historique, Compte du
 // tuteur fictif, repere « Demonstration » sur chaque page. En production,
-// l'entree n'existe pas. Les captures (390x844, 1440x900, clair et sombre)
-// sont sautees sans CAPTURE_DIR.
+// l'entree n'existe pas. Les captures (390x844, 1440x900, clair et sombre) sont
+// sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -69,9 +69,9 @@ void _repereVisible() {
 }
 
 void main() {
-  // ENTREE-ORDRE (05/11/2026) : l'entree de la demonstration reste sur la
-  // connexion d'un appareil qui a deja connu un compte ; elle ne suit pas
-  // l'appareil neuf sur le questionnaire (demande du directeur du 04/11).
+  // L'entree de la demonstration reste sur la connexion d'un appareil qui a
+  // deja connu un compte ; elle ne suit pas l'appareil neuf sur le
+  // questionnaire.
   setUp(() => ecrireMemoireAppareil(clefCompteConnu, '1'));
   tearDown(() => effacerMemoireAppareil(clefCompteConnu));
 

@@ -1,6 +1,6 @@
-// FI-12 : outils partages des tests de recette Finance (recette_fi_test.dart,
-// recette_fi_roles_test.dart). Chaque montage part de la VRAIE coquille :
-// le vrai routeur (`routeurProvider`, `RewayahApp`) branche sur les
+// Outils partages des tests de recette Finance (recette_fi_test.dart,
+// recette_fi_roles_test.dart). Chaque montage part de la VRAIE coquille : le
+// vrai routeur (`routeurProvider`, `RewayahApp`) branche sur les
 // demonstrations, ou la coquille de demonstration de l'eleve adulte et de
 // l'enseignant, qui posent les vraies pages.
 
@@ -257,8 +257,6 @@ Future<GoRouter> monterEleveFi(
   List<Override> surcharges = const <Override>[],
   List<Seance> seances = const <Seance>[],
   Size taille = const Size(390, 1400),
-  // L'Interface guidee ouvre, sur `/eleve`, l'Accueil du Mode Accessibilite
-  // (DASH-MA-PROD) ; `standard` garde `ELV-02` (JONCTION-LIGNES-1).
   InterfaceMode interface = InterfaceMode.enfant,
 }) async {
   // L'horloge des groupes de la demonstration, comme `hoteTcA` : une seance
@@ -354,7 +352,7 @@ Future<void> toucherFi(WidgetTester tester, Finder cible) async {
 }
 
 /// Le chemin courant du routeur : celui de la page du dessus, page empilee
-/// comprise (NAV-FAMILLE-ENSEIGNANT).
+/// comprise.
 String cheminFi(GoRouter routeur) => adresseFi(routeur).path;
 
 /// L'adresse courante du routeur, requete comprise.

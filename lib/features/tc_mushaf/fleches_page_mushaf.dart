@@ -19,8 +19,7 @@ class FlechePageMushaf extends StatelessWidget {
     super.key,
   });
 
-  /// Le cote du disque ; par defaut la cible tactile (la salle, S0.2 : plus
-  /// grand, reference 4 du directeur).
+  /// Le cote du disque ; par defaut la cible tactile.
   final double? cote;
 
   /// Ce que le lecteur d'ecran annonce.

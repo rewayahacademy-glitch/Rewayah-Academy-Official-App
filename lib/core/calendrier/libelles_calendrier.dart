@@ -1,6 +1,5 @@
-// CALENDRIER-ET-PAUSES (12/11/2026) : les libelles communs a la direction et a
-// la famille, par `commun.dates` et `calendrier` / `pause` (slang). Aucun nom
-// de mois ecrit ici.
+// Les libelles communs a la direction et a la famille, par `commun.dates` et
+// `calendrier` / `pause` (slang). Aucun nom de mois ecrit ici.
 
 import '../i18n/strings.g.dart';
 import '../offres/tranche_age.dart';
@@ -16,8 +15,6 @@ String jourEnMots(DateTime jour) =>
 String moisEnMots(DateTime jour) =>
     '${t.commun.dates.mois[jour.month - 1].toLowerCase()} ${jour.year}';
 
-/// Le mois d'un parametre de notification `AAAA-MM`, en mots ; `null` si
-/// illisible.
 String? moisDepuisCle(Object? cle) {
   if (cle is! String) return null;
   final DateTime? d = DateTime.tryParse('$cle-01');

@@ -20,9 +20,9 @@ import 'contexte_classe.dart';
 
 /// La progression partageable d'un eleve (contrat K6).
 ///
-/// Leve `CapaciteIndisponible('DB-CRS-11')` en production : aucune source
-/// famille n'existe (`progression_historique` est lisible par
-/// l'administration seule). **Jamais `lesson_reports`** (DB-TRV-02).
+/// Leve `CapaciteIndisponible` en production : aucune source famille n'existe
+/// (`progression_historique` est lisible par l'administration seule). **Jamais
+/// `lesson_reports`**.
 final FutureProviderFamily<ProgressionEleve, String> progressionEleveProvider =
     FutureProvider.family<ProgressionEleve, String>(
       (Ref ref, String eleveId) =>

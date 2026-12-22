@@ -1,11 +1,10 @@
 import '../../core/offres/port_vitrine.dart';
 import '../../core/offres/vitrine.dart';
 
-/// La vitrine de demonstration (VT-STOCK-E) : des places en stock, rangees
-/// comme le moteur du serveur les range (le triplet et l'heure choisis
-/// d'abord, puis les plus proches), deux pages, un choix qui aboutit. Prenoms
-/// inventes, aucune donnee reelle ; les nombres d'enseignants sont des valeurs
-/// de demonstration.
+/// La vitrine de demonstration : des places en stock, rangees comme le moteur
+/// du serveur les range (le triplet et l'heure choisis d'abord, puis les plus
+/// proches), deux pages, un choix qui aboutit. Prenoms inventes, aucune donnee
+/// reelle ; les nombres d'enseignants sont des valeurs de demonstration.
 class VitrineDemo implements PortVitrine {
   /// Cree la demonstration.
   VitrineDemo({
@@ -111,8 +110,8 @@ class VitrineDemo implements PortVitrine {
       curseurSuivant: curseurSuite,
       cartes: <CarteVitrine>[
         cellule('a', triplet, heure, 12),
-        // VT-DEMANDE-RANG : d'autres familles ont deja demande ce creneau ;
-        // le voeu (a) reste devant.
+        // D'autres familles ont deja demande ce creneau ; le voeu (a) reste
+        // devant.
         cellule('b', triplet, heure == 22 ? 21 : heure + 1, 9, ouvre: true),
         cellule('c', triplet, heure == 6 ? 7 : heure - 1, 8),
       ],

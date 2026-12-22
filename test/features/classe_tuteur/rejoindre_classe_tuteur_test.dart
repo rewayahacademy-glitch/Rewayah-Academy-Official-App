@@ -1,8 +1,8 @@
-// Concierge (a), tuteur (decision du pilote, 24/10/2026) : la carte de la
-// Classe et l'Accueil du tuteur montrent « Rejoindre la salle avec {prenom} »
-// des que l'horloge de la Classe (tiree des creneaux, meme sans seance) ouvre
-// la porte ; le concierge rend la seance, puis la salle s'ouvre avec le billet
-// de l'eleve. Sans seance rendue : K-59, sous le bouton.
+// Concierge (a), tuteur : la carte de la Classe et l'Accueil du tuteur montrent
+// « Rejoindre la salle avec {prenom} » des que l'horloge de la Classe (tiree
+// des creneaux, meme sans seance) ouvre la porte ; le concierge rend la seance,
+// puis la salle s'ouvre avec le billet de l'eleve. Sans seance rendue : K-59,
+// sous le bouton.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,8 +113,7 @@ void main() {
     await _monter(tester, depart: classe, ouverte: true, concierge: concierge);
     final Finder bouton = find.byKey(BoutonRejoindreClasseAvecEleve.cle);
     expect(bouton, findsOneWidget);
-    // C1-FENETRE (arbitrage du pilote, 03/12/2026) : a T-15, avant-salle
-    // seule ; le bouton dit ce qu'il fait.
+    // A T-15, avant-salle seule ; le bouton dit ce qu'il fait.
     expect(
       find.text(t.avantSalle.essayerAvec(prenom: 'Élève A1')),
       findsOneWidget,

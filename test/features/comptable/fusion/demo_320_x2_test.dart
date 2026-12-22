@@ -1,7 +1,7 @@
-// CPT-FUS : chaque ecran de la demonstration Comptable (les pages livrees
-// par les six voies, dans la vraie coquille du role ou la coquille admin du
-// delta Direction) a 320 px, texte x2, en VRAIES polices : aucune exception
-// de mise en page, aucun mot coupe ni tronque sur l'ecran entier.
+// Chaque ecran de la demonstration Comptable (les pages livrees par les six
+// voies, dans la vraie coquille du role ou la coquille admin du delta
+// Direction) a 320 px, texte x2, en VRAIES polices : aucune exception de mise
+// en page, aucun mot coupe ni tronque sur l'ecran entier.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

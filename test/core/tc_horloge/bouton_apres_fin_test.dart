@@ -1,6 +1,6 @@
-// S08 (directeur, 10/12/2026) : a fin + delai de fermeture + 1 s, aucun bouton
-// d'acces a la classe n'est actif, meme quand le statut serveur dit encore
-// « en cours » (une fermeture serveur qui tarde ne garde rien ouvert).
+// A fin + delai de fermeture + 1 s, aucun bouton d'acces a la classe n'est
+// actif, meme quand le statut serveur dit encore « en cours » (une fermeture
+// serveur qui tarde ne garde rien ouvert).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';

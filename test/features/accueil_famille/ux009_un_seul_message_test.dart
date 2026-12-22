@@ -1,8 +1,7 @@
-// UX-009 (FOYER-UX, 06/11/2026) : l'Accueil affichait « Rejoindre la salle
-// avec Yanis » (horloge de la classe, serveur) au-dessus de « Ouverture de la
-// salle non confirmée pour l'instant » (seance sans fenetre). Un seul message
-// vrai : l'horloge de la classe, quand elle ouvre la porte de la meme
-// occurrence, dit l'etat.
+// L'Accueil affichait « Rejoindre la salle avec Yanis » (horloge de la classe,
+// serveur) au-dessus de « Ouverture de la salle non confirmée pour l'instant »
+// (seance sans fenetre). Un seul message vrai : l'horloge de la classe, quand
+// elle ouvre la porte de la meme occurrence, dit l'etat.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';

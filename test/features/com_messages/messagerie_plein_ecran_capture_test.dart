@@ -1,6 +1,5 @@
-// MESSAGERIE-PLEIN-ECRAN : captures R3 (sautees sans CAPTURE_DIR).
-// Telephone 390 x 844 avec un clavier simule de 300, fr et ar ; ordinateur
-// 1440 x 900.
+// Captures R3 (sautees sans CAPTURE_DIR). Telephone 390 x 844 avec un clavier
+// simule de 300, fr et ar ; ordinateur 1440 x 900.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

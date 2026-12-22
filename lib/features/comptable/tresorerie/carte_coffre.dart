@@ -92,8 +92,8 @@ class CarteCoffre extends StatelessWidget {
                 ton: coffre.protege ? TonEtat.accent : TonEtat.neutre,
               ),
               if (part != null)
-                // Q-9 = a : la part detenue derive des montants, elle se
-                // masque avec eux (CPT-DIR-2).
+                // Q-9 = a : la part detenue derive des montants, elle se masque
+                // avec eux.
                 PourcentageSensible(
                   valeur: pourcentDepuisPourMille(part),
                   gabarit: (String v) => tr.partDetenue(part: v),

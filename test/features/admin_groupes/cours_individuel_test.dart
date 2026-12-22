@@ -1,9 +1,6 @@
-// COURS-INDIVIDUEL (directeur, 22/12/2026) : le cours individuel se cree
-// depuis la feuille des classes, son prix se lit et se change sur la page de
-// sa classe, et le prix de depart se regle dans les Regles.
-//
-// Avec CAPTURE_DIR, les memes parcours ecrivent leurs images (390 et 1440,
-// francais et arabe) pour `docs/current/captures/E2E/cours-individuel/`.
+// Le cours individuel se cree depuis la feuille des classes, son prix se lit et
+// se change sur la page de sa classe, et le prix de depart se regle dans les
+// Regles.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

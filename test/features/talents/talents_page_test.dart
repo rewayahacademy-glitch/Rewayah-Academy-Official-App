@@ -1,15 +1,15 @@
-// CAND-07 : la page « Vos autres talents » (`/attente/talents`), chaque etat et
-// chaque geste, sur le double du port :
+// La page « Vos autres talents » (`/attente/talents`), chaque etat et chaque
+// geste, sur le double du port :
 // - les etats : chargement, contenu, erreur (« Reessayer »), hors ligne,
-//   capacite indisponible, pas encore ouvert, termine, aucune candidature ;
+// capacite indisponible, pas encore ouvert, termine, aucune candidature ;
 // - le parcours : introduction, competences par famille, niveaux, disponibilite
-//   et accord, ce qui manque pour continuer (K-59), le choix qui revient quand on
-//   recule, un seul bouton plein a chaque etape ;
-// - l'enregistrement : ce qui part au serveur (version attendue, cle), le succes
-//   dit apres la reponse, le conflit, la competence desactivee, la reponse a
-//   revoir, l'issue incertaine rejouee avec la meme cle ;
+// et accord, ce qui manque pour continuer (K-59), le choix qui revient quand on
+// recule, un seul bouton plein a chaque etape ;
+// - l'enregistrement : ce qui part au serveur (version attendue, cle), le
+// succes dit apres la reponse, le conflit, la competence desactivee, la reponse
+// a revoir, l'issue incertaine rejouee avec la meme cle ;
 // - la lecture : les reponses, « Modifier », « Retirer » avec confirmation,
-//   candidature terminee (lire et retirer, plus modifier), hors ligne.
+// candidature terminee (lire et retirer, plus modifier), hors ligne.
 
 import 'dart:async';
 
@@ -213,7 +213,7 @@ void main() {
         horsLigne: true,
       );
       expect(find.textContaining('hors ligne'), findsNothing);
-      // FIN-01 : plus de bandeau ; la coupure se dit par un avis bref.
+      // Plus de bandeau ; la coupure se dit par un avis bref.
       expect(find.textContaining('Pas de réseau'), findsNothing);
     });
 
@@ -576,8 +576,8 @@ void main() {
       await monterTalents(tester, port: port);
       await _jusquALaDisponibilite(tester);
       await toucherTalents(tester, 'talents-dispo-mi_temps');
-      // SANS-BARRE-FIXE : l'action suit le contenu, dans le fil de la page
-      // (PLAN-TROIS-SALLES §2.2) ; on la fait venir dans la vue.
+      // L'action suit le contenu, dans le fil de la page ; on la fait venir
+      // dans la vue.
       await tester.ensureVisible(
         _texte(t.recrutement.talents.disponibilite.enregistrer),
       );

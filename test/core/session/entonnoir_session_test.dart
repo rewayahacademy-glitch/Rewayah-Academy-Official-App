@@ -1,6 +1,6 @@
-// INSCRIPTION-MESURE : « connexion reussie » est notee quand une personne sans
-// session en ouvre une (ou arrive sans profil apres le rechargement du lien du
-// courriel), jamais quand un compte etabli rouvre l'application.
+// « connexion reussie » est notee quand une personne sans session en ouvre une
+// (ou arrive sans profil apres le rechargement du lien du courriel), jamais
+// quand un compte etabli rouvre l'application.
 
 import 'dart:async';
 

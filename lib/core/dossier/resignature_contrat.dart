@@ -6,10 +6,10 @@ import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import 'versions_contrat.dart';
 
-/// Q-2 = a (decision du directeur du 05/10/2026) : quand la politique de
-/// controle est publiee ([VersionsContrat.politiqueControlePubliee]), un
-/// enseignant qui a signe le contrat [VersionsContrat.courante] (2026-09)
-/// signe la nouvelle version [VersionsContrat.textesJuridiques] (2026-10-jur).
+/// Q-2 = a : quand la politique de controle est publiee
+/// ([VersionsContrat.politiqueControlePubliee]), un enseignant qui a signe le
+/// contrat [VersionsContrat.courante] (2026-09) signe la nouvelle version
+/// [VersionsContrat.textesJuridiques] (2026-10-jur).
 ///
 /// Vrai seulement si la politique est publiee, qu'une acceptation du contrat
 /// enseignant en version [VersionsContrat.courante] existe, et qu'aucune
@@ -19,8 +19,7 @@ import 'versions_contrat.dart';
 /// `etat_dossier()` ne filtre pas la version du contrat (voir l'en-tete de
 /// [VersionsContrat]) : la lecture se fait ici, sur les acceptations de la
 /// personne connectee (`contract_acceptances`, lecture de soi). Ce n'est pas
-/// une barriere de securite : le serveur n'exige pas encore la version
-/// (DB-ADM-03, BR-1).
+/// une barriere de securite : le serveur n'exige pas encore la version.
 bool contratEnseignantARessigner(
   List<Acceptation> lues, {
   required bool politiquePubliee,

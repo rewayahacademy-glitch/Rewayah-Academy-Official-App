@@ -1,9 +1,7 @@
-// Captures de recette AD-6 (revue ADM-02B), sur la VRAIE coque admin et le
-// vrai routeur, en demonstration (`?demo=admin`). Modele : `ad5_dossiers_capture_test.dart`.
+// Modele : `ad5_dossiers_capture_test.dart`.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Donnees :
-// fixtures synthetiques de la demonstration uniquement (RepereDemonstration
-// visible sur chaque capture).
+// Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques de la demonstration
+// uniquement (RepereDemonstration visible sur chaque capture).
 
 import 'dart:async';
 
@@ -136,10 +134,9 @@ const List<String> _points = <String>[
   "La pièce n'est pas expirée",
 ];
 
-/// HL-A-5 : « Valider le dossier » n'est rendu qu'une fois les trois
-/// verifications cochees (sa place porte sinon le lien « Terminez les
-/// verifications requises. »). On le constate, on coche par des tap reels,
-/// puis le bouton existe.
+/// « Valider le dossier » n'est rendu qu'une fois les trois verifications
+/// cochees (sa place porte sinon le lien « Terminez les verifications requises.
+/// »). On le constate, on coche par des tap reels, puis le bouton existe.
 Future<void> _cocherPourValider(WidgetTester tester) async {
   expect(find.text('Valider le dossier'), findsNothing);
   expect(find.text('Terminez les vérifications requises.'), findsOneWidget);

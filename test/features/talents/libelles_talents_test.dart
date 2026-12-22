@@ -1,16 +1,16 @@
-// CAND-07 : les textes de « Vos autres talents », en francais et en arabe. Ce que
-// le test prouve :
-// - chacune des 25 competences du catalogue a son libelle, sa description et son
-//   exemple (sauf « Autre domaine », qui n'a pas d'exemple), dans les deux
-//   langues : le parcours est en francais ET en arabe (decision du 21/10) ;
-// - chaque cle francaise de `recrutement.talents` et des lignes de la direction a
-//   sa cle arabe (slang retombe en silence sur le francais : seul ce test le
-//   montre) ;
-// - aucun mot interdit (`mots-rewayah`) : ni « groupe », ni « admin », ni
-//   « gratuit », ni « garanti », ni tiret long, ni emoji, ni montant, ni
-//   pourcentage : « chaque mission aura ses conditions » ;
+// Les textes de « Vos autres talents », en francais et en arabe. Ce que le test
+// prouve :
+// - chacune des 25 competences du catalogue a son libelle, sa description et
+// son exemple (sauf « Autre domaine », qui n'a pas d'exemple), dans les deux
+// langues : le parcours est en francais ET en arabe ;
+// - chaque cle francaise de `recrutement.talents` et des lignes de la direction
+// a sa cle arabe (slang retombe en silence sur le francais : seul ce test le
+// montre) ;
+// - aucun mot interdit (`mots-rewayah`) : ni « groupe », ni « admin », ni «
+// gratuit », ni « garanti », ni tiret long, ni emoji, ni montant, ni
+// pourcentage : « chaque mission aura ses conditions » ;
 // - aucun code ne s'affiche : une famille, un niveau, une disponibilite se
-//   disent par leur libelle.
+// disent par leur libelle.
 
 import 'dart:convert';
 import 'dart:io';

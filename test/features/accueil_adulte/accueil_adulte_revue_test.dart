@@ -1,13 +1,10 @@
-// DASH-EA-PROD-b : les defauts de la revue DASH-EA-PROD-R et de sa
-// contre-revue, chacun avec un test qui echoue sur l'ancien code.
-//
-// 1. (majeur, contre-revue) le routeur se reveille quand la capacite
-//    « accueil adulte » est servie APRES la premiere navigation : le vrai
-//    parcours de connexion, ou l'eleve arrive sur /eleve avant la lecture ;
-// 2. (mineur 1) une relecture en echec rend la capacite fausse, meme apres
-//    une premiere lecture reussie ;
-// 3. (mineur, contre-revue) les deux « Voir tout » voisins (dernieres
-//    seances, ressources) sont places de la meme facon sur mobile ;
+// 1. (majeur, contre-revue) le routeur se reveille quand la capacite « accueil
+// adulte » est servie APRES la premiere navigation : le vrai parcours de
+// connexion, ou l'eleve arrive sur /eleve avant la lecture ;
+// 2. (mineur 1) une relecture en echec rend la capacite fausse, meme apres une
+// premiere lecture reussie ;
+// 3. (mineur, contre-revue) les deux « Voir tout » voisins (dernieres seances,
+// ressources) sont places de la meme facon sur mobile ;
 // 4. (mineur 2) les hauteurs du squelette sont composees de jetons.
 
 import 'dart:async';
@@ -46,8 +43,8 @@ void main() {
       ],
       depart: Routes.eleve,
     );
-    // EA-ROLE-1 : la capacite « eleve autonome » est servie avec la session,
-    // `/eleve` mene d'emblee a l'accueil adulte, qui attend sa lecture.
+    // La capacite « eleve autonome » est servie avec la session, `/eleve` mene
+    // d'emblee a l'accueil adulte, qui attend sa lecture.
     expect(lieu(routeur), Routes.eleveAdulte);
     expect(find.byType(AccueilElevePage), findsNothing);
 
@@ -112,8 +109,8 @@ void main() {
     );
     final Finder titreSeances = find.text(t.adulte.accueil.dernieresSeances);
     final Finder titreRessources = find.text(t.adulte.accueil.ressources);
-    // Les deux liens portent le meme libelle ; celui des dernieres seances
-    // est au-dessus (ordre de §3.7).
+    // Les deux liens portent le meme libelle ; celui des dernieres seances est
+    // au-dessus.
     final Finder liens = find.widgetWithText(
       ActionPrincipale,
       LibellesGroupe.bibliothequeVoirTout,

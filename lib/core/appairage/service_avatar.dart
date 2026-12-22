@@ -63,11 +63,11 @@ abstract interface class SelecteurPhoto {
 
 /// Le selecteur reel, par la boite de dialogue du systeme.
 ///
-/// COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : la photo choisie passe par
-/// la regle unique des formats (`preparerFichier`, `SorteFichier.photo`) :
-/// une photo HEIC est convertie en JPEG sur l'appareil, tout autre format que
-/// JPEG, PNG ou WebP est refuse tout de suite ([FichierRefuse]). Vaut pour
-/// toutes les photos de personne : profil, eleve, enseignant, candidature.
+/// La photo choisie passe par la regle unique des formats (`preparerFichier`,
+/// `SorteFichier.photo`) : une photo HEIC est convertie en JPEG sur l'appareil,
+/// tout autre format que JPEG, PNG ou WebP est refuse tout de suite
+/// ([FichierRefuse]). Vaut pour toutes les photos de personne : profil, eleve,
+/// enseignant, candidature.
 class SelecteurPhotoNatif implements SelecteurPhoto {
   /// Cree le selecteur.
   const SelecteurPhotoNatif({this.convertir = convertirHeicNatif});
@@ -109,7 +109,7 @@ Future<PhotoEnfant> preparerPhoto(
   return PhotoEnfant(octets: pret.octets, nomFichier: pret.nomFichier('photo'));
 }
 
-/// La photo de profil d'un enfant, cote tuteur (ADR-012).
+/// La photo de profil d'un enfant, cote tuteur.
 ///
 /// Le seau `avatars` et ses quatre policies existent depuis la migration 0004 :
 /// le tuteur ecrit dans le dossier de son enfant, le foyer et l'enfant lisent,
@@ -129,8 +129,7 @@ abstract interface class ServiceAvatar {
   /// Une URL signee de courte duree pour afficher une photo.
   ///
   /// Jamais une URL publique stable : c'est le visage d'un enfant, et une
-  /// adresse permanente circulerait aussi longtemps que quelqu'un la garde
-  /// (ADR-012).
+  /// adresse permanente circulerait aussi longtemps que quelqu'un la garde.
   Future<String> urlSignee(String cleAvatar);
 
   /// Taille maximale acceptee pour une photo de profil.

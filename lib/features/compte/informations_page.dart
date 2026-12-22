@@ -71,11 +71,11 @@ class InformationsComptePage extends ConsumerStatefulWidget {
   /// Cree la page.
   const InformationsComptePage({super.key, this.onRetour});
 
-  /// Le retour de l'en-tete ; par defaut, le Compte du tuteur. « Mon
-  /// espace » de l'eleve adulte (EA-4) y passe son propre retour.
+  /// Le retour de l'en-tete ; par defaut, le Compte du tuteur. « Mon espace »
+  /// de l'eleve adulte y passe son propre retour.
   final VoidCallback? onRetour;
 
-  /// « Modifier mes informations » (EDIT-INFOS-PERSO).
+  /// « Modifier mes informations ».
   static const Key modifierKey = Key('informations.modifier');
 
   /// Le champ du prenom, dans la feuille.
@@ -96,31 +96,31 @@ class InformationsComptePage extends ConsumerStatefulWidget {
   /// La phrase hors ligne, a la place de « Modifier ».
   static const Key horsLigneKey = Key('informations.horsLigne');
 
-  /// La ligne du pays du fuseau (DRAPEAUX-ENSEIGNANTS).
+  /// La ligne du pays du fuseau.
   static const Key paysKey = Key('informations.pays');
 
-  /// H12 : « Changer d'adresse de connexion ».
+  /// « Changer d'adresse de connexion ».
   static const Key changerCourrielKey = Key('informations.changerCourriel');
 
-  /// H12-BIS : la ligne de la ville choisie.
+  /// La ligne de la ville choisie.
   static const Key villeKey = Key('informations.ville');
 
-  /// H12-BIS : « Changer de ville », qui ouvre `/ville`.
+  /// « Changer de ville », qui ouvre `/ville`.
   static const Key changerVilleKey = Key('informations.changerVille');
 
-  /// H12 : « Renvoyer le lien », quand une demande attend sa confirmation.
+  /// « Renvoyer le lien », quand une demande attend sa confirmation.
   static const Key renvoyerKey = Key('informations.renvoyer');
 
-  /// H12 : la phrase de la demande en attente, sous l'adresse.
+  /// La phrase de la demande en attente, sous l'adresse.
   static const Key attenteKey = Key('informations.attente');
 
-  /// H12 : le champ de la nouvelle adresse, dans la feuille.
+  /// Le champ de la nouvelle adresse, dans la feuille.
   static const Key champCourrielKey = FeuilleCourriel.champKey;
 
-  /// H12 : « Envoyer le lien de confirmation », dans la feuille.
+  /// « Envoyer le lien de confirmation », dans la feuille.
   static const Key envoyerLienKey = FeuilleCourriel.envoyerKey;
 
-  /// H12 : la phrase du refus, dans la feuille.
+  /// La phrase du refus, dans la feuille.
   static const Key refusCourrielKey = FeuilleCourriel.refusKey;
 
   @override
@@ -133,8 +133,7 @@ typedef NomsAffiches = ({String prenom, String nom});
 
 class _InformationsComptePageState
     extends ConsumerState<InformationsComptePage> {
-  /// Les noms affiches d'avance (DECISION-FLUIDITE §1), ou `null` : ceux que
-  /// le serveur a rendus.
+  /// Les noms affiches d'avance, ou `null` : ceux que le serveur a rendus.
   NomsAffiches? _affiche;
 
   /// Les derniers noms envoyes, pour « Reessayer ».
@@ -142,8 +141,8 @@ class _InformationsComptePageState
   ActionAnticipee? _action;
   bool _echec = false;
 
-  /// H12 : la demande d'adresse acceptee par le service, tant que la lecture
-  /// de l'identite ne la rend pas encore.
+  /// La demande d'adresse acceptee par le service, tant que la lecture de
+  /// l'identite ne la rend pas encore.
   DemandeCourriel? _demande;
 
   @override
@@ -211,9 +210,9 @@ class _InformationsComptePageState
         ),
       );
 
-  /// H12 : la feuille de la nouvelle adresse ; [preremplie], l'adresse deja
-  /// en attente (« Renvoyer le lien »). La demande acceptee s'ecrit sous
-  /// l'adresse ; l'identite est relue (`new_email` de la session).
+  /// La feuille de la nouvelle adresse ; [preremplie], l'adresse deja en
+  /// attente (« Renvoyer le lien »). La demande acceptee s'ecrit sous l'adresse
+  /// ; l'identite est relue (`new_email` de la session).
   Future<void> _ouvrirFeuilleCourriel({
     required String? actuelle,
     String? preremplie,
@@ -235,13 +234,13 @@ class _InformationsComptePageState
     final VoidCallback? onRetour = widget.onRetour;
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    // EDIT-INFOS-PERSO : « Modifier » se lit sur la capacite servie, jamais
-    // sur le role ; absente tant qu'elle n'est pas lue.
+    // « Modifier » se lit sur la capacite servie, jamais sur le role ; absente
+    // tant qu'elle n'est pas lue.
     final bool peutModifier =
         ref.watch(peutModifierMonIdentiteProvider).value ?? false;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // H12 : le changement d'adresse n'est propose que si son adaptateur est
-    // branche (jamais dans une demonstration ni un test qui ne le fournit pas).
+    // Le changement d'adresse n'est propose que si son adaptateur est branche
+    // (jamais dans une demonstration ni un test qui ne le fournit pas).
     final bool securiteBranchee =
         ref.watch(portSecuriteCompteProvider) is! SecuriteCompteIndisponible;
     final AsyncValue<MonHorloge?> horloge = ref.watch(monHorlogeProvider);
@@ -259,8 +258,8 @@ class _InformationsComptePageState
     // Le pays du fuseau du profil, sans appel de plus : la meme lecture.
     final String? fuseauProfil = horloge.value?.moi?.fuseau;
     final bool paysConnu = paysDuFuseau(fuseauProfil) != null;
-    // H12-BIS : la ville, seulement pour qui en a une a donner ; sa lecture
-    // ne part pas pour les autres comptes.
+    // La ville, seulement pour qui en a une a donner ; sa lecture ne part pas
+    // pour les autres comptes.
     final bool aUneVille = ref.watch(etatLieuProvider).value != null;
     final AsyncValue<LieuChoisi?>? lieu = aUneVille
         ? ref.watch(monLieuProvider)
@@ -278,9 +277,9 @@ class _InformationsComptePageState
           construire: (IdentiteTitulaire identite) {
             final NomsAffiches noms =
                 _affiche ?? (prenom: identite.prenom, nom: identite.nom);
-            // H12 : un compte adulte qui entre par lien recu par courriel
-            // change son adresse lui-meme ; Google et une methode inconnue
-            // gardent la phrase « avec l'academie ».
+            // Un compte adulte qui entre par lien recu par courriel change son
+            // adresse lui-meme ; Google et une methode inconnue gardent la
+            // phrase « avec l'academie ».
             final bool courrielModifiable =
                 peutModifier &&
                 securiteBranchee &&
@@ -360,9 +359,9 @@ class _InformationsComptePageState
                       ),
                   ],
                 ),
-                // H12 : la demande en attente, sur l'objet (sous l'adresse),
-                // en une phrase vraie quelle que soit la regle du projet
-                // (double confirmation ou non) ; hors ligne, elle reste lue.
+                // La demande en attente, sur l'objet (sous l'adresse), en une
+                // phrase vraie quelle que soit la regle du projet (double
+                // confirmation ou non) ; hors ligne, elle reste lue.
                 if (enAttente != null) ...<Widget>[
                   Ecart.vMd,
                   Text(
@@ -399,10 +398,9 @@ class _InformationsComptePageState
                       ),
                     ),
                 ],
-                // H12-BIS : la seule entree volontaire vers la ville (et donc
-                // le fuseau) ; la page de la ville revient ici. Hors ligne,
-                // elle n'est pas rendue (la liste des villes vient du
-                // serveur), jamais grisee.
+                // La seule entree volontaire vers la ville (et donc le fuseau)
+                // ; la page de la ville revient ici. Hors ligne, elle n'est pas
+                // rendue (la liste des villes vient du serveur), jamais grisee.
                 if (lieu != null && !horsLigne) ...<Widget>[
                   Ecart.vSm,
                   LienFleche(
@@ -449,8 +447,8 @@ class _InformationsComptePageState
                       ),
                   ],
                 ],
-                // H12 : « se change avec l'academie » n'est plus dit a qui
-                // change son adresse lui-meme.
+                // « se change avec l'academie » n'est plus dit a qui change son
+                // adresse lui-meme.
                 if (!courrielModifiable) ...<Widget>[
                   Ecart.vLg,
                   Text(
@@ -483,11 +481,11 @@ class _InformationsComptePageState
       valeur.trim().isEmpty ? t.compte.nonDisponible : valeur.trim();
 }
 
-/// H12 : la phrase de la demande d'adresse en attente, vraie que le projet
-/// exige la double confirmation ou non : le lien part a [nouvelle] (et peut
-/// partir aussi a [actuelle]) ; jusqu'a la confirmation, [actuelle] reste
-/// l'adresse du compte. Chaque adresse est isolee dans son sens de lecture
-/// (une adresse latine dans une phrase arabe). Pure.
+/// La phrase de la demande d'adresse en attente, vraie que le projet exige la
+/// double confirmation ou non : le lien part a [nouvelle] (et peut partir aussi
+/// a [actuelle]) ; jusqu'a la confirmation, [actuelle] reste l'adresse du
+/// compte. Chaque adresse est isolee dans son sens de lecture (une adresse
+/// latine dans une phrase arabe). Pure.
 String phraseAttenteCourriel({
   required String nouvelle,
   required String? actuelle,
@@ -559,8 +557,7 @@ class _FeuilleNomsState extends State<FeuilleNoms> {
       prenom: _prenom.text.trim(),
       nom: _nom.text.trim(),
     );
-    // Rien n'a change : la feuille se ferme, rien ne part (garde-cap,
-    // 12/11/2026).
+    // Rien n'a change : la feuille se ferme, rien ne part.
     if (noms.prenom == widget.actuels.prenom.trim() &&
         noms.nom == widget.actuels.nom.trim()) {
       Navigator.of(context).pop();

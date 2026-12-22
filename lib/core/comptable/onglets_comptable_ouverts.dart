@@ -1,7 +1,7 @@
-// PORTS-COMPTABLE (pilote, 11/11/2026) : les onglets du comptable montres,
-// sans ceux dont le serveur manque (Encaissements, Rapprochement,
-// Contractuels, Beneficiaires). `navigation_comptable.dart` reste tel quel (gele apres
-// CPT-F) : ses listes et ses index sont filtres ici, par adresse.
+// Les onglets du comptable montres, sans ceux dont le serveur manque
+// (Encaissements, Rapprochement, Contractuels, Beneficiaires).
+// `navigation_comptable.dart` reste tel quel : ses listes et ses index sont
+// filtres ici, par adresse.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

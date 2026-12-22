@@ -1,11 +1,8 @@
-// PAGESHELL-200-1d (reserve 3 de la revue PAGESHELL-200-1c-R2) : la mutation
-// `minimumEtire: AppTouchTarget.standard` survivait dans la salle du
-// telephone. Le minimum de la zone etiree n'y est pas redondant : avec
-// « Agrandir », le support est seul dans la zone, sans le defileur qui en
-// garantit la hauteur. Un support reel (le Coran, un PDF) ne sait pas se
-// mesurer seul : c'est `minimumEtire` qui le garde a sa hauteur lisible
-// quand le bandeau et la barre agrandis ne lui laissent presque rien, et la
-// page defile pour le reste.
+// Le minimum de la zone etiree n'y est pas redondant : avec « Agrandir », le
+// support est seul dans la zone, sans le defileur qui en garantit la hauteur.
+// Un support reel (le Coran, un PDF) ne sait pas se mesurer seul : c'est
+// `minimumEtire` qui le garde a sa hauteur lisible quand le bandeau et la barre
+// agrandis ne lui laissent presque rien, et la page defile pour le reste.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

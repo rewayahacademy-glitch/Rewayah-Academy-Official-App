@@ -68,12 +68,10 @@ void main() {
       findsOneWidget,
     );
 
-    // Les trois actions du doc 04 §20.4, mot pour mot.
     expect(find.text('Continuer'), findsOneWidget);
     expect(find.text('Renforcer'), findsOneWidget);
     expect(find.text('Suspendre le nouveau'), findsOneWidget);
 
-    // Performance et faiblesses (EN-7c) : l'echelle du directeur est la.
     expect(_cle('cahier-emplacement-performance'), findsOneWidget);
     expect(_cle('cahier-emplacement-faiblesses'), findsOneWidget);
     expect(find.text(t.enseignant.cahier.performance), findsOneWidget);

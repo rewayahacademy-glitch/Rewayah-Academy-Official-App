@@ -1,6 +1,4 @@
-// Les formes de donnees de la direction pour la file des candidatures
-// (`ADM-20`, `PortCandidaturesDirection`,
-// `docs/current/CANDIDATURES/CONTRAT_PORTS_CANDIDATURES.md`, section 1).
+// Les formes de donnees de la direction pour la file des candidatures.
 //
 // Miroir Dart de ce que le serveur rend, jamais un calcul : les compteurs
 // d'etapes et d'alertes, le total du filtre, la page et l'etat de chaque ligne
@@ -10,9 +8,9 @@
 // ne les recalcule pas.
 //
 // **Aucune donnee personnelle de contact.** Une ligne ne porte ni courriel, ni
-// telephone, ni genre, ni piece, ni motif interne, ni reponse libre
-// (`CONS` 8.3) : le serveur ne les rend pas, et ce fichier n'a aucun champ pour
-// les recevoir. Du contact, seules deux marques voyagent.
+// telephone, ni genre, ni piece, ni motif interne, ni reponse libre (`CONS`
+// 8.3) : le serveur ne les rend pas, et ce fichier n'a aucun champ pour les
+// recevoir. Du contact, seules deux marques voyagent.
 library;
 
 import 'dart:math' as math;
@@ -102,15 +100,14 @@ class CapacitesCandidatures {
   /// `paiement.referentiel.ecrire`.
   final bool peutEcrireReferentiel;
 
-  /// V1-a : la direction active pose la coche « fondateur ».
+  /// La direction active pose la coche « fondateur ».
   final bool peutPoserFondateur;
 
-  /// V1-a : le lecteur choisit les participants d'un entretien (suit
-  /// `peutDecider`).
+  /// Le lecteur choisit les participants d'un entretien (suit `peutDecider`).
   final bool peutChoisirParticipants;
 
-  /// V1-a : le minimum de fondateurs exige pour planifier un entretien, ou
-  /// `null` quand la regle est desactivee (ou que le lecteur ne decide pas).
+  /// Le minimum de fondateurs exige pour planifier un entretien, ou `null`
+  /// quand la regle est desactivee (ou que le lecteur ne decide pas).
   final int? fondateursExiges;
 
   /// Une capacite par geste, vraie pour ceux que le serveur sait faire. Les
@@ -200,8 +197,8 @@ enum TriCandidatures {
   /// Le nom, par ordre alphabetique.
   nom('nom'),
 
-  /// PE-LISTE-CANDIDATURES (20/11/2026) : la derniere activite la plus
-  /// ancienne d'abord (celle qui attend depuis le plus longtemps).
+  /// La derniere activite la plus ancienne d'abord (celle qui attend depuis le
+  /// plus longtemps).
   ancienne('ancienne');
 
   const TriCandidatures(this.valeurSql);
@@ -269,13 +266,13 @@ class FiltreCandidatures {
   /// Le pays de residence declare (code ISO a deux lettres majuscules).
   final String? paysResidence;
 
-  /// SALLE2-GENRE (directeur, 14/11/2026) : `male` ou `female`, ou nul (tous).
+  /// SALLE2-GENRE : `male` ou `female`, ou nul (tous).
   final String? genre;
 
-  /// Autres competences (CAND-07) : un **code du catalogue** ou une **famille**
-  /// (tous les codes de cette famille, desactives compris). Chaque cle de
-  /// competence exige qu'une reponse existe : la liste ne rend alors que les
-  /// personnes qui ont repondu a « Vos autres talents ».
+  /// Autres competences : un **code du catalogue** ou une **famille** (tous les
+  /// codes de cette famille, desactives compris). Chaque cle de competence
+  /// exige qu'une reponse existe : la liste ne rend alors que les personnes qui
+  /// ont repondu a « Vos autres talents ».
   final String? competenceDomaine;
 
   /// Autres competences : ce niveau ou plus. Sans domaine, « au moins un domaine a
@@ -324,26 +321,25 @@ class FiltreCandidatures {
   /// BE-S1 : au moins ce nombre de jours disponibles (de 1 a 7), dans la fenetre.
   final int? joursMin;
 
-  /// MAJEUR (16/11/2026) : l'attestation « 18 ans ou plus » : `attestee`,
-  /// `non_attestee` (pas encore de declaration) ou `moins_18`.
+  /// MAJEUR : l'attestation « 18 ans ou plus » : `attestee`, `non_attestee`
+  /// (pas encore de declaration) ou `moins_18`.
   final String? majorite;
 
-  /// NOUVEAU-LISTE (16/11/2026) : vrai, seulement les candidatures « nouvelles »
-  /// (recues depuis moins de 7 jours, dossier jamais ouvert par l'equipe) ;
-  /// faux, les autres. Calcule au serveur.
+  /// Vrai, seulement les candidatures « nouvelles » (recues depuis moins de 7
+  /// jours, dossier jamais ouvert par l'equipe) ; faux, les autres. Calcule au
+  /// serveur.
   final bool? nouveau;
 
-  /// PE-LISTE-CANDIDATURES : vrai, le candidat n'a plus rien a fournir ;
-  /// faux, il lui manque au moins une chose. Calcule au serveur.
+  /// Vrai, le candidat n'a plus rien a fournir ; faux, il lui manque au moins
+  /// une chose. Calcule au serveur.
   final bool? dossierComplet;
 
-  /// PE-LISTE-CANDIDATURES : la pile courante ou Praxis a range le dossier
-  /// (valeur du serveur : `pret_a_decider`, `incomplet`, `a_regarder`,
-  /// `sans_nouvelles`).
+  /// La pile courante ou Praxis a range le dossier (valeur du serveur :
+  /// `pret_a_decider`, `incomplet`, `a_regarder`, `sans_nouvelles`).
   final String? pilePraxis;
 
-  /// PE-LISTE-CANDIDATURES : l'etiquette de l'impression courante de Praxis
-  /// (valeur du serveur : `pepite`, `solide`, `a_creuser`, `reserve`).
+  /// L'etiquette de l'impression courante de Praxis (valeur du serveur :
+  /// `pepite`, `solide`, `a_creuser`, `reserve`).
   final String? etiquettePraxis;
 
   /// Le texte cherche, sans les blancs de bord.
@@ -571,9 +567,9 @@ class FiltreCandidatures {
   ]);
 }
 
-/// « Selectionner les N resultats » (PE-LISTE-CANDIDATURES) : ce que le serveur
-/// rend pour le filtre en cours (`selection_resultats_file`). [total] est le
-/// nombre exact ; [ids] suit l'ordre de la liste et s'arrete a [plafond].
+/// « Selectionner les N resultats » : ce que le serveur rend pour le filtre en
+/// cours (`selection_resultats_file`). [total] est le nombre exact ; [ids] suit
+/// l'ordre de la liste et s'arrete a [plafond].
 @immutable
 class SelectionCandidatures {
   /// Cree la selection.
@@ -734,15 +730,14 @@ class LigneCandidature {
   /// L'identifiant de la candidature.
   final String id;
 
-  /// PE-B3 : le nom en lettres latines (cle `nomLatin` de
-  /// `private.cand_ligne_json`, CAND-NOM-LATIN) : celui que la personne a
-  /// confirme, ou son nom d'origine quand il est deja latin ; `null` quand il
-  /// reste a confirmer ou qu'un serveur d'avant ne le rend pas.
+  /// PE-B3 : le nom en lettres latines : celui que la personne a confirme, ou
+  /// son nom d'origine quand il est deja latin ; `null` quand il reste a
+  /// confirmer ou qu'un serveur d'avant ne le rend pas.
   final String? nomLatin;
 
-  /// NOUVEAU-LISTE : vrai quand la candidature est arrivee depuis moins de 7
-  /// jours et que personne de l'equipe n'a ouvert son dossier (regle du
-  /// serveur, cle `nouveau`). Un serveur d'avant ce lot ne la rend pas : faux.
+  /// Vrai quand la candidature est arrivee depuis moins de 7 jours et que
+  /// personne de l'equipe n'a ouvert son dossier (regle du serveur, cle
+  /// `nouveau`). Un serveur d'avant ce lot ne la rend pas : faux.
   final bool nouveau;
 
   /// Un complement demande est en cours (cle `complementEnCours`, la regle du
@@ -752,8 +747,7 @@ class LigneCandidature {
   final bool complementEnCours;
 
   /// Les gestes de la direction que le serveur permet sur cette ligne pour la
-  /// session (cle `gestes`, GESTES-DU-SERVEUR : la regle du moteur et le droit de
-  /// mission), par leurs noms du serveur. **Absente : vide, et aucun geste n'est
+  /// session, par leurs noms du serveur. **Absente : vide, et aucun geste n'est
   /// rendu** (K-56) : l'ecran ne recalcule plus les regles. Voir
   /// [GesteCandidature.nomServeur].
   final List<String> gestes;
@@ -805,8 +799,8 @@ class LigneCandidature {
   /// Le versement.
   final EtatVersement paiement;
 
-  /// Le pays de residence declare (code ISO), ou `null`.
-  /// SALLE2-GENRE (14/11/2026) : `male`, `female`, ou nul (serveur d'avant).
+  /// Le pays de residence declare (code ISO), ou `null`. SALLE2-GENRE : `male`,
+  /// `female`, ou nul (serveur d'avant).
   final String? genre;
 
   final String? paysResidence;
@@ -960,8 +954,8 @@ class PageCandidatures {
   /// Les compteurs des quatre alertes.
   final CompteursAlertes compteursAlertes;
 
-  /// NOUVEAU-LISTE : les candidatures en cours « nouvelles » de la portee du
-  /// lecteur, sans les autres filtres (cle `compteurNouveaux`, premier niveau).
+  /// Les candidatures en cours « nouvelles » de la portee du lecteur, sans les
+  /// autres filtres (cle `compteurNouveaux`, premier niveau).
   final int compteurNouveaux;
 
   /// Le nombre de pages du filtre, une au moins.

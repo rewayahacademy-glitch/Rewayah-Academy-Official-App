@@ -74,10 +74,9 @@ String? phraseWhatsapp(FicheWhatsapp f) {
   return f.demandeAujourdhui ? '$phrase ${r.redemanderDemain}' : phrase;
 }
 
-/// NUMERO-LONGUEUR-PAYS (directeur, 15/12/2026) : la phrase d'un numero
-/// enregistre dont la longueur ne correspond pas a son pays (« +221 » suivi
-/// de 10 chiffres : le Senegal en a 9) ; `null` quand il est conforme
-/// ou que son indicatif n'est pas dans la table.
+/// La phrase d'un numero enregistre dont la longueur ne correspond pas a son
+/// pays (« +221 » suivi de 10 chiffres : le Senegal en a 9) ; `null` quand il
+/// est conforme ou que son indicatif n'est pas dans la table.
 String? phraseLongueurWhatsapp(String numero) {
   final refus = longueurEnregistreeRefusee(numero);
   if (refus == null) return null;
@@ -105,9 +104,8 @@ class LigneWhatsappDirection extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// WHATSAPP-MODELES (15/12/2026) : l'eleve dont parle la ligne, quand
-  /// l'ecran le connait (dossier, fiche) ; avec lui, « Ecrire avec un
-  /// modele » et la phrase du dernier contact note.
+  /// L'eleve dont parle la ligne, quand l'ecran le connait (dossier, fiche) ;
+  /// avec lui, « Ecrire avec un modele » et la phrase du dernier contact note.
   final String? eleveId;
 
   /// « Ecrire avec un modele » (tests).
@@ -224,8 +222,8 @@ class _EtatLigne extends ConsumerState<LigneWhatsappDirection> {
       onConfirmer: (String motif, String cle) async {
         final String? n = numero;
         if (n == null) {
-          // NUMERO-LONGUEUR-PAYS : la phrase du champ (longueur hors du
-          // pays, chiffres comptes) quand il en a une.
+          // La phrase du champ (longueur hors du pays, chiffres comptes) quand
+          // il en a une.
           final String? p = refus;
           if (p != null) throw RefusLocal(p);
           throw const GesteRefuse('numero_illisible');
@@ -461,10 +459,10 @@ String phraseContactWhatsapp(ContactWhatsapp c) {
         );
 }
 
-/// La feuille « Ecrire sur WhatsApp » : les modeles remplis par le serveur,
-/// la langue du message, « Ouvrir dans WhatsApp », puis « Le message est-il
-/// parti ? » avec « Oui, noter le contact » et « Non ». Ouvrir n'ecrit rien ;
-/// seul « Oui, noter le contact » ecrit (WHATSAPP-LIENS, Q1 du 15/12/2026).
+/// La feuille « Ecrire sur WhatsApp » : les modeles remplis par le serveur, la
+/// langue du message, « Ouvrir dans WhatsApp », puis « Le message est-il parti
+/// ? » avec « Oui, noter le contact » et « Non ». Ouvrir n'ecrit rien ; seul «
+/// Oui, noter le contact » ecrit.
 class FeuilleModelesWhatsapp extends ConsumerStatefulWidget {
   /// Cree la feuille.
   const FeuilleModelesWhatsapp({
@@ -716,9 +714,6 @@ class _EtatFeuille extends ConsumerState<FeuilleModelesWhatsapp> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// WHATSAPP-LISTES : l'entree « Ecrire sur WhatsApp » d'un menu de ligne
-// ---------------------------------------------------------------------------
 
 /// Vrai quand l'entree « Ecrire sur WhatsApp » se propose dans un menu de
 /// ligne : la personne a l'une des capacites que le serveur exige pour lire
@@ -736,9 +731,8 @@ bool whatsappDansLesListes(WidgetRef ref) {
       ]);
 }
 
-/// L'entree « Ecrire sur WhatsApp » d'un menu de ligne. Elle se place apres
-/// les autres entrees et avant les entrees destructives (DECISION-LISTES,
-/// mesure 5 : les destructives en dernier et separees).
+/// L'entree « Ecrire sur WhatsApp » d'un menu de ligne. Elle se place apres les
+/// autres entrees et avant les entrees destructives.
 EntreeAction entreeEcrireWhatsapp(VoidCallback onChoix) => EntreeAction(
   libelle: t.whatsapp.ecrire,
   icone: AppIcons.discussion,

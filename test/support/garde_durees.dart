@@ -1,15 +1,12 @@
-// DUREE-INSECABLE-3 : garde de source, appel par appel, des libelles a duree
-// ou a unite.
+// Garde de source, appel par appel, des libelles a duree ou a unite.
 //
-// La garde de DUREE-INSECABLE-2 cherchait `insecable(` dans les 400
-// caracteres qui precedaient un appel : l'enveloppe de l'appel voisin
-// suffisait, et un appel remis a nu passait. Ici, chaque appel est juge seul :
-// l'appel qui l'entoure IMMEDIATEMENT (la parenthese ouvrante non fermee la
-// plus proche) doit etre `insecable(` ou `valeurSeule(`.
+// Ici, chaque appel est juge seul : l'appel qui l'entoure IMMEDIATEMENT (la
+// parenthese ouvrante non fermee la plus proche) doit etre `insecable(` ou
+// `valeurSeule(`.
 //
 // Les libelles gardes ne sont pas une liste tenue a la main : ce sont tous les
-// libelles francais ou un parametre est suivi d'une unite (« {minutes} min »,
-// « {n} s », « {jours} jours », « {heure} h »...). Un libelle a unite ajoute
+// libelles francais ou un parametre est suivi d'une unite (« {minutes} min », «
+// {n} s », « {jours} jours », « {heure} h »...). Un libelle a unite ajoute
 // demain est garde sans qu'on y pense.
 
 import 'dart:convert';
@@ -25,12 +22,12 @@ typedef AppelLibelle = ({
 
 /// Les unites qui suivent un parametre dans un libelle a duree ou a unite.
 final RegExp _parametreEtUnite = RegExp(
-  // DUREE-INSECABLE-4 : seule une espace ordinaire (secable) est cherchee ;
-  // un libelle qui lie deja son nombre a son unite par U+00A0
-  // (« {taille}\u00A0Mo ») est insecable par son texte.
+  // Seule une espace ordinaire (secable) est cherchee ; un libelle qui lie deja
+  // son nombre a son unite par U+00A0 (« {taille}\u00A0Mo ») est insecable par
+  // son texte.
   r'\{\w+\} ?'
   r'(min|s|h|j|sem\.|minutes?|secondes?|heures?|jours?|semaines?'
-  // DUREE-INSECABLE-4 : unites hors duree (age, taille de fichier, pourcentage).
+  // Unites hors duree (age, taille de fichier, pourcentage).
   r'|ans?|o|Ko|Mo|Go|%)'
   r'(?=$|[\s.,;:)!?])',
 );
@@ -86,11 +83,10 @@ Iterable<File> sourcesDart() =>
               ),
         );
 
-/// DUREE-INSECABLE-4 : le rendu du Coran (`features/tc_mushaf`,
-/// `core/coran`, `core/tc_coran`) est hors du perimetre des corrections
-/// d'interface : il n'est pas modifie ici, et la garde ne le juge pas. Ses
-/// appels nus (« 150 % » du zoom) sont consignes pour l'etape qui aura le
-/// droit d'y toucher.
+/// Le rendu du Coran (`features/tc_mushaf`, `core/coran`, `core/tc_coran`) est
+/// hors du perimetre des corrections d'interface : il n'est pas modifie ici, et
+/// la garde ne le juge pas. Ses appels nus (« 150 % » du zoom) sont consignes
+/// pour l'etape qui aura le droit d'y toucher.
 const List<String> perimetreCoran = <String>[
   'lib/features/tc_mushaf/',
   'lib/core/coran/',
@@ -181,14 +177,13 @@ bool estInsecable(String enveloppe) {
   return nom == 'insecable' || nom == 'valeurSeule';
 }
 
-/// DUREE-FOND-1 : parite de l'arabe. Un libelle francais qui lie son nombre a
-/// son unite par U+00A0 (« {taille} Ko ») est insecable par son texte ;
-/// la garde des unites, qui ne lit que le francais, le tient pour regle. Mais
-/// l'unite arabe (« كيلوبايت ») n'est pas dans le motif des unites : si la
-/// traduction garde une espace ordinaire apres le meme parametre, le nombre se
-/// separe encore de son unite a 320 px. Rend, pour chaque chemin ou le
-/// francais lie `{p}` par U+00A0 et ou l'arabe ecrit `{p}` suivi d'une espace
-/// ordinaire : « chemin {p} : texte arabe ».
+/// Un libelle francais qui lie son nombre a son unite par U+00A0 (« {taille} Ko
+/// ») est insecable par son texte ; la garde des unites, qui ne lit que le
+/// francais, le tient pour regle. Mais l'unite arabe (« كيلوبايت ») n'est pas
+/// dans le motif des unites : si la traduction garde une espace ordinaire apres
+/// le meme parametre, le nombre se separe encore de son unite a 320 px. Rend,
+/// pour chaque chemin ou le francais lie `{p}` par U+00A0 et ou l'arabe ecrit
+/// `{p}` suivi d'une espace ordinaire : « chemin {p} : texte arabe ».
 List<String> unitesSecablesEnArabe({
   String francais = 'assets/i18n/fr.i18n.json',
   String arabe = 'assets/i18n/ar.i18n.json',

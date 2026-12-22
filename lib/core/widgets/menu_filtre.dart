@@ -33,10 +33,9 @@ class EntreeFiltre<T> {
   /// lui qui dit ou regarder.
   final int? compteur;
 
-  /// Le portrait de la personne, quand l'axe filtre des personnes (« par
-  /// personne », guide Finance V4 §3.4) : un cercle de `AppAvatar.petit`,
-  /// pose avec le libelle par `AvatarNom`, jamais recompose. `null` : le
-  /// libelle seul.
+  /// Le portrait de la personne, quand l'axe filtre des personnes : un cercle
+  /// de `AppAvatar.petit`, pose avec le libelle par `AvatarNom`, jamais
+  /// recompose. `null` : le libelle seul.
   final Widget? avatar;
 
   /// L'habit du cercle (le bandeau de couleur du profil, `BandeauProfil`).
@@ -87,9 +86,9 @@ class MenuFiltre<T> extends StatelessWidget {
     this.controleur,
   });
 
-  /// PERSONNES-UNE-PAGE (c) : ouvre la liste sans toucher (le filtre unique
-  /// « Filtrer par » rouvre le menu sur les valeurs du type choisi). `null`
-  /// par defaut : rien ne change ailleurs.
+  /// Ouvre la liste sans toucher (le filtre unique « Filtrer par » rouvre le
+  /// menu sur les valeurs du type choisi). `null` par defaut : rien ne change
+  /// ailleurs.
   final MenuAncreControleur? controleur;
 
   /// Vrai : le menu ne filtre pas, il **dit ou l'on est** parmi des sections
@@ -153,9 +152,8 @@ class MenuFiltre<T> extends StatelessWidget {
     String texte,
     BoxConstraints? contraintes,
   ) {
-    // ONGLETS-COUPE-1 : le selecteur de section ouvre une liste de la largeur
-    // de son declencheur, alignee sur lui ; un filtre garde la largeur
-    // naturelle de Material.
+    // Le selecteur de section ouvre une liste de la largeur de son declencheur,
+    // alignee sur lui ; un filtre garde la largeur naturelle de Material.
     final double? largeurListe =
         contraintes != null && contraintes.maxWidth.isFinite
         ? contraintes.maxWidth
@@ -163,8 +161,8 @@ class MenuFiltre<T> extends StatelessWidget {
     return MenuAncre<_Choix<T>>(
       controleur: controleur,
       // Pas d'infobulle : le bouton dit deja son axe, et celle de Material
-      // repetait « Etat » sous « Etat » (LISTES-1). Le libelle reste dans la
-      // voix du lecteur d'ecran.
+      // repetait « Etat » sous « Etat ». Le libelle reste dans la voix du
+      // lecteur d'ecran.
       libelle: actif || selecteurDeSection ? '$libelle : $texte' : libelle,
       arrondiFocus: AppRadius.arrondiFull,
       // La forme, la surface, le filet et l'ombre de la liste viennent du
@@ -208,9 +206,9 @@ class MenuFiltre<T> extends StatelessWidget {
                 : palette.borderHairline.asBorderSide(),
           ),
         ),
-        // K-54 : libelle et chevron centres dans le bouton, y compris quand
-        // le parent l'etire. Selecteur de section (ONGLETS-1) : le nom au
-        // debut, le chevron au bout, sur toute la largeur.
+        // K-54 : libelle et chevron centres dans le bouton, y compris quand le
+        // parent l'etire. Selecteur de section : le nom au debut, le chevron au
+        // bout, sur toute la largeur.
         child: Center(
           widthFactor: selecteurDeSection ? null : 1,
           heightFactor: 1,
@@ -223,16 +221,14 @@ class MenuFiltre<T> extends StatelessWidget {
                 : MainAxisAlignment.center,
             children: <Widget>[
               Flexible(
-                // Un nom de section n'est jamais tronque ni coupe dans un
-                // mot : il passe a la ligne entre les mots, un mot trop
-                // long se reduit (COUPE-MOTS-1 ; « Rapprochement » a
-                // 320 px, texte x2, CPT-FUS).
+                // Un nom de section n'est jamais tronque ni coupe dans un mot :
+                // il passe a la ligne entre les mots, un mot trop long se
+                // reduit.
                 //
-                // Un filtre non plus (CAND-07, la feuille « Plus » a 320 px,
-                // texte x2) : « Pays de residence » finissait en ellipse. Le
-                // libelle passe a la ligne entre ses mots, un mot trop long
-                // se reduit ; la puce garde sa largeur propre dans une
-                // rangee.
+                // Un filtre non plus : « Pays de residence » finissait en
+                // ellipse. Le libelle passe a la ligne entre ses mots, un mot
+                // trop long se reduit ; la puce garde sa largeur propre dans
+                // une rangee.
                 child: TexteSansCoupure(
                   texte,
                   textAlign: selecteurDeSection
@@ -268,9 +264,8 @@ class MenuFiltre<T> extends StatelessWidget {
   ) => Row(
     children: <Widget>[
       Expanded(
-        // Jamais coupe dans un mot (« Fonctionnalite / s » a 320 px, texte
-        // x2) : il passe a la ligne entre les mots, et un mot trop long se
-        // reduit (ONGLETS-COUPE-1).
+        // Jamais coupe dans un mot (« Fonctionnalite / s » a 320 px, texte x2)
+        // : il passe a la ligne entre les mots, et un mot trop long se reduit.
         child: entree.avatar == null
             ? TexteSansCoupure(entree.libelle)
             : AvatarNom.enLigne(

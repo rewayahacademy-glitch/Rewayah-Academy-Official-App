@@ -1,12 +1,10 @@
-// Captures de recette d'Aujourd'hui du Comptable (CPT-JOUR) : la VRAIE
-// coquille de demonstration (`CoquilleComptableDemo`, `/demo/comptable
-// ?ecran=aujourdhui`) sur la VRAIE page, donnees de `aujourdhui_demo.dart`.
-// 390x844 @3 et 1440x900 @1, clair et sombre, montants masques ; une
-// version pleine hauteur de chaque largeur ; montants affiches ; la file
-// complete ; 320 px texte x2.
+// Captures de recette d'Aujourd'hui du Comptable : la VRAIE coquille de
+// demonstration (`CoquilleComptableDemo`, `/demo/comptable ?ecran=aujourdhui`)
+// sur la VRAIE page, donnees de `aujourdhui_demo.dart`. 390x844 @3 et 1440x900
+// @1, clair et sombre, montants masques ; une version pleine hauteur de chaque
+// largeur ; montants affiches ; la file complete ; 320 px texte x2.
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Mode
-// d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

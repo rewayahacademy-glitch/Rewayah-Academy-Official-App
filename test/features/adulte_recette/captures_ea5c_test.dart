@@ -142,7 +142,7 @@ Future<void> _capturer(
   );
   await stabiliser(tester);
   // La vue grandit de ce qui reste a defiler, jusqu'a ce que plus rien ne
-  // defile : la page entiere tient dans le PNG (meme methode que EA-5).
+  // defile : la page entiere tient dans le PNG.
   for (int i = 0; i < 4; i++) {
     double reste = 0;
     for (final ScrollableState s in tester.stateList<ScrollableState>(
@@ -168,7 +168,6 @@ void main() {
   group('Capture : EA-5c', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
 
-    // Les quatre ecrans corriges par EA-5c, chacun sur la matrice complete.
     final List<(String nom, String adresse)> ecrans = <(String, String)>[
       (
         'validation_refusee',

@@ -1,13 +1,11 @@
-// OFFRES-FAM-1 : l'adaptateur de demonstration du suivi des demandes de
-// creneau, et les notifications de ses transitions. Rien ne quitte
-// l'appareil (K-28).
+// L'adaptateur de demonstration du suivi des demandes de creneau, et les
+// notifications de ses transitions. Rien ne quitte l'appareil (K-28).
 //
-// Il simule ce que le serveur fera (ligne Backend OFFRES-FAM-1) :
+// Il simule ce que le serveur fera :
 // - l'etape de chaque demande et ses transitions, diffusees a la famille ;
 // - ce que le serveur SAIT et ne rend PAS : le nombre d'autres demandeurs du
-//   meme regroupement et l'enseignant propose avant sa confirmation. Ces
-//   donnees vivent ici pour que les tests prouvent qu'elles ne sortent
-//   jamais du port ;
+// meme regroupement et l'enseignant propose avant sa confirmation. Ces donnees
+// vivent ici pour que les tests prouvent qu'elles ne sortent jamais du port ;
 // - les heures en heure murale du fuseau du foyer.
 import 'dart:async';
 
@@ -87,8 +85,8 @@ class DemandeServeurDemo {
   /// Capacite de rechoisir.
   bool peutChoisirAutreCreneau;
 
-  /// SUIVI-FAMILLE : entree en liste d'attente, et sortie (classe creee) ;
-  /// tant que [attenteJusquA] est nul, la famille attend.
+  /// Entree en liste d'attente, et sortie (classe creee) ; tant que
+  /// [attenteJusquA] est nul, la famille attend.
   DateTime? attenteDepuis;
 
   /// Fin de l'attente.
@@ -106,8 +104,7 @@ class DemandeServeurDemo {
   /// La premiere seance, date connue du serveur (jamais estimee).
   DateTime? premiereSeancePrevue;
 
-  /// BACK-FRONT-SUIVI-1 : le motif de cloture de la frise, quand il differe
-  /// des motifs d'OFFRES-FAM-1 (« deja en classe »). Sinon deduit de [motif].
+  /// Sinon deduit de [motif].
   MotifClotureFrise? motifCloture;
 
   MotifClotureFrise? _clotureFrise() {
@@ -202,8 +199,8 @@ class DemandeServeurDemo {
     debutCours: debutCours,
     motif: motif,
     peutChoisirAutreCreneau: peutChoisirAutreCreneau,
-    // R20 : l'instant de chaque etape franchie (la derniere fois si une
-    // etape a ete atteinte deux fois).
+    // L'instant de chaque etape franchie (la derniere fois si une etape a ete
+    // atteinte deux fois).
     jalons: <EtapeDemande, DateTime>{
       for (final (EtapeDemande e, DateTime quand) in transitions) e: quand,
     },
@@ -266,9 +263,8 @@ class SuiviDemandesDemo implements PortSuiviDemandes {
         ),
       ]);
 
-  /// SUIVI-FAMILLE : trois frises. Yusuf attend une place (classes pleines),
-  /// Aicha a son enseignante, Ines est integree et sa premiere seance est
-  /// fixee.
+  /// Yusuf attend une place (classes pleines), Aicha a son enseignante, Ines
+  /// est integree et sa premiere seance est fixee.
   factory SuiviDemandesDemo.frises() => SuiviDemandesDemo(<DemandeServeurDemo>[
     demandeYusufEnvoyee()
       ..attenteDepuis = DateTime(2026, 10, 9, 8, 15)
@@ -599,8 +595,8 @@ class NotificationsSuiviDemandesDemo implements PortNotifications {
                   date: quand,
                   destination: Routes.tuteurDemandes,
                 ),
-          // BACK-FRONT-SUIVI-1 : « deja en classe » n'a pas de motif dans le
-          // suivi a trois etapes ; sa notification vient de la frise.
+          // « deja en classe » n'a pas de motif dans le suivi a trois etapes ;
+          // sa notification vient de la frise.
           for (final DemandeServeurDemo d in suivi.demandes)
             if (d.motif == MotifCloture.dejaEnClasse)
               for (final (EtapeDemande etape, DateTime quand) in d.transitions)
@@ -614,8 +610,8 @@ class NotificationsSuiviDemandesDemo implements PortNotifications {
                     date: quand,
                     destination: Routes.tuteurDemande(d.demandeId),
                   ),
-          // SUIVI-FAMILLE : les passages que le suivi a trois etapes ne
-          // connait pas (attente, integration, premiere seance).
+          // Les passages que le suivi a trois etapes ne connait pas (attente,
+          // integration, premiere seance).
           for (final DemandeServeurDemo d in suivi.demandes)
             for (final (TypeEtapeFrise type, DateTime quand) in d.passages())
               if (type == TypeEtapeFrise.enAttente ||
@@ -653,10 +649,10 @@ class NotificationsSuiviDemandesDemo implements PortNotifications {
 
 /// Les surcharges du suivi des demandes pour la demonstration tuteur.
 List<Override> surchargesSuiviDemandesDemo() {
-  // L4-05 : la visite ne nomme que les enfants du foyer de demonstration
-  // (liste d'attente, eleve integre apres un transfert), jamais un prenom
-  // qui contredit l'Accueil. La palette complete des quatre etats reste
-  // dans `echelle()`, pour les tests.
+  // La visite ne nomme que les enfants du foyer de demonstration (liste
+  // d'attente, eleve integre apres un transfert), jamais un prenom qui
+  // contredit l'Accueil. La palette complete des quatre etats reste dans
+  // `echelle()`, pour les tests.
   final SuiviDemandesDemo suivi = SuiviDemandesDemo.foyer();
   return <Override>[
     portSuiviDemandesProvider.overrideWithValue(suivi),

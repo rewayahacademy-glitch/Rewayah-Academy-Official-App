@@ -1,10 +1,9 @@
-// H7 (17/12/2026, directeur : « les pages cote admin sont tres lourdes, surtout
-// la page d'accueil ») : a l'arret, le tableau de bord ne repeint que ce qui
-// vit (Praxis eveille, l'eau, une lumiere qui tourne), jamais tout l'ecran.
+// A l'arret, le tableau de bord ne repeint que ce qui vit (Praxis eveille,
+// l'eau, une lumiere qui tourne), jamais tout l'ecran.
 //
-// Cause prouvee (H7-DIAGNOSTIC) : Praxis, l'eau et le parcours des candidats
-// se reconstruisaient a chaque image sous le `LayoutBuilder` du bento ; toute
-// la page etait remise en page et repeinte a chaque image (environ 790 objets
+// Cause prouvee (H7-DIAGNOSTIC) : Praxis, l'eau et le parcours des candidats se
+// reconstruisaient a chaque image sous le `LayoutBuilder` du bento ; toute la
+// page etait remise en page et repeinte a chaque image (environ 790 objets
 // peints par image au telephone). Les ilots ([IlotVivant]) bornent ce travail.
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

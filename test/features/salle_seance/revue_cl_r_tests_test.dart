@@ -1,17 +1,15 @@
-// Tests manques releves par la revue croisee CL-R (fichier separe pour ne
-// pas alourdir revue_cl_r_test.dart) :
+// Tests manques releves par la revue croisee CL-R (fichier separe pour ne pas
+// alourdir revue_cl_r_test.dart) :
 // 1. ZoomLocal : taper - et + appelle bien les rappels.
 // 2. PaginationSupport : taper precedente/suivante appelle les rappels ;
-//    boutons desactives aux bornes (page 1 et derniere page).
-// 3. (retire le 06/11/2026, UX-040 : RailSeance supprime, la fin de seance
-//    passe par NavShell.)
-// 4. Salle eleve, guidee et enseignant (repos) a 320 px et texte 200 % :
-//    aucun debordement.
-// Corrige aussi deux defauts constates par la revue :
+// boutons desactives aux bornes (page 1 et derniere page).
+// 3.
+// 4. Salle eleve, guidee et enseignant (repos) a 320 px et texte 200 % : aucun
+// debordement. Corrige aussi deux defauts constates par la revue :
 // 5. barre_support.dart _IconeBarre : inkFaint pour tout bouton sans rappel,
-//    pas seulement le chevron.
-// 6. BoutonPanneau (salle_seance.dart) : plus de double lecture du libelle
-//    par le lecteur d'ecran.
+// pas seulement le chevron.
+// 6. BoutonPanneau (salle_seance.dart) : plus de double lecture du libelle par
+// le lecteur d'ecran.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -190,8 +188,8 @@ void main() {
       await tester.pump();
       expect(_pressablePar(t.salle.seance.pagePrecedente), findsNothing);
       expect(precedente, 0);
-      // NAV-FLECHES-1 : la fleche disparait, elle n'est pas grisee. Une seule
-      // fleche (suivante) est rendue ; sa place vide garde la page au centre.
+      // La fleche disparait, elle n'est pas grisee. Une seule fleche (suivante)
+      // est rendue ; sa place vide garde la page au centre.
       expect(find.byKey(const ValueKey<String>('nav-precedent')), findsNothing);
       expect(find.byKey(const ValueKey<String>('nav-suivant')), findsOneWidget);
       expect(find.byIcon(AppIcons.suivant.repos), findsOneWidget);

@@ -174,8 +174,8 @@ import 'vue_salle.dart';
 export '../salle_seance/relais_salle.dart'
     show chargePause, pauseDepuisCharge, sujetPauseSalle;
 
-/// CHANGER-CAMERA-2 : un telephone ou une tablette (iOS, Android), la ou la
-/// camera arriere existe ; l'ordinateur n'en propose pas.
+/// Un telephone ou une tablette (iOS, Android), la ou la camera arriere existe
+/// ; l'ordinateur n'en propose pas.
 bool get _appareilMobile =>
     defaultTargetPlatform == TargetPlatform.iOS ||
     defaultTargetPlatform == TargetPlatform.android;
@@ -226,29 +226,26 @@ class SallePage extends ConsumerStatefulWidget {
     this.verifierAvantEntree = false,
   });
 
-  /// SALLE-FIN-ET-ENTREE (directeur, 15/12/2026 : « elle ouvre brusquement la
-  /// salle, automatiquement. C'est tellement dangereux ») : vrai, la salle
-  /// deja ouverte montre d'abord l'avant-salle (essai de la camera et du
-  /// micro, interrupteurs, cote avant / arriere) et ne se connecte qu'au
-  /// toucher de « Rejoindre la salle ». Jamais d'entree sans ce toucher. La
-  /// route `/salle` le passe toujours ; faux seulement pour les harnais et les
-  /// demonstrations qui entrent d'eux-memes.
+  /// Vrai, la salle deja ouverte montre d'abord l'avant-salle (essai de la
+  /// camera et du micro, interrupteurs, cote avant / arriere) et ne se connecte
+  /// qu'au toucher de « Rejoindre la salle ». Jamais d'entree sans ce toucher.
+  /// La route `/salle` le passe toujours ; faux seulement pour les harnais et
+  /// les demonstrations qui entrent d'eux-memes.
   final bool verifierAvantEntree;
 
-  /// Vrai quand l'ecran d'origine tutoie l'eleve (mineur ou Interface
-  /// guidee : la regle de l'Accueil de l'eleve), lu dans le billet : les
-  /// phrases de l'avant-salle le tutoient aussi (revue du pilote, 04/12/2026,
-  /// point 5).
+  /// Vrai quand l'ecran d'origine tutoie l'eleve (mineur ou Interface guidee :
+  /// la regle de l'Accueil de l'eleve), lu dans le billet : les phrases de
+  /// l'avant-salle le tutoient aussi.
   final bool tutoiement;
 
-  /// VISION-RECRUTEMENT (14/11/2026) : l'ecran d'ou l'on vient (le dossier
-  /// du candidat pour un entretien), lu dans le billet. Quand il est la, la
-  /// sortie y ramene au lieu de la racine du role. Une adresse interne qui
-  /// commence par `/`, jamais une adresse externe.
+  /// L'ecran d'ou l'on vient (le dossier du candidat pour un entretien), lu
+  /// dans le billet. Quand il est la, la sortie y ramene au lieu de la racine
+  /// du role. Une adresse interne qui commence par `/`, jamais une adresse
+  /// externe.
   final String? retour;
 
-  /// PARTAGE-GENERIQUE : la page [support] rendue par le lecteur de son
-  /// support, ou l'etat « ce support ne peut pas encore s'afficher ici ».
+  /// La page [support] rendue par le lecteur de son support, ou l'etat « ce
+  /// support ne peut pas encore s'afficher ici ».
   static Widget pageDuSupport(
     BuildContext context,
     List<SupportDeSalle> connus,
@@ -256,9 +253,8 @@ class SallePage extends ConsumerStatefulWidget {
   ) {
     for (final SupportDeSalle s in connus) {
       if (s.id == support.id && s.version == support.version) {
-        // PAGES-FLUIDES (directeur, 12/11/2026) : le meme fondu court que
-        // la page du Coran au changement de page ; rien sous « reduire les
-        // animations » (`FonduAuChangement`).
+        // Le meme fondu court que la page du Coran au changement de page ; rien
+        // sous « reduire les animations » (`FonduAuChangement`).
         return FonduAuChangement(
           cle: '${support.id}:${support.page}',
           child: s.page(context, support.page),
@@ -279,13 +275,12 @@ class SallePage extends ConsumerStatefulWidget {
   /// barre « Seance toujours en direct » le redit au retour.
   final bool interfaceGuidee;
 
-  /// La sortie du controleur (CTR-02 vers CTR-03, P-CTR-03 point 12). La
-  /// demonstration la redirige vers son compte rendu fictif.
+  /// La sortie du controleur. La demonstration la redirige vers son compte
+  /// rendu fictif.
   final String cheminCompteRenduControle;
 
-  /// Montrer d'abord la preparation de l'enseignant (CLV-03, CL-4.5). Vrai
-  /// seulement depuis « Preparer l'entree » : rien n'est connecte avant
-  /// « Entrer dans la classe ».
+  /// Montrer d'abord la preparation de l'enseignant. Vrai seulement depuis «
+  /// Preparer l'entree » : rien n'est connecte avant « Entrer dans la classe ».
   final bool preparation;
 
   /// La classe d'origine, pour « Retour a la Classe » et le contexte.
@@ -294,14 +289,14 @@ class SallePage extends ConsumerStatefulWidget {
   /// La tuile « Coran » du choix des supports (lot salle 2).
   static const Key supportCoranKey = ValueKey<String>('salle-support-coran');
 
-  /// ENTREE-ROBUSTE : l'annonce du son recu bloque par le navigateur.
+  /// L'annonce du son recu bloque par le navigateur.
   static const Key sonBloqueKey = ValueKey<String>('salle-son-bloque');
 
-  /// ENTREE-ROBUSTE : le lien « Activer le son » de cette annonce.
+  /// Le lien « Activer le son » de cette annonce.
   static const Key activerSonKey = ValueKey<String>('salle-activer-son');
 
-  /// La seance visee, lue dans le billet d'entree (ADR-005). Elle ne transite
-  /// jamais par l'URL : une adresse copiee arrive sans billet et repart.
+  /// La seance visee, lue dans le billet d'entree. Elle ne transite jamais par
+  /// l'URL : une adresse copiee arrive sans billet et repart.
   final String seanceId;
 
   @override
@@ -316,21 +311,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// que la liberation des pistes doit encore fonctionner.
   late final VideoSessionProvider _moteur = ref.read(moteurSalleProvider);
 
-  /// UX-038 : le fournisseur dit-il que la salle a ete ouverte ailleurs ?
+  /// Le fournisseur dit-il que la salle a ete ouverte ailleurs ?
   bool get _ouverteAilleurs => switch (_moteur) {
     final MotifEchecSalle motif => motif.ouverteAilleurs,
     _ => false,
   };
 
-  /// FERMETURE-SALLE (11/11/2026, D-018) : le serveur a-t-il ferme la salle
-  /// elle-meme (seance finie) ? Ni une panne, ni une exclusion.
+  /// Le serveur a-t-il ferme la salle elle-meme (seance finie) ? Ni une panne,
+  /// ni une exclusion.
   bool get _salleFermee => switch (_moteur) {
     final FermetureParLeServeur fermeture => fermeture.salleFermee,
     _ => false,
   };
 
-  /// Le proprietaire de l'appel hors de l'ecran (31/10/2026) : la salle lui
-  /// confie l'appel ouvert, et le retour arriere ne coupe plus rien.
+  /// Le proprietaire de l'appel hors de l'ecran : la salle lui confie l'appel
+  /// ouvert, et le retour arriere ne coupe plus rien.
   late final ControleurSessionPersistante _session = ref.read(
     controleurSessionProvider,
   );
@@ -347,12 +342,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   StreamSubscription<List<ParticipantSalle>>? _sParticipants;
   StreamSubscription<QualiteLien>? _sQualite;
 
-  /// MICRO-AVANT-ENSEIGNANT (11/11/2026) : les droits de publication que le
-  /// serveur change pendant la seance (`DroitsPublicationVivants`).
+  /// Les droits de publication que le serveur change pendant la seance
+  /// (`DroitsPublicationVivants`).
   StreamSubscription<AccesSalle>? _sAcces;
 
-  /// ENTREE-ROBUSTE (12/11/2026) : le navigateur bloque le son recu
-  /// (`SonRecuBloque` du moteur).
+  /// Le navigateur bloque le son recu (`SonRecuBloque` du moteur).
   StreamSubscription<bool>? _sSon;
   bool _sonBloque = false;
 
@@ -372,9 +366,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     ),
   );
 
-  /// VIDEO-SOBRE (directeur, 30/11 et 03/12/2026) : la coupure automatique
-  /// de la camera (`VideoSobreDeLaSalle` du moteur), dite par une annonce
-  /// discrete.
+  /// La coupure automatique de la camera (`VideoSobreDeLaSalle` du moteur),
+  /// dite par une annonce discrete.
   StreamSubscription<RaisonCoupureCamera?>? _sCoupureCamera;
 
   /// La coupure automatique en cours, ou `null` : l'image n'est pas envoyee
@@ -437,13 +430,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le controleur de session
-  /// dit que l'eleve est sorti de la salle apres une absence hors de
-  /// l'application ([EtatSessionPersistante.sortieHorsApplication]).
+  /// Le controleur de session dit que l'eleve est sorti de la salle apres une
+  /// absence hors de l'application
+  /// ([EtatSessionPersistante.sortieHorsApplication]).
   StreamSubscription<EtatSessionPersistante>? _sHorsApplication;
 
-  /// HORS-SALLE-1 : l'ecran du retour, si la sortie vise cette seance. Vrai
-  /// quand il est pose.
+  /// L'ecran du retour, si la sortie vise cette seance. Vrai quand il est pose.
   bool _lireSortieHorsApplication(EtatSessionPersistante etat) {
     if (etat.sortieHorsApplication?.sessionId != widget.seanceId) {
       return false;
@@ -451,17 +443,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _session.oublierSortieHorsApplication();
     _veilleCamera?.cancel();
     _veilleCamera = null;
-    // SYNCHRO-SESSION : le controleur a deja libere la seance de l'appel.
+    // Le controleur a deja libere la seance de l'appel.
     _libererSeanceLocale();
     _enPreparation = false;
     _sortieEleve = IssueSeance.horsApplication;
     return true;
   }
 
-  /// SALLE-1B (T01) : le premier toucher n'importe ou dans la salle relance
-  /// le son recu, en silence : le navigateur ne le lit que sur un geste. Plus
-  /// aucune carte « Le son est coupe » : elle etait fausse sur iPad (Safari
-  /// laisse `canPlaybackAudio` a faux alors que le son passe).
+  /// Le premier toucher n'importe ou dans la salle relance le son recu, en
+  /// silence : le navigateur ne le lit que sur un geste. Plus aucune carte « Le
+  /// son est coupe » : elle etait fausse sur iPad (Safari laisse
+  /// `canPlaybackAudio` a faux alors que le son passe).
   bool _sonTouche = false;
 
   void _debloquerSonAuToucher() {
@@ -479,9 +471,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (mounted) setState(() => _sonBloque = son.sonBloque);
   }
 
-  /// SALLE-1B (T01) : l'avis du son, petit et hors du texte (coin de fin du
-  /// haut de l'ecran, au-dessus de la page), seulement quand le son recu
-  /// reste muet APRES un toucher. Il disparait seul des que le son passe.
+  /// L'avis du son, petit et hors du texte (coin de fin du haut de l'ecran,
+  /// au-dessus de la page), seulement quand le son recu reste muet APRES un
+  /// toucher. Il disparait seul des que le son passe.
   Widget? get _avisSon => _sonBloque && _sonTouche && _impasse == null
       ? PositionedDirectional(
           key: SallePage.sonBloqueKey,
@@ -497,17 +489,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         )
       : null;
 
-  /// SYNCHRO-SESSION (13/11/2026, `HARMONIE-2026-11-13.md` section 7) : la
-  /// synchronisation de la salle et LA Dynamique chrono de la seance
+  /// La synchronisation de la salle et LA Dynamique chrono de la seance
   /// (alertes, marques, sonnerie de l'appel, pause proposee, arrivees,
-  /// recitation) ne vivent plus dans cette page : le controleur de session
-  /// les tient le temps de l'appel ([SeanceVivante]), et la salle reduite lit
-  /// les memes. La page s'y abonne a l'ouverture et s'en desabonne a la
-  /// fermeture ; elle ne cree rien.
+  /// recitation) ne vivent plus dans cette page : le controleur de session les
+  /// tient le temps de l'appel ([SeanceVivante]), et la salle reduite lit les
+  /// memes. La page s'y abonne a l'ouverture et s'en desabonne a la fermeture ;
+  /// elle ne cree rien.
   ///
-  /// Sans controleur qui tienne l'appel (demonstration ou test qui surcharge
-  /// le moteur sous la racine, [_confiable] faux), la page cree la sienne,
-  /// liberee avec elle ([_seanceLocale]) : l'ancienne regle.
+  /// Sans controleur qui tienne l'appel (demonstration ou test qui surcharge le
+  /// moteur sous la racine, [_confiable] faux), la page cree la sienne, liberee
+  /// avec elle ([_seanceLocale]) : l'ancienne regle.
   SeanceVivante? get _seance {
     if (_confiable) {
       final SeanceVivante? tenue = seanceTenue(_session, widget.seanceId);
@@ -571,7 +562,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _seanceSuivie?.removeListener(_seanceChange);
     _seanceSuivie = s;
     s?.addListener(_seanceChange);
-    // SALLE-1D (F01) : la fin de la seance se suit sur le pilote de l'appel.
     _piloteFinSuivi?.removeListener(_finChangee);
     _piloteFinSuivi = s?.finSeance;
     _piloteFinSuivi?.addListener(_finChangee);
@@ -581,12 +571,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (redessiner && mounted) setState(() {});
   }
 
-  /// SALLE-1D (F01) : le pilote de la fin suivi par la page.
   PiloteFinSeance? _piloteFinSuivi;
 
-  /// SALLE-1D (F01) : la fin prevue est passee (`finie`, l'avertissement, le
-  /// compte a rebours ou la coupure). Jamais devine : tant que le serveur
-  /// n'a pas servi l'heure de la fin, la phase reste `avant`.
+  /// La fin prevue est passee (`finie`, l'avertissement, le compte a rebours ou
+  /// la coupure). Jamais devine : tant que le serveur n'a pas servi l'heure de
+  /// la fin, la phase reste `avant`.
   bool _apresLaFin = false;
 
   void _finChangee() {
@@ -628,14 +617,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// La preparation de l'enseignant est a l'ecran : rien n'est connecte.
   bool _enPreparation = false;
 
-  /// C1-FENETRE (directeur, 03/12/2026) : l'heure d'ouverture que le serveur
-  /// a donnee en refusant le jeton (`pas_encore_ouverte`). Non nulle :
-  /// l'avant-salle est a l'ecran, rien n'est connecte a LiveKit, et plus rien
-  /// n'est demande au serveur avant « Rejoindre la salle ».
+  /// L'heure d'ouverture que le serveur a donnee en refusant le jeton
+  /// (`pas_encore_ouverte`). Non nulle : l'avant-salle est a l'ecran, rien
+  /// n'est connecte a LiveKit, et plus rien n'est demande au serveur avant «
+  /// Rejoindre la salle ».
   DateTime? _avantSalle;
 
-  /// Une entree est en cours (revue du 04/12/2026, point 1) : un second
-  /// appel concurrent a [_entrer] est ignore, un seul jeton est demande.
+  /// Une entree est en cours : un second appel concurrent a [_entrer] est
+  /// ignore, un seul jeton est demande.
   bool _entreeEnCours = false;
 
   /// L'heure du serveur, lue par l'ancre deja mesuree (`ancre.a()`), a
@@ -649,19 +638,19 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return (ancre?.a(appareil) ?? appareil).toUtc();
   }
 
-  /// Vrai pour qui suit le cours : l'eleve, et le compte adulte dont le
-  /// serveur sert la capacite « eleve autonome » (EA-ROLE-1, C-24). Un
-  /// tuteur seul reste observateur, sans preparation (D-14).
+  /// Vrai pour qui suit le cours : l'eleve, et le compte adulte dont le serveur
+  /// sert la capacite « eleve autonome ». Un tuteur seul reste observateur,
+  /// sans preparation (D-14).
   static bool _suitLesCours(SessionState s) =>
       s.role == AppRole.student ||
       (s.role == AppRole.guardian && s.eleveAutonome);
 
-  /// L'eleve a choisi « Continuer sans micro » (PRE-ERR-01, CL-4.6) : le
-  /// micro reste coupe, le blocage materiel ne l'arrete plus.
+  /// L'eleve a choisi « Continuer sans micro » : le micro reste coupe, le
+  /// blocage materiel ne l'arrete plus.
   bool _sansMicro = false;
   AccesSalle? _acces;
 
-  /// CHANGER-CAMERA : la camera choisie dans l'avant-salle (jusqu'a la sortie).
+  /// La camera choisie dans l'avant-salle (jusqu'a la sortie).
   ChoixCamera? _cameraChoisie;
 
   /// Le micro choisi dans l'avant-salle (jusqu'a la sortie), donne au moteur
@@ -687,21 +676,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// Vrai des que la salle s'est ouverte a cette entree.
   bool _aEteConnecte = false;
 
-  /// Lot salle 3 (audit reseau du 25/10/2026) : le repli audio, suivi sur le
-  /// flux de qualite avec la meme hysteresis que le moteur ; la pilule d'etat
-  /// dit « Image coupee... La voix continue. » tant qu'il dure.
+  /// Lot salle 3 : le repli audio, suivi sur le flux de qualite avec la meme
+  /// hysteresis que le moteur ; la pilule d'etat dit « Image coupee... La voix
+  /// continue. » tant qu'il dure.
   final RepliAudio _repliAffiche = RepliAudio();
 
-  /// RESEAU-ELEVES (11/11/2026) : le reseau de chaque participant, filtre
-  /// contre le clignotement ; en memoire seulement, rien n'est conserve.
+  /// Le reseau de chaque participant, filtre contre le clignotement ; en
+  /// memoire seulement, rien n'est conserve.
   late final SuiviReseau _suiviReseau = SuiviReseau(
     quandChange: () {
       if (mounted) setState(_releverQualite);
     },
   );
 
-  /// RESEAU-PREUVE (11/11/2026) : le releve de qualite garde comme preuve.
-  /// L'appareil n'envoie que SA ligne, a un rythme borne.
+  /// Le releve de qualite garde comme preuve. L'appareil n'envoie que SA ligne,
+  /// a un rythme borne.
   late final EnvoiReleve _envoiReleve = EnvoiReleve(
     port: () => ref.read(portReleveQualiteProvider),
     // Le serveur vient de repondre qu'il tient le releve : l'information
@@ -719,32 +708,31 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   List<ParticipantSalle> _participants = const <ParticipantSalle>[];
   QualiteLien _qualite = QualiteLien.inconnue;
 
-  /// La fin de l'enseignant qui a fait cours (CLV-10), figee a la sortie :
-  /// le recapitulatif lit la presence d'AVANT la deconnexion (I-6).
+  /// La fin de l'enseignant qui a fait cours, figee a la sortie : le
+  /// recapitulatif lit la presence d'AVANT la deconnexion (I-6).
   VueSeance? _finEnseignant;
 
-  /// Le cahier n'a pas pu etre ouvert depuis CLV-10 : « Reessayer ».
   bool _cahierIndisponible = false;
 
-  /// L'eleve sorti de la salle (CLV-09).
+  /// L'eleve sorti de la salle.
   IssueSeance? _sortieEleve;
 
-  /// FN-024 : l'heure de fin servie par le serveur, dite par l'ecran de fin
-  /// de l'eleve (« La seance s'est terminee a 18:00. »).
+  /// L'heure de fin servie par le serveur, dite par l'ecran de fin de l'eleve
+  /// (« La seance s'est terminee a 18:00. »).
   DateTime? _finServeur;
 
-  /// FN-025 : le motif du dernier refus d'acces, quand le serveur l'a donne.
+  /// Le motif du dernier refus d'acces, quand le serveur l'a donne.
   DetailRefusSalle? _detailRefus;
 
-  /// FN-024 : une seule verification de fin a la fois.
+  /// Une seule verification de fin a la fois.
   bool _verificationFin = false;
 
-  /// Salle en groupe (30/10/2026) : le dernier geste sur un eleve qui n'a
-  /// pas abouti, dit dans le panneau Eleves, ou `null`.
+  /// Salle en groupe : le dernier geste sur un eleve qui n'a pas abouti, dit
+  /// dans le panneau Eleves, ou `null`.
   String? _echecGeste;
 
-  /// S0 : l'etat local de la salle de seance (rien n'est diffuse) : zoom de
-  /// la page (paliers 100 a 200 %), page agrandie, panneau et contexte.
+  /// L'etat local de la salle de seance (rien n'est diffuse) : zoom de la page
+  /// (paliers 100 a 200 %), page agrandie, panneau et contexte.
   double _zoom = paliersZoom.first;
   bool _agrandi = false;
   PanneauOuvert _panneau = PanneauOuvert.aucun;
@@ -753,56 +741,53 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// S0.3 : l'enseignant a ouvert le tableau blanc (ferme par defaut).
   bool _tableau = false;
 
-  /// L16 (salle/SPEC.md §8) : le document que l'enseignant regarde, pour lui
-  /// seul, ou `null` : il voit ce que la classe voit. Jamais envoye : la
-  /// classe ne recoit que « Partager ».
+  /// Le document que l'enseignant regarde, pour lui seul, ou `null` : il voit
+  /// ce que la classe voit. Jamais envoye : la classe ne recoit que « Partager
+  /// ».
   ContenuPresente? _lecture;
 
-  /// L16 : le partage part (aucun geste le temps de l'envoi).
+  /// Le partage part (aucun geste le temps de l'envoi).
   bool _envoiPartage = false;
 
-  /// L16 : le dernier partage n'a pas ete confirme (droit refuse, delai,
-  /// panne) : « Reessayer ».
+  /// Le dernier partage n'a pas ete confirme (droit refuse, delai, panne) : «
+  /// Reessayer ».
   bool _echecPartage = false;
 
-  /// L16 : l'enseignant a cache la page a la classe ; il la garde ouverte.
+  /// L'enseignant a cache la page a la classe ; il la garde ouverte.
   bool _cachePartage = false;
 
-  /// L17 : la pause en cours, telle que la salle l'a vue a la derniere
-  /// construction (pour agir une fois au debut et une fois a la fin).
+  /// La pause en cours, telle que la salle l'a vue a la derniere construction
+  /// (pour agir une fois au debut et une fois a la fin).
   bool _pauseVue = false;
 
-  /// Plan de composition du 26/10/2026 : le dernier rappel discret qui n'a
-  /// pas pu partir depuis le panneau Eleves, ou `null`.
   String? _echecRappel;
 
   /// N3, S2 : le dernier geste sur la pause n'est pas confirme (K-59).
   String? _echecPause;
 
-  /// GESTES-POINTEUR (directeur, 11/11/2026) : ce que le dernier geste dit a
-  /// la personne (appel recu, recitation, retour a l'enseignant), ou `null`.
-  /// Une seule place pour tous les roles et tous les ecrans
-  /// ([CoucheAnnonceGeste]) ; elle s'efface seule.
+  /// Ce que le dernier geste dit a la personne (appel recu, recitation, retour
+  /// a l'enseignant), ou `null`. Une seule place pour tous les roles et tous
+  /// les ecrans ([CoucheAnnonceGeste]) ; elle s'efface seule.
   AnnonceGeste? _annonce;
   Timer? _finAnnonce;
 
   /// Le tutoiement de la salle affichee (lu a la composition).
   bool _tutoieSalle = false;
 
-  /// ELV-2-BIS (pilote, 18/12/2026) : la relecture de l'etat d'attente de la
-  /// seance (eleve, tuteur qui observe), tant que la salle attend.
+  /// La relecture de l'etat d'attente de la seance (eleve, tuteur qui observe),
+  /// tant que la salle attend.
   Timer? _relireAttente;
 
-  /// ELV-2-BIS : le rythme de cette relecture : assez court pour que la
-  /// pancarte suive le remplacement, assez long pour ne pas charger le
-  /// serveur (une lecture courte, seulement quand personne d'autre n'est la).
+  /// Le rythme de cette relecture : assez court pour que la pancarte suive le
+  /// remplacement, assez long pour ne pas charger le serveur (une lecture
+  /// courte, seulement quand personne d'autre n'est la).
   static const Duration rythmeAttente = Duration(seconds: 20);
 
-  /// ELV-2-BIS : l'etat d'attente servi, pour l'eleve et le tuteur qui
-  /// observe, seul dans la salle avant la fin prevue ; `null` ailleurs, avant
-  /// la premiere lecture et sans source (la salle garde sa phrase d'avant).
-  /// Relu toutes les [rythmeAttente] tant que la salle attend ; la relecture
-  /// s'arrete des que quelqu'un arrive, a la fin, et avec la page.
+  /// L'etat d'attente servi, pour l'eleve et le tuteur qui observe, seul dans
+  /// la salle avant la fin prevue ; `null` ailleurs, avant la premiere lecture
+  /// et sans source (la salle garde sa phrase d'avant). Relu toutes les
+  /// [rythmeAttente] tant que la salle attend ; la relecture s'arrete des que
+  /// quelqu'un arrive, a la fin, et avec la page.
   EtatAttenteSalle? _attenteServie(VueSalle vue) {
     final bool attend =
         !_apresLaFin &&
@@ -835,12 +820,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _relireAttente = null;
   }
 
-  /// ELV-2-BIS : le motif d'une seance annulee, quand la salle refuse
-  /// l'entree pour cette raison et que le serveur le dit a cette personne
-  /// (l'eleve, le tuteur) ; `null` sinon (la phrase d'avant).
+  /// Le motif d'une seance annulee, quand la salle refuse l'entree pour cette
+  /// raison et que le serveur le dit a cette personne (l'eleve, le tuteur) ;
+  /// `null` sinon (la phrase d'avant).
   ///
-  /// H26 (18/12/2026) : l'enseignant aussi lit pourquoi. `salle_etat_attente`
-  /// le refuse (il n'attend personne) ; sa seance, lue dans ses seances
+  /// L'enseignant aussi lit pourquoi. `salle_etat_attente` le refuse (il
+  /// n'attend personne) ; sa seance, lue dans ses seances
   /// (`mes_seances_enseignant_v`), porte le motif ecrit par le serveur, dit
   /// avec la regle de sa carte d'Aujourd'hui (« Motif non communiqué » plutot
   /// qu'un refus muet). Une seance absente de ses seances : la phrase d'avant.
@@ -875,9 +860,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// L17 : au debut de la pause, ferme le micro et la camera de cet
-  /// appareil (le serveur de visio ne les ferme pas pour tous : chaque
-  /// appareil le fait pour lui). Une fois par debut de pause.
+  /// Au debut de la pause, ferme le micro et la camera de cet appareil (le
+  /// serveur de visio ne les ferme pas pour tous : chaque appareil le fait pour
+  /// lui). Une fois par debut de pause.
   void _suivrePause(
     bool enCours,
     ParticipantSalle? moi, {
@@ -927,12 +912,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// H11-TER (directeur, 18/12/2026) : les commandes en direct de la salle
-  /// (tourner la page, presenter, cacher, ranger, pause, readmettre, gestes
-  /// sur un eleve) sont des gestes courants. **Un seul envoi a la fois par
-  /// geste** : un double appui ne part pas deux fois (deux tours de page qui
-  /// se croisent feraient reculer la classe). Rend faux, sans rien faire, si
-  /// le meme geste est deja en vol.
+  /// Les commandes en direct de la salle (tourner la page, presenter, cacher,
+  /// ranger, pause, readmettre, gestes sur un eleve) sont des gestes courants.
+  /// **Un seul envoi a la fois par geste** : un double appui ne part pas deux
+  /// fois (deux tours de page qui se croisent feraient reculer la classe). Rend
+  /// faux, sans rien faire, si le meme geste est deja en vol.
   final Set<String> _gestesEnVol = <String>{};
 
   Future<void> _unALaFois(String cle, Future<void> Function() geste) async {
@@ -944,9 +928,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// H11-TER : l'avis en haut de l'ecran quand une commande que le serveur
-  /// ou la salle n'a pas confirmee est revenue en arriere : une phrase vraie,
-  /// ce qui n'a pas change et quoi faire (K-59, D5 : « non confirme »).
+  /// L'avis en haut de l'ecran quand une commande que le serveur ou la salle
+  /// n'a pas confirmee est revenue en arriere : une phrase vraie, ce qui n'a
+  /// pas change et quoi faire (K-59, D5 : « non confirme »).
   void _gesteNonConfirme(String cle, String titre, String message) => _annoncer(
     AnnonceGeste(
       cle: ValueKey<String>(cle),
@@ -984,28 +968,27 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// l'a dit, ou `null`.
   String? _erreurCamera;
 
-  /// Lot salle 3 (directeur, 25/10/2026) : tout bandeau d'erreur se ferme.
-  /// Vrai quand l'usager a ferme le message de la camera ; un nouvel essai
-  /// le fait revenir s'il echoue encore.
+  /// Lot salle 3 : tout bandeau d'erreur se ferme. Vrai quand l'usager a ferme
+  /// le message de la camera ; un nouvel essai le fait revenir s'il echoue
+  /// encore.
   bool _erreurCameraFermee = false;
 
-  /// Lot salle 3 (pilote, 25/10/2026, audit reseau) : le pre-vol sait qu'il
-  /// n'y a aucune camera ; un appui sur « camera » dit la phrase existante
-  /// sans rien demander au navigateur.
+  /// Lot salle 3 : le pre-vol sait qu'il n'y a aucune camera ; un appui sur «
+  /// camera » dit la phrase existante sans rien demander au navigateur.
   bool _cameraAbsente = false;
 
-  /// S0 : la scene video au premier plan, choisie d'un toucher ; `null` :
+  /// La scene video au premier plan, choisie d'un toucher ; `null` :
   /// automatique (l'eleve sans page presentee la voit en grand).
   bool? _scenePremierPlan;
 
-  /// TRANSITIONS-SALLE : l'ecran rouvert depuis l'ile (« Retourner dans la
-  /// salle ») se redeplie depuis le haut ([FaconPassage.depuisIle]).
+  /// L'ecran rouvert depuis l'ile (« Retourner dans la salle ») se redeplie
+  /// depuis le haut ([FaconPassage.depuisIle]).
   bool _depuisIle = false;
 
-  // CTRL-AGRANDIR-1 (releve VERIF-CT-1) : pas de commande « Agrandir le
-  // support » dans la salle du controleur tant qu'aucun support n'y est
-  // rendu. Elle agrandissait l'enseignant (la personne dominante), pas un
-  // support. Elle reviendra avec le rendu du support partage.
+  // Pas de commande « Agrandir le support » dans la salle du controleur tant
+  // qu'aucun support n'y est rendu. Elle agrandissait l'enseignant (la personne
+  // dominante), pas un support. Elle reviendra avec le rendu du support
+  // partage.
 
   // CTRL-SON-1 (decision du directeur C5 = a) : pas de commande « Son reçu »
   // dans la salle du controleur jusqu'a BR-1. Une bascule locale changeait le
@@ -1030,32 +1013,30 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                       _etatMoteur == EtatSalle.instable)
               ? EtatSalle.connecte
               : etat;
-          // Lot salle 3 (audit reseau du 25/10/2026) : un echec qui suit une
-          // salle ouverte est une connexion perdue pour de bon, pas une salle
-          // qui n'a pas pu s'ouvrir ; jamais un ecran « Connexion » fige.
+          // Lot salle 3 : un echec qui suit une salle ouverte est une connexion
+          // perdue pour de bon, pas une salle qui n'a pas pu s'ouvrir ; jamais
+          // un ecran « Connexion » fige.
           if (etat == EtatSalle.connecte || etat == EtatSalle.retabli) {
             _aEteConnecte = true;
           } else if (etat == EtatSalle.echec && _ouverteAilleurs) {
-            // UX-038 : ouverte ailleurs par le meme compte ; ni panne de
-            // reseau, ni fin de seance a verifier.
+            // Ouverte ailleurs par le meme compte ; ni panne de reseau, ni fin
+            // de seance a verifier.
             _impasse = CauseImpasse.ouverteAilleurs;
           } else if (etat == EtatSalle.echec && _salleFermee) {
-            // FERMETURE-SALLE : le serveur a ferme la salle, la seance est
-            // terminee. Ni « connexion perdue », ni « votre enseignant vous
-            // a fait sortir » : l'ecran de fin de chaque role le dit.
+            // Le serveur a ferme la salle, la seance est terminee. Ni «
+            // connexion perdue », ni « votre enseignant vous a fait sortir » :
+            // l'ecran de fin de chaque role le dit.
             _impasse = CauseImpasse.seanceTerminee;
             unawaited(Future<void>.microtask(_seanceFermee));
           } else if (etat == EtatSalle.echec && _aEteConnecte) {
             _impasse = CauseImpasse.connexionPerdue;
-            // FN-024 : la connexion est tombee ; le serveur dit-il que la
-            // seance est finie ?
+            // La connexion est tombee ; le serveur dit-il que la seance est
+            // finie ?
             unawaited(Future<void>.microtask(_verifierFin));
           } else if (etat == EtatSalle.retire) {
-            // 30/10/2026 : l'enseignant a fait sortir cet eleve.
             _impasse = CauseImpasse.retire;
-            // SITUATIONS-GRAVES (11/11/2026, defaut n° 7) : un observateur
-            // (sans voix) n'est jamais sorti par l'enseignant ; le serveur
-            // dit pourquoi il l'a retire.
+            // Un observateur (sans voix) n'est jamais sorti par l'enseignant ;
+            // le serveur dit pourquoi il l'a retire.
             if (!(_acces?.capacites.peutPublier ?? true)) {
               unawaited(Future<void>.microtask(_motifDuRetrait));
             }
@@ -1081,12 +1062,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       });
       _verifierRecitant(liste);
       _veillerEnseignant(liste);
-      // SYNCHRO-SESSION : les arrivees (+1, +2) et la pause donnee a un
-      // arrivant sont dites par la seance ([SeanceVivante]), salle ouverte
-      // ou reduite.
+      // Les arrivees (+1, +2) et la pause donnee a un arrivant sont dites par
+      // la seance ([SeanceVivante]), salle ouverte ou reduite.
     });
-    // ENTREE-ROBUSTE (12/11/2026) : le son recu bloque par le navigateur se
-    // dit en tete de la salle, avec son geste (« Activer le son »).
+    // Le son recu bloque par le navigateur se dit en tete de la salle, avec son
+    // geste (« Activer le son »).
     if (_moteur case final SonRecuBloque son) {
       _sonBloque = son.sonBloque;
       _sSon = son.sonBloqueChange.listen((bool bloque) {
@@ -1096,14 +1076,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (_moteur case final MicroPerduDeLaSalle micro) {
       _sMicroPerdu = micro.microPerdu.listen((_) => _direMicroPerdu());
     }
-    // VIDEO-SOBRE : la camera coupee d'elle-meme se dit, une fois.
+    // La camera coupee d'elle-meme se dit, une fois.
     if (_moteur case final VideoSobreDeLaSalle sobre) {
       // Une coupure deja en cours (page rouverte pendant l'appel) se lit
       // tout de suite : la commande dit l'image non envoyee.
       _coupureCamera = sobre.raisonCoupureCamera;
       _sCoupureCamera = sobre.coupureCameraChange.listen(_direCoupureCamera);
       // Retour sur la page apres un arret de la capture : l'annonce dit de
-      // toucher Camera (revue finale du 04/12, point 1).
+      // toucher Camera.
       if (_coupureCamera == RaisonCoupureCamera.aRallumer) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _direCoupureCamera(RaisonCoupureCamera.aRallumer);
@@ -1119,18 +1099,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         });
       }
     });
-    // MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026) : quand le serveur rend
-    // a l'eleve son droit de publier (son enseignant est entre), le bouton
-    // du micro apparait. Le micro reste ferme : seul l'eleve l'ouvre.
+    // Quand le serveur rend a l'eleve son droit de publier (son enseignant est
+    // entre), le bouton du micro apparait. Le micro reste ferme : seul l'eleve
+    // l'ouvre.
     if (_moteur case final DroitsPublicationVivants vivants) {
       _sAcces = vivants.accesMisAJour.listen((AccesSalle acces) {
         if (!mounted || _acces == null) return;
         final AccesSalle? avant = _acces;
         setState(() => _acces = acces);
-        // FERMETURE-SALLE : le serveur vient de fermer le micro de l'eleve
-        // parce que son enseignant n'est plus dans la salle. Il le lit en
-        // tete de la salle ; la phrase d'attente reste ensuite a la place du
-        // bouton (« Votre micro s'ouvrira quand votre enseignant sera la. »).
+        // Le serveur vient de fermer le micro de l'eleve parce que son
+        // enseignant n'est plus dans la salle. Il le lit en tete de la salle ;
+        // la phrase d'attente reste ensuite a la place du bouton (« Votre micro
+        // s'ouvrira quand votre enseignant sera la. »).
         if (microFermeSansEnseignant(
           avant: avant,
           apres: acces,
@@ -1162,22 +1142,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         widget.preparation &&
         (role == null || _suitLesCours(session0) || role == AppRole.teacher);
     RelaisRappelSalle.inscrire(_envoyerRappel);
-    // SORTIE-SALLE (11/11/2026) : tant que le controleur tient un appel,
-    // fermer ou recharger l'onglet demande la confirmation du navigateur.
+    // Tant que le controleur tient un appel, fermer ou recharger l'onglet
+    // demande la confirmation du navigateur.
     if (_confiable) {
       GardeFermeture.suivre(
         _session.suivre().map((SessionEnCours? cours) => cours != null),
         initial: _session.etatCourant.cours != null,
       );
     }
-    // HORS-SALLE-1 : l'eleve sorti pendant son absence hors de
-    // l'application trouve l'ecran du retour, ici comme salle ouverte.
+    // L'eleve sorti pendant son absence hors de l'application trouve l'ecran du
+    // retour, ici comme salle ouverte.
     if (_confiable) {
       _sHorsApplication = _session.etats.listen((EtatSessionPersistante e) {
         if (!mounted) return;
         if (_lireSortieHorsApplication(e)) setState(() {});
-        // SYNCHRO-SESSION : la seance de l'appel nait a l'adoption et meurt
-        // a la fin de l'appel ; la page suit celle qui vit.
+        // La seance de l'appel nait a l'adoption et meurt a la fin de l'appel ;
+        // la page suit celle qui vit.
         _raccorderSeance(redessiner: true);
       });
       if (_lireSortieHorsApplication(_session.etatCourant)) {
@@ -1194,11 +1174,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// SALLE-FIN-ET-ENTREE : l'entree d'une personne qui arrive (jamais une
-  /// reprise de l'appel tenu). Avec [SallePage.verifierAvantEntree],
-  /// l'avant-salle d'abord, salle deja ouverte ; la connexion ne part qu'au
-  /// toucher de « Rejoindre la salle » ([_attenteSalle]). Sans, l'entree
-  /// directe des harnais.
+  /// L'entree d'une personne qui arrive (jamais une reprise de l'appel tenu).
+  /// Avec [SallePage.verifierAvantEntree], l'avant-salle d'abord, salle deja
+  /// ouverte ; la connexion ne part qu'au toucher de « Rejoindre la salle »
+  /// ([_attenteSalle]). Sans, l'entree directe des harnais.
   void _proposerEntree({bool redessiner = false}) {
     if (!widget.verifierAvantEntree) {
       unawaited(_entrer());
@@ -1214,8 +1193,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// La salle rouverte sur l'appel confie a `controleurSessionProvider`.
   void _reprendre() {
-    // MICRO-AVANT-ENSEIGNANT : l'acces du moteur d'abord, il suit les droits
-    // que le serveur a pu changer pendant que l'ecran etait ferme.
+    // L'acces du moteur d'abord, il suit les droits que le serveur a pu changer
+    // pendant que l'ecran etait ferme.
     final AccesSalle? acces =
         _moteur.accesCourant ?? _session.etatCourant.acces;
     _enPreparation = false;
@@ -1226,21 +1205,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (acces != null) {
       _armerVeilleCamera(acces);
     }
-    // SYNCHRO-SESSION : la seance de l'appel a continue hors de la page ; le
-    // tableau diffuse par l'enseignant pendant ce temps reste ouvert ici.
+    // La seance de l'appel a continue hors de la page ; le tableau diffuse par
+    // l'enseignant pendant ce temps reste ouvert ici.
     _tableau = _synchro?.tableauDiffuse ?? false;
   }
 
-  /// Confie l'appel ouvert au proprietaire applicatif (31/10/2026) : des
-  /// lors, quitter l'ecran ne le coupe plus, et la barre le montre ailleurs.
+  /// Confie l'appel ouvert au proprietaire applicatif : des lors, quitter
+  /// l'ecran ne le coupe plus, et la barre le montre ailleurs.
   void _confier(AccesSalle acces) {
     if (!_confiable) return;
     _session.adopter(
       cours: SessionEnCours(
         sessionId: widget.seanceId,
         groupeId: widget.groupeId ?? '',
-        // ILE-SALLE (11/11/2026) : l'ile hors de la salle nomme la Classe,
-        // pour l'eleve comme pour l'enseignant, quand elle est deja lue.
+        // L'ile hors de la salle nomme la Classe, pour l'eleve comme pour
+        // l'enseignant, quand elle est deja lue.
         libelleGroupe: _nomClasse(
           ref,
           RoleSalle.depuis(acces.role),
@@ -1251,15 +1230,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       ),
       acces: acces,
     );
-    // SYNCHRO-SESSION : la seance de l'appel vient de naitre (ou reste la
-    // meme) ; la page s'y abonne tout de suite.
+    // La seance de l'appel vient de naitre (ou reste la meme) ; la page s'y
+    // abonne tout de suite.
     _raccorderSeance(redessiner: true);
   }
 
   /// La sortie de l'appel : par le controleur quand il le tient (annonce,
   /// puis deconnexion, la barre se ferme), sinon directement.
   Future<void> _quitterAppel() async {
-    // SITUATIONS-GRAVES : une sortie voulue n'est pas a reprendre.
+    // Une sortie voulue n'est pas a reprendre.
     RepriseSalle.oublier();
     if (_tenu) {
       await _session.quitter();
@@ -1271,8 +1250,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   @override
   void dispose() {
-    // SYNCHRO-SESSION : la page se desabonne ; la seance de l'appel continue
-    // (salle reduite), seule celle de la page seule meurt avec elle.
+    // La page se desabonne ; la seance de l'appel continue (salle reduite),
+    // seule celle de la page seule meurt avec elle.
     _seanceSuivie?.removeListener(_seanceChange);
     _seanceSuivie = null;
     _piloteFinSuivi?.removeListener(_finChangee);
@@ -1293,17 +1272,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     unawaited(_sCoupureCamera?.cancel());
     unawaited(_sHorsApplication?.cancel());
     _veilleCamera?.cancel();
-    // Directeur, 31/10/2026 : un appel ouvert et confie continue hors de
-    // l'ecran (retour arriere, autre ecran), comme un appel telephonique ; la
-    // barre « Seance toujours en direct » le montre partout. Seule une salle
-    // qui n'a pas d'appel confie (preparation, entree inachevee, impasse) se
-    // ferme avec l'ecran, pour ne jamais laisser un micro ouvert sans barre.
+    // Seule une salle qui n'a pas d'appel confie (preparation, entree
+    // inachevee, impasse) se ferme avec l'ecran, pour ne jamais laisser un
+    // micro ouvert sans barre.
     if (!_tenu) {
       unawaited(_moteur.quitter());
     } else if (_moteur case final VideoSobreDeLaSalle sobre) {
-      // VIDEO-SOBRE (directeur, 30/11/2026, regle 6) : l'appel continue sur
-      // un autre ecran ; la camera s'arrete et plus aucune video n'est
-      // recue, la voix continue. La salle rouverte repose sa scene.
+      // L'appel continue sur un autre ecran ; la camera s'arrete et plus aucune
+      // video n'est recue, la voix continue. La salle rouverte repose sa scene.
       final SceneVideo derniere = sobre.sceneVideo;
       sobre.reglerSceneVideo(
         SceneVideo(
@@ -1346,9 +1322,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (!mounted) {
       return false;
     }
-    // SITUATIONS-GRAVES (11/11/2026) : la permission du micro, lue avant
-    // l'entree, nomme la cause de l'impasse ; entre sans micro, la feuille
-    // « micro bloque » la dit deja au premier appui.
+    // La permission du micro, lue avant l'entree, nomme la cause de l'impasse ;
+    // entre sans micro, la feuille « micro bloque » la dit deja au premier
+    // appui.
     _microRefuseAvant = mesure.permissionRefusee;
     if (mesure.permissionRefusee) _causeMicro = CauseMicroBloque.refuse;
     if (!mesure.peutEntrer && !_sansMicro) {
@@ -1394,18 +1370,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       _commandesEnAttente.clear();
     });
 
-    // **Un seul chemin vers le pre-vol dans tout le produit** : `preVolProvider`.
-    // Deux existaient -- ce provider, que personne n'employait, et un appel
-    // imperatif a `servicePreVolProvider` -- et un ecran de plus en aurait
-    // choisi un au hasard. `refresh` et non `read` : le materiel a pu changer
-    // depuis la derniere mesure, et un casque branche apres un « Reessayer » ne
-    // servirait a rien si l'on relisait une valeur en cache.
+    // **Un seul chemin vers le pre-vol dans tout le produit** :
+    // `preVolProvider`. Deux existaient -- ce provider, que personne
+    // n'employait, et un appel imperatif a `servicePreVolProvider` -- et un
+    // ecran de plus en aurait choisi un au hasard. `refresh` et non `read` : le
+    // materiel a pu changer depuis la derniere mesure, et un casque branche
+    // apres un « Reessayer » ne servirait a rien si l'on relisait une valeur en
+    // cache.
     //
-    // CTRL-PREVOL-1 (releve VERIF-CT-1, P-CTR-03 point 4, R8, R13) : le micro
-    // n'est exige que de qui parle. Le controleur, le tuteur temoin et
+    // Le micro n'est exige que de qui parle. Le controleur, le tuteur temoin et
     // l'administration en observation entrent muets : leur jeton le leur
-    // impose. Un compte qui n'est ni eleve ni enseignant n'est donc pas
-    // mesure avant le jeton (aucune demande de permission injustifiee, comme
+    // impose. Un compte qui n'est ni eleve ni enseignant n'est donc pas mesure
+    // avant le jeton (aucune demande de permission injustifiee, comme
     // `DetailPreCours.aucun`) ; c'est le jeton qui dit ensuite s'il parlera
     // (l'administration visible, elle, a le micro et repasse par le pre-vol).
     // Un compte illisible reste traite comme qui parle : le repli est ferme.
@@ -1460,29 +1436,25 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           .read(serviceVideoProvider)
           .acces(widget.seanceId, eleveId: widget.eleveId);
     } on EchecSalle catch (echec) {
-      // SITUATIONS-GRAVES : un refus du serveur ne se reprend pas au
-      // prochain rechargement.
+      // Un refus du serveur ne se reprend pas au prochain rechargement.
       if (echec.motif == MotifRefusSalle.acces) RepriseSalle.oublier();
-      // C1-FENETRE : avant T-5, le serveur refuse le jeton et donne l'heure
-      // d'ouverture. Ce n'est pas une impasse : l'avant-salle l'attend, sans
-      // rien redemander au serveur.
+      // Avant T-5, le serveur refuse le jeton et donne l'heure d'ouverture. Ce
+      // n'est pas une impasse : l'avant-salle l'attend, sans rien redemander au
+      // serveur.
       final DateTime? ouverture = echec.detail?.ouvertureUtc;
       if (mounted &&
           echec.detail?.motif == MotifServeurSalle.pasEncoreOuverte &&
           ouverture != null) {
-        // Revue du pilote (04/12/2026, point 1) : a chaque entree dans
-        // l'avant-salle, l'heure du serveur est relue. Une ancre lue plus tot
-        // (a l'Accueil) peut avoir derive ; apres un refus recu alors que
-        // l'ecran se croyait ouvert, l'ecart etait faux. Tant que la nouvelle
-        // mesure n'est pas arrivee, « Rejoindre la salle » ne s'affiche pas :
-        // aucune boucle de demandes de jeton.
+        // Une ancre lue plus tot (a l'Accueil) peut avoir derive ; apres un
+        // refus recu alors que l'ecran se croyait ouvert, l'ecart etait faux.
+        // Tant que la nouvelle mesure n'est pas arrivee, « Rejoindre la salle »
+        // ne s'affiche pas : aucune boucle de demandes de jeton.
         //
-        // Revue adverse finale (04/12/2026, point 3) : ouverture a plus de
-        // 15 minutes (avant T-20, heure de l'ancre) : l'etat « pas encore
-        // ouverte » avec l'heure, comme avant ce lot, a la place de
-        // l'avant-salle. L'heure est celle de l'ancre deja lue ; sans ancre,
-        // la mesure que l'avant-salle aurait faite de toute facon (aucune
-        // lecture de plus).
+        // Revue adverse finale : ouverture a plus de 15 minutes (avant T-20,
+        // heure de l'ancre) : l'etat « pas encore ouverte » avec l'heure, comme
+        // avant ce lot, a la place de l'avant-salle. L'heure est celle de
+        // l'ancre deja lue ; sans ancre, la mesure que l'avant-salle aurait
+        // faite de toute facon (aucune lecture de plus).
         final bool ancreLue =
             ref.exists(ancreServeurMesureeProvider) &&
             ref.read(ancreServeurMesureeProvider).hasValue;
@@ -1549,9 +1521,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       }
       _confier(acces);
       _armerVeilleCamera(acces);
-      // SITUATIONS-GRAVES (11/11/2026, defaut n° 4) : un rechargement de la
-      // page retrouve cette salle ; seuls la seance, la classe et l'eleve
-      // sont gardes, jamais le jeton (le serveur en rend un neuf).
+      // Un rechargement de la page retrouve cette salle ; seuls la seance, la
+      // classe et l'eleve sont gardes, jamais le jeton (le serveur en rend un
+      // neuf).
       RepriseSalle.retenir(
         BilletSalle(
           sessionId: widget.seanceId,
@@ -1562,22 +1534,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ),
       );
     } on EntreeInterrompue {
-      // ENTREE-ROBUSTE : la salle a ete quittee pendant les essais du moteur
-      // (sortie, ecran ferme) : ce n'est pas une panne, rien a dire.
+      // La salle a ete quittee pendant les essais du moteur (sortie, ecran
+      // ferme) : ce n'est pas une panne, rien a dire.
       return;
     } catch (erreur) {
-      // Le moteur a deja pose son etat d'echec et tout libere, apres ses
-      // essais (ENTREE-ROBUSTE : jusqu'a trois, sans geste) ; il ne reste
-      // qu'a nommer la cause pour l'usager. Aucun detail technique ne remonte
-      // a l'ecran : « ICE failed » ne se lit pas devant un enfant.
+      // Le moteur a deja pose son etat d'echec et tout libere, apres ses essais
+      // ; il ne reste qu'a nommer la cause pour l'usager. Aucun detail
+      // technique ne remonte a l'ecran : « ICE failed » ne se lit pas devant un
+      // enfant.
       journalDev('entree en salle impossible : $erreur');
       if (mounted) {
-        // ENTREE-ROBUSTE (directeur, 12/11/2026 au soir) : le meme compte est
-        // dans la salle sur un autre appareil ; ce n'est pas le reseau.
-        // SALLE-UX-1216 : le jeton est la ([acces]) ; seul l'echec de la
-        // liaison audio et video elle-meme ([echecDuLienMedia]) se dit comme
-        // tel. Un refus du jeton (401/403), un delai, une signalisation
-        // injoignable gardent leur cause d'avant.
+        // Le meme compte est dans la salle sur un autre appareil ; ce n'est pas
+        // le reseau. Le jeton est la ([acces]) ; seul l'echec de la liaison
+        // audio et video elle-meme ([echecDuLienMedia]) se dit comme tel. Un
+        // refus du jeton (401/403), un delai, une signalisation injoignable
+        // gardent leur cause d'avant.
         setState(
           () => _impasse = erreur is EntreeOuverteAilleurs || _ouverteAilleurs
               ? CauseImpasse.ouverteAilleurs
@@ -1589,23 +1560,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// FN-024 (arbitrage du pilote du 01/11/2026) : la connexion est tombee
-  /// apres la fin prevue. Le client redemande le jeton ; si le serveur
-  /// repond que la seance est finie (`motif_refus_salle`), l'ecran le dit,
-  /// avec l'heure de fin du serveur : « Seance terminee » pour l'eleve,
-  /// l'ecran de fin et le cahier pour l'enseignant. Sinon (salle encore
-  /// ouverte, refus generique, reseau), l'impasse « connexion perdue » reste,
-  /// avec son « Reessayer ».
+  /// La connexion est tombee apres la fin prevue. Le client redemande le jeton
+  /// ; si le serveur repond que la seance est finie (`motif_refus_salle`),
+  /// l'ecran le dit, avec l'heure de fin du serveur : « Seance terminee » pour
+  /// l'eleve, l'ecran de fin et le cahier pour l'enseignant. Sinon (salle
+  /// encore ouverte, refus generique, reseau), l'impasse « connexion perdue »
+  /// reste, avec son « Reessayer ».
   ///
-  /// Seulement apres la fin prevue connue (bornes du chrono, FN-023) : une
-  /// coupure en pleine seance n'est pas une fin, et sans bornes rien n'est
-  /// suppose ; « Reessayer » dira alors le motif du serveur (FN-025).
+  /// Seulement apres la fin prevue connue : une coupure en pleine seance n'est
+  /// pas une fin, et sans bornes rien n'est suppose ; « Reessayer » dira alors
+  /// le motif du serveur.
   Future<void> _verifierFin() async {
     if (_verificationFin || !mounted) return;
     final AccesSalle? acces = _acces;
     final RoleSalle role = RoleSalle.depuis(acces?.role);
     if (role != RoleSalle.eleve && role != RoleSalle.enseignant) return;
-    // FERMETURE-15 (point 2) : la fin prevue servie a l'entree d'abord.
+    // La fin prevue servie a l'entree d'abord.
     final FinDeSalle? fin = finDeSalle(
       acces: acces,
       bornes: _bornesLues(watch: false),
@@ -1641,9 +1611,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   }
 
   /// La seance est terminee, le serveur l'a dit : « Seance terminee » pour
-  /// l'eleve ; pour l'enseignant, l'ecran de fin (CLV-10) puis le cahier,
-  /// comme apres « Quitter ». [fin] est l'instant du serveur quand il l'a
-  /// donne ; l'heure se forme au dessin (HEURE-PROFIL).
+  /// l'eleve ; pour l'enseignant, l'ecran de fin puis le cahier, comme apres «
+  /// Quitter ». [fin] est l'instant du serveur quand il l'a donne ; l'heure se
+  /// forme au dessin.
   void _montrerFin(RoleSalle role, DateTime? fin) {
     if (!mounted) return;
     if (role == RoleSalle.eleve) {
@@ -1684,12 +1654,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (vue != null) setState(() => _finEnseignant = vue);
   }
 
-  /// FERMETURE-SALLE (directeur, 11/11/2026, D-018) : le serveur a ferme la
-  /// salle parce que la seance est finie. L'eleve arrive sur « Seance
-  /// terminee » et son retour a l'accueil, l'enseignant sur l'ecran de fin et
-  /// le cahier de transmission, sans rien avoir a toucher. Les autres roles
-  /// (tuteur, controle, direction) lisent « La seance est terminee. » sur
-  /// l'ecran d'impasse, avec le retour.
+  /// Le serveur a ferme la salle parce que la seance est finie. L'eleve arrive
+  /// sur « Seance terminee » et son retour a l'accueil, l'enseignant sur
+  /// l'ecran de fin et le cahier de transmission, sans rien avoir a toucher.
+  /// Les autres roles (tuteur, controle, direction) lisent « La seance est
+  /// terminee. » sur l'ecran d'impasse, avec le retour.
   void _seanceFermee() {
     // Une seule fois : la coupure locale et l'evenement du moteur peuvent
     // arriver ensemble.
@@ -1701,10 +1670,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _montrerFin(role, null);
   }
 
-  /// K4 n° 13 (pilote, 30/10/2026) : le jeton d'un eleve fige sa camera a
-  /// l'entree. Si son tuteur l'ouvre ou la ferme pendant la seance, la salle
-  /// le voit a la relecture suivante, redemande un jeton (la base reste seule
-  /// juge) et rentre avec lui ; le micro ouvert le reste.
+  /// K4 n° 13 : le jeton d'un eleve fige sa camera a l'entree. Si son tuteur
+  /// l'ouvre ou la ferme pendant la seance, la salle le voit a la relecture
+  /// suivante, redemande un jeton (la base reste seule juge) et rentre avec lui
+  /// ; le micro ouvert le reste.
   void _armerVeilleCamera(AccesSalle acces) {
     _veilleCamera?.cancel();
     _veilleCamera = null;
@@ -1814,12 +1783,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// l'etat d'AVANT la deconnexion. Apres `_moteur.quitter()`, la phase est
   /// retombee et `dansLaSalle` serait faux pour tout le monde.
   ///
-  /// [confirme] : la question a deja ete posee (le dock de la salle de
-  /// seance, `confirmerQuitterSeance`).
+  /// [confirme] : la question a deja ete posee (le dock de la salle de seance,
+  /// `confirmerQuitterSeance`).
   ///
-  /// [apresLaFin] (SALLE-1D, F01) : la fin prevue est passee et la scene le
-  /// dit : l'enseignant va droit au cahier de transmission, sans l'ecran de
-  /// recapitulatif entre les deux ; l'eleve lit « La seance est terminee. ».
+  /// [apresLaFin] : la fin prevue est passee et la scene le dit : l'enseignant
+  /// va droit au cahier de transmission, sans l'ecran de recapitulatif entre
+  /// les deux ; l'eleve lit « La seance est terminee. ».
   Future<void> _quitter(
     VueSalle vue, {
     bool confirme = false,
@@ -1843,15 +1812,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final bool versLeCahier =
         vue.role == RoleSalle.enseignant && vue.dansLaSalle;
     final bool eleveSorti = vue.role == RoleSalle.eleve && vue.dansLaSalle;
-    // CLV-10 : le recapitulatif se fige maintenant, sur la presence deja lue
-    // (aucun nouvel appel) ; apres la deconnexion, elle ne dirait plus rien.
+    // Le recapitulatif se fige maintenant, sur la presence deja lue (aucun
+    // nouvel appel) ; apres la deconnexion, elle ne dirait plus rien.
     final VueSeance? fin = versLeCahier
         ? DepuisSalle.vue(
             salle: vue,
             mode: AppMetriques.of(context).mode,
             presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
             monProfil: ref.read(sessionProvider).profileId,
-            // UX-040 : apres « Quitter », la seance continue (FN-006).
+            // Apres « Quitter », la seance continue.
             fin: FinSeance(
               finA: ref.read(horlogeChronoProvider)(),
               cahierACompleter: true,
@@ -1868,14 +1837,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _veilleCamera?.cancel();
     _veilleCamera = null;
     await _quitterAppel();
-    // SYNCHRO-SESSION : le controleur a libere la seance de l'appel.
+    // Le controleur a libere la seance de l'appel.
     _libererSeanceLocale();
     if (!mounted) {
       return;
     }
     if (fin != null) {
-      // SALLE-1D (F01) : apres la fin, un seul toucher mene au cahier ; si
-      // le cahier ne peut pas s'ouvrir, l'ecran de fin le dit.
+      // Apres la fin, un seul toucher mene au cahier ; si le cahier ne peut pas
+      // s'ouvrir, l'ecran de fin le dit.
       if (apresLaFin &&
           cheminPointOuvrable(
                 GoRouter.of(context).configuration,
@@ -1885,7 +1854,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         _ouvrirCahier();
         return;
       }
-      // CLV-10 d'abord, puis le cahier : « Ouvrir le cahier » (`_ouvrirCahier`).
       setState(() => _finEnseignant = fin);
       return;
     }
@@ -1894,8 +1862,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       return;
     }
     if (eleveSorti) {
-      // CLV-09 : « Vous avez quitte la seance. » (guidee : « La seance est
-      // terminee. »), puis le retour a la racine de son role.
+      // « Vous avez quitte la seance. » (guidee : « La seance est terminee. »),
+      // puis le retour a la racine de son role.
       setState(
         () => _sortieEleve = apresLaFin
             ? IssueSeance.terminee
@@ -1906,10 +1874,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _rentrer();
   }
 
-  /// CTR-02 : la sortie du controleur, sans fenetre de confirmation
-  /// (UX_REVIEW_08 n° 4 d : une sortie normale, sans consequence serieuse).
-  /// Elle mene au compte rendu (CTR-03) ; sa transmission automatique au
-  /// depart vient avec CT-4.
+  /// La sortie du controleur, sans fenetre de confirmation (UX_REVIEW_08 n° 4 d
+  /// : une sortie normale, sans consequence serieuse).
   Future<void> _quitterControle() async {
     await _quitterAppel();
     if (!mounted) {
@@ -1922,9 +1888,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     ).go(adresseCompteRendu(widget.cheminCompteRenduControle, widget.seanceId));
   }
 
-  /// Salle en groupe (30/10/2026) : le geste de l'enseignant sur un eleve
-  /// de la grille. La sortie se confirme d'abord (action lourde) ; la base
-  /// reverifie le droit a chaque appel (`salle-gestes`).
+  /// Salle en groupe : le geste de l'enseignant sur un eleve de la grille. La
+  /// sortie se confirme d'abord (action lourde) ; la base reverifie le droit a
+  /// chaque appel (`salle-gestes`).
   Future<void> _geste(ParticipantSalle eleve, GesteSalle geste) async {
     if (geste == GesteSalle.faireSortir) {
       final bool accepte = await ConfirmDestructive.demander(
@@ -1935,7 +1901,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       );
       if (!accepte || !mounted) return;
     }
-    // H11-TER : un seul geste a la fois sur un meme eleve.
+    // Un seul geste a la fois sur un meme eleve.
     await _unALaFois('geste:${eleve.identite}', () async {
       try {
         final bool applique = await ref
@@ -1965,8 +1931,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         }
       } catch (e) {
         journalDev('geste $geste impossible : $e');
-        // H11-TER : la phrase vient en haut de l'ecran (regle 4), pas sous
-        // la liste ; rien n'a change chez l'eleve.
+        // La phrase vient en haut de l'ecran (regle 4), pas sous la liste ;
+        // rien n'a change chez l'eleve.
         _gesteNonConfirme(
           'geste-echec',
           t.salle.gestes.gesteEchecTitre(prenom: eleve.nom),
@@ -1976,12 +1942,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     });
   }
 
-  /// GESTES-POINTEUR (directeur, 11/11/2026) : « Faire reciter Yasmine ».
+  /// « Faire reciter Yasmine ».
   ///
-  /// **Le serveur d'abord** : il ferme le micro des camarades (droit de
-  /// publier retire, `salle-gestes`). Ensuite seulement l'application le dit
-  /// a la classe. S'il refuse ou ne repond pas, rien n'est annonce : aucun
-  /// ecran ne pretend qu'une recitation a commence.
+  /// **Le serveur d'abord** : il ferme le micro des camarades (droit de publier
+  /// retire, `salle-gestes`). Ensuite seulement l'application le dit a la
+  /// classe. S'il refuse ou ne repond pas, rien n'est annonce : aucun ecran ne
+  /// pretend qu'une recitation a commence.
   Future<void> _faireReciter(ParoleSalle eleve) =>
       _unALaFois('reciter', () => _faireReciterUneFois(eleve));
 
@@ -2043,10 +2009,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   bool _finRecitationEnCours = false;
 
-  /// GESTES-POINTEUR : « Terminer la recitation ». Le serveur rend leur droit
-  /// a tous (micros fermes) ; tant qu'il ne l'a pas confirme, la recitation
-  /// reste affichee et le geste reste propose. [partie] : le recitant a
-  /// quitte la salle, la recitation se termine d'elle-meme.
+  /// « Terminer la recitation ». Le serveur rend leur droit a tous (micros
+  /// fermes) ; tant qu'il ne l'a pas confirme, la recitation reste affichee et
+  /// le geste reste propose. [partie] : le recitant a quitte la salle, la
+  /// recitation se termine d'elle-meme.
   Future<void> _terminerRecitation({bool partie = false}) async {
     final ParoleSalle? parole = _synchro?.parole.value;
     if (parole == null || _finRecitationEnCours) return;
@@ -2086,10 +2052,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// GESTES-POINTEUR : la recitation ne tient que tant que le recitant est
-  /// dans la salle. Le serveur la termine de son cote (webhook de sortie) ;
-  /// l'appareil de celui qui conduit le demande aussi, pour que la classe ne
-  /// reste jamais muette si ce webhook se perd.
+  /// La recitation ne tient que tant que le recitant est dans la salle. Le
+  /// serveur la termine de son cote (webhook de sortie) ; l'appareil de celui
+  /// qui conduit le demande aussi, pour que la classe ne reste jamais muette si
+  /// ce webhook se perd.
   void _verifierRecitant(List<ParticipantSalle> liste) {
     if (!(_acces?.capacites.peutModerer ?? false)) return;
     final ParoleSalle? parole = _synchro?.parole.value;
@@ -2119,12 +2085,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ref.invalidate(elevesSortisProvider(widget.seanceId));
       });
 
-  /// Point 2 (30/10/2026) : donner la parole agit chez toute la classe. La
-  /// file locale (pastille du roster) suit, et le canal de donnees de
-  /// l'enseignant porte l'eleve qui recite a chaque appareil. `null` reprend
-  /// la parole. GESTES-POINTEUR : ce n'est plus que l'annonce a la classe ;
-  /// les micros, eux, sont fermes puis rendus par le serveur
-  /// ([_faireReciter], [_terminerRecitation]).
+  /// Point 2 : donner la parole agit chez toute la classe. La file locale
+  /// (pastille du roster) suit, et le canal de donnees de l'enseignant porte
+  /// l'eleve qui recite a chaque appareil. `null` reprend la parole. Ce n'est
+  /// plus que l'annonce a la classe ; les micros, eux, sont fermes puis rendus
+  /// par le serveur ([_faireReciter], [_terminerRecitation]).
   void _donnerLaParole(ParoleSalle? eleve) {
     final ControleurRecitation file = ref.read(recitationProvider.notifier);
     final String? matricule = eleve == null
@@ -2236,7 +2201,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       setState(() => _cahierIndisponible = true);
       return;
     }
-    // SALF-03 : le cahier garde l'ecran d'origine, et y revient.
+    // Le cahier garde l'ecran d'origine, et y revient.
     final String? retour = cheminRetourValide(widget.retour);
     routeur.go(
       retour == null
@@ -2252,13 +2217,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// « Retour a la Classe » de CLV-09 (eleve standard, matrice section 5) :
-  /// l'espace des Classes de l'eleve (`/tc/groupes`, CLV-01 partiel), et non
-  /// l'accueil. La guidee garde « Retour a l'accueil » et sa racine.
-  /// La fleche de la salle pendant l'appel (31/10/2026) : l'ecran d'ou l'on
-  /// vient, sans question et sans couper l'appel (`_session` le tient).
+  /// La guidee garde « Retour a l'accueil » et sa racine. La fleche de la salle
+  /// pendant l'appel : l'ecran d'ou l'on vient, sans question et sans couper
+  /// l'appel (`_session` le tient).
   void _quitterLEcran() {
-    // SALF-03 : d'abord l'ecran d'ou l'on vient.
+    // D'abord l'ecran d'ou l'on vient.
     final String? retour = cheminRetourValide(widget.retour);
     if (retour != null) {
       GoRouter.of(context).go(retour);
@@ -2296,9 +2259,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return sous(Routes.eleveAdulte) || sous(Routes.eleveFinances);
   }
 
-  /// D10 : l'enseignant sorti retourne dans la meme salle, par le meme
-  /// chemin que l'entree (pre-vol, jeton, salle). Le serveur seul dit si la
-  /// seance est close (« salle fermee » : l'impasse le dit).
+  /// L'enseignant sorti retourne dans la meme salle, par le meme chemin que
+  /// l'entree (pre-vol, jeton, salle). Le serveur seul dit si la seance est
+  /// close (« salle fermee » : l'impasse le dit).
   void _retournerDansLaSalle() {
     setState(() {
       _finEnseignant = null;
@@ -2324,11 +2287,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         .go(role == null ? Routes.racine : Routes.racinePour(role));
   }
 
-  /// SITUATIONS-GRAVES (11/11/2026, defaut n° 3) : un micro que le
-  /// navigateur refuse n'est plus muet. La cause (refuse, pris, absent) se
-  /// dit tout de suite en tete de la salle, avec quoi faire (K-59), et la
-  /// feuille « micro bloque » la reprend au geste suivant ; un essai reussi
-  /// l'efface. Le micro n'est jamais ouvert sans geste.
+  /// Un micro que le navigateur refuse n'est plus muet. La cause (refuse, pris,
+  /// absent) se dit tout de suite en tete de la salle, avec quoi faire (K-59),
+  /// et la feuille « micro bloque » la reprend au geste suivant ; un essai
+  /// reussi l'efface. Le micro n'est jamais ouvert sans geste.
   Future<void> _basculerMicro(bool ouvert) => _attendreAppareil(
     CommandeDock.micro,
     () => _basculerMicroUneFois(ouvert),
@@ -2382,26 +2344,24 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// SITUATIONS-GRAVES (11/11/2026, defaut n° 6) : la pause n'est lue au
-  /// serveur que par l'enseignant (`pause_seance_etat`) ; son poste la
-  /// relaie a la classe sur le canal fiable de la salle, a chaque changement
-  /// et a chaque arrivant. SYNCHRO-SESSION : le relais, la reception (de qui
-  /// conduit seulement, ligne 3.3) et la pause donnee a un arrivant vivent
-  /// dans la seance ([SeanceVivante.diffuserPause]), salle ouverte ou
-  /// reduite.
+  /// La pause n'est lue au serveur que par l'enseignant (`pause_seance_etat`) ;
+  /// son poste la relaie a la classe sur le canal fiable de la salle, a chaque
+  /// changement et a chaque arrivant. Le relais, la reception (de qui conduit
+  /// seulement, ligne 3.3) et la pause donnee a un arrivant vivent dans la
+  /// seance ([SeanceVivante.diffuserPause]), salle ouverte ou reduite.
 
-  /// SITUATIONS-GRAVES (11/11/2026, defaut n° 2) : ce que l'eleve sait de
-  /// son enseignant, qu'il soit seul ou avec d'autres eleves.
+  /// Ce que l'eleve sait de son enseignant, qu'il soit seul ou avec d'autres
+  /// eleves.
   final VeilleEnseignant _veille = VeilleEnseignant();
 
-  /// SITUATIONS-GRAVES (defaut n° 2) : l'eleve est prevenu, en tete de la
-  /// salle (jamais sur la page), des que son enseignant n'est pas dans la
-  /// salle : pas encore arrive, ou parti. Avant, la phrase d'attente ne
-  /// s'affichait que si personne d'autre n'etait visible.
+  /// L'eleve est prevenu, en tete de la salle (jamais sur la page), des que son
+  /// enseignant n'est pas dans la salle : pas encore arrive, ou parti. Avant,
+  /// la phrase d'attente ne s'affichait que si personne d'autre n'etait
+  /// visible.
   void _veillerEnseignant(List<ParticipantSalle> liste) {
     if (_acces?.role != AccesSalle.roleEleve) return;
     if (!liste.any((ParticipantSalle p) => p.estLocal)) return;
-    // SALLE-1D (F01) : la seance est finie, plus personne n'est attendu.
+    // La seance est finie, plus personne n'est attendu.
     if (_apresLaFin) return;
     final AnnonceGeste? annonce = _veille.observer(
       enseignantPresent: enseignantDansLaSalle(liste),
@@ -2413,11 +2373,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (annonce != null) _annoncer(annonce);
   }
 
-  /// SITUATIONS-GRAVES (11/11/2026, defaut n° 7) : pourquoi le serveur a
-  /// retire cet observateur. LiveKit ne dit que « participant retire » ; le
-  /// motif vient du serveur : une nouvelle demande d'entree, qu'il refuse
-  /// avec sa vraie raison (« temps d'observation termine »). Aucun jeton
-  /// rendu n'est employe : la salle reste fermee, rien ne se reconnecte.
+  /// Pourquoi le serveur a retire cet observateur. LiveKit ne dit que «
+  /// participant retire » ; le motif vient du serveur : une nouvelle demande
+  /// d'entree, qu'il refuse avec sa vraie raison (« temps d'observation termine
+  /// »). Aucun jeton rendu n'est employe : la salle reste fermee, rien ne se
+  /// reconnecte.
   Future<void> _motifDuRetrait() async {
     try {
       await ref
@@ -2440,10 +2400,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// SITUATIONS-GRAVES : la cause du dernier refus du micro, ou `null`.
+  /// La cause du dernier refus du micro, ou `null`.
   CauseMicroBloque? _causeMicro;
 
-  /// SITUATIONS-GRAVES : le pre-vol a lu la permission du micro refusee.
+  /// Le pre-vol a lu la permission du micro refusee.
   bool _microRefuseAvant = false;
 
   /// D14 (S0) : un allumage qui echoue n'est plus silencieux. La phrase
@@ -2463,7 +2423,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     try {
       await _moteur.reglerCamera(actif: !ouverte);
       if (mounted && (_erreurCamera != null || (!ouverte && _cameraAbsente))) {
-        // Une camera allumee : elle existe (revue de la PR 59).
+        // Une camera allumee : elle existe.
         setState(() {
           _erreurCamera = null;
           if (!ouverte) _cameraAbsente = false;
@@ -2475,9 +2435,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// CHANGER-CAMERA-2 (CAM-02, CAM-06) : passe a l'autre camera ; rend la
-  /// phrase de l'echec (la camera d'avant est remise, jamais d'ecran noir),
-  /// ou `null` quand le cote a change.
+  /// Passe a l'autre camera ; rend la phrase de l'echec (la camera d'avant est
+  /// remise, jamais d'ecran noir), ou `null` quand le cote a change.
   Future<String?> _changerCamera() async {
     final Object moteur = _moteur;
     if (moteur is! ChangeurDeCamera) return null;
@@ -2495,11 +2454,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// Point 7 de la passation du 17/10 (spec section 10) : les eleves de la
-  /// seance, pour l'enseignant, en feuille ; toucher un eleve ouvre sa fiche
-  /// pedagogique. La feuille du roster se referme avant d'ouvrir la fiche :
-  /// deux feuilles empilees sur un telephone ne laisseraient rien voir du
-  /// cours.
+  /// La feuille du roster se referme avant d'ouvrir la fiche : deux feuilles
+  /// empilees sur un telephone ne laisseraient rien voir du cours.
   ///
   /// S0.2 : depuis l'en-tete sur une ligne de la salle de seance, la meme
   /// feuille porte d'abord la presence ([lignes], J3), puis le roster.
@@ -2550,13 +2506,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       .watch(rosterClasseProvider(widget.seanceId))
       .avecFile(ref.watch(recitationProvider));
 
-  /// L'enseignant de la seance, lu la ou le role de l'appelant le permet
-  /// (revue de la PR 60, 26/10/2026) : son identite dans la salle ou dans la
-  /// presence ; sa fiche par son profil (`teacher_profiles` : lui-meme, la
-  /// direction) ; sinon la Classe de la famille (`mes_groupes_famille_v` :
-  /// l'eleve et le tuteur), celle du billet, ou celle de cette seance quand
-  /// l'eleve arrive par son accueil, sans Classe dans le billet. `null` :
-  /// rien de lisible ; les prenoms de la presence restent.
+  /// L'enseignant de la seance, lu la ou le role de l'appelant le permet : son
+  /// identite dans la salle ou dans la presence ; sa fiche par son profil
+  /// (`teacher_profiles` : lui-meme, la direction) ; sinon la Classe de la
+  /// famille (`mes_groupes_famille_v` : l'eleve et le tuteur), celle du billet,
+  /// ou celle de cette seance quand l'eleve arrive par son accueil, sans Classe
+  /// dans le billet. `null` : rien de lisible ; les prenoms de la presence
+  /// restent.
   FicheEnseignantSeance? _ficheEnseignant(
     WidgetRef ref,
     List<PresenceParticipant>? presence,
@@ -2589,9 +2545,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       prenom: profil?.prenom ?? deLaClasse?.nomAffichage ?? '',
       titre: TitreEnseignant.depuisSql(profil?.titre) ?? deLaClasse?.titre,
       clePhoto: profil?.clePhoto ?? deLaClasse?.photoUrlOuCle,
-      // DRAPEAUX (04/11/2026) : son propre profil pour l'enseignant, sinon la
-      // Classe de la famille (`mes_groupes_famille_v.teacher_country`, masque
-      // comme le prenom).
+      // DRAPEAUX : son propre profil pour l'enseignant, sinon la Classe de la
+      // famille (`mes_groupes_famille_v.teacher_country`, masque comme le
+      // prenom).
       pays: profil?.pays ?? deLaClasse?.pays,
     );
   }
@@ -2669,7 +2625,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     constructeur: (BuildContext _) => _ListePresence(lignes: lignes),
   );
 
-  /// S0 : la salle de seance, ses rappels et ses medias reels.
+  /// La salle de seance, ses rappels et ses medias reels.
   Widget _salleDeSeance(
     VueSalle vue,
     VueSeance base,
@@ -2679,8 +2635,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     required VuePresence mienne,
   }) {
     final bool enseignant = base.role == RoleSeance.enseignant;
-    // SYNCHRO-SESSION : la seance de l'appel (synchronisation, Dynamique
-    // chrono), lue et suivie ; la page ne cree rien.
+    // La seance de l'appel (synchronisation, Dynamique chrono), lue et suivie ;
+    // la page ne cree rien.
     _raccorderSeance();
     final SeanceVivante? vivante = _seanceSuivie;
     final SynchroSalle? synchro = vivante?.synchro;
@@ -2694,8 +2650,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             panneau: _panneau,
             contexte: _contexte,
             sansSupportPresente: true,
-            // K4 : la forme fixe de la classe (16:9), ajustee sans
-            // etirement sur chaque appareil.
+            // La forme fixe de la classe (16:9), ajustee sans etirement sur
+            // chaque appareil.
             tableauLibre: TableauLibre.classe,
             microBloque: _causeMicro != null,
             causeMicro: _causeMicro,
@@ -2703,7 +2659,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         : base.copyWith(
             panneau: _panneau,
             contexte: _contexte,
-            // SITUATIONS-GRAVES : le vrai refus du micro alimente la feuille.
+            // Le vrai refus du micro alimente la feuille.
             microBloque: _causeMicro != null,
             causeMicro: _causeMicro,
           );
@@ -2713,27 +2669,26 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final PauseSeance? pause = enseignant
         ? ref.watch(pauseSeanceProvider(widget.seanceId)).value
         : vivante?.pauseRecue;
-    // DYNAMIQUE-CHRONO-2 : la barre lit la pause (proposition, debut, fin) ;
-    // seule la capacite `peutPiloter` du serveur permet d'agir.
+    // La barre lit la pause (proposition, debut, fin) ; seule la capacite
+    // `peutPiloter` du serveur permet d'agir.
     vivante?.observerPause(
       pause,
       pilote: enseignant && (pause?.peutPiloter ?? false),
     );
-    // SITUATIONS-GRAVES (defaut n° 6) : l'enseignant relaie la pause servie
-    // (une fois par changement : la seance retient la derniere relayee).
+    // L'enseignant relaie la pause servie (une fois par changement : la seance
+    // retient la derniere relayee).
     if (enseignant && pause != null && vivante != null) {
       unawaited(Future<void>.microtask(() => vivante.diffuserPause(pause)));
     }
-    // SALLE-1E (25) : l'enfant est tutoye jusqu'au bout : l'Interface guidee
-    // ou le tutoiement demande par la route le portent aussi.
+    // L'enfant est tutoye jusqu'au bout : l'Interface guidee ou le tutoiement
+    // demande par la route le portent aussi.
     _tutoieSalle =
         (base.tutoiement ?? base.role == RoleSeance.guidee) ||
         widget.tutoiement ||
         widget.interfaceGuidee;
     vivante?.tutoie = _tutoieSalle;
-    // GESTES-POINTEUR : chez un camarade du recitant, la phrase du micro dit
-    // la vraie raison (le serveur garde son micro ferme le temps de la
-    // recitation).
+    // Chez un camarade du recitant, la phrase du micro dit la vraie raison (le
+    // serveur garde son micro ferme le temps de la recitation).
     final ParoleSalle? paroleRecue = synchro?.parole.value;
     final bool camaradeRecite =
         !enseignant &&
@@ -2754,13 +2709,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             recitantPrenom: paroleRecue.prenom,
             pause: pause,
           )
-        // SITUATIONS-GRAVES : la pause relayee se lit dans la Dynamique
-        // chrono.
+        // La pause relayee se lit dans la Dynamique chrono.
         : seanceSansFiches.copyWith(pause: pause);
-    // SALLE-FIN-ET-ENTREE : apres la fin prevue, la barre garde Quitter ; la
-    // scene redit seulement l'action de fin (cahier, quitter le cours).
+    // Apres la fin prevue, la barre garde Quitter ; la scene redit seulement
+    // l'action de fin (cahier, quitter le cours).
     final VueSeance seance = seanceBrute.copyWith(
-      // L16 : la capsule du partage du document que l'enseignant regarde.
+      // La capsule du partage du document que l'enseignant regarde.
       partageSupport: enseignant
           ? _partageDe(presentee, classe, peutPresenter: vue.peutPresenter)
           : null,
@@ -2771,14 +2725,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final double? moins = palierPrecedent(_zoom);
     final ParticipantSalle? moi = vue.moi;
     final int? page = presentee?.page;
-    // PARTAGE-GENERIQUE (11/11/2026) : le support presente, quel qu'il soit.
-    // `pageCoran` ne vaut que pour le Coran (etats de lecture du mushaf).
+    // Le support presente, quel qu'il soit. `pageCoran` ne vaut que pour le
+    // Coran (etats de lecture du mushaf).
     final List<SupportDeSalle> supportsConnus = ref.watch(
       supportsDeSalleProvider,
     );
     final int? pageCoran = (presentee?.estCoran ?? false) ? page : null;
-    // L16 : la page du Coran que la classe voit (l'enseignant peut en
-    // regarder une autre, pour lui seul).
+    // La page du Coran que la classe voit (l'enseignant peut en regarder une
+    // autre, pour lui seul).
     final int? pageCoranClasse = (classe?.estCoran ?? false)
         ? classe?.page
         : null;
@@ -2794,11 +2748,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ? pagesMushafMedine
         : (supportOuvert?.pages ?? 0);
     final ActionsSeance actions = ActionsSeance(
-      // Directeur, 31/10/2026 : la fleche quitte l'ecran, pas l'appel ; la
-      // barre « Seance toujours en direct » y ramene. SORTIE-SALLE
-      // (11/11/2026) : c'est « Reduire la salle », donne seulement quand
-      // l'appel est confie au controleur ; sinon quitter l'ecran couperait
-      // l'appel, et le geste n'est pas propose.
+      // C'est « Reduire la salle », donne seulement quand l'appel est confie au
+      // controleur ; sinon quitter l'ecran couperait l'appel, et le geste n'est
+      // pas propose.
       onRetour: _tenu ? _quitterLEcran : null,
       // Le dock de la salle de seance confirme deja la sortie
       // (`confirmerQuitterSeance`) : une seule question.
@@ -2831,14 +2783,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       onEleves: enseignant
           ? () => _basculerPanneau(PanneauOuvert.eleves)
           : null,
-      // Plan de composition du 26/10/2026 : la carte d'un eleve, depliee
-      // dans le panneau de gauche, porte les actions qui aboutissent dans
-      // `/salle` (rappel discret, recitation, et depuis NON-BRANCHE 7 le
-      // signalement). « Noter » n'a pas encore de proprietaire : absente,
-      // jamais grisee.
-      // NON-BRANCHE-LIVRAISON 7 : « Signaler un besoin », gardee par la
-      // capacite de la feuille (`signalementDisponible` : Classe connue,
-      // serveur present), la meme que sur la fiche de l'eleve.
+      // « Noter » n'a pas encore de proprietaire : absente, jamais grisee. «
+      // Signaler un besoin », gardee par la capacite de la feuille
+      // (`signalementDisponible` : Classe connue, serveur present), la meme que
+      // sur la fiche de l'eleve.
       onSignaler:
           signalementDisponible(
             ref.watch(portSignalementProvider),
@@ -2880,14 +2828,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             }
           : null,
       // La Bibliotheque des Commandes (et la touche B) ouvre le Coran : une
-      // autre sourate se presente a tout moment, comme depuis l'ancien
-      // panneau.
+      // autre sourate se presente a tout moment, comme depuis l'ancien panneau.
       // S0.3 : le tableau blanc, ferme par defaut, ouvert pour la classe.
-      // CHANGER-CAMERA-2 (CAM-01 a CAM-03) : telephone et tablette, camera
-      // ouverte seulement ; camera fermee ou ordinateur, la ligne n'existe pas.
-      // SALLE-CONFORT-ELEVE (pilote, 12/12/2026) : l'eleve et l'adulte
-      // autonome aussi ; la barre de l'eleve porte le bouton a cote de la
-      // camera, l'enseignant garde la ligne de « Plus ».
+      // Telephone et tablette, camera ouverte seulement ; camera fermee ou
+      // ordinateur, la ligne n'existe pas. L'eleve et l'adulte autonome aussi ;
+      // la barre de l'eleve porte le bouton a cote de la camera, l'enseignant
+      // garde la ligne de « Plus ».
       onChangerCamera:
           (moi?.camera ?? false) &&
               _appareilMobile &&
@@ -2900,16 +2846,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               synchro.diffuserTableau(ouvert: _tableau);
             })
           : null,
-      // S1 : « Ecrire » et la gomme de l'enseignant ; l'outil s'arme dans
+      // « Ecrire » et la gomme de l'enseignant ; l'outil s'arme dans
       // `etatOutilsProvider`, l'encre part a la classe (SynchroSalle).
       onOutil: enseignant ? (OutilEnseignement _) {} : null,
       onBibliotheque: enseignant && vue.peutPresenter
           ? () => unawaited(_choisirSupport())
           : null,
-      // Lot salle 3 (directeur, 25/10/2026) : un support ouvert se ferme ;
-      // la classe revient au tableau ou a la scene.
-      // L16 : fermer le document que l'enseignant regarde ; si la classe le
-      // voit, le partage s'arrete apres confirmation.
+      // Lot salle 3 : un support ouvert se ferme ; la classe revient au tableau
+      // ou a la scene. Fermer le document que l'enseignant regarde ; si la
+      // classe le voit, le partage s'arrete apres confirmation.
       onRanger: enseignant && presentee != null
           ? () => unawaited(_fermerDocument(presentee, classe))
           : null,
@@ -2919,9 +2864,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           _panneau = PanneauOuvert.aucun;
         }
       }),
-      // D9 : la page tourne pour toute la classe, par le canal de donnees.
-      // PARTAGE-GENERIQUE : tourner la page ne sait rien du support ; un
-      // support que cet appareil ne connait pas ne se tourne pas d'ici.
+      // La page tourne pour toute la classe, par le canal de donnees. Tourner
+      // la page ne sait rien du support ; un support que cet appareil ne
+      // connait pas ne se tourne pas d'ici.
       onPagePrecedente:
           enseignant && presentee != null && page != null && page > 1
           ? () => unawaited(
@@ -2936,51 +2881,45 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           : null,
     );
     // La scene en grand : choisie, sinon chez l'eleve tant que rien n'est
-    // presente. Le bouton de retour n'existe que si une page (ou le panneau
-    // de l'enseignant) attend derriere.
-    // Rien de presente : la scene en grand pour tous (les visages, ADR-001) ;
-    // une page presentee prend l'espace principal, la video revient en
-    // vignette, et la toucher remet la scene en grand.
-    // SCENE-CLASSE : la demande « voir la classe », calculee a un seul
-    // endroit (`voirLaClasse`, `media_salle.dart`) ; le mode de la scene en
-    // decoule (`modeSceneDe`, `zone_support.dart`).
+    // presente. Le bouton de retour n'existe que si une page (ou le panneau de
+    // l'enseignant) attend derriere. Rien de presente : la scene en grand pour
+    // tous ; une page presentee prend l'espace principal, la video revient en
+    // vignette, et la toucher remet la scene en grand. La demande « voir la
+    // classe », calculee a un seul endroit (`voirLaClasse`, `media_salle.dart`)
+    // ; le mode de la scene en decoule (`modeSceneDe`, `zone_support.dart`).
     final bool scenePremierPlan = voirLaClasse(
       tableauOuvert: tableau,
       pagePresentee: presentee != null,
       choix: _scenePremierPlan,
     );
     final bool basculable = presentee != null || tableau;
-    // L17 : le serveur dit que la pause est en cours (et quand elle finit).
+    // Le serveur dit que la pause est en cours (et quand elle finit).
     final bool pauseEnCours =
         pause?.statut == StatutPause.enCours && pause?.repriseUtc != null;
-    // L17 (directeur, PDF du 01/12, p. 2 : « ça coupe toutes les caméras,
-    // les micros » ; « quand c'est l'heure de revenir il le dit et informe que
-    // les micros disponibles ») : chaque appareil ferme son micro et sa
-    // camera au debut de la pause, et dit la fin de la pause.
+    // Chaque appareil ferme son micro et sa camera au debut de la pause, et dit
+    // la fin de la pause.
     _suivrePause(
       pauseEnCours,
       vue.moi,
       reprise: pause?.repriseUtc,
       eleve: !enseignant,
     );
-    // Point 2 (30/10/2026) : l'eleve qui a la parole, chez tous.
+    // Point 2 : l'eleve qui a la parole, chez tous.
     final ParoleSalle? parole = synchro?.parole.value;
-    // SYNCHRO-SESSION, ligne 3.1 : qui recite pour la video et le cadre mis
-    // en avant, lu a la meme source que le moteur (les metadonnees de la
-    // salle, ecrites par le serveur) ; `parole` ne garde que le prenom et
-    // les alertes.
+    // Ligne 3.1 : qui recite pour la video et le cadre mis en avant, lu a la
+    // meme source que le moteur (les metadonnees de la salle, ecrites par le
+    // serveur) ; `parole` ne garde que le prenom et les alertes.
     final String? recitant = vivante?.recitant;
-    // VIDEO-SOBRE (directeur, 30/11 et 03/12/2026) : ce que la salle montre,
-    // pour LA politique video (`video_sobre.dart`), a un seul endroit :
-    // - un support presente ou le tableau ouvert pour la classe coupe la
-    //   camera de l'enseignant (il peut la rallumer) ;
+    // Ce que la salle montre, pour LA politique video (`video_sobre.dart`), a
+    // un seul endroit :
+    // - un support presente ou le tableau ouvert pour la classe coupe la camera
+    // de l'enseignant (il peut la rallumer) ;
     // - support ou tableau a l'ecran (et non la grille des visages), les
-    //   vignettes des eleves montrent l'avatar et le halo, sans recevoir
-    //   leur video ;
-    // - la parole donnee (main levee acceptee) : seul cet eleve est en
-    //   video, avec l'enseignant.
-    // L16 : le partage, c'est ce que la classe voit ; le document que
-    // l'enseignant regarde seul ne coupe pas sa camera.
+    // vignettes des eleves montrent l'avatar et le halo, sans recevoir leur
+    // video ;
+    // - la parole donnee (main levee acceptee) : seul cet eleve est en video,
+    // avec l'enseignant. L16 : le partage, c'est ce que la classe voit ; le
+    // document que l'enseignant regarde seul ne coupe pas sa camera.
     final bool partage = (enseignant ? classe : presentee) != null || tableau;
     final SceneVideo sceneVideo = SceneVideo(
       partage: partage,
@@ -3010,10 +2949,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // constat ni son « Reessayer » (capsule du telephone).
       pageEnErreur: pageCoran != null && pagePresenteeEnErreur(ref, pageCoran),
       // Au telephone, l'enseignant n'a pas de colonne : « Eleves » ouvre la
-      // presence (J3) et le roster (fiche, rappel) en feuille.
-      // DYNAMIQUE-CHRONO-1 : la presence et l'eleve qui recite sont des
-      // marques de la Dynamique chrono, plus des pastilles posees a cote.
-      // DYNAMIQUE-CHRONO-2 : la recitation est une marque chez tous,
+      // presence (J3) et le roster (fiche, rappel) en feuille. La presence et
+      // l'eleve qui recite sont des marques de la Dynamique chrono, plus des
+      // pastilles posees a cote. La recitation est une marque chez tous,
       // l'enseignant compris (aucun droit ne change).
       marques: enseignant
           ? <MarqueChrono>[
@@ -3024,13 +2962,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             ]
           : marquesPresence(mienne: mienne, parole: parole),
       pilote: vivante?.dynamique,
-      // CHRONO-ETAT (11/11/2026) : presence confirmee, la pilule d'etat le
-      // dit elle-meme (« En salle ») et la pastille ne le repete pas.
+      // Presence confirmee, la pilule d'etat le dit elle-meme (« En salle ») et
+      // la pastille ne le repete pas.
       presenceEnSalle: !enseignant && mienne.etat == EtatPresence.presente,
-      // Standard des commandes d'appel : l'enseignant n'a pas de colonne (K4,
-      // 25/10/2026 : ni au telephone ni sur ordinateur) ; le bouton rond
-      // « Eleves » ouvre la presence (J3) et le roster (fiche, rappel) en
-      // feuille.
+      // Standard des commandes d'appel : l'enseignant n'a pas de colonne ; le
+      // bouton rond « Eleves » ouvre la presence (J3) et le roster (fiche,
+      // rappel) en feuille.
       boutonEleves: enseignant
           ? (
               nombre: lignes.length,
@@ -3066,9 +3003,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                   : null,
             )
           : null,
-      // D14 : effacee des que la camera publie.
-      // GESTES-POINTEUR : l'appel recu ne passe plus ici (cette couche se
-      // masque au telephone) ; il se dit en tete de la salle
+      // Effacee des que la camera publie. L'appel recu ne passe plus ici (cette
+      // couche se masque au telephone) ; il se dit en tete de la salle
       // ([CoucheAnnonceGeste]).
       alerte: (moi?.camera ?? false) || _erreurCameraFermee
           ? null
@@ -3087,11 +3023,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       scene: SceneClasse(
         vue: vue,
         pause: pause,
-        // ELV-2-BIS : ce qui se passe vraiment (remplacant recherche ou qui
-        // arrive, seance reportee ou annulee), lu au serveur pour l'eleve.
+        // Ce qui se passe vraiment (remplacant recherche ou qui arrive, seance
+        // reportee ou annulee), lu au serveur pour l'eleve.
         attente: _attenteServie(vue),
         attendu: enseignant ? null : seance.nomEnseignant,
-        // S04 : la meme reponse que le panneau des eleves.
+        // La meme reponse que le panneau des eleves.
         eleveInterrompu:
             enseignant &&
             seance.eleves.any(
@@ -3101,9 +3037,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             !seance.eleves.any(
               (EleveSeance e) => e.statut == StatutEleveSeance.connecte,
             ),
-        // SALLE-1D (F01) : la fin prevue est passee ; seul dans la salle, la
-        // scene dit la fin et n'attend plus personne. L'enseignant ouvre le
-        // cahier d'un toucher ; l'eleve quitte la salle.
+        // La fin prevue est passee ; seul dans la salle, la scene dit la fin et
+        // n'attend plus personne. L'enseignant ouvre le cahier d'un toucher ;
+        // l'eleve quitte la salle.
         apresLaFin:
             _apresLaFin &&
             (vue.role == RoleSalle.enseignant || vue.role == RoleSalle.eleve),
@@ -3126,17 +3062,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         recitant: recitant,
         sceneVideo: sceneVideo,
         menuPour: _menuGestes,
-        // Une personne, un cadre (defaut D-1, cahier §8) : l'image de
-        // l'enseignant est deja sa vignette (en tete du panneau des eleves
-        // sur ordinateur, capsule au telephone).
+        // Une personne, un cadre : l'image de l'enseignant est deja sa vignette
+        // (en tete du panneau des eleves sur ordinateur, capsule au telephone).
         moiDejaEnCadre: enseignant,
         // VISAGES (point 8) : LA scene du mode Classe, avec son fond doux ;
         // elle n'est montree que lorsque ni la page ni le tableau ne
         // l'occupent (`modeSceneDe`).
         fond: true,
       ),
-      // L17 : la pause en cours prend l'ecran (la scene de la pause), meme si
-      // un document ou le tableau etait montre.
+      // La pause en cours prend l'ecran (la scene de la pause), meme si un
+      // document ou le tableau etait montre.
       scenePremierPlan: scenePremierPlan || pauseEnCours,
       onBasculerScene: basculable
           ? () => setState(() => _scenePremierPlan = !scenePremierPlan)
@@ -3149,16 +3084,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               onPress: () => unawaited(_ouvrirCoranPourSoi()),
             )
           : null,
-      // CAMARADES (directeur, 12/11/2026) : la vignette, la capsule et la
-      // bande de cote suivent la meme regle que la grille ([videoMontree]) :
-      // chez un eleve, la camera d'un camarade seulement pendant qu'il
-      // recite.
+      // CAMARADES : la vignette, la capsule et la bande de cote suivent la meme
+      // regle que la grille ([videoMontree]) : chez un eleve, la camera d'un
+      // camarade seulement pendant qu'il recite.
       video: (String identite) =>
           videoMontree(vue, identite, recitant: recitant, scene: sceneVideo)
           ? moteur.renduVideo(identite)
           : null,
-      // RUBAN-ORDINATEUR : la parole de chacun, pour l'anneau des cadres du
-      // panneau des Eleves (seul le cadre l'ecoute, jamais la page).
+      // La parole de chacun, pour l'anneau des cadres du panneau des Eleves
+      // (seul le cadre l'ecoute, jamais la page).
       parle: (String identite) => moteur.participants
           .map(
             (List<ParticipantSalle> l) => l.any(
@@ -3166,15 +3100,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             ),
           )
           .distinct(),
-      // L'enseignant chez l'eleve ; sa propre image chez l'enseignant.
-      // RUBAN-TELEPHONE (MODES-AFFICHAGE §4, precise le 11/11) : chez
+      // L'enseignant chez l'eleve ; sa propre image chez l'enseignant. Chez
       // l'eleve, la vignette montre TOUJOURS l'enseignant (c'est lui qui
-      // corrige ; le camarade qui recite s'entend, et sur un ecran large il
-      // a son cadre dans la bande de cote). Remplace le Point 2 du 30/10.
+      // corrige ; le camarade qui recite s'entend, et sur un ecran large il a
+      // son cadre dans la bande de cote).
       identiteVignette: (enseignant ? moi : vue.dominant)?.identite,
       identiteRecitant: recitant,
       identiteMoi: moi?.identite,
-      // RUBAN-TELEPHONE : LE cadre de la grille, hors de la grille.
+      // LE cadre de la grille, hors de la grille.
       cadre:
           (
             String identite, {
@@ -3190,13 +3123,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             detache: detache,
             sceneVideo: sceneVideo,
           ),
-      // PHOTOS-A (04/11/2026) : la photo de la vignette se lit par
-      // identiteVignette (l'id), dans VignetteVideo ; plus de cle copiee.
-      // L'enseignant garde les etats de lecture de son panneau (page
-      // indisponible, texte non installe) ; l'eleve lit la page (D9).
-      // PARTAGE-GENERIQUE : un lecteur par support. Le Coran garde le
-      // sien ; un support connu rend sa page ; un support inconnu de cette
-      // application le dit, jamais une page vide ni une page du Coran.
+      // La photo de la vignette se lit par identiteVignette (l'id), dans
+      // VignetteVideo ; plus de cle copiee. L'enseignant garde les etats de
+      // lecture de son panneau (page indisponible, texte non installe) ;
+      // l'eleve lit la page (D9). Le Coran garde le sien ; un support connu
+      // rend sa page ; un support inconnu de cette application le dit, jamais
+      // une page vide ni une page du Coran.
       page: (SupportPageFixe support) =>
           support.id != ContenuPresente.supportCoran
           ? KeyedSubtree(
@@ -3220,16 +3152,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       onPageSuivante: actions.onPageSuivante,
       child: _AvecSynchro(
         synchro: synchro,
-        // DYNAMIQUE-CHRONO-2, point 6 : toucher l'ecran arrete la sonnerie.
+        // Point 6 : toucher l'ecran arrete la sonnerie.
         child: Listener(
           behavior: HitTestBehavior.translucent,
           onPointerDown: (PointerDownEvent _) {
             vivante?.arreterSonnerie();
-            // SALLE-1B (T01) : le premier toucher relance le son, en silence.
+            // Le premier toucher relance le son, en silence.
             _debloquerSonAuToucher();
           },
           child: CoucheAnnonceGeste(
-            // ENTREE-ROBUSTE : le son bloque passe avant l'annonce d'un geste.
+            // Le son bloque passe avant l'annonce d'un geste.
             annonce: _annonce,
             child: Stack(
               fit: StackFit.expand,
@@ -3261,12 +3193,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// Plan de composition du 26/10/2026 : les inscrits de la seance avec leur
-  /// fiche (roster pedagogique), pour le panneau Eleves de l'ordinateur. Un
-  /// fait que le serveur ne projette pas reste vide (la carte ne le montre
+  /// Un fait que le serveur ne projette pas reste vide (la carte ne le montre
   /// pas) ; un eleve que le roster ne rend pas (lecture en echec) garde une
-  /// fiche vide : sa carte se deplie quand meme et porte ses actions
-  /// (rappel, recitation), qui ne visent que son matricule.
+  /// fiche vide : sa carte se deplie quand meme et porte ses actions (rappel,
+  /// recitation), qui ne visent que son matricule.
   static List<EleveSeance> _avecFiches(
     List<EleveSeance> eleves,
     RosterClasseVM roster,
@@ -3281,8 +3211,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           cleAvatar: e.cleAvatar,
           profilId: e.profilId,
           peutEcrire: e.peutEcrire,
-          // RUBAN-ORDINATEUR : le reseau et le micro lus du moteur
-          // (`depuis_salle.dart`) ne se perdent plus en route.
+          // Le reseau et le micro lus du moteur (`depuis_salle.dart`) ne se
+          // perdent plus en route.
           reseau: e.reseau,
           microOuvert: e.microOuvert,
           fiche: _completer(ficheDeSeance(p), e.profilId, suivi),
@@ -3313,8 +3243,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       },
   ];
 
-  /// RELEVE-SUIVI point 4 : la fiche completee par le suivi de la Classe,
-  /// quand la salle connait sa Classe.
   static FicheEleveSeance _completer(
     FicheEleveSeance base,
     String? profilId,
@@ -3332,8 +3260,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return (
       etapes: ref.watch(etapesElevesClasseProvider(groupe)),
       observations: ref.watch(observationsClasseProvider(groupe)),
-      // S01 : la page de la Classe est celle de `pageClasseProvider` ; l'etat
-      // d'echec du serveur ne se dit que si aucune page n'est connue.
+      // La page de la Classe est celle de `pageClasseProvider` ; l'etat d'echec
+      // du serveur ne se dit que si aucune page n'est connue.
       pageClasse: switch (ref.watch(
         pageClasseProvider((
           groupeId: groupe,
@@ -3392,13 +3320,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _retourAppel(eleve.prenom, echec);
   }
 
-  /// GESTES-POINTEUR : « Appeler » rend toujours un retour a qui conduit la
-  /// seance. Parti : l'eleve a recu un son et un message. Pas parti : la
-  /// raison et quoi faire.
+  /// « Appeler » rend toujours un retour a qui conduit la seance. Parti :
+  /// l'eleve a recu un son et un message. Pas parti : la raison et quoi faire.
   void _retourAppel(String prenom, String? echec) {
     if (echec == null) {
-      // DYNAMIQUE-CHRONO-2 : l'appel parti se dit dans la barre, en bref, et
-      // laisse une marque courte.
+      // L'appel parti se dit dans la barre, en bref, et laisse une marque
+      // courte.
       final String titre = t.salle.gestes.appelEnvoyeTitre(prenom: prenom);
       final PiloteDynamique? dynamique = _seance?.dynamique;
       dynamique?.annoncer(
@@ -3444,10 +3371,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   }
 
   /// La page retenue pour la Classe : celle de cet appareil d'abord, sinon
-  /// celle du serveur (CAHIER-C1, autre appareil ou remplacant).
+  /// celle du serveur.
   ///
-  /// S01 : une seule lecture, [pageClasseProvider] ; [ecoute] vrai depuis
-  /// une construction (abonnement), faux depuis un geste.
+  /// Une seule lecture, [pageClasseProvider] ; [ecoute] vrai depuis une
+  /// construction (abonnement), faux depuis un geste.
   int? _pageRetenue({bool ecoute = false}) {
     final CleClasse cle = (
       groupeId: widget.groupeId,
@@ -3469,19 +3396,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final int? arret = pageClasse ?? retenue;
     return SupportBibliotheque(
       id: 'coran',
-      // S03 : partage veut dire que la classe voit une page du Coran.
+      // Partage veut dire que la classe voit une page du Coran.
       partage: pageClasse != null,
       titre: t.salle.supports.coran,
       detail: retenue == null
           ? t.salle.etagere.jamaisOuvert
-          // CAHIER-C1 (06/11/2026) : la page retenue au serveur se dit
-          // « On reprend page N », pour le titulaire comme pour le
-          // remplacant qui entre dans la salle.
+          // La page retenue au serveur se dit « On reprend page N », pour le
+          // titulaire comme pour le remplacant qui entre dans la salle.
           : t.cahierC1.onReprendPage(page: retenue),
       couverture: CouvertureRessource.coran(t.salle.supports.coran),
       pageArret: arret,
-      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 ; arbitrage du pilote) :
-      // dans l'etagere, toucher la couverture ouvre ET partage, une seule
+      // Dans l'etagere, toucher la couverture ouvre ET partage, une seule
       // action (pas d'apercu a part).
       onOuvrir: arret == null
           ? () => unawaited(_ouvrirCoranPourSoi(partager: true))
@@ -3489,14 +3414,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// SALLE-UN-SEUL-CORPS : ouvre [contenu] au centre et le partage aussitot
-  /// a la classe (le droit reste celui du jeton : [_partagerLue]).
+  /// Ouvre [contenu] au centre et le partage aussitot a la classe (le droit
+  /// reste celui du jeton : [_partagerLue]).
   void _ouvrirEtPartager(ContenuPresente contenu) {
     _ouvrirPourSoi(contenu);
     unawaited(_partagerLue(contenu));
   }
 
-  /// L16 : une page du Coran, pour l'enseignant seul (rien ne part).
+  /// Une page du Coran, pour l'enseignant seul (rien ne part).
   ContenuPresente _contenuCoran(int page) => ContenuPresente(
     page: page,
     sourate: 0,
@@ -3505,7 +3430,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     emisLe: DateTime.now(),
   );
 
-  /// L16 : la meme adresse que [contenu], a la page [page].
+  /// La meme adresse que [contenu], a la page [page].
   ContenuPresente _contenuALaPage(ContenuPresente contenu, int page) =>
       contenu.estCoran
       ? _contenuCoran(page)
@@ -3518,10 +3443,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           emisLe: DateTime.now(),
         );
 
-  /// L16 (directeur, PDF du 01/12 p. 4 : « pourquoi d'ailleurs ne pas
-  /// permettre au prof d'afficher le mushaf pour lui sans qu'il le
-  /// partage ? ») : le document s'ouvre au centre pour l'enseignant seul ;
-  /// la classe garde ce qu'elle voit. Au telephone, le tiroir se referme.
+  /// Le document s'ouvre au centre pour l'enseignant seul ; la classe garde ce
+  /// qu'elle voit. Au telephone, le tiroir se referme.
   void _ouvrirPourSoi(ContenuPresente contenu) => setState(() {
     _lecture = contenu;
     _scenePremierPlan = null;
@@ -3531,8 +3454,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (_panneau == PanneauOuvert.commandes) _panneau = PanneauOuvert.aucun;
   });
 
-  /// L16 : le choix de la sourate et du verset, puis leur page, pour
-  /// l'enseignant seul.
+  /// Le choix de la sourate et du verset, puis leur page, pour l'enseignant
+  /// seul.
   Future<void> _ouvrirCoranPourSoi({bool partager = false}) async {
     final ({int sourate, int verset})? choix = await choisirVersetCoran(
       context,
@@ -3550,8 +3473,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _ouvrirPourSoi(_contenuCoran(page));
   }
 
-  /// L16 : l'etat du partage du document [lue] que l'enseignant regarde,
-  /// face a ce que la classe voit ([classe]) ; `null` sans document.
+  /// L'etat du partage du document [lue] que l'enseignant regarde, face a ce
+  /// que la classe voit ([classe]) ; `null` sans document.
   PartageSupport? _partageDe(
     ContenuPresente? lue,
     ContenuPresente? classe, {
@@ -3584,13 +3507,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// L16 : « Partager », « Montrer », « Amener la classe ici »,
-  /// « Reessayer » : la classe recoit la page que l'enseignant regarde. Action
-  /// instantanee (DECISION-FLUIDITE) : l'etat le dit tout de suite ; sans
-  /// confirmation dans le delai, « Reessayer ».
+  /// « Partager », « Montrer », « Amener la classe ici », « Reessayer » : la
+  /// classe recoit la page que l'enseignant regarde. Action instantanee :
+  /// l'etat le dit tout de suite ; sans confirmation dans le delai, « Reessayer
+  /// ».
   Future<void> _partagerLue(ContenuPresente lue) async {
-    // H11-TER : un seul envoi a la fois ; un second appui pendant l'envoi
-    // ne part pas (l'etat « Envoi en cours » est deja a l'ecran).
+    // Un seul envoi a la fois ; un second appui pendant l'envoi ne part pas
+    // (l'etat « Envoi en cours » est deja a l'ecran).
     if (_envoiPartage) return;
     setState(() {
       _lecture ??= lue;
@@ -3621,8 +3544,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       _echecPartage = !envoye;
       if (envoye) _cachePartage = false;
     });
-    // H11-TER : l'etat « Reessayer » reste sur l'objet ; l'avis en haut dit
-    // pourquoi, une fois (regle 4).
+    // L'etat « Reessayer » reste sur l'objet ; l'avis en haut dit pourquoi, une
+    // fois (regle 4).
     if (!envoye) {
       _gesteNonConfirme(
         'partage-echec',
@@ -3632,8 +3555,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// L16 : « Cacher » : la classe ne voit plus la page ; l'enseignant la
-  /// garde ouverte, et « Montrer » la rend a la classe.
+  /// « Cacher » : la classe ne voit plus la page ; l'enseignant la garde
+  /// ouverte, et « Montrer » la rend a la classe.
   Future<void> _cacherLue(ContenuPresente lue) async {
     if (_envoiPartage) return;
     setState(() {
@@ -3665,8 +3588,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// L16 : fermer le document que l'enseignant regarde. Si la classe le voit,
-  /// le partage s'arrete pour toute la classe, apres confirmation.
+  /// Fermer le document que l'enseignant regarde. Si la classe le voit, le
+  /// partage s'arrete pour toute la classe, apres confirmation.
   Future<void> _fermerDocument(
     ContenuPresente lue,
     ContenuPresente? classe,
@@ -3680,9 +3603,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       );
       if (!accepte || !mounted) return;
       if (_envoiPartage) return;
-      // H11-TER : le partage s'arrete par le serveur ; tant qu'il n'a pas
-      // repondu, l'etat « Envoi en cours » est a l'ecran, un second appui ne
-      // part pas, et un refus laisse le document ouvert avec sa phrase.
+      // Le partage s'arrete par le serveur ; tant qu'il n'a pas repondu, l'etat
+      // « Envoi en cours » est a l'ecran, un second appui ne part pas, et un
+      // refus laisse le document ouvert avec sa phrase.
       setState(() {
         _envoiPartage = true;
         _echecPartage = false;
@@ -3712,9 +3635,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     });
   }
 
-  /// L16 : tourner la page du document que l'enseignant regarde. Quand la
-  /// classe voit la meme page, elle tourne pour toute la classe (D9) ; sinon
-  /// pour l'enseignant seul (l'ecart se dit dans la capsule).
+  /// Tourner la page du document que l'enseignant regarde. Quand la classe voit
+  /// la meme page, elle tourne pour toute la classe (D9) ; sinon pour
+  /// l'enseignant seul (l'ecart se dit dans la capsule).
   Future<void> _tournerLue(
     ContenuPresente lue,
     ContenuPresente? classe,
@@ -3722,9 +3645,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     int numero,
   ) async {
     final ContenuPresente? privee = _lecture;
-    // H11-TER : tourner la page de la classe est un geste courant, un seul
-    // envoi a la fois ; la page de l'enseignant seul est locale et se voit
-    // tout de suite.
+    // Tourner la page de la classe est un geste courant, un seul envoi a la
+    // fois ; la page de l'enseignant seul est locale et se voit tout de suite.
     if (privee == null) {
       return _unALaFois('page', () => _tournerPage(lue, support, numero));
     }
@@ -3743,16 +3665,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     });
   }
 
-  /// PARTAGE-GENERIQUE : la page [support] rendue par le lecteur de son
-  /// support ([SallePage.pageDuSupport]).
+  /// La page [support] rendue par le lecteur de son support
+  /// ([SallePage.pageDuSupport]).
   static Widget _pageDuSupport(
     BuildContext context,
     List<SupportDeSalle> connus,
     SupportPageFixe support,
   ) => SallePage.pageDuSupport(context, connus, support);
 
-  /// PARTAGE-GENERIQUE : la page retenue du support [id] pour la Classe :
-  /// celle de cet appareil d'abord, sinon celle du serveur.
+  /// La page retenue du support [id] pour la Classe : celle de cet appareil
+  /// d'abord, sinon celle du serveur.
   int? _pageRetenueDe(SupportDeSalle support) {
     final String? groupe = widget.groupeId;
     final int? locale = groupe == null
@@ -3766,10 +3688,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return retenue == null || retenue > support.pages ? null : retenue;
   }
 
-  /// PARTAGE-GENERIQUE : un support de la salle sur l'etagere, avec le meme
-  /// mecanisme que le Coran. L16 : la couverture l'ouvre pour l'enseignant
-  /// seul, a la page que la classe voit ([partage]), sinon a la page retenue,
-  /// sinon a la premiere.
+  /// Un support de la salle sur l'etagere, avec le meme mecanisme que le Coran.
+  /// La couverture l'ouvre pour l'enseignant seul, a la page que la classe voit
+  /// ([partage]), sinon a la page retenue, sinon a la premiere.
   SupportBibliotheque _supportDeLaBibliotheque(
     SupportDeSalle support, {
     required int? partage,
@@ -3789,7 +3710,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       aValider: support.aValider,
       repere: support.repere,
       pageArret: arret,
-      // SALLE-UN-SEUL-CORPS : ouvrir et partager, une seule action.
+      // Ouvrir et partager, une seule action.
       onOuvrir: () => _ouvrirEtPartager(
         support.contenu(
           numero: arret ?? 1,
@@ -3800,9 +3721,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// PARTAGE-GENERIQUE : partage la page [numero] de [support] a la classe.
-  /// Le droit reste celui du jeton : sans `can_publish_data`, le moteur
-  /// refuse en silence et rien ne part.
+  /// Partage la page [numero] de [support] a la classe. Le droit reste celui du
+  /// jeton : sans `can_publish_data`, le moteur refuse en silence et rien ne
+  /// part.
   Future<void> _partagerSupport(SupportDeSalle support, int numero) async {
     setState(() => _scenePremierPlan = null);
     await ref
@@ -3816,8 +3737,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         );
   }
 
-  /// PARTAGE-GENERIQUE : tourne la page du support presente, quel qu'il
-  /// soit. Le Coran passe par son presentateur (il situe sourate et verset).
+  /// Tourne la page du support presente, quel qu'il soit. Le Coran passe par
+  /// son presentateur (il situe sourate et verset).
   Future<void> _tournerPage(
     ContenuPresente presentee,
     SupportDeSalle? support,
@@ -3839,8 +3760,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       envoye = false;
     }
     if (envoye || !mounted) return;
-    // H11-TER : la classe n'a pas change de page ; la page de l'enseignant
-    // revient avec elle, et une phrase le dit en haut de l'ecran.
+    // La classe n'a pas change de page ; la page de l'enseignant revient avec
+    // elle, et une phrase le dit en haut de l'ecran.
     setState(() => _lecture = null);
     _gesteNonConfirme(
       'page-echec',
@@ -3849,12 +3770,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// S0 : la bibliotheque du Coran, puis la page presentee a la classe ;
-  /// la scene cede la place a la page.
-  /// Lot salle 2 (directeur, 25/10/2026) : la Bibliotheque montre le choix
-  /// des supports (aujourd'hui le Coran seul) au lieu
-  /// d'ouvrir le Coran d'office. Le Coran reprend a la derniere page
-  /// presentee dans la classe, sinon le choix de la sourate et du verset.
+  /// La bibliotheque du Coran, puis la page presentee a la classe ; la scene
+  /// cede la place a la page. Lot salle 2 : la Bibliotheque montre le choix des
+  /// supports (aujourd'hui le Coran seul) au lieu d'ouvrir le Coran d'office.
+  /// Le Coran reprend a la derniere page presentee dans la classe, sinon le
+  /// choix de la sourate et du verset.
   Future<void> _choisirSupport() async {
     final bool coran =
         await AppBottomSheet.ouvrir<bool>(
@@ -3877,8 +3797,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ) ??
         false;
     if (!coran || !mounted) return;
-    // L16 : le Coran s'ouvre pour l'enseignant seul ; « Partager » est
-    // accroche au document.
+    // Le Coran s'ouvre pour l'enseignant seul ; « Partager » est accroche au
+    // document.
     final int? retenue = _pageRetenue();
     if (retenue == null) return _ouvrirCoranPourSoi();
     _ouvrirPourSoi(_contenuCoran(retenue));
@@ -3891,13 +3811,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURE-PROFIL (12/11/2026) : la salle se redessine quand le fuseau du
-    // profil arrive ; chaque heure (fin de seance, refus) est formee au
-    // dessin par `DepuisSalle.heure`, a partir d'un instant garde.
+    // La salle se redessine quand le fuseau du profil arrive ; chaque heure
+    // (fin de seance, refus) est formee au dessin par `DepuisSalle.heure`, a
+    // partir d'un instant garde.
     ref.watch(monHorlogeProvider);
-    // SALLE-SECOND-APPAREIL : le garde (connexion video) a fait sortir cet
-    // appareil proprement ; la page le dit : « Vous continuez sur l'autre
-    // appareil ».
+    // Le garde (connexion video) a fait sortir cet appareil proprement ; la
+    // page le dit : « Vous continuez sur l'autre appareil ».
     ref.listen<String?>(gardePassageProvider.select((e) => e.cedeSeance), (
       String? _,
       String? seance,
@@ -3911,23 +3830,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   }
 
   Widget _dessiner(BuildContext context) =>
-      // Selection du texte (directeur, 07/11/2026) : la salle en entier est
-      // hors de la selection, l'appui long y a un role.
+      // Selection du texte : la salle en entier est hors de la selection,
+      // l'appui long y a un role.
       TexteProtege(
-        // SORTIE-SALLE (11/11/2026) : le retour du telephone quand la salle
-        // est la seule page de la pile (entree par `go`) fermerait
-        // l'application et couperait l'appel ; il reduit la salle a la place.
-        // Le retour du navigateur, lui, change d'adresse sans passer ici : la
-        // page se demonte et l'appel confie continue.
+        // Le retour du telephone quand la salle est la seule page de la pile
+        // (entree par `go`) fermerait l'application et couperait l'appel ; il
+        // reduit la salle a la place. Le retour du navigateur, lui, change
+        // d'adresse sans passer ici : la page se demonte et l'appel confie
+        // continue.
         child: PopScope<Object?>(
           canPop: !_tenu || (GoRouter.maybeOf(context)?.canPop() ?? true),
           onPopInvokedWithResult: (bool fait, Object? _) {
             if (!fait && _tenu) _quitterLEcran();
           },
-          // TRANSITIONS-SALLE : le passage d'une etape a l'autre (l'arche
-          // passe la main, la sortie), sans jamais retarder l'ecran.
-          // SALLE-SECOND-APPAREIL : le battement qui garde la place, le
-          // dialogue du premier appareil et l'attente du second.
+          // Le passage d'une etape a l'autre (l'arche passe la main, la
+          // sortie), sans jamais retarder l'ecran. Le battement qui garde la
+          // place, le dialogue du premier appareil et l'attente du second.
           child: PasserelleSecondAppareil(
             child: PassageSalle(
               etape: _etape(),
@@ -3962,15 +3880,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         depassementLu: _depassementLu(watch: true),
       ),
       surCoupure: () => unawaited(_coupureLocale()),
-      // Revue finale du 04/12 (point 1) : la fin vit avec l'appel ; la page
-      // l'affiche et la precise, la salle reduite la garde.
       pilote: _seance?.finSeance,
       child: salle,
     );
   }
 
-  /// S09 : le depassement regle par la direction pour cette Classe, tel que
-  /// le serveur l'a servi (`horloge_classe`), ou `null` tant qu'il n'est pas lu.
+  /// Le depassement regle par la direction pour cette Classe, tel que le
+  /// serveur l'a servi (`horloge_classe`), ou `null` tant qu'il n'est pas lu.
   Duration? _depassementLu({required bool watch}) {
     final String? groupe = widget.groupeId;
     if (groupe == null) return null;
@@ -3981,8 +3897,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ?.graceApresFin;
   }
 
-  /// Les bornes que les lectures de seances servent deja (FN-023), sans la
-  /// coupure servie a l'entree.
+  /// Les bornes que les lectures de seances servent deja, sans la coupure
+  /// servie a l'entree.
   BornesChrono? _bornesLues({required bool watch}) {
     final CleBornesSalle cle = (
       seanceId: widget.seanceId,
@@ -3994,10 +3910,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         : ref.read(bornesSalleProvider(cle));
   }
 
-  /// FERMETURE-15, point 4 : l'heure de la coupure est passee et la salle est
-  /// encore la (reseau coupe a la coupure, serveur muet). Le moteur la quitte
-  /// sur cet appareil, et l'ecran de fin de chaque role prend la main (le
-  /// cahier de transmission pour l'enseignant), meme sans reseau.
+  /// Point 4 : l'heure de la coupure est passee et la salle est encore la
+  /// (reseau coupe a la coupure, serveur muet). Le moteur la quitte sur cet
+  /// appareil, et l'ecran de fin de chaque role prend la main (le cahier de
+  /// transmission pour l'enseignant), meme sans reseau.
   Future<void> _coupureLocale() async {
     if (!mounted) return;
     if (_moteur case final FermetureParLeServeur fermeture) {
@@ -4015,7 +3931,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _seanceFermee();
   }
 
-  /// TRANSITIONS-SALLE : l'etape de l'ecran, lue sur l'etat deja tenu.
+  /// L'etape de l'ecran, lue sur l'etat deja tenu.
   _EtapeSalle _etape() {
     if (_finEnseignant != null || _sortieEleve != null) return _EtapeSalle.fin;
     if (_enPreparation || _avantSalle != null) return _EtapeSalle.preparation;
@@ -4028,8 +3944,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       impasse: _impasse,
     ).phase;
     return switch (phase) {
-      // SALLE-1C : l'attente de l'entree est le meme ecran que l'avant-salle
-      // (l'image et le micro y restent) : une seule etape, aucun passage.
+      // L'attente de l'entree est le meme ecran que l'avant-salle (l'image et
+      // le micro y restent) : une seule etape, aucun passage.
       PhaseSalle.materiel ||
       PhaseSalle.ouverture ||
       PhaseSalle.connexion => _EtapeSalle.preparation,
@@ -4041,9 +3957,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     };
   }
 
-  /// TRANSITIONS-SALLE : toute sortie (volontaire ou subie, impasse
-  /// comprise) est un fondu court, jamais un moment de marque. L'entree n'a
-  /// plus d'arche (SALLE-1C) : l'attente passe a la salle sans voile.
+  /// Toute sortie (volontaire ou subie, impasse comprise) est un fondu court,
+  /// jamais un moment de marque. L'entree n'a plus d'arche : l'attente passe a
+  /// la salle sans voile.
   FaconPassage _passage(Object avant, Object apres) {
     if (avant == _EtapeSalle.salle &&
         (apres == _EtapeSalle.fin || apres == _EtapeSalle.refus)) {
@@ -4052,8 +3968,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return FaconPassage.aucune;
   }
 
-  /// SALLE-1C : l'etape de l'entree que dit l'attente, ou `null` hors
-  /// attente (la salle, une impasse).
+  /// L'etape de l'entree que dit l'attente, ou `null` hors attente (la salle,
+  /// une impasse).
   EtapeEntree? _etapeEntree() {
     if (_enPreparation || _avantSalle != null) return null;
     final PhaseSalle phase = VueSalle.depuis(
@@ -4089,12 +4005,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final bool parle =
         !_sansMicro &&
         (_suitLesCours(session) || session.role == AppRole.teacher);
-    // SALLE-FIN-ET-ENTREE : salle deja ouverte, l'essai est celui de qui
-    // parlera ; la visite muette n'ouvre ni camera ni micro.
-    // SALLE-UX-1216 (16/12/2026, eleve sur iPhone) : sur iOS, pendant
-    // l'entree, plus d'essai : la camera et le micro sont rendus avant la
-    // connexion (`AvantSalle._rejoindre`), et rien ne les rouvre tant qu'elle
-    // dure. Ailleurs, SALLE-1C : l'image reste pendant l'entree.
+    // Salle deja ouverte, l'essai est celui de qui parlera ; la visite muette
+    // n'ouvre ni camera ni micro. Sur iOS, pendant l'entree, plus d'essai : la
+    // camera et le micro sont rendus avant la connexion
+    // (`AvantSalle._rejoindre`), et rien ne les rouvre tant qu'elle dure.
     final bool apercu = AvantSalle.rendreEssaiAvantEntree
         ? entree == null && (ouverture != AvantSalle.ouverteMaintenant || parle)
         : (entree == null && ouverture != AvantSalle.ouverteMaintenant) ||
@@ -4117,10 +4031,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               ? RoleSalle.enseignant
               : RoleSalle.eleve,
         ),
-        // Revue finale du pilote (04/12/2026, point 3) : les conseils
-        // d'eleve et l'introduction selon la capacite de suivre le cours
-        // (eleve, ou adulte autonome), celle qui ouvre deja la preparation
-        // de l'eleve ; qui enseigne ou observe lit sa variante.
         suitLeCours: _suitLesCours(session),
         onMicroChoisi: (String? micro) => _microChoisi = micro,
         onRejoindre: (ChoixCamera? camera) {
@@ -4131,11 +4041,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           unawaited(_entrer());
         },
         onRetour: _rentrer,
-        // Revue du pilote (04/12/2026, points 3 et 5) : la regle de
-        // l'Accueil de l'eleve, mineur ou Interface guidee. Le billet le
-        // dit (Accueil de l'eleve, standard et Accessibilite ; tuteur pour
-        // son enfant) ; a defaut, l'age lu sur le serveur, celui que la
-        // salle lit deja (MA-TUTOIEMENT-1), ou l'Interface guidee du compte.
+        // Le billet le dit (Accueil de l'eleve, standard et Accessibilite ;
+        // tuteur pour son enfant) ; a defaut, l'age lu sur le serveur, celui
+        // que la salle lit deja, ou l'Interface guidee du compte.
         tutoiement:
             widget.tutoiement ||
             widget.interfaceGuidee ||
@@ -4152,17 +4060,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // alors sur la racine, qui redirige, au lieu de l'accueil du role.
     final String? monProfil = ref.watch(sessionProvider).profileId;
 
-    // CLV-03 (CL-4.5) : la preparation de l'enseignant, avant toute
-    // connexion. « Entrer dans la classe » lance l'entree existante.
+    // La preparation de l'enseignant, avant toute connexion. « Entrer dans la
+    // classe » lance l'entree existante.
     final SessionState session = ref.watch(sessionProvider);
     // Session pas encore lue : aucune preparation n'est choisie a l'aveugle.
     if (_enPreparation && !session.resolue) {
       return const PageShell(actionsCoquille: false, child: SizedBox.shrink());
     }
-    // Seuls l'eleve et l'enseignant ont une preparation. Le tuteur
-    // observateur n'en a AUCUNE (D-14), et un autre role (admin, controleur)
-    // garde le comportement de son role : l'entree directe, jamais la
-    // preparation enseignant par defaut (revue CL-4.R, m8).
+    // Seuls l'eleve et l'enseignant ont une preparation. Le tuteur observateur
+    // n'en a AUCUNE (D-14), et un autre role (admin, controleur) garde le
+    // comportement de son role : l'entree directe, jamais la preparation
+    // enseignant par defaut.
     if (_enPreparation &&
         !_suitLesCours(session) &&
         session.role != AppRole.teacher) {
@@ -4171,7 +4079,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         if (mounted) _proposerEntree(redessiner: true);
       });
     }
-    // PRE-ELV-01 (CL-4.6) : la preparation presque silencieuse de l'eleve.
+    // La preparation presque silencieuse de l'eleve.
     if (_enPreparation && _suitLesCours(session)) {
       final String? groupe = widget.groupeId;
       final bool guidee = session.interfaceMode == InterfaceMode.enfant;
@@ -4185,7 +4093,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           unawaited(_entrer());
         },
         // En Interface guidee, « Retour a l'accueil » mene a l'accueil de
-        // l'eleve (spec 02 §2.2) ; en standard, « Retour a la Classe ».
+        // l'eleve ; en standard, « Retour a la Classe ».
         onRetour: guidee
             ? _rentrer
             : () => GoRouter.of(context).go(
@@ -4203,12 +4111,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           setState(() => _enPreparation = false);
           unawaited(_entrer());
         },
-        // SALF-03 : l'ecran d'origine, sinon la classe, sinon la racine.
+        // L'ecran d'origine, sinon la classe, sinon la racine.
         onRetour: _quitterLEcran,
       );
     }
 
-    // C1-FENETRE : l'avant-salle, de T-20 a T-5 (aucune connexion).
+    // L'avant-salle, de T-20 a T-5 (aucune connexion).
     final DateTime? ouvertureSalle = _avantSalle;
     if (ouvertureSalle != null) {
       return _attenteSalle(session, ouverture: ouvertureSalle);
@@ -4224,7 +4132,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           onNaviguer: (String route) => GoRouter.of(context).go(route),
         ),
         onOuvrirCahier: _ouvrirCahier,
-        // UX-043 : seance close par le serveur, aucun retour propose.
+        // Seance close par le serveur, aucun retour propose.
         onRetournerSalle: (fin.fin?.close ?? false)
             ? null
             : _retournerDansLaSalle,
@@ -4260,16 +4168,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 ? Routes.eleveSuivi
                 : CheminsTcA.espaceGroupe(groupe),
           ),
-          // L'aide vit dans Mon espace (MA14, MA-8).
+          // L'aide vit dans Mon espace.
           onAide: () => GoRouter.of(context).go(Routes.compte),
         );
       }
       return ResultatSeance(
         issue: sortie,
         finA: _finServeur,
-        // NON-BRANCHE-LIVRAISON 5 : le Retour eclair apres une seance
-        // terminee. Le serveur decide s'il pose une question (une seance sur
-        // quatre en moyenne) ; sans question, la carte n'occupe aucune place.
+        // Le Retour eclair apres une seance terminee. Le serveur decide s'il
+        // pose une question (une seance sur quatre en moyenne) ; sans question,
+        // la carte n'occupe aucune place.
         complement: sortie == IssueSeance.terminee
             ? CarteFeedbackSeance(sessionId: widget.seanceId)
             : null,
@@ -4291,10 +4199,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       );
     }
 
-    // SALLE-1C (E01, E02, E04) : l'attente de l'entree est l'avant-salle
-    // elle-meme, avec l'image et le micro de la personne devant elle et une
-    // phrase qui dit ce qu'on attend. Plus d'arche claire, plus d'ecran
-    // « Verification de votre micro ».
+    // L'attente de l'entree est l'avant-salle elle-meme, avec l'image et le
+    // micro de la personne devant elle et une phrase qui dit ce qu'on attend.
+    // Plus d'arche claire, plus d'ecran « Verification de votre micro ».
     final EtapeEntree? entree = _etapeEntree();
     if (entree != null) return _attenteSalle(session, entree: entree);
 
@@ -4313,13 +4220,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       ref,
       presence,
     );
-    // CAMARADES (directeur, 12/11/2026, journal D-040 ; amende PHOTOS-2b du
-    // 04/11) : TOUT eleve, enfant compris, nomme ses camarades par leur
-    // prenom, lu sur le serveur (`camarades_classe_eleve`), jamais leur nom
-    // de famille. L'eleve adulte garde aussi la lecture de sa Classe. Hors
-    // de cette liste, un inconnu reste sans nom chez l'eleve et le tuteur ;
-    // seuls l'enseignant et le controleur, qui lisent la liste, gardent
-    // « Participant ».
+    // CAMARADES : TOUT eleve, enfant compris, nomme ses camarades par leur
+    // prenom, lu sur le serveur (`camarades_classe_eleve`), jamais leur nom de
+    // famille. L'eleve adulte garde aussi la lecture de sa Classe. Hors de
+    // cette liste, un inconnu reste sans nom chez l'eleve et le tuteur ; seuls
+    // l'enseignant et le controleur, qui lisent la liste, gardent « Participant
+    // ».
     final RoleSalle roleSalle = RoleSalle.depuis(_acces?.role);
     final List<CamaradeSeance> camarades = <CamaradeSeance>[
       if (roleSalle == RoleSalle.eleve)
@@ -4352,16 +4258,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       impasse: _impasse,
     );
     final bool enImpasse = vue.phase == PhaseSalle.refus;
-    // SALLE-ENCRE-1 : les textes de la salle prennent l'encre du registre
-    // `salle` (celle que `PageImmersive` pose en fond) pour TOUS les roles,
-    // hors Mode Accessibilite aussi (`_encreSalle`). Ce drapeau ne garde que
-    // le bandeau permanent pose sur la surface des vignettes (MA-5) : le
-    // bandeau n'est pas du perimetre (JUR-APP-1).
+    // Les textes de la salle prennent l'encre du registre `salle` (celle que
+    // `PageImmersive` pose en fond) pour TOUS les roles, hors Mode
+    // Accessibilite aussi (`_encreSalle`). Ce drapeau ne garde que le bandeau
+    // permanent pose sur la surface des vignettes : le bandeau n'est pas du
+    // perimetre.
     final bool encreAccessible =
         vue.role == RoleSalle.eleve &&
         ref.watch(modeAccessibiliteActifProvider);
 
-    // S06 : l'heure de la seance, lue a une seule source.
+    // L'heure de la seance, lue a une seule source.
     final DateTime maintenantSeance = ref.watch(maintenantProvider)();
     final List<_Presence> lignes = _Presence.composer(
       presence: presence,
@@ -4385,10 +4291,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         vue.role == RoleSalle.eleve &&
         (ref.watch(monTuteurObserveProvider(widget.seanceId)).value ?? false);
 
-    // **L'annonce a l'enseignant, ici.** C'est la seule salle d'enseignant
-    // (l'ancienne `/tc/classe` est supprimee depuis le 17/10/2026), ou mene le
-    // bouton « Lancer » de sa journee (`ENS-02`). Sans elle, un enseignant
-    // ferait cours devant un parent sans le savoir.
+    // **L'annonce a l'enseignant, ici.** C'est la seule salle d'enseignant, ou
+    // mene le bouton « Lancer » de sa journee. Sans elle, un enseignant ferait
+    // cours devant un parent sans le savoir.
     //
     // Meme raison qu'au-dessus pour la condition de role : elle n'ajoute aucune
     // securite -- `annonces_observation` leve `insufficient_privilege` pour qui
@@ -4412,23 +4317,23 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           )
         : null;
 
-    // D9 : l'eleve lit la page du Coran que l'enseignant presente (canal de
-    // donnees, `contenuPresenteProvider`), en lecture seule, dans la meme
-    // composition que la presentation lue (le document, puis la scene).
+    // L'eleve lit la page du Coran que l'enseignant presente (canal de donnees,
+    // `contenuPresenteProvider`), en lecture seule, dans la meme composition
+    // que la presentation lue (le document, puis la scene).
     final ContenuPresente? pageEleve = vue.role == RoleSalle.eleve && !enImpasse
         ? ref.watch(contenuPresenteProvider).value
         : null;
-    // PARTAGE-GENERIQUE : les etats de lecture du mushaf ne valent que pour
-    // le Coran ; un autre support a son lecteur.
+    // Les etats de lecture du mushaf ne valent que pour le Coran ; un autre
+    // support a son lecteur.
     final bool coranEleve = pageEleve?.estCoran ?? false;
-    // D9 : l'enseignant presente une page (le flux qu'il lit lui-meme) : sur
+    // L'enseignant presente une page (le flux qu'il lit lui-meme) : sur
     // telephone, la page prend alors toute la largeur ou toute la hauteur.
     final ContenuPresente? pagePresentee = _panneauEnseignant(vue) && !enImpasse
         ? ref.watch(contenuPresenteProvider).value
         : null;
     // Le panneau de l'enseignant lit d'abord la page (etats de lecture) : la
-    // page ne prend la place que si elle est lue. PAGES-FLUIDES : dans le
-    // meme cache que le rendu (`etatPagePresentee`), plus de seconde lecture.
+    // page ne prend la place que si elle est lue. Dans le meme cache que le
+    // rendu (`etatPagePresentee`), plus de seconde lecture.
     final bool pageEnseignant =
         pagePresentee != null &&
         pagePresentee.estCoran &&
@@ -4439,33 +4344,30 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         coranEleve &&
         pageCoranLisible(ref, pageEleve.page);
 
-    // S0 (arbitrage du pilote, 24/10/2026) : une fois dans la salle,
-    // l'eleve, la guidee et l'enseignant passent par la salle de seance
-    // (`SalleSeance`), raccordee par `DepuisSalle`. L'entree, l'impasse,
-    // l'observateur et le controleur gardent leur rendu.
+    // Une fois dans la salle, l'eleve, la guidee et l'enseignant passent par la
+    // salle de seance (`SalleSeance`), raccordee par `DepuisSalle`. L'entree,
+    // l'impasse, l'observateur et le controleur gardent leur rendu.
     if (vue.dansLaSalle) {
       final ContenuPresente? presentee =
           vue.role == RoleSalle.eleve || _panneauEnseignant(vue)
           ? ref.watch(contenuPresenteProvider).value
           : null;
-      // L16 : ce que l'enseignant regarde : le document ouvert pour lui seul,
-      // sinon ce que la classe voit. L'eleve voit ce que la classe voit.
+      // Ce que l'enseignant regarde : le document ouvert pour lui seul, sinon
+      // ce que la classe voit. L'eleve voit ce que la classe voit.
       final ContenuPresente? lue = _panneauEnseignant(vue)
           ? (_lecture ?? presentee)
           : presentee;
       // Lot salle 2 : la page que l'enseignant presente est retenue pour la
-      // classe. Lot salle 3 (directeur, 25/10/2026) : elle ne se rouvre plus
-      // seule a l'entree ; « Ouvrir le Coran » la propose (choix de
-      // l'enseignant).
-      // CAHIER-C1 (06/11/2026) : la page part aussi au serveur, pour la
-      // preparation de la seance suivante et pour le remplacant ; le serveur
-      // retrouve la classe par la seance.
+      // classe. Lot salle 3 : elle ne se rouvre plus seule a l'entree ; «
+      // Ouvrir le Coran » la propose (choix de l'enseignant). La page part
+      // aussi au serveur, pour la preparation de la seance suivante et pour le
+      // remplacant ; le serveur retrouve la classe par la seance.
       final String? groupe = widget.groupeId;
-      // PARTAGE-GENERIQUE : la page d'un autre support ne s'ecrit jamais
-      // dans la memoire du Coran (elle ecraserait la page du Coran de la
-      // Classe) ; elle a la sienne, par Classe et par support.
-      // S01 : l'ecriture de la memoire sort de `build()` ; elle part par un
-      // ecouteur, a chaque page presentee (et a l'entree, `fireImmediately`).
+      // La page d'un autre support ne s'ecrit jamais dans la memoire du Coran
+      // (elle ecraserait la page du Coran de la Classe) ; elle a la sienne, par
+      // Classe et par support. L'ecriture de la memoire sort de `build()` ;
+      // elle part par un ecouteur, a chaque page presentee (et a l'entree,
+      // `fireImmediately`).
       if (vue.role == RoleSalle.enseignant) {
         void retenir(ContenuPresente? presentee) {
           if (presentee == null) return;
@@ -4505,20 +4407,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           });
         }
       }
-      // CAHIER-C1 : la page retenue au serveur, lue une fois a l'entree, pour
-      // « Reprendre page N » sur un autre appareil.
+      // La page retenue au serveur, lue une fois a l'entree, pour « Reprendre
+      // page N » sur un autre appareil.
       if (vue.role == RoleSalle.enseignant) {
         ref.watch(pageRepriseSeanceProvider(widget.seanceId));
-        // PARTAGE-GENERIQUE : les pages retenues des autres supports, lues
-        // seulement quand la salle en connait (aucun en production).
+        // Les pages retenues des autres supports, lues seulement quand la salle
+        // en connait (aucun en production).
         if (ref.watch(supportsDeSalleProvider).isNotEmpty) {
           ref.watch(pagesRepriseSupportsProvider(widget.seanceId));
         }
       }
-      // Plan de composition du 26/10/2026 : le nom de la Classe et le titre
-      // de l'enseignant (« Sayyida Amina ») en haut de la salle. Revue de la
-      // PR 60 : l'enseignant lit le nom de sa Classe dans les siennes
-      // (`mes_groupes_v`) ; la vue des familles ne lui rend rien.
       final String nomClasse = _nomClasse(ref, vue.role);
       final VueSeance? seance = DepuisSalle.vue(
         salle: vue,
@@ -4535,33 +4433,30 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         groupeId: widget.groupeId,
         age: _ageDeLEleve(),
         releveTenu: _envoiReleve.tenuParLeServeur,
-        // PARTAGE-GENERIQUE : le support presente, quel qu'il soit.
+        // Le support presente, quel qu'il soit.
         supportPresente: lue == null
             ? null
             : supportPresenteDe(lue, ref.watch(supportsDeSalleProvider)),
         videoSuspendue: _repliAffiche.videoSuspendue,
-        // RESEAU-ELEVES : le reseau de chacun, filtre (barres, alerte).
+        // Le reseau de chacun, filtre (barres, alerte).
         reseaux: _suiviReseau.etats(),
-        // La Dynamique chrono dit le reseau partout. SALLE-UN-SEUL-CORPS
-        // (directeur, 11/12/2026) : au telephone de l'enseignant aussi (l'ile
-        // y a sa place en haut) ; aucun bandeau de reseau sur la page.
+        // La Dynamique chrono dit le reseau partout. Au telephone de
+        // l'enseignant aussi (l'ile y a sa place en haut) ; aucun bandeau de
+        // reseau sur la page.
         reseauDansIle: true,
-        // FN-023 : le chrono du temps restant, sur les bornes que le serveur
-        // sert deja (seances de l'enseignant ou de l'eleve).
-        // FERMETURE-15 (point 2) : le chrono s'arrete a l'heure de la coupure
-        // servie a l'entree quand le serveur l'a donnee.
+        // Le chrono du temps restant, sur les bornes que le serveur sert deja
+        // (seances de l'enseignant ou de l'eleve). Le chrono s'arrete a l'heure
+        // de la coupure servie a l'entree quand le serveur l'a donnee.
         chrono: bornesDuChrono(_bornesLues(watch: true), _acces),
       );
-      // FERMETURE-SALLE : le moteur apprend la fin du depassement autorise
-      // (servie par le serveur) ; a ce moment, il demande au serveur de
-      // relire la regle. Il ne ferme rien lui-meme.
+      // Le moteur apprend la fin du depassement autorise (servie par le
+      // serveur) ; a ce moment, il demande au serveur de relire la regle. Il ne
+      // ferme rien lui-meme.
       if (_moteur case final FermetureParLeServeur fermeture) {
-        // FERMETURE-15 : l'heure du serveur, dite sur l'horloge de l'appareil
-        // (la veille compte sur celle-ci, le chrono sur celle du serveur).
-        // Revue adverse du 04/12 (H) : l'heure de la coupure servie a
-        // l'entree (`coupure_a`) d'abord ; les bornes des listes de seances
-        // seulement a defaut. Sans liste lue (tuteur, direction, seance hors
-        // Classe), la veille est quand meme armee.
+        // L'heure du serveur, dite sur l'horloge de l'appareil (la veille
+        // compte sur celle-ci, le chrono sur celle du serveur). Sans liste lue
+        // (tuteur, direction, seance hors Classe), la veille est quand meme
+        // armee.
         fermeture.finPorteUtc = heureServeurSurAppareil(
           _acces?.coupureUtc ?? seance?.chrono?.finDepassementUtc,
           ref.read(horlogeChronoProvider),
@@ -4606,8 +4501,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       );
     }
 
-    // ENTREE-ROBUSTE : la meme annonce du son bloque que dans la salle de
-    // seance (tuteur observateur, autres roles).
+    // La meme annonce du son bloque que dans la salle de seance (tuteur
+    // observateur, autres roles).
     return CoucheAnnonceGeste(
       annonce: null,
       child: PageImmersive(
@@ -4617,13 +4512,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           vue: vue,
           monTuteurObserve: monTuteurObserve,
           annonces: annonces,
-          // L'eleve lit SON etat, et lui seul : la section 6.6 le dit deux fois,
-          // et la vue en base le lui impose de toute facon. L'observateur, lui,
-          // n'a aucun etat pedagogique a lire -- il assiste.
-          // ENTREE-ROBUSTE (relecture du 12/11) : quand ce compte est deja
-          // dans la salle sur un autre appareil, « Votre presence : a quitte
-          // le cours » contredirait le message de l'impasse (la personne EST
-          // dans la salle, ailleurs) : l'etat n'est pas affiche.
+          // L'eleve lit SON etat, et lui seul : la section 6.6 le dit deux
+          // fois, et la vue en base le lui impose de toute facon.
+          // L'observateur, lui, n'a aucun etat pedagogique a lire -- il
+          // assiste. Quand ce compte est deja dans la salle sur un autre
+          // appareil, « Votre presence : a quitte le cours » contredirait le
+          // message de l'impasse (la personne EST dans la salle, ailleurs) :
+          // l'etat n'est pas affiche.
           mienne:
               vue.role == RoleSalle.eleve &&
                   _impasse != CauseImpasse.ouverteAilleurs &&
@@ -4683,7 +4578,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 document: PanneauEnseignantSalle(seanceId: widget.seanceId),
                 pageCoran: pageEnseignant,
               )
-            // D9 : l'eleve voit la page du Coran presentee.
+            // L'eleve voit la page du Coran presentee.
             : pageEleve != null
             ? _CorpsDocument(
                 vue: vue,
@@ -4710,8 +4605,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 presentationLue: true,
                 pageCoran: pageEleveLisible,
               )
-            // TB-11a : le tuteur observateur lit la presentation, meme
-            // composition (le document d'abord, la scene ensuite).
             : presentation != null
             ? _CorpsDocument(
                 vue: vue,
@@ -4719,15 +4612,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 document: _PresentationLue(vue: presentation),
                 presentationLue: true,
               )
-            // ELV-2-BIS : le tuteur qui observe lit la meme verite que
-            // l'eleve (remplacant, report, annulation et son motif).
+            // Le tuteur qui observe lit la meme verite que l'eleve (remplacant,
+            // report, annulation et son motif).
             : _Corps(vue: vue, lignes: lignes, attente: _attenteServie(vue)),
       ),
     );
   }
 }
 
-/// TRANSITIONS-SALLE : les etapes d'un ecran de salle, pour ses passages.
+/// Les etapes d'un ecran de salle, pour ses passages.
 enum _EtapeSalle { preparation, salle, refus, fin }
 
 /// L'annonce de tete d'une pause qui commence.
@@ -4737,12 +4630,11 @@ AnnonceGeste annoncePause() => AnnonceGeste(
   message: t.salle.situations.pause,
 );
 
-/// SITUATIONS-GRAVES (directeur, 11/11/2026, defaut n° 2) : ce que l'eleve
-/// sait de son enseignant. Une annonce par changement, jamais en boucle :
-/// « pas encore arrive » a la premiere observation sans lui, « n'est plus
-/// dans la salle » quand il part ; rien quand il est la. Seule la presence
-/// lue dans la salle decide : la fermeture de la salle et les micros restent
-/// au serveur.
+/// Ce que l'eleve sait de son enseignant. Une annonce par changement, jamais en
+/// boucle : « pas encore arrive » a la premiere observation sans lui, « n'est
+/// plus dans la salle » quand il part ; rien quand il est la. Seule la presence
+/// lue dans la salle decide : la fermeture de la salle et les micros restent au
+/// serveur.
 class VeilleEnseignant {
   bool _vu = false;
   bool _dit = false;
@@ -4785,8 +4677,8 @@ class VeilleEnseignant {
   }
 }
 
-/// SITUATIONS-GRAVES (11/11/2026, defaut n° 3) : l'annonce de tete d'un
-/// micro que le navigateur refuse : ce qui se passe, puis quoi faire.
+/// L'annonce de tete d'un micro que le navigateur refuse : ce qui se passe,
+/// puis quoi faire.
 AnnonceGeste annonceMicroBloque(CauseMicroBloque cause) => AnnonceGeste(
   cle: const ValueKey<String>('micro-bloque-annonce'),
   titre: t.salle.situations.microEchecTitre,
@@ -4812,9 +4704,8 @@ String causeEchecCamera(String erreur) {
 
 /// S0.2 : le panneau Eleves de l'enseignant dans la salle de seance : la
 /// presence de chacun (J3 : jamais « absent » sans le savoir, consolide ou
-/// non), puis le roster reel de la seance (fiche, rappel discret).
-/// Salle en groupe (30/10/2026) : les eleves sortis de la seance, pour qui
-/// peut les readmettre.
+/// non), puis le roster reel de la seance (fiche, rappel discret). Salle en
+/// groupe : les eleves sortis de la seance, pour qui peut les readmettre.
 typedef SortisSalle = ({
   AsyncValue<List<EleveSorti>> lecture,
   ValueChanged<EleveSorti> onReadmettre,
@@ -4880,9 +4771,9 @@ class _ElevesSeance extends StatelessWidget {
   }
 }
 
-/// Salle en groupe (30/10/2026) : « Sortis du cours » et « Readmettre ».
-/// Rien pendant la lecture ni quand personne n'est sorti (le cas courant) ;
-/// une lecture en echec (reseau coupe compris) le dit, avec « Reessayer ».
+/// Salle en groupe : « Sortis du cours » et « Readmettre ». Rien pendant la
+/// lecture ni quand personne n'est sorti (le cas courant) ; une lecture en
+/// echec (reseau coupe compris) le dit, avec « Reessayer ».
 class _ElevesSortis extends StatelessWidget {
   const _ElevesSortis({required this.sortis});
 
@@ -4942,8 +4833,8 @@ class _LigneEleve extends StatelessWidget {
   final _Presence personne;
   final VoidCallback? onFiche;
 
-  /// Salle en groupe (30/10/2026) : le menu des gestes de l'enseignant sur
-  /// cet eleve, au bord de fin, ou `null`.
+  /// Salle en groupe : le menu des gestes de l'enseignant sur cet eleve, au
+  /// bord de fin, ou `null`.
   final Widget? gestes;
 
   @override
@@ -4956,8 +4847,8 @@ class _LigneEleve extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          // Fiche 1, ligne 14 (27/10/2026) : etroit ou texte agrandi, l'etat
-          // passe sous le prenom plutot que de le tronquer.
+          // Fiche 1, ligne 14 : etroit ou texte agrandi, l'etat passe sous le
+          // prenom plutot que de le tronquer.
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
@@ -5013,10 +4904,10 @@ class _LigneEleve extends StatelessWidget {
   }
 }
 
-/// S1 : la portee de la synchronisation autour de la salle de seance : le
-/// depot local de la seance, l'emission de l'ecriture, et des outils neufs
-/// pour cette salle (jamais ceux de la precedente). Sans synchronisation
-/// (pas de jeton), la salle est rendue telle quelle.
+/// La portee de la synchronisation autour de la salle de seance : le depot
+/// local de la seance, l'emission de l'ecriture, et des outils neufs pour cette
+/// salle (jamais ceux de la precedente). Sans synchronisation (pas de jeton),
+/// la salle est rendue telle quelle.
 class _AvecSynchro extends StatelessWidget {
   const _AvecSynchro({required this.synchro, required this.child});
 
@@ -5044,26 +4935,23 @@ class _AvecSynchro extends StatelessWidget {
   }
 }
 
-/// S0.2 : l'etat de presence de l'eleve dans la salle de seance (section
-/// 6.6 : le sien, et aucun autre), et l'eleve qui recite (point 2 du
-/// 30/10/2026).
+/// S0.2 : l'etat de presence de l'eleve dans la salle de seance (section 6.6 :
+/// le sien, et aucun autre), et l'eleve qui recite.
 ///
-/// DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026 : « le chrono cache le
-/// document ») : ce ne sont plus des pastilles posees a cote de la barre,
-/// sur la page, mais des marques de la Dynamique chrono (point de couleur lu,
-/// en clair quand elle est depliee).
+/// Ce ne sont plus des pastilles posees a cote de la barre, sur la page, mais
+/// des marques de la Dynamique chrono (point de couleur lu, en clair quand elle
+/// est depliee).
 @visibleForTesting
 List<MarqueChrono> marquesPresence({
   required VuePresence mienne,
   ParoleSalle? parole,
 }) {
-  // CHRONO-ETAT (directeur, 11/11/2026) : « En salle » est deja dit par la
-  // ligne d'etat ; la marque ne reste que pour ce qui s'en ecarte (« Pas
-  // encore la », « En retard »...). RESEAU-ELEVES (defaut C6-4) : la
-  // reconnexion et la coupure de ma propre connexion sont dites par la ligne
-  // d'etat ; la marque ne les redit pas.
-  // S04 : qui est dans la salle n'y est plus « pas encore la » ; tant que la
-  // vue du serveur n'a pas rattrape l'entree, ni point ni mot ne le disent.
+  // « En salle » est deja dit par la ligne d'etat ; la marque ne reste que pour
+  // ce qui s'en ecarte (« Pas encore la », « En retard »...). La reconnexion et
+  // la coupure de ma propre connexion sont dites par la ligne d'etat ; la
+  // marque ne les redit pas. Qui est dans la salle n'y est plus « pas encore la
+  // » ; tant que la vue du serveur n'a pas rattrape l'entree, ni point ni mot
+  // ne le disent.
   final bool ditAilleurs =
       etatAvantEntree(mienne.etat) ||
       mienne.etat == EtatPresence.presente ||
@@ -5076,15 +4964,14 @@ List<MarqueChrono> marquesPresence({
         libelle: LignePresence.libelle(mienne.etat),
         ton: mienne.ton,
       ),
-    // DYNAMIQUE-CHRONO-2 : prenom inconnu de qui regarde, « Un eleve
-    // recite ».
+    // Prenom inconnu de qui regarde, « Un eleve recite ».
     if (p != null) MarqueChrono.recitation(libelle: titreRecitation(p.prenom)),
   ];
 }
 
-/// S04 : un etat « avant l'entree » ; dans la salle, il ne se montre ni ne se
-/// lit (le lecteur d'ecran n'a pas a entendre « Pas encore la » d'une personne
-/// qui est en ligne).
+/// Un etat « avant l'entree » ; dans la salle, il ne se montre ni ne se lit (le
+/// lecteur d'ecran n'a pas a entendre « Pas encore la » d'une personne qui est
+/// en ligne).
 @visibleForTesting
 bool etatAvantEntree(EtatPresence etat) =>
     etat == EtatPresence.planifiee ||
@@ -5115,10 +5002,10 @@ class _ErreurCamera extends StatelessWidget {
     final String cause = navigateur == null
         ? t.salle.cameraEchecAbsente
         : causeEchecCamera(navigateur);
-    // K4 (directeur, 25/10/2026) : l'erreur de camera est une pilule
-    // translucente sous la ligne d'etat, dans la couche qui se masque, jamais
-    // un bloc qui pousse la page. Ce qui manque, la cause et quoi faire
-    // (K-59) ; le message du navigateur va a la supervision, pas a l'ecran.
+    // L'erreur de camera est une pilule translucente sous la ligne d'etat, dans
+    // la couche qui se masque, jamais un bloc qui pousse la page. Ce qui
+    // manque, la cause et quoi faire (K-59) ; le message du navigateur va a la
+    // supervision, pas a l'ecran.
     final TextStyle style = palette.piluleSalle.applyTo(
       textes.bodySmall ?? const TextStyle(),
     );
@@ -5243,9 +5130,9 @@ class _Entete extends StatelessWidget {
 
     final _EtatLien? etatDuLien = _etatDuLien(vue);
 
-    // SALLE-200-1 : texte agrandi au-dela du seuil, l'en-tete se resserre en
-    // une seule rangee qui passe a la ligne au lieu de s'empiler (pastille du
-    // lien, ma presence, lien vers la liste) : le support garde la hauteur.
+    // Texte agrandi au-dela du seuil, l'en-tete se resserre en une seule rangee
+    // qui passe a la ligne au lieu de s'empiler (pastille du lien, ma presence,
+    // lien vers la liste) : le support garde la hauteur.
     if (!motEtatVisible(context)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -5257,7 +5144,7 @@ class _Entete extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               ?_pastilleDuLien(etatDuLien),
-              // SALLE-DECOMPTE-BARRE : la fin, sur la rangee du haut.
+              // La fin, sur la rangee du haut.
               if (PorteeFinSeance.aDire(context))
                 DecompteFinSeance(
                   surface: AppPalette.of(context).surfaceInverse,
@@ -5317,11 +5204,9 @@ class _Entete extends StatelessWidget {
             // La qualite du lien se dit en MOTS. Une pastille de couleur seule
             // ne represente jamais un etat critique (invariant J7). La pastille
             // porte deja le mot quand la phase est `instable` : on ne le repete
-            // pas a cote d'elle.
-            // SALLE-DECOMPTE-BARRE (directeur, 16/12/2026) : chez qui n'a
-            // pas la barre du chrono (tuteur observateur, controleur), la fin
-            // se dit dans la rangee du haut, sur une ligne, jamais sur la
-            // page.
+            // pas a cote d'elle. Chez qui n'a pas la barre du chrono (tuteur
+            // observateur, controleur), la fin se dit dans la rangee du haut,
+            // sur une ligne, jamais sur la page.
             if (PorteeFinSeance.aDire(context)) ...<Widget>[
               Ecart.hSm,
               Flexible(
@@ -5362,8 +5247,7 @@ class _Entete extends StatelessWidget {
             ],
           ],
         ),
-        // Visible en permanence, discrete, jamais superposee au contenu
-        // (specification d'etape section 7, `ELV-03`).
+        // Visible en permanence, discrete, jamais superposee au contenu.
         if (mienne case final VuePresence etat) ...<Widget>[
           Ecart.vSm,
           _SurLaSalle(
@@ -5402,14 +5286,14 @@ typedef _EtatLien = (String, TonEtat, EtatPastilleSeance?);
 /// L'etat du lien, en mot et en ton.
 ///
 /// **Chaque etat porte son mot** (invariant J7) : une pastille jaune sans
-/// libelle ne dirait rien a qui ne distingue pas les couleurs, et rien du
-/// tout a qui ecoute l'ecran. Les cinq etats du protocole sont donc cinq
-/// libelles, et « instable » reprend le mot que la qualite du lien emploie
-/// deja plutot que d'en inventer un jumeau.
+/// libelle ne dirait rien a qui ne distingue pas les couleurs, et rien du tout
+/// a qui ecoute l'ecran. Les cinq etats du protocole sont donc cinq libelles,
+/// et « instable » reprend le mot que la qualite du lien emploie deja plutot
+/// que d'en inventer un jumeau.
 ///
-/// UX-042 (01/11/2026) : en impasse (`refus` : seance terminee, salle
-/// fermee, acces retire), aucun etat du lien. « En direct » au-dessus de
-/// « Seance terminee » contredisait l'ecran.
+/// En impasse (`refus` : seance terminee, salle fermee, acces retire), aucun
+/// etat du lien. « En direct » au-dessus de « Seance terminee » contredisait
+/// l'ecran.
 _EtatLien? _etatDuLien(VueSalle vue) => switch (vue.phase) {
   PhaseSalle.reconnexion => (
     t.salle.reconnexionCourt,
@@ -5435,9 +5319,9 @@ _EtatLien? _etatDuLien(VueSalle vue) => switch (vue.phase) {
   ),
 };
 
-/// La pastille de l'etat du lien : « En direct » passe par le composant
-/// partage d'etat de seance (ON-AIR-1), les autres etats par `StatusPill`.
-/// `null` en impasse : rien a dire sur le lien (UX-042).
+/// La pastille de l'etat du lien : « En direct » passe par le composant partage
+/// d'etat de seance, les autres etats par `StatusPill`. `null` en impasse :
+/// rien a dire sur le lien.
 Widget? _pastilleDuLien(_EtatLien? etat) {
   if (etat == null) return null;
   final EtatPastilleSeance? seance = etat.$3;
@@ -5472,11 +5356,11 @@ class _EnteteControle extends StatelessWidget {
     // reserve vaut 0.
     final Widget reserve = SizedBox(width: ReserveCoinFin.de(context));
 
-    // SALLE-200-1 : texte agrandi au-dela du seuil, la zone haute tient sur
-    // une ligne : l'etat du lien, puis « Quitter » en icone seule (nom lu et
-    // infobulle), toujours au bord de fin. Le titre reste annonce comme
-    // en-tete au lecteur d'ecran ; le rappel du controleur, au-dessus des
-    // commandes, dit deja la visite en toutes lettres.
+    // Texte agrandi au-dela du seuil, la zone haute tient sur une ligne :
+    // l'etat du lien, puis « Quitter » en icone seule (nom lu et infobulle),
+    // toujours au bord de fin. Le titre reste annonce comme en-tete au lecteur
+    // d'ecran ; le rappel du controleur, au-dessus des commandes, dit deja la
+    // visite en toutes lettres.
     if (!motEtatVisible(context)) {
       return Row(
         children: <Widget>[
@@ -5493,8 +5377,8 @@ class _EnteteControle extends StatelessWidget {
                     liveRegion: true,
                     child: _pastilleDuLien(lien) ?? const SizedBox.shrink(),
                   ),
-                  // SALLE-DECOMPTE-BARRE : le controleur voit la fin, dans
-                  // sa zone haute, jamais sur la page.
+                  // Le controleur voit la fin, dans sa zone haute, jamais sur
+                  // la page.
                   if (PorteeFinSeance.aDire(context))
                     DecompteFinSeance(surface: salle),
                 ],
@@ -5531,8 +5415,8 @@ class _EnteteControle extends StatelessWidget {
                 liveRegion: true,
                 child: _pastilleDuLien(lien) ?? const SizedBox.shrink(),
               ),
-              // SALLE-DECOMPTE-BARRE : le controleur voit la fin, dans sa
-              // zone haute, jamais sur la page.
+              // Le controleur voit la fin, dans sa zone haute, jamais sur la
+              // page.
               if (PorteeFinSeance.aDire(context)) ...<Widget>[
                 Ecart.vXs,
                 DecompteFinSeance(surface: salle),
@@ -5559,23 +5443,21 @@ class _Bandeaux extends StatelessWidget {
 
   final VueSalle vue;
 
-  /// MA-5 : l'eleve en Mode Accessibilite lit la salle avec l'encre du
-  /// registre (`surfaceInverse`) ; les autres gardent leur rendu (HU-1).
+  /// L'eleve en Mode Accessibilite lit la salle avec l'encre du registre
+  /// (`surfaceInverse`) ; les autres gardent leur rendu.
   final bool encreAccessible;
 
   @override
   Widget build(BuildContext context) {
-    // CTRL-SALLE-1 (revue du directeur) : la mention « Cours enregistre,
-    // visite de controle possible » s'adresse aux participants (enseignant,
-    // eleves), jamais au controleur, qui EST la visite. Il ne garde que son
-    // propre rappel, en registre doux (`washWarning`). `PermanentNotice` reste
-    // intacte et sans parametre (ADR-011) : c'est le choix de la rendre ou non
-    // qui se fait ici, par role, jamais une variante de son texte.
-    // SALLE-2-ENTRETIEN (07/11/2026) : un entretien n'est pas un cours, la
-    // mention du cours n'y a pas sa place. Et aucune mention a l'ecran
-    // pendant l'entretien (decision du directeur du 21/10, CAND-Q09 : « c'est
-    // ephemere ») : ni rappel ni bandeau, pour le candidat comme pour les
-    // personnes qui menent l'entretien.
+    // La mention « Cours enregistre, visite de controle possible » s'adresse
+    // aux participants (enseignant, eleves), jamais au controleur, qui EST la
+    // visite. Il ne garde que son propre rappel, en registre doux
+    // (`washWarning`). `PermanentNotice` reste intacte et sans parametre :
+    // c'est le choix de la rendre ou non qui se fait ici, par role, jamais une
+    // variante de son texte. Un entretien n'est pas un cours, la mention du
+    // cours n'y a pas sa place. Et aucune mention a l'ecran pendant l'entretien
+    // : ni rappel ni bandeau, pour le candidat comme pour les personnes qui
+    // menent l'entretien.
     if (vue.role == RoleSalle.candidat || vue.role == RoleSalle.intervieweur) {
       return const SizedBox.shrink();
     }
@@ -5593,9 +5475,9 @@ class _Bandeaux extends StatelessWidget {
       children: <Widget>[
         // Un SECOND bandeau, jamais une variante du premier. `PermanentNotice`
         // n'accepte aucun parametre, et c'est ce qui garantit qu'il affiche la
-        // meme ligne pour les quatre roles (ADR-011). Le rappel d'invisibilite,
-        // lui, ne concerne que l'ecran de qui observe.
-        // (Le rappel du controleur est rendu plus haut, avec la mention.)
+        // meme ligne pour les quatre roles. Le rappel d'invisibilite, lui, ne
+        // concerne que l'ecran de qui observe. (Le rappel du controleur est
+        // rendu plus haut, avec la mention.)
         if (vue.role == RoleSalle.tuteurObservateur)
           _Rappel(
             texte: t.salle.observationMuette,
@@ -5603,9 +5485,8 @@ class _Bandeaux extends StatelessWidget {
             ton: TonEtat.accent,
             icone: AppIcons.microCoupe,
           ),
-        // SALLE-CORR-3 (releve VERIF-CORR-2) : la mention se pose dans la
-        // gouttiere du gabarit, comme l'entete et les commandes, jamais
-        // collee au bord de l'ecran.
+        // La mention se pose dans la gouttiere du gabarit, comme l'entete et
+        // les commandes, jamais collee au bord de l'ecran.
         Padding(
           padding: EdgeInsetsDirectional.symmetric(
             horizontal: AppGabarit.de(context).gouttiere,
@@ -5653,14 +5534,13 @@ class _Rappel extends StatelessWidget {
     };
     final TextTheme textes = Theme.of(context).textTheme;
 
-    // SALLE-CORR-3 (releve VERIF-CORR-2) : le rappel propre a qui observe
-    // (controleur, tuteur) garde TOUJOURS son titre, meme en texte tres
-    // agrandi : la reduction a la seule icone (SALLE-200-1, 642bb5a) rendait
+    // Le rappel propre a qui observe (controleur, tuteur) garde TOUJOURS son
+    // titre, meme en texte tres agrandi : la reduction a la seule icone rendait
     // le rappel muet. TB-RC (TB_RAPPORT §d n° 6, WCAG 1.4.4) : au-dela du
-    // seuil, il ne se reduit plus a son titre (« Vous n'etes pas entendu. »
-    // et l'inscription au journal disparaissaient) : les deux phrases se
-    // lisent, chacune sur sa ligne, dans une bande serree. Le lecteur d'ecran
-    // lit la phrase entiere, une fois.
+    // seuil, il ne se reduit plus a son titre (« Vous n'etes pas entendu. » et
+    // l'inscription au journal disparaissaient) : les deux phrases se lisent,
+    // chacune sur sa ligne, dans une bande serree. Le lecteur d'ecran lit la
+    // phrase entiere, une fois.
     final bool serre = !motEtatVisible(context);
     final String suite = texte.startsWith(titre)
         ? texte.substring(titre.length).trimLeft()
@@ -5761,10 +5641,10 @@ class _CorpsDocument extends StatelessWidget {
   final VueSalle vue;
   final List<_Presence> lignes;
 
-  /// D9 (24/10/2026) : une page du Coran est presentee. Sur telephone, en
-  /// portrait, elle prend toute la largeur (sa hauteur suit le ratio de
-  /// l'edition de Medine, la colonne defile, jamais la page) ; en paysage,
-  /// toute la hauteur, la scene reduite a cote.
+  /// Une page du Coran est presentee. Sur telephone, en portrait, elle prend
+  /// toute la largeur (sa hauteur suit le ratio de l'edition de Medine, la
+  /// colonne defile, jamais la page) ; en paysage, toute la hauteur, la scene
+  /// reduite a cote.
   final bool pageCoran;
 
   /// La largeur de la scene a cote de la page, sur un telephone en paysage.
@@ -5773,9 +5653,9 @@ class _CorpsDocument extends StatelessWidget {
   /// Le premier niveau : le panneau de l'enseignant, ou la presentation lue.
   final Widget document;
 
-  /// Vrai pour la presentation lue par l'observateur (TB-11a) : son
-  /// plancher est [plancherPresentationLue], sa scene montre toutes ses
-  /// rangees, et la tablette en paysage pose les surfaces cote a cote.
+  /// Vrai pour la presentation lue par l'observateur : son plancher est
+  /// [plancherPresentationLue], sa scene montre toutes ses rangees, et la
+  /// tablette en paysage pose les surfaces cote a cote.
   final bool presentationLue;
 
   /// La hauteur sous laquelle le document ne descend pas (la colonne defile
@@ -5784,10 +5664,10 @@ class _CorpsDocument extends StatelessWidget {
   double get _plancherDocument =>
       presentationLue ? plancherPresentationLue : _hauteurPlancherDocument;
 
-  /// TB-11a : le plancher de la presentation lue. La page se pose en
-  /// `BoxFit.contain` dans toute hauteur : elle n'exige pas le plancher des
-  /// `EmptyState` du panneau. Cinq respirations : la ligne du titre et de la
-  /// page (deux ou trois lignes a 320 et texte x2) et la page sous elle.
+  /// La page se pose en `BoxFit.contain` dans toute hauteur : elle n'exige pas
+  /// le plancher des `EmptyState` du panneau. Cinq respirations : la ligne du
+  /// titre et de la page (deux ou trois lignes a 320 et texte x2) et la page
+  /// sous elle.
   static const double plancherPresentationLue = AppSpacing.respiration * 5;
 
   /// La hauteur minimale du document, en dessous de laquelle la colonne defile.
@@ -5885,11 +5765,8 @@ class _CorpsDocument extends StatelessWidget {
         ],
       );
     }
-    // TB-11a (CT-3, tablette) : la presentation lue garde sur tablette la
-    // colonne de presence LATERALE de la salle sans presentation (`_Corps`) :
-    // la meme liste, au meme endroit, sur la meme surface (`surfaceSunken`
-    // chez le controleur). Posee sous la scene, elle n'etait atteignable
-    // qu'en defilant. Le panneau de l'enseignant garde sa composition.
+    // Posee sous la scene, elle n'etait atteignable qu'en defilant. Le panneau
+    // de l'enseignant garde sa composition.
     final bool presenceLaterale =
         gabarit.estLarge &&
         !_panneauEnseignant(vue) &&
@@ -5945,11 +5822,11 @@ class _CorpsDocument extends StatelessWidget {
                 height: scene,
                 child: SceneClasse(vue: vue),
               ),
-              // La presence sous la scene, et non en feuille : la colonne defile
-              // deja, elle a donc la place que `_Corps` n'a pas en largeur.
-              // `_ListePresence` est une colonne de taille minimale, elle vit
-              // sans hauteur bornee.
-              // CT-3 : la meme surface que la colonne laterale.
+              // La presence sous la scene, et non en feuille : la colonne
+              // defile deja, elle a donc la place que `_Corps` n'a pas en
+              // largeur. `_ListePresence` est une colonne de taille minimale,
+              // elle vit sans hauteur bornee. La meme surface que la colonne
+              // laterale.
               if (presenceSous && _colonneDePresence(context, vue))
                 _FondPresence(vue: vue, lignes: lignes),
             ],
@@ -6002,7 +5879,7 @@ class _Corps extends StatelessWidget {
   final VueSalle vue;
   final List<_Presence> lignes;
 
-  /// ELV-2-BIS : l'etat d'attente servi (tuteur qui observe), ou `null`.
+  /// L'etat d'attente servi (tuteur qui observe), ou `null`.
   final EtatAttenteSalle? attente;
 
   @override
@@ -6045,8 +5922,8 @@ class _ColonnePresence extends StatelessWidget {
   );
 }
 
-/// La liste de presence sur sa surface : une seule decoration pour la
-/// colonne laterale et la liste posee sous la scene (CT-3).
+/// La liste de presence sur sa surface : une seule decoration pour la colonne
+/// laterale et la liste posee sous la scene.
 class _FondPresence extends StatelessWidget {
   const _FondPresence({
     required this.vue,
@@ -6070,10 +5947,6 @@ class _FondPresence extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: _ListePresence(lignes: lignes, entete: true),
     );
-    // CT-3, SALLE-ENCRE-1 : la liste se pose, pour tous les roles, sur la
-    // surface des vignettes (`surfaceSunken`) : `SectionHeader` et
-    // `LignePresence` portent l'encre des surfaces claires, illisible sur le
-    // fond de la salle.
     final AppColorPair sunken = AppPalette.of(context).surfaceSunken;
     return DecoratedBox(
       decoration: sunken.decoration(),
@@ -6081,7 +5954,6 @@ class _FondPresence extends StatelessWidget {
         data: IconThemeData(color: sunken.onBackground),
         child: defile
             ? SingleChildScrollView(
-                // Lue par les tests CT-3 a texte x2.
                 key: const ValueKey<String>('presence-defile'),
                 primary: false,
                 child: liste,
@@ -6092,15 +5964,13 @@ class _FondPresence extends StatelessWidget {
   }
 }
 
-/// TB-11a (plan V2 §5, UX-21) : la presentation de l'enseignant, lue par le
-/// tuteur observateur et le controleur.
-///
-/// **Reutilisation, aucune copie (K-10)** : la surface est celle de la salle
-/// de seance (`ZoneSupport`, qui pose `SurfacePageFixe` : la page dans son
-/// ratio, l'affichage partage, le calque des notes). Au-dessus, une ligne
-/// dit le titre du support et la page (« titre, page 3 sur 12 »). **Aucune commande** : ni pagination, ni zoom, ni affichage, ni
-/// outil d'ecriture, ni rangement ; les commandes de l'observateur restent
-/// celles de son role, en bas ou dans sa zone haute.
+/// **Reutilisation, aucune copie (K-10)** : la surface est celle de la salle de
+/// seance (`ZoneSupport`, qui pose `SurfacePageFixe` : la page dans son ratio,
+/// l'affichage partage, le calque des notes). Au-dessus, une ligne dit le titre
+/// du support et la page (« titre, page 3 sur 12 »). **Aucune commande** : ni
+/// pagination, ni zoom, ni affichage, ni outil d'ecriture, ni rangement ; les
+/// commandes de l'observateur restent celles de son role, en bas ou dans sa
+/// zone haute.
 class _PresentationLue extends StatelessWidget {
   const _PresentationLue({required this.vue});
 
@@ -6126,13 +5996,13 @@ class _PresentationLue extends StatelessWidget {
       children: <Widget>[
         if (page != null) ...<Widget>[
           // TB-RC (TB_RAPPORT §d n° 18) : la position se dit en mots, dans la
-          // ligne du titre (« Les bonnes manieres, page 3 sur 12 »), et non
-          // par la pastille `IndicateurPage`, qui avait ici le style d'un
-          // bouton plein a cote de « Quitter » sans rien commander. La ligne
-          // passe a la ligne a texte agrandi (SALLE-200-1), jamais rognee.
-          // Revue TB-R m12 : la surface dit deja ce titre et cette page au
-          // lecteur d'ecran (`SurfacePageFixe`) ; la ligne n'est donc pas
-          // relue (trois lectures avant : titre, page, surface).
+          // ligne du titre (« Les bonnes manieres, page 3 sur 12 »), et non par
+          // la pastille `IndicateurPage`, qui avait ici le style d'un bouton
+          // plein a cote de « Quitter » sans rien commander. La ligne passe a
+          // la ligne a texte agrandi, jamais rognee. Revue TB-R m12 : la
+          // surface dit deja ce titre et cette page au lecteur d'ecran
+          // (`SurfacePageFixe`) ; la ligne n'est donc pas relue (trois lectures
+          // avant : titre, page, surface).
           ExcludeSemantics(
             child: Text(
               t.salle.seance.surface.page(
@@ -6154,9 +6024,8 @@ class _PresentationLue extends StatelessWidget {
   }
 }
 
-// SCENE-CLASSE (11/11/2026) : la scene en mode Classe (`SceneClasse`, la
-// grille des visages, le cadre d'une personne, l'attente quand on est seul)
-// vit dans `scene_classe.dart`.
+// La scene en mode Classe (`SceneClasse`, la grille des visages, le cadre d'une
+// personne, l'attente quand on est seul) vit dans `scene_classe.dart`.
 
 /// Une personne de la seance, telle que la liste la montre.
 ///
@@ -6204,8 +6073,8 @@ class _Presence {
     return <_Presence>[
       for (final PresenceParticipant ligne in tableauDePresence(presence))
         _Presence(
-          // RA-STAFF (14/11/2026) : la direction est « #Ra_staff », jamais
-          // son prenom ni « Administration ».
+          // RA-STAFF : la direction est « #Ra_staff », jamais son prenom ni «
+          // Administration ».
           nom: ligne.profilId == monProfil
               ? t.salle.vousMeme
               : estStaff(ligne.role)
@@ -6358,15 +6227,12 @@ class _Commandes extends StatelessWidget {
     // instable ou un retour de coupure ne ferme pas un micro.
     final bool enSalle = vue.dansLaSalle;
 
-    // SALLE-CORR-3 (releve VERIF-CORR-2) : a 320 px, la rangee de
-    // l'enseignant (micro, camera, quitter) debordait de 8 px. Elle se serre
-    // d'abord (ecart reduit entre les disques, libelles intacts) ; si cela ne
-    // suffit pas encore, elle passe en rangee compacte (EN-12 : « Quitter »
-    // en icone, nom en infobulle et lu ; les bascules gardent leur mot).
+    // A 320 px, la rangee de l'enseignant (micro, camera, quitter) debordait de
+    // 8 px. Elle se serre d'abord (ecart reduit entre les disques, libelles
+    // intacts) ; si cela ne suffit pas encore, elle passe en rangee compacte.
     final int bascules = (vue.peutParler ? 1 : 0) + (vue.peutMontrer ? 1 : 0);
-    // ETATS-MA-1 (decision du 05/10/2026, WCAG 1.4.1) : en Mode
-    // Accessibilite, texte au-dela de 130 %, les commandes passent sur deux
-    // rangees ; les bascules y gardent leur mot d'etat.
+    // En Mode Accessibilite, texte au-dela de 130 %, les commandes passent sur
+    // deux rangees ; les bascules y gardent leur mot d'etat.
     if (bascules > 0 && commandesSurDeuxRangees(context)) {
       return CommandesSurDeuxRangees(
         diametre: AppMetriques.of(context).cibleTactile,
@@ -6456,12 +6322,11 @@ double _largeurMot(BuildContext context, String mot) {
   return largeur;
 }
 
-/// SALLE-200-1 (revue du directeur, constat CTRL-SALLE-1) : texte agrandi
-/// au-dela du seuil, les commandes de la salle passent en icones seules,
-/// compactes, a la cible tactile (le nom reste lu et montre en infobulle,
-/// [CommandeSalle]). Elles laissent la hauteur au support partage. A x1 et
-/// jusqu'au seuil, rien ne change. [serree] : la rangee ne tient pas sa
-/// largeur meme a ecart reduit (SALLE-CORR-3), meme repli.
+/// Texte agrandi au-dela du seuil, les commandes de la salle passent en icones
+/// seules, compactes, a la cible tactile (le nom reste lu et montre en
+/// infobulle, [CommandeSalle]). Elles laissent la hauteur au support partage. A
+/// x1 et jusqu'au seuil, rien ne change. [serree] : la rangee ne tient pas sa
+/// largeur meme a ecart reduit, meme repli.
 class _RangeeCompacte extends StatelessWidget {
   const _RangeeCompacte({required this.child, this.serree = false});
 
@@ -6486,9 +6351,9 @@ class _RangeeCompacte extends StatelessWidget {
 /// commande ordinaire (« Quitter ») ; **le libelle parle dit l'ACTE** (« Fermer
 /// le micro »), parce qu'un bouton se lit par ce qu'il declenche.
 ///
-/// ETATS-BTN-1 : l'etat d'une bascule se lit par trois signaux cumules, jamais
-/// par la couleur seule : le disque (plein actif, contour seul inactif),
-/// l'icone (micro / micro barre) et le mot d'etat.
+/// L'etat d'une bascule se lit par trois signaux cumules, jamais par la couleur
+/// seule : le disque (plein actif, contour seul inactif), l'icone (micro /
+/// micro barre) et le mot d'etat.
 class _Commande extends StatelessWidget {
   const _Commande({
     required this.icone,
@@ -6525,12 +6390,12 @@ class _Commande extends StatelessWidget {
         bascule: bascule,
         enCours: enCours,
         onPress: onPress,
-        // SALLE-CORR-3 (releve VERIF-CORR-2) : la rangee se pose TOUJOURS sur
-        // le fond du registre `salle` (`surfaceInverse`, `PageImmersive`).
-        // L'encre du theme (`inkStrong`) y ecrivait sombre sur sombre en
-        // clair, clair sur clair en sombre ; le mot et l'icone d'une bascule
-        // a contour seul prennent donc l'encre de la paire du registre, pour
-        // tous les roles (avant : controleur et Mode Accessibilite seuls).
+        // La rangee se pose TOUJOURS sur le fond du registre `salle`
+        // (`surfaceInverse`, `PageImmersive`). L'encre du theme (`inkStrong`) y
+        // ecrivait sombre sur sombre en clair, clair sur clair en sombre ; le
+        // mot et l'icone d'une bascule a contour seul prennent donc l'encre de
+        // la paire du registre, pour tous les roles (avant : controleur et Mode
+        // Accessibilite seuls).
         encreLibelle: AppPalette.of(context).surfaceInverse,
       ),
     );
@@ -6550,19 +6415,19 @@ class _Impasse extends StatelessWidget {
 
   final CauseImpasse cause;
 
-  /// ELV-2-BIS : pourquoi la seance est annulee, quand le serveur le dit a
-  /// cette personne ; `null` : la phrase d'avant.
+  /// Pourquoi la seance est annulee, quand le serveur le dit a cette personne ;
+  /// `null` : la phrase d'avant.
   final String? motifAnnulation;
 
-  /// SITUATIONS-GRAVES (11/11/2026) : le navigateur refuse le micro (lu
-  /// avant l'entree) ; l'impasse du materiel dit cette cause-la.
+  /// Le navigateur refuse le micro (lu avant l'entree) ; l'impasse du materiel
+  /// dit cette cause-la.
   final bool microRefuse;
 
-  /// FN-025 : le motif servi par le serveur a qui avait droit a la salle.
+  /// Le motif servi par le serveur a qui avait droit a la salle.
   final DetailRefusSalle? detail;
 
-  /// HEURE-PROFIL : « Heure de cet appareil », sur une petite ligne sous un
-  /// refus qui dit une heure, quand cette heure n'est pas celle du profil.
+  /// « Heure de cet appareil », sur une petite ligne sous un refus qui dit une
+  /// heure, quand cette heure n'est pas celle du profil.
   static String? _mentionAcces(DetailRefusSalle? detail) =>
       switch (detail?.motif) {
         MotifServeurSalle.terminee when detail?.finUtc != null =>
@@ -6572,8 +6437,8 @@ class _Impasse extends StatelessWidget {
         _ => null,
       };
 
-  /// FN-025 : le refus dit sa raison et l'heure du serveur, quand le serveur
-  /// les donne ; sinon le refus generique.
+  /// Le refus dit sa raison et l'heure du serveur, quand le serveur les donne ;
+  /// sinon le refus generique.
   static (String, String) _ditAcces(
     DetailRefusSalle? detail, {
     String? motifAnnulation,
@@ -6589,7 +6454,7 @@ class _Impasse extends StatelessWidget {
         t.salle.refusAcces,
         t.salle.refusPasEncoreOuverte(heure: DepuisSalle.heure(ouverture)),
       ),
-      // ELV-2-BIS : une seance annulee dit pourquoi, quand on le sait.
+      // Une seance annulee dit pourquoi, quand on le sait.
       MotifServeurSalle.annulee when motifAnnulation != null => (
         t.salle.refusAnnulee,
         motifAnnulation,
@@ -6599,7 +6464,7 @@ class _Impasse extends StatelessWidget {
         t.salle.refusAccesPerduTitre,
         t.salle.refusAccesPerdu,
       ),
-      // A3-bis (03/11/2026) : le refus dit qui est entre le premier.
+      // Le refus dit qui est entre le premier.
       MotifServeurSalle.titulaireEntre => (
         t.a3bis.salle.titulaireEntreTitre,
         t.a3bis.salle.titulaireEntre,
@@ -6608,19 +6473,18 @@ class _Impasse extends StatelessWidget {
         t.a3bis.salle.remplacantEntreTitre,
         t.a3bis.salle.remplacantEntre,
       ),
-      // H28 (19/12/2026) : le remplacant parti qui revient lit que la seance
-      // a ete confiee a un autre enseignant pendant son absence.
+      // Le remplacant parti qui revient lit que la seance a ete confiee a un
+      // autre enseignant pendant son absence.
       MotifServeurSalle.confieeAutre => (
         t.a3bis.salle.confieeAutreTitre,
         t.a3bis.salle.confieeAutre,
       ),
-      // SNT (03/11/2026) : la seance n'a pas ete tenue, elle est reportee.
+      // SNT : la seance n'a pas ete tenue, elle est reportee.
       MotifServeurSalle.seanceReportee => (
         t.snt.salle.reporteeTitre,
         t.snt.salle.reportee,
       ),
-      // SITUATIONS-GRAVES (11/11/2026, defaut n° 8) : chaque refus dit sa
-      // vraie raison et quoi faire, sans detail d'argent.
+      // Chaque refus dit sa vraie raison et quoi faire, sans detail d'argent.
       MotifServeurSalle.nonInscrit => (
         t.salle.situations.nonInscritTitre,
         t.salle.situations.nonInscrit,
@@ -6671,23 +6535,22 @@ class _Impasse extends StatelessWidget {
         t.salle.refusLienMedia,
         t.salle.refusLienMediaDetail,
       ),
-      // Lot salle 3 (audit reseau du 25/10/2026) : la salle etait ouverte ;
-      // « Reessayer » rentre avec un nouveau jeton.
+      // Lot salle 3 : la salle etait ouverte ; « Reessayer » rentre avec un
+      // nouveau jeton.
       CauseImpasse.connexionPerdue => (t.salle.perdue, t.salle.secours.echec),
-      // 30/10/2026 : « Reessayer » rentre des que l'enseignant a readmis.
       CauseImpasse.retire => (t.salle.retire, t.salle.retireDetail),
-      // FERMETURE-SALLE : la seance est finie, le serveur a ferme la salle.
+      // La seance est finie, le serveur a ferme la salle.
       CauseImpasse.seanceTerminee => (
         t.salle.fermeture.seanceTerminee,
         t.salle.fermeture.seanceTermineeDetail,
       ),
-      // UX-038 (K-59) : ce qui s'est passe, et quoi faire.
+      // Ce qui s'est passe, et quoi faire.
       CauseImpasse.ouverteAilleurs => (
         t.salle.ouverteAilleurs,
         t.salle.ouverteAilleursDetail,
       ),
-      // SALLE-SECOND-APPAREIL (directeur, 23/11/2026) : jamais de coupure
-      // brusque ; chaque issue dit ce qui s'est passe et quoi faire.
+      // Jamais de coupure brusque ; chaque issue dit ce qui s'est passe et quoi
+      // faire.
       CauseImpasse.cedeAutreAppareil => (
         t.salle.passage.cede,
         t.salle.passage.cedeDetail,
@@ -6777,10 +6640,9 @@ class _Impasse extends StatelessWidget {
 @visibleForTesting
 String? cheminPointOuvrable(RouteConfiguration routeur, String seanceId) {
   if (seanceId.isEmpty) return null;
-  // POINT-DE-SEANCE (11/12/2026) : la sortie de la salle mene au point de fin
-  // de seance, qui remplace le cahier (directeur, 13/11/2026 : « le cahier me
-  // fatigue » ; guide de l'enseignant, partie 5). Le cahier reste ouvert
-  // depuis « A terminer » et la carte de la seance.
+  // La sortie de la salle mene au point de fin de seance, qui remplace le
+  // cahier. Le cahier reste ouvert depuis « A terminer » et la carte de la
+  // seance.
   final String chemin = Routes.pointSeancePour(seanceId);
   return routeur.findMatch(Uri.parse(chemin)).isEmpty ? null : chemin;
 }
@@ -6798,8 +6660,8 @@ class _PreparationBranchee extends ConsumerWidget {
 
   final String? groupeId;
 
-  /// La seance : la position de reprise se lit par elle (CAHIER-C1), pour
-  /// le remplacant qui n'a pas recu la Classe.
+  /// La seance : la position de reprise se lit par elle, pour le remplacant qui
+  /// n'a pas recu la Classe.
   final String seanceId;
   final VoidCallback onEntrer;
   final VoidCallback onRetour;
@@ -6811,8 +6673,8 @@ class _PreparationBranchee extends ConsumerWidget {
     final PreparationSeance? preparation = groupe == null
         ? null
         : ref.watch(preparationSeanceProvider(groupe));
-    // CAHIER-C1 (06/11/2026) : « On reprend page N », lue au serveur par la
-    // seance, pour le titulaire comme pour le remplacant.
+    // « On reprend page N », lue au serveur par la seance, pour le titulaire
+    // comme pour le remplacant.
     final int? pageReprise =
         preparation?.pageReprise ??
         ref.watch(pageRepriseSeanceProvider(seanceId)).value;
@@ -6844,7 +6706,7 @@ class _PreparationBranchee extends ConsumerWidget {
   }
 }
 
-/// La preparation de l'eleve sur les vraies lectures (CL-4.6) : le pre-vol
+/// La preparation de l'eleve sur les vraies lectures : le pre-vol
 /// (`preVolProvider`, seul chemin) et la connectivite (une erreur de lecture
 /// vaut « en ligne »). Aucun jeton n'est demande ici.
 class _PreparationEleveBranchee extends ConsumerWidget {
@@ -6885,16 +6747,15 @@ class _PreparationEleveBranchee extends ConsumerWidget {
   }
 }
 
-/// Un style de texte avec l'encre du registre `salle` (`surfaceInverse`),
-/// pour tous les roles (SALLE-ENCRE-1, d'abord reserve a l'eleve en Mode
-/// Accessibilite par MA-5) : le style du theme porte l'encre des surfaces
-/// claires, sombre sur sombre en clair, clair sur clair en sombre.
+/// Un style de texte avec l'encre du registre `salle` (`surfaceInverse`), pour
+/// tous les roles : le style du theme porte l'encre des surfaces claires,
+/// sombre sur sombre en clair, clair sur clair en sombre.
 TextStyle _encreSalle(BuildContext context, TextStyle? style) =>
     AppPalette.of(context).surfaceInverse.applyTo(style ?? const TextStyle());
 
-/// SALLE-CORR-4 (m10) : la mention permanente se lit sur le fond de la salle.
+/// La mention permanente se lit sur le fond de la salle.
 ///
-/// `PermanentNotice` n'a aucun parametre (ADR-011) et ecrit en `inkMuted`, l'encre
+/// `PermanentNotice` n'a aucun parametre et ecrit en `inkMuted`, l'encre
 /// secondaire des surfaces claires : grise sur le fond sombre de la salle en
 /// clair, peu lisible dans les deux themes. Plutot que de toucher son API, la
 /// salle lui prete, pour ses descendants seulement, une palette dont l'encre
@@ -6925,9 +6786,9 @@ class _EncreDeLaSalle extends StatelessWidget {
   }
 }
 
-/// MA-5 : un composant partage fait pour une surface claire se pose, pour
-/// l'eleve en Mode Accessibilite, sur la surface des vignettes
-/// (`surfaceSunken`), comme la colonne de presence du controleur (CT-3).
+/// Un composant partage fait pour une surface claire se pose, pour l'eleve en
+/// Mode Accessibilite, sur la surface des vignettes (`surfaceSunken`), comme la
+/// colonne de presence du controleur.
 class _SurLaSalle extends StatelessWidget {
   const _SurLaSalle({required this.active, required this.child});
 

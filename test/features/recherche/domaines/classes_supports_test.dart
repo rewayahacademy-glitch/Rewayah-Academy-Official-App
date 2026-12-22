@@ -1,6 +1,6 @@
-// RECH-D1 : les moteurs « classes » et « supports », sur les ports que
-// l'application lit deja (`PortGroupes`, `PortCatalogue`), et l'entree
-// contextuelle de l'Espace Classe (spec RECH-03 §3, §4.1, §6.1, §8.2).
+// Les moteurs « classes » et « supports », sur les ports que l'application lit
+// deja (`PortGroupes`, `PortCatalogue`), et l'entree contextuelle de l'Espace
+// Classe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;

@@ -1,16 +1,15 @@
-// NAV-REFONTE, etape 2a (decisions du directeur du 09/11/2026) : le halo du
-// cercle Compte de la barre flottante, et la feuille « En ce moment ».
+// Etape 2a : le halo du cercle Compte de la barre flottante, et la feuille « En
+// ce moment ».
 //
-// Le halo est une lumiere qui rayonne autour du cercle, comme une lampe (pas
-// un anneau). Elle tourne quelques fois, puis reste en lueur fixe (WCAG
-// 2.2.2) ; sous mouvement reduit, la lueur fixe d'emblee. Persistance
-// (arbitrage du garde-cap du 09/11/2026) : la lueur ne s'eteint jamais tant
-// que la situation dure ; la rotation (ses quelques tours, jamais infinie) se
-// rejoue a chaque ouverture de l'application, a chaque retour au premier plan
-// et a chaque apparition d'un ecran. Un seul halo a la
+// Le halo est une lumiere qui rayonne autour du cercle, comme une lampe (pas un
+// anneau). Elle tourne quelques fois, puis reste en lueur fixe (WCAG 2.2.2) ;
+// sous mouvement reduit, la lueur fixe d'emblee. Persistance : la lueur ne
+// s'eteint jamais tant que la situation dure ; la rotation (ses quelques tours,
+// jamais infinie) se rejoue a chaque ouverture de l'application, a chaque
+// retour au premier plan et a chaque apparition d'un ecran. Un seul halo a la
 // fois, le plus prioritaire l'emporte : Urgent, puis la salle ouverte, puis
-// Nouveau. La salle ouverte (etape 2b, 10/11/2026) : un halo vert qui respire,
-// lu dans le calcul unique « salle rejoignable » (tuteur et enseignant).
+// Nouveau. La salle ouverte : un halo vert qui respire, lu dans le calcul
+// unique « salle rejoignable » (tuteur et enseignant).
 //
 // Jamais la couleur seule : la vitesse (rapide, un seul tour), la pastille
 // d'icone de 18 sur le bord, et le nom lu (« Compte, une alerte urgente »).
@@ -82,8 +81,8 @@ class EtatHaloCompte {
        action = t.nav.halo.lire,
        agir = null;
 
-  // Le cercle Compte ne porte que trois sortes de lumiere : « a preparer »
-  // est une lumiere d'ecran, impossible a construire ici (garde-cap, 2a-bis).
+  // Le cercle Compte ne porte que trois sortes de lumiere : « a preparer » est
+  // une lumiere d'ecran, impossible a construire ici.
   final _SorteCercle _sorte;
 
   /// Ce que le halo signale.
@@ -108,27 +107,26 @@ class EtatHaloCompte {
   /// Le nombre de nouveautes, pour [NatureHalo.nouveau].
   final int? nombre;
 
-  /// Le toucher du cercle a-t-il deux destinations reelles ? Seul ce cas
-  /// ouvre la feuille « En ce moment » (arbitrages du pilote du 03/12/2026,
-  /// voir [toucherHalo]) :
+  /// Le toucher du cercle a-t-il deux destinations reelles ? Seul ce cas ouvre
+  /// la feuille « En ce moment » :
   ///
-  /// - une alerte urgente reste allumee tant que la situation dure : le
-  ///   cercle mene a l'alerte ET au Compte, qui sinon serait inaccessible au
-  ///   telephone. La feuille : l'alerte d'abord, puis « Mon compte » ;
+  /// - une alerte urgente reste allumee tant que la situation dure : le cercle
+  /// mene a l'alerte ET au Compte, qui sinon serait inaccessible au telephone.
+  /// La feuille : l'alerte d'abord, puis « Mon compte » ;
   /// - une ou plusieurs nouveautes : une seule destination (la page des
-  ///   notifications) ; le toucher les marque vues, le halo s'eteint, et le
-  ///   toucher suivant ouvre le Compte ;
+  /// notifications) ; le toucher les marque vues, le halo s'eteint, et le
+  /// toucher suivant ouvre le Compte ;
   /// - la salle ouverte reste allumee toute la seance, comme l'alerte : le
-  ///   cercle mene a la salle ET au Compte. La feuille : « Rejoindre la
-  ///   salle » d'abord, puis « Mon compte » (pilote, 03/12/2026). On entre
-  ///   toujours en un toucher par la carte de la seance sur l'accueil.
+  /// cercle mene a la salle ET au Compte. La feuille : « Rejoindre la salle »
+  /// d'abord, puis « Mon compte ». On entre toujours en un toucher par la carte
+  /// de la seance sur l'accueil.
   bool get plusieursDestinations =>
       _sorte == _SorteCercle.urgent || _sorte == _SorteCercle.salle;
 
-  /// Les notifications non lues que ce halo signale, pour
-  /// [NatureHalo.nouveau] : toucher le cercle les marque vues, et le halo
-  /// « Nouveau » s'eteint jusqu'a la prochaine nouveaute (arbitrage du
-  /// garde-cap du 09/11/2026). Urgent reste allume tant que la situation dure.
+  /// Les notifications non lues que ce halo signale, pour [NatureHalo.nouveau]
+  /// : toucher le cercle les marque vues, et le halo « Nouveau » s'eteint
+  /// jusqu'a la prochaine nouveaute. Urgent reste allume tant que la situation
+  /// dure.
   final Set<String> idsNonLus;
 
   /// La lumiere de cet etat (seule exception au branding, 09/11).
@@ -179,13 +177,12 @@ class EtatHaloCompte {
 }
 
 /// Le halo autour d'un cercle de [diametre] : la lumiere qui tourne puis la
-/// lueur fixe, la pastille d'etat sur le bord (cote fin, a gauche en arabe),
-/// et le retournement unique de [child] vers l'icone d'etat. Sans [etat],
-/// [child] seul.
+/// lueur fixe, la pastille d'etat sur le bord (cote fin, a gauche en arabe), et
+/// le retournement unique de [child] vers l'icone d'etat. Sans [etat], [child]
+/// seul.
 ///
 /// Purement visuel : le nom lu est porte par le bouton qui l'entoure. Le halo
-/// ne retarde jamais un toucher (DECISION-FLUIDITE) : il ne recoit aucun
-/// geste.
+/// ne retarde jamais un toucher : il ne recoit aucun geste.
 class HaloCompte extends StatefulWidget {
   /// Cree le halo.
   const HaloCompte({
@@ -223,10 +220,9 @@ class HaloCompte extends StatefulWidget {
 
   /// Diametre de la pastille d'etat, cerclage compris.
   ///
-  /// C7-BUGS 3 (directeur, 01/12/2026 : « la bordure du cercle de profil se
-  /// met sur l'icone ») : a 18, le cerclage de 2 laissait un disque de 14
-  /// pour une icone de 12, un seul point de couleur autour : la bordure
-  /// touchait la cloche. A 22, trois points de couleur entourent l'icone.
+  /// C7-BUGS 3 : a 18, le cerclage de 2 laissait un disque de 14 pour une icone
+  /// de 12, un seul point de couleur autour : la bordure touchait la cloche. A
+  /// 22, trois points de couleur entourent l'icone.
   static const double diametrePastille = 22;
 
   /// Le debord de la pastille hors de la boite du cercle : son centre se pose
@@ -365,7 +361,7 @@ class _EtatHaloCompte extends State<HaloCompte>
   }
 
   /// Le retournement unique : la photo se tourne vers l'icone d'etat, puis
-  /// revient (decision du directeur du 09/11/2026).
+  /// revient.
   static Widget _retourne(
     EtatHaloCompte etat,
     double t,
@@ -420,12 +416,10 @@ class _Pastille extends StatelessWidget {
   });
 
   /// L'etat signale ; `null` : l'engrenage des reglages, sur une pastille
-  /// neutre (COHERENCE-VISUELLE).
+  /// neutre.
   final EtatHaloCompte? etat;
   final AppColorPair cerclage;
 
-  /// FINITIONS-COQUILLE FIN-01 : sans evenement et sans reseau, l'icone
-  /// « hors ligne » remplace l'engrenage ; il revient avec le reseau.
   final bool horsLigne;
 
   @override
@@ -474,10 +468,9 @@ class PastilleHaloCompte extends StatelessWidget {
   /// Cree la pastille.
   const PastilleHaloCompte({required EtatHaloCompte this.etat, super.key});
 
-  /// COHERENCE-VISUELLE (directeur, 11/12/2026 ; arbitrage du pilote) :
-  /// sans evenement, l'engrenage des reglages, en permanence, dit que le
-  /// cercle abrite aussi le compte et les reglages. Un evenement prend sa
-  /// place ; aucune alternance automatique.
+  /// Sans evenement, l'engrenage des reglages, en permanence, dit que le cercle
+  /// abrite aussi le compte et les reglages. Un evenement prend sa place ;
+  /// aucune alternance automatique.
   const PastilleHaloCompte.reglages({super.key}) : etat = null;
 
   /// L'etat signale ; `null` : l'engrenage.
@@ -488,7 +481,7 @@ class PastilleHaloCompte extends StatelessWidget {
     final AppColorPair cerclage = AppPalette.of(context).surfaceRaised;
     if (etat != null) return _Pastille(etat: etat, cerclage: cerclage);
     // Sans evenement : l'engrenage, ou « hors ligne » tant que le reseau est
-    // coupe (FINITIONS-COQUILLE FIN-01, directeur, 12/12/2026).
+    // coupe.
     return Consumer(
       builder: (BuildContext context, WidgetRef ref, Widget? _) => _Pastille(
         etat: null,

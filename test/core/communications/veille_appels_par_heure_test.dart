@@ -193,9 +193,9 @@ void main() {
       vue.changer(false);
       t.elapse(const Duration(hours: 1));
     });
-    // PERF-C (29/11/2026) : AVANT, 12 tics en une heure cachee (deux ecrans
-    // par tic, 24 lectures) ; en production, un onglet du bureau laisse
-    // ouvert la nuit relisait encore ainsi. APRES : aucune.
+    // AVANT, 12 tics en une heure cachee (deux ecrans par tic, 24 lectures) ;
+    // en production, un onglet du bureau laisse ouvert la nuit relisait encore
+    // ainsi. APRES : aucune.
     expect(m.completes, 0);
     expect(m.legeres, 0);
 
@@ -314,7 +314,6 @@ void main() {
     expect(retour.legeres, 2);
   });
 
-  // Relecture adverse du 21/11 : S1 et M3.
   void monter(
     void Function(
       FakeAsync temps,

@@ -18,18 +18,16 @@ String libelleAccent(AccentProfil accent) => switch (accent) {
   AccentProfil.sable => t.ficheEleve.couleur.sable,
 };
 
-/// Le choix de la couleur d'un profil : **un simple selecteur de pastilles**
-/// (revue du directeur du 04/10/2026, K-62 : « de simples selecteurs, pas
-/// des cartes empilees »).
+/// Le choix de la couleur d'un profil : **un simple selecteur de pastilles**.
 ///
 /// Une rangee de ronds de couleur, puis un rond « Sans couleur ». La couleur
 /// retenue se voit par trois signaux, jamais la couleur seule : un anneau
-/// d'accent autour du rond, une coche dedans, et son nom ecrit dessous. Sous
-/// la rangee, une phrase dit la consequence (K-58) : le nom retenu, et les
+/// d'accent autour du rond, une coche dedans, et son nom ecrit dessous. Sous la
+/// rangee, une phrase dit la consequence (K-58) : le nom retenu, et les
 /// couleurs deja prises par un autre profil du foyer.
 ///
-/// Seul point d'entree du choix d'une couleur de profil : un ecran ne
-/// recompose jamais des ronds ou des cartes de couleur.
+/// Seul point d'entree du choix d'une couleur de profil : un ecran ne recompose
+/// jamais des ronds ou des cartes de couleur.
 class SelecteurCouleurProfil extends StatelessWidget {
   /// Cree le selecteur.
   const SelecteurCouleurProfil({

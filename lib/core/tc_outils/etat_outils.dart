@@ -38,8 +38,7 @@ enum PositionDock {
 /// **Aucun stockage durable n'existe aujourd'hui dans le depot pour cela** :
 /// `PreferencesLocales` est declaree en memoire seule, et la base Drift
 /// (`AppDatabase`) exige une justification de spec et une migration 1->2 pour
-/// une table de plus. L'implementation livree est donc en memoire, et la
-/// demande de persistance est ecrite dans `TC_CONTRACT_REQUEST_D.md` section 4.
+/// une table de plus.
 abstract class PortPositionDock {
   /// La position memorisee, ou `null` si rien n'a jamais ete memorise.
   PositionDock? lire();
@@ -88,8 +87,6 @@ class EtatOutils {
     this.couleur,
   });
 
-  /// Plan de la salle du 26/10/2026 (§3) : la couleur franche retenue dans
-  /// le nuancier, ou `null` : la couleur des traits derive de [intention].
   final CouleurFranche? couleur;
 
   /// L'outil retenu. `null` = aucun, le support se lit normalement.
@@ -125,14 +122,11 @@ class EtatOutils {
   /// etat le temps du geste, et ne produit aucune couche d'annotation.
   final ContentPosition? pointeur;
 
-  /// TB-7b : l'epaisseur des prochains traits (« Epaisseur », choix court).
   final EpaisseurTrait epaisseur;
 
   /// Vrai quand le stylet est arme.
   bool get styletArme => outilActif == OutilDock.stylet;
 
-  /// TB-7b : vrai quand le Pointeur est retenu (indication temporaire,
-  /// sans trace).
   bool get pointeurArme => outilActif == OutilDock.pointeur;
 
   /// Copie l'etat en changeant ce qui est donne.
@@ -246,12 +240,9 @@ class ControleurOutils extends Notifier<EtatOutils> {
   void choisirIntention(IntentionPedagogique intention) =>
       state = state.copier(intention: intention, retirerCouleur: true);
 
-  /// Plan de la salle du 26/10/2026 : retient une couleur franche du
-  /// nuancier pour les prochains traits (l'intention reste celle d'avant).
   void choisirCouleur(CouleurFranche couleur) =>
       state = state.copier(couleur: couleur);
 
-  /// TB-7b : change l'epaisseur des prochains traits.
   void choisirEpaisseur(EpaisseurTrait epaisseur) =>
       state = state.copier(epaisseur: epaisseur);
 

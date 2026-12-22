@@ -1,13 +1,8 @@
-// PE-B4 (directeur, 19/11/2026, PLAN arbitrage A9 et §15.2) : l'onglet
-// Academie de l'accueil du candidat.
+// PE-B4 : l'onglet Academie de l'accueil du candidat.
 //
-// Depuis le 20/11/2026 (directeur), les annonces et « Ce qu'il faut savoir »
-// vivent dans l'onglet Messages (rubriques Annonces et A savoir). Ce que
-// garde cet onglet est une question ouverte au directeur ; il reste :
 // - partager l'academie et « Vos autres talents », tels quels ;
 // - « Reglages » : la langue, le versement et le retrait de la candidature
-//   quittent la page (directeur : « Langue et Retirer ma candidature vont dans
-//   un reglage »). La ligne se deplie au toucher.
+// quittent la page. La ligne se deplie au toucher.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -77,7 +72,7 @@ class _EtatOngletAcademie extends ConsumerState<OngletAcademie> {
       textes.titleMedium ?? const TextStyle(),
     );
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
-    // H14 : un candidat enseignant recoit les nouvelles de sa candidature sur
+    // Un candidat enseignant recoit les nouvelles de sa candidature sur
     // l'appareil, si le serveur le permet.
     final bool pushAutorise =
         ref.watch(notificationsAutoriseesProvider).value ?? false;
@@ -85,8 +80,7 @@ class _EtatOngletAcademie extends ConsumerState<OngletAcademie> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // CAND-06 : partager, pour qui candidate encore ; CAND-07 : « Vos
-        // autres talents ». Chaque tuile porte son ecart du haut.
+        // Chaque tuile porte son ecart du haut.
         if (c.issue == IssueCandidature.enCours) const TuilePartageOffre(),
         const TuileTalents(),
         Ecart.vXl,
@@ -142,8 +136,8 @@ class _EtatOngletAcademie extends ConsumerState<OngletAcademie> {
                       GroupeReglages(
                         lignes: <LigneRubrique>[
                           ligneLangueCompte(context),
-                          // H14 : les nouvelles de la candidature sur
-                          // l'appareil, quand le serveur l'autorise.
+                          // Les nouvelles de la candidature sur l'appareil,
+                          // quand le serveur l'autorise.
                           if (pushAutorise) ...<LigneRubrique>[
                             ligneNotificationsCompte(context),
                             ?ligneAppareilPushCompte(context, ref),

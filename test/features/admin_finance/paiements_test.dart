@@ -1,18 +1,17 @@
-// FAC-C-01 : l'onglet « Paiements » de la direction (fiche ADM-PAI).
+// L'onglet « Paiements » de la direction.
 //
 // - la liste : « A regulariser » (reste a payer rendu) puis « A jour » ;
-// - la fiche : montant prerempli avec le reste a payer, reference
-//   facultative, une seule action pleine ; l'issue est celle que rend la
-//   source (mois regle, il manque encore, deja enregistre) ; montant
-//   illisible, refus, issue inconnue (« Reessayer » rejoue la meme cle et
-//   le meme montant), hors ligne ;
+// - la fiche : montant prerempli avec le reste a payer, reference facultative,
+// une seule action pleine ; l'issue est celle que rend la source (mois regle,
+// il manque encore, deja enregistre) ; montant illisible, refus, issue inconnue
+// (« Reessayer » rejoue la meme cle et le meme montant), hors ligne ;
 // - la liste se relit apres un paiement ;
 // - les etats : chargement, indisponible, erreur, vide ;
 // - 320 px texte x2 et 1440 px, clair et sombre, LTR et RTL ;
 // - la lecture d'une saisie de montant ;
-// - FAC-D-01 : la saisie de la comptabilite attend la direction
-//   (« Validation demandee », refus avec motif), et les demandes en attente
-//   ou refusees s'affichent au-dessus de la liste.
+// La saisie de la comptabilite attend la direction (« Validation demandee »,
+// refus avec motif), et les demandes en attente ou refusees s'affichent
+// au-dessus de la liste.
 
 import 'dart:async';
 import 'dart:convert';
@@ -59,7 +58,7 @@ const ElevePourPaiement _yasmine = ElevePourPaiement(
   resteAPayer: Montant(0, 'USD'),
 );
 
-/// L'etat financier rendu par le serveur (base rejouee, FAC-C-01).
+/// L'etat financier rendu par le serveur.
 Map<String, dynamic> _finance({
   required String etat,
   int? manque,
@@ -470,7 +469,7 @@ void main() {
     });
   });
 
-  // FAC-B-01 : les factures du mois, emises depuis l'onglet.
+  // Les factures du mois, emises depuis l'onglet.
   group('factures du mois', () {
     final f = t.admin.finance.fac;
     final (DateTime courant, DateTime suivant) = moisFacturables(

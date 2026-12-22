@@ -13,20 +13,20 @@ enum AppRole {
   /// Comptabilite. Aucun ecran en MVP-0 (ADR-003).
   accountant('accountant'),
 
-  /// Controleur qualite, observation invisible (ADR-011).
+  /// Controleur qualite, observation invisible.
   controller('controller'),
 
   /// Enseignant.
   teacher('teacher'),
 
-  /// Tuteur du foyer. Un eleve adulte autonome est son propre tuteur (ADR-009).
+  /// Tuteur du foyer. Un eleve adulte autonome est son propre tuteur.
   guardian('guardian'),
 
   /// Eleve.
   student('student'),
 
   /// Associe : une personne invitee par la direction, sans foyer ; elle n'agit
-  /// que par une mission (BE-2a-2). Son accueil est « Candidatures » seulement.
+  /// que par une mission. Son accueil est « Candidatures » seulement.
   associe('associe');
 
   const AppRole(this.valeurSql);
@@ -49,9 +49,9 @@ enum AppRole {
 
 /// Statut d'un compte. Enumere SQL `public.account_status`.
 ///
-/// Quatre valeurs conformement a l'ADR-014. `pendingKyc` est le defaut de toute
-/// nouvelle inscription ; `provisionalActive` n'est atteignable que par un
-/// import declenche par un administrateur, jamais par le parcours public.
+/// `pendingKyc` est le defaut de toute nouvelle inscription ;
+/// `provisionalActive` n'est atteignable que par un import declenche par un
+/// administrateur, jamais par le parcours public.
 enum AccountStatus {
   /// Inscription deposee, dossier non valide. Portail d'attente, aucun acces.
   pendingKyc('pending_kyc'),
@@ -84,8 +84,8 @@ enum AccountStatus {
 
 /// Mode d'interface d'un eleve. Enumere SQL `public.interface_mode`.
 ///
-/// Porte par le profil eleve, pas par le role (ADR-009). Il change ce qu'un
-/// ecran affiche, jamais l'arborescence de navigation.
+/// Porte par le profil eleve, pas par le role. Il change ce qu'un ecran
+/// affiche, jamais l'arborescence de navigation.
 enum InterfaceMode {
   /// Environ 6 a 8 ans. Zero lecture, pictogrammes, audio, cibles de 72pt.
   enfant('child'),
@@ -213,18 +213,17 @@ enum SorteContrat {
   /// Contrat de non-concurrence de l'enseignant.
   contratEnseignant('teacher_nda'),
 
-  /// La carte a accuser une fois : enregistrement audio et visite de controle
-  /// (ADR-011). Elle n'est pas un contrat, mais elle suit la meme regle : elle
-  /// se signe une fois et ne se modifie jamais.
+  /// La carte a accuser une fois : enregistrement audio et visite de controle.
+  /// Elle n'est pas un contrat, mais elle suit la meme regle : elle se signe
+  /// une fois et ne se modifie jamais.
   accuseEnregistrementControle('recording_and_control_notice'),
 
-  /// Le code de conduite de l'enseignant (PE, 18/10/2026). Meme regle que
-  /// l'accuse : il se signe une fois par version et ne se modifie jamais.
+  /// Le code de conduite de l'enseignant. Meme regle que l'accuse : il se signe
+  /// une fois par version et ne se modifie jamais.
   codeConduiteEnseignant('teacher_conduct_code'),
 
-  /// Le cadre religieux et pedagogique du candidat enseignant (CAND-L2A1,
-  /// texte valide par le directeur le 07/11/2026). Sa version ne vit pas dans
-  /// le client : elle est publiee par le serveur
+  /// Le cadre religieux et pedagogique du candidat enseignant. Sa version ne
+  /// vit pas dans le client : elle est publiee par le serveur
   /// (`cadre_religieux_version_requise()`, `contract_texts`), et la policy
   /// `contract_acceptances_cadre_religieux_candidat` decide de l'acceptation.
   cadreReligieuxEnseignant('teacher_religious_framework');
@@ -297,7 +296,7 @@ enum StatutSeance {
 /// Ce qu'une partie peut demander. Contrainte SQL `matching_requests.kind`.
 ///
 /// Les trois sortes suivent le meme chemin : une demande motivee, une decision
-/// de l'administration, un effet applique en base (ADR-017).
+/// de l'administration, un effet applique en base.
 enum SorteDemande {
   /// Changer l'enseignant d'un eleve. Le seul chemin de rupture d'une
   /// affectation : personne ne se degage seul.
@@ -325,7 +324,7 @@ enum SorteDemande {
   }
 }
 
-/// Les regles qui peuvent differer d'un profil a l'autre (ADR-017 section 2.4).
+/// Les regles qui peuvent differer d'un profil a l'autre.
 ///
 /// **Aucune de ces valeurs n'est une constante Dart.** Elles se lisent par
 /// `regle_effective()`, qui rend celle de ce profil, et non celle de la
@@ -449,11 +448,7 @@ enum MethodeCalcul {
   /// La valeur telle qu'elle existe en base.
   final String valeurSql;
 
-  /// Lit une methode depuis sa valeur SQL. **`null` si elle est inconnue**, et
-  /// surtout pas un repli sur la methode par defaut : une heure calculee avec
-  /// la mauvaise methode est annoncee a tout le monde avec le meme aplomb, et
-  /// c'est precisement le litige que l'ADR-017 ferme. Mieux vaut n'annoncer
-  /// aucune interruption que la mauvaise.
+  /// Mieux vaut n'annoncer aucune interruption que la mauvaise.
   static MethodeCalcul? depuisSql(String? valeur) {
     for (final MethodeCalcul methode in MethodeCalcul.values) {
       if (methode.valeurSql == valeur) {
@@ -492,9 +487,9 @@ enum Madhab {
 
 /// Politique camera d'un eleve. Enumere SQL `public.camera_policy`.
 ///
-/// Attribut de profil fixe une fois, jamais une autorisation par seance
-/// (ADR-009). Quand elle vaut [forbidden], le bouton camera **n'existe pas**
-/// sur l'ecran : il n'est pas grise.
+/// Attribut de profil fixe une fois, jamais une autorisation par seance. Quand
+/// elle vaut [forbidden], le bouton camera **n'existe pas** sur l'ecran : il
+/// n'est pas grise.
 enum CameraPolicy {
   /// L'eleve allume et eteint sa camera librement.
   allowed('allowed'),

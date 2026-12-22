@@ -1,8 +1,7 @@
-// Captures de recette FORM-L5 (Programmes : feuille ajouter un niveau, cycle en
-// puces, ordre deduit, code genere). Vraie page `ProgrammesPage`, ouverte par
-// de vrais tap (K-07), service en memoire (aucun serveur).
+// Vraie page `ProgrammesPage`, ouverte par de vrais tap (K-07), service en
+// memoire (aucun serveur).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Nommage :
+// Saute sans CAPTURE_DIR. Nommage :
 // forml5_<etat>_<largeur>_x<echelle>_<mode>.png.
 
 import 'package:flutter/material.dart';
@@ -122,8 +121,8 @@ void main() {
           testWidgets('ajout $suffixe', (WidgetTester tester) async {
             fixerVueCapture(
               tester,
-              // 320 x2 : la page de fond deborde deja a 700 de haut (Column de
-              // _Corps, hors perimetre FORM-L5) ; vue plus haute pour ouvrir la feuille.
+              // 320 x2 : la page de fond deborde deja a 700 de haut ; vue plus
+              // haute pour ouvrir la feuille.
               echelle == 2 ? const Size(320, 1100) : taille,
               densite,
             );
@@ -161,8 +160,8 @@ void main() {
           ) async {
             fixerVueCapture(
               tester,
-              // 320 x2 : la page de fond deborde deja a 700 de haut (Column de
-              // _Corps, hors perimetre FORM-L5) ; vue plus haute pour ouvrir la feuille.
+              // 320 x2 : la page de fond deborde deja a 700 de haut ; vue plus
+              // haute pour ouvrir la feuille.
               echelle == 2 ? const Size(320, 1100) : taille,
               densite,
             );

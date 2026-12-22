@@ -1,9 +1,9 @@
-// EA-5 : Ma famille du titulaire adulte, atteinte depuis la VRAIE coquille
-// adulte (K-07) : on tape la VRAIE destination « Mon espace », puis la VRAIE
-// ligne « Ma famille ». Puis la place adulte dans ses etats (F21), la
-// variante titulaire femme (F3), les etats de la page (vide, chargement,
-// erreur, hors ligne), les destinations de la coquille du tuteur, et
-// l'Accueil de la conjointe sans la Classe du titulaire (EA-BR-13).
+// Ma famille du titulaire adulte, atteinte depuis la VRAIE coquille adulte
+// (K-07) : on tape la VRAIE destination « Mon espace », puis la VRAIE ligne «
+// Ma famille ». Puis la place adulte dans ses etats (F21), la variante
+// titulaire femme (F3), les etats de la page (vide, chargement, erreur, hors
+// ligne), les destinations de la coquille du tuteur, et l'Accueil de la
+// conjointe sans la Classe du titulaire.
 
 import 'dart:async';
 
@@ -94,8 +94,7 @@ void main() {
     WidgetTester tester,
   ) async {
     taille(tester, const Size(390, 844));
-    // Ma famille par son adresse (Mon espace est supprime,
-    // MON-ESPACE-ADULTE-SUPPR, 11/11/2026).
+    // Ma famille par son adresse.
     await monterCoquille(tester, adresseDemoAdulte(EcranDemoAdulte.maFamille));
 
     expect(find.byType(FoyerPage), findsOneWidget);
@@ -156,7 +155,7 @@ void main() {
     );
     // Un seul bouton plein : « Recharger plusieurs profils » de la synthese,
     // les finances du foyer etant rendues ; « Ajouter un profil eleve » en
-    // secondaire (Q-FI-2, E-17, revue FI-VAGUE-R R1-01 et R1-06).
+    // secondaire.
     final List<ActionPrincipale> pleins = tester
         .widgetList<ActionPrincipale>(find.byType(ActionPrincipale))
         .where((ActionPrincipale a) => a.niveau == NiveauAction.principale)
@@ -178,9 +177,8 @@ void main() {
       lessThan(haut(find.byKey(FoyerPage.ajouterKey))),
     );
     // « A propos du forfait famille » au pied de la page (planche 2.1).
-    // UX-023 (FOYER-UX, 06/11/2026) : l'adulte de la demonstration a deja
-    // son profil eleve, « Creer mon profil eleve » n'est plus propose (le
-    // Compte le masquait deja dans ce cas).
+    // L'adulte de la demonstration a deja son profil eleve, « Creer mon profil
+    // eleve » n'est plus propose (le Compte le masquait deja dans ce cas).
     expect(find.byKey(FoyerPage.monProfilKey), findsNothing);
     expect(
       find.descendant(
@@ -393,7 +391,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FoyerPage), findsOneWidget);
 
-    // La place adulte : la page du retrait (EA-8), retour a Ma famille.
+    // La place adulte : la page du retrait, retour a Ma famille.
     final Finder placeLigne = find.descendant(
       of: find.byKey(lignePlaceAdulteKey),
       matching: find.text(
@@ -571,7 +569,6 @@ void main() {
       find.byKey(FormulaireProfilEleve.prenomKey),
       'Yusuf',
     );
-    // V1-NOMS-DOUBLES : le nom de famille est demande ; ici, un autre nom.
     if (find.byKey(FormulaireProfilEleve.nomChoixKey).evaluate().isNotEmpty) {
       await tester.tap(find.text(t.nomsDoubles.autreNom));
       await tester.pumpAndSettle();
@@ -640,8 +637,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // « Compte » ouvrait Mon espace, supprime (MON-ESPACE-ADULTE-SUPPR) : il
-    // ramene desormais a l'Accueil, comme « Accueil » et « Historique ».
+    // « Compte » ouvrait Mon espace, supprime : il ramene desormais a
+    // l'Accueil, comme « Accueil » et « Historique ».
     await taper(t.nav.tuteur.compte);
     expect(find.byType(AccueilAdultePage), findsOneWidget);
 
@@ -651,7 +648,7 @@ void main() {
     await monterCoquille(tester, adresseDemoAdulte(EcranDemoAdulte.maFamille));
     await taper(t.nav.tuteur.suivi);
     expect(find.byType(AccueilAdultePage), findsOneWidget);
-    // ONGLETS-FAMILLE : plus d'onglet Foyer ; Messages le remplace dans la barre.
+    // Plus d'onglet Foyer ; Messages le remplace dans la barre.
     await monterCoquille(tester, adresseDemoAdulte(EcranDemoAdulte.maFamille));
     expect(find.bySemanticsLabel(t.nav.tuteur.foyer), findsNothing);
   });
@@ -820,15 +817,9 @@ void main() {
       expect(placeDit(tester, t.adulte.famille.place.ajouterConjointe), isTrue);
     });
 
-    // EA-HL-DOUBLE-1 (reprise) : captures de preuve du Foyer hors ligne,
-    // sans donnees (le bloc dit ce qui manque) et avec donnees (le bandeau
-    // seul). Sautees sans CAPTURE_DIR.
-    // EA-HL-DOUBLE-1c : sombre et Interface guidee du Foyer hors ligne, sans
-    // et avec donnees (revue EA-HL-DOUBLE-1-R, m4). Sautees sans
-    // CAPTURE_DIR.
-    // EA-HL-DOUBLE-1d : 320 texte x2 en LTR et RTL du Foyer hors ligne,
-    // sans et avec donnees (revue EA-HL-DOUBLE-1c-R, mineur 2). Sautees
-    // sans CAPTURE_DIR.
+    // Captures de preuve du Foyer hors ligne, sans donnees (le bloc dit ce qui
+    // manque) et avec donnees (le bandeau seul). Sautees sans CAPTURE_DIR.
+    // Sautees sans CAPTURE_DIR. Sautees sans CAPTURE_DIR.
     group('Capture EA-HL-DOUBLE-1d', skip: sautSansCapture, () {
       setUpAll(chargerPolicesDuDepot);
       setUp(masquerRubanDebug);
@@ -946,9 +937,9 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expectHorsLigneUneFois();
-          // L11 : la synthese des soldes (FI-5) est venue s'ajouter ; selon
-          // la largeur, elle est a l'ecran ou plus bas. Les deux blocs du
-          // foyer sont toujours la, et tout bloc dit ce qui manque.
+          // La synthese des soldes est venue s'ajouter ; selon la largeur, elle
+          // est a l'ecran ou plus bas. Les deux blocs du foyer sont toujours
+          // la, et tout bloc dit ce qui manque.
           expect(find.text(t.foyer.profilsSansDonnees), findsOneWidget);
           expect(find.text(t.foyer.titulaireSansDonnees), findsOneWidget);
           expect(find.byType(EtatSansDonnees), findsAtLeastNWidgets(2));
@@ -1112,7 +1103,7 @@ void main() {
       place: DelaiEnCours(DateTime.utc(2026, 12, 18)),
     );
     expect(libellePlace(delai), contains('18 décembre 2026'));
-    // La ligne du delai ouvre son detail, jamais une invitation (EA-8).
+    // La ligne du delai ouvre son detail, jamais une invitation.
     expect(placeActionnable(delai.place), isTrue);
     expect(placeActionnable(const ValidationEnAttente()), isFalse);
     expect(placeActionnable(const PlaceDisponible()), isTrue);

@@ -1,8 +1,8 @@
-// CORAN-320-FOND-1 : captures avant / apres de l'habillage du Mushaf (route
-// reelle `/eleve/coran`, mise en page sans lignes : en-tete, pagination,
-// attribution) : 320 x1 et x2, 390 x2, 1440 x1, clair et sombre, et le RTL a
-// 320 x2. Les memes captures sont prises sur l'etat d'avant (dossier `avant`)
-// et sur celui d'apres (dossier `apres`).
+// Captures avant / apres de l'habillage du Mushaf (route reelle `/eleve/coran`,
+// mise en page sans lignes : en-tete, pagination, attribution) : 320 x1 et x2,
+// 390 x2, 1440 x1, clair et sombre, et le RTL a 320 x2. Les memes captures sont
+// prises sur l'etat d'avant (dossier `avant`) et sur celui d'apres (dossier
+// `apres`).
 //
 // Saute sans CAPTURE_DIR.
 

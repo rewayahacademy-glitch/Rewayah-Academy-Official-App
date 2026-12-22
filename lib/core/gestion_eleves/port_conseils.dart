@@ -1,7 +1,5 @@
-// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS (CONTRAT-V1 §3.4, `MOTEURS.md`) :
-// les classes conseillees pour un eleve ou un apprenant, les enseignants
-// conseilles pour une classe, les profils semblables. Un moteur a regles :
-// rien de valide n'est ecarte, rien d'invalide n'est cache (M1).
+// Un moteur a regles : rien de valide n'est ecarte, rien d'invalide n'est cache
+// (M1).
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +32,6 @@ class RaisonConseil {
         : const <String, Object?>{},
   );
 
-  /// Le code de `MOTEURS.md`.
   final String code;
 
   /// `plus`, `moins` ou `bloque`.
@@ -157,7 +154,7 @@ class CibleEleve extends CibleConseil {
   final String? phase;
 }
 
-/// La bande d'un conseil (`MOTEURS.md` §7.4) : l'ordre est celui du serveur.
+/// La bande d'un conseil : l'ordre est celui du serveur.
 enum BandeConseil {
   /// Conseillee.
   conseille('conseille'),
@@ -201,7 +198,6 @@ class Conseil {
     this.bande,
   });
 
-  /// Lit une ligne de `classes_conseillees` (`MOTEURS.md` §7, migration
   /// 20261210152000) : `classe_id`, `libelle`, `numero`, `score` (0 a 1),
   /// `rang`, `bande`, `classe`, `blocages`, `reserves`, `raisons`.
   factory Conseil.depuisJson(Map<String, Object?> j) {
@@ -286,9 +282,8 @@ class Conseil {
   final CibleConseil cible;
 }
 
-/// LOT 4 (ligne 39) : un enseignant possible pour un creneau de demandes,
-/// candidats en recrutement compris (`enseignants_conseilles` avec un projet,
-/// lot 1-B). Rien n'est calcule ici : la bande, l'etat du dossier et la charge
+/// Un enseignant possible pour un creneau de demandes, candidats en recrutement
+/// compris. Rien n'est calcule ici : la bande, l'etat du dossier et la charge
 /// viennent du serveur.
 @immutable
 class EnseignantPossible {
@@ -358,7 +353,7 @@ class EnseignantPossible {
   bool get admis => dossier == 'admis';
 }
 
-/// LOT 4 : les enseignants possibles d'un creneau, et combien de candidats
+/// Les enseignants possibles d'un creneau, et combien de candidats
 /// conviendraient une fois admis (`meta.candidats_a_recevoir`).
 @immutable
 class EnseignantsDuCreneau {
@@ -397,10 +392,10 @@ abstract interface class PortConseils {
     int taille = 20,
   });
 
-  /// LOT 4 (ligne 39) : les enseignants possibles d'un creneau qui n'est pas
-  /// encore une classe. [projet] : `type_public`, `genre_public`,
-  /// `langue_code`, `fuseau`, `creneaux` (jour, heure) et `eleves`. Seules
-  /// les bandes « conseille » et « possible » sont lues.
+  /// Les enseignants possibles d'un creneau qui n'est pas encore une classe.
+  /// [projet] : `type_public`, `genre_public`, `langue_code`, `fuseau`,
+  /// `creneaux` (jour, heure) et `eleves`. Seules les bandes « conseille » et «
+  /// possible » sont lues.
   Future<EnseignantsDuCreneau> enseignantsPourCreneau(
     Map<String, Object?> projet, {
     int taille = 20,

@@ -1,11 +1,8 @@
-// Captures et mesures de la liste Operations > Classes refondue (L1 des
-// listes, directeur, 01/11/2026 ; DECISION-LISTES-2026-10-23.md §5 quater),
-// sur la VRAIE application et le vrai routeur en demonstration
-// d'administration : la coque est dans chaque PNG. Classes et enseignants
-// fictifs (aucune personne reelle).
+// Captures et mesures de la liste Operations > Classes refondue, sur la VRAIE
+// application et le vrai routeur en demonstration d'administration : la coque
+// est dans chaque PNG. Classes et enseignants fictifs (aucune personne reelle).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Les PNG du lot
-// sont ranges dans `docs/current/captures/E2E/fn113-listes-classes/`.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -171,8 +168,8 @@ String _mesurer(WidgetTester tester, Size vue) {
       '${_defilementsVerticaux(tester)}';
 }
 
-/// DECISION-DEFILEMENT-2026-11-01 : une seule barre de defilement par ecran.
-/// Compte les zones qui defilent verticalement ET debordent.
+/// Une seule barre de defilement par ecran. Compte les zones qui defilent
+/// verticalement ET debordent.
 String _defilementsVerticaux(WidgetTester tester) {
   int n = 0;
   for (final Element e in find.byType(Scrollable).evaluate()) {

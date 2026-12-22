@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/video/diagnostic_transport.dart';
 
-/// Lot salle 3 (audit reseau du 25/10/2026) : le resume du transport lu dans
-/// les rapports WebRTC, sans aucune identite.
+/// Lot salle 3 : le resume du transport lu dans les rapports WebRTC, sans
+/// aucune identite.
 void main() {
   test('relais TURN en TCP : candidat, protocoles, aller-retour, pertes', () {
     final Map<String, Object?> resume = resumerTransport(<RapportStats>[

@@ -19,21 +19,19 @@ import '../../../core/widgets/skeleton.dart';
 import '../fiche_eleve_page.dart';
 import '../photo_eleve.dart';
 
-/// La couleur d'un profil eleve (`/tuteur/foyer/:eleveId/couleur`), choisie
-/// par le tuteur (decision du directeur du 04/10/2026, K-62 ; FI-2).
+/// La couleur d'un profil eleve (`/tuteur/foyer/:eleveId/couleur`), choisie par
+/// le tuteur.
 ///
-/// Une phrase de contexte (K-58), l'apercu du profil avec son bandeau colle
-/// au bord haut de la carte (maquette 11), puis un **simple selecteur de
-/// pastilles** (`SelecteurCouleurProfil`, revue du directeur du 04/10) : six
-/// couleurs et « Sans couleur », la consequence dite dessous.
+/// Une phrase de contexte (K-58), l'apercu du profil avec son bandeau colle au
+/// bord haut de la carte (maquette 11), puis un **simple selecteur de
+/// pastilles** : six couleurs et « Sans couleur », la consequence dite dessous.
 ///
-/// **Action instantanee** (DECISION-FLUIDITE, 07/11/2026, « un reglage
-/// d'affichage ») : la couleur touchee s'affiche tout de suite, par l'outil
-/// partage `ActionAnticipee` ; si le serveur ne confirme pas, la couleur
-/// d'avant revient et la phrase d'echec le dit. Source serveur : `AccentsProfilsSupabase`
-/// (COULEUR-PROFIL, 22 i, migration 20261110500000), branche dans
-/// `lib/main.dart` ; tant que la migration n'est pas installee, la page dit
-/// que la fonction n'est pas encore ouverte (`CapaciteIndisponible`).
+/// **Action instantanee** : la couleur touchee s'affiche tout de suite, par
+/// l'outil partage `ActionAnticipee` ; si le serveur ne confirme pas, la
+/// couleur d'avant revient et la phrase d'echec le dit. Source serveur :
+/// `AccentsProfilsSupabase`, branche dans `lib/main.dart` ; tant que la
+/// migration n'est pas installee, la page dit que la fonction n'est pas encore
+/// ouverte (`CapaciteIndisponible`).
 class CouleurElevePage extends StatelessWidget {
   /// Cree la page.
   const CouleurElevePage({required this.eleveId, super.key});
@@ -75,9 +73,9 @@ class _ChoixCouleur extends ConsumerStatefulWidget {
 }
 
 class _ChoixCouleurState extends ConsumerState<_ChoixCouleur> {
-  /// La couleur affichee d'avance (DECISION-FLUIDITE, « un reglage
-  /// d'affichage ») tant que le serveur n'a pas ete relu ; `null` : la valeur
-  /// relue. La couleur elle-meme peut valoir `null` (aucune couleur).
+  /// La couleur affichee d'avance tant que le serveur n'a pas ete relu ; `null`
+  /// : la valeur relue. La couleur elle-meme peut valoir `null` (aucune
+  /// couleur).
   ({AccentProfil? accent})? _affiche;
   ActionAnticipee? _action;
   bool _echec = false;
@@ -162,8 +160,7 @@ class _ChoixCouleurState extends ConsumerState<_ChoixCouleur> {
           in ref.watch(elevesDuFoyerProvider).value ?? const <EleveDuFoyer>[])
         e.id: e.prenom,
     };
-    // Tous les autres profils qui l'ont, jamais le premier seul (revue
-    // FI-2-R m2).
+    // Tous les autres profils qui l'ont, jamais le premier seul.
     String? priseePar(AccentProfil a) => prenomsJoints(<String>[
       for (final MapEntry<String, AccentProfil> e in accents.entries)
         if (e.key != profil.eleveId && e.value == a)

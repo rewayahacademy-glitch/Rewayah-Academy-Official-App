@@ -1,6 +1,6 @@
-// PERSONNES-UNE-PAGE, etape (d) : la file des pieces avec la reference du
-// dossier de candidature (`dossiers_en_attente_references`), et son repli
-// silencieux sur `dossiers_en_attente` quand la fonction n'est pas au serveur.
+// Etape (d) : la file des pieces avec la reference du dossier de candidature
+// (`dossiers_en_attente_references`), et son repli silencieux sur
+// `dossiers_en_attente` quand la fonction n'est pas au serveur.
 
 import 'dart:convert';
 import 'dart:io';

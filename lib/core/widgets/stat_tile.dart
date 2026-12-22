@@ -9,16 +9,16 @@ import 'status_pill.dart';
 
 /// Un chiffre et son libelle, dans une carte qui mene a son ecran d'action.
 ///
-/// Trois regles, et elles se tiennent (`docs/archive/2026-09-pre-remise-a-plat/design/02-regles-ux.md`) :
+/// Trois regles, et elles se tiennent :
 ///
 /// 1. **Le zero s'affiche comme les autres valeurs**, jamais masque. Un
-///    compteur qui disparait a zero fait douter s'il a ete charge ou s'il est
-///    reellement nul. C'est deja l'invariant I9 d'`ADM-01`, generalise ici ;
+/// compteur qui disparait a zero fait douter s'il a ete charge ou s'il est
+/// reellement nul.
 /// 2. **les chiffres sont tabulaires**. Sans `tnum`, un compteur qui passe de
-///    17 a 18 fait bouger toute la ligne ;
+/// 17 a 18 fait bouger toute la ligne ;
 /// 3. **un signal mene directement a son ecran d'action**, jamais a un menu.
-///    Une tuile sans [onPress] est un rapport, pas un tableau de bord : elle
-///    reste permise, mais elle se justifie.
+/// Une tuile sans [onPress] est un rapport, pas un tableau de bord : elle reste
+/// permise, mais elle se justifie.
 class StatTile extends StatelessWidget {
   /// Cree une tuile de statistique.
   const StatTile({
@@ -80,8 +80,7 @@ class StatTile extends StatelessWidget {
   /// La surface de la tuile : elevee au neutre, teinte douce sinon.
   ///
   /// Jamais un aplat sature : une grille de quatre chiffres en aplats pleins
-  /// est exactement le carnaval que la regle de la zone pleine unique
-  /// interdit (`01-systeme-visuel.md` section 3).
+  /// est exactement le carnaval que la regle de la zone pleine unique interdit.
   AppColorPair _paire(AppPalette palette) => switch (ton) {
     TonEtat.neutre => palette.surfaceRaised,
     TonEtat.accent => palette.washAccent,

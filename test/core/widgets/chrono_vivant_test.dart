@@ -1,7 +1,7 @@
-// CHRONO-ETAT (directeur, 10 et 11/11/2026) : la capsule du chrono de la
-// salle. Elle montre ce qui reste, puis le depassement ; elle change d'etat a
-// cinq minutes de la fin et a la fin prevue ; elle reste sobre chez qui ne
-// conduit pas la seance ; sans mouvement, elle dit la meme chose.
+// La capsule du chrono de la salle. Elle montre ce qui reste, puis le
+// depassement ; elle change d'etat a cinq minutes de la fin et a la fin prevue
+// ; elle reste sobre chez qui ne conduit pas la seance ; sans mouvement, elle
+// dit la meme chose.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

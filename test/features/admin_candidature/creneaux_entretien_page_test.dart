@@ -1,12 +1,12 @@
-// SALLE-2-ENTRETIEN (07/11/2026) : les creneaux d'entretien de la direction.
+// Les creneaux d'entretien de la direction.
 //
-// Ce que le test prouve : la liste (moment, etat, cote, langues, personnes),
-// le vide qui invite a ouvrir, l'erreur qui relit, le hors ligne sans geste,
-// la capacite indisponible ; « Ouvrir un creneau » n'envoie rien d'incomplet
-// et dit chaque manque, puis envoie cote, debut, duree, langues (ordre
-// rendu par le serveur) et personnes ; seules les langues du serveur sont
-// proposees ; un refus du serveur reste dans la feuille,
-// en mots ; « Retirer ce creneau » n'existe que sur un creneau libre.
+// Ce que le test prouve : la liste (moment, etat, cote, langues, personnes), le
+// vide qui invite a ouvrir, l'erreur qui relit, le hors ligne sans geste, la
+// capacite indisponible ; « Ouvrir un creneau » n'envoie rien d'incomplet et
+// dit chaque manque, puis envoie cote, debut, duree, langues (ordre rendu par
+// le serveur) et personnes ; seules les langues du serveur sont proposees ; un
+// refus du serveur reste dans la feuille, en mots ; « Retirer ce creneau »
+// n'existe que sur un creneau libre.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

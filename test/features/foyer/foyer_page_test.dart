@@ -1,9 +1,9 @@
-// Le Foyer du tuteur (lot B, sous-paquet 1), sur le VRAI routeur.
+// Le Foyer du tuteur, sur le VRAI routeur.
 //
 // Chaque parcours part de la navigation et TOUCHE les boutons (onglet Foyer,
-// ligne d'un membre, « Ajouter un profil eleve », « Appareils du foyer »,
-// « Creer mon profil eleve », disque retour) : un `routeur.go` seul ne
-// prouve pas qu'un ecran est atteignable (registre, section 5 bis).
+// ligne d'un membre, « Ajouter un profil eleve », « Appareils du foyer », «
+// Creer mon profil eleve », disque retour) : un `routeur.go` seul ne prouve pas
+// qu'un ecran est atteignable (registre, section 5 bis).
 
 import 'dart:async';
 
@@ -60,7 +60,6 @@ import '../../support/hors_ligne_une_fois.dart';
 /// L'instant fixe des tests : le 24 septembre 2026 a midi.
 final DateTime _maintenant = DateTime(2026, 9, 24, 12);
 
-/// Un service d'appairage dont la lecture des eleves se pilote.
 class _AppairagePilote extends FauxServiceAppairage {
   /// Vrai pour faire echouer la prochaine lecture des eleves.
   bool echoue = false;
@@ -127,9 +126,8 @@ Future<GoRouter> _monter(
 
 /// Touche l'onglet Foyer de la barre basse (telephone).
 Future<void> _ouvrirFoyerParLaBarre(WidgetTester tester) async {
-  // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre ; on y va par
-  // l'adresse (la ligne des profils du Compte est prouvee dans
-  // `test/router/navigation_test.dart`).
+  // Le Foyer n'est plus dans la barre ; on y va par l'adresse (la ligne des
+  // profils du Compte est prouvee dans `test/router/navigation_test.dart`).
   GoRouter.of(tester.element(find.byType(NavShell).first))
       .go(Routes.tuteurFoyer);
   await stabiliser(tester);
@@ -440,8 +438,8 @@ void main() {
         ],
       );
       await _ouvrirFoyerParLaBarre(tester);
-      // UX-023 : le Foyer ne propose plus de creer un profil qui existe ;
-      // la page reste juste quand on y arrive par son adresse.
+      // Le Foyer ne propose plus de creer un profil qui existe ; la page reste
+      // juste quand on y arrive par son adresse.
       expect(find.byKey(FoyerPage.monProfilKey), findsNothing);
       routeur.go(Routes.tuteurAjouterPourMoi);
       await stabiliser(tester);
@@ -476,7 +474,7 @@ void main() {
       );
       await _toucher(tester, find.byKey(CreerMonProfilPage.creerKey));
 
-      // Cree au second essai : directement au parcours (PROFIL-TITULAIRE).
+      // Cree au second essai : directement au parcours.
       expect(port.essais, 2);
       expect(lieu(routeur), Routes.parcoursPour('p-guardian'));
     });
@@ -768,7 +766,7 @@ void main() {
 
       expect(_etat(NatureEtat.horsLigne), findsOneWidget);
       expect(_etat(NatureEtat.echecServeur), findsNothing);
-      // EA-HL-DOUBLE-1 : le bandeau dit le reseau, le bloc dit ce qui manque.
+      // Le bandeau dit le reseau, le bloc dit ce qui manque.
       expectSansDonnees(t.foyer.profilsSansDonnees);
 
       final int lecturesAvant = appairage.lectures;
@@ -793,7 +791,7 @@ void main() {
       (WidgetTester tester) async {
         await _monter(tester, appairage: _foyerA(), depart: Routes.tuteurFoyer);
 
-        // Le port de production rend `CapaciteIndisponible` (DB-TRV-07).
+        // Le port de production rend `CapaciteIndisponible`.
         expect(find.text(t.foyer.classesIndisponibles), findsOneWidget);
         expect(find.text(t.foyer.membre.sansClasse), findsNothing);
         expect(find.text(t.foyer.membre.accesSansEcheance), findsNWidgets(2));
@@ -1017,10 +1015,6 @@ void main() {
   });
 
   group('Foyer : bureau', () {
-    // FI-5b (guide V4 §5.1 « Desktop », maquette 05), puis L3 (11/12/2026,
-    // maquette famille) : les membres tiennent la colonne de gauche (3/5), les
-    // appareils partages et les actions utiles celle de droite (2/5), a la
-    // hauteur du haut des membres.
     testWidgets('1440 : membres a gauche, appareils a droite, '
         'onglet par la barre laterale', (WidgetTester tester) async {
       final GoRouter routeur = await _monter(

@@ -1,12 +1,12 @@
-/// OFFRES-ADM-1 : le tri et la mise en mots des regroupements de demandes.
+/// Le tri et la mise en mots des regroupements de demandes.
 ///
 /// Fonctions pures : l'ecran ne decide rien, il ordonne ce que le serveur a
 /// regroupe et le dit en clair.
 ///
 /// C-11 bis : un regroupement porte une heure par jour. Quand tous les jours
 /// ont la meme heure, on la dit une fois (« Lundi, mardi, jeudi · 18 h ») ;
-/// sinon chaque jour avec la sienne (« Lundi 18 h, mercredi 19 h 30 »).
-/// Jamais l'heure du premier jour prise pour celle des autres.
+/// sinon chaque jour avec la sienne (« Lundi 18 h, mercredi 19 h 30 »). Jamais
+/// l'heure du premier jour prise pour celle des autres.
 library;
 
 import '../../core/i18n/elision.dart';
@@ -35,7 +35,7 @@ String libelleJours(List<int> jours) {
   ].join(', ');
 }
 
-/// « 18 h », « 18 h 30 », insecables (DUREE-INSECABLE-3).
+/// « 18 h », « 18 h 30 », insecables.
 String libelleHeureMinute(int heure, int minute) => minute == 0
     ? LibellesGroupe.insecable(t.admin.regroupements.heure(heure: '$heure'))
     : LibellesGroupe.insecable(
@@ -96,8 +96,8 @@ String libelleAilleurs(HeureDansFuseau h) {
 /// l'enseignant, une par motif. Le texte SQL n'est jamais montre ; un motif
 /// inconnu donne la phrase generique.
 ///
-/// FN-113 : pour le maximum de Classes, [actives] et [maximum] viennent du
-/// DETAIL du serveur ; sans eux, la phrase sans nombre.
+/// Pour le maximum de Classes, [actives] et [maximum] viennent du DETAIL du
+/// serveur ; sans eux, la phrase sans nombre.
 String libelleRefusAffectation(
   MotifRefusAffectation motif, {
   int? actives,

@@ -1,6 +1,5 @@
-// V1-E-ELEVES-FAMILLES : adaptateur Supabase des corrections de comptes
-// (CONTRAT-V1 §3.1). Les noms de parametres sont ceux du contrat, et ceux des
-// migrations 20261210198000 et 20261210198100 (V1-FAMILLE-GESTES).
+// Les noms de parametres sont ceux du contrat, et ceux des migrations
+// 20261210198000 et 20261210198100.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

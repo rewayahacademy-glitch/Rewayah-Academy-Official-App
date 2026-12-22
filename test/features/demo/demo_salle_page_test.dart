@@ -1,6 +1,5 @@
-// T-S6 du lot CL-7 : la page /demo/salle range les situations de secours par
-// role. Chaque lien est tape et ouvre la bonne salle ; la liste reflue a 320
-// et a 200 % ; le clavier ouvre un lien. Captures : `cl7_demo_liste_*`.
+// Chaque lien est tape et ouvre la bonne salle ; la liste reflue a 320 et a 200
+// % ; le clavier ouvre un lien. Captures : `cl7_demo_liste_*`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

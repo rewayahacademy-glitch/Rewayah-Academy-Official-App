@@ -1,9 +1,8 @@
-// LANGUES-1 (13/11/2026) : la recherche « Aller a » du Coran ecrit « Juz 18 »
-// et « Page 18 » dans la langue choisie, plus dans celle du corpus. Resultats
-// fictifs rendus par un port de test ; 390 et 1440, clair et sombre, francais
-// et arabe.
+// La recherche « Aller a » du Coran ecrit « Juz 18 » et « Page 18 » dans la
+// langue choisie, plus dans celle du corpus. Resultats fictifs rendus par un
+// port de test ; 390 et 1440, clair et sombre, francais et arabe.
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

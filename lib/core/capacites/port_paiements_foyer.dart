@@ -8,9 +8,9 @@ import 'capacite_indisponible.dart';
 
 /// Un paiement du foyer, tel qu'une future source le rendra.
 ///
-/// **Forme provisoire** : aucune table de paiement famille n'existe
-/// (DB-CPT-03). Aucun calcul financier cote Flutter : le montant arrive en
-/// unites mineures, deja arrete par le serveur.
+/// **Forme provisoire** : aucune table de paiement famille n'existe. Aucun
+/// calcul financier cote Flutter : le montant arrive en unites mineures, deja
+/// arrete par le serveur.
 @immutable
 class PaiementFoyer {
   /// Cree un paiement.
@@ -59,11 +59,10 @@ enum ExceptionSolde {
   inactif,
 }
 
-/// Le solde d'un beneficiaire autorise, tel que le serveur le rend (F9, F10,
-/// EA-BR-23).
+/// Le solde d'un beneficiaire autorise, tel que le serveur le rend.
 ///
-/// **Aucun calcul** : le solde arrive deja redige ([soldeRendu]), sans taux
-/// ni devise ajoutes par Flutter (decision E2, Q9). Rien d'autre sur le
+/// **Aucun calcul** : le solde arrive deja redige ([soldeRendu]), sans taux ni
+/// devise ajoutes par Flutter (decision E2, Q9). Rien d'autre sur le
 /// beneficiaire : ni Classe, ni niveau, ni seance (F6, doc section 7.3).
 @immutable
 class SoldeBeneficiaire {
@@ -93,8 +92,7 @@ class SoldeBeneficiaire {
   final ExceptionSolde? exception;
 }
 
-/// Les soldes du foyer vus par le titulaire (FI-BR-03, qui remplace
-/// EA-BR-23).
+/// Les soldes du foyer vus par le titulaire.
 @immutable
 class SoldesFoyer {
   /// Cree la vue.
@@ -116,27 +114,24 @@ abstract interface class PortPaiementsFoyer {
   /// Un paiement precis.
   Future<PaiementFoyer?> detail(String id);
 
-  /// Les soldes des beneficiaires autorises, pour le titulaire seulement
-  /// (FI-BR-03, qui remplace EA-BR-23).
+  /// Les soldes des beneficiaires autorises, pour le titulaire seulement.
   Future<SoldesFoyer> soldes();
 
-  /// Les finances du foyer (FI-1c, FI-BR-03, FI-BR-04) : par profil, solde
-  /// individuel en unites mineures + ISO, periode financee, prochain debit,
-  /// lignes de mensualite et etat ; synthese du foyer en lecture. Pour le
-  /// titulaire seulement : jamais rendu a l'enfant ni au second adulte
-  /// (lecon 15).
+  /// Les finances du foyer : par profil, solde individuel en unites mineures +
+  /// ISO, periode financee, prochain debit, lignes de mensualite et etat ;
+  /// synthese du foyer en lecture. Pour le titulaire seulement : jamais rendu a
+  /// l'enfant ni au second adulte (lecon 15).
   Future<FinancesFoyer> finances();
 
-  /// Les mouvements du profil [profilId] (FI-6b, FI-BR-05) : recharges,
-  /// debits de periode, avoirs et remises, montants signes, statut et recu
-  /// eventuel, dans l'ordre rendu (le plus recent d'abord). Historique en
-  /// ajout seul : aucune ecriture n'est exposee. Pour le titulaire seulement
-  /// (lecon 15).
+  /// Les mouvements du profil [profilId] : recharges, debits de periode, avoirs
+  /// et remises, montants signes, statut et recu eventuel, dans l'ordre rendu
+  /// (le plus recent d'abord). Historique en ajout seul : aucune ecriture n'est
+  /// exposee. Pour le titulaire seulement (lecon 15).
   Future<List<MouvementProfil>> mouvements(String profilId);
 
-  /// Les [limite] derniers mouvements du foyer, tous profils confondus
-  /// (FI-5b) : liste arretee par la source, le plus recent d'abord, aucun
-  /// tri ni agregat dans Flutter. Pour le titulaire seulement (lecon 15).
+  /// Les [limite] derniers mouvements du foyer, tous profils confondus : liste
+  /// arretee par la source, le plus recent d'abord, aucun tri ni agregat dans
+  /// Flutter. Pour le titulaire seulement (lecon 15).
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3});
 }
 
@@ -184,10 +179,9 @@ final Provider<PortPaiementsFoyer> portPaiementsFoyerProvider =
     );
 
 /// La capacite des paiements du foyer : vraie des qu'une source les sert
-/// (l'adaptateur Supabase en production, un double en demonstration). Le
-/// Compte ne pose sa ligne « Paiements » que si elle est vraie : absente,
-/// jamais grisee (PAIEMENTS-TUTEUR, garde-cap 12/11/2026). Le droit du
-/// titulaire reste verifie par le serveur.
+/// (l'adaptateur Supabase en production, un double en demonstration). Le Compte
+/// ne pose sa ligne « Paiements » que si elle est vraie : absente, jamais
+/// grisee. Le droit du titulaire reste verifie par le serveur.
 final Provider<bool> paiementsFoyerOuvertsProvider = Provider<bool>(
   (Ref ref) =>
       ref.watch(portPaiementsFoyerProvider) is! PaiementsFoyerIndisponible,

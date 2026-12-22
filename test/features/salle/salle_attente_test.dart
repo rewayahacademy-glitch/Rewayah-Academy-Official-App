@@ -1,9 +1,9 @@
-// ELV-2-BIS (pilote, 18/12/2026) : dans la salle, l'eleve et le tuteur qui
-// observe lisent ce qui se passe vraiment, tel que le serveur le rend
-// (`salle_etat_attente`) : un remplacant recherche, un remplacant qui arrive,
-// la seance reportee (et sa nouvelle date quand elle est fixee), la seance
-// annulee et son motif. Aucune promesse de delai, jamais « rattrapage » ;
-// l'enfant est tutoye. Sans source, la salle garde sa phrase d'avant.
+// Dans la salle, l'eleve et le tuteur qui observe lisent ce qui se passe
+// vraiment, tel que le serveur le rend (`salle_etat_attente`) : un remplacant
+// recherche, un remplacant qui arrive, la seance reportee (et sa nouvelle date
+// quand elle est fixee), la seance annulee et son motif. Aucune promesse de
+// delai, jamais « rattrapage » ; l'enfant est tutoye. Sans source, la salle
+// garde sa phrase d'avant.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,14 +1,14 @@
-// CAND-PHOTO (06/11/2026, demande du directeur) : l'accord de publication,
-// separe de la candidature et facultatif. « Votre nom, votre photo et votre
-// pays peuvent apparaitre sur le site public de Rewayah Academy. » La case se
-// coche, puis le nom du compte vaut signature : le serveur enregistre l'accord
-// avec la date et la version du texte. Il se retire plus tard, depuis le
-// Profil de l'enseignant, apres une confirmation qui dit l'effet.
+// L'accord de publication, separe de la candidature et facultatif. « Votre nom,
+// votre photo et votre pays peuvent apparaitre sur le site public de Rewayah
+// Academy. » La case se coche, puis le nom du compte vaut signature : le
+// serveur enregistre l'accord avec la date et la version du texte. Il se retire
+// plus tard, depuis le Profil de l'enseignant, apres une confirmation qui dit
+// l'effet.
 //
 // La carte du Profil de l'enseignant (l'accord se donne d'abord, requis, au
-// recapitulatif de la candidature). Etats : chargement, accord donne (signe), pas d'accord (case),
-// envoi en cours, refus ou panne (phrase et « Reessayer »), hors ligne (rien
-// n'est envoye), indisponible (rien n'est rendu).
+// recapitulatif de la candidature). Etats : chargement, accord donne (signe),
+// pas d'accord (case), envoi en cours, refus ou panne (phrase et « Reessayer
+// »), hors ligne (rien n'est envoye), indisponible (rien n'est rendu).
 library;
 
 import 'dart:async';
@@ -64,7 +64,7 @@ class _CarteAccordPublicationState
   bool _envoi = false;
   String? _erreur;
 
-  /// La case, cochee localement : rien ne part avant le bouton (UX-047).
+  /// La case, cochee localement : rien ne part avant le bouton.
   bool _coche = false;
 
   /// La case manque : signalee sous elle-meme, en rouge, jusqu'a ce qu'elle
@@ -204,8 +204,8 @@ class _CarteAccordPublicationState
     } else if (version == null) {
       corps.add(Text(r.nonPublie, style: attenue));
     } else {
-      // Le modele du recapitulatif de candidature (UX-047) : la case se
-      // coche sans rien envoyer ; l'accord part au seul bouton.
+      // Le modele du recapitulatif de candidature : la case se coche sans rien
+      // envoyer ; l'accord part au seul bouton.
       corps.addAll(<Widget>[
         CaseAccordTexte(
           key: CarteAccordPublication.caseKey,

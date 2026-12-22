@@ -1,9 +1,9 @@
-// CORAN-320-1 (decision deleguee du 05/10, choix a) : a 320 x 568 et
-// 390 x 844, texte x2, la page Coran (route reelle `/eleve/coran`, vraie
-// `MushafPage`) donne la majorite de la hauteur de l'ecran aux versets ;
-// en-tete, mentions et pagination se resserrent (une ligne chacun, taille
-// plafonnee au seuil du texte agrandi). Le rendu des versets, lui, ne change
-// pas : ses parametres sont compares a ceux releves sur le code d'avant.
+// A 320 x 568 et 390 x 844, texte x2, la page Coran (route reelle
+// `/eleve/coran`, vraie `MushafPage`) donne la majorite de la hauteur de
+// l'ecran aux versets ; en-tete, mentions et pagination se resserrent (une
+// ligne chacun, taille plafonnee au seuil du texte agrandi). Le rendu des
+// versets, lui, ne change pas : ses parametres sont compares a ceux releves sur
+// le code d'avant.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

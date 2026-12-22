@@ -1,8 +1,8 @@
-// LIVRES-2 : lire le Coran ne coute rien a la base. Un faux client Supabase
-// compte chaque requete : lire les 604 pages, la liste des sourates, la page
-// d'un verset, le debut d'un juz, et les pages voisines de la salle n'en fait
-// aucune. Seule la position de lecture (donnee de la personne) va en base,
-// et jamais vers `verset` ni `page_mushaf`.
+// Lire le Coran ne coute rien a la base. Un faux client Supabase compte chaque
+// requete : lire les 604 pages, la liste des sourates, la page d'un verset, le
+// debut d'un juz, et les pages voisines de la salle n'en fait aucune. Seule la
+// position de lecture (donnee de la personne) va en base, et jamais vers
+// `verset` ni `page_mushaf`.
 
 import 'dart:convert';
 

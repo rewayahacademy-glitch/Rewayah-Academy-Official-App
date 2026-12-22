@@ -1,15 +1,14 @@
-// La liste des fils metier (COM-M01, COM-W01 ; spec section 3, section 14
-// « Liste des fils metier », section 18 « Recherche »).
+// La liste des fils metier.
 //
 // Une seule surface a filets (`GroupeReglages`), jamais une carte par fil
 // (K-55) : chaque ligne dit avec qui (identite autorisee), a propos de quoi
 // (l'objet du fil) et ce qui attend (badge d'attention, en mots et en icone,
-// jamais la couleur seule). Aucun bouton « Nouveau message » : un fil
-// s'ouvre depuis son objet (spec section 3.1).
+// jamais la couleur seule). Aucun bouton « Nouveau message » : un fil s'ouvre
+// depuis son objet (spec section 3.1).
 //
-// La recherche est un etat de cette liste (`recherche_fils.dart`) : un
-// champ en tete sur ordinateur et tablette, une surface plein ecran
-// temporaire sur telephone.
+// La recherche est un etat de cette liste (`recherche_fils.dart`) : un champ en
+// tete sur ordinateur et tablette, une surface plein ecran temporaire sur
+// telephone.
 
 import 'package:flutter/material.dart';
 
@@ -32,8 +31,8 @@ import 'port_messages_metier.dart';
 import 'recherche_fils.dart';
 
 /// Le moment du dernier message, en court : l'heure s'il date du jour de
-/// [maintenant], sinon le jour et le mois (« 12 novembre »). Lu a l'heure
-/// du profil ([chezMoi], HEURES-PROFIL H1).
+/// [maintenant], sinon le jour et le mois (« 12 novembre »). Lu a l'heure du
+/// profil.
 String momentCourt(DateTime instant, DateTime maintenant) {
   final DateTime local = chezMoi(instant);
   final DateTime ici = chezMoi(maintenant);
@@ -86,25 +85,25 @@ class ListeFils extends StatefulWidget {
   /// changement d'adresse ; `null` : la liste tient le sien.
   final RechercheFilsControleur? recherche;
 
-  /// PERF-C (29/11/2026) : le pied de la liste lue par pages (`PiedDeListe`),
-  /// pose apres la derniere ligne ; `null` : une seule page, pas de pied.
+  /// Le pied de la liste lue par pages (`PiedDeListe`), pose apres la derniere
+  /// ligne ; `null` : une seule page, pas de pied.
   final Widget? pied;
 
-  /// PERF-C : la page montree ; chaque page garde sa propre position de
-  /// lecture (une nouvelle page s'ouvre en haut).
+  /// La page montree ; chaque page garde sa propre position de lecture (une
+  /// nouvelle page s'ouvre en haut).
   final int page;
 
-  /// PERF-C : tous les fils deja lus (toutes les pages), sur lesquels portent
-  /// les filtres « Non lus », « Nouveaux » et la recherche ; `null` : [fils].
+  /// Tous les fils deja lus (toutes les pages), sur lesquels portent les
+  /// filtres « Non lus », « Nouveaux » et la recherche ; `null` : [fils].
   final List<ResumeFil>? tousLesFils;
 
-  /// PERF-C : appele quand un filtre ou une recherche demande plus de fils
-  /// que la page montree (la page qui lit par pages lit alors la suite).
+  /// Appele quand un filtre ou une recherche demande plus de fils que la page
+  /// montree (la page qui lit par pages lit alors la suite).
   final ValueChanged<BesoinListeFils>? onBesoin;
 
-  /// PERF-C : vrai pendant la lecture des pages suivantes pour un filtre ou
-  /// une recherche : les resultats arrivent au fur et a mesure, et l'etat
-  /// « aucun resultat » attend la fin.
+  /// Vrai pendant la lecture des pages suivantes pour un filtre ou une
+  /// recherche : les resultats arrivent au fur et a mesure, et l'etat « aucun
+  /// resultat » attend la fin.
   final bool chargementSuite;
 
   /// La cle du lien qui ouvre la recherche sur telephone, pour les tests.
@@ -128,7 +127,6 @@ class _ListeFilsState extends State<ListeFils> {
   RechercheFilsControleur? _propre;
   late RechercheFilsControleur _etat;
 
-  /// BULLES-MESSAGERIE : le filtre « Non lus ». NOUVEAU-FILS : et « Nouveaux ».
   _FiltreFils _filtre = _FiltreFils.tous;
 
   TextEditingController get _recherche => _etat.texte;
@@ -179,8 +177,8 @@ class _ListeFilsState extends State<ListeFils> {
 
   BesoinListeFils? _besoinDit;
 
-  /// PERF-C : dit a la page ce que la liste demande, a chaque changement de
-  /// filtre ou de recherche (jamais pendant une construction).
+  /// Dit a la page ce que la liste demande, a chaque changement de filtre ou de
+  /// recherche (jamais pendant une construction).
   void _direBesoin() {
     final ValueChanged<BesoinListeFils>? dire = widget.onBesoin;
     if (dire == null) return;
@@ -267,8 +265,8 @@ class _ListeFilsState extends State<ListeFils> {
   Widget _resultats() {
     final r = t.com.messages.recherche;
     final String texte = _recherche.text.trim();
-    // PERF-C : « Tous » montre la page ; un filtre ou une recherche porte sur
-    // tous les fils lus (la page lit la suite au fur et a mesure).
+    // « Tous » montre la page ; un filtre ou une recherche porte sur tous les
+    // fils lus (la page lit la suite au fur et a mesure).
     final bool surTout = texte.isNotEmpty || _filtre != _FiltreFils.tous;
     final List<ResumeFil> source = surTout
         ? (widget.tousLesFils ?? widget.fils)
@@ -338,11 +336,10 @@ class _ListeFilsState extends State<ListeFils> {
     }
     final DateTime maintenant = widget.horloge();
     final int avant = 1 + (texte.isNotEmpty ? 1 : 0);
-    // Construite A LA DEMANDE (le directeur a des centaines de conversations) :
-    // chaque ligne peint son morceau de la carte blanche (`LigneDeCarte`).
-    // Le pied dit les pages de « Tous » ; un filtre ou une recherche montre
-    // tous les fils lus, et, pendant la lecture de la suite, une ligne en
-    // attente au bout.
+    // Construite A LA DEMANDE : chaque ligne peint son morceau de la carte
+    // blanche (`LigneDeCarte`). Le pied dit les pages de « Tous » ; un filtre
+    // ou une recherche montre tous les fils lus, et, pendant la lecture de la
+    // suite, une ligne en attente au bout.
     final Widget? pied = surTout
         ? (widget.chargementSuite ? const Skeleton.liste(lignes: 1) : null)
         : widget.pied;
@@ -351,7 +348,7 @@ class _ListeFilsState extends State<ListeFils> {
       key: PageStorageKey<String>(
         widget.page == 0 ? 'liste-fils' : 'liste-fils-${widget.page}',
       ),
-      // BANDE-SUITE : la fin s'arrete au-dessus de la barre flottante.
+      // La fin s'arrete au-dessus de la barre flottante.
       padding: EdgeInsets.only(
         bottom: AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
       ),
@@ -381,9 +378,8 @@ class _ListeFilsState extends State<ListeFils> {
           );
         }
         final int k = i - avant;
-        // MESSAGERIE-COULEURS (directeur, 16/11/2026) : l'aspect d'UNE carte
-        // blanche a lignes fines posee sur la page, comme avant BULLES-
-        // MESSAGERIE, sans perdre la construction ligne a ligne.
+        // L'aspect d'UNE carte blanche a lignes fines posee sur la page, comme
+        // avant BULLES- MESSAGERIE, sans perdre la construction ligne a ligne.
         return LigneDeCarte(
           premiere: k == 0,
           derniere: k == vus.length - 1,
@@ -394,8 +390,8 @@ class _ListeFilsState extends State<ListeFils> {
   }
 
   /// Une conversation : photo de 48 (ou initiales), nom, apercu, heure et
-  /// nombre de non lus (BULLES-MESSAGERIE, `LigneConversation`), posee par
-  /// `LigneFil`, le seul endroit qui compose la ligne d'un fil.
+  /// nombre de non lus, posee par `LigneFil`, le seul endroit qui compose la
+  /// ligne d'un fil.
   Widget _ligne(ResumeFil f, DateTime maintenant) {
     final String? selection = widget.filSelectionne;
     return LigneFil(
@@ -407,11 +403,11 @@ class _ListeFilsState extends State<ListeFils> {
   }
 }
 
-/// Le filtre de la liste : tout, les non lus, les nouveaux (NOUVEAU-FILS).
+/// Le filtre de la liste : tout, les non lus, les nouveaux.
 enum _FiltreFils { tous, nonLus, nouveaux }
 
-/// PERF-C (29/11/2026) : ce que la liste montree demande de plus a la page qui
-/// la lit par pages, pour que filtres et recherche portent sur TOUS les fils.
+/// Ce que la liste montree demande de plus a la page qui la lit par pages, pour
+/// que filtres et recherche portent sur TOUS les fils.
 enum BesoinListeFils {
   /// La page montree suffit (« Tous », sans recherche).
   rien,

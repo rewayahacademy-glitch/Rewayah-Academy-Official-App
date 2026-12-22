@@ -1,10 +1,5 @@
-// Captures de recette PLAN-DE-CLASSE A (lot 5, 13/11/2026), sur le vrai routeur
-// en demonstration admin : la fiche d'une classe (etape et menu), Diagnostics
-// (qui n'a pas d'etape), Programmes (un brouillon dans l'impasse), a 390 et
-// 1440, clair et sombre, en francais et en arabe.
-//
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Donnees :
-// fixtures synthetiques de la demonstration uniquement.
+// Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques de la demonstration
+// uniquement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -1,5 +1,5 @@
-// Le parcours d'accueil du candidat dans la Salle d'examen (CAND-01) : les
-// etapes, les reponses, le brouillon.
+// Le parcours d'accueil du candidat dans la Salle d'examen : les etapes, les
+// reponses, le brouillon.
 //
 // Un parcours, pas un formulaire : trois ecrans de presentation, une question
 // par ecran, puis le recapitulatif. Les questions sont celles que rend
@@ -9,8 +9,8 @@
 // rendue (ou une plage de la grille), jamais un texte tape.
 //
 // Le brouillon est enregistre a chaque etape franchie. Il ne bloque jamais le
-// parcours : hors ligne ou en erreur, les reponses restent a l'ecran et
-// partent avec l'envoi.
+// parcours : hors ligne ou en erreur, les reponses restent a l'ecran et partent
+// avec l'envoi.
 library;
 
 import 'dart:async';
@@ -88,22 +88,21 @@ final class EtapeRecapitulatif extends EtapeParcours {
 /// Le nombre d'ecrans de presentation.
 const int nombrePresentations = 3;
 
-/// Les etapes du parcours : la presentation (sauf [avecPresentation] faux),
-/// une etape par champ dans l'ordre du serveur, puis le recapitulatif.
+/// Les etapes du parcours : la presentation (sauf [avecPresentation] faux), une
+/// etape par champ dans l'ordre du serveur, puis le recapitulatif.
 ///
 /// Deux champs sont poses **avant** les disponibilites, quelle que soit leur
-/// place dans la definition : le public (la duree d'un cours en depend :
-/// 60 minutes pour des enfants, 90 pour des adultes) et le fuseau (les heures
-/// sont celles de chez la personne). Les disponibilites tiennent en cinq
-/// ecrans au plus : [nombreJours] jours choisis et [memesHeures] decident de
-/// ceux qui sont poses (« memes heures ? » demande deux jours au moins ; le
-/// reglage jour par jour, un « non »). Un champ facultatif dont le serveur ne
-/// rend aucune option (les moyens de paiement connus) n'est pas pose.
+/// place dans la definition : le public (la duree d'un cours en depend : 60
+/// minutes pour des enfants, 90 pour des adultes) et le fuseau (les heures sont
+/// celles de chez la personne). Les disponibilites tiennent en cinq ecrans au
+/// plus : [nombreJours] jours choisis et [memesHeures] decident de ceux qui
+/// sont poses (« memes heures ? » demande deux jours au moins ; le reglage jour
+/// par jour, un « non »). Un champ facultatif dont le serveur ne rend aucune
+/// option (les moyens de paiement connus) n'est pas pose.
 ///
-/// H20 (directeur, 18/12/2026) : le pays ou la personne vit se pose juste
-/// avant sa ville, pour que la ville se cherche d'abord dans ce pays et qu'une
-/// ville d'un autre pays (Liberia, au Costa Rica) se confirme avant d'etre
-/// retenue.
+/// Le pays ou la personne vit se pose juste avant sa ville, pour que la ville
+/// se cherche d'abord dans ce pays et qu'une ville d'un autre pays (Liberia, au
+/// Costa Rica) se confirme avant d'etre retenue.
 List<EtapeParcours> planifierParcours(
   Questionnaire questionnaire, {
   bool avecPresentation = true,
@@ -121,10 +120,10 @@ List<EtapeParcours> planifierParcours(
     'paysResidence',
   );
   final bool paysAvantVille = fuseau != null && paysResidence != null;
-  // VERSEMENT-QUESTIONS (directeur, 16/11/2026) : le compte bancaire d'abord ;
-  // « oui », le pays de ce compte ; « non », le pays du mobile money puis ses
-  // services. Le serveur garde l'ordre de sa definition (une version nouvelle
-  // rendrait perimees les reponses deja envoyees) : l'ordre se regle ici.
+  // Le compte bancaire d'abord ; « oui », le pays de ce compte ; « non », le
+  // pays du mobile money puis ses services. Le serveur garde l'ordre de sa
+  // definition (une version nouvelle rendrait perimees les reponses deja
+  // envoyees) : l'ordre se regle ici.
   final ChampQuestionnaire? compte = questionnaire.champ('compteBancaire');
   final ChampQuestionnaire? paysVersement = questionnaire.champ(
     'paysVersement',
@@ -225,9 +224,8 @@ Map<String, Object?> reponsesValables(
           }
         }
       case TypeChamp.creneaux:
-        // La forme du lot C18 : une liste de plages `{jour, debut, fin}`. Une
-        // ancienne forme (`{fuseau, creneaux}`, des demi-heures) n'est jamais
-        // renvoyee : le serveur la refuserait.
+        // Une ancienne forme (`{fuseau, creneaux}`, des demi-heures) n'est
+        // jamais renvoyee : le serveur la refuserait.
         if (DisponibilitesDeclarees.plagesBienFormees(v)) {
           gardees[c.code] = v;
         }
@@ -627,8 +625,8 @@ class ParcoursControleur extends ChangeNotifier {
     if (manque(courante) != null) {
       return false;
     }
-    // Le pays de versement repart du pays de residence : une proposition que
-    // la personne peut changer (CAND-F16), jamais une reponse tapee.
+    // Le pays de versement repart du pays de residence : une proposition que la
+    // personne peut changer, jamais une reponse tapee.
     final EtapeParcours etape = courante;
     if (etape is EtapeChamp &&
         etape.champ.code == 'paysResidence' &&

@@ -50,27 +50,26 @@ void signalerRappel() {
   } catch (e) {
     journalDev('vibration du rappel indisponible : $e');
   }
-  // GESTES-POINTEUR (11/11/2026) : deux notes qui montent. Une seule note
-  // tres basse, d'un quart de seconde, se perdait dans la recitation.
+  // Une seule note tres basse, d'un quart de seconde, se perdait dans la
+  // recitation.
   _jouer(const <double>[_frequence, _frequenceAppel]);
 }
 
 const double _frequenceAppel = 660;
 
-/// CHRONO-ETAT (11/11/2026) : le signal du chrono de qui conduit la seance,
-/// deux notes douces qui montent (la fin approche, ou la fin prevue est
-/// atteinte). Pas de vibration : le chrono previent, il n'appelle pas.
+/// Le signal du chrono de qui conduit la seance, deux notes douces qui montent
+/// (la fin approche, ou la fin prevue est atteinte). Pas de vibration : le
+/// chrono previent, il n'appelle pas.
 void signalerChrono() => _jouer(const <double>[_frequenceChrono, _frequence]);
 
 const double _frequenceChrono = 330;
 
 /// Joue les notes l'une apres l'autre, chacune de [AppMouvement.sonRappel].
 ///
-/// Constat de la salle, defaut G-1 (11/11/2026) : un `AudioContext` nait
-/// « suspendu » dans un navigateur et le premier son etait donc muet. On le
-/// reveille (`resume`) avant de jouer ; la personne a deja touche l'ecran
-/// pour rejoindre la salle, le navigateur l'accepte. S'il refuse encore, le
-/// visuel suffit.
+/// Constat de la salle, defaut G-1 : un `AudioContext` nait « suspendu » dans
+/// un navigateur et le premier son etait donc muet. On le reveille (`resume`)
+/// avant de jouer ; la personne a deja touche l'ecran pour rejoindre la salle,
+/// le navigateur l'accepte. S'il refuse encore, le visuel suffit.
 void _jouer(List<double> notes) {
   try {
     final _ContexteAudio contexte = _contexte ??= _ContexteAudio();

@@ -1,8 +1,8 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : la reponse de la direction a une
-// demande de pause, dans la boite de notifications du tuteur ou de l'adulte.
-// Une phrase du vocabulaire (fr, ar), jamais un code ; avec un prenom pour un
-// enfant (le tuteur est le destinataire), sans prenom pour l'adulte ; l'evenement
-// est connu du client et sa destination est deja valide.
+// La reponse de la direction a une demande de pause, dans la boite de
+// notifications du tuteur ou de l'adulte. Une phrase du vocabulaire (fr, ar),
+// jamais un code ; avec un prenom pour un enfant (le tuteur est le
+// destinataire), sans prenom pour l'adulte ; l'evenement est connu du client et
+// sa destination est deja valide.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';

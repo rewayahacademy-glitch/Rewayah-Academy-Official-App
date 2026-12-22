@@ -1,18 +1,15 @@
-// COM-RC tour 7, lot L : la Classe du tuteur sur le jeu de demonstration
-// An-Nour (COM-CAPT tour 6, defaut 5 ; REVUE_COM-R §9.2) et les defauts vus a
-// sa capture :
-// - la page, la carte de seance et l'annonce disent la meme Classe, l'eleve
-//   est Adam, aucun « Eleve A1 » ni « Classe fictive A » ; la seance ouverte
-//   passe avant les annonces (R-16), visible a l'image ;
-// - la carte de seance ne coupe aucun mot (« Diman/che », « Duré/e »,
-//   « 14:1/0 » a 320 px en texte x2) et ne casse pas « 45 / min » ;
+// - la page, la carte de seance et l'annonce disent la meme Classe, l'eleve est
+// Adam, aucun « Eleve A1 » ni « Classe fictive A » ; la seance ouverte passe
+// avant les annonces (R-16), visible a l'image ;
+// - la carte de seance ne coupe aucun mot (« Diman/che », « Duré/e », « 14:1/0
+// » a 320 px en texte x2) et ne casse pas « 45 / min » ;
 // - le nom « Classe An-Nour » ne passe pas a la ligne dans « An- / Nour »
-//   (titre de la page a 320, titre de la carte a 320 en texte x2) ;
+// (titre de la page a 320, titre de la carte a 320 en texte x2) ;
 // - le point d'etat reste sur la premiere ligne de l'etat de la seance.
 //
-// C1-FENETRE (03/12/2026) : la seance du jeu commence dans 10 minutes ; de
-// T-20 a T-5 seul l'essai de la camera et du micro est ouvert, et la carte
-// dit « Essai possible », jamais « Salle ouverte ».
+// La seance du jeu commence dans 10 minutes ; de T-20 a T-5 seul l'essai de la
+// camera et du micro est ouvert, et la carte dit « Essai possible », jamais «
+// Salle ouverte ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -105,8 +102,8 @@ void main() {
       // Le titre de la page et celui de la carte : le nom de la Classe
       // (trait d'union insecable a l'affichage).
       expect(find.text(nomClasseInsecable(nom)), findsNWidgets(2));
-      // L'annonce dit la meme Classe ; au milieu d'une phrase, « classe »
-      // prend la minuscule (arbitrage du garde-cap, 06/11/2026).
+      // L'annonce dit la meme Classe ; au milieu d'une phrase, « classe » prend
+      // la minuscule.
       expect(
         _textes(
           tester,
@@ -249,8 +246,8 @@ void main() {
       reason: 'Le compte a rebours doit passer sous l etat',
     );
     // Le point est centre sur la PREMIERE ligne de l'etat, pas entre deux
-    // lignes. C1-FENETRE (03/12/2026) : « Essai possible » peut lui-meme
-    // passer sur deux lignes a 320 px en texte x2 ; on mesure sa premiere.
+    // lignes. « Essai possible » peut lui-meme passer sur deux lignes a 320 px
+    // en texte x2 ; on mesure sa premiere.
     final RenderParagraph paragraphe = tester.renderObject<RenderParagraph>(
       find.descendant(of: etat, matching: find.byType(RichText)).first,
     );

@@ -1,11 +1,11 @@
-// La machine d'etat des decisions (AD-8, ADM-02D et ADM-02E). Aucun widget :
-// les surfaces et la revue lisent l'etat par dossier et envoient par le PORT
+// La machine d'etat des decisions. Aucun widget : les surfaces et la revue
+// lisent l'etat par dossier et envoient par le PORT
 // (`portRevueDossiersProvider`), jamais par `ServiceValidation`.
 //
-// L'etat vit dans un notifier de session porte par la page, pas par la
-// feuille : fermer une surface pendant l'envoi n'annule rien, le suivi reste
-// attache au `commandeId` (P-ADM-10.6). Le motif n'existe que dans la
-// commande ; tout est purge quand plus aucun ecran ne lit l'etat.
+// L'etat vit dans un notifier de session porte par la page, pas par la feuille
+// : fermer une surface pendant l'envoi n'annule rien, le suivi reste attache au
+// `commandeId`. Le motif n'existe que dans la commande ; tout est purge quand
+// plus aucun ecran ne lit l'etat.
 
 import 'dart:async';
 
@@ -51,8 +51,8 @@ sealed class EtatDecision {
 
   final CommandeDecision commande;
 
-  /// Vrai tant que le sort de la commande n'est pas connu : les deux
-  /// decisions de la revue restent fermees (P-ADM-10.6).
+  /// Vrai tant que le sort de la commande n'est pas connu : les deux decisions
+  /// de la revue restent fermees.
   bool get nonResolue => false;
 }
 
@@ -150,7 +150,7 @@ EtatDecision etatPourCode(CommandeDecision c, CodeErreurRevue code) =>
 /// Les decisions en cours, par dossier.
 class DecisionsDossiersNotifier extends Notifier<Map<String, EtatDecision>> {
   /// Tenu tant qu'une commande n'est pas resolue : quitter la page ne doit
-  /// jamais rouvrir les decisions sans relecture (P-ADM-10.6).
+  /// jamais rouvrir les decisions sans relecture.
   KeepAliveLink? _garde;
 
   @override
@@ -172,11 +172,11 @@ class DecisionsDossiersNotifier extends Notifier<Map<String, EtatDecision>> {
     }
   }
 
-  /// Envoie (ou rejoue) une commande. Aucune relance automatique. Une
-  /// commande deja non resolue pour ce dossier n'est jamais doublee (double
-  /// tap, Entree repetee) : l'etat courant est rendu tel quel. Une decision
-  /// deja reussie n'est pas renvoyee non plus (AD-NETTOYAGE-2, n8) : le
-  /// dossier est decide, seule une relecture (`oublier`) rouvre la voie.
+  /// Envoie (ou rejoue) une commande. Aucune relance automatique. Une commande
+  /// deja non resolue pour ce dossier n'est jamais doublee (double tap, Entree
+  /// repetee) : l'etat courant est rendu tel quel. Une decision deja reussie
+  /// n'est pas renvoyee non plus : le dossier est decide, seule une relecture
+  /// (`oublier`) rouvre la voie.
   Future<EtatDecision> envoyer(CommandeDecision c) async {
     final EtatDecision? courant = state[c.dossierId];
     if (courant != null && (courant.nonResolue || courant is DecisionReussie)) {
@@ -239,8 +239,8 @@ class DecisionsDossiersNotifier extends Notifier<Map<String, EtatDecision>> {
           code,
         ),
         // Le port affirme que la commande n'est jamais arrivee (il suit les
-        // commandId) : echec certain, reprise avec la meme charge. Un port
-        // qui ne sait pas trancher rend EtatCommandeEnAttente (Q-AD8-9).
+        // commandId) : echec certain, reprise avec la meme charge. Un port qui
+        // ne sait pas trancher rend EtatCommandeEnAttente.
         EtatCommandeInconnue() => DecisionEchec(c),
       };
     } on Object {

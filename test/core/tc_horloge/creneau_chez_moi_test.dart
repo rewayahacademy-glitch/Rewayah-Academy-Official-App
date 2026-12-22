@@ -1,7 +1,7 @@
-// HORLOGE-ET-LIEU, correction B1 (13/11/2026) : l'heure d'un creneau
-// hebdomadaire de classe, pour une personne. Son heure locale d'abord, calculee
-// depuis l'instant reel du prochain cours, puis « Heure de La Mecque » en
-// second ; jamais « Riyad », jamais l'heure enregistree brute.
+// Correction B1 : l'heure d'un creneau hebdomadaire de classe, pour une
+// personne. Son heure locale d'abord, calculee depuis l'instant reel du
+// prochain cours, puis « Heure de La Mecque » en second ; jamais « Riyad »,
+// jamais l'heure enregistree brute.
 //
 // Les deux etats de la base : classe a La Mecque (apres la migration) et classe
 // encore a Paris (avant la migration, ou classe creee par un ancien client).
@@ -58,9 +58,7 @@ void _vivre(
   );
 }
 
-// Jeudi 12/11/2026, 22:00 UTC : le prochain mercredi est le 18/11.
 final DateTime _novembre = DateTime.utc(2026, 11, 12, 22);
-// Mercredi 31/03/2027 : Paris est a l'heure d'ete.
 final DateTime _printemps = DateTime.utc(2027, 3, 31, 12);
 
 void main() {
@@ -211,8 +209,6 @@ void main() {
         maintenant: _novembre,
       );
       expect(lu, (jour: 3, heure: 19, minute: 0));
-      // RESTES-CL R-08 : un fuseau a la demi-heure (Delhi) se lit a la minute
-      // (21:00 a Riyad = 23:30 a Delhi), plus de « rien ».
       expect(
         creneauDansFuseau(
           jour: 3,

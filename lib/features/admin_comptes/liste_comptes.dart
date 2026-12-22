@@ -79,7 +79,7 @@ enum EtatAffiche {
   /// Actif.
   actif,
 
-  /// Provisoire (ADR-014).
+  /// Provisoire.
   provisoire,
 
   /// Suspendu.

@@ -1,14 +1,10 @@
-// MUSHAF-DIR-1 et MA-CORAN-X2-1 (05/10/2026) : les etats sans texte du
-// lecteur du Coran (page non chargee, page vide), dans le VRAI lecteur du
-// Mode Accessibilite, a 320 x2 et a 390 x2.
-//
-// - MUSHAF-DIR-1 : les phrases francaises (titre, invitation vouvoyee,
-//   notice « Composition approchee ») sont posees de gauche a droite. Avant,
-//   le feuilletage du mushaf leur imposait la droite a gauche, et le point
-//   final passait en tete (« .votre page se rouvre ici »).
-// - MA-CORAN-X2-1 : l'etat ne passe jamais sous les commandes. Avant, il
-//   etait pose dans toute la hauteur, commandes par-dessus : titre coupe a
-//   « Le texte n'a pas », « Reessayer » cache dessous.
+// Les phrases francaises (titre, invitation vouvoyee, notice « Composition
+// approchee ») sont posees de gauche a droite. Avant, le feuilletage du mushaf
+// leur imposait la droite a gauche, et le point final passait en tete (« .votre
+// page se rouvre ici »).
+// L'etat ne passe jamais sous les commandes. Avant, il etait pose dans toute la
+// hauteur, commandes par-dessus : titre coupe a « Le texte n'a pas », «
+// Reessayer » cache dessous.
 //
 // Les deux groupes echouent sur l'ancien code (base 8cb178b9).
 

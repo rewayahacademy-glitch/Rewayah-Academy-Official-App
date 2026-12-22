@@ -43,7 +43,7 @@ class _FauxCoran implements ServiceCoran {
   /// qui fait exister `FauxServiceEnseignant.delai` dans le harnais.
   final Duration delai;
 
-  /// CHARGEMENT-CODE-1 : les pages dont la lecture leve cette erreur.
+  /// Les pages dont la lecture leve cette erreur.
   final Map<int, Object> erreurs;
 
   /// Les versets par page. Une page absente rend `null` : lecture impossible.
@@ -66,7 +66,7 @@ class _FauxCoran implements ServiceCoran {
   @override
   Future<List<Sourate>?> sourates() async => catalogue;
 
-  /// Les lectures de page demandees (RECHARGE-1 : « Reessayer » relit).
+  /// Les lectures de page demandees.
   int lecturesPage = 0;
 
   @override
@@ -177,9 +177,9 @@ List<Override> _surcharges({
   ),
   moteurSalleProvider.overrideWithValue(moteur),
   serviceCoranProvider.overrideWithValue(coran),
-  // D9 : la police du mushaf se lit dans `FontManifest.json`, une lecture
-  // reelle que l'horloge des tests n'attend pas toujours ; on la fixe. Sans
-  // elle, la page dit qu'elle ne peut pas s'afficher (etat visible).
+  // La police du mushaf se lit dans `FontManifest.json`, une lecture reelle que
+  // l'horloge des tests n'attend pas toujours ; on la fixe. Sans elle, la page
+  // dit qu'elle ne peut pas s'afficher (etat visible).
   policeMushafDisponibleProvider.overrideWith((Ref _) async => police),
 ];
 
@@ -234,10 +234,9 @@ void main() {
     test('les huit etats du moteur donnent six phases distinctes', () {
       // Les cinq etats du protocole -- connecte, instable, reconnexion,
       // retabli, echec -- plus l'attente d'entree, et la sortie decidee par
-      // l'enseignant (30/10/2026), qui ne presente plus rien comme un echec.
-      // Chacun doit se distinguer :
-      // deux etats qui retomberaient sur la meme phase se diraient par le meme
-      // mot, et l'enseignant ne saurait pas si sa page est partie.
+      // l'enseignant, qui ne presente plus rien comme un echec. Chacun doit se
+      // distinguer : deux etats qui retomberaient sur la meme phase se diraient
+      // par le meme mot, et l'enseignant ne saurait pas si sa page est partie.
       final Map<EtatSalle, PhasePresentation> attendu =
           <EtatSalle, PhasePresentation>{
             EtatSalle.absent: PhasePresentation.horsSalle,
@@ -419,7 +418,6 @@ void main() {
       // La page vient de la conversion du socle, pas d'un calcul local.
       expect(envoye.page, 2);
       expect(moteur.dernierContenuPresente?.reference, '2:1');
-      // [QURAN-STAGE] J2 : presenter n'ecrit la position de personne.
       expect(coran.positionsEcrites, isEmpty);
     });
 
@@ -450,7 +448,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      // D9 : la page presentee se rend en page du mushaf (PageCoranSalle).
+      // La page presentee se rend en page du mushaf (PageCoranSalle).
       expect(_pageMontree(tester), 42);
     });
 
@@ -472,9 +470,8 @@ void main() {
       );
     });
 
-    // RECHARGE-1 (03/11/2026) : « Reessayer » n'invalidait que la page
-    // calculee ; ses sources (corpus, mise en page, sourates) restaient en
-    // cache. Il les relit.
+    // « Reessayer » n'invalidait que la page calculee ; ses sources (corpus,
+    // mise en page, sourates) restaient en cache. Il les relit.
     testWidgets('page indisponible : Reessayer relit la page du corpus', (
       WidgetTester tester,
     ) async {
@@ -508,8 +505,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Visibles dans le flux, pas derriere un menu : deux fleches rondes de
-      // part et d'autre de la page presentee (NAV-FLECHES-1), les verbes
-      // entiers lus par le lecteur d'ecran.
+      // part et d'autre de la page presentee, les verbes entiers lus par le
+      // lecteur d'ecran.
       expect(_fleche('nav-precedent'), findsOneWidget);
       expect(_fleche('nav-suivant'), findsOneWidget);
       expect(
@@ -643,9 +640,9 @@ void main() {
       expect(find.text(t.enseignant.salle.echecPresentation), findsOneWidget);
     });
 
-    // CHARGEMENT-CODE-1 : une PAGE qui n'a pas pu etre lue parle d'une page,
-    // et dit sa cause ; « ce verset » ne vaut que pour un verset choisi.
-    // Phrases en clair : ce test se compile aussi sur `main`, ou il echoue.
+    // Une PAGE qui n'a pas pu etre lue parle d'une page, et dit sa cause ; « ce
+    // verset » ne vaut que pour un verset choisi. Phrases en clair : ce test se
+    // compile aussi sur `main`, ou il echoue.
     testWidgets('une page suivante illisible se dit comme une page, avec sa '
         'cause, et rien ne part', (WidgetTester tester) async {
       final FauxMoteurSalle moteur = FauxMoteurSalle();
@@ -681,9 +678,9 @@ void main() {
       );
     });
 
-    // CHARGEMENT-CODE-1 : la voisine prechargee a echoue (le reseau), puis le
-    // reseau revient ; le toucher relit la page et la presente. Avant, le
-    // panneau attendait une relance arretee et restait « en cours ».
+    // La voisine prechargee a echoue (le reseau), puis le reseau revient ; le
+    // toucher relit la page et la presente. Avant, le panneau attendait une
+    // relance arretee et restait « en cours ».
     testWidgets('une page voisine en echec se relit au toucher, et part', (
       WidgetTester tester,
     ) async {
@@ -847,8 +844,8 @@ void main() {
 
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      // D9 : la page du mushaf relit la page par `pageMushafProvider`, au
-      // meme delai : une seconde de plus, sans image a dessiner entre deux.
+      // La page du mushaf relit la page par `pageMushafProvider`, au meme delai
+      // : une seconde de plus, sans image a dessiner entre deux.
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(find.byType(Skeleton), findsNothing);
@@ -997,8 +994,8 @@ void main() {
     });
   });
 
-  // CHARGEMENT-CODE-1, revue finale (04/12, point 1) : le panneau de
-  // l'enseignant, tel qu'il se rend, pour la planche de recette.
+  // Revue finale (04/12, point 1) : le panneau de l'enseignant, tel qu'il se
+  // rend, pour la planche de recette.
   group('Captures CHARGEMENT-CODE-1 (panneau)', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
 

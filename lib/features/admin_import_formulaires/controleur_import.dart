@@ -1,8 +1,8 @@
-// Le controleur de l'import des formulaires (`ADM-23`) : ou en est la direction
-// dans les huit pas, ce qu'elle a choisi, et ce que le serveur a repondu. Un
-// controleur sans regle metier : il garde des choix, appelle le port, et dit ce
-// qui manque pour avancer. L'analyse, les issues, les groupes de doublons et les
-// compteurs sont ceux du serveur ; rien n'est dit importe avant sa reponse.
+// Le controleur de l'import des formulaires : ou en est la direction dans les
+// huit pas, ce qu'elle a choisi, et ce que le serveur a repondu. Un controleur
+// sans regle metier : il garde des choix, appelle le port, et dit ce qui manque
+// pour avancer. L'analyse, les issues, les groupes de doublons et les compteurs
+// sont ceux du serveur ; rien n'est dit importe avant sa reponse.
 //
 // Les huit pas (`CONS` 3.2) : deposer le fichier, apercu, colonnes, doublons,
 // erreurs, comptes, confirmation, rapport.
@@ -144,11 +144,8 @@ class ComptesAttendus {
   /// Cree les nombres attendus.
   const ComptesAttendus({this.lignes, this.personnes});
 
-  /// Le fichier du 21/10/2026 : 440 lignes, 409 personnes une fois les doublons
-  /// rapproches (`MAPPAGE_IMPORT_FORMULAIRES.md`, section 6 ;
-  /// `SPEC_CONSOLIDEE_CANDIDATURES_2026-10-21.md`, 3.2). Le serveur ne rend
-  /// aucun nombre de reference : ces deux valeurs viennent du decompte relevé
-  /// dans le classeur ce jour-la.
+  /// Le serveur ne rend aucun nombre de reference : ces deux valeurs viennent
+  /// du decompte relevé dans le classeur ce jour-la.
   static const ComptesAttendus fichierDu2110 = ComptesAttendus(
     lignes: 440,
     personnes: 409,

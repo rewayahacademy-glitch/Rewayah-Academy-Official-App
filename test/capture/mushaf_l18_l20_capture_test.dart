@@ -1,9 +1,8 @@
-// MUSHAF-L18-L20 : le lecteur du mushaf aux six tailles du lot (390 x 844,
-// 844 x 390 telephone couche, 768 x 1024, 1024 x 768, 1280 x 800,
-// 1440 x 900), clair et sombre, page 467 (fin d'Az-Zumar, debut de Ghafir,
-// demi-hizb dans la marge). Plus : la feuille « Aller a » (trois onglets),
-// la lecture agrandie, le menu du verset. Saute sans CAPTURE_DIR. Sortie de
-// preuve : docs/current/captures/E2E/MUSHAF-L18-L20/.
+// Le lecteur du mushaf aux six tailles du lot (390 x 844, 844 x 390 telephone
+// couche, 768 x 1024, 1024 x 768, 1280 x 800, 1440 x 900), clair et sombre,
+// page 467 (fin d'Az-Zumar, debut de Ghafir, demi-hizb dans la marge). Plus :
+// la feuille « Aller a » (trois onglets), la lecture agrandie, le menu du
+// verset. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

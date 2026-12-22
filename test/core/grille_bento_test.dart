@@ -1,8 +1,5 @@
-// BENTO-1 : la grille Bento partagee. Aucune tuile ne se chevauche, aucun
-// trou, ecart de 16 px, deux colonnes a 320 et 390 px, et le Centre de
-// commande alterne plusieurs etendues. BENTO-1b : le nombre de colonnes suit
-// la largeur utile a l'echelle du texte (une colonne a 320 px et texte
-// double, plusieurs a 1440 px et texte double).
+// Aucune tuile ne se chevauche, aucun trou, ecart de 16 px, deux colonnes a 320
+// et 390 px, et le Centre de commande alterne plusieurs etendues.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,8 +144,6 @@ void main() {
           );
         }
       });
-      // BENTO-1c : a texte 100 %, une place etroite garde ses deux colonnes ;
-      // texte agrandi, elle repasse en une colonne.
       expect(GrilleBento.colonnesPour(200), 2);
       expect(GrilleBento.colonnesPour(200, 0.9), 2);
       expect(GrilleBento.colonnesPour(200, 1.15), 1);
@@ -183,9 +178,8 @@ void main() {
       });
     }
 
-    // BENTO-1b : 320/600/1024/1440 px x texte 1.0/1.15/1.3/2.0. La plus
-    // etroite des tuiles fait exactement une colonne du nombre attendu, les
-    // lignes grandissent avec le texte, rien ne se chevauche ni ne sort.
+    // La plus etroite des tuiles fait exactement une colonne du nombre attendu,
+    // les lignes grandissent avec le texte, rien ne se chevauche ni ne sort.
     for (final double largeur in <double>[320, 600, 1024, 1440]) {
       for (final double echelle in _echelles) {
         testWidgets('$largeur px, texte x$echelle : colonnes et bornes', (
@@ -304,8 +298,8 @@ void main() {
     Rect r(WidgetTester tester, int i) =>
         tester.getRect(find.byKey(ValueKey<int>(i)));
 
-    // Composition d'Aujourd'hui (ENS-02) : grande, large, haute/grande,
-    // grande, large. Sur quatre colonnes : deux colonnes de 2 cellules.
+    // Composition d'Aujourd'hui : grande, large, haute/grande, grande, large.
+    // Sur quatre colonnes : deux colonnes de 2 cellules.
     testWidgets('1440 px : deux colonnes exactes, hauteurs du contenu', (
       WidgetTester tester,
     ) async {
@@ -331,7 +325,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // Accueil famille (TUT-01) : blocage 4x1, deux grandes, derniere 4x1.
+    // Accueil famille : blocage 4x1, deux grandes, derniere 4x1.
     testWidgets('1024 px : bandes pleine largeur et tuiles cote a cote', (
       WidgetTester tester,
     ) async {
@@ -417,9 +411,9 @@ void main() {
       );
     }
 
-    // BENTO-1c : 750 px et texte double donnent trois colonnes. Aujourd'hui
-    // avec un remplacement : l'ordre declare est garde (le remplacement
-    // avant Ma journee) et Ma journee n'est jamais reduite a un tiers.
+    // Aujourd'hui avec un remplacement : l'ordre declare est garde (le
+    // remplacement avant Ma journee) et Ma journee n'est jamais reduite a un
+    // tiers.
     testWidgets('750 px, texte x2 (trois colonnes) : ordre garde, rien de '
         'reduit', (WidgetTester tester) async {
       await poser(tester, 750, <TuileBento>[
@@ -439,14 +433,8 @@ void main() {
     testWidgets('dispositions en moulinet : une colonne, rien de perdu', (
       WidgetTester tester,
     ) async {
-      // BENTO-2b (revue BENTO-2-R, m2) : un vrai moulinet sur quatre
-      // colonnes, prouve par placerBento, puis la branche de repli prouvee
-      // par les positions rendues.
-      //   A A A B
-      //   D C C B
-      //   D E E E
-      // y = 1 coupe B, y = 2 coupe D ; x = 1 et x = 2 coupent A, x = 3
-      // coupe E : aucune coupe possible.
+      // A A A B D C C B D E E E y = 1 coupe B, y = 2 coupe D ; x = 1 et x = 2
+      // coupent A, x = 3 coupe E : aucune coupe possible.
       const List<EtendueBento> etendues = <EtendueBento>[
         EtendueBento(3, 1), // A
         EtendueBento(1, 2), // B

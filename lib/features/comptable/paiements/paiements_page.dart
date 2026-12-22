@@ -1,22 +1,13 @@
-// Paiements a effectuer (FIN-CPT-W02, M01 ecran 2 ; spec §13, §14, §15, §30).
-// Posee « en preparation » par CPT-F avec son constructeur definitif ;
-// **propriete de la voie CPT-PAY**, qui ecrit dans
-// `lib/features/comptable/paiements/**` seulement
-// (`20_comptable/02_DECOUPAGE.md`).
+// Paiements a effectuer.
 //
-// Composition (planches H04 et H08 W02, layout seulement, K-63) : les
-// filtres, le compteur et « Selectionner tous les paiements prets », le
-// tableau de §30 au bureau, des cartes sur telephone et tablette (§45), la
-// barre de selection collee en bas.
 //
-// Montant en lecture seule, jamais un champ de saisie (R-FIN-16) ;
-// consolidation par beneficiaire (une ligne par obligation consolidee), la
-// Classe reste un filtre (§14.4, 14.5) ; chaque action vient des permissions
-// rendues par la source, jamais d'un role (DR-19). Cinq etats : squelette,
-// contenu, vide (avec ou sans filtre), erreur (« Reessayer »), hors ligne
-// (bandeau de `PageShell`, etat hors ligne et paiements retires). Sans
-// source serveur (production d'aujourd'hui), la page dit honnetement « en
-// preparation ».
+// Montant en lecture seule, jamais un champ de saisie ; consolidation par
+// beneficiaire (une ligne par obligation consolidee), la Classe reste un filtre
+// ; chaque action vient des permissions rendues par la source, jamais d'un
+// role. Cinq etats : squelette, contenu, vide (avec ou sans filtre), erreur («
+// Reessayer »), hors ligne (bandeau de `PageShell`, etat hors ligne et
+// paiements retires). Sans source serveur (production d'aujourd'hui), la page
+// dit honnetement « en preparation ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +52,7 @@ class PaiementsAEffectuerPage extends ConsumerStatefulWidget {
   /// Cree la page. Les trois filtres viennent de l'adresse, bruts
   /// (`?filtre=prets|infos|verification|validation|retard`,
   /// `?type=enseignant|contractuel`, `?classe=`) : les liens d'Aujourd'hui
-  /// ouvrent la liste deja filtree (§5.1).
+  /// ouvrent la liste deja filtree.
   const PaiementsAEffectuerPage({
     super.key,
     this.filtre,
@@ -70,9 +61,8 @@ class PaiementsAEffectuerPage extends ConsumerStatefulWidget {
     this.espace,
   });
 
-  /// L'espace de la page : celui du Comptable par defaut, ou la Finance de
-  /// la direction (« Paie des enseignants », directeur, 31/10/2026). Il
-  /// donne les onglets, le titre et les adresses des liens.
+  /// L'espace de la page : celui du Comptable par defaut, ou la Finance de la
+  /// direction. Il donne les onglets, le titre et les adresses des liens.
   final EspacePaiements? espace;
 
   /// Le filtre d'etat, brut.
@@ -172,9 +162,9 @@ class _PaiementsAEffectuerPageState
     }
   });
 
-  /// Ouvre la confirmation (CPT-PAY-2) pour [choisies] : preflight, puis
-  /// confirmation explicite des seuls prets. Au retour, la selection est
-  /// relachee et la liste relue : les etats viennent de la source.
+  /// Ouvre la confirmation pour [choisies] : preflight, puis confirmation
+  /// explicite des seuls prets. Au retour, la selection est relachee et la
+  /// liste relue : les etats viennent de la source.
   Future<void> _payer(List<ObligationPayable> choisies) async {
     if (choisies.isEmpty) return;
     final bool change = await ouvrirConfirmationPayout(context, choisies);
@@ -206,10 +196,10 @@ class _PaiementsAEffectuerPageState
     final EspacePaiements espace = _espace;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final bool bureau = AppGabarit.de(context) == Gabarit.desktop;
-    // Au bureau, le tableau du Comptable defile seul sous son en-tete. Dans
-    // la Finance de la direction, les reglages de la paie s'ajoutent en tete :
-    // la page defile, tableau compris (DECISION-DEFILEMENT : la liste est la
-    // page), au lieu de laisser au tableau quelques lignes (REGLAGES-PAIE).
+    // Au bureau, le tableau du Comptable defile seul sous son en-tete. Dans la
+    // Finance de la direction, les reglages de la paie s'ajoutent en tete : la
+    // page defile, tableau compris, au lieu de laisser au tableau quelques
+    // lignes.
     final bool tableauSeul = bureau && !espace.reglagesPaie;
     final AsyncValue<List<ObligationPayable>> valeur = ref.watch(
       obligationsPayablesProvider(_filtreSource),
@@ -223,17 +213,17 @@ class _PaiementsAEffectuerPageState
     final List<ObligationPayable> connues = toutes.hasValue
         ? toutes.requireValue
         : const <ObligationPayable>[];
-    // PORTS-DIRECTION (pilote, 11/11/2026) : « Payer » et l'export ne sont
-    // montres que si leur serveur existe ; sans l'un ni l'autre, aucune case
-    // a cocher, puisqu'une selection ne menerait a rien.
+    // « Payer » et l'export ne sont montres que si leur serveur existe ; sans
+    // l'un ni l'autre, aucune case a cocher, puisqu'une selection ne menerait a
+    // rien.
     final bool payoutOuvert = ref.watch(payoutOuvertProvider);
     final bool exportOuvert = ref.watch(exportRapportsOuvertProvider);
     final GestesObligation gestes = GestesObligation(
       selection: _selection,
       ouvrir: _ouvrir,
       basculer: _basculer,
-      // PORTS-COMPTABLE, point 6 : la relance du Comptable ouvre le profil de
-      // paiement ; sans son serveur, « Relancer » n'est pas montre.
+      // Point 6 : la relance du Comptable ouvre le profil de paiement ; sans
+      // son serveur, « Relancer » n'est pas montre.
       relancer:
           _espace.beneficiaire != null &&
               !ref.watch(beneficiairesOuvertsProvider)
@@ -322,8 +312,8 @@ class _PaiementsAEffectuerPageState
               phrase: horsLigne ? p.horsLigne : p.selectionPhrase,
               libelleRelacher: p.actions.viderSelection,
               onRelacher: () => setState(_selection.clear),
-              // COMPTA-GRAPH-1 : l'export de la selection, par un port ; sans
-              // capacite, une phrase le dit a la place de l'action.
+              // L'export de la selection, par un port ; sans capacite, une
+              // phrase le dit a la place de l'action.
               avantActions: exportOuvert
                   ? ActionExport(
                       perimetre: PerimetreExport.selection,
@@ -341,8 +331,8 @@ class _PaiementsAEffectuerPageState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           const BlocSeancesPaieADecider(),
-          // REGLAGES-PAIE : le minimum de versement des remplacements, que la
-          // direction fixe elle-meme, au-dessus de la paie qu'il change.
+          // Le minimum de versement des remplacements, que la direction fixe
+          // elle-meme, au-dessus de la paie qu'il change.
           if (espace.reglagesPaie) ...<Widget>[
             const BlocReglagesPaie(),
             Ecart.vMd,
@@ -393,8 +383,7 @@ class _PaiementsAEffectuerPageState
   }
 }
 
-/// Les filtres de §30 : type en pilules (Tous, Enseignants, Contractuels),
-/// statut, Classe et periode en menus. Tout se replie en lignes a 320.
+/// Tout se replie en lignes a 320.
 class _Filtres extends StatelessWidget {
   const _Filtres({
     required this.filtre,

@@ -1,8 +1,8 @@
-// L1-10 : l'ecran de seconde etape du controleur, aux cinq etats (chargement,
-// contenu en enrolement et en verification, vide, erreur, hors ligne), en
-// francais et en arabe (RTL), a 390 et a 1440, clair et sombre.
-// MFA-ADMIN (15/12/2026) : la meme page, avec les mots de la direction, pour
-// un compte qui porte la capacite `peutActiverDoubleVerification`.
+// L'ecran de seconde etape du controleur, aux cinq etats (chargement, contenu
+// en enrolement et en verification, vide, erreur, hors ligne), en francais et
+// en arabe (RTL), a 390 et a 1440, clair et sombre. La meme page, avec les mots
+// de la direction, pour un compte qui porte la capacite
+// `peutActiverDoubleVerification`.
 
 import 'dart:async';
 
@@ -70,7 +70,7 @@ class _PortFaux implements PortMfa {
   }
 }
 
-/// MFA-APPAREIL : le faux port de l'appareil memorise.
+/// Le faux port de l'appareil memorise.
 class _AppareilFaux implements PortAppareil {
   _AppareilFaux({this.issue = RepriseAppareil.aucune});
 
@@ -389,7 +389,7 @@ void main() {
     });
   });
 
-  // MFA-ADMIN : la direction en aal1 (donnees fictives).
+  // La direction en aal1 (donnees fictives).
   const SessionState direction = SessionState(
     resolue: true,
     profileId: 'direction-essai',
@@ -460,7 +460,7 @@ void main() {
     });
   });
 
-  // MFA-APPAREIL (directeur, 15/12/2026) : « se souvenir de cet appareil ».
+  // « se souvenir de cet appareil ».
   group('appareil memorise (MFA-APPAREIL)', () {
     final m = t.controleur.mfa;
 

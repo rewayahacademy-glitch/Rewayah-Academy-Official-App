@@ -1,7 +1,6 @@
-// Directeur, 11/11/2026 (production, enseignant au telephone) : « la barre
-// disparait sans raison et on est oblige de fermer l'app ». Une feuille du bas
-// restee ouverte dans un onglet qu'on quitte (retour du navigateur, lien de la
-// feuille, notification) ne doit pas effacer la barre des autres onglets.
+// Une feuille du bas restee ouverte dans un onglet qu'on quitte (retour du
+// navigateur, lien de la feuille, notification) ne doit pas effacer la barre
+// des autres onglets.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

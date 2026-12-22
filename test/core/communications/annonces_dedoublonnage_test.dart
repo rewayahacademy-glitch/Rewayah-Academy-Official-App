@@ -1,7 +1,7 @@
-// L2-10 : une annonce generale de l'academie figure une seule fois dans la
-// liste d'un tuteur qui a deux Classes. Faux client : deux Classes, une
-// annonce generale A (renvoyee deux fois par la RPC, comme un doublon
-// serveur), une annonce de Classe par Classe.
+// Une annonce generale de l'academie figure une seule fois dans la liste d'un
+// tuteur qui a deux Classes. Faux client : deux Classes, une annonce generale A
+// (renvoyee deux fois par la RPC, comme un doublon serveur), une annonce de
+// Classe par Classe.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/communications/communications_supabase.dart';

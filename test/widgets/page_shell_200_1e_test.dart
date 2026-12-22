@@ -185,8 +185,8 @@ void main() {
               expect(theme.top, greaterThanOrEqualTo(bandeau.bottom));
             }
 
-            // SANS-BARRE-FIXE : la tete defile avec le corps ; seul le
-            // bandeau, au-dessus de la page, reste fige.
+            // La tete defile avec le corps ; seul le bandeau, au-dessus de la
+            // page, reste fige.
             final ScrollableState page = Scrollable.of(tester.element(_titre));
             page.position.jumpTo(page.position.maxScrollExtent);
             await tester.pump();
@@ -463,9 +463,9 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
         // Le corps (l'etat d'erreur de la demonstration) est atteint et se
-        // touche : une tete fixe plus haute que la vue l'aurait coupe. Le
-        // titre et les onglets restent fixes ; la chaine et les filtres
-        // defilent avec le journal (PAGESHELL-200-1e, reprise).
+        // touche : une tete fixe plus haute que la vue l'aurait coupe. Le titre
+        // et les onglets restent fixes ; la chaine et les filtres defilent avec
+        // le journal.
         await tester.ensureVisible(find.text(t.commun.reessayer));
         await tester.pump();
         expect(
@@ -479,18 +479,14 @@ void main() {
     }
   });
 
-  // SANS-BARRE-FIXE (PLAN-TROIS-SALLES-2026-11-07 §2.2, directeur 07/11) : la
-  // regle « titre, onglets et actions fixes en defilant » (PAGESHELL-200-1e)
-  // est remplacee. Sur une page defilante, la tete defile avec le contenu ;
-  // seul le bandeau d'alerte, au-dessus de la page, reste fige.
+  // La regle « titre, onglets et actions fixes en defilant » est remplacee. Sur
+  // une page defilante, la tete defile avec le contenu ; seul le bandeau
+  // d'alerte, au-dessus de la page, reste fige.
   group('(1 bis) vraie coque admin, alerte ouverte : bandeau fige, tete qui '
       'defile', () {
     const Map<String, String> pages = <String, String>{
       'Journal': Routes.adminSecuriteAuditJournal,
       'Regles': Routes.adminConfigurationRegles,
-      // Dossiers en sort le 02/11/2026 (L5 des listes) : c'est une liste de
-      // bureau, dont la tete defile avec la liste (LISTES-2, §5 ter de
-      // DECISION-LISTES), comme Classes, Comptes et l'Espace de traitement.
       // Le groupe (1 ter) garde Dossiers : aucun debordement a 320 x2.
     };
     for (final MapEntry<String, String> page in pages.entries) {

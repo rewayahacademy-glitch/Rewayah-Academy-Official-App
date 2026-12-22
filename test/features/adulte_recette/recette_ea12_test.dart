@@ -207,7 +207,7 @@ void main() {
       ];
       for (final String chemin in fichiers) {
         final File f = File(chemin);
-        if (!f.existsSync()) continue; // nom exact verifie au rapport EA-12.
+        if (!f.existsSync()) continue;
         final List<String> lignes = f.readAsLinesSync();
         for (int i = 0; i < lignes.length; i++) {
           final String brute = lignes[i];

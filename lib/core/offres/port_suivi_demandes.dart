@@ -1,38 +1,35 @@
-/// OFFRES-FAM-1 : le suivi, cote famille, de chaque demande de creneau.
+/// Le suivi, cote famille, de chaque demande de creneau.
 ///
-/// Decision du directeur du 09/10/2026 (`DECISION-OFFRES-GROUPES-2026-10-09`,
-/// §2 et §4) : la famille est tenue au courant a chaque etape, par une
-/// notification **et** un suivi visible dans son espace :
 ///
-/// | Etape | Ce que la famille voit | Prochaine etape annoncee |
-/// | :--- | :--- | :--- |
-/// | Demande envoyee | « Votre demande est arrivee a l'administration » | Constitution de la classe |
-/// | Classe validee | « Votre classe a ete validee » | Affectation de l'enseignant |
-/// | Enseignant affecte | « Classe validee · enseignant affecte » | Debut des cours |
-/// | Refus ou retrait | Le motif, en clair | Ce qu'elle peut faire ensuite |
+/// | Etape | Ce que la famille voit | Prochaine etape annoncee | | :--- | :---
+/// | :--- | | Demande envoyee | « Votre demande est arrivee a l'administration
+/// » | Constitution de la classe | | Classe validee | « Votre classe a ete
+/// validee » | Affectation de l'enseignant | | Enseignant affecte | « Classe
+/// validee · enseignant affecte » | Debut des cours | | Refus ou retrait | Le
+/// motif, en clair | Ce qu'elle peut faire ensuite |
 ///
 /// Ce que le serveur porte, et que Flutter ne decide jamais :
 ///
 /// - **l'etape** de chaque demande ([EtapeDemande]) et son motif de cloture
-///   ([MotifCloture]) ;
+/// ([MotifCloture]) ;
 /// - **les heures dans le fuseau de la famille** : jours, heure de chaque jour
-///   ([CreneauDemande.occurrences], contrat C-10 bis) et debut des cours sont
-///   rendus en heure murale du fuseau du foyer ([SuiviDemande.fuseauIana]).
-///   L'appareil ne convertit rien : son propre fuseau peut differer de celui
-///   du foyer (voyage, appareil partage) ;
+/// ([CreneauDemande.occurrences], contrat C-10 bis) et debut des cours sont
+/// rendus en heure murale du fuseau du foyer ([SuiviDemande.fuseauIana]).
+/// L'appareil ne convertit rien : son propre fuseau peut differer de celui du
+/// foyer (voyage, appareil partage) ;
 /// - **la confidentialite des autres demandeurs** : le contrat ne porte AUCUN
-///   nombre de demandeurs, aucune identite, aucun taux de remplissage. La
-///   famille ne voit jamais qui d'autre a demande le meme creneau ni combien
-///   de personnes l'ont demande (§4) ;
+/// nombre de demandeurs, aucune identite, aucun taux de remplissage. La famille
+/// ne voit jamais qui d'autre a demande le meme creneau ni combien de personnes
+/// l'ont demande ;
 /// - **le nom de l'enseignant n'existe qu'a l'etape 3** : le constructeur
-///   l'efface a toute autre etape, meme si une source le fournissait ;
+/// l'efface a toute autre etape, meme si une source le fournissait ;
 /// - **la capacite de rechoisir** ([SuiviDemande.peutChoisirAutreCreneau]) :
-///   l'ecran lit cette capacite, jamais un role.
+/// l'ecran lit cette capacite, jamais un role.
 ///
 /// Aucun branchement serveur ici : en production le port est absent
-/// ([portSuiviDemandesProvider] vaut `null`), la liste est vide et aucune
-/// carte n'est inventee (meme convention que `portRemplacementsProvider`).
-/// La demonstration le surcharge.
+/// ([portSuiviDemandesProvider] vaut `null`), la liste est vide et aucune carte
+/// n'est inventee (meme convention que `portRemplacementsProvider`). La
+/// demonstration le surcharge.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -45,10 +42,9 @@ export 'occurrence_creneau.dart' show OccurrenceCreneau;
 
 /// Ou en est une demande de creneau (rendu par le serveur).
 ///
-/// R20 (`DECISION-CLASSES-SIMULTANEES-2026-10-10.md`) : la famille suit sa
-/// demande « comme une livraison » : demande envoyee, liste d'attente s'il y
-/// a lieu, classe creee, enseignant affecte, eleve integre, debut des cours.
-/// L'ordre des valeurs est celui de la frise.
+/// La famille suit sa demande « comme une livraison » : demande envoyee, liste
+/// d'attente s'il y a lieu, classe creee, enseignant affecte, eleve integre,
+/// debut des cours. L'ordre des valeurs est celui de la frise.
 enum EtapeDemande {
   /// Etape 1 : la demande est arrivee a l'administration.
   envoyee,
@@ -213,9 +209,9 @@ class ChangementClasse {
   final CreneauDemande creneau;
 }
 
-/// CY-S1 (01/12/2026) : un autre creneau propose par la direction, que la
-/// famille accepte ou refuse avant [echeance]. Les jours ISO et les heures sont
-/// ceux de la famille (son fuseau).
+/// CY-S1 : un autre creneau propose par la direction, que la famille accepte ou
+/// refuse avant [echeance]. Les jours ISO et les heures sont ceux de la famille
+/// (son fuseau).
 @immutable
 class ContrePropositionFamille {
   /// Cree la contre-proposition.
@@ -395,10 +391,10 @@ final Provider<PortSuiviDemandes?> portSuiviDemandesProvider =
 
 /// Les demandes du foyer. Sans port, aucune demande.
 ///
-/// CY-E2 (consigne 29, 03/12/2026) : la relecture periodique de l'adaptateur
-/// ne tourne que tant qu'un ecran ecoute (`autoDispose`) et que
-/// l'application est vue ([fluxQuandVue]) ; au retour, une relecture tout de
-/// suite. Avant, elle tournait toutes les 30 secondes, ecran ferme ou non.
+/// CY-E2 : la relecture periodique de l'adaptateur ne tourne que tant qu'un
+/// ecran ecoute (`autoDispose`) et que l'application est vue ([fluxQuandVue]) ;
+/// au retour, une relecture tout de suite. Avant, elle tournait toutes les 30
+/// secondes, ecran ferme ou non.
 final StreamProvider<List<SuiviDemande>> suiviDemandesProvider =
     StreamProvider.autoDispose<List<SuiviDemande>>((Ref ref) {
       final PortSuiviDemandes? port = ref.watch(portSuiviDemandesProvider);

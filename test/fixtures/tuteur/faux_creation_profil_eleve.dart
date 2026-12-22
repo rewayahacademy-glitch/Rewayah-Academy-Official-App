@@ -1,7 +1,7 @@
 // Double du port de creation de profil eleve (contrat K3).
 //
-// PROPRIETE : coordinateur (`test/fixtures/tuteur/`). Pour les lots A et B :
-// il rejoue les trois issues (cree, refuse, incertaine) sans reseau.
+// Pour les lots A et B : il rejoue les trois issues (cree, refuse, incertaine)
+// sans reseau.
 
 import 'dart:async';
 

@@ -1,11 +1,10 @@
-// La file d'attention d'Aujourd'hui (`FinanceAttentionQueue` et
-// `FinanceAlertRow`, spec §39 ; CPT-JOUR) : des habits de `SignalRow`,
-// jamais une recopie (`UX_REVIEW_FINANCE_COMPTABLE_L0.md` §4).
+// La file d'attention d'Aujourd'hui : des habits de `SignalRow`, jamais une
+// recopie.
 //
-// « A traiter » et « Alertes » sont deux listes disjointes (DR-10) : la
-// source dit a laquelle appartient chaque element, l'ecran ne le deduit pas.
-// Chaque ligne ouvre l'ecran canonique deja filtre par la route rendue
-// (spec §5.1) ; aucune ligne ne paie (DR-11).
+// « A traiter » et « Alertes » sont deux listes disjointes : la source dit a
+// laquelle appartient chaque element, l'ecran ne le deduit pas. Chaque ligne
+// ouvre l'ecran canonique deja filtre par la route rendue ; aucune ligne ne
+// paie.
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -20,7 +19,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/signal_row.dart';
 import '../../../core/widgets/status_pill.dart';
 
-/// Le libelle d'un type d'alerte (§28), tel que la spec le nomme.
+/// Le libelle d'un type d'alerte, tel que la spec le nomme.
 String libelleTypeAlerte(TypeAlerteComptable type) {
   final a = t.comptable.alertes;
   return switch (type) {

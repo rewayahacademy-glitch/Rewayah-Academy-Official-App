@@ -113,12 +113,10 @@ enum EtatPresence {
   };
 }
 
-/// L'etat de presence au temps reel, calcule par le serveur
-/// (`presence_seance_v.presence_temps`, decision du 31/10/2026).
+/// L'etat de presence au temps reel, calcule par le serveur.
 ///
-/// Le seuil est un reglage `app_config`
-/// (`presence.seuil_present_pourcentage`) : le client ne le connait pas et ne
-/// recalcule rien.
+/// Le seuil est un reglage `app_config` (`presence.seuil_present_pourcentage`)
+/// : le client ne le connait pas et ne recalcule rien.
 enum PresenceTemps {
   /// Au moins le seuil de la duree prevue.
   presente('presente'),
@@ -207,10 +205,7 @@ class PresenceParticipant {
   /// La seance a laquelle cette ligne appartient.
   ///
   /// Vide dans la salle, ou elle ne sert a rien : l'ecran a demande **une**
-  /// seance, il sait laquelle. Elle devient indispensable des que plusieurs
-  /// seances se lisent d'un coup -- `TUT-06` rapproche chaque etat de son cours,
-  /// et sans cette colonne il devrait redemander la presence seance par seance,
-  /// c'est-a-dire une requete par ligne de liste.
+  /// seance, il sait laquelle.
   final String seanceId;
 
   /// L'identifiant du profil. **C'est aussi l'identite LiveKit** : la base emet
@@ -222,7 +217,7 @@ class PresenceParticipant {
   /// ou `masked_controller`.
   final String role;
 
-  /// Le prenom. Jamais le nom de famille (ADR-008).
+  /// Le prenom. Jamais le nom de famille.
   final String prenom;
 
   /// L'identifiant immuable, celui qui distingue deux homonymes.
@@ -345,14 +340,14 @@ presenceSeanceProvider =
       Ref ref,
       String seanceId,
     ) {
-      // D12 (24/10/2026) : une salle ouverte sans billet (page rechargee sur
-      // le web, `extra` perdu) demandait la presence avec un identifiant vide
-      // toutes les 20 s (`session_id=eq.`, 400 22P02). Sans seance, aucun
-      // appel et aucune minuterie : la presence est inconnue, sans plus.
-      // R9 (30/10/2026) : liee a la personne connectee. A la deconnexion la
-      // presence est refaite, la minuterie de l'ancienne est annulee, et sans
-      // personne aucune lecture ne part (`presence_seance_v` en 401, 0,8 s
-      // apres la sortie de l'enseignant pendant l'essai K4).
+      // Une salle ouverte sans billet (page rechargee sur le web, `extra`
+      // perdu) demandait la presence avec un identifiant vide toutes les 20 s
+      // (`session_id=eq.`, 400 22P02). Sans seance, aucun appel et aucune
+      // minuterie : la presence est inconnue, sans plus. Liee a la personne
+      // connectee. A la deconnexion la presence est refaite, la minuterie de
+      // l'ancienne est annulee, et sans personne aucune lecture ne part
+      // (`presence_seance_v` en 401, 0,8 s apres la sortie de l'enseignant
+      // pendant l'essai K4).
       final String? personne = surveillerPersonneConnectee(ref);
       if (seanceId.trim().isEmpty || personne == null) {
         return Stream<List<PresenceParticipant>?>.value(null);

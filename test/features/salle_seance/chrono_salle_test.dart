@@ -1,4 +1,4 @@
-// LIVE-CHRONO-01 : le chrono discret de la salle, avec une horloge factice.
+// Le chrono discret de la salle, avec une horloge factice.
 //
 // Ce que le test garde : le temps est recalcule depuis les horodatages (tic,
 // retour d'arriere-plan, reconnexion), jamais un temps negatif, une annonce de
@@ -131,8 +131,7 @@ void main() {
       _t0.add(const Duration(minutes: 12, seconds: 34)),
     );
     await _poser(tester, h);
-    // CHRONO-ETAT (directeur, 11/11/2026) : « le chrono montre seulement ce
-    // qui reste ».
+    // « le chrono montre seulement ce qui reste ».
     expect(_texte(tester), '32:26');
     expect(find.textContaining('écoulé'), findsNothing);
   });
@@ -450,8 +449,8 @@ void main() {
     expect(Directionality.of(chiffre), TextDirection.ltr);
   });
 
-  // CHRONO-ETAT (directeur, 11/11/2026) : « quand le chrono est a 0 [...] il
-  // continue par ordre croissant », dans la limite reglee par la direction.
+  // « quand le chrono est a 0 [...] il continue par ordre croissant », dans la
+  // limite reglee par la direction.
   testWidgets(
     'depassement autorise : le chrono compte en croissant, puis finit',
     (WidgetTester tester) async {

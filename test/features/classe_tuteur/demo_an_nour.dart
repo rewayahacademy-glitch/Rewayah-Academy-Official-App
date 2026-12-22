@@ -1,12 +1,11 @@
 // Le jeu de demonstration de la Classe du tuteur, coherent avec la
-// demonstration des Communications (COM-RC tour 7, lot L) : la Classe
-// An-Nour de Sayyida Mariam, l'eleve Adam, une seance dont la salle est
-// ouverte. La page, la carte de seance, le planning et l'annonce de la
-// Classe disent la meme Classe ; aucun « Classe fictive A » ni « Eleve A1 »
-// a cote d'une annonce de la Classe An-Nour (COM-CAPT tour 6, defaut 5).
+// demonstration des Communications : la Classe An-Nour de Sayyida Mariam,
+// l'eleve Adam, une seance dont la salle est ouverte. La page, la carte de
+// seance, le planning et l'annonce de la Classe disent la meme Classe ; aucun «
+// Classe fictive A » ni « Eleve A1 » a cote d'une annonce de la Classe An-Nour.
 //
-// Donnees fictives uniquement : aucune n'est servie par un provider de
-// `lib/` (la demonstration de production a ses propres doubles).
+// Donnees fictives uniquement : aucune n'est servie par un provider de `lib/`
+// (la demonstration de production a ses propres doubles).
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';

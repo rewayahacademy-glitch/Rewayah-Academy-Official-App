@@ -1,13 +1,12 @@
-// La barre d'une conversation ouverte (MESSAGERIE-PLEIN-ECRAN, directeur,
-// 15/11/2026).
+// La barre d'une conversation ouverte.
 //
-// Une seule barre compacte d'environ 56 points : le retour, un petit avatar,
-// le nom, le role sur une ligne fine, et (i) qui ouvre le dossier ou la fiche
+// Une seule barre compacte d'environ 56 points : le retour, un petit avatar, le
+// nom, le role sur une ligne fine, et (i) qui ouvre le dossier ou la fiche
 // (panneau a droite sur ordinateur, feuille ailleurs : le meme geste que le
-// reste des Messages, `EspaceTravailAdaptatif`). Ni titre de page, ni
-// onglets, ni cloche : la conversation est une page a elle. Composants du
-// core seulement (`BoutonIcone`, `AvatarNom`), jetons seuls, aucun mot
-// nouveau (`t.com.socle.composants.espace`).
+// reste des Messages, `EspaceTravailAdaptatif`). Ni titre de page, ni onglets,
+// ni cloche : la conversation est une page a elle. Composants du core seulement
+// (`BoutonIcone`, `AvatarNom`), jetons seuls, aucun mot nouveau
+// (`t.com.socle.composants.espace`).
 
 import 'package:flutter/material.dart';
 
@@ -41,10 +40,10 @@ class BarreConversation extends StatelessWidget {
   }) : titre = null,
        ligne = null;
 
-  /// La barre d'une conversation qui n'est pas un fil de Messages (les
-  /// echanges du controleur sur une mission, le canal du Studio) : le meme
-  /// geste, la meme hauteur, le retour, un titre et une ligne fine dessous,
-  /// sans personne a montrer (CONVERSATIONS-PARTOUT, 16/11/2026).
+  /// La barre d'une conversation qui n'est pas un fil de Messages (les echanges
+  /// du controleur sur une mission, le canal du Studio) : le meme geste, la
+  /// meme hauteur, le retour, un titre et une ligne fine dessous, sans personne
+  /// a montrer.
   const BarreConversation.libre({
     required String this.titre,
     super.key,
@@ -67,9 +66,8 @@ class BarreConversation extends StatelessWidget {
   /// Le retour vers la liste des conversations.
   final VoidCallback? onRetour;
 
-  /// CONVERSATIONS-PARTOUT : le mot du retour quand ce n'est pas « Retour a la
-  /// liste » (« Replier la conversation » dans un dossier) ; `null` : celui de
-  /// la liste.
+  /// Le mot du retour quand ce n'est pas « Retour a la liste » (« Replier la
+  /// conversation » dans un dossier) ; `null` : celui de la liste.
   final String? libelleRetour;
 
   /// L'icone du retour ; `null` : la fleche de retour.
@@ -80,12 +78,10 @@ class BarreConversation extends StatelessWidget {
   /// aucun.
   final VoidCallback? onOuvrirMessages;
 
-  /// MESSAGERIE-COULEURS (pilote, 16/11/2026, regression de #540 : « la croix a
-  /// disparu ») : la conversation vit dans un VOLET de cote (ordinateur) ; sa
-  /// croix « Fermer la conversation » se pose au bord de FIN de la barre, apres
-  /// les autres boutons d'icone, en LTR comme en RTL. Elle remplace le retour
-  /// du bord de debut (qui reste la fleche de la page plein ecran). `null` :
-  /// aucune croix.
+  /// La conversation vit dans un VOLET de cote (ordinateur) ; sa croix « Fermer
+  /// la conversation » se pose au bord de FIN de la barre, apres les autres
+  /// boutons d'icone, en LTR comme en RTL. Elle remplace le retour du bord de
+  /// debut (qui reste la fleche de la page plein ecran). `null` : aucune croix.
   final VoidCallback? onFermer;
 
   /// Vrai quand la barre se replie : on remonte vers les anciens messages.

@@ -4,10 +4,9 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 
-/// La mention d'une traduction (LANGUES-3, directeur, 14/11/2026) : en tete
-/// des textes juridiques et du contrat, une ligne dit que la version
-/// francaise fait foi. Rien en francais : la mention n'a de sens que dans une
-/// traduction.
+/// La mention d'une traduction : en tete des textes juridiques et du contrat,
+/// une ligne dit que la version francaise fait foi. Rien en francais : la
+/// mention n'a de sens que dans une traduction.
 class MentionTraduction extends StatelessWidget {
   /// Cree la mention.
   const MentionTraduction({super.key});

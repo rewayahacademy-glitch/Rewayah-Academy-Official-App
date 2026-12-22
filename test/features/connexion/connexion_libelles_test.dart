@@ -1,5 +1,5 @@
-// L4-01 : le libelle du bouton et la phrase d'introduction suivent le chemin
-// choisi. Champ de mot de passe vide : lien par courriel. Rempli : connexion de
+// Le libelle du bouton et la phrase d'introduction suivent le chemin choisi.
+// Champ de mot de passe vide : lien par courriel. Rempli : connexion de
 // demonstration. Le champ n'existe qu'hors production (K-59 : dire ce qui se
 // passe, aucun bouton grise).
 
@@ -53,8 +53,7 @@ void _verifierEtatVide(WidgetTester tester) {
     findsOneWidget,
   );
   expect(find.text(t.connexion.entrerDemo), findsNothing);
-  // CONNEXION-UX (directeur, 03/11/2026) : la page est simple, sans phrase
-  // d'introduction hors demonstration.
+  // La page est simple, sans phrase d'introduction hors demonstration.
   expect(find.text(t.connexion.intro), findsNothing);
   expect(find.text(t.connexion.introDemo), findsNothing);
 }

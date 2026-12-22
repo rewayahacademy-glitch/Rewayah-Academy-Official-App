@@ -1,25 +1,22 @@
-// RTL-ISOL-1 : valeurs et phrases francaises dans l'interface arabe (RTL),
-// relevees par les relectures du lot 4.
-//
-// 1. Espace Classe de demonstration : la duree avant le cours (« الدرس بعد
-//    3 h 28 », jamais « h 28 3 ») et la ligne des eleves (« Niveau 1 ·
-//    الاستئناف: Page 24 », chaque segment isole) ; le conseil d'appareil de
-//    l'accueil famille (« ... pris en charge. », jamais « .téléphone »).
+// 1. Espace Classe de demonstration : la duree avant le cours (« الدرس بعد 3 h
+// 28 », jamais « h 28 3 ») et la ligne des eleves (« Niveau 1 · الاستئناف: Page
+// 24 », chaque segment isole) ; le conseil d'appareil de l'accueil famille («
+// ... pris en charge. », jamais « .téléphone »).
 // 2. `EmptyState` partage : le constat et l'invitation (« ... ouverts à
-//    l'enseignant. », jamais « .l'enseignant »).
-// 3. « A propos de cette classe » (« ... règles de tajwid. ») et
-//    l'introduction de Comptes (« ... qui le montre. »).
-// 4. Observation du Controleur (reserve 3 de COUPE-MOTS-3b) : valeurs
-//    Nature et Domaine, explication, message d'echec.
+// l'enseignant. », jamais « .l'enseignant »).
+// 3. « A propos de cette classe » (« ... règles de tajwid. ») et l'introduction
+// de Comptes (« ... qui le montre. »).
+// 4. Observation du Controleur : valeurs Nature et Domaine, explication,
+// message d'echec.
 //
 // Mesure par la position des glyphes rendus (`getBoxesForSelection`), en
 // francais (LTR) comme en arabe (RTL), a 320 px et texte x2. Quand l'ordre
-// visuel d'une valeur seule ne change pas (« À suivre »), le texte rendu
-// doit porter l'isolat en arabe et rester nu en francais.
+// visuel d'une valeur seule ne change pas (« À suivre »), le texte rendu doit
+// porter l'isolat en arabe et rester nu en francais.
 //
-// Contre-epreuve : sur l'ancien code (5a52ff30), les cas arabes 1 a 3
-// echouent ; ceux du point 4 echouent des qu'on retire l'isolat de la valeur
-// visee dans `observation_controle_page.dart`.
+// Contre-epreuve : sur l'ancien code (5a52ff30), les cas arabes 1 a 3 echouent
+// ; ceux du point 4 echouent des qu'on retire l'isolat de la valeur visee dans
+// `observation_controle_page.dart`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -301,9 +298,6 @@ void main() {
       );
       expect(vous.etat, EtatEntree.attente);
       dureeIsoleeSiArabe(vous.detail!, phraseArabe: arabe);
-      // Le tutoiement est traduit en arabe depuis JONCTION-LIGNES-1 (meme
-      // phrase qu'au vouvoiement, l'arabe dit « أنت » dans les deux cas) ;
-      // le test garde les deux cas : phrase arabe ou francaise.
       final EmplacementEntree tu = entree(
         const Duration(minutes: 8),
         connecte: true,
@@ -349,17 +343,14 @@ void main() {
         adresseDemoClasse(RoleEntree.eleve, EtatDemoClasse.aVenir),
         routesDemoClasse('dev'),
       );
-      // Le parametre vide laisse son isolat en arabe (reunion du 10/10).
+      // Le parametre vide laisse son isolat en arabe.
       final String debut = t.classe.entree
           .coursDans(duree: '')
           .replaceAll(RegExp('[$_fsi$_pdi]'), '')
           .trim();
       final RenderParagraph p = _paragraphe(tester, debut);
-      // Depuis COM-RC tour 7 (lot L), la duree arabe est arabe (« 3 س
-      // 28 د ») et se lit de droite a gauche, comme sa phrase ; la duree
-      // francaise (« 3 h 28 ») de gauche a droite.
       final String heure = arabe ? 'س' : 'h';
-      // Le nombre arabe est isole par la traduction (reunion du 10/10).
+      // Le nombre arabe est isole par la traduction.
       final RegExpMatch? duree = RegExp(
         '(\\d+)$_pdi?\\s*$heure\\s*$_fsi?(\\d+)',
       ).firstMatch(p.text.toPlainText());
@@ -420,8 +411,6 @@ void main() {
         langue,
         () => const Scaffold(body: ConseilAppareil()),
       );
-      // Traduit en arabe depuis COM-RC tour 7 (lot L) : le point reste en
-      // fin de phrase, dans le sens de sa langue.
       if (arabe) {
         _suit(
           _paragraphe(tester, 'جهاز لوحي'),
@@ -451,12 +440,11 @@ void main() {
       _aDroiteDe(tester, marque: 'tajwid', precedent: 'tajwid', suivant: '.');
     });
 
-    // LISTES-3 : la page n'a plus de paragraphe d'introduction ; la phrase de
-    // synthese qui annonce une personne en attente la remplace (meme garde : son
-    // point suit son dernier mot dans le sens de la phrase).
-    // LISTES-2 (30/10/2026) : plus de phrase de synthese au-dessus de la
-    // liste (une puce « En attente » la remplace) ; la garde porte sur la
-    // phrase qui reste, celle du bandeau de la vue Eleves.
+    // La page n'a plus de paragraphe d'introduction ; la phrase de synthese qui
+    // annonce une personne en attente la remplace (meme garde : son point suit
+    // son dernier mot dans le sens de la phrase). Plus de phrase de synthese
+    // au-dessus de la liste (une puce « En attente » la remplace) ; la garde
+    // porte sur la phrase qui reste, celle du bandeau de la vue Eleves.
 
     testWidgets('Observation : l explication garde son point ($cas)', (
       WidgetTester tester,
@@ -492,8 +480,8 @@ void main() {
         ObservationControlePage.libelleDomaine(DomaineObservation.pedagogie),
       ]) {
         final RenderParagraph p = _paragraphe(tester, valeur);
-        // Une valeur traduite en arabe (reunion du 10/10) est du sens de
-        // l'interface : rien a isoler.
+        // Une valeur traduite en arabe est du sens de l'interface : rien a
+        // isoler.
         final bool autreSens = sensDuTexte(valeur) == TextDirection.ltr;
         expect(
           p.text.toPlainText(),
@@ -510,11 +498,11 @@ void main() {
       await _jusquAuRecapitulatif(tester);
       // Le port par defaut n'a aucun serveur : l'envoi echoue.
       await _toucher(tester, find.text(t.controleur.compteRendu.envoyer).last);
-      // Aucun texte saisi : la phrase de l'envoi sans texte (ligne ccr,
-      // reunie par JONCTION-LIGNES-1), meme forme et meme fin.
+      // Aucun texte saisi : la phrase de l'envoi sans texte, meme forme et meme
+      // fin.
       final String echec = t.controleur.observation.echecSansTexte;
-      // LANGUES-1 (13/11/2026) : la phrase est traduite en arabe ; elle garde
-      // sa marque latine, isolee, et son point final.
+      // La phrase est traduite en arabe ; elle garde sa marque latine, isolee,
+      // et son point final.
       expect(echec, endsWith(arabe ? 'الإدارة.' : "l'administration."));
       final RenderParagraph p = _paragraphe(
         tester,

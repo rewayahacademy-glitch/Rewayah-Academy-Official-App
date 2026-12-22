@@ -1,9 +1,9 @@
-// IMAGE-CANDIDAT (directeur, 16/11/2026, capture) : dans MA bulle (fond violet de
-// marque), « Ouvrir le lien (...) » avec sa fleche etait violet sur violet.
-// Le lien d'une bulle « de soi » prend l'encre de la bulle (celle du texte),
-// souligne, l'icone de la meme encre ; dans une bulle recue il garde l'encre de
-// lien. Le contraste mesure est d'au moins 4,5:1 dans les deux bulles, en clair
-// et en sombre. Contre-epreuve : echoue sans `EncreLienSurFond`.
+// Dans MA bulle (fond violet de marque), « Ouvrir le lien (...) » avec sa
+// fleche etait violet sur violet. Le lien d'une bulle « de soi » prend l'encre
+// de la bulle (celle du texte), souligne, l'icone de la meme encre ; dans une
+// bulle recue il garde l'encre de lien. Le contraste mesure est d'au moins
+// 4,5:1 dans les deux bulles, en clair et en sombre. Contre-epreuve : echoue
+// sans `EncreLienSurFond`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

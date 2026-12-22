@@ -1,17 +1,12 @@
-// Captures de recette de LIB-DIR-1 (decisions du 05/10, par delegation du
-// directeur) : vraies polices, vrai theme, clair et sombre (suffixe
-// « _sombre »).
+// - Journee enseignant a 320 x2 : la carte « A terminer » (pastille «
+// Obligatoire »), avec 1 et 4 cahiers ; la journee de la demonstration (ruban
+// compris) ; la page « A terminer » vide (« cahier de transmission ») ; le
+// cahier (titre « Cahier de transmission »). Aucun mot coupe, aucun
+// debordement.
+// - Administration a 390 et 1440 : Comptes (pastille « En attente » des seuls
+// enseignants) et Classes (titre de la page).
 //
-// - Journee enseignant a 320 x2 : la carte « A terminer » (pastille
-//   « Obligatoire »), avec 1 et 4 cahiers ; la journee de la demonstration
-//   (ruban compris) ; la page « A terminer » vide (« cahier de
-//   transmission ») ; le cahier (titre « Cahier de transmission »).
-//   Aucun mot coupe, aucun debordement.
-// - Administration a 390 et 1440 : Comptes (pastille « En attente » des
-//   seuls enseignants) et Classes (titre de la page).
-//
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Donnees
-// synthetiques.
+// Saute sans CAPTURE_DIR. Donnees synthetiques.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

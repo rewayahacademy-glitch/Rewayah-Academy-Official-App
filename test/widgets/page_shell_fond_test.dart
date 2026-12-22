@@ -8,8 +8,8 @@ import 'package:rewayah_academy/core/widgets/page_shell.dart';
 
 import '../support/harnais.dart';
 
-/// `PageShell.fond` et `PageShell.bordABord` (connexion, 25/10/2026) : un
-/// fond plein sans coquille recreee, et un corps qui va d'un bord a l'autre.
+/// `PageShell.fond` et `PageShell.bordABord` : un fond plein sans coquille
+/// recreee, et un corps qui va d'un bord a l'autre.
 void main() {
   Widget hotePage(Widget page) => hote(
     page,

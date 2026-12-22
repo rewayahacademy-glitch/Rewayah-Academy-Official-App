@@ -137,7 +137,7 @@ String _ordre(WidgetTester tester) =>
     '${tester.widget<ChoixNombre>(find.byType(ChoixNombre)).valeur}';
 
 /// Fait defiler la feuille jusqu'au bouton d'envoi : avec les etiquettes au
-/// dessus des champs (FORM-CORR-1), le formulaire depasse un ecran de 390 x 844.
+/// dessus des champs, le formulaire depasse un ecran de 390 x 844.
 Future<void> _envoyer(WidgetTester tester, String libelle) async {
   final Element defilant = find
       .ancestor(of: find.text(libelle), matching: find.byType(Scrollable))
@@ -156,7 +156,7 @@ Future<void> _envoyer(WidgetTester tester, String libelle) async {
   await tester.pumpAndSettle();
 }
 
-/// FORM-L5 : cycle en puces, ordre deduit, code genere depuis le nom.
+/// Cycle en puces, ordre deduit, code genere depuis le nom.
 void main() {
   setUpAll(chargerPolicesDuDepot);
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
@@ -386,7 +386,7 @@ void main() {
   ) async {
     final _Faux service = _Faux();
     await _ouvrir(tester, service, const Size(390, 844));
-    // Le declencheur n'a plus d'infobulle (LISTES-1) : il se trouve par son objet.
+    // Le declencheur n'a plus d'infobulle : il se trouve par son objet.
     await tester.tap(
       find.byWidgetPredicate(
         (Widget w) => w is MenuActions && (w.objet ?? '').contains('Lettres'),

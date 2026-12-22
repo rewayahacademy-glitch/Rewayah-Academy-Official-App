@@ -1,13 +1,13 @@
-// COUPE-MOTS-FOND-1 : la garde du rendu sur les pages a collection et a
-// filtres, chacune sur ses doubles : Comptes, Journal, Observations,
-// Progression, Evaluations, Qualite, Programmes, Classes, Historique du
-// controleur, Bibliotheque. Trois gabarits (320 x 568 texte x2, 390 x 844,
-// 1440 x 900 texte x2), francais et arabe, standard et Interface guidee,
-// page defilee de haut en bas (`test/support/balayage_ecrans.dart`).
+// La garde du rendu sur les pages a collection et a filtres, chacune sur ses
+// doubles : Comptes, Journal, Observations, Progression, Evaluations, Qualite,
+// Programmes, Classes, Historique du controleur, Bibliotheque. Trois gabarits
+// (320 x 568 texte x2, 390 x 844, 1440 x 900 texte x2), francais et arabe,
+// standard et Interface guidee, page defilee de haut en bas
+// (`test/support/balayage_ecrans.dart`).
 //
-// Les jeux de donnees portent ce que la fiche a vu couper : des dates
-// (« 23/09/2026 »), des heures (« 18:12:00 »), des identifiants longs
-// (« TEACHER-AS-000001 »), des etats longs (« Sortie non enregistree »).
+// Les jeux de donnees portent ce que la fiche a vu couper : des dates, des
+// heures (« 18:12:00 »), des identifiants longs, des etats longs (« Sortie non
+// enregistree »).
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/admin/service_comptes.dart';
@@ -58,7 +58,6 @@ List<EcranBalayage> ecransPages() => <EcranBalayage>[
       ],
     ),
   ),
-  // Les autres pages de FILTRES-1, sur les memes doubles.
   for (final CasFiltres1 c in casFiltres1().where(
     (CasFiltres1 c) =>
         !c.nom.startsWith('Comptes') &&

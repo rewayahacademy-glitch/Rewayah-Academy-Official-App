@@ -1,19 +1,16 @@
-// V1-FAMILLE-GESTES (directeur, 29/11/2026) : la page Famille donne a la
-// direction les gestes de chaque personne.
-//
 // Ce que le test prouve : une personne, une carte (le profil d'eleve d'un
-// adulte se lit dans sa carte, aucune carte sans nom) ; le menu « Corriger »
-// de chaque carte ne propose que les gestes qui s'appliquent (tuteur qui
-// apprend : « Ne suit pas de cours », jamais K1 ; adulte de role eleve : K1 et
-// K2 ; tuteur sans profil : « Suit aussi des cours » ; profil retire :
-// « Retablir » ; enfant : K3, K4 b, K5, « Profil en double », jamais K2) ;
-// rien sans `comptes.corriger`, rien hors ligne ; la meme feuille que le
-// dossier (champs, apercu, motif, confirmation), puis la famille est relue ;
-// la langue de K7 ; le profil a garder et l'apercu des factures du double ; le
-// refus d'un double qui porte un historique ; la ligne d'un double retire et
-// son « Retablir » ; « Ajouter un enfant » dans l'en-tete ; aucun debordement
-// a 320 (texte x2), 390, 1280, 1440 et en arabe ; une carte jamais etiree.
-// Ce qu'il ne prouve pas : le serveur (les ports sont des faux : voir
+// adulte se lit dans sa carte, aucune carte sans nom) ; le menu « Corriger » de
+// chaque carte ne propose que les gestes qui s'appliquent (tuteur qui apprend :
+// « Ne suit pas de cours », jamais K1 ; adulte de role eleve : K1 et K2 ;
+// tuteur sans profil : « Suit aussi des cours » ; profil retire : « Retablir »
+// ; enfant : K3, K4 b, K5, « Profil en double », jamais K2) ; rien sans
+// `comptes.corriger`, rien hors ligne ; la meme feuille que le dossier (champs,
+// apercu, motif, confirmation), puis la famille est relue ; la langue de K7 ;
+// le profil a garder et l'apercu des factures du double ; le refus d'un double
+// qui porte un historique ; la ligne d'un double retire et son « Retablir » ; «
+// Ajouter un enfant » dans l'en-tete ; aucun debordement a 320 (texte x2), 390,
+// 1280, 1440 et en arabe ; une carte jamais etiree. Ce qu'il ne prouve pas : le
+// serveur (les ports sont des faux : voir
 // supabase/tests/scenarios_ge_famille_gestes.sql).
 //
 // Captures R3 seulement avec CAPTURE_DIR. Donnees de test seulement.

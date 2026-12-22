@@ -1,6 +1,6 @@
-// COUPE-MOTS-4 : l'hote commun des tests d'ecran de l'etape. Vraies
-// polices du depot, vraie locale (l'arabe donne le sens RTL), 320 px de
-// large et texte x2 par defaut, Interface standard ou guidee.
+// L'hote commun des tests d'ecran de l'etape. Vraies polices du depot, vraie
+// locale (l'arabe donne le sens RTL), 320 px de large et texte x2 par defaut,
+// Interface standard ou guidee.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -76,15 +76,15 @@ Future<void> monterCoupeMots4(
   await stabiliser(tester);
 }
 
-/// COUPE-MOTS-4 : l'ecran ENTIER rendu, chaque `Scaffold` et chaque
-/// feuille du bas ouverte par-dessus (corps, en-tetes, cartes, boutons).
+/// L'ecran ENTIER rendu, chaque `Scaffold` et chaque feuille du bas ouverte
+/// par-dessus (corps, en-tetes, cartes, boutons).
 final Finder ecranEntierCoupeMots4 = find.byWidgetPredicate(
   (Widget w) => w is Scaffold || w is BottomSheet,
 );
 
-/// COUPE-MOTS-4 : sur l'ecran entier, aucun mot coupe (un nom compose peut
-/// passer a la ligne apres son trait d'union, chaque partie restant
-/// entiere) et aucune ponctuation haute seule a la ligne.
+/// Sur l'ecran entier, aucun mot coupe (un nom compose peut passer a la ligne
+/// apres son trait d'union, chaque partie restant entiere) et aucune
+/// ponctuation haute seule a la ligne.
 void verifierEcranEntierCoupeMots4(WidgetTester tester) {
   expect(
     ecranEntierCoupeMots4,
@@ -107,10 +107,9 @@ void verifierEcranEntierCoupeMots4(WidgetTester tester) {
   );
 }
 
-/// COUPE-MOTS-4 (1) : les cartes de choix rendues ne coupent aucun mot (nom
-/// compose entier), et le RESTE de l'ecran non plus
-/// ([verifierEcranEntierCoupeMots4]). Echoue si aucune carte n'est rendue
-/// (la mesure doit porter sur quelque chose).
+/// Les cartes de choix rendues ne coupent aucun mot (nom compose entier), et le
+/// RESTE de l'ecran non plus ([verifierEcranEntierCoupeMots4]). Echoue si
+/// aucune carte n'est rendue (la mesure doit porter sur quelque chose).
 void verifierCartesDeChoixEntieres(WidgetTester tester) {
   final Finder cartes = find.byType(ChoiceCardGroup);
   expect(cartes, findsWidgets, reason: 'Aucune carte de choix rendue');

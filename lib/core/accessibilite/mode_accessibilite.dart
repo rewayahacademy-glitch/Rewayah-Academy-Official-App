@@ -1,17 +1,15 @@
-// MA-1b : socle du Mode Accessibilite.
-//
 // Une seule source de verite pour les ecrans :
 // - la presentation vient de l'`InterfaceMode` existant du profil eleve
-//   (`InterfaceMode.enfant`, valeur SQL `child`, jamais renommee), avec une
-//   surcharge de demonstration ; aucune ecriture serveur (BR-1) ;
-// - le mouvement reduit combine la preference locale « Reduire les
-//   animations », `MediaQuery.disableAnimations` (Android, web) et
-//   `AccessibilityFeatures.reduceMotion` (iOS). Il est pose UNE fois sous
-//   `MaterialApp.builder` par [ReglageMouvement] : `Mouvement.duree`,
-//   `AppMouvement.duree` et tout lecteur de `MediaQuery.disableAnimations` le
-//   suivent sans toucher un seul ecran (UX_REVIEW_06, constat V1, MA12) ;
+// (`InterfaceMode.enfant`, valeur SQL `child`, jamais renommee), avec une
+// surcharge de demonstration ; aucune ecriture serveur ;
+// - le mouvement reduit combine la preference locale « Reduire les animations
+// », `MediaQuery.disableAnimations` (Android, web) et
+// `AccessibilityFeatures.reduceMotion` (iOS). Il est pose UNE fois sous
+// `MaterialApp.builder` par [ReglageMouvement] : `Mouvement.duree`,
+// `AppMouvement.duree` et tout lecteur de `MediaQuery.disableAnimations` le
+// suivent sans toucher un seul ecran (UX_REVIEW_06, constat V1, MA12) ;
 // - le facteur de texte n'est jamais plafonne (MA15) : il reste celui de
-//   l'appareil, lu par `MediaQuery.textScalerOf`.
+// l'appareil, lu par `MediaQuery.textScalerOf`.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,9 +92,9 @@ bool mouvementReduitCombine({
   required bool preference,
 }) => systeme || reduceMotion || preference;
 
-/// D'ou vient la demande de mouvement reduit (FLUIDITE-0, 03/12/2026) : la
-/// page Accessibilite du Compte nomme la source, pour savoir si un appareil
-/// sans transition le demande lui-meme.
+/// D'ou vient la demande de mouvement reduit : la page Accessibilite du Compte
+/// nomme la source, pour savoir si un appareil sans transition le demande
+/// lui-meme.
 enum SourceMouvement {
   /// `MediaQuery.disableAnimations` de la plateforme. Android : le moteur ne
   /// lit que l'echelle des transitions (`TRANSITION_ANIMATION_SCALE` a 0,
@@ -219,8 +217,8 @@ class _ReglageMouvementState extends ConsumerState<ReglageMouvement>
         (EtatAccessibilite e) => e.animationsReduites,
       ),
     );
-    // « Reduire les effets » (garde-cap, 11/11/2026) : sans lumieres
-    // (`HaloLumiere`, `LumiereAutour`, l'arbitre n'a rien a faire tourner).
+    // « Reduire les effets » : sans lumieres (`HaloLumiere`, `LumiereAutour`,
+    // l'arbitre n'a rien a faire tourner).
     final bool effetsReduits = ref.watch(
       preferencesLocalesProvider.select(
         (PreferencesLocales p) => p.effetsReduits,

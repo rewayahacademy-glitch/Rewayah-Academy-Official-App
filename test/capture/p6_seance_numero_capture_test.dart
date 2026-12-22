@@ -1,7 +1,4 @@
-// P6-SEANCE-NUMERO : « Seance 14 » sur la carte de seance de l'enseignant
-// (Aujourd'hui) et de la famille (bloc seance de l'Accueil), 390 et 1440,
-// clair et sombre, donnees de demonstration. Sautees sans CAPTURE_DIR
-// (test/capture/LISEZ-MOI.md).
+// Sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,13 +1,11 @@
-// Lot salle 3, audit reseau du 25/10/2026 (decision du pilote, point d) : le
-// diagnostic du transport de la salle. A la connexion, puis a chaque
-// changement de qualite du lien : la paire de candidats choisie (hote,
-// reflexif, relais ; UDP ou TCP), le temps d'aller-retour et les pertes, lus
-// dans les statistiques WebRTC des deux transports. Toutes les 10 s : les
-// statistiques des pistes que le SDK publie deja (gigue, pertes, aller-retour,
-// limite de qualite). Envoye en miettes « salle.transport » a la supervision
-// et au journal de developpement ; **aucune identite**, aucun identifiant de
-// personne : seul le nom opaque de la salle accompagne les mesures. Rien de
-// visible en salle.
+// A la connexion, puis a chaque changement de qualite du lien : la paire de
+// candidats choisie (hote, reflexif, relais ; UDP ou TCP), le temps
+// d'aller-retour et les pertes, lus dans les statistiques WebRTC des deux
+// transports. Toutes les 10 s : les statistiques des pistes que le SDK publie
+// deja (gigue, pertes, aller-retour, limite de qualite). Envoye en miettes «
+// salle.transport » a la supervision et au journal de developpement ; **aucune
+// identite**, aucun identifiant de personne : seul le nom opaque de la salle
+// accompagne les mesures. Rien de visible en salle.
 //
 // LIMITE : sur Flutter web, les statistiques passent par dart_webrtc 1.8.2 ;
 // leur lecture n'est pas prouvee ici (tests sur des rapports simules), et un
@@ -257,16 +255,15 @@ void signalerTransport(String evenement, Map<String, Object?> donnees) {
   );
 }
 
-/// HORS-SALLE-1 (directeur, 12/11/2026 au soir : « quand je sortais de la
-/// salle en tant qu'enseignant, le reseau se coupait ») : ce que le telephone
-/// a fait de l'appel de qui conduit la seance pendant que la page etait
-/// cachee. **Pour celui qui modere seulement, jamais pour un eleve.**
+/// Ce que le telephone a fait de l'appel de qui conduit la seance pendant que
+/// la page etait cachee. **Pour celui qui modere seulement, jamais pour un
+/// eleve.**
 ///
 /// `page_cachee` (l'etat de la connexion a ce moment) part en miette ;
 /// `page_revenue` (duree cachee en secondes, etat de la connexion au retour,
-/// reprises pendant l'absence, son bloque) part tout de suite en
-/// avertissement, avec les miettes : c'est la preuve de la prochaine seance.
-/// [donnees] ne porte que le nom opaque de la salle, jamais une identite.
+/// reprises pendant l'absence, son bloque) part tout de suite en avertissement,
+/// avec les miettes : c'est la preuve de la prochaine seance. [donnees] ne
+/// porte que le nom opaque de la salle, jamais une identite.
 void signalerAbsencePage(String evenement, Map<String, Object?> donnees) {
   signalerTransport(evenement, donnees);
   if (evenement == 'page_revenue') {
@@ -331,11 +328,11 @@ void signalerEntreeImpossible({
   }
 }
 
-/// ENTREE-ROBUSTE : la demande du jeton de la salle (`create-room-token`) n'a
-/// pas abouti pour une autre raison qu'un refus (delai depasse, panne qui
-/// repond, reseau). Envoye tout de suite : l'eleve voit alors « Reessayer ».
-/// [nature] : `delai`, `statut` (avec [statut]) ou le type de l'erreur ;
-/// jamais l'identifiant de la seance ni de l'eleve.
+/// La demande du jeton de la salle (`create-room-token`) n'a pas abouti pour
+/// une autre raison qu'un refus (delai depasse, panne qui repond, reseau).
+/// Envoye tout de suite : l'eleve voit alors « Reessayer ». [nature] : `delai`,
+/// `statut` (avec [statut]) ou le type de l'erreur ; jamais l'identifiant de la
+/// seance ni de l'eleve.
 void signalerJetonImpossible({required String nature, int? statut}) {
   final Map<String, Object?> donnees = <String, Object?>{
     'nature': nature,
@@ -349,11 +346,11 @@ void signalerJetonImpossible({required String nature, int? statut}) {
   );
 }
 
-/// ENTREE-ROBUSTE (directeur, 12/11/2026 au soir) : le micro ou la camera
-/// n'a pas pu s'ouvrir. La phrase du navigateur (`NotReadableError: Could not
-/// start video source`) ne s'affiche plus a l'eleve ; elle part ici, coupee a
-/// 200 caracteres, envoyee tout de suite. Elle ne nomme ni la personne ni
-/// l'appareil ; seul le nom opaque de la salle accompagne.
+/// Le micro ou la camera n'a pas pu s'ouvrir. La phrase du navigateur
+/// (`NotReadableError: Could not start video source`) ne s'affiche plus a
+/// l'eleve ; elle part ici, coupee a 200 caracteres, envoyee tout de suite.
+/// Elle ne nomme ni la personne ni l'appareil ; seul le nom opaque de la salle
+/// accompagne.
 void signalerMediaImpossible({
   required String? salleOpaque,
   required String source,

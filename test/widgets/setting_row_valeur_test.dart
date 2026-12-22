@@ -6,8 +6,8 @@ import 'package:rewayah_academy/core/widgets/setting_row.dart';
 
 import '../support/harnais.dart';
 
-/// MA-8 : la valeur de fin de ligne ne comprime jamais la colonne de gauche
-/// jusqu'a couper un mot ; etroit ou texte agrandi, elle passe sous le texte.
+/// La valeur de fin de ligne ne comprime jamais la colonne de gauche jusqu'a
+/// couper un mot ; etroit ou texte agrandi, elle passe sous le texte.
 void main() {
   Future<void> poser(
     WidgetTester tester,

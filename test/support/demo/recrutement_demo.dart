@@ -1,7 +1,7 @@
-// Doubles de demonstration du recrutement enseignant (RECRUT-ECRANS, contrat
-// C-19). Donnees fictives, jamais envoyees au serveur ; le code, l'empreinte,
-// l'horodatage et les statuts sont SIMULES ici, le serveur les portera.
-// Aucun adaptateur `*_supabase.dart` n'est ecrit par ce lot (zone de Codex).
+// Doubles de demonstration du recrutement enseignant. Donnees fictives, jamais
+// envoyees au serveur ; le code, l'empreinte, l'horodatage et les statuts sont
+// SIMULES ici, le serveur les portera. Aucun adaptateur `*_supabase.dart` n'est
+// ecrit par ce lot.
 
 import 'dart:convert';
 
@@ -155,7 +155,7 @@ class SignatureContratDemo implements PortSignatureContrat {
   /// Le scenario joue.
   final ScenarioSignatureDemo scenario;
 
-  /// FN-102 : le nom du compte de demonstration, celui de la signature.
+  /// Le nom du compte de demonstration, celui de la signature.
   final String nomCompte;
 
   @override
@@ -193,8 +193,8 @@ class SignatureContratDemo implements PortSignatureContrat {
     String version,
     String nomSaisi,
   ) async {
-    // FN-102 : comme le serveur, le nom signe est celui du compte ; le nom
-    // envoye n'est plus lu.
+    // Comme le serveur, le nom signe est celui du compte ; le nom envoye n'est
+    // plus lu.
     final String nom = nomCompte.trim();
     if (nom.isEmpty) throw const NomCompteVide();
     if (nom.length > 120) throw const NomTropLong();

@@ -1,7 +1,6 @@
-// GESTION-CLASSES, CL-E2 : les modeles de la liste des classes (contrat
-// `docs/current/GESTION-CLASSES/progres/CL-S2.md`, `lister_classes`). Le
-// serveur calcule la phase, les signaux, les compteurs et les facettes ; ces
-// modeles les lisent, ils ne calculent rien.
+// CL-E2 : les modeles de la liste des classes. Le serveur calcule la phase, les
+// signaux, les compteurs et les facettes ; ces modeles les lisent, ils ne
+// calculent rien.
 
 import 'package:flutter/foundation.dart';
 
@@ -249,8 +248,6 @@ class CreneauLigneClasse {
   /// L'heure dans le fuseau de la classe.
   final int heure;
 
-  /// La minute (0, 15, 30 ou 45), lue de `cl_creneaux_de` depuis
-  /// HORAIRES-MINUTES (20261210216000) ; 0 avant.
   final int minute;
 
   /// La duree, en minutes.
@@ -587,8 +584,8 @@ class LigneHoraire {
   /// L'heure dans le fuseau.
   final int heure;
 
-  /// La minute (0, 15, 30 ou 45) : une ligne par horaire a la minute
-  /// (RESTES-CL R-08), 0 pour une heure pleine.
+  /// La minute (0, 15, 30 ou 45) : une ligne par horaire a la minute, 0 pour
+  /// une heure pleine.
   final int minute;
 
   /// Le fuseau.

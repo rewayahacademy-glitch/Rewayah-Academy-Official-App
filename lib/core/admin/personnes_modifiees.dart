@@ -1,20 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Le signal « les personnes ont change » de l'administration (dette D2,
-/// directeur, 07/11/2026 : un profil retire restait affiche jusqu'a la
-/// deconnexion).
+/// Le signal « les personnes ont change » de l'administration.
 ///
 /// Les listes de personnes de l'administration (comptes, compteurs de
-/// l'accueil, paiements, remboursements, progression, diagnostics, membres
-/// des classes, familles importees, dossiers) sont lues une fois et gardees
-/// pour toute la session. Une suppression les invalidait une par une, et
-/// seule la liste des comptes l'etait : les autres gardaient la personne
-/// jusqu'a la deconnexion. Chacune ecoute desormais ce signal ; une
-/// suppression ou une restauration confirmee par le serveur le leve, et
-/// toutes sont relues.
+/// l'accueil, paiements, remboursements, progression, diagnostics, membres des
+/// classes, familles importees, dossiers) sont lues une fois et gardees pour
+/// toute la session. Une suppression les invalidait une par une, et seule la
+/// liste des comptes l'etait : les autres gardaient la personne jusqu'a la
+/// deconnexion. Chacune ecoute desormais ce signal ; une suppression ou une
+/// restauration confirmee par le serveur le leve, et toutes sont relues.
 ///
-/// Geste sensible (DECISION-FLUIDITE §1, « supprimer, retirer ») : le signal
-/// part **apres** la reponse du serveur, jamais avant.
+/// Geste sensible : le signal part **apres** la reponse du serveur, jamais
+/// avant.
 class PersonnesModifiees extends Notifier<int> {
   @override
   int build() => 0;

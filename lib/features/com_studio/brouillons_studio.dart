@@ -1,29 +1,28 @@
-// Le Studio : les brouillons (`DraftPersistence`, COM-STU-2 ; spec
-// section 8.2, section 20 ; contrat COM-BR-12).
+// Le Studio : les brouillons.
 //
 // Sur `PortBrouillons` du socle, sans second stockage : en V1, la MEMOIRE DE
 // SESSION (`BrouillonsMemoire`). Le brouillon survit a la navigation locale
 // (changer de canal, passer par Aujourd'hui, revenir), pas a la fermeture de
 // l'application ; aucune couche locale n'est approuvee pour le texte d'un
-// message (`StockagePreferencesDrift` ne garde que des preferences), et
-// aucune synchronisation entre appareils n'est promise : l'ecran le dit.
+// message (`StockagePreferencesDrift` ne garde que des preferences), et aucune
+// synchronisation entre appareils n'est promise : l'ecran le dit.
 //
-// Le texte du champ d'un canal est ecrit dans le port a chaque frappe et
-// remis a la reouverture (« Brouillon restaure ») par `FilDiscussion` lui-
-// meme, sous [cleBrouillonCanal] (COM-RC, R-22) : aucun parcours de l'arbre
-// ici. Un envoi vide le champ, donc efface le brouillon.
+// Le texte du champ d'un canal est ecrit dans le port a chaque frappe et remis
+// a la reouverture (« Brouillon restaure ») par `FilDiscussion` lui- meme, sous
+// [cleBrouillonCanal] : aucun parcours de l'arbre ici. Un envoi vide le champ,
+// donc efface le brouillon.
 //
 // Deux pieces :
 //
-// - [BlocBrouillons] : le bloc « Brouillons » d'Aujourd'hui (les plus
-//   recents, puis « Voir tous les brouillons »).
+// - [BlocBrouillons] : le bloc « Brouillons » d'Aujourd'hui (les plus recents,
+// puis « Voir tous les brouillons »).
 // - [VueBrouillonsStudio] : la vue « Brouillons » de la navigation du Studio.
 //
 // Seuls les brouillons de CANAUX sont ceux du Studio : un brouillon de fil de
 // Messages metier ou de publication de la Communaute vit dans sa surface.
 // Chaque brouillon ouvre son canal (sa destination canonique) ; un canal qui
 // n'est plus ouvert a la personne est nomme « un canal qui n'est plus
-// disponible », sans chevron, sans redire son nom (R-COM-08).
+// disponible », sans chevron, sans redire son nom.
 
 import 'dart:async';
 

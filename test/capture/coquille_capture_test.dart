@@ -1,11 +1,6 @@
-// Captures de recette de la coquille du tuteur (phase 0c2), sur le VRAI
-// routeur : barre basse flottante sur telephone, barre laterale depliee sur
-// bureau, clair et sombre, et planches contre les maquettes du directeur.
-//
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Les
-// planches demandent en plus CAPTURE_MAQUETTE_BUREAU (Accueil bureau clair)
-// et CAPTURE_MAQUETTE_MOBILE (Mon compte mobile clair). Mode d'emploi :
-// `test/capture/LISEZ-MOI.md`.
+// planches demandent en plus CAPTURE_MAQUETTE_BUREAU (Accueil bureau clair) et
+// CAPTURE_MAQUETTE_MOBILE (Mon compte mobile clair).
 
 import 'dart:io';
 import 'dart:ui' as ui;

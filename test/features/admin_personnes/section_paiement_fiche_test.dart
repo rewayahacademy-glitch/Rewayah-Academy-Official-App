@@ -1,8 +1,7 @@
-// PAIEMENT-UNIFIE P5 (directeur, 23/11/2026) : la section « Paiement » de la
-// fiche d'un eleve. L'etat vient du serveur (jamais calcule ici), quatre
-// gestes (Prix special, Exonerer, Reporter, Demander maintenant), « Retirer la
-// remise » seulement quand une remise est en cours ; « Demander maintenant »
-// est l'unique appel nouveau et son echec se dit « non confirmee ».
+// L'etat vient du serveur (jamais calcule ici), quatre gestes (Prix special,
+// Exonerer, Reporter, Demander maintenant), « Retirer la remise » seulement
+// quand une remise est en cours ; « Demander maintenant » est l'unique appel
+// nouveau et son echec se dit « non confirmee ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,5 +1,3 @@
-// BE-2b : la coquille annonce les pages qu'elle laisse ouvrir ; la
-// sous-navigation retire les autres sections, sans qu'une page lise un role.
 // Portee fermee (une seule page) : aucun onglet reserve. Portee absente : tout.
 
 import 'package:flutter/material.dart';

@@ -1,9 +1,8 @@
-// FI-2 : captures de la couleur de profil choisie par le tuteur (decision du
-// directeur du 04/10/2026, K-62, maquette 11), depuis le VRAI routeur et la
-// demonstration tuteur (Aicha en Menthe, Yusuf en Rose) : le Foyer, la fiche
-// d'Aicha et sa page « Couleur du profil ». 390x844 et 1440x900, clair et
-// sombre, texte a 200 % en 390 ; 320 (100 et 200 %) et droite-a-gauche en
-// 320, 390 et 1440 (FI-2-CORR-MINEURS).
+// Captures de la couleur de profil choisie par le tuteur, depuis le VRAI
+// routeur et la demonstration tuteur (Aicha en Menthe, Yusuf en Rose) : le
+// Foyer, la fiche d'Aicha et sa page « Couleur du profil ». 390x844 et
+// 1440x900, clair et sombre, texte a 200 % en 390 ; 320 (100 et 200 %) et
+// droite-a-gauche en 320, 390 et 1440.
 //
 // **Jamais execute sans `CAPTURE_DIR`** (`sautSansCapture`).
 
@@ -60,7 +59,7 @@ Future<void> _capturer(
                     child: app!,
                   );
                   // Le sens droite-a-gauche force, comme
-                  // `captures_fi12_test.dart` (FI-2-CORR-MINEURS).
+                  // `captures_fi12_test.dart`.
                   return sens == null
                       ? avecTexte
                       : Directionality(textDirection: sens, child: avecTexte);
@@ -112,8 +111,8 @@ void main() {
           echelle: 2,
         );
       });
-      // FI-2-CORR-MINEURS (revue FI-2-CORR-R) : le plus petit telephone, a
-      // 100 % et 200 %, et le droite-a-gauche, en 320 et 390.
+      // Le plus petit telephone, a 100 % et 200 %, et le droite-a-gauche, en
+      // 320 et 390.
       for (final (
             String suffixe,
             Size taille,

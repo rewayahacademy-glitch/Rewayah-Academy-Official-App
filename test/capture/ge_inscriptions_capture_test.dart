@@ -1,12 +1,10 @@
-// Captures et mesures de la page Inscriptions et du dossier d'une demande
-// (GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS, directeur, 28/11/2026), sur la
-// VRAIE application et le vrai routeur en demonstration d'administration : la
-// coque, la barre laterale et ses compteurs sont dans chaque PNG. Demandes
+// Captures et mesures de la page Inscriptions et du dossier d'une demande, sur
+// la VRAIE application et le vrai routeur en demonstration d'administration :
+// la coque, la barre laterale et ses compteurs sont dans chaque PNG. Demandes
 // FICTIVES (« Famille Exemple 01 »...), aucune personne reelle ; les ports de
 // la gestion des eleves sont des faux (le serveur n'est pas installe).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Les PNG du lot
-// sont ranges dans `docs/current/captures/E2E/ge-inscriptions/`.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

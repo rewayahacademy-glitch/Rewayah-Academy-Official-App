@@ -1,30 +1,28 @@
-// Cote du second adulte (EA-7, sans planche, UX_REVIEW_07 ligne 10) : il
-// recoit l'invitation dans SON propre compte, lit ce que le titulaire verra
-// et ne verra pas (texte T1 d'UX_REVIEW_07, a valider par le directeur, Q1),
-// puis accepte ou refuse, deux boutons de meme poids (derogation ecrite
-// d'UX_REVIEW_07 ligne 10 et Q5 : la charte 09 section 3 prime ici sur le
-// contrat B regle 1). Aucune case « J'ai lu » : la lecture et le bouton
-// valent relecture (ligne 10 e).
+// Cote du second adulte : il recoit l'invitation dans SON propre compte, lit ce
+// que le titulaire verra et ne verra pas, puis accepte ou refuse, deux boutons
+// de meme poids (derogation ecrite d'UX_REVIEW_07 ligne 10 et Q5 : la charte 09
+// section 3 prime ici sur le contrat B regle 1). Aucune case « J'ai lu » : la
+// lecture et le bouton valent relecture (ligne 10 e).
 //
 // Etats du doc section 5.2 cote invite : a repondre ; inéligible et deja dans
-// un autre foyer, sous la meme forme neutre (F4, doc section 11) ; acceptee ;
-// « En attente de validation administrative » pour un remplacement (doc
-// section 10.4, texte T2) ; perimee (expiree, ou annulee avant la reponse :
-// une reponse tardive ne rattache personne) ; erreur reseau (D5) ; double
-// envoi ; hors ligne. Sans compte : la page renvoie vers la connexion
-// existante, qui cree le compte, sans la modifier.
+// un autre foyer, sous la meme forme neutre (F4, doc section 11) ; acceptee ; «
+// En attente de validation administrative » pour un remplacement (doc section
+// 10.4, texte T2) ; perimee (expiree, ou annulee avant la reponse : une reponse
+// tardive ne rattache personne) ; erreur reseau (D5) ; double envoi ; hors
+// ligne. Sans compte : la page renvoie vers la connexion existante, qui cree le
+// compte, sans la modifier.
 //
 // Rien de recree (K-51) : `PageEtape`, `PageShell`, `ActionPrincipale`,
 // `EtatSysteme`, `BlocAsynchrone`, `Skeleton`, et les briques privees de
 // l'invitation du titulaire (ce fichier en est une partie).
 //
-// **Aucune source serveur a ce jour** (EA-BR-20) : la lecture et la reponse
-// rendent `CapaciteIndisponible`, la demonstration les surcharge (K-28).
+// **Aucune source serveur a ce jour** : la lecture et la reponse rendent
+// `CapaciteIndisponible`, la demonstration les surcharge (K-28).
 
 part of 'invitation_conjoint.dart';
 
 /// L'invitation recue par le second adulte, telle que le serveur la rend pour
-/// le compte connecte (EA-BR-20).
+/// le compte connecte.
 sealed class EtatInvitationRecue {
   const EtatInvitationRecue();
 }
@@ -64,8 +62,8 @@ final class InvitationAcceptee extends EtatInvitationRecue {
   /// Le prenom du titulaire.
   final String prenomTitulaire;
 
-  /// La date du choix, rendue par le serveur (recu date, charte 09 section
-  /// 3, EA-BR-20). `null` : aucune date n'est montree, aucune n'est inventee.
+  /// La date du choix, rendue par le serveur. `null` : aucune date n'est
+  /// montree, aucune n'est inventee.
   final DateTime? enregistreeLe;
 }
 
@@ -81,8 +79,8 @@ final class InvitationRefuseeParVous extends EtatInvitationRecue {
   /// Cree l'etat.
   const InvitationRefuseeParVous({this.enregistreeLe});
 
-  /// La date du choix, rendue par le serveur (recu date, charte 09 section
-  /// 3, EA-BR-20). `null` : aucune date n'est montree, aucune n'est inventee.
+  /// La date du choix, rendue par le serveur. `null` : aucune date n'est
+  /// montree, aucune n'est inventee.
   final DateTime? enregistreeLe;
 }
 
@@ -122,7 +120,7 @@ final class ReponseEchecReseau extends ResultatReponseInvitation {
   const ReponseEchecReseau();
 }
 
-/// La reponse du second adulte a l'invitation (EA-BR-20).
+/// La reponse du second adulte a l'invitation.
 abstract interface class PortReponseInvitation {
   /// Accepte l'invitation, avec la cle d'idempotence de cette tentative.
   Future<ResultatReponseInvitation> accepter({required String cle});
@@ -131,7 +129,7 @@ abstract interface class PortReponseInvitation {
   Future<ResultatReponseInvitation> refuser({required String cle});
 }
 
-/// **Aucune source serveur a ce jour** (EA-BR-20).
+/// **Aucune source serveur a ce jour**.
 class _ReponseIndisponible implements PortReponseInvitation {
   const _ReponseIndisponible();
 
@@ -153,7 +151,7 @@ final Provider<PortReponseInvitation> portReponseInvitationProvider =
     Provider<PortReponseInvitation>((Ref _) => const _ReponseIndisponible());
 
 /// L'invitation recue par le compte connecte. **Aucune source serveur a ce
-/// jour** (EA-BR-20) : `CapaciteIndisponible`.
+/// jour** : `CapaciteIndisponible`.
 final FutureProvider<EtatInvitationRecue> invitationRecueProvider =
     FutureProvider<EtatInvitationRecue>(
       (Ref _) => throw const CapaciteIndisponible('EA-BR-20'),
@@ -183,9 +181,7 @@ class InvitationRecuePage extends ConsumerStatefulWidget {
   /// « a repondre » d'avant. Par defaut, [onRetour].
   final void Function(EtatInvitationRecue etat)? onRetourApresReponse;
 
-  /// Le libelle du bouton sous l'etat rendu : il dit ou mene [onSuite]
-  /// (MON-ESPACE-ADULTE-SUPPR : « Mon espace » n'existe plus ; le Foyer en
-  /// production, l'Accueil dans la demonstration).
+  /// Le libelle du bouton sous l'etat rendu : il dit ou mene [onSuite].
   final String libelleSuite;
 
   /// Le bouton sous l'etat rendu, avec l'etat rendu apres la reponse.
@@ -355,8 +351,7 @@ class _InvitationRecuePageState extends ConsumerState<InvitationRecuePage> {
       (a.refusTitre, a.refus),
     ];
     final Widget? echec = switch (_echouee) {
-      // D5 : l'ecran ne dit que ce qu'il sait, la reponse n'est pas
-      // confirmee.
+      // L'ecran ne dit que ce qu'il sait, la reponse n'est pas confirmee.
       _Reponse.accepter => EtatSysteme(
         nature: NatureEtat.echecServeur,
         titre: a.acceptationEchecTitre,
@@ -418,10 +413,10 @@ class _InvitationRecuePageState extends ConsumerState<InvitationRecuePage> {
             // Hors ligne : rien ne part tout seul. Libelle provisoire,
             // lexique D4.
             if (horsLigne) ...<Widget>[Ecart.vLg, _Note(texte: a.horsLigne)],
-            // Hors ligne ou indisponible : la reponse ne peut pas aboutir,
-            // les deux boutons ne sont pas rendus ; la note ou l'etat
-            // au-dessus le dit (BOUTONS-GRISES-1). Pendant une reponse deja
-            // partie, l'autre reste fige : double envoi evite.
+            // Hors ligne ou indisponible : la reponse ne peut pas aboutir, les
+            // deux boutons ne sont pas rendus ; la note ou l'etat au-dessus le
+            // dit. Pendant une reponse deja partie, l'autre reste fige : double
+            // envoi evite.
             if (!bloque) ...<Widget>[
               Ecart.vLg,
               _BoutonsMemePoids(
@@ -531,12 +526,11 @@ class _PageEtatInvitation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = t.adulte.acceptation;
-    // « Invitation refusee », le titre des etats neutres et « Cette
-    // invitation n'est plus valable » : libelles provisoires, lexique D4. Les
-    // autres viennent du doc (sections 10.4 et 11) et d'UX_REVIEW_07 (T1, T2,
-    // ligne 10 d).
-    // EA-PL : une icone par etat, pour le lire sans le texte (directeur,
-    // 02/10). Le ton reste neutre (E7) : l'icone distingue, pas la couleur.
+    // « Invitation refusee », le titre des etats neutres et « Cette invitation
+    // n'est plus valable » : libelles provisoires, lexique D4. Les autres
+    // viennent du doc (sections 10.4 et 11) et d'UX_REVIEW_07 (T1, T2, ligne 10
+    // d). EA-PL : une icone par etat, pour le lire sans le texte. Le ton reste
+    // neutre (E7) : l'icone distingue, pas la couleur.
     final (String titre, String phrase, AppIcon icone) = switch (etat) {
       // « Invitation acceptee » : libelle provisoire, lexique D4 (le doc ne
       // donne que la phrase, UX_REVIEW_07 ligne 10 d).
@@ -571,17 +565,16 @@ class _PageEtatInvitation extends StatelessWidget {
         'InvitationARepondre se rend par la page de reponse.',
       ),
     };
-    // Le recu date du choix (charte 09 section 3), seulement si le serveur
-    // rend la date (EA-BR-20) : aucune date inventee. Libelle provisoire,
-    // lexique D4.
+    // Le recu date du choix (charte 09 section 3), seulement si le serveur rend
+    // la date : aucune date inventee. Libelle provisoire, lexique D4.
     final DateTime? enregistreeLe = switch (etat) {
       InvitationAcceptee(:final DateTime? enregistreeLe) => enregistreeLe,
       InvitationRefuseeParVous(:final DateTime? enregistreeLe) => enregistreeLe,
       _ => null,
     };
-    // La grammaire partagee `EcranResultat` (M4), comme la sortie (EA-8) :
-    // ton neutre, aucune coche. Le recu date est son encart ; la cle
-    // `recuKey` marque le resultat qui le porte (l'encart n'a pas de cle).
+    // La grammaire partagee `EcranResultat` (M4), comme la sortie : ton neutre,
+    // aucune coche. Le recu date est son encart ; la cle `recuKey` marque le
+    // resultat qui le porte (l'encart n'a pas de cle).
     final Widget resultat = KeyedSubtree(
       key: enregistreeLe == null ? null : InvitationRecuePage.recuKey,
       child: Semantics(

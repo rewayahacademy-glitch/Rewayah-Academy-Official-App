@@ -1,8 +1,6 @@
-// GESTION-CLASSES, CL-E3 : le dossier d'une classe cote direction. Une seule
-// lecture (`dossier_classe`, contrat CL-S2) et les gestes du dossier
-// (`regler_classe`, `fermer_classe`, `fixer_date_seance`, contrat CL-S3). Le
-// changement d'enseignant passe par le port du placement
-// (`changer_enseignant_classe`), deja employe par CL-SANS-PROF.
+// CL-E3 : le dossier d'une classe cote direction. Une seule lecture
+// (`dossier_classe`, contrat CL-S2) et les gestes du dossier (`regler_classe`,
+// `fermer_classe`, `fixer_date_seance`, contrat CL-S3).
 //
 // Le serveur decide de tout : capacites, regles, journal, notifications.
 // L'adaptateur lit et transmet ; il ne calcule rien, et aucune somme d'argent

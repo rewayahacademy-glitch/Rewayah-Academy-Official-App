@@ -1,11 +1,9 @@
-// Les encaissements et les remboursements (spec §24, §26, §33 ; CPT-BR-07,
-// 15). Pose par CPT-F avec son interface complete ; **propriete de la voie
-// CPT-ENC ensuite** (`20_comptable/02_DECOUPAGE.md`, liste B).
+// Les encaissements et les remboursements.
 //
-// Meme source serveur que les recharges du foyer (FI-BR-06) et que
-// l'« encaisse » de la Vue globale (FI-BR-12) : un adaptateur, pas deux.
-// « Confirme » seulement apres le prestataire (§24.3). Les remboursements se
-// voient et s'executent selon la politique Finance, jamais reecrite ici.
+// Meme source serveur que les recharges du foyer et que l'« encaisse » de la
+// Vue globale : un adaptateur, pas deux. « Confirme » seulement apres le
+// prestataire. Les remboursements se voient et s'executent selon la politique
+// Finance, jamais reecrite ici.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +38,7 @@ class AffectationProfil {
   final String? cleAccent;
 }
 
-/// Un encaissement (§24.2).
+/// Un encaissement.
 @immutable
 class Encaissement {
   /// Cree l'encaissement.
@@ -87,10 +85,10 @@ class Encaissement {
   /// La reference.
   final String reference;
 
-  /// L'etat (§24.1).
+  /// L'etat.
   final EtatEncaissement etat;
 
-  /// L'etat de rapprochement, s'il y en a un (§25).
+  /// L'etat de rapprochement, s'il y en a un.
   final EtatRapprochement? rapprochement;
 
   /// L'affectation par profil.
@@ -119,7 +117,7 @@ class FiltreEncaissements {
   final DateTime? depuis;
 }
 
-/// Un remboursement ou un avoir (§26).
+/// Un remboursement ou un avoir.
 @immutable
 class Remboursement {
   /// Cree le remboursement.
@@ -180,7 +178,7 @@ class FiltreRemboursements {
   final EtatRemboursement? etat;
 }
 
-/// Les encaissements (CPT-BR-07, 15).
+/// Les encaissements.
 abstract interface class PortEncaissements {
   /// La liste, filtree.
   Future<List<Encaissement>> liste(FiltreEncaissements filtre);
@@ -197,11 +195,11 @@ abstract interface class PortEncaissements {
     required String cleIdempotence,
   });
 
-  /// Le journal d'un encaissement ou d'un remboursement (CPT-BR-17).
+  /// Le journal d'un encaissement ou d'un remboursement.
   Future<List<EntreeJournal>> journal(String objetId);
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-07).
+/// **Aucune source serveur a ce jour**.
 class EncaissementsIndisponibles implements PortEncaissements {
   /// Cree l'implementation.
   const EncaissementsIndisponibles();
@@ -238,10 +236,11 @@ class EncaissementsIndisponibles implements PortEncaissements {
 final Provider<PortEncaissements> portEncaissementsProvider =
     Provider<PortEncaissements>((Ref _) => const EncaissementsIndisponibles());
 
-/// PORTS-COMPTABLE (pilote, 11/11/2026) : vrai quand l'onglet « Encaissements » du comptable a un serveur,
-/// c'est-a-dire quand [portEncaissementsProvider] n'est plus [EncaissementsIndisponibles]. Faux en production
-/// tant qu'aucun adaptateur n'est branche : l'entree n'est pas montree,
-/// jamais un « indisponible ». La demonstration le surcharge.
+/// Vrai quand l'onglet « Encaissements » du comptable a un serveur,
+/// c'est-a-dire quand [portEncaissementsProvider] n'est plus
+/// [EncaissementsIndisponibles]. Faux en production tant qu'aucun adaptateur
+/// n'est branche : l'entree n'est pas montree, jamais un « indisponible ». La
+/// demonstration le surcharge.
 final Provider<bool> encaissementsOuvertsProvider = Provider<bool>(
   (Ref ref) =>
       ref.watch(portEncaissementsProvider) is! EncaissementsIndisponibles,

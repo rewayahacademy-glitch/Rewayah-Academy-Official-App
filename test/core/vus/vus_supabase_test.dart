@@ -1,5 +1,5 @@
-// VU-UNE-FOIS : l'adaptateur appelle `lire_vus` et `marquer_vu`, et une
-// fonction absente du serveur se dit indisponible.
+// L'adaptateur appelle `lire_vus` et `marquer_vu`, et une fonction absente du
+// serveur se dit indisponible.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';

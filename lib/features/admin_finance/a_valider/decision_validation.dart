@@ -1,20 +1,18 @@
-// La decision sur une demande de validation (CPT-VAL-1, decision Q-8 = (a)
-// du 05/10 ; CPT-BR-09) : la feuille rend la demande (nature, objet,
-// demandeur, date, raison et sa precision, montant exact, etat, historique)
-// puis, seulement si la source le permet a la personne connectee
+// La decision sur une demande de validation : la feuille rend la demande
+// (nature, objet, demandeur, date, raison et sa precision, montant exact, etat,
+// historique) puis, seulement si la source le permet a la personne connectee
 // (`approuver`), « Valider » et « Refuser ».
 //
-// - **Refuser** demande un motif : des puces (motifs rediges a partir des
-//   textes de l'app, valides par delegation le 05/10) et « Autre » avec sa
-//   saisie. Sans motif, rien ne part : la feuille dit quoi faire.
+// - **Refuser** demande un motif : des puces et « Autre » avec sa saisie. Sans
+// motif, rien ne part : la feuille dit quoi faire.
 // - **Jamais le demandeur** : quand la source bloque `approuver` avec
-//   `autoPaiement`, la feuille le dit et ne pose aucun bouton de decision.
-//   La source le refuse aussi si on essaie (`RefusDecision`).
-// - **Aucune promesse non confirmee** : la decision n'est annoncee qu'avec
-//   la demande que rend la source. Un refus de la source dit « rien n'a
-//   change » ; toute autre erreur laisse l'issue inconnue et invite a
-//   relire la liste avant de decider a nouveau. La cle d'idempotence est
-//   tiree une fois par feuille et rejouee telle quelle.
+// `autoPaiement`, la feuille le dit et ne pose aucun bouton de decision. La
+// source le refuse aussi si on essaie (`RefusDecision`).
+// - **Aucune promesse non confirmee** : la decision n'est annoncee qu'avec la
+// demande que rend la source. Un refus de la source dit « rien n'a change » ;
+// toute autre erreur laisse l'issue inconnue et invite a relire la liste avant
+// de decider a nouveau. La cle d'idempotence est tiree une fois par feuille et
+// rejouee telle quelle.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,7 +40,7 @@ import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import 'a_valider_page.dart';
 
-/// Le journal d'une demande (CPT-BR-17).
+/// Le journal d'une demande.
 final FutureProviderFamily<List<EntreeJournal>, String>
 journalValidationProvider = FutureProvider.family<List<EntreeJournal>, String>(
   (Ref ref, String id) => ref.watch(portValidationsFinanceProvider).journal(id),
@@ -572,7 +570,7 @@ class _SaisieMotif extends StatelessWidget {
   }
 }
 
-/// L'historique de la demande (CPT-BR-17).
+/// L'historique de la demande.
 class _Historique extends ConsumerWidget {
   const _Historique({required this.demandeId});
 
@@ -604,9 +602,8 @@ class _Historique extends ConsumerWidget {
         if (entrees == null && journal.isLoading)
           const Skeleton.texte(lignes: 2)
         else if (journal.hasError && entrees == null) ...<Widget>[
-          // Une lecture en echec n'est pas un historique vide (COMPTA-RECON-1
-          // §3.2, relevee par CPT-VAL-1) : la phrase dit ce qui manque et la
-          // relecture est a portee.
+          // Une lecture en echec n'est pas un historique vide : la phrase dit
+          // ce qui manque et la relecture est a portee.
           Text(
             v.detail.historiqueErreur,
             key: const ValueKey<String>('validation-historique-erreur'),

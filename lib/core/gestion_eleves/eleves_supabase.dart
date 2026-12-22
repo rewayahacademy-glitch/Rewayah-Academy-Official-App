@@ -1,5 +1,4 @@
-// V1-E-ELEVES-FAMILLES : adaptateur Supabase des eleves. Le serveur decide de
-// tout ; l'adaptateur lit, il ne calcule rien (CONTRAT-V1 §3.2).
+// Le serveur decide de tout ; l'adaptateur lit, il ne calcule rien.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

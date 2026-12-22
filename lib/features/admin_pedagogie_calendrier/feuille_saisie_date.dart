@@ -1,6 +1,6 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : la feuille de saisie d'une date du
-// calendrier (ajouter, modifier). Le serveur valide (maximum du Ramadan et de
-// l'Aid, dates, portee) ; la feuille dit ce qui manque et les refus.
+// La feuille de saisie d'une date du calendrier (ajouter, modifier). Le serveur
+// valide (maximum du Ramadan et de l'Aid, dates, portee) ; la feuille dit ce
+// qui manque et les refus.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

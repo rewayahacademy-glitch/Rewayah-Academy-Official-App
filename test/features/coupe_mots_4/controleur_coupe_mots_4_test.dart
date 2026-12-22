@@ -1,8 +1,7 @@
-// COUPE-MOTS-4 (1), appelants Controleur de `ChoiceCardGroup` : compte rendu
-// (« nor / malement », « administ / ration » dans les descriptions),
-// observation (nature, domaine, personne, eleve ; « obser / vation ») et
-// complement d'un rapport. 320 px, texte x2, francais (LTR) et arabe (RTL),
-// Interface standard et guidee.
+// Appelants Controleur de `ChoiceCardGroup` : compte rendu (« nor / malement »,
+// « administ / ration » dans les descriptions), observation (nature, domaine,
+// personne, eleve ; « obser / vation ») et complement d'un rapport. 320 px,
+// texte x2, francais (LTR) et arabe (RTL), Interface standard et guidee.
 // Contre-epreuve : sur l'ancien code (5a52ff30), le compte rendu et
 // l'observation echouent en nommant les mots coupes.
 

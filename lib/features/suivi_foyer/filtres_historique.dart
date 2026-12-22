@@ -11,10 +11,10 @@ import '../../core/widgets/ligne_presence.dart';
 import '../../core/widgets/status_pill.dart';
 import 'vue_suivi_foyer.dart';
 
-// L'Historique du tuteur (lot E, chantier Tuteur V1) : filtres, statuts et
-// mises en forme, en fonctions pures. Les deux segments (Seances,
-// Observations) et les deux details les partagent : une date, une duree ou
-// un statut s'ecrivent d'une seule facon dans tout l'Historique.
+// L'Historique du tuteur : filtres, statuts et mises en forme, en fonctions
+// pures. Les deux segments (Seances, Observations) et les deux details les
+// partagent : une date, une duree ou un statut s'ecrivent d'une seule facon
+// dans tout l'Historique.
 
 /// La periode retenue par le filtre « Periode ».
 enum PeriodeHistorique {
@@ -70,16 +70,15 @@ enum PeriodeHistorique {
 
 /// Ce que l'Historique dit d'une seance passee, **apres** la seance.
 ///
-/// **La presence est automatique** (decision du directeur du 07/11/2026,
-/// relayee par le garde-cap) : personne ne confirme une presence mesuree.
+/// **La presence est automatique** : personne ne confirme une presence mesuree.
 /// L'etat d'une seance tenue est la presence MESUREE par le serveur
-/// (`presence_seance_v.presence_temps`) : Presence, Presence partielle avec
-/// ses minutes, Retard avec ses minutes, Absence quand le serveur dit
-/// « absente ». Une correction manuelle (`session_presence_override`) reste
-/// « Correction manuelle ». « En cours de verification » ne se dit que dans
-/// les premieres heures ([delaiVerificationPresence]) ET tant que la mesure
-/// n'est pas disponible. **Aucune absence n'est deduite d'une deconnexion** ;
-/// le sort du cours passe avant l'etat de l'eleve.
+/// (`presence_seance_v.presence_temps`) : Presence, Presence partielle avec ses
+/// minutes, Retard avec ses minutes, Absence quand le serveur dit « absente ».
+/// Une correction manuelle (`session_presence_override`) reste « Correction
+/// manuelle ». « En cours de verification » ne se dit que dans les premieres
+/// heures ([delaiVerificationPresence]) ET tant que la mesure n'est pas
+/// disponible. **Aucune absence n'est deduite d'une deconnexion** ; le sort du
+/// cours passe avant l'etat de l'eleve.
 enum StatutHistorique {
   /// Present, revenu, ou au moins le seuil de la duree prevue.
   presence,
@@ -249,7 +248,7 @@ enum StatutObservation {
   /// Toutes les visites ont une sortie ecrite par le serveur.
   terminee,
 
-  /// Au moins une visite sans sortie (fermeture serveur absente, DB-OBS-03).
+  /// Au moins une visite sans sortie.
   sortieNonEnregistree;
 
   /// Le libelle de la pastille et du menu.
@@ -401,9 +400,8 @@ String dateCourte(DateTime instant) => enTeteArabe(
   ),
 );
 
-/// « 4 oct. » dans l'annee de [maintenant], « 4 oct. 2025 » sinon : la
-/// colonne de date d'une ligne tient sur une ligne a texte x1 (COM-RC tour
-/// 4, N-10).
+/// « 4 oct. » dans l'annee de [maintenant], « 4 oct. 2025 » sinon : la colonne
+/// de date d'une ligne tient sur une ligne a texte x1.
 String dateCompacte(DateTime instant, DateTime maintenant) =>
     instant.year == maintenant.year
     ? enTeteArabe(
@@ -433,15 +431,14 @@ String dateMoyenne(DateTime instant) =>
 String plageHoraire(DateTime debut, DateTime fin) =>
     t.historique.plage(debut: heureMinute(debut), fin: heureMinute(fin));
 
-/// Une duree lisible : « 48 s », « 2 min », « 1 min 42 s », « 1 h », « 1 h 05 ».
-/// Insecable (DUREE-INSECABLE-1) : jamais scindee sur deux lignes.
+/// Une duree lisible : « 48 s », « 2 min », « 1 min 42 s », « 1 h », « 1 h 05
+/// ». Insecable : jamais scindee sur deux lignes.
 String dureeLisible(Duration duree) =>
     LibellesGroupe.insecable(_dureeSecable(duree));
 
 /// La meme duree affichee seule, comme valeur (« Duree prevue / 45 min ») :
-/// ancree pour garder son ordre en interface de droite a gauche
-/// (DUREE-INSECABLE-2, [LibellesGroupe.ancreSens]). Dans une phrase,
-/// [dureeLisible] suffit.
+/// ancree pour garder son ordre en interface de droite a gauche. Dans une
+/// phrase, [dureeLisible] suffit.
 String dureeSeule(Duration duree) =>
     LibellesGroupe.ancreSens(dureeLisible(duree));
 

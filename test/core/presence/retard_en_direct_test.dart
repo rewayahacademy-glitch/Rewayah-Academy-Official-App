@@ -1,4 +1,4 @@
-// LUMIERE-RETARD : le client ne compare ni heure ni seuil, il lit la liste de
+// Le client ne compare ni heure ni seuil, il lit la liste de
 // `retard_en_direct`. Une lecture qui echoue emet `null` (aucune lumiere), le
 // flux ne s'interrompt pas, et sans personne connectee aucune lecture ne part.
 

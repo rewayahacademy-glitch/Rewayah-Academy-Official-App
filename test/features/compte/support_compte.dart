@@ -1,8 +1,8 @@
-// Outils des tests du Compte du tuteur (lot E, chantier Tuteur V1).
+// Outils des tests du Compte du tuteur.
 //
 // Deux montages :
 // - [monterCompte] : l'application sur son VRAI routeur, avec la coquille du
-//   tuteur, pour les parcours touches depuis la navigation ;
+// tuteur, pour les parcours touches depuis la navigation ;
 // - [monterEcran] : un ecran seul, pour les etats (hors ligne, echecs).
 //
 // Donnees : fixtures de test isolees (`test/fixtures/tuteur/`), aucun appel
@@ -75,8 +75,6 @@ class IdentiteEnEchec implements PortIdentiteTitulaire {
   Future<void> modifier({String? prenom, String? nom}) async {}
 }
 
-/// L'acces du foyer par le VRAI adaptateur du lot E, sur des eleves fictifs
-/// et une horloge figee.
 PortAccesFoyer accesDe(List<EleveDuFoyer> eleves) => AccesFoyerDepuisEleves(
   lireEleves: () async => eleves,
   maintenantUtc: () => maintenantCompte,

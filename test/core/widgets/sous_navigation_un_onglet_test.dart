@@ -1,7 +1,7 @@
-// PORTS-COMPTABLE (garde-cap, 11/11/2026) : une sous-navigation reduite a un
-// seul onglet n'est pas montree ; a deux onglets ou plus, elle l'est. Le
-// selecteur de section garde son assertion (au moins deux sections) : la
-// sous-navigation ne lui passe jamais moins de deux onglets.
+// Une sous-navigation reduite a un seul onglet n'est pas montree ; a deux
+// onglets ou plus, elle l'est. Le selecteur de section garde son assertion (au
+// moins deux sections) : la sous-navigation ne lui passe jamais moins de deux
+// onglets.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

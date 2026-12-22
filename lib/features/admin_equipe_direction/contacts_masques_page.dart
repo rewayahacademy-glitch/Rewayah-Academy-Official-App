@@ -1,10 +1,10 @@
-// GESTION-ELEVES, V1-E-EQUIPE : la page « Contacts masques » (contrat §3.6,
-// §4.4). Quand un enseignant ou un collaborateur ecrit a une famille et glisse
-// un numero, une adresse ou un lien, le serveur le masque avant l'envoi, garde
-// l'original a part et signale le message a la direction. Cette page liste ces
-// signalements (a examiner, traites, tous), permet de lire l'original avec un
-// motif (lecture tracee) et d'enregistrer une decision. Rien ne bloque la
-// personne : c'est un regard de la direction, pas une sanction.
+// V1-E-EQUIPE : la page « Contacts masques ». Quand un enseignant ou un
+// collaborateur ecrit a une famille et glisse un numero, une adresse ou un
+// lien, le serveur le masque avant l'envoi, garde l'original a part et signale
+// le message a la direction. Cette page liste ces signalements (a examiner,
+// traites, tous), permet de lire l'original avec un motif (lecture tracee) et
+// d'enregistrer une decision. Rien ne bloque la personne : c'est un regard de
+// la direction, pas une sanction.
 //
 // L'ecran lit une capacite (`messages.signalements_contact`), jamais un role.
 // Une seule barre de defilement : la page. Cinq etats : chargement

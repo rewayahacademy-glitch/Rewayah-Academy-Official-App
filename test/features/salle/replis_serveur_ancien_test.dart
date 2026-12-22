@@ -1,15 +1,11 @@
-// Revue du 13/11/2026 : les deux replis « serveur d'avant le lot » des
-// adaptateurs de la salle, prouves sur l'adaptateur lui-meme (faux serveur
-// HTTP), pas seulement sur la lecture des reponses.
-//
-// - `PauseSeanceSupabase.refuser` : quand `pause_seance_refuser` n'existe pas
-//   (serveur d'avant PAUSE-SERVEUR), l'adaptateur relit `pause_seance_etat`
-//   et rend cet etat, sans erreur ; toute autre erreur remonte.
+// - `PauseSeanceSupabase.refuser` : quand `pause_seance_refuser` n'existe pas,
+// l'adaptateur relit `pause_seance_etat` et rend cet etat, sans erreur ; toute
+// autre erreur remonte.
 // - `CamaradesSalleSupabase.camarades` : quand `camarades_classe_eleve`
-//   n'existe pas (serveur d'avant CAMARADES), l'adaptateur relit
-//   `participants_classe_eleve_adulte` ; un refus 42501 rend une liste vide
-//   sans second appel ; les deux fonctions absentes rendent une liste vide ;
-//   toute autre erreur remonte.
+// n'existe pas (serveur d'avant CAMARADES), l'adaptateur relit
+// `participants_classe_eleve_adulte` ; un refus 42501 rend une liste vide sans
+// second appel ; les deux fonctions absentes rendent une liste vide ; toute
+// autre erreur remonte.
 
 import 'dart:convert';
 

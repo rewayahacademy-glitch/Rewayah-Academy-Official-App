@@ -1,6 +1,3 @@
-// Adaptateur PED-APRES-BACK : le partage pedagogique avec les familles, sur les
-// RPC de la migration 20261018190000 (et X2-20, X2-21).
-//
 // **Le serveur decide** : la regle effective, l'etat de diffusion, la
 // projection familiale. Ici, aucun calcul, aucune regle : on decode strictement
 // (`FormatException` plutot qu'une valeur inventee) et on traduit les refus.

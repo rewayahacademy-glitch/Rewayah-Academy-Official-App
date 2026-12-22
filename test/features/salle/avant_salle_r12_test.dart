@@ -1,6 +1,6 @@
-// R-12 et L17 (11/12/2026) : l'avant-salle (interrupteurs camera et micro,
-// appareil choisi lisible, « Ecouter un son », nom de la Classe), Praxis dans
-// l'attente, la scene de la pause, la fenetre « autre appareil » centree.
+// R-12 et L17 : l'avant-salle (interrupteurs camera et micro, appareil choisi
+// lisible, « Ecouter un son », nom de la Classe), Praxis dans l'attente, la
+// scene de la pause, la fenetre « autre appareil » centree.
 //
 // Ce que ces tests prouvent : des widgets sous un faux essai, un faux son et
 // une ancre de serveur imposee. Ils ne prouvent rien sur une vraie camera, un
@@ -40,7 +40,7 @@ class _FauxSon implements SonDeTest {
   }
 }
 
-/// H11-TER : un bip dont la fin se fait attendre.
+/// Un bip dont la fin se fait attendre.
 class _SonLent implements SonDeTest {
   int joues = 0;
   final Completer<void> fin = Completer<void>();
@@ -392,7 +392,7 @@ void main() {
         find.byKey(const ValueKey<String>('scene-pause-reprise')),
         findsOne,
       );
-      // L17 : la scene dit que le micro et la camera ont ete fermes.
+      // La scene dit que le micro et la camera ont ete fermes.
       expect(
         tester.widget<Text>(find.byKey(ScenePause.cleMateriel)).data,
         t.salle.scenePause.materielFerme,

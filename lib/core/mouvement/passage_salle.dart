@@ -1,12 +1,11 @@
-// TRANSITIONS-SALLE (directeur, 11/11/2026) : les passages d'un ecran de la
-// salle a l'autre (l'arche passe la main, la sortie, le retour depuis
-// l'ile), et le fondu d'un support a l'autre.
+// Les passages d'un ecran de la salle a l'autre (l'arche passe la main, la
+// sortie, le retour depuis l'ile), et le fondu d'un support a l'autre.
 //
 // Regle commune : **aucun passage ne retarde rien**. Le nouvel ecran est
 // construit et utilisable des la premiere image ; le passage ne fait que
-// peindre par-dessus (un voile qui ne recoit aucun geste) ou regler son
-// opacite (qui n'empeche aucun geste). Rien ne se joue au premier montage,
-// sauf l'arrivee demandee ([PassageSalle.arrivee]).
+// peindre par-dessus (un voile qui ne recoit aucun geste) ou regler son opacite
+// (qui n'empeche aucun geste). Rien ne se joue au premier montage, sauf
+// l'arrivee demandee ([PassageSalle.arrivee]).
 
 import 'package:flutter/widgets.dart';
 

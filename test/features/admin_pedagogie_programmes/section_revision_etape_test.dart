@@ -1,6 +1,6 @@
-// MA-PROGRESSION-ECRAN (12/11/2026) : la direction regle les heures de revision
-// par semaine et les repetitions estimees d'une etape, au pas a pas ; « Non
-// regle » vide la valeur ; l'echec du serveur est dit.
+// La direction regle les heures de revision par semaine et les repetitions
+// estimees d'une etape, au pas a pas ; « Non regle » vide la valeur ; l'echec
+// du serveur est dit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

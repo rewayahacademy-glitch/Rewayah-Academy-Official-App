@@ -136,8 +136,8 @@ void main() {
       );
     });
 
-    // Le detail de l'invitation envoyee : son contenu part du bord de la
-    // tete de page, aussi a 1440 (EA-6c).
+    // Le detail de l'invitation envoyee : son contenu part du bord de la tete
+    // de page, aussi a 1440.
     for (final (String l, Size taille) in <(String, Size)>[
       ('390', const Size(390, 844)),
       ('768', const Size(768, 1024)),
@@ -163,8 +163,8 @@ void main() {
       }
     }
 
-    // La ligne « annulee » de Ma famille, apres la reponse tardive : ni
-    // « Mariama, votre conjointe », ni photo (EA-6c, MAJEUR 1).
+    // La ligne « annulee » de Ma famille, apres la reponse tardive : ni «
+    // Mariama, votre conjointe », ni photo.
     for (final (String l, Size taille) in <(String, Size)>[
       ('390', const Size(390, 844)),
       ('768', const Size(768, 1024)),
@@ -190,8 +190,8 @@ void main() {
       }
     }
 
-    // D5 : l'echec de l'annulation (« L'annulation n'a pas ete confirmee. »,
-    // « Verifiez avant de reessayer. »), en 390, clair et sombre.
+    // L'echec de l'annulation (« L'annulation n'a pas ete confirmee. », «
+    // Verifiez avant de reessayer. »), en 390, clair et sombre.
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       final String fichier = 'ea6c_echec_annulation_390_${mode.name}';
       testWidgets(fichier, (WidgetTester tester) async {
@@ -214,10 +214,9 @@ void main() {
       });
     }
 
-    // Hors ligne a l'annulation (EA-6c, MINEUR) : « Rien n'est annule.
-    // Vous pourrez annuler l'invitation vous-meme... » ; hors demonstration,
-    // comme le refus et le hors ligne de l'etape 2 dans
-    // `captures_ea6_test.dart`.
+    // Hors ligne a l'annulation : « Rien n'est annule. Vous pourrez annuler
+    // l'invitation vous-meme... » ; hors demonstration, comme le refus et le
+    // hors ligne de l'etape 2 dans `captures_ea6_test.dart`.
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       final String fichier = 'ea6c_hors_ligne_annulation_390_${mode.name}';
       testWidgets(fichier, (WidgetTester tester) async {

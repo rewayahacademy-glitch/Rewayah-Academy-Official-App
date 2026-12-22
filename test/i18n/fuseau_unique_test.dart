@@ -1,17 +1,17 @@
-// FUSEAU-UNIQUE : une seule fonction donne le nom de la ville d'un fuseau
+// Une seule fonction donne le nom de la ville d'un fuseau
 // (`villeDuFuseauLibelle`), la ou trois copies existaient (suivi des demandes,
 // regroupements, compte).
 //
 // Ce que le test prouve :
 // - en francais, pour tout identifiant IANA bien forme, le rendu est
-//   strictement celui de chacune des trois anciennes fonctions, reproduites
-//   ici mot pour mot (reference d'avant) ;
-// - les appelants rendent les memes phrases qu'avant (`deFuseau`, la
-//   reference du regroupement, la ville du compte) ;
-// - les trois fonctions ont disparu : aucune definition de `villeDuFuseau`
-//   ne reste dans `lib/`, un nouvel appel passe par la fonction unique ;
+// strictement celui de chacune des trois anciennes fonctions, reproduites ici
+// mot pour mot (reference d'avant) ;
+// - les appelants rendent les memes phrases qu'avant (`deFuseau`, la reference
+// du regroupement, la ville du compte) ;
+// - les trois fonctions ont disparu : aucune definition de `villeDuFuseau` ne
+// reste dans `lib/`, un nouvel appel passe par la fonction unique ;
 // - sur un identifiant degenere (vide, espaces), la fonction unique ne leve
-//   jamais, et rend le nom rogne.
+// jamais, et rend le nom rogne.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -120,8 +120,7 @@ void main() {
     () {
       for (final String iana in _corpus) {
         final RegroupementDemandes g = _regroupement(iana);
-        // Le fuseau de l'academie se dit « La Mecque », jamais « Riyad »
-        // (architecte, 13/11/2026, HORLOGE-ET-LIEU).
+        // Le fuseau de l'academie se dit « La Mecque », jamais « Riyad ».
         final String avant = deDevant(
           iana == 'Asia/Riyadh' ? 'La Mecque' : _avantRegroupements(iana),
         );

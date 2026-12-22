@@ -1,11 +1,9 @@
-// Les e-mails sortants, cote direction (COURRIELS-1, migration
 // 20261023120000) : ecrire un e-mail a la main et suivre la file d'envoi.
 //
 // Le serveur decide de tout : qui a le droit, quelles categories existent, si
 // l'adresse est exclue, quand la file part. Flutter envoie et affiche ; il ne
-// dit jamais « envoye » avant que la ligne soit `envoye` cote serveur. Un
-// envoi manuel est mis en file ; la file est vidée par le serveur dans la
-// minute.
+// dit jamais « envoye » avant que la ligne soit `envoye` cote serveur. Un envoi
+// manuel est mis en file ; la file est vidée par le serveur dans la minute.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,8 +118,8 @@ class CourrielSortant {
   /// Le sujet : seulement pour un message libre.
   final String? sujet;
 
-  /// La langue dans laquelle l'e-mail part (COURRIELS-2) : celle de son
-  /// destinataire, fixee par le serveur a la mise en file.
+  /// La langue dans laquelle l'e-mail part : celle de son destinataire, fixee
+  /// par le serveur a la mise en file.
   final String langue;
 }
 

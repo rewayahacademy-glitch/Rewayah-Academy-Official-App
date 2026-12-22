@@ -1,10 +1,11 @@
 /// CY-E1 : les feuilles des gestes sur une demande de creneau (proposer un
 /// autre creneau, fermer, inviter a choisir dans la vitrine, creer la classe).
-/// CY-E2 (03/12/2026) : « Voir la demande » est une page
-/// (`demande_creneau_page.dart`) ; sa feuille est supprimee. Le patron des gestes de la direction (GE) : capacite lue par le
-/// serveur, motif ecrit, cle d'idempotence gardee pour toutes les pressions
-/// d'une feuille, refus dit en une phrase par son code ([phraseDuCode]), et
-/// « non confirme » quand le serveur ne repond pas (K-59, D5).
+/// CY-E2 : « Voir la demande » est une page (`demande_creneau_page.dart`) ; sa
+/// feuille est supprimee. Le patron des gestes de la direction (GE) : capacite
+/// lue par le serveur, motif ecrit, cle d'idempotence gardee pour toutes les
+/// pressions d'une feuille, refus dit en une phrase par son code
+/// ([phraseDuCode]), et « non confirme » quand le serveur ne repond pas (K-59,
+/// D5).
 library;
 
 import 'dart:async';

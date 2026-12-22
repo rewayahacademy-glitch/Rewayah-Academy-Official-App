@@ -1,8 +1,6 @@
-// CL-4.4 : l'Espace Classe enseignant (CLS-ENS-01 et 02), par evolution de
-// FicheGroupePage, sur les donnees de demonstration. Les tests TOUCHENT les
-// elements : « Preparer l'entree » se tape et mene a la preparation, la liste
-// des eleves ne porte rien de ce que R15 interdit, reflow a 320 et texte a
-// 200 %.
+// Les tests TOUCHENT les elements : « Preparer l'entree » se tape et mene a la
+// preparation, la liste des eleves ne porte rien de ce que R15 interdit, reflow
+// a 320 et texte a 200 %.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -160,8 +158,8 @@ void main() {
     });
   });
 
-  // EN-3 : la Classe (seance, preparation, progression, ressources) puis les
-  // eleves ; sur bureau, deux colonnes (planche 2, rectification 5).
+  // La Classe (seance, preparation, progression, ressources) puis les eleves ;
+  // sur bureau, deux colonnes (planche 2, rectification 5).
   testWidgets('ordre : identite, seance, preparation, progression, '
       'ressources, eleves', (WidgetTester tester) async {
     await avecLargeur(tester, largeurMobile, () async {
@@ -248,7 +246,7 @@ void main() {
           findsOneWidget,
         );
         // Une seule ligne secondaire « niveau · reprise » ; le dernier point
-        // reste dans la fiche eleve (K-42 style §4).
+        // reste dans la fiche eleve.
         final String reprise = t.enseignant.ficheGroupe.repriseEleve(
           page: e.pageReprise,
         );
@@ -290,7 +288,7 @@ void main() {
       );
       expect(find.byType(AvatarTile), findsNWidgets(4));
       // Jamais de photo, ni d'eleve ni d'enseignante. Le drapeau du pays de
-      // l'enseignante (ENS-DRAPEAU-1) est une image decorative, pas une photo.
+      // l'enseignante est une image decorative, pas une photo.
       expect(
         find.byWidgetPredicate(
           (Widget w) =>
@@ -366,7 +364,7 @@ void main() {
         lessThan(tester.getTopLeft(enseignante.first).dy),
       );
       // Le type de groupe tient la ligne de contexte discrete, apres le cours
-      // et le niveau (revue CL-4.R, m7).
+      // et le niveau.
       expect(
         find.text(
           '${DonneesClasseDemo.cours} · ${DonneesClasseDemo.niveau} · '

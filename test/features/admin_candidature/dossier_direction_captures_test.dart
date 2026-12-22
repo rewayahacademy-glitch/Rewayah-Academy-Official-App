@@ -1,7 +1,7 @@
-// DOSSIER-DIRECTION : captures R3 de la synthese en tete du dossier (PE-C2 ;
-// fr 360 et 1440, ar 360) et du complement deja coche (PE-C10 ; fr 1440, fr
-// 360). Ne tourne que sur demande :
-//   CAPTURE_R3=1 flutter test test/features/admin_candidature/dossier_direction_captures_test.dart
+// Captures R3 de la synthese en tete du dossier (PE-C2 ; fr 360 et 1440, ar
+// 360) et du complement deja coche (PE-C10 ; fr 1440, fr 360). Ne tourne que
+// sur demande : CAPTURE_R3=1 flutter test
+// test/features/admin_candidature/dossier_direction_captures_test.dart
 
 import 'dart:io';
 import 'dart:ui' as ui;

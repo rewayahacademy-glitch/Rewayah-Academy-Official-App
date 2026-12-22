@@ -1,8 +1,7 @@
-// PROFILS-EFFET (directeur, 12/11/2026) : deux effets simples a la place de la
-// goutte entre profils : le contenu change par un fondu court, et le profil
-// selectionne se reconnait a son rond (grandit, anneau d'accent en douceur).
-// La selection est prise des le toucher ; mouvement reduit = instantane ;
-// jamais de boucle.
+// Deux effets simples a la place de la goutte entre profils : le contenu change
+// par un fondu court, et le profil selectionne se reconnait a son rond
+// (grandit, anneau d'accent en douceur). La selection est prise des le toucher
+// ; mouvement reduit = instantane ; jamais de boucle.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

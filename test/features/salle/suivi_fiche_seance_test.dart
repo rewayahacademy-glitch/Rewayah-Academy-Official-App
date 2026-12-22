@@ -1,7 +1,5 @@
-// RELEVE-SUIVI point 4 (08/11/2026) : la fiche d'un eleve dans la salle,
-// remplie par le suivi deja branche (etape, observations du cahier, page de
-// la Classe). En production, seul le niveau etait lu : chaque test ci-dessous
-// est ROUGE sans ce lot.
+// En production, seul le niveau etait lu : chaque test ci-dessous est ROUGE
+// sans ce lot.
 
 import 'dart:io';
 

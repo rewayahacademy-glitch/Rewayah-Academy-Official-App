@@ -7,7 +7,7 @@ import 'lieu_priere.dart';
 import 'pause_prevue.dart';
 import 'position_appareil.dart';
 
-/// La priere, lue sur le serveur (PRIERE-1).
+/// La priere, lue sur le serveur.
 ///
 /// **Un seul calcul, celui du serveur.** Les heures de priere se calculent en
 /// SQL (`private.priere_calculer`) ; l'application ne calcule plus rien. Les
@@ -40,9 +40,9 @@ abstract interface class ServicePriere {
   /// La direction retire le lieu d'un enseignant.
   Future<void> retirerLieu(String enseignantId);
 
-  /// La direction corrige une exception (PRIERE-2) : la methode propre a
-  /// l'enseignant (`null` : automatique), l'ecole d'Asr (`null` : celle de
-  /// l'academie) et le vendredi. Ne change ni la position ni la source du lieu.
+  /// La direction corrige une exception : la methode propre a l'enseignant
+  /// (`null` : automatique), l'ecole d'Asr (`null` : celle de l'academie) et le
+  /// vendredi. Ne change ni la position ni la source du lieu.
   Future<void> corriger({
     required String enseignantId,
     required bool assisteVendredi,
@@ -59,9 +59,9 @@ abstract interface class ServicePriere {
   /// appliquee et son origine), sans aucune coordonnee.
   Future<List<VueEnseignantPriere>> vueEnseignants();
 
-  /// L'enseignant partage sa position (PRIERE-2). Le serveur l'arrondit au
-  /// centieme de degre ; un lieu pose par la direction n'est jamais remplace
-  /// (refus). Pour lui seul : aucune cible n'est designee.
+  /// L'enseignant partage sa position. Le serveur l'arrondit au centieme de
+  /// degre ; un lieu pose par la direction n'est jamais remplace (refus). Pour
+  /// lui seul : aucune cible n'est designee.
   Future<void> partagerPosition(PositionAppareil position);
 
   /// La direction : ce que les creneaux d'une classe croisent sur 12 mois.

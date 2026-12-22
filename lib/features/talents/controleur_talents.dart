@@ -1,7 +1,7 @@
-// Le parcours « Vos autres talents » (`CAND-07`) : ce que la personne a choisi
-// jusqu'ici et ou elle en est. Un controleur sans logique de passage : il garde
-// des choix, dit ce qui manque pour continuer, et compose ce qu'on envoie. Il ne
-// valide rien a la place du serveur (le catalogue, la regle d'une competence
+// Le parcours « Vos autres talents » : ce que la personne a choisi jusqu'ici et
+// ou elle en est. Un controleur sans logique de passage : il garde des choix,
+// dit ce qui manque pour continuer, et compose ce qu'on envoie. Il ne valide
+// rien a la place du serveur (le catalogue, la regle d'une competence
 // desactivee et la borne du texte restent ceux du serveur) et ne decide d'aucun
 // droit.
 //

@@ -1,9 +1,7 @@
-// QUALITE-VIDEO-ENTRETIEN et RA-STAFF (directeur, 14/11/2026) : la salle d'un
-// entretien rendue avec de vraies polices, cote direction et cote candidat, a
-// 1440 et 390, a cote d'un cours. Les cadres video sont des aplats : la
-// capture montre leur place et leur taille (a comparer a un cours), pas une
-// image reelle. La taille de chaque cadre est ecrite dans
-// `tailles-cadres.txt` du dossier de sortie. Sautee sans CAPTURE_DIR.
+// Les cadres video sont des aplats : la capture montre leur place et leur
+// taille (a comparer a un cours), pas une image reelle. La taille de chaque
+// cadre est ecrite dans `tailles-cadres.txt` du dossier de sortie. Sautee sans
+// CAPTURE_DIR.
 import 'dart:async';
 import 'dart:io';
 
@@ -193,8 +191,8 @@ void main() {
     }
   });
 
-  // RA-STAFF (directeur, 14/11/2026) : camera eteinte, la direction est
-  // montree par l'icone de l'academie et « #Ra_staff », jamais son prenom.
+  // RA-STAFF : camera eteinte, la direction est montree par l'icone de
+  // l'academie et « #Ra_staff », jamais son prenom.
   group('RA-STAFF', skip: sautSansCapture, () {
     List<ParticipantSalle> entretien(String role) => <ParticipantSalle>[
       _q('moi', 'Moi', role, true),

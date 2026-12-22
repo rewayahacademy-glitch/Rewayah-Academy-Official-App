@@ -1,9 +1,8 @@
-// C1-FENETRE (directeur, 03/12/2026) : l'avant-salle, de T-20 a T-5, sans
-// aucune connexion a LiveKit.
+// L'avant-salle, de T-20 a T-5, sans aucune connexion a LiveKit.
 //
 // Ce que ces tests prouvent :
 // - avant l'ouverture, aucun bouton pour entrer ; a l'heure, « Rejoindre la
-//   salle » apparait SANS recharger et sans aucune requete (un minuteur local) ;
+// salle » apparait SANS recharger et sans aucune requete (un minuteur local) ;
 // - l'essai de la camera et du micro : ouvert, refuse, sans micro, arrete ;
 // - qui entre muet (tuteur, controle) n'a pas d'essai ;
 // - les conseils de Praxis tournent ;
@@ -278,8 +277,8 @@ void main() {
       find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
       findsNothing,
     );
-    // L'essai est ouvert pendant l'attente.
-    // SALLE-1C : l'essai s'ouvre a l'arrivee, sans geste.
+    // L'essai est ouvert pendant l'attente. L'essai s'ouvre a l'arrivee, sans
+    // geste.
     await tester.pump();
     await tester.pump();
     expect(essai.ouvertes, hasLength(1));
@@ -292,9 +291,9 @@ void main() {
     await _toucher(tester, 'avant-salle-rejoindre');
     await tester.pump();
     await tester.pump();
-    // SALLE-1C : l'image et le micro restent devant la personne pendant
-    // l'entree (le moteur n'ouvre ni l'un ni l'autre en rejoignant) ; ils sont
-    // rendus quand l'ecran s'en va.
+    // L'image et le micro restent devant la personne pendant l'entree (le
+    // moteur n'ouvre ni l'un ni l'autre en rejoignant) ; ils sont rendus quand
+    // l'ecran s'en va.
     expect(entrees, 1);
     // H11-TER (regle 9) : « Rejoindre » est une entree (presence) : il attend
     // avec l'anneau commun, et un second appui ne rentre pas une seconde fois.
@@ -418,7 +417,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    // CAM-05 : une seule camera enumeree, le changement est propose.
+    // Une seule camera enumeree, le changement est propose.
     expect(find.text(t.avantSalle.changerCamera), findsOneWidget);
     await tester.ensureVisible(find.text(t.avantSalle.changerCamera));
     await tester.tap(find.text(t.avantSalle.changerCamera));
@@ -428,7 +427,7 @@ void main() {
     await tester.pump();
     expect(essai.ouvertes.last.cameraId, cameraArriereId);
     await _toucher(tester, 'avant-salle-rejoindre');
-    // CAM-04 : le cote choisi part avec l'entree.
+    // Le cote choisi part avec l'entree.
     expect(entree?.arriere, isTrue);
     // La plateforme simulee doit etre rendue avant la fin du corps du test :
     // flutter_test verifie les variables de debogage avant les addTearDown.
@@ -449,9 +448,9 @@ void main() {
     expect(find.text(t.avantSalle.microParlez), findsOneWidget);
   });
 
-  // Revue adverse finale (04/12/2026, point 4) : la camera refusee par le
-  // navigateur, micro accorde, se nomme (reparable dans les reglages du
-  // site), avec « Reessayer » ; ce n'est pas « Aucune camera ne s'ouvre ».
+  // Revue adverse finale : la camera refusee par le navigateur, micro accorde,
+  // se nomme (reparable dans les reglages du site), avec « Reessayer » ; ce
+  // n'est pas « Aucune camera ne s'ouvre ».
   for (final bool tutoiement in <bool>[false, true]) {
     testWidgets('camera refusee, micro accorde : le refus se nomme, '
         '« Reessayer » rouvre l essai (tutoiement : $tutoiement)', (
@@ -627,8 +626,8 @@ void main() {
       find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
       findsNothing,
     );
-    // SALLE-1C : l'essai s'ouvre seul, il n'y a plus de bouton « Essayer »
-    // tant qu'on ne l'a pas arrete ; hors ligne, aucun bouton plein.
+    // L'essai s'ouvre seul, il n'y a plus de bouton « Essayer » tant qu'on ne
+    // l'a pas arrete ; hors ligne, aucun bouton plein.
     expect(
       find.byKey(const ValueKey<String>('avant-salle-essayer')),
       findsNothing,
@@ -661,8 +660,6 @@ void main() {
     );
   });
 
-  // Revue du pilote (04/12/2026, point 3) : au retour de veille, l'ecart avec
-  // le serveur est remesure ; l'avant-salle se rearme avec le nouvel ecart.
   testWidgets('retour de veille : l ancre est relue, le nouvel ecart ouvre', (
     WidgetTester tester,
   ) async {

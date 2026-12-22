@@ -1,7 +1,3 @@
-// CT-12 : recette de la vague Controleur, scenarios du document 08 §16 qui
-// n'avaient pas encore de preuve : 25 (texte 200 %), 26 (clavier), 27
-// (lecteur d'ecran, par les etiquettes), 28 (RTL structurel).
-//
 // Tout part de la VRAIE route de demonstration. Les captures ne tournent
 // qu'avec CAPTURE_DIR.
 
@@ -72,9 +68,9 @@ Future<void> _monter(
 }
 
 /// Le defilement vertical de la page. A 200 % sous la police de test, les
-/// onglets de la barre basse ne tiennent plus ensemble meme au plancher de
-/// 0,85 : la barre defile alors horizontalement (COUPE-MOTS-1), et il y a
-/// plus d'un `Scrollable` a l'ecran.
+/// onglets de la barre basse ne tiennent plus ensemble meme au plancher de 0,85
+/// : la barre defile alors horizontalement, et il y a plus d'un `Scrollable` a
+/// l'ecran.
 final Finder _defilementPage = find
     .byWidgetPredicate(
       (Widget w) => w is Scrollable && w.axisDirection == AxisDirection.down,

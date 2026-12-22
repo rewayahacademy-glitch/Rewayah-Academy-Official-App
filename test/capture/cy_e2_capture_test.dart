@@ -1,11 +1,9 @@
 // CY-E2 : captures de la page d'une demande de creneau (ce que la direction
-// ouvre depuis la notification et depuis la liste), a 390, 1280 et 1440,
-// clair en francais et sombre en arabe : la demande d'une famille dont le
-// creneau peut ouvrir une classe, la demande d'avant la vitrine, et la
-// feuille « Proposer un autre creneau » avec 19:30 dans le champ de l'heure.
-// Rangees dans `docs/current/captures/E2E/CY-E2/<date>/`. Sautees sans
-// CAPTURE_DIR.
-// Noms fictifs.
+// ouvre depuis la notification et depuis la liste), a 390, 1280 et 1440, clair
+// en francais et sombre en arabe : la demande d'une famille dont le creneau
+// peut ouvrir une classe, la demande d'avant la vitrine, et la feuille «
+// Proposer un autre creneau » avec 19:30 dans le champ de l'heure. Sautees sans
+// CAPTURE_DIR. Noms fictifs.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

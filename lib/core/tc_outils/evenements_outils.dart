@@ -9,12 +9,11 @@ import 'intention_pedagogique.dart';
 ///
 /// **Agent D ne transporte rien.** Il produit ces evenements et les confie au
 /// port d'Agent F ([DiffusionOutils]) : aucun appel a LiveKit, aucune `Room`,
-/// aucun canal de donnees ouvert ici. L'interdiction est nominative dans
-/// `TEACHING_CORE_FILE_OWNERSHIP.md`.
+/// aucun canal de donnees ouvert ici.
 ///
 /// Chaque evenement porte **lui-meme** le canal qui lui convient : c'est la
-/// regle « paquets legers pendant le geste, version compacte et stable a la
-/// fin » (spec section 8.3), et elle ne doit pas dependre de l'appelant.
+/// regle « paquets legers pendant le geste, version compacte et stable a la fin
+/// » (spec section 8.3), et elle ne doit pas dependre de l'appelant.
 @immutable
 sealed class EvenementOutil {
   const EvenementOutil();
@@ -107,8 +106,6 @@ class EvenementTraitTermine extends EvenementOutil {
       'points': _pointsJson(trait.points),
       'outil': trait.outil.valeurSql,
       'intention': trait.intention?.valeurSql,
-      // Plan de la salle du 26/10/2026 : la couleur franche, a cote de
-      // l'intention ; un client plus ancien l'ignore et peint l'intention.
       'couleur': trait.couleur?.valeurSql,
       'pression': trait.pression,
       'inclinaison': trait.inclinaison,

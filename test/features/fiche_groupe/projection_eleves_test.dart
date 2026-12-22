@@ -1,5 +1,5 @@
-// PROJECTION-ELEVES (08/11/2026) : la page de reprise et le travail en cours
-// de chaque eleve, pour son enseignant (`groupe_roster_enseignant`).
+// La page de reprise et le travail en cours de chaque eleve, pour son
+// enseignant (`groupe_roster_enseignant`).
 //
 // Rouge sans le lot : sur `main` bd5c4e2f, `projectionElevesProvider` rend
 // toujours une table vide hors demonstration.

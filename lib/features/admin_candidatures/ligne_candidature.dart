@@ -1,19 +1,18 @@
-// Une candidature dans la file (`ADM-20`) : une ligne du tableau dense au
-// bureau, une carte ailleurs. Les deux lisent les memes champs de la meme
-// ligne ; aucun n'en recalcule un.
+// Une candidature dans la file : une ligne du tableau dense au bureau, une
+// carte ailleurs. Les deux lisent les memes champs de la meme ligne ; aucun
+// n'en recalcule un.
 //
-// **Jamais dans une ligne** : courriel, telephone, piece, motif interne,
-// compte rendu, constat, reponse libre (`CONS` 8.3). `LigneCandidature` n'a pas
-// de champ pour les recevoir ; du contact, seules deux marques s'affichent
-// (« Courriel a obtenir », « Indicatif a confirmer »). Le genre, lui, s'y lit
-// en mots depuis le 14/11/2026 (SALLE2-GENRE, demande expresse du directeur).
+// **Jamais dans une ligne** : courriel, telephone, piece, motif interne, compte
+// rendu, constat, reponse libre (`CONS` 8.3). `LigneCandidature` n'a pas de
+// champ pour les recevoir ; du contact, seules deux marques s'affichent («
+// Courriel a obtenir », « Indicatif a confirmer »).
 //
 // **Une cible par ligne aujourd'hui** : hors selection, la ligne entiere ouvre
-// la candidature quand une destination existe (`ADM-21`), sinon elle ne se
-// touche pas ; en selection, elle coche sa case. La case est un indicateur
-// d'etat de la ligne (clavier et lecteur d'ecran passent par la ligne), jamais
-// une seconde cible imbriquee. Le lien d'entretien de la ligne viendra avec le
-// lot des entretiens (L4), qui rend la date et la personne qui mene.
+// la candidature quand une destination existe, sinon elle ne se touche pas ; en
+// selection, elle coche sa case. La case est un indicateur d'etat de la ligne
+// (clavier et lecteur d'ecran passent par la ligne), jamais une seconde cible
+// imbriquee. Le lien d'entretien de la ligne viendra avec le lot des entretiens
+// (L4), qui rend la date et la personne qui mene.
 library;
 
 import 'package:flutter/material.dart';
@@ -54,13 +53,13 @@ class GestesLigne {
   /// Retient ou relache la ligne.
   final void Function(LigneCandidature ligne) basculer;
 
-  /// Ouvre la candidature (`ADM-21`), ou `null` tant qu'il n'y a pas de
-  /// destination : la ligne n'est alors pas pressable hors selection.
+  /// Ouvre la candidature, ou `null` tant qu'il n'y a pas de destination : la
+  /// ligne n'est alors pas pressable hors selection.
   final void Function(LigneCandidature ligne)? ouvrir;
 
-  /// Le menu « ... » de la ligne (REPRISE-CAND-4), ou `null` : aucune action
-  /// n'est offerte. Il n'est pas rendu en mode selection (le toucher coche),
-  /// ni quand il n'a aucune entree.
+  /// Le menu « ... » de la ligne, ou `null` : aucune action n'est offerte. Il
+  /// n'est pas rendu en mode selection (le toucher coche), ni quand il n'a
+  /// aucune entree.
   final Widget Function(BuildContext context, LigneCandidature ligne)? menu;
 
   /// Le menu a rendre pour la ligne, ou `null`.

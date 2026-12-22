@@ -5,8 +5,6 @@ import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_partage_pedagogique.dart';
 import '../../core/i18n/strings.g.dart';
 
-/// Ce qu'une ecriture de partage a rendu, traduit une fois pour toutes les
-/// feuilles de PED-APRES-1 (ADM-PED-APR-02 et 03).
 enum ResultatPartage {
   /// Le serveur a confirme.
   ok,

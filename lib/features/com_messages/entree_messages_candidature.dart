@@ -1,13 +1,13 @@
-// L'entree des messages dans le portail du candidat (MESSAGES-CANDIDAT,
-// CAND-Q06) : « Ecrire a l'Administration » et le badge des messages non lus
-// de SA candidature, par l'entree des Messages metier existante
-// (`EntreeMessagesContexte`, aucun second circuit).
+// L'entree des messages dans le portail du candidat : « Ecrire a
+// l'Administration » et le badge des messages non lus de SA candidature, par
+// l'entree des Messages metier existante (`EntreeMessagesContexte`, aucun
+// second circuit).
 //
 // Elle lit l'identifiant de la candidature (`maCandidatureIdProvider`), puis
 // laisse l'entree dire le reste : conversations, non lus, ouverture, et ses
 // etats (chargement, erreur, hors ligne, capacite indisponible). Tant que
-// l'identifiant n'est pas lu, ou si le serveur ne l'ouvre pas, rien n'est
-// rendu : une page sans messagerie reste celle d'avant.
+// l'identifiant n'est pas lu, ou si le serveur ne l'ouvre pas, rien n'est rendu
+// : une page sans messagerie reste celle d'avant.
 library;
 
 import 'package:flutter/material.dart';

@@ -1,15 +1,13 @@
 import 'dart:math' as math;
 
 // Le rond d'une photo qui se choisit : le cercle Compte de la barre flottante,
-// puis les profils de l'Accueil (decisions du directeur du 10/11/2026,
-// relayees par le garde-cap : « la barre est un laboratoire, ce qu'on y
-// construit sera reutilise ailleurs »).
+// puis les profils de l'Accueil.
 //
-// Au repos, un rond clair et la photo au centre ; choisi, le rond grandit,
-// la photo aussi, et le bord prend la couleur d'accent. Le passage de l'un a
-// l'autre suit le ressort de l'application (`AppMouvement.ressort`, sans
-// rebond visible) ; sous « reduire les animations », il est immediat. La
-// place reservee est celle du rond choisi : rien ne bouge autour.
+// Au repos, un rond clair et la photo au centre ; choisi, le rond grandit, la
+// photo aussi, et le bord prend la couleur d'accent. Le passage de l'un a
+// l'autre suit le ressort de l'application (`AppMouvement.ressort`, sans rebond
+// visible) ; sous « reduire les animations », il est immediat. La place
+// reservee est celle du rond choisi : rien ne bouge autour.
 
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
@@ -31,9 +29,8 @@ class MesuresCercle {
   }) : assert(photoRepos < rondRepos && photoChoisi < rondChoisi),
        assert(rondRepos <= rondChoisi);
 
-  /// Le cercle Compte de la barre (decision du directeur du 10/11/2026) :
-  /// non choisi, un rond de 58 et une photo de 48 (bord de 5) ; choisi, un
-  /// rond de 64 et une photo de 52, bord d'accent.
+  /// Le cercle Compte de la barre : non choisi, un rond de 58 et une photo de
+  /// 48 (bord de 5) ; choisi, un rond de 64 et une photo de 52, bord d'accent.
   static const MesuresCercle compte = MesuresCercle(
     rondRepos: 58,
     photoRepos: 48,
@@ -82,21 +79,21 @@ class CercleSelectionnable extends StatefulWidget {
     super.key,
   });
 
-  /// COHERENCE-VISUELLE (directeur, 11/12/2026) : la pastille posee sur le
-  /// bord de la photo, au PREMIER PLAN, par-dessus le liseré : la bordure du
-  /// cercle ne la coupe plus en deux. `null` : aucune pastille.
+  /// La pastille posee sur le bord de la photo, au PREMIER PLAN, par-dessus le
+  /// liseré : la bordure du cercle ne la coupe plus en deux. `null` : aucune
+  /// pastille.
   final Widget? pastille;
 
-  /// LIQUIDE-MATIERE : le fondu de la couleur de selection sur la
-  /// destination (0 pendant le detachement, puis 1). Choisi, l'accent
-  /// l'attend ; quitte, il disparait des que le fondu retombe a 0. La
-  /// taille suit le ressort des le toucher. Nul : l'accent suit la taille.
+  /// Le fondu de la couleur de selection sur la destination (0 pendant le
+  /// detachement, puis 1). Choisi, l'accent l'attend ; quitte, il disparait des
+  /// que le fondu retombe a 0. La taille suit le ressort des le toucher. Nul :
+  /// l'accent suit la taille.
   final Animation<double>? fonduAccent;
 
-  /// LIQUIDE-MATIERE (directeur, 11/11/2026) : le fond du rond au repos,
-  /// celui de la pilule dont il est un morceau (la barre flottante), sans
-  /// contour ; la photo garde son fin liseré clair, qui est son bord a elle.
-  /// Nul : le fond du rond est lui-meme le liseré (les profils de l'Accueil).
+  /// Le fond du rond au repos, celui de la pilule dont il est un morceau (la
+  /// barre flottante), sans contour ; la photo garde son fin liseré clair, qui
+  /// est son bord a elle. Nul : le fond du rond est lui-meme le liseré (les
+  /// profils de l'Accueil).
   final Color? matiere;
 
   /// Vrai quand le rond est choisi (la destination ou le profil ouvert).

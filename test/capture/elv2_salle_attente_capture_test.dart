@@ -1,10 +1,7 @@
-// ELV-2-BIS (pilote, 18/12/2026), captures : la salle de l'eleve seul
-// (remplacant recherche, remplacant qui arrive a l'enfant, seance reportee a
-// une date fixee, seance annulee et son motif) et le bloc seance de la
-// famille (seance annulee, motif long resume puis « Lire la suite »), 390,
-// 1280 et 1440, francais et arabe. Sautees sans CAPTURE_DIR
-// (test/capture/LISEZ-MOI.md) ; dossier du lot :
-// docs/current/captures/E2E/elv2-salle-attente.
+// Captures : la salle de l'eleve seul (remplacant recherche, remplacant qui
+// arrive a l'enfant, seance reportee a une date fixee, seance annulee et son
+// motif) et le bloc seance de la famille (seance annulee, motif long resume
+// puis « Lire la suite »), 390, 1280 et 1440, francais et arabe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

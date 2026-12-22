@@ -6,24 +6,24 @@ import 'package:crypto/crypto.dart';
 
 /// Le code personnel de l'eleve, et ce qu'on en garde.
 ///
-/// **Le code ne quitte jamais l'appareil** (ADR-005). Il n'existe aucune colonne
-/// en base pour le recevoir, aucune fonction pour l'envoyer, et
+/// **Le code ne quitte jamais l'appareil**. Il n'existe aucune colonne en base
+/// pour le recevoir, aucune fonction pour l'envoyer, et
 /// `test/appairage/code_local_test.dart` relit la source des ecrans pour le
 /// verifier.
 ///
-/// Ce qui est conserve dans le coffre du systeme est une empreinte salee, pas le
-/// code. Il faut nommer precisement ce que cela protege, sinon la mesure passe
-/// pour plus forte qu'elle n'est :
+/// Ce qui est conserve dans le coffre du systeme est une empreinte salee, pas
+/// le code. Il faut nommer precisement ce que cela protege, sinon la mesure
+/// passe pour plus forte qu'elle n'est :
 ///
 /// - **Ce que cela protege** : qu'un frere ou une soeur ouvre le profil d'un
-///   autre enfant sur la tablette du salon. C'est le risque reel du produit.
-/// - **Ce que cela ne protege pas** : quelqu'un qui obtient le contenu du coffre
-///   du systeme essaiera les dix mille combinaisons en un instant, quelle que
-///   soit la fonction d'empreinte. Un code a quatre chiffres n'a pas d'entropie
-///   a defendre.
+/// autre enfant sur la tablette du salon. C'est le risque reel du produit.
+/// - **Ce que cela ne protege pas** : quelqu'un qui obtient le contenu du
+/// coffre du systeme essaiera les dix mille combinaisons en un instant, quelle
+/// que soit la fonction d'empreinte. Un code a quatre chiffres n'a pas
+/// d'entropie a defendre.
 ///
-/// La vraie barriere n'est donc pas ici : c'est le jeton d'appareil, emis par le
-/// serveur, revocable par le tuteur, et la RLS derriere lui.
+/// La vraie barriere n'est donc pas ici : c'est le jeton d'appareil, emis par
+/// le serveur, revocable par le tuteur, et la RLS derriere lui.
 abstract final class CodeLocal {
   /// Longueur du code de l'eleve.
   static const int longueur = 4;

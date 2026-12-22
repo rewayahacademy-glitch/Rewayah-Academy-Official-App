@@ -20,35 +20,33 @@ import '../widgets/etat_systeme.dart';
 
 /// Un ecran dont le code arrive a la demande (`import ... deferred as`).
 ///
-/// Lot ouverture rapide (29/10/2026) : la salle, le Coran, les ecrans de la
-/// direction, de la comptabilite, des candidatures, de la recherche et des
-/// communications ne sont plus dans `main.dart.js` ; leur morceau se
-/// telecharge a la premiere visite, puis reste en memoire. Pendant ce temps,
-/// la coquille de l'ecran (navigation) reste a sa place et la zone du contenu
-/// reste vide ; passe [AppDelais.chargementProlonge], la phrase « La
-/// connexion prend plus de temps que prevu ».
+/// Lot ouverture rapide : la salle, le Coran, les ecrans de la direction, de la
+/// comptabilite, des candidatures, de la recherche et des communications ne
+/// sont plus dans `main.dart.js` ; leur morceau se telecharge a la premiere
+/// visite, puis reste en memoire. Pendant ce temps, la coquille de l'ecran
+/// (navigation) reste a sa place et la zone du contenu reste vide ; passe
+/// [AppDelais.chargementProlonge], la phrase « La connexion prend plus de temps
+/// que prevu ».
 ///
-/// Lot RECHARGE-1 (03/11/2026) : un echec se classe ([classerEchecMorceau]),
-/// il ne se dit plus « hors ligne » quand le reseau marche. Prouve sur le
-/// banc (docs/current/captures/E2E/recharge-1/avant/) : apres un deploiement,
-/// la page ouverte demande ses anciens morceaux et recoit ceux de la nouvelle
-/// version (ou `index.html`, par la reecriture de Vercel) ; dart2js les
-/// refuse (« ... not loaded ») et chaque « Reessayer » rejouait le meme
-/// refus, jusqu'a la deconnexion. Seul un rechargement de la page le resout.
+/// Un echec se classe ([classerEchecMorceau]), il ne se dit plus « hors ligne »
+/// quand le reseau marche. Prouve sur le banc : apres un deploiement, la page
+/// ouverte demande ses anciens morceaux et recoit ceux de la nouvelle version
+/// (ou `index.html`, par la reecriture de Vercel) ; dart2js les refuse (« ...
+/// not loaded ») et chaque « Reessayer » rejouait le meme refus, jusqu'a la
+/// deconnexion. Seul un rechargement de la page le resout.
 ///
-/// [cle] nomme l'import differe (un par prefixe : dart2js verifie le
-/// chargement prefixe par prefixe) ; une fois charge, l'ecran se construit
-/// des la premiere image, sans repasser par l'etat vide.
+/// [cle] nomme l'import differe (un par prefixe : dart2js verifie le chargement
+/// prefixe par prefixe) ; une fois charge, l'ecran se construit des la premiere
+/// image, sans repasser par l'etat vide.
 ///
-/// MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : apres l'ouverture,
-/// [PrechargementMorceaux] charge en silence tous les morceaux : la version
-/// ouverte se suffit jusqu'a son prochain rechargement, un deploiement ne
-/// l'empeche plus d'ouvrir un ecran. Si un ecran ouvert avant la fin du
-/// prechargement appartient encore a la version retiree
+/// Apres l'ouverture, [PrechargementMorceaux] charge en silence tous les
+/// morceaux : la version ouverte se suffit jusqu'a son prochain rechargement,
+/// un deploiement ne l'empeche plus d'ouvrir un ecran. Si un ecran ouvert avant
+/// la fin du prechargement appartient encore a la version retiree
 /// ([EchecMorceau.versionChangee]), la page se met a jour seule, a la meme
-/// adresse (l'ecran de mise a jour avec Praxis) ; plus de grand bouton.
-/// Pendant une seance, rien ne se recharge : une ligne en haut le dit, et la
-/// mise a jour se fait a la fin de la seance.
+/// adresse (l'ecran de mise a jour avec Praxis) ; plus de grand bouton. Pendant
+/// une seance, rien ne se recharge : une ligne en haut le dit, et la mise a
+/// jour se fait a la fin de la seance.
 ///
 /// Un import differe : son nom (la [PageDifferee.cle]) et son chargement.
 typedef MorceauDiffere = (String cle, Future<void> Function() charger);
@@ -245,11 +243,11 @@ class _PageDiffereeState extends ConsumerState<PageDifferee> {
         horsLigne: horsLigne,
         echecsEnLigne: _echecsEnLigne,
       );
-      // CHARGEMENT (directeur, 03/11/2026) : « Une nouvelle version est
-      // prete » ne se dit que si une nouvelle version est reellement servie.
-      // La signature « not loaded » ne fait que la soupconner : la version
-      // servie est relue ; si elle n'a pas change (ou ne se lit pas),
-      // l'echec se dit comme un echec ordinaire, avec « Recharger ».
+      // CHARGEMENT : « Une nouvelle version est prete » ne se dit que si une
+      // nouvelle version est reellement servie. La signature « not loaded » ne
+      // fait que la soupconner : la version servie est relue ; si elle n'a pas
+      // change (ou ne se lit pas), l'echec se dit comme un echec ordinaire,
+      // avec « Recharger ».
       if (echec == EchecMorceau.versionChangee &&
           !await versionReellementChangee(ref)) {
         echec = EchecMorceau.repete;
@@ -358,18 +356,17 @@ class _PageDiffereeState extends ConsumerState<PageDifferee> {
 /// premiere image, les premieres lectures et le premier ecran passent avant.
 const Duration attentePrechargement = Duration(seconds: 8);
 
-/// MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : charge en silence, un
-/// par un et seulement quand l'application est au repos, chaque morceau
-/// differe de l'application ([morceaux]), une fois, peu apres l'ouverture.
-/// La version ouverte se suffit alors jusqu'a son prochain rechargement : un
-/// deploiement ne l'empeche plus d'ouvrir un ecran qu'elle n'avait pas encore
-/// ouvert ([EchecMorceau.versionChangee]).
+/// Charge en silence, un par un et seulement quand l'application est au repos,
+/// chaque morceau differe de l'application ([morceaux]), une fois, peu apres
+/// l'ouverture. La version ouverte se suffit alors jusqu'a son prochain
+/// rechargement : un deploiement ne l'empeche plus d'ouvrir un ecran qu'elle
+/// n'avait pas encore ouvert ([EchecMorceau.versionChangee]).
 ///
 /// Jamais pendant la premiere image ([attentePrechargement]), jamais pendant
 /// une seance ([enSeance], relu a chaque changement de [ecoute]) : le
 /// prechargement s'arrete et reprend a la fin de la seance. Hors ligne, il
-/// attend le reseau. Un echec ne se dit pas : l'ecran se chargera a sa
-/// premiere visite, comme avant. Ne dessine rien.
+/// attend le reseau. Un echec ne se dit pas : l'ecran se chargera a sa premiere
+/// visite, comme avant. Ne dessine rien.
 class PrechargementMorceaux extends ConsumerStatefulWidget {
   /// Pose [child].
   const PrechargementMorceaux({

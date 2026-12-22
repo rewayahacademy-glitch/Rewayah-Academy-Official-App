@@ -6,8 +6,8 @@ import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import '../../support/garde_interface.dart';
 import '../../support/hote_theme.dart';
 
-/// AVATAR-1 : une ligne de liste dont la tete est un avatar (cahier, fiche de
-/// classe, membres du foyer, camarades) garde le nom centre sur le cercle.
+/// Une ligne de liste dont la tete est un avatar (cahier, fiche de classe,
+/// membres du foyer, camarades) garde le nom centre sur le cercle.
 void main() {
   const String nom = 'Abderrahmane';
   const String legende = 'Coran, reprise page 12';

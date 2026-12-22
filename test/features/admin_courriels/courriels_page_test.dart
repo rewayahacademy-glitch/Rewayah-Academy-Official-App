@@ -1,12 +1,12 @@
-// COURRIELS-1 : l'ecran « E-mails » de la direction.
+// L'ecran « E-mails » de la direction.
 //
 // Ce que le test prouve : les cinq etats de chaque section et le port absent ;
-// la validation avant tout envoi ; une mise en file dit « Envoi dans la
-// minute », jamais « envoye » ; un double appui ne met qu'un e-mail en file ;
-// un nouvel essai apres une reponse perdue rejoue la meme cle, une correction
-// en tire une autre ; chaque refus du serveur a sa phrase ; la file se filtre,
-// se relance seulement pour un e-mail non envoye ou annule ; les adresses
-// d'envoi se lisent ; 320 px, texte x2, francais et arabe, LTR et RTL.
+// la validation avant tout envoi ; une mise en file dit « Envoi dans la minute
+// », jamais « envoye » ; un double appui ne met qu'un e-mail en file ; un
+// nouvel essai apres une reponse perdue rejoue la meme cle, une correction en
+// tire une autre ; chaque refus du serveur a sa phrase ; la file se filtre, se
+// relance seulement pour un e-mail non envoye ou annule ; les adresses d'envoi
+// se lisent ; 320 px, texte x2, francais et arabe, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -155,7 +155,7 @@ void main() {
         );
         // Une categorie facultative dit qu'elle porte un lien de desinscription.
         expect(find.text(a.ecrire.desinscription), findsOneWidget);
-        // COURRIELS-2 : la direction ecrit une fois, le serveur traduit.
+        // La direction ecrit une fois, le serveur traduit.
         expect(find.text(a.ecrire.traduction), findsOneWidget);
         // Choix fermes : aucune carte « Autre ».
         expect(find.text(t.choix.autre), findsNothing);
@@ -698,9 +698,9 @@ void main() {
     }
   });
 
-  // ANTI-CRASH (garde-cap, 12/11/2026) : quitter la page pendant la relance ne
-  // leve rien (`ref` d'une page demontee levait une StateError, meme en
-  // release), et la file est quand meme relue a la reponse.
+  // Quitter la page pendant la relance ne leve rien (`ref` d'une page demontee
+  // levait une StateError, meme en release), et la file est quand meme relue a
+  // la reponse.
   testWidgets('quitter la page pendant la relance : aucune erreur, la file '
       'est relue', (WidgetTester tester) async {
     final _RelanceEnAttente p = _RelanceEnAttente(

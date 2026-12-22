@@ -13,7 +13,7 @@ enum VarianteObservation {
   /// Un responsable legal, pour son enfant (defaut).
   responsableLegal,
 
-  /// Un eleve adulte, son propre tuteur (ADR-009).
+  /// Un eleve adulte, son propre tuteur.
   eleveAdulte;
 
   /// La variante lue dans le parametre `?pour=` d'une route : `moi` designe
@@ -78,8 +78,7 @@ class CaseAccordObservation extends StatelessWidget {
     this.erreur,
   });
 
-  /// Le noeud de focus de la case : il y revient quand l'accord manque
-  /// (BOUTONS-GRISES-1).
+  /// Le noeud de focus de la case : il y revient quand l'accord manque.
   final FocusNode? focusNode;
 
   /// La phrase d'une case qui manque ([CaseAccordTexte.erreur]).
@@ -121,14 +120,13 @@ class CaseAccordTexte extends StatelessWidget {
     this.erreur,
   });
 
-  /// Le noeud de focus de la case : il y revient quand l'accord manque
-  /// (BOUTONS-GRISES-1).
+  /// Le noeud de focus de la case : il y revient quand l'accord manque.
   final FocusNode? focusNode;
 
-  /// Mode de la page des accords (UX-047, pilote 02/11/2026) : non nul quand
-  /// « Suivant » a ete touche alors que cette case manque. La carte, sa case
-  /// et son texte passent a l'encre d'alerte et la phrase s'affiche sous la
-  /// carte ; elle disparait des que la case est cochee.
+  /// Mode de la page des accords : non nul quand « Suivant » a ete touche alors
+  /// que cette case manque. La carte, sa case et son texte passent a l'encre
+  /// d'alerte et la phrase s'affiche sous la carte ; elle disparait des que la
+  /// case est cochee.
   final String? erreur;
 
   /// Le texte de l'accord, mot pour mot.
@@ -177,31 +175,30 @@ class CaseAccordTexte extends StatelessWidget {
   Widget _carte(BuildContext context, {required bool alerte}) {
     final AppPalette palette = AppPalette.of(context);
     final ValueChanged<bool>? geste = onChanged;
-    // E1 (demande du directeur du 17/10) : la carte entiere est la cible. Un
-    // appui n'importe ou sur la carte, marge comprise, coche ou decoche :
-    // `AppCard(onPress:)` pose un [Pressable] sur toute la surface (geste
-    // opaque, curseur main sur le Web, Entree et Espace au clavier). Cochee,
-    // la carte prend le registre de la selection (fond doux, contour
-    // d'accent) : l'etat se voit sur toute la carte, pas sur la seule case.
+    // La carte entiere est la cible. Un appui n'importe ou sur la carte, marge
+    // comprise, coche ou decoche : `AppCard(onPress:)` pose un [Pressable] sur
+    // toute la surface (geste opaque, curseur main sur le Web, Entree et Espace
+    // au clavier). Cochee, la carte prend le registre de la selection (fond
+    // doux, contour d'accent) : l'etat se voit sur toute la carte, pas sur la
+    // seule case.
     //
     // La case dessinee est une `Checkbox` Material, sans geste, sans focus et
-    // sans semantique propres : la carte porte les trois, une seule cible et
-    // un seul arret de tabulation.
-    // Sans geste (envoi en cours, accord deja fige), la carte ne se presse
-    // pas : meme regle qu'avant E1, quand `onChanged` nul figeait la case.
-    // Case d'accord inactive voulue (DECISION-ENTREE-2026-10-17, accords et
-    // consentements), admise dans tool/revue_socle.txt.
+    // sans semantique propres : la carte porte les trois, une seule cible et un
+    // seul arret de tabulation. Sans geste (envoi en cours, accord deja fige),
+    // la carte ne se presse pas : meme regle qu'avant E1, quand `onChanged` nul
+    // figeait la case. Case d'accord inactive voulue, admise dans
+    // tool/revue_socle.txt.
     return Semantics(
       checked: cochee,
       child: AppCard(
         selectionnee: cochee,
-        // UX-047 : la case qui manque se voit en rouge, contour et texte.
+        // La case qui manque se voit en rouge, contour et texte.
         surface: alerte ? palette.washAlert : null,
         focusNode: focusNode,
         libelleSemantique: libelle,
         onPress: geste == null ? null : () => geste(!cochee),
-        // AVIS-UI (24/10/2026) : la case s'aligne sur la premiere ligne du
-        // texte, jamais au milieu d'un accord de plusieurs lignes.
+        // La case s'aligne sur la premiere ligne du texte, jamais au milieu
+        // d'un accord de plusieurs lignes.
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[

@@ -1,4 +1,4 @@
-/// BACK-FRONT-REPRISE-1 : la file des reprises de foyer, cote administration.
+/// La file des reprises de foyer, cote administration.
 ///
 /// Une carte par demande : qui demande, quel foyer, depuis quand. Quand le
 /// serveur dit la demande decidable, deux gestes : « Valider la reprise »
@@ -7,8 +7,8 @@
 /// ou examen possible a partir d'une date rendue par le serveur.
 ///
 /// L'ecran lit une capacite (`decidable`), jamais un role. Aucun delai calcule
-/// ici. Etats : chargement, contenu, vide, erreur, hors ligne, port absent
-/// (« disponible au branchement serveur »). Aucun bouton plein : la decision
+/// ici. Etats : chargement, contenu, vide, erreur, hors ligne, port absent («
+/// disponible au branchement serveur »). Aucun bouton plein : la decision
 /// engage, elle se fait en deux gestes de meme poids apres confirmation.
 library;
 
@@ -121,8 +121,6 @@ class _ReprisesPageState extends ConsumerState<ReprisesPage> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final a = t.reprisesAdmin;
     final AsyncValue<List<RepriseAdmin>> valeur = ref.watch(
@@ -282,7 +280,6 @@ class _CarteReprise extends StatelessWidget {
             LigneCleValeur(
               cle: a.deposeeLe,
               valeur:
-                  // HEURES-PROFIL H2 : a l'heure du profil.
                   '${_date(chezMoi(depot))} ${heureChezMoi(depot)}',
             ),
           ],

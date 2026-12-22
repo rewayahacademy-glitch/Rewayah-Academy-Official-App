@@ -1,8 +1,5 @@
-// COM-VOC-1 : la demonstration du message vocal, par sa vraie route
-// (`/demo/communications?voie=vocal`), jamais en production. Le composer est
-// rendu dans l'emplacement vocal du composer de COM-F (`FilDiscussion`) ;
-// les cinq situations se choisissent ; 390, 768, 1440, clair et sombre,
-// texte x2.
+// La demonstration du message vocal, par sa vraie route
+// (`/demo/communications?voie=vocal`), jamais en production.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,7 +116,6 @@ void main() {
     expect(find.text(d.auteurEnseignante), findsWidgets);
     expect(find.text(t.com.socle.navigation.bientot), findsNothing);
 
-    // Le composer vit dans l'emplacement vocal du fil de COM-F.
     expect(
       find.descendant(
         of: find.byType(FilDiscussion),

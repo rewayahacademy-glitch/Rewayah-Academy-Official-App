@@ -1,14 +1,11 @@
-// CAND-07 : l'adaptateur Supabase des autres competences sur les RPC de
-// CAND-AUTRES (`lire_autres_competences`, `enregistrer_autres_competences`,
-// `retirer_autres_competences`, `lire_catalogue_competences`). Ce que le test
-// prouve :
+// Ce que le test prouve :
 // - la forme envoyee : domaines code -> niveau, texte « autre », disponibilite,
-//   accord, version attendue, cle ; jamais un montant, jamais une autre cle ;
+// accord, version attendue, cle ; jamais un montant, jamais une autre cle ;
 // - les refus metier arrivent DANS la reponse (`{"erreur": ...}`) et deviennent
-//   une exception typee, un par code, sans jamais afficher le code ;
+// une exception typee, un par code, sans jamais afficher le code ;
 // - 42501 devient `PermissionInsuffisante`, une fonction absente du serveur
-//   (lot non verse) devient `CapaciteIndisponible`, une panne reseau devient
-//   `HorsLigneCandidature` (issue non confirmee) ;
+// (lot non verse) devient `CapaciteIndisponible`, une panne reseau devient
+// `HorsLigneCandidature` (issue non confirmee) ;
 // - une reponse mal formee n'est jamais un succes (`FormatException`).
 
 import 'dart:convert';

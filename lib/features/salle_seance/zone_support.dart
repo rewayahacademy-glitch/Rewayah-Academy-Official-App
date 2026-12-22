@@ -1,9 +1,9 @@
-// Le support partage, dominant (CLV-04, 05, 06).
+// Le support partage, dominant.
 //
-// Une carte claire, dans les deux themes : le support est un document, lu
-// comme sur papier (images). La vignette video de l'enseignante est posee en
-// coin haut droit, retrait de 12 ; c'est le seul chevauchement admis. Le
-// contenu defile au pouce. Sans support : la video au centre et une phrase.
+// Une carte claire, dans les deux themes : le support est un document, lu comme
+// sur papier (images). La vignette video de l'enseignante est posee en coin
+// haut droit, retrait de 12 ; c'est le seul chevauchement admis. Le contenu
+// defile au pouce. Sans support : la video au centre et une phrase.
 
 import 'dart:math' as math;
 
@@ -40,15 +40,15 @@ class ZoneSupport extends StatelessWidget {
     super.key,
   });
 
-  /// BIBLIOTHEQUE-SALLE : le geste de la Bibliotheque de cet appareil (le
-  /// panneau sur ordinateur, le tiroir au telephone). Le bouton de la scene
-  /// le fait au lieu de son geste d'origine.
+  /// Le geste de la Bibliotheque de cet appareil (le panneau sur ordinateur, le
+  /// tiroir au telephone). Le bouton de la scene le fait au lieu de son geste
+  /// d'origine.
   final VoidCallback? geste;
 
   final VueSeance vue;
 
-  /// RUBAN-ORDINATEUR : faux quand l'appelant pose lui-meme la scene de la
-  /// classe ([SceneDeLaClasse]) et ne demande ici que la page ou le tableau
+  /// Faux quand l'appelant pose lui-meme la scene de la classe
+  /// ([SceneDeLaClasse]) et ne demande ici que la page ou le tableau
   /// (l'ordinateur, dont le passage d'un mode a l'autre garde un instant
   /// l'ancien contenu a l'ecran : il ne doit pas se changer en grille).
   final bool sceneIci;
@@ -61,16 +61,15 @@ class ZoneSupport extends StatelessWidget {
   /// Le zoom local (1 = 100 %), qui n'agit que sur cet ecran.
   final double zoom;
 
-  /// Salle enseignant, telephone et desktop : le support partage l'ecran
-  /// avec les boutons Eleves et Supports et la rangee d'outils. Marges et
-  /// ecarts se resserrent pour que la diapositive entiere tienne dans la
-  /// place laissee (images CLV-04-05-06 mobile et CLV-06 desktop).
+  /// Salle enseignant, telephone et desktop : le support partage l'ecran avec
+  /// les boutons Eleves et Supports et la rangee d'outils. Marges et ecarts se
+  /// resserrent pour que la diapositive entiere tienne dans la place laissee.
   final bool serre;
 
-  /// TRANSITIONS-SALLE (directeur, 11/11/2026) : passer d'un support a
-  /// l'autre (ouvrir le Coran, ranger, ouvrir le tableau) est un fondu court
-  /// ([FonduAuChangement]). Tourner la page ne change pas l'identite : la
-  /// page suit le doigt ([GlisserPage]), elle ne s'efface jamais.
+  /// Passer d'un support a l'autre (ouvrir le Coran, ranger, ouvrir le tableau)
+  /// est un fondu court ([FonduAuChangement]). Tourner la page ne change pas
+  /// l'identite : la page suit le doigt ([GlisserPage]), elle ne s'efface
+  /// jamais.
   @override
   Widget build(BuildContext context) => FonduAuChangement(
     cle: identiteSupport(context, vue),
@@ -78,12 +77,11 @@ class ZoneSupport extends StatelessWidget {
   );
 
   Widget _zone(BuildContext context) {
-    // S0 : la scene video de `/salle` au premier plan (la vignette touchee,
-    // ou rien de presente chez l'eleve).
+    // La scene video de `/salle` au premier plan (la vignette touchee, ou rien
+    // de presente chez l'eleve).
     //
-    // RUBAN-ORDINATEUR (MODES-AFFICHAGE §2, regle 7) : le mode de la scene,
-    // lu a un seul endroit ([modeSceneDe]), comme l'ordinateur et le
-    // telephone ; plus de drapeau croise.
+    // Le mode de la scene, lu a un seul endroit ([modeSceneDe]), comme
+    // l'ordinateur et le telephone ; plus de drapeau croise.
     final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
     if (sceneIci &&
         media != null &&
@@ -96,23 +94,22 @@ class ZoneSupport extends StatelessWidget {
         );
       }
     }
-    // TB-6 : un support a page fixe presente, ou le tableau libre connu de
-    // la vue, prend la surface ; la diapositive et le rendu fourni (Classe
-    // Live, Coran) restent ce qu'ils etaient.
+    // Un support a page fixe presente, ou le tableau libre connu de la vue,
+    // prend la surface ; la diapositive et le rendu fourni (Classe Live, Coran)
+    // restent ce qu'ils etaient.
     final VueSurface? surface = contenu == null ? surfaceAMontrer(vue) : null;
     if (surface != null) return _carteSurface(context, surface);
     final SupportSeance? support = vue.support;
     if (support == null) return _RienPartage(vue: vue);
     final Gabarit gabarit = AppGabarit.de(context);
-    // Le support est le document de l'enseignante, le meme pour tous : il
-    // garde l'echelle standard, meme en guidee (images CLV-05 : texte de la
-    // taille de CLV-04). Seules les commandes de la guidee grandissent.
+    // Le support est le document de l'enseignante, le meme pour tous : il garde
+    // l'echelle standard, meme en guidee. Seules les commandes de la guidee
+    // grandissent.
     const InterfaceMode mode = InterfaceMode.standard;
     // Guidee desktop (Q8) : la video a cote du support, jamais par-dessus.
     final bool aCote = vue.videoACoteDuSupport(gabarit);
     // La vignette n'existe que si la camera de l'enseignante est active, et
-    // jamais pendant le partage : la capsule de l'en-tete la remplace (TB-3,
-    // UI-01, plan V2 §4.3).
+    // jamais pendant le partage : la capsule de l'en-tete la remplace.
     final bool video = vue.voitVignetteSurSupport;
     final double largeurVignette =
         (PorteeMediaSalle.de(context)?.pleinCadre ?? false)
@@ -123,9 +120,9 @@ class ZoneSupport extends StatelessWidget {
             enseignant: vue.meneLaSeance,
             panneau: vue.panneau != PanneauOuvert.aucun,
           );
-    // Guidee web etroit (image CLV-04-05-06 web etroit) : la grande vignette
-    // descend jusqu'a l'encadre, qui se range a cote d'elle ; la carte
-    // s'arrete apres son contenu, un espace la separe du dock.
+    // Guidee web etroit : la grande vignette descend jusqu'a l'encadre, qui se
+    // range a cote d'elle ; la carte s'arrete apres son contenu, un espace la
+    // separe du dock.
     final bool colonneGuidee =
         vue.vignetteAgrandie && gabarit == Gabarit.tablette && !aCote;
     final _Marges marges = _Marges.de(
@@ -136,16 +133,15 @@ class ZoneSupport extends StatelessWidget {
     // A 200 % (texte agrandi, Mode Accessibilite compris), telephone et web
     // etroit : la vignette posee en coin laisserait au titre une colonne si
     // etroite que les mots s'y couperaient (« Chapitr / e 1 »). Elle passe
-    // alors APRES le texte (A6 = a), qui reste en haut, prend toute la
-    // largeur et ne revient a la ligne qu'entre les mots (MA-5). A 100 %,
-    // rien ne change.
+    // alors APRES le texte (A6 = a), qui reste en haut, prend toute la largeur
+    // et ne revient a la ligne qu'entre les mots. A 100 %, rien ne change.
     final bool pile =
         contenu == null &&
         !aCote &&
         video &&
         gabarit != Gabarit.desktop &&
         MediaQuery.textScalerOf(context).scale(1) * zoom >= _seuilPile;
-    // La carte suit le theme de la personne (SALLE-PAGE-THEME).
+    // La carte suit le theme de la personne.
     final Widget carte = Theme(
       data: AppTheme.pour(mode, Theme.of(context).brightness),
       child: Builder(
@@ -189,9 +185,9 @@ class ZoneSupport extends StatelessWidget {
                             encadreACote: colonneGuidee && !pile,
                             sousVolet: vue.panneau != PanneauOuvert.aucun,
                           ),
-                          // A6 = a (directeur, 27/09 ; ex-PT-B-cfbdb7a5) : en
-                          // pile, le support reste en haut, a sa place ; la
-                          // vignette le suit, elle ne le precede jamais.
+                          // A6 = a : en pile, le support reste en haut, a sa
+                          // place ; la vignette le suit, elle ne le precede
+                          // jamais.
                           if (pile) ...<Widget>[
                             SizedBox(height: marges.ecartTitre),
                             Align(
@@ -253,16 +249,15 @@ class ZoneSupport extends StatelessWidget {
       return Align(alignment: Alignment.topCenter, child: carte);
     }
     if (gabarit != Gabarit.desktop) return carte;
-    // Desktop : la carte est sertie dans un cadre du theme de l'ecran (le
-    // lisere sombre de CLV-04), qui la detache du fond en clair comme en
-    // sombre.
+    // Desktop : la carte est sertie dans un cadre du theme de l'ecran, qui la
+    // detache du fond en clair comme en sombre.
     final Widget cadre = _Serti(
       key: const ValueKey<String>('cadre-support'),
       child: carte,
     );
     if (!aCote) return cadre;
-    // La colonne de la video, a droite du support (image CLV-05) : sertie
-    // comme lui, en haut, le reste de la colonne laisse vide.
+    // La colonne de la video, a droite du support : sertie comme lui, en haut,
+    // le reste de la colonne laisse vide.
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -277,10 +272,7 @@ class ZoneSupport extends StatelessWidget {
   }
 }
 
-/// TB-6 (revue du 09/10) : la hauteur sous laquelle la carte de la surface
-/// rognerait la phrase du §12 a la largeur [largeur] de la carte (serti
-/// [serre] de la salle enseignant), ou 0 sans phrase. La salle du telephone
-/// la reserve a la surface avant de borner sa tete.
+/// La salle du telephone la reserve a la surface avant de borner sa tete.
 double hauteurMinimaleSurface(
   BuildContext context,
   VueSeance vue, {
@@ -365,20 +357,17 @@ double reserveSousVignette({
 }
 
 /// TB-RC (revue TB-R M2 ; TB_RAPPORT §d n. 3) : la vignette video se
-/// pose-t-elle sur la surface a page fixe ? Chez l'enseignant, sa propre
-/// image cede la place quand la salle est courte (telephone couche, texte
-/// x2 au bureau), comme pour la phrase du §12 ([ZoneSupport]) : la page et
-/// ses entrees passent d'abord. L'eleve garde toujours celle de
+/// pose-t-elle sur la surface a page fixe ? L'eleve garde toujours celle de
 /// l'enseignant.
 bool vignetteEnseignantPosee(BuildContext context, VueSeance vue) =>
     vue.voitVignetteSurSupport &&
     !(vue.conduitLaSeance && CompositionSalle.courte(context));
 
-/// TRANSITIONS-SALLE : l'identite de ce que la zone montre (la scene, le
-/// tableau, un support et lequel, rien), pour le fondu d'un support a
-/// l'autre. La page courante n'en fait pas partie, ni l'affichage des notes.
+/// L'identite de ce que la zone montre (la scene, le tableau, un support et
+/// lequel, rien), pour le fondu d'un support a l'autre. La page courante n'en
+/// fait pas partie, ni l'affichage des notes.
 Object identiteSupport(BuildContext context, VueSeance vue) {
-  // RUBAN-ORDINATEUR : le meme etat que ce qui est montre ([modeSceneDe]).
+  // Le meme etat que ce qui est montre ([modeSceneDe]).
   if (modeSceneDe(context, vue) == ModeScene.classe) return 'scene';
   final VueSurface? surface = surfaceAMontrer(vue);
   if (surface == VueSurface.tableauLibre ||
@@ -391,8 +380,8 @@ Object identiteSupport(BuildContext context, VueSeance vue) {
   return ('support', support.ressourceId ?? support.titre);
 }
 
-/// TB-6 : ce que la surface a page fixe montre, ou `null` (diapositive,
-/// rendu fourni, rien de partage sans tableau connu).
+/// Ce que la surface a page fixe montre, ou `null` (diapositive, rendu fourni,
+/// rien de partage sans tableau connu).
 VueSurface? surfaceAMontrer(VueSeance vue) {
   if (vue.supportPresente != null) return vue.vueSurface;
   if (vue.support == null && vue.tableauLibre != null) {
@@ -401,14 +390,14 @@ VueSurface? surfaceAMontrer(VueSeance vue) {
   return null;
 }
 
-/// SCENE-CLASSE (MODES-AFFICHAGE §2, regle 7) : le mode de la scene de cet
-/// ecran, lu a un seul endroit ([calculerModeScene]) ; le telephone et
-/// l'ordinateur le lisent ici au lieu de croiser leurs drapeaux.
+/// Le mode de la scene de cet ecran, lu a un seul endroit ([calculerModeScene])
+/// ; le telephone et l'ordinateur le lisent ici au lieu de croiser leurs
+/// drapeaux.
 ModeScene modeSceneDe(BuildContext context, VueSeance vue) {
   final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
   final VueSurface? surface = surfaceAMontrer(vue);
-  // SALLE-UN-SEUL-CORPS (SAL-15, L17) : la pause en cours prend la scene,
-  // meme devant une page partagee ; la page revient a la reprise.
+  // La pause en cours prend la scene, meme devant une page partagee ; la page
+  // revient a la reprise.
   final bool pause =
       vue.pause?.statut == StatutPause.enCours && vue.pause?.repriseUtc != null;
   return calculerModeScene(
@@ -422,8 +411,8 @@ ModeScene modeSceneDe(BuildContext context, VueSeance vue) {
 }
 
 extension on ZoneSupport {
-  /// TB-6 : la carte claire de la surface a page fixe (meme carte, meme
-  /// serti que la diapositive), la page posee dedans en `BoxFit.contain`.
+  /// La carte claire de la surface a page fixe (meme carte, meme serti que la
+  /// diapositive), la page posee dedans en `BoxFit.contain`.
   Widget _carteSurface(BuildContext context, VueSurface surface) {
     final Gabarit gabarit = AppGabarit.de(context);
     final bool pleinCadre = PorteeMediaSalle.de(context)?.pleinCadre ?? false;
@@ -447,14 +436,14 @@ extension on ZoneSupport {
             panneau: vue.panneau != PanneauOuvert.aucun,
           );
     final Widget carte = Theme(
-      // La page suit le theme de la personne (SALLE-PAGE-THEME).
+      // La page suit le theme de la personne.
       data: AppTheme.pour(InterfaceMode.standard, Theme.of(context).brightness),
       child: Builder(
         builder: (BuildContext contexte) {
           final AppPalette palette = AppPalette.of(contexte);
           return DecoratedBox(
             key: const ValueKey<String>('zone-support'),
-            // SALLE-BIBLIOTHEQUE : la carte de la page est la plus claire.
+            // La carte de la page est la plus claire.
             decoration: palette.surfaceRaised
                 .decoration(borderRadius: AppRadius.arrondiLg)
                 .copyWith(boxShadow: AppElevation.niveau1(palette.ombre)),
@@ -462,13 +451,10 @@ extension on ZoneSupport {
               borderRadius: AppRadius.arrondiLg,
               child: LayoutBuilder(
                 builder: (BuildContext _, BoxConstraints c) {
-                  // S0.2 : dans `/salle`, la page prend toute la carte
-                  // (zoom 100 = toute la largeur ou toute la hauteur).
-                  // Retour du pilote (24/10/2026) : dans `/salle`, le tableau
-                  // ouvert prend toute la scene, sans marge ; la vignette se
-                  // pose dessus. K4 (25/10/2026) : sa feuille garde la forme
-                  // fixe de la classe (16:9), ajustee sans etirement
-                  // ([TableauLibre.classe]).
+                  // S0.2 : dans `/salle`, la page prend toute la carte (zoom
+                  // 100 = toute la largeur ou toute la hauteur). Sa feuille
+                  // garde la forme fixe de la classe (16:9), ajustee sans
+                  // etirement ([TableauLibre.classe]).
                   final bool canevas =
                       pleinCadre &&
                       surface == VueSurface.tableauLibre &&
@@ -567,11 +553,10 @@ extension on ZoneSupport {
   }
 }
 
-/// S0.2 (reference 4 du directeur, « le Coran a du gabarit ») : dans
-/// `/salle`, deux grandes fleches de page a mi-hauteur, une de chaque cote
-/// de la page (la page suivante a gauche, comme un mushaf), seulement quand
-/// elles tiennent a cote de la page en pleine hauteur : elles ne lui volent
-/// rien. Sinon la pagination reste dans les Commandes.
+/// S0.2 : dans `/salle`, deux grandes fleches de page a mi-hauteur, une de
+/// chaque cote de la page (la page suivante a gauche, comme un mushaf),
+/// seulement quand elles tiennent a cote de la page en pleine hauteur : elles
+/// ne lui volent rien. Sinon la pagination reste dans les Commandes.
 Widget _avecFleches(
   BuildContext context, {
   required Size boite,
@@ -613,8 +598,8 @@ Widget _avecFleches(
 /// page sur la tablette).
 const double coteFlechesSalle = AppTouchTarget.standard;
 
-/// S0 : la scene video de `/salle` a la place de la page, et « Revenir a
-/// la page » en coin quand une page attend derriere.
+/// La scene video de `/salle` a la place de la page, et « Revenir a la page »
+/// en coin quand une page attend derriere.
 class _ScenePremierPlan extends StatelessWidget {
   const _ScenePremierPlan({required this.scene, this.onRevenir, this.action});
 
@@ -628,14 +613,13 @@ class _ScenePremierPlan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final VoidCallback? revenir = onRevenir;
-    // SCENE-CLASSE (MODES-AFFICHAGE §3 : « Ouvrir le Coran n'est plus pose
-    // sur un visage ») : l'action de la scene est confiee a la scene, qui la
-    // pose SOUS la grille, centree, ou sous sa phrase d'attente : le meme
-    // endroit au telephone et sur ordinateur ([ActionSousLaScene]).
+    // L'action de la scene est confiee a la scene, qui la pose SOUS la grille,
+    // centree, ou sous sa phrase d'attente : le meme endroit au telephone et
+    // sur ordinateur ([ActionSousLaScene]).
     //
-    // RUBAN-ORDINATEUR (11/11/2026) : « Revenir a la page » est un changement
-    // de mode comme un autre ; il ne touche plus le coin du premier visage :
-    // il vit au meme endroit qu'« Ouvrir le Coran », sous la grille.
+    // « Revenir a la page » est un changement de mode comme un autre ; il ne
+    // touche plus le coin du premier visage : il vit au meme endroit qu'«
+    // Ouvrir le Coran », sous la grille.
     final ({String libelle, VoidCallback onPress})? autre =
         action ??
         (revenir == null
@@ -650,10 +634,10 @@ class _ScenePremierPlan extends StatelessWidget {
   }
 }
 
-/// RUBAN-ORDINATEUR : la scene de la classe telle que `/salle` la donne,
-/// SANS relire le mode : l'ordinateur la pose lui-meme dans son passage d'un
-/// mode a l'autre ([PassageScene]), ou la grille qui part reste une grille
-/// jusqu'a la fin de sa sortie. Rien sans scene.
+/// La scene de la classe telle que `/salle` la donne, SANS relire le mode :
+/// l'ordinateur la pose lui-meme dans son passage d'un mode a l'autre
+/// ([PassageScene]), ou la grille qui part reste une grille jusqu'a la fin de
+/// sa sortie. Rien sans scene.
 class SceneDeLaClasse extends StatelessWidget {
   /// Cree la scene.
   const SceneDeLaClasse({this.geste, this.sansAction = false, super.key});
@@ -681,8 +665,8 @@ class SceneDeLaClasse extends StatelessWidget {
   }
 }
 
-/// Le cadre du theme de l'ecran qui sertit la carte en desktop (le lisere
-/// sombre de CLV-04), et la video de la guidee a cote d'elle (CLV-05).
+/// Le cadre du theme de l'ecran qui sertit la carte en desktop, et la video de
+/// la guidee a cote d'elle.
 class _Serti extends StatelessWidget {
   const _Serti({required this.child, super.key});
 
@@ -707,7 +691,7 @@ class _Serti extends StatelessWidget {
 const double _serti = AppSpacing.sm;
 
 /// L'echelle de texte (zoom local compris) a partir de laquelle la vignette
-/// passe au-dessus du texte, hors desktop (MA-5).
+/// passe au-dessus du texte, hors desktop.
 const double _seuilPile = 1.5;
 
 /// Un fondu en bas de la zone qui defile : une ligne coupee par l'arrondi de
@@ -766,9 +750,8 @@ class _Marges {
     // outils sont en colonne et la diapositive tient deja.
     final bool actif = serre && gabarit != Gabarit.tablette;
     if (large) {
-      // Panneau ouvert (images CLV-07 et CLV-08) : support plus etroit,
-      // marge laterale ≈ 31 et titre proche de la vignette, pour que le
-      // titre tienne sur deux lignes.
+      // Panneau ouvert : support plus etroit, marge laterale ≈ 31 et titre
+      // proche de la vignette, pour que le titre tienne sur deux lignes.
       return _Marges(
         x: panneau ? AppSpacing.xxxl : AppSpacing.section,
         y: actif ? AppSpacing.xxl : AppSpacing.section,
@@ -825,8 +808,8 @@ class _Contenu extends StatelessWidget {
   /// La largeur de la vignette posee en coin ; 0 quand elle est a cote.
   final double largeurVignette;
 
-  /// Guidee web etroit : les lignes et l'encadre restent dans la colonne a
-  /// cote de la grande vignette (image CLV-04-05-06 web etroit).
+  /// Guidee web etroit : les lignes et l'encadre restent dans la colonne a cote
+  /// de la grande vignette.
   final bool encadreACote;
 
   @override
@@ -834,11 +817,10 @@ class _Contenu extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final ThemeData theme = Theme.of(context);
     final bool large = gabarit == Gabarit.desktop;
-    // Web etroit (image CLV-04-05-06 web etroit) : le texte du support est
-    // plus grand qu'au telephone, l'encadre tient sur deux lignes.
-    // Volet Eleves ou Supports ouvert : le texte garde le petit corps et
-    // reste entier sous le volet ; aucun mot coupe ne depasse de son bord
-    // (image CLV-07-08-10 web etroit).
+    // Web etroit : le texte du support est plus grand qu'au telephone,
+    // l'encadre tient sur deux lignes. Volet Eleves ou Supports ouvert : le
+    // texte garde le petit corps et reste entier sous le volet ; aucun mot
+    // coupe ne depasse de son bord.
     final bool tablette = gabarit == Gabarit.tablette && !sousVolet;
     // Salle enseignant (telephone, desktop) : ecarts resserres pour que la
     // diapositive entiere tienne au-dessus des outils et du dock.
@@ -905,8 +887,6 @@ class _Contenu extends StatelessWidget {
         ),
       ),
     );
-    // Desktop sans illustration (panneau ouvert, CLV-07/08) : le titre de
-    // l'image est ≈ 0,77 fois celui de CLV-06, il tient sur deux lignes.
     Widget entete({required bool reduit}) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -961,9 +941,7 @@ class _Contenu extends StatelessWidget {
       children: <Widget>[
         LayoutBuilder(
           builder: (BuildContext _, BoxConstraints c) {
-            // Desktop : l'illustration seulement si le titre garde sa
-            // place (panneau ouvert, CLV-07 : support plus etroit, sans
-            // illustration).
+            // Desktop : l'illustration seulement si le titre garde sa place.
             final bool illustration =
                 large &&
                 c.maxWidth >= reserve + _Illustration._largeur + _largeurTitre;
@@ -1056,8 +1034,8 @@ class _Contenu extends StatelessWidget {
               ],
             ),
           ),
-        // Desktop resserre (image CLV-06) : les trois consignes, puis la
-        // marge, sans lignes de fin. Ailleurs : deux lignes de fin.
+        // Desktop resserre : les trois consignes, puis la marge, sans lignes de
+        // fin. Ailleurs : deux lignes de fin.
         if (!(serre && large)) ...<Widget>[
           if (serre) Ecart.vMd else if (large) Ecart.vXxl else Ecart.vLg,
           ligneFine,
@@ -1069,12 +1047,11 @@ class _Contenu extends StatelessWidget {
   }
 }
 
-/// ZOOM-LIB-1 (n4, bidi) : une phrase francaise du support, affichee dans
-/// une interface de droite a gauche, recevait le sens de l'arbre ; son point
-/// final, neutre, passait en tete (« .Ecouter avec calme »). Comme la mention
-/// (DOCK-X2-1), elle garde le sens de sa langue. Un texte dont le premier
-/// caractere fort n'est pas latin (arabe) n'est pas touche : `null`, le sens
-/// de l'arbre, comme avant.
+/// Une phrase francaise du support, affichee dans une interface de droite a
+/// gauche, recevait le sens de l'arbre ; son point final, neutre, passait en
+/// tete (« .Ecouter avec calme »). Comme la mention, elle garde le sens de sa
+/// langue. Un texte dont le premier caractere fort n'est pas latin (arabe)
+/// n'est pas touche : `null`, le sens de l'arbre, comme avant.
 TextDirection? _sensFrancais(String texte) =>
     sensDuTexte(texte, parDefaut: TextDirection.rtl) == TextDirection.ltr
     ? TextDirection.ltr

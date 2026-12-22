@@ -77,26 +77,26 @@ abstract interface class ServiceDossier {
   /// enseignant, et ecrit `pending_kyc` en dur. Un role recu du client n'est
   /// jamais un role accorde.
   ///
-  /// [codeInvitation] : le code verifie par le candidat enseignant (C-14).
-  /// Pour un enseignant, le profil est alors cree ET le code consomme dans
-  /// la meme transaction serveur ; un code refuse leve
-  /// [InvitationNonConsommee] et ne cree rien.
+  /// [codeInvitation] : le code verifie par le candidat enseignant (C-14). Pour
+  /// un enseignant, le profil est alors cree ET le code consomme dans la meme
+  /// transaction serveur ; un code refuse leve [InvitationNonConsommee] et ne
+  /// cree rien.
   ///
-  /// [usage] et [suitDesCours] (L5-01) : pour un titulaire de foyer, le
-  /// choix « Moi » ou « Famille » et la reponse « Suivez-vous aussi des
-  /// cours ? ». Le serveur les garde avec le profil, dans la meme
-  /// transaction ; « Moi » ouvre toujours la fiche d'eleve du titulaire.
+  /// [usage] et [suitDesCours] (L5-01) : pour un titulaire de foyer, le choix «
+  /// Moi » ou « Famille » et la reponse « Suivez-vous aussi des cours ? ». Le
+  /// serveur les garde avec le profil, dans la meme transaction ; « Moi » ouvre
+  /// toujours la fiche d'eleve du titulaire.
   ///
-  /// [apprenants] (admission, lot B) : les apprenants du questionnaire, tels
-  /// que `inscrire_titulaire` les range avec la demande (`p_apprenants`).
+  /// [apprenants] : les apprenants du questionnaire, tels que
+  /// `inscrire_titulaire` les range avec la demande (`p_apprenants`).
   ///
-  /// [source] et [fuseau] (ONBOARDING-PRAXIS, 22/11/2026) : « Comment
-  /// avez-vous connu Rewayah ? » (`p_source`, facultatif) et le fuseau IANA
-  /// de l'appareil, montre au recapitulatif (`p_timezone`, quand il est connu).
+  /// [source] et [fuseau] : « Comment avez-vous connu Rewayah ? » (`p_source`,
+  /// facultatif) et le fuseau IANA de l'appareil, montre au recapitulatif
+  /// (`p_timezone`, quand il est connu).
   ///
-  /// [whatsapp] (WHATSAPP-FAMILLE, 23/11/2026) : le numero WhatsApp du
-  /// titulaire, au format international (`+33612345678`), pour que la direction
-  /// puisse le joindre vite apres l'inscription (`p_whatsapp`).
+  /// [whatsapp] : le numero WhatsApp du titulaire, au format international
+  /// (`+33612345678`), pour que la direction puisse le joindre vite apres
+  /// l'inscription (`p_whatsapp`).
   Future<void> creerProfil({
     required AppRole role,
     required String prenom,
@@ -190,8 +190,8 @@ class ServiceDossierSupabase implements ServiceDossier {
       ];
       for (int i = 0; i < essais.length; i++) {
         try {
-          // AUDIT-FAMILLE-2 (22/11/2026, R27) : la langue de l'interface au
-          // moment de la demande devient celle du compte.
+          // La langue de l'interface au moment de la demande devient celle du
+          // compte.
           await _client.rpc<Object?>('inscrire_titulaire', params: essais[i]);
           break;
         } on PostgrestException catch (e) {
@@ -283,11 +283,11 @@ class ServiceDossierSupabase implements ServiceDossier {
       attendre: attendre,
     );
 
-    // FN-101 (option B, garde-cap 06/11/2026) : le serveur lit les 16 premiers
-    // octets de l'objet et confirme que le contenu correspond au type. Sans
-    // cette confirmation, la policy d'insertion refuse la ligne
-    // (migration 20261110800000). La confirmation est idempotente
-    // (`ON CONFLICT DO NOTHING`) : la reessayer ne cree rien de plus.
+    // Le serveur lit les 16 premiers octets de l'objet et confirme que le
+    // contenu correspond au type. Sans cette confirmation, la policy
+    // d'insertion refuse la ligne (migration 20261110800000). La confirmation
+    // est idempotente (`ON CONFLICT DO NOTHING`) : la reessayer ne cree rien de
+    // plus.
     try {
       await avecNouveauxEssais<void>(
         () => _client.functions.invoke(

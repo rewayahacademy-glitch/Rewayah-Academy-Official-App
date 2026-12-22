@@ -1,10 +1,8 @@
-// La carte du profil de paiement (`BeneficiaryPaymentProfileCard`, spec §35 ;
-// UX_REVIEW §4 ; CPT-BEN-1) : identite et etat en tete, puis la methode
+// La carte du profil de paiement : identite et etat en tete, puis la methode
 // **masquee par la source** avec son pays, sa devise et sa verification, la
-// derniere modification, la capacite de paiement du corridor et les
-// paiements qui attendent ce profil ; enfin la phrase qui dit pourquoi rien
-// ne se modifie ici (R-FIN-11, §16.1). Aucun bouton « Modifier
-// coordonnees ».
+// derniere modification, la capacite de paiement du corridor et les paiements
+// qui attendent ce profil ; enfin la phrase qui dit pourquoi rien ne se modifie
+// ici. Aucun bouton « Modifier coordonnees ».
 
 import 'package:flutter/material.dart';
 
@@ -41,8 +39,8 @@ class CarteProfilPaiement extends StatelessWidget {
       dominante: true,
       entete: AvatarNom.enLigne(
         prenom: profil.identite.nom,
-        // PHOTOS-B : la photo de l'enseignant, lue par son profil. Un
-        // contractuel n'a pas de profil : ses initiales restent.
+        // La photo de l'enseignant, lue par son profil. Un contractuel n'a pas
+        // de profil : ses initiales restent.
         avatar: PhotoEleve(
           prenom: profil.identite.nom,
           cleAvatar: null,

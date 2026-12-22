@@ -1,13 +1,12 @@
-// « Signaler un ecart » (spec §13.4, R-FIN-17 ; CPT-PAY-1) : le Comptable
-// dit quelle ligne et ce qui ne va pas, **sans aucun champ de montant ni de
-// saisie libre** ; la correction se fait a la source, puis le moteur
-// recalcule (R-FIN-18).
+// « Signaler un ecart » : le Comptable dit quelle ligne et ce qui ne va pas,
+// **sans aucun champ de montant ni de saisie libre** ; la correction se fait a
+// la source, puis le moteur recalcule.
 //
-// Formulaire semi-automatique (K-57) : la ligne et le motif sont choisis
-// dans des listes fermees, preremplies avec la premiere ligne et le motif le
-// plus courant, tous deux modifiables. La cle d'idempotence est tiree une
-// fois par feuille : un double appui ou une reponse perdue puis rejouee ne
-// creent qu'un signalement.
+// Formulaire semi-automatique (K-57) : la ligne et le motif sont choisis dans
+// des listes fermees, preremplies avec la premiere ligne et le motif le plus
+// courant, tous deux modifiables. La cle d'idempotence est tiree une fois par
+// feuille : un double appui ou une reponse perdue puis rejouee ne creent qu'un
+// signalement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

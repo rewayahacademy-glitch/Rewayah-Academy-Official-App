@@ -369,9 +369,9 @@ void main() {
   group('rendu', () {
     testWidgets('arabe (RTL) a 390 : le blocage se lit, l adresse reste de '
         'gauche a droite', (WidgetTester tester) async {
-      // Le garde et le brouillon marque sont lus ensemble, avant le passage
-      // a l'arabe (COM-RC tour 7 : les fixtures suivent la langue) : le
-      // contenu francais, son adresse comprise, dans l'interface arabe.
+      // Le garde et le brouillon marque sont lus ensemble, avant le passage a
+      // l'arabe : le contenu francais, son adresse comprise, dans l'interface
+      // arabe.
       final GardePromotionFixtures garde = DonneesCommunauteDemo.garde();
       final BrouillonMarqueDemo marque = DonneesCommunauteDemo.brouillonAffilie;
       await monterCommunaute(tester, arabe: true, autres: _avecGarde(garde));

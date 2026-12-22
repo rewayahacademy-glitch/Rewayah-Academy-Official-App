@@ -11,10 +11,10 @@ import 'mouvement.dart';
 ///
 /// Pendant le fondu, l'etat sortant reste pose avec les memes contraintes que
 /// l'entrant, peint et touchable (comme une pile). La hauteur, elle, ne chute
-/// jamais d'un coup (R-35-SAUT, 03/12/2026) : quand l'etat entrant est plus
-/// bas (un squelette plus haut que le contenu), elle descend en douceur de la
-/// hauteur affichee a celle de l'entrant sur la duree du fondu ; quand il est
-/// plus haut, elle le suit tout de suite, pour qu'il soit entier et touchable.
+/// jamais d'un coup : quand l'etat entrant est plus bas (un squelette plus haut
+/// que le contenu), elle descend en douceur de la hauteur affichee a celle de
+/// l'entrant sur la duree du fondu ; quand il est plus haut, elle le suit tout
+/// de suite, pour qu'il soit entier et touchable.
 class BasculeEtat extends StatefulWidget {
   /// Cree la bascule ; [etat] identifie l'etat affiche.
   const BasculeEtat({

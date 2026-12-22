@@ -34,10 +34,10 @@ abstract final class PaiementsDemo {
   /// Le Comptable lui-meme : « Traitement par un autre responsable requis ».
   static const String obligationComptable = 'obl-cpt-01-2026-10';
 
-  /// Methode modifiee recemment : validation supplementaire (R-FIN-14).
+  /// Methode modifiee recemment : validation supplementaire.
   static const String obligationMethodeRecente = 'obl-ens-12-2026-10';
 
-  /// Beneficiaire lie a l'operateur : validation supplementaire (§21.4).
+  /// Beneficiaire lie a l'operateur : validation supplementaire.
   static const String obligationLieeOperateur = 'obl-ens-15-2026-10';
 
   /// Le payout echoue chez le prestataire.
@@ -49,7 +49,7 @@ abstract final class PaiementsDemo {
   /// Pret, mais le prestataire prevu est indisponible : exclu au preflight.
   static const String obligationFournisseurIndisponible = 'obl-ctr-02-2026-10';
 
-  /// Pret, puis recalcule a la source a la premiere soumission (R-FIN-18).
+  /// Pret, puis recalcule a la source a la premiere soumission.
   static const String obligationRecalculee = 'obl-ens-09-2026-10';
 
   /// Deja soumise, en transit chez le prestataire.
@@ -105,12 +105,11 @@ class EtatDemoPaiements {
 
   String _id(String prefixe) => '$prefixe-${++_sequence}';
 
-  /// Applique aux obligations la decision du registre unique des
-  /// validations (CPT-VAL-1), comme le fera le serveur : une demande en
-  /// attente retire « Demander validation » ; validee, le paiement devient
-  /// payable par le Comptable (sauf sa propre paie, toujours traitee par un
-  /// autre responsable) ; refusee, la demande peut etre refaite apres
-  /// correction.
+  /// Applique aux obligations la decision du registre unique des validations,
+  /// comme le fera le serveur : une demande en attente retire « Demander
+  /// validation » ; validee, le paiement devient payable par le Comptable (sauf
+  /// sa propre paie, toujours traitee par un autre responsable) ; refusee, la
+  /// demande peut etre refaite apres correction.
   void suivreValidations() {
     for (final ObligationPayable o in obligations.values.toList()) {
       if (o.etat != EtatPaiementSortant.validationRequise) continue;
@@ -233,9 +232,8 @@ class PayoutDemo implements PortPayout {
       final RaisonBlocage? raison = _raisonExclusion(o);
       if (seuleSensible) {
         // Un paiement sensible ouvert seul : la feuille propose « Demander
-        // validation » au lieu de « Confirmer le paiement » (§40). Dans un
-        // lot, il est exclu : on ne le fait pas passer en le noyant parmi
-        // d'autres (§47).
+        // validation » au lieu de « Confirmer le paiement ». Dans un lot, il
+        // est exclu : on ne le fait pas passer en le noyant parmi d'autres.
         sensible = true;
         prets.add(choix);
       } else if (raison == null) {
@@ -309,7 +307,7 @@ class PayoutDemo implements PortPayout {
               c.obligationId == PaiementsDemo.obligationRecalculee,
         )) {
       // Le recalcul arrive a la source entre le preflight et l'envoi : la
-      // version change, rien ne part (DR-13).
+      // version change, rien ne part.
       etat.recalculEnAttente = false;
       _recalculer(PaiementsDemo.obligationRecalculee);
       perimees.add(PaiementsDemo.obligationRecalculee);
@@ -380,8 +378,8 @@ class PayoutDemo implements PortPayout {
     if (deja != null) return deja;
     final ObligationPayable? o = etat.obligations[obligationId];
     if (o == null) throw const ObligationIntrouvableDemo();
-    // Le registre unique (CPT-VAL-1) : la demande part dans l'onglet
-    // « A valider » de la direction, qui seule la decide.
+    // Le registre unique : la demande part dans l'onglet « A valider » de la
+    // direction, qui seule la decide.
     final bool sienne =
         o.permissions.raisonDe(ActionFinance.payer) ==
         RaisonBlocage.autoPaiement;
@@ -540,7 +538,6 @@ const DestinationMasquee _mobileSn = DestinationMasquee(
   verification: EtatProfilPaiement.verifie,
 );
 
-/// Le detail de l'exemple §13.3, ligne a ligne, chacune avec sa source.
 List<LigneCalcul> _lignesDiallo(String id) => <LigneCalcul>[
   LigneCalcul(
     id: '$id-l1',
@@ -656,7 +653,7 @@ ObligationPayable _contractuel(
 }
 
 List<ObligationPayable> _obligationsDeDepart() => <ObligationPayable>[
-  // Les douze prets (§44), dont un dont le prestataire est indisponible.
+  // Les douze prets, dont un dont le prestataire est indisponible.
   _enseignant(
     1,
     classes: <(String, int, int)>[('Al-Fajr', 100, 10), ('An-Nour', 80, 8)],
@@ -705,7 +702,7 @@ List<ObligationPayable> _obligationsDeDepart() => <ObligationPayable>[
     permissions: _bloque(RaisonBlocage.infosManquantes),
     destination: null,
   ),
-  // Methode modifiee recemment (R-FIN-14).
+  // Methode modifiee recemment.
   _enseignant(
     12,
     classes: <(String, int, int)>[('Al-Huda', 100, 10)],
@@ -744,7 +741,7 @@ List<ObligationPayable> _obligationsDeDepart() => <ObligationPayable>[
       verification: EtatProfilPaiement.enVerification,
     ),
   ),
-  // Lie a l'operateur : validation supplementaire (§21.4).
+  // Lie a l'operateur : validation supplementaire.
   _enseignant(
     15,
     classes: <(String, int, int)>[('Al-Fatiha', 120, 12)],
@@ -765,8 +762,7 @@ List<ObligationPayable> _obligationsDeDepart() => <ObligationPayable>[
     etat: EtatPaiementSortant.aVerifier,
     permissions: _bloque(RaisonBlocage.nonApprouvee),
   ),
-  // Le Comptable lui-meme (§20, R-FIN-15) : rendu par la source, jamais
-  // compare a la session.
+  // Le Comptable lui-meme : rendu par la source, jamais compare a la session.
   ObligationPayable(
     id: PaiementsDemo.obligationComptable,
     version: 'v1',

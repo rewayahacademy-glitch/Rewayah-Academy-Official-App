@@ -1,15 +1,14 @@
 // La cause d'un depot de fichier qui n'a pas abouti (N4, regle K-59), pour la
-// piece d'identite ET la photo du candidat (PE-B10, 20/11/2026).
+// piece d'identite ET la photo du candidat.
 //
-// L'ecran du depot disait une seule phrase pour tous les echecs. Le seau
-// `kyc` borne les formats et la taille (migration 20261108400000) : un refus
-// de format ou de taille n'est pas une panne passagere, et « Reessayez dans un
-// instant » ferait reessayer en vain. PE-B10 (lu dans les journaux de
-// production, 14-20/11/2026) : les seuls echecs serveur de la semaine sont des
-// 544, 504, 500, 520, 429 (seau) et des 401, 403 (fonction `kyc-confirme`),
-// tous tombes dans la meme phrase. On lit donc la reponse pour dire la cause
-// vraie, et le geste utile ; une panne passagere est d'abord reessayee seule
-// (`depot_resilient.dart`).
+// L'ecran du depot disait une seule phrase pour tous les echecs. Le seau `kyc`
+// borne les formats et la taille (migration 20261108400000) : un refus de
+// format ou de taille n'est pas une panne passagere, et « Reessayez dans un
+// instant » ferait reessayer en vain. PE-B10 : les seuls echecs serveur de la
+// semaine sont des 544, 504, 500, 520, 429 (seau) et des 401, 403 (fonction
+// `kyc-confirme`), tous tombes dans la meme phrase. On lit donc la reponse pour
+// dire la cause vraie, et le geste utile ; une panne passagere est d'abord
+// reessayee seule (`depot_resilient.dart`).
 
 import 'dart:async';
 
@@ -23,8 +22,8 @@ enum CauseEchecDepot {
   /// Le fichier depasse le plafond du seau (HTTP 413).
   taille,
 
-  /// FN-101 : le serveur a lu le debut du fichier, qui ne correspond pas a
-  /// son type (fonction `kyc-confirme`, HTTP 422).
+  /// Le serveur a lu le debut du fichier, qui ne correspond pas a son type
+  /// (fonction `kyc-confirme`, HTTP 422).
   contenu,
 
   /// La requete n'a pas atteint Rewayah : connexion coupee ou trop lente.
@@ -59,10 +58,10 @@ class SessionAbsente implements Exception {
   String toString() => 'SessionAbsente';
 }
 
-/// PE-B10 (relecture du 20/11, B1 et B2) : la confirmation `kyc-confirme` a
-/// rendu 401 ou 403 a chaque essai alors que la session de l'appareil est
-/// presente. Ces statuts viennent d'une panne (base ou authentification
-/// injoignable, fonction deployee avant le 503), pas d'un refus.
+/// PE-B10 : la confirmation `kyc-confirme` a rendu 401 ou 403 a chaque essai
+/// alors que la session de l'appareil est presente. Ces statuts viennent d'une
+/// panne (base ou authentification injoignable, fonction deployee avant le
+/// 503), pas d'un refus.
 class ConfirmationIndisponible implements Exception {
   /// Cree l'erreur.
   const ConfirmationIndisponible();
@@ -71,9 +70,9 @@ class ConfirmationIndisponible implements Exception {
   String toString() => 'ConfirmationIndisponible';
 }
 
-/// FN-101 : le contenu de la piece deposee ne correspond pas a son type, dit
-/// par la fonction `kyc-confirme` (HTTP 422). La ligne `kyc_documents` n'est
-/// pas inseree : la policy exige la confirmation (migration 20261110800000).
+/// Le contenu de la piece deposee ne correspond pas a son type, dit par la
+/// fonction `kyc-confirme` (HTTP 422). La ligne `kyc_documents` n'est pas
+/// inseree : la policy exige la confirmation (migration 20261110800000).
 class ContenuPieceNonConforme implements Exception {
   /// Cree l'erreur.
   const ContenuPieceNonConforme();
@@ -93,8 +92,6 @@ CauseEchecDepot? _depuisStatut(int statut) {
 
 bool _jeton(String detail) =>
     detail.contains('jwt') ||
-    // Relecture du 20/11 (M3) : l'expiration lue par le stockage arrive aussi
-    // sous `error: "Unauthorized"`, avec ce message.
     detail.contains('claim timestamp check failed') ||
     detail.contains('invalid token') ||
     detail.contains('token expired') ||

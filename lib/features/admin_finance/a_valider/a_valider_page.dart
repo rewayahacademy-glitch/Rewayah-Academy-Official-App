@@ -1,22 +1,21 @@
-// L'onglet « A valider » de la Finance de la direction (decision Q-8 = (a)
-// du directeur, 05/10 ; CPT-VAL-1 ; CPT-BR-09). Il recoit les demandes du
-// Comptable : paiement sensible (coordonnees changees recemment, beneficiaire
-// lie a l'operateur, premier paiement), retrait de la Reserve strategique ou
-// sortie d'un coffre protege, obligation ponctuelle, sa propre paie.
+// L'onglet « A valider » de la Finance de la direction. Il recoit les demandes
+// du Comptable : paiement sensible (coordonnees changees recemment,
+// beneficiaire lie a l'operateur, premier paiement), retrait de la Reserve
+// strategique ou sortie d'un coffre protege, obligation ponctuelle, sa propre
+// paie.
 //
 // Rendu DANS le `PageShell` de `FinancePage`, jamais une seconde page. Lit
-// `PortValidationsFinance` : en production le port rend
-// `CapaciteIndisponible('CPT-BR-09')` et l'onglet dit « Pas encore
-// disponible », sans demande ni bouton (K-59, BR-1). La demonstration
-// (`/demo/finance?ecran=aValider`) le surcharge par le registre unique
-// partage avec `/demo/comptable`.
+// `PortValidationsFinance` : en production le port rend `CapaciteIndisponible`
+// et l'onglet dit « Pas encore disponible », sans demande ni bouton. La
+// demonstration (`/demo/finance?ecran=aValider`) le surcharge par le registre
+// unique partage avec `/demo/comptable`.
 //
-// Cinq etats : chargement (squelette), contenu (« A decider » puis
-// « Decidees recemment »), vide (« Rien a valider »), erreur (« Reessayer »)
-// et hors ligne. Aucun widget ne lit un role : chaque demande porte ce que
-// la personne connectee peut en faire (`approuver`, ou bloquee
-// `autoPaiement` quand c'est sa propre demande). Les montants de la liste
-// sont masquables ; le montant exact se lit dans la decision.
+// Cinq etats : chargement (squelette), contenu (« A decider » puis « Decidees
+// recemment »), vide (« Rien a valider »), erreur (« Reessayer ») et hors
+// ligne. Aucun widget ne lit un role : chaque demande porte ce que la personne
+// connectee peut en faire (`approuver`, ou bloquee `autoPaiement` quand c'est
+// sa propre demande). Les montants de la liste sont masquables ; le montant
+// exact se lit dans la decision.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

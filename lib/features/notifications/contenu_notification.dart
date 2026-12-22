@@ -1,10 +1,9 @@
-// Le texte de chaque notification (fiche « Fraicheur et notifications » du
-// 27/10/2026, ligne 13) : une phrase du vocabulaire de l'academie, en
+// Le texte de chaque notification : une phrase du vocabulaire de l'academie, en
 // francais et en arabe (slang), choisie d'apres l'evenement et, pour les
 // evenements des classes, d'apres la portee que le serveur a posee (« soi » :
 // l'eleve lui-meme ; « foyer » : le tuteur ; « classe » : l'enseignante) et
-// l'heure locale de la seance (`debut_local`). Les identifiants restent
-// caches. Un evenement inconnu (version du serveur plus recente que celle de
+// l'heure locale de la seance (`debut_local`). Les identifiants restent caches.
+// Un evenement inconnu (version du serveur plus recente que celle de
 // l'application) a un titre de repli lisible : la page ne plante jamais.
 
 import '../../core/calendrier/libelles_calendrier.dart'
@@ -21,11 +20,10 @@ import '../admin_demandes_creneaux/libelles_demandes_creneaux.dart'
 import '../suivi_foyer/filtres_historique.dart'
     show dateLongueHistorique, heureMinute;
 
-/// L'heure locale d'une seance telle que le serveur la rend
-/// (`YYYY-MM-DDTHH:MM:SS`, deja dans le fuseau de la personne), en toutes
-/// lettres ; `null` quand elle manque ou ne se lit pas. H25 : suivie de « a La
-/// Mecque » quand le serveur dit que c'est l'heure de La Mecque, faute de
-/// fuseau enregistre (`heure_mecque`, migration 20261220700000).
+/// L'heure locale d'une seance telle que le serveur la rend, en toutes lettres
+/// ; `null` quand elle manque ou ne se lit pas. Suivie de « a La Mecque » quand
+/// le serveur dit que c'est l'heure de La Mecque, faute de fuseau enregistre
+/// (`heure_mecque`, migration 20261220700000).
 String? quandDepuis(Map<String, dynamic> params) {
   final dynamic brut = params['debut_local'];
   if (brut is! String) return null;
@@ -55,7 +53,7 @@ String? changementHeureDepuis(Map<String, dynamic> params, String portee) {
   final evenements = t.notifications.evenements;
   final bool foyer = portee == 'foyer';
   // Le jour d'arrivee : celui d'avant quand l'annonce ne le donne pas (ancienne
-  // annonce). Quand le jour change aussi, on dit les deux (I2, 13/11/2026).
+  // annonce). Quand le jour change aussi, on dit les deux.
   final List<({String jourAvant, String jourApres, String avant, String apres})>
   lignes =
       <({String jourAvant, String jourApres, String avant, String apres})>[];
@@ -129,15 +127,15 @@ String? changementHeureDepuis(Map<String, dynamic> params, String portee) {
           .join(' ; '),
     );
   }
-  // I3 : la phrase sur La Mecque n'est vraie que si la classe y est.
+  // La phrase sur La Mecque n'est vraie que si la classe y est.
   return params['academie'] == true
       ? '$annonce ${evenements.changementHeureMecque}'
       : annonce;
 }
 
 /// L'avis donne a la direction quand la tache de nuit refuse de convertir une
-/// classe a l'heure de La Mecque (I5, 13/11/2026) : la classe et la cause, en
-/// mots simples ; `null` quand la notification n'en est pas un.
+/// classe a l'heure de La Mecque : la classe et la cause, en mots simples ;
+/// `null` quand la notification n'en est pas un.
 String? conversionRefuseeDepuis(Map<String, dynamic> params) {
   if (params['motif'] != 'conversion_refusee') return null;
   final dynamic classe = params['classe'];
@@ -165,7 +163,7 @@ NotificationContenu contenuNotificationPour(
       ? params['portee'] as String
       : '';
   final String? quand = quandDepuis(params);
-  // PUSH-1 (07/11/2026) : le comptable lit la finance comme la direction.
+  // Le comptable lit la finance comme la direction.
   final bool gestion = portee == 'direction' || portee == 'comptable';
   final push1 = t.push1.evenements;
 
@@ -182,8 +180,8 @@ NotificationContenu contenuNotificationPour(
     _ => sinon,
   };
 
-  // ANNONCES-SIMPLES (14/11/2026) : l'annonce de la direction, son titre et
-  // son debut tels que la direction les a ecrits.
+  // L'annonce de la direction, son titre et son debut tels que la direction les
+  // a ecrits.
   if (evenement == 'annonce_direction') {
     final String titreAnnonce = '${params['titre'] ?? ''}'.trim();
     final String extrait = '${params['extrait'] ?? ''}'.trim();
@@ -197,7 +195,7 @@ NotificationContenu contenuNotificationPour(
   final String titre = switch (evenement) {
     'demande_recue' => evenements.demandeRecue,
     'demande_presentation' => evenements.demandePresentation,
-    // SALLE-3-ACCUEIL : l'accueil dans l'equipe, a l'activation du compte.
+    // L'accueil dans l'equipe, a l'activation du compte.
     'bienvenue_equipe' => evenements.bienvenueEquipe,
     // NOTIF-RETENU : l'admission en salle 2. H4-BIS (directeur, 18/12/2026 :
     // aucun entretien n'est promis) : la portee posee a l'admission dit si un moment
@@ -208,21 +206,21 @@ NotificationContenu contenuNotificationPour(
       'moment_ouvert' => evenements.retenuEntretienMomentOuvert,
       _ => evenements.retenuEntretien,
     },
-    // H4-BIS (Q7, Q8 du pilote, 18/12/2026) : le refus et la pause d'une
-    // candidature ; la phrase du modele se lit dans le Dossier.
+    // Le refus et la pause d'une candidature ; la phrase du modele se lit dans
+    // le Dossier.
     'candidature_refusee' => evenements.candidatureRefusee,
     'candidature_en_pause' => evenements.candidatureEnPause,
-    // H14-A (18/12/2026) : l'essai demande par la personne elle-meme.
+    // L'essai demande par la personne elle-meme.
     'push_essai' => evenements.pushEssai,
-    // CALENDRIER-ET-PAUSES : la reponse de la direction a une demande de pause.
-    // Le prenom n'est donne que pour un enfant (le tuteur est destinataire) ;
-    // sans prenom, c'est l'adulte lui-meme.
+    // La reponse de la direction a une demande de pause. Le prenom n'est donne
+    // que pour un enfant (le tuteur est destinataire) ; sans prenom, c'est
+    // l'adulte lui-meme.
     'pause_repondue' => _pauseRepondue(params),
-    // CALENDRIER-ET-PAUSES (13/11) : la fermeture de l'academie, par classe.
+    // La fermeture de l'academie, par classe.
     'fermeture_annoncee' => _fermeture(params, levee: false),
     'fermeture_levee' => _fermeture(params, levee: true),
     'fermeture_conflit' => _fermetureConflit(params),
-    // D1-ter (03/11/2026) : le prenom de l'eleve, jamais le message lui-meme.
+    // Le prenom de l'eleve, jamais le message lui-meme.
     'message_academie_eleve' => switch ((
       portee,
       '${params['prenom'] ?? ''}'.trim(),
@@ -239,8 +237,8 @@ NotificationContenu contenuNotificationPour(
       classe: evenements.enseignantAffecteClasse,
       sinon: evenements.enseignantAffecte,
     ),
-    // SUIVI-ATTENTE : tout est pret pour le premier cours. Le tuteur lit le
-    // prenom de l'enfant ; l'eleve adulte, sa propre phrase.
+    // Tout est pret pour le premier cours. Le tuteur lit le prenom de l'enfant
+    // ; l'eleve adulte, sa propre phrase.
     'tout_est_pret' => switch ((
       portee,
       '${params['eleve_prenom'] ?? ''}'.trim(),
@@ -251,14 +249,14 @@ NotificationContenu contenuNotificationPour(
       _ => evenements.toutEstPret,
     },
     'demande_close' => evenements.demandeClose,
-    // H23 (18/12/2026) : la proposition dit le jour et l'heure de la seance chez l'enseignant.
+    // La proposition dit le jour et l'heure de la seance chez l'enseignant.
     'remplacement_propose' =>
       quand == null
           ? evenements.remplacementPropose
           : evenements.remplacementProposeQuand(quand: quand),
-    // H25 (18/12/2026) : le remplacant retenu lit que la seance lui est
-    // confiee, avec le jour et l'heure ; « maintenant » (seance commencee)
-    // sans date. L'equipe garde sa phrase.
+    // Le remplacant retenu lit que la seance lui est confiee, avec le jour et
+    // l'heure ; « maintenant » (seance commencee) sans date. L'equipe garde sa
+    // phrase.
     'remplacement_pris' => switch (portee) {
       'remplacant_maintenant' => evenements.remplacementConfieMaintenant,
       'remplacant' =>
@@ -273,12 +271,10 @@ NotificationContenu contenuNotificationPour(
     'controle_mission_attribuee' => evenements.controleMissionAttribuee,
     'controle_mission_non_controlee' => evenements.controleMissionNonControlee,
     'classe_changee' => evenements.classeChangee,
-    // PAIEMENT-UNIFIE P6 : la premiere demande de paiement dit « derniere etape ».
     'paiement_relance' =>
       params['premier'] == true
           ? evenements.paiementPremier
           : evenements.paiementRelance,
-    // FN-115b : la suspension dit sa cause quand ce n'est pas un impaye.
     'acces_suspendu_paiement' => switch (params['cause']) {
       'remboursement' => evenements.accesSuspenduRemboursement,
       'litige' => evenements.accesSuspenduLitige,
@@ -299,7 +295,6 @@ NotificationContenu contenuNotificationPour(
           : params['issue'] == 'gagne'
           ? evenements.litigeClosGagne
           : evenements.litigeClosPerdu,
-    // Fiche du 27/10, ligne 11.
     'classe_creee' => selonPortee(
       soi: evenements.classeCreeeSoi,
       foyer: evenements.classeCreeeFoyer,
@@ -324,9 +319,8 @@ NotificationContenu contenuNotificationPour(
       classe: evenements.eleveRetireClasse,
       sinon: evenements.eleveRetire,
     ),
-    // HORLOGE-ET-LIEU (12/11/2026, H3) : l'annonce du changement d'heure du
-    // pays de la personne dit l'heure exacte avant et apres ; un autre
-    // changement de creneau garde la phrase generale.
+    // L'annonce du changement d'heure du pays de la personne dit l'heure exacte
+    // avant et apres ; un autre changement de creneau garde la phrase generale.
     'creneau_change' =>
       conversionRefuseeDepuis(params) ??
           changementHeureDepuis(params, portee) ??
@@ -339,14 +333,14 @@ NotificationContenu contenuNotificationPour(
       quand == null
           ? evenements.seanceDeplacee
           : evenements.seanceDeplaceeQuand(quand: quand),
-    // SNT (03/11/2026) : aucun enseignant n'a rejoint la salle a temps.
+    // SNT : aucun enseignant n'a rejoint la salle a temps.
     'seance_reportee' =>
       quand == null
           ? t.snt.notifications.seanceReportee
           : t.snt.notifications.seanceReporteeQuand(quand: quand),
-    // H18 (18/12/2026) : la nouvelle date d'une seance reportee est fixee
-    // (famille, eleve, enseignant) ; la direction, relancee quand
-    // l'application n'a trouve aucun moment libre.
+    // La nouvelle date d'une seance reportee est fixee (famille, eleve,
+    // enseignant) ; la direction, relancee quand l'application n'a trouve aucun
+    // moment libre.
     'seance_reportee_fixee' =>
       quand == null
           ? t.h18.notifications.fixee
@@ -359,8 +353,8 @@ NotificationContenu contenuNotificationPour(
       quand == null
           ? evenements.enseignanteAbsente
           : evenements.enseignanteAbsenteQuand(quand: quand),
-    // A3 (31/10/2026) : le titulaire n'est pas entre dans la salle. A3-bis
-    // (02/11/2026) : il ne perd la seance que si un enseignant s'est propose.
+    // Le titulaire n'est pas entre dans la salle. Il ne perd la seance que si
+    // un enseignant s'est propose.
     'remplacement_avertissement' => switch (int.tryParse(
       '${params['minutes'] ?? ''}',
     )) {
@@ -371,8 +365,8 @@ NotificationContenu contenuNotificationPour(
     },
     'remplacement_pre_alerte' => evenements.remplacementPreAlerte,
     'remplacement_inutile' => evenements.remplacementInutile,
-    // H18 (18/12/2026) : le tuteur, hors de la salle, recoit aussi ces deux
-    // avis ; « restez dans la salle » ne s'adresse qu'a celui qui y est.
+    // Le tuteur, hors de la salle, recoit aussi ces deux avis ; « restez dans
+    // la salle » ne s'adresse qu'a celui qui y est.
     'titulaire_en_retard' => switch (portee) {
       'direction' => evenements.titulaireEnRetardDirection,
       'foyer' => t.h18.notifications.titulaireEnRetardFoyer,
@@ -382,11 +376,10 @@ NotificationContenu contenuNotificationPour(
       portee == 'foyer'
           ? t.h18.notifications.remplacantArriveFoyer
           : evenements.remplacantArrive,
-    // GUIDE-PRIME (11/12/2026) : le guide de l'enseignant prime (parties 6
-    // et 10).
+    // Le guide de l'enseignant prime (parties 6 et 10).
     'assiduite_avertissement' => _assiduiteAvertissement(params),
-    // ABSENCE-PERIODE (11/12/2026) : la meme alerte quand l'enseignant n'est
-    // pas revenu a la date annoncee (motif « non_retour »).
+    // La meme alerte quand l'enseignant n'est pas revenu a la date annoncee
+    // (motif « non_retour »).
     'assiduite_classe_a_retirer' when params['motif'] == 'non_retour' =>
       _guidePrimeDirection(
         params,
@@ -409,11 +402,11 @@ NotificationContenu contenuNotificationPour(
       avecNom: (String enseignant, String classe) => t.guidePrime.notifications
           .enseignantSortiNom(enseignant: enseignant, classe: classe),
     ),
-    // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur.
+    // A la direction, poses par le serveur.
     'paie_versement_manquant' => _versementManquant(params),
-    // H13 (PR 2) : la paie d'une seance examinee. La classe et le nom de
-    // l'enseignant quand le serveur les a ecrits ; jamais la phrase ni la
-    // note, ni un montant (le detail est dans la page de destination).
+    // La paie d'une seance examinee. La classe et le nom de l'enseignant quand
+    // le serveur les a ecrits ; jamais la phrase ni la note, ni un montant (le
+    // detail est dans la page de destination).
     'paie_contestation_deposee' => _contestationDeposee(params),
     'paie_cours_retenu' => switch (_texteParam(params, 'classe')) {
       final String classe => t.paieExamen.notifications.retenue(classe: classe),
@@ -423,8 +416,8 @@ NotificationContenu contenuNotificationPour(
       final String classe => t.paieExamen.notifications.decide(classe: classe),
       null => t.paieExamen.notifications.decideSansClasse,
     },
-    // H16-TER (19/12/2026) : a la direction, une somme a manque a un
-    // remboursement. Ni nom ni montant : la ligne se lit dans Finance.
+    // A la direction, une somme a manque a un remboursement. Ni nom ni montant
+    // : la ligne se lit dans Finance.
     'somme_a_remettre' => t.admin.finance.seancesPaie.manque.notification,
     'remboursement_du' =>
       params['motif'] == 'delai_depasse'
@@ -436,10 +429,10 @@ NotificationContenu contenuNotificationPour(
       classe: evenements.classeSupprimeeClasse,
       sinon: evenements.classeSupprimee,
     ),
-    // FN-028 (01/11/2026) : l'avis de fin de seance, application seulement.
+    // L'avis de fin de seance, application seulement.
     'seance_terminee' => texteSeanceTerminee(params, portee, quand),
-    // SALLE-2-ENTRETIEN (07/11/2026) : l'entretien d'une candidature. Le
-    // candidat ne lit jamais un avis ni un compte rendu.
+    // L'entretien d'une candidature. Le candidat ne lit jamais un avis ni un
+    // compte rendu.
     'entretien_reserve' ||
     'entretien_rappel' ||
     'entretien_tenu' ||
@@ -449,21 +442,21 @@ NotificationContenu contenuNotificationPour(
       portee,
       quand,
     ),
-    // ENTRETIEN-SUIT-LE-DOSSIER : a ceux qui menaient l'entretien, jamais au
-    // candidat. La cause seule, ni nom ni motif.
+    // A ceux qui menaient l'entretien, jamais au candidat. La cause seule, ni
+    // nom ni motif.
     'entretien_annule' => switch (params['cause']) {
       'refus' => t.recrutement.entretien.notifications.annuleRefus,
       'retrait' => t.recrutement.entretien.notifications.annuleRetrait,
       'pause' => t.recrutement.entretien.notifications.annulePause,
       _ => t.recrutement.entretien.notifications.annule,
     },
-    // PUSH-1 (07/11/2026) : ce qui attend un geste, par role. Aucun nom,
-    // aucun montant, aucun motif : le detail est dans la page de destination.
+    // Ce qui attend un geste, par role. Aucun nom, aucun montant, aucun motif :
+    // le detail est dans la page de destination.
     'admission_recue' => push1.admissionRecue,
     'candidature_enseignant_a_examiner' => push1.candidatureEnseignant,
     'demande_horaire_recue' => push1.demandeHoraireRecue,
-    // CY-S1 (01/12/2026) : les demandes de creneaux. Aucun nom d'eleve cote
-    // direction : le detail est dans la page de destination.
+    // CY-S1 : les demandes de creneaux. Aucun nom d'eleve cote direction : le
+    // detail est dans la page de destination.
     'creneaux_nouvelles_demandes' ||
     'creneaux_classe_peut_ouvrir' ||
     'creneaux_demande_attend' ||
@@ -475,9 +468,9 @@ NotificationContenu contenuNotificationPour(
     'places_disponibles' => texteDemandeCreneau(evenement, params),
     'creneau_personnalise_demande' => push1.creneauPersonnalise,
     'piece_identite_deposee' => push1.pieceIdentite,
-    // MESSAGERIE-PUSH (14/11/2026) : un candidat a ecrit a la direction.
+    // Un candidat a ecrit a la direction.
     'message_candidat_recu' => push1.messageCandidat,
-    // LG-1 (22/12/2026) : la famille, l'enseignant et le candidat.
+    // La famille, l'enseignant et le candidat.
     'message_recu' => push1.messageRecu,
     'signalement_eleve_recu' => push1.signalementEleve,
     'suppression_compte_demandee' => push1.suppressionCompte,
@@ -487,8 +480,8 @@ NotificationContenu contenuNotificationPour(
     'versement_coordonnees_a_valider' => push1.coordonneesAValider,
     'versement_coordonnees_validees' => push1.coordonneesValidees,
     'remboursement_demande' => push1.remboursementDemande,
-    // H1-TER (18/12/2026) : un remboursement refuse par Stripe apres son
-    // envoi ; la direction lit la cause donnee par Stripe (failure_reason).
+    // Un remboursement refuse par Stripe apres son envoi ; la direction lit la
+    // cause donnee par Stripe (failure_reason).
     'remboursement_echec' => switch (params['cause']) {
       'lost_or_stolen_card' => push1.remboursementEchecCause.cartePerdue,
       'expired_or_canceled_card' => push1.remboursementEchecCause.carteExpiree,
@@ -500,14 +493,14 @@ NotificationContenu contenuNotificationPour(
       _ => push1.remboursementEchec,
     },
     'cahier_en_retard' => push1.cahierEnRetard,
-    // GESTION-ELEVES (CONTRAT-V1 §1.8, 28/11/2026) : les sept evenements de
-    // la vague 1. Aucun nom, aucun motif : le detail est dans la destination.
+    // Les sept evenements de la vague 1. Aucun nom, aucun motif : le detail est
+    // dans la destination.
     'compte_corrige' => evenements.compteCorrige,
-    // LOT 5A (14/12/2026) : la direction demande le numero WhatsApp ; la
-    // notification informe, le geste est un bouton de l'accueil.
+    // La direction demande le numero WhatsApp ; la notification informe, le
+    // geste est un bouton de l'accueil.
     'whatsapp_demande' => evenements.whatsappDemande,
-    // MANQUES-GESTES (14/12/2026) : la direction relance la famille pour ce
-    // qui manque ; la notification le nomme, elle n'agit pas.
+    // La direction relance la famille pour ce qui manque ; la notification le
+    // nomme, elle n'agit pas.
     'famille_manques' => texteFamilleManques(params),
     'enfant_ajoute' => evenements.enfantAjoute,
     'eleve_depart_enregistre' => evenements.eleveDepartEnregistre,
@@ -538,13 +531,12 @@ NotificationContenu contenuNotificationPour(
   );
 }
 
-/// H27 (19/12/2026) : pourquoi une seance annulee, dans la cloche, avec la
-/// phrase des ecrans (H26, `motif_annulation.dart`) : a l'enseignant (portee
-/// `classe`) la raison de sa carte d'Aujourd'hui ; aux autres, la phrase de
-/// la famille. Le serveur pose le motif sur la notification
-/// (`motif_annulation_code`, `motif_annulation`, migration 20261221000000) ;
-/// sans motif (notification d'avant, aucun motif ecrit), `null` : le titre
-/// suffit, la raison se lit sur la seance. Pure.
+/// Pourquoi une seance annulee, dans la cloche, avec la phrase des ecrans (H26,
+/// `motif_annulation.dart`) : a l'enseignant (portee `classe`) la raison de sa
+/// carte d'Aujourd'hui ; aux autres, la phrase de la famille. Le serveur pose
+/// le motif sur la notification (`motif_annulation_code`, `motif_annulation`,
+/// migration 20261221000000) ; sans motif (notification d'avant, aucun motif
+/// ecrit), `null` : le titre suffit, la raison se lit sur la seance. Pure.
 String? raisonSeanceAnnuleeDepuis(
   Map<String, dynamic> params, {
   required String portee,
@@ -561,10 +553,10 @@ String? raisonSeanceAnnuleeDepuis(
       : phraseMotifAnnulation(motif, pour: LecteurMotif.famille);
 }
 
-/// MANQUES-GESTES (14/12/2026) : le texte de `famille_manques`, d'apres ce
-/// que le serveur a nomme (`manques` : `photo`, `dossier`), la portee
-/// (`soi` : l'eleve lui-meme ; sinon un tuteur) et le prenom de l'eleve. Rien de reconnu : la phrase d'un evenement inconnu, jamais un
-/// manque invente. Pure.
+/// Le texte de `famille_manques`, d'apres ce que le serveur a nomme (`manques`
+/// : `photo`, `dossier`), la portee (`soi` : l'eleve lui-meme ; sinon un
+/// tuteur) et le prenom de l'eleve. Rien de reconnu : la phrase d'un evenement
+/// inconnu, jamais un manque invente. Pure.
 String texteFamilleManques(Map<String, dynamic> params) {
   final e = t.notifications.evenements;
   final Object? brut = params['manques'];
@@ -575,10 +567,9 @@ String texteFamilleManques(Map<String, dynamic> params) {
   final String prenom = '${params['prenom'] ?? ''}'.trim();
   final bool photo = manques.contains('photo');
   final bool dossier = manques.contains('dossier');
-  // ADULTE-FICHE (14/12/2026) : l'eleve relance lui-meme (`portee` « soi »,
-  // posee par le serveur) lit sa propre phrase, a la deuxieme personne, qui
-  // nomme le bouton de son accueil. Jamais de photo pour soi : le manque de
-  // photo ne vaut que pour un mineur.
+  // L'eleve relance lui-meme (`portee` « soi », posee par le serveur) lit sa
+  // propre phrase, a la deuxieme personne, qui nomme le bouton de son accueil.
+  // Jamais de photo pour soi : le manque de photo ne vaut que pour un mineur.
   if (params['portee'] == 'soi') {
     return dossier ? e.familleDossierSoi : e.inconnu;
   }
@@ -602,7 +593,7 @@ String texteFamilleManques(Map<String, dynamic> params) {
   };
 }
 
-/// Un nombre de `params.eleves` (LOT 3), ou `null`.
+/// Un nombre de `params.eleves`, ou `null`.
 int? _nombreEleves(Map<String, dynamic> params, String cle) {
   final Object? eleves = params['eleves'];
   return eleves is Map && eleves[cle] is num
@@ -610,9 +601,9 @@ int? _nombreEleves(Map<String, dynamic> params, String cle) {
       : null;
 }
 
-/// CY-S1 (01/12/2026) : le texte d'une notification des demandes de
-/// creneaux, d'apres ce que le serveur a pose dans `params`. Un nombre absent
-/// ou illisible donne la phrase sans nombre, jamais un nombre invente. Pure.
+/// CY-S1 : le texte d'une notification des demandes de creneaux, d'apres ce que
+/// le serveur a pose dans `params`. Un nombre absent ou illisible donne la
+/// phrase sans nombre, jamais un nombre invente. Pure.
 String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
   final k = t.cy.notifications;
   int? entier(String cle) => switch (params[cle]) {
@@ -640,8 +631,8 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
       ),
       _ => k.demandeAttendSans,
     },
-    // LOT 3 (ligne 24) : le resume du matin parle aussi des eleves a placer et
-    // bloques (`params.eleves`, les nombres de la page Eleves).
+    // Le resume du matin parle aussi des eleves a placer et bloques
+    // (`params.eleves`, les nombres de la page Eleves).
     'creneaux_resume_matin' => switch ((
       entier('a_traiter'),
       entier('nouvelles_24h'),
@@ -724,12 +715,12 @@ String? creneauDeNotification(Object? brut) {
   return creneauEnMots(c);
 }
 
-/// FN-028 : le texte de l'avis de fin de seance, d'apres ce que le serveur a
-/// pose. Enseignant (portee « classe ») : les presents sur les inscrits, puis
-/// le cahier (a remplir, ou depose). Eleve et tuteur : le Travail a preparer
-/// seulement si la regle de partage l'ouvre (`travail_etat` « partage ») ;
-/// « Aucun travail a preparer. » seulement si le cahier, partage, n'en porte
-/// pas (« aucun ») ; sinon rien n'est dit du travail.
+/// Le texte de l'avis de fin de seance, d'apres ce que le serveur a pose.
+/// Enseignant (portee « classe ») : les presents sur les inscrits, puis le
+/// cahier (a remplir, ou depose). Eleve et tuteur : le Travail a preparer
+/// seulement si la regle de partage l'ouvre (`travail_etat` « partage ») ; «
+/// Aucun travail a preparer. » seulement si le cahier, partage, n'en porte pas
+/// (« aucun ») ; sinon rien n'est dit du travail.
 String texteSeanceTerminee(
   Map<String, dynamic> params,
   String portee,
@@ -780,9 +771,9 @@ String texteSeanceTerminee(
       : evenements.seanceTermineePhrases(premiere: premiere, suite: suite);
 }
 
-/// SALLE-2-ENTRETIEN : le texte d'un avis de l'entretien. La direction
-/// (portee « direction ») lit la reservation et le rappel ; le candidat lit
-/// les cinq moments (`sorte` distingue la veille des 15 minutes).
+/// Le texte d'un avis de l'entretien. La direction (portee « direction ») lit
+/// la reservation et le rappel ; le candidat lit les cinq moments (`sorte`
+/// distingue la veille des 15 minutes).
 String texteEntretien(
   String evenement,
   Map<String, dynamic> params,
@@ -882,8 +873,7 @@ String _fermeture(Map<String, dynamic> params, {required bool levee}) {
   return n.levee.mixte(retablies: retablies, abandonnees: abandonnees);
 }
 
-/// GUIDE-PRIME : l'avertissement d'assiduite, avec son rang quand le serveur
-/// le donne.
+/// L'avertissement d'assiduite, avec son rang quand le serveur le donne.
 String _assiduiteAvertissement(Map<String, dynamic> params) {
   final int? rang = int.tryParse('${params['rang'] ?? ''}');
   final int? max = int.tryParse('${params['max'] ?? ''}');
@@ -896,9 +886,8 @@ String _assiduiteAvertissement(Map<String, dynamic> params) {
   );
 }
 
-/// ABSENCE-PERIODE (11/12/2026) : une absence annoncee, avancee ou annulee
-/// par un enseignant, dite a la direction ; nommee et datee quand le serveur
-/// le donne.
+/// Une absence annoncee, avancee ou annulee par un enseignant, dite a la
+/// direction ; nommee et datee quand le serveur le donne.
 String _absencePeriode(Map<String, dynamic> params) {
   final n = t.absencePeriode.notifications;
   final String enseignant = '${params['enseignant'] ?? ''}'.trim();
@@ -930,18 +919,17 @@ String _absencePeriode(Map<String, dynamic> params) {
   };
 }
 
-/// GUIDE-PRIME : une alerte de la direction, nommee quand le serveur donne
-/// l'enseignant et la classe.
-/// ALERTES-SERVEUR (P9) : un versement de paie manquant pour le mois ecoule.
-/// Le nom quand un seul enseignant manque, le nombre sinon ; la phrase
-/// generale quand le mois ne se lit pas.
-/// Un texte du serveur, sans ses blancs ; `null` quand il manque.
+/// Une alerte de la direction, nommee quand le serveur donne l'enseignant et la
+/// classe. Un versement de paie manquant pour le mois ecoule. Le nom quand un
+/// seul enseignant manque, le nombre sinon ; la phrase generale quand le mois
+/// ne se lit pas. Un texte du serveur, sans ses blancs ; `null` quand il
+/// manque.
 String? _texteParam(Map<String, dynamic> params, String cle) {
   final String texte = '${params[cle] ?? ''}'.trim();
   return texte.isEmpty ? null : texte;
 }
 
-/// H13 (PR 2) : a la direction, un enseignant conteste la paie d'une seance.
+/// A la direction, un enseignant conteste la paie d'une seance.
 String _contestationDeposee(Map<String, dynamic> params) {
   final n = t.paieExamen.notifications;
   final String? enseignant = _texteParam(params, 'enseignant');

@@ -99,7 +99,7 @@ void main() {
         );
         expect(find.text('Votre parent observe la séance.'), findsNothing);
         expect(find.text('Ton parent observe la séance.'), findsNothing);
-        // EN-9 : sur bureau, le panneau Eleves est ouvert d'office a droite.
+        // Sur bureau, le panneau Eleves est ouvert d'office a droite.
         expect(
           find.text('Mariam'),
           taille.key == 'desktop' ? findsWidgets : findsNothing,
@@ -110,14 +110,13 @@ void main() {
         expect(find.textContaining('Terminer pour tous'), findsNothing);
         expect(find.textContaining('Prolonger'), findsNothing);
         expect(find.text('Élèves 1/3'), findsOneWidget);
-        // TB-4 (CMD-01) : Supports et les outils passent dans les Commandes,
-        // pagination et zoom aussi (plan V2 §4.2) ; un seul declencheur.
+        // Supports et les outils passent dans les Commandes, pagination et zoom
+        // aussi ; un seul declencheur.
         expect(find.text('Supports'), findsNothing);
-        // GRILLE-COMMANDES (11/11/2026) : le mot « Commandes » disparait,
-        // le declencheur s'appelle « Plus ».
+        // Le mot « Commandes » disparait, le declencheur s'appelle « Plus ».
         expect(find.text('Commandes'), findsNothing);
         expect(find.text('Plus'), findsOneWidget);
-        // TB-2 (VIS-01, D5) : Reseau a quitte la barre de l'appel.
+        // Reseau a quitte la barre de l'appel.
         expect(find.text('Réseau'), findsNothing);
         expect(_cle('bouton-reseau'), findsNothing);
         for (final String outil in <String>[
@@ -134,10 +133,9 @@ void main() {
           find.text('Zoom local, sans effet sur les autres'),
           findsNothing,
         );
-        // EN-9 : sans barre de navigation, meme sur bureau.
+        // Sans barre de navigation, meme sur bureau.
         expect(_cle('rail-seance'), findsNothing);
-        // Standard des commandes d'appel (24/10/2026) : une seule pilule,
-        // sans separateur.
+        // Standard des commandes d'appel : une seule pilule, sans separateur.
         expect(_cle('separateur-dock'), findsNothing);
         expect(_cle('signal-video'), findsOneWidget);
       });
@@ -179,11 +177,10 @@ void main() {
       ) async {
         await _monter(tester, taille.value, role: role);
         expect(tester.takeException(), isNull);
-        // TB-10 (plan V2 §19.3 point 4) : l'eleve a ses propres Commandes
-        // (lecture, focus, ecriture accordee) ; ni onglets, ni Bibliotheque,
-        // ni affichages, ni page partagee.
-        // Le panneau n'est pas ouvert ici (vue fixe) : son contenu par role
-        // est mesure dans tb_recette/autorisation_ecrire_test.dart.
+        // L'eleve a ses propres Commandes (lecture, focus, ecriture accordee) ;
+        // ni onglets, ni Bibliotheque, ni affichages, ni page partagee. Le
+        // panneau n'est pas ouvert ici (vue fixe) : son contenu par role est
+        // mesure dans tb_recette/autorisation_ecrire_test.dart.
         expect(_cle('commandes-onglets'), findsNothing);
         expect(_cle('commandes-bibliotheque'), findsNothing);
         expect(_cle('commandes-affichages'), findsNothing);
@@ -215,7 +212,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, _tailles['desktop']!);
-    // EN-9 : la salle de l'enseignant est sans barre de navigation.
+    // La salle de l'enseignant est sans barre de navigation.
     for (final String entree in <String>[
       'Journée',
       'Classes',
@@ -227,7 +224,7 @@ void main() {
     // Le seul « Séance en direct » est le titre.
     expect(find.text('Séance en direct'), findsOneWidget);
     expect(find.text('Sayyid Ibrahim'), findsWidgets);
-    // VIDEO-TUILE-1 : l'en-tete et le cercle de la vignette sans image.
+    // L'en-tete et le cercle de la vignette sans image.
     expect(find.text('SI'), findsNWidgets(2));
   });
 
@@ -251,8 +248,8 @@ void main() {
       ),
     );
     await tester.pump();
-    // EN-9 : meme avec un rappel de navigation, la salle n'a pas de barre ;
-    // on n'en sort que par Quitter (confirmation, puis cahier).
+    // Meme avec un rappel de navigation, la salle n'a pas de barre ; on n'en
+    // sort que par Quitter (confirmation, puis cahier).
     expect(_cle('rail-seance'), findsNothing);
     expect(find.text('Journée'), findsNothing);
     expect(route, isNull);

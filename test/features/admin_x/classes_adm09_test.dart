@@ -210,7 +210,7 @@ void main() {
     // Rien n'est efface : la classe fermee attend sa vue.
     expect(find.text('Classe As-Sabr'), findsNothing);
     verifierUnSeulBoutonPlein(tester);
-    // Les filtres sont replies derriere l'icone (§5 quater).
+    // Les filtres sont replies derriere l'icone.
     expect(find.text(t.admin.groupes.liste.filtreJour), findsNothing);
     await _ouvrirFiltres(tester);
     expect(find.text(t.admin.groupes.liste.filtreJour), findsOneWidget);
@@ -384,8 +384,8 @@ void main() {
     // La feuille de creation non plus.
     await tester.tap(find.byKey(ClassesPage.cleCreer));
     await tester.pumpAndSettle();
-    // NOMS-CLASSES (08/11/2026) : la feuille ne demande plus de nom ; sa
-    // phrase « nom choisi automatiquement » sert de repere.
+    // La feuille ne demande plus de nom ; sa phrase « nom choisi
+    // automatiquement » sert de repere.
     final Finder repere = find.byKey(
       const ValueKey<String>('classe-nom-automatique'),
     );

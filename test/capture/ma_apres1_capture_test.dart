@@ -1,17 +1,11 @@
-// Captures de recette de MA-APRES-1 : l'ecran unique de fin en Mode
-// Accessibilite, monte par la VRAIE salle (`SallePage`) apres « Quitter le
-// cours », vraies polices, vrai theme.
-//
 // - contenu : 390 x1 et x2, 320 x2, 1440 x1, clair et sombre ;
 // - les quatre autres etats (chargement, vide, erreur, hors ligne) : 390 x1,
-//   clair.
+// clair.
 //
-// Chaque capture mesure aussi qu'aucun mot de l'ecran n'est coupe ni
-// tronque, et qu'aucun debordement n'est leve.
+// Chaque capture mesure aussi qu'aucun mot de l'ecran n'est coupe ni tronque,
+// et qu'aucun debordement n'est leve.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Sortie versionnee
-// dans `docs/current/captures/MA-APRES-1/`. Donnees : Classe de
-// demonstration uniquement.
+// Saute sans CAPTURE_DIR. Donnees : Classe de demonstration uniquement.
 
 import 'dart:async';
 
@@ -99,10 +93,6 @@ void main() {
       });
     }
 
-    // MA-APRES-1b (revue C1-MA-R, M1) : apres « Quitter » une seance EN
-    // DIRECT de la Classe hebdomadaire, avec et sans travail, et la Classe de
-    // forme production (sans horloge, travail non branche). Sortie dans
-    // `docs/current/captures/MA-APRES-1b/`.
     for (final (
           String cas,
           Future<GroupSummaryVM?> Function() classe,

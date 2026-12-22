@@ -1,10 +1,10 @@
-// La langue des e-mails et des messages de la direction (COURRIELS-2,
-// migration 20261023140000) : chaque personne choisit la langue dans laquelle
-// elle les recoit, la direction ecrit une seule fois et le serveur traduit.
+// La langue des e-mails et des messages de la direction : chaque personne
+// choisit la langue dans laquelle elle les recoit, la direction ecrit une seule
+// fois et le serveur traduit.
 //
 // Le serveur decide de tout : quelles langues existent, laquelle est reglee,
-// qui a le droit. Flutter lit la liste, envoie le choix et ne dit « enregistre »
-// qu'apres la reponse du serveur.
+// qui a le droit. Flutter lit la liste, envoie le choix et ne dit « enregistre
+// » qu'apres la reponse du serveur.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

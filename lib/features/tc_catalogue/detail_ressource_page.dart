@@ -114,7 +114,7 @@ class _DetailEtat extends ConsumerState<DetailRessourcePage> {
     if (retour != null) {
       return () => routeur.go(retour);
     }
-    // H19-G : le retour commun (la page fermee ne se rouvre pas).
+    // Le retour commun (la page fermee ne se rouvre pas).
     return () => retourBureau(context, repli: Routes.tcBibliotheque);
   }
 
@@ -251,8 +251,8 @@ class _Corps extends StatelessWidget {
                       r.title,
                       Text(
                         r.title,
-                        // Le titre de la ressource : un cran sous le titre d'ecran
-                        // de la page (HIER-1), jamais a la meme taille. Un titre
+                        // Le titre de la ressource : un cran sous le titre
+                        // d'ecran de la page, jamais a la meme taille. Un titre
                         // arabe (contenu) se rend dans la police du Coran.
                         style: styleContenuArabe(
                           r.title,
@@ -299,7 +299,7 @@ class _Corps extends StatelessWidget {
         Ecart.vXl,
         RenduRessource(detail: detail),
         // La lecture du Coran et l'ecole suivie, quand la direction les a
-        // precisees (BIBLIOTHEQUE-UNE, D2) ; rien n'est affiche sinon.
+        // precisees ; rien n'est affiche sinon.
         if (r.lectureCoran != null || r.ecolePriere != null) ...<Widget>[
           Ecart.vSection,
           if (r.lectureCoran != null)
@@ -348,9 +348,8 @@ class _Corps extends StatelessWidget {
 
   /// Les actions reellement possibles.
   ///
-  /// **Un bouton qui ne peut pas aboutir n'est pas rendu, il n'est pas
-  /// grise** : la limite s'explique par une phrase a la place du bouton
-  /// (`lib/CLAUDE.md`, rappels de l'etape 3).
+  /// **Un bouton qui ne peut pas aboutir n'est pas rendu, il n'est pas grise**
+  /// : la limite s'explique par une phrase a la place du bouton.
   List<Widget> _actions(BuildContext context) {
     final List<Widget> sortie = <Widget>[];
 

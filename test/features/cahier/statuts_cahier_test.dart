@@ -1,4 +1,4 @@
-// S05 : les compteurs du cahier comptent tout le monde.
+// Les compteurs du cahier comptent tout le monde.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';

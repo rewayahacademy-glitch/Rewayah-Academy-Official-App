@@ -1,15 +1,11 @@
-// EN-12 (micro), decision du directeur du 27/09 : quand l'enseignant coupe
-// ou rallume son micro en salle (bouton du dock ou touche M), l'icone
-// change ET une annonce breve dit l'etat obtenu (« Micro ouvert » ou
-// « Micro coupe »), visible et lue par le lecteur d'ecran.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// S0.2 (pilote, 24/10/2026) : l'etat du micro ne s'affiche plus en bulle sur
-// la page ; seule l'infobulle du bouton rond le dit (standard des commandes
-// d'appel : icone seule, aucun mot sous le bouton), et l'annonce reste.
+// S0.2 : l'etat du micro ne s'affiche plus en bulle sur la page ; seule
+// l'infobulle du bouton rond le dit (standard des commandes d'appel : icone
+// seule, aucun mot sous le bouton), et l'annonce reste.
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';

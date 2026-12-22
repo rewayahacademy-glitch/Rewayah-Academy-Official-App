@@ -1,21 +1,21 @@
-/// ELV-2-BIS (pilote, 18/12/2026) : une seance annulee dit pourquoi, partout.
+/// Une seance annulee dit pourquoi, partout.
 ///
-/// Le motif est ecrit sur la seance par le serveur (`sessions.motif_annulation`)
-/// et lu par les vues de l'enseignant et de la famille
-/// (`mes_seances_enseignant_v`, `mes_seances_v`, colonnes `motif_annulation` et
-/// `motif_annulation_code`, migration `20261220400000`) et par la salle
-/// (`salle_etat_attente`). Deux formes, la meme regle partout :
+/// Le motif est ecrit sur la seance par le serveur
+/// (`sessions.motif_annulation`) et lu par les vues de l'enseignant et de la
+/// famille (`mes_seances_enseignant_v`, `mes_seances_v`, colonnes
+/// `motif_annulation` et `motif_annulation_code`, migration `20261220400000`)
+/// et par la salle (`salle_etat_attente`). Deux formes, la meme regle partout :
 ///
 /// - un **code**, quand l'application a annule elle-meme ou que la classe a ete
-///   fermee : l'ecran le dit dans la langue de la personne, et a sa mesure
-///   (l'enseignant, la famille, l'enfant de l'Interface guidee, qu'on tutoie et
-///   a qui on ne parle jamais d'argent) ;
+/// fermee : l'ecran le dit dans la langue de la personne, et a sa mesure
+/// (l'enseignant, la famille, l'enfant de l'Interface guidee, qu'on tutoie et a
+/// qui on ne parle jamais d'argent) ;
 /// - un **texte libre**, ecrit par la direction (changement d'horaire, ce
-///   qu'elle a ajoute a la fermeture d'une classe) : il se lit tel quel, dans
-///   sa langue d'origine.
+/// qu'elle a ajoute a la fermeture d'une classe) : il se lit tel quel, dans sa
+/// langue d'origine.
 ///
-/// Sans l'un ni l'autre, l'ecran garde sa phrase « Motif non communiqué ».
-/// Rien n'est calcule ici : l'ecran ne fait que choisir la phrase.
+/// Sans l'un ni l'autre, l'ecran garde sa phrase « Motif non communiqué ». Rien
+/// n'est calcule ici : l'ecran ne fait que choisir la phrase.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -110,12 +110,11 @@ String phraseMotifAnnulation(
   required LecteurMotif pour,
 }) => motif?.phrase(pour: pour) ?? t.etat.motifNonCommunique;
 
-/// H26 (18/12/2026) : pourquoi une seance annulee, dit a l'enseignant, la
-/// meme regle que la carte d'Aujourd'hui (ELV-2-BIS) : le motif ecrit sur la
-/// seance d'abord ; sans lui, apres son absence sans remplacant
-/// ([apresAbsenceSansRemplacant]), « Aucun remplaçant trouvé » suivi de
-/// « Séance non facturée » ; sinon « Motif non communiqué ». La page Classe et
-/// la salle de l'enseignant la lisent ici, jamais une copie.
+/// Pourquoi une seance annulee, dit a l'enseignant, la meme regle que la carte
+/// d'Aujourd'hui : le motif ecrit sur la seance d'abord ; sans lui, apres son
+/// absence sans remplacant ([apresAbsenceSansRemplacant]), « Aucun remplaçant
+/// trouvé » suivi de « Séance non facturée » ; sinon « Motif non communiqué ».
+/// La page Classe et la salle de l'enseignant la lisent ici, jamais une copie.
 ({String raison, String? suite}) raisonAnnulationEnseignant(
   MotifAnnulation? motif, {
   required bool apresAbsenceSansRemplacant,
@@ -132,9 +131,9 @@ String phraseMotifAnnulation(
   return (raison: t.etat.motifNonCommunique, suite: null);
 }
 
-/// H26 : la raison et sa suite en une phrase (« … · … »), la forme de
-/// `LigneRaisonSeance`, pour un endroit qui n'a qu'une ligne de texte (la
-/// salle qui refuse l'entree).
+/// La raison et sa suite en une phrase (« … · … »), la forme de
+/// `LigneRaisonSeance`, pour un endroit qui n'a qu'une ligne de texte (la salle
+/// qui refuse l'entree).
 String phraseRaisonEtSuite(({String raison, String? suite}) pourquoi) {
   final String? suite = pourquoi.suite;
   return suite == null || suite.isEmpty

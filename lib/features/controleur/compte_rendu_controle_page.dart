@@ -1,17 +1,15 @@
-// Compte rendu (CTR-03, CT-4) : la sortie de la salle d'observation
-// (P-CTR-03 point 12, P-CTR-04).
+// Compte rendu : la sortie de la salle d'observation.
 //
-// Decisions du directeur du 27/09/2026 (C2) et UX_REVIEW_08 n° 5, 6 et 9 :
 // - la visite et ses faits sont deja transmis a l'administration ; l'ecran ne
-//   propose aucun interrupteur de partage, il le dit en une ligne ;
+// propose aucun interrupteur de partage, il le dit en une ligne ;
 // - les faits automatiques sont en lecture seule, replies par defaut (C4) ;
 // - trois cartes sans preselection ; choisir une carte n'envoie rien : le
-//   bouton apparait 16 sous le groupe, au bord de fin ;
-// - « Rien a signaler » part en une action, sans fenetre de confirmation ni
-//   « Annuler » qui s'efface seul : on corrige par « Ajouter un complement »
-//   (C10), ce que dit l'ecran de resultat ;
-// - aucun succes sans reponse : sans serveur, l'envoi echoue et l'ecran le
-//   dit (K-28) ;
+// bouton apparait 16 sous le groupe, au bord de fin ;
+// - « Rien a signaler » part en une action, sans fenetre de confirmation ni «
+// Annuler » qui s'efface seul : on corrige par « Ajouter un complement » (C10),
+// ce que dit l'ecran de resultat ;
+// - aucun succes sans reponse : sans serveur, l'envoi echoue et l'ecran le dit
+// (K-28) ;
 // - « Plus tard » ramene au Controle, ou le compte rendu reste « a terminer ».
 
 import 'dart:async';
@@ -63,12 +61,12 @@ class CompteRenduControlePage extends ConsumerStatefulWidget {
   /// Le retour au controle ; par defaut, la destination Controle.
   final VoidCallback? onRevenir;
 
-  /// L'entree du parcours d'observation (CTR-03A) pour la visite
-  /// [seanceId] ; par defaut, sa route.
+  /// L'entree du parcours d'observation pour la visite [seanceId] ; par defaut,
+  /// sa route.
   final void Function(ChoixCompteRendu choix, String seanceId)? onObservation;
 
-  /// La discussion avec l'administration (CTR-04) sur la mission de la
-  /// visite (nulle si inconnue) ; par defaut, son fil dans Echanges.
+  /// La discussion avec l'administration sur la mission de la visite (nulle si
+  /// inconnue) ; par defaut, son fil dans Echanges.
   final void Function(String? missionId)? onEcrireAdmin;
 
   /// La cle de la carte d'un choix.
@@ -102,13 +100,12 @@ class _CompteRenduControlePageState
   @override
   void initState() {
     super.initState();
-    // Tant que la reponse n'est pas envoyee, le compte rendu est « a
-    // terminer » (doc 08 CTR-01) ; en memoire seulement (C12).
-    // La visite et ses faits partent aussitot a l'administration (C2), sans
-    // attendre la reponse du controleur : « Plus tard » ne la retient pas.
-    // La visite vient de sa seance, jamais de `missionControleProvider` :
-    // apres la seance, la mission courante est vide ou deja la suivante
-    // (revue CT-R B1).
+    // Tant que la reponse n'est pas envoyee, le compte rendu est « a terminer »
+    // ; en memoire seulement (C12). La visite et ses faits partent aussitot a
+    // l'administration (C2), sans attendre la reponse du controleur : « Plus
+    // tard » ne la retient pas. La visite vient de sa seance, jamais de
+    // `missionControleProvider` : apres la seance, la mission courante est vide
+    // ou deja la suivante (revue CT-R B1).
     final CompteRenduEnSuspens? v = visiteDeSeance(ref, widget.seanceId);
     _visite = v;
     if (v == null) return;
@@ -148,9 +145,9 @@ class _CompteRenduControlePageState
       _echec = false;
     });
     try {
-      // Un serveur muet ne bloque pas l'ecran (CTRL-DELAI-1, K-59) : passe
-      // le delai maximal, l'envoi est « non confirme », Reessayer et
-      // « Plus tard » redeviennent disponibles.
+      // Un serveur muet ne bloque pas l'ecran : passe le delai maximal, l'envoi
+      // est « non confirme », Reessayer et « Plus tard » redeviennent
+      // disponibles.
       await ref
           .read(envoiCompteRenduProvider)
           .envoyer(visite.seanceId, choix)
@@ -172,14 +169,12 @@ class _CompteRenduControlePageState
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final CompteRenduEnSuspens? visite = _visite;
     if (visite == null) {
       // Seance inconnue (rechargement, lien direct) : la visite n'est plus en
-      // memoire, jamais une autre mission (C7, revue CT-R B1). Ni annulation
-      // ni changement de controleur : la vraie cause (CTRL-MSG-1, K-59).
+      // memoire, jamais une autre mission (C7, revue CT-R B1). Ni annulation ni
+      // changement de controleur : la vraie cause.
       return VisiteInconnue(
         onEcrireAdmin: () => widget.onEcrireAdmin == null
             ? GoRouter.of(context).go(Routes.controleurEcrireAdmin(null))
@@ -210,8 +205,8 @@ class _CompteRenduControlePageState
             libelleAction: t.controleur.compteRendu.revenir,
             onAction: _revenir,
             libelleSecondaire: t.controleur.compteRendu.ecrireAdmin,
-            // Le fil de la mission de CETTE visite (P-CTR-06), la liste si
-            // son identifiant n'est pas connu ; jamais la mission courante.
+            // Le fil de la mission de CETTE visite, la liste si son identifiant
+            // n'est pas connu ; jamais la mission courante.
             onSecondaire: () => widget.onEcrireAdmin == null
                 ? GoRouter.of(context)
                       .go(Routes.controleurEcrireAdmin(visite.missionId))
@@ -258,9 +253,6 @@ class _CompteRenduControlePageState
                   ),
                 ),
                 Ecart.vSm,
-                // Phrase de contexte et lignes « quand · consequence » sous
-                // chaque option (K-58) : libelles provisoires (D4), proposes
-                // par un agent, a valider par le directeur.
                 Text(t.controleur.compteRendu.contexte, style: doux),
                 Ecart.vLg,
                 ChoiceCardGroup(
@@ -356,9 +348,8 @@ class _CompteRenduControlePageState
                             // Seul « Rien a signaler » envoie depuis cet
                             // ecran : aucun texte a garder (revue CT-R m1).
                             t.controleur.compteRendu.echecRien,
-                            // Au bord de debut, comme tout paragraphe : a
-                            // 320 px, un bord gauche irregulier se lit mal
-                            // (revue C1-CTRL-R m5).
+                            // Au bord de debut, comme tout paragraphe : a 320
+                            // px, un bord gauche irregulier se lit mal.
                             textAlign: TextAlign.start,
                             style: palette.inkStrong.applyTo(
                               textes.bodyMedium ?? const TextStyle(),
@@ -377,15 +368,14 @@ class _CompteRenduControlePageState
 }
 
 /// La visite qui n'est plus en memoire (rechargement, lien direct), sur le
-/// compte rendu comme sur l'observation (C7, CTRL-MSG-1, CTRL-MSG-2).
+/// compte rendu comme sur l'observation.
 ///
-/// Jamais une impasse (revue C1-CTRL-R M1, K-59) : la route est sans
-/// coquille, sans barre ni rail, et apres un rechargement l'historique est
-/// vide. L'ecran donne donc lui-meme la suite que son texte annonce :
-/// « Ecrire a l'administration » (la liste des Echanges, la mission n'etant
-/// pas connue) et « Revenir au controle ». `EcranResultat` et non
-/// `EmptyState` : un vide actionnable a deux sorties (manifeste section
-/// 6.3), et `EmptyState` n'en porte qu'une.
+/// Jamais une impasse : la route est sans coquille, sans barre ni rail, et
+/// apres un rechargement l'historique est vide. L'ecran donne donc lui-meme la
+/// suite que son texte annonce : « Ecrire a l'administration » (la liste des
+/// Echanges, la mission n'etant pas connue) et « Revenir au controle ».
+/// `EcranResultat` et non `EmptyState` : un vide actionnable a deux sorties
+/// (manifeste section 6.3), et `EmptyState` n'en porte qu'une.
 class VisiteInconnue extends StatelessWidget {
   /// Cree l'ecran.
   const VisiteInconnue({
@@ -537,8 +527,7 @@ class LigneTransmissionVisite extends ConsumerWidget {
 class _FaitsAutomatiques extends ConsumerStatefulWidget {
   const _FaitsAutomatiques({required this.seanceId});
 
-  /// La seance de la visite : ses faits, jamais ceux d'une autre Classe
-  /// (CTRL-SEANCE-1).
+  /// La seance de la visite : ses faits, jamais ceux d'une autre Classe.
   final String seanceId;
 
   @override
@@ -634,8 +623,7 @@ class _FaitsAutomatiquesState extends ConsumerState<_FaitsAutomatiques> {
   }
 }
 
-/// Les faits automatiques d'une visite en lignes cle-valeur (CTR-03, et le
-/// detail CTR-06 de l'Historique, CT-7).
+/// Les faits automatiques d'une visite en lignes cle-valeur.
 class LignesFaitsVisite extends StatelessWidget {
   /// Cree les lignes.
   const LignesFaitsVisite({required this.faits, super.key});

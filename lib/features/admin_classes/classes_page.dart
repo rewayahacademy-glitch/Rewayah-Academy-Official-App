@@ -1,5 +1,4 @@
-// La page Classes de la direction (GESTION-CLASSES, CL-E2, maquette
-// `docs/current/GESTION-CLASSES/maquettes/classes.html`, ecran « Classes »).
+// La page Classes de la direction.
 //
 // Ce que l'ecran fait : une liste de classes d'abord, lue par pages a curseur
 // (`lister_classes`, contrat CL-S2). Le serveur calcule la phase, les signaux,
@@ -11,10 +10,6 @@
 // Cinq etats : chargement (squelette), contenu, vide, erreur (« Reessayer »),
 // hors ligne (le bandeau de la page, et la derniere lecture qui reste). Une
 // seule barre de defilement : celle de la page.
-//
-// Un clic sur une ligne ouvre le dossier actuel de la classe
-// (`FicheClasseAdminPage`), que le lot CL-E3 remplacera ; les gestes de la
-// ligne sont ceux de l'ancienne liste.
 
 import 'dart:async';
 
@@ -113,7 +108,7 @@ class ClassesPage extends ConsumerStatefulWidget {
   /// La cle du bouton de la projection.
   static const Key cleProjection = ValueKey<String>('classes-projection');
 
-  /// « Reglages des classes » (CL-SANS-PROF), avec la capacite seulement.
+  /// « Reglages des classes », avec la capacite seulement.
   static const Key cleReglages = ValueKey<String>('classes-reglages');
 
   /// La cle de la recherche.
@@ -615,8 +610,8 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     onPress: () => unawaited(context.push<void>(Routes.adminClassesProjection)),
   );
 
-  /// « Reglages des classes » (CL-SANS-PROF) : rendu seulement avec la
-  /// capacite que les deux gestes exigent.
+  /// « Reglages des classes » : rendu seulement avec la capacite que les deux
+  /// gestes exigent.
   bool get _peutRegler =>
       ref
           .watch(capacitesDirectionProvider)
@@ -664,7 +659,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
           Ecart.vMd,
           if (aVues) ...<Widget>[_vues(false, compteurs), Ecart.vMd],
           // Au telephone, la rangee de filtres de la liste : trois puces au
-          // plus, puis « Plus » (FILTRES-1) ; le panneau est celui du bureau.
+          // plus, puis « Plus » ; le panneau est celui du bureau.
           RangeeFiltres(
             key: const ValueKey<String>('classes-filtres-rangee'),
             filtres: _menus(facettes),
@@ -1014,8 +1009,8 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
 
 // ------------------------------------------------------------------ vues
 
-/// CL-SANS-PROF : vrai quand la colonne Enseignant dit deja « Sans
-/// enseignant » ; la phase n'est alors pas redite a cote du nom.
+/// Vrai quand la colonne Enseignant dit deja « Sans enseignant » ; la phase
+/// n'est alors pas redite a cote du nom.
 bool _phaseDiteParEnseignant(LigneClasse c) =>
     c.phase == PhaseClasse.sansEnseignant &&
     !c.fermee &&
@@ -1088,11 +1083,10 @@ class _Tableau extends ConsumerWidget {
           role: RoleColonne.identifiante,
           flex: bureau ? 6 : 3,
           texte: nomDeClasse,
-          // Au bureau : le cercle, le nom, la phase a cote. CL-SANS-PROF :
-          // « Sans enseignant » n'y est pas redit, la colonne Enseignant le
-          // dit deja. A cote du nom, cette pastille debordait la colonne a
-          // 1280 et 1366 ; sous le nom, elle grandissait chaque ligne (plus
-          // que 9 lignes entieres a 1440 x 900, LISTES-1 en veut 10).
+          // Au bureau : le cercle, le nom, la phase a cote. « Sans enseignant »
+          // n'y est pas redit, la colonne Enseignant le dit deja. A cote du
+          // nom, cette pastille debordait la colonne a 1280 et 1366 ; sous le
+          // nom, elle grandissait chaque ligne.
           rendu: bureau
               ? (BuildContext _, LigneClasse c) => AvatarNom.enLigne(
                   prenom: c.libelle,

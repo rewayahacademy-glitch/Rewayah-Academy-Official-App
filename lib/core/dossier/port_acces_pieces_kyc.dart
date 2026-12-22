@@ -1,16 +1,14 @@
-/// BACK-FRONT-KYC-DIR-1 : qui peut ouvrir quelle piece d'identite, et pourquoi.
+/// Qui peut ouvrir quelle piece d'identite, et pourquoi.
 ///
-/// Regle du directeur (10/10/2026, Questions KYC-ADMIN-GENRE, Journal distant
-/// ligne 134) :
 /// - un admin ne lit que les pieces du MEME genre que le candidat ;
 /// - un admin sans genre ne lit rien (refus, jamais d'ouverture par defaut) ;
 /// - exception de demarrage : le super admin lit les deux genres, chaque
-///   ouverture hors de son genre est journalisee cote serveur, et l'ecran le
-///   dit ; la direction peut couper l'exception (reglage serveur) ;
+/// ouverture hors de son genre est journalisee cote serveur, et l'ecran le dit
+/// ; la direction peut couper l'exception (reglage serveur) ;
 /// - le controleur ne lit jamais rien de KYC.
 ///
-/// Le client ne lit ni ne compare jamais un genre (`port_revue_dossiers.dart`) :
-/// le serveur rend le VERDICT. Ce port ne decide rien, il dit pourquoi, pour
+/// Le client ne lit ni ne compare jamais un genre (`port_revue_dossiers.dart`)
+/// : le serveur rend le VERDICT. Ce port ne decide rien, il dit pourquoi, pour
 /// que chaque refus ait son message. L'ouverture reste celle du port de revue
 /// (`demanderVuePiece`, lien court, sans cache ni journal cote client) ; le
 /// serveur refuse de toute facon un acces non autorise (policy Storage et RPC).

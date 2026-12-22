@@ -1,10 +1,10 @@
-// H19-G (19/12/2026) : un navigateur simule pour les tests du retour. Il tient
-// l'historique des adresses que l'application publie
-// (`routeInformationUpdated` : une entree nouvelle, ou a la place de la
-// courante quand `replace` est vrai), et rejoue ses boutons de retour et
-// d'avance comme le fait un vrai navigateur : l'adresse de l'entree, avec son
-// etat, revient a l'application (`pushRouteInformation`, l'evenement
-// `popstate`), plus tard, jamais pendant le geste.
+// Un navigateur simule pour les tests du retour. Il tient l'historique des
+// adresses que l'application publie (`routeInformationUpdated` : une entree
+// nouvelle, ou a la place de la courante quand `replace` est vrai), et rejoue
+// ses boutons de retour et d'avance comme le fait un vrai navigateur :
+// l'adresse de l'entree, avec son etat, revient a l'application
+// (`pushRouteInformation`, l'evenement `popstate`), plus tard, jamais pendant
+// le geste.
 //
 // La fleche de l'application recule par `reculerHistorique` ; la garde des
 // espaces avance par `RetourFermeFeuille.avancerHistorique` : les deux sont

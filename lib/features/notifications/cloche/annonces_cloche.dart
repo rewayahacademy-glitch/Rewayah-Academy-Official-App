@@ -27,7 +27,7 @@ class AnnonceCloche {
     this.fermee = false,
   });
 
-  /// L'annonce telle que le port la rend (contrat du 21/11).
+  /// L'annonce telle que le port la rend.
   factory AnnonceCloche.depuis(AnnonceRecue a) => AnnonceCloche(
     id: a.id,
     titre: a.titre,
@@ -88,7 +88,7 @@ class PageAnnoncesCloche {
 
 /// Ce que la cloche demande aux annonces.
 abstract interface class SourceAnnoncesCloche {
-  /// La taille d'une page (decision du 21/11, regle 5).
+  /// La taille d'une page.
   static const int taillePage = 20;
 
   /// Vrai quand le serveur sait fermer et rouvrir une annonce : sinon, la

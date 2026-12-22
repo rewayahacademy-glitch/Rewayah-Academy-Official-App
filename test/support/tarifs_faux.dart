@@ -1,5 +1,5 @@
-// VT-CARTES-E : la lecture de `tarifs_publics()` pour les tests, au format du
-// serveur. Valeurs de test ; l'application ne les ecrit jamais en dur.
+// La lecture de `tarifs_publics()` pour les tests, au format du serveur.
+// Valeurs de test ; l'application ne les ecrit jamais en dur.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/finance/tarifs_publics.dart';
 

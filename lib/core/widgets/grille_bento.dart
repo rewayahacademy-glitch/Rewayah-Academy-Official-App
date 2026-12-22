@@ -7,7 +7,7 @@ import '../theme/app_spacing.dart';
 /// L'etendue d'une tuile : combien de colonnes et de lignes elle couvre.
 ///
 /// `2 x 1` est une tuile large, `1 x 2` une tuile haute, `1 x 1` un carre,
-/// `2 x 2` une grande tuile. La taille suit l'importance du contenu (BENTO-1).
+/// `2 x 2` une grande tuile. La taille suit l'importance du contenu.
 @immutable
 class EtendueBento {
   /// Cree une etendue.
@@ -76,20 +76,19 @@ class TuileBento {
 }
 
 /// Largeur minimale (texte 100 %) de la carte classe pour qu'elle partage sa
-/// bande avec « Avant le prochain cours » (BENTO-2b, revue BENTO-2-R M1) :
-/// a 310 px, la colonne « Duree » coupait « Duré/e » et « 45 mi/n ». Elle
-/// croit avec l'echelle du texte. Cote a cote des que la grille fait
-/// 736 px x echelle (2 x 360 + l'ecart) : a texte 100 %, ecran de 864 px
-/// avec le rail replie (80 px, gouttieres 2 x 24), 1040 px avec la barre
-/// laterale depliee ; dessous (tablette de 600 a 863 px, texte agrandi),
-/// pleine largeur. Les bascules 863/864, 1024 et 1440 x2 sont mesurees par
-/// `accueil_famille_test.dart` (BENTO-2c), sans autre source.
+/// bande avec « Avant le prochain cours » : a 310 px, la colonne « Duree »
+/// coupait « Duré/e » et « 45 mi/n ». Elle croit avec l'echelle du texte. Cote
+/// a cote des que la grille fait 736 px x echelle (2 x 360 + l'ecart) : a texte
+/// 100 %, ecran de 864 px avec le rail replie (80 px, gouttieres 2 x 24), 1040
+/// px avec la barre laterale depliee ; dessous (tablette de 600 a 863 px, texte
+/// agrandi), pleine largeur. Les bascules 863/864, 1024 et 1440 x2 sont
+/// mesurees par `accueil_famille_test.dart`, sans autre source.
 ///
-/// Partagee par l'accueil famille (BENTO-2b) et l'accueil adulte (BENTO-3),
-/// qui comparent chaque moitie de grille a cette largeur x echelle du texte
-/// (revue BENTO-3b-R m5, BENTO-3c). Sur l'accueil adulte, la grille fait
-/// l'ecran moins 128 px : bascule entre 863 et 864 px a texte 100 %, et
-/// empilement a 1440 px texte x2, mesures par `accueil_adulte_page_test.dart`.
+/// Partagee par l'accueil famille et l'accueil adulte, qui comparent chaque
+/// moitie de grille a cette largeur x echelle du texte. Sur l'accueil adulte,
+/// la grille fait l'ecran moins 128 px : bascule entre 863 et 864 px a texte
+/// 100 %, et empilement a 1440 px texte x2, mesures par
+/// `accueil_adulte_page_test.dart`.
 const double largeurMinCarteClasse = 360;
 
 /// La place d'une tuile, en cellules de la grille.
@@ -232,30 +231,30 @@ List<PlacementBento> placerBento(List<EtendueBento> etendues, int colonnes) {
   return places;
 }
 
-/// La grille Bento partagee de tous les tableaux de bord (BENTO-1).
+/// La grille Bento partagee de tous les tableaux de bord.
 ///
 /// Des tuiles de tailles variees (larges, hautes, carrees, grandes) qui
 /// s'imbriquent sans trou, jamais un damier de carres identiques.
 ///
 /// * **Colonnes** : deux sous [seuilQuatreColonnes] de largeur offerte
-///   (telephone), quatre au-dela (tablette et ordinateur). Texte agrandi
-///   seulement : tant qu'une colonne est plus etroite que
-///   [largeurMinCellule] multipliee par l'echelle du texte, la grille perd
-///   une colonne : 4, 3, 2, puis 1 (BENTO-1b, BENTO-1c). C'est la largeur
-///   UTILE par colonne qui decide, jamais l'echelle seule : a 1440 px et
-///   texte double, la grille garde plusieurs colonnes et ses tailles variees.
+/// (telephone), quatre au-dela (tablette et ordinateur). Texte agrandi
+/// seulement : tant qu'une colonne est plus etroite que [largeurMinCellule]
+/// multipliee par l'echelle du texte, la grille perd une colonne : 4, 3, 2,
+/// puis 1. C'est la largeur UTILE par colonne qui decide, jamais l'echelle
+/// seule : a 1440 px et texte double, la grille garde plusieurs colonnes et ses
+/// tailles variees.
 /// * **Ecart** : 16 px entre tuiles, dans les deux sens (K-55).
 /// * **Hauteur** : une ligne vaut [hauteurLigne] multipliee par l'echelle du
-///   texte quand elle depasse 1 ([hauteurLignePour]) ; une tuile `1 x 2` vaut
-///   deux lignes plus un ecart.
-/// * **Une colonne** : la grille repasse en une colonne de hauteur libre,
-///   dans l'ordre declare. Le contenu ne deborde donc jamais d'une hauteur
-///   fixe (320 px et texte double).
-/// * **Hauteur du contenu** ([hauteurContenu], BENTO-2) : pour les accueils
-///   dont les cartes portent des listes, des boutons et des frises, la place
-///   des tuiles (colonnes, ordre) vient de [placerBento], mais chaque tuile
-///   prend la hauteur de son contenu, jamais une hauteur fixe : rien n'est
-///   reduit ni coupe. Les tuiles s'alignent en haut de leur bande.
+/// texte quand elle depasse 1 ([hauteurLignePour]) ; une tuile `1 x 2` vaut
+/// deux lignes plus un ecart.
+/// * **Une colonne** : la grille repasse en une colonne de hauteur libre, dans
+/// l'ordre declare. Le contenu ne deborde donc jamais d'une hauteur fixe (320
+/// px et texte double).
+/// * **Hauteur du contenu** : pour les accueils dont les cartes portent des
+/// listes, des boutons et des frises, la place des tuiles (colonnes, ordre)
+/// vient de [placerBento], mais chaque tuile prend la hauteur de son contenu,
+/// jamais une hauteur fixe : rien n'est reduit ni coupe. Les tuiles s'alignent
+/// en haut de leur bande.
 class GrilleBento extends StatelessWidget {
   /// Cree la grille.
   const GrilleBento({
@@ -266,12 +265,12 @@ class GrilleBento extends StatelessWidget {
     super.key,
   });
 
-  /// Vrai (choix en bento, lot E2) : comme [hauteurContenu], chaque tuile
-  /// prend la hauteur de son contenu, mais jamais moins que ses lignes
-  /// (`lignes x ligne + ecarts`), et les tuiles d'une meme bande prennent la
-  /// meme hauteur. La forme dessinee (carre, large, haute) reste donc lisible
-  /// et le contenu ne deborde jamais. Les tuiles doivent savoir donner leur
-  /// hauteur intrinseque (aucun `LayoutBuilder` dans le contenu).
+  /// Vrai : comme [hauteurContenu], chaque tuile prend la hauteur de son
+  /// contenu, mais jamais moins que ses lignes (`lignes x ligne + ecarts`), et
+  /// les tuiles d'une meme bande prennent la meme hauteur. La forme dessinee
+  /// (carre, large, haute) reste donc lisible et le contenu ne deborde jamais.
+  /// Les tuiles doivent savoir donner leur hauteur intrinseque (aucun
+  /// `LayoutBuilder` dans le contenu).
   final bool hauteurMinimale;
 
   /// La hauteur d'une ligne a texte 100 %, a la place de [hauteurLigne].
@@ -295,19 +294,18 @@ class GrilleBento extends StatelessWidget {
 
   /// Largeur utile minimale d'une colonne, multipliee par l'echelle du texte
   /// quand elle depasse 1 (sans effet a 100 % ou moins). 112 garde quatre
-  /// colonnes a 600 px et texte 115 % (138 >= 128,8) et donne une colonne a
-  /// 320 px et texte double. Valeur sans source externe : a faire valider
-  /// par le directeur.
+  /// colonnes a 600 px et texte 115 % (138 >= 128,8) et donne une colonne a 320
+  /// px et texte double.
   static const double largeurMinCellule = 112;
 
-  /// Le nombre de colonnes pour une largeur offerte et une echelle de texte :
-  /// 4 ou 2 selon la largeur. Texte agrandi seulement : une colonne de moins
-  /// (4, 3, 2, 1) tant que la largeur utile par colonne est sous
-  /// `largeurMinCellule x echelle`. A trois colonnes, les tuiles prennent
-  /// leur [TuileBento.etendueLarge] : la grande tuile 2x2 reste la ou deux
-  /// colonnes la reduiraient (BENTO-1c). A texte 100 % ou moins, rien ne
-  /// change, meme dans une place etroite ; une place sans largeur utile
-  /// (premiere image, panneau qui s'ouvre) donne une colonne.
+  /// Le nombre de colonnes pour une largeur offerte et une echelle de texte : 4
+  /// ou 2 selon la largeur. Texte agrandi seulement : une colonne de moins (4,
+  /// 3, 2, 1) tant que la largeur utile par colonne est sous
+  /// `largeurMinCellule x echelle`. A trois colonnes, les tuiles prennent leur
+  /// [TuileBento.etendueLarge] : la grande tuile 2x2 reste la ou deux colonnes
+  /// la reduiraient. A texte 100 % ou moins, rien ne change, meme dans une
+  /// place etroite ; une place sans largeur utile (premiere image, panneau qui
+  /// s'ouvre) donne une colonne.
   static int colonnesPour(double largeur, [double echelle = 1]) {
     if (largeur <= ecart) return 1;
     int colonnes = largeur >= seuilQuatreColonnes ? 4 : 2;

@@ -1,12 +1,10 @@
-// MA-12 : recette du Mode Accessibilite.
+// Recette du Mode Accessibilite.
 //
-// 1. Reste connu de MA-11 : le parcours clavier et les cibles de la page
-//    « Interface » du tuteur, depuis la vraie coquille (vrai routeur,
-//    session de tuteur), comme dans l'application.
+// 1.
 // 2. Matrice des ecrans MA (Accueil, Ma classe, Coran, Mon espace, apres la
-//    seance, preparation, salle) pour Mariam et Idriss : trois largeurs,
-//    clair et sombre, texte a 200 %, RTL structurel, lecteur d'ecran (chaque
-//    action porte un libelle).
+// seance, preparation, salle) pour Mariam et Idriss : trois largeurs, clair et
+// sombre, texte a 200 %, RTL structurel, lecteur d'ecran (chaque action porte
+// un libelle).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';

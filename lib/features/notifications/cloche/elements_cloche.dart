@@ -1,6 +1,5 @@
-// Ce que la cloche affiche : notifications et annonces sur une seule liste
-// (CLOCHE-C, decision du directeur du 21/11/2026, regles 2 a 5). Pur et
-// teste : les ecrans ne trient ni ne comptent rien eux-memes.
+// Ce que la cloche affiche : notifications et annonces sur une seule liste. Pur
+// et teste : les ecrans ne trient ni ne comptent rien eux-memes.
 
 import 'package:flutter/foundation.dart';
 
@@ -78,8 +77,7 @@ final class ElementAnnonce extends ElementCloche {
 }
 
 /// Les elements d'un onglet, dans l'ordre d'affichage : les urgences qui
-/// attendent un geste en tete (`lib/CLAUDE.md`), puis du plus recent au plus
-/// ancien.
+/// attendent un geste en tete, puis du plus recent au plus ancien.
 ///
 /// [fermeturesLocales] : les fermetures faites sur cet appareil et pas encore
 /// relues du serveur (id vers fermee). [enAnnulation] : les annonces dont la

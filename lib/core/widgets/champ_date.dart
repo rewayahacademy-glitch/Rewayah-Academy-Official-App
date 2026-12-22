@@ -12,11 +12,11 @@ import 'pressable.dart';
 final Provider<DateTime Function()> horlogeFormulairesProvider =
     Provider<DateTime Function()>((Ref ref) => DateTime.now);
 
-/// Un champ date a choisir dans un calendrier, jamais a taper (FORM-L4).
+/// Un champ date a choisir dans un calendrier, jamais a taper.
 ///
-/// Taper `JJ/MM/AAAA` sur un telephone est la saisie qui se trompe : un jour
-/// 31 en novembre, un mois a l'envers. Le calendrier ne propose que des jours
-/// qui existent, de [aujourdhui] a un an plus tard. La langue du calendrier est
+/// Taper `JJ/MM/AAAA` sur un telephone est la saisie qui se trompe : un jour 31
+/// en novembre, un mois a l'envers. Le calendrier ne propose que des jours qui
+/// existent, de [aujourdhui] a un an plus tard. La langue du calendrier est
 /// celle de l'application (`fr`).
 class ChampDate extends StatelessWidget {
   /// Cree le champ.
@@ -90,11 +90,11 @@ class ChampDate extends StatelessWidget {
       firstDate: premierJour,
       lastDate: dernierJour,
       helpText: libelle,
-      // Le calendrier de Material a des cellules et un en-tete de taille
-      // fixe : a 320 de large, des 150 % le jour 20 passe sur deux lignes et
-      // « dim. 4 octobre » est tronque (mesure FORM-CORR-1). On plafonne donc
-      // le texte du seul calendrier a 100 % sous 360 de large et a 150 %
-      // au-dela ; le champ, lui, suit le reglage en entier.
+      // Le calendrier de Material a des cellules et un en-tete de taille fixe :
+      // a 320 de large, des 150 % le jour 20 passe sur deux lignes et « dim. 4
+      // octobre » est tronque. On plafonne donc le texte du seul calendrier a
+      // 100 % sous 360 de large et a 150 % au-dela ; le champ, lui, suit le
+      // reglage en entier.
       builder: (BuildContext contexte, Widget? dialogue) => MediaQuery(
         data: MediaQuery.of(contexte).copyWith(
           textScaler: MediaQuery.textScalerOf(contexte).clamp(

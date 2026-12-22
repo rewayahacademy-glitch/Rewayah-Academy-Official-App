@@ -1,15 +1,14 @@
-// PE-SOCLE-GESTES (parcours enseignant, 20/11/2026) : captures de preuve des
-// trois composants communs, a 390 de large (zone sure d'un telephone : 47 en
-// haut, 34 en bas), clair et sombre, francais et arabe.
+// Captures de preuve des trois composants communs, a 390 de large (zone sure
+// d'un telephone : 47 en haut, 34 en bas), clair et sombre, francais et arabe.
 //
 // - la feuille du bas : courte, longue, et la feuille « Plus » des filtres ;
 // - tirer pour actualiser, en cours, sur l'accueil du candidat (`/attente`) ;
 // - la barre du bas, sur trois ecrans reels : enseignant (Journee), famille
-//   (Accueil du tuteur), eleve (Suivi).
+// (Accueil du tuteur), eleve (Suivi).
 //
 // N'emploie que des API deja dans `main` : le meme fichier tourne sur le code
-// d'avant (prefixe `CAPTURE_PREFIXE=avant`) et d'apres (par defaut).
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// d'avant (prefixe `CAPTURE_PREFIXE=avant`) et d'apres (par defaut). Saute sans
+// CAPTURE_DIR.
 
 import 'dart:async';
 import 'dart:io';

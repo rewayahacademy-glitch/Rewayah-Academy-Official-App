@@ -155,12 +155,7 @@ abstract interface class PortHistoriqueObservationsAdmin {
 
 /// L'historique tuteur tant que son adaptateur n'est pas livre.
 ///
-/// La source existe (`guardian_session_visit`, SELECT accorde, RLS
-/// observateur = soi) : l'adaptateur reel
-/// `lib/core/tc_observation/historique_observations_supabase.dart` est ecrit
-/// par le **lot E** (`00_OWNERSHIP.md` section 3), qui remplace alors
-/// l'implementation du provider ci-dessous. D'ici la : indisponible, jamais une
-/// liste locale.
+/// D'ici la : indisponible, jamais une liste locale.
 class HistoriqueObservationsIndisponible implements PortHistoriqueObservations {
   /// Cree l'implementation.
   const HistoriqueObservationsIndisponible();

@@ -1,8 +1,8 @@
-// La coquille d'une etape du parcours du candidat (CAND-01) : la rangee
-// d'etape en haut (progression continue, « n sur N »), la question, son
-// explication, le corps ; en bas « Continuer » (le seul bouton plein) et
-// « Retour ». Posee sur le gabarit partage [PageEtape], comme l'inscription
-// (`CoquilleEtape`) : meme barre, meme colonne bornee, memes boutons.
+// La coquille d'une etape du parcours du candidat : la rangee d'etape en haut
+// (progression continue, « n sur N »), la question, son explication, le corps ;
+// en bas « Continuer » (le seul bouton plein) et « Retour ». Posee sur le
+// gabarit partage [PageEtape], comme l'inscription (`CoquilleEtape`) : meme
+// barre, meme colonne bornee, memes boutons.
 library;
 
 import 'package:flutter/material.dart';
@@ -107,9 +107,8 @@ class CoquilleParcours extends StatelessWidget {
               enCours: enCours,
               pilule: true,
               fleche: fleche,
-              // Demande du directeur du 22/10 : « Continuer » ne doit pas
-              // paraitre desactive. Il est toujours actif (aucun bouton grise,
-              // K-56) : l'aplat plein le dit, la lavande douce le cachait.
+              // Il est toujours actif (aucun bouton grise, K-56) : l'aplat
+              // plein le dit, la lavande douce le cachait.
               affirmee: true,
             ),
           Ecart.vXs,

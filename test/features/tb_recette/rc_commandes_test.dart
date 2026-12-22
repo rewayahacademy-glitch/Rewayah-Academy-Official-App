@@ -1,15 +1,13 @@
-// TB-RC, lot L2-commandes : les constats de la revue croisee TB-R
-// (05_recette/TB/REVUE_TB-R.md) et du rapport de recette (TB_RAPPORT §d)
-// sur le panneau « Commandes ». Chaque test mesure le RENDU (rectangles,
-// focus, textes poses, arbre semantique), pas un parametre.
+// Chaque test mesure le RENDU (rectangles, focus, textes poses, arbre
+// semantique), pas un parametre.
 //
-// M4 (ordre de tabulation), M7 (ce que voit la classe, K-58), m1 (un seul
-// nom du focus), m2 (Interface guidee : pictogramme et mot), m3 (largeur au
-// texte agrandi), m4 et n. 21 (chevron seulement s'il reste du contenu),
-// m8 (le fondu ne cache pas le focus et disparait en bas), m9 (focus apres
-// Ranger), m13 (pas de « non selectionne » sur le declencheur), n. 2 et
-// n. 10 (indice visible quand la feuille ou le volet est coupe), n. 9 (rien
-// ne depasse de la pagination).
+// M4 (ordre de tabulation), M7 (ce que voit la classe, K-58), m1 (un seul nom
+// du focus), m2 (Interface guidee : pictogramme et mot), m3 (largeur au texte
+// agrandi), m4 et n. 21 (chevron seulement s'il reste du contenu), m8 (le fondu
+// ne cache pas le focus et disparait en bas), m9 (focus apres Ranger), m13 (pas
+// de « non selectionne » sur le declencheur), n. 2 et n. 10 (indice visible
+// quand la feuille ou le volet est coupe), n. 9 (rien ne depasse de la
+// pagination).
 
 import 'dart:ui' show Tristate;
 

@@ -1,7 +1,7 @@
-// SOMMAIRE-SOURATES (11/11/2026) : le corpus du Coran tel que le depot le
-// porte (`supabase/migrations/0013_corpus_coranique.sql`, source Tanzil), lu
-// par les tests. Jamais une liste recopiee : les noms et les pages viennent
-// du fichier que la base a recu.
+// Le corpus du Coran tel que le depot le porte
+// (`supabase/migrations/0013_corpus_coranique.sql`, source Tanzil), lu par les
+// tests. Jamais une liste recopiee : les noms et les pages viennent du fichier
+// que la base a recu.
 import 'dart:io';
 
 import 'package:rewayah_academy/core/coran/service_coran.dart';

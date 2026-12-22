@@ -1,11 +1,9 @@
-// NON-BRANCHE-LIVRAISON 5 (08/11/2026) : le Retour eclair.
 // - Eleve : apres une seance terminee, la carte pose la question quand le
-//   serveur en pose une ; l'envoi est instantane, et revient a l'etat
-//   d'avant, avec une phrase et « Reessayer », s'il echoue
-//   (DECISION-FLUIDITE §1).
+// serveur en pose une ; l'envoi est instantane, et revient a l'etat d'avant,
+// avec une phrase et « Reessayer », s'il echoue.
 // - Enseignant : la tendance de comprehension de la Classe, agregee, au-dessus
-//   du seuil ; un echec dit comme une panne.
-// Chaque test ci-dessous est ROUGE sans ce lot.
+// du seuil ; un echec dit comme une panne. Chaque test ci-dessous est ROUGE
+// sans ce lot.
 
 import 'dart:async';
 import 'dart:convert';

@@ -91,9 +91,8 @@ AppIcon _icone(SorteEntree sorte) => switch (sorte) {
 
 /// Le libelle d'une entree, selon sa sorte.
 ///
-/// Une seance de Classe (sans eleve unique, `eleveId` vide) porte deja son
-/// nom, « Classe An-Nour » : il est dit seul, sans « Cours avec la »
-/// (recette EN-12, decision EN-RC).
+/// Une seance de Classe (sans eleve unique, `eleveId` vide) porte deja son nom,
+/// « Classe An-Nour » : il est dit seul, sans « Cours avec la ».
 String _libelle(EntreeJournee entree) => switch (entree.sorte) {
   SorteEntree.cours when entree.seance?.eleveId.isEmpty ?? false =>
     entree.seance!.elevePrenom,
@@ -101,13 +100,13 @@ String _libelle(EntreeJournee entree) => switch (entree.sorte) {
     prenom: entree.seance?.elevePrenom ?? '',
   ),
   SorteEntree.pause => t.enseignant.journee.lignePause,
-  // PRIERE-1 : « Pause de prière », le mot de la decision ; le nom de la
-  // priere reste dans l'ecran des heures de l'enseignant.
+  // « Pause de prière », le mot de la decision ; le nom de la priere reste dans
+  // l'ecran des heures de l'enseignant.
   SorteEntree.priere => t.priere.pauseDePriere,
 };
 
-/// L'heure d'un instant, a l'heure du profil ([heureChezMoi]) : la meme
-/// source que la carte « Prochaine seance » de la Journee. Lire `quand.hour`
+/// L'heure d'un instant, a l'heure du profil ([heureChezMoi]) : la meme source
+/// que la carte « Prochaine seance » de la Journee. Lire `quand.hour`
 /// directement donnait l'heure de l'appareil, et deux heures differentes pour
-/// la meme Classe sur le meme ecran (HEURES-ACCUEIL-ENSEIGNANT, 11/11/2026).
+/// la meme Classe sur le meme ecran.
 String _hhmm(DateTime quand) => heureChezMoi(quand);

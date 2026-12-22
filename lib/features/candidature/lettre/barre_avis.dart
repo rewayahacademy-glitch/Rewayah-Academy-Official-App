@@ -1,17 +1,15 @@
-// GUIDE-INTERACTIONS (directeur, 20/11/2026 : « malgre les reseaux sociaux
-// remplis de ces types d'interactions tu me sors quelque chose de 1990 ?
-// […] Pourquoi diable ces contours ? ») : la rangee de reactions d'une partie
-// du guide, a la maniere des reseaux sociaux.
+// La rangee de reactions d'une partie du guide, a la maniere des reseaux
+// sociaux.
 //
-// - Aucun contour, aucune capsule : une icone et son nombre, poses sur la
-//   page, comme sous une publication.
+// - Aucun contour, aucune capsule : une icone et son nombre, poses sur la page,
+// comme sous une publication.
 // - Le coeur donne se remplit, eclate d'un anneau de six points, depasse et se
-//   pose (ressort) ; le nombre roule (`NombreRouleaux`) ; tout se tait apres.
+// pose (ressort) ; le nombre roule (`NombreRouleaux`) ; tout se tait apres.
 // - Tout ce qui se touche s'enfonce et revient (`ToucherVivant`).
 // - Sous « Reduire les effets » : ni eclat ni rebond, le changement reste
-//   lisible (icone pleine, couleur, nombre).
-// - Un nombre nul ne s'ecrit pas : le mot le remplace (« J'aime »,
-//   « Pas clair », « Commenter »), comme sur les reseaux.
+// lisible (icone pleine, couleur, nombre).
+// - Un nombre nul ne s'ecrit pas : le mot le remplace (« J'aime », « Pas clair
+// », « Commenter »), comme sur les reseaux.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';

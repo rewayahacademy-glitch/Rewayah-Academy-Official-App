@@ -1,5 +1,4 @@
-/// SUIVI-ATTENTE (directeur, 12/11/2026 ; S1 a S9) : l'ecran du suivi de
-/// l'attente de la classe, « comme une livraison ».
+/// L'ecran du suivi de l'attente de la classe, « comme une livraison ».
 ///
 /// **Un seul ecran de suivi** (S6) : la carte compacte des accueils et les
 /// notifications y menent, ils ne le dupliquent pas. Il sert le tuteur (un
@@ -14,9 +13,9 @@
 /// une), erreur (« Reessayer »), hors ligne (bandeau de `PageShell` ; un bloc
 /// `EtatSansDonnees` quand rien n'a pu etre lu).
 ///
-/// La page defile, jamais un cadre (DECISION-DEFILEMENT-2026-11-01). Un seul
-/// bouton plein : « Choisir un autre creneau », quand une demande est close et
-/// que le serveur l'autorise (capacite lue, jamais un role).
+/// La page defile, jamais un cadre. Un seul bouton plein : « Choisir un autre
+/// creneau », quand une demande est close et que le serveur l'autorise
+/// (capacite lue, jamais un role).
 library;
 
 import 'package:flutter/material.dart';
@@ -123,7 +122,7 @@ class SuiviAttentePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     // Le tuteur et l'adulte lisent avec les mots des adultes ; l'enfant, dans
-    // son espace, avec les siens (arbitrage du 13/11/2026).
+    // son espace, avec les siens.
     final bool simple = chemins.espaceEnfant;
     void relire() => ref.invalidate(suivisAttenteProvider);
 
@@ -272,9 +271,8 @@ class _Suivi extends StatelessWidget {
             style: detail,
           ),
         ],
-        // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
-        // enseignants, en haut du suivi, visible sans defiler (famille et
-        // eleve adulte ; jamais la version simple de l'enfant).
+        // La liste des enseignants, en haut du suivi, visible sans defiler
+        // (famille et eleve adulte ; jamais la version simple de l'enfant).
         if (!estSimple(suivi)) const LienNosEnseignants(),
         Ecart.vLg,
         if (suivi.close) ...<Widget>[_Cloture(suivi: suivi), Ecart.vLg],

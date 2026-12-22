@@ -1,7 +1,7 @@
-// La vignette video de l'enseignante (CLV-04, 05, 06).
+// La vignette video de l'enseignante.
 //
-// Ratio fixe, jamais etiree (AspectRatio + contenu en `cover`). En capture,
-// un aplat aux jetons remplace la photo (plan de code section 3).
+// Ratio fixe, jamais etiree (AspectRatio + contenu en `cover`). En capture, un
+// aplat aux jetons remplace la photo (plan de code section 3).
 
 import 'package:flutter/material.dart';
 
@@ -27,23 +27,19 @@ abstract final class MesuresVignette {
   /// Desktop : ≈ 208 x 190.
   static const double largeurLarge = 208;
 
-  /// Desktop, panneau Eleves ou Supports ouvert : ≈ 192 x 175 (images
-  /// CLV-07 et CLV-08 : le titre du support garde ses deux lignes).
+  /// Desktop, panneau Eleves ou Supports ouvert : ≈ 192 x 175.
   static const double largeurLargePanneau = 192;
 
-  /// Web etroit, eleve standard : ≈ 188 x 171 (image CLV-04-05-06 web
-  /// etroit, ≈ 31 % de la largeur du support).
+  /// Web etroit, eleve standard : ≈ 188 x 171.
   static const double largeurTablette = 188;
 
-  /// Web etroit, enseignant, outils en colonne a droite : ≈ 176 x 160
-  /// (meme image, colonne CLV-06).
+  /// Web etroit, enseignant, outils en colonne a droite : ≈ 176 x 160.
   static const double largeurTabletteEnseignant = 176;
 
-  /// Interface guidee, telephone : ≈ 160 x 145 (S CLV-05).
+  /// Interface guidee, telephone : ≈ 160 x 145.
   static const double largeurGuideeMobile = 160;
 
-  /// Interface guidee, web etroit : ≈ 240 x 218 (image CLV-04-05-06 web
-  /// etroit : ≈ 41 % de la largeur du support ; S CLV-05 : 160 a 300).
+  /// Interface guidee, web etroit : ≈ 240 x 218.
   static const double largeurGuideeTablette = 240;
 
   /// Interface guidee, desktop : ≈ 300 x 273, dans sa colonne (Q8).
@@ -79,8 +75,8 @@ abstract final class MesuresVignette {
     };
   }
 
-  /// S0.2 (pilote, 24/10/2026) : dans `/salle`, la vignette est petite et
-  /// flottante, au coin de la scene : ≈ 110 au telephone, ≈ 200 ailleurs.
+  /// S0.2 : dans `/salle`, la vignette est petite et flottante, au coin de la
+  /// scene : ≈ 110 au telephone, ≈ 200 ailleurs.
   static double largeurPleinCadre(Gabarit gabarit) => gabarit == Gabarit.mobile
       ? largeurPleinCadreEtroite
       : largeurPleinCadreLarge;
@@ -98,16 +94,14 @@ abstract final class MesuresVignette {
 
 /// La video de l'enseignante en petite vignette.
 ///
-/// RUBAN-TELEPHONE (directeur, 11/11/2026, MODES-AFFICHAGE §2, regle 2) :
-/// une enveloppe mince autour de LE cadre de la salle ([CadreVisage]) : meme
-/// forme, memes coins, meme pastille du nom, meme signe du micro, meme
-/// anneau de parole, meme repli camera eteinte que la grille ; seule la
-/// taille change. Ce qui reste a la vignette : sa largeur et son rapport
-/// (jamais etiree), sa cle (`vignette-video`), le toucher qui met la classe
-/// en grand, et les barres du reseau de l'enseignant posees DANS le cadre.
-/// Dans `/salle`, le cadre vient de la portee ([PorteeMediaSalle.cadre]),
-/// le meme que celui de la grille ; en demonstration, la vignette le compose
-/// elle-meme.
+/// Une enveloppe mince autour de LE cadre de la salle ([CadreVisage]) : meme
+/// forme, memes coins, meme pastille du nom, meme signe du micro, meme anneau
+/// de parole, meme repli camera eteinte que la grille ; seule la taille change.
+/// Ce qui reste a la vignette : sa largeur et son rapport (jamais etiree), sa
+/// cle (`vignette-video`), le toucher qui met la classe en grand, et les barres
+/// du reseau de l'enseignant posees DANS le cadre. Dans `/salle`, le cadre
+/// vient de la portee ([PorteeMediaSalle.cadre]), le meme que celui de la
+/// grille ; en demonstration, la vignette le compose elle-meme.
 class VignetteVideo extends StatelessWidget {
   const VignetteVideo({
     required this.vue,
@@ -126,8 +120,8 @@ class VignetteVideo extends StatelessWidget {
   final double largeur;
 
   /// Le rapport largeur sur hauteur ; par defaut celui de la vignette
-  /// ([MesuresVignette.ratio]). Panneau des Eleves de l'ordinateur
-  /// (directeur, 11/11/2026) : 4:3, a la largeur du panneau.
+  /// ([MesuresVignette.ratio]). Panneau des Eleves de l'ordinateur : 4:3, a la
+  /// largeur du panneau.
   final double ratio;
 
   /// Faux dans la capsule du telephone (fiche 1, ligne 5) : toucher la
@@ -142,12 +136,12 @@ class VignetteVideo extends StatelessWidget {
   /// (il reste lu par le lecteur d'ecran).
   final bool avecNom;
 
-  /// RUBAN-TELEPHONE : la personne montree, a la place de celle de la portee
+  /// La personne montree, a la place de celle de la portee
   /// ([PorteeMediaSalle.identiteVignette]) ; `null` : celle de la portee.
   final String? identite;
 
-  /// RUBAN-TELEPHONE : le nom de la personne montree hors de `/salle` ;
-  /// `null` : le nom de l'enseignant.
+  /// Le nom de la personne montree hors de `/salle` ; `null` : le nom de
+  /// l'enseignant.
   final String? nom;
 
   /// La cle du cadre (tests) : [cleVignette] pour la vignette de la
@@ -160,7 +154,7 @@ class VignetteVideo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final PorteeMediaSalle? portee = PorteeMediaSalle.de(context);
-    // S0 : toucher la vignette met la classe en grand (spec D16, point 4).
+    // Toucher la vignette met la classe en grand (spec D16, point 4).
     final VoidCallback? enGrand = touchable ? portee?.onBasculerScene : null;
     final Widget vignette = _vignette(context, portee);
     if (enGrand == null) return vignette;
@@ -198,7 +192,7 @@ class VignetteVideo extends StatelessWidget {
           nom: avecNom ? nomMontre : '',
           prenom: nomMontre,
           image: qui == null ? null : portee?.video?.call(qui),
-          // PHOTOS-A : la photo par l'id de la personne montree.
+          // La photo par l'id de la personne montree.
           personneId: qui,
           libelleNom: libelle,
           coin: coin,

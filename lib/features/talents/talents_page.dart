@@ -1,12 +1,9 @@
-/// `CAND-07` : « Vos autres talents » (`/attente/talents`), le parcours
-/// facultatif de la salle d'attente, **apres l'envoi** de la candidature.
-///
-/// La direction a demande (22/10/2026) de profiter du grand nombre de candidats
-/// pour d'autres recrutements, sans les ennuyer et en leur disant pourquoi.
-/// Quatre ecrans a cartes, presque sans clavier : l'introduction (ce que
-/// l'academie en fait), les competences precises par famille (lues dans le
-/// catalogue du serveur), le niveau de chacune, la disponibilite et l'accord
-/// d'etre contacte. Un seul champ au clavier : « Autre domaine ».
+/// La direction a demande de profiter du grand nombre de candidats pour
+/// d'autres recrutements, sans les ennuyer et en leur disant pourquoi. Quatre
+/// ecrans a cartes, presque sans clavier : l'introduction (ce que l'academie en
+/// fait), les competences precises par famille (lues dans le catalogue du
+/// serveur), le niveau de chacune, la disponibilite et l'accord d'etre
+/// contacte. Un seul champ au clavier : « Autre domaine ».
 ///
 /// **Ce n'est pas un etat de la candidature.** Rien ici ne change l'etape, ne
 /// bloque un passage ni ne touche au paiement : le serveur ne lit ces reponses
@@ -15,14 +12,15 @@
 /// **Tout vient du serveur.** `lire_autres_competences()` dit si c'est ouvert
 /// (et pourquoi sinon), la version, les reponses et le catalogue ; l'ecran ne
 /// deduit aucun droit. Une personne qui a deja repondu voit ses reponses, avec
-/// « Modifier » et « Retirer » ; quand sa candidature d'enseignant est terminee,
-/// elle peut encore les lire et les retirer, plus les modifier.
+/// « Modifier » et « Retirer » ; quand sa candidature d'enseignant est
+/// terminee, elle peut encore les lire et les retirer, plus les modifier.
 ///
 /// Etats : chargement (`Skeleton`), contenu, erreur (« Reessayer »), hors ligne
 /// (le bandeau de la page le dit une fois ; rien ne s'enregistre sans reseau),
 /// capacite indisponible (« Cette etape n'est pas encore ouverte »), pas encore
-/// ouvert (candidature non envoyee), termine (candidature close, aucune reponse),
-/// aucune candidature pour ce compte (retour au portail), reponses retirees.
+/// ouvert (candidature non envoyee), termine (candidature close, aucune
+/// reponse), aucune candidature pour ce compte (retour au portail), reponses
+/// retirees.
 library;
 
 import 'package:flutter/material.dart';

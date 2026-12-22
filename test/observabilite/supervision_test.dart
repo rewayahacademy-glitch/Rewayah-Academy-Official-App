@@ -111,8 +111,8 @@ void main() {
       expect(nettoye.breadcrumbs!.single.category, 'http');
     });
 
-    // AD-11 (22.4, 26 quater) : une URL signee de piece KYC ne part jamais,
-    // ni sa cle d'objet (dans le chemin), ni son jeton (dans la requete).
+    // Une URL signee de piece KYC ne part jamais, ni sa cle d'objet (dans le
+    // chemin), ni son jeton (dans la requete).
     const String urlSignee =
         'https://gggmtelinlpseweouyav.supabase.co/storage/v1/object/sign/'
         'kyc/9f1c8e40/piece-identite.webp?token=eyJhbGciOiJIUzI1NiJ9.x';

@@ -1,7 +1,7 @@
-// D1-bis (03/11/2026) : la direction traite un signalement depuis ses
-// alertes. L'adaptateur (capacites lues, gestes envoyes, refus), puis la
-// feuille sur la vraie page des alertes, avec un serveur simule qui tient
-// l'ordre des etapes comme la migration 20261106200000.
+// La direction traite un signalement depuis ses alertes. L'adaptateur
+// (capacites lues, gestes envoyes, refus), puis la feuille sur la vraie page
+// des alertes, avec un serveur simule qui tient l'ordre des etapes comme la
+// migration 20261106200000.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

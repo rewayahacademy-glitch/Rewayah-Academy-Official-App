@@ -41,8 +41,6 @@ import 'bento_vivant.dart';
 import 'dernier_non_lu.dart';
 import 'phrase_praxis.dart';
 
-/// `ADM-01` : le centre de commande.
-///
 /// **Le zero s'affiche comme les autres valeurs** (invariant I9). Un compteur
 /// qui disparait a zero laisse douter s'il a ete charge ou s'il est reellement
 /// nul, et cette hesitation coute plus cher que la place qu'elle economise.
@@ -51,32 +49,28 @@ class TableauDeBordPage extends ConsumerStatefulWidget {
   const TableauDeBordPage({super.key, this.horloge = DateTime.now});
 
   /// D'ou vient l'instant courant.
-  ///
-  /// Injectable pour la meme raison que sur `ELV-02` et `TUT-01` : l'anciennete
-  /// des lignes se dit en jours, et un test cale sur l'horloge de la machine
-  /// changerait de resultat selon l'heure a laquelle la CI le lance.
   final DateTime Function() horloge;
 
   /// La date du jour, dans la case de Praxis (tablette et ordinateur).
   static const Key cleDate = BentoVivant.cleDate;
 
-  /// Le lien « Les chiffres de l'academie », sous la grille (21/11/2026).
+  /// Le lien « Les chiffres de l'academie », sous la grille.
   static const Key cleChiffres = ValueKey<String>('tableau-chiffres');
 
-  /// Le lien « Inviter une personne », sous la grille (29/11/2026).
+  /// Le lien « Inviter une personne », sous la grille.
   static const Key cleInviter = ValueKey<String>('tableau-inviter');
 
-  /// La section « Eleves : a faire aujourd'hui » (LOT 3, lignes 22 et 23).
+  /// La section « Eleves : a faire aujourd'hui ».
   static const Key cleEleves = ValueKey<String>('tableau-eleves');
 
   @override
   ConsumerState<TableauDeBordPage> createState() => _EtatTableauDeBord();
 }
 
-/// H7 (17/12/2026) : le premier contenu d'abord. A l'ouverture, la page ne
-/// lit que ce qu'elle montre en premier (capacites, indicateurs, alertes,
-/// deja lues par la coquille) ; les autres lectures (dossiers, recrutement,
-/// courriels, messages, creneaux, candidatures) et les compteurs de la barre
+/// Le premier contenu d'abord. A l'ouverture, la page ne lit que ce qu'elle
+/// montre en premier (capacites, indicateurs, alertes, deja lues par la
+/// coquille) ; les autres lectures (dossiers, recrutement, courriels, messages,
+/// creneaux, candidatures) et les compteurs de la barre
 /// ([attendrePremierContenu]) partent apres l'image ou les chiffres
 /// s'affichent, ou leur echec. Chaque case garde son etat de chargement.
 class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
@@ -86,10 +80,10 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
   /// sont demandees.
   bool _secondaire = false;
 
-  /// Le plus long que les lectures secondaires attendent les chiffres (pilote,
-  /// 18/12/2026) : la lecture des indicateurs n'a pas de delai de reponse ; si
-  /// elle ne repond pas, la cloche, les messages et les compteurs de la barre
-  /// partent quand meme apres ce temps, jamais retenus indefiniment.
+  /// Le plus long que les lectures secondaires attendent les chiffres : la
+  /// lecture des indicateurs n'a pas de delai de reponse ; si elle ne repond
+  /// pas, la cloche, les messages et les compteurs de la barre partent quand
+  /// meme apres ce temps, jamais retenus indefiniment.
   static const Duration _attenteMaxPremierContenu = Duration(seconds: 3);
 
   Timer? _garde;
@@ -145,9 +139,9 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     );
     if (indicateurs.hasValue || indicateurs.hasError) _apresPremierContenu();
     final IndicateursAdmin? valeurs = indicateurs.value;
-    // H10-BIS : la file de « Dossiers à valider » (rien de ce que le parcours
-    // des candidats compte deja), lue seulement quand le compteur dit qu'un
-    // dossier attend : la case n'existe pas a zero.
+    // La file de « Dossiers à valider » (rien de ce que le parcours des
+    // candidats compte deja), lue seulement quand le compteur dit qu'un dossier
+    // attend : la case n'existe pas a zero.
     final AsyncValue<List<DossierAValider>> dossiers =
         secondaire && (valeurs?.dossiersAValider ?? 0) > 0
         ? ref.watch(dossiersAValiderProvider)
@@ -158,13 +152,11 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     // la seconde changerait seule.
     final DateTime maintenant = horloge();
 
-    // Les trois plus anciens dossiers, en apercu dans la grande tuile
-    // (DASH_STRATEGIE §3.1, D6). K-47 (HL-A-6) : seulement des enseignants,
-    // comme la file ADM-02 qu'ils ouvrent. Une personne, une ligne (sa piece
-    // la plus ancienne), comme la page : H10-BIS, une personne a deux pieces
-    // n'est comptee qu'une fois. Chaque nom ouvre SON dossier par `extra`,
-    // jamais par l'URL (spec l.1933), et jamais le premier de la file
-    // (modification UX n°2, D4 (a)).
+    // Les trois plus anciens dossiers, en apercu dans la grande tuile. Une
+    // personne, une ligne (sa piece la plus ancienne), comme la page : H10-BIS,
+    // une personne a deux pieces n'est comptee qu'une fois. Chaque nom ouvre
+    // SON dossier par `extra`, jamais par l'URL (spec l.1933), et jamais le
+    // premier de la file (modification UX n°2, D4 (a)).
     final Set<String> personnesVues = <String>{};
     final List<DossierAValider> plusAnciens = <DossierAValider>[
       for (final DossierAValider d
@@ -176,21 +168,21 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
           ))
         if (personnesVues.add(d.profilId)) d,
     ];
-    // ALERTE-1 : une alerte urgente va en tete de la page, au-dessus de tout
-    // autre contenu, jusqu'a son traitement. Sans alerte urgente, la section
-    // suit les compteurs (D2 : agir, savoir, aller). Lit la capacite (le flux
-    // des alertes), jamais un role.
+    // Une alerte urgente va en tete de la page, au-dessus de tout autre
+    // contenu, jusqu'a son traitement. Sans alerte urgente, la section suit les
+    // compteurs (D2 : agir, savoir, aller). Lit la capacite (le flux des
+    // alertes), jamais un role.
     final List<Alerte>? alertes = ref.watch(alertesProvider).value;
     final bool urgence = (ref.watch(alertesUrgentesProvider) ?? 0) > 0;
-    // H10-BIS : le nombre de personnes de la page qu'ouvre la case, une
-    // seule definition au serveur (`dossiers_a_valider`) ; le compteur
-    // (`indicateurs_direction`) tant que la file n'est pas lue.
+    // Le nombre de personnes de la page qu'ouvre la case, une seule definition
+    // au serveur (`dossiers_a_valider`) ; le compteur (`indicateurs_direction`)
+    // tant que la file n'est pas lue.
     final int? dossiersAffiches = dossiers.hasValue
         ? personnesVues.length
         : valeurs?.dossiersAValider;
 
-    // H10 (directeur, 18/12/2026 : « il affiche des doublons ») : une donnee,
-    // un seul nombre sur la page, celui de la liste qu'ouvre sa case.
+    // Une donnee, un seul nombre sur la page, celui de la liste qu'ouvre sa
+    // case.
     //
     // « Demandes à trancher » : le nombre « a traiter » de la page Demandes de
     // creneaux, celui de la barre laterale (la meme lecture, partagee avec la
@@ -225,16 +217,16 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     final bool elevesEnLecture =
         !lectureCompteurs.hasValue && !lectureCompteurs.hasError;
 
-    // LUMIERE-ACCUEILS 4 : les lumieres, depuis les seuls etats du serveur
-    // (signalements, indicateurs) ; l'arbitre de `NavShell` fait tourner la
-    // plus urgente, les autres restent en lueur fixe.
-    // Les nombres que la page affiche : la lumiere et Praxis les suivent.
+    // Les lumieres, depuis les seuls etats du serveur (signalements,
+    // indicateurs) ; l'arbitre de `NavShell` fait tourner la plus urgente, les
+    // autres restent en lueur fixe. Les nombres que la page affiche : la
+    // lumiere et Praxis les suivent.
     final List<SignalAccueil<MotifDirection>> signaux = signauxDirection(
       alertes: alertes,
       indicateurs: valeurs,
       // Le chiffre de la case « Dossiers à valider ».
       dossiersAffiches: dossiersAffiches,
-      // H10 : « Demandes à trancher » s'allume sur le nombre affiche.
+      // « Demandes à trancher » s'allume sur le nombre affiche.
       demandes: demandesVues,
     );
     NatureHalo? lumiere(MotifDirection motif) {
@@ -277,10 +269,10 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
           (Alerte a) => a.gravite != GraviteAlerte.info,
         );
 
-    // VIVANT (20/11/2026) : une seule page, une seule grammaire. Chaque case
-    // lit une lecture qui existe deja ; une lecture absente (capacite
-    // indisponible : `hasValue` faux) n'affiche pas sa case. Praxis dit le
-    // blocage du moment, calcule sur ces seuls compteurs (`phrase_praxis`).
+    // VIVANT : une seule page, une seule grammaire. Chaque case lit une lecture
+    // qui existe deja ; une lecture absente (capacite indisponible : `hasValue`
+    // faux) n'affiche pas sa case. Praxis dit le blocage du moment, calcule sur
+    // ces seuls compteurs (`phrase_praxis`).
     final AttentesRecrutement? attentes = secondaire
         ? ref.watch(attentesRecrutementProvider).value
         : null;
@@ -305,11 +297,10 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     final List<CreneauDirection>? creneaux = attentes == null
         ? null
         : ref.watch(creneauxDirectionProvider).value;
-    // La file des pieces : lue seulement quand une piece attend (chaque
-    // lecture de la file est journalisee au serveur). PE-LISTE-CANDIDATURES :
-    // le serveur la trie de la plus ancienne a la plus recente
-    // (`requetePieces`) : la premiere page commence par les plus anciennes,
-    // quelle que soit la longueur de la file.
+    // La file des pieces : lue seulement quand une piece attend (chaque lecture
+    // de la file est journalisee au serveur). Le serveur la trie de la plus
+    // ancienne a la plus recente (`requetePieces`) : la premiere page commence
+    // par les plus anciennes, quelle que soit la longueur de la file.
     final PageCandidatures? pagePieces =
         (attentes?.pieceAValider.nombre ?? 0) > 0
         ? ref.watch(pageCandidaturesProvider(requetePieces)).value
@@ -334,31 +325,30 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     }
     // 3. ALLER : au telephone, le menu ne montre pas les pages d'un domaine ;
     // les destinations qui n'ont que l'Accueil pour entree restent, dans une
-    // case d'outils (jamais une liste a part). Sur tablette et ordinateur,
-    // le panneau de navigation les porte toutes (NAV-SOUS-LIENS) : la case
-    // ne s'affiche pas. Les E-mails n'y sont pas repetes quand leur case est
-    // lue.
+    // case d'outils (jamais une liste a part). Sur tablette et ordinateur, le
+    // panneau de navigation les porte toutes : la case ne s'affiche pas. Les
+    // E-mails n'y sont pas repetes quand leur case est lue.
     //
-    // H10 : une destination, une seule entree. « Classes à ouvrir » ouvrait
-    // la page de la case « Demandes à trancher » ; « Pilotage des horaires »
-    // ouvrait la page Classes (sa vue « Par horaire » s'y choisit) : l'outil
-    // « Classes » suffit.
+    // Une destination, une seule entree. « Classes à ouvrir » ouvrait la page
+    // de la case « Demandes à trancher » ; « Pilotage des horaires » ouvrait la
+    // page Classes (sa vue « Par horaire » s'y choisit) : l'outil « Classes »
+    // suffit.
     final List<OutilAccueil> tousLesOutils = <OutilAccueil>[
-      // L2-05 : les creneaux de la vitrine.
+      // Les creneaux de la vitrine.
       (
         cle: const ValueKey<String>('tableau-offres'),
         icone: AppIcons.creneaux,
         libelle: t.admin.tableau.outilsOffres,
         adresse: Routes.adminOperationsOffres,
       ),
-      // AVIS-PUBLICS : les liens de collecte des avis, et leur moderation.
+      // Les liens de collecte des avis, et leur moderation.
       (
         cle: const ValueKey<String>('tableau-avis'),
         icone: AppIcons.etoile,
         libelle: t.avis.admin.outil,
         adresse: Routes.adminOperationsAvis,
       ),
-      // COURRIELS-1 : seulement si la case des courriels n'est pas la.
+      // Seulement si la case des courriels n'est pas la.
       if (sansCaseCourriels)
         (
           cle: const ValueKey<String>('tableau-courriels'),
@@ -366,7 +356,7 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
           libelle: t.courriels.admin.outil,
           adresse: Routes.adminOperationsCourriels,
         ),
-      // DASH-ADM-PLANNING : les seances de la semaine, toutes classes.
+      // Les seances de la semaine, toutes classes.
       (
         cle: const ValueKey<String>('tableau-planning'),
         icone: AppIcons.planningGlobal,
@@ -498,11 +488,11 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // ALERTE-1 : une alerte urgente va en tete, avant tout.
+          // Une alerte urgente va en tete, avant tout.
           if (urgence) ...<Widget>[sectionAlertes, Ecart.vXxl],
           vivant,
-          // LOT 3 (lignes 22, 23) : le tableau de bord parle des eleves, avec
-          // les nombres de la page Eleves ; chaque nombre ouvre sa liste.
+          // Le tableau de bord parle des eleves, avec les nombres de la page
+          // Eleves ; chaque nombre ouvre sa liste.
           const _AFaireEleves(),
           // CHIFFRES-ACADEMIE (directeur, 21/11/2026 : il ne trouvait pas la
           // page) : une entree visible a toutes les largeurs, en plus du
@@ -548,12 +538,12 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
 
 /// « Eleves : a faire aujourd'hui » : les acces coupes pour paiement, qui
 /// ouvrent leur liste filtree ; puis l'effectif. Rien quand un serveur plus
-/// ancien ne sert pas les situations ; une forme en chargement, une phrase et
-/// « Reessayer » en echec (verificateur de #951 : chaque etat a son rendu).
+/// ancien ne sert pas les situations ; une forme en chargement, une phrase et «
+/// Reessayer » en echec.
 ///
-/// H10 (directeur, 18/12/2026 : « il affiche des doublons ») : « À placer »
-/// est la case « Élèves à placer » de la grille, et « Demandes d'horaire en
-/// attente » la case « Demandes à trancher » : ils n'y sont plus repetes.
+/// « À placer » est la case « Élèves à placer » de la grille, et « Demandes
+/// d'horaire en attente » la case « Demandes à trancher » : ils n'y sont plus
+/// repetes.
 class _AFaireEleves extends ConsumerWidget {
   const _AFaireEleves();
 
@@ -629,7 +619,7 @@ class _AFaireEleves extends ConsumerWidget {
   }
 }
 
-/// « lundi 5 octobre 2026 » : la date du jour de l'en-tete (ADMIN-SHELL-01).
+/// « lundi 5 octobre 2026 » : la date du jour de l'en-tete.
 String _dateDuJour(DateTime jour) => enTeteArabe(
   t.historique.dateLongue(
     jourSemaine: t.commun.dates.jours[jour.weekday - 1].toLowerCase(),
@@ -639,8 +629,8 @@ String _dateDuJour(DateTime jour) => enTeteArabe(
   ),
 );
 
-/// La forme de la grille le temps de la premiere lecture : la grande case,
-/// puis deux rangs de cases (D11, DESIGN-GOV §4 bis.6 regle 3).
+/// La forme de la grille le temps de la premiere lecture : la grande case, puis
+/// deux rangs de cases.
 class _SqueletteBento extends StatelessWidget {
   const _SqueletteBento();
 

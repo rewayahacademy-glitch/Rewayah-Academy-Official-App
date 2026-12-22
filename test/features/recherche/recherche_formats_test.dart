@@ -1,6 +1,6 @@
-// RECH-2 : l'ecran de recherche dans tous ses formats, sur le port de
-// demonstration : mobile, tablette, bureau, texte x2 a 320, arabe et RTL,
-// Interface guidee, puces de domaine (spec RECH-03 §4.2 a 4.6, §10.3).
+// L'ecran de recherche dans tous ses formats, sur le port de demonstration :
+// mobile, tablette, bureau, texte x2 a 320, arabe et RTL, Interface guidee,
+// puces de domaine.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -25,8 +25,8 @@ import '../../support/harnais.dart';
 import '../../support/rangee_plus.dart';
 
 /// Les libelles du rail replie de la coque admin a 768 et 1024 : poses hors du
-/// perimetre de cet ecran (la coque est a RECH-D5), tronques par conception
-/// (rail de 80, libelles masques).
+/// perimetre de cet ecran, tronques par conception (rail de 80, libelles
+/// masques).
 const Set<String> _chromeCoqueAdmin = <String>{
   'Accueil',
   'Opérations',
@@ -142,7 +142,7 @@ void main() {
       expect(find.widgetWithText(FilterPill, 'Élèves'), findsOneWidget);
       await _chercher(tester, 'fatiha');
       expect(find.widgetWithText(SectionHeader, 'Supports'), findsOneWidget);
-      // L4-07 : trois puces au plus dans la rangee, les autres sous « Plus ».
+      // Trois puces au plus dans la rangee, les autres sous « Plus ».
       await toucherFiltre(tester, find.widgetWithText(FilterPill, 'Classes'));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));

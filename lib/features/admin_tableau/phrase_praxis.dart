@@ -1,27 +1,26 @@
-// VIVANT (20/11/2026) : ce que Praxis dit sur l'accueil de la direction.
+// VIVANT : ce que Praxis dit sur l'accueil de la direction.
 //
 // Regles, simples et ecrites, sur les seuls compteurs lus au serveur :
 //
 // 1. Des candidats attendent un entretien et **aucun creneau n'est ouvert** :
-//    c'est le blocage du moment, quel que soit le reste (personne ne peut
-//    avancer sans la direction).
+// c'est le blocage du moment, quel que soit le reste (personne ne peut avancer
+// sans la direction).
 // 2. Sinon, la plus grande file parmi : pieces d'identite a valider, dossiers
-//    d'identite a valider, demandes a trancher, conversations non lues. A
-//    egalite, cet ordre.
+// d'identite a valider, demandes a trancher, conversations non lues. A egalite,
+// cet ordre.
 // 3. Sinon, si rien n'attend de decision (la meme regle que la phrase calme
-//    d'avant : quatre files vides, aucune alerte urgente ou importante), il
-//    le dit.
-// 4. Sinon (des eleves a placer, des cahiers manquants ou une alerte,
-//    que les tuiles et la section des alertes montrent deja), il se tait :
-//    jamais « rien n'attend » quand quelque chose attend.
+// d'avant : quatre files vides, aucune alerte urgente ou importante), il le
+// dit.
+// 4. Sinon (des eleves a placer, des cahiers manquants ou une alerte, que les
+// tuiles et la section des alertes montrent deja), il se tait : jamais « rien
+// n'attend » quand quelque chose attend.
 //
 // Une lecture absente (capacite indisponible, echec) ne compte pas : `null`
 // n'est jamais lu comme un zero qui parlerait.
 //
-// H10 (directeur, 18/12/2026 : « il affiche des doublons (une donnée mais de
-// deux manières différentes j'ai l'impression) ») : la phrase dit par quoi
-// commencer, **sans nombre** ; le nombre est dans la case qui ouvre la file,
-// juste en dessous. Le nombre reste lu ici pour choisir la plus grande file.
+// La phrase dit par quoi commencer, **sans nombre** ; le nombre est dans la
+// case qui ouvre la file, juste en dessous. Le nombre reste lu ici pour choisir
+// la plus grande file.
 import 'package:flutter/foundation.dart' show immutable;
 
 import '../../core/i18n/strings.g.dart';

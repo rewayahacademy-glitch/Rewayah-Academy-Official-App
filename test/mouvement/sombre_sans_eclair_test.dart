@@ -1,13 +1,13 @@
-// SOMBRE-SANS-ECLAIR (directeur, 11/11/2026) : « une fois le theme sombre
-// active, chaque changement de page montre le clair quelques millisecondes ».
+// « une fois le theme sombre active, chaque changement de page montre le clair
+// quelques millisecondes ».
 //
-// Cause mesuree sur la version web compilee (captures du lot) : le theme
-// choisi etait relu APRES la premiere image (lecture asynchrone du stockage),
-// le controleur partant de « Systeme ». Systeme clair et choix « Sombre » :
-// chaque chargement de page peignait ses premieres images en clair.
+// Cause mesuree sur la version web compilee (captures du lot) : le theme choisi
+// etait relu APRES la premiere image (lecture asynchrone du stockage), le
+// controleur partant de « Systeme ». Systeme clair et choix « Sombre » : chaque
+// chargement de page peignait ses premieres images en clair.
 //
-// Le cas que LG-FLASH ne couvrait pas : systeme CLAIR, preference SOMBRE.
-// Ce test echoue sans le correctif : la premiere image suit le systeme.
+// Le cas que LG-FLASH ne couvrait pas : systeme CLAIR, preference SOMBRE. Ce
+// test echoue sans le correctif : la premiere image suit le systeme.
 
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -32,8 +32,7 @@ import '../teaching_core/a/faux/faux_groupes.dart' show PortHorlogeMuet;
 const Key _cadre = ValueKey<String>('cadre-sombre');
 
 /// Systeme clair, preference « Sombre » deja enregistree sur l'appareil, et
-/// pour le compte de demonstration du tuteur (PREFERENCES-PAR-COMPTE : le
-/// theme suit le compte qui se connecte).
+/// pour le compte de demonstration du tuteur.
 List<Override> _sombreEnregistre() {
   final StockagePreferencesMemoire stockage = StockagePreferencesMemoire(
     <String, String>{

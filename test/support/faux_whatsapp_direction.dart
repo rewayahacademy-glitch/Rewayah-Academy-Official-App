@@ -1,5 +1,5 @@
-// LOT 5A (14/12/2026) : la fiche WhatsApp que rend le serveur, fixee pour un
-// test ou une capture (le composant `LigneWhatsappDirection`).
+// La fiche WhatsApp que rend le serveur, fixee pour un test ou une capture (le
+// composant `LigneWhatsappDirection`).
 import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 
@@ -14,11 +14,10 @@ class FauxWhatsappDirection implements PortWhatsappDirection {
   /// Le nombre de tuteurs prevenus par « Demander le numero ».
   final int notifies;
 
-  /// WHATSAPP-LISTES : l'erreur levee par la lecture, s'il y en a une.
+  /// L'erreur levee par la lecture, s'il y en a une.
   final Exception? erreur;
 
-  /// WHATSAPP-LISTES : les cibles lues, dans l'ordre (une liste affichee ne
-  /// doit en lire aucune).
+  /// Les cibles lues, dans l'ordre (une liste affichee ne doit en lire aucune).
   final List<CibleWhatsapp> lectures = <CibleWhatsapp>[];
 
   @override

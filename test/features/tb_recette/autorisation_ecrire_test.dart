@@ -1,11 +1,9 @@
-// TB-10 (plan V2 §5, §12 « Autorisation de dessin » et « Droit retire »,
-// §19.3, §20 ; UX-20 ; MA-CMD-1) : l'eleve, le Mode Accessibilite et
-// l'autorisation d'ecrire.
+// L'eleve, le Mode Accessibilite et l'autorisation d'ecrire.
 //
 // Les parcours partent de la VRAIE coquille (`/demo/salle`, K-07) et passent
 // par les vrais boutons : Commandes, Ecrire, Reduire, « Autoriser a ecrire ».
-// Les mesures portent sur le rendu : traits pris par le depot, widgets
-// montes, rectangles, outil retenu de l'appareil.
+// Les mesures portent sur le rendu : traits pris par le depot, widgets montes,
+// rectangles, outil retenu de l'appareil.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -118,7 +116,7 @@ Future<void> _glisser(WidgetTester tester, int id) async {
   await stabiliser(tester);
 }
 
-/// Rien de l'enseignant dans les Commandes de l'eleve (plan V2 §5, TB14).
+/// Rien de l'enseignant dans les Commandes de l'eleve.
 void _rienDeLEnseignant() {
   expect(find.byKey(CommandesPedagogiques.cleOnglets), findsNothing);
   expect(find.byKey(CommandesPedagogiques.cleBibliotheque), findsNothing);
@@ -359,8 +357,8 @@ void main() {
           SituationTb.per01,
           taille: taille,
         );
-        // PER-01 : Zaynab seule autorisee (quatrieme ligne, la liste
-        // defile jusqu'a elle) ; Mariam (depliee) non.
+        // Zaynab seule autorisee (quatrieme ligne, la liste defile jusqu'a
+        // elle) ; Mariam (depliee) non.
         final Finder zaynab = find.byKey(
           const ValueKey<String>('peut-ecrire-Zaynab'),
         );
@@ -592,8 +590,6 @@ void main() {
         'gabarit) repose quand meme l outil retenu', (
       WidgetTester tester,
     ) async {
-      // La guidee : au telephone la salle MA-CMD-1, au bureau la salle de
-      // l'eleve ; l'entree change de place dans l'arbre.
       final VueSeance autoriseeG = DonneesSeanceDemo.vueTb(
         RoleSeance.guidee,
         SituationTb.autorisationEcrire,
@@ -901,9 +897,8 @@ void main() {
       });
     }
 
-    // Verification TB-10 : en arabe a 320 x2, « الكتابة مسموحة » etait
-    // tronque en « الكتاب… » sur la ligne de Mariam. Les mentions d'etat de
-    // la ligne (statut, droit d'ecrire) se lisent entieres, dans la carte.
+    // Les mentions d'etat de la ligne (statut, droit d'ecrire) se lisent
+    // entieres, dans la carte.
     for (final AppLocale langue in <AppLocale>[AppLocale.ar, AppLocale.fr]) {
       testWidgets('320 x2 ${langue.languageCode}, enseignant : les mentions '
           'd etat de la ligne de l eleve ne sont jamais tronquees', (

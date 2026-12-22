@@ -1,7 +1,6 @@
-// H19-G (famille S3-01, 19/12/2026) : le bouton du recapitulatif du parcours
-// ramene d'ou l'on vient et le dit. Avant ce lot, il disait toujours
-// « Retour au Foyer » et menait au Foyer, d'ou que l'on vienne (l'Accueil,
-// le profil d'un eleve, les demandes).
+// Le bouton du recapitulatif du parcours ramene d'ou l'on vient et le dit.
+// Avant ce lot, il disait toujours « Retour au Foyer » et menait au Foyer, d'ou
+// que l'on vienne (l'Accueil, le profil d'un eleve, les demandes).
 
 import 'dart:async';
 

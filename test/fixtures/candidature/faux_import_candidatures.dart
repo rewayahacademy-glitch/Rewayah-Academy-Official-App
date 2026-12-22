@@ -1,20 +1,19 @@
-// Le double du port de l'import des formulaires, oracle des tests de widget
-// d'`ADM-23` et de ses captures. Importe par aucune ligne de production
-// (`CONTRAT_PORTS_CANDIDATURES.md`, section 2).
+// Importe par aucune ligne de production.
 //
 // Il ne lit pas le fichier : il rend l'apercu et le rapport qu'on lui donne, et
 // note chaque appel (le texte envoye, le mappage, le jeton, les choix, la cle
-// d'idempotence) pour qu'un test prouve ce qui part au serveur. Un test qui veut
-// un refus le programme. **Aucune personne reelle** : les noms sont fictifs, les
-// adresses en `@test.invalid`, les numeros hors plan de numerotation.
+// d'idempotence) pour qu'un test prouve ce qui part au serveur. Un test qui
+// veut un refus le programme. **Aucune personne reelle** : les noms sont
+// fictifs, les adresses en `@test.invalid`, les numeros hors plan de
+// numerotation.
 
 import 'dart:async';
 
 import 'package:rewayah_academy/core/candidature/modeles_import_candidatures.dart';
 import 'package:rewayah_academy/core/candidature/port_import_candidatures.dart';
 
-/// Les 14 titres du questionnaire arabe (`MAPPAGE_IMPORT_FORMULAIRES.md`,
-/// section 2), tels qu'un export Google Sheets les donne.
+/// Les 14 titres du questionnaire arabe, tels qu'un export Google Sheets les
+/// donne.
 const List<String> titresFormulaire = <String>[
   'Horodateur',
   'هل أنت',

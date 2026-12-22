@@ -1,20 +1,10 @@
-// FERMETURE-15, revue finale du 04/12 (point 1, arbitrage) : la fin de la
-// seance vit avec l'APPEL, pas avec l'ecran de la salle.
-//
 // Salle reduite (l'appel continue, la page de la salle est demontee) :
 // l'enseignant passe sur la page de sa Classe, l'eleve revient en arriere.
-// Sans ce pilote, ils n'avaient ni cloche, ni avertissement, ni compte a
-// rebours, ni sortie locale : le guide promet « une cloche pour toutes les
-// parties ».
 //
-// Ce pilote tient ce que la couche de la salle tenait : la cloche (une fois
-// par seance, meme apres un rechargement), l'avertissement des cinq minutes,
-// le compte a rebours et la sortie locale a la coupure + 5 s quand l'heure du
-// serveur est connue. Il vit dans `SeanceVivante`, que le controleur de
-// session tient le temps de l'appel, a cote de la veille de fermeture du
-// moteur. La couche de la salle (`CoucheFinSeance`) et l'ile de la salle
-// reduite (`BarreSeanceEnDirect`) ne font que l'afficher. La cloche sonne
-// d'ici : quel que soit l'ecran.
+// Il vit dans `SeanceVivante`, que le controleur de session tient le temps de
+// l'appel, a cote de la veille de fermeture du moteur. La couche de la salle
+// (`CoucheFinSeance`) et l'ile de la salle reduite (`BarreSeanceEnDirect`) ne
+// font que l'afficher. La cloche sonne d'ici : quel que soit l'ecran.
 
 import 'dart:async';
 
@@ -48,13 +38,12 @@ const Duration relectureHeureSautee = Duration(seconds: 5);
 
 /// La fin d'une seance, le temps de l'appel.
 class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
-  /// Cree le pilote de [seanceId]. [maintenant] : l'heure du serveur (celle
-  /// du chrono) ; [heureServeurConnue] : vrai quand cette heure vient du
-  /// serveur ; [cloche], [memoire], [sonnees] : la cloche et ses marques ;
-  /// [fermer] : la sortie locale du moteur (celle que la veille de fermeture
-  /// emploie quand le serveur dit la seance finie) ; [heureConfirmee] : faux
-  /// tant qu'un saut de l'horloge de l'appareil n'a pas ete corrige par une
-  /// relecture reussie de l'heure du serveur.
+  /// [maintenant] : l'heure du serveur (celle du chrono) ; [heureServeurConnue]
+  /// : vrai quand cette heure vient du serveur ; [cloche], [memoire], [sonnees]
+  /// : la cloche et ses marques ; [fermer] : la sortie locale du moteur (celle
+  /// que la veille de fermeture emploie quand le serveur dit la seance finie) ;
+  /// [heureConfirmee] : faux tant qu'un saut de l'horloge de l'appareil n'a pas
+  /// ete corrige par une relecture reussie de l'heure du serveur.
   PiloteFinSeance({
     required this._seanceId,
     required DateTime Function() maintenant,
@@ -287,7 +276,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     if (!finPassee && !_entreAvantFin) {
       _entreAvantFin = true;
       // Second passage (point 8) : la presence avant la fin survit a un
-      // rechargement de la page ou a une reconnexion (nouveau pilote).
+      // rechargement de la page ou a une reconnexion.
       try {
         _memoire().noterPresent(_seanceId, maintenant);
       } on Object catch (e) {
@@ -305,10 +294,9 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
         maintenant.add(AppMouvement.annonceGesteMaintien * 2),
         coupure,
       );
-      // Arbitrage du 04/12, 04:35 (point 3) : la tolerance de 10 s n'ecarte
-      // que les ENTREES tardives. Qui etait la avant la fin l'entend, meme
-      // au retour au premier plan ou a un minuteur reveille en retard, tant
-      // que la salle n'est pas coupee ; qui entre apres, non.
+      // Qui etait la avant la fin l'entend, meme au retour au premier plan ou a
+      // un minuteur reveille en retard, tant que la salle n'est pas coupee ;
+      // qui entre apres, non.
       final bool aLHeure =
           maintenant.difference(fin.finPrevueUtc) <= retardClocheTolere;
       final bool pasCoupee = coupure == null || maintenant.isBefore(coupure);
@@ -481,14 +469,12 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
 /// ([CoucheFinSeance]) a la barre du haut ([DecompteFinSeance]), qui seule
 /// dit la fin. Un changement du pilote redessine qui le lit.
 class PorteeFinSeance extends InheritedNotifier<PiloteFinSeance> {
-  /// Donne [pilote] a [child].
   const PorteeFinSeance({
     required PiloteFinSeance pilote,
     required super.child,
     super.key,
   }) : super(notifier: pilote);
 
-  /// Le pilote de la fin le plus proche, ou `null` (hors de la salle).
   static PiloteFinSeance? de(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<PorteeFinSeance>()?.notifier;
 

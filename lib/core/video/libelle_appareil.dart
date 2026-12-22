@@ -2,10 +2,9 @@ import 'libelle_appareil_natif.dart'
     if (dart.library.js_interop) 'libelle_appareil_web.dart'
     as plateforme;
 
-/// SALLE-SECOND-APPAREIL (directeur, 23/11/2026) : l'etiquette lisible de
-/// l'appareil, « Chrome · Android ». **Jamais une adresse IP** : seulement le
-/// navigateur et le systeme, que l'on montre a la personne pour qu'elle
-/// reconnaisse l'appareil qui demande a entrer.
+/// L'etiquette lisible de l'appareil, « Chrome · Android ». **Jamais une
+/// adresse IP** : seulement le navigateur et le systeme, que l'on montre a la
+/// personne pour qu'elle reconnaisse l'appareil qui demande a entrer.
 String libelleAppareilCourant() => libelleDepuisAgent(
   plateforme.agentUtilisateur(),
   repli: plateforme.systemeNatif(),

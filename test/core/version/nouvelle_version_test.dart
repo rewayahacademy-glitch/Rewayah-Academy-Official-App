@@ -1,4 +1,4 @@
-// Lot demarrage (audit du 25/10/2026, point b) : la nouvelle version prete.
+// Lot demarrage : la nouvelle version prete.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,8 +59,8 @@ void main() {
     expect(empreinteVersion('{"app_name":"x"}'), isNull);
   });
 
-  // RECHARGE-1 (03/11/2026) : en production, `version.json` ne change pas
-  // d'un deploiement a l'autre (pas de --build-number) ; l'ETag du code, si.
+  // En production, `version.json` ne change pas d'un deploiement a l'autre (pas
+  // de --build-number) ; l'ETag du code, si.
   test('empreinte servie : version.json et ETag du code', () {
     const String version = '0.2.0+1';
     final String? avant = empreinteServie(version, '"aaa"');
@@ -84,9 +84,8 @@ void main() {
     expect(find.text(t.miseAJour.prete), findsNothing);
   });
 
-  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : une nouvelle version
-  // detectee ne montre JAMAIS d'avis ni de bouton, et ne recharge rien tant
-  // que la personne est la.
+  // Une nouvelle version detectee ne montre JAMAIS d'avis ni de bouton, et ne
+  // recharge rien tant que la personne est la.
   testWidgets('nouveau numero de build : aucun avis, aucun rechargement', (
     WidgetTester tester,
   ) async {

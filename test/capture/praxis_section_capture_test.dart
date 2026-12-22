@@ -1,14 +1,13 @@
-// Captures de la section « Praxis » de « Acces des agents IA » (PX-3, R3) :
-// 360 px de large, francais et arabe (de droite a gauche), clair.
+// Captures de la section « Praxis » de « Acces des agents IA » : 360 px de
+// large, francais et arabe (de droite a gauche), clair.
 //
 // Etats : contenu (reglages, cles, journal), cle emise (le secret montre une
-// fois), vide (aucune cle, aucun envoi), erreur de lecture, hors ligne,
-// double verification manquante. Sur la VRAIE page « Acces des agents IA » :
-// la section est posee sous la liste des jetons d'observation.
+// fois), vide (aucune cle, aucun envoi), erreur de lecture, hors ligne, double
+// verification manquante. Sur la VRAIE page « Acces des agents IA » : la
+// section est posee sous la liste des jetons d'observation.
 //
 // Les donnees sont fictives (`test/support/faux_service_praxis.dart`) : aucune
-// personne reelle, aucune vraie cle. Saute sans CAPTURE_DIR (voir
-// `test/capture/LISEZ-MOI.md`).
+// personne reelle, aucune vraie cle. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -73,16 +73,14 @@ class GroupeAdmin {
       creneau: Creneau(
         jour: entier('weekday'),
         heure: entier('hour_local'),
-        // HORAIRES-MINUTES : rendue par `groupes_admin_avec_minutes()` (0 sinon).
+        // Rendue par `groupes_admin_avec_minutes()` (0 sinon).
         minute: entier('minute_local'),
-        // `groupes_admin()` rend le fuseau de la classe : depuis HORLOGE-ET-LIEU
-        // (12/11/2026) c'est celui de l'academie, plus Paris. Paris reste le repli
-        // d'un serveur qui ne le rendrait pas.
+        // Paris reste le repli d'un serveur qui ne le rendrait pas.
         fuseau: json['timezone_iana'] as String? ?? 'Europe/Paris',
       ),
       nombreMembres: entier('nombre_membres'),
       actif: json['actif'] as bool? ?? false,
-      // ENS-PAYS-1 : lu des que `groupes_admin()` le rend (BR-1), nul avant.
+      // Lu des que `groupes_admin()` le rend, nul avant.
       teacherPays: json['teacher_country'] as String?,
     );
   }
@@ -236,7 +234,6 @@ class ServiceGroupesSupabase implements ServiceGroupes {
   Future<List<GroupeAdmin>> groupes() async {
     List<dynamic> reponse;
     try {
-      // RESTES-CL R-08 : la meme liste, avec la minute de chaque classe.
       reponse = await _client.rpc<List<dynamic>>('groupes_admin_avec_minutes');
     } on PostgrestException catch (e) {
       // PGRST202 / 42883 : serveur pas encore a jour, l'ancienne liste (heure
@@ -266,8 +263,7 @@ class ServiceGroupesSupabase implements ServiceGroupes {
         .toList(growable: false);
   }
 
-  /// Un refus du serveur (CAND-Q15 : piece d'identite, acces, genre,
-  /// plafond, collisions) arrive en [CreationClasseRefusee], jamais avec le
+  /// Un refus du serveur arrive en [CreationClasseRefusee], jamais avec le
   /// texte SQL.
   @override
   Future<String> creer({
@@ -286,21 +282,21 @@ class ServiceGroupesSupabase implements ServiceGroupes {
         'p_weekday': creneau.jour,
         'p_hour_local': creneau.heure,
         'p_seuil_max': seuilMax,
-        // L3-06 : signature gardee (8 arguments). Fuseau et couleur ne sont
-        // pas saisis dans cet ecran : null, le serveur retient Europe/Paris
-        // et aucune couleur.
+        // Signature gardee (8 arguments). Fuseau et couleur ne sont pas saisis
+        // dans cet ecran : null, le serveur retient Europe/Paris et aucune
+        // couleur.
         'p_timezone_iana': null,
         'p_couleur_jeton': null,
       },
     ),
   );
 
-  /// CLASSES-DUREE (23/10/2026) : changer le jour ou l'heure d'une classe qui a
-  /// son enseignant repasse le predicat d'affectation cote serveur. Son refus
-  /// (couverture par les disponibilites, collisions, plafond d'heures, compte,
-  /// genre) arrive en [AffectationRefusee], le meme type que la confirmation
-  /// d'un enseignant, jamais avec le texte SQL. Les autres erreurs (droit,
-  /// seuil trop bas, reseau) passent telles quelles.
+  /// Changer le jour ou l'heure d'une classe qui a son enseignant repasse le
+  /// predicat d'affectation cote serveur. Son refus (couverture par les
+  /// disponibilites, collisions, plafond d'heures, compte, genre) arrive en
+  /// [AffectationRefusee], le meme type que la confirmation d'un enseignant,
+  /// jamais avec le texte SQL. Les autres erreurs (droit, seuil trop bas,
+  /// reseau) passent telles quelles.
   @override
   Future<void> modifier({
     required String groupeId,
@@ -310,8 +306,8 @@ class ServiceGroupesSupabase implements ServiceGroupes {
   }) async {
     try {
       try {
-        // HORLOGE-ET-LIEU (B2) : l'heure est envoyee avec son fuseau ; le serveur
-        // la convertit vers le fuseau de la classe.
+        // L'heure est envoyee avec son fuseau ; le serveur la convertit vers le
+        // fuseau de la classe.
         await _client.rpc<void>(
           'modifier_groupe_fuseau',
           params: <String, dynamic>{
@@ -337,18 +333,18 @@ class ServiceGroupesSupabase implements ServiceGroupes {
             'p_seuil_max': seuilMax,
             'p_weekday': creneau.jour,
             'p_hour_local': creneau.heure,
-            // L3-06 : signature gardee (7 arguments). null laisse fuseau et
-            // couleur inchanges cote serveur.
+            // Signature gardee (7 arguments). null laisse fuseau et couleur
+            // inchanges cote serveur.
             'p_timezone_iana': null,
             'p_couleur_jeton': null,
           },
         );
       }
     } on PostgrestException catch (e) {
-      // NOMS-CLASSES (08/11/2026) : une autre classe active porte deja ce nom.
+      // Une autre classe active porte deja ce nom.
       if (e.message == NomClasseDejaPris.code) throw const NomClasseDejaPris();
-      // HORLOGE-ET-LIEU (B2) : l'ancienne fonction, sans fuseau, a voulu
-      // deplacer une heure : le serveur refuse, rien n'est modifie.
+      // L'ancienne fonction, sans fuseau, a voulu deplacer une heure : le
+      // serveur refuse, rien n'est modifie.
       if (e.message.startsWith('RechargerPourModifier')) {
         throw const CreneauRefuse(MotifRefusCreneau.rechargerApplication);
       }
@@ -377,11 +373,11 @@ class ServiceGroupesSupabase implements ServiceGroupes {
         },
       );
     } on PostgrestException catch (e) {
-      // Ligne 53 (lot 2) : un refus du serveur relit aussi (etat perime).
+      // Ligne 53 : un refus du serveur relit aussi (etat perime).
       if (e.code != '42501') signalerGeste();
       rethrow;
     }
-    // Ligne 53 (lot 2) : listes et compteurs relus ensemble.
+    // Ligne 53 : listes et compteurs relus ensemble.
     signalerGeste();
   }
 
@@ -401,11 +397,11 @@ class ServiceGroupesSupabase implements ServiceGroupes {
         },
       );
     } on PostgrestException catch (e) {
-      // Ligne 53 (lot 2) : un refus du serveur relit aussi (etat perime).
+      // Ligne 53 : un refus du serveur relit aussi (etat perime).
       if (e.code != '42501') signalerGeste();
       rethrow;
     }
-    // Ligne 53 (lot 2) : listes et compteurs relus ensemble.
+    // Ligne 53 : listes et compteurs relus ensemble.
     signalerGeste();
   }
 }
@@ -432,10 +428,9 @@ final FutureProviderFamily<List<MembreGroupe>, String> membresGroupeProvider =
       return ref.watch(serviceGroupesProvider).membres(groupeId);
     });
 
-/// NOMS-CLASSES (08/11/2026, arbitrage du pilote sur la decision du
-/// 25/10/2026) : le serveur refuse un nom deja porte par une autre classe
-/// active, avec le code stable [code] (casse et espaces de tete et de fin
-/// ignores ; une classe garde son propre nom).
+/// Le serveur refuse un nom deja porte par une autre classe active, avec le
+/// code stable [code] (casse et espaces de tete et de fin ignores ; une classe
+/// garde son propre nom).
 class NomClasseDejaPris implements Exception {
   /// Cree le refus.
   const NomClasseDejaPris();

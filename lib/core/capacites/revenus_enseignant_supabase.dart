@@ -1,15 +1,13 @@
-// Adaptateur FI-BR-11 : les revenus de l'enseignant connecte, lus par
-// `mes_revenus_enseignant` et `mes_revenus_mois_disponibles` (migration
-// 20261017160000). Le serveur borne la lecture a la session : aucun
-// identifiant d'enseignant n'est envoye.
+// Le serveur borne la lecture a la session : aucun identifiant d'enseignant
+// n'est envoye.
 //
-// Deux capacites restent indisponibles, faute de source serveur : le releve
-// des mois arretes (aucune cloture mensuelle n'existe) et, pour un mois sans
-// regle de remuneration, la vue elle-meme (`regle` nulle).
+// Deux capacites restent indisponibles, faute de source serveur : le releve des
+// mois arretes (aucune cloture mensuelle n'existe) et, pour un mois sans regle
+// de remuneration, la vue elle-meme (`regle` nulle).
 //
-// REVENUS-VERITE (06/11/2026, migration 20261110200000) : ni base, ni
-// plafond, ni sieges eligibles ; le detail par seance et par eleve (present
-// ou absent, part calculee par le serveur) et le jour de paie (`versement`).
+// Ni base, ni plafond, ni sieges eligibles ; le detail par seance et par eleve
+// (present ou absent, part calculee par le serveur) et le jour de paie
+// (`versement`).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -50,10 +48,10 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
     return decoderRevenus(brut, await _durees(mois), await _motifs(mois));
   }
 
-  /// PAIE-45-47 : la regle du mois et, par seance, le motif de la paie et celui
-  /// de chaque eleve (`mes_motifs_paie_enseignant`). Une lecture absente
-  /// (migration non installee) ou en echec ne casse pas les revenus : sans
-  /// motifs, l'ecran garde la presence seule et ne dit aucune regle.
+  /// La regle du mois et, par seance, le motif de la paie et celui de chaque
+  /// eleve (`mes_motifs_paie_enseignant`). Une lecture absente (migration non
+  /// installee) ou en echec ne casse pas les revenus : sans motifs, l'ecran
+  /// garde la presence seule et ne dit aucune regle.
   Future<Map<String, dynamic>> _motifs(DateTime? mois) async {
     try {
       final Object? brut = await appelerFinance(
@@ -72,10 +70,10 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
     }
   }
 
-  /// REVENUS-DUREE-PAYEE : la duree payee et les minutes connectees dans la
-  /// fenetre, par seance, lues par `mes_durees_payees_enseignant`. Une lecture
-  /// absente (migration non installee) ou en echec ne casse pas les revenus :
-  /// les durees restent `null` et l'ecran le dit, sans rien inventer.
+  /// La duree payee et les minutes connectees dans la fenetre, par seance, lues
+  /// par `mes_durees_payees_enseignant`. Une lecture absente (migration non
+  /// installee) ou en echec ne casse pas les revenus : les durees restent
+  /// `null` et l'ecran le dit, sans rien inventer.
   Future<Map<String, Map<String, dynamic>>> _durees(DateTime? mois) async {
     try {
       final Object? brut = await appelerFinance(
@@ -118,9 +116,8 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
   /// Decode la reponse de `mes_revenus_enseignant`, sans rien recalculer.
   ///
   /// [durees] : les durees payees par seance (`mes_durees_payees_enseignant`),
-  /// vides quand la lecture manque.
-  /// [motifs] : la lecture de `mes_motifs_paie_enseignant` (PAIE-45-47), vide
-  /// quand elle manque.
+  /// vides quand la lecture manque. [motifs] : la lecture de
+  /// `mes_motifs_paie_enseignant`, vide quand elle manque.
   static RevenusEnseignant decoderRevenus(
     Object? brut, [
     Map<String, Map<String, dynamic>> durees =
@@ -170,7 +167,7 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
         j['allocationInternet'],
         'allocationInternet',
       ),
-      // REVENUS (07/11/2026, migration 20261121200000) : absents avant.
+      // REVENUS : absents avant.
       totalARecevoir: montantNullableJson(
         j['totalARecevoir'],
         'totalARecevoir',
@@ -183,13 +180,10 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
       seancesSansDureePayee: j['seancesSansDureePayee'] is num
           ? (j['seancesSansDureePayee'] as num).toInt()
           : null,
-      // PAIE-45-47 (migration 20261211143000) : absente avant.
       regleAbsence: regle,
-      // PAIE-SUITE (migration 20261211261000) : absent avant ou sans
-      // remplacement.
+      // Absent avant ou sans remplacement.
       remplacements: _remplacements(j['remplacement']),
-      // POINT-DE-SEANCE (migration 20261211294000) : absent avant ou sans
-      // point manquant.
+      // Absent avant ou sans point manquant.
       attentePoint: attentePointJson(j['attentePoint']),
     );
   }
@@ -301,8 +295,8 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
     RegleAbsence? regle,
   ) => RevenusSeance(
     motifPaie: MotifPaieSeance.depuisJson(m?['motif']),
-    // H13 : la valeur employee pour cette seance quand le serveur l'a ecrite,
-    // sinon la regle du mois.
+    // La valeur employee pour cette seance quand le serveur l'a ecrite, sinon
+    // la regle du mois.
     minutesPreuveRequises:
         _minutesOuNul(m, 'classeVideMinutes') ?? regle?.classeVideMinutes,
     duree: DureePayee.depuisJson(durees[s['seanceId']]?['duree']),
@@ -328,11 +322,10 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
     },
     // H16-CAISSE (migration 20261219100000) : absente avant le lot.
     attenteFonds: _attenteFonds(s['attenteFonds']),
-    // H13 (PR 2, migration 20261218600100) : l'examen de la paie de ce cours.
+    // L'examen de la paie de ce cours.
     examen: ExamensPaieSupabase.decoderEnseignant(s['examen']),
     enRemplacement: booleenJson(s, 'enRemplacement'),
-    // PAIE-SUITE (migration 20261211260000) : absente avant ou sans
-    // correction.
+    // Absente avant ou sans correction.
     correction: _correction(s['correction']),
     eleves: List<RevenusEleveSeance>.unmodifiable(<RevenusEleveSeance>[
       for (final Object? e in listeJson(s['eleves'], 'eleves'))
@@ -353,8 +346,8 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
     Map<String, dynamic> e,
     Map<String, Map<String, dynamic>> elevesMotif,
   ) {
-    // PAIE-45-47 : quand le serveur a ecrit un motif pour cet eleve, sa part et
-    // son motif viennent de la lecture des motifs ; sinon la lecture d'avant.
+    // Quand le serveur a ecrit un motif pour cet eleve, sa part et son motif
+    // viennent de la lecture des motifs ; sinon la lecture d'avant.
     final Map<String, dynamic>? m = elevesMotif[e['eleveId']];
     final Object? part = m?['part'];
     return RevenusEleveSeance(

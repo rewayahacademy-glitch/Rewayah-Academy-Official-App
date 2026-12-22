@@ -1,7 +1,7 @@
-// H16-TER (19/12/2026) : la somme qui manquait a la tresorerie libre pour
-// rembourser une famille, dans « Seances a decider », et son seul geste,
-// « J'ai remis la somme », qui ecrit l'apport dans la tresorerie libre (le
-// serveur) ; l'avis de la direction (cloche et push).
+// La somme qui manquait a la tresorerie libre pour rembourser une famille, dans
+// « Seances a decider », et son seul geste, « J'ai remis la somme », qui ecrit
+// l'apport dans la tresorerie libre (le serveur) ; l'avis de la direction
+// (cloche et push).
 
 import 'dart:async';
 

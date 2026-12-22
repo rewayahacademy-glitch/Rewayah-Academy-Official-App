@@ -1,7 +1,4 @@
-// Captures de recette du sous-paquet LA-1 : connexion,
-// recuperation d'acces (phase A, section A du 05_LOTS_PHASE1.md).
-//
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'dart:io';
 import 'dart:ui' as ui;

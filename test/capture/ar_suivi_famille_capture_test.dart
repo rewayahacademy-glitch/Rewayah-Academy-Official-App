@@ -1,8 +1,7 @@
-// AR-SUIVI-FAMILLE : le suivi des demandes de la famille, en arabe (RTL).
-// La liste et trois frises de demonstration : Yusuf en liste d'attente, Ines
-// integree (intervalles entre etapes), Hana close parce que l'eleve a deja
-// une place en classe. Prefixe des PNG : `ar_suivi_famille_`.
-// Saute sans CAPTURE_DIR.
+// Le suivi des demandes de la famille, en arabe (RTL). La liste et trois frises
+// de demonstration : Yusuf en liste d'attente, Ines integree (intervalles entre
+// etapes), Hana close parce que l'eleve a deja une place en classe. Prefixe des
+// PNG : `ar_suivi_famille_`. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

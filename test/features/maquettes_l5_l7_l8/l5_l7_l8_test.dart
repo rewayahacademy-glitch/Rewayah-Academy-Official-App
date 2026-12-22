@@ -1,8 +1,7 @@
-// L5, L7 et L8 (11/12/2026) : ce que les maquettes changent, prouve sur le
-// vrai routeur. Classe : « Ou en est » et les deux groupes de rubriques.
-// Historique : table au bureau, lignes au telephone, memes cles. Compte :
-// « Finances de la famille » en tete quand la source existe, absente sinon,
-// et deux colonnes au bureau.
+// L5, L7 et L8 : ce que les maquettes changent, prouve sur le vrai routeur.
+// Classe : « Ou en est » et les deux groupes de rubriques. Historique : table
+// au bureau, lignes au telephone, memes cles. Compte : « Finances de la famille
+// » en tete quand la source existe, absente sinon, et deux colonnes au bureau.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

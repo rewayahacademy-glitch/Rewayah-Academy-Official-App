@@ -1,6 +1,6 @@
-// LOT 7 : les phrases d'une fiche, tirees de `FichePartage` et des textes de
-// l'application (`fichePartage.feuille`). Un seul endroit pour la feuille A4
-// et la story : les deux disent la meme chose avec les memes mots.
+// Les phrases d'une fiche, tirees de `FichePartage` et des textes de
+// l'application (`fichePartage.feuille`). Un seul endroit pour la feuille A4 et
+// la story : les deux disent la meme chose avec les memes mots.
 library;
 
 import '../../core/fiche_partage/fiche_partage.dart';

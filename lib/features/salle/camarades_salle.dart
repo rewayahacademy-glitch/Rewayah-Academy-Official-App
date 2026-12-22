@@ -1,11 +1,11 @@
-// CAMARADES (directeur, 12/11/2026) : « il faut que les autres eleves voient
-// celui qui recite, au moins une partie du nom, la photo, car ils partagent
-// une salle ». Chaque eleve, enfant compris, lit le PRENOM des membres de sa
-// Classe (jamais le nom de famille) ; la photo est deja ouverte par K-44.
+// CAMARADES : « il faut que les autres eleves voient celui qui recite, au moins
+// une partie du nom, la photo, car ils partagent une salle ». Chaque eleve,
+// enfant compris, lit le PRENOM des membres de sa Classe (jamais le nom de
+// famille) ; la photo est deja ouverte par K-44.
 //
 // Le port de cette lecture et sa forme pure. Le serveur decide qui lit quoi
-// (`camarades_classe_eleve()`, migration 20261124300000) ; l'ecran ne fait
-// que relier l'identite LiveKit (le profil) au prenom rendu.
+// (`camarades_classe_eleve()`, migration 20261124300000) ; l'ecran ne fait que
+// relier l'identite LiveKit (le profil) au prenom rendu.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

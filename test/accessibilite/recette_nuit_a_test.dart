@@ -1,7 +1,6 @@
-// RECETTE-NUIT-A : garde de balayage. Balayage des ecrans sans parametre atteints depuis le
-// routeur par l'eleve, le tuteur et l'enseignant, a 360 px, en francais et en
-// arabe (RTL) : aucune exception de mise en page, aucun mot coupe, aucune
-// cible tactile sous 48.
+// Balayage des ecrans sans parametre atteints depuis le routeur par l'eleve, le
+// tuteur et l'enseignant, a 360 px, en francais et en arabe (RTL) : aucune
+// exception de mise en page, aucun mot coupe, aucune cible tactile sous 48.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

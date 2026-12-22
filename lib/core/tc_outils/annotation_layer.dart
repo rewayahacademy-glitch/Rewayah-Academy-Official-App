@@ -69,10 +69,8 @@ enum OutilTrait {
   }
 }
 
-/// Plan de la salle du 26/10/2026 (§3) : les six couleurs franches du
-/// nuancier, choisies librement apres les quatre tons d'intention. Un trait
-/// qui en porte une la garde ; sinon sa couleur derive de son intention
-/// (`CouleurIntention`). Elle voyage dans le message du trait (champ
+/// Un trait qui en porte une la garde ; sinon sa couleur derive de son
+/// intention (`CouleurIntention`). Elle voyage dans le message du trait (champ
 /// `couleur`), jamais en base (aucune colonne : perdue au rechargement).
 enum CouleurFranche {
   noir('noir'),
@@ -97,10 +95,8 @@ enum CouleurFranche {
   }
 }
 
-/// TB-7b (plan V2 §4.2, §20 « Options ») : l'epaisseur d'un trait, en
-/// trois choix courts. Elle multiplie l'epaisseur de base de l'outil (qui
-/// suit la largeur de la page, §9) ; aucune valeur libre, aucun curseur
-/// (« sans palette graphique professionnelle »).
+/// Elle multiplie l'epaisseur de base de l'outil ; aucune valeur libre, aucun
+/// curseur (« sans palette graphique professionnelle »).
 enum EpaisseurTrait {
   /// Pour ecrire un mot dans une marge.
   fine('fine', 0.5),
@@ -199,8 +195,6 @@ class TraitVectoriel {
     this.couleur,
   });
 
-  /// Plan de la salle du 26/10/2026 : la couleur franche choisie, ou `null`
-  /// (la couleur derive de [intention]).
   final CouleurFranche? couleur;
 
   /// L'identifiant du trait.
@@ -227,8 +221,6 @@ class TraitVectoriel {
   /// L'inclinaison du stylet, `null` si le materiel ne la fournit pas.
   final double? inclinaison;
 
-  /// TB-7b : l'epaisseur choisie, `null` pour un trait d'avant ce choix
-  /// (rendu en [EpaisseurTrait.moyenne]).
   final EpaisseurTrait? epaisseur;
 
   @override

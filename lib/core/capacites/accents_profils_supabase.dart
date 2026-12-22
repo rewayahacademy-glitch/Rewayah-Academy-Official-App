@@ -1,12 +1,8 @@
-// Adaptateur COULEUR-PROFIL (22 i) : les RPC de la migration
-// `20261110500000_couleur_profil.sql` (`accents_profils_du_foyer`,
-// `choisir_accent_profil`).
-//
 // Le serveur borne tout : le tuteur lit et ecrit les profils de son foyer,
 // l'adulte autonome le sien, l'enfant ne lit que sa propre couleur.
 //
-// Erreurs : une fonction absente (PGRST202, migration pas encore installee)
-// se dit [CapaciteIndisponible] ; `42501` (appelant refuse) se dit
+// Erreurs : une fonction absente (PGRST202, migration pas encore installee) se
+// dit [CapaciteIndisponible] ; `42501` (appelant refuse) se dit
 // [PermissionInsuffisante]. Toute autre erreur remonte telle quelle : l'ecran
 // ne dit jamais un succes qu'il ignore. Une cle inconnue rendue par le serveur
 // est ignoree (aucun bandeau, jamais une couleur au hasard).

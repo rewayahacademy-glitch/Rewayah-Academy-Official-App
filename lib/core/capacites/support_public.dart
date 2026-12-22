@@ -1,4 +1,4 @@
-// Le canal d'aide lu SANS compte (audit famille, 22/11/2026, correctif 1).
+// Le canal d'aide lu SANS compte.
 //
 // `canal_support()` exige un compte valide : une personne qui n'arrive pas a
 // entrer (lien perdu, adresse fausse, demande refusee, compte suspendu) n'avait

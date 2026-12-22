@@ -39,8 +39,8 @@ final cahierAdminProvider = FutureProvider.autoDispose
           .lireCahierAdmin(seanceId: cle.seanceId, eleveId: cle.eleveId);
     });
 
-/// ADM-CAHIER-LECTURE : l'acces aux cahiers d'une classe, depuis la fiche de la
-/// classe (inspecteur de bureau et feuille mobile), **sans nouvelle route**.
+/// L'acces aux cahiers d'une classe, depuis la fiche de la classe (inspecteur
+/// de bureau et feuille mobile), **sans nouvelle route**.
 class LienCahiersClasse extends StatelessWidget {
   /// Cree le lien.
   const LienCahiersClasse({required this.classeId, super.key});
@@ -272,8 +272,7 @@ class _FeuilleCahiersClasseEtat extends ConsumerState<FeuilleCahiersClasse> {
 
 /// Le cahier d'un eleve pour une seance, **en lecture seule** : l'evaluation de
 /// l'enseignant, puis les details internes sous l'etiquette « Interne, jamais
-/// montre a la famille ». Aucune modification, aucun bouton plein. L'apercu
-/// familial et la decision de publier ou revoquer sont ceux d'ADM-PED-APR-03.
+/// montre a la famille ». Aucune modification, aucun bouton plein.
 class FeuilleCahierAdmin extends ConsumerWidget {
   /// Cree la feuille.
   const FeuilleCahierAdmin({
@@ -372,7 +371,6 @@ class FeuilleCahierAdmin extends ConsumerWidget {
                 LigneCleValeur(
                   cle: t.historique.seance.date,
                   valeur:
-                      // HEURES-PROFIL H2 : a l'heure du profil.
                       '${dateCourte(chezMoi(c.seanceLe))} ${heureChezMoi(c.seanceLe)}',
                 ),
                 if (c.enseignant != null)

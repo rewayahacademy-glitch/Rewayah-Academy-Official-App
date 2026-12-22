@@ -116,8 +116,7 @@ class PageFiche extends ConsumerWidget {
 
     final Widget corps;
     if (sansDonneesHorsLigne(profils, horsLigne: horsLigne)) {
-      // Le bandeau de `PageShell` dit le reseau, le bloc dit ce qui manque
-      // (EA-HL-DOUBLE-1).
+      // Le bandeau de `PageShell` dit le reseau, le bloc dit ce qui manque.
       corps = EtatSansDonnees(
         quoi: t.ficheEleve.sansDonnees,
         onAction: () => _relire(ref),
@@ -171,12 +170,12 @@ class PageFiche extends ConsumerWidget {
   }
 }
 
-/// Le fil d'Ariane d'une sous-page de la fiche, sur bureau (maquette 06,
-/// revue 4 a) : « Foyer », un lien vers le Foyer, puis « › {prenom} », la
-/// page courante, en encre attenuee. Le disque retour, lui, mene a la fiche.
+/// Le fil d'Ariane d'une sous-page de la fiche, sur bureau (maquette 06, revue
+/// 4 a) : « Foyer », un lien vers le Foyer, puis « › {prenom} », la page
+/// courante, en encre attenuee. Le disque retour, lui, mene a la fiche.
 ///
-/// FIL-ARIANE (06/11/2026) : un cas du fil generique ([FilAriane]), jamais un
-/// second module ; le prenom vient des donnees, d'ou ce fil pose par la page.
+/// Un cas du fil generique ([FilAriane]), jamais un second module ; le prenom
+/// vient des donnees, d'ou ce fil pose par la page.
 class FilArianeFiche extends FilAriane {
   /// Cree le fil.
   FilArianeFiche({required this.prenom, super.key})
@@ -198,8 +197,7 @@ class FilArianeFiche extends FilAriane {
 }
 
 /// Le retour d'une sous-page : la page d'ou l'on vient (empilee) ; apres un
-/// lien profond ou un rechargement, la fiche de son eleve, par son adresse
-/// (NAV-FAMILLE-ENSEIGNANT, 11/12/2026).
+/// lien profond ou un rechargement, la fiche de son eleve, par son adresse.
 VoidCallback retourVersFiche(BuildContext context, String eleveId) =>
     () => retourBureau(context, repli: Routes.ficheElevePour(eleveId));
 
@@ -326,7 +324,7 @@ class FicheElevePage extends ConsumerWidget {
   final String eleveId;
 
   /// Ouvre un chemin de la fiche (sous-pages) ; par defaut, le routeur. La
-  /// demonstration adulte y garde la personne dans sa coquille (EA-5).
+  /// demonstration adulte y garde la personne dans sa coquille.
   final void Function(String chemin)? onAller;
 
   /// Le retour ; par defaut, le Foyer par le routeur.
@@ -381,7 +379,7 @@ class _ContenuFiche extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // NAV-FAMILLE-ENSEIGNANT : une ligne de la fiche descend (empile).
+    // Une ligne de la fiche descend (empile).
     final void Function(String chemin) aller =
         onAller ??
         (String chemin) => unawaited(GoRouter.of(context).push<void>(chemin));
@@ -390,8 +388,8 @@ class _ContenuFiche extends ConsumerWidget {
     );
     String sousPage(String segment) =>
         Routes.ficheEleveSousPage(profil.eleveId, segment);
-    // Sous 1200, les finances s'ouvrent par le segment « Finances » (Q-FI-1,
-    // revue 3 a) ; a 1200 et plus, sans segmente (revue 4 b), par la ligne.
+    // Sous 1200, les finances s'ouvrent par le segment « Finances » ; a 1200 et
+    // plus, sans segmente (revue 4 b), par la ligne.
     final bool bureau = AppGabarit.de(context) == Gabarit.desktop;
     final bool avecFinances =
         avecPageFinances &&
@@ -441,11 +439,11 @@ class _ContenuFiche extends ConsumerWidget {
           ),
           Ecart.vXxl,
         ],
-        // L4 (maquette fiche-enfant, 11/12/2026) : sur bureau, deux colonnes
-        // des le haut de la page. A gauche, l'identite puis les parametres ;
-        // a droite, les appareils, le rappel du choix du profil et du code,
-        // et la suppression. Sous 1200, la pile d'avant : identite,
-        // parametres, appareils, rappel, suppression. Aucune ligne retiree.
+        // Sur bureau, deux colonnes des le haut de la page. A gauche,
+        // l'identite puis les parametres ; a droite, les appareils, le rappel
+        // du choix du profil et du code, et la suppression. Sous 1200, la pile
+        // d'avant : identite, parametres, appareils, rappel, suppression.
+        // Aucune ligne retiree.
         Builder(
           builder: (BuildContext context) {
             final Widget entete = KeyedSubtree(
@@ -518,9 +516,8 @@ class _ContenuFiche extends ConsumerWidget {
   }
 }
 
-/// Les onglets de la fiche d'un eleve (Q-FI-1, revue 3 a ;
-/// `02_DECOUPAGE` FI-6a) : « Général » et « Finances », chacun une route.
-/// Sous 1200 seulement : a 1200 et plus, la page Finances porte les
+/// Les onglets de la fiche d'un eleve : « Général » et « Finances », chacun une
+/// route. Sous 1200 seulement : a 1200 et plus, la page Finances porte les
 /// parametres dans sa colonne d'identite, sans segmente (revue 4 b).
 enum OngletFiche {
   /// La fiche elle-meme (`/tuteur/foyer/:eleveId`).
@@ -555,10 +552,9 @@ class OngletsFiche extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // NAV-FAMILLE-ENSEIGNANT : changer d'onglet remplace la page, sans
-    // nouvelle marche de retour.
-    // H19-G (famille S2-04) : ni dans le navigateur (l'entree de l'onglet
-    // prend la place de la courante) ; la fleche sort de la fiche.
+    // Changer d'onglet remplace la page, sans nouvelle marche de retour. H19-G
+    // (famille S2-04) : ni dans le navigateur (l'entree de l'onglet prend la
+    // place de la courante) ; la fleche sort de la fiche.
     final void Function(String chemin) aller =
         onAller ??
         (String chemin) => sansEntreeNouvelle(
@@ -646,8 +642,8 @@ class ParametresEleve extends ConsumerWidget {
           LigneRubrique(
             icone: AppIcons.palette,
             libelle: t.ficheEleve.lignes.couleur,
-            // NOUVEAUTES (07/11/2026) : « Nouveau » a cote du nom, jusqu'a
-            // la premiere ouverture ou 14 jours apres la sortie.
+            // NOUVEAUTES : « Nouveau » a cote du nom, jusqu'a la premiere
+            // ouverture ou 14 jours apres la sortie.
             pastille: estNouveau(ref, CleNouveaute.couleurProfil)
                 ? const BadgeNouveau(cle: CleNouveaute.couleurProfil)
                 : null,
@@ -714,8 +710,8 @@ class _Entete extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final String? ligneClasse = classe;
     return SurfaceFiche(
-      // AVATAR-1 : couple avatar + nom du composant partage, nom et une
-      // ligne de role (la classe).
+      // Couple avatar + nom du composant partage, nom et une ligne de role (la
+      // classe).
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -745,7 +741,7 @@ class _Entete extends StatelessWidget {
               textes.bodyMedium ?? const TextStyle(),
             ),
           ),
-          // IMM-FRONT-1 : le matricule de l'enfant, sous son prenom.
+          // Le matricule de l'enfant, sous son prenom.
           LigneMatricule(profileId: profil.eleveId),
         ],
       ),
@@ -754,11 +750,10 @@ class _Entete extends StatelessWidget {
 }
 
 /// La legende de la ligne « Couleur du profil » : le nom de la couleur, « Sans
-/// couleur », ou, sans source (production, FI-BR-19), « Pas encore
-/// disponible » plutot qu'un choix vide qui n'a jamais ete fait (revue FI-2-R
-/// m1). Tant que rien n'est lu, `null` (aucune legende, comme la classe) ;
-/// une lecture en echec dit « Couleur non lue », jamais « Sans couleur »
-/// faute de savoir (revue FI-2-CORR-R).
+/// couleur », ou, sans source, « Pas encore disponible » plutot qu'un choix
+/// vide qui n'a jamais ete fait. Tant que rien n'est lu, `null` (aucune
+/// legende, comme la classe) ; une lecture en echec dit « Couleur non lue »,
+/// jamais « Sans couleur » faute de savoir.
 String? legendeCouleur(
   AsyncValue<Map<String, AccentProfil>> accents,
   String profilId,

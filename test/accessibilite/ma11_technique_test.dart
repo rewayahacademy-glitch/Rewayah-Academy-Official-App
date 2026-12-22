@@ -1,20 +1,18 @@
-// MA-11 : passe technique transverse sur les ecrans du Mode Accessibilite.
+// Passe technique transverse sur les ecrans du Mode Accessibilite.
 //
-// Sur chaque destination de la demonstration (Accueil, Ma classe, Coran,
-// Mon espace) : parcours clavier complet (Tab, puis Maj+Tab), chaque cible
-// atteinte au clavier mesuree a 48 au moins, les actions majeures a 52 au
-// moins (Q3 : jetons existants gardes s'ils font au moins 52), animations
-// reduites honorees. Coran : la reprise n'est plus avalee en silence et
-// l'action principale attend son arrivee (revue MA-7).
+// Sur chaque destination de la demonstration (Accueil, Ma classe, Coran, Mon
+// espace) : parcours clavier complet (Tab, puis Maj+Tab), chaque cible atteinte
+// au clavier mesuree a 48 au moins, les actions majeures a 52 au moins (Q3 :
+// jetons existants gardes s'ils font au moins 52), animations reduites
+// honorees. Coran : la reprise n'est plus avalee en silence et l'action
+// principale attend son arrivee.
 //
-// La « cible » mesuree est celle du doigt (MA-11 : « cibles >= 48 » ; revue
-// UX_REVIEW_06 : W-258, AND-48, « cibles reelles mesurees »). D'ordinaire la
-// boite du focus la donne : `Pressable` pose son minimum de 48 (72 en guidee)
-// sous le focus. Un element qui porte sa cible hors de sa boite (le lien
-// « En savoir plus » de la salle, `CibleDebordante`, JUR-APP-1) a une boite
-// de focus serree sur son texte ; il n'est alors accepte que si la zone qui
-// l'active reellement au doigt, mesuree point par point par le test de
-// touche de l'application, fait elle-meme 48 de cote au moins.
+// La « cible » mesuree est celle du doigt. D'ordinaire la boite du focus la
+// donne : `Pressable` pose son minimum de 48 (72 en guidee) sous le focus. Un
+// element qui porte sa cible hors de sa boite a une boite de focus serree sur
+// son texte ; il n'est alors accepte que si la zone qui l'active reellement au
+// doigt, mesuree point par point par le test de touche de l'application, fait
+// elle-meme 48 de cote au moins.
 
 import 'dart:async';
 
@@ -296,7 +294,7 @@ void main() {
       final _NavigationPilotee port = _NavigationPilotee();
       await tester.pumpWidget(_hote(_coran(port)));
       await tester.pump();
-      // MA-DEC-1 (A8 = a) : le libelle commun existant, rien d'ajoute.
+      // Le libelle commun existant, rien d'ajoute.
       expect(find.text(t.commun.chargement), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('coran-ma-principale')),

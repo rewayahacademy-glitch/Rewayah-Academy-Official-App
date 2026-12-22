@@ -1,8 +1,8 @@
 // La date et l'heure de l'appareil, en mots (`commun.dates`).
 //
-// Remontees de `features/accueil_famille/bloc_seance.dart` (qui les
-// re-exporte) pour que le socle des communications (`core/communications`)
-// les lise sans dependre d'une fonctionnalite (revue COM-R, R-07).
+// Remontees de `features/accueil_famille/bloc_seance.dart` (qui les re-exporte)
+// pour que le socle des communications (`core/communications`) les lise sans
+// dependre d'une fonctionnalite.
 
 import 'isolat_bidi.dart' show enTeteArabe;
 import 'strings.g.dart';
@@ -26,9 +26,9 @@ String dateDeLAppareil(DateTime local) => enTeteArabe(
   ),
 );
 
-/// LOT 5A (14/12/2026) : l'instant d'un geste ecrit sur l'objet, « lundi
-/// 14 decembre 2026 a 09:30 » (place dans une phrase), dans l'heure de
-/// l'appareil ([instant] est converti). Le meme format que le journal du dossier.
+/// L'instant d'un geste ecrit sur l'objet, « lundi 14 decembre 2026 a 09:30 »
+/// (place dans une phrase), dans l'heure de l'appareil ([instant] est
+/// converti). Le meme format que le journal du dossier.
 String dateHeureDuGeste(DateTime instant) {
   final DateTime local = instant.toLocal();
   return t.commun.formats.dateHeure(
@@ -37,9 +37,9 @@ String dateHeureDuGeste(DateTime instant) {
   );
 }
 
-/// LOT 5A (14/12/2026) : une date placee au milieu d'une phrase (« le lundi
-/// 14 decembre »). En francais le jour perd sa majuscule de debut de ligne ;
-/// l'anglais et l'arabe gardent la date telle quelle.
+/// Une date placee au milieu d'une phrase (« le lundi 14 decembre »). En
+/// francais le jour perd sa majuscule de debut de ligne ; l'anglais et l'arabe
+/// gardent la date telle quelle.
 String dateDansLaPhrase(String date) {
   if (LocaleSettings.currentLocale != AppLocale.fr || date.isEmpty) {
     return date;

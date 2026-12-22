@@ -35,11 +35,11 @@ List<Alerte> alertesDuTableau(List<Alerte> triees) {
 
 /// L'etat de la lecture des alertes, partage par la section et la page.
 ///
-/// Cinq etats : chargement (squelette de lignes), contenu, vide, erreur
-/// (« Reessayer »), et hors ligne. Hors ligne se dit UNE fois (K-42,
-/// EA-HL-DOUBLE-1) : le bandeau de `PageShell` le dit ; une liste deja lue
-/// reste affichee, et sans elle le bloc dit ce qui manque, jamais « hors
-/// ligne ». Une source absente se dit « indisponible », sans « Reessayer ».
+/// Cinq etats : chargement (squelette de lignes), contenu, vide, erreur («
+/// Reessayer »), et hors ligne. Hors ligne se dit UNE fois : le bandeau de
+/// `PageShell` le dit ; une liste deja lue reste affichee, et sans elle le bloc
+/// dit ce qui manque, jamais « hors ligne ». Une source absente se dit «
+/// indisponible », sans « Reessayer ».
 class LectureAlertes extends ConsumerWidget {
   /// Cree le bloc.
   const LectureAlertes({
@@ -60,8 +60,6 @@ class LectureAlertes extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final AsyncValue<List<Alerte>> alertes = lectureHorsLigne(
@@ -92,14 +90,13 @@ class LectureAlertes extends ConsumerWidget {
   }
 }
 
-/// La section « Alertes » du Centre de commande (`ADM-01`, ALERTE-1).
+/// La section « Alertes » du Centre de commande.
 ///
-/// Toutes les alertes urgentes, puis les suivantes jusqu'a trois lignes, et
-/// « Voir toutes les alertes » quand il en reste. Sa place sur la page se
-/// decide dans le Centre de commande : en tete quand une alerte urgente est
-/// ouverte, sinon apres les compteurs. Le titre reste pose dans tous les
-/// etats : un chargement, un echec ou une source absente disent de quoi ils
-/// parlent.
+/// Toutes les alertes urgentes, puis les suivantes jusqu'a trois lignes, et «
+/// Voir toutes les alertes » quand il en reste. Sa place sur la page se decide
+/// dans le Centre de commande : en tete quand une alerte urgente est ouverte,
+/// sinon apres les compteurs. Le titre reste pose dans tous les etats : un
+/// chargement, un echec ou une source absente disent de quoi ils parlent.
 class SectionAlertes extends ConsumerWidget {
   /// Cree la section.
   const SectionAlertes({
@@ -109,8 +106,7 @@ class SectionAlertes extends ConsumerWidget {
     super.key,
   });
 
-  /// La lumiere de la liste (LUMIERE-ACCUEILS 4 : rouge sur un signalement
-  /// prioritaire), ou `null` : aucune.
+  /// La lumiere de la liste, ou `null` : aucune.
   final NatureHalo? lumiere;
 
   /// Ouvre la page ou une alerte se traite.
@@ -124,8 +120,6 @@ class SectionAlertes extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     // Le chiffre et le lien ne se posent que sur une liste lue : jamais un
     // 0 pour une source absente ou en echec (D10).

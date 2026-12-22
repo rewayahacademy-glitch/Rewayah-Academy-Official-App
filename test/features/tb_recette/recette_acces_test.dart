@@ -1,13 +1,6 @@
-// TB-12, lot T3-acces : recette de la sortie, des permissions, du clavier,
-// du lecteur d'ecran, du mouvement reduit et des observateurs (plan V2 §15
-// « Clavier et lecteur d'ecran », « Mouvement reduit », « Profil
-// observateur » ; §23 UX-07, UX-09, UX-21, UX-22, UX-23 ; R-15, R-16).
-//
 // Chaque scenario part de la VRAIE coquille (`routeurProvider`) : /demo/salle,
 // le lien de la situation, puis les vrais boutons, au doigt ou au clavier
-// (K-07). Aucun serveur : la demonstration garde son etat en memoire. Ce qui
-// exige un serveur (fin de la seance pour les autres, permission reelle du
-// navigateur) reste « non verifiable sans BR-1 » dans le rapport.
+// (K-07). Aucun serveur : la demonstration garde son etat en memoire.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -212,7 +205,6 @@ List<String> _commandes(WidgetTester tester) {
 }
 
 void main() {
-  // --- UX-07 : panneau ouvert, reveler, Quitter, confirmer ------------------
 
   group(
     'UX-07 : panneau pedagogique ouvert, la sortie personnelle aboutit',
@@ -239,11 +231,10 @@ void main() {
         await tester.tap(_quitter);
         await _attendre(tester);
         expect(_question, findsOneWidget);
-        // Sortie personnelle (SORTIE-SALLE, 11/11/2026) : « Reduire la
-        // salle » (la demonstration garde l'appel hors de l'ecran),
-        // « Quitter et ouvrir le cahier », « Rester » ; la consequence pour
-        // les eleves dite avant le choix ; aucune action sur la classe (ni
-        // terminer, ni prolonger).
+        // Sortie personnelle : « Reduire la salle » (la demonstration garde
+        // l'appel hors de l'ecran), « Quitter et ouvrir le cahier », « Rester »
+        // ; la consequence pour les eleves dite avant le choix ; aucune action
+        // sur la classe (ni terminer, ni prolonger).
         expect(find.text(t.salle.seance.rester), findsOneWidget);
         expect(find.text(t.salle.seance.quitterCahier), findsOneWidget);
         expect(find.text(t.salle.sortie.reduire), findsOneWidget);
@@ -312,8 +303,8 @@ void main() {
           await tester.tap(_quitter);
           await _attendre(tester);
           expect(_question, findsOneWidget);
-          // SORTIE-SALLE (11/11/2026) : l'eleve se voit proposer de reduire
-          // la salle ; l'Interface guidee garde la seule sortie.
+          // L'eleve se voit proposer de reduire la salle ; l'Interface guidee
+          // garde la seule sortie.
           final bool guidee = role == RoleSeance.guidee;
           expect(
             find.text(
@@ -335,8 +326,6 @@ void main() {
           );
           await stabiliser(tester);
           expect(tester.takeException(), isNull);
-          // Sortie volontaire : CLV-09, l'issue « quittee », pas la fin de
-          // la seance.
           final ResultatSeance resultat = tester.widget(
             find.byType(ResultatSeance),
           );
@@ -357,7 +346,6 @@ void main() {
     },
   );
 
-  // --- UX-23 : micro bloque, feuille, Continuer sans micro ------------------
 
   group('UX-23 : permission micro refusee, chemin de recuperation, aucun '
       'faux micro actif', () {
@@ -418,7 +406,6 @@ void main() {
     }
   });
 
-  // --- UX-09 / R-15 : lecteur d'ecran, texte x2, clavier --------------------
 
   testWidgets('UX-09 / R-15 : lecteur d\'ecran et texte x2, au clavier : '
       'Commandes > Bibliotheque > apercu > Presenter > Ranger, chaque '
@@ -484,7 +471,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(_apercu, findsOneWidget, reason: 'Entree ouvre l\'apercu');
-      // L'apercu est personnel : la classe garde sa page (UX-17).
+      // L'apercu est personnel : la classe garde sa page.
       expect(_pageAvecTitre(_titreInitial), findsOneWidget);
 
       // Presenter.
@@ -537,7 +524,6 @@ void main() {
       for (int i = 0; i < lus.length; i++) {
         _nomComprehensible(lus[i], attendus[i]);
       }
-      // Les noms exacts du §20 : ce que dit le lecteur d'ecran.
       expect(lus[0], t.salle.seance.commandes.declencheurSemantique);
       expect(lus[1], t.salle.seance.commandes.bibliotheque);
       // `startsWith` tolere la double lecture connue de la carte du catalogue
@@ -551,7 +537,6 @@ void main() {
     }
   });
 
-  // --- UX-22 / R-16 : mouvement reduit ---------------------------------------
 
   group('UX-22 / R-16 : mouvement reduit, memes fonctions sans animation '
       'obligatoire', () {
@@ -718,7 +703,6 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  // --- UX-21 : observateurs ---------------------------------------------------
 
   group('UX-21 : observateur, droits inchanges, notices du role', () {
     for (final ObservateurDemo o in ObservateurDemo.values) {
@@ -727,7 +711,7 @@ void main() {
             'dessin, page, rangement ni focus ; medias inchanges', (
           WidgetTester tester,
         ) async {
-          // Reference : la meme salle sans presentation (SAL-00).
+          // Reference : la meme salle sans presentation.
           await _ouvrirLien(
             tester,
             'lien-obs-${o.name}-tb-${SituationTb.sal00.name}',
@@ -790,8 +774,7 @@ void main() {
           final List<String> commandes = _commandes(tester);
           expect(commandes, reference);
           // Chaque commande est un noeud propre, lu seul : jamais l'ecran
-          // entier fondu en un « bouton » (contre-epreuve du repere de
-          // demonstration, TB-12).
+          // entier fondu en un « bouton ».
           for (final String nom in commandes) {
             expect(
               nom.contains(t.commun.demonstration.repereLu),

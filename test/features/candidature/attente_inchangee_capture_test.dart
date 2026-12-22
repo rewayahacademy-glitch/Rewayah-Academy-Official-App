@@ -1,15 +1,14 @@
-// ACCUEIL-CANDIDAT (PE-B4, 20/11/2026) : la page d'attente (`/attente`) ne
-// delegue a l'accueil a trois onglets QUE le candidat enseignant. Ce test
-// capture ce que voient les autres : une famille, un eleve adulte, un
-// enseignant d'avant les candidatures, un candidat au compte suspendu.
+// La page d'attente (`/attente`) ne delegue a l'accueil a trois onglets QUE le
+// candidat enseignant. Ce test capture ce que voient les autres : une famille,
+// un eleve adulte, un enseignant d'avant les candidatures, un candidat au
+// compte suspendu.
 //
 // Preuve « avant | apres » : la meme commande, lancee sur `main` puis sur la
-// branche, doit rendre des images identiques, octet pour octet
-// (`docs/current/captures/E2E/pe-accueil-candidat/attente-avant` et
-// `attente-apres`). Jamais sans `CAPTURE_DIR`.
+// branche, doit rendre des images identiques, octet pour octet. Jamais sans
+// `CAPTURE_DIR`.
 //
 // CAPTURE_DIR=... flutter test --no-pub
-//   test/features/candidature/attente_inchangee_capture_test.dart
+// test/features/candidature/attente_inchangee_capture_test.dart
 
 import 'dart:io';
 

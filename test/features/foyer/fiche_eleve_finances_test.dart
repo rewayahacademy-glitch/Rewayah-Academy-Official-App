@@ -316,8 +316,8 @@ void main() {
       final GoRouter routeur = await _monter(tester);
       await _toucher(tester, find.text('Mariam').first);
       expect(lieu(routeur), Routes.ficheElevePour(_mariam));
-      // R2-02 : sous 1200, les onglets Général / Finances (Q-FI-1), pas
-      // une ligne du groupe des parametres.
+      // Sous 1200, les onglets Général / Finances, pas une ligne du groupe des
+      // parametres.
       final Finder onglets = find.byKey(OngletsFiche.cle);
       expect(onglets, findsOneWidget);
       expect(
@@ -633,7 +633,7 @@ void main() {
         (LigneMensualite l) => l.nature == NatureLigneMensualite.remiseRang,
       );
       expect(remise.montant.mineur, _remiseAttendue(3));
-      // R2-07 : le rang rendu par la source est dans le libelle.
+      // Le rang rendu par la source est dans le libelle.
       expect(remise.rang, 3);
       expect(find.text(t.ficheEleve.finances.remiseRang), findsNothing);
       _attendreLigne(

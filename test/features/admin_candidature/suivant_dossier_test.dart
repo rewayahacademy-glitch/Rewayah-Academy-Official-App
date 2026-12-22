@@ -1,5 +1,5 @@
-// BE-SUIVANT (lot BE-1b, directeur, 16/11/2026) : « Je traite les dossiers en
-// examen a la suite, sans revenir a la liste. » Un test par ligne du cahier.
+// BE-SUIVANT : « Je traite les dossiers en examen a la suite, sans revenir a la
+// liste. » Un test par ligne du cahier.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -151,8 +151,7 @@ void main() {
       expect(find.byKey(const ValueKey<String>('nav-suivant')), findsOneWidget);
     });
 
-    // GESTES-RAISON (directeur, 16/11/2026, capture de production en arabe) :
-    // chaque fleche sur son bord de la carte de profil, le compteur au centre.
+    // Chaque fleche sur son bord de la carte de profil, le compteur au centre.
     for (final (String nom, AppLocale langue, TextDirection? sens)
         in <(String, AppLocale, TextDirection?)>[
           ('fr', AppLocale.fr, null),

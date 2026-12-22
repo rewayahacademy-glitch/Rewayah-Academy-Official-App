@@ -1,11 +1,10 @@
-// ONBOARDING-PRAXIS (directeur, 22/11/2026) : les valeurs fermees du
-// questionnaire avant le compte, et ce que le programme en deduit. Les codes
-// sont ceux de la base (`supabase/migrations/20261130979000_onboarding_praxis.sql`) ;
-// les libelles sont des cles i18n (`onboarding.*`).
+// Les valeurs fermees du questionnaire avant le compte, et ce que le programme
+// en deduit. Les codes sont ceux de la base
+// (`supabase/migrations/20261130979000_onboarding_praxis.sql`) ; les libelles
+// sont des cles i18n (`onboarding.*`).
 library;
 
-/// La lecture du Coran (directeur, 22/11/2026 : Hafs preselectionnee, Warsh,
-/// une autre a preciser). Le nom est le code serveur (`riwaya`).
+/// La lecture du Coran. Le nom est le code serveur (`riwaya`).
 enum LectureCoran {
   /// Hafs, la plus repandue, choisie par defaut.
   hafs,
@@ -79,9 +78,7 @@ enum SourceConnaissance {
   autre,
 }
 
-/// Les tranches d'age du programme et la duree des bases pour un debutant
-/// (competence `programme-rewayah`, §3 : durees prevues 37, 28, 24, 15
-/// semaines ; dates limites 48, 36, 31, 20).
+/// Les tranches d'age du programme et la duree des bases pour un debutant.
 enum TrancheAge {
   /// 6 a 9 ans.
   de6a9(37, 48),
@@ -141,10 +138,10 @@ enum GroupeLangues {
   europe,
 }
 
-/// Les langues des explications, groupees comme la maquette (directeur,
-/// 22/11/2026 : les langues des enseignants). Les codes sont ceux des langues
-/// declarees par les candidats enseignants (`recrutement.parcours.langues`),
-/// et ceux du referentiel des classes quand la langue y est.
+/// Les langues des explications, groupees comme la maquette. Les codes sont
+/// ceux des langues declarees par les candidats enseignants
+/// (`recrutement.parcours.langues`), et ceux du referentiel des classes quand
+/// la langue y est.
 const Map<GroupeLangues, List<String>> languesDesExplications =
     <GroupeLangues, List<String>>{
       GroupeLangues.plusDemandees: <String>['francais', 'english', 'ar'],

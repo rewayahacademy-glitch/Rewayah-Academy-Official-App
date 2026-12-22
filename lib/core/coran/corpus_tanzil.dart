@@ -1,8 +1,6 @@
-// LIVRES-2 (directeur, 30/11/2026 : « que l'app marche bien, rapidement,
-// sans surcharger la base, et qu'elle soit adaptee a des milliers de
-// users ») : le texte du Coran (Tanzil Uthmani 1.1), la pagination, les juz
-// et les sourates ne se lisent plus en base page par page. Ils viennent du
-// livre « tanzil » du moteur des livres : des fichiers statiques versionnes
+// Le texte du Coran (Tanzil Uthmani 1.1), la pagination, les juz et les
+// sourates ne se lisent plus en base page par page. Ils viennent du livre «
+// tanzil » du moteur des livres : des fichiers statiques versionnes
 // (`web/livres/tanzil-*.json`), copies tels quels de la migration
 // `0013_corpus_coranique.sql` (identite prouvee verset par verset par
 // `test/core/coran/texte_tanzil_identite_test.dart`), gardes sur l'appareil.

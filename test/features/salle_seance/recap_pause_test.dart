@@ -1,5 +1,5 @@
-// LIVE-PAUSE-01 : le recapitulatif de fin de seance de l'enseignant dit si la
-// pause a ete prise ou non ; rien quand aucune pause n'etait prevue.
+// Le recapitulatif de fin de seance de l'enseignant dit si la pause a ete prise
+// ou non ; rien quand aucune pause n'etait prevue.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

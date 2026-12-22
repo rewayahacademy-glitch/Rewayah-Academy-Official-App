@@ -867,7 +867,6 @@ void main() {
       await tester.pump();
       expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
       expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
-      // Verification du 04/12, point 3 : la place est rendue a sa borne dure.
       await tester.pump(AppDelais.finTardiveMax);
     });
 
@@ -1501,8 +1500,6 @@ void main() {
       testWidgets('point 7 : selecteur en echec (${cas.$1}) : une phrase '
           'vraie, et le code dans la trace', (WidgetTester tester) async {
         fixerVue(tester, const Size(390, 844));
-        // Revue adverse du 04/12, point 11 : la trace REELLEMENT emise par
-        // _joindreImage vers la supervision, interceptee a sa source.
         final List<(String, String, String, Map<String, Object?>)> traces =
             <(String, String, String, Map<String, Object?>)>[];
         Supervision.temoin = (
@@ -1613,8 +1610,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pump();
       // Sous la bulle : la ligne courte qui invite a toucher ; la phrase de la
-      // cause est dite avec elle (lecteur d'ecran, decision du 16/11 : elle
-      // n'est plus ecrite sous la bulle).
+      // cause est dite avec elle.
       expect(find.text(t.com.messages.images.nonConfirmeToucher), findsOne);
       expect(
         tester
@@ -1850,7 +1846,6 @@ void main() {
 
     final Map<String, (Future<IssueAbandon> Function(), String Function())>
     echecs = <String, (Future<IssueAbandon> Function(), String Function())>{
-      // Verification du 04/12, point 1 : une phrase vraie par cause.
       'depot plus en attente, etat illisible': (
         () async => throw const EchecImage(RefusImage.depotIndisponible),
         () => t.com.messages.images.abandonIndisponible,
@@ -2172,9 +2167,6 @@ void main() {
       expect(_peint(tester, png), isTrue);
     });
 
-    // Revue adverse finale 3 du 04/12, point 2, contre-epreuve de `_peint` :
-    // des octets illisibles de la meme longueur que la photo ne passent ni
-    // pour une image peinte, ni pour la photo.
     testWidgets('contre-epreuve de _peint : octets illisibles de la bonne '
         'longueur, rien n\'est peint', (WidgetTester tester) async {
       fixerVue(tester, const Size(390, 844));
@@ -2216,8 +2208,8 @@ void main() {
       expect(_peint(tester, png), isFalse);
     });
 
-    // Relecture adverse du 04/12, point 4 : une phrase par cause. Chaque
-    // entree : le secours, le refus de l'appareil, la phrase, hors ligne.
+    // Chaque entree : le secours, le refus de l'appareil, la phrase, hors
+    // ligne.
     final Map<
       String,
       (Future<AdresseImage?> Function(), bool, String Function(), bool)
@@ -2383,10 +2375,9 @@ void main() {
       expect(relance?.octets, png);
     });
 
-    // Verification du 04/12, point 1 : `depot_indisponible` (410) n'est pas
-    // une panne ; l'etat de l'image est relu. Revue adverse finale 2 : ces
-    // cas sont ceux de l'abandon par la fonction Edge seule, sans la fonction
-    // d'intention (`message_image_poser_abandon` absente : PGRST202).
+    // Revue adverse finale 2 : ces cas sont ceux de l'abandon par la fonction
+    // Edge seule, sans la fonction d'intention (`message_image_poser_abandon`
+    // absente : PGRST202).
     group('verification point 1, l\'adaptateur', () {
       const String img = '7c400000-0000-4000-8000-0000000000a1';
       MessagesMetierSupabase adaptateur(
@@ -2487,8 +2478,6 @@ void main() {
       });
     });
 
-    // Verification du 04/12, points 3 et 4 : la place d'une image complete a
-    // une borne dure ; une relance en file relit la memoire avant de partir.
     String idV(int n) =>
         '7c400000-0000-4000-8000-${(100 + n).toString().padLeft(12, '0')}';
     Map<String, dynamic> reponseV(String i) => <String, dynamic>{

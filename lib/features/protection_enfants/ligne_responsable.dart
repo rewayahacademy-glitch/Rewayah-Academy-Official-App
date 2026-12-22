@@ -9,7 +9,7 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/skeleton.dart';
 import '../salle_seance/information_controle.dart';
 
-/// Qui recoit un signalement de securite d'un enfant (PE, 18/10/2026).
+/// Qui recoit un signalement de securite d'un enfant.
 ///
 /// Lit le responsable saisi par l'administration
 /// ([responsableProtectionProvider]). **Vide, la phrase est « La direction
@@ -18,9 +18,9 @@ import '../salle_seance/information_controle.dart';
 /// - chargement : un squelette de deux lignes ;
 /// - contenu : la phrase ci-dessus ;
 /// - vide : la phrase « La direction recoit votre signalement. » (reglage vide,
-///   cas normal tant que l'administration n'a rien saisi) ;
+/// cas normal tant que l'administration n'a rien saisi) ;
 /// - erreur : la lecture n'a pas abouti, la phrase le dit et propose de
-///   reessayer, sans pretendre que le reglage est vide ;
+/// reessayer, sans pretendre que le reglage est vide ;
 /// - hors ligne : meme rendu que l'erreur (la lecture passe par le reseau).
 class LigneResponsableProtection extends ConsumerWidget {
   /// Cree la ligne.

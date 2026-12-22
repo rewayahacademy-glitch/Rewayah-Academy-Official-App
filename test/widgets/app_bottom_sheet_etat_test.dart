@@ -57,9 +57,9 @@ void main() {
     attendSaisieEtFocus(tester);
   });
 
-  // AD-NETTOYAGE-2 (n7) : la garde de glissement ne retient que les feuilles
-  // qu'une PopScope interdit de fermer, et ne lance `maybePop` qu'aux seuils de
-  // `BottomSheet` (la moitie de la hauteur, ou 700 px/s).
+  // La garde de glissement ne retient que les feuilles qu'une PopScope interdit
+  // de fermer, et ne lance `maybePop` qu'aux seuils de `BottomSheet` (la moitie
+  // de la hauteur, ou 700 px/s).
   group('garde de glissement', () {
     Widget hoteOuverture({
       required bool avecPopScope,

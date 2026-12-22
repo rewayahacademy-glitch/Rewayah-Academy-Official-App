@@ -1,6 +1,6 @@
-// CAHIER-C2 (garde-cap, 07/11/2026) : « Préremplir les bases » n'est proposé
-// que sur une version vide ; un brouillon qui a déjà des étapes, sans les
-// bases, dit de créer une version vide.
+// « Préremplir les bases » n'est proposé que sur une version vide ; un
+// brouillon qui a déjà des étapes, sans les bases, dit de créer une version
+// vide.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

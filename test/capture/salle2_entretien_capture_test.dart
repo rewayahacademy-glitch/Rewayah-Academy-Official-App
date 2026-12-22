@@ -111,8 +111,6 @@ FauxCandidaturesDirection _port({
   },
 );
 
-/// Monte la VRAIE application en demonstration d'administration, ouverte sur
-/// la candidature `CAND-0000C1`, avec le port [port].
 Future<void> _monter(
   WidgetTester tester,
   PortCandidaturesDirection port, {

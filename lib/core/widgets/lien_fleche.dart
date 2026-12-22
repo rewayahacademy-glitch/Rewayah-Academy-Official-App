@@ -8,13 +8,13 @@ import '../theme/app_spacing.dart';
 import 'action_principale.dart' show AttenteVivante;
 import 'pressable.dart';
 
-/// L'encre des liens posés sur une surface qui n'est pas celle de la page
-/// (IMAGE-CANDIDAT, directeur, 16/11/2026) : dans la bulle « de soi » de la
-/// messagerie, fond violet de marque, un lien en `inkAccent` était violet sur
-/// violet. Une surface qui change le fond de ses enfants pose cette portée une
-/// fois, avec la fonction `applyTo` de SA paire (la même que son texte) ; tout
-/// `LienFleche` dessous prend cette encre, souligné, l'icône de la même encre.
-/// Un `encre` donné explicitement au lien l'emporte.
+/// L'encre des liens posés sur une surface qui n'est pas celle de la page :
+/// dans la bulle « de soi » de la messagerie, fond violet de marque, un lien en
+/// `inkAccent` était violet sur violet. Une surface qui change le fond de ses
+/// enfants pose cette portée une fois, avec la fonction `applyTo` de SA paire
+/// (la même que son texte) ; tout `LienFleche` dessous prend cette encre,
+/// souligné, l'icône de la même encre. Un `encre` donné explicitement au lien
+/// l'emporte.
 class EncreLienSurFond extends InheritedWidget {
   /// Pose la portée.
   const EncreLienSurFond({
@@ -69,21 +69,19 @@ class LienFleche extends StatelessWidget {
     this.enCours = false,
   });
 
-  /// Vrai : le geste du lien attend le serveur (H11-SUITE, directeur,
-  /// 18/12/2026 : « tout bouton qui attend le serveur montre son attente »).
-  /// L'anneau d'attente partage (`AttenteVivante`, celui d'`ActionPrincipale`
-  /// et de `LigneRubrique.enCours`) prend la place de la fleche, a sa taille :
-  /// rien ne bouge ; le lien ne se presse plus, un second appui ne relance
-  /// rien ; « Chargement » est dit au lecteur d'ecran. Un lien sans fleche
-  /// montre l'anneau au meme endroit, apres le libelle.
+  /// Vrai : le geste du lien attend le serveur. L'anneau d'attente partage
+  /// (`AttenteVivante`, celui d'`ActionPrincipale` et de
+  /// `LigneRubrique.enCours`) prend la place de la fleche, a sa taille : rien
+  /// ne bouge ; le lien ne se presse plus, un second appui ne relance rien ; «
+  /// Chargement » est dit au lecteur d'ecran. Un lien sans fleche montre
+  /// l'anneau au meme endroit, apres le libelle.
   final bool enCours;
 
   /// La cle de l'anneau d'attente, pour les tests ([enCours]).
   static const Key cleAttente = ValueKey<String>('lien-fleche-attente');
 
   /// Le noeud de focus du lien, pour y ramener le focus quand c'est lui qui
-  /// manque (BOUTONS-GRISES-1 : « Choisissez d'abord la photo »). Par defaut,
-  /// celui de `Pressable`.
+  /// manque. Par defaut, celui de `Pressable`.
   final FocusNode? focusNode;
 
   /// Ce que lit le lecteur d'ecran quand il doit dire plus que le texte
@@ -96,9 +94,9 @@ class LienFleche extends StatelessWidget {
   /// palette, jamais une couleur seule. Par defaut, `inkAccent`.
   final TextStyle Function(TextStyle base)? encre;
 
-  /// Vrai : le lien se range au bord de fin, comme les actions qu'il suit
-  /// (HL-A-3) : aucun retrait de fin, lignes alignees en fin quand le texte
-  /// passe a la ligne (200 %, 390). Faux (defaut) : rendu inchange.
+  /// Vrai : le lien se range au bord de fin, comme les actions qu'il suit :
+  /// aucun retrait de fin, lignes alignees en fin quand le texte passe a la
+  /// ligne (200 %, 390). Faux (defaut) : rendu inchange.
   final bool alignerEnFin;
 
   /// Vrai : le lien part du bord de debut, comme le texte qu'il precede
@@ -122,8 +120,8 @@ class LienFleche extends StatelessWidget {
   /// part ne devrait d'ailleurs pas etre rendu.
   final VoidCallback? onPress;
 
-  /// Vrai : annonce comme lien (Semantics.link), non comme bouton. Pour un
-  /// lien qui deplace le focus dans l'ecran (AD-6).
+  /// Vrai : annonce comme lien (Semantics.link), non comme bouton. Pour un lien
+  /// qui deplace le focus dans l'ecran.
   final bool annonceLien;
 
   /// Faux pour un lien sans fleche, en fin de phrase par exemple.
@@ -145,7 +143,7 @@ class LienFleche extends StatelessWidget {
     final Color? couleurIcone = encreLien(const TextStyle()).color;
 
     return Pressable.selon(
-      // H11-SUITE : en attente, le lien ne se presse plus.
+      // En attente, le lien ne se presse plus.
       onPress: enCours ? null : onPress,
       libelleSemantique: libelleSemantique ?? libelle,
       lien: annonceLien,
@@ -174,8 +172,8 @@ class LienFleche extends StatelessWidget {
               ),
               Ecart.hXs,
             ],
-            // COUPE-MOTS-1 : le libelle passe a la ligne entre les mots,
-            // jamais dans un mot (« Ecrire a l'admini / stration » a 200 %).
+            // Le libelle passe a la ligne entre les mots, jamais dans un mot («
+            // Ecrire a l'admini / stration » a 200 %).
             Flexible(
               child: ExcludeSemantics(
                 child: TexteSansCoupure(

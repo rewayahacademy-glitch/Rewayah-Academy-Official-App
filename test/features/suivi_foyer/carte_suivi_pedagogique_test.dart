@@ -1,6 +1,6 @@
-// SUIVI-ELEVE (07/11/2026) : « Où j'en suis » / « Où en est `prénom` ».
-// Lecture de la ligne serveur, lignes cachees quand la donnee manque, et les
-// etats : chargement, contenu, vide, erreur, hors ligne.
+// « Où j'en suis » / « Où en est `prénom` ». Lecture de la ligne serveur,
+// lignes cachees quand la donnee manque, et les etats : chargement, contenu,
+// vide, erreur, hors ligne.
 
 import 'dart:async';
 

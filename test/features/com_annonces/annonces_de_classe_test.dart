@@ -1,10 +1,9 @@
-// COM-ANN-1 : l'emplacement `AnnoncesDeClasse` rempli (spec section 13.3),
-// etat par etat : rien tant que rien n'est a dire (chargement, port neutre,
-// aucune annonce), la section et ses cartes sinon, l'echec avec
-// « Reessayer », la publication seulement avec la capacite, la lecture
-// enregistree ou dite non confirmee, le detail en surface contextuelle.
-// Puis dans les VRAIES pages hotes : Espace Classe du tuteur (en tete) et
-// Ma classe de l'eleve adulte.
+// L'emplacement `AnnoncesDeClasse` rempli (spec section 13.3), etat par etat :
+// rien tant que rien n'est a dire (chargement, port neutre, aucune annonce), la
+// section et ses cartes sinon, l'echec avec « Reessayer », la publication
+// seulement avec la capacite, la lecture enregistree ou dite non confirmee, le
+// detail en surface contextuelle. Puis dans les VRAIES pages hotes : Espace
+// Classe du tuteur (en tete) et Ma classe de l'eleve adulte.
 
 import 'dart:async';
 
@@ -37,7 +36,7 @@ import 'support_annonces.dart';
 
 const String _classe = 'c1';
 
-/// FLUIDITE-2 : un port dont la lecture est tenue par le test.
+/// Un port dont la lecture est tenue par le test.
 class _LectureTenue extends FauxAnnonces {
   _LectureTenue()
     : super(
@@ -329,8 +328,6 @@ void main() {
               .maxLines,
           isNull,
         );
-        // Revue COM-ANN-1 : la feuille suit la lecture enregistree, le
-        // badge « A lire » n'y reste pas.
         expect(
           find.descendant(of: detail, matching: find.byType(BadgeNonLu)),
           findsNothing,

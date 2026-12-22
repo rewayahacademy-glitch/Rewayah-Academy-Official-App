@@ -1,11 +1,11 @@
-// CPT-RC (M1 de la revue CPT-R) : la route de demonstration REELLE, montee
-// comme l'app en preproduction, c'est-a-dire `routesDemoComptable('staging')`
-// dans un `ProviderScope` SANS AUCUNE surcharge a la racine. Les ports de
-// demonstration ne sont poses que par la `ProviderScope` imbriquee de
-// `CoquilleComptableDemo` : chaque fournisseur derive qui lit un port doit
-// donc declarer `dependencies:`, sinon il est resolu a la racine, lit le port
-// `...Indisponible` et l'operateur voit « en preparation » ou « Pas encore
-// disponible » au lieu des donnees de demonstration.
+// La route de demonstration REELLE, montee comme l'app en preproduction,
+// c'est-a-dire `routesDemoComptable('staging')` dans un `ProviderScope` SANS
+// AUCUNE surcharge a la racine. Les ports de demonstration ne sont poses que
+// par la `ProviderScope` imbriquee de `CoquilleComptableDemo` : chaque
+// fournisseur derive qui lit un port doit donc declarer `dependencies:`, sinon
+// il est resolu a la racine, lit le port `...Indisponible` et l'operateur voit
+// « en preparation » ou « Pas encore disponible » au lieu des donnees de
+// demonstration.
 //
 // Ce test echoue sur 8fb00a71 (8 ecrans sur 16 vides).
 

@@ -1,5 +1,5 @@
-// LUMIERE-ACCUEILS : `LumiereAutour` pose `HaloLumiere` (rectangle) a la
-// taille de la carte, et rien du tout sans signal.
+// `LumiereAutour` pose `HaloLumiere` (rectangle) a la taille de la carte, et
+// rien du tout sans signal.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

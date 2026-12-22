@@ -1,13 +1,9 @@
-// CARTES-PERSO-1 : les cartes de la Classe, que l'enseignant compose et que
-// le tuteur, l'eleve enfant et l'eleve adulte lisent (decision du 05/10,
-// deleguee par le directeur ; fiche CLS-CARTES, `docs/current/DASH_STRATEGIE.md`
-// annexe A).
+// Les cartes de la Classe, que l'enseignant compose et que le tuteur, l'eleve
+// enfant et l'eleve adulte lisent.
 //
-// Ce fichier ne porte que le modele, sa validation et le port. **Aucune
-// source serveur a ce jour** : le port de production rend
-// `CapaciteIndisponible('CARTES-BR-01')` (table `class_cards`, RLS, RPC de
-// lecture ordonnee et d'ecriture, journal d'audit : besoin consigne, a
-// construire a BR-1). La demonstration le surcharge.
+// Ce fichier ne porte que le modele, sa validation et le port. **Aucune source
+// serveur a ce jour** : le port de production rend `CapaciteIndisponible`. La
+// demonstration le surcharge.
 //
 // **Le droit d'ecrire est une capacite rendue par le serveur**
 // ([CartesClasseVM.peutModifier]), jamais deduite d'un role cote client : la
@@ -35,8 +31,8 @@ enum TypeCarteClasse {
   rappel,
 }
 
-/// Les bornes que le serveur verifiera aussi (RPC d'ecriture, BR-1) : le
-/// client les applique avant l'envoi pour dire tout de suite ce qui depasse.
+/// Les bornes que le serveur verifiera aussi : le client les applique avant
+/// l'envoi pour dire tout de suite ce qui depasse.
 abstract final class BornesCarteClasse {
   /// Le titre, en caracteres.
   static const int titreMax = 60;
@@ -259,7 +255,7 @@ class PortCartesClasseIndisponible implements PortCartesClasse {
   /// Cree le port.
   const PortCartesClasseIndisponible();
 
-  /// Le besoin serveur consigne (fiche CLS-CARTES, registre CARTES-BR).
+  /// Le besoin serveur consigne.
   static const String dependance = 'CARTES-BR-01';
 
   @override
@@ -282,11 +278,11 @@ class PortCartesClasseIndisponible implements PortCartesClasse {
 final Provider<PortCartesClasse> portCartesClasseProvider =
     Provider<PortCartesClasse>((Ref _) => const PortCartesClasseIndisponible());
 
-/// PORTS-CARTES-CLASSE (pilote, 11/11/2026) : vrai quand les cartes de
-/// classe ont un serveur, c'est-a-dire quand [portCartesClasseProvider] n'est
-/// plus [PortCartesClasseIndisponible]. Faux en production tant que la table
-/// `class_cards` n'existe pas : le bloc n'est pas montre, jamais « pas encore
-/// ouvertes ». La demonstration surcharge le port et la garde ouverte.
+/// Vrai quand les cartes de classe ont un serveur, c'est-a-dire quand
+/// [portCartesClasseProvider] n'est plus [PortCartesClasseIndisponible]. Faux
+/// en production tant que la table `class_cards` n'existe pas : le bloc n'est
+/// pas montre, jamais « pas encore ouvertes ». La demonstration surcharge le
+/// port et la garde ouverte.
 final Provider<bool> cartesClasseOuvertesProvider = Provider<bool>(
   (Ref ref) =>
       ref.watch(portCartesClasseProvider) is! PortCartesClasseIndisponible,

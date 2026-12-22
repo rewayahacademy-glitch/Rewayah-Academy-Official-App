@@ -1,14 +1,10 @@
-// COM-RC tour 7, lot L : relecture arabe des libelles corriges au tour 5
-// (LIBELLES_COM_RELECTURE.md, 26 lignes) et des trois libelles hors ligne du
-// tour 6 (REVUE_COM-R §8.2, §9.2 : « relecture par un arabophone »).
-//
-// - aucune espace avant les deux-points en arabe (« أنت غير متصل : » se
-//   lisait a la francaise), dans tout le fichier arabe ;
+// - aucune espace avant les deux-points en arabe (« أنت غير متصل : » se lisait
+// a la francaise), dans tout le fichier arabe ;
 // - aucun mot francais, parametres conserves ;
 // - terminologie : « الأكاديمية », « المستلمون », « صلاحيات النشر » ;
-// - une virgule arabe qui suit un parametre (nom, adresse, titre) est
-//   rattachee au texte arabe par une marque droite-a-gauche (U+200F) : sans
-//   elle, « Samira، 0:12 » passait dans le texte latin.
+// - une virgule arabe qui suit un parametre (nom, adresse, titre) est rattachee
+// au texte arabe par une marque droite-a-gauche (U+200F) : sans elle, « Samira،
+// 0:12 » passait dans le texte latin.
 
 import 'dart:convert';
 import 'dart:io';
@@ -18,8 +14,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 
-/// Les 26 lignes de LIBELLES_COM_RELECTURE.md et les trois libelles hors
-/// ligne du tour 6.
 const List<String> _relues = <String>[
   'com.communaute.garde.reponse.avertissement',
   'com.annonces.publieur.nature.toutes',
@@ -155,7 +149,6 @@ void main() {
     expect(fautes, isEmpty);
   });
 
-  // Apres revue du lot L.
   test('« الرد » sans chadda, partout (une seule graphie)', () {
     final List<String> fautes = <String>[
       for (final MapEntry<String, String> e in ar.entries)

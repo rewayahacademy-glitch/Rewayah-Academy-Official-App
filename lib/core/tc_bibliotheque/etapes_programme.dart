@@ -35,9 +35,9 @@ class EtapeProgramme {
   final int ordre;
 }
 
-/// Les etapes du programme publie (BIBLIOTHEQUE-UNE, D3) : la direction
-/// rattache un document par un choix, jamais en tapant un code. Liste vide tant
-/// qu'aucun programme n'est publie.
+/// Les etapes du programme publie : la direction rattache un document par un
+/// choix, jamais en tapant un code. Liste vide tant qu'aucun programme n'est
+/// publie.
 abstract interface class PortEtapesProgramme {
   /// Les etapes du programme publie, par ordre.
   Future<List<EtapeProgramme>> publiees();

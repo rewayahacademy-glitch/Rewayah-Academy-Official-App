@@ -167,14 +167,12 @@ import 'entrees_etats_tuteur.dart';
 
 /// Les familles d'etats obligatoires.
 ///
-/// Reprises telles quelles de `docs/archive/2026-09-pre-remise-a-plat/design/07-catalogue-composants.md`
-/// section 4. Les deux dernieres n'ont pas de liste fixe, et c'est voulu :
+/// Les deux dernieres n'ont pas de liste fixe, et c'est voulu :
 ///
-/// - un **composant d'etat** porte les etats de son metier, qui ne se
-///   devinent pas depuis une liste generale ;
-///   `StatusPill` en a cinq ;
-/// - un composant de **structure** n'est ni un controle ni une zone de
-///   donnees : un gabarit de page n'a pas d'etat presse.
+/// - un **composant d'etat** porte les etats de son metier, qui ne se devinent
+/// pas depuis une liste generale ; `StatusPill` en a cinq ;
+/// - un composant de **structure** n'est ni un controle ni une zone de donnees
+/// : un gabarit de page n'a pas d'etat presse.
 ///
 /// Le test `test/widgets/catalogue_galerie_test.dart` verifie la couverture
 /// complete pour les quatre premieres, et se contente d'exiger **au moins deux
@@ -353,9 +351,8 @@ final List<EntreeJournee> _entreesJournee = <EntreeJournee>[
 List<Destination> _destinationsExemple() =>
     destinationsPour(role: AppRole.guardian, mode: InterfaceMode.standard);
 
-/// Quatre cases de l'accueil de la direction, avec les vraies cases
-/// (`CaseNombre` du bento vivant, VIVANT 20/11/2026) : nombre a rouleaux,
-/// libelle, precision ; une case a zero est discrete (un filet).
+/// Quatre cases de l'accueil de la direction, avec les vraies cases : nombre a
+/// rouleaux, libelle, precision ; une case a zero est discrete (un filet).
 List<TuileBento> _tuilesBentoPrincipales() => <TuileBento>[
   TuileBento(
     etendue: EtendueBento.grande,
@@ -454,13 +451,6 @@ VuePresence _presence(
 }
 
 /// **Le catalogue, et la preuve du catalogue.**
-///
-/// `docs/archive/2026-09-pre-remise-a-plat/design/07-catalogue-composants.md` section 5 : « Un composant absent
-/// de la galerie est un composant dont personne ne peut verifier les etats sans
-/// lancer un ecran metier. » Cette liste est donc comparee, par
-/// `test/widgets/catalogue_galerie_test.dart`, a la liste des composants du
-/// catalogue : un composant ajoute a `lib/core/widgets/` sans entree ici fait
-/// echouer la suite.
 List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
   // --- Les douze composants P0, dans l'ordre du catalogue -----------------
   EntreeGalerie(
@@ -1026,8 +1016,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
       EtatGalerie(
         'contour fort',
-        // Le bloc imminent d'`ELV-02` sous mouvement reduit : la bordure
-        // `borderStrong` fixe remplace la pulsation supprimee.
         (BuildContext _) => const BentoTile(
           contourFort: true,
           child: Text('Une tuile a contour impose'),
@@ -1056,8 +1044,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // NAV-REFONTE (09/11/2026) : le cercle de la personne dans le cercle
-  // Compte de la barre flottante ; hors session, l'initiale du repli.
+  // Le cercle de la personne dans le cercle Compte de la barre flottante ; hors
+  // session, l'initiale du repli.
   EntreeGalerie(
     nom: 'AvatarCompte',
     famille: FamilleComposant.composantEtat,
@@ -1074,8 +1062,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // Decisions du directeur du 10/11/2026 : le rond d'une photo qui se
-  // choisit (cercle Compte de la barre, profils de l'Accueil), au ressort.
   EntreeGalerie(
     nom: 'CercleSelectionnable',
     famille: FamilleComposant.composantEtat,
@@ -1121,7 +1107,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           child: const AvatarCompte(repli: 'Compte', diametre: AppAvatar.moyen),
         ),
       ),
-      // Etape 2b (10/11/2026) : la salle ouverte.
+      // Etape 2b : la salle ouverte.
       EtatGalerie(
         'salle ouverte : deux respirations, puis une lueur fixe',
         (BuildContext _) => HaloCompte(
@@ -1144,8 +1130,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // LUMIERE-ACCUEILS 3 et 4 (11/11/2026) : la lumiere posee autour d'une carte
-  // dont la taille n'est connue qu'a la mise en page.
   EntreeGalerie(
     nom: 'LumiereAutour',
     famille: FamilleComposant.composantEtat,
@@ -1166,8 +1150,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // HALO 2a-bis (pilote, 11/11/2026) : la lumiere du halo, cercle ou
-  // rectangle arrondi ; sous un arbitre, une seule tourne.
+  // HALO 2a-bis : la lumiere du halo, cercle ou rectangle arrondi ; sous un
+  // arbitre, une seule tourne.
   EntreeGalerie(
     nom: 'HaloLumiere',
     famille: FamilleComposant.composantEtat,
@@ -1207,11 +1191,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // Decisions du directeur du 10/11/2026 : l'effet liquide de la barre ;
-  // au repos, la destination ouverte garde son fond (la goutte ne se
-  // dessine qu'en mouvement).
-  // PROFILS-EFFET (directeur, 12/11/2026) : le contenu d'un profil change par
-  // un fondu court ; le rond choisi grandit et son anneau prend l'accent.
+  // Le contenu d'un profil change par un fondu court ; le rond choisi grandit
+  // et son anneau prend l'accent.
   EntreeGalerie(
     nom: 'FonduContenuProfil',
     famille: FamilleComposant.composantEtat,
@@ -1240,7 +1221,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // ILE-SALLE (directeur, 11/11/2026) : l'ile liquide de la salle.
+  // L'ile liquide de la salle.
   EntreeGalerie(
     nom: 'IleLiquide',
     famille: FamilleComposant.composantEtat,
@@ -1279,7 +1260,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // FI-3a (guide Finance V4 §7, §11.3) : les composants d'argent.
   EntreeGalerie(
     nom: 'MontantArgent',
     famille: FamilleComposant.composantEtat,
@@ -1410,8 +1390,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // FI-3b (guide Finance V4 §1.6, §1.7, §5.1-5.4, §11.4) : statuts,
-  // bandeau, moyen de paiement, synthese.
   EntreeGalerie(
     nom: 'PastilleFinanciere',
     famille: FamilleComposant.composantEtat,
@@ -1825,8 +1803,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     nom: 'BandeauObservation',
     famille: FamilleComposant.composantEtat,
     etats: <EtatGalerie>[
-      // Les deux portees que `ADM-07` sait emettre. Le masquage est la valeur
-      // par defaut, et c'est celle qu'il faut voir en premier.
+      // Le masquage est la valeur par defaut, et c'est celle qu'il faut voir en
+      // premier.
       EtatGalerie(
         'prenoms masques',
         (BuildContext _) => BandeauObservation(
@@ -2036,8 +2014,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // FIL-ARIANE (06/11/2026) : le fil d'Ariane que `PageShell` pose au-dessus
-  // du titre, sur tablette et ordinateur ; le dernier segment est la page.
+  // Le fil d'Ariane que `PageShell` pose au-dessus du titre, sur tablette et
+  // ordinateur ; le dernier segment est la page.
   EntreeGalerie(
     nom: 'FilAriane',
     famille: FamilleComposant.composantEtat,
@@ -2069,8 +2047,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // CT-6 : le fil de discussion generique (CTR-04 Echanges). Envoi honnete :
-  // en cours, envoye sur reponse, echec avec « Reessayer ».
+  // Le fil de discussion generique. Envoi honnete : en cours, envoye sur
+  // reponse, echec avec « Reessayer ».
   EntreeGalerie(
     nom: 'FilDiscussion',
     famille: FamilleComposant.composantEtat,
@@ -2141,8 +2119,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           ),
         ),
       ),
-      // COM-RC tour 4 (N-1) : sous 480 points, la ligne compacte du contexte
-      // reste fixe au-dessus de la liste ; l'en-tete complet n'est plus la.
       EtatGalerie(
         'vue basse : la ligne de contexte reste fixe',
         (BuildContext _) => SizedBox(
@@ -2173,8 +2149,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // SUPERPOS-1 : la zone de saisie multiligne partagee (etiquette au-dessus,
-  // hauteur qui grandit avec le texte, envoi integre et centre).
+  // La zone de saisie multiligne partagee (etiquette au-dessus, hauteur qui
+  // grandit avec le texte, envoi integre et centre).
   EntreeGalerie(
     nom: 'ZoneSaisie',
     famille: FamilleComposant.composantEtat,
@@ -2250,8 +2226,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // EN-3 : le rappel des cahiers non valides (K-45). Il pulse trois fois
-  // puis reste fixe ; fixe d'emblee quand les animations sont reduites.
+  // Le rappel des cahiers non valides (K-45). Il pulse trois fois puis reste
+  // fixe ; fixe d'emblee quand les animations sont reduites.
   EntreeGalerie(
     nom: 'PointRappel',
     famille: FamilleComposant.composantEtat,
@@ -2270,7 +2246,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // ON-AIR-1, ANNUL-VIS-1 : « En direct » et « Annulee », partout.
   EntreeGalerie(
     nom: 'PastilleEtatSeance',
     famille: FamilleComposant.composantEtat,
@@ -2316,7 +2291,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // BULLES-MESSAGERIE (directeur, 16/11/2026) : la ligne d'une conversation.
+  // La ligne d'une conversation.
   EntreeGalerie(
     nom: 'LigneConversation',
     famille: FamilleComposant.composantEtat,
@@ -2387,9 +2362,9 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // ANTI-ROBOT (03/11/2026) : le controle de securite des ecrans de
-  // connexion. Hors navigateur, la case de Cloudflare n'est pas montee : la
-  // galerie montre les phrases que l'ecran dit selon l'etat.
+  // Le controle de securite des ecrans de connexion. Hors navigateur, la case
+  // de Cloudflare n'est pas montee : la galerie montre les phrases que l'ecran
+  // dit selon l'etat.
   EntreeGalerie(
     nom: 'ControleAntiRobot',
     famille: FamilleComposant.composantEtat,
@@ -2418,8 +2393,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // HARMONISATION-E (07/11/2026) : la ligne discrete en tete des accords et
-  // des contrats ; un seul etat, elle n'a ni geste ni variante.
+  // La ligne discrete en tete des accords et des contrats ; un seul etat, elle
+  // n'a ni geste ni variante.
   EntreeGalerie(
     nom: 'LireJusquEnBas',
     famille: FamilleComposant.composantEtat,
@@ -2443,8 +2418,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // PE-A8 (20/11/2026) : « Vouliez-vous dire ali@gmail.com ? » sous un champ
-  // d'adresse ; rien quand le domaine est juste ou inconnu.
+  // PE-A8 : « Vouliez-vous dire ali@gmail.com ? » sous un champ d'adresse ;
+  // rien quand le domaine est juste ou inconnu.
   EntreeGalerie(
     nom: 'PropositionCourriel',
     famille: FamilleComposant.composantEtat,
@@ -2534,8 +2509,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // R-07 (revue COM-R) : la recherche d'une liste, une seule pour les
-  // Messages, Le Studio et la Communaute.
+  // R-07 : la recherche d'une liste, une seule pour les Messages, Le Studio et
+  // la Communaute.
   EntreeGalerie(
     nom: 'ChampRecherche',
     famille: FamilleComposant.composantEtat,
@@ -2652,8 +2627,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // #Ra_staff (directeur, 14/11/2026) : l'identite de l'equipe dans toute
-  // interaction, icone de l'application et nom exact, en ligne ou en avatar.
+  // #Ra_staff : l'identite de l'equipe dans toute interaction, icone de
+  // l'application et nom exact, en ligne ou en avatar.
   EntreeGalerie(
     nom: 'MarqueStaff',
     famille: FamilleComposant.structure,
@@ -2673,9 +2648,9 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // LOGO-APP (directeur, 10/10/2026) : le seul point d'entree du logo. Ses
-  // etats sont ses variantes ; le repli vers le symbole et la couleur par
-  // fond sont verifies par `test/core/widgets/brand_logo_test.dart`.
+  // Le seul point d'entree du logo. Ses etats sont ses variantes ; le repli
+  // vers le symbole et la couleur par fond sont verifies par
+  // `test/core/widgets/brand_logo_test.dart`.
   EntreeGalerie(
     nom: 'BrandLogo',
     famille: FamilleComposant.structure,
@@ -2715,8 +2690,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // Page introuvable (directeur, 23/10/2026) : la porte du logo et sa lumiere,
-  // une scene d'attente ; meme famille que la 404 du site public.
+  // Page introuvable : la porte du logo et sa lumiere, une scene d'attente ;
+  // meme famille que la 404 du site public.
   EntreeGalerie(
     nom: 'PorteLumiere',
     famille: FamilleComposant.structure,
@@ -2735,8 +2710,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // BRAND-ORN-1 (directeur, 11/10/2026) : la signature discrete de la marque.
-  // Regle d'usage : `docs/current/BRAND-ORN-1.md`.
+  // La signature discrete de la marque.
   EntreeGalerie(
     nom: 'OrnementMarque',
     famille: FamilleComposant.structure,
@@ -2763,8 +2737,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // SUPPORTS-ETAGERE (directeur, 11/11/2026 ; CAHIER-SALLE §7) : la
-  // couverture d'un support, livre de l'etagere de la salle. Les supports
+  // La couverture d'un support, livre de l'etagere de la salle. Les supports
   // autres que le Coran sont des demonstrations « a valider ».
   EntreeGalerie(
     nom: 'CouvertureSupport',
@@ -2820,8 +2793,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // VIGNETTE-TELEPHONE (directeur, 11/11/2026) : la languette d'une vignette
-  // video rangee au bord de l'ecran, et la poignee qui la range.
+  // La languette d'une vignette video rangee au bord de l'ecran, et la poignee
+  // qui la range.
   EntreeGalerie(
     nom: 'LanguetteBord',
     famille: FamilleComposant.structure,
@@ -2854,7 +2827,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // --- K-55 : jamais de cartes collees (revue du directeur du 01/10) -------
+  // --- K-55 : jamais de cartes collees -------
   EntreeGalerie(
     nom: 'PileCartes',
     famille: FamilleComposant.structure,
@@ -2938,10 +2911,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // --- BENTO-1 : la grille des tableaux de bord ----------------------------
-  // La composition du Centre de commande (tableau_de_bord_page.dart) : une
-  // tuile large qui devient grande sur quatre colonnes, une haute, deux carres,
-  // puis les deux compteurs calmes regroupes ou separes.
   EntreeGalerie(
     nom: 'GrilleBento',
     famille: FamilleComposant.structure,
@@ -3061,7 +3030,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // FILTRES-1 : une seule rangee de puces, qui defile quand elle ne tient pas.
+  // Une seule rangee de puces, qui defile quand elle ne tient pas.
   EntreeGalerie(
     nom: 'RangeeFiltres',
     famille: FamilleComposant.composantEtat,
@@ -3141,8 +3110,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     nom: 'SettingRow',
     famille: FamilleComposant.carteCliquable,
     etats: <EtatGalerie>[
-      // CORAN-CARTE-3 : la ligne nue, sans icone, posee dans une carte qui
-      // porte deja fond et marge ; annoncee comme lien.
+      // La ligne nue, sans icone, posee dans une carte qui porte deja fond et
+      // marge ; annoncee comme lien.
       EtatGalerie(
         'nue, lien, dans une BentoTile',
         (BuildContext _) => const BentoTile(
@@ -3372,8 +3341,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // ATTENTE-SALLE (directeur, 11/11/2026) : la scene d'attente de la salle,
-  // le symbole de la marque au centre d'ondes lentes.
+  // La scene d'attente de la salle, le symbole de la marque au centre d'ondes
+  // lentes.
   EntreeGalerie(
     nom: 'SceneAttente',
     famille: FamilleComposant.structure,
@@ -3385,8 +3354,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // SCENE-CLASSE (directeur, 11/11/2026) : LE cadre d'une personne dans la
-  // salle, et la grille des visages du mode Classe.
+  // LE cadre d'une personne dans la salle, et la grille des visages du mode
+  // Classe.
   EntreeGalerie(
     nom: 'CadreVisage',
     famille: FamilleComposant.structure,
@@ -3465,8 +3434,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
         ),
     ],
   ),
-  // RUBAN-ORDINATEUR (directeur, 11/11/2026) : la tete commune des panneaux
-  // de la salle.
+  // La tete commune des panneaux de la salle.
   EntreeGalerie(
     nom: 'TetePanneau',
     famille: FamilleComposant.structure,
@@ -3495,8 +3463,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // CHRONO-ETAT (directeur, 10 et 11/11/2026) : le chrono de la salle. Les
-  // quatre etats, puis la capsule sobre de qui ne conduit pas la seance.
+  // Les quatre etats, puis la capsule sobre de qui ne conduit pas la seance.
   EntreeGalerie(
     nom: 'ChronoVivant',
     famille: FamilleComposant.composantEtat,
@@ -3569,10 +3536,10 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // LISTES-1 : ce que `MenuActions` et `MenuFiltre` partagent. La galerie ne
-  // sait pas ouvrir une route de menu : elle montre le declencheur (anneau de
-  // focus force) et la liste telle que la route la peint (surface, filet,
-  // ombre du theme, ligne au focus, trait de groupe).
+  // Ce que `MenuActions` et `MenuFiltre` partagent. La galerie ne sait pas
+  // ouvrir une route de menu : elle montre le declencheur (anneau de focus
+  // force) et la liste telle que la route la peint (surface, filet, ombre du
+  // theme, ligne au focus, trait de groupe).
   EntreeGalerie(
     nom: 'MenuCommun',
     famille: FamilleComposant.composantEtat,
@@ -3617,7 +3584,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // LISTES-1 : la case a cocher du produit, trois etats, cible du mode.
+  // La case a cocher du produit, trois etats, cible du mode.
   EntreeGalerie(
     nom: 'CaseACocher',
     famille: FamilleComposant.composantEtat,
@@ -3667,8 +3634,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // LISTES-1 : le pied d'une liste paginee. La taille de page n'est offerte
-  // que si l'ecran la fournit.
+  // Le pied d'une liste paginee. La taille de page n'est offerte que si l'ecran
+  // la fournit.
   EntreeGalerie(
     nom: 'PiedDeListe',
     famille: FamilleComposant.composantEtat,
@@ -3707,7 +3674,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // LIENS-PROMOTION (22/12/2026) : le QR d'un lien public.
   EntreeGalerie(
     nom: 'QrLien',
     famille: FamilleComposant.composantEtat,
@@ -3728,7 +3694,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // LISTES-1 : les filtres en cours, retirables un a un, et « Tout effacer ».
+  // Les filtres en cours, retirables un a un, et « Tout effacer ».
   EntreeGalerie(
     nom: 'PuceFiltreActif',
     famille: FamilleComposant.composantEtat,
@@ -3870,7 +3836,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // FORM-L2 : le choix d'une personne dans une liste cherchable, qui remplace
+  // Le choix d'une personne dans une liste cherchable, qui remplace
   // l'identifiant tape a la main. Donnees de demonstration, aucune lecture.
   EntreeGalerie(
     nom: 'SelecteurPersonne',
@@ -3900,8 +3866,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           ),
         ),
       ),
-      // CLASSE-FORM-1 : la mention « le plus adapte », une personne visible
-      // mais non choisissable avec sa raison (D4), et la marque obligatoire.
+      // La mention « le plus adapte », une personne visible mais non
+      // choisissable avec sa raison (D4), et la marque obligatoire.
       EtatGalerie(
         'mention, indisponible, obligatoire',
         (BuildContext _) => _surfaceMaterielle(
@@ -3981,7 +3947,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // FORM-L4 : un champ date a choisir dans un calendrier, jamais a taper.
+  // Un champ date a choisir dans un calendrier, jamais a taper.
   EntreeGalerie(
     nom: 'ChampDate',
     famille: FamilleComposant.composantEtat,
@@ -4010,8 +3976,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // VT-STOCK-E (directeur, 01/12/2026) : une heure en un seul champ deroulant,
-  // choisie d'un toucher ou ecrite ; jamais une grille d'heures.
+  // Une heure en un seul champ deroulant, choisie d'un toucher ou ecrite ;
+  // jamais une grille d'heures.
   EntreeGalerie(
     nom: 'ChampHeure',
     famille: FamilleComposant.composantEtat,
@@ -4040,8 +4006,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           ),
         ),
       ),
-      // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : le
-      // meme champ au quart d'heure.
+      // Le meme champ au quart d'heure.
       EtatGalerie(
         'a la minute, 21:30 choisie',
         (BuildContext _) => _surfaceMaterielle(
@@ -4056,7 +4021,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // FORM-CORR-1 : un champ de texte a etiquette au-dessus, sur plusieurs lignes.
+  // Un champ de texte a etiquette au-dessus, sur plusieurs lignes.
   EntreeGalerie(
     nom: 'ChampEtiquete',
     famille: FamilleComposant.composantEtat,
@@ -4084,8 +4049,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // FORM-L1-7-13 : le motif en puces, « Autre » en dernier ouvre la saisie
-  // libre ; meme rangee pour les valeurs entieres proposees (L13).
+  // Le motif en puces, « Autre » en dernier ouvre la saisie libre ; meme rangee
+  // pour les valeurs entieres proposees (L13).
   EntreeGalerie(
     nom: 'SelecteurMotif',
     famille: FamilleComposant.composantEtat,
@@ -4160,10 +4125,9 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : le pays du
-  // fuseau et son drapeau, seulement dans le detail d'un profil, nom toujours
-  // ecrit ; rien quand le fuseau est absent, generique ou partage. Plus
-  // jamais sous un avatar ni dans une liste.
+  // DRAPEAUX : le pays du fuseau et son drapeau, seulement dans le detail d'un
+  // profil, nom toujours ecrit ; rien quand le fuseau est absent, generique ou
+  // partage. Plus jamais sous un avatar ni dans une liste.
   EntreeGalerie(
     nom: 'PaysEnseignant',
     famille: FamilleComposant.composantEtat,
@@ -4761,8 +4725,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  // PROFILS P1 (pilote du 11/11/2026) : le gabarit commun du Compte, avec
-  // des lignes fictives. Aucune page de role n'y est encore branchee.
+  // PROFILS P1 : le gabarit commun du Compte, avec des lignes fictives. Aucune
+  // page de role n'y est encore branchee.
   EntreeGalerie(
     nom: 'EnteteCompte',
     famille: FamilleComposant.composantEtat,
@@ -5258,7 +5222,7 @@ void _codeIgnore(String code) {}
 
 void _choixIgnore(ReponseChoix reponse) {}
 
-/// Les textes du fil de la galerie (CT-6).
+/// Les textes du fil de la galerie.
 final TextesFilDiscussion _textesFil = TextesFilDiscussion(
   aideChamp: t.controleur.echanges.champ,
   libelleChamp: t.controleur.echanges.champLibelle,
@@ -5278,7 +5242,7 @@ Widget _surfaceMaterielle(Widget enfant) =>
     Material(type: MaterialType.transparency, child: enfant);
 
 /// Une piece jointe de galerie : un nom long a tirets, pour voir le passage a
-/// la ligne a 320 et texte double (revue COM-F-R, m3).
+/// la ligne a 320 et texte double.
 PieceJointe _pieceJointe(EtatPieceJointe etat) => PieceJointe(
   reference: ReferencePieceJointe('pj_galerie'),
   nom: 'devoir-sourate-al-mulk.pdf',

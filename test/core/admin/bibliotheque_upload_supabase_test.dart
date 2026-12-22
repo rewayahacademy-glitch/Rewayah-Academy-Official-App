@@ -110,10 +110,9 @@ void main() {
     port.dispose();
   });
 
-  // Les trois fichiers reels du directeur (13/11/2026). Les deux premiers
-  // etaient refuses par la fonction (lettres arabes ; espaces et apostrophe)
-  // parce que leur nom entrait dans la cle de stockage, et l'ecran disait
-  // « la connexion s'est interrompue ».
+  // Les deux premiers etaient refuses par la fonction (lettres arabes ; espaces
+  // et apostrophe) parce que leur nom entrait dans la cle de stockage, et
+  // l'ecran disait « la connexion s'est interrompue ».
   for (final String nom in <String>[
     'متن الأخضري-1.pdf',
     "Programme d'initiation aux sciences Islamiques - PISI.pdf",

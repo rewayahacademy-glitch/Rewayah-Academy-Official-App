@@ -1,14 +1,12 @@
-// PE-SOCLE-GESTES (parcours enseignant, 20/11/2026) : les trois composants
-// communs faits une fois dans `lib/core/`.
+// Les trois composants communs faits une fois dans `lib/core/`.
 //
-// - PE-D3 : la feuille du bas ne depasse jamais 90 % de la hauteur, sa
-//   poignee reste sous la barre d'etat, et la feuille « Plus » des filtres
-//   pose chaque filtre en pleine largeur avec « Tout effacer » au pied.
+// - PE-D3 : la feuille du bas ne depasse jamais 90 % de la hauteur, sa poignee
+// reste sous la barre d'etat, et la feuille « Plus » des filtres pose chaque
+// filtre en pleine largeur avec « Tout effacer » au pied.
 // - PE-D12 : tirer une page vers le bas l'actualise au doigt seulement, aux
-//   couleurs de la marque, et sans anneau qui tourne sous « Reduire les
-//   effets ».
+// couleurs de la marque, et sans anneau qui tourne sous « Reduire les effets ».
 // - PE-E3 : la barre du bas a la hauteur de la capsule (48 + 4 + 4) et chaque
-//   onglet se touche sur toute sa colonne.
+// onglet se touche sur toute sa colonne.
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';

@@ -1,5 +1,5 @@
-// SUIVI-ATTENTE : des suivis de test aux cinq etapes et aux cas particuliers,
-// et un port en memoire. Partages par les tests et les captures.
+// Des suivis de test aux cinq etapes et aux cas particuliers, et un port en
+// memoire. Partages par les tests et les captures.
 import 'dart:async';
 
 import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';

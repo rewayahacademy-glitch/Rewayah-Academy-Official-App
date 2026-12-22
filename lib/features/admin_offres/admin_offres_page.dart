@@ -1,15 +1,13 @@
-/// VT-CARTES-E : « Créneaux de la vitrine », la vitrine telle qu'une famille la
-/// voit, pour un profil choisi par la direction.
+/// « Créneaux de la vitrine », la vitrine telle qu'une famille la voit, pour un
+/// profil choisi par la direction.
 ///
-/// Directeur, 01/12/2026 : « Les vitrines doivent être visibles sinon on
-/// navigue à l'aveugle » ; « il ne doit pas y avoir une différence entre
-/// vitrine de la main et d'autres vitrines ». La page choisit un profil en
-/// quatre champs compacts (tranche, public, langue, ville : un toucher chacun,
-/// jamais une longue liste sur la page), puis montre **les memes cartes que la
-/// famille** (`CarteVitrineVue`), en lecture seule, page par page
-/// (`vitrine_profil_direction`). Un creneau publie a la main y est une place
-/// comme les autres ; sa carte porte seulement la petite action « Retirer ».
-/// L'ancienne liste des offres a part n'existe plus (une page par chose).
+/// La page choisit un profil en quatre champs compacts (tranche, public,
+/// langue, ville : un toucher chacun, jamais une longue liste sur la page),
+/// puis montre **les memes cartes que la famille** (`CarteVitrineVue`), en
+/// lecture seule, page par page (`vitrine_profil_direction`). Un creneau publie
+/// a la main y est une place comme les autres ; sa carte porte seulement la
+/// petite action « Retirer ». L'ancienne liste des offres a part n'existe plus
+/// (une page par chose).
 ///
 /// Un seul bouton plein, « Nouveau creneau » (K-56) ; le creneau cree est
 /// publie dans le meme geste (`NouvelleOffrePage`).

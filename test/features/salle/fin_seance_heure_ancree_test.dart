@@ -95,7 +95,6 @@ AccesSalle _acces([String role = 'teacher']) => AccesSalle(
   coupureUtc: _coupure,
 );
 
-/// Un chronometre monotone pilote par le test.
 class _Chrono implements Stopwatch {
   Duration ecoule = Duration.zero;
 

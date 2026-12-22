@@ -34,15 +34,14 @@ DateTime? _premierEcran;
 void signalerPremierEcran([DateTime? quand]) =>
     _premierEcran ??= quand ?? DateTime.now();
 
-/// Le prechargement « au bon moment » du moteur des livres (lot LIVRES-1,
-/// directeur, 30/11/2026) : avant une seance prevue (Journee de
-/// l'enseignant, accueil de l'eleve), en tache de fond, quand l'appareil est
-/// libre.
+/// Le prechargement « au bon moment » du moteur des livres : avant une seance
+/// prevue (Journee de l'enseignant, accueil de l'eleve), en tache de fond,
+/// quand l'appareil est libre.
 ///
 /// Jamais avant le premier ecran, ni avant [delaiApresPremierEcran] (les
-/// lectures de l'ecran passent d'abord). Jamais pendant un appel video, ni
-/// hors ligne : relance toutes les [relance], [relancesMax] fois au plus.
-/// Jamais en mode economie de donnees : la ressource se chargera a la demande.
+/// lectures de l'ecran passent d'abord). Jamais pendant un appel video, ni hors
+/// ligne : relance toutes les [relance], [relancesMax] fois au plus. Jamais en
+/// mode economie de donnees : la ressource se chargera a la demande.
 class PrechargementLivres {
   /// Cree le prechargement.
   PrechargementLivres({

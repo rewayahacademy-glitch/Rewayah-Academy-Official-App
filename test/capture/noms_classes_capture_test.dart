@@ -1,9 +1,5 @@
-// Captures du lot NOMS-CLASSES (08/11/2026) : la feuille « Nouvelle classe »
-// sans champ de nom (une phrase dit qu'il est choisi automatiquement), et la
-// feuille « Changer le nom », en fr et en ar, a 390 et 1440.
-//
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Donnees inventees (les doublures de test/features/support_form_l2.dart).
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees
+// inventees (les doublures de test/features/support_form_l2.dart).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -117,8 +117,7 @@ void main() {
       portAnnotationsProvider.overrideWithValue(annotations),
     ];
 
-    /// L'hote avec l'outil d'ecriture arme (TB-STYLET-1 : rien n'ecrit
-    /// sans lui).
+    /// L'hote avec l'outil d'ecriture arme.
     Widget hoteArme(Widget enfant) {
       final ProviderContainer conteneur = ProviderContainer(
         overrides: surcharges(),

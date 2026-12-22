@@ -140,7 +140,7 @@ EtapeParcours? etapeInscriptionLue(
 /// inscription en cours quand on la connait, puis son acces.
 ///
 /// [avecAcces] faux : l'acces n'est pas repete, la carte le dit deja par la
-/// pastille de periode financee a la meme date (revue FI-VAGUE-R R1-11).
+/// pastille de periode financee a la meme date.
 String legendeMembre({
   required ProfilEleveFoyer profil,
   required ClasseMembre classe,
@@ -196,9 +196,8 @@ String? texteClasse(ClasseMembre classe) => switch (classe) {
   _Inconnue() || _Indisponible() => null,
 };
 
-/// La carte d'un membre du foyer (maquette 11 « Foyer », decision du
-/// directeur du 04/10/2026, K-62) : une carte par enfant, sa photo en cercle
-/// en haut a gauche, et derriere elle le bandeau de la couleur choisie par le
+/// La carte d'un membre du foyer : une carte par enfant, sa photo en cercle en
+/// haut a gauche, et derriere elle le bandeau de la couleur choisie par le
 /// tuteur, **colle au bord haut de la carte** ([marge] de la carte = la
 /// remontee du bandeau). Sans couleur choisie, le cercle seul. Toute la carte
 /// ouvre la fiche.
@@ -228,8 +227,8 @@ class CarteMembre extends StatelessWidget {
   /// La couleur choisie par le tuteur, `null` sans bandeau.
   final AccentProfil? accent;
 
-  /// La finance rendue du profil (FI-4) : son etat, son solde et son
-  /// prochain debit sous l'identite ; `null` sans source, la carte d'avant.
+  /// La finance rendue du profil : son etat, son solde et son prochain debit
+  /// sous l'identite ; `null` sans source, la carte d'avant.
   final FinancesProfil? finance;
 
   @override
@@ -240,7 +239,7 @@ class CarteMembre extends StatelessWidget {
       prenom: profil.prenom,
       diametre: AppAvatar.grand,
       cercleEnHaut: true,
-      // La fleche au bout de la carte, a toute largeur (revue FI-2-R M1).
+      // La fleche au bout de la carte, a toute largeur.
       texteEtire: true,
       avatar: PhotoEleve(
         prenom: profil.prenom,

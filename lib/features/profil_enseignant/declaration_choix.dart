@@ -47,9 +47,9 @@ String codeLangueCours(String valeur, List<LangueCours> referentiel) {
 /// correction se retrouve aussi. Une saisie libre (« Wolof », tant que la
 /// langue n'est pas au referentiel) s'affiche telle qu'elle a ete ecrite.
 ///
-/// **Le referentiel doit etre lu.** Sans lui, un code ne se distingue pas
-/// d'une saisie libre : l'ecran montre alors son etat de chargement ou
-/// d'echec, jamais un code (`lib/CLAUDE.md`).
+/// **Le referentiel doit etre lu.** Sans lui, un code ne se distingue pas d'une
+/// saisie libre : l'ecran montre alors son etat de chargement ou d'echec,
+/// jamais un code.
 String nomLangueCours(String valeur, List<LangueCours> referentiel) {
   final String code = codeLangueCours(valeur, referentiel);
   for (final LangueCours l in referentiel) {

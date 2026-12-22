@@ -1,4 +1,3 @@
-// P6-AGE-GENRE-CLASSE : pour qui est la classe, dit sous son nom.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';

@@ -1,7 +1,5 @@
-// HEURES-PROFIL H2 (garde-cap, 12/11/2026) : les heures des ecrans de la
-// direction, du comptable et du controleur se lisent au fuseau du PROFIL.
-// Un fuseau de profil a +05:30 (Asia/Kolkata), different de l'appareil de
-// test : 12:00 UTC doit se dire 17:30.
+// Un fuseau de profil a +05:30 (Asia/Kolkata), different de l'appareil de test
+// : 12:00 UTC doit se dire 17:30.
 //
 // Et la preuve du principe de l'ecoute : une page (les incidents des 24
 // dernieres heures) peinte AVANT l'arrivee du fuseau se redessine quand il

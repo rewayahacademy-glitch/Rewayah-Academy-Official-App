@@ -1,5 +1,4 @@
-/// Les capacites de la personne connectee, pour la gestion des eleves
-/// (CONTRAT-V1 section 2.2).
+/// Les capacites de la personne connectee, pour la gestion des eleves.
 ///
 /// Un widget lit une capacite, jamais un role : `capacitesDirectionProvider`,
 /// jamais `sessionProvider.role`. Le serveur decide (`public.mes_capacites()`),
@@ -187,10 +186,10 @@ class CapacitesDirection {
   /// Les codes que le serveur a rendus.
   final Set<String> codes;
 
-  /// EQUIPE-UNE-ENTREE : vrai si la personne porte une mission active, le seul
-  /// droit sur les candidatures des enseignants (CONTRAT-V1 §2.3). Ce n'est pas
-  /// une capacite du catalogue : le serveur le dit a part (`mes_capacites`), et
-  /// chaque lecture des candidatures garde sa propre barriere.
+  /// Vrai si la personne porte une mission active, le seul droit sur les
+  /// candidatures des enseignants. Ce n'est pas une capacite du catalogue : le
+  /// serveur le dit a part (`mes_capacites`), et chaque lecture des
+  /// candidatures garde sa propre barriere.
   final bool missionCandidatures;
 
   /// Vrai si la personne a cette capacite.

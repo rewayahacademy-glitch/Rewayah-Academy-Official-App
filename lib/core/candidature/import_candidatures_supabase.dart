@@ -1,9 +1,3 @@
-// L'adaptateur Supabase de l'import des formulaires (`PortImportCandidatures`),
-// sur les RPC de CAND-L3
-// (`20261022000600_cand_l3_inscription_import_rapprochement.sql`) :
-// `capacites_candidatures`, `apercu_import_formulaires` et
-// `confirmer_import_formulaires`.
-//
 // Le serveur decide : lecture du fichier, reconnaissance des titres et des
 // libelles, issues, groupes de doublons, jeton, idempotence, aal2. L'adaptateur
 // ne lit rien du fichier, ne recalcule rien ; il traduit.
@@ -11,13 +5,13 @@
 // - `42501` : le lecteur n'est pas le super-admin (`PermissionInsuffisante`).
 // - `22023` : arguments hors bornes (`ImportInvalide`).
 // - `PGRST202` / `42883` : la fonction n'est pas encore versee
-//   (`CapaciteIndisponible`), pas une panne a reessayer.
+// (`CapaciteIndisponible`), pas une panne a reessayer.
 // - Les refus metier arrivent **dans la reponse** (`{erreur: ...}`), toujours
-//   sans ecriture : ils deviennent des erreurs typees.
+// sans ecriture : ils deviennent des erreurs typees.
 // - Une coupure du reseau devient [ImportHorsLigne] : pour une confirmation,
-//   l'import est non confirme et se rejoue avec la meme cle d'idempotence.
+// l'import est non confirme et se rejoue avec la meme cle d'idempotence.
 // - Toute autre erreur remonte telle quelle : l'ecran dit « n'a pas abouti »
-//   avec « Reessayer », sans affirmer une cause.
+// avec « Reessayer », sans affirmer une cause.
 //
 // Les parametres sont ceux de la signature versee. Un mappage sans correction
 // part en `p_mappage: null` (jamais `{}`), ce que le serveur lit comme « aucune

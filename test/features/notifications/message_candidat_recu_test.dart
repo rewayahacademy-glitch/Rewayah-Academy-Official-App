@@ -1,7 +1,6 @@
-// MESSAGERIE-PUSH (14/11/2026) : la notification « message_candidat_recu » de
-// la direction est lue par l'adaptateur (evenement connu, type message), dite
-// sans nom ni texte, et ouvre le fil du candidat ; une destination hors forme
-// est ecartee.
+// La notification « message_candidat_recu » de la direction est lue par
+// l'adaptateur (evenement connu, type message), dite sans nom ni texte, et
+// ouvre le fil du candidat ; une destination hors forme est ecartee.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';

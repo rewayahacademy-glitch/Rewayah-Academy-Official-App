@@ -1,11 +1,5 @@
-// Captures de recette de la revue du lot K (COM-RC 7) : les echanges du
-// controleur partagent le fil des Communications (`FilDiscussion`) ; a 768
-// et 1440, un message recu prend la colonne et un message de soi garde un
-// leger retrait au debut (92 %), pose au bord d'« Envoyer ». 390 pour
-// comparaison (86 %).
-//
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Donnees :
-// fixtures synthetiques de la demonstration uniquement.
+// Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques de la demonstration
+// uniquement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

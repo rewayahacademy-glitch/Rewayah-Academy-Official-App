@@ -50,7 +50,7 @@ Widget _descente(
   Animation<double> secondaire,
   Widget enfantRoute,
 ) {
-  // Selection du texte : une page masquee n'inscrit rien (07/11/2026).
+  // Selection du texte : une page masquee n'inscrit rien.
   final Widget child = SelectionSiVisible(child: enfantRoute);
   // Regle 9 : fondu court pour un retour du navigateur seulement ; la fleche
   // de l'application garde l'axe partage inverse.

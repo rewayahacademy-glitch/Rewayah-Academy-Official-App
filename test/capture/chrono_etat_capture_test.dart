@@ -1,8 +1,5 @@
-// Captures de recette CHRONO-ETAT (directeur, 10 et 11/11/2026) : la capsule du
-// chrono et la pilule d'etat unique de la salle, enseignant et eleve, a 390
-// et 1440, clair et sombre, aux quatre etats (calme, bientot, depassement,
-// fini), plus l'arabe. Horloge fixe : les PNG sont reproductibles.
-// Saute sans CAPTURE_DIR. Nommage : chronoetat_<role>_<etat>_<largeur>_<mode>.
+// Horloge fixe : les PNG sont reproductibles. Saute sans CAPTURE_DIR. Nommage :
+// chronoetat_<role>_<etat>_<largeur>_<mode>.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

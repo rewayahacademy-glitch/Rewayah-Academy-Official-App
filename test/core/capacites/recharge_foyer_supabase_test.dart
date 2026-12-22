@@ -1,7 +1,6 @@
-// FI-BR-06 : l'adaptateur de la recharge payee chez Stripe. Les JSON de
-// reference sont ceux que rendent reellement les RPC de la migration
-// 20261018100000 sur une base rejouee (fixtures de
-// `scenarios_fi_br06_recharge_stripe.sql`).
+// L'adaptateur de la recharge payee chez Stripe. Les JSON de reference sont
+// ceux que rendent reellement les RPC de la migration 20261018100000 sur une
+// base rejouee (fixtures de `scenarios_fi_br06_recharge_stripe.sql`).
 
 import 'dart:convert';
 
@@ -179,9 +178,8 @@ void main() {
     expect(pages.single.host, 'checkout.stripe.com');
   });
 
-  // PAY-UX (02/11/2026) : la langue des lignes part avec la demande ; un
-  // ancien formulaire non ferme se dit. P3 : plus de fond ni de forme (une
-  // seule forme, l'element de paiement).
+  // La langue des lignes part avec la demande ; un ancien formulaire non ferme
+  // se dit. Plus de fond ni de forme (une seule forme, l'element de paiement).
   test(
     'PAY-UX : la langue part au serveur, ni fond ni forme (une seule forme)',
     () async {
@@ -197,8 +195,7 @@ void main() {
     },
   );
 
-  // LINK-CHOIX (directeur, 06/11/2026 : « donner le choix aux users ») :
-  // l'element de paiement est demande ; la forme et l'adresse rendues par le
+  // L'element de paiement est demande ; la forme et l'adresse rendues par le
   // serveur sont gardees pour la page.
   test(
     'GAINS : la chauffe demande seulement chauffer, et un echec se tait',

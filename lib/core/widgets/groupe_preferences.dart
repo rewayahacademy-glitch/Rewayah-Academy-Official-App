@@ -32,8 +32,8 @@ class GroupePreferences extends StatelessWidget {
   /// « Notifications ».
   final LigneRubrique? notifications;
 
-  /// H14 (18/12/2026) : « Notifications sur ce telephone », juste sous
-  /// « Notifications » : ce que recoit cet appareil et son geste.
+  /// « Notifications sur ce telephone », juste sous « Notifications » : ce que
+  /// recoit cet appareil et son geste.
   final LigneRubrique? notificationsAppareil;
 
   /// « Accessibilité ».
@@ -55,7 +55,7 @@ class GroupePreferences extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         // Le texte suivi du choix du theme ne depasse pas la largeur de
-        // lecture (WEB-BUREAU B4, 800 px), meme sur une page large.
+        // lecture, meme sur une page large.
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: ConstrainedBox(

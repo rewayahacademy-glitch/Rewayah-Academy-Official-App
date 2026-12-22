@@ -81,9 +81,9 @@ final Provider<PortMfa> portMfaProvider = Provider<PortMfa>(
   (Ref ref) => PortMfaSupabase(Supabase.instance.client),
 );
 
-// MFA-APPAREIL (directeur, 15/12/2026) : « Se souvenir de cet appareil
-// pendant 30 jours » pour la direction, derriere une interface : la page du
-// code, Compte > Securite et leurs tests tournent sans reseau.
+// « Se souvenir de cet appareil pendant 30 jours » pour la direction, derriere
+// une interface : la page du code, Compte > Securite et leurs tests tournent
+// sans reseau.
 
 /// L'issue d'une reprise de la session memorisee sur cet appareil.
 enum RepriseAppareil {

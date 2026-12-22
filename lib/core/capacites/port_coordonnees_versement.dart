@@ -1,6 +1,4 @@
-// Coordonnees de versement de l'enseignant et fichier de paie Wise (lot
-// FINANCE-ENSEIGNANT, 06/11/2026 ; decision du directeur du 06/11 : paie par
-// paiement groupe Wise, un fichier CSV ; migration 20261110700000).
+// Coordonnees de versement de l'enseignant et fichier de paie Wise.
 //
 // L'enseignant saisit lui-meme ses coordonnees ; il ne relit que les siennes,
 // les numeros masques sauf les 4 derniers caracteres (le serveur masque, l'app
@@ -62,7 +60,7 @@ enum ChampVersement {
 }
 
 /// Le lien entre l'enseignant et le titulaire d'un compte qui n'est pas a son
-/// nom (directeur, 06/11/2026).
+/// nom.
 enum LienTitulaire {
   /// Le pere ou la mere.
   parent('parent'),
@@ -216,8 +214,8 @@ class EnseignantSansCoordonnees {
   /// Vrai si ses coordonnees sont completes mais pas encore validees.
   final bool aValider;
 
-  /// Vrai si le versement du mois attend son point de fin de seance
-  /// (POINT-DE-SEANCE, P7 du guide) : aucune ligne n'est ecrite pour lui.
+  /// Vrai si le versement du mois attend son point de fin de seance : aucune
+  /// ligne n'est ecrite pour lui.
   final bool attentePoint;
 }
 
@@ -338,11 +336,11 @@ class ModeleWiseAbsent implements Exception {
 /// qu'aucune valeur ne contient de virgule, de guillemet ni de saut de ligne ;
 /// une valeur qui en contiendrait serait mise entre guillemets, par prudence.
 ///
-/// HYGIENE-2 (08/11/2026) : une cellule qui commence par `=`, `+`, `-`, `@`
-/// (apres d'eventuelles espaces), une tabulation ou un retour chariot serait
-/// lue comme une formule par un tableur ; elle recoit une apostrophe en tete. Les montants commencent
-/// toujours par un chiffre (le serveur ne rend que des restes positifs) :
-/// ils ne changent pas.
+/// Une cellule qui commence par `=`, `+`, `-`, `@` (apres d'eventuelles
+/// espaces), une tabulation ou un retour chariot serait lue comme une formule
+/// par un tableur ; elle recoit une apostrophe en tete. Les montants commencent
+/// toujours par un chiffre (le serveur ne rend que des restes positifs) : ils
+/// ne changent pas.
 String fichierCsvWise(ExportWise export) {
   String neutre(String v) =>
       RegExp(r'^([\t\r]| *[=+\-@])').hasMatch(v) ? "'$v" : v;

@@ -5,19 +5,18 @@ import 'package:flutter/widgets.dart';
 import '../theme/app_delais.dart';
 import 'bascule_etat.dart';
 
-/// Revue finale (04/12, point F, DECISION-FLUIDITE) : « Reessayer » ne fait
-/// pas clignoter l'ecran.
+/// Revue finale : « Reessayer » ne fait pas clignoter l'ecran.
 ///
-/// Quand [child] passe d'un echec a une attente, l'echec reste affiche
-/// pendant [seuil] : une relecture qui echoue tout de suite ne montre jamais
-/// echec, vide, echec. Au-dela du seuil, l'attente prend la place par un
-/// fondu court ([BasculeEtat]). Le passage inverse (l'attente ou le contenu
-/// qui devient un echec) se fait aussi par ce fondu. Entre l'attente et le
-/// contenu, rien ne change : leurs transitions restent celles de l'ecran.
+/// Quand [child] passe d'un echec a une attente, l'echec reste affiche pendant
+/// [seuil] : une relecture qui echoue tout de suite ne montre jamais echec,
+/// vide, echec. Au-dela du seuil, l'attente prend la place par un fondu court
+/// ([BasculeEtat]). Le passage inverse (l'attente ou le contenu qui devient un
+/// echec) se fait aussi par ce fondu. Entre l'attente et le contenu, rien ne
+/// change : leurs transitions restent celles de l'ecran.
 ///
 /// [identite] designe ce qui est lu (le numero d'une page) : un autre
-/// [identite] oublie l'echec precedent, qui ne se garde jamais pour autre
-/// chose que sa propre lecture.
+/// [identite] oublie l'echec precedent, qui ne se garde jamais pour autre chose
+/// que sa propre lecture.
 class AttenteApresEchec extends StatefulWidget {
   /// Cree la garde.
   const AttenteApresEchec({

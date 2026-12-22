@@ -1,5 +1,5 @@
-// L10 a L13 (maquettes de l'enseignant, 11/12/2026) : le comportement de la
-// mise en page, sur la demonstration de l'enseignant (aucun serveur).
+// L10 a L13 : le comportement de la mise en page, sur la demonstration de
+// l'enseignant (aucun serveur).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

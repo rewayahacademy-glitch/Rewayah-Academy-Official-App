@@ -1,15 +1,14 @@
-/// DASH-ADM-INC : les incidents des 24 dernieres heures, ce que compte la
-/// tuile « Incidents (24 h) » du Centre de commande.
+/// Les incidents des 24 dernieres heures, ce que compte la tuile « Incidents
+/// (24 h) » du Centre de commande.
 ///
-/// La tuile compte des SEANCES au statut incident technique, enseignant
-/// absent ou eleve absent, mises a jour depuis 24 h (migration 0015), pas des
-/// entrees du journal d'audit : la page liste donc ces seances, pour qu'un
-/// lien mene a ce que la tuile compte (D9). **Le contrat attendu** (ligne
-/// Contrats a demander, BR-1) : la lecture de ces seances, plus recentes
-/// d'abord, avec le meme critere que le compteur.
+/// La tuile compte des SEANCES au statut incident technique, enseignant absent
+/// ou eleve absent, mises a jour depuis 24 h (migration 0015), pas des entrees
+/// du journal d'audit : la page liste donc ces seances, pour qu'un lien mene a
+/// ce que la tuile compte (D9). **Le contrat attendu** : la lecture de ces
+/// seances, plus recentes d'abord, avec le meme critere que le compteur.
 ///
-/// Sans port ([portIncidentsSeancesProvider] vaut `null`), l'ecran dit
-/// « disponible au branchement serveur » : aucun incident n'est invente.
+/// Sans port ([portIncidentsSeancesProvider] vaut `null`), l'ecran dit «
+/// disponible au branchement serveur » : aucun incident n'est invente.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -68,7 +67,7 @@ abstract interface class PortIncidentsSeances {
 /// L'identifiant de la dependance serveur (jamais affiche).
 const String dependanceIncidentsSeances = 'DB-DASH-ADM-INC';
 
-/// Le port : absent avant le contrat serveur (BR-1).
+/// Le port : absent avant le contrat serveur.
 final Provider<PortIncidentsSeances?> portIncidentsSeancesProvider =
     Provider<PortIncidentsSeances?>((Ref _) => null);
 

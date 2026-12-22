@@ -56,28 +56,27 @@ import 'nom_lien_enfant.dart';
 /// Double soumission bloquee (drapeau pose avant tout `await`). Impasse apres
 /// `refreshSession` corrigee : une fois le profil cree, une nouvelle tentative
 /// ne rappelle que le rafraichissement (la creation refuserait un doublon), et
-/// la page part d'elle-meme vers `/attente` (`/comptable` pour le comptable
-/// invite, lot F2), le routeur redirigeant selon la porte ; si la porte reste `inscription`, on revient ici avec un message et
+/// la page part d'elle-meme vers `/attente`, le routeur redirigeant selon la
+/// porte ; si la porte reste `inscription`, on revient ici avec un message et
 /// deux issues (reessayer, se deconnecter).
 ///
-/// **Candidat enseignant (CAND-04), avec ou sans code d'invitation.** Le meme
+/// **Candidat enseignant, avec ou sans code d'invitation.** Le meme
 /// recapitulatif ajoute le telephone, le choix de la langue de l'application
 /// (deux cartes, la langue active est deja retenue) et la case de la politique
 /// de confidentialite ; la creation passe par `inscrire_candidat`
 /// (`PortInscriptionCandidat`). Le serveur y repond de la meme facon au succes
-/// et au depassement du plafond horaire (CAND-F03) : l'ecran ne les distingue
-/// donc pas, il relit la session et laisse le routeur dire si le compte
-/// existe. Il ne dit jamais qu'une adresse ou un telephone est deja connu.
-/// (Porte de la PR 50 par CANDIDATS-FLUX, 06/11/2026.)
+/// et au depassement du plafond horaire : l'ecran ne les distingue donc pas, il
+/// relit la session et laisse le routeur dire si le compte existe. Il ne dit
+/// jamais qu'une adresse ou un telephone est deja connu.
 class RecapitulatifEtape extends ConsumerStatefulWidget {
   /// Cree l'etape.
   const RecapitulatifEtape({super.key});
 
-  /// ONBOARDING-PRAXIS : la cle de l'ecran « Vous, le tuteur du compte » (ou
-  /// « Votre nom de famille »).
+  /// La cle de l'ecran « Vous, le tuteur du compte » (ou « Votre nom de famille
+  /// »).
   static const Key cleVous = ValueKey<String>('inscription-vous');
 
-  /// ONBOARDING-PRAXIS : la cle de la fin (« Votre demande est en cours »).
+  /// La cle de la fin (« Votre demande est en cours »).
   static const Key cleFin = ValueKey<String>('inscription-fin');
 
   @override
@@ -134,7 +133,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
       await _creerComptable(brouillon);
       return;
     }
-    // CAND-04 : l'enseignant est un candidat, avec ou sans code d'invitation.
+    // L'enseignant est un candidat, avec ou sans code d'invitation.
     if (usage == UsageInscription.enseignant) {
       await _creerCandidat(brouillon);
       return;
@@ -143,9 +142,9 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
       _envoi = true;
       _erreur = null;
     });
-    // RACCORDEMENT-1016 (D) : le code verifie par le candidat enseignant est
-    // consomme par le serveur avec la creation du profil, dans la meme
-    // transaction. Il ne sert qu'a l'enseignant.
+    // Le code verifie par le candidat enseignant est consomme par le serveur
+    // avec la creation du profil, dans la meme transaction. Il ne sert qu'a
+    // l'enseignant.
     final String? codeInvitation = usage.role == AppRole.teacher
         ? ref.read(codeInvitationRetenuProvider)
         : null;
@@ -169,8 +168,6 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
                   ? questionnaire.titulaireApprend
                   : usage == UsageInscription.moi ||
                         brouillon.parentSuitDesCours == true,
-              // Admission, lot B : les apprenants du questionnaire partent
-              // avec la demande, dans la meme transaction.
               apprenants: brouillon.titulaire
                   ? questionnaire.apprenantsPourServeur()
                   : null,
@@ -182,14 +179,14 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
             );
         ref.read(brouillonInscriptionProvider.notifier).noterProfilCree();
         // La demande est partie : les reponses quitteront l'appareil a
-        // l'arrivee sur `/attente` ([DepartDemande]). ONBOARDING-PRAXIS : le
-        // titulaire voit d'abord la fin (« Votre demande est en cours ») ; le
-        // depart commence a « Suivre ma demande ».
+        // l'arrivee sur `/attente` ([DepartDemande]). Le titulaire voit d'abord
+        // la fin (« Votre demande est en cours ») ; le depart commence a «
+        // Suivre ma demande ».
         if (!brouillon.titulaire) {
           ref.read(departDemandeProvider.notifier).commencer();
         }
         ref.read(codeInvitationRetenuProvider.notifier).oublier();
-        // I1 : le profil existe, l'invitation n'est plus en cours.
+        // Le profil existe, l'invitation n'est plus en cours.
         oublierInvitationEnCours();
       }
     } on InvitationNonConsommee {
@@ -211,7 +208,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     await _actualiserPuisAller(Routes.attente);
   }
 
-  /// ONBOARDING-PRAXIS : « Suivre ma demande », depuis la fin.
+  /// « Suivre ma demande », depuis la fin.
   Future<void> _suivreDemande() async {
     if (_envoi) return;
     setState(() {
@@ -222,10 +219,9 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     await _actualiserPuisAller(Routes.attente);
   }
 
-  /// Lot F2 : l'inscription du comptable invite, par
-  /// `inscrire_comptable_invite` a la place de `creer_profil_inscription`.
-  /// Le serveur consomme le code avec la creation du profil, actif d'emblee :
-  /// l'arrivee se fait sur `/comptable`.
+  /// L'inscription du comptable invite, par `inscrire_comptable_invite` a la
+  /// place de `creer_profil_inscription`. Le serveur consomme le code avec la
+  /// creation du profil, actif d'emblee : l'arrivee se fait sur `/comptable`.
   Future<void> _creerComptable(BrouillonInscription brouillon) async {
     final PortInscriptionComptable? port = ref.read(
       portInscriptionComptableProvider,
@@ -264,7 +260,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     await _actualiserPuisAller(Routes.comptable);
   }
 
-  /// CAND-04 : l'inscription du candidat enseignant, par `inscrire_candidat`.
+  /// L'inscription du candidat enseignant, par `inscrire_candidat`.
   ///
   /// Deux portes, un compte : le code d'invitation retenu, ou « Deposer ma
   /// candidature » (sans code, seulement quand le serveur l'ouvre). Ni l'un ni
@@ -324,8 +320,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
         nom: brouillon.nom,
         genre: genre.valeurSql,
         telephone: telephone,
-        // La langue de l'ecran, jamais deduite d'ailleurs : fr, ar ou en
-        // (l'anglais depuis la migration 20261125750000, CANDIDATURE-UX).
+        // La langue de l'ecran, jamais deduite d'ailleurs : fr, ar ou en.
         langue: LocaleSettings.currentLocale.languageCode,
         // La version du texte que la case affiche et que la personne peut lire.
         versionConfidentialite: VersionsJuridiques.version,
@@ -340,9 +335,9 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
       );
       return;
     } on CapaciteIndisponible {
-      // Le lot serveur CAND-L3 n'est pas encore verse. L'invite, lui, ne doit
-      // pas etre bloque : son code passe par l'ancien chemin (profil cree avec
-      // le code), sans telephone ni langue. Sans code, il n'y a rien d'autre.
+      // L'invite, lui, ne doit pas etre bloque : son code passe par l'ancien
+      // chemin (profil cree avec le code), sans telephone ni langue. Sans code,
+      // il n'y a rien d'autre.
       if (code != null) {
         await _creerInviteSansLot(brouillon, code);
         return;
@@ -350,7 +345,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
       _echec(t.inscription.candidat.indisponible, reessayer: false);
       return;
     } on HorsLigneCandidature {
-      // D5 : ce qui a ete envoye est non confirme.
+      // Ce qui a ete envoye est non confirme.
       _echec(t.inscription.candidat.nonConfirmee);
       return;
     } on Object {
@@ -363,8 +358,8 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     switch (resultat) {
       case InscriptionAcceptee():
         // Aucun signe de plus : au-dela du plafond horaire, le serveur rend
-        // exactement cette reponse sans rien creer (CAND-F03). Seule la
-        // relecture de la session dit si le compte existe.
+        // exactement cette reponse sans rien creer. Seule la relecture de la
+        // session dit si le compte existe.
         ref
             .read(brouillonInscriptionProvider.notifier)
             .noterInscriptionEnvoyee();
@@ -378,7 +373,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
           echec: t.inscription.candidat.nonConfirmee,
           apres: () {
             ref.read(codeInvitationRetenuProvider.notifier).oublier();
-            // I1 : le profil existe, l'invitation n'est plus en cours.
+            // Le profil existe, l'invitation n'est plus en cours.
             oublierInvitationEnCours();
           },
         );
@@ -420,11 +415,10 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
   }
 
   /// Envoie le nom en lettres latines que la personne a confirme a l'etape
-  /// d'identite (decision du directeur du 23/10/2026), une fois la candidature
-  /// creee. **Au mieux** : un echec (reseau, plafond horaire sans compte, lot
-  /// serveur absent) ne bloque rien ; le nom reste « a confirmer » et la Salle
-  /// d'examen le redemande. Le serveur ne translittere jamais : seul le texte
-  /// confirme part.
+  /// d'identite, une fois la candidature creee. **Au mieux** : un echec
+  /// (reseau, plafond horaire sans compte, lot serveur absent) ne bloque rien ;
+  /// le nom reste « a confirmer » et la Salle d'examen le redemande. Le serveur
+  /// ne translittere jamais : seul le texte confirme part.
   Future<void> _confirmerNomLatin(BrouillonInscription brouillon) async {
     final String? nomLatin = brouillon.nomLatinAEnvoyer;
     final PortNomLatin? port = ref.read(portNomLatinProvider);
@@ -536,17 +530,14 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // ONBOARDING-PRAXIS : la demande du titulaire, apres la connexion
-  // ---------------------------------------------------------------------------
 
   final TextEditingController _prenomTitulaire = TextEditingController();
   final TextEditingController _nomTitulaire = TextEditingController();
   Genre? _genreTitulaire;
   bool _tenteTitulaire = false;
 
-  /// WHATSAPP-FAMILLE (23/11/2026) : le numero WhatsApp du titulaire, au format
-  /// international, ou `null` tant qu'il ne se lit pas. Obligatoire.
+  /// Le numero WhatsApp du titulaire, au format international, ou `null` tant
+  /// qu'il ne se lit pas. Obligatoire.
   String? _whatsapp;
 
   String? _erreurNom(String saisie, String enLettres) {
@@ -555,10 +546,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     return nomPropreValide(saisie) ? null : enLettres;
   }
 
-  /// V1-NOMS-DOUBLES (directeur, 29/11/2026) : la question en attente avant
-  /// l'envoi (un nom ecrit deux fois, le nom de famille deja dans un prenom),
-  /// de qui elle parle, la reponse en cours et les motifs auxquels la
-  /// personne a repondu « c'est voulu ». Jamais de correction sans reponse.
+  /// Jamais de correction sans reponse.
   ConstatNom? _constatNom;
   SujetNom _sujetNom = SujetNom.soi;
   int? _porteurNom;
@@ -848,8 +836,8 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
                   ),
                   Ecart.vXs,
                   Text(f.trois, style: textes.bodyMedium),
-                  // Les freres et soeurs ne sont jamais dans la meme classe
-                  // (directeur, 22/11/2026) : dit comme un avantage.
+                  // Les freres et soeurs ne sont jamais dans la meme classe :
+                  // dit comme un avantage.
                   if (enfants > 1) ...<Widget>[
                     Ecart.vSm,
                     Text(
@@ -939,7 +927,6 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
                   onChanged: (String _) => setState(_oublierQuestionNom),
                   onSubmitted: (String _) => _envoyerTitulaire(l0),
                 ),
-                // V1-NOMS-DOUBLES : la question, avant l'envoi.
                 if (_constatNom != null) ...<Widget>[
                   Ecart.vLg,
                   QuestionNom(
@@ -989,8 +976,8 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
                         : null,
                   ),
                 ],
-                // WHATSAPP-FAMILLE (directeur, 23/11/2026) : la direction doit
-                // pouvoir joindre la famille juste apres l'inscription.
+                // La direction doit pouvoir joindre la famille juste apres
+                // l'inscription.
                 Ecart.vLg,
                 ChampWhatsapp(
                   paysInitial: paysPourIndicatif(fuseau: questionnaire.fuseau),
@@ -1101,20 +1088,16 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     final QuestionnaireInscription questionnaire = ref.watch(
       questionnaireInscriptionProvider,
     );
-    // Admission, lot B : sans les reponses du questionnaire (un autre
-    // appareil, une memoire effacee), on reprend les premieres questions.
     final bool sansQuestionnaire =
         brouillon.titulaire && !brouillon.profilCree && !questionnaire.complet;
-    // INSCRIPTION-3 : le profil cree, la demande part ([DepartDemande]) ;
-    // l'ecran ne propose plus rien et ne dit plus « Reessayer », meme
-    // remonte par l'actualisation de la session (lu sur la pile locale, 229 a
-    // 302 ms apres l'envoi).
+    // Le profil cree, la demande part ([DepartDemande]) ; l'ecran ne propose
+    // plus rien et ne dit plus « Reessayer », meme remonte par l'actualisation
+    // de la session (lu sur la pile locale, 229 a 302 ms apres l'envoi).
     final bool depart =
         brouillon.profilCree && ref.watch(departDemandeProvider);
     final bool enCours = _envoi || depart;
-    // CAND-04 : le candidat peut changer la langue de l'application ici meme :
-    // la page se reconstruit quand la langue change, pour que chaque texte
-    // suive.
+    // Le candidat peut changer la langue de l'application ici meme : la page se
+    // reconstruit quand la langue change, pour que chaque texte suive.
     TranslationProvider.of(context);
     final bool candidat = brouillon.usage == UsageInscription.enseignant;
     // Le candidat ne cree rien hors ligne : le bouton n'est pas rendu et une
@@ -1131,9 +1114,9 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
                   ? t.inscription.erreurActualisation
                   : null));
 
-    // ONBOARDING-PRAXIS (directeur, 22/11/2026) : le titulaire a tout dit dans
-    // le questionnaire ; ici, seulement son nom (et, pour le tuteur qui ne
-    // suit pas de cours, son prenom et son genre), puis la fin.
+    // Le titulaire a tout dit dans le questionnaire ; ici, seulement son nom
+    // (et, pour le tuteur qui ne suit pas de cours, son prenom et son genre),
+    // puis la fin.
     if (brouillon.titulaire) {
       return _vueTitulaire(
         context,
@@ -1233,9 +1216,9 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     return CoquilleEtape(
       route: _route,
       question: t.inscription.recapitulatif,
-      // INSCRIPTION-3 : pendant l'envoi, l'etiquette ne change pas ; le
-      // profil cree, elle disait « Reessayer » avant meme le depart, alors
-      // que rien n'avait echoue.
+      // Pendant l'envoi, l'etiquette ne change pas ; le profil cree, elle
+      // disait « Reessayer » avant meme le depart, alors que rien n'avait
+      // echoue.
       libelleAction: candidat && (_fermee || horsLigne)
           ? null
           : candidat
@@ -1306,14 +1289,13 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
 /// l'application ([AppLocale.values] : francais, arabe, anglais), la langue
 /// active deja retenue (deduite, jamais imposee).
 ///
-/// CANDIDATURE-UX (directeur, 14/11/2026) : le directeur choisit Francais,
-/// puis l'interface passe en arabe. Cause : la carte changeait la langue
-/// d'affichage seule (`LocaleSettings.setLocale`), sans passer par la
-/// preference ; a la creation du compte, la persistance remettait la
-/// preference du compte neuf (« Systeme », donc la langue de l'appareil). La
-/// carte passe maintenant par la preference ([PreferencesLocalesControleur]) :
-/// la langue s'applique tout de suite, et ce choix devient celui du compte a
-/// sa creation (`_persisterParCompte`, langue du compte au serveur).
+/// Cause : la carte changeait la langue d'affichage seule
+/// (`LocaleSettings.setLocale`), sans passer par la preference ; a la creation
+/// du compte, la persistance remettait la preference du compte neuf (« Systeme
+/// », donc la langue de l'appareil). La carte passe maintenant par la
+/// preference ([PreferencesLocalesControleur]) : la langue s'applique tout de
+/// suite, et ce choix devient celui du compte a sa creation
+/// (`_persisterParCompte`, langue du compte au serveur).
 class _ChoixLangue extends ConsumerWidget {
   const _ChoixLangue({required this.enCours});
 
@@ -1494,7 +1476,7 @@ class _NoteHorsLigne extends StatelessWidget {
   );
 }
 
-/// Un prenom a confronter a son nom, et comment le reecrire (V1-NOMS-DOUBLES).
+/// Un prenom a confronter a son nom, et comment le reecrire.
 class _PorteurNom {
   const _PorteurNom({
     required this.id,

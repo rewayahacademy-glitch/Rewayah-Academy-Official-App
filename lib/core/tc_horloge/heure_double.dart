@@ -74,9 +74,9 @@ String _nommeEnseignant(EnseignantInterlocuteur e) {
   return <String>[?titre, ?e.prenom].join(' ');
 }
 
-/// « Heure de La Mecque » quand le fuseau de la classe est celui de l'academie
-/// (toute classe l'est depuis HORLOGE-ET-LIEU), sinon « Heure de la classe »
-/// (une classe pas encore convertie : jamais un faux nom).
+/// « Heure de La Mecque » quand le fuseau de la classe est celui de l'academie,
+/// sinon « Heure de la classe » (une classe pas encore convertie : jamais un
+/// faux nom).
 String libelleHeureDeLaClasse(String? fuseauClasse) {
   final String? academie = horlogeAcademie?.fuseau;
   return academie != null && fuseauClasse == academie
@@ -108,8 +108,8 @@ List<LigneHeure> lignesInterlocuteurs(
             : LibellesGroupe.chezEnseignant(nomme),
         heure: fe.heureA(instantUtc),
         ville: villeDuFuseauLibelle(fe.fuseau),
-        // Un seul pays, celui du fuseau (directeur, 03/12/2026, 21 h 40),
-        // jamais le pays declare : la ville et le pays disent le meme lieu.
+        // Un seul pays, celui du fuseau, jamais le pays declare : la ville et
+        // le pays disent le meme lieu.
         pays: e.fuseauDeLaClasse ? null : paysDuFuseau(fe.fuseau),
         fuseau: fe.fuseau,
       ),
@@ -309,8 +309,8 @@ class _Ligne extends StatelessWidget {
       annoncer: annoncer,
       style: AppTypography.tabulaire(textes.titleSmall ?? const TextStyle()),
     );
-    // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : le drapeau
-    // vit seulement dans le detail d'un profil ; ici, le nom du pays seul.
+    // DRAPEAUX : le drapeau vit seulement dans le detail d'un profil ; ici, le
+    // nom du pays seul.
     final String? pays = ligne.pays == null
         ? null
         : PaysEnseignant.codeValide(ligne.pays) != null
@@ -327,8 +327,7 @@ class _Ligne extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              // Un intitule francais ponctue reste dans son sens en arabe
-              // (DUREE-INSECABLE-4, reprise 2).
+              // Un intitule francais ponctue reste dans son sens en arabe.
               Text(
                 isolerDansInterface(ligne.libelle, Directionality.of(context)),
                 style: styleLibelle,

@@ -15,15 +15,11 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 
-/// `ADM-17` : Configuration > Conservation des donnees, troisieme fonction du
-/// domaine (contrat metier reçu le 19 septembre 2026,
-/// `docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_FINANCE_CONFIGURATION.md`).
-///
 /// Deux delais aujourd'hui : les enregistrements de seance
 /// (`recording_retention_days`) et les documents d'identite deposes
-/// (`kyc_retention_days`, `kyc_documents.purge_at` s'en deduit a chaque
-/// depot, migration `0004`), plus le delai de reflexion avant le traitement
-/// d'une demande de suppression de compte (`compte.suppression_delai_jours`,
+/// (`kyc_retention_days`, `kyc_documents.purge_at` s'en deduit a chaque depot,
+/// migration `0004`), plus le delai de reflexion avant le traitement d'une
+/// demande de suppression de compte (`compte.suppression_delai_jours`,
 /// migration `20261018150000`).
 class ConservationDonneesPage extends ConsumerWidget {
   /// Cree l'ecran de conservation des donnees.

@@ -1,6 +1,5 @@
 /// L'adresse ou le lien de connexion (courriel ou Google) ramene la personne,
-/// avec la marque de ce qu'elle venait faire (POSTULER-ICI, directeur,
-/// 16/11/2026).
+/// avec la marque de ce qu'elle venait faire.
 ///
 /// **Pourquoi.** Le courriel d'invitation d'un candidat mene a
 /// `/connexion?mode=creer&candidature=1`. La marque « je viens postuler » est
@@ -13,8 +12,8 @@
 /// - Sans marque dans l'adresse courante : l'origine seule, comme avant.
 /// - `candidature=1` et `invitation=1` sont gardes tels quels.
 /// - Le code d'une invitation d'enseignant voyage sous `code_invitation`, **pas
-///   sous `code`** : le flux PKCE de Supabase ajoute son propre `code` a
-///   l'adresse de retour.
+/// sous `code`** : le flux PKCE de Supabase ajoute son propre `code` a
+/// l'adresse de retour.
 /// - Rien d'autre ne voyage : ni adresse de courriel, ni nom.
 library;
 

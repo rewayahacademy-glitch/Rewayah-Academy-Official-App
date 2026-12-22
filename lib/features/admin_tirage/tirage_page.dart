@@ -1,21 +1,20 @@
-/// ECHELLE-CTRL-DIRECT-1 : « Tirage des contrôles », cote direction.
+/// « Tirage des contrôles », cote direction.
 ///
-/// R18 (`DECISION-CLASSES-SIMULTANEES-2026-10-10.md`, conforme a BR-CT-03) :
 /// **le controleur ne choisit jamais sa classe**. Le serveur tire au sort une
 /// mission parmi les seances en direct, selon les regles de la direction :
-/// ponderation, classes ou enseignants a cibler, frequence. Cet ecran est
-/// celui de la direction : les regles du tirage (qu'elle peut modifier si le
-/// serveur lui en donne la capacite) et l'historique audite des tirages et
-/// des missions non controlees (BR-CT-15), pagine et filtrable.
+/// ponderation, classes ou enseignants a cibler, frequence. Cet ecran est celui
+/// de la direction : les regles du tirage (qu'elle peut modifier si le serveur
+/// lui en donne la capacite) et l'historique audite des tirages et des missions
+/// non controlees, pagine et filtrable.
 ///
 /// Il est **reserve a la direction** : la capacite `peutLire` du port decide,
-/// jamais un role. Sans elle, une phrase dit pourquoi et quoi faire (K-59).
-/// Le controleur ne voit jamais cet ecran : il ne voit que sa propre mission.
+/// jamais un role. Sans elle, une phrase dit pourquoi et quoi faire (K-59). Le
+/// controleur ne voit jamais cet ecran : il ne voit que sa propre mission.
 ///
 /// Etats : chargement (`Skeleton`), contenu, vide (`EmptyState`), erreur
 /// (`EtatSysteme`, « Reessayer »), hors ligne (le bandeau de `PageShell` ;
-/// `EtatSansDonnees` seulement si rien n'a pu etre lu), port absent
-/// (« disponible au branchement serveur »), acces refuse.
+/// `EtatSansDonnees` seulement si rien n'a pu etre lu), port absent («
+/// disponible au branchement serveur »), acces refuse.
 library;
 
 import 'dart:async';
@@ -430,8 +429,8 @@ class _ReglesEtat extends ConsumerState<_Regles> {
                 ),
                 if (_autreRetenu(regles)) ...<Widget>[
                   Ecart.vSm,
-                  // Jamais au clavier (decision du 17/10) : la frequence
-                  // « Autre » se choisit au pas a pas, dans ses bornes.
+                  // Jamais au clavier : la frequence « Autre » se choisit au
+                  // pas a pas, dans ses bornes.
                   ChoixNombre(
                     key: ValueKey<String>(
                       'tirage-autre-$_version-$_ouvertureAutre',
@@ -964,7 +963,7 @@ class _Tableau extends StatelessWidget {
 
 /// Un tirage : la classe et son enseignant, le controleur, la date, le statut
 /// (le mot et le ton, jamais la couleur seule) et, pour une mission non
-/// controlee, le rapport parti a l'administration (BR-CT-15).
+/// controlee, le rapport parti a l'administration.
 class _CarteTirage extends StatelessWidget {
   const _CarteTirage({required this.tirage});
 

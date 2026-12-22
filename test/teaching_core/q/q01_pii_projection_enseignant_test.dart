@@ -3,18 +3,16 @@
 // INVARIANT 5 de la Phase 6 (spec section 15 : « aucune vue enseignant ne
 // recoit de coordonnees famille »), decisions D-08 et CONTRACTS section 0.
 //
-// CE TEST EST ECRIT COMME UN REFUS, PAS COMME UNE VERIFICATION.
-// Il ne se contente pas de constater qu'une projection propre est propre : il
-// LUI DONNE une ligne serveur empoisonnee, celle qu'une vue qui fuirait
-// renverrait, et exige que rien n'en ressorte. Puis il relit le fichier de
-// contrat lui-meme, parce qu'un test d'execution ne peut pas voir un champ
-// que personne n'a encore ajoute -- et c'est precisement l'ajout qu'il faut
-// empecher.
+// CE TEST EST ECRIT COMME UN REFUS, PAS COMME UNE VERIFICATION. Il ne se
+// contente pas de constater qu'une projection propre est propre : il LUI DONNE
+// une ligne serveur empoisonnee, celle qu'une vue qui fuirait renverrait, et
+// exige que rien n'en ressorte. Puis il relit le fichier de contrat lui-meme,
+// parce qu'un test d'execution ne peut pas voir un champ que personne n'a
+// encore ajoute -- et c'est precisement l'ajout qu'il faut empecher.
 //
 // CE QU'IL NE PROUVE PAS. La vraie protection est SERVEUR : `teacher_roster_v`
-// ne delivre pas ces colonnes (0005, ADR-008) et `profiles` n'accorde aucune
-// policy `select` a l'enseignant. Ce test garde la seconde ligne, pas la
-// premiere.
+// ne delivre pas ces colonnes et `profiles` n'accorde aucune policy `select` a
+// l'enseignant. Ce test garde la seconde ligne, pas la premiere.
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -119,9 +117,7 @@ void main() {
     test(
       'deux homonymes se distinguent par academyId, jamais par une initiale',
       () {
-        // La maquette de la spec section 10.1 affiche « Amina B. ». ADR-008
-        // l'emporte : la desambiguisation passe par l'identifiant immuable,
-        // exactement comme `journee_page.dart` le fait deja.
+        // La maquette de la spec section 10.1 affiche « Amina B. ».
         expect(projectionAmina.firstName, projectionAminaHomonyme.firstName);
         expect(
           projectionAmina.academyId,

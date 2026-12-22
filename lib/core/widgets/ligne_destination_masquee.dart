@@ -48,8 +48,7 @@ class LigneDestinationMasquee extends StatelessWidget {
           '${t.comptable.commun.paysDevise(pays: d.pays, devise: d.devise)}, '
           '${libelleProfilPaiement(d.verification)}',
       excludeSemantics: true,
-      // Destination de versement, meme masquee : hors de la selection
-      // (directeur, 07/11/2026).
+      // Destination de versement, meme masquee : hors de la selection.
       child: TexteProtege(
         child: LigneCleValeur(
           cle: libelleCle,

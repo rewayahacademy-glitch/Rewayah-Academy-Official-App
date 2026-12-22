@@ -5,9 +5,8 @@ import 'strings.g.dart';
 /// Une cle de libelle, valable pour le texte **et** pour le son.
 ///
 /// Les libelles audio suivent la meme logique que les chaines textuelles : une
-/// cle identique pointe vers un fichier son plutot que vers une chaine
-/// (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-2-core-flutter.md` section 5). Texte et audio
-/// restent ainsi dans un seul systeme, pas deux qui divergent.
+/// cle identique pointe vers un fichier son plutot que vers une chaine. Texte
+/// et audio restent ainsi dans un seul systeme, pas deux qui divergent.
 ///
 /// Le composant `AudioLabel` consomme ce type, jamais une chaine libre.
 /// `test/i18n/cle_audio_test.dart` verifie que chaque cle declaree ici existe
@@ -69,9 +68,8 @@ abstract final class ClesAudio {
 
   /// Annonce d'une interruption de priere pendant le cours a venir.
   ///
-  /// L'ADR-017 veut l'interruption annoncee **avant** le cours. En mode enfant,
-  /// l'annonce ne peut pas passer par une phrase a lire : elle passe par ce
-  /// libelle parle et par le pictogramme `AppIcons.priere`.
+  /// En mode enfant, l'annonce ne peut pas passer par une phrase a lire : elle
+  /// passe par ce libelle parle et par le pictogramme `AppIcons.priere`.
   static const CleAudio eleveAccueilPausePriere = CleAudio(
     'eleve.accueil.pausePriere',
   );

@@ -71,8 +71,8 @@ import '../../core/widgets/status_pill.dart';
 import '../foyer/fiche/mouvements_page.dart'
     show dateHeureMouvement, iconeMouvement, libelleMouvement, libelleStatut;
 
-/// Le mois choisi sur la Vue globale ; nul : le mois en cours (FI-Q18 (a),
-/// revue FI-VAGUE-R R6-03). Remis a nul quand la personne connectee change.
+/// Le mois choisi sur la Vue globale ; nul : le mois en cours. Remis a nul
+/// quand la personne connectee change.
 class MoisVueGlobale extends Notifier<DateTime?> {
   @override
   DateTime? build() {
@@ -88,8 +88,8 @@ class MoisVueGlobale extends Notifier<DateTime?> {
 final NotifierProvider<MoisVueGlobale, DateTime?> moisVueGlobaleProvider =
     NotifierProvider<MoisVueGlobale, DateTime?>(MoisVueGlobale.new);
 
-/// Les mois que la source sait rendre, le plus recent d'abord (FI-BR-12) :
-/// le choix du mois ne propose qu'eux. Sans source (production), aucun choix.
+/// Les mois que la source sait rendre, le plus recent d'abord : le choix du
+/// mois ne propose qu'eux. Sans source (production), aucun choix.
 final FutureProvider<List<DateTime>> moisVueGlobaleDisponiblesProvider =
     FutureProvider<List<DateTime>>((Ref ref) {
       surveillerPersonneConnectee(ref);
@@ -123,8 +123,8 @@ ouvrirCibleAlerteFinanceProvider =
     );
 
 /// Le contenu de l'onglet Vue globale : chargement, contenu, mois sans
-/// activite, erreur, hors ligne, et « Pas encore disponible » tant que le
-/// port rend `CapaciteIndisponible` (production, FI-BR-12).
+/// activite, erreur, hors ligne, et « Pas encore disponible » tant que le port
+/// rend `CapaciteIndisponible`.
 class VueGlobaleFinanceBloc extends ConsumerWidget {
   /// Cree le bloc.
   const VueGlobaleFinanceBloc({super.key});
@@ -572,8 +572,8 @@ class _Barre {
 }
 
 /// Un graphique d'une seule notion : un titre, puis une ligne par barre,
-/// chacune avec son nombre exact au-dessus de sa barre (§8 F7). Sans barre,
-/// une phrase le dit (etat vide).
+/// chacune avec son nombre exact au-dessus de sa barre. Sans barre, une phrase
+/// le dit (etat vide).
 class _Graphique extends StatelessWidget {
   const _Graphique({
     required this.titre,
@@ -895,12 +895,11 @@ class _EtatPaiements extends StatelessWidget {
   }
 }
 
-/// « Top classes » (maquette 09, revue 12 h) : les classes dans l'ordre
-/// rendu, le rang est la position ; chaque encaisse est celui de la source.
-/// Un nom compose (« As-Salam ») garde ses mots ensemble : le trait d'union
-/// insecable (U+2011) remplace le trait d'union, qui laisserait la ligne se
-/// couper en « As- / Salam » a 320 px et texte x2 (contre-revue FI-DIR-1 ;
-/// meme ecriture que l'espace d'un groupe, `espace_groupe_page.dart`).
+/// « Top classes » (maquette 09, revue 12 h) : les classes dans l'ordre rendu,
+/// le rang est la position ; chaque encaisse est celui de la source. Un nom
+/// compose (« As-Salam ») garde ses mots ensemble : le trait d'union insecable
+/// (U+2011) remplace le trait d'union, qui laisserait la ligne se couper en «
+/// As- / Salam » a 320 px et texte x2.
 String nomSansCoupure(String nom) => nom.replaceAll('-', '\u2011');
 
 class _TopClasses extends StatelessWidget {

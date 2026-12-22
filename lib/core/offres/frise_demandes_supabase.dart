@@ -28,12 +28,12 @@ class FriseDemandesSupabase implements PortFriseDemandes {
   }
 }
 
-/// Projection pure. FRISE-HEURE (08/11/2026) : la vue
-/// `demande_evenements_foyer_v` rend `survenu_le_foyer`, un instant
-/// (timestamptz, avec decalage), et `survenu_le_murale`, l'heure murale du
-/// foyer calculee par le serveur (migration 20261121700000). La seconde prime :
-/// jour et heure du foyer. Sans elle, le client, qui ne convertit aucun fuseau
-/// IANA, garde le jour seul de l'instant plutot qu'une heure fausse.
+/// Projection pure. La vue `demande_evenements_foyer_v` rend
+/// `survenu_le_foyer`, un instant (timestamptz, avec decalage), et
+/// `survenu_le_murale`, l'heure murale du foyer calculee par le serveur
+/// (migration 20261121700000). La seconde prime : jour et heure du foyer. Sans
+/// elle, le client, qui ne convertit aucun fuseau IANA, garde le jour seul de
+/// l'instant plutot qu'une heure fausse.
 List<FriseDemande> frisesDepuisDonnees(
   List<dynamic> demandes,
   List<Map<String, dynamic>> evenements,
@@ -147,12 +147,11 @@ typedef _DateLue = ({DateTime quand, bool jourSeul});
 
 /// Lit une date de frise sous ses deux formes :
 /// - heure murale du foyer, sans decalage (`2026-10-11T08:15:00`) : gardee
-///   telle quelle, jour et heure ;
+/// telle quelle, jour et heure ;
 /// - instant avec decalage (`2026-10-11T06:15:00+00:00`, forme que PostgREST
-///   donne a un timestamptz) : le client ne sait pas l'heure du foyer (aucune
-///   conversion IANA), il garde le jour, lu sur l'horloge de l'appareil, sans
-///   heure. Avant FRISE-HEURE, cet instant levait une FormatException et la
-///   frise entiere tombait en erreur.
+/// donne a un timestamptz) : le client ne sait pas l'heure du foyer (aucune
+/// conversion IANA), il garde le jour, lu sur l'horloge de l'appareil, sans
+/// heure.
 _DateLue? _lireDate(Object? valeur) {
   if (valeur == null) return null;
   if (valeur is! String) throw const FormatException('date de frise invalide');

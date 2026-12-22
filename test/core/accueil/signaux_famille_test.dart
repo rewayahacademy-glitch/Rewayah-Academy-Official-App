@@ -1,6 +1,6 @@
-// LUMIERE-ACCUEILS 1 : les lumieres de l'Accueil de la famille viennent
-// seulement d'etats que le serveur rend, avec l'instant du serveur ; un etat
-// absent ou illisible ne fait jamais de lumiere.
+// Les lumieres de l'Accueil de la famille viennent seulement d'etats que le
+// serveur rend, avec l'instant du serveur ; un etat absent ou illisible ne fait
+// jamais de lumiere.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/accueil/signaux_accueils.dart';

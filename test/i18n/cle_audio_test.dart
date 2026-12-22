@@ -56,7 +56,7 @@ void main() {
       expect(codes, contains('fr'));
       expect(codes, contains('ar'));
       // Decision de l operateur : pas de poular dans l application, malgre ce
-      // que disaient les specs d origine. Voir ADR-015.
+      // que disaient les specs d origine.
       expect(codes, isNot(contains('ff')));
       expect(codes, isNot(contains('fuf')));
     });

@@ -1,12 +1,11 @@
-/// La duree d'un creneau de classe (decision du directeur relayee par le
-/// pilote, 30/10/2026 : « jour + heure + duree »), commune a la creation
-/// d'une classe (`groupes_page.dart`) et a la modification d'un creneau
+/// La duree d'un creneau de classe, commune a la creation d'une classe
+/// (`groupes_page.dart`) et a la modification d'un creneau
 /// (`feuille_reglages_classe.dart`).
 ///
 /// Par defaut, un creneau dure le temps de la classe (son offre, sinon le
 /// reglage de son public), lu par le serveur : l'ecran ne le devine pas et
-/// l'envoie nul. Une autre duree vaut pour ce creneau seulement ; le serveur
-/// la borne de 15 a 240 minutes et en tient compte dans le controle des
+/// l'envoie nul. Une autre duree vaut pour ce creneau seulement ; le serveur la
+/// borne de 15 a 240 minutes et en tient compte dans le controle des
 /// chevauchements de l'enseignant.
 library;
 

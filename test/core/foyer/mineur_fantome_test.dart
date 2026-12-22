@@ -1,5 +1,5 @@
-// MINEUR-FANTOME (06/11/2026) : la meme comparaison que creer_profil_enfant
-// (20261110340000), et les deux refus nouveaux reconnus par le client.
+// La meme comparaison que creer_profil_enfant (20261110340000), et les deux
+// refus nouveaux reconnus par le client.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/foyer/port_creation_profil_eleve.dart';

@@ -1,10 +1,10 @@
-// VISION-RECRUTEMENT (directeur, 14/11/2026) : « qui attend quoi de qui ».
+// « qui attend quoi de qui ».
 //
 // Une seule lecture serveur, `attentes_recrutement()` (migration
-// 20261126500000), des nombres seulement, dans la portee du lecteur (son
-// genre, ou les deux pour le super-admin). L'ecran ne recalcule rien : il
-// range les etats rendus en trois attentes (l'academie, la personne, un moyen
-// de versement) et lit les dates rendues.
+// 20261126500000), des nombres seulement, dans la portee du lecteur (son genre,
+// ou les deux pour le super-admin). L'ecran ne recalcule rien : il range les
+// etats rendus en trois attentes (l'academie, la personne, un moyen de
+// versement) et lit les dates rendues.
 //
 // Sans port, ou tant que la migration n'est pas installee, la lecture rend
 // `CapaciteIndisponible` et la carte ne s'affiche pas : jamais un zero qui ne
@@ -138,8 +138,8 @@ final FutureProvider<AttentesRecrutement> attentesRecrutementProvider =
       final PortAttentesRecrutement? port = ref.watch(
         portAttentesRecrutementProvider,
       );
-      // H5-H6 (STU-1) : des comptes sur tout un cote, reserves a la direction ;
-      // un collaborateur ne les demande pas (la carte ne s'affiche pas).
+      // Des comptes sur tout un cote, reserves a la direction ; un
+      // collaborateur ne les demande pas (la carte ne s'affiche pas).
       if (port == null || !ref.watch(lecturesDirectionProvider)) {
         return Future<AttentesRecrutement>.error(
           const CapaciteIndisponible(dependanceAttentesRecrutement),

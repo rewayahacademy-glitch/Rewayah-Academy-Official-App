@@ -62,9 +62,9 @@ const BoxConstraints contraintesMenu = BoxConstraints(
 /// Le declencheur et la liste d'un menu, sur `PopupMenuButton`.
 ///
 /// [declencheur] est ce que la personne voit et touche ; [libelle] ce que dit
-/// le lecteur d'ecran. La liste est celle de [itemBuilder].
-/// IMAGES-MESSAGERIE : ouvre un [MenuAncre] depuis un geste qui n'est pas son
-/// declencheur (l'appui long sur une bulle de message).
+/// le lecteur d'ecran. La liste est celle de [itemBuilder]. Ouvre un
+/// [MenuAncre] depuis un geste qui n'est pas son declencheur (l'appui long sur
+/// une bulle de message).
 class MenuAncreControleur {
   VoidCallback? _ouvrir;
 

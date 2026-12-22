@@ -1,6 +1,5 @@
-// PREFERENCES-PAR-COMPTE : l'adaptateur du theme du compte appelle les deux
-// RPC de la migration 20261123200000, et une fonction absente du serveur se
-// dit indisponible.
+// L'adaptateur du theme du compte appelle les deux RPC de la migration
+// 20261123200000, et une fonction absente du serveur se dit indisponible.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';

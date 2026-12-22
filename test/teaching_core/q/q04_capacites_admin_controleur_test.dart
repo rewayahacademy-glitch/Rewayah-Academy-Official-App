@@ -11,9 +11,7 @@
 // pas : il verifie que la table des roles dit la bonne chose, pour qu Agent Z
 // la confronte au SQL. C est une specification executable, pas une barriere.
 
-// Suppression du 08/11/2026 (feu vert du directeur) : la table des
-// capacites par role (`capacites_observateur.dart`, double de test) est
-// retiree ; la verite reste `autoriser_jeton_video`. Reste la visite journalisee.
+// Reste la visite journalisee.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/tc_observation/guardian_session_visit.dart';

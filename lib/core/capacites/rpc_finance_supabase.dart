@@ -102,7 +102,6 @@ Montant montantJson(Object? v, String cle) {
 Montant? montantNullableJson(Object? v, String cle) =>
     v == null ? null : montantJson(v, cle);
 
-/// Une date civile `AAAA-MM-JJ`, a minuit local.
 DateTime dateJson(Object? v, String cle) {
   if (v is String && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(v)) {
     final DateTime d = DateTime.parse(v);
@@ -187,7 +186,7 @@ LigneMensualite _ligneMensualite(Map<String, dynamic> l) {
       'tarif' => NatureLigneMensualite.tarif,
       'remise_rang' => NatureLigneMensualite.remiseRang,
       'prorata' => NatureLigneMensualite.prorata,
-      // Lot A : la ligne « bourse » dit la nature de la remise.
+      // La ligne « bourse » dit la nature de la remise.
       'bourse' => switch (l['remise']) {
         'acces_offert' => NatureLigneMensualite.accesOffert,
         'prix_special' => NatureLigneMensualite.prixSpecial,
@@ -205,9 +204,9 @@ LigneMensualite _ligneMensualite(Map<String, dynamic> l) {
 
 /// La nature d'un mouvement rendu par le serveur.
 ///
-/// Chaque nature serveur a sa valeur : `debit` (debit de seance),
-/// `correction` (ajustement negatif) et `remboursement` ne se rangent plus
-/// sous la mensualite (lot F2). Le montant reste signe tel que rendu.
+/// Chaque nature serveur a sa valeur : `debit` (debit de seance), `correction`
+/// (ajustement negatif) et `remboursement` ne se rangent plus sous la
+/// mensualite. Le montant reste signe tel que rendu.
 NatureMouvement natureMouvementJson(Object? v) => switch (v) {
   'recharge' => NatureMouvement.recharge,
   'avoir' => NatureMouvement.avoir,

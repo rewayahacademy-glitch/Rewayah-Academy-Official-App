@@ -3,12 +3,9 @@ import 'dart:async';
 import '../observabilite/journal_dev.dart';
 import 'video_session_provider.dart';
 
-/// FERMETURE-SALLE (decision du directeur du 11/11/2026, seconde moitie du
-/// defaut SEC-1 de `docs/current/salle/CONSTAT.md`, journal D-018).
-///
-/// Apres le depart de l'enseignant et un delai de grace, le serveur retire
-/// aux eleves le droit de publier ; quand la seance est finie et que
-/// l'enseignant n'est plus la, il ferme la salle pour tous.
+/// Apres le depart de l'enseignant et un delai de grace, le serveur retire aux
+/// eleves le droit de publier ; quand la seance est finie et que l'enseignant
+/// n'est plus la, il ferme la salle pour tous.
 ///
 /// **L'application ne decide rien.** Elle remarque seulement deux moments
 /// (l'enseignant n'est plus dans la salle alors que le micro de l'eleve est
@@ -58,12 +55,11 @@ class FinDefinitiveSalle implements Exception {
   String toString() => 'FinDefinitiveSalle(${motif ?? 'sans motif'})';
 }
 
-/// Les motifs de refus qui ferment la porte de la seance pour de bon, pris
-/// dans `supabase/functions/_shared/motif_salle.ts` (arbitrage du pilote du
-/// 04/12/2026). Un 403 sans motif (corps d'une passerelle), de motif inconnu,
-/// `acces_suspendu` ou `compte_invalide` (l'acces peut etre retabli en cours
-/// de seance) et `pas_encore_ouverte` restent passagers : personne n'est
-/// sorti de la salle sur eux.
+/// Les motifs de refus qui ferment la porte de la seance pour de bon, pris dans
+/// `supabase/functions/_shared/motif_salle.ts`. Un 403 sans motif (corps d'une
+/// passerelle), de motif inconnu, `acces_suspendu` ou `compte_invalide`
+/// (l'acces peut etre retabli en cours de seance) et `pas_encore_ouverte`
+/// restent passagers : personne n'est sorti de la salle sur eux.
 const Set<String> motifsDefinitifs = <String>{
   'terminee',
   'annulee',
@@ -74,8 +70,8 @@ const Set<String> motifsDefinitifs = <String>{
   'acces_perdu',
   'titulaire_entre',
   'remplacant_entre',
-  // H28 (19/12/2026) : la seance a ete confiee a un autre enseignant pendant
-  // l'absence du remplacant qui l'avait prise ; elle ne lui revient pas.
+  // La seance a ete confiee a un autre enseignant pendant l'absence du
+  // remplacant qui l'avait prise ; elle ne lui revient pas.
   'confiee_autre',
 };
 
@@ -109,9 +105,9 @@ class VeilleFermeture {
   final Future<int?> Function(AccesSalle acces) _verifier;
   final DateTime Function() _maintenant;
 
-  /// FERMETURE-15 (point 10) : appele une fois quand le serveur dit que la
-  /// porte de la seance est fermee pour de bon. Le moteur quitte alors la
-  /// salle lui-meme et l'ecran de fin s'affiche.
+  /// Appele une fois quand le serveur dit que la porte de la seance est fermee
+  /// pour de bon. Le moteur quitte alors la salle lui-meme et l'ecran de fin
+  /// s'affiche.
   void Function()? surFinDefinitive;
 
   /// Le plus long ecart entre deux demandes sans reponse utile : le recul
@@ -122,10 +118,8 @@ class VeilleFermeture {
   /// se tait : la tache planifiee du serveur tient la regle chaque minute.
   static const int demandesSansReponseMax = 8;
 
-  /// La seance dont la porte est fermee pour de bon : plus aucune demande
-  /// pour elle, meme apres une sortie et une nouvelle entree avec le meme
-  /// jeton. Revue adverse du 04/12 (I) : un NOUVEAU jeton accorde pour cette
-  /// seance (readmission apres « sorti ») l'efface, et la veille reprend.
+  /// La seance dont la porte est fermee pour de bon : plus aucune demande pour
+  /// elle, meme apres une sortie et une nouvelle entree avec le meme jeton.
   String? _seanceFinie;
   String? _jetonFini;
   int _sansReponse = 0;
@@ -145,9 +139,8 @@ class VeilleFermeture {
   /// que la salle reste ouverte (reponse manquee, LiveKit lent).
   static const Duration ecartApresLaFin = Duration(seconds: 60);
 
-  /// FERMETURE-15 (directeur, 03/12/2026 : « Il faut que le chrono et la
-  /// coupure coincident ») : la demande part une seconde apres l'heure de la
-  /// coupure (celle ou le chrono s'arrete), plus cinq.
+  /// La demande part une seconde apres l'heure de la coupure (celle ou le
+  /// chrono s'arrete), plus cinq.
   static const Duration margeFin = Duration(seconds: 1);
 
   /// Deux heures de fin a moins de cet ecart sont la meme heure.
@@ -161,15 +154,14 @@ class VeilleFermeture {
   Timer? _minuterieFin;
 
   /// La fin du depassement autorise (fin prevue + `grace_after_end_minutes`,
-  /// servie par le serveur), ou `null` si elle n'est pas connue. Apres elle,
-  /// la veille demande la verification, puis la redemande tant que la salle
-  /// reste ouverte.
+  /// servie par le serveur), ou `null` si elle n'est pas connue. Apres elle, la
+  /// veille demande la verification, puis la redemande tant que la salle reste
+  /// ouverte.
   ///
-  /// FERMETURE-15 (revue du pilote du 04/12/2026) : l'heure arrive convertie
-  /// sur l'horloge de l'appareil a chaque construction de la salle, a
-  /// quelques microsecondes pres. A moins d'une seconde de la precedente,
-  /// c'est la meme : rien n'est rearme, et le rythme des demandes (`reste_s`
-  /// du serveur, puis une par minute) n'est pas ecrase.
+  /// L'heure arrive convertie sur l'horloge de l'appareil a chaque construction
+  /// de la salle, a quelques microsecondes pres. A moins d'une seconde de la
+  /// precedente, c'est la meme : rien n'est rearme, et le rythme des demandes
+  /// (`reste_s` du serveur, puis une par minute) n'est pas ecrase.
   set finPorteUtc(DateTime? fin) {
     final DateTime? avant = _finPorteUtc;
     if (fin == avant) return;
@@ -221,10 +213,9 @@ class VeilleFermeture {
     }
   }
 
-  /// Revue adverse du 04/12 (C) : [observer] rearme a chaque evenement de
-  /// LiveKit. Apres la fin et une demande sans reponse utile, l'ecart vient
-  /// du recul ([_recul]), jamais zero, et apres [demandesSansReponseMax]
-  /// demandes, rien n'est rearme : le silence tient.
+  /// Apres la fin et une demande sans reponse utile, l'ecart vient du recul
+  /// ([_recul]), jamais zero, et apres [demandesSansReponseMax] demandes, rien
+  /// n'est rearme : le silence tient.
   void _armerFin({Duration? dans}) {
     final DateTime? fin = _finPorteUtc;
     if (fin == null || _acces == null || _minuterieFin != null) return;
@@ -302,8 +293,8 @@ class VeilleFermeture {
       _sansReponse = reste != null && reste > 0 ? 0 : _sansReponse + 1;
       return (issue: _Issue.reponse, reste: reste);
     } on FinDefinitiveSalle catch (fin) {
-      // FERMETURE-15 (point 10) : la porte est fermee pour de bon. Plus
-      // aucune demande pour cette seance ; le moteur quitte la salle.
+      // La porte est fermee pour de bon. Plus aucune demande pour cette seance
+      // ; le moteur quitte la salle.
       journalDev('seance close pour de bon : $fin');
       _seanceFinie = acces.seanceId;
       _jetonFini = acces.jeton;

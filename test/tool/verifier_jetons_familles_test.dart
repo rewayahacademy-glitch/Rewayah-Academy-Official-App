@@ -1,6 +1,6 @@
-// verifier_jetons, règle `famille-absente` (PR 265) : la police arabe
-// d'interface peut manquer à `flutter.fonts` seulement si son asset est
-// déclaré ET si `polices_differees.dart` la charge ; sinon la violation reste.
+// verifier_jetons, règle `famille-absente` : la police arabe d'interface peut
+// manquer à `flutter.fonts` seulement si son asset est déclaré ET si
+// `polices_differees.dart` la charge ; sinon la violation reste.
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -106,8 +106,8 @@ void main() {
     expect(_regles(v), hasLength(1));
   });
 
-  // LIVRES-1 : les polices du Coran peuvent quitter `flutter.fonts` si leur
-  // asset est déclaré et si le catalogue des livres les charge.
+  // Les polices du Coran peuvent quitter `flutter.fonts` si leur asset est
+  // déclaré et si le catalogue des livres les charge.
   const String catalogue = '''
 const Map<String, String> policesLivres = <String, String>{
   'UthmanicHafs': 'assets/fonts/UthmanicHafs-v-3.0.ttf',

@@ -1,10 +1,9 @@
 // L'espace ou s'ouvrent les paiements a effectuer et leur detail : celui du
-// Comptable (`/comptable/paiements`) ou la Finance de la direction
-// (`/admin/finance/paie`, directeur, 31/10/2026 : la direction voit la paie
-// avec son compte). Le meme ecran et la meme source servent les deux ; seuls
-// changent les onglets, le titre et les adresses, pour qu'un lien ne quitte
-// jamais l'espace de la personne connectee. Aucun role n'est lu ici : la
-// route choisit l'espace, la base decide de ce qui est lu.
+// Comptable (`/comptable/paiements`) ou la Finance de la direction. Le meme
+// ecran et la meme source servent les deux ; seuls changent les onglets, le
+// titre et les adresses, pour qu'un lien ne quitte jamais l'espace de la
+// personne connectee. Aucun role n'est lu ici : la route choisit l'espace, la
+// base decide de ce qui est lu.
 
 import '../../../core/admin/admin_domaine.dart';
 import '../../../core/comptable/navigation_comptable.dart';
@@ -63,8 +62,7 @@ class EspacePaiements {
   /// l'espace n'en a pas (la direction) : le lien n'est alors pas rendu.
   final String Function(String beneficiaireId)? beneficiaire;
 
-  /// Vrai dans la Finance de la direction : les reglages de la paie
-  /// (REGLAGES-PAIE, minimum de versement des remplacements) ouvrent la
+  /// Vrai dans la Finance de la direction : les reglages de la paie ouvrent la
   /// liste. Le serveur reste seul juge du droit de les changer.
   final bool reglagesPaie;
 

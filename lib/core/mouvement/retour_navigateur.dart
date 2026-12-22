@@ -1,8 +1,8 @@
-// TRANSITIONS, regle 9 (DECISION-MOUVEMENT-2026-11-11) : sur le web, un
-// retour demande par le navigateur (bouton, geste de Safari) joue un fondu
-// court, jamais une seconde animation par-dessus celle du navigateur. Un
-// retour par la fleche de l'application joue l'axe partage inverse, comme
-// sur les autres plateformes. Ce fichier dit lequel des deux est en cours.
+// TRANSITIONS, regle 9 : sur le web, un retour demande par le navigateur
+// (bouton, geste de Safari) joue un fondu court, jamais une seconde animation
+// par-dessus celle du navigateur. Un retour par la fleche de l'application joue
+// l'axe partage inverse, comme sur les autres plateformes. Ce fichier dit
+// lequel des deux est en cours.
 
 import '../theme/app_mouvement.dart';
 import 'retour_navigateur_aucun.dart'

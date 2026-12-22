@@ -164,9 +164,9 @@ class PageParcours extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // La question et son explication passent a la ligne entre les
-          // mots, jamais dans un mot : « Vérifiez votre obse / rvation » a
-          // 320 px, texte x2 (COUPE-MOTS-3, revue CTRL-ROSTER-C7-1b-R).
+          // La question et son explication passent a la ligne entre les mots,
+          // jamais dans un mot : « Vérifiez votre obse / rvation » a 320 px,
+          // texte x2.
           TexteSansCoupure(
             question,
             style: textes.headlineSmall ?? const TextStyle(),

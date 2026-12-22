@@ -1,7 +1,7 @@
-/// SALLE-2-ENTRETIEN : le choix d'un moment d'entretien par le candidat, puis
-/// sa reservation (`reserver_creneau_entretien`, V1-b). Le serveur decide :
-/// un moment pris entre-temps, une candidature changee, un entretien deja
-/// fixe sont dits tels quels, et rien n'est presume.
+/// Le choix d'un moment d'entretien par le candidat, puis sa reservation
+/// (`reserver_creneau_entretien`, V1-b). Le serveur decide : un moment pris
+/// entre-temps, une candidature changee, un entretien deja fixe sont dits tels
+/// quels, et rien n'est presume.
 library;
 
 import 'dart:async';
@@ -28,8 +28,8 @@ import '../../core/widgets/skeleton.dart';
 import 'onglet_dossier.dart' show CarteRienAFaire;
 
 /// L'horaire d'un moment : « Lundi 10 novembre, de 18:00 a 18:45 », a l'heure
-/// du PROFIL, l'appareil seulement en repli (HEURES-PROFIL H4, garde-cap,
-/// 12/11/2026). Les formateurs ne lisent que les champs : sur [chezMoi].
+/// du PROFIL, l'appareil seulement en repli. Les formateurs ne lisent que les
+/// champs : sur [chezMoi].
 String horaireEntretien(DateTime debut, DateTime fin) =>
     t.recrutement.entretien.horaire(
       date: dateDeLAppareil(chezMoi(debut)),
@@ -130,7 +130,6 @@ class _ChoixEtat extends ConsumerState<ChoixCreneauEntretien> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H4 : se redessine quand le fuseau du profil arrive.
     ref.watch(monHorlogeProvider);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final AsyncValue<List<CreneauOuvert>> lecture = lectureHorsLigne(
@@ -141,8 +140,6 @@ class _ChoixEtat extends ConsumerState<ChoixCreneauEntretien> {
     final TextStyle corps =
         Theme.of(context).textTheme.bodyLarge ?? const TextStyle();
     void relire() => ref.invalidate(creneauxOuvertsProvider);
-    // Directeur, 16/11/2026 : « Choisissez un moment » ne s'ecrit que s'il y a
-    // des moments a choisir ; sans moment ouvert, la phrase d'attente suffit.
     Widget avecIntro(Widget contenu) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -175,11 +172,8 @@ class _ChoixEtat extends ConsumerState<ChoixCreneauEntretien> {
     }
     final List<CreneauOuvert> creneaux = lecture.requireValue;
     if (creneaux.isEmpty) {
-      // Directeur, 16/11/2026 : les candidats retenus ne doivent pas croire
-      // qu'ils ont un geste a faire ; aucun « Reessayer », une phrase claire.
-      // H4-BIS (directeur, 18/12/2026 : « tu ne promets rien, tu leur dis la
-      // verite ») : la meme carte que l'onglet Dossier, resumee puis tronquee,
-      // jamais « l'academie vous informera ».
+      // La meme carte que l'onglet Dossier, resumee puis tronquee, jamais «
+      // l'academie vous informera ».
       return CarteRienAFaire.verite(key: ChoixCreneauEntretien.aucunKey);
     }
     return Column(

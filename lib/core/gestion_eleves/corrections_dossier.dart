@@ -1,14 +1,13 @@
-// LOT 5A (14/12/2026, lignes 47 et 48 de l'inventaire) : les corrections du
-// dossier d'un eleve que le lot ajoute a « Corriger le compte » : la photo et
-// la langue de cours, avec un motif ; et l'etape, choisie a la main dans le
-// programme PUBLIE (aucune etape inventee).
+// Les corrections du dossier d'un eleve que le lot ajoute a « Corriger le
+// compte » : la photo et la langue de cours, avec un motif ; et l'etape,
+// choisie a la main dans le programme PUBLIE (aucune etape inventee).
 //
 // Fonctions serveur de la migration 20261214500000, reponse uniforme du socle
 // des gestes : `preparer_photo_eleve_direction` puis
 // `poser_photo_eleve_direction` (comptes.corriger), `corriger_langue_cours`
 // (comptes.corriger), `etapes_programme_publie` et `definir_etape_eleve`
-// (evaluation.evaluer). `faits_corrections_eleve` rend, pour chacune, qui
-// l'a faite et quand : le dossier l'ecrit sur l'objet.
+// (evaluation.evaluer). `faits_corrections_eleve` rend, pour chacune, qui l'a
+// faite et quand : le dossier l'ecrit sur l'objet.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,12 +66,12 @@ class FaitsCorrections {
   /// L'etape definie a la main.
   final FaitCorrection? etape;
 
-  /// Le nom de l'etape que ce geste a posee (revue du 14/12).
+  /// Le nom de l'etape que ce geste a posee.
   final String? nomEtape;
 
-  /// Le nom de l'etape en cours de l'eleve, avec ou sans classe, quel que
-  /// soit qui l'a posee : le dossier ne dit jamais « aucune etape » quand
-  /// elle existe (revue du 14/12).
+  /// Le nom de l'etape en cours de l'eleve, avec ou sans classe, quel que soit
+  /// qui l'a posee : le dossier ne dit jamais « aucune etape » quand elle
+  /// existe.
   final String? etapeEnCours;
 }
 
@@ -212,14 +211,12 @@ final etapesPublieesProvider =
       retry: (int _, Object _) => null,
     );
 
-// --- MANQUES-GESTES (14/12/2026) : « Relancer la famille » -----------------
-//
 // Migration 20261214600000. `relance_manques_eleve` (eleves.voir) dit ce qui
 // manque et que la famille peut donner (`photo`, `dossier`), la derniere
 // relance (« Famille relancee par X, le ... », lue au journal) et si le geste
 // peut aboutir ; sinon pourquoi. `relancer_famille_manques`
-// (messages.ecrire_familles) previent la famille, une fois par jour, et rend
-// le nombre de personnes prevenues (`notifies`) ; personne de prevenu : refus
+// (messages.ecrire_familles) previent la famille, une fois par jour, et rend le
+// nombre de personnes prevenues (`notifies`) ; personne de prevenu : refus
 // `famille_injoignable`, rien n'est ecrit comme fait.
 
 /// Ce qui manque et que la famille peut donner.

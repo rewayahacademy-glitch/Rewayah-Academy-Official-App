@@ -1,7 +1,7 @@
-// CAND-01 : ce que l'application lit de `etat_dossier().candidature`, de
+// Ce que l'application lit de `etat_dossier().candidature`, de
 // `questionnaire_salle_examen()` et de `conditions_remuneration_candidat()`.
-// Rien n'est calcule : l'ecran lit ce que le serveur rend, et jamais un montant
-// (decision du directeur du 22/10/2026).
+// Rien n'est calcule : l'ecran lit ce que le serveur rend, et jamais un
+// montant.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature.dart';
@@ -240,7 +240,7 @@ void main() {
       expect(q.versionBrouillon, 2);
       expect(q.champs.length, 17);
       expect(q.champ('languesExplication')!.type, TypeChamp.choixMultiple);
-      // Aucun plafond de langues d'explication (decision du directeur, 22/10).
+      // Aucun plafond de langues d'explication.
       expect(q.champ('languesExplication')!.max, isNull);
       expect(q.champ('langueMaternelle')!.requis, isFalse);
       expect(q.champ('publics')!.max, 4);

@@ -246,9 +246,8 @@ void main() {
     });
   });
 
-  // H5-H6 (17/12/2026) : STU-3 et FAM-6 pour le collaborateur. Le contexte
-  // est ecrit, le retour ne fait jamais quitter le bureau ni y entrer, une
-  // page commune ouverte depuis le bureau y reste.
+  // Le contexte est ecrit, le retour ne fait jamais quitter le bureau ni y
+  // entrer, une page commune ouverte depuis le bureau y reste.
   group('H5-H6 contextes du collaborateur', () {
     Future<GoRouter> monter(
       WidgetTester tester,
@@ -391,8 +390,6 @@ void main() {
     });
   });
 
-  // CAPTURE_DIR=docs/current/captures/E2E/H5-H6-CONTEXTES flutter test \
-  //   test/router/bureau_mission_test.dart --plain-name 'captures H5-H6'
   group('captures H5-H6', () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String, Size) v in <(String, Size)>[

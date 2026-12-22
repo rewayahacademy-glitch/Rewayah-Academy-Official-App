@@ -1,8 +1,6 @@
-// Captures du lot CONNEXION-ALIGN (fiche du garde-cap, 04/11/2026) : la page
-// de connexion a 360 et 1280 points, en clair et en sombre, en connexion et
-// en creation. Les memes captures avant et apres le lot.
+// Les memes captures avant et apres le lot.
 //
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

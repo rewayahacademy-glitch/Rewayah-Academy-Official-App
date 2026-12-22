@@ -1,10 +1,9 @@
-// Les lectures des deux panneaux (CPT-DIR-1) : la politique de la Reserve
-// (CPT-BR-12), la delegation (CPT-BR-13), l'etat actuel de la Reserve et les
-// deux historiques de versions (CPT-BR-17).
+// Les lectures des deux panneaux : la politique de la Reserve, la delegation,
+// l'etat actuel de la Reserve et les deux historiques de versions.
 //
-// Chaque lecteur declare le port dont il depend : sans cela, il vivrait dans
-// le conteneur racine et lirait le vrai port meme quand la demonstration
-// surcharge le port dans une portee imbriquee (meme precaution que
+// Chaque lecteur declare le port dont il depend : sans cela, il vivrait dans le
+// conteneur racine et lirait le vrai port meme quand la demonstration surcharge
+// le port dans une portee imbriquee (meme precaution que
 // `demo_finance_page.dart`). `retry` nul : pas de retentative silencieuse de
 // Riverpod 3 derriere le bouton « Reessayer ».
 
@@ -18,10 +17,9 @@ import '../../../core/comptable/modeles_comptable.dart';
 Duration? _sansRetentative(int tentative, Object erreur) => null;
 
 // La politique de la Reserve en vigueur : `politiqueReserveProvider`, defini
-// une seule fois dans `core/capacites/port_politique_reserve.dart`
-// (NETTOYAGE-1).
+// une seule fois dans `core/capacites/port_politique_reserve.dart`.
 
-/// L'etat actuel de la Reserve (§9.7), lu avec la politique.
+/// L'etat actuel de la Reserve, lu avec la politique.
 final FutureProvider<IndicateursReserve> indicateursReserveDirectionProvider =
     FutureProvider<IndicateursReserve>(
       (Ref ref) => ref.watch(portPolitiqueReserveProvider).indicateurs(),
@@ -53,7 +51,7 @@ final FutureProvider<List<EntreeJournal>> journalDelegationProvider =
       dependencies: <ProviderOrFamily>[portDelegationFinanceProvider],
     );
 
-/// DELEG-FIN-1 : les sorties retenues par le delai de securite (CPT-BR-13).
+/// Les sorties retenues par le delai de securite.
 final FutureProvider<List<SortieEnAttente>> sortiesEnAttenteProvider =
     FutureProvider<List<SortieEnAttente>>(
       (Ref ref) => ref.watch(portControleDelegationProvider).sortiesEnAttente(),

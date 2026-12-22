@@ -37,7 +37,7 @@ import '../dossier/echec_depot.dart';
 import '../fraicheur/avis_ephemere.dart';
 import '../i18n/strings.g.dart';
 
-/// La famille d'une action (decision FLUIDITE §1).
+/// La famille d'une action.
 enum NatureAction {
   /// Affichee d'avance, revient en arriere si le serveur refuse : un message,
   /// marquer comme lu, cocher, un reglage, un filtre, un onglet.
@@ -60,7 +60,7 @@ enum EtatAnticipe {
   echec,
 }
 
-/// Une action instantanee, affichee d'avance (FLUIDITE-1).
+/// Une action instantanee, affichee d'avance.
 ///
 /// L'ecran cree l'action, l'affiche aussitot dans l'etat [etat], puis appelle
 /// [tenter]. Il ecoute l'action (`ChangeNotifier`) pour se redessiner a chaque
@@ -151,27 +151,25 @@ class ActionAnticipee extends ChangeNotifier {
   }
 }
 
-// H11-SUITE (directeur, 18/12/2026 : « tout geste courant se voit tout de
-// suite ») : la bascule (un interrupteur de reglage) posee tout de suite, et
-// remise en arriere si le serveur ne confirme pas.
+// La bascule (un interrupteur de reglage) posee tout de suite, et remise en
+// arriere si le serveur ne confirme pas.
 //
-// DECISION-FLUIDITE-2026-11-07 §1 : un reglage est une action INSTANTANEE.
-// L'outil commun reste `ActionAnticipee` (plus haut dans ce fichier) : ce widget ne
-// fait que le brancher sur un interrupteur, une fois, pour que chaque ecran ne
-// recopie pas le meme etat « affiche d'avance / confirme / revenu ».
+// L'outil commun reste `ActionAnticipee` (plus haut dans ce fichier) : ce
+// widget ne fait que le brancher sur un interrupteur, une fois, pour que chaque
+// ecran ne recopie pas le meme etat « affiche d'avance / confirme / revenu ».
 //
 // Ce que fait la bascule :
 // - au toucher, l'interrupteur ET tout ce que l'ecran construit avec la valeur
-//   (la legende qui dit la consequence) changent tout de suite ;
+// (la legende qui dit la consequence) changent tout de suite ;
 // - l'ecriture part ensuite ; un second toucher pendant l'envoi est garde et
-//   part a la fin de l'envoi en vol (jamais deux envois en meme temps) ;
-// - echec : la valeur revient a la derniere valeur confirmee, et l'avis en
-//   haut de l'ecran dit la cause vraie ([phraseChangementNonConfirme]), meme
-//   si l'ecran a ete quitte entre-temps ;
+// part a la fin de l'envoi en vol (jamais deux envois en meme temps) ;
+// - echec : la valeur revient a la derniere valeur confirmee, et l'avis en haut
+// de l'ecran dit la cause vraie ([phraseChangementNonConfirme]), meme si
+// l'ecran a ete quitte entre-temps ;
 // - la relecture du serveur fait foi des qu'elle change.
 //
-// Ce qu'elle ne fait JAMAIS : porter un geste SENSIBLE (argent, compte,
-// droits, suppression). Ceux-la attendent le serveur, attente visible.
+// Ce qu'elle ne fait JAMAIS : porter un geste SENSIBLE (argent, compte, droits,
+// suppression). Ceux-la attendent le serveur, attente visible.
 
 /// La phrase vraie d'un changement que le serveur n'a pas confirme (K-59,
 /// D5 : « non confirme », jamais « non envoye ») : la cause lue dans
@@ -200,7 +198,7 @@ typedef ConstructeurBascule = Widget Function(
 );
 
 /// Un interrupteur de reglage pose tout de suite, remis en arriere si le
-/// serveur ne confirme pas (H11-SUITE, DECISION-FLUIDITE §1).
+/// serveur ne confirme pas.
 class BasculeAnticipee extends ConsumerStatefulWidget {
   /// Cree la bascule.
   const BasculeAnticipee({

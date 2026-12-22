@@ -1,14 +1,13 @@
-// CAHIER-C1 (06/11/2026, ETUDE-CAHIER-2026-11.md §5) : la position de reprise
-// d'une Classe, tenue par le serveur.
+// La position de reprise d'une Classe, tenue par le serveur.
 //
 // La salle enregistre la derniere page du Coran presentee, par Classe
-// (`enregistrer_page_presentee`, migration 20261110100000) ; la preparation
-// de seance la relit, sur tout appareil, pour le titulaire comme pour le
-// remplacant (« On reprend page 14 »). Le serveur decide qui ecrit et qui
-// lit ; rien n'est deduit ici.
+// (`enregistrer_page_presentee`, migration 20261110100000) ; la preparation de
+// seance la relit, sur tout appareil, pour le titulaire comme pour le
+// remplacant (« On reprend page 14 »). Le serveur decide qui ecrit et qui lit ;
+// rien n'est deduit ici.
 //
-// Sans branchement (tests, demonstration), le port ne lit rien et n'ecrit
-// rien : la preparation reste vide, jamais supposee.
+// Sans branchement (tests, demonstration), le port ne lit rien et n'ecrit rien
+// : la preparation reste vide, jamais supposee.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;

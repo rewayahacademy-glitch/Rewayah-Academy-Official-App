@@ -1,12 +1,10 @@
-// SALLE-CONFORT-ELEVE (pilote, 12/12/2026, sur delegation du directeur : « il
-// faut juste penser a l'utilisateur final, a son confort ») :
-// 1. la languette de la vignette de l'enseignant rangee reste visible au
-//    bord quand les commandes s'effacent (SALLE-ELEVE, point 7) ;
+// 1. la languette de la vignette de l'enseignant rangee reste visible au bord
+// quand les commandes s'effacent ;
 // 2. l'eleve change de camera depuis sa barre, a cote de sa camera, sur
-//    telephone et tablette (iOS, Android), camera ouverte seulement.
+// telephone et tablette (iOS, Android), camera ouverte seulement.
 //
-// Le basculement reel n'est prouve qu'avec un faux moteur, jamais sur un
-// vrai appareil.
+// Le basculement reel n'est prouve qu'avec un faux moteur, jamais sur un vrai
+// appareil.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -83,8 +81,8 @@ PresenceParticipant _ligne(String id, String prenom, String role) =>
       entreLe: DateTime.now(),
     );
 
-/// SALLE-ELEVE : la memoire « indication deja vue » ; `null` : le stockage du
-/// harnais (illisible, donc aucune indication).
+/// La memoire « indication deja vue » ; `null` : le stockage du harnais
+/// (illisible, donc aucune indication).
 StockagePreferences? _stockage;
 
 List<Override> _surcharges(FauxMoteurSalle moteur, FauxServiceVideo video) =>

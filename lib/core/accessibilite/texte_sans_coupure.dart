@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 /// Au-dela de ce grossissement du texte (130 %), une mise en page passe en
 /// colonne : icone au-dessus du libelle (maquette V8 M3), medaillon au-dessus
 /// du texte (`EtatSysteme`), trait d'union insecable de l'Accueil du Mode
-/// Accessibilite. Une seule borne pour tout le produit (MA-HORSLIGNE-CLASSE-1).
+/// Accessibilite. Une seule borne pour tout le produit.
 const double seuilTexteEmpile = 1.3;
 
 /// Un texte dont **aucun mot n'est coupe** au milieu, meme a 200 %.
@@ -41,9 +41,9 @@ class TexteSansCoupure extends StatelessWidget {
   });
 
   /// Vrai : un nom compose (« Al-Badr ») ne passe pas a la ligne apres son
-  /// trait d'union (titre d'ecran, SUPERPOS-1). Faux par defaut : ailleurs,
-  /// la coupure au trait d'union reste celle de la typographie francaise
-  /// (« es- / tu »), et le texte rendu reste exactement le texte donne.
+  /// trait d'union. Faux par defaut : ailleurs, la coupure au trait d'union
+  /// reste celle de la typographie francaise (« es- / tu »), et le texte rendu
+  /// reste exactement le texte donne.
   final bool nomsComposesEntiers;
 
   /// Vrai : passe a la ligne, le texte prend la largeur de sa plus longue
@@ -52,8 +52,8 @@ class TexteSansCoupure extends StatelessWidget {
   final bool largeurAuPlusLong;
 
   /// Les libelles voisins de MEME largeur (segments d'un `ControleSegmente`) :
-  /// l'echelle est bornee par le mot le plus long de tous, pour que les
-  /// voisins gardent la meme taille (COUPE-MOTS-1 point 6).
+  /// l'echelle est bornee par le mot le plus long de tous, pour que les voisins
+  /// gardent la meme taille.
   final List<String> voisins;
 
   /// Le texte.
@@ -65,10 +65,10 @@ class TexteSansCoupure extends StatelessWidget {
   /// Son alignement.
   final TextAlign? textAlign;
 
-  /// Le nombre de lignes vise (titre de la salle : deux a 200 %). L'echelle
-  /// se reduit encore, jamais sous [plancher], pour que le texte y tienne ;
-  /// s'il n'y tient toujours pas, il prend une ligne de plus plutot qu'une
-  /// ellipse (COUPE-MOTS-1). Nul : autant de lignes qu'il faut.
+  /// Le nombre de lignes vise (titre de la salle : deux a 200 %). L'echelle se
+  /// reduit encore, jamais sous [plancher], pour que le texte y tienne ; s'il
+  /// n'y tient toujours pas, il prend une ligne de plus plutot qu'une ellipse.
+  /// Nul : autant de lignes qu'il faut.
   final int? maxLignes;
 
   /// L'echelle sous laquelle la reduction pour [maxLignes] ne descend pas :
@@ -102,11 +102,11 @@ class TexteSansCoupure extends StatelessWidget {
       child: LayoutBuilder(
         builder: (BuildContext _, BoxConstraints c) {
           final TextScaler retenue = pour(c.maxWidth);
-          // SUPERPOS-1 : un nom compose (« Al-Badr ») passait a la ligne
-          // apres son trait d'union (« Classe Al- / Badr ») : il est lu
-          // comme un mot, il reste entier. Le texte n'est retouche (un
-          // gluon invisible apres le trait) que si la ligne s'y coupait
-          // vraiment ; le lecteur d'ecran lit le texte d'origine.
+          // Un nom compose (« Al-Badr ») passait a la ligne apres son trait
+          // d'union (« Classe Al- / Badr ») : il est lu comme un mot, il reste
+          // entier. Le texte n'est retouche (un gluon invisible apres le trait)
+          // que si la ligne s'y coupait vraiment ; le lecteur d'ecran lit le
+          // texte d'origine.
           final String rendu = nomsComposesEntiers
               ? sansCoupureAuTrait(texte, complet, sens, retenue, c.maxWidth)
               : texte;
@@ -127,20 +127,20 @@ class TexteSansCoupure extends StatelessWidget {
 }
 
 /// Le nombre de lignes qu'un texte d'aide (`InputDecoration.hintText`) peut
-/// prendre sans jamais etre tronque : une ligne par mot au plus, puisqu'un
-/// mot ne se coupe pas (COUPE-MOTS-FOND-1). A passer a `hintMaxLines` : le
-/// texte d'aide d'une recherche passe a la ligne entre ses mots au lieu de
-/// finir en ellipse (« Rechercher un tuteur ou un... » a 320 px texte x2).
+/// prendre sans jamais etre tronque : une ligne par mot au plus, puisqu'un mot
+/// ne se coupe pas. A passer a `hintMaxLines` : le texte d'aide d'une recherche
+/// passe a la ligne entre ses mots au lieu de finir en ellipse (« Rechercher un
+/// tuteur ou un... » a 320 px texte x2).
 int lignesTexteAide(String texte) => math.max(
   1,
   texte.split(_espacesSecables).where((String m) => m.isNotEmpty).length,
 );
 
-/// Le texte d'aide d'un champ, a passer a `InputDecoration.hint` (a la place
-/// de `hintText`) : il passe a la ligne entre ses mots, et un mot plus large
-/// que le champ (« Rechercher » a cote de la loupe, 320 px texte x2,
-/// Interface guidee) se reduit, borne, au lieu d'etre coupe
-/// (COUPE-MOTS-FOND-1). Le style est celui des textes d'aide du theme.
+/// Le texte d'aide d'un champ, a passer a `InputDecoration.hint` (a la place de
+/// `hintText`) : il passe a la ligne entre ses mots, et un mot plus large que
+/// le champ (« Rechercher » a cote de la loupe, 320 px texte x2, Interface
+/// guidee) se reduit, borne, au lieu d'etre coupe. Le style est celui des
+/// textes d'aide du theme.
 Widget texteAideSansCoupure(BuildContext context, String texte) =>
     TexteSansCoupure(
       texte,
@@ -190,9 +190,9 @@ String sansCoupureAuTrait(
 
 /// [texte] dont chaque nombre est lie au mot qui le suit par une espace
 /// insecable : « Dimanche 4 octobre » passe a la ligne apres « Dimanche »,
-/// jamais entre « 4 » et « octobre » (COM-RC tour 7, lot L). Valable en
-/// arabe (« الأحد 4 أكتوبر »), y compris quand la traduction isole le nombre
-/// (U+2068 4 U+2069, ligne arabe) : l'espace apres l'isolat est liee aussi.
+/// jamais entre « 4 » et « octobre ». Valable en arabe (« الأحد 4 أكتوبر »), y
+/// compris quand la traduction isole le nombre (U+2068 4 U+2069, ligne arabe) :
+/// l'espace apres l'isolat est liee aussi.
 String nombresLiesAuMotSuivant(String texte) => texte.replaceAllMapped(
   RegExp('(\\d\u2069?) (?=\\S)'),
   (Match m) => '${m[1]}\u00A0',
@@ -268,9 +268,8 @@ double _motLePlusLong(
 }
 
 /// Les espaces ou une ligne peut se couper : tout blanc SAUF les espaces
-/// insecables (U+00A0, U+2007, U+202F). Une duree « 3\u00A0h\u00A028 »
-/// (DUREE-INSECABLE-1) est un seul mot pour la mesure, comme pour le moteur
-/// de texte qui ne la coupe pas.
+/// insecables (U+00A0, U+2007, U+202F). Une duree « 3\u00A0h\u00A028 » est un
+/// seul mot pour la mesure, comme pour le moteur de texte qui ne la coupe pas.
 final RegExp _espacesSecables = RegExp(r'[^\S\u00A0\u2007\u202F]+');
 
 /// L'echelle sous laquelle aucun libelle ne descend pour garder un mot
@@ -382,16 +381,16 @@ TextScaler _echelleMesuree({
   return borne == facteur ? echelle : TextScaler.linear(borne);
 }
 
-/// L'echelle **commune** a des libelles voisins (onglets, segments, rail) :
-/// la plus grande, au plus celle de [context], ou le mot le plus long de
-/// chaque libelle tient dans sa largeur ([largeurs], une par libelle, ou
-/// une seule pour tous). Les voisins gardent ainsi la meme taille au lieu
-/// d'etre reduits chacun a sa mesure (COUPE-MOTS-1 point 6).
+/// L'echelle **commune** a des libelles voisins (onglets, segments, rail) : la
+/// plus grande, au plus celle de [context], ou le mot le plus long de chaque
+/// libelle tient dans sa largeur ([largeurs], une par libelle, ou une seule
+/// pour tous). Les voisins gardent ainsi la meme taille au lieu d'etre reduits
+/// chacun a sa mesure.
 ///
-/// [plancher] : l'echelle sous laquelle on ne descend pas. 1 par defaut,
-/// comme [TexteSansCoupure] ; une barre de navigation de largeur fixe peut
-/// passer plus bas (reduction bornee, comme un `FittedBox`) plutot que de
-/// couper un mot.
+/// [plancher] : l'echelle sous laquelle on ne descend pas. 1 par defaut, comme
+/// [TexteSansCoupure] ; une barre de navigation de largeur fixe peut passer
+/// plus bas (reduction bornee, comme un `FittedBox`) plutot que de couper un
+/// mot.
 TextScaler echelleCommuneSansCoupure(
   BuildContext context, {
   required List<String> textes,
@@ -419,12 +418,11 @@ TextScaler echelleCommuneSansCoupure(
   return borne >= facteur ? echelle : TextScaler.linear(borne);
 }
 
-/// Le cache des mesures de texte (FLUIDITE-TEXTE, 13/12/2026) : un tableau de
-/// la direction mesurait chaque cellule, mot par mot, a chaque image ; la
-/// mesure d'un meme texte au meme style, a la meme echelle et dans la meme
-/// largeur (arrondie au quart de point) est faite une fois. Borne a
-/// [capacite] entrees (la plus ancienne sort) ; vide quand l'echelle de texte
-/// de l'appareil ou une police change.
+/// Le cache des mesures de texte : un tableau de la direction mesurait chaque
+/// cellule, mot par mot, a chaque image ; la mesure d'un meme texte au meme
+/// style, a la meme echelle et dans la meme largeur (arrondie au quart de
+/// point) est faite une fois. Borne a [capacite] entrees (la plus ancienne
+/// sort) ; vide quand l'echelle de texte de l'appareil ou une police change.
 class MesuresTexte {
   MesuresTexte._();
 

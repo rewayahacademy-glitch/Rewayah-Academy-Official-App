@@ -1,4 +1,3 @@
-// REVENUS-VERITE point 5 : la carte « Autres revenus » du detail de paie.
 // La direction (capacite peutAttribuer rendue par le serveur) attribue et
 // annule ; la comptabilite lit ; un serveur d'avant le lot : pas de carte.
 
@@ -29,7 +28,7 @@ class _Port implements PortAutresRevenus {
     this.echecAnnulation = false,
   });
 
-  /// H11-TER : le serveur n'a pas encore repondu a « Annuler ».
+  /// Le serveur n'a pas encore repondu a « Annuler ».
   final Completer<void>? accord;
   final bool echecAnnulation;
 

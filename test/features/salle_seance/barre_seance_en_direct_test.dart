@@ -1,11 +1,10 @@
 import 'dart:async';
 
-// La barre « Seance toujours en direct » (directeur, 31/10/2026), devenue une
-// ile a deux formes (ILE-SALLE, 11/11/2026) : elle se montre hors de la salle
-// tant que l'appel est tenu, ramene a la salle d'un appui, se cache sur
-// /salle, se deplie d'elle-meme quand le lien est perdu, dit les cinq
-// dernieres minutes a qui conduit la seance, et n'offre le micro qu'a qui
-// peut parler (capacite du jeton, jamais le role).
+// La barre « Seance toujours en direct », devenue une ile a deux formes : elle
+// se montre hors de la salle tant que l'appel est tenu, ramene a la salle d'un
+// appui, se cache sur /salle, se deplie d'elle-meme quand le lien est perdu,
+// dit les cinq dernieres minutes a qui conduit la seance, et n'offre le micro
+// qu'a qui peut parler (capacite du jeton, jamais le role).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -157,9 +156,9 @@ void main() {
     expect(find.text(t.etat.enDirect), findsNothing);
   });
 
-  // UX-011 (31/10/2026) : le tuteur entre par `push` (« Rejoindre la salle
-  // avec … ») ; go_router garde alors l'adresse de l'ecran d'en dessous. La
-  // barre ne propose jamais de retourner dans la salle a qui y est.
+  // Le tuteur entre par `push` (« Rejoindre la salle avec … ») ; go_router
+  // garde alors l'adresse de l'ecran d'en dessous. La barre ne propose jamais
+  // de retourner dans la salle a qui y est.
   testWidgets('UX-011 : entre dans la salle par push, l ile se cache', (
     WidgetTester tester,
   ) async {
@@ -244,8 +243,6 @@ void main() {
       tester.getSize(find.byKey(BarreSeanceEnDirect.cleIle)).height,
       greaterThan(hauteurCompacte),
     );
-    // Directeur, 11/11/2026 : depliee, l'ile se pose SUR la page ; la page
-    // n'est ni poussee ni reduite.
     expect(tester.getRect(find.text('journee')), pageAvant);
 
     await tester.tap(find.text(t.salle.retourner));
@@ -256,10 +253,7 @@ void main() {
 
   testWidgets('le chevron se commande au clavier', (WidgetTester tester) async {
     await monter(tester, voix: false, bornes: _bornes, libelle: 'Al-Fatiha');
-    // Le chevron focalise s'active a la barre d'espace (WCAG 2.1.1). Limite
-    // connue, signalee au pilote : la touche Tab de la page ne sort pas de
-    // la portee de focus de sa route, et l'ile est posee au-dessus du
-    // Navigator (structure d'avant ce lot).
+    // Le chevron focalise s'active a la barre d'espace (WCAG 2.1.1).
     Focus.of(
       tester.element(
         find.descendant(

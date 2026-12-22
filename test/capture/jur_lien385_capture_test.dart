@@ -1,14 +1,11 @@
-// Captures de JUR-LIEN-385-1 (decisions du directeur du 05/10/2026).
-//
-// Q-3 = b : le lien « En savoir plus » de la salle est cache sous 388 de
-// large (la mention ouvre alors la lecture) ; present a 390 et 1440. Salle
-// guidee a 320 x 690 et 390 x 844, texte x1, x1,5 et x2, et 1440 x 900, clair
-// et sombre.
+// Q-3 = b : le lien « En savoir plus » de la salle est cache sous 388 de large
+// (la mention ouvre alors la lecture) ; present a 390 et 1440. Salle guidee a
+// 320 x 690 et 390 x 844, texte x1, x1,5 et x2, et 1440 x 900, clair et sombre.
 //
 // Q-2 = a : l'ecran de nouvelle signature du contrat enseignant (politique de
 // controle publiee, contrat 2026-09 deja signe), clair et sombre.
 //
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

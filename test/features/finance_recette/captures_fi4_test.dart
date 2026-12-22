@@ -1,7 +1,6 @@
-// FI-4 : captures du Foyer du tuteur avec ses soldes et paiements (guide
-// Finance V4 §5.1, maquette 03), depuis le VRAI routeur et la demonstration
-// tuteur branchee sur chacun des six jeux du foyer : 390, 768, 1200 (FI-5b)
-// et 1440, clair et sombre, et 390 a texte 200 %.
+// Captures du Foyer du tuteur avec ses soldes et paiements, depuis le VRAI
+// routeur et la demonstration tuteur branchee sur chacun des six jeux du foyer
+// : 390, 768, 1200 et 1440, clair et sombre, et 390 a texte 200 %.
 //
 // **Jamais execute sans `CAPTURE_DIR`** (`sautSansCapture`).
 

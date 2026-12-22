@@ -91,7 +91,7 @@ class TresoreriePage extends ConsumerWidget {
     final AsyncValue<SyntheseTresorerie> synthese = ref.watch(
       syntheseTresorerieProvider,
     );
-    // Aucune source serveur (CPT-BR-04) : la page le dit, sans un chiffre.
+    // Aucune source serveur : la page le dit, sans un chiffre.
     final bool sansSource =
         synthese.hasError && synthese.error is CapaciteIndisponible;
     return PageShell(
@@ -109,8 +109,6 @@ class TresoreriePage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          // Passation du 17/10, point 3 : les paiements recus des familles
-          // et les factures du mois, atteints aussi sur telephone.
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: LienFleche(
@@ -120,10 +118,9 @@ class TresoreriePage extends ConsumerWidget {
             ),
           ),
           Ecart.vLg,
-          // PORTS-COMPTABLE (pilote, 11/11/2026) : sans serveur de la
-          // Tresorerie, seuls les graphiques des series (branches,
-          // `seriesTresorerieProvider`) sont montres ; ni synthese, ni
-          // Reserve, ni coffres, ni mouvements, ni « en preparation ».
+          // Sans serveur de la Tresorerie, seuls les graphiques des series
+          // (branches, `seriesTresorerieProvider`) sont montres ; ni synthese,
+          // ni Reserve, ni coffres, ni mouvements, ni « en preparation ».
           if (!ref.watch(tresorerieOuverteProvider))
             const _SeriesSeules()
           else if (sansSource)
@@ -158,10 +155,9 @@ class _SeriesSeules extends StatelessWidget {
   );
 }
 
-/// §49, « erreur partielle » : une partie de la page a ete lue, une autre
-/// non. Les blocs lus restent affiches (jamais un ecran vide pour un seul
-/// bloc en echec) ; une bande le dit et propose de relire. Elle ne parle pas
-/// d'une capacite absente (la page le dit deja) ni d'une permission refusee.
+/// Les blocs lus restent affiches (jamais un ecran vide pour un seul bloc en
+/// echec) ; une bande le dit et propose de relire. Elle ne parle pas d'une
+/// capacite absente (la page le dit deja) ni d'une permission refusee.
 class _BandeauErreurPartielle extends ConsumerWidget {
   const _BandeauErreurPartielle();
 
@@ -254,7 +250,7 @@ class _CorpsTresorerie extends StatelessWidget {
             Ecart.vSection,
             const _BlocCoffres(),
             Ecart.vSection,
-            // COMPTA-GRAPH-1 : la repartition des coffres et l'evolution.
+            // La repartition des coffres et l'evolution.
             const BlocRepartitionCoffres(),
             Ecart.vXxl,
             const BlocEvolution6Mois(),
@@ -398,8 +394,8 @@ class _BlocSynthese extends StatelessWidget {
   Widget build(BuildContext context) => _Bloc<SyntheseTresorerie>(
     provider: syntheseTresorerieProvider,
     squelette: const Skeleton.texte(lignes: 3),
-    // Toute la largeur de la colonne (CPT-RC, revue CPT-R m4) : la carte
-    // ne s'arrete plus a la moitie gauche au bureau.
+    // Toute la largeur de la colonne : la carte ne s'arrete plus a la moitie
+    // gauche au bureau.
     construire: (SyntheseTresorerie s) =>
         SizedBox(width: double.infinity, child: ResumeTresorerie(s)),
   );
@@ -448,7 +444,6 @@ class _BlocCoffres extends StatelessWidget {
           registre: RegistreVide.subi,
         ),
         construire: (List<SoldeCoffre> soldes) {
-          // L'ordre de la spec §8.1, quel que soit l'ordre rendu.
           final List<SoldeCoffre> ordonnes = <SoldeCoffre>[...soldes]
             ..sort(
               (SoldeCoffre a, SoldeCoffre b) =>
@@ -592,11 +587,11 @@ class _BlocHistorique extends StatelessWidget {
   }
 }
 
-/// Les mouvements entre coffres (CPT-TRES-2) : « Alimenter la Reserve
-/// strategique », l'action cle de l'ecran (§32) ; « Preparer un mouvement » ;
-/// le retrait de la Reserve, toujours une demande de validation (§9.5) et
-/// remplace par sa raison quand la politique le refuse (R-FIN-10). Un geste
-/// impossible n'est jamais un bouton grise : une phrase dit pourquoi.
+/// Les mouvements entre coffres : « Alimenter la Reserve strategique »,
+/// l'action cle de l'ecran ; « Preparer un mouvement » ; le retrait de la
+/// Reserve, toujours une demande de validation et remplace par sa raison quand
+/// la politique le refuse. Un geste impossible n'est jamais un bouton grise :
+/// une phrase dit pourquoi.
 class _ZoneMouvements extends ConsumerStatefulWidget {
   const _ZoneMouvements({required this.ouvrirAlimentation});
 

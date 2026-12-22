@@ -150,8 +150,8 @@ void main() {
     expect(find.text(t.compte.roles.accountant), findsNothing);
   });
 
-  // MFA-DIRECTION : la rubrique Securite (double verification) pour la
-  // direction seulement (capacite de la session).
+  // La rubrique Securite (double verification) pour la direction seulement
+  // (capacite de la session).
   for (final (AppRole role, bool visible) cas in <(AppRole, bool)>[
     (AppRole.admin, true),
     (AppRole.guardian, false),

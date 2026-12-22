@@ -1,14 +1,12 @@
-// COUPE-MOTS-FOND-1 : la garde du rendu sur la coque de l'administration
-// en demonstration (rail et pied de la barre laterale a 1440, barre du
-// haut a 320 et 390), a chacune de ses adresses : Accueil, Operations,
-// Personnes (Dossiers, Comptes), Pedagogie (les cinq fonctions et leur
-// `SousNavigationDomaine`), Configuration, Securite et audit (Journal,
-// Acces des agents, Observations). Trois gabarits, francais et arabe,
-// standard et Interface guidee (`test/support/balayage_ecrans.dart`).
+// La garde du rendu sur la coque de l'administration en demonstration (rail et
+// pied de la barre laterale a 1440, barre du haut a 320 et 390), a chacune de
+// ses adresses : Accueil, Operations, Personnes (Dossiers, Comptes), Pedagogie
+// (les cinq fonctions et leur `SousNavigationDomaine`), Configuration, Securite
+// et audit (Journal, Acces des agents, Observations). Trois gabarits, francais
+// et arabe, standard et Interface guidee (`test/support/balayage_ecrans.dart`).
 //
 // Hors balayage, ecrans d'autres voies de travail (fiche) : Finance (FIN),
-// Communications et Studio (COM), Regroupements et Classes cote logique
-// (ECHELLE-CORR-ECRANS-1, mesures par leur propre lot).
+// Communications et Studio (COM), Regroupements et Classes cote logique.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

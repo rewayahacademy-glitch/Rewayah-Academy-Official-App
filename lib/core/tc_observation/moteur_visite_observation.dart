@@ -95,9 +95,9 @@ class EtatVisiteObservation {
   /// doit fermer un quota.
   final bool sortieConfirmee;
 
-  /// C1-FENETRE : l'heure d'ouverture que le serveur rend avec un refus
-  /// `hors_fenetre` d'une seance a venir ; l'ecran dit « La salle ouvre a
-  /// HH:MM » au lieu de « pas ouverte a cette heure ».
+  /// L'heure d'ouverture que le serveur rend avec un refus `hors_fenetre` d'une
+  /// seance a venir ; l'ecran dit « La salle ouvre a HH:MM » au lieu de « pas
+  /// ouverte a cette heure ».
   final DateTime? ouvertureUtc;
 
   /// Le meme etat, avec quelques champs changes.
@@ -183,9 +183,9 @@ class MoteurVisiteObservation {
   EtatVisiteObservation _etat = EtatVisiteObservation.horsVisite;
   String? _sessionId;
 
-  /// Le role de la visite en cours. O1 (02/11/2026) : seul le tuteur a un
-  /// budget serveur (`budget_observation` ne compte que ses visites) ; la
-  /// direction et le controle n'en ont pas, et le budget ne les borne pas.
+  /// Le role de la visite en cours. Seul le tuteur a un budget serveur
+  /// (`budget_observation` ne compte que ses visites) ; la direction et le
+  /// controle n'en ont pas, et le budget ne les borne pas.
   RoleObservateur? _role;
 
   /// L'etat courant.
@@ -271,8 +271,7 @@ class MoteurVisiteObservation {
   /// **Ne ferme pas l'intervalle cote serveur** : une page demontee n'est pas
   /// une sortie. Et **aucun code serveur ne le referme a l'expiration du
   /// jeton** (cartographie C07, fait 8) : un intervalle laisse ouvert compte
-  /// comme une visite et bloque la suivante jusqu'a `temps_epuise`
-  /// (dependances DB-OBS-03 et DB-OBS-06).
+  /// comme une visite et bloque la suivante jusqu'a `temps_epuise`.
   Future<void> dispose() async {
     await _arreterEcoutes();
     await _sortie.close();
@@ -283,8 +282,8 @@ class MoteurVisiteObservation {
       return;
     }
     if (_role != RoleObservateur.tuteur) {
-      // O1 : ce budget est celui des visites de tuteur ; il ne dit rien de la
-      // visite de la direction ou du controle (aucun quota cote serveur).
+      // Ce budget est celui des visites de tuteur ; il ne dit rien de la visite
+      // de la direction ou du controle (aucun quota cote serveur).
       return;
     }
     final DateTime recuA = _horloge();
@@ -309,10 +308,10 @@ class MoteurVisiteObservation {
     } else if (budget.epuise) {
       unawaited(_terminer(FinDeVisite.quotaAtteint));
     } else if (!budget.visiteEnCours) {
-      // O1 (02/11/2026) : le serveur a clos la visite de lui-meme (tache
-      // `observation-coupure`, a la duree de la politique) ; le budget ne voit
-      // plus de visite ouverte. Le temps restant qu'il annonce est celui d'une
-      // visite SUIVANTE : l'ecran ne doit pas le prendre pour la sienne.
+      // Le serveur a clos la visite de lui-meme (tache `observation-coupure`, a
+      // la duree de la politique) ; le budget ne voit plus de visite ouverte.
+      // Le temps restant qu'il annonce est celui d'une visite SUIVANTE :
+      // l'ecran ne doit pas le prendre pour la sienne.
       unawaited(_terminer(FinDeVisite.quotaAtteint));
     }
   }

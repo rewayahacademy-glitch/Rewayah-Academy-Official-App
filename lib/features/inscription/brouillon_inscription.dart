@@ -13,8 +13,8 @@ import 'brouillon_serveur.dart';
 /// Ce que l'etape d'usage peut repondre.
 ///
 /// L'eleve adulte n'est pas un role de plus : il est **son propre tuteur**, un
-/// foyer d'une personne (ADR-009). « Moi uniquement » et « Moi et ma famille »
-/// ecrivent donc le meme role en base ; l'enseignant passe par le lien discret.
+/// foyer d'une personne. « Moi uniquement » et « Moi et ma famille » ecrivent
+/// donc le meme role en base ; l'enseignant passe par le lien discret.
 enum UsageInscription {
   /// « Moi uniquement » : un eleve adulte, son propre tuteur.
   moi(AppRole.guardian),
@@ -25,8 +25,8 @@ enum UsageInscription {
   /// « J'ai un code d'invitation » : le tunnel enseignant, meme ecran.
   enseignant(AppRole.teacher),
 
-  /// « J'ai un code de comptable » (lot F2) : le tunnel comptable, sur
-  /// invitation de la direction (BF1-03).
+  /// « J'ai un code de comptable » : le tunnel comptable, sur invitation de la
+  /// direction.
   comptable(AppRole.accountant);
 
   const UsageInscription(this.role);
@@ -101,17 +101,15 @@ class BrouillonInscription {
   /// Le nom saisi.
   final String nom;
 
-  /// Le nom en lettres latines que la personne a confirme (candidat
-  /// enseignant dont le nom saisi n'est pas en alphabet latin, decision du
-  /// directeur du 23/10/2026) ; vide sinon.
+  /// Le nom en lettres latines que la personne a confirme ; vide sinon.
   final String nomLatin;
 
   /// Le genre retenu.
   final Genre? genre;
 
-  /// Reponse a « Suivez-vous aussi des cours ? » (« Moi et ma famille »,
-  /// PAQ-DIR-EA) ; `null` tant que la question n'est pas repondue. Elle ne
-  /// donne aucun droit : l'eleve autonome est une capacite servie (C-24).
+  /// Reponse a « Suivez-vous aussi des cours ? » ; `null` tant que la question
+  /// n'est pas repondue. Elle ne donne aucun droit : l'eleve autonome est une
+  /// capacite servie (C-24).
   final bool? parentSuitDesCours;
 
   /// Vrai pour « pour moi » et « mon enfant ».
@@ -122,8 +120,8 @@ class BrouillonInscription {
   /// rappelle alors que le rafraichissement de session, jamais la creation.
   final bool profilCree;
 
-  /// Le pays (code ISO) dont la personne a choisi l'indicatif telephonique
-  /// (candidat enseignant, CAND-04) ; `null` tant qu'elle n'a pas choisi.
+  /// Le pays (code ISO) dont la personne a choisi l'indicatif telephonique ;
+  /// `null` tant qu'elle n'a pas choisi.
   final String? paysTelephone;
 
   /// Le numero saisi, **sans l'indicatif**, tel que la personne l'a ecrit.
@@ -139,8 +137,8 @@ class BrouillonInscription {
 
   /// Vrai des que le serveur a repondu « acceptee » a l'inscription du
   /// candidat. **Cela ne dit pas que le compte existe** : au-dela du plafond
-  /// horaire, la reponse est la meme sans rien creer (CAND-F03). Seule la
-  /// relecture du profil le dit.
+  /// horaire, la reponse est la meme sans rien creer. Seule la relecture du
+  /// profil le dit.
   final bool inscriptionEnvoyee;
 
   /// Vrai quand l'identite est remplie.
@@ -186,7 +184,7 @@ class BrouillonInscription {
     if (usage == null) {
       return Routes.inscriptionUsage;
     }
-    // ONBOARDING-PRAXIS : l'identite du titulaire se dit sur son seul ecran.
+    // L'identite du titulaire se dit sur son seul ecran.
     if (titulaire) {
       return Routes.inscriptionRecapitulatif;
     }
@@ -296,7 +294,7 @@ class BrouillonInscriptionControleur extends Notifier<BrouillonInscription> {
       _poser(state.copier(usage: usage, sansCode: false));
 
   /// « Deposer ma candidature » : le candidat enseignant sans code
-  /// d'invitation (CAND-04).
+  /// d'invitation.
   void deposerSansCode() =>
       _poser(state.copier(usage: UsageInscription.enseignant, sansCode: true));
 
@@ -339,7 +337,7 @@ class BrouillonInscriptionControleur extends Notifier<BrouillonInscription> {
   /// Note que le profil existe cote serveur : le brouillon garde sur
   /// l'appareil s'efface.
   void noterProfilCree() {
-    // INSCRIPTION-MESURE : le profil existe (sans donnee personnelle).
+    // Le profil existe (sans donnee personnelle).
     ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.profilCree);
     state = state.copier(profilCree: true);
     oublierBrouillonInscription();

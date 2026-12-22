@@ -1,13 +1,13 @@
-// Les zones d'Aujourd'hui du Comptable (FIN-CPT-W01, spec §29 ; CPT-JOUR) :
-// paiements a effectuer, echeances, encaissements recents, prestataires,
-// activite recente, acces rapides. La synthese de tresorerie et la Reserve
-// sont importees de `lib/core/widgets/comptable/` (proprietes de CPT-TRES).
+// Les zones d'Aujourd'hui du Comptable : paiements a effectuer, echeances,
+// encaissements recents, prestataires, activite recente, acces rapides. La
+// synthese de tresorerie et la Reserve sont importees de
+// `lib/core/widgets/comptable/`.
 //
 // Regles tenues ici :
-// - **aucun bouton Payer** (DR-11) : une ligne ouvre l'ecran canonique,
-//   la ou le detail se lit avant de payer (spec §5.1, §13.3) ;
-// - **aucun graphique** (DR-09) : des lignes, des montants, des pastilles ;
-// - tout montant passe par `MontantSensible` (masque par defaut, spec §7) ;
+// - **aucun bouton Payer** : une ligne ouvre l'ecran canonique, la ou le detail
+// se lit avant de payer ;
+// - **aucun graphique** : des lignes, des montants, des pastilles ;
+// - tout montant passe par `MontantSensible` ;
 // - Flutter n'additionne aucun montant : chaque total vient de la source.
 
 import 'package:flutter/material.dart';
@@ -44,7 +44,6 @@ class LigneZone extends StatelessWidget {
     this.onPress,
   });
 
-  /// Ce dont il s'agit : « Facture #024 », « Famille Diallo ».
   final String titre;
 
   /// La precision : une date en mots, un beneficiaire.
@@ -210,10 +209,9 @@ class VideZone extends StatelessWidget {
   }
 }
 
-/// Zone 6 : les paiements a effectuer, par famille (enseignants,
-/// contractuels), avec leur nombre et le total **rendu par la source**.
-/// Chaque ligne ouvre la liste canonique deja filtree (W02 ou W06) : aucun
-/// bouton Payer ici (DR-11).
+/// Zone 6 : les paiements a effectuer, par famille (enseignants, contractuels),
+/// avec leur nombre et le total **rendu par la source**. Chaque ligne ouvre la
+/// liste canonique deja filtree (W02 ou W06) : aucun bouton Payer ici.
 class ZonePaiementsAEffectuer extends StatelessWidget {
   /// Cree la zone.
   const ZonePaiementsAEffectuer(this.elements, {super.key});
@@ -282,8 +280,8 @@ class ZoneEcheances extends StatelessWidget {
   }
 }
 
-/// Zone 5 : les encaissements recents, avec leur etat (§24.1) ; chacun
-/// ouvre son detail (W05).
+/// Zone 5 : les encaissements recents, avec leur etat ; chacun ouvre son detail
+/// (W05).
 class ZoneEncaissementsRecents extends StatelessWidget {
   /// Cree la zone.
   const ZoneEncaissementsRecents(this.encaissements, {super.key});
@@ -319,9 +317,9 @@ class ZoneEncaissementsRecents extends StatelessWidget {
   }
 }
 
-/// L'etat des prestataires reellement actives (§42, CPT-BR-10) : un nom
-/// rendu par la source, son solde s'il est connu, son etat en pastille.
-/// Jamais un logo ni une couleur de marque (DR-21).
+/// L'etat des prestataires reellement actives : un nom rendu par la source, son
+/// solde s'il est connu, son etat en pastille. Jamais un logo ni une couleur de
+/// marque.
 class ZonePrestataires extends StatelessWidget {
   /// Cree la zone.
   const ZonePrestataires(this.prestataires, {super.key});
@@ -357,7 +355,7 @@ class ZonePrestataires extends StatelessWidget {
   }
 }
 
-/// Zone 8 : l'activite recente (§48), lue seulement.
+/// Zone 8 : l'activite recente, lue seulement.
 class ZoneActivite extends StatelessWidget {
   /// Cree la zone.
   const ZoneActivite(this.activite, {super.key});
@@ -382,9 +380,9 @@ class ZoneActivite extends StatelessWidget {
   }
 }
 
-/// Zone 9 : les acces rapides, des liens vers les ecrans canoniques par
-/// leur route (spec §5.1). « Alimenter » mene a la Tresorerie, ou l'action
-/// vit (W04) ; Aujourd'hui ne l'execute pas.
+/// Zone 9 : les acces rapides, des liens vers les ecrans canoniques par leur
+/// route. « Alimenter » mene a la Tresorerie, ou l'action vit (W04) ;
+/// Aujourd'hui ne l'execute pas.
 class ZoneAccesRapides extends StatelessWidget {
   /// Cree la zone.
   const ZoneAccesRapides({super.key});
@@ -408,8 +406,6 @@ class ZoneAccesRapides extends StatelessWidget {
           a.accesEncaissements,
           Routes.comptableEncaissements,
         ),
-        // Passation du 17/10, point 3 : enregistrer un paiement recu d'une
-        // famille et emettre les factures du mois.
         lien(
           'paiements-familles',
           t.comptable.paiementsFamilles.entree,

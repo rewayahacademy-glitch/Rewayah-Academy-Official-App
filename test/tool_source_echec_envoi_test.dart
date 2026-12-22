@@ -1,6 +1,3 @@
-// INTEG-MINEURS-1 point 4 : la source declaree de `enseignant.cahier.echecEnvoi`
-// est l'etape qui a ecrit le texte (EN-7c), pas LIB-CAHIER-1 qui l'a seulement
-// garde.
 
 import 'dart:convert';
 import 'dart:io';

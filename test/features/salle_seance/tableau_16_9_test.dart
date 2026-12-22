@@ -1,8 +1,5 @@
-// K4 (directeur, 25/10/2026) : le tableau blanc de `/salle` a une forme fixe
-// pour toute la classe (16:9) ; chaque appareil l'ajuste a echelle uniforme,
-// centre, avec des bandes vides. Constat du directeur : sur le telephone de
-// l'eleve, les traits apparaissaient tres etires verticalement (le repere
-// suivait la taille de chaque ecran).
+// Le tableau blanc de `/salle` a une forme fixe pour toute la classe (16:9) ;
+// chaque appareil l'ajuste a echelle uniforme, centre, avec des bandes vides.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

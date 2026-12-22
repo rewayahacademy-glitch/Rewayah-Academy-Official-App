@@ -1,6 +1,5 @@
-// MFA-APPAREIL (directeur, 15/12/2026) : le port reel de l'appareil
-// memorise, contre un vrai client gotrue et un faux serveur (aucun reseau).
-// Donnees fictives.
+// Le port reel de l'appareil memorise, contre un vrai client gotrue et un faux
+// serveur (aucun reseau). Donnees fictives.
 
 import 'dart:convert';
 

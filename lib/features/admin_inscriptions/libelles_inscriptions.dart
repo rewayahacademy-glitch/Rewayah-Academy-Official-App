@@ -1,6 +1,5 @@
-// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS : les mots de la page Inscriptions
-// et des feuilles de placement. Le serveur rend des codes ; l'ecran les
-// traduit ici, une seule fois (`ge.codes.*`, `ge.moteurs.raisons.*`).
+// Le serveur rend des codes ; l'ecran les traduit ici, une seule fois
+// (`ge.codes.*`, `ge.moteurs.raisons.*`).
 
 import '../../core/admission/port_admissions_direction.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';

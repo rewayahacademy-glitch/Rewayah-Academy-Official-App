@@ -48,13 +48,13 @@ final FutureProviderFamily<LieuPriere?, String> lieuEnseignantProvider =
           ref.watch(servicePriereProvider).lieu(enseignantId: id),
     );
 
-/// « Lieux de priere » : une liste a LIRE (PRIERE-2, « zero saisie »).
+/// « Lieux de priere » : une liste a LIRE.
 ///
 /// Par enseignant : sa zone, ses cinq heures du jour, la methode appliquee et
 /// d'ou elle vient ; sans lieu, « en attente » (il le partage lui-meme d'un
 /// toucher). Aucun champ visible : la direction ne corrige qu'une exception,
-/// par « Corriger », qui ouvre une feuille courte. Ouverte depuis la section
-/// « La priere » des Regles. Les signalements « a verifier » (fuseau, pays,
+/// par « Corriger », qui ouvre une feuille courte. Ouverte depuis la section «
+/// La priere » des Regles. Les signalements « a verifier » (fuseau, pays,
 /// longitude) sont des avertissements : rien n'est corrige automatiquement.
 ///
 /// Cinq etats : chargement, contenu, vide (aucun enseignant actif), erreur,

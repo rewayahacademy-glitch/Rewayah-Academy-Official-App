@@ -1,10 +1,10 @@
 // Mode demonstration tuteur (P2-07) : entree « Essayer la demonstration ».
 //
-// Hors production, la racine de l'application reelle (`RacineReelle`) recoit
-// un lanceur : un geste sur l'entree remplace la portee des providers par
-// celle de la demonstration (donnees fictives, repere permanent). En
-// production, `main.dart` passe `RacineReelle` seule a `runApp` (lot
-// DEMO-PROD) : l'entree ne s'affiche pas et la bascule n'existe pas.
+// Hors production, la racine de l'application reelle (`RacineReelle`) recoit un
+// lanceur : un geste sur l'entree remplace la portee des providers par celle de
+// la demonstration (donnees fictives, repere permanent). En production,
+// `main.dart` passe `RacineReelle` seule a `runApp` : l'entree ne s'affiche pas
+// et la bascule n'existe pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

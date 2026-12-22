@@ -123,8 +123,8 @@ void main() {
     await tester.pumpWidget(hote(_shell(onAller: (_) {}, indexActif: 2)));
     await tester.pump();
 
-    // NAV-REFONTE (09/11/2026) : seul l'onglet ouvert ecrit son nom ; tous
-    // restent lus par le lecteur d'ecran. Plus de soulignement.
+    // Seul l'onglet ouvert ecrit son nom ; tous restent lus par le lecteur
+    // d'ecran. Plus de soulignement.
     final Finder barre = find.byKey(NavShell.barreBasseKey);
     for (final Destination d in _destinations) {
       expect(
@@ -171,10 +171,10 @@ void main() {
     final double hauteurBarre = tester
         .getSize(find.byKey(NavShell.barreBasseKey))
         .height;
-    // Le contenu garde l'encart haut (barre d'etat). BANDE-BARRE
-    // (11/11/2026) : la barre flotte sur le contenu ; l'encart bas du contenu
-    // est exactement la hauteur de la barre, qui contient deja l'encart bas
-    // de l'appareil : aucun encart applique deux fois (C11 5.6).
+    // Le contenu garde l'encart haut (barre d'etat). La barre flotte sur le
+    // contenu ; l'encart bas du contenu est exactement la hauteur de la barre,
+    // qui contient deja l'encart bas de l'appareil : aucun encart applique deux
+    // fois (C11 5.6).
     expect(encartContenu.top, 47);
     expect(encartContenu.bottom, hauteurBarre);
     // Hauteur de la pilule + marges + encart bas, sans l'encart haut.
@@ -247,9 +247,9 @@ void main() {
         await tester.pump();
 
         expect(find.byKey(NavShell.railKey), findsOneWidget);
-        // 80 de base ; plus large seulement si un mot n'y tient pas meme a
-        // 0,85 (police de test, un em par lettre) : le rail s'elargit au lieu
-        // de couper le mot (relecture COUPE-MOTS-1).
+        // 80 de base ; plus large seulement si un mot n'y tient pas meme a 0,85
+        // (police de test, un em par lettre) : le rail s'elargit au lieu de
+        // couper le mot.
         expect(
           tester.getSize(find.byKey(NavShell.railKey)).width,
           greaterThanOrEqualTo(AppGabarit.largeurRail),
@@ -318,7 +318,7 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(NavShell.barreLateraleKey), findsOneWidget);
-    // LOGO-APP : le logo horizontal a remplace le mot-symbole « Rewayah ».
+    // Le logo horizontal a remplace le mot-symbole « Rewayah ».
     expect(logoRendu(VarianteLogo.horizontal), findsOneWidget);
     expect(find.text('Rewayah'), findsNothing);
     expect(find.text('Compte'), findsOneWidget);

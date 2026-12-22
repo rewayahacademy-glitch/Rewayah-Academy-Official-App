@@ -1,7 +1,6 @@
-// NAV-REFONTE, etape 2a (decisions du directeur du 09/11/2026) : le halo du
-// cercle Compte (urgent, a lire), sa source unique (la liste de la cloche),
-// la feuille « En ce moment », le mouvement reduit et la tuile du Mode
-// Accessibilite.
+// Etape 2a : le halo du cercle Compte (urgent, a lire), sa source unique (la
+// liste de la cloche), la feuille « En ce moment », le mouvement reduit et la
+// tuile du Mode Accessibilite.
 
 import 'dart:async';
 
@@ -211,9 +210,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // C7-BUGS 3 (directeur, 01/12/2026 : « la bordure du cercle de profil se
-    // met sur l'icone ») : deux points de couleur au moins entre le cerclage
-    // et l'icone, et la pastille posee sur le bord du cercle, pas dedans.
+    // C7-BUGS 3 : deux points de couleur au moins entre le cerclage et l'icone,
+    // et la pastille posee sur le bord du cercle, pas dedans.
     testWidgets('C7-BUGS 3 : le cerclage ne touche jamais l icone, la pastille '
         'deborde du cercle', (WidgetTester tester) async {
       _vue(tester, const Size(390, 844));
@@ -231,9 +229,9 @@ void main() {
       expect(disque.center.dy, closeTo(icone.center.dy, 0.5));
       final Rect cercle = tester.getRect(find.byType(HaloCompte).first);
       expect(boite.bottom, greaterThan(cercle.bottom));
-      // COHERENCE-VISUELLE (directeur, 11/12/2026) : la pastille est au
-      // premier plan, hors du liseré de la photo (une decoration de premier
-      // plan qui la coupait en deux) et hors de tout decoupage.
+      // La pastille est au premier plan, hors du liseré de la photo (une
+      // decoration de premier plan qui la coupait en deux) et hors de tout
+      // decoupage.
       expect(
         find.ancestor(
           of: pastille,
@@ -360,8 +358,6 @@ void main() {
       expect(allers, <String>[Routes.tuteurNotifications, Routes.tuteurCompte]);
     });
 
-    // Arbitrage du pilote du 03/12 (C7-BUGS 3) : une alerte urgente reste
-    // allumee ; le cercle a deux destinations reelles, l'alerte et le Compte.
     // La feuille montre deux lignes, l'alerte d'abord, et chacune y mene.
     for (final bool versCompte in <bool>[false, true]) {
       testWidgets(
@@ -398,10 +394,9 @@ void main() {
       );
     }
 
-    // Arbitrage du pilote du 03/12 (C7-BUGS 3, suite) : la salle ouverte
-    // reste allumee toute la seance, comme l'alerte. La feuille montre deux
-    // lignes, « Rejoindre la salle » d'abord, et chacune y mene : le geste
-    // de l'ecran pour la salle, le Compte pour « Mon compte ».
+    // La feuille montre deux lignes, « Rejoindre la salle » d'abord, et chacune
+    // y mene : le geste de l'ecran pour la salle, le Compte pour « Mon compte
+    // ».
     for (final bool versCompte in <bool>[false, true]) {
       testWidgets(
         '412, salle ouverte : la feuille a deux lignes, la salle '

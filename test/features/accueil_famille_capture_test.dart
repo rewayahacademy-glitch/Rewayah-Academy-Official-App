@@ -1,6 +1,6 @@
-// Captures de recette de l'Accueil du tuteur (lot C, sous-paquet 1), sur le
-// VRAI routeur : 390x844 et 1440x900, clair et sombre, tablette 1024x768,
-// etats derives, et planches maquette | rendu.
+// Captures de recette de l'Accueil du tuteur, sur le VRAI routeur : 390x844 et
+// 1440x900, clair et sombre, tablette 1024x768, etats derives, et planches
+// maquette | rendu.
 //
 // Saute sans CAPTURE_DIR (la CI ne l'execute jamais). Planches :
 // CAPTURE_MAQUETTE_ACCUEIL_MOBILE (V1, 390 logiques) et
@@ -240,8 +240,8 @@ void main() {
       });
     }
 
-    // ECARTS-MAQUETTES, famille, Accueil : page entiere a 390 et 1440, clair
-    // et sombre (CAPTURE_DIR/ecarts_*).
+    // Famille, Accueil : page entiere a 390 et 1440, clair et sombre
+    // (CAPTURE_DIR/ecarts_*).
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       for (final (String l, Size taille) in <(String, Size)>[
         ('390', const Size(390, 2300)),

@@ -1,12 +1,10 @@
-// Le Mode Accessibilite en demonstration : /demo/accessibilite (hors
-// production, MA-1b).
+// Le Mode Accessibilite en demonstration : /demo/accessibilite.
 //
-// Sans parametre : les liens eleve x moment de la seance. Avec `eleve`
-// (mariam, idriss) et `moment` (avant, pendant, apres) : la presentation est
-// surchargee en Mode Accessibilite (`surchargePresentationProvider`) autour
-// du VRAI Espace Classe eleve de la demonstration de Classe (CL-4). Les
-// ecrans propres au mode arrivent de MA-2 a MA-8. Aucun port reseau n'est
-// modifie : aucun appel serveur (K-28).
+// Sans parametre : les liens eleve x moment de la seance. Avec `eleve` (mariam,
+// idriss) et `moment` (avant, pendant, apres) : la presentation est surchargee
+// en Mode Accessibilite (`surchargePresentationProvider`) autour du VRAI Espace
+// Classe eleve de la demonstration de Classe. Aucun port reseau n'est modifie :
+// aucun appel serveur (K-28).
 
 import 'dart:async';
 
@@ -119,8 +117,8 @@ List<Override> surchargesAccessibiliteDemo({
   InterfaceMode presentation = DonneesAccessibiliteDemo.presentation,
 }) => <Override>[
   surchargePresentationProvider.overrideWithValue(presentation),
-  // MA-8 : la page commune des reglages lit la session ; en demonstration,
-  // une session eleve fictive, resolue tout de suite, sans serveur.
+  // La page commune des reglages lit la session ; en demonstration, une session
+  // eleve fictive, resolue tout de suite, sans serveur.
   sessionProvider.overrideWith(_SessionEleveDemo.new),
 ];
 
@@ -145,8 +143,8 @@ class DemoAccessibilitePage extends StatelessWidget {
     super.key,
   });
 
-  /// DASH-MA-PROD : la situation de l'Accueil (`?accueil=`) ; donnee, la
-  /// demonstration s'ouvre sur l'Accueil.
+  /// La situation de l'Accueil (`?accueil=`) ; donnee, la demonstration s'ouvre
+  /// sur l'Accueil.
   final SituationAccueilDemo? accueil;
 
   /// L'eleve choisi, ou nul pour la liste.
@@ -210,13 +208,10 @@ class DemoAccessibilitePage extends StatelessWidget {
 
 /// L'ecran d'une situation, en Mode Accessibilite.
 ///
-/// MA-2 : hors de la salle, l'ecran est pose dans la VRAIE coquille
-/// (`NavShell`, destinations de `destinationsPour` pour l'eleve), sur Ma
-/// classe. Les autres destinations restent dans la demonstration (aucune
-/// route reelle, aucun serveur). MA-3 : l'Accueil du mode
-/// (`AccueilAccessibilite`) ; MA-7 : le Coran (`CoranAccessibilite`) ;
-/// MA-8 : Mon espace (`MonEspaceAccessibilite`). Pendant la seance, aucune
-/// navigation d'app (MA17, MA20).
+/// Hors de la salle, l'ecran est pose dans la VRAIE coquille (`NavShell`,
+/// destinations de `destinationsPour` pour l'eleve), sur Ma classe. Les autres
+/// destinations restent dans la demonstration (aucune route reelle, aucun
+/// serveur). Pendant la seance, aucune navigation d'app (MA17, MA20).
 class EcranAccessibiliteDemo extends StatefulWidget {
   /// Cree l'ecran.
   const EcranAccessibiliteDemo({
@@ -230,18 +225,18 @@ class EcranAccessibiliteDemo extends StatefulWidget {
     super.key,
   });
 
-  /// DASH-MA-PROD : la situation de l'Accueil, lue par le double de
-  /// demonstration du port (D11 : chaque etat atteignable).
+  /// La situation de l'Accueil, lue par le double de demonstration du port (D11
+  /// : chaque etat atteignable).
   final SituationAccueilDemo situationAccueil;
 
-  /// MA-8 : le port de la demande de presentation standard du mineur ; en
-  /// demonstration, le port neutre (aucun serveur). Les tests y posent un
-  /// envoi non confirme.
+  /// Le port de la demande de presentation standard du mineur ; en
+  /// demonstration, le port neutre (aucun serveur). Les tests y posent un envoi
+  /// non confirme.
   final PortDemandePresentation portDemande;
 
-  /// MA-7 : le corpus et la navigation du Coran ; nul en demonstration
-  /// (aucun serveur, lecteur dans son etat « indisponible »). Les tests et
-  /// les captures y posent le corpus de reference des tests.
+  /// Le corpus et la navigation du Coran ; nul en demonstration (aucun serveur,
+  /// lecteur dans son etat « indisponible »). Les tests et les captures y
+  /// posent le corpus de reference des tests.
   final List<Override>? surchargesCoran;
 
   /// L'eleve.
@@ -250,16 +245,16 @@ class EcranAccessibiliteDemo extends StatefulWidget {
   /// Le moment de la seance.
   final MomentDemoAccessibilite moment;
 
-  /// La destination ouverte a l'arrivee (captures de MA-3 : l'Accueil).
+  /// La destination ouverte a l'arrivee.
   final int destinationInitiale;
 
-  /// L'etape ouverte a l'arrivee (captures de MA-5 : preparation, salle).
+  /// L'etape ouverte a l'arrivee.
   final EtapeDemoAccessibilite etapeInitiale;
 
   /// L'index de Ma classe dans les destinations de l'eleve.
   static const int indexMaClasse = 1;
 
-  /// L'index de l'Accueil (MA-3).
+  /// L'index de l'Accueil.
   static const int indexAccueil = 0;
 
   /// L'index du Coran.
@@ -275,16 +270,16 @@ class EcranAccessibiliteDemo extends StatefulWidget {
 class _EcranAccessibiliteDemoEtat extends State<EcranAccessibiliteDemo> {
   late int _index = widget.destinationInitiale;
 
-  /// MA-8 : la presentation de la demonstration. L'adulte la bascule depuis
-  /// Mon espace (MA24) ; rien n'est envoye (BR-1).
+  /// La presentation de la demonstration. L'adulte la bascule depuis Mon espace
+  /// (MA24) ; rien n'est envoye.
   InterfaceMode _presentation = DonneesAccessibiliteDemo.presentation;
 
-  /// Vrai quand le Suivi est ouvert depuis Ma classe (MA-4).
+  /// Vrai quand le Suivi est ouvert depuis Ma classe.
   bool _suivi = false;
 
-  /// MA14 : la page d'aide honnete. Aucun canal n'est publie : elle le dit,
-  /// avec les textes existants de l'aide du compte, sans bouton qui ne
-  /// menerait nulle part. Le retour ramene a Mon espace.
+  /// Aucun canal n'est publie : elle le dit, avec les textes existants de
+  /// l'aide du compte, sans bouton qui ne menerait nulle part. Le retour ramene
+  /// a Mon espace.
   Future<void> _ouvrirAide(BuildContext context) =>
       Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
@@ -307,18 +302,18 @@ class _EcranAccessibiliteDemoEtat extends State<EcranAccessibiliteDemo> {
     _apres = false;
   });
 
-  /// MA-6 : au moment « apres », l'ecran « apres la seance » s'ouvre
-  /// d'abord (a la place de Ma classe) ; toute navigation le referme.
+  /// Au moment « apres », l'ecran « apres la seance » s'ouvre d'abord (a la
+  /// place de Ma classe) ; toute navigation le referme.
   late bool _apres =
       widget.moment == MomentDemoAccessibilite.apres &&
       widget.destinationInitiale == EcranAccessibiliteDemo.indexMaClasse;
 
-  /// MA-5 : « Rejoindre » ouvre la preparation guidee, « Entrer dans la
-  /// classe » la salle ; la sortie de la salle ramene a la Classe.
+  /// « Rejoindre » ouvre la preparation guidee, « Entrer dans la classe » la
+  /// salle ; la sortie de la salle ramene a la Classe.
   late EtapeDemoAccessibilite _etape = widget.etapeInitiale;
 
-  /// MA-7 : le Coran vit dans un conteneur ISOLE (corpus et navigation de
-  /// la demonstration ou des tests) : aucun fournisseur du moteur ne remonte
+  /// Le Coran vit dans un conteneur ISOLE (corpus et navigation de la
+  /// demonstration ou des tests) : aucun fournisseur du moteur ne remonte
   /// jusqu'au service serveur de la racine.
   late final ProviderContainer _coran = ProviderContainer(
     overrides: widget.surchargesCoran ?? surchargesCoranDemoAccessibilite(),
@@ -333,9 +328,9 @@ class _EcranAccessibiliteDemoEtat extends State<EcranAccessibiliteDemo> {
   void _etapeSuivante(EtapeDemoAccessibilite etape) =>
       setState(() => _etape = etape);
 
-  /// La preparation guidee (CL-4.6) du Mode Accessibilite : la VRAIE
-  /// `PreparationEleve`, tout pret, sans micro ni serveur. Elle defile :
-  /// a 200 %, le bouton de l'etape reste atteignable (aucun pied collant).
+  /// La preparation guidee du Mode Accessibilite : la VRAIE `PreparationEleve`,
+  /// tout pret, sans micro ni serveur. Elle defile : a 200 %, le bouton de
+  /// l'etape reste atteignable (aucun pied collant).
   Widget _preparation() => RepereDemonstration(
     child: PageShell(
       defilante: false,
@@ -424,13 +419,13 @@ class _EcranAccessibiliteDemoEtat extends State<EcranAccessibiliteDemo> {
       tutoiement: DonneesAccessibiliteDemo.mineur(widget.eleve),
       onRejoindre: entrer,
     );
-    // MA-NAV-1 : la barre montre les destinations du Mode Accessibilite ;
-    // les index de la demonstration restent ceux de la liste complete.
+    // La barre montre les destinations du Mode Accessibilite ; les index de la
+    // demonstration restent ceux de la liste complete.
     final List<Destination> destinations = destinationsPour(
       role: AppRole.student,
       mode: InterfaceMode.standard,
     );
-    // MA-8 : la presentation suit la bascule de demonstration.
+    // La presentation suit la bascule de demonstration.
     final List<Destination> visibles = destinationsPour(
       role: AppRole.student,
       mode: _presentation,
@@ -480,9 +475,8 @@ class _EcranAccessibiliteDemoEtat extends State<EcranAccessibiliteDemo> {
                 : _index == EcranAccessibiliteDemo.indexMaClasse
                 ? maClasse
                 : _index == EcranAccessibiliteDemo.indexAccueil
-                // DASH-MA-PROD : le meme Accueil que la route de l'eleve,
-                // qui lit le double de demonstration du port. L'acces de
-                // l'eleve (FI-9a, revue FI-VAGUE-R R4-01), la meme regle que
+                // Le meme Accueil que la route de l'eleve, qui lit le double de
+                // demonstration du port. L'acces de l'eleve, la meme regle que
                 // l'Accueil et l'Espace groupe.
                 ? Consumer(
                     builder: (BuildContext _, WidgetRef ref, Widget? _) {
@@ -500,8 +494,8 @@ class _EcranAccessibiliteDemoEtat extends State<EcranAccessibiliteDemo> {
                             _aller(EcranAccessibiliteDemo.indexMaClasse),
                         onCoran: () =>
                             _aller(EcranAccessibiliteDemo.indexCoran),
-                        // L'aide vit dans Mon espace en demonstration (MA14,
-                        // MA-8) ; hors demonstration, `/eleve/aide`.
+                        // L'aide vit dans Mon espace en demonstration ; hors
+                        // demonstration, `/eleve/aide`.
                         onAide: () =>
                             _aller(EcranAccessibiliteDemo.indexMonEspace),
                       );
@@ -525,8 +519,8 @@ class _EcranAccessibiliteDemoEtat extends State<EcranAccessibiliteDemo> {
                             widget.eleve,
                           ),
                           lectureGrande: grande,
-                          // Sans surcharge, aucun texte du Coran n'est
-                          // charge : l'ecran le dit (revue MA-7, K-59).
+                          // Sans surcharge, aucun texte du Coran n'est charge :
+                          // l'ecran le dit.
                           demonstration: widget.surchargesCoran == null,
                           onAide: () =>
                               _aller(EcranAccessibiliteDemo.indexMonEspace),

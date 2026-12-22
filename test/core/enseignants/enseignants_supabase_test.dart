@@ -1,4 +1,4 @@
-// LP-2 : l'adaptateur de `lister_enseignants` envoie exactement les cles que le
+// L'adaptateur de `lister_enseignants` envoie exactement les cles que le
 // serveur connait, lit la page telle qu'il la rend, et traduit ses refus.
 
 import 'package:flutter_test/flutter_test.dart';

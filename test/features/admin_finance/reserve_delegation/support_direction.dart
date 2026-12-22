@@ -1,4 +1,4 @@
-// Le support des tests des panneaux Direction (CPT-DIR-1).
+// Le support des tests des panneaux Direction.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

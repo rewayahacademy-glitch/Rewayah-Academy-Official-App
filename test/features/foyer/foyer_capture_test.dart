@@ -1,12 +1,12 @@
-// Captures de recette du Foyer (lot B, sous-paquet 1), sur le VRAI routeur :
-// 390x844 et 1440x900, clair et sombre, les etats, l'ecran « Creer mon
-// profil eleve », et les planches maquette | rendu.
+// Captures de recette du Foyer, sur le VRAI routeur : 390x844 et 1440x900,
+// clair et sombre, les etats, l'ecran « Creer mon profil eleve », et les
+// planches maquette | rendu.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Planches :
-// CAPTURE_MAQUETTE_FOYER (ancienne capture « Foyer Member », contenu),
-// CAPTURE_MAQUETTE_COMPTE_MOBILE et CAPTURE_MAQUETTE_COMPTE_BUREAU (high-fi
-// « Mon compte », reference de rendu des lignes groupees, manifeste section
-// 2). Donnees : fixtures de test uniquement.
+// Saute sans CAPTURE_DIR. Planches : CAPTURE_MAQUETTE_FOYER (ancienne capture «
+// Foyer Member », contenu), CAPTURE_MAQUETTE_COMPTE_MOBILE et
+// CAPTURE_MAQUETTE_COMPTE_BUREAU (high-fi « Mon compte », reference de rendu
+// des lignes groupees, manifeste section 2). Donnees : fixtures de test
+// uniquement.
 
 import 'dart:async';
 import 'dart:io';

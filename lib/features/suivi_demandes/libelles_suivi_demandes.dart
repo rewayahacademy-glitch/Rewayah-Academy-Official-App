@@ -1,9 +1,9 @@
-/// OFFRES-FAM-1 : les mots du suivi des demandes de creneau.
+/// Les mots du suivi des demandes de creneau.
 ///
 /// Fonctions pures, partagees par l'ecran de suivi, la carte de l'accueil et
 /// les notifications de demonstration : les trois disent la meme chose de la
-/// meme demande. Aucune ne lit un nombre de demandeurs ni une identite
-/// d'autrui : le contrat n'en porte pas (`port_suivi_demandes.dart`).
+/// meme demande. Aucune ne lit un nombre de demandeurs ni une identite d'autrui
+/// : le contrat n'en porte pas (`port_suivi_demandes.dart`).
 library;
 
 import '../../core/i18n/elision.dart';
@@ -170,8 +170,8 @@ String motifDemande(MotifCloture motif, String prenom) => switch (motif) {
   MotifCloture.inconnu => t.suiviDemandes.close.motif.inconnu,
 };
 
-/// La phrase de situation (decision du 09/10, §4), `null` pour une demande
-/// close (son motif la remplace).
+/// La phrase de situation, `null` pour une demande close (son motif la
+/// remplace).
 String? situationDemande(EtapeDemande etape) => switch (etape) {
   EtapeDemande.envoyee => t.suiviDemandes.situation.envoyee,
   EtapeDemande.listeAttente => t.suiviDemandes.situation.listeAttente,

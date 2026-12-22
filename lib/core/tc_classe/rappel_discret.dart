@@ -37,9 +37,9 @@ Future<void> transportRappelAbsent({
   required String academyId,
 }) => Future<void>.error(const EchecRappel(MotifEchecRappel.transport));
 
-/// Salle en groupe (consigne du pilote du 30/10/2026) : le transport de la
-/// salle ouverte, inscrit par `/salle` tant que sa synchronisation vit (envoi
-/// cible sur le canal de donnees de l'enseignant), retire a la sortie.
+/// Salle en groupe : le transport de la salle ouverte, inscrit par `/salle`
+/// tant que sa synchronisation vit (envoi cible sur le canal de donnees de
+/// l'enseignant), retire a la sortie.
 ///
 /// Un registre et non une surcharge de provider : le cooldown vit dans
 /// [portRappelDiscretProvider], au niveau du compte, et doit survivre a la

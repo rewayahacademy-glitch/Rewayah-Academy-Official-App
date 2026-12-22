@@ -81,12 +81,11 @@ void main() {
     for (final bool sombre in <bool>[false, true]) {
       final String svg = praxisSvg(sombre: sombre);
       for (final Size taille in _tailles) {
-        // La direction de la porte vue de Praxis varie d'un cadre a l'autre
-        // de moins d'un centieme de radian (le centre du contre-jour bouge de
-        // moins de 0,005 rayon, un cinquieme de point a l'ecran) : meme
-        // dessin, memes couleurs, a cet ecart pres. ECRAN-CHARGEMENT-1216 :
-        // sans porte (Theatre.sansPorte), la lumiere vient d'en haut, la meme
-        // a toutes les tailles.
+        // La direction de la porte vue de Praxis varie d'un cadre a l'autre de
+        // moins d'un centieme de radian (le centre du contre-jour bouge de
+        // moins de 0,005 rayon, un cinquieme de point a l'ecran) : meme dessin,
+        // memes couleurs, a cet ecart pres. Sans porte (Theatre.sansPorte), la
+        // lumiere vient d'en haut, la meme a toutes les tailles.
         final String ecart = _ecartSvg(
           praxisSvg(sombre: sombre, taille: taille),
           svg,
@@ -99,7 +98,7 @@ void main() {
 
   test('le Praxis et le ciel de web/index.html sont ceux de la scene', () {
     // Deux Praxis : celui du theme clair et celui du theme sombre, dont le
-    // contre-jour change avec la lumiere (revue du 04/12/2026).
+    // contre-jour change avec la lumiere.
     final String clair = praxisSvg(), sombreSvg = praxisSvg(sombre: true);
     final String svg = '$clair\n$sombreSvg';
     final String ciel = cielCss();
@@ -146,8 +145,7 @@ void main() {
       ciel.trim(),
       reason: 'relancer avec --dart-define=REECRIRE_PRAXIS_SVG=true',
     );
-    // Leger : quelques kilo-octets chacun, pas une image (16 Kio depuis que
-    // les degrades viennent tels quels de DegradePraxis, 04/12/2026).
+    // Leger : quelques kilo-octets chacun, pas une image.
     expect(clair.length, lessThan(16 * 1024));
     expect(sombreSvg.length, lessThan(16 * 1024));
   });
@@ -370,13 +368,12 @@ class _ToileSvg implements Canvas {
 
   static String _n4(double v) => _Affine._n4(v);
 
-  /// Ecrit le degrade [d] tel que `peindrePraxis` l'a decrit
-  /// ([DegradePraxis], la source du shader) : memes centres, rayons, axes,
-  /// couleurs et arrets, dans le repere local de l'element (coordonnees
-  /// `userSpaceOnUse`, comme le shader de Flutter). Le dessus du plateau va
-  /// du coin le plus loin au plus proche, en diagonale (revue finale du
-  /// 04/12/2026). Seuls sont omis les arrets qu'une interpolation lineaire
-  /// entre leurs voisins redonne a un demi-niveau de couleur pres.
+  /// Ecrit le degrade [d] tel que `peindrePraxis` l'a decrit ([DegradePraxis],
+  /// la source du shader) : memes centres, rayons, axes, couleurs et arrets,
+  /// dans le repere local de l'element (coordonnees `userSpaceOnUse`, comme le
+  /// shader de Flutter). Le dessus du plateau va du coin le plus loin au plus
+  /// proche, en diagonale. Seuls sont omis les arrets qu'une interpolation
+  /// lineaire entre leurs voisins redonne a un demi-niveau de couleur pres.
   String _nouveauDegrade(DegradePraxis d) {
     final String id = '${_p}g${_degrades.length}';
     final Offset? fin = d.fin;

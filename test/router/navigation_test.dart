@@ -97,8 +97,7 @@ void main() {
 
     test('les chemins des destinations sont exactement ceux du role', () {
       final Map<AppRole, List<String>> attendus = <AppRole, List<String>>{
-        // L'eleve (MA-2) : Accueil, Ma classe, Apprendre (lot 5 : l'onglet
-        // « Coran » est devenu « Apprendre »), Mon espace.
+        // L'eleve : Accueil, Ma classe, Apprendre, Mon espace.
         AppRole.student: <String>[
           Routes.eleve,
           Routes.eleveSuivi,
@@ -106,16 +105,15 @@ void main() {
           Routes.compte,
         ],
         // Le tuteur : Accueil, Messages, Suivi, Compte, dans cet ordre, sur
-        // tous les formats (ONGLETS-FAMILLE ; le Foyer est range dans Compte).
+        // tous les formats.
         AppRole.guardian: <String>[
           Routes.tuteurAccueil,
           Routes.tuteurMessages,
           Routes.tuteurSuivi,
           Routes.tuteurCompte,
         ],
-        // L'enseignant a QUATRE destinations : Aujourd'hui, Classes,
-        // Messages, Compte (NAV-REFONTE, decision du directeur du 09/11/2026,
-        // qui remplace l'ordre E10 ; les disponibilites s'ouvrent du Compte).
+        // L'enseignant a QUATRE destinations : Aujourd'hui, Classes, Messages,
+        // Compte.
         AppRole.teacher: <String>[
           Routes.enseignantJournee,
           Routes.enseignantClasses,
@@ -131,10 +129,9 @@ void main() {
           Routes.controleurEchanges,
           Routes.compte,
         ],
-        // Le comptable a QUATRE destinations (Comptable V1, CPT-F) :
-        // Aujourd'hui, Paiements, Tresorerie, Compte (spec §45,
-        // `UX_REVIEW_FINANCE_COMPTABLE_L0.md` §3). L'admin a sa propre
-        // coquille (`admin_domaine_test.dart`).
+        // Le comptable a QUATRE destinations : Aujourd'hui, Paiements,
+        // Tresorerie, Compte. L'admin a sa propre coquille
+        // (`admin_domaine_test.dart`).
         AppRole.accountant: <String>[
           Routes.comptable,
           Routes.comptablePaiements,
@@ -241,11 +238,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // Toute la table des routes du tuteur (mapping sections 3 et 4) : la
-    // route existe, la garde la laisse passer, l'ecran se construit dans la
-    // coquille, et la destination parente est active. La page des
-    // notifications n'en allume aucune : la cloche y est la seule entree
-    // active (COM-F-Q5).
+    // Toute la table des routes du tuteur (mapping sections 3 et 4) : la route
+    // existe, la garde la laisse passer, l'ecran se construit dans la coquille,
+    // et la destination parente est active. La page des notifications n'en
+    // allume aucune : la cloche y est la seule entree active.
     final List<(String, Type, int?)> table = <(String, Type, int?)>[
       (Routes.tuteurAccueil, AccueilFamillePage, 0),
       (Routes.tuteurNotifications, NotificationsPage, null),
@@ -367,10 +363,7 @@ void main() {
       });
     }
 
-    // FOYER-PARCOURS (07/11/2026) remplace par le contrat de navigation du
-    // 20/11 (NAV-FAMILLE-ENSEIGNANT, critere NAV-23) : chaque onglet garde sa
-    // pile ; toucher Foyer rend sa derniere page, le retoucher sa racine. Le
-    // parcours ouvert depuis la liste y est desormais empile.
+    // Le parcours ouvert depuis la liste y est desormais empile.
     testWidgets(
       'apres le parcours, le Foyer n est plus dans la barre : Compte reste allume',
       (WidgetTester tester) async {
@@ -382,8 +375,8 @@ void main() {
         routeur.go(Routes.tuteurAccueil);
         await _stabiliser(tester);
         expect(find.byType(AccueilFamillePage), findsOneWidget);
-        // ONGLETS-FAMILLE : plus d'onglet Foyer dans la barre ; le Foyer se
-        // rejoint par la ligne des profils du Compte (test suivant).
+        // Plus d'onglet Foyer dans la barre ; le Foyer se rejoint par la ligne
+        // des profils du Compte (test suivant).
         expect(
           find.descendant(
             of: find.byKey(NavShell.barreBasseKey),
@@ -503,7 +496,7 @@ void main() {
       Routes.compte: Routes.tuteurCompte,
       Routes.compteProfil: Routes.compteTuteurSousPage('informations'),
       Routes.compteReglages: Routes.tuteurCompte,
-      // H12 : la connexion du titulaire, et l'ancienne page d'aide du Compte.
+      // La connexion du titulaire, et l'ancienne page d'aide du Compte.
       Routes.compteConnexion: Routes.compteTuteurSousPage('securite'),
       Routes.compteInformations: Routes.compteTuteurSousPage('informations'),
       Routes.compteTuteurSousPage('aide'): Routes.tuteurCompte,
@@ -539,7 +532,7 @@ void main() {
         t.nav.eleve.apprendre,
         t.nav.eleve.monEspace,
       ]) {
-        // NAV-REFONTE : un onglet ferme n'ecrit pas son nom, il le dit.
+        // Un onglet ferme n'ecrit pas son nom, il le dit.
         expect(destinationNav(libelle), findsOneWidget, reason: libelle);
       }
       // Mon espace n'a pas de branche : la barre le rejoint par `go`, et non
@@ -553,9 +546,8 @@ void main() {
       expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 3);
     });
 
-    // H12 (18/12/2026) : `/compte/reglages`, doublon des Preferences du
-    // Compte, revient au Compte ; l'enseignant et l'admin y restent (jamais le
-    // Compte du tuteur).
+    // `/compte/reglages`, doublon des Preferences du Compte, revient au Compte
+    // ; l'enseignant et l'admin y restent (jamais le Compte du tuteur).
     testWidgets('l enseignant et l admin gardent /compte', (
       WidgetTester tester,
     ) async {
@@ -600,7 +592,7 @@ void main() {
         ),
         _session(AppRole.guardian)
             .copyWith(accountStatus: AccountStatus.pendingKyc),
-        // K-47 (HL-A-6) : le depot de piece n'est ouvert qu'a l'enseignant.
+        // K-47 : le depot de piece n'est ouvert qu'a l'enseignant.
         _session(AppRole.teacher)
             .copyWith(accountStatus: AccountStatus.pendingKyc),
         // La page hors ligne n'appartient qu'a une session dont le profil n'a
@@ -612,14 +604,14 @@ void main() {
           lectureProfil: LectureProfil.injoignable,
         ),
         for (final AppRole role in AppRole.values) _session(role),
-        // L1-10 : la seconde etape du controleur ne s'ouvre qu'a lui, tant que
-        // la capacite `mfaRequise` est vraie.
+        // La seconde etape du controleur ne s'ouvre qu'a lui, tant que la
+        // capacite `mfaRequise` est vraie.
         _session(AppRole.controller).copyWith(mfaRequise: true),
       ];
       final List<String> declares = cheminsDeclares(routeur);
       expect(declares, isNotEmpty);
       for (final String modele in declares) {
-        // `/salle` ne s'ouvre qu'avec un billet ephemere (ADR-005), mesure par
+        // `/salle` ne s'ouvre qu'avec un billet ephemere, mesure par
         // `redirection_test.dart`.
         if (modele == Routes.salle) {
           continue;
@@ -629,10 +621,6 @@ void main() {
         if (modele == Routes.racine) {
           continue;
         }
-        // WEB-BUREAU (b), garde-cap du 06/11/2026 : `/tc/mushaf` ne garde
-        // qu'une redirection (l'eleve vers `/eleve/coran`), mesuree par
-        // `redirection_test.dart` ; la route reste declaree pour les liens
-        // deja envoyes.
         if (modele == '/tc/mushaf') {
           continue;
         }
@@ -643,10 +631,10 @@ void main() {
           RegExp(r':(\w+)'),
           (Match m) => 'id-${m[1]}',
         );
-        // Q-2 = a : `/enseignant/contrat` ne s'ouvre qu'a l'enseignant qui
-        // doit signer de nouveau ; cet etat compte comme une session de plus.
-        // IMM-ACCUEIL-FRONT : `/tuteur/inscription-reprise` ne s'ouvre qu'a la
-        // famille deja inscrite dont l'accueil attend ; un etat de plus aussi.
+        // Q-2 = a : `/enseignant/contrat` ne s'ouvre qu'a l'enseignant qui doit
+        // signer de nouveau ; cet etat compte comme une session de plus.
+        // `/tuteur/inscription-reprise` ne s'ouvre qu'a la famille deja
+        // inscrite dont l'accueil attend ; un etat de plus aussi.
         final bool atteint = sessions.any(
           (SessionState s) => <bool>[false, true].any(
             (bool resignature) => <bool>[false, true].any(

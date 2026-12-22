@@ -7,7 +7,7 @@ import '../theme/app_spacing.dart';
 import 'brand_logo.dart';
 
 /// La taille d'un ornement : une hauteur de l'echelle d'espacement, jamais une
-/// valeur libre (`docs/current/BRAND-ORN-1.md`, section 3).
+/// valeur libre.
 enum TailleOrnement {
   /// 16 : dans un etat vide, entre deux elements serres.
   petit(AppSpacing.lg),

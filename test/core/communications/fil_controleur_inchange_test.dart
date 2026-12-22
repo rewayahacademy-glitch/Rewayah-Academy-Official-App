@@ -1,8 +1,7 @@
-// COM-F : les emplacements ajoutes a FilDiscussion ne changent pas l'ecran
-// Echanges du controleur. Depuis la VRAIE route de demonstration et la vraie
-// coquille : le fil ouvert n'a ni en-tete, ni piece jointe, ni vocal, sa
-// colonne a toujours deux enfants (la liste et la saisie), et ses textes sont
-// ceux du controleur.
+// Les emplacements ajoutes a FilDiscussion ne changent pas l'ecran Echanges du
+// controleur. Depuis la VRAIE route de demonstration et la vraie coquille : le
+// fil ouvert n'a ni en-tete, ni piece jointe, ni vocal, sa colonne a toujours
+// deux enfants (la liste et la saisie), et ses textes sont ceux du controleur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -71,7 +70,7 @@ void main() {
       find
           .descendant(
             of: find.byType(FilDiscussion),
-            // La racine est une ColonneCorps (SUPERPOS-1), une Column.
+            // La racine est une ColonneCorps, une Column.
             matching: find.byWidgetPredicate((Widget w) => w is Column),
           )
           .first,
@@ -81,7 +80,6 @@ void main() {
     final e = t.controleur.echanges;
     expect(fil.textes.envoyer, e.envoyer);
     expect(fil.textes.echec, e.echec);
-    // SUPERPOS-1 modifiee (directeur, 16/11/2026) : plus de phrase d'aide.
     expect(find.text(e.champVide), findsNothing);
     expect(find.text(t.com.socle.composants.composer.vocal), findsNothing);
   });

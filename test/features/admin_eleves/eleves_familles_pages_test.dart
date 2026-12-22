@@ -1,15 +1,15 @@
-// Pages Eleves, Familles et Famille (GESTION-ELEVES, V1-E-ELEVES-FAMILLES).
+// Pages Eleves, Familles et Famille.
 //
 // Ce que le test prouve : la liste des eleves (vue, marque de famille,
 // recherche envoyee au serveur, suite par curseur, regroupement par famille
 // repliable, ouverture du dossier) ; la liste des familles ; l'arbre de la
-// famille (titulaire, second adulte, enfants, adulte qui apprend, chaque
-// carte ouvre la personne) ; les cinq etats (chargement, contenu, vide,
-// erreur avec « Reessayer », hors ligne) ; le nombre de lignes entieres
-// visibles a 1280, 1366 et 1440 ; 320 px et texte x2 sans debordement.
+// famille (titulaire, second adulte, enfants, adulte qui apprend, chaque carte
+// ouvre la personne) ; les cinq etats (chargement, contenu, vide, erreur avec «
+// Reessayer », hors ligne) ; le nombre de lignes entieres visibles a 1280, 1366
+// et 1440 ; 320 px et texte x2 sans debordement.
 //
-// Captures R3 seulement avec CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
-// Donnees de test seulement : aucun nom reel.
+// Captures R3 seulement avec CAPTURE_DIR. Donnees de test seulement : aucun nom
+// reel.
 
 import 'dart:async';
 
@@ -1496,8 +1496,8 @@ void main() {
       expect(find.text(e.volet.gestePlacer), findsOneWidget);
       expect(find.text(e.volet.gestePhoto), findsOneWidget);
       expect(faux.appels.length, appels, reason: 'ouvrir ne relit ni n’ecrit');
-      // MANQUES-GESTES (14/12/2026) : le geste ouvre le placement lui-meme,
-      // jamais le dossier (l'ancien comportement, une action fantome).
+      // Le geste ouvre le placement lui-meme, jamais le dossier (l'ancien
+      // comportement, une action fantome).
       await tester.tap(find.text(e.volet.gestePlacer));
       await laisser(tester);
       expect(find.byKey(PanneauPlacement.cle), findsOneWidget);
@@ -1781,7 +1781,6 @@ void main() {
       expect(find.byKey(ArbreFamille.cleNoeud('e1')), findsOneWidget);
       expect(find.byKey(ArbreFamille.cleNoeud('e2')), findsOneWidget);
       expect(find.byKey(ArbreFamille.cleNoeud('a3')), findsOneWidget);
-      // V1-FAMILLE-GESTES (directeur, 29/11/2026) : une personne, une carte.
       // Le profil d'eleve d'un adulte qui apprend se lit DANS sa carte ; plus
       // aucune seconde carte sans nom sous la sienne.
       expect(find.byKey(ArbreFamille.cleNoeud('e3')), findsNothing);
@@ -1808,7 +1807,7 @@ void main() {
       expect(find.byKey(FamillePage.cleCopier), findsOneWidget);
       expect(find.textContaining('12'), findsWidgets);
       expect(find.byKey(FamillePage.cleJournal), findsOneWidget);
-      // LOT 3 (ligne 84) : le journal dit le geste en mots, comme le dossier.
+      // Le journal dit le geste en mots, comme le dossier.
       expect(find.textContaining('Placement dans une classe'), findsOneWidget);
     });
 
@@ -1837,9 +1836,9 @@ void main() {
       expect(find.text(f.page.journalVide), findsOneWidget);
     });
 
-    // LOT 5A (revue du 14/12) : un titulaire sans courriel ni numero n'est
-    // pas un contact masque : le composant WhatsApp est la, avec « Demander
-    // le numero » quand le serveur le permet.
+    // Un titulaire sans courriel ni numero n'est pas un contact masque : le
+    // composant WhatsApp est la, avec « Demander le numero » quand le serveur
+    // le permet.
     testWidgets(
       'titulaire sans contact : le composant WhatsApp, pas « masque »',
       (tester) async {
@@ -1994,8 +1993,8 @@ void main() {
       expect(find.text(f.page.erreur), findsOneWidget);
     });
 
-    // LOT 5A (revue du 14/12) : la page Famille et son composant WhatsApp
-    // (demande faite la veille, gestes offerts).
+    // La page Famille et son composant WhatsApp (demande faite la veille,
+    // gestes offerts).
     group('captures LOT 5A famille', skip: dossierCapture == null, () {
       setUpAll(() async {
         await chargerPolicesDuDepot();
@@ -2157,9 +2156,8 @@ void main() {
     });
   });
 
-  // LOT 1-B (13/12/2026) : la colonne Eleves de la page Familles lit
-  // elevesEnClasse et accorde le pluriel. Captures dans
-  // docs/current/captures/E2E/LOT1B-MOTEUR/ (CAPTURE_DIR). Noms fictifs.
+  // La colonne Eleves de la page Familles lit elevesEnClasse et accorde le
+  // pluriel. Noms fictifs.
   group('captures LOT1B-MOTEUR familles', skip: dossierCapture == null, () {
     setUp(masquerRubanDebug);
     for (final (String nom, double l, double h) in <(String, double, double)>[
@@ -2182,9 +2180,7 @@ void main() {
     }
   });
 
-  // LOT 3 (13/12/2026) : la page Eleves par situation et le volet d'apercu.
-  // Captures dans docs/current/captures/E2E/LOT3-ELEVES/ (CAPTURE_DIR). Noms
-  // fictifs.
+  // La page Eleves par situation et le volet d'apercu. Noms fictifs.
   group('captures LOT3-ELEVES', skip: dossierCapture == null, () {
     setUp(masquerRubanDebug);
     final List<Override> compteurs = <Override>[
@@ -2231,9 +2227,8 @@ void main() {
     }
   });
 
-  // WHATSAPP-LISTES (15/12/2026, plan WHATSAPP-LIENS partie 2) : « Ecrire
-  // sur WhatsApp » dans le menu de chaque ligne. Le numero n'est jamais dans
-  // la ligne ; il est lu au toucher, par la lecture existante
+  // « Ecrire sur WhatsApp » dans le menu de chaque ligne. Le numero n'est
+  // jamais dans la ligne ; il est lu au toucher, par la lecture existante
   // (whatsapp_fiche_direction), puis la conversation s'ouvre par l'ouvreur
   // unique. Donnees fictives.
   group('WHATSAPP-LISTES : « Ecrire sur WhatsApp » d’une ligne', () {
@@ -2427,8 +2422,6 @@ void main() {
       expect(find.text(t.whatsapp.ecrire), findsOneWidget);
     });
 
-    // Captures R3 : CAPTURE_DIR=docs/current/captures/E2E/WHATSAPP-LISTES
-    // flutter test --name 'capture WHATSAPP-LISTES' <ce fichier>.
     group('capture WHATSAPP-LISTES', skip: sautSansCapture, () {
       for (final double largeur in <double>[390, 1440]) {
         for (final AppLocale langue in <AppLocale>[

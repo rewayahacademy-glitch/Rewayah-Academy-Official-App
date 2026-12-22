@@ -1,7 +1,7 @@
-// FOYER-ELEVE (04/11/2026) : la ligne « Foyer » (appareils et profils du
-// foyer) ne s'affiche qu'a qui tient un foyer, par la capacite `aUnFoyer`,
-// jamais par le role. Sans foyer, elle etait une ligne inerte qui promettait
-// des appareils et des profils que l'eleve ne gere pas (releve du 04/11).
+// La ligne « Foyer » (appareils et profils du foyer) ne s'affiche qu'a qui
+// tient un foyer, par la capacite `aUnFoyer`, jamais par le role. Sans foyer,
+// elle etait une ligne inerte qui promettait des appareils et des profils que
+// l'eleve ne gere pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -80,12 +80,10 @@ void main() {
       });
     }
 
-    // H12 (directeur, 18/12/2026 : « s'il y en a qui ne servent a rien, tu
-    // […] les supprimes ») : la ligne « Appareils » du Compte commun ne
-    // s'affichait qu'a qui tient un foyer, que `/compte` renvoie a son propre
-    // Compte (`/tuteur/compte`) : jamais vue, et elle menait au Foyer, comme
-    // « Mes profils ». Elle est retiree ; le Foyer reste ouvert par « Mes
-    // profils ».
+    // La ligne « Appareils » du Compte commun ne s'affichait qu'a qui tient un
+    // foyer, que `/compte` renvoie a son propre Compte (`/tuteur/compte`) :
+    // jamais vue, et elle menait au Foyer, comme « Mes profils ». Elle est
+    // retiree ; le Foyer reste ouvert par « Mes profils ».
     testWidgets('qui tient un foyer : plus de ligne « Appareils », « Mes '
         'profils » reste', (WidgetTester tester) async {
       await _monter(tester, const ComptePage(), AppRole.guardian);
@@ -99,8 +97,8 @@ void main() {
       await _monter(tester, const ReglagesComptePage(), AppRole.student);
       expect(_ligneFoyer(), findsNothing);
       expect(find.text(t.compte.appareilsDetail), findsNothing);
-      // Ni l'interrupteur des notifications du foyer (garde-cap, 04/11) :
-      // aucun « Foyer » ne reste chez l'eleve.
+      // Ni l'interrupteur des notifications du foyer : aucun « Foyer » ne reste
+      // chez l'eleve.
       expect(find.text(t.compte.notificationsFoyerDetail), findsNothing);
       expect(find.text(t.compte.notificationsFoyer), findsNothing);
     });
@@ -117,16 +115,16 @@ void main() {
       expect(_ligneFoyer(), findsNothing);
     });
 
-    // H12 : ces reglages ne s'ouvrent plus qu'a « Mon espace » de
-    // l'Interface guidee, ou aucun tuteur n'arrive ; leur ligne « Appareils »
-    // (qui menait au Foyer) est retiree.
+    // Ces reglages ne s'ouvrent plus qu'a « Mon espace » de l'Interface guidee,
+    // ou aucun tuteur n'arrive ; leur ligne « Appareils » (qui menait au Foyer)
+    // est retiree.
     testWidgets('qui tient un foyer : plus de ligne « Appareils »', (
       WidgetTester tester,
     ) async {
       await _monter(tester, const ReglagesComptePage(), AppRole.guardian);
       expect(_ligneFoyer(), findsNothing);
-      // PROFILS P4 (garde-cap, 11/11/2026) : l'interrupteur des
-      // notifications du foyer, que rien ne lisait, est retire.
+      // PROFILS P4 : l'interrupteur des notifications du foyer, que rien ne
+      // lisait, est retire.
       expect(find.text(t.compte.notificationsFoyerDetail), findsNothing);
     });
   });

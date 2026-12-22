@@ -1,4 +1,4 @@
-// ADM-23 : le controleur de l'import des formulaires, sans aucun widget.
+// Le controleur de l'import des formulaires, sans aucun widget.
 //
 // Ce que le test prouve : l'ordre des huit pas et ce qui les ouvre ; qu'aucun
 // appel ne part avant « Analyser » ; que le serveur est consulte une fois par

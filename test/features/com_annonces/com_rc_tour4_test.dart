@@ -1,12 +1,9 @@
-// COM-RC tour 4, lot G (contre-verification COM-R-2, section 6) : annonces
-// et finitions.
-//
 // - N-5 : le cas « capacite presente, aucune audience » (`aucuneCibleTitre`)
-//   est de nouveau teste, sur l'adresse reelle du publieur de l'enseignant ;
+// est de nouveau teste, sur l'adresse reelle du publieur de l'enseignant ;
 // - N-10 : la date d'une notification tient sur une ligne a texte x1 (sans
-//   l'annee en cours) ; une pastille de motif longue garde la largeur de
-//   son texte ; aucune virgule arabe « ، » collee a un texte francais dans
-//   l'interface arabe (date d'un message, nom et fonction).
+// l'annee en cours) ; une pastille de motif longue garde la largeur de son
+// texte ; aucune virgule arabe « ، » collee a un texte francais dans
+// l'interface arabe (date d'un message, nom et fonction).
 //
 // Chaque test dit sa contre-preuve : ce qui echouait a `022cc31e`.
 
@@ -77,7 +74,7 @@ void main() {
         tester,
         taille: const Size(390, 844),
         annonces: annoncesBanc(cibles: const <CibleAnnonce>[]),
-        // ANNONCES-SIMPLES : la direction vise des publics ; aucun ouvert.
+        // La direction vise des publics ; aucun ouvert.
         direction: AnnoncesDirectionDemonstration(
           annoncesBanc(),
           publicsOuverts: const <PublicAnnonce>[],

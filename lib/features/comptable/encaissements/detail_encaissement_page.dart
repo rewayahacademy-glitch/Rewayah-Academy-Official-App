@@ -1,11 +1,9 @@
-// Detail d'un encaissement (FIN-CPT-W05 ; spec §24.2, §24.3, §33, §48).
-// Posee « en preparation » par CPT-F avec son constructeur definitif ;
-// **propriete de la voie CPT-ENC** (`20_comptable/02_DECOUPAGE.md`).
+// Detail d'un encaissement.
 //
-// Page sous 1200 (et sur une adresse tapee) ; a 1440, la liste ouvre le
-// meme contenu en panneau (`ContenuEncaissement`). Aucun « Voir le recu » :
-// la source n'en rend pas. Sans source (`CapaciteIndisponible`), la page
-// reste « en preparation ».
+// Page sous 1200 (et sur une adresse tapee) ; a 1440, la liste ouvre le meme
+// contenu en panneau (`ContenuEncaissement`). Aucun « Voir le recu » : la
+// source n'en rend pas. Sans source (`CapaciteIndisponible`), la page reste «
+// en preparation ».
 
 import 'package:flutter/material.dart';
 

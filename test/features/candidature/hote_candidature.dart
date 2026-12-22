@@ -1,6 +1,3 @@
-// Le harnais de CAND-01 : la page du questionnaire (`/attente/candidature`) ou
-// le portail (`/attente`) montes sur un routeur de test, avec le double du
-// port du candidat et un service de dossier en memoire.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -38,16 +35,16 @@ EtatDossier etatCandidat({
   ),
   AccountStatus statut = AccountStatus.pendingKyc,
   AppRole role = AppRole.teacher,
-  // SALLE-1-TOUT-ICI : par defaut, accords et piece faits, pour que les tests
-  // d'avant gardent leur prochaine action (le questionnaire).
+  // Par defaut, accords et piece faits, pour que les tests d'avant gardent leur
+  // prochaine action (le questionnaire).
   bool accordsFaits = true,
   bool pieceDeposee = true,
-  // HARMONISATION-E : nul par defaut (serveur d'avant la migration de H).
+  // Nul par defaut (serveur d'avant la migration de H).
   bool? photoPosee,
   bool? accordPublicationSigne,
-  // AUDIT-PORTAIL-CANDIDAT : l'etat de la piece deposee (nul par defaut).
+  // L'etat de la piece deposee (nul par defaut).
   StatutPiece? statutPiece,
-  // COMPLEMENT-ET-FORMATS : la date du dernier depot de la piece.
+  // La date du dernier depot de la piece.
   DateTime? deposeLe,
 }) => EtatDossier(
   profilExiste: true,
@@ -111,8 +108,8 @@ List<RouteBase> routesCandidature() => <RouteBase>[
     path: Routes.attenteCandidature,
     builder: (BuildContext _, GoRouterState _) => const CandidaturePage(),
   ),
-  // CADRE-ECRAN : la page du cadre (une pastille), ou menent le portail et
-  // la carte du recapitulatif tant que le cadre publie n'est pas accepte.
+  // La page du cadre (une pastille), ou menent le portail et la carte du
+  // recapitulatif tant que le cadre publie n'est pas accepte.
   GoRoute(
     path: Routes.attenteCadre,
     builder: (BuildContext _, GoRouterState _) =>
@@ -130,8 +127,8 @@ List<Override> surchargesCandidature({
   bool photoPosee = true,
   PortAccordPublication? accords,
 }) => <Override>[
-  // CAND-PHOTO : par defaut, la photo est posee et l'accord de publication
-  // donne ; les tests de l'etape les retirent.
+  // Par defaut, la photo est posee et l'accord de publication donne ; les tests
+  // de l'etape les retirent.
   if (photoPosee) photoPubliqueProvider.overrideWith(_PhotoDejaPosee.new),
   portAccordPublicationProvider.overrideWithValue(
     accords ?? FauxAccordPublication(enCours: true),
@@ -166,7 +163,7 @@ Future<void> monterQuestionnaire(
   FauxServiceDossier? dossier,
   bool photoPosee = true,
   PortAccordPublication? accords,
-  // REPRISE-CAND-2 : des surcharges de plus (par exemple le port du nom latin).
+  // Des surcharges de plus (par exemple le port du nom latin).
   List<Override> surchargesEnPlus = const <Override>[],
 }) async {
   tester.view.physicalSize = taille;
@@ -271,7 +268,7 @@ const List<(String, List<String>)> parcoursComplet = <(String, List<String>)>[
   ('ijazaPresentable', <String>['option-ijazaPresentable-non']),
   ('experienceDebutants', <String>['option-experienceDebutants-oui']),
   ('publics', <String>['option-publics-6_9']),
-  // H20 (18/12/2026) : le pays ou l'on vit juste avant la ville.
+  // Le pays ou l'on vit juste avant la ville.
   ('paysResidence', <String>['option-paysResidence-GN']),
   ('fuseauIana', <String>['fuseau-oui']),
   ('jours', <String>['option-jour-1', 'option-jour-3', 'option-jour-5']),
@@ -280,7 +277,7 @@ const List<(String, List<String>)> parcoursComplet = <(String, List<String>)>[
   ('semaine', <String>[]),
   ('classesSouhaitees', <String>['option-classesSouhaitees-1']),
   ('debutPossible', <String>['option-debutPossible-mois_prochain']),
-  // VERSEMENT-QUESTIONS (16/11/2026) : le compte bancaire d'abord, puis le pays.
+  // Le compte bancaire d'abord, puis le pays.
   ('compteBancaire', <String>['option-compteBancaire-non']),
   ('paysVersement', <String>[]),
   ('operateurs', <String>['option-operateurs-orange_money']),
@@ -323,13 +320,12 @@ Future<void> repondreAvant(WidgetTester tester, String champ) async {
   fail('aucune question nommee $champ dans parcoursComplet');
 }
 
-/// CAND-PHOTO : une photo deja posee.
 class _PhotoDejaPosee extends PhotoPubliqueControleur {
   @override
   String? build() => 'c1/photo.jpg';
 }
 
-/// CAND-PHOTO : l'accord de publication en memoire.
+/// L'accord de publication en memoire.
 class FauxAccordPublication implements PortAccordPublication {
   /// Cree le double.
   FauxAccordPublication({this.enCours = false, this.panne = false});

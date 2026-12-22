@@ -50,7 +50,7 @@ class EntreeCarte {
   /// horloge ni seance.
   final EmplacementEntree? emplacement;
 
-  /// Seances fermees (FI-9a) : « Rejoindre » est retire de la carte.
+  /// Seances fermees : « Rejoindre » est retire de la carte.
   final bool retiree;
 
   /// L'acces se lit encore : « Rejoindre » reste present et inerte.

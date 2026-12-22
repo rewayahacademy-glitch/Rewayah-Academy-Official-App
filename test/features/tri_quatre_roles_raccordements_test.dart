@@ -1,12 +1,12 @@
-// Tri des quatre roles (31/10/2026) : les raccordements simples de la PR B.
+// Tri des quatre roles : les raccordements simples de la PR B.
 //
 // Ce que le test prouve :
 // - « Signaler un besoin » part au serveur quand la fiche connait la Classe
-//   (`portSignalementProvider`, `deposer_student_concern`), avec l'identifiant
-//   immuable de l'eleve et la categorie choisie ; sans Classe ou sans serveur,
-//   aucun envoi n'est fourni (l'ecran le dit, K-28) ;
+// (`portSignalementProvider`, `deposer_student_concern`), avec l'identifiant
+// immuable de l'eleve et la categorie choisie ; sans Classe ou sans serveur,
+// aucun envoi n'est fourni (l'ecran le dit, K-28) ;
 // - le nom public de l'enseignant porte son titre Sayyid ou Sayyida, lu dans
-//   son profil ; sans titre, nul (l'en-tete garde le prenom) ;
+// son profil ; sans titre, nul (l'en-tete garde le prenom) ;
 // - le catalogue des classes est dit ouvert seulement quand il repond.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

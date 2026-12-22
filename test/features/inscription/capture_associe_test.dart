@@ -1,8 +1,5 @@
 // Captures R3 de l'inscription d'un associe invite : la saisie du code, le
 // formulaire, un code refuse, une panne. fr et ar, 360 et 1440.
-//
-// CAPTURE_DIR=docs/current/captures/E2E/ASSOCIE-INSCRIPTION flutter test \
-//   test/features/inscription/capture_associe_test.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

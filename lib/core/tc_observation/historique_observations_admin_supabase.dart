@@ -4,10 +4,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'guardian_session_visit.dart';
 import 'port_historique_observations.dart';
 
-/// La consultation admin des observations, lue dans `guardian_session_visit`
-/// sous la policy `guardian_visit_admin` (`0032_tc_catalogue.sql`), contrat
-/// K4, lot E du chantier Tuteur V1.
-///
 /// **La meme source que l'historique du tuteur, aucun second journal**, et
 /// aucune ecriture. Seules les visites des tuteurs (`guardian_observer`) sont
 /// lues : les visites de controle ont leur place dans le Journal.
@@ -20,8 +16,8 @@ import 'port_historique_observations.dart';
 /// seul fondrait les visites de deux responsables du meme enfant a la meme
 /// seance ; chaque observateur est donc groupe a part.
 ///
-/// Branchement : le provider de production vit dans le fichier du port
-/// (coordinateur, demande E-9) ; d'ici la, l'ecran dit « indisponible ».
+/// Branchement : le provider de production vit dans le fichier du port ; d'ici
+/// la, l'ecran dit « indisponible ».
 class HistoriqueObservationsAdminSupabase
     implements PortHistoriqueObservationsAdmin {
   /// Cree l'adaptateur. Le client est lu a la demande.

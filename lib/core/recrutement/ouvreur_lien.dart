@@ -1,5 +1,5 @@
-/// RECRUT-ECRANS : ouvrir un lien hors de l'application (la copie signee du
-/// contrat, l'adresse de la direction).
+/// Ouvrir un lien hors de l'application (la copie signee du contrat, l'adresse
+/// de la direction).
 ///
 /// `url_launcher` n'est pas une dependance du projet et `pubspec.yaml` est
 /// interdit a ce lot : le repli par defaut **copie le lien dans le

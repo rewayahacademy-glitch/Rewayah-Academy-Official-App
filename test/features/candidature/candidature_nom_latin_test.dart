@@ -1,18 +1,17 @@
-// La confirmation du nom en lettres latines dans la Salle d'examen (decision du
-// directeur du 23/10/2026). Ce que le test prouve, par les gestes d'une
-// personne :
+// La confirmation du nom en lettres latines dans la Salle d'examen. Ce que le
+// test prouve, par les gestes d'une personne :
 //
 // - un dossier dont le nom n'est pas latin et rien de confirme : la question
-//   passe avant le questionnaire, le champ est pre-rempli par la proposition,
-//   et rien n'est enregistre avant « Confirmer mon nom » ;
+// passe avant le questionnaire, le champ est pre-rempli par la proposition, et
+// rien n'est enregistre avant « Confirmer mon nom » ;
 // - un dossier sans rien a confirmer (nom deja latin, ou nom latin confirme),
-//   sans port, ou dont la lecture echoue : le questionnaire s'ouvre aussitot,
-//   jamais bloque ;
+// sans port, ou dont la lecture echoue : le questionnaire s'ouvre aussitot,
+// jamais bloque ;
 // - « Plus tard » ouvre le questionnaire sans rien enregistrer ;
 // - un texte non latin est refuse a l'ecran ; un echec reseau dit « non
-//   confirme » et laisse la personne reessayer ;
-// - les etats : chargement (squelette), contenu, erreur d'envoi, hors ligne
-//   (le bandeau de la page), a 390 et 1440, en francais et en arabe.
+// confirme » et laisse la personne reessayer ;
+// - les etats : chargement (squelette), contenu, erreur d'envoi, hors ligne (le
+// bandeau de la page), a 390 et 1440, en francais et en arabe.
 
 import 'dart:async';
 

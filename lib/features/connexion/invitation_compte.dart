@@ -1,6 +1,6 @@
-/// INVITATION-COMPTE (07/11/2026, garde-cap) : la creation du compte d'une
-/// adresse invitee, alors que les inscriptions sont fermees au niveau de
-/// l'instance Auth (« Signups not allowed for this instance »).
+/// La creation du compte d'une adresse invitee, alors que les inscriptions sont
+/// fermees au niveau de l'instance Auth (« Signups not allowed for this
+/// instance »).
 ///
 /// Quatre liens portent un code : le second adulte d'un foyer
 /// (`?mode=creer&foyer=1&code=...`), l'enseignant
@@ -8,10 +8,10 @@
 /// d'un formulaire importe (`?mode=creer&candidature=1&code=...`). Avant
 /// d'envoyer le lien de connexion, la page appelle la fonction Edge
 /// `invitation-compte` avec le type, le code et l'adresse saisie : le serveur
-/// ne cree le compte que si le code est celui de cette adresse (en attente,
-/// non echu, non utilise), dans la limite de cinq demandes par heure. La
-/// reponse est toujours la meme ; l'ecran ne dit donc rien de plus : le lien
-/// part, comme pour un compte existant.
+/// ne cree le compte que si le code est celui de cette adresse (en attente, non
+/// echu, non utilise), dans la limite de cinq demandes par heure. La reponse
+/// est toujours la meme ; l'ecran ne dit donc rien de plus : le lien part,
+/// comme pour un compte existant.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,23 +70,22 @@ InvitationDansAdresse? invitationDansAdresse(Uri adresse) {
   return type == null ? null : InvitationDansAdresse(type: type, code: code);
 }
 
-/// PE-A2 (20/11/2026) : vrai quand l'adresse est un lien d'invitation de
-/// candidat enseignant. Deux liens partent des courriels de l'academie :
-/// l'invitation personnelle (`invitation=1&code=...`, courriels
-/// `invitation_enseignant` et `invitation_candidat_importe`) et le lien du
-/// candidat (`candidature=1`, avec ou sans code). Le type envoye au serveur ne
-/// change pas (`equipe` reste `equipe` : la fonction Edge distingue elle-meme
-/// enseignant et comptable) ; seul l'ecran change. L'invitation d'un foyer
-/// n'en est jamais une.
+/// PE-A2 : vrai quand l'adresse est un lien d'invitation de candidat
+/// enseignant. Deux liens partent des courriels de l'academie : l'invitation
+/// personnelle (`invitation=1&code=...`, courriels `invitation_enseignant` et
+/// `invitation_candidat_importe`) et le lien du candidat (`candidature=1`, avec
+/// ou sans code). Le type envoye au serveur ne change pas (`equipe` reste
+/// `equipe` : la fonction Edge distingue elle-meme enseignant et comptable) ;
+/// seul l'ecran change. L'invitation d'un foyer n'en est jamais une.
 ///
-/// PE-A2, suite (20/11/2026) : aussi l'adresse de retour du lien de connexion
+/// PE-A2, suite : aussi l'adresse de retour du lien de connexion
 /// (`/?candidature=1`, ou `/?invitation=1&code_invitation=...`,
-/// `adresse_retour.dart`) quand la personne y arrive sans session (lien
-/// ouvert dans un autre navigateur, ou le flux de connexion refuse) : elle ne
-/// retombe plus sur la connexion ordinaire. Le `code` d'une adresse de retour
-/// est celui du flux de connexion : il n'est jamais lu ici.
-/// `mode=creer&invitation=1` sans code reste la saisie du code d'un compte
-/// supprime (`cheminSaisieCode`) : ce n'est pas un candidat.
+/// `adresse_retour.dart`) quand la personne y arrive sans session (lien ouvert
+/// dans un autre navigateur, ou le flux de connexion refuse) : elle ne retombe
+/// plus sur la connexion ordinaire. Le `code` d'une adresse de retour est celui
+/// du flux de connexion : il n'est jamais lu ici. `mode=creer&invitation=1`
+/// sans code reste la saisie du code d'un compte supprime (`cheminSaisieCode`)
+/// : ce n'est pas un candidat.
 bool arriveeCandidatDansAdresse(Uri adresse) {
   final InvitationDansAdresse? invitation = invitationDansAdresse(adresse);
   if (invitation != null) {

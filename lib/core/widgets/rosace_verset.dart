@@ -53,8 +53,8 @@ class RosaceVerset extends StatelessWidget {
   /// a l'encre douce, dont le contraste passe deja.
   final AppInkColor? encre;
 
-  /// Le corps du chiffre d'une borne violette a l'echelle 1, dans un cercle
-  /// de `AppSpacing.xl` : 14 (12 avant MUSHAF-FLUIDE).
+  /// Le corps du chiffre d'une borne violette a l'echelle 1, dans un cercle de
+  /// `AppSpacing.xl` : 14.
   static const double tailleChiffre = 14;
 
   /// Les chiffres arabo-indiens, de zero a neuf.

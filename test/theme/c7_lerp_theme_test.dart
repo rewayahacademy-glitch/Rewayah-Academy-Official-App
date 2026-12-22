@@ -1,9 +1,6 @@
-// C7-BUGS 1 (directeur, 01/12/2026 : « j'ai change le theme de l'appareil en
-// plein cours et l'app a plante »), revue independante du pilote : la
-// transition clair <-> sombre passe par `ThemeData.lerp` a chaque image de
-// l'`AnimatedTheme`. Ce test parcourt t de 0 a 1 par pas de 0,1, dans les deux
-// sens et pour chaque mode d'interface, et verifie que les extensions du
-// depot survivent et que les styles de texte et de bouton se resolvent.
+// Ce test parcourt t de 0 a 1 par pas de 0,1, dans les deux sens et pour chaque
+// mode d'interface, et verifie que les extensions du depot survivent et que les
+// styles de texte et de bouton se resolvent.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

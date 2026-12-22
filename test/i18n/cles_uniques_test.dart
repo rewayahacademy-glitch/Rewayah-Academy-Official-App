@@ -1,9 +1,8 @@
-// JONCTION-LIGNES-1 (verification du 10/10) : une fusion avait laisse deux
-// blocs « nav » au premier niveau de ar.i18n.json. Le decodeur JSON garde le
-// dernier en silence : les 43 libelles arabes de la navigation (ligne des
-// Communications) disparaissaient, et la barre retombait sur le francais
-// (fallback_strategy: base_locale). Ce test lit le texte brut, pas l'objet
-// decode, pour voir les cles en double a toute profondeur.
+// Une fusion avait laisse deux blocs « nav » au premier niveau de ar.i18n.json.
+// Le decodeur JSON garde le dernier en silence : les 43 libelles arabes de la
+// navigation (ligne des Communications) disparaissaient, et la barre retombait
+// sur le francais (fallback_strategy: base_locale). Ce test lit le texte brut,
+// pas l'objet decode, pour voir les cles en double a toute profondeur.
 
 import 'dart:convert';
 import 'dart:io';

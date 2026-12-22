@@ -1,8 +1,7 @@
-// SCENE-CLASSE (directeur, 11/11/2026) : LE cadre d'une personne dans la
-// salle (MODES-AFFICHAGE §2, regle 2). De 64 a 480 de cote, clair et sombre,
-// texte x2, arabe : rien ne deborde ; le nom part le premier en petit (il
-// reste lu) ; le micro ferme se dit par une icone et un mot lu ; l'anneau de
-// parole apparait sans rien deplacer, et se lit.
+// LE cadre d'une personne dans la salle. De 64 a 480 de cote, clair et sombre,
+// texte x2, arabe : rien ne deborde ; le nom part le premier en petit (il reste
+// lu) ; le micro ferme se dit par une icone et un mot lu ; l'anneau de parole
+// apparait sans rien deplacer, et se lit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

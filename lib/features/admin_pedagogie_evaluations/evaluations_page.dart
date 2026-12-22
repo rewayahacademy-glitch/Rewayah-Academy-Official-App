@@ -33,13 +33,11 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 
-/// `ADM-12` : Pedagogie > Evaluations.
-///
 /// **Une certification est une evaluation** de type `certification` reussie,
-/// jamais un objet separe -- le filtre « Certifications » de cet ecran est
-/// une vue sur les memes lignes, pas une seconde liste (migration `0023`).
-/// Une reevaluation, de meme, est une nouvelle evaluation planifiee sur le
-/// meme niveau apres un `echec`.
+/// jamais un objet separe -- le filtre « Certifications » de cet ecran est une
+/// vue sur les memes lignes, pas une seconde liste (migration `0023`). Une
+/// reevaluation, de meme, est une nouvelle evaluation planifiee sur le meme
+/// niveau apres un `echec`.
 class EvaluationsPage extends ConsumerStatefulWidget {
   /// Cree l'ecran des evaluations.
   const EvaluationsPage({super.key});
@@ -63,9 +61,9 @@ class _EvaluationsPageEtat extends ConsumerState<EvaluationsPage> {
     return PageShell(
       titre: t.admin.evaluations.titre,
       entete: SousNavigationDomaine(onglets: ongletsPedagogie(), indexActif: 2),
-      // ONGLETS-COUPE-1 : en cartes (telephone, tablette), l'introduction,
-      // les filtres et la liste defilent ensemble ; en tableau, la liste
-      // defile seule sous son en-tete colle.
+      // En cartes (telephone, tablette), l'introduction, les filtres et la
+      // liste defilent ensemble ; en tableau, la liste defile seule sous son
+      // en-tete colle.
       defilante: !DataCollection.enTableau(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -331,10 +329,10 @@ class _FeuillePlanification extends ConsumerStatefulWidget {
 }
 
 class _FeuillePlanificationEtat extends ConsumerState<_FeuillePlanification> {
-  /// Le jour choisi dans le calendrier (FORM-L4) : plus de date tapee.
+  /// Le jour choisi dans le calendrier : plus de date tapee.
   DateTime? _datePrevue;
 
-  /// L'eleve choisi dans la liste (FORM-L2) : plus d'identifiant tape.
+  /// L'eleve choisi dans la liste : plus d'identifiant tape.
   String? _eleveId;
   String? _niveauId;
   TypeEvaluation _type = TypeEvaluation.periodique;
@@ -534,8 +532,8 @@ class _FeuilleResultatEtat extends State<_FeuilleResultat> {
   Future<void> _envoyer(WidgetRef ref) async {
     final ResultatEvaluation? resultat = _resultat;
     if (resultat == null) {
-      // Jamais grise (BOUTONS-GRISES-1) : l'appui dit ce qui manque,
-      // l'annonce et rend le focus au choix du resultat.
+      // Jamais grise : l'appui dit ce qui manque, l'annonce et rend le focus au
+      // choix du resultat.
       final String message = t.admin.evaluations.manqueResultat;
       setState(() => _erreur = message);
       signalerManque(context, message, champ: _focusResultat);
@@ -630,7 +628,7 @@ class _FeuilleMotif extends StatefulWidget {
     required this.onSucces,
   });
 
-  /// Les motifs proposes en puces (FORM-L1), « Autre » en dernier.
+  /// Les motifs proposes en puces, « Autre » en dernier.
   final List<String> motifs;
   final String libelleEnvoyer;
   final Future<void> Function(String motif) onEnvoyer;

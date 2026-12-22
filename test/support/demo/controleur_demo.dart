@@ -1,19 +1,17 @@
-// Donnees de demonstration du role controleur (CT-1b, vague Controleur).
+// Donnees de demonstration du role controleur.
 //
 // Donnees fictives, jamais envoyees au serveur (K-28), sur le patron de
-// enseignant_demo.dart. Conformes a `14_controleur/V/00_MAQUETTES_CONTROLEUR.md`
-// et aux decisions du directeur du 27/09/2026 (C1 a C21) :
-// - la mission n'existe que pour une seance en direct : aucune date de
-//   visite a choisir, aucun planning (C1, C3) ;
+// enseignant_demo.dart.
+// - la mission n'existe que pour une seance en direct : aucune date de visite a
+// choisir, aucun planning (C1, C3) ;
 // - le rapport part automatiquement : aucun etat « a partager » (C2) ;
 // - la Classe observee est celle des autres demonstrations (Classe An-Nour,
-//   Sayyid Ibrahim, Mariam, Yusuf, Aicha), pour la coherence (C19, E20) ;
+// Sayyid Ibrahim, Mariam, Yusuf, Aicha), pour la coherence (C19, E20) ;
 // - les eleves n'ont que leur prenom (C8), les fils Admin n'en citent aucun ;
 // - les dates sont en septembre 2026.
 //
-// Rien ici n'est une autorisation : la capacite Controleur, l'attribution
-// des missions et la transmission du rapport sont decidees par le serveur
-// (BR-1, `14_controleur/CT-BR.md`).
+// Rien ici n'est une autorisation : la capacite Controleur, l'attribution des
+// missions et la transmission du rapport sont decidees par le serveur.
 
 import 'package:flutter/foundation.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart'
@@ -24,20 +22,20 @@ import 'classe_demo.dart' show DonneesClasseDemo, EleveProjectionDemo;
 /// Les ecrans de la demonstration : les quatre destinations, dans l'ordre
 /// de la barre (C13). L'index est celui de la destination active.
 enum EcranDemoControleur {
-  /// Controle (CTR-01).
+  /// Controle.
   controle,
 
-  /// Historique (CTR-05).
+  /// Historique.
   historique,
 
-  /// Echanges (CTR-04).
+  /// Echanges.
   echanges,
 
   /// Compte, partage par tous les roles.
   compte,
 }
 
-/// Les situations de la mission (doc 08 §7, CTR-01, et P-CTR-08).
+/// Les situations de la mission.
 enum EtatDemoControleur {
   /// Aucune mission attribuee.
   aucune,
@@ -49,15 +47,15 @@ enum EtatDemoControleur {
   /// La seance est en direct : « Commencer le controle » (C1, C14).
   enDirect,
 
-  /// La seance est en direct, mais un autre controleur l'observe deja
-  /// (CTRL-SALLE-1) : un seul controle a la fois par Classe.
+  /// La seance est en direct, mais un autre controleur l'observe deja : un seul
+  /// controle a la fois par Classe.
   dejaControlee,
 
-  /// La mission a ete retiree ou la seance annulee (P-CTR-08).
+  /// La mission a ete retiree ou la seance annulee.
   indisponible,
 }
 
-/// Les trois profils de la demonstration (doc 08 §11).
+/// Les trois profils de la demonstration.
 enum ProfilDemoControleur {
   /// Controleur externe permanent : seul espace, Controle.
   externe,
@@ -161,8 +159,8 @@ class MissionControleurDemo {
   final EtatMissionDemo etat;
 }
 
-/// Les faits automatiques d'une seance (doc 08 §1.1, C4) : releves par le
-/// systeme, jamais saisis par le controleur.
+/// Les faits automatiques d'une seance : releves par le systeme, jamais saisis
+/// par le controleur.
 @immutable
 class FaitsAutomatiquesDemo {
   /// Cree les faits.
@@ -204,7 +202,7 @@ class FaitsAutomatiquesDemo {
   }
 }
 
-/// Le statut d'un rapport (doc 08 CTR-05).
+/// Le statut d'un rapport.
 enum StatutRapportDemo {
   /// Envoye.
   envoye,
@@ -216,7 +214,7 @@ enum StatutRapportDemo {
   aTerminer,
 }
 
-/// Un rapport de controle de demonstration, pour l'Historique (CTR-05).
+/// Un rapport de controle de demonstration, pour l'Historique.
 @immutable
 class RapportControleurDemo {
   /// Cree le rapport.
@@ -256,7 +254,7 @@ class RapportControleurDemo {
   final StatutRapportDemo statut;
 }
 
-/// L'etat d'un fil avec l'administration (doc 08 CTR-04).
+/// L'etat d'un fil avec l'administration.
 enum EtatFilDemo {
   /// Reponse recue.
   reponseRecue,
@@ -294,7 +292,7 @@ class MessageFilDemo {
   final DateTime date;
 }
 
-/// Un fil avec l'administration (CTR-04), par mission ou par sujet (C17).
+/// Un fil avec l'administration, par mission ou par sujet (C17).
 @immutable
 class FilAdminDemo {
   /// Cree le fil.
@@ -310,8 +308,8 @@ class FilAdminDemo {
   /// Identifiant fictif.
   final String id;
 
-  /// La mission du fil : un fil par mission seulement en V1 (CT-6). Le
-  /// titre humain en est deduit (« {Classe} · {date} »), jamais un nom.
+  /// La mission du fil : un fil par mission seulement en V1. Le titre humain en
+  /// est deduit (« {Classe} · {date} »), jamais un nom.
   final String missionId;
 
   /// La Classe de la mission.
@@ -339,7 +337,7 @@ abstract final class DonneesControleurDemo {
   /// Le controleur de la session de demonstration.
   static const String controleurId = 'demo-controleur-hamza';
 
-  /// Les trois profils (doc 08 §11).
+  /// Les trois profils.
   static const List<ControleurDemo> profils = <ControleurDemo>[
     ControleurDemo(
       id: controleurId,
@@ -412,7 +410,7 @@ abstract final class DonneesControleurDemo {
     reconnexions: 1,
   );
 
-  /// Les faits d'une seance finie (le controle du 24/09, Al-Badr).
+  /// Les faits d'une seance finie.
   static final FaitsAutomatiquesDemo faitsSeanceFinie = FaitsAutomatiquesDemo(
     debutPrevu: DateTime(2026, 9, 24, 17),
     debutReel: DateTime(2026, 9, 24, 17, 8),
@@ -457,8 +455,8 @@ abstract final class DonneesControleurDemo {
     ),
   ];
 
-  /// Les fils avec l'administration : un par mission seulement en V1 (C17,
-  /// CT-6), aucun prenom d'eleve (C8).
+  /// Les fils avec l'administration : un par mission seulement en V1, aucun
+  /// prenom d'eleve (C8).
   static final List<FilAdminDemo> fils = <FilAdminDemo>[
     FilAdminDemo(
       id: 'demo-fil-al-badr-0924',

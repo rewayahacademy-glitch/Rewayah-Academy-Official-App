@@ -1,20 +1,18 @@
-// CAND-06 : les textes de la carte a partager, dans ses quatre langues (le
-// francais, l'anglais, le portugais et l'arabe, et seulement ces quatre :
-// directeur, 22/10/2026). Ils vivent dans un fichier de donnees
-// (`textes_carte.dart`), jamais dans le dessin de la carte ; ce test garantit
-// que chaque langue porte tous ses textes, que rien n'y est vide, et que les
-// regles de la carte tiennent dans chacune : aucun prix, aucune promesse,
-// jamais l'academie comme motif, « classe » et jamais « groupe », pas de tiret
-// long, un hadith et une signature qui ne changent pas d'une langue a l'autre.
+// Les textes de la carte a partager, dans ses quatre langues. Ils vivent dans
+// un fichier de donnees (`textes_carte.dart`), jamais dans le dessin de la
+// carte ; ce test garantit que chaque langue porte tous ses textes, que rien
+// n'y est vide, et que les regles de la carte tiennent dans chacune : aucun
+// prix, aucune promesse, jamais l'academie comme motif, « classe » et jamais «
+// groupe », pas de tiret long, un hadith et une signature qui ne changent pas
+// d'une langue a l'autre.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/partage_offre/personnalisation_carte.dart';
 import 'package:rewayah_academy/features/partage_offre/textes_carte.dart';
 
-/// Le hadith, tel que le directeur l'ecrit (22/10/2026).
 const String _hadith = 'الدال على الخير كفاعله';
 
-/// La signature arabe de la marque (M-26, 20/10/2026).
+/// La signature arabe de la marque.
 const String _signature = 'بوّابتك نحو القرآن';
 
 /// Les textes d'une langue, champ par champ : le nom du champ et sa valeur.

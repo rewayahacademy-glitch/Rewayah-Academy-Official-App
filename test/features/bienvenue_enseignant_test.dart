@@ -39,12 +39,10 @@ SessionState _session(AccountStatus? statut) => SessionState(
   lectureProfil: LectureProfil.presente,
 );
 
-/// Monte `ENS-01` sur un telephone, avec trois destinations-temoins.
-///
-/// **La bienvenue n'est pas une destination** : elle vit hors des trois branches
-/// de la coquille de l'enseignant, donc sans barre de navigation. Ses sorties
-/// sont sur l'ecran ou elles ne sont nulle part -- c'est ce que le routeur-temoin
-/// permet de mesurer.
+/// **La bienvenue n'est pas une destination** : elle vit hors des trois
+/// branches de la coquille de l'enseignant, donc sans barre de navigation. Ses
+/// sorties sont sur l'ecran ou elles ne sont nulle part -- c'est ce que le
+/// routeur-temoin permet de mesurer.
 Future<void> _monter(
   WidgetTester tester, {
   String? prenom = 'Aicha',
@@ -141,8 +139,8 @@ void main() {
       expect(find.text(t.enseignant.bienvenue.declarer), findsOneWidget);
     });
 
-    // EN-6 : la prose « cinq enfants ou six adultes » est retiree (E6,
-    // 00_MAQUETTES planche 1 R2) ; ce test remplace « les trois pas ».
+    // La prose « cinq enfants ou six adultes » est retiree (E6, 00_MAQUETTES
+    // planche 1 R2) ; ce test remplace « les trois pas ».
     testWidgets('la prose des groupes de cinq ou six n existe plus', (
       WidgetTester tester,
     ) async {
@@ -241,8 +239,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // SANS-BARRE-FIXE : l'action suit le contenu, dans le fil de la page
-      // (PLAN-TROIS-SALLES §2.2) ; on la fait venir dans la vue.
+      // L'action suit le contenu, dans le fil de la page ; on la fait venir
+      // dans la vue.
       await tester.ensureVisible(
         find.text(t.enseignant.bienvenue.ctaInformations),
       );
@@ -269,8 +267,8 @@ void main() {
       expect(find.text(t.enseignant.bienvenue.aCompleter), findsNothing);
       expect(find.text(t.enseignant.bienvenue.prerequisPhoto), findsNothing);
       expect(find.text(t.enseignant.bienvenue.versJournee), findsNothing);
-      // SANS-BARRE-FIXE : l'action suit le contenu, dans le fil de la page
-      // (PLAN-TROIS-SALLES §2.2) ; on la fait venir dans la vue.
+      // L'action suit le contenu, dans le fil de la page ; on la fait venir
+      // dans la vue.
       await tester.ensureVisible(find.text(t.enseignant.bienvenue.ctaJournee));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.enseignant.bienvenue.ctaJournee));
@@ -285,14 +283,12 @@ void main() {
     ) async {
       // La base ne connait qu'UNE acceptation pour les deux
       // (`recording_and_control_notice`) : les rendre separement opposables
-      // demanderait une valeur de `contract_kind` de plus, donc une migration
-      // (`CONTRACT_REQUEST_E.md`). Tant que c'est le cas, la seule garantie
-      // tenable est que les deux points soient DITS, chacun pour lui-meme.
+      // demanderait une valeur de `contract_kind` de plus, donc une migration.
+      // Tant que c'est le cas, la seule garantie tenable est que les deux
+      // points soient DITS, chacun pour lui-meme.
       await _monter(tester);
       await tester.pumpAndSettle();
 
-      // Texte E1 valide le 02/10/2026 : l'enregistrement et la visite de
-      // controle sont dits dans le meme paragraphe, puis qui peut ecouter.
       expect(find.text(t.contrat.e1.quoi), findsOneWidget);
       expect(find.text(t.contrat.a3.qui), findsOneWidget);
       expect(find.text(t.contrat.pointEnregistrement), findsNothing);
@@ -306,8 +302,8 @@ void main() {
       await _monter(tester);
       await tester.pumpAndSettle();
 
-      // SANS-BARRE-FIXE : l'action suit le contenu, dans le fil de la page
-      // (PLAN-TROIS-SALLES §2.2) ; on la fait venir dans la vue.
+      // L'action suit le contenu, dans le fil de la page ; on la fait venir
+      // dans la vue.
       await tester.ensureVisible(find.text(t.enseignant.bienvenue.declarer));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.enseignant.bienvenue.declarer));
@@ -325,8 +321,8 @@ void main() {
       await _monter(tester);
       await tester.pumpAndSettle();
 
-      // SANS-BARRE-FIXE : l'action suit le contenu, dans le fil de la page
-      // (PLAN-TROIS-SALLES §2.2) ; on la fait venir dans la vue.
+      // L'action suit le contenu, dans le fil de la page ; on la fait venir
+      // dans la vue.
       await tester.ensureVisible(find.text(t.enseignant.bienvenue.versJournee));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.enseignant.bienvenue.versJournee));
@@ -335,9 +331,8 @@ void main() {
       expect(find.text('journee'), findsOneWidget);
     });
 
-    // SANS-BARRE-FIXE : les sorties ne sont plus collees en bas ; elles
-    // suivent le contenu (PLAN-TROIS-SALLES §2.2). Chacune s'atteint en
-    // defilant et tient alors entiere dans un telephone.
+    // Les sorties ne sont plus collees en bas ; elles suivent le contenu.
+    // Chacune s'atteint en defilant et tient alors entiere dans un telephone.
     testWidgets('SANS-BARRE-FIXE : les deux sorties s atteignent en defilant, '
         'entieres dans un telephone', (WidgetTester tester) async {
       await _monter(tester);
@@ -391,9 +386,9 @@ void main() {
     testWidgets('un acces provisoire accueille, comme un compte actif', (
       WidgetTester tester,
     ) async {
-      // ADR-014 : acces complet, profil a completer sous trente jours, aucune
-      // coupure automatique. Le refuser ici serait fermer une porte que la base
-      // laisse ouverte.
+      // Acces complet, profil a completer sous trente jours, aucune coupure
+      // automatique. Le refuser ici serait fermer une porte que la base laisse
+      // ouverte.
       await _monter(tester, statut: AccountStatus.provisionalActive);
       await tester.pumpAndSettle();
 
@@ -433,16 +428,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(t.enseignant.bienvenue.horsLigne), findsOneWidget);
-      // EA-HL-DOUBLE-1 (reprise) : la note dit ce qui ne peut pas se faire ;
-      // le bandeau seul dit « hors ligne ».
+      // La note dit ce qui ne peut pas se faire ; le bandeau seul dit « hors
+      // ligne ».
       expectHorsLigneUneFois();
       expect(find.text(t.enseignant.bienvenue.declarer), findsOneWidget);
     });
   });
 
-  // EA-HL-DOUBLE-1 (reprise) : captures de preuve, hors ligne, la note dit
-  // ce qui ne peut pas se faire, le bandeau seul dit le reseau. Sautees sans
-  // CAPTURE_DIR.
+  // Captures de preuve, hors ligne, la note dit ce qui ne peut pas se faire, le
+  // bandeau seul dit le reseau. Sautees sans CAPTURE_DIR.
   group(
     'ENS-01 : ce qui reste a configurer passe en premier (garde-cap, 07/11)',
     () {
@@ -517,8 +511,6 @@ void main() {
     },
   );
 
-  // ENS-01, garde-cap 07/11 : captures avant / apres (PHASE=avant ou apres),
-  // tout reste a faire, 390 x 844 (ce qu'on voit) et 390 x 2400 (l'ordre).
   group('Capture ENS-01 ordre et action', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -593,8 +585,6 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1d : sombre, Interface guidee et 320 texte x2 en LTR et
-  // RTL de la bienvenue hors ligne (revue EA-HL-DOUBLE-1c-R, mineur 2).
   // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1d', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);

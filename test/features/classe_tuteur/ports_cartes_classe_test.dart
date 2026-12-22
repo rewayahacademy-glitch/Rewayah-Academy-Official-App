@@ -1,7 +1,6 @@
-// PORTS-CARTES-CLASSE (pilote, 11/11/2026) : sans serveur des cartes de
-// classe (port de production « indisponible »), le bloc des cartes n'est pas
-// montre, jamais « pas encore ouvertes ». Contre-epreuve : avec le port de
-// demonstration, il revient.
+// Sans serveur des cartes de classe (port de production « indisponible »), le
+// bloc des cartes n'est pas montre, jamais « pas encore ouvertes ».
+// Contre-epreuve : avec le port de demonstration, il revient.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

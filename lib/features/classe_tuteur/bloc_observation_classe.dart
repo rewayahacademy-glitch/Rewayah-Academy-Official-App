@@ -26,7 +26,7 @@ String visitesDisponibles(int nombre) => nombre == 1
     : t.classe.observation.visites(nombre: nombre);
 
 /// « 1/2 visite restante » dit en toutes lettres, accorde, et « Aucune visite
-/// restante pour cette seance » a zero (decision du directeur, 1 bis-5).
+/// restante pour cette seance » a zero.
 String visitesRestantes(int nombre) => switch (nombre) {
   <= 0 => t.classe.observation.restanteAucune,
   1 => t.classe.observation.restanteUne,
@@ -204,9 +204,9 @@ class BlocObservationClasse extends ConsumerWidget {
     }
   }
 
-  /// Ouvre l'entree d'observation (lot O) par son adresse : le navigateur la
-  /// garde (retour, rechargement), et l'ecran d'entree revient a la classe
-  /// par `?classe=` et `?eleve=`, filtres par lui (identifiants seulement).
+  /// Ouvre l'entree d'observation par son adresse : le navigateur la garde
+  /// (retour, rechargement), et l'ecran d'entree revient a la classe par
+  /// `?classe=` et `?eleve=`, filtres par lui (identifiants seulement).
   void _ouvrir(BuildContext context, {required bool aide}) {
     GoRouter.of(context).go(
       Uri(

@@ -1,17 +1,10 @@
-// La page d'une famille (GESTION-ELEVES, V1-E-ELEVES-FAMILLES) : l'etat, le
-// contact, le responsable du dossier, l'arbre des liens (titulaire, second
-// adulte, enfants, adulte qui apprend), ce que les enseignants ont echange
-// (nombre et date, jamais le texte : decision C1) et le journal de la famille.
+// La page d'une famille : l'etat, le contact, le responsable du dossier,
+// l'arbre des liens (titulaire, second adulte, enfants, adulte qui apprend), ce
+// que les enseignants ont echange (nombre et date, jamais le texte : decision
+// C1) et le journal de la famille.
 //
-// V1-FAMILLE-GESTES (29/11/2026) : chaque carte de l'arbre porte son menu
-// « Corriger » ; le menu des trois points de l'en-tete propose « Ajouter un
-// enfant a cette famille » a cote de « Supprimer ce compte » ; les profils
-// retires comme doubles se lisent sous l'arbre, avec « Retablir le profil
-// retire ». Une seule feuille pour tous ces gestes (`FeuilleCorrection`).
+// Une seule feuille pour tous ces gestes (`FeuilleCorrection`).
 //
-// V1-GESTES-SUITE (29/11/2026) : apres un geste qui retire le profil d'eleve,
-// fait depuis le dossier de l'eleve, l'ecran arrive ici ; la page dit la phrase
-// de confirmation laissee par le geste (`retourGesteProvider`) et se relit.
 //
 // Rien n'est calcule ici : le serveur rend l'etat, l'arbre et le journal. Les
 // contacts arrivent vides pour une personne qui n'a pas le droit de les voir ;
@@ -406,10 +399,10 @@ class _FamillePageState extends ConsumerState<FamillePage> {
                   cle: t.ge.familles.page.courriel,
                   valeur: enTeteArabe(tit.courriel!),
                 ),
-              // LOT 5A (lignes 41 et 42, revue du 14/12) : le composant
-              // WhatsApp unique, toujours pose, meme sans courriel ni numero :
-              // il porte ses gestes (« Demander le numero » si le serveur le
-              // permet) ; seul le serveur dit si le contact est masque.
+              // Le composant WhatsApp unique, toujours pose, meme sans courriel
+              // ni numero : il porte ses gestes (« Demander le numero » si le
+              // serveur le permet) ; seul le serveur dit si le contact est
+              // masque.
               LigneWhatsappDirection(
                 cible: (candidatureId: null, profilId: tit.id),
                 retrait: false,

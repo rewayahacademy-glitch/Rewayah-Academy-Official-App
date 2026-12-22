@@ -81,8 +81,8 @@ enum EtapeEmetteur {
 
 /// Pourquoi la demande de code a echoue, lu dans le message du serveur.
 ///
-/// Le serveur ne rend pas de code d'erreur stable (DB-APP-06) : la
-/// correspondance se fait sur les textes connus de `creer_code_appairage`
+/// Le serveur ne rend pas de code d'erreur stable : la correspondance se fait
+/// sur les textes connus de `creer_code_appairage`
 /// (`0004_inscription_kyc_appairage.sql`, section 13). Un texte inconnu donne
 /// le message general ; le texte brut n'est jamais affiche.
 enum MotifErreurEmetteur {
@@ -188,10 +188,9 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
           _surReseau(suivant.hasValue && suivant.requireValue),
       fireImmediately: true,
     );
-    // AUTRE-PROFIL-ELEVE : rechargee sur son adresse, la page s'ouvre avant
-    // que la session connaisse le compte (mesure du 12/11/2026 sur la pile
-    // locale : `profileId` encore nul a la demande de code). Elle attend donc
-    // le compte, puis decide une seule fois : titulaire, rien ; sinon, le code.
+    // Rechargee sur son adresse, la page s'ouvre avant que la session connaisse
+    // le compte. Elle attend donc le compte, puis decide une seule fois :
+    // titulaire, rien ; sinon, le code.
     _abonnementSession = ref.listenManual<String?>(
       sessionProvider.select((SessionState s) => s.profileId),
       (String? _, String? profil) {
@@ -207,10 +206,10 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
     );
   }
 
-  /// AUTRE-PROFIL-ELEVE (12/11/2026) : le profil demande est celui du compte
-  /// connecte, le titulaire. Le serveur n'appaire jamais un compte tuteur
-  /// (`creer_code_appairage` n'accepte qu'un profil eleve) : aucune demande
-  /// de code, la page dit comment se connecter a son propre compte.
+  /// Le profil demande est celui du compte connecte, le titulaire. Le serveur
+  /// n'appaire jamais un compte tuteur (`creer_code_appairage` n'accepte qu'un
+  /// profil eleve) : aucune demande de code, la page dit comment se connecter a
+  /// son propre compte.
   bool get _titulaire => widget.eleveId == ref.read(sessionProvider).profileId;
 
   @override
@@ -241,8 +240,8 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
           .read(portStatutCodeAppairageProvider)
           .codeVivant(widget.eleveId);
     } on CapaciteIndisponible {
-      // DB-APP-02 : impossible de savoir. On demande un code, et l'ecran dira
-      // qu'il ne peut pas confirmer la connexion.
+      // On demande un code, et l'ecran dira qu'il ne peut pas confirmer la
+      // connexion.
       _suiviIndisponible = true;
     } on Object {
       // Lecture en echec (serveur, delai, reseau) : impossible de savoir si un
@@ -567,13 +566,11 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
     return cheminRetourValide(demande) ?? Routes.tuteurFoyerAppareils;
   }
 
-  // NAV-FAMILLE-ENSEIGNANT : la page empilee se retire ; sinon `?retour=`.
+  // La page empilee se retire ; sinon `?retour=`.
   void _retour() => retourBureau(context, repli: _cheminRetour());
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final String? prenom = ref
         .watch(elevesDuFoyerProvider)
@@ -671,9 +668,9 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
           enCours: _enCours,
         );
       case EtapeEmetteur.horsLigne:
-        // Hors ligne se dit une fois (EA-HL-DOUBLE-1) : le bandeau de
-        // `PageShell` le dit, en mots et en icone ; la carte dit ce qui
-        // manque, le code, et quand il reviendra.
+        // Hors ligne se dit une fois : le bandeau de `PageShell` le dit, en
+        // mots et en icone ; la carte dit ce qui manque, le code, et quand il
+        // reviendra.
         return _Resultat(
           icone: AppIcons.attente,
           ton: TonEtat.neutre,
@@ -732,7 +729,7 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
           titre: t.appareils.emetteur.erreur.plafondTitre,
           phrase: t.appareils.emetteur.erreur.plafondPhrase,
           libelleAction: t.appareils.emetteur.erreur.plafondAction,
-          // Le retrait vit sur la page des appareils de cet eleve (LD-3).
+          // Le retrait vit sur la page des appareils de cet eleve.
           onAction: () =>
               GoRouter.of(context)
                   .go(Routes.ficheEleveSousPage(widget.eleveId, 'appareils')),
@@ -846,12 +843,10 @@ class _Resultat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Le changement d'etat est annonce une fois, par son titre ; jamais le
-    // compte a rebours.
-    // UX-021 (WCAG 2.2 AA 4.1.2) : la zone annoncee garde ses enfants en
-    // noeuds distincts. Sans `container` ni `explicitChildNodes`, titre,
-    // phrase et bouton fondaient en UN bouton : « Generer un nouveau code »
-    // n'avait pas son propre noeud et le lecteur d'ecran ne pouvait pas
-    // l'activer seul.
+    // compte a rebours. La zone annoncee garde ses enfants en noeuds distincts.
+    // Sans `container` ni `explicitChildNodes`, titre, phrase et bouton
+    // fondaient en UN bouton : « Generer un nouveau code » n'avait pas son
+    // propre noeud et le lecteur d'ecran ne pouvait pas l'activer seul.
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -1097,7 +1092,6 @@ String _heure(DateTime? quand) {
   if (quand == null) {
     return '';
   }
-  // HEURES-PROFIL H1 : a l'heure du profil.
   return heureChezMoi(quand);
 }
 

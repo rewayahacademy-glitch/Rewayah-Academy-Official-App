@@ -1,9 +1,7 @@
-// ALERTE-1b : captures de preuve de la coque admin (demonstration) avec une
-// alerte urgente ouverte. Bandeau fige en haut et cloche a point, avant et
-// apres defilement de la page (Securite et audit, Journal ; Dossiers a
-// 320 px texte x2) ; clair et sombre ; LTR et RTL ; Interface guidee ; 390,
-// 1440, 320x640 a texte x2 (forme courte du bandeau). Jamais sans
-// `CAPTURE_DIR`.
+// Bandeau fige en haut et cloche a point, avant et apres defilement de la page
+// (Securite et audit, Journal ; Dossiers a 320 px texte x2) ; clair et sombre ;
+// LTR et RTL ; Interface guidee ; 390, 1440, 320x640 a texte x2 (forme courte
+// du bandeau). Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

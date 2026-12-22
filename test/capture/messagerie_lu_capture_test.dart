@@ -1,6 +1,6 @@
-// MESSAGERIE-LU (directeur, 14/11/2026) : les signes sous les messages de soi,
-// « Envoye » (une coche, pale) et « Lu » (deux coches, foncees), avec la date ;
-// fr et ar, 390 et 1440, clair et sombre. Jamais sans `CAPTURE_DIR`.
+// Les signes sous les messages de soi, « Envoye » (une coche, pale) et « Lu »
+// (deux coches, foncees), avec la date ; fr et ar, 390 et 1440, clair et
+// sombre. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

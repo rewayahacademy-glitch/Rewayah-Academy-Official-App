@@ -1,12 +1,12 @@
-// Pas 4 de l'import des formulaires (`ADM-23`) : les doublons.
+// Pas 4 de l'import des formulaires : les doublons.
 //
 // Une question : ces lignes viennent-elles de la meme personne ? Le serveur
-// propose des cas (des lignes qui partagent un courriel ou un telephone) ; chacun
-// dit la **nature** de sa cle (« Meme courriel »), jamais sa valeur. Sans choix,
-// la ligne la plus recente est gardee et les autres restent dans l'historique
-// (decision du directeur `CAND-Q16`) : l'ecran le dit, et la direction ne touche
-// que les cas ou elle veut autre chose. Toucher un cas ouvre sa question, sur une
-// page, en cartes qu'on touche ; le choix s'applique tout de suite.
+// propose des cas (des lignes qui partagent un courriel ou un telephone) ;
+// chacun dit la **nature** de sa cle (« Meme courriel »), jamais sa valeur.
+// Sans choix, la ligne la plus recente est gardee et les autres restent dans
+// l'historique : l'ecran le dit, et la direction ne touche que les cas ou elle
+// veut autre chose. Toucher un cas ouvre sa question, sur une page, en cartes
+// qu'on touche ; le choix s'applique tout de suite.
 library;
 
 import 'package:flutter/material.dart';

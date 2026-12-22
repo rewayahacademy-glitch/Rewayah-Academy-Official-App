@@ -12,12 +12,11 @@ import 'port_offres_admin.dart';
 /// `retirer_offre_horaire`. Le serveur reste la barriere : ce client n'ecrit
 /// aucune table.
 ///
-/// HORAIRES-MINUTES (03/12/2026) : un creneau a la minute (21:30) passe par
-/// la surcharge a sept arguments de `creer_offre_horaire`
-/// (`20261210209000`), qui n'a aucun defaut : PostgREST la choisit par le
-/// nom `p_minute_locale`, et `p_duree_minutes` y est toujours envoye (nul
-/// compris). A l'heure pleine, l'appel reste celui d'avant, mot pour mot :
-/// il marche avant comme apres l'installation de la migration.
+/// Un creneau a la minute (21:30) passe par la surcharge a sept arguments de
+/// `creer_offre_horaire` (`20261210209000`), qui n'a aucun defaut : PostgREST
+/// la choisit par le nom `p_minute_locale`, et `p_duree_minutes` y est toujours
+/// envoye (nul compris). A l'heure pleine, l'appel reste celui d'avant, mot
+/// pour mot : il marche avant comme apres l'installation de la migration.
 class OffresAdminSupabase implements PortOffresAdmin {
   /// Cree l'adaptateur.
   const OffresAdminSupabase(this._client);
@@ -47,13 +46,12 @@ class OffresAdminSupabase implements PortOffresAdmin {
 
   @override
   Future<List<OffreAdmin>> lister() async {
-    // Seules les colonnes accordees a `authenticated` par `0049` (GRANT
-    // SELECT par colonne) peuvent etre demandees : une colonne en plus et
-    // toute la requete tombe en 403. `retrait_motif` n'en fait pas partie,
-    // le motif de retrait n'est donc pas lu ici (restriction voulue ; reprend
-    // la PR #789). `minute_locale` n'est pas demandee non plus : elle
-    // n'existe qu'apres `20261210209000`, et cette liste ne doit pas tomber
-    // si l'application part en production avant la migration.
+    // Seules les colonnes accordees a `authenticated` par `0049` (GRANT SELECT
+    // par colonne) peuvent etre demandees : une colonne en plus et toute la
+    // requete tombe en 403. `retrait_motif` n'en fait pas partie, le motif de
+    // retrait n'est donc pas lu ici. `minute_locale` n'est pas demandee non
+    // plus : elle n'existe qu'apres `20261210209000`, et cette liste ne doit
+    // pas tomber si l'application part en production avant la migration.
     final List<Map<String, dynamic>> lignes = await _client
         .from('offres_horaires')
         .select(
@@ -155,15 +153,15 @@ class OffresAdminSupabase implements PortOffresAdmin {
   }
 }
 
-/// Traduit un `raise exception` de `0043` en phrase lisible, dans la langue
-/// de l'interface. Un message inconnu est rendu tel quel : mieux vaut le dire
-/// que l'avaler.
+/// Traduit un `raise exception` de `0043` en phrase lisible, dans la langue de
+/// l'interface. Un message inconnu est rendu tel quel : mieux vaut le dire que
+/// l'avaler.
 ///
-/// [aLaMinute] : la creation portait une minute (HORAIRES-MINUTES). Un
-/// doublon dit alors que les minutes ne distinguent pas encore deux creneaux
-/// de la meme heure (l'index `offres_horaires_motif_unique` les ignore), et
-/// une fonction introuvable (PGRST202) dit que le serveur n'accepte pas
-/// encore les minutes (migration pas encore installee).
+/// [aLaMinute] : la creation portait une minute. Un doublon dit alors que les
+/// minutes ne distinguent pas encore deux creneaux de la meme heure (l'index
+/// `offres_horaires_motif_unique` les ignore), et une fonction introuvable
+/// (PGRST202) dit que le serveur n'accepte pas encore les minutes (migration
+/// pas encore installee).
 String messageLisible(PostgrestException e, {bool aLaMinute = false}) {
   final String m = e.message;
   final s = t.admin.offres.serveur;

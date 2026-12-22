@@ -13,22 +13,19 @@ import 'shared_content_state.dart';
 
 /// L'etat partage d'une seance : le flux, la publication, la restauration.
 ///
-/// **C'est ici que l'exigence centrale du lot F se tient** : un arrivant tardif
-/// ou une reconnexion recupere l'etat COURANT sans dependre de l'historique des
-/// messages realtime (spec ligne 1200). Trois mecanismes concourent, et aucun
-/// n'est un rejeu de journal :
+/// Trois mecanismes concourent, et aucun n'est un rejeu de journal :
 ///
 /// 1. **Le backend fait autorite sur le contenu.** [restaurer] lit
-///    `PortEtatPartagePersistant`, jamais un tampon de paquets. LiveKit
-///    transporte, il ne conserve rien -- le socle le dit deja en clair
-///    (`LiveKitSessionProvider._republierContenu`).
+/// `PortEtatPartagePersistant`, jamais un tampon de paquets. LiveKit
+/// transporte, il ne conserve rien -- le socle le dit deja en clair
+/// (`LiveKitSessionProvider._republierContenu`).
 /// 2. **Chaque message fiable porte l'etat ENTIER a sa revision**, jamais un
-///    delta. Recevoir la revision 9 sans avoir vu 6, 7 ni 8 suffit : 9 est un
-///    etat complet. C'est ce qui rend l'historique inutile.
+/// delta. Recevoir la revision 9 sans avoir vu 6, 7 ni 8 suffit : 9 est un etat
+/// complet. C'est ce qui rend l'historique inutile.
 /// 3. **La revision, et elle seule, ordonne.** `ReducteurEtatPartage` refuse
-///    toute revision inferieure ou egale a la courante, qu'elle vienne du
-///    reseau ou du backend. Duplicata, paquet hors ordre et lecture servie par
-///    une replique en retard sont trois noms pour la meme situation.
+/// toute revision inferieure ou egale a la courante, qu'elle vienne du reseau
+/// ou du backend. Duplicata, paquet hors ordre et lecture servie par une
+/// replique en retard sont trois noms pour la meme situation.
 ///
 /// ## L'ordre des deux ecritures de [publier]
 ///
@@ -37,10 +34,10 @@ import 'shared_content_state.dart';
 /// salle existante :
 ///
 /// - backend puis diffusion : si la diffusion echoue, les connectes sont en
-///   retard d'une revision **mais un arrivant tardif obtient la bonne**, et la
-///   revision suivante les remet a jour ;
+/// retard d'une revision **mais un arrivant tardif obtient la bonne**, et la
+/// revision suivante les remet a jour ;
 /// - diffusion puis backend : si l'ecriture echoue, les connectes voient un
-///   etat qu'aucun arrivant ne verra jamais. La classe diverge en silence.
+/// etat qu'aucun arrivant ne verra jamais. La classe diverge en silence.
 ///
 /// Le second cas est le seul des deux qui produise deux verites. On prend le
 /// premier.

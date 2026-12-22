@@ -1,18 +1,11 @@
-// TB-12 (recette, K-07) : les preuves qui n'existaient que sur
-// DemoSallePage montee seule, rejouees depuis la VRAIE coquille.
+// Les preuves qui n'existaient que sur DemoSallePage montee seule, rejouees
+// depuis la VRAIE coquille.
 //
 // Chaque test monte l'application sur son vrai routeur (`routeurProvider`),
-// ouvre /demo/salle, tape le lien de la situation (lien-<role>-tb-<sit>),
-// puis les vrais boutons, comme une personne. Couverts : R-05 (support non
-// charge), UX-18 (Tableau puis Avec notes), UX-13 (mesures au bureau 1440),
-// UX-15 (Commandes en focus puis Reduire), R-02 (un clic par affichage, le
-// cercle garde), R-18 (support arabe en interface arabe, annote) et UX-02
-// (la souris revele la barre sans monter les Commandes).
+// ouvre /demo/salle, tape le lien de la situation (lien-<role>-tb-<sit>), puis
+// les vrais boutons, comme une personne.
 //
-// Limite : la demonstration n'a ni serveur ni second appareil. Ce qui
-// exige la diffusion (R-18 vu par un eleve distant) reste « non
-// verifiable sans BR-1 » ; la preuve ici porte sur le depot d'annotations
-// de la salle (AnnotationsMemoire) et la vue rendue.
+// Limite : la demonstration n'a ni serveur ni second appareil.
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';

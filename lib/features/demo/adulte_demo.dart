@@ -115,8 +115,7 @@ enum VueDemoAdulte { titulaire, secondAdulte }
 
 /// La ligne famille de la personne qui regarde (UX_REVIEW_07 ligne 5 a) :
 /// jamais deux a la fois. Elle decide des ecrans permis
-/// (`ecranPermisDemoAdulte`). C'etait celle de Mon espace (EA-4), supprime
-/// par MON-ESPACE-ADULTE-SUPPR (11/11/2026) ; la demonstration la garde.
+/// (`ecranPermisDemoAdulte`).
 enum LigneFamilleDemo {
   /// Adulte seul : « Ajouter ma famille ».
   ajouterMaFamille,
@@ -183,10 +182,10 @@ abstract final class DonneesAdulteDemo {
     ),
   ];
 
-  /// Vrai si, dans cet etat, le titulaire a un foyer. Seul l'adulte seul n'en
-  /// a pas. Dans le cas 21 (l'adulte invite est deja dans un autre foyer), le
-  /// titulaire qui a invite garde son foyer et ses enfants (revue d'EA-4c) :
-  /// c'est l'invite qui ne peut pas le rejoindre (doc section 11).
+  /// Vrai si, dans cet etat, le titulaire a un foyer. Seul l'adulte seul n'en a
+  /// pas. Dans le cas 21 (l'adulte invite est deja dans un autre foyer), le
+  /// titulaire qui a invite garde son foyer et ses enfants : c'est l'invite qui
+  /// ne peut pas le rejoindre (doc section 11).
   static bool aUnFoyer(EtatDemoAdulte etat) =>
       etat != EtatDemoAdulte.adulteSeul;
 
@@ -261,9 +260,9 @@ abstract final class DonneesAdulteDemo {
       ),
   ];
 
-  /// L'historique des seances passees (DASH-EA-PROD, « Voir tout » de
-  /// l'Accueil) : les trois dernieres seances, puis les lundis d'aout de la
-  /// meme Classe. Une seule absence, comme dans les dernieres.
+  /// L'historique des seances passees : les trois dernieres seances, puis les
+  /// lundis d'aout de la meme Classe. Une seule absence, comme dans les
+  /// dernieres.
   static List<SeancePasseeAdulte> historiqueSeances() => <SeancePasseeAdulte>[
     ...dernieresSeances(),
     for (final (int i, (int jour, String date)) in <(int, String)>[
@@ -291,12 +290,12 @@ abstract final class DonneesAdulteDemo {
       ),
   ];
 
-  /// L'accueil de la personne qui regarde, ou `null` quand la demonstration
-  /// n'a pas sa Classe.
+  /// L'accueil de la personne qui regarde, ou `null` quand la demonstration n'a
+  /// pas sa Classe.
   ///
-  /// Le second adulte est eleve d'une AUTRE Classe (EA-BR-13) : comme pour Ma
-  /// classe, son accueil garde le fournisseur reel (indisponible) plutot que
-  /// de montrer la Classe An-Nour du titulaire (EA-5, report d'EA-2).
+  /// Le second adulte est eleve d'une AUTRE Classe : comme pour Ma classe, son
+  /// accueil garde le fournisseur reel (indisponible) plutot que de montrer la
+  /// Classe An-Nour du titulaire.
   static AccueilAdulteVM? accueil(
     GenreTitulaireDemo genre,
     VueDemoAdulte vue,
@@ -317,8 +316,8 @@ abstract final class DonneesAdulteDemo {
     bool foyerNouveau = false,
   }) => aUnFoyer(etat) && !foyerNouveau ? enfants : const <EleveDuFoyer>[];
 
-  /// L'etat de la place adulte vu par le titulaire (F21, EA-5, EA-BR-14).
-  /// Une invitation expiree ou annulee rend la place libre, sans delai (F5).
+  /// L'etat de la place adulte vu par le titulaire. Une invitation expiree ou
+  /// annulee rend la place libre, sans delai (F5).
   static EtatPlaceAdulte place(EtatDemoAdulte etat, GenreTitulaireDemo genre) {
     final DateTime? fin = finDelaiPour(etat);
     if (fin != null) return DelaiEnCours(fin);
@@ -329,17 +328,17 @@ abstract final class DonneesAdulteDemo {
       );
     }
     return switch (etat) {
-      // Cas 21 : la reponse a l'invitation reste neutre pour le titulaire
-      // (F4) ; il ne sait pas que l'invite est deja ailleurs, sa place dit
-      // l'invitation envoyee (EA-BR-17).
+      // Cas 21 : la reponse a l'invitation reste neutre pour le titulaire (F4)
+      // ; il ne sait pas que l'invite est deja ailleurs, sa place dit
+      // l'invitation envoyee.
       EtatDemoAdulte.invitationEnAttente ||
       EtatDemoAdulte.dejaDansUnAutreFoyer => invitationEnvoyee(genre),
       EtatDemoAdulte.invitationExpiree => const PlaceDisponible(
         precedente: FinInvitation.expiree,
       ),
-      // Reponse tardive apres annulation (doc section 5.2, EA-6c) : la
-      // demonstration fait arriver l'acceptation de l'invitee APRES
-      // l'annulation ; le serveur de demonstration ne rattache personne.
+      // Reponse tardive apres annulation : la demonstration fait arriver
+      // l'acceptation de l'invitee APRES l'annulation ; le serveur de
+      // demonstration ne rattache personne.
       EtatDemoAdulte.invitationAnnulee => acceptationRecue(
         const PlaceDisponible(precedente: FinInvitation.annulee),
         prenomSecondAdulte(genre),
@@ -350,26 +349,25 @@ abstract final class DonneesAdulteDemo {
     };
   }
 
-  /// Le serveur de demonstration recoit l'acceptation de [prenom] (EA-BR-15) :
-  /// seule une invitation encore envoyee rattache le second adulte ; une
-  /// acceptation qui arrive apres l'annulation ou l'expiration (reponse
-  /// tardive, doc section 5.2) ne rattache personne et la place reste telle
-  /// quelle (EA-6c).
+  /// Le serveur de demonstration recoit l'acceptation de [prenom] : seule une
+  /// invitation encore envoyee rattache le second adulte ; une acceptation qui
+  /// arrive apres l'annulation ou l'expiration (reponse tardive, doc section
+  /// 5.2) ne rattache personne et la place reste telle quelle.
   static EtatPlaceAdulte acceptationRecue(
     EtatPlaceAdulte place,
     String prenom,
   ) => place is InvitationEnvoyee ? PlaceOccupee(prenom) : place;
 
-  /// La date de l'invitation recue par le second adulte (EA-7), une donnee
-  /// de demonstration rendue telle quelle.
+  /// La date de l'invitation recue par le second adulte, une donnee de
+  /// demonstration rendue telle quelle.
   static final DateTime dateInvitation = DateTime.utc(2026, 9, 26, 16);
 
-  /// L'invitation que le second adulte lit dans son propre compte (EA-7,
-  /// EA-BR-20), ou `null` quand cette situation n'en a pas.
+  /// L'invitation que le second adulte lit dans son propre compte, ou `null`
+  /// quand cette situation n'en a pas.
   ///
   /// - en attente : a repondre ; annulee : la page lue AVANT l'annulation,
-  ///   l'acceptation arrive trop tard (reponse tardive, doc section 5.2) ;
-  ///   erreur reseau et double envoi : la reponse elle-meme ;
+  /// l'acceptation arrive trop tard (reponse tardive, doc section 5.2) ; erreur
+  /// reseau et double envoi : la reponse elle-meme ;
   /// - nouvelle demande apres le delai : un remplacement, le texte T2 ;
   /// - deja dans un autre foyer : la forme neutre (F4, doc section 11) ;
   /// - expiree : plus valable ;
@@ -397,10 +395,10 @@ abstract final class DonneesAdulteDemo {
     };
   }
 
-  /// Ce que le serveur de demonstration rend a une acceptation (EA-BR-20) :
-  /// l'attente de validation pour un remplacement, rien pour une invitation
-  /// annulee entre-temps (personne n'est rattache), la forme neutre pour un
-  /// compte deja ailleurs, sinon le rattachement.
+  /// Ce que le serveur de demonstration rend a une acceptation : l'attente de
+  /// validation pour un remplacement, rien pour une invitation annulee
+  /// entre-temps (personne n'est rattache), la forme neutre pour un compte deja
+  /// ailleurs, sinon le rattachement.
   static EtatInvitationRecue acceptationDe(
     EtatDemoAdulte etat,
     GenreTitulaireDemo genre,
@@ -411,15 +409,15 @@ abstract final class DonneesAdulteDemo {
     _ => InvitationAcceptee(prenomTitulaire(genre)),
   };
 
-  /// La situation que l'Accueil (et toute page rouverte ensuite) lit apres
-  /// la reponse, jamais l'invitation « a repondre » d'avant (revue EA-7) :
+  /// La situation que l'Accueil (et toute page rouverte ensuite) lit apres la
+  /// reponse, jamais l'invitation « a repondre » d'avant :
   /// - acceptee : le second adulte rattache ; remplacement : en attente de
-  ///   validation ;
-  /// - refusee : l'invitation n'existe plus, la place du titulaire est libre
-  ///   (« Le foyer n'a pas de second adulte ») ;
-  /// - reponse tardive : l'invitation n'est plus valable, comme une
-  ///   invitation expiree (la demonstration n'a qu'une situation qui la
-  ///   rende ainsi au second adulte) ;
+  /// validation ;
+  /// - refusee : l'invitation n'existe plus, la place du titulaire est libre («
+  /// Le foyer n'a pas de second adulte ») ;
+  /// - reponse tardive : l'invitation n'est plus valable, comme une invitation
+  /// expiree (la demonstration n'a qu'une situation qui la rende ainsi au
+  /// second adulte) ;
   /// - forme neutre : rien ne change.
   static EtatDemoAdulte apresReponse(
     EtatDemoAdulte etat,
@@ -432,16 +430,16 @@ abstract final class DonneesAdulteDemo {
     _ => etat,
   };
 
-  /// La date de la notification d'un depart (EA-8), une donnee de
-  /// demonstration rendue telle quelle.
+  /// La date de la notification d'un depart, une donnee de demonstration rendue
+  /// telle quelle.
   static final DateTime dateDepart = DateTime.utc(2026, 9, 28, 9);
 
   /// La notification d'un depart, visible dans le centre de notifications de
-  /// l'AUTRE adulte (F16, doc section 9.3, EA-BR-21), ou `null` :
+  /// l'AUTRE adulte, ou `null` :
   /// - le second adulte a quitte : le titulaire en est informe ;
-  /// - le titulaire l'a retire : le second adulte en est informe, accorde a
-  ///   son genre (« retiree », « retire »).
-  /// Celui qui agit lit le resultat de son geste, pas une notification.
+  /// - le titulaire l'a retire : le second adulte en est informe, accorde a son
+  /// genre (« retiree », « retire »). Celui qui agit lit le resultat de son
+  /// geste, pas une notification.
   static String? notificationDepart(
     EtatDemoAdulte etat,
     GenreTitulaireDemo genre,
@@ -460,8 +458,8 @@ abstract final class DonneesAdulteDemo {
     _ => null,
   };
 
-  /// La date du depot de la demande de reprise (EA-11), une donnee de
-  /// demonstration rendue telle quelle.
+  /// La date du depot de la demande de reprise, une donnee de demonstration
+  /// rendue telle quelle.
   static final DateTime dateDepotReprise = DateTime.utc(2026, 9, 29, 10);
 
   /// La date a partir de laquelle l'administration peut examiner la demande
@@ -469,13 +467,12 @@ abstract final class DonneesAdulteDemo {
   /// serveur de demonstration, jamais un calcul (F17).
   static final DateTime examenRepriseLe = DateTime.utc(2026, 10, 29);
 
-  /// La date des notifications qui suivent la demande (EA-11), une donnee de
+  /// La date des notifications qui suivent la demande, une donnee de
   /// demonstration rendue telle quelle.
   static final DateTime dateSuiteReprise = DateTime.utc(2026, 10, 30, 9);
 
-  /// La demande de reprise que le second adulte lit (EA-11, EA-BR-27) :
-  /// aucune tant que la situation n'en a pas, sinon le statut rendu (doc
-  /// section 18, cas 16 a 20).
+  /// La demande de reprise que le second adulte lit : aucune tant que la
+  /// situation n'en a pas, sinon le statut rendu (doc section 18, cas 16 a 20).
   static EtatReprise reprise(EtatDemoAdulte etat) {
     RepriseDemande demande(StatutReprise statut) => RepriseDemande(
       statut: statut,
@@ -498,12 +495,11 @@ abstract final class DonneesAdulteDemo {
     };
   }
 
-  /// La demande de reprise que le titulaire lit (EA-11, EA-BR-28), ou `null`
-  /// quand il n'y en a aucune pour lui. CHOIX DE DEMONSTRATION : apres 30
-  /// jours sans reponse, le refus reste possible (rien n'est transfere, doc
-  /// section 12.3) ; c'est le serveur qui le dira (EA-BR-28). Apres la
-  /// decision de l'administration, la demonstration ne modelise pas la
-  /// succession cote titulaire (EA-BR-17).
+  /// La demande de reprise que le titulaire lit, ou `null` quand il n'y en a
+  /// aucune pour lui. CHOIX DE DEMONSTRATION : apres 30 jours sans reponse, le
+  /// refus reste possible (rien n'est transfere, doc section 12.3) ; c'est le
+  /// serveur qui le dira. Apres la decision de l'administration, la
+  /// demonstration ne modelise pas la succession cote titulaire.
   static DemandeRepriseRecue? repriseTitulaire(EtatDemoAdulte etat) =>
       switch (etat) {
         EtatDemoAdulte.repriseDemandee ||
@@ -513,11 +509,11 @@ abstract final class DonneesAdulteDemo {
         _ => null,
       };
 
-  /// La notification d'une demande de reprise (EA-11), ou `null` :
-  /// - le titulaire : le texte du doc section 12.2 (sans le nom du
-  ///   demandeur, Q11) ;
+  /// La notification d'une demande de reprise, ou `null` :
+  /// - le titulaire : le texte du doc section 12.2 (sans le nom du demandeur,
+  /// Q11) ;
   /// - le second adulte : chaque suite de sa demande (libelles provisoires,
-  ///   lexique D4).
+  /// lexique D4).
   static String? notificationReprise(EtatDemoAdulte etat, VueDemoAdulte vue) {
     final n = t.adulte.reprise.notifications;
     return switch ((etat, vue)) {
@@ -535,12 +531,12 @@ abstract final class DonneesAdulteDemo {
     };
   }
 
-  /// La page Forfait famille du second adulte rattache (EA-8, EA-BR-22).
+  /// La page Forfait famille du second adulte rattache.
   static ForfaitFamilleVM forfaitFamille(GenreTitulaireDemo genre) =>
       ForfaitFamilleVM(prenomTitulaire: prenomTitulaire(genre));
 
-  /// L'invitation envoyee au second adulte (EA-6, EA-BR-15) : le prenom et
-  /// l'adresse fictive (RFC 2606) que le titulaire a saisis.
+  /// L'invitation envoyee au second adulte : le prenom et l'adresse fictive
+  /// (RFC 2606) que le titulaire a saisis.
   static InvitationEnvoyee invitationEnvoyee(GenreTitulaireDemo genre) =>
       InvitationEnvoyee(
         prenom: prenomSecondAdulte(genre),
@@ -548,8 +544,8 @@ abstract final class DonneesAdulteDemo {
             '${prenomSecondAdulte(genre).toLowerCase()}.diallo@example.com',
       );
 
-  /// Ma famille du titulaire (EA-5) : la place adulte selon son genre (F3),
-  /// sans photo livree (initiales en repli, E5).
+  /// Ma famille du titulaire : la place adulte selon son genre (F3), sans photo
+  /// livree (initiales en repli, E5).
   static FoyerTitulaireVM foyerTitulaire(
     EtatDemoAdulte etat,
     GenreTitulaireDemo genre,
@@ -558,23 +554,23 @@ abstract final class DonneesAdulteDemo {
     place: place(etat, genre),
   );
 
-  /// Les soldes du foyer vus par le titulaire (EA-9, EA-BR-23), tels que le
-  /// serveur de demonstration les rendrait : le titulaire, le second adulte
-  /// seulement s'il est rattache (ses initiales, aucune photo ni Classe, Q4,
-  /// F6), puis les enfants.
+  /// Les soldes du foyer vus par le titulaire, tels que le serveur de
+  /// demonstration les rendrait : le titulaire, le second adulte seulement s'il
+  /// est rattache (ses initiales, aucune photo ni Classe, Q4, F6), puis les
+  /// enfants.
   ///
   /// Les libelles sont des libelles de demonstration MARQUES comme tels, sans
   /// quantite ni unite (decision E2 = c, revue EA-R m3 et m17) : l'unite du
   /// solde n'est pas fixee (Q9, doc section 20.3), comme pour la recharge ;
-  /// l'exception « Bientôt épuisé »
-  /// est RENDUE par la demonstration, jamais deduite d'un seuil (F12). Le
-  /// recapitulatif est une phrase rendue, ecrite ici pour chaque cas, jamais
-  /// additionnee dans Flutter (F9). Oumar n'a pas la pastille « Inactif » de
-  /// la planche : son acces, dans Ma famille, est sans echeance, et la
-  /// demonstration ne se contredit pas d'un ecran a l'autre.
+  /// l'exception « Bientôt épuisé » est RENDUE par la demonstration, jamais
+  /// deduite d'un seuil (F12). Le recapitulatif est une phrase rendue, ecrite
+  /// ici pour chaque cas, jamais additionnee dans Flutter (F9). Oumar n'a pas
+  /// la pastille « Inactif » de la planche : son acces, dans Ma famille, est
+  /// sans echeance, et la demonstration ne se contredit pas d'un ecran a
+  /// l'autre.
   ///
-  /// Le foyer que l'adulte seul vient d'ouvrir ([foyerNouveau], EA-PL) n'a
-  /// que le titulaire : ni second adulte rattache, ni enfant.
+  /// Le foyer que l'adulte seul vient d'ouvrir ([foyerNouveau], EA-PL) n'a que
+  /// le titulaire : ni second adulte rattache, ni enfant.
   static SoldesFoyer soldes(
     EtatDemoAdulte etat,
     GenreTitulaireDemo genre, {
@@ -623,11 +619,10 @@ abstract final class DonneesAdulteDemo {
     );
   }
 
-  /// Les finances du foyer vues par le titulaire (revue FI-VAGUE-R R1-06,
-  /// E-11) : les memes beneficiaires que [soldes], dans le meme ordre, lus
-  /// par la Finance (`DonneesFinanceDemo`, seule source de ses donnees).
-  /// Ma famille les montre comme le Foyer du tuteur : la synthese, puis la
-  /// finance de chaque enfant sur sa carte.
+  /// Les finances du foyer vues par le titulaire : les memes beneficiaires que
+  /// [soldes], dans le meme ordre, lus par la Finance (`DonneesFinanceDemo`,
+  /// seule source de ses donnees). Ma famille les montre comme le Foyer du
+  /// tuteur : la synthese, puis la finance de chaque enfant sur sa carte.
   static List<FinancesProfil> finances(
     EtatDemoAdulte etat,
     GenreTitulaireDemo genre, {
@@ -655,14 +650,14 @@ abstract final class DonneesAdulteDemo {
   /// L'identifiant de l'offre B de la demonstration.
   static const String offreB = 'demo-offre-b';
 
-  /// Les offres de recharge de la demonstration (EA-10, EA-BR-24). Le prix
-  /// reprend la planche 4.3 (« 5,00 € »), MARQUE « (démonstration) » (F12,
-  /// revue EA-R m4) ; le solde attribue est un libelle
-  /// de demonstration MARQUE comme tel, sans quantite d'unites : l'unite du
-  /// solde n'est pas fixee (doc section 20.3, 00_MAQUETTES 4.1 C3) et une
-  /// quantite a cote d'un prix ramenerait le taux retire (4.2 C2, E2). Ni
-  /// taux ni formule (F12, 00_MAQUETTES section 3). Aucune remise n'est
-  /// rendue : la planche la calcule (10 %), le doc ne la fixe pas (section 20).
+  /// Les offres de recharge de la demonstration. Le prix reprend la planche 4.3
+  /// (« 5,00 € »), MARQUE « (démonstration) » (F12, revue EA-R m4) ; le solde
+  /// attribue est un libelle de demonstration MARQUE comme tel, sans quantite
+  /// d'unites : l'unite du solde n'est pas fixee (doc section 20.3,
+  /// 00_MAQUETTES 4.1 C3) et une quantite a cote d'un prix ramenerait le taux
+  /// retire (4.2 C2, E2). Ni taux ni formule (F12, 00_MAQUETTES section 3).
+  /// Aucune remise n'est rendue : la planche la calcule (10 %), le doc ne la
+  /// fixe pas (section 20).
   static List<OffreRecharge> get _offresRecharge => <OffreRecharge>[
     OffreRecharge(
       id: offreA,
@@ -696,9 +691,8 @@ abstract final class DonneesAdulteDemo {
     };
   }
 
-  /// Les beneficiaires de la recharge (EA-10, EA-BR-24) : ceux des soldes
-  /// (EA-9), dans le meme ordre, chacun avec les offres que le serveur rend
-  /// pour lui.
+  /// Les beneficiaires de la recharge : ceux des soldes, dans le meme ordre,
+  /// chacun avec les offres que le serveur rend pour lui.
   static List<BeneficiaireRecharge> beneficiairesRecharge(
     EtatDemoAdulte etat,
     GenreTitulaireDemo genre, {
@@ -725,17 +719,17 @@ abstract final class DonneesAdulteDemo {
       ),
   ];
 
-  /// Le montant de l'offre A, en unites mineures (FI-7) : la recharge se
-  /// choisit par montants, chaque montant de la demonstration reprend le
-  /// prix d'une offre de la planche 4.3.
+  /// Le montant de l'offre A, en unites mineures : la recharge se choisit par
+  /// montants, chaque montant de la demonstration reprend le prix d'une offre
+  /// de la planche 4.3.
   static const Montant montantOffreA = Montant(500, 'EUR');
 
-  /// Le montant de l'offre B, en unites mineures (FI-7).
+  /// Le montant de l'offre B, en unites mineures.
   static const Montant montantOffreB = Montant(1000, 'EUR');
 
-  /// Le recapitulatif de montants choisis (FI-7) : chaque montant est
-  /// ramene a l'offre de meme prix, puis le recapitulatif des offres ; un
-  /// montant que la demonstration ne propose pas est refuse.
+  /// Le recapitulatif de montants choisis : chaque montant est ramene a l'offre
+  /// de meme prix, puis le recapitulatif des offres ; un montant que la
+  /// demonstration ne propose pas est refuse.
   static RecapitulatifRecharge recapitulatifMontants(
     EtatDemoAdulte etat,
     GenreTitulaireDemo genre,
@@ -753,11 +747,11 @@ abstract final class DonneesAdulteDemo {
       ),
   ], foyerNouveau: foyerNouveau);
 
-  /// Le recapitulatif que le SERVEUR de demonstration arrete pour ces choix
-  /// (EA-10, EA-BR-24) : une ligne par beneficiaire choisi, dans l'ordre des
-  /// beneficiaires, et le total. Le total est une donnee fixee d'avance par
-  /// le serveur de demonstration ; l'ecran l'affiche tel quel, il
-  /// n'additionne jamais rien (F12).
+  /// Le recapitulatif que le SERVEUR de demonstration arrete pour ces choix :
+  /// une ligne par beneficiaire choisi, dans l'ordre des beneficiaires, et le
+  /// total. Le total est une donnee fixee d'avance par le serveur de
+  /// demonstration ; l'ecran l'affiche tel quel, il n'additionne jamais rien
+  /// (F12).
   static RecapitulatifRecharge recapitulatifRecharge(
     EtatDemoAdulte etat,
     GenreTitulaireDemo genre,
@@ -867,7 +861,7 @@ abstract final class DonneesAdulteDemo {
       '${prenomVue(genre, vue).toLowerCase()}.diallo@example.com';
 
   /// L'identite de la personne qui regarde, telle que le port du Compte la
-  /// rendrait (`identiteTitulaireProvider`, EA-4).
+  /// rendrait.
   static IdentiteTitulaire identite(
     GenreTitulaireDemo genre,
     VueDemoAdulte vue,

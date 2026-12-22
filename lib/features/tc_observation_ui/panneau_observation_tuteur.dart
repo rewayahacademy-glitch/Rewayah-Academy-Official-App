@@ -19,9 +19,7 @@ import 'barre_commandes_observation.dart';
 import 'compteur_visite.dart';
 import 'vue_observation_tuteur.dart';
 
-/// La salle d'observation : ce que le tuteur voit pendant sa visite (lot O,
-/// sous-paquet 2 ; maquettes V8 M3, M4 et D1, decision du directeur `03`
-/// section 1 bis-5).
+/// La salle d'observation : ce que le tuteur voit pendant sa visite.
 ///
 /// **Presentation seule, aucun provider.** Le panneau recoit une
 /// [VueObservationTuteur] deja calculee : c'est ce qui rend l'invariant « aucun
@@ -41,9 +39,9 @@ import 'vue_observation_tuteur.dart';
 /// rendu serait une seconde Bibliotheque. Tant que l'hote n'en fournit pas, le
 /// panneau le dit en clair.
 ///
-/// **Aucun faux direct** : la pastille suit l'etat reel du lien
-/// ([etatSalle]) ; pendant une reconnexion elle dit « Reconnexion » et le
-/// decompte continue, jamais remis a zero.
+/// **Aucun faux direct** : la pastille suit l'etat reel du lien ([etatSalle]) ;
+/// pendant une reconnexion elle dit « Reconnexion » et le decompte continue,
+/// jamais remis a zero.
 class PanneauObservationTuteur extends StatefulWidget {
   /// Cree le panneau.
   const PanneauObservationTuteur({
@@ -99,10 +97,10 @@ class PanneauObservationTuteur extends StatefulWidget {
   /// « Quitter » empecherait le tuteur de la refermer.
   final bool videoIndisponible;
 
-  /// Vrai pour un parent (le cas d'origine). Faux pour la direction qui
-  /// regarde sans etre vue (O1, 02/11/2026) : ni decompte (aucun quota cote
-  /// serveur), ni vignette « Votre enfant », ni « votre temps continue de
-  /// s'ecouler » ; une ligne dit qu'elle regarde sans etre vue.
+  /// Vrai pour un parent (le cas d'origine). Faux pour la direction qui regarde
+  /// sans etre vue : ni decompte (aucun quota cote serveur), ni vignette «
+  /// Votre enfant », ni « votre temps continue de s'ecouler » ; une ligne dit
+  /// qu'elle regarde sans etre vue.
   final bool parent;
 
   @override
@@ -204,12 +202,11 @@ class _PanneauObservationTuteurEtat extends State<PanneauObservationTuteur> {
   );
 
   /// Telephone (M4) : en-tete, support, deux vignettes cote a cote. Le support
-  /// remplit la hauteur restante, jamais moins que [_hauteurMinSupport] :
-  /// quand la hauteur manque (telephone en paysage, texte agrandi, Interface
-  /// guidee), la page lui donne de quoi montrer l'en-tete, le support et les
-  /// vignettes entiers, et c'est la page qui defile (PAGESHELL-200-1c,
-  /// PAGESHELL-200-1d) ; jamais un debordement, jamais une camera cachee
-  /// dans un defileur imbrique.
+  /// remplit la hauteur restante, jamais moins que [_hauteurMinSupport] : quand
+  /// la hauteur manque (telephone en paysage, texte agrandi, Interface guidee),
+  /// la page lui donne de quoi montrer l'en-tete, le support et les vignettes
+  /// entiers, et c'est la page qui defile ; jamais un debordement, jamais une
+  /// camera cachee dans un defileur imbrique.
   Widget _corpsTelephone() => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints cadre) {
       if (_agrandi) {
@@ -246,11 +243,11 @@ class _PanneauObservationTuteurEtat extends State<PanneauObservationTuteur> {
     },
   );
 
-  /// Des la tablette (D1) : en-tete, puis le support a environ trois
-  /// quarts de la largeur et la colonne des vignettes a droite. Quand la
-  /// hauteur manque (texte a 300 % sur une tablette, la barre en deux
-  /// rangees), la salle defile avec un support de hauteur minimale, comme
-  /// sur telephone : jamais un debordement (PAGESHELL-200-1).
+  /// Des la tablette (D1) : en-tete, puis le support a environ trois quarts de
+  /// la largeur et la colonne des vignettes a droite. Quand la hauteur manque
+  /// (texte a 300 % sur une tablette, la barre en deux rangees), la salle
+  /// defile avec un support de hauteur minimale, comme sur telephone : jamais
+  /// un debordement.
   Widget _corpsLarge() => Builder(
     builder: (BuildContext context) {
       final Widget salle = Row(
@@ -333,11 +330,9 @@ class _PanneauObservationTuteurEtat extends State<PanneauObservationTuteur> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // PAGESHELL-200-1b : en Interface guidee a 320 px et 200 %, le titre
-        // serre contre la pastille se coupait dans un mot (« Class / e »).
         // La pastille passe sous le titre quand les deux ne tiennent pas sur
-        // une ligne ; le titre garde toute la largeur, et un mot trop long
-        // pour elle se reduit (borne de lisibilite) au lieu d'etre coupe.
+        // une ligne ; le titre garde toute la largeur, et un mot trop long pour
+        // elle se reduit (borne de lisibilite) au lieu d'etre coupe.
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -517,8 +512,8 @@ class _Vignette extends StatelessWidget {
         ? SizedBox.expand(child: image)
         : ColoredBox(
             color: palette.surfaceSunken.background,
-            // AVATAR-1 : le petit cercle du composant partage, contenu dans la
-            // vignette ; la legende est l'unique ligne de texte.
+            // Le petit cercle du composant partage, contenu dans la vignette ;
+            // la legende est l'unique ligne de texte.
             child: p == null
                 ? Center(
                     child: Padding(
@@ -536,14 +531,14 @@ class _Vignette extends StatelessWidget {
                       ),
                     ),
                   )
-                // TUILE-TUTEUR-1 : la meme tuile sans image que la salle et
-                // la scene live (VIDEO-TUILE-1) : cercle, nom centre dessous ;
-                // « Camera fermee » est lu, la tuile parle dans son coin.
+                // La meme tuile sans image que la salle et la scene live :
+                // cercle, nom centre dessous ; « Camera fermee » est lu, la
+                // tuile parle dans son coin.
                 : TuileSansImage(
                     prenom: p.nom,
                     nom: nom,
-                    // PHOTOS-A : la photo de la personne par son id
-                    // (l'identite LiveKit est son identifiant de profil).
+                    // La photo de la personne par son id (l'identite LiveKit
+                    // est son identifiant de profil).
                     personneId: p.identite.isEmpty ? null : p.identite,
                     libelleSansImage: v.cameraFermee,
                     styleNom: palette.surfaceSunken.applyTo(
@@ -692,14 +687,14 @@ class _Etiquette extends StatelessWidget {
   }
 }
 
-/// La salle du telephone dans son defileur (PAGESHELL-200-1c) : l'en-tete,
-/// le support, les vignettes.
+/// La salle du telephone dans son defileur : l'en-tete, le support, les
+/// vignettes.
 ///
-/// L'en-tete et les vignettes gardent leur hauteur naturelle ; le support
-/// prend ce qu'ils laissent de [hauteur] (celle du defileur), jamais moins
-/// que [_PanneauObservationTuteurEtat._hauteurMinSupport]. Quand la salle
-/// tient, rien ne defile ; sinon, le support garde sa hauteur lisible au
-/// lieu d'etre ecrase (102 px en Interface guidee a 390x844, avant).
+/// L'en-tete et les vignettes gardent leur hauteur naturelle ; le support prend
+/// ce qu'ils laissent de [hauteur] (celle du defileur), jamais moins que
+/// [_PanneauObservationTuteurEtat._hauteurMinSupport]. Quand la salle tient,
+/// rien ne defile ; sinon, le support garde sa hauteur lisible au lieu d'etre
+/// ecrase (102 px en Interface guidee a 390x844, avant).
 class _PileTelephone extends MultiChildRenderObjectWidget {
   const _PileTelephone({
     required this.hauteur,

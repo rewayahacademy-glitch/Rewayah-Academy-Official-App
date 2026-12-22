@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../../core/enseignant/modeles_enseignant.dart';
 
-/// Les quatre anomalies que la revue de groupe (`ENS-08`) sait montrer.
+/// Les quatre anomalies que la revue de groupe sait montrer.
 ///
 /// **Quatre, et pas une cinquieme.** Ce sont celles du contrat : un palier qui
 /// approche, un eleve sorti du corridor de progression, une proposition de
@@ -15,8 +15,7 @@ import '../../core/enseignant/modeles_enseignant.dart';
 /// Aucune de ces quatre notions n'existe sous ce nom en base : `0024` calcule
 /// `rapport_manquant`, `blocage_sans_suivi` et `evaluation_en_retard`, et
 /// `anomalies_qualite()` est reservee a l'administration. La correspondance est
-/// une decision de socle, pas une invention d'ecran
-/// (`docs/archive/2026-09-pre-remise-a-plat/parallel-reports/CONTRACT_REQUEST_C.md`).
+/// une decision de socle, pas une invention d'ecran.
 enum TypeAnomalieRevue {
   /// Un palier de programme approche pour un eleve.
   gateAVenir,
@@ -34,8 +33,8 @@ enum TypeAnomalieRevue {
 /// Une anomalie produite par le systeme, telle que la revue la lit.
 ///
 /// Elle ne porte **aucun nom de famille** : [eleve] est le libelle deja masque
-/// par la base, prenom ou identifiant immuable (ADR-008). Elle ne porte pas non
-/// plus de verdict : l'enseignant lit, l'academie tranche.
+/// par la base, prenom ou identifiant immuable. Elle ne porte pas non plus de
+/// verdict : l'enseignant lit, l'academie tranche.
 @immutable
 class AnomalieRevue {
   /// Cree une anomalie.

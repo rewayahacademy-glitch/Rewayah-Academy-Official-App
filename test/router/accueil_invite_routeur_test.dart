@@ -1,7 +1,7 @@
-// ACCUEIL-INVITE (09/11/2026) : sur le VRAI routeur, une session sans profil
-// dont l'adresse est invitee dans un foyer voit l'accueil, pas le
-// questionnaire des familles ; sans invitation, l'inscription habituelle.
-// Rouge sans le lot : `/inscription` montrait directement l'inscription.
+// Sur le VRAI routeur, une session sans profil dont l'adresse est invitee dans
+// un foyer voit l'accueil, pas le questionnaire des familles ; sans invitation,
+// l'inscription habituelle. Rouge sans le lot : `/inscription` montrait
+// directement l'inscription.
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

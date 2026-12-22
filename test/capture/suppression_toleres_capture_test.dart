@@ -1,9 +1,8 @@
-// Captures de la suppression des toleres prouves (feu vert du directeur,
-// 08/11/2026) : aucun ecran de production ne change. Preuve : « Ma famille »
-// de l'eleve adulte titulaire montre toujours les soldes du foyer par
-// `SyntheseSoldesFoyer`, le module branche dont `soldes_foyer.dart` (supprime)
-// etait le doublon. 390x844 et 1440x900, clair, francais et arabe.
-// Donnees de demonstration uniquement.
+// Captures de la suppression des toleres prouves : aucun ecran de production ne
+// change. Preuve : « Ma famille » de l'eleve adulte titulaire montre toujours
+// les soldes du foyer par `SyntheseSoldesFoyer`, le module branche dont
+// `soldes_foyer.dart` (supprime) etait le doublon. 390x844 et 1440x900, clair,
+// francais et arabe. Donnees de demonstration uniquement.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 

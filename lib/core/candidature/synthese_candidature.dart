@@ -1,14 +1,11 @@
-// La synthese d'une candidature (etage 2 du dossier, BE-DOSSIER, coordinateur,
-// 16/11/2026 ; reprise telle quelle par les colonnes de la liste) : un
-// tableau a deux colonnes, un libelle court a gauche et une valeur courte a
-// droite, une ligne par critere, jamais la phrase du candidat.
+// La synthese d'une candidature : un tableau a deux colonnes, un libelle court
+// a gauche et une valeur courte a droite, une ligne par critere, jamais la
+// phrase du candidat.
 //
-// Le directeur lit plus de mille dossiers : chaque valeur est un ou plusieurs
-// mots-cles separes par « · ». Les mots viennent d'une table de correspondance
-// (code de reponse vers mot court, `recrutement.dossier3.synthese`), jamais
-// d'un texte invente ; un code que la table ne connait pas n'est pas montre.
-// Aucune donnee nouvelle : tout vient des reponses du dossier. Le dossier ne
-// fait que l'afficher.
+// Les mots viennent d'une table de correspondance (code de reponse vers mot
+// court, `recrutement.dossier3.synthese`), jamais d'un texte invente ; un code
+// que la table ne connait pas n'est pas montre. Aucune donnee nouvelle : tout
+// vient des reponses du dossier. Le dossier ne fait que l'afficher.
 library;
 
 import '../../features/candidature/libelles_parcours.dart';

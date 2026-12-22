@@ -1,7 +1,7 @@
-// MESSAGES-CANDIDAT : captures de l'entree des messages dans le portail du
-// candidat (le fil, un message non lu) et de l'envoi refuse pour la limite du
-// jour, en francais et en arabe, 390 x 844 et 1440 x 900, clair. Donnees de
-// test seulement. Jamais sans `CAPTURE_DIR`.
+// Captures de l'entree des messages dans le portail du candidat (le fil, un
+// message non lu) et de l'envoi refuse pour la limite du jour, en francais et
+// en arabe, 390 x 844 et 1440 x 900, clair. Donnees de test seulement. Jamais
+// sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -118,8 +118,6 @@ void main() {
         });
       }
 
-      // Garde-cap 07/11/2026 : l'en-tete du fil de candidature cote direction
-      // nomme le candidat par son prenom, sans titre de salle ni « Enseignant ».
       testWidgets('en-tete du fil cote direction, $langue 390x844', (
         WidgetTester tester,
       ) async {

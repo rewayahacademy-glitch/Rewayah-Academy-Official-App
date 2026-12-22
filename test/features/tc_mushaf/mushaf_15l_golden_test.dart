@@ -1,11 +1,12 @@
-// MUSHAF-15L : goldens des pages 1, 2, 50, 293 et 604, en 390 et 1440, clair et
-// sombre. Rendus avec les polices du depot (UthmanicHafs chargee depuis le
-// fichier) ; comparaison a l'identique, sur Linux seulement : le moteur de
-// texte d'une autre plateforme ne dessine pas au pixel pres (CI et sessions
-// cloud sont sous Linux).
+// Goldens des pages 1, 2, 50, 293 et 604, en 390 et 1440, clair et sombre.
+// Rendus avec les polices du depot (UthmanicHafs chargee depuis le fichier) ;
+// comparaison a l'identique, sur Linux seulement : le moteur de texte d'une
+// autre plateforme ne dessine pas au pixel pres (CI et sessions cloud sont sous
+// Linux).
 //
-// Regenerer : `flutter test --update-goldens test/features/tc_mushaf/
-// mushaf_15l_golden_test.dart`, puis relire les images (`git diff --stat`).
+// Regenerer :
+// `flutter test --update-goldens test/features/tc_mushaf/ mushaf_15l_golden_test.dart`,
+// puis relire les images (`git diff --stat`).
 
 import 'dart:io';
 

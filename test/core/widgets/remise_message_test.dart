@@ -1,7 +1,6 @@
-// MESSAGERIE-LU (directeur, 14/11/2026, « comme WhatsApp ») : sous un message
-// de soi, « Envoye » (une coche, encre discrete) puis « Lu » (deux coches,
-// encre d'accent) une fois que l'autre partie l'a lu ; toujours avec la date.
-// Jamais la couleur seule : l'icone et le mot changent aussi.
+// Sous un message de soi, « Envoye » (une coche, encre discrete) puis « Lu »
+// (deux coches, encre d'accent) une fois que l'autre partie l'a lu ; toujours
+// avec la date. Jamais la couleur seule : l'icone et le mot changent aussi.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,8 +67,8 @@ void main() {
 
   testWidgets('le signe sous le message, avec l\'heure ; le mot est dit au '
       'lecteur d\'ecran', (WidgetTester tester) async {
-    // BULLES-MESSAGERIE : l'heure se pose en petit sous la bulle avec les
-    // coches ; le mot (« Envoye », « Lu ») reste dit au lecteur d'ecran.
+    // L'heure se pose en petit sous la bulle avec les coches ; le mot (« Envoye
+    // », « Lu ») reste dit au lecteur d'ecran.
     final SemanticsHandle handle = tester.ensureSemantics();
     await tester.pumpWidget(
       hote(

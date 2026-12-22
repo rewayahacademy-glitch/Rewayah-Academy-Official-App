@@ -1,21 +1,17 @@
-// PE-B4 (directeur, 19/11/2026, PLAN arbitrage A9) : l'accueil du candidat
-// enseignant, a trois onglets : Dossier, Messages, Academie. Decisions du
-// directeur du 20/11/2026 : la barre est celle de l'application ; l'onglet
-// Messages y montre seulement le nombre de messages recus non lus ; dans
-// Messages, deux rubriques (Messages, Annonces : « A savoir » est retiree le
-// 03/12/2026, le guide de l'enseignant ouvre l'onglet Dossier, C4).
+// PE-B4 : l'accueil du candidat enseignant, a trois onglets : Dossier,
+// Messages, Academie.
 //
 // La page d'attente (`/attente`, `AttentePage`) lui delegue tout candidat
 // enseignant ; les familles, l'eleve adulte et le compte suspendu gardent la
 // page d'avant.
 //
-// Navigation (contrat du 20/11/2026) :
+// Navigation :
 // - la barre est celle de l'application (`NavShell` : capsule flottante au
-//   telephone, colonne sur tablette et ordinateur), jamais recomposee ;
+// telephone, colonne sur tablette et ordinateur), jamais recomposee ;
 // - l'onglet est dans l'adresse (`/attente`, `/attente?onglet=messages`,
-//   `/attente?onglet=academie`) : recharger rend le meme ecran, et le retour
-//   du navigateur revient a l'onglet d'avant. Changer d'onglet remplace (on
-//   change de rubrique), sans empiler ;
+// `/attente?onglet=academie`) : recharger rend le meme ecran, et le retour du
+// navigateur revient a l'onglet d'avant. Changer d'onglet remplace (on change
+// de rubrique), sans empiler ;
 // - toucher l'onglet deja ouvert ramene en haut de sa page.
 //
 // Etats : le premier chargement et l'etat illisible sont ceux de la page
@@ -52,7 +48,7 @@ enum OngletCandidat {
   /// La conversation et les annonces.
   messages('messages'),
 
-  /// Partager, autres talents, reglages (question ouverte au directeur).
+  /// Partager, autres talents, reglages.
   academie('academie');
 
   const OngletCandidat(this.parametre);
@@ -291,8 +287,7 @@ class _EtatAccueilCandidat extends ConsumerState<AccueilCandidat> {
         ),
       ),
       onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-      // CLOCHE-C (directeur, 21/11/2026 : « n'oublie pas cote candidats ») :
-      // la meme cloche que les autres roles, dans l'en-tete de chaque page ;
+      // La meme cloche que les autres roles, dans l'en-tete de chaque page ;
       // sans page complete, tout se lit dans le panneau ou la feuille.
       child: ActionsEnteteCoquille(
         actions: const <Widget>[ClocheCoquille()],

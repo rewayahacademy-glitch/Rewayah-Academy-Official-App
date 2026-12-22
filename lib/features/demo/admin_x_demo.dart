@@ -9,10 +9,9 @@ import '../../core/journal/service_journal.dart';
 import '../../core/matching/service_matching.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
 
-/// Les trois dernieres entrees du journal, telles que l'Accueil les montre
-/// (colonne « Activite recente », ADMIN-SHELL-01). [maintenant] est l'heure
-/// locale de la demonstration : les delais restent vrais quel que soit le
-/// moment de l'ouverture.
+/// Les trois dernieres entrees du journal, telles que l'Accueil les montre.
+/// [maintenant] est l'heure locale de la demonstration : les delais restent
+/// vrais quel que soit le moment de l'ouverture.
 List<EntreeJournal> activiteRecenteDemo(DateTime maintenant) => <EntreeJournal>[
   EntreeJournal(
     id: 3,
@@ -72,10 +71,9 @@ List<Demande> demandesDemo(DateTime maintenant) => <Demande>[
   ),
 ];
 
-/// Quatre classes fictives (ADMIN-SHELL-03) : trois actives, une cloturee.
-/// Ajouter, retirer et cloturer passent par le service de la demonstration,
-/// qui repond « indisponible » ; la creation passe par `CreationClasseDemo`
-/// (CLASSE-FORM-1), en memoire.
+/// Quatre classes fictives : trois actives, une cloturee. Ajouter, retirer et
+/// cloturer passent par le service de la demonstration, qui repond «
+/// indisponible » ; la creation passe par `CreationClasseDemo`, en memoire.
 List<GroupeAdmin> groupesDemo() => const <GroupeAdmin>[
   GroupeAdmin(
     id: 'demo-classe-1',

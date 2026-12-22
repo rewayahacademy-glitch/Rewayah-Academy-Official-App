@@ -1,11 +1,10 @@
-/// INVITATION-SECOND-ADULTE (07/11/2026) : l'invitation en attente du
-/// titulaire, lue et renvoyee.
+/// L'invitation en attente du titulaire, lue et renvoyee.
 ///
 /// `mon_invitation_envoyee()` rend l'adresse, l'echeance et les renvois
-/// restants ; `renvoyer_invitation_conjoint(p_cle)` renvoie la meme
-/// invitation a la meme adresse, avec un nouveau code (l'ancien ne sert
-/// plus), sans changer l'echeance, trois fois au plus (migration
-/// 20261111000000). L'echeance court du temps, jamais d'un clic.
+/// restants ; `renvoyer_invitation_conjoint(p_cle)` renvoie la meme invitation
+/// a la meme adresse, avec un nouveau code (l'ancien ne sert plus), sans
+/// changer l'echeance, trois fois au plus (migration 20261111000000).
+/// L'echeance court du temps, jamais d'un clic.
 library;
 
 import 'package:flutter/foundation.dart';

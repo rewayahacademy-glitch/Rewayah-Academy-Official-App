@@ -1,7 +1,7 @@
-// SALLE-1C (reprise du 10/12/2026, T07, laisse par 1B) : la Bibliotheque de la
-// salle ne garde qu'UNE croix, celle de sa tete, qui ferme le panneau.
-// « Ranger le document » est une ligne nommee (un document que l'on range),
-// jamais une seconde croix dont on ne sait pas ce qu'elle ferme.
+// La Bibliotheque de la salle ne garde qu'UNE croix, celle de sa tete, qui
+// ferme le panneau. « Ranger le document » est une ligne nommee (un document
+// que l'on range), jamais une seconde croix dont on ne sait pas ce qu'elle
+// ferme.
 //
 // Le test echoue sur la salle d'avant : « Ranger le document » y portait la
 // meme croix que la tete du panneau, deux croix pour deux actions.

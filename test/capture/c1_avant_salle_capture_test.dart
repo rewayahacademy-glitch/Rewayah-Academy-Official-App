@@ -1,5 +1,4 @@
-// C1-FENETRE (directeur, 03/12/2026) : captures de l'avant-salle, de T-20 a
-// T-5, a 412x915, 1280x800 et 1440x900 (voir LISEZ-MOI.md du meme dossier).
+// Captures de l'avant-salle, de T-20 a T-5, a 412x915, 1280x800 et 1440x900.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 //
@@ -152,9 +151,6 @@ void main() {
           await stabiliser(tester);
           await capturer(tester, 'c1_avant_salle_${code}_${l}_4_hors_ligne');
 
-          // Revue du pilote (04/12/2026, points 3 et 4) : l'eleve en Interface
-          // guidee, tutoye ; l'heure du serveur illisible, « Demander a
-          // entrer ».
           await tester.pumpWidget(const SizedBox());
           await tester.pumpWidget(
             hoteCapture(
@@ -167,8 +163,7 @@ void main() {
             tester,
             'c1_avant_salle_${code}_${l}_5_heure_inconnue_tu',
           );
-          // Hors ligne, tutoye (revue du pilote, 04/12/2026) : une seule
-          // cause, la phrase tutoyee.
+          // Hors ligne, tutoye : une seule cause, la phrase tutoyee.
           await tester.pumpWidget(const SizedBox());
           await tester.pumpWidget(
             hoteCapture(
@@ -192,8 +187,6 @@ void main() {
             tester,
             'c1_avant_salle_${code}_${l}_7_ouverte_hors_ligne',
           );
-          // Revue finale du pilote (04/12/2026, point 3) : qui enseigne ou
-          // observe, son introduction et ses conseils.
           await tester.pumpWidget(const SizedBox());
           await tester.pumpWidget(
             hoteCapture(
@@ -211,10 +204,9 @@ void main() {
       }
     }
 
-    // Revue adverse finale (04/12/2026, point 7) : les nouveaux etats de
-    // l'avant-salle a 390 (clair et sombre) et a 1440 en sombre : la carte de
-    // Praxis (attente), la barre du micro (essai), hors ligne, la camera
-    // refusee (micro accorde).
+    // Revue adverse finale : les nouveaux etats de l'avant-salle a 390 (clair
+    // et sombre) et a 1440 en sombre : la carte de Praxis (attente), la barre
+    // du micro (essai), hors ligne, la camera refusee (micro accorde).
     for (final (Size taille, ThemeMode theme) vue in <(Size, ThemeMode)>[
       (const Size(390, 844), ThemeMode.light),
       (const Size(390, 844), ThemeMode.dark),

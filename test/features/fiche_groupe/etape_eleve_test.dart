@@ -1,4 +1,4 @@
-// CAHIER-C2 (06/11/2026) : l'etape du programme dans la fiche de l'eleve.
+// L'etape du programme dans la fiche de l'eleve.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

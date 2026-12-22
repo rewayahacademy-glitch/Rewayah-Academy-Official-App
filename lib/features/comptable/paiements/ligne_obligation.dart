@@ -1,11 +1,9 @@
-// `PayableObligationRow` (spec §30, §39 ; CPT-PAY-1) : une obligation payable
-// dans la liste W02, en ligne de tableau au bureau (colonnes de §30, dans
-// l'ordre de la planche H04) et en carte sur telephone et tablette (§45 :
-// « tables transformees en listes »).
+// `PayableObligationRow` : une obligation payable dans la liste W02, en ligne
+// de tableau au bureau et en carte sur telephone et tablette.
 //
-// Le montant est un `MontantSensible` en lecture seule, jamais un champ
-// (R-FIN-16) ; la destination est rendue masquee par la source ; l'action
-// vient des permissions de l'obligation (DR-19), jamais d'un role.
+// Le montant est un `MontantSensible` en lecture seule, jamais un champ ; la
+// destination est rendue masquee par la source ; l'action vient des permissions
+// de l'obligation, jamais d'un role.
 
 import 'package:flutter/material.dart';
 
@@ -50,12 +48,12 @@ class GestesObligation {
 
   /// Ouvre le profil de paiement du beneficiaire (W07), ou vit la relance.
   ///
-  /// `null` quand le profil de paiement n'a pas de serveur (PORTS-COMPTABLE,
-  /// point 6) : « Relancer » n'est pas montre, jamais grise.
+  /// `null` quand le profil de paiement n'a pas de serveur : « Relancer » n'est
+  /// pas montre, jamais grise.
   final void Function(ObligationPayable o)? relancer;
 
-  /// Ouvre la confirmation d'un paiement (CPT-PAY-2), ou `null` tant
-  /// qu'elle n'est pas posee.
+  /// Ouvre la confirmation d'un paiement, ou `null` tant qu'elle n'est pas
+  /// posee.
   final void Function(ObligationPayable o)? payer;
 
   /// Ouvre la confirmation d'un paiement sensible (« Demander validation »).
@@ -65,8 +63,8 @@ class GestesObligation {
   /// une phrase.
   final bool horsLigne;
 
-  /// Faux quand une selection ne menerait a aucun geste (ni paiement ni
-  /// export n'ont de serveur, PORTS-DIRECTION) : aucune case n'est proposee.
+  /// Faux quand une selection ne menerait a aucun geste : aucune case n'est
+  /// proposee.
   final bool selectionActive;
 }
 
@@ -79,9 +77,9 @@ String destinationCourte(DestinationMasquee? d) => d == null
 String typeEtPeriode(ObligationPayable o) =>
     '${libelleTypeBeneficiaire(o.beneficiaire.type)} · ${o.periode}';
 
-/// Ce que les remplacements changent au versement du mois (REGLAGES-PAIE,
-/// P5 du guide), en une phrase sans montant (les montants se lisent dans le
-/// detail, masquables) ; `null` quand ils ne changent rien.
+/// Ce que les remplacements changent au versement du mois, en une phrase sans
+/// montant (les montants se lisent dans le detail, masquables) ; `null` quand
+/// ils ne changent rien.
 String? resumeRemplacement(ObligationPayable o) {
   final PartRemplacement? r = o.remplacement;
   if (r == null) return null;
@@ -119,9 +117,8 @@ class _MontantEtRemplacement extends StatelessWidget {
   }
 }
 
-/// Les colonnes du tableau W02 (spec §30), dans l'ordre : selection,
-/// beneficiaire, type, periode / objet, montant, destination, echeance,
-/// statut, action.
+/// Les colonnes du tableau W02, dans l'ordre : selection, beneficiaire, type,
+/// periode / objet, montant, destination, echeance, statut, action.
 List<ColonneDonnees<ObligationPayable>> colonnesObligations(
   GestesObligation gestes,
 ) {
@@ -254,9 +251,8 @@ class CaseObligation extends StatelessWidget {
   }
 }
 
-/// L'action d'une ligne : un bouton quand la source permet d'agir, la
-/// raison rendue quand elle ne le permet pas (« Traitement par un autre
-/// responsable requis », R-FIN-15), « Voir » sinon. Jamais un bouton grise.
+/// L'action d'une ligne : un bouton quand la source permet d'agir, la raison
+/// rendue quand elle ne le permet pas, « Voir » sinon. Jamais un bouton grise.
 class ActionObligation extends StatelessWidget {
   /// Cree l'action.
   const ActionObligation({
@@ -331,8 +327,8 @@ class ActionObligation extends StatelessWidget {
         if (raison == RaisonBlocage.autoPaiement) {
           return phrase(libelleRaisonBlocage(raison!));
         }
-        // DELEG-FIN-1 : une operation en attente ou bloquee par une
-        // delegation dit pourquoi, avec la raison rendue par la source.
+        // Une operation en attente ou bloquee par une delegation dit pourquoi,
+        // avec la raison rendue par la source.
         if (raison != null && raisonsDelegation.contains(raison)) {
           return Column(
             key: ValueKey<String>('raison-obligation-${o.id}'),

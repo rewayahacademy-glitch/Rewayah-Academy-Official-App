@@ -1,21 +1,21 @@
-// V2-a (04/11/2026) : la section Entretien de la fiche candidature (`ADM-21`),
-// dans la carte « Piece et entretien ».
+// La section Entretien de la fiche candidature, dans la carte « Piece et
+// entretien ».
 //
 // Ce que la direction y fait, sur les RPC de V1-a et V1-a-bis :
 // - **planifier** l'entretien (jour, heure, duree, participants choisis
-//   librement dans le personnel de ce cote, plus le super-admin) ; la regle
-//   des fondateurs est dite avant le choix, et son refus en mots ;
+// librement dans le personnel de ce cote, plus le super-admin) ; la regle des
+// fondateurs est dite avant le choix, et son refus en mots ;
 // - **ajouter ou retirer** un participant d'un entretien ouvert ;
 // - **consigner l'issue** (tenu, annule, candidat absent, personne qui menait
-//   l'entretien absente ; motif interne sauf pour « tenu ») ;
+// l'entretien absente ; motif interne sauf pour « tenu ») ;
 // - **lire** les comptes rendus des participants et les entrees et sorties de
-//   la salle.
+// la salle.
 //
-// **Le serveur decide de tout.** Les gestes ne sont proposes que si le
-// serveur les ouvre (`capacites_candidatures`) et depuis l'etat qu'il a rendu ;
-// le compte des fondateurs et le minimum en vigueur sont lus, jamais calcules.
-// Un widget lit une capacite, jamais un role. Chaque geste passe par une
-// feuille de confirmation ; le succes ne se dit qu'apres la reponse du serveur.
+// **Le serveur decide de tout.** Les gestes ne sont proposes que si le serveur
+// les ouvre (`capacites_candidatures`) et depuis l'etat qu'il a rendu ; le
+// compte des fondateurs et le minimum en vigueur sont lus, jamais calcules. Un
+// widget lit une capacite, jamais un role. Chaque geste passe par une feuille
+// de confirmation ; le succes ne se dit qu'apres la reponse du serveur.
 //
 // Etats : chargement (`Skeleton`), aucun entretien, entretien ouvert, dernier
 // entretien consigne, erreur (« Reessayer »), hors ligne (aucun geste, la
@@ -261,8 +261,7 @@ class _EntretienOuvert extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(ticEntretiensProvider);
-    // HEURES-PROFIL H4 (garde-cap, 12/11/2026) : l'heure du profil ; la
-    // mention de l'appareil seulement en repli. Redessine a l'arrivee du fuseau.
+    // Redessine a l'arrivee du fuseau.
     ref.watch(monHorlogeProvider);
     final e = t.admin.candidatures.entretien;
     final TextTheme textes = Theme.of(context).textTheme;
@@ -275,8 +274,6 @@ class _EntretienOuvert extends ConsumerWidget {
         !horsLigne &&
         capacites.peutDecider &&
         capacites.geste('consignerEntretien');
-    // BE-1j : le creneau se change tant que l'entretien n'a pas commence ;
-    // le serveur decide (regle 47, moteur des gestes).
     final bool deplacer =
         !horsLigne &&
         capacites.peutDecider &&
@@ -298,9 +295,9 @@ class _EntretienOuvert extends ConsumerWidget {
     if (valeur.hasValue) {
       final DetailEntretien d = valeur.requireValue;
       String nom(String id) => d.nomDe(id) ?? e.auteurInconnu;
-      // SALLE-2-ENTRETIEN : la personne qui mene l'entretien le rejoint dans
-      // la salle (de 10 minutes avant le debut a 15 minutes apres la fin,
-      // comme le jeton), puis y ecrit son compte rendu.
+      // La personne qui mene l'entretien le rejoint dans la salle (de 10
+      // minutes avant le debut a 15 minutes apres la fin, comme le jeton), puis
+      // y ecrit son compte rendu.
       final DateTime maintenant = DateTime.now();
       final bool rejoignable =
           entretien.jeParticipe &&
@@ -311,8 +308,7 @@ class _EntretienOuvert extends ConsumerWidget {
       lu = <Widget>[
         if (rejoignable) ...<Widget>[
           Ecart.vLg,
-          // SALLE2-ENTRETIEN (directeur, 14/11/2026) : une porte visible,
-          // plus un lien discret.
+          // SALLE2-ENTRETIEN : une porte visible, plus un lien discret.
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ActionPrincipale(
@@ -322,12 +318,11 @@ class _EntretienOuvert extends ConsumerWidget {
               pleineLargeur: false,
               onPress: () => GoRouter.of(context).go(
                 Routes.salle,
-                // Le billet passe par `extra`, jamais par l'URL (ADR-005).
+                // Le billet passe par `extra`, jamais par l'URL.
                 extra: BilletSalle(
                   sessionId: entretien.sessionId,
                   emisA: DateTime.now(),
-                  // VISION-RECRUTEMENT (directeur, 14/11/2026) : la sortie
-                  // de la salle ramene au dossier du candidat.
+                  // La sortie de la salle ramene au dossier du candidat.
                   retour: Routes.adminPersonnesCandidaturePour(
                     detail.ligne.reference,
                   ),
@@ -405,8 +400,8 @@ class _EntretienOuvert extends ConsumerWidget {
         Ecart.vLg,
         titre(e.comptesRendus),
         Ecart.vSm,
-        // SALLE-2-ENTRETIEN : la personne qui mene l'entretien ecrit (ou
-        // reecrit) le sien ; le serveur dit s'il est trop tot ou trop tard.
+        // La personne qui mene l'entretien ecrit (ou reecrit) le sien ; le
+        // serveur dit s'il est trop tot ou trop tard.
         if (entretien.jeParticipe && !horsLigne)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -513,8 +508,8 @@ class _EntretienOuvert extends ConsumerWidget {
         if (capacites.peutDecider)
           _Muet(exiges == null ? e.regleInactive : e.minimum(n: '$exiges')),
         ...lu,
-        // SALLE2-FICHE (directeur, 14/11/2026) : le resultat d'un clic, des
-        // le debut de l'entretien : Concluant, Non concluant, A refaire.
+        // SALLE2-FICHE : le resultat d'un clic, des le debut de l'entretien :
+        // Concluant, Non concluant, A refaire.
         if (consigner &&
             !DateTime.now().isBefore(entretien.debut) &&
             valeur.hasValue) ...<Widget>[
@@ -583,15 +578,15 @@ class _EntretienOuvert extends ConsumerWidget {
   }
 }
 
-/// SALLE2-FICHE (directeur, 14/11/2026) : le resultat de l'entretien en un
-/// clic, sans re-saisir ce que le candidat a declare.
+/// SALLE2-FICHE : le resultat de l'entretien en un clic, sans re-saisir ce que
+/// le candidat a declare.
 ///
-/// - Concluant : mon compte rendu, avis favorable (texte court), puis l'issue
-///   « tenu » ; la fiche propose ensuite « Accueillir dans l'equipe ».
+/// - Concluant : mon compte rendu, avis favorable (texte court), puis l'issue «
+/// tenu » ; la fiche propose ensuite « Accueillir dans l'equipe ».
 /// - Non concluant : mon compte rendu, avis defavorable, puis « tenu » ; la
-///   fiche propose « Ne pas accueillir ».
+/// fiche propose « Ne pas accueillir ».
 /// - A refaire : l'issue « annule » avec son motif ; un nouvel entretien se
-///   planifie.
+/// planifie.
 ///
 /// Le compte rendu n'est ecrit que par une personne qui a mene l'entretien
 /// (serveur). Sans elle, Concluant ou Non concluant consignent seulement
@@ -816,9 +811,9 @@ String messageRefusEntretien(Object refus, {bool retrait = false}) {
   };
 }
 
-/// V1-c : « {nom} a deja une seance ou un entretien le {date}, de {debut} a
-/// {fin} », a l'heure du profil (HEURES-PROFIL H4), l'appareil en repli. Sans heure rendue,
-/// la phrase ne dit que le nom ; sans nom, « une personne choisie ».
+/// « {nom} a deja une seance ou un entretien le {date}, de {debut} a {fin} », a
+/// l'heure du profil, l'appareil en repli. Sans heure rendue, la phrase ne dit
+/// que le nom ; sans nom, « une personne choisie ».
 String _messageOccupee(String nom, DateTime? debut, DateTime? fin) {
   final r = t.admin.candidatures.entretien.refus;
   final String qui = nom.isEmpty ? r.personneChoisie : nom;
@@ -847,8 +842,7 @@ mixin _EnvoiEntretien<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   Object? refus;
   String? cle;
 
-  /// Le bandeau du refus, ramene en vue apres un refus (garde-cap, 04/11 :
-  /// a 390, il etait coupe en bas de la feuille).
+  /// Le bandeau du refus, ramene en vue apres un refus.
   final GlobalKey _cleBandeauRefus = GlobalKey();
 
   void _ramenerRefusEnVue() {
@@ -1057,8 +1051,6 @@ class _EtatPlanifier extends ConsumerState<FeuillePlanifierEntretien>
       return;
     }
     final DateTime j = _jour!;
-    // HEURES-PROFIL H3 (12/11/2026) : le jour et l'heure choisis sont ceux du
-    // fuseau du PROFIL ; l'instant envoye en est l'inverse exact.
     final DateTime debut = instantChezMoi(
       j.year,
       j.month,
@@ -1083,7 +1075,7 @@ class _EtatPlanifier extends ConsumerState<FeuillePlanifierEntretien>
   Widget build(BuildContext context) {
     final e = t.admin.candidatures.entretien;
     final f = e.feuille;
-    // Aujourd'hui au fuseau du profil (HEURES-PROFIL H3).
+    // Aujourd'hui au fuseau du profil.
     final DateTime maintenant = chezMoi(ref.read(horlogeFormulairesProvider)());
     final DateTime aujourdhui = DateTime(
       maintenant.year,
@@ -1217,8 +1209,8 @@ class _EtatPlanifier extends ConsumerState<FeuillePlanifierEntretien>
 // Deplacer
 // ---------------------------------------------------------------------------
 
-/// La feuille « Deplacer l'entretien » (BE-1j) : un nouveau jour, une heure,
-/// une duree et un motif ecrit. Les participants restent les memes.
+/// La feuille « Deplacer l'entretien » : un nouveau jour, une heure, une duree
+/// et un motif ecrit. Les participants restent les memes.
 class FeuilleDeplacerEntretien extends ConsumerStatefulWidget {
   /// Cree la feuille.
   const FeuilleDeplacerEntretien({
@@ -1272,7 +1264,6 @@ class _EtatDeplacer extends ConsumerState<FeuilleDeplacerEntretien>
       return;
     }
     final DateTime j = _jour!;
-    // HEURES-PROFIL H3 : le jour et l'heure sont ceux du fuseau du PROFIL.
     final DateTime debut = instantChezMoi(
       j.year,
       j.month,

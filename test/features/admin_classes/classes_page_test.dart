@@ -1,12 +1,12 @@
-// La page Classes (GESTION-CLASSES, CL-E2).
+// La page Classes.
 //
 // Ce que le test prouve : la liste lit `lister_classes` (aucun tri ni filtre
-// cote client : la page envoie la vue, la recherche et les filtres au
-// serveur) ; phase et signaux de chaque ligne ; les compteurs des vues ; la
-// grille et la vue « Par horaire » ; la pagination par curseur ; le menu d'une
-// ligne ; le clic qui ouvre la classe ; les cinq etats ; les lignes entieres
-// visibles a 1280, 1366 et 1440 ; 390 px, 320 px a texte x2 et l'arabe sans
-// debordement ; les anciennes adresses redirigees pour toujours.
+// cote client : la page envoie la vue, la recherche et les filtres au serveur)
+// ; phase et signaux de chaque ligne ; les compteurs des vues ; la grille et la
+// vue « Par horaire » ; la pagination par curseur ; le menu d'une ligne ; le
+// clic qui ouvre la classe ; les cinq etats ; les lignes entieres visibles a
+// 1280, 1366 et 1440 ; 390 px, 320 px a texte x2 et l'arabe sans debordement ;
+// les anciennes adresses redirigees pour toujours.
 //
 // Donnees de test seulement : aucun nom reel.
 

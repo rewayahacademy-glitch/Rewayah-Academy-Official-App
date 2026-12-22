@@ -1,7 +1,6 @@
-// DEBLOQUER-VERSEMENT-ECRAN (pilote, 16/11/2026) : le geste « Debloquer le
-// versement » a cote du versement du dossier, puis sa feuille ouverte (motif et
-// consequence dite avant le choix). 360, francais et arabe. Donnees fictives.
-// Saute sans CAPTURE_DIR.
+// Le geste « Debloquer le versement » a cote du versement du dossier, puis sa
+// feuille ouverte (motif et consequence dite avant le choix). 360, francais et
+// arabe. Donnees fictives. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

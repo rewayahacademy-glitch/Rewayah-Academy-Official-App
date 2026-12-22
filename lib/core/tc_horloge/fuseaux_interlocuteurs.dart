@@ -1,7 +1,4 @@
-// FUSEAUX, partie client (garde-cap, 04/11/2026 ; PLAN-LOTS §12). Mots du
-// directeur : « chacun voit son fuseau et celui de son interlocuteur :
-// exemple, 08h chez vous (paris), et 06h chez "Sayyid/sayda" (C.Ivoire) et
-// vice versa ».
+// FUSEAUX, partie client.
 //
 // Le serveur (`horloge_interlocuteurs`, migration 20261109500000) rend, pour
 // une classe et selon l'appelant, le fuseau de chaque interlocuteur avec son

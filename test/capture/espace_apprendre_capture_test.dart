@@ -87,8 +87,8 @@ void main() {
       }
     }
 
-    // Anglais (fusion du 14/11/2026 : l'anglais est complet sur `main`) :
-    // les trois onglets de l'adulte a 390, en clair, pour voir les textes en.
+    // Anglais : les trois onglets de l'adulte a 390, en clair, pour voir les
+    // textes en.
     testWidgets('adulte en 390 clair : les trois onglets', (
       WidgetTester tester,
     ) async {

@@ -1,17 +1,17 @@
-// ADM-20 x CAND-07 : chercher une personne par ses autres competences. Ce que le
-// test prouve :
-// - quatre menus de plus (domaine, niveau, disponibilite, accord), sous « Plus »
-//   avec les autres menus de la feuille « Filtres » : chacun filtre AU SERVEUR (le filtre part avec le
-//   bon axe, la page revient a 1), et se relache par « Tous » ;
+// Ce que le test prouve :
+// - quatre menus de plus (domaine, niveau, disponibilite, accord), sous « Plus
+// » avec les autres menus de la feuille « Filtres » : chacun filtre AU SERVEUR
+// (le filtre part avec le bon axe, la page revient a 1), et se relache par «
+// Tous » ;
 // - le domaine se choisit par famille (liste fermee que l'application nomme) ou
-//   par competence quand le catalogue de la direction est lu ; sans catalogue, les
-//   familles seules, jamais un code ;
-// - le niveau est « au moins » : deux valeurs (« a de l'experience ou plus », « en
-//   fait son metier »), jamais « debute » ;
+// par competence quand le catalogue de la direction est lu ; sans catalogue,
+// les familles seules, jamais un code ;
+// - le niveau est « au moins » : deux valeurs (« a de l'experience ou plus », «
+// en fait son metier »), jamais « debute » ;
 // - le rappel des filtres, quand rien ne correspond, nomme les axes en mots ;
 // - les axes se cumulent, et « Effacer les filtres » les relache ;
 // - la rangee et la feuille « Plus » se lisent aux gabarits les plus durs, en
-//   arabe aussi.
+// arabe aussi.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -67,8 +67,8 @@ List<Override> _catalogue() => <Override>[
   ),
 ];
 
-/// BE-LISTE-2 : ouvre la feuille « Filtres » (si elle ne l'est pas) puis le
-/// menu de cle [cle].
+/// Ouvre la feuille « Filtres » (si elle ne l'est pas) puis le menu de cle
+/// [cle].
 Future<void> _ouvrirMenu(WidgetTester tester, String cle) async {
   if (find.byKey(ValueKey<String>(cle)).evaluate().isEmpty) {
     await ouvrirFeuilleFiltresDeTest(tester);

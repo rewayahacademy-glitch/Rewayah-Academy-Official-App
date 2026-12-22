@@ -1,12 +1,11 @@
-// « Rapports » du Comptable (COMPTA-GRAPH-1, maquettes W01 a W06 : entree
-// « Rapports » et « Exporter le rapport »). Onglet de Tresorerie.
+// « Rapports » du Comptable. Onglet de Tresorerie.
 //
 // Repond a « Comment evoluent les entrees, les sorties et la tresorerie ? » :
-// entrees et sorties sur 6 mois (barres), flux sur 30 jours, evolution sur
-// 6 mois. Chaque graphique a sa legende ecrite et son tableau des valeurs
-// (alternative accessible) ; les montants masques masquent le dessin.
-// Cinq etats par bloc (`BlocSerie`). Une seule action : « Exporter le
-// rapport », par un port, avec une phrase quand la capacite n'existe pas.
+// entrees et sorties sur 6 mois (barres), flux sur 30 jours, evolution sur 6
+// mois. Chaque graphique a sa legende ecrite et son tableau des valeurs
+// (alternative accessible) ; les montants masques masquent le dessin. Cinq
+// etats par bloc (`BlocSerie`). Une seule action : « Exporter le rapport », par
+// un port, avec une phrase quand la capacite n'existe pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

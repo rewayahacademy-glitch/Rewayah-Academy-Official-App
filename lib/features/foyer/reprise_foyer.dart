@@ -1,19 +1,18 @@
-// Reprise du foyer, la succession de titularite (EA-11, doc sections 12, 13
-// et 19, sans planche, UX_REVIEW_07 lignes 17 et 18, F18).
+// Reprise du foyer, la succession de titularite.
 //
 // - Le second adulte rattache, depuis « Forfait famille » (lien tertiaire,
-//   UX_REVIEW_07 ligne 5 c) : une page a une etape, le texte du doc section
-//   19 mot pour mot, puis « Ce qui sera repris » (section 12.6) et « Ce qui
-//   n'est jamais repris » (section 12.7) en lignes groupees, « Deposer la
-//   demande » au bord de fin, 16 sous la liste, et sa confirmation courte
-//   (NN-CD). Ensuite, seul l'etat RENDU s'affiche : deposee, refusee par le
-//   titulaire, en attente de l'administration, validee, refusee. « 30 jours »
-//   n'est jamais un compte a rebours : la date d'examen possible n'est
-//   montree que si le serveur la rend, telle quelle (F17).
-// - Le titulaire, depuis sa notification ou la ligne de la place de Ma
-//   famille : une page d'une seule decision, le texte du doc section 12.2,
-//   « Refuser la demande » en bouton principal, sans confirmation (refuser ne
-//   detruit rien, ligne 18 b), sans rien dire du demandeur (Q11).
+// UX_REVIEW_07 ligne 5 c) : une page a une etape, le texte du doc section 19
+// mot pour mot, puis « Ce qui sera repris » (section 12.6) et « Ce qui n'est
+// jamais repris » (section 12.7) en lignes groupees, « Deposer la demande » au
+// bord de fin, 16 sous la liste, et sa confirmation courte (NN-CD). Ensuite,
+// seul l'etat RENDU s'affiche : deposee, refusee par le titulaire, en attente
+// de l'administration, validee, refusee. « 30 jours » n'est jamais un compte a
+// rebours : la date d'examen possible n'est montree que si le serveur la rend,
+// telle quelle (F17).
+// - Le titulaire, depuis sa notification ou la ligne de la place de Ma famille
+// : une page d'une seule decision, le texte du doc section 12.2, « Refuser la
+// demande » en bouton principal, sans confirmation (refuser ne detruit rien,
+// ligne 18 b), sans rien dire du demandeur (Q11).
 //
 // Une seule demande active : la page ne propose de deposer que si le serveur
 // n'en rend aucune. Ton sobre, aucune formule de condoleances (Q10). Aucune
@@ -21,13 +20,12 @@
 // rien n'est transfere par Flutter (doc section 12.8).
 //
 // Rien de recree (K-51) : `ConfirmDestructive`, `EtatSysteme`, `PageShell`,
-// `LigneCleValeur`, `ActionPrincipale`, `BlocAsynchrone`,
-// `Skeleton`, et les briques privees de l'invitation (ce fichier en est une
-// partie, comme la sortie d'EA-8).
+// `LigneCleValeur`, `ActionPrincipale`, `BlocAsynchrone`, `Skeleton`, et les
+// briques privees de l'invitation.
 //
-// **Aucune source serveur a ce jour** : la demande du second adulte
-// (EA-BR-27) et la reponse du titulaire (EA-BR-28) rendent
-// `CapaciteIndisponible`, la demonstration les surcharge (K-28).
+// **Aucune source serveur a ce jour** : la demande du second adulte et la
+// reponse du titulaire rendent `CapaciteIndisponible`, la demonstration les
+// surcharge (K-28).
 
 part of 'invitation_conjoint.dart';
 
@@ -50,7 +48,7 @@ enum StatutReprise {
   refusee,
 }
 
-/// Ce que le second adulte lit de sa demande de reprise (EA-BR-27).
+/// Ce que le second adulte lit de sa demande de reprise.
 sealed class EtatReprise {
   const EtatReprise();
 }
@@ -81,13 +79,12 @@ final class RepriseDemande extends EtatReprise {
   /// demande sans reponse du titulaire (section 12.3), si elle est rendue.
   final DateTime? examenPossibleLe;
 
-  /// BACK-FRONT-REPRISE-1 (K-65) : apres un refus, la date a partir de
-  /// laquelle une nouvelle demande pourra etre deposee, si elle est rendue.
-  /// Jamais calculee ici (F17).
+  /// Apres un refus, la date a partir de laquelle une nouvelle demande pourra
+  /// etre deposee, si elle est rendue. Jamais calculee ici (F17).
   final DateTime? redepotPossibleLe;
 }
 
-/// Ce que le titulaire lit de la demande qui le concerne (EA-BR-28).
+/// Ce que le titulaire lit de la demande qui le concerne.
 sealed class DemandeRepriseRecue {
   const DemandeRepriseRecue();
 }
@@ -125,14 +122,14 @@ final class RepriseEchecReseau extends ResultatReprise {
 /// La reprise du foyer : idempotente par la cle fournie, une seule demande
 /// active, l'administration decide (doc section 12.8).
 abstract interface class PortRepriseFoyer {
-  /// Le second adulte depose la demande (EA-BR-27).
+  /// Le second adulte depose la demande.
   Future<ResultatReprise> deposer({required String cle});
 
-  /// Le titulaire refuse la demande (EA-BR-28).
+  /// Le titulaire refuse la demande.
   Future<ResultatReprise> refuser({required String cle});
 }
 
-/// **Aucune source serveur a ce jour** (EA-BR-27, EA-BR-28).
+/// **Aucune source serveur a ce jour**.
 class _RepriseIndisponible implements PortRepriseFoyer {
   const _RepriseIndisponible();
 
@@ -149,16 +146,16 @@ class _RepriseIndisponible implements PortRepriseFoyer {
 final Provider<PortRepriseFoyer> portRepriseFoyerProvider =
     Provider<PortRepriseFoyer>((Ref _) => const _RepriseIndisponible());
 
-/// La demande de reprise du second adulte. **Aucune source serveur a ce
-/// jour** (EA-BR-27) : `CapaciteIndisponible`.
+/// La demande de reprise du second adulte. **Aucune source serveur a ce jour**
+/// : `CapaciteIndisponible`.
 final FutureProvider<EtatReprise> repriseFoyerProvider =
     FutureProvider<EtatReprise>(
       (Ref _) =>
           Future<EtatReprise>.error(const CapaciteIndisponible('EA-BR-27')),
     );
 
-/// La demande de reprise qui concerne le titulaire. **Aucune source serveur
-/// a ce jour** (EA-BR-28) : `CapaciteIndisponible`.
+/// La demande de reprise qui concerne le titulaire. **Aucune source serveur a
+/// ce jour** : `CapaciteIndisponible`.
 final FutureProvider<DemandeRepriseRecue> demandeRepriseRecueProvider =
     FutureProvider<DemandeRepriseRecue>(
       (Ref _) => Future<DemandeRepriseRecue>.error(
@@ -360,7 +357,7 @@ class _RepriseFoyerPageState extends ConsumerState<RepriseFoyerPage> {
         Ecart.vMd,
         // Doc section 12.7, derniere phrase, mot pour mot.
         _Note(texte: r.succession, attenuee: true),
-        // D5 : la demande n'est pas confirmee, rien de plus.
+        // La demande n'est pas confirmee, rien de plus.
         if (_echec == _Echec.reseau) ...<Widget>[
           Ecart.vLg,
           _FocusALApparition(
@@ -381,9 +378,8 @@ class _RepriseFoyerPageState extends ConsumerState<RepriseFoyerPage> {
         // Rien ne part tout seul. Libelle provisoire, lexique D4.
         if (horsLigne) ...<Widget>[Ecart.vLg, _Note(texte: r.horsLigne)],
         Ecart.vLg,
-        // Un seul bouton dominant au bord de fin, 16 sous la liste (K-42) ;
-        // « Annuler » avant lui, comme les autres etapes de la vague
-        // (contrat B, EA-6).
+        // Un seul bouton dominant au bord de fin, 16 sous la liste (K-42) ; «
+        // Annuler » avant lui, comme les autres etapes de la vague.
         _Actions(
           secondaire: ActionPrincipale(
             key: RepriseFoyerPage.annulerKey,
@@ -392,8 +388,8 @@ class _RepriseFoyerPageState extends ConsumerState<RepriseFoyerPage> {
             niveau: NiveauAction.secondaire,
             pleineLargeur: false,
           ),
-          // Hors ligne ou indisponible : le depot n'est pas rendu, la note
-          // ou l'etat au-dessus le dit (BOUTONS-GRISES-1).
+          // Hors ligne ou indisponible : le depot n'est pas rendu, la note ou
+          // l'etat au-dessus le dit.
           principale: horsLigne || _echec == _Echec.indisponible
               ? null
               : _BoutonPlein(
@@ -664,7 +660,7 @@ class _RepriseTitulairePageState extends ConsumerState<RepriseTitulairePage> {
             textes.bodyLarge ?? const TextStyle(),
           ),
         ),
-        // D5 : le refus n'est pas confirme, rien de plus.
+        // Le refus n'est pas confirme, rien de plus.
         if (_echec == _Echec.reseau) ...<Widget>[
           Ecart.vLg,
           _FocusALApparition(
@@ -685,9 +681,8 @@ class _RepriseTitulairePageState extends ConsumerState<RepriseTitulairePage> {
         // Rien ne part tout seul. Libelle provisoire, lexique D4.
         if (horsLigne) ...<Widget>[Ecart.vLg, _Note(texte: r.horsLigne)],
         // Bouton principal : c'est la protection du titulaire, pas une
-        // destruction (UX_REVIEW_07 ligne 18 a). Hors ligne ou indisponible,
-        // il n'est pas rendu : la note ou l'etat au-dessus le dit
-        // (BOUTONS-GRISES-1).
+        // destruction (UX_REVIEW_07 ligne 18 a). Hors ligne ou indisponible, il
+        // n'est pas rendu : la note ou l'etat au-dessus le dit.
         if (!horsLigne && _echec != _Echec.indisponible) ...<Widget>[
           Ecart.vLg,
           _Actions(

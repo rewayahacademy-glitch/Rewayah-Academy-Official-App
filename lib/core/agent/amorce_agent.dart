@@ -16,7 +16,7 @@ const String parametreJetonAgent = 'jeton';
 ///
 /// Hors du Web, `Uri.base` designe le repertoire de travail : la lecture rend
 /// alors `null`, ce qui est le comportement voulu. Une observation se fait dans
-/// un navigateur (ADR-025), l'application native n'a pas de tunnel d'agent.
+/// un navigateur, l'application native n'a pas de tunnel d'agent.
 String? jetonAgentDeLUrl([Uri? adresse]) {
   final Uri uri = adresse ?? Uri.base;
   final String? brut = uri.queryParameters[parametreJetonAgent];
@@ -31,16 +31,11 @@ String? jetonAgentDeLUrl([Uri? adresse]) {
 }
 
 /// Pourquoi l'entree d'un agent a echoue au demarrage, ou `null`.
-///
-/// Surcharge par `main()` quand la remise du jeton n'a pas abouti : l'ecran
-/// `AGT-00` a besoin de la cause pour dire ce qui s'est passe plutot que de
-/// presenter un formulaire vide a quelqu'un qui vient de cliquer sur un lien.
 final Provider<EchecAgent?> echecAgentProvider = Provider<EchecAgent?>(
   (Ref ref) => null,
 );
 
 /// Relance l'ouverture d'une session d'agent : recharge l'adresse courante,
-/// jeton compris, pour que `main()` refasse la remise (EA-HL-DOUBLE-1f).
-/// Surchargeable en test.
+/// jeton compris, pour que `main()` refasse la remise. Surchargeable en test.
 final Provider<void Function()> relancerOuvertureAgentProvider =
     Provider<void Function()>((Ref ref) => rechargerAdresse);

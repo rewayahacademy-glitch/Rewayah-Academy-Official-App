@@ -1,23 +1,21 @@
-/// La feuille « Remplaçant pour la séance de … » de la direction (R12,
-/// `DECISION-CLASSES-SIMULTANEES-2026-10-10.md`), ouverte depuis le menu d'une
-/// seance du planning.
+/// La feuille « Remplaçant pour la séance de … » de la direction, ouverte
+/// depuis le menu d'une seance du planning.
 ///
 /// Le serveur decide de tout : il ne propose que les enseignants libres a
-/// l'heure exacte de la seance (regle stricte), et dit pour chacun si son
-/// genre convient a la classe. Un enseignant de l'autre genre reste visible et
+/// l'heure exacte de la seance (regle stricte), et dit pour chacun si son genre
+/// convient a la classe. Un enseignant de l'autre genre reste visible et
 /// choisissable (le genre est souple), mais son choix est explicite : une
 /// phrase le dit avant le bouton, le bouton le nomme, et le serveur le trace.
 ///
-/// H28 (19/12/2026) : la feuille s'ouvre aussi pendant la seance. Elle le
-/// dit avant la liste (l'enseignant designe est prevenu d'entrer tout de
-/// suite), et ses refus propres se disent en phrase : un enseignant est dans
-/// la salle, l'enseignant choisi a deja ete retenu pour cette seance, la
-/// seance a commence depuis trop longtemps.
+/// La feuille s'ouvre aussi pendant la seance. Elle le dit avant la liste
+/// (l'enseignant designe est prevenu d'entrer tout de suite), et ses refus
+/// propres se disent en phrase : un enseignant est dans la salle, l'enseignant
+/// choisi a deja ete retenu pour cette seance, la seance a commence depuis trop
+/// longtemps.
 ///
-/// Etats : chargement, liste (`SelecteurPersonne` : squelette, vide, echec
-/// avec « Reessayer »), refus du serveur en phrase (K-59), hors ligne par
-/// `BasDeFeuille`, attente du serveur sur le bouton (`enCours`),
-/// confirmation.
+/// Etats : chargement, liste (`SelecteurPersonne` : squelette, vide, echec avec
+/// « Reessayer »), refus du serveur en phrase (K-59), hors ligne par
+/// `BasDeFeuille`, attente du serveur sur le bouton (`enCours`), confirmation.
 library;
 
 import 'dart:async';
@@ -72,8 +70,8 @@ class _FeuilleRemplacantEtat extends ConsumerState<FeuilleRemplacant> {
   String? _message;
   String? _designe;
 
-  /// H28 : la seance se tient a l'ouverture de la feuille (lu une fois : la
-  /// feuille ne change pas de phrase sous les doigts de la direction).
+  /// La seance se tient a l'ouverture de la feuille (lu une fois : la feuille
+  /// ne change pas de phrase sous les doigts de la direction).
   late final bool _enCours = widget.seance.enCoursA(DateTime.now());
 
   Future<void> _designer(List<RemplacantPossible> possibles) async {

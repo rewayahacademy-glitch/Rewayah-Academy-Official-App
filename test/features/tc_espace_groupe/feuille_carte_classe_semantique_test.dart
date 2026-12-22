@@ -1,6 +1,6 @@
-// FINITIONS-CORR2-1, point (2) : dans la feuille des cartes de la Classe,
-// chaque champ (titre, texte, lien) porte son nom pour le lecteur d'ecran,
-// et le nom ecrit au-dessus n'est pas lu une seconde fois.
+// Point (2) : dans la feuille des cartes de la Classe, chaque champ (titre,
+// texte, lien) porte son nom pour le lecteur d'ecran, et le nom ecrit au-dessus
+// n'est pas lu une seconde fois.
 //
 // La garde lit l'arbre semantique rendu : le noeud du champ de texte doit
 // porter le nom du champ ; un seul noeud porte ce nom.

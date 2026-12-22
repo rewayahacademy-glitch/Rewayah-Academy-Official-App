@@ -1,6 +1,6 @@
-// FLUIDITE-REACTIVITE (lot 2, ligne 53, 13/12/2026) : apres un geste abouti,
-// les compteurs de la barre et les listes de la direction se relisent
-// ensemble, depuis un seul endroit (`apresGeste`, `veille_fraicheur.dart`).
+// Apres un geste abouti, les compteurs de la barre et les listes de la
+// direction se relisent ensemble, depuis un seul endroit (`apresGeste`,
+// `veille_fraicheur.dart`).
 import 'dart:convert';
 import 'dart:io';
 

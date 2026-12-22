@@ -133,16 +133,15 @@ class PaginationSupport extends StatelessWidget {
   final VoidCallback? onPrecedente;
   final VoidCallback? onSuivante;
 
-  /// TB-4 (Commandes, plan V2 §20) : « Page {numero} sur {total} » ecrit en
-  /// entier (le texte lu, W-253) entre les fleches, sur toute la largeur
-  /// offerte ; a 200 % il passe a la ligne, jamais tronque. Faux : la
-  /// pastille courte « 1 / 12 ».
+  /// « Page {numero} sur {total} » ecrit en entier (le texte lu, W-253) entre
+  /// les fleches, sur toute la largeur offerte ; a 200 % il passe a la ligne,
+  /// jamais tronque. Faux : la pastille courte « 1 / 12 ».
   final bool longue;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    // Aux bornes la fleche disparait (NAV-FLECHES-1), elle n'est pas grisee.
+    // Aux bornes la fleche disparait, elle n'est pas grisee.
     final VoidCallback? precedente = page > 1 ? onPrecedente : null;
     final VoidCallback? suivante = page < pages ? onSuivante : null;
     // TB_RAPPORT n. 9 : en version longue, « Page 1 sur 12 » peut passer a
@@ -208,8 +207,8 @@ class ZoomLocal extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final ThemeData theme = Theme.of(context);
     final VoidCallback? agrandir = onAgrandir;
-    // DUREE-INSECABLE-4 : « 150 % » affiche seul, insecable et ancre en
-    // interface de droite a gauche.
+    // « 150 % » affiche seul, insecable et ancre en interface de droite a
+    // gauche.
     final String valeur = LibellesGroupe.valeurSeule(
       t.salle.seance.zoomValeur(valeur: (zoom * 100).round()),
     );
@@ -219,8 +218,8 @@ class ZoomLocal extends StatelessWidget {
     final TextStyle styleLibelle = palette.inkMuted.applyTo(
       theme.textTheme.labelSmall ?? const TextStyle(),
     );
-    // ZOOM-LIB-1 (n1) : le libelle n'est jamais tronque. Il passe a la ligne
-    // entre ses mots (jamais d'ellipse) quand la place manque.
+    // Le libelle n'est jamais tronque. Il passe a la ligne entre ses mots
+    // (jamais d'ellipse) quand la place manque.
     Widget libelle({TextAlign alignement = TextAlign.start}) => Text(
       t.salle.seance.zoomLocal,
       key: const ValueKey<String>('zoom-local-libelle'),
@@ -249,9 +248,9 @@ class ZoomLocal extends StatelessWidget {
     // Revue TB-R m1 : le nom du focus, le meme partout ([nomsFocus]).
     final NomsFocus noms = nomsFocus(context, agrandi: agrandi);
     final String motAgrandir = noms.etat;
-    // Meme bascule que dans le dock (ETATS-BTN-1) : un seul composant, donc
-    // le meme rendu a trois signaux (disque plein ou contour, icone reduire
-    // / agrandir, mot d'etat).
+    // Meme bascule que dans le dock : un seul composant, donc le meme rendu a
+    // trois signaux (disque plein ou contour, icone reduire / agrandir, mot
+    // d'etat).
     final Widget? bascule = agrandir == null
         ? null
         : CommandeSalle(
@@ -269,13 +268,11 @@ class ZoomLocal extends StatelessWidget {
         children: <Widget>[boite],
       );
     }
-    // DOCK-X2-1 et ZOOM-LIB-1 : le mot d'etat d'Agrandir et le libelle du
-    // zoom restent entiers (decision du 05/10), leur place est donc mesuree.
     // Selon la largeur donnee, du plus large au plus etroit :
     // 1. une rangee : libelle, zoom, Agrandir (rendu inchange quand il tient) ;
     // 2. libelle et zoom, Agrandir dessous ;
-    // 3. le libelle seul sur sa ligne (deux lignes s'il le faut, coupees
-    //    entre les mots), puis zoom et Agrandir ;
+    // 3. le libelle seul sur sa ligne (deux lignes s'il le faut, coupees entre
+    // les mots), puis zoom et Agrandir ;
     // 4. le libelle, le zoom, puis Agrandir, chacun sur sa ligne.
     return LayoutBuilder(
       builder: (BuildContext contexte, BoxConstraints contraintes) {
@@ -297,11 +294,11 @@ class ZoomLocal extends StatelessWidget {
         final double avantBoite = avecLibelle
             ? largeurLibelle + AppSpacing.xl
             : 0;
-        // TB-12 (jonction) : la rangee unique garde le libelle sur deux
-        // lignes entieres (jamais d'ellipse) plutot que de gagner une rangee
-        // a la barre : a texte x2 sur un grand ecran, la page garde sa part de
-        // la hauteur (TB-RC m5). Le libelle prend alors au moins la moitie de
-        // sa largeur, et jamais moins que son mot le plus long.
+        // La rangee unique garde le libelle sur deux lignes entieres (jamais
+        // d'ellipse) plutot que de gagner une rangee a la barre : a texte x2
+        // sur un grand ecran, la page garde sa part de la hauteur (TB-RC m5).
+        // Le libelle prend alors au moins la moitie de sa largeur, et jamais
+        // moins que son mot le plus long.
         final double avantBoiteSurDeuxLignes = avecLibelle
             ? math.max(
                     largeurLibelle * 0.6,

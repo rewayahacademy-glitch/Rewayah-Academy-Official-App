@@ -1,5 +1,5 @@
 /// Les doubles de demonstration du planning de la direction et des incidents
-/// des 24 dernieres heures (DASH-ADM-PLANNING, DASH-ADM-INC). Hors production.
+/// des 24 dernieres heures. Hors production.
 library;
 
 import 'package:rewayah_academy/core/admin/port_incidents_seances.dart';

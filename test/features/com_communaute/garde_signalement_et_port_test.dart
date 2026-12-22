@@ -220,7 +220,7 @@ void main() {
       expect(espaces.verdict, VerdictPromotion.lienAffilie);
 
       // Le meme lien dans un autre texte n'est pas « detecte » : seul le
-      // serveur juge (COM-BR-07).
+      // serveur juge.
       final VerificationPromotion autre = await garde.verifier(
         const BrouillonPublication(
           categorieId: 'pedagogie',

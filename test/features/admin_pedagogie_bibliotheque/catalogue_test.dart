@@ -85,7 +85,7 @@ void main() {
 
   testWidgets('un segment filtre : retires seulement', (tester) async {
     await _monter(tester, BibliothequeAdminDemo());
-    // L4-07 : « Retires » est range sous « Plus » ou dans la rangee.
+    // « Retires » est range sous « Plus » ou dans la rangee.
     await toucherFiltre(
       tester,
       find.byKey(const ValueKey<String>('segment-retires')),

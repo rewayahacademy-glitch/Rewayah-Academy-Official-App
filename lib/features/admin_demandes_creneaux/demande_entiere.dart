@@ -366,8 +366,7 @@ class DemandeEntiere {
   /// Vrai quand la personne a le droit de voir les coordonnees.
   final bool contactPermis;
 
-  /// Le delai prevu avant l'alerte d'attente, en heures (RESTES-CL R-07b ;
-  /// reglage du serveur, 48 par defaut).
+  /// Le delai prevu avant l'alerte d'attente, en heures.
   final int alerteHeures;
 
   /// Vrai quand le creneau tombe a la minute (aucun regroupement encore).

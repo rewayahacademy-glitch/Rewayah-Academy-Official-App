@@ -7,9 +7,9 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 
-/// L'explication de premiere utilisation de l'observation (maquette V8 M2,
-/// « Un apercu de son apprentissage »), aussi ouverte par « Comment ca
-/// marche ? » depuis la classe.
+/// L'explication de premiere utilisation de l'observation (maquette V8 M2, « Un
+/// apercu de son apprentissage »), aussi ouverte par « Comment ca marche ? »
+/// depuis la classe.
 ///
 /// **Presentation seule, aucun provider, aucun appel.** Les chiffres arrivent
 /// deja ecrits ([regle], [restantes]) a partir de la politique effective et du
@@ -18,10 +18,9 @@ import '../../core/widgets/action_principale.dart';
 /// serveur, dans la salle.
 ///
 /// Composition de M2, dans son ordre : trois points a medaillon d'accent, un
-/// filet, des conseils discrets, l'encart « informes », l'action dominante
-/// « Observer maintenant » et « Pas maintenant ». Le titre et le disque retour
-/// sont portes par la page. Un conseil de plus que M2 (visite ecourtee), exige
-/// par le directeur (`03` section 1 bis-4).
+/// filet, des conseils discrets, l'encart « informes », l'action dominante «
+/// Observer maintenant » et « Pas maintenant ». Le titre et le disque retour
+/// sont portes par la page.
 class ExplicationPremiereVisite extends StatelessWidget {
   /// Cree l'explication.
   const ExplicationPremiereVisite({

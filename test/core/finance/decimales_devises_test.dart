@@ -1,5 +1,4 @@
-// FI-DEV-1 (21/10/2026, lot gnf de CAND-Q15) : une seule table des decimales
-// des devises (ISO 4217).
+// Une seule table des decimales des devises (ISO 4217).
 //
 // Le serveur fait foi : `private.devise_decimales` porte la table et
 // `public.x217_montant_ref` s'en sert pour la reference USD de la tresorerie.

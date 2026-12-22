@@ -25,8 +25,7 @@ void main() {
       expect(produite.source, SourcePolitique.academie);
       expect(produite.observationActivee, isTrue);
       // Les valeurs de l'Academie, pas celles saisies : heriter, c'est
-      // precisement ne pas les remplacer. Elles valent 2 visites et 240 s
-      // depuis la migration `0036`, appliquee le 21/09/2026.
+      // precisement ne pas les remplacer.
       expect(produite.maxVisitsPerSession, 2);
       expect(produite.maxTotalObservationTime, const Duration(seconds: 240));
     });

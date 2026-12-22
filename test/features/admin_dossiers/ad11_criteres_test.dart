@@ -1,15 +1,15 @@
-// AD-11 : criteres de recette non prouves jusqu'ici, depuis la VRAIE coque
-// admin et le vrai routeur en demonstration (`?demo=admin`) :
-//  - tuile compteur de l'Accueil -> route canonique, et le compteur baisse
-//    apres une decision reussie ;
-//  - etats 02A « Actualisation des dossiers… », « Ce dossier n'est plus
-//    disponible dans la file. », « La consultation des dossiers est
-//    indisponible pour le moment. » (captures avec CAPTURE_DIR) ;
-//  - hover et focus visibles sur ordinateur (22.7) ;
-//  - contraste des StatusPill de la file (UX_REVIEW modification 28) ;
-//  - purge des donnees controlees : deconnexion, changement de compte,
-//    reponse tardive (22.4, 26 quater) ;
-//  - date absente : « Date de depot indisponible ».
+// Criteres de recette non prouves jusqu'ici, depuis la VRAIE coque admin et le
+// vrai routeur en demonstration (`?demo=admin`) :
+// - tuile compteur de l'Accueil -> route canonique, et le compteur baisse apres
+// une decision reussie ;
+// - etats 02A « Actualisation des dossiers… », « Ce dossier n'est plus
+// disponible dans la file. », « La consultation des dossiers est indisponible
+// pour le moment. » (captures avec CAPTURE_DIR) ;
+// - hover et focus visibles sur ordinateur (22.7) ;
+// - contraste des StatusPill de la file (UX_REVIEW modification 28) ;
+// - purge des donnees controlees : deconnexion, changement de compte, reponse
+// tardive (22.4, 26 quater) ;
+// - date absente : « Date de depot indisponible ».
 
 import 'dart:async';
 
@@ -181,9 +181,9 @@ Future<void> _barre(WidgetTester tester, AdminDomaine d) async {
   }
 }
 
-/// La case « Dossiers a valider » de l'accueil (VIVANT, 20/11/2026),
-/// trouvee par ce qu'elle lit : le chiffre [valeur] ET ce qu'il compte,
-/// suivis du plus ancien dossier quand la file en nomme un.
+/// La case « Dossiers a valider » de l'accueil, trouvee par ce qu'elle lit : le
+/// chiffre [valeur] ET ce qu'il compte, suivis du plus ancien dossier quand la
+/// file en nomme un.
 Finder _tuileDossiers(int valeur) => find.byWidgetPredicate(
   (Widget w) =>
       w is Pressable &&
@@ -221,9 +221,9 @@ List<String> _peinture(WidgetTester tester, Finder ligne) {
     of: find.ancestor(of: ligne, matching: find.byType(Material)).first,
     matching: find.byType(DecoratedBox),
   );
-  // L5 : la ligne de la liste est une rangee de colonnes ; son nom n'en
-  // est qu'une cellule. La zone est celle de la rangee pressable, et le
-  // calque de survol y est pose par un ColoredBox.
+  // La ligne de la liste est une rangee de colonnes ; son nom n'en est qu'une
+  // cellule. La zone est celle de la rangee pressable, et le calque de survol y
+  // est pose par un ColoredBox.
   final Finder rangee = find.ancestor(
     of: ligne,
     matching: find.byType(Pressable),
@@ -407,7 +407,7 @@ void main() {
         ..introuvables.add(DonneesDossiersDemo.enseignantNominal);
       await _monter(tester, const Size(1440, 900), etat: etat, port: port);
       await _barre(tester, AdminDomaine.equipe);
-      // L5 : le dossier s'ouvre par sa ligne.
+      // Le dossier s'ouvre par sa ligne.
       await tester.tap(_ligne('Omar'));
       await _stab(tester);
       expect(find.text(t.dossiers.file.selectionRetiree), findsOneWidget);
@@ -503,9 +503,9 @@ Future<void> _corps22_7(
       await souris.down(domaine);
       await souris.up();
       await _stab(tester);
-      // V1-MENAGE : « Dossiers a valider » n'est plus une « liste d'avant » du
-      // menu de Personnes ; la page s'ouvre par son adresse, puis la souris
-      // reprend sur la ligne.
+      // « Dossiers a valider » n'est plus une « liste d'avant » du menu de
+      // Personnes ; la page s'ouvre par son adresse, puis la souris reprend sur
+      // la ligne.
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go(
         Routes.adminPersonnesDossiers,
       );

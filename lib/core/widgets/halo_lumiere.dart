@@ -1,15 +1,15 @@
-// HALO 2a-bis (pilote, 11/11/2026 ; conditions du garde-cap) : la lumiere du
-// halo, extraite de `HaloCompte` pour servir aussi aux ecrans (lots E et H).
+// HALO 2a-bis : la lumiere du halo, extraite de `HaloCompte` pour servir aussi
+// aux ecrans (lots E et H).
 //
 // Une seule composante du core : la lumiere d'une nature (urgent, salle
 // ouverte, a preparer, nouveau), autour d'un cercle ou d'un rectangle arrondi.
 // Elle tourne (ou respire, pour la salle) quelques fois, puis reste en lueur
 // fixe (WCAG 2.2.2) ; sous mouvement reduit, la lueur fixe d'emblee.
 //
-// L'arbitre ([ArbitreLumieres]) est le seul mecanisme, de portee d'ecran :
-// une seule lumiere tourne a la fois, la plus prioritaire de l'ecran et du
-// cercle Compte reunis (rouge > vert > orange > bleu > dore) ; les autres
-// restent en lueur fixe. Sans arbitre au-dessus, la lumiere tourne seule.
+// L'arbitre ([ArbitreLumieres]) est le seul mecanisme, de portee d'ecran : une
+// seule lumiere tourne a la fois, la plus prioritaire de l'ecran et du cercle
+// Compte reunis (rouge > vert > orange > bleu > dore) ; les autres restent en
+// lueur fixe. Sans arbitre au-dessus, la lumiere tourne seule.
 
 import 'dart:math' as math;
 
@@ -34,7 +34,7 @@ enum NatureHalo {
   /// La salle est ouverte : la personne peut la rejoindre maintenant (vert).
   salle,
 
-  /// Quelque chose est a preparer (orange, 2a-bis du 11/11/2026).
+  /// Quelque chose est a preparer.
   aPreparer,
 
   /// Des nouveautes a lire (bleu).
@@ -74,13 +74,12 @@ enum FormeHalo {
   rectangle,
 }
 
-/// La lumiere d'une [nature] autour d'une forme de [taille] : elle tourne
-/// (ou respire) [NatureHalo.tours] fois, puis reste en lueur fixe. Elle ne
-/// prend aucune place : elle se pose derriere la forme, dans un `Stack`, et
-/// deborde de [portee].
+/// La lumiere d'une [nature] autour d'une forme de [taille] : elle tourne (ou
+/// respire) [NatureHalo.tours] fois, puis reste en lueur fixe. Elle ne prend
+/// aucune place : elle se pose derriere la forme, dans un `Stack`, et deborde
+/// de [portee].
 ///
-/// Purement visuelle : elle ne recoit aucun geste et ne retarde aucun toucher
-/// (DECISION-FLUIDITE).
+/// Purement visuelle : elle ne recoit aucun geste et ne retarde aucun toucher.
 class HaloLumiere extends StatefulWidget {
   /// Cree la lumiere.
   const HaloLumiere({
@@ -92,18 +91,16 @@ class HaloLumiere extends StatefulWidget {
     super.key,
   }) : voix = null;
 
-  /// VISAGES (directeur, 12/11/2026, point 9 : « reprendre l'effet de
-  /// lumiere du bouton Compte pour l'orateur, dans la miniature ») : la meme
-  /// lumiere (balayage des teintes, flou doux), mais **dans** sa forme,
-  /// rognee a son arrondi ([arrondi]) : rien ne deborde du cadre. Tant que
-  /// [voix] est vrai (la personne parle), des vagues partent du bord vers le
-  /// centre, d'ampleur constante ; [voix] faux : plus aucune horloge, et
-  /// l'appelant efface la lumiere en fondu. Prend toute la place offerte.
+  /// VISAGES : la meme lumiere (balayage des teintes, flou doux), mais **dans**
+  /// sa forme, rognee a son arrondi ([arrondi]) : rien ne deborde du cadre.
+  /// Tant que [voix] est vrai (la personne parle), des vagues partent du bord
+  /// vers le centre, d'ampleur constante ; [voix] faux : plus aucune horloge,
+  /// et l'appelant efface la lumiere en fondu. Prend toute la place offerte.
   ///
-  /// Ni arbitre (ce n'est pas une alerte : plusieurs personnes peuvent
-  /// parler), ni nombre de tours (elle dure le temps de la parole). Sous
-  /// mouvement reduit, l'appelant pose une bordure fixe a sa place ; posee
-  /// quand meme, elle reste immobile.
+  /// Ni arbitre (ce n'est pas une alerte : plusieurs personnes peuvent parler),
+  /// ni nombre de tours (elle dure le temps de la parole). Sous mouvement
+  /// reduit, l'appelant pose une bordure fixe a sa place ; posee quand meme,
+  /// elle reste immobile.
   const HaloLumiere.voix({
     required bool parle,
     this.arrondi = AppRadius.arrondiMd,
@@ -143,8 +140,7 @@ class HaloLumiere extends StatefulWidget {
   /// le voisin (8 d'ecart).
   static const double portee = 6;
 
-  /// LUMIERE-DOUCE (directeur, 11/11/2026) : autour d'une carte, la forme de
-  /// la lumiere ne depasse le bord que de 4...
+  /// Autour d'une carte, la forme de la lumiere ne depasse le bord que de 4...
   static const double porteeCarte = AppSpacing.xs;
 
   /// ... et son flou (ecart type) reste court : trois ecarts types
@@ -416,8 +412,8 @@ class _EtatHaloLumiere extends State<HaloLumiere>
     // Une lumiere que l'arbitre n'a pas elue reste en lueur fixe, meme si
     // sa rotation avait commence.
     if (tour == null || !_elue) return _lueur(forte);
-    // H7 : la lumiere qui tourne se reconstruit a chaque image ; son ilot,
-    // de sa taille, evite de remettre en page tout l'ecran qui la porte.
+    // La lumiere qui tourne se reconstruit a chaque image ; son ilot, de sa
+    // taille, evite de remettre en page tout l'ecran qui la porte.
     return IlotVivant(
       taille: _taille,
       child: AnimatedBuilder(
@@ -550,8 +546,8 @@ class _PeintreLumiere extends CustomPainter {
         // En clair, la lumiere se voit moins : une seconde couche la renforce.
         if (forte) canvas.drawCircle(centre, rayon, pinceau);
       case FormeHalo.rectangle:
-        // LUMIERE-DOUCE : une carte a sa propre portee, courte, et une
-        // opacite basse, en une seule couche dans les deux themes.
+        // Une carte a sa propre portee, courte, et une opacite basse, en une
+        // seule couche dans les deux themes.
         final RRect forme = arrondi
             .toRRect(Offset.zero & size)
             .inflate(HaloLumiere.porteeCarte);

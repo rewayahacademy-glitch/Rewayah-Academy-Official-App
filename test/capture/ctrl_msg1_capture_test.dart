@@ -1,7 +1,6 @@
-// CTRL-MSG-1 : le message d'une visite qui n'est plus en memoire (compte
-// rendu), et l'echec d'envoi d'une observation sans texte, a 320 et texte x2
-// (densite 1), 390 et 1440, clair et sombre. Jamais sans `CAPTURE_DIR` (voir
-// test/capture/LISEZ-MOI.md).
+// Le message d'une visite qui n'est plus en memoire (compte rendu), et l'echec
+// d'envoi d'une observation sans texte, a 320 et texte x2 (densite 1), 390 et
+// 1440, clair et sombre. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.
@@ -31,8 +30,8 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 void main() {
   group('Capture : CTRL-MSG-1, messages du controleur', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
-    // « 320x2 » est un vrai texte x2 a densite 1 (revue C1-CTRL-R m4) : a
-    // densite 2 et texte x1, le debordement de l'echec ne se voyait pas.
+    // « 320x2 » est un vrai texte x2 a densite 1 : a densite 2 et texte x1, le
+    // debordement de l'echec ne se voyait pas.
     for (final (String l, Size taille, double densite, double echelle)
         in <(String, Size, double, double)>[
           ('320x2', const Size(320, 700), 1, 2),

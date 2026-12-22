@@ -139,8 +139,8 @@ void main() {
       expect(find.byType(SalleSeance), findsOneWidget);
     });
 
-    // TB-5 (n. 12) : sur bureau, R replie puis deplie la colonne des
-    // Participants, a gauche ; le panneau droit ouvert reste (§18.3).
+    // Sur bureau, R replie puis deplie la colonne des Participants, a gauche ;
+    // le panneau droit ouvert reste.
     testWidgets('R replie et deplie les Participants', (
       WidgetTester tester,
     ) async {

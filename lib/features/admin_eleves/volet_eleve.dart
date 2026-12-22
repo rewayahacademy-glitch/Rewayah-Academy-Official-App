@@ -1,14 +1,11 @@
-// LOT 3 (13/12/2026) : le volet d'apercu d'un eleve (CONTRAT-COMPORTEMENT
-// §3 : une ligne de liste ouvre un apercu, puis « Ouvrir le dossier » ;
-// CONTRAT-NAVIGATION : un volet a droite sur ordinateur, une feuille du bas au
-// telephone). Comprendre un eleve en 5 s : sa photo (en grand au toucher), sa
-// ligne d'identite, sa situation, la phrase d'etat du serveur, sa famille et
-// qui la suit, l'heure chez elle, et ce qui manque avec son geste.
+// Le volet d'apercu d'un eleve. Comprendre un eleve en 5 s : sa photo (en grand
+// au toucher), sa ligne d'identite, sa situation, la phrase d'etat du serveur,
+// sa famille et qui la suit, l'heure chez elle, et ce qui manque avec son
+// geste.
 //
-// Regarder n'ecrit jamais : ouvrir le volet ne change rien. Chaque geste est
-// un bouton qui porte son verbe, et le fait lui-meme (MANQUES-GESTES,
-// 14/12/2026) : la photo, le placement et la relance s'ouvrent depuis le
-// volet, sans passer par le dossier.
+// Regarder n'ecrit jamais : ouvrir le volet ne change rien. Chaque geste est un
+// bouton qui porte son verbe, et le fait lui-meme : la photo, le placement et
+// la relance s'ouvrent depuis le volet, sans passer par le dossier.
 
 import 'dart:async';
 
@@ -61,8 +58,8 @@ Future<bool> ouvrirVoletEleve(
       libelleFermer: t.ge.eleves.volet.fermer,
       panneauLateral: true,
       constructeur: (BuildContext c) {
-        // LOT 3B : la page garde la route du volet pour le fermer quand
-        // l'adresse perd `?volet=` (retour arriere du navigateur).
+        // La page garde la route du volet pour le fermer quand l'adresse perd
+        // `?volet=` (retour arriere du navigateur).
         if (surOuverture != null) {
           if (ModalRoute.of(c) case final Route<Object?> r) surOuverture(r);
         }
@@ -101,7 +98,7 @@ class VoletEleve extends ConsumerWidget {
   /// La cle de la photo (au toucher, en grand).
   static const Key clePhoto = ValueKey<String>('volet-eleve-photo');
 
-  /// La cle de « Horaires envoyes le ... » (LOT 3B).
+  /// La cle de « Horaires envoyes le ... ».
   static const Key cleRelance = ValueKey<String>('volet-eleve-relance');
 
   /// La cle de la phrase d'etat.
@@ -114,7 +111,7 @@ class VoletEleve extends ConsumerWidget {
   static Key cleManqueDe(String code) =>
       ValueKey<String>('volet-eleve-manque-$code');
 
-  /// La cle du geste d'un manque (MANQUES-GESTES).
+  /// La cle du geste d'un manque.
   static Key cleGeste(String code) =>
       ValueKey<String>('volet-eleve-geste-$code');
 
@@ -184,7 +181,7 @@ class VoletEleve extends ConsumerWidget {
           Ecart.vXs,
           Text(k.demandeLe(date: dateInsecable(d)), style: texte.bodyMedium),
         ],
-        // LOT 3B (lignes 65/72) : la relance ecrite sur l'objet.
+        // La relance ecrite sur l'objet.
         if (eleve.relanceLe case final DateTime d
             when situationDe(eleve) == SituationEleve.aPlacer) ...<Widget>[
           Ecart.vXs,
@@ -266,10 +263,9 @@ class VoletEleve extends ConsumerWidget {
         ref.watch(capacitesDirectionProvider).value ??
         CapacitesDirection.aucune;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // Hors connexion, la ligne le dit, jamais « pas ouvert a votre compte »
-    // (FINITIONS-MANQUES) ; mais seulement pour un compte qui a le droit du
-    // geste : sans ce droit, le retour du reseau n'y changerait rien
-    // (FINITIONS2).
+    // Hors connexion, la ligne le dit, jamais « pas ouvert a votre compte » ;
+    // mais seulement pour un compte qui a le droit du geste : sans ce droit, le
+    // retour du reseau n'y changerait rien (FINITIONS2).
     Widget sansGeste(String code, {required bool aLeDroit}) => Text(
       horsLigne && aLeDroit
           ? t.ge.eleves.relanceFamille.sansReseau

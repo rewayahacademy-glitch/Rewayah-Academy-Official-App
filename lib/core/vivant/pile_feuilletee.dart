@@ -1,9 +1,9 @@
 // VIVANT : une pile de cartes qu'on feuillette du doigt.
 //
-// La carte du dessus suit le doigt, penche, puis part si on la lache assez
-// loin ou assez vite ; elle passe sous la pile et la suivante monte en
-// ressort. Lachee trop pres, elle revient. Feuilleter ne decide rien : c'est
-// la carte, touchee, qui ouvre son objet (contrat de navigation §2).
+// La carte du dessus suit le doigt, penche, puis part si on la lache assez loin
+// ou assez vite ; elle passe sous la pile et la suivante monte en ressort.
+// Lachee trop pres, elle revient. Feuilleter ne decide rien : c'est la carte,
+// touchee, qui ouvre son objet.
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';

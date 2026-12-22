@@ -114,12 +114,12 @@ class _EtatParcours extends State<ParcoursCandidats>
   @override
   Iterable<Ressort> get ressorts => <Ressort>[..._parts, _barriere];
 
-  // H7 (17/12/2026) : l'horloge des ressorts se tait quand les largeurs sont
-  // posees. Les points, qui avancent tant que le parcours est a l'ecran, ont
-  // leur propre horloge ([_HorlogeDesPoints]) : elle ne fait que repeindre
-  // leurs liens, sans reconstruire le parcours ni remettre en page l'ecran
-  // (avant, chaque image reconstruisait le parcours et sa mise en page, donc
-  // tout le tableau de bord, meme au telephone ou aucun point n'est dessine).
+  // L'horloge des ressorts se tait quand les largeurs sont posees. Les points,
+  // qui avancent tant que le parcours est a l'ecran, ont leur propre horloge
+  // ([_HorlogeDesPoints]) : elle ne fait que repeindre leurs liens, sans
+  // reconstruire le parcours ni remettre en page l'ecran (avant, chaque image
+  // reconstruisait le parcours et sa mise en page, donc tout le tableau de
+  // bord, meme au telephone ou aucun point n'est dessine).
 
   bool get _ferme =>
       widget.attentes.etat(EtatCandidature.entretienAPlanifier).nombre > 0 &&
@@ -290,7 +290,7 @@ class _EtatParcours extends State<ParcoursCandidats>
         children: <Widget>[
           Positioned.fill(
             child: ExcludeSemantics(
-              // H7 : seul ce lien se repeint quand ses points avancent.
+              // Seul ce lien se repeint quand ses points avancent.
               child: RepaintBoundary(
                 child: CustomPaint(
                   painter: _PeintreLien(
@@ -474,10 +474,9 @@ class _TuileEtat extends StatelessWidget {
         : fond.onBackground;
     final Color douce =
         palette.inkMuted.applyTo(const TextStyle()).color ?? encre;
-    // H10 (directeur, 18/12/2026 : « il affiche des doublons ») : « Aucun
-    // créneau d'entretien ouvert. » est dit une fois, dans la case de Praxis ;
-    // la tuile bloquee garde sa teinte et le cadenas ferme, et dit depuis
-    // quand on attend, comme les autres.
+    // « Aucun créneau d'entretien ouvert. » est dit une fois, dans la case de
+    // Praxis ; la tuile bloquee garde sa teinte et le cadenas ferme, et dit
+    // depuis quand on attend, comme les autres.
     final String? depuis = depuisQuand(attente.plusAncien, maintenant);
     final String? pied = vide ? t.admin.candidatures.attentes.rien : depuis;
     final TextStyle styleNom = AppTypography.graisse(
@@ -526,7 +525,7 @@ class _TuileEtat extends StatelessWidget {
           else
             SizedBox(
               height: AppSpacing.lg,
-              // H7 : l'eau respire a chaque image, dans son ilot.
+              // L'eau respire a chaque image, dans son ilot.
               child: IlotVivant.remplit(
                 child: NiveauEau(niveau: 0.7, couleur: eau.background),
               ),
@@ -764,12 +763,12 @@ class _PeintreLien extends CustomPainter {
       ancien.immobile != immobile;
 }
 
-/// L'horloge des points du parcours (H7, 17/12/2026).
+/// L'horloge des points du parcours.
 ///
-/// Elle avance [temps] a chaque image tant que les points sont a l'ecran et
-/// que les effets ne sont pas reduits, au meme pas que l'horloge des ressorts
-/// (un pas d'image compte au plus 32 ms). Elle ne reconstruit rien : les
-/// liens ecoutent [temps] et se repeignent seuls.
+/// Elle avance [temps] a chaque image tant que les points sont a l'ecran et que
+/// les effets ne sont pas reduits, au meme pas que l'horloge des ressorts (un
+/// pas d'image compte au plus 32 ms). Elle ne reconstruit rien : les liens
+/// ecoutent [temps] et se repeignent seuls.
 class _HorlogeDesPoints extends StatefulWidget {
   const _HorlogeDesPoints({
     required this.temps,

@@ -7,9 +7,9 @@ import '../domain/enums.dart';
 ///
 /// **Ce qui est en base, ce sont les entrees, jamais le resultat.** Si
 /// l'enseignant calculait chez lui et annoncait l'heure obtenue, il n'y aurait
-/// pas de transparence, seulement une parole contre une autre (ADR-017 section
-/// 2.3). Ici l'eleve et son tuteur recalculent la meme minute a partir des
-/// memes reglages : c'est l'invariant I8.
+/// pas de transparence, seulement une parole contre une autre. Ici l'eleve et
+/// son tuteur recalculent la meme minute a partir des memes reglages : c'est
+/// l'invariant I8.
 @immutable
 class ReglagesPriere {
   /// Cree des reglages.

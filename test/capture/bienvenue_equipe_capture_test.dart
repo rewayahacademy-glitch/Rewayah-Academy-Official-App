@@ -1,6 +1,6 @@
-// SALLE-3-ACCUEIL : captures de la carte « Bienvenue dans l'equipe » de
-// l'espace enseignant sans Classe, en francais et en arabe, 390 x 844 et
-// 1440 x 900, clair. Donnees de test seulement. Jamais sans `CAPTURE_DIR`.
+// Captures de la carte « Bienvenue dans l'equipe » de l'espace enseignant sans
+// Classe, en francais et en arabe, 390 x 844 et 1440 x 900, clair. Donnees de
+// test seulement. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

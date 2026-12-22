@@ -1,6 +1,6 @@
-// CPT-SUPPR-EXPORT : l'adaptateur de « Mes donnees ». Decodage strict, noms de
-// fonctions et parametres, copie JSON (nom et contenu), erreurs serveur
-// (fonction absente, refus, hors ligne).
+// L'adaptateur de « Mes donnees ». Decodage strict, noms de fonctions et
+// parametres, copie JSON (nom et contenu), erreurs serveur (fonction absente,
+// refus, hors ligne).
 
 import 'dart:convert';
 import 'dart:io';

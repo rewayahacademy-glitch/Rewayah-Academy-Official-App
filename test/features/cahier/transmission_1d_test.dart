@@ -1,6 +1,5 @@
-// SALLE-1D (reprise du 10/12/2026, `fonctions.json` F04) : l'enseignant remplit
-// et envoie le cahier ; la page de la classe montre la transmission et la page
-// de reprise juste.
+// L'enseignant remplit et envoie le cahier ; la page de la classe montre la
+// transmission et la page de reprise juste.
 //
 // Le parcours est joue de bout en bout dans UN routeur : la page de la classe
 // (avant), le cahier (rempli, envoye d'un toucher), la page de la classe

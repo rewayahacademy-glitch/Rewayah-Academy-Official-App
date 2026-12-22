@@ -1,16 +1,13 @@
-// ECHELLE-CTRL-DIRECT-1, cote controleur (R18, BR-CT-02, BR-CT-03, BR-CT-18,
-// DECISION-CLASSES-SIMULTANEES-2026-10-10).
-//
-// **Le controleur ne choisit jamais sa classe**, pour empecher toute
-// connivence ou corruption. Ce que le test prouve :
-// - rien dans `lib/features/controleur` ne lui laisse choisir une classe ou
-//   une seance : aucune lecture de planning, de catalogue ou de liste de
-//   classes, aucun choix de seance sur son ecran ;
+// **Le controleur ne choisit jamais sa classe**, pour empecher toute connivence
+// ou corruption. Ce que le test prouve :
+// - rien dans `lib/features/controleur` ne lui laisse choisir une classe ou une
+// seance : aucune lecture de planning, de catalogue ou de liste de classes,
+// aucun choix de seance sur son ecran ;
 // - son ecran montre zero ou une mission, dans chacune de ses situations ;
 // - le tirage simule (30 seances simultanees, 3 controleurs) donne a chaque
-//   controleur au plus une mission, jamais sa propre classe (BR-CT-02),
-//   jamais deux controleurs sur la meme seance, jamais une seance dont le
-//   controle est deja ouvert (BR-CT-18), sans motif previsible ;
+// controleur au plus une mission, jamais sa propre classe, jamais deux
+// controleurs sur la meme seance, jamais une seance dont le controle est deja
+// ouvert, sans motif previsible ;
 // - « deja controlee » est un message, sans bouton d'entree.
 import 'dart:io';
 import 'dart:math' as math;
@@ -210,9 +207,9 @@ void main() {
         for (final MissionTiree m in missions) {
           expect(ouverts.contains(m.seanceId), isFalse);
         }
-        // Trois seances libres pour trois controleurs : le tirage n'en
-        // invente pas, et le controleur-enseignant garde sa propre classe
-        // exclue (BR-CT-02), donc deux ou trois missions.
+        // Trois seances libres pour trois controleurs : le tirage n'en invente
+        // pas, et le controleur-enseignant garde sa propre classe exclue, donc
+        // deux ou trois missions.
         expect(missions.length, inInclusiveRange(2, 3));
       }
     });
@@ -323,8 +320,8 @@ void main() {
       expect(find.byKey(ControleControleurPage.commencerKey), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
 
-      // Le deuxieme : un autre controle est deja ouvert sur sa classe
-      // (BR-CT-18), un message, aucun bouton.
+      // Le deuxieme : un autre controle est deja ouvert sur sa classe, un
+      // message, aucun bouton.
       await _monter(
         tester,
         missionVueParLeControleur(

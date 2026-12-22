@@ -21,15 +21,15 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/skeleton.dart';
 
-/// La Session Card : le bloc dominant de l'Espace Classe (CLV-01, CL-4.3).
+/// La Session Card : le bloc dominant de l'Espace Classe.
 ///
 /// Elle porte tout ce qui concerne le prochain rendez-vous, et **rien d'autre**
 /// : la date, les deux horloges quand elles different, la duree, l'avis de
 /// changement d'heure, le conseil d'appareil, puis **un seul emplacement
 /// d'entree** (R4) calcule par [EmplacementEntree.pour].
 ///
-/// - **aucun compte a rebours negatif** : en prolongation, « Temps prevu
-///   ecoule » (R6) ;
+/// - **aucun compte a rebours negatif** : en prolongation, « Temps prevu ecoule
+/// » (R6) ;
 /// - **aucune conversion de fuseau ici** : les heures arrivent deja rendues ;
 /// - **aucune pastille de decompte en double, aucun bouton grise**.
 class CarteSession extends StatefulWidget {
@@ -68,17 +68,15 @@ class CarteSession extends StatefulWidget {
   /// actif : un nouvel appui redemande. Nulle : rien n'est dit.
   final String? refusEntree;
 
-  /// L'entree ne peut pas encore aboutir alors que la fenetre est ouverte
-  /// (acces de l'eleve qui se lit encore, FI-9a) : « Rejoindre » reste
-  /// present et actif, jamais grise (BOUTONS-GRISES-1) ; l'appui dit cette
+  /// L'entree ne peut pas encore aboutir alors que la fenetre est ouverte : «
+  /// Rejoindre » reste present et actif, jamais grise ; l'appui dit cette
   /// phrase sous le bouton et l'annonce, sans entrer.
   final String? attenteEntree;
 
-  /// Vrai quand l'acces de l'eleve connecte ferme ses seances (FI-9a,
-  /// FI-BR-08) : « Rejoindre » est retire de la carte, jamais grise, et
-  /// l'hote dit pourquoi au-dessus (copie neutre). Les lignes d'etat
-  /// (annulee, hors ligne, a venir) restent : seul le bouton part.
-  /// [EmplacementEntree] n'est pas touche (HU-1).
+  /// Vrai quand l'acces de l'eleve connecte ferme ses seances : « Rejoindre »
+  /// est retire de la carte, jamais grise, et l'hote dit pourquoi au-dessus
+  /// (copie neutre). Les lignes d'etat (annulee, hors ligne, a venir) restent :
+  /// seul le bouton part. [EmplacementEntree] n'est pas touche.
   final bool entreeRetiree;
 
   /// Vrai pour l'eleve mineur en Mode Accessibilite (MA4) : « Ton heure »,
@@ -86,26 +84,25 @@ class CarteSession extends StatefulWidget {
   /// un enseignant est vouvoye.
   final bool tutoiement;
 
-  /// L'identite de la Classe posee au-dessus des heures (Accueil du Mode
-  /// Accessibilite, MA-3) ; nulle dans l'Espace Classe, qui la porte deja.
+  /// L'identite de la Classe posee au-dessus des heures ; nulle dans l'Espace
+  /// Classe, qui la porte deja.
   final Widget? identite;
 
-  /// Le bouton plein de la carte quand l'emplacement d'entree n'en est pas
-  /// un (ligne d'etat, avec ou sans « Reessayer » secondaire) : jamais a
-  /// cote de « Rejoindre » (R4). Accueil du Mode Accessibilite : « Voir ma
-  /// classe » (MA-3), qui reste hors ligne (MA-HORSLIGNE-CLASSE-1) : il
-  /// mene aux seances deja lues, ou a l'erreur honnete avec « Reessayer ».
+  /// Le bouton plein de la carte quand l'emplacement d'entree n'en est pas un
+  /// (ligne d'etat, avec ou sans « Reessayer » secondaire) : jamais a cote de «
+  /// Rejoindre » (R4). Accueil du Mode Accessibilite : « Voir ma classe », qui
+  /// reste hors ligne : il mene aux seances deja lues, ou a l'erreur honnete
+  /// avec « Reessayer ».
   final Widget? actionHorsEntree;
 
   /// L'Espace Groupe auquel elle appartient.
   final GroupHomeVM espace;
 
   /// L'emplacement d'entree (bouton « Rejoindre » ou ligne d'etat), calcule
-  /// HORS de la carte par [emplacementPour] : par `entreeGroupeProvider`
-  /// pour les ecrans de `LecteurGroupe` (le meme que le halo vert du cercle,
-  /// NAV-REFONTE 2c), sinon par l'ecran avec ses propres entrees. Obligatoire,
-  /// sans repli (garde-cap, 11/11/2026) : une carte ne calcule jamais seule
-  /// son entree. `null` seulement sans horloge ni seance.
+  /// HORS de la carte par [emplacementPour] : par `entreeGroupeProvider` pour
+  /// les ecrans de `LecteurGroupe`, sinon par l'ecran avec ses propres entrees.
+  /// Obligatoire, sans repli : une carte ne calcule jamais seule son entree.
+  /// `null` seulement sans horloge ni seance.
   final EmplacementEntree? emplacement;
 
   /// L'emplacement d'entree de [espace] : la seule fonction, pure, que
@@ -130,7 +127,7 @@ class CarteSession extends StatefulWidget {
       horsLigne: horsLigne,
       lectureEchouee: lectureEchouee,
       // Le tuteur n'entre pas : sa ligne d'etat ne depend pas de la seance
-      // materialisee (revue CL-4.R, m3).
+      // materialisee.
       accesInverifiable:
           espace.role != RoleEspaceGroupe.tuteur &&
           !seanceParServeur &&
@@ -168,8 +165,8 @@ class CarteSession extends StatefulWidget {
 }
 
 class _CarteSessionState extends State<CarteSession> {
-  /// Le titre de la carte : il recoit le focus quand le bouton focalise
-  /// laisse place a une ligne d'etat (revue UX n° 13, CL-4.7).
+  /// Le titre de la carte : il recoit le focus quand le bouton focalise laisse
+  /// place a une ligne d'etat.
   final FocusNode _focusTitre = FocusNode(
     debugLabel: 'titre-carte-seance',
     skipTraversal: true,
@@ -230,7 +227,7 @@ class _CarteSessionState extends State<CarteSession> {
     return AppCard(
       dominante: true,
       // Une seance annulee attenue la carte par sa surface, jamais par une
-      // opacite (ANNUL-VIS-1).
+      // opacite.
       surface: emplacement.etat == EtatEntree.annulee
           ? surfaceCarteSeance(AppPalette.of(context), annulee: true)
           : null,
@@ -262,7 +259,7 @@ class _CarteSessionState extends State<CarteSession> {
             annulee: emplacement.etat == EtatEntree.annulee,
           ),
           // Une seance annulee dit pourquoi. Le serveur ne rend pas encore le
-          // motif : la ligne le dit, elle n'en invente pas (BR-1).
+          // motif : la ligne le dit, elle n'en invente pas.
           if (emplacement.etat == EtatEntree.annulee) ...<Widget>[
             Ecart.vMd,
             LigneRaisonSeance(raison: t.etat.motifNonCommunique),
@@ -294,8 +291,7 @@ class _CarteSessionState extends State<CarteSession> {
             EmplacementEntreeVue(
               emplacement: emplacement,
               // Le tuteur ne rejoint pas la classe de son enfant : il
-              // l'observe (lot C-obs, routes D8). Son emplacement reste une
-              // ligne d'etat.
+              // l'observe. Son emplacement reste une ligne d'etat.
               sansBouton: espace.role == RoleEspaceGroupe.tuteur,
               onEntrer: widget.onRejoindre,
               motifAttente: widget.attenteEntree,
@@ -306,8 +302,8 @@ class _CarteSessionState extends State<CarteSession> {
           ],
           // Hors ligne aussi, sous « Reessayer » (qui relit le reseau) : Ma
           // classe montre les seances deja lues pendant la session, ou, sans
-          // lecture prealable, son etat d'erreur avec « Reessayer ». Jamais
-          // une impasse ; aucun cache neuf ici (MA-HORSLIGNE-CLASSE-1).
+          // lecture prealable, son etat d'erreur avec « Reessayer ». Jamais une
+          // impasse ; aucun cache neuf ici.
           if (widget.actionHorsEntree != null &&
               (!emplacement.estBouton || retire)) ...<Widget>[
             Ecart.vLg,
@@ -320,12 +316,11 @@ class _CarteSessionState extends State<CarteSession> {
 }
 
 /// Les heures de la seance : la sienne, celle de chaque interlocuteur quand
-/// elle differe ([HeureDouble], FUSEAUX 04/11/2026), la duree. Partageable
-/// avec l'Espace Classe enseignant (CL-4.4).
+/// elle differe, la duree. Partageable avec l'Espace Classe enseignant.
 ///
-/// SALLE-1C (E06, reprise du 10/12/2026) : l'heure locale se lit UNE fois. Le
-/// troisieme bloc, « En ce moment » (l'heure courante de chacun), est retire :
-/// une carte de seance dit quand elle a lieu, pas l'heure qu'il est.
+/// L'heure locale se lit UNE fois. Le troisieme bloc, « En ce moment » (l'heure
+/// courante de chacun), est retire : une carte de seance dit quand elle a lieu,
+/// pas l'heure qu'il est.
 class HeuresSeance extends StatelessWidget {
   /// Cree le bloc d'heures.
   const HeuresSeance({
@@ -338,7 +333,7 @@ class HeuresSeance extends StatelessWidget {
     this.numero,
   });
 
-  /// Vrai quand la seance est annulee : les heures sont barrees (ANNUL-VIS-1).
+  /// Vrai quand la seance est annulee : les heures sont barrees.
   final bool annulee;
 
   /// Vrai pour l'eleve mineur en Mode Accessibilite : « Ton heure ».
@@ -417,18 +412,18 @@ class NoticeChangementHeure extends StatelessWidget {
   }
 }
 
-/// L'emplacement d'entree unique (R4) : une ligne d'etat ou un bouton, au
-/// meme endroit, avec la hauteur du bouton (52) reservee dans tous les etats.
+/// L'emplacement d'entree unique (R4) : une ligne d'etat ou un bouton, au meme
+/// endroit, avec la hauteur du bouton (52) reservee dans tous les etats.
 ///
-/// - La ligne d'etat est un texte avec son icone : ni focalisable, ni
-///   annoncee comme desactivee. Jamais de bouton grise.
+/// - La ligne d'etat est un texte avec son icone : ni focalisable, ni annoncee
+/// comme desactivee. Jamais de bouton grise.
 /// - Le bouton est trailing et a sa largeur naturelle des la tablette, en
-///   pleine largeur sur mobile.
+/// pleine largeur sur mobile.
 /// - Seuls les changements d'etat sont annonces
-///   ([EmplacementEntree.annonceDepuis]) ; le decompte ne l'est pas.
+/// ([EmplacementEntree.annonceDepuis]) ; le decompte ne l'est pas.
 ///
-/// Partageable avec l'Espace Classe enseignant (CL-4.4) : le libelle
-/// (« Rejoindre » ou « Preparer l'entree ») vient de l'[EmplacementEntree].
+/// Partageable avec l'Espace Classe enseignant : le libelle (« Rejoindre » ou «
+/// Preparer l'entree ») vient de l'[EmplacementEntree].
 class EmplacementEntreeVue extends StatefulWidget {
   /// Cree l'emplacement.
   const EmplacementEntreeVue({
@@ -638,8 +633,8 @@ class _LigneEtat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // « En direct » et « Annulee » : le composant partage d'etat de seance
-    // (ON-AIR-1, ANNUL-VIS-1), avec le mot de l'emplacement.
+    // « En direct » et « Annulee » : le composant partage d'etat de seance,
+    // avec le mot de l'emplacement.
     if (etat == EtatEntree.enDirect) {
       return PastilleEtatSeance(
         etat: EtatPastilleSeance.enDirect,
@@ -661,8 +656,8 @@ class _LigneEtat extends StatelessWidget {
       EtatEntree.terminee => AppIcons.succes,
       EtatEntree.annulee => AppIcons.annuler,
       EtatEntree.aucune => AppIcons.info,
-      // Hors ligne se dit une fois (EA-HL-DOUBLE-1) : le « wifi barre » est
-      // celui du bandeau ; la ligne dit l'attente de l'entree.
+      // Hors ligne se dit une fois : le « wifi barre » est celui du bandeau ;
+      // la ligne dit l'attente de l'entree.
       EtatEntree.indisponible => AppIcons.attente,
     };
     return MergeSemantics(
@@ -673,8 +668,7 @@ class _LigneEtat extends StatelessWidget {
           Icon(icone.repos, size: AppSpacing.xxl),
           Ecart.hSm,
           Flexible(
-            // Aucun mot coupe a 320 px texte x2 (lecon 8, DASH-MA-PROD-b :
-            // « une conn / exion » hors ligne sur l'Accueil MA).
+            // Aucun mot coupe a 320 px texte x2.
             child: TexteSansCoupure(
               isolerDansInterface(texte, Directionality.of(context)),
               // Un decompte : chiffres tabulaires (revue phase 0, jetons D4).
@@ -820,10 +814,10 @@ class _EnFin extends StatelessWidget {
   }
 }
 
-/// DUREE-INSECABLE-4 : la carte de seance garde une largeur de lecture
-/// ([AppPage.largeurLecture]). A 1440 px, etiree sur toute la largeur, la
-/// date et la duree s'ecartaient de plus d'un metre d'ecran de leurs
-/// libelles ; bornee, elle reste au bord de debut de la page.
+/// La carte de seance garde une largeur de lecture ([AppPage.largeurLecture]).
+/// A 1440 px, etiree sur toute la largeur, la date et la duree s'ecartaient de
+/// plus d'un metre d'ecran de leurs libelles ; bornee, elle reste au bord de
+/// debut de la page.
 class LargeurLectureCarte extends StatelessWidget {
   /// Borne [child] a la largeur de lecture.
   const LargeurLectureCarte({required this.child, super.key});

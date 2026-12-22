@@ -1,15 +1,12 @@
-// FI-7 (guide Finance V4 §1.6, §4, §5.3, §8 LOT F4 ; maquettes 04 et 07) :
-// la recharge multi-profils du tuteur, UN seul moteur (`RechargeFoyerPage`)
-// sur `/tuteur/foyer/recharge`, UNE seule page (revue FI-VAGUE-R, R3-01 :
-// ni etapes ni « Tout selectionner ») ; profils et paiement cote a cote,
-// solde et montant suggere lisibles, et le bandeau « Acces a regulariser »
-// a 1440 (R3-02, FI-VAGUE-CORR). Un, plusieurs ou tous les profils ; un
-// montant par profil, desactive tant que le profil n'est pas coche ; le
-// total RENDU par le port, jamais additionne a l'ecran ; le seul paiement
-// web (ni App Store ni Play) ; « Recharger Ibrahim » (Foyer) et « Recharger »
-// (Compte > Paiements) ouvrent la meme route ; hors ligne, erreur,
-// production indisponible ; 320 px a 200 % et 1440 px, LTR et RTL, clair et
-// sombre.
+// La recharge multi-profils du tuteur, UN seul moteur (`RechargeFoyerPage`) sur
+// `/tuteur/foyer/recharge`, UNE seule page ; profils et paiement cote a cote,
+// solde et montant suggere lisibles, et le bandeau « Acces a regulariser » a
+// 1440. Un, plusieurs ou tous les profils ; un montant par profil, desactive
+// tant que le profil n'est pas coche ; le total RENDU par le port, jamais
+// additionne a l'ecran ; le seul paiement web (ni App Store ni Play) ; «
+// Recharger Ibrahim » (Foyer) et « Recharger » (Compte > Paiements) ouvrent la
+// meme route ; hors ligne, erreur, production indisponible ; 320 px a 200 % et
+// 1440 px, LTR et RTL, clair et sombre.
 
 import 'dart:async';
 
@@ -141,9 +138,9 @@ Future<GoRouter> _monter(
 
 Future<void> _taper(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
-  // BOUTON-ATTENTE : « Payer » peut etre en attente vivante (une boucle)
-  // pendant qu'un recapitulatif court ; pumpAndSettle n'aboutirait pas.
-  // `ensureVisible` saute sans animation : un temps fixe suffit.
+  // « Payer » peut etre en attente vivante (une boucle) pendant qu'un
+  // recapitulatif court ; pumpAndSettle n'aboutirait pas. `ensureVisible` saute
+  // sans animation : un temps fixe suffit.
   await tester.pump(const Duration(milliseconds: 300));
   await tester.tap(f);
   await stabiliser(tester);
@@ -244,8 +241,8 @@ class _PortLent extends RechargeFoyerFinanceDemo {
   }
 }
 
-/// Un port dont le paiement ne repond pas : la commande reste engagee
-/// (« En attente du paiement »), les choix figes (RECHARGE-CARTE).
+/// Un port dont le paiement ne repond pas : la commande reste engagee (« En
+/// attente du paiement »), les choix figes.
 class _PortPaiementSuspendu extends RechargeFoyerFinanceDemo {
   _PortPaiementSuspendu() : super(JeuFoyerFinance.tousFinances);
 
@@ -259,7 +256,7 @@ class _PortPaiementSuspendu extends RechargeFoyerFinanceDemo {
 }
 
 /// Une politique qui liste aussi les rails de magasin : l'ecran ne les rend
-/// jamais (guide §1.6).
+/// jamais.
 class _PolitiqueTousRails implements PortPolitiquesCommerciales {
   const _PolitiqueTousRails();
 
@@ -324,8 +321,7 @@ void main() {
     await _monter(tester, jeu: JeuFoyerFinance.unProfil);
     expect(find.byType(RechargeFoyerPage), findsOneWidget);
     expect(find.text(t.adulte.recharge.titre), findsOneWidget);
-    // Un seul beneficiaire rendu (revue FI-VAGUE-R R4-06) : le singulier,
-    // sans note de repartition.
+    // Un seul beneficiaire rendu : le singulier, sans note de repartition.
     expect(find.text(t.adulte.recharge.phraseUnique), findsOneWidget);
     expect(find.text(t.adulte.recharge.phrase), findsNothing);
     expect(find.text(t.adulte.recharge.profilUnique), findsOneWidget);
@@ -374,8 +370,8 @@ void main() {
     expect(find.text(t.adulte.recharge.payer(montant: total)), findsOneWidget);
     verifierUnSeulBoutonPlein(tester);
 
-    // FI-8 : la demonstration rend une commande, dont le resultat relit
-    // l'etat : en attente de confirmation, jamais « reussi ».
+    // La demonstration rend une commande, dont le resultat relit l'etat : en
+    // attente de confirmation, jamais « reussi ».
     await _taper(tester, find.byKey(RechargeFoyerPage.payerKey));
     expect(find.byType(ResultatRechargePage), findsOneWidget);
     expect(
@@ -412,7 +408,7 @@ void main() {
         _ibrahim: DonneesFinanceDemo.usd(40),
       },
     );
-    // A qui va chaque montant (guide §5.3) : une ligne par profil.
+    // A qui va chaque montant : une ligne par profil.
     expect(
       _dans(
         RechargeFoyerPage.ligneDe(_mariam),
@@ -805,9 +801,8 @@ void main() {
     expect(find.byType(LigneMoyenPaiement), findsNothing);
   });
 
-  // Des le seuil de la composition large (1200, AppGabarit.seuilLarge),
-  // pas seulement a 1440 : a 1200 et 1280 le solde tenait sur trois lignes
-  // (contre-revue FI-VAGUE-CORR).
+  // Des le seuil de la composition large (1200, AppGabarit.seuilLarge), pas
+  // seulement a 1440 : a 1200 et 1280 le solde tenait sur trois lignes.
   for (final double largeur in <double>[1200, 1280, 1440]) {
     testWidgets('${largeur.toInt()} : trois colonnes (profils, aide, '
         'paiement) comme la maquette 07, l\'explication dans l\'aide, le '
@@ -829,9 +824,8 @@ void main() {
       final Finder aideF = find.byKey(RechargeFoyerPage.aideKey);
       expect(aideF, findsOneWidget);
       final Rect aide = tester.getRect(aideF);
-      // Trois colonnes cote a cote, en haut de la page (maquette 07, revue
-      // FI-VAGUE-CORR-R R3-02) : profils, aide, paiement ; jamais une
-      // colonne de telephone centree (contrat D).
+      // Trois colonnes cote a cote, en haut de la page : profils, aide,
+      // paiement ; jamais une colonne de telephone centree (contrat D).
       expect(profils.right, lessThan(aide.left));
       expect(aide.right, lessThan(total.left));
       expect(aide.top, lessThan(profils.bottom));
@@ -894,7 +888,7 @@ void main() {
       }
       // Trois soldes et le montant suggere d'Ibrahim, au moins.
       expect(mesures, greaterThanOrEqualTo(4));
-      // Le bandeau, en bas, sur toute la largeur, sans croix (Q-FI-6).
+      // Le bandeau, en bas, sur toute la largeur, sans croix.
       final Finder bandeau = find.byKey(RechargeFoyerPage.bandeauKey);
       expect(bandeau, findsOneWidget);
       expect(tester.getRect(bandeau).top, greaterThan(payer.bottom));

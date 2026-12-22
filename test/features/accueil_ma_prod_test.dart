@@ -1,14 +1,14 @@
-// DASH-MA-PROD : l'Accueil du Mode Accessibilite hors demonstration, et
-// l'aide de l'eleve sur sa vraie route.
+// L'Accueil du Mode Accessibilite hors demonstration, et l'aide de l'eleve sur
+// sa vraie route.
 //
 // Depuis la VRAIE navigation (K-07) : l'application monte sur son routeur
-// (`routeurProvider`), la session est celle d'un eleve dont la presentation
-// est le Mode Accessibilite ; il ouvre l'application et arrive sur
-// l'Accueil du mode, a `/eleve`. Port neutre de production : l'ecran dit
-// « pas encore disponible », sans prenom ni Classe de remplacement (D10).
-// Chaque etat (D11) est atteignable, sur la route reelle (port surcharge)
-// et sur la route de demonstration (`?accueil=`). L'aide s'ouvre par
-// `/eleve/aide`. Aucun mot coupe a 320 px texte x2 et a 1440, LTR et RTL.
+// (`routeurProvider`), la session est celle d'un eleve dont la presentation est
+// le Mode Accessibilite ; il ouvre l'application et arrive sur l'Accueil du
+// mode, a `/eleve`. Port neutre de production : l'ecran dit « pas encore
+// disponible », sans prenom ni Classe de remplacement (D10). Chaque etat (D11)
+// est atteignable, sur la route reelle (port surcharge) et sur la route de
+// demonstration (`?accueil=`). L'aide s'ouvre par `/eleve/aide`. Aucun mot
+// coupe a 320 px texte x2 et a 1440, LTR et RTL.
 //
 // Contre-epreuve : sur l'ancien code, `/eleve` rendait `AccueilElevePage`
 // quelle que soit la presentation, et `/eleve/aide` n'existait pas.
@@ -64,7 +64,7 @@ class _PortEchecPuisContenu implements PortAccueilAccessibilite {
   }
 }
 
-/// Une seance deja lue par Ma classe (MA-HORSLIGNE-CLASSE-1).
+/// Une seance deja lue par Ma classe.
 Seance _seanceLue() {
   final DateTime debut = DateTime.now().subtract(const Duration(days: 2));
   return Seance(
@@ -228,7 +228,7 @@ void main() {
       await stabiliser(tester);
       expect(lieu(routeur), Routes.eleveAide);
       expect(find.byType(AideComptePage), findsOneWidget);
-      // Aucun canal publie (DB-CPT-07) : la page le dit.
+      // Aucun canal publie : la page le dit.
       expect(
         find.text(t.compte.tuteur.pageAide.indisponibleTitre),
         findsOneWidget,
@@ -352,7 +352,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       expect(
         find.text(t.accessibilite.accueil.salutation(prenom: 'Mariam')),
         findsOneWidget,
@@ -381,7 +381,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       final Iterable<ActionPrincipale> actions = tester
           .widgetList<ActionPrincipale>(find.byType(ActionPrincipale));
       expect(actions, isNotEmpty);
@@ -425,7 +425,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       expect(
         find.widgetWithText(ActionPrincipale, t.classe.entree.reessayer),
         findsOneWidget,
@@ -446,8 +446,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // Decide par delegation le 09/10 : aucun cache neuf dans ce lot. Ma
-    // classe montre hors ligne les seances deja lues pendant la session ;
+    // Ma classe montre hors ligne les seances deja lues pendant la session ;
     // sans lecture prealable, l'etat d'erreur et « Reessayer », jamais une
     // impasse.
     testWidgets('seances deja lues dans la session, puis hors ligne : '
@@ -484,7 +483,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       final Finder voir = find.byKey(AccueilAccessibilite.cleVoirClasse);
       expect(voir, findsOneWidget);
       await tester.ensureVisible(voir);
@@ -584,7 +583,7 @@ void main() {
           expect(
             find.text(t.reseau.horsLigne),
             findsNothing,
-          ); // FIN-01 : plus de bandeau
+          );
         }
         _coranEtAideRestent();
         expect(tester.takeException(), isNull);
@@ -605,8 +604,6 @@ void main() {
             ),
             false,
           ),
-          // DASH-MA-PROD-b : la ligne d'etat hors ligne de la carte de
-          // seance (« une conn / exion » a 320 px x2 sur l'ancien code).
           (
             'hors ligne',
             const PortAccueilAccessibiliteDemo(

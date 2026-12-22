@@ -1,6 +1,5 @@
-// M1-SUPPR (03/11/2026) : un faux `PortFeedback` pour les tests de la carte de
-// micro-feedback (`carte_feedback_seance.dart`, gardee par le directeur le
-// 03/11/2026). Il remplace `FeedbackMemoire` et `RotationFeedback`, supprimes :
+// Un faux `PortFeedback` pour les tests de la carte de micro-feedback. Il
+// remplace `FeedbackMemoire` et `RotationFeedback`, supprimes :
 // l'echantillonnage et la rotation sont decides par le serveur
 // (`question_feedback_pour`, migration 0065), jamais par l'application.
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

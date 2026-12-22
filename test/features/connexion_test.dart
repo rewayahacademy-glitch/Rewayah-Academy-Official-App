@@ -189,8 +189,6 @@ void main() {
     testWidgets('L4 : deux chemins distincts, choisis en tete de carte', (
       WidgetTester tester,
     ) async {
-      // Admission, lot B : la creation suit le questionnaire, deja repondu
-      // ici (sans lui, « Creer un compte » ouvre `/commencer`).
       ecrireMemoireAppareil(
         clefQuestionnaire,
         const QuestionnaireInscription(
@@ -222,8 +220,8 @@ void main() {
       await tester.tap(find.text(t.connexion.modeCreation));
       await tester.pumpAndSettle();
       expect(find.text(t.connexion.titreCreation), findsOneWidget);
-      // CONNEXION-UX (03/11/2026) : la page simple n'a plus de phrase
-      // d'introduction ; le titre et le bouton disent le chemin.
+      // La page simple n'a plus de phrase d'introduction ; le titre et le
+      // bouton disent le chemin.
       expect(find.text(t.connexion.introCreation), findsNothing);
       // En creation, les sorties des comptes existants s'effacent.
       expect(find.text(t.connexion.appareilEleve), findsNothing);
@@ -307,9 +305,8 @@ void main() {
     testWidgets('un bouton plein, deux filets, puis de petits liens', (
       WidgetTester tester,
     ) async {
-      // CONNEXION-UX (directeur, 03/11/2026) : un aplat pour le lien, deux
-      // filets (l'appareil d'un eleve, puis Google), et tout le reste en
-      // petits liens discrets en bas de page.
+      // Un aplat pour le lien, deux filets (l'appareil d'un eleve, puis
+      // Google), et tout le reste en petits liens discrets en bas de page.
       await _monter(tester);
 
       final List<NiveauAction> rangs = tester
@@ -345,8 +342,7 @@ void main() {
       expect(find.byType(LienFleche), findsNothing);
     });
 
-    // ENTREE-PRAXIS (20/11/2026, maquette « Praxis vous accueille ») : les
-    // boutons sont l'un sous l'autre, chacun a la largeur du champ.
+    // Les boutons sont l'un sous l'autre, chacun a la largeur du champ.
     testWidgets("Google puis l'eleve, l'un sous l'autre, meme largeur (390)", (
       WidgetTester tester,
     ) async {
@@ -370,8 +366,8 @@ void main() {
       final ActionPrincipale google = tester.widget<ActionPrincipale>(
         find.widgetWithText(ActionPrincipale, t.connexion.avecGoogle),
       );
-      // Au telephone, le logo est pose sur un disque blanc (CONNEXION-ALIGN,
-      // 04/11/2026) : il reste le prefixe du bouton, une seule fois.
+      // Au telephone, le logo est pose sur un disque blanc : il reste le
+      // prefixe du bouton, une seule fois.
       expect(google.prefixe, isNotNull);
       expect(
         find.descendant(
@@ -405,9 +401,9 @@ void main() {
     testWidgets('la feuille ne promet jamais de scanner un code', (
       WidgetTester tester,
     ) async {
-      // Aucun lecteur de code n'existe dans cette version (report assume,
-      // ADR-016). Une feuille qui proposerait de scanner echouerait apres le
-      // geste, ce qui coute plus cher qu'une fonction absente.
+      // Aucun lecteur de code n'existe dans cette version. Une feuille qui
+      // proposerait de scanner echouerait apres le geste, ce qui coute plus
+      // cher qu'une fonction absente.
       await _monter(tester);
 
       final Finder entree = find.text(t.connexion.appareilEleve);
@@ -437,7 +433,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Aucune carte : le formulaire est pose sur la page (25/10/2026).
+      // Aucune carte : le formulaire est pose sur la page.
       expect(find.byType(AppCard), findsNothing);
 
       final ActionPrincipale connexion = tester.widget<ActionPrincipale>(

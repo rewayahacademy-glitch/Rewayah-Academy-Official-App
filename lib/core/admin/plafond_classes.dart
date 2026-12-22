@@ -1,5 +1,5 @@
-/// FN-113 : le refus `plafond_classes_atteint` (migration 20261022000200,
-/// reglage `enseignant.classes_max`), commun a la creation d'une classe et a
+/// Le refus `plafond_classes_atteint` (migration 20261022000200, reglage
+/// `enseignant.classes_max`), commun a la creation d'une classe et a
 /// l'affectation d'un enseignant.
 library;
 

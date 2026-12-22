@@ -1,10 +1,8 @@
-// Relecture de COUPE-MOTS-FOND-1 (10/10) : `DataCollection.tientEnTableau`
-// mesurait chaque cellule par TextPainter a CHAQUE mise en page. Un cache,
-// par identite du jeu de lignes, echelle du texte et largeur, evite de
-// remesurer ; le rendu ne change pas (tableau ou cartes, meme decision).
+// Un cache, par identite du jeu de lignes, echelle du texte et largeur, evite
+// de remesurer ; le rendu ne change pas (tableau ou cartes, meme decision).
 //
-// Contre-epreuve : sans le cache (la lecture du cache retiree), la seconde
-// mise en page des memes lignes remesure et le premier test echoue.
+// Contre-epreuve : sans le cache (la lecture du cache retiree), la seconde mise
+// en page des memes lignes remesure et le premier test echoue.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

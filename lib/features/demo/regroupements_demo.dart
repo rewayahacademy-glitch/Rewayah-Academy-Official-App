@@ -1,11 +1,9 @@
-// Regroupements de demandes du mode demonstration admin (OFFRES-ADM-1).
+// Regroupements de demandes du mode demonstration admin.
 //
 // Donnees fictives, jamais envoyees au serveur (`surchargesDemoAdmin`, garde
-// compilee `environnementAutoriseDemo`). Le regroupement, le quota (5 enfants,
-// 6 adultes, les valeurs d'`app_config` au 09/10), les heures dans les autres
-// fuseaux et l'atomicite de la creation sont SIMULES ici ; le serveur les
-// portera (lignes Backend d'OFFRES-ADM-1). Aucun nom d'eleve : le port n'en
-// rend pas.
+// compilee `environnementAutoriseDemo`). Le regroupement, le quota, les heures
+// dans les autres fuseaux et l'atomicite de la creation sont SIMULES ici ; le
+// serveur les portera. Aucun nom d'eleve : le port n'en rend pas.
 
 import 'dart:async';
 
@@ -14,7 +12,7 @@ import '../../core/offres/offre_horaire.dart' show PublicOffre;
 import '../../core/offres/page_regroupements.dart';
 import '../../core/offres/port_regroupements_admin.dart';
 
-/// Le quota de demonstration d'un public (valeurs d'`app_config` au 09/10).
+/// Le quota de demonstration d'un public.
 int quotaDemo(PublicOffre public) => switch (public) {
   PublicOffre.enfants => 5,
   PublicOffre.adultes => 6,
@@ -103,7 +101,7 @@ List<RegroupementDemandes> regroupementsDemo() => <RegroupementDemandes>[
     nombreEleves: 5,
     quota: quotaDemo(PublicOffre.enfants),
     peutCreerClasse: true,
-    // R16 : trois classes paralleles existent deja sur cette cle.
+    // Trois classes paralleles existent deja sur cette cle.
     numeroProchaineClasse: 4,
     classesExistantes: 3,
     minimum: minimumDemo(PublicOffre.enfants),

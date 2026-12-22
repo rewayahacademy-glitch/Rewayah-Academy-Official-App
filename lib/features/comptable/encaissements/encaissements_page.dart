@@ -168,8 +168,7 @@ class _EncaissementsPageState extends ConsumerState<EncaissementsPage> {
         decoration: InputDecoration(
           isDense: true,
           hintText: e.recherche,
-          // 320 px, texte x2 : l'aide passe a la ligne au lieu d'une
-          // ellipse (CPT-FUS).
+          // 320 px, texte x2 : l'aide passe a la ligne au lieu d'une ellipse.
           hintMaxLines: texteAgrandi(context) ? 3 : 1,
           prefixIcon: Icon(AppIcons.recherche.repos),
         ),
@@ -251,8 +250,8 @@ class _EncaissementsPageState extends ConsumerState<EncaissementsPage> {
   }
 }
 
-/// Le texte d'un montant tel qu'il s'affiche : le masque tant que les
-/// montants sont masques, jamais le chiffre (DR-06).
+/// Le texte d'un montant tel qu'il s'affiche : le masque tant que les montants
+/// sont masques, jamais le chiffre.
 String _texteMontant(Montant m, {required bool affiche}) =>
     affiche ? formaterMontant(m) : MontantSensible.masquePour(m.devise);
 
@@ -263,8 +262,8 @@ String _profils(Encaissement e) => e.profils.isEmpty
         prenoms: e.profils.map((AffectationProfil p) => p.prenom).join(', '),
       );
 
-/// Le tableau §24.2 (bureau). [compacte] : le panneau est ouvert, le tableau
-/// garde date, famille, net et etat ; le reste est dans le panneau.
+/// [compacte] : le panneau est ouvert, le tableau garde date, famille, net et
+/// etat ; le reste est dans le panneau.
 class _TableEncaissements extends ConsumerWidget {
   const _TableEncaissements({
     required this.lignes,
@@ -392,8 +391,7 @@ class _Etats extends StatelessWidget {
   }
 }
 
-/// Le panneau detail (bureau, §33) : il defile seul, le tableau reste en
-/// place.
+/// Le panneau detail : il defile seul, le tableau reste en place.
 class _Panneau extends StatelessWidget {
   const _Panneau({
     required this.encaissementId,

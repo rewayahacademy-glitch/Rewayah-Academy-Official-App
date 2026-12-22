@@ -1,6 +1,4 @@
-// Temoins de LG-1 et LG-12, avec les vraies polices : le nombre sur l'onglet
-// Messages, la ligne de l'eleve adulte, le retrait d'une demande. Saute sans
-// CAPTURE_DIR.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

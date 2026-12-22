@@ -1,21 +1,19 @@
-// La scene d'attente (directeur, 11/11/2026, salle) : « l'ecran blanc qui
-// s'affiche avant la rentree des membres de la classe est moche, il faut la
-// brander avec le logo des pages de chargement, mais la page ne doit pas se
-// transformer en violet. Trouve un combo pour qu'on sache qu'on est en
-// attente sans que ca soit moche, et ajoute des effets et animations
-// hypnotisants pour faciliter l'attente. »
+// La scene d'attente : « l'ecran blanc qui s'affiche avant la rentree des
+// membres de la classe est moche, il faut la brander avec le logo des pages de
+// chargement, mais la page ne doit pas se transformer en violet. Trouve un
+// combo pour qu'on sache qu'on est en attente sans que ca soit moche, et ajoute
+// des effets et animations hypnotisants pour faciliter l'attente. »
 //
 // Le symbole de la marque, pose par [BrandLogo] (aucun dessin refait), au
-// centre d'ondes lentes qui partent de lui et s'effacent en s'eloignant,
-// comme une goutte tombee dans l'eau. La surface reste celle de l'ecran
-// (claire ou sombre) : seules les ondes portent la teinte de la marque, en
-// transparence.
+// centre d'ondes lentes qui partent de lui et s'effacent en s'eloignant, comme
+// une goutte tombee dans l'eau. La surface reste celle de l'ecran (claire ou
+// sombre) : seules les ondes portent la teinte de la marque, en transparence.
 //
 // - Le mouvement dit « on attend » : il dure tant que l'attente dure
-//   ([AppMouvement.ondeAttente], boucle d'attente comme le reflet des
-//   squelettes), lent, sans a-coup, sans clignotement (WCAG 2.3.1).
-// - « Reduire les animations » : les memes ondes, immobiles. L'information
-//   (on attend) reste portee par le texte de l'ecran, jamais par le mouvement.
+// ([AppMouvement.ondeAttente], boucle d'attente comme le reflet des
+// squelettes), lent, sans a-coup, sans clignotement (WCAG 2.3.1).
+// - « Reduire les animations » : les memes ondes, immobiles. L'information (on
+// attend) reste portee par le texte de l'ecran, jamais par le mouvement.
 // - Decorative : exclue de l'arbre semantique, ne recoit aucun geste.
 // - Rien ne se reconstruit a chaque image : la peinture seule suit l'horloge.
 

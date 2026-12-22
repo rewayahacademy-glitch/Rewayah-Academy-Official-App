@@ -1,16 +1,17 @@
-// REF-SUIVI (directeur, 22/11/2026) : savoir quelle organisation a envoye
-// chaque famille. Un courriel de mosquee porte un lien du site
-// (`/en/familles?ref=chingford-londres`) ; le site garde ce `ref` et le recopie
-// sur ses liens vers la connexion, qui arrivent ici avec `?ref=...`.
+// Savoir quelle organisation a envoye chaque famille. Un courriel de mosquee
+// porte un lien du site (`/en/familles?ref=chingford-londres`) ; le site garde
+// ce `ref` et le recopie sur ses liens vers la connexion, qui arrivent ici avec
+// `?ref=...`.
 //
-// Au demarrage, l'application lit `ref` dans l'adresse (forme `[a-z0-9-]{1,48}`,
-// la meme que le CHECK du serveur) et le garde sur l'appareil (memoire de
-// l'appareil, 30 jours) sans jamais ecraser une valeur plus ancienne encore
-// valable : la premiere organisation gagne. Des que la personne est connectee,
-// une seule porte serveur (`noter_source_inscription`, migration
+// Au demarrage, l'application lit `ref` dans l'adresse (forme
+// `[a-z0-9-]{1,48}`, la meme que le CHECK du serveur) et le garde sur
+// l'appareil (memoire de l'appareil, 30 jours) sans jamais ecraser une valeur
+// plus ancienne encore valable : la premiere organisation gagne. Des que la
+// personne est connectee, une seule porte serveur (`noter_source_inscription`,
+// migration
 // 20261130978000) la note pour son compte, une fois ; la valeur locale est
-// alors effacee. Une panne la laisse en place pour la prochaine ouverture.
-// Rien ici ne decide quoi que ce soit : la source est une statistique.
+// alors effacee. Une panne la laisse en place pour la prochaine ouverture. Rien
+// ici ne decide quoi que ce soit : la source est une statistique.
 
 import 'dart:async';
 

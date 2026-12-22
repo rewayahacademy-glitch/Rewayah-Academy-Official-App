@@ -1,5 +1,4 @@
-// VIVANT (directeur, 20/11/2026 : maquette validee « pour aller vite »,
-// PARCOURS-ENSEIGNANT/PLAN §13) : le ressort commun a tout ce qui bouge.
+// VIVANT : le ressort commun a tout ce qui bouge.
 //
 // Tout part du toucher, depasse un peu, se pose, puis se tait : quand tous les
 // ressorts d'un composant sont au repos, son horloge s'arrete et plus aucune

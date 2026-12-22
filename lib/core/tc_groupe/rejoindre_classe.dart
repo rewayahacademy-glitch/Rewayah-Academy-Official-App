@@ -9,17 +9,14 @@ import 'concierge_seance.dart';
 ///
 /// [sessionId] connu : [entrer] tout de suite, aucun appel serveur (rien ne
 /// change). Inconnu alors que la fenetre d'entree est ouverte : le concierge
-/// (`seance_a_rejoindre`) rend la seance, creee si elle manquait, puis
-/// [entrer] avec elle. Sans seance rendue, ou refus : ce qui manque et quoi
-/// faire (K-59, `avantSalle.revenirAvant` : l'avant-salle des 20 minutes,
-/// la classe 5 minutes avant, C1-FENETRE du 03/12/2026) ; panne :
-/// la phrase existante de la seance illisible. La phrase est retenue par Classe
-/// ([refusEntreeProvider]), dite sous le bouton par l'hote et annoncee ; le
-/// bouton reste actif, un nouvel appui redemande.
+/// (`seance_a_rejoindre`) rend la seance, creee si elle manquait, puis [entrer]
+/// avec elle. Sans seance rendue, ou refus : ce qui manque et quoi faire ;
+/// panne : la phrase existante de la seance illisible. La phrase est retenue
+/// par Classe ([refusEntreeProvider]), dite sous le bouton par l'hote et
+/// annoncee ; le bouton reste actif, un nouvel appui redemande.
 ///
-/// [tutoiement] : la regle de l'ecran qui appelle (eleve mineur ou en
-/// Interface guidee) ; le refus le tutoie alors (revue finale du pilote,
-/// 04/12/2026, point 4).
+/// [tutoiement] : la regle de l'ecran qui appelle (eleve mineur ou en Interface
+/// guidee) ; le refus le tutoie alors.
 Future<void> rejoindreClasse(
   BuildContext contexte, {
   required String groupeId,

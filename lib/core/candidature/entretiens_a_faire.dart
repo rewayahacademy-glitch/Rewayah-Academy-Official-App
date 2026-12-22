@@ -1,16 +1,11 @@
-/// GESTION-CLASSES OF-E0 (29/11/2026) : la liste « Entretiens à faire en
-/// premier », côté direction, sur la lecture serveur
-/// `public.entretiens_a_faire(p_limite, p_curseur)` (migration
-/// `20261210198600_of_s1_entretiens.sql`, en production depuis le 29/11).
-///
 /// Le serveur décide de tout : la porte (direction active, son côté, ou
-/// super-administrateur), le rang, ce que chaque candidat débloque, le
-/// plafond de lignes. Le client décode et dit. Aucun rang ni aucun compte
-/// n'est recalculé ici.
+/// super-administrateur), le rang, ce que chaque candidat débloque, le plafond
+/// de lignes. Le client décode et dit. Aucun rang ni aucun compte n'est
+/// recalculé ici.
 ///
-/// Le geste de planification n'est pas dans ce fichier : la ligne rend de
-/// quoi ouvrir la planification qui existe (`FeuillePlanifierEntretien`),
-/// jamais un second circuit.
+/// Le geste de planification n'est pas dans ce fichier : la ligne rend de quoi
+/// ouvrir la planification qui existe (`FeuillePlanifierEntretien`), jamais un
+/// second circuit.
 library;
 
 import 'package:flutter/foundation.dart';

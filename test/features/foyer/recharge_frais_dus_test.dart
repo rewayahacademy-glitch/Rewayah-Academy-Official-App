@@ -1,9 +1,8 @@
-// PAIEMENT-SUITE (29/11/2026, seconde relecture Fable, point 9) : l'ecran « Regler les frais dus ».
-// Une famille endettee dont aucun profil n'a de mois d'avance a payer voit une carte (phrase, montant du
-// serveur) et un geste ; le geste retient les frais SEULS (aucun profil), le recapitulatif les montre comme
-// une ligne a part et « Payer » porte leur total. Quand un profil peut payer des mois d'avance, la carte n'existe pas.
-// Saute sans CAPTURE_DIR pour les captures R3 (390, francais et arabe) :
-//   CAPTURE_DIR=docs/current/captures/E2E/paiement-suite flutter test test/features/foyer/recharge_frais_dus_test.dart
+// L'ecran « Regler les frais dus ». Une famille endettee dont aucun profil n'a
+// de mois d'avance a payer voit une carte (phrase, montant du serveur) et un
+// geste ; le geste retient les frais SEULS (aucun profil), le recapitulatif les
+// montre comme une ligne a part et « Payer » porte leur total. Quand un profil
+// peut payer des mois d'avance, la carte n'existe pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -157,8 +157,8 @@ Future<FauxMoteurSalle> _monterSalle(
   return moteur;
 }
 
-/// L16 : la classe voit [page] du Coran (ou rien, [page] nul), comme si un
-/// autre geste l'avait change.
+/// La classe voit [page] du Coran (ou rien, [page] nul), comme si un autre
+/// geste l'avait change.
 Future<void> _classeVoit(
   WidgetTester tester,
   FauxMoteurSalle moteur,
@@ -178,9 +178,8 @@ Future<void> _classeVoit(
   await tester.pumpAndSettle();
 }
 
-/// L16 : le parcours des etats du partage dans la salle, une capture par
-/// etat atteint : la classe voit la page, cachee, montree de nouveau, ecart,
-/// pour moi seul.
+/// Le parcours des etats du partage dans la salle, une capture par etat atteint
+/// : la classe voit la page, cachee, montree de nouveau, ecart, pour moi seul.
 Future<void> _parcoursPartage(
   WidgetTester tester,
   FauxMoteurSalle moteur,
@@ -255,9 +254,8 @@ Future<void> _ouvrirTiroir(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Les supports de demonstration « a valider » (CAHIER-SALLE §7) : titres
-/// tires du programme, aucun contenu ; ils ne vivent que dans les tests et
-/// la galerie.
+/// Les supports de demonstration « a valider » : titres tires du programme,
+/// aucun contenu ; ils ne vivent que dans les tests et la galerie.
 List<SupportBibliotheque> _demo() => <SupportBibliotheque>[
   SupportBibliotheque(
     id: 'coran',

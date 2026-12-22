@@ -1,11 +1,8 @@
-// Adaptateur CPT-BR-09 : les demandes de validation de la comptabilite,
-// servies par les RPC de FAC-D-01 (migration 20261018090000).
-//
 // La source rend, pour chaque demande, ce que la personne connectee peut en
-// faire (`actions`, `blocages`) : l'ecran ne lit jamais un role. Les refus
-// de decision ont leurs codes propres (RV001 demandeur, RV002 motif, RV003
-// deja decidee) et deviennent [RefusDecision] : rien n'a change. Toute autre
-// erreur remonte telle quelle : l'issue est inconnue.
+// faire (`actions`, `blocages`) : l'ecran ne lit jamais un role. Les refus de
+// decision ont leurs codes propres (RV001 demandeur, RV002 motif, RV003 deja
+// decidee) et deviennent [RefusDecision] : rien n'a change. Toute autre erreur
+// remonte telle quelle : l'issue est inconnue.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -33,10 +30,10 @@ class ValidationsFinanceSupabase implements PortValidationsFinance {
   Future<List<DemandeValidation>> demandes(
     FiltreDemandesValidation filtre,
   ) async {
-    // FN-109 (pilote, 02/11/2026) : `p_objet` est un uuid cote serveur. Une
-    // ligne de paie a un identifiant compose (`<enseignant>_<mois>`) : aucune
-    // demande ne peut la viser, et l'envoyer ferait echouer la lecture
-    // (22P02), donc le bandeau d'erreur sur le detail du paiement.
+    // `p_objet` est un uuid cote serveur. Une ligne de paie a un identifiant
+    // compose (`<enseignant>_<mois>`) : aucune demande ne peut la viser, et
+    // l'envoyer ferait echouer la lecture (22P02), donc le bandeau d'erreur sur
+    // le detail du paiement.
     final String? objet = filtre.objetId;
     if (objet != null && !estUuid(objet)) return const <DemandeValidation>[];
     return _demandes(filtre);

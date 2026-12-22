@@ -5,13 +5,10 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 
-/// La feuille « A propos de cette edition » (MUSHAF-15L).
+/// La feuille « A propos de cette edition ».
 ///
 /// Les credits, les licences et les sources de l'edition ne sont pas rendus en
-/// permanence : un element rarement utile n'occupe pas l'ecran principal
-/// (decision du directeur du 11/10/2026). Ils restent **accessibles et
-/// visibles depuis le lecteur**, par son menu : l'attribution Tanzil et
-/// l'attribution CC-BY-4.0 de la mise en page sont ainsi tenues.
+/// permanence : un element rarement utile n'occupe pas l'ecran principal.
 class FeuilleAProposEdition extends StatelessWidget {
   /// Cree la feuille.
   const FeuilleAProposEdition({super.key});

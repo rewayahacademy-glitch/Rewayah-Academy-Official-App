@@ -1,13 +1,12 @@
-// AD-M2-CAPT : la revue d'un dossier EN PRODUCTION (adaptateur de production,
-// avant BR-1), a 390, 1440 et 320, en clair et en sombre. La consultation de
-// la piece et la decision y sont indisponibles : « La consultation de la
-// pièce est indisponible pour le moment. » et « La décision est indisponible
-// pour le moment. » (une seule fois), aucun Refuser ni Valider.
+// AD-M2-CAPT : la revue d'un dossier EN PRODUCTION, a 390, 1440 et 320, en
+// clair et en sombre. La consultation de la piece et la decision y sont
+// indisponibles : « La consultation de la pièce est indisponible pour le
+// moment. » et « La décision est indisponible pour le moment. » (une seule
+// fois), aucun Refuser ni Valider.
 //
 // Meme montage que `test/features/dossiers_admin_test.dart` (ServiceValidation
 // factice sous `surchargeRevueDossiersProduction`), sans demonstration. Saute
-// sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Nommage :
-// ad_m2_production_<LxH>_<light|dark>.png.
+// sans CAPTURE_DIR. Nommage : ad_m2_production_<LxH>_<light|dark>.png.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

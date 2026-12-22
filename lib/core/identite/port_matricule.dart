@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
-/// Le role ecrit a cote du matricule (DECISION-IMMATRICULATION section 1) :
-/// une etiquette calculee d'apres les donnees du serveur, jamais lue dans le
-/// code. Une personne garde son matricule si elle change de role.
+/// Le role ecrit a cote du matricule : une etiquette calculee d'apres les
+/// donnees du serveur, jamais lue dans le code. Une personne garde son
+/// matricule si elle change de role.
 enum RoleAffiche {
   /// Eleve.
   eleve,
@@ -35,7 +35,6 @@ enum RoleAffiche {
   };
 }
 
-/// Le matricule d'une personne : `RA-26-4817`, attribue par le serveur.
 final class Matricule {
   /// Cree un matricule.
   const Matricule({required this.valeur, required this.role});
@@ -50,10 +49,10 @@ final class Matricule {
   static final RegExp forme = RegExp(r'^RA-[0-9]{2}-[0-9]{4,5}$');
 }
 
-/// La lecture du matricule d'une personne (IMM-FRONT-1).
+/// La lecture du matricule d'une personne.
 ///
-/// Lisible par son titulaire et, pour ses enfants, par le tuteur du foyer :
-/// la politique de lecture du serveur decide, le port ne tranche rien.
+/// Lisible par son titulaire et, pour ses enfants, par le tuteur du foyer : la
+/// politique de lecture du serveur decide, le port ne tranche rien.
 abstract interface class PortMatricule {
   /// Le matricule de [profileId], ou `null` s'il est indisponible (profil
   /// non lisible, matricule pas encore attribue) : l'ecran n'affiche alors

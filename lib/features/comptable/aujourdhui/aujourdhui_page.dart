@@ -1,34 +1,27 @@
-// Aujourd'hui du Comptable (FIN-CPT-W01, M01 ecran 1 ; spec §29, §12, §28,
-// §11 ; CPT-JOUR). Posee par CPT-F avec son constructeur definitif,
-// **propriete de la voie CPT (CPT-JOUR)**, qui ecrit dans
-// `lib/features/comptable/aujourdhui/**` seulement
-// (`20_comptable/02_DECOUPAGE.md`).
+// Aujourd'hui du Comptable.
 //
-// Repond a « Que dois-je faire maintenant ? » : neuf zones (§29), aucun
-// graphique (DR-09), aucun bouton Payer (DR-11) ; chaque ligne ouvre l'ecran
-// canonique par sa route de `Routes` (§5.1). Lit
-// `portAujourdhuiComptableProvider` (CPT-BR-03) ; en production, sans
-// source, l'ecran dit « indisponible » sans « Reessayer » (port neutre).
+// Repond a « Que dois-je faire maintenant ? » : neuf zones, aucun graphique,
+// aucun bouton Payer ; chaque ligne ouvre l'ecran canonique par sa route de
+// `Routes`. Lit `portAujourdhuiComptableProvider` ; en production, sans source,
+// l'ecran dit « indisponible » sans « Reessayer » (port neutre).
 //
 // Composition (planche H00, composition seulement, K-63 ; theme Rewayah) :
-// - bureau : synthese de tresorerie (Tresorerie libre au centre, §11) et
-//   Reserve strategique en lecture sur une rangee ; puis trois colonnes :
-//   « A traiter » et « Paiements a effectuer » ; « Echeances » et
-//   « Encaissements recents » ; « Alertes », « Prestataires », « Activite
-//   recente » et « Acces rapides » ;
+// - bureau : synthese de tresorerie et Reserve strategique en lecture sur une
+// rangee ; puis trois colonnes : « A traiter » et « Paiements a effectuer » ; «
+// Echeances » et « Encaissements recents » ; « Alertes », « Prestataires », «
+// Activite recente » et « Acces rapides » ;
 // - tablette : la meme chose sur deux colonnes ;
-// - tablette et bureau en texte agrandi (200 %) : une seule colonne, dans
-//   le meme ordre ;
-// - telephone (M01 ecran 1) : une tache dominante, pas un bureau
-//   compresse (§36, §45) : Tresorerie libre, « A traiter » (trois lignes),
-//   le resume des alertes, trois echeances ; le reste derriere « Voir tout »
-//   (`?vue=attention`, meme route, DR-10) et les onglets du role.
+// - tablette et bureau en texte agrandi (200 %) : une seule colonne, dans le
+// meme ordre ;
+// - telephone (M01 ecran 1) : une tache dominante, pas un bureau compresse :
+// Tresorerie libre, « A traiter » (trois lignes), le resume des alertes, trois
+// echeances ; le reste derriere « Voir tout » et les onglets du role.
 //
-// Les quatre metriques gardees repondent chacune a une question operatoire
-// (§12.2, DR-08) : Tresorerie libre (que puis-je depenser ?), Fonds
-// proteges (qu'est-ce qui n'est pas a moi ?), En transit (qu'est-ce qui
-// n'est pas encore confirme ?), Tresorerie detenue (le solde brut, jamais
-// presente comme depensable). Aucune variation, aucun « Revenu acquis ».
+// Les quatre metriques gardees repondent chacune a une question operatoire :
+// Tresorerie libre (que puis-je depenser ?), Fonds proteges (qu'est-ce qui
+// n'est pas a moi ?), En transit (qu'est-ce qui n'est pas encore confirme ?),
+// Tresorerie detenue (le solde brut, jamais presente comme depensable). Aucune
+// variation, aucun « Revenu acquis ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,9 +51,9 @@ import '../graphiques/blocs_graphiques.dart';
 import 'file_attention.dart';
 import 'zones_aujourdhui.dart';
 
-/// La vue du jour, lue par le port (CPT-BR-03). Aucune relance
-/// automatique : une capacite absente ne revient pas en insistant, et
-/// « Reessayer » reste un geste de la personne (`BlocAsynchrone`).
+/// La vue du jour, lue par le port. Aucune relance automatique : une capacite
+/// absente ne revient pas en insistant, et « Reessayer » reste un geste de la
+/// personne (`BlocAsynchrone`).
 final FutureProvider<AujourdhuiComptable> aujourdhuiComptableProvider =
     FutureProvider<AujourdhuiComptable>(
       (Ref ref) => ref.watch(portAujourdhuiComptableProvider).aujourdhui(),
@@ -74,9 +67,8 @@ const int _lignesTelephone = 3;
 
 /// Aujourd'hui du Comptable, dans la coquille du role (branche 0).
 class AujourdhuiComptablePage extends ConsumerWidget {
-  /// Cree la page. [vue] vient de `?vue=` : `attention` ouvre la file
-  /// complete « A traiter » et « Alertes » (le « Voir tout » de M01, meme
-  /// route, DR-10).
+  /// Cree la page. [vue] vient de `?vue=` : `attention` ouvre la file complete
+  /// « A traiter » et « Alertes ».
   const AujourdhuiComptablePage({super.key, this.vue});
 
   /// La vue demandee par l'adresse, ou nulle pour l'ecran complet.
@@ -105,9 +97,9 @@ class AujourdhuiComptablePage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // EQUIPE-INVITER-EXISTANT (29/11/2026) : la direction peut inviter un
-          // comptable deja inscrit ; la ligne n'existe que s'il y a une
-          // invitation en attente pour cette personne.
+          // La direction peut inviter un comptable deja inscrit ; la ligne
+          // n'existe que s'il y a une invitation en attente pour cette
+          // personne.
           const BandeauInvitationEquipe(),
           if (echecHorsLigne)
             EtatSysteme.sansDonnees(
@@ -173,7 +165,7 @@ class _Corps extends StatelessWidget {
     ]);
     final Widget colonneC = _Colonne(<Widget>[
       // « Voir tout » comme les deux autres colonnes : les trois titres
-      // s'alignent (CPT-RC, revue CPT-R m5) et la file complete s'ouvre.
+      // s'alignent et la file complete s'ouvre.
       _zone(
         titre: a.alertes,
         compteur: jour.alertes.length,
@@ -195,8 +187,8 @@ class _Corps extends StatelessWidget {
         colonneC,
       ]);
     }
-    // Les deux cartes de tete a la meme hauteur (CPT-RC, revue CPT-R m5) :
-    // plus de vide sous la Tresorerie libre a cote de la Reserve.
+    // Les deux cartes de tete a la meme hauteur : plus de vide sous la
+    // Tresorerie libre a cote de la Reserve.
     final Widget entete = IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -237,8 +229,8 @@ class _Corps extends StatelessWidget {
       children: <Widget>[
         entete,
         Ecart.vXxl,
-        // COMPTA-GRAPH-1 : les indicateurs Entrees et Sorties, avec leur
-        // variation et leur mini-courbe (maquettes W01).
+        // Les indicateurs Entrees et Sorties, avec leur variation et leur
+        // mini-courbe (maquettes W01).
         const CarteIndicateursFlux(),
         Ecart.vSection,
         colonnes,
@@ -298,9 +290,9 @@ class _Telephone extends StatelessWidget {
   }
 }
 
-/// La file complete (`?vue=attention`) : « A traiter » puis « Alertes »,
-/// toutes les lignes, sur tous les gabarits. C'est aussi l'ecran
-/// « Alertes / relances » de M02 (DR-10) : pas de troisieme liste.
+/// La file complete (`?vue=attention`) : « A traiter » puis « Alertes », toutes
+/// les lignes, sur tous les gabarits. C'est aussi l'ecran « Alertes / relances
+/// » de M02 : pas de troisieme liste.
 class _FileComplete extends StatelessWidget {
   const _FileComplete({required this.jour});
 
@@ -347,9 +339,9 @@ class _Reserve extends StatelessWidget {
 Widget _zoneATraiter(BuildContext context, List<ElementAttention> elements) {
   final a = t.comptable.aujourdhui;
   return _zone(
-    // Un autre titre que la file complete (CPT-RC, revue CPT-R m3) : cette
-    // zone ne compte pas les paiements, et un meme titre doit porter un
-    // meme nombre d'un ecran a l'autre.
+    // Un autre titre que la file complete : cette zone ne compte pas les
+    // paiements, et un meme titre doit porter un meme nombre d'un ecran a
+    // l'autre.
     titre: a.aTraiterHorsPaiements,
     compteur: elements.length,
     libelleAction: a.voirTout,

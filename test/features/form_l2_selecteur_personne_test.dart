@@ -1,11 +1,10 @@
-// FORM-L2 : les formulaires d'administration font choisir l'eleve ou
-// l'enseignant dans une liste cherchable au lieu de faire taper un
-// identifiant (recensement FORM-AUTO-1, section 7 A1, A2, A8 ; K-57).
+// Les formulaires d'administration font choisir l'eleve ou l'enseignant dans
+// une liste cherchable au lieu de faire taper un identifiant.
 //
 // Les cas partent des VRAIS ecrans (`GroupesPage`, `EvaluationsPage`) et de
-// leurs vraies feuilles, ouvertes par leurs vrais boutons ; seuls les
-// services sont des doubles (`support_form_l2.dart`). Horloge fixe : toutes
-// les dates sont posees.
+// leurs vraies feuilles, ouvertes par leurs vrais boutons ; seuls les services
+// sont des doubles (`support_form_l2.dart`). Horloge fixe : toutes les dates
+// sont posees.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,8 +27,8 @@ import 'support_form_l2.dart';
 
 Future<void> _presser(WidgetTester tester, Finder cible) async {
   await tester.ensureVisible(cible);
-  // FLUIDITE-1 : une liste en chargement porte un squelette dont le reflet
-  // boucle ; on avance jusqu'au repos, borne.
+  // Une liste en chargement porte un squelette dont le reflet boucle ; on
+  // avance jusqu'au repos, borne.
   await stabiliserBorne(tester);
   await tester.tap(cible);
   await stabiliserBorne(tester);
@@ -55,8 +54,7 @@ Future<void> _ouvrirCreation(WidgetTester tester, List<Override> s) async {
 
 Finder _carte(String id) => find.byKey(ValueKey<String>('personne-$id'));
 
-/// CLASSE-FORM-1 : le genre de la classe est obligatoire et vient avant
-/// l'enseignant.
+/// Le genre de la classe est obligatoire et vient avant l'enseignant.
 Future<void> _choisirGenre(WidgetTester tester) =>
     _presser(tester, find.byKey(const ValueKey<String>('classe-genre-femmes')));
 
@@ -134,15 +132,14 @@ void main() {
           tester,
           find.byKey(const ValueKey<String>('classe-heure')),
         );
-        // F0 (29/11/2026) : l'heure se lit par le libelle du menu (17:00),
-        // jamais par un texte recopie.
+        // L'heure se lit par le libelle du menu (17:00), jamais par un texte
+        // recopie.
         await _presser(
           tester,
           find.text(t.admin.groupes.formulaire.heureValeur(heure: '17')).last,
         );
-        // C1 (UX-003, 02/11/2026) : la feuille s'ouvre sur un seul creneau.
-        // NOMS-CLASSES (08/11/2026) : aucun nom a saisir, le serveur le
-        // choisit ; le port recoit un nom vide.
+        // La feuille s'ouvre sur un seul creneau. Aucun nom a saisir, le
+        // serveur le choisit ; le port recoit un nom vide.
         await _presser(tester, find.text(t.admin.groupes.creerEnvoyer));
 
         expect(groupes.creesPour, <String>['t-yacine']);
@@ -301,7 +298,7 @@ void main() {
           findsOneWidget,
         );
         expect(groupes.ajouts, isEmpty);
-        // FORM-L1 : le motif libre s'ecrit apres « Autre ».
+        // Le motif libre s'ecrit apres « Autre ».
         await _presser(tester, find.byKey(SelecteurMotif.cleAutre));
         await tester.enterText(
           find.descendant(
@@ -343,7 +340,7 @@ void main() {
 
       await _presser(tester, _carte('e-mariam'));
       await _presser(tester, find.text(niveauFormL2.nomHumain));
-      // FORM-L4 : la date se choisit dans le calendrier, elle ne se tape plus.
+      // La date se choisit dans le calendrier, elle ne se tape plus.
       await _presser(tester, find.byKey(const ValueKey<String>('champ-date')));
       await tester.tap(find.text('15'));
       await tester.pumpAndSettle();

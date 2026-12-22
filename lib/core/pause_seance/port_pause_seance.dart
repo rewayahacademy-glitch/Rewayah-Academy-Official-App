@@ -1,4 +1,4 @@
-// LIVE-PAUSE-01 : la pause programmee d'une classe (decision F3, 27/09/2026).
+// La pause programmee d'une classe.
 //
 // L'enseignant programme a l'avance une pause sur SA classe (la priere, par
 // exemple) : a quel moment de la seance, et combien de minutes. Le reglage
@@ -7,8 +7,7 @@
 //
 // **Frontend seul.** Aucun adaptateur Supabase ici : la production rend
 // `CapaciteIndisponible`, l'ecran le dit en clair et ne pose aucune fausse
-// bascule. Le contrat serveur est ecrit dans
-// `docs/current/CONTRAT_PORT_PAUSE_SEANCE.md`.
+// bascule.
 //
 // **Jamais une preuve de presence.** Une pause compte du temps de seance, pas
 // une personne : aucun type d'ici ne porte un identifiant d'eleve ni un
@@ -121,8 +120,8 @@ enum StatutPause {
   nonPrise,
 }
 
-/// Pourquoi la pause a lieu (PAUSE-SERVEUR, 12/11/2026). Enumeration fermee :
-/// une valeur inconnue du serveur se lit [ordinaire].
+/// Pourquoi la pause a lieu. Enumeration fermee : une valeur inconnue du
+/// serveur se lit [ordinaire].
 enum MotifPause {
   /// La pause ordinaire (reglage de la classe ou pause par defaut).
   ordinaire,
@@ -190,9 +189,9 @@ class PauseSeance {
 
   /// Le delai, en minutes, apres lequel la barre du chrono repropose une pause
   /// restee sans reponse : le reglage de la direction
-  /// (`seance.pause_rappel_minutes`, au moins 1), lu par le serveur
-  /// (SERVEUR-PETITS, D-042). `null` quand le serveur ne le rend pas (serveur
-  /// ancien) : l'application garde sa constante.
+  /// (`seance.pause_rappel_minutes`, au moins 1), lu par le serveur. `null`
+  /// quand le serveur ne le rend pas (serveur ancien) : l'application garde sa
+  /// constante.
   final int? rappelMinutes;
 
   /// Pourquoi la pause a lieu.

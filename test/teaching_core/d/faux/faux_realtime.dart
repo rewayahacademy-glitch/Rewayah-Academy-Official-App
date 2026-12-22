@@ -3,9 +3,6 @@ import 'dart:async';
 import 'package:rewayah_academy/core/tc_realtime/port_realtime_pedagogique.dart';
 
 /// Un transport pedagogique qui note ce qu'on lui confie.
-///
-/// Il ne simule ni LiveKit ni un reseau : le lot D n'a rien a prouver sur le
-/// transport, il a a prouver **ce qu'il emet et sur quel canal**.
 class FauxRealtime implements PortRealtimePedagogique {
   /// Les messages emis a toute la seance, dans l'ordre.
   final List<({MessagePedagogique message, CanalFiabilite canal})> emis =

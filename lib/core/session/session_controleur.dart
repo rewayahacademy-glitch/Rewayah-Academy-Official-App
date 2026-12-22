@@ -86,10 +86,9 @@ class SessionControleur extends Notifier<SessionState> {
     _abonner(source);
     ref.onDispose(() => unawaited(_abonnement?.cancel()));
 
-    // SALLE-ROBUSTE : la memoire de la salle appartient a la personne
-    // connectee. Quand le profil change (deconnexion, autre compte sur un
-    // appareil partage), elle est oubliee avant que la personne suivante ne
-    // puisse la lire.
+    // La memoire de la salle appartient a la personne connectee. Quand le
+    // profil change (deconnexion, autre compte sur un appareil partage), elle
+    // est oubliee avant que la personne suivante ne puisse la lire.
     listenSelf((SessionState? avant, SessionState apres) {
       if (avant != null && avant.profileId != apres.profileId) {
         oublierMemoireDeSalle(ref);
@@ -100,11 +99,10 @@ class SessionControleur extends Notifier<SessionState> {
     return const SessionState.chargement();
   }
 
-  /// INSCRIPTION-MESURE : la session s'ouvre. On note le passage d'une
-  /// personne deconnectee a une personne connectee, ou l'arrivee sans profil
-  /// apres un rechargement (le lien du courriel recharge la page) : jamais
-  /// celle d'un compte etabli qui rouvre l'application, pour ne pas noyer la
-  /// mesure. Sans donnee personnelle.
+  /// On note le passage d'une personne deconnectee a une personne connectee, ou
+  /// l'arrivee sans profil apres un rechargement (le lien du courriel recharge
+  /// la page) : jamais celle d'un compte etabli qui rouvre l'application, pour
+  /// ne pas noyer la mesure. Sans donnee personnelle.
   void _noterConnexion(SessionState? avant, SessionState apres) {
     if (avant == null || apres.profileId == null || _demoActive) return;
     final bool etaitDehors =
@@ -119,9 +117,9 @@ class SessionControleur extends Notifier<SessionState> {
 
   /// S'abonne aux etats de [source].
   ///
-  /// L1-SESSION (audit A1, P0-A, 03/12/2026) : une erreur du flux est
-  /// journalisee et n'arrete rien (`cancelOnError` reste faux) ; un flux qui
-  /// se ferme quand meme est note, et [relireSession] s'y reabonne.
+  /// Une erreur du flux est journalisee et n'arrete rien (`cancelOnError` reste
+  /// faux) ; un flux qui se ferme quand meme est note, et [relireSession] s'y
+  /// reabonne.
   void _abonner(SourceSession source) {
     _fluxFerme = false;
     _abonnement = source.etats().listen(
@@ -198,9 +196,9 @@ class SessionControleur extends Notifier<SessionState> {
     unawaited(_lireCapacite(profil, compteActif: actif));
   }
 
-  /// FN-112 (rechargement) : vrai tant que la capacite de ce profil n'a pas
-  /// ete lue avec le compte actif. Le routeur ne decide rien sur `/eleve/*`
-  /// pendant ce temps (C-24 : on n'ouvre ni ne refuse ce qu'on n'a pas lu).
+  /// Vrai tant que la capacite de ce profil n'a pas ete lue avec le compte
+  /// actif. Le routeur ne decide rien sur `/eleve/*` pendant ce temps (C-24 :
+  /// on n'ouvre ni ne refuse ce qu'on n'a pas lu).
   bool _enLecture(String? profil, SessionState etat) =>
       profil != null &&
       etat.porte == PorteAcces.actif &&
@@ -213,10 +211,10 @@ class SessionControleur extends Notifier<SessionState> {
     } on Object {
       capacite = const CapaciteInconnue();
     }
-    // FN-112 (rechargement) : une lecture partie avant que le compte soit
-    // actif (jeton pas encore pret) peut revenir APRES celle du compte actif.
-    // Sa reponse, perimee, n'ecrase jamais la bonne : sans cette garde,
-    // l'adulte qui recharge son accueil etait renvoye a « acces refuse ».
+    // Une lecture partie avant que le compte soit actif (jeton pas encore pret)
+    // peut revenir APRES celle du compte actif. Sa reponse, perimee, n'ecrase
+    // jamais la bonne : sans cette garde, l'adulte qui recharge son accueil
+    // etait renvoye a « acces refuse ».
     if (!compteActif && _lectureFinieCompteActif.contains(profil)) {
       return;
     }
@@ -265,22 +263,21 @@ class SessionControleur extends Notifier<SessionState> {
 }
 
 /// Lie une lecture a la personne connectee : la lecture qui l'appelle est
-/// refaite des que l'identifiant du profil de la session change
-/// (deconnexion, changement de compte sur un appareil partage). Une lecture
-/// d'argent (soldes, mouvements, recharge, revenus) ne survit jamais a la
-/// personne qui l'a demandee (revue FI-VAGUE-R R7-04 ; meme precedent que
-/// `identiteTitulaireProvider` et `monAccesProvider`).
+/// refaite des que l'identifiant du profil de la session change (deconnexion,
+/// changement de compte sur un appareil partage). Une lecture d'argent (soldes,
+/// mouvements, recharge, revenus) ne survit jamais a la personne qui l'a
+/// demandee.
 ///
-/// Rend l'identifiant, `null` sans personne connectee. R9 (30/10/2026) : une
-/// lecture qui ne s'arrete pas sur `null` repart aussitot SANS session, et
-/// le serveur la refuse (401, essai K4 du 24/10). Une lecture du serveur
-/// rend donc sa valeur vide quand ce retour est nul, sans aucun appel.
+/// Rend l'identifiant, `null` sans personne connectee. Une lecture qui ne
+/// s'arrete pas sur `null` repart aussitot SANS session, et le serveur la
+/// refuse. Une lecture du serveur rend donc sa valeur vide quand ce retour est
+/// nul, sans aucun appel.
 String? surveillerPersonneConnectee(Ref ref) =>
     ref.watch(sessionProvider.select((SessionState s) => s.profileId));
 
 /// Les providers qui gardent en memoire du processus l'etat d'une personne dans
-/// la salle (SALLE-ROBUSTE) : etat partage d'une seance, position du dock,
-/// outils armes, file de recitation, page de lecture, cadence des rappels.
+/// la salle : etat partage d'une seance, position du dock, outils armes, file
+/// de recitation, page de lecture, cadence des rappels.
 ///
 /// Tout nouveau provider de ce genre s'ajoute ICI : c'est la seule liste qui
 /// decide de ce qui ne survit pas a la personne.

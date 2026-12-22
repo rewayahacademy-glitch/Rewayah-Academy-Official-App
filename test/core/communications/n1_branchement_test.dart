@@ -1,5 +1,5 @@
-// N1 (02/11/2026) : les trois adaptateurs branches dans `main.dart`
-// (capacites Communications, regles de portee, alertes de la direction).
+// Les trois adaptateurs branches dans `main.dart` (capacites Communications,
+// regles de portee, alertes de la direction).
 
 import 'dart:async';
 
@@ -190,8 +190,8 @@ void main() {
           "Sécurité d'un enfant : signalement pour l'élève RA-26-4817. "
           'Note interne : « Une note »',
         );
-        // D1-bis : la ligne mene a la page des alertes, ou le signalement
-        // se traite en feuille.
+        // La ligne mene a la page des alertes, ou le signalement se traite en
+        // feuille.
         expect(triees.first.destination, Routes.adminAlertes);
         expect(triees.first.signalement?.matricule, 'RA-26-4817');
         expect(triees.first.creeeLe, DateTime.utc(2026, 11, 2, 9));

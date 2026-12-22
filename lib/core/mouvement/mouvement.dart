@@ -3,19 +3,18 @@ import 'package:flutter/widgets.dart';
 import '../theme/app_mouvement.dart';
 
 /// Constantes de mouvement partagees (P2-16). Ce fichier ne definit plus de
-/// valeur : chaque constante renvoie a un jeton de [AppMouvement]
-/// (DESIGN-GOV contrat E, audit final L3-03).
+/// valeur : chaque constante renvoie a un jeton de [AppMouvement].
 ///
 /// Correspondance :
-/// - court   = AppMouvement.micro          (150 ms devient 120 ms)
-/// - moyen   = AppMouvement.navigation     (220 ms, aucun effet)
-/// - long    = AppMouvement.navigation     (280 ms devient 220 ms)
-/// - maximum = AppMouvement.plafond        (300 ms devient 400 ms)
-/// - entree  = AppMouvement.entree         (identique)
-/// - sortie  = AppMouvement.sortie         (identique)
+/// - court = AppMouvement.micro (150 ms devient 120 ms)
+/// - moyen = AppMouvement.navigation (220 ms, aucun effet)
+/// - long = AppMouvement.navigation (280 ms devient 220 ms)
+/// - maximum = AppMouvement.plafond (300 ms devient 400 ms)
+/// - entree = AppMouvement.entree (identique)
+/// - sortie = AppMouvement.sortie (identique)
 ///
 /// Deux constantes restent litterales faute de jeton : echelon (35 ms) et
-/// accentuee. Jeton a creer sur decision du directeur, question A-13.
+/// accentuee.
 abstract final class Mouvement {
   /// Retour visuel bref (toucher, bascule).
   static const Duration court = AppMouvement.micro;

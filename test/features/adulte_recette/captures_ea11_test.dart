@@ -1,8 +1,8 @@
-// EA-11 : les captures de la reprise du foyer (succession, doc sections 12,
-// 13 et 19, F18), depuis la VRAIE route /demo/adulte (`adresseDemoAdulte`),
-// comme `captures_ea10_test.dart` : 390x844, 768x1024 et 1440x900, clair et
-// sombre, plus le texte a 200 % en 390. L'explication (second adulte), les
-// cinq etats rendus, la decision du titulaire, son etat refuse, et D5.
+// Les captures de la reprise du foyer (succession, doc sections 12, 13 et 19,
+// F18), depuis la VRAIE route /demo/adulte (`adresseDemoAdulte`), comme
+// `captures_ea10_test.dart` : 390x844, 768x1024 et 1440x900, clair et sombre,
+// plus le texte a 200 % en 390. L'explication (second adulte), les cinq etats
+// rendus, la decision du titulaire, son etat refuse, et D5.
 //
 // Fichier propre a l'agent : ne pas confondre avec `captures_ea_test.dart`
 // (poste B, ne pas modifier) ni avec les fichiers des agents precedents
@@ -172,7 +172,7 @@ void main() {
       }
     }
 
-    // D5 : le depot n'est pas confirme, le bouton reste actif : 390 clair.
+    // Le depot n'est pas confirme, le bouton reste actif : 390 clair.
     testWidgets('ea11_d5_depot_390_light', (WidgetTester tester) async {
       await _capturer(
         tester,

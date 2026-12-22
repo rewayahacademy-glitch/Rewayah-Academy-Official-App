@@ -31,8 +31,7 @@ abstract interface class SourceSession {
 /// Vrai quand la derniere session a ete terminee parce que le serveur la
 /// refusait (souvent : le meme compte, ou un autre, ouvert ailleurs dans ce
 /// navigateur ou sur un autre appareil). L'ecran « Se connecter » le dit
-/// clairement (demande du directeur du 01/11/2026), puis l'oublie a la
-/// connexion suivante.
+/// clairement, puis l'oublie a la connexion suivante.
 final ValueNotifier<bool> sessionTermineeParLeServeur = ValueNotifier<bool>(
   false,
 );
@@ -64,13 +63,12 @@ class SourceSessionSupabase implements SourceSession {
   Stream<SessionState> etats() async* {
     yield await _resoudre(_client.auth.currentSession);
 
-    // L1-SESSION (audit A1, P0-A, 03/12/2026) : `onAuthStateChange` porte
-    // aussi des ERREURS (un echange de lien en echec, `notifyException`), et
-    // il les rejoue a tout nouvel abonne (`ReplaySubject`). Sans ce filtre,
-    // la premiere erreur terminait ce generateur : plus aucune connexion
-    // n'etait vue, le code accepte par le serveur laissait l'ecran sur
-    // « Lien envoye », et le code retape etait refuse. L'erreur est
-    // journalisee, le flux continue.
+    // `onAuthStateChange` porte aussi des ERREURS (un echange de lien en echec,
+    // `notifyException`), et il les rejoue a tout nouvel abonne
+    // (`ReplaySubject`). Sans ce filtre, la premiere erreur terminait ce
+    // generateur : plus aucune connexion n'etait vue, le code accepte par le
+    // serveur laissait l'ecran sur « Lien envoye », et le code retape etait
+    // refuse. L'erreur est journalisee, le flux continue.
     await for (final AuthState evenement
         in _client.auth.onAuthStateChange.handleError(
           journaliserErreurFluxSession,
@@ -142,9 +140,9 @@ class SourceSessionSupabase implements SourceSession {
       profileId: profileId,
       role: role,
       // Le serveur refuse (42501) tout appel du controleur ou de la direction
-      // en `aal1` (MFA-ADMIN) : l'ecran d'enrolement ou de verification est la
-      // seule porte ouverte. Faux pour les autres comptes ; une session
-      // d'observation d'agent a sa propre source.
+      // en `aal1` : l'ecran d'enrolement ou de verification est la seule porte
+      // ouverte. Faux pour les autres comptes ; une session d'observation
+      // d'agent a sa propre source.
       mfaRequise: secondeEtapeExigee(
         role: role,
         niveauAssurance: claims.niveauAssurance,
@@ -264,7 +262,7 @@ bool jetonRefuse(PostgrestException e) {
 
 /// La session que le serveur refuse : un nouveau jeton une fois, sinon fin de
 /// session locale. `onAuthStateChange` publie alors la deconnexion et le
-/// routeur ramene a « Se connecter » (prod du 01/11/2026 : 401 en boucle).
+/// routeur ramene a « Se connecter ».
 Future<void> terminerSessionRefusee() async {
   final GoTrueClient auth = Supabase.instance.client.auth;
   if (auth.currentSession == null) return;

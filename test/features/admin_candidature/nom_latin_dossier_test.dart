@@ -1,6 +1,6 @@
-// PE-B3 (directeur, 05/11 et 19/11/2026, PLAN §2.7) : le nom que le candidat a
-// confirme en lettres latines sort dans le dossier de la direction, sur la
-// carte de profil. Le serveur le rend deja dans la ligne (`nomLatin`).
+// PE-B3 : le nom que le candidat a confirme en lettres latines sort dans le
+// dossier de la direction, sur la carte de profil. Le serveur le rend deja dans
+// la ligne (`nomLatin`).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

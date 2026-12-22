@@ -1,7 +1,5 @@
-// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS (CONTRAT-V1 §3.4) : le choix d'une
-// classe pour un apprenant ou un eleve, parmi les classes conseillees par le
-// moteur. Rien de valide n'est ecarte et rien d'invalide n'est cache : une
-// classe qui ne convient pas est montree avec sa raison, et ne se choisit pas.
+// Rien de valide n'est ecarte et rien d'invalide n'est cache : une classe qui
+// ne convient pas est montree avec sa raison, et ne se choisit pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

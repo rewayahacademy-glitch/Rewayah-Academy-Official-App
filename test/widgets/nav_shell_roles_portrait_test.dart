@@ -1,9 +1,9 @@
-// PORTRAIT-LIENS (30/11/2026) : pour chaque role a coquille `NavShell`
-// (eleve, eleve adulte, tuteur, enseignant, controleur, comptable), le meme
-// ensemble de destinations est atteignable a 390 en portrait, a 844 x 390 en
-// paysage et a 1440 : une seule liste (`destinationsPour`) alimente la barre
-// basse, le rail et la barre laterale. Une destination qui n'existerait que
-// d'une certaine largeur ferait tomber ce test.
+// Pour chaque role a coquille `NavShell` (eleve, eleve adulte, tuteur,
+// enseignant, controleur, comptable), le meme ensemble de destinations est
+// atteignable a 390 en portrait, a 844 x 390 en paysage et a 1440 : une seule
+// liste (`destinationsPour`) alimente la barre basse, le rail et la barre
+// laterale. Une destination qui n'existerait que d'une certaine largeur ferait
+// tomber ce test.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

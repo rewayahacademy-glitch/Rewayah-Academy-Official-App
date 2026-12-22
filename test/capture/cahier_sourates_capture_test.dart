@@ -1,9 +1,8 @@
-// SOURATES (directeur, 11/11/2026, option A) : la feuille d'un eleve dans le
-// cahier, avec les sourates des bases a cocher. Donnees fictives : le
-// brouillon de demonstration de l'enseignant et les 17 sourates des bases,
-// dont 3 deja validees. 390, clair, sombre et arabe.
+// SOURATES : la feuille d'un eleve dans le cahier, avec les sourates des bases
+// a cocher. Donnees fictives : le brouillon de demonstration de l'enseignant et
+// les 17 sourates des bases, dont 3 deja validees. 390, clair, sombre et arabe.
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

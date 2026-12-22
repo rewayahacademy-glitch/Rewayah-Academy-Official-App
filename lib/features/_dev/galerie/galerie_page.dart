@@ -25,9 +25,7 @@ import 'catalogue_galerie.dart';
 /// verite : il n'est lie depuis aucun ecran, il ne definit aucun style en
 /// propre, et `tool/verifier_jetons.dart` le verifie comme le reste de `lib/`.
 ///
-/// **Le lot C en fait la preuve du catalogue** et non plus une page de
-/// demonstration (`docs/archive/2026-09-pre-remise-a-plat/design/07-catalogue-composants.md` section 5). Les
-/// cinq axes que la section exige sont les cinq bascules de la barre de
+/// Les cinq axes que la section exige sont les cinq bascules de la barre de
 /// reglages : largeur, langue, taille de texte, mouvement, mode d'interface.
 ///
 /// Les libelles d'echantillon (« Une carte », « Aicha ») sont en dur, et c'est
@@ -124,9 +122,8 @@ class _GaleriePageState extends State<GaleriePage> {
   /// la preference de mouvement passent par `MediaQuery`, c'est-a-dire par la
   /// meme porte que le systeme d'exploitation.
   Widget _sousConditions(Widget enfant) {
-    // Toujours le theme clair : le catalogue de composants
-    // (`07-catalogue-composants.md` section 5) ne liste que cinq axes de
-    // verification (largeur, langue, taille de texte, mouvement, mode
+    // Toujours le theme clair : le catalogue de composants ne liste que cinq
+    // axes de verification (largeur, langue, taille de texte, mouvement, mode
     // d'interface), pas la luminosite. Ajouter un sixieme axe releve d'une
     // decision de doc, pas de ce lot.
     return Theme(
@@ -358,8 +355,6 @@ class _Encadre extends StatelessWidget {
   }
 }
 
-/// Les jetons, tels que le lot T les a poses.
-///
 /// Ils restent dans la galerie parce que **aucun test Flutter ne prouve qu'une
 /// police se charge** : en test, le moteur rend tout en Ahem. Seul un rendu
 /// reel montre que les deux familles francaises rendent, et rendent
@@ -615,8 +610,6 @@ class _EchelleTexte extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    // Les quinze roles, pas un echantillon : la bascule DM Sans / Plus Jakarta
-    // Sans du 24/09/2026 se juge role par role, famille et graisse lisibles.
     final Map<String, TextStyle?> roles = <String, TextStyle?>{
       'displayLarge': echelle.displayLarge,
       'displaySmall': echelle.displaySmall,

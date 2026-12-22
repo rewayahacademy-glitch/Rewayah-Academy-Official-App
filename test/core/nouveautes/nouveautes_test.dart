@@ -1,5 +1,5 @@
-// NOUVEAUTES (07/11/2026) : le badge « Nouveau », son marquage a la premiere
-// ouverture, et l'onglet « Historique » du tuteur (barre basse et colonne).
+// NOUVEAUTES : le badge « Nouveau », son marquage a la premiere ouverture, et
+// l'onglet « Historique » du tuteur (barre basse et colonne).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

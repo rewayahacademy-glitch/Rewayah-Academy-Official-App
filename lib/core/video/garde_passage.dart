@@ -1,12 +1,11 @@
-// SALLE-SECOND-APPAREIL (directeur, 23/11/2026) : le battement suit la
-// CONNEXION video vivante, jamais la page de la salle.
+// Le battement suit la CONNEXION video vivante, jamais la page de la salle.
 //
 // Quand la salle est reduite dans l'ile (ou que l'on est sur un autre ecran),
 // le premier appareil est toujours dans la classe : il garde sa place, et il
-// recoit la question « Laisser passer ? » par-dessus l'ecran ouvert. Le battement
-// s'arrete seulement quand la connexion se termine vraiment (hors de la salle,
-// echec, sortie, expulsion). Meme regle pour l'observateur tuteur : il entre par
-// le meme moteur.
+// recoit la question « Laisser passer ? » par-dessus l'ecran ouvert. Le
+// battement s'arrete seulement quand la connexion se termine vraiment (hors de
+// la salle, echec, sortie, expulsion). Meme regle pour l'observateur tuteur :
+// il entre par le meme moteur.
 //
 // Le moteur de salle (`moteurSalleProvider`) possede la connexion LiveKit ; ce
 // garde l'ecoute. Il est monte une fois, a la racine de l'application.

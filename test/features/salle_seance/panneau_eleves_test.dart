@@ -99,8 +99,8 @@ void main() {
           expect(find.byType(PanneauEleves), findsNothing);
           expect(find.byType(PanneauSeance), findsNothing);
           expect(find.text(t.salle.seance.eleves), findsNothing);
-          // SALLE-1E (21) : « En ligne » est aussi le mot de la connexion ; on
-          // cherche les pastilles de statut du panneau (cle `statut-...`).
+          // « En ligne » est aussi le mot de la connexion ; on cherche les
+          // pastilles de statut du panneau (cle `statut-...`).
           expect(
             find.byWidgetPredicate(
               (Widget w) =>
@@ -131,11 +131,8 @@ void main() {
             find.byKey(ValueKey<String>('panneau-seance-$forme')),
             findsOneWidget,
           );
-          // Fermeture : la croix en volet et en feuille (I-8) ; en colonne
-          // desktop, le menu « … » de l'image CLV-07, qui porte « Fermer le
-          // panneau ».
-          // EN-9 : sur bureau, le panneau Eleves reste ouvert a droite du
-          // support ; il n'a ni menu ni croix.
+          // Sur bureau, le panneau Eleves reste ouvert a droite du support ; il
+          // n'a ni menu ni croix.
           if (forme == 'colonne') {
             expect(
               find.byKey(const ValueKey<String>('menu-panneau-seance')),
@@ -174,8 +171,7 @@ void main() {
           }
           expect(find.text('Pages 24 à 26'), findsOneWidget);
           expect(find.text('Écoute de la récitation'), findsOneWidget);
-          // GESTES-POINTEUR (11/11/2026) : Mariam recite deja ; son bouton
-          // est « Terminer la recitation ».
+          // Mariam recite deja ; son bouton est « Terminer la recitation ».
           for (final String action in <String>[
             t.salle.seance.rappeler,
             t.salle.gestes.terminerRecitation,
@@ -229,9 +225,8 @@ void main() {
         find.text(t.salle.seance.statut.connexionInterrompue),
         findsOneWidget,
       );
-      // Deux volets, jamais par-dessus. TB-5 (n. 12, remplace EN-9 « a
-      // droite ») : les Participants a gauche du support. TB-4 : plus
-      // d'outils permanents (dans les Commandes).
+      // Deux volets, jamais par-dessus. Les Participants a gauche du support.
+      // Plus d'outils permanents (dans les Commandes).
       expect(find.byKey(const ValueKey<String>('outils-carte')), findsNothing);
       expect(find.byKey(const ValueKey<String>('outils-rangee')), findsNothing);
       final Rect panneau = tester.getRect(
@@ -248,17 +243,17 @@ void main() {
     ) async {
       _journal.clear();
       await _monter(tester, _tailles['desktop']!);
-      // TB-RC (TB-10 reste a) : les tuiles passent en colonnes mesurees ;
-      // avec la police de test (glyphes d'un em), elles s'empilent et la
-      // tuile peut etre sous le pli : on l'amene, comme une personne.
+      // TB-RC : les tuiles passent en colonnes mesurees ; avec la police de
+      // test (glyphes d'un em), elles s'empilent et la tuile peut etre sous le
+      // pli : on l'amene, comme une personne.
       await tester.ensureVisible(find.text(t.salle.seance.rappeler));
       await tester.pump();
       await tester.tap(find.text(t.salle.seance.rappeler));
       await tester.pump();
       expect(_journal, <String>['rappeler Mariam']);
       expect(find.byKey(const ValueKey<String>('fiche-eleve')), findsOneWidget);
-      // EN-9 : « Yusuf » figure aussi dans la file de recitation (A suivre) ;
-      // on vise sa carte.
+      // « Yusuf » figure aussi dans la file de recitation (A suivre) ; on vise
+      // sa carte.
       final Finder yusuf = find.descendant(
         of: find.byKey(const ValueKey<String>('eleve-Yusuf')),
         matching: find.text('Yusuf'),
@@ -415,9 +410,9 @@ void main() {
     ) async {
       // K-55 : 16 entre deux fiches (au lieu de 4) ; la liste defile, le
       // dernier inscrit peut donc finir sous le bord, mais les precedents
-      // tiennent entiers. Standard des commandes d'appel (24/10/2026) : la
-      // pilule de 56 prend 16 de plus, le dernier inscrit s'atteint en
-      // faisant defiler la liste.
+      // tiennent entiers. Standard des commandes d'appel : la pilule de 56
+      // prend 16 de plus, le dernier inscrit s'atteint en faisant defiler la
+      // liste.
       await _monter(tester, _tailles['mobile']!);
       final List<EleveSeance> eleves = _vue(RoleSeance.enseignant).eleves;
       for (int i = 0; i < eleves.length; i++) {

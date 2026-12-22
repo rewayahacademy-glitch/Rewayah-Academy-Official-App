@@ -2,8 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'lieu.dart';
 
-/// L'adaptateur des fonctions du lieu (migrations 20261123940200 et
-/// 20261123943000, HORLOGE-ET-LIEU).
+/// L'adaptateur des fonctions du lieu.
 class LieuSupabase implements PortLieu {
   /// Cree l'adaptateur.
   const LieuSupabase(this._client);

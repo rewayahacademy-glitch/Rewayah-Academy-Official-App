@@ -1,4 +1,4 @@
-// Hors web : aucune page de paiement au lancement (guide Finance V4 §1.6).
+// Hors web : aucune page de paiement au lancement.
 
 /// Ne fait rien hors web.
 void ouvrirPagePaiement(Uri page) {}

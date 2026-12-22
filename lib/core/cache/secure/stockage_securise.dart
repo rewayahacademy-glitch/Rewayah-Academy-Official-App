@@ -9,13 +9,13 @@ import '../../appairage/code_local.dart';
 ///
 /// Deux sortes de valeurs, et aucune ne remonte jamais au reseau depuis ici :
 ///
-/// - Le **jeton d'appareil**, emis par le serveur a l'appairage (ADR-010). Il y
-///   en a un **par profil**, pas un par appareil : une tablette partagee entre
-///   deux enfants du meme foyer porte deux jetons, et changer de profil revient
-///   a demander une session avec l'autre.
+/// - Le **jeton d'appareil**, emis par le serveur a l'appairage. Il y en a un
+/// **par profil**, pas un par appareil : une tablette partagee entre deux
+/// enfants du meme foyer porte deux jetons, et changer de profil revient a
+/// demander une session avec l'autre.
 /// - L'**empreinte du code eleve**. Le code lui-meme ne quitte pas l'appareil :
-///   on ne conserve donc pas le code, seulement de quoi verifier localement
-///   qu'une saisie correspond.
+/// on ne conserve donc pas le code, seulement de quoi verifier localement
+/// qu'une saisie correspond.
 ///
 /// Le stockage passe par le coffre du systeme, jamais par des preferences en
 /// clair : sur un appareil partage entre plusieurs enfants du foyer, un fichier
@@ -136,10 +136,6 @@ final Provider<StockageSecurise> stockageSecuriseProvider =
 // passe ou la suppression du facteur TOTP le coupent.
 
 /// Combien de temps un appareil reste memorise apres le code.
-///
-/// Duree donnee par le pilote le 15/12/2026 (« pendant 30 jours ») ; elle
-/// n'est pas un reglage de la direction (`app_config`) : la changer est une
-/// decision de securite, datee, ici.
 const Duration dureeAppareilMemorise = Duration(days: 30);
 
 /// Ce que l'appareil retient d'un compte.

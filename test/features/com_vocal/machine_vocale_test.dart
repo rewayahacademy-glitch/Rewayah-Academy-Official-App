@@ -1,7 +1,7 @@
-// COM-VOC-1 : la machine du composer vocal, avec une horloge fixe. Les
-// dix-sept etats de la spec (11.2), les durees exactes malgre les pauses, la
-// limite de 3:00 (R-COM-04), et la regle centrale : aucun etat d'arret ne
-// mene a l'envoi, seul `envoyer()` y mene (11.3).
+// La machine du composer vocal, avec une horloge fixe. Les dix-sept etats de la
+// spec (11.2), les durees exactes malgre les pauses, la limite de 3:00, et la
+// regle centrale : aucun etat d'arret ne mene a l'envoi, seul `envoyer()` y
+// mene (11.3).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/com_vocal/etats_vocal.dart';

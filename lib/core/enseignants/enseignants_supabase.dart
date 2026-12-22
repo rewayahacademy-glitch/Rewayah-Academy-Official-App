@@ -1,10 +1,10 @@
-// LP-2 : l'adaptateur Supabase de la liste des enseignants
+// L'adaptateur Supabase de la liste des enseignants
 // (`lister_enseignants(p_filtre, p_tri, p_page)`, migration 20261129400000).
 //
 // Le serveur decide : portee de genre, phase, gestes, compteurs, pagination de
 // 50, journal de chaque lecture. L'adaptateur ne filtre rien et ne recalcule
-// rien ; il traduit. Memes refus que la file des candidatures : `42501` dit
-// « non autorise » (« genre du lecteur inconnu » devient [GenreLecteurInconnu]),
+// rien ; il traduit. Memes refus que la file des candidatures : `42501` dit «
+// non autorise » (« genre du lecteur inconnu » devient [GenreLecteurInconnu]),
 // `PGRST202` / `42883` dit « pas encore verse » ([CapaciteIndisponible]).
 library;
 
@@ -58,10 +58,10 @@ class EnseignantsSupabase implements PortEnseignants, PortVoisinsEnseignant {
     }
   }
 
-  /// PERSONNES-UNE-PAGE (d) : `voisins_enseignant(p_reference, p_filtre,
-  /// p_tri)`. Le serveur rend `{precedent, suivant, rang, total}` ou
-  /// `{erreur: absente | hors_liste}` : dans les deux cas d'erreur, des
-  /// voisins vides (ni rang ni suivant), jamais un rang invente.
+  /// `voisins_enseignant(p_reference, p_filtre, p_tri)`. Le serveur rend
+  /// `{precedent, suivant, rang, total}` ou `{erreur: absente | hors_liste}` :
+  /// dans les deux cas d'erreur, des voisins vides (ni rang ni suivant), jamais
+  /// un rang invente.
   @override
   Future<VoisinsCandidature> voisins(
     String reference, {

@@ -1,9 +1,9 @@
-// DEMONSTRATION de la pause programmee (LIVE-PAUSE-01). **Fictive, en memoire.**
+// DEMONSTRATION de la pause programmee. **Fictive, en memoire.**
 //
 // Branchee uniquement par `portPauseSeanceSelon(demo: true)`, c'est-a-dire sous
 // `PLAYGROUND=true`, que le deploiement force a `false`. Elle suit les memes
-// regles que le contrat : un reglage versionne, une pause horodatee a son
-// debut et a sa fin, jamais une donnee de presence.
+// regles que le contrat : un reglage versionne, une pause horodatee a son debut
+// et a sa fin, jamais une donnee de presence.
 
 import 'port_pause_seance.dart';
 

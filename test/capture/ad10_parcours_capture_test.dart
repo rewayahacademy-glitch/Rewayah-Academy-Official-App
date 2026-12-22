@@ -1,13 +1,9 @@
-// Captures de recette AD-10 (P-ADM-08, 09, 11), sur la VRAIE application et
-// le vrai routeur, en demonstration : coque admin (`?demo=admin`) et portail
-// de la personne (`?demo=tuteur&dossier=...`). Modele :
-// `ad9_politique_capture_test.dart`. Chaque etat est ouvert par des tap reels
-// (K-07) ; seule la decision de l'administration vue par la personne est
-// posee directement dans l'etat partage (le geste admin est prouve par
+// Modele : `ad9_politique_capture_test.dart`. Chaque etat est ouvert par des
+// tap reels (K-07) ; seule la decision de l'administration vue par la personne
+// est posee directement dans l'etat partage (le geste admin est prouve par
 // `parcours_ad10_test.dart`).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Nommage :
-// ad10_<etat>_<taille>_<mode>.png.
+// Saute sans CAPTURE_DIR. Nommage : ad10_<etat>_<taille>_<mode>.png.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -150,9 +146,9 @@ Future<void> _versActions(WidgetTester tester) async {
   await _stabiliser(tester);
 }
 
-/// Descend jusqu'aux actions d'un dossier sans piece : rien a cocher,
-/// Valider n'est pas rendu (HL-A-5) ; l'emplacement de decision dit « pas
-/// pret » et la raison est dessus, dans la carte.
+/// Descend jusqu'aux actions d'un dossier sans piece : rien a cocher, Valider
+/// n'est pas rendu ; l'emplacement de decision dit « pas pret » et la raison
+/// est dessus, dans la carte.
 Future<void> _versActionsSansPiece(WidgetTester tester) async {
   expect(find.text(t.dossiers.approuver), findsNothing);
   await tester.ensureVisible(find.text(t.dossiers.revue.pasPret));
@@ -171,8 +167,8 @@ EtatRevueDemo _etat() =>
     EtatRevueDemo.initial(maintenant: DateTime.utc(2026, 9, 26, 12));
 
 const String _amina = DonneesDossiersDemo.enseignantDocumentaire;
-// K-47 (HL-A-6) : plus de tuteur dans la file ; le retour apres validation
-// est celui d'un enseignant.
+// K-47 : plus de tuteur dans la file ; le retour apres validation est celui
+// d'un enseignant.
 const String _omar = DonneesDossiersDemo.enseignantNominal;
 const String _motif = 'Motif fictif : la photo de la pièce est floue.';
 
@@ -216,8 +212,8 @@ void main() {
           await _monter(tester, mode, _admin(_etat()), Routes.admin);
           await _ouvrir(tester, 'Yanis');
           await _versActionsSansPiece(tester);
-          // HL-A-5 (§10.11) : la raison est dite une fois, dans la carte ;
-          // l'emplacement de decision dit « pas pret » (meme attente que
+          // La raison est dite une fois, dans la carte ; l'emplacement de
+          // decision dit « pas pret » (meme attente que
           // `revue_dossier_test.dart`).
           expect(find.text(t.dossiers.revue.pieceNonTransmise), findsOneWidget);
           expect(find.text(t.dossiers.revue.pasPret), findsOneWidget);
@@ -275,7 +271,7 @@ void main() {
           WidgetTester tester,
         ) async {
           fixerVueCapture(tester, taille, _densite(nom));
-          // Le point d'entree de la demonstration en ligne (AD-BR-28) :
+          // Le point d'entree de la demonstration en ligne :
           // ?demo=tuteur&dossier=refuse-fige.
           final ({EtatRevueDemo dossiers, String titulaire}) fige =
               dossierTitulaireDemoPour(

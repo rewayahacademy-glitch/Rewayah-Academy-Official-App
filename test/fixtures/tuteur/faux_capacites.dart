@@ -2,8 +2,8 @@
 // catalogue, progression, resume, acces, paiements, notifications, support,
 // consentements, profil eleve du titulaire, preferences persistantes.
 //
-// PROPRIETE : coordinateur (`test/fixtures/tuteur/`). Chaque faux rend ce
-// qu'on lui donne, en memoire. Aucune ligne de production ne l'importe.
+// Chaque faux rend ce qu'on lui donne, en memoire. Aucune ligne de production
+// ne l'importe.
 
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
@@ -51,7 +51,7 @@ class FauxPaiementsFoyer implements PortPaiementsFoyer {
   /// Les paiements rendus.
   List<PaiementFoyer> paiements;
 
-  /// Les soldes rendus (EA-9).
+  /// Les soldes rendus.
   SoldesFoyer lesSoldes;
 
   @override
@@ -87,10 +87,9 @@ class FauxPaiementsFoyer implements PortPaiementsFoyer {
   }
 }
 
-/// Les notifications, en memoire, avec la lecture du centre partage
-/// (COM-ANN-1) : chaque lecture enregistree est notee dans [lues] et rend
-/// la notification lue a la relecture ; [echecLecture] fait echouer
-/// l'enregistrement.
+/// Les notifications, en memoire, avec la lecture du centre partage : chaque
+/// lecture enregistree est notee dans [lues] et rend la notification lue a la
+/// relecture ; [echecLecture] fait echouer l'enregistrement.
 class FauxNotifications implements PortNotifications, PortLectureNotifications {
   /// Cree le faux.
   FauxNotifications({
@@ -183,7 +182,7 @@ class FauxConsentements implements PortConsentements {
   }
 }
 
-/// Le profil eleve du titulaire, en memoire (simulation de DB-FOY-01).
+/// Le profil eleve du titulaire, en memoire.
 class FauxProfilEleveTitulaire implements PortProfilEleveTitulaire {
   /// Vrai quand le profil existe.
   bool present = false;

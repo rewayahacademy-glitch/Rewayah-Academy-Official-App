@@ -84,8 +84,8 @@ class EmetteurQr extends StatelessWidget {
 
 /// Le code en clair, espace pour etre lu a voix haute sans se tromper.
 ///
-/// Chiffres tabulaires (`AppTypography.chiffre`, 0b section 5, lot D) : DM
-/// Sans n'en a pas, et un code dont les caracteres dansent se recopie mal.
+/// Chiffres tabulaires : DM Sans n'en a pas, et un code dont les caracteres
+/// dansent se recopie mal.
 class CodeEnClair extends StatelessWidget {
   /// Cree l'affichage d'un code.
   const CodeEnClair({required this.code, super.key});
@@ -104,7 +104,7 @@ class CodeEnClair extends StatelessWidget {
     return Semantics(
       label: t.appareils.emetteur.codeLu(code: lisible),
       excludeSemantics: true,
-      // Code d'appairage : hors de la selection (directeur, 07/11/2026).
+      // Code d'appairage : hors de la selection.
       child: TexteProtege(
         child: Text(
           lisible,

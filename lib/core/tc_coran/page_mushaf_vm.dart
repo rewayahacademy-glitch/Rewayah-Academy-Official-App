@@ -61,9 +61,8 @@ enum CoteDePage {
 abstract final class GeometrieMushaf {
   /// Quinze lignes par page.
   ///
-  /// Fixe par `docs/archive/2026-09-pre-remise-a-plat/architecture/etape-5-salle-coran-presence.md` section 3.1,
-  /// avec la riwaya et les 604 pages. Les pages 1 et 2 font exception sur
-  /// l'edition imprimee ; sans donnees de ligne, l'exception ne se rend pas.
+  /// Les pages 1 et 2 font exception sur l'edition imprimee ; sans donnees de
+  /// ligne, l'exception ne se rend pas.
   static const int lignesParPage = 15;
 
   /// La proportion du cadre de texte : largeur sur hauteur.
@@ -205,16 +204,14 @@ class PageMushafVM {
   /// Les quarts de hizb (1 a 240) qui commencent sur cette page.
   final List<int> quartsDebutes;
 
-  /// Le nom, tel que l'edition l'ecrit, de chaque sourate que la page montre
-  /// (LIVRES-2 : il vient du livre « madina15 » avec la page).
+  /// Le nom, tel que l'edition l'ecrit, de chaque sourate que la page montre.
   final Map<int, String> nomsSourates;
 
   /// La basmala imprimee de l'edition, quand la page vient d'elle.
   final String? basmala;
 
-  /// Vrai quand la source de mise en page promet les lignes de l'edition,
-  /// meme si cette page ne les a pas encore (LIVRES-2 : sa tranche est en
-  /// route, ou n'a pas pu arriver). La page attendue est alors celle de
+  /// Vrai quand la source de mise en page promet les lignes de l'edition, meme
+  /// si cette page ne les a pas encore. La page attendue est alors celle de
   /// l'edition, pas une composition approchee.
   final bool lignesPromises;
 
@@ -225,14 +222,13 @@ class PageMushafVM {
   /// L'etat du lecteur : chargement, lecture, corpus absent, indisponible.
   EtatLecteur get etat => lecteur.etat;
 
-  /// Pourquoi la page est indisponible (CHARGEMENT-CODE-1) ; `null` dans les
-  /// autres etats.
+  /// Pourquoi la page est indisponible ; `null` dans les autres etats.
   CauseEchecPage? get causeEchec => lecteur.causeEchec;
 
-  /// Pourquoi la composition de Medine manque alors que le texte est arrive
-  /// (revue du pilote du 04/12, point 5) : la cause de la lecture de la
-  /// disponibilite ou de la mise en page qui a echoue ; `null` quand rien
-  /// n'a echoue (la composition n'existe pas pour cette page).
+  /// Pourquoi la composition de Medine manque alors que le texte est arrive :
+  /// la cause de la lecture de la disponibilite ou de la mise en page qui a
+  /// echoue ; `null` quand rien n'a echoue (la composition n'existe pas pour
+  /// cette page).
   final CauseEchecPage? causeComposition;
 
   /// Le contenu de la page, decoupe par sourate.
@@ -260,9 +256,9 @@ class PageMushafVM {
   bool get compositionApprochee => fidelite != DisponibiliteLayout.fidele;
 
   /// Vrai quand la page est composee d'apres la mise en page du Mushaf de
-  /// Medine en 15 lignes (MUSHAF-15L) : la source a rendu des lignes reelles
-  /// **et** les reperes de la page (hizb). Une autre source de lignes reelles
-  /// (generique) garde son rendu par ligne composee.
+  /// Medine en 15 lignes : la source a rendu des lignes reelles **et** les
+  /// reperes de la page (hizb). Une autre source de lignes reelles (generique)
+  /// garde son rendu par ligne composee.
   bool get estMadina15 =>
       fidelite == DisponibiliteLayout.fidele &&
       lignes.isNotEmpty &&

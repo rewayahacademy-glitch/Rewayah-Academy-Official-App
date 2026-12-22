@@ -1,30 +1,19 @@
-// TB-4 (CMD-01, plan V2 §4.2, §6, §18.3, §20) : le declencheur « Commandes »
-// et le panneau pedagogique de l'enseignant.
+// Le declencheur « Commandes » et le panneau pedagogique de l'enseignant.
 //
-// Decision du directeur (TB-Q1, 05/10) : deux onglets, « Support » et
-// « Outils ». La Bibliotheque est en tete de « Support », suivie du support
-// montre, des trois affichages, de la page, de la Lecture et de l'Affichage
-// (Focus) ; le Pointeur est en tete de « Outils ». Sans outil possible, pas
-// d'onglet : un onglet qui ne mene a rien serait un bouton sans destination
-// (UX_REVIEW_TB §9).
+// La Bibliotheque est en tete de « Support », suivie du support montre, des
+// trois affichages, de la page, de la Lecture et de l'Affichage (Focus) ; le
+// Pointeur est en tete de « Outils ». Sans outil possible, pas d'onglet : un
+// onglet qui ne mene a rien serait un bouton sans destination.
 //
 // Le panneau est pose par la salle dans [PanneauSeance] : feuille du bas au
-// telephone (au-dessus de la barre de l'appel, UX-07), panneau a droite
-// ailleurs. Il est rendu pour l'enseignant ([VueSeance.voitCommandes]) et,
-// depuis TB-10, pour l'eleve et la guidee (contenu reduit, plus bas) ;
-// chaque entree n'existe que si son rappel existe (lib/CLAUDE.md).
+// telephone, panneau a droite ailleurs.
 //
-// TB-7b (CMD-02, CMD-03) : l'onglet « Outils » porte la ligne d'outils
-// primaires (Pointeur, Ecrire, puis Marquer et Masquer), la phrase qui
-// explique l'outil retenu, et sous « Ecrire » la barre d'ecriture et ses
-// options (ecriture_seance.dart). Le panneau s'ouvre sur « Outils » tant
-// qu'un outil est retenu.
+// Le panneau s'ouvre sur « Outils » tant qu'un outil est retenu.
 //
-// TB-10 (plan V2 §5, §19.3 point 4) : l'eleve et la guidee ont leurs
-// Commandes, sans onglets : « Ecrire » seulement si l'enseignant l'a
-// autorise (l'information courte, puis l'outil, choisi par l'eleve), la
-// Lecture (zoom local, « Ajuster a l'ecran ») et l'Affichage (Focus). Ni
-// Bibliotheque, ni affichages partages, ni page, ni rangement, ni
+// L'eleve et la guidee ont leurs Commandes, sans onglets : « Ecrire » seulement
+// si l'enseignant l'a autorise (l'information courte, puis l'outil, choisi par
+// l'eleve), la Lecture (zoom local, « Ajuster a l'ecran ») et l'Affichage
+// (Focus). Ni Bibliotheque, ni affichages partages, ni page, ni rangement, ni
 // effacement global.
 
 import 'dart:async';
@@ -83,16 +72,15 @@ class DeclencheurCommandes extends StatelessWidget {
     super.key = cle,
   });
 
-  /// La surface de la carte (la couche sombre du telephone, pilote C2) ;
-  /// `null` : celle du theme.
+  /// La surface de la carte ; `null` : celle du theme.
   final AppColorPair? surface;
 
   /// La cle du declencheur.
   static const Key cle = ValueKey<String>('declencheur-commandes');
 
-  /// TB-10 : l'icone seule, comme en Mode Accessibilite, a cote de
-  /// l'information courte de l'eleve quand le texte est agrandi (la page
-  /// garde sa hauteur) ; le nom lu et l'infobulle gardent le mot.
+  /// L'icone seule, comme en Mode Accessibilite, a cote de l'information courte
+  /// de l'eleve quand le texte est agrandi (la page garde sa hauteur) ; le nom
+  /// lu et l'infobulle gardent le mot.
   final bool iconeSeule;
 
   final VoidCallback onPress;
@@ -108,8 +96,8 @@ class DeclencheurCommandes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    // TB-10 (MA-CMD-1, directeur 02/10) : en Mode Accessibilite, l'icone
-    // seule, compacte ; le nom lu et l'infobulle gardent le mot.
+    // En Mode Accessibilite, l'icone seule, compacte ; le nom lu et l'infobulle
+    // gardent le mot.
     if (iconeSeule || AppMetriques.of(context).mode == InterfaceMode.enfant) {
       return BoutonIcone(
         icone: AppIcons.replier,
@@ -124,8 +112,8 @@ class DeclencheurCommandes extends StatelessWidget {
     // passe a la ligne a 200 % et a 320 au lieu de deborder ou d'etre coupe.
     return AppCard(
       onPress: onPress,
-      // Le nom lu contient le mot visible (W-253) : « Ouvrir les commandes
-      // du support et du tableau » (plan V2 §20).
+      // Le nom lu contient le mot visible (W-253) : « Ouvrir les commandes du
+      // support et du tableau ».
       libelleSemantique: t.salle.seance.commandes.declencheurSemantique,
       focusNode: focusNode,
       marge: AppSpacing.md,
@@ -190,14 +178,12 @@ class CommandesPedagogiques extends ConsumerStatefulWidget {
   /// « Focus » ou « Quitter le focus ».
   static const Key cleFocus = ValueKey<String>('commandes-focus');
 
-  /// TB-9 : le menu du titre du support (ou du tableau libre).
+  /// Le menu du titre du support (ou du tableau libre).
   static const Key cleMenu = ValueKey<String>('commandes-menu-support');
 
-  /// TB-9 : le retour discret « Support range ».
+  /// Le retour discret « Support range ».
   static const Key cleRange = ValueKey<String>('commandes-support-range');
 
-  /// TB-11b (tour 2) : « L'ecriture reprend des le retour du tableau. », a
-  /// la place de la tuile « Ecrire » pendant la suspension.
   static const Key cleEcritureSuspendue = ValueKey<String>(
     'commandes-ecriture-suspendue',
   );
@@ -207,7 +193,7 @@ class CommandesPedagogiques extends ConsumerStatefulWidget {
     'commandes-conservation-notes',
   );
 
-  /// TB-10 : la section « Ecrire » de l'eleve autorise.
+  /// La section « Ecrire » de l'eleve autorise.
   static const Key cleEcritureEleve = ValueKey<String>(
     'commandes-ecriture-eleve',
   );
@@ -236,8 +222,8 @@ class CommandesPedagogiques extends ConsumerStatefulWidget {
   /// La Bibliotheque de la salle : le panneau des supports, sinon le
   /// selecteur de ressources ; `null` : pas d'entree.
   static VoidCallback? bibliotheque(ActionsSeance actions) =>
-      // TB-8 : avec « Presenter », la Bibliotheque unique (apercu
-      // personnel) ; sinon le panneau Supports d'avant.
+      // Avec « Presenter », la Bibliotheque unique (apercu personnel) ; sinon
+      // le panneau Supports d'avant.
       actions.onPresenter != null
       ? actions.onBibliotheque ?? actions.onSupports
       : actions.onSupports ?? actions.onBibliotheque;
@@ -246,13 +232,13 @@ class CommandesPedagogiques extends ConsumerStatefulWidget {
   static bool voitOutils(VueSeance vue, ActionsSeance actions) =>
       vue.voitOutils && actions.onOutil != null;
 
-  /// TB-10 : la section « Ecrire » de l'eleve (autorisation accordee, la
-  /// salle sait ecrire).
+  /// La section « Ecrire » de l'eleve (autorisation accordee, la salle sait
+  /// ecrire).
   static bool voitEcritureEleve(VueSeance vue, ActionsSeance actions) =>
       !vue.commandesCompletes && vue.voitEcriture && actions.onOutil != null;
 
-  /// Le declencheur n'est rendu que si une entree du panneau a un rappel
-  /// (UX_REVIEW_TB §3 bis) : jamais un panneau vide.
+  /// Le declencheur n'est rendu que si une entree du panneau a un rappel :
+  /// jamais un panneau vide.
   static bool aDesEntrees(VueSeance vue, ActionsSeance actions) {
     if (!vue.voitCommandes || actions.onCommandes == null) return false;
     final bool lecture =
@@ -278,8 +264,6 @@ class CommandesPedagogiques extends ConsumerStatefulWidget {
 }
 
 class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
-  /// TB-7b : un outil retenu (Pointeur, Ecrire) rouvre le panneau sur
-  /// « Outils », la ou il se change (palette courte, plan V2 §4.2).
   late OngletCommandes _onglet = ref.read(etatOutilsProvider).outilActif == null
       ? OngletCommandes.support
       : OngletCommandes.outils;
@@ -334,10 +318,9 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
     if (widget.vue.supportPresente != null) _range = false;
   }
 
-  /// TB-9 (plan V2 §3 « Ranger reellement », §19.2 point 4) : la copie part
-  /// de la feuille vers la Bibliotheque (rien sous mouvement reduit), puis
-  /// l'etat change aussitot, sans attendre la copie ni demander de
-  /// confirmation (action reversible).
+  /// La copie part de la feuille vers la Bibliotheque (rien sous mouvement
+  /// reduit), puis l'etat change aussitot, sans attendre la copie ni demander
+  /// de confirmation (action reversible).
   void _ranger() {
     final VoidCallback? ranger = widget.actions.onRanger;
     if (ranger == null) return;
@@ -353,8 +336,8 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
     });
   }
 
-  /// TB-9 (plan V2 §12) : effacer les notes de la page, ou du tableau libre,
-  /// apres `ConfirmDestructive` (l'irreversible se dit avant le choix).
+  /// Effacer les notes de la page, ou du tableau libre, apres
+  /// `ConfirmDestructive` (l'irreversible se dit avant le choix).
   Future<void> _effacer() async {
     final VoidCallback? rappel = widget.actions.onEffacerNotes;
     if (rappel == null) return;
@@ -447,8 +430,6 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
           AideOutil(
             ecritureSuspendue: widget.vue.texteEcritureSuspendue != null,
           ),
-          // TB-11b (tour 2) : « Ecrire » n'est pas rendu pendant la reprise
-          // du tableau ; la phrase dit pourquoi et quand il revient.
           if (widget.vue.texteEcritureSuspendue case final String suspendue)
             _EcritureSuspendue(texte: suspendue),
           if (ecritSurLaSurface(ref, widget.vue))
@@ -460,16 +441,11 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
   }
 
   /// Une seule colonne qui defile : a 200 % et a 320, rien n'est coupe
-  /// (UX_REVIEW_TB n. 27 a). Le contenu est court : tout est construit
-  /// (lecteur d'ecran, ordre du focus), et la colonne defile si la place
-  /// manque.
+  /// (UX_REVIEW_TB n. 27 a). Le contenu est court : tout est construit (lecteur
+  /// d'ecran, ordre du focus), et la colonne defile si la place manque.
   ///
-  /// Verification TB-10 et TB-11b : a 320 x2, la colonne ne montre qu'une
-  /// ou deux lignes ; ce qui reste dessous (Stylo, Gomme, Terminer, la
-  /// phrase de conservation) ne s'atteignait qu'en defilant, sans signe, et
-  /// une ligne restait coupee a mi-hauteur au bord. L'indice maison, comme
-  /// `TeteSalleBornee` : un fondu au bord bas tant qu'il reste a lire, au
-  /// bord haut des que la colonne a defile.
+  /// L'indice maison, comme `TeteSalleBornee` : un fondu au bord bas tant qu'il
+  /// reste a lire, au bord haut des que la colonne a defile.
   Widget _colonne(List<Widget> lignes) {
     return DefilementAFondu(
       cleDefilement: CommandesPedagogiques.cleDefilement,
@@ -498,9 +474,8 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
     final ValueChanged<AffichagePartage>? affichage = actions.onAffichage;
     final ({int page, int total})? page = vue.pageCommandes;
     return <Widget>[
-      // Plan V2 §4.2 : la Bibliotheque est la premiere action du panneau.
       if (bibliotheque != null)
-        // TB-9 : l'arrivee de la copie du rangement.
+        // L'arrivee de la copie du rangement.
         KeyedSubtree(
           key: PorteeRangement.maybeOf(context)?.bibliotheque,
           child: BoutonPanneau(
@@ -521,7 +496,7 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
           menu: _entreesMenu(),
           semantiqueMenu: t.salle.seance.rangement.menuSupport,
         )
-      // TB-9 : sans support, le tableau libre et son menu, s'il a des notes.
+      // Sans support, le tableau libre et son menu, s'il a des notes.
       else if (vue.voitEffacerNotes && actions.onEffacerNotes != null)
         _SupportMontre(
           titre: t.salle.seance.rangement.tableauLibre,
@@ -588,8 +563,8 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
             ),
           ],
         ),
-      // « Page {numero} sur {total} » entre ses fleches (plan V2 §20) ; sans
-      // rappel, le texte seul, en lecture.
+      // « Page {numero} sur {total} » entre ses fleches ; sans rappel, le texte
+      // seul, en lecture.
       if (vue.voitPaginationCommandes && page != null)
         PaginationSupport(
           page: page.page,
@@ -602,9 +577,8 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
     ];
   }
 
-  /// TB-10 (plan V2 §19.3 point 4) : les Commandes de l'eleve. « Ecrire »
-  /// d'abord quand l'enseignant l'a autorise (c'est la raison d'ouvrir le
-  /// panneau), puis la Lecture et l'Affichage.
+  /// « Ecrire » d'abord quand l'enseignant l'a autorise (c'est la raison
+  /// d'ouvrir le panneau), puis la Lecture et l'Affichage.
   List<Widget> _eleve(BuildContext context) {
     final VueSeance vue = widget.vue;
     final ActionsSeance actions = widget.actions;
@@ -629,13 +603,11 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
               ),
               Ecart.vSm,
             ],
-            // TB-11b (tour 2) : le tableau suspend l'ecriture ; ni tuile, ni
-            // aide qui dit d'ecrire, ni barre : la phrase de la suspension.
             if (vue.texteEcritureSuspendue case final String suspendue)
               _EcritureSuspendue(texte: suspendue)
             else ...<Widget>[
               // La tuile « Ecrire » des outils de la salle, seule : l'eleve
-              // entre dans Ecrire volontairement (§19.3 point 5).
+              // entre dans Ecrire volontairement.
               OutilsEnseignement(
                 onOutil: (OutilEnseignement outil) {
                   garderOutilPropose(ref, vue);
@@ -699,8 +671,8 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
                   ),
                 if (ajuster != null)
                   if (guidee)
-                    // Revue TB-R m2 (plan V2 §5) : en Interface guidee,
-                    // « Voir toute la page », pictogramme et mot.
+                    // Revue TB-R m2 : en Interface guidee, « Voir toute la page
+                    // », pictogramme et mot.
                     BoutonOutil(
                       key: CommandesPedagogiques.cleAjuster,
                       icone: AppIcons.ajusterEcran,
@@ -754,9 +726,9 @@ class _CommandesPedagogiquesState extends ConsumerState<CommandesPedagogiques> {
   }
 }
 
-/// Le support montre : un repere (miniature et titre court), pas un bouton
-/// (plan V2 §3). TB-9 : le menu du titre porte « Ranger dans la
-/// bibliotheque » et « Effacer les notes » ; sans entree, pas de menu.
+/// Le support montre : un repere (miniature et titre court), pas un bouton. Le
+/// menu du titre porte « Ranger dans la bibliotheque » et « Effacer les notes »
+/// ; sans entree, pas de menu.
 class _SupportMontre extends StatelessWidget {
   const _SupportMontre({
     required this.titre,
@@ -818,8 +790,8 @@ class _SupportMontre extends StatelessWidget {
   }
 }
 
-/// TB-9 : « Support range », retour discret de l'enseignant (plan V2 §3,
-/// §20), et ce qui suit (K-58) ; annonce une fois au lecteur d'ecran.
+/// « Support range », retour discret de l'enseignant, et ce qui suit (K-58) ;
+/// annonce une fois au lecteur d'ecran.
 class _RetourRange extends StatelessWidget {
   const _RetourRange();
 
@@ -869,8 +841,6 @@ class _TitreSection extends StatelessWidget {
   );
 }
 
-/// TB-11b (tour 2) : la phrase qui remplace « Ecrire » pendant la reprise
-/// du tableau (K-58 : la limite et sa suite).
 class _EcritureSuspendue extends StatelessWidget {
   const _EcritureSuspendue({required this.texte});
 

@@ -1,5 +1,4 @@
-// Lot RESEAU-ELEVES (directeur, 11/11/2026 ; cahier de la salle §5 et §6) :
-// l'enseignant voit le reseau de chaque eleve dans sa carte ; celui qu'on
+// L'enseignant voit le reseau de chaque eleve dans sa carte ; celui qu'on
 // entend peut-etre mal le lit dans l'ile ; une situation de reseau n'est dite
 // qu'une fois (defaut C6-4 : l'ile ET le bandeau la disaient).
 
@@ -127,9 +126,8 @@ Future<void> _ile(
             home: Material(
               child: Align(
                 alignment: Alignment.topLeft,
-                // DYNAMIQUE-CHRONO-1 : la phrase de reseau est dite par la
-                // ligne d'etat de la zone de la Dynamique chrono, qui ne se
-                // replie jamais.
+                // La phrase de reseau est dite par la ligne d'etat de la zone
+                // de la Dynamique chrono, qui ne se replie jamais.
                 child: ZoneChrono(vue: vue, largeur: taille.width - 32),
               ),
             ),
@@ -286,10 +284,9 @@ void main() {
   });
 
   group('celui qu on entend mal le sait, dans l ile', () {
-    // DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026) : la phrase ne se replie
-    // plus sur un signe court ; elle reste ecrite dans la ligne d'etat, a sa
-    // place reservee, tant que ca dure (avant ce lot : l'ile la depliait 6 s,
-    // puis gardait l'onde du reseau).
+    // La phrase ne se replie plus sur un signe court ; elle reste ecrite dans
+    // la ligne d'etat, a sa place reservee, tant que ca dure (avant ce lot :
+    // l'ile la depliait 6 s, puis gardait l'onde du reseau).
     testWidgets('la phrase reste dite tant que ca dure, une seule', (
       WidgetTester tester,
     ) async {

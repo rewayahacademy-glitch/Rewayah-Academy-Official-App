@@ -1,6 +1,6 @@
-// HORLOGE-ET-LIEU, partie B (H5 et H6) : la direction voit la ville de chaque
-// enseignant dans les Comptes, la verifie d'un geste du menu de ligne, et lit
-// ce qui ne concorde pas. Rien n'est corrige seul.
+// Partie B (H5 et H6) : la direction voit la ville de chaque enseignant dans
+// les Comptes, la verifie d'un geste du menu de ligne, et lit ce qui ne
+// concorde pas. Rien n'est corrige seul.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

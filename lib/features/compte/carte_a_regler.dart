@@ -1,8 +1,6 @@
 import 'dart:async';
 
-// « À régler » en tête du Compte du tuteur (L8, 11/12/2026, maquette
-// `famille/compte.html` : « ce qu'il faut régler en tête, le reste en
-// lignes »).
+// « À régler » en tête du Compte du tuteur.
 //
 // **Aucun calcul dans Flutter** (FI6) : l'etat de chaque profil, le manque et
 // la dette viennent du serveur, par les lectures du Foyer
@@ -10,10 +8,10 @@ import 'dart:async';
 // elle reprend ce que le Foyer sait deja et mene a la recharge, qui est la
 // seule page de paiement (aucun second circuit).
 //
-// Etats : chargement (une ligne en squelette), contenu (la dette, les profils
-// a regulariser et « Recharger »), vide (« Aucun paiement a regler », les
-// finances sont lues et rien n'est du), erreur et hors ligne (une phrase et
-// « Reessayer »). Sans source (`CapaciteIndisponible`, production tant que les
+// Etats : chargement (une ligne en squelette), contenu (la dette, les profils a
+// regulariser et « Recharger »), vide (« Aucun paiement a regler », les
+// finances sont lues et rien n'est du), erreur et hors ligne (une phrase et «
+// Reessayer »). Sans source (`CapaciteIndisponible`, production tant que les
 // finances ne sont pas branchees) ou pour un compte qui n'a pas ce droit
 // (`PermissionInsuffisante`, le second adulte), la carte n'existe pas : ce
 // n'est ni une dette ni un echec.

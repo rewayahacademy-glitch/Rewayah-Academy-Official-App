@@ -1,7 +1,7 @@
-// LIVRES-2 : la mise en page de Medine arrive par le moteur des livres (une
-// tranche de vingt pages), plus du code compile. Pendant l'attente, le
-// squelette, jamais le texte continu qui sauterait ensuite en page de Medine ;
-// en echec, la phrase et « Reessayer », qui relit la mise en page.
+// La mise en page de Medine arrive par le moteur des livres (une tranche de
+// vingt pages), plus du code compile. Pendant l'attente, le squelette, jamais
+// le texte continu qui sauterait ensuite en page de Medine ; en echec, la
+// phrase et « Reessayer », qui relit la mise en page.
 
 import 'dart:async';
 

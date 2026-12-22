@@ -13,8 +13,6 @@ import 'package:rewayah_academy/core/video/video_session_provider.dart'
 import '../../support/transport_memoire.dart';
 import 'support/fabriques.dart';
 
-/// La separation des canaux : le coeur du lot F.
-///
 /// Les deux canaux ne se melangent jamais. Un pointeur ne passe pas par le
 /// canal fiable, une revision d'etat ne passe pas par l'ephemere, et perdre
 /// tout l'ephemere ne coute rien au fiable.
@@ -82,8 +80,6 @@ void main() {
       );
 
       await protocolePrpf.emettre(
-        // Le type appartient a Agent D : le lot F le transporte sans le
-        // connaitre, et c'est exactement ce qu'on veut prouver.
         message(type: 'tc.outils.pointeur'),
         canal: CanalFiabilite.ephemere,
       );

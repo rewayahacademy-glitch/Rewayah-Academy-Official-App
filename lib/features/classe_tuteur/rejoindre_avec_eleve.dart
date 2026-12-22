@@ -1,7 +1,7 @@
-// D6 et R8 (24/10/2026, decisions du pilote) : l'enfant rejoint la salle depuis
-// l'appareil de son tuteur, depuis la carte de la Classe et depuis l'Accueil,
-// avec la meme condition et le meme billet. La porte est celle du serveur
-// (`join_opens_at`), jamais une constante plus courte.
+// D6 et R8 : l'enfant rejoint la salle depuis l'appareil de son tuteur, depuis
+// la carte de la Classe et depuis l'Accueil, avec la meme condition et le meme
+// billet. La porte est celle du serveur (`join_opens_at`), jamais une constante
+// plus courte.
 
 import 'dart:async';
 
@@ -54,9 +54,9 @@ DateTime ouvertureSalle(SeanceFamille seance) => seance.debutUtc.subtract(
 String? heureOuvertureSalle(SeanceFamille seance) =>
     _heureAvantDebut(seance, ouvertureSalle(seance));
 
-/// C1-FENETRE (directeur, 03/12/2026) : l'heure ou la classe elle-meme ouvre
-/// (le debut moins [seuilEntreeSalle]), dans le meme fuseau que
-/// [heureOuvertureSalle], qui dit desormais l'ouverture de l'avant-salle.
+/// L'heure ou la classe elle-meme ouvre (le debut moins [seuilEntreeSalle]),
+/// dans le meme fuseau que [heureOuvertureSalle], qui dit desormais l'ouverture
+/// de l'avant-salle.
 String? heureOuvertureClasse(SeanceFamille seance) =>
     _heureAvantDebut(seance, seance.debutUtc.subtract(seuilEntreeSalle));
 
@@ -92,8 +92,8 @@ class BoutonRejoindreAvecEleve extends StatelessWidget {
   /// L'eleve qui la rejoint.
   final ProfilEleveFoyer eleve;
 
-  /// C1-FENETRE : vrai de T-20 a T-5 (avant-salle seule) ; le bouton dit
-  /// alors « Essayer la camera et le micro avec {prenom} ».
+  /// Vrai de T-20 a T-5 (avant-salle seule) ; le bouton dit alors « Essayer la
+  /// camera et le micro avec {prenom} ».
   final bool essai;
 
   /// La cle du bouton (tests).
@@ -108,9 +108,9 @@ class BoutonRejoindreAvecEleve extends StatelessWidget {
   );
 }
 
-/// Le geste de « Rejoindre la salle avec {prenom} » par la seance [seance] :
-/// le meme pour le bouton de l'Accueil et la feuille « En ce moment » du halo
-/// vert (NAV-REFONTE 2b).
+/// Le geste de « Rejoindre la salle avec {prenom} » par la seance [seance] : le
+/// meme pour le bouton de l'Accueil et la feuille « En ce moment » du halo
+/// vert.
 void entrerAvecEleve(
   BuildContext context,
   SeanceFamille seance,
@@ -132,10 +132,9 @@ Future<void> rejoindreClasseAvecEleve(
   entrer: (String id) => _entrer(context, id, groupeId, eleve),
 );
 
-/// Le seul bouton « Rejoindre la salle avec {prenom} » (un bouton plein).
-/// C1-FENETRE (arbitrage du pilote, 03/12/2026, consigne 34) : de T-20 a T-5
-/// ([essai]), il dit ce qu'il fait, « Essayer la camera et le micro avec
-/// {prenom} » ; a T-5, il redevient « Rejoindre la salle avec {prenom} ».
+/// Le seul bouton « Rejoindre la salle avec {prenom} » (un bouton plein). De
+/// T-20 a T-5 ([essai]), il dit ce qu'il fait, « Essayer la camera et le micro
+/// avec {prenom} » ; a T-5, il redevient « Rejoindre la salle avec {prenom} ».
 Widget _boutonRejoindre({
   required Key cle,
   required ProfilEleveFoyer eleve,
@@ -149,8 +148,8 @@ Widget _boutonRejoindre({
   onPress: onPress,
 );
 
-/// C1-FENETRE : vrai quand l'horloge de la Classe dit l'avant-salle seule
-/// (salle ouverte cote serveur, plus de 5 minutes avant le debut).
+/// Vrai quand l'horloge de la Classe dit l'avant-salle seule (salle ouverte
+/// cote serveur, plus de 5 minutes avant le debut).
 bool essaiSeulementSelonHorloge(SessionClockVM? horloge) =>
     horloge != null &&
     horloge.phase == PhaseSeance.salleOuverte &&
@@ -177,9 +176,9 @@ void _entrer(
   ),
 );
 
-/// Concierge (a), tuteur (decision du pilote, 24/10/2026) : la Classe est
-/// ouverte par son horloge (`horloge_classe`, tiree des creneaux meme sans
-/// seance) alors qu'aucune seance rejoignable n'est connue de la famille.
+/// Concierge (a), tuteur : la Classe est ouverte par son horloge
+/// (`horloge_classe`, tiree des creneaux meme sans seance) alors qu'aucune
+/// seance rejoignable n'est connue de la famille.
 bool classeRejoignableSansSeance(SessionClockVM? horloge) =>
     horloge?.rejoindreOuvert ?? false;
 
@@ -197,7 +196,7 @@ class BoutonRejoindreClasseAvecEleve extends ConsumerWidget {
     super.key,
   });
 
-  /// C1-FENETRE : vrai de T-20 a T-5 (avant-salle seule).
+  /// Vrai de T-20 a T-5 (avant-salle seule).
   final bool essai;
 
   /// La Classe a rejoindre.

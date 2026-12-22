@@ -1,7 +1,5 @@
-// COM-MSG-1 : les Messages metier, rendus par la vraie `MessagesPage`
-// (COM-M01, COM-W01 ; spec sections 3, 16, 17, 23, 25 ; R-COM-01, R-COM-02,
-// R-COM-13, R-COM-15). Mesures a 390, 768 et 1440, en francais et en arabe
-// (RTL), clair et sombre, texte x2.
+// Les Messages metier, rendus par la vraie `MessagesPage`. Mesures a 390, 768
+// et 1440, en francais et en arabe (RTL), clair et sombre, texte x2.
 
 import 'dart:async';
 
@@ -54,8 +52,7 @@ Finder _dansPrincipal(Finder cible) => find.descendant(
   matching: cible,
 );
 
-/// Un etat d'envoi ecrit dans une bulle, hors des cartes de pieces jointes
-/// (COM-RC, R-11 : la carte d'une piece envoyee dit aussi « Envoye »).
+/// Un etat d'envoi ecrit dans une bulle, hors des cartes de pieces jointes.
 Finder _etatDeBulle(String texte) => find.byElementPredicate(
   (Element e) =>
       _dansFil(find.text(texte)).evaluate().contains(e) &&
@@ -83,8 +80,8 @@ void main() {
         port: portDemo(RoleDemoCommunications.enseignant),
         depart: cheminFilTest('fil-adam'),
       );
-      // BULLES-MESSAGERIE : sous 1 600 points, le panneau « Contexte » est
-      // ferme ; l'icone « info » de la barre de la conversation l'ouvre.
+      // Sous 1 600 points, le panneau « Contexte » est ferme ; l'icone « info »
+      // de la barre de la conversation l'ouvre.
       expect(_panneaux(), 2);
       expect(find.byKey(EspaceTravailAdaptatif.cleContexte), findsNothing);
       expect(
@@ -274,13 +271,12 @@ void main() {
           port: portDemo(RoleDemoCommunications.tuteur),
           depart: cheminFilTest('fil-adam'),
         );
-        // COM-FUS : le lecteur de COM-VOC remplace la ligne « Message vocal ».
         expect(_dansPrincipal(find.byType(LecteurVocalRecu)), findsOneWidget);
         expect(
           _dansPrincipal(find.textContaining('Message vocal de 0:28')),
           findsNothing,
         );
-        // COM-RC (R-11) : la piece se montre dans la bulle par sa carte.
+        // La piece se montre dans la bulle par sa carte.
         expect(
           _dansPrincipal(
             find.textContaining('Pièce jointe : Devoir_semaine_3.pdf'),
@@ -319,8 +315,8 @@ void main() {
         tester,
         port: portDemo(RoleDemoCommunications.tuteur),
       );
-      // BULLES-MESSAGERIE : une conversation qui attend porte la pastille de
-      // son nombre de non lus (ou le badge d'une attention sans nombre).
+      // Une conversation qui attend porte la pastille de son nombre de non lus
+      // (ou le badge d'une attention sans nombre).
       bool estMarque(Widget w) =>
           w is BadgeNonLu || w.key == LigneConversation.cleNonLus;
       Finder badgeDe(String id) => find.descendant(

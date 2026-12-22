@@ -1,6 +1,6 @@
-// CHANGER-CAMERA : l'avant-salle sur mobile, une seule camera enumeree, avec
-// « Changer de camera » et ses deux cotes. Saute sans CAPTURE_DIR.
-// Le menu « Plus » de la salle n'est pas fait (partie 2) : aucune capture.
+// L'avant-salle sur mobile, une seule camera enumeree, avec « Changer de camera
+// » et ses deux cotes. Saute sans CAPTURE_DIR. Le menu « Plus » de la salle
+// n'est pas fait (partie 2) : aucune capture.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

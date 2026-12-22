@@ -1,5 +1,5 @@
-// ETATS-BTN-1 : l'outil du Teaching Dock se lit par un plein contraste quand il
-// est arme, contre un contour seul (fond transparent) quand il ne l'est pas.
+// L'outil du Teaching Dock se lit par un plein contraste quand il est arme,
+// contre un contour seul (fond transparent) quand il ne l'est pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

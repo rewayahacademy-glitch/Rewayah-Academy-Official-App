@@ -1,5 +1,3 @@
-// EN-1b : /demo/enseignant n'existe pas en production, et monte la VRAIE
-// coquille enseignant sur les donnees de demonstration.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -46,7 +44,7 @@ void main() {
       for (final ClasseEnseignantDemo c in DonneesEnseignantDemo.classes) c.nom,
     ];
     expect(noms, <String>['An-Nour', 'Al-Fatiha', 'Al-Badr', 'Al-Ikhlas']);
-    // An-Nour : les eleves de la demonstration de Classe (CL-4), partout.
+    // An-Nour : les eleves de la demonstration de Classe, partout.
     expect(DonneesEnseignantDemo.classes.first.eleves, hasLength(3));
     // Al-Fatiha n'est qu'une offre de remplacement : hors de Mes classes.
     expect(

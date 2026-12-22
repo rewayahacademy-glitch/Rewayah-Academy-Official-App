@@ -1,11 +1,9 @@
-// Regroupements de demandes du mode demonstration admin (OFFRES-ADM-1).
+// Regroupements de demandes du mode demonstration admin.
 //
 // Donnees fictives, jamais envoyees au serveur (`surchargesDemoAdmin`, garde
-// compilee `environnementAutoriseDemo`). Le regroupement, le quota (5 enfants,
-// 6 adultes, les valeurs d'`app_config` au 09/10), les heures dans les autres
-// fuseaux et l'atomicite de la creation sont SIMULES ici ; le serveur les
-// portera (lignes Backend d'OFFRES-ADM-1). Aucun nom d'eleve : le port n'en
-// rend pas.
+// compilee `environnementAutoriseDemo`). Le regroupement, le quota, les heures
+// dans les autres fuseaux et l'atomicite de la creation sont SIMULES ici ; le
+// serveur les portera. Aucun nom d'eleve : le port n'en rend pas.
 
 import 'dart:async';
 
@@ -16,7 +14,7 @@ import 'package:rewayah_academy/core/offres/offre_horaire.dart'
 import 'package:rewayah_academy/core/offres/page_regroupements.dart';
 import 'package:rewayah_academy/core/offres/port_regroupements_admin.dart';
 
-/// Le quota de demonstration d'un public (valeurs d'`app_config` au 09/10).
+/// Le quota de demonstration d'un public.
 int quotaDemo(PublicOffre public) => switch (public) {
   PublicOffre.enfants => 5,
   PublicOffre.adultes => 6,
@@ -105,7 +103,7 @@ List<RegroupementDemandes> regroupementsDemo() => <RegroupementDemandes>[
     nombreEleves: 5,
     quota: quotaDemo(PublicOffre.enfants),
     peutCreerClasse: true,
-    // R16 : trois classes paralleles existent deja sur cette cle.
+    // Trois classes paralleles existent deja sur cette cle.
     numeroProchaineClasse: 4,
     classesExistantes: 3,
     minimum: minimumDemo(PublicOffre.enfants),
@@ -309,8 +307,8 @@ class RegroupementsDemo
         : _creer(
             regroupementId,
             genre,
-            // NOMS-CLASSES (08/11/2026) : un nom vide est choisi par le
-            // serveur dans la banque des noms ; la doublure en prend un.
+            // Un nom vide est choisi par le serveur dans la banque des noms ;
+            // la doublure en prend un.
             libelle.trim().isEmpty ? nomDemoBanque(genre) : libelle,
           );
     _parCle[cleEnvoi] = resultat;
@@ -339,8 +337,8 @@ class RegroupementsDemo
   }
 }
 
-/// NOMS-CLASSES : le premier nom de la banque pour [genre], comme le serveur
-/// le choisirait sur une base vide (supabase/donnees/noms_classes.json).
+/// Le premier nom de la banque pour [genre], comme le serveur le choisirait sur
+/// une base vide (supabase/donnees/noms_classes.json).
 String nomDemoBanque(GenreClasse genre) => switch (genre) {
   GenreClasse.hommes => 'Ibrahim',
   _ => 'Khadija',

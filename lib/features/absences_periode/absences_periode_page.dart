@@ -1,21 +1,19 @@
-/// ABSENCE-PERIODE (11/12/2026) : « Mes absences », l'enseignant annonce une
-/// absence avec une date de depart et une date de retour (guide de
-/// l'enseignant, partie 6, ligne A3 ; le guide prime, directeur, 11/12/2026).
+/// « Mes absences », l'enseignant annonce une absence avec une date de depart
+/// et une date de retour.
 ///
-/// Ouverte depuis le Compte (une ligne de « Mon espace »). La page dit la
-/// regle du guide, puis le formulaire (deux dates choisies dans le calendrier,
-/// jamais tapees), puis les absences en cours et a venir. Toucher une absence
-/// ouvre « Avancer mon retour » et, avant le depart, « Annuler cette
-/// absence ».
+/// Ouverte depuis le Compte (une ligne de « Mon espace »). La page dit la regle
+/// du guide, puis le formulaire (deux dates choisies dans le calendrier, jamais
+/// tapees), puis les absences en cours et a venir. Toucher une absence ouvre «
+/// Avancer mon retour » et, avant le depart, « Annuler cette absence ».
 ///
 /// **Rien n'est calcule ici** : le jour d'aujourd'hui, le preavis, la duree et
 /// l'anticipation permises viennent du serveur (`mes_absences_periode`) ; les
 /// calendriers ne font que les montrer, le serveur refuse le reste et la page
 /// le dit en mots simples.
 ///
-/// Cinq etats : chargement (squelette), contenu, vide (aucune absence
-/// annoncee : le formulaire reste), erreur (`EtatSysteme`, « Reessayer »),
-/// hors ligne (le bandeau de `PageShell`).
+/// Cinq etats : chargement (squelette), contenu, vide (aucune absence annoncee
+/// : le formulaire reste), erreur (`EtatSysteme`, « Reessayer »), hors ligne
+/// (le bandeau de `PageShell`).
 library;
 
 import 'package:flutter/material.dart';

@@ -1,7 +1,7 @@
-// TRANSPARENCE (30/10/2026) : « Nos prix, en toute transparence ».
-// La repartition vient du port (jamais ecrite dans l'ecran), en
-// pourcentages seulement ; les cinq etats ; le lien depuis le Foyer ; deux
-// captures (390 et 1366) quand CAPTURE_DIR est donne.
+// TRANSPARENCE : « Nos prix, en toute transparence ». La repartition vient du
+// port (jamais ecrite dans l'ecran), en pourcentages seulement ; les cinq etats
+// ; le lien depuis le Foyer ; deux captures (390 et 1366) quand CAPTURE_DIR est
+// donne.
 
 import 'dart:async';
 

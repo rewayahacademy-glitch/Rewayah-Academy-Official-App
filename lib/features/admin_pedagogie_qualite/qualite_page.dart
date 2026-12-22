@@ -201,7 +201,7 @@ class _GroupeAnomalies extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DataCollection<AnomalieQualite>(
-      // Une section de la liste de la page, qui defile deja (FILTRES-1b).
+      // Une section de la liste de la page, qui defile deja.
       defileSeule: false,
       lignes: anomalies,
       cle: (AnomalieQualite a) =>

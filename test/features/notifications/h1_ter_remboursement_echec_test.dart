@@ -1,11 +1,10 @@
-// H1-TER (18/12/2026) : un remboursement refuse par Stripe apres son envoi
-// (migration 20261218720000_h1ter_remboursement_echoue.sql). La direction lit,
-// dans sa notification « A faire », la cause donnee par Stripe ; sans cause, la
-// phrase generale. Captures : la cloche du harnais (comme GUIDE-PRIME), 390 x
-// 844 clair et 1440 x 900 sombre, francais et arabe, vraies polices.
+// Un remboursement refuse par Stripe apres son envoi (migration
+// 20261218720000_h1ter_remboursement_echoue.sql). La direction lit, dans sa
+// notification « A faire », la cause donnee par Stripe ; sans cause, la phrase
+// generale. Captures : la cloche du harnais, 390 x 844 clair et 1440 x 900
+// sombre, francais et arabe, vraies polices.
 //
-// Captures sautees sans CAPTURE_DIR. Usage : CAPTURE_DIR=docs/current/captures/E2E/h1-ter \
-//   flutter test --no-pub test/features/notifications/h1_ter_remboursement_echec_test.dart
+// Captures sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

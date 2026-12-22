@@ -69,7 +69,7 @@ const Key _ligneTitre = ValueKey<String>('presentation-lue-titre');
 /// Le defilement de la colonne laterale de presence (`_FondPresence`).
 const Key _defilePresence = ValueKey<String>('presence-defile');
 
-/// CT-3 : tablette en portrait, en paysage, et l'iPad en paysage.
+/// Tablette en portrait, en paysage, et l'iPad en paysage.
 const List<Size> _tablettes = <Size>[
   Size(900, 1200),
   Size(1100, 700),
@@ -183,7 +183,7 @@ void main() {
             findsOneWidget,
           );
           // La presentation lue n'existe que s'il y a quelque chose de
-          // presente (SAL-00 : la scene, comme avant).
+          // presente.
           expect(
             find.byKey(_presentation),
             s == SituationTb.sal00 ? findsNothing : findsOneWidget,
@@ -418,12 +418,12 @@ void main() {
             expect(rt.left, greaterThanOrEqualTo(-0.5));
             expect(rt.right, lessThanOrEqualTo(largeur + 0.5));
             verifierAucunMotCoupe(tester, titre);
-            // SUPERPOS-1 : a texte x1, la scene tient sous la presentation,
-            // aucune tuile ne passe sous le rappel du role (le bandeau). A
-            // texte x2, la colonne (presentation puis scene) finit au-dessus
-            // du bandeau ; quand elle defile (TB-RC : jamais au milieu d'une
-            // tuile, rc_observateurs_test), la tuile se lit entiere une fois
-            // la colonne defilee jusqu'au bout.
+            // A texte x1, la scene tient sous la presentation, aucune tuile ne
+            // passe sous le rappel du role (le bandeau). A texte x2, la colonne
+            // (presentation puis scene) finit au-dessus du bandeau ; quand elle
+            // defile (TB-RC : jamais au milieu d'une tuile,
+            // rc_observateurs_test), la tuile se lit entiere une fois la
+            // colonne defilee jusqu'au bout.
             if (texte == 2) {
               final Finder colonne = find
                   .ancestor(

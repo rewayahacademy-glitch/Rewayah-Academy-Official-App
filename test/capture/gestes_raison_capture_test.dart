@@ -1,7 +1,7 @@
-// GESTES-RAISON (directeur, 16/11/2026) : la rangee des gestes du dossier dit
-// toujours son etat, au meme endroit, et les fleches precedent / suivant sont
-// chacune sur son bord de la carte de profil. 360, francais et arabe, quatre
-// etats. Donnees fictives. Saute sans CAPTURE_DIR.
+// La rangee des gestes du dossier dit toujours son etat, au meme endroit, et
+// les fleches precedent / suivant sont chacune sur son bord de la carte de
+// profil. 360, francais et arabe, quatre etats. Donnees fictives. Saute sans
+// CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

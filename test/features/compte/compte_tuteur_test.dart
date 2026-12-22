@@ -1,6 +1,6 @@
-// Compte du tuteur (lot E, sous-paquet 1) : chaque rubrique est TOUCHEE
-// depuis la navigation, sur le vrai routeur (definition de « fait », registre
-// section 5 bis) ; composition telephone et bureau ; etats ; aucune impasse.
+// Compte du tuteur : chaque rubrique est TOUCHEE depuis la navigation, sur le
+// vrai routeur (definition de « fait », registre section 5 bis) ; composition
+// telephone et bureau ; etats ; aucune impasse.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -423,8 +423,6 @@ void main() {
     testWidgets(
       'identite sans adaptateur : etat indisponible, pas de faux nom',
       (WidgetTester tester) async {
-        // Le provider de production du port (implementation « indisponible »),
-        // tel qu'il est tant que le coordinateur n'a pas branche l'adaptateur.
         await monterCompte(
           tester,
           identite: const IdentiteTitulaireIndisponible(),
@@ -475,7 +473,7 @@ void main() {
       expect(
         _texte(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
     });
   });
 
@@ -552,10 +550,10 @@ void main() {
       });
     }
 
-    // H12 (directeur, 18/12/2026) : la page Aide du Compte, qu'aucune ligne
-    // n'ouvrait, repetait la ligne du canal ; son adresse revient au Compte.
-    // Ce qui etait verifie (aucun faux contact sans canal) l'est la ou l'aide
-    // se lit : sans canal, aucune ligne d'aide et aucune adresse inventee.
+    // La page Aide du Compte, qu'aucune ligne n'ouvrait, repetait la ligne du
+    // canal ; son adresse revient au Compte. Ce qui etait verifie (aucun faux
+    // contact sans canal) l'est la ou l'aide se lit : sans canal, aucune ligne
+    // d'aide et aucune adresse inventee.
     testWidgets('Aide : l\'adresse revient au Compte, aucun faux contact', (
       WidgetTester tester,
     ) async {
@@ -572,9 +570,8 @@ void main() {
     testWidgets('Informations : lecture seule, fuseau du profil', (
       WidgetTester tester,
     ) async {
-      // COMPTE-ENSEIGNANT-IDENTITE (garde-cap, 12/11/2026) : le fuseau vient
-      // de `mon_horloge` (fuseau du profil, sans repli sur Paris), plus de
-      // `mon_fuseau`.
+      // Le fuseau vient de `mon_horloge` (fuseau du profil, sans repli sur
+      // Paris), plus de `mon_fuseau`.
       await monterCompte(
         tester,
         depart: Routes.compteTuteurSousPage('informations'),

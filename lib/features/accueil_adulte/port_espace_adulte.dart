@@ -1,11 +1,11 @@
 // Le port des ecrans de l'eleve adulte : Accueil, Ma classe, historique des
-// seances (INVENTAIRE-NON-BRANCHE-2026-10-31 section B).
+// seances.
 //
 // Une seule interface pour les trois lectures, qui partagent la meme porte
 // serveur (`ma_capacite_eleve()`). Hors application reelle, le port rend
-// `CapaciteIndisponible`, comme les trois providers le faisaient avant
-// (EA-BR-04) ; l'adaptateur Supabase est pose par `lib/main.dart`, et la
-// demonstration surcharge les providers eux-memes (K-28).
+// `CapaciteIndisponible`, comme les trois providers le faisaient avant ;
+// l'adaptateur Supabase est pose par `lib/main.dart`, et la demonstration
+// surcharge les providers eux-memes (K-28).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

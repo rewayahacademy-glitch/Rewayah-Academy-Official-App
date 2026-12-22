@@ -13,10 +13,9 @@ extension type _Etat._(JSObject _) implements JSObject {
   external String get state;
 }
 
-/// SITUATIONS-GRAVES (11/11/2026) : l'etat de la permission du micro, sans
-/// rien demander ni ouvrir (`navigator.permissions.query`) : `granted`,
-/// `denied`, `prompt`, ou `null` quand le navigateur ne sait pas le dire
-/// (Firefox ancien, API absente).
+/// L'etat de la permission du micro, sans rien demander ni ouvrir
+/// (`navigator.permissions.query`) : `granted`, `denied`, `prompt`, ou `null`
+/// quand le navigateur ne sait pas le dire (Firefox ancien, API absente).
 Future<String?> lirePermissionMicro() async {
   final _Permissions? permissions = _permissions;
   if (permissions == null) return null;

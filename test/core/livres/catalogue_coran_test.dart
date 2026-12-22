@@ -1,6 +1,6 @@
-// LIVRES-2 : les catalogues des livres du Coran disent la verite sur leurs
-// fichiers (`web/livres/`), et chaque fichier porte les licences exigees.
-// Un fichier change sans que le catalogue soit regenere : ce test echoue.
+// Les catalogues des livres du Coran disent la verite sur leurs fichiers
+// (`web/livres/`), et chaque fichier porte les licences exigees. Un fichier
+// change sans que le catalogue soit regenere : ce test echoue.
 
 import 'dart:convert';
 import 'dart:io';

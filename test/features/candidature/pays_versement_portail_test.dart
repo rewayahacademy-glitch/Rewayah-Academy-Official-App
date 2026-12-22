@@ -1,6 +1,5 @@
-// PAYS-VERSEMENT (directeur, 15/11/2026) : apres l'envoi, le candidat change
-// lui-meme le pays de son compte de versement depuis son portail ; la
-// candidature n'est jamais refusee pour ce motif.
+// Apres l'envoi, le candidat change lui-meme le pays de son compte de versement
+// depuis son portail ; la candidature n'est jamais refusee pour ce motif.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,8 +43,8 @@ Future<void> _monter(
   await monterQuestionnaire(
     tester,
     port: port,
-    // PE-B4 et PE-A6 (20/11/2026) : le versement vit dans les reglages de
-    // l'onglet Academie de l'accueil du candidat.
+    // PE-B4 et PE-A6 : le versement vit dans les reglages de l'onglet Academie
+    // de l'accueil du candidat.
     depart: '${Routes.attente}?onglet=academie',
     taille: taille,
     dossier: dossier,
@@ -55,9 +54,8 @@ Future<void> _monter(
 }
 
 void main() {
-  // PAYS-RECHERCHE (directeur, 16/11/2026) : « Quelqu'un ne retrouve pas le
-  // Ghana ». Le pays existait ; la recherche ne lisait que le nom dans la langue
-  // de l'interface.
+  // « Quelqu'un ne retrouve pas le Ghana ». Le pays existait ; la recherche ne
+  // lisait que le nom dans la langue de l'interface.
   group('recherche d un pays', () {
     tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
@@ -303,11 +301,10 @@ void main() {
     expect(_cle('pays-versement-lien'), findsNothing);
   });
 
-  // Captures R3 (sautees sans CAPTURE_DIR).
-  // FLUIDITE-2 (pilote, 04/12/2026, arbitrage 1) : la question garde sa
-  // place ; le champ du pays qui prend le focus, ou dont la recherche change,
-  // monte en haut de la zone visible. Les premiers pays trouves restent
-  // au-dessus du clavier et du bord.
+  // Captures R3 (sautees sans CAPTURE_DIR). La question garde sa place ; le
+  // champ du pays qui prend le focus, ou dont la recherche change, monte en
+  // haut de la zone visible. Les premiers pays trouves restent au-dessus du
+  // clavier et du bord.
   group('le champ du pays monte en haut de la zone visible', () {
     for (final (Size taille, double clavier) in <(Size, double)>[
       (const Size(412, 915), 300),
@@ -372,9 +369,8 @@ void main() {
     }
   });
 
-  // Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 4) : l'alignement
-  // se refaisait quand le focus revenait seul (retour d'une autre
-  // application), et d'un coup.
+  // Revue adverse de 6d6bbd36 : l'alignement se refaisait quand le focus
+  // revenait seul (retour d'une autre application), et d'un coup.
   testWidgets(
     'le champ du pays s aligne en douceur au toucher, une fois ; le retour '
     'de l application au premier plan ne le refait pas',
@@ -495,8 +491,8 @@ void main() {
         });
       }
     }
-    // PAYS-RECHERCHE (16/11/2026) : l'application en arabe, « Ghana » tape en
-    // lettres latines trouve le Ghana ; l'application en francais, « غانا » aussi.
+    // L'application en arabe, « Ghana » tape en lettres latines trouve le Ghana
+    // ; l'application en francais, « غانا » aussi.
     for (final (AppLocale langue, String frappe) in <(AppLocale, String)>[
       (AppLocale.ar, 'Ghana'),
       (AppLocale.fr, 'غانا'),
@@ -531,8 +527,8 @@ void main() {
     }
   }, skip: sautSansCapture);
 
-  // VERSEMENT-QUESTIONS (directeur, 16/11/2026) : captures R3 a 360 de large, en
-  // francais et en arabe (de droite a gauche). Sautees sans CAPTURE_DIR.
+  // Captures R3 a 360 de large, en francais et en arabe (de droite a gauche).
+  // Sautees sans CAPTURE_DIR.
   group('VERSEMENT-QUESTIONS captures', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

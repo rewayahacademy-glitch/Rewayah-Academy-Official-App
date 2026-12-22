@@ -1,13 +1,13 @@
-// LETTRE-CANDIDATS (directeur, 20/11/2026) : Praxis dans la lettre aux
-// candidats. « Praxis ne doit pas apparaitre plusieurs fois sur la meme
-// viewport, il est en haut, il saute et rebondit avec le scroll pour suivre. »
+// Praxis dans la lettre aux candidats. « Praxis ne doit pas apparaitre
+// plusieurs fois sur la meme viewport, il est en haut, il saute et rebondit
+// avec le scroll pour suivre. »
 //
 // UN SEUL Praxis par page : il vit dans la tete fixe de la page
 // (`PageShell.enteteSecondaire`, qui defile avec le corps quand la place
-// manque) et change de phrase selon la partie lue. Il fait un petit saut
-// quand la partie change et quand on recommence a defiler. Le dessin passe
-// par `AvatarPraxisCandidat`, seul point du dessin cote candidat : changer
-// de dessin se fait la-bas. Sous « Reduire les effets », aucun saut.
+// manque) et change de phrase selon la partie lue. Il fait un petit saut quand
+// la partie change et quand on recommence a defiler. Le dessin passe par
+// `AvatarPraxisCandidat`, seul point du dessin cote candidat : changer de
+// dessin se fait la-bas. Sous « Reduire les effets », aucun saut.
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;

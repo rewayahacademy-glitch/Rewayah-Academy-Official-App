@@ -203,8 +203,7 @@ void main() {
       final _PaiementsFoyerEspion espion = _PaiementsFoyerEspion();
       await monterCoquille(
         tester,
-        // Paiements par son adresse : Mon espace, qui l'ouvrait, est
-        // supprime (MON-ESPACE-ADULTE-SUPPR, 11/11/2026).
+        // Paiements par son adresse : Mon espace, qui l'ouvrait, est supprime.
         adresseDemoAdulte(
           EcranDemoAdulte.paiements,
           etat: EtatDemoAdulte.adulteSeul,

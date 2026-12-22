@@ -1,6 +1,6 @@
-// L4-05 : la demonstration du tuteur dit vrai. Prenoms des demandes dans le
-// foyer, fin d'acces plausible, phrase « pas encore relie » sous condition,
-// aucune navigation vers /tuteur/parcours sans eleve.
+// La demonstration du tuteur dit vrai. Prenoms des demandes dans le foyer, fin
+// d'acces plausible, phrase « pas encore relie » sous condition, aucune
+// navigation vers /tuteur/parcours sans eleve.
 import 'dart:io';
 
 import 'package:flutter/material.dart';

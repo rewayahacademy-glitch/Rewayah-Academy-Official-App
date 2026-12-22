@@ -1,17 +1,15 @@
-// NOS-ENSEIGNANTS (lot DRAPEAUX-ENSEIGNANTS, PR 2, directeur, 03/12/2026) : la
-// page des enseignants de l'academie et des candidats en cours.
+// La page des enseignants de l'academie et des candidats en cours.
 //
 // 1. Le contrat : lecture des lignes, de la fiche, des valeurs des filtres, et
-//    du curseur (un objet du serveur, rendu opaque puis renvoye tel quel).
-// 2. La liste : les cinq etats (chargement, contenu, vide, erreur, hors
-//    ligne), les filtres (le pays envoie ses fuseaux), le pied « Precedents /
-//    Suivants » par curseur, « Tout effacer », la page reservee ; le drapeau
-//    du pays sur la ligne de legende (12/12/2026) ; la vraie photo.
+// du curseur (un objet du serveur, rendu opaque puis renvoye tel quel).
+// 2. La liste : les cinq etats (chargement, contenu, vide, erreur, hors ligne),
+// les filtres (le pays envoie ses fuseaux), le pied « Precedents / Suivants »
+// par curseur, « Tout effacer », la page reservee ; le drapeau du pays sur la
+// ligne de legende ; la vraie photo.
 // 3. La fiche : le pays du fuseau avec son drapeau (detail de profil), aucun
-//    pays pour un fuseau generique, la bio, le parcours declare, la personne
-//    absente, l'erreur ; jamais un nom de famille complet. La fiche ecrite a
-//    la premiere personne (H21) a ses propres tests :
-//    `fiche_humaine_h21_test.dart`.
+// pays pour un fuseau generique, la bio, le parcours declare, la personne
+// absente, l'erreur ; jamais un nom de famille complet. La fiche ecrite a la
+// premiere personne (H21) a ses propres tests : `fiche_humaine_h21_test.dart`.
 // 4. L'entree du Compte et les routes.
 // 5. Les captures (R3) : 390, 1280 et 1440, francais clair et arabe sombre.
 //
@@ -418,9 +416,6 @@ void main() {
         expect(find.byKey(NosEnseignantsPage.cleLigne(e.id)), findsOneWidget);
       }
       expect(find.text(isolerSens('Aminata D.')), findsOneWidget);
-      // Directeur, 04/12/2026 : pour les familles, toutes ces personnes sont
-      // des enseignants de l'academie ; aucune pastille de statut, aucun
-      // « en recrutement », aucune colonne « Statut ».
       expect(find.byType(StatusPill), findsNothing);
       expect(find.textContaining('recrutement'), findsNothing);
       // Directeur, 12/12/2026 (amendement du 03/12) : le pays du fuseau et son
@@ -574,10 +569,9 @@ void main() {
       expect(find.byType(DataCollection<EnseignantVitrine>), findsOneWidget);
     });
 
-    // H24 (regle 8 du directeur, l'interet evident de la famille) : la langue
-    // `autre` (« Une autre langue », sans nom) ne dit rien a une famille ; le
-    // serveur n'en connait pas le nom. Elle n'est montree ni sur la ligne ni
-    // dans le menu des langues, comme deja sur la fiche (H21).
+    // La langue `autre` (« Une autre langue », sans nom) ne dit rien a une
+    // famille ; le serveur n'en connait pas le nom. Elle n'est montree ni sur
+    // la ligne ni dans le menu des langues, comme deja sur la fiche (H21).
     test('la langue « autre » n a pas de nom a montrer', () {
       expect(nomLangueVitrine('autre'), isNull);
       expect(languesVitrine(<String>['francais', 'autre']), 'Français');
@@ -775,7 +769,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       // La liste reste lisible sous le bandeau.
       expect(
         find.byKey(NosEnseignantsPage.cleLigne(_aminata.id)),
@@ -988,8 +982,8 @@ void main() {
       expect(find.byKey(NosEnseignantsPage.clePage), findsOneWidget);
     });
 
-    // LIEN-NOS-ENSEIGNANTS : `?genre=female` pose le filtre au depart ; le
-    // retour depile quand la page est ouverte par-dessus un parcours.
+    // `?genre=female` pose le filtre au depart ; le retour depile quand la page
+    // est ouverte par-dessus un parcours.
     testWidgets('?genre=female : filtre pose, retour par depilage', (
       WidgetTester tester,
     ) async {
@@ -1035,8 +1029,8 @@ void main() {
     });
   });
 
-  // R3 : la liste et la fiche, 390, 1280 et 1440, francais clair et arabe
-  // sombre. Jamais sans CAPTURE_DIR.
+  // La liste et la fiche, 390, 1280 et 1440, francais clair et arabe sombre.
+  // Jamais sans CAPTURE_DIR.
   group('Capture : DRAPEAUX-ENSEIGNANTS (Nos enseignants)', skip: sautSansCapture, () {
     for (final (String nom, AppLocale langue, ThemeMode theme, double l)
         in <(String, AppLocale, ThemeMode, double)>[

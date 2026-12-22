@@ -4,10 +4,9 @@ import '../domain/enums.dart';
 
 /// Ce que le routeur a le droit de laisser atteindre.
 ///
-/// Cette porte est une **commodite d'experience**, pas une barriere de
-/// securite : la protection reelle reste la RLS de l'etape 1. Un compte qui
-/// contournerait cette redirection ne lirait rien de plus en base
-/// (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-2-core-flutter.md` section 3).
+/// Cette porte est une **commodite d'experience**, pas une barriere de securite
+/// : la protection reelle reste la RLS de l'etape 1. Un compte qui
+/// contournerait cette redirection ne lirait rien de plus en base.
 enum PorteAcces {
   /// La session n'est pas encore resolue. Aucune redirection tant qu'on ne
   /// sait pas : rediriger sur un etat inconnu ferait clignoter l'ecran.
@@ -20,8 +19,7 @@ enum PorteAcces {
   ///
   /// Sans cette porte, un compte tout juste cree n'avait ni role ni foyer dans
   /// son jeton, tombait en [deconnecte] et repartait sur l'ecran de connexion :
-  /// le produit n'avait aucune porte d'entree
-  /// (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-3-auth-kyc.md` section 2.1).
+  /// le produit n'avait aucune porte d'entree.
   inscription,
 
   /// Dossier non valide. Portail d'attente uniquement, quelle que soit l'URL
@@ -66,9 +64,7 @@ enum LectureProfil {
 }
 
 /// Vrai quand une session humaine de ce [role] doit encore passer la seconde
-/// etape (TOTP) avant toute navigation : le controleur (L1-10, 17/10/2026) et
-/// la direction (MFA-ADMIN, directeur, 15/12/2026 : « je veux activer le 2FA
-/// pour l'admin pour toute connexion […] seulement pour les admins »), tant
+/// etape (TOTP) avant toute navigation : le controleur et la direction, tant
 /// que le jeton n'est pas en `aal2`. Jamais un autre role. Le serveur tient la
 /// meme regle (`app_role()` et `agent_pre_request()`, migration
 /// `20261215200000`) : cette porte n'est que l'ecran qui va avec.
@@ -128,14 +124,14 @@ class SessionState {
   final AccountStatus? accountStatus;
 
   /// Mode d'interface, porte par le profil eleve. Change ce qu'un ecran
-  /// affiche, jamais l'arborescence de navigation (ADR-009).
+  /// affiche, jamais l'arborescence de navigation.
   final InterfaceMode interfaceMode;
 
   /// Ce que la lecture du profil a appris.
   final LectureProfil lectureProfil;
 
-  /// Presente quand cette session est une **observation** par un agent IA
-  /// (ADR-025), absente pour toute session humaine.
+  /// Presente quand cette session est une **observation** par un agent IA,
+  /// absente pour toute session humaine.
   ///
   /// Elle ne borne rien : la lecture seule est imposee par les privileges du
   /// role Postgres `agent_ro`, et l'agent recevrait le meme refus en rejouant
@@ -157,22 +153,21 @@ class SessionState {
   final bool capaciteEleveEnLecture;
 
   /// Capacite « seconde etape requise » : le compte doit encore enroler ou
-  /// verifier un facteur TOTP avant de naviguer (jeton `aal1` pour un compte
-  /// que le serveur exige en `aal2` : le controleur, L1-10, et la direction,
-  /// MFA-ADMIN). Calculee a la lecture du jeton par [secondeEtapeExigee],
-  /// faux par defaut. Un widget lit cette capacite, jamais le role.
+  /// verifier un facteur TOTP avant de naviguer. Calculee a la lecture du jeton
+  /// par [secondeEtapeExigee], faux par defaut. Un widget lit cette capacite,
+  /// jamais le role.
   final bool mfaRequise;
 
   /// Le jeton de cette session est en `aal2` : la double verification a ete
-  /// faite pendant cette connexion (MFA-DIRECTION, 03/11/2026). Lu dans le
-  /// jeton, jamais devine ; le serveur re-verifie (`app_aal()`).
+  /// faite pendant cette connexion. Lu dans le jeton, jamais devine ; le
+  /// serveur re-verifie (`app_aal()`).
   final bool doubleVerificationFaite;
 
-  /// Capacite « double verification de la direction » (MFA-DIRECTION, puis
-  /// MFA-ADMIN du 15/12/2026) : Compte > Securite, et les mots de la direction
-  /// sur la seconde etape de connexion. Comme le controleur, la direction la
-  /// fait a l'entree ([mfaRequise]) ; les autres comptes n'en ont pas l'usage.
-  /// Un widget lit cette capacite, jamais le role.
+  /// Capacite « double verification de la direction » : Compte > Securite, et
+  /// les mots de la direction sur la seconde etape de connexion. Comme le
+  /// controleur, la direction la fait a l'entree ([mfaRequise]) ; les autres
+  /// comptes n'en ont pas l'usage. Un widget lit cette capacite, jamais le
+  /// role.
   bool get peutActiverDoubleVerification =>
       role == AppRole.admin && observation == null;
 
@@ -188,51 +183,44 @@ class SessionState {
 
   /// La capacite d'ouvrir la Bibliotheque (`/tc/bibliotheque`) : les comptes a
   /// qui le routeur l'ouvre (CAP29-F, `_teachingCoreAutorise`), l'eleve, le
-  /// tuteur (l'adulte eleve autonome est un compte tuteur) et l'enseignant
-  /// (PROFILS P3, 11/11/2026 : la capacite suit enfin le routeur). Un widget
-  /// lit cette capacite, jamais le role.
+  /// tuteur (l'adulte eleve autonome est un compte tuteur) et l'enseignant. Un
+  /// widget lit cette capacite, jamais le role.
   bool get peutOuvrirBibliotheque =>
       role == AppRole.student ||
       role == AppRole.guardian ||
       role == AppRole.teacher;
 
-  /// La Bibliotheque s'ouvre depuis la page de ses Classes (garde-cap,
-  /// 11/11/2026) : l'eleve la trouve en tete de « Ma classe », l'enseignant en
-  /// tete de « Mes classes » (PROFILS P3), en un toucher depuis la barre ; elle
-  /// sort alors du Compte. Le tuteur, sans page de classe, la garde dans le
-  /// Compte.
+  /// La Bibliotheque s'ouvre depuis la page de ses Classes : l'eleve la trouve
+  /// en tete de « Ma classe », l'enseignant en tete de « Mes classes » (PROFILS
+  /// P3), en un toucher depuis la barre ; elle sort alors du Compte. Le tuteur,
+  /// sans page de classe, la garde dans le Compte.
   bool get bibliothequeDansMaClasse =>
       peutOuvrirBibliotheque &&
       (role == AppRole.student || role == AppRole.teacher);
 
   /// L'eleve a sa page « Aide et contact » (`/eleve/aide`), ouverte depuis son
-  /// Compte (garde-cap, 11/11/2026).
+  /// Compte.
   bool get aUneAideEleve => role == AppRole.student;
 
-  /// La barre de l'eleve adulte (lot B2 : Aujourd'hui, Apprendre, Suivi,
-  /// Profil). Une page de la barre s'intitule comme son onglet en la lisant.
+  /// La barre de l'eleve adulte. Une page de la barre s'intitule comme son
+  /// onglet en la lisant.
   bool get barreEleveAdulte =>
       barreEleveAdultePour(role, eleveAutonome: eleveAutonome);
 
-  /// BARRE-UNE-SOURCE (dette du 11/11/2026, reprise par PE-E3) : la seule
-  /// regle qui choisit la barre de l'eleve adulte, lue par la coquille du
-  /// routeur (pour son role) et par [barreEleveAdulte] (pour la session).
+  /// La seule regle qui choisit la barre de l'eleve adulte, lue par la coquille
+  /// du routeur (pour son role) et par [barreEleveAdulte] (pour la session).
   /// Plus aucune copie de la condition.
   static bool barreEleveAdultePour(
     AppRole? role, {
     required bool eleveAutonome,
   }) => role == AppRole.student && eleveAutonome;
 
-  /// La capacite de lire le Coran dans le lecteur dedie : l'eleve, l'adulte
-  /// eleve autonome servi par le serveur (C-24) et, depuis FINITIONS-COQUILLE
-  /// FIN-04 (12/12/2026), l'enseignant hors de la salle.
   bool get peutLireLeCoran =>
       role == AppRole.student || role == AppRole.teacher || eleveAutonome;
 
-  /// Peut demander la presentation standard a son tuteur (MA-8, S7 = b) : un
-  /// compte eleve qui ne suit pas ses cours en autonomie, donc un mineur du
-  /// foyer. Le serveur reste seul juge (`demander_presentation_standard`,
-  /// 42501 sinon).
+  /// Peut demander la presentation standard a son tuteur : un compte eleve qui
+  /// ne suit pas ses cours en autonomie, donc un mineur du foyer. Le serveur
+  /// reste seul juge (`demander_presentation_standard`, 42501 sinon).
   bool get peutDemanderPresentationStandard =>
       role == AppRole.student && !eleveAutonome;
 
@@ -249,15 +237,15 @@ class SessionState {
   /// La capacite d'observer une seance comme controle qualite.
   bool get observeEnControle => role == AppRole.controller;
 
-  /// La capacite de voir le domaine Direction du panneau admin, meme regle
-  /// que [peutEcrire] : un widget lit une capacite, jamais un role.
+  /// La capacite de voir le domaine Direction du panneau admin, meme regle que
+  /// [peutEcrire] : un widget lit une capacite, jamais un role.
   ///
   /// **Fixee a `false`** : ni `AppRole` (plat -- `admin`, `accountant`,
   /// `controller`, `teacher`, `guardian`, `student`), ni le jeton (`role`,
-  /// `householdId`, `sujet`) ne portent de permission infra-role
-  /// (`docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_IA_AUDIT.md`). Direction reste dans la sidebar comme
-  /// domaine reserve tant qu'aucune decision de modele de permission n'a ete
-  /// prise ; le jour ou elle le sera, cette seule ligne changera.
+  /// `householdId`, `sujet`) ne portent de permission infra-role. Direction
+  /// reste dans la sidebar comme domaine reserve tant qu'aucune decision de
+  /// modele de permission n'a ete prise ; le jour ou elle le sera, cette seule
+  /// ligne changera.
   bool get peutVoirDirection => false;
 
   /// La porte a appliquer dans le routeur.
@@ -376,8 +364,7 @@ class SessionState {
 /// Ce qu'une session d'observation porte, et que l'ecran doit dire.
 ///
 /// Volontairement minuscule : une observation n'a pas d'etat propre, elle a un
-/// **contexte a annoncer**. Tout ce qui borne reellement l'agent vit en base
-/// (ADR-025, migration `0014`).
+/// **contexte a annoncer**. Tout ce qui borne reellement l'agent vit en base.
 @immutable
 class Observation {
   /// Cree un contexte d'observation.

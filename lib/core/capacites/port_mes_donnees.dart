@@ -1,8 +1,8 @@
 // Mes donnees : la copie des donnees de la personne et la demande de
-// suppression de son compte (CPT-SUPPR-EXPORT, migration 20261018150000).
+// suppression de son compte.
 //
-// Le serveur decide de tout : ce que la copie contient (la personne et, pour
-// un tuteur, son foyer, jamais un secret ni une note interne), le delai de
+// Le serveur decide de tout : ce que la copie contient (la personne et, pour un
+// tuteur, son foyer, jamais un secret ni une note interne), le delai de
 // reflexion (`app_config`), ce qui reste du (solde, seances a venir). Flutter
 // affiche et enregistre le fichier ; il ne calcule rien.
 
@@ -88,7 +88,7 @@ class CopieDonnees {
   final String nomFichier;
 }
 
-/// Mes donnees (contrat CPT-SUPPR-EXPORT).
+/// Mes donnees.
 abstract interface class PortMesDonnees {
   /// La copie des donnees de la personne (et de son foyer pour un tuteur).
   Future<CopieDonnees> exporter();

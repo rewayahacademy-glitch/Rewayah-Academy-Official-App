@@ -84,9 +84,8 @@ import '../support/horloge_fictive.dart';
 /// `CPT-01`) n'existent pas encore dans le code : rien a monter, rien a tester
 /// avant qu'ils soient ecrits.
 
-/// L'instant de reference des ecrans qui prennent une horloge
-/// (`ELV-02`, `TUT-01`, `ADM-01`) : un mardi a dix-sept heures, comme leurs
-/// tests fonctionnels respectifs.
+/// L'instant de reference des ecrans qui prennent une horloge : un mardi a
+/// dix-sept heures, comme leurs tests fonctionnels respectifs.
 final DateTime _horlogeFixe = DateTime(2026, 9, 8, 17);
 
 const String _monId = 't1';
@@ -111,10 +110,10 @@ const SessionState _sessionEnseignant = SessionState(
 /// Enveloppe un ecran sous une direction et une echelle de texte donnees.
 ///
 /// Taille fixe et genereuse (390 de large, comme les deux autres axes de
-/// verification de la galerie ; 8000 de haut, comme son groupe « 200 pour
-/// cent », pour tolerer la croissance du contenu sans jamais la confondre
-/// avec un vrai defaut de mise en page). `disableAnimations` evite qu'une
-/// pulsation en boucle (`ELV-02`) ne laisse un minuteur arme a la fin du test.
+/// verification de la galerie ; 8000 de haut, comme son groupe « 200 pour cent
+/// », pour tolerer la croissance du contenu sans jamais la confondre avec un
+/// vrai defaut de mise en page). `disableAnimations` evite qu'une pulsation en
+/// boucle ne laisse un minuteur arme a la fin du test.
 Widget _enveloppe(
   Widget ecran, {
   required TextDirection direction,
@@ -139,7 +138,6 @@ GoRoute _portail() => GoRoute(
 class _EcranAVerifier {
   const _EcranAVerifier(this.nom, this.construire);
 
-  /// L'identifiant du catalogue, par exemple `TUT-00`.
   final String nom;
 
   /// Construit l'application montee, direction et echelle appliquees a
@@ -148,13 +146,6 @@ class _EcranAVerifier {
   construire;
 }
 
-/// Les vingt-deux ecrans reels du catalogue, dans l'ordre de
-/// `08-catalogue-ecrans.md`.
-///
-/// Les quatre ecrans du lot Enseignant sont groupes derriere `ENS-02` plutot que
-/// disperses a leur rang de catalogue : ils partagent le meme
-/// `FauxServiceEnseignant` et la meme session, et les lire ensemble dit ce qui
-/// les relie.
 List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
   _EcranAVerifier(
     'TUT-00',
@@ -195,7 +186,7 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
       ],
     ),
   ),
-  // Lot E6 : la page unique des accords remplace la carte d'accuse.
+  // La page unique des accords remplace la carte d'accuse.
   _EcranAVerifier(
     'TUT-00c/a (accords)',
     (TextDirection d, double e) => hoteRoutant(
@@ -324,8 +315,8 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
       ),
       surcharges: <Override>[
         serviceAppairageProvider.overrideWithValue(FauxServiceAppairage()),
-        // AUTRE-PROFIL-ELEVE : la page attend le compte connecte (un tuteur,
-        // autre que l'eleve 'e1') avant de demander un code.
+        // La page attend le compte connecte (un tuteur, autre que l'eleve 'e1')
+        // avant de demander un code.
         sourceSessionProvider.overrideWithValue(
           FausseSourceSession(_sessionTuteur),
         ),
@@ -542,9 +533,8 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
           FausseSourceSession(_sessionEnseignant),
         ),
         // `anomaliesGroupeProvider` rend deja une liste vide : aucune RPC
-        // d'anomalies bornee a l'enseignant n'existe en base
-        // (`CONTRACT_REQUEST_C.md` §1). L'ecran est donc verifie dans son etat
-        // vide, qui est son etat reel aujourd'hui.
+        // d'anomalies bornee a l'enseignant n'existe en base. L'ecran est donc
+        // verifie dans son etat vide, qui est son etat reel aujourd'hui.
         serviceEnseignantProvider.overrideWithValue(
           FauxServiceEnseignant()
             ..membresRendus = const <String, List<MembreSeance>>{
@@ -584,8 +574,6 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
       ],
     ),
   ),
-  // CY-E1 (01/12/2026) : « Demandes de creneaux » remplace ADM-06
-  // (« Demandes et regles »), au meme rang.
   _EcranAVerifier(
     'CY-E1',
     (TextDirection d, double e) => hote(
@@ -635,9 +623,7 @@ void main() {
     () {
       // Garde-fou : un ecran ajoute au catalogue sans entree ici passerait
       // inapercu, comme `catalogue_galerie_test.dart` le fait deja pour les
-      // composants. Le compte est passe de vingt a vingt-quatre avec le lot
-      // Enseignant (`ENS-01`, `ENS-04`, `ENS-07`, `ENS-08`), puis a
-      // vingt-deux avec le lot B1 (`TUT-04` et `TUT-05` retires).
+      // composants.
       expect(ecrans.length, 22);
       expect(ecrans.map((_EcranAVerifier e) => e.nom).toSet().length, 22);
     },

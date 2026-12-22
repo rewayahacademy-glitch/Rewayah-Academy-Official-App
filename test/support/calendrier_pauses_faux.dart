@@ -1,6 +1,6 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : les doubles des ports du calendrier
-// et des pauses, et les reponses du serveur dans leur forme exacte (celle des
-// fonctions de la migration 20261123910000). Aucun Supabase.
+// Les doubles des ports du calendrier et des pauses, et les reponses du serveur
+// dans leur forme exacte (celle des fonctions de la migration 20261123910000).
+// Aucun Supabase.
 
 import 'dart:async';
 
@@ -387,10 +387,10 @@ class FausPauses implements PortPauses {
     )!;
   }
 
-  /// H11-SUITE : retient l'annulation jusqu'a sa completion.
+  /// Retient l'annulation jusqu'a sa completion.
   Completer<void>? attenteAnnulation;
 
-  /// H11-SUITE : l'erreur levee par l'annulation.
+  /// L'erreur levee par l'annulation.
   Object? erreurAnnulation;
 
   @override

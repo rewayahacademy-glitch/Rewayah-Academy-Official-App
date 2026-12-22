@@ -1,9 +1,9 @@
 // La pastille « Praxis propose » d'une candidature dans la file de la direction
-// (PX-2) : Praxis a prepare un geste, personne ne l'a encore valide ni ecarte.
-// Lue par la meme lecture que le dossier (`direction_praxis_propositions`, les
-// cotes de la direction qui lit). Une lecture qui echoue, ou aucune proposition :
-// rien n'est rendu, la liste reste celle d'avant (le dossier, lui, relit et
-// montre les propositions).
+// : Praxis a prepare un geste, personne ne l'a encore valide ni ecarte. Lue par
+// la meme lecture que le dossier (`direction_praxis_propositions`, les cotes de
+// la direction qui lit). Une lecture qui echoue, ou aucune proposition : rien
+// n'est rendu, la liste reste celle d'avant (le dossier, lui, relit et montre
+// les propositions).
 library;
 
 import 'package:flutter/material.dart';

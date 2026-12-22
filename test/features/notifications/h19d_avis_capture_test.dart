@@ -1,13 +1,11 @@
-// H19-D (harmonisation du 18/12/2026, S2-3) : l'avis « remboursement fait »
-// ouvre les paiements de la famille, plus la recharge
-// (migration 20261219900000_h19d_avis_verite.sql). Sur le VRAI routeur : la
-// cloche avec l'avis, puis la page ou le toucher mene, pour le tuteur
+// L'avis « remboursement fait » ouvre les paiements de la famille, plus la
+// recharge (migration 20261219900000_h19d_avis_verite.sql). Sur le VRAI routeur
+// : la cloche avec l'avis, puis la page ou le toucher mene, pour le tuteur
 // (`/tuteur/compte/paiements`) et pour l'eleve adulte
 // (`/eleve/finances/mouvements`). 412 et 1280 de large, francais, vraies
 // polices. Donnees fictives seulement (aucun nom reel).
 //
-// Saute sans CAPTURE_DIR. Usage : CAPTURE_DIR=docs/current/captures/E2E/h19d-avis \
-//   flutter test --no-pub test/features/notifications/h19d_avis_capture_test.dart
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

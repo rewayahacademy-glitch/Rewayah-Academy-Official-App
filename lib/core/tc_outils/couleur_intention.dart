@@ -55,9 +55,8 @@ abstract final class CouleurIntention {
     AppPalette palette,
     IntentionPedagogique intention,
   ) => EncreIntention._(switch (ton(intention)) {
-    // La page suit le theme de celui qui regarde (SALLE-PAGE-THEME,
-    // 12/12/2026) : le neutre est une ardoise sombre sur page claire, claire
-    // sur page sombre.
+    // La page suit le theme de celui qui regarde : le neutre est une ardoise
+    // sombre sur page claire, claire sur page sombre.
     TonEtat.neutre =>
       palette.estSombre
           ? AppNuancierTrait.ardoiseSombre
@@ -69,12 +68,12 @@ abstract final class CouleurIntention {
   });
 }
 
-/// L'encre d'une couleur franche du nuancier (plan de la salle du
-/// 26/10/2026), prete a peindre comme une encre d'intention.
+/// L'encre d'une couleur franche du nuancier, prete a peindre comme une encre
+/// d'intention.
 ///
 /// [surligneur] : l'orange du surligneur en sombre a sa propre teinte
-/// ([AppNuancierTrait.orangeSurligneurSombre]), les autres couleurs gardent
-/// la leur.
+/// ([AppNuancierTrait.orangeSurligneurSombre]), les autres couleurs gardent la
+/// leur.
 EncreIntention encreFranche(
   CouleurFranche couleur, {
   bool sombre = false,

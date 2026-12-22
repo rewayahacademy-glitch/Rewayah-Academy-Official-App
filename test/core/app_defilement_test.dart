@@ -45,9 +45,6 @@ import 'package:rewayah_academy/core/widgets/page_shell.dart';
 
 const Size _telephone = Size(412, 915);
 
-/// Les distances ecrites dans `docs/current/FLUIDITE-1-SUIVI.md`, en points,
-/// pour un petit geste de 60 points : 4000 px/s (et tout lancer plus rapide
-/// avec le plafond), 8000 px/s sans plafond, 1500 px/s.
 const double _avecPlafond = 2217;
 const double _sansPlafond8000 = 7246;
 const double _a1500 = 453;
@@ -186,8 +183,6 @@ void main() {
       )).distance;
       debugPrint('FLUIDITE-1 plafond : 4000 -> $a4000, 8000 -> $a8000');
       expect(a8000, closeTo(a4000, 1));
-      // La distance ecrite dans FLUIDITE-1-SUIVI.md (a 2 % pres) : une
-      // montee de Flutter qui la change rend ce test rouge.
       expect(a4000, closeTo(_avecPlafond, _avecPlafond * 0.02));
     }, variant: _android);
 
@@ -532,8 +527,7 @@ void main() {
     }, variant: _android);
   });
 
-  // Revue adverse de #819 (04/12/2026), points 1 et 2 : une page qui se tire
-  // garde le geste de main. Avec le plafond pose, ces tests restent verts.
+  // Avec le plafond pose, ces tests restent verts.
   group('(c) tirer pour actualiser : le geste de main', () {
     /// Une `PageShell` tirable ; rend sa position et le compteur de
     /// relectures.

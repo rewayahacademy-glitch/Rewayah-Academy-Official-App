@@ -1,17 +1,14 @@
-// PAIEMENT-UNIFIE P5 (directeur, 23/11/2026) : la section « Paiement » de la
-// fiche d'un eleve, lue par la direction.
-//
-// Rien n'est recree : l'etat vient de `fiche_eleve_direction` (bloc
-// `paiement`, deduit par le serveur des factures, des credits, des
-// suspensions et des remises), et chaque geste ouvre la feuille qui existait
-// deja dans la Finance (`tarifs_particuliers.dart`) ou fait l'unique appel
-// nouveau, « Demander maintenant ». Quatre gestes : Prix special, Exonerer,
-// Reporter (le meme acces offert, pose en un choix) et Demander maintenant ;
-// « Retirer la remise » apparait quand une remise est en cours.
+// Rien n'est recree : l'etat vient de `fiche_eleve_direction` (bloc `paiement`,
+// deduit par le serveur des factures, des credits, des suspensions et des
+// remises), et chaque geste ouvre la feuille qui existait deja dans la Finance
+// (`tarifs_particuliers.dart`) ou fait l'unique appel nouveau, « Demander
+// maintenant ». Quatre gestes : Prix special, Exonerer, Reporter (le meme acces
+// offert, pose en un choix) et Demander maintenant ; « Retirer la remise »
+// apparait quand une remise est en cours.
 //
 // Une seule carte de lecture, une seule carte de gestes, separees (K-55).
-// Chaque geste dit ce qu'il fait avant qu'on le choisisse (K-58). Un echec
-// dit « non confirme », jamais « non envoye » (K-59).
+// Chaque geste dit ce qu'il fait avant qu'on le choisisse (K-58). Un echec dit
+// « non confirme », jamais « non envoye » (K-59).
 library;
 
 import 'package:flutter/material.dart';
@@ -301,8 +298,8 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
                 title: p.demander,
                 description: p.demanderAide,
                 lien: true,
-                // H11-SUITE : une demande de paiement (argent) attend le
-                // serveur, attente visible.
+                // Une demande de paiement (argent) attend le serveur, attente
+                // visible.
                 enCours: _enCours,
                 onPress: _demander,
               ),

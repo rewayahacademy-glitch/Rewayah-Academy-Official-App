@@ -1,13 +1,12 @@
-// Le detail d'une notification dans le centre partage (spec Communications
-// V1, sections 13.1 et 18 « Notifications desktop » : le shell du role, le
-// motif liste et detail, le centre et la carte d'annonce ; pas de nouvelle
-// fonction).
+// Le detail d'une notification dans le centre partage (spec Communications V1,
+// sections 13.1 et 18 « Notifications desktop » : le shell du role, le motif
+// liste et detail, le centre et la carte d'annonce ; pas de nouvelle fonction).
 //
-// Une notification d'annonce de Classe montre l'annonce elle-meme
-// (`AnnonceDetail`, R-COM-12) ; toute autre notification montre son type,
-// son niveau en toutes lettres (« Information » en texte neutre, sans
-// pastille, quand aucun badge ne le dit), sa date, son texte et, si elle en a une,
-// l'ouverture de sa destination deja validee par le port.
+// Une notification d'annonce de Classe montre l'annonce elle-meme ; toute autre
+// notification montre son type, son niveau en toutes lettres (« Information »
+// en texte neutre, sans pastille, quand aucun badge ne le dit), sa date, son
+// texte et, si elle en a une, l'ouverture de sa destination deja validee par le
+// port.
 
 import 'package:flutter/material.dart';
 
@@ -114,7 +113,6 @@ class DetailNotification extends StatelessWidget {
     }
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    // HEURES-PROFIL H1 : a l'heure du profil.
     final DateTime quand = chezMoi(notification.date);
     final IndicateurAttention indicateur = indicateurNotification(notification);
     final String? texte = notification.texte;

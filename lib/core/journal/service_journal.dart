@@ -227,7 +227,7 @@ class CurseurJournal {
   final int avantId;
 }
 
-/// Le journal d'audit, en lecture seule (`ADM-04`).
+/// Le journal d'audit, en lecture seule.
 ///
 /// **Aucune methode d'ecriture, et ce n'est pas un oubli** : la seule chose
 /// qu'on puisse faire d'un journal immuable, c'est le lire. Ajouter ici un
@@ -313,7 +313,6 @@ final Provider<ServiceJournal> serviceJournalProvider =
       (Ref ref) => ServiceJournalSupabase(Supabase.instance.client),
     );
 
-/// Les filtres de `ADM-04`.
 final FutureProvider<FiltresJournal> filtresJournalProvider =
     FutureProvider<FiltresJournal>(
       (Ref ref) => ref.watch(serviceJournalProvider).filtres(),

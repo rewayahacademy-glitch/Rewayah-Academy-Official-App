@@ -1,10 +1,7 @@
-// FI-10 : Mes revenus de l'enseignant (/enseignant/revenus, guide Finance V4
-// §1.4, §5.5, §8 F6 ; jeux F6 : plein, 80 %, minimum, essai dans la seance,
-// finance absent, remplacement ; tableau a 1440 ; releve indisponible). Le
-// chemin part de la VRAIE coquille enseignant (vrai routeur,
-// `app_router.dart`) et de la demonstration ; les six etats ; le taux ne
-// depasse jamais le plafond de la politique ; aucune donnee de famille ; 320
-// a texte x2 et 1440 ; clair et sombre ; LTR et RTL.
+// Mes revenus de l'enseignant. Le chemin part de la VRAIE coquille enseignant
+// (vrai routeur, `app_router.dart`) et de la demonstration ; les six etats ; le
+// taux ne depasse jamais le plafond de la politique ; aucune donnee de famille
+// ; 320 a texte x2 et 1440 ; clair et sombre ; LTR et RTL.
 
 import 'dart:async';
 
@@ -58,7 +55,7 @@ import '../../support/harnais.dart';
 import '../../support/mots_coupes.dart';
 
 /// Les prenoms des profils du foyer de demonstration Finance : aucun ne
-/// s'affiche chez l'enseignant (guide §5.5).
+/// s'affiche chez l'enseignant.
 final List<String> _prenomsFamille = <String>[
   for (final FinancesProfil p in DonneesFinanceDemo.profils(
     JeuFoyerFinance.cinqProfils,
@@ -85,8 +82,8 @@ Future<void> _attendre(WidgetTester tester) async {
   }
 }
 
-/// Deplie la Classe [classeId] (REVENUS, 07/11/2026) : la ligne se touche,
-/// son detail s'ouvre dans la page.
+/// Deplie la Classe [classeId] : la ligne se touche, son detail s'ouvre dans la
+/// page.
 Future<void> _deplierClasse(WidgetTester tester, String classeId) async {
   final Finder ligne = find.byKey(ValueKey<String>('revenus-classe-$classeId'));
   await tester.scrollUntilVisible(
@@ -145,7 +142,7 @@ void main() {
       serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
       serviceEnseignantProvider.overrideWithValue(FauxServiceEnseignant()),
       servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
-      // Le profil (ENS-05) nomme les langues par le referentiel.
+      // Le profil nomme les langues par le referentiel.
       referentielLanguesProvider.overrideWith(
         (Ref _) async => DonneesEnseignantDemo.languesCours,
       ),
@@ -230,8 +227,7 @@ void main() {
       await tester.tap(lien);
       await _attendre(tester);
 
-      // NAV-FAMILLE-ENSEIGNANT : empilee, l'adresse est celle de la page du
-      // dessus.
+      // Empilee, l'adresse est celle de la page du dessus.
       expect(
         routeur.state.uri.toString(),
         Routes.enseignantRevenusDepuisJournee,
@@ -324,9 +320,8 @@ void main() {
       expect(find.text(t.enseignant.revenus.estimation), findsOneWidget);
       expect(find.text(t.enseignant.revenus.mention), findsOneWidget);
       expect(find.text(formaterMontant(r.totalEstime)), findsOneWidget);
-      // Classe pleine, classe a 80 %, classe au minimum d'ouverture. Une
-      // ligne par Classe : son nom et son montant ; le detail au toucher
-      // (REVENUS, 07/11/2026).
+      // Classe pleine, classe a 80 %, classe au minimum d'ouverture. Une ligne
+      // par Classe : son nom et son montant ; le detail au toucher.
       for (final RevenusClasse c in r.classes) {
         final Finder section = find.byKey(
           ValueKey<String>('revenus-classe-${c.classeId}'),
@@ -359,9 +354,8 @@ void main() {
           findsOneWidget,
         );
       }
-      // REVENUS-VERITE (06/11/2026) : la regle en vigueur, sans base
-      // garantie, sans occupation, sans plafond, sans sieges. « Comment
-      // c'est calcule » est replie par defaut (REVENUS, 07/11/2026).
+      // La regle en vigueur, sans base garantie, sans occupation, sans plafond,
+      // sans sieges. « Comment c'est calcule » est replie par defaut.
       expect(find.text(t.commun.paieEnseignant.present), findsNothing);
       await _deplierCalcul(tester);
       expect(find.text(t.enseignant.revenus.partielle), findsOneWidget);
@@ -380,8 +374,8 @@ void main() {
       ]) {
         expect(find.textContaining(faux), findsNothing, reason: faux);
       }
-      // Aucun autre revenu attribue : aucune n'est inventee (REVENUS-VERITE
-      // point 5), et la phrase reste neutre.
+      // Aucun autre revenu attribue : aucune n'est inventee, et la phrase reste
+      // neutre.
       expect(r.allocationInternet, isNull);
       expect(find.text(t.enseignant.revenus.autresVide), findsOneWidget);
       expect(find.textContaining('concerné'), findsNothing);
@@ -458,7 +452,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       expect(find.text(t.enseignant.revenus.estimation), findsOneWidget);
     });
 
@@ -505,7 +499,7 @@ void main() {
       final PolitiqueCommerciale pol = DonneesFinanceDemo.politiqueLancement;
       expect(r.total.capacite, 2 * pol.capaciteEnfant + pol.capaciteAdulte);
       expect(r.total.minutesAssurees, 1320);
-      // Plus aucune colonne « Sieges eligibles » (REVENUS-VERITE).
+      // Plus aucune colonne « Sieges eligibles ».
       expect(find.textContaining('éligible'), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -516,9 +510,9 @@ void main() {
       await monterDemo(tester, taille: const Size(1440, 3000));
       await _deplierToutes(tester, DonneesFinanceDemo.revenus());
       expect(_prenomsFamille, isNotEmpty);
-      // REVENUS-VERITE (point 3) : le prenom d'un eleve n'apparait que dans
-      // le detail par seance de sa Classe, a cote de ce qu'il a rapporte ;
-      // nulle part ailleurs (ni solde, ni paiement de sa famille).
+      // Le prenom d'un eleve n'apparait que dans le detail par seance de sa
+      // Classe, a cote de ce qu'il a rapporte ; nulle part ailleurs (ni solde,
+      // ni paiement de sa famille).
       final Finder seances = find.byKey(
         const ValueKey<String>('revenus-detail'),
       );
@@ -591,10 +585,6 @@ void main() {
       await tester.pump();
     }
 
-    // REVENUS-VERITE (pilote, 06/11/2026, point 2 : « un titre clair »)
-    // remplace FI-Q16 (a) du 05/10 (« Revenus estimés », decide par
-    // delegation) : « Mes revenus », sur l'ecran et la ligne du Profil ;
-    // l'estimation reste dite par la pastille et la mention.
     testWidgets('REVENUS-VERITE : le titre est « Mes revenus », la pastille '
         'dit l estimation', (WidgetTester tester) async {
       await monterPage(tester, const RevenusEnseignantDemo());
@@ -645,8 +635,7 @@ void main() {
       await monterPage(tester, const RevenusEnseignantIndisponibles());
       await _attendre(tester);
       expect(find.byKey(RevenusEnseignantPage.selecteurMoisKey), findsNothing);
-      // Sans choix, l'intro ne parle pas d'un « mois choisi » (contre-revue
-      // FI-DIR-1).
+      // Sans choix, l'intro ne parle pas d'un « mois choisi ».
       expect(find.text(t.enseignant.revenus.introSansChoix), findsOneWidget);
       expect(find.text(t.enseignant.revenus.intro), findsNothing);
     });
@@ -708,8 +697,8 @@ void main() {
           find.byType(EtatSysteme).evaluate().single.widget as EtatSysteme;
       expect(etat.nature, NatureEtat.indisponible);
       expect(find.text(t.commun.reessayer), findsNothing);
-      // Lot F1 : un etat propre aux revenus, « pas encore publies », jamais
-      // la phrase generique ni un chiffre.
+      // Un etat propre aux revenus, « pas encore publies », jamais la phrase
+      // generique ni un chiffre.
       expect(find.byKey(RevenusEnseignantPage.indisponibleKey), findsOneWidget);
       expect(find.text(t.enseignant.revenus.indisponibleTitre), findsOneWidget);
       expect(
@@ -991,11 +980,10 @@ void main() {
     RevenusClasse classe(RevenusEnseignant r, String id) =>
         r.classes.singleWhere((RevenusClasse c) => c.classeId == id);
 
-    // REVENUS-VERITE (06/11/2026) : les jeux « sieges eligibles », « essai
-    // dans la seance » et « eleve finance absent : il compte » verifiaient la
-    // regle abandonnee le 18-19/10 (un absent finance compte, base et
-    // plafond). Ils sont retires : un absent n'est jamais paye
-    // (DECISION-TARIFS). Le detail par seance est verifie plus bas.
+    // Les jeux « sieges eligibles », « essai dans la seance » et « eleve
+    // finance absent : il compte » verifiaient la regle abandonnee le 18-19/10
+    // (un absent finance compte, base et plafond). Ils sont retires : un absent
+    // n'est jamais paye. Le detail par seance est verifie plus bas.
     test('remplacement : la seance est payee a qui l assure, au taux de '
         'la Classe, sans toucher aux Classes titulaires', () {
       final RevenusEnseignant nominal = DonneesFinanceDemo.revenus();
@@ -1095,8 +1083,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        // Une part pour un present ; aucun montant pour un absent, jamais
-        // paye (REVENUS, 07/11/2026 : ni « 0 »).
+        // Une part pour un present ; aucun montant pour un absent, jamais paye.
         expect(tester.widget(ligne) is LigneFinance, e.present);
         if (e.present) {
           expect(
@@ -1370,8 +1357,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // H1-SUITE : la seance a un eleve present ; quand aucun eleve n'est
-    // present, la raison est dite (test « aucun eleve present » ci-dessous).
+    // La seance a un eleve present ; quand aucun eleve n'est present, la raison
+    // est dite (test « aucun eleve present » ci-dessous).
     testWidgets('REVENUS-2 : une seance au montant nul n affiche aucun '
         'montant, ni 0 ni total, et dit « aucun montant »', (
       WidgetTester tester,

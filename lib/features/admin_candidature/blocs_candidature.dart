@@ -1,7 +1,7 @@
-// Les blocs de la candidature ouverte (`ADM-21`), dans l'ordre de la fiche :
-// la situation (etape, etat, pause, restriction), ce qui bloque, la prochaine
-// action, les reponses, les controles, ce que le serveur ne sert pas encore
-// (piece, entretien, affectation, courriels), le responsable, le contact et
+// Les blocs de la candidature ouverte, dans l'ordre de la fiche : la situation
+// (etape, etat, pause, restriction), ce qui bloque, la prochaine action, les
+// reponses, les controles, ce que le serveur ne sert pas encore (piece,
+// entretien, affectation, courriels), le responsable, le contact et
 // l'historique.
 //
 // Tout vient du serveur, rien n'est recalcule ici. Un bloc que le serveur ne
@@ -148,7 +148,7 @@ class LignesDatesDossier extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// La photo du dossier (PHOTO-CANDIDATURE-FIGEE, 07/11/2026)
+// La photo du dossier
 // ---------------------------------------------------------------------------
 
 /// La photo envoyee avec la candidature, figee dans le dossier a l'envoi des
@@ -166,8 +166,8 @@ class BlocPhotoDossier extends ConsumerWidget {
   /// Le dossier lu.
   final DetailCandidature detail;
 
-  /// COMPLEMENT-ET-FORMATS : ouvre le complement « La photo » deja coche, ou
-  /// `null` quand le complement n'est pas permis maintenant.
+  /// Ouvre le complement « La photo » deja coche, ou `null` quand le complement
+  /// n'est pas permis maintenant.
   final VoidCallback? onDemanderNouvellePhoto;
 
   /// La cle de la phrase « Format non lisible ».
@@ -176,8 +176,8 @@ class BlocPhotoDossier extends ConsumerWidget {
   /// La cle du lien « Demander une nouvelle photo ».
   static const Key cleRedemander = ValueKey<String>('photo-redemander');
 
-  /// Vrai quand l'adresse de la photo designe un HEIC, que Chrome n'affiche
-  /// pas sur ordinateur (une photo deposee avant COMPLEMENT-ET-FORMATS).
+  /// Vrai quand l'adresse de la photo designe un HEIC, que Chrome n'affiche pas
+  /// sur ordinateur.
   static bool formatIllisible(String url) =>
       (Uri.tryParse(url)?.path.toLowerCase() ?? '').endsWith('.heic');
 
@@ -384,9 +384,9 @@ class BlocProchaineAction extends StatelessWidget {
     super.key,
   });
 
-  /// INVITATIONS-PERSONNELLES (07/11/2026) : des entrees de plus dans le menu
-  /// « Autres gestes », qui ne sont pas des gestes du moteur (« Copier le lien
-  /// d'inscription » d'une ligne de suivi sans adresse).
+  /// Des entrees de plus dans le menu « Autres gestes », qui ne sont pas des
+  /// gestes du moteur (« Copier le lien d'inscription » d'une ligne de suivi
+  /// sans adresse).
   final List<EntreeAction> autresActions;
 
   /// Le dossier lu.
@@ -425,8 +425,6 @@ class BlocProchaineAction extends StatelessWidget {
           GesteCandidature.refuser,
       ];
 
-  /// Les mots du directeur (14/11/2026) pour les issues d'une decision ;
-  /// les autres gestes gardent leur libelle.
   String _libelleDecision(GesteCandidature principal, GesteCandidature g) {
     final d = t.admin.candidatures.decision;
     return switch (g) {
@@ -501,10 +499,10 @@ class BlocProchaineAction extends StatelessWidget {
               else if (principal != null) ...<Widget>[
                 _Muet(libelleConsequence(principal)),
                 Ecart.vLg,
-                // SALLE2-FICHE (directeur, 14/11/2026) : la decision se prend
-                // d'un clic, ses issues visibles cote a cote (Accepter,
-                // Demander une precision, Refuser ; puis Accueillir ou Ne pas
-                // accueillir), jamais cachees dans un menu.
+                // SALLE2-FICHE : la decision se prend d'un clic, ses issues
+                // visibles cote a cote (Accepter, Demander une precision,
+                // Refuser ; puis Accueillir ou Ne pas accueillir), jamais
+                // cachees dans un menu.
                 Wrap(
                   alignment: WrapAlignment.end,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -840,13 +838,10 @@ class _EtatFeuilleContact extends ConsumerState<FeuilleContact> {
   }
 }
 
-/// WHATSAPP-ENSEIGNANT puis WHATSAPP-LISTES (15/12/2026) : lit le numero du
-/// dossier [candidatureId] **au toucher** (`lire_contact_candidature`,
-/// journalise), puis ouvre la conversation par l'ouvreur unique. Le bouton de
-/// la tete du dossier et l'entree « Ecrire sur WhatsApp » des listes
-/// (Enseignants, Candidatures) passent par ici. Sans numero, sans indicatif,
-/// refus, hors portee, hors ligne, echec : une phrase vraie dans l'avis du
-/// haut, et rien ne s'ouvre.
+/// Le bouton de la tete du dossier et l'entree « Ecrire sur WhatsApp » des
+/// listes (Enseignants, Candidatures) passent par ici. Sans numero, sans
+/// indicatif, refus, hors portee, hors ligne, echec : une phrase vraie dans
+/// l'avis du haut, et rien ne s'ouvre.
 Future<void> ecrireSurWhatsappCandidat(
   WidgetRef ref,
   String candidatureId,
@@ -885,14 +880,12 @@ Future<void> ecrireSurWhatsappCandidat(
   }
 }
 
-/// WHATSAPP-ENSEIGNANT (directeur, 14/12/2026 : « permettre a l'admin de
-/// contacter les enseignants via WhatsApp [...] ajoute seulement le bouton en
-/// haut et c'est tout ») : le bouton « WhatsApp » de la tete du dossier, a
-/// cote du titre. Rien n'est lu a l'ouverture : le numero est lu au toucher,
-/// par `lire_contact_candidature` (lecture inscrite au journal du serveur,
-/// comme « Voir le contact »), puis la conversation s'ouvre par l'ouvreur
-/// unique (`ouvreurWhatsappProvider`). Le numero n'est garde nulle part.
-/// Une phrase vraie en haut de l'ecran quand rien ne peut s'ouvrir.
+/// Le bouton « WhatsApp » de la tete du dossier, a cote du titre. Rien n'est lu
+/// a l'ouverture : le numero est lu au toucher, par `lire_contact_candidature`
+/// (lecture inscrite au journal du serveur, comme « Voir le contact »), puis la
+/// conversation s'ouvre par l'ouvreur unique (`ouvreurWhatsappProvider`). Le
+/// numero n'est garde nulle part. Une phrase vraie en haut de l'ecran quand
+/// rien ne peut s'ouvrir.
 class BoutonWhatsappDossier extends ConsumerStatefulWidget {
   /// Cree le bouton du dossier [candidatureId].
   const BoutonWhatsappDossier({required this.candidatureId, super.key});

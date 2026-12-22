@@ -1,15 +1,13 @@
-// DYNAMIQUE-CHRONO-2 (directeur, 12/11/2026, points 5, 6 et 14 ;
-// `docs/current/salle/PLAN-RETOURS-2026-11-12.md`) : la logique de la
-// Dynamique chrono, sans widget, horloge injectee.
+// La logique de la Dynamique chrono, sans widget, horloge injectee.
 //
 // - file : une alerte a la fois, repli seul, marque laissee, meme famille qui
-//   remplace, toucher qui replie ou rouvre ;
+// remplace, toucher qui replie ou rouvre ;
 // - arrivees : rien pour ceux deja la, +1 puis +2 dans la meme fenetre ;
 // - pause proposee : Oui, Non, sans reponse (marque puis rappel, rien envoye ;
-//   delai de la direction lu du serveur, 5 min s'il manque),
-//   plus de proposition, serveur ancien, echec qui laisse la proposition,
-//   pause de priere (avance, decalage, depart seul), fin automatique (une
-//   fois, reessai apres un echec), debut et fin dits a tous, reprise passee.
+// delai de la direction lu du serveur, 5 min s'il manque), plus de proposition,
+// serveur ancien, echec qui laisse la proposition, pause de priere (avance,
+// decalage, depart seul), fin automatique (une fois, reessai apres un echec),
+// debut et fin dits a tous, reprise passee.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -190,8 +188,7 @@ void main() {
         p.alerte?.titre,
         t.salle.dynamique.arriveePrenom(prenom: 'Yasmine'),
       );
-      // SALLE-UN-SEUL-CORPS (11/12/2026) : une arrivee reste 2 s ; une autre
-      // dans ce temps fait rouler le nombre.
+      // Une arrivee reste 2 s ; une autre dans ce temps fait rouler le nombre.
       p.avancer(const Duration(seconds: 1));
       annoncerArrivees(
         p,
@@ -375,7 +372,7 @@ void main() {
         // La barre dit la fin a tous, par l'heure.
         expect(dyn.alerte?.titre, t.salle.dynamique.pauseFinie);
         cmd.echec = false;
-        // I7 : pas de reessai au battement suivant, l'attente d'abord.
+        // Pas de reessai au battement suivant, l'attente d'abord.
         pause.evaluer();
         await _attendre();
         expect(cmd.appels, hasLength(1), reason: 'attente apres un echec');
@@ -409,7 +406,6 @@ void main() {
       }
       expect(instants, <int>[0, 2, 6, 14, 30]);
       expect(cmd.appels, hasLength(PilotePause.essaisSeuls));
-      // La salle le dit a qui pilote : la marque reste, un toucher rouvre.
       final String titre = t.salle.dynamique.pauseFinNonConfirmee;
       expect(
         dyn.marques.map((MarqueChrono m) => m.libelle),

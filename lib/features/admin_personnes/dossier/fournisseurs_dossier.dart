@@ -1,7 +1,6 @@
-// V1-E-ELEVES-FAMILLES-B : les lectures du dossier de l'eleve (DECISION du
-// directeur du 28/11/2026, DECISIONS F5 et C7). Chaque lecture est
-// independante : le dossier d'un eleve reste lisible, avec sa fiche, meme si
-// la phase, le placement ou les signalements ne sont pas disponibles.
+// Chaque lecture est independante : le dossier d'un eleve reste lisible, avec
+// sa fiche, meme si la phase, le placement ou les signalements ne sont pas
+// disponibles.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

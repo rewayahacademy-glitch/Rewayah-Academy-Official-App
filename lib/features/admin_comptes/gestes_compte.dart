@@ -1,12 +1,10 @@
-// PERSONNES-UNE-PAGE, etape (f) : les gestes d'un compte, sortis de la page
-// « Comptes » pour servir aussi a la page unique « Personnes » (pilote,
-// 21/11/2026 : l'apercu de la page unique s'ouvrait sans geste, une regression
-// en production).
+// Etape (f) : les gestes d'un compte, sortis de la page « Comptes » pour servir
+// aussi a la page unique « Personnes ».
 //
 // Rien n'est reecrit : la demande d'admission, la coche « fondateur », la
 // suppression (confirmation, double verification, un resultat par compte) et
-// son bilan sont le code de `comptes_page.dart`, deplace ici tel quel. Les
-// deux pages l'appellent ; aucune ne decide un droit (le serveur refuse).
+// son bilan sont le code de `comptes_page.dart`, deplace ici tel quel. Les deux
+// pages l'appellent ; aucune ne decide un droit (le serveur refuse).
 library;
 
 import 'dart:async';
@@ -162,8 +160,8 @@ class BarreSuppressionComptes extends StatelessWidget {
     this.titre,
   });
 
-  /// Les autres operations de la selection, avant « Supprimer » (la relance
-  /// des eleves « A placer », LOT 3B) : des `ActionPrincipale` compactes.
+  /// Les autres operations de la selection, avant « Supprimer » : des
+  /// `ActionPrincipale` compactes.
   final List<Widget> operationsAvant;
 
   /// Le nombre de comptes choisis.
@@ -220,8 +218,8 @@ class BarreSuppressionComptes extends StatelessWidget {
   }
 }
 
-/// L2 des listes (constat du directeur, 01/11/2026) : une ligne « En
-/// attente » d'une demande d'admission porte l'action qui la debloque.
+/// L2 des listes : une ligne « En attente » d'une demande d'admission porte
+/// l'action qui la debloque.
 bool ouvreUneDemande(CompteAdmin c) => c.admissionATraiter;
 
 /// La population de la demande d'un compte : un adulte qui apprend pour
@@ -245,10 +243,10 @@ bool compteSupprimable(CompteAdmin c) => switch (c.role) {
   null => false,
 };
 
-/// V2-e (directeur, 03/11/2026) : la coche « fondateur », tenue par la
-/// direction, sur un membre du personnel au compte actif, dans les vues
-/// Direction et Enseignants. Proposee seulement quand le serveur a rendu
-/// les fondateurs : sans eux, la ligne ne saurait pas quoi proposer.
+/// La coche « fondateur », tenue par la direction, sur un membre du personnel
+/// au compte actif, dans les vues Direction et Enseignants. Proposee seulement
+/// quand le serveur a rendu les fondateurs : sans eux, la ligne ne saurait pas
+/// quoi proposer.
 bool porteLaCocheFondateur(
   CompteAdmin c,
   VueComptes vue,
@@ -319,7 +317,7 @@ List<EntreeAction> gestesDuCompte(
       libelle: t.admin.comptes.actionVoirDemande,
       icone: AppIcons.dossiers,
       // La demande de cette personne : son nom, en `extra`, jamais dans
-      // l'adresse (§5.9).
+      // l'adresse.
       onChoix: () => GoRouter.of(context).push<void>(
         Routes.adminPersonnesAdmissions,
         extra: (population: populationDeLaDemande(c), recherche: c.libelle),
@@ -389,7 +387,7 @@ Future<BilanSuppression?> supprimerComptes(
   onDebut?.call();
   BilanSuppression bilan;
   try {
-    // MFA-DIRECTION : en aal1, le code est demande puis le geste rejoue.
+    // En aal1, le code est demande puis le geste rejoue.
     final List<String> ids = <String>[
       for (final CompteAdmin c in comptes) c.profilId,
     ];
@@ -408,8 +406,8 @@ Future<BilanSuppression?> supprimerComptes(
       (ref.read(horsLigneProvider).value ?? false) ? r.horsLigne : r.echec,
     );
   }
-  // D2 : toutes les listes de personnes sont relues, pas seulement
-  // celle-ci ; le signal part apres la reponse du serveur (geste sensible).
+  // Toutes les listes de personnes sont relues, pas seulement celle-ci ; le
+  // signal part apres la reponse du serveur (geste sensible).
   ref.read(personnesModifieesProvider.notifier).signaler();
   return bilan;
 }

@@ -33,7 +33,6 @@ void main() {
     }
   });
 
-  // Le directeur craint les spams (22/12/2026).
   test('aucun ecran ouvert sans compte ne porte le numero', () {
     for (final String dossier in <String>[
       'lib/features/connexion',

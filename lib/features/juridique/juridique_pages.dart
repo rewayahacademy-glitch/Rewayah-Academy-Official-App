@@ -134,9 +134,9 @@ class TexteJuridiquePage extends ConsumerWidget {
       renseignes: renseignes,
       responsable: responsable,
       representantUe: ref.watch(representantUeProvider).asData?.value,
-      // REMB-14 : le delai de retractation de la politique en vigueur ; non
-      // lu, la phrase sans duree s'affiche (aucun etat d'erreur sur un texte).
-      // Les conditions le disent aussi, dans le droit de retractation.
+      // Le delai de retractation de la politique en vigueur ; non lu, la phrase
+      // sans duree s'affiche (aucun etat d'erreur sur un texte). Les conditions
+      // le disent aussi, dans le droit de retractation.
       delaiJours:
           texte == TexteJuridique.annulation ||
               texte == TexteJuridique.conditions

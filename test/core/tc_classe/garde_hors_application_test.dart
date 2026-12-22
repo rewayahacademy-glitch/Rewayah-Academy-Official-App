@@ -12,10 +12,9 @@ import 'package:rewayah_academy/core/video/video_session_provider.dart';
 
 import '../../teaching_core/e/faux/faux_classe.dart';
 
-/// HORS-SALLE-1 (directeur, 12/11/2026 au soir) : « l'enseignant ne doit pas
-/// etre prisonnier de sa salle ; [...] l'eleve, qui peut lui sortir de la
-/// salle sans que ca coupe, mais quand il sort de l'app, la le systeme doit
-/// lui donner un moment sans couper ».
+/// « l'enseignant ne doit pas etre prisonnier de sa salle ; [...] l'eleve, qui
+/// peut lui sortir de la salle sans que ca coupe, mais quand il sort de l'app,
+/// la le systeme doit lui donner un moment sans couper ».
 void main() {
   group('la regle, lue sur les capacites (jamais un role)', () {
     test('GUIDE-PRIME : qui conduit un cours sort apres le delai, la '
@@ -206,8 +205,7 @@ void main() {
     });
   });
 
-  // HORS-SALLE-2 (directeur, 12/11/2026 au soir) : « Toutes ses sorties de
-  // l'app doivent etre consignees sur le rapport. »
+  // « Toutes ses sorties de l'app doivent etre consignees sur le rapport. »
   group('le journal des sorties, au retour de l eleve', () {
     test('cache 20 s puis revenu : la sortie part au journal, sans '
         'sortie de la salle, avec l eleve de l appareil du tuteur', () async {
@@ -265,9 +263,8 @@ void main() {
     });
   });
 
-  // GUIDE-PRIME (11/12/2026, guide de l'enseignant, partie 10) : « si vous
-  // quittez la salle plus de 30 secondes pendant votre cours, l'application
-  // vous en sort et previent la direction ».
+  // « si vous quittez la salle plus de 30 secondes pendant votre cours,
+  // l'application vous en sort et previent la direction ».
   group('l enseignant d un cours (GUIDE-PRIME)', () {
     test('cache 29 s puis revenu : rien, aucun signalement', () async {
       final _Banc b = _Banc.enseignant(
@@ -516,10 +513,10 @@ class _Banc {
 
   final List<String> journal = <String>[];
 
-  /// GUIDE-PRIME : les sorties de l'enseignant signalees au serveur.
+  /// Les sorties de l'enseignant signalees au serveur.
   final List<(String, int)> signalements = <(String, int)>[];
 
-  /// HORS-SALLE-2 : les sorties envoyees au journal.
+  /// Les sorties envoyees au journal.
   final List<(String, int, bool, String?)> notes =
       <(String, int, bool, String?)>[];
   late final FauxMoteurClasse moteur;

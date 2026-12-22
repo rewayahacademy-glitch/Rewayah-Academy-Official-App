@@ -607,7 +607,7 @@ class FauxServicePriere implements ServicePriere {
   /// Les lieux retires, dans l'ordre.
   final List<String> retires = <String>[];
 
-  /// Les corrections de la direction, dans l'ordre (PRIERE-2).
+  /// Les corrections de la direction, dans l'ordre.
   final List<
     ({
       String enseignantId,
@@ -623,7 +623,7 @@ class FauxServicePriere implements ServicePriere {
   /// Vrai : toute ecriture echoue.
   bool echecEcriture = false;
 
-  /// La liste a lire rendue a la direction (PRIERE-2).
+  /// La liste a lire rendue a la direction.
   List<VueEnseignantPriere> vueRendue = const <VueEnseignantPriere>[];
 
   /// Les positions partagees par l'enseignant, dans l'ordre.

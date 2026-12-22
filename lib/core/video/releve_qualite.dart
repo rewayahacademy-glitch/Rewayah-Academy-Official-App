@@ -1,31 +1,27 @@
-// Lot RESEAU-PREUVE (directeur, 11/11/2026 ; cahier de la salle §6, defaut
-// R-2) : l'envoi borne du releve de qualite de connexion. Dart pur, sans SDK
-// ni widget.
+// L'envoi borne du releve de qualite de connexion. Dart pur, sans SDK ni
+// widget.
 //
-// **Ce qui part de l'appareil, et rien d'autre** : quand l'etat filtre du
-// lien de CE participant change (`seuils_reseau.dart` : 3 s tenues), un des
-// trois mots « bon », « faible », « perdu », et si son micro est ouvert.
-// Jamais de son, d'image, d'adresse, de mesure brute, ni l'heure de
-// l'appareil : l'heure est celle du serveur, a l'ecriture. Jamais l'etat d'un
-// autre participant : le serveur refuse d'ecrire la ligne d'un autre
-// (`noter_qualite_lien`, migration 20261123700100).
+// **Ce qui part de l'appareil, et rien d'autre** : quand l'etat filtre du lien
+// de CE participant change (`seuils_reseau.dart` : 3 s tenues), un des trois
+// mots « bon », « faible », « perdu », et si son micro est ouvert. Jamais de
+// son, d'image, d'adresse, de mesure brute, ni l'heure de l'appareil : l'heure
+// est celle du serveur, a l'ecriture. Jamais l'etat d'un autre participant : le
+// serveur refuse d'ecrire la ligne d'un autre (`noter_qualite_lien`, migration
+// 20261123700100).
 //
-// **Rien n'est garde pour un eleve mineur** : le serveur le refuse (il
-// connait le type de l'eleve, pas l'appareil), et l'appareil se tait pour le
-// reste de l'entree en salle. Meme chose pour une personne dont la direction
-// a accepte l'opposition, et tant que le releve n'est pas installe.
+// **Rien n'est garde pour un eleve mineur** : le serveur le refuse (il connait
+// le type de l'eleve, pas l'appareil), et l'appareil se tait pour le reste de
+// l'entree en salle. Meme chose pour une personne dont la direction a accepte
+// l'opposition, et tant que le releve n'est pas installe.
 //
 // **Pourquoi l'appareil** : le serveur de visio ne dit la qualite d'un lien
-// qu'aux applications connectees ; ni ses webhooks ni la liste des
-// participants ne la portent.
+// qu'aux applications connectees ; ni ses webhooks ni la liste des participants
+// ne la portent.
 //
 // **Le rythme** : une ligne au plus toutes les [intervalleEnvoi]. Un etat qui
 // change plus vite n'est pas perdu : le dernier etat part a l'echeance. Le
-// serveur tient la meme borne de son cote (8 s) ; l'appareil ne fait que ne
-// pas l'atteindre.
-//
-// Ce que la loi permet de garder, pourquoi, combien de temps et qui lit :
-// `docs/current/salle/DROIT-RELEVE-QUALITE.md`.
+// serveur tient la meme borne de son cote (8 s) ; l'appareil ne fait que ne pas
+// l'atteindre.
 
 import 'dart:async';
 

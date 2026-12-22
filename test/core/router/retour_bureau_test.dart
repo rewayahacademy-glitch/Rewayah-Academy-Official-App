@@ -1,6 +1,5 @@
-// BUREAU-NAV (contrat de navigation du 20/11/2026, §4 et §6) : le parent
-// logique du retour du bureau quand rien n'est empile, et le maillon de la
-// liste du fil d'Ariane qui garde son filtre. Calcul pur, sans routeur.
+// Le parent logique du retour du bureau quand rien n'est empile, et le maillon
+// de la liste du fil d'Ariane qui garde son filtre. Calcul pur, sans routeur.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';

@@ -46,8 +46,7 @@ const String typeRappelDiscret = 'tc.realtime.rappel_discret';
 /// **Un sujet nomme, jamais le canal nu.** Le socle pose deja la regle pour
 /// `sujetContenuPresente` : LiveKit laisse passer n'importe quel paquet, et un
 /// recepteur qui ne filtrerait pas lirait un paquet etranger comme un ordre
-/// pedagogique. Le sujet du lot F est distinct de celui du socle : les deux
-/// protocoles coexistent sans se lire l'un l'autre.
+/// pedagogique.
 const String sujetProtocolePedagogique = 'tc-pedagogique';
 
 /// Ce qui a motive une revision de l'etat partage.

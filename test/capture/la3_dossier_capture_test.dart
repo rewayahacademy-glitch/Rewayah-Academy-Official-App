@@ -1,10 +1,6 @@
-// Captures de recette du sous-paquet LA-3 : dossier /attente refondu, texte
-// signe (variante observation) et /tuteur/compte/consentements (phase A,
-// section A du 05_LOTS_PHASE1.md, sous-paquet 3).
-//
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md). Routeur scope aux
-// routes du parcours (meme schema que test/capture/la2_inscription_capture_test.dart
-// et test/features/attente_test.dart / consentements_test.dart).
+// Saute sans CAPTURE_DIR. Routeur scope aux routes du parcours (meme schema que
+// test/capture/la2_inscription_capture_test.dart et
+// test/features/attente_test.dart / consentements_test.dart).
 
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -163,8 +159,8 @@ void main() {
           routes: _routesAttente(),
           depart: Routes.attenteContrat,
           mode: mode,
-          // L11 : le contrat lit l'etat du dossier ; sans surcharge, il
-          // allait chercher le vrai client Supabase et l'ecran tombait.
+          // Le contrat lit l'etat du dossier ; sans surcharge, il allait
+          // chercher le vrai client Supabase et l'ecran tombait.
           surcharges: _surchargesContrat(),
         );
         debugPrint(

@@ -22,20 +22,18 @@ import '../consentements/texte_observation.dart' show CaseAccordTexte;
 import '../suivi_foyer/filtres_historique.dart' show dateCourte;
 import 'texte_accord_sorties.dart';
 
-/// HORS-SALLE-2 : l'accord du journal des sorties de l'application
-/// (`/tuteur/compte/sorties` pour le tuteur, `/compte/sorties` pour l'eleve
-/// adulte autonome).
+/// L'accord du journal des sorties de l'application (`/tuteur/compte/sorties`
+/// pour le tuteur, `/compte/sorties` pour l'eleve adulte autonome).
 ///
-/// Le tuteur a une carte par enfant mineur du foyer ; l'eleve adulte une
-/// seule, pour lui-meme. Le texte (PROPOSITION a valider par le directeur)
-/// une fois, puis les cartes : la case jamais precochee, ou « Accepte le … »
-/// et « Retirer mon accord ». Un seul bouton plein, « Enregistrer mon
-/// accord », pour les cases cochees. La liste vient du serveur, qui decide
-/// qui peut donner l'accord pour qui (`accords_sorties`).
+/// Le tuteur a une carte par enfant mineur du foyer ; l'eleve adulte une seule,
+/// pour lui-meme. Le texte une fois, puis les cartes : la case jamais
+/// precochee, ou « Accepte le … » et « Retirer mon accord ». Un seul bouton
+/// plein, « Enregistrer mon accord », pour les cases cochees. La liste vient du
+/// serveur, qui decide qui peut donner l'accord pour qui (`accords_sorties`).
 ///
-/// Tant que la direction n'a pas allume le journal, la page n'est pas
-/// proposee dans le Compte ; atteinte par son adresse, elle le dit et ne
-/// montre aucune case.
+/// Tant que la direction n'a pas allume le journal, la page n'est pas proposee
+/// dans le Compte ; atteinte par son adresse, elle le dit et ne montre aucune
+/// case.
 class AccordSortiesPage extends ConsumerStatefulWidget {
   /// Cree la page.
   const AccordSortiesPage({super.key, this.onRetour});

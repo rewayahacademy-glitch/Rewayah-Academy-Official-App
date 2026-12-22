@@ -1,28 +1,27 @@
-// Le panneau du canal (`StudioSharedAssetsPanel`, spec section 9.3 ;
-// COM-W03, colonne de droite ; Enregistrer, spec section 8.3).
+// Le panneau du canal.
 //
 // Dans l'ordre de la maquette (la composition fait foi, pas son style) :
 //
 // - A propos : le canal, sa section, son statut de visibilite en toutes
-//   lettres, son nombre de membres, et « Enregistrer » ;
+// lettres, son nombre de membres, et « Enregistrer » ;
 // - Membres : nom et fonction deja rediges, jamais une coordonnee ni une
-//   presence en ligne (aucun contrat) ;
-// - Elements epingles, Fichiers recents, Liens utiles : rendus seulement
-//   s'ils ont quelque chose a montrer (aucune section vide decorative) ;
-// - Parametres du canal : seulement si le canal rendu porte la capacite
-//   (COM-BR-16, forme b), jamais d'apres un role.
+// presence en ligne (aucun contrat) ;
+// - Elements epingles, Fichiers recents, Liens utiles : rendus seulement s'ils
+// ont quelque chose a montrer (aucune section vide decorative) ;
+// - Parametres du canal : seulement si le canal rendu porte la capacite, jamais
+// d'apres un role.
 //
 // Ce n'est PAS une Bibliotheque pedagogique (spec section 9.3) : pas de
-// vignette, pas de catalogue, pas de filtre ; un fichier n'affiche que son
-// nom, son type et sa taille, jamais une adresse (spec section 12).
-// « Enregistrer » garde une reference vers l'objet (canal, element), jamais
-// une copie (spec section 8.3) ; il n'est propose que si le service des
-// elements enregistres repond (COM-BR-12), sinon il n'est pas rendu.
+// vignette, pas de catalogue, pas de filtre ; un fichier n'affiche que son nom,
+// son type et sa taille, jamais une adresse (spec section 12). « Enregistrer »
+// garde une reference vers l'objet (canal, element), jamais une copie (spec
+// section 8.3) ; il n'est propose que si le service des elements enregistres
+// repond, sinon il n'est pas rendu.
 //
-// Ce qu'on ne reprend pas de la maquette : les tuiles de compteurs colorees
-// (« 28 fichiers », « 1 evenement »), « Voir tout », les menus a trois
-// points, la presence en ligne et l'etiquette de role des membres
-// (UX_REVIEW L0, ecarts 13 et 14).
+// Ce qu'on ne reprend pas de la maquette : les tuiles de compteurs colorees («
+// 28 fichiers », « 1 evenement »), « Voir tout », les menus a trois points, la
+// presence en ligne et l'etiquette de role des membres (UX_REVIEW L0, ecarts 13
+// et 14).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,10 +40,10 @@ import 'liste_canaux.dart';
 import 'port_studio.dart';
 import 'visibilite_canal.dart';
 
-/// L'icone d'un element partage dans un canal (D-FUS-9, decision du
-/// directeur du 05/10) : la nature de sa piece quand il en a une, sinon
-/// l'epingle, le lien, ou le document (`file-text`) pour un fichier sans
-/// piece decrite : un fichier ne s'affiche jamais avec une epingle.
+/// L'icone d'un element partage dans un canal : la nature de sa piece quand il
+/// en a une, sinon l'epingle, le lien, ou le document (`file-text`) pour un
+/// fichier sans piece decrite : un fichier ne s'affiche jamais avec une
+/// epingle.
 AppIcon iconeElementPartage(ElementPartage e) => switch (e.piece) {
   final PieceJointe piece => CartePieceJointe.iconeNature(piece.nature),
   null => switch (e.nature) {
@@ -218,8 +217,8 @@ class PanneauPartages extends StatelessWidget {
           lignes: <LigneRubrique>[
             for (final Participant m in canal.membres)
               LigneRubrique(
-                // PHOTOS-A : la photo du membre par son id de profil ; un
-                // membre sans profil garde ses initiales.
+                // La photo du membre par son id de profil ; un membre sans
+                // profil garde ses initiales.
                 meneur: AvatarNom.vertical(
                   prenom: m.nomAffiche,
                   personneId: m.profilId,

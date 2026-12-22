@@ -1,6 +1,6 @@
-// FN-111 (parcours 3, piege 3.1, 31/10/2026) : un lien de connexion ouvert sur
-// un autre appareil ou dans un autre navigateur arrivait sur « Se connecter »
-// sans un mot. La page le dit maintenant, en tete, et dit quoi faire.
+// Un lien de connexion ouvert sur un autre appareil ou dans un autre navigateur
+// arrivait sur « Se connecter » sans un mot. La page le dit maintenant, en
+// tete, et dit quoi faire.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,14 +1,13 @@
-// DISPO-1 (directeur, 01/10 23:16) : les disponibilites de l'enseignant se
-// lisent et se saisissent par plages « Lundi | de 17 h | a 23 h », plus par
-// une grille de cases jour x heure.
+// Les disponibilites de l'enseignant se lisent et se saisissent par plages «
+// Lundi | de 17 h | a 23 h », plus par une grille de cases jour x heure.
 //
 // Tout part du vrai ecran `CreneauxPage` et passe par de vrais gestes ; les
 // ecritures sont lues sur le `FauxServicePlanning` (heure par heure, comme
 // `weekly_availability` les stocke).
 //
-// Contre-epreuve : ce fichier echoue sur l'ancien `creneaux_page.dart`
-// (liste par jour « 17 h, 18 h » et grille de cases) : ni ligne « de 17 h »,
-// ni « Ajouter une plage ».
+// Contre-epreuve : ce fichier echoue sur l'ancien `creneaux_page.dart` (liste
+// par jour « 17 h, 18 h » et grille de cases) : ni ligne « de 17 h », ni «
+// Ajouter une plage ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -94,8 +93,8 @@ Widget _hote(
     serviceReseauProvider.overrideWithValue(
       FauxServiceReseau(horsLigneRendu: horsLigne),
     ),
-    // FUSEAU-IDENTITE-PRO : le fuseau du profil vient de `mon_horloge`
-    // (donnees de test ; `null` : un profil sans fuseau).
+    // Le fuseau du profil vient de `mon_horloge` (donnees de test ; `null` : un
+    // profil sans fuseau).
     monHorlogeProvider.overrideWith(
       (_) async => MonHorloge(
         maintenantServeur: DateTime.utc(2026, 11, 12, 9),
@@ -124,8 +123,8 @@ Widget _hote(
             ),
             home: const CreneauxPage(),
           )
-        // H12-BIS : le reglage du fuseau ouvre la page de la ville ; le test
-        // qui le touche monte l'ecran sous un routeur.
+        // Le reglage du fuseau ouvre la page de la ville ; le test qui le
+        // touche monte l'ecran sous un routeur.
         : MaterialApp.router(
             theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -134,8 +133,8 @@ Widget _hote(
   ),
 );
 
-/// H12-BIS : les disponibilites, puis la page de la ville (une page muette
-/// qui se referme : la vraie est prouvee dans `ville_page_test.dart`).
+/// Les disponibilites, puis la page de la ville (une page muette qui se referme
+/// : la vraie est prouvee dans `ville_page_test.dart`).
 GoRouter _routeurVille() => GoRouter(
   initialLocation: Routes.enseignantCreneaux,
   routes: <RouteBase>[
@@ -268,9 +267,6 @@ void main() {
       ]);
     });
 
-    // DISPO-1b : en colonnes, le filet entre deux lignes court sous les
-    // trois colonnes (jour, « de », « a »), comme sur les autres listes a
-    // filets : il commence au bord du jour, pas a la colonne « a ».
     for (final double largeur in <double>[800, 1440]) {
       testWidgets('colonnes a $largeur : le filet commence sous le jour', (
         WidgetTester tester,
@@ -533,9 +529,8 @@ void main() {
       );
     });
 
-    // Verification croisee DISPO-1b : une plage touchee deplacee, le meme
-    // jour, dans une plage posee perd ses anciennes heures. Ce n'est pas
-    // « deja posee, rien ne change » : c'est une fusion, et elle se dit.
+    // Ce n'est pas « deja posee, rien ne change » : c'est une fusion, et elle
+    // se dit.
     testWidgets('plage deplacee dans une plage posee du meme jour : fusion '
         'dite, anciennes heures retirees', (WidgetTester tester) async {
       final FauxServicePlanning planning = FauxServicePlanning()
@@ -798,10 +793,9 @@ void main() {
     }
   });
 
-  // FUSEAU-IDENTITE-PRO (garde-cap, 12/11/2026) : sans fuseau du profil,
-  // aucune disponibilite ne se pose ; la phrase le dit et mene au reglage.
-  // R3 : les disponibilites sans fuseau du profil, 390, clair, sombre et
-  // arabe. Donnees fictives. Jamais sans CAPTURE_DIR.
+  // Sans fuseau du profil, aucune disponibilite ne se pose ; la phrase le dit
+  // et mene au reglage. Les disponibilites sans fuseau du profil, 390, clair,
+  // sombre et arabe. Donnees fictives. Jamais sans CAPTURE_DIR.
   group('Capture : disponibilites sans fuseau', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String nom, AppLocale langue, ThemeMode theme)
@@ -858,10 +852,10 @@ void main() {
         await tester.tap(find.text(_de(17)), warnIfMissed: false);
         await tester.pumpAndSettle();
         expect(_feuille, findsNothing);
-        // H12-BIS : le lien ouvre la page de la ville (la meme que
-        // l'Identite professionnelle et les Informations), seule facon de
-        // poser le fuseau ; elle revient ici. Contre-preuve : l'ancienne
-        // feuille n'ecrivait que le fuseau, sans la ville.
+        // Le lien ouvre la page de la ville (la meme que l'Identite
+        // professionnelle et les Informations), seule facon de poser le fuseau
+        // ; elle revient ici. Contre-preuve : l'ancienne feuille n'ecrivait que
+        // le fuseau, sans la ville.
         await _toucher(
           tester,
           find.byKey(const ValueKey<String>('plages-regler-fuseau')),
@@ -915,8 +909,6 @@ void main() {
     });
   });
 
-  // Captures LOT 4 bis (CAPTURE_DIR=docs/current/captures/E2E/LOT4BIS-AVIS),
-  // vraies polices : « Rien a enregistrer », une information sans coche.
   group('captures LOT 4 bis', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

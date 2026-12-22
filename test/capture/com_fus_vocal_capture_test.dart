@@ -1,10 +1,5 @@
-// Revue COM-FUS : captures de recette d'une bulle de canal qui ne porte
-// qu'un vocal (texte vide : la bulle va du nom de l'auteur au lecteur
-// `LecteurVocalRecu`), dans le vrai Studio, a 390 et 1440, en francais et en
-// arabe (RTL).
-//
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Mode
-// d'emploi : `test/capture/LISEZ-MOI.md`. Donnees : fixtures de test.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees :
+// fixtures de test.
 
 import 'dart:io';
 import 'dart:typed_data';

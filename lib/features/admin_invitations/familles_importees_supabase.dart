@@ -1,6 +1,5 @@
-// I1 (02/11/2026) : l'adaptateur Supabase des invitations des familles
-// importees, sur `invitations_familles_importees`,
-// `envoyer_invitation_famille_importee` et
+// L'adaptateur Supabase des invitations des familles importees, sur
+// `invitations_familles_importees`, `envoyer_invitation_famille_importee` et
 // `envoyer_invitations_familles_importees` (migration 20261105300000).
 //
 // Les issues metier arrivent dans la reponse (statut), jamais en exception ;

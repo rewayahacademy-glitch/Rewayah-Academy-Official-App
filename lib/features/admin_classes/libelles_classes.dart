@@ -1,6 +1,6 @@
-// GESTION-CLASSES, CL-E2 : la mise en mots de la page Classes. Fonctions pures :
-// l'ecran ne decide rien, il dit ce que le serveur calcule (phase, signaux,
-// public). Vocabulaire : `mots-rewayah` (« classe », jamais « groupe »).
+// CL-E2 : la mise en mots de la page Classes. Fonctions pures : l'ecran ne
+// decide rien, il dit ce que le serveur calcule (phase, signaux, public).
+// Vocabulaire : `mots-rewayah` (« classe », jamais « groupe »).
 
 import '../../core/classes/nom_classe_distinct.dart';
 import '../../core/gestion_eleves/modeles_classes.dart';

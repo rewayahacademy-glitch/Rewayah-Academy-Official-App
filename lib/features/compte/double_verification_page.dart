@@ -1,22 +1,20 @@
-/// MFA-DIRECTION (garde-cap G12, pilote, 03/11/2026) : Compte > Securite de
-/// la direction (`/compte/securite`).
+/// Compte > Securite de la direction (`/compte/securite`).
 ///
-/// MFA-ADMIN (directeur, 15/12/2026) : la direction passe desormais la
-/// seconde etape A CHAQUE CONNEXION, sur la page du controleur
-/// (`MfaControleurPage`, capacite `mfaRequise`), qui enrole le premier facteur.
-/// Cette page ne sert plus qu'a voir que la double verification est activee ;
-/// son enrolement reste pour un compte qui y arriverait sans facteur. Le code
-/// des gestes sensibles ([demanderDoubleVerification]) est alors deja donne :
-/// le jeton est en `aal2`.
+/// La direction passe desormais la seconde etape A CHAQUE CONNEXION, sur la
+/// page du controleur (`MfaControleurPage`, capacite `mfaRequise`), qui enrole
+/// le premier facteur. Cette page ne sert plus qu'a voir que la double
+/// verification est activee ; son enrolement reste pour un compte qui y
+/// arriverait sans facteur. Le code des gestes sensibles
+/// ([demanderDoubleVerification]) est alors deja donne : le jeton est en
+/// `aal2`.
 ///
-/// MFA-APPAREIL (directeur, 15/12/2026) : sous la carte « activee », ce que
-/// cet appareil retient (« Cet appareil est memorise jusqu'au … ») et le geste
-/// « Oublier cet appareil », qui revoque la session rangee et efface la
-/// memoire.
+/// Sous la carte « activee », ce que cet appareil retient (« Cet appareil est
+/// memorise jusqu'au … ») et le geste « Oublier cet appareil », qui revoque la
+/// session rangee et efface la memoire.
 ///
 /// Le niveau `aal2` est pose par le serveur d'authentification ; rien ici ne
-/// l'accorde. Etats : chargement, activee, a activer (enrolement), erreur,
-/// hors ligne.
+/// l'accorde. Etats : chargement, activee, a activer (enrolement), erreur, hors
+/// ligne.
 library;
 
 import 'package:flutter/material.dart';

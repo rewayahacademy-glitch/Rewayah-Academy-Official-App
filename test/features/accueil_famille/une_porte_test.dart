@@ -1,9 +1,8 @@
-// ACCUEIL-TUTEUR-UNE-PORTE (directeur, 09/11/2026) : la rangee des profils est
-// le premier bloc de l'Accueil famille, a la meme place pour tout le monde.
-// Sous le profil du TITULAIRE, et seulement quand la capacite « eleve autonome »
-// est servie, un lien « Ouvrir mon espace eleve » mene a l'espace d'eleve ; un
-// profil d'enfant n'en a pas. Le retour vers le foyer, dans l'espace adulte,
-// ne change pas.
+// La rangee des profils est le premier bloc de l'Accueil famille, a la meme
+// place pour tout le monde. Sous le profil du TITULAIRE, et seulement quand la
+// capacite « eleve autonome » est servie, un lien « Ouvrir mon espace eleve »
+// mene a l'espace d'eleve ; un profil d'enfant n'en a pas. Le retour vers le
+// foyer, dans l'espace adulte, ne change pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -170,7 +169,7 @@ void main() {
 
       await tester.tap(_lien);
       await stabiliser(tester);
-      // NAV-FAMILLE-ENSEIGNANT : l'espace porte son origine.
+      // L'espace porte son origine.
       expect(lieu(routeur), Routes.espaceEleveDepuisFamille);
       expect(find.byType(AccueilAdultePage), findsOneWidget);
 
@@ -267,9 +266,9 @@ void main() {
     }
   });
 
-  // H5-H6 (17/12/2026, FAM-6) : le tuteur entre dans son espace d'eleve ; le
-  // retour (systeme, geste, navigateur) ne le ramene jamais a la famille. Il y
-  // revient par la carte qui nomme la famille.
+  // Le tuteur entre dans son espace d'eleve ; le retour (systeme, geste,
+  // navigateur) ne le ramene jamais a la famille. Il y revient par la carte qui
+  // nomme la famille.
   group('FAM-6 : le retour ne fait pas quitter l espace de l eleve', () {
     testWidgets('retour du systeme et glissement du bord : on reste dans '
         'l espace de l eleve', (WidgetTester tester) async {

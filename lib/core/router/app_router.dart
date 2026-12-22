@@ -374,15 +374,15 @@ import 'routes.dart';
 import 'routes_gestion_eleves.dart';
 
 /// Tous les morceaux differes de l'application, precharges en silence apres
-/// l'ouverture (`PrechargementMorceaux`, MISE-A-JOUR-SILENCIEUSE, 15/12/2026).
+/// l'ouverture.
 List<MorceauDiffere> get morceauxDifferesApplication => <MorceauDiffere>[
   ...morceauxDifferesRouteur,
   ...morceauxDifferesTcC,
   ...morceauxDifferesDemandesCreneaux,
 ];
 
-/// Les ecrans charges a la demande par ce routeur (lot ouverture rapide,
-/// 29/10/2026), pour les precharger d'un coup (`test/flutter_test_config.dart`).
+/// Les ecrans charges a la demande par ce routeur, pour les precharger d'un
+/// coup (`test/flutter_test_config.dart`).
 final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_acces_agents_page', d_acces_agents_page.loadLibrary),
   ('d_admin_offres_page', d_admin_offres_page.loadLibrary),
@@ -473,9 +473,8 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
 /// Le routeur de l'application.
 ///
 /// **Un seul routeur, pour toutes les plateformes**, puisque le Web est ouvert
-/// a tous les roles (ADR-008). Aucune branche de navigation par plateforme,
-/// aucune arborescence dupliquee entre le mode enfant et le mode standard
-/// (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-2-core-flutter.md` section 3).
+/// a tous les roles. Aucune branche de navigation par plateforme, aucune
+/// arborescence dupliquee entre le mode enfant et le mode standard.
 ///
 /// `tool/verifier_jetons.dart` echoue si un second fichier du depot construit
 /// un `GoRouter`.
@@ -488,19 +487,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
   });
   ref.onDispose(rafraichisseur.dispose);
 
-  // --- DASH-EA-PROD : capacite « accueil adulte » ---------------------------
-  // La redirection de `/eleve` vers l'Accueil adulte depend d'une capacite
-  // lue apres la session : le routeur se reveille quand elle change.
   ref.listen<bool>(capaciteAccueilAdulteProvider, (bool? _, bool _) {
     rafraichisseur.declencher();
   });
-  // --- fin du bloc DASH-EA-PROD ---------------------------------------------
 
-  // V1-EQUIPE-INVITER-EXISTANT : les capacites d'equipe d'un enseignant ou d'un
-  // comptable se lisent apres la session (`mes_capacites`), et changent a son
-  // acceptation ; le routeur se reveille quand elles changent.
-  // Differe : la lecture peut etre lancee pendant une construction (une page qui
-  // lit les capacites), et le routeur ne se notifie pas pendant qu'on construit.
+  // Differe : la lecture peut etre lancee pendant une construction (une page
+  // qui lit les capacites), et le routeur ne se notifie pas pendant qu'on
+  // construit.
   ref.listen<CapacitesDirection?>(capacitesBureauProvider, (
     CapacitesDirection? _,
     CapacitesDirection? _,
@@ -511,14 +504,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
     unawaited(Future<void>.microtask(rafraichisseur.declencher));
   });
 
-  // Admission, lot B : l'atterrissage de l'eleve adulte inscrit « pour moi »
-  // se lit apres la session ; le routeur se reveille quand il change.
   ref.listen<bool>(atterrissageAdulteProvider, (bool? _, bool _) {
     rafraichisseur.declencher();
   });
 
-  // IMM-ACCUEIL-FRONT : l'accueil des inscrits se decide apres la
-  // reclamation ; le routeur se reveille quand il change.
+  // L'accueil des inscrits se decide apres la reclamation ; le routeur se
+  // reveille quand il change.
   ref.listen<bool>(accueilInscritsEnAttenteProvider, (bool? _, bool _) {
     rafraichisseur.declencher();
   });
@@ -529,8 +520,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
     rafraichisseur.declencher();
   });
 
-  // HORLOGE-ET-LIEU (partie B) : l'etape de la ville se decide apres la
-  // session (lecture serveur) ; le routeur se reveille quand elle change.
+  // L'etape de la ville se decide apres la session (lecture serveur) ; le
+  // routeur se reveille quand elle change.
   ref.listen<bool>(villeAFournirProvider, (bool? _, bool _) {
     rafraichisseur.declencher();
   });
@@ -543,15 +534,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
     ref.read(sessionProvider).role,
   );
 
-  // INVITATION-ENSEIGNANT-REPARE (14/11/2026) : le code d'un lien d'invitation
-  // est retenu des l'ouverture de l'application, avant toute redirection (une
-  // session deja ouverte, un retour a la connexion simple) : la creation du
-  // compte le retrouve, la fonction `invitation-compte` est appelee avec lui.
+  // Le code d'un lien d'invitation est retenu des l'ouverture de l'application,
+  // avant toute redirection (une session deja ouverte, un retour a la connexion
+  // simple) : la creation du compte le retrouve, la fonction
+  // `invitation-compte` est appelee avec lui.
   retenirInvitationDepuisAdresse(Uri.base);
 
-  // H5-H6 (STU-3, FAM-6) : la garde des contextes du retour du navigateur lit
-  // l'adresse que ce routeur montre, et le dernier contexte ou il est passe
-  // (`RetourFermeFeuille`).
+  // La garde des contextes du retour du navigateur lit l'adresse que ce routeur
+  // montre, et le dernier contexte ou il est passe (`RetourFermeFeuille`).
   GoRouter? cree;
   void noter() {
     final GoRouter? r = cree;
@@ -603,7 +593,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       final String? renvoi = deciderRedirection(
         session: session,
         cheminDemande: etat.matchedLocation,
-        // SITUATIONS-GRAVES : apres un rechargement, la reprise de l'onglet.
+        // Apres un rechargement, la reprise de l'onglet.
         billet: billetDe(etat.extra, chemin: etat.matchedLocation),
         maintenant: DateTime.now(),
         // Aucune route ne correspond : la page introuvable, pas un renvoi
@@ -623,9 +613,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         appareilEleve: appareilDEleveIci(),
         espaceEleveDemande: espaceEleveDemandeIci(),
       );
-      // H19-E : un renvoi du routeur d'un espace a un autre (l'eleve adulte
-      // renvoye de l'accueil de la famille a son espace, une page refusee)
-      // n'est pas un geste de la personne : il ne s'annonce pas.
+      // Un renvoi du routeur d'un espace a un autre (l'eleve adulte renvoye de
+      // l'accueil de la famille a son espace, une page refusee) n'est pas un
+      // geste de la personne : il ne s'annonce pas.
       RetourFermeFeuille.noterRenvoi(demande: etat.uri, vers: renvoi);
       return renvoi;
     },
@@ -650,8 +640,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.horsLigne,
         builder: (BuildContext _, GoRouterState _) => const PageHorsLigne(),
       ),
-      // INVITATION-SECOND-ADULTE (07/11/2026) : le lien d'une invitation de
-      // foyer ouvert par un compte deja connecte (rien n'est consomme).
+      // Le lien d'une invitation de foyer ouvert par un compte deja connecte
+      // (rien n'est consomme).
       GoRouteSure(
         path: Routes.invitationFoyer,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
@@ -663,11 +653,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRouteSure(
         path: Routes.connexion,
-        // Admission, lot B : creer un compte passe d'abord par le
-        // questionnaire (fiche du 29/10, « compte en dernier »), sauf avec un
-        // code d'invitation.
-        // ENTREE-ORDRE (05/11/2026) : sans compte connu sur l'appareil, ni
-        // lien recu, ni contexte dans l'adresse, le questionnaire d'abord.
+        // Sans compte connu sur l'appareil, ni lien recu, ni contexte dans
+        // l'adresse, le questionnaire d'abord.
         redirect: (BuildContext _, GoRouterState etat) {
           // L'adulte qui ouvre un autre de ses appareils « pour ses cours ».
           retenirEspaceEleveDepuisAdresse(etat.uri);
@@ -714,24 +701,20 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           courrielInitial: etat.extra is String ? etat.extra! as String : null,
         ),
       ),
-      // Plus de pages de presentation avant la connexion (directeur, 17/10 :
-      // la page d'accueil du site suffit). L'ancienne adresse, encore dans des
-      // signets et des PWA installees, mene a la connexion.
+      // Plus de pages de presentation avant la connexion. L'ancienne adresse,
+      // encore dans des signets et des PWA installees, mene a la connexion.
       GoRouteSure(
         path: Routes.bienvenue,
         redirect: (BuildContext _, GoRouterState _) => Routes.connexion,
       ),
       GoRouteSure(
         path: Routes.inscription,
-        // ACCUEIL-INVITE (09/11/2026) : une adresse invitee (foyer, equipe,
-        // candidat) est d'abord accueillie ; sans invitation, l'inscription
-        // habituelle, inchangee.
+        // Une adresse invitee (foyer, equipe, candidat) est d'abord accueillie
+        // ; sans invitation, l'inscription habituelle, inchangee.
         builder: (BuildContext _, GoRouterState _) =>
             const PorteAccueilInvite(enfant: InscriptionPage()),
       ),
       // Les quatre etapes de l'inscription, sous la porte `inscription` (R4).
-      // `/inscription` garde son ecran existant tant que le lot A n'a pas
-      // livre les etapes.
       GoRouteSure(
         path: Routes.inscriptionUsage,
         builder: (BuildContext _, GoRouterState _) => const UsageEtape(),
@@ -750,8 +733,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           comptable: true,
         ),
       ),
-      // Suite de BE-2a-2 : l'inscription d'un associe invite (code, prenom, nom,
-      // genre). Sous la porte `inscription`.
+      // Sous la porte `inscription`.
       GoRouteSure(
         path: Routes.inscriptionAssocie,
         builder: (BuildContext _, GoRouterState etat) =>
@@ -765,7 +747,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.inscriptionGenre,
         builder: (BuildContext _, GoRouterState _) => const GenreEtape(),
       ),
-      // CAND-04 : le telephone du candidat enseignant.
+      // Le telephone du candidat enseignant.
       GoRouteSure(
         path: Routes.inscriptionTelephone,
         builder: (BuildContext _, GoRouterState _) => const TelephoneEtape(),
@@ -775,9 +757,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext _, GoRouterState _) =>
             const RecapitulatifEtape(),
       ),
-      // `AGT-00` : l'entree d'un agent IA (ADR-025). Publique, puisqu'un
-      // porteur de jeton n'a par definition aucune session ; elle n'ouvre rien
-      // par elle-meme, l'observation se decide dans `main()`.
+      // Publique, puisqu'un porteur de jeton n'a par definition aucune session
+      // ; elle n'ouvre rien par elle-meme, l'observation se decide dans
+      // `main()`.
       GoRouteSure(
         path: Routes.agentEntree,
         builder: (BuildContext _, GoRouterState _) => const AgentEntreePage(),
@@ -804,22 +786,22 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ],
       ),
-      // AVIS-PUBLICS : le formulaire d'avis, atteint avec le lien que la
-      // direction remet (`Routes.avis`, `deciderRedirection`). Sans connexion.
+      // Le formulaire d'avis, atteint avec le lien que la direction remet
+      // (`Routes.avis`, `deciderRedirection`). Sans connexion.
       GoRouteSure(
         path: '${Routes.avis}/:jeton',
         builder: (BuildContext _, GoRouterState etat) =>
             AvisPublicPage(jeton: etat.pathParameters['jeton'] ?? ''),
       ),
-      // H14-B : installer l'application sur l'ecran d'accueil, atteinte avec
-      // le lien d'un courriel ou de l'application (`Routes.installer`,
+      // Installer l'application sur l'ecran d'accueil, atteinte avec le lien
+      // d'un courriel ou de l'application (`Routes.installer`,
       // `deciderRedirection`). Sans connexion.
       GoRouteSure(
         path: Routes.installer,
         builder: (BuildContext _, GoRouterState _) => const InstallerPage(),
       ),
-      // LETTRE-CANDIDATS : la lettre aux candidats enseignants, ouverte a
-      // toute personne connectee par un lien partage (`Routes.lecture`).
+      // La lettre aux candidats enseignants, ouverte a toute personne connectee
+      // par un lien partage (`Routes.lecture`).
       GoRouteSure(
         path: Routes.lettreEnseignants,
         builder: (BuildContext _, GoRouterState _) =>
@@ -831,9 +813,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.attente,
         builder: (BuildContext _, GoRouterState _) => const AttentePage(),
       ),
-      // Lot E6 (decision du directeur du 17/10/2026) : une seule page des
-      // accords. Les deux anciennes adresses, l'accuse et le contrat, y
-      // menent ; le parametre `pour` (eleve adulte) est garde.
+      // Une seule page des accords. Les deux anciennes adresses, l'accuse et le
+      // contrat, y menent ; le parametre `pour` (eleve adulte) est garde.
       GoRouteSure(
         path: Routes.attenteAccords,
         builder: (BuildContext _, GoRouterState _) => const AccordsPage(),
@@ -852,43 +833,43 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.attentePiece,
         builder: (BuildContext _, GoRouterState _) => const DepotPiecePage(),
       ),
-      // CAND-01 : le questionnaire de la Salle d'examen. Declaree meme sans
-      // le lot serveur : une adresse tapee montre la phrase de capacite
-      // indisponible, jamais une page vide.
+      // Le questionnaire de la Salle d'examen. Declaree meme sans le lot
+      // serveur : une adresse tapee montre la phrase de capacite indisponible,
+      // jamais une page vide.
       GoRouteSure(
         path: Routes.attenteCandidature,
         builder: (BuildContext _, GoRouterState _) => const CandidaturePage(),
       ),
-      // CADRE-ECRAN : le cadre religieux et pedagogique. Declaree meme sans
-      // texte publie : la page dit alors qu'il n'est pas encore publie.
+      // Le cadre religieux et pedagogique. Declaree meme sans texte publie : la
+      // page dit alors qu'il n'est pas encore publie.
       GoRouteSure(
         path: Routes.attenteCadre,
         builder: (BuildContext _, GoRouterState _) =>
             const CadreReligieuxPage(),
       ),
-      // CAND-06 : la carte a partager. Declaree meme sans lien d'offre : une
-      // adresse tapee montre la phrase de capacite indisponible.
+      // Declaree meme sans lien d'offre : une adresse tapee montre la phrase de
+      // capacite indisponible.
       GoRouteSure(
         path: Routes.attentePartage,
         builder: (BuildContext _, GoRouterState _) => const PartageOffrePage(),
       ),
-      // CAND-07 : « Vos autres talents ». Declaree meme sans le lot serveur : une
-      // adresse tapee montre la phrase de capacite indisponible.
+      // Declaree meme sans le lot serveur : une adresse tapee montre la phrase
+      // de capacite indisponible.
       GoRouteSure(
         path: Routes.attenteTalents,
         builder: (BuildContext _, GoRouterState _) => const TalentsPage(),
       ),
-      // SALLE-2-ENTRETIEN : « Faisons connaissance ». Declaree meme sans le
-      // serveur : la page dit alors la capacite indisponible.
+      // Declaree meme sans le serveur : la page dit alors la capacite
+      // indisponible.
       GoRouteSure(
         path: Routes.attenteEntretien,
         builder: (BuildContext _, GoRouterState _) =>
             const EntretienCandidatPage(),
       ),
 
-      // MESSAGES-CANDIDAT (CAND-Q06) : les messages du candidat avec la
-      // direction, sous /attente (ouvert au compte en attente). Le serveur ne
-      // lui rend que le fil de SA candidature.
+      // Les messages du candidat avec la direction, sous /attente (ouvert au
+      // compte en attente). Le serveur ne lui rend que le fil de SA
+      // candidature.
       GoRouteSure(
         path: Routes.attenteMessages,
         builder: (BuildContext _, GoRouterState _) => PageDifferee(
@@ -922,15 +903,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // navigateur.
       GoRouteSure(
         path: Routes.compte,
-        // Tolere n° 18 (08/11/2026) : en Mode Accessibilite, « Mon espace »
-        // de l'Interface guidee (demande de presentation standard du mineur).
+        // Tolere n° 18 : en Mode Accessibilite, « Mon espace » de l'Interface
+        // guidee (demande de presentation standard du mineur).
         builder: (BuildContext _, GoRouterState _) =>
             const _CoquilleSecondaire(child: _CompteSelonMode()),
       ),
-      // RECH-1 : la recherche transversale, une seule route pour tous les
-      // espaces (spec RECH-03 §1). L'espace et le domaine d'ouverture sont
-      // des parametres d'interface ; le texte cherche n'est jamais dans
-      // l'adresse.
+      // La recherche transversale, une seule route pour tous les espaces.
+      // L'espace et le domaine d'ouverture sont des parametres d'interface ; le
+      // texte cherche n'est jamais dans l'adresse.
       GoRouteSure(
         path: Routes.recherche,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
@@ -950,14 +930,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.compteProfil,
         redirect: (BuildContext _, GoRouterState _) => Routes.compte,
       ),
-      // H12 (18/12/2026) : les preferences locales vivent dans le Compte ;
-      // l'ancienne page, qu'aucune ligne n'ouvrait, y revient.
+      // Les preferences locales vivent dans le Compte ; l'ancienne page,
+      // qu'aucune ligne n'ouvrait, y revient.
       GoRouteSure(
         path: Routes.compteReglages,
         redirect: (BuildContext _, GoRouterState _) => Routes.compte,
       ),
-      // H12 : les informations personnelles et la connexion du titulaire,
-      // pages communes au tuteur et a l'enseignant, depuis le Compte commun.
+      // Les informations personnelles et la connexion du titulaire, pages
+      // communes au tuteur et a l'enseignant, depuis le Compte commun.
       GoRouteSure(
         path: Routes.compteInformations,
         builder: (BuildContext contexte, GoRouterState _) =>
@@ -995,7 +975,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext _, GoRouterState _) =>
             const _CoquilleSecondaire(child: MesDonneesPage()),
       ),
-      // HORS-SALLE-2 : l'accord de l'eleve adulte au journal des sorties.
+      // L'accord de l'eleve adulte au journal des sorties.
       GoRouteSure(
         path: Routes.compteSorties,
         builder: (BuildContext context, GoRouterState _) => _CoquilleSecondaire(
@@ -1004,8 +984,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // NOS-ENSEIGNANTS (directeur, 03/12/2026) : la page des enseignants,
-      // pour l'eleve et la direction (le tuteur l'a sous `/tuteur/compte`).
+      // La page des enseignants, pour l'eleve et la direction (le tuteur l'a
+      // sous `/tuteur/compte`).
       ...routesNosEnseignants(
         chemin: RoutesNosEnseignants.liste,
         cheminAbsolu: RoutesNosEnseignants.liste,
@@ -1020,10 +1000,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: '${Routes.compteProfils}/:profilId',
         redirect: (BuildContext _, GoRouterState _) => Routes.compte,
       ),
-      // « Recevoir mes paiements » (Comptable V1, CPT-F ; spec Finance
-      // operationnelle §17, §38) : la surface personnelle de tout
-      // beneficiaire avec compte, dans la coquille de son role. Le
-      // beneficiaire seul y modifie ses coordonnees (R-FIN-13).
+      // « Recevoir mes paiements » : la surface personnelle de tout
+      // beneficiaire avec compte, dans la coquille de son role. Le beneficiaire
+      // seul y modifie ses coordonnees.
       GoRouteSure(
         path: Routes.comptePaiementsRecus,
         builder: (BuildContext _, GoRouterState _) =>
@@ -1031,11 +1010,11 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       ),
 
       // Eleve. Meme arborescence en mode enfant et en mode standard : c'est ce
-      // que chaque ecran AFFICHE qui change, jamais la structure (ADR-009).
-      // MA-2 : quatre destinations dans les deux presentations (Accueil, Ma
-      // classe, Coran, Mon espace) ; les branches suivent l'ordre de
-      // `destinationsPour` (Accueil, Ma classe = `/eleve/suivi`, Coran), Mon
-      // espace (`/compte`) n'a pas de branche. Aucun chemin ne change.
+      // que chaque ecran AFFICHE qui change, jamais la structure. Quatre
+      // destinations dans les deux presentations (Accueil, Ma classe, Coran,
+      // Mon espace) ; les branches suivent l'ordre de `destinationsPour`
+      // (Accueil, Ma classe = `/eleve/suivi`, Coran), Mon espace (`/compte`)
+      // n'a pas de branche. Aucun chemin ne change.
       StatefulShellRoute.indexedStack(
         builder:
             (BuildContext _, GoRouterState etat, StatefulNavigationShell n) =>
@@ -1050,8 +1029,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             routes: <GoRoute>[
               GoRouteSure(
                 path: Routes.eleve,
-                // DASH-EA-PROD : l'Accueil adulte quand la capacite est
-                // servie, jamais d'apres le role.
+                // L'Accueil adulte quand la capacite est servie, jamais d'apres
+                // le role.
                 redirect: (BuildContext _, GoRouterState _) =>
                     redirectionAccueilEleve(
                       capaciteAccueilAdulte: ref.read(
@@ -1063,9 +1042,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 builder: (BuildContext _, GoRouterState _) =>
                     const AccueilEleveSelonPresentation(),
               ),
-              // Lot B2 : les notifications de l'eleve adulte, dans la branche
-              // Accueil ; la cloche de la coquille y mene. Le mineur n'en a
-              // pas (Q5) : son adresse le ramene a l'accueil.
+              // Les notifications de l'eleve adulte, dans la branche Accueil ;
+              // la cloche de la coquille y mene. Le mineur n'en a pas (Q5) :
+              // son adresse le ramene a l'accueil.
               GoRouteSure(
                 path: Routes.eleveNotifications,
                 redirect: (BuildContext _, GoRouterState _) =>
@@ -1074,14 +1053,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     : Routes.eleve,
                 builder: (BuildContext contexte, GoRouterState _) =>
                     NotificationsPage(
-                      // H19-G : la page d'ou l'on a ouvert la cloche.
+                      // La page d'ou l'on a ouvert la cloche.
                       onRetour: () =>
                           retourBureau(contexte, repli: Routes.eleve),
                     ),
               ),
-              // SUIVI-ATTENTE : le suivi de l'attente, version simple, de l'eleve
-              // mineur dans son espace (sa propre route, sans le redirect de
-              // l'Accueil).
+              // Le suivi de l'attente, version simple, de l'eleve mineur dans
+              // son espace (sa propre route, sans le redirect de l'Accueil).
               GoRouteSure(
                 path: '${Routes.eleveAttente}/:demandeId',
                 builder: (BuildContext _, GoRouterState etat) =>
@@ -1090,10 +1068,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       chemins: CheminsAttente.enfant,
                     ),
               ),
-              // --- DASH-EA-PROD : Accueil adulte et historique -------------
-              // Dans la branche Accueil : la destination reste allumee.
               ...routesAccueilAdulte(),
-              // --- fin du bloc DASH-EA-PROD --------------------------------
             ],
           ),
           StatefulShellBranch(
@@ -1103,8 +1078,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 builder: (BuildContext _, GoRouterState _) =>
                     const SuiviElevePage(),
                 routes: <RouteBase>[
-                  // CALENDRIER-ET-PAUSES (12/11/2026) : la demande de pause de
-                  // l'eleve adulte ; un enfant en est renvoye au Suivi.
+                  // La demande de pause de l'eleve adulte ; un enfant en est
+                  // renvoye au Suivi.
                   GoRouteSure(
                     path: 'pause',
                     redirect: (BuildContext _, GoRouterState _) =>
@@ -1120,16 +1095,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
           StatefulShellBranch(
             routes: <GoRoute>[
-              // ESPACE-APPRENDRE (lot 5) : l'espace a trois onglets, premiere
-              // route de la branche donc destination de la barre ; le Coran
-              // s'ouvre depuis la carte « Coran » de sa Bibliotheque.
+              // L'espace a trois onglets, premiere route de la branche donc
+              // destination de la barre ; le Coran s'ouvre depuis la carte «
+              // Coran » de sa Bibliotheque.
               ...routesApprendre(),
               GoRouteSure(
                 path: Routes.eleveCoran,
-                // Pointe sur le nouveau moteur Mushaf (Teaching Core, lot C) :
-                // arbitrage entérine au plan d'integration section 3.1 point
-                // 1, « la destination /eleve/coran existante pointe sur le
-                // nouveau moteur ». `sessionId` reste nul : hors classe.
+                // Pointe sur le nouveau moteur Mushaf : arbitrage entérine au
+                // plan d'integration section 3.1 point 1, « la destination
+                // /eleve/coran existante pointe sur le nouveau moteur ».
+                // `sessionId` reste nul : hors classe.
                 builder: (BuildContext _, GoRouterState _) => PageDifferee(
                   cle: 'd_mushaf_page',
                   charger: d_mushaf_page.loadLibrary,
@@ -1145,11 +1120,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         ],
       ),
 
-      // --- DASH-MA-PROD : l'aide de l'eleve ---------------------------------
-      // Bloc separe (une autre etape ajoute aussi une route ici). La page
-      // d'aide existante (contrat K6, port neutre tant qu'aucun canal n'est
-      // publie), dans la coquille de l'eleve pour en ressortir ; le retour
-      // ramene a l'Accueil.
+      // La page d'aide existante (contrat K6, port neutre tant qu'aucun canal
+      // n'est publie), dans la coquille de l'eleve pour en ressortir ; le
+      // retour ramene a l'Accueil.
       GoRouteSure(
         path: Routes.eleveAide,
         builder: (BuildContext contexte, GoRouterState _) =>
@@ -1188,9 +1161,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               : etat.uri.queryParameters,
         ).toString(),
       ),
-      // Les reglages par eleve vivent dans la fiche (photo, camera, interface ;
-      // lot B, LB-3) : l'ancienne page ferait un second endroit pour la meme
-      // fonction (mapping C6, demande B-4). Son adresse mene au Foyer.
+      // Les reglages par eleve vivent dans la fiche : l'ancienne page ferait un
+      // second endroit pour la meme fonction (mapping C6, demande B-4). Son
+      // adresse mene au Foyer.
       GoRouteSure(
         path: Routes.tuteurReglages,
         redirect: (BuildContext _, GoRouterState _) => Routes.tuteurFoyer,
@@ -1218,14 +1191,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       ),
 
       // Tuteur. Cinq branches, quatre destinations : Accueil, Messages, Suivi,
-      // Compte, plus le Foyer, branche cachee rangee dans Compte
-      // (ONGLETS-FAMILLE ; mandat Tuteur V1 section 4 ; structure du mapping
-      // des routes, section 5). Une sous-page vit dans la branche de sa
-      // destination : la barre reste visible, la destination parente reste
-      // active, et le retour systeme revient en arriere au lieu de fermer
-      // l'application (contrainte R6). Un segment statique est toujours
-      // declare avant son frere dynamique (R5). Aucun secret dans un chemin
-      // ni un parametre (R7) : des identifiants, que la RLS borne.
+      // Compte, plus le Foyer, branche cachee rangee dans Compte. Une sous-page
+      // vit dans la branche de sa destination : la barre reste visible, la
+      // destination parente reste active, et le retour systeme revient en
+      // arriere au lieu de fermer l'application (contrainte R6). Un segment
+      // statique est toujours declare avant son frere dynamique (R5). Aucun
+      // secret dans un chemin ni un parametre (R7) : des identifiants, que la
+      // RLS borne.
       StatefulShellRoute.indexedStack(
         builder:
             (BuildContext _, GoRouterState etat, StatefulNavigationShell n) =>
@@ -1257,7 +1229,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState _) => const NotificationsPage(),
                     ),
                   ),
-                  // SUIVI-ATTENTE : le suivi de l'attente de la classe d'un enfant.
+                  // Le suivi de l'attente de la classe d'un enfant.
                   GoRouteSure(
                     path: 'attente/:demandeId',
                     pageBuilder: glissee(
@@ -1276,8 +1248,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   GoRouteSure(
                     path: 'demandes',
                     pageBuilder: glissee(
-                      // SUIVI-ATTENTE : un seul suivi en cours, l'adresse des
-                      // notifications ouvre le suivi ; sinon la liste.
+                      // Un seul suivi en cours, l'adresse des notifications
+                      // ouvre le suivi ; sinon la liste.
                       (GoRouterState etat) => EntreeDemandesAttente(
                         // Le detail d'une demande empile cette page sous lui :
                         // seule l'adresse de la liste elle-meme redirige.
@@ -1288,16 +1260,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       GoRouteSure(
                         path: ':demandeId',
                         pageBuilder: glissee(
-                          // SUIVI-ATTENTE : un seul ecran de suivi ; l'ancienne
-                          // frise reste le repli sans port.
+                          // Un seul ecran de suivi ; l'ancienne frise reste le
+                          // repli sans port.
                           (GoRouterState etat) => DetailDemandeEntree(
                             demandeId: _parametre(etat, 'demandeId'),
                             attente: CheminsAttente.tuteur,
                           ),
                         ),
                       ),
-                      // ECHELLE-FAM-ETATS-1 : le resultat d'une fusion ou
-                      // d'un transfert, adresse que le rechargement garde.
+                      // Le resultat d'une fusion ou d'un transfert, adresse que
+                      // le rechargement garde.
                       GoRouteSure(
                         path: ':demandeId/changement',
                         pageBuilder: glissee(
@@ -1359,8 +1331,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               ),
             ],
           ),
-          // Messages : branche de plein droit (ONGLETS-FAMILLE, 12/12/2026).
-          // COM-F : les Messages metier ; la voie COM-MSG remplit l'ecran.
+          // Messages : branche de plein droit.
           StatefulShellBranch(
             routes: <GoRoute>[
               GoRouteSure(
@@ -1408,8 +1379,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState _) => const ObservationsPage(),
                     ),
                   ),
-                  // CALENDRIER-ET-PAUSES (12/11/2026) : la demande de pause
-                  // pour l'enfant choisi (?eleve=).
+                  // La demande de pause pour l'enfant choisi (?eleve=).
                   GoRouteSure(
                     path: 'pause',
                     pageBuilder: glissee(
@@ -1466,13 +1436,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState _) => const AccesComptePage(),
                     ),
                   ),
-                  // PAIEMENTS-RECUS-TUTEUR : plus aucune ligne du Compte n'y mene ;
-                  // la page reste routee car PaiementsComptePage porte aussi les
-                  // parcours du foyer de l'adulte (demonstration et tests FI).
+                  // Plus aucune ligne du Compte n'y mene ; la page reste routee
+                  // car PaiementsComptePage porte aussi les parcours du foyer
+                  // de l'adulte (demonstration et tests FI).
                   GoRouteSure(
                     path: 'paiements',
-                    // « Recharger » ouvre LA recharge du Foyer (FI-7,
-                    // guide V4 §4) : jamais un second centre de paiement.
+                    // « Recharger » ouvre LA recharge du Foyer : jamais un
+                    // second centre de paiement.
                     pageBuilder: glissee(
                       (GoRouterState _) => Builder(
                         builder: (BuildContext context) => PaiementsComptePage(
@@ -1503,10 +1473,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       ),
                     ],
                   ),
-                  // H12 (18/12/2026) : l'aide du Compte est la ligne du canal
-                  // (« Aide et contact »), lue sur place ; cette page la
-                  // repetait sans qu'aucune ligne ne l'ouvre. L'adresse
-                  // revient au Compte.
+                  // L'aide du Compte est la ligne du canal (« Aide et contact
+                  // »), lue sur place ; cette page la repetait sans qu'aucune
+                  // ligne ne l'ouvre. L'adresse revient au Compte.
                   GoRouteSure(
                     path: 'aide',
                     redirect: (BuildContext _, GoRouterState _) =>
@@ -1518,15 +1487,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState _) => const ConsentementObservationPage(),
                     ),
                   ),
-                  // HORS-SALLE-2 : l'accord du journal des sorties, par
-                  // enfant.
+                  // L'accord du journal des sorties, par enfant.
                   GoRouteSure(
                     path: 'sorties',
                     pageBuilder: glissee(
                       (GoRouterState _) => const AccordSortiesPage(),
                     ),
                   ),
-                  // NOS-ENSEIGNANTS (directeur, 03/12/2026).
                   ...routesNosEnseignants(
                     chemin: RoutesNosEnseignants.segment,
                     cheminAbsolu: RoutesNosEnseignants.listeTuteur,
@@ -1558,10 +1525,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               ),
             ],
           ),
-          // Foyer : branche CACHEE de la barre (ONGLETS-FAMILLE), rangee dans
-          // Compte, dont le cercle reste allume. Ajout de profil, appareils,
-          // emetteur QR, fiche, parcours (C7). Derniere branche : son rang (4)
-          // depasse la liste des destinations de la barre (quatre).
+          // Foyer : branche CACHEE de la barre, rangee dans Compte, dont le
+          // cercle reste allume. Ajout de profil, appareils, emetteur QR,
+          // fiche, parcours (C7). Derniere branche : son rang (4) depasse la
+          // liste des destinations de la barre (quatre).
           StatefulShellBranch(
             routes: <GoRoute>[
               GoRouteSure(
@@ -1592,7 +1559,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState _) => const AppareilsPage(),
                     ),
                   ),
-                  // TRANSPARENCE (30/10/2026) : avant `:eleveId`.
+                  // TRANSPARENCE : avant `:eleveId`.
                   GoRouteSure(
                     path: 'prix',
                     pageBuilder: glissee(
@@ -1617,7 +1584,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       ),
                     ),
                     routes: <RouteBase>[
-                      // Le resultat et ses huit etats (FI-8, guide §5.4).
+                      // Le resultat et ses huit etats.
                       GoRouteSure(
                         path: 'result',
                         pageBuilder: glissee(
@@ -1771,20 +1738,20 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 builder: (BuildContext _, GoRouterState _) =>
                     const JourneePage(),
                 routes: <RouteBase>[
-                  // DASH-ENS-ROUTE : « Voir tout » de « A terminer ».
+                  // « Voir tout » de « A terminer ».
                   GoRouteSure(
                     path: 'a-terminer',
                     builder: (BuildContext _, GoRouterState _) =>
                         const ListeATerminerPage(),
                   ),
-                  // REMPL-1 : l'ecran commun des remplacements, ou mene
-                  // « Voir tout » des remplacements de la Journee.
+                  // L'ecran commun des remplacements, ou mene « Voir tout » des
+                  // remplacements de la Journee.
                   GoRouteSure(
                     path: 'remplacements',
                     builder: (BuildContext _, GoRouterState _) =>
                         const RemplacementsPage(),
                   ),
-                  // DASH-ENS-LISTES : toutes les « Alertes utiles ».
+                  // Toutes les « Alertes utiles ».
                   GoRouteSure(
                     path: 'alertes',
                     builder: (BuildContext _, GoRouterState _) =>
@@ -1792,16 +1759,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   ),
                 ],
               ),
-              // COM-F : poses de la branche Aujourd'hui (aucune destination
-              // ajoutee, E10) : les notifications de la cloche, la
-              // `NotificationsPage` existante, et la Communaute enseignants,
-              // raccourci d'Aujourd'hui (Q2).
+              // Poses de la branche Aujourd'hui (aucune destination ajoutee,
+              // E10) : les notifications de la cloche, la `NotificationsPage`
+              // existante, et la Communaute enseignants, raccourci
+              // d'Aujourd'hui (Q2).
               GoRouteSure(
                 path: Routes.enseignantNotifications,
                 builder: (BuildContext contexte, GoRouterState _) =>
                     NotificationsPage(
-                      // NAV-FAMILLE-ENSEIGNANT : la page d'ou l'on a ouvert
-                      // la cloche ; sinon la Journee.
+                      // La page d'ou l'on a ouvert la cloche ; sinon la
+                      // Journee.
                       onRetour: () => retourBureau(
                         contexte,
                         repli: Routes.enseignantJournee,
@@ -1840,7 +1807,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 builder: (BuildContext _, GoRouterState _) =>
                     const MesClassesPage(),
                 routes: <RouteBase>[
-                  // SUIVI-ATTENTE : « Me presenter aux familles ».
+                  // « Me presenter aux familles ».
                   GoRouteSure(
                     path: ':groupeId/presentation',
                     builder: (BuildContext _, GoRouterState etat) =>
@@ -1850,8 +1817,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               ),
             ],
           ),
-          // NAV-REFONTE (decision du directeur du 09/11/2026) : Messages,
-          // troisieme branche et troisieme destination de l'enseignant.
+          // Messages, troisieme branche et troisieme destination de
+          // l'enseignant.
           StatefulShellBranch(
             routes: <GoRoute>[
               GoRouteSure(
@@ -1884,11 +1851,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 path: Routes.enseignantProfil,
                 builder: (BuildContext _, GoRouterState _) =>
                     const ProfilEnseignantPage(),
-                // COMPTE-ENSEIGNANT-IDENTITE (garde-cap, 12/11/2026) : les
-                // pages du titulaire du compte, communes au tuteur ; le
+                // Les pages du titulaire du compte, communes au tuteur ; le
                 // retour ramene au Compte de l'enseignant.
                 routes: <RouteBase>[
-                  // SUIVI-ATTENTE : ce que les familles voient de l'enseignant.
+                  // Ce que les familles voient de l'enseignant.
                   GoRouteSure(
                     path: 'presentation',
                     builder: (BuildContext _, GoRouterState _) =>
@@ -1904,13 +1870,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                           ),
                         ),
                   ),
-                  // ABSENCE-PERIODE : « Mes absences », depuis le Compte.
+                  // « Mes absences », depuis le Compte.
                   GoRouteSure(
                     path: 'absences',
                     builder: (BuildContext _, GoRouterState _) =>
                         const AbsencesPeriodePage(),
                   ),
-                  // PRIERE-1 : « Mes heures de priere », depuis le Compte.
+                  // « Mes heures de priere », depuis le Compte.
                   GoRouteSure(
                     path: 'priere',
                     builder: (BuildContext _, GoRouterState _) => PageDifferee(
@@ -1930,7 +1896,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                           ),
                         ),
                   ),
-                  // FIN-02 : les trois details du Compte, en routes.
+                  // Les trois details du Compte, en routes.
                   GoRouteSure(
                     path: 'identite',
                     builder: (BuildContext _, GoRouterState _) =>
@@ -1948,17 +1914,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   ),
                 ],
               ),
-              // NAV-REFONTE (decision du directeur du 09/11/2026) : les
-              // disponibilites quittent la barre ; « Mes disponibilites » s'ouvre
-              // depuis Compte, une pose de sa branche (meme adresse).
+              // Les disponibilites quittent la barre ; « Mes disponibilites »
+              // s'ouvre depuis Compte, une pose de sa branche (meme adresse).
               GoRouteSure(
                 path: Routes.enseignantCreneaux,
                 builder: (BuildContext _, GoRouterState _) =>
                     const CreneauxPage(),
               ),
-              // Mes revenus (FI-10) : une pose de la branche Profil, ou elle
-              // s'ouvre ; la barre garde Profil actif. Ouverte depuis
-              // Aujourd'hui (`?depuis=journee`, lot F1), le retour y ramene.
+              // Mes revenus : une pose de la branche Profil, ou elle s'ouvre ;
+              // la barre garde Profil actif. Ouverte depuis Aujourd'hui, le
+              // retour y ramene.
               GoRouteSure(
                 path: Routes.enseignantRevenus,
                 builder: (BuildContext contexte, GoRouterState etat) =>
@@ -1978,17 +1943,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         ],
       ),
 
-      // Les quatre poses de l'enseignant, HORS de la coquille et c'est le
-      // point : la barre de l'enseignant en tient quatre destinations (E10,
-      // decision du 26/09/2026 qui remplace ADR-027), et le cahier est
-      // l'ecran de sortie de seance, sans barre qui offrirait de partir
+      // Les quatre poses de l'enseignant, HORS de la coquille et c'est le point
+      // : la barre de l'enseignant en tient quatre destinations, et le cahier
+      // est l'ecran de sortie de seance, sans barre qui offrirait de partir
       // ailleurs. Une pose s'atteint depuis un ecran puis se quitte.
       //
       // La forme des chemins est ecrite ici avec ses parametres, et calculee
-      // ailleurs par `Routes.cahierPour`, `groupePour` et `revuePour` : les deux
-      // doivent rester d'accord, et `test/router/redirection_test.dart` mesure
-      // les deux cotes -- que chaque constructeur produise bien un chemin sous
-      // `/enseignant`, et qu'un tuteur qui le demande reparte chez lui.
+      // ailleurs par `Routes.cahierPour`, `groupePour` et `revuePour` : les
+      // deux doivent rester d'accord, et `test/router/redirection_test.dart`
+      // mesure les deux cotes -- que chaque constructeur produise bien un
+      // chemin sous `/enseignant`, et qu'un tuteur qui le demande reparte chez
+      // lui.
       GoRouteSure(
         path: Routes.enseignantBienvenue,
         builder: (BuildContext _, GoRouterState _) =>
@@ -2000,13 +1965,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.enseignantContrat,
         builder: (BuildContext _, GoRouterState _) => const ContratPage(),
       ),
-      // HORLOGE-ET-LIEU (partie B) : la ville du tuteur et de l'enseignant.
+      // La ville du tuteur et de l'enseignant.
       GoRouteSure(
         path: Routes.ville,
         builder: (BuildContext _, GoRouterState _) => const VillePage(),
       ),
-      // POINT-DE-SEANCE (13/11/2026, repris le 11/12/2026) : le point de fin
-      // de seance, ouvert depuis la fin de la salle et depuis « A terminer ».
+      // Le point de fin de seance, ouvert depuis la fin de la salle et depuis «
+      // A terminer ».
       GoRouteSure(
         path: '${Routes.enseignantSeance}/:seanceId/point',
         builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
@@ -2029,7 +1994,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           chemin: etat.uri.path,
           child: FicheGroupePage(
             groupeId: etat.pathParameters['groupeId'] ?? '',
-            // EN-4 : toute la ligne d'un eleve ouvre sa fiche (ENS-11).
+            // Toute la ligne d'un eleve ouvre sa fiche.
             onOuvrirEleve: FicheGroupePage.ficheEleve,
           ),
         ),
@@ -2043,8 +2008,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // COM-F : publier une annonce de Classe (voie COM-ANN). WEB-BUREAU (b),
-      // garde-cap du 06/11/2026 : dans la coquille, comme toute page de role.
+      // Publier une annonce de Classe.
       GoRouteSure(
         path: '${Routes.enseignantGroupe}/:groupeId/annonce',
         builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
@@ -2090,13 +2054,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 builder: (BuildContext _, GoRouterState _) =>
                     const ControleControleurPage(),
               ),
-              // COM-F : les notifications de la cloche du controleur, la
+              // Les notifications de la cloche du controleur, la
               // `NotificationsPage` existante, pose de la branche Controle.
               GoRouteSure(
                 path: Routes.controleurNotifications,
                 builder: (BuildContext contexte, GoRouterState _) =>
                     NotificationsPage(
-                      // H19-G : la page d'ou l'on a ouvert la cloche.
+                      // La page d'ou l'on a ouvert la cloche.
                       onRetour: () =>
                           retourBureau(contexte, repli: Routes.controleur),
                     ),
@@ -2126,16 +2090,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         ],
       ),
 
-      // Admin. Huit domaines (gel d'architecture,
-      // `docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_IA_AUDIT.md`), routes NESTED par domaine.
-      // Chaque route porte son domaine explicitement, comme
-      // `_CoquilleSecondaire` portait deja son role -- ni l'un ni l'autre ne
-      // devine depuis le chemin courant. Direction n'a **aucune route ici** :
-      // l'audit interdit une page construite pour un domaine sans fonction
-      // reelle (`AdminDomaine.chemin` y est nul, `AdminShell` le rend inerte).
-      // Finance a ses routes depuis FI-1b (guide Finance V4 du directeur,
-      // 02/10/2026) : sans port branche, chaque onglet dit honnetement
-      // « Pas encore disponible ».
+      // Admin. Huit domaines, routes NESTED par domaine. Chaque route porte son
+      // domaine explicitement, comme `_CoquilleSecondaire` portait deja son
+      // role -- ni l'un ni l'autre ne devine depuis le chemin courant.
+      // Direction n'a **aucune route ici** : l'audit interdit une page
+      // construite pour un domaine sans fonction reelle (`AdminDomaine.chemin`
+      // y est nul, `AdminShell` le rend inerte).
       GoRouteSure(
         path: Routes.admin,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2168,20 +2128,19 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         redirect: (BuildContext _, GoRouterState _) =>
             Routes.adminOperationsCommunications,
       ),
-      // G3 bis (29/11/2026) : l'Espace de traitement n'etait qu'une file de
-      // renvoi vers les dossiers et les demandes ; son ancienne adresse ouvre
-      // la page Inscriptions (V1-MENAGE).
+      // G3 bis : l'Espace de traitement n'etait qu'une file de renvoi vers les
+      // dossiers et les demandes ; son ancienne adresse ouvre la page
+      // Inscriptions (V1-MENAGE).
       GoRouteSure(
         path: Routes.adminOperationsTraitement,
         redirect: (BuildContext _, GoRouterState _) =>
             RoutesGestionEleves.inscriptions,
       ),
-      // CL-E1 (30/11/2026) : les anciennes adresses des pages du domaine
-      // Classes redirigent POUR TOUJOURS vers les nouvelles (`/admin/classes`
-      // et ses sous-pages) : des notifications deja ecrites en base portent
-      // les anciennes adresses (etude des classes, §4.1). La requete est
-      // gardee ; `?etat=attente` (le tableau de pilotage) devient la vue
-      // « Sans enseignant ».
+      // CL-E1 : les anciennes adresses des pages du domaine Classes redirigent
+      // POUR TOUJOURS vers les nouvelles (`/admin/classes` et ses sous-pages) :
+      // des notifications deja ecrites en base portent les anciennes adresses.
+      // La requete est gardee ; `?etat=attente` (le tableau de pilotage)
+      // devient la vue « Sans enseignant ».
       GoRouteSure(
         path: Routes.adminOperationsGroupesAncienne,
         redirect: (BuildContext _, GoRouterState etat) {
@@ -2200,8 +2159,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         redirect: (BuildContext _, GoRouterState etat) =>
             Routes.adminOperationsGroupePour(etat.pathParameters['groupeId']!),
       ),
-      // ECHELLE-ADM-PILOTAGE-1, puis CL-E2 : le pilotage par horaire est la
-      // vue « Par horaire » de la page Classes.
+      // Puis CL-E2 : le pilotage par horaire est la vue « Par horaire » de la
+      // page Classes.
       GoRouteSure(
         path: Routes.adminOperationsPilotage,
         redirect: (BuildContext _, GoRouterState _) =>
@@ -2231,8 +2190,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               : etat.uri.queryParameters,
         ).toString(),
       ),
-      // CHIFFRES-ACADEMIE : la vitrine en chiffres, atteinte par le dernier
-      // sous-lien d'Operations et par la recherche de la barre superieure.
+      // La vitrine en chiffres, atteinte par le dernier sous-lien d'Operations
+      // et par la recherche de la barre superieure.
       GoRouteSure(
         path: Routes.adminOperationsChiffres,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2244,8 +2203,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // GUIDE-COMMENTAIRES (21/11/2026) : les commentaires du guide de
-      // l'enseignant, lus et repondus par la direction.
+      // Les commentaires du guide de l'enseignant, lus et repondus par la
+      // direction.
       GoRouteSure(
         path: Routes.adminOperationsGuide,
         builder: (BuildContext _, GoRouterState _) => const _CoquilleAdmin(
@@ -2253,7 +2212,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           child: CommentairesGuidePage(),
         ),
       ),
-      // DASH-ADM-PLANNING : le planning de la semaine, atteint depuis l'Accueil.
+      // Le planning de la semaine, atteint depuis l'Accueil.
       GoRouteSure(
         path: Routes.adminOperationsPlanning,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2265,8 +2224,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // CY-E1 (01/12/2026) : « Demandes de creneaux » remplace « Demandes et
-      // regles » ; l'ancienne adresse y mene (une page par chose).
+      // CY-E1 : « Demandes de creneaux » remplace « Demandes et regles » ;
+      // l'ancienne adresse y mene (une page par chose).
       GoRouteSure(
         path: Routes.adminOperationsDemandesCreneaux,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2283,12 +2242,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         redirect: (BuildContext _, GoRouterState _) =>
             Routes.adminOperationsDemandesCreneaux,
       ),
-      // CY-E2 (03/12/2026) : une demande en entier (G8, une ligne).
+      // CY-E2 : une demande en entier (G8, une ligne).
       ...routesDemandesCreneaux(
         (Widget p) => _CoquilleAdmin(domaine: AdminDomaine.classes, child: p),
       ),
-      // COM-F : l'Administration des communications, sous Operations
-      // (QUESTIONS Q4), jamais un neuvieme domaine. Trois onglets pairs
+      // L'Administration des communications, sous Operations (QUESTIONS Q4),
+      // jamais un neuvieme domaine. Trois onglets pairs
       // (`ongletsCommunications`) ; la racine renvoie au premier.
       GoRouteSure(
         path: Routes.adminOperationsCommunications,
@@ -2311,7 +2270,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // PORTS-DIRECTION : sans serveur de moderation, l'onglet n'existe pas.
+      // Sans serveur de moderation, l'onglet n'existe pas.
       GoRouteSure(
         path: Routes.adminCommunicationsModeration,
         redirect: (BuildContext contexte, GoRouterState _) =>
@@ -2335,8 +2294,6 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // COM-FUS : l'onglet Messages monte la page de la voie COM-MSG-2
-      // (`MessagesAdminPage`), meme sous-navigation des trois onglets.
       GoRouteSure(
         path: Routes.adminCommunicationsMessages,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2363,8 +2320,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ],
       ),
-      // COM-F : la cloche de l'en-tete admin ouvre la `NotificationsPage`
-      // existante, transverse aux domaines (aucun domaine actif).
+      // La cloche de l'en-tete admin ouvre la `NotificationsPage` existante,
+      // transverse aux domaines (aucun domaine actif).
       GoRouteSure(
         path: Routes.adminNotifications,
         builder: (BuildContext contexte, GoRouterState _) => _CoquilleAdmin(
@@ -2377,16 +2334,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // COM-F : Le Studio (QUESTIONS Q1), hors de l'`AdminShell` : sa propre
-      // navigation viendra de la voie COM-STU, la sortie ramene a `/admin`.
       // `/admin/studio/canaux` n'a pas de page : elle renvoie a la vue des
-      // canaux du Studio (`/admin/studio` est Aujourd'hui, COM-STU-2).
-      // COM-RC (revue COM-R, R-05) : comme toute coquille admin, Le Studio
-      // porte la cloche, la bascule clair / sombre et l'acces au compte
-      // (`_ActionsStudio`), et son identite « Administrateur » dans sa
-      // colonne (`CoquilleStudio.onCompte`).
-      // PORTS-DIRECTION : sans serveur, Le Studio n'existe pas ; une adresse
-      // tapee revient a l'Accueil admin.
+      // canaux du Studio. Comme toute coquille admin, Le Studio porte la
+      // cloche, la bascule clair / sombre et l'acces au compte
+      // (`_ActionsStudio`), et son identite « Administrateur » dans sa colonne
+      // (`CoquilleStudio.onCompte`). Sans serveur, Le Studio n'existe pas ; une
+      // adresse tapee revient a l'Accueil admin.
       GoRouteSure(
         path: Routes.adminStudio,
         redirect: (BuildContext contexte, GoRouterState _) =>
@@ -2417,7 +2370,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         redirect: (BuildContext _, GoRouterState _) =>
             Routes.adminOperationsDemandesCreneaux,
       ),
-      // L2-05 : les offres vitrine (creer, publier, retirer), atteintes depuis
+      // Les offres vitrine (creer, publier, retirer), atteintes depuis
       // l'Accueil comme les Classes a ouvrir.
       GoRouteSure(
         path: Routes.adminOperationsOffres,
@@ -2430,9 +2383,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // TRANSITIONS (11/11/2026) : « Nouvelle offre », une page du routeur
-      // (descente du catalogue, retour du navigateur), plus une page poussee
-      // a la main. Elle rend `true` a la page des offres quand elle cree.
+      // TRANSITIONS : « Nouvelle offre », une page du routeur (descente du
+      // catalogue, retour du navigateur), plus une page poussee a la main. Elle
+      // rend `true` a la page des offres quand elle cree.
       GoRouteSure(
         path: Routes.adminOperationsOffresNouvelle,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2444,9 +2397,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // CL-E2 (30/11/2026) : la page Classes, premiere entree du domaine
-      // Classes. `?vue=` choisit la vue (dont `par_horaire`), `?aff=` la
-      // presentation (liste ou grille), `?q=` la recherche.
+      // CL-E2 : la page Classes, premiere entree du domaine Classes. `?vue=`
+      // choisit la vue (dont `par_horaire`), `?aff=` la presentation (liste ou
+      // grille), `?q=` la recherche.
       GoRouteSure(
         path: Routes.adminOperationsGroupes,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
@@ -2473,9 +2426,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           construire: () => d_classes_projection.ProjectionClassesPage(),
         ),
       ),
-      // L1 (01/11/2026) : la fiche d'une classe, une page au-dessus de la
-      // liste, qui garde son etat au retour. Declaree apres les pages
-      // statiques de `/admin/classes/...` (a-ouvrir, seances, creneaux).
+      // La fiche d'une classe, une page au-dessus de la liste, qui garde son
+      // etat au retour. Declaree apres les pages statiques de
+      // `/admin/classes/...` (a-ouvrir, seances, creneaux).
       GoRouteSure(
         path: Routes.adminOperationsGroupePourMotif,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
@@ -2492,8 +2445,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // AVIS-PUBLICS : les liens de collecte et la moderation des avis,
-      // atteints depuis l'Accueil comme les offres.
+      // Les liens de collecte et la moderation des avis, atteints depuis
+      // l'Accueil comme les offres.
       GoRouteSure(
         path: Routes.adminOperationsAvis,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2516,8 +2469,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // COURRIELS-1 : ecrire un e-mail, suivre la file d'envoi et voir les
-      // adresses d'envoi, atteints depuis l'Accueil comme les avis.
+      // Ecrire un e-mail, suivre la file d'envoi et voir les adresses d'envoi,
+      // atteints depuis l'Accueil comme les avis.
       GoRouteSure(
         path: Routes.adminOperationsCourriels,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2529,9 +2482,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // GESTION-ELEVES (28/11/2026, V1-E-BARRE-INSCRIPTIONS) : la page
-      // Inscriptions et le dossier d'une demande, en page. Capacite exigee :
-      // `inscriptions.voir`, sinon retour a `/admin`.
+      // La page Inscriptions et le dossier d'une demande, en page. Capacite
+      // exigee : `inscriptions.voir`, sinon retour a `/admin`.
       GoRouteSure(
         path: RoutesGestionEleves.inscriptions,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
@@ -2574,10 +2526,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // Admission, lot C : les demandes d'admission. Remplacee par
-      // « Inscriptions » (G3) : l'ancienne adresse redirige (adresses des
-      // notifications deja envoyees comprises) ; la page est supprimee
-      // (V1-MENAGE).
+      // Remplacee par « Inscriptions » (G3) : l'ancienne adresse redirige
+      // (adresses des notifications deja envoyees comprises) ; la page est
+      // supprimee (V1-MENAGE).
       GoRouteSure(
         path: Routes.adminPersonnesAdmissions,
         redirect: (BuildContext _, GoRouterState etat) {
@@ -2598,7 +2549,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ).toString();
         },
       ),
-      // CPT-SUPPR-EXPORT : les demandes de suppression de compte.
+      // Les demandes de suppression de compte.
       GoRouteSure(
         path: Routes.adminPersonnesSuppressions,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2621,7 +2572,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // IMM-ACCUEIL-FRONT : l'import des inscriptions actuelles.
+      // L'import des inscriptions actuelles.
       GoRouteSure(
         path: Routes.adminPersonnesImport,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2634,11 +2585,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // ADM-20 : la file des candidatures, au rang de l'ancien onglet
-      // Invitations. Une ligne ouvre ADM-21 (la reference dans l'adresse,
-      // l'identifiant en `extra` : il evite une recherche, et l'adresse
-      // survit au rechargement). Le traitement groupe (LISTES-1, ex ADM-22)
-      // vit dans la page depuis REPRISE-CAND-1 (08/11/2026).
+      // La file des candidatures, au rang de l'ancien onglet Invitations.
       GoRouteSure(
         path: Routes.adminPersonnesCandidatures,
         builder: (BuildContext contexte, GoRouterState etat) => _CoquilleAdmin(
@@ -2663,9 +2610,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // LP-2 : la liste des enseignants, pour toute leur vie. Meme dossier que
-      // Candidatures (le dossier de candidature de la personne) ; chemin
-      // statique, AVANT ADM-21 (R5).
+      // La liste des enseignants, pour toute leur vie.
       GoRouteSure(
         path: Routes.adminPersonnesEnseignants,
         builder: (BuildContext contexte, GoRouterState etat) => _CoquilleAdmin(
@@ -2688,12 +2633,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // CANDIDATS-FLUX (ADM-23, import) : chemin statique, AVANT ADM-21 (R5).
       ...routesCandidatsFlux(
         (Widget p) => _CoquilleAdmin(domaine: AdminDomaine.equipe, child: p),
       ),
-      // SALLE-2-ENTRETIEN : les creneaux d'entretien, chemin statique AVANT
-      // ADM-21 (R5).
       GoRouteSure(
         path: Routes.adminPersonnesCreneauxEntretien,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -2705,9 +2647,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // PRAXIS-VISIBLE : le travail de Praxis (piles, avis, objectifs),
-      // chemin statique AVANT ADM-21 (R5). Filtres dans l'adresse ; une ligne
-      // ouvre le dossier, empile : le retour ramene ici, filtres gardes.
+      // Filtres dans l'adresse ; une ligne ouvre le dossier, empile : le retour
+      // ramene ici, filtres gardes.
       GoRouteSure(
         path: Routes.adminPersonnesTravailPraxis,
         builder: (BuildContext contexte, GoRouterState etat) => _CoquilleAdmin(
@@ -2723,9 +2664,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // ADM-21 : une candidature ouverte par sa reference `CAND-…`. Les
-      // chemins statiques d'ADM-22 et d'ADM-23 (`action-groupee`, `import`)
-      // se declareront AVANT celui-ci (contrainte R5).
+      // Une candidature ouverte par sa reference `CAND-…`.
       GoRouteSure(
         path: Routes.adminPersonnesCandidature,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
@@ -2742,11 +2681,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // FICHE-ELEVE-DIRECTION (22/11/2026) : la fiche d'un eleve, lue par la
-      // direction. Chemin distinct de `candidatures/:reference` (aucune
-      // collision) ; l'identifiant est une demande, le serveur decide.
-      // GESTION-ELEVES (V1-E-ELEVES-FAMILLES) : l'ancienne adresse de la
-      // fiche renvoie vers la nouvelle (CONTRAT-V1 §4.4, G3).
+      // La fiche d'un eleve, lue par la direction. Chemin distinct de
+      // `candidatures/:reference` (aucune collision) ; l'identifiant est une
+      // demande, le serveur decide. L'ancienne adresse de la fiche renvoie vers
+      // la nouvelle.
       GoRouteSure(
         path: Routes.adminPersonnesEleve,
         redirect: (BuildContext _, GoRouterState etat) =>
@@ -2770,8 +2708,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // LOT 7 (13/12/2026) : la fiche d'un eleve a imprimer ou a partager,
-      // ouverte depuis son dossier ; la page n'ecrit rien.
+      // La fiche d'un eleve a imprimer ou a partager, ouverte depuis son
+      // dossier ; la page n'ecrit rien.
       GoRouteSure(
         path: RoutesGestionEleves.ficheEleve,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
@@ -2843,16 +2781,15 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // G3 bis (29/11/2026) : l'ancienne page Equipe est fondue dans l'Equipe de
-      // la direction (missions de recrutement comprises) ; son adresse y mene.
+      // G3 bis : l'ancienne page Equipe est fondue dans l'Equipe de la
+      // direction (missions de recrutement comprises) ; son adresse y mene.
       GoRouteSure(
         path: Routes.adminPersonnesEquipe,
         redirect: (BuildContext _, GoRouterState _) =>
             RoutesGestionEleves.equipe,
       ),
-      // GESTION-ELEVES, V1-E-EQUIPE (contrat §4.4) : l'equipe de la direction et
-      // la page d'un collaborateur et les contacts masques, sous le domaine
-      // « Equipe » de la barre.
+      // V1-E-EQUIPE : l'equipe de la direction et la page d'un collaborateur et
+      // les contacts masques, sous le domaine « Equipe » de la barre.
       GoRouteSure(
         path: RoutesGestionEleves.equipe,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
@@ -2915,9 +2852,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // V1-MENAGE (29/11/2026) : la page « Personnes » doublait Candidatures et
-      // Enseignants ; elle est supprimee, son adresse ouvre l'Equipe (les
-      // anciens onglets Eleves et Familles, leurs pages).
+      // La page « Personnes » doublait Candidatures et Enseignants ; elle est
+      // supprimee, son adresse ouvre l'Equipe (les anciens onglets Eleves et
+      // Familles, leurs pages).
       GoRouteSure(
         path: Routes.adminPersonnes,
         redirect: (BuildContext _, GoRouterState etat) =>
@@ -2946,11 +2883,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // `ADM-08` : les comptes, atteints depuis l'Accueil
-      // (docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_IA_AUDIT.md).
       // Sans cet ecran, l'administration n'avait aucun moyen de voir une
-      // personne inscrite qui n'a pas encore depose sa piece : c'est le
-      // defaut mesure le 18 septembre 2026.
+      // personne inscrite qui n'a pas encore depose sa piece : c'est le defaut
+      // mesure le 18 septembre 2026.
       GoRouteSure(
         path: Routes.adminPersonnesComptes,
         // G3 bis : les vues Eleves et Familles de Comptes ne sont plus ; les
@@ -2964,11 +2899,11 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           if (q['vue'] == 'familles' || q['role'] == 'guardian') {
             return RoutesGestionEleves.familles;
           }
-          // LOT 3B (ligne 90, V1-MENAGE) : l'ancienne adresse des acces echus
-          // sans vue ouvrait une liste de comptes alors que la tuile du
-          // tableau compte des familles : elle ouvre la page Familles sur le
-          // meme signal (`Routes.adminPersonnesComptesEchus`). Les acces echus
-          // d'une vue d'equipe (`?vue=enseignants&filtre=echus`) restent ici.
+          // L'ancienne adresse des acces echus sans vue ouvrait une liste de
+          // comptes alors que la tuile du tableau compte des familles : elle
+          // ouvre la page Familles sur le meme signal
+          // (`Routes.adminPersonnesComptesEchus`). Les acces echus d'une vue
+          // d'equipe (`?vue=enseignants&filtre=echus`) restent ici.
           if (q['filtre'] == 'echus' && q['vue'] == null) {
             return Routes.adminPersonnesComptesEchus;
           }
@@ -2976,7 +2911,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         },
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.elevesFamilles,
-          // DASH-ADM-ECHUS : `?filtre=echus` ouvre la page sur les acces echus.
+          // `?filtre=echus` ouvre la page sur les acces echus.
           child: PageDifferee(
             cle: 'd_comptes_page',
             charger: d_comptes_page.loadLibrary,
@@ -3128,13 +3063,11 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // Domaine Finance (FI-1b) : la racine EST la Vue globale (route
-      // canonique « Vue d'ensemble » du contrat metier), jamais une
-      // redirection ; Politiques commerciales est son onglet pair
-      // (`ongletsFinance()`).
-      // PORTS-DIRECTION (pilote, 11/11/2026) : tant que la Vue globale n'a
-      // pas de serveur, la racine tombe sur Politiques commerciales, un
-      // onglet qui repond.
+      // Domaine Finance : la racine EST la Vue globale (route canonique « Vue
+      // d'ensemble » du contrat metier), jamais une redirection ; Politiques
+      // commerciales est son onglet pair (`ongletsFinance()`). Tant que la Vue
+      // globale n'a pas de serveur, la racine tombe sur Politiques
+      // commerciales, un onglet qui repond.
       GoRouteSure(
         path: Routes.adminFinance,
         redirect: (BuildContext contexte, GoRouterState _) =>
@@ -3168,10 +3101,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // Reserve et delegation (Comptable V1, CPT-F ; spec Finance
-      // operationnelle §37) : le troisieme onglet du meme domaine, jamais un
-      // second systeme Finance. La voie CPT-DIR remplit sa page.
-      // PORTS-DIRECTION : sans ses deux serveurs, l'onglet n'existe pas.
+      // Reserve et delegation : le troisieme onglet du meme domaine, jamais un
+      // second systeme Finance. Sans ses deux serveurs, l'onglet n'existe pas.
       GoRouteSure(
         path: Routes.adminFinanceReserveDelegation,
         redirect: (BuildContext contexte, GoRouterState _) =>
@@ -3192,8 +3123,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // A valider (CPT-VAL-1, decision Q-8 = (a) du 05/10) : le quatrieme
-      // onglet du meme domaine.
+      // A valider : le quatrieme onglet du meme domaine.
       GoRouteSure(
         path: Routes.adminFinanceAValider,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -3207,8 +3137,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // Paiements (FAC-C-01, passation du 17/10 point 3) : le cinquieme
-      // onglet du meme domaine.
+      // Paiements : le cinquieme onglet du meme domaine.
       GoRouteSure(
         path: Routes.adminFinancePaiements,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -3222,9 +3151,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // Paie des enseignants (directeur, 31/10/2026 : la direction voit la
-      // paie avec son compte) : le sixieme onglet, et son detail, dans
-      // l'espace de la direction, jamais sous `/comptable`.
+      // Paie des enseignants : le sixieme onglet, et son detail, dans l'espace
+      // de la direction, jamais sous `/comptable`.
       GoRouteSure(
         path: Routes.adminFinancePaie,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -3274,8 +3202,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // PRIERE-1 : les lieux de priere des enseignants, un onglet de la
-      // Configuration (la direction pose le lieu, le serveur calcule).
+      // Les lieux de priere des enseignants, un onglet de la Configuration (la
+      // direction pose le lieu, le serveur calcule).
       GoRouteSure(
         path: Routes.adminConfigurationPriere,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -3310,8 +3238,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // AD-9 : pas de redirect, la capacite arrive de facon asynchrone ; la
-      // garde est dans la page (accesRefuse / indisponible).
+      // Pas de redirect, la capacite arrive de facon asynchrone ; la garde est
+      // dans la page (accesRefuse / indisponible).
       GoRouteSure(
         path: Routes.adminConfigurationPolitiqueRevueKyc,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -3351,8 +3279,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // DASH-ADM-INC : les incidents des 24 dernieres heures, atteints par la
-      // tuile « Incidents (24 h) » de l'Accueil.
+      // Les incidents des 24 dernieres heures, atteints par la tuile «
+      // Incidents (24 h) » de l'Accueil.
       GoRouteSure(
         path: Routes.adminSecuriteAuditIncidents,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -3364,7 +3292,6 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // `ADM-07` : l'acces des agents IA (ADR-025), atteint depuis l'Accueil.
       GoRouteSure(
         path: Routes.adminSecuriteAuditAccesAgents,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -3389,8 +3316,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // ECHELLE-CTRL-DIRECT-1 : le tirage des controles, onglet pair du
-      // Journal et des observations (`ongletsSecurite()`).
+      // Le tirage des controles, onglet pair du Journal et des observations
+      // (`ongletsSecurite()`).
       GoRouteSure(
         path: Routes.adminSecuriteAuditTirages,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
@@ -3403,8 +3330,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         ),
       ),
 
-      // Anciennes routes plates : des redirections, jamais une seconde page
-      // (docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_IA_AUDIT.md, table de compatibilite).
+      // Anciennes routes plates : des redirections, jamais une seconde page.
       GoRouteSure(
         path: '/admin/tableau-de-bord',
         redirect: (BuildContext _, GoRouterState _) => Routes.admin,
@@ -3442,18 +3368,15 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             Routes.adminSecuriteAuditAccesAgents,
       ),
 
-      // Comptable (Comptable V1, CPT-F) : quatre destinations, Aujourd'hui,
-      // Paiements, Tresorerie, Compte (spec Finance operationnelle §45 ;
-      // `20_comptable/UX_REVIEW_FINANCE_COMPTABLE_L0.md` §3). Les trois
-      // premieres sont les branches, dans l'ordre de
-      // `destinationsPour(AppRole.accountant)` ; Compte est `/compte`,
-      // partage, rejoint par `go`. Le second niveau (A effectuer,
-      // Contractuels, Beneficiaires ; Coffres, Encaissements, Rapprochement)
-      // est en onglets DANS la page, et chaque page de detail est une route
-      // imbriquee de sa branche. Les constructeurs ne recoivent que des
-      // chaines (identifiant, filtre brut) : la page lit son port. Les pages
-      // « en preparation » sont remplacees par les voies (CPT-FUS) sans que
-      // ces routes changent. ADR-003 est remplace par la spec du 04/10/2026.
+      // Comptable : quatre destinations, Aujourd'hui, Paiements, Tresorerie,
+      // Compte. Les trois premieres sont les branches, dans l'ordre de
+      // `destinationsPour(AppRole.accountant)` ; Compte est `/compte`, partage,
+      // rejoint par `go`. Le second niveau (A effectuer, Contractuels,
+      // Beneficiaires ; Coffres, Encaissements, Rapprochement) est en onglets
+      // DANS la page, et chaque page de detail est une route imbriquee de sa
+      // branche. Les constructeurs ne recoivent que des chaines (identifiant,
+      // filtre brut) : la page lit son port. Les pages « en preparation » sont
+      // remplacees par les voies sans que ces routes changent.
       StatefulShellRoute.indexedStack(
         builder:
             (BuildContext _, GoRouterState etat, StatefulNavigationShell n) =>
@@ -3576,8 +3499,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                                   ),
                             ),
                         routes: <RouteBase>[
-                          // CPT-COM : le fil « Profil de paiement », ouvert
-                          // par « Relancer » (CPT-BR-11).
+                          // Le fil « Profil de paiement », ouvert par «
+                          // Relancer ».
                           GoRouteSure(
                             path: 'fil',
                             builder: (BuildContext _, GoRouterState etat) =>
@@ -3697,19 +3620,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         routes: <RouteBase>[
           ...routesTcA(role: sessionRole),
           ...routesTcB(),
-          // FIN-04 : le lecteur du Coran de l'enseignant vit sous la coquille
-          // secondaire (barre, retour), comme la Bibliotheque d'ou il part.
+          // Le lecteur du Coran de l'enseignant vit sous la coquille secondaire
+          // (barre, retour), comme la Bibliotheque d'ou il part.
           ...routesTcC(),
         ],
       ),
-      // Une seule salle, /salle (arbitrage A-05, audit final 16/10/2026) :
-      // l'ancienne classe /tc/classe n'a plus de route. L'entree
-      // d'observation porte la salle d'observation : exception permanente de
-      // la definition (DEFINITION-PAGE-ORDINATEUR §7, plein ecran, avec
-      // Quitter), hors coquille comme `/salle`.
+      // Une seule salle, /salle : l'ancienne classe /tc/classe n'a plus de
+      // route. L'entree d'observation porte la salle d'observation : exception
+      // permanente de la definition, hors coquille comme `/salle`.
       ...routesTcG(),
 
-      // Salle. Le billet passe par `extra`, jamais par l'URL (ADR-005).
+      // Salle. Le billet passe par `extra`, jamais par l'URL.
       //
       // `deciderRedirection` a deja refuse l'entree sans billet presentable :
       // arriver ici avec `extra` vide est donc impossible par le routeur. Le
@@ -3718,19 +3639,19 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // plutot que de lever.
       GoRouteSure(
         path: Routes.salle,
-        // Le retour du telephone ou du navigateur quitte l'ecran sans
-        // question, et l'appel continue (directeur, 31/10/2026) : la salle
-        // l'a confie a `controleurSessionProvider`, la barre « Seance
-        // toujours en direct » le montre ailleurs.
+        // Le retour du telephone ou du navigateur quitte l'ecran sans question,
+        // et l'appel continue : la salle l'a confie a
+        // `controleurSessionProvider`, la barre « Seance toujours en direct »
+        // le montre ailleurs.
         builder: (BuildContext contexte, GoRouterState etat) {
           final BilletSalle? billet = billetDe(
             etat.extra,
             chemin: Routes.salle,
           );
           // Les outils d'ecriture, l'historique d'Annuler et la marque « non
-          // partage » appartiennent a CETTE salle (`PorteeOutilsSalle`, TB-RC) :
-          // une autre seance ne s'ouvre jamais avec Ecrire arme par la
-          // precedente (branche le 31/10/2026, avec la seance en arriere-plan).
+          // partage » appartiennent a CETTE salle (`PorteeOutilsSalle`, TB-RC)
+          // : une autre seance ne s'ouvre jamais avec Ecrire arme par la
+          // precedente.
           final Widget salle = PorteeOutilsSalle(
             child: PageDifferee(
               cle: 'd_salle_page',
@@ -3743,13 +3664,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 interfaceGuidee: billet?.interfaceGuidee ?? false,
                 retour: billet?.retour,
                 tutoiement: billet?.tutoiement ?? false,
-                // SALLE-FIN-ET-ENTREE : jamais d'entree sans « Rejoindre ».
+                // Jamais d'entree sans « Rejoindre ».
                 verifierAvantEntree: true,
               ),
             ),
           );
-          // D6 : l'enfant qui rejoint depuis l'appareil de son tuteur retrouve
-          // son Interface guidee ; seul l'affichage change, jamais la route.
+          // L'enfant qui rejoint depuis l'appareil de son tuteur retrouve son
+          // Interface guidee ; seul l'affichage change, jamais la route.
           if (billet?.eleveId == null || !billet!.interfaceGuidee) {
             return salle;
           }
@@ -3763,9 +3684,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         },
       ),
 
-      // CTR-03, la sortie de la salle d'observation (CT-4). WEB-BUREAU (b),
-      // garde-cap du 06/11/2026 : dans la coquille du role ; la decision
-      // « sans coquille » d'UX_REVIEW_08 n° 1 c est remplacee.
+      // La sortie de la salle d'observation.
       GoRouteSure(
         path: Routes.controleurCompteRendu,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
@@ -3778,9 +3697,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // CTR-03A, l'observation structuree (CT-5) : « Ajouter une
-      // observation » ou « Signaler un point important », porte par
-      // l'adresse (`?choix=`), pour survivre a un rechargement.
+      // L'observation structuree : « Ajouter une observation » ou « Signaler un
+      // point important », porte par l'adresse (`?choix=`), pour survivre a un
+      // rechargement.
       GoRouteSure(
         path: Routes.controleurObservation,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
@@ -3948,12 +3867,10 @@ String? proprietaireDeLaPage(String chemin) {
   return null;
 }
 
-/// H19-G (enseignant S3-2, contrat de navigation §3 : « l'onglet allume est
-/// celui d'ou l'on vient ») : la destination qui reste allumee quand la page
-/// [chemin] a ete ouverte depuis un autre onglet ([depuis]) ; `null` : la
-/// regle habituelle (la branche de la page). Mes revenus, rangee sous
-/// Profil, ouverte depuis Aujourd'hui (`?depuis=journee`), garde Aujourd'hui
-/// allume.
+/// La destination qui reste allumee quand la page [chemin] a ete ouverte depuis
+/// un autre onglet ([depuis]) ; `null` : la regle habituelle (la branche de la
+/// page). Mes revenus, rangee sous Profil, ouverte depuis Aujourd'hui
+/// (`?depuis=journee`), garde Aujourd'hui allume.
 @visibleForTesting
 String? ongletDOrigine(String chemin, String? depuis) {
   if (chemin == Routes.enseignantRevenus && depuis == Routes.origineJournee) {
@@ -3971,9 +3888,9 @@ class _CoquilleSecondaire extends ConsumerWidget {
 
   final Widget child;
 
-  /// WEB-BUREAU (b) : le chemin de la page, pour allumer la destination qui la
-  /// contient (`/enseignant/journee/...` allume Aujourd'hui). Nul : le Compte,
-  /// comme avant (les pages `/compte*`).
+  /// Le chemin de la page, pour allumer la destination qui la contient
+  /// (`/enseignant/journee/...` allume Aujourd'hui). Nul : le Compte, comme
+  /// avant (les pages `/compte*`).
   final String? chemin;
 
   /// Faux sur la recherche elle-meme : Ctrl/Cmd + K n'y rouvre pas la page
@@ -3982,9 +3899,9 @@ class _CoquilleSecondaire extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // WEB-BUREAU : les libelles des destinations viennent de `t.*`, lus a la
-    // construction ; la coquille depend de la langue pour se reconstruire
-    // quand elle change (barre laterale restee en francais en arabe).
+    // Les libelles des destinations viennent de `t.*`, lus a la construction ;
+    // la coquille depend de la langue pour se reconstruire quand elle change
+    // (barre laterale restee en francais en arabe).
     TranslationProvider.of(context);
     void aller(String chemin) => GoRouter.of(context).go(chemin);
 
@@ -4026,7 +3943,7 @@ class _CoquilleSecondaire extends ConsumerWidget {
           // H19-G (enseignant S2-6) : « Mon compte » s'empile.
           onCompte: () => _empiler(context, Routes.compte),
           onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-          // H19-G : le retour commun (la page fermee ne se rouvre pas).
+          // Le retour commun (la page fermee ne se rouvre pas).
           onRetour: () => retourBureau(context, repli: racineAssocie),
           sousLiens: domainesAssocie != null
               ? sousLiensDeLAssocie(capsAssocie!, sousLiensAdmin())
@@ -4042,10 +3959,10 @@ class _CoquilleSecondaire extends ConsumerWidget {
         ),
       );
     }
-    // H5-H6 (17/12/2026, STU-3) : une page commune (le Compte, la recherche)
-    // ouverte depuis le bureau de la direction par un enseignant ou un
-    // comptable y reste : la meme coquille, le meme contexte ecrit. On n'en
-    // sort que par le selecteur du cercle Compte, qui nomme l'espace cible.
+    // Une page commune (le Compte, la recherche) ouverte depuis le bureau de la
+    // direction par un enseignant ou un comptable y reste : la meme coquille,
+    // le meme contexte ecrit. On n'en sort que par le selecteur du cercle
+    // Compte, qui nomme l'espace cible.
     final CapacitesDirection? capsBureau = ref.watch(capacitesBureauProvider);
     if (capsBureau != null &&
         ref.watch(espacesCompteProvider.select((EspacesCompte e) => e.actif)) ==
@@ -4092,14 +4009,14 @@ class _CoquilleSecondaire extends ConsumerWidget {
           onAller: aller,
           // H19-G (enseignant S2-6) : « Mon compte » s'empile.
           onCompte: () => _empiler(context, Routes.compte),
-          // P1 : la deconnexion dans le menu du compte, en haut a droite.
+          // La deconnexion dans le menu du compte, en haut a droite.
           onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-          // BUREAU-NAV : une page du compte empilee se retire ; sinon l'Accueil.
-          // H19-G : par le retour commun (la page fermee ne se rouvre pas).
+          // Une page du compte empilee se retire ; sinon l'Accueil. Par le
+          // retour commun (la page fermee ne se rouvre pas).
           onRetour: () => retourBureau(context, repli: Routes.admin),
-          // COM-F : la cloche et Le Studio, comme sur toute page admin. Le
-          // Studio n'est montre que s'il a un serveur (PORTS-DIRECTION).
-          // H19-G (direction S2-8) : la page des notifications s'empile.
+          // La cloche et Le Studio, comme sur toute page admin. Le Studio n'est
+          // montre que s'il a un serveur. H19-G (direction S2-8) : la page des
+          // notifications s'empile.
           onNotifications: () => _empiler(context, Routes.adminNotifications),
           onStudio: ref.watch(studioOuvertProvider)
               ? () => aller(Routes.adminStudio)
@@ -4124,8 +4041,8 @@ class _CoquilleSecondaire extends ConsumerWidget {
           )
         : destinationsPour(
             role: effectif,
-            // Seul l'eleve a deux formes de destinations (ADR-009) ; pour les
-            // autres roles le mode ne change rien.
+            // Seul l'eleve a deux formes de destinations ; pour les autres
+            // roles le mode ne change rien.
             mode: session.interfaceMode,
           );
     // Toutes les pages de cette coquille sont des pages `/compte*` : quand le
@@ -4134,9 +4051,8 @@ class _CoquilleSecondaire extends ConsumerWidget {
     final int compte = destinations.indexWhere(
       (Destination d) => d.chemin == Routes.compte,
     );
-    // WEB-BUREAU (b) : hors `/compte*`, la destination la plus longue qui
-    // prefixe le chemin ; sinon le Compte du role pour la Bibliotheque ;
-    // sinon aucune.
+    // Hors `/compte*`, la destination la plus longue qui prefixe le chemin ;
+    // sinon le Compte du role pour la Bibliotheque ; sinon aucune.
     int actif = compte;
     final String? ici = chemin;
     if (ici != null) {
@@ -4149,11 +4065,11 @@ class _CoquilleSecondaire extends ConsumerWidget {
           longueur = d.length;
         }
       }
-      // FIN-03 (FINITIONS-COQUILLE, 12/12/2026) : l'onglet allume est celui
-      // qui POSSEDE la page. Une page d'une classe (`/enseignant/groupe/...`)
-      // appartient a Classes, une page d'une seance (`/enseignant/seance/...`)
-      // a Aujourd'hui, les classes du foyer (`/tc/groupes`) a l'Accueil :
-      // aucune ne laissait d'onglet allume, faute de prefixe commun.
+      // L'onglet allume est celui qui POSSEDE la page. Une page d'une classe
+      // (`/enseignant/groupe/...`) appartient a Classes, une page d'une seance
+      // (`/enseignant/seance/...`) a Aujourd'hui, les classes du foyer
+      // (`/tc/groupes`) a l'Accueil : aucune ne laissait d'onglet allume, faute
+      // de prefixe commun.
       if (actif == -1) {
         final String? proprietaire = proprietaireDeLaPage(ici);
         if (proprietaire != null) {
@@ -4175,11 +4091,10 @@ class _CoquilleSecondaire extends ConsumerWidget {
       }
     }
 
-    // RECH-D5 : sur cette coque secondaire (`/compte*`, `/recherche`), le
-    // raccourci Ctrl/Cmd + K reste le meme que sur la coque du role, et pour
-    // la meme capacite (jamais le role). Pas de seconde loupe : l'en-tete de
-    // ces pages n'en porte pas, la route unique `/recherche` s'ouvre d'une
-    // touche.
+    // Sur cette coque secondaire (`/compte*`, `/recherche`), le raccourci
+    // Ctrl/Cmd + K reste le meme que sur la coque du role, et pour la meme
+    // capacite (jamais le role). Pas de seconde loupe : l'en-tete de ces pages
+    // n'en porte pas, la route unique `/recherche` s'ouvre d'une touche.
     final EspaceRecherche? espaceRecherche = espaceRecherchePour(session);
     final bool rechercheServie =
         espaceRecherche != null &&
@@ -4199,14 +4114,9 @@ class _CoquilleSecondaire extends ConsumerWidget {
           onAllerSecondaire: aller,
           // Rail a libelles hors tuteur, comme avant le chantier Tuteur V1.
           libellesDansLeRail: espaceEleve || effectif != AppRole.guardian,
-          // NAV-REFONTE etape 3 : le menu du Compte (Compte, theme, sortie) vit
-          // au pied du panneau, a partir de 600 ; il quitte l'en-tete (P1).
           onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-          // V1-EQUIPE-INVITER-EXISTANT : « Bureau de la direction », seulement
-          // pour une personne dont une capacite ouvre une page.
           entreeEspace: entreeBureauDeLaDirection(capsBureau),
-          // H5-H6 (STU-3) : le contexte ecrit sous le nom, quand la personne en a
-          // plusieurs.
+          // Le contexte ecrit sous le nom, quand la personne en a plusieurs.
           contexte: contexteEcrit(ref),
           child: child,
         ),
@@ -4273,24 +4183,24 @@ class _CoquilleNavigation extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // WEB-BUREAU : les libelles des destinations viennent de `t.*`, lus a la
-    // construction ; la coquille depend de la langue pour se reconstruire
-    // quand elle change (barre laterale restee en francais en arabe).
+    // Les libelles des destinations viennent de `t.*`, lus a la construction ;
+    // la coquille depend de la langue pour se reconstruire quand elle change
+    // (barre laterale restee en francais en arabe).
     TranslationProvider.of(context);
     final InterfaceMode mode = ref.watch(
       sessionProvider.select((SessionState s) => s.interfaceMode),
     );
-    // MA-NAV-1 : la barre du Mode Accessibilite montre moins de destinations,
-    // mais l'arborescence est la meme. Les branches du routeur se lisent donc
-    // sur la liste COMPLETE ; la barre ne recoit que les destinations
-    // essentielles, et son index actif est recalcule dessus.
+    // La barre du Mode Accessibilite montre moins de destinations, mais
+    // l'arborescence est la meme. Les branches du routeur se lisent donc sur la
+    // liste COMPLETE ; la barre ne recoit que les destinations essentielles, et
+    // son index actif est recalcule dessus.
     final List<Destination> destinations = destinationsPour(
       role: role,
       mode: InterfaceMode.standard,
     );
-    // Lot B2 : l'eleve adulte (capacite « eleve autonome », jamais le role)
-    // voit sa barre, Aujourd'hui, Apprendre, Suivi, Profil ; les branches
-    // restent celles de [destinations], retrouvees par chemin.
+    // L'eleve adulte (capacite « eleve autonome », jamais le role) voit sa
+    // barre, Aujourd'hui, Apprendre, Suivi, Profil ; les branches restent
+    // celles de [destinations], retrouvees par chemin.
     final bool eleveAdulte = SessionState.barreEleveAdultePour(
       role,
       eleveAutonome: ref.watch(
@@ -4304,11 +4214,10 @@ class _CoquilleNavigation extends ConsumerWidget {
       ref,
       destinationsPour(role: role, mode: mode, eleveAdulte: eleveAdulte),
     );
-    // COM-F-Q5 : sur la page des notifications, la cloche est la seule
-    // entree active. La page vit sous une branche (la Journee, l'Accueil),
-    // mais la barre ne surligne pas cet onglet : deux selections a la fois
-    // diraient deux endroits.
-    // Lot B2 : l'eleve adulte a sa cloche ; le mineur n'en a pas (Q5).
+    // Sur la page des notifications, la cloche est la seule entree active. La
+    // page vit sous une branche (la Journee, l'Accueil), mais la barre ne
+    // surligne pas cet onglet : deux selections a la fois diraient deux
+    // endroits. L'eleve adulte a sa cloche ; le mineur n'en a pas (Q5).
     final String? cheminCloche = eleveAdulte
         ? Routes.eleveNotifications
         : Routes.notificationsPour(role);
@@ -4330,14 +4239,12 @@ class _CoquilleNavigation extends ConsumerWidget {
       source: switch (role) {
         AppRole.guardian => SourceSalle.foyer,
         AppRole.teacher => SourceSalle.journee,
-        // NAV-REFONTE 2c : l'eleve adulte (capacite « eleve autonome »).
         AppRole.student when eleveAdulte => SourceSalle.adulte,
         _ => null,
       },
       notifications: haloCloche,
       construire: (BuildContext _, EtatHaloCompte? halo) => NavShell(
         halo: halo,
-        // NAV-REFONTE etape 3 : « Se deconnecter », au menu du pied du panneau.
         onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
         // Toucher le cercle : « Nouveau » est vu et s'eteint ; Urgent reste.
         onHaloTouche: (EtatHaloCompte h) {
@@ -4351,8 +4258,8 @@ class _CoquilleNavigation extends ConsumerWidget {
             : indexDansBarre(
                 visibles: visibles,
                 completes: destinations,
-                // ONGLETS-FAMILLE : la branche cachee du Foyer (rang apres la
-                // liste) allume le Compte, ou elle est rangee.
+                // La branche cachee du Foyer (rang apres la liste) allume le
+                // Compte, ou elle est rangee.
                 indexComplet:
                     _indexDOrigine(destinations) ??
                     (navigationShell.currentIndex < destinations.length
@@ -4376,8 +4283,7 @@ class _CoquilleNavigation extends ConsumerWidget {
             (Destination d) => d.chemin == destination,
           );
           if (index == -1) {
-            // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
-            // part ») : le halo du cercle Compte ouvre une adresse qui n'est
+            // C7-BUGS 3 : le halo du cercle Compte ouvre une adresse qui n'est
             // pas un onglet (les notifications, la destination d'une alerte).
             // Avant, ce `return` muet avalait « Lire » et « Ouvrir l'alerte ».
             GoRouter.of(context).go(destination);
@@ -4390,8 +4296,8 @@ class _CoquilleNavigation extends ConsumerWidget {
             GoRouter.of(context).go(destination);
             return;
           }
-          // R3 (30/10/2026) : revenir sur un onglet relit ses donnees (au plus
-          // toutes les 10 s, `intervalleRelectureAutomatique`).
+          // Revenir sur un onglet relit ses donnees (au plus toutes les 10 s,
+          // `intervalleRelectureAutomatique`).
           if (index != navigationShell.currentIndex) {
             RelecturePage.auRetourDe(context)?.call();
           }
@@ -4399,34 +4305,25 @@ class _CoquilleNavigation extends ConsumerWidget {
             index,
             // Retaper la destination courante la reprend a sa racine.
             //
-            // FOYER-PARCOURS (directeur et garde-cap, 07/11/2026) : l'onglet
-            // Foyer ouvre TOUJOURS la liste des profils. Sans cela, `goBranch`
-            // rendait la derniere page de la branche, et le parcours d'un profil
-            // (tache de la branche Foyer) revenait a la place de la liste.
+            // L'onglet Foyer ouvre TOUJOURS la liste des profils. Sans cela,
+            // `goBranch` rendait la derniere page de la branche, et le parcours
+            // d'un profil (tache de la branche Foyer) revenait a la place de la
+            // liste.
             //
-            // ESPACE-APPRENDRE (lot 5, 12/11/2026) : de meme pour Apprendre. Le
-            // Coran s'ouvre depuis la Bibliotheque, dans la meme branche ; sans
-            // cela, toucher Apprendre depuis un autre onglet rendait la
+            // Le Coran s'ouvre depuis la Bibliotheque, dans la meme branche ;
+            // sans cela, toucher Apprendre depuis un autre onglet rendait la
             // derniere page de la branche (le lecteur du Coran) au lieu de
             // l'espace a trois onglets.
-            //
-            // NAV-FAMILLE-ENSEIGNANT (11/12/2026, critere NAV-23) : le contrat
-            // de navigation du 20/11 (chaque onglet garde sa pile) prevaut
-            // sur FOYER-PARCOURS : le Foyer rend sa derniere page ; le
-            // parcours d'un profil est desormais empile sur la liste.
             initialLocation:
                 index == navigationShell.currentIndex ||
                 destination == Routes.eleveApprendre,
           );
         },
         secondaires: secondairesPour(role: role),
-        // V1-EQUIPE-INVITER-EXISTANT : « Bureau de la direction », seulement
-        // pour une personne dont une capacite ouvre une page.
         entreeEspace: entreeBureauDeLaDirection(
           ref.watch(capacitesBureauProvider),
         ),
-        // H5-H6 (STU-3) : le contexte ecrit sous le nom, quand la personne en a
-        // plusieurs.
+        // Le contexte ecrit sous le nom, quand la personne en a plusieurs.
         contexte: contexteEcrit(ref),
         // Les entrees secondaires sont des routes de premier niveau **hors** de
         // la coquille : elles se rejoignent par `go`, jamais par `goBranch`, qui
@@ -4444,23 +4341,22 @@ class _CoquilleNavigation extends ConsumerWidget {
       ),
     );
 
-    // NAV-FAMILLE-ENSEIGNANT (contrat de navigation §4, 11/12/2026) : le
-    // retour du bureau ([retourBureau]) ; la touche retour du systeme ferme
-    // d'abord ce qui est empile, sinon le parent logique, et l'Accueil du
-    // role a la racine d'un onglet ; a l'Accueil, rien. Glisser du doigt
-    // depuis le bord de debut fait la meme chose que la fleche.
-    // H19-G (famille S2-01 et S2-16, enseignant S2-7) : pour tous les roles,
-    // l'eleve compris, et le geste du bord appelle la fleche de la page
-    // affichee ([FlecheDePage]) : exactement ce qu'elle fait.
+    // Le retour du bureau ([retourBureau]) ; la touche retour du systeme ferme
+    // d'abord ce qui est empile, sinon le parent logique, et l'Accueil du role
+    // a la racine d'un onglet ; a l'Accueil, rien. Glisser du doigt depuis le
+    // bord de debut fait la meme chose que la fleche. H19-G (famille S2-01 et
+    // S2-16, enseignant S2-7) : pour tous les roles, l'eleve compris, et le
+    // geste du bord appelle la fleche de la page affichee ([FlecheDePage]) :
+    // exactement ce qu'elle fait.
     final String? accueilDuRole = ContexteFilAriane.de(context)?.accueil.chemin;
     Widget avecRetour(Widget enfant) => accueilDuRole == null
         ? enfant
         : _RetourDeCoquille(aLaRacine: chemin == accueilDuRole, child: enfant);
 
-    // RECH-D5 : une seule loupe par coque, quel que soit le role, rendue
-    // seulement si un domaine de recherche est servi a l'espace de la
-    // personne (la capacite, jamais le role) ; masquee sinon. Le meme espace
-    // porte le raccourci Ctrl/Cmd + K.
+    // Une seule loupe par coque, quel que soit le role, rendue seulement si un
+    // domaine de recherche est servi a l'espace de la personne (la capacite,
+    // jamais le role) ; masquee sinon. Le meme espace porte le raccourci
+    // Ctrl/Cmd + K.
     final EspaceRecherche? espaceRecherche = espaceRecherchePour(
       ref.watch(sessionProvider),
     );
@@ -4509,8 +4405,8 @@ class _CoquilleNavigation extends ConsumerWidget {
         actif: rechercheServie,
         child: role == AppRole.controller
             ? GardeControle(child: EnteteEspaces(child: avecRetour(avecCloche)))
-            // H5-H6 (STU-3) : la coquille de l'enseignant ou du comptable pose
-            // son contexte ; une page commune s'ouvre ensuite dans celle-ci.
+            // La coquille de l'enseignant ou du comptable pose son contexte ;
+            // une page commune s'ouvre ensuite dans celle-ci.
             : MarqueContexte(
                 espace: switch (role) {
                   AppRole.teacher => EspaceTravail.enseignement,
@@ -4524,8 +4420,7 @@ class _CoquilleNavigation extends ConsumerWidget {
     // Le tuteur porte, sur chaque page de sa coquille, la cloche des
     // notifications et, a partir de la tablette, la bascule clair / sombre
     // (manifeste visuel Tuteur V1 section 4.2). Le point de non-lus vient de
-    // `nonLuesProvider` (fiche du 27/10, ligne 12) ; sans source de
-    // notifications (DB-CPT-04), il n'y a pas de point.
+    // `nonLuesProvider` ; sans source de notifications, il n'y a pas de point.
     final bool large = AppGabarit.de(context).estLarge;
     return RaccourciRecherche(
       actif: rechercheServie,
@@ -4550,7 +4445,6 @@ class _CoquilleNavigation extends ConsumerWidget {
 /// fleche retour (tous les roles), pour les tests.
 const Key cleBordRetour = ValueKey<String>('coquille-bord-retour');
 
-/// H19-G (contrat de navigation §5 ; enseignant S2-6, direction S2-9) :
 /// « Mon compte » et la loupe de l'en-tete descendent d'un niveau : ils
 /// s'empilent, et le retour rend la page d'ou on les a ouverts. La page deja
 /// ouverte ne s'empile pas sur elle-meme.
@@ -4564,20 +4458,19 @@ void _empiler(BuildContext context, String chemin) {
 /// comme le geste d'une feuille.
 const double _vitesseBordRetour = 700;
 
-/// H19-G (contrat de navigation §4, 19/12/2026) : le retour de toute
-/// coquille (la famille, l'eleve, l'enseignant, le controleur, la direction,
-/// le bureau d'un collaborateur, les pages communes), une seule fois.
+/// Le retour de toute coquille (la famille, l'eleve, l'enseignant, le
+/// controleur, la direction, le bureau d'un collaborateur, les pages communes),
+/// une seule fois.
 ///
-/// - La touche retour du systeme ferme d'abord la boite posee au-dessus,
-///   puis laisse le routeur retirer la page empilee ; sinon (lien direct,
-///   rechargement, onglet) la fleche de la page affichee, ou le parent
-///   logique ; a la racine du role, rien (le telephone quitte).
-/// - Glisser du doigt depuis le bord de debut (a droite en arabe ; la PWA
-///   n'a pas le geste du systeme) fait exactement ce que fait la fleche de
-///   la page affichee ([FlecheDePage]) ; sans fleche, le retour commun, sauf
-///   a la racine. Le geste est lu sans entrer dans l'arene des gestes : un
-///   carrousel ou une liste horizontale garde le sien, et s'il a defile, ce
-///   n'etait pas un retour.
+/// - La touche retour du systeme ferme d'abord la boite posee au-dessus, puis
+/// laisse le routeur retirer la page empilee ; sinon (lien direct,
+/// rechargement, onglet) la fleche de la page affichee, ou le parent logique ;
+/// a la racine du role, rien (le telephone quitte).
+/// - Glisser du doigt depuis le bord de debut (a droite en arabe ; la PWA n'a
+/// pas le geste du systeme) fait exactement ce que fait la fleche de la page
+/// affichee ([FlecheDePage]) ; sans fleche, le retour commun, sauf a la racine.
+/// Le geste est lu sans entrer dans l'arene des gestes : un carrousel ou une
+/// liste horizontale garde le sien, et s'il a defile, ce n'etait pas un retour.
 class _RetourDeCoquille extends StatefulWidget {
   const _RetourDeCoquille({
     required this.aLaRacine,
@@ -4674,11 +4567,11 @@ class _RetourDeCoquilleState extends State<_RetourDeCoquille> {
   );
 }
 
-/// Les actions d'en-tete du Studio (revue COM-R, R-05), posees par la route
-/// comme celles de l'`AdminShell` : a partir de 600, la bascule clair /
-/// sombre ; partout, « Mon compte » (la deconnexion y est) puis la cloche des
-/// notifications de l'admin, en dernier. Sous le prefixe `/admin`, que la
-/// garde reserve a l'admin : rien ici ne lit un role.
+/// Les actions d'en-tete du Studio, posees par la route comme celles de
+/// l'`AdminShell` : a partir de 600, la bascule clair / sombre ; partout, « Mon
+/// compte » (la deconnexion y est) puis la cloche des notifications de l'admin,
+/// en dernier. Sous le prefixe `/admin`, que la garde reserve a l'admin : rien
+/// ici ne lit un role.
 class _ActionsStudio extends StatelessWidget {
   const _ActionsStudio({required this.child});
 
@@ -4708,20 +4601,16 @@ class _ActionsStudio extends StatelessWidget {
 /// La cle de « Mon compte » dans l'en-tete du Studio, pour les tests.
 const Key cleCompteStudio = ValueKey<String>('studio-compte');
 
-/// Le chrome du panneau admin, huit domaines (lot IA-01, 19 septembre 2026).
+/// Le chrome du panneau admin, huit domaines.
 ///
 /// Remplace `_CoquilleNavigation`/`_CoquilleSecondaire` pour le role admin :
-/// `AdminShell` ne partage pas la limite de quatre destinations de
-/// `NavShell`, l'operateur a tranche que le panneau grandira avec un RBAC a
-/// plusieurs roles (`docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_IA_AUDIT.md`). Chaque route porte explicitement
-/// son domaine, exactement comme `_CoquilleSecondaire` porte deja son role :
-/// ni l'un ni l'autre ne devine depuis le chemin courant.
+/// `AdminShell` ne partage pas la limite de quatre destinations de `NavShell`,
+/// l'operateur a tranche que le panneau grandira avec un RBAC a plusieurs
+/// roles. Chaque route porte explicitement son domaine, exactement comme
+/// `_CoquilleSecondaire` porte deja son role : ni l'un ni l'autre ne devine
+/// depuis le chemin courant.
 ///
-/// **Perd l'IndexedStack** que les quatre premiers ecrans avaient hier : huit
-/// domaines ne se rangent plus dans quatre branches d'onglets, la plupart des
-/// ecrans admin redemarrent donc leur etat a chaque navigation, comme le
-/// faisaient deja `ADM-06`, `ADM-07` et `ADM-08` avant ce lot. C'est le prix
-/// assume de la restructuration, pas un oubli.
+/// C'est le prix assume de la restructuration, pas un oubli.
 class _CoquilleAdmin extends ConsumerWidget {
   const _CoquilleAdmin({
     required this.domaine,
@@ -4746,19 +4635,19 @@ class _CoquilleAdmin extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // WEB-BUREAU : les libelles des destinations viennent de `t.*`, lus a la
-    // construction ; la coquille depend de la langue pour se reconstruire
-    // quand elle change (barre laterale restee en francais en arabe).
+    // Les libelles des destinations viennent de `t.*`, lus a la construction ;
+    // la coquille depend de la langue pour se reconstruire quand elle change
+    // (barre laterale restee en francais en arabe).
     TranslationProvider.of(context);
     void aller(String chemin) => GoRouter.of(context).go(chemin);
 
     final bool voitDirection = ref.watch(
       sessionProvider.select((SessionState s) => s.peutVoirDirection),
     );
-    // GESTION-ELEVES (CONTRAT-V1 §4.5) : les domaines se calculent depuis les
-    // capacites ; la barre allume le domaine qui contient la page (les pages de
-    // l'ancien « Personnes » et les classes d'« Operations » ont change de
-    // domaine sans changer d'adresse) et montre les nombres « a faire ».
+    // Les domaines se calculent depuis les capacites ; la barre allume le
+    // domaine qui contient la page (les pages de l'ancien « Personnes » et les
+    // classes d'« Operations » ont change de domaine sans changer d'adresse) et
+    // montre les nombres « a faire ».
     final CapacitesDirection? capacites = ref
         .watch(capacitesEffectivesProvider)
         .value;
@@ -4774,15 +4663,9 @@ class _CoquilleAdmin extends ConsumerWidget {
     int? compteSousLien(String cle) => cle == 'creneaux.aTraiter'
         ? creneauxATraiter
         : compteurs?.pourSousLien(cle);
-    // BE-2b : l'associe ne voit qu'une page, les candidatures ; ni les autres
-    // domaines, ni les alertes, ni les messages, ni le Studio, ni la cloche.
     final bool associe = ref.watch(
       sessionProvider.select((SessionState s) => s.role == AppRole.associe),
     );
-    // V1-EQUIPE-INVITER-EXISTANT : un enseignant ou un comptable qui porte des
-    // capacites d'equipe n'arrive ici que si le routeur l'a laisse entrer (ses
-    // capacites, lues sur le serveur) ; la coquille est celle de l'associe
-    // (sans cloche, messages ni Studio), limitee a ses rubriques.
     final bool bureauExterne = ref.watch(
       sessionProvider.select(
         (SessionState s) =>
@@ -4807,22 +4690,22 @@ class _CoquilleAdmin extends ConsumerWidget {
     // direction ; leurs lectures (reservees a la direction) ne partent pas.
     final int? urgentes = restreint ? null : ref.watch(alertesUrgentesProvider);
 
-    // MESSAGERIE-TEMPS-REEL (14/11/2026) : un message attend (candidat, ou
-    // toute conversation de la direction) : l'acces aux Messages se pose dans
-    // l'en-tete avec son nombre, mis a jour en direct ; rien sinon.
+    // Un message attend (candidat, ou toute conversation de la direction) :
+    // l'acces aux Messages se pose dans l'en-tete avec son nombre, mis a jour
+    // en direct ; rien sinon.
     final int messagesNonLus = restreint
         ? 0
         : ref.watch(nonLusMessagesProvider).value ?? 0;
-    // FINITIONS-MESSAGERIE : la page affichee allume l'icone qui y mene.
+    // La page affichee allume l'icone qui y mene.
     final String chemin = adresseRouteurSur(context)?.path ?? '';
     final bool surMessages = chemin.startsWith(
       Routes.adminCommunicationsMessages,
     );
     final bool surAlertes = chemin.startsWith(Routes.adminAlertes);
-    // H5-H6 (17/12/2026, STU-3) : la premiere page d'un collaborateur est la
-    // racine de son bureau, comme l'Accueil pour la direction : le retour n'y
-    // mene nulle part (le telephone quitte, l'ordinateur ne fait rien). Avant,
-    // il menait a l'Accueil, qui renvoyait a la meme page.
+    // La premiere page d'un collaborateur est la racine de son bureau, comme
+    // l'Accueil pour la direction : le retour n'y mene nulle part (le telephone
+    // quitte, l'ordinateur ne fait rien). Avant, il menait a l'Accueil, qui
+    // renvoyait a la meme page.
     final String? racineBureau = bureauExterne && capacites != null
         ? premierePageBureau(capacites)
         : null;
@@ -4830,22 +4713,22 @@ class _CoquilleAdmin extends ConsumerWidget {
         (domaine == AdminDomaine.accueil && !sousPage) ||
         (racineBureau != null && chemin == racineBureau);
 
-    // RECH-D5 : la loupe d'en-tete ouvre aussi la recherche metier, quand un
-    // domaine est servi a l'espace administration.
+    // La loupe d'en-tete ouvre aussi la recherche metier, quand un domaine est
+    // servi a l'espace administration.
     final bool rechercheServie =
         ref
             .watch(rechercheServieProvider(EspaceRecherche.administration))
             .value ??
         false;
 
-    // BUREAU-NAV (contrat §4) : la touche retour du systeme fait comme la
-    // fleche. Ce qui est le plus proche se ferme d'abord (une boite, le detail
-    // d'une liste, une page empilee : le navigateur et les `PopScope` des
-    // pages decident) ; seulement quand rien ne s'est ferme (bas de la pile :
-    // lien direct, rechargement, onglet), le parent logique au lieu de
-    // quitter. Sur l'Accueil, rien ne change (au telephone, on quitte).
-    // H19-G : le meme retour que toute coquille ([_RetourDeCoquille]) : la
-    // touche retour du systeme et le glissement depuis le bord.
+    // La touche retour du systeme fait comme la fleche. Ce qui est le plus
+    // proche se ferme d'abord (une boite, le detail d'une liste, une page
+    // empilee : le navigateur et les `PopScope` des pages decident) ; seulement
+    // quand rien ne s'est ferme (bas de la pile : lien direct, rechargement,
+    // onglet), le parent logique au lieu de quitter. Sur l'Accueil, rien ne
+    // change (au telephone, on quitte). Le meme retour que toute coquille
+    // ([_RetourDeCoquille]) : la touche retour du systeme et le glissement
+    // depuis le bord.
     return _RetourDeCoquille(
       aLaRacine: aLaRacine,
       child: RaccourciRecherche(
@@ -4878,19 +4761,19 @@ class _CoquilleAdmin extends ConsumerWidget {
           },
           onAller: aller,
           onCompte: () => _empiler(context, Routes.compte),
-          // P1 : la deconnexion dans le menu du compte, en haut a droite.
+          // La deconnexion dans le menu du compte, en haut a droite.
           onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-          // BUREAU-NAV (contrat de navigation, §4 et §5) : le retour ramene
-          // d'ou l'on vient. Une page empilee est retiree (la precedente
-          // revient avec son adresse, donc ses filtres) ; sinon (lien direct,
-          // rechargement, onglet de la barre laterale) le parent logique, et
-          // l'Accueil a la racine d'une rubrique. Aucun retour sur l'Accueil.
+          // Le retour ramene d'ou l'on vient. Une page empilee est retiree (la
+          // precedente revient avec son adresse, donc ses filtres) ; sinon
+          // (lien direct, rechargement, onglet de la barre laterale) le parent
+          // logique, et l'Accueil a la racine d'une rubrique. Aucun retour sur
+          // l'Accueil.
           onRetour: aLaRacine ? null : () => retourBureau(context),
           cloche: urgentes == null || restreint
               ? null
               : ClocheNotifications(
                   // Une seule cloche dans l'en-tete, celle des notifications :
-                  // les alertes ont leur propre icone (garde-cap, 06/11/2026).
+                  // les alertes ont leur propre icone.
                   icone: AppIcons.avertissement,
                   onPress: () => aller(Routes.adminAlertes),
                   actif: surAlertes,
@@ -4901,8 +4784,8 @@ class _CoquilleAdmin extends ConsumerWidget {
                     _ => t.alertes.clocheUrgentes(nombre: urgentes),
                   },
                 ),
-          // BUREAU-NAV (contrat §2, PE-C7) : l'icone des messages reste a sa
-          // place, compteur a zero compris ; seul l'associe ne l'a pas.
+          // L'icone des messages reste a sa place, compteur a zero compris ;
+          // seul l'associe ne l'a pas.
           messages: restreint
               ? null
               : ClocheNotifications(
@@ -4921,9 +4804,9 @@ class _CoquilleAdmin extends ConsumerWidget {
                 ),
           // Le bandeau d'alerte urgente, en tete de toute page ouverte, sauf
           // sous l'Accueil : le Centre de commande et la page des alertes
-          // montrent deja l'alerte en tete (D7, une information une fois).
-          // Pose seulement quand une alerte urgente est ouverte ; fige en haut
-          // par la coquille, hors de la zone qui defile (ALERTE-1b).
+          // montrent deja l'alerte en tete (D7, une information une fois). Pose
+          // seulement quand une alerte urgente est ouverte ; fige en haut par
+          // la coquille, hors de la zone qui defile.
           bandeau:
               restreint ||
                   domaine == AdminDomaine.accueil ||
@@ -4932,32 +4815,32 @@ class _CoquilleAdmin extends ConsumerWidget {
               : BandeauAlerteUrgente(
                   onOuvrir: () => aller(Routes.adminAlertes),
                 ),
-          // COM-F : la cloche mene a la `NotificationsPage` existante, l'action
-          // « Le Studio » au Studio (Q1). Posees par la route, sous le prefixe
+          // La cloche mene a la `NotificationsPage` existante, l'action « Le
+          // Studio » au Studio (Q1). Posees par la route, sous le prefixe
           // `/admin` que la garde reserve a l'admin : la coquille ne lit aucun
           // role.
           onNotifications: restreint
               ? null
               : () => aller(Routes.adminNotifications),
           notificationsActives: notificationsOuvertes,
-          // CLOCHE-C (21/11/2026) : la cloche ouvre le panneau ou la feuille.
+          // La cloche ouvre le panneau ou la feuille.
           clocheNotifications: restreint
               ? null
               : ClocheCoquille(
                   actif: notificationsOuvertes,
                   cheminPage: Routes.adminNotifications,
                 ),
-          // PORTS-DIRECTION : le Studio n'est montre que s'il a un serveur.
+          // Le Studio n'est montre que s'il a un serveur.
           onStudio: !restreint && ref.watch(studioOuvertProvider)
               ? () => aller(Routes.adminStudio)
               : null,
-          // NAV-SOUS-LIENS (14/11/2026) : les pages de chaque domaine dans le
-          // panneau (tablette et ordinateur), avec les memes interrupteurs que
-          // les pages (PORTS-DIRECTION). La politique KYC n'y est pas : savoir
-          // qui peut la regler demande de lire la politique, et la coquille ne
-          // lit rien de plus sur chaque page ; quand elle s'ouvre a quelqu'un,
-          // les pages de Configuration gardent leur selecteur (le panneau ne
-          // porte pas toutes leurs sections).
+          // Les pages de chaque domaine dans le panneau (tablette et
+          // ordinateur), avec les memes interrupteurs que les pages. La
+          // politique KYC n'y est pas : savoir qui peut la regler demande de
+          // lire la politique, et la coquille ne lit rien de plus sur chaque
+          // page ; quand elle s'ouvre a quelqu'un, les pages de Configuration
+          // gardent leur selecteur (le panneau ne porte pas toutes leurs
+          // sections).
           sousLiens: bureauExterne
               ? (capacites == null
                     ? const <AdminDomaine, List<SousLien>>{}
@@ -4984,8 +4867,8 @@ class _CoquilleAdmin extends ConsumerWidget {
           // Avec sa requete : « Sans classe » et « Eleves » partagent une
           // adresse, la vue les distingue (`sousLienCourant`).
           cheminCourant: adresseRouteurSur(context)?.toString(),
-          // MESSAGERIE-PLEIN-ECRAN : au telephone, une conversation ouverte
-          // porte sa propre barre ; la coquille s'efface.
+          // Au telephone, une conversation ouverte porte sa propre barre ; la
+          // coquille s'efface.
           conversationOuverte: Routes.estConversationOuverte(
             adresseRouteurSur(context)?.path ?? '',
           ),
@@ -4993,12 +4876,12 @@ class _CoquilleAdmin extends ConsumerWidget {
           // (navigation par role, la barriere reste la RLS) ; une page ne lit
           // jamais le role.
           entreeEspace: bureauExterne ? entreeMonEspace(roleDuBureau) : null,
-          // H5-H6 (STU-3) : « Bureau de la direction », ecrit au cercle Compte
-          // et dans la barre du telephone, pour un collaborateur.
+          // « Bureau de la direction », ecrit au cercle Compte et dans la barre
+          // du telephone, pour un collaborateur.
           contexte: bureauExterne ? libelleEspace(EspaceTravail.bureau) : null,
-          // EQUIPE-UNE-ENTREE : les sous-navigations d'un enseignant ou d'un
-          // comptable ne montrent que les pages que ses droits ouvrent (une
-          // mission : les Candidatures, et rien de plus).
+          // Les sous-navigations d'un enseignant ou d'un comptable ne montrent
+          // que les pages que ses droits ouvrent (une mission : les
+          // Candidatures, et rien de plus).
           child: bureauExterne
               ? PagesOuvertesCoquille(
                   chemins: capacites == null
@@ -5010,7 +4893,7 @@ class _CoquilleAdmin extends ConsumerWidget {
                           ).values)
                             for (final SousLien l in liens) l.chemin,
                         },
-                  // H5-H6 (STU-3) : le bureau pose son contexte.
+                  // Le bureau pose son contexte.
                   child: MarqueContexte(
                     espace: EspaceTravail.bureau,
                     child: _BureauRestreint(child: child),
@@ -5042,8 +4925,7 @@ class _BureauRestreint extends ConsumerWidget {
         adresseRouteurSur(context)?.queryParameters[parametreBureauRestreint] ==
         '1';
     if (!renvoye) return child;
-    // H5-H6 (STU-2, pilote 17/12/2026 : « pas dans vos missions ») : une
-    // personne qui n'a qu'une mission lit le mot de ce qu'on lui confie.
+    // Une personne qui n'a qu'une mission lit le mot de ce qu'on lui confie.
     final CapacitesDirection? caps = ref.watch(capacitesBureauProvider);
     final bool missionSeule =
         caps != null && caps.vide && caps.missionCandidatures;

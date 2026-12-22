@@ -1,26 +1,19 @@
-// TB-12, lot T2-synchro (plan V2 §15 R-07, R-10, R-11, R-12 ; §23 UX-17,
-// UX-24) : la synchronisation prouvee sur un VRAI flux de demonstration.
-//
-// Ce qui tourne ici est le code de production du flux :
-// `ServiceEtatPartage` (etat partage par revision, restauration au
-// retablissement), `ServiceRealtimePedagogique` (canaux fiable et ephemere,
-// doublons ecartes), `DiffusionOutils` et `CoucheAnnotation` (le trait pose
-// au doigt). Seul le transport est un double : `TransportMemoire` sur un
-// `BusMemoire`, qui sait perdre, dupliquer et reordonner un paquet.
+// Ce qui tourne ici est le code de production du flux : `ServiceEtatPartage`
+// (etat partage par revision, restauration au retablissement),
+// `ServiceRealtimePedagogique` (canaux fiable et ephemere, doublons ecartes),
+// `DiffusionOutils` et `CoucheAnnotation` (le trait pose au doigt). Seul le
+// transport est un double : `TransportMemoire` sur un `BusMemoire`, qui sait
+// perdre, dupliquer et reordonner un paquet.
 //
 // LIMITES ecrites (aucune n'est masquee par un faux succes) :
-// - la salle de demonstration (`DemoSallePage`) ne se branche pas sur ce
-//   flux : ses pages, affichages, « Presenter » et « Effacer les notes »
-//   restent locaux (demo_salle_page.dart, `_changerPage`, `_presenter`,
-//   `_effacerNotes` : « rien n'est diffuse »). Les preuves sur l'ancienne
-//   Classe Live (`/tc/classe`) sont parties avec elle le 17/10/2026
-//   (`docs/current/DECISION-ENTREE-2026-10-17.md`) ;
-// - aucun recepteur d'encre n'existe dans lib/ : les evenements
-//   `tc.outils.*` sont emis (CoucheAnnotation -> DiffusionOutils) mais aucun
-//   code ne les applique chez l'eleve. R-07 et R-10 se prouvent donc au
-//   niveau du protocole (ce que l'eleve RECOIT), pas a l'ecran de l'eleve ;
-// - l'ordre du canal fiable et l'absence de perte y sont des garanties de
-//   LiveKit (canal fiable ordonne) : non verifiable sans BR-1.
+// - la salle de demonstration (`DemoSallePage`) ne se branche pas sur ce flux :
+// ses pages, affichages, « Presenter » et « Effacer les notes » restent locaux
+// (demo_salle_page.dart, `_changerPage`, `_presenter`, `_effacerNotes` : « rien
+// n'est diffuse »).
+// - aucun recepteur d'encre n'existe dans lib/ : les evenements `tc.outils.*`
+// sont emis (CoucheAnnotation -> DiffusionOutils) mais aucun code ne les
+// applique chez l'eleve. R-07 et R-10 se prouvent donc au niveau du protocole
+// (ce que l'eleve RECOIT), pas a l'ecran de l'eleve ;
 
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
@@ -471,7 +464,6 @@ void main() {
       expect(eleveAvant.peutPiloterSupport, isFalse);
       expect(profAvant.peutPiloterSupport, isTrue);
 
-      // ERR-01 : l'enseignant est coupe.
       flux.profCoupe = true;
       flux.prof.poserEtat(EtatTransport.interrompu);
       await pumpEventQueue();

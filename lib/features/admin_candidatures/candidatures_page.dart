@@ -1,30 +1,29 @@
-/// `ADM-20` : la file des candidatures de la direction, sous Personnes.
-///
 /// Elle remplace l'onglet Invitations de Personnes (`DEC:27` : pas de septieme
 /// onglet) sans casser les invitations existantes : la page des invitations
-/// reste atteignable par un lien (`CAND-F01`).
+/// reste atteignable par un lien.
 ///
-/// **Tout vient du serveur, rien n'est recalcule ici** : la portee de genre (une
-/// candidature hors portee n'apparait ni dans la liste ni dans un compteur), le
-/// filtre, le tri, la pagination de 50, le total reel du filtre, les compteurs
-/// d'etapes et les quatre alertes. L'ecran lit ces champs. Les droits (gestes,
-/// exception de lecture du super-admin) sont des capacites lues au serveur
-/// (`capacites_candidatures`), jamais un role.
+/// **Tout vient du serveur, rien n'est recalcule ici** : la portee de genre
+/// (une candidature hors portee n'apparait ni dans la liste ni dans un
+/// compteur), le filtre, le tri, la pagination de 50, le total reel du filtre,
+/// les compteurs d'etapes et les quatre alertes. L'ecran lit ces champs. Les
+/// droits (gestes, exception de lecture du super-admin) sont des capacites lues
+/// au serveur (`capacites_candidatures`), jamais un role.
 ///
-/// **Ce que le serveur sert aujourd'hui, et rien de plus** : le tri par derniere
-/// activite et par date de reception ; les filtres etape (puces des salles), etat,
-/// issue, pause, versement, pays de residence ; la recherche (nom, reference,
-/// courriel entier). Ce que la fiche prevoit au-dela (tri « Besoin, niveau,
-/// disponibilite », date d'entretien, filtres responsable, besoin ouvert,
-/// provenance, alerte posee en filtre, etat du courriel, entretien de la ligne)
-/// n'est pas rendu : un controle qui ne peut pas aboutir n'est pas affiche.
+/// **Ce que le serveur sert aujourd'hui, et rien de plus** : le tri par
+/// derniere activite et par date de reception ; les filtres etape (puces des
+/// salles), etat, issue, pause, versement, pays de residence ; la recherche
+/// (nom, reference, courriel entier). Ce que la fiche prevoit au-dela (tri «
+/// Besoin, niveau, disponibilite », date d'entretien, filtres responsable,
+/// besoin ouvert, provenance, alerte posee en filtre, etat du courriel,
+/// entretien de la ligne) n'est pas rendu : un controle qui ne peut pas aboutir
+/// n'est pas affiche.
 ///
 /// Etats : chargement (`Skeleton` dans `BlocAsynchrone`), contenu, vide, aucun
-/// resultat (filtres rappeles, « Effacer les filtres »), erreur
-/// (« Reessayer »), hors ligne (bandeau de `PageShell`, la derniere lecture
-/// reste, `EtatSansDonnees` quand rien n'a pu etre lu), capacite indisponible,
-/// acces refuse, genre du lecteur inconnu, exception du super-admin, mode
-/// selection, alertes a zero, compteur non servi.
+/// resultat (filtres rappeles, « Effacer les filtres »), erreur (« Reessayer
+/// »), hors ligne (bandeau de `PageShell`, la derniere lecture reste,
+/// `EtatSansDonnees` quand rien n'a pu etre lu), capacite indisponible, acces
+/// refuse, genre du lecteur inconnu, exception du super-admin, mode selection,
+/// alertes a zero, compteur non servi.
 library;
 
 import 'dart:async';
@@ -88,14 +87,13 @@ import 'selection_lot.dart';
 class CandidaturesPage extends ConsumerStatefulWidget {
   /// Cree l'ecran.
   ///
-  /// [ouvrirCandidature] mene au detail d'une candidature (`ADM-21`) ; sans
-  /// lui, la ligne n'est pas pressable hors selection.
+  /// [ouvrirCandidature] mene au detail d'une candidature ; sans lui, la ligne
+  /// n'est pas pressable hors selection.
   ///
-  /// Le traitement groupe (LISTES-1, ex `ADM-22`, REPRISE-CAND-1 du
-  /// 08/11/2026) vit dans la page : le mode selection est offert des que le
-  /// serveur ouvre l'action en lot (`peutAgirEnLot`), et la barre propose les
-  /// gestes du lot que les capacites ouvrent (mettre en pause, lever la pause,
-  /// refuser), chacun dans la feuille `ouvrirFeuilleLot`.
+  /// Le traitement groupe vit dans la page : le mode selection est offert des
+  /// que le serveur ouvre l'action en lot (`peutAgirEnLot`), et la barre
+  /// propose les gestes du lot que les capacites ouvrent (mettre en pause,
+  /// lever la pause, refuser), chacun dans la feuille `ouvrirFeuilleLot`.
   ///
   /// [requete] est la requete d'adresse (BE-LISTE) : filtre, tri, page et
   /// recherche y sont lus et reportes, comme Comptes.
@@ -130,21 +128,19 @@ class CandidaturesPage extends ConsumerStatefulWidget {
   /// BE-LISTE : le menu « Outils » de la liste.
   static const Key cleOutils = ValueKey<String>('candidatures-outils');
 
-  /// BE-LISTE-2 : l'icone « Filtres ».
   static const Key cleFiltres = ValueKey<String>('candidatures-filtres');
 
-  /// BE-LISTE-2 : le nombre de filtres poses, sur l'icone « Filtres ».
+  /// Le nombre de filtres poses, sur l'icone « Filtres ».
   static const Key cleNombreFiltres = ValueKey<String>(
     'candidatures-filtres-nombre',
   );
 
-  /// BE-LISTE-2 : l'icone « Trier ».
   static const Key cleTri = ValueKey<String>('candidatures-tri');
 
-  /// BE-LISTE-2 : la loupe, qui ouvre le champ de recherche.
+  /// La loupe, qui ouvre le champ de recherche.
   static const Key cleLoupe = ValueKey<String>('candidatures-loupe');
 
-  /// BE-LISTE-2 : « J'ai compris », qui ferme le bandeau.
+  /// « J'ai compris », qui ferme le bandeau.
   static const Key cleJaiCompris = ValueKey<String>('candidatures-jai-compris');
 
   /// La cle de la page.
@@ -404,7 +400,7 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
     );
   }
 
-  // --- Un geste depuis le menu d'une ligne (REPRISE-CAND-4) --------------
+  // --- Un geste depuis le menu d'une ligne --------------
 
   /// Le geste d'une ligne (`GesteDeLigneEtat`). Recherche, filtres, tri et
   /// page sont dans l'etat de cette page : la relecture les garde.
@@ -426,8 +422,7 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
         onAucunEligible: _reporterEnFin,
       );
 
-  /// Relecture adverse de la PR 658 (R2) : aucune candidature de ce lot ne
-  /// peut recevoir le geste. Elles restent retenues, en fin d'ordre.
+  /// Elles restent retenues, en fin d'ordre.
   void _reporterEnFin(List<String> ids) {
     if (!mounted) return;
     setState(() => _selection.reporterEnFin(ids));
@@ -435,8 +430,7 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
 
   /// Le serveur a rendu son rapport : la liste se relit (filtres, tri et page
   /// gardes) ; ce qui reste retenu est decide par `SelectionLot.apresRapport`.
-  /// La page dit le compte, seulement apres la reponse du serveur
-  /// (DECISION-FLUIDITE).
+  /// La page dit le compte, seulement apres la reponse du serveur.
   void _apresLot(RapportLot rapport) {
     if (!mounted) return;
     _relire();
@@ -466,9 +460,9 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
 
   // --- Rangees -------------------------------------------------------------
 
-  /// BE-LISTE-2 : la ligne de texte sous les files, « 383 candidatures » a
-  /// gauche, « Selectionner » a droite, alignes sur la meme ligne. Plus de
-  /// bouton « Trier » ici : le tri est l'icone de la rangee de la recherche.
+  /// La ligne de texte sous les files, « 383 candidatures » a gauche, «
+  /// Selectionner » a droite, alignes sur la meme ligne. Plus de bouton « Trier
+  /// » ici : le tri est l'icone de la rangee de la recherche.
   Widget _ligneNombre(
     PageCandidatures page, {
     required bool selectionPossible,
@@ -511,7 +505,6 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
     );
   }
 
-  /// PE-LISTE-CANDIDATURES (le geste de Gmail) : `LigneSelectionTous`.
   Widget _ligneSelectionTous(PageCandidatures page) =>
       LigneSelectionTous<LigneCandidature>(
         selection: _selection,
@@ -523,12 +516,11 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
         onRetenirTous: () => unawaited(_retenirTous()),
       );
 
-  /// Les files : **un seul menu deroulant « File »** (revision du 16/11,
-  /// directeur : « cinq lignes pour ces filtres ? pourquoi pas un menu
-  /// deroulant ? »). Il dit la file choisie et son nombre (« En examen · 176 »)
-  /// et s'ouvre sur toutes les files avec leurs nombres. Les alertes que le
-  /// serveur compte sans savoir les filtrer restent des pastilles d'etat, sous
-  /// le menu, seulement quand leur nombre n'est pas zero.
+  /// Les files : **un seul menu deroulant « File »**. Il dit la file choisie et
+  /// son nombre (« En examen · 176 ») et s'ouvre sur toutes les files avec
+  /// leurs nombres. Les alertes que le serveur compte sans savoir les filtrer
+  /// restent des pastilles d'etat, sous le menu, seulement quand leur nombre
+  /// n'est pas zero.
   Widget _zoneFiles(
     List<FileCandidatures> files, {
     required bool avecEntretiens,
@@ -841,8 +833,8 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
         ref.watch(capacitesCandidaturesProvider).value ??
         CapacitesCandidatures.aucune;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // VISION-RECRUTEMENT : sans la lecture serveur (migration non installee,
-    // erreur), la carte ne s'affiche pas ; la derniere lecture reste.
+    // Sans la lecture serveur (migration non installee, erreur), la carte ne
+    // s'affiche pas ; la derniere lecture reste.
     final AttentesRecrutement? attentes = ref
         .watch(attentesRecrutementProvider)
         .value;
@@ -885,9 +877,9 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
     // menu « Outils » de la page « Personnes »).
     final List<EntreeAction> outils = outilsDuRecrutement(context, ref, caps);
 
-    // BE-LISTE-2 : trois rangees au plus avant le premier nom. Le titre EST le
-    // selecteur de section (le mot n'apparait qu'une fois), plus « Outils » ;
-    // la recherche et deux icones, « Filtres » et « Trier » ; les files.
+    // Trois rangees au plus avant le premier nom. Le titre EST le selecteur de
+    // section (le mot n'apparait qu'une fois), plus « Outils » ; la recherche
+    // et deux icones, « Filtres » et « Trier » ; les files.
     final List<FileCandidatures> files = filesDe(
       attentes: attentes,
       alertes: reference?.compteursAlertes ?? const CompteursAlertes(),
@@ -895,9 +887,9 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
       maintenant: DateTime.now(),
       compteurNouveaux: reference?.compteurNouveaux ?? 0,
     );
-    // VU-UNE-FOIS : le bandeau se voit une seule fois dans la vie du compte
-    // (serveur, aucune memoire d'appareil). Cache tant que le serveur n'a pas
-    // repondu : il ne clignote jamais pour un compte qui l'a deja ferme.
+    // Le bandeau se voit une seule fois dans la vie du compte (serveur, aucune
+    // memoire d'appareil). Cache tant que le serveur n'a pas repondu : il ne
+    // clignote jamais pour un compte qui l'a deja ferme.
     final bool lectureComprise = ref
         .watch(vusProvider)
         .maybeWhen(
@@ -927,11 +919,10 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          // Rangee 1 (revision du 16/11, directeur : « libere cette place ») :
-          // le titre-selecteur, la loupe, « Filtres », « Trier » et « Outils »
-          // sur une seule rangee. Le champ de recherche ne s'ouvre qu'au toucher
-          // de la loupe. A texte agrandi (au-dela de 130 %), les icones passent
-          // sous le titre pour que rien ne soit coupe.
+          // Rangee 1 : le titre-selecteur, la loupe, « Filtres », « Trier » et
+          // « Outils » sur une seule rangee. Le champ de recherche ne s'ouvre
+          // qu'au toucher de la loupe. A texte agrandi (au-dela de 130 %), les
+          // icones passent sous le titre pour que rien ne soit coupe.
           LayoutBuilder(
             builder: (BuildContext contexte, BoxConstraints contraintes) {
               final Widget titre = Semantics(
@@ -1032,11 +1023,11 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
             ),
             Ecart.vSm,
           ],
-          // SALLE2-ENTRETIEN (directeur, 14/11/2026) : les entretiens du jour
-          // et leur porte, en tete de la file.
+          // SALLE2-ENTRETIEN : les entretiens du jour et leur porte, en tete de
+          // la file.
           const EntretiensDuJour(ficheOuverte: true),
-          // PRAXIS-VISIBLE : le lien vers le travail de Praxis (piles, avis,
-          // objectifs), avec le nombre de dossiers ranges ; rien sans lecture.
+          // Le lien vers le travail de Praxis (piles, avis, objectifs), avec le
+          // nombre de dossiers ranges ; rien sans lecture.
           if (commandes) const LienTravailPraxis(),
           if (ouvertureLigne != null) ...<Widget>[
             Semantics(

@@ -214,8 +214,8 @@ void main() {
         );
 
         expect(port.accepteEnregistre, isEmpty);
-        // BOUTONS-GRISES-1 : actif, l'appui dit ce qui manque, l'annonce et
-        // rend le focus a la case.
+        // Actif, l'appui dit ce qui manque, l'annonce et rend le focus a la
+        // case.
         expect(find.text(t.formulaire.manqueAccord), findsOneWidget);
         expect(annonces, <String>[t.formulaire.manqueAccord]);
         expect(FocusManager.instance.primaryFocus?.debugLabel, 'case-accord');

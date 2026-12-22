@@ -1,10 +1,9 @@
-// PE-D1 MESSAGERIE-FIABLE : l'adaptateur Supabase.
 // - le fil se lit par `com_lire_fil_page` (50 messages, `plus_anciens`, cle
-//   d'envoi de mes messages) ; sans la fonction au serveur (migration pas
-//   installee), il retombe sur `com_lire_fil`, une seule fois ;
+// d'envoi de mes messages) ; sans la fonction au serveur (migration pas
+// installee), il retombe sur `com_lire_fil`, une seule fois ;
 // - la page precedente part avec le repere du plus ancien message ;
 // - un refus du serveur devient sa vraie phrase (`EnvoiRefuse`), une coupure
-//   devient `EnvoiCoupe` (reessayee par le fil), jamais l'inverse.
+// devient `EnvoiCoupe` (reessayee par le fil), jamais l'inverse.
 
 import 'dart:async';
 

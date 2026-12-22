@@ -40,7 +40,6 @@ void main() {
   group('politique de la demonstration (v2.0.0, tarifs du 18/10/2026)', () {
     final PolitiqueCommerciale p = DonneesFinanceDemo.politiqueLancement;
 
-    // La source de verite des valeurs : le fichier des tarifs du directeur.
     // La demonstration doit lui etre egale, sans que le test recopie un seul
     // nombre.
     final Map<String, dynamic> tarifs = jsonDecode(
@@ -267,7 +266,7 @@ void main() {
       expect(f.synthese.profilsFinances, 3);
       expect(f.synthese.aPayerCeMois.estNul, isTrue);
       final FinancesProfil ibrahim = f.profils[1];
-      // FI2 : accès par la période, jamais par `solde > 0`.
+      // Accès par la période, jamais par `solde > 0`.
       expect(ibrahim.solde.estNul, isTrue);
       expect(ibrahim.etat, EtatFinancier.finance);
       expect(ibrahim.periode, isNotNull);
@@ -288,8 +287,8 @@ void main() {
       );
       expect(i.etat, EtatFinancier.aRegulariser);
       expect(i.manque, DonneesFinanceDemo.manqueDemo);
-      // FIN4-09 : aucun débit partiel, le solde reste entier : la mensualite
-      // moins ce qu'il manque.
+      // Aucun débit partiel, le solde reste entier : la mensualite moins ce
+      // qu'il manque.
       expect(
         i.solde.mineur + i.manque!.mineur,
         DonneesFinanceDemo.mensualiteRang(2).mineur,
@@ -319,9 +318,9 @@ void main() {
         expect(aicha.solde.estNul, isTrue);
         expect(aicha.prochainDebit, isNull);
         expect(aicha.lignesMensualite, isEmpty);
-        // FIN4-15 : l'essai ne compte pas parmi les rangs payants. Les deux
-        // autres membres restent aux rangs 1 et 2 : pas de remise au
-        // premier, la remise du rang 2 au second, jamais celle du rang 3.
+        // L'essai ne compte pas parmi les rangs payants. Les deux autres
+        // membres restent aux rangs 1 et 2 : pas de remise au premier, la
+        // remise du rang 2 au second, jamais celle du rang 3.
         expect(l.first.mensualite, DonneesFinanceDemo.mensualiteRang(1));
         expect(l[1].mensualite, DonneesFinanceDemo.mensualiteRang(2));
         expect(
@@ -393,9 +392,7 @@ void main() {
       expect(essai.essaisMax, DonneesFinanceDemo.essaisMaxJeuEssai);
     });
 
-    // Revue FI-1c-R M1 : `sansEcheance` est le cas ordinaire d'un compte
-    // valide, et la page Acces affiche « Actif » pour tout etat qui n'est pas
-    // `expire`. Un profil payant sans periode financee ne peut donc etre ni
+    // Un profil payant sans periode financee ne peut donc etre ni
     // `sansEcheance` ni `actif`.
     test('acces : un profil payant non finance se lit « expire », dans '
         'chaque jeu ; seul l essai reste sans echeance', () {
@@ -416,7 +413,7 @@ void main() {
             _ => EtatAccesAffiche.actif,
           };
           expect(a.etatAffiche, attendu, reason: cas);
-          // L'etat rendu est celui que les ecrans recalculent (DB-FOY-05).
+          // L'etat rendu est celui que les ecrans recalculent.
           expect(
             a.etatAffiche,
             etatAccesAffiche(
@@ -570,9 +567,7 @@ void main() {
       );
     });
 
-    // Revue FI-1c-R M2 : la vue globale additionnait le revenu d'un foyer et
-    // la paie de treize sieges (marge 12 pour mille). Revenu et paie portent
-    // maintenant sur les memes sieges.
+    // Revenu et paie portent maintenant sur les memes sieges.
     test('vue globale : revenu et paie sur les memes sieges', () {
       final RevenusEnseignant r = DonneesFinanceDemo.revenus();
       final VueGlobaleFinance v = DonneesFinanceDemo.vueGlobale();
@@ -620,10 +615,8 @@ void main() {
       expect(v.paieEnseignants.mineur, lessThan(v.revenuAcademique.mineur));
     });
 
-    // Revue FI-1c-CORR-R m5 : l'impaye venait du foyer de demonstration
-    // (jeu `unARegulariser`) quand revenu et paie venaient des classes de
-    // l'enseignant : deux populations. Encaisse et impayes se lisent
-    // maintenant sur les memes sieges que revenu et paie.
+    // Encaisse et impayes se lisent maintenant sur les memes sieges que revenu
+    // et paie.
     test('vue globale : encaisse et impayes sur les memes sieges que le '
         'revenu et la paie', () {
       final VueGlobaleFinance v = DonneesFinanceDemo.vueGlobale();
@@ -635,7 +628,7 @@ void main() {
       // Les impayes sont les manques des sieges a regulariser des classes.
       expect(v.impayes, DonneesFinanceDemo.impayesDemo());
       expect(v.impayes, DonneesFinanceDemo.manqueDemo);
-      // Le meme siege que le foyer : Ibrahim, a regulariser (FIN4-09).
+      // Le meme siege que le foyer : Ibrahim, a regulariser.
       final FinancesProfil ibrahim = _profil(
         JeuFoyerFinance.unARegulariser,
         DonneesFinanceDemo.ibrahimId,
@@ -656,8 +649,8 @@ void main() {
         alertes.fold<int>(0, (int s, AlerteFinance a) => s + a.montant!.mineur),
         v.impayes.mineur,
       );
-      // Un siege a regulariser n'est pas eligible (guide §1.4) : Al-Huda
-      // garde 4 sieges eligibles sur 5, le cinquieme est celui d'Ibrahim.
+      // Un siege a regulariser n'est pas eligible : Al-Huda garde 4 sieges
+      // eligibles sur 5, le cinquieme est celui d'Ibrahim.
       final RevenusClasse huda = r.classes.firstWhere(
         (RevenusClasse c) => c.classe == ibrahim.classe,
       );
@@ -668,10 +661,8 @@ void main() {
       );
     });
 
-    // Revue FI-1c-CORR-R m6 : As-Salam est une classe d'adultes ;
-    // Youssef (12 ans) et Khadija (13 ans) y etaient inscrits. Aucun total
-    // ne change : les classes de l'enseignant ne lisent pas les profils du
-    // foyer, seule l'inscription des deux enfants est corrigee.
+    // Aucun total ne change : les classes de l'enseignant ne lisent pas les
+    // profils du foyer, seule l'inscription des deux enfants est corrigee.
     test('aucun profil mineur dans une classe d adultes', () {
       final Set<String> adultes = DonneesFinanceDemo.classesAdultesDemo();
       expect(adultes, <String>{'As-Salam'});
@@ -803,7 +794,7 @@ void main() {
         final VueGlobaleFinance v = await c
             .read(portFinanceDirectionProvider)
             .vueGlobale();
-        // FI21 : encaissement, revenu, paie, marge et soldes separes.
+        // Encaissement, revenu, paie, marge et soldes separes.
         expect(v.encaisse.devise, 'USD');
         expect(v.paieEnseignants.mineur, lessThan(v.revenuAcademique.mineur));
         expect(v.margeProjeteePourMille, isNotNull);
@@ -843,8 +834,8 @@ void main() {
   });
 
   test('aucune valeur commerciale de la politique hors finance_demo.dart', () {
-    // Les montants de la politique en unites mineures, et les anciens
-    // montants a ne jamais recopier (guide §1.4, §2).
+    // Les montants de la politique en unites mineures, et les anciens montants
+    // a ne jamais recopier.
     final RegExp interdit = _montantEnDur;
     final List<String> fautes = <String>[];
     for (final FileSystemEntity f in Directory(
@@ -853,9 +844,9 @@ void main() {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       if (f.path.endsWith('.g.dart')) continue;
       if (f.path.endsWith('finance_demo.dart')) continue;
-      // Les donnees de demonstration du Comptable (CPT-FUS) : comme
-      // `finance_demo.dart`, des montants de demonstration ecrits dans leur
-      // seul fichier (K-09), jamais une valeur de la politique commerciale.
+      // Les donnees de demonstration du Comptable : comme `finance_demo.dart`,
+      // des montants de demonstration ecrits dans leur seul fichier (K-09),
+      // jamais une valeur de la politique commerciale.
       if (f.path.contains('lib/features/demo/comptable/')) continue;
       final List<String> lignes = f.readAsLinesSync();
       for (int i = 0; i < lignes.length; i++) {
@@ -1100,10 +1091,9 @@ List<int> _montantsDeLaPolitique() {
   ];
 }
 
-/// Un montant ecrit en dur : les montants de la politique en unites
-/// mineures, les anciens montants a ne jamais recopier (guide §1.4, §2), et
-/// toute ecriture d'un montant en unites (revue FI-3-R m5) : `usd(50)`,
-/// `Montant(50 * 100, ...)`, « 50 USD », « 50 $ ».
+/// Un montant ecrit en dur : les montants de la politique en unites mineures,
+/// les anciens montants a ne jamais recopier, et toute ecriture d'un montant en
+/// unites : `usd(50)`, `Montant(50 * 100, ...)`, « 50 USD », « 50 $ ».
 final RegExp _montantEnDur = RegExp(
   // Les anciens montants (v1), puis les montants de la politique de la
   // demonstration, lus dans l'objet : tarifs, mensualites des quatre premiers

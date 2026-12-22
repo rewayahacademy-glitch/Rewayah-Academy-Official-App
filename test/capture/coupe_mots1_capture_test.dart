@@ -1,28 +1,23 @@
-// Captures de recette de COUPE-MOTS-1 (part 1/2 : composants partages et
-// Mes Classes), avec PASTILLE-COUPE-1 et CORR-SUITE-2 : vraies polices, vrai
-// theme, vraies coquilles de demonstration.
-//
-// - Mes Classes (ENS-09) a 320, 390 et 1280 px, texte x2, LTR et RTL ;
+// - Mes Classes a 320, 390 et 1280 px, texte x2, LTR et RTL ;
 // - un ecran par role touche, 320 px, texte x1 et x2, clair et sombre :
-//   enseignant (Mes Classes dans sa coquille, barre basse « Disponibilites »),
-//   controleur (Echanges), tuteur (Historique et son controle segmente),
-//   administration (Dossiers) ;
+// enseignant (Mes Classes dans sa coquille, barre basse « Disponibilites »),
+// controleur (Echanges), tuteur (Historique et son controle segmente),
+// administration (Dossiers) ;
 // - les rails (enseignant, controleur) a 768 et les barres laterales (tuteur,
-//   administration) a 1440, x1 et x2, clair et sombre ;
-// - le titre de la salle « Seance en direct » a 320, x1 et x2, clair et
-//   sombre (titre toujours plus grand que son sous-titre).
+// administration) a 1440, x1 et x2, clair et sombre ;
+// - le titre de la salle « Seance en direct » a 320, x1 et x2, clair et sombre
+// (titre toujours plus grand que son sous-titre).
 //
 // Chaque capture mesure aussi, en vraies polices, qu'aucun mot de l'ECRAN
-// ENTIER (chaque Scaffold, plus la navigation) n'est coupe ni tronque ; le
-// rail ne descend jamais sous 0,85 a 100 %, ni sous la taille du theme
-// quand le texte est agrandi.
+// ENTIER (chaque Scaffold, plus la navigation) n'est coupe ni tronque ; le rail
+// ne descend jamais sous 0,85 a 100 %, ni sous la taille du theme quand le
+// texte est agrandi.
 //
-// Eleve et famille : aucune capture ici, leurs ecrans d'accueil et la
-// journee appartiennent a la voie Bento (fichiers interdits a ce lot).
+// Eleve et famille : aucune capture ici, leurs ecrans d'accueil et la journee
+// appartiennent a la voie Bento (fichiers interdits a ce lot).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Sortie versionnee
-// dans `docs/current/captures/COUPE-MOTS-1/`. Donnees : fixtures synthetiques
-// de la demonstration uniquement.
+// Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques de la demonstration
+// uniquement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -48,11 +43,10 @@ String _x(double echelle) => 'x${echelle.round()}';
 
 void _mesurer(WidgetTester tester) => mesurerEcranEntier(tester);
 
-/// Le rail a libelles ne descend jamais sous `echelleMinimaleLisible`
-/// (0,85) a 100 %, ni sous la taille du theme (1) quand le texte est agrandi :
-/// il s'elargit plutot (revue COUPE-MOTS-1-R M1). En vraies polices,
-/// francais, a 100 %, il garde sa largeur de base (80) ; agrandi, il ne la
-/// garde plus forcement.
+/// Le rail a libelles ne descend jamais sous `echelleMinimaleLisible` (0,85) a
+/// 100 %, ni sous la taille du theme (1) quand le texte est agrandi : il
+/// s'elargit plutot. En vraies polices, francais, a 100 %, il garde sa largeur
+/// de base (80) ; agrandi, il ne la garde plus forcement.
 void _railBorne(WidgetTester tester, double echelle) {
   final Finder rail = find.byKey(NavShell.railKey);
   if (rail.evaluate().isEmpty) return;
@@ -118,8 +112,6 @@ void main() {
       );
     });
 
-    // Mes Classes, avec la pastille « Remplacement » et le cahier a valider
-    // sur la meme ligne (Al-Badr), comme le test ENS-09.
     final GroupeEnseignant badr = DonneesEnseignantDemo.groupes().firstWhere(
       (GroupeEnseignant g) => g.libelle == 'Al-Badr',
     );
@@ -166,8 +158,8 @@ void main() {
           await stabiliser(tester);
           _mesurer(tester);
           if (largeur >= 1280) {
-            // CORR-SUITE-2, en vraies polices : a 1280 x2, la marque (passee
-            // sous la legende) tient sur une seule ligne.
+            // En vraies polices : a 1280 x2, la marque (passee sous la legende)
+            // tient sur une seule ligne.
             final RenderParagraph p = tester.renderObject<RenderParagraph>(
               find.text(t.enseignant.classes.cahierAValider),
             );

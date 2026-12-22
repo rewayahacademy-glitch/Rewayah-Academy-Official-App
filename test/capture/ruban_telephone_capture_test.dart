@@ -1,12 +1,9 @@
-// RUBAN-TELEPHONE (directeur, 11/11/2026) : captures de TEST du ruban (la
-// vignette de l'enseignant, la bande de cote, la capsule rangee, son propre
-// cadre quand on est seul), rendues par la vraie page `/salle` (`SallePage`)
-// avec le faux moteur du harnais : les « images » sont des aplats vides (le
-// cadre montre son fond et la pastille du nom). Ce ne sont pas des captures
-// de la vraie application ; le banc les refera apres fusion.
-//
-// CAPTURE_DIR=$PWD/docs/current/captures/E2E/ruban-telephone \
-//   flutter test test/capture/ruban_telephone_capture_test.dart
+// Captures de TEST du ruban (la vignette de l'enseignant, la bande de cote, la
+// capsule rangee, son propre cadre quand on est seul), rendues par la vraie
+// page `/salle` (`SallePage`) avec le faux moteur du harnais : les « images »
+// sont des aplats vides (le cadre montre son fond et la pastille du nom). Ce ne
+// sont pas des captures de la vraie application ; le banc les refera apres
+// fusion.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

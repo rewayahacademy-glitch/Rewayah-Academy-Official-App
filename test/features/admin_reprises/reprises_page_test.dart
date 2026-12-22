@@ -1,13 +1,13 @@
-// BACK-FRONT-REPRISE-1 : la file des reprises de foyer (administration), la
-// date de redepot apres un refus et le foyer personnel a la sortie.
+// La file des reprises de foyer (administration), la date de redepot apres un
+// refus et le foyer personnel a la sortie.
 //
-// Ce que le test prouve : les cinq etats et le port absent ; valider et
-// refuser passent par une confirmation, et la liste est relue ; une demande
-// non decidable n'a pas de bouton, sa raison la remplace ; une demande deja
-// traitee n'est pas une panne ; une coupure laisse la decision « non
-// confirmee » et la meme cle sert a la nouvelle tentative ; la date de redepot
-// n'est dite que si le serveur la rend ; le foyer personnel n'est dit que si le
-// serveur l'a cree ; 320 px, texte x2, LTR et RTL.
+// Ce que le test prouve : les cinq etats et le port absent ; valider et refuser
+// passent par une confirmation, et la liste est relue ; une demande non
+// decidable n'a pas de bouton, sa raison la remplace ; une demande deja traitee
+// n'est pas une panne ; une coupure laisse la decision « non confirmee » et la
+// meme cle sert a la nouvelle tentative ; la date de redepot n'est dite que si
+// le serveur la rend ; le foyer personnel n'est dit que si le serveur l'a cree
+// ; 320 px, texte x2, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

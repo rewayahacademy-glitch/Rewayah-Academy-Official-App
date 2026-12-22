@@ -71,13 +71,14 @@ class Demande {
   final DateTime creeeLe;
 }
 
-/// Les demandes des quatre parties (file `ADM-06`).
+/// Les demandes des quatre parties.
 ///
-/// L3-02 (A-06) : le matching individuel (prendre un eleve, `eleves_en_attente_v`)
-/// est retire. Ce port ne porte plus que `demander`, le nom du fichier reste
-/// pour ne pas toucher cinquante imports ; le renommer est un lot a part.
+/// L3-02 (A-06) : le matching individuel (prendre un eleve,
+/// `eleves_en_attente_v`) est retire. Ce port ne porte plus que `demander`, le
+/// nom du fichier reste pour ne pas toucher cinquante imports ; le renommer est
+/// un lot a part.
 abstract interface class ServiceMatching {
-  /// Depose une demande. Elle atteint la file de `ADM-06`.
+  /// Depose une demande.
   Future<void> demander({
     required SorteDemande sorte,
     required String sujetId,

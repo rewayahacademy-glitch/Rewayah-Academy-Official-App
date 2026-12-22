@@ -1,7 +1,6 @@
-// FOYER-PARCOURS (directeur et garde-cap, 07/11/2026) : rouvrir le parcours
-// d'un profil dont la demande vit montre le recapitulatif et l'etat de la
-// demande, avec « Modifier mes reponses ». FR et AR, 390 et 1440. Prefixe
-// des PNG : `foyer_parcours_`. Saute sans CAPTURE_DIR.
+// Rouvrir le parcours d'un profil dont la demande vit montre le recapitulatif
+// et l'etat de la demande, avec « Modifier mes reponses ». FR et AR, 390 et
+// 1440. Prefixe des PNG : `foyer_parcours_`. Saute sans CAPTURE_DIR.
 //
 // Ce ne sont pas les captures du robot de la pile locale (R3).
 

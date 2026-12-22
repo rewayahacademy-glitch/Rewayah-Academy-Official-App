@@ -1,15 +1,10 @@
-// EA-4 : les captures des pages qu'ouvrait « Mon espace » de l'eleve adulte
-// (Mon espace lui-meme est supprime : MON-ESPACE-ADULTE-SUPPR, 11/11/2026,
-// avec ses captures et celles des etats de sa ligne famille). Jamais sans
-// `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md). Fichier propre a l'agent :
-// ne pas confondre avec `captures_ea_test.dart` (poste B).
+// Les captures des pages qu'ouvrait « Mon espace » de l'eleve adulte. Jamais
+// sans `CAPTURE_DIR`. Fichier propre a l'agent : ne pas confondre avec
+// `captures_ea_test.dart` (poste B).
 //
 // Chaque capture d'ecran entier passe par la VRAIE route /demo/adulte
 // (`adresseDemoAdulte`) sous un GoRouter, comme `captures_ea3_test.dart` :
 // 390x844, 768x1024 et 1440x900, clair et sombre, plus le texte a 200 %.
-//
-// EA-4c (revue) : « Paiements du foyer » du second adulte rattache, et le
-// cas 21 avec « Ma famille » (vue du titulaire).
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,10 +94,9 @@ void main() {
   group('Capture : EA-4', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
 
-    // Les pages d'arrivee : « Paiements du foyer » du second adulte,
-    // « Paiements » du titulaire et « Preferences » (la vraie page du
-    // Compte). Mon espace, ses etats et « Mes accords » sont retires avec lui
-    // (MON-ESPACE-ADULTE-SUPPR, 11/11/2026).
+    // Les pages d'arrivee : « Paiements du foyer » du second adulte, «
+    // Paiements » du titulaire et « Preferences » (la vraie page du Compte).
+    // Mon espace, ses etats et « Mes accords » sont retires avec lui.
     for (final ThemeMode mode in _modes) {
       final String fichier = 'ea4_paiements_foyer_390_${mode.name}_conjoint';
       testWidgets(fichier, (WidgetTester tester) async {

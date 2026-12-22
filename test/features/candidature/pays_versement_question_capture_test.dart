@@ -1,5 +1,5 @@
-// PAYS-VERSEMENT : captures R3 de la question du pays de versement et du
-// message « pays non pris en charge » (sautees sans CAPTURE_DIR).
+// Captures R3 de la question du pays de versement et du message « pays non pris
+// en charge » (sautees sans CAPTURE_DIR).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -56,7 +56,7 @@ class EtatFile {
 class FileDossiersNotifier extends AsyncNotifier<EtatFile> {
   @override
   Future<EtatFile> build() async {
-    // D2 : une suppression ou une restauration relit la file.
+    // Une suppression ou une restauration relit la file.
     ref.watch(personnesModifieesProvider);
     final String? profil = _suivreProfil(ref);
     // Riverpod garde la valeur precedente pendant une relecture : c'est
@@ -125,9 +125,8 @@ fileDossiersProvider = AsyncNotifierProvider<FileDossiersNotifier, EtatFile>(
   FileDossiersNotifier.new,
 );
 
-/// Le detail d'un dossier, lu par le port (AD-6). Sans retentative
-/// automatique, comme `dossiersEnAttenteProvider` : « Reessayer » est la
-/// seule relance.
+/// Le detail d'un dossier, lu par le port. Sans retentative automatique, comme
+/// `dossiersEnAttenteProvider` : « Reessayer » est la seule relance.
 final FutureProviderFamily<DossierPourRevue, String> dossierPourRevueProvider =
     FutureProvider.autoDispose.family<DossierPourRevue, String>((
       Ref ref,
@@ -137,12 +136,12 @@ final FutureProviderFamily<DossierPourRevue, String> dossierPourRevueProvider =
       return ref.watch(portRevueDossiersProvider).dossierPourRevue(id);
     }, retry: (int retryCount, Object error) => null);
 
-/// AD-11 (22.4, 26 quater) : les donnees controlees suivent le profil. Un
-/// changement de compte ou une deconnexion relance la lecture SANS garder
-/// la liste precedente (relecture sur dependance, etat efface), et une
-/// reponse tardive visant l'ancien profil est ignoree par Riverpod (la
-/// construction qui l'attendait n'est plus la courante). Une session
-/// illisible (hote de test sans Supabase) laisse la lecture telle quelle.
+/// Les donnees controlees suivent le profil. Un changement de compte ou une
+/// deconnexion relance la lecture SANS garder la liste precedente (relecture
+/// sur dependance, etat efface), et une reponse tardive visant l'ancien profil
+/// est ignoree par Riverpod (la construction qui l'attendait n'est plus la
+/// courante). Une session illisible (hote de test sans Supabase) laisse la
+/// lecture telle quelle.
 String? _suivreProfil(Ref ref) {
   try {
     return ref.watch(sessionProvider.select((s) => s.profileId));

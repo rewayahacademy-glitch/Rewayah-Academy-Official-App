@@ -91,8 +91,7 @@ Map<String, Object?> choixJson(
   'peut_placer': peutPlacer,
 };
 
-/// Le port factice.
-/// VT-CARTES-E : une carte de la vitrine d'un profil, au format du serveur
+/// Le port factice. Une carte de la vitrine d'un profil, au format du serveur
 /// (`vitrine_profil_direction`) : la carte de la famille, plus `offre` et
 /// `groupe`. Valeurs fictives.
 Map<String, Object?> carteProfilJson(

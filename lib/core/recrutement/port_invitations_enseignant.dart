@@ -1,20 +1,16 @@
-/// RECRUT-ECRANS : l'invitation d'un enseignant, a usage unique et a duree
-/// limitee (contrats C-13 et C-14 de la feuille de liaison, 10/10/2026).
+/// L'invitation d'un enseignant, a usage unique et a duree limitee.
 ///
 /// Deux ports dans un fichier, deux acteurs :
 ///
 /// - [PortInvitationsEnseignant] : l'administration invite, liste, revoque.
-///   Seule l'administration emet une invitation ;
+/// Seule l'administration emet une invitation ;
 /// - [PortVerificationInvitation] : le candidat verifie son code. Les quatre
-///   issues ([ResultatInvitation]) sont des reponses, pas des pannes. Le
-///   resultat ne sert qu'a l'affichage : le serveur consomme le code
-///   atomiquement a l'inscription et refuse un code invalide, quoi que
-///   l'ecran ait cru.
+/// issues ([ResultatInvitation]) sont des reponses, pas des pannes. Le resultat
+/// ne sert qu'a l'affichage : le serveur consomme le code atomiquement a
+/// l'inscription et refuse un code invalide, quoi que l'ecran ait cru.
 ///
 /// Aucun branchement serveur ici : en production les deux ports valent `null`
-/// et les ecrans le disent (« disponible au branchement serveur »). Les
-/// adaptateurs `*_supabase.dart` sont a ChatGPT (Codex) ; la demonstration
-/// surcharge les deux (`features/demo/recrutement_demo.dart`).
+/// et les ecrans le disent (« disponible au branchement serveur »).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -172,16 +168,13 @@ final FutureProvider<List<Invitation>> invitationsEnseignantProvider =
     }, retry: (int _, Object _) => null);
 
 /// Le code d'invitation verifie, conserve pour l'inscription enseignant :
-/// `ServiceDossier.creerProfil` le recoit (parametre `codeInvitation`, C-14)
-/// et le serveur le consomme avec la creation du profil
-/// (`inscrire_enseignant_invite`, RACCORDEMENT-1016). Jamais journalise.
-/// Ce provider vit en memoire ; I1 (reglage technique accepte par le pilote
-/// le 02/11/2026, non tranche par le directeur) : le code d'un
-/// enseignant (le code seulement : ni adresse, ni nom, ni role) reste aussi
-/// dans le navigateur au plus 2 jours (`invitation_en_cours.dart`, par
-/// `memoire_appareil`), efface a la creation du profil, au retour volontaire
-/// a « Pour qui » et a la deconnexion ; le serveur le reverifie a chaque
-/// usage.
+/// `ServiceDossier.creerProfil` le recoit (parametre `codeInvitation`, C-14) et
+/// le serveur le consomme avec la creation du profil. Jamais journalise. Ce
+/// provider vit en memoire ; I1 : le code d'un enseignant (le code seulement :
+/// ni adresse, ni nom, ni role) reste aussi dans le navigateur au plus 2 jours
+/// (`invitation_en_cours.dart`, par `memoire_appareil`), efface a la creation
+/// du profil, au retour volontaire a « Pour qui » et a la deconnexion ; le
+/// serveur le reverifie a chaque usage.
 final NotifierProvider<CodeInvitationRetenu, String?>
 codeInvitationRetenuProvider = NotifierProvider<CodeInvitationRetenu, String?>(
   CodeInvitationRetenu.new,

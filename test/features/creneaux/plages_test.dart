@@ -1,5 +1,5 @@
-// DISPO-1 : la logique pure des plages (lecture des heures pleines,
-// chevauchements, plan d'envoi). Aucun widget.
+// La logique pure des plages (lecture des heures pleines, chevauchements, plan
+// d'envoi). Aucun widget.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/creneaux/plages.dart';
@@ -130,8 +130,6 @@ void main() {
       expect(plan.ajouts.map((HeureSemaine h) => h.jour).toSet(), <int>{2});
     });
 
-    // Verification croisee DISPO-1b : deplacer une plage dans une autre du
-    // meme jour retire ses anciennes heures ; ce n'est pas « rien ne change ».
     test('plage deplacee dans une plage posee du meme jour : fusion', () {
       final PlanPlage plan = planifier(
         existantes: <HeureSemaine>{..._h(1, 9, 11), ..._h(1, 17, 23)},
@@ -211,10 +209,9 @@ void main() {
       },
     );
 
-    // DISPO-1b : apres un echec partiel, la plage touchee n'est plus posee en
-    // entier. Seules ses heures ENCORE posees repartent en retrait ; celles
-    // dont le retrait est deja confirme ne se renvoient pas (intersection
-    // avec `existantes` dans `planifier`).
+    // Seules ses heures ENCORE posees repartent en retrait ; celles dont le
+    // retrait est deja confirme ne se renvoient pas (intersection avec
+    // `existantes` dans `planifier`).
     test('modifier apres un retrait partiel : seules les heures encore posees '
         'repartent', () {
       // Plage touchee : lundi 17 h-23 h, reduite a 17 h-19 h. Le premier

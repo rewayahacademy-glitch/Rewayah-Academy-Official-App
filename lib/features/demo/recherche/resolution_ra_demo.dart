@@ -12,7 +12,7 @@ class ResolutionRaDemo implements PortResolutionRa {
   /// Cree le double sur le [perimetre] de l'appelant, par RA canonique.
   const ResolutionRaDemo(this.perimetre);
 
-  /// Les eleves que l'appelant peut resoudre, par matricule canonique (`RA-26-4817`).
+  /// Les eleves que l'appelant peut resoudre, par matricule canonique.
   final Map<String, ElevePourRa> perimetre;
 
   @override

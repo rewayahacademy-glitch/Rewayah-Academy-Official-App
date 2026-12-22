@@ -1,9 +1,7 @@
-// POINT-DE-SEANCE (lot 6 de la charte ; directeur, 13/11/2026 : « le cahier me
-// fatigue » ; branche du 13/11 reprise le 11/12/2026). Le contrat du point de
-// fin de seance et de l'historique des seances. Tout est decide par le serveur
-// (migration 20261211294000) : qui est present, qui est tire, la page ou la
-// classe s'est arretee, ce qui est acquis ou a renforcer, le delai de
-// correction. L'ecran ne calcule rien.
+// Le contrat du point de fin de seance et de l'historique des seances. Tout est
+// decide par le serveur (migration 20261211294000) : qui est present, qui est
+// tire, la page ou la classe s'est arretee, ce qui est acquis ou a renforcer,
+// le delai de correction. L'ecran ne calcule rien.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

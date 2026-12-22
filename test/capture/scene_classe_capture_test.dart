@@ -1,12 +1,7 @@
-// SCENE-CLASSE (directeur, 11/11/2026) : captures de TEST de la scene en mode
-// Classe, rendue par la vraie page `/salle` (`SallePage`) avec le faux moteur
-// du harnais (aucune video : les cadres montrent la photo ou l'initiale ;
-// quelques-uns ont une « image », un aplat, pour montrer l'etiquette du nom).
-// La preuve qui fait foi reste le banc (vraie application) :
-// `docs/current/captures/E2E/salle-banc/scene-classe-*`.
-//
-// CAPTURE_DIR=$PWD/docs/current/captures/E2E/scene-classe \
-//   flutter test test/capture/scene_classe_capture_test.dart
+// Captures de TEST de la scene en mode Classe, rendue par la vraie page
+// `/salle` (`SallePage`) avec le faux moteur du harnais (aucune video : les
+// cadres montrent la photo ou l'initiale ; quelques-uns ont une « image », un
+// aplat, pour montrer l'etiquette du nom).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

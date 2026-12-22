@@ -1,9 +1,9 @@
-// LANGUES (directeur, 14/11/2026) : la traduction de courtoisie du contrat
-// d'enseignant servi par le serveur. Ce que le test prouve : en arabe et en
-// anglais, le texte traduit se lit sous le francais, avec son titre et la
-// mention « la version francaise fait foi » ; en francais, rien ; sans ligne
-// serveur, sans port de traduction ou avec un texte altere, rien non plus ;
-// et la signature reste celle du francais (meme version, meme empreinte).
+// LANGUES : la traduction de courtoisie du contrat d'enseignant servi par le
+// serveur. Ce que le test prouve : en arabe et en anglais, le texte traduit se
+// lit sous le francais, avec son titre et la mention « la version francaise
+// fait foi » ; en francais, rien ; sans ligne serveur, sans port de traduction
+// ou avec un texte altere, rien non plus ; et la signature reste celle du
+// francais (meme version, meme empreinte).
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as crypto;

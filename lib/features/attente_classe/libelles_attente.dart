@@ -1,7 +1,7 @@
-/// SUIVI-ATTENTE : les mots du suivi, en fonctions pures. L'ecran, la carte
-/// d'accueil et la version simple de l'eleve disent la meme chose de la meme
-/// demande. Aucune fonction ne calcule une etape ni un delai : elles ne font
-/// que dire ce que le serveur a rendu (S1, S2).
+/// Les mots du suivi, en fonctions pures. L'ecran, la carte d'accueil et la
+/// version simple de l'eleve disent la meme chose de la meme demande. Aucune
+/// fonction ne calcule une etape ni un delai : elles ne font que dire ce que le
+/// serveur a rendu (S1, S2).
 library;
 
 import '../../core/attente_classe/modele_attente.dart';
@@ -14,8 +14,7 @@ import '../suivi_demandes/libelles_suivi_demandes.dart'
 String enMinuscule(String texte) =>
     texte.isEmpty ? texte : texte[0].toLowerCase() + texte.substring(1);
 
-/// L'enfant de 6 a 9 ans, dans son espace : tutoiement, **ni date ni duree**
-/// (S6, arbitrage du 13/11/2026).
+/// L'enfant de 6 a 9 ans, dans son espace : tutoiement, **ni date ni duree**.
 bool estSimple(SuiviAttente s) => s.audience == AudienceAttente.petit;
 
 /// Un mineur dans son espace (6 a 9 ans ou 10 a 17 ans) : tutoiement, jamais
@@ -138,10 +137,10 @@ String? depuisEtape(SuiviAttente s, EtapeAttente e) {
 }
 
 /// La phrase du delai de formation, **seulement quand il est depasse** : une
-/// phrase vraie (« La formation de votre classe prend plus de temps que
-/// prevu. »), sans promesse d'action. Aucune duree annoncee, aucune date limite,
-/// aucun point d'etape : rien ne les tient encore (arbitrage du 13/11/2026).
-/// L'enfant de 6 a 9 ans ne lit rien de tel. Vide sinon.
+/// phrase vraie (« La formation de votre classe prend plus de temps que prevu.
+/// »), sans promesse d'action. Aucune duree annoncee, aucune date limite, aucun
+/// point d'etape : rien ne les tient encore. L'enfant de 6 a 9 ans ne lit rien
+/// de tel. Vide sinon.
 List<String> phrasesDelai(SuiviAttente s) {
   final DelaiFormation? d = s.delai;
   if (d == null || estSimple(s) || !d.depasse) return const <String>[];

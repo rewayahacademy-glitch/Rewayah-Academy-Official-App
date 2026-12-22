@@ -1,7 +1,6 @@
-// CPT-DIR-1 : l'onglet « Reserve et delegation » : les deux panneaux lus sur
-// leurs ports, les cinq etats, l'enregistrement de bout en bout, et la
-// demonstration `/demo/finance?ecran=reserveDelegation` dans la vraie
-// coquille admin.
+// L'onglet « Reserve et delegation » : les deux panneaux lus sur leurs ports,
+// les cinq etats, l'enregistrement de bout en bout, et la demonstration
+// `/demo/finance?ecran=reserveDelegation` dans la vraie coquille admin.
 
 import 'dart:async';
 
@@ -49,7 +48,7 @@ List<Override> _demo({
       reserve ?? PolitiqueReserveDemo(),
     ),
     portDelegationFinanceProvider.overrideWithValue(d),
-    // DELEG-FIN-1 : les gestes de controle et les sorties en attente.
+    // Les gestes de controle et les sorties en attente.
     portControleDelegationProvider.overrideWithValue(d),
     portBeneficiairesPaiementProvider.overrideWithValue(
       const BeneficiairesPaiementDemo(),

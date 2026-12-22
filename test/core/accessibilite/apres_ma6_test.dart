@@ -1,4 +1,4 @@
-// MA-6 : apres la seance, en Mode Accessibilite. On ouvre la VRAIE route de
+// Apres la seance, en Mode Accessibilite. On ouvre la VRAIE route de
 // demonstration /demo/accessibilite au moment « apres » : l'ecran « apres la
 // seance » (resultat, un seul bouton dominant, travail, support, prochaine
 // seance, aide), sans « Tres bien ! » ni message de l'enseignante ; on tape

@@ -1,8 +1,7 @@
-// FILTRES-1 (decide par delegation le 05/10/2026) : sur chaque ecran a
-// filtres de la branche commune, UNE seule rangee de puces, qui defile
-// horizontalement quand elle ne tient pas ; puces de meme hauteur, contenu
-// centre (K-54), aucun debordement, aucun mot coupe a 320 px texte x2, en
-// LTR et en RTL.
+// Sur chaque ecran a filtres de la branche commune, UNE seule rangee de puces,
+// qui defile horizontalement quand elle ne tient pas ; puces de meme hauteur,
+// contenu centre (K-54), aucun debordement, aucun mot coupe a 320 px texte x2,
+// en LTR et en RTL.
 //
 // Chaque cas monte le VRAI ecran (ou, pour l'Historique du foyer, la vraie
 // barre que ses deux ecrans posent) sur des doubles en memoire, jamais un
@@ -62,9 +61,8 @@ import 'admin_observations/support_admin_observations.dart';
 
 const double _largeur = 320;
 
-/// Les puces de filtre a l'ecran : pastilles et menus. Le selecteur de
-/// section (`MenuFiltre` en mode `selecteurDeSection`, ONGLETS-1) n'est pas un
-/// filtre : il dit ou l'on est, sur sa propre ligne.
+/// Les puces de filtre a l'ecran : pastilles et menus. Le selecteur de section
+/// n'est pas un filtre : il dit ou l'on est, sur sa propre ligne.
 final Finder pucesFiltres1 = find.byWidgetPredicate(
   (Widget w) => w is FilterPill || (w is MenuFiltre && !w.selecteurDeSection),
 );
@@ -123,8 +121,8 @@ Future<void> _verifierRangeeUnique(
     reason: 'puces de filtre',
   );
   final int n = pucesPosees1.evaluate().length;
-  // L4-07 : trois puces au plus et « Plus » ; au moins une, meme a 320 px
-  // texte x2 (« Plus » peut alors se trouver au bout de la rangee qui defile).
+  // Trois puces au plus et « Plus » ; au moins une, meme a 320 px texte x2 («
+  // Plus » peut alors se trouver au bout de la rangee qui defile).
   expect(n, inInclusiveRange(1, 4), reason: 'puces posees');
 
   // 1. Une seule rangee : toutes les puces ont le meme haut et la meme
@@ -145,10 +143,9 @@ Future<void> _verifierRangeeUnique(
     );
   }
 
-  // 2. Contenu centre dans chaque puce, en largeur et en hauteur (K-54) :
-  //    le bloc de ses textes (libelle, compteur), meme sur deux lignes, et
-  //    la coche de la puce retenue (FILTERPILL-ETAT-1), qui passe au-dessus
-  //    du libelle quand la place manque (JONCTION-LIGNES-1).
+  // 2. Contenu centre dans chaque puce, en largeur et en hauteur (K-54) : le
+  // bloc de ses textes (libelle, compteur), meme sur deux lignes, et la coche
+  // de la puce retenue, qui passe au-dessus du libelle quand la place manque.
   for (int i = 0; i < n; i++) {
     final Rect bloc = find
         .descendant(
@@ -348,9 +345,8 @@ List<CasFiltres1> casFiltres1() => <CasFiltres1>[
       _reseau(),
       serviceComptesProvider.overrideWithValue(_Comptes()),
     ],
-    // Comptes par role (directeur, 30/10/2026) : les roles sont des vues
-    // (`SelecteurSection`, ONGLETS-1), plus des puces ; la rangee ne garde
-    // que les filtres de la vue (etat, acces echus).
+    // Comptes par role : les roles sont des vues, plus des puces ; la rangee ne
+    // garde que les filtres de la vue (etat, acces echus).
     auMoins: 1,
   ),
   (
@@ -428,7 +424,7 @@ List<CasFiltres1> casFiltres1() => <CasFiltres1>[
       anomaliesQualiteProvider.overrideWith(
         (Ref _) async => <AnomalieQualite>[
           // Une ouverte, une traitee : le filtre par defaut (« Ouvertes »)
-          // montre la liste (elle plantait avant FILTRES-1b).
+          // montre la liste.
           _anomalie('a1', StatutControleQualite.ouvert),
           _anomalie('a2', StatutControleQualite.traite),
         ],

@@ -1,12 +1,12 @@
-// H18 (18/12/2026) : la famille sait a chaque etape ce qu'est devenu un cours
-// que personne n'a donne, sur port fictif.
+// La famille sait a chaque etape ce qu'est devenu un cours que personne n'a
+// donne, sur port fictif.
 //
 // Ce que le test prouve :
-// - la meme phrase partout : « Séance reportée · Nouvelle date à venir »,
-//   puis la nouvelle date, qui l'a fixee (l'enseignant, la direction,
-//   l'application) et quand ; jamais « rattrapage » ;
+// - la meme phrase partout : « Séance reportée · Nouvelle date à venir », puis
+// la nouvelle date, qui l'a fixee (l'enseignant, la direction, l'application)
+// et quand ; jamais « rattrapage » ;
 // - le tuteur ne lit que les seances de l'enfant choisi ; l'eleve adulte,
-//   toutes les siennes ; rien sans port ni seance reportee ;
+// toutes les siennes ; rien sans port ni seance reportee ;
 // - la carte se lit seulement (aucun bouton) ; une lecture en echec le dit ;
 // - 320 px et texte a 200 %, 1440 px de droite a gauche.
 import 'package:flutter/material.dart';

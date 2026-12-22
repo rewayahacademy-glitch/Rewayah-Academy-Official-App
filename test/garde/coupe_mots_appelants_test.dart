@@ -65,8 +65,8 @@ List<EcranBalayage> ecransAppelants() => <EcranBalayage>[
     routeur: null,
     depart: null,
     surcharges: () => <Override>[
-      // Une session ELEVE (garde-cap, 15:50) : le titre « Ma classe » et la
-      // ligne Bibliotheque sont mesures comme en production.
+      // Une session ELEVE : le titre « Ma classe » et la ligne Bibliotheque
+      // sont mesures comme en production.
       sourceSessionProvider.overrideWithValue(
         FausseSourceSession(sessionActive(AppRole.student)),
       ),

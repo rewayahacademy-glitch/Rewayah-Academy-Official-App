@@ -134,9 +134,9 @@ void main() {
           _etat(enCours, const Duration(minutes: 50)),
           EtatSeanceFamille.prolongee,
         );
-        // S08 (directeur, 10/12/2026) : apres fin + grace, la seance est
-        // terminee meme si le serveur dit encore « en cours » ; l'ancien
-        // comportement laissait le bouton actif indefiniment.
+        // Apres fin + grace, la seance est terminee meme si le serveur dit
+        // encore « en cours » ; l'ancien comportement laissait le bouton actif
+        // indefiniment.
         expect(
           _etat(enCours, const Duration(minutes: 90)),
           EtatSeanceFamille.terminee,

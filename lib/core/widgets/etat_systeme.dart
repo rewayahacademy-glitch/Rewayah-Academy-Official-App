@@ -95,10 +95,10 @@ class EtatSysteme extends StatelessWidget {
     this.illustration,
   });
 
-  /// Hors ligne, sans rien de lu a montrer (EA-HL-DOUBLE-1) : le bloc dit
-  /// [quoi] manque, sans redire « hors ligne », que le bandeau dit deja.
-  /// Meme rendu que `EtatSansDonnees` (lib/core/reseau), pose ici pour les
-  /// ecrans qui ne peuvent pas l'importer.
+  /// Hors ligne, sans rien de lu a montrer : le bloc dit [quoi] manque, sans
+  /// redire « hors ligne », que le bandeau dit deja. Meme rendu que
+  /// `EtatSansDonnees` (lib/core/reseau), pose ici pour les ecrans qui ne
+  /// peuvent pas l'importer.
   const EtatSysteme.sansDonnees({
     required String quoi,
     Key? key,
@@ -142,9 +142,9 @@ class EtatSysteme extends StatelessWidget {
   /// L'identifiant de ce qui manque, pour la trace et les tests seulement.
   final String? dependance;
 
-  /// L'icone, si elle doit differer de celle de la nature : le bloc d'une
-  /// page hors ligne qui ne peut rien afficher ne repose pas le « wifi
-  /// barre » que le bandeau porte deja (EA-HL-DOUBLE-1).
+  /// L'icone, si elle doit differer de celle de la nature : le bloc d'une page
+  /// hors ligne qui ne peut rien afficher ne repose pas le « wifi barre » que
+  /// le bandeau porte deja.
   final AppIcon? icone;
 
   /// Une illustration qui prend la place du cercle d'icone, en portee page
@@ -350,9 +350,9 @@ class _Bloc extends StatelessWidget {
           medaillon,
           avecAction,
           avecSecondaire,
-          // DASH-MA-PROD (lecon 8) : a texte agrandi (au-dela de 130 %), le
-          // medaillon passe AU-DESSUS du texte, qui garde toute la largeur
-          // de la carte (« connexi / on » a 320 px x2 sinon).
+          // A texte agrandi (au-dela de 130 %), le medaillon passe AU-DESSUS du
+          // texte, qui garde toute la largeur de la carte (« connexi / on » a
+          // 320 px x2 sinon).
           empile: MediaQuery.textScalerOf(context).scale(1) > seuilTexteEmpile,
         ),
       ),
@@ -407,9 +407,9 @@ class _Bloc extends StatelessWidget {
             ),
           ),
         ],
-        // HU-1 (EA-PL) : une seule rangee, celle du contrat B,
-        // pour tous les blocs ; « Reessayer » garde la largeur
-        // de son libelle, au bord de fin, jamais toute la carte.
+        // Une seule rangee, celle du contrat B, pour tous les blocs ; «
+        // Reessayer » garde la largeur de son libelle, au bord de fin, jamais
+        // toute la carte.
         if (avecAction || avecSecondaire) ...<Widget>[
           Ecart.vLg,
           RangeeActions(

@@ -1,13 +1,14 @@
-// PX-2 : les propositions de Praxis pour UN dossier, sous la barre de decision.
-// Praxis prepare, il n'execute jamais : « Valider » appelle la porte publique du
-// geste sous l'identite de la direction (le moteur decide comme pour un geste
-// fait a la main, avec la version du dossier que Praxis a vue) ; « Ecarter » ne
-// fait rien sur le dossier. Le texte de Praxis (et le motif dit au candidat) est
+// Les propositions de Praxis pour UN dossier, sous la barre de decision. Praxis
+// prepare, il n'execute jamais : « Valider » appelle la porte publique du geste
+// sous l'identite de la direction (le moteur decide comme pour un geste fait a
+// la main, avec la version du dossier que Praxis a vue) ; « Ecarter » ne fait
+// rien sur le dossier. Le texte de Praxis (et le motif dit au candidat) est
 // montre MOT POUR MOT avant « Valider » : rien n'est resume ni reformule.
 //
 // Aucune proposition, ou une lecture qui echoue : rien n'est rendu (la barre de
-// decision reste celle d'avant). Une proposition dont le dossier a change n'a plus
-// de « Valider » (le serveur la refuserait) : une phrase le dit, « Ecarter » reste.
+// decision reste celle d'avant). Une proposition dont le dossier a change n'a
+// plus de « Valider » (le serveur la refuserait) : une phrase le dit, « Ecarter
+// » reste.
 library;
 
 import 'dart:async';

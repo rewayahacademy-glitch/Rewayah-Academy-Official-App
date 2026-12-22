@@ -198,8 +198,6 @@ void main() {
         tester,
         find.byType(ActionPrincipale),
       );
-      // Decisions du coordinateur du 24/09 (3.1, 3.3) : lavande doux et encre
-      // `inkStrong` en clair, plus d'aplat violet sature.
       expect(d.color, palette.surfaceActionDouce.background);
       expect(d.borderRadius, AppRadius.arrondiSm);
       final Text libelle = tester.widget<Text>(find.text('Continuer'));
@@ -230,9 +228,8 @@ void main() {
 
     testWidgets('affirmee : l aplat plein en interface standard, pas la '
         'lavande douce', (WidgetTester tester) async {
-      // Demande du directeur du 22/10/2026 : le « Continuer » d'un parcours
-      // ne doit pas paraitre desactive. Meme paire que l'Interface guidee ;
-      // le CTA par defaut ne change pas (test ci-dessus).
+      // Meme paire que l'Interface guidee ; le CTA par defaut ne change pas
+      // (test ci-dessus).
       await tester.pumpWidget(
         hoteComposant(
           const ActionPrincipale(
@@ -364,7 +361,7 @@ void main() {
       );
       expect(d.color, palette.surfaceRaised.background);
       expect(d.border!.top.color, palette.borderStrong.asBorderSide().color);
-      // Surface pleine a filet fin (images CLV-10).
+      // Surface pleine a filet fin.
       expect(d.border!.top.width, 1);
     });
 
@@ -445,7 +442,7 @@ void main() {
       expect(find.byType(DecoratedBox), findsNothing);
 
       await tester.pump(const Duration(milliseconds: 2));
-      // Le bloc, plus le reflet lent qui le traverse (FLUIDITE-1).
+      // Le bloc, plus le reflet lent qui le traverse.
       expect(find.byType(DecoratedBox), findsWidgets);
     });
 
@@ -514,9 +511,9 @@ void main() {
     testWidgets('sous mouvement reduit, la duree d apparition reste pleine', (
       WidgetTester tester,
     ) async {
-      // « Retour local | Inchange, sans translation » (04-systeme-mouvement.md
-      // section 5) : la seule ligne du tableau qui garde 200 / 160 ms au lieu
-      // de retomber a 120. Seule la translation tombe a zero.
+      // « Retour local | Inchange, sans translation » : la seule ligne du
+      // tableau qui garde 200 / 160 ms au lieu de retomber a 120. Seule la
+      // translation tombe a zero.
       await tester.pumpWidget(
         hote(
           const MediaQuery(
@@ -742,9 +739,8 @@ void main() {
     testWidgets('SANS-BARRE-FIXE : l entete defile avec le contenu', (
       WidgetTester tester,
     ) async {
-      // SANS-BARRE-FIXE : sur une page defilante, la tete (onglets, selecteur)
-      // defile avec le corps, rien de gros ne reste colle au-dessus
-      // (PLAN-TROIS-SALLES §2.2, DECISION-DEFILEMENT-2026-11-01).
+      // Sur une page defilante, la tete (onglets, selecteur) defile avec le
+      // corps, rien de gros ne reste colle au-dessus.
       tester.view.physicalSize = const Size(390, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -845,8 +841,6 @@ void main() {
     testWidgets('contour fort : le filet porteur de sens des le repos', (
       WidgetTester tester,
     ) async {
-      // La bordure `borderStrong` fixe qui remplace la pulsation d'`ELV-02`
-      // sous mouvement reduit : elle est la sans survol ni pression.
       await tester.pumpWidget(
         hoteComposant(
           const BentoTile(contourFort: true, child: Text('Une tuile')),
@@ -863,7 +857,7 @@ void main() {
       WidgetTester tester,
     ) async {
       // La feuille est ancree au bas de l'ecran : le bas est la zone du pouce,
-      // et le destructif n'y est jamais (`02-regles-ux.md` section 5).
+      // et le destructif n'y est jamais.
       late BuildContext ctx;
       await tester.pumpWidget(
         hoteComposant(

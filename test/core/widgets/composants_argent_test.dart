@@ -1,5 +1,3 @@
-// FI-3b (guide Finance V4 §1.6, §1.7, §5.1-5.4, §11.4) : statuts, periode,
-// bandeau d'attention, moyen de paiement, synthese du foyer.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

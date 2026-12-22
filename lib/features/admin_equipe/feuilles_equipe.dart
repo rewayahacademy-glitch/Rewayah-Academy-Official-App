@@ -318,12 +318,12 @@ class _EtatNouvelleMission extends ConsumerState<FeuilleNouvelleMission>
 // Donner ou changer la mission d'une personne de l'equipe
 // ---------------------------------------------------------------------------
 
-/// EQUIPE-UNE-ENTREE : la feuille « Donner une mission » ou « Changer la
-/// mission » d'une personne deja dans l'equipe, depuis sa page. La personne est
-/// fixee (jamais une liste de tous les comptes) ; on choisit la mission, les
-/// langues et les etapes (le bloc commun `BlocMission`). Donner vaut tout de
-/// suite (`accorder_mission`) ; changer retire l'ancienne et accorde la nouvelle
-/// en un geste (`changer_mission`), avec un motif.
+/// La feuille « Donner une mission » ou « Changer la mission » d'une personne
+/// deja dans l'equipe, depuis sa page. La personne est fixee (jamais une liste
+/// de tous les comptes) ; on choisit la mission, les langues et les etapes (le
+/// bloc commun `BlocMission`). Donner vaut tout de suite (`accorder_mission`) ;
+/// changer retire l'ancienne et accorde la nouvelle en un geste
+/// (`changer_mission`), avec un motif.
 class FeuilleMissionPersonne extends ConsumerStatefulWidget {
   /// Cree la feuille. [attribution] : la mission a changer ; nulle, on en donne
   /// une nouvelle.

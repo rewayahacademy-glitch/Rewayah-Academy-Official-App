@@ -240,13 +240,14 @@ class EtatCadre {
   int get hashCode => Object.hash(versionRequise, accepte);
 }
 
-/// MAJEUR (directeur, 16/11/2026) : l'attestation « J'ai 18 ans ou plus », telle
-/// que `etat_dossier().candidature.majorite` la rend. Une seule chose est
-/// ecrite par la personne elle-meme : vrai (18 ans ou plus) ou faux (moins de
-/// 18 ans, la candidature est alors en pause).
+/// MAJEUR : l'attestation « J'ai 18 ans ou plus », telle que
+/// `etat_dossier().candidature.majorite` la rend. Une seule chose est ecrite
+/// par la personne elle-meme : vrai (18 ans ou plus) ou faux (moins de 18 ans,
+/// la candidature est alors en pause).
 ///
 /// Un serveur d'avant ce lot ne rend pas la cle : [servie] est faux, rien ne se
-/// demande, jamais un candidat bloque par une question que le serveur ne pose pas.
+/// demande, jamais un candidat bloque par une question que le serveur ne pose
+/// pas.
 @immutable
 class MajoriteCandidature {
   /// Cree l'attestation.
@@ -354,9 +355,8 @@ class CandidatureDossier {
       version: brut['version'] is int ? brut['version'] as int : 0,
       pauseTexte: _texteModele(brut['pauseTexte']),
       refusTexte: _texteModele(brut['refusTexte']),
-      // CAN-2 (harmonisation du 17/12/2026) : le serveur rend la CLE du
-      // modele, jamais son texte ; sans cette lecture, la personne en pause
-      // ou refusee ne lisait que le titre.
+      // Le serveur rend la CLE du modele, jamais son texte ; sans cette
+      // lecture, la personne en pause ou refusee ne lisait que le titre.
       pauseModele: _cleModele(brut['pauseModele']),
       refusModele: _cleModele(brut['refusModele']),
       questionnaire: EtatQuestionnaire.depuisJson(brut['questionnaire']),
@@ -402,11 +402,8 @@ class CandidatureDossier {
   /// du candidat (envoi, retrait).
   final int version;
 
-  /// Le texte du modele de pause, rendu mot pour mot. **Absent aujourd'hui** :
-  /// `etat_dossier()` (L2A1, C12) ne rend que la cle du modele
-  /// (`pauseModele`), jamais son texte ; les textes arrivent avec le lot L5,
-  /// sous un nom que ce lot fixera. Tant qu'il manque, le portail dit l'etat
-  /// par son titre, sans texte. Jamais le motif interne.
+  /// Tant qu'il manque, le portail dit l'etat par son titre, sans texte. Jamais
+  /// le motif interne.
   final String? pauseTexte;
 
   /// Le texte du modele de refus, rendu mot pour mot. **Absent aujourd'hui**,
@@ -448,8 +445,6 @@ class CandidatureDossier {
   /// elle, jamais un texte libre).
   final List<String> complementDemande;
 
-  /// La date de la demande de complement en cours, nulle sans demande ou
-  /// avec un serveur d'avant COMPLEMENT-ET-FORMATS (migration 20261126800000).
   /// Sert a savoir si la piece redemandee a deja ete deposee de nouveau.
   final DateTime? complementDemandeLe;
 
@@ -477,12 +472,11 @@ class CandidatureDossier {
   /// Vrai quand le serveur refuse le depot de la piece a cette candidature
   /// (`private.candidature_accepte_depot_piece`).
   ///
-  /// RECRUTEMENT-SANS-SORTIE (directeur, 14/11/2026 ; migration
   /// 20261126300000) : la piece demandee en salle 1 se depose pendant toute la
-  /// salle 1, candidature en cours, avant comme apres l'envoi (a completer,
-  /// en examen, versement pas encore possible), puis en salle 2. Avant, le
-  /// depot etait refuse des l'envoi : 27 candidats en examen ne trouvaient
-  /// plus de page pour la donner. Il n'est donc jamais suspendu en salle 1.
+  /// salle 1, candidature en cours, avant comme apres l'envoi (a completer, en
+  /// examen, versement pas encore possible), puis en salle 2. Avant, le depot
+  /// etait refuse des l'envoi : 27 candidats en examen ne trouvaient plus de
+  /// page pour la donner. Il n'est donc jamais suspendu en salle 1.
   bool get depotPieceSuspendu => false;
 
   /// Vrai quand le questionnaire s'ouvre en ecriture : Salle d'examen, a
@@ -582,11 +576,10 @@ class PublicRemuneration {
   int get hashCode => Object.hash(code, partPourMille);
 }
 
-/// Les conditions de remuneration, lues dans la politique de paie en base
-/// (`conditions_remuneration_candidat()`, CAND-BR-12).
+/// Les conditions de remuneration, lues dans la politique de paie en base.
 ///
 /// Rien n'est ecrit en dur : la part et les publics viennent du serveur. Aucun
-/// montant n'est lu (decision du directeur du 22/10/2026).
+/// montant n'est lu.
 @immutable
 class ConditionsRemuneration {
   /// Cree les conditions.
@@ -1049,9 +1042,8 @@ List<String> _codes(Object? v) => List<String>.unmodifiable(<String>[
       if (c is String) c,
 ]);
 
-/// Le texte d'un modele de message, tel que le serveur le rend (lot L5), mot
-/// pour mot. Jamais un motif interne : le serveur ne rend que le texte du
-/// modele.
+/// Le texte d'un modele de message, tel que le serveur le rend, mot pour mot.
+/// Jamais un motif interne : le serveur ne rend que le texte du modele.
 String? _cleModele(Object? v) =>
     v is String && RegExp(r'^[a-z][a-z0-9_]{1,59}$').hasMatch(v) ? v : null;
 

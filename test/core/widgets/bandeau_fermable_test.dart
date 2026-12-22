@@ -1,5 +1,5 @@
-// PIECE-DANS-DOSSIER (16/11/2026) : le bandeau fermable (« J'ai compris »), le
-// choix reste dans la memoire de l'appareil.
+// Le bandeau fermable (« J'ai compris »), le choix reste dans la memoire de
+// l'appareil.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

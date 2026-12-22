@@ -1,5 +1,5 @@
-// La troisieme etape de « Vos autres talents » (`CAND-07`) : le niveau, competence
-// par competence.
+// La troisieme etape de « Vos autres talents » : le niveau, competence par
+// competence.
 //
 // Trois niveaux, dans les mots de la personne : « Je debute », « J'ai de
 // l'experience », « C'est mon metier ». Une legende dit une fois ce que chacun

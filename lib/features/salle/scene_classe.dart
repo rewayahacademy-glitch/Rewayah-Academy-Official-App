@@ -1,11 +1,9 @@
-// SCENE-CLASSE (directeur, 11/11/2026) : la scene de `/salle` en mode
-// Classe, sortie de `salle_page.dart`. La regle :
-// `docs/current/salle/MODES-AFFICHAGE.md` §2 et §3 ; journal D-028.
+// La scene de `/salle` en mode Classe, sortie de `salle_page.dart`.
 //
 // Les visages en grille ([GrilleVisages]), chacun dans LE cadre de la salle
 // ([CadreVisage]) ; sa propre image est le dernier cadre, jamais un objet
-// flottant ; « Ouvrir le Coran » se pose sous la grille, jamais sur un
-// visage ; seul dans la salle, la scene d'attente.
+// flottant ; « Ouvrir le Coran » se pose sous la grille, jamais sur un visage ;
+// seul dans la salle, la scene d'attente.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -65,43 +63,42 @@ class SceneClasse extends StatelessWidget {
     this.attente,
   });
 
-  /// ELV-2-BIS (pilote, 18/12/2026) : l'etat d'attente de la seance, tel que
-  /// le serveur le rend (`salle_etat_attente`), lu pour l'eleve et pour le
-  /// tuteur qui observe tant que personne d'autre n'est la. La pancarte et la
-  /// scene d'attente disent ce qui se passe vraiment (un remplacant recherche,
-  /// un remplacant qui arrive, la seance reportee ou annulee et pourquoi) ;
-  /// `null` (lecture pas encore faite, en echec, autre role) : la phrase
-  /// d'avant.
+  /// L'etat d'attente de la seance, tel que le serveur le rend
+  /// (`salle_etat_attente`), lu pour l'eleve et pour le tuteur qui observe tant
+  /// que personne d'autre n'est la. La pancarte et la scene d'attente disent ce
+  /// qui se passe vraiment (un remplacant recherche, un remplacant qui arrive,
+  /// la seance reportee ou annulee et pourquoi) ; `null` (lecture pas encore
+  /// faite, en echec, autre role) : la phrase d'avant.
   final EtatAttenteSalle? attente;
 
-  /// L17 : la pause de la seance, telle que le serveur la rend. Quand elle
-  /// est EN COURS, la scene de la classe cede la place a la scene de la pause
-  /// (Praxis, le compte a rebours de la reprise servie).
+  /// La pause de la seance, telle que le serveur la rend. Quand elle est EN
+  /// COURS, la scene de la classe cede la place a la scene de la pause (Praxis,
+  /// le compte a rebours de la reprise servie).
   final PauseSeance? pause;
 
-  /// S04 : un eleve est entre puis sorti du direct (meme reponse que le
-  /// panneau, `etatEleveEnSalle`) : la scene d'attente le dit.
+  /// Un eleve est entre puis sorti du direct (meme reponse que le panneau,
+  /// `etatEleveEnSalle`) : la scene d'attente le dit.
   final bool eleveInterrompu;
 
-  /// SALLE-1D (F01) : la fin prevue est passee. Seul dans la salle, on ne
-  /// dit plus « pas encore arrive » (la seance est finie, plus personne
-  /// n'est attendu) : la scene dit la fin et porte l'action de sortie.
+  /// Seul dans la salle, on ne dit plus « pas encore arrive » (la seance est
+  /// finie, plus personne n'est attendu) : la scene dit la fin et porte
+  /// l'action de sortie.
   final bool apresLaFin;
 
-  /// SALLE-1D (F01) : le seul geste de la scene apres la fin, seul dans la
-  /// salle : l'enseignant ouvre le cahier de transmission, l'eleve quitte.
-  /// Il remplace « Ouvrir le Coran » : on ne presente plus rien.
+  /// Le seul geste de la scene apres la fin, seul dans la salle : l'enseignant
+  /// ouvre le cahier de transmission, l'eleve quitte. Il remplace « Ouvrir le
+  /// Coran » : on ne presente plus rien.
   final ({String libelle, VoidCallback onPress})? actionApresFin;
 
-  /// VIDEO-SOBRE (directeur, 03/12/2026) : ce que la salle montre, pour LA
-  /// politique video ([videoMontree]) : parole donnee, support a l'ecran.
+  /// Ce que la salle montre, pour LA politique video ([videoMontree]) : parole
+  /// donnee, support a l'ecran.
   final SceneVideo sceneVideo;
 
-  /// VISAGES (directeur, 12/11/2026, point 8) : vrai quand cette scene est
-  /// LA scene en mode Classe (`ModeScene.classe`) : le visuel de l'ouverture
-  /// (le symbole et sa porte de lumiere, [PorteLumiere]) se pose en fond,
-  /// a tres faible opacite, SOUS les visages. Faux (par defaut) quand la
-  /// scene vit a cote d'un document ou du tableau : jamais de fond la.
+  /// VISAGES : vrai quand cette scene est LA scene en mode Classe
+  /// (`ModeScene.classe`) : le visuel de l'ouverture (le symbole et sa porte de
+  /// lumiere, [PorteLumiere]) se pose en fond, a tres faible opacite, SOUS les
+  /// visages. Faux (par defaut) quand la scene vit a cote d'un document ou du
+  /// tableau : jamais de fond la.
   final bool fond;
 
   /// La cle du fond doux de la scene (tests, captures).
@@ -115,15 +112,13 @@ class SceneClasse extends StatelessWidget {
   /// moins sur la nuit de la page.
   static const double opaciteFondSombre = 0.12;
 
-  /// AGE-SALLE (garde-cap, 11/11/2026) : l'eleve devant l'ecran est un
-  /// enfant, les phrases d'attente lui disent « tu » (l'age est lu sur le
-  /// serveur par la page, jamais devine ici).
+  /// L'eleve devant l'ecran est un enfant, les phrases d'attente lui disent «
+  /// tu » (l'age est lu sur le serveur par la page, jamais devine ici).
   final bool tutoie;
 
-  /// GESTES-POINTEUR (directeur, 11/11/2026 : « la video de l'enseignant
-  /// apparait deux fois ») : **une personne, un cadre**. Vrai quand l'image
-  /// de la personne devant l'ecran a deja son cadre ailleurs (la vignette de
-  /// l'enseignant) : la scene ne la montre pas une seconde fois.
+  /// **une personne, un cadre**. Vrai quand l'image de la personne devant
+  /// l'ecran a deja son cadre ailleurs (la vignette de l'enseignant) : la scene
+  /// ne la montre pas une seconde fois.
   final bool moiDejaEnCadre;
 
   final VueSalle vue;
@@ -131,8 +126,8 @@ class SceneClasse extends StatelessWidget {
   /// Le prenom de l'enseignant attendu, pour l'attente de l'eleve.
   final String? attendu;
 
-  /// Point 2 (30/10/2026) : l'identite de l'eleve qui recite, mis en avant
-  /// chez tous (premier cadre, marque « Recite »), ou `null`.
+  /// Point 2 : l'identite de l'eleve qui recite, mis en avant chez tous
+  /// (premier cadre, marque « Recite »), ou `null`.
   final String? recitant;
 
   /// Le menu des gestes sur un cadre (enseignant, `can_moderate`), ou `null`.
@@ -142,7 +137,7 @@ class SceneClasse extends StatelessWidget {
   /// lue, `_CorpsDocument`) : deux respirations.
   static const double _hauteurPlancher = AppSpacing.respiration * 2;
 
-  /// L'ecart entre deux cadres (K-55, VIDEO-TUILE-1) : 16.
+  /// L'ecart entre deux cadres : 16.
   static const double _ecart = AppSpacing.lg;
 
   /// Le nombre de colonnes de la bande de l'observateur pour [total]
@@ -168,20 +163,19 @@ class SceneClasse extends StatelessWidget {
   /// La cle de la zone de l'action sous la grille (tests, captures).
   static const Key cleAction = ValueKey<String>('scene-classe-action');
 
-  /// RUBAN-TELEPHONE : la cle de son propre cadre quand on est seul dans la
-  /// salle, camera allumee (tests, captures).
+  /// La cle de son propre cadre quand on est seul dans la salle, camera allumee
+  /// (tests, captures).
   static const Key cleMoiSeul = ValueKey<String>('scene-classe-moi-seul');
 
   /// La largeur maximale de son propre cadre quand on est seul : celle d'un
   /// cadre de la grille ([largeurMaxCadre]). En dessous, il prend toute la
-  /// largeur du bloc d'attente (directeur, 11/11/2026, soir).
+  /// largeur du bloc d'attente.
   static const double largeurMoiSeul = largeurMaxCadre;
 
-  /// RUBAN-TELEPHONE (MODES-AFFICHAGE §2, regle 2) : LE cadre vivant de
-  /// [identite] hors de la grille (la vignette de l'eleve, la capsule de
-  /// l'enseignant, la bande de cote) : le meme widget que dans la grille,
-  /// nourri par le moteur (image, micro, parole). `null` : la personne n'est
-  /// pas dans la salle.
+  /// LE cadre vivant de [identite] hors de la grille (la vignette de l'eleve,
+  /// la capsule de l'enseignant, la bande de cote) : le meme widget que dans la
+  /// grille, nourri par le moteur (image, micro, parole). `null` : la personne
+  /// n'est pas dans la salle.
   static Widget? cadreHorsGrille(
     VueSalle vue,
     String identite, {
@@ -234,9 +228,9 @@ class SceneClasse extends StatelessWidget {
       ...ordre.where((ParticipantSalle p) => p.identite != recitant),
     ];
 
-    // SCENE-CLASSE : sa propre image est le DERNIER cadre de la grille, et
-    // seulement quand la camera publie (« elle disparait si sa camera est
-    // coupee ») ; jamais quand elle a deja un cadre ailleurs.
+    // Sa propre image est le DERNIER cadre de la grille, et seulement quand la
+    // camera publie (« elle disparait si sa camera est coupee ») ; jamais quand
+    // elle a deja un cadre ailleurs.
     final ParticipantSalle? moi = switch (vue.moi) {
       final ParticipantSalle local when local.camera && !moiDejaEnCadre =>
         local,
@@ -245,8 +239,8 @@ class SceneClasse extends StatelessWidget {
     final ({String libelle, VoidCallback onPress})? action =
         ActionSousLaScene.de(context);
 
-    // L17 : la pause en cours prend la scene. Le serveur seul dit qu'elle a
-    // commence ; la reprise est son heure, jamais une heure de l'appareil.
+    // La pause en cours prend la scene. Le serveur seul dit qu'elle a commence
+    // ; la reprise est son heure, jamais une heure de l'appareil.
     final DateTime? reprise = pause?.repriseUtc;
     if (pause?.statut == StatutPause.enCours && reprise != null) {
       return Padding(
@@ -264,8 +258,8 @@ class SceneClasse extends StatelessWidget {
       );
     }
 
-    // VIDEO-TUILE-1 : aucun cadre ne touche le bord de l'ecran (16 de
-    // chaque cote) ni ne passe sous les commandes (16 dessous).
+    // Aucun cadre ne touche le bord de l'ecran (16 de chaque cote) ni ne passe
+    // sous les commandes (16 dessous).
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.lg,
@@ -273,9 +267,9 @@ class SceneClasse extends StatelessWidget {
         AppSpacing.lg,
         AppSpacing.lg,
       ),
-      // PRAXIS-PANCARTE : le relais garde la memoire de la scene (quelqu'un
-      // est-il deja venu ?) et laisse Praxis baisser sa pancarte quand
-      // l'attente s'en va ; la grille est la, entiere, des la premiere image.
+      // Le relais garde la memoire de la scene (quelqu'un est-il deja venu ?)
+      // et laisse Praxis baisser sa pancarte quand l'attente s'en va ; la
+      // grille est la, entiere, des la premiere image.
       child: _RelaisPancarte(
         seul: distants.isEmpty,
         pancarte: fond && !apresLaFin,
@@ -287,8 +281,7 @@ class SceneClasse extends StatelessWidget {
           attendu: attendu,
           tutoie: tutoie,
           action: apresLaFin ? actionApresFin : action,
-          // RUBAN-TELEPHONE (MODES-AFFICHAGE §3, precise le 11/11) :
-          // camera allumee, son propre cadre sous la scene d'attente.
+          // Camera allumee, son propre cadre sous la scene d'attente.
           moi: moi,
           pancarte: fond,
           premier: premier,
@@ -311,9 +304,9 @@ class SceneClasse extends StatelessWidget {
                               participant: p,
                               moi: p.estLocal,
                               recite: p.identite == recitant,
-                              // CAMARADES (12/11/2026) : chez un eleve,
-                              // un camarade est en video seulement
-                              // pendant qu'il recite ([videoMontree]).
+                              // CAMARADES : chez un eleve, un camarade est en
+                              // video seulement pendant qu'il recite
+                              // ([videoMontree]).
                               videoPermise: videoMontree(
                                 vue,
                                 p.identite,
@@ -340,7 +333,7 @@ class SceneClasse extends StatelessWidget {
                     ),
                   ),
                   // « Ouvrir le Coran » : sous la grille, centre, jamais sur un
-                  // visage (MODES-AFFICHAGE §3).
+                  // visage.
                   if (action != null) ...<Widget>[
                     Ecart.vLg,
                     Center(
@@ -358,16 +351,15 @@ class SceneClasse extends StatelessWidget {
   }
 }
 
-/// PRAXIS-PANCARTE (directeur, 11/12/2026 : « il la baisse quand il
-/// disparait ») : entre l'attente et la grille.
+/// Entre l'attente et la grille.
 ///
-/// - Seul : l'attente, avec « premier arrive » tant que personne d'autre
-///   n'est venu dans cette scene.
+/// - Seul : l'attente, avec « premier arrive » tant que personne d'autre n'est
+/// venu dans cette scene.
 /// - Quelqu'un arrive : la grille est montee tout de suite, utilisable ; par
-///   dessus, sans recevoir aucun geste et hors de la semantique, Praxis
-///   baisse sa pancarte a l'endroit ou il etait et s'efface
-///   ([AppMouvement.baissePancarte]). Rien ne se rejoue sous « Reduire les
-///   animations ».
+/// dessus, sans recevoir aucun geste et hors de la semantique, Praxis baisse sa
+/// pancarte a l'endroit ou il etait et s'efface
+/// ([AppMouvement.baissePancarte]). Rien ne se rejoue sous « Reduire les
+/// animations ».
 class _RelaisPancarte extends StatefulWidget {
   const _RelaisPancarte({
     required this.seul,
@@ -536,15 +528,15 @@ class _CadreParticipant extends ConsumerStatefulWidget {
 
   final ParticipantSalle participant;
 
-  /// CAMARADES (directeur, 12/11/2026) : faux quand la regle de la salle
-  /// ([videoMontree]) ne montre pas la camera de cette personne a qui
-  /// regarde : le cadre garde sa photo, ou sa couleur et son initiale.
+  /// CAMARADES : faux quand la regle de la salle ([videoMontree]) ne montre pas
+  /// la camera de cette personne a qui regarde : le cadre garde sa photo, ou sa
+  /// couleur et son initiale.
   final bool videoPermise;
   final bool moi;
   final bool recite;
   final Widget? menu;
 
-  /// RUBAN-TELEPHONE : voir [CadreVisage.libelleNom] et [CadreVisage.coin].
+  /// Voir [CadreVisage.libelleNom] et [CadreVisage.coin].
   final String? libelleNom;
   final Widget? coin;
   final bool detache;
@@ -591,8 +583,8 @@ class _CadreParticipantEtat extends ConsumerState<_CadreParticipant> {
   @override
   Widget build(BuildContext context) {
     final ParticipantSalle p = widget.participant;
-    // **L'ecran ne recoit pas une piste, il recoit un widget deja monte**
-    // (ADR-001) : aucun import de `livekit_client` ici.
+    // **L'ecran ne recoit pas une piste, il recoit un widget deja monte** :
+    // aucun import de `livekit_client` ici.
     final VideoSessionProvider moteur = ref.watch(moteurSalleProvider);
     final Widget? image = widget.videoPermise
         ? moteur.renduVideo(p.identite)
@@ -601,8 +593,8 @@ class _CadreParticipantEtat extends ConsumerState<_CadreParticipant> {
       nom: widget.moi ? t.salle.vousMeme : p.nom,
       prenom: p.nom,
       image: image,
-      // PHOTOS-A (04/11/2026) : la photo de chaque personne se lit par son
-      // id a la source unique ; le serveur dit si l'appelant peut la voir.
+      // La photo de chaque personne se lit par son id a la source unique ; le
+      // serveur dit si l'appelant peut la voir.
       personneId: p.identite.isEmpty ? null : p.identite,
       microCoupe: !p.micro,
       parle: _parle,
@@ -619,12 +611,11 @@ class _CadreParticipantEtat extends ConsumerState<_CadreParticipant> {
 
 /// Seul dans la salle.
 ///
-/// Lot salle 2 (directeur, 25/10/2026, capture du telephone de l'eleve) :
-/// l'attente etait un texte blanc sur gris clair, illisible. Elle se pose sur
-/// sa propre surface teintee du theme (`surfaceSunken`, jamais du blanc pur),
-/// avec l'ornement de la marque, un titre qui nomme qui l'on attend et une
-/// phrase : ce qui se passe et quoi faire. Encre de la surface (contraste
-/// > 4,5:1, clair et sombre). Le depart de l'enseignant ramene ici.
+/// Lot salle 2 : l'attente etait un texte blanc sur gris clair, illisible. Elle
+/// se pose sur sa propre surface teintee du theme (`surfaceSunken`, jamais du
+/// blanc pur), avec l'ornement de la marque, un titre qui nomme qui l'on attend
+/// et une phrase : ce qui se passe et quoi faire. Encre de la surface
+/// (contraste > 4,5:1, clair et sombre). Le depart de l'enseignant ramene ici.
 class _Seul extends StatelessWidget {
   const _Seul({
     required this.role,
@@ -640,10 +631,9 @@ class _Seul extends StatelessWidget {
     this.clePraxis,
   });
 
-  /// PRAXIS-PANCARTE (directeur, 11/12/2026) : Praxis tient la pancarte au
-  /// centre de la scene, le symbole de la marque dessous (spec de la salle,
-  /// §6). Vrai seulement pour LA scene du mode Classe (aucun document ouvert,
-  /// [SceneClasse.fond]) et avant la fin prevue.
+  /// Praxis tient la pancarte au centre de la scene, le symbole de la marque
+  /// dessous. Vrai seulement pour LA scene du mode Classe (aucun document
+  /// ouvert, [SceneClasse.fond]) et avant la fin prevue.
   final bool pancarte;
 
   /// Personne d'autre n'est encore venu dans cette scene : « Vous etes le
@@ -653,31 +643,30 @@ class _Seul extends StatelessWidget {
   /// La cle de Praxis, pour que le relais le retrouve quand l'attente part.
   final GlobalKey? clePraxis;
 
-  /// SALLE-1D (F01) : la seance est finie ; la scene ne dit plus qui on attend.
+  /// La seance est finie ; la scene ne dit plus qui on attend.
   final bool apresLaFin;
 
-  /// ELV-2-BIS : l'etat d'attente servi ([SceneClasse.attente]).
+  /// L'etat d'attente servi ([SceneClasse.attente]).
   final EtatAttenteSalle? attente;
 
-  /// AGE-SALLE : un enfant est tutoye.
   final bool tutoie;
 
-  /// S04 : l'eleve est entre puis sorti du direct.
+  /// L'eleve est entre puis sorti du direct.
   final bool eleveInterrompu;
 
-  /// RUBAN-TELEPHONE : soi-meme, camera allumee et sans cadre ailleurs, ou
-  /// `null` : la scene d'attente seule.
+  /// Soi-meme, camera allumee et sans cadre ailleurs, ou `null` : la scene
+  /// d'attente seule.
   final ParticipantSalle? moi;
 
   final RoleSalle role;
 
-  /// N3 : l'action de la scene (« Ouvrir le Coran »), posee sous la phrase
+  /// L'action de la scene (« Ouvrir le Coran »), posee sous la phrase
   /// d'attente, jamais dessus ; `null` ailleurs.
   final ({String libelle, VoidCallback onPress})? action;
 
-  /// Le prenom de l'enseignant attendu (eleve), s'il est connu. Le titre
-  /// Sayyid / Sayyida n'est pas lu dans `/salle` : le prenom seul, jamais
-  /// « le professeur » (TB-10).
+  /// Le prenom de l'enseignant attendu (eleve), s'il est connu. Le titre Sayyid
+  /// / Sayyida n'est pas lu dans `/salle` : le prenom seul, jamais « le
+  /// professeur ».
   final String? attendu;
 
   /// La cle de l'attente (tests, captures).
@@ -743,23 +732,23 @@ class _Seul extends StatelessWidget {
             : 0);
   }
 
-  /// PRAXIS-PANCARTE : la place libre au-dessus du symbole, dans la scene
-  /// d'attente de [cote] : Praxis s'y tient, les pieds juste au-dessus du
-  /// symbole, sur les ondes (qui ne sont qu'un decor).
+  /// La place libre au-dessus du symbole, dans la scene d'attente de [cote] :
+  /// Praxis s'y tient, les pieds juste au-dessus du symbole, sur les ondes (qui
+  /// ne sont qu'un decor).
   static double _auDessusDuSymbole(double cote) =>
       cote / 2 -
       math.max(BrandLogo.minimumSymbole, cote / 4) / 2 -
       AppSpacing.sm;
 
-  /// PRAXIS-PANCARTE : la largeur de Praxis et celle de son propre cadre.
+  /// La largeur de Praxis et celle de son propre cadre.
   ///
   /// Praxis prend d'abord la place qui reste une fois l'attente posee (son
-  /// propre cadre compris) : rien de ce qui existe ne change. S'il n'y en a
-  /// pas assez (telephone, camera allumee : le cadre prend toute la hauteur
-  /// libre), arbitrage du lot (11/12/2026) : Praxis garde sa plus petite
-  /// taille lisible et le cadre prend le reste, tant qu'il garde le plancher
-  /// d'un cadre de la grille ; sinon, Praxis n'est pas pose et la scene reste
-  /// celle d'avant. Rend (largeur de Praxis ou `null`, largeur du cadre).
+  /// propre cadre compris) : rien de ce qui existe ne change. S'il n'y en a pas
+  /// assez (telephone, camera allumee : le cadre prend toute la hauteur libre),
+  /// arbitrage du lot : Praxis garde sa plus petite taille lisible et le cadre
+  /// prend le reste, tant qu'il garde le plancher d'un cadre de la grille ;
+  /// sinon, Praxis n'est pas pose et la scene reste celle d'avant. Rend
+  /// (largeur de Praxis ou `null`, largeur du cadre).
   (double?, double?) _placerPraxis(
     BuildContext context,
     BoxConstraints c,
@@ -829,8 +818,8 @@ class _Seul extends StatelessWidget {
     return (PraxisPancarte.largeurMinimale, reduit);
   }
 
-  /// ELV-2-BIS : le titre et la phrase de la scene quand la seance n'aura pas
-  /// lieu comme prevu (reportee, annulee) ; `null` : la phrase de l'attente.
+  /// Le titre et la phrase de la scene quand la seance n'aura pas lieu comme
+  /// prevu (reportee, annulee) ; `null` : la phrase de l'attente.
   (String, String)? _phraseServie(EtatAttenteSalle? lue) {
     switch (lue?.situation) {
       case SituationAttente.reportee:
@@ -860,9 +849,9 @@ class _Seul extends StatelessWidget {
     }
   }
 
-  /// ELV-2-BIS : la pancarte de Praxis selon l'etat servi ; `null` : celle
-  /// d'avant (attente du titulaire, seance finie, rien de lu). Aucune
-  /// promesse de delai : le serveur n'en rend aucun.
+  /// La pancarte de Praxis selon l'etat servi ; `null` : celle d'avant (attente
+  /// du titulaire, seance finie, rien de lu). Aucune promesse de delai : le
+  /// serveur n'en rend aucun.
   (String, String?)? _pancarteServie(
     EtatAttenteSalle? lue, {
     required bool premier,
@@ -909,17 +898,17 @@ class _Seul extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final String? nom = attendu?.trim();
-    // ELV-2-BIS : l'etat servi ne vaut que pour l'eleve et le tuteur qui
-    // observe, et seulement avant la fin prevue.
+    // L'etat servi ne vaut que pour l'eleve et le tuteur qui observe, et
+    // seulement avant la fin prevue.
     final EtatAttenteSalle? lue =
         apresLaFin ||
             (role != RoleSalle.eleve && role != RoleSalle.tuteurObservateur)
         ? null
         : attente;
 
-    // Qui manque depend de qui attend. Apres la fin prevue, plus personne
-    // n'est attendu : la fin se dit, et le cahier de transmission attend
-    // l'enseignant (SALLE-1D, F01).
+    // Qui manque depend de qui attend. Apres la fin prevue, plus personne n'est
+    // attendu : la fin se dit, et le cahier de transmission attend
+    // l'enseignant.
     final (String, String) phrase = apresLaFin
         ? switch (role) {
             RoleSalle.enseignant => (
@@ -935,9 +924,9 @@ class _Seul extends StatelessWidget {
           }
         : _phraseServie(lue) ??
               switch (role) {
-                // ELV-2-BIS : un remplacant est recherche ou arrive : l'eleve
-                // attend un enseignant, plus forcement celui de la classe (le
-                // titre ne le nomme plus).
+                // Un remplacant est recherche ou arrive : l'eleve attend un
+                // enseignant, plus forcement celui de la classe (le titre ne le
+                // nomme plus).
                 RoleSalle.eleve
                     when lue?.situation == SituationAttente.remplacantCherche ||
                         lue?.situation == SituationAttente.remplacantArrive =>
@@ -983,13 +972,12 @@ class _Seul extends StatelessWidget {
                 ),
               };
 
-    // PRAXIS-PANCARTE (directeur, 11/12/2026) : la phrase de la pancarte,
-    // celle de la spec de la salle (§6). Chaque phrase dit seulement ce que
-    // la salle sait : « premier arrive » tant que personne d'autre n'est
-    // venu. Une situation sans phrase validee (l'eleve dont la connexion est
-    // perdue, l'entretien, la direction, le controle) n'a pas de pancarte :
-    // sa phrase actuelle est deja le titre de l'attente, l'ecrire deux fois
-    // n'apprendrait rien (arbitrage du lot, 11/12/2026).
+    // La phrase de la pancarte, celle de la spec de la salle. Chaque phrase dit
+    // seulement ce que la salle sait : « premier arrive » tant que personne
+    // d'autre n'est venu. Une situation sans phrase validee (l'eleve dont la
+    // connexion est perdue, l'entretien, la direction, le controle) n'a pas de
+    // pancarte : sa phrase actuelle est deja le titre de l'attente, l'ecrire
+    // deux fois n'apprendrait rien.
     final (String, String?)? texteDePancarte = !pancarte || apresLaFin
         ? null
         : _pancarteServie(lue, premier: premier) ??
@@ -1025,10 +1013,8 @@ class _Seul extends StatelessWidget {
                 RoleSalle.inconnu => null,
               };
 
-    // SALLE-200-1 : la phrase d'attente defile plutot que de deborder quand
-    // le texte est agrandi sur un petit ecran.
-    // Directeur, 11/11/2026 : l'attente porte le symbole de la marque au
-    // centre d'ondes lentes ([SceneAttente]).
+    // La phrase d'attente defile plutot que de deborder quand le texte est
+    // agrandi sur un petit ecran.
     return DecoratedBox(
       key: cle,
       decoration: palette.surfaceSunken.decoration(
@@ -1078,9 +1064,9 @@ class _Seul extends StatelessWidget {
                     final (String, String?) texte,
                     final double largeur,
                   ))
-                    // PRAXIS-PANCARTE (spec de la salle, §6) : Praxis et sa
-                    // pancarte au centre de la scene, le symbole de la marque
-                    // dessous ; la scene d'attente garde sa taille.
+                    // Praxis et sa pancarte au centre de la scene, le symbole
+                    // de la marque dessous ; la scene d'attente garde sa
+                    // taille.
                     _PraxisSurLeSymbole(
                       cote: cote,
                       libre: _auDessusDuSymbole(cote),
@@ -1109,9 +1095,9 @@ class _Seul extends StatelessWidget {
                       textes.bodyMedium ?? const TextStyle(),
                     ),
                   ),
-                  // RUBAN-TELEPHONE : son propre cadre, centre, borne a 240,
-                  // dans la mise en page (rien ne flotte) : on verifie son
-                  // image avant l'arrivee des autres.
+                  // Son propre cadre, centre, borne a 240, dans la mise en page
+                  // (rien ne flotte) : on verifie son image avant l'arrivee des
+                  // autres.
                   if ((moi, largeurMoi) case (
                     final ParticipantSalle local,
                     final double largeurMoi,
@@ -1119,10 +1105,9 @@ class _Seul extends StatelessWidget {
                     Ecart.vLg,
                     SizedBox(
                       key: SceneClasse.cleMoiSeul,
-                      // Directeur, 11/11/2026 (soir) : « ca reste random la
-                      // ou il est place ». Le cadre prend toute la largeur du
-                      // bloc d'attente (les memes bords que la phrase), borne
-                      // comme un cadre de la grille ; 4:3.
+                      // Le cadre prend toute la largeur du bloc d'attente (les
+                      // memes bords que la phrase), borne comme un cadre de la
+                      // grille ; 4:3.
                       //
                       // Et jamais plus haut que ce qui reste du bloc : sur un
                       // ecran large et bas, la hauteur commande et le cadre
@@ -1159,10 +1144,9 @@ class _Seul extends StatelessWidget {
   }
 }
 
-/// PRAXIS-PANCARTE : la scene d'attente ([SceneAttente], a sa taille) et
-/// Praxis debout au-dessus du symbole. Ce qui depasse de la place libre
-/// au-dessus du symbole ([libre]) agrandit le bloc vers le haut ; rien ne
-/// rapetisse.
+/// La scene d'attente ([SceneAttente], a sa taille) et Praxis debout au-dessus
+/// du symbole. Ce qui depasse de la place libre au-dessus du symbole ([libre])
+/// agrandit le bloc vers le haut ; rien ne rapetisse.
 class _PraxisSurLeSymbole extends StatelessWidget {
   const _PraxisSurLeSymbole({
     required this.cote,

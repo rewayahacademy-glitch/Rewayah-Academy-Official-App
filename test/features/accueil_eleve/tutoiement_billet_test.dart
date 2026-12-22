@@ -1,7 +1,7 @@
-// C1-FENETRE (revue du pilote, 04/12/2026, point 5) : l'avant-salle tutoie
-// comme l'Accueil de l'eleve (eleve mineur ou Interface guidee). Les deux
-// chemins d'entree de l'Accueil (standard et Mode Accessibilite) passent
-// cette regle dans le billet de la salle ; un test par chemin.
+// L'avant-salle tutoie comme l'Accueil de l'eleve (eleve mineur ou Interface
+// guidee). Les deux chemins d'entree de l'Accueil (standard et Mode
+// Accessibilite) passent cette regle dans le billet de la salle ; un test par
+// chemin.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -254,9 +254,6 @@ void main() {
     }
   });
 
-  // Revue du pilote (04/12/2026, point 7) : captures R3 de T-20 a T-5, fr et
-  // ar, de l'Accueil de l'eleve : la ligne de l'essai (entreeEssai), tutoyee
-  // pour la mineure, vouvoyee pour l'adulte.
   group('C1-FENETRE : captures R3 de l essai', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();

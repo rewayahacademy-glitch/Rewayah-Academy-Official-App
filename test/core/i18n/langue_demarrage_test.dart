@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/langue_demarrage.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 
-/// CLAVIER-ENTREE-1 (relecture PUB-1b) : l'application s'arretait au
-/// demarrage avec la langue « en-US@posix » (`RangeError: Incorrect locale
-/// information provided`, dans `LocaleSettings.useDeviceLocale`). Toute langue
-/// systeme inconnue ou mal formee retombe sur le francais, sans lever.
+/// L'application s'arretait au demarrage avec la langue « en-US@posix »
+/// (`RangeError: Incorrect locale information provided`, dans
+/// `LocaleSettings.useDeviceLocale`). Toute langue systeme inconnue ou mal
+/// formee retombe sur le francais, sans lever.
 void main() {
   group('langueDepuisEtiquettes', () {
     const List<String> malFormees = <String>[

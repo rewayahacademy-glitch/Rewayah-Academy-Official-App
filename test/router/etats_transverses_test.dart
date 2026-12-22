@@ -246,8 +246,8 @@ void main() {
         expect(find.byType(PageHorsLigne), findsOneWidget);
         // Ni le portail d'un dossier, ni une page du tuteur.
         expect(find.text(t.commun.etats.horsLigneDemarrage), findsOneWidget);
-        // EA-HL-DOUBLE-1 : le titre dit ce qui manque ; seul le bandeau, quand
-        // il est la, dit « hors ligne ».
+        // Le titre dit ce qui manque ; seul le bandeau, quand il est la, dit «
+        // hors ligne ».
         expect(
           find.text(t.commun.etats.horsLigneDemarrageTitre),
           findsOneWidget,
@@ -308,8 +308,6 @@ void main() {
       }
     });
 
-    // EA-HL-DOUBLE-1d : sombre, Interface guidee et 320 texte x2 en LTR et
-    // RTL du demarrage hors ligne (revue EA-HL-DOUBLE-1c-R, mineur 2).
     // Sautees sans CAPTURE_DIR.
     group('Capture EA-HL-DOUBLE-1d', skip: sautSansCapture, () {
       setUpAll(chargerPolicesDuDepot);
@@ -413,8 +411,8 @@ void main() {
       await monterRouteur(tester, null, source: source);
 
       expect(find.byType(EcranDemarrage), findsOneWidget);
-      // C6-CHARGEMENT (03/12/2026) : Praxis devant la porte, la scene de
-      // l'ouverture HTML, ni porte du logo ni roue.
+      // Praxis devant la porte, la scene de l'ouverture HTML, ni porte du logo
+      // ni roue.
       final Finder scene = find.byKey(EcranDemarrage.cleScene);
       expect(scene, findsOneWidget);
       expect(find.byType(PorteLumiere), findsNothing);

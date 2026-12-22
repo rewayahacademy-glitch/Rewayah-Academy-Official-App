@@ -1,17 +1,16 @@
-// MUSHAF-FLUIDE (directeur, 10/12/2026) : « le changement de page du Moushaf
-// est devenu plus lourd, comme de l'elastique [...] une sorte de blocage
-// comme si ca plantait un peu avant d'afficher l'autre page ».
+// « le changement de page du Moushaf est devenu plus lourd, comme de
+// l'elastique [...] une sorte de blocage comme si ca plantait un peu avant
+// d'afficher l'autre page ».
 //
-// Mesure dans un navigateur (10/12, `tool/mesure_mushaf/`) : a chaque tour,
-// une image longue au premier point du glisser, ou le feuilletage monte la
-// page N+2 et la compose mot par mot (`mesurerLignesMadina15`, un
-// `TextPainter` par mot), alors qu'elle ne parait pas pendant un tour d'une
-// page. Ici :
+// Mesure dans un navigateur (10/12, `tool/mesure_mushaf/`) : a chaque tour, une
+// image longue au premier point du glisser, ou le feuilletage monte la page N+2
+// et la compose mot par mot (`mesurerLignesMadina15`, un `TextPainter` par
+// mot), alors qu'elle ne parait pas pendant un tour d'une page. Ici :
 // - une page montee pendant le glisser, hors de la vue, se compose au repos
-//   ([PageConstruiteAuRepos]) ;
+// ([PageConstruiteAuRepos]) ;
 // - les mesures d'une page vivent hors des ecrans ([MesuresMadina15]) ; la
-//   salle, qui garde la meme page et en change le numero, fait mesurer la
-//   precedente et la suivante apres le tour ([PreparationPagesMadina15]).
+// salle, qui garde la meme page et en change le numero, fait mesurer la
+// precedente et la suivante apres le tour ([PreparationPagesMadina15]).
 
 import 'dart:async';
 
@@ -40,10 +39,9 @@ List<int> pagesAPreparer(int page, {int portee = 1}) => <int>[
 /// [page] ([MesuresMadina15]), une fois la police de l'edition prete.
 ///
 /// Posee sur la page du Coran de la salle, qui lit deja en avance la page
-/// precedente et la suivante (PAGES-FLUIDES, « pas plus loin ») : le tour de
-/// page n'y mesure plus la page qui arrive dans l'image ou elle doit
-/// paraitre. Aucune lecture de plus : seules les pages deja demandees sont
-/// mesurees.
+/// precedente et la suivante : le tour de page n'y mesure plus la page qui
+/// arrive dans l'image ou elle doit paraitre. Aucune lecture de plus : seules
+/// les pages deja demandees sont mesurees.
 class PreparationPagesMadina15 extends ConsumerStatefulWidget {
   /// Prepare autour de [page] ; [portee] pages de chaque cote.
   const PreparationPagesMadina15({

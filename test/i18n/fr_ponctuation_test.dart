@@ -1,8 +1,8 @@
-// Verification TB (10/10, TB-9) : en francais, la ponctuation haute (? ! : ;)
-// ne passe jamais seule a la ligne. L'espace qui la precede est insecable
-// (U+00A0, la convention de fr.i18n.json) dans les domaines de la salle et
-// du Teaching Core ; et, sur le rendu, a 320 px texte x2, le « ? » de
-// « Effacer toutes les notes de cette page ? » reste sur la ligne de « page ».
+// Verification TB : en francais, la ponctuation haute (? ! : ;) ne passe jamais
+// seule a la ligne. L'espace qui la precede est insecable (U+00A0, la
+// convention de fr.i18n.json) dans les domaines de la salle et du Teaching Core
+// ; et, sur le rendu, a 320 px texte x2, le « ? » de « Effacer toutes les notes
+// de cette page ? » reste sur la ligne de « page ».
 
 import 'dart:convert';
 import 'dart:io';

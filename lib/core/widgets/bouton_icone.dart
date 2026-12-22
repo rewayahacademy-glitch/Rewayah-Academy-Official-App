@@ -19,20 +19,19 @@ enum FormeBoutonIcone {
   /// Un carre arrondi, surface elevee a filet et ombre : action d'une carte.
   carre,
 
-  /// Une commande de lecteur (BOUTON-ICONE-1) : disque plein de surface
-  /// d'overlay (`surfaceOverlay`) a filet fin (`borderHairline`), icone de
-  /// 20 en encre forte. Commandes du lecteur du Coran en Mode Accessibilite,
-  /// posees sur le texte (elles se masquent apres quelques secondes).
+  /// Une commande de lecteur : disque plein de surface d'overlay
+  /// (`surfaceOverlay`) a filet fin (`borderHairline`), icone de 20 en encre
+  /// forte. Commandes du lecteur du Coran en Mode Accessibilite, posees sur le
+  /// texte (elles se masquent apres quelques secondes).
   disque,
 
   /// L'icone seule, sans disque ni contour, icone de 20 en encre forte : le
   /// retour d'un en-tete de lecteur.
   nue,
 
-  /// Standard des commandes d'appel (directeur, 24/10/2026 ; Google Meet,
-  /// Material 3) : un bouton rond rempli de la pilule d'appel, icone seule
-  /// de 24, couleur de [TonAppel] ; le libelle vit dans l'infobulle et la
-  /// semantique, jamais sous le bouton.
+  /// Standard des commandes d'appel : un bouton rond rempli de la pilule
+  /// d'appel, icone seule de 24, couleur de [TonAppel] ; le libelle vit dans
+  /// l'infobulle et la semantique, jamais sous le bouton.
   appel,
 }
 
@@ -123,11 +122,11 @@ class BoutonIcone extends StatelessWidget {
   /// d'un panneau ouvert par ce bouton).
   final FocusNode? focusNode;
 
-  /// Vrai pour que l'icone suive l'echelle du texte (lot K) : posee a cote
-  /// d'un bouton a libelle (le micro a cote d'« Envoyer »), une icone de
-  /// taille fixe paraissait minuscule a texte double. L'icone grandit avec
-  /// le texte, bornee a [echelleMax] fois sa taille ; la cible reste de 48
-  /// au moins et entoure l'icone d'une marge de 8 de chaque cote.
+  /// Vrai pour que l'icone suive l'echelle du texte : posee a cote d'un bouton
+  /// a libelle (le micro a cote d'« Envoyer »), une icone de taille fixe
+  /// paraissait minuscule a texte double. L'icone grandit avec le texte, bornee
+  /// a [echelleMax] fois sa taille ; la cible reste de 48 au moins et entoure
+  /// l'icone d'une marge de 8 de chaque cote.
   final bool suitTexte;
 
   /// La borne de l'echelle de l'icone quand elle [suitTexte].

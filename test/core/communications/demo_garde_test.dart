@@ -1,5 +1,5 @@
-// COM-F : la demonstration des Communications n'existe jamais en production
-// (DEMO-ENV-1, lecon 14), et son index mene a chaque voie.
+// La demonstration des Communications n'existe jamais en production, et son
+// index mene a chaque voie.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,8 +113,6 @@ void main() {
         adresseDemoCommunications(VoieDemoCommunications.messages),
       );
       expect(find.byType(ComMessagesDemo), findsOneWidget);
-      // COM-MSG-1 a rempli sa demonstration : elle ouvre sur le choix du
-      // point de vue, plus sur « Bientot disponible ».
       expect(find.text(t.com.messages.demo.choisirRole), findsOneWidget);
 
       await tester.tap(find.byType(DisqueRetour));

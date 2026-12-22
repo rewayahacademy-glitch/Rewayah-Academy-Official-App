@@ -1,29 +1,26 @@
-// FLUIDITE-2, revue adverse finale de #821 (arbitrage du pilote du
-// 04/12/2026, point 1) : la vue basse d'une feuille se decidait sans le
-// clavier. A 375x667 avec un clavier de 260, « Rattacher a une autre
-// famille » debordait de 228 px (le champ sous le clavier, la liste de
-// hauteur nulle) ; en paysage a 844x390, la liste des pays debordait de
-// 22 px.
+// A 375x667 avec un clavier de 260, « Rattacher a une autre famille » debordait
+// de 228 px (le champ sous le clavier, la liste de hauteur nulle) ; en paysage
+// a 844x390, la liste des pays debordait de 22 px.
 //
 // Chaque cas ouvre la vraie feuille, puis un vrai clavier simule
 // (`viewInsets`), et verifie trois choses :
 // 1. aucun debordement (aucune exception de mise en page) ;
 // 2. le champ entier au-dessus du clavier, et dans la partie visible de la
-//    feuille ;
+// feuille ;
 // 3. au moins une ligne de liste visible, ou atteignable en defilant.
 //
-// Contre-epreuve : sur la tete f34351197e (avant ce correctif), 10 des 12
-// cas echouent ; seuls les deux cas « Liste des pays, 375x667 » (natif et
-// web) passaient deja. Les quatre cas « 390x844, texte 200 % » echouent
-// eux aussi (corrige dans la revue de 82a04da9, point 7).
+// Contre-epreuve : sur la tete f34351197e (avant ce correctif), 10 des 12 cas
+// echouent ; seuls les deux cas « Liste des pays, 375x667 » (natif et web)
+// passaient deja. Les quatre cas « 390x844, texte 200 % » echouent eux aussi
+// (corrige dans la revue de 82a04da9, point 7).
 //
 // Revue de 82a04da9 (point 1) : « Rechercher » remettait a zero le premier
 // defilement trouve au-dessus du champ ; en vue basse, c'est la feuille
-// entiere, et le champ partait sous le haut de l'ecran. Les cas « le champ
-// ne bouge pas » mesurent sa place avant et apres « Rechercher », clavier
-// ouvert, puis verifient que la premiere famille se voit sous le champ ou
-// s'atteint sans que le champ quitte l'ecran. Contre-epreuve sur 82a04da9 :
-// voir le message du commit.
+// entiere, et le champ partait sous le haut de l'ecran. Les cas « le champ ne
+// bouge pas » mesurent sa place avant et apres « Rechercher », clavier ouvert,
+// puis verifient que la premiere famille se voit sous le champ ou s'atteint
+// sans que le champ quitte l'ecran. Contre-epreuve sur 82a04da9 : voir le
+// message du commit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -311,14 +308,11 @@ void main() {
             closeTo(apres.height, 0.5),
             reason: 'tour $tour : le champ est coupe ($apres)',
           );
-          // La premiere famille s'atteint en defilant (le plus petit
-          // defilement : elle arrive par le bas, au-dessus du clavier).
-          // NON TENU, mesure le 04/12/2026 : dans ces trois cas, la feuille
-          // est en vue basse et il n'y a pas la place de montrer a la fois
-          // le champ entier et la premiere famille. Du haut du champ au bas
-          // de la premiere famille : 444 px pour 340 px visibles (375x667),
-          // 252 pour 190 (844x390), 1 132 pour 460 (390x844, 200 %). La
-          // famille vue, le champ est donc hors de l'ecran ; il revient d'un
+          // La premiere famille s'atteint en defilant (le plus petit defilement
+          // : elle arrive par le bas, au-dessus du clavier). Du haut du champ
+          // au bas de la premiere famille : 444 px pour 340 px visibles
+          // (375x667), 252 pour 190 (844x390), 1 132 pour 460 (390x844, 200 %).
+          // La famille vue, le champ est donc hors de l'ecran ; il revient d'un
           // geste vers le bas.
           expect(f1, findsOneWidget);
           if (_partieVisible(tester, f1, bordClavier).height <

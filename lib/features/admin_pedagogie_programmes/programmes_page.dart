@@ -30,18 +30,16 @@ import '../../core/widgets/zone_saisie.dart';
 import 'feuille_contenu_niveau.dart';
 import 'section_revision_etape.dart';
 
-/// `ADM-13` : Pedagogie > Programmes.
-///
-/// **Fondation du domaine Pedagogie** : les quatre autres ecrans
-/// (Diagnostics, Progression, Evaluations, Qualite) referencent un niveau
+/// **Fondation du domaine Pedagogie** : les quatre autres ecrans (Diagnostics,
+/// Progression, Evaluations, Qualite) referencent un niveau
 /// (`programme_niveaux`) d'une version publiee. Le contenu reel du curriculum
 /// existe deja en dehors de l'app et sera importe apres verification -- cet
 /// ecran administre seulement le squelette versionne qui l'accueillera
 /// (migration `0020`).
 ///
 /// **Le code technique n'est jamais un titre** : le nom humain seul est en
-/// premier plan, le code (ex. `F1-PHO-01`) reste en sous-texte discret --
-/// interdiction UX explicite de la mission qui a ouvert ce lot.
+/// premier plan, le code reste en sous-texte discret -- interdiction UX
+/// explicite de la mission qui a ouvert ce lot.
 ///
 /// **Une version publiee ne se modifie plus** : impose en base (0020), pas
 /// seulement ici. Toute evolution academique cree une nouvelle version
@@ -69,9 +67,9 @@ class _ProgrammesPageEtat extends ConsumerState<ProgrammesPage> {
     return PageShell(
       titre: t.admin.programmes.titre,
       entete: SousNavigationDomaine(onglets: ongletsPedagogie(), indexActif: 3),
-      // ONGLETS-COUPE-1 : en cartes (telephone, tablette), l'introduction,
-      // les filtres et la liste defilent ensemble ; en tableau, la liste
-      // defile seule sous son en-tete colle.
+      // En cartes (telephone, tablette), l'introduction, les filtres et la
+      // liste defilent ensemble ; en tableau, la liste defile seule sous son
+      // en-tete colle.
       defilante: !DataCollection.enTableau(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,8 +163,7 @@ class _Corps extends StatelessWidget {
   onContenu;
   final void Function(VersionProgramme version) onPreremplir;
 
-  /// PLAN-DE-CLASSE A : repartir des bases quand un brouillon est dans
-  /// l'impasse.
+  /// Repartir des bases quand un brouillon est dans l'impasse.
   final VoidCallback onRepartir;
 
   @override
@@ -213,9 +210,8 @@ class _Corps extends StatelessWidget {
             ),
           ],
         ),
-        // CAHIER-C2 (garde-cap, 06/11) : tant qu'aucune version n'est
-        // publiee, le contenu d'un brouillon est une proposition, jamais une
-        // regle.
+        // Tant qu'aucune version n'est publiee, le contenu d'un brouillon est
+        // une proposition, jamais une regle.
         if (selectionnee.modifiable &&
             selectionnee.nombreNiveaux > 0 &&
             !versions.any(
@@ -283,10 +279,9 @@ class _Corps extends StatelessWidget {
 
 /// « Ajouter un niveau » et « Publier la version » d'un brouillon.
 ///
-/// « Publier la version » n'est jamais grise (BOUTONS-GRISES-1) : sans
-/// niveau, l'appui dit ce qui manque sous les boutons (region live),
-/// l'annonce au lecteur d'ecran et rend le focus a « Ajouter un niveau »,
-/// le geste qui comble le manque.
+/// « Publier la version » n'est jamais grise : sans niveau, l'appui dit ce qui
+/// manque sous les boutons (region live), l'annonce au lecteur d'ecran et rend
+/// le focus a « Ajouter un niveau », le geste qui comble le manque.
 class _ActionsBrouillon extends StatefulWidget {
   const _ActionsBrouillon({
     required this.version,
@@ -300,10 +295,9 @@ class _ActionsBrouillon extends StatefulWidget {
   final void Function(VersionProgramme version) onAjouterNiveau;
   final void Function(VersionProgramme version) onPublier;
 
-  /// CAHIER-C2 : la proposition des bases, offerte a un brouillon vide.
+  /// La proposition des bases, offerte a un brouillon vide.
   final void Function(VersionProgramme version) onPreremplir;
 
-  /// PLAN-DE-CLASSE A : « Repartir des bases ».
   final VoidCallback onRepartir;
 
   @override
@@ -375,11 +369,10 @@ class _ActionsBrouillonEtat extends State<_ActionsBrouillon> {
             ),
           ],
         ),
-        // PLAN-DE-CLASSE A : le serveur essaie de publier le brouillon, puis
-        // annule ; l'ecran dit pourquoi il ne se publie pas, en mots simples,
-        // et offre la sortie : repartir des bases (la proposition des bases ne
-        // remplit qu'une version vide, CAHIER-C2). Si le serveur ne repond pas,
-        // l'ancienne phrase reste.
+        // Le serveur essaie de publier le brouillon, puis annule ; l'ecran dit
+        // pourquoi il ne se publie pas, en mots simples, et offre la sortie :
+        // repartir des bases. Si le serveur ne repond pas, l'ancienne phrase
+        // reste.
         if (widget.version.nombreNiveaux > 0)
           Consumer(
             builder: (BuildContext context, WidgetRef ref, Widget? _) {
@@ -403,8 +396,6 @@ class _ActionsBrouillonEtat extends State<_ActionsBrouillon> {
                     children: <Widget>[
                       Semantics(
                         liveRegion: true,
-                        // WEB-BUREAU B4 : texte suivi borne a la largeur de
-                        // lecture.
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(
                             maxWidth: AppPage.largeurLecture,
@@ -539,8 +530,8 @@ class _Niveaux extends ConsumerWidget {
               tabulaire: true,
               texte: (NiveauProgramme n) => '${n.ordre}',
             ),
-            // CAHIER-C2 : l'etat du contenu, dit par le serveur (jamais
-            // recalcule ici) ; rien quand le serveur ne le dit pas encore.
+            // L'etat du contenu, dit par le serveur (jamais recalcule ici) ;
+            // rien quand le serveur ne le dit pas encore.
             ColonneDonnees<NiveauProgramme>(
               titre: t.admin.programmes.contenu.colonne,
               texte: (NiveauProgramme n) => switch (n.complet) {
@@ -647,8 +638,7 @@ void _ouvrirCreationVersion(
 }
 
 /// Le code technique propose depuis le nom affiche : minuscules, sans accents,
-/// mots separes par des tirets (FORM-L5). L'unicite reste verifiee par
-/// `ajouterNiveau`.
+/// mots separes par des tirets. L'unicite reste verifiee par `ajouterNiveau`.
 String codeDepuisNom(String nom) {
   const String avec = 'àâäáãåçéèêëíìîïñóòôöõúùûüýÿ';
   const String sans = 'aaaaaaceeeeiiiinooooouuuuyy';
@@ -798,10 +788,10 @@ void _ouvrirPublication(
       onEnvoyer: (String motif) => ref
           .read(serviceProgrammeProvider)
           .publierVersion(versionId: version.id, motif: motif),
-      // CAHIER-C2 : le serveur refuse une version dont une etape est
-      // incomplete et la nomme ; l'ecran le dit avec le geste qui comble.
-      // SOCLE-PROGRAMME : les deux autres refus du serveur, en mots simples
-      // (sommes des etapes, niveau des bases incomplet), jamais le code brut.
+      // Le serveur refuse une version dont une etape est incomplete et la nomme
+      // ; l'ecran le dit avec le geste qui comble. Les deux autres refus du
+      // serveur, en mots simples (sommes des etapes, niveau des bases
+      // incomplet), jamais le code brut.
       messageErreur: ({required String message}) {
         const String marque = 'programme_incomplet: ';
         const String incoherent = 'programme_incoherent: ';
@@ -886,9 +876,8 @@ void _ouvrirContenu(
   );
 }
 
-/// PLAN-DE-CLASSE A : « Repartir des bases » : une version neuve, vide puis
-/// remplie des bases, sans toucher le brouillon en impasse ; elle devient la
-/// version affichee.
+/// « Repartir des bases » : une version neuve, vide puis remplie des bases,
+/// sans toucher le brouillon en impasse ; elle devient la version affichee.
 void _ouvrirRepartir(
   BuildContext context,
   WidgetRef ref, {
@@ -955,7 +944,7 @@ class _FeuilleNiveau extends StatefulWidget {
   });
 
   /// Les niveaux deja presents dans la version : ils fournissent les cycles
-  /// proposes en puces et le dernier ordre de chaque cycle (FORM-L5).
+  /// proposes en puces et le dernier ordre de chaque cycle.
   final List<NiveauProgramme> existants;
 
   /// Le niveau en cours de modification, exclu du calcul de l'ordre.
@@ -1068,7 +1057,6 @@ class _FeuilleNiveauEtat extends State<_FeuilleNiveau> {
     });
   }
 
-  /// Ce qui manque pour envoyer, en mots du directeur.
   List<String> get _manques => <String>[
     if (_nomHumain.text.trim().isEmpty) t.admin.programmes.manqueNom,
     if (_cycleRetenu.isEmpty) t.admin.programmes.manqueCycle,
@@ -1255,8 +1243,8 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
   }
 
   Future<void> _envoyer() async {
-    // Jamais grise (BOUTONS-GRISES-1) : sans motif, l'appui le dit sous le
-    // champ, l'annonce et rend le focus au champ.
+    // Jamais grise : sans motif, l'appui le dit sous le champ, l'annonce et
+    // rend le focus au champ.
     if (_motif.text.trim().isEmpty) {
       final String message = t.formulaire.motif.manqueSaisi;
       setState(() => _motifManquant = true);

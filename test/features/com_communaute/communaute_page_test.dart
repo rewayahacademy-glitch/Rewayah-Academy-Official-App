@@ -1,8 +1,8 @@
-// COM-COMU-1 : la Communaute enseignants rendue dans la vraie coquille de
-// l'enseignant, a 390, 768 et 1440 (spec section 23 : une surface a la fois,
-// Flux | Publication, Flux | Publication | Aide/Regles), en clair et en
-// sombre, a texte agrandi, en arabe (RTL) ; categories, recherche, etats
-// (chargement, vide, erreur, indisponible, hors ligne), retour.
+// La Communaute enseignants rendue dans la vraie coquille de l'enseignant, a
+// 390, 768 et 1440 (spec section 23 : une surface a la fois, Flux |
+// Publication, Flux | Publication | Aide/Regles), en clair et en sombre, a
+// texte agrandi, en arabe (RTL) ; categories, recherche, etats (chargement,
+// vide, erreur, indisponible, hors ligne), retour.
 
 import 'dart:async';
 
@@ -147,9 +147,9 @@ void main() {
     testWidgets('1000 : Flux | Publication, l aide en feuille', (
       WidgetTester tester,
     ) async {
-      // NAV-REFONTE (09/11/2026) : les noms de l'enseignant (Messages,
-      // Compte) sont plus courts, le rail aussi ; a 1024, l'espace depasse
-      // 840 et passe a trois colonnes. 1000 garde l'espace a deux colonnes.
+      // Les noms de l'enseignant (Messages, Compte) sont plus courts, le rail
+      // aussi ; a 1024, l'espace depasse 840 et passe a trois colonnes. 1000
+      // garde l'espace a deux colonnes.
       await monterCommunaute(tester, taille: const Size(1000, 1366));
       expect(
         colonnesPour(tester.getSize(find.byType(EspaceTravailAdaptatif)).width),

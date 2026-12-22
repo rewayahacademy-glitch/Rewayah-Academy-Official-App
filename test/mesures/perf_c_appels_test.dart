@@ -1,12 +1,9 @@
-// PERF-C (directeur, 29/11/2026 : « il faut penser au jour ou on va ouvrir et
-// qu'on aura plusieurs personnes de la direction qui travaillent en meme
-// temps ») : combien d'appels au serveur un onglet laisse ouvert fait-il, vu
-// puis cache ? Chaque faux compte ce qui partirait au serveur.
+// Combien d'appels au serveur un onglet laisse ouvert fait-il, vu puis cache ?
+// Chaque faux compte ce qui partirait au serveur.
 //
-// Releve de production (journaux de la passerelle, 28-29/11/2026, un compte de
-// la direction, onglet laisse ouvert de 06 h a 10 h UTC sans geste) : 60
-// lectures des signalements par heure, 20 de toute la messagerie, 10 des
-// non-lus, 10 d'un fil, 6 des photos (et 11 URL signees a chaque fois).
+// Releve de production : 60 lectures des signalements par heure, 20 de toute la
+// messagerie, 10 des non-lus, 10 d'un fil, 6 des photos (et 11 URL signees a
+// chaque fois).
 
 import 'dart:async';
 

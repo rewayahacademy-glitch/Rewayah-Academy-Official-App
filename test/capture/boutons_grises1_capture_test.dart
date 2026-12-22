@@ -80,8 +80,8 @@ void main() {
           ),
         ],
       );
-      // Lot E7 (DECISION-ENTREE-2026-10-17) : l'envoi attend, inactif, et
-      // la phrase de ce qui manque est dite d'avance, sans appui.
+      // L'envoi attend, inactif, et la phrase de ce qui manque est dite
+      // d'avance, sans appui.
       expect(find.text(t.kyc.manqueType), findsOneWidget);
       verifierEcranSansMotCoupe(tester);
       await _capturer(tester, 'depot_manque_type_320x2_$l');
@@ -89,7 +89,7 @@ void main() {
       await tester.ensureVisible(find.text(t.kyc.carteIdentite));
       await tester.tap(find.text(t.kyc.carteIdentite));
       await stabiliser(tester);
-      // SALLE-1-TOUT-ICI : le lien « Choisir la photo » dit ce qui reste.
+      // Le lien « Choisir la photo » dit ce qui reste.
       expect(find.text(t.kyc.choisirFichier), findsOneWidget);
       verifierEcranSansMotCoupe(tester);
       await _capturer(tester, 'depot_manque_photo_320x2_$l');

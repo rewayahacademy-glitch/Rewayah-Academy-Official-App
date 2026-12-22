@@ -94,7 +94,7 @@ void main() {
     await _monter(tester, serveur, recharger: () => recharges++);
     await _nouvelleVersion(tester, serveur);
     expect(find.text(t.miseAJour.ligne.prete), findsOneWidget);
-    // Jamais d'avis qui propose la mise a jour (15/12/2026).
+    // Jamais d'avis qui propose la mise a jour.
     expect(find.text(t.miseAJour.prete), findsNothing);
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
 
@@ -205,9 +205,6 @@ void main() {
 
   testWidgets('reseau lent : le rechargement en vol ne rend jamais la main, '
       'et rien ne se touche dessous', (WidgetTester tester) async {
-    // Revue du 04/12/2026 : `surNavigation` (web/push_worker.js) attend deux
-    // fois `DELAI_RESEAU` (3 s) ; l'ecran retire avant, une classe rejointe
-    // entre-temps serait coupee par le rechargement qui arrive.
     expect(attenteDepartPage, greaterThanOrEqualTo(const Duration(seconds: 8)));
     final _Serveur serveur = _Serveur();
     int recharges = 0, touches = 0;
@@ -601,8 +598,8 @@ void main() {
         surcharges: _surcharges(_Serveur(), reseau: reseau.stream),
       ),
     );
-    // FIN-01 : le bandeau ne lit plus le reseau ; l'ecoute de l'application
-    // (l'avis de coupure) est ici posee a la main.
+    // Le bandeau ne lit plus le reseau ; l'ecoute de l'application (l'avis de
+    // coupure) est ici posee a la main.
     ProviderScope.containerOf(tester.element(find.byType(CoucheMiseAJour)))
         .listen(horsLigneProvider, (_, _) {});
     reseau.add(true);
@@ -612,7 +609,7 @@ void main() {
     expect(
       find.byType(OfflineBanner).hitTestable(),
       findsNothing,
-    ); // FIN-01 : taille nulle
+    );
     ProviderScope.containerOf(tester.element(find.byType(CoucheMiseAJour)))
         .read(miseAJourEnCoursProvider.notifier)
         .lancer();

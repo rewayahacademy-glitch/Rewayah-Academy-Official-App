@@ -13,7 +13,7 @@ export '../communications/modeles_communication.dart' show NiveauAttention;
 /// il n'en tire que le mot qui la nomme (« Annonce de Classe »).
 enum TypeNotification {
   /// Une annonce de Classe (tuteur, eleve adulte) : ouvre l'annonce, puis sa
-  /// Classe (R-COM-12).
+  /// Classe.
   annonceClasse,
 
   /// Un changement de seance (tuteur, eleve adulte).
@@ -106,18 +106,18 @@ enum TypeNotification {
 
 /// Une notification.
 ///
-/// Le nom `NotificationTuteur` est garde (COM-0, matrice : un renommage se
-/// ferait sur validation) : la meme notification sert desormais le centre
-/// partage de chaque role (`/tuteur`, `/enseignant`, `/controleur`, `/admin`).
+/// Le nom `NotificationTuteur` est garde : la meme notification sert desormais
+/// le centre partage de chaque role (`/tuteur`, `/enseignant`, `/controleur`,
+/// `/admin`).
 @immutable
 class NotificationTuteur {
   /// Cree une notification. [destination] est validee a la construction : un
-  /// chemin externe, la salle, la classe ou l'entree d'agent deviennent
-  /// `null`, jamais un lien suivi.
+  /// chemin externe, la salle, la classe ou l'entree d'agent deviennent `null`,
+  /// jamais un lien suivi.
   ///
-  /// Les champs du centre partage (COM-ANN-1, COM-BR-09) sont **optionnels**
-  /// : une notification qui ne les donne pas reste une notification lue, de
-  /// niveau information, sans type ni mention, comme avant le catalogue.
+  /// Les champs du centre partage sont **optionnels** : une notification qui ne
+  /// les donne pas reste une notification lue, de niveau information, sans type
+  /// ni mention, comme avant le catalogue.
   NotificationTuteur({
     required this.id,
     required this.titre,
@@ -164,22 +164,21 @@ class NotificationTuteur {
   /// titre dit tout.
   final String? texte;
 
-  /// L'annonce de Classe que la notification ouvre (R-COM-12) ; `null` pour
-  /// toute autre notification. Un identifiant, jamais un contenu : l'annonce
-  /// est relue par son propre port.
+  /// L'annonce de Classe que la notification ouvre ; `null` pour toute autre
+  /// notification. Un identifiant, jamais un contenu : l'annonce est relue par
+  /// son propre port.
   final String? annonceId;
 
-  /// NOTIFS-L6 : vrai quand le serveur dit que la notification demande un
-  /// geste (`geste_requis`) que la personne n'a ni fait ni ecarte. Elle reste
-  /// alors dans « A faire », lue ou non ; jamais effacee par la seule
-  /// ouverture de la page.
+  /// Vrai quand le serveur dit que la notification demande un geste
+  /// (`geste_requis`) que la personne n'a ni fait ni ecarte. Elle reste alors
+  /// dans « A faire », lue ou non ; jamais effacee par la seule ouverture de la
+  /// page.
   final bool gesteEnAttente;
 
-  /// NOTIFS-L6 : ce qui rapproche les repetitions d'un meme evenement
-  /// (evenement, destination, classe), pose par l'adaptateur ; la page y
-  /// ajoute le jour. `null` : jamais regroupee. Ce n'est pas exactement « le
-  /// meme objet » : les parametres ne portent volontairement aucun
-  /// identifiant.
+  /// Ce qui rapproche les repetitions d'un meme evenement (evenement,
+  /// destination, classe), pose par l'adaptateur ; la page y ajoute le jour.
+  /// `null` : jamais regroupee. Ce n'est pas exactement « le meme objet » : les
+  /// parametres ne portent volontairement aucun identifiant.
   final String? cleRegroupement;
 
   /// Le code de l'evenement serveur (`paiement_relance`...), pose par
@@ -190,8 +189,8 @@ class NotificationTuteur {
   /// Vrai si la notification attend une action : action requise ou urgent.
   bool get demandeAction => niveau.estAuMoins(NiveauAttention.actionRequise);
 
-  /// NOTIFS-L6 : vrai si la notification va dans « A faire » : un geste en
-  /// attente (serveur), ou une action requise (ports de demonstration).
+  /// Vrai si la notification va dans « A faire » : un geste en attente
+  /// (serveur), ou une action requise (ports de demonstration).
   bool get aFaire => gesteEnAttente || demandeAction;
 
   /// La meme notification, marquee lue.
@@ -211,7 +210,7 @@ class NotificationTuteur {
   );
 }
 
-/// Les notifications de la personne connectee (contrat K6, COM-BR-09).
+/// Les notifications de la personne connectee.
 abstract interface class PortNotifications {
   /// Les notifications, la plus recente d'abord.
   Future<List<NotificationTuteur>> liste();
@@ -220,23 +219,20 @@ abstract interface class PortNotifications {
   Future<NotificationTuteur?> detail(String id);
 }
 
-/// Un port qui sait enregistrer la lecture d'une notification (COM-BR-09,
-/// `marquerLue(id)`).
+/// Un port qui sait enregistrer la lecture d'une notification.
 ///
 /// Interface **separee** : un port qui ne la porte pas (le port neutre de
 /// production, les doubles d'avant le centre partage) n'enregistre rien, et
-/// l'ecran ne pretend pas qu'une notification est lue tant que le port ne
-/// l'a pas relue ainsi.
+/// l'ecran ne pretend pas qu'une notification est lue tant que le port ne l'a
+/// pas relue ainsi.
 abstract interface class PortLectureNotifications {
   /// Enregistre que la personne a lu la notification [id]. Leve en cas
   /// d'echec : l'ecran garde alors la notification non lue.
   Future<void> marquerLue(String id);
 }
 
-/// Un port qui sait marquer lues **toutes** les notifications de la personne
-/// en une fois (fiche « Fraicheur et notifications » du 27/10/2026, ligne 14 :
-/// ouvrir la page Notifications marque lues ; le point disparait sur tous les
-/// appareils par la veille Realtime).
+/// Un port qui sait marquer lues **toutes** les notifications de la personne en
+/// une fois.
 ///
 /// Interface separee, comme [PortLectureNotifications] : un port qui ne la
 /// porte pas ne marque rien, et l'ecran ne pretend rien.
@@ -246,10 +242,10 @@ abstract interface class PortLectureGroupeeNotifications {
   Future<void> marquerToutesLues();
 }
 
-/// NOTIFS-L6 : un port qui lit les notifications **lues** page par page, plus
-/// anciennes que [avant] (« Plus anciennes », « Voir plus »). Sa [liste] ne
-/// rend alors que la tete : les non lues, les « A faire » et la premiere page
-/// des lues. Interface separee : un port qui ne la porte pas rend tout par
+/// Un port qui lit les notifications **lues** page par page, plus anciennes que
+/// [avant] (« Plus anciennes », « Voir plus »). Sa [liste] ne rend alors que la
+/// tete : les non lues, les « A faire » et la premiere page des lues. Interface
+/// separee : un port qui ne la porte pas rend tout par
 /// [PortNotifications.liste], et la page decoupe elle-meme.
 abstract interface class PortPagesNotifications {
   /// La taille d'une page des lues.
@@ -263,17 +259,17 @@ abstract interface class PortPagesNotifications {
   });
 }
 
-/// NOTIFS-L6 : un port qui sait ecarter une notification « A faire » (la
-/// personne ne fera pas le geste ici, ou l'a fait ailleurs). Interface
-/// separee : sans elle, « Ecarter » n'est pas propose.
+/// Un port qui sait ecarter une notification « A faire » (la personne ne fera
+/// pas le geste ici, ou l'a fait ailleurs). Interface separee : sans elle, «
+/// Ecarter » n'est pas propose.
 abstract interface class PortEcartNotifications {
   /// Ecarte la notification [id] de « A faire ». Leve en cas d'echec.
   Future<void> ecarter(String id);
 }
 
-/// Les notifications tant qu'aucune source n'existe (DB-CPT-04) : « Les
-/// notifications ne sont pas encore disponibles », cloche sans pastille,
-/// jamais un faux etat vide. Aucun adaptateur prevu.
+/// Les notifications tant qu'aucune source n'existe : « Les notifications ne
+/// sont pas encore disponibles », cloche sans pastille, jamais un faux etat
+/// vide. Aucun adaptateur prevu.
 class NotificationsIndisponibles implements PortNotifications {
   /// Cree l'implementation.
   const NotificationsIndisponibles();

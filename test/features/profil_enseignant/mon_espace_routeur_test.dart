@@ -1,10 +1,9 @@
-// CRASH-MON-ESPACE (garde-cap, 12/11/2026) : en production (train 5b),
-// toucher une ligne de « Mon espace » du Compte de l'enseignant faisait
-// planter toute l'application. Les tests du Compte montaient la page SEULE,
-// jamais a travers le vrai routeur et la coquille de l'enseignant : c'est le
-// trou que ce fichier ferme. Chaque ligne s'ouvre ici depuis `/enseignant/profil`
-// sur le routeur de l'application, et doit montrer sa page sans exception.
-// Donnees fictives.
+// En production (train 5b), toucher une ligne de « Mon espace » du Compte de
+// l'enseignant faisait planter toute l'application. Les tests du Compte
+// montaient la page SEULE, jamais a travers le vrai routeur et la coquille de
+// l'enseignant : c'est le trou que ce fichier ferme. Chaque ligne s'ouvre ici
+// depuis `/enseignant/profil` sur le routeur de l'application, et doit montrer
+// sa page sans exception. Donnees fictives.
 
 import 'dart:async';
 
@@ -195,8 +194,8 @@ void main() {
     }
   }
 
-  // FIN-02 (FINITIONS-COQUILLE, 12/12/2026) : les details du Compte de
-  // l'enseignant sont des routes : adresse propre, retour du systeme.
+  // Les details du Compte de l'enseignant sont des routes : adresse propre,
+  // retour du systeme.
   for (final (Key cle, String adresse) in <(Key, String)>[
     (ProfilEnseignantPage.identiteKey, Routes.enseignantProfilIdentite),
     (ProfilEnseignantPage.contratsKey, Routes.enseignantProfilContrats),
@@ -231,7 +230,7 @@ void main() {
     });
   }
 
-  // FIN-04 : l'enseignant ouvre le Coran hors de la salle, par la capacite.
+  // L'enseignant ouvre le Coran hors de la salle, par la capacite.
   testWidgets(
     'FIN-04 : /tc/mushaf s ouvre pour l enseignant, le retour revient',
     (WidgetTester tester) async {

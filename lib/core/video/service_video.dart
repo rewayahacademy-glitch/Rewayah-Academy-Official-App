@@ -12,24 +12,23 @@ import 'libelle_appareil.dart';
 import 'second_appareil.dart';
 import 'video_session_provider.dart';
 
-/// ENTREE-ROBUSTE (directeur, 12/11/2026, retours sur la salle, point 11 :
-/// « l'eleve suivant a du mal a rejoindre ») : le temps au-dela duquel la
-/// demande du jeton (`create-room-token`) est tenue pour perdue. Sans lui, une
-/// reponse qui n'arrive jamais laissait la salle sur « connexion » sans fin.
-/// 15 secondes : bien plus qu'un demarrage a froid de la fonction, bien moins
-/// que la patience d'un eleve devant un ecran qui attend. Un delai depasse
-/// n'est pas un refus : la salle propose « Reessayer » ([EchecSalle.delaiDepasse]).
+/// Le temps au-dela duquel la demande du jeton (`create-room-token`) est tenue
+/// pour perdue. Sans lui, une reponse qui n'arrive jamais laissait la salle sur
+/// « connexion » sans fin. 15 secondes : bien plus qu'un demarrage a froid de
+/// la fonction, bien moins que la patience d'un eleve devant un ecran qui
+/// attend. Un delai depasse n'est pas un refus : la salle propose « Reessayer »
+/// ([EchecSalle.delaiDepasse]).
 const Duration delaiJetonSalle = Duration(seconds: 15);
 
 /// Pourquoi une salle refuse d'ouvrir.
 ///
-/// Le backend ne distingue pas pour qui n'a pas droit a la salle : il repond
-/// « acces a la salle refuse » sans dire si la seance existe, si elle a
-/// commence, ou si l'appelant est simplement en avance -- un appelant qui
-/// tente une salle qui n'est pas la sienne n'a pas a l'apprendre. A qui y a
-/// droit, il ajoute un motif (FN-025, [DetailRefusSalle]). Cette enumeration ne sert donc qu'a separer ce
-/// que le client PEUT distinguer sans rien reveler : un refus, une panne de
-/// configuration, et une coupure reseau.
+/// Le backend ne distingue pas pour qui n'a pas droit a la salle : il repond «
+/// acces a la salle refuse » sans dire si la seance existe, si elle a commence,
+/// ou si l'appelant est simplement en avance -- un appelant qui tente une salle
+/// qui n'est pas la sienne n'a pas a l'apprendre. A qui y a droit, il ajoute un
+/// motif. Cette enumeration ne sert donc qu'a separer ce que le client PEUT
+/// distinguer sans rien reveler : un refus, une panne de configuration, et une
+/// coupure reseau.
 enum MotifRefusSalle {
   /// La video n'est pas encore branchee sur ce deploiement.
   videoNonConfiguree,
@@ -43,20 +42,18 @@ enum MotifRefusSalle {
   /// Le reseau ou le backend n'a pas repondu.
   reseau,
 
-  /// SALLE-SECOND-APPAREIL (23/11/2026) : le meme compte est deja dans la
-  /// classe sur un autre appareil, et celui-ci a refuse l'entree.
+  /// Le meme compte est deja dans la classe sur un autre appareil, et celui-ci
+  /// a refuse l'entree.
   passageRefuse,
 
-  /// SALLE-SECOND-APPAREIL : l'autre appareil, vivant, n'a pas repondu a
-  /// temps. Se reessaye.
+  /// L'autre appareil, vivant, n'a pas repondu a temps. Se reessaye.
   passageSansReponse,
 
-  /// SALLE-SECOND-APPAREIL : la personne a renonce a entrer depuis cet
-  /// appareil.
+  /// La personne a renonce a entrer depuis cet appareil.
   passageAnnule,
 }
 
-/// FN-025 : pourquoi la salle est fermee, quand le serveur le dit.
+/// Pourquoi la salle est fermee, quand le serveur le dit.
 ///
 /// Le serveur ne le dit qu'a qui pouvait entrer (participant, enseignant
 /// effectif, tuteur d'un eleve inscrit : `motif_refus_salle`) ; a tout autre
@@ -75,42 +72,42 @@ enum MotifServeurSalle {
   /// retiree (absence automatique, A3). Il reste l'enseignant de la classe.
   accesPerdu,
 
-  /// A3-bis (03/11/2026) : apres une prise de remplacement, l'enseignant de
-  /// la classe est entre le premier ; le remplacant ne peut plus entrer.
+  /// Apres une prise de remplacement, l'enseignant de la classe est entre le
+  /// premier ; le remplacant ne peut plus entrer.
   titulaireEntre,
 
-  /// A3-bis (03/11/2026) : le remplacant qui a pris la classe est entre le
-  /// premier ; le titulaire ne peut plus entrer.
+  /// Le remplacant qui a pris la classe est entre le premier ; le titulaire ne
+  /// peut plus entrer.
   remplacantEntre,
 
-  /// SNT (03/11/2026) : aucun enseignant n'a rejoint la salle a temps, la
-  /// seance est reportee ; la salle ne s'ouvre plus pour personne.
+  /// SNT : aucun enseignant n'a rejoint la salle a temps, la seance est
+  /// reportee ; la salle ne s'ouvre plus pour personne.
   seanceReportee,
 
-  /// SITUATIONS-GRAVES (11/11/2026) : cette seance n'est pas celle de
-  /// l'appelant (la meme reponse qu'elle existe ou non).
+  /// Cette seance n'est pas celle de l'appelant (la meme reponse qu'elle existe
+  /// ou non).
   nonInscrit,
 
-  /// SITUATIONS-GRAVES : l'acces de l'eleve a cette classe est suspendu.
-  /// Aucun detail d'argent n'arrive ici.
+  /// L'acces de l'eleve a cette classe est suspendu. Aucun detail d'argent
+  /// n'arrive ici.
   accesSuspendu,
 
-  /// SITUATIONS-GRAVES : l'enseignant a fait sortir cet eleve de la seance.
+  /// L'enseignant a fait sortir cet eleve de la seance.
   sorti,
 
-  /// SITUATIONS-GRAVES : le temps d'observation du tuteur est epuise.
+  /// Le temps d'observation du tuteur est epuise.
   observationTerminee,
 
-  /// SITUATIONS-GRAVES : le compte n'est plus valide.
+  /// Le compte n'est plus valide.
   compteInvalide,
 
-  /// H28 (19/12/2026) : un remplacant retenu pour cette seance l'a laissee,
-  /// et elle a ete confiee a un autre enseignant (prise d'un collegue ou
-  /// designation de la direction) pendant son absence.
+  /// Un remplacant retenu pour cette seance l'a laissee, et elle a ete confiee
+  /// a un autre enseignant (prise d'un collegue ou designation de la direction)
+  /// pendant son absence.
   confieeAutre,
 }
 
-/// FN-025 : le motif d'un refus et les heures du serveur qui l'accompagnent.
+/// Le motif d'un refus et les heures du serveur qui l'accompagnent.
 @immutable
 class DetailRefusSalle {
   /// Cree le detail.
@@ -185,12 +182,12 @@ class EchecSalle implements Exception {
   /// Ce qui a empeche l'entree.
   final MotifRefusSalle motif;
 
-  /// FN-025 : le motif du serveur, seulement s'il l'a donne.
+  /// Le motif du serveur, seulement s'il l'a donne.
   final DetailRefusSalle? detail;
 
-  /// ENTREE-ROBUSTE : vrai quand le serveur n'a pas repondu dans
-  /// [delaiJetonSalle] (motif `reseau`). Distingue, pour la supervision, un
-  /// delai depasse d'une panne qui repond et d'un refus.
+  /// Vrai quand le serveur n'a pas repondu dans [delaiJetonSalle] (motif
+  /// `reseau`). Distingue, pour la supervision, un delai depasse d'une panne
+  /// qui repond et d'un refus.
   final bool delaiDepasse;
 
   @override
@@ -222,13 +219,12 @@ abstract interface class ServiceVideo {
   Future<void> annoncerSortie(String seanceId);
 }
 
-/// MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026) : le filet. Un eleve dont
-/// le droit de publier attend l'enseignant, et qui voit son enseignant dans
-/// la salle, demande au serveur de lui rendre ce droit.
+/// Un eleve dont le droit de publier attend l'enseignant, et qui voit son
+/// enseignant dans la salle, demande au serveur de lui rendre ce droit.
 ///
-/// **Le client ne decide rien** : le serveur reverifie que l'appelant a droit
-/// a cette seance et que l'enseignant est bien dans la salle LiveKit, puis
-/// change lui-meme les droits du participant. Le resultat arrive par LiveKit
+/// **Le client ne decide rien** : le serveur reverifie que l'appelant a droit a
+/// cette seance et que l'enseignant est bien dans la salle LiveKit, puis change
+/// lui-meme les droits du participant. Le resultat arrive par LiveKit
 /// (changement de permissions), pas par la reponse de cet appel.
 ///
 /// Interface a part, comme `MotifEchecSalle` : seul le service qui parle au
@@ -239,13 +235,12 @@ abstract interface class RetablissementPublication {
   Future<void> retablirPublication(AccesSalle acces);
 }
 
-/// FERMETURE-SALLE (directeur, 11/11/2026, journal D-018) : un participant
-/// demande au serveur de relire la regle dans sa salle (enseignant parti
-/// depuis le delai de grace, seance finie).
+/// Un participant demande au serveur de relire la regle dans sa salle
+/// (enseignant parti depuis le delai de grace, seance finie).
 ///
 /// **Le client ne decide rien** : le serveur relit lui-meme qui est dans la
-/// salle chez LiveKit et la seance en base, puis ferme les micros des eleves
-/// ou la salle. Le resultat arrive par LiveKit (changement de permissions,
+/// salle chez LiveKit et la seance en base, puis ferme les micros des eleves ou
+/// la salle. Le resultat arrive par LiveKit (changement de permissions,
 /// deconnexion), pas par la reponse de cet appel.
 ///
 /// Interface a part, comme [RetablissementPublication].
@@ -261,16 +256,16 @@ typedef AppelJeton = Future<FunctionResponse> Function(
   Map<String, dynamic> corps,
 );
 
-/// SALLE-SECOND-APPAREIL : combien de temps le second appareil attend avant de
-/// relire l'etat de sa demande.
+/// Combien de temps le second appareil attend avant de relire l'etat de sa
+/// demande.
 const Duration pasAttentePassage = Duration(seconds: 2);
 
-/// SALLE-SECOND-APPAREIL : au bout de ce temps sans lecture possible, la
-/// connexion est tenue pour perdue (la demande reste posee cote serveur).
+/// Au bout de ce temps sans lecture possible, la connexion est tenue pour
+/// perdue (la demande reste posee cote serveur).
 const Duration patienceHorsLignePassage = Duration(seconds: 20);
 
-/// SALLE-SECOND-APPAREIL : garde-fou du client. Le serveur tranche a 45 s ;
-/// au-dela, une attente qui ne finit pas est dite « sans reponse ».
+/// Le serveur tranche a 45 s ; au-dela, une attente qui ne finit pas est dite «
+/// sans reponse ».
 const Duration attenteMaxPassage = Duration(seconds: 60);
 
 /// L'implementation reelle.
@@ -362,7 +357,7 @@ class ServiceVideoSupabase
         'demande_id': ?demandeId,
       }).timeout(delaiJetonSalle);
     } on FunctionException catch (e) {
-      // SALLE-SECOND-APPAREIL : 409, un autre appareil tient la place.
+      // 409, un autre appareil tient la place.
       final Object? details = e.details;
       if (e.status == 409 && details is Map && details['passage'] is String) {
         return _PassageDemande(
@@ -376,8 +371,8 @@ class ServiceVideoSupabase
         );
       }
       final MotifRefusSalle motif = _motifDe(e.status, e.details);
-      // ENTREE-ROBUSTE : un refus est une reponse normale du serveur, rien a
-      // superviser ; une panne qui repond (5xx), si.
+      // Un refus est une reponse normale du serveur, rien a superviser ; une
+      // panne qui repond (5xx), si.
       if (motif != MotifRefusSalle.acces) {
         signalerJetonImpossible(nature: 'statut', statut: e.status);
       }
@@ -494,11 +489,10 @@ class ServiceVideoSupabase
       );
       return resteAvantEcheance(reponse.data);
     } on FunctionException catch (e) {
-      // FERMETURE-15 (revue du pilote du 04/12/2026, point 10) : un 403 dit
-      // que la porte de la seance est fermee pour de bon (« seance close »,
-      // « salle fermee »). Rendre `null` faisait redemander chaque minute,
-      // sans fin (seance 05deefe6 : 182 refus en trois heures et demie). La
-      // veille s'arrete pour de bon et le moteur quitte la salle.
+      // Un 403 dit que la porte de la seance est fermee pour de bon (« seance
+      // close », « salle fermee »). Rendre `null` faisait redemander chaque
+      // minute, sans fin (seance 05deefe6 : 182 refus en trois heures et
+      // demie). La veille s'arrete pour de bon et le moteur quitte la salle.
       if (refusDefinitifDeVerification(e.status, e.details)) {
         final Object? details = e.details;
         throw FinDefinitiveSalle(
@@ -551,8 +545,8 @@ class ServiceVideoSupabase
   }
 }
 
-/// FERMETURE-SALLE : lit `reste_s` dans la reponse de `verifier_salle`, ou
-/// `null` (absent, forme inattendue, valeur negative) : rien n'est invente.
+/// Lit `reste_s` dans la reponse de `verifier_salle`, ou `null` (absent, forme
+/// inattendue, valeur negative) : rien n'est invente.
 int? resteAvantEcheance(Object? corps) {
   if (corps is! Map) return null;
   final Object? reste = corps['reste_s'];

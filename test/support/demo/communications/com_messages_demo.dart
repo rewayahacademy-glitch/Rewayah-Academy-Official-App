@@ -1,15 +1,12 @@
-// La demonstration de la voie COM-MSG (Messages metier) :
-// `/demo/communications?voie=messages&role=...&situation=...`.
-//
 // Hors production : la route n'existe que si `environnementAutoriseDemo`
-// l'autorise (DEMO-ENV-1), et rien ici n'est un port reel (K-28). Les
-// fixtures (spec section 26) : fils parent/enseignant, administration/
-// famille, controleur/administration, un vocal, une piece jointe, un objet
-// lie devenu inaccessible, un fil d'une autre famille refuse (R-COM-02), un
-// echec d'envoi (R-COM-13) et un etat hors ligne.
+// l'autorise, et rien ici n'est un port reel (K-28). Les fixtures (spec section
+// 26) : fils parent/enseignant, administration/ famille,
+// controleur/administration, un vocal, une piece jointe, un objet lie devenu
+// inaccessible, un fil d'une autre famille refuse, un echec d'envoi et un etat
+// hors ligne.
 //
-// Le role mis en scene est un choix d'affichage de la demonstration, jamais
-// un role de session : il ne sert qu'a choisir les fixtures.
+// Le role mis en scene est un choix d'affichage de la demonstration, jamais un
+// role de session : il ne sert qu'a choisir les fixtures.
 
 import 'dart:typed_data';
 
@@ -44,15 +41,14 @@ enum SituationDemoMessages {
   normale,
 
   /// Le premier envoi de chaque message n'est pas confirme ; « Reessayer »
-  /// rejoue la meme cle et aboutit (R-COM-13).
+  /// rejoue la meme cle et aboutit.
   echecEnvoi,
 
   /// L'appareil est hors ligne : le contenu deja lu reste, aucun envoi
   /// n'aboutit.
   horsLigne,
 
-  /// L'adresse demande le fil d'une autre famille : il n'est pas rendu
-  /// (R-COM-02).
+  /// L'adresse demande le fil d'une autre famille : il n'est pas rendu.
   filRefuse,
 }
 
@@ -233,15 +229,14 @@ class _DemoMessagesState extends State<_DemoMessages> {
     return ProviderScope(
       overrides: <Override>[
         portMessagesMetierProvider.overrideWithValue(_port),
-        // Hors production seulement : la demonstration ouvre l'ecriture
-        // (COM-BR-16) ; le fil decide encore par sa propre capacite. Le
-        // provider lu par la page est surcharge lui-meme : sans
-        // `dependencies`, il se resoudrait dans la portee racine, sur le
-        // port neutre.
+        // Hors production seulement : la demonstration ouvre l'ecriture ; le
+        // fil decide encore par sa propre capacite. Le provider lu par la page
+        // est surcharge lui-meme : sans `dependencies`, il se resoudrait dans
+        // la portee racine, sur le port neutre.
         capacitesCommunicationProvider.overrideWith(
           (Ref _) => const CapacitesCommunicationsFixes(<CapaciteCommunication>{
             CapaciteCommunication.ecrireDansFil,
-            // COM-FUS : le composer vocal (faux micro, envoi accuse).
+            // Le composer vocal (faux micro, envoi accuse).
             CapaciteCommunication.envoyerVocal,
           }).capacites(),
         ),
@@ -250,7 +245,6 @@ class _DemoMessagesState extends State<_DemoMessages> {
           horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(true)),
       ],
       child: PageShell(
-        // D-FUS-3 : le corps pose le bandeau des Communications.
         bandeauHorsLigne: const SizedBox.shrink(),
         titre: t.com.messages.titre,
         sousTitre: t.com.messages.demo.vue(
@@ -287,11 +281,10 @@ class MessagesMetierDemo implements PortMessagesMetier {
        },
        _aOuvrir = conversationsAOuvrirDemo(role);
 
-  /// Cree le port sans fil existant, avec seulement les conversations
-  /// [aOuvrir] : le serveur de demonstration en cree le fil a la demande
-  /// (`filPourObjet`, `ouvrirConversation`). Sert aux voies qui ouvrent un
-  /// fil metier depuis leur objet sans porter de Messages a elles (le fil
-  /// « Profil de paiement » du Comptable, CPT-COM).
+  /// Cree le port sans fil existant, avec seulement les conversations [aOuvrir]
+  /// : le serveur de demonstration en cree le fil a la demande (`filPourObjet`,
+  /// `ouvrirConversation`). Sert aux voies qui ouvrent un fil metier depuis
+  /// leur objet sans porter de Messages a elles.
   MessagesMetierDemo.surObjets({
     required List<ConversationPossible> aOuvrir,
     this.situation = SituationDemoMessages.normale,
@@ -329,9 +322,9 @@ class MessagesMetierDemo implements PortMessagesMetier {
 
   @override
   Future<FilMetier?> filPourObjet(TypeObjetLie type, String objetId) async {
-    // Le fil canonique de l'objet (COM-MSG-1) : la premiere conversation
-    // possible sur cet objet. L'entree d'une page passe par
-    // `ouvrirConversation`, qui tient compte de l'interlocuteur.
+    // Le fil canonique de l'objet : la premiere conversation possible sur cet
+    // objet. L'entree d'une page passe par `ouvrirConversation`, qui tient
+    // compte de l'interlocuteur.
     for (final FilMetier f in _fils.values) {
       if (f.contexte.last.objet.type == type &&
           f.contexte.last.objet.id == objetId) {
@@ -429,8 +422,8 @@ class MessagesMetierDemo implements PortMessagesMetier {
     _fils[filId] = _copie(f, attention: IndicateurAttention.aucun);
   }
 
-  /// IMAGES-MESSAGERIE : les octets des images de la demonstration, par
-  /// identifiant d'image (les captures et les tests y posent les leurs).
+  /// Les octets des images de la demonstration, par identifiant d'image (les
+  /// captures et les tests y posent les leurs).
   final Map<String, Uint8List> imagesEnMemoire = <String, Uint8List>{};
 
   /// L'image rendue par l'envoi, par identifiant de message, pour les tests.
@@ -694,9 +687,9 @@ List<FilMetier> fixturesMessagesDemo(
 }) {
   final DateTime ici = maintenant.toUtc();
   DateTime il(Duration d) => ici.subtract(d);
-  // Les noms, fonctions, objets et textes suivent la langue de l'interface
-  // (COM-RC tour 7) : en arabe, aucun texte francais ni ponctuation
-  // retournee (« .semaine prochaine »).
+  // Les noms, fonctions, objets et textes suivent la langue de l'interface : en
+  // arabe, aucun texte francais ni ponctuation retournee (« .semaine prochaine
+  // »).
   final f = t.com.messages.demo.f;
 
   Participant ahmed({bool soi = false}) => Participant(
@@ -804,7 +797,7 @@ List<FilMetier> fixturesMessagesDemo(
     etat: EtatPieceJointe.indisponible,
   );
 
-  // Parent / enseignant, contexte Classe et eleve (R-COM-01).
+  // Parent / enseignant, contexte Classe et eleve.
   FilMetier filAdam({required bool vuParEnseignant}) {
     final Participant parent = ahmed(soi: !vuParEnseignant);
     final Participant enseignante = mariam(soi: vuParEnseignant);
@@ -910,10 +903,9 @@ List<FilMetier> fixturesMessagesDemo(
     ],
     RoleDemoCommunications.enseignant => <FilMetier>[
       filAdam(vuParEnseignant: true),
-      // BULLES-MESSAGERIE (16/11/2026) : messages courts et longs, un message
-      // arabe dans l'interface francaise, deux jours, un groupe de messages
-      // rapproches. Opt-in (`avecBulles`) : les autres tests gardent leur
-      // liste.
+      // Messages courts et longs, un message arabe dans l'interface francaise,
+      // deux jours, un groupe de messages rapproches. Opt-in (`avecBulles`) :
+      // les autres tests gardent leur liste.
       if (avecBulles)
         FilMetier(
           id: 'fil-bulles',

@@ -119,8 +119,8 @@ Future<void> _monter(
   PortRevueDossiers? port,
 }) async {
   final List<Override> demo = surchargesDemoAdmin(environnement: 'staging');
-  // surchargesDemoAdmin pose portRevueDossiersProvider en deuxieme : un port
-  // de capture le remplace (une surcharge par fournisseur, HL-A-3).
+  // surchargesDemoAdmin pose portRevueDossiersProvider en deuxieme : un port de
+  // capture le remplace.
   if (port != null) {
     demo[1] = portRevueDossiersProvider.overrideWithValue(port);
   }
@@ -211,9 +211,8 @@ Finder get _champMotif => find
     )
     .first;
 
-/// FORM-L1 : le motif libre s'ecrit apres « Autre », derniere puce ; le
-/// champ doit alors exister et recevoir le texte (jamais un `enterText` dans
-/// le vide).
+/// Le motif libre s'ecrit apres « Autre », derniere puce ; le champ doit alors
+/// exister et recevoir le texte (jamais un `enterText` dans le vide).
 Future<void> _saisirMotif(WidgetTester tester, String texte) async {
   await tester.ensureVisible(find.byKey(SelecteurMotif.cleAutre));
   await _stabiliser(tester);
@@ -264,9 +263,9 @@ void main() {
           await _versLabel(tester, find.text(t.dossiers.refuser).first);
           await tester.tap(find.text(t.dossiers.refuser).first);
           await _stabiliser(tester);
-          // FORM-L1 : 02D s'ouvre sur les motifs proposes, « Autre » en
-          // dernier ; le champ libre n'existe qu'apres « Autre ». Le focus est
-          // dans la zone du motif (premiere puce).
+          // 02D s'ouvre sur les motifs proposes, « Autre » en dernier ; le
+          // champ libre n'existe qu'apres « Autre ». Le focus est dans la zone
+          // du motif (premiere puce).
           expect(find.byKey(SelecteurMotif.clePuce(0)), findsOneWidget);
           expect(find.byKey(SelecteurMotif.cleAutre), findsOneWidget);
           expect(find.text(t.dossiers.refus.champ), findsNothing);
@@ -520,7 +519,7 @@ void main() {
           );
         });
 
-        // HL-A-4. Validation (02E) en resultat inconnu et « plus prete ».
+        // Validation (02E) en resultat inconnu et « plus prete ».
         for (final (String cas, CodeErreurRevue code, String texte)
             in <(String, CodeErreurRevue, String)>[
               (
@@ -560,7 +559,7 @@ void main() {
         }
       }
 
-      // HL-A-4. Refus (motif saisi) et validation a 200 %, 390 et 1440.
+      // Refus (motif saisi) et validation a 200 %, 390 et 1440.
       for (final (Size taille, String nom) in <(Size, String)>[
         _tailles.first,
         _tailles.last,

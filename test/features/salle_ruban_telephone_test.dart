@@ -268,7 +268,7 @@ Future<void> _parole(
 
 /// Un toucher de l'ecran : les commandes reviennent.
 Future<void> _toucher(WidgetTester tester) async {
-  // SALLE-1B : un toucher efface des commandes visibles.
+  // Un toucher efface des commandes visibles.
   if (commandesVisibles(tester)) return;
   await tester.tapAt(const Offset(4, 4));
   await tester.pumpAndSettle();
@@ -561,10 +561,9 @@ void main() {
       );
     });
 
-    // Directeur, 11/11 (soir) : rien ne flotte, rien n'est coupe. A toute
-    // taille d'ecran le cadre de soi tient en entier dans le bloc d'attente,
-    // centre sur son axe, en 4:3 ; il touche les marges de cote (ecran
-    // etroit) ou s'arrete a la marge du bas (ecran large et bas).
+    // A toute taille d'ecran le cadre de soi tient en entier dans le bloc
+    // d'attente, centre sur son axe, en 4:3 ; il touche les marges de cote
+    // (ecran etroit) ou s'arrete a la marge du bas (ecran large et bas).
     for (final Size taille in const <Size>[
       Size(320, 568),
       Size(390, 844),
@@ -790,9 +789,8 @@ void main() {
           );
           expect(tester.getRect(statut).top, lessThan(taille.height / 4));
         } else {
-          // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : en portrait, la
-          // phrase flotte avec les commandes, juste au-dessus de la pilule,
-          // et s'efface avec elles ; jamais sur la pilule.
+          // En portrait, la phrase flotte avec les commandes, juste au-dessus
+          // de la pilule, et s'efface avec elles ; jamais sur la pilule.
           final Finder pilule = find.byKey(
             const ValueKey<String>('dock-seance'),
           );

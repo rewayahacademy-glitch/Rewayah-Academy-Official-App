@@ -1,13 +1,12 @@
-// Le corps d'une question du parcours (CAND-01) : tout se choisit en touchant
-// des cartes. Chaque choix est decrit pour des personnes peu a l'aise avec la
-// technologie : ce que c'est (description), ce que le choix entraine
-// (explication), un cas concret (exemple). Les textes viennent de
-// `assets/i18n`, par le code que le serveur rend ; un code sans texte ne
-// s'affiche pas.
+// Le corps d'une question du parcours : tout se choisit en touchant des cartes.
+// Chaque choix est decrit pour des personnes peu a l'aise avec la technologie :
+// ce que c'est (description), ce que le choix entraine (explication), un cas
+// concret (exemple). Les textes viennent de `assets/i18n`, par le code que le
+// serveur rend ; un code sans texte ne s'affiche pas.
 //
 // Les listes longues (langues, pays, riwayat) ont la recherche en tete, puis
-// leurs choix courants en lignes compactes (`ChoixAvecRecherche`). Les disponibilites ont leurs propres
-// ecrans (`disponibilites_etape.dart`).
+// leurs choix courants en lignes compactes (`ChoixAvecRecherche`). Les
+// disponibilites ont leurs propres ecrans (`disponibilites_etape.dart`).
 library;
 
 import 'package:flutter/material.dart';
@@ -38,10 +37,8 @@ import 'modele_questions.dart';
 import 'ville_etape.dart';
 
 /// Les pays proposes d'emblee : ceux des vraies candidatures, dans l'ordre de
-/// leur nombre (relevé du 16/11/2026 : Arabie saoudite, Nigeria, Yémen, Égypte,
-/// Algérie, Bénin, Ghana, Tchad), puis les pays que les enseignants de
-/// l'academie habitent deja (FORM-L8) en Afrique de l'Ouest, au Maroc et en
-/// Europe.
+/// leur nombre, puis les pays que les enseignants de l'academie habitent deja
+/// en Afrique de l'Ouest, au Maroc et en Europe.
 const List<String> paysCourants = <String>[
   'SA',
   'NG',
@@ -70,9 +67,8 @@ String motsClesDuPays(PaysIso p) =>
     // recherche de l'indicatif.
     '${motsAlternatifsDuPays(p.code).join(' ')}';
 
-/// Les riwayat proposees d'emblee, les plus connues d'abord (CANDIDATURE-UX,
-/// directeur, 14/11/2026 : Hafs, Warsh, Qaloun, Shu'ba, Duri, Susi) ; les
-/// autres se trouvent par « Une autre riwaya ».
+/// Les riwayat proposees d'emblee, les plus connues d'abord ; les autres se
+/// trouvent par « Une autre riwaya ».
 const List<String> riwayatCourantes = <String>[
   'hafs',
   'warsh',
@@ -310,9 +306,8 @@ class _Langues extends StatelessWidget {
     final Map<String, ElementChoix> parCode = <String, ElementChoix>{
       for (final ElementChoix e in tous) e.code: e,
     };
-    // Les langues du public de l'academie, en cartes, pour les deux
-    // questions (l'arabe est une langue de cours depuis le 06/11/2026). Les
-    // autres se trouvent par la recherche.
+    // Les langues du public de l'academie, en cartes, pour les deux questions.
+    // Les autres se trouvent par la recherche.
     const List<String> courants = languesDuPublic;
     return ChoixAvecRecherche(
       cle: 'langues-${champ.code}',
@@ -789,14 +784,14 @@ String _trancheCourte(String code) {
   return code == 'de_10_a_29_juz' ? v.de_10_a_29_juz : v.moins_10_juz;
 }
 
-/// PE-B1 (directeur, 19/11/2026, Q3) : les riwayat. Quatre reponses : les dix
-/// qiraat (les vingt riwayat), les sept (les quatorze riwayat des sept
-/// lecteurs), une seule riwaya (choisie dans la liste), ou quelques-unes
-/// (choisies lecteur par lecteur, avec une recherche). Le serveur recoit
-/// toujours la liste des codes, comme avant. Une reponse deja enregistree se
-/// relit telle que la personne l'a donnee ([modeDesRiwayat]) : la liste exacte
-/// des dix ou des sept, sa carte ; un code, « une seule » ; toute autre liste,
-/// la grille avec exactement ces codes coches.
+/// PE-B1 : les riwayat. Quatre reponses : les dix qiraat (les vingt riwayat),
+/// les sept (les quatorze riwayat des sept lecteurs), une seule riwaya (choisie
+/// dans la liste), ou quelques-unes (choisies lecteur par lecteur, avec une
+/// recherche). Le serveur recoit toujours la liste des codes, comme avant. Une
+/// reponse deja enregistree se relit telle que la personne l'a donnee
+/// ([modeDesRiwayat]) : la liste exacte des dix ou des sept, sa carte ; un
+/// code, « une seule » ; toute autre liste, la grille avec exactement ces codes
+/// coches.
 class _Riwayat extends StatefulWidget {
   const _Riwayat({required this.champ, required this.controleur});
 
@@ -1083,9 +1078,9 @@ class _Operateurs extends ConsumerWidget {
           if (moyens.virementBancaire) {
             return _Info(texte: r.virementSeul);
           }
-          // PAYS-VERSEMENT : pays pas encore pris en charge. La phrase dit
-          // quoi faire (le pays d'un proche) et le lien ramene au choix ; la
-          // candidature n'est jamais refusee pour ce seul motif.
+          // Pays pas encore pris en charge. La phrase dit quoi faire (le pays
+          // d'un proche) et le lien ramene au choix ; la candidature n'est
+          // jamais refusee pour ce seul motif.
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[

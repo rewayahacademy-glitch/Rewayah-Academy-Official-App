@@ -1,5 +1,4 @@
-// CONVERSATIONS-PARTOUT (directeur, 16/11/2026, « supprime le rectangle ») :
-// le champ de saisie et le bouton image flottent directement sur le fond de la
+// Le champ de saisie et le bouton image flottent directement sur le fond de la
 // conversation : ni boite, ni bande, ni filet, ni ombre derriere eux.
 //
 // Garde de rendu : on remonte de la zone de saisie et du bouton image jusqu'au

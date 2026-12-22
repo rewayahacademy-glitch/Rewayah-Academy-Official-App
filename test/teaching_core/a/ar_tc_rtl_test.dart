@@ -105,10 +105,10 @@ void main() {
     expect(find.text(titreFr), findsNothing);
   });
 
-  // Verification TB (10/10, AR-TC-1) : a 320 px texte x2, « 4 من 5 » est
-  // plus large que « 4 / 5 » ; la capacite passe sous le nom plutot que de
-  // couper « Groupe » au milieu. Au bureau et au telephone en texte x1,
-  // elle reste a cote du nom, sur la meme ligne.
+  // Verification TB : a 320 px texte x2, « 4 من 5 » est plus large que « 4 / 5
+  // » ; la capacite passe sous le nom plutot que de couper « Groupe » au
+  // milieu. Au bureau et au telephone en texte x1, elle reste a cote du nom,
+  // sur la meme ligne.
   for (final AppLocale langue in <AppLocale>[AppLocale.ar, AppLocale.fr]) {
     group(langue.name, () {
       setUp(() => LocaleSettings.setLocale(langue));

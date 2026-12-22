@@ -1,13 +1,12 @@
-// CAND-01 : l'adaptateur Supabase du candidat sur les RPC de CAND-L2A1 et de
-// L6. Ce que le test prouve :
+// Ce que le test prouve :
 // - les refus metier arrivent DANS la reponse (`{"erreur": ...}`) et deviennent
-//   une exception typee, un par code, sans jamais afficher le code ;
+// une exception typee, un par code, sans jamais afficher le code ;
 // - 42501 devient `PermissionInsuffisante`, une fonction absente du serveur
-//   (lot non verse) devient `CapaciteIndisponible`, une panne reseau devient
-//   `HorsLigneCandidature` (issue non confirmee) ;
+// (lot non verse) devient `CapaciteIndisponible`, une panne reseau devient
+// `HorsLigneCandidature` (issue non confirmee) ;
 // - aucun montant n'est lu : ni `parElevePresentEtParHeure` ni `devise` ;
 // - le virement bancaire et les operateurs mobiles se lisent a part, les lignes
-//   hors monnaie mobile ne deviennent jamais un operateur.
+// hors monnaie mobile ne deviennent jamais un operateur.
 
 import 'dart:convert';
 

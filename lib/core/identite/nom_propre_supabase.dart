@@ -3,8 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_delais.dart';
 import 'nom_propre.dart';
 
-/// NOM-PROPRE : `mon_nom_a_corriger()` et `corriger_mon_nom()` (migration
-/// 20261125950000).
+/// `mon_nom_a_corriger()` et `corriger_mon_nom()` (migration 20261125950000).
 class NomPropreSupabase implements PortNomPropre {
   /// Cree l'adaptateur.
   const NomPropreSupabase(this._client);

@@ -1,10 +1,8 @@
-// Lot TELEPHONE-REDUIT (directeur, 10-11/11/2026 ; cahier de la salle §9,
-// docs/current/UX_REVIEW_TELEPHONE-REDUIT.md) : le telephone de l'enseignant
-// garde a un geste ce qui sert a chaque cours ; « Reduire la salle » y est
-// visible ; le chrono se lit au repos.
+// Le telephone de l'enseignant garde a un geste ce qui sert a chaque cours ; «
+// Reduire la salle » y est visible ; le chrono se lit au repos.
 //
-// Captures (avant / apres) seulement avec CAPTURE_DIR ; PHASE=avant pour
-// l'etat d'avant le lot.
+// Captures (avant / apres) seulement avec CAPTURE_DIR ; PHASE=avant pour l'etat
+// d'avant le lot.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -133,7 +131,6 @@ List<Override> _surcharges(
     FauxAnnonceObservation(lignes: const <AnnonceObservation>[]),
   ),
   ...surchargesMadina15(page: 42),
-  // Pilote C4 : Amina, enseignante, porte le titre feminin.
   profilEnseignantParIdProvider.overrideWith(
     (Ref _, String id) async => id == 't1'
         ? const ProfilEnseignant(
@@ -189,8 +186,8 @@ Future<FauxMoteurSalle> _monter(
       _personne('e2', 'student', false),
     ],
   ]);
-  // Defaut R-1 (11/11/2026) : les barres de reseau viennent de la qualite
-  // mesuree ; le faux moteur la publie comme le fait le serveur de visio.
+  // Defaut R-1 : les barres de reseau viennent de la qualite mesuree ; le faux
+  // moteur la publie comme le fait le serveur de visio.
   moteur.publierQualite(QualiteLien.bonne);
   await tester.pumpAndSettle();
   if (!presenter) return moteur;
@@ -215,11 +212,11 @@ Future<void> _attendreLeRepos(WidgetTester tester) async {
 
 /// Les commandes se masquent au delai : un toucher les ramene.
 ///
-/// DYNAMIQUE-CHRONO-1 : le coin de l'ecran est la rangee reservee de la
-/// Dynamique chrono ; le toucher se fait juste dessous, sur la page.
+/// Le coin de l'ecran est la rangee reservee de la Dynamique chrono ; le
+/// toucher se fait juste dessous, sur la page.
 Future<void> _toucher(WidgetTester tester) async {
-  // SALLE-1B : un toucher efface des commandes visibles ; on ne touche que
-  // pour les ramener quand elles sont cachees.
+  // Un toucher efface des commandes visibles ; on ne touche que pour les
+  // ramener quand elles sont cachees.
   if (commandesVisibles(tester)) return;
   final Finder rangee = find.byKey(TelephonePleinEcran.cleRangeeChrono);
   final double haut = rangee.evaluate().isEmpty
@@ -236,7 +233,7 @@ Future<void> _ouvrirTiroir(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Change d'onglet (segments ou menu, ONGLETS-1).
+/// Change d'onglet.
 Future<void> _onglet(WidgetTester tester, String libelle) async {
   final Finder menu = find.byType(MenuFiltre<OngletTiroir>);
   if (menu.evaluate().isNotEmpty) {
@@ -253,22 +250,21 @@ const String _phase = String.fromEnvironment('PHASE', defaultValue: 'apres');
 
 /// L'etat de la salle, en haut chez l'enseignant au telephone.
 ///
-/// DYNAMIQUE-CHRONO-1 : ce harnais ne sert pas de chrono, la Dynamique chrono
-/// n'y a rien a dire ; le mot d'etat de sa zone reservee, lui, est toujours
-/// la (avant ce lot : l'ile, qui portait aussi le mot d'etat).
-// SALLE-1B : plus de mot « En ligne » ; la ligne ne dit que ce qui ne va pas
-// (et la mention de controle).
+/// Ce harnais ne sert pas de chrono, la Dynamique chrono n'y a rien a dire ; le
+/// mot d'etat de sa zone reservee, lui, est toujours la (avant ce lot : l'ile,
+/// qui portait aussi le mot d'etat).
+// Plus de mot « En ligne » ; la ligne ne dit que ce qui ne va pas (et la
+// mention de controle).
 //
-// SALLE-UN-SEUL-CORPS (11/12/2026) : devant une page, l'ile flotte et
-// s'efface avec les commandes ; la ligne de la mention et du mot d'etat
-// garde sa place en haut, toujours visible.
+// Devant une page, l'ile flotte et s'efface avec les commandes ; la ligne de la
+// mention et du mot d'etat garde sa place en haut, toujours visible.
 final Finder _ile = find.byWidgetPredicate(
   (Widget w) =>
       w.key == TelephonePleinEcran.cleRangeeChrono ||
       w.key == cleLigneMentionSalle,
 );
 
-/// GRILLE-COMMANDES : la barre de l'enseignant, la seule.
+/// La barre de l'enseignant, la seule.
 final Finder _dock = find.byKey(BarreCommandesTelephone.cle);
 
 /// La case du Pointeur, dans la barre.
@@ -343,9 +339,9 @@ void main() {
           await _monter(tester, theme: theme);
           await _attendreLeRepos(tester);
           expect(_ile, findsOneWidget);
-          // DYNAMIQUE-CHRONO-1 : au toucher, la capsule se pose sous la
-          // rangee de la barre, qui reste ; le profil deplie ne redit plus la
-          // ligne d'etat (une seule barre a l'ecran).
+          // Au toucher, la capsule se pose sous la rangee de la barre, qui
+          // reste ; le profil deplie ne redit plus la ligne d'etat (une seule
+          // barre a l'ecran).
           await _toucher(tester);
           await tester.tap(find.byKey(CapsuleVideoTelephone.cleDeplier));
           await tester.pumpAndSettle();

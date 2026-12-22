@@ -1,7 +1,6 @@
-// PIECE-DANS-DOSSIER (16/11/2026) : la rubrique « Piece d'identite » d'un
-// candidat de la Salle d'examen, 360, francais et arabe : pastille « a voir »,
-// vignette de la piece deposee, phrase sur la decision. Donnees fictives. Saute
-// sans CAPTURE_DIR.
+// La rubrique « Piece d'identite » d'un candidat de la Salle d'examen, 360,
+// francais et arabe : pastille « a voir », vignette de la piece deposee, phrase
+// sur la decision. Donnees fictives. Saute sans CAPTURE_DIR.
 
 import 'dart:typed_data';
 import 'dart:ui';

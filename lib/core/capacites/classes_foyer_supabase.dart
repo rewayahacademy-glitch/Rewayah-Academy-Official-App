@@ -32,15 +32,15 @@ List<ClasseFoyer> classesDepuisLignes({
 /// Deux lectures sous RLS, aucune ecriture :
 ///
 /// 1. `groupe_membres` : les appartenances **ouvertes** de l'eleve (policy
-///    `groupe_membres_lecture`, `0019`, qui ouvre les lignes des eleves du
-///    foyer). C'est ce qui dit **quel eleve** est dans quelle classe, ce que
-///    la vue seule ne dit pas ;
+/// `groupe_membres_lecture`, `0019`, qui ouvre les lignes des eleves du foyer).
+/// C'est ce qui dit **quel eleve** est dans quelle classe, ce que la vue seule
+/// ne dit pas ;
 /// 2. `mes_groupes_famille_v` : l'identite de ces classes (libelle, cours,
-///    enseignant, effectif), lue par la meme fonction que l'Espace Groupe
-///    (`groupeDepuisLigne`).
+/// enseignant, effectif), lue par la meme fonction que l'Espace Groupe
+/// (`groupeDepuisLigne`).
 ///
-/// Classes courantes seulement : une classe quittee n'a plus de ligne ouverte
-/// (dependance DB-CRS-01 pour l'historique). Chaque `.order` precise son sens.
+/// Classes courantes seulement : une classe quittee n'a plus de ligne ouverte.
+/// Chaque `.order` precise son sens.
 class ClassesFoyerSupabase implements PortClassesFoyer {
   /// Cree l'adaptateur.
   const ClassesFoyerSupabase(this._client);

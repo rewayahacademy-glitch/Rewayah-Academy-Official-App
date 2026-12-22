@@ -85,7 +85,7 @@ class _ChoixConversationsEssaiEtat
       _erreur = false;
     });
     try {
-      // PERF-C (30/11/2026) : toutes les conversations, page apres page.
+      // Toutes les conversations, page apres page.
       final List<ResumeFil> fils = await lireTousLesFils(
         ref.read(portMessagesMetierProvider),
       );

@@ -1,4 +1,4 @@
-// FN-023 : les bornes du chrono de `/salle` viennent des seances servies.
+// Les bornes du chrono de `/salle` viennent des seances servies.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,8 +22,8 @@ void main() {
       groupeId: 'g1',
       lignes: <LigneBornes>[ligne('s0'), ligne('s1')],
     );
-    // CHRONO-ETAT (11/11/2026) : sans horloge du serveur lue, le depassement
-    // est la valeur de repli de core.
+    // Sans horloge du serveur lue, le depassement est la valeur de repli de
+    // core.
     expect(
       b,
       BornesChrono(

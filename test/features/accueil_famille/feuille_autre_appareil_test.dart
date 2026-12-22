@@ -1,5 +1,5 @@
-// AUTRE-PROFIL-ELEVE (12/11/2026) : l'adresse de l'application que la feuille
-// « Utiliser un autre appareil » montre au titulaire.
+// L'adresse de l'application que la feuille « Utiliser un autre appareil »
+// montre au titulaire.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/accueil_famille/feuille_autre_appareil.dart';

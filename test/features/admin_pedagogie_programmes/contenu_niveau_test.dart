@@ -1,5 +1,5 @@
-// CAHIER-C2 (06/11/2026) : le contenu d'une etape du programme (objectifs,
-// livre et pages, duree prevue et date limite par tranche d'age, saisies).
+// Le contenu d'une etape du programme (objectifs, livre et pages, duree prevue
+// et date limite par tranche d'age, saisies).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

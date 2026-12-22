@@ -1,5 +1,5 @@
-// EA-9 : les captures de Paiements du foyer (planche 4.1 et colonne droite
-// de 6), depuis la VRAIE route /demo/adulte (`adresseDemoAdulte`), comme
+// Les captures de Paiements du foyer (planche 4.1 et colonne droite de 6),
+// depuis la VRAIE route /demo/adulte (`adresseDemoAdulte`), comme
 // `captures_ea8_test.dart` : 390x844, 768x1024 et 1440x900, clair et sombre,
 // plus le texte a 200 % en 390.
 //

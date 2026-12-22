@@ -1,6 +1,6 @@
-// Les regles du formulaire d'avis (DECISION-AVIS-2026-10-19, choix 2). Le
-// serveur re-verifie tout ; cette fonction ne sert qu'a dire tout de suite, et
-// au bon endroit, ce qui manque. Pure, testee.
+// Les regles du formulaire d'avis. Le serveur re-verifie tout ; cette fonction
+// ne sert qu'a dire tout de suite, et au bon endroit, ce qui manque. Pure,
+// testee.
 
 import '../../core/capacites/port_avis.dart';
 
@@ -21,8 +21,7 @@ abstract final class BornesAvis {
   /// Avis : 20 a 1500 caracteres.
   static const int texteMax = 1500;
 
-  /// Premiere annee d'arrivee acceptee : l'academie a ouvert en avril 2024
-  /// (AVIS-UI, 24/10/2026).
+  /// Premiere annee d'arrivee acceptee : l'academie a ouvert en avril 2024.
   static const int anneeMin = 2024;
 
   /// Premier mois d'arrivee accepte, la premiere annee.

@@ -1,7 +1,6 @@
-// R3 (30/10/2026) : au telephone, rien ne se rafraichissait. Une page qui
-// defile se tire vers le bas pour relire (`PageShell`, relecture posee par
-// `RelectureGenerale`) ; le retour sur un onglet ou dans l'application relit,
-// au plus toutes les 10 s.
+// Au telephone, rien ne se rafraichissait. Une page qui defile se tire vers le
+// bas pour relire (`PageShell`, relecture posee par `RelectureGenerale`) ; le
+// retour sur un onglet ou dans l'application relit, au plus toutes les 10 s.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

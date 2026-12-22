@@ -1,9 +1,8 @@
-// COM-STU-2 : les brouillons du Studio (`DraftPersistence`, spec section 8.2,
-// section 25 « brouillon restaure ») : le texte d'un canal survit a la
-// navigation locale (memoire de session, `BrouillonsMemoire` du socle), se
-// retrouve dans Aujourd'hui et dans la vue Brouillons, rouvre son canal, et
-// s'efface a l'envoi. Un canal qui n'est plus ouvert n'est pas nomme
-// (R-COM-08).
+// Les brouillons du Studio (`DraftPersistence`, spec section 8.2, section 25 «
+// brouillon restaure ») : le texte d'un canal survit a la navigation locale
+// (memoire de session, `BrouillonsMemoire` du socle), se retrouve dans
+// Aujourd'hui et dans la vue Brouillons, rouvre son canal, et s'efface a
+// l'envoi. Un canal qui n'est plus ouvert n'est pas nomme.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

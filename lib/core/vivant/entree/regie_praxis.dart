@@ -1,9 +1,9 @@
-// ENTREE-PRAXIS : la regie de la scene d'entree. Elle tient l'horloge du
-// theatre de Praxis (`scene_entree.dart`) et decide quand elle tourne :
+// La regie de la scene d'entree. Elle tient l'horloge du theatre de Praxis
+// (`scene_entree.dart`) et decide quand elle tourne :
 //
 // - elle avance du temps reellement ecoule ;
-// - elle se tait quand plus rien ne bouge (Praxis s'endort : plus aucune
-//   image n'est demandee), et se reveille au premier evenement ;
+// - elle se tait quand plus rien ne bouge (Praxis s'endort : plus aucune image
+// n'est demandee), et se reveille au premier evenement ;
 // - elle s'arrete quand l'application n'est plus au premier plan ;
 // - sous « Reduire les effets », aucune horloge ne tourne hors d'une scene.
 import 'dart:async';

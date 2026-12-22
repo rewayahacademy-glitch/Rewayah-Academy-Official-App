@@ -58,19 +58,17 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
   /// La raison de l'arret d'un paquet apres le premier, sous le resultat.
   String? _arret;
 
-  /// LOT 4 quater : les eleves que l'arret a laisses sans envoi (les paquets
-  /// d'apres celui qui s'est arrete). Ils ne sont ni places ni refuses : le
-  /// bilan les compte a part et les nomme, un par ligne.
+  /// Ils ne sont ni places ni refuses : le bilan les compte a part et les
+  /// nomme, un par ligne.
   List<PlacementEleve> _nonEnvoyes = const <PlacementEleve>[];
 
-  /// FINITIONS-MANQUES (14/12/2026) : les eleves du paquet que le serveur a
-  /// refuse en entier. Ils sont partis et ont ete refuses : jamais « Pas
-  /// envoye » (suite de la PR #960), toujours « Refuse avec le paquet ».
+  /// Les eleves du paquet que le serveur a refuse en entier. Ils sont partis et
+  /// ont ete refuses : jamais « Pas envoye », toujours « Refuse avec le paquet
+  /// ».
   List<PlacementEleve> _refusesPaquet = const <PlacementEleve>[];
 
-  /// LOT 4 quater : le paquet en cours quand l'envoi a leve une exception.
-  /// Il a pu etre ecrit avant la coupure : son resultat est inconnu, jamais
-  /// dit « Pas envoye » (CLAUDE.md regle 4).
+  /// Il a pu etre ecrit avant la coupure : son resultat est inconnu, jamais dit
+  /// « Pas envoye ».
   List<PlacementEleve> _inconnus = const <PlacementEleve>[];
   String _cle = const Uuid().v4();
   String _signature = '';
@@ -207,12 +205,10 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
     }
   }
 
-  /// LOT 4 quater (CLAUDE.md regle 4) : la phrase du bilan dit exactement ce
-  /// qui s'est passe. Apres un arret : les places, les refus s'il y en a, les
-  /// eleves refuses avec leur paquet, les eleves au resultat inconnu, puis
-  /// ceux qui ne sont pas partis. Jamais
-  /// « Refuses : 0 » quand des eleves n'ont pas ete traites, jamais « Pas
-  /// envoye » pour un paquet qui a pu etre ecrit.
+  /// Apres un arret : les places, les refus s'il y en a, les eleves refuses
+  /// avec leur paquet, les eleves au resultat inconnu, puis ceux qui ne sont
+  /// pas partis. Jamais « Refuses : 0 » quand des eleves n'ont pas ete traites,
+  /// jamais « Pas envoye » pour un paquet qui a pu etre ecrit.
   String _bilan(ResultatPlacements resultat) {
     if (_arret == null) {
       return phraseCode(resultat.code, <String, Object?>{
@@ -232,9 +228,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
     ].join(' ');
   }
 
-  /// La ligne d'un eleve, « Prenom : resultat », selon la langue
-  /// (FINITIONS-MANQUES : en arabe, ni l'espace insecable ni les deux-points
-  /// a la francaise ; le prenom et le resultat isoles).
+  /// La ligne d'un eleve, « Prenom : resultat », selon la langue.
   String _ligne(String? eleve, String resultat) =>
       t.ge.placement.ligneEleve(prenom: _prenomDe(eleve), resultat: resultat);
 

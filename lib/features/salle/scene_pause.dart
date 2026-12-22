@@ -1,6 +1,6 @@
-// L17 (directeur, PDF du 01/12/2026, p. 2) : la scene de la pause. « Ca previent
-// tous les participants [...] et affiche Praxis avec des gestes de relaxe et des
-// mots droles » ; « lui faire tenir le compte a rebours de la pose ».
+// « Ca previent tous les participants [...] et affiche Praxis avec des gestes
+// de relaxe et des mots droles » ; « lui faire tenir le compte a rebours de la
+// pose ».
 //
 // La salle montre cette scene a la place de la scene de la classe tant que le
 // SERVEUR dit que la pause est en cours (`PauseSeance.statut`, jamais une
@@ -14,9 +14,9 @@
 // suite, une nouvelle toutes les 20 secondes environ. Pause de priere : une
 // seule phrase, paisible, aucune plaisanterie.
 //
-// L17 (11/12/2026) : la salle ferme le micro et la camera de chaque appareil
-// au debut de la pause (`SallePage._suivrePause`) et annonce la fin ; la scene
-// le dit. Le serveur de visio, lui, n'empeche personne de les rouvrir.
+// La salle ferme le micro et la camera de chaque appareil au debut de la pause
+// (`SallePage._suivrePause`) et annonce la fin ; la scene le dit. Le serveur de
+// visio, lui, n'empeche personne de les rouvrir.
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -37,8 +37,7 @@ typedef Replique = ({String phrase, HumeurPraxisCandidat humeur});
 
 /// Les repliques de la pause ordinaire, dans l'ordre ou elles tournent.
 ///
-/// Des propositions : le directeur les valide avant d'entrer dans
-/// `TEXTES-VALIDES/` (spec D3 §5). [tutoie] : l'enfant en Interface guidee.
+/// [tutoie] : l'enfant en Interface guidee.
 List<Replique> repliquesDePause({required bool tutoie}) {
   final Traductions$salle$scenePause$fr p = t.salle.scenePause;
   return tutoie
@@ -101,7 +100,7 @@ class ScenePause extends ConsumerStatefulWidget {
   /// La cle de la replique de Praxis : son panneau (la phrase y est ecrite).
   static const Key cleReplique = PraxisPancarte.clePanneau;
 
-  /// L17 : la phrase « micro et camera fermes pour la pause ».
+  /// La phrase « micro et camera fermes pour la pause ».
   static const Key cleMateriel = ValueKey<String>('scene-pause-materiel');
 
   @override
@@ -184,7 +183,7 @@ class _EtatScenePause extends ConsumerState<ScenePause> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    // SALF-02 : le Praxis unique et sa pancarte, quelle que soit la
+                    // Le Praxis unique et sa pancarte, quelle que soit la
                     // taille de la classe. Son corps est au milieu, la pancarte
                     // deborde d'un cote ; il se reduit pour tenir (comme dans
                     // `scene_classe.dart`).
@@ -259,8 +258,8 @@ class _EtatScenePause extends ConsumerState<ScenePause> {
 }
 
 /// Praxis et sa pancarte dans la pause : son corps au milieu de la scene, la
-/// pancarte d'un cote (a gauche en arabe), assez petit pour tenir dans
-/// [place] ; 240 au plus (SALF-02).
+/// pancarte d'un cote (a gauche en arabe), assez petit pour tenir dans [place]
+/// ; 240 au plus.
 class _PraxisDePause extends StatelessWidget {
   const _PraxisDePause({required this.phrase, required this.place});
 

@@ -1,7 +1,6 @@
-// COMPTE-A-REBOURS-JOURS (12/11/2026) : la PAGE ENTIERE de l'accueil adulte
-// (« Bonjour … », « Prochaine séance », carte de séance), montée dans la
-// vraie coquille adulte, a 110 h 14 du cours : des jours, jamais des heures.
-// Captures R3 si CAPTURE_DIR est donne.
+// La PAGE ENTIERE de l'accueil adulte (« Bonjour … », « Prochaine séance »,
+// carte de séance), montée dans la vraie coquille adulte, a 110 h 14 du cours :
+// des jours, jamais des heures. Captures R3 si CAPTURE_DIR est donne.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

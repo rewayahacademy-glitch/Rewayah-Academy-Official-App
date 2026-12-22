@@ -1,6 +1,6 @@
-// C7-BUGS 1 (reprise du 11/12/2026) : armer la garde pendant une construction
-// (`SallePage.initState`) ne doit pas reconstruire ceux qui l'ecoutent a ce
-// moment-la (« setState() called during build »).
+// C7-BUGS 1 : armer la garde pendant une construction (`SallePage.initState`)
+// ne doit pas reconstruire ceux qui l'ecoutent a ce moment-la (« setState()
+// called during build »).
 
 import 'dart:async';
 

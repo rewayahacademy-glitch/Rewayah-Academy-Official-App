@@ -1,12 +1,6 @@
-// OBS-COUPE-1 : la barre de commandes de la salle d'observation ne coupe
-// aucun mot, de 320 a 390 px, texte a 100 % et a 200 %, de gauche a droite
-// et de droite a gauche (« Q/u/i/t/t/e/r », « Agrand/ir », « Son interr/ompu »
-// relevés sur af20f6c2).
-//
-// OBS-COUPE-1b (revue du 4 octobre 2026) : la matrice couvre les largeurs de
-// telephone courantes (320, 340, 360, 375, 390, 414), le seuil 1,3 et l'etat
-// agrandi (« Reduire ») : « Agrandir » a 340 et 360 px, « Son interrompu »
-// a 375 px et « Reduire » a 320 px etaient encore coupes sur 752ede43.
+// La barre de commandes de la salle d'observation ne coupe aucun mot, de 320 a
+// 390 px, texte a 100 % et a 200 %, de gauche a droite et de droite a gauche («
+// Q/u/i/t/t/e/r », « Agrand/ir », « Son interr/ompu » relevés sur af20f6c2).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

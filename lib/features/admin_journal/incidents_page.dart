@@ -1,5 +1,5 @@
-/// DASH-ADM-INC : les incidents des 24 dernieres heures, ce que compte la
-/// tuile « Incidents (24 h) » du Centre de commande, qui y mene.
+/// Les incidents des 24 dernieres heures, ce que compte la tuile « Incidents
+/// (24 h) » du Centre de commande, qui y mene.
 ///
 /// Le critere est celui du compteur : des SEANCES passees en incident
 /// technique, enseignant absent ou eleve absent depuis 24 heures, pas des
@@ -8,9 +8,7 @@
 ///
 /// Etats : chargement (`Skeleton`), contenu, vide (`EmptyState`), erreur
 /// (`EtatSysteme`, « Reessayer »), hors ligne (bandeau de `PageShell` ;
-/// `EtatSansDonnees` seulement si rien n'a pu etre lu), et port absent
-/// (« disponible au branchement serveur », la lecture serveur viendra au
-/// BR-1).
+/// `EtatSansDonnees` seulement si rien n'a pu etre lu), et port absent.
 library;
 
 import 'package:flutter/material.dart';
@@ -49,8 +47,6 @@ class IncidentsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final l = t.admin.incidents;
     final AsyncValue<List<IncidentSeance>> lecture = ref.watch(

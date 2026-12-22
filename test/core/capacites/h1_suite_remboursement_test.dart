@@ -1,6 +1,6 @@
-// H1-SUITE R2 (18/12/2026) : la famille voit ou en est son remboursement, sur
-// la ligne de son paiement. La cle `remboursement` est optionnelle : une ligne
-// sans elle se decode exactement comme avant (condition du pilote).
+// H1-SUITE R2 : la famille voit ou en est son remboursement, sur la ligne de
+// son paiement. La cle `remboursement` est optionnelle : une ligne sans elle se
+// decode exactement comme avant.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/paiements_foyer_supabase.dart';
@@ -93,7 +93,7 @@ void main() {
       );
       expect(remboursementJson(_remb('echec'))!.etat, EtatRemboursement.echec);
       // « Envoye » sans date d'envoi connue : aucune date, jamais celle de la
-      // demande (correctif de la relecture du 18/12/2026).
+      // demande.
       final RemboursementPaiement sansEnvoi = remboursementJson(
         <String, Object?>{..._remb('envoye'), 'envoyeLe': null},
       )!;
@@ -157,8 +157,8 @@ void main() {
       expect(demande, contains('demandé par la direction'));
       expect(envoye, contains('envoyé à votre banque'));
       expect(envoye, contains('5 à 10 jours ouvrés'));
-      // H1-TER (18/12/2026) : le meme texte quand Stripe refuse avant ou
-      // apres l'envoi ; la famille lit que l'academie s'en occupe.
+      // Le meme texte quand Stripe refuse avant ou apres l'envoi ; la famille
+      // lit que l'academie s'en occupe.
       expect(echec, contains("n'a pas abouti"));
       expect(echec, contains("l'académie s'en occupe"));
       for (final String p in <String>[demande, envoye, echec]) {

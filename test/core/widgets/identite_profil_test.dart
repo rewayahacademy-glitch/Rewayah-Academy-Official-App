@@ -1,6 +1,5 @@
-// FI-2 (decision du directeur du 04/10/2026, K-62) : l'identite d'un profil
-// et son bandeau de couleur choisi par le tuteur, derriere l'avatar
-// (maquette 11 « Foyer »).
+// L'identite d'un profil et son bandeau de couleur choisi par le tuteur,
+// derriere l'avatar (maquette 11 « Foyer »).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

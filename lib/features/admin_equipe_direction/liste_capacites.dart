@@ -1,10 +1,10 @@
-// GESTION-ELEVES, V1-E-EQUIPE : la liste des capacites, classee par rubrique.
-// Le cœur de la page : une carte par rubrique (cartes detachees, 16 entre
-// deux), une ligne par capacite avec son titre, ce qu'elle permet, sa valeur par
-// defaut et qui a decide autrement. Une capacite « bientot » ou reservee au
-// super administrateur n'a pas de case : elle porte une pastille qui le dit
-// (une case qui ne peut pas aboutir n'est pas rendue). Ecran partage par la
-// page d'un collaborateur et par la feuille d'invitation.
+// V1-E-EQUIPE : la liste des capacites, classee par rubrique. Le cœur de la
+// page : une carte par rubrique (cartes detachees, 16 entre deux), une ligne
+// par capacite avec son titre, ce qu'elle permet, sa valeur par defaut et qui a
+// decide autrement. Une capacite « bientot » ou reservee au super
+// administrateur n'a pas de case : elle porte une pastille qui le dit (une case
+// qui ne peut pas aboutir n'est pas rendue). Ecran partage par la page d'un
+// collaborateur et par la feuille d'invitation.
 library;
 
 import 'package:flutter/material.dart';

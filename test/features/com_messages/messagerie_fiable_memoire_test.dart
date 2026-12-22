@@ -1,10 +1,8 @@
-// PE-D1 MESSAGERIE-FIABLE, relecture adverse de la PR 657 (pilote, 20/11) :
 // 1. aucun message deja affiche ne quitte l'ecran quand la relecture ne rend
-//    que les 50 derniers (120 messages, une page remontee, des arrivees) ;
+// que les 50 derniers (120 messages, une page remontee, des arrivees) ;
 // 4. « Fichiers partages » lit les messages charges, dit quand la liste est
-//    partielle et charge la suite ;
-// 5 b. quitter la conversation pendant un reessai : ni erreur, ni brouillon
-//    d'un texte deja parti.
+// partielle et charge la suite ; 5 b. quitter la conversation pendant un
+// reessai : ni erreur, ni brouillon d'un texte deja parti.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

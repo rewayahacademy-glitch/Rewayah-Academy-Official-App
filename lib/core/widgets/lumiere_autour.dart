@@ -1,10 +1,10 @@
-// LUMIERE-ACCUEILS (directeur, 09-10/11/2026) : poser la lumiere du halo
-// autour d'une carte dont la taille n'est connue qu'a la mise en page.
+// Poser la lumiere du halo autour d'une carte dont la taille n'est connue qu'a
+// la mise en page.
 //
 // Aucune copie de la lumiere : c'est `HaloLumiere` (2a-bis de B), en rectangle
-// arrondi, mesuree sur la carte qu'elle entoure. Elle est derriere la carte,
-// ne prend aucune place et ne recoit aucun geste. Sous `ArbitreLumieres` (pose
-// une fois par `NavShell`), une seule lumiere tourne par ecran.
+// arrondi, mesuree sur la carte qu'elle entoure. Elle est derriere la carte, ne
+// prend aucune place et ne recoit aucun geste. Sous `ArbitreLumieres` (pose une
+// fois par `NavShell`), une seule lumiere tourne par ecran.
 library;
 
 import 'package:flutter/widgets.dart';

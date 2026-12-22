@@ -122,7 +122,7 @@ void main() {
         if (role != RoleSeance.enseignant) {
           final List<String> ordre = <String>[
             micro,
-            // SALLE-1B (B05) : l'enfant n'a que le micro et quitter.
+            // L'enfant n'a que le micro et quitter.
             if (role != RoleSeance.guidee) t.salle.cameraAllumee,
             t.salle.quitter,
           ];
@@ -279,10 +279,7 @@ void main() {
     }
   });
 
-  // Revue TB-2 : un bureau ouvert a la SOURIS (Web bureau) est en mode de
-  // focus `traditional` des l'entree ; sans touche pressee, ce n'est pas un
-  // parcours clavier : l'eleve qui regarde sans toucher la souris voit la
-  // barre se masquer (UX-06). La premiere touche la ramene et la garde.
+  // La premiere touche la ramene et la garde.
   group('UX-06 : ouverte a la souris sur un bureau, sans interaction, la '
       'barre se masque', () {
     for (final RoleSeance role in RoleSeance.values) {
@@ -342,15 +339,13 @@ void main() {
     }
   });
 
-  // UX-07 (plan V2 §18.2) : quand la barre depasse le tiers de la hauteur
-  // (petit ecran, telephone couche), elle se pose PAR-DESSUS le contenu. Elle
-  // est peinte au-dessus de lui et c'est elle qui recoit le doigt : Quitter
-  // se tape a travers le chevauchement.
+  // Elle est peinte au-dessus de lui et c'est elle qui recoit le doigt :
+  // Quitter se tape a travers le chevauchement.
   group('UX-07 : barre posee par-dessus le contenu, Quitter au-dessus', () {
     for (final (RoleSeance, Size) cas in <(RoleSeance, Size)>[
-      // TB-4 : la barre de l'enseignant n'a plus que Micro, Camera, Quitter
-      // (une rangee a 320 x 568) ; le cas du petit ecran couche la garde
-      // au-dessus du tiers.
+      // La barre de l'enseignant n'a plus que Micro, Camera, Quitter (une
+      // rangee a 320 x 568) ; le cas du petit ecran couche la garde au-dessus
+      // du tiers.
       (RoleSeance.enseignant, const Size(700, 320)),
       (RoleSeance.eleve, const Size(844, 390)),
     ]) {
@@ -417,9 +412,9 @@ void main() {
     }
   });
 
-  // Standard des commandes d'appel (24/10/2026) : Quitter est un bouton rond
-  // rouge, plus large, sans aucun mot visible ; son nom est l'infobulle et
-  // la voix du lecteur d'ecran. Il reste entier dans l'ecran, a 48 au moins.
+  // Standard des commandes d'appel : Quitter est un bouton rond rouge, plus
+  // large, sans aucun mot visible ; son nom est l'infobulle et la voix du
+  // lecteur d'ecran. Il reste entier dans l'ecran, a 48 au moins.
   group(
     'Quitter reste nomme, sans mot visible (standard des commandes d\'appel)',
     () {
@@ -496,7 +491,6 @@ void main() {
   testWidgets('panneau ouvert : la barre reste, Quitter au-dessus de la '
       'feuille et activable (UX-07, telephone)', (WidgetTester tester) async {
     await _ouvrir(tester, RoleSeance.enseignant, situation: SituationTb.lib01);
-    // TB-8 : LIB-01 ouvre la Bibliotheque en seance.
     final Finder panneau = find.byType(BibliothequeSeance);
     expect(panneau, findsOneWidget);
     await _attendreDelai(tester);
@@ -521,7 +515,7 @@ void main() {
     );
     expect(lieu(routeur), contains('microBloque'));
     expect(find.byTooltip(t.salle.microOuvert), findsNothing);
-    // Aucune interaction : deux delais passent, la barre reste (§18.1).
+    // Aucune interaction : deux delais passent, la barre reste.
     await _attendreDelai(tester);
     await _attendreDelai(tester);
     expect(_visible(tester), isTrue);
@@ -535,9 +529,8 @@ void main() {
     expect(find.byTooltip(t.salle.microCoupe), findsOneWidget);
   });
 
-  // Plan V2 §18.1 : « Erreur critique de connexion ou media : barre
-  // visible ». Reconnexion, echec, hors ligne : la barre ne se masque pas,
-  // meme apres un toucher et deux delais.
+  // Reconnexion, echec, hors ligne : la barre ne se masque pas, meme apres un
+  // toucher et deux delais.
   group('erreur critique de connexion : la barre reste', () {
     for (final EtatDemoSalle etat in <EtatDemoSalle>[
       EtatDemoSalle.reconnexion,
@@ -637,7 +630,6 @@ void main() {
     });
   }
 
-  // Plan V2 §18.1 : « Trait ou geste de zoom en cours : ne pas masquer ».
   testWidgets('un doigt pose au-dela du delai : la barre reste ; leve, '
       'elle se masque apres le delai', (WidgetTester tester) async {
     await _ouvrir(tester, RoleSeance.eleve);
@@ -667,8 +659,8 @@ void main() {
     expect(_question, findsNothing);
   });
 
-  // RTL force (K-41 n. 12), 320 px et texte x2 (SALLE-200) : la barre tient,
-  // sans debordement ; Quitter reste dans l'ecran, cible de 48 au moins.
+  // RTL force (K-41 n. 12), 320 px et texte x2 : la barre tient, sans
+  // debordement ; Quitter reste dans l'ecran, cible de 48 au moins.
   for (final RoleSeance role in RoleSeance.values) {
     for (final (Size, double) cas in <(Size, double)>[
       (const Size(320, 700), 1),

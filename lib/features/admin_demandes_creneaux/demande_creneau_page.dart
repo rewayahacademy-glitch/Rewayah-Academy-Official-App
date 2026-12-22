@@ -113,13 +113,12 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
   final String _clePrise = const Uuid().v4();
   bool _priseEnCours = false;
 
-  /// H11-SUITE : « Placer dans la classe choisie » attend le serveur (une
-  /// inscription) : son bouton ou son lien montre l'anneau, et un second
-  /// toucher n'envoie rien.
+  /// « Placer dans la classe choisie » attend le serveur (une inscription) :
+  /// son bouton ou son lien montre l'anneau, et un second toucher n'envoie
+  /// rien.
   bool _placementEnCours = false;
 
-  /// Vrai quand la prise en charge n'a pas repondu a temps (§2 : « Resultat
-  /// inconnu », avec « Verifier la demande »).
+  /// Vrai quand la prise en charge n'a pas repondu a temps.
   bool _priseInconnue = false;
 
   /// Une relecture, apres un geste seulement (jamais en boucle).
@@ -135,8 +134,6 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
     repli: '${RoutesDemandesCreneaux.liste}?vue=une_par_une',
   );
 
-  /// CONTRAT-COMPORTEMENT §2 : la demande relue montre son nouvel etat (§0),
-  /// l'avis en haut le redit ; rien n'est pose dans le contenu.
   void _apresGeste(String? retour) {
     if (retour == null || !mounted) return;
     ref.read(avisEphemereProvider.notifier).reussite(retour);
@@ -150,7 +147,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
     ref.read(avisEphemereProvider.notifier).echec(messageEchec(e));
   }
 
-  /// « Prendre en charge », par son bouton seulement (LOT 4, ligne 40).
+  /// « Prendre en charge », par son bouton seulement.
   Future<void> _prendre(LigneDemandeCreneau l) async {
     if (_priseEnCours) return;
     setState(() {
@@ -333,8 +330,6 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             },
           ),
           Ecart.vSm,
-          // CONTRAT-COMPORTEMENT §0 : la verite du geste, sur l'objet, la meme
-          // phrase que la ligne de la liste.
           Text(
             phraseEtatDemande(l),
             key: const ValueKey<String>('cy-detail-phrase-etat'),
@@ -525,8 +520,8 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
           else ...<Widget>[
             if (tit?.courriel case final String c)
               LigneCleValeur(cle: k.courriel, valeur: enTeteArabe(c)),
-            // LOT 5A (lignes 41 et 42) : le composant WhatsApp unique, avec
-            // ses gestes, numero connu ou non.
+            // Le composant WhatsApp unique, avec ses gestes, numero connu ou
+            // non.
             if (tit?.id case final String id)
               LigneWhatsappDirection(
                 cible: (candidatureId: null, profilId: id),
@@ -575,7 +570,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             ),
             LigneCleValeur(
               cle: t.cy.creneau.enseignants,
-              // LOT 4 : la meme phrase que la liste et le dossier du creneau.
+              // La meme phrase que la liste et le dossier du creneau.
               valeur: phraseEnseignantsCreneau(d.enseignantsDisponibles),
             ),
             LigneCleValeur(
@@ -692,7 +687,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
 
   /// Le geste mis en avant, d'apres ce que le serveur permet et l'origine.
   _GestePrincipal? _principal(DemandeEntiere d) {
-    // LOT 4 : tant que personne ne la suit, le premier geste est de la prendre.
+    // Tant que personne ne la suit, le premier geste est de la prendre.
     if (d.ligne.etat == EtatCycle.aTraiter && d.peut('prendre_en_charge')) {
       return _GestePrincipal.prendre;
     }

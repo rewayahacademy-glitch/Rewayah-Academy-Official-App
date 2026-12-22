@@ -1,29 +1,27 @@
-// Le publieur d'annonce unique, sur UN seul ecran (ANNONCES-SIMPLES,
-// directeur, 14/11/2026 : « celui qui existe demande un formulaire de plus de
-// 5 etapes juste pour ecrire un petit message ; c'est scandaleux »).
+// Le publieur d'annonce unique, sur UN seul ecran.
 //
 // Il remplace les cinq etapes de `PageEtape` (contenu, audience, date, apercu,
 // publication) par une seule page, pour la direction comme pour l'enseignant :
 //
 // - **Direction** ([PublieurAnnonce.direction]) : « A qui » (les publics que le
-//   serveur ouvre, choix multiple, le nombre reel sous chacun), puis le
-//   message (titre facultatif, texte), puis un seul bouton plein « Envoyer a
-//   N personnes ». « Programmer l'envoi » et « Envoyer aussi par courriel »
-//   sont deux options repliees (interrupteurs fermes par defaut). Une
-//   confirmation simple repete le public et le nombre avant l'envoi.
+// serveur ouvre, choix multiple, le nombre reel sous chacun), puis le message
+// (titre facultatif, texte), puis un seul bouton plein « Envoyer a N personnes
+// ». « Programmer l'envoi » et « Envoyer aussi par courriel » sont deux options
+// repliees (interrupteurs fermes par defaut). Une confirmation simple repete le
+// public et le nombre avant l'envoi.
 // - **Enseignant** ([PublieurAnnonce.new], audience fixee) : sa Classe, sans
-//   choix de public ; le meme message, le meme bouton.
+// choix de public ; le meme message, le meme bouton.
 //
 // Aucun public n'est compose ici et aucune personne n'est comptee : les codes
-// partent au serveur, les nombres en reviennent (`PortAnnoncesDirection`).
-// Un public vide ne s'envoie pas : le bouton n'est pas rendu, la phrase dit
+// partent au serveur, les nombres en reviennent (`PortAnnoncesDirection`). Un
+// public vide ne s'envoie pas : le bouton n'est pas rendu, la phrase dit
 // pourquoi. Sur ordinateur (classe large), deux colonnes : la redaction a
 // gauche, a droite l'apercu tel que le destinataire le verra, avec le nombre.
 //
 // **Une seule action pleine**, au bas du formulaire. **Rien n'est « envoyee »
 // sans l'accuse du serveur** ; un echec dit « pas encore confirmee » (K-59,
-// D5). La cle d'idempotence est tiree une fois et rejouee a chaque essai ;
-// des qu'un envoi est parti sans accuse, le message est fige (COM-BR-02).
+// D5). La cle d'idempotence est tiree une fois et rejouee a chaque essai ; des
+// qu'un envoi est parti sans accuse, le message est fige.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,16 +51,14 @@ import 'confirmation_envoi_annonce.dart';
 import 'port_annonces.dart';
 import 'port_annonces_direction.dart';
 
-/// Les heures des creneaux proposes, a l'heure du profil (HEURES-PROFIL H3).
+/// Les heures des creneaux proposes, a l'heure du profil.
 const int _heureMatin = 8;
 const int _heureSoir = 18;
 
-/// Les creneaux de diffusion proposes a partir de l'instant [instant] :
-/// demain matin, demain soir, lundi matin suivant (le lundi d'apres si demain
-/// est deja lundi). Les jours et les heures sont ceux du fuseau du PROFIL
-/// ([chezMoi]) ; les instants rendus en sont l'inverse exact
-/// ([instantChezMoi], HEURES-PROFIL H3, 12/11/2026). Fonction pure, testee
-/// seule.
+/// Les creneaux de diffusion proposes a partir de l'instant [instant] : demain
+/// matin, demain soir, lundi matin suivant (le lundi d'apres si demain est deja
+/// lundi). Les jours et les heures sont ceux du fuseau du PROFIL ([chezMoi]) ;
+/// les instants rendus en sont l'inverse exact. Fonction pure, testee seule.
 List<DateTime> creneauxProgrammation(DateTime instant) {
   final DateTime maintenant = chezMoi(instant);
   final DateTime demain = DateTime.utc(
@@ -91,7 +87,6 @@ String messageConfirmationAnnonce(AnnonceConfirmee c) {
   return switch (c.etat) {
     EtatAnnonce.publiee => p.publiee,
     EtatAnnonce.planifiee => p.planifiee(
-      // HEURES-PROFIL H2 : a l'heure du profil.
       date: dateCourte(chezMoi(c.le)),
       heure: heureMinute(chezMoi(c.le)),
     ),
@@ -248,7 +243,7 @@ class _PublieurAnnonceState extends ConsumerState<PublieurAnnonce> {
   }
 
   void _brouillonChange() {
-    // Un envoi parti sans accuse fige la cle (COM-BR-02).
+    // Un envoi parti sans accuse fige la cle.
     if (_envoye) return;
     _cle = null;
     if (_message != null && _ton == _Ton.erreur) {
@@ -765,7 +760,7 @@ class _PublieurAnnonceState extends ConsumerState<PublieurAnnonce> {
                 ? s.courrielAucun
                 : estimation.jours <= 1
                 ? s.courrielUnJour(adresses: '${estimation.adresses}')
-                // DUREE-INSECABLE : « 3 jours » ne se coupe pas.
+                // « 3 jours » ne se coupe pas.
                 : LibellesGroupe.insecable(
                     s.courrielJours(
                       adresses: '${estimation.adresses}',

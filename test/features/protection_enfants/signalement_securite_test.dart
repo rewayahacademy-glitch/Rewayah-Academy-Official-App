@@ -1,11 +1,10 @@
-// PE (18/10/2026) : la categorie « Securite d'un enfant » de « Signaler un
-// besoin ».
+// PE : la categorie « Securite d'un enfant » de « Signaler un besoin ».
 //
-// M1-SUPPR (03/11/2026) : les sept cas visaient l'ancienne feuille
+// Les sept cas visaient l'ancienne feuille
 // `tc_flux_academique/feuille_signalement.dart`, que l'application n'atteignait
 // pas ; ils sont portes sur la feuille branchee, `SignalerBesoin`, ouverte par
 // `ouvrirSignalement` avec l'envoi reel (`envoiSignalement`), avant la
-// suppression de l'ancienne (decision du directeur du 03/11/2026).
+// suppression de l'ancienne.
 //
 // Ce que le test prouve : la categorie est proposee ; la choisir retire le
 // champ du message pour la famille et affiche la notice (prioritaire, qui lit,

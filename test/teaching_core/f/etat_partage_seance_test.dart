@@ -18,11 +18,8 @@ import 'support/fabriques.dart';
 
 /// L'etat partage vu de la seance : arrivee tardive, reconnexion, ordre.
 ///
-/// **L'exigence centrale du lot F se prouve ici** : un arrivant tardif ou une
-/// reconnexion recupere l'etat COURANT sans dependre de l'historique des
-/// messages realtime. Les tests qui le prouvent coupent volontairement le
-/// reseau realtime -- si l'etat arrive quand meme, c'est qu'il ne venait pas de
-/// la.
+/// Les tests qui le prouvent coupent volontairement le reseau realtime -- si
+/// l'etat arrive quand meme, c'est qu'il ne venait pas de la.
 void main() {
   late BusMemoire bus;
   late TransportMemoire cotePrpf;

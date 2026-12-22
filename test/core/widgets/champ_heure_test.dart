@@ -1,6 +1,4 @@
-// HORAIRES-MINUTES (directeur, 01/12/2026 : « Je veux changer un creneau et
-// choisir 21h 30 mais je ne vois nulle part ou choisir les minutes alors que
-// je l'avais explicitement demande ») : le champ d'heure au quart d'heure.
+// Le champ d'heure au quart d'heure.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';

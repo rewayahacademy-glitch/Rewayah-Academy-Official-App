@@ -1,10 +1,10 @@
-// PAIEMENT-FAMILLE-PRIX (directeur, 23/11/2026) : l'ecran de recharge explique
-// chaque montant. Sur de vrais JSON du serveur (dette au prorata, offres de 0
-// a 3 mois, remises accordees et non accordees) : la dette d'abord et a part,
-// le « moins / plus » qui parcourt les offres, la phrase de l'offre choisie,
-// le nombre de mois envoye au serveur, « premier inscrit » et « moins de trois
-// mois » dits, un profil sans creneau a sa phrase. A 1280 et 1440, l'explication
-// reste dans la colonne des profils (jamais une colonne de telephone etiree).
+// L'ecran de recharge explique chaque montant. Sur de vrais JSON du serveur
+// (dette au prorata, offres de 0 a 3 mois, remises accordees et non accordees)
+// : la dette d'abord et a part, le « moins / plus » qui parcourt les offres, la
+// phrase de l'offre choisie, le nombre de mois envoye au serveur, « premier
+// inscrit » et « moins de trois mois » dits, un profil sans creneau a sa
+// phrase. A 1280 et 1440, l'explication reste dans la colonne des profils
+// (jamais une colonne de telephone etiree).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -423,7 +423,7 @@ void main() {
       );
       expect(_texte('Remise de paiement d\'avance (5 %)'), findsOneWidget);
       expect(_texte('Arrondi au dollar'), findsOneWidget);
-      // Chaque remise dit sur quoi elle se calcule (directeur, 27/11/2026).
+      // Chaque remise dit sur quoi elle se calcule.
       expect(_texte('du prix plein de'), findsNWidgets(2));
       expect(_texte('arrondit au dollar le plus proche'), findsOneWidget);
       // Plus d'offre au-dela de la derniere : « plus » disparait (jamais grise).
@@ -535,9 +535,8 @@ void main() {
     },
   );
 
-  // L'arabe : la langue se charge HORS du faux temps du test (setUp), sinon
-  // le chargement differe ne se termine jamais dans `testWidgets` (cause du
-  // « blocage » vu le 23/11 : un harnais, pas une boucle de mise en page).
+  // L'arabe : la langue se charge HORS du faux temps du test (setUp), sinon le
+  // chargement differe ne se termine jamais dans `testWidgets`.
   group('arabe', () {
     setUp(() => LocaleSettings.setLocale(AppLocale.ar));
     tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));

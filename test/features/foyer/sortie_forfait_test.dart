@@ -1,11 +1,11 @@
-// EA-8 : la sortie du forfait famille et le delai, atteints depuis la VRAIE
-// coquille adulte (K-07) : on tape la VRAIE destination « Mon espace », la
-// VRAIE ligne famille, puis la VRAIE ligne de la place (titulaire) ou la page
-// Forfait famille (second adulte). Confirmation destructive qui dit ce qui
-// ne change pas (F14, F15), resultat sans « succes » (E7), notification de
-// l'autre adulte dans le centre existant (F16), delai a la date rendue
-// (F17), etats erreur reseau (D5), double envoi, hors ligne, chargement,
-// echec de lecture, indisponible.
+// La sortie du forfait famille et le delai, atteints depuis la VRAIE coquille
+// adulte (K-07) : on tape la VRAIE destination « Mon espace », la VRAIE ligne
+// famille, puis la VRAIE ligne de la place (titulaire) ou la page Forfait
+// famille (second adulte). Confirmation destructive qui dit ce qui ne change
+// pas (F14, F15), resultat sans « succes » (E7), notification de l'autre adulte
+// dans le centre existant (F16), delai a la date rendue (F17), etats erreur
+// reseau (D5), double envoi, hors ligne, chargement, echec de lecture,
+// indisponible.
 
 import 'dart:async';
 
@@ -130,8 +130,7 @@ void main() {
     WidgetTester tester,
   ) async {
     taille(tester, const Size(390, 844));
-    // Mon espace est supprime (MON-ESPACE-ADULTE-SUPPR, 11/11/2026) : Ma
-    // famille s'ouvre par son adresse.
+    // Mon espace est supprime : Ma famille s'ouvre par son adresse.
     await monterCoquille(tester, adresseDemoAdulte(EcranDemoAdulte.maFamille));
     final s = t.adulte.sortie;
 
@@ -255,8 +254,7 @@ void main() {
     expect(find.textContaining(date), findsNothing);
     sansAdminNiSucces(tester);
 
-    // « Compris » ramene a l'Accueil (Mon espace, qui affichait « Ajouter
-    // ma famille », est supprime : MON-ESPACE-ADULTE-SUPPR).
+    // « Compris » ramene a l'Accueil.
     await taper(tester, find.text(s.compris));
     expect(find.byType(AccueilAdultePage), findsOneWidget);
     expect(find.byType(ForfaitFamillePage), findsNothing);

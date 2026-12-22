@@ -1,8 +1,5 @@
-// MA-1b : squelette des captures de la vague Mode Accessibilite, complete de
-// MA-2 a MA-12 (recette) pour chaque ecran et ses cas (avant, pendant,
-// apres ; mineur et adulte ; texte a 200 % ; animations reduites). Jamais
-// sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md). Modele :
-// `captures_en_test.dart`. Sortie en un sous-dossier par ecran.
+// Jamais sans `CAPTURE_DIR`. Modele : `captures_en_test.dart`. Sortie en un
+// sous-dossier par ecran.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -39,8 +36,8 @@ const List<(String, Size)> _tailles = <(String, Size)>[
   ('1440', Size(1440, 1100)),
 ];
 
-/// MA-7 (revue) : le lecteur se juge a la hauteur reelle d'un ecran, pas
-/// sur une planche allongee : les commandes doivent y etre visibles.
+/// Le lecteur se juge a la hauteur reelle d'un ecran, pas sur une planche
+/// allongee : les commandes doivent y etre visibles.
 const List<(String, Size)> _ecransReels = <(String, Size)>[
   ('390', Size(390, 844)),
   ('768', Size(768, 1024)),
@@ -85,7 +82,7 @@ Future<void> _capturer(
 }
 
 void main() {
-  // MA-12 : l'ecriture de droite a gauche (structure, texte reste francais).
+  // L'ecriture de droite a gauche (structure, texte reste francais).
   group('Capture MA-12 : RTL', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     const Map<String, EcranAccessibiliteDemo> ecrans =
@@ -116,8 +113,8 @@ void main() {
     }
   });
 
-  // -------------------------------------------------------------------
-  // Socle (MA-1b) : la liste de la demonstration et l'ecran de Mariam.
+  // ------------------------------------------------------------------- Socle :
+  // la liste de la demonstration et l'ecran de Mariam.
   // -------------------------------------------------------------------
   group('Capture MA-1b : socle', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -159,9 +156,6 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // MA-2 : la navigation a 4 destinations (barre, rail, barre laterale).
-  // -------------------------------------------------------------------
   group('Capture MA-2 : navigation', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String l, Size taille) in const <(String, Size)>[
@@ -192,9 +186,6 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // MA-3 : l'Accueil de l'eleve (Mariam avant, Idriss apres, 200 %).
-  // -------------------------------------------------------------------
   group('Capture MA-3 : Accueil', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String l, Size taille) in _tailles) {
@@ -239,9 +230,6 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // MA-4 : Ma classe avant la seance (Mariam ; texte a 200 %).
-  // -------------------------------------------------------------------
   group('Capture MA-4 : Ma classe', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String l, Size taille) in _tailles) {
@@ -268,10 +256,6 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // MA-5 : la preparation guidee et la salle (Mariam observee ; Idriss
-  // adulte ; texte a 200 %).
-  // -------------------------------------------------------------------
   group('Capture MA-5 : preparation et salle', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     const List<(String, Size)> tailles = <(String, Size)>[
@@ -366,9 +350,6 @@ void main() {
     }
   });
 
-  // -------------------------------------------------------------------
-  // MA-6 : apres la seance (Mariam tutoyee ; Idriss vouvoye ; 200 %).
-  // -------------------------------------------------------------------
   group('Capture MA-6 : apres la seance', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String l, Size taille) in _tailles) {
@@ -412,10 +393,7 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // MA-7 : le Coran autour du rendu (entree avec reprise ; lecteur ouvert
-  // en verset agrandi par « Lecture en grand texte » ; 200 %). Corpus de
-  // reference des tests, rendu du Coran intouche.
+  // Corpus de reference des tests, rendu du Coran intouche.
   // -------------------------------------------------------------------
   group('Capture MA-7 : Coran', skip: sautSansCapture, () {
     late CorpusReference reference;
@@ -455,8 +433,6 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
       }
       debugPrint('PNG ${await capturer(tester, fichier)}');
-      // Finition MA-CMD-1 : commandes masquees, la barre du bas s'efface
-      // avec elles ; la part de l'ecran laissee au Coran est relevee.
       await tester.pump(CommandesMasquables.delaiParDefaut);
       await tester.pump(const Duration(seconds: 1));
       final double ecranHauteur =
@@ -497,8 +473,6 @@ void main() {
         const Size(390, 1900),
       );
     });
-    // Revue MA-7 (3) : la demonstration sans texte du Coran dit la vraie
-    // cause, sans « Reessayer » (Idriss, adulte : vouvoiement).
     testWidgets('coran_demo_sans_texte_390_light', (WidgetTester tester) async {
       await _capturer(
         tester,
@@ -529,10 +503,6 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // MA-8 : Mon espace (Mariam : demande au tuteur ; Idriss : bascule ;
-  // texte a 200 %).
-  // -------------------------------------------------------------------
   group('Capture MA-8 : Mon espace', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final EleveDemoAccessibilite eleve in EleveDemoAccessibilite.values) {
@@ -616,10 +586,6 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // MA-9 : la page « Interface » du tuteur (vrai routeur, coquille
-  // tuteur) et la fiche de seance de l'enseignant (libelle neutre, Q6).
-  // -------------------------------------------------------------------
   group('Capture MA-9 : tuteur et enseignant', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String l, Size taille) in <(String, Size)>[

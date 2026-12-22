@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Ce que l'enseignant peut faire a un eleve dans la salle (30/10/2026).
+/// Ce que l'enseignant peut faire a un eleve dans la salle.
 enum GesteSalle {
   /// Couper son micro. L'eleve peut le rouvrir lui-meme.
   couperMicro('couper_micro'),
@@ -40,8 +40,7 @@ class EleveSorti {
   final String prenom;
 }
 
-/// GESTES-POINTEUR (directeur, 11/11/2026) : ce que le serveur a fait de
-/// « Faire reciter ».
+/// Ce que le serveur a fait de « Faire reciter ».
 enum IssueRecitation {
   /// La recitation est ouverte : le serveur a ferme le micro des camarades.
   ouverte,
@@ -94,17 +93,16 @@ abstract interface class PortGestesSalle {
   /// faux quand il n'y avait rien a faire ([gesteApplique]).
   Future<bool> appliquer(String seanceId, String eleveId, GesteSalle geste);
 
-  /// GESTES-POINTEUR : fait reciter l'eleve [eleveId]. **Le serveur** ferme
-  /// le micro de ses camarades (droit de publier retire chez LiveKit) tant
-  /// que la recitation dure ; le micro du recitant n'est jamais ouvert de
-  /// force. Leve si le serveur refuse ou ne repond pas : rien n'a alors
-  /// change.
+  /// Fait reciter l'eleve [eleveId]. **Le serveur** ferme le micro de ses
+  /// camarades (droit de publier retire chez LiveKit) tant que la recitation
+  /// dure ; le micro du recitant n'est jamais ouvert de force. Leve si le
+  /// serveur refuse ou ne repond pas : rien n'a alors change.
   Future<IssueRecitation> faireReciter(String seanceId, String eleveId);
 
-  /// GESTES-POINTEUR : termine la recitation ; le serveur rend leur droit a
-  /// tous, micros fermes. [eleveId] est le recitant quand l'application le
-  /// connait ; sinon le serveur le lit dans la salle. Sans recitation en
-  /// cours, ne fait rien. Leve si un droit n'a pas pu etre rendu.
+  /// Termine la recitation ; le serveur rend leur droit a tous, micros fermes.
+  /// [eleveId] est le recitant quand l'application le connait ; sinon le
+  /// serveur le lit dans la salle. Sans recitation en cours, ne fait rien. Leve
+  /// si un droit n'a pas pu etre rendu.
   Future<void> terminerRecitation(String seanceId, {String? eleveId});
 
   /// Readmet l'eleve [eleveId] sorti de la seance [seanceId].

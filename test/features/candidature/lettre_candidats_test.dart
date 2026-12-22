@@ -1,5 +1,5 @@
-// LETTRE-CANDIDATS (directeur, 20/11/2026) : la lettre aux candidats
-// enseignants, page interne partageable par lien, un seul Praxis en tete.
+// La lettre aux candidats enseignants, page interne partageable par lien, un
+// seul Praxis en tete.
 import 'dart:async';
 import 'dart:io';
 
@@ -79,8 +79,8 @@ Future<void> _monter(
               const LettreCandidatsPage(),
         ),
         ...routesCandidature(),
-        // LETTRE-SERVEUR : la messagerie du candidat et une page d'avant
-        // (le Compte de l'enseignant, par exemple), en pastilles.
+        // La messagerie du candidat et une page d'avant (le Compte de
+        // l'enseignant, par exemple), en pastilles.
         GoRoute(
           path: Routes.attenteMessages,
           builder: (BuildContext _, GoRouterState _) =>
@@ -174,8 +174,8 @@ void main() {
       },
     );
 
-    // LETTRE-SERVEUR (relecture S2) : ce qui manque ne peut pas etre accepte
-    // par le compte : on ecrit a la direction, jamais un ecran sans issue.
+    // Ce qui manque ne peut pas etre accepte par le compte : on ecrit a la
+    // direction, jamais un ecran sans issue.
     testWidgets('accords impossibles a accepter : ecrire a la direction', (
       WidgetTester tester,
     ) async {
@@ -212,8 +212,8 @@ void main() {
       expect(ancien.acceptable, isTrue);
     });
 
-    // LETTRE-SERVEUR (relecture S3) : indisponible et echec dans la page du
-    // guide, avec sa phrase et son retour vers la page d'avant.
+    // Indisponible et echec dans la page du guide, avec sa phrase et son retour
+    // vers la page d'avant.
     for (final (String nom, Exception erreur) in <(String, Exception)>[
       ('indisponible', const CapaciteIndisponible('LETTRE-SERVEUR')),
       ('echec', Exception('panne')),
@@ -461,8 +461,8 @@ void main() {
       expect(port.precisions, isEmpty);
     });
 
-    // GUIDE-AVIS (21/11/2026) : tant que la direction ne lit pas les
-    // commentaires, ni « Commenter » ni le fil ; les avis se donnent.
+    // Tant que la direction ne lit pas les commentaires, ni « Commenter » ni le
+    // fil ; les avis se donnent.
     testWidgets('commentaires fermes : pas de Commenter, Pas clair compte '
         'sans ouvrir de fil', (WidgetTester tester) async {
       final FauxPortInteractions port = FauxPortInteractions(

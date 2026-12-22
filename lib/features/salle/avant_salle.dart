@@ -1,22 +1,21 @@
-// C1-FENETRE (directeur, 03/12/2026) : l'avant-salle, de T-20 a T-5.
+// L'avant-salle, de T-20 a T-5.
 //
 // « Elle doit ouvrir 5 minutes avant. [...] Mais les 20 minutes avant, on ne
-// permet pas de rentrer dans la classe, mais tu dois permettre aux
-// utilisateurs de tester leur camera et leur micro. Et pour le reste, pour
-// attendre, ils peuvent attendre, ou bien tu leur donnes quelque chose a
-// faire, comme Praxis, avec des anecdotes. »
+// permet pas de rentrer dans la classe, mais tu dois permettre aux utilisateurs
+// de tester leur camera et leur micro. Et pour le reste, pour attendre, ils
+// peuvent attendre, ou bien tu leur donnes quelque chose a faire, comme Praxis,
+// avec des anecdotes. »
 //
 // L'ecran s'affiche quand le serveur refuse le jeton parce que la salle n'est
 // pas encore ouverte (`motif_refus_salle` : `pas_encore_ouverte`, avec l'heure
-// d'ouverture du serveur). Il ne parle plus au serveur (consigne 29 du
-// directeur, 03/12/2026) : UN calcul de l'heure d'ouverture, puis un minuteur
-// local fait apparaitre « Rejoindre la salle », sans recharger. Rien ne se
-// connecte a LiveKit avant ce geste : l'attente ne coute rien.
+// d'ouverture du serveur). Il ne parle plus au serveur : UN calcul de l'heure
+// d'ouverture, puis un minuteur local fait apparaitre « Rejoindre la salle »,
+// sans recharger. Rien ne se connecte a LiveKit avant ce geste : l'attente ne
+// coute rien.
 //
 // Trois parties : l'heure d'ouverture ; l'essai de la camera et du micro
 // (`essai_materiel.dart`, sur l'appareil seulement) ; Praxis et ses conseils
-// courts, qui tournent. Une version finale de l'ecran est dessinee par le lot
-// D3 : celle-ci reprend les composants existants, sans style nouveau.
+// courts, qui tournent.
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -124,9 +123,9 @@ enum _EtatSon {
   echec,
 }
 
-/// Ou en est l'entree quand l'avant-salle sert d'attente (SALLE-1C, E01 et
-/// E04) : une personne qui touche « Rejoindre » ne change pas d'ecran, elle
-/// garde son image et son micro devant elle, et une phrase dit ce qu'on attend.
+/// Ou en est l'entree quand l'avant-salle sert d'attente : une personne qui
+/// touche « Rejoindre » ne change pas d'ecran, elle garde son image et son
+/// micro devant elle, et une phrase dit ce qu'on attend.
 enum EtapeEntree {
   /// Le materiel se verifie.
   materiel,
@@ -138,16 +137,13 @@ enum EtapeEntree {
   connexion,
 }
 
-/// L'avant-salle, a l'heure du SERVEUR (revue adverse, 03/12/2026, point 1).
+/// L'avant-salle, a l'heure du SERVEUR.
 ///
 /// [ouvertureUtc] est une heure du serveur ; l'appareil peut avancer ou
-/// retarder. L'ecart est celui de l'ancre mesuree
-/// ([ancreServeurMesureeProvider] : l'heure du serveur ET l'instant de
-/// l'appareil a sa reception, FERMETURE-15 A) ; la salle relit l'ancre en
-/// ouvrant l'avant-salle. Tant qu'elle n'est pas mesuree, « Rejoindre la
-/// salle » ne s'affiche pas. Sans horloge serveur lisible, l'appareil ne
-/// decide jamais : « Demander a entrer », et le serveur accorde ou refuse
-/// (revue du pilote, 04/12/2026, point 4).
+/// retarder. L'ecart est celui de l'ancre mesuree ; la salle relit l'ancre en
+/// ouvrant l'avant-salle. Tant qu'elle n'est pas mesuree, « Rejoindre la salle
+/// » ne s'affiche pas. Sans horloge serveur lisible, l'appareil ne decide
+/// jamais : « Demander a entrer », et le serveur accorde ou refuse.
 class AvantSalleAncree extends ConsumerWidget {
   /// Cree l'avant-salle ancree.
   const AvantSalleAncree({
@@ -192,8 +188,8 @@ class AvantSalleAncree extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Au retour du reseau, l'heure du serveur est relue (revue du pilote,
-    // 04/12/2026, point 4) : une ancre perdue hors ligne revient seule.
+    // Au retour du reseau, l'heure du serveur est relue : une ancre perdue hors
+    // ligne revient seule.
     ref.listen<AsyncValue<bool>>(horsLigneProvider, (
       AsyncValue<bool>? avant,
       AsyncValue<bool> apres,
@@ -202,8 +198,8 @@ class AvantSalleAncree extends ConsumerWidget {
         ref.invalidate(ancreServeurMesureeProvider);
       }
     });
-    // SALLE-1C : en entree, aucune heure n'est montree ni decidee ici ; l'ecran
-    // ne remesure rien.
+    // En entree, aucune heure n'est montree ni decidee ici ; l'ecran ne
+    // remesure rien.
     if (entree != null) {
       return AvantSalle(
         ouvertureUtc: ouvertureUtc,
@@ -223,8 +219,8 @@ class AvantSalleAncree extends ConsumerWidget {
     );
     final bool mesure = !lue.isLoading;
     final AncreServeur? ancre = mesure ? lue.value : null;
-    // SALLE-FIN-ET-ENTREE : la salle est deja ouverte ; aucune heure a
-    // comparer, « Rejoindre la salle » est la seule entree.
+    // La salle est deja ouverte ; aucune heure a comparer, « Rejoindre la salle
+    // » est la seule entree.
     final bool dejaOuverte = ouvertureUtc == AvantSalle.ouverteMaintenant;
     return AvantSalle(
       ouvertureUtc: ouvertureUtc,
@@ -269,21 +265,18 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// salle.
   final ValueChanged<String?>? onMicroChoisi;
 
-  /// Le nom de la Classe de la seance, lu par la salle : montre sous le titre
-  /// (R-12, spec D3 §7 : « La classe, l'heure, l'enseignant »). `null` ou
-  /// vide : rien n'est montre, jamais un nom invente.
+  /// Le nom de la Classe de la seance, lu par la salle : montre sous le titre.
+  /// `null` ou vide : rien n'est montre, jamais un nom invente.
   final String? nomClasse;
 
-  /// Non nul : l'entree est en cours, l'ecran est l'attente (SALLE-1C). Une
-  /// phrase dit ce qu'on attend ; ni heure, ni bouton, ni conseil. L'image et
-  /// le niveau du micro restent.
+  /// Non nul : l'entree est en cours, l'ecran est l'attente. Une phrase dit ce
+  /// qu'on attend ; ni heure, ni bouton, ni conseil. L'image et le niveau du
+  /// micro restent.
   final EtapeEntree? entree;
 
-  /// L'heure d'ouverture d'une salle deja ouverte (l'entree en cours, ou
-  /// l'arrivee depuis « Rejoindre la salle », SALLE-FIN-ET-ENTREE) :
-  /// « Rejoindre la salle » s'affiche sans attendre l'heure du serveur. Si le
-  /// serveur dit la salle pas encore ouverte, l'avant-salle revient avec la
-  /// vraie heure.
+  /// L'heure d'ouverture d'une salle deja ouverte : « Rejoindre la salle »
+  /// s'affiche sans attendre l'heure du serveur. Si le serveur dit la salle pas
+  /// encore ouverte, l'avant-salle revient avec la vraie heure.
   static final DateTime ouverteMaintenant = DateTime.fromMillisecondsSinceEpoch(
     0,
     isUtc: true,
@@ -293,10 +286,8 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// d'habitude.
   static const Duration attenteLongue = Duration(seconds: 8);
 
-  /// SALLE-UX-1216 (16/12/2026, eleve sur iPhone) : sur iOS, la camera et le
-  /// micro de l'essai sont rendus avant la connexion a la salle et ne se
-  /// rouvrent pas pendant l'entree. Ailleurs, SALLE-1C tient : l'image et le
-  /// micro restent devant la personne pendant toute l'entree.
+  /// Sur iOS, la camera et le micro de l'essai sont rendus avant la connexion a
+  /// la salle et ne se rouvrent pas pendant l'entree.
   static bool get rendreEssaiAvantEntree =>
       defaultTargetPlatform == TargetPlatform.iOS;
 
@@ -333,20 +324,20 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// demandes de jeton.
   final bool heureSure;
 
-  /// Vrai quand l'heure du serveur ne se lit pas (revue du pilote, 04/12/2026,
-  /// point 4) : l'horloge de l'appareil ne decide jamais de l'ouverture. Ni
-  /// « dans N min », ni « Rejoindre la salle » ; une phrase vraie et
-  /// « Demander a entrer », et le serveur accorde ou refuse.
+  /// Vrai quand l'heure du serveur ne se lit pas : l'horloge de l'appareil ne
+  /// decide jamais de l'ouverture. Ni « dans N min », ni « Rejoindre la salle »
+  /// ; une phrase vraie et « Demander a entrer », et le serveur accorde ou
+  /// refuse.
   final bool heureInconnue;
 
-  /// Vrai pour l'eleve en Interface guidee : les phrases qui s'adressent a
-  /// lui le tutoient (mots-rewayah ; revue du pilote, 04/12/2026, point 3).
+  /// Vrai pour l'eleve en Interface guidee : les phrases qui s'adressent a lui
+  /// le tutoient.
   final bool tutoiement;
 
   /// Vrai pour qui suit le cours (la capacite de la salle, jamais un role) :
   /// les conseils d'eleve de Praxis. Faux pour qui enseigne ou observe :
-  /// l'introduction et les conseils qui valent pour lui (revue finale du
-  /// pilote, 04/12/2026, point 3). Il n'est jamais tutoye.
+  /// l'introduction et les conseils qui valent pour lui. Il n'est jamais
+  /// tutoye.
   final bool suitLeCours;
 
   /// Toutes les combien les conseils tournent.
@@ -363,8 +354,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   bool _ouverte = false;
   int _conseil = 0;
 
-  /// SALLE-1C (E01, E02) : qui doit tester son materiel arrive devant son
-  /// image et son micro, sans geste de plus : l'essai s'ouvre des l'arrivee.
+  /// Qui doit tester son materiel arrive devant son image et son micro, sans
+  /// geste de plus : l'essai s'ouvre des l'arrivee.
   EtatEssai _essai = EtatEssai.repos;
   PistesEssai? _pistes;
   Timer? _lente;
@@ -378,15 +369,15 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   /// Le son d'essai du haut-parleur.
   _EtatSon _son = _EtatSon.repos;
 
-  /// Vrai des le premier appui sur l'entree : les appuis suivants sont
-  /// ignores, l'entree ne part qu'une fois (revue du 04/12/2026, point 1).
+  /// Vrai des le premier appui sur l'entree : les appuis suivants sont ignores,
+  /// l'entree ne part qu'une fois.
   bool _entree = false;
 
   /// Au retour au premier plan, l'heure est relue : un appareil mis en veille
-  /// peut avoir laisse passer l'ouverture sans que le minuteur ait tire, et
-  /// son heure a pu etre corrigee pendant la veille. L'ecart avec le serveur
-  /// est donc remesure (revue du pilote, 04/12/2026, point 3) : l'ancre est
-  /// relue, l'avant-salle se rearme avec le nouvel ecart.
+  /// peut avoir laisse passer l'ouverture sans que le minuteur ait tire, et son
+  /// heure a pu etre corrigee pendant la veille. L'ecart avec le serveur est
+  /// donc remesure : l'ancre est relue, l'avant-salle se rearme avec le nouvel
+  /// ecart.
   late final AppLifecycleListener _cycle;
 
   @override
@@ -433,9 +424,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     if ((oldWidget.entree == null) != (widget.entree == null)) {
       _armerAttenteLongue();
     }
-    // SALLE-FIN-ET-ENTREE : une entree refusee (salle pas encore ouverte)
-    // ramene l'avant-salle ; le bouton « Rejoindre la salle » redevient
-    // touchable, sans quoi il tournerait sans fin.
+    // Une entree refusee (salle pas encore ouverte) ramene l'avant-salle ; le
+    // bouton « Rejoindre la salle » redevient touchable, sans quoi il
+    // tournerait sans fin.
     if (_entree &&
         ((oldWidget.entree != null && widget.entree == null) ||
             oldWidget.ouvertureUtc != widget.ouvertureUtc)) {
@@ -469,9 +460,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   /// La salle est ouverte ET l'heure est sure : le bouton peut s'afficher.
   bool get _ouverteSure => _ouverte && widget.heureSure;
 
-  /// Le niveau du bouton de l'essai (revue du pilote, 04/12/2026) : plein
-  /// tant que « Rejoindre la salle » n'est pas a l'ecran (hors ligne, il
-  /// n'y est pas), contour ensuite. Lu pendant la construction.
+  /// Le niveau du bouton de l'essai : plein tant que « Rejoindre la salle »
+  /// n'est pas a l'ecran (hors ligne, il n'y est pas), contour ensuite. Lu
+  /// pendant la construction.
   NiveauAction get _niveauEssai =>
       _ouverteSure && !(ref.watch(horsLigneProvider).value ?? false)
       ? NiveauAction.secondaire
@@ -480,12 +471,11 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   String get _microTitre =>
       widget.tutoiement ? t.avantSalle.tu.microTitre : t.avantSalle.microTitre;
 
-  /// Un seul minuteur : a chaque minute pleine de l'heure du serveur (la
-  /// grille commune a tous les ecrans, `prochaineMinutePleine`), et a
-  /// l'ouverture. L'heure est relue a chaque reveil : « dans N min » se
-  /// recompte, et un saut d'horloge (veille, reglage) ouvre la classe au meme
-  /// reveil que la Journee, le halo et l'Accueil (arbitrage du pilote,
-  /// 04/12/2026, point 1).
+  /// Un seul minuteur : a chaque minute pleine de l'heure du serveur (la grille
+  /// commune a tous les ecrans, `prochaineMinutePleine`), et a l'ouverture.
+  /// L'heure est relue a chaque reveil : « dans N min » se recompte, et un saut
+  /// d'horloge (veille, reglage) ouvre la classe au meme reveil que la Journee,
+  /// le halo et l'Accueil.
   void _armer() {
     _ouvertureMinuteur?.cancel();
     final DateTime m = _maintenant();
@@ -506,8 +496,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     _conseil = (_conseil + 1) % _listeConseils().length;
   }
 
-  /// CHANGER-CAMERA : la camera que la personne a choisie elle-meme (jamais
-  /// celle que le navigateur a prise), reprise a l'entree en salle.
+  /// La camera que la personne a choisie elle-meme (jamais celle que le
+  /// navigateur a prise), reprise a l'entree en salle.
   String? _cameraChoisie;
 
   /// Le micro que la personne a choisi elle-meme, de meme.
@@ -528,8 +518,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     if (p.niveau.value > 0.12) setState(() => _entendu = true);
   }
 
-  /// H11-TER : le bip joue ; tant qu'il joue, le lien montre l'attente et un
-  /// second appui ne le rejoue pas par-dessus.
+  /// Le bip joue ; tant qu'il joue, le lien montre l'attente et un second appui
+  /// ne le rejoue pas par-dessus.
   bool _sonEnCours = false;
 
   Future<void> _ecouterSon() async {
@@ -560,8 +550,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
         cameraId: cameraId ?? avant?.cameraId,
         microId: microId ?? avant?.microId,
       );
-      // SALLE-UX-1216 : « Rejoindre » touche pendant l'ouverture : l'essai
-      // ne se garde pas pendant l'entree.
+      // « Rejoindre » touche pendant l'ouverture : l'essai ne se garde pas
+      // pendant l'entree.
       if (!mounted || (_entree && AvantSalle.rendreEssaiAvantEntree)) {
         await pistes.fermer();
         if (mounted) setState(() => _essai = EtatEssai.repos);
@@ -670,10 +660,10 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
         // visibles sans defiler.
         final bool enColonnes = contraintes.maxWidth >= 600 && hauteur < 600;
         // L'image garde la place de la phrase et du niveau du micro : elle ne
-        // pousse jamais le niveau du micro hors de l'ecran (SALLE-1C, E01).
-        // Ordinateur, hors entree : l'essai prend toute la largeur sous la
-        // ligne de l'heure et de Praxis, l'image a gauche, les reglages a
-        // droite (R-12) ; l'image garde ce que la hauteur permet.
+        // pousse jamais le niveau du micro hors de l'ecran. Ordinateur, hors
+        // entree : l'essai prend toute la largeur sous la ligne de l'heure et
+        // de Praxis, l'image a gauche, les reglages a droite (R-12) ; l'image
+        // garde ce que la hauteur permet.
         final bool essaiLarge = bureau && !enEntree && !enColonnes;
         final double hauteurImage = math.max(
           140,
@@ -685,8 +675,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               ? hauteur - 480
               : hauteur - 570,
         );
-        // SALLE-1C : en entree, l'ecran est une seule colonne (la phrase, puis
-        // l'image et le micro) ; aucune heure, aucun bouton, aucun conseil.
+        // En entree, l'ecran est une seule colonne (la phrase, puis l'image et
+        // le micro) ; aucune heure, aucun bouton, aucun conseil.
         final Widget heure = enEntree
             ? _statutEntree(textes, palette)
             : _heure(textes, palette, horsLigne);
@@ -849,9 +839,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     );
   }
 
-  /// SALLE-1C (E04) : ce qu'on attend, en une phrase. Jamais un ecran muet :
-  /// la phrase change avec l'etape, et dit quand l'attente est plus longue que
-  /// d'habitude.
+  /// Ce qu'on attend, en une phrase. Jamais un ecran muet : la phrase change
+  /// avec l'etape, et dit quand l'attente est plus longue que d'habitude.
   Widget _statutEntree(TextTheme textes, AppPalette palette) {
     final EtapeEntree etape = widget.entree ?? EtapeEntree.materiel;
     final bool tu = widget.tutoiement;
@@ -961,8 +950,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           // Hors ligne, une seule cause (revue du pilote, 04/12/2026, point
           // 4) : ni « heure illisible » ni « Demander a entrer ».
           if (widget.heureInconnue && !horsLigne) ...<Widget>[
-            // S06 : aucune phrase sur l'heure du serveur ; l'essai reste
-            // l'action de l'instant, l'entree reste possible.
+            // Aucune phrase sur l'heure du serveur ; l'essai reste l'action de
+            // l'instant, l'entree reste possible.
             Ecart.vLg,
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -982,11 +971,10 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           ],
           if (_ouverteSure && !horsLigne) ...<Widget>[
             Ecart.vLg,
-            // SALLE-UX-1216 (directeur, 16/12/2026 : « Rejoindre la salle »
-            // en violet clair, coince a droite) : l'action de l'ecran est le
-            // bouton plein du parcours (`affirmee`, comme « Continuer »), sur
-            // toute la largeur de sa carte au telephone ; plus large, la
-            // carte garde sa largeur de lecture et le bouton sa place.
+            // L'action de l'ecran est le bouton plein du parcours (`affirmee`,
+            // comme « Continuer »), sur toute la largeur de sa carte au
+            // telephone ; plus large, la carte garde sa largeur de lecture et
+            // le bouton sa place.
             Builder(
               builder: (BuildContext _) {
                 final Widget rejoindre = ActionPrincipale(
@@ -1034,8 +1022,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
       for (final AppareilEssai a in _appareils)
         if (a.camera) a,
     ];
-    // CHANGER-CAMERA : Safari iOS n'enumere souvent qu'une camera ; sur un
-    // telephone ou une tablette, le cote avant / arriere reste offert.
+    // Safari iOS n'enumere souvent qu'une camera ; sur un telephone ou une
+    // tablette, le cote avant / arriere reste offert.
     final bool mobile =
         defaultTargetPlatform == TargetPlatform.iOS ||
         defaultTargetPlatform == TargetPlatform.android;
@@ -1059,14 +1047,13 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
         ),
       ];
     }
-    // SALLE-1E (8) : un haut-parleur ou un ecouteur est une sortie, pas un
-    // micro : « Changer de micro » ne les propose plus.
+    // Un haut-parleur ou un ecouteur est une sortie, pas un micro : « Changer
+    // de micro » ne les propose plus.
     final List<AppareilEssai> micros = <AppareilEssai>[
       for (final AppareilEssai a in _appareils)
         if (!a.camera && !estSortieAudio(a.libelle)) a,
     ];
-    // E03 : « Camera avant », « Haut-parleur », jamais « camera 1, facing
-    // front ».
+    // « Camera avant », « Haut-parleur », jamais « camera 1, facing front ».
     final List<String> nomsCameras =
         cameras.any((AppareilEssai a) => a.id == cameraAvantId)
         ? <String>[for (final AppareilEssai a in cameras) a.libelle]
@@ -1288,7 +1275,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 actions: <EntreeAction>[
                   for (int i = 0; i < cameras.length; i++)
                     EntreeAction(
-                      // SALLE-1E (8) : une coche sur l'appareil choisi.
+                      // Une coche sur l'appareil choisi.
                       icone:
                           cameras[i].id == (_cameraChoisie ?? pistes?.cameraId)
                           ? AppIcons.succes
@@ -1395,10 +1382,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 ),
               ),
           ],
-          // SALLE-UX-1216 (directeur, 16/12/2026 : les actions de l'essai
-          // « desordonnees », qui se chevauchaient a 390) : chaque choix
-          // d'appareil est sous ce qu'il change ; « Arreter l'essai » ferme
-          // la carte, seul, en action secondaire, au debut de la ligne.
+          // Chaque choix d'appareil est sous ce qu'il change ; « Arreter
+          // l'essai » ferme la carte, seul, en action secondaire, au debut de
+          // la ligne.
           if (widget.entree == null) ...<Widget>[
             Ecart.vLg,
             Align(
@@ -1421,8 +1407,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           if (droite.isNotEmpty && droite.first is SizedBox) {
             droite.removeAt(0);
           }
-          // Ordinateur (spec D3 §7) : l'image a gauche ; la camera, le micro, le
-          // son et les appareils a droite ; tout tient sans defiler.
+          // Ordinateur : l'image a gauche ; la camera, le micro, le son et les
+          // appareils a droite ; tout tient sans defiler.
           lignes.add(
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1482,8 +1468,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
         child: ClipRRect(
           borderRadius: AppRadius.arrondiMd,
           child: ColoredBox(
-            // Le fond de la page : en sombre, surfaceSunken se confond avec
-            // la carte (captures du 04/12/2026).
+            // Le fond de la page : en sombre, surfaceSunken se confond avec la
+            // carte.
             color: palette.surfaceCanvas.background,
             child: Center(child: contenu),
           ),
@@ -1518,13 +1504,13 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   ),
                 ),
                 Ecart.vXs,
-                // Revue adverse (03/12/2026, point 6) : le conseil change
-                // toutes les 15 s ; il n'est PAS une region vivante, sinon
-                // le lecteur d'ecran le lirait en boucle.
+                // Revue adverse : le conseil change toutes les 15 s ; il n'est
+                // PAS une region vivante, sinon le lecteur d'ecran le lirait en
+                // boucle.
                 //
-                // SALLE-1C (E05) : un seul conseil a la fois, et la carte
-                // garde la hauteur du plus long : quand le conseil tourne,
-                // rien en dessous ne bouge.
+                // Un seul conseil a la fois, et la carte garde la hauteur du
+                // plus long : quand le conseil tourne, rien en dessous ne
+                // bouge.
                 IndexedStack(
                   index: _conseil % conseils.length,
                   children: <Widget>[
@@ -1638,8 +1624,8 @@ class _NiveauMicro extends StatelessWidget {
       label: titre,
       child: ClipRRect(
         borderRadius: AppRadius.arrondiXs,
-        // SALLE-1E (27) : un rail contraste (filet fort sur fond creux), plus
-        // haut : sur la carte il disparaissait.
+        // Un rail contraste (filet fort sur fond creux), plus haut : sur la
+        // carte il disparaissait.
         child: SizedBox(
           height: AppSpacing.md,
           child: DecoratedBox(

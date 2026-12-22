@@ -1,13 +1,10 @@
-// FLUIDITE-1 et BOUTON-ATTENTE (DECISION-FLUIDITE-2026-11-07 §2) : une attente
-// vivante (le reflet du squelette, l'attente d'un bouton) boucle tant que
-// l'attente dure, comme le veut la decision. `pumpAndSettle` n'aboutit alors
-// jamais sur un ecran qui attend encore.
+// `pumpAndSettle` n'aboutit alors jamais sur un ecran qui attend encore.
 //
-// [stabiliserBorne] fait ce que faisait `pumpAndSettle` pour ces ecrans :
-// elle avance l'horloge par pas de 100 ms jusqu'a ce que plus rien ne soit a
+// [stabiliserBorne] fait ce que faisait `pumpAndSettle` pour ces ecrans : elle
+// avance l'horloge par pas de 100 ms jusqu'a ce que plus rien ne soit a
 // redessiner, mais s'arrete au bout de [pas] pas (500 ms par defaut) au lieu de
-// lever une erreur si une attente boucle encore. Le composant n'est jamais
-// fige pour les tests.
+// lever une erreur si une attente boucle encore. Le composant n'est jamais fige
+// pour les tests.
 
 import 'package:flutter_test/flutter_test.dart';
 

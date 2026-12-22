@@ -2,8 +2,8 @@
 // (PageCompte), sur le VRAI routeur : 390 et 1440, clair, sombre, francais,
 // arabe, texte x1 et x2.
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Mode d'emploi : `test/capture/LISEZ-MOI.md`. Donnees : fixtures isolees.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees :
+// fixtures isolees.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

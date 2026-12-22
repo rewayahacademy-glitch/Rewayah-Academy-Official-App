@@ -1,8 +1,7 @@
-// AR-FUSEAU-VILLE : le nom de la ville d'un fuseau IANA, dans la langue de
-// l'interface.
+// Le nom de la ville d'un fuseau IANA, dans la langue de l'interface.
 //
-// Une table de libelles (`commun.fuseaux.*`) donne le nom des fuseaux reellement
-// utilises par l'application (leurs sources sont dans
+// Une table de libelles (`commun.fuseaux.*`) donne le nom des fuseaux
+// reellement utilises par l'application (leurs sources sont dans
 // `tool/libelles_sources.json`). Un fuseau hors table ne plante jamais : en
 // francais, le dernier segment de l'identifiant IANA (« Los Angeles ») ; hors
 // du francais, ce meme nom isole (U+2068 ... U+2069) pour qu'un nom latin ne

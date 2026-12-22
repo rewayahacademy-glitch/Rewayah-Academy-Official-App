@@ -87,7 +87,7 @@ class BlocPaieWise extends ConsumerWidget {
               key: cleExporter,
               title: a.exporter,
               lien: true,
-              // NOUVEAUTES (07/11/2026) : « Nouveau » avant le chevron.
+              // NOUVEAUTES : « Nouveau » avant le chevron.
               controle: estNouveau(ref, CleNouveaute.exportWise)
                   ? const ExcludeSemantics(
                       child: BadgeNouveau(cle: CleNouveaute.exportWise),
@@ -306,9 +306,9 @@ class _FeuilleExportWiseEtat extends ConsumerState<FeuilleExportWise> {
             Ecart.vSm,
             Text(a.fichierEnregistre, style: attenue),
           ],
-          // POINT-DE-SEANCE (P7 du guide) : l'enseignant dont le mois attend
-          // un point de fin de seance n'a pas de ligne ; il est dit a part,
-          // jamais melange aux coordonnees manquantes.
+          // L'enseignant dont le mois attend un point de fin de seance n'a pas
+          // de ligne ; il est dit a part, jamais melange aux coordonnees
+          // manquantes.
           if (e.manquants.any(
             (EnseignantSansCoordonnees m) => m.attentePoint,
           )) ...<Widget>[

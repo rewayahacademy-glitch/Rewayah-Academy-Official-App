@@ -13,13 +13,12 @@ import 'status_pill.dart';
 ///
 /// **C'est le composant du `signal vers action`.** Le parcours attendu d'un
 /// tableau de bord est `signal, decision, action`, jamais
-/// `tableau de bord, statistiques, menu, recherche, action`
-/// (`docs/archive/2026-09-pre-remise-a-plat/design/02-regles-ux.md` section 2). Une ligne qui n'irait nulle part
-/// serait donc un rapport, pas un signal : [onPress] est obligatoire.
+/// `tableau de bord, statistiques, menu, recherche, action`. Une ligne qui
+/// n'irait nulle part serait donc un rapport, pas un signal : [onPress] est
+/// obligatoire.
 ///
 /// L'etat n'est jamais porte par la seule couleur : l'icone, la phrase et la
-/// teinte disent la meme chose trois fois, et un lecteur d'ecran lit la phrase
-/// (`01-systeme-visuel.md` section 8).
+/// teinte disent la meme chose trois fois, et un lecteur d'ecran lit la phrase.
 class SignalRow extends StatelessWidget {
   /// Cree une ligne de signal.
   const SignalRow({
@@ -90,9 +89,8 @@ class SignalRow extends StatelessWidget {
     );
     // Texte agrandi (`AppGabarit.seuilTexteColonne`, meme seuil que
     // `LigneCleValeur`) : entre l'icone et le chevron, la phrase n'a plus la
-    // place d'un mot long a 320 px (« Enseignants », « Contractuels » se
-    // coupaient, CPT-FUS). Icone et chevron passent au-dessus, la phrase
-    // prend toute la largeur ; l'ordre de lecture ne change pas.
+    // place d'un mot long a 320 px. Icone et chevron passent au-dessus, la
+    // phrase prend toute la largeur ; l'ordre de lecture ne change pas.
     final bool empiler =
         MediaQuery.textScalerOf(context).scale(AppSpacing.lg) / AppSpacing.lg >=
         AppGabarit.seuilTexteColonne;

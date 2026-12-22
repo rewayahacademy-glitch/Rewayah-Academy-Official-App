@@ -1,8 +1,8 @@
-// PROFIL-ADULTE-PLACE (directeur, 08/11/2026) : captures de l'ajout d'un
-// profil eleve par le tuteur. Etape 1 « Pour qui est ce profil eleve ? »,
-// etape 2 « Qui est l'eleve ? », et, apres le lot, l'arrivee sur « Creer mon
-// profil eleve » depuis « Moi-meme ». Francais et arabe, 390 x 844 et
-// 1440 x 900, clair. Donnees de test seulement. Jamais sans `CAPTURE_DIR`.
+// Captures de l'ajout d'un profil eleve par le tuteur. Etape 1 « Pour qui est
+// ce profil eleve ? », etape 2 « Qui est l'eleve ? », et, apres le lot,
+// l'arrivee sur « Creer mon profil eleve » depuis « Moi-meme ». Francais et
+// arabe, 390 x 844 et 1440 x 900, clair. Donnees de test seulement. Jamais sans
+// `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

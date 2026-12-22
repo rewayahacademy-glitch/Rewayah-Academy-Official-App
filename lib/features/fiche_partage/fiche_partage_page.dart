@@ -116,7 +116,7 @@ class FichePartagePage extends ConsumerWidget {
   /// La cle d'un refus.
   static const Key cleRefus = ValueKey<String>('fiche-partage-refus');
 
-  // H19-G : le retour commun (la page fermee ne se rouvre pas).
+  // Le retour commun (la page fermee ne se rouvre pas).
   void _retour(BuildContext context) =>
       retourBureau(context, repli: RoutesGestionEleves.elevePour(eleveId));
 

@@ -9,20 +9,19 @@ import 'lien_fleche.dart';
 
 export '../router/fil_ariane.dart' show SegmentFil;
 
-/// Le fil d'Ariane, **seul composant** de sa fonction (FIL-ARIANE, directeur,
-/// 06/11/2026 ; il generalise le fil de la fiche de l'eleve, maquette 06).
+/// Le fil d'Ariane, **seul composant** de sa fonction.
 ///
-/// Chaque segment qui mene quelque part est un lien ([LienFleche] sans
-/// fleche, cible de 48) ; les segments suivants sont precedes de « › », en
-/// encre attenuee ; la page courante, en dernier, est du texte attenue qui ne
-/// se touche pas. En arabe, le fil se lit de droite a gauche : le [Wrap] suit
-/// la `Directionality`, et le chevron « › » est un caractere miroir.
+/// Chaque segment qui mene quelque part est un lien ([LienFleche] sans fleche,
+/// cible de 48) ; les segments suivants sont precedes de « › », en encre
+/// attenuee ; la page courante, en dernier, est du texte attenue qui ne se
+/// touche pas. En arabe, le fil se lit de droite a gauche : le [Wrap] suit la
+/// `Directionality`, et le chevron « › » est un caractere miroir.
 ///
-/// `PageShell` le pose lui-meme au-dessus du titre, sur tablette et
-/// ordinateur, depuis l'arbre des routes ([filAriane]) ; une page qui
-/// connait mieux son chemin (la fiche de l'eleve, dont le prenom vient des
-/// donnees) le passe en `ligneSousTitre`, et `PageShell` ne pose alors pas le
-/// sien : jamais deux fils sur une page.
+/// `PageShell` le pose lui-meme au-dessus du titre, sur tablette et ordinateur,
+/// depuis l'arbre des routes ([filAriane]) ; une page qui connait mieux son
+/// chemin (la fiche de l'eleve, dont le prenom vient des donnees) le passe en
+/// `ligneSousTitre`, et `PageShell` ne pose alors pas le sien : jamais deux
+/// fils sur une page.
 class FilAriane extends StatelessWidget {
   /// Cree le fil.
   const FilAriane({required this.segments, super.key});
@@ -66,9 +65,6 @@ class FilAriane extends StatelessWidget {
         );
       }
       morceaux.add(
-        // L'identifiant se lit dans l'arbre d'accessibilite du web
-        // (`flt-semantics-identifier`) : le robot de FIL-ARIANE y trouve
-        // chaque segment sans dependre de la langue.
         Semantics(
           identifier: 'filAriane:$chemin',
           child: LienFleche(

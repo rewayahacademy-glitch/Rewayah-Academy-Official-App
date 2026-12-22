@@ -1,21 +1,19 @@
-// SALLE-DECOMPTE-BARRE (directeur, 16/12/2026, capture du telephone de
-// l'enseignant) : « Regarde ou est pose le compte a rebours alors que la
-// barre du haut est justement faite pour ca ? [...] Le decompte s'affiche a
-// la place du compteur principal qui ne sert plus a rien lorsque la seance
-// est terminee. Donc toute la barre joue le role de decompte [...] qui se
-// deplie horizontalement, de la gauche vers la droite [...] J'ai dit qu'il
-// est interdit d'afficher des choses sur un document, au milieu de la
-// page. »
+// « Regarde ou est pose le compte a rebours alors que la barre du haut est
+// justement faite pour ca ? [...] Le decompte s'affiche a la place du compteur
+// principal qui ne sert plus a rien lorsque la seance est terminee. Donc toute
+// la barre joue le role de decompte [...] qui se deplie horizontalement, de la
+// gauche vers la droite [...] J'ai dit qu'il est interdit d'afficher des choses
+// sur un document, au milieu de la page. »
 //
 // La vraie salle (`SallePage`, la page 42 presentee), a « 0:06 » :
 // - telephone 390 et 320, texte x1 et x2, francais et arabe, enseignant et
-//   eleve : aucun bandeau ni carte de fin dans l'arbre ; « 0:06 » est dans la
-//   barre ; la barre a la hauteur de la barre repliee, sa largeur est celle
-//   de l'ecran moins les deux marges, son bord de debut n'a pas bouge ; elle
-//   reste visible, commandes masquees ;
-// - ordinateur 1280 et 1440 : la colonne et la barre ne changent ni de place
-//   ni de largeur (la phrase entiere peut allonger la barre vers le bas, dans
-//   la colonne).
+// eleve : aucun bandeau ni carte de fin dans l'arbre ; « 0:06 » est dans la
+// barre ; la barre a la hauteur de la barre repliee, sa largeur est celle de
+// l'ecran moins les deux marges, son bord de debut n'a pas bouge ; elle reste
+// visible, commandes masquees ;
+// - ordinateur 1280 et 1440 : la colonne et la barre ne changent ni de place ni
+// de largeur (la phrase entiere peut allonger la barre vers le bas, dans la
+// colonne).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -143,8 +141,8 @@ void main() {
 
   // La scene sans page : chez l'eleve, la mention « Visite de controle
   // possible. » partageait la rangee de la barre. Pendant la fin, la barre
-  // prend toute la rangee, avec sa phrase ; la mention passe sous elle,
-  // jamais cachee (ADR-011), et la rangee ne grandit pas.
+  // prend toute la rangee, avec sa phrase ; la mention passe sous elle, jamais
+  // cachee, et la rangee ne grandit pas.
   for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
     for (final String role in <String>['teacher', 'student']) {
       testWidgets('scene 390 ${langue.name} $role : toute la largeur, la '

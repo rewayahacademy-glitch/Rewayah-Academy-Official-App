@@ -1,13 +1,12 @@
-/// SALLE-2-ENTRETIEN (plan des trois salles, lot 3, feu vert du 07/11/2026) :
-/// l'entretien vu par le candidat, « Faisons connaissance ».
+/// L'entretien vu par le candidat, « Faisons connaissance ».
 ///
 /// Le serveur existe deja (V1-b, `20261109200000_v1b_creneaux_entretien.sql`) :
 /// - `creneaux_entretien_disponibles()` : les creneaux ouverts de son cote,
-///   dans une de ses langues, a plus de 30 minutes ;
+/// dans une de ses langues, a plus de 30 minutes ;
 /// - `reserver_creneau_entretien(creneau, version, cle)` : le geste
-///   `planifier_entretien` du moteur (auteur candidat), qui cree la seance
-///   d'entretien et y inscrit le candidat ; les refus metier arrivent dans la
-///   reponse (`{"erreur": ...}`) ;
+/// `planifier_entretien` du moteur (auteur candidat), qui cree la seance
+/// d'entretien et y inscrit le candidat ; les refus metier arrivent dans la
+/// reponse (`{"erreur": ...}`) ;
 /// - `mon_entretien()` : la date de son entretien, et l'heure ou il ouvre.
 ///
 /// Ni nom ni contact des personnes qui menent l'entretien ne sont lus ici.
@@ -57,8 +56,8 @@ class CreneauOuvert {
   final List<String> langues;
 }
 
-/// L'etat de l'entretien, fourni par le serveur (`mon_entretien().etat`,
-/// SALLE2-ENTRETIEN du 14/11/2026). [inconnu] : un serveur d'avant cet etat.
+/// L'etat de l'entretien, fourni par le serveur. [inconnu] : un serveur d'avant
+/// cet etat.
 enum EtatEntretien {
   /// Plus d'une heure avant le debut.
   aVenir,

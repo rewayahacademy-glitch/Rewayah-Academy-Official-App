@@ -1,9 +1,8 @@
-// L'entree des Messages metier dans une page existante (COM-MSG-2 ; spec
-// section 3.2, section 14, section 21, section 25).
+// L'entree des Messages metier dans une page existante.
 //
-// Pose une fois par le socle (COM-F) dans l'Espace Classe du tuteur
-// (`ClasseTuteurPage`), l'Espace Classe enseignant (`FicheGroupePage`),
-// Mes classes (`MesClassesPage`) et Ma classe de l'eleve adulte
+// Pose une fois par le socle dans l'Espace Classe du tuteur
+// (`ClasseTuteurPage`), l'Espace Classe enseignant (`FicheGroupePage`), Mes
+// classes (`MesClassesPage`) et Ma classe de l'eleve adulte
 // (`MaClasseAdultePage`) ; posee par cette voie dans le detail d'un dossier
 // (`DetailDossier`, « Ecrire a la famille »). Elle est remplie ici, sans
 // rouvrir la page hote (`02_DECOUPAGE`, regle des fichiers 3).
@@ -11,26 +10,25 @@
 // Deux formes, choisies par l'objet que la page hote donne :
 //
 // - **sur un objet** (une Classe, un dossier) : les conversations que le
-//   serveur ouvre sur cet objet (`conversationsPourObjet`, paires de la
-//   section 3.2), une ligne par interlocuteur, « Ecrire a la famille »,
-//   « Ecrire a l'Administration » ou « Ecrire a Sayyida Mariam ». Jamais un bloc
-//   « Messages » general (02_DEC-11) : le titre dit l'objet ;
+// serveur ouvre sur cet objet (`conversationsPourObjet`, paires de la section
+// 3.2), une ligne par interlocuteur, « Ecrire a la famille », « Ecrire a
+// l'Administration » ou « Ecrire a Sayyida Mariam ». Jamais un bloc « Messages
+// » general (02_DEC-11) : le titre dit l'objet ;
 // - **sans objet** (Mes classes) : une ligne « Messages metier » qui ouvre la
-//   liste, avec le badge des conversations a lire.
+// liste, avec le badge des conversations a lire.
 //
-// Le chemin des Messages se lit sur l'ADRESSE de la page hote (la coquille
-// ou elle vit), jamais sur un role : `/enseignant/...` mene a
+// Le chemin des Messages se lit sur l'ADRESSE de la page hote (la coquille ou
+// elle vit), jamais sur un role : `/enseignant/...` mene a
 // `/enseignant/messages`, `/tuteur/...` a `/tuteur/messages`, `/admin/...` a
 // l'onglet Messages de l'Administration des communications. Ailleurs (une
 // demonstration, un hote de test sans routeur) l'entree ne rend rien.
 //
 // Etats (spec section 25) : chargement (squelette), contenu, vide (rien n'est
 // rendu : aucune section vide decorative), erreur (« Reessayer »), hors ligne
-// (« Reessayer »), capacite indisponible (port neutre de production : rien
-// n'est rendu, la page hote reste celle d'avant COM-MSG-2), et a l'ouverture
-// d'une conversation : fil inaccessible (le serveur refuse la paire, rien du
-// fil n'est montre) ou ouverture en echec. Les ecarts de la page hote
-// ([ecartAvant], [ecartApres]) ne sont poses que si quelque chose est rendu.
+// (« Reessayer »), capacite indisponible, et a l'ouverture d'une conversation :
+// fil inaccessible (le serveur refuse la paire, rien du fil n'est montre) ou
+// ouverture en echec. Les ecarts de la page hote ([ecartAvant], [ecartApres])
+// ne sont poses que si quelque chose est rendu.
 
 import 'dart:async';
 
@@ -61,12 +59,12 @@ const int limiteConversationsEntree = 5;
 /// Le chemin de la liste des Messages pour la page a l'adresse [chemin], ou
 /// `null` si cette page ne vit dans aucune coquille qui en a.
 ///
-/// Lu sur l'adresse (la coquille), jamais sur un role (CLAUDE.md).
+/// Lu sur l'adresse (la coquille), jamais sur un role.
 String? cheminMessagesDepuis(String chemin) {
   bool sous(String racine) => chemin == racine || chemin.startsWith('$racine/');
   if (sous('/enseignant')) return Routes.enseignantMessages;
   if (sous(Routes.tuteurAccueil)) return Routes.tuteurMessages;
-  // MESSAGES-CANDIDAT : le candidat en attente lit ses messages sous /attente.
+  // Le candidat en attente lit ses messages sous /attente.
   if (sous(Routes.attente)) return Routes.attenteMessages;
   if (sous(Routes.admin)) return Routes.adminCommunicationsMessages;
   return null;
@@ -93,9 +91,9 @@ String? retourDuFil(Uri? adresse) {
   return valide;
 }
 
-/// Une conversation a ouvrir DANS la page hote, sans la quitter (directeur,
-/// 14/11/2026) : le fil, le nom de l'interlocuteur et l'adresse du meme fil
-/// dans la page Messages (le lien secondaire « Ouvrir dans Messages »).
+/// Une conversation a ouvrir DANS la page hote, sans la quitter : le fil, le
+/// nom de l'interlocuteur et l'adresse du meme fil dans la page Messages (le
+/// lien secondaire « Ouvrir dans Messages »).
 typedef ConversationEnPlace = ({
   String filId,
   String nom,
@@ -104,14 +102,13 @@ typedef ConversationEnPlace = ({
 
 /// L'emplacement d'entree des Messages metier dans une page existante.
 ///
-/// **Contrat d'ecart, fixe par le socle** : c'est la page hote qui dit de
-/// quel cote l'ecart se pose et lequel ([ecartAvant], [ecartApres]) ; il
-/// n'est rendu que si l'entree rend quelque chose.
+/// **Contrat d'ecart, fixe par le socle** : c'est la page hote qui dit de quel
+/// cote l'ecart se pose et lequel ([ecartAvant], [ecartApres]) ; il n'est rendu
+/// que si l'entree rend quelque chose.
 ///
 /// [type] et [objetId] disent de quoi parle l'entree (la Classe ou le dossier
-/// affiche) ; tous deux nuls : l'entree generale d'une liste (Mes classes).
-/// Ce sont des identifiants, jamais une autorisation : le port decide
-/// (COM-BR-01).
+/// affiche) ; tous deux nuls : l'entree generale d'une liste (Mes classes). Ce
+/// sont des identifiants, jamais une autorisation : le port decide.
 class EntreeMessagesContexte extends ConsumerStatefulWidget {
   /// Cree l'emplacement.
   const EntreeMessagesContexte({
@@ -168,7 +165,7 @@ class EntreeMessagesContexte extends ConsumerStatefulWidget {
 
 /// Ce qui est arrive a la derniere ouverture d'une conversation.
 enum _Echec {
-  /// Le serveur refuse la paire : le fil est absent (R-COM-02).
+  /// Le serveur refuse la paire : le fil est absent.
   inaccessible,
 
   /// La lecture a echoue (reseau, serveur).
@@ -217,8 +214,8 @@ class _EntreeMessagesContexteState
     }
   }
 
-  /// [silencieux] : relecture sur un signal du serveur (MESSAGERIE-TEMPS-REEL,
-  /// 14/11/2026) ; ce qui est montre reste en place, un echec ne l'efface pas.
+  /// [silencieux] : relecture sur un signal du serveur ; ce qui est montre
+  /// reste en place, un echec ne l'efface pas.
   Future<void> _charger({bool silencieux = false}) async {
     final TypeObjetLie? type = widget.type;
     final String? objetId = widget.objetId;
@@ -232,10 +229,10 @@ class _EntreeMessagesContexteState
           await AsyncValue.guard<IndicateurAttention>(() async {
             IndicateurAttention total = IndicateurAttention.aucun;
             final PortMessagesMetier port = _port;
-            // PERF-C (29/11/2026) : le badge ne demande que les non-lus ; un
-            // port qui sait les lire seuls (`com_non_lus_par_objet`) ne relit
-            // plus toute la messagerie. Meme indicateur que celui que le
-            // serveur pose sur un fil : `nonLus` messages, a lire.
+            // Le badge ne demande que les non-lus ; un port qui sait les lire
+            // seuls (`com_non_lus_par_objet`) ne relit plus toute la
+            // messagerie. Meme indicateur que celui que le serveur pose sur un
+            // fil : `nonLus` messages, a lire.
             if (port is LectureNonLus) {
               for (final NonLusFil n
                   in await (port as LectureNonLus).nonLus()) {
@@ -346,9 +343,9 @@ class _EntreeMessagesContexteState
       ));
       return;
     }
-    // Loi du retour (directeur, 12/12/2026) : revenir d'ou l'on vient. Le fil
-    // garde son adresse (et l'onglet Messages allume) ; la page d'origine,
-    // lue sur l'adresse de la page hote, voyage dans `retour`.
+    // Loi du retour : revenir d'ou l'on vient. Le fil garde son adresse (et
+    // l'onglet Messages allume) ; la page d'origine, lue sur l'adresse de la
+    // page hote, voyage dans `retour`.
     final Uri? origine = adresseRouteurSur(context);
     final String? valide = cheminRetourValide(origine?.toString());
     GoRouter.of(context).go(
@@ -363,8 +360,8 @@ class _EntreeMessagesContexteState
 
   @override
   Widget build(BuildContext context) {
-    // MESSAGERIE-TEMPS-REEL (14/11/2026) : un message recu ou une lecture
-    // faite ailleurs relit l'entree (badge, conversations), sans geste.
+    // Un message recu ou une lecture faite ailleurs relit l'entree (badge,
+    // conversations), sans geste.
     ref.listen<int>(
       etatVeilleMessagesProvider.select((EtatVeilleMessages e) => e.rang),
       (int? _, int _) => unawaited(_charger(silencieux: true)),
@@ -419,8 +416,8 @@ class _EntreeMessagesContexteState
   /// Les conversations ouvertes sur l'objet de la page, et leurs etats.
   Widget? _entreeObjet(String liste) {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // COM-BR-16 : tant que la capacite n'est pas lue (ou en echec), aucune
-    // conversation nouvelle ne s'ouvre ; un fil existant reste lisible.
+    // Tant que la capacite n'est pas lue (ou en echec), aucune conversation
+    // nouvelle ne s'ouvre ; un fil existant reste lisible.
     final bool ecrire =
         ref
             .watch(capacitesCommunicationProvider)
@@ -537,8 +534,8 @@ class _EntreeMessagesContexteState
           ? BadgeNonLu(indicateur: c.attention, compact: true)
           : null,
       onPress: () => unawaited(_ouvrir(c, liste)),
-      // H11 : la ligne touchee montre l'anneau d'attente partage, a la place
-      // de son chevron, le temps que la conversation s'ouvre.
+      // La ligne touchee montre l'anneau d'attente partage, a la place de son
+      // chevron, le temps que la conversation s'ouvre.
       enCours: enOuverture,
     );
   }

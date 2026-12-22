@@ -1,5 +1,5 @@
-// L'adaptateur Supabase des etapes du programme publie (BIBLIOTHEQUE-UNE, D3),
-// par `bibliotheque_etapes_publiees` (direction seulement) : le serveur lit les
+// L'adaptateur Supabase des etapes du programme publie, par
+// `bibliotheque_etapes_publiees` (direction seulement) : le serveur lit les
 // tables du programme si elles existent et rend une liste vide sinon.
 
 import 'package:supabase_flutter/supabase_flutter.dart';

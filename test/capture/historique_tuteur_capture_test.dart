@@ -1,13 +1,12 @@
-// Captures de recette de l'Historique du tuteur (lot E, sous-paquet 2), sur
-// le VRAI routeur : Seances, Observations, detail de seance, detail des
-// observations, a 390x844 et 1440x900, clair et sombre ; deux etats ; et les
-// planches maquette | rendu (V8 D2, V8 D4, ancienne capture Historique).
+// Captures de recette de l'Historique du tuteur, sur le VRAI routeur : Seances,
+// Observations, detail de seance, detail des observations, a 390x844 et
+// 1440x900, clair et sombre ; deux etats ; et les planches maquette | rendu (V8
+// D2, V8 D4, ancienne capture Historique).
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Les
 // planches demandent en plus les maquettes recadrees :
-//   CAPTURE_MAQUETTE_HISTORIQUE_D2, CAPTURE_MAQUETTE_HISTORIQUE_D4,
-//   CAPTURE_MAQUETTE_HISTORIQUE_ANCIENNE.
-// Mode d'emploi : `test/capture/LISEZ-MOI.md`. Donnees : fixtures isolees.
+// CAPTURE_MAQUETTE_HISTORIQUE_D2, CAPTURE_MAQUETTE_HISTORIQUE_D4,
+// CAPTURE_MAQUETTE_HISTORIQUE_ANCIENNE. Donnees : fixtures isolees.
 
 import 'dart:io';
 import 'dart:ui' as ui;

@@ -1,9 +1,8 @@
-// ALERTES-SERVEUR (11/12/2026, migration 20261211294700) : deux alertes
-// nouvelles a la direction, posees par le serveur seul. Le versement de paie
-// manquant le 3 du mois (P9 du guide de l'enseignant) et la garantie d'une
-// demande de creneau a rembourser (VT-PAIEMENT). La sortie d'un enseignant
-// dont l'application est tuee reprend `enseignant_sorti_salle` (GUIDE-PRIME).
-// Les textes ne disent que ce que le serveur a ecrit.
+// Deux alertes nouvelles a la direction, posees par le serveur seul. Le
+// versement de paie manquant le 3 du mois (P9 du guide de l'enseignant) et la
+// garantie d'une demande de creneau a rembourser (VT-PAIEMENT). La sortie d'un
+// enseignant dont l'application est tuee reprend `enseignant_sorti_salle`. Les
+// textes ne disent que ce que le serveur a ecrit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

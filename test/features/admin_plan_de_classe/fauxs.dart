@@ -1,5 +1,4 @@
-// Les doubles du lot PLAN-DE-CLASSE A : un service de gestes en memoire et un
-// programme publie. Ils redisent ce que dit le serveur (prouve en SQL par
+// Ils redisent ce que dit le serveur (prouve en SQL par
 // supabase/tests/scenarios_plan_de_classe_a.sql) ; les tests d'ecran verifient
 // le geste envoye et la phrase montree, jamais une regle recopiee.
 import 'package:rewayah_academy/core/admin/service_diagnostics.dart';

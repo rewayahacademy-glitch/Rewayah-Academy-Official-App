@@ -1,7 +1,5 @@
-// Captures de recette LIVE-PAUSE-01 : la ligne du chrono avec la pause
-// (« Pause dans N min », en cours, prise), le bloc de reglage de la fiche de la
-// classe, a 390 et 1440, clair et sombre. Horloge fixe. Saute sans CAPTURE_DIR.
-// Nommage : livepause01_<ecran>_<etat>_<largeur>_<mode>.
+// Horloge fixe. Saute sans CAPTURE_DIR. Nommage :
+// livepause01_<ecran>_<etat>_<largeur>_<mode>.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

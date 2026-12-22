@@ -209,18 +209,16 @@ class _CommunautePageState extends ConsumerState<CommunautePage> {
     // que la Communaute est ouverte : la page les ecoute, pour qu'un composer
     // ferme puis rouvert retrouve son texte (spec section 8.2).
     ref.watch(portBrouillonsProvider);
-    // Telephone, une publication ou le composer ouvert : la phrase qui
-    // presente la Communaute reste sur le flux. Elle ne prend pas la hauteur
-    // de la publication (COM-RC tour 2, R-01 : a 320, texte x2, elle
-    // occupait quatre lignes au-dessus de la publication).
+    // Telephone, une publication ou le composer ouvert : la phrase qui presente
+    // la Communaute reste sur le flux. Elle ne prend pas la hauteur de la
+    // publication.
     final bool telephone =
         MediaQuery.sizeOf(context).width < AppGabarit.seuilTablette;
     final bool surfacePrincipale =
         telephone && _surface == SurfaceMobile.principal;
-    // COM-RC tour 3 : sur telephone a texte agrandi, la phrase se replie
-    // aussi sur le flux. A 320 et texte x2, elle prenait quatre lignes a
-    // cote du retour et aucune publication n'etait au premier ecran ; le
-    // bandeau des regles dit deja ce qu'est l'espace.
+    // A 320 et texte x2, elle prenait quatre lignes a cote du retour et aucune
+    // publication n'etait au premier ecran ; le bandeau des regles dit deja ce
+    // qu'est l'espace.
     final bool texteAgrandi = SeuilsTexteAgrandi.texteAgrandi(context);
     final bool phraseRepliee = surfacePrincipale || (telephone && texteAgrandi);
     return PageShell(
@@ -230,9 +228,9 @@ class _CommunautePageState extends ConsumerState<CommunautePage> {
       sousTitre: phraseRepliee ? null : c.sousTitre,
       onRetour: _retour,
       defilante: false,
-      // BANDE-SUITE (11/11/2026) : le flux passe sous la barre flottante ;
-      // ce qui defile ajoute l'encart a sa fin, ce qui est fixe en bas
-      // (« Nouvelle publication », « Publier ») se pose au-dessus.
+      // Le flux passe sous la barre flottante ; ce qui defile ajoute l'encart a
+      // sa fin, ce qui est fixe en bas (« Nouvelle publication », « Publier »)
+      // se pose au-dessus.
       encartBasDansLeCorps: true,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints contraintes) {
@@ -264,9 +262,8 @@ class _CommunautePageState extends ConsumerState<CommunautePage> {
       return SingleChildScrollView(
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         child: erreur is CapaciteIndisponible
-            // Le port neutre de production : l'espace n'est pas encore
-            // branche (COM-BR-05). Ni un echec, ni un vide : pas de
-            // « Reessayer ».
+            // Le port neutre de production : l'espace n'est pas encore branche.
+            // Ni un echec, ni un vide : pas de « Reessayer ».
             ? EtatSysteme(
                 nature: NatureEtat.indisponible,
                 titre: t.com.socle.composants.etats.indisponibleTitre,
@@ -350,9 +347,8 @@ class _CommunautePageState extends ConsumerState<CommunautePage> {
       titreContexte: t.com.communaute.regles.panneau,
       surfaceMobile: _surface,
       // Le composer et la publication posent (i) dans leur en-tete
-      // (`RangeeEnteteEspace`) : aucune rangee a part ne prend de hauteur
-      // a la publication, et (i) ne s'empile pas sur la fermeture du
-      // composer (COM-RC tour 2).
+      // (`RangeeEnteteEspace`) : aucune rangee a part ne prend de hauteur a la
+      // publication, et (i) ne s'empile pas sur la fermeture du composer.
       barreDansEntete:
           (_composer && capacites.peutPublier) || _selection != null,
       contexteOuvertInitial: _contexteOuvert,
@@ -378,9 +374,8 @@ class _CommunautePageState extends ConsumerState<CommunautePage> {
                 ),
               ),
               Ecart.hLg,
-              // La largeur de la file (336, R-10) : a 256, l'etiquette
-              // « Rechercher une publication » etait tronquee a 1440
-              // (COM-RC tour 2).
+              // La largeur de la file (336, R-10) : a 256, l'etiquette «
+              // Rechercher une publication » etait tronquee a 1440.
               SizedBox(
                 width: EspaceTravailAdaptatif.largeurListeLarge,
                 child: ChampRecherche(

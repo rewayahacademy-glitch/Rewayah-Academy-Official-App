@@ -1,8 +1,4 @@
-// Captures de recette du sous-paquet LA-4 : questionnaire par eleve
-// /tuteur/parcours/:eleveId (phase A, section A du 05_LOTS_PHASE1.md,
-// sous-paquet 4).
-//
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md). Meme schema que
+// Saute sans CAPTURE_DIR. Meme schema que
 // test/capture/la3_dossier_capture_test.dart.
 
 import 'dart:async';
@@ -229,7 +225,7 @@ void main() {
             portVitrineProvider.overrideWithValue(VitrineDemo()),
           ],
         );
-        // VT-STOCK-E : le parcours de la vitrine s'ouvre sur les jours.
+        // Le parcours de la vitrine s'ouvre sur les jours.
         expect(find.text(t.vitrine.jours1), findsOneWidget);
         debugPrint(
           'PNG ${await capturer(tester, 'la4_offres_390x844_${mode.name}')}',
@@ -257,7 +253,7 @@ void main() {
             portVitrineProvider.overrideWithValue(VitrineDemo()),
           ],
         );
-        // VT-STOCK-E : le parcours de la vitrine s'ouvre sur les jours.
+        // Le parcours de la vitrine s'ouvre sur les jours.
         expect(find.text(t.vitrine.jours1), findsOneWidget);
         debugPrint(
           'PNG ${await capturer(tester, 'la4_offres_1440x900_${mode.name}')}',

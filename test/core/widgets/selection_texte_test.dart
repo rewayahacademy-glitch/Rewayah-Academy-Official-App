@@ -1,6 +1,6 @@
-// Selection du texte (directeur, 07/11/2026) : tout le texte se copie ; la
-// salle, les codes, les coordonnees de versement, les pieces d'identite et
-// les coordonnees d'autrui ne se copient jamais.
+// Selection du texte : tout le texte se copie ; la salle, les codes, les
+// coordonnees de versement, les pieces d'identite et les coordonnees d'autrui
+// ne se copient jamais.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

@@ -1,7 +1,3 @@
-// Images et coeurs de la messagerie (lot IMAGES-MESSAGERIE, plan du directeur
-// du 16/11/2026) : les modeles du client, d'apres le contrat serveur
-// `docs/current/IMAGES-MESSAGERIE.md`.
-//
 // Le client ne voit jamais une cle R2 : il recoit des adresses signees,
 // demandees UNE fois par fil ouvert (miniatures) et une fois par image ouverte
 // en grand (image complete).
@@ -10,7 +6,7 @@ import 'dart:async' show TimeoutException;
 
 import 'package:flutter/foundation.dart';
 
-/// L'etat d'une image de message rendu par le serveur (§4.1).
+/// L'etat d'une image de message rendu par le serveur.
 enum EtatImageMessage {
   /// Depot demande, pas encore confirme (visible de son auteur seulement).
   enAttente,
@@ -41,7 +37,7 @@ class ImageMessage {
     this.etat = EtatImageMessage.confirmee,
   });
 
-  /// Lit l'objet `image` du fil (§4.1) ; `null` si absent ou illisible.
+  /// Lit l'objet `image` du fil ; `null` si absent ou illisible.
   static ImageMessage? depuisJson(Object? json) {
     if (json is! Map) return null;
     final Object? id = json['id'];
@@ -94,8 +90,8 @@ class AdresseImage {
   final DateTime expireLe;
 }
 
-/// Les codes de refus d'un depot d'image (§3.4) : le client se regle sur eux,
-/// jamais sur la phrase du serveur.
+/// Les codes de refus d'un depot d'image : le client se regle sur eux, jamais
+/// sur la phrase du serveur.
 enum RefusImage {
   /// Corps, taille, dimension ou couleur hors bornes.
   demandeInvalide,
@@ -124,8 +120,8 @@ enum RefusImage {
   /// Depot inconnu, confirme, annule ou trop vieux.
   depotIndisponible,
 
-  /// C3 (verification du 04/12, point 2) : abandon refuse, le depot a moins
-  /// de 10 minutes a l'horloge de la base (`depot_en_cours`, 409).
+  /// Abandon refuse, le depot a moins de 10 minutes a l'horloge de la base
+  /// (`depot_en_cours`, 409).
   depotEnCours,
 
   /// Les premiers octets ne sont pas ceux du type annonce.
@@ -192,9 +188,9 @@ enum RefusImage {
   };
 }
 
-/// C3 PHOTOS DU CHAT (revue du 04/12) : vrai pour une panne passagere (reseau,
-/// delai depasse, serveur un instant indisponible) : une nouvelle tentative
-/// peut changer l'issue, et elle n'est jamais retenue comme un « vide ».
+/// C3 PHOTOS DU CHAT : vrai pour une panne passagere (reseau, delai depasse,
+/// serveur un instant indisponible) : une nouvelle tentative peut changer
+/// l'issue, et elle n'est jamais retenue comme un « vide ».
 bool erreurPassagereImage(Object erreur) => switch (erreur) {
   TimeoutException() => true,
   EchecImage(:final RefusImage refus) => refus.reessayable,
@@ -252,8 +248,7 @@ class ImagePrete {
 
 /// Ce qu'un envoi d'image rapporte en route : sa progression (de 0 a 1,
 /// appelable comme une fonction), l'identifiant du message des qu'il est cree
-/// et celui du depot des qu'il est demande (IMAGES-CORRECTIF : la bulle locale
-/// garde l'identifiant du message serveur, et « Supprimer » annule le depot).
+/// et celui du depot des qu'il est demande.
 class ProgressionImage {
   /// Cree le suivi.
   const ProgressionImage(this._fraction, {this.surMessage, this.surDepot});
@@ -292,9 +287,7 @@ abstract interface class SourceImagesFil {
   /// demande, gardee jusqu'a l'expiration (1 h). Une image retiree n'a pas
   /// d'entree.
   ///
-  /// [frais] : ignore ce qui a ete garde et relit le serveur (IMAGES-CORRECTIF :
-  /// une image arrivee depuis la derniere lecture n'est pas dans la liste
-  /// gardee).
+  /// [frais] : ignore ce qui a ete garde et relit le serveur.
   Future<Map<String, AdresseImage>> miniatures({bool frais = false});
 
   /// L'adresse de l'image complete [imageId] ; `null` si elle est retiree.
@@ -319,10 +312,10 @@ abstract interface class SecoursImagesFil {
   AdresseImage? miniatureGardee(String imageId);
 }
 
-/// C3 PHOTOS DU CHAT (revue du 04/12, point 2) : une source qui fait savoir
-/// quand de nouveaux octets d'images sont gardes. Une bulle en echec les
-/// reprend d'elle-meme (une lecture du serveur reussie apres son echec, ou
-/// faite pour une autre bulle). Facultatif, on le teste par `is`.
+/// C3 PHOTOS DU CHAT : une source qui fait savoir quand de nouveaux octets
+/// d'images sont gardes. Une bulle en echec les reprend d'elle-meme (une
+/// lecture du serveur reussie apres son echec, ou faite pour une autre bulle).
+/// Facultatif, on le teste par `is`.
 abstract interface class EcouteImagesFil {
   /// Notifie a chaque image gardee.
   Listenable get octetsArrives;
@@ -332,9 +325,8 @@ abstract interface class EcouteImagesFil {
   AdresseImage? octetsGardes(String imageId);
 }
 
-/// C3 PHOTOS DU CHAT (relecture adverse du 04/12, points 1 et 2) : une
-/// source qui sait dire l'age du depot d'une image restee « en attente » et
-/// l'abandonner. Facultatif, on le teste par `is`.
+/// C3 PHOTOS DU CHAT : une source qui sait dire l'age du depot d'une image
+/// restee « en attente » et l'abandonner. Facultatif, on le teste par `is`.
 abstract interface class DepotsEnAttenteFil {
   /// Revue adverse finale du 04/12, point 2 : l'age du depot de [imageId],
   /// CALCULE PAR LA BASE (`age_s` de `message_image_lire_depot`), ou `null`
@@ -347,8 +339,7 @@ abstract interface class DepotsEnAttenteFil {
   Future<IssueAbandon> abandonnerDepot(String imageId);
 }
 
-/// C3 (verification du 04/12, point 1) : ce qu'est devenu un depot apres
-/// « Supprimer ».
+/// Ce qu'est devenu un depot apres « Supprimer ».
 enum IssueAbandon {
   /// Abandonne : le message n'est plus rendu.
   abandonne,
@@ -361,9 +352,9 @@ enum IssueAbandon {
   retiree,
 }
 
-/// C3 PHOTOS DU CHAT (revue finale du 04/12, point 4) : une source qui sait
-/// abandonner la lecture d'une image complete encore en file d'attente quand
-/// la bulle qui l'attendait disparait. Facultatif, on le teste par `is`.
+/// C3 PHOTOS DU CHAT : une source qui sait abandonner la lecture d'une image
+/// complete encore en file d'attente quand la bulle qui l'attendait disparait.
+/// Facultatif, on le teste par `is`.
 abstract interface class AbandonImagesFil {
   /// La bulle de [imageId] n'attend plus son image complete : si sa lecture
   /// n'est pas encore partie et que personne d'autre ne l'attend, elle est

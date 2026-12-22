@@ -1,6 +1,5 @@
-/// La feuille « Confier la classe … à un autre enseignant » de la direction
-/// (regle du directeur du 31/10/2026 : « la direction peut retirer la
-/// classe »), ouverte depuis une ligne du bilan des remplacements.
+/// La feuille « Confier la classe … à un autre enseignant » de la direction,
+/// ouverte depuis une ligne du bilan des remplacements.
 ///
 /// Le serveur decide de tout (`reaffecter_enseignant_classe`, migration
 /// `20261103100000`) : il ne propose que les enseignants que les regles de
@@ -9,8 +8,8 @@
 /// paie, journalise la decision et previent les deux enseignants et les
 /// familles. La consequence est dite avant le choix (K-58).
 ///
-/// Etats : chargement, liste (`SelecteurPersonne` : squelette, vide, echec
-/// avec « Reessayer »), refus du serveur en phrase (K-59), hors ligne par
+/// Etats : chargement, liste (`SelecteurPersonne` : squelette, vide, echec avec
+/// « Reessayer »), refus du serveur en phrase (K-59), hors ligne par
 /// `BasDeFeuille`, confirmation.
 library;
 

@@ -114,7 +114,7 @@ class _Synthese extends ConsumerWidget {
             classes.first.classe.groupeId,
             eleveId: profil.eleveId,
           )
-        // DECISION-OFFRES-GROUPES-2026-10-09 : pas de catalogue, le parcours.
+        // Pas de catalogue, le parcours.
         : Routes.parcoursPour(profil.eleveId);
 
     return ColonnesFiche(

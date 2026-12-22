@@ -1,8 +1,8 @@
-// VT-STOCK-E (directeur, 01/12/2026) : ce que la famille a deja repondu dans
-// le parcours « Choisir un creneau », garde HORS de l'ecran. Quitter (la
-// croix), revenir d'un pas, aller voir une autre page puis revenir : les
-// jours, l'heure et la place choisie restent, et l'Accueil dit « Reprendre »
-// a l'etape ou l'on etait. En memoire seulement, pour la session.
+// Ce que la famille a deja repondu dans le parcours « Choisir un creneau »,
+// garde HORS de l'ecran. Quitter (la croix), revenir d'un pas, aller voir une
+// autre page puis revenir : les jours, l'heure et la place choisie restent, et
+// l'Accueil dit « Reprendre » a l'etape ou l'on etait. En memoire seulement,
+// pour la session.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,8 +67,7 @@ class BrouillonVitrine {
   /// L'heure choisie chez la famille.
   final int? heure;
 
-  /// HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : la minute
-  /// de [heure] (0, 15, 30 ou 45).
+  /// La minute de [heure] (0, 15, 30 ou 45).
   final int minute;
 
   /// L'heure et sa minute, en minutes depuis minuit, ou `null`.

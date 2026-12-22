@@ -1,8 +1,8 @@
-// L5, L7 et L8 (maquettes famille, 11/12/2026) : captures R3 de la classe d'un
-// enfant, de l'historique et du compte. Sautees sans CAPTURE_DIR.
+// L5, L7 et L8 : captures R3 de la classe d'un enfant, de l'historique et du
+// compte. Sautees sans CAPTURE_DIR.
 //
-// Donnees fictives : le foyer de demonstration de la Finance (trois enfants,
-// un a regulariser), une dette de la famille, la classe fictive A avec sa
+// Donnees fictives : le foyer de demonstration de la Finance (trois enfants, un
+// a regulariser), une dette de la famille, la classe fictive A avec sa
 // progression, les seances du foyer A. Regenerer :
 // `CAPTURE_DIR=<dossier> flutter test test/features/maquettes_l5_l7_l8/capture_l5_l7_l8_test.dart`.
 //

@@ -1,8 +1,6 @@
-// Le port du candidat pour ses autres competences : `PortAutresCompetences`
-// (`CAND-07`, « Vos autres talents », `CAND-BR-19`,
-// `docs/current/CANDIDATURES/CONTRAT_PORTS_CANDIDATURES.md`, section 3 bis), et
-// celui du catalogue des competences, que lit la direction : `PortCatalogueCompetences`
-// (section 3 ter).
+// Le port du candidat pour ses autres competences : `PortAutresCompetences`, et
+// celui du catalogue des competences, que lit la direction :
+// `PortCatalogueCompetences` (section 3 ter).
 //
 // **Ce n'est pas un etat.** Ni `etat_dossier()` ni la candidature n'en portent
 // rien : ce port lit et ecrit ses propres reponses, que ni un controle de
@@ -11,9 +9,9 @@
 // Les refus metier arrivent dans la reponse du serveur et deviennent ici des
 // exceptions typees ([RefusAutresCompetences]) : l'ecran dit chacun en mots,
 // avec quoi faire (K-59), jamais un code. Un refus ne laisse aucune ecriture.
-// Un port dont le lot serveur manque leve `CapaciteIndisponible('CAND-BR-19')` ;
-// l'ecran le dit sans « Reessayer ». Une panne de reseau est
-// `HorsLigneCandidature` : ce qui a ete envoye est alors non confirme.
+// Un port dont le lot serveur manque leve `CapaciteIndisponible` ; l'ecran le
+// dit sans « Reessayer ». Une panne de reseau est `HorsLigneCandidature` : ce
+// qui a ete envoye est alors non confirme.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,7 +87,7 @@ abstract interface class PortAutresCompetences {
   /// Les reponses de la personne, si elle peut enregistrer, et le referentiel
   /// (catalogue et listes fermees). `PermissionInsuffisante` quand le compte
   /// n'est pas le titulaire d'une candidature d'enseignant ;
-  /// `CapaciteIndisponible('CAND-BR-19')` sans lot serveur.
+  /// `CapaciteIndisponible` sans lot serveur.
   Future<AutresCompetences> lire();
 
   /// Enregistre les reponses. [domaines] : au moins un code du catalogue, chacun
@@ -127,7 +125,7 @@ abstract interface class PortCatalogueCompetences {
 }
 
 /// L'identifiant de la dependance serveur des autres competences et de leur
-/// catalogue (`CAND-BR-19`), pour la trace et les tests : jamais affiche.
+/// catalogue, pour la trace et les tests : jamais affiche.
 const String dependanceAutresCompetences = 'CAND-BR-19';
 
 /// Le port des autres competences : absent avant le branchement serveur.

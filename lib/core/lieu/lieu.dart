@@ -1,10 +1,10 @@
-// HORLOGE-ET-LIEU, partie B (12/11/2026, H5) : la ville de chacun.
+// Partie B : la ville de chacun.
 //
 // Chaque foyer (par son adulte) et chaque enseignant indique sa ville : le nom,
-// le pays, le fuseau et le CENTRE de la ville, jamais une adresse ni la position
-// de l'appareil. La liste est cote serveur (`public.villes_ref`, GeoNames,
-// CC BY 4.0) ; le client n'envoie jamais qu'un identifiant de ville, et le
-// serveur recopie tout le reste.
+// le pays, le fuseau et le CENTRE de la ville, jamais une adresse ni la
+// position de l'appareil. La liste est cote serveur (`public.villes_ref`,
+// GeoNames, CC BY 4.0) ; le client n'envoie jamais qu'un identifiant de ville,
+// et le serveur recopie tout le reste.
 //
 // Un enfant ne saisit rien : il herite de la ville de son foyer.
 

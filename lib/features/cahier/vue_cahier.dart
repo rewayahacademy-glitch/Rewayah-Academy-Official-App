@@ -6,8 +6,7 @@ import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/presence/etat_eleve_en_salle.dart';
 import '../../core/presence/service_presence.dart';
 
-/// Ce que l'ecran du cahier de transmission (`ENS-04`) montre, a un instant
-/// donne.
+/// Ce que l'ecran du cahier de transmission montre, a un instant donne.
 ///
 /// Cinq etats, et non quatre : `vide` et `erreur` disent deux choses
 /// differentes. « Aucun constat n'a pu etre deduit pour cette seance » est une
@@ -240,9 +239,9 @@ class StatutsCahier {
           absents++;
         case EtatPresence.enRetard:
           enRetard++;
-        // S05 : tout autre etat (attente, coupure, sortie, a confirmer,
-        // inconnu...) est compte, jamais perdu : la somme des quatre
-        // compteurs egale le nombre d'eleves.
+        // Tout autre etat (attente, coupure, sortie, a confirmer, inconnu...)
+        // est compte, jamais perdu : la somme des quatre compteurs egale le
+        // nombre d'eleves.
         default:
           aConfirmer++;
       }
@@ -271,11 +270,11 @@ class StatutsCahier {
   int get total => presents + absents + enRetard + aConfirmer;
 }
 
-/// La position de reprise proposee (doc 04 §20.1) : la position de lecture
-/// commune des eleves, quand ils en ont une et qu'elle est la meme pour tous.
+/// La position de reprise proposee : la position de lecture commune des eleves,
+/// quand ils en ont une et qu'elle est la meme pour tous.
 ///
-/// Des positions differentes ne donnent **aucune** proposition : la machine
-/// ne choisit pas a la place de l'enseignant (K-45, point 4).
+/// Des positions differentes ne donnent **aucune** proposition : la machine ne
+/// choisit pas a la place de l'enseignant (K-45, point 4).
 PositionLecture? repriseProposee(List<ParticipantBrouillon> participants) {
   PositionLecture? commune;
   for (final ParticipantBrouillon p in participants) {

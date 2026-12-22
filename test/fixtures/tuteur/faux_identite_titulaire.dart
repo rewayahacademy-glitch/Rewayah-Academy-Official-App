@@ -1,7 +1,7 @@
 // Double du port d'identite du titulaire (contrat K6).
 //
-// PROPRIETE : coordinateur (`test/fixtures/tuteur/`). Aucun nom ni courriel
-// reels : le domaine `.test` est reserve et ne recoit aucun courrier.
+// Aucun nom ni courriel reels : le domaine `.test` est reserve et ne recoit
+// aucun courrier.
 
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/port_identite_titulaire.dart';
@@ -16,8 +16,8 @@ const IdentiteTitulaire titulaireFoyerA = IdentiteTitulaire(
   statut: AccountStatus.active,
 );
 
-/// Le port d'identite, en memoire. La modification reste indisponible, comme
-/// en production (DB-CPT-01).
+/// Le port d'identite, en memoire. La modification reste indisponible, comme en
+/// production.
 class FauxIdentiteTitulaire implements PortIdentiteTitulaire {
   /// Cree le faux.
   FauxIdentiteTitulaire({this.identite = titulaireFoyerA});

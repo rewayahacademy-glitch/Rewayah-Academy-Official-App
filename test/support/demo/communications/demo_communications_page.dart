@@ -1,15 +1,14 @@
-// Les Communications en demonstration : /demo/communications (hors
-// production, COM-F).
+// Les Communications en demonstration : /demo/communications.
 //
 // Sans parametre : un lien par voie (Messages, Vocal, Communaute, Le Studio,
 // Annonces). Avec `voie=...` (et `role=...`, lu par la voie) : l'ecran de
-// demonstration de la voie, qui vit dans son propre fichier
-// (`com_*_demo.dart`) et que seule la voie remplit (`02_DECOUPAGE`, regle
-// des fichiers 1). Le socle ne sait rien de ce qu'une voie montre.
+// demonstration de la voie, qui vit dans son propre fichier (`com_*_demo.dart`)
+// et que seule la voie remplit (`02_DECOUPAGE`, regle des fichiers 1). Le socle
+// ne sait rien de ce qu'une voie montre.
 //
 // **Jamais en production** : la route n'est enregistree que si
-// `environnementAutoriseDemo` l'autorise (DEMO-ENV-1, lecon 14), et aucune
-// voie ne branche de port reel ici (K-28).
+// `environnementAutoriseDemo` l'autorise, et aucune voie ne branche de port
+// reel ici (K-28).
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -30,19 +29,19 @@ import 'com_vocal_demo.dart';
 
 /// Les cinq voies des Communications, dans l'ordre du decoupage.
 enum VoieDemoCommunications {
-  /// Messages metier (COM-MSG).
+  /// Messages metier.
   messages,
 
-  /// Message vocal (COM-VOC).
+  /// Message vocal.
   vocal,
 
-  /// Communaute enseignants (COM-COMU).
+  /// Communaute enseignants.
   communaute,
 
-  /// Le Studio (COM-STU).
+  /// Le Studio.
   studio,
 
-  /// Annonces et notifications (COM-ANN).
+  /// Annonces et notifications.
   annonces,
 }
 

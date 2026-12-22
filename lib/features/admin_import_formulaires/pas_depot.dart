@@ -1,10 +1,10 @@
-// Pas 1 de l'import des formulaires (`ADM-23`) : deposer le fichier.
+// Pas 1 de l'import des formulaires : deposer le fichier.
 //
 // Une seule question : quel fichier ? La reponse est une carte qu'on touche (le
 // selecteur du systeme) : aucune frappe, aucun collage. Le classeur et l'onglet
 // se deduisent du nom du fichier (« classeur - onglet.csv », ce qu'exporte
-// Google Sheets) ; on ne les tape que pour les corriger. Rien n'est envoye avant
-// « Analyser le fichier ».
+// Google Sheets) ; on ne les tape que pour les corriger. Rien n'est envoye
+// avant « Analyser le fichier ».
 library;
 
 import 'dart:async';

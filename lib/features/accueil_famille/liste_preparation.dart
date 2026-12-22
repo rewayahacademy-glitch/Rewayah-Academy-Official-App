@@ -87,12 +87,11 @@ class EnteteSection extends StatelessWidget {
 /// « Avant le prochain cours » : au plus trois actions, puis le lien vers le
 /// travail complet de la classe (mandat, Accueil).
 ///
-/// Les cercles sont **decoratifs** : aucune coche locale sans service
-/// (l'ecriture « fait » est la dependance DB-CRS-10), et « fait » ne vaudrait
-/// pas competence acquise. Quatre etats, jamais confondus :
+/// Les cercles sont **decoratifs** : aucune coche locale sans service, et «
+/// fait » ne vaudrait pas competence acquise. Quatre etats, jamais confondus :
 ///
 /// - port non branche (`null`, aujourd'hui) ou classe inconnue : une phrase
-///   honnete, **jamais** « Rien a preparer » ;
+/// honnete, **jamais** « Rien a preparer » ;
 /// - lecture en cours : squelette ; lecture en echec : une phrase ;
 /// - liste vide d'un port branche : « Rien a preparer pour l'instant » ;
 /// - des actions : au plus trois lignes d'au moins 48, filets en retrait.
@@ -118,8 +117,8 @@ class ListePreparation extends StatelessWidget {
 
     final Widget corps;
     if (valeur == null) {
-      // L4-05 : classe inconnue, rien a lire. Dire « pas encore relie »
-      // serait faux (le port est branche) ; la section n'invente rien.
+      // Classe inconnue, rien a lire. Dire « pas encore relie » serait faux (le
+      // port est branche) ; la section n'invente rien.
       corps = const SizedBox.shrink();
     } else if (valeur.hasError && valeur.error is CapaciteIndisponible) {
       corps = Text(t.tuteur.accueil.travailIndisponible, style: discret);

@@ -1,9 +1,9 @@
-// IMAGES-MESSAGERIE (plan du directeur du 16/11/2026) : la photo choisie est
-// reduite SUR L'APPAREIL avant tout envoi, jamais sur le serveur.
+// La photo choisie est reduite SUR L'APPAREIL avant tout envoi, jamais sur le
+// serveur.
 //
 // - le plus grand cote tient en 1600 points ; JPEG qualite 0,8 (puis 0,6 une
-//   seule fois si l'image depasse 2 Mo). Navigateur : le canevas ne recopie
-//   ni l'EXIF ni le GPS. Ailleurs : `flutter_image_compress`, `keepExif: false` ;
+// seule fois si l'image depasse 2 Mo). Navigateur : le canevas ne recopie ni
+// l'EXIF ni le GPS. Ailleurs : `flutter_image_compress`, `keepExif: false` ;
 // - une miniature de 320 de cote, et la couleur moyenne lue sur elle ;
 // - limites du serveur : image 2 Mo, miniature 100 Ko, source 15 Mo.
 //
@@ -125,7 +125,7 @@ Future<ImagePrete> preparerImage(
     }
   }
   if (mini == null) throw const EchecImage(RefusImage.imageTropGrosse);
-  // Mesure du temps de preparation sur l'appareil (IMAGES-CORRECTIF, B).
+  // Mesure du temps de preparation sur l'appareil.
   journalDev(
     '[images-temps] preparation sur l\'appareil : ${chrono.elapsedMilliseconds} ms '
     '(source ${source.length} o, image ${image.octets.length} o, '

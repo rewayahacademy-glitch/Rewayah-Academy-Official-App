@@ -20,10 +20,9 @@ import '../inscription_page.dart';
 ///
 /// Une question de plus, seulement pour le candidat enseignant dont le nom
 /// saisi n'est pas en alphabet latin : « Votre nom en lettres latines », avec
-/// une proposition de translitteration que la personne corrige ou confirme
-/// (decision du directeur du 23/10/2026). La proposition n'est jamais envoyee
-/// d'elle-meme : seul le texte qui reste dans ce champ, a « Continuer », part
-/// au serveur apres l'inscription.
+/// une proposition de translitteration que la personne corrige ou confirme. La
+/// proposition n'est jamais envoyee d'elle-meme : seul le texte qui reste dans
+/// ce champ, a « Continuer », part au serveur apres l'inscription.
 class IdentiteEtape extends ConsumerStatefulWidget {
   /// Cree l'etape.
   const IdentiteEtape({super.key});
@@ -46,10 +45,7 @@ class _IdentiteEtapeState extends ConsumerState<IdentiteEtape> {
   /// plus.
   bool _latinModifie = false;
 
-  /// V1-NOMS-DOUBLES (directeur, 29/11/2026) : la question en attente (un nom
-  /// ecrit deux fois, le nom dans le prenom), la reponse en cours et les motifs
-  /// auxquels la personne a repondu « c'est voulu ». Jamais de correction sans
-  /// reponse.
+  /// Jamais de correction sans reponse.
   ConstatNom? _constat;
   ReponseNom? _reponseNom;
   bool _reponseDemandee = false;
@@ -129,9 +125,8 @@ class _IdentiteEtapeState extends ConsumerState<IdentiteEtape> {
     });
   }
 
-  /// NOM-PROPRE (INCIDENT-CANDIDATS, 14/11/2026) : vide, la reponse est
-  /// demandee ; sinon, des lettres, sans chiffres ni signes (la regle du
-  /// serveur, `private.nom_propre_valide`).
+  /// Vide, la reponse est demandee ; sinon, des lettres, sans chiffres ni
+  /// signes (la regle du serveur, `private.nom_propre_valide`).
   String? _erreur(TextEditingController champ, String enLettres) {
     if (!_tente) return null;
     if (champ.text.trim().isEmpty) return t.inscription.champRequis;
@@ -204,18 +199,17 @@ class _IdentiteEtapeState extends ConsumerState<IdentiteEtape> {
         .usage;
     return CoquilleEtape(
       route: _route,
-      // UX-024 (FOYER-UX, 06/11/2026) : le parent tapait le nom de l'enfant.
+      // Le parent tapait le nom de l'enfant.
       question: usage == UsageInscription.famille
           ? t.inscription.identiteQuestionFamille
           : t.inscription.identiteQuestion,
       // K-47 : seul l'enseignant depose une piece ; le tuteur n'en entend pas
-      // parler. CAND-04 : l'enseignant est un candidat (avec ou sans code), la
-      // phrase d'accueil precede la raison. UX-024 : le parent lit que ce nom
-      // est le sien, pas celui de l'enfant.
+      // parler. L'enseignant est un candidat (avec ou sans code), la phrase
+      // d'accueil precede la raison. Le parent lit que ce nom est le sien, pas
+      // celui de l'enfant.
       explication: switch (usage) {
         UsageInscription.enseignant =>
-          // CANDIDATURE-UX (directeur, 14/11/2026) : dire des l'accueil que
-          // candidater est gratuit.
+          // Dire des l'accueil que candidater est gratuit.
           '${t.inscription.candidat.accueil} '
               '${t.inscription.candidat.gratuit} '
               '${t.inscription.identiteRaison}',
@@ -262,8 +256,8 @@ class _IdentiteEtapeState extends ConsumerState<IdentiteEtape> {
                   : TextInputAction.done,
               remplissage: const <String>[AutofillHints.familyName],
               erreur: _erreur(_nom, t.inscription.nomEnLettresNom),
-              // NOM-PROPRE : le candidat enseignant enverra une piece
-              // d'identite ; la famille n'en entend pas parler (K-47).
+              // Le candidat enseignant enverra une piece d'identite ; la
+              // famille n'en entend pas parler (K-47).
               aide: _enseignant ? t.inscription.commeSurLaPiece : null,
             ),
             if (_constat != null) ...<Widget>[

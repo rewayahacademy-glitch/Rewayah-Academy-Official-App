@@ -205,10 +205,10 @@ class InvitationPush extends Notifier<EtatInvitationPush> {
     await verifier();
   }
 
-  /// H3 (17/12/2026) : l'appareil se croit abonne, mais le serveur ne le
-  /// connait plus (le service de push l'a refuse, le serveur l'a retire :
-  /// `push_consigner_refus`). Il se reabonne seul, avec un abonnement neuf,
-  /// sans rien demander : l'autorisation est deja donnee.
+  /// L'appareil se croit abonne, mais le serveur ne le connait plus (le service
+  /// de push l'a refuse, le serveur l'a retire : `push_consigner_refus`). Il se
+  /// reabonne seul, avec un abonnement neuf, sans rien demander :
+  /// l'autorisation est deja donnee.
   Future<void> _renouvelerSiInconnu(
     NavigateurPush navigateur,
     PortPush port,

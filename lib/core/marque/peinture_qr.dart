@@ -4,17 +4,15 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../widgets/brand_logo.dart' show cheminDepuisTrace;
 import 'logo_traces.g.dart';
 
-/// Le QR d'un lien public de l'academie, l'icone du logo en son centre
-/// (directeur, 22/12/2026 : « si les qr code peut afficher le logo (icone) tant
-/// mieux »).
+/// Le QR d'un lien public de l'academie, l'icone du logo en son centre.
 ///
-/// L'icone prend une fenetre blanche de modules entiers, moins de 8 % du dessin ;
-/// le code est ecrit au niveau de correction Q (un quart du dessin peut
+/// L'icone prend une fenetre blanche de modules entiers, moins de 8 % du dessin
+/// ; le code est ecrit au niveau de correction Q (un quart du dessin peut
 /// manquer) : plus haut, les modules seraient plus fins et se liraient de moins
 /// loin. Le symbole est peint depuis les traces du logo, jamais redessine.
 ///
-/// Pour un lien public seulement : un code d'appairage ou de double verification
-/// reste nu.
+/// Pour un lien public seulement : un code d'appairage ou de double
+/// verification reste nu.
 class PeintreQrMarque extends CustomPainter {
   /// Cree le peintre de [code].
   PeintreQrMarque({

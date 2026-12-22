@@ -1,13 +1,12 @@
-// I1 (02/11/2026) : l'invitation des familles importees, la marque de
-// l'invitation d'enseignant en cours (UX-013, UX-017), et la page d'un lien
-// de connexion deja servi (UX-018).
+// L'invitation des familles importees, la marque de l'invitation d'enseignant
+// en cours, et la page d'un lien de connexion deja servi.
 //
 // Ce que le test prouve : les etats du bloc des familles (port absent,
 // chargement, contenu, vide, erreur, hors ligne), l'envoi a une famille (le
 // port est appele, le message le dit, la liste est relue), l'envoi a toutes
-// derriere une confirmation qui dit le nombre (annuler n'envoie rien), le
-// refus quand le nombre a change ; la marque d'invitation (code garde,
-// expiration, effacement) ; 320 px texte x2 sans debordement.
+// derriere une confirmation qui dit le nombre (annuler n'envoie rien), le refus
+// quand le nombre a change ; la marque d'invitation (code garde, expiration,
+// effacement) ; 320 px texte x2 sans debordement.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

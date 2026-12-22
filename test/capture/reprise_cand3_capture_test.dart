@@ -1,14 +1,12 @@
-// Captures R3 de REPRISE-CAND-3 (08/11/2026) : la synthese de la file des
-// candidatures, reprise de la PR 45 sur main, a la place de la carte
-// « A traiter ». Donnees de test uniquement (`faux_candidatures_direction.dart`),
-// aucune personne reelle.
+// Donnees de test uniquement (`faux_candidatures_direction.dart`), aucune
+// personne reelle.
 //
 // Scenes, en francais et en arabe, a 390 et a 1440 (haut de la page) :
 // 1. deux alertes servies par le serveur (12 et 2), deux non servies : rien
-//    n'est dit pour elles ;
+// n'est dit pour elles ;
 // 2. les quatre alertes servies a zero : « Rien a traiter ».
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

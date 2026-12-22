@@ -1,8 +1,8 @@
-// BULLES-MESSAGERIE : captures R3 (sautees sans CAPTURE_DIR). Telephone
-// 390 x 844 et ordinateur 1440 x 900, en francais et en arabe, en clair et en
-// sombre, sur la conversation `fil-bulles` (messages courts et longs, un
-// message arabe dans l'interface francaise, deux jours, un groupe de messages
-// rapproches) et sur la liste des conversations.
+// Captures R3 (sautees sans CAPTURE_DIR). Telephone 390 x 844 et ordinateur
+// 1440 x 900, en francais et en arabe, en clair et en sombre, sur la
+// conversation `fil-bulles` (messages courts et longs, un message arabe dans
+// l'interface francaise, deux jours, un groupe de messages rapproches) et sur
+// la liste des conversations.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

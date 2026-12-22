@@ -9,21 +9,20 @@ import 'selecteur_section.dart';
 
 /// La sous-navigation d'un domaine admin qui a plusieurs fonctions pairs.
 ///
-/// **Premier domaine a en avoir besoin : Pedagogie**, avec ses cinq
-/// fonctions (Diagnostics, Progression, Evaluations, Programmes, Qualite).
-/// Configuration en a trois ou quatre, Personnes et Securite et audit deux.
+/// **Premier domaine a en avoir besoin : Pedagogie**, avec ses cinq fonctions
+/// (Diagnostics, Progression, Evaluations, Programmes, Qualite). Configuration
+/// en a trois ou quatre, Personnes et Securite et audit deux.
 ///
-/// Se pose dans `PageShell.entete` -- « ce qui suit immediatement le titre
-/// et ne defile pas ». Chaque section est une **route distincte**, pas un
-/// panneau local : le choix passe par `GoRouter`, meme mecanique que
+/// Se pose dans `PageShell.entete` -- « ce qui suit immediatement le titre et
+/// ne defile pas ». Chaque section est une **route distincte**, pas un panneau
+/// local : le choix passe par `GoRouter`, meme mecanique que
 /// `_CoquilleAdmin.aller()` (`core/router/app_router.dart`).
 ///
-/// **Ce n'est plus une rangee d'onglets qui defile** (revue du directeur,
-/// 01/10/2026, ONGLETS-1) : le rendu est celui de [SelecteurSection], qui
-/// choisit selon le nombre de sections et la largeur entre un controle
-/// segmente (quatre au plus sur telephone, ou en ligne sur grand ecran) et un
-/// menu deroulant qui affiche la section courante. Aucun defilement
-/// horizontal, aucun onglet cache hors de la vue.
+/// **Ce n'est plus une rangee d'onglets qui defile** : le rendu est celui de
+/// [SelecteurSection], qui choisit selon le nombre de sections et la largeur
+/// entre un controle segmente (quatre au plus sur telephone, ou en ligne sur
+/// grand ecran) et un menu deroulant qui affiche la section courante. Aucun
+/// defilement horizontal, aucun onglet cache hors de la vue.
 class SousNavigationDomaine extends StatelessWidget {
   /// Cree la sous-navigation.
   const SousNavigationDomaine({
@@ -34,7 +33,7 @@ class SousNavigationDomaine extends StatelessWidget {
   });
 
   /// Cree la sous-navigation depuis des onglets deja filtres et l'index de
-  /// l'actif dans cette liste (PORTS-COMPTABLE : `ongletsComptableOuverts`).
+  /// l'actif dans cette liste.
   SousNavigationDomaine.depuis(
     ({List<({String libelle, String chemin})> onglets, int indexActif})
     ouverts, {
@@ -116,17 +115,17 @@ class _SousNavigation extends StatelessWidget {
     if (onglets.length < 2) {
       return const SizedBox.shrink();
     }
-    // NAV-SOUS-LIENS (14/11/2026) : sur tablette et ordinateur, quand le
-    // panneau de la direction montre deja chacune de ces pages en sous-lien,
-    // la page ne repete pas la navigation en onglets ou en menu deroulant.
+    // Sur tablette et ordinateur, quand le panneau de la direction montre deja
+    // chacune de ces pages en sous-lien, la page ne repete pas la navigation en
+    // onglets ou en menu deroulant.
     if (SousLiensCoquille.couvre(
       context,
       onglets.map((({String libelle, String chemin}) o) => o.chemin),
     )) {
       return const SizedBox.shrink();
     }
-    // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : l'avis reste en haut
-    // de l'ecran ; cette navigation, dans la page, ne le fait plus descendre.
+    // L'avis reste en haut de l'ecran ; cette navigation, dans la page, ne le
+    // fait plus descendre.
     return SelecteurSection<int>(
       libelle: t.commun.sections.page,
       menuAuContenu: menuAuContenu,

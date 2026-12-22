@@ -1,7 +1,6 @@
-// REGLAGES-PAIE (11/12/2026) : la direction fixe le minimum de versement des
-// remplacements (P5 du guide) depuis la paie des enseignants ; le detail de la
-// paie d'un enseignant montre sa part des remplacements et la correction de
-// paie de decembre (PAIE-SUITE).
+// La direction fixe le minimum de versement des remplacements (P5 du guide)
+// depuis la paie des enseignants ; le detail de la paie d'un enseignant montre
+// sa part des remplacements et la correction de paie de decembre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -91,7 +90,7 @@ class _Port implements PortReglagesPaie {
     return r;
   }
 
-  // H1-SUITE : la file des seances a decider n'est pas l'objet de ce test.
+  // La file des seances a decider n'est pas l'objet de ce test.
   @override
   Future<SeancesPaieADecider> seancesADecider() =>
       Future<SeancesPaieADecider>.error(const CapaciteIndisponible('H1-SUITE'));

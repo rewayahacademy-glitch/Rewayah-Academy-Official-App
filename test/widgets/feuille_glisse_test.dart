@@ -1,11 +1,8 @@
-// GARDE-FOUS-COHERENCE (11/12/2026) : une feuille du bas (`AppBottomSheet`,
-// telephone) dont le contenu est plus haut que l'ecran se ferme quand on la
-// tire vers le bas, meme si le doigt part du milieu du contenu, tant que le
-// contenu est tout en haut (defilement a 0). C'est le geste de toutes les
-// feuilles du systeme : le contenu defile vers le haut, la feuille descend.
-//
-// Corrige par NAV-FAMILLE-ENSEIGNANT (11/12/2026) : `_GardeGlissement`
-// (`app_bottom_sheet.dart`) ecoute le defilement du corps.
+// Une feuille du bas (`AppBottomSheet`, telephone) dont le contenu est plus
+// haut que l'ecran se ferme quand on la tire vers le bas, meme si le doigt part
+// du milieu du contenu, tant que le contenu est tout en haut (defilement a 0).
+// C'est le geste de toutes les feuilles du systeme : le contenu defile vers le
+// haut, la feuille descend.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -83,9 +80,9 @@ void main() {
     },
   );
 
-  // NAV-FAMILLE-ENSEIGNANT, correctif CI (AD-11) : le clavier qui arrive
-  // ramene le champ (defilement) pendant que la mise en page change ; la
-  // garde du glissement ne lit jamais une taille sale.
+  // Correctif CI : le clavier qui arrive ramene le champ (defilement) pendant
+  // que la mise en page change ; la garde du glissement ne lit jamais une
+  // taille sale.
   testWidgets('telephone 390 : feuille avec un champ, le clavier arrive, '
       'aucune erreur', (WidgetTester tester) async {
     tester.view.devicePixelRatio = 1;

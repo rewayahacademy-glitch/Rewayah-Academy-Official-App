@@ -6,9 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/enums.dart';
 
 /// Ce que vaut une regle pour un profil, et ce qu'elle vaudrait sans surcharge.
-///
-/// Les deux valeurs voyagent ensemble : `ADM-06` les affiche cote a cote pour
-/// que l'ecart se voie sans calcul mental.
 @immutable
 class RegleProfil {
   /// Cree une regle lue.
@@ -57,10 +54,8 @@ class RegleProfil {
 
 /// Une surcharge close, telle que `rule_overrides` la conserve.
 ///
-/// Une regle ne se supprime pas : « la seance durait 45 minutes ce jour-la » est
-/// une phrase qui doit se verifier six mois plus tard. `ADM-06` affiche donc ces
-/// lignes sous la valeur courante, avec les deux motifs : celui de la pose et
-/// celui de la cloture.
+/// Une regle ne se supprime pas : « la seance durait 45 minutes ce jour-la »
+/// est une phrase qui doit se verifier six mois plus tard.
 @immutable
 class SurchargeClose {
   /// Cree une surcharge close.
@@ -111,7 +106,7 @@ class SurchargeClose {
   final String motifCloture;
 }
 
-/// Les regles qui peuvent differer d'un profil a l'autre (ADR-017 section 2.4).
+/// Les regles qui peuvent differer d'un profil a l'autre.
 ///
 /// **Seul chemin de lecture d'une regle.** Un ecran qui lirait une constante ou
 /// la valeur de plateforme afficherait la mauvaise regle a l'eleve qui n'en

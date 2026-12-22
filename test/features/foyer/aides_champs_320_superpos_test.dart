@@ -1,14 +1,14 @@
-// SUPERPOS-1, reprise du relecteur : les aides et erreurs des champs d'une
-// ligne bornees a 2 ou 3 lignes (`helperMaxLines`, `errorMaxLines`) n'avaient
-// pas ete mesurees a 320 en texte double. Mesure ici sur les vrais ecrans,
-// avec les vraies polices, en francais et en arabe : invitation du conjoint
-// (aide du courriel accordee au genre) et identite d'un profil eleve, sur le
-// vrai routeur (Foyer, puis « Ajouter un profil eleve ») ; aide seule, puis
-// erreurs affichees. Contre-epreuve faite : sur l'ancien code, l'aide du
-// courriel et celle de l'age passaient a l'ellipse (3 lignes), et « e-mail »
-// se coupait apres son trait d'union dans l'erreur du courriel. La saisie du
-// code de l'eleve a ete mesuree de meme : deja entiere sur la base. Aucun texte
-// tronque (ellipse) ni mot coupe.
+// Reprise du relecteur : les aides et erreurs des champs d'une ligne bornees a
+// 2 ou 3 lignes (`helperMaxLines`, `errorMaxLines`) n'avaient pas ete mesurees
+// a 320 en texte double. Mesure ici sur les vrais ecrans, avec les vraies
+// polices, en francais et en arabe : invitation du conjoint (aide du courriel
+// accordee au genre) et identite d'un profil eleve, sur le vrai routeur (Foyer,
+// puis « Ajouter un profil eleve ») ; aide seule, puis erreurs affichees.
+// Contre-epreuve faite : sur l'ancien code, l'aide du courriel et celle de
+// l'age passaient a l'ellipse (3 lignes), et « e-mail » se coupait apres son
+// trait d'union dans l'erreur du courriel. La saisie du code de l'eleve a ete
+// mesuree de meme : deja entiere sur la base. Aucun texte tronque (ellipse) ni
+// mot coupe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -153,9 +153,8 @@ void main() {
       await stabiliser(tester);
       routeur.go(Routes.tuteurAccueil);
       await stabiliser(tester);
-      // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre ; on y va par
-      // l'adresse (la ligne des profils du Compte est prouvee dans
-      // `test/router/navigation_test.dart`).
+      // Le Foyer n'est plus dans la barre ; on y va par l'adresse (la ligne des
+      // profils du Compte est prouvee dans `test/router/navigation_test.dart`).
       GoRouter.of(tester.element(find.byType(NavShell).first))
           .go(Routes.tuteurFoyer);
       await stabiliser(tester);
@@ -168,8 +167,8 @@ void main() {
       await _taper(tester, find.byKey(FormulaireProfilEleve.actionKey));
       expect(find.text(t.foyer.ajout.erreurs.nomRequis), findsOneWidget);
       verifierAucunMotCoupe(tester, find.byType(FormulaireProfilEleve));
-      // JONCTION-LIGNES-1 : l'age se choisit parmi des puces bornees (ligne
-      // ccr) ; un age hors bornes ne peut plus etre saisi.
+      // L'age se choisit parmi des puces bornees (ligne ccr) ; un age hors
+      // bornes ne peut plus etre saisi.
     });
   }
 }

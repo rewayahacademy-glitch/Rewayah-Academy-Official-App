@@ -118,10 +118,10 @@ class EtatOfflineCache implements PortEtatOffline {
   /// Le depot d'octets local.
   ///
   /// `CacheMedia`, directement : depuis que `deposer`/`obtenir` y ont rejoint
-  /// `retirer`/`clesConservees` (`TC_CONTRACT_REQUEST_B.md` §3, Lot PROTECTED),
-  /// `CacheMediaFichiers` satisfait ce besoin sans intermediaire. L'ancien
-  /// port `DepotOctetsLocal` n'ajoutait plus rien et a disparu avec son double
-  /// en memoire `DepotOctetsMemoire`, qui ne survivait pas a un redemarrage.
+  /// `retirer`/`clesConservees`, `CacheMediaFichiers` satisfait ce besoin sans
+  /// intermediaire. L'ancien port `DepotOctetsLocal` n'ajoutait plus rien et a
+  /// disparu avec son double en memoire `DepotOctetsMemoire`, qui ne survivait
+  /// pas a un redemarrage.
   final CacheMedia depot;
 
   /// Comment retrouver le descripteur d'une ressource.

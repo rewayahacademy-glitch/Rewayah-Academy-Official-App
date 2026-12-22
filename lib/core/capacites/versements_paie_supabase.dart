@@ -91,8 +91,8 @@ class VersementsPaieSupabase implements PortVersementsPaie {
     try {
       return await _noter(v, m);
     } on PostgrestException catch (e) {
-      // POINT-DE-SEANCE (P7 du guide) : le mois attend un point de fin de
-      // seance ; un motif a part, pour une phrase vraie.
+      // Le mois attend un point de fin de seance ; un motif a part, pour une
+      // phrase vraie.
       if (e.message.contains('versement_attente_point')) {
         throw const VersementAttentePoint();
       }

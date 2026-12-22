@@ -66,9 +66,7 @@ void main() {
 
   group('Scenario 9 : le code personnel ne quitte jamais l appareil', () {
     // Le controle porte sur la SOURCE, comme celui de PermanentNotice : c'est
-    // la que se joue la regle. Le jour ou quelqu'un ajoute le code a un corps de
-    // requete, le code continuerait de compiler partout et l'ADR-005 tomberait
-    // en silence.
+    // la que se joue la regle.
     test('aucune ligne d appel reseau ne mentionne le code personnel', () {
       final List<String> fautes = <String>[];
 

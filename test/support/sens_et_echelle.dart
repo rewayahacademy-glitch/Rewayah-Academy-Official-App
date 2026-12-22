@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-/// Le `builder` d'un `MaterialApp` de test qui impose un sens d'ecriture et
-/// une echelle de texte, pour les captures a 320 texte x2 en LTR et RTL
-/// (EA-HL-DOUBLE-1d). Nul quand rien n'est impose : le harnais garde alors
-/// exactement son arbre d'avant.
+/// Le `builder` d'un `MaterialApp` de test qui impose un sens d'ecriture et une
+/// echelle de texte, pour les captures a 320 texte x2 en LTR et RTL. Nul quand
+/// rien n'est impose : le harnais garde alors exactement son arbre d'avant.
 TransitionBuilder? sensEtEchelle({
   TextDirection? direction,
   double echelle = 1,

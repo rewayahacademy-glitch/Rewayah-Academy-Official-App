@@ -1,13 +1,9 @@
-// Captures de JUR-APP-1 : textes juridiques valides le 02/10/2026 portes dans
-// l'application. Le bandeau de la salle (guidee) avec son lien « En savoir
-// plus », la lecture E-1 ouverte, la carte d'accuse (A3 tuteur, E1
-// enseignant) et le contrat (tuteur, enseignant avec clause et case art. 9 en
-// demonstration comme hors demonstration depuis la publication de la
-// politique de controle le 05/10/2026, ASSETS-DIR-1), et la politique de
-// controle ouverte depuis le lien de la clause.
+// Le bandeau de la salle (guidee) avec son lien « En savoir plus », la lecture
+// E-1 ouverte, la carte d'accuse (A3 tuteur, E1 enseignant) et le contrat, et
+// la politique de controle ouverte depuis le lien de la clause.
 //
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md). Les pages de texte
-// sont capturees dans une vue haute (390 x 2400) pour montrer le texte entier.
+// Saute sans CAPTURE_DIR. Les pages de texte sont capturees dans une vue haute
+// (390 x 2400) pour montrer le texte entier.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -54,8 +50,8 @@ Future<void> _monterDossier(
     routes: <RouteBase>[
       GoRoute(
         path: Routes.attenteAccuse,
-        // Lot E6 : l'ancienne adresse de l'accuse montre la page unique des
-        // accords, qui porte le texte A3 (E1) avec sa case.
+        // L'ancienne adresse de l'accuse montre la page unique des accords, qui
+        // porte le texte A3 (E1) avec sa case.
         builder: (BuildContext _, GoRouterState _) => const AccordsPage(),
       ),
       GoRoute(
@@ -68,7 +64,7 @@ Future<void> _monterDossier(
     ProviderScope(
       overrides: <Override>[
         serviceDossierProvider.overrideWithValue(dossier),
-        // L11 : la session lue en memoire, jamais le vrai client.
+        // La session lue en memoire, jamais le vrai client.
         sourceSessionProvider.overrideWithValue(
           FausseSourceSession(sessionActive(AppRole.teacher)),
         ),
@@ -150,7 +146,7 @@ void main() {
             mode: mode,
             echelle: echelle,
           );
-          // Q-3 = b (05/10/2026) : pas de lien sous 388 de large.
+          // Q-3 = b : pas de lien sous 388 de large.
           expect(
             find.text(t.salle.informationControle.lien),
             taille.width >= InformationControle.largeurMinimaleLien

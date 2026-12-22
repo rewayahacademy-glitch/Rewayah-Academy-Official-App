@@ -138,8 +138,6 @@ Map<String, dynamic> questionnaireJsonDeTest({
       'requis': true,
       'min': 1,
       'options': <Object>[
-        // La definition `salle-examen-1` (immuable) exclut l'arabe de ce
-        // champ (`exclure`), meme devenu langue de cours le 06/11/2026.
         for (final String c in languesReferentielDeTest)
           if (c != 'ar') <String, Object>{'code': c, 'referentiel': true},
         for (final String c in languesHorsReferentielDeTest)

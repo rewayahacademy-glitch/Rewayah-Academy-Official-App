@@ -1,16 +1,15 @@
-// SNT (03/11/2026) : les seances reportees du planning de la direction, sur
-// ports fictifs.
+// SNT : les seances reportees du planning de la direction, sur ports fictifs.
 //
 // Ce que le test prouve :
 // - l'adaptateur lit la liste du serveur et ecarte une ligne illisible ; il
-//   traduit chaque refus (chevauchement nomme de C1, date passee, deja fixee,
-//   classe close, autre role) sans le texte SQL ;
-// - la section « Séances reportées » n'apparait que s'il y a un geste a
-//   faire : rien sans port, rien sans seance reportee ; une lecture en echec
-//   le dit avec « Réessayer » ;
+// traduit chaque refus (chevauchement nomme de C1, date passee, deja fixee,
+// classe close, autre role) sans le texte SQL ;
+// - la section « Séances reportées » n'apparait que s'il y a un geste a faire :
+// rien sans port, rien sans seance reportee ; une lecture en echec le dit avec
+// « Réessayer » ;
 // - « Fixer la nouvelle date » : le jour au calendrier, l'heure au menu, la
-//   date part au serveur a l'heure de l'appareil ; la confirmation dit la
-//   date ; un refus de chevauchement nomme la classe en conflit ;
+// date part au serveur a l'heure de l'appareil ; la confirmation dit la date ;
+// un refus de chevauchement nomme la classe en conflit ;
 // - un seul bouton plein dans la feuille ; 320 px et texte a 200 %.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

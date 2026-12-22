@@ -1,6 +1,5 @@
-// COUPE-MOTS-FOND-1 : les doubles des balayages de la garde du rendu, avec
-// ce que la fiche a vu couper : des dates (« 23/09/2026 »), des heures
-// (« 18:12 »), des identifiants longs (« TEACHER-AS-000001 »).
+// Les doubles des balayages de la garde du rendu, avec ce que la fiche a vu
+// couper : des dates, des heures (« 18:12 »), des identifiants longs.
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/admin/service_comptes.dart';

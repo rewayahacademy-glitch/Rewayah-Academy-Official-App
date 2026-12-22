@@ -126,10 +126,8 @@ class TraitEnCours {
   /// L'intention portee, quand il y en a une.
   final IntentionPedagogique? intention;
 
-  /// TB-7b : l'epaisseur choisie, `null` = moyenne.
   final EpaisseurTrait? epaisseur;
 
-  /// Plan de la salle du 26/10/2026 : la couleur franche, ou `null`.
   final CouleurFranche? couleur;
 
   /// Le seuil d'emission d'un paquet ephemere.

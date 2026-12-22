@@ -654,9 +654,6 @@ void main() {
       expect(valeur(t.push1.ligne.activees), findsOne);
     });
 
-    // Pilote, 18/12/2026 (reglages sans doublon) : « Cet appareil » n'est dit
-    // qu'une fois, par la ligne de l'appareil ; la ligne « Notifications »
-    // dit ce qu'on recoit, et comment.
     testWidgets('sans doublon : seule la ligne de l appareil parle de '
         'l appareil', (WidgetTester tester) async {
       for (final AppLocale langue in AppLocale.values) {
@@ -845,8 +842,7 @@ void main() {
               <MomentPush>{},
               telephone,
             ),
-            // Sur ordinateur, la meme fenetre (H14, pilote : 390, 1280 et
-            // 1440).
+            // Sur ordinateur, la meme fenetre.
             (
               '07-$code-1280-classe-enfant',
               () => FauxNavigateur(EtatAppareilPush.inactif),

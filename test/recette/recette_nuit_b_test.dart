@@ -1,7 +1,7 @@
-// RECETTE-NUIT-B : balayage des ecrans admin, controleur, comptable et
-// /compte sur le VRAI routeur. Chaque ecran est monte a 360 px, en francais
-// et en arabe (RTL), texte x1 et x2 : aucune exception ni debordement, aucun
-// mot coupe, cibles tactiles >= 48 (androidTapTargetGuideline).
+// Balayage des ecrans admin, controleur, comptable et /compte sur le VRAI
+// routeur. Chaque ecran est monte a 360 px, en francais et en arabe (RTL),
+// texte x1 et x2 : aucune exception ni debordement, aucun mot coupe, cibles
+// tactiles >= 48 (androidTapTargetGuideline).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

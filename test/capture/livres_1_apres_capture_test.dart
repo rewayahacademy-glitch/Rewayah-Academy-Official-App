@@ -1,11 +1,11 @@
-// LIVRES-1, captures « apres » : la page du Mushaf quand les polices du Coran
-// ne sont plus dans le manifeste (pubspec modifie par le directeur). Le
-// harnais ne charge PAS UthmanicHafs ni UthmanTahaNaskh : c'est le moteur des
-// livres qui les donne (chemin du navigateur : lues, verifiees, gardees), et
-// aucune surcharge ne dit la police disponible. Page 544, 390 et 1440, clair ;
-// puis l'attente (police en chargement) et l'echec (« Reessayer »), en 390.
+// Captures « apres » : la page du Mushaf quand les polices du Coran ne sont
+// plus dans le manifeste. Le harnais ne charge PAS UthmanicHafs ni
+// UthmanTahaNaskh : c'est le moteur des livres qui les donne (chemin du
+// navigateur : lues, verifiees, gardees), et aucune surcharge ne dit la police
+// disponible. Page 544, 390 et 1440, clair ; puis l'attente (police en
+// chargement) et l'echec (« Reessayer »), en 390.
 //
-// Saute sans CAPTURE_DIR. Sortie : docs/current/captures/E2E/LIVRES-1/.
+// Saute sans CAPTURE_DIR.
 
 import 'dart:convert';
 

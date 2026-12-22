@@ -1,16 +1,15 @@
-// AUTRE-PROFIL-ELEVE (garde-cap, 12/11/2026) : le titulaire qui suit lui-meme
-// des cours est un compte complet. Pour utiliser un autre appareil, il s'y
-// connecte avec SON compte : aucun jumelage, aucun code. Le lien discret de
-// l'accueil (TITULAIRE-SANS-APPAREIL, directeur, 11/11/2026) ouvrait la page
-// d'appairage, que le serveur refuse toujours pour un compte tuteur
-// (`creer_code_appairage` n'accepte qu'un profil eleve) : l'ecran disait
-// « Profil eleve introuvable ». Il ouvre desormais cette feuille.
+// Le titulaire qui suit lui-meme des cours est un compte complet. Pour utiliser
+// un autre appareil, il s'y connecte avec SON compte : aucun jumelage, aucun
+// code. Le lien discret de l'accueil ouvrait la page d'appairage, que le
+// serveur refuse toujours pour un compte tuteur (`creer_code_appairage`
+// n'accepte qu'un profil eleve) : l'ecran disait « Profil eleve introuvable ».
+// Il ouvre desormais cette feuille.
 //
-// Le compte du titulaire porte les paiements et les profils des enfants : il
-// ne s'ouvre qu'avec sa boite aux lettres ou Google, jamais avec un code de
-// six caracteres. La feuille montre donc un lien public, en QR code : il mene
-// droit a la connexion (un appareil neuf tombait sur le questionnaire
-// d'inscription), puis a l'espace de l'eleve.
+// Le compte du titulaire porte les paiements et les profils des enfants : il ne
+// s'ouvre qu'avec sa boite aux lettres ou Google, jamais avec un code de six
+// caracteres. La feuille montre donc un lien public, en QR code : il mene droit
+// a la connexion (un appareil neuf tombait sur le questionnaire d'inscription),
+// puis a l'espace de l'eleve.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,9 +25,8 @@ import '../admin_avis/lien_avis.dart' show origineParDefaut;
 import '../compte/donnees_compte.dart';
 import '../connexion/ordre_entree.dart' show adresseConnexionPourMesCours;
 
-/// L'adresse de l'application a ouvrir sur l'autre appareil : sur le Web,
-/// celle de la page ouverte ; ailleurs, l'adresse de production
-/// (`DECISION-DOMAINE-2026-10-23.md`). **Pure**, testee.
+/// L'adresse de l'application a ouvrir sur l'autre appareil : sur le Web, celle
+/// de la page ouverte ; ailleurs, l'adresse de production. **Pure**, testee.
 String adresseApplication({Uri? base}) {
   final Uri b = base ?? Uri.base;
   final bool web =

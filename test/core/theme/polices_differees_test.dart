@@ -1,7 +1,6 @@
-// Lot ouverture rapide (29/10/2026) : la police arabe d'interface ne se
-// charge a la demande que si le manifeste des polices ne la declare pas. Les
-// polices du Coran passent par le moteur des livres (LIVRES-1,
-// test/core/livres/).
+// Lot ouverture rapide : la police arabe d'interface ne se charge a la demande
+// que si le manifeste des polices ne la declare pas. Les polices du Coran
+// passent par le moteur des livres.
 
 import 'dart:convert';
 import 'dart:io';

@@ -1,7 +1,7 @@
-// CAN-1 (harmonisation du 17/12/2026, lot H4) : aucun delai chiffre promis au
-// candidat enseignant (examen, entretien, reponse). Un candidat a cite « it's
-// said that review take less than 48 hours » : la promesse ne vient pas de
-// l'application, et ce test garde qu'elle n'y entre jamais, en fr, en, ar.
+// Aucun delai chiffre promis au candidat enseignant (examen, entretien,
+// reponse). Un candidat a cite « it's said that review take less than 48 hours
+// » : la promesse ne vient pas de l'application, et ce test garde qu'elle n'y
+// entre jamais, en fr, en, ar.
 //
 // Ne sont pas des promesses de reponse (et sont donc admis, par cle) : l'heure
 // d'un rendez-vous deja fixe, une regle lue au serveur (la duree de reprise

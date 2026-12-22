@@ -1,15 +1,12 @@
-// DUREE-INSECABLE-4 : reserves de la relecture de DUREE-INSECABLE-3.
-//
-// 1. Aucune ancre de sens (U+200E) au milieu d'un libelle, meme quand la
-//    valeur ancree passe par une variable ou une fonction avant d'etre
-//    inseree ailleurs (test/support/garde_ancres.dart).
-// 2. Les unites hors duree (« 18 ans », « 8 Mo », « 150 % ») sont
-//    insecables, et la garde de source les connait.
-// 3. Le message de rappel en attente etait verifie sur la fiche de seance de
-//    l'ancienne Classe Live, supprimee le 17/10/2026 (DECISION-ENTREE).
-// 4. CarteSession : en interface de droite a gauche, un libelle francais
-//    garde sa ponctuation a sa place (isole dans son sens) ; a 1440 px, la
-//    carte garde une largeur de lecture.
+// 1. Aucune ancre de sens (U+200E) au milieu d'un libelle, meme quand la valeur
+// ancree passe par une variable ou une fonction avant d'etre inseree ailleurs
+// (test/support/garde_ancres.dart).
+// 2. Les unites hors duree (« 18 ans », « 8 Mo », « 150 % ») sont insecables,
+// et la garde de source les connait.
+// 3.
+// 4. CarteSession : en interface de droite a gauche, un libelle francais garde
+// sa ponctuation a sa place (isole dans son sens) ; a 1440 px, la carte garde
+// une largeur de lecture.
 
 import 'dart:io';
 
@@ -275,9 +272,9 @@ String premier(int n) => lu(LibellesGroupe.dureeSeule(Duration(minutes: n)), nul
       );
     });
 
-    // LISTES-2 (30/10/2026) : la ligne dense du telephone ne porte plus la
-    // duree d'inscription (l'essentiel seulement). La garde reste sur la
-    // ligne jointe qu'elle porte : « matricule · Aucune piece deposee ».
+    // La ligne dense du telephone ne porte plus la duree d'inscription
+    // (l'essentiel seulement). La garde reste sur la ligne jointe qu'elle porte
+    // : « matricule · Aucune piece deposee ».
     testWidgets(
       'Comptes, ligne dense : « … · Aucune pièce déposée » sans ancre',
       (WidgetTester tester) async {

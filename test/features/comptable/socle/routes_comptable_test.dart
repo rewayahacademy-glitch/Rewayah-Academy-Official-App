@@ -1,9 +1,8 @@
-// CPT-F : le socle Comptable V1 sur le VRAI routeur. Chaque route ouvre sa
-// page dans la bonne coquille (NavShell du Comptable, destination allumee,
-// onglet actif) ; « Recevoir mes paiements » dans la coquille du role ;
-// « Reserve et delegation » dans la coquille admin ; un admin n'ouvre pas
-// `/comptable` ; la demonstration n'existe pas en production ; la bascule des
-// montants est sur chaque page.
+// Le socle Comptable V1 sur le VRAI routeur. Chaque route ouvre sa page dans la
+// bonne coquille (NavShell du Comptable, destination allumee, onglet actif) ; «
+// Recevoir mes paiements » dans la coquille du role ; « Reserve et delegation »
+// dans la coquille admin ; un admin n'ouvre pas `/comptable` ; la demonstration
+// n'existe pas en production ; la bascule des montants est sur chaque page.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -190,9 +189,8 @@ void main() {
       ) async {
         final GoRouter routeur = await _comptable(tester, chemin);
         expect(_chemin(routeur), Uri.parse(chemin).path);
-        // La page livree par sa voie (CPT-FUS), plus la page « en
-        // preparation » de CPT-F. Sans source serveur, la page livree peut
-        // dire elle-meme « en preparation » (K-09) : on teste son type.
+        // Sans source serveur, la page livree peut dire elle-meme « en
+        // preparation » (K-09) : on teste son type.
         expect(find.byType(page), findsOneWidget);
         final NavShell coquille = _coquille(tester);
         expect(coquille.destinations, hasLength(4));
@@ -207,8 +205,8 @@ void main() {
               .widget<SousNavigationDomaine>(
                 find.byType(SousNavigationDomaine),
               );
-          // PORTS-COMPTABLE : les onglets sans serveur ne sont pas montres ;
-          // l'onglet actif reste le meme, a sa place dans la liste montree.
+          // Les onglets sans serveur ne sont pas montres ; l'onglet actif reste
+          // le meme, a sa place dans la liste montree.
           final List<({String libelle, String chemin})> tous = destination == 1
               ? ongletsPaiementsComptable()
               : ongletsTresorerieComptable();
@@ -257,8 +255,8 @@ void main() {
       expect(_coquille(tester).indexActif, 3);
     });
 
-    // CPT-FUS : les acces rapides d'Aujourd'hui menent aux ecrans livres
-    // par les voies, sur leurs routes reelles.
+    // Les acces rapides d'Aujourd'hui menent aux ecrans livres par les voies,
+    // sur leurs routes reelles.
     for (final (String cle, String chemin, Type page)
         in <(String, String, Type)>[
           ('paiements', Routes.comptablePaiements, PaiementsAEffectuerPage),
@@ -418,10 +416,10 @@ void main() {
   });
 
   group('Delta Direction', () {
-    // PORTS-DIRECTION (pilote, 11/11/2026) : sans ses deux serveurs (ports
-    // de production « indisponibles »), l'onglet n'existe pas : l'adresse
-    // revient a Politiques commerciales, dans la coquille admin. L'onglet
-    // reste defini, troisieme, pour le jour ou ses serveurs existent.
+    // Sans ses deux serveurs (ports de production « indisponibles »), l'onglet
+    // n'existe pas : l'adresse revient a Politiques commerciales, dans la
+    // coquille admin. L'onglet reste defini, troisieme, pour le jour ou ses
+    // serveurs existent.
     testWidgets('/admin/finance/reserve-delegation : troisieme onglet, '
         'coquille admin ; sans serveur, Politiques commerciales', (
       WidgetTester tester,
@@ -436,9 +434,8 @@ void main() {
       expect(find.byType(AdminShell), findsOneWidget);
       expect(find.byType(FinancePage), findsOneWidget);
       expect(find.byType(ReserveDelegationPage), findsNothing);
-      // Troisieme onglet ; « A valider » (CPT-VAL-1) vient en quatrieme,
-      // « Paiements » (FAC-C-01) en cinquieme, « Paie des enseignants »
-      // (directeur, 31/10/2026) en sixieme.
+      // Troisieme onglet ; « A valider » vient en quatrieme, « Paiements » en
+      // cinquieme, « Paie des enseignants » en sixieme.
       expect(ongletsFinance(), hasLength(6));
       expect(ongletsFinance()[2].chemin, Routes.adminFinanceReserveDelegation);
       expect(ongletsFinance()[3].chemin, Routes.adminFinanceAValider);
@@ -489,9 +486,8 @@ void main() {
       );
       await stabiliser(tester);
       expect(find.byType(AujourdhuiComptablePage), findsOneWidget);
-      // A 390 px, la bascule est le bouton seul (CPT-F-CORR) : l'etat
-      // « Montants affiches » est porte par son infobulle, l'action par son
-      // libelle.
+      // A 390 px, la bascule est le bouton seul : l'etat « Montants affiches »
+      // est porte par son infobulle, l'action par son libelle.
       final BoutonIcone bouton = tester.widget<BoutonIcone>(
         find.byKey(BasculeMontants.cleBouton),
       );

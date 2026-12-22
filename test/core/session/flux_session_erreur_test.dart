@@ -1,7 +1,6 @@
-// L1-SESSION (audit A1, P0-A, 03/12/2026) : une erreur poussee dans le flux
-// d'authentification (lien d'invitation pris pour un retour PKCE, lien
-// ouvert ailleurs, retour en echec) ne ferme plus le flux de session ; une
-// connexion qui arrive ensuite est vue.
+// Une erreur poussee dans le flux d'authentification (lien d'invitation pris
+// pour un retour PKCE, lien ouvert ailleurs, retour en echec) ne ferme plus le
+// flux de session ; une connexion qui arrive ensuite est vue.
 
 import 'dart:async';
 import 'dart:convert';

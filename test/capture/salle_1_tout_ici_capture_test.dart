@@ -1,10 +1,9 @@
-// SALLE-1-TOUT-ICI (lot 4, 07/11/2026) : captures du portail du candidat
-// avec les noms de salles cote candidat (« Votre candidature »,
-// « Faisons connaissance ») au lieu de « Vous etes en Salle d'examen ».
-// Etats : salle 1 tout a faire (page unique « Votre candidature »), salle 1
-// accords faits (la piece est la prochaine action), envoyee, salle 2 ;
-// francais et arabe, 390 x 844 et 1440 x 900, clair. Donnees de test
-// seulement. Jamais sans `CAPTURE_DIR`.
+// Captures du portail du candidat avec les noms de salles cote candidat («
+// Votre candidature », « Faisons connaissance ») au lieu de « Vous etes en
+// Salle d'examen ». Etats : salle 1 tout a faire (page unique « Votre
+// candidature »), salle 1 accords faits (la piece est la prochaine action),
+// envoyee, salle 2 ; francais et arabe, 390 x 844 et 1440 x 900, clair. Donnees
+// de test seulement. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +26,7 @@ final Map<String, _Etat> _etats = <String, _Etat>{
     piece: false,
   ),
   'a_completer_piece': (c: candidatureAFaire(), accords: true, piece: false),
-  // HARMONISATION-E : la ligne « Votre photo » (photo posee, accord a signer).
+  // La ligne « Votre photo » (photo posee, accord a signer).
   'a_completer_photo': (c: candidatureAFaire(), accords: true, piece: true),
   'envoyee': (
     c: const CandidatureDossier(

@@ -1,5 +1,5 @@
-// HORLOGE-ET-LIEU, partie B (H5) : le choix de la ville, ses cinq etats, le
-// credit GeoNames dans les deux langues, 320 et 1440 points, texte x1 et x2.
+// Partie B (H5) : le choix de la ville, ses cinq etats, le credit GeoNames dans
+// les deux langues, 320 et 1440 points, texte x1 et x2.
 
 import 'dart:async';
 

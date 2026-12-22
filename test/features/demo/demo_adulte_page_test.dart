@@ -1,6 +1,3 @@
-// EA-1b : /demo/adulte n'existe pas en production, monte la VRAIE coquille
-// (NavShell) a trois destinations, et « Ma famille » ouvre le VRAI Foyer
-// dans la coquille du tuteur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -137,8 +134,7 @@ void main() {
   ) async {
     await monter(tester, adresseDemoAdulte(EcranDemoAdulte.accueil));
     NavShell coquille() => tester.widget<NavShell>(find.byType(NavShell));
-    // Trois destinations : Mon espace est supprime (MON-ESPACE-ADULTE-SUPPR,
-    // 11/11/2026).
+    // Trois destinations : Mon espace est supprime.
     expect(coquille().destinations, hasLength(3));
     expect(coquille().indexActif, 0);
     for (final (int i, String libelle) in <(int, String)>[
@@ -156,8 +152,7 @@ void main() {
   testWidgets('Ma famille ouvre le vrai Foyer, et on revient a l\'Accueil', (
     WidgetTester tester,
   ) async {
-    // Ma famille par son adresse : Mon espace, qui l'ouvrait, est supprime
-    // (MON-ESPACE-ADULTE-SUPPR, 11/11/2026).
+    // Ma famille par son adresse : Mon espace, qui l'ouvrait, est supprime.
     await monter(tester, adresseDemoAdulte(EcranDemoAdulte.maFamille));
     expect(find.byType(FoyerPage), findsOneWidget);
     expect(find.text('Aïcha'), findsWidgets);
@@ -176,7 +171,7 @@ void main() {
 
   testWidgets('second adulte : Forfait famille', (WidgetTester tester) async {
     // Forfait famille par son adresse : Mon espace, dont la ligne famille
-    // l'ouvrait, est supprime (MON-ESPACE-ADULTE-SUPPR, 11/11/2026).
+    // l'ouvrait, est supprime.
     await monter(
       tester,
       adresseDemoAdulte(

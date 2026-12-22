@@ -1,7 +1,7 @@
-// PERSONNES-UNE-PAGE, etape (f) : le retour du bureau, quand une page est
-// empilee. Dans un navigateur, la fleche recule dans l'historique (le routeur
-// retire alors la page) ; ailleurs, la page est retiree directement. Sans
-// page empilee, rien ne change : le parent logique.
+// Etape (f) : le retour du bureau, quand une page est empilee. Dans un
+// navigateur, la fleche recule dans l'historique (le routeur retire alors la
+// page) ; ailleurs, la page est retiree directement. Sans page empilee, rien ne
+// change : le parent logique.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

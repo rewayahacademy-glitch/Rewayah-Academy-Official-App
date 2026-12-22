@@ -1,6 +1,6 @@
-// GESTION-CLASSES, CL-E2 : les morceaux de la page Classes qui se montrent
-// plusieurs fois (liste, grille, projection) : la jauge des places, les
-// pastilles de signaux, la carte d'une classe, la grille adaptative.
+// CL-E2 : les morceaux de la page Classes qui se montrent plusieurs fois
+// (liste, grille, projection) : la jauge des places, les pastilles de signaux,
+// la carte d'une classe, la grille adaptative.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -146,9 +146,8 @@ class PastillePhase extends StatelessWidget {
   );
 }
 
-/// L'horaire d'une ligne, a l'heure de la personne, puis a celle de La
-/// Mecque (B1, 13/11/2026) : une ligne par creneau. Une classe fermee n'en a
-/// plus.
+/// L'horaire d'une ligne, a l'heure de la personne, puis a celle de La Mecque :
+/// une ligne par creneau. Une classe fermee n'en a plus.
 String horaireDeClasse(LigneClasse c, Map<String, FuseauVu?> fuseaux) => c
     .creneaux
     .map(
@@ -332,9 +331,9 @@ class MentionHeures extends StatelessWidget {
   );
 }
 
-/// Le nom de l'enseignant d'une classe. DRAPEAUX (decision du directeur du
-/// 03/12/2026, 21 h 40) : plus de pays ni de drapeau sous le nom dans une
-/// liste ; le bloc ne lit donc plus `groupes_admin()` pour un pays.
+/// Le nom de l'enseignant d'une classe. DRAPEAUX : plus de pays ni de drapeau
+/// sous le nom dans une liste ; le bloc ne lit donc plus `groupes_admin()` pour
+/// un pays.
 class EnseignantDeLaClasse extends StatelessWidget {
   /// Cree le bloc.
   const EnseignantDeLaClasse({required this.classe, this.style, super.key});

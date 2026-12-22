@@ -1,8 +1,8 @@
-// SALLE-SECOND-APPAREIL (directeur, 23/11/2026) : un profil, un appareil a la
-// fois, sans coupure brusque. Les deux dialogues (premier appareil : « Laisser
-// passer ? » ; second appareil : « Nous lui demandons de confirmer… »), le
-// battement qui les nourrit, et l'attente du service de jeton : acceptation,
-// refus, premier appareil silencieux, sans reponse, annulation, hors ligne.
+// Un profil, un appareil a la fois, sans coupure brusque. Les deux dialogues
+// (premier appareil : « Laisser passer ? » ; second appareil : « Nous lui
+// demandons de confirmer… »), le battement qui les nourrit, et l'attente du
+// service de jeton : acceptation, refus, premier appareil silencieux, sans
+// reponse, annulation, hors ligne.
 
 import 'dart:async';
 

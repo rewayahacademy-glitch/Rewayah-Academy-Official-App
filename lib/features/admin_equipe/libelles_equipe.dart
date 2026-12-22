@@ -1,6 +1,6 @@
-// BE-2b : les mots de l'ecran « Equipe ». Un geste ne se montre jamais par son
-// code (`lire`, `valider_piece`) : il s'ecrit en mots de l'ecran ; un code que
-// cette version ne connait pas devient « un autre geste », jamais le code.
+// Un geste ne se montre jamais par son code (`lire`, `valider_piece`) : il
+// s'ecrit en mots de l'ecran ; un code que cette version ne connait pas devient
+// « un autre geste », jamais le code.
 library;
 
 import '../../core/candidature/modeles_candidature.dart' show EtapeCandidature;

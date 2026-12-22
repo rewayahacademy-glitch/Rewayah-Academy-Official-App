@@ -1,8 +1,5 @@
-// VT-CARTES-E (directeur, 01/12/2026 : « il faut donner tous les détails
-// nécessaires y compris le prix ») : le prix mensuel public d'une place, lu
-// au serveur (`tarifs_publics()`, politique `courante`,
-// DECISION-TARIFS-2026-10-18), jamais ecrit en dur. Meme lecture que le delai
-// de retractation (`delai_retractation.dart`).
+// Le prix mensuel public d'une place, lu au serveur, jamais ecrit en dur. Meme
+// lecture que le delai de retractation (`delai_retractation.dart`).
 //
 // Non lu (hors ligne, lecture en erreur, reponse d'une autre forme), le prix
 // est `null` : la carte n'a alors pas de ligne de prix, jamais un nombre

@@ -1,13 +1,13 @@
-// NOS-ENSEIGNANTS : les mots de la page, tires des codes du serveur. Un code
-// sans texte n'est jamais montre (pas de code brut a l'ecran) ; les noms des
-// langues, des riwayat et de leurs lecteurs sont ceux du parcours du
-// candidat, jamais une seconde table.
+// Les mots de la page, tires des codes du serveur. Un code sans texte n'est
+// jamais montre (pas de code brut a l'ecran) ; les noms des langues, des
+// riwayat et de leurs lecteurs sont ceux du parcours du candidat, jamais une
+// seconde table.
 //
-// H21 (directeur, 18/12/2026, fiche B) : la fiche parle a la premiere
-// personne. Le texte de l'academie (« Je m'appelle Sahura. J'habite au
-// Nigéria... ») s'ecrit ici, une seule fois, pour la fiche et pour la bio que
-// l'enseignant modifie dans son Compte. Rien de negatif n'est ecrit : une
-// reponse « aucune », « non » ou absente ne donne aucune ligne.
+// La fiche parle a la premiere personne. Le texte de l'academie (« Je m'appelle
+// Sahura. J'habite au Nigéria... ») s'ecrit ici, une seule fois, pour la fiche
+// et pour la bio que l'enseignant modifie dans son Compte. Rien de negatif
+// n'est ecrit : une reponse « aucune », « non » ou absente ne donne aucune
+// ligne.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -56,11 +56,10 @@ final RegExp _ecritureDeDroiteAGauche = RegExp(
 
 /// Le nom d'une langue, ou `null` pour un code sans texte.
 ///
-/// H24 (regle 8 du directeur : l'interet evident de la famille) : `autre`
-/// (« Une autre langue », coche par le candidat sans nommer la langue) n'est
-/// jamais montre. Le serveur n'en connait pas le nom (aucun texte libre n'est
-/// demande ni rendu) ; « Une autre langue » ne dit rien a une famille, ni dans
-/// la liste, ni dans le menu des langues, comme deja sur la fiche
+/// `autre` (« Une autre langue », coche par le candidat sans nommer la langue)
+/// n'est jamais montre. Le serveur n'en connait pas le nom (aucun texte libre
+/// n'est demande ni rendu) ; « Une autre langue » ne dit rien a une famille, ni
+/// dans la liste, ni dans le menu des langues, comme deja sur la fiche
 /// ([langueDansPhrase]).
 String? nomLangueVitrine(String code) =>
     code == 'autre' ? null : nomDeLangue(code);
@@ -118,10 +117,10 @@ String? lieuDuPays(String? code) {
 
 /// Le texte de l'academie, ecrit a partir des reponses de la personne, a la
 /// premiere personne : « Je m'appelle {prénom}. J'habite au Nigéria et
-/// j'enseigne le Coran à Rewayah Academy. Je parle arabe depuis l'enfance ;
-/// en cours, j'explique en anglais, arabe et haoussa. » La fiche le montre
-/// quand la personne n'a pas ecrit sa bio ; la page de la bio le propose,
-/// pour qu'elle le garde ou le change (H21, decision 2 du pilote).
+/// j'enseigne le Coran à Rewayah Academy. Je parle arabe depuis l'enfance ; en
+/// cours, j'explique en anglais, arabe et haoussa. » La fiche le montre quand
+/// la personne n'a pas ecrit sa bio ; la page de la bio le propose, pour
+/// qu'elle le garde ou le change.
 String texteAcademie(FicheEnseignantVitrine fiche) {
   final phrases = t.nosEnseignants.fiche.phrases;
   final String prenom = fiche.personne.prenom;

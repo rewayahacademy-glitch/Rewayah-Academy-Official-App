@@ -31,9 +31,7 @@ abstract interface class PortSupport {
   Future<CanalSupport?> canal();
 }
 
-/// Le canal d'aide tant qu'aucun n'est decide (DB-CPT-07 : decision du
-/// directeur, et au besoin un paquet d'ouverture de lien). Aucun adaptateur
-/// prevu.
+/// Le canal d'aide tant qu'aucun n'est decide. Aucun adaptateur prevu.
 class SupportIndisponible implements PortSupport {
   /// Cree l'implementation.
   const SupportIndisponible();

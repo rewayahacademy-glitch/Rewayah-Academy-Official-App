@@ -1,17 +1,15 @@
-// ECHELLE-CORR-ECRANS-1 : la liste des classes de la direction a l'echelle
-// de classes paralleles (DECISION-CLASSES-SIMULTANEES-2026-10-10, R7, R16,
-// R17).
+// La liste des classes de la direction a l'echelle de classes paralleles.
 //
 // Ce que le test prouve :
 // - 30 classes de meme cle (Garcons debutants, lundi 18 h, Paris) portent 30
-//   noms distincts (numero dans la famille de classes) ;
-// - la liste est paginee par curseur (50 par page), avec un grand volume
-//   simule ;
+// noms distincts (numero dans la famille de classes) ;
+// - la liste est paginee par curseur (50 par page), avec un grand volume simule
+// ;
 // - recherche et filtres : jour, heure, fuseau, genre, enseignant, etat ;
 // - les classes sans enseignant sont visibles et se retrouvent d'un geste ;
 // - les etats : chargement, contenu, vide, vide avec ce filtre, erreur ;
 // - 320 px, texte a 200 %, LTR et RTL : aucun debordement, un seul bouton
-//   plein.
+// plein.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

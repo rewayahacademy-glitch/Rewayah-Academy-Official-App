@@ -1,12 +1,11 @@
-// BANDE-SUITE (pilote et garde-cap, 11/11/2026) : les ecrans sous NavShell
-// qui portent leur propre defilement passent sous la barre flottante, et leur
-// dernier element reste visible au-dessus d'elle ; un element fixe en bas
-// (« Nouvelle publication ») se pose au-dessus de la barre. Vrai routeur,
-// donnees fictives seulement (demonstrations du depot, seances inventees),
-// 320 x 640, clair et sombre, defile tout en bas. Prefixe lu dans
+// Les ecrans sous NavShell qui portent leur propre defilement passent sous la
+// barre flottante, et leur dernier element reste visible au-dessus d'elle ; un
+// element fixe en bas (« Nouvelle publication ») se pose au-dessus de la barre.
+// Vrai routeur, donnees fictives seulement (demonstrations du depot, seances
+// inventees), 320 x 640, clair et sombre, defile tout en bas. Prefixe lu dans
 // `CAPTURE_PREFIXE` (« apres » par defaut).
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'dart:io';
 

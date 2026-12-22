@@ -1,11 +1,9 @@
-// « Recevoir mes paiements », refondu par le lot FINANCE-ENSEIGNANT
-// (06/11/2026) : l'enseignant saisit ses coordonnees pour la paie Wise.
-// Les champs viennent du serveur ; la relecture est masquee sauf les 4
-// derniers caracteres ; retirer se confirme ; « Versements recus » montre les
-// versements notes par la direction, etat vide compris ; la rubrique de Compte
-// n'apparait que si le port repond (capacite, jamais le role) ; cinq etats ;
-// 320 a texte x2, 1440 sombre, RTL. Captures 390 et 1440, FR et AR, avec
-// CAPTURE_DIR seulement.
+// Les champs viennent du serveur ; la relecture est masquee sauf les 4 derniers
+// caracteres ; retirer se confirme ; « Versements recus » montre les versements
+// notes par la direction, etat vide compris ; la rubrique de Compte n'apparait
+// que si le port repond (capacite, jamais le role) ; cinq etats ; 320 a texte
+// x2, 1440 sombre, RTL. Captures 390 et 1440, FR et AR, avec CAPTURE_DIR
+// seulement.
 
 import 'dart:async';
 

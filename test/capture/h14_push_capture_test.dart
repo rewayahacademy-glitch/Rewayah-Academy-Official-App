@@ -1,16 +1,15 @@
-// H14 (18/12/2026) : les notifications atteignent les gens. Captures R3 avec
-// les vraies polices du depot, a 390 x 844 (telephone) et 1440 x 900.
+// Les notifications atteignent les gens. Captures R3 avec les vraies polices du
+// depot, a 390 x 844 (telephone) et 1440 x 900.
 //
-// H14-A : la feuille « Notifications sur cet appareil » d'un appareil qui
-// recoit propose « Recevoir une notification d'essai » ; apres le toucher, la
-// phrase du retour. Vraie feuille ouverte par `ouvrirReglagesPush` (celle du
-// lien de la page Notifications et de la ligne du Compte) sur un fond vide :
-// la page Notifications exige le routeur (`test/capture/push1_reglages_capture_test.dart`
-// echoue pour cette raison sur `main`). Navigateur et serveur simules.
+// La feuille « Notifications sur cet appareil » d'un appareil qui recoit
+// propose « Recevoir une notification d'essai » ; apres le toucher, la phrase
+// du retour. Vraie feuille ouverte par `ouvrirReglagesPush` (celle du lien de
+// la page Notifications et de la ligne du Compte) sur un fond vide : la page
+// Notifications exige le routeur
+// (`test/capture/push1_reglages_capture_test.dart` echoue pour cette raison sur
+// `main`). Navigateur et serveur simules.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Usage : CAPTURE_DIR=docs/current/captures/E2E/h14-push flutter test --no-pub \
-//   test/capture/h14_push_capture_test.dart
 
 import 'dart:async';
 

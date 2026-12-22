@@ -1,5 +1,5 @@
-// Outils des tests du message vocal (COM-VOC-1) : une horloge fixe que le
-// test avance lui-meme, en meme temps que les minuteries de `flutter_test`.
+// Outils des tests du message vocal : une horloge fixe que le test avance
+// lui-meme, en meme temps que les minuteries de `flutter_test`.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/com_vocal/port_enregistreur_vocal.dart';

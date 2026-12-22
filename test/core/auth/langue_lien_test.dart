@@ -1,11 +1,11 @@
-// LANGUE-LIEN (pilote, 20/11/2026) : la langue de l'interface voyage avec la
-// demande du lien de connexion (`data.langue`), sans rien changer d'autre a
-// l'appel. Ce que le test prouve : la requete `/otp` porte `data.langue` (fr,
-// ar), le jeton du controle et l'adresse inchanges.
+// La langue de l'interface voyage avec la demande du lien de connexion
+// (`data.langue`), sans rien changer d'autre a l'appel. Ce que le test prouve :
+// la requete `/otp` porte `data.langue` (fr, ar), le jeton du controle et
+// l'adresse inchanges.
 //
-// Ce qu'il ne prouve pas : qu'un compte deja confirme garde sa langue. C'est
-// le serveur d'authentification qui decide (`data` ne sert qu'a l'inscription
-// d'un compte non confirme) ; non verifie sur l'instance de production.
+// Ce qu'il ne prouve pas : qu'un compte deja confirme garde sa langue. C'est le
+// serveur d'authentification qui decide (`data` ne sert qu'a l'inscription d'un
+// compte non confirme) ; non verifie sur l'instance de production.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';

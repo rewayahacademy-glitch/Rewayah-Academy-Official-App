@@ -1,25 +1,22 @@
-// V1-EQUIPE-INVITER-EXISTANT : la porte vers le bureau de la direction pour une
-// personne qui garde son role (enseignant, comptable) et porte, depuis son
-// acceptation, des capacites d'equipe accordees par le serveur.
-//
 // **Une capacite, jamais un role** : le routeur lit `mes_capacites()`
-// (`capacitesDirectionProvider`) ; une personne sans capacite n'entre pas, comme
-// avant. La barriere reste le serveur : chaque fonction exige sa capacite. Ici
-// seulement une commodite : quelles pages de `/admin/*` s'ouvrent, quelle est la
-// premiere, et ou renvoyer une page que les capacites ne couvrent pas.
+// (`capacitesDirectionProvider`) ; une personne sans capacite n'entre pas,
+// comme avant. La barriere reste le serveur : chaque fonction exige sa
+// capacite. Ici seulement une commodite : quelles pages de `/admin/*`
+// s'ouvrent, quelle est la premiere, et ou renvoyer une page que les capacites
+// ne couvrent pas.
 //
 // Les pages ouvertes sont celles de la gestion des eleves, rubrique par
 // rubrique : Inscriptions (`inscriptions.voir`), Eleves et familles
 // (`eleves.voir`), Classes (`classes.voir`), Equipe (`equipe.voir`) ; les
-// signalements de contact demandent en plus leur propre capacite. Rien d'autre :
-// ni l'Accueil de la direction, ni Finance, Configuration, Securite, Operations.
-// Le super administrateur et les associes ne passent pas par ici.
+// signalements de contact demandent en plus leur propre capacite. Rien d'autre
+// : ni l'Accueil de la direction, ni Finance, Configuration, Securite,
+// Operations. Le super administrateur et les associes ne passent pas par ici.
 //
-// EQUIPE-UNE-ENTREE (30/11/2026) : une mission active (le seul droit sur les
-// candidatures des enseignants, `missionCandidatures` de `mes_capacites`) ouvre
-// les Candidatures, la liste et le dossier, et rien de plus : ni les creneaux
-// d'entretien, ni le travail de Praxis. Chaque lecture des candidatures garde sa
-// barriere serveur (la mission, son cote, son perimetre).
+// Une mission active (le seul droit sur les candidatures des enseignants,
+// `missionCandidatures` de `mes_capacites`) ouvre les Candidatures, la liste et
+// le dossier, et rien de plus : ni les creneaux d'entretien, ni le travail de
+// Praxis. Chaque lecture des candidatures garde sa barriere serveur (la
+// mission, son cote, son perimetre).
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,16 +70,16 @@ final Provider<bool> capacitesBureauEnLectureProvider = Provider<bool>((
       !ref.watch(capacitesDirectionProvider).hasValue;
 });
 
-/// H5-H6 (17/12/2026, STU-1) : vrai quand les lectures que le serveur reserve a
-/// la direction elle-meme (garde `app_role() = 'admin'`) peuvent etre demandees
-/// pour la personne connectee : la photo et la piece d'identite d'un candidat,
-/// les attentes du recrutement, le travail de Praxis, les alertes, les compteurs
-/// de la barre. Faux pour un collaborateur du bureau (un enseignant ou un
-/// comptable qui porte une mission ou des capacites, un associe) : ces demandes
-/// finissaient en refus (403) relances, et la page disait qu'une information ne
-/// se chargeait pas (journal de l'API, 14/12/2026). Le serveur reste la
-/// barriere ; ceci n'evite qu'une demande perdue d'avance. Session illisible
-/// (tests, demonstration) : vrai, rien ne change.
+/// Vrai quand les lectures que le serveur reserve a la direction elle-meme
+/// (garde `app_role() = 'admin'`) peuvent etre demandees pour la personne
+/// connectee : la photo et la piece d'identite d'un candidat, les attentes du
+/// recrutement, le travail de Praxis, les alertes, les compteurs de la barre.
+/// Faux pour un collaborateur du bureau (un enseignant ou un comptable qui
+/// porte une mission ou des capacites, un associe) : ces demandes finissaient
+/// en refus (403) relances, et la page disait qu'une information ne se
+/// chargeait pas. Le serveur reste la barriere ; ceci n'evite qu'une demande
+/// perdue d'avance. Session illisible (tests, demonstration) : vrai, rien ne
+/// change.
 final Provider<bool> lecturesDirectionProvider = Provider<bool>((Ref ref) {
   try {
     final AppRole? role = ref.watch(

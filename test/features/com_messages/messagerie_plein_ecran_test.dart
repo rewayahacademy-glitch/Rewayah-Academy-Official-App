@@ -1,7 +1,6 @@
-// MESSAGERIE-PLEIN-ECRAN (directeur, 15/11/2026) : une conversation ouverte
-// est une page a elle. Source : docs/current/UX_REVIEW_MESSAGERIE-PLEIN-ECRAN.md.
-// Telephone : une seule barre compacte (56), le fil sur toute la hauteur
-// restante, la saisie fixe au-dessus du clavier, aucune phrase d'aide.
+// Une conversation ouverte est une page a elle. Telephone : une seule barre
+// compacte (56), le fil sur toute la hauteur restante, la saisie fixe au-dessus
+// du clavier, aucune phrase d'aide.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,7 +1,7 @@
-// MFA-DIRECTION : Compte > Securite de la direction. A activer : le flux du
-// controleur (QR, cle, premier code) avec les textes de la direction, sans
-// « Se deconnecter » ; code accepte : « activee ». Deja activee : la carte le
-// dit. 390 et 1440, un seul bouton plein.
+// Compte > Securite de la direction. A activer : le flux du controleur (QR,
+// cle, premier code) avec les textes de la direction, sans « Se deconnecter » ;
+// code accepte : « activee ». Deja activee : la carte le dit. 390 et 1440, un
+// seul bouton plein.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -40,7 +40,7 @@ class _Port implements PortMfa {
   }
 }
 
-/// MFA-APPAREIL : le faux port de l'appareil memorise.
+/// Le faux port de l'appareil memorise.
 class _Appareil implements PortAppareil {
   _Appareil({this.fin});
 
@@ -132,7 +132,7 @@ void main() {
     expect(find.byKey(FluxMfa.champCodeKey), findsNothing);
   });
 
-  // MFA-APPAREIL (directeur, 15/12/2026) : ce que cet appareil retient.
+  // Ce que cet appareil retient.
   group('cet appareil (MFA-APPAREIL)', () {
     final DateTime fin = DateTime(2027, 1, 14, 9, 30);
 

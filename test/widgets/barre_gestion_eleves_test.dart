@@ -1,6 +1,3 @@
-// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS (decision du directeur du
-// 28/11/2026, etude §9, CONTRAT-V1 §4.5) : la barre laterale par capacites.
-//
 // Ce que le test prouve : l'ordre des domaines et leur calcul depuis les
 // capacites (un collaborateur ne voit que ce qu'on lui a donne) ; le domaine
 // que la barre allume pour les pages de l'ancien « Personnes » et pour les

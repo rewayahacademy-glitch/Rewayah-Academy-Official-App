@@ -1,10 +1,10 @@
-// PE (18/10/2026) : le code de conduite de l'enseignant.
+// PE : le code de conduite de l'enseignant.
 //
 // Ce que le test prouve : le texte est lu en entier avec sa case, jamais
 // precochee ; sans case, rien n'est envoye et la phrase dit pourquoi ; avec la
-// case, l'acceptation part par le mecanisme des consentements existant, avec
-// la sorte et la version du code (celle que la base exige) ; une acceptation
-// deja faite est montree avec sa date et sa version, sans case ; une panne
+// case, l'acceptation part par le mecanisme des consentements existant, avec la
+// sorte et la version du code (celle que la base exige) ; une acceptation deja
+// faite est montree avec sa date et sa version, sans case ; une panne
 // d'enregistrement se dit et laisse la case cochee ; une panne de lecture se
 // dit et se relance ; aucune acceptation n'est presumee.
 import 'package:flutter/material.dart';
@@ -96,7 +96,7 @@ void main() {
 
     test('le texte definitif du 19/10/2026 : audio garde, parent, bouton exact', () {
       final List<String> r = t.codeConduite.regles;
-      // La phrase sur l'audio est gardee (decision repetee du directeur).
+      // La phrase sur l'audio est gardee.
       expect(r[0], contains('enregistré en audio'));
       expect(r[0], contains('Un parent peut aussi assister au cours'));
       expect(r[1], contains('Vous voyez le prénom de vos élèves'));

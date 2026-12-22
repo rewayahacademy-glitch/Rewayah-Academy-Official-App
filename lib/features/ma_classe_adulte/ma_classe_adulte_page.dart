@@ -109,9 +109,9 @@ class MaClasseAdulteVM {
 /// `BlocAsynchrone` dit comme tel, sans « Reessayer ». La demonstration le
 /// surcharge.
 ///
-/// MA-PROGRESSION-ECRAN (12/11/2026) : la progression n'est plus lue ici
-/// (ancienne ligne de `progression_famille`) : le bloc `CarteSuiviPedagogique`,
-/// le meme que celui du Suivi, la montre (etape, etapes franchies, sourates).
+/// La progression n'est plus lue ici (ancienne ligne de `progression_famille`)
+/// : le bloc `CarteSuiviPedagogique`, le meme que celui du Suivi, la montre
+/// (etape, etapes franchies, sourates).
 final FutureProvider<MaClasseAdulteVM> maClasseAdulteProvider =
     FutureProvider<MaClasseAdulteVM>(
       (Ref ref) => ref.watch(portEspaceAdulteProvider).maClasse(),
@@ -142,7 +142,7 @@ class MaClasseAdultePage extends ConsumerWidget {
   /// Le nombre de ressources montrees.
   static const int limite = 3;
 
-  /// La cle du bloc « rien a afficher » hors ligne (EA-HL-DOUBLE-1).
+  /// La cle du bloc « rien a afficher » hors ligne.
   static const Key sansDonneesKey = Key('adulte.maClasse.sansDonnees');
 
   /// Le diametre des photos des participants : la valeur des eleves de la
@@ -153,16 +153,15 @@ class MaClasseAdultePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // Hors ligne se dit une fois (EA-HL-DOUBLE-1) : le bandeau de `PageShell`
-    // le dit ; une classe deja lue reste affichee, et sans elle le bloc dit
-    // ce qui manque. Une capacite absente reste dite indisponible.
+    // Hors ligne se dit une fois : le bandeau de `PageShell` le dit ; une
+    // classe deja lue reste affichee, et sans elle le bloc dit ce qui manque.
+    // Une capacite absente reste dite indisponible.
     final AsyncValue<MaClasseAdulteVM> classe = lectureHorsLigne(
       ref.watch(maClasseAdulteProvider),
       horsLigne: horsLigne,
     );
     void relire() => ref.invalidate(maClasseAdulteProvider);
-    // Son acces, borne a sa session, la meme regle que son Accueil (FI-9a,
-    // revue FI-VAGUE-R R4-01).
+    // Son acces, borne a sa session, la meme regle que son Accueil.
     final ({bool ferme, bool enLecture}) acces = rejoindreSelonAcces(
       ref.watch(accesAppelantProvider),
     );
@@ -250,9 +249,9 @@ class _Sections extends StatelessWidget {
           SectionHeader(titre: titre),
           Ecart.vMd,
           AppCard(
-            // RTL-ISOL-1 : une ligne rendue dans l'autre sens que l'interface
-            // (« ... règles de tajwid. », « Chapitre 1 · Page 24 » en arabe)
-            // est isolee : son point et son separateur restent a leur place.
+            // Une ligne rendue dans l'autre sens que l'interface (« ... règles
+            // de tajwid. », « Chapitre 1 · Page 24 » en arabe) est isolee : son
+            // point et son separateur restent a leur place.
             child: Text(
               isolerSiAutreSens(texte, Directionality.of(context)),
               key: ValueKey<String>(cle),
@@ -290,8 +289,6 @@ class _Sections extends StatelessWidget {
                         ? t.adulte.maClasse.vous(prenom: p.prenom)
                         : p.prenom,
                     meneur: ExcludeSemantics(
-                      // PHOTOS-2b : la photo d'un camarade par le
-                      // fournisseur unique ; le serveur dit s'il la voit.
                       child: PhotoEleve(
                         prenom: p.prenom,
                         personneId: p.id.isEmpty ? null : p.id,
@@ -316,10 +313,10 @@ class _Sections extends StatelessWidget {
             ? GoRouter.of(context).go(RoutesTcB.avecGroupe(groupeId))
             : voir(groupeId),
       ),
-      // COM-F : les emplacements des Communications (annonces de la Classe,
-      // entree des Messages), vides tant que leurs voies ne les remplissent
-      // pas ; en fin de section, l'ecart entre sections se pose avant eux,
-      // rendu seulement quand ils rendent quelque chose.
+      // Les emplacements des Communications (annonces de la Classe, entree des
+      // Messages), vides tant que leurs voies ne les remplissent pas ; en fin
+      // de section, l'ecart entre sections se pose avant eux, rendu seulement
+      // quand ils rendent quelque chose.
       AnnoncesDeClasse(classeId: groupeId, ecartAvant: Ecart.vSection),
       EntreeMessagesContexte(
         type: TypeObjetLie.classe,
@@ -328,9 +325,8 @@ class _Sections extends StatelessWidget {
       ),
     ];
 
-    // CARTES-PERSO-1 : les cartes que l'enseignant de la Classe compose, en
-    // lecture (la capacite de modifier vient de leur lecture).
-    // PORTS-CARTES-CLASSE : sans serveur, aucun bloc de cartes.
+    // Les cartes que l'enseignant de la Classe compose, en lecture (la capacite
+    // de modifier vient de leur lecture). Sans serveur, aucun bloc de cartes.
     final List<Widget> cartes = <Widget>[
       if (ProviderScope.containerOf(
         context,

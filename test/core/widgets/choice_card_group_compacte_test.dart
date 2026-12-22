@@ -1,8 +1,8 @@
-// CANDIDATURE-UX (directeur, 14/11/2026) : dans une longue liste (langue
-// maternelle : des centaines de choix), les cartes etaient enormes (5 par
-// ecran) et chaque toucher gelait l'ecran environ 1 s. `ChoiceCardGroup.compacte`
-// pose des lignes de 48 a 56 ; et au-dela de `maxVoisins` options, une carte
-// ne mesure plus les mots de toutes les autres (N x N mesures a chaque toucher).
+// Dans une longue liste (langue maternelle : des centaines de choix), les
+// cartes etaient enormes (5 par ecran) et chaque toucher gelait l'ecran environ
+// 1 s. `ChoiceCardGroup.compacte` pose des lignes de 48 a 56 ; et au-dela de
+// `maxVoisins` options, une carte ne mesure plus les mots de toutes les autres
+// (N x N mesures a chaque toucher).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

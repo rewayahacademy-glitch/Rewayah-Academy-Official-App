@@ -1,18 +1,18 @@
-// DELEG-FIN-1 : le controle de la Direction sur les delegations du Comptable.
+// Le controle de la Direction sur les delegations du Comptable.
 //
 // - **Suspendre toutes les delegations** : effet immediat cote serveur, par
-//   `ConfirmDestructive` (l'effet se dit avant le choix), une cle
-//   d'idempotence par demande. Suspendues, la bande le dit ; l'ecran ne
-//   decide rien : l'etat est celui que la source rend.
-// - **Reactiver** : lever la suspension est un acte explicite de la
-//   Direction, avec une raison obligatoire (`reactivation_delegation.dart`).
-//   Une delegation expiree n'est jamais restauree : elle reste a renouveler.
+// `ConfirmDestructive` (l'effet se dit avant le choix), une cle d'idempotence
+// par demande. Suspendues, la bande le dit ; l'ecran ne decide rien : l'etat
+// est celui que la source rend.
+// - **Reactiver** : lever la suspension est un acte explicite de la Direction,
+// avec une raison obligatoire (`reactivation_delegation.dart`). Une delegation
+// expiree n'est jamais restauree : elle reste a renouveler.
 // - **Expiration** : chaque delegation expire (90 jours par defaut cote
-//   source), renouvelable. L'etat (active, suspendue, expiree) vient de la
-//   source, jamais d'une comparaison de dates faite ici.
+// source), renouvelable. L'etat (active, suspendue, expiree) vient de la
+// source, jamais d'une comparaison de dates faite ici.
 //
-// Aucun succes n'est annonce avant la reponse : « non confirme », jamais
-// « non envoye » (K-59, D5).
+// Aucun succes n'est annonce avant la reponse : « non confirme », jamais « non
+// envoye » (K-59, D5).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

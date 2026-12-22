@@ -1,31 +1,21 @@
-// La politique de controle des enseignants (partie B de
-// `POLITIQUE_CONTROLE_ENSEIGNANTS.md`, pilotage `14_controleur/juridique/`),
-// validee par le directeur le 02/10/2026 et portee mot pour mot. Sa section
-// 10 porte les valeurs de `COORDONNEES_LEGALES.md` (05/10/2026, decide par
-// delegation le 05/10/2026).
-//
 // C'est la piece que la clause du contrat enseignant fait « confirmer avoir
 // recue » (`t.contrat.clauseControle`). Elle se lit depuis la clause
-// (`ContratPage`) et depuis l'espace enseignant (profil, section des
-// contrats). Une seule lecture, la surface de lecture partagee : aucune route
-// propre.
+// (`ContratPage`) et depuis l'espace enseignant (profil, section des contrats).
+// Une seule lecture, la surface de lecture partagee : aucune route propre.
 //
-// Choix faits par delegation le 05/10/2026 :
-// - le renvoi interne « (voir `RGPD_UE.md`) » de la section 10 n'est pas
-//   porte : c'est un document du pilotage, que l'enseignant ne peut pas
-//   ouvrir ; tout le reste est mot pour mot ;
+// - le renvoi interne « » de la section 10 n'est pas porte : c'est un document
+// du pilotage, que l'enseignant ne peut pas ouvrir ; tout le reste est mot pour
+// mot ;
 // - la mise en forme du texte valide est gardee : listes (numerotees ou a
-//   puces) et passages en gras.
+// puces) et passages en gras.
 //
 // Pourquoi cette feuille n'a ni etat de chargement, ni d'erreur, ni de hors
 // ligne : le texte est compile dans l'application (`t.contrat.politique`),
 // aucune lecture n'alimente le texte. Elle s'affiche donc toujours en entier,
 // appareil connecte ou non. Seul le nom du representant dans l'UE (section 10)
-// est lu, en arriere-plan, depuis le reglage de la direction (19/10/2026) :
-// tant qu'il n'est pas lu, ou s'il est vide, « Rewayah Academy » s'affiche.
-// Si le texte venait un jour du serveur, les cinq etats deviendraient
-// necessaires. Fiche d'ecran :
-// `docs/current/CATALOGUE_ECRANS_JURIDIQUE.md`.
+// est lu, en arriere-plan, depuis le reglage de la direction : tant qu'il n'est
+// pas lu, ou s'il est vide, « Rewayah Academy » s'affiche. Si le texte venait
+// un jour du serveur, les cinq etats deviendraient necessaires.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -38,8 +38,7 @@ enum EtatSeanceFamille {
   nonTenue,
 
   /// **Reserve** : jamais produit tant que le serveur ne rend pas de report
-  /// trace (dependance DB-CRS-05). Un changement d'enseignant ou d'heure ne se
-  /// deduit pas cote client.
+  /// trace. Un changement d'enseignant ou d'heure ne se deduit pas cote client.
   reportee,
 
   /// Aucune horloge serveur pour cette seance (seance hors groupe, refus,
@@ -59,7 +58,7 @@ class EnseignantSeance {
     this.pays,
   });
 
-  /// Prenom, jamais le nom de famille (ADR-008).
+  /// Prenom, jamais le nom de famille.
   final String prenom;
 
   /// Sayyid ou Sayyida. `null` : aucun titre affiche, **jamais devine**.
@@ -119,7 +118,7 @@ class SeanceFamille {
   final String eleveId;
 
   /// La classe de la seance. `null` : inconnue, `mes_seances_v` ne porte pas
-  /// `groupe_id` (dependance DB-CRS-13), ou seance hors groupe.
+  /// `groupe_id`, ou seance hors groupe.
   final String? groupeId;
 
   /// Debut prevu, en UTC.
@@ -148,7 +147,7 @@ class SeanceFamille {
   /// L'enseignant de l'occurrence.
   final EnseignantSeance enseignant;
 
-  /// Minutes d'interruption consignees, prieres comprises (ADR-017).
+  /// Minutes d'interruption consignees, prieres comprises.
   final int minutesInterruption;
 
   /// Le rang de la seance dans sa classe, rendu par le serveur ; `null` :
@@ -162,8 +161,8 @@ class SeanceFamille {
   /// Voir [classePublic].
   final String? classeGenre;
 
-  /// ELV-2-BIS : pourquoi la seance est annulee (`mes_seances_v`), quand le
-  /// serveur le dit ; `null` sinon.
+  /// Pourquoi la seance est annulee (`mes_seances_v`), quand le serveur le dit
+  /// ; `null` sinon.
   final MotifAnnulation? motifAnnulation;
 
   /// La duree prevue.

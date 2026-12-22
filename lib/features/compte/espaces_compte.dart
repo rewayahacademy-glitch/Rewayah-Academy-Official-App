@@ -1,17 +1,16 @@
-// Les espaces d'un compte (CT-9, vague Controleur).
+// Les espaces d'un compte.
 //
-// Controleur est une capacite, pas une identite (decision du directeur du
-// 27/09/2026, C6) : un Enseignant ou un Admin passe en Controle par
-// `Compte > Espaces`, avec le meme compte ; un raccourci d'en-tete ouvre CE
-// MEME selecteur ([ouvrirSelecteurEspaces]), il ne cree pas un second
-// mecanisme. Le tuteur n'est jamais controleur : aucun espace ne le porte.
+// Controleur est une capacite, pas une identite : un Enseignant ou un Admin
+// passe en Controle par `Compte > Espaces`, avec le meme compte ; un raccourci
+// d'en-tete ouvre CE MEME selecteur ([ouvrirSelecteurEspaces]), il ne cree pas
+// un second mecanisme. Le tuteur n'est jamais controleur : aucun espace ne le
+// porte.
 //
-// **Rien ici n'est deduit.** `SessionState` ne porte qu'un role effectif :
-// le fournisseur par defaut rend ce seul espace, sans cumul. Le cumul
+// **Rien ici n'est deduit.** `SessionState` ne porte qu'un role effectif : le
+// fournisseur par defaut rend ce seul espace, sans cumul. Le cumul
 // (Enseignant-Controleur, Admin-Controleur), la mission en cours et la
-// revocation viendront d'une projection serveur explicite (BR-1,
-// `14_controleur/CT-BR.md`) ; la demonstration les simule en surchargeant
-// [espacesCompteProvider]. Refus par defaut (C7, doc 08 §9.5) : sans
+// revocation viendront d'une projection serveur explicite ; la demonstration
+// les simule en surchargeant [espacesCompteProvider]. Refus par defaut : sans
 // capacite Controle connue, l'espace Controle est ferme.
 
 import 'package:flutter/material.dart';
@@ -69,8 +68,8 @@ enum AccesControle {
   /// La capacite Controle est active.
   actif,
 
-  /// Aucune capacite Controle connue, ou elle a ete retiree : refus
-  /// generique, aucun contenu (C7, P-CTR-01).
+  /// Aucune capacite Controle connue, ou elle a ete retiree : refus generique,
+  /// aucun contenu.
   refuse,
 }
 
@@ -103,8 +102,8 @@ class EspacesCompte {
         : EspacesCompte(disponibles: <EspaceTravail>[seul], actif: seul);
   }
 
-  /// Un cumul Enseignant-Controleur ou Admin-Controleur, tel que le serveur
-  /// le projettera (BR-1). [principal] n'est jamais Controle.
+  /// Un cumul Enseignant-Controleur ou Admin-Controleur, tel que le serveur le
+  /// projettera. [principal] n'est jamais Controle.
   factory EspacesCompte.cumul({
     required EspaceTravail principal,
     required EspaceTravail actif,
@@ -140,8 +139,8 @@ class EspacesCompte {
   /// L'espace actif, ou nul.
   final EspaceTravail? actif;
 
-  /// Vrai quand une mission de controle est en cours (salle, compte rendu
-  /// non termine) : revenir a l'espace principal exige de la quitter (§4.2).
+  /// Vrai quand une mission de controle est en cours (salle, compte rendu non
+  /// termine) : revenir a l'espace principal exige de la quitter.
   final bool missionEnCours;
 
   /// Faux tant que la session n'est pas resolue.
@@ -217,9 +216,9 @@ class EspacesCompteControleur extends Notifier<EspacesCompte> {
             ref.watch(capacitesDirectionProvider).value,
           );
     if (bureau != null && principal != null) {
-      // H5-H6 (STU-3) : l'espace actif est celui ou la personne travaille (le
-      // dernier contexte ouvert : bureau, ou son espace), et non toujours son
-      // espace principal : le selecteur marque « Actif » le bon.
+      // L'espace actif est celui ou la personne travaille (le dernier contexte
+      // ouvert : bureau, ou son espace), et non toujours son espace principal :
+      // le selecteur marque « Actif » le bon.
       final EspaceTravail? ouvert = ref.watch(espaceOuvertProvider);
       return EspacesCompte(
         disponibles: <EspaceTravail>[principal, EspaceTravail.bureau],
@@ -238,7 +237,7 @@ class EspacesCompteControleur extends Notifier<EspacesCompte> {
     state = state.avecActif(espace);
   }
 
-  /// La capacite Controle est retiree (P-CTR-01).
+  /// La capacite Controle est retiree.
   void revoquerControle() => state = state.sansControle();
 }
 
@@ -254,11 +253,11 @@ espacesCompteProvider =
       dependencies: <ProviderOrFamily>[sessionProvider, espaceOuvertProvider],
     );
 
-/// H5-H6 (17/12/2026, STU-3) : le dernier contexte ouvert par la personne (son
-/// bureau de la direction, ou son propre espace), pose par la coquille de ce
-/// contexte ([MarqueContexte]). Une page commune (le Compte, la recherche) se
-/// rend dans la coquille de ce contexte : y aller ne fait pas sortir du bureau.
-/// Nul tant qu'aucune coquille de contexte n'a ete ouverte.
+/// Le dernier contexte ouvert par la personne (son bureau de la direction, ou
+/// son propre espace), pose par la coquille de ce contexte ([MarqueContexte]).
+/// Une page commune (le Compte, la recherche) se rend dans la coquille de ce
+/// contexte : y aller ne fait pas sortir du bureau. Nul tant qu'aucune coquille
+/// de contexte n'a ete ouverte.
 class EspaceOuvert extends Notifier<EspaceTravail?> {
   @override
   EspaceTravail? build() {
@@ -337,9 +336,9 @@ class _MarqueContexteState extends ConsumerState<MarqueContexte> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// H5-H6 (17/12/2026, STU-3) : le nom du contexte ou la personne travaille,
-/// ecrit sous son nom au cercle Compte (le meme endroit que le selecteur) ;
-/// `null` quand elle n'en a qu'un : rien a distinguer.
+/// Le nom du contexte ou la personne travaille, ecrit sous son nom au cercle
+/// Compte (le meme endroit que le selecteur) ; `null` quand elle n'en a qu'un :
+/// rien a distinguer.
 String? contexteEcrit(WidgetRef ref) {
   final EspacesCompte espaces = ref.watch(espacesCompteProvider);
   final EspaceTravail? actif = espaces.actif;
@@ -433,9 +432,8 @@ AppIcon _iconeEspace(EspaceTravail espace) => switch (espace) {
 /// Le selecteur d'espaces : UN seul widget, rendu dans `Compte > Espaces` et
 /// dans la feuille du raccourci d'en-tete.
 ///
-/// L'espace actif est marque « Actif » ; un espace qui ne peut pas etre
-/// rejoint n'est pas un bouton, et une phrase dit pourquoi (mission en
-/// cours, §4.2).
+/// L'espace actif est marque « Actif » ; un espace qui ne peut pas etre rejoint
+/// n'est pas un bouton, et une phrase dit pourquoi.
 class SelecteurEspaces extends ConsumerWidget {
   /// Cree le selecteur.
   const SelecteurEspaces({super.key, this.onChoisi});

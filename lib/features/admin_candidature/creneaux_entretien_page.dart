@@ -1,19 +1,17 @@
-/// SALLE-2-ENTRETIEN (07/11/2026) : les creneaux d'entretien de la direction,
+/// Les creneaux d'entretien de la direction,
 /// `/admin/personnes/candidatures/creneaux`, sur V1-b (en production, jamais
-/// appele jusqu'ici) : la liste des 30 prochains jours, « Ouvrir un
-/// creneau », « Retirer ce creneau » (un creneau libre).
+/// appele jusqu'ici) : la liste des 30 prochains jours, « Ouvrir un creneau »,
+/// « Retirer ce creneau » (un creneau libre).
 ///
-/// Le serveur decide de tout : la portee de genre, la regle des fondateurs,
-/// les bornes du debut et de la duree, les langues. Ses refus sont dits avec
-/// les mots de l'entretien quand il les connait deja.
+/// Le serveur decide de tout : la portee de genre, la regle des fondateurs, les
+/// bornes du debut et de la duree, les langues. Ses refus sont dits avec les
+/// mots de l'entretien quand il les connait deja.
 ///
-/// La page defile seule (DECISION-DEFILEMENT) : aucune liste dans un cadre de
-/// hauteur fixe.
+/// La page defile seule : aucune liste dans un cadre de hauteur fixe.
 ///
 /// Etats : chargement (squelette), contenu, vide (« Ouvrir un creneau »),
-/// erreur (« Reessayer »), hors ligne (la derniere lecture reste ; rien lu :
-/// le bloc de ce qui manque ; aucun geste), capacite indisponible, acces
-/// refuse.
+/// erreur (« Reessayer »), hors ligne (la derniere lecture reste ; rien lu : le
+/// bloc de ce qui manque ; aucun geste), capacite indisponible, acces refuse.
 library;
 
 import 'dart:async';

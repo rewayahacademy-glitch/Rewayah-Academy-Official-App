@@ -1,14 +1,13 @@
-/// SALLE2-FICHE (directeur, 14/11/2026) : « pièce d'identité à ouvrir
-/// ailleurs (Dossiers à valider) avec cases discrètes ». La piece d'une
-/// candidature s'ouvre et se decide SUR la fiche : la meme revue que
-/// « Dossiers à valider » (`RevueDossier` : visionneuse, verifications
-/// « lisible, nom conforme, non expirée », Valider ou Refuser par
-/// `decider_dossier`), jamais une copie.
+/// SALLE2-FICHE : « pièce d'identité à ouvrir ailleurs (Dossiers à valider)
+/// avec cases discrètes ». La piece d'une candidature s'ouvre et se decide SUR
+/// la fiche : la meme revue que « Dossiers à valider » (`RevueDossier` :
+/// visionneuse, verifications « lisible, nom conforme, non expirée », Valider
+/// ou Refuser par `decider_dossier`), jamais une copie.
 ///
 /// Etats : lecture (squelette), echec (« Reessayer »), piece a deposer,
 /// validee, a corriger (avec le motif), en attente (la revue sur place). Une
-/// piece en attente absente de la file (lue avant la mise a jour) garde le
-/// lien vers « Dossiers à valider ».
+/// piece en attente absente de la file (lue avant la mise a jour) garde le lien
+/// vers « Dossiers à valider ».
 library;
 
 import 'package:flutter/material.dart';
@@ -40,8 +39,8 @@ class PieceSurPlace extends ConsumerWidget {
     super.key,
   });
 
-  /// COMPLEMENT-ET-FORMATS : ouvre le complement « pièce d'identité » deja
-  /// coche, ou `null` quand le complement n'est pas permis maintenant.
+  /// Ouvre le complement « pièce d'identité » deja coche, ou `null` quand le
+  /// complement n'est pas permis maintenant.
   final VoidCallback? onDemanderNouvellePiece;
 
   /// La cle de la phrase « Format non lisible ».
@@ -67,9 +66,9 @@ class PieceSurPlace extends ConsumerWidget {
     final r = t.admin.candidatures.detail;
     final TextStyle muet = AppPalette.of(context).inkMuted
         .applyTo(Theme.of(context).textTheme.bodyMedium ?? const TextStyle());
-    // H5-H6 (STU-1) : la piece d'identite et son etat ne sont jamais lisibles
-    // par une mission (decision BE-2a du 16/11/2026) ; le collaborateur lit une
-    // phrase vraie, au lieu d'un refus du serveur dit « ne se charge pas ».
+    // La piece d'identite et son etat ne sont jamais lisibles par une mission ;
+    // le collaborateur lit une phrase vraie, au lieu d'un refus du serveur dit
+    // « ne se charge pas ».
     if (!ref.watch(lecturesDirectionProvider)) {
       return Column(
         key: cle,
@@ -83,10 +82,9 @@ class PieceSurPlace extends ConsumerWidget {
     );
     void relire() => ref.invalidate(pieceCandidatureProvider(candidatureId));
 
-    // PIECE-DANS-DOSSIER (16/11/2026) : plus de lien vers « Fichiers a
-    // valider » depuis la rubrique (la liste de tous les fichiers ne retrouve
-    // pas le candidat). Une piece deposee hors de la file s'apercoit ici.
-    // PIECE-SUR-LA-FICHE (16/11/2026) : sous la vignette, Valider et Refuser
+    // Plus de lien vers « Fichiers a valider » depuis la rubrique (la liste de
+    // tous les fichiers ne retrouve pas le candidat). Une piece deposee hors de
+    // la file s'apercoit ici. Sous la vignette, Valider et Refuser
     // (`decider_dossier`), rendus seulement si la porte est branchee.
     Widget vignette(String documentId, GenreFichierPiece? genre) => Column(
       key: cle,
@@ -168,9 +166,9 @@ class PieceSurPlace extends ConsumerWidget {
         onActualiser: () => ref.invalidate(dossierPourRevueProvider(profil)),
       );
       if (!d.formatIllisible) return revue;
-      // COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : une piece deja deposee
-      // en HEIC ou en PDF ne s'affiche pas sur ordinateur. L'ecran le dit avant
-      // l'ouverture, et la nouvelle piece se demande en un geste.
+      // Une piece deja deposee en HEIC ou en PDF ne s'affiche pas sur
+      // ordinateur. L'ecran le dit avant l'ouverture, et la nouvelle piece se
+      // demande en un geste.
       final VoidCallback? redemander = onDemanderNouvellePiece;
       return Column(
         key: cle,

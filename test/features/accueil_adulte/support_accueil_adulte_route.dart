@@ -1,6 +1,6 @@
-// DASH-EA-PROD : monte l'application sur son VRAI routeur, avec une session
-// d'eleve, et les doubles de l'Accueil adulte et de son historique. Partage
-// par les tests de navigation et par le script de capture.
+// Monte l'application sur son VRAI routeur, avec une session d'eleve, et les
+// doubles de l'Accueil adulte et de son historique. Partage par les tests de
+// navigation et par le script de capture.
 
 import 'dart:async';
 
@@ -103,8 +103,8 @@ Future<GoRouter> monterAccueilAdulteReel(
     ProviderScope(
       overrides: <Override>[
         ...surchargesRouteur(FausseSourceSession(sessionActive(role))),
-        // EA-ROLE-1 : l'adulte est un compte tuteur dont le serveur sert la
-        // capacite « eleve autonome » (C-24), jamais le role eleve.
+        // L'adulte est un compte tuteur dont le serveur sert la capacite «
+        // eleve autonome » (C-24), jamais le role eleve.
         portCapaciteEleveProvider.overrideWithValue(
           PortCapaciteEleveFactice(
             autonomes: autonome ? <String>{'p-${role.valeurSql}'} : <String>{},

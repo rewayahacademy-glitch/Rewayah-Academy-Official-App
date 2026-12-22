@@ -9,13 +9,13 @@ import '../../core/priere/service_priere.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 
-/// Aucun lieu connu : un seul bouton plein, « Utiliser ma position » (PRIERE-2).
+/// Aucun lieu connu : un seul bouton plein, « Utiliser ma position ».
 ///
 /// L'appareil donne sa position et son fuseau ; le serveur arrondit la position
 /// au centieme de degre (environ un kilometre), donne un nom lisible et calcule
 /// aussitot. **Jamais un formulaire de coordonnees** : un refus ou un echec se
-/// dit en mots (« Position non partagee »), le bouton reste la pour reessayer, et
-/// la direction peut poser le lieu.
+/// dit en mots (« Position non partagee »), le bouton reste la pour reessayer,
+/// et la direction peut poser le lieu.
 class SansLieuPriere extends ConsumerStatefulWidget {
   /// Cree l'etat « aucun lieu ».
   const SansLieuPriere({required this.onFait, super.key});

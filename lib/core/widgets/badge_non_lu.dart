@@ -59,10 +59,9 @@ class BadgeNonLu extends StatelessWidget {
   /// Vrai : une seule pastille visible, la plus pressante.
   final bool compact;
 
-  /// Opt-in (reprise NOTIFS-L6, pilote, 02/11/2026) : le mot du geste
-  /// attendu (« Recharger », « Répondre »...), dit a la place du mot du
-  /// niveau « Action requise » ; « Urgent » reste dit tel quel. `null` : le
-  /// mot du niveau.
+  /// Opt-in : le mot du geste attendu (« Recharger », « Répondre »...), dit a
+  /// la place du mot du niveau « Action requise » ; « Urgent » reste dit tel
+  /// quel. `null` : le mot du niveau.
   final String? libelleAction;
 
   /// La cle de la pastille du niveau, pour les tests.
@@ -212,12 +211,11 @@ class _IconeBadge extends StatelessWidget {
   );
 }
 
-/// La pastille d'un nombre (non lus) : **un cercle parfait** partout
-/// (FINITIONS-MESSAGERIE, directeur, 16/11/2026). Largeur = hauteur, 20 au
-/// moins ; au-dessus de [max] (9), « 9+ ». Le diametre est la plus grande des
-/// deux mesures du texte (il grandit avec le texte agrandi) ; chiffres
-/// tabulaires, texte centre. Muette au lecteur d'ecran : l'appelant dit le
-/// nombre dans sa propre phrase.
+/// La pastille d'un nombre (non lus) : **un cercle parfait** partout. Largeur =
+/// hauteur, 20 au moins ; au-dessus de [max] (9), « 9+ ». Le diametre est la
+/// plus grande des deux mesures du texte (il grandit avec le texte agrandi) ;
+/// chiffres tabulaires, texte centre. Muette au lecteur d'ecran : l'appelant
+/// dit le nombre dans sa propre phrase.
 class PastilleNombre extends StatelessWidget {
   /// Cree la pastille de [nombre].
   const PastilleNombre({
@@ -233,9 +231,8 @@ class PastilleNombre extends StatelessWidget {
   /// Un liseré de la couleur du fond (pastille posee sur une icone).
   final Color? bordure;
 
-  /// LOT 3B (verificateur de #951, 13/12/2026) : un total (l'effectif d'une
-  /// situation) s'ecrit en entier, jamais « 9+ » ; le plafond ne vaut que
-  /// pour des non lus.
+  /// Un total (l'effectif d'une situation) s'ecrit en entier, jamais « 9+ » ;
+  /// le plafond ne vaut que pour des non lus.
   final bool entier;
 
   /// Au-dessus : « 9+ ».

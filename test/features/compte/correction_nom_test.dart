@@ -1,5 +1,5 @@
-// NOM-PROPRE (INCIDENT-CANDIDATS, 14/11/2026) : la regle du nom propre, le
-// garde a l'ouverture et l'ecran court de correction.
+// La regle du nom propre, le garde a l'ouverture et l'ecran court de
+// correction.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -170,7 +170,6 @@ void main() {
     });
   });
 
-  // Captures R3 : CAPTURE_DIR=docs/current/captures/E2E/incident-candidats.
   group('captures', () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String nom, ThemeMode theme, AppLocale langue)

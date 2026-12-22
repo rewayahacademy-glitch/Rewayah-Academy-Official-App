@@ -22,8 +22,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../capacites/capacite_indisponible.dart';
 import 'modeles_import_candidatures.dart';
 
-/// La dependance serveur de l'import des formulaires (`CAND-BR-09`), pour la
-/// trace et les tests : jamais affichee.
+/// La dependance serveur de l'import des formulaires, pour la trace et les
+/// tests : jamais affichee.
 const String dependanceImportCandidatures = 'CAND-BR-09';
 
 /// Pourquoi une operation de l'import n'a pas abouti. Aucune de ces erreurs

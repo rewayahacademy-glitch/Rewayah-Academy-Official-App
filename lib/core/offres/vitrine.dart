@@ -1,16 +1,13 @@
-/// VT-F (30/11/2026) : ce que la famille lit de la vitrine des classes
-/// (`public.vitrine_pour_eleve`, VT-S1, `docs/current/GESTION-ELEVES/VITRINE.md`
-/// §3.3).
+/// VT-F : ce que la famille lit de la vitrine des classes.
 ///
-/// **Une liste blanche, des deux cotes.** Le serveur construit sa reponse cle par
-/// cle ; ce fichier ne lit que ces cles-la ([ClesVitrine]). Un champ ajoute un
-/// jour au serveur (un identifiant de classe, un effectif, un score) n'a ni
+/// **Une liste blanche, des deux cotes.** Le serveur construit sa reponse cle
+/// par cle ; ce fichier ne lit que ces cles-la ([ClesVitrine]). Un champ ajoute
+/// un jour au serveur (un identifiant de classe, un effectif, un score) n'a ni
 /// attribut ici ni lecture : il ne peut pas atteindre un ecran. Le test
 /// `vitrine_liste_blanche_test.dart` espionne chaque lecture de ces modeles.
 ///
-/// **Le client ne classe rien, ne filtre rien** (P8 de `MOTEURS.md`) : l'ordre
-/// des cartes est celui du serveur, et aucun modele ici ne porte de rang, de
-/// score ni d'effectif.
+/// **Le client ne classe rien, ne filtre rien** : l'ordre des cartes est celui
+/// du serveur, et aucun modele ici ne porte de rang, de score ni d'effectif.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -55,10 +52,10 @@ abstract final class ClesVitrine {
     'nb_enseignants',
     'nb_langues',
     'langues',
-    // CY-S1 (01/12/2026) : moins d'une classe de places restantes.
+    // CY-S1 : moins d'une classe de places restantes.
     'dernieres_places',
-    // VT-DEMANDE-RANG (03/12/2026) : des demandes vivantes sur ce creneau ;
-    // un booleen, jamais leur nombre (R11).
+    // Des demandes vivantes sur ce creneau ; un booleen, jamais leur nombre
+    // (R11).
     'ouvre_plus_vite',
   };
 
@@ -106,12 +103,11 @@ abstract final class ClesVitrine {
   };
 }
 
-/// L'etat d'une carte tel que le serveur le rend. VT-STOCK (directeur,
-/// 01/12/2026 : « une vitrine veut dire qu'on a ca en stock ») : l'ecran dit
-/// « Place disponible » pour toute carte rendue ; l'etat ne sert qu'a lire le
+/// L'etat d'une carte tel que le serveur le rend. VT-STOCK : l'ecran dit «
+/// Place disponible » pour toute carte rendue ; l'etat ne sert qu'a lire le
 /// serveur, jamais a dire qu'on cherche.
 enum EtatCarteVitrine {
-  /// Une place : classe ouverte, ou cellule de la vitrine (VT-STOCK-S).
+  /// Une place : classe ouverte, ou cellule de la vitrine.
   place,
 
   /// Une classe dont la direction prepare l'ouverture.
@@ -129,7 +125,7 @@ enum EtatCarteVitrine {
 }
 
 /// D'ou vient une carte (cle `sorte`) : une classe, un creneau publie, ou une
-/// cellule produite par le moteur a la lecture (VT-STOCK-S, `sorte: 'cellule'`).
+/// cellule produite par le moteur a la lecture.
 enum SorteCarteVitrine {
   /// Une classe ouverte.
   classe,
@@ -320,10 +316,10 @@ class CarteVitrine {
   /// creneau (le serveur le dit) ; la carte affiche « Dernieres places ».
   final bool dernieresPlaces;
 
-  /// VT-DEMANDE-RANG : vrai quand d'autres familles ont deja demande ce
-  /// creneau (le serveur le dit, sans jamais en donner le nombre) ; la carte
-  /// affiche « Ce creneau ouvre plus vite ». Le serveur la range aussi devant,
-  /// a pertinence egale ; le client ne range rien.
+  /// Vrai quand d'autres familles ont deja demande ce creneau (le serveur le
+  /// dit, sans jamais en donner le nombre) ; la carte affiche « Ce creneau
+  /// ouvre plus vite ». Le serveur la range aussi devant, a pertinence egale ;
+  /// le client ne range rien.
   final bool ouvrePlusVite;
 
   /// Lit une carte, cles de la liste blanche seulement.
@@ -449,7 +445,7 @@ class CreneauVoeu {
   /// L'heure chez la famille, 0 a 23.
   final int heure;
 
-  /// La minute chez la famille (0, 15, 30 ou 45 ; HORAIRES-MINUTES).
+  /// La minute chez la famille.
   final int minute;
 
   /// Le JSON envoye au serveur : la minute seulement quand elle n'est pas 0

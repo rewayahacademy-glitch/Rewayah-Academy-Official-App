@@ -3,13 +3,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'invitation_conjoint.dart';
 
 /// La reprise du foyer, servie par les RPC `etat_reprise_foyer`,
-/// `deposer_reprise_foyer` et `refuser_reprise_foyer` (migrations 0098 et
-/// 0099, EA-BR-27 et EA-BR-28 ; lot N2, FA3). La decision de
+/// `deposer_reprise_foyer` et `refuser_reprise_foyer`. La decision de
 /// l'administration est deja branchee (`portReprisesAdminProvider`).
 ///
 /// Les statuts et les dates sont ceux du serveur, jamais calcules (F17). Un
-/// depot ou un refus idempotent par la cle ; une coupure ne confirme rien
-/// (D5).
+/// depot ou un refus idempotent par la cle ; une coupure ne confirme rien (D5).
 class RepriseFoyerSupabase implements PortRepriseFoyer {
   /// Cree l'adaptateur sur le client de l'application.
   const RepriseFoyerSupabase(this._client);

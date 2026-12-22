@@ -1,11 +1,11 @@
-/// SUIVI-ATTENTE (S4) : la carte de l'enseignant, a l'etape 4 seulement.
+/// La carte de l'enseignant, a l'etape 4 seulement.
 ///
 /// Ce que la famille voit : son nom, la langue du cours et, **s'il l'a
 /// autorise**, sa photo, son pays de residence et son mot de presentation.
-/// DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : un seul pays ;
-/// le pays d'origine n'est plus affiche (la donnee reste au serveur). Rien d'autre : ni ville, ni telephone, ni courriel, ni date
-/// de naissance, ni piece. Sans autorisation, la carte ne montre que le nom et
-/// la langue du cours (le serveur n'envoie alors rien d'autre).
+/// DRAPEAUX : un seul pays ; le pays d'origine n'est plus affiche (la donnee
+/// reste au serveur). Rien d'autre : ni ville, ni telephone, ni courriel, ni
+/// date de naissance, ni piece. Sans autorisation, la carte ne montre que le
+/// nom et la langue du cours (le serveur n'envoie alors rien d'autre).
 ///
 /// Un pays non declare n'est pas rendu : jamais « inconnu » (meme regle que
 /// `PaysEnseignant`).

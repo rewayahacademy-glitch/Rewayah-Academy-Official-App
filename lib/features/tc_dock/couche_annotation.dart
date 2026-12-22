@@ -26,11 +26,10 @@ import '../../core/theme/app_spacing.dart';
 
 /// Qui a le droit d'ecrire, et qui garde la navigation.
 ///
-/// **Rien n'ecrit tant que l'outil d'ecriture n'est pas arme** (plan V2 §7,
-/// lignes 164-165 ; TB21 ; TB-STYLET-1) : lire au doigt ou poser le stylet
-/// sur la page ne laisse aucune trace. Une fois l'outil arme : **stylet =
-/// encre, doigt = pan et zoom** des qu'un stylet s'est manifeste ; sur un
-/// appareil qui n'en a pas, le doigt et la souris ecrivent, sans quoi
+/// **Rien n'ecrit tant que l'outil d'ecriture n'est pas arme** : lire au doigt
+/// ou poser le stylet sur la page ne laisse aucune trace. Une fois l'outil arme
+/// : **stylet = encre, doigt = pan et zoom** des qu'un stylet s'est manifeste ;
+/// sur un appareil qui n'en a pas, le doigt et la souris ecrivent, sans quoi
 /// l'annotation serait impossible sur un telephone.
 ///
 /// Consequence voulue : sur une tablette avec stylet, poser la main ou faire
@@ -92,11 +91,10 @@ class CoucheAnnotation extends ConsumerStatefulWidget {
     this.styletDetecte = false,
   });
 
-  /// TB-RC (revue TB-R, M5) : l'hote a deja vu un stylet sur cette surface
-  /// (en lecture, quand la couche ne recoit aucun pointeur). Un seul
-  /// « stylet detecte » : celui de l'hote, ajoute a ce que la couche voit
-  /// elle-meme ; des lors, avec Ecrire, le doigt deplace et n'ecrit pas
-  /// (plan V2 §7, TB21).
+  /// TB-RC (revue TB-R, M5) : l'hote a deja vu un stylet sur cette surface (en
+  /// lecture, quand la couche ne recoit aucun pointeur). Un seul « stylet
+  /// detecte » : celui de l'hote, ajoute a ce que la couche voit elle-meme ;
+  /// des lors, avec Ecrire, le doigt deplace et n'ecrit pas.
   final bool styletDetecte;
 
   /// TB-11b (plan V2 §10 « Les nouveaux traits locaux restent identifies
@@ -110,16 +108,14 @@ class CoucheAnnotation extends ConsumerStatefulWidget {
   /// pose sont peints en pointilles des le premier point.
   final bool encreNonPartagee;
 
-  /// TB-10 (plan V2 §19.3 point 7) : la personne peut-elle ecrire ? Faux,
-  /// la couche se lit seulement. Quand la saisie se retire pendant un geste
-  /// (droit d'ecrire retire, outil repose), le trait en cours est resolu
-  /// dans son contexte : il se termine sur ses points deja poses, et la
-  /// suite du geste n'ecrit ni ne gomme plus rien (il faut lever le doigt).
+  /// La personne peut-elle ecrire ? Faux, la couche se lit seulement. Quand la
+  /// saisie se retire pendant un geste (droit d'ecrire retire, outil repose),
+  /// le trait en cours est resolu dans son contexte : il se termine sur ses
+  /// points deja poses, et la suite du geste n'ecrit ni ne gomme plus rien (il
+  /// faut lever le doigt).
   final bool saisie;
 
-  /// TB-7b (UX_REVIEW_TB n. 21, plan V2 §19.3.6) : la gomme retire tout
-  /// trait (l'enseignant gere la surface), ou seulement ceux de la personne
-  /// (un eleve autorise a ecrire). L'hote le lit d'une capacite de sa vue.
+  /// L'hote le lit d'une capacite de sa vue.
   final bool gommeSurTous;
 
   /// Le support annote, avec la geometrie courante de ses blocs.
@@ -157,17 +153,14 @@ class CoucheAnnotation extends ConsumerStatefulWidget {
   /// suit la page »).
   final bool repereDePage;
 
-  /// TB-7a : la part de la page qui se voit, dans le repere de la couche
-  /// (page zoomee rognee par sa surface), ou `null` (toute la page). Un
-  /// point hors de cette part est traite comme hors de la page : on
-  /// n'ecrit pas la ou l'on ne voit pas.
+  /// Un point hors de cette part est traite comme hors de la page : on n'ecrit
+  /// pas la ou l'on ne voit pas.
   final Rect? zoneVisible;
 
   /// TB-RC (m30) : la cle de la frontiere de repeint du trait en cours.
   static const Key cleApercu = ValueKey<String>('couche-apercu');
 
-  /// TB-7b (plan V2 §13) : le nombre de fois ou les traits termines ont
-  /// ete peints. Un test mesure qu'un trait en cours ne les repeint pas.
+  /// Un test mesure qu'un trait en cours ne les repeint pas.
   @visibleForTesting
   static int debugPeinturesTraits = 0;
 
@@ -184,26 +177,23 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
   Rect? _blocEnCours;
   String? _idEnCours;
 
-  /// TB-7b (plan V2 §13 « repaint cible ») : le trait en cours se peint par
-  /// cet apercu, sans reconstruire la couche ni repeindre les traits
-  /// termines a chaque point. TB-RC (m30) : la liste grandit sur place,
-  /// elle n'est pas recopiee a chaque point.
+  /// TB-RC (m30) : la liste grandit sur place, elle n'est pas recopiee a chaque
+  /// point.
   final _Apercu _apercu = _Apercu();
 
   /// TB-RC (m15) : un geste de gomme est en cours, meme s'il n'a encore
   /// rien retire. Un changement de page ou un retrait du droit l'arrete.
   bool _gesteGomme = false;
 
-  /// Les traits que cette couche vient de terminer, tant que [widget.traits]
-  /// ne les rend pas encore : l'encre posee reste peinte des que le doigt
-  /// se leve (TB-7a, revue du tour 2). Un trait que le depot refuse en est
-  /// retire ; un trait que l'hote rend dans [CoucheAnnotation.traits] n'y
-  /// est plus garde, l'hote fait foi des lors (une annulation du dock le
-  /// retire donc bien de l'ecran).
+  /// Les traits que cette couche vient de terminer, tant que [widget.traits] ne
+  /// les rend pas encore : l'encre posee reste peinte des que le doigt se leve.
+  /// Un trait que le depot refuse en est retire ; un trait que l'hote rend dans
+  /// [CoucheAnnotation.traits] n'y est plus garde, l'hote fait foi des lors
+  /// (une annulation du dock le retire donc bien de l'ecran).
   final List<TraitVectoriel> _poses = <TraitVectoriel>[];
 
-  /// TB-7b (plan V2 §7) : les doigts poses. Deux doigts deplacent la page,
-  /// ils n'ecrivent jamais : le trait commence par le premier est abandonne.
+  /// Deux doigts deplacent la page, ils n'ecrivent jamais : le trait commence
+  /// par le premier est abandonne.
   final Set<int> _doigts = <int>{};
 
   /// Un deuxieme doigt s'est pose : plus rien n'ecrit avant que tous les
@@ -219,17 +209,15 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
   @override
   void didUpdateWidget(CoucheAnnotation ancien) {
     super.didUpdateWidget(ancien);
-    // TB-7b (plan V2 §13 « ancien trait recu sur une nouvelle page ») : la
-    // page change pendant un trait. Le trait est resolu dans son contexte :
-    // il se termine sur la page ou il a commence (son ancrage), et la suite
-    // du geste n'ecrit rien sur la nouvelle page.
-    // La gomme aussi : le geste de gomme commence sur l'ancienne page est
-    // une operation de cette page ; il s'arrete la, et la suite du geste
-    // ne gomme rien sur la nouvelle page (il faut lever le doigt).
+    // Le trait est resolu dans son contexte : il se termine sur la page ou il a
+    // commence (son ancrage), et la suite du geste n'ecrit rien sur la nouvelle
+    // page. La gomme aussi : le geste de gomme commence sur l'ancienne page est
+    // une operation de cette page ; il s'arrete la, et la suite du geste ne
+    // gomme rien sur la nouvelle page (il faut lever le doigt).
     final bool pageChangee =
         ancien.support.ancrageCadre != widget.support.ancrageCadre;
-    // TB-10 : le droit d'ecrire se retire pendant le geste, meme regle que
-    // le changement de page.
+    // Le droit d'ecrire se retire pendant le geste, meme regle que le
+    // changement de page.
     final bool saisieRetiree = ancien.saisie && !widget.saisie;
     if ((pageChangee || saisieRetiree) && _enCours != null) {
       _terminer(ref.read(etatOutilsProvider));
@@ -294,9 +282,8 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
     ];
   }
 
-  /// TB-11b : les traits peints en pointilles. Ceux que l'hote dit non
-  /// partages, et, quand la nouvelle encre ne l'est pas, ceux que la couche
-  /// vient de poser et que l'hote ne rend pas encore.
+  /// Ceux que l'hote dit non partages, et, quand la nouvelle encre ne l'est
+  /// pas, ceux que la couche vient de poser et que l'hote ne rend pas encore.
   Set<String> _nonPartages() => widget.encreNonPartagee && _poses.isNotEmpty
       ? <String>{
           ...widget.traitsNonPartages,
@@ -420,9 +407,8 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            // Les traits termines : leur propre calque, repeint seulement
-            // quand la liste change (plan V2 §13 « chemins termines mis en
-            // cache »).
+            // Les traits termines : leur propre calque, repeint seulement quand
+            // la liste change.
             RepaintBoundary(
               child: CustomPaint(
                 painter: _PeintreAnnotations(
@@ -484,8 +470,8 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
   void _guetter(PointerDownEvent evenement) {
     if (evenement.kind == PointerDeviceKind.touch) {
       _doigts.add(evenement.pointer);
-      // Deux doigts deplacent, ils n'ecrivent pas (plan V2 §7) : le trait
-      // que le premier doigt avait commence est abandonne, sans trace.
+      // Deux doigts deplacent, ils n'ecrivent pas : le trait que le premier
+      // doigt avait commence est abandonne, sans trace.
       if (_doigts.length >= 2 && _appareils.contains(PointerDeviceKind.touch)) {
         _abandonner();
       }
@@ -525,7 +511,7 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
     }
 
     if (widget.repereDePage && !_dansLaPage(point)) {
-      // Hors de la page : rejete, jamais rabattu sur le bord (§9.4).
+      // Hors de la page : rejete, jamais rabattu sur le bord.
       return;
     }
 
@@ -596,12 +582,12 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
       return;
     }
     if (widget.repereDePage && !_dansLaPage(point)) {
-      // Le geste sort de la page : le trait s'arrete au dernier point pose
-      // dans la page (UX_REVIEW_TB n. 20, « l'hote finit le trait quand le
-      // doigt sort de la page »). Le point dehors n'est pas garde ni rabattu
-      // sur le bord (§9.4), et le reste du geste n'ecrit plus : un retour
-      // dans la page ne relie rien a l'ancien trait et n'en ouvre pas un
-      // autre, il faut lever le doigt (pas de trait inattendu).
+      // Le geste sort de la page : le trait s'arrete au dernier point pose dans
+      // la page (UX_REVIEW_TB n. 20, « l'hote finit le trait quand le doigt
+      // sort de la page »). Le point dehors n'est pas garde ni rabattu sur le
+      // bord, et le reste du geste n'ecrit plus : un retour dans la page ne
+      // relie rien a l'ancien trait et n'en ouvre pas un autre, il faut lever
+      // le doigt (pas de trait inattendu).
       _terminer(etat);
       return;
     }
@@ -677,8 +663,6 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
     final AnnotationLayer? couche;
     try {
       final PortAnnotations annotations = ref.read(portAnnotationsProvider);
-      // TB-7b : la couche du support du trait (son ancrage), meme si la
-      // surface a change depuis le debut du geste.
       couche = await annotations.couche(
         resourceId: trait.ancrage.resourceId,
         sessionId: widget.contexte.sessionId,
@@ -697,8 +681,8 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
       _oublier(trait);
       return;
     }
-    // Le depot l'a pris : c'est une operation personnelle validee, que
-    // « Annuler » pourra defaire (plan V2 §7).
+    // Le depot l'a pris : c'est une operation personnelle validee, que «
+    // Annuler » pourra defaire.
     if (mounted) {
       ref
           .read(historiquePersonnelProvider.notifier)
@@ -730,9 +714,9 @@ class _CoucheAnnotationState extends ConsumerState<CoucheAnnotation> {
   /// vue de loin. TB-7b : sans [CoucheAnnotation.gommeSurTous], elle ne
   /// retire que les traits de la personne.
   void _gommer(Offset point) {
-    // TB-RC (m16) : la gomme suit la meme regle que le stylo (plan V2
-    // §9.4) : hors de la page ou de sa part visible, elle ne retire rien
-    // (on ne gomme pas un trait que l'on ne voit pas).
+    // TB-RC (m16) : la gomme suit la meme regle que le stylo : hors de la page
+    // ou de sa part visible, elle ne retire rien (on ne gomme pas un trait que
+    // l'on ne voit pas).
     if (widget.repereDePage && !_dansLaPage(point)) return;
     final HistoriquePersonnel historique = ref.read(
       historiquePersonnelProvider,
@@ -794,10 +778,8 @@ abstract final class _Trace {
   /// Epaisseur de base d'un trait de stylet.
   static const double epaisseurStylet = AppSpacing.xs * 0.75;
 
-  /// TB-7a : sur une page fixe, l'epaisseur de base rapportee a la largeur
-  /// de la page (§9) : [epaisseurStylet] sur une page de 400 points de
-  /// large, la largeur de lecture d'un telephone. Le meme trait couvre la
-  /// meme part de la page a 390, 768 et 1440, et grossit avec le zoom.
+  /// Le meme trait couvre la meme part de la page a 390, 768 et 1440, et
+  /// grossit avec le zoom.
   static const double epaisseurRelativePage = epaisseurStylet / 400;
 
   /// Multiplicateur d'epaisseur du surligneur.
@@ -806,8 +788,8 @@ abstract final class _Trace {
   /// Opacite du surligneur : il passe **sous** le texte, il ne le masque pas.
   static const double opaciteSurligneur = 0.32;
 
-  /// DEFAUTS-1212-B : l'orange du surligneur sur page sombre, plus dense
-  /// (a 32 % il tournait au brun terne).
+  /// L'orange du surligneur sur page sombre, plus dense (a 32 % il tournait au
+  /// brun terne).
   static const double opaciteSurligneurOrangeSombre = 0.5;
 
   static void tracer(
@@ -826,8 +808,6 @@ abstract final class _Trace {
       return;
     }
     final bool surligne = outil == OutilTrait.surligneur;
-    // Plan de la salle du 26/10/2026 : une couleur franche l'emporte sur la
-    // couleur de l'intention.
     final EncreIntention encre = couleur == null
         ? CouleurIntention.encre(palette, intention)
         : encreFranche(
@@ -872,8 +852,7 @@ abstract final class _Trace {
     );
   }
 
-  /// TB-11b (plan V2 §10) : le trait non partage, en pointilles. Chaque
-  /// tiret couvre [longueurTiret] le long du chemin ; le vide qui suit
+  /// Chaque tiret couvre [longueurTiret] le long du chemin ; le vide qui suit
   /// laisse [longueurTiret] de page visible apres les bouts arrondis
   /// (l'epaisseur du trait s'y ajoute), a toute epaisseur.
   static const double longueurTiret = AppSpacing.sm;
@@ -925,7 +904,6 @@ class _PeintreAnnotations extends CustomPainter {
   /// en points d'ecran).
   final double? largeurPage;
 
-  /// TB-11b : les traits peints en pointilles (non partages).
   final Set<String> nonPartages;
 
   @override
@@ -1000,7 +978,6 @@ class _PeintreApercu extends CustomPainter {
     this.pointille = false,
   }) : super(repaint: apercu);
 
-  /// Plan de la salle du 26/10/2026 : la couleur franche retenue, ou `null`.
   final CouleurFranche? couleur;
 
   final AppPalette palette;
@@ -1013,7 +990,6 @@ class _PeintreApercu extends CustomPainter {
   final EpaisseurTrait epaisseur;
   final double? largeurPage;
 
-  /// TB-11b : la nouvelle encre n'est pas partagee.
   final bool pointille;
 
   @override

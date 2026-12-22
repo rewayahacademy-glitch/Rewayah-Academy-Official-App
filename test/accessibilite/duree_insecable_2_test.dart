@@ -1,13 +1,10 @@
-// DUREE-INSECABLE-2 : reserves de la relecture de DUREE-INSECABLE-1.
-//
 // 1. Toutes les durees affichees passent par `LibellesGroupe.insecable` :
-//    cahier, creneaux, historique et compte rendu du controleur, salle de
-//    seance, indicateur d'observation, panneau post-cours, `LignePresence`,
-//    `PageParcours`, pastille de retard de l'historique.
+// cahier, creneaux, historique et compte rendu du controleur, salle de seance,
+// indicateur d'observation, panneau post-cours, `LignePresence`,
+// `PageParcours`, pastille de retard de l'historique.
 // 2. Une duree affichee seule, comme valeur, porte l'ancre de sens (U+200E) :
-//    detail de seance, detail des observations, et les valeurs de la liste 1
-//    qui commencent par un nombre. La carte de groupe (« Duree 45 min ») n'en
-//    porte plus depuis DUREE-INSECABLE-3 : la valeur y suit un mot.
+// detail de seance, detail des observations, et les valeurs de la liste 1 qui
+// commencent par un nombre.
 //
 // Les gardes de source lisent `lib/` : un nouvel appel nu a l'un de ces
 // libelles fait echouer le test.
@@ -35,8 +32,8 @@ import '../support/garde_durees.dart';
 final RegExp _espaceSecable = RegExp('[ \t\n]');
 
 /// Les libelles a duree dont chaque appel, dans `lib/`, doit passer par
-/// `insecable` (ou `valeurSeule`, qui l'inclut). DUREE-INSECABLE-3 : chemins
-/// complets, juges appel par appel (`test/support/garde_durees.dart`).
+/// `insecable` (ou `valeurSeule`, qui l'inclut). Chemins complets, juges appel
+/// par appel (`test/support/garde_durees.dart`).
 const List<String> _libellesADuree = <String>[
   'enseignant.cahier.duree',
   'enseignant.cahier.dureeEtInterruption',
@@ -123,9 +120,9 @@ void main() {
       expect(dureeSeule(const Duration(seconds: 102)), '‎1 min 42 s');
     });
 
-    // DUREE-INSECABLE-4 : le retard suit le role sur la ligne (« Eleve ·
-    // 7 min apres l'heure ») ; la phrase est insecable, et l'ancre se pose
-    // sur la ligne rendue, seulement quand la duree la commence
+    // Le retard suit le role sur la ligne (« Eleve · 7 min apres l'heure ») ;
+    // la phrase est insecable, et l'ancre se pose sur la ligne rendue,
+    // seulement quand la duree la commence
     // (test/accessibilite/duree_insecable_4_test.dart).
     test('LignePresence : retard et autres reperes insecables', () {
       final DateTime debut = DateTime.utc(2026, 10, 5, 18);

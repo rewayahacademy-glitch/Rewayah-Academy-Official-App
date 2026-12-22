@@ -1,12 +1,12 @@
-// EA-7 : l'invitation recue par le second adulte, atteinte depuis la VRAIE
-// coquille adulte (K-07) : on tape la VRAIE destination « Accueil », la VRAIE
-// cloche, puis la VRAIE ligne de notification. Puis le texte T1
-// d'UX_REVIEW_07, les deux reponses de meme poids (derogation Q5), et les
-// etats cote invite : acceptee, refusee, remplacement en attente de
-// validation (T2), deja dans un autre foyer et inéligible (forme neutre, F4),
-// perimee, reponse tardive apres annulation, erreur reseau (D5), double
-// envoi, hors ligne, chargement, echec de lecture, indisponible ; sans
-// compte, le renvoi vers la connexion existante.
+// L'invitation recue par le second adulte, atteinte depuis la VRAIE coquille
+// adulte (K-07) : on tape la VRAIE destination « Accueil », la VRAIE cloche,
+// puis la VRAIE ligne de notification. Puis le texte T1 d'UX_REVIEW_07, les
+// deux reponses de meme poids (derogation Q5), et les etats cote invite :
+// acceptee, refusee, remplacement en attente de validation (T2), deja dans un
+// autre foyer et inéligible (forme neutre, F4), perimee, reponse tardive apres
+// annulation, erreur reseau (D5), double envoi, hors ligne, chargement, echec
+// de lecture, indisponible ; sans compte, le renvoi vers la connexion
+// existante.
 
 import 'dart:async';
 
@@ -185,8 +185,7 @@ void main() {
       'reponses de meme poids, puis « Vous avez rejoint » et le retour a '
       'l\'Accueil', (WidgetTester tester) async {
     taille(tester, const Size(390, 844));
-    // L'Accueil de la coquille adulte (Mon espace, d'ou partait ce test, est
-    // supprime : MON-ESPACE-ADULTE-SUPPR, 11/11/2026).
+    // L'Accueil de la coquille adulte.
     await monterCoquille(tester, adresse(EtatDemoAdulte.invitationEnAttente));
     await ouvrirInvitation(tester);
 
@@ -252,8 +251,7 @@ void main() {
     // La demonstration ne rend aucune date : aucun recu date invente.
     expect(find.byKey(InvitationRecuePage.recuKey), findsNothing);
 
-    // Le bouton mene a l'Accueil (Mon espace, qui disait « Forfait
-    // famille », est supprime : MON-ESPACE-ADULTE-SUPPR).
+    // Le bouton mene a l'Accueil.
     await taper(tester, find.byKey(InvitationRecuePage.suiteKey));
     expect(find.byType(AccueilAdultePage), findsOneWidget);
   });
@@ -407,8 +405,8 @@ void main() {
     expect(find.textContaining('genre'), findsNothing);
   });
 
-  // EA-PL : chaque etat se lit sans le texte, par son icone (directeur,
-  // 02/10) ; le ton reste neutre (E7).
+  // EA-PL : chaque etat se lit sans le texte, par son icone ; le ton reste
+  // neutre (E7).
   testWidgets('une icone distincte par etat de l\'invitation', (
     WidgetTester tester,
   ) async {
@@ -472,8 +470,8 @@ void main() {
     await taper(tester, find.byKey(InvitationRecuePage.accepterKey));
     expect(find.text(t.adulte.acceptation.perimee), findsOneWidget);
     expect(find.textContaining('rejoint'), findsNothing);
-    // Mon espace, ou se lisait l'absence de « Forfait famille », est
-    // supprime (MON-ESPACE-ADULTE-SUPPR) : le bouton mene a l'Accueil.
+    // Mon espace, ou se lisait l'absence de « Forfait famille », est supprime :
+    // le bouton mene a l'Accueil.
     await taper(tester, find.byKey(InvitationRecuePage.suiteKey));
     expect(find.byType(AccueilAdultePage), findsOneWidget);
   });

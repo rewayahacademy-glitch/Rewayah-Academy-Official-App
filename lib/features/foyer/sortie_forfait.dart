@@ -1,27 +1,25 @@
-// Sortie du forfait famille et delai (EA-8, planches 3.2 et 3.3, UX_REVIEW_07
-// lignes 11 a 13) : « Retirer ma conjointe » ou « Retirer mon conjoint »
-// (titulaire, depuis la ligne de la place de Ma famille) et « Quitter le
-// forfait famille » (second adulte, depuis la ligne « Forfait famille » de Mon
-// espace). Chaque sortie passe par une confirmation destructive qui dit ce
-// qui ne change pas (F14, F15, textes du doc section 19), puis le resultat
-// rendu par la reponse, sans « succes » ni coche (E7) : « Le rattachement au
-// forfait famille a pris fin ». Le delai ouvert par la sortie se lit a la date
-// RENDUE (F17), jamais calculee ; son detail est la page « Nouvelle invitation
-// indisponible » (planche 3.3), ouverte depuis la ligne de la place (F21).
+// Sortie du forfait famille et delai : « Retirer ma conjointe » ou « Retirer
+// mon conjoint » (titulaire, depuis la ligne de la place de Ma famille) et «
+// Quitter le forfait famille » (second adulte, depuis la ligne « Forfait
+// famille » de Mon espace). Chaque sortie passe par une confirmation
+// destructive qui dit ce qui ne change pas (F14, F15, textes du doc section
+// 19), puis le resultat rendu par la reponse, sans « succes » ni coche (E7) : «
+// Le rattachement au forfait famille a pris fin ». Le delai ouvert par la
+// sortie se lit a la date RENDUE (F17), jamais calculee ; son detail est la
+// page « Nouvelle invitation indisponible » (planche 3.3), ouverte depuis la
+// ligne de la place (F21).
 //
-// Rien de recree (K-51) : `ConfirmDestructive`, `EcranResultat`,
-// `EtatSysteme`, `PageShell`, `ActionPrincipale`, `AvatarTile`,
-// `AppBottomSheet`, `LienFleche`, `BlocAsynchrone`, `Skeleton`, et les
-// briques privees de l'invitation du titulaire (ce fichier en est une partie,
-// comme l'acceptation d'EA-7).
+// Rien de recree (K-51) : `ConfirmDestructive`, `EcranResultat`, `EtatSysteme`,
+// `PageShell`, `ActionPrincipale`, `AvatarTile`, `AppBottomSheet`,
+// `LienFleche`, `BlocAsynchrone`, `Skeleton`, et les briques privees de
+// l'invitation du titulaire.
 //
-// **Aucune source serveur a ce jour** : la sortie et ses notifications
-// (EA-BR-21), la page Forfait famille du second adulte (EA-BR-22) rendent
-// `CapaciteIndisponible`, la demonstration les surcharge (K-28).
+// **Aucune source serveur a ce jour** : la sortie et ses notifications, la page
+// Forfait famille du second adulte rendent `CapaciteIndisponible`, la
+// demonstration les surcharge (K-28).
 
 part of 'invitation_conjoint.dart';
 
-/// La reponse du serveur a une sortie (retrait ou depart), EA-BR-21.
 sealed class ResultatSortie {
   const ResultatSortie();
 }
@@ -36,8 +34,8 @@ final class SortieFaite extends ResultatSortie {
   /// La date a partir de laquelle une nouvelle demande pourra etre deposee.
   final DateTime? nouvelleDemandeLe;
 
-  /// BACK-FRONT-REPRISE-1 (K-65) : le serveur a cree un foyer personnel pour
-  /// la personne qui sort. L'ecran l'explique ; jamais deduit cote client.
+  /// Le serveur a cree un foyer personnel pour la personne qui sort. L'ecran
+  /// l'explique ; jamais deduit cote client.
   final bool foyerPersonnelCree;
 }
 
@@ -48,9 +46,9 @@ final class SortieEchecReseau extends ResultatSortie {
   const SortieEchecReseau();
 }
 
-/// La sortie du forfait famille (EA-BR-21) : idempotente par la cle fournie,
-/// sans l'accord de l'autre adulte (F14), sans rien supprimer (F15), avec la
-/// notification de l'autre adulte (F16).
+/// La sortie du forfait famille : idempotente par la cle fournie, sans l'accord
+/// de l'autre adulte (F14), sans rien supprimer (F15), avec la notification de
+/// l'autre adulte (F16).
 abstract interface class PortSortieForfait {
   /// Le titulaire retire le second adulte de son foyer.
   Future<ResultatSortie> retirerSecondAdulte({required String cle});
@@ -59,7 +57,7 @@ abstract interface class PortSortieForfait {
   Future<ResultatSortie> quitterForfait({required String cle});
 }
 
-/// **Aucune source serveur a ce jour** (EA-BR-21).
+/// **Aucune source serveur a ce jour**.
 class _SortieIndisponible implements PortSortieForfait {
   const _SortieIndisponible();
 
@@ -77,7 +75,7 @@ final Provider<PortSortieForfait> portSortieForfaitProvider =
     Provider<PortSortieForfait>((Ref _) => const _SortieIndisponible());
 
 /// Ce que la page Forfait famille du second adulte lit : le seul prenom du
-/// titulaire (EA-BR-22), rien du foyer ni des enfants (F6, F7).
+/// titulaire, rien du foyer ni des enfants (F6, F7).
 @immutable
 class ForfaitFamilleVM {
   /// Cree la vue.
@@ -87,8 +85,8 @@ class ForfaitFamilleVM {
   final String prenomTitulaire;
 }
 
-/// Le forfait famille du second adulte. **Aucune source serveur a ce jour**
-/// (EA-BR-22) : `CapaciteIndisponible`.
+/// Le forfait famille du second adulte. **Aucune source serveur a ce jour** :
+/// `CapaciteIndisponible`.
 final FutureProvider<ForfaitFamilleVM> forfaitFamilleProvider =
     FutureProvider<ForfaitFamilleVM>(
       (Ref _) => Future<ForfaitFamilleVM>.error(
@@ -176,8 +174,8 @@ class PlaceConjointPage extends StatelessWidget {
 
 /// « Forfait famille », ouvert par le second adulte depuis Mon espace
 /// (UX_REVIEW_07 ligne 5 c) : le forfait de qui, puis « Quitter le forfait
-/// famille » et « Demande de reprise du foyer » (lien tertiaire, EA-11),
-/// jamais sur Mon espace lui-meme.
+/// famille » et « Demande de reprise du foyer », jamais sur Mon espace
+/// lui-meme.
 class ForfaitFamillePage extends ConsumerWidget {
   /// Cree la page.
   const ForfaitFamillePage({
@@ -193,7 +191,7 @@ class ForfaitFamillePage extends ConsumerWidget {
   /// « Compris », apres le resultat : Mon espace relu.
   final VoidCallback onCompris;
 
-  /// « Demande de reprise du foyer » (EA-11) ; sans lui, aucun lien.
+  /// « Demande de reprise du foyer » ; sans lui, aucun lien.
   final VoidCallback? onReprise;
 
   /// « Quitter le forfait famille ».
@@ -234,8 +232,7 @@ class ForfaitFamillePage extends ConsumerWidget {
     return _PageSortie(
       titre: titre,
       titreResultat: titre,
-      // Libelle provisoire, lexique D4 (d'apres « Vous avez rejoint le
-      // forfait famille de {prenom} », EA-7).
+      // Libelle provisoire, lexique D4.
       corps: _Note(
         texte: t.adulte.sortie.forfaitPhrase(
           dePrenom: deDevant(vue.prenomTitulaire),
@@ -256,7 +253,7 @@ class ForfaitFamillePage extends ConsumerWidget {
       // Le delai porte sur le foyer du titulaire, pas sur ce compte.
       montrerDelai: false,
       // La reprise du foyer : un lien tertiaire, apres la seule action
-      // destructive (UX_REVIEW_07 ligne 5 c, EA-11). Nom du doc section 19.
+      // destructive. Nom du doc section 19.
       pied: switch (onReprise) {
         final VoidCallback ouvrir => LienFleche(
           key: repriseKey,
@@ -413,7 +410,7 @@ class _PageSortieState extends ConsumerState<_PageSortie> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               widget.corps,
-              // D5 : la sortie n'est pas confirmee, rien de plus.
+              // La sortie n'est pas confirmee, rien de plus.
               if (_echec == _Echec.reseau) ...<Widget>[
                 Ecart.vLg,
                 _FocusALApparition(
@@ -436,9 +433,9 @@ class _PageSortieState extends ConsumerState<_PageSortie> {
                 Ecart.vLg,
                 _Note(texte: t.adulte.sortie.horsLigne),
               ],
-              // Destructif : jamais un bouton plein (contrat B). Hors ligne
-              // ou indisponible, la sortie n'est pas rendue : la note ou
-              // l'etat au-dessus le dit (BOUTONS-GRISES-1).
+              // Destructif : jamais un bouton plein (contrat B). Hors ligne ou
+              // indisponible, la sortie n'est pas rendue : la note ou l'etat
+              // au-dessus le dit.
               if (!horsLigne && _echec != _Echec.indisponible) ...<Widget>[
                 Ecart.vLg,
                 _Actions(

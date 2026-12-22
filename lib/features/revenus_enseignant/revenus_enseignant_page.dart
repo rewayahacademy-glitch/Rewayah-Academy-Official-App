@@ -99,8 +99,8 @@ class MoisRevenus extends Notifier<DateTime?> {
 final NotifierProvider<MoisRevenus, DateTime?> moisRevenusProvider =
     NotifierProvider<MoisRevenus, DateTime?>(MoisRevenus.new);
 
-/// Les mois que la source sait rendre, le plus recent d'abord (FI-BR-11).
-/// Sans source (production), aucun choix n'est pose.
+/// Les mois que la source sait rendre, le plus recent d'abord. Sans source
+/// (production), aucun choix n'est pose.
 final FutureProvider<List<DateTime>> moisRevenusDisponiblesProvider =
     FutureProvider<List<DateTime>>((Ref ref) {
       surveillerPersonneConnectee(ref);
@@ -114,9 +114,9 @@ Future<RevenusEnseignant> lireRevenus(
   DateTime? mois,
 ) => mois == null ? port.moisEnCours() : port.duMois(mois);
 
-/// Les revenus estimes du mois choisi, lus par le port (FI-BR-11). Aucune
-/// relance automatique : une capacite absente ne revient pas en insistant,
-/// et « Reessayer » reste un geste de la personne (`BlocAsynchrone`).
+/// Les revenus estimes du mois choisi, lus par le port. Aucune relance
+/// automatique : une capacite absente ne revient pas en insistant, et «
+/// Reessayer » reste un geste de la personne (`BlocAsynchrone`).
 final FutureProvider<RevenusEnseignant> revenusEnseignantProvider =
     FutureProvider<RevenusEnseignant>((Ref ref) {
       surveillerPersonneConnectee(ref);
@@ -126,9 +126,9 @@ final FutureProvider<RevenusEnseignant> revenusEnseignantProvider =
       );
     }, retry: (int retryCount, Object error) => null);
 
-/// Les revenus du mois en cours, quel que soit le mois choisi sur la page :
-/// lus par le Profil pour dire les heures assurees du mois (REVENUS-VERITE,
-/// point 2). Meme regle de relance que [revenusEnseignantProvider].
+/// Les revenus du mois en cours, quel que soit le mois choisi sur la page : lus
+/// par le Profil pour dire les heures assurees du mois. Meme regle de relance
+/// que [revenusEnseignantProvider].
 final FutureProvider<RevenusEnseignant> revenusMoisEnCoursProvider =
     FutureProvider<RevenusEnseignant>((Ref ref) {
       surveillerPersonneConnectee(ref);
@@ -143,16 +143,16 @@ String heuresDuMoisPourProfil(RevenusEnseignant r) =>
       mois: t.commun.dates.mois[r.debut.month - 1],
     );
 
-/// Le releve des mois arretes par l'academie, lu par le port (FI-BR-11). Meme
-/// regle de relance que [revenusEnseignantProvider].
+/// Le releve des mois arretes par l'academie, lu par le port. Meme regle de
+/// relance que [revenusEnseignantProvider].
 final FutureProvider<List<LigneReleve>> releveEnseignantProvider =
     FutureProvider<List<LigneReleve>>((Ref ref) {
       surveillerPersonneConnectee(ref);
       return ref.watch(portRevenusEnseignantProvider).releve();
     }, retry: (int retryCount, Object error) => null);
 
-/// `/enseignant/revenus` : l'estimation du mois, atteinte depuis le Profil
-/// et depuis Aujourd'hui (lot F1).
+/// `/enseignant/revenus` : l'estimation du mois, atteinte depuis le Profil et
+/// depuis Aujourd'hui.
 class RevenusEnseignantPage extends ConsumerWidget {
   /// Cree l'ecran.
   const RevenusEnseignantPage({super.key, this.onRetour});
@@ -162,8 +162,6 @@ class RevenusEnseignantPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AsyncValue<RevenusEnseignant> revenus = ref.watch(
       revenusEnseignantProvider,
@@ -214,8 +212,8 @@ class RevenusEnseignantPage extends ConsumerWidget {
                   valeur: revenus,
                   squelette: const Skeleton.liste(lignes: 6),
                   onReessayer: relire,
-                  // Lot F1 : sans source (production), la page dit que
-                  // l'academie n'a encore rien publie, jamais un chiffre.
+                  // Sans source (production), la page dit que l'academie n'a
+                  // encore rien publie, jamais un chiffre.
                   erreurVersEtat: (Object erreur, VoidCallback? _) =>
                       erreur is CapaciteIndisponible
                       ? EtatSysteme(
@@ -256,18 +254,17 @@ class RevenusEnseignantPage extends ConsumerWidget {
   /// La cle de la ligne du jour de paie.
   static const Key versementKey = ValueKey<String>('fi-revenus-versement');
 
-  /// La cle de la phrase des gains de remplacement gardes (PAIE-SUITE).
+  /// La cle de la phrase des gains de remplacement gardes.
   static const Key remplacementsGardesKey = ValueKey<String>(
     'fi-revenus-remplacements-gardes',
   );
 
-  /// La cle de la phrase des gains de remplacement reportes (PAIE-SUITE).
+  /// La cle de la phrase des gains de remplacement reportes.
   static const Key remplacementsReportesKey = ValueKey<String>(
     'fi-revenus-remplacements-reportes',
   );
 
-  /// La cle du bloc « Versement en attente du point de fin de seance »
-  /// (POINT-DE-SEANCE, P7 du guide).
+  /// La cle du bloc « Versement en attente du point de fin de seance ».
   static const Key attentePointKey = ValueKey<String>(
     'fi-revenus-attente-point',
   );
@@ -280,7 +277,7 @@ class RevenusEnseignantPage extends ConsumerWidget {
   /// La cle du titre « Comment c'est calcule », qui deplie la regle.
   static const Key calculKey = ValueKey<String>('fi-revenus-calcul');
 
-  /// La cle de l'etat « pas encore publies » (production, lot F1).
+  /// La cle de l'etat « pas encore publies ».
   static const Key indisponibleKey = ValueKey<String>(
     'fi-revenus-indisponible',
   );
@@ -360,8 +357,8 @@ class _Corps extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _Resume(revenus: revenus),
-        // POINT-DE-SEANCE (P7 du guide) : le versement du mois attend le point
-        // de fin de seance ; les seances concernees et le geste pour l'ecrire.
+        // Le versement du mois attend le point de fin de seance ; les seances
+        // concernees et le geste pour l'ecrire.
         if (revenus.attentePoint case final AttentePoint attente) ...<Widget>[
           Ecart.vSection,
           _AttentePoint(attente: attente),
@@ -374,7 +371,7 @@ class _Corps extends StatelessWidget {
             Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
           ),
         ),
-        // PAIE-45-47 : la regle du mois en une phrase, seuil du serveur.
+        // La regle du mois en une phrase, seuil du serveur.
         if (revenus.regleAbsence case final RegleAbsence regle) ...<Widget>[
           Ecart.vXs,
           Text(
@@ -559,9 +556,9 @@ class _Resume extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                // REVENUS (07/11/2026, garde-cap) : le total « a recevoir »
-                // ne compte que les montants des seances sans attente ; un
-                // serveur plus ancien ne le rend pas, l'estimation reste.
+                // REVENUS : le total « a recevoir » ne compte que les montants
+                // des seances sans attente ; un serveur plus ancien ne le rend
+                // pas, l'estimation reste.
                 Text(
                   aRecevoir == null
                       ? t.enseignant.revenus.totalEstime
@@ -583,9 +580,9 @@ class _Resume extends StatelessWidget {
               ],
             ),
           ),
-          // PAIE-SUITE (P5 du guide) : les gains de remplacement gardes sous le
-          // montant minimum fixe par la direction, et ceux des mois
-          // precedents verses ce mois-ci. Le serveur calcule, l'ecran le dit.
+          // Les gains de remplacement gardes sous le montant minimum fixe par
+          // la direction, et ceux des mois precedents verses ce mois-ci. Le
+          // serveur calcule, l'ecran le dit.
           if (revenus.remplacements case final RemplacementsVersement rv
               when rv.retenu.mineur > 0) ...<Widget>[
             Ecart.vSm,
@@ -636,8 +633,8 @@ class _Resume extends StatelessWidget {
             valeurForte: true,
             valeurEnFin: true,
           ),
-          // REVENUS-DUREE-PAYEE : des seances comptees faute de mieux au
-          // temps de connexion : dit, jamais une duree inventee.
+          // Des seances comptees faute de mieux au temps de connexion : dit,
+          // jamais une duree inventee.
           if (revenus.seancesSansDureePayee case final int n
               when n > 0) ...<Widget>[
             Ecart.vXs,
@@ -703,10 +700,9 @@ String _jourMois(DateTime d) => LibellesGroupe.insecable(
 
 /// Les Classes du mois, une ligne par Classe dans une seule carte (contenus
 /// lies, K-55) : son nom, ses heures, ses seances et son montant. Toucher une
-/// ligne deplie, dans la page, ses seances et ce que chaque eleve a rapporte
-/// (REVENUS, 07/11/2026). Une seule barre de defilement, celle de la page
-/// (DECISION-DEFILEMENT-2026-11-01) : le detail s'ouvre en place, jamais dans
-/// un cadre qui defile.
+/// ligne deplie, dans la page, ses seances et ce que chaque eleve a rapporte.
+/// Une seule barre de defilement, celle de la page : le detail s'ouvre en
+/// place, jamais dans un cadre qui defile.
 class _ListeClasses extends StatelessWidget {
   const _ListeClasses({required this.revenus});
 
@@ -814,7 +810,7 @@ class _LigneClasseState extends State<_LigneClasse> {
                         if (c != null) ...<Widget>[
                           Ecart.vXs,
                           // A recevoir, hors attentes : la somme des lignes
-                          // vaut le total du resume (REVENUS, 07/11/2026).
+                          // vaut le total du resume.
                           MontantArgent(c.montantARecevoir ?? c.montantEstime),
                         ],
                         if (remplacement) ...<Widget>[
@@ -930,7 +926,6 @@ class _SectionSeance extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final r = t.enseignant.revenus;
-    // HEURES-PROFIL H1 : jour et heure a l'heure du profil.
     final DateTime d = chezMoi(seance.debut);
     final String heure = heureChezMoi(seance.debut);
     // Revue du garde-cap (08/11/2026, option i) : le montant que le serveur
@@ -964,7 +959,7 @@ class _SectionSeance extends StatelessWidget {
                 StatusPill(libelle: r.remplacement, ton: TonEtat.neutre),
               if (seance.attente case final AttenteVersement a)
                 StatusPill(
-                  // H16-CAISSE : due, son versement attend (jamais « payee »).
+                  // Due, son versement attend (jamais « payee »).
                   libelle: switch (a) {
                     AttenteVersement.cahier => r.attenteCahier,
                     AttenteVersement.direction
@@ -979,10 +974,10 @@ class _SectionSeance extends StatelessWidget {
           ),
         ],
         Ecart.vXs,
-        // REVENUS-DUREE-PAYEE : la duree PAYEE dite par le serveur ; sans
-        // elle, une phrase qui renvoie au releve de l'academie (jamais les
-        // minutes connectees presentees comme payees). Les minutes
-        // connectees dans la fenetre viennent en second.
+        // La duree PAYEE dite par le serveur ; sans elle, une phrase qui
+        // renvoie au releve de l'academie (jamais les minutes connectees
+        // presentees comme payees). Les minutes connectees dans la fenetre
+        // viennent en second.
         LigneCleValeur(
           key: ValueKey<String>('revenus-duree-payee-${seance.seanceId}'),
           cle: r.seanceDuree,
@@ -1014,8 +1009,8 @@ class _SectionSeance extends StatelessWidget {
           Ecart.vXs,
         ],
         for (final RevenusEleveSeance e in seance.eleves)
-          // PAIE-45-47 : quand le serveur a ecrit un motif, il est dit avec la
-          // part rendue par le serveur (une part nulle : pas de montant).
+          // Quand le serveur a ecrit un motif, il est dit avec la part rendue
+          // par le serveur (une part nulle : pas de montant).
           if (e.motif != null)
             if ((e.montant?.mineur ?? 0) > 0)
               LigneFinance(
@@ -1059,8 +1054,8 @@ class _SectionSeance extends StatelessWidget {
             ),
         if (total != null)
           LigneFinance(libelle: r.montantSeance, montant: total, total: true),
-        // PAIE-SUITE : la correction ecrite par le serveur (seance payee sous
-        // l'ancienne regle) ; le montant ci-dessus la compte deja.
+        // La correction ecrite par le serveur (seance payee sous l'ancienne
+        // regle) ; le montant ci-dessus la compte deja.
         if (seance.correction case final CorrectionPaie c) ...<Widget>[
           Ecart.vXs,
           Text(
@@ -1077,8 +1072,8 @@ class _SectionSeance extends StatelessWidget {
           Text(
             switch (a) {
               AttenteVersement.cahier => r.attenteCahierDetail,
-              // H16-CAISSE : ce qui lui est du et depuis quand, sans rien
-              // promettre (le montant est calcule, il n'est pas verse).
+              // Ce qui lui est du et depuis quand, sans rien promettre (le
+              // montant est calcule, il n'est pas verse).
               AttenteVersement.direction => switch (seance.attenteFonds) {
                 final AttenteFonds f => r.attenteFondsDetail(
                   montant: formaterMontant(f.du),
@@ -1103,8 +1098,8 @@ class _SectionSeance extends StatelessWidget {
             seance.eleves.every(
               (RevenusEleveSeance e) => e.presence == PresenceRevenus.absente,
             )) ...<Widget>[
-          // H1-SUITE : un montant ecrit a zero, aucun eleve present : la
-          // raison est dite, au lieu d'un « aucun montant » sans raison.
+          // Un montant ecrit a zero, aucun eleve present : la raison est dite,
+          // au lieu d'un « aucun montant » sans raison.
           Ecart.vXs,
           Text(
             r.aucunElevePresent,
@@ -1125,16 +1120,16 @@ class _SectionSeance extends StatelessWidget {
           Ecart.vXs,
           Text(r.partielleNote, style: attenue),
         ],
-        // H13 (PR 2) : la contestation et le signalement de cette seance,
-        // et « Je conteste la paie de cette seance » tant que c'est permis.
+        // La contestation et le signalement de cette seance, et « Je conteste
+        // la paie de cette seance » tant que c'est permis.
         ExamenSeanceRevenus(seance: seance),
       ],
     );
   }
 }
 
-/// Le motif de la paie d'un eleve, ecrit par le serveur (PAIE-45-47), avec ses
-/// minutes quand elles sont rendues.
+/// Le motif de la paie d'un eleve, ecrit par le serveur, avec ses minutes quand
+/// elles sont rendues.
 String _motifEleve(RevenusEleveSeance e) {
   final r = t.enseignant.revenus;
   final int? minutes = e.minutesConnecte;
@@ -1235,9 +1230,9 @@ String _type(TypeClasseRevenus type) => switch (type) {
   TypeClasseRevenus.adultes => t.enseignant.revenus.typeAdultes,
 };
 
-/// « Comment c'est calculé », replie par defaut (REVENUS, 07/11/2026) : la
-/// regle reste dite en une phrase dans l'en-tete de la page ; le titre est le
-/// bouton, l'etat deplie est annonce.
+/// « Comment c'est calculé », replie par defaut : la regle reste dite en une
+/// phrase dans l'en-tete de la page ; le titre est le bouton, l'etat deplie est
+/// annonce.
 class _CalculRepliable extends StatefulWidget {
   const _CalculRepliable({required this.regle});
 
@@ -1316,9 +1311,9 @@ class _CalculRepliableState extends State<_CalculRepliable> {
   }
 }
 
-/// Le releve des mois arretes par l'academie (guide §4, revue 11 g), lu au
-/// port. Indisponible tant que le serveur ne le rend pas (FI-BR-11) : la
-/// section le dit, sans « Reessayer » ; jamais un statut « paye ».
+/// Le releve des mois arretes par l'academie, lu au port. Indisponible tant que
+/// le serveur ne le rend pas : la section le dit, sans « Reessayer » ; jamais
+/// un statut « paye ».
 class _Releve extends ConsumerWidget {
   const _Releve();
 
@@ -1372,11 +1367,10 @@ class _Releve extends ConsumerWidget {
   }
 }
 
-/// La regle de la paie, en mots simples (REVENUS-VERITE, 06/11/2026 ;
-/// DECISION-TARIFS-2026-10-18, paie revue le 19/10) : payee a chaque seance,
-/// par eleve present et a l'heure ; un absent n'est jamais paye ; aucun
-/// minimum. Aucun montant ici : les montants du mois viennent du serveur, et
-/// aucune valeur de reference n'est ecrite dans l'application.
+/// La regle de la paie, en mots simples : payee a chaque seance, par eleve
+/// present et a l'heure ; un absent n'est jamais paye ; aucun minimum. Aucun
+/// montant ici : les montants du mois viennent du serveur, et aucune valeur de
+/// reference n'est ecrite dans l'application.
 class _Calcul extends StatelessWidget {
   const _Calcul({required this.regle});
 
@@ -1402,13 +1396,12 @@ class _Calcul extends StatelessWidget {
             titre: t.commun.paieEnseignant.minimum,
             detail: t.commun.paieEnseignant.minimumDetail,
           ),
-          // REVENUS (07/11/2026) : la paie compte une presence partielle comme
-          // une presence (`private.pai_eleves_presents`).
+          // REVENUS : la paie compte une presence partielle comme une presence
+          // (`private.pai_eleves_presents`).
           _Etape(titre: e.partielle, detail: e.partielleDetail),
         ],
       );
     }
-    // PAIE-45-47 : la regle du 03/12/2026, seuils lus du serveur.
     return CarteGroupee(
       sections: <Widget>[
         _Etape(
@@ -1474,10 +1467,10 @@ class _Etape extends StatelessWidget {
   }
 }
 
-/// Les autres revenus du mois (REVENUS-VERITE point 5) : l'aide Internet, les
-/// primes et les missions que la direction attribue, versees avec la paie,
-/// a part de la remuneration pedagogique. Chaque ligne et le total viennent
-/// du serveur ; rien n'est additionne ici.
+/// Les autres revenus du mois : l'aide Internet, les primes et les missions que
+/// la direction attribue, versees avec la paie, a part de la remuneration
+/// pedagogique. Chaque ligne et le total viennent du serveur ; rien n'est
+/// additionne ici.
 class _Autres extends StatelessWidget {
   const _Autres({required this.revenus});
 

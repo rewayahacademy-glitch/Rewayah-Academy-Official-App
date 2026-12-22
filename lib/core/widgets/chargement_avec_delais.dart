@@ -8,25 +8,23 @@ import '../theme/app_spacing.dart';
 import 'bloc_asynchrone.dart';
 import 'etat_systeme.dart';
 
-/// Le squelette d'un chargement que la page conduit elle-meme (DESIGN-GOV
-/// 4 bis.6, regle 4).
+/// Le squelette d'un chargement que la page conduit elle-meme.
 ///
 /// [BlocAsynchrone] couvre les pages qui lisent un `AsyncValue`. Celles qui
 /// pilotent leur lecture a la main (un indicateur `_chargement`, un `await`
-/// dans `initState`) montrent ce composant a la place de leur squelette :
-/// il arme les deux seuils de [AppDelais] a son montage et les desarme a son
+/// dans `initState`) montrent ce composant a la place de leur squelette : il
+/// arme les deux seuils de [AppDelais] a son montage et les desarme a son
 /// demontage. La page n'a ni minuteur ni etat a ajouter.
 ///
 /// - tout de suite : [squelette] ;
 /// - passe [AppDelais.chargementProlonge] : le squelette reste, une phrase dit
-///   que c'est long (`NatureEtat.chargementProlonge`), sans rouge ;
+/// que c'est long (`NatureEtat.chargementProlonge`), sans rouge ;
 /// - passe [AppDelais.requeteMax] : la lecture est tenue pour perdue,
-///   `NatureEtat.echecServeur` avec « Reessayer » (borne a
-///   [BlocAsynchrone.reessaisMax] pressions, puis la phrase
-///   `reessaisEpuises`).
+/// `NatureEtat.echecServeur` avec « Reessayer » (borne a
+/// [BlocAsynchrone.reessaisMax] pressions, puis la phrase `reessaisEpuises`).
 ///
-/// Une reponse qui arrive apres la perte rend la main a la page : elle
-/// remplace ce composant par son contenu.
+/// Une reponse qui arrive apres la perte rend la main a la page : elle remplace
+/// ce composant par son contenu.
 class ChargementAvecDelais extends StatefulWidget {
   /// Cree le chargement.
   const ChargementAvecDelais({

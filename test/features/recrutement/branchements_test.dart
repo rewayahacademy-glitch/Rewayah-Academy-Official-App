@@ -1,12 +1,12 @@
-// RECRUT-ECRANS : les branchements des nouveaux ecrans dans les parcours
-// existants, sans rien changer tant que les ports serveur sont absents.
+// Les branchements des nouveaux ecrans dans les parcours existants, sans rien
+// changer tant que les ports serveur sont absents.
 //
-// - `ContratPage` ouvre la signature serveur pour un enseignant des que le
-//   port existe, et garde l'ancien parcours sans port ; un tuteur garde
-//   toujours les conditions ;
-// - le lien « J'ai un code d'invitation » de l'inscription mene au code d'invitation
-//   quand le serveur verifie les invitations, et garde l'ancien parcours
-//   sinon (ou si un code valide est deja retenu).
+// - `ContratPage` ouvre la signature serveur pour un enseignant des que le port
+// existe, et garde l'ancien parcours sans port ; un tuteur garde toujours les
+// conditions ;
+// - le lien « J'ai un code d'invitation » de l'inscription mene au code
+// d'invitation quand le serveur verifie les invitations, et garde l'ancien
+// parcours sinon (ou si un code valide est deja retenu).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

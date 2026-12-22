@@ -1,7 +1,6 @@
-// HEURE-PROFIL, partie salle (12/11/2026). Dans la salle, une heure se dit a
-// l'heure du PROFIL de la personne, jamais a celle de l'appareil ; sans
-// fuseau lu, l'heure de l'appareil, dite comme telle. Le texte se forme au
-// dessin, a partir d'un instant reel.
+// Dans la salle, une heure se dit a l'heure du PROFIL de la personne, jamais a
+// celle de l'appareil ; sans fuseau lu, l'heure de l'appareil, dite comme
+// telle. Le texte se forme au dessin, a partir d'un instant reel.
 import 'dart:io';
 
 import 'package:flutter/material.dart';

@@ -1,6 +1,6 @@
-// FUSEAUX (garde-cap, 04/11/2026) : sans heure du foyer rendue par
-// horloge_seance, le bloc seance lit le fuseau du profil (mon_horloge) ;
-// « Heure de cet appareil » ne reste que pour un profil sans fuseau.
+// FUSEAUX : sans heure du foyer rendue par horloge_seance, le bloc seance lit
+// le fuseau du profil (mon_horloge) ; « Heure de cet appareil » ne reste que
+// pour un profil sans fuseau.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

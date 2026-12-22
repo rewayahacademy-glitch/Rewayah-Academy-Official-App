@@ -10,14 +10,13 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/champ_etiquete.dart';
 
-/// H12 : la feuille « Changer d'adresse de connexion ».
+/// La feuille « Changer d'adresse de connexion ».
 ///
 /// Une phrase dit ce qui va se passer avant le geste (K-58) ; la nouvelle
 /// adresse est saisie (rien a deduire ni a choisir) ; « Envoyer le lien de
-/// confirmation » attend la reponse du service (action sensible : le compte,
-/// DECISION-FLUIDITE §2), ne part qu'une fois, et se ferme sur la demande
-/// acceptee. Un refus se lit dans la feuille, en une phrase par cause (K-59) ;
-/// rien n'est ecrit sur le compte.
+/// confirmation » attend la reponse du service, ne part qu'une fois, et se
+/// ferme sur la demande acceptee. Un refus se lit dans la feuille, en une
+/// phrase par cause (K-59) ; rien n'est ecrit sur le compte.
 class FeuilleCourriel extends ConsumerStatefulWidget {
   /// Cree la feuille.
   const FeuilleCourriel({required this.actuelle, super.key, this.preremplie});
@@ -157,7 +156,7 @@ class _FeuilleCourrielState extends ConsumerState<FeuilleCourriel> {
   }
 }
 
-/// H12 : la phrase d'un refus du changement d'adresse, une par cause. Pure.
+/// La phrase d'un refus du changement d'adresse, une par cause. Pure.
 String phraseRefusCourriel(RefusCourriel refus) => switch (refus) {
   RefusCourriel.dejaUtilisee =>
     t.compte.tuteur.pageInformations.refusDejaUtilisee,

@@ -18,9 +18,6 @@ String libelleRoleAffiche(RoleAffiche role) => switch (role) {
   RoleAffiche.comptable => t.commun.roles.comptable,
 };
 
-/// « Matricule RA-26-4817 · Élève » avec un geste de copie (IMM-FRONT-1,
-/// DECISION-IMMATRICULATION section 1).
-///
 /// Le role s'ecrit a cote du matricule, jamais dedans. Seule la valeur est
 /// isolee de gauche a droite (elle se lit ainsi meme en arabe) ; la phrase
 /// garde le sens de l'interface. Matricule indisponible (port a `null`, en
@@ -95,11 +92,9 @@ class _LigneMatriculeState extends ConsumerState<LigneMatricule> {
                     baseline: TextBaseline.alphabetic,
                     child: Directionality(
                       textDirection: TextDirection.ltr,
-                      // Flutter met deja a l'echelle l'enfant d'un
-                      // WidgetSpan avec le texte qui l'entoure : le texte de
-                      // la valeur ne s'y remet pas une seconde fois (a x2, il
-                      // sortait a x4 et se coupait dans le mot, vu en capture
-                      // le 11/11/2026).
+                      // Flutter met deja a l'echelle l'enfant d'un WidgetSpan
+                      // avec le texte qui l'entoure : le texte de la valeur ne
+                      // s'y remet pas une seconde fois.
                       child: Text(
                         matricule.valeur,
                         key: LigneMatricule.valeurKey,

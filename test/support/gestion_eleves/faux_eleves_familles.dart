@@ -129,7 +129,7 @@ class FauxEleves implements PortEleves {
     );
   }
 
-  /// Les vues enregistrees (LOT 3B, ligne 86), en memoire.
+  /// Les vues enregistrees, en memoire.
   final List<VueEnregistree> vues = <VueEnregistree>[];
 
   int _nVues = 0;
@@ -168,10 +168,10 @@ class FauxEleves implements PortEleves {
     );
   }
 
-  /// H11-TER : le serveur n'a pas encore repondu au retrait d'une vue.
+  /// Le serveur n'a pas encore repondu au retrait d'une vue.
   Completer<void>? retraitEnAttente;
 
-  /// H11-TER : nombre d'appels a `retirerVue`.
+  /// Nombre d'appels a `retirerVue`.
   int retraits = 0;
 
   @override

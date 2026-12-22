@@ -1,6 +1,6 @@
-// INSCRIPTION-MESURE : l'envoi d'une etape ne porte aucune donnee personnelle,
-// ne bloque jamais, ne montre jamais d'erreur ; la liste blanche du client est
-// celle de la migration.
+// L'envoi d'une etape ne porte aucune donnee personnelle, ne bloque jamais, ne
+// montre jamais d'erreur ; la liste blanche du client est celle de la
+// migration.
 
 import 'dart:async';
 import 'dart:io';

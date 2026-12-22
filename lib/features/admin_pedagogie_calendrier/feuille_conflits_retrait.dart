@@ -1,9 +1,9 @@
-// CALENDRIER-ET-PAUSES (lot 2, revue du 13/11, B-B) : retirer une fermeture est
-// refuse tant qu'une seance mise de cote ne peut pas etre retablie (l'enseignant
-// a pris un autre cours a sa place). La direction lit la liste des conflits
-// (classe, jour, heure de La Mecque, enseignant, l'autre cours), puis libere
-// l'enseignant et reessaie, ou confirme explicitement « retirer la fermeture et
-// abandonner ces seances » : un geste trace au journal, jamais en silence.
+// Retirer une fermeture est refuse tant qu'une seance mise de cote ne peut pas
+// etre retablie (l'enseignant a pris un autre cours a sa place). La direction
+// lit la liste des conflits (classe, jour, heure de La Mecque, enseignant,
+// l'autre cours), puis libere l'enseignant et reessaie, ou confirme
+// explicitement « retirer la fermeture et abandonner ces seances » : un geste
+// trace au journal, jamais en silence.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

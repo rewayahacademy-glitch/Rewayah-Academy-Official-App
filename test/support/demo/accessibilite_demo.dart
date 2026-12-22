@@ -1,8 +1,8 @@
-// Donnees de demonstration du Mode Accessibilite (MA-1b, 00_MAQUETTES §4).
+// Donnees de demonstration du Mode Accessibilite.
 //
-// Fictives, jamais une vraie identite, aucun age affiche, aucun appel
-// serveur (K-28). La Classe, l'enseignant, les seances et le travail sont
-// ceux de la demonstration de Classe (CL-4), reutilises et jamais recopies.
+// Fictives, jamais une vraie identite, aucun age affiche, aucun appel serveur
+// (K-28). La Classe, l'enseignant, les seances et le travail sont ceux de la
+// demonstration de Classe, reutilises et jamais recopies.
 
 import 'dart:async';
 
@@ -15,11 +15,10 @@ import 'classe_demo.dart';
 
 /// L'eleve de la demonstration.
 enum EleveDemoAccessibilite {
-  /// Mariam, mineure : le mode est fixe par le tuteur (DB-FOY-04).
+  /// Mariam, mineure : le mode est fixe par le tuteur.
   mariam,
 
-  /// Idriss, adulte fictif : il pourra basculer lui-meme (MA24, en
-  /// demonstration seulement ; serveur a BR-1).
+  /// Idriss, adulte fictif : il pourra basculer lui-meme.
   idriss,
 }
 
@@ -28,7 +27,7 @@ enum MomentDemoAccessibilite {
   /// Avant la seance.
   avant,
 
-  /// Fenetre ouverte, avant l'heure : l'entree est permise (MA-5).
+  /// Fenetre ouverte, avant l'heure : l'entree est permise.
   fenetre,
 
   /// Pendant la seance.
@@ -40,7 +39,7 @@ enum MomentDemoAccessibilite {
 
 /// Les donnees fictives du Mode Accessibilite.
 abstract final class DonneesAccessibiliteDemo {
-  /// Identifiant existant de Mariam (00_MAQUETTES §4).
+  /// Identifiant existant de Mariam.
   static const String mariamId = 'demo-eleve-mariam';
 
   /// Identifiant de l'adulte fictif.
@@ -94,9 +93,6 @@ abstract final class DonneesAccessibiliteDemo {
         MomentDemoAccessibilite.apres => EtatDemoClasse.terminee,
       };
 
-  /// La Classe telle que l'Accueil de l'eleve la lit (MA-3) : la carte de
-  /// seance CL-4 sans conseil d'appareil (peu d'elements ; il vit dans Ma
-  /// classe), et les trois actions de la demonstration de Classe.
   static GroupHomeVM espaceAccueil(MomentDemoAccessibilite moment) {
     final GroupSummaryVM identite = DonneesClasseDemo.groupe(
       etatClasse(moment),
@@ -120,21 +116,21 @@ abstract final class DonneesAccessibiliteDemo {
   ) => mineur(eleve) && moment == MomentDemoAccessibilite.pendant;
 }
 
-/// L'etape du parcours d'entree dans la demonstration (MA-5) : la Classe,
-/// la preparation guidee, puis la salle.
+/// L'etape du parcours d'entree dans la demonstration : la Classe, la
+/// preparation guidee, puis la salle.
 enum EtapeDemoAccessibilite {
   /// Ma classe (ou l'Accueil).
   classe,
 
-  /// La preparation guidee (CL-4.6).
+  /// La preparation guidee.
   preparation,
 
   /// La salle pendant la seance.
   salle,
 }
 
-/// DASH-MA-PROD : la situation de l'Accueil en demonstration (D11, chaque
-/// etat atteignable) : `?accueil=vide|erreur|chargement`.
+/// La situation de l'Accueil en demonstration (D11, chaque etat atteignable) :
+/// `?accueil=vide|erreur|chargement`.
 enum SituationAccueilDemo {
   /// La Classe et sa prochaine seance.
   contenu,

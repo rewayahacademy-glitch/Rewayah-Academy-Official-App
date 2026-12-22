@@ -1,5 +1,5 @@
-/// RECRUT-ECRANS (1/5) : « Inviter un enseignant », cote administration.
-/// Lot F2 : la meme page invite aussi un comptable (BF1-03).
+/// « Inviter un enseignant », cote administration. La meme page invite aussi un
+/// comptable.
 ///
 /// L'administration saisit une adresse e-mail, le serveur cree un code a usage
 /// unique avec une echeance ; la liste dit l'etat de chaque invitation et
@@ -12,13 +12,13 @@
 ///
 /// Quand les deux ports sont servis, deux cartes disent qui l'on invite
 /// (enseignant ou comptable), chacune avec son explication ; la liste et la
-/// revocation suivent la carte retenue. Le serveur exige la direction en
-/// double verification pour un comptable : son refus se dit tel quel.
+/// revocation suivent la carte retenue. Le serveur exige la direction en double
+/// verification pour un comptable : son refus se dit tel quel.
 ///
-/// I1 (02/11/2026) : l'invitation d'un enseignant part par e-mail (code et
-/// lien) des sa creation ; une troisieme carte, « Une famille deja inscrite »,
-/// ouvre l'envoi des invitations aux familles importees
-/// ([InvitationsFamilles]), quand son port est servi.
+/// L'invitation d'un enseignant part par e-mail (code et lien) des sa creation
+/// ; une troisieme carte, « Une famille deja inscrite », ouvre l'envoi des
+/// invitations aux familles importees ([InvitationsFamilles]), quand son port
+/// est servi.
 ///
 /// Etats : chargement (`Skeleton` dans `BlocAsynchrone`), contenu, vide
 /// (`EmptyState`), erreur (`EtatSysteme`, « Reessayer »), hors ligne (bandeau
@@ -78,10 +78,10 @@ String libelleEtatInvitation(EtatInvitation etat) => switch (etat) {
 
 /// La personne que l'on invite.
 enum RoleInvite {
-  /// Un enseignant (RECRUT-ECRANS).
+  /// Un enseignant.
   enseignant,
 
-  /// Un comptable (BF1-03).
+  /// Un comptable.
   comptable,
 
   /// Une famille deja inscrite, importee par la direction (I1) : pas de
@@ -103,8 +103,8 @@ class _InvitationsPageState extends ConsumerState<InvitationsPage> {
   RoleInvite? _role;
   bool _envoi = false;
 
-  /// H11-SUITE : le code de l'invitation dont le retrait attend le serveur ;
-  /// son bouton montre l'anneau, un second appui n'envoie rien.
+  /// Le code de l'invitation dont le retrait attend le serveur ; son bouton
+  /// montre l'anneau, un second appui n'envoie rien.
   String? _revocation;
   String? _erreur;
   String? _succes;
@@ -133,8 +133,8 @@ class _InvitationsPageState extends ConsumerState<InvitationsPage> {
   }
 
   Future<void> _inviter(PortInvitationsEnseignant port, RoleInvite role) async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,
@@ -150,8 +150,8 @@ class _InvitationsPageState extends ConsumerState<InvitationsPage> {
     String? succes;
     try {
       final String courriel = _email.text.trim();
-      // MFA-DIRECTION : inviter un comptable demande la double verification ;
-      // en aal1, le code est demande puis le geste rejoue.
+      // Inviter un comptable demande la double verification ; en aal1, le code
+      // est demande puis le geste rejoue.
       final Invitation inv = comptable
           ? await avecDoubleVerification(
               context,
@@ -160,8 +160,8 @@ class _InvitationsPageState extends ConsumerState<InvitationsPage> {
               refus: (Object e) => e is NonAutorise,
             )
           : await port.inviter(courriel);
-      // I1 : l'invitation d'un enseignant part par e-mail des sa creation ;
-      // celle d'un comptable reste a transmettre.
+      // L'invitation d'un enseignant part par e-mail des sa creation ; celle
+      // d'un comptable reste a transmettre.
       succes = comptable
           ? r.comptable.creee(code: inv.code)
           : t.i1.invitations.creee(code: inv.code, email: inv.email);
@@ -355,7 +355,7 @@ class _InvitationsPageState extends ConsumerState<InvitationsPage> {
           ),
           Ecart.vSection,
         ],
-        // I1 : la carte des familles n'a ni saisie ni liste de codes.
+        // La carte des familles n'a ni saisie ni liste de codes.
         if (role == RoleInvite.famille)
           const InvitationsFamilles(
             key: ValueKey<String>('invitations-familles'),

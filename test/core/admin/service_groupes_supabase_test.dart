@@ -1,18 +1,17 @@
-// CAND-Q15, lot creer_groupe (21/10/2026) : l'adaptateur reel de la creation
-// d'une classe traduit le refus du serveur, sur le chemin de production.
+// Lot creer_groupe : l'adaptateur reel de la creation d'une classe traduit le
+// refus du serveur, sur le chemin de production.
 //
 // Le VRAI client Supabase parle a un serveur HTTP local (aucun service reel,
 // aucune dependance ajoutee), comme `raccordement_1016_test.dart` et
 // `classes_foyer_supabase_tri_test.dart` : le faux serveur rend, pour
 // `POST /rest/v1/rpc/creer_groupe`, le corps d'erreur que PostgREST rend pour
-// un RAISE EXCEPTION (400, P0001) ou un droit EXECUTE retire (403, 42501).
-// La feuille Classes lit
-// `portCreationClasseProvider`, donc ce test passe par lui.
+// un RAISE EXCEPTION (400, P0001) ou un droit EXECUTE retire (403, 42501). La
+// feuille Classes lit `portCreationClasseProvider`, donc ce test passe par lui.
 //
 // Sans `traduireRefusCreationClasse` dans `ServiceGroupesSupabase.creer`, la
 // PostgrestException brute remonterait jusqu'a la feuille, qui afficherait
-// `creerErreur(message: ...)` avec le texte SQL et le SQLSTATE : ce test
-// echoue alors (contre-epreuve faite le 21/10/2026).
+// `creerErreur(message: ...)` avec le texte SQL et le SQLSTATE : ce test echoue
+// alors.
 
 import 'dart:convert';
 import 'dart:io';
@@ -248,8 +247,8 @@ void main() {
     });
   }
 
-  // CLASSES-DUREE (23/10/2026) : deplacer une classe qui a son enseignant
-  // repasse le predicat d'affectation ; son refus arrive en AffectationRefusee.
+  // Deplacer une classe qui a son enseignant repasse le predicat d'affectation
+  // ; son refus arrive en AffectationRefusee.
   Future<void> modifier() => conteneur
       .read(serviceGroupesProvider)
       .modifier(

@@ -1,6 +1,6 @@
-// PAIEMENT-FAMILLE-ACCES (D7, 23/11/2026) : la dette de la famille, dite en tete
-// du Foyer. Montant, motif, date et blocage viennent de `ma_dette_famille()` ;
-// chargement, vide (rien), erreur, hors ligne et source absente (rien).
+// La dette de la famille, dite en tete du Foyer. Montant, motif, date et
+// blocage viennent de `ma_dette_famille()` ; chargement, vide (rien), erreur,
+// hors ligne et source absente (rien).
 
 import 'dart:async';
 

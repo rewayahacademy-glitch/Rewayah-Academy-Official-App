@@ -42,9 +42,9 @@ import '../fiche_eleve_page.dart';
 import '../ligne_membre.dart' show dateEcheance;
 import '../photo_eleve.dart';
 
-/// Les mouvements d'un profil, relus a chaque ouverture (FI-BR-05) : libere
-/// des que la page se ferme (`autoDispose`), pour qu'apres une recharge
-/// l'historique rouvert porte le nouveau mouvement, jamais l'ancienne liste.
+/// Les mouvements d'un profil, relus a chaque ouverture : libere des que la
+/// page se ferme (`autoDispose`), pour qu'apres une recharge l'historique
+/// rouvert porte le nouveau mouvement, jamais l'ancienne liste.
 final FutureProviderFamily<List<MouvementProfil>, String>
 mouvementsProfilProvider = FutureProvider.autoDispose
     .family<List<MouvementProfil>, String>((Ref ref, String profilId) {
@@ -52,19 +52,18 @@ mouvementsProfilProvider = FutureProvider.autoDispose
       return ref.watch(portPaiementsFoyerProvider).mouvements(profilId);
     });
 
-/// Les mouvements d'un profil eleve (`/tuteur/foyer/:eleveId/mouvements`,
-/// FI-6b ; guide Finance V4 §4, §5.2 ; maquettes 05 et 06).
+/// Les mouvements d'un profil eleve.
 ///
 /// Une liste de `LigneTransaction` sur telephone, un tableau (date, libelle,
 /// montant, statut, recu) sur bureau : jamais une colonne mobile etiree. Le
-/// montant est **toujours signe**, jamais dit par la couleur seule. Le
-/// filtre « par personne » mene aux mouvements d'un autre profil du foyer.
-/// Le recu s'ouvre en surface de lecture et ne reprend que ce que la source
-/// rend (date, reference, moyen, montant, repartition).
+/// montant est **toujours signe**, jamais dit par la couleur seule. Le filtre «
+/// par personne » mene aux mouvements d'un autre profil du foyer. Le recu
+/// s'ouvre en surface de lecture et ne reprend que ce que la source rend (date,
+/// reference, moyen, montant, repartition).
 ///
-/// **Historique en ajout seul** (guide §5.7) : aucune action de suppression
-/// ni d'edition, aucun bouton plein. Etats : chargement, contenu, vide,
-/// erreur, hors ligne, et production (`CapaciteIndisponible`).
+/// **Historique en ajout seul** : aucune action de suppression ni d'edition,
+/// aucun bouton plein. Etats : chargement, contenu, vide, erreur, hors ligne,
+/// et production (`CapaciteIndisponible`).
 class MouvementsElevePage extends ConsumerWidget {
   /// Cree la page.
   const MouvementsElevePage({required this.eleveId, super.key});
@@ -89,8 +88,6 @@ class MouvementsElevePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     return PageFiche(
       eleveId: eleveId,
@@ -123,8 +120,8 @@ String libelleMouvement(MouvementProfil m) => switch (m.nature) {
   NatureMouvement.remboursement => t.ficheEleve.mouvements.nature.remboursement,
 };
 
-/// L'icone du type d'un mouvement (guide §5.2, revue 5 b) : decorative, le
-/// libelle dit deja le type ; la couleur n'y porte rien.
+/// L'icone du type d'un mouvement : decorative, le libelle dit deja le type ;
+/// la couleur n'y porte rien.
 AppIcon iconeMouvement(NatureMouvement nature) => switch (nature) {
   NatureMouvement.recharge => AppIcons.ajouter,
   NatureMouvement.debitPeriode => AppIcons.creneaux,
@@ -137,14 +134,13 @@ AppIcon iconeMouvement(NatureMouvement nature) => switch (nature) {
 
 String _deuxChiffres(int n) => n.toString().padLeft(2, '0');
 
-/// La date d'un mouvement avec son heure locale : « 1er octobre 2026 à
-/// 09:30 » (guide §5.2, revue 5 b) : deux recharges du meme jour se
-/// distinguent.
+/// La date d'un mouvement avec son heure locale : « 1er octobre 2026 à 09:30 »
+/// : deux recharges du meme jour se distinguent.
 ///
-/// Sauf quand l'heure n'est pas reelle (contre-revue FI-DIR-1) : un
-/// horodatage a minuit pile, a la milliseconde pres, est la date d'une
-/// periode (le debit d'un mois date de son premier jour), pas une heure
-/// lue ; « à 00:00 » serait une heure inventee. Seule la date s'affiche.
+/// Sauf quand l'heure n'est pas reelle : un horodatage a minuit pile, a la
+/// milliseconde pres, est la date d'une periode (le debit d'un mois date de son
+/// premier jour), pas une heure lue ; « à 00:00 » serait une heure inventee.
+/// Seule la date s'affiche.
 String dateHeureMouvement(DateTime date) {
   final DateTime locale = date.toLocal();
   if (locale.hour == 0 &&
@@ -154,7 +150,6 @@ String dateHeureMouvement(DateTime date) {
       locale.microsecond == 0) {
     return dateEcheance(locale);
   }
-  // HEURES-PROFIL H1 : une heure reelle se lit a l'heure du profil.
   final DateTime profil = chezMoi(date);
   return t.ficheEleve.mouvements.dateHeure(
     // dateEcheance appelle toLocal() : le jour du profil en local.
@@ -166,13 +161,12 @@ String dateHeureMouvement(DateTime date) {
   );
 }
 
-/// H1-SUITE R2 (18/12/2026) : ou en est le remboursement d'un paiement, en
-/// une phrase, la meme sur chaque ecran de la famille (mouvements d'un profil,
-/// derniers mouvements du foyer, paiements du compte, mouvements de l'eleve
-/// adulte). Trois marches seulement : demande par la direction, envoye a la
-/// banque (avec le delai de la banque, docs.stripe.com/refunds : « 5-10
-/// business days »), ou parti en echec. Jamais « recu par votre banque » :
-/// personne ne le sait.
+/// H1-SUITE R2 : ou en est le remboursement d'un paiement, en une phrase, la
+/// meme sur chaque ecran de la famille (mouvements d'un profil, derniers
+/// mouvements du foyer, paiements du compte, mouvements de l'eleve adulte).
+/// Trois marches seulement : demande par la direction, envoye a la banque (avec
+/// le delai de la banque, docs.stripe.com/refunds : « 5-10 business days »), ou
+/// parti en echec. Jamais « recu par votre banque » : personne ne le sait.
 String phraseRemboursement(RemboursementPaiement r) {
   final String montant = formaterMontant(r.montant);
   final DateTime? jour = r.jour;
@@ -270,7 +264,7 @@ class _CorpsMouvements extends ConsumerWidget {
 }
 
 /// Les textes de l'historique, selon qui le lit : le tuteur (le prenom du
-/// profil) ou l'eleve adulte (FI-9b, « vos »).
+/// profil) ou l'eleve adulte.
 typedef TextesHistoriqueMouvements = ({
   String contexte,
   String indisponibleTitre,
@@ -280,10 +274,10 @@ typedef TextesHistoriqueMouvements = ({
   String videPhrase,
 });
 
-/// L'historique des mouvements d'un profil (FI-6b, repris par FI-9b) : la
-/// phrase de contexte (K-58), le filtre eventuel, puis la liste (telephone)
-/// ou le tableau (bureau), et les etats : chargement, contenu, vide, erreur,
-/// hors ligne, production (`CapaciteIndisponible`).
+/// L'historique des mouvements d'un profil : la phrase de contexte (K-58), le
+/// filtre eventuel, puis la liste (telephone) ou le tableau (bureau), et les
+/// etats : chargement, contenu, vide, erreur, hors ligne, production
+/// (`CapaciteIndisponible`).
 class HistoriqueMouvements extends ConsumerWidget {
   /// Cree l'historique.
   const HistoriqueMouvements({
@@ -309,8 +303,6 @@ class HistoriqueMouvements extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final Object? erreur = lecture.hasError ? lecture.error : null;
     final Widget corps;
@@ -395,7 +387,6 @@ class _FiltrePersonne extends ConsumerWidget {
             EntreeFiltre<String>(
               valeur: p.eleveId,
               libelle: p.prenom,
-              // Guide §3.4 : la personne se reconnait a son portrait.
               avatar: PhotoEleve(
                 prenom: p.prenom,
                 cleAvatar: null,
@@ -436,9 +427,9 @@ Widget? _pastille(MouvementProfil m) => switch (m.statut) {
   StatutMouvement.enregistre => null,
 };
 
-/// Le recu de [m], s'il peut se montrer : seul un mouvement enregistre en a
-/// un. En confirmation, rien n'est encore credite (FI9) : un recu le ferait
-/// lire comme un paiement reussi (guide §5.4).
+/// Le recu de [m], s'il peut se montrer : seul un mouvement enregistre en a un.
+/// En confirmation, rien n'est encore credite (FI9) : un recu le ferait lire
+/// comme un paiement reussi.
 RecuPaiement? _recuMontrable(MouvementProfil m) => switch (m.statut) {
   StatutMouvement.enregistre => m.recu,
   StatutMouvement.enConfirmation => null,

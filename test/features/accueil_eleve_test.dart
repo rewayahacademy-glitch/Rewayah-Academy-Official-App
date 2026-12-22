@@ -41,11 +41,8 @@ const String _enseignantId = 't1';
 
 /// L'instant de reference de tous ces tests.
 ///
-/// Un mardi a dix-sept heures. Fige, et non `DateTime.now()` : les six etats de
-/// `ELV-02` se distinguent par des minutes, et un test cale sur l'horloge de la
-/// machine changerait de resultat selon l'heure a laquelle la CI le lance. Le
-/// dernier quart d'heure avant minuit suffirait a faire basculer « cours dans
-/// 25 minutes » en « aucun cours aujourd'hui ».
+/// Un mardi a dix-sept heures. Le dernier quart d'heure avant minuit suffirait
+/// a faire basculer « cours dans 25 minutes » en « aucun cours aujourd'hui ».
 final DateTime _maintenant = DateTime(2026, 9, 8, 17);
 
 /// Une seance de l'eleve observe.
@@ -100,8 +97,7 @@ Widget _ecran() => AccueilElevePage(horloge: () => _maintenant);
 /// La pulsation du bloc imminent tourne en boucle : `pumpAndSettle` attendrait
 /// une stabilite qui n'arrive jamais. Le widget respecte deja la demande
 /// systeme de reduction des animations, et le test s'en sert comme d'une
-/// fenetre stable. C'est la meme idee que la fenetre haute de `ENS-02`, qui
-/// mesurait la hauteur du viewport au lieu du contenu.
+/// fenetre stable.
 class _SansAnimation extends StatelessWidget {
   const _SansAnimation({required this.child});
 
@@ -192,13 +188,12 @@ void main() {
 
       expect(find.text(t.eleve.accueil.prochainCours), findsOneWidget);
       expect(
-        // DUREE-INSECABLE-1 : la duree est insecable.
         find.text(
           LibellesGroupe.insecable(t.eleve.accueil.dansMinutes(minutes: '25')),
         ),
         findsOneWidget,
       );
-      // Le prenom de l'enseignante, jamais son nom de famille (ADR-008).
+      // Le prenom de l'enseignante, jamais son nom de famille.
       expect(
         find.text(t.eleve.accueil.avec(prenom: 'Aminata')),
         findsOneWidget,
@@ -279,9 +274,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // La mesure vaut dans les deux sens, comme le plafond de `ENS-06` : la
-      // meme seance, quarante minutes plus tot, redevient une carte normale,
-      // sur la surface elevee par defaut et sans aplat plein.
       final BentoTile principal = tester.widget<BentoTile>(
         find.byType(BentoTile).first,
       );
@@ -381,9 +373,8 @@ void main() {
       expect(find.byType(ActionPrincipale), findsNothing);
     });
 
-    // ELV-2-BIS (pilote, 18/12/2026) : la seance annulee dit pourquoi,
-    // quand le serveur l'ecrit sur elle ; l'enfant est tutoye, jamais un mot
-    // d'argent.
+    // La seance annulee dit pourquoi, quand le serveur l'ecrit sur elle ;
+    // l'enfant est tutoye, jamais un mot d'argent.
     for (final (InterfaceMode mode, String attendu) cas
         in <(InterfaceMode, String)>[
           (InterfaceMode.standard, t.etat.motifs.accesSuspenduFamille),
@@ -450,9 +441,8 @@ void main() {
       expect(find.text(t.eleve.accueil.coursEnDirect), findsOneWidget);
       // Seul le bloc Rejoindre change, et il ne disparait pas : une panne de
       // reseau n'est pas une limite de droit, et un bouton absent ferait croire
-      // que le cours n'existe plus.
-      // BOUTONS-GRISES-1 : present, jamais grise ; l'appui n'entre pas, il
-      // annonce l'attente au lecteur d'ecran.
+      // que le cours n'existe plus. Present, jamais grise ; l'appui n'entre
+      // pas, il annonce l'attente au lecteur d'ecran.
       final List<String> annonces = ecouterAnnonces(tester);
       final ActionPrincipale bouton = tester.widget<ActionPrincipale>(
         find.byType(ActionPrincipale),
@@ -464,8 +454,8 @@ void main() {
       expect(find.text(t.eleve.accueil.coursEnDirect), findsOneWidget);
       expect(find.text(t.eleve.accueil.horsLigne), findsOneWidget);
       expect(find.text(t.eleve.accueil.horsLigneDetail), findsOneWidget);
-      // EA-HL-DOUBLE-1 (reprise) : le bandeau seul dit « hors ligne », en
-      // mots et en icone ; la ligne d'attente ne repose pas le wifi barre.
+      // Le bandeau seul dit « hors ligne », en mots et en icone ; la ligne
+      // d'attente ne repose pas le wifi barre.
       expectHorsLigneUneFois();
     });
   });
@@ -864,7 +854,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // D10 : jamais « Pas de cours aujourd'hui » sur une lecture ratee.
+      // Jamais « Pas de cours aujourd'hui » sur une lecture ratee.
       expect(find.text(t.eleve.accueil.aucunCours), findsNothing);
       expect(find.text(t.eleve.accueil.erreurCours), findsOneWidget);
       expect(find.text(t.eleve.accueil.coran), findsOneWidget);
@@ -880,10 +870,8 @@ void main() {
       expect(find.text(t.eleve.accueil.aucunCours), findsOneWidget);
     });
 
-    // DASH-ELV-ERR-b, m1 et i1 : une vraie panne leve une `Exception`
-    // (`SocketException`, `PostgrestException`), que Riverpod relancait dix
-    // fois en silence (pres de 40 s de squelette). L'erreur doit se dire tout
-    // de suite, une seule lecture, et rester affichee pendant la relecture.
+    // L'erreur doit se dire tout de suite, une seule lecture, et rester
+    // affichee pendant la relecture.
     testWidgets(
       'une panne reseau (Exception) se dit sans attente, et la relecture '
       'garde le message et le Coran',
@@ -956,8 +944,6 @@ void main() {
       },
     );
 
-    // DASH-ELV-ERR-b, m2 : hors ligne, la cause probable est l'absence de
-    // reseau, et le bloc la porte par sa nature (K-59).
     testWidgets('hors ligne, l echec porte la nature hors ligne', (
       WidgetTester tester,
     ) async {
@@ -996,9 +982,8 @@ void main() {
       expect(bloc.icone, AppIcons.attente);
     });
 
-    // DASH-ELV-ERR-b, m3 : une erreur apres une valeur deja lue garde la
-    // valeur. Le choix fige ici : l'eleve voit encore son etat precedent,
-    // jamais un message qui le remplacerait.
+    // Le choix fige ici : l'eleve voit encore son etat precedent, jamais un
+    // message qui le remplacerait.
     testWidgets('un echec apres une premiere lecture garde l etat deja lu', (
       WidgetTester tester,
     ) async {
@@ -1032,14 +1017,12 @@ void main() {
       expect(find.text(t.eleve.accueil.coran), findsOneWidget);
     });
   });
-  // CORAN-CARTE-1 (demande du directeur du 04/10/2026) : la carte du Coran
-  // separe ses elements. Le livre et le haut-parleur aux deux bouts d'un
-  // en-tete sans texte ; titre, phrase et chevron dans une zone qui ouvre le
-  // Coran. Deux cibles soeurs, jamais l'une dans l'autre.
-  // CORAN-CARTE-2 : deux colonnes nettes (livre, titre et phrase au bord de
-  // debut ; haut-parleur et chevron au bord de fin), air egal en haut et en
-  // bas, et chaque arret du clavier porte un nom.
-  // CORAN-CARTE-3 : le livre ouvre aussi le Coran (raccourci tactile du
+  // La carte du Coran separe ses elements. Le livre et le haut-parleur aux deux
+  // bouts d'un en-tete sans texte ; titre, phrase et chevron dans une zone qui
+  // ouvre le Coran. Deux cibles soeurs, jamais l'une dans l'autre. Deux
+  // colonnes nettes (livre, titre et phrase au bord de debut ; haut-parleur et
+  // chevron au bord de fin), air egal en haut et en bas, et chaque arret du
+  // clavier porte un nom. Le livre ouvre aussi le Coran (raccourci tactile du
   // lien), le haut-parleur se nomme « Ecouter : Le Coran », le contenu garde
   // une colonne bornee sur grand ecran, calee au bord de debut de la carte,
   // l'air est egal dans les deux modes.
@@ -1353,9 +1336,9 @@ void main() {
     testWidgets('lecteur d ecran : un lien qui ouvre, un bouton qui parle', (
       WidgetTester tester,
     ) async {
-      // CORAN-CARTE-3 : le haut-parleur dit son action (« Ecouter : Le
-      // Coran ») ; un seul arret nomme « Le Coran », le lien. Le livre,
-      // raccourci tactile, n'est pas annonce.
+      // Le haut-parleur dit son action (« Ecouter : Le Coran ») ; un seul arret
+      // nomme « Le Coran », le lien. Le livre, raccourci tactile, n'est pas
+      // annonce.
       final SemanticsHandle poignee = tester.ensureSemantics();
       await monter(tester);
       final String coran = t.eleve.accueil.coran;
@@ -1499,8 +1482,8 @@ void main() {
             sens: cas.$4,
           );
           expect(tester.takeException(), isNull);
-          // TOUTE la page, pas seulement la carte : l'etat vide « Pas de
-          // cours aujourd'hui » coupait « aujourd'hu / i » (ELV-VIDE-COUPE-1).
+          // TOUTE la page, pas seulement la carte : l'etat vide « Pas de cours
+          // aujourd'hui » coupait « aujourd'hu / i ».
           expect(find.text(t.eleve.accueil.aucunCours), findsOneWidget);
           verifierEcranSansMotCoupe(tester);
           verifierAucunMotCoupe(tester, carte());
@@ -1509,7 +1492,6 @@ void main() {
       );
     }
 
-    // DASH-ELV-ERR-b, m2 : le libelle d'echec s'allonge de sa cause probable.
     // A 320 px et texte x2, dans les deux sens, aucun mot ne se coupe.
     for (final TextDirection sens in TextDirection.values) {
       testWidgets(

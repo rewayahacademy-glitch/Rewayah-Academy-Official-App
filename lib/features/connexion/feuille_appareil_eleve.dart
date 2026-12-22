@@ -39,11 +39,9 @@ Future<void> entrerParAppareilEleve(BuildContext context, WidgetRef ref) async {
   GoRouter.of(context).go(Routes.connexionEleve);
 }
 
-/// La feuille qui explique l'appairage d'un appareil d'eleve, depuis `TUT-00`.
-///
-/// **Elle s'adresse au tuteur, pas a l'enfant**, et le vouvoie, comme la
-/// saisie du code qui suit (`/connexion/eleve/code`, `SaisieCodePage`). Seuls
-/// le choix du profil et le code personnel (`ELV-01`) tutoient l'eleve.
+/// **Elle s'adresse au tuteur, pas a l'enfant**, et le vouvoie, comme la saisie
+/// du code qui suit (`/connexion/eleve/code`, `SaisieCodePage`). Seuls le choix
+/// du profil et le code personnel tutoient l'eleve.
 ///
 /// Le scan existe la ou la plateforme sait lire un QR code (Android, iOS,
 /// macOS, web ; port `LecteurQr`) : `/connexion/eleve/scanner`, propose depuis

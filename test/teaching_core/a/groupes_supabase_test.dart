@@ -160,8 +160,8 @@ void main() {
       );
     });
 
-    // FUSEAUX (04/11/2026) : la ville des cartes de seance vient du seul
-    // helper traduit, villeDuFuseauLibelle, jamais d'un decalage.
+    // FUSEAUX : la ville des cartes de seance vient du seul helper traduit,
+    // villeDuFuseauLibelle, jamais d'un decalage.
     test('la ville des cartes de seance ne rend jamais un decalage', () {
       expect(villeDuFuseauLibelle('America/New_York'), 'New York');
       expect(villeDuFuseauLibelle('Asia/Riyadh'), 'Riyadh');

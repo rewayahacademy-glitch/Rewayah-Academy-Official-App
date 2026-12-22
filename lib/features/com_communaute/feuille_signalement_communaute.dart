@@ -1,28 +1,25 @@
-// Le signalement d'un contenu de la Communaute (spec section 5.5 ; COM-BR-06).
+// Le signalement d'un contenu de la Communaute.
 //
-// Chaque signalement porte une cle d'idempotence, rejouee a chaque renvoi,
-// et le serveur dit quand le contenu etait deja signale (revue COM-R, R-18).
+// Chaque signalement porte une cle d'idempotence, rejouee a chaque renvoi, et
+// le serveur dit quand le contenu etait deja signale.
 //
 // Les huit motifs viennent du socle (`MotifSignalement`), dans l'ordre de la
 // spec ; le signalement part par `PortModeration`, sans le modifier. La
 // confirmation ne s'affiche qu'apres l'accuse du serveur : un echec dit « pas
-// encore confirme », une capacite absente dit « pas encore disponible »,
-// jamais un faux signalement accepte (section 25, « moderation
-// indisponible »).
+// encore confirme », une capacite absente dit « pas encore disponible », jamais
+// un faux signalement accepte (section 25, « moderation indisponible »).
 //
-// La politique anti-promotion (COM-COMU-2, spec section 5.1) : les quatre
-// premiers motifs sont ceux de la politique (publicite, lien affilie, vente,
-// sollicitation commerciale). Le motif choisi dit la regle qu'il vise, pour
-// rendre visible la difference entre un contenu autorise et un contenu
-// commercial ; les autres motifs n'ajoutent rien. Le motif part tel quel au
-// port (en demonstration, `ModerationDemo` le garde).
+// La politique anti-promotion : les quatre premiers motifs sont ceux de la
+// politique (publicite, lien affilie, vente, sollicitation commerciale). Le
+// motif choisi dit la regle qu'il vise, pour rendre visible la difference entre
+// un contenu autorise et un contenu commercial ; les autres motifs n'ajoutent
+// rien. Le motif part tel quel au port (en demonstration, `ModerationDemo` le
+// garde).
 //
-// Le texte d'echec n'est pas celui de la spec section 5.2 (« Le signalement
-// n'a pas pu etre envoye. Reessayez. ») : apres une coupure, l'app ne sait
-// pas si le signalement est arrive, elle dit donc « pas encore confirme »
-// (K-59, D5, regle `affirmation-reseau`). Ecart OUVERT, a trancher par le
-// directeur (amender la spec section 5.2 ou admettre une exception a
-// `verifier_revue`), puis a reporter dans COM-BR.md et QUESTIONS.md a COM-FUS.
+// Le texte d'echec n'est pas celui de la spec section 5.2 (« Le signalement n'a
+// pas pu etre envoye. Reessayez. ») : apres une coupure, l'app ne sait pas si
+// le signalement est arrive, elle dit donc « pas encore confirme » (K-59, D5,
+// regle `affirmation-reseau`).
 
 import 'package:flutter/material.dart';
 
@@ -103,9 +100,8 @@ abstract final class FeuilleSignalementCommunaute {
   }) async {
     final _Signalement etat = _Signalement();
     final s = t.com.socle.signalement;
-    // Une cle par signalement, tiree a l'ouverture et rejouee a chaque
-    // renvoi apres un echec : le serveur ne cree jamais deux signalements
-    // (R-18, COM-BR-06).
+    // Une cle par signalement, tiree a l'ouverture et rejouee a chaque renvoi
+    // apres un echec : le serveur ne cree jamais deux signalements.
     final String cle =
         'sig-${objet.type.name}-${objet.id}-'
         '${DateTime.now().microsecondsSinceEpoch}';

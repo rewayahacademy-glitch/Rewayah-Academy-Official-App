@@ -1,15 +1,11 @@
-// C1-FENETRE, revue du pilote (04/12/2026, points 1, 3 et 4) : l'avant-salle
-// compte a l'heure du SERVEUR, lue avec l'instant de sa reception
-// (`AncreServeur`, #816), et relue a l'entree dans l'avant-salle.
-//
 // Ce que ces tests prouvent :
-// - ancre lue a 15:00 sur l'Accueil, entree a 15:45 : le compte part de
-//   15:45, pas de 15:00 ;
-// - l'heure de l'appareil corrigee pendant l'attente : la relecture a
-//   l'entree (ce que fait `SallePage` en invalidant
-//   `ancreServeurMesureeProvider`) rend le bon compte ;
+// - ancre lue a 15:00 sur l'Accueil, entree a 15:45 : le compte part de 15:45,
+// pas de 15:00 ;
+// - l'heure de l'appareil corrigee pendant l'attente : la relecture a l'entree
+// (ce que fait `SallePage` en invalidant `ancreServeurMesureeProvider`) rend le
+// bon compte ;
 // - sans heure du serveur : jamais « Rejoindre la salle » sur l'horloge de
-//   l'appareil, une phrase vraie et « Demander a entrer » ;
+// l'appareil, une phrase vraie et « Demander a entrer » ;
 // - l'eleve en Interface guidee est tutoye.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

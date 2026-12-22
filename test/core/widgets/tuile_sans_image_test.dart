@@ -1,6 +1,6 @@
-// VIDEO-TUILE-1 : la tuile video sans image pose le nom centre sous le
-// cercle, sur le meme axe (a 1 px pres), micro coupe ou non, a 100 et 200 %
-// de texte, sans deborder de sa tuile.
+// La tuile video sans image pose le nom centre sous le cercle, sur le meme axe
+// (a 1 px pres), micro coupe ou non, a 100 et 200 % de texte, sans deborder de
+// sa tuile.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

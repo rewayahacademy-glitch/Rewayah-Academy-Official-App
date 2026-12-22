@@ -1,7 +1,3 @@
-// Adaptateur COURRIELS-1 : les RPC de la migration 20261023120000
-// (`admin_courriel_envoyer`, `admin_courriels_lister`,
-// `admin_courriel_reessayer`, `admin_courriel_categories`).
-//
 // Erreurs : une fonction absente du serveur (PGRST202) se dit
 // [CapaciteIndisponible] ; un refus (42501 : pas la direction) se dit
 // [PermissionInsuffisante] ; `22023` sur un envoi devient [CourrielInvalide]

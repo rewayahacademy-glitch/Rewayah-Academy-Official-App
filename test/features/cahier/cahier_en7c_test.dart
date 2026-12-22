@@ -63,8 +63,6 @@ void main() {
     await _monter(tester);
     await _toucher(tester, find.text('Nour'));
 
-    // Les mots du directeur ; « À revoir » devient « À renforcer »
-    // (mots-rewayah section 4, pilote 11/11/2026).
     for (final String mot in <String>[
       'À renforcer',
       'En progrès',
@@ -117,10 +115,10 @@ void main() {
     expect(find.text(t.enseignant.cahier.depose), findsOneWidget);
   });
 
-  // SUPERPOS-1 : l'aide du champ de reprise (« C'est la position de reprise
-  // d'un remplacant. ») se coupait en « d'un rempla… » a 320 en texte double
-  // (deux lignes au plus), et la position saisie defilait de cote dans une
-  // ligne. Contre-epreuve faite : echoue sur l'ancien champ.
+  // L'aide du champ de reprise (« C'est la position de reprise d'un remplacant.
+  // ») se coupait en « d'un rempla… » a 320 en texte double (deux lignes au
+  // plus), et la position saisie defilait de cote dans une ligne.
+  // Contre-epreuve faite : echoue sur l'ancien champ.
   testWidgets('reprise a 320 en texte double : l aide n est jamais coupee', (
     WidgetTester tester,
   ) async {
@@ -151,11 +149,9 @@ void main() {
     // sourates.
   });
 
-  // EN-7c-200 (K-61) : la feuille « Ajuster » de Nour, ouverte depuis la vraie
-  // coquille, a 200 % de texte, sur 390 et sur 320 de large. Un debordement
-  // leve une exception de rendu et fait echouer le test de lui-meme ; on
-  // verifie en plus que le bouton du bas s'atteint en defilant, et qu'il
-  // enregistre.
+  // Un debordement leve une exception de rendu et fait echouer le test de
+  // lui-meme ; on verifie en plus que le bouton du bas s'atteint en defilant,
+  // et qu'il enregistre.
   for (final double largeur in <double>[390, 320]) {
     testWidgets(
       'feuille Ajuster a 200 % de texte, ${largeur.toInt()} de large',
@@ -239,7 +235,6 @@ void main() {
               .devoirPrecedent!,
         );
         await stabiliser(tester);
-        // EN-7c-MINEURS : le meme controle apres la saisie du long devoir.
         aucunTexteTronque();
         expect(
           tester
@@ -298,13 +293,10 @@ void main() {
     );
   });
 
-  // EN-7c-SUGG-T, cas positif : une vraie suggestion (decision marquee
-  // `devoirSuggere`) affiche « Ajustez la suggestion » ; gardee telle quelle,
-  // elle reste une suggestion, modifiee, elle devient le devoir de
-  // l'enseignant. Aucune source ne l'alimente encore, la coquille ne peut donc
-  // pas l'atteindre (K-07 hors de portee) : la feuille est ouverte comme le
-  // cahier l'ouvre, par `AppBottomSheet.ouvrir`, avec une decision suggeree.
-  // Le jour ou une source existera, ce test devra passer par la coquille.
+  // Aucune source ne l'alimente encore, la coquille ne peut donc pas
+  // l'atteindre (K-07 hors de portee) : la feuille est ouverte comme le cahier
+  // l'ouvre, par `AppBottomSheet.ouvrir`, avec une decision suggeree. Le jour
+  // ou une source existera, ce test devra passer par la coquille.
   for (final bool modifier in <bool>[false, true]) {
     testWidgets('devoir suggere : « Ajustez la suggestion », '
         '${modifier ? 'modifie' : 'garde'}', (WidgetTester tester) async {

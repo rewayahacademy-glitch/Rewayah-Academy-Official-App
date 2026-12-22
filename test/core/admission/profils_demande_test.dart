@@ -1,9 +1,8 @@
-// Admission, lot C : apres l'acceptation, les enfants de la demande recoivent
-// leur profil. Ce que le test prouve : le titulaire et un enfant deja lie ne
-// sont jamais recrees ; un profil probable (reponse perdue) est lie sans
-// creation ; un echec arrete la boucle sans lever ; une ligne illisible est
-// ignoree. MINEUR-FANTOME (07/11/2026) : le genre de la demande part a la
-// fonction Edge quand il est connu ; sans genre, le profil est quand meme cree.
+// Ce que le test prouve : le titulaire et un enfant deja lie ne sont jamais
+// recrees ; un profil probable (reponse perdue) est lie sans creation ; un
+// echec arrete la boucle sans lever ; une ligne illisible est ignoree. Le genre
+// de la demande part a la fonction Edge quand il est connu ; sans genre, le
+// profil est quand meme cree.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admission/profils_demande.dart';
 

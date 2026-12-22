@@ -233,8 +233,8 @@ class BindingGardeAncres extends AutomatedTestWidgetsFlutterBinding {
   /// d'interface n'est chargee que lorsque l'arabe est applique, jamais en
   /// francais : chargee d'emblee, elle devient la police de repli du « › » du
   /// fil d'Ariane et hausse de 2 px la tete d'une page (`garde_bureau_test`,
-  /// B6). Le chargement est attendu AVANT l'image (PR 265) : une police qui
-  /// arrive en cours de test faisait deborder une mise en page deja mesuree.
+  /// B6). Le chargement est attendu AVANT l'image : une police qui arrive en
+  /// cours de test faisait deborder une mise en page deja mesuree.
   @override
   Future<void> pump([
     Duration? duration,

@@ -1,8 +1,8 @@
-// Le service des propositions de Praxis (PX-2) pour les tests qui montent un
-// dossier de candidature sans s'en occuper : aucune proposition, lecture qui
-// reussit. Sans lui, le bloc du dossier montrerait son etat d'erreur (la vraie
-// source lit Supabase, absent sous test). Un test des propositions fournit le
-// sien ; un test qui veut l'etat d'erreur lui fait lever une exception.
+// Le service des propositions de Praxis pour les tests qui montent un dossier
+// de candidature sans s'en occuper : aucune proposition, lecture qui reussit.
+// Sans lui, le bloc du dossier montrerait son etat d'erreur (la vraie source
+// lit Supabase, absent sous test). Un test des propositions fournit le sien ;
+// un test qui veut l'etat d'erreur lui fait lever une exception.
 
 import 'package:rewayah_academy/core/agent/propositions_praxis.dart';
 

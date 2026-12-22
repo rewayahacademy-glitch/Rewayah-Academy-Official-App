@@ -1,6 +1,6 @@
-// SALLE-1C : l'attente de l'entree ouvre l'essai de la camera et du micro des
-// l'arrivee. Les tests de la salle qui n'en parlent pas lui donnent cet essai
-// en memoire : il rend ses pistes tout de suite, et rien ne touche le SDK.
+// L'attente de l'entree ouvre l'essai de la camera et du micro des l'arrivee.
+// Les tests de la salle qui n'en parlent pas lui donnent cet essai en memoire :
+// il rend ses pistes tout de suite, et rien ne touche le SDK.
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -82,8 +82,8 @@ class FaussesPistesEssai implements PistesEssai, PistesReglables {
   @override
   ValueListenable<double> get niveau => _niveau;
 
-  /// SALLE-UX-1216 : levee par [fermer] (piste que le navigateur refuse de
-  /// rendre), apres le compte de la fermeture.
+  /// Levee par [fermer] (piste que le navigateur refuse de rendre), apres le
+  /// compte de la fermeture.
   Error? erreurFermeture;
 
   /// Vrai : le navigateur ne repond jamais a la fermeture.
@@ -120,7 +120,7 @@ class FauxEssaiMateriel implements EssaiMateriel {
   /// Les pistes ouvertes, dans l'ordre.
   final List<FaussesPistesEssai> ouvertes = <FaussesPistesEssai>[];
 
-  /// SALLE-UX-1216 : donnee a chaque piste ouverte ([FaussesPistesEssai.erreurFermeture]).
+  /// Donnee a chaque piste ouverte ([FaussesPistesEssai.erreurFermeture]).
   Error? erreurFermeture;
 
   /// Donne a chaque piste ouverte ([FaussesPistesEssai.fermetureSansReponse]).

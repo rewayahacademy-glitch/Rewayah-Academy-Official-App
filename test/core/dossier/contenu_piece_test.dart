@@ -1,4 +1,4 @@
-// FN-101 : le controle du contenu d'une piece, le meme que celui du serveur
+// Le controle du contenu d'une piece, le meme que celui du serveur
 // (`supabase/functions/_shared/r2/contenu_piece.ts`), plus le WebP.
 
 import 'dart:typed_data';
@@ -45,7 +45,7 @@ void main() {
       ),
       isFalse,
     );
-    // Le WebP est retire (FN-101, 06/11/2026) : meme un vrai WebP est refuse.
+    // Le WebP est retire : meme un vrai WebP est refuse.
     expect(
       contenuPieceConforme(
         'webp',

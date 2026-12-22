@@ -1,6 +1,6 @@
-// GE V1-S-ANTIFUITE (correctif, 29/11/2026) : le signe `⟦contact masqué⟧` du
-// serveur devient une pastille traduite, lue par les lecteurs d'ecran ; un
-// message sans signe est rendu comme avant.
+// GE V1-S-ANTIFUITE : le signe `⟦contact masqué⟧` du serveur devient une
+// pastille traduite, lue par les lecteurs d'ecran ; un message sans signe est
+// rendu comme avant.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/communications/texte_contact_masque.dart';

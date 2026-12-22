@@ -1,11 +1,5 @@
-// Captures de PROFIL-TITULAIRE (pilote, 07/11/2026) : le profil eleve du
-// titulaire (Dyna) apparait dans « Profils eleves » du Foyer, a cote des
-// enfants ; puis son parcours commence a la langue, sans question d'age (la
-// tranche adulte_18_plus est connue du serveur). 390x844 @3 et 1440x900 @1,
-// en francais et en arabe.
-//
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Mode d'emploi : `test/capture/LISEZ-MOI.md`. Donnees : fixtures isolees.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees :
+// fixtures isolees.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -52,7 +46,7 @@ Future<void> _monter(WidgetTester tester, String depart) async {
           FausseSourceSession(sessionActive(AppRole.guardian)),
           appairage: appairage,
         ),
-        // Le profil existe : le Foyer ne propose plus de le creer (UX-023).
+        // Le profil existe : le Foyer ne propose plus de le creer.
         portProfilEleveTitulaireProvider.overrideWithValue(
           FauxProfilEleveTitulaire()..present = true,
         ),

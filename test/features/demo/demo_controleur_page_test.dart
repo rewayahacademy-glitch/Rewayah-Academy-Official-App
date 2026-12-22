@@ -1,6 +1,4 @@
-// CT-1b : /demo/controleur n'existe pas en production, et monte la VRAIE
-// coquille controleur (quatre destinations, C13) sur les donnees de
-// demonstration. Chaque destination se tape depuis la coquille.
+// Chaque destination se tape depuis la coquille.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -27,7 +25,7 @@ void main() {
     expect(routesDemoControleur('production'), isEmpty);
     expect(routesDemoControleur(' Production '), isEmpty);
     expect(routesDemoControleur(''), isEmpty);
-    // Coquille, salle (CT-3), compte rendu (CT-4) et observation provisoire.
+    // Coquille, salle, compte rendu et observation provisoire.
     expect(routesDemoControleur('development'), hasLength(4));
   });
 
@@ -70,7 +68,6 @@ void main() {
     expect(DonneesControleurDemo.faitsEnDirect.finReelle, isNull);
     expect(DonneesControleurDemo.faitsSeanceFinie.finReelle, isNotNull);
     expect(DonneesControleurDemo.faitsSeanceFinie.minutesDeRetard, 8);
-    // Un rapport par statut du doc CTR-05.
     expect(
       DonneesControleurDemo.rapports.map((RapportControleurDemo r) => r.statut),
       unorderedEquals(StatutRapportDemo.values),
@@ -167,8 +164,6 @@ void main() {
     for (final (String libelle, EcranDemoControleur ecran, Type page)
         in parcours) {
       if (libelle == t.nav.controleur.compte) {
-        // NAV-REFONTE etape 3 (11/11/2026) : le Compte vit au pied du
-        // panneau ; il s'ouvre par son menu.
         await tester.tap(find.byKey(NavShell.piedCompteKey));
         await tester.pumpAndSettle();
         await tester.tap(find.text(libelle).last);

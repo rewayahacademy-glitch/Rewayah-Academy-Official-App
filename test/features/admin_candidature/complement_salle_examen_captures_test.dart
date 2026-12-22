@@ -1,7 +1,8 @@
-// COMPLEMENT-SALLE-EXAMEN : captures R3 (fr et ar, 360 px) des feuilles « Annuler le complement »
-// (a_completer, complement en cours) et « Demander un complement » (paiement non disponible, le seul
-// element : le versement). Ne tourne que sur demande :
-//   CAPTURE_R3=1 flutter test test/features/admin_candidature/complement_salle_examen_captures_test.dart
+// Captures R3 (fr et ar, 360 px) des feuilles « Annuler le complement »
+// (a_completer, complement en cours) et « Demander un complement » (paiement
+// non disponible, le seul element : le versement). Ne tourne que sur demande :
+// CAPTURE_R3=1 flutter test
+// test/features/admin_candidature/complement_salle_examen_captures_test.dart
 
 import 'dart:io';
 import 'dart:ui' as ui;

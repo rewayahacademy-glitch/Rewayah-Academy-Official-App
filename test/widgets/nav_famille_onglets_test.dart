@@ -1,5 +1,5 @@
-// ONGLETS-FAMILLE (11/12/2026) : la barre de la famille est Accueil, Messages,
-// Suivi, Compte ; le Foyer n'y est plus (branche cachee, rangee dans Compte).
+// La barre de la famille est Accueil, Messages, Suivi, Compte ; le Foyer n'y
+// est plus (branche cachee, rangee dans Compte).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';

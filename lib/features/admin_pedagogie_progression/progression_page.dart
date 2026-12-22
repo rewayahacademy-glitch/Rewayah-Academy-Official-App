@@ -27,13 +27,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 
-/// `ADM-11` : Pedagogie > Progression.
-///
 /// **Vue par groupe et par cycle, avec exceptions et blocages** (mission).
-/// Le niveau courant vient de la derniere ligne de `progression_historique`
-/// (migration `0021`) ; les exceptions actives viennent de
-/// `progression_exceptions` (migration `0022`), un catalogue distinct des
-/// regles operationnelles d'`ADM-06`.
 class ProgressionPage extends ConsumerStatefulWidget {
   /// Cree l'ecran de progression.
   const ProgressionPage({super.key});
@@ -56,9 +50,9 @@ class _ProgressionPageEtat extends ConsumerState<ProgressionPage> {
     return PageShell(
       titre: t.admin.progression.titre,
       entete: SousNavigationDomaine(onglets: ongletsPedagogie(), indexActif: 1),
-      // ONGLETS-COUPE-1 : en cartes (telephone, tablette), l'introduction,
-      // les filtres et la liste defilent ensemble ; en tableau, la liste
-      // defile seule sous son en-tete colle.
+      // En cartes (telephone, tablette), l'introduction, les filtres et la
+      // liste defilent ensemble ; en tableau, la liste defile seule sous son
+      // en-tete colle.
       defilante: !DataCollection.enTableau(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -499,7 +493,7 @@ class _FeuilleMotif extends StatefulWidget {
     required this.onSucces,
   });
 
-  /// Les motifs proposes en puces (FORM-L1), « Autre » en dernier.
+  /// Les motifs proposes en puces, « Autre » en dernier.
   final List<String> motifs;
   final String libelleEnvoyer;
   final Future<void> Function(String motif) onEnvoyer;

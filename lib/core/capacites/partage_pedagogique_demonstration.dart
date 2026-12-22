@@ -1,9 +1,9 @@
-// DEMONSTRATION du partage pedagogique (PED-APRES-1). **Fictive, en memoire.**
+// DEMONSTRATION du partage pedagogique. **Fictive, en memoire.**
 //
 // Branchee uniquement par `portPartagePedagogiqueSelon(demo: true)`, c'est-a-
 // dire sous `PLAYGROUND=true`, que le deploiement force a `false`. Aucun nom,
-// aucune date, aucun compte rendu d'ici n'est une donnee reelle ; aucun
-// contenu interne n'y figure (le type ne sait pas en porter).
+// aucune date, aucun compte rendu d'ici n'est une donnee reelle ; aucun contenu
+// interne n'y figure (le type ne sait pas en porter).
 
 import 'port_partage_pedagogique.dart';
 

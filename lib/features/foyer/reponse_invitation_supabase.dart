@@ -3,8 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'invitation_conjoint.dart';
 
 /// L'invitation recue par le second adulte, servie par les RPC
-/// `mon_invitation_en_cours` et `repondre_invitation_conjoint` (migration
-/// 0053, EA-BR-20 ; lot N2, FA2).
+/// `mon_invitation_en_cours` et `repondre_invitation_conjoint`.
 ///
 /// Le serveur rend un etat (`a_repondre`, `acceptee`, `refusee`, `perimee`,
 /// `non_acceptable`) ; tout autre forme est lue « non acceptable », la forme

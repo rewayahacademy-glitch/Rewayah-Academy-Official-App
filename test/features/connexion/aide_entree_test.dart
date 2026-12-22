@@ -1,6 +1,5 @@
-// AUDIT-FAMILLE-1 (22/11/2026) : l'aide pour qui n'arrive pas a entrer. La ligne
-// lit le canal sur le serveur sans compte ; sans canal, rien. Elle est posee
-// sur la connexion.
+// L'aide pour qui n'arrive pas a entrer. La ligne lit le canal sur le serveur
+// sans compte ; sans canal, rien. Elle est posee sur la connexion.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

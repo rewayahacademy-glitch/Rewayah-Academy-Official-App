@@ -3,16 +3,13 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 
-/// Un moteur de salle sans SDK, pilote a la main.
-///
 /// **Le patron est celui de `test/features/salle_test.dart` (lignes 72-74)** :
 /// la salle se prouve avec un faux moteur injecte, jamais avec LiveKit. Ce faux
 /// vit sous `test/teaching_core/f/faux/` parce que `test/support/harnais.dart`
 /// est interdit aux agents Teaching Core (decision D-06).
 ///
-/// Il n'implemente que ce que le lot F lit reellement du contrat : l'etat de
-/// connexion. Le reste rend des flux vides ou ne fait rien -- un faux qui
-/// simulerait ce que le test n'observe pas invite a croire qu'on l'a eprouve.
+/// Le reste rend des flux vides ou ne fait rien -- un faux qui simulerait ce
+/// que le test n'observe pas invite a croire qu'on l'a eprouve.
 class FauxMoteurSalle implements VideoSessionProvider {
   /// Cree un faux moteur, hors salle par defaut.
   FauxMoteurSalle();
@@ -91,10 +88,10 @@ class FauxMoteurSalle implements VideoSessionProvider {
   final StreamController<PaquetDonnees> _donnees =
       StreamController<PaquetDonnees>.broadcast();
 
-  /// S1 : les paquets passes a [publierDonnees], dans l'ordre.
+  /// Les paquets passes a [publierDonnees], dans l'ordre.
   final List<PaquetDonnees> publies = <PaquetDonnees>[];
 
-  /// S1 : simule la reception d'un paquet de la salle.
+  /// Simule la reception d'un paquet de la salle.
   void recevoir(PaquetDonnees paquet) => _donnees.add(paquet);
 
   @override

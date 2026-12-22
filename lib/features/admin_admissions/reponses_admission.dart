@@ -1,12 +1,9 @@
-// ADMISSIONS-REPONSES (directeur, 22/11/2026 : « ouvrir une page pour lire le
-// resultat d'onboarding pour l'admin, actuellement on ne peut rien voir,
-// seulement un nom et une adresse mail »). Ce que la famille a repondu, lu en
-// entier dans la feuille d'une demande : le titulaire, puis une carte par
-// apprenant (age, genre, niveau, objectif, langue, et selon le niveau : lecture,
-// memorise, juz, sourates ; la source et le lien de suivi chez le titulaire).
-// ADMISSIONS-CHAMPS (22/11/2026) : le nouvel onboarding est lu en entier. Une
-// reponse absente et pertinente se dit « Non renseigne » ; une ligne sans objet
-// (la lecture d'un debutant) n'est pas montree.
+// Ce que la famille a repondu, lu en entier dans la feuille d'une demande : le
+// titulaire, puis une carte par apprenant (age, genre, niveau, objectif,
+// langue, et selon le niveau : lecture, memorise, juz, sourates ; la source et
+// le lien de suivi chez le titulaire). Le nouvel onboarding est lu en entier.
+// Une reponse absente et pertinente se dit « Non renseigne » ; une ligne sans
+// objet (la lecture d'un debutant) n'est pas montree.
 
 import 'package:flutter/material.dart';
 

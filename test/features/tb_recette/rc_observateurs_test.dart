@@ -1,21 +1,18 @@
-// TB-RC, lot L5-observateurs : les observateurs (tuteur, controleur) dans la
-// vraie salle `/salle`, presentation lue, mesures AU RENDU, polices du depot.
-//
-// - TB_RAPPORT §d n° 6 : a texte x2, le rappel du role garde ses DEUX
-//   phrases a l'ecran (« Vous n'etes pas entendu. », « ni vu ni entendu...
-//   inscrit au journal »), chacune entiere, sans mot coupe ; le lecteur
-//   d'ecran lit la phrase entiere une fois.
-// - n° 5 et 11 : au telephone et sur tablette en portrait, a texte x1 et x2,
-//   la ligne de flottaison ne tranche aucune tuile (chaque tuile est entiere
-//   dans la colonne ou entierement dessous), la galerie ne defile pas a
-//   l'interieur, et la colonne defilee jusqu'au bout montre chaque tuile
-//   entiere avec son nom entier.
-// - n° 18 : la page lue se dit dans la ligne du titre (« titre, page 3 sur
-//   12 »), sans pastille au style de bouton (aucune `IndicateurPage`, aucune
-//   boite peinte sous la ligne).
-// - n° 23 : sur tablette en paysage (1100 x 700, 1024 x 768), la page lue
-//   n'est plus une vignette : la scene est a cote d'elle, la page fait au
-//   moins 200 points de large.
+// - TB_RAPPORT §d n° 6 : a texte x2, le rappel du role garde ses DEUX phrases a
+// l'ecran (« Vous n'etes pas entendu. », « ni vu ni entendu... inscrit au
+// journal »), chacune entiere, sans mot coupe ; le lecteur d'ecran lit la
+// phrase entiere une fois.
+// - n° 5 et 11 : au telephone et sur tablette en portrait, a texte x1 et x2, la
+// ligne de flottaison ne tranche aucune tuile (chaque tuile est entiere dans la
+// colonne ou entierement dessous), la galerie ne defile pas a l'interieur, et
+// la colonne defilee jusqu'au bout montre chaque tuile entiere avec son nom
+// entier.
+// - n° 18 : la page lue se dit dans la ligne du titre (« titre, page 3 sur 12
+// »), sans pastille au style de bouton (aucune `IndicateurPage`, aucune boite
+// peinte sous la ligne).
+// - n° 23 : sur tablette en paysage (1100 x 700, 1024 x 768), la page lue n'est
+// plus une vignette : la scene est a cote d'elle, la page fait au moins 200
+// points de large.
 // - Revue TB-R m12 : le titre et la page sont lus une seule fois.
 
 import 'package:flutter/material.dart';
@@ -173,10 +170,9 @@ void main() {
               );
               expect(_tuiles, findsNWidgets(4));
               // La galerie ne defile pas a l'interieur : un seul defilement,
-              // celui de la colonne.
-              // SCENE-CLASSE (11/11/2026) : la galerie est la grille des
-              // visages (`GrilleVisages`), qui ne defile jamais ; quatre
-              // visages y tiennent sur une page (aucune barre de pages).
+              // celui de la colonne. La galerie est la grille des visages
+              // (`GrilleVisages`), qui ne defile jamais ; quatre visages y
+              // tiennent sur une page (aucune barre de pages).
               expect(find.byKey(GrilleVisages.cle), findsOneWidget);
               expect(
                 find.descendant(

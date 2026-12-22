@@ -1,7 +1,6 @@
-// ONBOARDING-PRAXIS (directeur, 22/11/2026) : les quatre interludes de la
-// maquette (« Voici votre famille », « Votre point de depart », « Votre
-// chemin », « Voici ce que nous avons compris ») et les libelles partages du
-// questionnaire.
+// Les quatre interludes de la maquette (« Voici votre famille », « Votre point
+// de depart », « Votre chemin », « Voici ce que nous avons compris ») et les
+// libelles partages du questionnaire.
 library;
 
 import 'package:flutter/material.dart';
@@ -746,8 +745,6 @@ CoquilleOnboarding interludeRecap(
         children: <Widget>[
           for (final ApprenantQuestionnaire a in q.apprenants)
             _FicheRecap(apprenant: a),
-          // V1-INSCRIPTION-APPREND-AUSSI : un parent qui s'est ajoute comme
-          // eleve le lit ici, avant l'envoi, et peut y renoncer.
           if (q.titulaireApprend && q.pourQui != PourQui.moi)
             AppCard(
               key: const Key('questionnaire-recap-vous-aussi'),

@@ -19,8 +19,6 @@ import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
 import '../../theme/support/contraste.dart';
 
-/// Le parcours d'entree, PR 1 (`docs/current/PARCOURS-ENTREE-2026-10-25.md`
-/// §3 C et D) : connexion et recuperation d'acces sur la surface de marque.
 /// Rendu a 320 et 1440, texte x1 et x2, clair et sombre, francais et arabe :
 /// aucune carte, un seul bouton plein, aucun chevauchement, logo blanc sur le
 /// violet, image au debut de ligne (a droite en arabe), contraste mesure.
@@ -62,9 +60,9 @@ void main() {
     await tester.pump();
   }
 
-  // ENTREE-PRAXIS (20/11/2026) : la connexion a quitte la surface de marque
-  // pour la scene de Praxis ; son rendu est prouve par
-  // `entree_praxis_test.dart`. Ce balayage garde la recuperation d'acces.
+  // La connexion a quitte la surface de marque pour la scene de Praxis ; son
+  // rendu est prouve par `entree_praxis_test.dart`. Ce balayage garde la
+  // recuperation d'acces.
   for (final (String nom, Widget page) in <(String, Widget)>[
     ('recuperation', const RecuperationPage()),
   ]) {
@@ -125,8 +123,7 @@ void main() {
                   expect(image.center.dx, greaterThan(vue.width / 2));
                   expect(champ.center.dx, lessThan(vue.width / 2));
                 }
-                // CONNEXION-ALIGN (fiche du garde-cap, 04/11/2026) : une
-                // rangee de trois boutons egaux, de meme hauteur, aux bords
+                // Une rangee de trois boutons egaux, de meme hauteur, aux bords
                 // du champ ; l'eleve, Google, puis le lien au bord de fin.
                 final Rect champ2 = tester.getRect(find.byType(TextField));
                 final Rect bouton = tester.getRect(plein);

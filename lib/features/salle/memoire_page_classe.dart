@@ -1,13 +1,13 @@
-// Lot salle 2 (directeur, 25/10/2026, transmis par le pilote) : la salle se
-// souvient de la derniere page du Coran presentee par classe, et y revient a
-// l'ouverture suivante, pour l'enseignant (les eleves suivent l'enseignant).
+// Lot salle 2 : la salle se souvient de la derniere page du Coran presentee par
+// classe, et y revient a l'ouverture suivante, pour l'enseignant (les eleves
+// suivent l'enseignant).
 //
-// CAHIER-C1 (06/11/2026) : la memoire n'est plus seulement sur l'appareil.
-// Chaque nouvelle page presentee est aussi envoyee au serveur
-// ([PortPositionReprise.enregistrer]) ; la preparation de la seance suivante
-// la relit, sur un autre appareil comme pour le remplacant. La carte locale
-// reste : elle repond tout de suite dans la salle ouverte, sans attendre le
-// reseau, et evite de renvoyer la meme page a chaque reconstruction.
+// La memoire n'est plus seulement sur l'appareil. Chaque nouvelle page
+// presentee est aussi envoyee au serveur ([PortPositionReprise.enregistrer]) ;
+// la preparation de la seance suivante la relit, sur un autre appareil comme
+// pour le remplacant. La carte locale reste : elle repond tout de suite dans la
+// salle ouverte, sans attendre le reseau, et evite de renvoyer la meme page a
+// chaque reconstruction.
 
 import 'dart:async';
 

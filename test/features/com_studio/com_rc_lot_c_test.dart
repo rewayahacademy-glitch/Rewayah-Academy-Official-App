@@ -1,15 +1,11 @@
-// COM-RC, lot C (revue COM-R) : contre-preuves cote Studio.
-//
 // - R-07 : un canal en lecture seule est le fil partage (`FilDiscussion` en
-//   lecture seule) : ses pieces se montrent par leur carte et leur lecteur,
-//   comme dans un canal ouvert a l'ecriture ;
-// - R-12 : en Focus, le bandeau de sortie est dans la meme colonne centree
-//   que le fil (memes bords) ;
-// - R-05 : la route du Studio porte la cloche, la bascule clair / sombre,
-//   « Mon compte » et l'identite « Administrateur », comme les coquilles
-//   admin, sur le vrai routeur.
-//
-// Chaque test echouait avant le lot C.
+// lecture seule) : ses pieces se montrent par leur carte et leur lecteur, comme
+// dans un canal ouvert a l'ecriture ;
+// - R-12 : en Focus, le bandeau de sortie est dans la meme colonne centree que
+// le fil (memes bords) ;
+// - R-05 : la route du Studio porte la cloche, la bascule clair / sombre, « Mon
+// compte » et l'identite « Administrateur », comme les coquilles admin, sur le
+// vrai routeur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

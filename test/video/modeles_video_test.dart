@@ -126,9 +126,8 @@ void main() {
 
   group('ResultatPreVol', () {
     test('le micro suffit pour entrer : audio avant video', () {
-      // ADR-001 et section 17 : pour une academie de Coran, la recitation
-      // prime sur l'image. Exiger la camera fermerait la salle a tous les
-      // eleves mineurs, dont la politique camera vaut `forbidden` par defaut.
+      // Exiger la camera fermerait la salle a tous les eleves mineurs, dont la
+      // politique camera vaut `forbidden` par defaut.
       const ResultatPreVol sansCamera = ResultatPreVol(
         microDisponible: true,
         cameraDisponible: false,

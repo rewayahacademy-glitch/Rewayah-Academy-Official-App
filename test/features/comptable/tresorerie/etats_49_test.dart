@@ -1,12 +1,9 @@
-// Spec §49 (COMPTA-RECON-1 §3.2) : « erreur partielle » et « permission
-// insuffisante » ont leur rendu.
-//
 // - une partie de la Tresorerie lue, une autre non : les blocs lus restent
-//   affiches, une bande le dit et propose de relire (jamais un ecran vide
-//   pour un seul bloc en echec) ;
+// affiches, une bande le dit et propose de relire (jamais un ecran vide pour un
+// seul bloc en echec) ;
 // - tout en echec : pas de bande (l'echec porte sur la page entiere) ;
-// - une permission refusee n'est ni un echec reseau ni une capacite
-//   absente : l'etat « permission refusee », sans « Reessayer ».
+// - une permission refusee n'est ni un echec reseau ni une capacite absente :
+// l'etat « permission refusee », sans « Reessayer ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

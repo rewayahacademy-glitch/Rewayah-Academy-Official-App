@@ -1,7 +1,7 @@
-// HORLOGE-ET-LIEU, partie B (H5) : la porte du routeur vers `/ville` et la
-// page elle-meme. « Plus tard » ne se montre que s'il reste un report ; le
-// bouton d'enregistrement n'existe qu'une fois une ville choisie ; le
-// quatrieme report est refuse par le serveur, la page le dit sans bouton grise.
+// Partie B (H5) : la porte du routeur vers `/ville` et la page elle-meme. «
+// Plus tard » ne se montre que s'il reste un report ; le bouton
+// d'enregistrement n'existe qu'une fois une ville choisie ; le quatrieme report
+// est refuse par le serveur, la page le dit sans bouton grise.
 
 import 'dart:async';
 
@@ -64,7 +64,7 @@ const Ville _conakry = Ville(
   fuseau: 'Africa/Conakry',
 );
 
-/// H20 : le pays declare (Liberia), et les reponses « Oui, c'est ma ville ».
+/// Le pays declare (Liberia), et les reponses « Oui, c'est ma ville ».
 class _VillePays extends VillePaysAbsent {
   final List<(int, String?)> confirmations = <(int, String?)>[];
 

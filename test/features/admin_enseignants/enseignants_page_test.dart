@@ -1,6 +1,6 @@
-// LP-2 : la liste des enseignants. Une ligne par personne, sa phase, ce qui
-// compte dans cette phase, le badge « Nouveau », un menu « ... » et une
-// selection servis par le serveur (gestes, gestesGroupables).
+// Une ligne par personne, sa phase, ce qui compte dans cette phase, le badge «
+// Nouveau », un menu « ... » et une selection servis par le serveur (gestes,
+// gestesGroupables).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -298,9 +298,9 @@ void main() {
       },
     );
 
-    // WHATSAPP-LISTES (15/12/2026) : « Ecrire sur WhatsApp » apres les
-    // gestes ordinaires, avant les destructifs ; le numero du dossier est lu
-    // au toucher (`lire_contact_candidature`), jamais a l'affichage.
+    // « Ecrire sur WhatsApp » apres les gestes ordinaires, avant les
+    // destructifs ; le numero du dossier est lu au toucher
+    // (`lire_contact_candidature`), jamais a l'affichage.
     testWidgets('« Ecrire sur WhatsApp » : avant « Refuser », lu au toucher, '
         'la conversation s\u2019ouvre', (tester) async {
       final FauxCandidaturesDirection cand = FauxCandidaturesDirection(

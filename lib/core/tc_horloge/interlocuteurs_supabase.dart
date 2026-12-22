@@ -3,8 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'fuseaux_interlocuteurs.dart';
 import 'port_interlocuteurs.dart';
 
-/// L'adaptateur de `public.horloge_interlocuteurs(p_groupe)` (migration
-/// 20261109500000, installee en production le 04/11/2026).
+/// L'adaptateur de `public.horloge_interlocuteurs(p_groupe)`.
 class InterlocuteursSupabase implements PortInterlocuteurs {
   /// Cree l'adaptateur.
   const InterlocuteursSupabase(this._client);

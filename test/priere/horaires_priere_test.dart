@@ -34,8 +34,8 @@ void main() {
     test('l eleve et l enseignant lisent la meme source et trouvent le meme '
         'instant', () async {
       // Deux lectures distinctes des memes entrees : c'est ce que faisait le
-      // calcul local, desormais remplace par la lecture du serveur (PRIERE-1) ;
-      // ce module reste, avec son test, jusqu'au lot de nettoyage.
+      // calcul local, desormais remplace par la lecture du serveur ; ce module
+      // reste, avec son test, jusqu'au lot de nettoyage.
       const ReglagesPriere coteEnseignant = _paris;
       const ReglagesPriere coteEleve = _paris;
 

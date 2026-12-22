@@ -1,8 +1,7 @@
-// Captures de HARMONISATION-A (dette 2, 08/11/2026) : « Je suis pret »
-// pendant la fenetre de priorite. La carte de preparation montre « Vous etes
-// en tete… » et le compte a rebours (ou, pas en tete, la phrase d'attente),
-// comme l'acceptation d'une absence. 390x844 @3 et 1440x900 @1, clair,
-// francais et arabe. Donnees de test uniquement.
+// La carte de preparation montre « Vous etes en tete… » et le compte a rebours
+// (ou, pas en tete, la phrase d'attente), comme l'acceptation d'une absence.
+// 390x844 @3 et 1440x900 @1, clair, francais et arabe. Donnees de test
+// uniquement.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 

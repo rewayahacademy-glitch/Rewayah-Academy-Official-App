@@ -1,7 +1,6 @@
-// CTRL-DELAI-1 : le compte rendu apres un serveur muet (delai maximal
-// depasse) : « non confirme », Reessayer, « Plus tard » disponible ; a
-// 320 x2, 390 et 1440, clair et sombre. Jamais sans `CAPTURE_DIR` (voir
-// test/capture/LISEZ-MOI.md).
+// Le compte rendu apres un serveur muet (delai maximal depasse) : « non
+// confirme », Reessayer, « Plus tard » disponible ; a 320 x2, 390 et 1440,
+// clair et sombre. Jamais sans `CAPTURE_DIR`.
 
 import 'dart:async';
 

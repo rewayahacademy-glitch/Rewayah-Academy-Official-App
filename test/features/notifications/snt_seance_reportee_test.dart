@@ -1,6 +1,6 @@
-// SNT (03/11/2026) : la notification « seance_reportee » dit le report et la
-// nouvelle date a venir, avec ou sans heure, en francais et en arabe ; elle
-// est lue par l'adaptateur (evenement connu), jamais perdue.
+// SNT : la notification « seance_reportee » dit le report et la nouvelle date a
+// venir, avec ou sans heure, en francais et en arabe ; elle est lue par
+// l'adaptateur (evenement connu), jamais perdue.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';

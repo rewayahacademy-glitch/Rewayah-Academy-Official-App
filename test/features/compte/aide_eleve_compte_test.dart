@@ -1,6 +1,6 @@
-// « Aide et contact » pour l'eleve (garde-cap, 11/11/2026) : la ligne de son
-// Compte ouvre `/eleve/aide`, et le retour ramene au Compte. Les autres
-// comptes ne l'ont pas (ils lisent le canal directement dans leur Compte).
+// « Aide et contact » pour l'eleve : la ligne de son Compte ouvre
+// `/eleve/aide`, et le retour ramene au Compte. Les autres comptes ne l'ont pas
+// (ils lisent le canal directement dans leur Compte).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,7 +1,7 @@
-// HORS-SALLE-1 (directeur, 12/11/2026 au soir) : ce qui se dit hors de
-// l'ecran de la salle. La vraie `SallePage`, le vrai controleur de session et
-// les deux pieces de `app.dart` (bandeau du son bloque, retour apres une
-// absence hors de l'application), sur le faux moteur des tests.
+// Ce qui se dit hors de l'ecran de la salle. La vraie `SallePage`, le vrai
+// controleur de session et les deux pieces de `app.dart` (bandeau du son
+// bloque, retour apres une absence hors de l'application), sur le faux moteur
+// des tests.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -146,8 +146,8 @@ Future<BancHorsSalle> monterHorsSalle(
               supportedLocales: AppLocaleUtils.supportedLocales,
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
               routerConfig: routeur,
-              // Comme `app.dart` (PE-D8, 19/11/2026) : le son bloque est un
-              // avis flottant par-dessus les routes, le retour reste au-dessus.
+              // Comme `app.dart` : le son bloque est un avis flottant
+              // par-dessus les routes, le retour reste au-dessus.
               builder: (BuildContext _, Widget? rendu) => Overlay.wrap(
                 child: CoucheAvis(
                   avis: <Widget>[BandeauSonBloqueHorsSalle(routeur: routeur)],
@@ -215,8 +215,8 @@ void main() {
       final BancHorsSalle b = await monterHorsSalle(tester);
       b.moteur.bloquerSon(bloque: true);
       await tester.pumpAndSettle();
-      // Sur la salle, aucune carte (SALLE-1B, T01) : le toucher relance le
-      // son en silence ; l'avis ne vient que si le son reste muet apres lui.
+      // Sur la salle, aucune carte : le toucher relance le son en silence ;
+      // l'avis ne vient que si le son reste muet apres lui.
       expect(find.byKey(BandeauSonBloqueHorsSalle.cle), findsNothing);
       expect(find.byKey(SallePage.sonBloqueKey), findsNothing);
 

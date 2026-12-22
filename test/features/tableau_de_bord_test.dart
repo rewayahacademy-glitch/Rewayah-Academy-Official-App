@@ -40,11 +40,6 @@ import '../support/garde_lumiere.dart';
 import '../support/harnais.dart';
 
 /// Un mardi de septembre, a dix-sept heures.
-///
-/// L'ecran recoit son horloge pour la meme raison que `ELV-02` et `TUT-01` :
-/// l'anciennete des lignes se compte en jours, et une fixture calee sur
-/// `DateTime.now()` changerait de resultat selon l'heure a laquelle la CI
-/// lance le test.
 final DateTime _maintenant = DateTime(2026, 9, 8, 17);
 
 IndicateursAdmin _indicateurs({
@@ -159,7 +154,7 @@ Future<void> _allerA(WidgetTester tester, Finder cible) async {
 }
 
 void main() {
-  // LOT 3 (lignes 22, 23) : le tableau de bord parle des eleves.
+  // Le tableau de bord parle des eleves.
   testWidgets('Eleves : a faire aujourd hui, avec les nombres de la page', (
     WidgetTester tester,
   ) async {
@@ -193,9 +188,8 @@ void main() {
       find.text(k.effectif(tous: '37', enClasse: '30', enPause: '1')),
       findsOneWidget,
     );
-    // H10 (directeur, 18/12/2026 : « il affiche des doublons ») : les eleves
-    // a placer sont la case « Élèves à placer » de la grille, avec le meme
-    // nombre ; la section ne le repete pas, ni les demandes d'horaire.
+    // Les eleves a placer sont la case « Élèves à placer » de la grille, avec
+    // le meme nombre ; la section ne le repete pas, ni les demandes d'horaire.
     expect(
       find.descendant(
         of: find.byKey(BentoVivant.cleEleves),
@@ -237,11 +231,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(TableauDeBordPage.cleEleves), findsNothing);
-    // H10 : sans situations servies, pas de case « Élèves à placer ».
+    // Sans situations servies, pas de case « Élèves à placer ».
     expect(find.byKey(BentoVivant.cleEleves), findsNothing);
   });
 
-  // Verificateur de #951, point 9 : la lecture des nombres a ses etats.
   testWidgets('Eleves : une forme en chargement, puis une phrase et '
       '« Réessayer » en echec', (WidgetTester tester) async {
     final Completer<CompteursGestion> reponse = Completer<CompteursGestion>();
@@ -303,8 +296,8 @@ void main() {
     );
     await tester.pump();
 
-    // VIVANT : la forme de la grille (la grande case, puis quatre cases).
-    // La section Alertes (ALERTE-1) a son propre squelette de lignes.
+    // VIVANT : la forme de la grille (la grande case, puis quatre cases). La
+    // section Alertes a son propre squelette de lignes.
     expect(_formesDeCases(tester), 5);
     expect(find.text(t.commun.chargement), findsNothing);
 
@@ -330,8 +323,8 @@ void main() {
         expect(find.text(libelle), findsOneWidget);
       }
       expect(find.text('0'), findsNWidgets(5));
-      // H10-BIS : une exception, « Dossiers à valider » (les dossiers que le
-      // parcours des candidats ne compte pas deja) n'existe pas a zero.
+      // Une exception, « Dossiers à valider » (les dossiers que le parcours des
+      // candidats ne compte pas deja) n'existe pas a zero.
       expect(find.text(t.admin.tableau.dossiers), findsNothing);
     });
 
@@ -363,7 +356,7 @@ void main() {
     });
 
     // AD-NETTOYAGE (m1) : le compteur serveur compte encore les tuteurs
-    // `pending_kyc` (BR-1.c) ; la tuile compte comme la liste « A traiter ».
+    // `pending_kyc` ; la tuile compte comme la liste « A traiter ».
     testWidgets('la tuile Dossiers ne compte pas les tuteurs', (
       WidgetTester tester,
     ) async {
@@ -402,8 +395,8 @@ void main() {
     testWidgets('la liste A traiter en premier a quitte le tableau de bord', (
       WidgetTester tester,
     ) async {
-      // Q1 : chaque file a sa page, la tuile y mene. Une demande ne se voit
-      // plus que par son chiffre.
+      // Chaque file a sa page, la tuile y mene. Une demande ne se voit plus que
+      // par son chiffre.
       await _monter(
         tester,
         admin: FauxServiceAdmin()
@@ -508,7 +501,7 @@ void main() {
               builder: (BuildContext _, GoRouterState _) =>
                   const Scaffold(body: Text('ADM-08')),
             ),
-            // H10 : « Élèves à placer » ouvre la page Eleves sur sa vue.
+            // « Élèves à placer » ouvre la page Eleves sur sa vue.
             GoRoute(
               path: RoutesGestionEleves.eleves,
               builder: (BuildContext _, GoRouterState etat) => Scaffold(
@@ -544,8 +537,6 @@ void main() {
     testWidgets('un nom de l apercu ouvre SON dossier, pas la file', (
       WidgetTester tester,
     ) async {
-      // Modification UX n°2, conservee par l'exception D4 (a) ; contrat de
-      // navigation §2 : une personne ouvre son dossier.
       await monterRoutant(
         tester,
         admin: FauxServiceAdmin()
@@ -583,18 +574,18 @@ void main() {
     for (final (String Function() libelle, String code) cas
         in <(String Function(), String)>[
           (() => t.admin.tableau.demandes, 'CY-E1'),
-          // H10 : la vue « À placer » de la page Eleves, dont la case porte
-          // le nombre (avant : la page des demandes, comme la case voisine).
+          // La vue « À placer » de la page Eleves, dont la case porte le nombre
+          // (avant : la page des demandes, comme la case voisine).
           (() => t.admin.tableau.foyers, 'ELEVES a_placer'),
           (() => t.admin.tableau.rapports, 'ADM-14'),
-          // H10 : la page Classes a une seule entree ; sa vue « Par horaire »
-          // s'y choisit (l'outil « Pilotage des horaires » ouvrait la meme
-          // page), et « Classes à ouvrir » ouvrait la page de la case
-          // « Demandes à trancher ».
+          // La page Classes a une seule entree ; sa vue « Par horaire » s'y
+          // choisit (l'outil « Pilotage des horaires » ouvrait la meme page),
+          // et « Classes à ouvrir » ouvrait la page de la case « Demandes à
+          // trancher ».
           (() => t.admin.groupes.titre, 'GROUPES'),
           (() => t.admin.tableau.outilsComptes, 'ADM-08'),
           (() => t.admin.tableau.outilsAccesAgents, 'ADM-07'),
-          // DASH-ADM-ECHUS : la moitie « Acces echus » de la tuile double.
+          // La moitie « Acces echus » de la tuile double.
           (() => t.admin.tableau.comptes, 'ADM-08 echus'),
         ]) {
       testWidgets('un tap ouvre ${cas.$2}', (WidgetTester tester) async {
@@ -669,9 +660,9 @@ void main() {
           // d'action.
           (_indicateurs(incidents: 4, comptes: 1), 0, 0, true),
           (_indicateurs(dossiers: 1), 0, 0, false),
-          // H10 : le nombre de la page des demandes de creneaux.
+          // Le nombre de la page des demandes de creneaux.
           (_indicateurs(), 0, 1, false),
-          // H10 : les eleves a placer de la page Eleves comptent.
+          // Les eleves a placer de la page Eleves comptent.
           (_indicateurs(), 1, 0, false),
           (_indicateurs(rapports: 1), 0, 0, false),
         ]) {
@@ -881,8 +872,8 @@ void main() {
     });
   });
 
-  // LUMIERE-DOUCE (11/11/2026) : les tuiles allumees de l'accueil de la
-  // direction ne sont coupees ni par les bords ni par un parent.
+  // Les tuiles allumees de l'accueil de la direction ne sont coupees ni par les
+  // bords ni par un parent.
   testWidgets(
     'LUMIERE-DOUCE : lumieres des tuiles jamais coupees, 320 et 390',
     (WidgetTester tester) async {
@@ -907,9 +898,8 @@ void main() {
     },
   );
 
-  // LUMIERE-ACCUEILS 4 (captures R3) : un signalement urgent (rouge, la seule
-  // qui tourne sous l'arbitre de la coque) et des dossiers, demandes et
-  // incidents en attente (orange).
+  // Un signalement urgent (rouge, la seule qui tourne sous l'arbitre de la
+  // coque) et des dossiers, demandes et incidents en attente (orange).
   testWidgets(
     'LUMIERE-ACCUEILS 4 : compteur serveur a 2, aucun dossier d enseignant '
     'dans la file : la case n existe pas, aucune lumiere',
@@ -920,7 +910,7 @@ void main() {
           ..indicateursRendus = _indicateurs(dossiers: 2),
       );
       expect(find.byType(HaloLumiere), findsNothing);
-      // H10-BIS : la file lue ne porte personne, la case suit la file.
+      // La file lue ne porte personne, la case suit la file.
       expect(find.byKey(BentoVivant.cleDossiers), findsNothing);
     },
   );

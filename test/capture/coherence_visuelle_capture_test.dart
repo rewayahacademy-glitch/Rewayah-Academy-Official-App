@@ -1,15 +1,11 @@
-// Captures de COHERENCE-VISUELLE (directeur, 11/12/2026) : barre de la
-// famille et de l'enseignant, choix du profil, selecteur de l'accueil
-// famille, fiche enfant, page Classes de l'enseignant ; 390 et 1280, clair et
-// sombre, vraies polices. Donnees de demonstration uniquement (foyer fictif
-// A, profils « Amina », « Bilal », « Yacine », classes de demonstration de
-// l'enseignant) : aucun nom reel, aucun appel au serveur.
+// Donnees de demonstration uniquement (foyer fictif A, profils « Amina », «
+// Bilal », « Yacine », classes de demonstration de l'enseignant) : aucun nom
+// reel, aucun appel au serveur.
 //
-// Le meme fichier se lance sur la base (avant) et sur la branche (apres) ;
-// le groupe « variantes » (teinte de la barre a choisir par le directeur) ne
-// se lance que sur la branche.
+// Le meme fichier se lance sur la base (avant) et sur la branche (apres) ; le
+// groupe « variantes » ne se lance que sur la branche.
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

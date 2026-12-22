@@ -91,20 +91,14 @@ enum TexteJuridique {
   };
 }
 
-/// La version et la date des textes. Une seule pour les six : ils se
-/// publient et se relisent ensemble. Meme version sur le site public
-/// (`docs/orchestration/site-public/juridique-2026-10-18.json`).
+/// La version et la date des textes. Une seule pour les six : ils se publient
+/// et se relisent ensemble. Meme version sur le site public.
 abstract final class VersionsJuridiques {
-  /// La version affichee.
-  /// 2026-11-v1 (02/11/2026, FN-115a) : remboursement sauf les seances
-  /// suivies, contestation bancaire, acces sans paiement. Le site public garde
-  /// 2026-10-v1 tant que `site-public/` n'est pas mis a jour.
-  /// 2026-11-v2 (20/11/2026, CONFIDENTIALITE-PRAXIS) : la confidentialite
-  /// mentionne l'assistant Praxis (points 3, 4, 6 et 8), texte de
-  /// `docs/current/TEXTES-VALIDES/POLITIQUE-CONFIDENTIALITE-PRAXIS.md`. Le
-  /// reglage serveur `candidatures.confidentialite_version` doit passer a la
-  /// meme valeur le meme jour (migration), sinon `inscrire_candidat` repond
-  /// « confidentialite_perimee » a tout candidat (erreur du 06/11/2026).
+  /// La version affichee. 2026-11-v1 : remboursement sauf les seances suivies,
+  /// contestation bancaire, acces sans paiement. Le reglage serveur
+  /// `candidatures.confidentialite_version` doit passer a la meme valeur le
+  /// meme jour (migration), sinon `inscrire_candidat` repond «
+  /// confidentialite_perimee » a tout candidat.
   static const String version = '2026-11-v2';
 
   /// La date du texte.
@@ -146,10 +140,9 @@ enum ChampJuridique {
   };
 }
 
-/// Les valeurs donnees par le directeur (19/10/2026), lues dans
-/// `t.juridique.valeurs.*` : le texte suit la langue choisie. Un champ absent
-/// de la table redevient un repere « a completer ». (Pas de lecture en base :
-/// ces valeurs changent une fois, avec une nouvelle version des textes.)
+/// Un champ absent de la table redevient un repere « a completer ». (Pas de
+/// lecture en base : ces valeurs changent une fois, avec une nouvelle version
+/// des textes.)
 abstract final class CoordonneesJuridiques {
   /// Les champs renseignes, dans la langue courante.
   static Map<ChampJuridique, String> get renseignes => <ChampJuridique, String>{
@@ -157,8 +150,8 @@ abstract final class CoordonneesJuridiques {
     ChampJuridique.lieuxHebergement: t.juridique.valeurs.lieuxHebergement,
     ChampJuridique.dureesConservation: t.juridique.valeurs.dureesConservation,
     ChampJuridique.droitApplicable: t.juridique.valeurs.droitApplicable,
-    // Sans duree ici : le nombre de jours vient de la politique en vigueur
-    // (REMB-14), pose par [sectionsJuridiques] quand il est lu.
+    // Sans duree ici : le nombre de jours vient de la politique en vigueur,
+    // pose par [sectionsJuridiques] quand il est lu.
     ChampJuridique.confirmationConseil:
         t.juridique.valeurs.confirmationConseilSansDuree,
     ChampJuridique.remboursementModalites:
@@ -198,13 +191,13 @@ abstract final class CoordonneesJuridiques {
 String _champ(ChampJuridique c, Map<ChampJuridique, String> renseignes) =>
     renseignes[c] ?? t.juridique.aCompleter(quoi: c.etiquette);
 
-/// Les sections d'un texte, dans l'ordre, avec les lignes de coordonnees et
-/// les reperes a completer a la place prevue. [responsable] est la lecture
-/// du reglage de la direction (`null` : le defaut). [representantUe] est celle
-/// du representant dans l'Union europeenne (vide ou `null` : « Rewayah
-/// Academy »). [delaiJours] est le delai de retractation de la politique en
-/// vigueur (REMB-14) : `null` (non lu), la phrase dit le delai sans duree,
-/// jamais un nombre invente.
+/// Les sections d'un texte, dans l'ordre, avec les lignes de coordonnees et les
+/// reperes a completer a la place prevue. [responsable] est la lecture du
+/// reglage de la direction (`null` : le defaut). [representantUe] est celle du
+/// representant dans l'Union europeenne (vide ou `null` : « Rewayah Academy »).
+/// [delaiJours] est le delai de retractation de la politique en vigueur :
+/// `null` (non lu), la phrase dit le delai sans duree, jamais un nombre
+/// invente.
 List<SectionPolitique> sectionsJuridiques(
   TexteJuridique texte, {
   String contact = InformationControle.contactConfidentialite,
@@ -220,9 +213,8 @@ List<SectionPolitique> sectionsJuridiques(
         ChampJuridique.responsableEnfants: CoordonneesJuridiques.responsable(
           responsable,
         ),
-        // Le droit de retractation court a compter du paiement (regle du
-        // 02/11, confirmee le 06/11, PLAN-LOTS 22 m) ; sa duree est celle de
-        // la politique, jamais ecrite en dur (FINITION 22 b).
+        // Le droit de retractation court a compter du paiement ; sa duree est
+        // celle de la politique, jamais ecrite en dur (FINITION 22 b).
         if (delaiJours != null)
           ChampJuridique.confirmationConseil: LibellesGroupe.insecable(
             t.juridique.valeurs.confirmationConseil(jours: delaiJours),
@@ -274,8 +266,8 @@ List<SectionPolitique> sectionsJuridiques(
       ];
     case TexteJuridique.annulation:
       final j = t.juridique.annulation;
-      // REMB-14 (directeur, 02/11/2026) : le delai de retractation vient de
-      // la politique (`remboursement_delai_jours`), jamais du texte.
+      // Le delai de retractation vient de la politique
+      // (`remboursement_delai_jours`), jamais du texte.
       final String delai = delaiJours == null
           ? j.s1.delaiSansDuree
           : LibellesGroupe.insecable(j.s1.delai(jours: delaiJours));
@@ -292,8 +284,8 @@ List<SectionPolitique> sectionsJuridiques(
         (titre: j.s3.titre, blocs: j.s3.blocs),
         (titre: j.s4.titre, blocs: j.s4.blocs),
         (titre: j.s5.titre, blocs: j.s5.blocs),
-        // FN-115 (directeur, 01/11/2026) : la contestation d'un paiement
-        // aupres de la banque, avant « Faire une demande ».
+        // La contestation d'un paiement aupres de la banque, avant « Faire une
+        // demande ».
         (titre: j.litige.titre, blocs: j.litige.blocs),
         (
           titre: j.s6.titre,

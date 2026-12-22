@@ -70,8 +70,7 @@ AppIcon iconeResultat(TypeResultat type) => switch (type) {
   TypeResultat.fil => AppIcons.discussion,
 };
 
-/// La surface de recherche (spec RECH-03 §4, §5) : un champ, puis **une
-/// phase, un texte**.
+/// La surface de recherche : un champ, puis **une phase, un texte**.
 ///
 /// Rien ne part pour un champ vide ou trop court ; chaque resultat ouvre sa
 /// route canonique et aucun ne porte d'action d'ecriture ; une panne n'est
@@ -148,9 +147,8 @@ class _EtatEcranRecherche extends ConsumerState<EcranRecherche> {
             onChange: _controleur.ecrire,
             onValider: (String _) => _controleur.valider(),
           ),
-          // Les puces ne viennent que des domaines que le serveur sert
-          // (jamais codees) ; l'Interface guidee n'en a pas : un domaine a la
-          // fois (§4.5).
+          // Les puces ne viennent que des domaines que le serveur sert (jamais
+          // codees) ; l'Interface guidee n'en a pas : un domaine a la fois.
           if (!guide &&
               widget.contexte.domaineCible == null &&
               portees.length > 1) ...<Widget>[
@@ -395,8 +393,8 @@ class _Resultats extends StatelessWidget {
 }
 
 /// Les sections de resultats : une colonne sur mobile ou a texte agrandi, deux
-/// colonnes quand la place le permet (`AppGabarit.choixEnColonnes`), jamais
-/// de colonnes ecrasees (spec §4.3, §4.4).
+/// colonnes quand la place le permet (`AppGabarit.choixEnColonnes`), jamais de
+/// colonnes ecrasees.
 class _Sections extends StatelessWidget {
   const _Sections({required this.blocs});
 

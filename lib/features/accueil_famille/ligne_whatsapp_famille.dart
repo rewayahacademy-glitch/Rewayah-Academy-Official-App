@@ -13,15 +13,14 @@ import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../inscription/etapes/champ_whatsapp.dart';
 
-/// WHATSAPP-FAMILLE (directeur, 23/11/2026) : sur l'accueil de la famille, une
-/// ligne discrete « Ajoutez votre numero WhatsApp » quand le compte n'en a pas
-/// (les comptes inscrits avant la demande). Rien n'est affiche quand le numero
-/// existe, quand le compte n'a pas de demande, ou quand la lecture echoue.
-/// Toucher la ligne ouvre une feuille : le meme champ que l'inscription.
+/// Sur l'accueil de la famille, une ligne discrete « Ajoutez votre numero
+/// WhatsApp » quand le compte n'en a pas (les comptes inscrits avant la
+/// demande). Rien n'est affiche quand le numero existe, quand le compte n'a pas
+/// de demande, ou quand la lecture echoue. Toucher la ligne ouvre une feuille :
+/// le meme champ que l'inscription.
 ///
-/// LOT 5A (14/12/2026, ligne 42) : quand la direction a demande le numero,
-/// la phrase sous la ligne le dit, avec le jour (lu au serveur, jamais
-/// deduit de la notification).
+/// Quand la direction a demande le numero, la phrase sous la ligne le dit, avec
+/// le jour (lu au serveur, jamais deduit de la notification).
 class LigneWhatsappFamille extends ConsumerWidget {
   /// Cree la ligne.
   const LigneWhatsappFamille({super.key});

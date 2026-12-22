@@ -1,10 +1,6 @@
-// La navigation de second niveau du Comptable (CPT-F) : les onglets DANS la
-// page des destinations Paiements et Tresorerie
-// (`20_comptable/UX_REVIEW_FINANCE_COMPTABLE_L0.md` §3). Meme patron que
-// `ongletsFinance()` de la direction, consomme par `SousNavigationDomaine`
-// dans `PageShell.entete`.
-//
-// **Fichier gele apres CPT-F** (`20_comptable/02_DECOUPAGE.md`, liste A).
+// La navigation de second niveau du Comptable : les onglets DANS la page des
+// destinations Paiements et Tresorerie. Meme patron que `ongletsFinance()` de
+// la direction, consomme par `SousNavigationDomaine` dans `PageShell.entete`.
 
 import 'package:flutter/widgets.dart';
 
@@ -31,7 +27,7 @@ List<({String libelle, String chemin})> ongletsPaiementsComptable() =>
     ];
 
 /// Les quatre onglets de la destination Tresorerie : Coffres (W04),
-/// Encaissements (W05), Rapprochement, Rapports (COMPTA-GRAPH-1).
+/// Encaissements (W05), Rapprochement, Rapports.
 List<({String libelle, String chemin})> ongletsTresorerieComptable() =>
     <({String libelle, String chemin})>[
       (

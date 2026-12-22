@@ -1,6 +1,6 @@
-// PERSONNES-UNE-PAGE, etape (d) : `FileDuDossier` connait la file des
-// enseignants. Ouvert depuis une vue de la page « Personnes », le dossier
-// demande ses voisins a `voisins_enseignant`, au filtre de la vue.
+// Etape (d) : `FileDuDossier` connait la file des enseignants. Ouvert depuis
+// une vue de la page « Personnes », le dossier demande ses voisins a
+// `voisins_enseignant`, au filtre de la vue.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

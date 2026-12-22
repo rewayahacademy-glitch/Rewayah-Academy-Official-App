@@ -1,7 +1,6 @@
-// « Paie des enseignants » dans la Finance de la direction (directeur,
-// 31/10/2026 : la direction voit la paie avec son compte). Le meme ecran et
-// la meme source que les paiements a effectuer du Comptable, dans l'espace
-// de la direction : onglet de la Finance, liens qui ne quittent jamais
+// « Paie des enseignants » dans la Finance de la direction. Le meme ecran et la
+// meme source que les paiements a effectuer du Comptable, dans l'espace de la
+// direction : onglet de la Finance, liens qui ne quittent jamais
 // `/admin/finance`, et la route reste fermee au Comptable.
 
 import 'package:flutter/material.dart';
@@ -48,8 +47,8 @@ void main() {
     final SousNavigationDomaine onglets = tester.widget<SousNavigationDomaine>(
       find.byType(SousNavigationDomaine),
     );
-    // PORTS-DIRECTION (pilote, 11/11/2026) : sans serveur, ni « Vue
-    // globale » ni « Reserve et delegation » ne sont montrees.
+    // Sans serveur, ni « Vue globale » ni « Reserve et delegation » ne sont
+    // montrees.
     final List<({String libelle, String chemin})> montres =
         <({String libelle, String chemin})>[
           for (final ({String libelle, String chemin}) o in ongletsFinance())

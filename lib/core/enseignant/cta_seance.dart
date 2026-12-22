@@ -76,9 +76,9 @@ class CtaSeance {
   /// prolongation comprise) : la pastille « En direct » se montre.
   final bool enDirect;
 
-  /// C1-FENETRE (revue du pilote, 04/12/2026, point 2) : vrai de T-20 a T-5,
-  /// quand [etat] vaut [EtatCtaSeance.rejoindre] mais que seule l'avant-salle
-  /// est ouverte : le bouton dit « Essayer la camera et le micro ».
+  /// Vrai de T-20 a T-5, quand [etat] vaut [EtatCtaSeance.rejoindre] mais que
+  /// seule l'avant-salle est ouverte : le bouton dit « Essayer la camera et le
+  /// micro ».
   final bool essaiSeulement;
 }
 
@@ -140,8 +140,8 @@ CtaSeance ctaSeance({
     PhaseSeance.salleOuverte || PhaseSeance.attenteAvantT0 => CtaSeance(
       etat: EtatCtaSeance.rejoindre,
       enDirect: false,
-      // SALLE-20-ENSEIGNANT (11/12/2026) : la salle de l'enseignant s'ouvre
-      // avec l'avant-salle ; jamais d'etape « essai seulement ».
+      // La salle de l'enseignant s'ouvre avec l'avant-salle ; jamais d'etape «
+      // essai seulement ».
       essaiSeulement:
           phase == PhaseSeance.salleOuverte &&
           seuleAvantSalleOuverte(
@@ -176,17 +176,15 @@ EtatPoint _pointSelonStatut(EtatPoint point, StatutSeance? statut) =>
     ? EtatPoint.horsRegle
     : point;
 
-/// C1-FENETRE (revue du pilote, 04/12/2026, point 1) : « Essayer la camera et
-/// le micro » ou « Rejoindre la salle » se decidait a l'heure du SERVEUR
-/// ([maintenantServeur], l'ancre deja mesuree), a defaut a celle de
-/// l'appareil ([maintenantAppareil]).
+/// « Essayer la camera et le micro » ou « Rejoindre la salle » se decidait a
+/// l'heure du SERVEUR ([maintenantServeur], l'ancre deja mesuree), a defaut a
+/// celle de l'appareil ([maintenantAppareil]).
 ///
-/// SALLE-20-ENSEIGNANT (11/12/2026, guide de l'enseignant, partie 6) : la salle
-/// de l'enseignant s'ouvre avec l'avant-salle ; ce n'est plus jamais « essai
-/// seulement » pour lui ([seuleAvantSalleOuverte] avec `enseignant`). Une heure
-/// de l'appareil en avance est corrigee par le serveur, qui refuse le jeton en
-/// donnant l'heure exacte : la salle attend alors dans l'avant-salle. Un bouton
-/// autre que « Rejoindre », ou deja « En direct », reste tel quel.
+/// La salle de l'enseignant s'ouvre avec l'avant-salle ; ce n'est plus jamais «
+/// essai seulement » pour lui ([seuleAvantSalleOuverte] avec `enseignant`). Une
+/// heure de l'appareil en avance est corrigee par le serveur, qui refuse le
+/// jeton en donnant l'heure exacte : la salle attend alors dans l'avant-salle.
+/// Un bouton autre que « Rejoindre », ou deja « En direct », reste tel quel.
 CtaSeance ctaSelonServeur(
   CtaSeance cta, {
   required DateTime debut,
@@ -213,12 +211,12 @@ CtaSeance ctaDeSeance(
   maintenant: maintenant,
   debut: seance.debut,
   fin: seance.fin,
-  // Un cahier par eleve et par semaine (31/10/2026) : la seance ne demande
-  // plus son cahier quand la semaine de la Classe est deja couverte.
+  // Un cahier par eleve et par semaine : la seance ne demande plus son cahier
+  // quand la semaine de la Classe est deja couverte.
   cahierDepose: seance.cahierAJour,
   statut: seance.statut,
   fenetreAcces: fenetreAcces,
-  // S08 : le depassement reglage de la Classe, quand il est lu ; sinon le repli.
+  // Le depassement reglage de la Classe, quand il est lu ; sinon le repli.
   graceApresFin: graceDe?.call(seance.groupeId) ?? graceApresFin,
   point: pointDe?.call(seance) ?? EtatPoint.horsRegle,
 );

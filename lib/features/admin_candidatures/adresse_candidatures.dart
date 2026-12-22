@@ -1,12 +1,12 @@
 /// BE-LISTE : ce que la liste des candidatures dit dans son adresse.
 ///
 /// Le filtre, le tri et la page vivent dans l'adresse (comme Comptes) : un
-/// retour, un rechargement ou un lien partage retrouvent la meme liste.
-/// **Le texte cherche n'y est pas** : c'est un nom de personne, il n'a rien a
-/// faire dans une adresse ni dans l'historique du navigateur (relecture du
-/// coordinateur, 16/11/2026) ; la page le garde en memoire pour le retour d'un
-/// dossier. Lecture et ecriture sont des fonctions pures. Une valeur inconnue
-/// est ignoree : une adresse partagee et perimee ne doit jamais casser la page.
+/// retour, un rechargement ou un lien partage retrouvent la meme liste. **Le
+/// texte cherche n'y est pas** : c'est un nom de personne, il n'a rien a faire
+/// dans une adresse ni dans l'historique du navigateur ; la page le garde en
+/// memoire pour le retour d'un dossier. Lecture et ecriture sont des fonctions
+/// pures. Une valeur inconnue est ignoree : une adresse partagee et perimee ne
+/// doit jamais casser la page.
 library;
 
 import '../../core/agent/travail_praxis.dart';
@@ -35,8 +35,8 @@ const Set<String> clesAdresseCandidatures = <String>{
   'complet',
   'pile',
   'etiquette',
-  // PERSONNES-UNE-PAGE (d) : les filtres de la feuille qui n'avaient pas de
-  // cle (ils ne survivaient ni au rechargement ni au passage au suivant).
+  // Les filtres de la feuille qui n'avaient pas de cle (ils ne survivaient ni
+  // au rechargement ni au passage au suivant).
   'responsable',
   'majorite',
   'ijaza',
@@ -106,8 +106,8 @@ RequeteCandidatures requeteDepuisAdresse(Map<String, String> q) {
       competenceAccord: booleen('accord'),
       pieceEnAttente: booleen('piece'),
       nouveau: booleen('nouveau'),
-      // PE-LISTE-CANDIDATURES : seules les valeurs du serveur sont lues (la
-      // page « Le travail de Praxis » y mene par ces deux cles).
+      // Seules les valeurs du serveur sont lues (la page « Le travail de Praxis
+      // » y mene par ces deux cles).
       dossierComplet: booleen('complet'),
       pilePraxis: _valeurPermise(
         q['pile'],

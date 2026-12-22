@@ -1,7 +1,6 @@
-// CTRL-SEANCE-1 : deux visites A et B a terminer ; le compte rendu de A
-// montre les faits de A (deplies) et l'observation de A propose les prenoms
-// de A, a 320 x2, 390 et 1440, clair et sombre. Jamais sans `CAPTURE_DIR`
-// (voir test/capture/LISEZ-MOI.md).
+// Deux visites A et B a terminer ; le compte rendu de A montre les faits de A
+// (deplies) et l'observation de A propose les prenoms de A, a 320 x2, 390 et
+// 1440, clair et sombre. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.
@@ -142,8 +141,8 @@ void main() {
                 ),
               ),
             );
-            // L11 : la ligne d'eleve porte desormais prenom et initiale ;
-            // on la retrouve par sa cle, plus par le texte exact.
+            // La ligne d'eleve porte desormais prenom et initiale ; on la
+            // retrouve par sa cle, plus par le texte exact.
             final Finder amina = find.byKey(
               ObservationControlePage.cleEleve('a1'),
             );

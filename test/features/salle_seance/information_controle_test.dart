@@ -1,6 +1,3 @@
-// JUR-APP-1 : le lien « En savoir plus » du bandeau de la salle et les textes
-// d'information E-1 / E-2 valides par le directeur le 02/10/2026
-// (pilotage 14_controleur/juridique/INFO_ELEVES_PARENTS.md).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -270,8 +267,7 @@ void main() {
         tester.getTopLeft(find.text('Chapitre 1').first).dy;
     Finder mention() => find.text(t.salle.bandeauPermanent);
 
-    // Le haut de la surface du cours SANS le lien (base, mesure du
-    // 04/10/2026 sur la branche commune) : 100 au telephone.
+    // Le haut de la surface du cours SANS le lien : 100 au telephone.
     const double hautSansLien = 100;
 
     testWidgets('390 : le lien suit la mention sur sa ligne, le cours ne '
@@ -289,8 +285,8 @@ void main() {
       expect(widget.style?.decoration, TextDecoration.underline);
     });
 
-    // Q-3 = b (05/10/2026) : sous 388 de large, pas de lien ; le cours ne
-    // descend pas (avant : le lien passait sous la mention, +16).
+    // Q-3 = b : sous 388 de large, pas de lien ; le cours ne descend pas (avant
+    // : le lien passait sous la mention, +16).
     testWidgets('320 : pas de lien, le cours ne bouge pas, la mention ouvre '
         'E-1', (WidgetTester tester) async {
       await salle(tester, const Size(320, 690), 2);
@@ -347,10 +343,8 @@ void main() {
       expect(find.text(t.salle.informationControle.e1.titre), findsNothing);
     });
 
-    // Revue croisee du 05/10 : a 320 la cible agrandie (celle de la mention
-    // depuis Q-3 = b, avant celle du lien passe dessous) monte jusque sous le
-    // chevron Retour. Le chevron garde toujours ses touches ; la cible ne
-    // prend que les touches qui ne tombent sur aucune autre commande.
+    // Le chevron garde toujours ses touches ; la cible ne prend que les touches
+    // qui ne tombent sur aucune autre commande.
     Finder chevron() => find.bySemanticsLabel(t.salle.seance.retour);
     Finder e1Titre() => find.text(t.salle.informationControle.e1.titre);
 
@@ -434,11 +428,10 @@ void main() {
             await tester.tap(mention());
             await stabiliser(tester);
             expect(tester.takeException(), isNull);
-            // Tant que le serveur ne tient pas le releve de connexion (revue
-            // du garde-cap du 11/11/2026, D-033), la lecture finit par le
-            // texte E-1, comme avant. Avec le releve, sa phrase vient apres :
-            // c'est `information_releve_test.dart` qui le verifie, a 320 en
-            // texte x2 aussi.
+            // Tant que le serveur ne tient pas le releve de connexion, la
+            // lecture finit par le texte E-1, comme avant. Avec le releve, sa
+            // phrase vient apres : c'est `information_releve_test.dart` qui le
+            // verifie, a 320 en texte x2 aussi.
             final Finder fin = find.text(t.salle.informationControle.e1.p5);
             expect(find.text(t.salle.releve.guidee), findsNothing);
             await tester.scrollUntilVisible(

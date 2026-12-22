@@ -1,8 +1,8 @@
 // FUSEAUX, partie client : la lecture des interlocuteurs d'une classe.
 //
-// Un appel par classe, jamais par carte (garde-cap, 04/11/2026) : toutes les
-// cartes, lignes et heures d'une meme classe lisent le meme provider. La
-// lecture est refaite d'elle-meme au premier changement d'heure qu'elle porte.
+// Un appel par classe, jamais par carte : toutes les cartes, lignes et heures
+// d'une meme classe lisent le meme provider. La lecture est refaite d'elle-meme
+// au premier changement d'heure qu'elle porte.
 
 import 'dart:async';
 

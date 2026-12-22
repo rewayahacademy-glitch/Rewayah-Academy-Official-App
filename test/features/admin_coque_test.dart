@@ -141,8 +141,6 @@ void main() {
       findsOneWidget,
     );
 
-    // Directeur, 28/11/2026 : toucher un domaine ouvre sa page ; ses pages
-    // s'ouvrent en menu a l'appui long.
     await tester.tap(
       _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.equipe.libelle)),
     );
@@ -183,7 +181,7 @@ void main() {
     );
     await _stabiliser(tester);
     expect(find.byKey(AdminShell.tiroirKey), findsNothing);
-    // PERSONNES-UNE-PAGE (b) : « Personnes » ouvre la page unique.
+    // « Personnes » ouvre la page unique.
     expect(_chemin(routeur), RoutesGestionEleves.equipe);
     expect(tester.takeException(), isNull);
   });
@@ -217,9 +215,7 @@ void main() {
       final GoRouter routeur = await _monter(tester, taille, Routes.admin);
       expect(find.bySemanticsLabel('Mode Démonstration'), findsOneWidget);
 
-      // NAV-REFONTE etape 4 : a partir de 600, le compte vit au pied de la
-      // colonne ; son menu porte « Mon compte » et « Se deconnecter ». Au
-      // telephone, « Mon compte » de la barre mene au Compte, comme avant.
+      // Au telephone, « Mon compte » de la barre mene au Compte, comme avant.
       if (taille.width >= 600) {
         await tester.tap(find.byKey(NavShell.piedCompteKey));
         await _stabiliser(tester);
@@ -248,7 +244,6 @@ void main() {
       const Size(1440, 900),
       Routes.admin,
     );
-    // NAV-REFONTE etape 4 : le pied de la barre ouvre le menu du compte.
     await tester.tap(
       _dans(AdminShell.barreLateraleKey, find.byKey(NavShell.piedCompteKey)),
     );
@@ -280,8 +275,8 @@ void main() {
     expect(_chemin(routeur), RoutesGestionEleves.equipe);
     await choisirSection(tester, t.dossiers.titre);
     expect(_chemin(routeur), Routes.adminPersonnesDossiers);
-    // L5 (LISTES-3) : la liste des dossiers est une liste de la coquille,
-    // sans retour ; la barre laterale navigue.
+    // La liste des dossiers est une liste de la coquille, sans retour ; la
+    // barre laterale navigue.
     expect(find.byType(DisqueRetour), findsNothing);
     await tester.tap(
       _dans(
@@ -301,11 +296,11 @@ void main() {
       const Size(1440, 900),
       Routes.adminPersonnesDossiers,
     );
-    // L5 des listes : plus de sous-titre (§5 quater.3), la liste est la page.
+    // L5 des listes : plus de sous-titre, la liste est la page.
     expect(find.text(t.dossiers.file.actualiser), findsOneWidget);
 
-    // PERSONNES-UNE-PAGE (e) : l'ancienne liste des Comptes s'ouvre depuis
-    // le menu « Outils » de la page Personnes.
+    // L'ancienne liste des Comptes s'ouvre depuis le menu « Outils » de la page
+    // Personnes.
     await tester.tap(
       _dans(
         AdminShell.barreLateraleKey,
@@ -335,9 +330,8 @@ void main() {
       const Size(1440, 900),
       Routes.admin,
     );
-    // DASH-ADM-1, retabli dans VIVANT : les lignes sont celles de la case
-    // « Dossiers à valider » (« Prenom · anciennete »), chacune vers son
-    // dossier (D4 (a) ; contrat de navigation §2).
+    // Retabli dans VIVANT : les lignes sont celles de la case « Dossiers à
+    // valider » (« Prenom · anciennete »), chacune vers son dossier.
     final Finder lignes = find.descendant(
       of: find.byKey(BentoVivant.cleDossiers),
       matching: find.textContaining(' · '),
@@ -374,7 +368,7 @@ void main() {
       find.byWidgetPredicate(
         (Widget w) => w is Text && (w.data?.startsWith('DEMO-D') ?? false),
       ),
-      // AD-6 : l'identifiant immuable n'est plus affiche dans le detail.
+      // L'identifiant immuable n'est plus affiche dans le detail.
       findsNothing,
     );
   });

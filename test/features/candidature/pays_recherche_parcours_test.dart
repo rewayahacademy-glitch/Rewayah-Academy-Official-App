@@ -1,10 +1,10 @@
-// PAYS-RECHERCHE (directeur, 16/11/2026) : « Quelqu'un dit qu'il ne retrouve pas
-// le Ghana dans le formulaire. » Le candidat qui s'est plaint etait dans le
-// questionnaire de la salle 1, pas dans le portail : ce test joue ce parcours-la.
+// « Quelqu'un dit qu'il ne retrouve pas le Ghana dans le formulaire. » Le
+// candidat qui s'est plaint etait dans le questionnaire de la salle 1, pas dans
+// le portail : ce test joue ce parcours-la.
 //
-// Application en arabe, de droite a gauche : on atteint la question « pays » (de
-// residence, puis de versement), on tape « Ghana » en lettres latines, le Ghana
-// apparait, on le choisit, et le choix part dans le brouillon.
+// Application en arabe, de droite a gauche : on atteint la question « pays »
+// (de residence, puis de versement), on tape « Ghana » en lettres latines, le
+// Ghana apparait, on le choisit, et le choix part dans le brouillon.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,12 +1,10 @@
-// TB-1b : le socle du chantier Supports et tableau.
-//
 // 1. Chaque situation `SituationTb` s'ouvre depuis la liste de /demo/salle,
-//    atteinte par le VRAI routeur de l'application (`routeurProvider`) : le
-//    test tape le lien, jamais une page montee seule (K-07).
-// 2. Les donnees : une seule source (Classe An-Nour, Sayyid par defaut,
-//    quatre inscrits avec photo, une seule « Peut ecrire »), le support a
-//    page fixe et son ratio fournis par les donnees, les trois affichages,
-//    et `ModeAffichagePartage` inchange.
+// atteinte par le VRAI routeur de l'application (`routeurProvider`) : le test
+// tape le lien, jamais une page montee seule (K-07).
+// 2. Les donnees : une seule source (Classe An-Nour, Sayyid par defaut, quatre
+// inscrits avec photo, une seule « Peut ecrire »), le support a page fixe et
+// son ratio fournis par les donnees, les trois affichages, et
+// `ModeAffichagePartage` inchange.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -209,13 +207,10 @@ void main() {
         situationsTb(RoleSeance.enseignant),
         isNot(contains(SituationTb.supportArrive)),
       );
-      // TB-RC (M1) : l'echec cote enseignant est LIB-03 ; « Ressource
-      // indisponible » est l'etat du destinataire.
       expect(
         situationsTb(RoleSeance.enseignant),
         isNot(contains(SituationTb.ressourceIndisponible)),
       );
-      // Toutes les vues du §17 (24) ont une situation.
       expect(
         SituationTb.values.where((SituationTb s) => s.reference != '§12'),
         hasLength(24),
@@ -255,7 +250,7 @@ void main() {
 
   group('Les donnees de la situation arrivent a l\'ecran', () {
     // Telephone pour les panneaux : sur bureau, le panneau Eleves est ouvert
-    // d'office (EN-9) et ne distinguerait pas la situation.
+    // d'office et ne distinguerait pas la situation.
     Future<void> ouvrir(
       WidgetTester tester,
       RoleSeance role,
@@ -280,8 +275,6 @@ void main() {
         SituationTb.sal00,
         taille: const Size(1440, 900),
       );
-      // vueTb : quatre inscrits dont deux connectes ; la salle d'avant TB-1b
-      // n'en a que trois.
       expect(find.text('Élèves 2/4'), findsWidgets);
       expect(find.textContaining('/3'), findsNothing);
     });

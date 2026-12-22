@@ -1,9 +1,7 @@
-// Decision du directeur du 10/11/2026 (tranchee par le pilote) : plus de
-// bande d'une autre couleur sous la barre flottante. BANDE-BARRE (11/11/2026,
-// le directeur voyait encore un rectangle) : la barre flotte SUR la page ; le
-// contenu passe sous la pilule et le cercle, jamais coupe au bord d'une place
-// reservee ; la fin du contenu s'arrete au-dessus de la barre ; une feuille
-// du bas ouverte par la page efface la barre le temps qu'elle reste ouverte.
+// La barre flotte SUR la page ; le contenu passe sous la pilule et le cercle,
+// jamais coupe au bord d'une place reservee ; la fin du contenu s'arrete
+// au-dessus de la barre ; une feuille du bas ouverte par la page efface la
+// barre le temps qu'elle reste ouverte.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

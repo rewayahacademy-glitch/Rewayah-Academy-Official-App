@@ -1,4 +1,4 @@
-// CLASSE-FORM-1 : le formulaire « Nouvelle classe » semi-automatique.
+// Le formulaire « Nouvelle classe » semi-automatique.
 //
 // Deux niveaux : le classement des enseignants en fonction pure (D2, D4, D5),
 // puis la VRAIE feuille, ouverte par le vrai bouton de `GroupesPage` ; seuls
@@ -51,9 +51,9 @@ const String _casablanca = 'Africa/Casablanca';
 Creneau _c(int jour, int heure, [String fuseau = _paris]) =>
     Creneau(jour: jour, heure: heure, fuseau: fuseau);
 
-/// Deux enseignants, une enseignante, et une personne dont la source ne dit
-/// ni le genre ni les disponibilites : la source dit le genre des autres,
-/// donc le sien n'est pas renseigne (D3 revue, CAND-Q15).
+/// Deux enseignants, une enseignante, et une personne dont la source ne dit ni
+/// le genre ni les disponibilites : la source dit le genre des autres, donc le
+/// sien n'est pas renseigne.
 final List<EnseignantPropose> _enseignants = <EnseignantPropose>[
   EnseignantPropose(
     id: 'h1',
@@ -113,14 +113,13 @@ class _PortEnEchec implements PortEnseignantsClasse {
   }) => Future<List<EnseignantPropose>>.error(Exception('reseau coupe'));
 }
 
-/// Une creation que le serveur refuse une fois, avec [motif], puis qui
-/// aboutit (CAND-Q15 : `creer_groupe` passe par le predicat d'affectation).
+/// Une creation que le serveur refuse une fois, avec [motif], puis qui aboutit.
 class _CreationRefusee extends FauxCreationClasse {
   _CreationRefusee(this.motif, {this.conflit});
 
   final MotifRefusCreationClasse motif;
 
-  /// C1 : la classe et l'heure en conflit, comme le DETAIL du serveur.
+  /// La classe et l'heure en conflit, comme le DETAIL du serveur.
   final ConflitHoraire? conflit;
   int refus = 1;
 
@@ -159,7 +158,7 @@ List<String> _ids(List<EnseignantClasse> l) => <String>[
 EnseignantClasse _de(List<EnseignantClasse> l, String id) =>
     l.firstWhere((EnseignantClasse e) => e.enseignant.id == id);
 
-/// C1 : une classe active de Hamza Sow (h2) le mercredi a 18 h.
+/// Une classe active de Hamza Sow (h2) le mercredi a 18 h.
 class _GroupesAvecAlAsr extends FauxGroupesFormL2 {
   @override
   Future<List<GroupeAdmin>> groupes() async => <GroupeAdmin>[
@@ -250,19 +249,15 @@ Future<void> _ouvrir(
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
 
-/// Le texte tel qu'il se lit. Depuis le lot E2, une carte de choix garde
-/// entiers les mots composes de toutes ses lignes, plus seulement du titre
-/// (`nomsComposesEntiers` sur la description aussi) : quand la ligne se
-/// coupait juste apres « vous- », un gluon invisible (U+2060) suit le trait
-/// et « vous-meme » passe entier a la ligne. Le texte rendu differe donc de
-/// la cle d'un caractere invisible ; ce qui se lit est le meme.
+/// Le texte tel qu'il se lit. Le texte rendu differe donc de la cle d'un
+/// caractere invisible ; ce qui se lit est le meme.
 Finder _texteLu(String texte) => find.byWidgetPredicate(
   (Widget w) =>
       w is RichText && w.text.toPlainText().replaceAll('\u2060', '') == texte,
 );
 
-/// NOMS-CLASSES (08/11/2026) : la feuille ne demande plus de nom ; une phrase
-/// dit qu'il est choisi automatiquement, et le port recoit un nom vide.
+/// La feuille ne demande plus de nom ; une phrase dit qu'il est choisi
+/// automatiquement, et le port recoit un nom vide.
 Finder get _nomAutomatique => _cle('classe-nom-automatique');
 
 Finder get _envoyer => find.text(t.admin.groupes.creerEnvoyer);
@@ -281,9 +276,9 @@ Future<void> _heure(WidgetTester tester, int heure) async {
   );
 }
 
-/// D2 (29/10/2026) : la feuille proposait trois creneaux par defaut ; depuis
-/// C1 (UX-003, 02/11/2026) elle s'ouvre sur un seul. Garde au cas ou des
-/// lignes ont ete ajoutees : ces tests creent une classe d'un seul creneau.
+/// La feuille proposait trois creneaux par defaut ; depuis C1 elle s'ouvre sur
+/// un seul. Garde au cas ou des lignes ont ete ajoutees : ces tests creent une
+/// classe d'un seul creneau.
 Future<void> _unSeulCreneau(WidgetTester tester) async {
   while (_cle('classe-autre-2-retirer').evaluate().isNotEmpty) {
     await _presser(tester, _cle('classe-autre-2-retirer'));
@@ -301,7 +296,7 @@ void main() {
         genreCompatible(GenreClasse.indetermine, GenreEnseignant.homme),
         true,
       );
-      // D3 : genre de l'enseignant inconnu, aucune conclusion.
+      // Genre de l'enseignant inconnu, aucune conclusion.
       expect(genreCompatible(GenreClasse.femmes, null), isNull);
       // Genre de la classe pas encore choisi.
       expect(genreCompatible(null, GenreEnseignant.homme), isNull);
@@ -319,8 +314,8 @@ void main() {
       expect(l.where((EnseignantClasse e) => e.plusAdapte), hasLength(1));
       expect(_de(l, 'h1').choisissable, isFalse);
       expect(_de(l, 'h1').genreCompatible, isFalse);
-      // D3 revue (CAND-Q15) : genre non renseigne, visible mais non
-      // choisissable ; la regle de genre elle-meme ne conclut rien.
+      // D3 revue : genre non renseigne, visible mais non choisissable ; la
+      // regle de genre elle-meme ne conclut rien.
       expect(_de(l, 'x1').genreCompatible, isNull);
       expect(_de(l, 'x1').genreInconnu, isTrue);
       expect(_de(l, 'x1').choisissable, isFalse);
@@ -369,7 +364,7 @@ void main() {
         isTrue,
       );
       // Meme une classe sans genre ne va pas a une personne au genre non
-      // renseigne : le serveur la refuse (CAND-Q15).
+      // renseigne : le serveur la refuse.
       expect(_de(l, 'x1').choisissable, isFalse);
     });
 
@@ -485,8 +480,7 @@ void main() {
       );
       expect(dansLaFeuille(f.genreGarcons), findsOneWidget);
       expect(dansLaFeuille(f.genreFilles), findsOneWidget);
-      // D1 (29/10/2026) : « Mixte » remplace « Non determine » pour une
-      // classe nouvelle.
+      // « Mixte » remplace « Non determine » pour une classe nouvelle.
       expect(find.text(f.genreMixte), findsOneWidget);
       expect(find.text(f.genreIndetermine), findsNothing);
       expect(find.text(f.genreFillesDetail), findsOneWidget);
@@ -549,7 +543,7 @@ void main() {
       final FauxCreationClasse creation = FauxCreationClasse();
       await _ouvrir(tester, _surcharges(creation: creation));
 
-      // NOMS-CLASSES : aucun champ de nom, une phrase le dit.
+      // Aucun champ de nom, une phrase le dit.
       expect(_cle('classe-nom'), findsNothing);
       expect(_nomAutomatique, findsOneWidget);
       expect(
@@ -581,7 +575,7 @@ void main() {
       await _presser(tester, _cle('classe-genre-hommes'));
       await _presser(tester, _cle('personne-h1'));
       expect(
-        // C1 (UX-030) : la ville en clair, jamais l'identifiant IANA.
+        // La ville en clair, jamais l'identifiant IANA.
         find.text(
           t.admin.groupes.c1.fuseauEnseignant(
             deVille: deFuseau(
@@ -610,8 +604,8 @@ void main() {
       expect(_envoyer, findsNothing);
     });
 
-    // D2 (29/10/2026) : trois creneaux par semaine par defaut, a des jours
-    // fixes ; les deux suivants partent avec le premier.
+    // Trois creneaux par semaine par defaut, a des jours fixes ; les deux
+    // suivants partent avec le premier.
     testWidgets('trois creneaux : les deux suivants partent au port, un '
         'creneau incomplet ou en double se dit', (WidgetTester tester) async {
       final FauxCreationClasse creation = FauxCreationClasse();
@@ -622,7 +616,7 @@ void main() {
       await _presser(tester, _cle('personne-h1'));
       await _presser(tester, _cle('classe-libre-4-18'));
       expect(find.text(f.autresCreneauxTitre), findsOneWidget);
-      // C1 (UX-003) : un seul creneau a l'ouverture ; deux lignes ajoutees.
+      // Un seul creneau a l'ouverture ; deux lignes ajoutees.
       await _presser(tester, _cle('classe-ajouter-creneau'));
       await _presser(tester, _cle('classe-ajouter-creneau'));
       // Les deux lignes vides : le creneau 2 manque.
@@ -656,8 +650,8 @@ void main() {
       );
     });
 
-    // Duree par creneau (30/10/2026) : par defaut celle de la classe (nulle
-    // au port) ; une autre duree vaut pour son creneau seulement.
+    // Duree par creneau : par defaut celle de la classe (nulle au port) ; une
+    // autre duree vaut pour son creneau seulement.
     testWidgets('duree par creneau : la duree choisie part avec son creneau, '
         'les autres gardent celle de la classe', (WidgetTester tester) async {
       final FauxCreationClasse creation = FauxCreationClasse();
@@ -680,7 +674,7 @@ void main() {
         );
       }
 
-      // C1 (UX-003) : les deux creneaux suivants s'ajoutent.
+      // Les deux creneaux suivants s'ajoutent.
       await _presser(tester, _cle('classe-ajouter-creneau'));
       await _presser(tester, _cle('classe-ajouter-creneau'));
       await ligne(2, 1, 18);
@@ -691,9 +685,9 @@ void main() {
       expect(creation.dureesRecues.single, <int?>[45, null, 120]);
     });
 
-    // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : l'heure
-    // d'un creneau s'ecrit ou se choisit au quart d'heure ; 18:30 part avec sa
-    // minute, une minute hors du quart d'heure est dite et rien ne part.
+    // L'heure d'un creneau s'ecrit ou se choisit au quart d'heure ; 18:30 part
+    // avec sa minute, une minute hors du quart d'heure est dite et rien ne
+    // part.
     testWidgets('une classe a 18:30 : la minute part avec chaque creneau', (
       WidgetTester tester,
     ) async {
@@ -796,7 +790,7 @@ void main() {
 
       expect(
         find.text(
-          // C1 (UX-019) : jamais le texte de l'exception.
+          // Jamais le texte de l'exception.
           t.admin.groupes.creerErreur(message: t.admin.groupes.c1.connexion),
         ),
         findsOneWidget,
@@ -1103,8 +1097,8 @@ void main() {
           t.admin.groupes.c1.prisNommee(
             nom: 'Hamza Sow',
             classe: 'Al-Asr',
-            // HORLOGE-ET-LIEU (13/11/2026) : l'heure saisie est dite avec le fuseau
-            // dans lequel elle est saisie (ici celui de l'enseignant choisi).
+            // L'heure saisie est dite avec le fuseau dans lequel elle est
+            // saisie (ici celui de l'enseignant choisi).
             quand: quandConflit(
               const ConflitHoraire(jour: 3, heure: 18, fuseau: 'Europe/Paris'),
             ),

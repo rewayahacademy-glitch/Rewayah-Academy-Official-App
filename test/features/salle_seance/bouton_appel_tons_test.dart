@@ -11,9 +11,9 @@ import 'package:rewayah_academy/features/salle_seance/dock_seance.dart';
 
 import '../../theme/support/contraste.dart';
 
-/// Lot salle 3 (directeur et pilote, 25/10/2026) : une bascule active est
-/// sombre neutre, coupee violet de marque, le tableau compris ; le rouge
-/// reste a Quitter. Contraste mesure dans les deux themes.
+/// Lot salle 3 : une bascule active est sombre neutre, coupee violet de marque,
+/// le tableau compris ; le rouge reste a Quitter. Contraste mesure dans les
+/// deux themes.
 void main() {
   for (final Brightness luminosite in Brightness.values) {
     for (final (String nom, bool? bascule, bool tableau, TonAppel attendu)

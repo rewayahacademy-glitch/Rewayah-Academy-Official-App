@@ -1,8 +1,7 @@
-// INVITATION-COMPTE (07/11/2026, garde-cap) : les inscriptions sont fermees au
-// niveau de l'instance Auth ; le lien d'une invitation (foyer, enseignant ou
-// comptable, candidat) fait d'abord creer le compte de l'adresse invitee par
-// le serveur, puis le lien de connexion part. Lien ouvert par un autre
-// compte : rien n'est consomme, la page le dit.
+// Les inscriptions sont fermees au niveau de l'instance Auth ; le lien d'une
+// invitation (foyer, enseignant ou comptable, candidat) fait d'abord creer le
+// compte de l'adresse invitee par le serveur, puis le lien de connexion part.
+// Lien ouvert par un autre compte : rien n'est consomme, la page le dit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,9 +1,8 @@
-// PAIE-45-47 (decision du directeur du 03/12/2026) : l'ecran de paie de
-// l'enseignant dit, pour chaque seance, le motif ecrit par le serveur
-// (`mes_motifs_paie_enseignant`) : present, absent mois paye (moitie), absent
-// mois non paye (rien), presence partielle ; la phrase de la regle, avec ses
-// seuils lus du serveur ; les classes ou personne n'est venu. L'application ne
-// calcule rien : elle affiche ce que le serveur rend.
+// L'ecran de paie de l'enseignant dit, pour chaque seance, le motif ecrit par
+// le serveur (`mes_motifs_paie_enseignant`) : present, absent mois paye
+// (moitie), absent mois non paye (rien), presence partielle ; la phrase de la
+// regle, avec ses seuils lus du serveur ; les classes ou personne n'est venu.
+// L'application ne calcule rien : elle affiche ce que le serveur rend.
 //
 // Captures R3 (`CAPTURE_DIR`, sautees sinon) : francais, arabe et anglais, 390
 // et 1440, donnees de demonstration.

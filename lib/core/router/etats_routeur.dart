@@ -64,10 +64,10 @@ class PageIntrouvable extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final SessionState session = ref.watch(sessionProvider);
     final bool visiteur = session.porte == PorteAcces.deconnecte;
-    // I1 (02/11/2026, UX-018) : un lien de connexion deja servi ou expire
-    // revient avec `error_code` dans l'adresse (souvent dans le fragment, que
-    // le routeur prend pour un chemin) : on dit ce qui s'est passe et quoi
-    // faire, au lieu de « page introuvable ».
+    // Un lien de connexion deja servi ou expire revient avec `error_code` dans
+    // l'adresse (souvent dans le fragment, que le routeur prend pour un chemin)
+    // : on dit ce qui s'est passe et quoi faire, au lieu de « page introuvable
+    // ».
     final MotifRecuperation? motif = motifDepuisUrlRetour(adresse ?? Uri.base);
     if (motif != null) {
       // Chaque cause dit la sienne (K-59) : « deja servi ou expire » n'est dit
@@ -180,7 +180,7 @@ class _PageHorsLigneState extends ConsumerState<PageHorsLigne> {
       }
     });
     // Le bandeau de `PageShell` dit l'absence de reseau ; le titre dit ce qui
-    // manque, sans le redire (EA-HL-DOUBLE-1).
+    // manque, sans le redire.
     return PageEtat(
       nature: NatureEtat.horsLigne,
       icone: AppIcons.attente,
@@ -193,23 +193,18 @@ class _PageHorsLigneState extends ConsumerState<PageHorsLigne> {
   }
 }
 
-/// L'ecran de `/`, pendant la resolution de la session : la scene de Praxis
-/// (maquette « Praxis vous accueille », ecran « Chargement », confirmee le
-/// 20/11/2026 ; lot C6-CHARGEMENT, directeur, 03/12/2026).
+/// L'ecran de `/`, pendant la resolution de la session : la scene de Praxis.
 ///
 /// Sa premiere image est celle de l'ouverture HTML de `web/index.html` : le
-/// meme ciel, le meme Praxis a la meme place, la meme phrase sous le logo
-/// (« Ouverture de l'application »). L'ouverture HTML s'efface en fondu
-/// par-dessus ([ScenePleinePraxis]) ; ni porte ni route ne s'allument derriere
-/// Praxis (ECRAN-CHARGEMENT-1216, directeur, 16/12/2026).
-/// Aucun eclair, aucun saut (PDF du directeur, 01/12 : « on dirait quelque
-/// chose qui se detache d'un mur »).
+/// meme ciel, le meme Praxis a la meme place, la meme phrase sous le logo («
+/// Ouverture de l'application »). L'ouverture HTML s'efface en fondu par-dessus
+/// ([ScenePleinePraxis]) ; ni porte ni route ne s'allument derriere Praxis.
+/// Aucun eclair, aucun saut.
 ///
-/// Passe [AppDelais.chargementProlonge], Praxis le dit, et le pied dit
-/// « Ouverture plus longue que d'habitude » (« Vous etes hors ligne » si
-/// l'appareil se dit hors ligne), avec « Reessayer ».
-/// Remplace l'ecran du logo violet (lot ouverture rapide, 29/10/2026), qui
-/// n'existe plus.
+/// Passe [AppDelais.chargementProlonge], Praxis le dit, et le pied dit «
+/// Ouverture plus longue que d'habitude » (« Vous etes hors ligne » si
+/// l'appareil se dit hors ligne), avec « Reessayer ». Remplace l'ecran du logo
+/// violet, qui n'existe plus.
 class EcranDemarrage extends ConsumerStatefulWidget {
   /// Cree l'ecran.
   const EcranDemarrage({
@@ -244,9 +239,9 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
   Timer? _minuterie;
   bool _prolonge = false;
 
-  /// Ce demarrage suit « Mettre a jour » (marque posee avant le
-  /// rechargement) : la meme phrase que l'ouverture HTML, « Mise a jour de
-  /// l'application », jusqu'a la fin (revue finale du 04/12/2026).
+  /// Ce demarrage suit « Mettre a jour » (marque posee avant le rechargement) :
+  /// la meme phrase que l'ouverture HTML, « Mise a jour de l'application »,
+  /// jusqu'a la fin.
   late final bool _miseAJour = widget.miseAJour ?? marqueMiseAJour();
 
   @override
@@ -255,10 +250,9 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
     _minuterie = Timer(AppDelais.chargementProlonge, () {
       if (!mounted) return;
       setState(() => _prolonge = true);
-      // Hors ligne, Praxis se tait : « Je m'en occupe, merci de
-      // patienter » ferait attendre en vain (rien n'arrive sans reseau), et
-      // le pied dit deja la seule cause, « Vous etes hors ligne » (reprise
-      // du pilote du 04/12/2026).
+      // Hors ligne, Praxis se tait : « Je m'en occupe, merci de patienter »
+      // ferait attendre en vain (rien n'arrive sans reseau), et le pied dit
+      // deja la seule cause, « Vous etes hors ligne ».
       if (ref.read(horsLigneProvider).value ?? false) return;
       final String phrase = t.chargementPraxis.ditLent;
       unawaited(
@@ -283,8 +277,7 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
 
   // La scene couvre tout l'ecran, comme l'ouverture HTML : aucune marge de
   // `MediaQuery` ici. La zone sure du bas ne compte que pour le pied, que la
-  // scene pose a max(24, zone sure + 8) du bord, comme la page
-  // (`bordPiedOuverture`, reprise du pilote du 04/12/2026).
+  // scene pose a max(24, zone sure + 8) du bord, comme la page.
   @override
   Widget build(BuildContext context) => MediaQuery.removePadding(
     context: context,
@@ -304,7 +297,7 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
       bordABord: true,
       defilante: false,
       // Hors ligne, le pied dit deja « Vous etes hors ligne » : pas de bandeau
-      // de l'application en plus (seconde reprise du pilote, 04/12/2026).
+      // de l'application en plus.
       bandeauHorsLigne: const SizedBox.shrink(),
       child: KeyedSubtree(
         key: EcranDemarrage.cleScene,

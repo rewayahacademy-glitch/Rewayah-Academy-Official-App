@@ -1,13 +1,13 @@
-// LOT 7 (inventaire 59 a 62) : la fiche d'un eleve a imprimer ou a partager.
-// Donnees fictives seulement (le depot est public).
+// La fiche d'un eleve a imprimer ou a partager. Donnees fictives seulement (le
+// depot est public).
 //
 // - 61 : aucune donnee sensible, par le type et par le rendu (aucun nom de
-//   famille, matricule, telephone, courriel, montant, enseignant, note) ;
-//   prenom, age et horaire presents.
+// famille, matricule, telephone, courriel, montant, enseignant, note) ; prenom,
+// age et horaire presents.
 // - 60 : les quatre scenarios (en classe, sans classe, en pause, suspendu) ;
-//   paiement, presence, niveau ; le mot de l'enseignant seulement s'il existe.
-// - 62 : palette des affiches (contrastes), pied de page a medaillon, billet
-//   et QR vers le site public, tableaux simples.
+// paiement, presence, niveau ; le mot de l'enseignant seulement s'il existe.
+// - 62 : palette des affiches (contrastes), pied de page a medaillon, billet et
+// QR vers le site public, tableaux simples.
 // - 59 : feuille A4 et story, la page dediee, ses gestes et ses refus.
 
 import 'dart:typed_data';
@@ -150,7 +150,7 @@ FicheEleveDirection direction({
   ),
 )!;
 
-/// Les textes les plus longs attendus en production (directeur, 13/12).
+/// Les textes les plus longs attendus en production.
 const String prenomLong = 'Abdourahmane-Mouhamadou-Alimou';
 const String prenomLongArabe = 'عبد الرحمن محمد عليمو';
 const String classeLongue = 'Al-Mounawwara Al-Fajr Al-Moubarak';
@@ -438,7 +438,7 @@ void main() {
         expect(find.byKey(FeuilleFiche.clePresence), findsOneWidget);
         expect(find.byKey(FeuilleFiche.cleMot), findsNothing);
         // La silhouette de la mosquee est sur la feuille A4, jamais sur la
-        // story (LOT 7 suite, 14/12).
+        // story.
         expect(find.byType(SilhouetteMosquee), findsOneWidget);
         expect(
           find.byKey(FeuilleFiche.cleHoraire),
@@ -784,7 +784,6 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
     });
 
-    // WHATSAPP-FICHE (plan WHATSAPP-LIENS §6.3) : « Envoyer par WhatsApp ».
     group('Envoyer par WhatsApp', () {
       final String message = t.fichePartage.whatsapp.message(
         prenomTuteur: 'Tuteurprenom',
@@ -1126,8 +1125,8 @@ List<Override> surchargesPageFiche() => <Override>[
   horlogeFicheProvider.overrideWithValue(() => maintenant),
 ];
 
-/// WHATSAPP-FICHE : les surcharges du bouton « Envoyer par WhatsApp » pour les
-/// captures (numero fictif, droit de lire le contact, partage d'image).
+/// Les surcharges du bouton « Envoyer par WhatsApp » pour les captures (numero
+/// fictif, droit de lire le contact, partage d'image).
 List<Override> surchargesWhatsappFiche(SystemeAppareil systeme) => <Override>[
   ..._Whatsapp(systeme: systeme).surcharges(),
   portPartageOffreProvider.overrideWithValue(FauxPartageOffre()),

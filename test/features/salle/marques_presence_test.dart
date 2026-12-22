@@ -1,5 +1,5 @@
-// S04 : dans la salle, « Pas encore la » ne se dit plus de la personne qui y
-// est (ni point, ni mot pour le lecteur d'ecran).
+// Dans la salle, « Pas encore la » ne se dit plus de la personne qui y est (ni
+// point, ni mot pour le lecteur d'ecran).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';

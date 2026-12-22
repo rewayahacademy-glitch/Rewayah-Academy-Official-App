@@ -1,9 +1,8 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : la section « Dates de l'ecole ».
-// Liste, ajout, modification, publication et retrait de la publication. Une
-// date publiee agit et se lit ; une fermeture publiee fait reculer la date
-// limite de l'etape des eleves concernes et empeche la creation de nouvelles
-// seances ces jours-la ; les seances deja creees ne sont pas supprimees
-// (le serveur le dit, l'ecran aussi).
+// La section « Dates de l'ecole ». Liste, ajout, modification, publication et
+// retrait de la publication. Une date publiee agit et se lit ; une fermeture
+// publiee fait reculer la date limite de l'etape des eleves concernes et
+// empeche la creation de nouvelles seances ces jours-la ; les seances deja
+// creees ne sont pas supprimees (le serveur le dit, l'ecran aussi).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

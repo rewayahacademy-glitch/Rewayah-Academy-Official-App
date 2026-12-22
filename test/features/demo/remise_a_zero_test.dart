@@ -1,7 +1,7 @@
-// Fiche « Fraicheur et notifications » (27/10/2026), lignes 17 et 18 : la
-// remise a zero renouvelle la portee des providers de l'application reelle.
-// Ce qu'un provider gardait en memoire pour la personne precedente n'existe
-// plus ; la personne suivante lit une memoire neuve.
+// Fiche « Fraicheur et notifications », lignes 17 et 18 : la remise a zero
+// renouvelle la portee des providers de l'application reelle. Ce qu'un provider
+// gardait en memoire pour la personne precedente n'existe plus ; la personne
+// suivante lit une memoire neuve.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,23 +1,18 @@
-// L'adaptateur Supabase du message qui previent les candidats par e-mail
-// (`PortPrevenirCandidats`), sur les RPC de CAND-PREVENIR
-// (`20261024010000_cand_prevenir_par_courriel.sql`) :
-// `apercu_prevenir_par_courriel` et `prevenir_par_courriel`.
-//
 // Le serveur decide : qui est a prevenir, ce qui est deja en file, l'etat de
 // l'inscription, la limite. L'adaptateur ne calcule rien ; il traduit.
 //
 // - `42501` : le lecteur n'est pas la direction, ou son genre est inconnu
-//   (`PermissionInsuffisante`).
+// (`PermissionInsuffisante`).
 // - `22023` : limite hors bornes (`PrevenirInvalide`).
 // - `PGRST202` / `42883` : la fonction n'est pas encore versee
-//   (`CapaciteIndisponible`), pas une panne a reessayer.
+// (`CapaciteIndisponible`), pas une panne a reessayer.
 // - `{erreur: 'inscription_fermee'}`, rendu dans la reponse, sans ecriture :
-//   [InscriptionFermee].
+// [InscriptionFermee].
 // - Une coupure du reseau devient [PrevenirHorsLigne] : pour un envoi, c'est
-//   non confirme, et rejouer ne renvoie rien en double (le serveur exclut ce
-//   qui est deja en file).
+// non confirme, et rejouer ne renvoie rien en double (le serveur exclut ce qui
+// est deja en file).
 // - Toute autre erreur remonte telle quelle : l'ecran dit « n'a pas abouti »
-//   avec « Reessayer », sans affirmer une cause.
+// avec « Reessayer », sans affirmer une cause.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';

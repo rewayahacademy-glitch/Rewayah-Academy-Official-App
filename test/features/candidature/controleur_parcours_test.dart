@@ -1,5 +1,4 @@
-// CAND-01 : le parcours (etapes, reponses, disponibilites, brouillon), sans
-// widget.
+// Le parcours (etapes, reponses, disponibilites, brouillon), sans widget.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature.dart';
@@ -66,7 +65,7 @@ void main() {
       final List<String> codes = _codes(planifierParcours(_q()));
       final int jours = codes.indexOf('dispo.jours');
       expect(codes[jours - 1], 'fuseauIana');
-      // H20 : le pays ou l'on vit juste avant la ville.
+      // Le pays ou l'on vit juste avant la ville.
       expect(codes[jours - 2], 'paysResidence');
       expect(codes[jours - 3], 'publics');
       expect(codes.where((String c) => c == 'fuseauIana').length, 1);
@@ -96,7 +95,7 @@ void main() {
         'dispo.semaine',
         'classesSouhaitees',
         'debutPossible',
-        // VERSEMENT-QUESTIONS (16/11/2026) : le compte bancaire d'abord.
+        // Le compte bancaire d'abord.
         'compteBancaire',
         'paysVersement',
         'operateurs',

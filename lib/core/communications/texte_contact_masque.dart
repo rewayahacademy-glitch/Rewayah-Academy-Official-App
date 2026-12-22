@@ -1,13 +1,13 @@
-// GE V1-S-ANTIFUITE (correctif, 29/11/2026) : le texte d'un message dont un
-// contact a ete masque par le serveur.
+// GE V1-S-ANTIFUITE : le texte d'un message dont un contact a ete masque par le
+// serveur.
 //
 // Le serveur remplace un numero, une adresse ou un lien par le signe
 // `⟦contact masqué⟧` (ou, si le message masque depasserait 5000 signes, par
 // `⟦…⟧`). Ce fichier est le SEUL endroit qui le lit : le composant du corps de
-// message (`FilDiscussion`, bulle) y delegue, jamais un ecran. Le signe
-// devient une pastille discrete « Coordonnees masquees » (cle
-// `ge.antifuite.masque`), lue telle quelle par les lecteurs d'ecran. Sans
-// signe, le texte est rendu exactement comme avant (un seul `Text`).
+// message (`FilDiscussion`, bulle) y delegue, jamais un ecran. Le signe devient
+// une pastille discrete « Coordonnees masquees » (cle `ge.antifuite.masque`),
+// lue telle quelle par les lecteurs d'ecran. Sans signe, le texte est rendu
+// exactement comme avant (un seul `Text`).
 import 'package:flutter/material.dart';
 
 import '../icons/app_icons.dart';

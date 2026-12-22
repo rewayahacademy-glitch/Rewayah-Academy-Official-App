@@ -26,11 +26,11 @@ class GenreEtape extends ConsumerWidget {
       brouillonInscriptionProvider.notifier,
     );
     final Genre? genre = brouillon.genre;
-    // Lot E2 : chaque option s'explique. L'enseignant lit pourquoi sa piece
-    // d'identite en depend ; les autres, a quoi sert la reponse.
+    // L'enseignant lit pourquoi sa piece d'identite en depend ; les autres, a
+    // quoi sert la reponse.
     final bool enseignant = brouillon.usage == UsageInscription.enseignant;
-    // Lot F2 : le comptable ne suit pas de cours et ne depose pas de piece ;
-    // aucune des deux explications ne le concerne.
+    // Le comptable ne suit pas de cours et ne depose pas de piece ; aucune des
+    // deux explications ne le concerne.
     final bool comptable = brouillon.usage == UsageInscription.comptable;
 
     return CoquilleEtape(

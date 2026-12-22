@@ -101,8 +101,8 @@ Map<String, dynamic> observationServeur(ObservationControle o) =>
       'texte': o.texte,
     };
 
-/// Le roster de la visite (CTR-03A) : les eleves de la seance observee,
-/// prenom et initiale du nom, par `controleur_roster_visite` (N3).
+/// Le roster de la visite : les eleves de la seance observee, prenom et
+/// initiale du nom, par `controleur_roster_visite` (N3).
 Future<List<EleveRoster>> rosterVisiteSupabase(
   SupabaseClient client,
   String seanceId,

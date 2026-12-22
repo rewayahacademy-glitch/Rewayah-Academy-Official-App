@@ -1,9 +1,9 @@
-// Lot E3 (audit d'entree du 17/10, L3) : un seul gabarit d'etape, borne sur
-// grand ecran. A 1440, la rangee d'etape, le contenu et l'action tiennent
-// dans une colonne centree de `PageEtape.largeurColonne` ; le bouton prend la
-// largeur de son libelle et se range au bord de fin de cette colonne. A 390,
-// la colonne prend la largeur offerte et le bouton toute la bande.
-// `PageParcours` delegue a `PageEtape` : memes bornes, meme compteur.
+// Un seul gabarit d'etape, borne sur grand ecran. A 1440, la rangee d'etape, le
+// contenu et l'action tiennent dans une colonne centree de
+// `PageEtape.largeurColonne` ; le bouton prend la largeur de son libelle et se
+// range au bord de fin de cette colonne. A 390, la colonne prend la largeur
+// offerte et le bouton toute la bande. `PageParcours` delegue a `PageEtape` :
+// memes bornes, meme compteur.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -127,8 +127,8 @@ void main() {
     expect(find.text(t.inscription.etapeSur(n: 2, total: 7)), findsNothing);
   });
 
-  // Lot E9 : une etape de choix garde une colonne assez large pour le bento
-  // des cartes (quatre colonnes de grille), centree, rangee comprise.
+  // Une etape de choix garde une colonne assez large pour le bento des cartes
+  // (quatre colonnes de grille), centree, rangee comprise.
   testWidgets('1440, etape de choix : colonne large et centree', (
     WidgetTester tester,
   ) async {

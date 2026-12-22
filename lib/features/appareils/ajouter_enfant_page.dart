@@ -7,27 +7,26 @@ import '../../core/router/routes.dart';
 import '../accueil_inscrits/accueil_inscrits_page.dart';
 import '../foyer/formulaire_profil_eleve.dart';
 
-/// L'ajout d'un profil eleve (`/tuteur/foyer/ajouter`), ouvert depuis le
-/// Foyer, l'Accueil, le Compte et la fin de l'admission : un seul flux, le
-/// formulaire commun du contrat K3 (`FormulaireProfilEleve`).
+/// L'ajout d'un profil eleve (`/tuteur/foyer/ajouter`), ouvert depuis le Foyer,
+/// l'Accueil, le Compte et la fin de l'admission : un seul flux, le formulaire
+/// commun du contrat K3 (`FormulaireProfilEleve`).
 ///
-/// Le fichier garde son chemin (le routeur l'importe, `00_OWNERSHIP.md`
-/// section 6) ; il ne fait que relier le formulaire a la navigation :
+/// Le fichier garde son chemin ; il ne fait que relier le formulaire a la
+/// navigation :
 ///
 /// - quitter ramene au Foyer, par son adresse ;
-/// - un profil cree ouvre son Parcours (questions puis horaires, NIV1) quand
-///   la relecture du foyer l'a retrouve, sinon le Foyer, ou il apparait ;
+/// - un profil cree ouvre son Parcours (questions puis horaires, NIV1) quand la
+/// relecture du foyer l'a retrouve, sinon le Foyer, ou il apparait ;
 /// - « Voir le foyer » apres une reponse perdue ramene au Foyer.
 ///
-/// L'age reste derive **en base** vers l'affichage et la camera de depart
-/// (ADR-009), jamais ici : le seuil est un reglage d'academie.
+/// L'age reste derive **en base** vers l'affichage et la camera de depart,
+/// jamais ici : le seuil est un reglage d'academie.
 class AjouterEnfantPage extends ConsumerWidget {
   /// Cree l'ecran d'ajout.
   const AjouterEnfantPage({super.key, this.depuisAccueilInscrits});
 
-  /// IMM-ACCUEIL-FRONT : l'ajout part de l'accueil d'une famille deja
-  /// inscrite. Le prenom importe est prerempli, et la fin (ou l'abandon)
-  /// ramene a cet accueil.
+  /// L'ajout part de l'accueil d'une famille deja inscrite. Le prenom importe
+  /// est prerempli, et la fin (ou l'abandon) ramene a cet accueil.
   final AjoutDepuisAccueilInscrits? depuisAccueilInscrits;
 
   @override
@@ -48,13 +47,12 @@ class AjouterEnfantPage extends ConsumerWidget {
     return FormulaireProfilEleve(
       onAbandon: () => aller(Routes.tuteurFoyer),
       onVoirFoyer: () => aller(Routes.tuteurFoyer),
-      // NIV1 (pilote, 03/11/2026, option a) : le profil cree ouvre tout de
-      // suite son Parcours, qui saute l'age (cohorte deja posee par
-      // `creer_profil_enfant`), pose langue, niveau et objectif une seule
-      // fois, puis montre les horaires. Plus de questions cachees dans les
-      // reglages de la fiche.
-      // La liste des parcours a ete lue avant la creation : relue, sinon le
-      // Parcours dirait « Ce profil eleve est introuvable » (robot NIV1).
+      // NIV1 : le profil cree ouvre tout de suite son Parcours, qui saute l'age
+      // (cohorte deja posee par `creer_profil_enfant`), pose langue, niveau et
+      // objectif une seule fois, puis montre les horaires. Plus de questions
+      // cachees dans les reglages de la fiche. La liste des parcours a ete lue
+      // avant la creation : relue, sinon le Parcours dirait « Ce profil eleve
+      // est introuvable » (robot NIV1).
       onCree: (String? eleveId) {
         if (eleveId == null) {
           aller(Routes.tuteurFoyer);

@@ -1,17 +1,15 @@
-// La veille de fraicheur (fiche « Fraicheur et notifications » du 27/10/2026,
-// lignes 1 a 9) : ce que le serveur signale quand une table des classes ou
-// des seances change, et par quel port l'application l'ecoute.
+// La veille de fraicheur : ce que le serveur signale quand une table des
+// classes ou des seances change, et par quel port l'application l'ecoute.
 //
 // Le signal ne porte aucune donnee a afficher : a chaque signal, l'application
-// relit ses lectures habituelles, sous RLS : le signal declenche une
-// relecture, il n'apporte jamais la donnee, pour les quatre tables publiees
-// par la migration 20261027100000.
+// relit ses lectures habituelles, sous RLS : le signal declenche une relecture,
+// il n'apporte jamais la donnee, pour les quatre tables publiees par la
+// migration 20261027100000.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Les familles de lectures que la veille tient a jour. Un changement sur une
-/// table invalide toutes les lectures de sa famille (arbitrage du pilote du
-/// 27/10 : simple et juste, l'optimisation attendra une mesure).
+/// table invalide toutes les lectures de sa famille.
 enum FamilleLecture {
   /// Les classes : identite, membres, creneaux, enseignant.
   classes,
@@ -20,7 +18,7 @@ enum FamilleLecture {
   seances,
 
   /// Les notifications de la personne : la liste du centre et le point de
-  /// non-lus de la cloche (fiche du 27/10, lignes 12 et 14 ; lot 2).
+  /// non-lus de la cloche.
   notifications,
 }
 
@@ -68,10 +66,9 @@ final class CanalRejoint extends SignalVeille {
   const CanalRejoint();
 }
 
-/// Le canal temps reel est en erreur ou n'a pas repondu a temps (29/10/2026,
-/// appareil de Hakim : ces etats n'etaient ecrits que dans le journal de
-/// developpement, invisibles en production). Arrive comme erreur du flux
-/// d'[PortVeille.ecouter] ; ne porte que le nom de l'etat, jamais de donnee.
+/// Le canal temps reel est en erreur ou n'a pas repondu a temps. Arrive comme
+/// erreur du flux d'[PortVeille.ecouter] ; ne porte que le nom de l'etat,
+/// jamais de donnee.
 final class ErreurCanalVeille implements Exception {
   /// Cree l'erreur.
   const ErreurCanalVeille(this.statut);

@@ -1,5 +1,4 @@
-// Captures R3 de LP-2 (16/11/2026, SPEC-LISTE-PERSONNES §2 et §3) : la liste des
-// enseignants. Donnees de test uniquement, aucune personne reelle.
+// Donnees de test uniquement, aucune personne reelle.
 //
 // Scenes, a 360 et 1440 en francais et en arabe :
 // 1. la liste : phases, resume propre a la phase, badge « Nouveau » ;
@@ -7,7 +6,7 @@
 // 3. le menu « ... » d'une ligne (gestes servis par le serveur) ;
 // 4. la selection avec la barre des gestes groupables.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

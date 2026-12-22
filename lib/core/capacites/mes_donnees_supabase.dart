@@ -1,6 +1,4 @@
-// Adaptateur CPT-SUPPR-EXPORT : `mes_donnees_export`, `ma_situation_suppression`,
-// `demander_suppression_compte` et `annuler_suppression_compte` (migration
-// 20261018150000). Aucun identifiant n'est envoye : le serveur lit la session.
+// Aucun identifiant n'est envoye : le serveur lit la session.
 //
 // Erreurs : une fonction absente du serveur (PGRST202) se dit
 // [CapaciteIndisponible] ; un refus (42501) se dit [PermissionInsuffisante] ;

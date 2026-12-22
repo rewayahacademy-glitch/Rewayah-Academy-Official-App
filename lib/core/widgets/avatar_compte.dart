@@ -7,13 +7,12 @@ import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import 'avatar_tile.dart';
 
-/// PHOTOS-2b : le prenom de la personne connectee, lu par le port de
-/// l'identite (`profiles` par soi). Une lecture refusee ou impossible rend
-/// `null`, sans nouvelle tentative automatique : ni l'en-tete du Compte ni le
-/// cercle Compte de la barre n'ont d'etat d'erreur a montrer.
+/// Une lecture refusee ou impossible rend `null`, sans nouvelle tentative
+/// automatique : ni l'en-tete du Compte ni le cercle Compte de la barre n'ont
+/// d'etat d'erreur a montrer.
 ///
-/// NAV-REFONTE (09/11/2026) : deplace ici depuis la page Compte pour servir
-/// aussi au cercle Compte de [NavShell] ; une seule lecture pour les deux.
+/// Deplace ici depuis la page Compte pour servir aussi au cercle Compte de
+/// [NavShell] ; une seule lecture pour les deux.
 final FutureProvider<String?> prenomDuCompteProvider =
     FutureProvider.autoDispose<String?>((Ref ref) async {
       ref.watch(
@@ -27,13 +26,12 @@ final FutureProvider<String?> prenomDuCompteProvider =
     }, retry: (int _, Object _) => null);
 
 /// Le cercle de la personne connectee, dans le cercle Compte de la barre
-/// flottante (NAV-REFONTE, decision du directeur du 09/11/2026 : « la photo
-/// de la personne »).
+/// flottante.
 ///
 /// Sa photo, lue a la source unique ([photoPersonneProvider]) ; sinon son
-/// initiale ; sinon, tant que le prenom n'est pas lu, l'initiale de [repli]
-/// (le nom de la destination, « Compte »). Hors de toute ProviderScope
-/// (galerie, test de composant), l'initiale de [repli].
+/// initiale ; sinon, tant que le prenom n'est pas lu, l'initiale de [repli] (le
+/// nom de la destination, « Compte »). Hors de toute ProviderScope (galerie,
+/// test de composant), l'initiale de [repli].
 ///
 /// Purement visuel : le nom accessible est porte par le bouton qui l'entoure.
 class AvatarCompte extends StatelessWidget {
@@ -48,9 +46,8 @@ class AvatarCompte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      // La barre flottante n'a pas de Material au-dessus du cercle : sans
-      // lui, l'initiale prenait le style d'erreur de Flutter (souligne de
-      // jaune, revue du pilote du 09/11/2026).
+      // La barre flottante n'a pas de Material au-dessus du cercle : sans lui,
+      // l'initiale prenait le style d'erreur de Flutter.
       Material(type: MaterialType.transparency, child: _cercle(context));
 
   Widget _cercle(BuildContext context) {

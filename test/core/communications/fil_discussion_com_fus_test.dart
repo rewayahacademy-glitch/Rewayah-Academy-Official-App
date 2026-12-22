@@ -1,13 +1,11 @@
-// COM-FUS (socle FilDiscussion) :
-//
-// - `onEnvoyerMessage` recoit l'identifiant local de la bulle : deux bulles
-//   au meme texte ont deux identifiants, « Reessayer » rejoue celui de SA
-//   bulle, et deux fils ouverts l'un apres l'autre ne partagent jamais un
-//   identifiant (une cle d'idempotence ne passe pas d'une bulle a l'autre) ;
+// - `onEnvoyerMessage` recoit l'identifiant local de la bulle : deux bulles au
+// meme texte ont deux identifiants, « Reessayer » rejoue celui de SA bulle, et
+// deux fils ouverts l'un apres l'autre ne partagent jamais un identifiant (une
+// cle d'idempotence ne passe pas d'une bulle a l'autre) ;
 // - `MessageFil.complement` se pose dans la bulle, sous le texte ; un texte
-//   vide n'occupe aucune ligne ;
-// - a 390 en texte x2, « Envoyer » passe sous le champ, qui garde la largeur
-//   de la ligne ; a 1440, ils restent sur la meme ligne.
+// vide n'occupe aucune ligne ;
+// - a 390 en texte x2, « Envoyer » passe sous le champ, qui garde la largeur de
+// la ligne ; a 1440, ils restent sur la meme ligne.
 
 import 'dart:async';
 
@@ -181,10 +179,6 @@ void main() {
     expect(textesM2.where((Text w) => w.data == ''), isEmpty);
   });
 
-  // SUPERPOS-1 (decide par delegation le 05/10), repris dans le fil des
-  // Communications par JONCTION-LIGNES-1 : l'envoi est une icone DANS le
-  // champ, rendue des qu'il y a un texte ; le champ prend toute la largeur
-  // a toute taille de texte (plus d'« Envoyer » sous le champ).
   group('saisie a texte agrandi', () {
     Future<void> verifier(
       WidgetTester tester, {

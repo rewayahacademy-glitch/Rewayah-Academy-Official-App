@@ -227,19 +227,19 @@ class Geo {
     }
     lueur = ecran(vue(VuePorte.entrouverte).lueur);
   }
-  /// C6-CHARGEMENT (03/12/2026) : en cadre plein, [hautScene] est le sol le plus bas permis
-  /// (au-dessus du logo et de la phrase, `scene_pleine.dart`, `solOuverture`) ; jamais plus
-  /// haut que la porte ne le permet, sauf si [hautScene] l'exige, et Praxis tient sous le haut
-  /// de l'écran.
+  /// En cadre plein, [hautScene] est le sol le plus bas permis (au-dessus du
+  /// logo et de la phrase, `scene_pleine.dart`, `solOuverture`) ; jamais plus
+  /// haut que la porte ne le permet, sauf si [hautScene] l'exige, et Praxis
+  /// tient sous le haut de l'écran.
   ///
-  /// ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « RIEN SUR LE LOGO ») : quand [tPlein] est
-  /// donne (ecrans de chargement et de mise a jour, `placeOuverture`), Praxis est sous le logo :
-  /// ses pieds sont exactement en [hautScene] et sa largeur vaut [tPlein], sans plancher.
+  /// Quand [tPlein] est donne (ecrans de chargement et de mise a jour,
+  /// `placeOuverture`), Praxis est sous le logo : ses pieds sont exactement en
+  /// [hautScene] et sa largeur vaut [tPlein], sans plancher.
   ({double y, double t}) _solPlein(double y, double t, double top, double lw0, double h, double? tPlein) {
     if (tPlein != null) return (y: hautScene, t: tPlein);
     // Le plancher (sous la porte) cede devant [hautScene] : en fenetre basse
     // avec un long pied (telephone couche, attente longue), Praxis ne descend
-    // jamais sur le texte ni sur le bouton (revue du 04/12/2026, 740 x 360).
+    // jamais sur le texte ni sur le bouton.
     final double sol = math.min(math.max(math.min(y, hautScene), top + symboleHauteur * (lw0 / symboleLargeur) + h * 0.06), hautScene);
     return (y: sol, t: math.min(t, (sol - 8) / 1.095));
   }
@@ -257,12 +257,11 @@ class Geo {
   late final Offset porte, lueur, fuite;
   late final double _cos, _fuit, _fuite2;
 
-  /// Paramètre interne du peintre : faux (A, retenu), la porte fait face à l'image et les traverses
-  /// de la route restent horizontales ; vrai (B), la porte est vue de trois quarts quand la route
-  /// part en biais, et les traverses fuient avec elle. Directeur, 20/11/2026, sur la variante B en
-  /// production : « le logo a été déformé à cause de la perspective, donc supprime cet effet
-  /// d'angle ». Le disque du logo reste rond : B ne s'essaie plus que par
-  /// `--dart-define=PORTE_TROIS_QUARTS=true`.
+  /// Paramètre interne du peintre : faux (A, retenu), la porte fait face à
+  /// l'image et les traverses de la route restent horizontales ; vrai (B), la
+  /// porte est vue de trois quarts quand la route part en biais, et les
+  /// traverses fuient avec elle. Le disque du logo reste rond : B ne s'essaie
+  /// plus que par `--dart-define=PORTE_TROIS_QUARTS=true`.
   static const bool troisQuarts = bool.fromEnvironment('PORTE_TROIS_QUARTS');
 
   /// Vrai quand la porte est vue de trois quarts (route en biais, variante B).
@@ -521,10 +520,9 @@ class Theatre extends ChangeNotifier {
       o = cl(t) * (1 - e);
     } else {
       final double tt = cl(t, 0, 1.2);
-      // PE-F8 (defaut vu en production le 21/11/2026 : « un mot passe sur la
-      // toque de Praxis ») : le mot sort de sa bouche, passe a cote de lui et
-      // monte a sa place sans jamais croiser la toque ; puis il s'envole vers
-      // la porte par-dessus elle.
+      // PE-F8 : le mot sort de sa bouche, passe a cote de lui et monte a sa
+      // place sans jamais croiser la toque ; puis il s'envole vers la porte
+      // par-dessus elle.
       final Rect zone = zoneSansMots;
       final ({double gauche, double droite}) bornes = bornesMots;
       final ({Offset pos, double echelle, double cote}) vol = trajetMot(m.naissance, m.fin, tt, zone, m.taille, gauche: bornes.gauche, droite: bornes.droite, cote: m.coteVol);
@@ -532,8 +530,8 @@ class Theatre extends ChangeNotifier {
       sc = vol.echelle * (1 - 0.62 * e);
       o = cl(tt * 4) * (1 - e * e * e);
       if (e > 0) m.coteEnvol ??= coteEnvol(vol.pos, zone, m.taille * sc);
-      // ECRAN-CHARGEMENT-1216 : sans porte (ecrans de chargement et de mise
-      // a jour), le mot s'efface la ou il est pose, pres de Praxis.
+      // Sans porte (ecrans de chargement et de mise a jour), le mot s'efface la
+      // ou il est pose, pres de Praxis.
       pos = sansPorte ? vol.pos : volMot(vol.pos, m.fin, geo.lueur, e, zone, m.taille, sc, cote: m.coteEnvol ?? CoteEnvol.dessus);
     }
     if (o < 0.01) return null;
@@ -583,16 +581,14 @@ class Theatre extends ChangeNotifier {
     px.allonge = cl((libre - 12) / math.cos(a) - 32, 96, 128);
   }
 
-  /// ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026) : vrai sur les ecrans de
-  /// chargement et de mise a jour (`ScenePleinePraxis`), ou la porte du logo
-  /// n'est pas peinte. Rien ne va alors vers elle : la lumiere de Praxis
-  /// vient d'en haut, ses etincelles montent au-dessus de sa toque, ses mots
-  /// s'effacent la ou ils sont poses. Faux partout ailleurs (connexion) : rien
-  /// n'y change.
+  /// Vrai sur les ecrans de chargement et de mise a jour (`ScenePleinePraxis`),
+  /// ou la porte du logo n'est pas peinte. Rien ne va alors vers elle : la
+  /// lumiere de Praxis vient d'en haut, ses etincelles montent au-dessus de sa
+  /// toque, ses mots s'effacent la ou ils sont poses. Faux partout ailleurs
+  /// (connexion) : rien n'y change.
   bool sansPorte = false;
 
-  /// ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « RIEN SUR LE LOGO ») :
-  /// sur les ecrans de chargement, le haut le plus haut permis aux mots de
+  /// Sur les ecrans de chargement, le haut le plus haut permis aux mots de
   /// Praxis (le bas du logo plus 16 points, `ScenePleinePraxis`) ; ses mots
   /// rapetissent pour tenir entre ce plafond et sa toque. Nul ailleurs
   /// (connexion) : rien n'y change.
@@ -709,8 +705,7 @@ class Theatre extends ChangeNotifier {
   }
 
   /// Le plus long chemin qu'un mot fait a la vitesse de son ressort : au-dela,
-  /// le ressort ralentit, pour que le mot reste lisible et ne saute pas
-  /// (revue du 04/12/2026 : pres de 150 points par image a 1440). Mesure
+  /// le ressort ralentit, pour que le mot reste lisible et ne saute pas. Mesure
   /// (`mots_toque_test`) : 390 points de chemin donnaient 4 800 points par
   /// seconde au plus fort ; 190 en donnent environ 2 400, 40 par image a 60
   /// images par seconde.
@@ -812,8 +807,8 @@ class Theatre extends ChangeNotifier {
   }
 
   void etincelle() {
-    // ECRAN-CHARGEMENT-LOGO : sans porte, le logo est au-dessus de Praxis ;
-    // aucune etincelle ne monte vers lui.
+    // Sans porte, le logo est au-dessus de Praxis ; aucune etincelle ne monte
+    // vers lui.
     if (reduit || sansPorte) return;
     etincelles.add(Etincelle(versEcran(Offset(100 + px.mdx.x, 108 + px.mdy.x + px.hauteurCorps))));
   }
@@ -1214,15 +1209,11 @@ class DecorPeintre extends CustomPainter {
     final Offset pied = g.solZ(zb, px.lat.x);
     final double force = Teinte.ombreForce * op;
     final double saut = cl(-px.y / 200 * 2.4);
-    // Portée : la porte est derrière lui, l'ombre vient vers nous, dans l'axe porte → Praxis.
-    // Directeur, 20/11/2026 : « vu que Praxis a la lumière sur le dos, l'ombre doit changer de
-    // grandeur et d'intensité : plus il s'éloigne de la porte, moins l'ombre est grande, car il
-    // s'éloigne de la source de la lumière. » Sa longueur à l'écran et sa force décroissent donc
-    // d'un seul trait avec le chemin parcouru (q : 0 à la porte, 1 au premier plan), jusqu'à une
-    // ombre courte et légère à l'arrivée. L'ancienne longueur, mesurée en profondeur réelle,
-    // croissait avec la distance à la porte : arrivé au premier plan, l'ombre passait devant
-    // l'œil, s'élargissait sans fin à l'écran et, la route partant en biais, filait sous la carte
-    // du formulaire.
+    // Portée : la porte est derrière lui, l'ombre vient vers nous, dans l'axe
+    // porte → Praxis. L'ancienne longueur, mesurée en profondeur réelle,
+    // croissait avec la distance à la porte : arrivé au premier plan, l'ombre
+    // passait devant l'œil, s'élargissait sans fin à l'écran et, la route
+    // partant en biais, filait sous la carte du formulaire.
     final ui.Shader? tex = Atelier.ombreTexture;
     final double loin = 1 - cl(px.q);
     // Elle naît quand il sort de la lumière de la porte, sans attendre qu'il ait pris ses couleurs.

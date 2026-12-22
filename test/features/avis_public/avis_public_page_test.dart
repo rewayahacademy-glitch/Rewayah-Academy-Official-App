@@ -1,12 +1,12 @@
-// AVIS-PUBLICS : le formulaire d'avis, sans compte.
+// Le formulaire d'avis, sans compte.
 //
 // Ce que le test prouve : les etats (chargement, formulaire, envoi, envoye,
 // lien ferme, erreur, hors ligne, port absent) ; les textes exacts de la
 // decision (aide du nom, case d'accord, phrase de moderation et de retrait,
-// regles de moderation) ; un formulaire incomplet n'envoie rien et nomme ce
-// qui manque ; la case d'accord est obligatoire ; un envoi valide part avec
-// les bonnes valeurs ; chaque erreur du serveur (champ 22023, lien P0002)
-// a sa phrase ; 320 px, texte x2, francais et arabe, LTR et RTL.
+// regles de moderation) ; un formulaire incomplet n'envoie rien et nomme ce qui
+// manque ; la case d'accord est obligatoire ; un envoi valide part avec les
+// bonnes valeurs ; chaque erreur du serveur (champ 22023, lien P0002) a sa
+// phrase ; 320 px, texte x2, francais et arabe, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -135,7 +135,7 @@ void main() {
       expect(find.text(f.pays.libelle), findsWidgets);
       expect(find.text(f.depuis.libelle), findsWidgets);
       expect(find.text(f.note.libelle), findsWidgets);
-      // AVIS-UI : plus de titre d'avis dans le formulaire public.
+      // Plus de titre d'avis dans le formulaire public.
       expect(find.text(f.titreAvis.libelle), findsNothing);
       expect(find.text(f.texte.libelle), findsWidgets);
       expect(
@@ -154,7 +154,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Les regles de moderation, en deux phrases sans puces (AVIS-UI).
+      // Les regles de moderation, en deux phrases sans puces.
       expect(find.text(f.regles.titre), findsOneWidget);
       expect(find.text(f.regles.publie), findsOneWidget);
       expect(find.text('•'), findsNothing);
@@ -580,9 +580,8 @@ void main() {
     }
   });
 
-  // AVIS-UI (24/10/2026) : les deux cartes « Vous etes » a 390 px, avec les
-  // VRAIES polices (la police de test dessine chaque caractere en carre).
-  // Sautee sans CAPTURE_DIR.
+  // Les deux cartes « Vous etes » a 390 px, avec les VRAIES polices (la police
+  // de test dessine chaque caractere en carre). Sautee sans CAPTURE_DIR.
   group('AVIS-UI : capture des cartes « Vous etes »', () {
     setUpAll(chargerPolicesDuDepot);
 

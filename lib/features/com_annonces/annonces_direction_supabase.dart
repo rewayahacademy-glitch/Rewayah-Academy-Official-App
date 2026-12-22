@@ -1,10 +1,3 @@
-// L'adaptateur Supabase des annonces de la direction (ANNONCES-SIMPLES,
-// migration 20261126900000) : `com_annonce_publics`, `com_annonce_audience`,
-// `com_annonce_envoyer`, `com_mes_annonces`, `com_annonce_vue` ; et, depuis
-// ANNONCES-SERVEUR (21/11/2026, migration 20261130976000), le fil pagine et
-// traduit (`com_mes_annonces(p_limite, p_avant, p_langue, p_fermees)`),
-// `com_annonce_fermer` et `com_annonce_rouvrir`.
-//
 // « Envoyee » ne vient que de l'accuse du serveur. Une RPC absente ou refusee
 // se lit comme une capacite indisponible (la migration n'est pas encore
 // installee, ou la personne n'est pas de la direction).
@@ -146,8 +139,8 @@ class AnnoncesDirectionSupabase implements PortAnnoncesDirection {
       e is PostgrestException && (e.code == 'PGRST202' || e.code == '42883');
 
   static AnnonceRecue _annonce(Map<String, dynamic> a) {
-    // ANNONCES-SANS-GOOGLE : le texte tel qu'ecrit ; jamais vide (repli sur les
-    // anciennes cles `titre_original` / `texte_original` si `titre` / `texte` manque).
+    // Le texte tel qu'ecrit ; jamais vide (repli sur les anciennes cles
+    // `titre_original` / `texte_original` si `titre` / `texte` manque).
     final String titre =
         texteOptionnel(a, 'titre') ??
         texteOptionnel(a, 'titre_original') ??

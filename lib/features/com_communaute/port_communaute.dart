@@ -49,8 +49,8 @@ class CategorieCommunaute {
 }
 
 /// Ce que la personne connectee peut faire dans la Communaute, donne par le
-/// serveur (COM-BR-05, COM-BR-16). Une action absente n'est pas rendue,
-/// jamais grisee ; elle n'est jamais deduite d'un role.
+/// serveur. Une action absente n'est pas rendue, jamais grisee ; elle n'est
+/// jamais deduite d'un role.
 @immutable
 class CapacitesCommunaute {
   /// Cree les capacites ; tout est ferme par defaut.
@@ -194,8 +194,8 @@ class BrouillonPublication {
 }
 
 /// Le serveur ne rend pas cette publication a la personne qui lit : retiree,
-/// masquee par la moderation, ou jamais autorisee. Un refus est une
-/// publication absente, jamais une publication vide (COM-BR-05).
+/// masquee par la moderation, ou jamais autorisee. Un refus est une publication
+/// absente, jamais une publication vide.
 class PublicationIntrouvable implements Exception {
   /// Cree l'erreur.
   const PublicationIntrouvable(this.publicationId);
@@ -207,11 +207,11 @@ class PublicationIntrouvable implements Exception {
   String toString() => 'PublicationIntrouvable($publicationId)';
 }
 
-/// La Communaute enseignants (COM-BR-05).
+/// La Communaute enseignants.
 ///
 /// Chaque action porte l'identifiant de son objet. Un envoi porte une cle
 /// d'idempotence generee par l'app et rejouee telle quelle ; son futur ne se
-/// termine qu'a l'accuse du serveur, jamais un faux succes (COM-BR-02).
+/// termine qu'a l'accuse du serveur, jamais un faux succes.
 abstract interface class PortCommunaute {
   /// Les capacites de la personne connectee.
   Future<CapacitesCommunaute> capacites();
@@ -247,8 +247,8 @@ abstract interface class PortCommunaute {
   });
 }
 
-/// La Communaute tant qu'aucun contrat n'existe (COM-BR-05) : chaque appel
-/// echoue avec [CapaciteIndisponible], jamais une liste vide inventee.
+/// La Communaute tant qu'aucun contrat n'existe : chaque appel echoue avec
+/// [CapaciteIndisponible], jamais une liste vide inventee.
 class CommunauteIndisponible implements PortCommunaute {
   /// Cree l'implementation.
   const CommunauteIndisponible();
@@ -510,15 +510,15 @@ class FichierChoisi {
   final NaturePieceJointe nature;
 }
 
-/// Le choix d'un fichier a joindre a une publication. Il n'est appele que si
-/// la politique des pieces jointes est connue (`EntreePieceJointe`) ; sans
-/// contrat (COM-BR-04), il echoue avec [CapaciteIndisponible].
+/// Le choix d'un fichier a joindre a une publication. Il n'est appele que si la
+/// politique des pieces jointes est connue (`EntreePieceJointe`) ; sans
+/// contrat, il echoue avec [CapaciteIndisponible].
 abstract interface class ChoixPieceCommunaute {
   /// Demande un fichier ; `null` si la personne renonce.
   Future<FichierChoisi?> choisir();
 }
 
-/// Le choix de fichier tant qu'aucun contrat n'existe (COM-BR-04).
+/// Le choix de fichier tant qu'aucun contrat n'existe.
 class ChoixPieceIndisponible implements ChoixPieceCommunaute {
   /// Cree l'implementation.
   const ChoixPieceIndisponible();
@@ -561,9 +561,8 @@ final List<ProviderOrFamily> _dependances = <ProviderOrFamily>[
 typedef FiltreFlux = ({String? categorieId, String recherche});
 
 /// Les publications de [publications] qui contiennent [recherche] dans leur
-/// titre ou leur texte, sans tenir compte de la casse ; toutes si
-/// [recherche] est vide. Filtre local de la liste deja lue, en attendant la
-/// recherche serveur de COM-BR-05.
+/// titre ou leur texte, sans tenir compte de la casse ; toutes si [recherche]
+/// est vide.
 List<PublicationCommunaute> filtrerPublications(
   List<PublicationCommunaute> publications,
   String recherche,

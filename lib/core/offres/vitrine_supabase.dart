@@ -5,7 +5,7 @@ import 'vitrine.dart';
 
 /// L'adaptateur serveur de la vitrine : `public.vitrine_pour_eleve` (lecture)
 /// et `public.choisir_carte_vitrine` (ecriture), VT-S1 ;
-/// `public.renseigner_genre_eleve` (VT-STOCK-S) pour le genre manquant.
+/// `public.renseigner_genre_eleve` pour le genre manquant.
 class VitrineSupabase implements PortVitrine {
   /// Cree l'adaptateur.
   const VitrineSupabase(this._client);

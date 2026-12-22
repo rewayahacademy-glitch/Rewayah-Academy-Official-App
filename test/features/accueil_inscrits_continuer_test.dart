@@ -1,8 +1,4 @@
-// INVITATIONS-PERSONNELLES (lot 7, 07/11/2026) : option (c) du garde-cap pour
-// la page « Continuer » de l'accueil des familles deja inscrites
-// (`/tuteur/inscription-reprise`) : l'action se voit sans defiler sur un
-// telephone de 390 x 844, meme avec un long mot de la direction et cinq profils
-// eleves a ajouter. Donnees inventees.
+// Donnees inventees.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

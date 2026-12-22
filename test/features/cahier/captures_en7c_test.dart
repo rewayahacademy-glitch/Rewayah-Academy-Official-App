@@ -1,7 +1,4 @@
-// EN-7c : captures du cahier avec l'echelle de performance et les faiblesses
-// (N1 du directeur, 27/09) : la feuille d'un eleve preremplie, puis un niveau
-// et une faiblesse choisis.
-// Jamais sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md).
+// Jamais sans `CAPTURE_DIR`.
 
 import 'dart:math' as math;
 
@@ -70,13 +67,8 @@ void main() {
       }
     }
 
-    // EN-7c-200 (K-61) : la feuille de Nour a 200 % de texte, sur 390 et 320
-    // de large, a la hauteur d'un telephone, ENTIERE : le defilement de la
-    // feuille avance par pages qui se chevauchent (80 % de la hauteur
-    // visible), une capture par page, du haut jusqu'au bouton « Enregistrer
-    // pour cet eleve ». Aucune zone n'est sautee. Puis le devoir saisi,
-    // enregistre, et la feuille rouverte : la phrase « deja note ».
-    // Clair (noms historiques) puis sombre (suffixe `_sombre`), EN-7c-MINEURS.
+    // Aucune zone n'est sautee. Puis le devoir saisi, enregistre, et la feuille
+    // rouverte : la phrase « deja note ».
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       for (final double largeur in <double>[390, 320]) {
         final String l = '${largeur.toInt()}';

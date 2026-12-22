@@ -26,8 +26,8 @@ extension type _PontInstallation._(JSObject _) implements JSObject {
   external JSString mobile();
 }
 
-/// H14-B : l'installation de l'application web, par `web/push_client.js`.
-/// Sans ce fichier, rien n'est propose.
+/// L'installation de l'application web, par `web/push_client.js`. Sans ce
+/// fichier, rien n'est propose.
 class InstallationSysteme implements InstallationApplication {
   /// Cree l'installation.
   const InstallationSysteme();

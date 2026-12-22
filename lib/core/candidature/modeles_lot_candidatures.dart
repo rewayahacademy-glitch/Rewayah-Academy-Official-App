@@ -34,22 +34,22 @@ enum GesteLot {
   /// Refuser la candidature.
   refuser('refuser', GesteCandidature.refuser),
 
-  /// Dispenser d'entretien (BE-1g). Pour ce geste seul, le modele envoye au
-  /// serveur porte la categorie (`fondateur` ou `autre`).
+  /// Dispenser d'entretien. Pour ce geste seul, le modele envoye au serveur
+  /// porte la categorie (`fondateur` ou `autre`).
   dispenserEntretien('dispenserEntretien', GesteCandidature.dispenserEntretien),
 
-  /// PE-LISTE-CANDIDATURES : admettre en salle de verification. Chaque ligne
-  /// passe par le geste de la fiche (controles d'admission, courriel, avis) ;
-  /// l'apercu exclut deja les dossiers dont un controle est faux.
+  /// Admettre en salle de verification. Chaque ligne passe par le geste de la
+  /// fiche (controles d'admission, courriel, avis) ; l'apercu exclut deja les
+  /// dossiers dont un controle est faux.
   admettre('admettre', GesteCandidature.admettreVerifications),
 
-  /// PE-LISTE-CANDIDATURES : demander un complement. Un seul element pour tout
-  /// le lot, envoye dans le modele (`p_modele`), et un motif.
+  /// Un seul element pour tout le lot, envoye dans le modele (`p_modele`), et
+  /// un motif.
   demanderComplement('demanderComplement', GesteCandidature.demanderComplement),
 
-  /// PE-LISTE-CANDIDATURES : ecrire a chaque personne, dans sa conversation de
-  /// candidature. Le message part dans le motif (`p_motif`). Aucun geste de la
-  /// fiche ne lui correspond : sa capacite est celle du lot.
+  /// Ecrire a chaque personne, dans sa conversation de candidature. Le message
+  /// part dans le motif (`p_motif`). Aucun geste de la fiche ne lui correspond
+  /// : sa capacite est celle du lot.
   ecrire('ecrire', null);
 
   const GesteLot(this.valeurSql, this.geste);
@@ -134,8 +134,8 @@ class EligibleLot {
     );
   }
 
-  /// PE-LISTE-CANDIDATURES : pour un complement, les elements que l'etape de
-  /// ce dossier accepte (rendus par le serveur), ou `null`.
+  /// Pour un complement, les elements que l'etape de ce dossier accepte (rendus
+  /// par le serveur), ou `null`.
   final List<String>? elementsPermis;
 
   /// L'identifiant de la candidature.
@@ -174,16 +174,14 @@ enum RaisonExclusion {
   /// Son etat ne permet pas ce geste.
   transitionInterdite,
 
-  /// PE-LISTE-CANDIDATURES : un controle d'admission est faux ([ExclusLot.detail]
-  /// le nomme).
+  /// Un controle d'admission est faux ([ExclusLot.detail] le nomme).
   controlesNonSatisfaits,
 
-  /// PE-LISTE-CANDIDATURES : l'element du complement ne se demande pas a son
-  /// etape.
+  /// L'element du complement ne se demande pas a son etape.
   elementNonPermis,
 
-  /// PE-LISTE-CANDIDATURES : aucune conversation possible avec la personne
-  /// ([ExclusLot.detail] : `sans_compte`, `pause` ou `etat`).
+  /// Aucune conversation possible avec la personne ([ExclusLot.detail] :
+  /// `sans_compte`, `pause` ou `etat`).
   sansConversation,
 
   /// Une raison que cette version ne connait pas.

@@ -1,13 +1,12 @@
-// La racine de l'application reelle (lot DEMO-PROD, 04/11/2026).
+// La racine de l'application reelle.
 //
 // C'est elle que `main.dart` passe a `runApp` en production : aucune piece de
 // la demonstration ne l'enveloppe. Hors production, `RacineDemonstrable`
 // (features/demo) la reprend telle quelle et y ajoute seulement le lanceur de
 // la demonstration.
 //
-// La remise a zero (fiche du 27/10/2026, lignes 16 a 18) : chaque appel fait
-// avancer le rang de la portee, la `ProviderScope` est renouvelee et tout
-// provider repart de zero.
+// La remise a zero : chaque appel fait avancer le rang de la portee, la
+// `ProviderScope` est renouvelee et tout provider repart de zero.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,7 +50,7 @@ class _RacineReelleState extends State<RacineReelle> {
   @override
   Widget build(BuildContext context) => ProviderScope(
     key: ValueKey<String>('portee-reelle-$_generation'),
-    // H5-H6 : trois relances espacees au plus, aucune sur un refus.
+    // Trois relances espacees au plus, aucune sur un refus.
     retry: relanceBornee,
     // « Tirer pour actualiser » relit ce que la page montre.
     observers: <ProviderObserver>[lecturesVivantes],

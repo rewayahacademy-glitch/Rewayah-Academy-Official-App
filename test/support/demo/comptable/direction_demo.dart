@@ -1,10 +1,5 @@
-// La demonstration du delta Direction (CPT-BR-09, 12, 13). Posee par CPT-F
-// avec une politique neutre ; **propriete de la voie CPT-DIR ensuite**
-// (`20_comptable/02_DECOUPAGE.md`, liste B). Spec §44 tenu par CPT-DIR-1 :
-// politique cible fixe, politique couverture en mois, allocation automatique
-// fixe, Reserve sous l'objectif ; `tresorerie_demo.dart` (CPT-TRES) lit la
-// meme politique par `portPolitiqueReserveProvider`. Aucune ecriture reelle :
-// une version enregistree vit en memoire, le temps de la page.
+// La demonstration du delta Direction. Aucune ecriture reelle : une version
+// enregistree vit en memoire, le temps de la page.
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/capacites/port_delegation_finance.dart';
@@ -19,11 +14,10 @@ import 'validations_demo.dart';
 /// Qui enregistre une politique : « la direction », jamais « admin ».
 const String _laDirection = 'La direction';
 
-/// La politique de la Reserve en demonstration (spec §44) : une cible fixe,
-/// une alimentation automatique fixe et mensuelle, la Reserve sous l'objectif.
-/// Les trois autres cas du §44 (couverture en mois, regle inactive...) se
-/// construisent par [PolitiqueReserveDemo.avec]. L'enregistrement ne garde la
-/// nouvelle version qu'en memoire de la page : aucune ecriture reelle.
+/// La politique de la Reserve en demonstration : une cible fixe, une
+/// alimentation automatique fixe et mensuelle, la Reserve sous l'objectif.
+/// L'enregistrement ne garde la nouvelle version qu'en memoire de la page :
+/// aucune ecriture reelle.
 class PolitiqueReserveDemo implements PortPolitiqueReserve {
   /// La demonstration par defaut : cible fixe de 9 000 USD.
   PolitiqueReserveDemo() : this.avec(cibleFixe);
@@ -60,10 +54,10 @@ class PolitiqueReserveDemo implements PortPolitiqueReserve {
     auteur: _laDirection,
   );
 
-  /// La Reserve sous l'objectif (§44) : 7 400 USD sur 9 000 USD, le solde
-  /// du coffre Reserve strategique de la Tresorerie (`tresorerie_demo.dart`)
-  /// et la Reserve d'Aujourd'hui (`aujourdhui_demo.dart`) : une seule Reserve
-  /// dans toute la demonstration (CPT-FUS).
+  /// La Reserve sous l'objectif : 7 400 USD sur 9 000 USD, le solde du coffre
+  /// Reserve strategique de la Tresorerie (`tresorerie_demo.dart`) et la
+  /// Reserve d'Aujourd'hui (`aujourdhui_demo.dart`) : une seule Reserve dans
+  /// toute la demonstration.
   static final IndicateursReserve sousObjectif = IndicateursReserve(
     mode: ModeObjectifReserve.montantFixe,
     objectif: SocleComptableDemo.usd(9000),
@@ -164,8 +158,8 @@ class DelegationFinanceDemo
     politiqueTarifaireInterdite: true,
     dateEffet: DateTime(2026, 9, 15),
     auteur: _laDirection,
-    // DELEG-FIN-1 : la delegation expire (90 jours, renouvelable), les
-    // sorties au-dessus du plafond attendent 24 h, une exception existe.
+    // La delegation expire (90 jours, renouvelable), les sorties au-dessus du
+    // plafond attendent 24 h, une exception existe.
     etat: EtatDelegation.active,
     expireLe: DateTime(2026, 12, 14),
     dureeJours: 90,
@@ -388,8 +382,7 @@ final DelegationFinanceDemo _delegation = DelegationFinanceDemo();
 /// Les surcharges de la demonstration Direction (lues aussi par la
 /// demonstration Finance, `/demo/finance?ecran=reserveDelegation` et
 /// `?ecran=aValider`). Les validations lisent le registre unique de la
-/// demonstration au nom de [validations] (la direction par defaut ; la
-/// coquille du Comptable y passe le Comptable, CPT-VAL-1).
+/// demonstration au nom de [validations].
 List<Override> surchargesDemoDirection({
   ValidationsFinanceDemo validations = const ValidationsFinanceDemo(),
 }) => <Override>[

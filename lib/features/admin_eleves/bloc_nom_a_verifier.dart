@@ -1,11 +1,7 @@
-// V1-BRANCHER-NOMS (directeur, 29/11/2026) : la ligne « Nom a verifier » du
-// dossier de l'eleve et de la page Famille, et le geste « Corriger le nom »
-// (`corriger_nom`, capacite `comptes.corriger`).
-//
-// N2 : aucune correction automatique. Les champs sont prerempli par la
-// proposition du constat (`LigneNomAVerifier.constat`) et restent modifiables ;
-// le motif est obligatoire ; les memes valeurs que le nom actuel font « Confirmer
-// le nom » (rien ne change, la direction a verifie). Le serveur repond au format
+// Aucune correction automatique. Les champs sont prerempli par la proposition
+// du constat (`LigneNomAVerifier.constat`) et restent modifiables ; le motif
+// est obligatoire ; les memes valeurs que le nom actuel font « Confirmer le nom
+// » (rien ne change, la direction a verifie). Le serveur repond au format
 // uniforme `{ok, code, message, params}` : chaque refus a sa phrase, qui dit
 // quoi faire (`ge.codes.nom_*`).
 library;

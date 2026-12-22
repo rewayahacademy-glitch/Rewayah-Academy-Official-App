@@ -2,14 +2,14 @@
 // Communications V1, section 13.3).
 //
 // Une annonce apparait dans l'Espace Classe, dans le centre de notifications
-// et, si son niveau le justifie, sur l'accueil. Elle ne devient jamais un fil
-// : aucune reponse, aucun compteur de vues. Trois actions au plus, chacune
-// rendue seulement quand elle peut aboutir (jamais grisee) :
+// et, si son niveau le justifie, sur l'accueil. Elle ne devient jamais un fil :
+// aucune reponse, aucun compteur de vues. Trois actions au plus, chacune rendue
+// seulement quand elle peut aboutir (jamais grisee) :
 //
 // - « Marquer comme lue » (lire), quand l'annonce n'est pas lue ;
-// - « Lire l'annonce en entier », quand le texte depasse la carte (le
-//   detail, surface contextuelle, section 18) ;
-// - « Ouvrir la Classe », hors de la Classe elle-meme (R-COM-12).
+// - « Lire l'annonce en entier », quand le texte depasse la carte (le detail,
+// surface contextuelle, section 18) ;
+// - « Ouvrir la Classe », hors de la Classe elle-meme.
 //
 // Le niveau se dit par un mot et une icone (`BadgeNonLu`), jamais par la
 // couleur seule. Sur `CarteGroupee` : une seule carte, le contenu puis les
@@ -127,7 +127,7 @@ class CarteAnnonceClasse extends StatelessWidget {
       children: <Widget>[
         // Le mot « Annonce » et la Classe, puis le niveau en toutes lettres.
         Text(
-          // « An-Nour » ne se coupe pas au trait d'union (lot L).
+          // « An-Nour » ne se coupe pas au trait d'union.
           '${a.annonce} · $portee',
           style: palette.inkMuted.applyTo(
             textes.labelMedium ?? const TextStyle(),
@@ -145,7 +145,7 @@ class CarteAnnonceClasse extends StatelessWidget {
           header: true,
           child: Text(
             annonce.titre,
-            // Le contenu garde le sens de sa langue (COM-RC tour 3).
+            // Le contenu garde le sens de sa langue.
             textDirection: sensDuContenu(context, annonce.titre),
             style: palette.inkStrong.applyTo(
               textes.titleMedium ?? const TextStyle(),

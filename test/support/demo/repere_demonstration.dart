@@ -1,8 +1,7 @@
 // Mode demonstration tuteur (P2-07) : repere visible sur tous les ecrans.
 //
-// Une bande en tete, posee par `RewayahApp.builder`, pour qu'aucune capture
-// de l'apercu ne passe pour la production (SUPERPOS-1 : dans le flux, plus
-// par-dessus).
+// Une bande en tete, posee par `RewayahApp.builder`, pour qu'aucune capture de
+// l'apercu ne passe pour la production.
 
 import 'package:flutter/material.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -15,20 +14,20 @@ String get libelleRepereDemonstration => t.commun.demonstration.repere;
 
 /// Le repere « Démonstration » de l'apercu, sur tous les ecrans.
 ///
-/// SUPERPOS-1 (decision du 05/10/2026, prise par delegation) : le repere
-/// etait un ruban d'angle peint **par-dessus** l'application (`Banner`) ; a
-/// 320 en texte double, il couvrait le bouton du compte de la coquille admin,
-/// et en arabe le debut du titre de la page. Il devient une bande fine, en
-/// tete, **dans le flux** : elle prend sa place et pousse l'application
-/// dessous, qui ne recoit plus la zone sure du haut (la bande la porte). Le
-/// registre est doux (`washAccent`) : une seule zone pleine par ecran, celle
-/// de l'action principale. Le mot reste en entier a 320 en texte double.
+/// Le repere etait un ruban d'angle peint **par-dessus** l'application
+/// (`Banner`) ; a 320 en texte double, il couvrait le bouton du compte de la
+/// coquille admin, et en arabe le debut du titre de la page. Il devient une
+/// bande fine, en tete, **dans le flux** : elle prend sa place et pousse
+/// l'application dessous, qui ne recoit plus la zone sure du haut (la bande la
+/// porte). Le registre est doux (`washAccent`) : une seule zone pleine par
+/// ecran, celle de l'action principale. Le mot reste en entier a 320 en texte
+/// double.
 ///
-/// **Clavier ouvert, la bande se ferme** (decide par delegation le 05/10) :
-/// a 320 x 640, un clavier de 300 ne laisse que 340 de vue ; la bande y
-/// prenait la hauteur qui manquait a la page sous la feuille de refus (14 de
-/// debordement). Le repere revient des que le clavier se ferme ; l'arbre de
-/// l'application ne change pas de place (son etat est garde).
+/// **Clavier ouvert, la bande se ferme** : a 320 x 640, un clavier de 300 ne
+/// laisse que 340 de vue ; la bande y prenait la hauteur qui manquait a la page
+/// sous la feuille de refus (14 de debordement). Le repere revient des que le
+/// clavier se ferme ; l'arbre de l'application ne change pas de place (son etat
+/// est garde).
 class RepereDemonstration extends StatelessWidget {
   /// Cree le repere.
   const RepereDemonstration({super.key, required this.child});
@@ -85,14 +84,13 @@ class RepereDemonstration extends StatelessWidget {
           ),
         Expanded(
           // Un conteneur semantique propre : la barriere d'une route
-          // (`BlockSemantics`) masque les noeuds peints avant elle dans le
-          // meme conteneur, donc la bande, sans lui.
+          // (`BlockSemantics`) masque les noeuds peints avant elle dans le meme
+          // conteneur, donc la bande, sans lui.
           //
-          // TB-12 (UX-21) : `explicitChildNodes` garde a chaque descendant son
-          // propre noeud. Sans lui, pose directement sur une salle
-          // (observateurs de /demo/salle), ce conteneur absorbait l'ecran
-          // entier : un seul noeud lu, « Quitter » compris, sans cible
-          // separee.
+          // `explicitChildNodes` garde a chaque descendant son propre noeud.
+          // Sans lui, pose directement sur une salle (observateurs de
+          // /demo/salle), ce conteneur absorbait l'ecran entier : un seul noeud
+          // lu, « Quitter » compris, sans cible separee.
           child: Semantics(
             container: true,
             explicitChildNodes: true,

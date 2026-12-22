@@ -1,9 +1,8 @@
-// NOTIF-DEFAUT (08/11/2026) : Preferences > Notifications ouvre les Reglages
-// (avant : une ligne morte), et la fenetre « Recevoir les notifications ? »
-// de la premiere connexion (navigateur qui exige un geste). 390 x 844, FR et AR.
+// Preferences > Notifications ouvre les Reglages (avant : une ligne morte), et
+// la fenetre « Recevoir les notifications ? » de la premiere connexion
+// (navigateur qui exige un geste). 390 x 844, FR et AR.
 //
-// Saute sans CAPTURE_DIR. Usage : CAPTURE_DIR=docs/current/captures/E2E/notif-defaut \
-//   flutter test --no-pub test/capture/notif_defaut_capture_test.dart
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

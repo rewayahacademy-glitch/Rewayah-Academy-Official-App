@@ -5,14 +5,10 @@ import 'package:rewayah_academy/core/tc_realtime/port_transport_donnees.dart';
 
 /// Le fil partage par les points de terminaison d'une meme seance simulee.
 ///
-/// **C'est un double de test, et il est declare comme tel.** Il n'est employe
-/// ni par un ecran, ni par un service de production : il existe pour que le
-/// protocole du lot F soit prouve sans SDK, exactement comme
-/// `test/features/salle_test.dart` prouve la salle avec un faux moteur.
 ///
 /// Il vit dans `lib/` et non dans `test/` pour une seule raison : Agent Q et
-/// Agent E en auront besoin pour leurs propres tests, et un double recopie
-/// dans trois repertoires de test divergerait.
+/// Agent E en auront besoin pour leurs propres tests, et un double recopie dans
+/// trois repertoires de test divergerait.
 class BusMemoire {
   /// Cree un fil vide.
   BusMemoire();
@@ -55,10 +51,6 @@ class BusMemoire {
 }
 
 /// Un point de terminaison du [BusMemoire], vu comme un transport complet.
-///
-/// Il honore les deux canaux, le ciblage et les capacites : c'est **le double
-/// qui a toutes les capacites que le core n'a pas encore**, et c'est contre lui
-/// que le lot F est ecrit et teste.
 class TransportMemoire implements PortTransportDonnees {
   /// Cree un point de terminaison et l'inscrit sur [bus].
   TransportMemoire({required BusMemoire bus, required this._capacites})

@@ -38,10 +38,10 @@ enum GesteCorrection {
   /// K5.
   changerType('changer_type_eleve'),
 
-  /// K7 : un tuteur qui n'a jamais eu de profil d'eleve suit aussi des cours.
+  /// Un tuteur qui n'a jamais eu de profil d'eleve suit aussi des cours.
   ajouterProfilEleveAdulte('ajouter_profil_eleve_adulte'),
 
-  /// K11 : retirer un profil en double (la meme personne inscrite deux fois).
+  /// Retirer un profil en double (la meme personne inscrite deux fois).
   retirerProfilDouble('retirer_profil_double'),
 
   /// K11 inverse : retablir un profil retire comme double.
@@ -151,7 +151,7 @@ abstract interface class PortCorrectionsComptes {
     required String cle,
   });
 
-  /// K3 : un parametre nul est inchange.
+  /// Un parametre nul est inchange.
   Future<ReponseGeste> corrigerIdentite(
     String profil, {
     String? prenom,
@@ -192,8 +192,8 @@ abstract interface class PortCorrectionsComptes {
     required String cle,
   });
 
-  /// K7 : [langueCours] est un code de `langues_cours` (celles que
-  /// l'inscription propose) ; [niveau] est facultatif.
+  /// [langueCours] est un code de `langues_cours` (celles que l'inscription
+  /// propose) ; [niveau] est facultatif.
   Future<ReponseGeste> ajouterProfilEleveAdulte(
     String profil, {
     required String langueCours,
@@ -202,7 +202,7 @@ abstract interface class PortCorrectionsComptes {
     required String cle,
   });
 
-  /// K11 : [double] est retire, [garde] est le profil de la meme personne.
+  /// [double] est retire, [garde] est le profil de la meme personne.
   Future<ReponseGeste> retirerProfilDouble(
     String double,
     String garde, {
@@ -397,14 +397,14 @@ List<GesteCorrection> gestesCorrection(
   final bool adulte = !c.mineur;
   return <GesteCorrection>[
     GesteCorrection.corrigerIdentite,
-    // K1 : pour un adulte de role eleve seulement ; pour un tuteur qui
-    // apprend, K1 et K2 font la meme chose et K2 suffit.
+    // Pour un adulte de role eleve seulement ; pour un tuteur qui apprend, K1
+    // et K2 font la meme chose et K2 suffit.
     if (adulte && c.apprend && c.role == 'student')
       GesteCorrection.changerEleveEnTuteur,
     if (!famille && c.foyerId != null) GesteCorrection.ajouterEnfant,
     if (c.mineur) GesteCorrection.rattacherEnfant,
-    // K5 : un enfant, ou un adulte de role eleve ; jamais un tuteur (le
-    // serveur refuse qu'un titulaire devienne un enfant).
+    // Un enfant, ou un adulte de role eleve ; jamais un tuteur (le serveur
+    // refuse qu'un titulaire devienne un enfant).
     if (c.apprend && (c.mineur || c.role == 'student'))
       GesteCorrection.changerType,
     if (famille && adulte && !c.apprend && c.profilRetire)
@@ -419,15 +419,15 @@ List<GesteCorrection> gestesCorrection(
         (c.mineur || c.role == 'student') &&
         c.autresEleves.isNotEmpty)
       GesteCorrection.retirerProfilDouble,
-    // K2 : jamais pour un mineur (le serveur le refuse).
+    // Jamais pour un mineur (le serveur le refuse).
     if (adulte && c.apprend) GesteCorrection.retirerProfilEleve,
   ];
 }
 
 /// Vrai pour un geste apres lequel le dossier de l'eleve n'existe plus (son
 /// profil d'eleve est retire) : K1, K2 et le profil en double. Fait depuis le
-/// dossier, l'ecran ne reste jamais sur un dossier mort : il va a la page de
-/// la famille (V1-GESTES-SUITE, 29/11/2026).
+/// dossier, l'ecran ne reste jamais sur un dossier mort : il va a la page de la
+/// famille.
 bool dossierDisparait(GesteCorrection g) =>
     g == GesteCorrection.changerEleveEnTuteur ||
     g == GesteCorrection.retirerProfilEleve ||

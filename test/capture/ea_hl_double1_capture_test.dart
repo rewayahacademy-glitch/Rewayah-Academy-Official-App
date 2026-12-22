@@ -1,11 +1,10 @@
-// EA-HL-DOUBLE-1 : captures de preuve de « hors ligne dit une seule fois ».
-// Le bandeau de PageShell est le seul signal ; sans donnees, le bloc dit ce
-// qui manque (Accueil, Ma classe ; Mon espace, supprime le 11/11/2026 par
-// MON-ESPACE-ADULTE-SUPPR, n'y est plus) ; avec donnees, aucun bloc.
+// Captures de preuve de « hors ligne dit une seule fois ». Le bandeau de
+// PageShell est le seul signal ; sans donnees, le bloc dit ce qui manque ; avec
+// donnees, aucun bloc.
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Chaque capture verifie aussi qu'aucun mot n'est coupe ni tronque, et que
-// « hors ligne » n'est ecrit qu'une fois.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Chaque
+// capture verifie aussi qu'aucun mot n'est coupe ni tronque, et que « hors
+// ligne » n'est ecrit qu'une fois.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -9,14 +9,12 @@ import '../../core/widgets/champ_etiquete.dart';
 import '../../core/widgets/filter_pill.dart';
 
 /// L'age d'un eleve, **une seule forme dans toute l'app** : en annees, choisi
-/// dans une liste de puces bornees, jamais tape, jamais en tranche
-/// (DECISION-ENTREE-2026-10-17, « Questions de l'onboarding »).
+/// dans une liste de puces bornees, jamais tape, jamais en tranche.
 ///
 /// Pourquoi l'annee et non la tranche : le serveur recoit l'age exact a la
 /// creation du profil (`creer_profil_enfant`, `p_age`) et en deduit trois
 /// choses, dont deux sur des seuils qui ne tombent pas sur les bornes des
-/// tranches (affichage simplifie jusqu'a 9 ans, camera a partir de 11 ans,
-/// ADR-009) ; la tranche d'age du parcours en decoule aussi. Une tranche ne
+/// tranches ; la tranche d'age du parcours en decoule aussi. Une tranche ne
 /// permettrait pas ces deductions.
 ///
 /// Le meme composant sert a l'ajout du profil (Foyer) et, si le serveur ne
@@ -57,10 +55,9 @@ class ChoixAge extends StatelessWidget {
   /// Vrai pendant l'envoi : le choix est fige le temps de la reponse.
   final bool figee;
 
-  /// La phrase sur les 18 ans sous la grille (MINEUR-FANTOME, directeur
-  /// 07/11/2026). `false` a l'ajout d'un profil par le tuteur
-  /// (PROFIL-ADULTE-PLACE, directeur 08/11/2026) : la demarche de l'adulte a
-  /// sa place a l'etape 1, « Moi-meme », jamais au milieu du formulaire.
+  /// La phrase sur les 18 ans sous la grille. `false` a l'ajout d'un profil par
+  /// le tuteur : la demarche de l'adulte a sa place a l'etape 1, « Moi-meme »,
+  /// jamais au milieu du formulaire.
   final bool mentionAdulte;
 
   @override
@@ -70,8 +67,8 @@ class ChoixAge extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Obligatoire (directeur, 08/11/2026) : la marque partagee des
-        // champs obligatoires, lue « champ obligatoire ».
+        // Obligatoire : la marque partagee des champs obligatoires, lue « champ
+        // obligatoire ».
         TitreChamp(
           t.foyer.ajout.identite.age,
           style: palette.inkStrong.applyTo(
@@ -98,9 +95,9 @@ class ChoixAge extends StatelessWidget {
                 key: clePuce(age),
                 libelle: '$age',
                 retenue: age == choisi,
-                // Jamais grisee (BOUTONS-GRISES-1) : pendant l'envoi, le
-                // choix est fige le temps de la reponse, et l'appui le dit
-                // au lecteur d'ecran au lieu de rester muet.
+                // Jamais grisee : pendant l'envoi, le choix est fige le temps
+                // de la reponse, et l'appui le dit au lecteur d'ecran au lieu
+                // de rester muet.
                 onPress: figee
                     ? () => signalerManque(
                         context,
@@ -122,9 +119,8 @@ class ChoixAge extends StatelessWidget {
             ),
           ),
         ],
-        // MINEUR-FANTOME (directeur, 07/11/2026) : les puces s'arretent a
-        // 17 ans ; la phrase dit ou va un adulte, sauf la ou la demarche a sa
-        // propre place (PROFIL-ADULTE-PLACE).
+        // Les puces s'arretent a 17 ans ; la phrase dit ou va un adulte, sauf
+        // la ou la demarche a sa propre place.
         if (mentionAdulte) ...<Widget>[
           Ecart.vSm,
           Text(

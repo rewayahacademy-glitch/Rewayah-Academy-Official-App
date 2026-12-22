@@ -1,6 +1,6 @@
-/// CY-S1 (01/12/2026, `CYCLE-DEMANDE-CRENEAU.md` §1) : « La direction vous
-/// propose … », un autre creneau reel, avec Accepter et Refuser et le delai de
-/// reponse. Rien n'est decide ici : le serveur verifie l'echeance et la place.
+/// CY-S1 : « La direction vous propose … », un autre creneau reel, avec
+/// Accepter et Refuser et le delai de reponse. Rien n'est decide ici : le
+/// serveur verifie l'echeance et la place.
 library;
 
 import 'dart:async';
@@ -108,7 +108,7 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
           ),
         if (!c.echeanceDepassee && !repondu) ...<Widget>[
           Ecart.vLg,
-          // L6 : le bouton n'est plus « compact » (34 points visibles) mais a sa
+          // Le bouton n'est plus « compact » (34 points visibles) mais a sa
           // vraie hauteur (52), et les deux boutons ne se disputent plus une
           // ligne etroite : empiles a pleine largeur sous 480 points, cote a
           // cote au-dela. Aucun ne sort de la carte, a 200 % de texte non plus.

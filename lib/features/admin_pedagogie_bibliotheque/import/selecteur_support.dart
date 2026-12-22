@@ -2,8 +2,8 @@
 ///
 /// Une interface, parce qu'aucun test ne peut ouvrir une boite de dialogue
 /// native. Le selecteur reel utilise `file_picker` (deja une dependance de
-/// l'application) et ne propose que les formats que le type de support
-/// accepte : pas d'EPUB, pas d'audio (spec CAP-29 §3.4).
+/// l'application) et ne propose que les formats que le type de support accepte
+/// : pas d'EPUB, pas d'audio.
 library;
 
 import 'dart:typed_data';
@@ -90,8 +90,8 @@ abstract interface class SelecteurFichierSupport {
   /// Demande un fichier de [type]. `null` quand la personne renonce.
   Future<FichierChoisi?> choisir(TypeRessource type);
 
-  /// Demande un fichier sans dire son type (DEPOT-SIMPLE) : l'application le
-  /// lit ensuite dans le contenu. `null` quand la personne renonce.
+  /// Demande un fichier sans dire son type : l'application le lit ensuite dans
+  /// le contenu. `null` quand la personne renonce.
   Future<FichierChoisi?> choisirDocument();
 }
 

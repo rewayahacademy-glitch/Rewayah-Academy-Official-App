@@ -15,8 +15,8 @@ class EchecCorpusCoran implements Exception {
   /// Ce qui a echoue, en clair, pour le journal de developpement.
   final String motif;
 
-  /// La cause, quand le moteur des livres l'a dite (CHARGEMENT-CODE-1) ;
-  /// `null` quand on ne la connait pas.
+  /// La cause, quand le moteur des livres l'a dite ; `null` quand on ne la
+  /// connait pas.
   final MotifEchecLivre? cause;
 
   /// Le statut HTTP du refus du serveur, quand le moteur des livres l'a recu
@@ -151,17 +151,11 @@ class ResultatRechercheCoran {
 
 /// Par quoi un resultat de recherche a ete trouve.
 ///
-/// **La recherche plein texte n'est pas livree cote application.** L'infra SQL,
-/// elle, existe : mesure en production le 21/09/2026, l'extension `pg_trgm`
-/// 1.6 est installee dans le schema `extensions`, la colonne generee
-/// `verset.texte_recherche` porte le texte sans diacritiques, et l'index
-/// trigramme `verset_recherche_idx` est pose dessus (1616 kB pour 6236
-/// versets), par la migration `0030_tc_socle`. Ce qui manque, c'est le code
-/// qui l'interroge : aucune RPC, aucun appel. C'est un lot produit a part
-/// entiere, et `ServiceCoran` est PROTECTED -- le brancher est une demande,
-/// pas une initiative. La valeur [texte] reste donc declaree mais **jamais
-/// produite** aujourd'hui, et l'ecran le dit a l'usager au lieu de rendre une
-/// liste vide qui ressemblerait a « aucun resultat ».
+/// Ce qui manque, c'est le code qui l'interroge : aucune RPC, aucun appel.
+/// C'est un lot produit a part entiere, et `ServiceCoran` est PROTECTED -- le
+/// brancher est une demande, pas une initiative. La valeur [texte] reste donc
+/// declaree mais **jamais produite** aujourd'hui, et l'ecran le dit a l'usager
+/// au lieu de rendre une liste vide qui ressemblerait a « aucun resultat ».
 ///
 /// **Le piege, le jour ou quelqu'un branchera la recherche** : le depot fige
 /// `set search_path = ''` sur ses fonctions (voir
@@ -192,8 +186,6 @@ enum TypeResultatRecherche {
 /// le duplique pas. Il n'existe **aucune** methode d'ecriture ici : le texte
 /// canonique est immuable, et la position personnelle de lecture appartient a
 /// `PortNavigationCoran`, pas au corpus.
-///
-/// Signature fixee par `TEACHING_CORE_CONTRACTS.md` section 17.
 abstract class PortCorpusCoran {
   /// Les 114 sourates. Leve [EchecCorpusCoran] si la lecture echoue.
   Future<List<SourateVM>> sourates();

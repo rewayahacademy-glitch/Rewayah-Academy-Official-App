@@ -1,20 +1,20 @@
-// H12 PROFILS ET REGLAGES (directeur, 18/12/2026) : « Il faut revoir toutes
-// les pages de profil et de parametres. Ils ne sont pas complets. S'il y a des
-// fonctionnalites doubles dans ces pages, tu les supprimes. […] Il faut
-// permettre aux gens de modifier leurs infos en toute securite. »
+// H12 PROFILS ET REGLAGES : « Il faut revoir toutes les pages de profil et de
+// parametres. Ils ne sont pas complets. S'il y a des fonctionnalites doubles
+// dans ces pages, tu les supprimes. […] Il faut permettre aux gens de modifier
+// leurs infos en toute securite. »
 //
 // Ce que ce fichier prouve, chaque fois avec sa contre-preuve :
 // - changer d'adresse de connexion passe par la confirmation du service : la
-//   feuille attend sa reponse (bouton en attente, aucun second envoi), un refus
-//   se lit dans la feuille, la demande acceptee s'ecrit sous l'adresse ; rien
-//   n'est propose a un compte Google, a un mineur, hors ligne, ni sans
-//   adaptateur ;
-// - « Deconnecter mes autres appareils » : confirmation, attente, phrase vraie ;
-// - le Compte commun (direction, comptable, controleur, associe) porte enfin
-//   « Informations personnelles » et « Methode de connexion » ;
-// - les doublons sont retires et leurs adresses redirigees
-//   (`/compte/reglages`, `/tuteur/compte/aide`, la langue en lecture seule des
-//   Informations).
+// feuille attend sa reponse (bouton en attente, aucun second envoi), un refus
+// se lit dans la feuille, la demande acceptee s'ecrit sous l'adresse ; rien
+// n'est propose a un compte Google, a un mineur, hors ligne, ni sans adaptateur
+// ;
+// - « Deconnecter mes autres appareils » : confirmation, attente, phrase vraie
+// ;
+// - le Compte commun (direction, comptable, controleur, associe) porte enfin «
+// Informations personnelles » et « Methode de connexion » ;
+// - les doublons sont retires et leurs adresses redirigees (`/compte/reglages`,
+// `/tuteur/compte/aide`, la langue en lecture seule des Informations).
 
 import 'dart:async';
 

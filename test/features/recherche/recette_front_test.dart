@@ -1,12 +1,9 @@
-// RECH-REC : recette front de la recherche, sur le double de demonstration
-// (spec RECH-03 §10, §14, §16 ; REC-01 a REC-14, SEC-R05, R11, R21).
+// Recette front de la recherche, sur le double de demonstration.
 //
-// Ce fichier ne remplace pas les tests de chaque domaine : il rejoue, sur
-// TOUS les moteurs raccordables (D1 a D4 et le socle de demonstration), des
-// saisies adversariales, la reprise apres une panne, l'absence de toute
-// reponse hors du corpus, et il mesure le temps de reponse du double. Il
-// n'affirme rien de serveur : RLS, index, plans et charge restent a prouver
-// sur staging par Codex (K-68).
+// Ce fichier ne remplace pas les tests de chaque domaine : il rejoue, sur TOUS
+// les moteurs raccordables (D1 a D4 et le socle de demonstration), des saisies
+// adversariales, la reprise apres une panne, l'absence de toute reponse hors du
+// corpus, et il mesure le temps de reponse du double.
 
 import 'dart:convert';
 
@@ -45,7 +42,6 @@ import '../../support/demo/recherche/moteurs_finance_communications.dart';
 
 final DateTime _maintenant = DateTime(2026, 10, 11, 18);
 
-/// Les saisies adversariales de REC-11 / SEC-R11 / SEC-R21.
 final List<String> _hostiles = <String>[
   '<script>alert(1)</script>',
   '<b>Aicha</b>',

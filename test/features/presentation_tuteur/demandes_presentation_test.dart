@@ -1,11 +1,11 @@
-// BACK-FRONT-AGE-1 (MA-9) : le tuteur repond aux demandes de presentation.
+// Le tuteur repond aux demandes de presentation.
 //
 // Ce que le test prouve : les cinq etats (chargement, contenu, vide, erreur,
 // hors ligne) ; accepter et refuser retirent la demande et le disent ; une
 // reponse non confirmee laisse la demande en attente et le dit ; aucun bouton
 // plein ; la carte de l'accueil est silencieuse sans demande ; le titre de la
-// notification ; la tranche d'age inconnue est vouvoyee ; 320 px, texte x2,
-// LTR et RTL.
+// notification ; la tranche d'age inconnue est vouvoyee ; 320 px, texte x2, LTR
+// et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

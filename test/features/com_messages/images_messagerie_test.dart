@@ -1,4 +1,3 @@
-// IMAGES-MESSAGERIE (plan du directeur du 16/11/2026), partie interface :
 // - la bulle avec image reserve sa place avant le chargement ;
 // - une image retiree n'est jamais un cadre vide ;
 // - l'apercu en grand (ouverture, fermeture) ;
@@ -120,9 +119,8 @@ Future<void> _monter(
   await tester.pump();
 }
 
-/// Fait avancer le temps par pas fixes : le reflet d'attente de la bulle
-/// (IMAGES-CORRECTIF) tourne tant que l'image n'est pas decodee, donc
-/// `pumpAndSettle` ne se termine pas.
+/// Fait avancer le temps par pas fixes : le reflet d'attente de la bulle tourne
+/// tant que l'image n'est pas decodee, donc `pumpAndSettle` ne se termine pas.
 Future<void> _pas(WidgetTester tester) async {
   for (int i = 0; i < 12; i++) {
     await tester.pump(const Duration(milliseconds: 50));
@@ -299,7 +297,7 @@ void main() {
       await tester.tap(find.byType(ImageDeBulle));
       // Des pas fixes, comme le test voisin : le decodage reel de l'image se
       // fait hors du temps simule ; « pumpAndSettle » attendait un calme qui
-      // depend de la charge de la machine (CI #752 : delai depasse).
+      // depend de la charge de la machine.
       await _pas(tester);
       expect(find.byType(ApercuImage), findsOneWidget);
       await tester.fling(

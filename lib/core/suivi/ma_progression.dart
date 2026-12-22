@@ -1,13 +1,12 @@
-/// MA-PROGRESSION-ECRAN (12/11/2026) : « ou il etait, ou il est, ou il va, a
-/// quelle vitesse », lu d'un seul appel, `ma_progression` (migration
-/// 20261123830000), pour l'eleve, le titulaire de son profil et le tuteur de
-/// son foyer.
+/// « ou il etait, ou il est, ou il va, a quelle vitesse », lu d'un seul appel,
+/// `ma_progression` (migration 20261123830000), pour l'eleve, le titulaire de
+/// son profil et le tuteur de son foyer.
 ///
 /// Le serveur decide de tout : la garde est celle de `suivi_pedagogique_eleve`
 /// (que `ma_progression` appelle), l'etape, la date limite et la vitesse
-/// viennent de la base, les sourates de `sourates_eleve`, le reglage de
-/// l'etape de ce que la direction a rempli. **Rien n'est calcule ici**, rien
-/// n'est invente : une donnee absente cache sa ligne.
+/// viennent de la base, les sourates de `sourates_eleve`, le reglage de l'etape
+/// de ce que la direction a rempli. **Rien n'est calcule ici**, rien n'est
+/// invente : une donnee absente cache sa ligne.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -69,7 +68,7 @@ class EtapeDuCycle {
   /// retient (enfant de 6 a 9 ans qui lit pour lui-meme).
   final DateTime? atteinteLe;
 
-  /// Ses objectifs, dans l'ordre (SOCLE-PROGRAMME).
+  /// Ses objectifs, dans l'ordre.
   final List<String> objectifs;
 
   /// Sa duree prevue en semaines, pour la tranche d'age de l'eleve ; nulle quand
@@ -117,9 +116,10 @@ class MaProgression {
         : brut;
     if (ligne is! Map) return null;
     final Object? etape = ligne['etape'];
-    // SOCLE-PROGRAMME : l'etape est celle de la lecture unique (`etape_eleve_lecture`, par
-    // `ma_progression`) ; un eleve qui attend l'entretien de lecture le dit. Une reponse
-    // d'avant le socle, sans les cles nouvelles, se lit encore (valeurs absentes = absentes).
+    // L'etape est celle de la lecture unique (`etape_eleve_lecture`, par
+    // `ma_progression`) ; un eleve qui attend l'entretien de lecture le dit.
+    // Une reponse d'avant le socle, sans les cles nouvelles, se lit encore
+    // (valeurs absentes = absentes).
     final SuiviPedagogique? suivi = ligne['attente'] == 'entretien_de_lecture'
         ? const SuiviPedagogique.attenteEntretien()
         : (etape is Map

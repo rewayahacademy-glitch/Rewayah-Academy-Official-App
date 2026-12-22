@@ -46,48 +46,42 @@ import '../support/demo/mode_demonstration.dart';
 import '../support/demo/repere_demonstration.dart';
 import '../support/selecteur_section.dart';
 
-// RESTES AD-11 (defauts prouves, non corriges dans le temps imparti, voir
-// pilotage 05_recette/AD/AD-11.md) : ces cas restent ecrits et sautes, pour
-// que la suite reste verte sans masquer le defaut. A retirer un par un.
-// Passage 1 (corriges) : squelette du detail en Wrap (40 a droite a 320),
-// tete de PageShell defilante aussi pour un corps non defilant (164 en bas
-// a 400 %), libelles du tiroir sur deux lignes flexibles (200 %), aide du
-// motif de refus sur 8 lignes.
-// Passage 2 (corriges) : la barre d'onglets (SousNavigationDomaine) ramene
-// l'onglet focalise au clavier dans la vue (politique a 1440) ; le banc fait
-// defiler le tiroir mobile avant d'y toucher un domaine (400 %).
-// Passage 3 (corriges) : a 200 % de texte, la barre mobile prend le bouton
-// de recherche (feuille) au lieu du champ coupe ; sur mobile a 200 %, la
-// tete de PageShell defile avec le corps (44 en bas, ligne de file hors
-// d'atteinte a 390) ; Actualiser de la file ramene la tete de la file dans
-// la vue quand il recoit le focus (cache sous les onglets a 1440).
+// A retirer un par un. Passage 1 (corriges) : squelette du detail en Wrap (40 a
+// droite a 320), tete de PageShell defilante aussi pour un corps non defilant
+// (164 en bas a 400 %), libelles du tiroir sur deux lignes flexibles (200 %),
+// aide du motif de refus sur 8 lignes. Passage 2 (corriges) : la barre
+// d'onglets (SousNavigationDomaine) ramene l'onglet focalise au clavier dans la
+// vue (politique a 1440) ; le banc fait defiler le tiroir mobile avant d'y
+// toucher un domaine (400 %). Passage 3 (corriges) : a 200 % de texte, la barre
+// mobile prend le bouton de recherche (feuille) au lieu du champ coupe ; sur
+// mobile a 200 %, la tete de PageShell defile avec le corps (44 en bas, ligne
+// de file hors d'atteinte a 390) ; Actualiser de la file ramene la tete de la
+// file dans la vue quand il recoit le focus (cache sous les onglets a 1440).
 // Restes :
-//  - politique a 320, a 400 % et a 390/200 % (BLOQUE, decision directeur) :
-//    le libelle de l'onglet de la politique (576 de large avec la police de
-//    test a 100 %) depasse la vue ; Tab ne passe pas a la ligne (softWrap:
-//    false), le toucher au centre retombe hors de l'onglet, cascade sur
-//    cibles et focus. Un onglet sur deux lignes ou un libelle raccourci
-//    change le rendu du composant partage SousNavigationDomaine sur les lots
-//    livres. Il reste aussi a trancher si le banc charge les polices reelles.
-// Passage 4 (corriges) : Tab de la revue a 1440 atteint le detail (ordre de
-// l'arbre file puis detail dans le maitre-detail, l'ordre de lecture classait
-// la file par sa geometrie defilee) ; le titre de la revue n'est plus un
-// arret de Tab (cible de retour seulement, il restait hors de la vue) ; le
-// banc mesure « Valider » apres les trois coches (inactif avant) ; la boite
-// de dialogue d'AppBottomSheet (bureau) se retire du clavier virtuel comme
-// la feuille (Annuler de 02D sous le clavier a 1440).
-// Passage 5 (corriges) : le seuil de tete defilante de PageShell ignore le
-// clavier virtuel (lu sur la vue) : a 320x640 avec un clavier de 300, la
-// bascule de structure remontait la revue et disposait le motif de 02D ;
-// etiquette du motif en widget Text (passe a la ligne a 390 et 200 %) ;
-// visionneuse sous 360 de haut : piece a la hauteur de la vue, actions
-// defilantes dessous, et piece fictive dessinee a sa taille nominale puis
-// reduite comme une image sous 240 de large (400 %) ; le banc retire le
-// clavier simule meme si le cas echoue (plus de cascade).
-// Le banc joue aussi les cas sautes avec --dart-define=TOUT=true.
-// ONGLETS-1 (02/10/2026) : `SelecteurSection` remplace la barre d'onglets ; les
-// quatre cas de la politique (320, 400 %, 390/200 %, Tab a 320) passent, le
-// libelle long devient une entree de menu au lieu d'un onglet coupe.
+// - politique a 320, a 400 % et a 390/200 % : le libelle de l'onglet de la
+// politique (576 de large avec la police de test a 100 %) depasse la vue ; Tab
+// ne passe pas a la ligne (softWrap: false), le toucher au centre retombe hors
+// de l'onglet, cascade sur cibles et focus. Un onglet sur deux lignes ou un
+// libelle raccourci change le rendu du composant partage SousNavigationDomaine
+// sur les lots livres. Il reste aussi a trancher si le banc charge les polices
+// reelles. Passage 4 (corriges) : Tab de la revue a 1440 atteint le detail
+// (ordre de l'arbre file puis detail dans le maitre-detail, l'ordre de lecture
+// classait la file par sa geometrie defilee) ; le titre de la revue n'est plus
+// un arret de Tab (cible de retour seulement, il restait hors de la vue) ; le
+// banc mesure « Valider » apres les trois coches (inactif avant) ; la boite de
+// dialogue d'AppBottomSheet (bureau) se retire du clavier virtuel comme la
+// feuille (Annuler de 02D sous le clavier a 1440). Passage 5 (corriges) : le
+// seuil de tete defilante de PageShell ignore le clavier virtuel (lu sur la
+// vue) : a 320x640 avec un clavier de 300, la bascule de structure remontait la
+// revue et disposait le motif de 02D ; etiquette du motif en widget Text (passe
+// a la ligne a 390 et 200 %) ; visionneuse sous 360 de haut : piece a la
+// hauteur de la vue, actions defilantes dessous, et piece fictive dessinee a sa
+// taille nominale puis reduite comme une image sous 240 de large (400 %) ; le
+// banc retire le clavier simule meme si le cas echoue (plus de cascade). Le
+// banc joue aussi les cas sautes avec --dart-define=TOUT=true.
+// `SelecteurSection` remplace la barre d'onglets ; les quatre cas de la
+// politique (320, 400 %, 390/200 %, Tab a 320) passent, le libelle long devient
+// une entree de menu au lieu d'un onglet coupe.
 const Set<String> _restes = <String>{};
 
 void _test(String nom, WidgetTesterCallback corps) => testWidgets(
@@ -234,8 +228,8 @@ Future<void> _domaine(WidgetTester tester, AdminDomaine domaine) async {
           )
           .first,
     );
-    // NAV-SOUS-LIENS : un domaine qui a des pages ouvre leur menu ; sa
-    // premiere page est celle ou menait le domaine.
+    // Un domaine qui a des pages ouvre leur menu ; sa premiere page est celle
+    // ou menait le domaine.
     final Finder pages = find.byType(PopupMenuItem<int>);
     if (pages.evaluate().isNotEmpty) {
       await _toucher(tester, pages.first);
@@ -279,8 +273,8 @@ Future<void> _file(WidgetTester tester) async {
 
 Future<void> _revue(WidgetTester tester) async {
   await _file(tester);
-  // L5 : la liste construit ses lignes a la demande (une seule barre de
-  // defilement) ; a 400 %, la ligne se fait defiler jusqu'a elle.
+  // La liste construit ses lignes a la demande (une seule barre de defilement)
+  // ; a 400 %, la ligne se fait defiler jusqu'a elle.
   await tester.scrollUntilVisible(
     _ligne('Omar'),
     200,
@@ -301,10 +295,9 @@ Future<void> _visionneuse(WidgetTester tester) async {
   expect(find.byType(VisionneusePiece), findsOneWidget);
 }
 
-/// 02D (FORM-L1) : la zone du motif s'ouvre sur les puces, focus sur la
-/// premiere ; « Autre » ouvre ensuite le champ. Les mesures de l'ecran
-/// (reflow, Tab, 200 %, cibles de 48) portent donc sur les puces ET sur le
-/// champ ouvert.
+/// 02D : la zone du motif s'ouvre sur les puces, focus sur la premiere ; «
+/// Autre » ouvre ensuite le champ. Les mesures de l'ecran (reflow, Tab, 200 %,
+/// cibles de 48) portent donc sur les puces ET sur le champ ouvert.
 Future<void> _refus(WidgetTester tester) async {
   await _revue(tester);
   await _toucher(tester, find.text(t.dossiers.refuser).first);
@@ -628,8 +621,8 @@ void main() {
         expect(s.label, contains(p));
         expect(s.flagsCollection.isChecked, isNotNull);
       }
-      // HL-A-5 : Valider ferme n'est pas rendu ; son emplacement porte le
-      // lien vers la premiere verification, nomme lui aussi.
+      // Valider ferme n'est pas rendu ; son emplacement porte le lien vers la
+      // premiere verification, nomme lui aussi.
       for (final String b in <String>[
         t.dossiers.revue.etats.verificationsIncompletes,
         t.dossiers.refuser,
@@ -733,7 +726,7 @@ void main() {
         await _focusSur(tester, refuser);
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await _stab(tester);
-        // FORM-L1 : 02D s'ouvre sur les puces, focus sur la premiere.
+        // 02D s'ouvre sur les puces, focus sur la premiere.
         _zoneMotifOuverte();
         // Au clavier seul : Tab jusqu'a « Autre », Entree ouvre le champ,
         // qui recoit le focus.

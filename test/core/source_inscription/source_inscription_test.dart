@@ -1,6 +1,5 @@
-// REF-SUIVI (22/11/2026) : le `ref` du lien d'une organisation est garde sans
-// ecraser une source plus ancienne, envoye une fois a la connexion, puis
-// efface ; une panne le laisse.
+// Le `ref` du lien d'une organisation est garde sans ecraser une source plus
+// ancienne, envoye une fois a la connexion, puis efface ; une panne le laisse.
 
 import 'dart:async';
 

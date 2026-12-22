@@ -1,8 +1,8 @@
-// Le service du travail de Praxis (PRAXIS-VISIBLE) pour les tests qui montent un
-// dossier de candidature ou la file sans s'en occuper : rien de range, rien de
-// lu, aucun objectif, lecture qui reussit. Sans lui, la carte « L'avis de
-// Praxis » du dossier montrerait son etat d'erreur (la vraie source lit
-// Supabase, absent sous test). Un test du travail de Praxis fournit le sien.
+// Le service du travail de Praxis pour les tests qui montent un dossier de
+// candidature ou la file sans s'en occuper : rien de range, rien de lu, aucun
+// objectif, lecture qui reussit. Sans lui, la carte « L'avis de Praxis » du
+// dossier montrerait son etat d'erreur (la vraie source lit Supabase, absent
+// sous test). Un test du travail de Praxis fournit le sien.
 
 import 'package:rewayah_academy/core/agent/travail_praxis.dart';
 

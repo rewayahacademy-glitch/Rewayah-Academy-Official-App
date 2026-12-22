@@ -1,18 +1,18 @@
-// MAJEUR (directeur, 16/11/2026) : « J'ai 18 ans ou plus. »
+// MAJEUR : « J'ai 18 ans ou plus. »
 //
 // Ce que les tests prouvent :
-// - salle 1 : la question d'age passe avant les questions ; sans la case,
-//   « Continuer » n'est pas rendu et une phrase dit pourquoi ; avec la case, la
-//   declaration part (vrai) et le parcours s'ouvre ;
+// - salle 1 : la question d'age passe avant les questions ; sans la case, «
+// Continuer » n'est pas rendu et une phrase dit pourquoi ; avec la case, la
+// declaration part (vrai) et le parcours s'ouvre ;
 // - « J'ai moins de 18 ans » : la confirmation dit l'effet avant, la
-//   declaration part (faux) seulement apres « oui », la page bienveillante suit ;
-//   « Non, revenir » n'envoie rien ;
-// - un echec dit que la reponse n'est pas confirmee et que faire, sans bloquer ;
-//   une declaration deja faite se dit ;
+// declaration part (faux) seulement apres « oui », la page bienveillante suit ;
+// « Non, revenir » n'envoie rien ;
+// - un echec dit que la reponse n'est pas confirmee et que faire, sans bloquer
+// ; une declaration deja faite se dit ;
 // - un serveur d'avant ne pose pas la question : rien ne s'affiche ;
 // - candidats avances (page d'attente) : la meme case en tete, la cocher
-//   l'enregistre ; rien une fois l'age atteste ; une declaration de moins de 18
-//   ans montre la phrase bienveillante, sans case ;
+// l'enregistre ; rien une fois l'age atteste ; une declaration de moins de 18
+// ans montre la phrase bienveillante, sans case ;
 // - 390 et 1440, francais et arabe de droite a gauche.
 
 import 'package:flutter/material.dart';

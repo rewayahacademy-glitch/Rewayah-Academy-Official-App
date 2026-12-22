@@ -50,8 +50,6 @@ const Map<String, Object?> _riyad = <String, Object?>{
   'prochain_changement': null,
 };
 
-// Jeudi 12/11/2026, 22:00 UTC (l'hiver) : une classe du mercredi 21 h a La
-// Mecque est a 19 h a Paris.
 final DateTime _maintenant = DateTime.utc(2026, 11, 12, 22);
 
 final MonHorloge _lecture = MonHorloge.lire(<String, Object?>{

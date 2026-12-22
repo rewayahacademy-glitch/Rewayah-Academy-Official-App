@@ -1,19 +1,19 @@
-// N1 (02/11/2026) : les alertes de la direction sur les signalements des
-// enseignants (`signalements_ouverts_direction()`, migration 20261018160000,
-// jamais appelee jusqu'ici), a la place de `AlertesIndisponibles`.
+// Les alertes de la direction sur les signalements des enseignants
+// (`signalements_ouverts_direction()`, migration 20261018160000, jamais appelee
+// jusqu'ici), a la place de `AlertesIndisponibles`.
 //
 // * Gravite : un signalement « Sécurité d'un enfant » (`prioritaire`) est
-//   urgent ; tout autre signalement ouvert est important.
-// * Le titre est redige ici depuis les donnees du serveur (categorie,
-//   matricule de l'eleve, note interne), dans slang. La note interne n'est
-//   lue que par la direction : la fonction refuse toute autre personne.
+// urgent ; tout autre signalement ouvert est important.
+// * Le titre est redige ici depuis les donnees du serveur (categorie, matricule
+// de l'eleve, note interne), dans slang. La note interne n'est lue que par la
+// direction : la fonction refuse toute autre personne.
 // * Suivi : une lecture a l'ouverture, puis une par minute tant que l'ecran
-//   ecoute. Le temps reel (DASH-BR-04) n'existe pas encore.
-// * D1-bis (03/11/2026) : la ligne mene a la page des alertes, ou le
-//   signalement se traite en feuille (examiner, transmettre, clore) ; cet
-//   adaptateur sait aussi traiter (`PortTraitementSignalement`).
-// * Une personne qui n'est pas de la direction, ou une fonction absente, rend
-//   « indisponible » : la cloche et le bandeau ne s'affichent pas.
+// ecoute. Le temps reel n'existe pas encore.
+// * D1-bis : la ligne mene a la page des alertes, ou le signalement se traite
+// en feuille (examiner, transmettre, clore) ; cet adaptateur sait aussi traiter
+// (`PortTraitementSignalement`).
+// * Une personne qui n'est pas de la direction, ou une fonction absente, rend «
+// indisponible » : la cloche et le bandeau ne s'affichent pas.
 
 import 'dart:async';
 

@@ -1,5 +1,4 @@
-// L'adaptateur Supabase des versions d'un document, cote lecteur
-// (BIBLIOTHEQUE-UNE, fil mort branche).
+// L'adaptateur Supabase des versions d'un document, cote lecteur.
 //
 // Lecture seule, par `bibliotheque_version_lecteur` (migration
 // 20261123921000) : le serveur ne rend la version publiee courante que d'un
@@ -7,8 +6,8 @@
 // taille, empreinte) mais **sans cle de stockage**. L'URL de lecture vient
 // ensuite de `TelechargementSupabase`, apres un second controle de droit.
 //
-// Le port ne connait que « la version courante » : l'historique complet est
-// une affaire de la direction (`PortBibliothequeAdmin`), pas du lecteur.
+// Le port ne connait que « la version courante » : l'historique complet est une
+// affaire de la direction (`PortBibliothequeAdmin`), pas du lecteur.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

@@ -1,5 +1,5 @@
-// RECH-1 : la route unique `/recherche`, sur le VRAI routeur, pour chaque
-// role, avec le port de demonstration (spec RECH-03 §1, §2, §4.1, §5, §10.3).
+// La route unique `/recherche`, sur le VRAI routeur, pour chaque role, avec le
+// port de demonstration.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -62,7 +62,6 @@ void main() {
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
   group('une route, tous les roles', () {
-    // BE-2b : l'associe n'a ni recherche ni autre page que les candidatures.
     for (final AppRole role in AppRole.values.where(
       (AppRole r) => r != AppRole.associe,
     )) {

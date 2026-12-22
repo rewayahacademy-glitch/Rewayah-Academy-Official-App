@@ -1,8 +1,7 @@
-// NAV-REFONTE 2b (directeur, 10/11/2026) : le halo vert du cercle Compte, «
-// la salle est ouverte ». Il ne calcule rien lui-meme : il lit le calcul
-// unique de chaque role (tuteur : `salleOuverteDuFoyerProvider`, celui de
-// l'Accueil ; enseignant : `carteSeanceEnseignantProvider`, celui de la
-// Journee), et son bouton appelle le geste du bouton de ces ecrans.
+// Il ne calcule rien lui-meme : il lit le calcul unique de chaque role (tuteur
+// : `salleOuverteDuFoyerProvider`, celui de l'Accueil ; enseignant :
+// `carteSeanceEnseignantProvider`, celui de la Journee), et son bouton appelle
+// le geste du bouton de ces ecrans.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,8 +47,7 @@ enum SourceSalle {
   /// La carte de la Journee de l'enseignant (`carteSeanceEnseignantProvider`).
   journee,
 
-  /// La carte de la Classe de l'eleve adulte, celle de son Accueil
-  /// (`entreeGroupeProvider`, NAV-REFONTE 2c).
+  /// La carte de la Classe de l'eleve adulte, celle de son Accueil.
   adulte,
 }
 
@@ -87,10 +85,9 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
   @override
   Widget build(BuildContext context) => switch (widget.source) {
     // Le tuteur : l'instant de l'HorlogeServeurPartagee de la coquille, celui
-    // de l'Accueil et de la Classe.
-    // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : le cercle s'allume
-    // a T-5 pile, au meme instant que le bouton de l'Accueil et de la Classe
-    // (meme minuteur unique, sur l'ancre serveur).
+    // de l'Accueil et de la Classe. Le cercle s'allume a T-5 pile, au meme
+    // instant que le bouton de l'Accueil et de la Classe (meme minuteur unique,
+    // sur l'ancre serveur).
     SourceSalle.foyer => BasculeEntreeEleves(
       eleveIds: <String>[
         for (final ProfilEleveFoyer e
@@ -104,10 +101,9 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
             _avec(_haloTuteur(r, instant)),
       ),
     ),
-    // L'enseignant : la cadence de la Journee (meme horloge, memes bascules
-    // a l'instant exact, chaque minute pleine), jamais un autre battement.
-    // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : T-5 a l'heure du
-    // serveur ; sans ancre, le halo reste eteint jusqu'au debut.
+    // L'enseignant : la cadence de la Journee (meme horloge, memes bascules a
+    // l'instant exact, chaque minute pleine), jamais un autre battement. T-5 a
+    // l'heure du serveur ; sans ancre, le halo reste eteint jusqu'au debut.
     SourceSalle.journee => _journee(
       ref.watch(ancreServeurMesureeProvider).value,
     ),
@@ -150,7 +146,7 @@ EtatHaloCompte? _haloTuteur(WidgetRef ref, DateTime? instant) {
   );
   if (ouverte == null) return null;
   final ProfilEleveFoyer eleve = ouverte.eleve;
-  // C1-FENETRE : le filtre de l'avant-salle (T-20 a T-5) est dans
+  // Le filtre de l'avant-salle (T-20 a T-5) est dans
   // `salleOuverteDuFoyerProvider`, par enfant (revue adverse, points 2 et 3).
   return EtatHaloCompte.salle(
     action: t.classe.seance.rejoindreAvec(prenom: eleve.prenom),
@@ -189,8 +185,8 @@ EtatHaloCompte? _haloEnseignant(
   );
 }
 
-/// Un seul halo a la fois, le plus prioritaire l'emporte (planche du 09/11) :
-/// Urgent, puis la salle ouverte, puis Nouveau.
+/// Un seul halo a la fois, le plus prioritaire l'emporte : Urgent, puis la
+/// salle ouverte, puis Nouveau.
 EtatHaloCompte? haloPrioritaire({
   required EtatHaloCompte? notifications,
   required EtatHaloCompte? salle,

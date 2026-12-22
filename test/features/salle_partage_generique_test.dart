@@ -1,19 +1,17 @@
-// Lot PARTAGE-GENERIQUE (directeur, 11/11/2026 ; CAHIER-SALLE §7) : le
-// partage en direct est commun a tout support.
+// Le partage en direct est commun a tout support.
 //
 // 1. Le message de presentation : compatibilite dans les deux sens (une
-//    application ancienne lit un message nouveau, une application nouvelle
-//    lit un message ancien), paquet abime.
+// application ancienne lit un message nouveau, une application nouvelle lit un
+// message ancien), paquet abime.
 // 2. Le support presente : Coran, support connu, support inconnu.
 // 3. De bout en bout, dans la vraie `SallePage` : l'enseignant partage le
-//    support de demonstration, l'eleve le voit, tourner la page suit, le
-//    pointeur s'y pose au meme endroit de la page.
-// 4. La reprise : par Classe et par support, jamais dans la memoire du
-//    Coran ; sans la migration, une phrase, pas une erreur.
+// support de demonstration, l'eleve le voit, tourner la page suit, le pointeur
+// s'y pose au meme endroit de la page.
+// 4. La reprise : par Classe et par support, jamais dans la memoire du Coran ;
+// sans la migration, une phrase, pas une erreur.
 // 5. Le lecteur simple de pages d'images.
 //
-// Captures (docs/current/captures/E2E/partage-generique/) seulement avec
-// CAPTURE_DIR.
+// Captures seulement avec CAPTURE_DIR.
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -486,8 +484,7 @@ void main() {
         reprise: reprise,
         coran: coran,
       );
-      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 ; arbitrage du pilote) :
-      // toucher la couverture ouvre ET partage, une seule action.
+      // Toucher la couverture ouvre ET partage, une seule action.
       await _toucherCle(tester, 'bibliotheque-deplier-${demo.id}');
       expect(moteurEnseignant.contenusPresentesDemandes, isNotEmpty);
       expect(_pageDemo(1), findsOneWidget);
@@ -680,8 +677,7 @@ void main() {
       final Finder note = find.byKey(
         ValueKey<String>('bibliotheque-note-${demo.id}'),
       );
-      // SALLE-UN-SEUL-CORPS : la couverture a deja partage (la note vient
-      // avec le partage).
+      // La couverture a deja partage (la note vient avec le partage).
       expect(moteur.contenusPresentesDemandes.last.support, demo.id);
       expect(_pageDemo(1), findsOneWidget);
       await tester.pumpAndSettle();

@@ -1,7 +1,7 @@
-// L1-SESSION (audit A1, P0-A, 03/12/2026) : un code de connexion accepte par
-// le serveur fait quitter l'ecran « Lien envoye » sans attendre un evenement
-// du flux d'authentification (qui pouvait ne jamais venir), et le bouton ne
-// redevient pas actif : le meme code n'est jamais renvoye.
+// Un code de connexion accepte par le serveur fait quitter l'ecran « Lien
+// envoye » sans attendre un evenement du flux d'authentification (qui pouvait
+// ne jamais venir), et le bouton ne redevient pas actif : le meme code n'est
+// jamais renvoye.
 
 import 'dart:async';
 
@@ -168,7 +168,7 @@ void main() {
     },
   );
 
-  // R3 : la preuve en image (CAPTURE_DIR, sinon sautee), 390 de large.
+  // La preuve en image (CAPTURE_DIR, sinon sautee), 390 de large.
   group('captures L1-SESSION', skip: capture.sautSansCapture, () {
     setUpAll(capture.chargerPolicesDuDepot);
     setUp(capture.masquerRubanDebug);

@@ -19,16 +19,15 @@ import 'lignes_compte.dart' show ligneCanalAide, ligneWhatsappAcademie;
 
 /// L'aide et le contact de l'academie (`/tuteur/compte/aide`).
 ///
-/// Aucun canal n'est encore decide (DB-CPT-07 : courriel ou page d'aide a
-/// fournir par le directeur) : l'ecran le dit, sans bouton « Contacter » qui
-/// ne menerait nulle part, sans FAQ inventee. Le jour ou le port rend un
+/// Aucun canal n'est encore decide : l'ecran le dit, sans bouton « Contacter »
+/// qui ne menerait nulle part, sans FAQ inventee. Le jour ou le port rend un
 /// canal, son adresse s'affiche telle que l'academie la publie.
 class AideComptePage extends ConsumerWidget {
   /// Cree la page.
   const AideComptePage({super.key, this.onRetour});
 
-  /// Le retour de l'en-tete ; par defaut, le Compte du tuteur. « Mon
-  /// espace » de l'eleve adulte (EA-4) y passe son propre retour.
+  /// Le retour de l'en-tete ; par defaut, le Compte du tuteur. « Mon espace »
+  /// de l'eleve adulte y passe son propre retour.
   final VoidCallback? onRetour;
 
   @override

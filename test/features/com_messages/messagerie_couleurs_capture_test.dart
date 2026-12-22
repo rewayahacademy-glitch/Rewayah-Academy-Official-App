@@ -1,6 +1,6 @@
-// MESSAGERIE-COULEURS : captures R3 de la liste des conversations sur
-// ordinateur (1440 x 900), francais et arabe, clair et sombre (sautees sans
-// CAPTURE_DIR). Le volet de conversation est capture dans
+// Captures R3 de la liste des conversations sur ordinateur (1440 x 900),
+// francais et arabe, clair et sombre (sautees sans CAPTURE_DIR). Le volet de
+// conversation est capture dans
 // `test/features/admin_candidature/conversation_mise_en_page_test.dart`.
 
 import 'package:flutter/material.dart';

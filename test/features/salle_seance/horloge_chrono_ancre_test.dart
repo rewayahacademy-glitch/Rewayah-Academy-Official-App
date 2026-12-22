@@ -16,7 +16,6 @@ import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart';
 
 import '../../fixtures/tuteur/faux_seances_famille.dart';
 
-/// Un chronometre monotone pilote par le test.
 class _Chrono implements Stopwatch {
   Duration ecoule = Duration.zero;
 

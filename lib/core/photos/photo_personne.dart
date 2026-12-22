@@ -1,12 +1,10 @@
-// Une seule photo par personne, la meme partout (PHOTOS-2a, PLAN-LOTS §11).
+// Une seule photo par personne, la meme partout.
 //
-// Demande du directeur (03/11/2026) : « pour les photos il faut penser a les
-// synchroniser partout ou elles doivent etre, et c'est pour tous les roles ».
 //
 // La regle de qui voit quoi vit au serveur (`photos_personnes`, migration
 // 20261107300000) : un ecran demande la photo d'une personne par son
-// identifiant de profil, et recoit son seau et sa cle seulement s'il a le
-// droit de la voir. Sinon, rien : `AvatarTile` montre les initiales.
+// identifiant de profil, et recoit son seau et sa cle seulement s'il a le droit
+// de la voir. Sinon, rien : `AvatarTile` montre les initiales.
 //
 // L'URL signee vit 600 s au serveur. Le fournisseur se relit seul avant
 // (`dureeVieUrl`), et il est `autoDispose` : une URL n'est jamais gardee
@@ -58,14 +56,14 @@ abstract interface class PortPhotos {
   /// Pose (ou retire, avec `null`) sa propre photo.
   Future<SourcePhoto?> poserMaPhoto(String? cle);
 
-  /// CAND-PHOTO : le candidat (candidature en cours, compte pas encore
-  /// actif) pose (ou retire) sa photo, celle qu'il gardera enseignant.
+  /// Le candidat (candidature en cours, compte pas encore actif) pose (ou
+  /// retire) sa photo, celle qu'il gardera enseignant.
   Future<SourcePhoto?> poserPhotoCandidat(String? cle);
 
-  /// PHOTO-CAPACITE (04/11/2026) : vrai si la personne connectee peut poser
-  /// sa propre photo. C'est la regle du serveur (`photo_adulte_moi()` :
-  /// compte valide et adulte, `private.photo_adulte`), la meme que celle de
-  /// `poser_ma_photo` et de l'ecriture dans le seau.
+  /// Vrai si la personne connectee peut poser sa propre photo. C'est la regle
+  /// du serveur (`photo_adulte_moi()` : compte valide et adulte,
+  /// `private.photo_adulte`), la meme que celle de `poser_ma_photo` et de
+  /// l'ecriture dans le seau.
   Future<bool> peutPoserMaPhoto();
 }
 
@@ -138,11 +136,11 @@ final FutureProviderFamily<String?, String> photoPersonneProvider =
       return url;
     });
 
-/// PHOTO-CAPACITE : la personne connectee peut-elle poser sa photo ? Relue
-/// quand la personne change. Une lecture refusee ou impossible n'est jamais
-/// un oui : le lien « Choisir une photo » reste cache tant que la reponse
-/// n'est pas lue, et en cas d'erreur (aucune nouvelle tentative
-/// automatique : on ne propose pas un geste qu'on n'a pas verifie).
+/// La personne connectee peut-elle poser sa photo ? Relue quand la personne
+/// change. Une lecture refusee ou impossible n'est jamais un oui : le lien «
+/// Choisir une photo » reste cache tant que la reponse n'est pas lue, et en cas
+/// d'erreur (aucune nouvelle tentative automatique : on ne propose pas un geste
+/// qu'on n'a pas verifie).
 final FutureProvider<bool> peutPoserMaPhotoProvider =
     FutureProvider.autoDispose<bool>((Ref ref) {
       ref.watch(
@@ -154,9 +152,9 @@ final FutureProvider<bool> peutPoserMaPhotoProvider =
 /// Le seau ou un adulte range sa propre photo : celui que le serveur rend pour
 /// lui (`photos_enseignants` pour un enseignant, `avatars` sinon).
 ///
-/// PE-B10 (relecture du 20/11, S2) : cette lecture fait partie de l'envoi de
-/// la photo ; elle se reessaie seule sur une panne passagere, pour que la
-/// phrase « meme apres deux nouveaux essais » soit vraie sur ce chemin aussi.
+/// PE-B10 : cette lecture fait partie de l'envoi de la photo ; elle se reessaie
+/// seule sur une panne passagere, pour que la phrase « meme apres deux nouveaux
+/// essais » soit vraie sur ce chemin aussi.
 Future<String> seauDeMaPhoto(
   PortPhotos port,
   String moi, {

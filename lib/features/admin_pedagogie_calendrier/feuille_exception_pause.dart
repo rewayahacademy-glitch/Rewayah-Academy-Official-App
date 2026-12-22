@@ -1,7 +1,6 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : la pause d'exception accordee par
-// la direction (maladie soudaine, interruption accordee) : l'eleve, le motif, le
-// dernier jour. Sans preavis, jamais dans le passe ; elle ne compte pas dans le
-// plafond de la famille.
+// La pause d'exception accordee par la direction (maladie soudaine,
+// interruption accordee) : l'eleve, le motif, le dernier jour. Sans preavis,
+// jamais dans le passe ; elle ne compte pas dans le plafond de la famille.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -197,8 +196,8 @@ class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Les phrases en tete du corps, a la meme place avant et apres le
-        // choix de l'eleve (arbitrage du pilote du 04/12/2026, point 3d).
+        // Les phrases en tete du corps, a la meme place avant et apres le choix
+        // de l'eleve.
         Text(p.exceptionPhrase, style: textes.bodyMedium),
         if (moisMax != null) ...<Widget>[
           Ecart.vSm,

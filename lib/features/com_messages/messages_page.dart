@@ -80,38 +80,37 @@ class MemoireMessages {
   /// La recherche des fils, partagee par les listes de chaque adresse.
   final RechercheFilsControleur recherche = RechercheFilsControleur();
 
-  /// La derniere liste lue, ou `null` avant la premiere lecture reussie.
-  /// PERF-C : la premiere page, quand la liste se lit par pages.
+  /// La derniere liste lue, ou `null` avant la premiere lecture reussie. La
+  /// premiere page, quand la liste se lit par pages.
   List<ResumeFil>? liste;
 
-  /// PERF-C : ou lire la page qui suit [liste] (`null` : rien apres).
+  /// Ou lire la page qui suit [liste] (`null` : rien apres).
   CurseurFils? suivante;
 
-  /// PERF-C : le rang de la veille des messages au depart de la lecture de
-  /// [liste] (`-1` : inconnu), et l'instant de ce depart.
+  /// Le rang de la veille des messages au depart de la lecture de [liste] (`-1`
+  /// : inconnu), et l'instant de ce depart.
   int rang = -1;
 
   /// L'instant du depart de la lecture de [liste].
   DateTime lueA = DateTime.fromMillisecondsSinceEpoch(0);
 
-  /// PERF-C (29/11/2026) : vrai quand [liste] vaut encore la reponse du
-  /// serveur : aucun signal des messages depuis sa lecture ([rangActuel]
-  /// inchange) et lue il y a moins de [AppDelais.memoireListeMessages]. Ouvrir
-  /// un fil pose une nouvelle page au-dessus de la liste ; elle ne relit plus
-  /// toute la messagerie (`com_lister_fils`, 1 s de base) quand rien n'a
-  /// bouge.
+  /// Vrai quand [liste] vaut encore la reponse du serveur : aucun signal des
+  /// messages depuis sa lecture ([rangActuel] inchange) et lue il y a moins de
+  /// [AppDelais.memoireListeMessages]. Ouvrir un fil pose une nouvelle page
+  /// au-dessus de la liste ; elle ne relit plus toute la messagerie
+  /// (`com_lister_fils`, 1 s de base) quand rien n'a bouge.
   bool aJour(int rangActuel, DateTime maintenant) =>
       liste != null &&
       rang == rangActuel &&
       maintenant.difference(lueA) < AppDelais.memoireListeMessages;
 }
 
-/// BULLES-MESSAGERIE (directeur, 16/11/2026) : la largeur fixe de la liste des
-/// conversations ; la conversation prend le reste.
+/// La largeur fixe de la liste des conversations ; la conversation prend le
+/// reste.
 const double largeurListeConversations = 360;
 
-/// BULLES-MESSAGERIE : le panneau « Contexte » est ferme par defaut sous cette
-/// largeur d'ecran ; l'icone « info » de la barre de la conversation l'ouvre.
+/// Le panneau « Contexte » est ferme par defaut sous cette largeur d'ecran ;
+/// l'icone « info » de la barre de la conversation l'ouvre.
 const double largeurContexteOuvertParDefaut = 1600;
 
 /// La memoire de l'espace des Messages (voir [MemoireMessages]).
@@ -128,8 +127,8 @@ class MessagesPage extends StatelessWidget {
   /// Cree la page.
   const MessagesPage({super.key, this.filId, this.cheminRetour});
 
-  /// Le fil demande par l'adresse (`/messages/:filId`), s'il y en a un.
-  /// Jamais une autorisation : le port decide (COM-BR-01).
+  /// Le fil demande par l'adresse (`/messages/:filId`), s'il y en a un. Jamais
+  /// une autorisation : le port decide.
   final String? filId;
 
   /// Ou mene le retour : la page du role d'ou l'on vient, donnee par le
@@ -142,9 +141,9 @@ class MessagesPage extends StatelessWidget {
       filOuvert: filId != null,
     );
     final String cible = '$liste/${Uri.encodeComponent(id)}';
-    // H19-G : passer d'un fil a un autre (liste et fil cote a cote) remplace
-    // le fil dans l'historique, comme un onglet ; ouvrir un fil depuis la
-    // liste ajoute un pas, que la fleche du fil recule.
+    // Passer d'un fil a un autre (liste et fil cote a cote) remplace le fil
+    // dans l'historique, comme un onglet ; ouvrir un fil depuis la liste ajoute
+    // un pas, que la fleche du fil recule.
     if (filId != null) {
       sansEntreeNouvelle(context, () => GoRouter.of(context).go(cible));
     } else {
@@ -183,9 +182,8 @@ class MessagesPage extends StatelessWidget {
       _ => null,
     };
     if (filId != null && conversationPleinEcran(context)) {
-      // MESSAGERIE-PLEIN-ECRAN : au telephone, la conversation est une page
-      // a elle (une barre compacte, le fil, le champ) ; ni titre ni barre
-      // globale au-dessus.
+      // Au telephone, la conversation est une page a elle (une barre compacte,
+      // le fil, le champ) ; ni titre ni barre globale au-dessus.
       return PageConversationPleinEcran(
         child: EspaceMessagesMetier(
           filId: filId,
@@ -205,15 +203,15 @@ class MessagesPage extends StatelessWidget {
         null => null,
       },
       defilante: false,
-      // BANDE-SUITE (11/11/2026) : la liste des conversations passe sous la
-      // barre flottante. Un fil ouvert garde l'encart hors de son corps : sa
-      // saisie, fixe en bas, reste au-dessus de la barre.
+      // La liste des conversations passe sous la barre flottante. Un fil ouvert
+      // garde l'encart hors de son corps : sa saisie, fixe en bas, reste
+      // au-dessus de la barre.
       encartBasDansLeCorps: filId == null,
       child: EspaceMessagesMetier(
         filId: filId,
         onOuvrirFil: (String id) => _ouvrirFil(context, id),
-        // COM-R-3, constat 8 : le meme retour, dans la ligne compacte du
-        // fil quand la tete de la page defile avec les messages.
+        // Constat 8 : le meme retour, dans la ligne compacte du fil quand la
+        // tete de la page defile avec les messages.
         onRetourFil: switch ((filId, cheminRetour)) {
           (String _, final String chemin) => () => unawaited(
             _retour(context, chemin),
@@ -255,9 +253,9 @@ class EspaceMessagesMetier extends ConsumerStatefulWidget {
   /// Ouvre un objet lie du panneau ; par defaut, le routeur.
   final ValueChanged<String>? onOuvrirObjet;
 
-  /// Le retour de la page quand un fil est ouvert (vers la liste), ou
-  /// `null` : le fil le pose dans sa ligne compacte quand la tete de la page
-  /// defile avec les messages (COM-R-3, constat 8).
+  /// Le retour de la page quand un fil est ouvert (vers la liste), ou `null` :
+  /// le fil le pose dans sa ligne compacte quand la tete de la page defile avec
+  /// les messages.
   final VoidCallback? onRetourFil;
 
   /// L'heure courante, pour la liste.
@@ -267,8 +265,8 @@ class EspaceMessagesMetier extends ConsumerStatefulWidget {
   /// (`FilContextuel.pleinEcran`).
   final bool pleinEcran;
 
-  /// La cle de la phrase « Choisissez une conversation », pour les tests.
-  /// PERF-C : le pied de la liste lue par pages.
+  /// La cle de la phrase « Choisissez une conversation », pour les tests. Le
+  /// pied de la liste lue par pages.
   static const ValueKey<String> clePied = ValueKey<String>(
     'messages-pied-de-liste',
   );
@@ -287,23 +285,23 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
       const AsyncValue<List<ResumeFil>>.loading();
   AsyncValue<FilMetier?> _fil = const AsyncValue<FilMetier?>.loading();
 
-  /// FLUIDITE-2 : les fils marques lus d'avance, par identifiant, tant que le
-  /// serveur n'a pas confirme (`lib/core/fluidite/action_anticipee.dart`).
-  /// Leur badge est retire tout de suite ; un echec le remet, sans message
-  /// (rouvrir le fil relance la lecture).
+  /// Les fils marques lus d'avance, par identifiant, tant que le serveur n'a
+  /// pas confirme (`lib/core/fluidite/action_anticipee.dart`). Leur badge est
+  /// retire tout de suite ; un echec le remet, sans message (rouvrir le fil
+  /// relance la lecture).
   final Map<String, ActionAnticipee> _lectures = <String, ActionAnticipee>{};
 
-  /// PERF-C (29/11/2026) : la liste lue par pages de 50 (`PortPagesFils`,
-  /// `com_lister_fils_resume`). Les pages deja lues, le curseur qui suit
-  /// chacune (`null` : derniere page), et la page montree. Un port sans pages
-  /// (demonstration, faux) rend tout en une page : rien ne change.
+  /// La liste lue par pages de 50 (`PortPagesFils`, `com_lister_fils_resume`).
+  /// Les pages deja lues, le curseur qui suit chacune (`null` : derniere page),
+  /// et la page montree. Un port sans pages (demonstration, faux) rend tout en
+  /// une page : rien ne change.
   final List<List<ResumeFil>> _pages = <List<ResumeFil>>[];
   final List<CurseurFils?> _apres = <CurseurFils?>[];
   int _pageMontree = 0;
   bool _suiteEnCours = false;
 
-  /// PERF-C : ce que la liste demande de plus (filtre ou recherche sur TOUS
-  /// les fils), et vrai pendant la lecture des pages qui y repondent.
+  /// Ce que la liste demande de plus (filtre ou recherche sur TOUS les fils),
+  /// et vrai pendant la lecture des pages qui y repondent.
   BesoinListeFils _besoin = BesoinListeFils.rien;
   bool _lectureBesoin = false;
 
@@ -346,8 +344,8 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
 
   String? _memoireFil;
 
-  /// MESSAGERIE-TEMPS-REEL : le porteur du fil a l'ecran, garde pour le
-  /// fermer au demontage (le `ref` n'y est plus lisible).
+  /// Le porteur du fil a l'ecran, garde pour le fermer au demontage (le `ref`
+  /// n'y est plus lisible).
   late final FilAfficheControleur _filAffiche;
 
   @override
@@ -379,7 +377,7 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
           apercu: f.apercu,
           apercuPhoto: f.apercuPhoto,
           dernierMessageLe: f.dernierMessageLe,
-          // Ouvert : lu par l'equipe, donc plus nouveau (NOUVEAU-FILS).
+          // Ouvert : lu par l'equipe, donc plus nouveau.
         )
       else
         f,
@@ -399,8 +397,8 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
       _liste = AsyncValue<List<ResumeFil>>.data(connue);
       _pages.add(connue);
       _apres.add(memoire.suivante);
-      // PERF-C : relue seulement si un signal est arrive depuis, ou si elle
-      // date ([MemoireMessages.aJour]).
+      // Relue seulement si un signal est arrive depuis, ou si elle date
+      // ([MemoireMessages.aJour]).
       if (!memoire.aJour(
         ref.read(etatVeilleMessagesProvider).rang,
         DateTime.now(),
@@ -423,10 +421,9 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     if (id != ancien.filId && id != null) _chargerFil(id);
   }
 
-  /// MESSAGERIE-TEMPS-REEL (14/11/2026) : un signal du serveur (message recu,
-  /// lecture faite ailleurs) relit la liste et le fil ouvert, sans squelette ;
-  /// un echec garde ce qui est montre. Un message arrive dans le fil ouvert
-  /// est marque lu, puisqu'il est a l'ecran.
+  /// Un signal du serveur (message recu, lecture faite ailleurs) relit la liste
+  /// et le fil ouvert, sans squelette ; un echec garde ce qui est montre. Un
+  /// message arrive dans le fil ouvert est marque lu, puisqu'il est a l'ecran.
   Future<void> _relireEnDirect() async {
     unawaited(_chargerListe(silencieux: true));
     final String? id = widget.filId;
@@ -451,9 +448,9 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
   /// Lit la liste. [silencieux] : relecture apres une action (lu, envoi),
   /// la liste deja montree reste en place, et un echec ne l'efface pas.
   Future<void> _chargerListe({bool silencieux = false}) async {
-    // PERF-C : les lectures deja confirmees au depart de cette relecture sont
-    // dans la reponse du serveur ; elles cessent d'etre affichees d'avance
-    // quand elle arrive.
+    // Les lectures deja confirmees au depart de cette relecture sont dans la
+    // reponse du serveur ; elles cessent d'etre affichees d'avance quand elle
+    // arrive.
     final List<(String, ActionAnticipee)> confirmees =
         <(String, ActionAnticipee)>[
           for (final MapEntry<String, ActionAnticipee> e in _lectures.entries)
@@ -494,12 +491,12 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
       for (final (String id, ActionAnticipee lecture) in confirmees) {
         if (identical(_lectures[id], lecture)) _lectures.remove(id)?.dispose();
       }
-      // PERF-C : la premiere page est relue. Quand d'autres pages sont deja
-      // lues (fleches, filtre, recherche), elles restent : la nouvelle
-      // premiere page passe devant l'ancienne, dont les fils absents de la
-      // nouvelle sont gardes (un fil pousse plus bas par un message recu ne
-      // disparait pas entre deux pages), et le curseur qui suit reste celui
-      // des pages deja lues. Une autre page montree reste a l'ecran.
+      // La premiere page est relue. Quand d'autres pages sont deja lues
+      // (fleches, filtre, recherche), elles restent : la nouvelle premiere page
+      // passe devant l'ancienne, dont les fils absents de la nouvelle sont
+      // gardes (un fil pousse plus bas par un message recu ne disparait pas
+      // entre deux pages), et le curseur qui suit reste celui des pages deja
+      // lues. Une autre page montree reste a l'ecran.
       if (_pages.length > 1 || _pageMontree > 0) {
         final Set<String> nouveaux = <String>{
           for (final ResumeFil f in fils) f.id,
@@ -528,9 +525,9 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     setState(() => _liste = lue);
   }
 
-  /// PERF-C : montre la page [k] ; la page qui suit la derniere lue est
-  /// demandee au serveur. Une page suivante vide (la liste tenait juste dans
-  /// la precedente) ne s'ouvre pas : la fleche disparait.
+  /// Montre la page [k] ; la page qui suit la derniere lue est demandee au
+  /// serveur. Une page suivante vide (la liste tenait juste dans la precedente)
+  /// ne s'ouvre pas : la fleche disparait.
   Future<void> _allerPage(int k) async {
     if (k < 0 || _suiteEnCours) return;
     if (k < _pages.length) {
@@ -575,14 +572,13 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     });
   }
 
-  /// PERF-C (coordinateur, 30/11/2026 : « memes donnees affichees ») : un
-  /// filtre ou une recherche porte sur TOUS les fils. La page lit la suite,
+  /// Un filtre ou une recherche porte sur TOUS les fils. La page lit la suite,
   /// page apres page (les resultats arrivent au fur et a mesure), et s'arrete
   /// des que la reponse est complete :
   /// - « Non lus » : quand chaque fil non lu (`com_non_lus_par_objet`, tous les
-  ///   fils, une lecture legere) est lu ;
-  /// - « Nouveaux » : quand l'activite atteinte depasse 7 jours (aucun fil
-  ///   plus ancien ne peut etre nouveau) ;
+  /// fils, une lecture legere) est lu ;
+  /// - « Nouveaux » : quand l'activite atteinte depasse 7 jours (aucun fil plus
+  /// ancien ne peut etre nouveau) ;
   /// - une recherche : a la fin de la liste.
   void _auBesoin(BesoinListeFils besoin) {
     _besoin = besoin;
@@ -640,9 +636,9 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     }
   }
 
-  /// PERF-C : le pied de la liste quand elle a plus d'une page, sinon rien.
-  /// Le total n'est dit qu'une fois la derniere page atteinte (le serveur ne
-  /// le rend pas).
+  /// Le pied de la liste quand elle a plus d'une page, sinon rien. Le total
+  /// n'est dit qu'une fois la derniere page atteinte (le serveur ne le rend
+  /// pas).
   Widget? _piedDeListe() {
     if (_pages.isEmpty || (_pages.length == 1 && _apres.first == null)) {
       return null;
@@ -700,12 +696,12 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     }
   }
 
-  /// FLUIDITE-2 (DECISION-FLUIDITE §1, action instantanee) : le badge du fil
-  /// tombe tout de suite, puis `com_marquer_lu` part. `com_marquer_lu` est
-  /// idempotent cote serveur (`ON CONFLICT ... greatest(lu_jusqu_au)`) : la
-  /// cle de l'outil ne part pas au serveur. Echec : le badge revient, sans
-  /// message ; rouvrir le fil relance la lecture (« Reessayer » n'apparait que
-  /// si la personne agit encore).
+  /// Le badge du fil tombe tout de suite, puis `com_marquer_lu` part.
+  /// `com_marquer_lu` est idempotent cote serveur
+  /// (`ON CONFLICT ... greatest(lu_jusqu_au)`) : la cle de l'outil ne part pas
+  /// au serveur. Echec : le badge revient, sans message ; rouvrir le fil
+  /// relance la lecture (« Reessayer » n'apparait que si la personne agit
+  /// encore).
   Future<void> _marquerLu(String id) async {
     if (_lectures[id]?.etat == EtatAnticipe.enCours) return;
     _lectures.remove(id)?.dispose();
@@ -750,8 +746,8 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     if (mounted) unawaited(_chargerListe(silencieux: true));
   }
 
-  /// L'envoi d'un vocal (COM-FUS) : par le port des vocaux (COM-BR-03),
-  /// neutre en production ; la liste suit le vocal confirme.
+  /// L'envoi d'un vocal : par le port des vocaux, neutre en production ; la
+  /// liste suit le vocal confirme.
   Future<void> _envoyerVocal(
     String filId,
     EnregistrementVocal vocal,
@@ -769,8 +765,6 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     ref.listen<int>(
       etatVeilleMessagesProvider.select((EtatVeilleMessages e) => e.rang),
@@ -791,9 +785,8 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
           const BandeauHorsLigneCommunication(encadre: true),
           Ecart.vLg,
         ],
-        // Directeur, 20/11/2026 : l'avis « Messages pas en direct » est
-        // retire (« inutile »). Quand le temps reel tombe, la page se relit
-        // d'elle-meme sans rien afficher.
+        // Quand le temps reel tombe, la page se relit d'elle-meme sans rien
+        // afficher.
         Expanded(
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints contraintes) =>
@@ -873,8 +866,8 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     phrase: t.com.messages.choisir,
   );
 
-  /// BANDE-SUITE : l'encart bas laisse au corps par `PageShell` (la barre
-  /// flottante) ; nul quand un fil est ouvert ou hors de la barre.
+  /// L'encart bas laisse au corps par `PageShell` (la barre flottante) ; nul
+  /// quand un fil est ouvert ou hors de la barre.
   static EdgeInsets _encartBas(BuildContext context) =>
       EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom);
 
@@ -936,8 +929,8 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     }
     final FilMetier? fil = _fil.value;
     if (fil == null) {
-      // Absent ou refuse (paire non autorisee, autre foyer) : rien du fil
-      // n'est rendu, ni nom, ni objet, ni message (R-COM-02).
+      // Absent ou refuse (paire non autorisee, autre foyer) : rien du fil n'est
+      // rendu, ni nom, ni objet, ni message.
       return etat(
         const VueEtatCommunication(
           etat: EtatCommunication.permissionRefusee,
@@ -948,8 +941,8 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     return FilContextuel(
       key: ValueKey<String>('fil-contextuel-${fil.id}'),
       fil: fil,
-      // COM-BR-16 : la capacite globale vient du port neutre du socle ;
-      // tant qu'elle n'est pas lue (ou en echec), l'ecriture reste fermee.
+      // La capacite globale vient du port neutre du socle ; tant qu'elle n'est
+      // pas lue (ou en echec), l'ecriture reste fermee.
       ecritureOuverte:
           ref
               .watch(capacitesCommunicationProvider)
@@ -974,8 +967,8 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
       onEnvoyerImage: imagesDuFil(ref, fil.id).envoyer,
       onAnnulerImage: imagesDuFil(ref, fil.id).annuler,
 
-      // COM-FUS : le composer vocal seulement si la capacite `envoyerVocal`
-      // est ouverte (COM-BR-16) ; fermee en production, rien n'est rendu.
+      // Le composer vocal seulement si la capacite `envoyerVocal` est ouverte ;
+      // fermee en production, rien n'est rendu.
       onEnvoyerVocal: vocalOuvert(ref)
           ? (EnregistrementVocal v, String cle) => _envoyerVocal(fil.id, v, cle)
           : null,

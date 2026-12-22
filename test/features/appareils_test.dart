@@ -1,7 +1,7 @@
-// Appareils du foyer et appareils d'un profil eleve (lot D, sous-paquet 3) :
-// contenu, tri explicite, vide, erreur, chargement, hors ligne, introuvable,
-// retrait confirme (reponse du service, echec, annulation, hors ligne),
-// aucune limite figee, retours, composition bureau.
+// Appareils du foyer et appareils d'un profil eleve : contenu, tri explicite,
+// vide, erreur, chargement, hors ligne, introuvable, retrait confirme (reponse
+// du service, echec, annulation, hors ligne), aucune limite figee, retours,
+// composition bureau.
 
 import 'dart:async';
 
@@ -246,7 +246,7 @@ void main() {
         service: _foyer()..attenteLecture = Completer<void>(),
         horsLigne: true,
       );
-      // EA-HL-DOUBLE-1 : le bandeau dit le reseau, le bloc dit ce qui manque.
+      // Le bandeau dit le reseau, le bloc dit ce qui manque.
       expectSansDonnees(t.appareils.foyer.sansDonnees);
     });
 
@@ -405,8 +405,8 @@ void main() {
       expect(find.text(t.appareils.revoquer), findsNothing);
       expect(find.text(t.appareils.eleve.horsLigne), findsOneWidget);
       expect(find.text(t.appareils.plateforme.android), findsOneWidget);
-      // La note dit ce qui ne peut pas se faire et quand, sans redire le
-      // reseau que porte le bandeau (EA-HL-DOUBLE-1c).
+      // La note dit ce qui ne peut pas se faire et quand, sans redire le reseau
+      // que porte le bandeau.
       expectAvecDonnees();
     });
 
@@ -566,8 +566,7 @@ void main() {
     );
   });
 
-  // EA-HL-DOUBLE-1c : sombre, Interface guidee et 1440 des appareils hors
-  // ligne (revue EA-HL-DOUBLE-1-R, m4). Sautees sans CAPTURE_DIR.
+  // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1c', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -642,9 +641,8 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1 (reprise) : captures de preuve des appareils hors ligne,
-  // sans donnees (le bloc dit ce qui manque) et avec donnees (le bandeau
-  // seul). Sautees sans CAPTURE_DIR.
+  // Captures de preuve des appareils hors ligne, sans donnees (le bloc dit ce
+  // qui manque) et avec donnees (le bandeau seul). Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

@@ -14,9 +14,8 @@ import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/menu_filtre.dart';
 import 'plages.dart';
 
-/// Les raccourcis de la feuille (DISPO-1, decides par delegation le 09/10).
+/// Les raccourcis de la feuille.
 ///
-/// « Soiree » : 17 h a 23 h, la plage que le directeur cite en exemple.
 /// « Matinee » : 8 h a 12 h. « Week-end » : samedi et dimanche, sans toucher
 /// aux heures.
 abstract final class RaccourcisPlage {
@@ -116,8 +115,7 @@ class _FeuillePlageEtat extends ConsumerState<FeuillePlage> {
     _modifiee = p;
     _existantes = <HeureSemaine>{...widget.existantes};
     _jours = <int>{if (p != null) p.jour};
-    // K-57 : deduit d'abord. Une plage touchee donne ses heures ; un ajout
-    // part de la soiree, la plage que cite le directeur.
+    // K-57 : deduit d'abord.
     _de = p?.de ?? RaccourcisPlage.soireeDe;
     _a = p?.a ?? RaccourcisPlage.soireeA;
   }
@@ -241,10 +239,9 @@ class _FeuillePlageEtat extends ConsumerState<FeuillePlage> {
       a: libelleA(_a),
     );
     if (plan.vide) {
-      // Rien n'est envoye : la feuille ne dit pas « enregistree » si rien
-      // n'est parti depuis son ouverture (DISPO-1b, decide par delegation le
-      // 09/10). Apres un echec, un plan vide veut dire que tout est passe.
-      // Rien n'a change : une information, jamais une coche.
+      // Rien n'est envoye : la feuille ne dit pas « enregistree » si rien n'est
+      // parti depuis son ouverture. Apres un echec, un plan vide veut dire que
+      // tout est passe. Rien n'a change : une information, jamais une coche.
       Navigator.of(context).pop<RetourFeuillePlage>(
         _aEnvoye
             ? (message: reussite, nature: NatureAvis.reussite)
@@ -460,7 +457,7 @@ class _FeuillePlageEtat extends ConsumerState<FeuillePlage> {
           ),
         ],
         // Une plage identique ou contenue ne reunit rien : elle se dit deja
-        // posee, jamais comme une fusion (DISPO-1b).
+        // posee, jamais comme une fusion.
         for (final Plage posee in plan.dejaPosees) ...<Widget>[
           Ecart.vMd,
           TexteSansCoupure(

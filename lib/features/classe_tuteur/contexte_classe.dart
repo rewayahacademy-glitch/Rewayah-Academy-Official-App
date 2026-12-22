@@ -135,9 +135,9 @@ class CadreClasse extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Ligne 7 (27/10/2026) : la classe etait la, la relecture (veille de
-    // fraicheur) ne la trouve plus : « Cette classe n'existe plus. », retour
-    // a l'accueil du role.
+    // Ligne 7 : la classe etait la, la relecture (veille de fraicheur) ne la
+    // trouve plus : « Cette classe n'existe plus. », retour a l'accueil du
+    // role.
     ref.listen<AsyncValue<ContexteClasse?>>(contexteClasseProvider(cle), (
       AsyncValue<ContexteClasse?>? avant,
       AsyncValue<ContexteClasse?> apres,

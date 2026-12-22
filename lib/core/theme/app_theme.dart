@@ -36,8 +36,7 @@ abstract final class AppTheme {
             );
     final scheme = _schemaDepuisPalette(palette, brightness);
     // Boutons et champs au rayon `sm` (12), comme le documente `AppRadius` et
-    // comme le mesurent les maquettes (decisions du coordinateur, section 3,
-    // point 2). Les cartes gardent `md` (16).
+    // comme le mesurent les maquettes. Les cartes gardent `md` (16).
     const forme = RoundedRectangleBorder(borderRadius: AppRadius.arrondiSm);
     const formeCarte = RoundedRectangleBorder(
       borderRadius: AppRadius.arrondiMd,
@@ -92,8 +91,8 @@ abstract final class AppTheme {
       materialTapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
       splashFactory: NoSplash.splashFactory,
-      // TRANSITIONS (11/11/2026) : toutes les pages Material suivent le
-      // catalogue unique (`AppTransitions`), jamais un ecran a part.
+      // TRANSITIONS : toutes les pages Material suivent le catalogue unique
+      // (`AppTransitions`), jamais un ecran a part.
       pageTransitionsTheme: AppTransitions.theme,
       hoverColor: palette.calqueInteraction(),
       highlightColor: palette.calqueInteraction(presse: true),
@@ -154,7 +153,7 @@ abstract final class AppTheme {
       ),
       // Un onglet est un libelle de navigation : Plus Jakarta Sans
       // (`labelLarge`), pas le `titleSmall` DM Sans que Material 3 pose par
-      // defaut (decisions du coordinateur 3.4, revue phase 0, jetons D5).
+      // defaut.
       tabBarTheme: TabBarThemeData(
         labelStyle: texte.labelLarge,
         unselectedLabelStyle: texte.labelLarge,
@@ -174,12 +173,12 @@ abstract final class AppTheme {
           borderRadius: AppRadius.arrondiFeuille,
         ),
       ),
-      // LISTES-1 (23/10/2026). Sans ces deux themes, Material posait ses
-      // defauts : une infobulle gris 700 a 90 % (blanche a 90 % en sombre,
-      // rayon 4, attente nulle) que `PopupMenuButton` colle sur tout
-      // declencheur, et un menu `surfaceSunken` a rayon 4 et ombre noire,
-      // contraste 1,015:1 contre le fond de page. C'est le « petit panneau
-      // sombre et transparent » vu au clic sur le bouton d'action.
+      // Sans ces deux themes, Material posait ses defauts : une infobulle gris
+      // 700 a 90 % (blanche a 90 % en sombre, rayon 4, attente nulle) que
+      // `PopupMenuButton` colle sur tout declencheur, et un menu
+      // `surfaceSunken` a rayon 4 et ombre noire, contraste 1,015:1 contre le
+      // fond de page. C'est le « petit panneau sombre et transparent » vu au
+      // clic sur le bouton d'action.
       //
       // Infobulle : opaque (surface inverse), rayon des pastilles, corps
       // `labelMedium`. Elle attend [AppMouvement.plafond] avant de paraitre
@@ -234,10 +233,8 @@ abstract final class AppTheme {
         // **Un champ inerte et un champ actif ne peuvent pas porter le meme
         // filet.** Les deux appelaient `contour` a l'identique : rien, a
         // l'ecran, ne distinguait un champ qui attend une frappe d'un champ qui
-        // n'en acceptera jamais. Sur un fond `surfaceSunken`, deja creux, le
-        // champ courriel de `TUT-00` se lisait donc comme desactive. L'inerte
-        // passe au filet le plus faible de la rampe, l'actif garde le filet
-        // porteur de sens (`01-systeme-visuel.md` section 2).
+        // n'en acceptera jamais. L'inerte passe au filet le plus faible de la
+        // rampe, l'actif garde le filet porteur de sens.
         disabledBorder: bord(AppInkColorSource.contourInerte),
         focusedBorder: bord(AppInkColorSource.focus, largeur: 2),
         errorBorder: bord(AppInkColorSource.erreur, largeur: 2),

@@ -1,15 +1,15 @@
-// D1-bis (03/11/2026) : la direction traite un signalement d'enseignant,
-// depuis ses alertes : examiner, rediger le message pour la famille, le
-// transmettre, clore (migration 20261106200000).
+// La direction traite un signalement d'enseignant, depuis ses alertes :
+// examiner, rediger le message pour la famille, le transmettre, clore
+// (migration 20261106200000).
 //
-// * Ce que la direction peut faire sur un signalement est rendu par le
-//   serveur, ligne par ligne (`peut_examiner`, `peut_rediger`,
-//   `peut_transmettre`, `peut_clore`, `motif_cloture_requis`) : l'ecran lit
-//   ces capacites, jamais un role.
+// * Ce que la direction peut faire sur un signalement est rendu par le serveur,
+// ligne par ligne (`peut_examiner`, `peut_rediger`, `peut_transmettre`,
+// `peut_clore`, `motif_cloture_requis`) : l'ecran lit ces capacites, jamais un
+// role.
 // * Toute transition est verifiee par le serveur (ordre, compte valide,
-//   journal) ; l'application ne fait que demander.
+// journal) ; l'application ne fait que demander.
 // * La source : l'adaptateur des alertes, quand il sait aussi traiter
-//   (`AlertesSupabase`) ; sinon « indisponible », jamais un faux succes.
+// (`AlertesSupabase`) ; sinon « indisponible », jamais un faux succes.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

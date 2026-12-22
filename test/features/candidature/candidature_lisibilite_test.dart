@@ -1,7 +1,7 @@
-// CAND-01 : la lisibilite du parcours entier. A chaque etape (presentation,
-// chaque question, grille, recapitulatif) et pour chaque configuration (320 a
-// 1440, texte x1 et x2, francais et arabe de droite a gauche) : aucun
-// debordement, aucun mot coupe ni tronque, un seul bouton plein.
+// La lisibilite du parcours entier. A chaque etape (presentation, chaque
+// question, grille, recapitulatif) et pour chaque configuration (320 a 1440,
+// texte x1 et x2, francais et arabe de droite a gauche) : aucun debordement,
+// aucun mot coupe ni tronque, un seul bouton plein.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,12 +1,7 @@
-// V1-BRANCHER-NOMS (directeur, 29/11/2026) : ce que les pages Eleves, Familles,
-// Famille et le dossier montrent des noms a verifier (`noms_a_verifier`, lot
-// V1-NOMS-DOUBLES) : la pastille « Nom a verifier », la vue qui liste
-// exactement ces lignes, et le lien de l'enfant avec le titulaire.
-//
 // Une detection n'est jamais une correction (N2) : rien ici ne change un nom.
-// La correction est le geste « Corriger le nom » du dossier, avec un motif.
-// Le chiffre de la pastille de filtre est le nombre de lignes de la vue : les
-// deux viennent de la meme lecture (`nomsAVerifierParIdProvider`).
+// La correction est le geste « Corriger le nom » du dossier, avec un motif. Le
+// chiffre de la pastille de filtre est le nombre de lignes de la vue : les deux
+// viennent de la meme lecture (`nomsAVerifierParIdProvider`).
 library;
 
 import 'package:flutter/material.dart';

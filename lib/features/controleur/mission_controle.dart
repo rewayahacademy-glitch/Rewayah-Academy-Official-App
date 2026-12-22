@@ -1,6 +1,4 @@
-// La mission de controle (CTR-01, CT-2) : zero ou une mission actionnable
-// (doc 08, P-CTR-02), jamais un planning (decision du directeur du
-// 27/09/2026, C1 : la visite a lieu SEULEMENT pendant le cours).
+// La mission de controle : zero ou une mission actionnable, jamais un planning.
 //
 // Le fournisseur par defaut est neutre : aucune mission, aucun appel serveur
 // (K-28). La source reelle (`ma_mission_controle`, N3 D3 :
@@ -21,13 +19,13 @@ enum EtatMissionControle {
   /// La seance est en direct : « Commencer le controle » (C1, C14).
   enDirect,
 
-  /// La seance est en direct, mais un autre controle y est deja en cours
-  /// (CTRL-SALLE-1) : un seul controle a la fois par Classe. Aucun bouton
-  /// d'entree, un message qui dit quoi faire (K-59). Le refus atomique du
-  /// second controle reste au serveur (BR-1, `14_controleur/CT-BR.md`).
+  /// La seance est en direct, mais un autre controle y est deja en cours : un
+  /// seul controle a la fois par Classe. Aucun bouton d'entree, un message qui
+  /// dit quoi faire (K-59). Le refus atomique du second controle reste au
+  /// serveur.
   dejaControlee,
 
-  /// Seance annulee, autorisation revoquee, salle fermee (P-CTR-08).
+  /// Seance annulee, autorisation revoquee, salle fermee.
   indisponible,
 }
 
@@ -62,11 +60,11 @@ class MissionControle {
   /// Le nom de la Classe.
   final String classe;
 
-  /// R16 : le numero de la Classe parmi les classes paralleles en direct a la
-  /// meme heure, attribue par le serveur. Nul tant qu'il ne le rend pas.
+  /// Le numero de la Classe parmi les classes paralleles en direct a la meme
+  /// heure, attribue par le serveur. Nul tant qu'il ne le rend pas.
   final int? numeroDansFamille;
 
-  /// R16 : le code court de la Classe, a defaut de numero.
+  /// Le code court de la Classe, a defaut de numero.
   final String? codeCourt;
 
   /// Le nom de la Classe, sans ambiguite parmi les classes paralleles (R16).

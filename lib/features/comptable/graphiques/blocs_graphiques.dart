@@ -1,14 +1,13 @@
-// Les blocs de graphiques du Comptable (COMPTA-GRAPH-1) : anneau de
-// repartition des coffres, entrees et sorties sur 6 mois, flux sur 30 jours,
-// evolution sur 6 mois, et la carte des indicateurs Entrees et Sorties
-// (mini-courbes, variations).
+// Les blocs de graphiques du Comptable : anneau de repartition des coffres,
+// entrees et sorties sur 6 mois, flux sur 30 jours, evolution sur 6 mois, et la
+// carte des indicateurs Entrees et Sorties (mini-courbes, variations).
 //
-// Chaque bloc lit `seriesTresorerieProvider` (CPT-BR-18) et a ses cinq
-// etats : chargement (`Skeleton`), contenu, vide, erreur (`EtatSysteme`,
-// « Reessayer »), hors ligne (`EtatSansDonnees` quand rien n'a pu etre lu),
-// plus « disponible au branchement serveur » quand la source n'existe pas
-// encore. Les montants masques masquent le dessin et les variations
-// (`GraphiqueSensible`, `PourcentageSensible`).
+// Chaque bloc lit `seriesTresorerieProvider` et a ses cinq etats : chargement
+// (`Skeleton`), contenu, vide, erreur (`EtatSysteme`, « Reessayer »), hors
+// ligne (`EtatSansDonnees` quand rien n'a pu etre lu), plus « disponible au
+// branchement serveur » quand la source n'existe pas encore. Les montants
+// masques masquent le dessin et les variations (`GraphiqueSensible`,
+// `PourcentageSensible`).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +33,6 @@ import '../../../core/widgets/montant_sensible.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../features/comptable/graphiques/graphiques_comptable.dart';
 
-/// Les libelles des coffres, dans l'ordre §8.1.
 String libelleCoffreGraphique(Coffre coffre) => switch (coffre) {
   Coffre.fondsClientsEngages => t.comptable.coffres.fondsClientsEngages,
   Coffre.paieADecaisser => t.comptable.coffres.paieADecaisser,

@@ -1,12 +1,12 @@
-// H19-F (S1-02, 18/12/2026) : la recharge et son resultat, LA MEME page dans
-// les deux espaces qui l'ouvrent.
+// La recharge et son resultat, LA MEME page dans les deux espaces qui
+// l'ouvrent.
 //
 // Le parent qui suit aussi des cours touchait « Recharger » dans ses finances
 // d'eleve : la recharge s'ouvrait dans l'espace de la famille, et l'abandon, la
-// fin du paiement et « Retour aux soldes » le posaient sur le Foyer. La recharge
-// garde maintenant l'espace d'ou elle part : la famille sous
-// `/tuteur/foyer/recharge`, l'eleve adulte sous `/eleve/finances/recharge`.
-// Une seule page de recharge (`RechargeFoyerPage`) et un seul resultat
+// fin du paiement et « Retour aux soldes » le posaient sur le Foyer. La
+// recharge garde maintenant l'espace d'ou elle part : la famille sous
+// `/tuteur/foyer/recharge`, l'eleve adulte sous `/eleve/finances/recharge`. Une
+// seule page de recharge (`RechargeFoyerPage`) et un seul resultat
 // (`ResultatRechargePage`) : seuls l'adresse, la sortie et ce qui se relit
 // apres le paiement dependent de l'espace.
 
@@ -124,11 +124,10 @@ class RechargeSelonEspace extends StatelessWidget {
   Widget build(BuildContext context) {
     final Map<String, String> parametres = etat.uri.queryParameters;
     return RechargeFoyerPage(
-      // Une autre selection (« Reessayer » apres un echec, FI-8,
-      // `&reprise=`) ouvre une recharge neuve. Sous le resultat, l'adresse
-      // garde les memes parametres (plus `commande`, ignore ici) : la page et
-      // sa commande restent, et le retour du navigateur montre « Suivre le
-      // paiement », jamais un second « Payer » (revue FI-8).
+      // Une autre selection ouvre une recharge neuve. Sous le resultat,
+      // l'adresse garde les memes parametres (plus `commande`, ignore ici) : la
+      // page et sa commande restent, et le retour du navigateur montre « Suivre
+      // le paiement », jamais un second « Payer ».
       key: ValueKey<String>(Routes.identiteRecharge(parametres)),
       preselection: <String>{
         for (final String id in (parametres['profils'] ?? '').split(','))
@@ -136,8 +135,8 @@ class RechargeSelonEspace extends StatelessWidget {
       },
       montantsInitiaux: Routes.montantsDe(parametres['montants']),
       // Dans son espace, l'eleve adulte ne recharge que son profil : aucune
-      // finance d'un autre membre n'est lue pour lui (FI-9b), et
-      // « Revenir aux paiements du foyer » ne se dit qu'a la famille.
+      // finance d'un autre membre n'est lue pour lui, et « Revenir aux
+      // paiements du foyer » ne se dit qu'a la famille.
       regularisation: espace == EspaceRecharge.famille,
       libelleRevenirPaiements: espace == EspaceRecharge.eleveAdulte
           ? t.adulte.recharge.revenirMesPaiements
@@ -149,8 +148,8 @@ class RechargeSelonEspace extends StatelessWidget {
         _relireFinances(context, espace);
         _sortir(context, parametres);
       },
-      // Le paiement rend une commande : son resultat (FI-8), qui relit
-      // l'etat, jamais un succes local ; dans le meme espace.
+      // Le paiement rend une commande : son resultat, qui relit l'etat, jamais
+      // un succes local ; dans le meme espace.
       onPaye: (String commande) => GoRouter.of(context).go(
         Routes.resultatRechargePour(
           commande,
@@ -162,13 +161,12 @@ class RechargeSelonEspace extends StatelessWidget {
   }
 }
 
-/// H19-G (famille S2-08, S2-16) : l'abandon et la fin ramenent d'ou la
-/// recharge est partie (l'Accueil, la fiche d'un enfant, le Compte), avec
-/// sa position : la page empilee se retire par le retour commun. Une
-/// recharge ouverte par un `go` (Compte > Paiements, revue FI-7) recule
-/// dans le navigateur, sinon ouvre sa sortie, jamais le Foyer qui la porte
-/// dans les adresses. Une recharge reprise apres un echec (`reprise=`) n'a
-/// plus son origine sous elle : elle ouvre l'origine a la place de son
+/// H19-G (famille S2-08, S2-16) : l'abandon et la fin ramenent d'ou la recharge
+/// est partie (l'Accueil, la fiche d'un enfant, le Compte), avec sa position :
+/// la page empilee se retire par le retour commun. Une recharge ouverte par un
+/// `go` recule dans le navigateur, sinon ouvre sa sortie, jamais le Foyer qui
+/// la porte dans les adresses. Une recharge reprise apres un echec (`reprise=`)
+/// n'a plus son origine sous elle : elle ouvre l'origine a la place de son
 /// entree.
 extension on RechargeSelonEspace {
   void _sortir(BuildContext context, Map<String, String> parametres) {
@@ -186,7 +184,7 @@ extension on RechargeSelonEspace {
   }
 }
 
-/// Le resultat d'une recharge (FI-8, huit etats), dans [espace].
+/// Le resultat d'une recharge, dans [espace].
 class ResultatRechargeSelonEspace extends StatelessWidget {
   /// Cree la page.
   const ResultatRechargeSelonEspace({

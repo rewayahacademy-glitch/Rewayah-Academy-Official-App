@@ -1,4 +1,4 @@
-// S04 : une seule reponse a « ou en est cet eleve dans la salle ? ».
+// Une seule reponse a « ou en est cet eleve dans la salle ? ».
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/presence/etat_eleve_en_salle.dart';

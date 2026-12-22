@@ -1,26 +1,24 @@
-/// AVIS-PUBLICS : le formulaire d'avis des familles et des eleves, `/avis/<jeton>`.
+/// Le formulaire d'avis des familles et des eleves, `/avis/<jeton>`.
 ///
 /// Ouvert sans compte ni connexion (`Routes.avis`, `deciderRedirection`). La
 /// personne arrive avec le lien que la direction lui a remis ; le serveur dit
 /// seulement si ce lien accepte encore des avis (`avis_lien_etat`).
 ///
-/// Ce que la page tient (DECISION-AVIS-2026-10-19, choix 2) : nom affiche, qui
-/// parle, pays, « avec nous depuis », note, avis, la case d'accord de
-/// publication, la phrase de moderation et de retrait, et les regles de
-/// moderation en deux phrases. Jamais le nom d'un enfant, un courriel ou un
-/// telephone.
+/// Ce que la page tient : nom affiche, qui parle, pays, « avec nous depuis »,
+/// note, avis, la case d'accord de publication, la phrase de moderation et de
+/// retrait, et les regles de moderation en deux phrases. Jamais le nom d'un
+/// enfant, un courriel ou un telephone.
 ///
-/// AVIS-UI (24/10/2026, captures du directeur a 1366 et 390 px) : un panneau
-/// centre de 560 au plus, en-tete compris ; « Vous etes » en deux cartes cote a
-/// cote a toutes les largeurs ; mois et annee cote a cote, bornes a avril 2024
-/// et au mois courant ; la note lue a cote des etoiles ; plus de titre
-/// d'avis (la colonne reste en base, nulle) ; le logo a sa taille sur l'ecran
-/// de remerciement.
+/// Un panneau centre de 560 au plus, en-tete compris ; « Vous etes » en deux
+/// cartes cote a cote a toutes les largeurs ; mois et annee cote a cote, bornes
+/// a avril 2024 et au mois courant ; la note lue a cote des etoiles ; plus de
+/// titre d'avis (la colonne reste en base, nulle) ; le logo a sa taille sur
+/// l'ecran de remerciement.
 ///
-/// Un bouton qui ne peut pas aboutir n'est pas grise (lib/CLAUDE.md) : il
-/// reste actif, et un appui sur un formulaire incomplet dit, champ par champ,
-/// ce qui manque, sans rien envoyer. Etats : chargement, formulaire, envoi,
-/// envoye, lien ferme, erreur, hors ligne, fonction indisponible.
+/// Un bouton qui ne peut pas aboutir n'est pas grise : il reste actif, et un
+/// appui sur un formulaire incomplet dit, champ par champ, ce qui manque, sans
+/// rien envoyer. Etats : chargement, formulaire, envoi, envoye, lien ferme,
+/// erreur, hors ligne, fonction indisponible.
 library;
 
 import 'dart:async';
@@ -110,7 +108,7 @@ class AvisPublicPage extends ConsumerStatefulWidget {
   /// Le champ de l'avis.
   static const Key texteKey = ValueKey<String>('avis-texte');
 
-  /// Le panneau centre de la page (AVIS-UI).
+  /// Le panneau centre de la page.
   static const Key panneauKey = ValueKey<String>('avis-panneau');
 
   /// La note lue a cote des etoiles (« 4 sur 5 »).
@@ -281,7 +279,7 @@ class _AvisPublicPageState extends ConsumerState<AvisPublicPage> {
 
   Future<void> _choisirPays() async {
     final f = t.avis.form.pays;
-    // FLUIDITE-2 : la recherche reste en haut, la feuille garde sa hauteur.
+    // La recherche reste en haut, la feuille garde sa hauteur.
     final TextEditingController recherche = TextEditingController();
     final String? code = await AppBottomSheet.ouvrir<String>(
       context,
@@ -704,8 +702,8 @@ class _AvisPublicPageState extends ConsumerState<AvisPublicPage> {
           ),
           Ecart.vLg,
         ],
-        // Pleine largeur aussi sur ordinateur (AVIS-UI) : le panneau borne le
-        // bouton a 560, la largeur du formulaire qu'il envoie.
+        // Pleine largeur aussi sur ordinateur : le panneau borne le bouton a
+        // 560, la largeur du formulaire qu'il envoie.
         ActionPrincipale(
           key: AvisPublicPage.envoyerKey,
           pleineLargeur: true,

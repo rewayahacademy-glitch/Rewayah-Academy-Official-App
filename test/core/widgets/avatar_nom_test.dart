@@ -7,8 +7,8 @@ import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
 import '../../support/garde_interface.dart';
 import '../../support/hote_theme.dart';
 
-/// AVATAR-1 (revue du directeur des 01 et 02/10/2026) : le couple avatar + nom
-/// vient d'un seul composant, et sa geometrie est mesuree, pas supposee.
+/// Le couple avatar + nom vient d'un seul composant, et sa geometrie est
+/// mesuree, pas supposee.
 void main() {
   const String nom = 'Sayyid Abderrahmane';
   const String role = 'Coran, niveau 2';

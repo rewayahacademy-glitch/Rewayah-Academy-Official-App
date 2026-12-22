@@ -48,14 +48,14 @@ class _FauxDeclaration implements ServiceDeclarationEnseignant {
   final List<({String? pays, List<String>? langues})> ecritures =
       <({String? pays, List<String>? langues})>[];
 
-  /// Les fuseaux demandes (FUSEAU-IDENTITE-PRO), dans l'ordre.
+  /// Les fuseaux demandes, dans l'ordre.
   final List<String> fuseaux = <String>[];
 
   /// Ce que la prochaine ecriture doit jeter.
   Object? erreurAJeter;
 
-  /// H12 : tant qu'elle n'est pas terminee, l'ecriture reste en route (la
-  /// forme d'attente de la ligne se voit).
+  /// Tant qu'elle n'est pas terminee, l'ecriture reste en route (la forme
+  /// d'attente de la ligne se voit).
   Completer<void>? retenue;
 
   @override
@@ -86,8 +86,7 @@ ProfilEnseignant _profilDeTest({
   String prenom = 'Aicha',
   String identifiant = 'RA-ENS-0007',
   String? pays = 'GN',
-  // Des codes de `langues_cours` et une saisie libre, comme la base les
-  // porte (CAND-Q15, lot langue).
+  // Des codes de `langues_cours` et une saisie libre, comme la base les porte.
   List<String> langues = const <String>['francais', 'Arabe'],
   int? plafondHeures = 20,
   AccountStatus? statutCompte = AccountStatus.active,
@@ -162,8 +161,8 @@ Future<_Monte> _monter(
       depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
       baseLocaleEnMemoire(),
       serviceDeclarationProvider.overrideWithValue(declaration),
-      // FORM-L8 : les langues se cochent parmi celles que l'academie publie,
-      // et le profil les nomme par ce referentiel.
+      // Les langues se cochent parmi celles que l'academie publie, et le profil
+      // les nomme par ce referentiel.
       referentielLanguesProvider.overrideWith(
         (_) =>
             referentiel?.call() ??
@@ -197,8 +196,8 @@ Future<_Monte> _monter(
   return (auth: auth, declaration: declaration);
 }
 
-/// FIN-02 : identite, contrats et publication sont des pages de route de la
-/// branche Profil ; le test monte la page sous un routeur minimal.
+/// Identite, contrats et publication sont des pages de route de la branche
+/// Profil ; le test monte la page sous un routeur minimal.
 final List<RouteBase> _routesProfil = <RouteBase>[
   GoRoute(
     path: Routes.enseignantProfil,
@@ -219,7 +218,7 @@ final List<RouteBase> _routesProfil = <RouteBase>[
     builder: (BuildContext _, GoRouterState _) =>
         SousPageCompteEnseignant.publication(),
   ),
-  // H12-BIS : la page de la ville, muette ici (la vraie est prouvee dans
+  // La page de la ville, muette ici (la vraie est prouvee dans
   // `test/features/ville/`) : elle se referme d'un toucher.
   GoRoute(
     path: Routes.ville,
@@ -265,8 +264,6 @@ Future<void> _ouvrir(WidgetTester tester, Key ligne) async {
 String get _confirmer => t.compte.tuteur.deconnexion.confirmer;
 
 void main() {
-  // Directeur, 22/12/2026 : « seulement ceux qui vont etre admis et non les
-  // candidats actuels, sinon ce sera du spam ».
   for (final (AccountStatus statut, bool vu) in <(AccountStatus, bool)>[
     (AccountStatus.active, true),
     (AccountStatus.pendingKyc, false),
@@ -378,9 +375,9 @@ void main() {
   });
 
   group('ENS-05 : la deconnexion, la seule chose qui doit toujours marcher', () {
-    // SANS-BARRE-FIXE : la deconnexion n'est plus collee en bas ; elle suit
-    // le contenu dans le fil de la page (PLAN-TROIS-SALLES §2.2). Elle doit
-    // toujours s'atteindre, en defilant, et tenir alors entiere.
+    // La deconnexion n'est plus collee en bas ; elle suit le contenu dans le
+    // fil de la page. Elle doit toujours s'atteindre, en defilant, et tenir
+    // alors entiere.
     testWidgets('SANS-BARRE-FIXE : elle s atteint en defilant et tient '
         'entiere dans un telephone de 390 x 844', (WidgetTester tester) async {
       // L'invariant qui justifie cet ecran : « Compte » a quitte la barre, le
@@ -409,8 +406,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // SANS-BARRE-FIXE : la deconnexion suit le contenu (PLAN-TROIS-SALLES
-      // §2.2) ; on la fait venir dans la vue.
+      // La deconnexion suit le contenu ; on la fait venir dans la vue.
       await tester.ensureVisible(find.text(t.compte.deconnexion));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.compte.deconnexion));
@@ -439,8 +435,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // SANS-BARRE-FIXE : la deconnexion suit le contenu (PLAN-TROIS-SALLES
-      // §2.2) ; on la fait venir dans la vue.
+      // La deconnexion suit le contenu ; on la fait venir dans la vue.
       await tester.ensureVisible(find.text(t.compte.deconnexion));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.compte.deconnexion));
@@ -493,8 +488,8 @@ void main() {
 
     testWidgets('PROFILS P3 : la Bibliotheque n est plus dans le Profil, '
         'elle s ouvre en tete de Mes classes', (WidgetTester tester) async {
-      // Elle a quitte le Profil (PROFILS P3, 11/11/2026) : la ligne vit en
-      // tete de « Mes classes » (`EntreeBibliothequeMaClasse`, teste dans
+      // Elle a quitte le Profil : la ligne vit en tete de « Mes classes »
+      // (`EntreeBibliothequeMaClasse`, teste dans
       // test/features/enseignant_classes/bibliotheque_classes_test.dart).
       await _monter(tester, profil: _profilDeTest());
       await tester.pumpAndSettle();
@@ -657,8 +652,7 @@ void main() {
       expect(find.text('RA-ENS-0007'), findsOneWidget);
       expect(find.text(t.enseignant.profil.compteValide), findsWidgets);
 
-      // SANS-BARRE-FIXE : la deconnexion suit le contenu (PLAN-TROIS-SALLES
-      // §2.2) ; on la fait venir dans la vue.
+      // La deconnexion suit le contenu ; on la fait venir dans la vue.
       await tester.ensureVisible(find.text(t.compte.deconnexion));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.compte.deconnexion));
@@ -679,9 +673,9 @@ void main() {
       final _Monte monte = await _monter(tester, profil: _profilDeTest());
       await tester.pumpAndSettle();
 
-      // FORM-L8 : les langues se cochent, la langue hors liste (« Arabe »)
-      // reste cochee ; on decoche « Français » et on coche « Poular ». Les
-      // cartes portent des noms, l'ecriture des codes (CAND-Q15).
+      // Les langues se cochent, la langue hors liste (« Arabe ») reste cochee ;
+      // on decoche « Français » et on coche « Poular ». Les cartes portent des
+      // noms, l'ecriture des codes.
       await _taperLigne(tester, t.enseignant.profil.langues);
       expect(find.byType(TextField), findsNothing);
       await tester.tap(find.byKey(FeuilleLangues.carteKey('Français')));
@@ -743,8 +737,8 @@ void main() {
       await tester.pumpAndSettle();
       monte.declaration.erreurAJeter = StateError('refus du serveur');
 
-      // H12-TER : le pays n'a plus d'editeur ; l'echec se prouve sur les
-      // langues (on decoche « Francais »).
+      // Le pays n'a plus d'editeur ; l'echec se prouve sur les langues (on
+      // decoche « Francais »).
       await _taperLigne(tester, t.enseignant.profil.langues);
       await tester.tap(find.byKey(FeuilleLangues.carteKey('Français')));
       await tester.pumpAndSettle();
@@ -762,7 +756,6 @@ void main() {
     testWidgets(
       'H12 : pendant l ecriture, la ligne attend et ne repart pas deux fois',
       (WidgetTester tester) async {
-        // Directeur, 18/12/2026 : « les etats de chargement partout ».
         final _Monte monte = await _monter(tester, profil: _profilDeTest());
         await tester.pumpAndSettle();
         final Completer<void> retenue = Completer<void>();
@@ -1099,10 +1092,9 @@ void main() {
     });
   });
 
-  // FUSEAU-IDENTITE-PRO (garde-cap, 12/11/2026) : la ligne Fuseau de
-  // « Identite professionnelle » montre le fuseau du serveur. H12-BIS
-  // (18/12/2026) : le fuseau vient de la ville, qui n'a qu'un editeur ; la
-  // ligne ouvre `/ville` et le retour ramene a l'Identite professionnelle.
+  // La ligne Fuseau de « Identite professionnelle » montre le fuseau du
+  // serveur. Le fuseau vient de la ville, qui n'a qu'un editeur ; la ligne
+  // ouvre `/ville` et le retour ramene a l'Identite professionnelle.
   group('FUSEAU-IDENTITE-PRO : la ligne Fuseau', () {
     test('le decalage : +3, +5:30, -4, +0', () {
       expect(decalageCourt(const Duration(hours: 3)), '+3');

@@ -1,15 +1,12 @@
-// COM-RC, lot B (revue croisee COM-R du 05/10) : les corrections de la
-// Communaute enseignants, rendues dans la VRAIE coquille de l'enseignant.
-//
 // - R-01 : une reponse passe par le garde anti-promotion avant l'envoi ; un
-//   lien affilie poste en reponse est bloque, rien ne part ; la politique
-//   est rappelee sous le composer de reponse.
-// - R-13 : le menu « ... » est au bord de fin de la carte ; un seul etat
-//   vide quand aucune publication n'existe.
+// lien affilie poste en reponse est bloque, rien ne part ; la politique est
+// rappelee sous le composer de reponse.
+// - R-13 : le menu « ... » est au bord de fin de la carte ; un seul etat vide
+// quand aucune publication n'existe.
 // - R-14 : jamais une majuscule au milieu d'une phrase (« · »).
 // - R-17 : un garde en panne retient la reponse et propose « Réessayer ».
 // - R-18 : cle d'idempotence au signalement, « deja signale » rendu par le
-//   port.
+// port.
 //
 // Chaque test dit sa contre-preuve : ce qui echouait avant la correction.
 
@@ -197,8 +194,7 @@ void main() {
         '320 x 844, texte x2 (${luminosite.name}${arabe ? ', arabe' : ''})'
         ' : le blocage d une reponse se lit sans debordement',
         (WidgetTester tester) async {
-          // Garde et reponse marquee lus ensemble, avant le passage a
-          // l'arabe (COM-RC tour 7 : les fixtures suivent la langue).
+          // Garde et reponse marquee lus ensemble, avant le passage a l'arabe.
           final String reponse = DonneesCommunauteDemo.reponseAffilie;
           await monterCommunaute(
             tester,
@@ -291,9 +287,9 @@ void main() {
           maintenant,
         ),
       );
-      // Contre-preuve : « Enseignante, Classe An-Nour, Il y a 2 h ».
-      // Lot K, point 6 : les espaces du moment, et celle avant « · », sont
-      // insecables ; le texte lu reste le meme.
+      // Contre-preuve : « Enseignante, Classe An-Nour, Il y a 2 h ». Point 6 :
+      // les espaces du moment, et celle avant « · », sont insecables ; le texte
+      // lu reste le meme.
       expect(
         ligne.replaceAll('\u00A0', ' '),
         'Enseignante, Classe An-Nour · Il y a 2 h',

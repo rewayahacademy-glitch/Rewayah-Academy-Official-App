@@ -1,11 +1,10 @@
-// VT-STOCK-E (directeur, 01/12/2026) : la recherche des places. Elle tourne
-// PENDANT que le serveur range les places (`vitrine_pour_eleve` avec les jours
-// et l'heure), au moins [AppMouvement.vitrineRechercheMin] pour qu'on la voie,
-// et s'arrete quand le serveur repond. Au-dela de
-// [AppMouvement.vitrineRechercheTrop] sans reponse : la phrase vraie et
-// « Reessayer ». Le mouvement : un balayage passe sur les sept jours de la
-// semaine (les trois jours choisis allumes), les lignes se cochent. Sous
-// « reduire les animations » : aucun balayage, aucune attente minimale, les
+// Elle tourne PENDANT que le serveur range les places (`vitrine_pour_eleve`
+// avec les jours et l'heure), au moins [AppMouvement.vitrineRechercheMin] pour
+// qu'on la voie, et s'arrete quand le serveur repond. Au-dela de
+// [AppMouvement.vitrineRechercheTrop] sans reponse : la phrase vraie et «
+// Reessayer ». Le mouvement : un balayage passe sur les sept jours de la
+// semaine (les trois jours choisis allumes), les lignes se cochent. Sous «
+// reduire les animations » : aucun balayage, aucune attente minimale, les
 // coches s'affichent fixes.
 
 import 'dart:async';

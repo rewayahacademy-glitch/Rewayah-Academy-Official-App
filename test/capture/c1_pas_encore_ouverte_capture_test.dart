@@ -1,9 +1,8 @@
-// C1-FENETRE, revue adverse finale (04/12/2026, point 7) : la vraie
-// `SallePage` sur les faux des tests, quand la salle ouvre dans plus de
-// 15 minutes (avant T-20, heure de l'ancre) : l'etat « pas encore ouverte »
-// avec l'heure, comme avant ce lot, a la place de l'avant-salle (point 3).
-// 390 de large, clair et sombre, fr et ar. Saute sans CAPTURE_DIR.
-// Nommage : c1_pas_encore_ouverte_<langue>_390_<theme>.
+// C1-FENETRE, revue adverse finale : la vraie `SallePage` sur les faux des
+// tests, quand la salle ouvre dans plus de 15 minutes (avant T-20, heure de
+// l'ancre) : l'etat « pas encore ouverte » avec l'heure, comme avant ce lot, a
+// la place de l'avant-salle (point 3). 390 de large, clair et sombre, fr et ar.
+// Saute sans CAPTURE_DIR. Nommage : c1_pas_encore_ouverte_<langue>_390_<theme>.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

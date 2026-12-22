@@ -1,8 +1,7 @@
-// Historique du tuteur (lot E, sous-paquet 2) : Seances, Observations, detail
-// de seance, detail des observations. Chaque parcours est TOUCHE depuis la
-// barre de navigation, sur le vrai routeur (definition de « fait », registre
-// section 5 bis), a 390 et a 1440 ; etats chargement, vide, erreur, hors
-// ligne, indisponible, introuvable.
+// Historique du tuteur : Seances, Observations, detail de seance, detail des
+// observations. Chaque parcours est TOUCHE depuis la barre de navigation, sur
+// le vrai routeur (definition de « fait », registre section 5 bis), a 390 et a
+// 1440 ; etats chargement, vide, erreur, hors ligne, indisponible, introuvable.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +52,7 @@ Finder _profil(String prenom) => find.descendant(
 );
 
 Future<void> _filtrer(WidgetTester tester, String axe, String entree) async {
-  // L4-07 : le menu est dans la rangee, ou rangé sous « Plus ».
+  // Le menu est dans la rangee, ou rangé sous « Plus ».
   await ouvrirMenuFiltre(tester, _menu(axe));
   await tester.tap(find.text(entree).last);
   await stabiliser(tester);
@@ -96,9 +95,6 @@ void main() {
         findsOneWidget,
       );
       expect(_dans(_ligne('s-retard'), 'Retard 8\u00A0min'), findsOneWidget);
-      // Point 3 et decision du directeur (07/11/2026) : une coupure d'il y a
-      // six jours dit la presence MESUREE (automatique), plus jamais « En
-      // cours de verification », et jamais « non confirmee ».
       expect(_dans(_ligne('s-coupure'), libellePartielle23), findsOneWidget);
       expect(find.text(libelleVerification), findsNothing);
       expect(find.textContaining('confirm'), findsNothing);
@@ -191,8 +187,7 @@ void main() {
       expect(find.text(t.historique.seance.mesureAutomatique), findsOneWidget);
       expect(find.text(t.historique.seance.verificationPhrase), findsNothing);
       expect(find.text('18:02'), findsOneWidget);
-      // PRESENCE-MINUTES (31/10) : sortie, minutes connectees, et la presence
-      // partielle dite en mots.
+      // Sortie, minutes connectees, et la presence partielle dite en mots.
       expect(find.text(t.historique.seance.sortie), findsOneWidget);
       expect(find.text('18:25'), findsOneWidget);
       expect(
@@ -203,8 +198,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Une seule pastille dit la presence partielle : la principale
-      // (dette du garde-cap, 07/11/2026), plus la seconde sur le temps.
+      // Une seule pastille dit la presence partielle : la principale, plus la
+      // seconde sur le temps.
       expect(find.text(t.historique.seance.presencePartielle), findsNothing);
       expect(find.text(libellePartielle23), findsOneWidget);
       expect(find.text('18:00 - 19:00'), findsOneWidget);
@@ -538,7 +533,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       expect(_ligne('s-presente'), findsOneWidget);
     });
 

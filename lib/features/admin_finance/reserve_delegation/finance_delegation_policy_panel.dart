@@ -1,14 +1,14 @@
-// `FinanceDelegationPolicyPanel` (spec §37, §21.2 ; CPT-DIR-1) : ce que le
-// Comptable peut executer seul, regle une fois par la Direction. Pouvoirs
-// (paiements standards, remboursement, alimentation de la Reserve), plafonds
-// par transaction, par lot et par periode, secondes validations (retrait de
-// la Reserve, premier paiement, coordonnees recentes) et, en lecture seule,
-// les trois regles que rien ne leve (auto-payout, montant manuel, politique
-// tarifaire).
+// `FinanceDelegationPolicyPanel` : ce que le Comptable peut executer seul,
+// regle une fois par la Direction. Pouvoirs (paiements standards,
+// remboursement, alimentation de la Reserve), plafonds par transaction, par lot
+// et par periode, secondes validations (retrait de la Reserve, premier
+// paiement, coordonnees recentes) et, en lecture seule, les trois regles que
+// rien ne leve (auto-payout, montant manuel, politique tarifaire).
 //
-// **Aucun plafond code** : un plafond vide n'en fixe aucun ; 10 USD comme
-// 1 000 000 USD s'enregistrent pareil. Le panneau ne lit rien : il recoit la
-// politique et rend le brouillon a [FinanceDelegationPolicyPanel.onEnregistrer].
+// **Aucun plafond code** : un plafond vide n'en fixe aucun ; 10 USD comme 1 000
+// 000 USD s'enregistrent pareil. Le panneau ne lit rien : il recoit la
+// politique et rend le brouillon a
+// [FinanceDelegationPolicyPanel.onEnregistrer].
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -416,9 +416,7 @@ class _FinanceDelegationPolicyPanelState
           ],
         ),
         Ecart.vXxl,
-        // Spec §21.4 : ce qui est sensible quoi qu'on regle plus haut. Une
-        // ligne en lecture seule par cas, rien ne se regle ici (COMPTA-RECON-1
-        // §3.2 ; l'echelle des exceptions attend une decision du directeur).
+        // Une ligne en lecture seule par cas, rien ne se regle ici.
         GroupePolitique(
           titre: d.sensiblesTitre,
           detail: d.sensiblesDetail,
@@ -446,8 +444,8 @@ class _FinanceDelegationPolicyPanelState
           ],
         ),
         Ecart.vXxl,
-        // DELEG-FIN-1 : les exceptions par delegation (coffres autorises,
-        // beneficiaires exclus, plafond plus bas que la politique generale).
+        // Les exceptions par delegation (coffres autorises, beneficiaires
+        // exclus, plafond plus bas que la politique generale).
         ExceptionsDelegation(
           exceptions: _exceptions,
           plafondGeneral: _plafond(_transaction),

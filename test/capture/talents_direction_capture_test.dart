@@ -1,13 +1,11 @@
-// Captures du cote direction de CAND-07 (« Vos autres talents »), sur la VRAIE
-// application et le vrai routeur en demonstration d'administration :
-// - la ligne « Autres competences » de la fiche d'une candidature (`ADM-21`),
-//   avec et sans reponse ; 390x844 et 1440x900, clair ; le sombre ; l'arabe de
-//   droite a gauche ;
-// - les quatre menus de la liste des candidatures (`ADM-20`), sous « Plus » :
-//   la feuille, le menu du domaine, le filtre pose.
+// - la ligne « Autres competences » de la fiche d'une candidature, avec et sans
+// reponse ; 390x844 et 1440x900, clair ; le sombre ; l'arabe de droite a gauche
+// ;
+// - les quatre menus de la liste des candidatures, sous « Plus » : la feuille,
+// le menu du domaine, le filtre pose.
 //
 // Les donnees sont fictives, posees par les doubles des ports : aucune personne
-// reelle. Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// reelle. Saute sans CAPTURE_DIR.
 
 import 'dart:async';
 
@@ -206,7 +204,7 @@ void main() {
           _port(),
           route: Routes.adminPersonnesCandidatures,
         );
-        // BE-LISTE-2 : les filtres sont dans la feuille « Filtres ».
+        // Les filtres sont dans la feuille « Filtres ».
         await tester.tap(find.byKey(CandidaturesPage.cleFiltres));
         await stabiliser(tester);
         debugPrint(

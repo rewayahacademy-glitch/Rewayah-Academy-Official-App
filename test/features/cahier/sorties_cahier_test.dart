@@ -1,6 +1,5 @@
-// HORS-SALLE-2 (directeur, 12/11/2026 au soir) : chez l'enseignant, dans le
-// cahier de la seance, par eleve, « Sorties de l'application : 3 sorties,
-// 4 min » ; une ligne lue, rien a saisir.
+// Chez l'enseignant, dans le cahier de la seance, par eleve, « Sorties de
+// l'application : 3 sorties, 4 min » ; une ligne lue, rien a saisir.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

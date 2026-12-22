@@ -36,7 +36,7 @@ import '../accueil_adulte/support_accueil_adulte_route.dart';
 /// donnee a la zone des versets : la majorite.
 const double _seuilPartVersets = 0.5;
 
-/// La cle du bouton d'options, ecrite en clair (CORAN-320-1).
+/// La cle du bouton d'options, ecrite en clair.
 const Key _options = ValueKey<String>('mushaf-options');
 
 /// Le type du widget de la zone des versets, par rendu.
@@ -46,12 +46,8 @@ Type _zone(ModeRenduCoran mode) => switch (mode) {
   ModeRenduCoran.focus => VueFocusClasse,
 };
 
-/// Les parametres du rendu des versets en lecture agrandie et en focus,
-/// releves sur le code d'AVANT CORAN-320-1b (tete 5a52ff30), par rendu et
-/// par format. Toute difference veut dire que le rendu des versets a change.
-// Directeur, 11/11/2026 (lot SALLE-ORDINATEUR) : le rendu « Focus » est
-// retire du choix ; un focus garde ou recu de la classe se montre en page du
-// mushaf. Ses cas propres sont remplaces par ce repli.
+/// Toute difference veut dire que le rendu des versets a change.
+// Ses cas propres sont remplaces par ce repli.
 const Map<String, String> _parametresAvant = <String, String>{
   'versetAgrandi 320x568 x2': _signature320,
   'versetAgrandi 390x844 x2': _signature390,
@@ -196,8 +192,8 @@ void main() {
               tester.getSize(find.byKey(MushafPage.commandesKey)).height,
               lessThanOrEqualTo(48),
             );
-            // CORAN-320-FOND-1 : l'en-tete porte maintenant les deux boutons
-            // de taille ; son titre peut passer sur deux lignes a 320 x2.
+            // L'en-tete porte maintenant les deux boutons de taille ; son titre
+            // peut passer sur deux lignes a 320 x2.
             expect(
               tester.getSize(find.byKey(MushafPage.enteteKey)).height,
               lessThanOrEqualTo(48 + 16),
@@ -230,8 +226,7 @@ void main() {
         echelle: 2,
       );
       expect(erreurs, isEmpty);
-      // CORAN-320-FOND-1 : les deux boutons sont dans l'en-tete, sans ouvrir
-      // « Mode de lecture ».
+      // Les deux boutons sont dans l'en-tete, sans ouvrir « Mode de lecture ».
       expect(find.byKey(MushafPage.agrandirKey), findsOneWidget);
       await tester.tap(find.byKey(MushafPage.agrandirKey));
       await tester.pump();
@@ -314,7 +309,7 @@ void main() {
   });
 
   group('CORAN-320-1b : a 130 % exactement, le chrome est deja compact', () {
-    // Les rendus offerts (le focus est retire du choix le 11/11/2026).
+    // Les rendus offerts.
     for (final ModeRenduCoran mode in modesRenduOfferts) {
       testWidgets('${mode.name} 320x568 x1,3 : zone des versets >= 50 %', (
         WidgetTester tester,

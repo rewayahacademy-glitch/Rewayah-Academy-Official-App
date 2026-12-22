@@ -1,21 +1,18 @@
-/// ESPACE-APPRENDRE (lot 5) : l'onglet « Programme » de l'espace Apprendre.
+/// L'onglet « Programme » de l'espace Apprendre.
 ///
-/// **Un hub, des raccourcis, jamais de doublon** (architecte, 13/11/2026) :
-/// l'ecran « Ma progression » de `main` ([CarteSuiviPedagogique] : niveau,
-/// etape, sourates, objectifs, matieres, dates, rythme, chemin des etapes) est
-/// **reutilise tel quel** dans cet onglet, qui est son lieu d'origine pour
-/// l'eleve ; le chemin n'est dessine qu'a un endroit, par ce composant. Aucune
-/// carte d'etape n'est redessinee ici.
+/// **Un hub, des raccourcis, jamais de doublon** : l'ecran « Ma progression »
+/// de `main` ([CarteSuiviPedagogique] : niveau, etape, sourates, objectifs,
+/// matieres, dates, rythme, chemin des etapes) est **reutilise tel quel** dans
+/// cet onglet, qui est son lieu d'origine pour l'eleve ; le chemin n'est
+/// dessine qu'a un endroit, par ce composant. Aucune carte d'etape n'est
+/// redessinee ici.
 ///
 /// Ce que l'onglet ajoute, et que l'ecran de `main` ne dit pas :
 ///
 /// - l'etat « pas encore de classe » quand il n'y a rien a montrer (l'ecran de
-///   `main` se tait alors) ;
-/// - la section « Dates de l'academie » (evaluations, fermetures, rencontres de
-///   recitation) derriere un port ([portDatesEcoleProvider]) qui rend
-///   aujourd'hui « rien de publie » : le calendrier est le lot 2. Elle n'existe
-///   que si le serveur dit `eleve_voit_dates` : un enfant de 6 a 9 ans ne voit
-///   aucune date.
+/// `main` se tait alors) ;
+/// Elle n'existe que si le serveur dit `eleve_voit_dates` : un enfant de 6 a 9
+/// ans ne voit aucune date.
 ///
 /// Chargement, echec (hors ligne compris) et attente de l'entretien de lecture
 /// sont ceux de l'ecran de `main`, qui les rend tels que le serveur les dit.
@@ -96,9 +93,7 @@ class OngletProgramme extends ConsumerWidget {
         !jalon &&
         !niveauDeclare;
     final bool dates = lecture.value?.suivi?.eleveVoitDates ?? false;
-    // Constat du directeur (14/11/2026) : la carte ne montrait
-    // que « sourates de fondation », sans etape ni parcours, et rien ne disait
-    // pourquoi. Une lecture sans etape ni cycle le dit, sans ecran vide.
+    // Une lecture sans etape ni cycle le dit, sans ecran vide.
     final MaProgression? lue = lecture.value;
     final bool sansEtape =
         !rien && lue != null && lue.suivi == null && lue.cycle.isEmpty;
@@ -138,8 +133,8 @@ String _jour(DateTime d) => LibellesGroupe.insecable(
 );
 
 /// « Dates de l'academie » : les evaluations, fermetures et rencontres de
-/// recitation que le calendrier publiera (lot 2). Aujourd'hui, rien n'est
-/// publie : l'etat vide le dit, sans date inventee.
+/// recitation que le calendrier publiera. Aujourd'hui, rien n'est publie :
+/// l'etat vide le dit, sans date inventee.
 class _DatesEcole extends ConsumerWidget {
   const _DatesEcole({required this.eleveId});
 

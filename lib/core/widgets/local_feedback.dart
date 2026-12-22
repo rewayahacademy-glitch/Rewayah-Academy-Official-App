@@ -18,30 +18,26 @@ export '../fraicheur/avis_ephemere.dart' show NatureAvis;
 /// Le retour local d'une action : court, pose pres de ce qui a change.
 ///
 /// **Jamais une boite de dialogue de succes** : une boite demande un geste pour
-/// dire qu'un geste a reussi (`docs/archive/2026-09-pre-remise-a-plat/design/02-regles-ux.md` section 7). Et
-/// jamais au centre de l'ecran : il se pose sous la zone qui vient de changer,
-/// et il n'empeche jamais de continuer.
+/// dire qu'un geste a reussi. Et jamais au centre de l'ecran : il se pose sous
+/// la zone qui vient de changer, et il n'empeche jamais de continuer.
 ///
-/// Le motif de mouvement est celui de `04-systeme-mouvement.md` section 3 :
-/// apparition en 200 ms avec une translation de 12 vers le haut, maintien de
-/// 3 secondes, disparition en 160 ms. Sous reduction du mouvement, la
-/// translation vaut zero et il ne reste que le fondu.
+/// Sous reduction du mouvement, la translation vaut zero et il ne reste que le
+/// fondu.
 ///
 /// L'annulation est **preferee a une confirmation** pour tout ce qui est
 /// reversible : confirmer coute un geste a chaque fois, annuler n'en coute un
-/// que lorsqu'on s'est trompe (`02-regles-ux.md` section 5).
+/// que lorsqu'on s'est trompe.
 ///
-/// LOT 4 (CONTRAT-COMPORTEMENT-2026-12-13 §2, refonte de la PR #942) : il
-/// cesse d'etre un canal a part. Sous la couche des avis (`PorteeAvis`, posee
-/// par `CoucheAvis` dans l'application), son message part en avis en haut de
-/// l'ecran, toujours dans la vue, selon sa [nature], **obligatoire** (le
-/// compilateur force chaque ecran a la dire : un echec n'est jamais montre
-/// avec la coche d'une reussite) : reussite six secondes, « Annuler » compris ;
+/// Il cesse d'etre un canal a part. Sous la couche des avis (`PorteeAvis`,
+/// posee par `CoucheAvis` dans l'application), son message part en avis en haut
+/// de l'ecran, toujours dans la vue, selon sa [nature], **obligatoire** (le
+/// compilateur force chaque ecran a la dire : un echec n'est jamais montre avec
+/// la coche d'une reussite) : reussite six secondes, « Annuler » compris ;
 /// echec jusqu'a sa fermeture ; information neutre. Rien n'est pose dans le
 /// contenu. Sans la couche (tests isoles, galerie), le retour reste pose a sa
-/// place, comme avant.
-/// Un retour et sa nature, pour un ecran dont un meme geste peut reussir ou
-/// echouer : la nature voyage avec la phrase, jamais devinee d'apres elle.
+/// place, comme avant. Un retour et sa nature, pour un ecran dont un meme geste
+/// peut reussir ou echouer : la nature voyage avec la phrase, jamais devinee
+/// d'apres elle.
 typedef RetourAvis = ({String message, NatureAvis nature});
 
 class LocalFeedback extends StatefulWidget {
@@ -88,9 +84,8 @@ class LocalFeedback extends StatefulWidget {
 
   /// Vrai pour que le retour reste tant que le message ne change pas.
   ///
-  /// Un seul cas dans le produit : le rapport mis en file hors ligne, qui
-  /// reste affiche tant que la file n'est pas videe
-  /// (`02-regles-ux.md` section 7).
+  /// Un seul cas dans le produit : le rapport mis en file hors ligne, qui reste
+  /// affiche tant que la file n'est pas videe.
   final bool persistant;
 
   /// Ce que dit le message, sans valeur par defaut : [NatureAvis.reussite]
@@ -100,7 +95,7 @@ class LocalFeedback extends StatefulWidget {
 
   /// Vrai pour garder le retour a sa place, meme sous la couche des avis : la
   /// salle de cours garde ses regles propres, rien n'y monte dans l'avis
-  /// general (CONTRAT-COMPORTEMENT §2).
+  /// general.
   final bool surPlace;
 
   @override
@@ -224,10 +219,9 @@ class _LocalFeedbackState extends State<LocalFeedback> {
 
     return AnimatedSwitcher(
       // Les durees ne passent pas par `AppMouvement.duree` : sous reduction du
-      // mouvement, le retour local est « inchange, sans translation »
-      // (`04-systeme-mouvement.md` section 5). C'est la seule ligne du tableau
-      // qui garde ses durees pleines ; seule la translation ci-dessous tombe a
-      // zero.
+      // mouvement, le retour local est « inchange, sans translation ». C'est la
+      // seule ligne du tableau qui garde ses durees pleines ; seule la
+      // translation ci-dessous tombe a zero.
       duration: AppMouvement.apparition,
       reverseDuration: AppMouvement.micro,
       switchInCurve: AppMouvement.entree,
@@ -304,10 +298,9 @@ class _Bandeau extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Expanded(
-              // DUREE-INSECABLE-4 : le message du rappel discret (« Deja
-              // appele. A nouveau dans 30 s ») garde son point a sa place
-              // dans une interface de droite a gauche : isolat partage
-              // FSI ... PDI ([isolerDansInterface]).
+              // Le message du rappel discret (« Deja appele. A nouveau dans 30
+              // s ») garde son point a sa place dans une interface de droite a
+              // gauche : isolat partage FSI ... PDI ([isolerDansInterface]).
               child: Text(
                 isolerDansInterface(message, Directionality.of(context)),
                 style: palette.washAccent.applyTo(

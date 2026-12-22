@@ -1,8 +1,8 @@
-// TRANSITIONS (11/11/2026) : captures image par image de chaque type du
-// catalogue (descente, onglet, fenetre, feuille), en clair, en sombre et en
-// arabe. Cinq images par transition : 0 %, 25 %, 50 %, 75 %, 100 %.
-// Plateforme forcee sur Linux : le meme constructeur que le web
-// (`DescenteTransitionsBuilder`). Jamais lance sans `CAPTURE_DIR`.
+// TRANSITIONS : captures image par image de chaque type du catalogue (descente,
+// onglet, fenetre, feuille), en clair, en sombre et en arabe. Cinq images par
+// transition : 0 %, 25 %, 50 %, 75 %, 100 %. Plateforme forcee sur Linux : le
+// meme constructeur que le web (`DescenteTransitionsBuilder`). Jamais lance
+// sans `CAPTURE_DIR`.
 
 import 'dart:async';
 

@@ -1,13 +1,11 @@
-// ONBOARDING-PRAXIS (directeur, 22/11/2026 ; maquette validee
-// `docs/current/maquettes/onboarding-praxis/prototype.html`) : l'habillage
-// commun de chaque ecran du questionnaire avant le compte, de l'acces et de la
-// demande apres la connexion.
+// L'habillage commun de chaque ecran du questionnaire avant le compte, de
+// l'acces et de la demande apres la connexion.
 //
-// En haut : le retour, le chapitre (« 2/4 · Ou en est le niveau ») et la
-// barre de progression en quatre segments, un par chapitre. Puis la scene de
-// Praxis : lui (le seul Praxis de l'application, `PraxisVivant`, employe
-// sans le modifier) et sa bulle, ou ses mots apparaissent un a un. Puis le
-// titre, la phrase, le corps, et en bas le bouton, les liens et l'indice.
+// En haut : le retour, le chapitre (« 2/4 · Ou en est le niveau ») et la barre
+// de progression en quatre segments, un par chapitre. Puis la scene de Praxis :
+// lui (le seul Praxis de l'application, `PraxisVivant`, employe sans le
+// modifier) et sa bulle, ou ses mots apparaissent un a un. Puis le titre, la
+// phrase, le corps, et en bas le bouton, les liens et l'indice.
 //
 // Telephone (moins de 840 points) : une colonne, la page defile. Ordinateur :
 // deux colonnes bornees (jamais une carte de telephone etiree) : Praxis et sa
@@ -451,14 +449,13 @@ class _ScenePraxis extends StatelessWidget {
   }
 }
 
-/// Praxis guide : le Praxis de reference en volume (`Corps` et
-/// `peindrePraxis`, `lib/core/vivant/entree/praxis_reference.dart`, le meme
-/// que la page d'entree ; aucun nouveau dessin), avec le visage ([Expr]) et le
-/// geste ([Geste]) de la maquette a chaque ecran (directeur, 22/11/2026 :
-/// « il faut ajouter les gestes »). Il joue son geste un moment, puis se pose
-/// et plus aucune image n'est produite ; une phrase ou un geste nouveau le
-/// reveille. Sous « Reduire les effets », il est pose d'emblee, sans
-/// mouvement, le geste visible (les mains a leur place).
+/// Praxis guide : le Praxis de reference en volume (`Corps` et `peindrePraxis`,
+/// `lib/core/vivant/entree/praxis_reference.dart`, le meme que la page d'entree
+/// ; aucun nouveau dessin), avec le visage ([Expr]) et le geste ([Geste]) de la
+/// maquette a chaque ecran. Il joue son geste un moment, puis se pose et plus
+/// aucune image n'est produite ; une phrase ou un geste nouveau le reveille.
+/// Sous « Reduire les effets », il est pose d'emblee, sans mouvement, le geste
+/// visible (les mains a leur place).
 class PraxisGuide extends StatefulWidget {
   /// Cree Praxis.
   const PraxisGuide({

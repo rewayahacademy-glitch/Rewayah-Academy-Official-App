@@ -1,6 +1,6 @@
-// CPT-CTR-1 : W06, la liste. Quatre zones, montants masques par defaut,
-// « Payer » seulement quand la source le permet et vers W03, « Nouvelle
-// obligation » seulement avec la capacite, les cinq etats.
+// Quatre zones, montants masques par defaut, « Payer » seulement quand la
+// source le permet et vers W03, « Nouvelle obligation » seulement avec la
+// capacite, les cinq etats.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

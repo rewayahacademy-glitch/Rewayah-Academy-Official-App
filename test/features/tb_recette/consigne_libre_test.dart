@@ -1,14 +1,11 @@
-// TB-6, revue du 09/10 : a 320 px et texte x2, l'enseignant sans support
-// voit la phrase du §12 (« Choisissez un support ou ecrivez au tableau. »)
-// en entier. Avant : la surface ne gardait que 99 px, la phrase (4 lignes,
-// 192 px avec les polices du depot) etait tranchee a mi-ligne par le bas
-// de la carte.
+// Avant : la surface ne gardait que 99 px, la phrase (4 lignes, 192 px avec les
+// polices du depot) etait tranchee a mi-ligne par le bas de la carte.
 //
 // Mesures sur le rendu, avec les VRAIES polices (la police de test, carree,
 // donnerait d'autres hauteurs) : le rectangle de la phrase est dans la vue,
 // dans la carte de la surface, sous la rangee « Eleves » et au-dessus du
-// declencheur « Commandes ». La tete qui cede sa place defile en fondu, et
-// son contenu reste joignable.
+// declencheur « Commandes ». La tete qui cede sa place defile en fondu, et son
+// contenu reste joignable.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

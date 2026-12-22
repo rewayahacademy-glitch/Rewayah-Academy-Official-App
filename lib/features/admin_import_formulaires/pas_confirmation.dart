@@ -1,12 +1,12 @@
-// Pas 7 de l'import des formulaires (`ADM-23`) : la confirmation.
+// Pas 7 de l'import des formulaires : la confirmation.
 //
 // Une question : importer ces reponses maintenant ? L'ecran redit ce qui sera
 // enregistre (les compteurs du serveur et les choix de la direction), ce que
-// l'import **ne fait pas** (aucun compte, aucune invitation, aucune candidature,
-// aucun message), et l'ecart avec le decompte attendu s'il y en a un. Le bouton
-// plein est le seul de l'ecran. **Rien n'est dit importe avant la reponse du
-// serveur** : pendant l'envoi le bouton tourne ; une reponse perdue laisse
-// l'import « non confirme » et se rejoue avec la meme cle d'idempotence.
+// l'import **ne fait pas** (aucun compte, aucune invitation, aucune
+// candidature, aucun message), et l'ecart avec le decompte attendu s'il y en a
+// un. Le bouton plein est le seul de l'ecran. **Rien n'est dit importe avant la
+// reponse du serveur** : pendant l'envoi le bouton tourne ; une reponse perdue
+// laisse l'import « non confirme » et se rejoue avec la meme cle d'idempotence.
 library;
 
 import 'dart:async';

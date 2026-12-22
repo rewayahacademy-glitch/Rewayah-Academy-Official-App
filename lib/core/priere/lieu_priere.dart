@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/enums.dart';
 
 /// Le lieu de priere d'un enseignant et ses reglages, tels que
-/// `priere_reglages_lire` les rend (PRIERE-1).
+/// `priere_reglages_lire` les rend.
 ///
 /// Lu par l'enseignant lui-meme et par la direction seulement : la position est
 /// une donnee personnelle, jamais rendue a un eleve ni a un tuteur.

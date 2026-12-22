@@ -25,8 +25,8 @@ import '../../support/demo/communications/com_messages_demo.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
 import '../../support/harnais.dart';
 
-/// La capacite `ecrireDansFil` ouverte (COM-BR-16), comme la demonstration :
-/// le port de production est neutre et ferme tout.
+/// La capacite `ecrireDansFil` ouverte, comme la demonstration : le port de
+/// production est neutre et ferme tout.
 final Override capaciteEcrireOuverteTest = portCapacitesCommunicationsProvider
     .overrideWithValue(
       const CapacitesCommunicationsFixes(<CapaciteCommunication>{
@@ -56,10 +56,9 @@ MessagesMetierDemo portDemo(
   maintenant: maintenantTest,
 );
 
-/// BULLES-MESSAGERIE (directeur, 16/11/2026) : le panneau « Contexte » est
-/// ferme par defaut sous 1 600 points ; l'icone « info » de la barre de la
-/// conversation l'ouvre. Sans effet quand le panneau est deja ouvert ou
-/// qu'aucune icone ne l'offre.
+/// Le panneau « Contexte » est ferme par defaut sous 1 600 points ; l'icone «
+/// info » de la barre de la conversation l'ouvre. Sans effet quand le panneau
+/// est deja ouvert ou qu'aucune icone ne l'offre.
 Future<void> ouvrirContexte(WidgetTester tester) async {
   final Finder info = find.byKey(EspaceTravailAdaptatif.cleOuvrirContexte);
   if (info.evaluate().isEmpty) return;
@@ -68,8 +67,7 @@ Future<void> ouvrirContexte(WidgetTester tester) async {
 }
 
 /// Monte la vraie `MessagesPage` sur [depart], et rend son routeur. Sans
-/// [ecritureOuverte], le port des capacites reste celui de production
-/// (neutre, tout ferme : COM-BR-16).
+/// [ecritureOuverte], le port des capacites reste celui de production.
 Future<GoRouter> monterMessages(
   WidgetTester tester, {
   required PortMessagesMetier port,
@@ -157,8 +155,7 @@ Future<GoRouter> monterMessages(
   return routeur;
 }
 
-/// L'adresse courante du routeur : la page du dessus, page empilee comprise
-/// (NAV-FAMILLE-ENSEIGNANT : la cloche empile, contrat de navigation §4).
+/// L'adresse courante du routeur : la page du dessus, page empilee comprise.
 String cheminCourant(GoRouter routeur) =>
     (routeur.routerDelegate.currentConfiguration.isEmpty
             ? routeur.routerDelegate.currentConfiguration.uri
@@ -375,8 +372,8 @@ List<String> textesRendus(WidgetTester tester) => <String>[
     w.controller.text,
 ];
 
-/// Un fil des tests d'entree (COM-MSG-2) : la personne qui lit, [autre], et
-/// le contexte [objets] (le principal d'abord).
+/// Un fil des tests d'entree : la personne qui lit, [autre], et le contexte
+/// [objets] (le principal d'abord).
 FilMetier filAvec({
   required String id,
   required Participant autre,

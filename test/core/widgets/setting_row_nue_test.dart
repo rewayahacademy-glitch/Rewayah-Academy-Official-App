@@ -1,12 +1,10 @@
-// CORAN-CARTE-3 : `SettingRow` posee nue dans une carte (sans icone de tete,
-// sans fond ni marge propres), annoncee comme lien. Elle remplace `LigneLien`
-// (lib/CLAUDE.md : `SettingRow` est le point d'entree de « la ligne qui se
-// touche », on l'ameliore, on n'en recree pas une).
+// `SettingRow` posee nue dans une carte (sans icone de tete, sans fond ni marge
+// propres), annoncee comme lien. Elle remplace `LigneLien`.
 //
-// Un seul lien nomme par le titre ; titre au bord de debut, chevron au bord
-// de fin (miroir en RTL) ; aucun mot coupe a 200 % ; cible d'au moins la
-// cible tactile du mode, texte pose en bas de cette cible ; chevron a la
-// taille du mode. Le rendu par defaut ne change pas.
+// Un seul lien nomme par le titre ; titre au bord de debut, chevron au bord de
+// fin (miroir en RTL) ; aucun mot coupe a 200 % ; cible d'au moins la cible
+// tactile du mode, texte pose en bas de cette cible ; chevron a la taille du
+// mode. Le rendu par defaut ne change pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
@@ -109,7 +107,7 @@ void main() {
           expect(c.left, ligne.left);
           expect(titre.right, ligne.right);
         }
-        // Titre et legende a 8 (DESIGN-GOV, contrat A).
+        // Titre et legende a 8.
         expect(
           tester.getRect(find.text(_legende)).top - titre.bottom,
           AppSpacing.sm,

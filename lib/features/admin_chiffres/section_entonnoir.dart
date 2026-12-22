@@ -1,16 +1,16 @@
-/// INSCRIPTION-MESURE : la section « Où s'arrêtent les inscriptions » de la
-/// page « Les chiffres de l'académie » (P2-F de l'audit A1, 11/12/2026).
+/// La section « Où s'arrêtent les inscriptions » de la page « Les chiffres de
+/// l'académie ».
 ///
 /// Pour chaque étape du parcours : combien de personnes distinctes l'ont
 /// atteinte sur 7 et sur 30 jours, et de combien l'étape d'avant en comptait de
 /// plus (l'endroit où l'on s'arrête). Des nombres, jamais un nom ni une
-/// adresse. Rien n'est inventé : sans port serveur (tests, démonstration),
-/// la section n'est pas rendue.
+/// adresse. Rien n'est inventé : sans port serveur (tests, démonstration), la
+/// section n'est pas rendue.
 ///
-/// La page défile seule : chaque groupe est une carte de lignes, sans défilement
-/// propre. Une ligne = le nom de l'étape, une barre pleine (sa part du plus
-/// grand nombre du groupe, sur 30 jours), les deux nombres, et la perte sur
-/// l'étape précédente quand il y en a une.
+/// La page défile seule : chaque groupe est une carte de lignes, sans
+/// défilement propre. Une ligne = le nom de l'étape, une barre pleine (sa part
+/// du plus grand nombre du groupe, sur 30 jours), les deux nombres, et la perte
+/// sur l'étape précédente quand il y en a une.
 library;
 
 import 'package:flutter/material.dart';

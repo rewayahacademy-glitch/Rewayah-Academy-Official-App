@@ -1,6 +1,3 @@
-// Lot I (COM-RC5), D-FUS-9 choix a (decision du directeur du 05/10) : les
-// icones « signet », « epingle » et « lien » de `AppIcons` remplacent les
-// replis des Communications (cahier, texte, fleche, supports).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';

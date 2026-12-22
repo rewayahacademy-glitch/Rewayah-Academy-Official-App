@@ -84,11 +84,9 @@ CheminConnexion cheminConnexion({
   return CheminConnexion.lien;
 }
 
-/// L4 (audit d'entree du 17/10/2026, E1-E2) : deux chemins distincts.
-///
-/// Le meme lien par courriel cree le compte ou connecte : c'est le serveur
-/// qui decide. Mais le visiteur doit savoir lequel il prend. Le mode change
-/// le titre, la phrase et le bouton ; en creation, les sorties reservees aux
+/// Le meme lien par courriel cree le compte ou connecte : c'est le serveur qui
+/// decide. Mais le visiteur doit savoir lequel il prend. Le mode change le
+/// titre, la phrase et le bouton ; en creation, les sorties reservees aux
 /// comptes existants (appareil d'un eleve, lien expire) s'effacent.
 enum ModeConnexion {
   /// « J'ai deja un compte ».
@@ -108,15 +106,12 @@ ModeConnexion modeDepuisAdresse(Uri adresse) =>
     ? ModeConnexion.creation
     : ModeConnexion.connexion;
 
-/// `TUT-00` : la connexion.
-///
 /// Un lien recu par courriel, ou Google. **Aucun mot de passe** en production :
 /// ni a creer, ni a retenir, ni a reinitialiser. C'est aussi le seul ecran du
 /// produit atteignable sans session.
 ///
-/// L'etat « lien envoye » ne se ferme pas tout seul et ne compte pas a rebours :
-/// rien ne se ferme sur minuterie dans ce produit
-/// (`docs/archive/2026-09-pre-remise-a-plat/produit/parcours-utilisateurs.md`, regles communes).
+/// L'etat « lien envoye » ne se ferme pas tout seul et ne compte pas a rebours
+/// : rien ne se ferme sur minuterie dans ce produit.
 ///
 /// ## Trois poids d'action, une seule bordure
 ///
@@ -125,10 +120,10 @@ ModeConnexion modeDepuisAdresse(Uri adresse) =>
 /// affichage, champ vide, la page se lisait donc comme trois boutons de meme
 /// poids, et l'action a mener ne se distinguait pas des deux autres.
 ///
-/// Elle se lit maintenant en trois rangs (`02-regles-ux.md` section 4) :
-/// l'aplat plein pour le lien, le filet pour Google -- **le seul de l'ecran**,
-/// et c'est ce qui le rend lisible -- et le texte seul pour l'entree eleve, qui
-/// est un parcours different et non une autre facon de faire le meme.
+/// Elle se lit maintenant en trois rangs : l'aplat plein pour le lien, le filet
+/// pour Google -- **le seul de l'ecran**, et c'est ce qui le rend lisible -- et
+/// le texte seul pour l'entree eleve, qui est un parcours different et non une
+/// autre facon de faire le meme.
 ///
 /// **Le bouton principal n'est plus inerte au repos.** La fiche demande qu'il
 /// ne soit « jamais grise sans raison dite » ; il l'etait, et la raison ne
@@ -188,33 +183,33 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   String? _erreurRenvoi;
   late ModeConnexion _mode = widget.mode;
 
-  /// ENTREE-PRAXIS : ce que Praxis joue quand un envoi echoue (la cause
-  /// reelle : adresse, attente, reseau, invitation, serveur), ou nul.
+  /// Ce que Praxis joue quand un envoi echoue (la cause reelle : adresse,
+  /// attente, reseau, invitation, serveur), ou nul.
   SituationEntree? _praxisErreur;
 
-  /// ENTREE-PRAXIS : le dernier bouton du premier ecran (Google). La scene
-  /// de Praxis prend la place que laisse le formulaire jusqu'a lui ; le reste
-  /// (appareil d'un eleve, liens du bas) vient en faisant defiler la page.
+  /// Le dernier bouton du premier ecran (Google). La scene de Praxis prend la
+  /// place que laisse le formulaire jusqu'a lui ; le reste (appareil d'un
+  /// eleve, liens du bas) vient en faisant defiler la page.
   final GlobalKey _pli = GlobalKey(debugLabel: 'entree-praxis-pli');
 
-  /// ENTREE-PRAXIS : la fenetre de Google vient d'etre demandee. H11 : le
-  /// bouton de Google attend tant qu'elle l'est ([_Saisie.googleEnCours]).
+  /// La fenetre de Google vient d'etre demandee. Le bouton de Google attend
+  /// tant qu'elle l'est ([_Saisie.googleEnCours]).
   bool _googleDemande = false;
 
-  /// H11 : au retour sur la page sans session (fenetre de Google fermee,
-  /// page rendue par le bouton « Retour » du navigateur), le bouton de Google
-  /// redevient pressable au lieu de rester en attente.
+  /// Au retour sur la page sans session (fenetre de Google fermee, page rendue
+  /// par le bouton « Retour » du navigateur), le bouton de Google redevient
+  /// pressable au lieu de rester en attente.
   late final AppLifecycleListener _cycle;
 
-  /// ENTREE-PRAXIS : la derniere erreur vient de Google, pas de l'envoi du
-  /// lien (le bouton principal ne dit alors pas « Réessayer »).
+  /// La derniere erreur vient de Google, pas de l'envoi du lien (le bouton
+  /// principal ne dit alors pas « Réessayer »).
   bool _echecGoogle = false;
 
-  /// ENTREE-PRAXIS : l'appareil est hors connexion, ou vient d'en revenir.
+  /// L'appareil est hors connexion, ou vient d'en revenir.
   SituationEntree? _praxisReseau;
 
-  /// ENTREE-PRAXIS : la situation de la page, que la scene de Praxis suit.
-  /// Elle ne decide de rien : elle lit l'etat de l'ecran.
+  /// La situation de la page, que la scene de Praxis suit. Elle ne decide de
+  /// rien : elle lit l'etat de l'ecran.
   SituationEntree get _situation {
     if (_praxisReseau == SituationEntree.horsLigne) {
       return SituationEntree.horsLigne;
@@ -243,22 +238,22 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
         _ => SituationEntree.serveur,
       };
 
-  /// FN-111 : le lien de connexion a ete ouvert ailleurs que la ou il a ete
-  /// demande. Lu une fois, a l'ouverture : l'adresse d'arrivee ne change pas.
+  /// Le lien de connexion a ete ouvert ailleurs que la ou il a ete demande. Lu
+  /// une fois, a l'ouverture : l'adresse d'arrivee ne change pas.
   bool _lienAilleurs = false;
 
-  /// INVITATION-COMPTE : l'invitation portee par le lien de l'e-mail, s'il y
-  /// en a une ; les inscriptions etant fermees, le serveur cree d'abord le
-  /// compte de l'adresse invitee, et seulement elle.
+  /// L'invitation portee par le lien de l'e-mail, s'il y en a une ; les
+  /// inscriptions etant fermees, le serveur cree d'abord le compte de l'adresse
+  /// invitee, et seulement elle.
   InvitationDansAdresse? _invitation;
 
-  /// PE-A2 (20/11/2026) : la personne arrive par le lien d'invitation d'un
-  /// candidat enseignant ; la page le dit en haut et n'offre qu'une action.
+  /// PE-A2 : la personne arrive par le lien d'invitation d'un candidat
+  /// enseignant ; la page le dit en haut et n'offre qu'une action.
   bool _candidat = false;
 
-  /// INVITATION-ENSEIGNANT-REPARE (14/11/2026) : sans code dans l'adresse, le
-  /// visiteur saisit le sien ici : avant la connexion, aucun autre ecran ne
-  /// l'accepte (la route du code est reservee aux comptes connectes).
+  /// Sans code dans l'adresse, le visiteur saisit le sien ici : avant la
+  /// connexion, aucun autre ecran ne l'accepte (la route du code est reservee
+  /// aux comptes connectes).
   final TextEditingController _code = TextEditingController();
   bool _codeOuvert = false;
 
@@ -282,14 +277,14 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
 
   /// La phrase d'un envoi manque. Le lien d'une invitation de foyer dont le
   /// compte n'a pas pu etre cree (code deja utilise, echec de la creation :
-  /// l'instance refuse alors l'inscription) dit quoi faire : demander un
-  /// renvoi a la personne qui invite (seconde lecture, 07/11/2026).
+  /// l'instance refuse alors l'inscription) dit quoi faire : demander un renvoi
+  /// a la personne qui invite.
   String _phraseEchec(Object erreur) {
     final IssueEnvoiLien issue = issueEchecEnvoi(erreur);
     // Une invitation dont l'adresse reste tenue par un compte supprime (la
     // liberation n'a pas abouti) : le serveur refuse l'envoi (`user_banned`).
     if (erreur is AuthException && erreur.code == 'user_banned') {
-      // Le champ du code est ouvert juste dessous (ADRESSE-LIBEREE).
+      // Le champ du code est ouvert juste dessous.
       _codeOuvert = true;
       return t.connexion.erreurCompteSupprime;
     }
@@ -323,21 +318,21 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   @override
   void initState() {
     super.initState();
-    // H11 : ecoute du retour sur la page (voir [_cycle]).
+    // Ecoute du retour sur la page (voir [_cycle]).
     _cycle = AppLifecycleListener(
       onResume: () {
         if (_googleDemande && mounted) setState(() => _googleDemande = false);
       },
     );
-    // INSCRIPTION-MESURE : la page d'entree est vue (sans donnee personnelle).
+    // La page d'entree est vue (sans donnee personnelle).
     ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.accueilVue);
     _controle = ref.read(fabriqueControleurAntiRobotProvider)();
     final Uri retour = widget.urlRetour ?? Uri.base;
-    // I1 (UX-013) : le lien de l'invitation d'un enseignant
+    // Le lien de l'invitation d'un enseignant
     // (`?mode=creer&invitation=1&code=...`) pose la marque de l'invitation en
     // cours, que l'inscription reprend au retour du lien de connexion.
     retenirInvitationDepuisAdresse(retour);
-    // INVITATION-COMPTE (07/11/2026) : le code d'une invitation, lu une fois.
+    // Le code d'une invitation, lu une fois.
     _invitation = invitationDansAdresse(retour);
     // PE-A2 : le lien du candidat ouvre la creation, sans autre chemin.
     _candidat = arriveeCandidatDansAdresse(retour);
@@ -352,11 +347,10 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
             }['invitation'] ==
             '1');
     _lienAilleurs = lienOuvertAilleursIci(retour);
-    // INSCRIPTIONS-P2 (R-03) : un envoi de moins d'une heure, garde sur
-    // l'appareil, rouvre l'etat « envoye » et son champ du code apres un
-    // rechargement de l'onglet (navigateur d'une application). Jamais quand
-    // la page arrive par un lien d'invitation ou un retour en echec : ils
-    // disent autre chose.
+    // Un envoi de moins d'une heure, garde sur l'appareil, rouvre l'etat «
+    // envoye » et son champ du code apres un rechargement de l'onglet
+    // (navigateur d'une application). Jamais quand la page arrive par un lien
+    // d'invitation ou un retour en echec : ils disent autre chose.
     if (ref.read(persistanceBrouillonProvider) &&
         _invitation == null &&
         !_candidat &&
@@ -385,8 +379,8 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
     }
   }
 
-  /// Le controle anti-robot de l'ecran (ANTI-ROBOT, 03/11/2026) : pose
-  /// seulement quand une cle publique est reglee.
+  /// Le controle anti-robot de l'ecran : pose seulement quand une cle publique
+  /// est reglee.
   late final ControleurAntiRobot _controle;
 
   @override
@@ -432,8 +426,8 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   /// pas sous les pieds d'un ecran deja monte.
   bool get _demo =>
       widget.demoAuth ??
-      // NETTOYAGE-1 : la constante d'abord, pour que dart2js retire la
-      // demonstration du paquet de production.
+      // La constante d'abord, pour que dart2js retire la demonstration du
+      // paquet de production.
       (Env.demoCompilee &&
           ref.read(demoAuthActiveProvider) &&
           environnementAutoriseDemo(ref.read(environnementConnexionProvider)));
@@ -582,7 +576,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   }
 
   Future<void> _google() async {
-    // H11 : un second appui pendant la demande ne relance rien.
+    // Un second appui pendant la demande ne relance rien.
     if (_googleDemande) return;
     ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.modeGoogle);
     setState(() {
@@ -621,7 +615,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   }
 
   /// « Un probleme pour vous connecter ? » : la recuperation s'ouvre avec le
-  /// courriel deja saisi ici (FORM-L10), s'il y en a un.
+  /// courriel deja saisi ici, s'il y en a un.
   void _versRecuperation() {
     final String courriel = _courriel.text.trim();
     GoRouter.of(context).go(
@@ -634,9 +628,8 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
 
   @override
   Widget build(BuildContext context) {
-    // INSCRIPTION-FACEBOOK (revue du pilote, 04/12/2026, point 4) : dans le
-    // navigateur d'une application (Facebook, Instagram), Google est refuse
-    // et le lien du courriel s'ouvre ailleurs : tout passe par le code.
+    // Dans le navigateur d'une application (Facebook, Instagram), Google est
+    // refuse et le lien du courriel s'ouvre ailleurs : tout passe par le code.
     final bool integre = ref.watch(navigateurIntegreProvider);
     final String? cle = ref.watch(cleTurnstileProvider).value;
     Widget? controle(bool enCours) => cle == null
@@ -647,8 +640,8 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
             envoiEnCours: enCours,
             googlePropose: !_envoye && !_demo && !integre,
           );
-    // ENTREE-PRAXIS : la porte s'eteint quand l'appareil perd la connexion,
-    // et se rallume quand elle revient.
+    // La porte s'eteint quand l'appareil perd la connexion, et se rallume quand
+    // elle revient.
     ref.listen<AsyncValue<bool>>(horsLigneProvider, (
       AsyncValue<bool>? avant,
       AsyncValue<bool> apres,
@@ -696,8 +689,8 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
               demo: _demo,
               mode: _mode,
               candidat: _candidat,
-              // ONBOARDING-BOUCLE (14/11/2026) : un questionnaire deja rempli
-              // sur cet appareil se dit, au lieu de passer sous silence.
+              // Un questionnaire deja rempli sur cet appareil se dit, au lieu
+              // de passer sous silence.
               reponsesGardees:
                   ref.watch(questionnaireInscriptionProvider).complet &&
                   _invitation == null,
@@ -707,8 +700,6 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
               codeOuvert: _codeOuvert,
               onOuvrirCode: () => setState(() => _codeOuvert = true),
               onMode: (ModeConnexion m) {
-                // Admission, lot B : creer un compte commence par le
-                // questionnaire (fiche du 29/10, « compte en dernier »).
                 if (m == ModeConnexion.creation &&
                     !ref.read(questionnaireInscriptionProvider).complet) {
                   GoRouter.of(context).go(Routes.commencer);
@@ -733,12 +724,11 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
               onEleve: () => unawaited(_entreeEleve()),
               onProbleme: _versRecuperation,
             ),
-      // CONNEXION-UX (directeur, 03/11/2026) : tout ce qui n'est pas le
-      // titre, le champ et les boutons descend ici, en petits liens.
+      // Tout ce qui n'est pas le titre, le champ et les boutons descend ici, en
+      // petits liens.
       pied: <Widget>[
-        // CONNEXION-ALIGN (04/11/2026) : petits liens, ecarts courts, en un
-        // seul bloc a la largeur du champ ; « Informations legales » et
-        // « Confidentialite » sur une ligne.
+        // Petits liens, ecarts courts, en un seul bloc a la largeur du champ ;
+        // « Informations legales » et « Confidentialite » sur une ligne.
         Ecart.vLg,
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -763,8 +753,8 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
                 onPress: () => unawaited(_entreeEleve()),
               ),
             ],
-            // AUDIT-FAMILLE-1 (22/11/2026) : une sortie pour qui n'arrive pas
-            // a entrer, avec l'adresse d'aide lue sur le serveur.
+            // Une sortie pour qui n'arrive pas a entrer, avec l'adresse d'aide
+            // lue sur le serveur.
             const AideEntree(),
             Ecart.vSm,
             // Sur une ligne quand elle tient ; a texte agrandi, le second lien
@@ -778,9 +768,6 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
                   libelle: t.juridique.titre,
                   onPress: () => GoRouter.of(context).push(Routes.juridique),
                 ),
-                // Le consentement (pilote, 03/11/2026, voie a) : la page de
-                // confidentialite, ou ira la phrase sur la verification de
-                // securite une fois validee par le directeur.
                 LienPied(
                   cibleReduite: true,
                   cle: const ValueKey<String>('connexion-confidentialite'),
@@ -794,7 +781,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
           ],
         ),
         // Hors production seulement : sans lanceur, rien. La constante retire
-        // le bouton du paquet de production (NETTOYAGE-1).
+        // le bouton du paquet de production.
         if (Env.demoCompilee) const EntreeDemonstration(),
       ],
     );
@@ -835,15 +822,15 @@ class _Saisie extends StatelessWidget {
   /// de leur contenu, au bord de fin.
   final bool bureau;
 
-  /// ENTREE-PRAXIS : la cle du dernier bouton du premier ecran.
+  /// La cle du dernier bouton du premier ecran.
   final GlobalKey pli;
 
   /// Vrai dans le navigateur d'une application (Facebook, Instagram) :
   /// bandeau « Restez sur cette page », ni Google ni « lien ».
   final bool integre;
 
-  /// FN-111 : le lien de connexion a ete ouvert sur un autre appareil ou dans
-  /// un autre navigateur ; la page le dit avant tout le reste.
+  /// Le lien de connexion a ete ouvert sur un autre appareil ou dans un autre
+  /// navigateur ; la page le dit avant tout le reste.
   final bool lienAilleurs;
 
   /// Le controle anti-robot, ou nul (aucun controle : l'ecran d'avant).
@@ -872,14 +859,13 @@ class _Saisie extends StatelessWidget {
   final VoidCallback onRevoirReponses;
   final String? erreur;
 
-  /// ENTREE-PRAXIS (maquette) : l'envoi vient d'echouer pour une cause qui
-  /// ne tient pas a l'adresse (serveur, reseau) : le bouton dit « Réessayer ».
+  /// L'envoi vient d'echouer pour une cause qui ne tient pas a l'adresse
+  /// (serveur, reseau) : le bouton dit « Réessayer ».
   final bool reessayer;
   final bool envoi;
 
-  /// H11 (directeur, 18/12/2026) : la connexion avec Google est demandee ; le
-  /// bouton attend (anneau, inactif) jusqu'au depart de la page, ou jusqu'a
-  /// l'echec.
+  /// La connexion avec Google est demandee ; le bouton attend (anneau, inactif)
+  /// jusqu'au depart de la page, ou jusqu'a l'echec.
   final bool googleEnCours;
   final VoidCallback onChanged;
   final VoidCallback onSoumettre;
@@ -898,10 +884,9 @@ class _Saisie extends StatelessWidget {
     );
     final bool versLien = chemin == CheminConnexion.lien;
     final bool creation = mode == ModeConnexion.creation;
-    // CONNEXION-UX (directeur, 03/11/2026) : l'entree de l'eleve devient
-    // un bouton, a cote de Google (avant lui dans le sens de lecture) ;
-    // la feuille qui s'ouvre explique le code. L4 : en creation, elle
-    // s'efface (reservee aux comptes existants).
+    // L'entree de l'eleve devient un bouton, a cote de Google (avant lui dans
+    // le sens de lecture) ; la feuille qui s'ouvre explique le code. En
+    // creation, elle s'efface (reservee aux comptes existants).
     final Widget? eleve = demo || creation
         ? null
         : ActionPrincipale(
@@ -920,8 +905,6 @@ class _Saisie extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Demande du directeur (01/11/2026) : une session coupee par le
-        // serveur (deux connexions, un autre compte ouvert ici) se dit.
         ValueListenableBuilder<bool>(
           valueListenable: sessionTermineeParLeServeur,
           builder: (BuildContext _, bool terminee, Widget? _) => terminee
@@ -929,8 +912,8 @@ class _Saisie extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.only(
                     bottom: AppSpacing.lg,
                   ),
-                  // ENTREE-PRAXIS : l'encart lavande de la maquette, une
-                  // information sans faute (et non un avertissement ambre).
+                  // L'encart lavande de la maquette, une information sans faute
+                  // (et non un avertissement ambre).
                   child: BandeauAttention(
                     titre: t.connexion.sessionTermineeTitre,
                     message: t.connexion.sessionTermineePhrase,
@@ -948,8 +931,8 @@ class _Saisie extends StatelessWidget {
               message: t.connexion.integre.avantPhraseConnexion,
             ),
           ),
-        // FN-111 (31/10/2026) : sans ce bandeau, la personne arrivait ici
-        // sans un mot, et croyait le lien casse.
+        // Sans ce bandeau, la personne arrivait ici sans un mot, et croyait le
+        // lien casse.
         if (lienAilleurs)
           Padding(
             padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.lg),
@@ -968,10 +951,10 @@ class _Saisie extends StatelessWidget {
           key: const ValueKey<String>('connexion-titre'),
           style: textes.headlineMedium,
         ),
-        // PE-A2 (20/11/2026) : la personne venue par l'invitation de
-        // l'academie sait ou elle est et ce qu'elle doit faire. L'adresse
-        // n'est pas preremplie : le serveur ne la rend pas (reponse uniforme
-        // de `invitation-compte`), on ne l'invente pas.
+        // PE-A2 : la personne venue par l'invitation de l'academie sait ou elle
+        // est et ce qu'elle doit faire. L'adresse n'est pas preremplie : le
+        // serveur ne la rend pas (reponse uniforme de `invitation-compte`), on
+        // ne l'invente pas.
         if (candidat) ...<Widget>[
           Ecart.vMd,
           Text(
@@ -982,9 +965,8 @@ class _Saisie extends StatelessWidget {
             ),
           ),
         ],
-        // CONNEXION-UX (directeur, 03/11/2026) : la page est simple ; la
-        // phrase d'introduction ne reste qu'en demonstration (hors
-        // production), ou elle dit qu'aucun lien ne part.
+        // La page est simple ; la phrase d'introduction ne reste qu'en
+        // demonstration (hors production), ou elle dit qu'aucun lien ne part.
         if (!versLien) ...<Widget>[
           Ecart.vMd,
           Text(
@@ -998,10 +980,9 @@ class _Saisie extends StatelessWidget {
         // PE-A2 : une seule action pour le candidat invite ; ni « J'ai deja
         // un compte », ni questionnaire des familles.
         if (!candidat)
-          // L4 : deux chemins distincts, choisis avant de saisir. Plus petits
-          // (CONNEXION-UX) : le registre de legende. CONNEXION-ALIGN
-          // (04/11/2026) : « petits » veut dire un texte plus petit, jamais plus
-          // etroits ; les onglets ont la largeur du champ.
+          // Deux chemins distincts, choisis avant de saisir. Plus petits : le
+          // registre de legende. « petits » veut dire un texte plus petit,
+          // jamais plus etroits ; les onglets ont la largeur du champ.
           Theme(
             data: Theme.of(context).copyWith(
               textTheme: textes.copyWith(labelLarge: textes.labelMedium),
@@ -1009,8 +990,8 @@ class _Saisie extends StatelessWidget {
             child: ControleSegmente<ModeConnexion>(
               key: const ValueKey<String>('connexion-mode'),
               dense: true,
-              // ENTREE-PRAXIS : la piste a la forme du champ (coins de 16,
-              // meme aplat creux), et non celle d'une pilule.
+              // La piste a la forme du champ (coins de 16, meme aplat creux),
+              // et non celle d'une pilule.
               rectangle: true,
               segments: <Segment<ModeConnexion>>[
                 Segment<ModeConnexion>(
@@ -1047,7 +1028,7 @@ class _Saisie extends StatelessWidget {
         Ecart.vXl,
         ChampEntree(
           cle: 'connexion-courriel',
-          // ENTREE-PRAXIS : sur la carte, dans le theme de la page.
+          // Sur la carte, dans le theme de la page.
           surCarte: true,
           etiquette: t.connexion.courriel,
           indice: t.connexion.courrielIndice,
@@ -1061,8 +1042,8 @@ class _Saisie extends StatelessWidget {
         // PE-A8 (retours terrain R25) : « Vouliez-vous dire gmail.com ? »,
         // une proposition qui s'accepte d'un toucher et ne bloque rien.
         PropositionCourriel(controleur: courriel, onAccepte: onChanged),
-        // INVITATION-ENSEIGNANT-REPARE : le code d'invitation a une place. Pris
-        // dans l'adresse, il se dit ; sinon un lien ouvre son champ.
+        // Le code d'invitation a une place. Pris dans l'adresse, il se dit ;
+        // sinon un lien ouvre son champ.
         if (creation && codeDansAdresse != null) ...<Widget>[
           Ecart.vSm,
           Text(
@@ -1111,16 +1092,15 @@ class _Saisie extends StatelessWidget {
             masque: true,
           ),
         ],
-        // ANTI-ROBOT : le controle se pose juste sous le bouton principal, pas
-        // entre le champ et lui (CAPTCHA-PLACE) ; il ne prend de place que
-        // s'il se montre (CONNEXION-UX).
+        // Le controle se pose juste sous le bouton principal, pas entre le
+        // champ et lui ; il ne prend de place que s'il se montre.
         Ecart.vLg,
-        // CONNEXION-ALIGN (04/11/2026) : les boutons ont ensemble la largeur
-        // du champ ([ActionsEntree]). Le parcours de demonstration n'ouvre pas
-        // Google : un chemin reel vers un vrai compte.
+        // Les boutons ont ensemble la largeur du champ ([ActionsEntree]). Le
+        // parcours de demonstration n'ouvre pas Google : un chemin reel vers un
+        // vrai compte.
         ActionsEntree(
           bureau: bureau,
-          // ENTREE-PRAXIS : les boutons l'un sous l'autre (maquette).
+          // Les boutons l'un sous l'autre (maquette).
           empile: true,
           sousPrincipale: controle,
           principale: ActionPrincipale(
@@ -1135,8 +1115,8 @@ class _Saisie extends StatelessWidget {
                 : t.connexion.envoyerLien,
             onPress: onSoumettre,
             enCours: envoi,
-            // ENTREE-PRAXIS (maquette, pilote 20/11) : pendant l'envoi, le
-            // bouton reste plein et violet et dit « Envoi du lien… ».
+            // Pendant l'envoi, le bouton reste plein et violet et dit « Envoi
+            // du lien… ».
             libelleAttente: !versLien
                 ? null
                 : integre
@@ -1148,8 +1128,8 @@ class _Saisie extends StatelessWidget {
             pleineLargeur: true,
             margeHorizontaleReduite: true,
             // Texte reduit seulement quand le bouton partage sa rangee
-            // (ordinateur, ou creation sur telephone) ; seul en pleine
-            // largeur sur telephone, il garde son texte (garde-cap, 04/11).
+            // (ordinateur, ou creation sur telephone) ; seul en pleine largeur
+            // sur telephone, il garde son texte.
             libelleReduit: false,
           ),
           // Google refuse la connexion depuis le navigateur d'une
@@ -1163,21 +1143,21 @@ class _Saisie extends StatelessWidget {
                   key: pli,
                   libelle: t.connexion.avecGoogle,
                   onPress: onGoogle,
-                  // H11 : la connexion est sensible (DECISION-FLUIDITE §1) :
-                  // le bouton attend, un second appui ne relance rien.
+                  // La connexion est sensible : le bouton attend, un second
+                  // appui ne relance rien.
                   enCours: googleEnCours,
                   niveau: NiveauAction.secondaire,
-                  // ENTREE-PRAXIS : le filet pale de la maquette.
+                  // Le filet pale de la maquette.
                   filetPale: true,
                   pleineLargeur: true,
                   margeHorizontaleReduite: true,
-                  // ENTREE-PRAXIS : les boutons sont empiles, chacun a la
-                  // largeur du champ : le libelle garde son corps (maquette).
+                  // Les boutons sont empiles, chacun a la largeur du champ : le
+                  // libelle garde son corps (maquette).
                   libelleReduit: false,
                   // Une marque tierce se montre, elle ne se decrit pas : le
-                  // logo est ce que l'usager cherche des yeux avant de lire
-                  // le libelle. Sur le violet du telephone, pose sur un disque
-                  // blanc (pilote, 04/11/2026, comme le questionnaire).
+                  // logo est ce que l'usager cherche des yeux avant de lire le
+                  // libelle. Sur le violet du telephone, pose sur un disque
+                  // blanc.
                   prefixe: bureau
                       ? const LogoGoogle()
                       : const _LogoGoogleSurBlanc(),
@@ -1206,7 +1186,7 @@ class _LienEnvoye extends StatelessWidget {
     required this.onProbleme,
   });
 
-  /// ENTREE-PRAXIS : la cle du dernier bouton du premier ecran.
+  /// La cle du dernier bouton du premier ecran.
   final GlobalKey pli;
 
   /// Vrai dans le navigateur d'une application : la regle, puis le code.
@@ -1263,15 +1243,15 @@ class _LienEnvoye extends StatelessWidget {
             child: Text(
               erreurRenvoi!,
               key: const ValueKey<String>('connexion-erreur-renvoi'),
-              // E2 : l'encre d'alerte du produit, pas celle de Material.
+              // L'encre d'alerte du produit, pas celle de Material.
               style: palette.inkAlert.applyTo(
                 textes.bodyMedium ?? const TextStyle(),
               ),
             ),
           ),
         ],
-        // ONBOARDING-BOUCLE (14/11/2026) : le code du message, saisi dans ce
-        // navigateur, ouvre la session meme si le lien s'ouvre ailleurs.
+        // Le code du message, saisi dans ce navigateur, ouvre la session meme
+        // si le lien s'ouvre ailleurs.
         if (integre) ...<Widget>[
           Ecart.vLg,
           BandeauAttention(
@@ -1287,8 +1267,8 @@ class _LienEnvoye extends StatelessWidget {
           codeSeul: integre,
         ),
         Ecart.vXxl,
-        // ALIGN-RENVOI (04/11/2026) : le bouton seul a la largeur du champ,
-        // sur ordinateur comme sur telephone (meme regle que CONNEXION-ALIGN).
+        // Le bouton seul a la largeur du champ, sur ordinateur comme sur
+        // telephone.
         KeyedSubtree(
           key: pli,
           child: ActionPrincipale(
@@ -1302,7 +1282,7 @@ class _LienEnvoye extends StatelessWidget {
             pleineLargeur: true,
           ),
         ),
-        // CAPTCHA-PLACE : la case se pose juste sous le bouton.
+        // La case se pose juste sous le bouton.
         ?controle,
         Ecart.vLg,
         LienEntree(
@@ -1317,9 +1297,8 @@ class _LienEnvoye extends StatelessWidget {
 
 /// Le logo Google pose sur un disque blanc, sur la surface de marque du
 /// telephone : sur le violet, ses couleurs officielles (bleu, rouge) se
-/// fondaient dans le fond (pilote et garde-cap, 04/11/2026, meme traitement
-/// que la fin du questionnaire). Le disque prend le blanc de la palette de la
-/// marque (`surfacePrimary`) ; le logo reste tel quel. Sur le parchemin de
+/// fondaient dans le fond. Le disque prend le blanc de la palette de la marque
+/// (`surfacePrimary`) ; le logo reste tel quel. Sur le parchemin de
 /// l'ordinateur, le logo se pose seul.
 class _LogoGoogleSurBlanc extends StatelessWidget {
   const _LogoGoogleSurBlanc();

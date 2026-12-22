@@ -1,11 +1,11 @@
-// N1 (02/11/2026) : la matrice de portee des annonces servie par le serveur
+// La matrice de portee des annonces servie par le serveur
 // (`com_regles_audience`, migration 20261105400000), a la place de
 // `ReglesAudienceIndisponibles`.
 //
-// Le serveur rend des codes (auteurs, portee) ; les mots sont rediges ici,
-// dans slang. La matrice redit les regles de `com_annonce_publier`, qui reste
-// la seule barriere. Un refus (une personne qui n'est pas de la direction) ou
-// une fonction pas encore installee se lit comme une capacite indisponible.
+// Le serveur rend des codes (auteurs, portee) ; les mots sont rediges ici, dans
+// slang. La matrice redit les regles de `com_annonce_publier`, qui reste la
+// seule barriere. Un refus (une personne qui n'est pas de la direction) ou une
+// fonction pas encore installee se lit comme une capacite indisponible.
 
 import '../../core/communications/communications_supabase.dart';
 import '../../core/i18n/strings.g.dart';

@@ -18,9 +18,9 @@ import 'texte_protege.dart';
 @immutable
 class LigneRubrique {
   /// Cree une rubrique. [icone] et [meneur] sont facultatifs : sans l'un ni
-  /// l'autre, la ligne n'a pas de tete, son texte commence au retrait de
-  /// debut et le filet court sous tout ce texte (plages de disponibilite,
-  /// DISPO-1b). Commentaire seul : le rendu n'a pas change.
+  /// l'autre, la ligne n'a pas de tete, son texte commence au retrait de debut
+  /// et le filet court sous tout ce texte. Commentaire seul : le rendu n'a pas
+  /// change.
   const LigneRubrique({
     required this.libelle,
     this.icone,
@@ -43,37 +43,34 @@ class LigneRubrique {
     this.enCours = false,
   });
 
-  /// Vrai : le geste de la ligne attend le serveur (H11, directeur,
-  /// 18/12/2026 : « les etats de chargement partout, il faut les ajouter »).
-  /// L'anneau d'attente partage (`AttenteVivante`, celui d'`ActionPrincipale`)
-  /// prend la place du chevron, a la meme taille : rien ne bouge ; la ligne
-  /// ne se presse plus, un second appui ne relance rien. Sur une ligne a
-  /// [controle] (l'interrupteur d'un reglage SENSIBLE, qui attend le serveur
-  /// au lieu d'etre pose d'avance : H11-SUITE), l'anneau se pose devant le
-  /// controle, qui garde la valeur relue ; l'ecran rend le controle inactif
-  /// pendant l'attente.
+  /// Vrai : le geste de la ligne attend le serveur. L'anneau d'attente partage
+  /// (`AttenteVivante`, celui d'`ActionPrincipale`) prend la place du chevron,
+  /// a la meme taille : rien ne bouge ; la ligne ne se presse plus, un second
+  /// appui ne relance rien. Sur une ligne a [controle] (l'interrupteur d'un
+  /// reglage SENSIBLE, qui attend le serveur au lieu d'etre pose d'avance :
+  /// H11-SUITE), l'anneau se pose devant le controle, qui garde la valeur relue
+  /// ; l'ecran rend le controle inactif pendant l'attente.
   final bool enCours;
 
   /// La cle de la ligne rendue, pour qu'un test ou le robot la retrouve
   /// (`compte-securite`, `rubrique-mes-donnees`). Facultative.
   final Key? cle;
 
-  /// Vrai : le geste de la ligne retire quelque chose (« Se déconnecter »,
-  /// PROFILS P1, pilote du 11/11/2026) : libelle et icone en encre d'alerte.
-  /// Le geste reste celui de la ligne ; la confirmation est a l'ecran.
+  /// Vrai : le geste de la ligne retire quelque chose : libelle et icone en
+  /// encre d'alerte. Le geste reste celui de la ligne ; la confirmation est a
+  /// l'ecran.
   final bool destructive;
 
-  /// Vrai : la valeur et la légende de la rubrique sont hors de la sélection
-  /// du texte (`TexteProtege` : code, coordonnée bancaire, coordonnée
-  /// d'autrui ; directeur, 07/11/2026). Le libellé reste sélectionnable.
+  /// Vrai : la valeur et la légende de la rubrique sont hors de la sélection du
+  /// texte. Le libellé reste sélectionnable.
   final bool protegee;
 
   /// Case d'une liste de verifications : annoncee (`Semantics.checked`). Non
   /// nulle, la ligne se presse (bascule) sans chevron. Nul : pas une case.
   final bool? cochee;
 
-  /// Le noeud de focus de la ligne pressable, pour qu'un ecran y pose le
-  /// focus ou l'y rende (fermeture du panneau de la fiche eleve, EN-12).
+  /// Le noeud de focus de la ligne pressable, pour qu'un ecran y pose le focus
+  /// ou l'y rende.
   final FocusNode? focusNode;
 
   /// L'icone de la rubrique, en encre d'accent.
@@ -102,14 +99,14 @@ class LigneRubrique {
   final Widget? controle;
 
   /// Une marque d'etat en fin de ligne, sans geste propre : une `StatusPill`,
-  /// un `PointRappel` (EN-3). Elle est lue avec la ligne et, contrairement a
+  /// un `PointRappel`. Elle est lue avec la ligne et, contrairement a
   /// [controle], elle n'empeche pas la ligne de se presser.
   final Widget? marque;
 
-  /// Une pastille d'etat dans le flux du libelle : a cote du nom quand la
-  /// place suffit, dessous sinon (AD-5). Tout widget peut s'y poser : les
-  /// plages de disponibilite y mettent la suite de leur ligne en colonnes
-  /// (« de 17 h | a 23 h », DISPO-1b), avec [pastilleSousLibelle] a faux.
+  /// Une pastille d'etat dans le flux du libelle : a cote du nom quand la place
+  /// suffit, dessous sinon. Tout widget peut s'y poser : les plages de
+  /// disponibilite y mettent la suite de leur ligne en colonnes, avec
+  /// [pastilleSousLibelle] a faux.
   final Widget? pastille;
 
   /// Place de la [pastille] imposee par la liste, pour que toutes ses lignes
@@ -268,7 +265,7 @@ class _Ligne extends StatelessWidget {
 
     return DecoratedBox(
       // La selection se lit au fond teinte entier et a la coche, jamais a une
-      // barre sur un seul cote (DECISION-ANTI-GENERIQUE, 03/12/2026).
+      // barre sur un seul cote.
       decoration: BoxDecoration(color: fond),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),
@@ -367,13 +364,12 @@ class _Ligne extends StatelessWidget {
                 )
               : _textes(palette, textes),
         ),
-        // CORR-SUITE-2 : en fin de ligne, la marque est bornee par la ligne
-        // elle-meme (deux tiers de sa largeur, le reste au libelle), plus par
-        // une largeur fixe posee par l'ecran : une marque longue (« Cahier de
-        // transmission a valider ») tient sur une ligne des que la place le
-        // permet, et passe a la ligne entre ses mots sinon.
-        // La part se compte apres l'ecart et le chevron : le libelle garde
-        // au moins le tiers de ce qui reste.
+        // En fin de ligne, la marque est bornee par la ligne elle-meme (deux
+        // tiers de sa largeur, le reste au libelle), plus par une largeur fixe
+        // posee par l'ecran : une marque longue (« Cahier de transmission a
+        // valider ») tient sur une ligne des que la place le permet, et passe a
+        // la ligne entre ses mots sinon. La part se compte apres l'ecart et le
+        // chevron : le libelle garde au moins le tiers de ce qui reste.
         if (marque != null && !marqueDessous) ...<Widget>[
           Ecart.hSm,
           ConstrainedBox(
@@ -383,10 +379,9 @@ class _Ligne extends StatelessWidget {
             child: marque,
           ),
         ],
-        // AD-NETTOYAGE-2 (n12) : `_rangee` ne sert qu'aux lignes sans controle
-        // (les autres passent par `_RangeeMesuree`) : ni bloc controle, ni
-        // test sur le controle ici.
-        // H11 : en attente, l'anneau prend la place du chevron, a sa taille.
+        // `_rangee` ne sert qu'aux lignes sans controle (les autres passent par
+        // `_RangeeMesuree`) : ni bloc controle, ni test sur le controle ici. En
+        // attente, l'anneau prend la place du chevron, a sa taille.
         if (ligne.enCours) ...<Widget>[
           Ecart.hSm,
           SizedBox.square(
@@ -433,8 +428,8 @@ class _Ligne extends StatelessWidget {
     );
     // Libelle et valeur partagent la ligne tant qu'ils tiennent ; sinon la
     // valeur passe dessous (Wrap), sans jamais couper un mot. Le Wrap prend
-    // toute la largeur (MA-GR-1) : sur une seule ligne, spaceBetween pousse
-    // la valeur au bord de fin ; seule sur sa ligne, elle reste au debut.
+    // toute la largeur : sur une seule ligne, spaceBetween pousse la valeur au
+    // bord de fin ; seule sur sa ligne, elle reste au debut.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -446,9 +441,9 @@ class _Ligne extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             alignment: WrapAlignment.spaceBetween,
             children: <Widget>[
-              // COUPE-MOTS-1 : libelle, valeur et legende passent a la ligne
-              // entre les mots, jamais dans un mot (« Assurer ce
-              // remplacem / ent ? » a 200 %, 320 px).
+              // Libelle, valeur et legende passent a la ligne entre les mots,
+              // jamais dans un mot (« Assurer ce remplacem / ent ? » a 200 %,
+              // 320 px).
               TexteSansCoupure(
                 ligne.libelle,
                 key: const ValueKey<String>('groupe-reglages-libelle'),
@@ -490,10 +485,10 @@ class _Ligne extends StatelessWidget {
   }
 }
 
-/// Le libelle et le controle de fin de ligne, places par une MESURE (HL-A-3) :
-/// cote a cote tant que le mot le plus long du libelle, l'ecart de 8 et la
-/// largeur naturelle du controle tiennent dans la largeur disponible ; sinon
-/// le controle passe sous le libelle, aligne en fin, a 4. Aucun seuil fixe
+/// Le libelle et le controle de fin de ligne, places par une MESURE : cote a
+/// cote tant que le mot le plus long du libelle, l'ecart de 8 et la largeur
+/// naturelle du controle tiennent dans la largeur disponible ; sinon le
+/// controle passe sous le libelle, aligne en fin, a 4. Aucun seuil fixe
 /// d'echelle ni de largeur d'ecran.
 class _RangeeMesuree extends MultiChildRenderObjectWidget {
   const _RangeeMesuree({required this.sens, required super.children});
@@ -626,9 +621,9 @@ class _RenduRangeeMesuree extends RenderBox
       return contraintes.constrain(Size(w, h));
     }
     final Size t = disposer(_textes, BoxConstraints.tightFor(width: largeur));
-    // AD-NETTOYAGE-2 (m14) : sous le libelle, le controle garde sa largeur
-    // naturelle ; une contrainte lache seule etirait un bouton dont le
-    // contenu est centre (ActionPrincipale) sur toute la ligne.
+    // Sous le libelle, le controle garde sa largeur naturelle ; une contrainte
+    // lache seule etirait un bouton dont le contenu est centre
+    // (ActionPrincipale) sur toute la ligne.
     final Size c = disposer(
       _controle,
       BoxConstraints(

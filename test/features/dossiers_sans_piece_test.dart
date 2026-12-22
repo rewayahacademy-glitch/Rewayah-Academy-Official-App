@@ -11,9 +11,6 @@ import 'package:rewayah_academy/features/admin_dossiers/dossiers_page.dart';
 import '../support/dossiers_production.dart';
 import '../support/harnais.dart';
 
-/// `ADM-02` apres la migration `0015` : la file contient des **personnes**, pas
-/// seulement des documents.
-///
 /// Trois enseignants inscrits les 11 et 15 septembre 2026, contrats signes,
 /// sans piece deposee, n'apparaissaient nulle part : `dossiers_en_attente()`
 /// lisait `kyc_documents where status = 'pending'`. Ils sont desormais dans
@@ -41,8 +38,8 @@ DossierAValider _dossier({
   etatCompte: AccountStatus.pendingKyc,
 );
 
-/// Vrai quand le bouton [libelle] se presse. Un bouton ferme n'est pas
-/// rendu (HL-A-5) : absent vaut ferme.
+/// Vrai quand le bouton [libelle] se presse. Un bouton ferme n'est pas rendu :
+/// absent vaut ferme.
 bool _actif(WidgetTester tester, String libelle) =>
     find.text(libelle).evaluate().isNotEmpty &&
     tester
@@ -92,10 +89,10 @@ void main() {
       expect(tester.takeException(), isNull);
       // La personne est la — c'est tout l'objet de la migration 0015.
       expect(find.textContaining('Aicha Sow'), findsWidgets);
-      // AD-6 : l'identifiant immuable n'est plus affiche dans le detail.
+      // L'identifiant immuable n'est plus affiche dans le detail.
       expect(find.textContaining('TEACHER-AS-000001'), findsNothing);
-      // HL-A-5 : la raison est dite une fois, dans la carte ; l'emplacement
-      // de decision dit « pas pret ».
+      // La raison est dite une fois, dans la carte ; l'emplacement de decision
+      // dit « pas pret ».
       expect(
         find.text('La pièce requise n’a pas été transmise.'),
         findsOneWidget,
@@ -108,12 +105,12 @@ void main() {
         find.text('Ce dossier ne peut pas être refusé dans son état actuel.'),
         findsOneWidget,
       );
-      // AD-6 : sans piece transmise, valider et refuser sont presents mais
-      // fermes, chacun avec sa raison (les deux messages ci-dessus).
+      // Sans piece transmise, valider et refuser sont presents mais fermes,
+      // chacun avec sa raison (les deux messages ci-dessus).
       expect(_actif(tester, 'Valider le dossier'), isFalse);
       expect(_actif(tester, 'Refuser le dossier'), isFalse);
-      // La carte des verifications reste (§10.4, §26 ter, AD-6), mais
-      // aucune case ne se coche : il n'y a rien a verifier.
+      // La carte des verifications reste, mais aucune case ne se coche : il n'y
+      // a rien a verifier.
       expect(find.text('Vérifications'), findsOneWidget);
       await tester.ensureVisible(find.text('La pièce est lisible').first);
       await tester.pumpAndSettle();
@@ -153,9 +150,6 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Vérifications'), findsOneWidget);
     expect(find.text('Aucune pièce déposée'), findsNothing);
-    // Decision du directeur du 24/10/2026 (docs/current/BOUCLE-1_PLAN_2026-10-24.md,
-    // etape 1, K1 ; commit 196b61d) : en production, la direction voit la
-    // piece et tranche. Elle remplace la fermeture du 27/09 (AD-M3-PROD).
     expect(find.text('Voir la pièce'), findsOneWidget);
     expect(_actif(tester, 'Refuser le dossier'), isTrue);
     expect(

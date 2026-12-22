@@ -63,7 +63,6 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
   }) => _traduire<int>(() async {
     if (fuseau != null) {
       try {
-        // RESTES-CL R-08 : la variante a la minute (ecrite apres l'ancienne).
         final int? n = await _client.rpc<int?>(
           'ajouter_creneau_classe_fuseau',
           params: <String, dynamic>{
@@ -149,7 +148,6 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
   }) => _traduire<int>(() async {
     if (fuseau != null) {
       try {
-        // RESTES-CL R-08 : la variante a la minute (ecrite apres l'ancienne).
         final int? n = await _client.rpc<int?>(
           'modifier_creneau_classe_fuseau',
           params: <String, dynamic>{

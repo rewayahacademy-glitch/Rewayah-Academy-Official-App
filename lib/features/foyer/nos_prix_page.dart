@@ -1,13 +1,12 @@
-// « Nos prix, en toute transparence » (TRANSPARENCE, directeur, 30/10/2026 ;
-// DECISION-BIBLIOTHEQUE-ET-RESTES-2026-10-30.md §2 ; DECISION-TARIFS, 22/10) :
-// pour le tuteur et l'eleve adulte, atteinte depuis leurs finances.
+// « Nos prix, en toute transparence » : pour le tuteur et l'eleve adulte,
+// atteinte depuis leurs finances.
 //
 // La repartition de chaque paiement d'un eleve, **en pourcentages seulement** :
 // aucun montant de charge, aucune paie horaire. Les parts viennent du serveur
 // (`politique_commerciale_famille`, table versionnee `repartitions_paiement`) ;
 // aucune n'est ecrite ici. Puis quatre paragraphes fixes : pourquoi pas les
-// magasins d'applications, les taxes, les prix peuvent augmenter, pourquoi
-// des pourcentages et non des montants.
+// magasins d'applications, les taxes, les prix peuvent augmenter, pourquoi des
+// pourcentages et non des montants.
 //
 // Etats : chargement, contenu, vide (aucune repartition publiee), erreur, hors
 // ligne, et production sans source (`CapaciteIndisponible`).

@@ -1,35 +1,31 @@
-/// REMPL-1 : l'ecran « Remplacements », commun a tous les enseignants.
+/// L'ecran « Remplacements », commun a tous les enseignants.
 ///
-/// Demande du directeur (REMPL-1, 01/10, precisee le 09/10) :
 ///
-/// - **l'alerte est une urgence** : chaque offre ouverte est une carte
-///   d'alerte en tete d'ecran, avant tout autre bloc (ALERTE-1). Elle se
-///   distingue par trois signaux cumules, jamais la couleur seule : surface
-///   douce d'alerte (`washAlert`) a contour fort, icone d'avertissement, et le
-///   mot « urgent » dans le titre ;
+/// - **l'alerte est une urgence** : chaque offre ouverte est une carte d'alerte
+/// en tete d'ecran, avant tout autre bloc. Elle se distingue par trois signaux
+/// cumules, jamais la couleur seule : surface douce d'alerte (`washAlert`) a
+/// contour fort, icone d'avertissement, et le mot « urgent » dans le titre ;
 /// - **titre explicite** : « Remplacement urgent : {jour} {heure} », puis la
-///   ligne « Un enseignant est absent. Assurez cette seance a sa place : elle
-///   vous sera payee apres validation en fin de mois. », puis la Classe, la
-///   date, l'heure locale, la duree et les eleves avant le bouton
-///   (`lignesRemplacement`, UX_REVIEW_04 ligne 15, a) ;
+/// ligne « Un enseignant est absent. Assurez cette seance a sa place : elle
+/// vous sera payee apres validation en fin de mois. », puis la Classe, la date,
+/// l'heure locale, la duree et les eleves avant le bouton
+/// (`lignesRemplacement`, UX_REVIEW_04 ligne 15, a) ;
 /// - **premier arrive, premier servi** : le serveur tranche
-///   ([PortRemplacements.prendre]). Une acceptation arrivee trop tard le dit
-///   (« Un collegue a accepte cette seance juste avant vous ») et l'offre
-///   passe dans « Deja pris par un collegue », sans bouton ;
-/// - **visibilite par genre** : decidee et filtree cote serveur (decision du
-///   02/10). L'ecran ne lit aucun genre.
+/// ([PortRemplacements.prendre]). Une acceptation arrivee trop tard le dit («
+/// Un collegue a accepte cette seance juste avant vous ») et l'offre passe dans
+/// « Deja pris par un collegue », sans bouton ;
+/// - **visibilite par genre** : decidee et filtree cote serveur. L'ecran ne lit
+/// aucun genre.
 ///
 /// L'ecran lit des capacites, jamais un role : le bouton n'existe que sur une
 /// offre que le serveur dit `ouverte` et quand le port est present.
 ///
 /// C'est la destination de « Voir tout : les N remplacements confirmes » de la
-/// Journee ([Routes.enseignantRemplacements]) : « Vos remplacements » y
-/// reprend les cartes `CarteRemplacement` confirmees.
+/// Journee ([Routes.enseignantRemplacements]) : « Vos remplacements » y reprend
+/// les cartes `CarteRemplacement` confirmees.
 ///
 /// Etats : chargement (`Skeleton` dans `BlocAsynchrone`), contenu, vide
-/// (`EmptyState`), erreur (`EtatSysteme`, « Reessayer »), hors ligne (le
-/// bandeau de `PageShell` ; un bloc `EtatSansDonnees` seulement si rien n'a
-/// pu etre lu, EA-HL-DOUBLE-1).
+/// (`EmptyState`), erreur (`EtatSysteme`, « Reessayer »), hors ligne.
 library;
 
 import 'dart:async';
@@ -110,19 +106,19 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
   /// Les refus du serveur, en mots, par seance : plus de bouton sur l'offre.
   final Map<String, String> _refus = <String, String>{};
 
-  /// REMPLACEMENT-TEMPS-REEL : les acceptations dont la fenetre de priorite
-  /// court, par seance (fin et « en tete », dits par le serveur).
+  /// Les acceptations dont la fenetre de priorite court, par seance (fin et «
+  /// en tete », dits par le serveur).
   final Map<String, AttenteRemplacement> _attente =
       <String, AttenteRemplacement>{};
 
   /// La derniere acceptation confirmee, pour le dire une fois.
   String? _derniereAcceptee;
 
-  /// A3 : les preparations ou un collegue s'est declare pret juste avant
+  /// Les preparations ou un collegue s'est declare pret juste avant
   /// l'enseignant, d'apres la reponse du serveur a SON « Je suis pret ».
   final Set<String> _pretAvantMoi = <String>{};
 
-  /// A3 : « Je suis pret » sur une preparation deja close.
+  /// « Je suis pret » sur une preparation deja close.
   final Set<String> _preparationClose = <String>{};
 
   Future<void> _pret(PortPretRemplacement port, OffreRemplacement offre) async {
@@ -213,8 +209,6 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AsyncValue<List<OffreCommune>> offres = ref.watch(
       offresCommunesProvider,
@@ -301,7 +295,7 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
     final List<OffreRemplacement> ouvertes = <OffreRemplacement>[];
     final List<OffreRemplacement> prisesParMoi = <OffreRemplacement>[];
     final List<OffreRemplacement> prises = <OffreRemplacement>[];
-    // A3 : la preparation d'un remplacement (titulaire pas encore entre).
+    // La preparation d'un remplacement (titulaire pas encore entre).
     final List<OffreRemplacement> preparations = <OffreRemplacement>[];
     final List<OffreRemplacement> pretsMiens = <OffreRemplacement>[];
     final List<OffreRemplacement> pretsCollegues = <OffreRemplacement>[];
@@ -354,8 +348,8 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
       <OffreRemplacement>[...confirmes, ...prisesParMoi],
     );
     final List<Widget> sections = <Widget>[
-      // ALERTE-1 : l'urgence en tete, avant tout autre bloc. Les plus proches
-      // d'abord ; un seul bouton plein, sur la premiere (K-56).
+      // L'urgence en tete, avant tout autre bloc. Les plus proches d'abord ; un
+      // seul bouton plein, sur la premiere (K-56).
       if (ouvertes.isNotEmpty)
         _CartesEnColonnes(
           key: const ValueKey<String>('remplacements-urgents'),
@@ -378,9 +372,8 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
               ),
           ],
         ),
-      // A3 : apres l'urgence, la preparation. Le bouton plein reste a la
-      // premiere offre ouverte ; sans offre ouverte, a la premiere
-      // preparation (K-56).
+      // Apres l'urgence, la preparation. Le bouton plein reste a la premiere
+      // offre ouverte ; sans offre ouverte, a la premiere preparation (K-56).
       if (preparations.isNotEmpty)
         _CartesEnColonnes(
           key: const ValueKey<String>('remplacements-preparation'),
@@ -547,7 +540,7 @@ class _CartesEnColonnes extends StatelessWidget {
   );
 }
 
-/// La carte d'alerte d'une offre ouverte (ALERTE-1, REMPL-1).
+/// La carte d'alerte d'une offre ouverte.
 class _CarteUrgente extends StatelessWidget {
   const _CarteUrgente({
     required this.offre,
@@ -566,14 +559,14 @@ class _CarteUrgente extends StatelessWidget {
   /// Le refus du serveur, en mots ; nul sinon.
   final String? refus;
 
-  /// REMPLACEMENT-TEMPS-REEL : la fenetre de priorite court ; nulle sinon.
+  /// La fenetre de priorite court ; nulle sinon.
   final AttenteRemplacement? attente;
 
-  /// A3 : vrai pour une preparation (« Je suis prêt ») au lieu d'une offre
-  /// ouverte (« Assurer ce remplacement »).
+  /// Vrai pour une preparation (« Je suis prêt ») au lieu d'une offre ouverte
+  /// (« Assurer ce remplacement »).
   final bool preparation;
 
-  /// A3 : la preparation est close (reponse du serveur) : une phrase le dit.
+  /// La preparation est close (reponse du serveur) : une phrase le dit.
   final bool close;
 
   /// Vrai pour la plus proche : son bouton est le seul plein de l'ecran.
@@ -698,10 +691,10 @@ class _CartePrise extends StatelessWidget {
     this.phrase,
   });
 
-  /// A3 : la pastille a la place de « Pris par un collègue ».
+  /// La pastille a la place de « Pris par un collègue ».
   final String? pastille;
 
-  /// A3 : une phrase sous le titre (pret retenu, collegue pret avant).
+  /// Une phrase sous le titre (pret retenu, collegue pret avant).
   final String? phrase;
 
   final OffreRemplacement offre;
@@ -766,10 +759,9 @@ class _CartePrise extends StatelessWidget {
   }
 }
 
-/// REMPLACEMENT-TEMPS-REEL (DECISION-REMPLACEMENT-2026-11-07.md §5) : pendant
-/// la fenetre de priorite, « Vous etes en tete, confirmation dans quelques
-/// secondes », avec un compte a rebours vivant jusqu'a la fin dite par le
-/// serveur.
+/// Pendant la fenetre de priorite, « Vous etes en tete, confirmation dans
+/// quelques secondes », avec un compte a rebours vivant jusqu'a la fin dite par
+/// le serveur.
 class AttentePriorite extends StatefulWidget {
   /// Cree l'attente.
   const AttentePriorite({required this.attente, this.style, super.key});

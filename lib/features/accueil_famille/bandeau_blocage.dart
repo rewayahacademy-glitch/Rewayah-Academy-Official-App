@@ -15,19 +15,18 @@ import '../../core/widgets/bandeau_attention.dart';
 bool aucunAppareilPret(List<AppareilAppaire> appareils, String eleveId) =>
     !appareils.any((AppareilAppaire a) => a.actif && a.profilId == eleveId);
 
-/// Le blocage prioritaire de l'Accueil : **un seul**, avec **une seule**
-/// action contextualisee (defaut C3 des maquettes, qui en montraient deux).
+/// Le blocage prioritaire de l'Accueil : **un seul**, avec **une seule** action
+/// contextualisee (defaut C3 des maquettes, qui en montraient deux).
 ///
 /// Aujourd'hui le seul blocage confirme par les donnees est « aucun appareil
-/// pret » ; « photo requise » n'a aucune regle en base (point P6) et le
-/// dossier a completer relève du portail d'attente.
+/// pret » ; « photo requise » n'a aucune regle en base (point P6) et le dossier
+/// a completer relève du portail d'attente.
 ///
-/// L4-05 : **un seul rendu aux deux largeurs**, le [BandeauAttention] du
-/// depot (avertissement : icone, titre, phrase). Avant, une carte jaune a
-/// bouton plein sur telephone et un texte nu a bouton plein sur bureau
-/// faisaient deux composants pour un bloc. Le bouton « Connecter un
-/// appareil » reste le seul bouton plein de l'Accueil bloque (decision D5,
-/// DASH-TUT-CTA, qui prime sur la fiche L4-05).
+/// **un seul rendu aux deux largeurs**, le [BandeauAttention] du depot
+/// (avertissement : icone, titre, phrase). Avant, une carte jaune a bouton
+/// plein sur telephone et un texte nu a bouton plein sur bureau faisaient deux
+/// composants pour un bloc. Le bouton « Connecter un appareil » reste le seul
+/// bouton plein de l'Accueil bloque.
 class BandeauBlocage extends StatelessWidget {
   /// Cree le bandeau.
   const BandeauBlocage({

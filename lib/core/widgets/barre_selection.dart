@@ -38,9 +38,6 @@ import 'bouton_icone.dart';
 /// La barre de selection : complete (titre, phrase, boutons, a coller en bas de
 /// page) ou, avec [BarreSelection.compacte], sur une seule ligne au-dessus
 /// d'une liste.
-///
-/// Regle LISTES-1 : `docs/current/DECISION-LISTES-2026-10-23.md`
-/// (List-first, human-first).
 class BarreSelection extends StatelessWidget {
   /// Cree la barre.
   const BarreSelection({
@@ -259,14 +256,14 @@ class BarreSelection extends StatelessWidget {
                       ],
                     );
                   }
-                  // Etroit (relecture visuelle C-26) : le compte et « Deselectionner »
-                  // puis les operations groupees entre elles (jamais cachees par un
-                  // defilement), la limite dessous.
-                  // HARMONISATION-B (dette 6 du garde-cap, 07/11) : « Deselectionner »
-                  // suit le compte au lieu d'etre pousse au bout de la ligne ; les
-                  // deux rangees partent du meme bord, sans le grand vide qui
-                  // separait « Deselectionner » (au bout) de « Supprimer » (au
-                  // debut de la rangee suivante). Meme hauteur, memes gestes.
+                  // Etroit (relecture visuelle C-26) : le compte et «
+                  // Deselectionner » puis les operations groupees entre elles
+                  // (jamais cachees par un defilement), la limite dessous. «
+                  // Deselectionner » suit le compte au lieu d'etre pousse au
+                  // bout de la ligne ; les deux rangees partent du meme bord,
+                  // sans le grand vide qui separait « Deselectionner » (au
+                  // bout) de « Supprimer » (au debut de la rangee suivante).
+                  // Meme hauteur, memes gestes.
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,

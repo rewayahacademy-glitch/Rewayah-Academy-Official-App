@@ -1,6 +1,5 @@
-// REMPLACEMENT-TEMPS-REEL (07/11/2026) : l'acceptation attend la fin de la
-// fenetre de priorite dite par le serveur, puis rappelle avec la meme cle,
-// sans jamais supposer d'issue (DECISION-REMPLACEMENT-2026-11-07.md).
+// L'acceptation attend la fin de la fenetre de priorite dite par le serveur,
+// puis rappelle avec la meme cle, sans jamais supposer d'issue.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/remplacements_supabase.dart';
@@ -97,8 +96,7 @@ void main() {
       refusPriseServeur('RemplacantIncompatible'),
       ResultatPriseRemplacement.incompatible,
     );
-    // H25 (18/12/2026) : aucun eleve ne peut entrer, la seance n'est plus a
-    // remplacer.
+    // Aucun eleve ne peut entrer, la seance n'est plus a remplacer.
     expect(
       refusPriseServeur('RemplacementSansEleve'),
       ResultatPriseRemplacement.sansEleve,

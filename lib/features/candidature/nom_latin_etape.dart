@@ -153,7 +153,7 @@ class _NomLatinEtapeState extends ConsumerState<NomLatinEtape> {
       }
       return;
     } on Object {
-      // D5 : ce qui a ete envoye est non confirme.
+      // Ce qui a ete envoye est non confirme.
       if (mounted) {
         setState(() {
           _enCours = false;

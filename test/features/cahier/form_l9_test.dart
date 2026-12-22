@@ -1,7 +1,7 @@
-// FORM-L9 (recensement FORM-AUTO-1, E1) : la position de reprise du cahier de
-// transmission se CHOISIT (sourate puis verset), elle ne se tape plus. Le
-// clavier ne revient que si la liste des sourates est illisible. La phrase
-// envoyee (`positionReprise`) reste « Sourate N, verset M ».
+// La position de reprise du cahier de transmission se CHOISIT (sourate puis
+// verset), elle ne se tape plus. Le clavier ne revient que si la liste des
+// sourates est illisible. La phrase envoyee (`positionReprise`) reste « Sourate
+// N, verset M ».
 //
 // Les 114 sourates viennent de la migration `0013_corpus_coranique.sql` (la
 // donnee du depot), jamais d'une liste recopiee ici.
@@ -74,8 +74,8 @@ void main() {
     await stabiliser(tester);
     await _toucher(tester, find.byKey(FeuilleReprise.sourateKey(18)));
     // Changer de sourate relache le verset : il faut le choisir. Le bouton
-    // n'est jamais grise (BOUTONS-GRISES-1) : il le dit, l'annonce et rend
-    // le focus au champ du verset.
+    // n'est jamais grise : il le dit, l'annonce et rend le focus au champ du
+    // verset.
     final List<String> annonces = ecouterAnnonces(tester);
     await _toucher(tester, find.byKey(FeuilleReprise.retenirKey));
     expect(find.text(t.enseignant.cahier.repriseIncomplete), findsOneWidget);

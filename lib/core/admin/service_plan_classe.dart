@@ -7,7 +7,7 @@ import 'personnes_modifiees.dart';
 import 'service_programme.dart'
     show niveauxProgrammeProvider, versionsProgrammeProvider;
 
-/// PLAN-DE-CLASSE A : l'etape d'une classe ouverte, vue par la direction.
+/// L'etape d'une classe ouverte, vue par la direction.
 ///
 /// Lue par `niveau_classe_direction` : le serveur dit ou en est la classe et
 /// combien de ses membres n'ont pas encore d'etape. Rien n'est calcule ici.
@@ -324,8 +324,8 @@ class ApercuDateLimite {
 /// Un apercu se demande pour un eleve, un jour et, pour un placement, une etape.
 typedef CleApercu = ({String studentId, DateTime jour, String? niveauId});
 
-/// Les gestes de la direction du lot PLAN-DE-CLASSE A. Chaque appel est un
-/// geste serveur, reserve a la direction et trace au journal.
+/// Chaque appel est un geste serveur, reserve a la direction et trace au
+/// journal.
 abstract interface class ServicePlanClasse {
   /// L'etape de la classe [groupeId] et l'etat de ses membres.
   Future<EtapeClasse?> etapeClasse(String groupeId);
@@ -368,7 +368,6 @@ abstract interface class ServicePlanClasse {
   Future<DateTime> jourAcademie();
 }
 
-/// Un jour de calendrier ecrit `AAAA-MM-JJ`, comme le serveur le lit.
 String jourPourServeur(DateTime jour) =>
     '${jour.year.toString().padLeft(4, '0')}-'
     '${jour.month.toString().padLeft(2, '0')}-'

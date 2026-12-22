@@ -57,7 +57,6 @@ class BandeauObservation extends StatelessWidget {
       texte.write(' . ');
       texte.write(
         t.agent.bandeauExpire(
-          // HEURES-PROFIL H1 : a l'heure du profil.
           heure: heureChezMoi(fin),
         ),
       );
@@ -65,11 +64,10 @@ class BandeauObservation extends StatelessWidget {
 
     return Semantics(
       liveRegion: true,
-      // PE-D8 (directeur, 19/11/2026 : « rien ne pousse la page ») : une
-      // carte posee par-dessus l'ecran, en haut (`CoucheAvis` de
+      // PE-D8 : une carte posee par-dessus l'ecran, en haut (`CoucheAvis` de
       // `RewayahApp`), qui ne decale plus le contenu. Elle reste visible tant
-      // que l'observation dure, sans croix : une observation qui ne se voit
-      // pas est une observation cachee.
+      // que l'observation dure, sans croix : une observation qui ne se voit pas
+      // est une observation cachee.
       child: DecoratedBox(
         decoration: AppElevation.avecFilet(
           surface: paire,

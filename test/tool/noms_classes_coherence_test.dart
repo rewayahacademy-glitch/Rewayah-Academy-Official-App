@@ -1,8 +1,7 @@
-// NOMS-CLASSES (08/11/2026) : la banque des noms de classes est un fichier de
-// donnees versionne (supabase/donnees/noms_classes.json, decision du directeur
-// du 25/10/2026) ; la migration 20261121100000_noms_classes.sql en recopie les
-// valeurs une a une. Ce test garde les deux identiques, et la banque conforme a
-// la decision : 40 noms au moins par genre, aucun doublon en fr ni en ar.
+// La banque des noms de classes est un fichier de donnees versionne ; la
+// migration 20261121100000_noms_classes.sql en recopie les valeurs une a une.
+// Ce test garde les deux identiques, et la banque conforme a la decision : 40
+// noms au moins par genre, aucun doublon en fr ni en ar.
 
 import 'dart:convert';
 import 'dart:io';

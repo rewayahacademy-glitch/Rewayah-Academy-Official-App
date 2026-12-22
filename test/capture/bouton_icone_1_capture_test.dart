@@ -1,13 +1,13 @@
-// BOUTON-ICONE-1 : captures du lecteur du Coran en Mode Accessibilite
-// (`LecteurCoranAccessibilite`, corpus de reference des tests, aucun
-// serveur), avant et apres le remplacement de `_BoutonIcone` recompose par
-// le composant partage `BoutonIcone` (formes `disque` et `nue`, cible du
-// mode). Le rendu doit etre identique, pixel a pixel.
+// Captures du lecteur du Coran en Mode Accessibilite
+// (`LecteurCoranAccessibilite`, corpus de reference des tests, aucun serveur),
+// avant et apres le remplacement de `_BoutonIcone` recompose par le composant
+// partage `BoutonIcone` (formes `disque` et `nue`, cible du mode). Le rendu
+// doit etre identique, pixel a pixel.
 // - prefixe `avant_` : lance sur le code d'avant (0d0eaa25) avec
-//   CAPTURE_PREFIXE=avant ; prefixe `apres_` (defaut) sur le code d'apres.
-// - interface standard (cible 48) et guidee (cible 72), a 390 x 844 texte x1
-//   et 320 x 568 texte x2, clair ; plus 390 sombre RTL dans chaque mode.
-// Saute sans CAPTURE_DIR (voir LISEZ-MOI.md).
+// CAPTURE_PREFIXE=avant ; prefixe `apres_` (defaut) sur le code d'apres.
+// - interface standard (cible 48) et guidee (cible 72), a 390 x 844 texte x1 et
+// 320 x 568 texte x2, clair ; plus 390 sombre RTL dans chaque mode. Saute sans
+// CAPTURE_DIR.
 
 import 'dart:io';
 

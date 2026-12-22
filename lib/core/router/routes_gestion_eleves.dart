@@ -1,7 +1,7 @@
-// GESTION-ELEVES (CONTRAT-V1 §4.4) : les adresses des pages de la gestion des
-// eleves. Une classe a part pour ne pas alourdir `routes.dart`. Toutes sont
-// sous `/admin` : la direction y entre selon ses capacites, jamais selon un
-// role (`CapaciteDirection`), et le serveur reste la barriere.
+// Les adresses des pages de la gestion des eleves. Une classe a part pour ne
+// pas alourdir `routes.dart`. Toutes sont sous `/admin` : la direction y entre
+// selon ses capacites, jamais selon un role (`CapaciteDirection`), et le
+// serveur reste la barriere.
 
 import '../gestion_eleves/capacites_direction.dart';
 
@@ -21,8 +21,7 @@ abstract final class RoutesGestionEleves {
   /// Le motif du dossier d'un eleve. Capacite : `eleves.voir`.
   static const String eleve = '/admin/eleves/:eleveId';
 
-  /// LOT 7 (13/12/2026) : la fiche d'un eleve a imprimer ou a partager.
-  /// Capacite : `eleves.voir`.
+  /// La fiche d'un eleve a imprimer ou a partager. Capacite : `eleves.voir`.
   static const String ficheEleve = '/admin/eleves/:eleveId/fiche';
 
   /// La carte de membre d'une personne, depuis son dossier (eleve, tuteur,
@@ -35,8 +34,8 @@ abstract final class RoutesGestionEleves {
   /// Le motif de la page Famille (l'arbre). Capacite : `eleves.voir`.
   static const String famille = '/admin/familles/:foyerId';
 
-  /// CL-E1 (30/11/2026) : la page Classes, premiere entree du domaine Classes
-  /// (`?vue=`, dont `par_horaire` ; `?aff=grille`). Capacite : `classes.voir`.
+  /// CL-E1 : la page Classes, premiere entree du domaine Classes (`?vue=`, dont
+  /// `par_horaire` ; `?aff=grille`). Capacite : `classes.voir`.
   static const String classes = '/admin/classes';
 
   /// Le motif de la fiche d'une classe. Capacite : `classes.voir`.
@@ -77,8 +76,8 @@ abstract final class RoutesGestionEleves {
   static String inscriptionsVue(String vue) =>
       '$inscriptions?vue=${Uri.encodeQueryComponent(vue)}';
 
-  /// L'adresse d'une demande, par sa reference `CAND-00000`. [vue] et
-  /// [recherche] gardent la file d'ou l'on vient (Precedent et Suivant, retour).
+  /// [vue] et [recherche] gardent la file d'ou l'on vient (Precedent et
+  /// Suivant, retour).
   static String inscriptionPour(
     String reference, {
     String? vue,

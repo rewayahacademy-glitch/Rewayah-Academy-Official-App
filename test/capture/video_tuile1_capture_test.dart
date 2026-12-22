@@ -1,6 +1,5 @@
-// VIDEO-TUILE-1 : les tuiles video sans image (cercle + nom centre dessous) et
-// la marge laterale de la galerie, a 320 et 390 px. Jamais sans `CAPTURE_DIR`
-// (voir test/capture/LISEZ-MOI.md).
+// Les tuiles video sans image (cercle + nom centre dessous) et la marge
+// laterale de la galerie, a 320 et 390 px. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -1,8 +1,6 @@
-// Captures de recette FICHE-ELEVE-DIRECTION (22/11/2026) : la fiche d'un eleve
-// lue par la direction, a 390, 1280 et 1440, clair ; en arabe a 390 ; et
-// l'etat vide (adulte sans classe). Donnees : fixtures synthetiques.
+// Donnees : fixtures synthetiques.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -1,11 +1,10 @@
-// Lot 13 FN-DIVERS (06/11/2026) : captures de preuve, 390 x 844 et
-// 1440 x 900, francais et arabe, clair. Jamais sans `CAPTURE_DIR`.
+// Jamais sans `CAPTURE_DIR`.
 //
-// - FN-111 : « Se connecter » ouverte par un lien demande sur un autre
-//   appareil (`?code=` sans cle de verification) ;
-// - FN-101 : un texte nomme `.pdf` refuse avant l'envoi ;
-// - FN-102 : la signature du contrat au nom du compte, en lecture seule ;
-// - FN-027 : la carte de la Journee pendant la seance, le temps restant.
+// « Se connecter » ouverte par un lien demande sur un autre appareil (`?code=`
+// sans cle de verification) ;
+// Un texte nomme `.pdf` refuse avant l'envoi ;
+// La signature du contrat au nom du compte, en lecture seule ;
+// La carte de la Journee pendant la seance, le temps restant.
 
 import 'dart:typed_data';
 

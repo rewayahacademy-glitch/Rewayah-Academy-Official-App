@@ -1,9 +1,8 @@
-// COUPE-MOTS-FOND-1 : la dette CONNUE de la garde du rendu, ecran par
-// ecran. Chaque entree est un paragraphe entier que la garde a trouve coupe
-// sur un ecran hors du perimetre de l'etape (fichiers d'autres lots, voir
-// le « reste » du rendu de COUPE-MOTS-FOND-1) : il est exclu de la mesure,
-// avec sa raison, jusqu'a sa correction. Tout AUTRE paragraphe de ces
-// ecrans reste mesure : un nouveau mot coupe y fait echouer la garde.
+// La dette CONNUE de la garde du rendu, ecran par ecran. Chaque entree est un
+// paragraphe entier que la garde a trouve coupe sur un ecran hors du perimetre
+// de l'etape : il est exclu de la mesure, avec sa raison, jusqu'a sa
+// correction. Tout AUTRE paragraphe de ces ecrans reste mesure : un nouveau mot
+// coupe y fait echouer la garde.
 //
 // Une entree se retire quand son ecran est corrige ; la garde le prouve en
 // repassant sans elle.
@@ -81,11 +80,9 @@ const Map<String, Set<String>> detteCoupeMots = <String, Set<String>>{
   },
 };
 
-/// Relecture de COUPE-MOTS-FOND-1 (10/10) : les ecrans du balayage dont
-/// TOUTES les cles visibles sont traduites en arabe. Sur ceux-la seulement,
-/// la garde lit la ponctuation d'un texte latin sur la ligne VISUELLE d'un
-/// paragraphe RTL (`ponctuationsIsolees`, « ? changement », « .trancher ») :
-/// ailleurs, l'arabe ne traduit qu'une petite partie des cles et le repli
-/// francais, attendu, y place chaque point final en tete de ligne. Un ecran
-/// entre dans cette liste quand sa traduction arabe est complete.
+/// Sur ceux-la seulement, la garde lit la ponctuation d'un texte latin sur la
+/// ligne VISUELLE d'un paragraphe RTL (`ponctuationsIsolees`, « ? changement »,
+/// « .trancher ») : ailleurs, l'arabe ne traduit qu'une petite partie des cles
+/// et le repli francais, attendu, y place chaque point final en tete de ligne.
+/// Un ecran entre dans cette liste quand sa traduction arabe est complete.
 const Set<String> ecransTraduitsEnArabe = <String>{};

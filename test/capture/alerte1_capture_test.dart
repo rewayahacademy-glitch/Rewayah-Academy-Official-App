@@ -1,7 +1,7 @@
-// ALERTE-1 : captures de preuve. Centre de commande avec une alerte urgente
-// (section en tete), page des alertes (tri gravite puis date), et bandeau en
-// tete d'une page de la coque admin (demonstration, cloche a point). 320 x2,
-// 390, 1440 ; clair et sombre ; RTL. Jamais sans `CAPTURE_DIR`.
+// Centre de commande avec une alerte urgente (section en tete), page des
+// alertes (tri gravite puis date), et bandeau en tete d'une page de la coque
+// admin (demonstration, cloche a point). 320 x2, 390, 1440 ; clair et sombre ;
+// RTL. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

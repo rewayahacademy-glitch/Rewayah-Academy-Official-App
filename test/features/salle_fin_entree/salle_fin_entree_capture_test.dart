@@ -1,7 +1,5 @@
-// SALLE-FIN-ET-ENTREE : captures R3 (vraies polices, donnees fictives), 390 et
-// 1440. Sautees sans `CAPTURE_DIR` :
-// CAPTURE_DIR=$PWD/docs/current/captures/E2E/SALLE-FIN-ENTREE \
-//   flutter test test/features/salle_fin_entree/salle_fin_entree_capture_test.dart
+// Captures R3 (vraies polices, donnees fictives), 390 et
+// 1440.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

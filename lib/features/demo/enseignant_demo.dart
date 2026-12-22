@@ -1,14 +1,13 @@
-// Donnees de demonstration du role enseignant (EN-1b, vague Enseignant).
+// Donnees de demonstration du role enseignant.
 //
 // Donnees fictives, jamais envoyees au serveur (K-28), sur le patron de
-// classe_demo.dart. Conformes a `12_enseignant/V/00_MAQUETTES_ENSEIGNANT.md`
-// section 3 (K-35, E20) :
+// classe_demo.dart.
 // - l'enseignant est Sayyid Ibrahim, variante Sayyida conservee ;
 // - quatre Classes : An-Nour (niveau 1, arabe, 4 eleves), Al-Fatiha (niveau 2,
-//   en remplacement), Al-Badr (niveau 1, francais), Al-Ikhlas (sans prochaine
-//   seance) ;
+// en remplacement), Al-Badr (niveau 1, francais), Al-Ikhlas (sans prochaine
+// seance) ;
 // - les eleves ont un prenom et une photo de demonstration non reelle, les
-//   initiales en repli ; les dates sont en septembre et octobre 2026.
+// initiales en repli ; les dates sont en septembre et octobre 2026.
 //
 // **Aucune coordonnee ni donnee privee des familles** : ni nom de famille, ni
 // telephone, ni adresse, ni courriel. Un eleve n'est ici qu'une projection
@@ -50,9 +49,9 @@ class EleveEnseignantDemo {
   /// Page de reprise, en texte.
   final String pageReprise;
 
-  /// Cle d'une photo de demonstration non reelle, ou nul : les initiales
-  /// sont alors rendues en repli. Aucun fichier n'est encore livre : le rendu
-  /// (`PhotoEleve`, EN-4) retombe sur les initiales tant qu'il manque.
+  /// Cle d'une photo de demonstration non reelle, ou nul : les initiales sont
+  /// alors rendues en repli. Aucun fichier n'est encore livre : le rendu
+  /// retombe sur les initiales tant qu'il manque.
   final String? photo;
 
   /// Les initiales de repli (une lettre par mot du prenom, deux au plus).
@@ -134,7 +133,7 @@ class CahierDemo {
   final EtatCahierDemo etat;
 }
 
-/// L'etat d'une offre de Classe (ENS-06, E15).
+/// L'etat d'une offre de Classe.
 enum EtatOffreDemo {
   /// La Classe peut etre demandee.
   disponible,
@@ -180,7 +179,7 @@ class OffreClasseDemo {
   final EtatOffreDemo etat;
 
   /// Les autres jours du meme rendez-vous (1 = lundi), a la meme heure :
-  /// l'enseignant accepte la Classe entiere (doc 04 §16.2, R-ENS-04).
+  /// l'enseignant accepte la Classe entiere.
   final List<int> autresJours;
 
   /// Duree d'une seance, `null` si la source ne la donne pas.
@@ -212,27 +211,27 @@ class RemplacementDemo {
 
 /// Les ecrans de la coquille enseignant proposes en demonstration.
 enum EcranDemoEnseignant {
-  /// Aujourd'hui (ENS-02).
+  /// Aujourd'hui.
   aujourdhui,
 
-  /// Classes (ENS-09).
+  /// Classes.
   classes,
 
-  /// Disponibilites (ENS-06).
+  /// Disponibilites.
   disponibilites,
 
-  /// Profil (ENS-05).
+  /// Profil.
   profil,
 
-  /// Premiers pas (ENS-01) : un flux d'activation, hors de la barre. Il
-  /// reste le dernier : les quatre premiers suivent l'ordre des destinations.
+  /// Premiers pas : un flux d'activation, hors de la barre. Il reste le dernier
+  /// : les quatre premiers suivent l'ordre des destinations.
   premiersPas,
 
-  /// Cahier de seance (ENS-04, EN-7) : l'ecran de sortie de seance, hors de
-  /// la barre (planche 4, R5).
+  /// Cahier de seance : l'ecran de sortie de seance, hors de la barre (planche
+  /// 4, R5).
   cahier,
 
-  /// Mes revenus (FI-10) : une pose de la branche Profil, Profil reste actif.
+  /// Mes revenus : une pose de la branche Profil, Profil reste actif.
   revenus,
 }
 
@@ -302,7 +301,7 @@ abstract final class DonneesEnseignantDemo {
       langue: 'Arabe',
       prochaineSeance: DateTime(2026, 9, 29, 18),
       // Pas de pastille « Remplacement » tant que l'offre d'Al-Fatiha, en
-      // Alerte utile, n'est pas acceptee (recette EN-12, decision EN-RC).
+      // Alerte utile, n'est pas acceptee.
       eleves: <EleveEnseignantDemo>[
         _eleve('demo-eleve-ilyas', 'Ilyas', 'Page 31'),
         _eleve('demo-eleve-hana', 'Hana', 'Page 28', photo: false),
@@ -341,11 +340,10 @@ abstract final class DonneesEnseignantDemo {
     ),
   ];
 
-  /// Les Classes de l'enseignant, telles que `mes_groupes_v` les rendrait
-  /// (ENS-09). Al-Ikhlas, sans prochaine seance, garde son rendez-vous du
-  /// vendredi. Al-Fatiha n'y figure pas : elle n'est qu'une offre de
-  /// remplacement, pas encore acceptee (E1, E7 ; recette EN-12, points 1 et
-  /// 17). [classes] la garde comme source de l'offre.
+  /// Les Classes de l'enseignant, telles que `mes_groupes_v` les rendrait.
+  /// Al-Ikhlas, sans prochaine seance, garde son rendez-vous du vendredi.
+  /// Al-Fatiha n'y figure pas : elle n'est qu'une offre de remplacement, pas
+  /// encore acceptee. [classes] la garde comme source de l'offre.
   static List<GroupeEnseignant> groupes() => <GroupeEnseignant>[
     for (final ClasseEnseignantDemo c in classes)
       if (c.id != remplacement.classeId)
@@ -465,10 +463,9 @@ abstract final class DonneesEnseignantDemo {
     ];
   }
 
-  /// Les disponibilites hebdomadaires, sans date (E15) : du lundi au
-  /// vendredi et le samedi, de quoi tenir tout le rythme des Classes
-  /// proposees (doc 04 §16). `jour` suit la convention de [Creneau]
-  /// (1 = lundi).
+  /// Les disponibilites hebdomadaires, sans date (E15) : du lundi au vendredi
+  /// et le samedi, de quoi tenir tout le rythme des Classes proposees. `jour`
+  /// suit la convention de [Creneau] (1 = lundi).
   static const List<Creneau> disponibilites = <Creneau>[
     Creneau(jour: 1, heure: 17, fuseau: fuseau),
     Creneau(jour: 1, heure: 18, fuseau: fuseau),
@@ -481,7 +478,7 @@ abstract final class DonneesEnseignantDemo {
     Creneau(jour: 6, heure: 11, fuseau: fuseau),
   ];
 
-  /// Les Classes proposees, une par etat (ENS-06).
+  /// Les Classes proposees, une par etat.
   static const List<OffreClasseDemo> offres = <OffreClasseDemo>[
     OffreClasseDemo(
       id: 'demo-offre-ar-rahma',
@@ -490,8 +487,6 @@ abstract final class DonneesEnseignantDemo {
       langue: 'Arabe',
       creneau: Creneau(jour: 3, heure: 18, fuseau: fuseau),
       etat: EtatOffreDemo.disponible,
-      // Mercredi et vendredi, d'apres l'exemple de R-ENS-04 (doc 04) sans le
-      // lundi : le lundi a 18 h est deja la seance d'An-Nour (E6, EN-RC).
       autresJours: <int>[5],
       // La duree des seances de demonstration (45 min, voir `seances`).
       dureeMinutes: 45,
@@ -522,9 +517,9 @@ abstract final class DonneesEnseignantDemo {
     enseignantAbsent: 'Sayyid Harun',
   );
 
-  /// L'offre de remplacement d'Aujourd'hui (ENS-13B, EN-8), tiree de
-  /// [remplacement] : la seance d'Al-Fatiha, 45 min, ses trois eleves. Ni le
-  /// motif ni l'enseignant absent ne sont montres.
+  /// L'offre de remplacement d'Aujourd'hui, tiree de [remplacement] : la seance
+  /// d'Al-Fatiha, 45 min, ses trois eleves. Ni le motif ni l'enseignant absent
+  /// ne sont montres.
   static OffreRemplacement offreRemplacement() {
     final ClasseEnseignantDemo c = classe(remplacement.classeId);
     return OffreRemplacement(
@@ -537,21 +532,20 @@ abstract final class DonneesEnseignantDemo {
     );
   }
 
-  /// L'etat que le serveur de demonstration rend a une absence declaree
-  /// (doc 04 §17.2) : la recherche d'un remplacant commence. Jamais
-  /// « Remplacant confirme » sur la seule declaration (E7).
+  /// L'etat que le serveur de demonstration rend a une absence declaree : la
+  /// recherche d'un remplacant commence. Jamais « Remplacant confirme » sur la
+  /// seule declaration (E7).
   static const EtatAbsence etatAbsenceDeclaree = EtatAbsence.recherche;
 
   /// Le profil de l'enseignant, tel que le service le rendrait.
   static const ProfilEnseignant profil = ProfilEnseignant(
     prenom: prenom,
     identifiant: identifiant,
-    // EN-12 (E20) : un compte actif a un dossier valide et un pays, coherent
-    // avec son fuseau.
+    // Un compte actif a un dossier valide et un pays, coherent avec son fuseau.
     pays: 'France',
-    // Comme `teacher_profiles.languages` : le code du referentiel
-    // (`francais`), et une saisie libre hors referentiel (« Arabe »). L'ecran
-    // les nomme par `languesCours` (CAND-Q15, lot langue).
+    // Comme `teacher_profiles.languages` : le code du referentiel (`francais`),
+    // et une saisie libre hors referentiel (« Arabe »). L'ecran les nomme par
+    // `languesCours`.
     langues: <String>['Arabe', 'francais'],
     plafondHeures: 12,
     statutCompte: AccountStatus.active,
@@ -559,17 +553,16 @@ abstract final class DonneesEnseignantDemo {
   );
 
   /// Les langues d'enseignement que la base publie a sa creation (migration
-  /// `0043`, table `langues_cours`), pour la feuille des langues (FORM-L8) et
-  /// le nom des langues du profil.
+  /// `0043`, table `langues_cours`), pour la feuille des langues et le nom des
+  /// langues du profil.
   static const List<LangueCours> languesCours = <LangueCours>[
     LangueCours(code: 'poular', nom: 'Poular'),
     LangueCours(code: 'francais', nom: 'Français'),
     LangueCours(code: 'english', nom: 'English'),
   ];
 
-  /// Les pieces signees de l'enseignant (ENS-05), telles que
-  /// `contract_acceptances` les rendrait : un compte actif est passe par la
-  /// signature.
+  /// Les pieces signees de l'enseignant, telles que `contract_acceptances` les
+  /// rendrait : un compte actif est passe par la signature.
   static final List<Acceptation> acceptations = <Acceptation>[
     Acceptation(
       sorte: SorteContrat.contratEnseignant,
@@ -584,9 +577,9 @@ abstract final class DonneesEnseignantDemo {
   ];
 
   /// Le brouillon du cahier d'Al-Badr, 24 septembre 2026, tel que
-  /// `brouillon_cahier()` le rendrait (ENS-04, EN-7) : Nour presente, Idris en
-  /// retard, Aya absente. Nour et Idris se sont arretes au meme verset, ce qui
-  /// donne la proposition de reprise. [deja] rend le cahier deja valide.
+  /// `brouillon_cahier()` le rendrait : Nour presente, Idris en retard, Aya
+  /// absente. Nour et Idris se sont arretes au meme verset, ce qui donne la
+  /// proposition de reprise. [deja] rend le cahier deja valide.
   static BrouillonCahier brouillonCahier({bool deja = false}) {
     final ClasseEnseignantDemo c = classes[2];
     final DateTime debut = DateTime(2026, 9, 24, 17);
@@ -614,15 +607,11 @@ abstract final class DonneesEnseignantDemo {
           ? null
           : debut.add(const Duration(minutes: 45)),
       position: lu ? position : null,
-      // EN-7b : le devoir de la seance precedente, que le cahier rappelle
-      // (doc 04 §20.1, « travail precedent »).
       devoirPrecedent: t.enseignant.cahier.devoirPlage(
         sourate: '78',
         debut: '1',
         fin: '11',
       ),
-      // EN-7c (N1) : l'evaluation de la seance precedente, que le cahier
-      // reprend telle quelle pour un cahier en moins de 45 s.
       performancePrecedente: lu ? NiveauPerformance.enProgres : null,
       faiblessesPrecedentes: lu
           ? const <FaiblesseRecitation>{FaiblesseRecitation.madd}

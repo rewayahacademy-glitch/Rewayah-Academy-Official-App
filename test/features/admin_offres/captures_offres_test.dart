@@ -1,6 +1,6 @@
-// L2-05 : les captures de l'administration des offres vitrine. Sautees sans
-// CAPTURE_DIR (voir test/capture/LISEZ-MOI.md). Ecran isole, sans la coquille
-// administrateur, avec le port de demonstration.
+// Les captures de l'administration des offres vitrine. Sautees sans
+// CAPTURE_DIR. Ecran isole, sans la coquille administrateur, avec le port de
+// demonstration.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -124,8 +124,6 @@ void main() {
     );
   });
 
-  // Captures R3 du lot VT-CARTES-E : la vitrine vue par la direction, 390 et
-  // 1440, clair en francais, sombre en arabe.
   group('Capture : VT-CARTES-E', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (double, double, bool) v in <(double, double, bool)>[

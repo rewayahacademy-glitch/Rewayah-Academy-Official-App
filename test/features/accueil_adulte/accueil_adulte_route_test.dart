@@ -1,9 +1,9 @@
-// DASH-EA-PROD : l'Accueil de l'eleve adulte sur sa route reelle
-// (`/eleve/adulte`), atteint depuis la VRAIE navigation (K-07) : le vrai
-// routeur, une session d'eleve, la capacite « accueil adulte » servie par le
-// double de demonstration. Puis « Voir tout » des dernieres seances, la page
-// d'historique, et les cinq etats de chacune. Contre-epreuve : sans double
-// (production), `/eleve` ne change pas et rien n'est invente.
+// L'Accueil de l'eleve adulte sur sa route reelle (`/eleve/adulte`), atteint
+// depuis la VRAIE navigation (K-07) : le vrai routeur, une session d'eleve, la
+// capacite « accueil adulte » servie par le double de demonstration. Puis «
+// Voir tout » des dernieres seances, la page d'historique, et les cinq etats de
+// chacune. Contre-epreuve : sans double (production), `/eleve` ne change pas et
+// rien n'est invente.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -77,7 +77,7 @@ void main() {
         find.text(t.adulte.accueil.salutation(prenom: 'Mamadou')),
         findsOneWidget,
       );
-      // Lot B2 : la cloche de la coquille de l'eleve, une seule.
+      // La cloche de la coquille de l'eleve, une seule.
       expect(find.byType(ClocheNotifications), findsOneWidget);
       verifierUnSeulBoutonPlein(tester);
     });
@@ -116,10 +116,6 @@ void main() {
 
       await tester.tap(onglet(t.nav.eleve.profil).last);
       await stabiliser(tester);
-      // L'ecart connu du lot B2 est ferme par H19-E (famille S1-01, 18/12) :
-      // l'adulte est un compte tuteur, mais depuis son espace eleve `/compte`
-      // reste sous la barre de l'eleve, Profil allume, au lieu de le mener au
-      // compte du tuteur sans qu'il le veuille.
       expect(lieu(routeur), Routes.compte);
       expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 3);
 
@@ -181,7 +177,7 @@ void main() {
         tester,
         surcharges: surchargesAccueilAdulte(),
         depart: Routes.eleve,
-        // Un compte eleve sans la capacite « eleve autonome » (EA-ROLE-1).
+        // Un compte eleve sans la capacite « eleve autonome ».
         role: AppRole.student,
         autonome: false,
       );
@@ -212,9 +208,8 @@ void main() {
       expect(find.text(t.tuteur.accueil.voirTout), findsNothing);
     });
 
-    // Non-regression seulement (revue DASH-EA-PROD-R, defaut 3) : ce test
-    // protege l'absence de lien sans destination, il n'est pas une
-    // contre-epreuve d'une mutation du code.
+    // Non-regression seulement : ce test protege l'absence de lien sans
+    // destination, il n'est pas une contre-epreuve d'une mutation du code.
     testWidgets('non-regression : sans destination, aucun « Voir tout » des '
         'dernieres seances (D9)', (WidgetTester tester) async {
       tester.view.physicalSize = const Size(390, 2400);
@@ -343,7 +338,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(t.adulte.accueil.echec), findsNothing);
-      // EA-HL-DOUBLE-1 : le bandeau dit le reseau, le bloc dit ce qui manque.
+      // Le bandeau dit le reseau, le bloc dit ce qui manque.
       expectSansDonnees(t.adulte.accueil.sansDonnees);
     });
   });
@@ -404,7 +399,7 @@ void main() {
         find.byWidgetPredicate((Widget w) => _nature(w, NatureEtat.horsLigne)),
         findsOneWidget,
       );
-      // EA-HL-DOUBLE-1 : le bandeau dit le reseau, le bloc dit ce qui manque.
+      // Le bandeau dit le reseau, le bloc dit ce qui manque.
       expectSansDonnees(t.adulte.historique.sansDonnees);
     });
 

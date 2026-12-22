@@ -22,9 +22,9 @@ import '../../core/communications/modeles_communication.dart';
 /// Une annonce de Classe, deja autorisee et redigee par le serveur.
 @immutable
 class AnnonceClasse {
-  /// Cree l'annonce. [classe] est l'objet lie de type Classe : son libelle
-  /// est deja redige (« Classe An-Nour ») et sa destination, deja validee,
-  /// ouvre la Classe dans l'espace de la personne qui lit (R-COM-12).
+  /// Cree l'annonce. [classe] est l'objet lie de type Classe : son libelle est
+  /// deja redige (« Classe An-Nour ») et sa destination, deja validee, ouvre la
+  /// Classe dans l'espace de la personne qui lit.
   AnnonceClasse({
     required this.id,
     required this.titre,
@@ -85,14 +85,14 @@ enum NatureCible {
   toutes,
 }
 
-/// Une audience vers laquelle la personne PEUT publier : rendue par le
-/// serveur ([PortAnnonces.ciblesPublication]), jamais composee par l'ecran.
-/// Son [libelle] est deja redige (« Classe An-Nour », « Familles »).
+/// Une audience vers laquelle la personne PEUT publier : rendue par le serveur
+/// ([PortAnnonces.ciblesPublication]), jamais composee par l'ecran. Son
+/// [libelle] est deja redige (« Classe An-Nour », « Familles »).
 ///
 /// L'identifiant de l'audience ([id]) n'est PAS celui de la Classe : une
-/// audience de nature [NatureCible.classe] dit sa Classe par [classeId]
-/// (contrat COM-BR-10), et c'est ce champ que l'ecran de l'enseignant compare
-/// a la Classe de son adresse.
+/// audience de nature [NatureCible.classe] dit sa Classe par [classeId], et
+/// c'est ce champ que l'ecran de l'enseignant compare a la Classe de son
+/// adresse.
 @immutable
 class CibleAnnonce {
   /// Cree l'audience.
@@ -199,8 +199,7 @@ class AnnonceAdministration {
     this.vues,
   });
 
-  /// Le nombre de destinataires (annonces de la direction vers des publics,
-  /// ANNONCES-SIMPLES) ; `null` quand le serveur ne le dit pas.
+  /// Le nombre de destinataires ; `null` quand le serveur ne le dit pas.
   final int? destinataires;
 
   /// Le nombre de personnes qui l'ont vue ; `null` quand le serveur ne le dit
@@ -226,12 +225,12 @@ class AnnonceAdministration {
   final DateTime le;
 }
 
-/// Les annonces lues par l'Administration (COM-BR-10) : les publiees de la
-/// periode du serveur, et les planifiees.
+/// Les annonces lues par l'Administration : les publiees de la periode du
+/// serveur, et les planifiees.
 ///
-/// [demonstration] est vrai quand les donnees sont des fixtures : l'ecran
-/// le dit en clair (« Démonstration ») a cote de chaque chiffre et de chaque
-/// liste qui en vient (COM-BR-A08). Le port de production ne le pose jamais.
+/// [demonstration] est vrai quand les donnees sont des fixtures : l'ecran le
+/// dit en clair (« Démonstration ») a cote de chaque chiffre et de chaque liste
+/// qui en vient. Le port de production ne le pose jamais.
 @immutable
 class AnnoncesAdministration {
   /// Cree la vue.
@@ -254,8 +253,7 @@ class AnnoncesAdministration {
 /// Ce que la personne peut faire dans l'espace d'annonces d'une Classe.
 enum CapaciteAnnonces {
   /// Publier une annonce pour cette Classe (enseignant de la Classe,
-  /// Administration). La publication passe par le publieur unique
-  /// (`PublieurAnnonce`, COM-ANN-2).
+  /// Administration). La publication passe par le publieur unique.
   publier,
 }
 
@@ -278,7 +276,7 @@ class AnnoncesDeLaClasse {
   bool peut(CapaciteAnnonces capacite) => capacites.contains(capacite);
 }
 
-/// Les annonces de Classe (COM-BR-10).
+/// Les annonces de Classe.
 abstract interface class PortAnnonces {
   /// Les annonces de la Classe [classeId] visibles par la personne.
   Future<AnnoncesDeLaClasse> annoncesDeClasse(String classeId);
@@ -287,19 +285,19 @@ abstract interface class PortAnnonces {
   /// autorisee (jamais un faux contenu).
   Future<AnnonceClasse?> annonce(String id);
 
-  /// Enregistre que la personne a lu l'annonce [annonceId] (COM-BR-A03).
-  /// Leve en cas d'echec : l'annonce reste alors non lue a l'ecran.
+  /// Enregistre que la personne a lu l'annonce [annonceId]. Leve en cas d'echec
+  /// : l'annonce reste alors non lue a l'ecran.
   Future<void> marquerLue(String annonceId);
 
-  /// Les audiences vers lesquelles la personne peut publier (COM-BR-10).
-  /// Avec [classeId], seulement cette Classe si la personne peut y publier
-  /// (liste vide sinon) : l'enseignant ne vise jamais que sa Classe, et le
-  /// serveur refuse quand meme toute autre audience.
+  /// Les audiences vers lesquelles la personne peut publier. Avec [classeId],
+  /// seulement cette Classe si la personne peut y publier (liste vide sinon) :
+  /// l'enseignant ne vise jamais que sa Classe, et le serveur refuse quand meme
+  /// toute autre audience.
   Future<List<CibleAnnonce>> ciblesPublication({String? classeId});
 
-  /// Publie (ou programme) [brouillon]. Le futur ne se termine qu'a l'accuse
-  /// du serveur ; [cleIdempotence] est tiree une fois par annonce et rejouee
-  /// telle quelle a chaque nouvelle tentative (COM-BR-02).
+  /// Publie (ou programme) [brouillon]. Le futur ne se termine qu'a l'accuse du
+  /// serveur ; [cleIdempotence] est tiree une fois par annonce et rejouee telle
+  /// quelle a chaque nouvelle tentative.
   Future<AnnonceConfirmee> publier({
     required BrouillonAnnonce brouillon,
     required String cleIdempotence,
@@ -310,7 +308,7 @@ abstract interface class PortAnnonces {
 }
 
 /// Les annonces tant qu'aucune source n'existe : chaque lecture et chaque
-/// ecriture leve `CapaciteIndisponible('COM-BR-10')`.
+/// ecriture leve `CapaciteIndisponible`.
 class AnnoncesIndisponibles implements PortAnnonces {
   /// Cree l'implementation.
   const AnnoncesIndisponibles();

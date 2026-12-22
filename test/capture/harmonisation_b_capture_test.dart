@@ -1,10 +1,8 @@
-// Captures du lot HARMONISATION-B (08/11/2026), dette 6 du garde-cap :
-// BarreSelection.compacte sous 640, avant et apres (PHASE=avant ou apres nomme
-// les fichiers). La barre telle que la page Comptes la pose : le compte, « Tout
-// deselectionner » et « Supprimer » (destructive, compacte).
+// La barre telle que la page Comptes la pose : le compte, « Tout deselectionner
+// » et « Supprimer » (destructive, compacte).
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Donnees inventees.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees
+// inventees.
 
 import 'dart:io';
 

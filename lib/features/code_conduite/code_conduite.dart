@@ -1,11 +1,5 @@
-// Le code de conduite de l'enseignant (PE, 18/10/2026).
+// Le code de conduite de l'enseignant.
 //
-// Le texte reprend le sens des clauses que l'enseignant a deja signees
-// (contrat `2026-10-jur` : enregistrement et visites de controle, coordonnees
-// des familles) et des principes de protection des enfants de l'academie,
-// avec les decisions du directeur. Version definitive, validee par le
-// directeur le 19/10/2026 (`VersionsContrat.codeConduite`, `2026-10-19`) :
-// il n'est plus provisoire.
 //
 // L'acceptation passe par le mecanisme des consentements existant
 // (`PortConsentements.accepter`, ligne immuable de `contract_acceptances`,
@@ -14,14 +8,13 @@
 // Surface : la lecture partagee (`AppBottomSheet.ouvrirLecture`), ouverte
 // depuis le profil de l'enseignant ; aucune route propre. Le texte lui-meme
 // ([TexteCodeConduite]) est aussi lu sur la page des accords
-// (`/attente/accords`), ou l'enseignant invite l'accepte avant l'activation
-// de son compte (CAND-Q15 conduite) : un seul texte, deux surfaces.
+// (`/attente/accords`), ou l'enseignant invite l'accepte avant l'activation de
+// son compte : un seul texte, deux surfaces.
 //
-// Les cinq etats : chargement (squelette), contenu (le texte et sa case),
-// vide (aucune acceptation lue : le texte et la case, cas normal),
-// erreur (lecture impossible, avec « Reessayer »), hors ligne (le message du
-// contrat : l'accord sera enregistre au retour du reseau, en appuyant de
-// nouveau).
+// Les cinq etats : chargement (squelette), contenu (le texte et sa case), vide
+// (aucune acceptation lue : le texte et la case, cas normal), erreur (lecture
+// impossible, avec « Reessayer »), hors ligne (le message du contrat : l'accord
+// sera enregistre au retour du reseau, en appuyant de nouveau).
 library;
 
 import 'dart:async';

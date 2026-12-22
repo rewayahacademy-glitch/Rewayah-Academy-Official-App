@@ -1,7 +1,7 @@
-// RECH-D3 : enseignants, remplacements, pedagogie, controle sur les ports que
+// Enseignants, remplacements, pedagogie, controle sur les ports que
 // l'application lit deja : mission expiree refusee, champs prives non
 // recherchables, aucune fuite de liste d'eleves ni de rapport, capacite jamais
-// role (spec RECH-03 §2, §3, §7 ; SEC-R01, R02, R06, R15 ; REC-02, 03, 04).
+// role.
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

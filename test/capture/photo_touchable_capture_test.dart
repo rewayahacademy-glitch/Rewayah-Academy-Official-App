@@ -1,7 +1,4 @@
-// Captures R3 de PHOTO-TOUCHABLE : le petit badge crayon sur la photo
-// de l'en-tete du Compte, pour l'enseignant, le tuteur et l'eleve adulte ;
-// clair et sombre ; francais et arabe ; et sans le geste (hors ligne), sans
-// badge. Saute sans CAPTURE_DIR. Donnees d'essai.
+// Saute sans CAPTURE_DIR. Donnees d'essai.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

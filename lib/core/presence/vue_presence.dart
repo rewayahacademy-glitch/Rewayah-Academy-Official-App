@@ -179,8 +179,8 @@ class VuePresence {
 /// deux regards se ferait toucher a la place d'une autre.
 ///
 /// Personne n'en est retire, soi-meme compris : un enseignant a le droit de
-/// verifier qu'il est bien note present, et le controleur, lui, n'a deja
-/// aucune ligne -- la vue le lui refuse en base (ADR-011).
+/// verifier qu'il est bien note present, et le controleur, lui, n'a deja aucune
+/// ligne -- la vue le lui refuse en base.
 List<PresenceParticipant> tableauDePresence(List<PresenceParticipant>? lignes) {
   if (lignes == null) {
     return const <PresenceParticipant>[];
@@ -198,9 +198,9 @@ List<PresenceParticipant> tableauDePresence(List<PresenceParticipant>? lignes) {
 /// Ma propre ligne dans la presence d'une seance.
 ///
 /// Rend `null` quand elle n'y est pas -- ce qui n'est pas une anomalie : un
-/// controleur n'a aucune ligne lisible, pas meme la sienne (ADR-011), et une
-/// lecture qui a echoue n'a de ligne pour personne. Dans les deux cas l'ecran
-/// affichera l'inconnu, et c'est la bonne reponse.
+/// controleur n'a aucune ligne lisible, pas meme la sienne, et une lecture qui
+/// a echoue n'a de ligne pour personne. Dans les deux cas l'ecran affichera
+/// l'inconnu, et c'est la bonne reponse.
 PresenceParticipant? maPresence(
   List<PresenceParticipant>? lignes,
   String? monProfilId,

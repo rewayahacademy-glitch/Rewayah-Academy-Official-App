@@ -13,9 +13,8 @@ import '../theme/app_spacing.dart';
 import 'status_pill.dart';
 import 'texte_tout_lire.dart';
 
-/// Les deux etats de seance qu'un coup d'oeil doit reconnaitre, partout ou
-/// une seance apparait (ON-AIR-1, ANNUL-VIS-1, demande du directeur du
-/// 01/10/2026).
+/// Les deux etats de seance qu'un coup d'oeil doit reconnaitre, partout ou une
+/// seance apparait.
 enum EtatPastilleSeance {
   /// La seance a demarre et n'est pas terminee. Calcule cote serveur.
   enDirect,
@@ -59,9 +58,9 @@ class PastilleEtatSeance extends StatelessWidget {
     this.pointSeul = false,
   });
 
-  /// SYNCHRO-SESSION (13/11/2026) : la pastille reduite a son point quand
-  /// la place manque ; le mot reste lu par le lecteur d'ecran (jamais la
-  /// couleur seule a l'oreille). La salle reduite au telephone s'en sert.
+  /// La pastille reduite a son point quand la place manque ; le mot reste lu
+  /// par le lecteur d'ecran (jamais la couleur seule a l'oreille). La salle
+  /// reduite au telephone s'en sert.
   final bool pointSeul;
 
   /// L'etat a montrer.
@@ -357,19 +356,18 @@ class TexteHeureSeance extends StatelessWidget {
 /// La ligne qui dit pourquoi une seance est annulee et, quand l'information
 /// existe, la suite (« Aucun remplacant trouve · seance non facturee »).
 ///
-/// Rien n'est invente : [raison] et [suite] viennent de la donnee, une
-/// [suite] nulle ne laisse aucune trace.
+/// Rien n'est invente : [raison] et [suite] viennent de la donnee, une [suite]
+/// nulle ne laisse aucune trace.
 ///
-/// ELV-2-BIS (18/12/2026) : la raison peut etre le motif ecrit par la
-/// direction, jusqu'a 300 signes. [repliable] : un texte long se resume puis
-/// se tronque (regle 7 du directeur) : quelques lignes, puis « Lire la
-/// suite », qui le deplie sur place ([TexteToutLire]) ; un texte court reste
-/// tel quel.
+/// La raison peut etre le motif ecrit par la direction, jusqu'a 300 signes.
+/// [repliable] : un texte long se resume puis se tronque : quelques lignes,
+/// puis « Lire la suite », qui le deplie sur place ([TexteToutLire]) ; un texte
+/// court reste tel quel.
 ///
-/// H26 (18/12/2026) : dans une ligne de liste, [lignesMax] borne la raison a
-/// quelques lignes. Repliable, « Lire la suite » vient apres elles ; sinon
-/// (une ligne qui se touche et ouvre le detail, ou le texte entier se lit),
-/// la raison se coupe par « … », sans lien : jamais un bouton dans un bouton.
+/// Dans une ligne de liste, [lignesMax] borne la raison a quelques lignes.
+/// Repliable, « Lire la suite » vient apres elles ; sinon (une ligne qui se
+/// touche et ouvre le detail, ou le texte entier se lit), la raison se coupe
+/// par « … », sans lien : jamais un bouton dans un bouton.
 class LigneRaisonSeance extends StatelessWidget {
   /// Cree la ligne.
   const LigneRaisonSeance({

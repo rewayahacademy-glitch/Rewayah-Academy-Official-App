@@ -1,6 +1,5 @@
-// HORS-SALLE-2 (directeur, 12/11/2026 au soir ; regle du 11/11 : accord du
-// parent pour un mineur) : la page de l'accord du journal des sorties, une
-// carte par enfant, la case jamais precochee, le retrait au meme endroit.
+// La page de l'accord du journal des sorties, une carte par enfant, la case
+// jamais precochee, le retrait au meme endroit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

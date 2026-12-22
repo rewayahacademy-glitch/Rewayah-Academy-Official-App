@@ -1,27 +1,24 @@
-// La demonstration de la voie COM-COMU (Communaute enseignants) :
-// `/demo/communications?voie=communaute&role=enseignant&etat=...`.
-//
 // **Jamais en production** : la route n'existe que si
-// `environnementAutoriseDemo` l'autorise (COM-F, DEMO-ENV-1). Aucun port reel
-// n'est branche ici (K-28) : la Communaute, la moderation, les elements
-// enregistres, la politique des pieces jointes et le choix d'un fichier sont
-// des doubles en memoire, et rien ne quitte l'appareil.
+// `environnementAutoriseDemo` l'autorise. Aucun port reel n'est branche ici
+// (K-28) : la Communaute, la moderation, les elements enregistres, la politique
+// des pieces jointes et le choix d'un fichier sont des doubles en memoire, et
+// rien ne quitte l'appareil.
 //
 // La VRAIE coquille de l'enseignant (`NavShell`, destinations de
-// `destinationsPour(AppRole.teacher)`) porte la VRAIE page : Aujourd'hui
-// (avec la ligne « Communaute enseignants ») ou la Communaute, jamais
-// « Foyer » ni « Tuteur » des maquettes. La Communaute est reservee aux
-// enseignants : le `?role=` de l'adresse ne change pas la coquille.
+// `destinationsPour(AppRole.teacher)`) porte la VRAIE page : Aujourd'hui (avec
+// la ligne « Communaute enseignants ») ou la Communaute, jamais « Foyer » ni «
+// Tuteur » des maquettes. La Communaute est reservee aux enseignants : le
+// `?role=` de l'adresse ne change pas la coquille.
 //
-// Donnees (spec section 26) : six publications communautaires, trois
-// categories (Pedagogie, Ressources, Gestion, celles de la maquette,
-// marquees demonstration), des reponses, une piece jointe ; et, pour le
-// garde anti-promotion (COM-COMU-2), deux publications bloquees (un lien
-// affilie, une vente), une publicite retenue par un avertissement, et les
-// quatre etats de lien. Ces verdicts sont une TABLE de contenus marques
-// d'avance (`GardePromotionFixtures`), jamais une detection : la situation
-// ouvre la nouvelle publication sur le brouillon marque, et modifier un mot
-// le rend normal.
+// Donnees (spec section 26) : six publications communautaires, trois categories
+// (Pedagogie, Ressources, Gestion, celles de la maquette, marquees
+// demonstration), des reponses, une piece jointe ; et, pour le garde
+// anti-promotion, deux publications bloquees (un lien affilie, une vente), une
+// publicite retenue par un avertissement, et les quatre etats de lien. Ces
+// verdicts sont une TABLE de contenus marques d'avance
+// (`GardePromotionFixtures`), jamais une detection : la situation ouvre la
+// nouvelle publication sur le brouillon marque, et modifier un mot le rend
+// normal.
 
 import 'dart:async';
 
@@ -97,11 +94,10 @@ enum SituationDemoCommunaute {
   /// Lecture seule : ni publication ni reponse (capacites fermees).
   lecteurSeul,
 
-  /// Une publicite : le garde retient la publication par un avertissement
-  /// (R-COM-05).
+  /// Une publicite : le garde retient la publication par un avertissement.
   avertissementPromotion,
 
-  /// Un lien affilie : le garde bloque la publication (R-COM-06).
+  /// Un lien affilie : le garde bloque la publication.
   lienAffilie,
 
   /// Une vente : le garde bloque la publication.
@@ -162,9 +158,8 @@ String libelleSituationDemoCommunaute(SituationDemoCommunaute situation) {
 }
 
 /// Les donnees fictives de la Communaute (spec section 26). Noms, categories,
-/// publications, reponses et brouillons suivent la langue de l'interface
-/// (COM-RC tour 7 : plus de francais dans l'arabe) ; les adresses et le code
-/// promotionnel restent tels quels.
+/// publications, reponses et brouillons suivent la langue de l'interface ; les
+/// adresses et le code promotionnel restent tels quels.
 abstract final class DonneesCommunauteDemo {
   static Traductions$com$communaute$demo$f$fr get _f => t.com.communaute.demo.f;
 
@@ -394,8 +389,8 @@ abstract final class DonneesCommunauteDemo {
     ),
   );
 
-  /// Une publicite retenue par un avertissement (R-COM-05), avec les trois
-  /// autres etats de lien.
+  /// Une publicite retenue par un avertissement, avec les trois autres etats de
+  /// lien.
   static BrouillonMarqueDemo get brouillonPublicite => (
     titre: _f.publiciteTitre,
     texte: _f.publiciteTexte(
@@ -422,8 +417,8 @@ abstract final class DonneesCommunauteDemo {
         brouillonPublicite,
       ];
 
-  /// Une reponse marquee (revue COM-R, R-01) : un lien affilie poste en
-  /// reponse est retenu comme une publication.
+  /// Une reponse marquee : un lien affilie poste en reponse est retenu comme
+  /// une publication.
   static String get reponseAffilie => _f.reponseAffilie(lien: lienAffilieDemo);
 
   /// Le verdict de [reponseAffilie].
@@ -637,8 +632,6 @@ List<Override> surchargesCommunauteDemo(
   ),
 ];
 
-/// La demonstration de la voie COM-COMU : l'index des situations, ou la
-/// coquille enseignant sur la situation choisie (`?etat=`).
 class ComCommunauteDemo extends StatelessWidget {
   /// Cree la demonstration de la voie.
   const ComCommunauteDemo({super.key, this.role, this.situation});

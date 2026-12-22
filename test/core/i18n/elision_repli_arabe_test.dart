@@ -18,9 +18,9 @@ void main() {
 
   test('appareil en arabe : les textes de repli francais gardent « de »', () {
     expect(LocaleSettings.currentLocale, AppLocale.ar);
-    // LANGUES-1 (13/11/2026) : l'arabe n'a plus aucune cle francaise sans
-    // traduction (socle vide). La regle se prouve sur des cles absentes de
-    // l'arabe : le repli francais garde « de » / « d' » et « que » / « qu' ».
+    // L'arabe n'a plus aucune cle francaise sans traduction (socle vide). La
+    // regle se prouve sur des cles absentes de l'arabe : le repli francais
+    // garde « de » / « d' » et « que » / « qu' ».
     const String finances = 'test.finances.absente.de.l.arabe';
     const String demande = 'test.demande.absente.de.l.arabe';
     expect(t.$meta.getTranslation(finances), isNull);

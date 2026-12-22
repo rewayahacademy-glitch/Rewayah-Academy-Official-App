@@ -1,17 +1,13 @@
-// Contre-preuves de la revue COM-COMU-1 : chaque test echouait avant sa
-// correction.
-//
 // - Cle d'idempotence : changer de categorie ou joindre une piece apres un
-//   echec fait partir une nouvelle cle (un renvoi a l'identique garde la
-//   sienne, COM-BR-02).
-// - Vide sur « Toutes » : « Aucune publication pour le moment. », jamais
-//   « dans cette categorie ».
+// echec fait partir une nouvelle cle.
+// - Vide sur « Toutes » : « Aucune publication pour le moment. », jamais « dans
+// cette categorie ».
 // - Un signalement survit a l'ouverture d'une autre publication : ni double
-//   signalement ni confirmation perdue.
-// - A 1440, le panneau Aide/Regles ferme, le bandeau des regles revient
-//   dans le flux.
+// signalement ni confirmation perdue.
+// - A 1440, le panneau Aide/Regles ferme, le bandeau des regles revient dans le
+// flux.
 // - La recherche n'interroge pas le port a chaque frappe et ne fait pas
-//   clignoter le flux.
+// clignoter le flux.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

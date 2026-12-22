@@ -98,9 +98,9 @@ List<Override> surchargesRouteur(
   PortHorlogeSeance horloges = const PortHorlogeMuet(),
   // NIV1 : un faux des offres fourni par le test (sinon, un faux neuf).
   ServiceOffres? offres,
-  // HORLOGE-ET-LIEU : un faux de l'enseignant fourni par le test (ses classes).
+  // Un faux de l'enseignant fourni par le test (ses classes).
   ServiceEnseignant? enseignant,
-  // L1-SESSION : un faux de l'authentification fourni par le test.
+  // Un faux de l'authentification fourni par le test.
   ServiceAuth? auth,
 }) => <Override>[
   sourceSessionProvider.overrideWithValue(source),
@@ -151,10 +151,10 @@ Future<GoRouter> monterRouteur(
   InterfaceMode interface = InterfaceMode.standard,
   TextDirection? direction,
   double echelle = 1,
-  // WEB-BUREAU (garde-fou) : le plan du fil d'Ariane, pose comme le fait
-  // `RewayahApp` ; nul, aucun fil (comme avant).
+  // Le plan du fil d'Ariane, pose comme le fait `RewayahApp` ; nul, aucun fil
+  // (comme avant).
   PlanFil? planFil,
-  // L1-SESSION : un faux de l'authentification fourni par le test.
+  // Un faux de l'authentification fourni par le test.
   ServiceAuth? auth,
 }) async {
   tester.view.physicalSize = taille;
@@ -213,7 +213,7 @@ Future<GoRouter> monterRouteur(
 }
 
 /// L'adresse courante du routeur, requete comprise : celle de la page du
-/// dessus, page empilee (`push`) comprise (NAV-FAMILLE-ENSEIGNANT).
+/// dessus, page empilee (`push`) comprise.
 String lieu(GoRouter routeur) =>
     (routeur.routerDelegate.currentConfiguration.isEmpty
             ? routeur.routerDelegate.currentConfiguration.uri

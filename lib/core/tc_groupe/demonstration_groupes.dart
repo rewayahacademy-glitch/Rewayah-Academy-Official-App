@@ -10,15 +10,14 @@ import 'port_groupes.dart';
 /// devenir.** Cinq manques serveur, tous mesures, l'empechent d'en etre une :
 ///
 /// 1. `public.sessions` n'a **aucune colonne `groupe_id`** : le Groupe et la
-///    Classe Live ne sont relies par rien ;
+/// Classe Live ne sont relies par rien ;
 /// 2. `materialiser_seances()` prend un identifiant d'affectation 1-a-1, donc
-///    **un groupe cree ne produit aucune seance** ;
+/// **un groupe cree ne produit aucune seance** ;
 /// 3. `groupes.timezone_iana` existe mais **n'est ecrite par aucune RPC, lue
-///    par aucune RPC**, et `GroupeAdmin.depuisJson` la recode en dur ;
+/// par aucune RPC**, et `GroupeAdmin.depuisJson` la recode en dur ;
 /// 4. `groupes` n'a **ni couleur, ni cours, ni niveau** ;
 /// 5. `teacher_profiles` n'a **aucune colonne de photo ni de titre**.
 ///
-/// Chacun est chiffre dans `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_A.md`.
 /// Les donnees ci-dessous sont coherentes avec `seancesDemonstration()` : le
 /// meme identifiant de groupe y porte la meme occurrence.
 class GroupesDemonstrationLocale implements PortGroupes {

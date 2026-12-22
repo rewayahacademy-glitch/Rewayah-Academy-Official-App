@@ -1,10 +1,10 @@
-// CY-E2 (03/12/2026) : la page d'une demande de creneau en entier. Ce qu'elle
-// montre (enfant, famille, creneau, demandes du meme creneau, historique),
-// le geste juste selon l'origine (jamais « Creer la classe » pour une
-// famille seule ; « Inviter a choisir dans la vitrine » avant la vitrine),
-// la prise en charge une fois, la minute d'un autre creneau propose, les
-// etats (introuvable, droit, erreur), un seul bouton plein, et les largeurs
-// 390, 1280 et 1440. Noms fictifs.
+// CY-E2 : la page d'une demande de creneau en entier. Ce qu'elle montre
+// (enfant, famille, creneau, demandes du meme creneau, historique), le geste
+// juste selon l'origine (jamais « Creer la classe » pour une famille seule ; «
+// Inviter a choisir dans la vitrine » avant la vitrine), la prise en charge une
+// fois, la minute d'un autre creneau propose, les etats (introuvable, droit,
+// erreur), un seul bouton plein, et les largeurs 390, 1280 et 1440. Noms
+// fictifs.
 
 import 'dart:async';
 
@@ -216,8 +216,7 @@ void main() {
     });
   });
 
-  // LOT 4, ligne 40 (directeur, 13/12/2026 ; CONTRAT-COMPORTEMENT §1) :
-  // regarder n'ecrit jamais ; la prise en charge est un bouton.
+  // Ligne 40 : regarder n'ecrit jamais ; la prise en charge est un bouton.
   group('Prise en charge par un bouton', () {
     testWidgets('ouvrir une demande a traiter n\'ecrit rien : aucune prise '
         'en charge, une seule lecture', (WidgetTester tester) async {
@@ -436,9 +435,9 @@ void main() {
       for (final int j in <int>[2, 4, 6]) {
         await _toucher(tester, _cle('cy-proposer-jour-$j'));
       }
-      // HORAIRES-MINUTES (#820) : l'heure et ses minutes dans un seul
-      // champ. Depuis 20261210216000, une demande a la minute se regroupe :
-      // plus aucune phrase « ne se regroupe pas encore ».
+      // L'heure et ses minutes dans un seul champ. Depuis 20261210216000, une
+      // demande a la minute se regroupe : plus aucune phrase « ne se regroupe
+      // pas encore ».
       final Finder champ = find.descendant(
         of: find.byKey(ChampHeure.champKey),
         matching: find.byType(TextField),
@@ -539,8 +538,7 @@ void main() {
     },
   );
 
-  // Captures R3 (CAPTURE_DIR=docs/current/captures/E2E/RESTES-CL-HORAIRES) :
-  // R-07b, la demande dont l'attente a depasse le delai prevu.
+  // Captures R3 : R-07b, la demande dont l'attente a depasse le delai prevu.
   group('captures R3 RESTES-CL', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -572,8 +570,8 @@ void main() {
     }
   });
 
-  // LOT 5A (revue du 14/12) : la demande de creneau pose le composant
-  // WhatsApp unique (numero jamais donne, gestes offerts).
+  // La demande de creneau pose le composant WhatsApp unique (numero jamais
+  // donne, gestes offerts).
   group('captures LOT 5A demande', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

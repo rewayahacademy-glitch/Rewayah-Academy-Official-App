@@ -32,27 +32,23 @@ import '../suivi_foyer/composants_historique.dart';
 import '../suivi_foyer/filtres_historique.dart';
 import 'annuaire_observations.dart';
 
-/// L'historique des observations, cote administration
-/// (`/admin/securite-audit/observations`, lot E sous-paquet 3, maquette V8 D3).
+/// L'historique des observations, cote administration.
 ///
 /// Onglet pair du Journal sous Securite et audit (`ongletsSecurite()`) : la
-/// barre laterale admin reste celle des huit domaines (manifeste : la barre
-/// « Vue d'ensemble / Personnes / Classes / Historique » de la maquette n'est
-/// pas une spec). Composition de D3 : titre et sous-titre, recherche d'un
-/// tuteur ou d'un eleve puis trois filtres (Classe, Periode, Statut), UN
-/// tableau a filets, note de fuseau en pied.
+/// barre laterale admin reste celle des huit domaines (manifeste : la barre «
+/// Vue d'ensemble / Personnes / Classes / Historique » de la maquette n'est pas
+/// une spec). Composition de D3 : titre et sous-titre, recherche d'un tuteur ou
+/// d'un eleve puis trois filtres (Classe, Periode, Statut), UN tableau a
+/// filets, note de fuseau en pied.
 ///
 /// **Lecture seule** : aucune action d'ecriture ni de suppression (observation
 /// section 8). **Ce que la table ne dit pas, l'ecran ne le dit pas** : la
 /// colonne « Fin » de la maquette (« Limite atteinte », « Depart volontaire »)
 /// devient « Statut » (Terminee / Sortie non enregistree), le motif ecrit par
-/// le serveur etant toujours « sortie volontaire » (DB-OBS-04). Une duree
-/// n'est jamais recalculee : celle du serveur, ou « Non confirmee ».
+/// le serveur etant toujours « sortie volontaire ». Une duree n'est jamais
+/// recalculee : celle du serveur, ou « Non confirmee ».
 ///
-/// Source : `guardian_session_visit` sous RLS admin (port K4). Tant que le
-/// coordinateur n'a pas branche l'adaptateur du lot (demande E-9), le port de
-/// production rend « indisponible » : l'ecran le dit et n'interroge rien
-/// d'autre (ni l'annuaire des noms, ni les classes).
+/// Source : `guardian_session_visit` sous RLS admin (port K4).
 class ObservationsAdminPage extends ConsumerStatefulWidget {
   /// Cree la page.
   const ObservationsAdminPage({super.key, this.horloge = DateTime.now});
@@ -91,8 +87,8 @@ class VisiteAdmin {
   /// Vrai tant que le serveur n'a pas ecrit de sortie.
   bool get ouverte => visite.enCours;
 
-  /// L'entree, a l'heure du profil (HEURES-PROFIL H4, garde-cap, 12/11/2026),
-  /// l'appareil seulement en repli. Pour l'affichage seulement.
+  /// L'entree, a l'heure du profil, l'appareil seulement en repli. Pour
+  /// l'affichage seulement.
   DateTime get entree => chezMoi(visite.enteredAtUtc);
 }
 
@@ -261,7 +257,6 @@ class _ObservationsAdminPageEtat extends ConsumerState<ObservationsAdminPage> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H4 : la page se redessine quand le fuseau du profil arrive.
     ref.watch(monHorlogeProvider);
     final List<({String libelle, String chemin})> onglets = ongletsSecurite();
     return PageShell(
@@ -390,7 +385,7 @@ class _Defilant extends StatelessWidget {
 /// La recherche d'un tuteur ou d'un eleve, puis Classe, Periode, Statut
 /// (maquette D3 : recherche a gauche, trois filtres a droite ; sous 600 de
 /// large, les filtres passent sous la recherche). Les personnes retenues
-/// rejoignent les filtres sur la meme rangee (FILTRES-1b).
+/// rejoignent les filtres sur la meme rangee.
 class _BarreRecherche extends ConsumerWidget {
   const _BarreRecherche({
     required this.tuteur,
@@ -532,7 +527,7 @@ const double _partRecherche = 1 / 3;
 ///
 /// Elle se declare [PuceFiltre] retenue : la rangee l'amene dans la vue des
 /// qu'elle apparait au bout des menus, sinon la seule facon de retirer ce
-/// filtre resterait cachee hors de la rangee (FILTRES-1b, reprise).
+/// filtre resterait cachee hors de la rangee.
 class _PastillePersonne extends StatelessWidget implements PuceFiltre {
   const _PastillePersonne({required this.libelle, required this.onRetirer});
 
@@ -591,9 +586,9 @@ class RechercheObservations extends ConsumerWidget {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               isDense: true,
-              // COUPE-MOTS-FOND-1 : l'aide passe a la ligne entre ses mots, et
-              // un mot trop large se reduit, borne : jamais tronquee ni
-              // coupee (320 px texte x2, Interface guidee).
+              // L'aide passe a la ligne entre ses mots, et un mot trop large se
+              // reduit, borne : jamais tronquee ni coupee (320 px texte x2,
+              // Interface guidee).
               hint: texteAideSansCoupure(
                 contexte,
                 t.admin.observations.recherche,
@@ -672,7 +667,6 @@ final FutureProvider<List<ClasseAnnuaire>> classesEnCoursAdminProvider =
       (Ref ref) => ref.watch(annuaireObservationsProvider).classesEnCours(),
     );
 
-/// « 23/09/2026 ».
 String dateNumerique(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/'
     '${d.month.toString().padLeft(2, '0')}/${d.year}';
@@ -811,9 +805,9 @@ class _LigneVisite extends StatelessWidget {
           ),
           child: LayoutBuilder(
             builder: (BuildContext _, BoxConstraints contraintes) {
-              // Un nom compose (« An-Nour ») ne passe pas a la ligne apres
-              // son trait d'union : trait d'union insecable (U+2011), comme
-              // les cartes de classe (BENTO-3).
+              // Un nom compose (« An-Nour ») ne passe pas a la ligne apres son
+              // trait d'union : trait d'union insecable (U+2011), comme les
+              // cartes de classe.
               final String tuteur = ligne.tuteur.replaceAll('-', '\u2011');
               final String eleveClasse = '${ligne.eleve} · ${ligne.classe}'
                   .replaceAll('-', '\u2011');

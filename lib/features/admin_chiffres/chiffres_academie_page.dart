@@ -1,18 +1,17 @@
-/// CHIFFRES-ACADEMIE (directeur, 20/11/2026) : « Les chiffres de l'academie ».
+/// « Les chiffres de l'academie ».
 ///
 /// Une vitrine, pas une page de travail : une grille de cartes, chacune un
 /// chiffre fort, une phrase courte et vraie, et UN dessin simple.
 ///
-/// LEGERETE (« mon PC est un Core i3 ») : aucun calcul ni animation en
-/// continu. Une lecture par minute tant que l'onglet est visible
-/// ([LectureRythmee]) ; un chiffre qui change tourne une fois
-/// ([NombreRouleaux]) puis tout se tait ; les dessins sont des peintres a
-/// plat qui ne se repeignent que si leur donnee change
-/// (`dessins_chiffres.dart`). Ni flou, ni degrade, ni image.
+/// LEGERETE (« mon PC est un Core i3 ») : aucun calcul ni animation en continu.
+/// Une lecture par minute tant que l'onglet est visible ([LectureRythmee]) ; un
+/// chiffre qui change tourne une fois ([NombreRouleaux]) puis tout se tait ;
+/// les dessins sont des peintres a plat qui ne se repeignent que si leur donnee
+/// change (`dessins_chiffres.dart`). Ni flou, ni degrade, ni image.
 ///
-/// La page defile seule (`DECISION-DEFILEMENT-2026-11-01.md`) : la grille n'a
-/// aucun defilement propre. Elle lit une capacite (le port des chiffres),
-/// jamais un role ; le serveur refuse toute autre personne que la direction.
+/// La page defile seule : la grille n'a aucun defilement propre. Elle lit une
+/// capacite (le port des chiffres), jamais un role ; le serveur refuse toute
+/// autre personne que la direction.
 ///
 /// Etats : chargement (`Skeleton`), contenu, vide (`EmptyState`), erreur
 /// (`EtatSysteme`, « Reessayer »), hors ligne (le bandeau de `PageShell` ;
@@ -51,8 +50,7 @@ import 'lecture_chiffres.dart';
 import 'section_entonnoir.dart';
 
 /// La section « L'academie aujourd'hui » (enseignants, eleves, familles,
-/// classes, seances). UNE constante pour la retirer de la page, sur decision
-/// du directeur : le serveur continue de compter, rien n'est supprime.
+/// classes, seances).
 const bool sectionAcademieAffichee = true;
 
 /// L'opacite des colonnes des jours passes (aujourd'hui seul est plein).
@@ -530,7 +528,7 @@ class _Contenu extends StatelessWidget {
           Ecart.vMd,
           _Grille(cases: academie),
         ],
-        // INSCRIPTION-MESURE : où s'arrêtent les inscriptions (P2-F).
+        // Où s'arrêtent les inscriptions (P2-F).
         const SectionEntonnoir(),
       ],
     );

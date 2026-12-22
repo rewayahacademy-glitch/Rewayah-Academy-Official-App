@@ -1,9 +1,9 @@
-// L3 et L4 (maquettes famille, 11/12/2026) : captures R3 avant / apres du
-// foyer et de la fiche d'un enfant. Sautees sans CAPTURE_DIR.
+// L3 et L4 : captures R3 avant / apres du foyer et de la fiche d'un enfant.
+// Sautees sans CAPTURE_DIR.
 //
-// Donnees fictives : le foyer de demonstration de la Finance (trois enfants,
-// un a regulariser), une couleur par profil, une dette de la famille, des
-// classes pour deux profils. Regenerer :
+// Donnees fictives : le foyer de demonstration de la Finance (trois enfants, un
+// a regulariser), une couleur par profil, une dette de la famille, des classes
+// pour deux profils. Regenerer :
 // `CAPTURE_DIR=<dossier> flutter test test/features/foyer/l3_l4_capture_test.dart`.
 
 import 'package:flutter/material.dart';

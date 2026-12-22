@@ -1,6 +1,5 @@
-// HEURES-PROFIL H3 (garde-cap, 12/11/2026) : frontieres de jour et
-// construction d'instants au fuseau du PROFIL. C'est de la DONNEE : l'instant
-// envoye au serveur doit etre l'inverse exact de l'heure choisie a l'ecran.
+// C'est de la DONNEE : l'instant envoye au serveur doit etre l'inverse exact de
+// l'heure choisie a l'ecran.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/port_planning_direction.dart';
@@ -76,7 +75,6 @@ void main() {
       'UTC, que toLocal() decalerait une seconde fois)', () {
     LocaleSettings.setLocaleSync(AppLocale.fr);
     poserMonHorlogePourTest(_kolkata);
-    // 19:00 UTC le 12/11 : deja 00:30 le 13/11 a +05:30.
     final DateTime i = DateTime.utc(2026, 11, 12, 19);
     final DateTime j = jourChezMoi(i);
     expect(j.isUtc, isFalse);
@@ -97,7 +95,6 @@ void main() {
     // Demain, au profil, est vendredi 13/11 (pas jeudi 12/11 de l'appareil).
     expect(chezMoi(c.first).day, 13);
     expect(c.first, DateTime.utc(2026, 11, 13, 2, 30));
-    // Le lundi suivant : le 16/11.
     expect(chezMoi(c.last).day, 16);
   });
 

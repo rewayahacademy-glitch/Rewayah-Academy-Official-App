@@ -1,22 +1,18 @@
-// Le fil « Profil de paiement » d'un beneficiaire, ouvert par « Relancer »
-// (CPT-COM ; spec Finance §27.3, CPT-BR-11, R-FIN-20, R-FIN-21).
+// Le fil « Profil de paiement » d'un beneficiaire, ouvert par « Relancer ».
 //
-// **Aucune messagerie Finance** (R-FIN-21) : c'est le fil metier contextuel
-// de Communications V1, lu par `PortMessagesMetier.filPourObjet(
-// TypeObjetLie.profilPaiement, beneficiaireId)` et rendu par le seul fil du
-// socle (`FilContextuel`, donc `FilDiscussion`) : en-tete de contexte,
-// bulles, champ, « Envoye » seulement sur accuse du serveur. Aucune liste de
-// conversations, aucune destination ajoutee a la coquille du Comptable : la
-// page vit sous le profil, dans l'onglet « Beneficiaires » de Paiements.
+// **Aucune messagerie Finance** : c'est le fil metier contextuel de
+// Communications V1, lu par
+// `PortMessagesMetier.filPourObjet( TypeObjetLie.profilPaiement, beneficiaireId)`
+// et rendu par le seul fil du socle (`FilContextuel`, donc `FilDiscussion`) :
+// en-tete de contexte, bulles, champ, « Envoye » seulement sur accuse du
+// serveur. Aucune liste de conversations, aucune destination ajoutee a la
+// coquille du Comptable : la page vit sous le profil, dans l'onglet «
+// Beneficiaires » de Paiements.
 //
-// Le message modele §27.3 est prerempli par la page du profil comme
-// brouillon du fil (`cleBrouillonFil`) : le champ le montre, rien ne part
-// sans « Envoyer ».
 //
 // Etats : chargement, erreur (« Reessayer »), hors ligne (bandeau des
 // communications, puis l'etat hors ligne si rien n'est lu), capacite
-// indisponible (port neutre de production, sans « Reessayer »), fil refuse
-// (paire non autorisee : rien du fil n'est rendu, R-COM-02).
+// indisponible (port neutre de production, sans « Reessayer »), fil refuse.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,9 +38,9 @@ cheminFilProfilPaiementProvider = Provider<String Function(String)>(
   (Ref _) => Routes.comptableFilProfilPaiementPour,
 );
 
-/// Lit le fil « Profil de paiement » de [beneficiaireId]. Un fil rendu pour
-/// un autre objet n'est pas celui demande : il est traite comme absent
-/// (R-COM-02), jamais montre a sa place.
+/// Lit le fil « Profil de paiement » de [beneficiaireId]. Un fil rendu pour un
+/// autre objet n'est pas celui demande : il est traite comme absent, jamais
+/// montre a sa place.
 Future<FilMetier?> lireFilProfilPaiement(
   PortMessagesMetier port,
   String beneficiaireId,
@@ -115,9 +111,9 @@ class _FilProfilPaiementPageEtat extends ConsumerState<FilProfilPaiementPage> {
   @override
   Widget build(BuildContext context) {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // CONVERSATIONS-PARTOUT : au telephone, la conversation est une page a
-    // elle (la barre compacte et le fil du composant partage), comme celle de
-    // Messages ; le message modele reste le brouillon du fil.
+    // Au telephone, la conversation est une page a elle (la barre compacte et
+    // le fil du composant partage), comme celle de Messages ; le message modele
+    // reste le brouillon du fil.
     if (conversationPleinEcran(context)) {
       return PageConversationPleinEcran(
         child: Column(
@@ -131,7 +127,6 @@ class _FilProfilPaiementPageEtat extends ConsumerState<FilProfilPaiementPage> {
       );
     }
     return PageShell(
-      // D-FUS-3 : le corps pose le bandeau des Communications.
       bandeauHorsLigne: const SizedBox.shrink(),
       titre: t.comptable.beneficiaires.profil.filTitre,
       onRetour: _retour,
@@ -166,7 +161,7 @@ class _FilProfilPaiementPageEtat extends ConsumerState<FilProfilPaiementPage> {
     }
     final FilMetier? fil = _fil.value;
     if (fil == null) {
-      // Paire non autorisee : rien du fil n'est rendu (R-COM-02).
+      // Paire non autorisee : rien du fil n'est rendu.
       return const SingleChildScrollView(
         child: VueEtatCommunication(
           etat: EtatCommunication.permissionRefusee,
@@ -177,7 +172,7 @@ class _FilProfilPaiementPageEtat extends ConsumerState<FilProfilPaiementPage> {
     return FilContextuel(
       key: ValueKey<String>('fil-contextuel-${fil.id}'),
       fil: fil,
-      // COM-BR-16 : fermee tant que la capacite n'est pas lue.
+      // Fermee tant que la capacite n'est pas lue.
       ecritureOuverte:
           ref
               .watch(capacitesCommunicationProvider)

@@ -1,7 +1,7 @@
-// SALLE-L14-L15 : la barre dynamique (departs « −1 », reseau qui remonte
-// lentement), le bouton Micro ouvert (barres de la voix, anneau), la
-// languette de la vignette, la scene couchee apres la fin. Un test par point ;
-// un test vert n'est pas une preuve (rien n'est rejoue sur un vrai LiveKit).
+// La barre dynamique (departs « −1 », reseau qui remonte lentement), le bouton
+// Micro ouvert (barres de la voix, anneau), la languette de la vignette, la
+// scene couchee apres la fin. Un test par point ; un test vert n'est pas une
+// preuve (rien n'est rejoue sur un vrai LiveKit).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

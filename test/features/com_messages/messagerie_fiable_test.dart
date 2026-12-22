@@ -1,20 +1,16 @@
-// PE-D1 MESSAGERIE-FIABLE (parcours enseignant, plan section 4.1) : la vraie
-// page Messages, sur un faux serveur qui garde ses messages, deduplique par cle
-// d'envoi (comme `com_messages_idempotence`) et lit par pages de 50 (comme
-// `com_lire_fil_page`).
-//
 // Prouve :
 // - coupure de reseau : l'envoi est reessaye seul, sous la meme cle ; un seul
-//   message, « Envoye » ;
+// message, « Envoye » ;
 // - confirmation tardive : le message est arrive mais aucune reponse ; apres
-//   les essais, la bulle est « non confirmee », puis la relecture du fil la
-//   remplace par le message confirme (jamais de copie en echec qui reste) ;
+// les essais, la bulle est « non confirmee », puis la relecture du fil la
+// remplace par le message confirme (jamais de copie en echec qui reste) ;
 // - double envoi : la meme cle rejouee ne fait qu'un message ;
-// - message retape au meme texte : deux messages, deux bulles, aucune en echec ;
-// - refus du serveur : jamais reessaye, dit par sa vraie phrase, sans
-//   « Reessayer » ni « connexion » ;
+// - message retape au meme texte : deux messages, deux bulles, aucune en echec
+// ;
+// - refus du serveur : jamais reessaye, dit par sa vraie phrase, sans «
+// Reessayer » ni « connexion » ;
 // - un fil de 300 messages se lit par pages en remontant, sans trou, sans
-//   doublon, et la position de lecture ne saute pas.
+// doublon, et la position de lecture ne saute pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

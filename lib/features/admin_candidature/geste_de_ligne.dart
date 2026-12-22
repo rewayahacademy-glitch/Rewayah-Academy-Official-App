@@ -1,11 +1,11 @@
-// Le geste d'une ligne, en un seul endroit (PERSONNES-UNE-PAGE, etape b2).
+// Le geste d'une ligne, en un seul endroit.
 //
-// La file des candidatures, la liste des enseignants et l'apercu de la page
-// « Personnes » offrent les memes gestes sur un dossier dont ils ne portent
-// ni la version ni les reponses. Tous font donc la meme chose : **lire le
-// dossier**, **rappeler la table des gestes sur ce qu'on vient de lire**,
-// puis ouvrir **la meme feuille** que la fiche (`feuille_geste.dart`). Cette
-// suite vivait en double, privee, dans deux pages ; elle est ici, une fois.
+// La file des candidatures, la liste des enseignants et l'apercu de la page «
+// Personnes » offrent les memes gestes sur un dossier dont ils ne portent ni la
+// version ni les reponses. Tous font donc la meme chose : **lire le dossier**,
+// **rappeler la table des gestes sur ce qu'on vient de lire**, puis ouvrir **la
+// meme feuille** que la fiche (`feuille_geste.dart`). Cette suite vivait en
+// double, privee, dans deux pages ; elle est ici, une fois.
 //
 // Aucune regle ici : la table est `gestes_proposes.dart`, le serveur decide.
 library;

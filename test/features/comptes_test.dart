@@ -69,8 +69,7 @@ CompteAdmin _compte({
 /// Le pied de liste d'une collection de [n] comptes (une seule page).
 Finder _pied(int n) => find.text('1-$n sur $n');
 
-/// Choisit la vue [libelle], que le selecteur soit segmente ou en menu
-/// (ONGLETS-1 : le rendu depend de la largeur).
+/// Choisit la vue [libelle], que le selecteur soit segmente ou en menu.
 Future<void> _choisirVue(WidgetTester tester, String libelle) async {
   if (find.text(libelle).hitTestable().evaluate().isEmpty) {
     await tester.tap(find.byKey(const ValueKey<String>('comptes-vues')));
@@ -80,14 +79,13 @@ Future<void> _choisirVue(WidgetTester tester, String libelle) async {
   await tester.pumpAndSettle();
 }
 
-/// Le nombre que porte la puce « En attente » (LISTES-2 : elle remplace la
-/// phrase « N personnes attendent une decision »).
+/// Le nombre que porte la puce « En attente ».
 int? _attente(WidgetTester tester) => tester
     .widget<FilterPill>(find.byKey(const ValueKey<String>('comptes-attente')))
     .compteur;
 
-/// LISTES-3 : au bureau, recherche et filtres sont en panneau, derriere
-/// l'icone de la tete ; les tests qui les manipulent l'ouvrent d'abord.
+/// Au bureau, recherche et filtres sont en panneau, derriere l'icone de la tete
+/// ; les tests qui les manipulent l'ouvrent d'abord.
 Future<void> _ouvrirFiltres(WidgetTester tester, {bool attendre = true}) async {
   final Finder bascule = find.byKey(
     const ValueKey<String>('comptes-bascule-filtres'),
@@ -264,8 +262,8 @@ void main() {
       ),
       findsNothing,
     );
-    // LISTES-3 : aucun compte de la liste ne depose de piece, la colonne n'est
-    // pas rendue (« Sans objet » repete n'apprend rien).
+    // Aucun compte de la liste ne depose de piece, la colonne n'est pas rendue
+    // (« Sans objet » repete n'apprend rien).
     expect(find.textContaining('Sans objet'), findsNothing);
     expect(find.text("Pièce d'identité"), findsNothing);
   });
@@ -331,8 +329,8 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    // LISTES-3 : ni eleve ni administrateur ne depose de piece, la colonne
-    // n'est pas rendue du tout.
+    // Ni eleve ni administrateur ne depose de piece, la colonne n'est pas
+    // rendue du tout.
     expect(find.textContaining('Sans objet'), findsNothing);
     expect(find.textContaining('Aucune pièce déposée'), findsNothing);
     expect(find.text("Pièce d'identité"), findsNothing);
@@ -612,8 +610,8 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    // LISTES-2 : « Actif » ne se repete pas sur chaque ligne ; seule une
-    // exception a sa pastille.
+    // « Actif » ne se repete pas sur chaque ligne ; seule une exception a sa
+    // pastille.
     expect(find.textContaining('Actif'), findsNothing);
     expect(find.textContaining('Sow'), findsWidgets);
     // Un seul etat present : le menu n'offrirait aucun choix, il n'est pas
@@ -668,8 +666,8 @@ void main() {
     expect(find.text('Aucun compte avec ce filtre'), findsOneWidget);
   });
 
-  // DASH-ADM-ECHUS : la page s'ouvre filtree sur les acces echus, avec la
-  // definition du compteur du Centre de commande.
+  // La page s'ouvre filtree sur les acces echus, avec la definition du compteur
+  // du Centre de commande.
   group('DASH-ADM-ECHUS : les acces echus', () {
     final DateTime hier = DateTime.now().subtract(const Duration(days: 1));
     final DateTime demain = DateTime.now().add(const Duration(days: 1));
@@ -730,10 +728,8 @@ void main() {
       expect(find.textContaining('Encore'), findsNothing);
     });
 
-    // Revue DASH-ADM-ECHUS, defaut 2 : « Tous » et « Acces echus » etaient
-    // retenues ensemble pour deux lignes affichees. LISTES-3 : « Tous » est
-    // celle des roles ; les echus se relachent d'un toucher sur leur puce, ou
-    // par « Tout effacer ».
+    // « Tous » est celle des roles ; les echus se relachent d'un toucher sur
+    // leur puce, ou par « Tout effacer ».
     testWidgets('« Tout effacer » relache les echus', (
       WidgetTester tester,
     ) async {
@@ -782,8 +778,6 @@ void main() {
       expect(find.textContaining('Encore'), findsNothing);
     });
 
-    // Revue DASH-ADM-ECHUS, defaut 4 : relacher la pastille laissait
-    // `?filtre=echus` dans l'adresse.
     testWidgets('relacher ou reprendre la pastille ecrit l adresse', (
       WidgetTester tester,
     ) async {
@@ -830,8 +824,6 @@ void main() {
       expect(find.byType(ComptesPage), findsNothing);
     });
 
-    // Verificateur de #954 : apres la redirection, le filtre « Echue » de
-    // Comptes reste joint par le vrai routeur pour une vue de l'equipe.
     testWidgets('le vrai routeur garde le filtre des echus d une vue de '
         'l equipe', (WidgetTester tester) async {
       final GoRouter routeur = await monterRouteur(

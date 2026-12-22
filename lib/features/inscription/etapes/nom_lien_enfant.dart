@@ -1,8 +1,4 @@
-// V1-NOMS-DOUBLES (directeur, 29/11/2026) : « Assumer automatiquement que les
-// enfants sont les fils du tuteur est une erreur. » Pour chaque enfant, la
-// famille repond a deux questions, sans carte choisie d'avance : son nom de
-// famille (« le meme nom que vous » ou un autre) et le lien du titulaire avec
-// lui. Le nom ne part pas tant que la famille n'a pas choisi.
+// Le nom ne part pas tant que la famille n'a pas choisi.
 
 import 'package:flutter/material.dart';
 
