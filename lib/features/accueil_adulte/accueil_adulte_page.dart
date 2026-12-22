@@ -43,6 +43,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/apparition_douce.dart';
@@ -147,9 +148,8 @@ final FutureProvider<AccueilAdulteVM> accueilAdulteProvider =
       (Ref ref) => ref
           .watch(portEspaceAdulteProvider)
           .accueil(limite: AccueilAdultePage.limite),
-      // Aucune relance automatique (Riverpod 3) : une capacite absente ne
-      // revient pas en insistant ; « Reessayer » relit a la demande.
-      retry: (int _, Object _) => null,
+      // Une coupure passagere se relance seule ; une capacite absente, jamais.
+      retry: relanceBornee,
     );
 
 /// La capacite « accueil de l'eleve adulte » du compte connecte
@@ -252,9 +252,13 @@ class AccueilAdultePage extends ConsumerWidget {
     // Hors ligne se dit une fois (EA-HL-DOUBLE-1) : le bandeau de `PageShell`
     // le dit ; une lecture deja faite reste affichee, et sans elle le bloc dit
     // ce qui manque. Une capacite absente reste dite indisponible.
+    // La veille relit cet accueil a chaque changement de classe ou de seance :
+    // une relecture ratee ne remplace jamais « Rejoindre » par un echec. Seule
+    // une capacite retiree par le serveur ferme la page.
+    final AsyncValue<AccueilAdulteVM> lue = ref.watch(accueilAdulteProvider);
     final AsyncValue<AccueilAdulteVM> lecture = lectureHorsLigne(
-      ref.watch(accueilAdulteProvider),
-      horsLigne: horsLigne,
+      lue,
+      horsLigne: horsLigne || lue.error is! CapaciteIndisponible,
     );
     final AccueilAdulteVM? vue = lecture.value;
     void relire() => ref.invalidate(accueilAdulteProvider);

@@ -8,6 +8,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import '../../features/accueil_adulte/accueil_adulte_page.dart'
+    show accueilAdulteProvider;
 import '../../features/accueil_famille/accueil_famille_page.dart'
     show classeDeLEleveProvider;
 import '../../features/admin_demandes_creneaux/demande_entiere.dart'
@@ -102,6 +104,9 @@ final Map<FamilleLecture, List<void Function(Ref)>> lecturesVeillees =
         (Ref ref) => ref.invalidate(classeDeLEleveProvider),
         (Ref ref) => ref.invalidate(contexteClasseProvider),
         (Ref ref) => ref.invalidate(maClasseAdulteProvider),
+        // L'accueil de l'adulte porte sa classe et « Rejoindre » ; la lumiere
+        // d'appel l'ecoute sans arret, il ne se relirait jamais seul.
+        (Ref ref) => ref.invalidate(accueilAdulteProvider),
         (Ref ref) => ref.invalidate(groupesEnseignantProvider),
         (Ref ref) => ref.invalidate(membresGroupeEnseignantProvider),
         (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
@@ -127,6 +132,7 @@ final Map<FamilleLecture, List<void Function(Ref)>> lecturesVeillees =
         (Ref ref) => ref.invalidate(rosterSeanceProvider),
         (Ref ref) => ref.invalidate(cahiersEnRetardProvider),
         (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
+        (Ref ref) => ref.invalidate(accueilAdulteProvider),
         (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
       ],
       // Lignes 12 et 14 : la liste du centre de notifications porte aussi le
