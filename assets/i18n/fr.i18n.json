@@ -1490,7 +1490,7 @@
     "echec": {
       "texteChange": "Le texte a changé pendant votre lecture. Relisez-le, puis signez.",
       "acces": "Ce contrat ne peut pas être signé depuis ce compte.",
-      "panne": "Votre signature n'est pas confirmée. Vérifiez votre connexion, puis réessayez\u00a0: un contrat ne se signe jamais deux fois."
+      "panne": "Votre signature n'est pas confirmée. Réessayez dans un instant\u00a0: un contrat ne se signe jamais deux fois."
     },
     "fait": "Contrat signé.",
     "signe": {
@@ -1527,7 +1527,7 @@
       "erreurAdresse": "Écrivez une adresse de 5 à 200 caractères.",
       "erreurPiece": "Écrivez de 2 à 4 lettres ou chiffres.",
       "erreurLecture": "Vos informations n'ont pas pu être lues. Réessayez dans un instant.",
-      "erreur": "L'enregistrement n'est pas confirmé. Vérifiez votre connexion, puis réessayez."
+      "erreur": "L'enregistrement n'est pas confirmé. Réessayez dans un instant."
     },
     "papiers": {
       "section": "Papiers pour vos démarches",

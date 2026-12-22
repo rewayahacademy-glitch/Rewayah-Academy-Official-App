@@ -26,7 +26,7 @@ void main() {
         'sorte': 'teacher_service_contract',
         'avant': '2027-01-05',
       }),
-      'Votre contrat est prêt : lisez-le, puis signez-le avant le 5 janvier 2027.',
+      'Votre contrat est prêt\u00a0: lisez-le, puis signez-le avant le 5 janvier 2027.',
     );
     expect(
       titre(const <String, dynamic>{}),

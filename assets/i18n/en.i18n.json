@@ -1490,7 +1490,7 @@
     "echec": {
       "texteChange": "The text changed while you were reading. Read it again, then sign.",
       "acces": "This contract cannot be signed from this account.",
-      "panne": "Your signature is not confirmed. Check your connection, then try again: a contract is never signed twice."
+      "panne": "Your signature is not confirmed. Try again in a moment: a contract is never signed twice."
     },
     "fait": "Contract signed.",
     "signe": {
@@ -1527,7 +1527,7 @@
       "erreurAdresse": "Write an address of 5 to 200 characters.",
       "erreurPiece": "Write 2 to 4 letters or digits.",
       "erreurLecture": "Your information could not be read. Try again in a moment.",
-      "erreur": "The save is not confirmed. Check your connection, then try again."
+      "erreur": "The save is not confirmed. Try again in a moment."
     },
     "papiers": {
       "section": "Papers for your procedures",

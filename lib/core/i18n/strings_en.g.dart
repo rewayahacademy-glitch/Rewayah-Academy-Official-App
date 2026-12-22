@@ -4877,7 +4877,7 @@ class _Traductions$contrats$echec$en extends Traductions$contrats$echec$fr {
 	// Translations
 	@override String get texteChange => 'The text changed while you were reading. Read it again, then sign.';
 	@override String get acces => 'This contract cannot be signed from this account.';
-	@override String get panne => 'Your signature is not confirmed. Check your connection, then try again: a contract is never signed twice.';
+	@override String get panne => 'Your signature is not confirmed. Try again in a moment: a contract is never signed twice.';
 }
 
 // Path: contrats.signe
@@ -4924,7 +4924,7 @@ class _Traductions$contrats$identite$en extends Traductions$contrats$identite$fr
 	@override String get erreurAdresse => 'Write an address of 5 to 200 characters.';
 	@override String get erreurPiece => 'Write 2 to 4 letters or digits.';
 	@override String get erreurLecture => 'Your information could not be read. Try again in a moment.';
-	@override String get erreur => 'The save is not confirmed. Check your connection, then try again.';
+	@override String get erreur => 'The save is not confirmed. Try again in a moment.';
 }
 
 // Path: contrats.papiers

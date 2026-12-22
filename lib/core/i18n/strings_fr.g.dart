@@ -9426,8 +9426,8 @@ class Traductions$contrats$echec$fr {
 	/// fr: 'Ce contrat ne peut pas être signé depuis ce compte.'
 	String get acces => 'Ce contrat ne peut pas être signé depuis ce compte.';
 
-	/// fr: 'Votre signature n'est pas confirmée. Vérifiez votre connexion, puis réessayez : un contrat ne se signe jamais deux fois.'
-	String get panne => 'Votre signature n\'est pas confirmée. Vérifiez votre connexion, puis réessayez : un contrat ne se signe jamais deux fois.';
+	/// fr: 'Votre signature n'est pas confirmée. Réessayez dans un instant : un contrat ne se signe jamais deux fois.'
+	String get panne => 'Votre signature n\'est pas confirmée. Réessayez dans un instant : un contrat ne se signe jamais deux fois.';
 }
 
 // Path: contrats.signe
@@ -9531,8 +9531,8 @@ class Traductions$contrats$identite$fr {
 	/// fr: 'Vos informations n'ont pas pu être lues. Réessayez dans un instant.'
 	String get erreurLecture => 'Vos informations n\'ont pas pu être lues. Réessayez dans un instant.';
 
-	/// fr: 'L'enregistrement n'est pas confirmé. Vérifiez votre connexion, puis réessayez.'
-	String get erreur => 'L\'enregistrement n\'est pas confirmé. Vérifiez votre connexion, puis réessayez.';
+	/// fr: 'L'enregistrement n'est pas confirmé. Réessayez dans un instant.'
+	String get erreur => 'L\'enregistrement n\'est pas confirmé. Réessayez dans un instant.';
 }
 
 // Path: contrats.papiers

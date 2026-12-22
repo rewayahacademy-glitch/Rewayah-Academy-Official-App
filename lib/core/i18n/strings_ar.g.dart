@@ -11292,7 +11292,7 @@ class _Traductions$contrats$echec$ar extends Traductions$contrats$echec$fr {
 	// Translations
 	@override String get texteChange => 'تغيّر النص أثناء القراءة. أعيدوا قراءته، ثم وقّعوا.';
 	@override String get acces => 'لا يمكن توقيع هذا العقد من هذا الحساب.';
-	@override String get panne => 'لم يتأكّد التوقيع. تحقّقوا من الاتصال، ثم أعيدوا المحاولة: لا يُوقَّع العقد مرتين أبدًا.';
+	@override String get panne => 'لم يتأكّد التوقيع. أعيدوا المحاولة بعد لحظات: لا يُوقَّع العقد مرتين أبدًا.';
 }
 
 // Path: contrats.signe
@@ -11339,7 +11339,7 @@ class _Traductions$contrats$identite$ar extends Traductions$contrats$identite$fr
 	@override String get erreurAdresse => 'اكتب عنوانًا من 5 إلى 200 حرف.';
 	@override String get erreurPiece => 'اكتب من حرفين أو رقمين إلى أربعة.';
 	@override String get erreurLecture => 'تعذّرت قراءة معلوماتك. أعد المحاولة بعد لحظات.';
-	@override String get erreur => 'لم يتأكّد الحفظ. تحقّق من الاتصال، ثم أعد المحاولة.';
+	@override String get erreur => 'لم يتأكّد الحفظ. أعد المحاولة بعد لحظات.';
 }
 
 // Path: contrats.papiers
