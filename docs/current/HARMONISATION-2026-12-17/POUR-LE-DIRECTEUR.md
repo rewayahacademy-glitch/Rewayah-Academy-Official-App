@@ -39,6 +39,24 @@ heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures 
 - **Les notifications disent de nouveau tout** : les dates d'une fermeture, l'heure d'avant et celle d'après un
   changement, le nom de l'enseignant sorti de la salle, l'invitation dans l'équipe. Ces détails se perdaient.
 
+- **« Vérifier un document » se voit sur le site** : dans le menu du téléphone, en bouton au pied de page, sur la page
+  Contact. Un bouton « Scanner » ouvre la caméra. La réponse dit le vrai nom du papier, la date de signature, le montant
+  d'un reçu, et mène au registre officiel britannique.
+- **Les photos se lisent de nouveau** dans les listes, les fiches et la carte de membre.
+
+**Ensuite, les papiers corrigés d'après vos captures :**
+
+- **Imprimer une liste** : trois menus sur une ligne (Personnes, Forme, Contenu), et l'aperçu qui change tout de suite,
+  photos comprises ; sans photo, les initiales.
+- **Le même en-tête partout** : le logo, le slogan, la porte gravée, dans la couleur de chaque papier. Il dit qui a fait
+  le papier, quand et combien ; il ne répète jamais le pied de page.
+- **Un seul lien « Documents »** dans le dossier d'un élève : sa carte, sa fiche, son certificat. La fiche garde tout ce
+  qu'elle savait faire (imprimer, image, story, WhatsApp) et se télécharge en PDF.
+- **Aucun mot coupé** entre deux pages d'un contrat.
+
+**Puis les contrats complets** : un agent les écrit (statut, paie, absences, départ, données, signatures). Vous lirez le
+texte avant que quelqu'un le signe.
+
 **Ensuite, le Studio** (vos maquettes confirmées le 22 décembre) :
 
 - Une personne à qui vous confiez une mission arrive sur **une seule chose à faire**, avec trois réponses possibles :

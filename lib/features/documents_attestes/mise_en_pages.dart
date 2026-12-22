@@ -225,15 +225,33 @@ class _Mesure {
       }
       tient = 2;
     }
-    int o = 0;
-    for (int i = 0; i < tient && o < x.length; i++) {
-      final int fin = p.getLineBoundary(TextPosition(offset: o)).end;
-      o = fin <= o ? o + 1 : fin;
-      if (o < x.length && x[o] == '\n') o++;
-    }
+    // Le premier caractere de la ligne qui passe a la page suivante, demande a sa
+    // place : la fin d'une ligne se lit autrement d'un moteur de rendu a l'autre.
+    final int o = debutDeMot(
+      x,
+      p
+          .getPositionForOffset(
+            Offset(
+              styles.arabe ? largeur : 0,
+              p.height / lignes * (tient + 0.5),
+            ),
+          )
+          .offset,
+    );
     p.dispose();
     return (x.substring(0, o).trimRight(), x.substring(o).trimLeft());
   }
+}
+
+/// Le debut du mot ou tombe [i] : une page ne finit jamais au milieu d'un mot.
+int debutDeMot(String x, int i) {
+  final RegExp vide = RegExp(r'\s');
+  int o = i.clamp(0, x.length);
+  if (o == x.length) return o;
+  while (o > 0 && !vide.hasMatch(x[o - 1])) {
+    o--;
+  }
+  return o == 0 ? i : o;
 }
 
 /// Les morceaux d'une page, le repere de la marque devant chaque titre.

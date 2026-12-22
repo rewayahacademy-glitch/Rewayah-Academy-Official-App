@@ -41,7 +41,7 @@ class TextesTest(unittest.TestCase):
         modele = verifier.TEXTES["fr"]
         for langue, t in verifier.TEXTES.items():
             self.assertEqual(set(t), set(modele), langue)
-            for groupe in ("etats", "lignes", "types"):
+            for groupe in ("etats", "lignes", "types", "sortes", "scan"):
                 self.assertEqual(set(t[groupe]), set(modele[groupe]), f"{langue} {groupe}")
             self.assertLessEqual(set(modele["roles"]), set(t["roles"]), langue)
 
@@ -82,7 +82,9 @@ class PageTest(unittest.TestCase):
 
     def test_elle_ne_charge_rien_d_inutile(self):
         for langue, page in self.pages.items():
-            self.assertLess(len(page.encode()), 20_000, langue)
+            # Le lecteur de code carre (40 Ko) n'arrive qu'a l'appui sur « Scanner ».
+            self.assertLess(len(page.encode()), 22_000, langue)
+            self.assertEqual(_reglages(page)["lecteur"], "/fr/assets/lecteur-qr.js")
             self.assertNotIn('rel="stylesheet"', page)
             self.assertNotRegex(page, r"<script[^>]+src=")
             self.assertEqual(len(re.findall(r"<img", page)), 1, "le logo seul")
@@ -149,10 +151,41 @@ class ConstructionTest(unittest.TestCase):
             page = (self.sortie / langue / "verifier.html").read_text(encoding="utf-8")
             self.assertEqual(_reglages(page)["url"], "https://base-de-test.supabase.co/rest/v1/rpc/verifier_document")
 
-    def test_le_lien_est_au_pied_de_page_dans_la_langue(self):
-        for langue, mot in (("fr", "Vérifier un document"), ("en", "Verify a document"), ("ar", "التحقق من وثيقة")):
+    def test_le_lien_se_voit_dans_le_menu_le_pied_de_page_et_la_page_contact(self):
+        for langue, mot in (("fr", "Vérifier un document"), ("en", "Verify a document"), ("ar", "التحقق من وثيقة"),
+                            ("es", "Verificar un documento"), ("pt", "Verificar um documento")):
             accueil = (self.sortie / langue / "index.html").read_text(encoding="utf-8")
-            self.assertEqual(accueil.count(f'<a href="/{langue}/verifier.html">{mot}</a>'), 1, langue)
+            menu = re.search(r'<details class="mobile-menu">.*?</details>', accueil, re.S).group(0)
+            self.assertIn(f'<a href="/{langue}/verifier.html">{mot}</a>', menu, langue)
+            identite = re.search(r'<div class="footer-identity">.*?</div>', accueil, re.S).group(0)
+            self.assertIn(f'<a class="pied-verifier" href="/{langue}/verifier.html">{mot}</a>', identite, langue)
+            contact = (self.sortie / langue / "contact.html").read_text(encoding="utf-8")
+            self.assertIn(f'/{langue}/verifier.html', re.search(r'id="verification".*?</section>', contact, re.S).group(0), langue)
+
+    def test_la_camera_n_est_permise_que_sur_cette_page(self):
+        regles = json.loads((self.sortie / "vercel.json").read_text(encoding="utf-8"))["headers"]
+        def politique(chemin):
+            valeurs = [h["value"] for r in regles if "has" not in r
+                       and re.fullmatch(r["source"].replace("(.*)", ".*"), chemin)
+                       for h in r["headers"] if h["key"] == "Permissions-Policy"]
+            self.assertEqual(len(valeurs), 1, chemin)
+            return valeurs[0]
+        for chemin in ("/fr/verifier.html", "/ar/verifier", "/pt/verifier.html"):
+            self.assertIn("camera=(self)", politique(chemin))
+        for chemin in ("/fr", "/fr/", "/fr/contact", "/en/verifier-autre", "/fr/assets/site.css"):
+            self.assertIn("camera=()", politique(chemin))
+
+    def test_un_code_carre_d_ailleurs_n_est_pas_des_notres(self):
+        essai = ("%s%sconsole.log(JSON.stringify([duCode('https://rewayahacademy.com/fr/verifier.html?c=7K2M9QXR4TBD'),"
+                 "duCode('https://rewayahacademy.com.pirate.example/fr/verifier.html?c=7K2M9QXR4TBD'),duCode('https://faux-rewayahacademy.com/fr/verifier?c=7K2M9QXR4TBD'),"
+                 "duCode('7K2M-9QXR-4TBD'),duCode('bonjour')]))"
+                 % (re.search(r"function lire\(s\)\{.*?\}\n", verifier.SCRIPT, re.S).group(0),
+                    re.search(r"function duCode\(x\).*?\n .*?\n", verifier.SCRIPT, re.S).group(0)))
+        try:
+            sortie = subprocess.run(["node", "-e", essai], capture_output=True, text=True, timeout=30, check=True).stdout
+        except FileNotFoundError:
+            self.skipTest("node absent")
+        self.assertEqual(json.loads(sortie), ["7K2M9QXR4TBD", "", "", "7K2M9QXR4TBD", ""])
 
     def test_hors_du_plan_du_site_et_l_adresse_courte_mene_a_la_page(self):
         self.assertNotIn("verifier", (self.sortie / "sitemap.xml").read_text(encoding="utf-8"))

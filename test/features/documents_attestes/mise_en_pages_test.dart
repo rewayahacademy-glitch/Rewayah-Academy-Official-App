@@ -77,18 +77,42 @@ void main() {
         final Rect corps = tester.getRect(find.byType(TexteDePage));
         final bool derniere = i == p.pages - 1;
         expect(corps.height, greaterThan(0));
+        // La porte de l'en-tete sur la premiere page, celle de la signature sur
+        // la derniere.
         expect(
           find.byType(SceauPorte),
-          derniere ? findsOneWidget : findsNothing,
+          findsNWidgets((i == 0 ? 1 : 0) + (derniere ? 1 : 0)),
         );
         expect(find.byType(BilletQr), derniere ? findsOneWidget : findsNothing);
         final double bas = derniere
-            ? tester.getRect(find.byType(SceauPorte)).top
+            ? tester.getRect(find.byType(SceauPorte).last).top
             : tester.getRect(find.byType(LigneMicro)).top;
         expect(corps.bottom, lessThanOrEqualTo(bas), reason: 'page ${i + 1}');
       }
     });
   }
+
+  testWidgets('une page ne finit jamais au milieu d un mot', (
+    WidgetTester tester,
+  ) async {
+    for (final bool arabe in <bool>[false, true]) {
+      final String texte = arabe
+          ? 'هذه جملة طويلة يوقّعها المعلم قبل بدء العمل. ' * 200
+          : "Elle ne parle pas, n'enregistre rien et ne publie rien. " * 160;
+      final DocumentAtteste d = DocumentAtteste.depuis(
+        engagementJson(langue: arabe ? 'ar' : 'fr', texte: texte),
+      )!;
+      final PapierAtteste p = PapierAtteste(d, textesDe(d.langue));
+      final Set<String> mots = texte.trim().split(' ').toSet();
+      expect(p.pages, greaterThan(1));
+      for (final List<MorceauTexte> page in p.texte!.pages) {
+        expect(mots, contains(page.first.corps.split(' ').first));
+        expect(mots, contains(page.last.corps.split(' ').last));
+      }
+    }
+    expect(debutDeMot("pas, n'enregistre rien", 6), 5);
+    expect(debutDeMot("pas, n'enregistre rien", 5), 5);
+  });
 
   testWidgets('un seul paragraphe plus long qu une page se coupe entre deux '
       'lignes', (WidgetTester tester) async {
@@ -121,7 +145,7 @@ void main() {
       await _poser(tester, p, 0);
       expect(tester.takeException(), isNull);
       expect(
-        tester.getRect(find.byType(SceauPorte)).bottom,
+        tester.getRect(find.byType(SceauPorte).last).bottom,
         lessThanOrEqualTo(tester.getRect(find.byType(LigneMicro)).top),
       );
     }

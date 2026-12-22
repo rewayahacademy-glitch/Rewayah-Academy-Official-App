@@ -21,6 +21,9 @@ abstract final class ContactAcademie {
 
   /// Le site public.
   static const String site = 'rewayahacademy.com';
+
+  /// L'adresse electronique.
+  static const String courriel = 'contact@rewayahacademy.com';
 }
 
 /// Ouvre la conversation avec l'academie, dans le WhatsApp de la personne.

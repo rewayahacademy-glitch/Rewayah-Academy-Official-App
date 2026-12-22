@@ -23094,7 +23094,6 @@
   },
   "fichePartage": {
     "titre": "Fiche à partager",
-    "lienDossier": "Imprimer ou partager la fiche",
     "contenu": "La fiche porte le prénom, l'âge, la situation, l'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.",
     "contenuStory": "La story ne dit rien du paiement.",
     "apercu": "Aperçu de la fiche {dePrenom}",
@@ -23107,23 +23106,25 @@
       "enregistrer": "Enregistrer l'image",
       "partager": "Partager",
       "whatsapp": "Envoyer par WhatsApp",
-      "whatsappTexte": "Ouvrir la conversation (texte seul)"
+      "whatsappTexte": "Ouvrir la conversation (texte seul)",
+      "pdf": "Télécharger le PDF"
     },
     "whatsapp": {
       "message": "Assalamou alaykum {prenomTuteur}, voici la fiche {dePrenom}.\n#RA_STAFF\nRewayah Academy",
-      "copiee": "Image copiée : collez-la dans la conversation (Ctrl+V), puis envoyez.",
-      "copieEchouee": "L'image n'a pas pu être copiée : utilisez « Enregistrer l'image », puis joignez-la dans la conversation.",
-      "ongletBloque": "WhatsApp ne s'est pas ouvert : le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pour ce site, puis touchez de nouveau « Envoyer par WhatsApp ».",
+      "copiee": "Image copiée\u00a0: collez-la dans la conversation (Ctrl+V), puis envoyez.",
+      "copieEchouee": "L'image n'a pas pu être copiée\u00a0: utilisez «\u00a0Enregistrer l'image\u00a0», puis joignez-la dans la conversation.",
+      "ongletBloque": "WhatsApp ne s'est pas ouvert\u00a0: le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres pour ce site, puis touchez de nouveau «\u00a0Envoyer par WhatsApp\u00a0».",
       "choisir": "Choisissez WhatsApp, puis {prenomTuteur}.",
-      "sansFichier": "Ce navigateur ne partage pas d'image : la conversation s'ouvre avec le texte seul ; enregistrez l'image pour la joindre.",
-      "sansNumero": "Aucun numéro WhatsApp n'est connu pour {prenomTuteur} : enregistrez l'image et envoyez-la autrement.",
+      "sansFichier": "Ce navigateur ne partage pas d'image\u00a0: la conversation s'ouvre avec le texte seul\u00a0; enregistrez l'image pour la joindre.",
+      "sansNumero": "Aucun numéro WhatsApp n'est connu pour {prenomTuteur}\u00a0: enregistrez l'image et envoyez-la autrement.",
       "lecture": "Le numéro WhatsApp n'a pas pu être lu. Réessayez.",
-      "partage": "Le partage n'a pas abouti : utilisez « Ouvrir la conversation (texte seul) », puis joignez l'image enregistrée."
+      "partage": "Le partage n'a pas abouti\u00a0: utilisez «\u00a0Ouvrir la conversation (texte seul)\u00a0», puis joignez l'image enregistrée."
     },
     "fait": {
       "impression": "La fenêtre d'impression du navigateur est ouverte.",
       "enregistrement": "Image de la fiche enregistrée.",
-      "partage": "Story envoyée."
+      "partage": "Story envoyée.",
+      "pdf": "Le PDF de la fiche est prêt."
     },
     "echec": {
       "rendu": "La fiche n'a pas pu être dessinée. Rechargez la page pour réessayer.",
@@ -23199,8 +23200,14 @@
         "titre": "Rewayah Academy",
         "phrase": "Scannez pour retrouver l'académie."
       },
-      "mention": "REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644"
-    }
+      "mention": "REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644",
+      "par": "Par",
+      "direction": "La direction",
+      "ageTitre": "Âge",
+      "ageValeur": "{n} ans"
+    },
+    "ligne": "Fiche de l'élève",
+    "ligneDetail": "Horaire, niveau, présence, paiement\u00a0: à imprimer, à télécharger ou à envoyer."
   },
   "carteMembre": {
     "ligne": "Mes documents",
@@ -23480,7 +23487,7 @@
   "listesImprimees": {
     "lien": "Imprimer la liste",
     "titre": "Imprimer la liste",
-    "combien": "Combien de personnes",
+    "combien": "Personnes",
     "toutes": "Toute la liste ({n})",
     "cochees(plural, param=n)": {
       "one": "La personne cochée",
@@ -23488,10 +23495,10 @@
     },
     "premieres": "Les {n} premières",
     "plafond": "{n} personnes au plus à la fois\u00a0: la liste s'arrête là.",
-    "forme": "Sous quelle forme",
+    "forme": "Forme",
     "tableau": "Un tableau",
     "fiches": "Une fiche par personne",
-    "quoi": "Ce qui est montré",
+    "quoi": "Contenu",
     "photo": "Photo",
     "apercu": "Aperçu de la première page",
     "pdf": "Télécharger le PDF",
@@ -23541,7 +23548,25 @@
       "garcon": "Garçon",
       "femme": "Femme",
       "homme": "Homme"
-    }
+    },
+    "valeur": {
+      "toutes": "Toutes ({n})",
+      "tableau": "Tableau",
+      "fiches": "Fiches",
+      "donnees(plural, param=n)": {
+        "one": "{n} donnée",
+        "other": "{n} données"
+      }
+    },
+    "bandeau": {
+      "faitLe": "Fait le",
+      "heure": "{date} à {heure}",
+      "faitPar": "Par",
+      "liste": "Liste",
+      "resume": "En résumé",
+      "compte": "{valeur}\u00a0: {n}"
+    },
+    "interne": "Document interne à l'académie, avec des données personnelles\u00a0: ne le transmettez pas."
   },
   "documentsAttestes": {
     "section": "Autres documents",
@@ -23615,7 +23640,10 @@
       "empreinte": "Empreinte du texte (SHA-256)\u00a0: {empreinte}",
       "verifier": "Vérifiez ce document",
       "scanner": "Scannez le code, ou saisissez-le sur",
-      "numero": "N° {code}"
+      "numero": "N° {code}",
+      "delivreLe": "Délivré le",
+      "signeLe": "Signé le",
+      "personne": "Signataire"
     }
   },
   "studio": {

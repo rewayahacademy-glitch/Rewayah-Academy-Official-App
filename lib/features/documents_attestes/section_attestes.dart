@@ -41,6 +41,9 @@ import 'textes_attestes.dart';
 
 /// Les cles de la section, pour les tests.
 abstract final class ClesAttestes {
+  /// La ligne de la fiche de l'eleve.
+  static const Key fiche = ValueKey<String>('atteste-fiche');
+
   /// La ligne du certificat.
   static const Key certificat = ValueKey<String>('atteste-certificat');
 
@@ -127,8 +130,12 @@ class SectionDocumentsAttestes extends ConsumerWidget {
   const SectionDocumentsAttestes({
     required this.personneId,
     required this.demandee,
+    this.fiche,
     super.key,
   });
+
+  /// Ouvre la fiche de l'eleve, pour la direction ; `null` ailleurs.
+  final VoidCallback? fiche;
 
   /// La personne.
   final String personneId;
@@ -171,6 +178,14 @@ class SectionDocumentsAttestes extends ConsumerWidget {
     );
     final k = t.documentsAttestes;
     return <LigneRubrique>[
+      if (fiche case final VoidCallback ouvrirFiche)
+        LigneRubrique(
+          cle: ClesAttestes.fiche,
+          icone: AppIcons.personne,
+          libelle: t.fichePartage.ligne,
+          legende: t.fichePartage.ligneDetail,
+          onPress: ouvrirFiche,
+        ),
       if (d != null && port != null && d.certificat)
         if (d.classe case final String classe)
           LigneRubrique(

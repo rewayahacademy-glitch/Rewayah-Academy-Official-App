@@ -2,6 +2,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/studio/modeles_studio.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 
 /// La mission en une phrase, du cote ou travaille la personne.
 String phraseMission(MonStudio studio) {
@@ -46,7 +47,7 @@ String? libelleAttente(DateTime? depuis, DateTime maintenant) {
   return switch (jours) {
     <= 0 => t.studio.attente.aujourdhui,
     1 => t.studio.attente.hier,
-    _ => t.studio.attente.jours(n: jours),
+    _ => LibellesGroupe.insecable(t.studio.attente.jours(n: jours)),
   };
 }
 

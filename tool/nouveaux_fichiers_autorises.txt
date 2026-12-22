@@ -121,3 +121,4 @@ lib/features/contrats/texte_contrat.dart | CONTRATS-1222 : un texte de contrat e
 lib/features/contrats/identite_papiers.dart | CONTRATS-1222 : le nom comme sur le passeport et les informations facultatives des papiers ; aucun écran ne les demandait ; réutilise choisirUnPays (extrait de presentation_familles_page), ChampDate, ZoneSaisie
 lib/features/contrats/ligne_contrat.dart | CONTRATS-1222 : la ligne « Mon contrat » et le bandeau d'attente, posés dans les trois Comptes existants
 lib/features/contrats/contrats_direction_page.dart | CONTRATS-1222 : lire les textes, les signer pour l'académie, voir qui a signé ; aucun écran de la direction ne montrait un contrat ; un onglet de la Configuration existante
+lib/features/fiche_partage/bandeau_papier.dart | PAPIERS (directeur, 22/12/2026 : l'ornement « sur les autres documents pour unifier le style ») : le haut commun de tous les papiers
