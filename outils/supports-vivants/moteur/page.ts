@@ -27,9 +27,10 @@ const plan = (): Plan => {
 const cadrer = () => { if (!lecon || !troupe) return; const p = plan(); troupe.plan = p; lecon.monde.cadrer(p.l, p.h, p.scene.x, p.scene.y, p.scene.c); const s = lecon.mains.style; s.left = `${p.scene.x}px`; s.top = `${p.scene.y}px`; s.width = `${p.scene.c}px`; s.height = `${p.scene.c}px`; s.setProperty("--u", `${p.scene.c / 100}px`); troupe.placer(true); };
 new ResizeObserver(cadrer).observe(salle);
 
+const adresse = (h: string) => { try { history.replaceState(null, "", h); } catch { /* certains lecteurs l'interdisent : sans effet sur la leçon */ } };
 const ouvrir = async (ton: Ton, demande: Demande | null = null, fini: (() => void) | null = null) => {
   const tour = ++ouvre; reveiller(); fermer(false); son.planche = false; tonActif = ton; const d = DONNEES.tons[ton]; document.body.dataset.ton = ton; document.body.classList.add("dedans"); salle.hidden = false; attente.hidden = false; const j = $("#jauge"), pc = $("#pourcent"); j.style.transform = "scaleX(0.02)"; pc.textContent = "La leçon arrive…"; $("#accueil").inert = true;
-  if (!demande && location.hash !== `#${ton}`) history.replaceState(null, "", `#${ton}`);
+  if (!demande && location.hash !== `#${ton}`) adresse(`#${ton}`);
   const [voix] = await Promise.all([d.piste.fichier ? charger(d.piste.fichier, d.poids, (k) => { if (tour === ouvre) { j.style.transform = `scaleX(${k})`; pc.textContent = `La leçon arrive… ${Math.round(k * 100)} %`; } }) : Promise.resolve(false), DONNEES.bruits ? chargerBruits(DONNEES.bruits) : Promise.resolve(false), document.fonts.load("40px UthmanicHafs", "ب").catch(() => {})]);
   if (tour !== ouvre) return; attente.hidden = true; $("#sans-voix").hidden = voix;
   troupe = new Troupe($("#troupe")); troupe.repliques = d.repliques; troupe.piste = d.piste; lecon = new Lecon($("#mains"), ton, troupe, DONNEES); lecon.demande = demande; lecon.monde = new Monde(scene, ton); lecon.monde.auDoigt = (_, e) => troupe?.suivre(e ? { x: e.x - salle.getBoundingClientRect().left, y: e.y - salle.getBoundingClientRect().top } : null);
@@ -38,7 +39,7 @@ const ouvrir = async (ton: Ton, demande: Demande | null = null, fini: (() => voi
   lecon.finie = ({ renforcer }) => { if (fini) { fini(); return; } const h = new Date(); memoire.ecrire({ [ton]: { jour: h.toDateString(), h: `${h.getHours()} h ${String(h.getMinutes()).padStart(2, "0")}`, r: renforcer } }); etats(); }; lecon.quitter = () => fermer(true);
   cadrer(); troupe.cadre = "sortis"; troupe.placer(true); await new Promise((r) => setTimeout(r, 120)); if (tour === ouvre) void lecon.aller(demande?.etapes[0] ?? 0);
 };
-const fermer = (retour: boolean) => { lecon?.arreter(); lecon = null; $("#troupe").textContent = ""; troupe = null; if (!retour) return; ouvre++; son.planche = true; salle.hidden = true; document.body.classList.remove("dedans"); $("#accueil").inert = false; history.replaceState(null, "", location.pathname + location.search); if (tonActif) ($(`[data-ouvre="${tonActif}"]`) as HTMLButtonElement | null)?.focus({ preventScroll: true }); };
+const fermer = (retour: boolean) => { lecon?.arreter(); lecon = null; $("#troupe").textContent = ""; troupe = null; if (!retour) return; ouvre++; son.planche = true; salle.hidden = true; document.body.classList.remove("dedans"); $("#accueil").inert = false; adresse(location.pathname + location.search); if (tonActif) ($(`[data-ouvre="${tonActif}"]`) as HTMLButtonElement | null)?.focus({ preventScroll: true }); };
 salle.addEventListener("pointerdown", (e) => { if ((e.target as HTMLElement).closest("button")) return; const r = salle.getBoundingClientRect(); troupe?.toucher({ x: e.clientX - r.left, y: e.clientY - r.top }); });
 $("#quitter").addEventListener("click", () => fermer(true));
 const boutonSon = $("#son"); boutonSon.addEventListener("click", () => { reveiller(); couper(!son.coupe); boutonSon.setAttribute("aria-pressed", String(son.coupe)); boutonSon.classList.toggle("coupe", son.coupe); });

@@ -6,7 +6,7 @@ modèle qui rend des sons et non des mots. La prise où le son est le plus net e
 0,80 : la réplique sort en « SON RATÉ » et se réenregistre, elle ne se publie pas.
 """
 import glob, json, os, sys, warnings
-warnings.filterwarnings("ignore"); os.environ.setdefault("HF_TOKEN", "hf_proxyinjectedplaceholder000000000")
+warnings.filterwarnings("ignore"); os.environ.setdefault("HF_TOKEN", "hf_proxyinjectedplaceholder000000000"); os.environ.setdefault("DISABLE_SAFETENSORS_CONVERSION", "1")
 D, R, S = sys.argv[1], json.load(open(sys.argv[2], encoding="utf-8")), sys.argv[3:]
 TEXTES = os.path.join(D, "../studio/src/pubs/serie2/textes/")
 lignes = {v: [l for l in json.load(open(f"{TEXTES}{v}.json", encoding="utf-8"))["lignes"] if l.get("son")] for v in S}

@@ -51,6 +51,7 @@ export const Demo = ({ ouvrir, mot }: { ouvrir: Ouvrir; mot: string }) => {
   ];
   return <div class="demo" ref={haut}>
     <div class="classes" role="group" aria-label="La classe">{CLASSES.map((c) => <button type="button" aria-pressed={c.v === ton} onClick={() => classe(c.v)}>{c.t}</button>)}</div>
+    <p class="classe-dit">{acte < 2 ? "La planche est la même pour toutes les classes. C'est à la maison que le ton change." : ton === "enfant" ? "Le ton enfant : une histoire, un jeu." : ton === "adolescent" ? "Le ton adolescent : un défi." : "Le ton adulte : droit au but, relié à la prière."}</p>
     <ol class="fil-actes">{ACTES.map((t, k) => <li class={k === acte ? "ici" : k < acte ? "vu" : ""}><button type="button" disabled={k > acte} onClick={() => va(k)}>{t}</button></li>)}</ol>
     {acte === 0 && <Classe i={i} mot={mot} avance={() => { const n = Math.min(7, i + 1); setI(n); setLoin(Math.max(loin, n)); }} recule={() => setI(Math.max(0, i - 1))} finit={() => { setArret(Math.max(loin, i)); setFait({}); va(1); }} />}
     {acte === 1 && <div class="acte cote">

@@ -1,7 +1,7 @@
 # Du cours à la maison : comment un support suit la classe, puis l'élève
 
 **Pour les agents. PROPOSÉ au directeur le 22/12/2026, pas encore validé : aucun code dans l'application avant son accord.** Sa page, avec la
-démonstration qu'il joue lui-même : @@PAGE@@
+démonstration qu'il joue lui-même : https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi
 
 ## Ce qu'il a demandé (22/12/2026)
 

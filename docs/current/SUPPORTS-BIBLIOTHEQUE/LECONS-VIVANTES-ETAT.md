@@ -6,12 +6,20 @@ Tenu à jour par la session des supports. Dernière mise à jour : 22/12/2026.
 
 - **Votre voix manque.** Aucune lettre arabe n'est dite dans la leçon. Sa place est prête et la leçon le dit à l'élève.
 - **Rien n'est dans l'application.** La leçon est sur une page privée, à essayer. Le raccord viendra après votre choix.
-- Essayée par la machine sur des écrans de téléphone et d'ordinateur, **pas encore sur un vrai téléphone**, ni avec un élève.
+- Essayée par la machine sur des écrans de téléphone et d'ordinateur (un élève-robot joue chaque leçon jusqu'au bout), **pas encore sur un vrai
+  téléphone**, ni avec un élève.
+
+## Ce qu'on a appris en la faisant
+
+- **« three » se dit « tri » dans une phrase française.** L'élève aurait appris le mauvais son. Le mot ne se dit plus que dans un compte en anglais, et
+  `voix/sons.py` refuse toute prise où le vrai son manque.
+- Un élève touche deux fois au même endroit pour poser deux points : le deuxième toucher en pose un autre, il n'enlève pas le premier.
+- On peut passer une phrase en touchant la bulle : chaque étape doit marcher même si l'on passe tout.
 
 ## Ce que le directeur a demandé d'abord (22/12/2026, en direct)
 
 La stratégie avant tout : comment le support passe de la classe à la maison, comment il sait où la classe s'est arrêtée, quel ton, quel moment, quel
-document, et comment les vrais sons s'ajoutent. Réponse, à jouer avec le doigt : @@PAGE@@ ; pour les agents : `DU-COURS-A-LA-MAISON.md`. Il a aussi un
+document, et comment les vrais sons s'ajoutent. Réponse, à jouer avec le doigt : https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi ; pour les agents : `DU-COURS-A-LA-MAISON.md`. Il a aussi un
 **document référentiel** à donner, et d'autres fichiers : ne pas conclure sur l'ordre et les mots des leçons avant de les avoir lus.
 
 ## Ce qui existe

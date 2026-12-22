@@ -185,7 +185,10 @@ export class Monde {
       bouge: (q) => { if (!tenu) return; if (!bouge && Math.hypot(q.x - depart.x, q.y - depart.y) > 14) { if (tenu.chez) { const t = tenu; t.chez!.l.quitter(t); } bouge = true; } if (bouge) { const y = q.y - leve(); tenu.vers({ x: q.x, y }); lumiere(vise({ x: q.x, y }), true); } },
       haut: (q) => {
         const pt = tenu; tenu = null; lumiere(null, false); if (!pt || fini) return;
-        if (!bouge) { if (venait) { pt.chez?.l.quitter(pt); pt.rentrer(); bruit("appui-2"); } else { pt.rentrer(); pt.pousse(0, -700, 200); } return; }
+        if (!bouge) { if (venait && pt.chez) {
+          // Toucher un point déjà posé en pose un autre à côté (« un, deux, trois », du même doigt) ; quand il n'y a plus de place, il s'en va.
+          const l = pt.chez.l, libre = reserve.find((x) => x.libre); if (libre && l.points[venait].length < 3) { l.recevoir(pt, venait, l.points[venait].indexOf(pt)); depose(libre, l, venait); } else { l.quitter(pt); pt.rentrer(); bruit("appui-2"); }
+        } else { pt.rentrer(); pt.pousse(0, -700, 200); } return; }
         const v = vise({ x: q.x, y: q.y - leve() }) ?? vise(q); if (v) depose(pt, v.l, v.z); else { pt.rentrer(); bruit("appui-2"); }
       },
     });

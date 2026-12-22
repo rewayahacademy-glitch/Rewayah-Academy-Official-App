@@ -2,7 +2,7 @@
  * Assemble la page d'une leçon : le moteur, les répliques, les mesures des voix, le verset lu dans le Coran de l'application.
  * Usage : node page/construire.mjs <leçon> <dossier de sortie>      (npm ci d'abord)
  * Lit   : lecons/<leçon>/repliques.json, lecons/<leçon>/mesures.json (voix/rassembler.py), web/livres/tanzil-*.json
- * Écrit : <sortie>/index.html, <sortie>/polices/. Les voix (<sortie>/voix/*.m4a) viennent de voix/rassembler.py ; jamais dans le dépôt.
+ * Écrit : <sortie>/index.html, <sortie>/polices/. Les voix (<sortie>/voix/*.mp4) viennent de voix/rassembler.py ; jamais dans le dépôt.
  */
 import { build } from "esbuild";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";

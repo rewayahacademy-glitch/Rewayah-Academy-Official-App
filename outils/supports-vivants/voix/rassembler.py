@@ -2,7 +2,7 @@
 
 Usage : ATELIER=… python voix/rassembler.py <leçon> <dossier de la page> [dossier des bruits]
 Lit   : $ATELIER/<leçon>/studio/public/audio/<scène>/<id>.wav et …/mesures/<scène>.json (atelier.sh mesurer), lecons/<leçon>/repliques.json
-Écrit : <page>/voix/<ton>.m4a, <page>/voix/bruits.m4a      (jamais dans le dépôt, qui est public)
+Écrit : <page>/voix/<ton>.mp4, <page>/voix/bruits.mp4      (jamais dans le dépôt, qui est public)
         lecons/<leçon>/mesures.json                       (des nombres seulement : débuts, mots, lèvres, force)
 
 Chaque fichier commence par un repère (un clic, à 0,10 s, qu'on n'entend jamais) : selon l'appareil, le décodage ajoute ou retire quelques
@@ -35,9 +35,9 @@ def fichier(nom, morceaux, debit, cible=None):
         s = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr.split("Summary:")[-1]; os.remove(tmp)
         lufs = float(s.split("I:")[1].split("LUFS")[0]); db = min(6.0, cible - lufs); gain = 10 ** (db / 20); print(f"  {nom} : {lufs:.1f} LUFS, monté de {db:+.1f} dB, crêtes tenues à -1,5 dB")
     for m in morceaux: debuts.append(n / SR); suite += [m * gain, vide]; n += len(m) + len(vide)
-    wav, m4a = f"{A}/{nom}.wav", f"{PAGE}/voix/{nom}.m4a"; sf.write(wav, np.concatenate(suite), SR, subtype="FLOAT")
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", wav, "-af", "alimiter=limit=0.84:level=false:attack=4:release=70:latency=1", "-ac", "1", "-c:a", "aac", "-b:a", debit, "-movflags", "+faststart", m4a], check=True); os.remove(wav)
-    return debuts, os.path.getsize(m4a), n / SR
+    wav, mp4 = f"{A}/{nom}.wav", f"{PAGE}/voix/{nom}.mp4"; sf.write(wav, np.concatenate(suite), SR, subtype="FLOAT")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", wav, "-af", "alimiter=limit=0.84:level=false:attack=4:release=70:latency=1", "-ac", "1", "-c:a", "aac", "-b:a", debit, "-movflags", "+faststart", "-f", "mp4", mp4], check=True); os.remove(wav)
+    return debuts, os.path.getsize(mp4), n / SR
 
 R = json.load(open(f"{L}/repliques.json", encoding="utf-8")); M, ou = {}, {}
 for s, lignes in R["scenes"].items():
@@ -51,8 +51,8 @@ for ton, scenes in R["tons"].items():
     ids = [l["id"] for s in scenes for l in R["scenes"][s]] + ([] if ton == "enfant" else ["e72"])
     debuts, poids, duree = fichier(ton, [lis(ou[i]) for i in ids], "64k", -16.0); rep = {}
     for i, a in zip(ids, debuts): m = M[i]; rep[i] = {"a": r(a), "d": r(m["duree"]), "m": [[r(p), r(q)] for p, q in m["mots"]], "l": m["levres"], "f": m["force"]}
-    sortie["tons"][ton] = {"piste": {"fichier": f"voix/{ton}.m4a", "repliques": rep}, "poids": poids}; print(f"{ton} : {len(ids)} répliques, {duree:.0f} s, {poids / 1024:.0f} Ko")
+    sortie["tons"][ton] = {"piste": {"fichier": f"voix/{ton}.mp4", "repliques": rep}, "poids": poids}; print(f"{ton} : {len(ids)} répliques, {duree:.0f} s, {poids / 1024:.0f} Ko")
 V = json.load(open(f"{ICI}/../../video/studio/src/pubs/serie2/bruits.json")); X = [lis(f"{BRUITS}/{n}.wav") for n in NOMS]
 debuts, poids, duree = fichier("bruits", X, "96k")
-sortie["bruits"] = {"fichier": "voix/bruits.m4a", "poids": poids, "b": {n: [r(a), r(len(x) / SR), V[n]["volume"]] for n, a, x in zip(NOMS, debuts, X)}}; print(f"bruits : {poids / 1024:.0f} Ko")
+sortie["bruits"] = {"fichier": "voix/bruits.mp4", "poids": poids, "b": {n: [r(a), r(len(x) / SR), V[n]["volume"]] for n, a, x in zip(NOMS, debuts, X)}}; print(f"bruits : {poids / 1024:.0f} Ko")
 json.dump(sortie, open(f"{L}/mesures.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("RASSEMBLE", f"{os.path.getsize(f'{L}/mesures.json') / 1024:.0f} Ko de nombres")

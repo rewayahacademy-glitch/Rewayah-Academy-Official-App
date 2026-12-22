@@ -25,7 +25,8 @@ Une leçon a **deux visages** et les mêmes étapes : la **planche**, que l'ense
 | `moteur/troupe.tsx`, `Presentateur.tsx`, `visages.ts` | Les deux personnages (dessin recopié des vidéos, plus la langue) et leur bulle. |
 | `moteur/voix.ts` | Le son : un fichier par ton, recalé sur chaque appareil ; sans son, la leçon continue avec le texte. |
 | `page/` | La page que le directeur ouvre, et son assemblage. |
-| `voix/` | La fabrication des voix. |
+| `voix/` | La fabrication des voix ; `sons.py` vérifie les sons qu'une machine rate. |
+| `essais/robot.js` | Un élève-robot joue une leçon du début à la fin, dans un ton et un mode, et dit où elle bloque. À lancer avant de montrer une page. |
 
 ## Refaire la page
 

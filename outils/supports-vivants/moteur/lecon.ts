@@ -84,10 +84,10 @@ export class Lecon {
     if (this.court) { noms.forEach((n) => n.vers({ o: 1 })); await this.e.pause(0.9); if (this.ton === "adolescent") { P = this.envoler(L, true); await this.dit(null, "a07", null); } else { await this.dit(null, null, "d05", { surMot: { enleve: () => { P = this.envoler(L, false); } } }); if (!P.length) P = this.envoler(L, false); } }
     else if (this.ton === "adolescent") {
       noms.forEach((n) => n.vers({ o: 1 })); this.lance(null, "a03", null); await this.e.pause(1.2); const c = this.compte(5); await this.e.pause(1.6); this.lance(null, "a04", null); await c; await this.dit(null, "a05", null, { surMot: { enleve: () => { souffle(0.16, 0.5); P = this.envoler(L, true); } } });
-      if (!P.length) P = this.envoler(L, true); void this.superposer(L); await this.dit(null, "a06", null); await this.dit(null, "a07", null);
+      if (!P.length) P = this.envoler(L, true); const glisse = this.superposer(L); glisse.catch(() => {}); await this.dit(null, "a06", null); await this.dit(null, "a07", null); await this.e.attend(glisse);
     } else {
       this.lance(null, null, "d03"); const { p, ok } = promesse(); const lache = m.prise(this.e, { bas: (q) => { this.agit(); const l = L.find((x) => Math.abs(q.x - x.p.x) < 170 && Math.abs(q.y - x.p.y) < 190); if (!l) return; bruit("appui-1"); const y = (q.y - l.p.y) / EM, point = l.nom === "ba" ? y > 0.17 : y < -0.1; if (point) { this.lance(null, null, "d11"); l.bondit(0.3); } else { lache(); ok(); } return true; } });
-      const fin = this.veille(() => L.forEach((l, i) => setTimeout(() => l.bondit(0.35), i * 130)), 8); await this.e.attend(p); fin(); void this.superposerPleines(L); await this.dit(null, null, "d04"); await this.dit(null, null, "d05", { surMot: { enleve: () => { P = this.envoler(L, false); } } }); if (!P.length) P = this.envoler(L, false); noms.forEach((n) => n.vers({ o: 1 }));
+      const fin = this.veille(() => L.forEach((l, i) => setTimeout(() => l.bondit(0.35), i * 130)), 8); await this.e.attend(p); fin(); const glisse = this.superposerPleines(L); glisse.catch(() => {}); await this.dit(null, null, "d04"); await this.e.attend(glisse); await this.dit(null, null, "d05", { surMot: { enleve: () => { P = this.envoler(L, false); } } }); if (!P.length) P = this.envoler(L, false); noms.forEach((n) => n.vers({ o: 1 }));
     }
     await this.memoire(L, P); noms.forEach((n) => n.vers({ o: 0 })); L.forEach((l, i) => l.vers({ y: -400 }, 8 + i, 1)); await this.e.pause(0.3);
   }
@@ -102,7 +102,7 @@ export class Lecon {
     else {
     await this.dit("e04", null, null, { ecouteVers: "scene" });
     const atchoum = () => { if (P.length) return; souffle(0.4, 0.9); this.T.a.b.sursaute(1.2); this.vent(); P = this.envoler(L, true); L.forEach((l, i) => { l.pousse(-700 - i * 120, -160, -160 + i * 60); }); this.T.a.k.sursaute(0.6); };
-    await this.dit("e05", null, null, { surMot: { atchoum }, ecouteVers: "autre" }); atchoum(); await this.dit("e06", null, null); await this.dit("e07", null, null, { surMot: { points: () => { this.T.a.k.vers = "scene"; this.T.a.b.vers = "scene"; } } }); await this.dit("e08", null, null); void this.superposer(L); await this.dit("e09", null, null); await this.dit("e10", null, null);
+    await this.dit("e05", null, null, { surMot: { atchoum }, ecouteVers: "autre" }); atchoum(); await this.dit("e06", null, null); await this.dit("e07", null, null, { surMot: { points: () => { this.T.a.k.vers = "scene"; this.T.a.b.vers = "scene"; } } }); await this.dit("e08", null, null); const glisse = this.superposer(L); glisse.catch(() => {}); await this.dit("e09", null, null); await this.dit("e10", null, null); await this.e.attend(glisse);
     }
     // Chaque bateau vient devant, reçoit ses points, et repart au large.
     const large = (i: number) => ({ x: [800, 470, 140][i], y: 185, k: 0.5 }); L.forEach((l, i) => l.vers(large(i), 6, 0.9));
@@ -132,7 +132,7 @@ export class Lecon {
       this.agit(); if (minuterie) clearTimeout(minuterie); const n = NOMS[L.indexOf(l)], c = LETTRES[n], bons = l.points[c.zone].length, total = l.nb;
       if (l.lue === n) { faites++; l.nom = n; l.figer(); l.bondit(); m.eclat(l.p, 9); bruit("bulle-1", 1.2); const dernier = faites === 3; suite = this.dit(null, { ba: "a08", ta: "a09", tha: "a10" }[n], { ba: "d06", ta: "d07", tha: "d08" }[n]).then(() => (n === "tha" ? this.dit(null, "a11", "d09") : undefined)).then(() => (n === "tha" && this.ton === "adulte" ? this.dit(null, null, "d10") : undefined)); suite.catch(() => {}); return dernier ? "fini" : "garde"; }
       const juste = bons === total, attente = juste && total < c.n ? 5200 : 1300;
-      minuterie = setTimeout(() => { if (l.nom || !this.e.vivante) return; this.erreurs[n]++; if (!juste && total === c.n) this.lance(null, "a12", "d12"); else if (juste) this.lance(null, "a13", "d13"); else this.lance(null, "a12", "d12"); l.refuse(); }, attente); return "garde";
+      minuterie = setTimeout(() => { if (l.nom || !this.e.vivante) return; this.erreurs[n]++; if (!juste && total === c.n) this.lance(null, "a12", "d12"); else if (juste) this.lance(null, "a13", "d13"); else this.lance(null, null, "d37"); l.refuse(); }, attente); return "garde";
     };
     await m.poser(this.e, L, P, (l) => juge(l), () => this.agit()); fin(); await this.e.attend(suite); await this.e.pause(0.3);
   }
