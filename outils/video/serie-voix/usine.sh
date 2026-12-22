@@ -3,6 +3,9 @@
 #   bash usine.sh voix 2 v12 v13       enregistre deux prises de chaque
 #   bash usine.sh mesurer v12 v13      coupe les répliques, choisit les prises, son de studio, cale les mots
 #   bash usine.sh rendre v12 v13       rend, finit le son, contrôle vite → studio/out/v12-fini.mp4
+#   bash usine.sh planche p.png v12 …  une rangée par vidéo, une image par phrase : à regarder avant de rendre
+#   bash usine.sh entendre v12 v13     réécoute les vidéos finies et compare avec le texte
+#   bash usine.sh page dossier         la page « Vos vidéos, à valider » et ses aperçus légers, pour toutes les vidéos rendues
 #   bash usine.sh file taches.txt      exécute chaque ligne du fichier, dans l'ordre ; on peut en ajouter pendant ce temps ;
 #                                      s'arrête à la ligne « fin »
 # Dossier de travail : $ATELIER (jamais dans le dépôt : il contient les voix).
@@ -12,6 +15,7 @@ A="${ATELIER:-/tmp/atelier-videos}"; PY=/opt/outils-video/.venv/bin/python; PYD=
 mkdir -p "$A"; faire="$1"; shift
 case "$faire" in
 voix)
+  while [[ "$1" == *=* ]]; do export "${1?}"; shift; done   # réglages d'un soir : voix CHALEUR=0.7 3 v70
   n="$1"; shift; "$PYD" "$ICI/enregistrer.py" "$A/serie" "$n" "$@" ;;
 mesurer)
   cd "$ICI"; export OMP_NUM_THREADS=1 FILS=1; taches=()
@@ -27,13 +31,19 @@ rendre)
   cd "$STUDIO"; mkdir -p out; npx tsc --noEmit -p . || exit 1
   B="$(mktemp -d)"; trap 'rm -rf "$B"' EXIT; npx remotion bundle src/index.ts --out-dir "$B/b" --log=error > /dev/null 2>&1 || { echo "PAQUET RATE"; exit 1; }
   for v in "$@"; do t0=$SECONDS
-    npx remotion render "$B/b" "S-$v" "out/$v.mp4" --concurrency="${FILS:-4}" --crf=18 --log=error 2>&1 | grep -v -i "memory\|docker\|cgroup"
+    "$PY" "$ICI/complet.py" "$v" || { echo "RENDU_RATE $v"; continue; }
+    case "$v" in v06d|v11) id="$(echo "$v" | tr a-z A-Z)" ;; *) id="S-$v" ;; esac
+    npx remotion render "$B/b" "$id" "out/$v.mp4" --concurrency="${FILS:-4}" --crf=18 --log=error 2>&1 | grep -v -i "memory\|docker\|cgroup"
     "$PY" "$ICI/finir.py" "out/$v.mp4" "out/$v-fini.mp4" > /dev/null && rm -f "out/$v.mp4"
     "$PY" "$ICI/srt.py" "$v" out > /dev/null
     "$PY" "$ICI/controle.py" "out/$v-fini.mp4" "$T/$v.json" --vite && echo "RENDU_OK $v $((SECONDS - t0)) s" || echo "RENDU_RATE $v"
   done ;;
+planche)
+  python3 "$ICI/index_autos.py" --tout > /dev/null; FILS="${FILS:-4}" node "$ICI/planche_serie.mjs" "$1" 200 "${@:2}" 2>&1 | grep "RATE\|images"; python3 "$ICI/index_autos.py" > /dev/null; echo "PLANCHE_OK $1" ;;
+entendre) FILS="${FILS:-4}" "$PY" "$ICI/controle.py" --entendre "$@"; echo "ENTENDU_OK" ;;
+page) python3 "$ICI/page-videos/faire.py" "$@" && echo "PAGE_OK $1" ;;
 file)
   i=0; while :; do i=$((i + 1)); while l="$(sed -n "${i}p" "$1")"; [ -z "$l" ]; do sleep 2; done
     [ "$l" = fin ] && break; echo "=== $(date -u +%H:%M:%S) $l"; bash "$ICI/usine.sh" $l; done; echo "=== FILE FINIE" ;;
-*) echo "voix | mesurer | rendre | file"; exit 2 ;;
+*) echo "voix | mesurer | planche | rendre | entendre | page | file"; exit 2 ;;
 esac

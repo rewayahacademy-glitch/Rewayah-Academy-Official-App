@@ -26,7 +26,7 @@ from huggingface_hub import hf_hub_download
 from chatterbox.models.voice_encoder import VoiceEncoder
 
 FILS = int(os.environ.get("FILS", "4")); torch.set_num_threads(FILS)
-CHIFFRES = {"100": "cent", "3": "trois", "1": "un", "2": "deux"}
+CHIFFRES = {"100": "cent", "3": "trois", "1": "un", "2": "deux", "4": "quatre", "5": "cinq", "6": "six", "7": "sept", "8": "huit", "9": "neuf", "10": "dix", "12": "douze", "14": "quatorze", "15": "quinze", "17": "dixsept", "20": "vingt", "28": "vingthuit", "30": "trente", "40": "quarante", "60": "soixante", "105": "centcinq", "600": "sixcents", "2027": "deuxmillevingtsept"}
 
 
 def mots(s):
@@ -52,6 +52,24 @@ ve = VoiceEncoder(); ve.load_state_dict(torch.load(hf_hub_download("ResembleAI/c
 emb = lambda y: ve.embeds_from_wavs([y], sample_rate=16000).mean(0)
 cos = lambda a, b: float(np.dot(a, b) / np.linalg.norm(a) / np.linalg.norm(b))
 R = {}
+import torchaudio as ta
+_paquet = ta.pipelines.MMS_FA; aligneur, DICO = _paquet.get_model(with_star=False).eval(), _paquet.get_dict(star=None)
+
+
+def lettres(t):
+    """Les lettres de ce que la voix dit, comme le modèle d'alignement les attend."""
+    t = t.lower().replace("ﷺ", " paix et salut sur lui ").replace("rewayah", "riwaya").replace("œ", "oe").replace("æ", "ae")
+    return "".join(c for c in unicodedata.normalize("NFD", t) if "a" <= c <= "z")
+
+
+def bornes(y, lignes):
+    """Le début et la fin de chaque réplique (s) : le texte entier est calé, lettre par lettre, sur la prise entière."""
+    L = [lettres(l.get("dit") or l["texte"]) for l in lignes]
+    with torch.inference_mode(): em, _ = aligneur(torch.tensor(y)[None])
+    ali, sc = ta.functional.forced_align(em, torch.tensor([[DICO[c] for x in L for c in x]], dtype=torch.int32), blank=0)
+    sp = ta.functional.merge_tokens(ali[0], sc[0].exp()); r = len(y) / 16000 / em.shape[1]; k, B = 0, []
+    for x in L: B.append((sp[k].start * r, sp[k + len(x) - 1].end * r)); k += len(x)
+    return B
 
 
 def faire(texte_f, prises, sortie, seules):
@@ -67,22 +85,14 @@ def faire(texte_f, prises, sortie, seules):
             R.update({q: emb(librosa.load(hf_hub_download("kyutai/tts-voices", v), sr=16000)[0]) for q, v in zip("kb", voix)})
         seg = list(w.transcribe(y, language="fr", beam_size=3, word_timestamps=True)[0])
         H = [(k, x.start, x.end) for s in seg for x in s.words for k in mots(x.word)]
-        A = [(k, i) for i, l in enumerate(lignes) for k in mots(l.get("dit") or l["texte"])]
-        pos = {}
-        for a, b, n in difflib.SequenceMatcher(None, [k for k, _ in A], [h[0] for h in H], autojunk=False).get_matching_blocks():
-            for j in range(n): pos.setdefault(A[a + j][1], []).append(b + j)
         e = librosa.feature.rms(y=y, frame_length=400, hop_length=160, center=True)[0]; seuil = max(0.004, np.percentile(e, 95) * 0.06)
+        B = bornes(y, lignes)
         for i, l in enumerate(lignes):
-            ps = pos.get(i)
-            if not ps: print(p, l["id"], "introuvable"); continue
-            # Entre deux répliques, on coupe dans le plus long silence : un mot que la machine n'a pas reconnu reste à sa place.
-            a0, b0 = H[ps[0]][1], H[ps[-1]][2]
-            prec, suiv = [k for j in range(i) for k in pos.get(j, [])], [k for j in range(i + 1, len(lignes)) for k in pos.get(j, [])]
-            g0 = H[max(prec)][2] - 0.06 if prec else 0.0
-            d0 = H[min(suiv)][1] + 0.06 if suiv else len(y) / 16000
-            a = silence(e, seuil, g0, a0, "fin"); b = silence(e, seuil, b0, d0, "debut")
-            # Rien de reconnu avant la première réplique, ou après la dernière : on part du bord du son.
+            # Entre deux répliques, on coupe dans le plus long silence, sans jamais toucher un mot de l'une ou de l'autre.
+            a0, b0 = B[i]; g0 = B[i - 1][1] if i else 0.0; d0 = B[i + 1][0] if i + 1 < len(B) else len(y) / 16000
+            a = silence(e, seuil, min(g0, a0), a0 + 0.04, "fin"); b = silence(e, seuil, max(a0, b0 - 0.04), max(d0, b0), "debut")
             a, b = max(0, a / 100 - 0.05), min(len(y) / 16000, b / 100 + 0.1)
+            ps = [k for k, h in enumerate(H) if a - 0.05 < (h[1] + h[2]) / 2 < b + 0.05]
             z = y[int(a * 16000):int(b * 16000)]
             sf.write(f"{sortie}/{l['id']}.{p}.wav", y24[int(a * sr):int(b * sr)], sr, subtype="PCM_16")
             f0, vo, _ = librosa.pyin(z, fmin=60, fmax=500, sr=16000, frame_length=1024, hop_length=160, resolution=0.25); g = f0[vo & ~np.isnan(f0)]
@@ -98,8 +108,8 @@ def faire(texte_f, prises, sortie, seules):
             mal = vo & ~np.isnan(f0) & (fz > fz.max() * 0.06) & ((f0 < 165) if q == "k" else (f0 > 265))
             intrus = c = 0
             for v in mal: c = c + 1 if v else 0; intrus = max(intrus, c * 10)
-            attendus = mots(l.get("dit") or l["texte"])
-            bilan[l["id"]] = ({"prise": p, "a": round(a, 2), "b": round(b, 2), "justes": round(len(ps) / len(attendus), 2), "melodie": round(float(st.std()), 2), "etendue": round(float(np.percentile(st, 95) - np.percentile(st, 5)), 1), "hauteur": round(float(np.median(g))), "voix": round(bon, 2), "intrus": intrus, "entendu": " ".join(H[k][0] for k in range(ps[0], ps[-1] + 1))})
+            attendus, entendus = mots(l.get("dit") or l["texte"]), [H[k][0] for k in ps]
+            bilan[l["id"]] = ({"prise": p, "a": round(a, 2), "b": round(b, 2), "justes": round(difflib.SequenceMatcher(None, "".join(attendus), "".join(entendus)).ratio(), 2), "melodie": round(float(st.std()), 2), "etendue": round(float(np.percentile(st, 95) - np.percentile(st, 5)), 1), "hauteur": round(float(np.median(g))), "voix": round(bon, 2), "intrus": intrus, "entendu": " ".join(entendus)})
         json.dump(bilan, open(f"{sortie}/bilan.{p}.json", "w"), ensure_ascii=False, indent=1)
         print(os.path.basename(texte_f)[:-5], p, f"{len(y) / 16000:.1f} s", flush=True)
 

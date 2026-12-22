@@ -3,6 +3,11 @@
 À lire en entier avant de toucher à un fichier de ce dossier. Demande du directeur, 22/12/2026 : « plus de fluidité, plus de
 professionnalisme et aussi le son », des sujets « profonds » mais simples, un dialogue entre les deux présentateurs.
 
+**Depuis le 22/12/2026, une vidéo se décrit dans un seul fichier de texte** (`textes/vNN.json`) et la fabrique fait le reste :
+lire d'abord la compétence `.claude/skills/videos-rewayah`. Ce qui suit donne les règles de dessin et de jeu, toujours valables,
+et la chaîne détaillée, étape par étape, quand il faut ouvrir le capot. Les vidéos 6 (`V06D.tsx`) et 11 (`V11.tsx`) ont leur propre
+mise en scène, écrite à la main ; toutes les autres passent par `Auto.tsx` et `images.tsx`.
+
 ## Où sont les choses
 
 | Quoi | Où |
@@ -11,6 +16,7 @@ professionnalisme et aussi le son », des sujets « profonds » mais simples, un
 | Mesures des voix (mots, lèvres, force) | `mesures/<video>.json`, écrit par `outils/video/serie-voix/caler2.py` |
 | Types communs | `types.ts` |
 | Moteur : temps, sous-titres, cadres, caméra, fin | `moteur2.tsx` |
+| Mise en scène automatique, images prêtes, banque des paroles religieuses | `Auto.tsx`, `images.tsx`, `sources.json` |
 | Les deux présentateurs | `../../composants/Presentateur.tsx` |
 | Illustrations d'une vidéo | `scenes/<video>.tsx` |
 | Bruitages | `public/audio/bruits/*.wav` (jamais versionné), fabriqués par `outils/video/serie-voix/bruitages.py` |
@@ -23,7 +29,8 @@ professionnalisme et aussi le son », des sujets « profonds » mais simples, un
   elle est voilée (khimar violet profond, tenue lilas) ; lui a calotte blanche, barbe courte, lunettes fines, qamis blanc.
   On améliore le dessin et le mouvement, on ne change pas les personnes.
 - Fin officielle : Bab arrive en deux sauts, la porte s'éclaire, lumière blanche, logo vertical, « بوّابتك نحو القرآن »,
-  « Découvrez les classes », l'adresse, la ligne des réseaux. Le logo n'est jamais animé ni redessiné.
+  « Découvrez les classes » (ou « Inscriptions 2027 ouvertes, troisième promotion d'élèves »), l'adresse, le numéro WhatsApp
+  officiel +44 20 4620 6465 (directeur, 22/12/2026), la ligne des réseaux. Le logo n'est jamais animé ni redessiné.
 - **Jamais de musique, jamais de cloche, de carillon ni de son chanté.** Bruitages seulement.
 - La voix ne prononce jamais l'arabe. Arabe : `P.coran` (UthmanicHafs) pour le Coran seulement, `P.arabe` (Uthman Taha Naskh)
   pour le reste, toujours vocalisé, recopié des sources, jamais retapé.
@@ -62,6 +69,9 @@ recouvert par une arche, un personnage, un appareil ou une baguette.**
 - Transition de la série : l'arche. Une arche monte ou s'ouvre et découvre le plan suivant.
 
 ## Dialogue
+
+Voix et ton approuvés le 22/12/2026 sur la vidéo 6 A et la vidéo 11 ; « les effets sonores liés aux transitions sont trop forts » : ils
+sont baissés une fois pour toutes dans `moteur2.tsx` (`niveau`).
 
 Réponse du directeur, 22/12/2026, après les deux versions de la vidéo 6 : « J'aime bien les 2 styles surtout le dialogue, il
 faut juste que ça soit plus chaleureux entre les deux, avec une voix moins monotone, et plus naturelle c'est tout. »

@@ -127,7 +127,7 @@ const Duel: Vue = ({ t, m, s, b }) => {
     <Sortie t={t} b={b}>
       {cotes.map((c, i) => {
         const e = ressort(t, inst(m, c.q), REBOND), v = ressort(t, qG, VIF), gagne = i === g, l = 452, h = 610;
-        const dy = (1 - e) * 700 + (gagne ? -v * 24 : v * 46), kk = gagne ? 1 + 0.035 * v : 1 - 0.09 * v;
+        const dy = (1 - e) * 130 + (gagne ? -v * 24 : v * 12), kk = (gagne ? 1 + 0.035 * v : 1 - 0.09 * v) * mix(0.86, 1, e);
         const fond = gagne ? melange(i ? C.lilas : PROFOND, C.blanc, v) : i ? C.lilas : PROFOND, clair = gagne ? i === 1 || v > 0.5 : i === 1;
         return (
           <div key={i} style={{ position: "absolute", left: c.x - l / 2, top: 985 - h, width: l, height: h, transformOrigin: "50% 100%", transform: `translateY(${dy}px) scale(${kk}) rotate(${gagne ? 0 : v * (i ? 3 : -3)}deg)`, opacity: borne(e * 2) * (gagne ? 1 : 1 - 0.42 * v) }}>

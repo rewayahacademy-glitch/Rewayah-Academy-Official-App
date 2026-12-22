@@ -33,14 +33,21 @@ python3 verifier.py v80                                     # relit le texte : f
 export ATELIER=/tmp/atelier-videos LOT=14
 bash usine.sh voix 2 v80 v81 …                              # deux prises de chaque, d'un seul souffle
 bash usine.sh mesurer v80 v81 …                             # coupe, choisit la meilleure prise, cale chaque mot et la bouche
-FILS=3 node planche_serie.mjs planche.png 200 v80 v81 …     # une image par phrase : TOUJOURS regarder avant de rendre
+bash usine.sh planche planche.png v80 v81 …                 # une image par phrase : TOUJOURS regarder avant de rendre
 bash usine.sh rendre v80 v81 …                              # studio/out/v80-fini.mp4 + sous-titres .srt à part
+bash usine.sh entendre v80 v81 …                            # réécoute les vidéos finies et les compare au texte
+bash usine.sh page <dossier>                                # la page où le directeur regarde, choisit, télécharge (section 9)
 ```
 
 - Pour beaucoup de vidéos : `bash usine.sh file taches.txt` exécute les lignes une par une ; on peut en ajouter pendant ce temps.
-- Durées sur quatre cœurs : 14 textes par lot, environ 15 minutes de voix ; mesures 20 s par prise ; rendu 1 min 30 par vidéo.
-- **Une seule tâche lourde à la fois.** Une planche ou un rendu pendant l'enregistrement le rend trois fois plus lent.
-- `A REFAIRE` à la fin de `mesurer` : relancer `voix 3 vNN` (une prise de plus), puis `mesurer`.
+- Durées sur quatre cœurs : 14 textes par lot, dix à douze minutes de voix ; mesures, une demi-minute par prise ; rendu, une minute par
+  vidéo. Cinquante vidéos de zéro : cinq heures environ, dont la moitié sans rien faire.
+- **Une seule tâche lourde à la fois.** Une planche, un test ou un rendu pendant l'enregistrement le rend deux à trois fois plus lent.
+- `mesurer` finit par une ligne par vidéo. **La mélodie** dit si la voix chante ou s'aplatit : sous 2,3, refaire une prise
+  (`voix 2 vNN`, puis `mesurer`) ; la meilleure prise est choisie réplique par réplique. **`A REFAIRE`** : un mot manque, ou le modèle a
+  prêté la réplique à l'autre voix (cela arrive sur une réplique très courte) ; une prise de plus suffit presque toujours, sinon
+  allonger un peu la réplique.
+- `rendre` refuse une vidéo à laquelle il manque une voix (`complet.py`).
 - Ranger dans le dépôt Hugging Face **privé** : `bash sauver.sh <dossier> <chemin>`. **Le dépôt GitHub est public : jamais de
   voix, de `studio/public/audio/v*` ni de `studio/out/` dans un commit.**
 
@@ -152,11 +159,22 @@ Une nouvelle image s'ajoute dans `images.tsx` : aplats, arches, couleurs de `jet
 ## 8. Contrôler avant de montrer
 
 1. `verifier.py` sans « NON ». 2. `mesurer` sans « A REFAIRE » qui reste. 3. La planche : texte coupé, arche vide, image absente au bon mot.
-4. Après le rendu : force −14 LUFS, pic sous −1,5 dB, aucune image figée hors de la fin. 5. Une vidéo au moins vue en entier, image par image.
+4. Après le rendu : force −14 LUFS, pic sous −1,5 dB, aucune image figée hors de la fin. 5. `entendre` : une phrase absente de la vidéo finie
+se voit ici. 6. Une vidéo au moins vue en entier, image par image ; de toutes, la première image (c'est elle qui arrête le pouce).
 
 Une machine n'entend pas comme une personne : le dire au directeur, et lui demander d'écouter ce qui compte.
 
 ## 9. Livrer au directeur
 
-Des phrases simples, jamais un nom de fichier ni un mot technique. Une page pour tout regarder, les vidéos en pleine qualité à part, ce qui
-reste faux ou non prouvé en premier. Puis tenir à jour `docs/current/marque/masterplan-videos/` (stratégie, passation).
+**Une seule page, toujours à la même adresse** : « Vos vidéos, à valider », https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Il y regarde
+chaque vidéo, touche « Je garde » ou « À revoir », écrit une remarque, relit les paroles religieuses, copie le texte à publier et
+télécharge la vidéo.
+
+- **Ajouter une vidéo** : mettre son nom dans `VAL` ou `INS` (`serie-voix/page-videos/faire.py`), à la place voulue dans l'ordre de
+  publication ; ce qui doit attendre s'écrit dans `AVANT`. Puis `usine.sh page <dossier>`, et publier avec l'outil Artifact à cette adresse
+  (`files` : `apercus/` et `polices/` ; 64 Mo au plus par envoi, donc en deux ou trois fois).
+- **Lire ses choix** : outil ArtifactData, collection `avis` (un document par vidéo : `choix` vaut `garder` ou `revoir`, `note`). C'est la
+  première chose à faire en ouvrant une session sur les vidéos : ce qui est « à revoir » passe avant toute nouvelle vidéo.
+- « Je garde » n'est pas « publie » : on ne programme rien sans qu'il le demande.
+- Lui écrire en phrases simples, jamais un nom de fichier ni un mot technique ; ce qui est faux ou non prouvé en premier. Puis tenir à
+  jour `docs/current/marque/masterplan-videos/` (`POUR-LE-DIRECTEUR.md`, `PASSATION-2026-12-22.md`).

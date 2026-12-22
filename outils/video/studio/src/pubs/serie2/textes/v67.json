@@ -6,6 +6,30 @@
  "demande": "faire cette semaine",
  "images": [
   {
+   "type": "liste",
+   "de": "l2",
+   "a": "l6",
+   "titre": "Ta mémoire ?",
+   "items": [
+    {
+     "t": "Ton numéro",
+     "q": "l3:Oui",
+     "oui": true
+    },
+    {
+     "t": "Celui de ta mère",
+     "q": "l3:mère",
+     "oui": true
+    },
+    {
+     "t": "La chanson du dessin animé",
+     "s": "par cœur",
+     "q": "l5:cœur",
+     "oui": true
+    }
+   ]
+  },
+  {
    "type": "nombre",
    "de": "l8",
    "a": "l9",

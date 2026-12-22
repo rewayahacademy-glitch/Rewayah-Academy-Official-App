@@ -45,11 +45,18 @@ const couvre = (v: Texte2, i: number) => (v.images ?? []).find((p) => { const id
 const jeuxDe = (v: Texte2): Record<string, Jeu> => {
   const L = v.lignes, seul = new Set(L.map((l) => l.qui)).size === 1, J: Record<string, Jeu> = {};
   let nImg = 0, avantImg: unknown = null, nLibre = 0;
+  // Un ou deux gros plans au milieu d'un dialogue : le visage de celui qui réagit (leçon des références : champ, contrechamp).
+  const gros = new Set<number>();
+  if (!seul) L.forEach((l, i) => {
+    const dernierGros = Math.max(0, ...gros);
+    if (i < 2 || i > L.length - 4 || gros.size > 1 || i - dernierGros < 4 || l.c || l.v || l.g || l.texte.length > 46 || couvre(v, i)) return;
+    if (/^(touche|surpris|gene|rire)/.test(l.s ?? "")) gros.add(i);
+  });
   L.forEach((l, i) => {
     const img = couvre(v, i), suiv = L[i + 1], dernier = i === L.length - 1, autre: Qui = l.qui === "k" ? "b" : "k";
     if (img && img !== avantImg) nImg++;
     avantImg = img;
-    const cadre: Cadre = l.c ?? (img ? "bas" : i === 0 ? "gros" : seul ? (nLibre % 2 ? "gros" : "moyen") : "duo");
+    const cadre: Cadre = l.c ?? (img ? "bas" : i === 0 || gros.has(i) ? "gros" : seul ? (nLibre % 2 ? "gros" : "moyen") : "duo");
     if (!img && i) nLibre++;
     const s = visages(l.s ?? visageParDefaut(l)), ms = mots(l.texte), fin = ms.length > 2 ? ms.length - 1 : 0;
     const motFin = fin ? ms[fin].replace(/[.?!…,»]+$/, "") : 0, nFin = fin ? ms.slice(0, fin).filter((x) => x.replace(/[.?!…,»]+$/, "") === motFin).length : 0;
@@ -91,7 +98,8 @@ const SITE = "rewayahacademy.com";
 export const moteurAuto = (nom: string) => {
   const { texte, mesures } = AUTOS[nom] as unknown as { texte: Texte2; mesures: Record<string, Mesure> };
   const der = texte.lignes[texte.lignes.length - 1], adresse = der.texte.includes(SITE);
-  return creerMoteur(texte.lignes, mesures, { fin: texte.fin ?? (adresse ? 1.9 : 3.1) });
+  // Une vidéo d'inscription laisse le temps de lire le numéro.
+  return creerMoteur(texte.lignes, mesures, { fin: texte.fin ?? (adresse ? (texte.famille === "inscription" ? 2.6 : 1.9) : 3.1) });
 };
 
 export const Auto: React.FC<{ nom: string; dossier?: string }> = ({ nom, dossier = nom }) => {

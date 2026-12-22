@@ -1,52 +1,49 @@
 # Les vidéos courtes : où on en est (page pour le directeur)
 
-Mise à jour : 22/12/2026, après votre message : « J'aime bien les 2 styles surtout le dialogue, il faut juste que ça soit plus
-chaleureux entre les deux, avec une voix moins monotone, et plus naturelle c'est tout. »
+Mise à jour : 22/12/2026. Vous avez dit : « J'aime bien la 6 A et la 11 […] c'est bon tu peux te lancer sur la production de toutes
+les vidéos », puis « à mon réveil je veux au moins une cinquantaine de vidéos », et : « il s'agit de la troisième promotion ».
 
 ## Ce qui est vrai en premier
 
-- **Rien n'est publié.** Vous seul décidez.
-- **Je ne peux pas entendre une voix comme vous.** Une machine l'écoute, écrit ce qu'elle entend et mesure la mélodie. Votre
-  oreille décide.
-- **Le site et l'application ne disent pas la même chose sur le paiement.** Le site écrit : « Rien n'est facturé avant
-  l'ouverture de la classe ». L'application propose de payer le premier mois dès la demande, et le rend en entier si aucune
-  classe n'ouvre (votre décision du 1er décembre). Mes vidéos suivent l'application. La phrase du site est à corriger avant
-  de publier les vidéos 9 et 11. Le site dit aussi qu'une classe ouvre dès trois inscrits ; le réglage de l'application est
-  à quatre.
+- **Rien n'est publié.** Vous seul décidez, vidéo par vidéo, sur cette page : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH
+  (c'est l'adresse que vous aviez déjà).
+- **Je n'entends pas les voix comme vous.** Une machine réécoute chaque phrase et vérifie les mots. Elle ne sent pas le ton : c'est à
+  vous de l'écouter.
+- **Le site dit le contraire de l'application sur le paiement**, à une dizaine d'endroits, conditions comprises : « rien n'est facturé
+  avant l'ouverture de la classe ». L'application, elle, prend le premier mois avec la demande et le rend en entier si la classe n'ouvre
+  pas (votre décision du 1er décembre). Trois vidéos en parlent : la 9 (« Pas toujours »), la 11 (« Comment s'inscrire ») et la 52 (« Et
+  si je paie pour rien ? »). Ne les publiez pas tant que le site n'est pas corrigé. Les autres peuvent sortir dès que vous les gardez.
 
-## Ce qui a changé après votre avis
+## Ce que vous avez
 
-- **Les voix.** Avant, la machine lisait chaque phrase toute seule, comme une liste. Maintenant, elle dit toute la
-  conversation d'un seul souffle : les deux voix se répondent.
-- **La chaleur.** Ils se disent « tu », comme un frère et une sœur. Ils se regardent, se penchent l'un vers l'autre, sourient
-  avant de répondre, mettent la main sur le cœur, rient ensemble une fois. Chacun reste dans son arche. À la personne qui
-  regarde, ils disent toujours « vous ».
-- **Sur une parole religieuse, tout redevient calme** : ni rire, ni geste appuyé.
-- **Le dialogue devient la règle** : neuf vidéos sur onze. Une seule voix pour la 7 (un rappel sur la mort) et la 10 (une
-  scène de famille).
-- Les textes de toutes les vidéos sont réécrits dans ce ton, en français et en anglais.
+- **78 vidéos** dans les deux styles que vous avez choisis. 44 sont utiles à tout le monde (un conseil pour ce soir, un verset, une
+  lettre à apprendre). 34 parlent des inquiétudes des familles et invitent à s'inscrire.
+- **Les bruits de passage d'une image à l'autre sont deux fois plus bas.**
+- **La troisième promotion** est annoncée à la fin des vidéos d'inscription : « Inscriptions 2027 ouvertes ». Quatre vidéos ne parlent que
+  de ça.
+- **Votre numéro WhatsApp** est sur l'écran de fin de toutes les vidéos. Il est aussi sur la page de contact du site, dans les cinq
+  langues : elle disait « il n'y a pas de WhatsApp ». Cela se verra quand cette correction sera mise en ligne.
+- **Les vidéos des deux vieux experts** m'ont servi : on montre le moment que le parent attend, on comprend sans le son, et on commence
+  par le moment le plus fort.
+- **Un texte prêt à coller** sous chaque vidéo, avec les mots-clés.
 
 ## Ce que vous devez faire
 
-1. **Regarder la vidéo 6 et choisir les voix.** Elle vous est envoyée deux fois, avec la même image : A, deux nouvelles voix ;
-   B, les voix d'avant, qui parlent autrement. Mon choix est A : dans la version B, Sayyida Khadija reste plus plate.
-2. **Regarder « Comment s'inscrire »**, refaite dans le même ton.
-3. **Lire les onze premières phrases** sur la page et me dire lesquelles ne vous plaisent pas :
-   https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH
-4. **Relire les paroles religieuses** (en bas de la page), surtout deux points :
-   - vidéo 1 : j'ai ajouté les voyelles à une phrase d'al-Boukhari ;
-   - vidéo 7 : j'applique à la Fatiha, apprise à son enfant, le hadith « celui qui indique un bien a la même récompense que
-     celui qui l'accomplit ».
-5. **Si vous voulez** : un message vocal de dix secondes (« qalb », « kalb », et la fin du verset 7 de la Fatiha), de vous
-   ou d'un enseignant qui accepte d'être publié. Aucune voix de machine ne prononce bien ces lettres.
-
-Quand vous avez choisi A ou B, je refais les neuf autres vidéos avec ces voix, puis je vous les envoie avant toute publication.
+1. **Ouvrir la page, regarder, et toucher « Je garde » ou « À revoir ».** Vous pouvez écrire ce qui ne va pas : je lis vos réponses et je
+   refais ce qu'il faut. Sous chaque vidéo : le texte à coller, les paroles religieuses à relire, et un bouton pour la télécharger.
+2. **Dire quand on publie.** Ma proposition : deux vidéos par jour, une utile le matin, une d'inscription le soir. En un peu plus d'un
+   mois, tout est sorti avant le Ramadan.
+3. **Relire deux points religieux** : dans la vidéo 1, j'ai ajouté les voyelles à une phrase d'al-Boukhari ; dans la vidéo 7, j'applique à
+   la Fatiha apprise à son enfant le hadith « celui qui indique un bien a la même récompense que celui qui l'accomplit ».
 
 ## Ce que j'ai décidé seul (vous pouvez le changer)
 
-- Ils se tutoient. Si vous préférez « vous » entre eux, dites-le-moi.
-- Le présentateur ne se présente plus à voix haute : son nom est écrit à l'écran. Cela fait gagner quatre secondes, juste
-  au moment où les gens décident de rester ou de partir.
-- Une vidéo tous les deux jours à partir de votre accord. « Comment s'inscrire » reste épinglée en haut du profil.
-- Tout ce que vous aviez déjà décidé reste : le violet, les deux présentateurs, la fin avec Bab et la porte, aucun prix,
-  aucune musique, aucun pays nommé.
+- Bilal et Khadija se disent « tu », comme un frère et une sœur ; à la personne qui regarde, ils disent « vous ».
+- Dans la vidéo 36, la voix dit « ba » et « bab » (la porte), pour faire lire un premier mot. Partout ailleurs, aucune voix de machine ne
+  prononce d'arabe.
+- Aucun prix, aucune promesse de durée, aucun témoignage inventé, aucune musique, comme avant.
+
+## Pour les prochaines fois
+
+Une compétence « videos-rewayah » est écrite : n'importe quelle session peut maintenant fabriquer une vidéo dans ces deux styles, à
+partir d'un seul fichier de texte.

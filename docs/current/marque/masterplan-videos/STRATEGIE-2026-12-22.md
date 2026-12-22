@@ -1,34 +1,35 @@
-# Stratégie des 11 vidéos (22/12/2026)
+# Stratégie des 11 premières vidéos (22/12/2026)
 
-**Réponse du directeur, 22/12/2026, après les deux versions de la vidéo 6 : « J'aime bien les 2 styles surtout le dialogue, il
-faut juste que ça soit plus chaleureux entre les deux, avec une voix moins monotone, et plus naturelle c'est tout. »** Appliqué
-le jour même : le dialogue devient la règle (vidéos 1, 2, 3, 4, 5, 6, 8, 9, 11 ; une seule voix pour 7 et 10), ils se disent
-« tu », les voix jouent toute la conversation d'un seul souffle. Les textes de toutes les vidéos sont réécrits dans ce ton.
-En attente de lui : le choix des voix (vidéo 6, version A ou B), les premières phrases, les paroles religieuses.
+**Ce document explique comment les 11 premières vidéos ont été repensées. La suite (78 vidéos, la fabrique, les règles) est dans
+`PASSATION-2026-12-22.md` §00 et dans la compétence `.claude/skills/videos-rewayah`.** Ce que le directeur a dit, dans l'ordre, le
+22/12/2026 :
 
-Réponse à la demande du directeur du 22/12 (`PASSATION-2026-12-22.md` §1). **Rien n'est publié. Rien n'est refait avant
-son accord, sauf deux exemples pour qu'il juge** : la vidéo 6 en deux versions (un présentateur, deux présentateurs) et la
-vidéo 11, la nouvelle « Comment s'inscrire ».
+1. « J'aime bien les 2 styles surtout le dialogue, il faut juste que ça soit plus chaleureux entre les deux, avec une voix moins
+   monotone, et plus naturelle c'est tout. » Le dialogue devient la règle (vidéos 1, 2, 3, 4, 5, 6, 8, 9, 11 ; une seule voix pour 7
+   et 10), ils se disent « tu », les voix jouent toute la conversation d'un seul souffle.
+2. « J'aime bien la 6 A et la 11 mais les effets sonores liés aux transitions sont trop forts (volume) diminue un peu, et c'est bon tu
+   peux te lancer sur la production de toutes les vidéos. » Les voix A sont celles de toute la série ; les bruits sont baissés.
 
-- Page montrée au directeur (textes entiers, sources, ordre de publication) : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH
+- Page du directeur, toutes les vidéos à regarder et à valider : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH
 - Textes de production, source unique (français, forme parlée, anglais) : `outils/video/studio/src/pubs/serie2/textes/vNN.json`.
   Les dossiers `V01.md` à `V10.md` et `voix/vNN.txt` décrivent la première version ; en cas d'écart, les `.json` prévalent.
 - Fabrication : `outils/video/studio/src/pubs/serie2/LISEZ-MOI.md`.
 
 ## 0. Ce qui est faux, bloqué ou non prouvé
 
-- **Le directeur aime le dialogue** (22/12) ; il n'a pas encore validé les accroches, les textes ni les nouvelles voix.
-- **Je n'entends pas les voix.** Elles sont contrôlées par transcription automatique et par mesures. Seule l'oreille du
+- **Rien n'est publié** : l'accord porte sur la production, pas sur la publication.
+- **L'agent n'entend pas les voix.** Elles sont contrôlées par transcription automatique et par mesures. Seule l'oreille du
   directeur prouve qu'une phrase est bien dite.
-- **Le site public et l'application se contredisent**, et cela touche les vidéos 9 et 11 :
+- **Le site public et l'application se contredisent**, et cela bloque la publication des vidéos 9, 11 et 52 :
   - le site écrit « Rien n'est facturé avant l'ouverture de la classe » ; l'application (lot VT-PAIEMENT, installé en
     production, lu le 22/12) propose « Payer le premier mois » dès la demande envoyée, rendu en entier si aucune classe ne
     commence. C'est la décision du directeur du 01/12 (`GESTION-CLASSES/VT-STOCK.md`). Les vidéos suivent l'application ;
   - le site écrit « Une classe ouvre dès trois inscrits » ; le réglage `groupe.minimum_lancement` vaut 4 en production (lu
     le 22/12). Aucune vidéo ne donne ce nombre.
-  - **À faire avant de publier 9 et 11** : corriger ces deux phrases du site (autre lot, `site-public/`, cinq langues).
-- **Deux points religieux attendent l'avis du directeur** : les voyelles que j'ai ajoutées à la phrase d'al-Boukhari
-  (vidéo 1), et l'application du hadith Muslim 1893 à la Fatiha apprise à son enfant (vidéo 7).
+  - **À faire avant de publier 9, 11 et 52** : corriger ces phrases du site (autre lot, `site-public/`, cinq langues, conditions
+    comprises).
+- **Deux points religieux attendent l'avis du directeur** : les voyelles ajoutées à la phrase d'al-Boukhari (vidéo 1), et
+  l'application du hadith Muslim 1893 à la Fatiha apprise à son enfant (vidéo 7).
 
 ## 1. Le jugement sur les 11 vidéos du 21/12 (mesuré)
 
@@ -68,7 +69,7 @@ vidéo 11, la nouvelle « Comment s'inscrire ».
 | 7 | Sept versets | valeur | la Fatiha apprise à son enfant se redit plus de 6 000 fois par an | Un jour, vos œuvres s'arrêteront. Sauf trois. | Khadija seule | envoyer |
 | 8 | Un seul signe | valeur | une seule voyelle à la fin de أَنْعَمْتَ change toute la phrase | Dans la Fatiha, un seul petit signe peut changer toute la phrase. | dialogue, Bilal montre, Khadija découvre | enregistrer |
 | 1 | Trop vieux ? | valeur | les compagnons ont appris adultes | Trop vieux pour apprendre le Coran ? | dialogue, Khadija demande, Bilal répond | envoyer |
-| 6 | Qui vous écoute ? | valeur | on n'entend pas ses propres erreurs | Quand vous récitez le Coran, qui vous écoute ? | **dialogue, faite** (voix A ou B au choix du directeur) | envoyer |
+| 6 | Qui vous écoute ? | valeur | on n'entend pas ses propres erreurs | Quand vous récitez le Coran, qui vous écoute ? | **dialogue, faite** (voix A) | envoyer |
 | 2 | Cœur ou chien ? | valeur | une seule lettre, ق, dans chaque Fatiha | En arabe, une seule lettre sépare le mot cœur du mot chien. | dialogue, Bilal montre, Khadija n'y croit pas | enregistrer |
 | 3 | Cinq minutes | valeur | on arrête parce qu'on commence trop grand | Demain, je commence. Une heure de Coran par jour ! | dialogue, Bilal rêve, Khadija ramène | commenter |
 | 5 | La question à poser | valeur | « de qui l'avez-vous appris ? » | Avant de choisir un enseignant de Coran, posez-lui une question. | dialogue, Khadija mène | enregistrer |
@@ -80,10 +81,10 @@ vidéo 11, la nouvelle « Comment s'inscrire ».
 émotion, ou question qu'on se pose à soi-même) ; moyen pour 2 (il manque une vraie voix pour les deux lettres), 3, 5 et 10 ;
 faible pour 11, et c'est normal : elle sert à inscrire, pas à être partagée.
 
-**Publication** : une vidéo tous les deux jours à partir de son accord : 7, 8, 9, 4, 1, 10, 3, 6, 5, 2. La 11 reste épinglée
-dès le premier jour.
+**Publication** : remplacée par l'ordre des 78 vidéos (page du directeur) : une utile le matin, une d'inscription le soir. La 11 est
+à épingler en haut du profil dès que le site est corrigé.
 
-## 4. Les images prévues, plan par plan (à fabriquer après l'accord ; 6 et 11 sont faites)
+## 4. Les images, plan par plan (toutes faites le 22/12)
 
 Règle absolue : le Prophète ﷺ, les anges et les compagnons ne sont **jamais** représentés, même par une arche, un point ou
 une lumière. On montre le temps, le texte, l'objet, la personne d'aujourd'hui.
@@ -124,8 +125,8 @@ une lumière. On montre le temps, le texte, l'objet, la personne d'aujourd'hui.
 
 ## 6. Ce qu'on attend du directeur
 
-1. Lire les onze premières phrases et dire lesquelles ne lui plaisent pas.
-2. Relire les paroles religieuses (en bas de la page), surtout les deux points du §0.
-3. Choisir les voix de la vidéo 6 : A (nouvelles voix) ou B (timbres du 21/12). Fait : « surtout le dialogue » (22/12).
+1. Regarder les vidéos sur la page, dire « Je garde » ou « À revoir ».
+2. Relire les paroles religieuses (sur la page, sous chaque vidéo concernée), surtout les deux points du §0.
+3. Dire quand on publie.
 4. Facultatif : un message vocal de dix secondes (« qalb », « kalb », la fin du verset 7), de lui ou d'un enseignant qui
    accepte d'être publié ; aucune voix de synthèse ne prononce bien ces lettres.

@@ -252,7 +252,7 @@ const Bulle: React.FC<{ m: Moteur; id: string; t: number; x: number; haut: numbe
   const e = ressort(t, a, REBOND), so = glisse(t, fin - 0.1, fin + 0.06);
   if (t < a || so >= 1) return null;
   const fond = k ? C.lilas : THEME.sol;
-  const taille = tailleSelon(l.texte, [[26, 86], [48, 72], [76, 62], [999, 54]]);
+  const taille = tailleSelon(l.texte, [[26, 86], [48, 72], [76, 62], [94, 54], [999, 46]]);
   const gauche = k ? 56 : undefined, droite = k ? undefined : 56;
   const bas = 1920 - haut + 26;
   return (

@@ -6,6 +6,26 @@
  "demande": "s'inscrire",
  "images": [
   {
+   "type": "mot",
+   "de": "l2",
+   "a": "l3",
+   "lignes": [
+    {
+     "t": "Il remue",
+     "q": "l2:remue"
+    },
+    {
+     "t": "les lèvres",
+     "q": "l2:lèvres"
+    },
+    {
+     "t": "Il a honte",
+     "q": "l3:honte",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
    "type": "classe",
    "de": "l7",
    "a": "l8",

@@ -1,0 +1,127 @@
+<title>Vidéos à valider</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+<style>
+@font-face{font-family:Naskh;src:url(polices/naskh.otf);font-display:swap}
+@font-face{font-family:Hafs;src:url(polices/hafs.ttf);font-display:swap}
+:root{--fond:#F6F3FC;--carte:#FFFFFF;--encre:#1A1430;--doux:#5F5678;--filet:#E2DAF3;--violet:#7A45DE;--sur:#FFFFFF;--lilas:#E9DFFD;--garde:#1F7A4D;--revoir:#A8481F;--voile:rgba(17,14,32,.82)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fond:#141021;--carte:#1F1933;--encre:#F2EEFB;--doux:#B3A8CC;--filet:#352B52;--violet:#A987F2;--sur:#17102B;--lilas:#2E2350;--garde:#6FD3A0;--revoir:#F0A27C;--voile:rgba(5,3,12,.88)}}
+:root[data-theme="dark"]{--fond:#141021;--carte:#1F1933;--encre:#F2EEFB;--doux:#B3A8CC;--filet:#352B52;--violet:#A987F2;--sur:#17102B;--lilas:#2E2350;--garde:#6FD3A0;--revoir:#F0A27C;--voile:rgba(5,3,12,.88)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fond);color:var(--encre);font:500 17px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1180px;margin:0 auto;padding:40px 16px 96px}
+h1,h2{font-family:"DM Sans",system-ui,sans-serif;letter-spacing:-.02em;font-weight:800}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.intro{max-width:62ch;margin:0 0 10px;color:var(--doux);font-size:18px}
+.intro b{color:var(--encre);font-weight:700}
+.barre{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 10px}
+button{font:700 16px/1.15 "Plus Jakarta Sans",sans-serif;color:var(--encre);cursor:pointer}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.barre button{font-weight:600;font-size:15px;padding:12px 16px;border-radius:999px;border:1px solid var(--filet);background:var(--carte)}
+.barre button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:var(--sur)}
+.compte{color:var(--doux);font-size:15px;margin:0 0 22px;min-height:23px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:26px 18px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+.v{display:flex;flex-direction:column;gap:9px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;width:100%}
+.img{position:relative;aspect-ratio:9/16;border-radius:92px 92px 16px 16px;overflow:hidden;background:var(--violet)}
+.img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.v:hover .img img{transform:scale(1.035)}
+.img span{position:absolute;bottom:10px;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px}
+.duree{right:10px;background:rgba(17,14,32,.78);color:#fff;font-variant-numeric:tabular-nums}
+.etat{left:10px;background:var(--carte)}
+.etat.garder{color:var(--garde)}.etat.revoir{color:var(--revoir)}
+.t{font-weight:700;line-height:1.25;font-size:16.5px}
+.q{color:var(--doux);font-size:14px;line-height:1.35}
+.vide{color:var(--doux);padding:30px 0}
+dialog{border:0;padding:0;margin:auto;width:min(980px,100vw);max-width:100vw;max-height:100dvh;background:var(--carte);color:var(--encre);border-radius:26px;overflow:auto}
+dialog::backdrop{background:var(--voile)}
+.dedans{display:grid;grid-template-columns:minmax(0,1fr)}
+video{display:block;width:100%;max-height:72dvh;background:#110E20;object-fit:contain}
+.texte{padding:20px 18px 24px;display:flex;flex-direction:column;gap:18px}
+.texte h2{margin:0;font-size:26px;line-height:1.12}
+.texte button{padding:15px 14px;border-radius:16px;border:1.5px solid var(--filet);background:none}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choix .g[aria-pressed="true"]{background:var(--garde);border-color:var(--garde);color:var(--carte)}
+.choix .r[aria-pressed="true"]{background:var(--revoir);border-color:var(--revoir);color:var(--carte)}
+textarea{display:block;width:100%;min-height:76px;margin-top:6px;resize:vertical;font:500 16px/1.45 "Plus Jakarta Sans",sans-serif;padding:13px 14px;border-radius:16px;border:1.5px solid var(--filet);background:var(--fond);color:var(--encre)}
+label,.sous{font-size:14.5px;font-weight:600;color:var(--doux)}
+.dit{min-height:20px;font-size:14px;color:var(--doux);margin-top:4px}
+.avant{padding:14px;border-radius:16px;background:var(--lilas);font-size:15.5px}
+.avant b{display:block;color:var(--revoir)}
+.rel{padding:14px 0 0;border-top:1px solid var(--filet)}
+.rel+.rel{margin-top:14px}
+.ar{margin:0;font:400 27px/1.95 Naskh,serif;direction:rtl;text-align:right}
+.ar.coran{font-family:Hafs,serif}
+.rel p+p{margin:4px 0 0}
+.rel .fr{font-size:15px}
+.leg{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px;padding:14px;border-radius:16px;background:var(--lilas);font-size:15px}
+.deux,.nav{display:flex;flex-wrap:wrap;gap:10px}
+.deux button,.nav button{flex:1 1 auto}
+.texte .plein{background:var(--violet);border-color:var(--violet);color:var(--sur)}
+.texte .plein[aria-busy="true"]{opacity:.7;cursor:progress}
+@media (min-width:820px){.dedans{grid-template-columns:400px minmax(0,1fr);align-items:start;background:linear-gradient(to right,#110E20 400px,transparent 400px)}video{max-height:none;height:min(711px,100dvh);position:sticky;top:0}.texte{padding:30px 30px 28px}main{padding-top:64px}ol{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:34px 22px}.img{border-radius:110px 110px 18px 18px}}
+@media (prefers-reduced-motion:reduce){.img img{transition:none}}
+</style>
+<main>
+<h1>Vos vidéos, à valider</h1>
+<p class="intro">Touchez une vidéo, regardez-la, puis dites <b>Je garde</b> ou <b>À revoir</b>. Vos choix s'enregistrent tout de suite et je les lis. <b>Rien n'est publié.</b></p>
+<p class="intro">Un programme a contrôlé les voix mot à mot, mais je ne les entends pas comme vous : si un ton sonne faux, dites-le.</p>
+<p class="intro" id="suite" hidden></p>
+<div class="barre" role="group" aria-label="Quelles vidéos montrer"></div>
+<p class="compte" aria-live="polite"></p>
+<ol></ol>
+<p class="vide" hidden>Aucune vidéo ici pour l'instant.</p>
+</main>
+<dialog aria-labelledby="dt"><div class="dedans">
+<video controls playsinline preload="none"></video>
+<div class="texte">
+<div><h2 id="dt"></h2><p class="q" id="dq" style="margin:8px 0 0"></p></div>
+<div class="avant" hidden><b>Avant de la publier</b><span></span></div>
+<div class="choix"><button class="g" type="button" aria-pressed="false">Je garde</button><button class="r" type="button" aria-pressed="false">À revoir</button></div>
+<div><label for="note">Ce qu'il faut changer (facultatif)</label><textarea id="note"></textarea><div class="dit" id="dn" aria-live="polite"></div></div>
+<div id="paroles" hidden><div class="sous" style="margin-bottom:10px">Les paroles à relire</div><div></div></div>
+<div><div class="sous">Le texte à coller sous la vidéo</div><div class="leg"></div>
+<div class="deux"><button type="button" class="copier">Copier ce texte</button><button type="button" class="plein" hidden>Télécharger la vidéo</button></div><div class="dit" id="dv" aria-live="polite"></div></div>
+<div class="nav"><button type="button" class="av">Précédente</button><button type="button" class="ap">Suivante</button><button type="button" class="fermer">Fermer</button></div>
+</div></div></dialog>
+<script>
+const V=/*DONNEES*/[],TOTAL=/*TOTAL*/0;
+const FILTRES=[["toutes","Toutes"],["valeur","Utiles"],["inscription","Inscription"],["avoir","À regarder"],["garder","Gardées"],["revoir","À revoir"],["rel","Paroles à relire"]];
+const $=(s,r=document)=>r.querySelector(s),avis={},ol=$("ol"),dlg=$("dialog"),vid=$("video"),note=$("#note"),dn=$("#dn"),dv=$("#dv"),plein=$(".plein");
+const el=(b,c,t)=>{const e=document.createElement(b);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
+let filtre="toutes",ouvert=-1,db=null,telecharger=null,minuteur=0;
+const min=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const choix=v=>avis[v.id]?.choix||"";
+const visible=v=>filtre==="toutes"||(filtre==="avoir"?!choix(v):filtre==="garder"||filtre==="revoir"?choix(v)===filtre:filtre==="rel"?v.rel.length>0:v.fam===filtre);
+for(const[c,t]of FILTRES){const b=el("button","",t);b.type="button";b.dataset.c=c;b.setAttribute("aria-pressed",c===filtre);
+b.onclick=()=>{filtre=c;document.querySelectorAll(".barre button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===c));dessiner()};$(".barre").append(b)}
+const cartes=V.map((v,i)=>{const li=el("li"),b=el("button","v"),im=el("div","img"),g=el("img"),e=el("span","etat");b.type="button";g.loading="lazy";g.alt="";g.src="apercus/"+v.id+".jpg";e.hidden=true;
+im.append(g,el("span","duree",min(v.s)),e);b.append(im,el("span","t",v.n+". "+v.titre),el("span","q",(v.fam==="inscription"?"Inscription":"Utile")+" · jour "+v.jour+", "+v.moment));b.onclick=()=>ouvrir(i);li.append(b);ol.append(li);return{li,e}});
+function dessiner(){let n=0;V.forEach((v,i)=>{const a=choix(v),c=cartes[i];c.li.hidden=!visible(v);if(!c.li.hidden)n++;c.e.hidden=!a;c.e.className="etat "+a;c.e.textContent=a==="garder"?"Gardée":a==="revoir"?"À revoir":""});
+const g=V.filter(v=>choix(v)==="garder").length,r=V.filter(v=>choix(v)==="revoir").length;$(".compte").textContent=V.length+" vidéos : "+g+" gardées, "+r+" à revoir, "+(V.length-g-r)+" à regarder.";$(".vide").hidden=n>0}
+function choixVu(){const a=choix(V[ouvert]);$(".g").setAttribute("aria-pressed",a==="garder");$(".r").setAttribute("aria-pressed",a==="revoir")}
+function ouvrir(i){noter();ouvert=i;const v=V[i];vid.src="apercus/"+v.id+".mp4";vid.poster="apercus/"+v.id+".jpg";$("#dt").textContent=v.n+". "+v.titre;
+$("#dq").textContent=(v.fam==="inscription"?"Vidéo d'inscription":"Vidéo utile")+" · "+min(v.s)+" · proposée le jour "+v.jour+", "+v.moment;
+$(".avant").hidden=!v.avant;$(".avant span").textContent=v.avant;note.value=avis[v.id]?.note||"";$(".leg").textContent=v.leg;dn.textContent=dv.textContent="";$(".copier").textContent="Copier ce texte";
+$("#paroles").hidden=!v.rel.length;$("#paroles").lastElementChild.replaceChildren(...v.rel.map(p=>{const d=el("div","rel"),a=el("p",p.coran?"ar coran":"ar",p.ar);a.lang="ar";d.append(a,el("p","sous",p.ref),el("p","fr","Dit en français : "+p.fr));return d}));
+choixVu();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;vid.play().catch(()=>{})}
+function pas(d){let i=ouvert;do{i+=d}while(i>=0&&i<V.length&&!visible(V[i]));if(i>=0&&i<V.length)ouvrir(i)}
+async function garder(id,x){const avant=avis[id];avis[id]={choix:"",note:"",...avant,...x,le:new Date().toISOString()};const ici=()=>V[ouvert]?.id===id;dessiner();if(ouvert>=0)choixVu();
+if(!db){dn.textContent="Vos choix ne peuvent pas être enregistrés ici : ouvrez la page dans votre compte Claude.";return}
+if(ici())dn.textContent="Enregistrement…";try{await db.doc("avis/"+id).set(avis[id]);if(ici())dn.textContent="Enregistré."}catch(e){if(avant)avis[id]=avant;else delete avis[id];dessiner();if(ouvert>=0)choixVu();if(ici())dn.textContent="Pas enregistré. Réessayez dans un instant."}}
+const basculer=c=>()=>garder(V[ouvert].id,{choix:choix(V[ouvert])===c?"":c});
+$(".g").onclick=basculer("garder");$(".r").onclick=basculer("revoir");
+function noter(){if(!minuteur)return;clearTimeout(minuteur);minuteur=0;garder(V[ouvert].id,{note:note.value})}
+note.oninput=()=>{clearTimeout(minuteur);minuteur=setTimeout(noter,900)};
+$(".copier").onclick=async()=>{try{await navigator.clipboard.writeText(V[ouvert].leg);$(".copier").textContent="Copié"}catch{const r=document.createRange();r.selectNodeContents($(".leg"));const s=getSelection();s.removeAllRanges();s.addRange(r);$(".copier").textContent="Sélectionné : copiez"}};
+plein.onclick=async()=>{if(plein.getAttribute("aria-busy")==="true")return;const v=V[ouvert];plein.setAttribute("aria-busy","true");plein.textContent="Préparation…";dv.textContent="";
+try{const r=await fetch(v.pleine?"/_blob/"+v.pleine:"apercus/"+v.id+".mp4");if(!r.ok)throw 0;await telecharger.save({filename:"Rewayah "+v.n+" "+v.titre.replace(/[^\p{L}\p{N} '-]/gu,"").trim()+".mp4",data:await r.blob()});dv.textContent="Vidéo enregistrée sur votre appareil."}
+catch(e){dv.textContent=e?.code==="declined"?"":"La vidéo n'a pas pu être enregistrée ici. Essayez dans un navigateur, ou demandez-la-moi."}
+plein.setAttribute("aria-busy","false");plein.textContent="Télécharger la vidéo"};
+$(".av").onclick=()=>pas(-1);$(".ap").onclick=()=>pas(1);$(".fermer").onclick=()=>dlg.close();
+dlg.addEventListener("close",()=>{noter();vid.pause();vid.removeAttribute("src");vid.load();ouvert=-1});
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+if(TOTAL>V.length){$("#suite").hidden=false;$("#suite").textContent="Il y en aura "+TOTAL+" en tout : les "+(TOTAL-V.length)+" autres arrivent ici, à cette même adresse, dès qu'elles sont finies."}
+dessiner();
+(async()=>{if(!window.claude?.use)return;window.claude.use("downloads").then(d=>{telecharger=d;plein.hidden=!d}).catch(()=>{});
+db=await window.claude.use("db");if(!db)return;db.collection("avis").onSnapshot(s=>{s.docs.forEach(d=>{const x=d.data();if(x)avis[d.id]={...x}});dessiner();if(ouvert>=0)choixVu()},()=>{})})();
+</script>

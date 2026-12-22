@@ -15,8 +15,9 @@ for v in sys.argv[2:]:
         e = B[p].get(l["id"])
         if not e or not os.path.exists(f"{d}/{l['id']}.{p}.wav"): return -20.0
         n = len((l.get("dit") or l["texte"]).split()); s = e["b"] - e["a"]; debit = n / max(0.2, s)
-        r = -7 * (1 - e["justes"]) + 0.55 * min(e["melodie"], 4)
-        if e["intrus"] > 60: r -= 6
+        r = -7 * (1 - e["justes"]) * (0.3 if n <= 3 and e["justes"] < 0.5 else 1) + 0.55 * min(e["melodie"], 4)  # « Deux ? » : trop court pour que la machine le reconnaisse
+        # Sous 165 Hz pendant un moment : l'autre voix, ou seulement une fin de phrase éraillée quand la voix reste la bonne.
+        if e["intrus"] > 60: r -= 6 if e["voix"] < 0.08 or e["intrus"] > 300 else 1.2
         if e["voix"] < 0.0: r -= 2.5
         if debit > 5.6 or (n > 3 and debit < 1.5): r -= 1.5  # avalée, ou traînée
         return r

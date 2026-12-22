@@ -39,9 +39,16 @@ if len(sys.argv) > 2:
 
 C = lambda n, a=0, b=None: {"ar": verset(n, a, b), "ref": "Coran " + n, "coran": True}
 H = lambda cle, ref, a=0, b=None: {"ar": hadith(cle, a, b), "ref": ref}
-# Les paroles des dix premières vidéos, déjà montrées au directeur (page de stratégie).
-import ast
-A = next(ast.literal_eval(n.value) for n in ast.parse(open(os.path.dirname(os.path.abspath(__file__)) + "/page-strategie/faire.py").read()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "ARABE")
+# Les paroles des dix premières vidéos, qui ne viennent pas d'un article ; montrées au directeur le 22/12/2026.
+A = {
+    "v01a": ("وَقَدْ تَعَلَّمَ أَصْحَابُ النَّبِيِّ ﷺ فِي كِبَرِ سِنِّهِمْ", 0),
+    "v02": ("ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", 1),
+    "v04": ("فَإِنَّ مَنْعَ الصَّبِيِّ مِنَ اللَّعِبِ وَإِرْهَاقَهُ إِلَى التَّعَلُّمِ دَائِمًا يُمِيتُ قَلْبَهُ وَيُبْطِلُ ذَكَاءَهُ وَيُنَغِّصُ عَلَيْهِ الْعَيْشَ حَتَّى يَطْلُبَ الْحِيلَةَ فِي الْخَلَاصِ مِنْهُ رَأْسًا", 0),
+    "v06": ("كَانَ يَلْقَاهُ فِي كُلِّ لَيْلَةٍ مِنْ رَمَضَانَ فَيُدَارِسُهُ الْقُرْآنَ", 0),
+    "v07a": ("إِذَا مَاتَ الإِنْسَانُ انْقَطَعَ عَنْهُ عَمَلُهُ إِلاَّ مِنْ ثَلاَثَةٍ إِلاَّ مِنْ صَدَقَةٍ جَارِيَةٍ أَوْ عِلْمٍ يُنْتَفَعُ بِهِ أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ", 0),
+    "v07b": ("مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ", 0),
+    "v08": ("صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ", 1),
+}
 V = lambda cle, ref: {"ar": A[cle][0], "ref": ref, **({"coran": True} if A[cle][1] else {})}
 exec(open(os.path.dirname(os.path.abspath(__file__)) + "/sources_liste.py").read())
 for x in S.values(): x["ar"] = x["ar"].replace("صلى الله عليه وسلم", "ﷺ")

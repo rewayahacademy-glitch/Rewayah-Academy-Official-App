@@ -6,6 +6,22 @@
  "demande": "envoyer",
  "images": [
   {
+   "type": "mot",
+   "de": "l3",
+   "a": "l4",
+   "lignes": [
+    {
+     "t": "4 reproches",
+     "q": "l3:Quatre"
+    },
+    {
+     "t": "0 retenu",
+     "q": "l4:retenu",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
    "type": "liste",
    "de": "l7",
    "a": "l9",

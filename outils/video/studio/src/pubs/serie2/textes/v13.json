@@ -6,6 +6,21 @@
  "demande": "enregistrer",
  "images": [
   {
+   "type": "mot",
+   "de": "l6",
+   "lignes": [
+    {
+     "t": "« Qu'est-ce qui",
+     "q": "l6:qui"
+    },
+    {
+     "t": "est dur ? »",
+     "q": "l6:dur",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
    "type": "liste",
    "de": "l7",
    "a": "l10",

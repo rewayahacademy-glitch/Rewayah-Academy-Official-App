@@ -7,16 +7,6 @@
  "fin": 2.6,
  "images": [
   {
-   "type": "chaine",
-   "de": "l2",
-   "a": "l8",
-   "n": 7,
-   "titre": "C'est pour qui ?",
-   "q": "l2:adolescent",
-   "qFin": "l7:fin",
-   "qVous": "l8:maintenant"
-  },
-  {
    "type": "scene",
    "de": "l9",
    "titre": "Troisième promotion",
@@ -56,28 +46,32 @@
    "qui": "k",
    "texte": "Pour l'enfant qui a déjà arrêté une fois.",
    "en": "For the child who already quit once.",
-   "s": "tendre"
+   "s": "tendre",
+   "c": "gros"
   },
   {
    "id": "l2",
    "qui": "b",
    "texte": "Pour l'adolescent qui remue les lèvres, et qui n'ose pas le dire.",
    "en": "For the teenager who just moves his lips, and doesn't dare say so.",
-   "s": "touche"
+   "s": "touche",
+   "c": "gros"
   },
   {
    "id": "l3",
    "qui": "k",
    "texte": "Pour la maman qui attend que tout le monde dorme, pour essayer de lire.",
    "en": "For the mother who waits until everyone's asleep to try to read.",
-   "s": "touche"
+   "s": "touche",
+   "c": "gros"
   },
   {
    "id": "l4",
    "qui": "b",
    "texte": "Pour le papa de quarante ans, qui a peur qu'on se moque.",
    "en": "For the forty-year-old father, afraid of being laughed at.",
-   "s": "tendre"
+   "s": "tendre",
+   "c": "gros"
   },
   {
    "id": "l5",
@@ -85,14 +79,15 @@
    "texte": "Pour la grand-mère qui connaît la Fatiha par cœur, et qui n'a jamais lu une lettre.",
    "en": "For the grandmother who knows Al-Fatiha by heart, and has never read a letter.",
    "s": "tendre",
-   "g": "coeur"
+   "c": "gros"
   },
   {
    "id": "l6",
    "qui": "b",
    "texte": "Pour ceux qui vivent loin de tout.",
    "en": "For those who live far from everything.",
-   "s": "tendre"
+   "s": "tendre",
+   "c": "gros"
   },
   {
    "id": "l7",

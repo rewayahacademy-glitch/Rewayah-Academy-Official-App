@@ -3,19 +3,35 @@
 La session qui a produit les 11 vidéos s'arrête ici. Tout ce qu'il faut pour continuer est dans ce fichier, dans le dépôt
 et dans le dépôt Hugging Face **privé** `rewayah/voix-rewayah`. Ne rien redemander au directeur qui soit écrit ici.
 
+## 00. État au 22/12/2026, midi (lire avant tout le reste)
+
+- **Le directeur a approuvé** les voix et le ton de la vidéo 6 A et de la vidéo 11 (« J'aime bien la 6 A et la 11 »), demandé de baisser
+  les bruits de transition (fait), puis : « c'est bon tu peux te lancer sur la production de toutes les vidéos. Quand tu auras fini les
+  vidéos actuelles tu élargis, à mon réveil je veux au moins une cinquantaine de vidéos toutes plus pertinentes et percutantes que
+  l'autre. Toujours pense à donner de la valeur et pour les pubs à s'inscrire traite les douleurs, les inquiétudes, les problèmes des
+  prospects potentiels. […] Et surtout quand tout sera mûr tu écris une skill utilisable pour toutes les sessions futures ».
+- **Troisième promotion** (directeur, 22/12) : « l'inscription actuelle, il s'agit de la troisième promotion. […] l'inscription pour 2027,
+  c'est pour la troisième. […] il faut attirer les gens. Il faut savoir les convaincre. » Il n'est pas nécessaire de refaire les anciennes.
+- **WhatsApp officiel** (directeur, 22/12) : +44 20 4620 6465, « ajoute-le où c'est nécessaire » : fin de toutes les vidéos, page de contact
+  du site (cinq langues, visible seulement après fusion).
+- **Les vidéos de référence** (« les deux vieux experts ») sont dans le dépôt Hugging Face privé, `serie-2026-12/videos-reference/` : peins
+  une scène, coupe le son, commence au sommet. Les leçons sont dans la compétence `videos-rewayah`, section 3.
+- **Comment on fabrique maintenant** : compétence `.claude/skills/videos-rewayah` ; un fichier de texte par vidéo, `usine.sh` fait le reste.
+- **Accord de publication : non donné.** Produire n'est pas publier.
+
 ## 0. Suite donnée le 22/12/2026 (lire d'abord)
 
 - Stratégie, textes, images prévues, contradictions trouvées : `STRATEGIE-2026-12-22.md`. Page du directeur :
-  https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH (source : `outils/video/serie-voix/page-strategie/`).
+  https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH (devenue la page « Vos vidéos, à valider », source : `outils/video/serie-voix/page-videos/`).
 - Nouveau moteur, nouveaux présentateurs, nouvelle chaîne de fabrication : `outils/video/studio/src/pubs/serie2/LISEZ-MOI.md`.
   Il remplace les §3 et §6 ci-dessous pour toute vidéo refaite ; les vidéos du 21/12 restent dans `src/pubs/serie/`.
 - Premier envoi : la vidéo 6 en deux versions (à deux, un seul). **Réponse du directeur (22/12) : « J'aime bien les 2 styles
   surtout le dialogue, il faut juste que ça soit plus chaleureux entre les deux, avec une voix moins monotone, et plus
   naturelle c'est tout. »** Deuxième envoi le même jour : la vidéo 6 à deux, plus chaleureuse, avec deux paires de voix (A :
-  nouvelles voix ; B : timbres du 21/12), et « Comment s'inscrire » dans le même ton. **Il doit encore choisir A ou B ; rien
-  n'est publié.** Les neuf autres (textes déjà réécrits dans ce ton) se font après son choix.
+  nouvelles voix ; B : timbres du 21/12), et « Comment s'inscrire » dans le même ton. **Il a choisi A (22/12, matin) ; rien
+  n'est publié.**
 - La méthode des voix a changé : tout le dialogue d'un seul souffle (`dialogue.py`), plus de phrases lues une par une.
-  La règle « Sayyid Bilal : ref_b, Sayyida Khadija : voix A » du §4 est suspendue à son choix.
+  La règle « Sayyid Bilal : ref_b, Sayyida Khadija : voix A » du §4 est abandonnée : ce sont les voix A de la vidéo 6 (voir la compétence).
 - Dépôt Hugging Face privé, sous `serie-2026-12/` : `studio-public/audio/v06d`, `v06s`, `v11`, `bruits`,
   `studio-public/silhouette`, `videos-essai-2026-12-22`. `restaurer.sh` les remet en place.
 - Appris ce jour-là : dans une session cloud, mettre une tâche en pause (`kill -STOP`) l'arrête pour de bon ; la voix de
