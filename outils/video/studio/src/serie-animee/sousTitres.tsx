@@ -28,7 +28,7 @@ export const SousTitres: React.FC<{ T: Temps }> = ({ T }) => {
         const mc = morceaux(l.mots), k = Math.max(0, mc.findIndex((m, j) => j === mc.length - 1 || t < mc[j + 1][0].a - 0.05)), m = mc[k], frais = lisse((t - Math.max(l.a - 0.06, m[0].a - 0.1)) / 0.12), sort = 1 - lisse((t - sortie(l) + 0.1) / 0.1);
         const en = mc.length > 1 ? decoupeAnglais(l.en, mc.length)[k] : l.en, total = m.reduce((q, x) => q + x.mot.length + 1, 0), taille = total <= 12 ? 78 : total <= 26 ? 66 : 58;
         return (
-          <div key={l.id} style={{ position: "absolute", left: 60, right: 60, top: (l.y ?? 1392) - (tout.length - 1 - i) * 176, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: frais * sort, transform: `translateY(${(1 - frais) * 12}px)` }}>
+          <div key={l.id} style={{ position: "absolute", ...(l.x ? { left: Math.max(24, l.x - (l.l ?? 460) / 2), width: Math.min(l.l ?? 460, 1056 - Math.max(24, l.x - (l.l ?? 460) / 2)) } : { left: 60, right: 60 }), top: (l.y ?? 1392) - (l.x ? 0 : (tout.length - 1 - i) * 176), display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: frais * sort, transform: `translateY(${(1 - frais) * 12}px)` }}>
             <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: taille, lineHeight: 1.12, letterSpacing: -1, textAlign: "center", textWrap: "balance", maxWidth: 900 }}>
               {m.map((x, j) => { const actif = t >= x.a - 0.04 && t < Math.max(x.b, x.a + 0.16) + 0.04, dit = t >= x.a - 0.04; return <React.Fragment key={j}>{j > 0 && " "}<span style={{ color: actif ? TEINTE[l.qui] : dit ? C.blanc : "#E4D9F7", opacity: dit ? 1 : 0.92, ...contour(15) }}>{x.mot}</span></React.Fragment>; })}
             </div>

@@ -3,17 +3,36 @@
 Cahier : `docs/current/marque/mini-serie/ORDRE-MINI-SERIE-2026-12-22.md`. Tout est dessiné en code : aucune image toute faite, aucun personnage emprunté.
 
 **Ce dossier est public. L'histoire ne l'est pas** : textes des épisodes, mise en scène et fin vivent dans `prive/` (jamais envoyé sur GitHub), rangé dans le dépôt
-Hugging Face privé `rewayah/voix-rewayah`, `serie-2026-12/mini-serie/`.
+Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`ecriture/`, `studio-prive/`, `voix/`, `episodes/`). Commencer par `ecriture/DECISIONS.md`.
+
+## Les briques
 
 | Fichier | Ce qu'il fait |
 | :--- | :--- |
 | `maths.ts` | courbes, membres, et le ressort qui donne la vie au mouvement (`suivre`) |
-| `tete.ts` | la tête qui tourne vraiment, les yeux, les sourcils, la bouche, le voile |
+| `tete.ts` | la tête qui tourne vraiment, les yeux, les sourcils, la bouche, le voile, les larmes |
 | `mains.ts` | les mains, doigt par doigt |
 | `gens.ts` | les cinq personnages en corps entier : `personnage(nom, etat, id)` ; `pose(nom, { … })` pour écrire une pose |
 | `humeurs.ts` | la bibliothèque des visages (le rire qu'on avale, le regard noir…) |
-| `objets.ts` | la pantoufle, la boîte, la valise, les objets, et le chat |
-| `decors.ts` | la cuisine, la table, la lampe |
+| `objets.ts` | la pantoufle, la boîte, la lettre, la valise, le frigo vu de dedans, et le chat |
+| `decors.ts` | la cuisine, le couloir, la table, la lampe. Après un changement : `node outils/decors.mjs` |
 | `lumiere.ts` | la lumière du soir, de la nuit, du jour, posée d'un coup sur le décor et les gens |
+| `jeu.ts` | `acteur(nom, cles, duree, parole, debut)` : des poses datées, le reste vient tout seul (élan, rebond, tissu en retard, marche, rire, sanglot) |
+| `plan.tsx` | un plan de cinéma : caméra, décor, lumière, premier plan flou |
+| `mise.ts` | de quoi monter une scène vite : places, table, valise, gros plans d'objets, « z » du ronflement |
+| `episode.ts` | la fiche d'un épisode (plans, répliques, bruits) : l'image et le son lisent la même |
+| `sousTitres.tsx` | français et anglais, titre de la série, signature |
+| `portraits.tsx` | chacun en quatre secondes, avec le geste qui dit qui il est |
 
-Règles qui comptent : une seule lumière pour toute l'image ; les yeux partent avant la tête, la tête avant le corps ; une pose se tient ; le Coran est en haut, dans son étui, personne ne joue à côté.
+## Faire un épisode
+
+1. Écrire `prive/epNN.json` (plans, répliques, durées devinées) et `prive/epNN.tsx` (la mise en scène). Regarder : `node src/serie-animee/outils/planche.mjs epNN planche.png "0,1.5,3" 270 12`.
+2. Les voix, **sans aucun rendu en même temps**. Khadija et Bilal : `serie-voix/dialogue.py`. Les autres : `serie-voix/voix_decrite.py`, toutes les répliques d'une personne d'un seul souffle.
+   Puis `outils/decouper.py` (une voix par réplique), `outils/caler.py` (chaque mot, les lèvres). Caler les durées des plans sur les vraies voix.
+3. Les bruits : `outils/bruits_vrais.py` (enregistrements du domaine public), posés dans la fiche ; `outils/melange.py` fait tout le son.
+4. Rendre, coller le son, finir avec `serie-voix/finir.py`. Un agent qui n'a rien lu regarde. Ranger dans le dépôt privé.
+
+## Règles qui comptent
+
+Une seule lumière pour toute l'image. Les yeux partent avant la tête, la tête avant le corps. Une pose se tient. On ne coupe personne au bord de l'image. Le Coran est en haut, dans son étui, personne ne
+joue à côté. Aucun sous-titre par-dessus l'objet qu'on doit voir. Ce qu'on entend d'important se voit aussi : beaucoup regardent sans le son.

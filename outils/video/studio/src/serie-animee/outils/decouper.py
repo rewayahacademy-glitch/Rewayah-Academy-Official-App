@@ -18,10 +18,19 @@ def main(fiche, qui, prise, sortie):
     with torch.inference_mode(): em, _ = modele(ta.functional.resample(torch.tensor(x, dtype=torch.float32)[None], sr, 16000))
     ali, sc = ta.functional.forced_align(em, torch.tensor([[dico[c] for c in suite]], dtype=torch.int32), blank=0); sp = ta.functional.merge_tokens(ali[0], sc[0].exp()); r = len(x) / sr / em.shape[1]
     pas = int(sr * 0.01); e = np.array([np.sqrt(np.mean(x[i:i + pas] ** 2) + 1e-12) for i in range(0, len(x) - pas, pas)]); e = np.convolve(e, np.ones(5) / 5, "same")
-    def creux(t0, t1):
-        """L'instant le plus calme entre deux répliques."""
-        i, j = max(0, int(t0 * 100)), min(len(e), max(int(t0 * 100) + 1, int(t1 * 100))); return (i + int(np.argmin(e[i:j]))) / 100
-    coupes = [0.0] + [creux(sp[bornes[k][1] - 1].end * r, sp[bornes[k + 1][0]].start * r) for k in range(len(L) - 1)] + [len(x) / sr]
+    seuil = max(0.0035, 0.05 * np.percentile(e, 98))
+    def creux(t1):
+        """Juste avant la réplique qui commence vers `t1` : la fin du dernier silence (0,12 s au moins) qui la précède."""
+        k = min(len(e) - 1, int((t1 + 0.07) * 100))
+        while k > 0:
+            if e[k] < seuil:
+                m = k
+                while m > 0 and e[m] < seuil: m -= 1
+                if k - m >= 12: return max((m + k) / 200, k / 100 - 0.09)
+                k = m
+            k -= 1
+        return max(0.0, t1 - 0.05)
+    coupes = [0.0] + [creux(sp[bornes[k + 1][0]].start * r) for k in range(len(L) - 1)] + [len(x) / sr]
     for k, l in enumerate(L):
         a, b = bornes[k]; note = float(np.mean([s.score for s in sp[a:b]])); y = x[int(coupes[k] * sr):int(coupes[k + 1] * sr)]; sf.write(f"{sortie}/{l['id']}.wav", y, sr, subtype="PCM_16")
         print(f"{l['id']}  {coupes[k]:6.2f} à {coupes[k + 1]:6.2f}  parole {sp[a].start * r:6.2f} à {sp[b - 1].end * r:6.2f}  note {note:.2f}{'  À REVOIR' if note < 0.35 else ''}  {l['texte']}")

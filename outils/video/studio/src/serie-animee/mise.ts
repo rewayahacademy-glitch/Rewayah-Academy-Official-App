@@ -22,7 +22,7 @@ export const boiteEnPlace = (dx = 0, a = 0) => O.pose(O.boite(), PLACARD.x + 88 
 export const chaussures = () => O.pose(O.chaussures(), PORTE.x + 272, 36);
 export const CHAT_HAUT = { x: PLACARD.x + 268, y: PLACARD.y - 152, k: 0.92 };
 /** La carte de la maîtresse, avec une lettre arabe dans la vraie police. */
-export const carte = (lettre: string, x: number, y: number, a = -3, k = 1) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${a}) scale(${k})">${O.carte()}<text x="0" y="-86" font-size="176" text-anchor="middle" fill="#50279B" font-family="'Uthman Taha Naskh'">${lettre}</text></g>`;
+export const carte = (lettre: string, x: number, y: number, a = -3, k = 1, crayon = "") => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${a}) scale(${k})">${O.carte()}${crayon}<text x="0" y="-86" font-size="176" text-anchor="middle" fill="#50279B" font-family="'Uthman Taha Naskh'">${lettre}</text></g>`;
 export { cuisine, lampe, PLACARD, PORTE };
 /** Vue d'en haut : la nappe remplit l'image. Pour les gros plans d'objets (une lettre, des ciseaux, un cahier). */
 export const toile = (l = 1400, h = 2200) => `${table().slice(0, table().indexOf("</defs>") + 7)}<rect x="${-l / 2}" y="${-h / 2}" width="${l}" height="${h}" fill="#F6E6D6"/><g transform="scale(1.5)"><rect x="${-l / 3}" y="${-h / 3}" width="${l / 1.5}" height="${h / 1.5}" fill="url(#cire)" opacity=".72"/></g>`;
@@ -38,3 +38,5 @@ export const zzz = (t: number, x: number, y: number, ronfle: (t: number) => bool
   for (let i = Math.floor((t - 2.6) / 0.62); i * 0.62 <= t; i++) { const n = i * 0.62, a = t - n; if (a < 0 || a > 2.4 || !ronfle(n)) continue; const u = a / 2.4, c = (0.55 + u * 0.75 + (((i % 3) + 3) % 3) * 0.12) * k; s += `<text x="${n1(x + sens * (u * 300 + Math.sin(a * 2.4 + i) * 26) * k)}" y="${n1(y - u * 250 * k)}" font-family="'DM Sans',sans-serif" font-weight="800" font-size="${n1(92 * c)}" fill="#F2EBFF" stroke="#3A2378" stroke-width="${n1(13 * c)}" stroke-linejoin="round" paint-order="stroke" opacity="${n1(borne(a * 5) * borne((2.4 - a) * 1.6) * 10) / 10}" transform="rotate(${n1(Math.sin(a * 2 + i) * 12)} ${n1(x + sens * u * 300 * k)} ${n1(y - u * 250 * k)})">z</text>`; }
   return s;
 };
+/** Le bateau, dessiné au crayon par la petite maîtresse autour de la lettre ب : une voile, trois vagues. Se passe à `carte`. */
+export const BATEAU = `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-3 -134V-212M-3 -208L40 -152H-3M-14 -196L-40 -152H-14Z" stroke="#E08A2E" stroke-width="6" opacity=".9"/><path d="M-84 -66q9 -11 18 0t18 0M48 -66q9 -11 18 0t18 0M-70 -20q9 -10 18 0t18 0M34 -20q9 -10 18 0t18 0" stroke="#5B8BD8" stroke-width="5.5" opacity=".85"/></g>`;
