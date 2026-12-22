@@ -266,7 +266,7 @@ class PageGeneree(unittest.TestCase):
         # suspension le 4), avec la place gardée jusqu'au 15 et libérée le 16 (23/10) ; remboursement possible pendant
         # 14 jours à compter du paiement, moins les séances suivies (décision du 02/11/2026).
         plat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", self.tarifs_html).replace(NBSP, " "))
-        for attendu in ("Les dates du paiement", "14 jours Après le paiement", "Le 1er Le renouvellement du mois",
+        for attendu in ("Les dates du paiement", "14 jours Après le paiement", "Le 1er Le début du mois à payer",
                         "des rappels 7 jours, 3 jours et 1 jour avant", "Du 1er au 3", "À partir du 4 Sans paiement",
                         "La place est gardée jusqu’au 15", "Le 16 La place est libérée"):
             self.assertIn(attendu, plat)

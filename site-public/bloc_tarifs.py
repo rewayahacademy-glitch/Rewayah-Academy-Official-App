@@ -536,7 +536,7 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
              "Après le paiement, pour arrêter si le cours ne vous convient pas : nous vous remboursons ce que vous avez"
              " payé, moins les séances déjà suivies."),
             (f"Le {jour(c['renouvellement_jour'])}",
-             f"Le renouvellement du mois. Si le paiement n’est pas passé, des rappels {rappels} avant."),
+             f"Le début du mois à payer. Si le paiement n’est pas passé, des rappels {rappels} avant."),
             (f"Du {jour(grace[0])} au {jour(grace[-1])}",
              "Sans paiement, l’élève suit ses cours ; l’impayé s’affiche dans le compte."),
             (f"À partir du {jour(c['suspension_jour'])}",

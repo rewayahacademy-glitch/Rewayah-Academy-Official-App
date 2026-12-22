@@ -253,11 +253,31 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   // tout de suite.
   bool visible = visibilite.visible;
   bool aRelireAuRetour = false;
+  // Une fois par ouverture de l'application : la suite n'apprend rien.
+  bool dejaDit = false;
 
   void toutRelire() {
     for (final FamilleLecture famille in FamilleLecture.values) {
       invaliderFamille(ref, famille);
     }
+  }
+
+  void surveiller(String statut) {
+    if (dejaDit || nonRejointe != null || !Supervision.ecoutee) return;
+    nonRejointe = Timer(AppDelais.veilleNonRejointe, () {
+      nonRejointe = null;
+      // Cachee ou hors ligne, l'absence du canal est normale.
+      if (!visible || (ref.read(horsLigneProvider).value ?? false)) return;
+      dejaDit = true;
+      Supervision.signaler(
+        categorie: 'veille',
+        message: 'Veille temps reel : canal non rejoint',
+        donnees: <String, Object?>{
+          'statut': statut,
+          'role': ref.read(sessionProvider).role?.name ?? 'inconnu',
+        },
+      );
+    });
   }
 
   void ouvrir() {
@@ -267,21 +287,13 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
     // role seulement (jamais une personne). Sans supervision demarree (tests,
     // poste sans DSN), rien a prevenir.
     nonRejointe?.cancel();
-    nonRejointe = !Supervision.demarree
-        ? null
-        : Timer(AppDelais.veilleNonRejointe, () {
-            Supervision.signaler(
-              categorie: 'veille',
-              message: 'Veille temps reel : canal non rejoint',
-              donnees: <String, Object?>{
-                'role': ref.read(sessionProvider).role?.name ?? 'inconnu',
-              },
-            );
-          });
+    nonRejointe = null;
+    surveiller('ouverture');
     abonnement = port.ecouter().listen(
       (SignalVeille signal) {
         if (signal is CanalRejoint) {
           nonRejointe?.cancel();
+          nonRejointe = null;
           if (!visible) {
             aRelireAuRetour = true;
             return;
@@ -293,16 +305,9 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
       },
       onError: (Object erreur) {
         journalDev('Veille de fraicheur en erreur : ${erreur.runtimeType}');
-        if (erreur is ErreurCanalVeille) {
-          Supervision.signaler(
-            categorie: 'veille',
-            message: 'Veille temps reel : canal en erreur',
-            donnees: <String, Object?>{
-              'statut': erreur.statut,
-              'role': ref.read(sessionProvider).role?.name ?? 'inconnu',
-            },
-          );
-        }
+        // Un telephone qui se met en veille coupe le canal, qui se rejoint
+        // seul : seul un canal qui reste coupe se dit a la supervision.
+        if (erreur is ErreurCanalVeille) surveiller(erreur.statut);
       },
     );
   }

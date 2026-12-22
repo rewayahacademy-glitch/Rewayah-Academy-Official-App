@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/video/appareil_salle.dart';
 import 'package:rewayah_academy/core/video/garde_passage.dart';
 import 'package:rewayah_academy/core/video/libelle_appareil.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart'
@@ -23,6 +24,7 @@ import 'package:rewayah_academy/core/video/livekit_session_provider.dart'
 import 'package:rewayah_academy/core/video/second_appareil.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appareil.dart';
 import 'package:rewayah_academy/features/salle/passage_second_appareil.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -436,6 +438,51 @@ void main() {
         expect(conteneur.read(passageSalleProvider).phase, PhasePassage.aucune);
       },
     );
+
+    // Cours du 22/12/2026 : une eleve a rouvert la salle dans un second onglet
+    // du meme telephone ; l'autre onglet, qu'elle ne voyait pas, tenait la place.
+    test(
+      'un autre onglet du meme navigateur : elle entre sans attendre',
+      () async {
+        ecrireMemoireAppareil(
+          'rewayah.salle_ouverte.moi',
+          's1|autre-onglet|${DateTime.now().millisecondsSinceEpoch - 5000}',
+        );
+        addTearDown(() => effacerMemoireAppareil('rewayah.salle_ouverte.moi'));
+        reponses
+          ..add(
+            _conflit(<String, Object?>{
+              'passage': 'attendre',
+              'demande_id': 'd9',
+              'appareil_libelle': 'Chrome · iOS',
+            }),
+          )
+          ..add(_jeton);
+        expect((await service().acces('s1')).jeton, 'jwt');
+        expect(port.appels, <String>['repondre:d9:true']);
+        expect(corps[1]['demande_id'], 'd9');
+      },
+    );
+
+    test('un vrai second appareil demande toujours la permission', () async {
+      final int maintenant = DateTime.now().millisecondsSinceEpoch;
+      for (final String trace in <String>[
+        's1|autre-onglet|${maintenant - 60000}',
+        's2|autre-onglet|$maintenant',
+        's1|${identifiantAppareilSalle()}|$maintenant',
+      ]) {
+        ecrireMemoireAppareil('rewayah.salle_ouverte.moi', trace);
+        expect(placeTenueParUnAutreOnglet('s1'), isFalse, reason: trace);
+      }
+      effacerMemoireAppareil('rewayah.salle_ouverte.moi');
+      expect(placeTenueParUnAutreOnglet('s1'), isFalse);
+      retenirPlaceDansNavigateur('s1', eleveId: 'e1');
+      expect(
+        lireMemoireAppareil('rewayah.salle_ouverte.e1'),
+        startsWith('s1|${identifiantAppareilSalle()}|'),
+      );
+      effacerMemoireAppareil('rewayah.salle_ouverte.e1');
+    });
 
     test('refuse : l\'echec dit « refuse », aucun jeton', () async {
       reponses.add(

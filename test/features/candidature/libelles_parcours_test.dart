@@ -256,7 +256,7 @@ void main() {
     });
   }
 
-  test('en arabe, la paie se dit « الراتب », jamais « أجر »', () {
+  test('en arabe, la paie se dit « المكافأة », jamais « أجر »', () {
     // Le seul texte qui contient ces lettres est un autre mot (« سأجربه », « je
     // l'essaierai »), dans un message d'exemple.
     final List<String> fautes = <String>[];
@@ -272,12 +272,12 @@ void main() {
 
     parcourir(ar, '');
     expect(fautes, isEmpty);
-    // Et les textes de la paie du parcours disent bien « الراتب ».
+    // Le contrat de l'enseignant dit « المكافأة » : il est independant, « الراتب »
+    // dirait un salaire. Ce qu'il accepte ici porte le meme mot.
     final String conditions = jsonEncode(
       _sousArbre(ar, <String>['recrutement', 'questionnaire']),
     );
-    expect(conditions, contains('شروط الراتب'));
-    expect(conditions, contains('الراتب'));
+    expect(conditions, contains('شروط المكافأة'));
   });
 
   test('aucun mot interdit par mots-rewayah dans le questionnaire', () {

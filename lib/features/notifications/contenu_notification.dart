@@ -17,6 +17,7 @@ import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../admin_demandes_creneaux/libelles_demandes_creneaux.dart'
     show creneauEnMots;
+import '../carte_membre/textes_carte.dart' show dateCarte;
 import '../suivi_foyer/filtres_historique.dart'
     show dateLongueHistorique, heureMinute;
 
@@ -519,6 +520,12 @@ NotificationContenu contenuNotificationPour(
     'enfant_ajoute' => evenements.enfantAjoute,
     'eleve_depart_enregistre' => evenements.eleveDepartEnregistre,
     'dossier_attribue' => evenements.dossierAttribue,
+    'contrat_a_signer' => switch (DateTime.tryParse('${params['avant']}')) {
+      final DateTime d => t.contrats.notifications.aSigner(
+        date: dateCarte(t, d),
+      ),
+      null => t.contrats.notifications.aSignerSansDate,
+    },
     'studio' => switch (params['sujet']) {
       'bien' => t.studio.notifications.bien,
       'reprendre' => t.studio.notifications.reprendre,

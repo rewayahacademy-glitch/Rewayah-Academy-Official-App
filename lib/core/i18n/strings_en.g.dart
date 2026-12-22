@@ -43,6 +43,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$salle$en salle = _Traductions$salle$en._(_root);
 	@override late final _Traductions$presence$en presence = _Traductions$presence$en._(_root);
 	@override late final _Traductions$attente$en attente = _Traductions$attente$en._(_root);
+	@override late final _Traductions$contrats$en contrats = _Traductions$contrats$en._(_root);
 	@override late final _Traductions$accords$en accords = _Traductions$accords$en._(_root);
 	@override late final _Traductions$connexion$en connexion = _Traductions$connexion$en._(_root);
 	@override late final _Traductions$inscription$en inscription = _Traductions$inscription$en._(_root);
@@ -484,6 +485,38 @@ class _Traductions$attente$en extends Traductions$attente$fr {
 	@override String get refuseSansElement => 'You can contact the academy to find out what to do.';
 	@override String get illisible => 'Your account status cannot be displayed for now.';
 	@override String get horsLigne => 'Your account status will be displayed as soon as the network is back.';
+}
+
+// Path: contrats
+class _Traductions$contrats$en extends Traductions$contrats$fr {
+	_Traductions$contrats$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'My contract';
+	@override late final _Traductions$contrats$ligne$en ligne = _Traductions$contrats$ligne$en._(_root);
+	@override late final _Traductions$contrats$attente$en attente = _Traductions$contrats$attente$en._(_root);
+	@override String get langue => 'Reading language';
+	@override String get points => 'The main points';
+	@override String get texte => 'The full text';
+	@override String version({required Object version}) => 'Version ${version}';
+	@override late final _Traductions$contrats$pieces$en pieces = _Traductions$contrats$pieces$en._(_root);
+	@override late final _Traductions$contrats$parties$en parties = _Traductions$contrats$parties$en._(_root);
+	@override late final _Traductions$contrats$fonctions$en fonctions = _Traductions$contrats$fonctions$en._(_root);
+	@override late final _Traductions$contrats$nom$en nom = _Traductions$contrats$nom$en._(_root);
+	@override late final _Traductions$contrats$signature$en signature = _Traductions$contrats$signature$en._(_root);
+	@override late final _Traductions$contrats$manque$en manque = _Traductions$contrats$manque$en._(_root);
+	@override late final _Traductions$contrats$echec$en echec = _Traductions$contrats$echec$en._(_root);
+	@override String get fait => 'Contract signed.';
+	@override late final _Traductions$contrats$signe$en signe = _Traductions$contrats$signe$en._(_root);
+	@override String get precedents => 'Contracts signed earlier';
+	@override String get rien => 'When the academy asks you to sign a contract, it will be here.';
+	@override String get erreur => 'Your contract could not be read. Try again in a moment.';
+	@override late final _Traductions$contrats$identite$en identite = _Traductions$contrats$identite$en._(_root);
+	@override late final _Traductions$contrats$papiers$en papiers = _Traductions$contrats$papiers$en._(_root);
+	@override late final _Traductions$contrats$notifications$en notifications = _Traductions$contrats$notifications$en._(_root);
+	@override late final _Traductions$contrats$direction$en direction = _Traductions$contrats$direction$en._(_root);
 }
 
 // Path: accords
@@ -3474,6 +3507,8 @@ class _Traductions$documentsAttestes$en extends Traductions$documentsAttestes$fr
 	@override late final _Traductions$documentsAttestes$fait$en fait = _Traductions$documentsAttestes$fait$en._(_root);
 	@override late final _Traductions$documentsAttestes$echec$en echec = _Traductions$documentsAttestes$echec$en._(_root);
 	@override late final _Traductions$documentsAttestes$papier$en papier = _Traductions$documentsAttestes$papier$en._(_root);
+	@override late final _Traductions$documentsAttestes$contrat$en contrat = _Traductions$documentsAttestes$contrat$en._(_root);
+	@override late final _Traductions$documentsAttestes$demarches$en demarches = _Traductions$documentsAttestes$demarches$en._(_root);
 }
 
 // Path: studio
@@ -4710,6 +4745,256 @@ class _Traductions$attente$motifRefus$en extends Traductions$attente$motifRefus$
 	@override String get niveau => 'The level you asked for is not offered yet.';
 	@override String get besoins => 'Our classes do not yet match what you are looking for.';
 	@override String get sansReponse => 'We did not receive an answer to our last message.';
+}
+
+// Path: contrats.ligne
+class _Traductions$contrats$ligne$en extends Traductions$contrats$ligne$fr {
+	_Traductions$contrats$ligne$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get detail => 'Your agreements with the academy, to read and print';
+	@override String aSigner({required Object date}) => 'To sign before ${date}';
+	@override String get aSignerSansDate => 'To read and sign';
+	@override String signe({required Object date}) => 'Signed on ${date}';
+}
+
+// Path: contrats.attente
+class _Traductions$contrats$attente$en extends Traductions$contrats$attente$fr {
+	_Traductions$contrats$attente$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Your contract is waiting for you';
+	@override String phrase({required Object date}) => 'Read it at your own pace, then sign it before ${date}. Until then, nothing changes for you.';
+	@override String get phraseSansDate => 'Read it at your own pace, then sign it. Until then, nothing changes for you.';
+	@override String get action => 'Read and sign';
+}
+
+// Path: contrats.pieces
+class _Traductions$contrats$pieces$en extends Traductions$contrats$pieces$fr {
+	_Traductions$contrats$pieces$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get contrat => 'The contract';
+	@override String get conduite => 'Annex 1: the code of conduct';
+	@override String get cadre => 'Annex 2: the religious and teaching framework';
+	@override String get remuneration => 'Annex 3: the pay conditions';
+	@override String get information => 'Annex 4: visits, measures and recording';
+}
+
+// Path: contrats.parties
+class _Traductions$contrats$parties$en extends Traductions$contrats$parties$fr {
+	_Traductions$contrats$parties$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The two parties';
+	@override String get academie => 'The academy';
+	@override String academieSigne({required Object nom, required Object fonction, required Object date}) => 'Signed by ${nom}, ${fonction}, on ${date}';
+	@override String get societe => 'Rewayah Academy Ltd, company no. 16624644, England and Wales';
+	@override String get vous => 'You';
+	@override String get vousFamille => 'You';
+	@override String matricule({required Object matricule}) => 'Registration number ${matricule}';
+	@override String eleves({required Object prenoms}) => 'Students enrolled: ${prenoms}';
+}
+
+// Path: contrats.fonctions
+class _Traductions$contrats$fonctions$en extends Traductions$contrats$fonctions$fr {
+	_Traductions$contrats$fonctions$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get directeur => 'director';
+	@override String get fondateurDirecteur => 'founder and director';
+	@override String get representant => 'authorised representative';
+}
+
+// Path: contrats.nom
+class _Traductions$contrats$nom$en extends Traductions$contrats$nom$fr {
+	_Traductions$contrats$nom$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Your name in Latin letters';
+	@override String get manque => 'The contract must carry your name as it is written on your passport. Give it so that you can sign.';
+	@override String get manqueFamille => 'The contract must carry your name. Add it to your personal information so that you can sign.';
+	@override String get donner => 'Give my name';
+	@override String get corriger => 'Correct my name';
+}
+
+// Path: contrats.signature
+class _Traductions$contrats$signature$en extends Traductions$contrats$signature$fr {
+	_Traductions$contrats$signature$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Sign';
+	@override String get lu => 'I have read the contract and its annexes, and I accept them.';
+	@override String get luFamille => 'I have read the contract, and I accept it.';
+	@override String get religion => 'I agree that the academy processes the fact that I teach the Qur\'an, which may reveal my religion, to manage my contract and my classes.';
+	@override String get religionFamille => 'I agree that the academy processes the fact that we take Qur\'an lessons, which may reveal our religion, to give these lessons.';
+	@override String debut({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
+		one: 'You have ${jours} day after your first payment to change your mind. Do you want lessons to start without waiting?',
+		other: 'You have ${jours} days after your first payment to change your mind. Do you want lessons to start without waiting?',
+	);
+	@override String get debutDetail => 'If you change your mind later, the sessions already attended remain payable.';
+	@override String get debutOui => 'Yes, without waiting';
+	@override String get debutNon => 'No, I will wait until this period ends';
+	@override String get champ => 'Your full name';
+	@override String champExplication({required Object nom}) => 'Write it as in the contract: ${nom}.';
+	@override String get signer => 'Sign the contract';
+}
+
+// Path: contrats.manque
+class _Traductions$contrats$manque$en extends Traductions$contrats$manque$fr {
+	_Traductions$contrats$manque$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouvrir => 'Open the contract text first, then tick this box.';
+	@override String get cocher => 'Tick this box to sign.';
+	@override String get debut => 'Choose an answer to sign.';
+	@override String get nom => 'Write your full name to sign.';
+	@override String nomDifferent({required Object nom}) => 'This is not the name in the contract. Write: ${nom}.';
+}
+
+// Path: contrats.echec
+class _Traductions$contrats$echec$en extends Traductions$contrats$echec$fr {
+	_Traductions$contrats$echec$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get texteChange => 'The text changed while you were reading. Read it again, then sign.';
+	@override String get acces => 'This contract cannot be signed from this account.';
+	@override String get panne => 'Your signature is not confirmed. Try again in a moment: a contract is never signed twice.';
+}
+
+// Path: contrats.signe
+class _Traductions$contrats$signe$en extends Traductions$contrats$signe$fr {
+	_Traductions$contrats$signe$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'You have signed';
+	@override String phrase({required Object date, required Object heure, required Object nom}) => 'On ${date} at ${heure}, under the name ${nom}.';
+	@override String phraseSansNom({required Object date, required Object heure}) => 'On ${date} at ${heure}.';
+	@override String academie({required Object nom, required Object fonction, required Object date}) => 'For the academy: ${nom}, ${fonction}, on ${date}';
+	@override String annexe({required Object date}) => 'Signed with the contract, on ${date}';
+	@override String get exemplaire => 'Download or print';
+	@override String get remplace => 'Replaced by a more recent version';
+	@override String get fini => 'Contract ended';
+	@override String detail({required Object date, required Object version}) => 'Signed on ${date}, version ${version}';
+}
+
+// Path: contrats.identite
+class _Traductions$contrats$identite$en extends Traductions$contrats$identite$fr {
+	_Traductions$contrats$identite$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ligne => 'My information for papers';
+	@override String get ligneDetail => 'Your name in Latin letters, and what you choose to add';
+	@override String get intro => 'Only the name is needed. The rest is optional and is printed only on the papers where you choose it. Only you read it, and you can erase it whenever you want.';
+	@override String get nom => 'Full name in Latin letters';
+	@override String get commePasseport => 'As on your passport';
+	@override String get naissance => 'Date of birth (optional)';
+	@override String get nationalite => 'Nationality (optional)';
+	@override String get choisirPays => 'Choose a country';
+	@override String get adresse => 'Address (optional)';
+	@override String get pieceFin => 'End of passport number (optional)';
+	@override String get pieceFinAide => 'Four characters at most, never the whole number';
+	@override String get effacerNaissance => 'Erase the date of birth';
+	@override String get effacerNationalite => 'Erase the nationality';
+	@override String get enregistrer => 'Save';
+	@override String get fait => 'Your information is saved.';
+	@override String get erreurNom => 'Write your full name in Latin letters.';
+	@override String get erreurAdresse => 'Write an address of 5 to 200 characters.';
+	@override String get erreurPiece => 'Write 2 to 4 letters or digits.';
+	@override String get erreurLecture => 'Your information could not be read. Try again in a moment.';
+	@override String get erreur => 'The save is not confirmed. Try again in a moment.';
+}
+
+// Path: contrats.papiers
+class _Traductions$contrats$papiers$en extends Traductions$contrats$papiers$fr {
+	_Traductions$contrats$papiers$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'Papers for your procedures';
+	@override String get attestation => 'Certificate of independent collaboration';
+	@override String get attestationDetail => 'For a visa, a bank or housing. Valid for three months.';
+	@override String get activite => 'Activity statement';
+	@override String get activiteDetail => 'Sessions given and hours held, month by month';
+	@override String get versements => 'Payment statement';
+	@override String get versementsDetail => 'Dates and amounts sent by the academy';
+	@override String get periode => 'Period';
+	@override String get troisMois => 'The last 3 months';
+	@override String get sixMois => 'The last 6 months';
+	@override String get douzeMois => 'The last 12 months';
+	@override String get tout => 'From the beginning';
+	@override String get vide => 'There is nothing to write on this paper for this period. Choose a longer one.';
+	@override String get ajouter => 'Also write on this paper';
+	@override late final _Traductions$contrats$papiers$champs$en champs = _Traductions$contrats$papiers$champs$en._(_root);
+}
+
+// Path: contrats.notifications
+class _Traductions$contrats$notifications$en extends Traductions$contrats$notifications$fr {
+	_Traductions$contrats$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String aSigner({required Object date}) => 'Your contract is ready: read it, then sign it before ${date}.';
+	@override String get aSignerSansDate => 'Your contract is ready: read it, then sign it.';
+}
+
+// Path: contrats.direction
+class _Traductions$contrats$direction$en extends Traductions$contrats$direction$fr {
+	_Traductions$contrats$direction$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Contracts';
+	@override String get intro => 'A contract is ready until the management signs it. Signing puts it in force: each person concerned is told and signs in turn.';
+	@override String get enseignant => 'Teacher contract';
+	@override String get famille => 'Family contract';
+	@override String get prete => 'Ready. No one is asked to sign it yet.';
+	@override String enVigueur({required Object date, required Object nom}) => 'In force since ${date}, signed by ${nom}.';
+	@override String signatures({required num n, required Object signes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Signatures: ${signes} out of ${n} person concerned',
+		other: 'Signatures: ${signes} out of ${n} people concerned',
+	);
+	@override String get lire => 'Read the text';
+	@override String get lireIntro => 'The figures come from today\'s settings. Names are written at the time of signing.';
+	@override String get signer => 'Sign for the academy';
+	@override late final _Traductions$contrats$direction$feuille$en feuille = _Traductions$contrats$direction$feuille$en._(_root);
+	@override String fait({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Contract in force. ${n} person has been told.',
+		other: 'Contract in force. ${n} people have been told.',
+	);
+	@override String get echec => 'The entry into force is not confirmed. Reload the page to see the state of the contract, then try again.';
+	@override String get erreur => 'The contracts could not be read. Try again in a moment.';
+	@override String get personnes => 'People concerned';
+	@override String get pasSigne => 'Not signed yet';
+	@override String ancien({required Object date}) => 'Earlier agreement signed on ${date}';
+	@override String get attendre => 'Wants to wait until the cancellation period ends before lessons start';
+	@override String get aucune => 'No one is concerned for now.';
+	@override String get absent => 'No contract has been set up yet.';
 }
 
 // Path: connexion.praxis
@@ -6491,9 +6776,6 @@ class _Traductions$recrutement$signature$en extends Traductions$recrutement$sign
 	@override String get signer => 'Sign the contract';
 	@override String dejaSigne({required Object date, required Object version}) => 'Signed on ${date}, version ${version}.';
 	@override String signePar({required Object nom}) => 'Signed by ${nom}';
-	@override String get copie => 'Download my copy';
-	@override String get copieLien => 'The link to your copy is copied. Paste it into your browser: it stays valid for a few minutes.';
-	@override String get copieErreur => 'Your copy could not be prepared. Try again in a moment.';
 	@override String nouvelleVersion({required Object version}) => 'The contract has been updated since your last signature (version ${version}). Read it again, then sign again.';
 	@override String get versionPerimee => 'The contract was updated while you were reading. The text is reloaded: read it again, then sign again.';
 	@override String get horsLigne => 'The contract is not signed. Try again in a moment.';
@@ -10822,7 +11104,6 @@ class _Traductions$enseignant$profil$en extends Traductions$enseignant$profil$fr
 	@override String get contratAucun => 'No contract recorded';
 	@override String get contratAucunDetail => 'Your file has not yet gone through signing.';
 	@override String get contratErreur => 'Your contracts could not be loaded.';
-	@override String get contratLectureSeule => 'These documents are read-only.';
 	@override String get personnel => 'My settings';
 	@override String get deconnexionQuestion => 'Sign out of this device?';
 	@override String get deconnexionConfirmer => 'Sign me out now';
@@ -13676,7 +13957,7 @@ class _Traductions$juridique$conditions$en extends Traductions$juridique$conditi
 
 	// Translations
 	@override String get titre => 'Terms of use and sale';
-	@override String get resume => 'The rules for using the service and selling subscriptions.';
+	@override String get resume => 'The rules for using the service and for the sale of the courses.';
 	@override String get intro => 'These terms apply as soon as you create an account or register a student. Read them in full, they are short.';
 	@override late final _Traductions$juridique$conditions$s1$en s1 = _Traductions$juridique$conditions$s1$en._(_root);
 	@override late final _Traductions$juridique$conditions$s2$en s2 = _Traductions$juridique$conditions$s2$en._(_root);
@@ -17692,6 +17973,8 @@ class _Traductions$documentsAttestes$sortes$en extends Traductions$documentsAtte
 	@override String get remuneration => 'Pay conditions';
 	@override String get tuteur => 'Guardian terms';
 	@override String get controle => 'Audio recording and quality visit';
+	@override String get contratComplet => 'Contract for teaching services';
+	@override String get contratFamille => 'Family contract';
 }
 
 // Path: documentsAttestes.fait
@@ -17750,6 +18033,66 @@ class _Traductions$documentsAttestes$papier$en extends Traductions$documentsAtte
 	@override String get delivreLe => 'Issued on';
 	@override String get signeLe => 'Signed on';
 	@override String get personne => 'Signed by';
+}
+
+// Path: documentsAttestes.contrat
+class _Traductions$documentsAttestes$contrat$en extends Traductions$documentsAttestes$contrat$fr {
+	_Traductions$documentsAttestes$contrat$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get academie => 'The academy';
+	@override String get enseignant => 'The teacher';
+	@override String get enseignante => 'The teacher';
+	@override String get famille => 'The family';
+	@override String representee({required Object nom, required Object fonction}) => 'Represented by ${nom}, ${fonction}';
+	@override String get siege => 'Registered office';
+	@override String get residence => 'Country of residence';
+	@override String get naissance => 'Date of birth';
+	@override String get nationalite => 'Nationality';
+	@override String get adresse => 'Address';
+	@override String get pieceFin => 'Passport, last characters';
+	@override String get eleves => 'Enrolled students';
+	@override String get etat => 'Status';
+	@override String get enCours => 'In force';
+	@override String get remplace => 'Replaced';
+	@override String get fini => 'Ended';
+	@override String get paie => 'The pay';
+	@override String get prix => 'The prices';
+	@override String get capacite => 'Students at most';
+	@override String get duree => 'One session';
+	@override String get part => 'Share of the public price';
+	@override String get taux => 'Per student, per hour';
+	@override String get semaine => 'Sessions per week';
+	@override String get mois => 'Per month';
+	@override String get enfants => 'Children (6 to 17)';
+	@override String get adultes => 'Adults (18 and over)';
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} minute',
+		other: '${n} minutes',
+	);
+	@override String paieNote({required Object part, required Object jour}) => 'An absent student counts for ${part} if their month is paid. Paid no later than day ${jour} of the following month. Figures of the day of signing.';
+	@override String prixNote({required Object deux, required Object trois}) => 'Within one family: ${deux} off for the second person enrolled, ${trois} for each one after. Prices of the day of signing.';
+	@override String get pourAcademie => 'For the academy';
+	@override String signeLe({required Object date, required Object heure}) => 'Signed online on ${date} at ${heure} (universal time)';
+}
+
+// Path: documentsAttestes.demarches
+class _Traductions$documentsAttestes$demarches$en extends Traductions$documentsAttestes$demarches$fr {
+	_Traductions$documentsAttestes$demarches$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$documentsAttestes$demarches$collaboration$en collaboration = _Traductions$documentsAttestes$demarches$collaboration$en._(_root);
+	@override late final _Traductions$documentsAttestes$demarches$activite$en activite = _Traductions$documentsAttestes$demarches$activite$en._(_root);
+	@override late final _Traductions$documentsAttestes$demarches$versements$en versements = _Traductions$documentsAttestes$demarches$versements$en._(_root);
+	@override String nombreEtPeriode({required Object n, required Object debut, required Object fin}) => '${n}, from ${debut} to ${fin}';
+	@override String get mois => 'Month';
+	@override String get seances => 'Sessions given';
+	@override String get heures => 'Hours (h:min)';
+	@override String get total => 'Total';
 }
 
 // Path: studio.onglets
@@ -18862,6 +19205,42 @@ class _Traductions$salle$fin$enseignant$en extends Traductions$salle$fin$enseign
 	@override String get revenirJournee => 'Back to my day';
 	@override late final _Traductions$salle$fin$enseignant$recharge1$en recharge1 = _Traductions$salle$fin$enseignant$recharge1$en._(_root);
 	@override String get erreurCahier => 'The end-of-session check cannot be opened right now. Try again in a moment.';
+}
+
+// Path: contrats.papiers.champs
+class _Traductions$contrats$papiers$champs$en extends Traductions$contrats$papiers$champs$fr {
+	_Traductions$contrats$papiers$champs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get pays => 'My country of residence';
+	@override String get naissance => 'My date of birth';
+	@override String get nationalite => 'My nationality';
+	@override String get adresse => 'My address';
+	@override String get pieceFin => 'The end of my passport number';
+}
+
+// Path: contrats.direction.feuille
+class _Traductions$contrats$direction$feuille$en extends Traductions$contrats$direction$feuille$fr {
+	_Traductions$contrats$direction$feuille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String consequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} person will be asked to sign.',
+		other: '${n} people will be asked to sign.',
+	);
+	@override String delai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
+		one: 'The time to sign is ${jours} day. After that, no one loses access or a class: you see the list and you decide.',
+		other: 'The time to sign is ${jours} days. After that, no one loses access or a class: you see the list and you decide.',
+	);
+	@override String get definitif => 'This cannot be undone. To correct a text, a new version will be needed.';
+	@override String get nom => 'Your full name, in Latin letters';
+	@override String get fonction => 'Your role';
+	@override String get confirmer => 'Sign and put in force';
+	@override String get erreurNom => 'Write your full name, in Latin letters.';
 }
 
 // Path: inscription.questionnaire.acces
@@ -28442,7 +28821,7 @@ class _Traductions$juridique$conditions$s4$en extends Traductions$juridique$cond
 	@override String get titre => '4. Prices and payment';
 	@override List<String> get blocs => [
 		'Prices appear on the Prices page and in the app, when choosing a plan. They are in US dollars and exclude tax.',
-		'The subscription renews every month. Discounts are calculated by the system on the household\'s invoice.',
+		'Each month is a separate purchase: you pay for it yourself in the app. Discounts are calculated by the system on the household’s invoice.',
 		'Payment goes through a payment provider.',
 		'There is no free trial. During the withdrawal period, which runs from payment, you are refunded what you paid, except for sessions already attended (see the Cancellation and refund text).',
 		'Without payment, the student no longer has access to sessions or resources. Their space stays open to see their profile, their history and to pay.',
@@ -28516,10 +28895,10 @@ class _Traductions$juridique$annulation$s2$en extends Traductions$juridique$annu
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => '2. Stopping the subscription';
+	@override String get titre => '2. Stopping the lessons';
 	@override List<String> get blocs => [
-		'The monthly subscription may be stopped at any time, without justification. It ends at the end of the current month.',
-		'After the withdrawal period, stopping a plan paid in advance, by the quarter or by the year, remains a right. Months begun are counted at the normal monthly price, without the plan\'s discount, and the remainder is refunded.',
+		'You can stop whenever you want, without giving a reason and at no cost. Lessons continue until the end of the month already paid.',
+		'After the withdrawal period, if you paid several months in advance, stopping remains your right. The months that have started are counted at the normal monthly price, and the rest is refunded.',
 		'A registration during the month pays only the remaining sessions of the month.',
 	];
 }
@@ -28548,8 +28927,8 @@ class _Traductions$juridique$annulation$s4$en extends Traductions$juridique$annu
 	// Translations
 	@override String get titre => '4. Late payment';
 	@override List<String> get blocs => [
-		'Before renewal, you receive automatic reminders.',
-		'After the renewal date, a short grace period applies: the student attends their classes and the unpaid amount is shown to the Guardian.',
+		'Before the month begins, you receive automatic reminders.',
+		'If the month is not paid, the student can still attend during the first days, then access to the sessions stops.',
 		'If payment still does not arrive, access to sessions and resources is suspended. The space stays open to see the profile, the history and to pay. The place is kept for some time.',
 		'Then, the place is released to the waiting list. Returning remains possible at no cost, in a new Class.',
 		'The exact dates are those of the pricing policy in force (Prices page).',
@@ -28565,7 +28944,7 @@ class _Traductions$juridique$annulation$s5$en extends Traductions$juridique$annu
 	// Translations
 	@override String get titre => '5. Moving to the adult plan';
 	@override List<String> get blocs => [
-		'A student who reaches 18 moves to the adult plan at the next renewal. The parent is notified in advance.',
+		'A student who turns 18 moves to the adult plan the following month. The parent is told in advance.',
 	];
 }
 
@@ -28625,7 +29004,7 @@ class _Traductions$juridique$confidentialite$s2$en extends Traductions$juridique
 		'- For a student: the date of birth, which is used to choose the right plan and the rules specific to minors.',
 		'- Optional: photo, phone, address, level, timetable preferences.',
 		'- During classes: attendance, the handover notebook and the student\'s progress.',
-		'- To pay: the subscription and invoices. The payment itself goes through a payment provider.',
+		'- To pay: the months paid and the invoices. The payment itself goes through a payment provider.',
 		'- For a Teacher: an ID document, kept apart in a private space.',
 		'- Your agreements: the version of each text accepted and the date.',
 		'- Technical error reports, with no screenshot, no name and no identity.',
@@ -28643,7 +29022,7 @@ class _Traductions$juridique$confidentialite$s3$en extends Traductions$juridique
 	@override List<String> get blocs => [
 		'- To form the Classes and deliver the classes.',
 		'- To follow attendance and progress.',
-		'- To invoice the subscription.',
+		'- To bill the lessons.',
 		'- To protect the students and review the quality of sessions.',
 		'- To repair outages.',
 		'- To answer your messages faster, with the help of a digital assistant (see point 4).',
@@ -32246,6 +32625,55 @@ class _Traductions$carteMembre$carte$roles$en extends Traductions$carteMembre$ca
 	@override String get controleur => 'Reviewer';
 	@override String get controleuse => 'Reviewer';
 	@override String get direction => 'Management';
+}
+
+// Path: documentsAttestes.demarches.collaboration
+class _Traductions$documentsAttestes$demarches$collaboration$en extends Traductions$documentsAttestes$demarches$collaboration$fr {
+	_Traductions$documentsAttestes$demarches$collaboration$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Certificate of independent collaboration';
+	@override String phrase({required Object date}) => 'has been working with it as an independent teacher providing services since ${date}.';
+	@override String phraseFeminin({required Object date}) => 'has been working with it as an independent teacher providing services since ${date}.';
+	@override String get mission => 'Their work: teaching the Qur\'an online, live, to the academy\'s students.';
+	@override String get contrat => 'Contract signed on';
+	@override String get classes => 'Classes entrusted to date';
+	@override String get mention => 'This person works independently. This paper is not an employment contract. It promises neither an income nor a number of sessions, and gives no right to a visa or residence permit: only the authorities decide.';
+}
+
+// Path: documentsAttestes.demarches.activite
+class _Traductions$documentsAttestes$demarches$activite$en extends Traductions$documentsAttestes$demarches$activite$fr {
+	_Traductions$documentsAttestes$demarches$activite$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Activity statement';
+	@override String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'Sessions given by ${nom}, registration number ${matricule}, working independently, from ${debut} to ${fin}.';
+	@override String get source => 'Minutes are measured by the academy\'s room, never declared by hand.';
+	@override String get mention => 'This statement shows activity, not income. It says nothing about the person\'s other activities.';
+}
+
+// Path: documentsAttestes.demarches.versements
+class _Traductions$documentsAttestes$demarches$versements$en extends Traductions$documentsAttestes$demarches$versements$fr {
+	_Traductions$documentsAttestes$demarches$versements$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Payment statement';
+	@override String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'Sums sent by Rewayah Academy to ${nom}, registration number ${matricule}, working independently, from ${debut} to ${fin}.';
+	@override String get verseLe => 'Paid on';
+	@override String get pour => 'For the month of';
+	@override String get moyen => 'Means';
+	@override String get reference => 'Reference';
+	@override String get montant => 'Amount';
+	@override String get virement => 'Bank transfer';
+	@override String get mobile => 'Mobile payment';
+	@override String get autre => 'Other means';
+	@override String get mention => 'This statement is not a payslip. The person works independently and remains responsible for their taxes and contributions. It shows what the academy sent, not what the bank received.';
 }
 
 // Path: salle.preparation.eleve.guidee

@@ -1,0 +1,47 @@
+These conditions explain how your pay is worked out. They are annex 3 of your contract and complete its articles 8 to 12. The figures are those of the day of signature.
+
+1. The rule
+You are paid per student and per hour of session. The more students you have and the more they attend, the more a session brings. Without students, there is no pay.
+
+2. The rates
+Child (ages 6 to 17): the public price is {prix_enfant} per month, before tax. Your share is {part_enfant}, that is {taux_enfant} per student per hour.
+Adult (18 and over): the public price is {prix_adulte} per month, before tax. Your share is {part_adulte}, that is {taux_adulte} per student per hour.
+The rate is the public price, multiplied by your share, then divided by the hours in a month of {seances_mois} sessions.
+If a family has a discount, a reduced price or a bursary, your rate does not change: the academy bears the difference.
+
+3. Some examples
+A session of {duree_enfant} with {capacite_enfant} children present: {ex_enfant_plein}.
+The same session with one absent child whose month is paid: {ex_enfant_un_absent}.
+A session of {duree_adulte} with {capacite_adulte} adults present: {ex_adulte_plein}.
+These examples show the calculation. They promise neither a class nor a number of students.
+
+4. Present or absent
+A student is present once they have spent {presence_eleve} in the room. They count in full.
+Below that, they are absent. They count for {part_absent} if their month is paid, and for nothing if their month is not paid or if their access is free of charge.
+If the whole class is absent, the same rule applies, provided that you came in no later than {perte} after the start time and stayed at least {classe_vide}.
+
+5. Your own presence
+From {due_enfant} of presence in a children's class and {due_adulte} in an adult class, the whole session is paid to you. Below that, the minutes you were there are paid.
+If a substitute gives part of the session, it is shared according to each one's minutes. If they give all of it, it is theirs.
+
+6. The individual course
+The management sets the monthly price of each individual course. Your share is {part_enfant} for a child and {part_adulte} for an adult. It is divided by the hours planned in a month. You may ask for this rate before accepting the course. The whole session is paid from three quarters of its length.
+
+7. What is not paid
+Waiting for a class or a student, a session cancelled before it starts, a month when a student is on a break, your own absences, and the academy's closures: at most {fermeture_ramadan} at the end of Ramadan and for Eid al-Fitr, at most {fermeture_aid} around Eid al-Adha.
+
+8. Other amounts
+The management may grant you help with your internet costs, a bonus or an assignment. It writes the amount in "My income", and the money is paid with that of the month. None of this is promised.
+
+9. Payment
+The total for a month goes out no later than day {jour_paie} of the following month, to the account entered in the app. This account may belong to a close relative, with your written agreement in the app; the management checks it before the first payment. The academy pays the sending fees.
+As long as an end-of-session check is missing, the month's payment waits. It goes out as soon as the check is done.
+
+10. Contesting
+You have up to {contestation} after the end of a session's month to contest its pay, in one sentence. The management goes back over the measured minutes, decides and writes its reason.
+
+11. When rates are reviewed
+The management looks at the rates every six months. Looking does not mean raising. A change is written to you at least {preavis_taux} beforehand, starts on the first day of a month and never touches a month already worked.
+
+12. Your taxes and contributions
+The academy withholds nothing from these amounts. You declare what you receive yourself, under the rules of your country.

@@ -1068,7 +1068,18 @@ declare
     'studio_confier(uuid,text,integer,integer,uuid)',
     'studio_retourner(bigint,text,text)',
     'studio_ressource_ajouter(text,text,text,text,text,integer,uuid)',
-    'studio_ressource_retirer(uuid)'
+    'studio_ressource_retirer(uuid)',
+    -- CONTRATS (20261225100000) : chacun ne signe que son propre contrat (auth.uid(), compte valide, role lu au serveur),
+    -- sur le texte dont il rend l'empreinte ; son identite pour ses papiers, lui seul. Imprimer et creer un papier :
+    -- private.documents_droit, soi-meme ou la direction, faits lus au serveur, plafond par heure, journal. Mettre en
+    -- vigueur : la direction seule, par une capacite qui ne se delegue pas, et jamais un agent. Aucun effacement.
+    'contrat_signer(text,text,text,text,jsonb)',
+    'contrat_identite_enregistrer(jsonb)',
+    'contrat_imprimer(uuid,text,text,text[])',
+    'emettre_attestation_collaboration(uuid,text,text[])',
+    'emettre_releve_activite(uuid,date,date,text,text[])',
+    'emettre_releve_versements(uuid,date,date,text,text[])',
+    'contrat_mettre_en_vigueur(text,text,text,text)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

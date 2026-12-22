@@ -304,6 +304,7 @@ class LigneNotification extends StatelessWidget {
       'message_candidat_recu' ||
       'message_recu' => mots.gesteRepondre,
       'controle_mission_attribuee' => mots.gesteObserver,
+      'contrat_a_signer' => t.contrats.attente.action,
       'litige_ouvert' => mots.gesteTraiterContestation,
       _ => mots.sectionAFaire,
     };

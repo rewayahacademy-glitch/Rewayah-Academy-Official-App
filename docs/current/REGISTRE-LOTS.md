@@ -29,8 +29,17 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   de membre, jamais ce que dit déjà le pied de page), une seule entrée « Documents » dans le dossier d'un élève, PDF de la
   fiche, aucune page qui finit au milieu d'un mot. Le QR reste en bas de la dernière page (sa décision). Captures :
   `docs/current/captures/E2E/PAPIERS-1222/`.
-- **CONTRATS COMPLETS** (directeur, 22/12/2026 : « le contrat doit être rempli » ; branche `claude/contrats-1222`) : en
-  cours, dossier `docs/current/CONTRATS-1222/`.
+- **CONTRATS COMPLETS** (directeur, 22/12/2026 : « le contrat doit être rempli » ; livraison 6, branche
+  `claude/contrats-1222`, migrations `20261225100000` à `20261225140000`, à installer une par une après la fusion) : textes
+  en trois langues (`docs/current/CONTRATS-1222/`), signature par la direction puis par la personne, papiers pour les
+  démarches, portail étendu. **Aucun contrat en vigueur tant que le directeur n'a pas signé pour l'académie.** Reste :
+  treize points à valider par lui, relecture d'un avocat, annuler un mois ni payé ni suivi, bouton « Arrêter » des
+  familles, contrats dans « Mes données », effacement des pièces d'identité à 90 jours (promis, pas codé). Captures :
+  `docs/current/captures/E2E/CONTRATS-1222/`.
+- **SENTRY-1222** (directeur, 22/12/2026, deux alertes reçues ; livraison 6) : `Pressable` retiré sous le doigt
+  (FLUTTER-9, reproduit par `pressable_retire_test.dart`) ; la veille temps réel ne signale qu'un canal qui reste coupé, une
+  fois par ouverture ; second onglet du même navigateur : la personne passe sans demander (séance du 22/12, élève dehors
+  1 min 58 s) ; aucune adresse IP chez Sentry ; les tracés du Coran ne questionnent plus la base (22P02).
 - **LE STUDIO** (directeur, 22/12/2026 : « Je confirme les maquettes, il faut juste changer un peu de thème quand on change
   de space pour faciliter la distinction » ; branche `claude/studio-1222`, migration `20261224100000`) : accueil d'une
   personne invitée, tâches en trois réponses, ressources, page « Le Studio » de la direction (Équipe), une teinte par

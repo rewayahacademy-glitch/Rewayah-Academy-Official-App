@@ -45,6 +45,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$salle$fr salle = Traductions$salle$fr.internal(_root);
 	late final Traductions$presence$fr presence = Traductions$presence$fr.internal(_root);
 	late final Traductions$attente$fr attente = Traductions$attente$fr.internal(_root);
+	late final Traductions$contrats$fr contrats = Traductions$contrats$fr.internal(_root);
 	late final Traductions$accords$fr accords = Traductions$accords$fr.internal(_root);
 	late final Traductions$connexion$fr connexion = Traductions$connexion$fr.internal(_root);
 	late final Traductions$inscription$fr inscription = Traductions$inscription$fr.internal(_root);
@@ -875,6 +876,60 @@ class Traductions$attente$fr {
 
 	/// fr: 'L'état de votre compte s'affichera dès le retour du réseau.'
 	String get horsLigne => 'L\'état de votre compte s\'affichera dès le retour du réseau.';
+}
+
+// Path: contrats
+class Traductions$contrats$fr {
+	Traductions$contrats$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Mon contrat'
+	String get titre => 'Mon contrat';
+
+	late final Traductions$contrats$ligne$fr ligne = Traductions$contrats$ligne$fr.internal(_root);
+	late final Traductions$contrats$attente$fr attente = Traductions$contrats$attente$fr.internal(_root);
+
+	/// fr: 'Langue de lecture'
+	String get langue => 'Langue de lecture';
+
+	/// fr: 'Les points importants'
+	String get points => 'Les points importants';
+
+	/// fr: 'Le texte entier'
+	String get texte => 'Le texte entier';
+
+	/// fr: 'Version {version}'
+	String version({required Object version}) => 'Version ${version}';
+
+	late final Traductions$contrats$pieces$fr pieces = Traductions$contrats$pieces$fr.internal(_root);
+	late final Traductions$contrats$parties$fr parties = Traductions$contrats$parties$fr.internal(_root);
+	late final Traductions$contrats$fonctions$fr fonctions = Traductions$contrats$fonctions$fr.internal(_root);
+	late final Traductions$contrats$nom$fr nom = Traductions$contrats$nom$fr.internal(_root);
+	late final Traductions$contrats$signature$fr signature = Traductions$contrats$signature$fr.internal(_root);
+	late final Traductions$contrats$manque$fr manque = Traductions$contrats$manque$fr.internal(_root);
+	late final Traductions$contrats$echec$fr echec = Traductions$contrats$echec$fr.internal(_root);
+
+	/// fr: 'Contrat signé.'
+	String get fait => 'Contrat signé.';
+
+	late final Traductions$contrats$signe$fr signe = Traductions$contrats$signe$fr.internal(_root);
+
+	/// fr: 'Contrats signés avant'
+	String get precedents => 'Contrats signés avant';
+
+	/// fr: 'Quand l'académie vous demandera de signer un contrat, il sera ici.'
+	String get rien => 'Quand l\'académie vous demandera de signer un contrat, il sera ici.';
+
+	/// fr: 'Votre contrat n'a pas pu être lu. Réessayez dans un instant.'
+	String get erreur => 'Votre contrat n\'a pas pu être lu. Réessayez dans un instant.';
+
+	late final Traductions$contrats$identite$fr identite = Traductions$contrats$identite$fr.internal(_root);
+	late final Traductions$contrats$papiers$fr papiers = Traductions$contrats$papiers$fr.internal(_root);
+	late final Traductions$contrats$notifications$fr notifications = Traductions$contrats$notifications$fr.internal(_root);
+	late final Traductions$contrats$direction$fr direction = Traductions$contrats$direction$fr.internal(_root);
 }
 
 // Path: accords
@@ -6710,6 +6765,8 @@ class Traductions$documentsAttestes$fr {
 	late final Traductions$documentsAttestes$fait$fr fait = Traductions$documentsAttestes$fait$fr.internal(_root);
 	late final Traductions$documentsAttestes$echec$fr echec = Traductions$documentsAttestes$echec$fr.internal(_root);
 	late final Traductions$documentsAttestes$papier$fr papier = Traductions$documentsAttestes$papier$fr.internal(_root);
+	late final Traductions$documentsAttestes$contrat$fr contrat = Traductions$documentsAttestes$contrat$fr.internal(_root);
+	late final Traductions$documentsAttestes$demarches$fr demarches = Traductions$documentsAttestes$demarches$fr.internal(_root);
 }
 
 // Path: studio
@@ -9140,6 +9197,484 @@ class Traductions$attente$motifRefus$fr {
 
 	/// fr: 'Nous n'avons pas reçu de réponse à notre dernier message.'
 	String get sansReponse => 'Nous n\'avons pas reçu de réponse à notre dernier message.';
+}
+
+// Path: contrats.ligne
+class Traductions$contrats$ligne$fr {
+	Traductions$contrats$ligne$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vos accords avec l'académie, à lire et à imprimer'
+	String get detail => 'Vos accords avec l\'académie, à lire et à imprimer';
+
+	/// fr: 'À signer avant le {date}'
+	String aSigner({required Object date}) => 'À signer avant le ${date}';
+
+	/// fr: 'À lire et à signer'
+	String get aSignerSansDate => 'À lire et à signer';
+
+	/// fr: 'Signé le {date}'
+	String signe({required Object date}) => 'Signé le ${date}';
+}
+
+// Path: contrats.attente
+class Traductions$contrats$attente$fr {
+	Traductions$contrats$attente$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre contrat vous attend'
+	String get titre => 'Votre contrat vous attend';
+
+	/// fr: 'Lisez-le à votre rythme, puis signez-le avant le {date}. D'ici là, rien ne change pour vous.'
+	String phrase({required Object date}) => 'Lisez-le à votre rythme, puis signez-le avant le ${date}. D\'ici là, rien ne change pour vous.';
+
+	/// fr: 'Lisez-le à votre rythme, puis signez-le. D'ici là, rien ne change pour vous.'
+	String get phraseSansDate => 'Lisez-le à votre rythme, puis signez-le. D\'ici là, rien ne change pour vous.';
+
+	/// fr: 'Lire et signer'
+	String get action => 'Lire et signer';
+}
+
+// Path: contrats.pieces
+class Traductions$contrats$pieces$fr {
+	Traductions$contrats$pieces$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le contrat'
+	String get contrat => 'Le contrat';
+
+	/// fr: 'Annexe 1 : le code de conduite'
+	String get conduite => 'Annexe 1 : le code de conduite';
+
+	/// fr: 'Annexe 2 : le cadre religieux et pédagogique'
+	String get cadre => 'Annexe 2 : le cadre religieux et pédagogique';
+
+	/// fr: 'Annexe 3 : les conditions de rémunération'
+	String get remuneration => 'Annexe 3 : les conditions de rémunération';
+
+	/// fr: 'Annexe 4 : les visites, les mesures et l'enregistrement'
+	String get information => 'Annexe 4 : les visites, les mesures et l\'enregistrement';
+}
+
+// Path: contrats.parties
+class Traductions$contrats$parties$fr {
+	Traductions$contrats$parties$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les deux parties'
+	String get titre => 'Les deux parties';
+
+	/// fr: 'L'académie'
+	String get academie => 'L\'académie';
+
+	/// fr: 'Signé par {nom}, {fonction}, le {date}'
+	String academieSigne({required Object nom, required Object fonction, required Object date}) => 'Signé par ${nom}, ${fonction}, le ${date}';
+
+	/// fr: 'Rewayah Academy Ltd, société n° 16624644, Angleterre et pays de Galles'
+	String get societe => 'Rewayah Academy Ltd, société n° 16624644, Angleterre et pays de Galles';
+
+	/// fr: 'Vous'
+	String get vous => 'Vous';
+
+	/// fr: 'Vous'
+	String get vousFamille => 'Vous';
+
+	/// fr: 'Matricule {matricule}'
+	String matricule({required Object matricule}) => 'Matricule ${matricule}';
+
+	/// fr: 'Élèves inscrits : {prenoms}'
+	String eleves({required Object prenoms}) => 'Élèves inscrits : ${prenoms}';
+}
+
+// Path: contrats.fonctions
+class Traductions$contrats$fonctions$fr {
+	Traductions$contrats$fonctions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'directeur'
+	String get directeur => 'directeur';
+
+	/// fr: 'fondateur et directeur'
+	String get fondateurDirecteur => 'fondateur et directeur';
+
+	/// fr: 'représentant autorisé'
+	String get representant => 'représentant autorisé';
+}
+
+// Path: contrats.nom
+class Traductions$contrats$nom$fr {
+	Traductions$contrats$nom$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre nom en lettres latines'
+	String get titre => 'Votre nom en lettres latines';
+
+	/// fr: 'Le contrat doit porter votre nom comme il est écrit sur votre passeport. Donnez-le pour pouvoir signer.'
+	String get manque => 'Le contrat doit porter votre nom comme il est écrit sur votre passeport. Donnez-le pour pouvoir signer.';
+
+	/// fr: 'Le contrat doit porter votre nom. Ajoutez-le dans vos informations personnelles pour pouvoir signer.'
+	String get manqueFamille => 'Le contrat doit porter votre nom. Ajoutez-le dans vos informations personnelles pour pouvoir signer.';
+
+	/// fr: 'Donner mon nom'
+	String get donner => 'Donner mon nom';
+
+	/// fr: 'Corriger mon nom'
+	String get corriger => 'Corriger mon nom';
+}
+
+// Path: contrats.signature
+class Traductions$contrats$signature$fr {
+	Traductions$contrats$signature$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Signer'
+	String get titre => 'Signer';
+
+	/// fr: 'J'ai lu le contrat et ses annexes, et je les accepte.'
+	String get lu => 'J\'ai lu le contrat et ses annexes, et je les accepte.';
+
+	/// fr: 'J'ai lu le contrat, et je l'accepte.'
+	String get luFamille => 'J\'ai lu le contrat, et je l\'accepte.';
+
+	/// fr: 'J'accepte que l'académie traite le fait que j'enseigne le Coran, qui peut révéler ma religion, pour gérer mon contrat et mes classes.'
+	String get religion => 'J\'accepte que l\'académie traite le fait que j\'enseigne le Coran, qui peut révéler ma religion, pour gérer mon contrat et mes classes.';
+
+	/// fr: 'J'accepte que l'académie traite le fait que nous suivons des cours de Coran, ce qui peut révéler notre religion, pour donner ces cours.'
+	String get religionFamille => 'J\'accepte que l\'académie traite le fait que nous suivons des cours de Coran, ce qui peut révéler notre religion, pour donner ces cours.';
+
+	/// fr: '(one) {Vous avez {jours} jour après votre premier paiement pour changer d'avis. Voulez-vous que les cours commencent sans attendre ?} (other) {Vous avez {jours} jours après votre premier paiement pour changer d'avis. Voulez-vous que les cours commencent sans attendre ?}'
+	String debut({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
+		one: 'Vous avez ${jours} jour après votre premier paiement pour changer d\'avis. Voulez-vous que les cours commencent sans attendre ?',
+		other: 'Vous avez ${jours} jours après votre premier paiement pour changer d\'avis. Voulez-vous que les cours commencent sans attendre ?',
+	);
+
+	/// fr: 'Si vous changez d'avis ensuite, les séances déjà suivies restent dues.'
+	String get debutDetail => 'Si vous changez d\'avis ensuite, les séances déjà suivies restent dues.';
+
+	/// fr: 'Oui, sans attendre'
+	String get debutOui => 'Oui, sans attendre';
+
+	/// fr: 'Non, j'attends la fin de ce délai'
+	String get debutNon => 'Non, j\'attends la fin de ce délai';
+
+	/// fr: 'Votre nom complet'
+	String get champ => 'Votre nom complet';
+
+	/// fr: 'Écrivez-le comme dans le contrat : {nom}.'
+	String champExplication({required Object nom}) => 'Écrivez-le comme dans le contrat : ${nom}.';
+
+	/// fr: 'Signer le contrat'
+	String get signer => 'Signer le contrat';
+}
+
+// Path: contrats.manque
+class Traductions$contrats$manque$fr {
+	Traductions$contrats$manque$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ouvrez d'abord le texte du contrat, puis cochez cette case.'
+	String get ouvrir => 'Ouvrez d\'abord le texte du contrat, puis cochez cette case.';
+
+	/// fr: 'Cochez cette case pour signer.'
+	String get cocher => 'Cochez cette case pour signer.';
+
+	/// fr: 'Choisissez une réponse pour signer.'
+	String get debut => 'Choisissez une réponse pour signer.';
+
+	/// fr: 'Écrivez votre nom complet pour signer.'
+	String get nom => 'Écrivez votre nom complet pour signer.';
+
+	/// fr: 'Ce n'est pas le nom du contrat. Écrivez : {nom}.'
+	String nomDifferent({required Object nom}) => 'Ce n\'est pas le nom du contrat. Écrivez : ${nom}.';
+}
+
+// Path: contrats.echec
+class Traductions$contrats$echec$fr {
+	Traductions$contrats$echec$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le texte a changé pendant votre lecture. Relisez-le, puis signez.'
+	String get texteChange => 'Le texte a changé pendant votre lecture. Relisez-le, puis signez.';
+
+	/// fr: 'Ce contrat ne peut pas être signé depuis ce compte.'
+	String get acces => 'Ce contrat ne peut pas être signé depuis ce compte.';
+
+	/// fr: 'Votre signature n'est pas confirmée. Réessayez dans un instant : un contrat ne se signe jamais deux fois.'
+	String get panne => 'Votre signature n\'est pas confirmée. Réessayez dans un instant : un contrat ne se signe jamais deux fois.';
+}
+
+// Path: contrats.signe
+class Traductions$contrats$signe$fr {
+	Traductions$contrats$signe$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vous avez signé'
+	String get titre => 'Vous avez signé';
+
+	/// fr: 'Le {date} à {heure}, sous le nom {nom}.'
+	String phrase({required Object date, required Object heure, required Object nom}) => 'Le ${date} à ${heure}, sous le nom ${nom}.';
+
+	/// fr: 'Le {date} à {heure}.'
+	String phraseSansNom({required Object date, required Object heure}) => 'Le ${date} à ${heure}.';
+
+	/// fr: 'Pour l'académie : {nom}, {fonction}, le {date}'
+	String academie({required Object nom, required Object fonction, required Object date}) => 'Pour l\'académie : ${nom}, ${fonction}, le ${date}';
+
+	/// fr: 'Signée avec le contrat, le {date}'
+	String annexe({required Object date}) => 'Signée avec le contrat, le ${date}';
+
+	/// fr: 'Télécharger ou imprimer'
+	String get exemplaire => 'Télécharger ou imprimer';
+
+	/// fr: 'Remplacé par une version plus récente'
+	String get remplace => 'Remplacé par une version plus récente';
+
+	/// fr: 'Contrat terminé'
+	String get fini => 'Contrat terminé';
+
+	/// fr: 'Signé le {date}, version {version}'
+	String detail({required Object date, required Object version}) => 'Signé le ${date}, version ${version}';
+}
+
+// Path: contrats.identite
+class Traductions$contrats$identite$fr {
+	Traductions$contrats$identite$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Mes informations pour les papiers'
+	String get ligne => 'Mes informations pour les papiers';
+
+	/// fr: 'Votre nom en lettres latines, et ce que vous choisissez d'ajouter'
+	String get ligneDetail => 'Votre nom en lettres latines, et ce que vous choisissez d\'ajouter';
+
+	/// fr: 'Seul le nom est nécessaire. Le reste est facultatif et ne s'imprime que sur les papiers où vous le choisissez. Vous seul le lisez, et vous pouvez l'effacer quand vous voulez.'
+	String get intro => 'Seul le nom est nécessaire. Le reste est facultatif et ne s\'imprime que sur les papiers où vous le choisissez. Vous seul le lisez, et vous pouvez l\'effacer quand vous voulez.';
+
+	/// fr: 'Nom complet en lettres latines'
+	String get nom => 'Nom complet en lettres latines';
+
+	/// fr: 'Comme sur votre passeport'
+	String get commePasseport => 'Comme sur votre passeport';
+
+	/// fr: 'Date de naissance (facultatif)'
+	String get naissance => 'Date de naissance (facultatif)';
+
+	/// fr: 'Nationalité (facultatif)'
+	String get nationalite => 'Nationalité (facultatif)';
+
+	/// fr: 'Choisir un pays'
+	String get choisirPays => 'Choisir un pays';
+
+	/// fr: 'Adresse (facultatif)'
+	String get adresse => 'Adresse (facultatif)';
+
+	/// fr: 'Fin du numéro de passeport (facultatif)'
+	String get pieceFin => 'Fin du numéro de passeport (facultatif)';
+
+	/// fr: 'Quatre caractères au plus, jamais le numéro entier'
+	String get pieceFinAide => 'Quatre caractères au plus, jamais le numéro entier';
+
+	/// fr: 'Effacer la date de naissance'
+	String get effacerNaissance => 'Effacer la date de naissance';
+
+	/// fr: 'Effacer la nationalité'
+	String get effacerNationalite => 'Effacer la nationalité';
+
+	/// fr: 'Enregistrer'
+	String get enregistrer => 'Enregistrer';
+
+	/// fr: 'Vos informations sont enregistrées.'
+	String get fait => 'Vos informations sont enregistrées.';
+
+	/// fr: 'Écrivez votre nom complet en lettres latines.'
+	String get erreurNom => 'Écrivez votre nom complet en lettres latines.';
+
+	/// fr: 'Écrivez une adresse de 5 à 200 caractères.'
+	String get erreurAdresse => 'Écrivez une adresse de 5 à 200 caractères.';
+
+	/// fr: 'Écrivez de 2 à 4 lettres ou chiffres.'
+	String get erreurPiece => 'Écrivez de 2 à 4 lettres ou chiffres.';
+
+	/// fr: 'Vos informations n'ont pas pu être lues. Réessayez dans un instant.'
+	String get erreurLecture => 'Vos informations n\'ont pas pu être lues. Réessayez dans un instant.';
+
+	/// fr: 'L'enregistrement n'est pas confirmé. Réessayez dans un instant.'
+	String get erreur => 'L\'enregistrement n\'est pas confirmé. Réessayez dans un instant.';
+}
+
+// Path: contrats.papiers
+class Traductions$contrats$papiers$fr {
+	Traductions$contrats$papiers$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Papiers pour vos démarches'
+	String get section => 'Papiers pour vos démarches';
+
+	/// fr: 'Attestation de collaboration indépendante'
+	String get attestation => 'Attestation de collaboration indépendante';
+
+	/// fr: 'Pour un visa, une banque ou un logement. Valable trois mois.'
+	String get attestationDetail => 'Pour un visa, une banque ou un logement. Valable trois mois.';
+
+	/// fr: 'Relevé d'activité'
+	String get activite => 'Relevé d\'activité';
+
+	/// fr: 'Séances données et heures tenues, mois par mois'
+	String get activiteDetail => 'Séances données et heures tenues, mois par mois';
+
+	/// fr: 'Relevé des versements'
+	String get versements => 'Relevé des versements';
+
+	/// fr: 'Dates et montants envoyés par l'académie'
+	String get versementsDetail => 'Dates et montants envoyés par l\'académie';
+
+	/// fr: 'Période'
+	String get periode => 'Période';
+
+	/// fr: 'Les 3 derniers mois'
+	String get troisMois => 'Les 3 derniers mois';
+
+	/// fr: 'Les 6 derniers mois'
+	String get sixMois => 'Les 6 derniers mois';
+
+	/// fr: 'Les 12 derniers mois'
+	String get douzeMois => 'Les 12 derniers mois';
+
+	/// fr: 'Depuis le début'
+	String get tout => 'Depuis le début';
+
+	/// fr: 'Il n'y a rien à écrire sur ce papier pour cette période. Choisissez-en une plus longue.'
+	String get vide => 'Il n\'y a rien à écrire sur ce papier pour cette période. Choisissez-en une plus longue.';
+
+	/// fr: 'Écrire aussi sur ce papier'
+	String get ajouter => 'Écrire aussi sur ce papier';
+
+	late final Traductions$contrats$papiers$champs$fr champs = Traductions$contrats$papiers$champs$fr.internal(_root);
+}
+
+// Path: contrats.notifications
+class Traductions$contrats$notifications$fr {
+	Traductions$contrats$notifications$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre contrat est prêt : lisez-le, puis signez-le avant le {date}.'
+	String aSigner({required Object date}) => 'Votre contrat est prêt : lisez-le, puis signez-le avant le ${date}.';
+
+	/// fr: 'Votre contrat est prêt : lisez-le, puis signez-le.'
+	String get aSignerSansDate => 'Votre contrat est prêt : lisez-le, puis signez-le.';
+}
+
+// Path: contrats.direction
+class Traductions$contrats$direction$fr {
+	Traductions$contrats$direction$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Contrats'
+	String get titre => 'Contrats';
+
+	/// fr: 'Un contrat est prêt tant que la direction ne l'a pas signé. Le signer le met en vigueur : chaque personne concernée est prévenue et signe à son tour.'
+	String get intro => 'Un contrat est prêt tant que la direction ne l\'a pas signé. Le signer le met en vigueur : chaque personne concernée est prévenue et signe à son tour.';
+
+	/// fr: 'Contrat de l'enseignant'
+	String get enseignant => 'Contrat de l\'enseignant';
+
+	/// fr: 'Contrat de la famille'
+	String get famille => 'Contrat de la famille';
+
+	/// fr: 'Prêt. Il n'est encore demandé à personne.'
+	String get prete => 'Prêt. Il n\'est encore demandé à personne.';
+
+	/// fr: 'En vigueur depuis le {date}, signé par {nom}.'
+	String enVigueur({required Object date, required Object nom}) => 'En vigueur depuis le ${date}, signé par ${nom}.';
+
+	/// fr: '(one) {Signatures : {signes} sur {n} personne concernée} (other) {Signatures : {signes} sur {n} personnes concernées}'
+	String signatures({required num n, required Object signes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Signatures : ${signes} sur ${n} personne concernée',
+		other: 'Signatures : ${signes} sur ${n} personnes concernées',
+	);
+
+	/// fr: 'Lire le texte'
+	String get lire => 'Lire le texte';
+
+	/// fr: 'Les nombres viennent des réglages d'aujourd'hui. Les noms s'écrivent au moment de signer.'
+	String get lireIntro => 'Les nombres viennent des réglages d\'aujourd\'hui. Les noms s\'écrivent au moment de signer.';
+
+	/// fr: 'Signer pour l'académie'
+	String get signer => 'Signer pour l\'académie';
+
+	late final Traductions$contrats$direction$feuille$fr feuille = Traductions$contrats$direction$feuille$fr.internal(_root);
+
+	/// fr: '(one) {Contrat en vigueur. {n} personne est prévenue.} (other) {Contrat en vigueur. {n} personnes sont prévenues.}'
+	String fait({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Contrat en vigueur. ${n} personne est prévenue.',
+		other: 'Contrat en vigueur. ${n} personnes sont prévenues.',
+	);
+
+	/// fr: 'La mise en vigueur n'est pas confirmée. Rechargez la page pour voir l'état du contrat, puis réessayez.'
+	String get echec => 'La mise en vigueur n\'est pas confirmée. Rechargez la page pour voir l\'état du contrat, puis réessayez.';
+
+	/// fr: 'Les contrats n'ont pas pu être lus. Réessayez dans un instant.'
+	String get erreur => 'Les contrats n\'ont pas pu être lus. Réessayez dans un instant.';
+
+	/// fr: 'Personnes concernées'
+	String get personnes => 'Personnes concernées';
+
+	/// fr: 'Pas encore signé'
+	String get pasSigne => 'Pas encore signé';
+
+	/// fr: 'Ancien accord signé le {date}'
+	String ancien({required Object date}) => 'Ancien accord signé le ${date}';
+
+	/// fr: 'Veut attendre la fin du délai pour changer d'avis avant de commencer les cours'
+	String get attendre => 'Veut attendre la fin du délai pour changer d\'avis avant de commencer les cours';
+
+	/// fr: 'Personne n'est concerné pour le moment.'
+	String get aucune => 'Personne n\'est concerné pour le moment.';
+
+	/// fr: 'Aucun contrat n'est encore posé.'
+	String get absent => 'Aucun contrat n\'est encore posé.';
 }
 
 // Path: connexion.praxis
@@ -12939,15 +13474,6 @@ class Traductions$recrutement$signature$fr {
 
 	/// fr: 'Signé par {nom}'
 	String signePar({required Object nom}) => 'Signé par ${nom}';
-
-	/// fr: 'Télécharger ma copie'
-	String get copie => 'Télécharger ma copie';
-
-	/// fr: 'Le lien de votre copie est copié. Collez-le dans votre navigateur : il reste valable quelques minutes.'
-	String get copieLien => 'Le lien de votre copie est copié. Collez-le dans votre navigateur : il reste valable quelques minutes.';
-
-	/// fr: 'Votre copie n'a pas pu être préparée. Réessayez dans un instant.'
-	String get copieErreur => 'Votre copie n\'a pas pu être préparée. Réessayez dans un instant.';
 
 	/// fr: 'Le contrat a été mis à jour depuis votre dernière signature (version {version}). Relisez-le, puis signez de nouveau.'
 	String nouvelleVersion({required Object version}) => 'Le contrat a été mis à jour depuis votre dernière signature (version ${version}). Relisez-le, puis signez de nouveau.';
@@ -22901,9 +23427,6 @@ class Traductions$enseignant$profil$fr {
 	/// fr: 'Vos contrats n'ont pas pu être lus.'
 	String get contratErreur => 'Vos contrats n\'ont pas pu être lus.';
 
-	/// fr: 'Ces pièces sont en lecture seule.'
-	String get contratLectureSeule => 'Ces pièces sont en lecture seule.';
-
 	/// fr: 'Mes réglages'
 	String get personnel => 'Mes réglages';
 
@@ -28880,8 +29403,8 @@ class Traductions$juridique$conditions$fr {
 	/// fr: 'Conditions d'utilisation et de vente'
 	String get titre => 'Conditions d\'utilisation et de vente';
 
-	/// fr: 'Les règles d'utilisation du service et de vente des abonnements.'
-	String get resume => 'Les règles d\'utilisation du service et de vente des abonnements.';
+	/// fr: 'Les règles d'utilisation du service et de vente des cours.'
+	String get resume => 'Les règles d\'utilisation du service et de vente des cours.';
 
 	/// fr: 'Ces conditions s'appliquent dès que vous créez un compte ou que vous inscrivez un élève. Lisez-les en entier, elles sont courtes.'
 	String get intro => 'Ces conditions s\'appliquent dès que vous créez un compte ou que vous inscrivez un élève. Lisez-les en entier, elles sont courtes.';
@@ -36729,6 +37252,12 @@ class Traductions$documentsAttestes$sortes$fr {
 
 	/// fr: 'Enregistrement audio et visite de contrôle'
 	String get controle => 'Enregistrement audio et visite de contrôle';
+
+	/// fr: 'Contrat de prestation d'enseignement'
+	String get contratComplet => 'Contrat de prestation d\'enseignement';
+
+	/// fr: 'Contrat de la famille'
+	String get contratFamille => 'Contrat de la famille';
 }
 
 // Path: documentsAttestes.fait
@@ -36843,6 +37372,138 @@ class Traductions$documentsAttestes$papier$fr {
 
 	/// fr: 'Signataire'
 	String get personne => 'Signataire';
+}
+
+// Path: documentsAttestes.contrat
+class Traductions$documentsAttestes$contrat$fr {
+	Traductions$documentsAttestes$contrat$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'L'académie'
+	String get academie => 'L\'académie';
+
+	/// fr: 'L'enseignant'
+	String get enseignant => 'L\'enseignant';
+
+	/// fr: 'L'enseignante'
+	String get enseignante => 'L\'enseignante';
+
+	/// fr: 'La famille'
+	String get famille => 'La famille';
+
+	/// fr: 'Représentée par {nom}, {fonction}'
+	String representee({required Object nom, required Object fonction}) => 'Représentée par ${nom}, ${fonction}';
+
+	/// fr: 'Siège'
+	String get siege => 'Siège';
+
+	/// fr: 'Pays de résidence'
+	String get residence => 'Pays de résidence';
+
+	/// fr: 'Date de naissance'
+	String get naissance => 'Date de naissance';
+
+	/// fr: 'Nationalité'
+	String get nationalite => 'Nationalité';
+
+	/// fr: 'Adresse'
+	String get adresse => 'Adresse';
+
+	/// fr: 'Passeport, derniers caractères'
+	String get pieceFin => 'Passeport, derniers caractères';
+
+	/// fr: 'Élèves inscrits'
+	String get eleves => 'Élèves inscrits';
+
+	/// fr: 'État'
+	String get etat => 'État';
+
+	/// fr: 'En cours'
+	String get enCours => 'En cours';
+
+	/// fr: 'Remplacé'
+	String get remplace => 'Remplacé';
+
+	/// fr: 'Terminé'
+	String get fini => 'Terminé';
+
+	/// fr: 'La rémunération'
+	String get paie => 'La rémunération';
+
+	/// fr: 'Les prix'
+	String get prix => 'Les prix';
+
+	/// fr: 'Élèves au plus'
+	String get capacite => 'Élèves au plus';
+
+	/// fr: 'Une séance'
+	String get duree => 'Une séance';
+
+	/// fr: 'Part du prix public'
+	String get part => 'Part du prix public';
+
+	/// fr: 'Par élève et par heure'
+	String get taux => 'Par élève et par heure';
+
+	/// fr: 'Séances par semaine'
+	String get semaine => 'Séances par semaine';
+
+	/// fr: 'Par mois'
+	String get mois => 'Par mois';
+
+	/// fr: 'Enfants (6 à 17 ans)'
+	String get enfants => 'Enfants (6 à 17 ans)';
+
+	/// fr: 'Adultes (18 ans et plus)'
+	String get adultes => 'Adultes (18 ans et plus)';
+
+	/// fr: '(one) {{n} minute} (other) {{n} minutes}'
+	String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} minute',
+		other: '${n} minutes',
+	);
+
+	/// fr: 'Un élève absent compte pour {part} si son mois est payé. Versement au plus tard le {jour} du mois suivant. Nombres du jour de la signature.'
+	String paieNote({required Object part, required Object jour}) => 'Un élève absent compte pour ${part} si son mois est payé. Versement au plus tard le ${jour} du mois suivant. Nombres du jour de la signature.';
+
+	/// fr: 'Dans une même famille : {deux} de remise pour le deuxième inscrit, {trois} pour chaque inscrit suivant. Prix du jour de la signature.'
+	String prixNote({required Object deux, required Object trois}) => 'Dans une même famille : ${deux} de remise pour le deuxième inscrit, ${trois} pour chaque inscrit suivant. Prix du jour de la signature.';
+
+	/// fr: 'Pour l'académie'
+	String get pourAcademie => 'Pour l\'académie';
+
+	/// fr: 'Signé en ligne le {date} à {heure} (heure universelle)'
+	String signeLe({required Object date, required Object heure}) => 'Signé en ligne le ${date} à ${heure} (heure universelle)';
+}
+
+// Path: documentsAttestes.demarches
+class Traductions$documentsAttestes$demarches$fr {
+	Traductions$documentsAttestes$demarches$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$documentsAttestes$demarches$collaboration$fr collaboration = Traductions$documentsAttestes$demarches$collaboration$fr.internal(_root);
+	late final Traductions$documentsAttestes$demarches$activite$fr activite = Traductions$documentsAttestes$demarches$activite$fr.internal(_root);
+	late final Traductions$documentsAttestes$demarches$versements$fr versements = Traductions$documentsAttestes$demarches$versements$fr.internal(_root);
+
+	/// fr: '{n}, du {debut} au {fin}'
+	String nombreEtPeriode({required Object n, required Object debut, required Object fin}) => '${n}, du ${debut} au ${fin}';
+
+	/// fr: 'Mois'
+	String get mois => 'Mois';
+
+	/// fr: 'Séances données'
+	String get seances => 'Séances données';
+
+	/// fr: 'Heures (h:min)'
+	String get heures => 'Heures (h:min)';
+
+	/// fr: 'Total'
+	String get total => 'Total';
 }
 
 // Path: studio.onglets
@@ -38941,6 +39602,66 @@ class Traductions$salle$fin$enseignant$fr {
 
 	/// fr: 'Le point de fin de séance ne peut pas être ouvert pour le moment. Réessayez dans un instant.'
 	String get erreurCahier => 'Le point de fin de séance ne peut pas être ouvert pour le moment. Réessayez dans un instant.';
+}
+
+// Path: contrats.papiers.champs
+class Traductions$contrats$papiers$champs$fr {
+	Traductions$contrats$papiers$champs$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Mon pays de résidence'
+	String get pays => 'Mon pays de résidence';
+
+	/// fr: 'Ma date de naissance'
+	String get naissance => 'Ma date de naissance';
+
+	/// fr: 'Ma nationalité'
+	String get nationalite => 'Ma nationalité';
+
+	/// fr: 'Mon adresse'
+	String get adresse => 'Mon adresse';
+
+	/// fr: 'La fin de mon numéro de passeport'
+	String get pieceFin => 'La fin de mon numéro de passeport';
+}
+
+// Path: contrats.direction.feuille
+class Traductions$contrats$direction$feuille$fr {
+	Traductions$contrats$direction$feuille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {{n} personne recevra une demande de signature.} (other) {{n} personnes recevront une demande de signature.}'
+	String consequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} personne recevra une demande de signature.',
+		other: '${n} personnes recevront une demande de signature.',
+	);
+
+	/// fr: '(one) {Le délai pour signer est de {jours} jour. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.} (other) {Le délai pour signer est de {jours} jours. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.}'
+	String delai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
+		one: 'Le délai pour signer est de ${jours} jour. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.',
+		other: 'Le délai pour signer est de ${jours} jours. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.',
+	);
+
+	/// fr: 'Ce geste ne se défait pas. Pour corriger un texte, il faudra une nouvelle version.'
+	String get definitif => 'Ce geste ne se défait pas. Pour corriger un texte, il faudra une nouvelle version.';
+
+	/// fr: 'Votre nom complet, en lettres latines'
+	String get nom => 'Votre nom complet, en lettres latines';
+
+	/// fr: 'Votre fonction'
+	String get fonction => 'Votre fonction';
+
+	/// fr: 'Signer et mettre en vigueur'
+	String get confirmer => 'Signer et mettre en vigueur';
+
+	/// fr: 'Écrivez votre nom complet, en lettres latines.'
+	String get erreurNom => 'Écrivez votre nom complet, en lettres latines.';
 }
 
 // Path: inscription.questionnaire.acces
@@ -58453,7 +59174,7 @@ class Traductions$juridique$conditions$s4$fr {
 
 	List<String> get blocs => [
 		'Les prix figurent sur la page Tarifs et dans l\'application, au moment de choisir une formule. Ils sont en dollars américains et hors taxes.',
-		'L\'abonnement se renouvelle chaque mois. Les remises sont calculées par le système sur la facture du foyer.',
+		'Chaque mois est un achat à part : vous le payez vous-même dans l\'application. Les remises sont calculées par le système sur la facture du foyer.',
 		'Le paiement passe par un prestataire de paiement.',
 		'Il n\'y a pas d\'essai gratuit. Pendant le délai de rétractation, qui court à partir du paiement, vous êtes remboursé de ce que vous avez payé, sauf les séances déjà suivies (voir le texte Annulation et remboursement).',
 		'Sans paiement, l\'élève n\'a plus accès aux séances ni aux ressources. Son espace reste ouvert pour voir son profil, son historique et payer.',
@@ -58544,12 +59265,12 @@ class Traductions$juridique$annulation$s2$fr {
 
 	// Translations
 
-	/// fr: '2. Arrêter l'abonnement'
-	String get titre => '2. Arrêter l\'abonnement';
+	/// fr: '2. Arrêter les cours'
+	String get titre => '2. Arrêter les cours';
 
 	List<String> get blocs => [
-		'L\'abonnement mensuel s\'arrête à tout moment, sans justification. Il prend fin à la fin du mois en cours.',
-		'Après le délai de rétractation, arrêter une formule payée d\'avance, au trimestre ou à l\'année, reste un droit. Les mois commencés sont comptés au prix mensuel normal, sans la remise de la formule, et le reste est remboursé.',
+		'Vous arrêtez quand vous voulez, sans raison et sans frais. Les cours continuent jusqu\'à la fin du mois déjà payé.',
+		'Après le délai de rétractation, si vous avez payé plusieurs mois d\'avance, arrêter reste un droit. Les mois commencés sont comptés au prix mensuel normal, et le reste est remboursé.',
 		'Une inscription en cours de mois paie seulement les séances restantes du mois.',
 	];
 }
@@ -58584,8 +59305,8 @@ class Traductions$juridique$annulation$s4$fr {
 	String get titre => '4. Paiement en retard';
 
 	List<String> get blocs => [
-		'Avant le renouvellement, vous recevez des rappels automatiques.',
-		'Après la date de renouvellement, un court délai de grâce s\'applique : l\'élève suit ses cours et l\'impayé s\'affiche chez le tuteur.',
+		'Avant le début du mois, vous recevez des rappels automatiques.',
+		'Si le mois n\'est pas payé, l\'élève suit encore ses cours les premiers jours, puis l\'accès aux séances s\'arrête.',
 		'Si le paiement n\'arrive toujours pas, l\'accès aux séances et aux ressources est suspendu. L\'espace reste ouvert pour voir le profil, l\'historique et payer. La place est gardée quelque temps.',
 		'Ensuite, la place est libérée pour la liste d\'attente. Le retour reste possible sans frais, dans une nouvelle Classe.',
 		'Les dates exactes sont celles de la politique tarifaire en vigueur (page Tarifs).',
@@ -58604,7 +59325,7 @@ class Traductions$juridique$annulation$s5$fr {
 	String get titre => '5. Passage à la formule adulte';
 
 	List<String> get blocs => [
-		'Un élève qui atteint 18 ans passe à la formule adulte au renouvellement suivant. Le parent est prévenu à l\'avance.',
+		'Un élève qui atteint 18 ans passe à la formule adulte au mois suivant. Le parent est prévenu à l\'avance.',
 	];
 }
 
@@ -58678,7 +59399,7 @@ class Traductions$juridique$confidentialite$s2$fr {
 		'- Pour un élève : la date de naissance, qui sert à choisir la bonne formule et les règles propres aux mineurs.',
 		'- Facultatif : photo, téléphone, adresse, niveau, préférences d\'horaires.',
 		'- Pendant les cours : la présence, le cahier de transmission et la progression de l\'élève.',
-		'- Pour payer : l\'abonnement et les factures. Le paiement lui-même passe par un prestataire de paiement.',
+		'- Pour payer : les mois payés et les factures. Le paiement lui-même passe par un prestataire de paiement.',
 		'- Pour un enseignant : une pièce d\'identité, gardée à part dans un espace privé.',
 		'- Vos accords : la version de chaque texte accepté et la date.',
 		'- Des rapports d\'erreurs techniques, sans capture d\'écran, sans nom et sans identité.',
@@ -58699,7 +59420,7 @@ class Traductions$juridique$confidentialite$s3$fr {
 	List<String> get blocs => [
 		'- Former les Classes et assurer les cours.',
 		'- Suivre la présence et la progression.',
-		'- Facturer l\'abonnement.',
+		'- Facturer les cours.',
 		'- Protéger les élèves et contrôler la qualité des séances.',
 		'- Réparer les pannes.',
 		'- Répondre plus vite à vos messages, avec l\'aide d\'un assistant numérique (voir le point 4).',
@@ -65334,6 +66055,99 @@ class Traductions$carteMembre$carte$roles$fr {
 
 	/// fr: 'Direction'
 	String get direction => 'Direction';
+}
+
+// Path: documentsAttestes.demarches.collaboration
+class Traductions$documentsAttestes$demarches$collaboration$fr {
+	Traductions$documentsAttestes$demarches$collaboration$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Attestation de collaboration indépendante'
+	String get titre => 'Attestation de collaboration indépendante';
+
+	/// fr: 'collabore avec elle comme enseignant indépendant, prestataire de services, depuis le {date}.'
+	String phrase({required Object date}) => 'collabore avec elle comme enseignant indépendant, prestataire de services, depuis le ${date}.';
+
+	/// fr: 'collabore avec elle comme enseignante indépendante, prestataire de services, depuis le {date}.'
+	String phraseFeminin({required Object date}) => 'collabore avec elle comme enseignante indépendante, prestataire de services, depuis le ${date}.';
+
+	/// fr: 'Sa mission : enseigner le Coran en ligne, en direct, à des élèves de l'académie.'
+	String get mission => 'Sa mission : enseigner le Coran en ligne, en direct, à des élèves de l\'académie.';
+
+	/// fr: 'Contrat signé le'
+	String get contrat => 'Contrat signé le';
+
+	/// fr: 'Classes confiées à ce jour'
+	String get classes => 'Classes confiées à ce jour';
+
+	/// fr: 'Cette personne exerce à titre indépendant. Ce papier n'est pas un contrat de travail. Il ne promet ni revenu ni nombre de séances, et ne donne droit à aucun visa ni titre de séjour : seules les autorités décident.'
+	String get mention => 'Cette personne exerce à titre indépendant. Ce papier n\'est pas un contrat de travail. Il ne promet ni revenu ni nombre de séances, et ne donne droit à aucun visa ni titre de séjour : seules les autorités décident.';
+}
+
+// Path: documentsAttestes.demarches.activite
+class Traductions$documentsAttestes$demarches$activite$fr {
+	Traductions$documentsAttestes$demarches$activite$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Relevé d'activité'
+	String get titre => 'Relevé d\'activité';
+
+	/// fr: 'Séances données par {nom}, matricule {matricule}, à titre indépendant, du {debut} au {fin}.'
+	String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'Séances données par ${nom}, matricule ${matricule}, à titre indépendant, du ${debut} au ${fin}.';
+
+	/// fr: 'Les minutes sont mesurées par la salle de l'académie, jamais déclarées à la main.'
+	String get source => 'Les minutes sont mesurées par la salle de l\'académie, jamais déclarées à la main.';
+
+	/// fr: 'Ce relevé montre une activité, pas un revenu. Il ne dit rien des autres activités de la personne.'
+	String get mention => 'Ce relevé montre une activité, pas un revenu. Il ne dit rien des autres activités de la personne.';
+}
+
+// Path: documentsAttestes.demarches.versements
+class Traductions$documentsAttestes$demarches$versements$fr {
+	Traductions$documentsAttestes$demarches$versements$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Relevé des versements'
+	String get titre => 'Relevé des versements';
+
+	/// fr: 'Sommes envoyées par Rewayah Academy à {nom}, matricule {matricule}, à titre indépendant, du {debut} au {fin}.'
+	String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'Sommes envoyées par Rewayah Academy à ${nom}, matricule ${matricule}, à titre indépendant, du ${debut} au ${fin}.';
+
+	/// fr: 'Versé le'
+	String get verseLe => 'Versé le';
+
+	/// fr: 'Pour le mois de'
+	String get pour => 'Pour le mois de';
+
+	/// fr: 'Moyen'
+	String get moyen => 'Moyen';
+
+	/// fr: 'Référence'
+	String get reference => 'Référence';
+
+	/// fr: 'Montant'
+	String get montant => 'Montant';
+
+	/// fr: 'Virement bancaire'
+	String get virement => 'Virement bancaire';
+
+	/// fr: 'Paiement mobile'
+	String get mobile => 'Paiement mobile';
+
+	/// fr: 'Autre moyen'
+	String get autre => 'Autre moyen';
+
+	/// fr: 'Ce relevé n'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l'académie a envoyé, pas ce que la banque a reçu.'
+	String get mention => 'Ce relevé n\'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l\'académie a envoyé, pas ce que la banque a reçu.';
 }
 
 // Path: salle.preparation.eleve.guidee

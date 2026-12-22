@@ -302,6 +302,7 @@ class ServiceVideoSupabase
   @override
   Future<AccesSalle> acces(String seanceId, {String? eleveId}) async {
     String? demandeId;
+    bool repondu = false;
     try {
       while (true) {
         final Object attendu = await _essai(seanceId, eleveId, demandeId);
@@ -316,6 +317,10 @@ class ServiceVideoSupabase
         }
         if (p.decision == 'sans_reponse') {
           throw const EchecSalle(MotifRefusSalle.passageSansReponse);
+        }
+        if (!repondu && await _passerDepuisCeNavigateur(p, seanceId, eleveId)) {
+          repondu = true;
+          continue;
         }
         final EtatPassage etat = await _attendre(demandeId, p.libelleAutre);
         switch (etat) {
@@ -338,6 +343,30 @@ class ServiceVideoSupabase
       if (pilote != null && pilote.phase != PhasePassage.ancienSilencieux) {
         pilote.effacer();
       }
+    }
+  }
+
+  /// La place est tenue par un autre onglet de ce navigateur : la personne
+  /// repond elle-meme, l'autre onglet sort a son prochain battement. Un echec
+  /// ramene a la demande ordinaire.
+  Future<bool> _passerDepuisCeNavigateur(
+    _PassageDemande p,
+    String seanceId,
+    String? eleveId,
+  ) async {
+    final PortSecondAppareil? port = _port;
+    final String? demande = p.demandeId;
+    if (port == null ||
+        demande == null ||
+        !placeTenueParUnAutreOnglet(seanceId, eleveId: eleveId)) {
+      return false;
+    }
+    try {
+      await port.repondre(demande, accepter: true);
+      return true;
+    } on Object catch (e) {
+      journalDev('passage entre deux onglets impossible : $e');
+      return false;
     }
   }
 

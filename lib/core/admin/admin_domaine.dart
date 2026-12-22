@@ -358,10 +358,14 @@ List<({String libelle, String chemin})> ongletsConfiguration({
       libelle: t.admin.politiqueRevueKyc.titre,
       chemin: Routes.adminConfigurationPolitiqueRevueKyc,
     ),
-  // PE : toujours le dernier onglet (apres la politique KYC quand elle existe).
   (
     libelle: t.admin.protectionEnfants.titre,
     chemin: Routes.adminConfigurationProtectionEnfants,
+  ),
+  // Toujours le dernier : le rang des autres onglets ne bouge pas.
+  (
+    libelle: t.contrats.direction.titre,
+    chemin: Routes.adminConfigurationContrats,
   ),
 ];
 

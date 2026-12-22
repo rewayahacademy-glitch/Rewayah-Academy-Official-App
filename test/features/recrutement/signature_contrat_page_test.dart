@@ -14,7 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_dossier.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/recrutement/ouvreur_lien.dart';
 import 'package:rewayah_academy/core/recrutement/port_signature_contrat.dart';
 import 'package:rewayah_academy/core/reseau/etat_sans_donnees.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -61,10 +60,6 @@ class _Port implements PortSignatureContrat {
   @override
   Future<Signature?> maSignature(SorteContrat kind) =>
       interne.maSignature(kind);
-
-  @override
-  Future<String> copieSigneeUrl(SorteContrat kind) =>
-      interne.copieSigneeUrl(kind);
 }
 
 Future<void> _monter(
@@ -74,7 +69,6 @@ Future<void> _monter(
   double largeur = 390,
   double echelle = 1,
   TextDirection? direction,
-  List<Uri>? liens,
 }) => monterRecrutement(
   tester,
   chemin: Routes.attenteContrat,
@@ -83,11 +77,6 @@ Future<void> _monter(
   surcharges: <Override>[
     portSignatureContratProvider.overrideWithValue(port),
     serviceDossierProvider.overrideWithValue(FauxServiceDossier()),
-    if (liens != null)
-      ouvreurLienProvider.overrideWithValue((Uri u) async {
-        liens.add(u);
-        return ResultatOuverture.copie;
-      }),
   ],
   horsLigne: horsLigne,
   largeur: largeur,
@@ -227,11 +216,8 @@ void main() {
     expect(_signer(tester).onPress, isNotNull);
   });
 
-  testWidgets('signer : la page passe en lecture seule avec la copie', (
-    tester,
-  ) async {
-    final List<Uri> liens = <Uri>[];
-    await _monter(tester, port: SignatureContratDemo(), liens: liens);
+  testWidgets('signer : la page passe en lecture seule', (tester) async {
+    await _monter(tester, port: SignatureContratDemo());
     await _nom(tester, 'Yasmine Haddad');
     await _cocher(tester);
     await tester.tap(find.byKey(const ValueKey<String>('signature-signer')));
@@ -250,10 +236,6 @@ void main() {
     );
     expect(caseFigee.cochee, isTrue);
     expect(caseFigee.onChanged, isNull);
-    await tester.tap(find.byKey(const ValueKey<String>('signature-copie')));
-    await laisser(tester);
-    expect(liens.single.toString(), contains('copie-signee'));
-    expect(find.text(r.copieLien), findsOneWidget);
   });
 
   testWidgets('deja signe : la signature existante, en lecture seule', (

@@ -574,6 +574,12 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'قرّرت الإدارة بشأن راتب إحدى حصصك: اقرأ قرارها في التطبيق.',
     en: 'The management has decided on the pay of one of your sessions: read the decision in the app.',
   },
+  // Un contrat attend sa signature : lequel, et avant quand, se lit dans l'application.
+  contrat_a_signer: {
+    fr: 'Votre contrat est prêt : lisez-le et signez-le dans l\'application.',
+    ar: 'عقدكم جاهز: اقرؤوه ووقّعوه في التطبيق.',
+    en: 'Your contract is ready: read it and sign it in the app.',
+  },
   cahier_en_retard: {
     fr: (p) => estStaff(p)
       ? 'Un cahier de séance est en retard : consultez-le dans l\'application.'

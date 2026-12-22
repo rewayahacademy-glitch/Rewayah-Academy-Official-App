@@ -214,6 +214,9 @@ import '../../features/connexion/invitation_foyer_ouverte.dart';
 import '../../features/connexion/ordre_entree.dart';
 import '../../features/connexion/recuperation_page.dart';
 import '../../features/consentements/consentement_observation_page.dart';
+import '../../features/contrats/contrat_page.dart' deferred as d_contrat_page;
+import '../../features/contrats/contrats_direction_page.dart'
+    deferred as d_contrats_direction_page;
 import '../../features/controleur/compte_rendu_controle.dart'
     show choixObservationDepuis;
 import '../../features/controleur/compte_rendu_controle_page.dart';
@@ -413,6 +416,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'd_salle_page',
     'd_messages_page',
     'd_carte_membre_page',
+    'd_contrat_page',
     'd_parcours_offres_page',
     'd_ajouter_enfant_page',
     'd_appairage_page',
@@ -424,6 +428,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'd_mushaf_page',
     'd_messages_page',
     'd_carte_membre_page',
+    'd_contrat_page',
     'routes_accueil_adulte.d_parcours_offres_page',
     'routes_tc_c.d_mushaf_page',
   },
@@ -442,6 +447,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'd_creneaux_page',
     'd_recevoir_paiements_page',
     'd_carte_membre_page',
+    'd_contrat_page',
     'd_ma_candidature_page',
     'd_lettre_candidats_page',
     'd_talents_page',
@@ -519,6 +525,8 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_avis_page', d_avis_page.loadLibrary),
   ('d_liens_page', d_liens_page.loadLibrary),
   ('d_carte_membre_page', d_carte_membre_page.loadLibrary),
+  ('d_contrat_page', d_contrat_page.loadLibrary),
+  ('d_contrats_direction_page', d_contrats_direction_page.loadLibrary),
   ('d_beneficiaires_page', d_beneficiaires_page.loadLibrary),
   ('d_candidature_page', d_candidature_page.loadLibrary),
   ('d_creneaux_entretien_page', d_creneaux_entretien_page.loadLibrary),
@@ -1136,6 +1144,15 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             ),
       ),
       GoRouteSure(
+        path: Routes.compteContrat,
+        builder: (BuildContext contexte, GoRouterState _) =>
+            _CoquilleSecondaire(
+              child: _monContrat(
+                () => retourBureau(contexte, repli: Routes.compte),
+              ),
+            ),
+      ),
+      GoRouteSure(
         path: Routes.compteMesDonnees,
         builder: (BuildContext _, GoRouterState _) =>
             const _CoquilleSecondaire(child: MesDonneesPage()),
@@ -1681,6 +1698,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     ),
                   ),
                   GoRouteSure(
+                    path: 'contrat',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => Builder(
+                        builder: (BuildContext context) => _monContrat(
+                          () =>
+                              retourBureau(context, repli: Routes.tuteurCompte),
+                        ),
+                      ),
+                    ),
+                  ),
+                  GoRouteSure(
                     path: 'mes-donnees',
                     pageBuilder: glissee(
                       (GoRouterState _) => Builder(
@@ -2089,7 +2117,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                           ),
                         ),
                   ),
-                  // Les trois details du Compte, en routes.
+                  // Les details du Compte, en routes.
                   GoRouteSure(
                     path: 'identite',
                     builder: (BuildContext _, GoRouterState _) => PageDifferee(
@@ -2099,14 +2127,11 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                           .SousPageCompteEnseignant.identite(),
                     ),
                   ),
+                  // Une seule page pour les contrats, commune a tous.
                   GoRouteSure(
                     path: 'contrats',
-                    builder: (BuildContext _, GoRouterState _) => PageDifferee(
-                      cle: 'd_profil_enseignant_page',
-                      charger: d_profil_enseignant_page.loadLibrary,
-                      construire: () => d_profil_enseignant_page
-                          .SousPageCompteEnseignant.contrats(),
-                    ),
+                    redirect: (BuildContext _, GoRouterState _) =>
+                        Routes.compteContrat,
                   ),
                   GoRouteSure(
                     path: 'publication',
@@ -3527,6 +3552,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         ),
       ),
       GoRouteSure(
+        path: Routes.adminConfigurationContrats,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.configuration,
+          child: PageDifferee(
+            cle: 'd_contrats_direction_page',
+            charger: d_contrats_direction_page.loadLibrary,
+            construire: () => d_contrats_direction_page.ContratsDirectionPage(),
+          ),
+        ),
+      ),
+      GoRouteSure(
         path: Routes.adminSecuriteAudit,
         redirect: (BuildContext _, GoRouterState _) =>
             Routes.adminSecuriteAuditJournal,
@@ -4029,6 +4065,13 @@ Widget _carteMembre(
     personneId: personneId,
     onFiche: onFiche,
   ),
+);
+
+/// « Mon contrat », la meme page depuis chaque Compte.
+Widget _monContrat(VoidCallback retour) => PageDifferee(
+  cle: 'd_contrat_page',
+  charger: d_contrat_page.loadLibrary,
+  construire: () => d_contrat_page.ContratPage(onRetour: retour),
 );
 
 String _parametre(GoRouterState etat, String nom) =>

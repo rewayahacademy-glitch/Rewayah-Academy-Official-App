@@ -100,6 +100,15 @@ enum SorteAttestee {
 
   /// Un paiement.
   recu,
+
+  /// La collaboration d'un enseignant independant.
+  collaboration,
+
+  /// Ses seances et ses heures, mois par mois.
+  activite,
+
+  /// Ce que l'academie lui a verse.
+  versements,
 }
 
 /// Une ligne d'un recu : pour qui, combien, quels mois.
@@ -178,9 +187,13 @@ class DocumentAtteste {
   /// Ce qu'il atteste.
   SorteAttestee get sorte => texte != null
       ? SorteAttestee.engagement
-      : imprime.containsKey('total_mineur')
-      ? SorteAttestee.recu
-      : SorteAttestee.certificat;
+      : switch (imprime['sorte']) {
+          'attestation_collaboration' => SorteAttestee.collaboration,
+          'releve_activite' => SorteAttestee.activite,
+          'releve_versements' => SorteAttestee.versements,
+          _ when imprime.containsKey('total_mineur') => SorteAttestee.recu,
+          _ => SorteAttestee.certificat,
+        };
 
   /// Les lignes d'un recu.
   List<LigneRecu> get lignesRecu => <LigneRecu>[

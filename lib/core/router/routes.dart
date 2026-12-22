@@ -497,7 +497,7 @@ abstract final class Routes {
 
   /// Une sous-page du compte : `informations`, `securite`, `acces`,
   /// `paiements`, `preferences`, `aide`, `informations-legales`,
-  /// `consentements`, `mes-donnees`, `sorties`.
+  /// `consentements`, `mes-donnees`, `sorties`, `carte`, `contrat`.
   static String compteTuteurSousPage(String segment) =>
       '$tuteurCompte/$segment';
 
@@ -514,6 +514,7 @@ abstract final class Routes {
     'mes-donnees',
     'sorties',
     'carte',
+    'contrat',
   ];
 
   /// Ancienne page des preferences du titulaire (PROFILS P2) : les
@@ -1171,6 +1172,11 @@ abstract final class Routes {
   static const String adminConfigurationProtectionEnfants =
       '/admin/configuration/protection-enfants';
 
+  /// Contrats, sous Configuration : lire les textes, les signer pour l'academie,
+  /// voir qui a signe.
+  static const String adminConfigurationContrats =
+      '/admin/configuration/contrats';
+
   /// Domaine Securite et audit.
   static const String adminSecuriteAudit = '/admin/securite-audit';
 
@@ -1534,6 +1540,10 @@ abstract final class Routes {
   /// La carte de membre de la personne connectee. Le tuteur la rejoint sous
   /// `/tuteur/compte`.
   static const String compteCarte = '/compte/carte';
+
+  /// Le contrat de la personne connectee : le lire, le signer, le retrouver. Le
+  /// tuteur le rejoint sous `/tuteur/compte`.
+  static const String compteContrat = '/compte/contrat';
 
   /// Mes donnees : la copie de ses donnees et la demande de suppression du
   /// compte. Le tuteur la rejoint sous `/tuteur/compte`.

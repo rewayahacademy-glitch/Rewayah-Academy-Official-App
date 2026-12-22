@@ -189,26 +189,10 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
       !_bioEcrite && _academie != null && _bio.text.trim() == _academie.trim();
 
   Future<void> _choisirPays() async {
-    final f = t.avis.form.pays;
-    // La recherche reste en haut, la feuille garde sa hauteur.
-    final TextEditingController recherche = TextEditingController();
-    final String? code = await AppBottomSheet.ouvrir<String>(
+    final String? code = await choisirUnPays(
       context,
       titre: t.suiviAttente.presentation.choisirPays,
-      hauteurPleine: true,
-      rechercheFixe: recherche,
-      enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
-        objets: <ChangeNotifier>[recherche],
-        child: ChampRecherche(
-          controleur: recherche,
-          libelle: f.rechercheLibelle,
-          aide: f.rechercheAide,
-        ),
-      ),
-      constructeur: (BuildContext contexte) => _ListePays(
-        recherche: recherche,
-        onChoix: (String c) => Navigator.of(contexte).pop(c),
-      ),
+      libelleEffacer: t.suiviAttente.presentation.effacerPays,
     );
     if (code == null || !mounted) return;
     setState(() {
@@ -370,13 +354,49 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
   }
 }
 
+/// Ouvre la liste des pays : le code choisi, une chaine vide pour effacer, ou
+/// `null` quand la feuille se referme sans choix. La recherche reste en haut, la
+/// feuille garde sa hauteur.
+Future<String?> choisirUnPays(
+  BuildContext context, {
+  required String titre,
+  required String libelleEffacer,
+}) {
+  final f = t.avis.form.pays;
+  final TextEditingController recherche = TextEditingController();
+  return AppBottomSheet.ouvrir<String>(
+    context,
+    titre: titre,
+    hauteurPleine: true,
+    rechercheFixe: recherche,
+    enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
+      objets: <ChangeNotifier>[recherche],
+      child: ChampRecherche(
+        controleur: recherche,
+        libelle: f.rechercheLibelle,
+        aide: f.rechercheAide,
+      ),
+    ),
+    constructeur: (BuildContext contexte) => _ListePays(
+      recherche: recherche,
+      libelleEffacer: libelleEffacer,
+      onChoix: (String c) => Navigator.of(contexte).pop(c),
+    ),
+  );
+}
+
 /// La liste des pays, filtree par la recherche de l'en-tete fixe : meme forme
 /// que les coordonnees de versement et le formulaire d'avis. Le premier choix
 /// efface le pays.
 class _ListePays extends StatelessWidget {
-  const _ListePays({required this.recherche, required this.onChoix});
+  const _ListePays({
+    required this.recherche,
+    required this.libelleEffacer,
+    required this.onChoix,
+  });
 
   final TextEditingController recherche;
+  final String libelleEffacer;
   final ValueChanged<String> onChoix;
 
   @override
@@ -394,7 +414,7 @@ class _ListePays extends StatelessWidget {
               if (recherche.text.trim().isEmpty)
                 SettingRow(
                   key: const ValueKey<String>('presentation-pays-aucun'),
-                  title: t.suiviAttente.presentation.effacerPays,
+                  title: libelleEffacer,
                   onPress: () => onChoix(''),
                 ),
               for (final PaysIso p in pays)

@@ -405,7 +405,7 @@
      "title": "As datas do pagamento",
      "generated": "echeances",
      "paragraphs": [
-      "O prazo de 14 dias aplica-se a todas as fórmulas; as datas do mês, à assinatura mensal. As regras completas estão na página Cancelamento e reembolso."
+      "Tem 14 dias após o primeiro pagamento para mudar de ideias. As regras completas estão na página Cancelamento e reembolso."
      ]
     },
     {
@@ -413,7 +413,7 @@
      "title": "A saber antes de encomendar",
      "points": [
       "Não há aula experimental. O pagamento é feito no início. Se a aula não lhe convier, pode parar nos 14 dias seguintes ao pagamento: reembolsamos o que pagou, menos as sessões já frequentadas.",
-      "A assinatura renova-se todos os meses e pode ser cancelada todos os meses.",
+      "Cada mês é pago à parte. Nada é cobrado automaticamente, e pode parar quando quiser.",
       "Uma inscrição a meio do mês paga apenas as sessões que faltam.",
       "Uma sessão a que o aluno falta não é reembolsada: o lugar continua reservado numa turma fixa.",
       "Uma sessão cancelada pela academia é substituída."
@@ -2074,7 +2074,7 @@
   },
   "/fr/legal/conditions": {
    "title": "Condições de utilização e de venda | Rewayah Academy",
-   "description": "As regras de utilização do serviço e de venda das assinaturas da Rewayah Academy.",
+   "description": "As regras de utilização do serviço e de venda dos cursos da Rewayah Academy.",
    "h1": "Condições de utilização e de venda",
    "intro": "Versão 2026-11-v2, texto de 6 de novembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as na íntegra: são curtas.",
    "sections": [
@@ -2116,7 +2116,7 @@
      "title": "Preço e pagamento",
      "paragraphs": [
       "Os preços constam da página Preços e da aplicação, no momento de escolher uma fórmula. Estão em dólares americanos e sem impostos.",
-      "A assinatura renova-se todos os meses. Os descontos são calculados pelo sistema na fatura da família.",
+      "Cada mês é uma compra à parte: é a família que a paga na aplicação. Os descontos são calculados pelo sistema na fatura da família.",
       "O pagamento é feito através de um prestador de pagamentos.",
       "Não há aula experimental gratuita. O pagamento é feito no início. Se a aula não lhe convier, pode parar nos 14 dias seguintes ao pagamento: reembolsamos o que pagou, menos as sessões já frequentadas.",
       "Para parar, ser reembolsado ou pagar com atraso, ver o texto Cancelamento e reembolso."
@@ -2185,10 +2185,10 @@
     },
     {
      "id": "s2",
-     "title": "Cancelar a assinatura",
+     "title": "Parar as aulas",
      "paragraphs": [
-      "A assinatura mensal pode ser cancelada a qualquer momento, sem justificação. Termina no fim do mês em curso.",
-      "Depois do prazo de desistência, cancelar uma fórmula paga antecipadamente, por trimestre ou por ano, continua a ser um direito. Os meses começados são contados ao preço mensal normal, sem o desconto da fórmula, e o resto é reembolsado.",
+      "Pode parar quando quiser, sem dar motivos e sem custos. As aulas continuam até ao fim do mês já pago.",
+      "Depois do prazo de desistência, se pagou vários meses antecipadamente, parar continua a ser um direito. Os meses começados são contados ao preço mensal normal, e o resto é reembolsado.",
       "Uma inscrição a meio do mês paga apenas as sessões que faltam nesse mês."
      ]
     },
@@ -2205,8 +2205,8 @@
      "id": "s4",
      "title": "Pagamento em atraso",
      "paragraphs": [
-      "Antes da renovação, recebe lembretes automáticos.",
-      "Depois da data de renovação, aplica-se um curto período de tolerância: o aluno continua a ter aulas e o valor em falta aparece na conta do responsável.",
+      "Antes do início do mês, recebe lembretes automáticos.",
+      "Se o mês não for pago, o aluno ainda tem aulas nos primeiros dias; depois, o acesso às sessões para.",
       "Se o pagamento continuar sem chegar, o acesso às sessões e aos recursos é suspenso. O espaço continua aberto para ver o perfil e o histórico e para pagar. O lugar é guardado durante algum tempo.",
       "Depois, o lugar fica disponível para a lista de espera. O regresso continua possível sem custos, numa nova Turma.",
       "As datas exatas são as da política de preços em vigor (página Preços)."
@@ -2216,7 +2216,7 @@
      "id": "s5",
      "title": "Passagem à fórmula para adultos",
      "paragraphs": [
-      "Um aluno que faz 18 anos passa à fórmula para adultos na renovação seguinte. O pai ou a mãe é avisado com antecedência."
+      "Um aluno que faz 18 anos passa à fórmula para adultos no mês seguinte. O pai ou a mãe é avisado com antecedência."
      ]
     },
     {
@@ -2281,7 +2281,7 @@
       "Para um aluno: a data de nascimento, que serve para escolher a fórmula certa e as regras próprias dos menores.",
       "Facultativo: fotografia, telefone, morada, nível, preferências de horário.",
       "Durante as aulas: a presença, o caderno de transmissão e o progresso do aluno.",
-      "Para pagar: a assinatura e as faturas. O pagamento em si é feito através de um prestador de pagamentos.",
+      "Para pagar: os meses pagos e as faturas. O pagamento em si é feito através de um prestador de pagamentos.",
       "Para um professor: um documento de identificação, guardado à parte num espaço privado.",
       "Os seus acordos: a versão de cada texto aceite e a data.",
       "Relatórios de erros técnicos, sem captura de ecrã, sem nome e sem identidade."
@@ -2293,7 +2293,7 @@
      "paragraphs": [
       "Formar as Turmas e assegurar as aulas.",
       "Acompanhar a presença e o progresso.",
-      "Faturar a assinatura.",
+      "Faturar as aulas.",
       "Proteger os alunos e controlar a qualidade das sessões.",
       "Reparar as avarias."
      ]

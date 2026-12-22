@@ -772,9 +772,11 @@ BEGIN
   -- Une seance en cours de l'enfant : refus.
   -- SCENARIOS-ROUGES (11/12/2026) : le declencheur de 0055 a materialise les seances de sa classe (vendredi 17 h,
   -- Paris) ; rejoue un vendredi a cette heure, l'une d'elles chevauchait la seance posee ici (« chevauchement de
-  -- sessions pour le meme profil »). Celle qui chevauche est retiree (deleted_at), annule a la fin.
+  -- sessions pour le meme profil »). Celle qui chevauche est retiree (deleted_at), annule a la fin. Un mardi vers
+  -- 17 h UTC (22/12/2026), c'etait la seance d'une autre classe du meme enseignant : elle aussi est retiree.
   UPDATE public.sessions SET deleted_at = now()
-   WHERE groupe_id = 'ce0000c1-0000-4000-8000-000000000005' AND deleted_at IS NULL
+   WHERE (groupe_id = 'ce0000c1-0000-4000-8000-000000000005' OR teacher_id = 'ce000000-0000-4000-8000-000000000006')
+     AND deleted_at IS NULL
      AND tstzrange(started_at, ended_at) && tstzrange(now() - interval '5 minutes', now() + interval '55 minutes');
   INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type)
   VALUES ('ce0000e1-0000-4000-8000-000000000009', 'ce000000-0000-4000-8000-000000000006',

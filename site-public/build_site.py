@@ -1014,7 +1014,7 @@ QUESTIONS_ACCUEIL = (
     ("Puis-je m’inscrire pour moi-même ?",
      "Oui. Dès {age_adulte} ans, la formule adulte vous est ouverte : vous vous inscrivez dans l’application."),
     ("Que se passe-t-il si le cours ne convient pas ?",
-     "{remboursement} Ensuite, l’abonnement mensuel s’arrête quand vous le souhaitez, à la fin du mois en cours."),
+     "{remboursement} Ensuite, vous arrêtez quand vous voulez : les cours continuent jusqu’à la fin du mois déjà payé."),
     ("Payons-nous avant l’ouverture de la classe ?",
      "Non. Une classe ouvre dès trois inscrits. Avant cela, vous êtes en liste d’attente et rien n’est facturé."),
 )

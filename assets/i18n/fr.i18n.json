@@ -1416,6 +1416,189 @@
     "illisible": "L'état de votre compte ne s'affiche pas pour le moment.",
     "horsLigne": "L'état de votre compte s'affichera dès le retour du réseau."
   },
+  "contrats": {
+    "titre": "Mon contrat",
+    "ligne": {
+      "detail": "Vos accords avec l'académie, à lire et à imprimer",
+      "aSigner": "À signer avant le {date}",
+      "aSignerSansDate": "À lire et à signer",
+      "signe": "Signé le {date}"
+    },
+    "attente": {
+      "titre": "Votre contrat vous attend",
+      "phrase": "Lisez-le à votre rythme, puis signez-le avant le {date}. D'ici là, rien ne change pour vous.",
+      "phraseSansDate": "Lisez-le à votre rythme, puis signez-le. D'ici là, rien ne change pour vous.",
+      "action": "Lire et signer"
+    },
+    "langue": "Langue de lecture",
+    "points": "Les points importants",
+    "texte": "Le texte entier",
+    "version": "Version {version}",
+    "pieces": {
+      "contrat": "Le contrat",
+      "conduite": "Annexe 1\u00a0: le code de conduite",
+      "cadre": "Annexe 2\u00a0: le cadre religieux et pédagogique",
+      "remuneration": "Annexe 3\u00a0: les conditions de rémunération",
+      "information": "Annexe 4\u00a0: les visites, les mesures et l'enregistrement"
+    },
+    "parties": {
+      "titre": "Les deux parties",
+      "academie": "L'académie",
+      "academieSigne": "Signé par {nom}, {fonction}, le {date}",
+      "societe": "Rewayah Academy Ltd, société n° 16624644, Angleterre et pays de Galles",
+      "vous": "Vous",
+      "vousFamille": "Vous",
+      "matricule": "Matricule {matricule}",
+      "eleves": "Élèves inscrits\u00a0: {prenoms}"
+    },
+    "fonctions": {
+      "directeur": "directeur",
+      "fondateurDirecteur": "fondateur et directeur",
+      "representant": "représentant autorisé"
+    },
+    "nom": {
+      "titre": "Votre nom en lettres latines",
+      "manque": "Le contrat doit porter votre nom comme il est écrit sur votre passeport. Donnez-le pour pouvoir signer.",
+      "manqueFamille": "Le contrat doit porter votre nom. Ajoutez-le dans vos informations personnelles pour pouvoir signer.",
+      "donner": "Donner mon nom",
+      "corriger": "Corriger mon nom"
+    },
+    "signature": {
+      "titre": "Signer",
+      "lu": "J'ai lu le contrat et ses annexes, et je les accepte.",
+      "luFamille": "J'ai lu le contrat, et je l'accepte.",
+      "religion": "J'accepte que l'académie traite le fait que j'enseigne le Coran, qui peut révéler ma religion, pour gérer mon contrat et mes classes.",
+      "religionFamille": "J'accepte que l'académie traite le fait que nous suivons des cours de Coran, ce qui peut révéler notre religion, pour donner ces cours.",
+      "debut(plural, param=jours)": {
+        "one": "Vous avez {jours} jour après votre premier paiement pour changer d'avis. Voulez-vous que les cours commencent sans attendre\u00a0?",
+        "other": "Vous avez {jours} jours après votre premier paiement pour changer d'avis. Voulez-vous que les cours commencent sans attendre\u00a0?"
+      },
+      "debutDetail": "Si vous changez d'avis ensuite, les séances déjà suivies restent dues.",
+      "debutOui": "Oui, sans attendre",
+      "debutNon": "Non, j'attends la fin de ce délai",
+      "champ": "Votre nom complet",
+      "champExplication": "Écrivez-le comme dans le contrat\u00a0: {nom}.",
+      "signer": "Signer le contrat"
+    },
+    "manque": {
+      "ouvrir": "Ouvrez d'abord le texte du contrat, puis cochez cette case.",
+      "cocher": "Cochez cette case pour signer.",
+      "debut": "Choisissez une réponse pour signer.",
+      "nom": "Écrivez votre nom complet pour signer.",
+      "nomDifferent": "Ce n'est pas le nom du contrat. Écrivez\u00a0: {nom}."
+    },
+    "echec": {
+      "texteChange": "Le texte a changé pendant votre lecture. Relisez-le, puis signez.",
+      "acces": "Ce contrat ne peut pas être signé depuis ce compte.",
+      "panne": "Votre signature n'est pas confirmée. Réessayez dans un instant\u00a0: un contrat ne se signe jamais deux fois."
+    },
+    "fait": "Contrat signé.",
+    "signe": {
+      "titre": "Vous avez signé",
+      "phrase": "Le {date} à {heure}, sous le nom {nom}.",
+      "phraseSansNom": "Le {date} à {heure}.",
+      "academie": "Pour l'académie\u00a0: {nom}, {fonction}, le {date}",
+      "annexe": "Signée avec le contrat, le {date}",
+      "exemplaire": "Télécharger ou imprimer",
+      "remplace": "Remplacé par une version plus récente",
+      "fini": "Contrat terminé",
+      "detail": "Signé le {date}, version {version}"
+    },
+    "precedents": "Contrats signés avant",
+    "rien": "Quand l'académie vous demandera de signer un contrat, il sera ici.",
+    "erreur": "Votre contrat n'a pas pu être lu. Réessayez dans un instant.",
+    "identite": {
+      "ligne": "Mes informations pour les papiers",
+      "ligneDetail": "Votre nom en lettres latines, et ce que vous choisissez d'ajouter",
+      "intro": "Seul le nom est nécessaire. Le reste est facultatif et ne s'imprime que sur les papiers où vous le choisissez. Vous seul le lisez, et vous pouvez l'effacer quand vous voulez.",
+      "nom": "Nom complet en lettres latines",
+      "commePasseport": "Comme sur votre passeport",
+      "naissance": "Date de naissance (facultatif)",
+      "nationalite": "Nationalité (facultatif)",
+      "choisirPays": "Choisir un pays",
+      "adresse": "Adresse (facultatif)",
+      "pieceFin": "Fin du numéro de passeport (facultatif)",
+      "pieceFinAide": "Quatre caractères au plus, jamais le numéro entier",
+      "effacerNaissance": "Effacer la date de naissance",
+      "effacerNationalite": "Effacer la nationalité",
+      "enregistrer": "Enregistrer",
+      "fait": "Vos informations sont enregistrées.",
+      "erreurNom": "Écrivez votre nom complet en lettres latines.",
+      "erreurAdresse": "Écrivez une adresse de 5 à 200 caractères.",
+      "erreurPiece": "Écrivez de 2 à 4 lettres ou chiffres.",
+      "erreurLecture": "Vos informations n'ont pas pu être lues. Réessayez dans un instant.",
+      "erreur": "L'enregistrement n'est pas confirmé. Réessayez dans un instant."
+    },
+    "papiers": {
+      "section": "Papiers pour vos démarches",
+      "attestation": "Attestation de collaboration indépendante",
+      "attestationDetail": "Pour un visa, une banque ou un logement. Valable trois mois.",
+      "activite": "Relevé d'activité",
+      "activiteDetail": "Séances données et heures tenues, mois par mois",
+      "versements": "Relevé des versements",
+      "versementsDetail": "Dates et montants envoyés par l'académie",
+      "periode": "Période",
+      "troisMois": "Les 3 derniers mois",
+      "sixMois": "Les 6 derniers mois",
+      "douzeMois": "Les 12 derniers mois",
+      "tout": "Depuis le début",
+      "vide": "Il n'y a rien à écrire sur ce papier pour cette période. Choisissez-en une plus longue.",
+      "ajouter": "Écrire aussi sur ce papier",
+      "champs": {
+        "pays": "Mon pays de résidence",
+        "naissance": "Ma date de naissance",
+        "nationalite": "Ma nationalité",
+        "adresse": "Mon adresse",
+        "pieceFin": "La fin de mon numéro de passeport"
+      }
+    },
+    "notifications": {
+      "aSigner": "Votre contrat est prêt\u00a0: lisez-le, puis signez-le avant le {date}.",
+      "aSignerSansDate": "Votre contrat est prêt\u00a0: lisez-le, puis signez-le."
+    },
+    "direction": {
+      "titre": "Contrats",
+      "intro": "Un contrat est prêt tant que la direction ne l'a pas signé. Le signer le met en vigueur\u00a0: chaque personne concernée est prévenue et signe à son tour.",
+      "enseignant": "Contrat de l'enseignant",
+      "famille": "Contrat de la famille",
+      "prete": "Prêt. Il n'est encore demandé à personne.",
+      "enVigueur": "En vigueur depuis le {date}, signé par {nom}.",
+      "signatures(plural, param=n)": {
+        "one": "Signatures\u00a0: {signes} sur {n} personne concernée",
+        "other": "Signatures\u00a0: {signes} sur {n} personnes concernées"
+      },
+      "lire": "Lire le texte",
+      "lireIntro": "Les nombres viennent des réglages d'aujourd'hui. Les noms s'écrivent au moment de signer.",
+      "signer": "Signer pour l'académie",
+      "feuille": {
+        "consequence(plural, param=n)": {
+          "one": "{n} personne recevra une demande de signature.",
+          "other": "{n} personnes recevront une demande de signature."
+        },
+        "delai(plural, param=jours)": {
+          "one": "Le délai pour signer est de {jours} jour. Ensuite, personne ne perd un accès ni une classe\u00a0: vous voyez la liste et vous décidez.",
+          "other": "Le délai pour signer est de {jours} jours. Ensuite, personne ne perd un accès ni une classe\u00a0: vous voyez la liste et vous décidez."
+        },
+        "definitif": "Ce geste ne se défait pas. Pour corriger un texte, il faudra une nouvelle version.",
+        "nom": "Votre nom complet, en lettres latines",
+        "fonction": "Votre fonction",
+        "confirmer": "Signer et mettre en vigueur",
+        "erreurNom": "Écrivez votre nom complet, en lettres latines."
+      },
+      "fait(plural, param=n)": {
+        "one": "Contrat en vigueur. {n} personne est prévenue.",
+        "other": "Contrat en vigueur. {n} personnes sont prévenues."
+      },
+      "echec": "La mise en vigueur n'est pas confirmée. Rechargez la page pour voir l'état du contrat, puis réessayez.",
+      "erreur": "Les contrats n'ont pas pu être lus. Réessayez dans un instant.",
+      "personnes": "Personnes concernées",
+      "pasSigne": "Pas encore signé",
+      "ancien": "Ancien accord signé le {date}",
+      "attendre": "Veut attendre la fin du délai pour changer d'avis avant de commencer les cours",
+      "aucune": "Personne n'est concerné pour le moment.",
+      "absent": "Aucun contrat n'est encore posé."
+    }
+  },
   "accords": {
     "titre": "Nos conditions",
     "intro": "Lisez chaque texte, puis cochez la case qui le suit. Le bouton «\u00a0Suivant\u00a0» s'active quand tout est coché.",
@@ -3309,9 +3492,6 @@
       "signer": "Signer le contrat",
       "dejaSigne": "Signé le {date}, version {version}.",
       "signePar": "Signé par {nom}",
-      "copie": "Télécharger ma copie",
-      "copieLien": "Le lien de votre copie est copié. Collez-le dans votre navigateur : il reste valable quelques minutes.",
-      "copieErreur": "Votre copie n'a pas pu être préparée. Réessayez dans un instant.",
       "nouvelleVersion": "Le contrat a été mis à jour depuis votre dernière signature (version {version}). Relisez-le, puis signez de nouveau.",
       "versionPerimee": "Le contrat a été mis à jour pendant votre lecture. Le texte est rechargé : relisez-le, puis signez de nouveau.",
       "horsLigne": "Le contrat n'est pas signé. Réessayez dans un instant.",
@@ -12128,7 +12308,6 @@
       "contratAucun": "Aucun contrat enregistré",
       "contratAucunDetail": "Votre dossier n'est pas encore passé par la signature.",
       "contratErreur": "Vos contrats n'ont pas pu être lus.",
-      "contratLectureSeule": "Ces pièces sont en lecture seule.",
       "personnel": "Mes réglages",
       "deconnexionQuestion": "Se déconnecter de cet appareil\u00a0?",
       "deconnexionConfirmer": "Me déconnecter maintenant",
@@ -17048,7 +17227,7 @@
     },
     "conditions": {
       "titre": "Conditions d'utilisation et de vente",
-      "resume": "Les règles d'utilisation du service et de vente des abonnements.",
+      "resume": "Les règles d'utilisation du service et de vente des cours.",
       "intro": "Ces conditions s'appliquent dès que vous créez un compte ou que vous inscrivez un élève. Lisez-les en entier, elles sont courtes.",
       "s1": {
         "titre": "1. Le service",
@@ -17078,7 +17257,7 @@
         "titre": "4. Prix et paiement",
         "blocs": [
           "Les prix figurent sur la page Tarifs et dans l'application, au moment de choisir une formule. Ils sont en dollars américains et hors taxes.",
-          "L'abonnement se renouvelle chaque mois. Les remises sont calculées par le système sur la facture du foyer.",
+          "Chaque mois est un achat à part\u00a0: vous le payez vous-même dans l'application. Les remises sont calculées par le système sur la facture du foyer.",
           "Le paiement passe par un prestataire de paiement.",
           "Il n'y a pas d'essai gratuit. Pendant le délai de rétractation, qui court à partir du paiement, vous êtes remboursé de ce que vous avez payé, sauf les séances déjà suivies (voir le texte Annulation et remboursement).",
           "Sans paiement, l'élève n'a plus accès aux séances ni aux ressources. Son espace reste ouvert pour voir son profil, son historique et payer.",
@@ -17122,10 +17301,10 @@
         ]
       },
       "s2": {
-        "titre": "2. Arrêter l'abonnement",
+        "titre": "2. Arrêter les cours",
         "blocs": [
-          "L'abonnement mensuel s'arrête à tout moment, sans justification. Il prend fin à la fin du mois en cours.",
-          "Après le délai de rétractation, arrêter une formule payée d'avance, au trimestre ou à l'année, reste un droit. Les mois commencés sont comptés au prix mensuel normal, sans la remise de la formule, et le reste est remboursé.",
+          "Vous arrêtez quand vous voulez, sans raison et sans frais. Les cours continuent jusqu'à la fin du mois déjà payé.",
+          "Après le délai de rétractation, si vous avez payé plusieurs mois d'avance, arrêter reste un droit. Les mois commencés sont comptés au prix mensuel normal, et le reste est remboursé.",
           "Une inscription en cours de mois paie seulement les séances restantes du mois."
         ]
       },
@@ -17140,8 +17319,8 @@
       "s4": {
         "titre": "4. Paiement en retard",
         "blocs": [
-          "Avant le renouvellement, vous recevez des rappels automatiques.",
-          "Après la date de renouvellement, un court délai de grâce s'applique\u00a0: l'élève suit ses cours et l'impayé s'affiche chez le tuteur.",
+          "Avant le début du mois, vous recevez des rappels automatiques.",
+          "Si le mois n'est pas payé, l'élève suit encore ses cours les premiers jours, puis l'accès aux séances s'arrête.",
           "Si le paiement n'arrive toujours pas, l'accès aux séances et aux ressources est suspendu. L'espace reste ouvert pour voir le profil, l'historique et payer. La place est gardée quelque temps.",
           "Ensuite, la place est libérée pour la liste d'attente. Le retour reste possible sans frais, dans une nouvelle Classe.",
           "Les dates exactes sont celles de la politique tarifaire en vigueur (page Tarifs)."
@@ -17150,7 +17329,7 @@
       "s5": {
         "titre": "5. Passage à la formule adulte",
         "blocs": [
-          "Un élève qui atteint 18 ans passe à la formule adulte au renouvellement suivant. Le parent est prévenu à l'avance."
+          "Un élève qui atteint 18 ans passe à la formule adulte au mois suivant. Le parent est prévenu à l'avance."
         ]
       },
       "litige": {
@@ -17187,7 +17366,7 @@
           "- Pour un élève\u00a0: la date de naissance, qui sert à choisir la bonne formule et les règles propres aux mineurs.",
           "- Facultatif\u00a0: photo, téléphone, adresse, niveau, préférences d'horaires.",
           "- Pendant les cours\u00a0: la présence, le cahier de transmission et la progression de l'élève.",
-          "- Pour payer\u00a0: l'abonnement et les factures. Le paiement lui-même passe par un prestataire de paiement.",
+          "- Pour payer\u00a0: les mois payés et les factures. Le paiement lui-même passe par un prestataire de paiement.",
           "- Pour un enseignant\u00a0: une pièce d'identité, gardée à part dans un espace privé.",
           "- Vos accords\u00a0: la version de chaque texte accepté et la date.",
           "- Des rapports d'erreurs techniques, sans capture d'écran, sans nom et sans identité."
@@ -17198,7 +17377,7 @@
         "blocs": [
           "- Former les Classes et assurer les cours.",
           "- Suivre la présence et la progression.",
-          "- Facturer l'abonnement.",
+          "- Facturer les cours.",
           "- Protéger les élèves et contrôler la qualité des séances.",
           "- Réparer les pannes.",
           "- Répondre plus vite à vos messages, avec l'aide d'un assistant numérique (voir le point 4)."
@@ -23419,7 +23598,9 @@
       "conduite": "Code de conduite de l'enseignant",
       "remuneration": "Conditions de rémunération",
       "tuteur": "Conditions du tuteur",
-      "controle": "Enregistrement audio et visite de contrôle"
+      "controle": "Enregistrement audio et visite de contrôle",
+      "contratComplet": "Contrat de prestation d'enseignement",
+      "contratFamille": "Contrat de la famille"
     },
     "langue": "Langue du document",
     "pdf": "Télécharger le PDF",
@@ -23461,6 +23642,77 @@
       "delivreLe": "Délivré le",
       "signeLe": "Signé le",
       "personne": "Signataire"
+    },
+    "contrat": {
+      "academie": "L'académie",
+      "enseignant": "L'enseignant",
+      "enseignante": "L'enseignante",
+      "famille": "La famille",
+      "representee": "Représentée par {nom}, {fonction}",
+      "siege": "Siège",
+      "residence": "Pays de résidence",
+      "naissance": "Date de naissance",
+      "nationalite": "Nationalité",
+      "adresse": "Adresse",
+      "pieceFin": "Passeport, derniers caractères",
+      "eleves": "Élèves inscrits",
+      "etat": "État",
+      "enCours": "En cours",
+      "remplace": "Remplacé",
+      "fini": "Terminé",
+      "paie": "La rémunération",
+      "prix": "Les prix",
+      "capacite": "Élèves au plus",
+      "duree": "Une séance",
+      "part": "Part du prix public",
+      "taux": "Par élève et par heure",
+      "semaine": "Séances par semaine",
+      "mois": "Par mois",
+      "enfants": "Enfants (6 à 17 ans)",
+      "adultes": "Adultes (18 ans et plus)",
+      "minutes(plural, param=n)": {
+        "one": "{n} minute",
+        "other": "{n} minutes"
+      },
+      "paieNote": "Un élève absent compte pour {part} si son mois est payé. Versement au plus tard le {jour} du mois suivant. Nombres du jour de la signature.",
+      "prixNote": "Dans une même famille\u00a0: {deux} de remise pour le deuxième inscrit, {trois} pour chaque inscrit suivant. Prix du jour de la signature.",
+      "pourAcademie": "Pour l'académie",
+      "signeLe": "Signé en ligne le {date} à {heure} (heure universelle)"
+    },
+    "demarches": {
+      "collaboration": {
+        "titre": "Attestation de collaboration indépendante",
+        "phrase": "collabore avec elle comme enseignant indépendant, prestataire de services, depuis le {date}.",
+        "phraseFeminin": "collabore avec elle comme enseignante indépendante, prestataire de services, depuis le {date}.",
+        "mission": "Sa mission\u00a0: enseigner le Coran en ligne, en direct, à des élèves de l'académie.",
+        "contrat": "Contrat signé le",
+        "classes": "Classes confiées à ce jour",
+        "mention": "Cette personne exerce à titre indépendant. Ce papier n'est pas un contrat de travail. Il ne promet ni revenu ni nombre de séances, et ne donne droit à aucun visa ni titre de séjour\u00a0: seules les autorités décident."
+      },
+      "activite": {
+        "titre": "Relevé d'activité",
+        "phrase": "Séances données par {nom}, matricule {matricule}, à titre indépendant, du {debut} au {fin}.",
+        "source": "Les minutes sont mesurées par la salle de l'académie, jamais déclarées à la main.",
+        "mention": "Ce relevé montre une activité, pas un revenu. Il ne dit rien des autres activités de la personne."
+      },
+      "versements": {
+        "titre": "Relevé des versements",
+        "phrase": "Sommes envoyées par Rewayah Academy à {nom}, matricule {matricule}, à titre indépendant, du {debut} au {fin}.",
+        "verseLe": "Versé le",
+        "pour": "Pour le mois de",
+        "moyen": "Moyen",
+        "reference": "Référence",
+        "montant": "Montant",
+        "virement": "Virement bancaire",
+        "mobile": "Paiement mobile",
+        "autre": "Autre moyen",
+        "mention": "Ce relevé n'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l'académie a envoyé, pas ce que la banque a reçu."
+      },
+      "nombreEtPeriode": "{n}, du {debut} au {fin}",
+      "mois": "Mois",
+      "seances": "Séances données",
+      "heures": "Heures (h:min)",
+      "total": "Total"
     }
   },
   "studio": {

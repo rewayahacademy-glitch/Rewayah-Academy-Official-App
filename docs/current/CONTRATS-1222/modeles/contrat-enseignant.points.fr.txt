@@ -1,0 +1,23 @@
+Vous êtes indépendant
+Vous choisissez les heures que vous proposez et vous pouvez dire non à une classe. Vos impôts, vos cotisations et votre droit de travailler dans votre pays restent à votre charge.
+
+Vous êtes payé par élève
+{part_enfant} du prix pour un enfant, soit {taux_enfant} par heure. {part_adulte} pour un adulte, soit {taux_adulte} par heure. Un élève absent compte pour {part_absent} si son mois est payé.
+
+Versement au plus tard le {jour_paie}
+Chaque mois, l'académie paie les frais d'envoi. Vous pouvez contester une séance jusqu'à {contestation} après la fin du mois.
+
+Aucun revenu promis
+Vous pouvez rester des mois sans classe, donc sans rémunération. Ne quittez pas une autre activité pour ce contrat.
+
+À l'heure à chaque séance
+Au bout de {perte} de retard, la séance est proposée à un autre enseignant, et elle lui est payée.
+
+Des visites sans prévenir du moment
+Une personne de l'académie peut suivre une séance en direct. Elle n'enregistre rien.
+
+Aucun contact privé
+Jamais de numéro, de message ou de rendez-vous avec un élève ou une famille hors de l'application. Aucune image, aucun enregistrement.
+
+Vous pouvez partir
+{preavis_fin} de préavis, des deux côtés. Tout ce qui est dû vous est versé.

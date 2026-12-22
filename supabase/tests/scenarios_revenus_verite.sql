@@ -257,8 +257,8 @@ SELECT pg_temp.vrai((SELECT pg_temp.seance(j, '4') -> 'montant' = 'null'::jsonb
 -- ------------------------------------------------------------------
 SELECT pg_temp.vrai((SELECT j -> 'versement' FROM rv) = jsonb_build_object(
     'du', to_char(pg_temp.mois() + interval '1 month', 'YYYY-MM-DD'),
-    'au', to_char(pg_temp.mois() + interval '1 month' + interval '9 days', 'YYYY-MM-DD')),
-  '3 : par defaut, du 1er au 10 du mois suivant');
+    'au', to_char(pg_temp.mois() + interval '1 month' + interval '4 days', 'YYYY-MM-DD')),
+  '3 : par defaut, du 1er au 5 du mois suivant');
 RESET ROLE;
 DO $reglage$
 BEGIN

@@ -9,6 +9,10 @@
 
 import 'dart:async';
 
+// Livre avec flutter_test, comme dans les autres essais.
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
+
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -18,6 +22,7 @@ import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/communications/visibilite_onglet.dart';
 import 'package:rewayah_academy/core/fraicheur/port_veille.dart';
 import 'package:rewayah_academy/core/fraicheur/veille_fraicheur.dart';
+import 'package:rewayah_academy/core/observabilite/supervision.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
@@ -292,6 +297,61 @@ void main() {
     final int seancesAvant = seances.lectures;
     await signaler(const ChangementTable('sessions'));
     expect(seances.lectures, seancesAvant + 1);
+  });
+
+  // Alertes du 22/12/2026 : un telephone en veille coupe le canal, qui revient
+  // seul ; soixante-dix alertes en un jour cachaient les vraies erreurs.
+  test('un canal qui revient ne previent personne ; un canal qui reste coupe '
+      'previent une seule fois', () {
+    final List<Map<String, Object?>> dits = <Map<String, Object?>>[];
+    Supervision.temoin =
+        (
+          String genre,
+          String categorie,
+          String message,
+          Map<String, Object?> d,
+        ) {
+          if (categorie == 'veille') dits.add(d);
+        };
+    addTearDown(() => Supervision.temoin = null);
+    fakeAsync((FakeAsync temps) {
+      // Un conteneur ne dans le temps simule : ses minuteries le suivent.
+      final StreamController<SessionState> qui =
+          StreamController<SessionState>.broadcast();
+      final _VeillePilotee canal = _VeillePilotee();
+      final ProviderContainer app = ProviderContainer(
+        overrides: <Override>[
+          portVisibiliteProvider.overrideWithValue(_VisibilitePilotee()),
+          sourceSessionProvider.overrideWithValue(_SourcePilotee(qui)),
+          portVeilleProvider.overrideWithValue(canal),
+          serviceReseauProvider.overrideWithValue(_ReseauPilote()),
+        ],
+      )..listen(veilleFraicheurProvider, (_, _) {});
+      qui.add(const SessionState(resolue: true, profileId: 'p1'));
+      temps.elapse(const Duration(seconds: 1));
+
+      void erreur() {
+        canal.ecoutes.last.addError(const ErreurCanalVeille('channelError'));
+        temps.flushMicrotasks();
+      }
+
+      canal.ecoutes.last.add(const CanalRejoint());
+      temps.flushMicrotasks();
+      erreur();
+      erreur();
+      temps.elapse(const Duration(seconds: 5));
+      canal.ecoutes.last.add(const CanalRejoint());
+      temps.elapse(const Duration(minutes: 1));
+      expect(dits, isEmpty);
+
+      erreur();
+      temps.elapse(const Duration(minutes: 1));
+      erreur();
+      temps.elapse(const Duration(minutes: 1));
+      expect(dits.single['statut'], 'channelError');
+      app.dispose();
+      unawaited(qui.close());
+    });
   });
 
   test('une table inconnue ne fait rien relire', () async {

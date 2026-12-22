@@ -41,7 +41,7 @@ class TextesTest(unittest.TestCase):
         modele = verifier.TEXTES["fr"]
         for langue, t in verifier.TEXTES.items():
             self.assertEqual(set(t), set(modele), langue)
-            for groupe in ("etats", "lignes", "types", "sortes", "scan"):
+            for groupe in ("etats", "lignes", "types", "sortes", "scan", "etats_contrat"):
                 self.assertEqual(set(t[groupe]), set(modele[groupe]), f"{langue} {groupe}")
             self.assertLessEqual(set(modele["roles"]), set(t["roles"]), langue)
 
@@ -61,7 +61,11 @@ class TextesTest(unittest.TestCase):
     def test_les_types_sont_ceux_du_registre(self):
         migration = next((SITE.parent / "supabase" / "migrations").glob("*_documents_verifiables.sql")).read_text(encoding="utf-8")
         bloc = re.search(r"CHECK \(type IN \((.*?)\)\)", migration, re.S).group(1)
-        self.assertEqual(set(re.findall(r"'(\w+)'", bloc)), set(verifier.TEXTES["fr"]["types"]))
+        # Un type ajoute plus tard par une migration (les contrats, 22/12/2026) a aussi son nom.
+        contrats = next((SITE.parent / "supabase" / "migrations").glob("20261225100000_contrats.sql")).read_text(encoding="utf-8")
+        ajoutes = set(re.findall(r"'documents_emis_type_check', '\(type = ''(\w+)''", contrats))
+        self.assertTrue(ajoutes)
+        self.assertEqual(set(re.findall(r"'(\w+)'", bloc)) | ajoutes, set(verifier.TEXTES["fr"]["types"]))
         espaces = re.search(r"CHECK \(espace IN \((.*?)\)\)", migration, re.S).group(1)
         self.assertLessEqual(set(re.findall(r"'(\w+)'", espaces)), set(verifier.TEXTES["fr"]["roles"]))
 
@@ -83,7 +87,7 @@ class PageTest(unittest.TestCase):
     def test_elle_ne_charge_rien_d_inutile(self):
         for langue, page in self.pages.items():
             # Le lecteur de code carre (40 Ko) n'arrive qu'a l'appui sur « Scanner ».
-            self.assertLess(len(page.encode()), 22_000, langue)
+            self.assertLess(len(page.encode()), 24_000, langue)
             self.assertEqual(_reglages(page)["lecteur"], "/fr/assets/lecteur-qr.js")
             self.assertNotIn('rel="stylesheet"', page)
             self.assertNotRegex(page, r"<script[^>]+src=")
