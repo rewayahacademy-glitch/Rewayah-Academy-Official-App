@@ -136,24 +136,26 @@ export const THEMES: Record<Ton, Theme> = {
 
 type Prise = { bas?: (p: Pt, e: PointerEvent) => boolean | void; bouge?: (p: Pt) => void; haut?: (p: Pt) => void };
 export class Monde {
-  svg: SVGSVGElement; monde: SVGGElement; decor: SVGGElement; arriere: SVGGElement; corps: SVGGElement; devant: SVGGElement; /** La main qui montre : au-dessus de tout, jamais effacée avec la scène. */ guide: SVGGElement; defs: SVGDefsElement;
+  svg: SVGSVGElement; monde: SVGGElement; decor: SVGGElement; arriere: SVGGElement; corps: SVGGElement; devant: SVGGElement; /** La main qui montre : dans sa propre feuille, par-dessus tout (les cartes et la page du Coran aussi), jamais effacée avec la scène. */ guide: SVGGElement; private dessus: SVGSVGElement; defs: SVGDefsElement;
   tous = new Set<Corps>(); theme: Theme; taillePoint = 1.7; echelle = 0.38; ox = 0; oy = 50; auDoigt: (p: Pt | null, ecran?: Pt) => void = () => {};
-  private prises: Prise[] = []; private arret: () => void; private ciel: SVGRectElement; astre: SVGCircleElement | null = null;
+  private prises: Prise[] = []; /** Le geste en cours, le doigt qui le fait, et où il est. */ private actif: Prise | null = null; private id = -1; private ou: Pt | null = null; private arret: () => void; private ciel: SVGRectElement; astre: SVGCircleElement | null = null;
   constructor(hote: HTMLElement, public ton: Ton, decor?: (m: Monde) => void) {
     this.theme = THEMES[ton]; this.svg = svg("svg", { class: "monde", "aria-hidden": "true" }, hote); this.defs = svg("defs", {}, this.svg); this.monde = svg("g", {}, this.svg);
-    this.decor = svg("g", {}, this.monde); this.arriere = svg("g", {}, this.monde); this.corps = svg("g", {}, this.monde); this.devant = svg("g", {}, this.monde); this.guide = svg("g", {}, this.monde);
+    this.decor = svg("g", {}, this.monde); this.arriere = svg("g", {}, this.monde); this.corps = svg("g", {}, this.monde); this.devant = svg("g", {}, this.monde); this.dessus = svg("svg", { class: "monde dessus", "aria-hidden": "true" }, hote); this.guide = svg("g", {}, this.dessus);
     this.ciel = svg("rect", { x: -6000, y: -6000, width: 13000, height: 13000, fill: this.theme.ciel }, this.decor); this.ciel.style.transition = "fill 2.4s";
     if (decor) decor(this); else this.decorer(); this.arret = chaque((t, dt) => this.tous.forEach((c) => c.pas(t, dt)));
     const pt = (e: PointerEvent): Pt => { const r = this.svg.getBoundingClientRect(); return { x: (e.clientX - r.left - this.ox) / this.echelle, y: (e.clientY - r.top - this.oy) / this.echelle }; };
-    let actif: Prise | null = null, id = -1;
-    this.svg.addEventListener("pointerdown", (e) => { if (id >= 0) return; const p = pt(e); this.auDoigt(p, { x: e.clientX, y: e.clientY }); for (const q of [...this.prises].reverse()) if (q.bas?.(p, e)) { actif = q; id = e.pointerId; try { this.svg.setPointerCapture(id); } catch { /* rien */ } e.preventDefault(); return; } });
-    this.svg.addEventListener("pointermove", (e) => { if (e.pointerId === id && actif) { const p = pt(e); actif.bouge?.(p); this.auDoigt(p, { x: e.clientX, y: e.clientY }); } });
-    const fin = (e: PointerEvent) => { if (e.pointerId !== id) return; const a = actif; actif = null; id = -1; a?.haut?.(pt(e)); }; this.svg.addEventListener("pointerup", fin); this.svg.addEventListener("pointercancel", fin);
+    this.svg.addEventListener("pointerdown", (e) => { if (this.id >= 0) return; const p = pt(e); this.auDoigt(p, { x: e.clientX, y: e.clientY }); for (const q of [...this.prises].reverse()) if (q.bas?.(p, e)) { this.actif = this.prises.includes(q) ? q : null; this.id = e.pointerId; this.ou = p; try { this.svg.setPointerCapture(e.pointerId); } catch { /* rien */ } e.preventDefault(); return; } });
+    this.svg.addEventListener("pointermove", (e) => { if (e.pointerId !== this.id) return; const p = (this.ou = pt(e)); this.actif?.bouge?.(p); this.auDoigt(p, { x: e.clientX, y: e.clientY }); });
+    const fin = (e: PointerEvent) => { if (e.pointerId !== this.id) return; const a = this.actif; this.actif = null; this.id = -1; this.ou = null; a?.haut?.(pt(e)); }; this.svg.addEventListener("pointerup", fin); this.svg.addEventListener("pointercancel", fin);
   }
-  cadrer(l: number, h: number, x: number, y: number, c: number) { this.svg.setAttribute("viewBox", `0 0 ${l} ${h}`); this.ox = x; this.oy = y; this.echelle = c / 1000; this.monde.setAttribute("transform", `translate(${x} ${y}) scale(${c / 1000})`); }
-  prise(e: Etape, p: Prise) { this.prises.push(p); const f = () => { this.prises = this.prises.filter((q) => q !== p); }; e.apres(f); return f; }
+  cadrer(l: number, h: number, x: number, y: number, c: number) { this.ox = x; this.oy = y; this.echelle = c / 1000; [this.svg, this.dessus].forEach((s) => s.setAttribute("viewBox", `0 0 ${l} ${h}`)); [this.monde, this.guide].forEach((g) => g.setAttribute("transform", `translate(${x} ${y}) scale(${c / 1000})`)); }
+  /** Un geste fini ne répond plus, même si le doigt est encore posé. */
+  prise(e: Etape, p: Prise) { this.prises.push(p); const f = () => { this.prises = this.prises.filter((q) => q !== p); if (this.actif === p) this.actif = null; }; e.apres(f); return f; }
+  /** Le doigt est resté posé : le geste suivant le reprend, sans qu'il ait à se lever. */
+  adopter(p: Prise) { if (this.id >= 0 && this.ou && !this.actif) { this.actif = p; p.bas?.(this.ou, new PointerEvent("pointerdown")); } }
   vider() { [...this.tous].forEach((c) => c.oter()); this.arriere.innerHTML = this.corps.innerHTML = this.devant.innerHTML = ""; this.prises = []; }
-  fermer() { this.vider(); this.arret(); this.svg.remove(); }
+  fermer() { this.vider(); this.arret(); this.svg.remove(); this.dessus.remove(); }
 
   // Le décor : la mer pour l'enfant, de grandes arches de nuit pour l'adolescent, une table claire pour l'adulte.
   private decorer() {

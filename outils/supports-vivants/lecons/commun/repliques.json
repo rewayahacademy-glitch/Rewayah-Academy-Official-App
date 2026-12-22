@@ -3,16 +3,19 @@
   "enfant": [
    "x1",
    "x2",
-   "x4"
+   "x4",
+   "x6"
   ],
   "adolescent": [
    "x1",
    "x2",
-   "x4"
+   "x4",
+   "x6"
   ],
   "adulte": [
    "x3",
-   "x5"
+   "x5",
+   "x7"
   ]
  },
  "scenes": {
@@ -191,6 +194,82 @@
     "id": "x43",
     "qui": "k",
     "texte": "C'est envoyé. Votre enseignant le verra.",
+    "s": "sourire",
+    "e": "sourire"
+   }
+  ],
+  "x6": [
+   {
+    "id": "x50",
+    "qui": "k",
+    "texte": "Touche la carte, et écoute. Autant de fois que tu veux.",
+    "s": "invite",
+    "e": "tendre",
+    "g": "index"
+   },
+   {
+    "id": "x51",
+    "qui": "k",
+    "texte": "Maintenant, répète après lui.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x52",
+    "qui": "b",
+    "texte": "Les mots se cachent. Essaie de la dire sans regarder.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "x53",
+    "qui": "k",
+    "texte": "Elle est longue. On l'apprend en deux morceaux.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x54",
+    "qui": "k",
+    "texte": "Voilà. Celle-là, tu la sais.",
+    "s": "sourire",
+    "e": "sourire"
+   }
+  ],
+  "x7": [
+   {
+    "id": "x60",
+    "qui": "k",
+    "texte": "Touchez la carte, et écoutez. Autant de fois que vous le voulez.",
+    "s": "invite",
+    "e": "tendre",
+    "g": "index"
+   },
+   {
+    "id": "x61",
+    "qui": "k",
+    "texte": "Maintenant, répétez après lui.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x62",
+    "qui": "b",
+    "texte": "Les mots se cachent. Essayez de mémoire.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "x63",
+    "qui": "k",
+    "texte": "Elle est longue. Apprenons-la en deux morceaux.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x64",
+    "qui": "k",
+    "texte": "Voilà. Celle-là, vous la savez.",
     "s": "sourire",
     "e": "sourire"
    }

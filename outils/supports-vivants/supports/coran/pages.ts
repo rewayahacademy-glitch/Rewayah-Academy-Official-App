@@ -12,7 +12,7 @@ export type Sourate = { s: number; nom: string; v: string[]; basmala: string; pa
 export type Mot = { t: string; v: number; i: number; fin?: number };
 /** `em` : la taille des mots, quand la page n'est pas à la taille ordinaire. */
 export type Page = Mot[][] & { em?: number };
-type Taille = { em: number; lignes: number };
+export type Taille = { em: number; lignes: number };
 export const TAILLE: Record<Ton, Taille> = { enfant: { em: 16, lignes: 3 }, adolescent: { em: 12.2, lignes: 4 }, adulte: { em: 12.2, lignes: 4 } };
 /** Pour un long verset : un peu plus petit, une ligne de plus. */
 const LONG: Record<Ton, Taille> = { enfant: { em: 12.2, lignes: 4 }, adolescent: { em: 10, lignes: 5 }, adulte: { em: 10, lignes: 5 } };
@@ -20,8 +20,9 @@ let ctx: CanvasRenderingContext2D | null = null;
 const largeur = (t: string) => { ctx ??= document.createElement("canvas").getContext("2d")!; ctx.font = "100px UthmanicHafs"; return ctx.measureText(t).width / 100; };
 export const chiffre = (n: number) => String(n).split("").map((c) => String.fromCharCode(0x0660 + Number(c))).join("");
 
-export const mettreEnPages = (S: Sourate, ton: Ton): Page[] => {
-  const T = TAILLE[ton], G = LONG[ton], vide = 0.24, versets: Mot[][] = []; if (S.basmala) versets.push(S.basmala.split(" ").map((t, i) => ({ t, v: 0, i })));
+/** `libre` : la lecture « seulement le texte », où l'élève choisit la grandeur des mots ; un long verset y continue sur la page suivante, à la même taille. */
+export const mettreEnPages = (S: Sourate, ton: Ton, libre?: Taille): Page[] => {
+  const T = libre ?? TAILLE[ton], G = libre ?? LONG[ton], vide = 0.24, versets: Mot[][] = []; if (S.basmala) versets.push(S.basmala.split(" ").map((t, i) => ({ t, v: 0, i })));
   S.v.forEach((v, j) => { const M: Mot[] = v.split(" ").filter(Boolean).map((t, i) => ({ t, v: j + 1, i })); M[M.length - 1].fin = j + 1; versets.push(M); });
   const l = (m: Mot) => largeur(m.t) + (m.fin ? vide * 0.6 + largeur(chiffre(m.fin)) : 0), P: Page[] = []; let page: Page = [], ligne: Mot[] = [], x = 0;
   const finLigne = () => { if (ligne.length) { page.push(ligne); ligne = []; x = 0; } }, finPage = () => { finLigne(); if (page.length) { P.push(page); page = []; } };
@@ -42,6 +43,11 @@ export const mettreEnPages = (S: Sourate, ton: Ton): Page[] => {
   }
   finPage(); return P;
 };
+
+/** Le mot le plus large de ces pages, en cadratins : il doit tenir sur une ligne, sans jamais se couper. */
+export const plusLarge = (P: Page[]) => Math.max(...P.flat(2).map((m) => largeur(m.t) + (m.fin ? 0.15 + largeur(chiffre(m.fin)) * 0.62 : 0)));
+/** Les noms des sourates en lettres latines, comme dans l'application. */
+export const LATIN: Record<number, string> = Object.fromEntries("1 Al-Fatiha,78 An-Naba',79 An-Nâzi'ât,80 'Abasa,81 At-Takwîr,82 Al-Infitâr,83 Al-Mutaffifîn,84 Al-Inshiqâq,85 Al-Burûj,86 At-Târiq,87 Al-A'lâ,88 Al-Ghâshiyah,89 Al-Fajr,90 Al-Balad,91 Ash-Shams,92 Al-Layl,93 Ad-Duhâ,94 Ash-Sharh,95 At-Tîn,96 Al-'Alaq,97 Al-Qadr,98 Al-Bayyinah,99 Az-Zalzalah,100 Al-'Âdiyât,101 Al-Qâri'a,102 At-Takâthur,103 Al-'Asr,104 Al-Humaza,105 Al-Fîl,106 Quraysh,107 Al-Mâ'ûn,108 Al-Kawthar,109 Al-Kâfirûn,110 An-Nasr,111 Al-Masad,112 Al-Ikhlâs,113 Al-Falaq,114 An-Nâs".split(",").map((x) => { const i = x.indexOf(" "); return [Number(x.slice(0, i)), x.slice(i + 1)]; }));
 
 // ───────── Les paysages : autour du texte, jamais dessus ; aucun être vivant ─────────
 export type Theme = "nuit" | "aube" | "jardin" | "mer" | "dunes";

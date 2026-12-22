@@ -23,13 +23,19 @@ export const goutte = (m: Monde, p: Pt, c: string, vx = hasard(-90, 90), vy = ha
 
 export class Eau {
   private points: { x: number; y: number; m: boolean; p: string }[] = []; private trait: SVGPathElement; private bulles: SVGGElement; private plein: SVGGElement; private trou: SVGCircleElement; private g: SVGGElement; private c: string; private d = ""; private dernier: Pt | null = null; private bruitA = 0;
-  constructor(private m: Monde, private e: Etape, private z: Zone, hote: SVGGElement) {
+  /** Ce qu'on lave répond au doigt : il glisse et penche un peu avec lui, puis revient. Et sous le doigt, on voit l'endroit exact que l'eau touche. */
+  private elan = { x: new Ressort(0, 17, 0.5), y: new Ressort(0, 17, 0.5), r: new Ressort(0, 15, 0.55) }; private halo: SVGCircleElement; private appel: SVGRectElement;
+  /** `fixe` : le dessin a sa propre façon de répondre (le visage tourne tout seul). */
+  constructor(private m: Monde, private e: Etape, private z: Zone, hote: SVGGElement, fixe = false) {
     const id = "eau" + ++numero, [x0, y0, x1, y1] = z.boite; this.c = EAU[m.ton]; (globalThis as any).__eau = z.boite;
     for (let y = y0; y <= y1; y += 32) for (let x = x0; x <= x1; x += 32) if (z.dedans(x, y)) this.points.push({ x, y, m: false, p: Object.keys(z.pieges).find((k) => Math.hypot(z.pieges[k].x - x, z.pieges[k].y - y) < z.pieges[k].r * 0.86) ?? "" });
     const ma = svg("mask", { id: id + "m", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 1000, height: 1000 }, m.defs); svg("rect", { width: 1000, height: 1000, fill: "#fff" }, ma); this.trou = svg("circle", { r: 0, fill: "#000" }, ma); e.apres(() => ma.remove());
     // Une découpe ne connaît pas les groupes imbriqués : la forme de la peau sert donc de masque, elle accepte tout.
     const peau = svg("mask", { id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 1000, height: 1000 }, m.defs); peau.innerHTML = `<g fill="#fff">${z.peau}</g>`; e.apres(() => peau.remove());
     this.g = svg("g", { mask: `url(#${id})` }, hote);
+    // Avant le premier toucher, l'endroit à laver s'éclaire doucement : on sait où poser le doigt.
+    this.appel = svg("rect", { width: 1000, height: 1000, fill: "#fff", class: "appel-z" }, this.g); this.halo = svg("circle", { r: 66, fill: this.c, "fill-opacity": 0.26, stroke: "#fff", "stroke-width": 7, class: "halo" }, m.devant); const E = this.elan, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (!fixe && !calme) { const f = chaque((_, dt) => { const a = E.x.x, b = E.y.x, r = E.r.x; E.x.pas(dt); E.y.pas(dt); E.r.pas(dt); if (a !== E.x.x || b !== E.y.x || r !== E.r.x) hote.setAttribute("transform", `translate(${E.x.x.toFixed(2)} ${E.y.x.toFixed(2)}) rotate(${E.r.x.toFixed(3)} ${cx} ${cy})`); }); e.apres(f); } e.apres(() => this.halo.remove());
     this.trait = svg("path", { fill: "none", stroke: this.c, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.55 }, this.g); this.bulles = svg("g", { fill: "#fff" }, this.g);
     // Une peau mouillée garde sa couleur : un voile d'eau léger, des filets qui coulent, des gouttes qui brillent.
     this.plein = svg("g", { class: "nappe", opacity: 0, mask: `url(#${id}m)` }, this.g); let brille = ""; const libres = this.points.filter((_, i) => i % 5 === 2); libres.forEach((p, i) => { const r = 5 + ((i * 7) % 9), x = p.x + ((i * 13) % 17) - 8, y = p.y + ((i * 11) % 15) - 7; brille += `<path d="M${x} ${y - r * 1.5} C ${x + r * 0.9} ${y - r * 0.4}, ${x + r} ${y + r * 0.2}, ${x + r} ${y + r * 0.5} A ${r} ${r} 0 1 1 ${x - r} ${y + r * 0.5} C ${x - r} ${y + r * 0.2}, ${x - r * 0.9} ${y - r * 0.4}, ${x} ${y - r * 1.5} Z" fill="${i % 3 ? "#fff" : this.c}" opacity="${i % 2 ? 0.95 : 0.75}"/>`; });
@@ -38,6 +44,8 @@ export class Eau {
   private trace(q: Pt, r: number) { this.d += this.dernier ? ` L ${q.x.toFixed(0)} ${q.y.toFixed(0)}` : ` M ${q.x.toFixed(0)} ${q.y.toFixed(0)} l 0.1 0`; this.trait.setAttribute("d", this.d); this.trait.setAttribute("stroke-width", String(r * 2));
     // Quelques bulles, posées au hasard sous le doigt : l'eau brille, sans rayures.
     if (this.bulles.childElementCount < 70) for (let i = 0; i < 2; i++) svg("circle", { cx: (q.x + hasard(-r, r) * 0.8).toFixed(0), cy: (q.y + hasard(-r, r) * 0.8).toFixed(0), r: hasard(3, 9).toFixed(1), opacity: hasard(0.5, 0.95).toFixed(2) }, this.bulles); }
+  /** Le doigt est là : le membre va un peu vers lui. */
+  private suit(q: Pt | null, r = 66) { const [x0, y0, x1, y1] = this.z.boite, E = this.elan; if (!q) { E.x.c = E.y.c = E.r.c = 0; this.halo.classList.remove("la"); return; } this.appel.classList.add("vu"); this.halo.classList.add("la"); this.halo.setAttribute("cx", q.x.toFixed(0)); this.halo.setAttribute("cy", q.y.toFixed(0)); this.halo.setAttribute("r", String(r)); E.x.c = borne((q.x - (x0 + x1) / 2) * 0.05, -20, 20); E.y.c = borne((q.y - (y0 + y1) / 2) * 0.03, -14, 14); E.r.c = borne((q.x - (x0 + x1) / 2) * 0.007, -2.2, 2.2); }
   private passe(q: Pt, r: number) {
     const a = this.dernier, n = a ? Math.max(1, Math.ceil(Math.hypot(q.x - a.x, q.y - a.y) / 26)) : 1; if (a && Math.hypot(q.x - a.x, q.y - a.y) < 11) return false;
     for (let k = 1; k <= n; k++) { const x = a ? a.x + ((q.x - a.x) * k) / n : q.x, y = a ? a.y + ((q.y - a.y) * k) / n : q.y; for (const p of this.points) if (!p.m && Math.hypot(p.x - x, p.y - y) < r) p.m = true; }
@@ -47,7 +55,7 @@ export class Eau {
   passer(o: { r?: number; seuil?: number; piege?: string; oubli?: () => void; frotte?: (p: Pt) => void } = {}): Promise<boolean> {
     const { p, ok } = promesse<boolean>(), r = o.r ?? 66, seuil = o.seuil ?? 0.88, libres = this.points.filter((x) => !o.piege || x.p !== o.piege), piege = o.piege ? this.points.filter((x) => x.p === o.piege) : [], rond = o.piege ? this.z.pieges[o.piege] : null; let reste = false, tient = false; this.effacer(false);
     const juste = (L: typeof libres) => (L.length ? L.filter((x) => x.m).length / L.length : 1);
-    const fini = (seul: boolean) => { lache(); this.trou.setAttribute("r", "0"); this.plein.setAttribute("opacity", "1"); this.trait.setAttribute("d", ""); indice?.remove(); ok(seul); };
+    const fini = (seul: boolean) => { lache(); this.suit(null); this.trou.setAttribute("r", "0"); this.plein.setAttribute("opacity", "1"); this.trait.setAttribute("d", ""); indice?.remove(); ok(seul); };
     let indice: SVGCircleElement | null = null, sursis: ReturnType<typeof setTimeout> | undefined, clos = false; this.e.apres(() => { clearTimeout(sursis); indice?.remove(); });
     /** Il reste l'endroit qu'on oublie : on ne le dit que lorsque l'élève a fini son geste, jamais pendant qu'il y va. */
     const oublie = () => {
@@ -58,13 +66,13 @@ export class Eau {
       if (clos) return; if (reste) { if (juste(piege) > 0.5) { clos = true; clearTimeout(sursis); fini(false); } return; } if (juste(libres) < seuil) return;
       if (!rond || juste(piege) >= 0.5) { clos = true; clearTimeout(sursis); fini(true); return; } if (!sursis) sursis = setTimeout(oublie, 1700);
     };
-    const lache = this.m.prise(this.e, { bas: (q) => { tient = true; this.dernier = null; if (this.passe(q, r)) { bruit("appui-1", 0.6); o.frotte?.(q); juge(); } return true; }, bouge: (q) => { if (tient && this.passe(q, r)) { o.frotte?.(q); juge(); } }, haut: () => { tient = false; this.dernier = null; if (sursis && !reste && !clos) { clearTimeout(sursis); sursis = setTimeout(oublie, 380); } } });
-    return this.e.attend(p);
+    const geste = { bas: (q: Pt) => { tient = true; this.dernier = null; this.suit(q, r); if (this.passe(q, r)) { bruit("appui-1", 0.6); o.frotte?.(q); juge(); } return true; }, bouge: (q: Pt) => { if (!tient) return; this.suit(q, r); if (this.passe(q, r)) { o.frotte?.(q); juge(); } }, haut: () => { tient = false; this.dernier = null; this.suit(null); if (sursis && !reste && !clos) { clearTimeout(sursis); sursis = setTimeout(oublie, 380); } } }, lache = this.m.prise(this.e, geste);
+    this.m.adopter(geste); return this.e.attend(p);
   }
   /** L'eau s'égoutte : la peau est prête pour un autre passage. */
   effacer(gouttes = true) { this.points.forEach((p) => (p.m = false)); this.d = ""; this.dernier = null; this.trait.setAttribute("d", ""); this.bulles.textContent = ""; this.plein.setAttribute("opacity", "0"); this.trou.setAttribute("r", "0"); if (gouttes) { const [x0, , x1, y1] = this.z.boite; for (let i = 0; i < 7; i++) goutte(this.m, { x: hasard(x0 + 40, x1 - 40), y: y1 - hasard(40, 260) }, this.c); } }
   /** Tout est mouillé d'un coup (la planche de l'enseignant). */
-  inonder() { this.plein.setAttribute("opacity", "1"); }
+  inonder() { this.appel.classList.add("vu"); this.plein.setAttribute("opacity", "1"); }
   /** Des endroits à frotter, pour la main qui montre. */
   chemin(): Pt[] { const [x0, y0, x1, y1] = this.z.boite, L: Pt[] = []; for (let i = 0; i < 5; i++) { const y = y0 + ((y1 - y0) * (i + 0.7)) / 5.4, D = this.points.filter((p) => Math.abs(p.y - y) < 20 && p.x < (x0 + x1) / 2 + 260); if (!D.length) continue; const a = D[0], b = D.find((p) => p.x > a.x + 110) ?? D[D.length - 1]; L.push(i % 2 ? b : a, i % 2 ? a : b); } return L.slice(0, 7); }
 }

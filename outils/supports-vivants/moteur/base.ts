@@ -56,7 +56,8 @@ export class Etape {
   private rejette!: (e: Error) => void;
   private quittee: Promise<never>;
   constructor() { this.quittee = new Promise<never>((_, r) => (this.rejette = r)); this.quittee.catch(() => {}); }
-  finir() { if (!this.vivante) return; this.vivante = false; this.menage.forEach((f) => f()); this.menage = []; this.rejette(new Saut()); }
+  /** On quitte d'abord, on range ensuite : une voix qui s'arrête en rangeant ferait sinon continuer, en cachette, l'étape qu'on vient de fermer. */
+  finir() { if (!this.vivante) return; this.vivante = false; this.rejette(new Saut()); const M = this.menage; this.menage = []; M.forEach((f) => f()); }
   apres(f: () => void) { if (this.vivante) this.menage.push(f); else f(); }
   attend<T>(p: Promise<T>): Promise<T> { return Promise.race([p, this.quittee]); }
   pause(s: number): Promise<void> { return this.attend(new Promise<void>((r) => { const i = setTimeout(r, s * 1000); this.apres(() => clearTimeout(i)); })); }

@@ -40,6 +40,21 @@ SCENES = {
         ("x42", "b", "Et sans nous presser.", dict(s="tendre", e="sourire", vif=1)),
         ("x43", "k", "C'est envoyé. Votre enseignant le verra.", dict(s="sourire", e="sourire")),
     ],
+    # Une parole à apprendre (ablutions, prière) : écouter, répéter, puis dire de mémoire. Chaque phrase ne se dit qu'une fois par leçon.
+    "x6": [
+        ("x50", "k", "Touche la carte, et écoute. Autant de fois que tu veux.", dict(s="invite", e="tendre", g="index")),
+        ("x51", "k", "Maintenant, répète après lui.", dict(s="tendre", e="tendre")),
+        ("x52", "b", "Les mots se cachent. Essaie de la dire sans regarder.", dict(s="invite", e="tendre")),
+        ("x53", "k", "Elle est longue. On l'apprend en deux morceaux.", dict(s="tendre", e="tendre")),
+        ("x54", "k", "Voilà. Celle-là, tu la sais.", dict(s="sourire", e="sourire")),
+    ],
+    "x7": [
+        ("x60", "k", "Touchez la carte, et écoutez. Autant de fois que vous le voulez.", dict(s="invite", e="tendre", g="index")),
+        ("x61", "k", "Maintenant, répétez après lui.", dict(s="tendre", e="tendre")),
+        ("x62", "b", "Les mots se cachent. Essayez de mémoire.", dict(s="invite", e="tendre")),
+        ("x63", "k", "Elle est longue. Apprenons-la en deux morceaux.", dict(s="tendre", e="tendre")),
+        ("x64", "k", "Voilà. Celle-là, vous la savez.", dict(s="sourire", e="sourire")),
+    ],
 }
-TONS = {"enfant": ["x1", "x2", "x4"], "adolescent": ["x1", "x2", "x4"], "adulte": ["x3", "x5"]}
+TONS = {"enfant": ["x1", "x2", "x4", "x6"], "adolescent": ["x1", "x2", "x4", "x6"], "adulte": ["x3", "x5", "x7"]}
 if __name__ == "__main__": ecrire(SCENES, TONS, __file__)

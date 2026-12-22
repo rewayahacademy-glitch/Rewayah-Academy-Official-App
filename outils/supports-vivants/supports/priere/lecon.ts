@@ -3,10 +3,11 @@
  * seule parole à dire. Le déroulé est celui du cheikh Ibn Baz (livret « La description de la prière du Prophète ﷺ »). Pendant les positions, personne ne plaisante.
  */
 import { chaque, el, promesse, Pt, Ressort, svg } from "../../moteur/base";
+import type { NomParole } from "../../moteur/paroles";
 import { Corps, Monde } from "../../moteur/scene";
-import { Recitation, taireRecitation } from "../../moteur/recitation";
 import { arche, But, Support } from "../../moteur/support";
 import { bruit, souffle } from "../../moteur/voix";
+import { Mushaf } from "../coran/mushaf";
 import { dessinCorps, enChemin, NomPosition, points, Position, POSITIONS } from "./corps";
 
 export const MOMENTS = ["Debout", "On s'incline", "On se redresse", "On se prosterne", "On s'assoit", "Le salut", "Dans l'ordre"];
@@ -30,6 +31,10 @@ export class Fidele {
 export class Priere extends Support {
   readonly moments = MOMENTS;
   readonly buts: But[] = [{ nom: "Les sept appuis", etape: 3 }, { nom: "Guider chaque position", etape: 4 }, { nom: "Une parole à chaque position", etape: 5 }, { nom: "Le bon ordre", etape: 6 }];
+  /** Une parole par position : elles s'apprennent pendant les gestes, et toutes seules (« Les paroles »). */
+  readonly paroles: NomParole[] = ["takbir", "ruku", "leve", "louange", "sujud", "pardon", "salut"]; protected titreParoles = "Les paroles de la prière";
+  protected imageDe(n: NomParole) { const [p, f] = ({ takbir: ["mains", 0], ruku: ["incline", 0], leve: ["poitrine", 0], louange: ["poitrine", 0], sujud: ["prosterne", 0], pardon: ["assis", 0], salut: ["assis", 1] } as Partial<Record<NomParole, [NomPosition, number]>>)[n] ?? ["debout", 0]; return dessinCorps(POSITIONS[p as NomPosition], f as number); }
+  protected autres() { return [{ t: "Al-Fatiha", sous: "Debout, à chaque unité de prière.", v: "fatiha", f: () => this.fatiha("Les paroles") }]; }
   private F!: Fidele; private presses = 0; private rates = 0; private ordreFaux = 0; protected sobre = true;
   protected aRenforcer() { return [...(this.rates > 2 ? ["les sept appuis"] : []), ...(this.presses > 4 ? ["la tranquillité"] : []), ...(this.ordreFaux > 2 ? ["l'ordre"] : [])]; }
   protected motDuBut(): [string, number] | null { return this.enfant ? ["pe37", 1] : this.vous ? ["pd17", 2] : ["pa16", 2]; }
@@ -55,8 +60,8 @@ export class Priere extends Support {
     });
     await this.e.attend(p); this.guide(null); this.consigne(null); suit(); g.remove(); souffle(0.05, 0.5, 400, 700); bruit("pose-3", 0.8); await this.e.pause(0.3);
   }
-  /** Les paroles arrivent : le corps se fait plus petit, en haut, et la carte prend le bas. */
-  private async dire(nom: Parameters<Priere["parole"]>[0], fois?: number) { this.F.c.vers({ k: 0.6, y: 262 }, 9, 0.95); await this.e.pause(0.2); await this.parole(nom, { fois }); this.F.c.vers({ k: 1, y: 500 }, 9, 0.95); await this.e.pause(0.15); }
+  /** Les paroles arrivent : la carte prend la place, avec la position dessinée dans un coin ; l'élève la garde aussi longtemps qu'il veut. */
+  private async dire(nom: NomParole, fois?: number) { const image = dessinCorps(this.F.position(), this.F.face.x); this.F.c.vers({ o: 0 }); await this.e.pause(0.14); await this.parole(nom, { fois, image }); this.F.c.vers({ o: 1, k: 1, y: 500 }); await this.e.pause(0.15); }
   /** On reste immobile : le doigt posé, le temps que chaque os retrouve sa place. */
   private async tenir(secondes: number) {
     const m = this.monde, F = this.F, c = () => points(F.position()).epaule, g = svg("g", { class: "apparait" }, m.devant), L = 2 * Math.PI * 92; svg("circle", { r: 92, fill: "none", stroke: m.theme.filet, "stroke-width": 16 }, g); const a = svg("circle", { r: 92, fill: "none", stroke: m.theme.accent, "stroke-width": 16, "stroke-linecap": "round", transform: "rotate(-90)", "stroke-dasharray": `${L}`, "stroke-dashoffset": L }, g), place = c(); g.setAttribute("transform", `translate(${place.x} ${place.y + 60})`); this.e.apres(() => g.remove());
@@ -71,18 +76,11 @@ export class Priere extends Support {
     if (!this.demande) { this.sobre = false; this.F.c.pose({ o: 0 }); await this.annoncerButs(async () => { await this.dit("pe01", "pa01", "pd01", { surMot: { guide: () => this.aparte("x01", "x01", null) } }); await this.dit("pe02", "pa02", "pd02"); await this.dit("pe03", null, null); await this.dit("pe04", null, null); }); this.sobre = true; this.F.c.vers({ o: 1 }); }
     this.T.mettre("k-seule"); await this.e.pause(0.3); this.lance("pe05", "pa03", "pd03");
     await this.mener(["debout", "mains"], "main", { tu: "Lève ses mains.", vous: "Levez ses mains." }); await this.dire("takbir");
-    await this.mener(["mains", "poitrine"], "main", { tu: "Pose ses mains sur la poitrine.", vous: "Posez les mains sur la poitrine." }); this.lance("pe06", null, null); await this.fatiha();
+    await this.mener(["mains", "poitrine"], "main", { tu: "Pose ses mains sur la poitrine.", vous: "Posez les mains sur la poitrine." }); await this.dit("pe06", null, null); await this.fatiha("Continuer la prière");
   }
-  /** La Fatiha entière, telle qu'elle est écrite dans le Coran ; un toucher, et un vrai cheikh la récite : chaque mot s'allume quand il le dit. */
-  private async fatiha() {
-    this.F.c.vers({ k: 0.42, y: 160 }, 9, 0.95); await this.e.pause(0.15); const d = el("div", "parole fatiha-p"), b = el("button", "dire"), a = el("span", "ar"), mots: HTMLElement[][] = []; b.type = "button"; a.lang = "ar"; a.dir = "rtl";
-    // Aux petits, un verset à la fois, en très grand : il change avec le cheikh.
-    const lignes = this.D.fatiha.map((v, i) => { const l = el("span", "verset-f"); mots.push(v.split(" ").filter(Boolean).map((w) => { const m = el("span", "mot-f", w); l.append(m, " "); return m; })); l.append(el("span", "fin-v", String.fromCharCode(0x0661 + i)), " "); a.append(l); return l; }), perles = el("span", "perles"); lignes.forEach(() => perles.append(el("i"))); if (this.enfant) d.classList.add("grande");
-    let ou = 0; const montrer = (k: number) => { ou = k; lignes.forEach((l, i) => l.classList.toggle("ici", i === k)); [...perles.children].forEach((x, i) => x.classList.toggle("plein", i <= k)); }; montrer(0);
-    const R = await this.e.attend(Recitation.de(1)), V = [1, 2, 3, 4, 5, 6, 7]; void R?.preparer(V); const pied = el("span", "pied-parole"), hp = el("span", `hp ${R ? "" : "vide"}`); hp.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4Z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>`; pied.append(hp); if (this.enfant) pied.append(perles); b.append(a, pied); d.append(b); this.mains.append(d); this.e.apres(() => d.remove());
-    let tour = 0; const reciter = async () => { const t = ++tour; if (!R || !(await R.preparer(V))) { this.avouer(hp); montrer((ou + 1) % 7); return; } this.T.taire(); hp.classList.add("joue"); for (const v of V.slice(ou === 6 ? 0 : ou)) for (const x of R.phrases(v)) { if (t !== tour) return; montrer(v - 1); await R.cheikh(this.e, v, x, (k) => mots.flat().forEach((m) => m.classList.toggle("dit", k !== null && m === mots[v - 1][k]))); } hp.classList.remove("joue"); };
-    this.T.recueillir(true); this.e.apres(() => this.T.recueillir(false)); const taire = () => { tour++; taireRecitation(); hp.classList.remove("joue"); mots.flat().forEach((m) => m.classList.remove("dit")); }; b.addEventListener("click", () => { this.agit(); if (hp.classList.contains("joue")) taire(); else void reciter().catch(() => {}); });
-    this.consigne("Touche la carte, et récite avec le cheikh.", "Touchez la carte pour entendre la Fatiha."); await this.e.pause(0.6); await this.continuer("Continuer", "sous-parole"); taire(); this.T.recueillir(false); this.consigne(null); d.classList.add("part"); await this.e.pause(0.2); d.remove(); this.F.c.vers({ k: 1, y: 500 }, 9, 0.95); await this.e.pause(0.2);
+  /** La Fatiha, dans le même livre aux grands mots que le support du Coran : verset après verset, avec un vrai cheikh, autant de fois qu'il veut. */
+  private async fatiha(fin: string) {
+    this.guide(null); this.consigne(null); this.T.recueillir(true); this.e.apres(() => this.T.recueillir(false)); const { p, ok } = promesse(), M = new Mushaf(this.mains.parentElement!.parentElement!, this.D, this.vous, { s: 1 }, true, { t: fin, f: ok }); this.e.apres(() => M.fermer()); await this.e.attend(p); M.fermer(); this.T.recueillir(false); await this.e.pause(0.2);
   }
 
   // ═════════ 1. L'inclinaison ═════════

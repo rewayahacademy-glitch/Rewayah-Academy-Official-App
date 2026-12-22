@@ -103,6 +103,8 @@ const couperNote = (n: Note | null, dans: number) => { const t = maintenant() + 
 // ───────── Les sons du lecteur : gardés prêts en mémoire, joués à l'instant du toucher ─────────
 export const decoder = (brut: ArrayBuffer): Promise<AudioBuffer> => { reveiller(); if (!ctx) return Promise.reject(new Error("pas de son")); const c = ctx; return new Promise((ok, non) => { const p = c.decodeAudioData(brut.slice(0), ok, non); if (p && (p as any).catch) (p as any).catch(non); }); };
 let lecteurSrc: AudioBufferSourceNode | null = null;
+/** Un morceau coupé au milieu d'une phrase commence et finit en douceur : pas de claquement. */
+const bords = (g: GainNode, c: AudioContext, d: number, volume: number, doux: boolean) => { if (!doux) { g.gain.value = volume; return; } const t = c.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(volume, t + 0.014); g.gain.setValueAtTime(volume, t + Math.max(0.02, d - 0.05)); g.gain.linearRampToValueAtTime(0, t + d); };
 /** Joue un son du lecteur sur-le-champ (celui d'avant s'arrête) ; rend sa durée, ou 0 si rien ne peut sortir. */
 export const jouerTampon = (t: AudioBuffer, volume = 1): number => {
   if (!ctx || !gain || ctx.state !== "running") return 0; try { lecteurSrc?.stop(); } catch { /* déjà fini */ }
@@ -110,9 +112,9 @@ export const jouerTampon = (t: AudioBuffer, volume = 1): number => {
 };
 /** Le même geste, pour un son rangé dans un fichier déjà chargé : `a` son début, `d` sa durée. */
 export const pret = (url: string) => tampons.has(url);
-export const jouerExtrait = (url: string, a: number, d: number, volume = 1): number => {
+export const jouerExtrait = (url: string, a: number, d: number, volume = 1, doux = false): number => {
   const t = tampons.get(url); if (!t || !ctx || !gain || ctx.state !== "running") return 0; try { lecteurSrc?.stop(); } catch { /* déjà fini */ }
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; g.gain.value = volume; s.connect(g); g.connect(gain); s.start(0, Math.max(0, a + (decalages.get(url) ?? 0)), d); lecteurSrc = s; s.onended = () => { if (lecteurSrc === s) lecteurSrc = null; }; lecteurParle("lecteur", d); return d;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; bords(g, ctx, d, volume, doux); s.connect(g); g.connect(gain); s.start(0, Math.max(0, a + (decalages.get(url) ?? 0)), d); lecteurSrc = s; s.onended = () => { if (lecteurSrc === s) lecteurSrc = null; }; lecteurParle("lecteur", d); return d;
 };
 export const taireLecteur = () => { if (!lecteurSrc) return; try { lecteurSrc.stop(); } catch { /* déjà fini */ } lecteurSrc = null; lecteurSeTait(); };
 export const contexte = () => ctx;

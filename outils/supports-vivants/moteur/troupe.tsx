@@ -12,7 +12,7 @@ import { Lecture, ecouterLecteur, lecteurReste, lire, Mesure, Piste } from "./vo
 export type Replique = { id: string; qui: Qui; texte: string; dit?: string; s?: string; e?: string; g?: string; ge?: string; ar?: string; vif?: number };
 export type Cadre = "bas" | "gros-b" | "gros-k" | "sortis" | "bas-loin" | "k-seule";
 /** Ce que la page laisse de place : la scène (carrée), la bulle, les personnages. */
-export type Plan = { l: number; h: number; large: boolean; scene: { x: number; y: number; c: number }; bulle: { y: number; h: number; l: number } };
+export type Plan = { l: number; h: number; large: boolean; scene: { x: number; y: number; c: number }; bulle: { y: number; h: number; l: number }; /** Une carte ouverte : sa largeur et sa hauteur. */ carte?: { l: number; h: number }; /** Plus de place pour les personnages. */ sans?: boolean };
 
 const FORMES: Record<string, Bouche> = {
   X: { ouvre: 0, large: 1, ferme: 0 }, M: { ouvre: 0, large: 0.96, ferme: 1 }, F: { ouvre: 0.12, large: 1.02, ferme: 0.7 }, A: { ouvre: 0.92, large: 1.02, ferme: 0 },
@@ -90,13 +90,13 @@ export class Acteur {
 type Cle = [number, () => void];
 /** Le fil : ce que dit la leçon. La réaction : la réponse à un geste de l'élève. L'aparté : un petit mot de celui qui écoute, plus bas. */
 export type Genre = "fil" | "reaction" | "aparte";
-export type Dire = { seg?: number; surMot?: Record<string, () => void>; vers?: Vers; ecouteVers?: Vers; garde?: boolean; genre?: Genre };
-type Parole = { id: string; qui: Qui; genre: Genre; l: Lecture; m: Mesure; cles: Cle[]; mots: [number, number][]; bouts: HTMLElement[]; de: number; finMots: number; rendue: boolean; /** Ce qui se montre à l'instant où la voix part. */ entre: (() => void) | null; ok: () => void; h: ReturnType<typeof setTimeout>[]; /** Combien de fois le lecteur l'a fait taire. */ coupee?: number };
+export type Dire = { /** Au-delà de ce délai (en secondes), la phrase n'a plus de sens : on ne la dit pas. */ tard?: number; seg?: number; surMot?: Record<string, () => void>; vers?: Vers; ecouteVers?: Vers; garde?: boolean; genre?: Genre };
+type Parole = { id: string; qui: Qui; genre: Genre; l: Lecture; m: Mesure; cles: Cle[]; mots: [number, number][]; /** Les mots après lesquels la phrase reprend son souffle. */ souffles: Set<number>; bouts: HTMLElement[]; de: number; finMots: number; rendue: boolean; /** Ce qui se montre à l'instant où la voix part. */ entre: (() => void) | null; ok: () => void; h: ReturnType<typeof setTimeout>[]; /** Combien de fois le lecteur l'a fait taire. */ coupee?: number };
 
 /**
  * La régie. Quatre règles, pour que la voix n'empêche jamais l'élève d'agir, et que rien ne se coupe net :
- *  1. Un geste de l'élève a sa réponse tout de suite : la voix en cours finit son mot (un tiers de seconde au plus) et s'efface, pendant
- *     que l'autre commence déjà. La même bouche, elle, ne parle jamais deux fois à la fois.
+ *  1. Jamais deux voix à la fois (directeur, 22/12/2026 : « le chevauchement entre les paroles. C'est un peu bizarre »). Un geste de l'élève
+ *     a sa réponse tout de suite sous son doigt ; la voix en cours, elle, va jusqu'à sa virgule ou finit son mot, puis l'autre répond.
  *  2. La leçon attend que la réponse soit dite avant de reprendre.
  *  3. La lettre passe avant tout (directeur, 22/12/2026) : quand le lecteur dit un son, celui qui parlait se tait aussitôt, attend la fin, puis
  *     reprend au début du mot où il en était. Personne ne commence une phrase par-dessus une lettre.
@@ -134,7 +134,7 @@ export class Troupe {
       } else {
         const place = H - bulle.y - bulle.h; taille = borne(place * 1.04, 120, 380) * (parle ? 1 : 0.85); const ecart = Math.min(l * 0.26, taille * 0.62); x = l / 2 + cote * ecart; y = H + taille * 0.07;
       }
-      if (this.cadre === "sortis" || (this.cadre === "k-seule" && q === "b")) y = H + taille * 1.2;
+      if (this.cadre === "sortis" || this.plan.sans || (this.cadre === "k-seule" && q === "b")) y = H + taille * 1.2;
       if (this.cadre === "k-seule" && q === "k" && !large) x = l / 2;
       if (this.cadre === "bas-loin") { taille *= 0.8; y = H + taille * 0.2; }
       if (this.cadre === "gros-b" || this.cadre === "gros-k") {
@@ -176,17 +176,13 @@ export class Troupe {
     const [i0, i1] = o.seg != null ? segs[Math.min(o.seg, segs.length - 1)] : [0, js.length];
     const debut = o.seg != null && i0 > 0 ? Math.max(0, me.m[i0][0] - 0.06) : 0, fin = o.seg != null && i1 < js.length ? Math.min(me.d, (me.m[i1 - 1][1] + (me.m[i1 + 1]?.[0] ?? me.d)) / 2) : me.d;
     const q = r.qui, autre: Qui = q === "k" ? "b" : "k", A = this.a[q], B = this.a[autre], finMots = Math.min(fin, me.m[i1 - 1]?.[1] ?? fin), tete = Math.max(0, (me.m[i0]?.[0] ?? 0) - debut); let retard = 0;
-    if (genre === "aparte") { if (this.voix[q] || lecteurReste()) return Promise.resolve(); this.voix[autre]?.l.volume(0.5); }
-    else {
-      const meme = this.voix[q], face = this.voix[autre];
-      // Une réplique qui s'achève va jusqu'au bout ; celle qu'on interrompt finit son mot.
-      if (meme) retard = Math.max(retard, meme.rendue ? meme.finMots - meme.l.temps() + (r.vif ? 0.06 : 0.2) - tete : this.finirMot(q, 0.2) + 0.05);
-      if (face) { if (face.rendue) retard = Math.max(retard, face.finMots - face.l.temps() + (r.vif ? -0.08 : 0.13) - tete); else { this.finirMot(autre, 0.34); retard = Math.max(retard, genre === "reaction" ? 0.03 : 0.1); } }
-      retard = Math.max(0, retard, lecteurReste());
-    }
+    if (genre === "aparte" && (this.voix[q] || this.reaction || lecteurReste())) return Promise.resolve();
+    // Une réplique qui s'achève va jusqu'au bout ; celle qu'on interrompt s'arrête à son prochain souffle ; et la suivante attend son dernier mot.
+    for (const x of ["k", "b"] as Qui[]) { const P = this.voix[x]; if (!P) continue; const attend = P.rendue || P.genre === "aparte" || genre === "aparte"; if (!attend && o.tard !== undefined && this.coupure(P, 0.95) > o.tard) return Promise.resolve(); retard = Math.max(retard, (attend ? P.finMots - P.l.temps() : this.finirMot(x, genre === "reaction" ? 0.95 : 0.6)) + (r.vif ? 0.05 : genre === "reaction" ? 0.08 : 0.16) - tete); }
+    retard = Math.max(0, retard, lecteurReste()); if (o.tard !== undefined && retard > o.tard) return Promise.resolve();
     const l = lire(mesure ? this.piste.fichier : "", id, me.a, debut, fin - debut, genre === "aparte" ? 0.8 : 1, retard), { p, ok } = promesse();
-    const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; const vieux = this.voix[q]?.l; if (vieux) { this.queues.add(vieux); void vieux.fin.then(() => this.queues.delete(vieux)); } this.voix[q] = P;
-    for (let i = i0; i < i1; i++) if (js[i] !== "|") P.mots.push(me.m[i] ?? [0, 0]);
+    const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], souffles: new Set(), bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; const vieux = this.voix[q]?.l; if (vieux) { this.queues.add(vieux); void vieux.fin.then(() => this.queues.delete(vieux)); } this.voix[q] = P;
+    for (let i = i0; i < i1; i++) if (js[i] !== "|") { if (/[.,;:!?…»]$/.test(js[i])) P.souffles.add(P.mots.length); P.mots.push(me.m[i] ?? [0, 0]); }
     const quandEllePart = (f: () => void) => { if (retard < 0.05) f(); else P.entre = f; };
     // Le jeu : visages, mains, regards, calés sur les mots.
     const quand = (mot: string, n = 0) => { const c = nu(mot); let k = 0; for (let i = i0; i < i1; i++) if (nu(js[i]).startsWith(c) && k++ === n) return Math.max(debut, (me.m[i]?.[0] ?? 0) - 0.1); return debut; };
@@ -194,7 +190,7 @@ export class Troupe {
     lis(r.s ?? "tendre", (v) => A.visage(v)); if (r.g) lis(r.g, (v) => A.mains(v === "rien" ? null : (v as NomGeste)));
     if (genre === "aparte") {
       quandEllePart(() => { A.parole = { m: me, l }; A.murmure.textContent = r.texte; A.murmure.hidden = false; A.hocher(-3); });
-      void l.fin.then(() => { if (this.voix[q] === P) this.voix[q] = null; if (A.parole?.l === l) A.parole = null; A.mains(null); A.hocher(0); this.voix[autre]?.l.volume(1); P.h.push(setTimeout(() => { if (A.murmure.textContent === r.texte) A.murmure.hidden = true; }, 420)); ok(); });
+      void l.fin.then(() => { if (this.voix[q] === P) this.voix[q] = null; if (A.parole?.l === l) A.parole = null; A.mains(null); A.hocher(0); P.h.push(setTimeout(() => { if (A.murmure.textContent === r.texte) A.murmure.hidden = true; }, 420)); ok(); });
       P.cles = cles.sort((x, y) => x[0] - y[0]); etape.apres(() => { l.arreter(); A.murmure.hidden = true; }); return etape.attend(p);
     }
     this.parleur = q; clearTimeout(this.finBulle);
@@ -218,15 +214,23 @@ export class Troupe {
     P.h.forEach(clearTimeout); this.joueCles(P); P.rendue = true; P.ok(); const A = this.a[P.qui]; if (this.voix[P.qui] === P) this.voix[P.qui] = null; if (A.parole?.l === P.l) { A.parole = null; A.mains(null); }
     if (this.montree === P) { P.bouts.forEach((m) => m.classList.remove("dit", "avant")); this.montree = null; clearTimeout(this.finBulle); this.finBulle = setTimeout(() => { if (!this.montree) { this.bulle.hidden = true; this.voir(); } }, this.quoi ? 520 : 900); }
   }
-  /** Coupe une voix en douceur : jusqu'au bout du mot s'il finit dans moins de `max` secondes, sinon un fondu. Rend le temps qui reste. */
+  /** Dans combien de temps cette voix peut se taire sans casser sa phrase : à la prochaine virgule si elle vient avant `max` secondes, sinon à la fin du mot. */
+  private coupure(P: Parole, max: number): number {
+    const t = P.l.temps(), k = P.mots.findIndex(([, b]) => b > t - 0.02); if (P.l.attend || t < P.de || k < 0) return 0;
+    for (let i = k; i < P.mots.length && P.mots[i][1] - t <= max; i++) if (P.souffles.has(i) || i === P.mots.length - 1) return Math.max(0, P.mots[i][1] - t) + 0.02;
+    const [a, b] = P.mots[k]; return t >= a - 0.03 && b - t <= 0.45 ? Math.max(0, b - t) + 0.02 : 0;
+  }
+  /** Fait taire une voix en douceur. Rend le temps qui reste avant le silence. */
   private finirMot(q: Qui, max: number): number {
-    const P = this.voix[q]; if (!P) return 0; const t = P.l.temps(), mot = P.mots.find(([a, b]) => t >= a - 0.03 && t < b + 0.02), reste = mot && mot[1] - t <= max ? Math.max(0, mot[1] - t) + 0.02 : 0;
-    P.h.forEach(clearTimeout); P.entre = null; this.joueCles(P); P.rendue = true; P.ok(); P.l.arreter(reste, reste ? 0.05 : 0.11); return reste;
+    const P = this.voix[q]; if (!P) return 0; const reste = this.coupure(P, max), fondu = reste ? 0.05 : 0.11;
+    P.h.forEach(clearTimeout); P.entre = null; this.joueCles(P); P.rendue = true; P.ok(); P.finMots = Math.min(P.finMots, P.l.temps() + reste); P.l.arreter(reste, fondu); return reste + fondu;
   }
   /** L'étape se ferme : la voix s'arrête avec elle, sans attendre. */
   private lacher(P: Parole) { if (this.voix[P.qui] === P && !P.rendue) { P.h.forEach(clearTimeout); P.cles = []; P.l.arreter(0, 0.07); this.finir(P); } }
   /** Coupe la parole (l'élève a déjà répondu, ou il passe). Les évènements attendus sur un mot ont lieu quand même. */
-  taire() { (["k", "b"] as Qui[]).forEach((q) => this.finirMot(q, 0.3)); }
+  taire() { (["k", "b"] as Qui[]).forEach((q) => this.finirMot(q, 0.45)); }
+  /** Attend que personne ne parle. Faux si cela dure plus de `max` secondes : ce qu'on voulait dire n'a plus de sens. */
+  async silence(e: Etape, max = 3): Promise<boolean> { const t0 = maintenant(); while (this.parle || this.reaction || lecteurReste() > 0) { if (maintenant() - t0 > max) return false; await e.pause(0.07); } return true; }
   get parle() { return (["k", "b"] as Qui[]).some((q) => this.voix[q] && !this.voix[q]!.rendue && this.voix[q]!.genre !== "aparte"); }
   get repond() { return !!this.reaction; }
   cacher() { clearTimeout(this.finBulle); this.montree = null; this.bulle.hidden = true; this.voir(); }

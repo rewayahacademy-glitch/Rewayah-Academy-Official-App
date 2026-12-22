@@ -10,7 +10,7 @@ import { bruit, eau, souffle } from "../../moteur/voix";
 import * as D from "./dessins";
 import { compteur, Eau, EAU, Filet, goutte, METAL, Miroir } from "./eau";
 
-export const MOMENTS = ["L'intention", "Les mains", "La bouche et le nez", "Le visage", "Les bras", "La tête et les oreilles", "Les pieds", "Dans l'ordre"];
+export const MOMENTS = ["L'intention", "Les mains", "La bouche et le nez", "Le visage", "Les bras", "La tête et les oreilles", "Les pieds", "La parole de la fin", "Dans l'ordre"];
 export const MANCHE = "#EEEAF4", BORD = "#C9C0D8";
 /** Les six gestes, dans l'ordre. */
 export const GESTES = ["Les mains", "La bouche et le nez", "Le visage", "Les bras", "La tête et les oreilles", "Les pieds"];
@@ -36,13 +36,15 @@ export const vignette = (i: number, l: number): string => {
 
 export class Ablutions extends Support {
   readonly moments = MOMENTS;
-  readonly buts: But[] = [{ nom: "Le bon nombre de fois", etape: 5 }, { nom: "Aucun endroit sec", etape: 6 }, { nom: "Les paroles", etape: 7 }, { nom: "Le bon ordre", etape: 7 }];
+  /** Deux paroles : une au début, une à la fin. Elles s'apprennent dans la leçon, et toutes seules (« Les paroles »). */
+  readonly paroles: NomParole[] = ["bismillah", "attestation"]; protected titreParoles = "Les paroles des ablutions";
+  readonly buts: But[] = [{ nom: "Le bon nombre de fois", etape: 5 }, { nom: "Aucun endroit sec", etape: 6 }, { nom: "Les paroles", etape: 7 }, { nom: "Le bon ordre", etape: 8 }];
   private oublis: Record<string, number> = {}; private nombreFaux = 0; private ordreFaux = 0;
   protected aRenforcer() { return [...(this.oublis.coude > 1 ? ["le coude"] : []), ...(this.oublis.talon > 1 ? ["le talon"] : []), ...(this.nombreFaux > 1 ? ["le nombre de fois"] : []), ...(this.ordreFaux > 2 ? ["l'ordre"] : [])]; }
   protected motDuBut(n: number, tout: boolean): [string, number] | null { if (this.enfant) return tout ? null : ["we90", [0, 1, 3][n % 3]]; return this.vous ? (tout ? null : ["wd37", [2, 1][n % 2]]) : tout ? null : ["wa37", [0, 1][n % 2]]; }
   protected preparer(i: number) { const b = this.T.a.b; b.lunettes = !(i >= 3 && i <= 6); b.calotte = i !== 5; b.joues = undefined; }
   protected fin() { const m = this.monde; [0, 2, 3, 5].forEach((g, k) => { const c = new Corps(m, `<path d="${arche(200, 290)}" fill="${m.theme.carte}"/><g transform="translate(0 24)">${vignette(g, 170)}</g>`, { x: [860, 620, 380, 140][k], y: 700, k: 0.8, o: 0 }); setTimeout(() => c.vers({ y: 320, k: 1, o: 1 }), 80 + k * 90); }); }
-  protected async scene(i: number) { return [this.intention, this.mains_, this.bouche, this.visage, this.bras, this.tete, this.pieds, this.ordre][i].call(this); }
+  protected async scene(i: number) { return [this.intention, this.mains_, this.bouche, this.visage, this.bras, this.tete, this.pieds, this.parole_, this.ordre][i].call(this); }
   /** Une parole d'encouragement, au ton de chacun. */
   private bien(force = false) { this.bravo(["we90", 2], ["wa37", 2], ["wd36", 2], force); }
 
@@ -53,26 +55,27 @@ export class Ablutions extends Support {
     const L = [{ n: "bouche", p: M.point(0, 96), r: 62 }, { n: "coeur", p: M.point(62, 356), r: 74 }], R = L.map((l) => new Corps(m, `<circle r="${l.r}" fill="${l.n === "coeur" ? "#8652E6" : "#fff"}" opacity=".16"/><circle r="${l.r}" class="cible" fill="none" stroke="${l.n === "coeur" ? "#8652E6" : "#fff"}" stroke-width="7" stroke-dasharray="6 16" stroke-linecap="round"/>`, { ...l.p, k: 0.4, o: 0 }, m.devant)); R.forEach((c, k) => setTimeout(() => c.vers({ k: 1, o: 1 }), 500 + k * 160)); this.guide(() => ["toucher", [L[0].p, L[1].p]], 4.5);
     await this.e.attend(new Promise<void>((ok) => { const lache = m.prise(this.e, { bas: (q) => { const k = L.findIndex((l) => Math.hypot(q.x - l.p.x, q.y - l.p.y) < l.r + 26); if (k < 0) return; bruit("appui-1"); if (k === 1) { lache(); ok(); } else { R[0].refuse(); this.reagit("we93", "wa04", "wd04"); if (!this.enfant) { lache(); ok(); } } return true; } }); }));
     this.guide(null); this.consigne(null); R[0].retirer(); R[1].oter(); const c = L[1].p, coeur = new Corps(m, `<path d="M0 34 C -52 -4, -40 -50, -12 -44 C -2 -42, 0 -32, 0 -28 C 0 -32, 2 -42, 12 -44 C 40 -50, 52 -4, 0 34 Z" fill="${m.theme.accent}"/>`, { ...c, k: 0.3 }, m.devant); coeur.vers({ k: 1.35 }); m.rond(c, m.theme.accent, 40, 190); M.visage("touche"); bruit("pose-2"); await this.dit("we06", "wa04", "wd04"); await this.pause(0.15);
-    M.g.classList.add("disparait"); coeur.retirer(); this.lance("we08", "wa05", "wd05"); await this.parole("bismillah");
+    M.g.classList.add("disparait"); coeur.retirer(); await this.dit("we08", "wa05", "wd05"); await this.parole("bismillah");
   }
 
   // ═════════ Laver : trois fois, et l'endroit qu'on oublie ═════════
   /** Trois passages. Le premier va partout ; les deux autres rincent. */
-  private async troisFois(z: ConstructorParameters<typeof Eau>[2], hote: SVGGElement, o: { piege?: string; oubli?: () => void; premier?: () => void; frotte?: (p: Pt) => void; rapide?: boolean; dites?: (n: number) => void } = {}) {
-    const m = this.monde, E = new Eau(m, this.e, z, hote), C = compteur(m); let seul = true;
+  private async troisFois(z: ConstructorParameters<typeof Eau>[2], hote: SVGGElement, o: { piege?: string; oubli?: () => void; premier?: () => void; frotte?: (p: Pt) => void; rapide?: boolean; fixe?: boolean; dites?: (n: number) => void } = {}) {
+    const m = this.monde, E = new Eau(m, this.e, z, hote, !!o.fixe), C = compteur(m); let seul = true;
     this.guide(() => ["frotter", E.chemin()], 0.7); seul = await E.passer({ piege: o.piege, oubli: () => { this.guide(null); o.oubli?.(); }, frotte: o.frotte, r: o.rapide ? 96 : 66, seuil: o.rapide ? 0.72 : 0.88 }); if (o.piege && !seul) this.oublis[o.piege] = (this.oublis[o.piege] ?? 0) + 1;
     this.guide(null); C.met(1); bruit("pose-1", 1.2); m.eclat({ x: 890, y: 84 }, 5, EAU[m.ton], 0.6); o.premier?.(); (o.dites ?? ((n) => this.compte(n)))(1);
-    for (let n = 2; n <= 3; n++) { this.consigne(n === 2 ? "Une deuxième fois !" : "Et la troisième !", n === 2 ? "Une deuxième fois." : "Et la troisième."); await this.e.pause(0.34); E.effacer(); this.guide(() => ["frotter", E.chemin()], 2.6); await E.passer({ r: 128, seuil: 0.62, frotte: o.frotte }); this.guide(null); C.met(n); bruit("pose-1", 1.2); m.eclat({ x: 890 - (n - 1) * 74, y: 84 }, 5, EAU[m.ton], 0.6); (o.dites ?? ((k) => this.compte(k)))(n); }
-    this.consigne(null); m.eclat({ x: 500, y: 520 }, 14, EAU[m.ton]); await this.e.pause(0.5); C.oter(); return seul;
+    // Ce qu'il vient de laver reste mouillé sous ses yeux, le temps de le voir ; puis l'eau s'égoutte, et l'on sait qu'il faut recommencer.
+    for (let n = 2; n <= 3; n++) { await this.e.pause(0.85); this.consigne(n === 2 ? "Une deuxième fois !" : "Et la troisième !", n === 2 ? "Une deuxième fois." : "Et la troisième."); E.effacer(); this.guide(() => ["frotter", E.chemin()], 2.6); await E.passer({ r: 128, seuil: 0.62, frotte: o.frotte }); this.guide(null); C.met(n); bruit("pose-1", 1.2); m.eclat({ x: 890 - (n - 1) * 74, y: 84 }, 5, EAU[m.ton], 0.6); (o.dites ?? ((k) => this.compte(k)))(n); }
+    this.consigne(null); m.eclat({ x: 500, y: 520 }, 14, EAU[m.ton]); await this.e.pause(0.9); C.oter(); return seul;
   }
   /** « Une, deux, et trois ! » : l'un ou l'autre, jamais les deux. */
   private voixCompte = 0;
-  private compte(n: number) { if (n === 1) this.voixCompte++; const id = this.voixCompte % 2 ? "we13" : "we14"; if (this.enfant) this.reagit(id, null, null, { seg: n - 1 }); else if (n === 3) this.reagit(null, "wa36", "wd37", { seg: 3 }); }
+  private compte(n: number) { if (n === 1) this.voixCompte++; const id = this.voixCompte % 2 ? "we13" : "we14"; if (this.enfant) this.reagit(id, null, null, { seg: n - 1, tard: 1.5 }); else if (n === 3) this.reagit(null, "wa36", "wd37", { seg: 3 }); }
 
   // ═════════ 1. Les mains ═════════
   private async mains_() {
     const m = this.monde, L = lavabo(m, 500, 905), d = D.mains(MANCHE, BORD), g = G(m, d.svg); L.filet.ouvrir(22); eau(0.6); this.consigne("Frotte les deux mains avec ton doigt.", "Frottez les deux mains du doigt."); this.lance("we10", "wa10", "wd10"); let froid = false;
-    if (this.enfant || this.vous) await this.troisFois(d, g, { frotte: () => { if (froid || !this.enfant) return; froid = true; setTimeout(() => { if (this.e.vivante) this.reagit("we11", null, null); }, 420); }, premier: () => {} });
+    if (this.enfant || this.vous) await this.troisFois(d, g, { frotte: () => { if (froid || !this.enfant) return; froid = true; this.remarque("we11"); }, premier: () => {} });
     else await this.compteSeul(d, g);
     if (this.enfant) {
       // Le robinet coule trop fort : c'est l'élève qui le ferme un peu.
@@ -124,8 +127,8 @@ export class Ablutions extends Support {
     await this.e.attend(new Promise<void>((ok) => { const lache = m.prise(this.e, { bas: (q) => { if (Math.abs(q.x - l.x) > 270 || Math.abs(q.y - l.y) > 120) return; lache(); ok(); return true; } }); })); this.guide(null); this.consigne(null);
     M.lunettes = false; A.lunettes = false; const k = 1.9, v = (c: number) => `<rect x="${c * 47 - 33}" y="-23" width="66" height="46" rx="17" fill="rgba(255,255,255,.12)" stroke="#4A4458" stroke-width="5"/>`, lun = new Corps(m, `<g transform="scale(${k})">${v(-1)}${v(1)}<path d="M-14 -6 q 14 -9 28 0" fill="none" stroke="#4A4458" stroke-width="5"/></g>`, l, m.devant); lun.vers({ x: 820, y: 900, k: 0.7, r: 14 }, 9, 0.75); bruit("pose-2"); M.visage("gene", { yeux: 0.6 });
     if (!this.court) { if (this.enfant) this.reagit("we31", null, null); else if (this.vous) void this.reagit(null, null, "wd13").then(() => this.reagit(null, null, "wd14")); else this.reagit(null, "wa15", null); } await this.pause(0.5);
-    const z = M.zone(), h = svg("g", {}, m.corps); this.consigne("Lave tout le visage : du front au menton, d'une oreille à l'autre.", "Lavez tout le visage : du front au menton, d'une oreille à l'autre."); this.lance("we32", null, null); M.visage("sourire", { yeux: 0.12, rieurs: 0.8 }); let q = 0;
-    await this.troisFois(z, h, { piege: "cote", oubli: () => { M.visage("gene", { yeux: 0.5 }); this.reagit("we33", "wa37", "wd36", this.enfant ? {} : { seg: 2 }); this.consigne("Il reste un endroit sec, sur le côté.", "Il reste un endroit sec, sur le côté."); }, frotte: (p) => { M.lacet.c = (p.x - 500) / 1600; M.visage("sourire", { yeux: 0.12, rieurs: 0.8 }); if (q++ === 14 && this.enfant) this.bravo(["we91", 2], null, null); } });
+    const z = M.zone(), h = svg("g", {}, m.corps); await this.T.silence(this.e, 3.2); this.consigne("Lave tout le visage : du front au menton, d'une oreille à l'autre.", "Lavez tout le visage : du front au menton, d'une oreille à l'autre."); this.lance("we32", null, null); M.visage("sourire", { yeux: 0.12, rieurs: 0.8 }); let q = 0;
+    await this.troisFois(z, h, { fixe: true, piege: "cote", oubli: () => { M.visage("gene", { yeux: 0.5 }); this.reagit("we33", "wa37", "wd36", this.enfant ? {} : { seg: 2 }); this.consigne("Il reste un endroit sec, sur le côté.", "Il reste un endroit sec, sur le côté."); }, frotte: (p) => { M.lacet.c = (p.x - 500) / 1600; M.visage("sourire", { yeux: 0.12, rieurs: 0.8 }); if (q++ === 14 && this.enfant) this.bravo(["we91", 2], null, null); } });
     M.lacet.c = 0; M.visage("amuse"); if (this.enfant && !this.court) { M.visage("gene", { yeux: 0.55 }); await this.dit("we34", null, null, { surMot: { ou: () => { M.lacet.c = 0.5; }, sans: () => { M.lacet.c = -0.5; } } }); M.lacet.c = 0; await this.dit("we35", null, null); }
   }
 
@@ -137,7 +140,7 @@ export class Ablutions extends Support {
       this.consigne(gauche ? "Le bras gauche, maintenant." : "Lave le bras droit, de la main au coude.", gauche ? "Le bras gauche, maintenant." : "Lavez le bras droit, de la main au coude.");
       if (!gauche) this.lance("we40", "wa20", "wd15"); else this.lance("we43", null, null);
       await this.troisFois(d, g, { piege: "coude", rapide: gauche, oubli: () => { this.consigne("Il manque un endroit. Lequel ?", "Il manque un endroit. Lequel ?"); if (this.enfant) void this.reagit("we41", null, null).then(() => (gauche ? undefined : this.reagit("we42", null, null))); else this.reagit(null, "wa21", "wd36", this.vous ? { seg: 2 } : {}); }, premier: () => { if (!gauche && !this.enfant && !this.vous && this.oublis.coude) this.reagit(null, "wa22", null); } });
-      if (!gauche && this.enfant && !this.court) await this.dit("we44", null, null); L.filet.ouvrir(0); g.classList.add("disparait"); await this.e.pause(0.26); m.vider();
+      if (!gauche && this.enfant && !this.court) await this.dit("we44", null, null); L.filet.ouvrir(0); if (gauche) break; g.classList.add("disparait"); await this.e.pause(0.26); m.vider();
     }
   }
 
@@ -165,15 +168,18 @@ export class Ablutions extends Support {
     const m = this.monde; let bon = 0;
     for (const gauche of [false, true]) {
       const x = gauche ? 594 : 406, L = lavabo(m, x, 690), d = D.pied(gauche, MANCHE, BORD), g = G(m, d.svg); L.filet.ouvrir(18); eau(0.5); this.consigne(gauche ? "Le pied gauche." : "Lave le pied droit, jusqu'à la cheville.", gauche ? "Le pied gauche." : "Lavez le pied droit, jusqu'à la cheville."); if (!gauche) this.lance("we60", "wa26", "wd17"); let rit = false;
-      const seul = await this.troisFois(d, g, { piege: "talon", rapide: gauche, frotte: (p) => { if (this.enfant && !rit && !gauche && p.y > 780 && p.x < 620) { rit = true; this.T.a.b.sursaute(0.8); this.reagit("we61", null, null); } }, oubli: () => { this.consigne("Il reste un endroit sec. Trouve-le !", "Il reste un endroit sec. Le voyez-vous ?"); this.reagit(gauche ? "we92" : "we62", "wa37", gauche ? "wd36" : "wd18", gauche || !this.vous ? { seg: 2 } : {}); }, premier: () => { if (!gauche && this.oublis.talon) this.reagit("we63", "wa27", "wd19"); } }); if (seul) bon++;
-      L.filet.ouvrir(0); g.classList.add("disparait"); await this.e.pause(0.26); m.vider();
+      const seul = await this.troisFois(d, g, { piege: "talon", rapide: gauche, frotte: (p) => { if (this.enfant && !rit && !gauche && p.y > 780 && p.x < 620) { rit = true; this.T.a.b.sursaute(0.8); this.remarque("we61", null, null, {}, 1.6); } }, oubli: () => { this.consigne("Il reste un endroit sec. Trouve-le !", "Il reste un endroit sec. Le voyez-vous ?"); this.reagit(gauche ? "we92" : "we62", "wa37", gauche ? "wd36" : "wd18", gauche || !this.vous ? { seg: 2 } : {}); }, premier: () => { if (!gauche && this.oublis.talon) this.reagit("we63", "wa27", "wd19"); } }); if (seul) bon++;
+      L.filet.ouvrir(0); if (gauche) break; g.classList.add("disparait"); await this.e.pause(0.26); m.vider();
     }
     await this.but(1, bon > 0); if (!this.enfant && !this.vous && !this.court) await this.dit(null, "wa28", null); if (this.vous) await this.dit(null, null, "wd30");
   }
 
-  // ═════════ 7. L'attestation, puis tout dans l'ordre ═════════
+  // ═════════ 7. L'attestation : la parole de la fin, morceau par morceau, autant de fois qu'il veut ═════════
+  private async parole_() { await this.dit("we70", "wa30", "wd31"); await this.parole("attestation"); await this.but(2, this.parolesDites(["bismillah", "attestation"])); }
+
+  // ═════════ 8. Tout dans l'ordre ═════════
   private async ordre() {
-    const m = this.monde; this.lance("we70", "wa30", "wd31"); await this.parole("attestation" as NomParole); await this.but(2);
+    const m = this.monde;
     this.lance("we71", "wa31", "wd32"); this.consigne("Touche les gestes dans l'ordre.", "Touchez les gestes dans l'ordre."); const l = 262, h = 300, X = [820, 500, 180], ordre = [3, 5, 0, 4, 2, 1], cartes = ordre.map((g, j) => { const c = new Corps(m, `<path d="${arche(l, h)}" fill="${m.theme.carte}" ${m.ton === "adulte" ? `stroke="${m.theme.filet}" stroke-width="5"` : ""}/><g transform="translate(0 26)">${vignette(g, 200)}</g>`, { x: X[j % 3], y: 1150, k: 0.8 }); setTimeout(() => c.vers({ y: 480 + Math.floor(j / 3) * 330, k: 1 }), j * 70); return { c, g }; });
     const places = GESTES.map((_, j) => new Corps(m, `<path d="${arche(118, 150)}" fill="${m.theme.filet}"/><text class="latin" text-anchor="middle" y="26" font-size="64" fill="${m.theme.encre}" opacity=".6">${j + 1}</text>`, { x: 880 - j * 152, y: -120 })); places.forEach((p, j) => setTimeout(() => p.vers({ y: 150 }), j * 50)); let n = 0, faux = 0; this.guide(() => ["toucher", [cartes.find((x) => x.g === n)!.c.p]], 7);
     await this.e.attend(new Promise<void>((ok) => { const lache = m.prise(this.e, { bas: (q) => { const x = cartes.find((k) => k.g >= n && Math.abs(q.x - k.c.p.x) < l / 2 + 6 && Math.abs(q.y - k.c.p.y) < h / 2 + 6); if (!x) return; bruit("appui-1"); if (x.g !== n) { faux++; this.ordreFaux++; x.c.refuse(); this.reagit(x.g === 5 && n < 4 ? "we72" : "we73", "wa32", "wd33"); if (faux > 1) cartes.find((k) => k.g === n)?.c.bondit(1); return true; } const p = places[n]; x.c.vers({ x: p.x.c, y: p.y.c, k: 0.44 }, 15, 0.75); m.corps.appendChild(x.c.g); bruit("pose-1", 1.2); setTimeout(() => m.eclat({ x: p.x.c, y: 100 }, 5, undefined, 0.6), 200); n++; if (n < 6 && n % 2 === 0) this.bien(); if (n >= 6) { lache(); ok(); } return true; } }); }));
