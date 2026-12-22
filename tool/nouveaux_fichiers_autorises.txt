@@ -97,3 +97,4 @@ lib/core/marque/contact_academie.dart | WHATSAPP (directeur, 22/12/2026) : le nu
 lib/features/admin_eleves/requete_eleves.dart | Deplacement (premier chargement) : la lecture des eleves, sans la page, que la veille de fraicheur invalide
 lib/features/admin_familles/requete_familles.dart | Deplacement (premier chargement) : la lecture des familles, sans la page
 lib/features/com_studio/vue_studio.dart | Deplacement (premier chargement) : les adresses du Studio, sans la page
+lib/core/fluidite/repos.dart | Premier chargement (22/12/2026) : attendre le repos sans tourner a vide ; remplace deux scheduleTask(idle)

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/scheduler.dart';
+import '../fluidite/repos.dart';
 
 /// Ce que le prechargement a decide.
 enum DecisionPrechargement {
@@ -58,7 +58,7 @@ class PrechargementLivres {
     this.relancesMax = 30,
   }) : _lirePremierEcran = premierEcran ?? (() => _premierEcran),
        _horloge = horloge ?? DateTime.now,
-       _attendreLibre = attendreLibre ?? _appareilLibre,
+       _attendreLibre = attendreLibre ?? attendreLeRepos,
        _planifier = planifier ?? Timer.new;
 
   final Future<bool> Function() _precharger;
@@ -150,8 +150,4 @@ class PrechargementLivres {
     _minuteur?.cancel();
     _minuteur = null;
   }
-
-  /// Attend un moment ou Flutter n'anime rien (tache de priorite `idle`).
-  static Future<void> _appareilLibre() =>
-      SchedulerBinding.instance.scheduleTask<void>(() {}, Priority.idle);
 }

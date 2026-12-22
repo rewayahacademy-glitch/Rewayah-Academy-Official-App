@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../agent/recharger_adresse.dart';
+import '../fluidite/repos.dart';
 import '../fraicheur/avis_ephemere.dart';
 import '../i18n/strings.g.dart';
 import '../observabilite/journal_dev.dart';
@@ -481,11 +481,8 @@ class _EtatPrechargementMorceaux extends ConsumerState<PrechargementMorceaux> {
     }
     final MorceauDiffere morceau = widget.morceaux[_suivant++];
     _enVol = true;
-    // Au repos seulement : la tache attend que l'application n'ait plus
-    // d'image a dessiner.
     unawaited(
-      SchedulerBinding.instance
-          .scheduleTask<void>(() {}, Priority.idle)
+      attendreLeRepos()
           .then<void>(
             (void _) => PageDifferee.precharger(morceau.$1, morceau.$2),
           )

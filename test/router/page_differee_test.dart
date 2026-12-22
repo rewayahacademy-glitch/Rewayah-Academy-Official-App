@@ -421,12 +421,33 @@ void main() {
       expect(charges, <String>['r-a', 'r-b']);
     });
 
+    testWidgets('un ecran qui s anime sans fin n empeche rien', (
+      WidgetTester tester,
+    ) async {
+      final AnimationController sansFin = AnimationController(
+        vsync: tester,
+        duration: const Duration(seconds: 1),
+      )..repeat();
+      addTearDown(sansFin.dispose);
+      final List<String> charges = <String>[];
+      await tester.pumpWidget(
+        hote(
+          morceaux: <MorceauDiffere>[('a-a', () async => charges.add('a-a'))],
+        ),
+      );
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      expect(charges, <String>['a-a']);
+      sansFin.stop();
+    });
+
     test('chaque role recoit ses morceaux, la direction tous', () {
       final Set<String> tous = <String>{
         for (final MorceauDiffere m in morceauxDifferesApplication) m.$1,
       };
       expect(tous.length, morceauxDifferesApplication.length);
-      expect(tous, containsAll(clesDesMorceauxParRole));
+      expect(tous, containsAll(clesDesMorceauxParRole.toSet()));
       expect(morceauxAPrecharger(null), isEmpty);
       expect(
         morceauxAPrecharger(AppRole.admin),

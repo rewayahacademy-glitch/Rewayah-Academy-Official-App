@@ -11,6 +11,7 @@ import 'core/fraicheur/avis_flottant.dart';
 import 'core/fraicheur/relecture_page.dart';
 import 'core/fraicheur/veille_fraicheur.dart';
 import 'core/i18n/strings.g.dart';
+import 'core/livres/chargeur_livres.dart' show economieDeDonneesAppareil;
 import 'core/preferences/preferences_locales.dart';
 import 'core/push/bandeau_invitation_push.dart';
 import 'core/router/app_router.dart';
@@ -152,7 +153,11 @@ class RewayahApp extends ConsumerWidget {
                       // Les morceaux de l'application se chargent d'avance,
                       // en silence, apres l'ouverture (`PageDifferee`).
                       child: PrechargementMorceaux(
-                        morceaux: morceauxAPrecharger(session.role),
+                        // Un telephone qui economise ses donnees ne recoit que
+                        // la page qu'il ouvre.
+                        morceaux: economieDeDonneesAppareil()
+                            ? const <MorceauDiffere>[]
+                            : morceauxAPrecharger(session.role),
                         enSeance: () => seanceEnCours(
                           routeur.routerDelegate.currentConfiguration.uri.path,
                         ),
