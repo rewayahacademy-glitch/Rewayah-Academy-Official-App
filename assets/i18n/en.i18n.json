@@ -11627,6 +11627,8 @@
       "horsLigne": "The photo can be sent when the connection is back."
     },
     "journee": {
+      "erreurPartiellePlusieurs": "Part of this page could not be loaded: prayer times, breaks, or what remains to finish. Your sessions shown are up to date. Try again in a moment.",
+      "erreurPartiellePoints": "Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.",
       "lancer": "Start the class",
       "preflight": "Check before the class",
       "titre": "Today",

@@ -367,8 +367,11 @@ class _Corps extends ConsumerWidget {
     // POINT-DE-SEANCE (11/12/2026) : les points de fin de seance a ecrire
     // passent en tete de « A terminer » ; le point tient lieu de cahier, la
     // meme seance n'y figure donc qu'une fois (son point).
+    final AsyncValue<List<PointAFaire>> lecturePoints = ref.watch(
+      pointsAFaireProvider,
+    );
     final List<PointAFaire> points =
-        ref.watch(pointsAFaireProvider).value ?? const <PointAFaire>[];
+        lecturePoints.value ?? const <PointAFaire>[];
     final List<CahierEnRetard> aTerminer = sansPointAEcrire(
       retards.value ?? const <CahierEnRetard>[],
       points,
@@ -398,11 +401,18 @@ class _Corps extends ConsumerWidget {
     final bool horairesIllisibles =
         lecturesPauses.any((AsyncValue<PausePrevue?> l) => l.hasError) ||
         pause.hasError;
-    final bool partielle = horairesIllisibles || retards.hasError;
-    // LIB-ERR-2 : le texte cite ce qui manque vraiment (horaires et pauses,
-    // cahiers a terminer, ou les deux).
+    // Un point illisible n'est pas « rien a ecrire » : la paie en depend.
+    final bool pointsIllisibles =
+        lecturePoints.hasError || etatsPoints.hasError;
+    final bool partielle =
+        horairesIllisibles || retards.hasError || pointsIllisibles;
+    // LIB-ERR-2 : le texte cite ce qui manque vraiment.
     final String? phrasePartielle = !partielle
         ? null
+        : pointsIllisibles
+        ? (horairesIllisibles || retards.hasError
+              ? t.enseignant.journee.erreurPartiellePlusieurs
+              : t.enseignant.journee.erreurPartiellePoints)
         : horairesIllisibles && retards.hasError
         ? t.enseignant.journee.erreurPartielleTout
         : retards.hasError
@@ -507,7 +517,9 @@ class _Corps extends ConsumerWidget {
                             cle: CleRegle.pauseEntreCours,
                           )),
                         )
-                        ..invalidate(cahiersEnRetardProvider);
+                        ..invalidate(cahiersEnRetardProvider)
+                        ..invalidate(pointsAFaireProvider)
+                        ..invalidate(etatsPointsProvider);
                     }
                   : null,
             ),
@@ -2003,11 +2015,7 @@ class _LignesATerminer extends ConsumerWidget {
               // `push` : au retour, la liste se relit et la ligne disparait.
               await GoRouter.of(context)
                   .push<void>(Routes.pointSeancePour(point.seanceId));
-              if (context.mounted) {
-                ref
-                  ..invalidate(pointsAFaireProvider)
-                  ..invalidate(cahiersEnRetardProvider);
-              }
+              if (context.mounted) relireApresPoint(ref.invalidate);
             },
           ),
         for (final CahierEnRetard cahier in cahiers)

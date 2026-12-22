@@ -11618,6 +11618,8 @@
       "horsLigne": "La photo pourra être envoyée quand la connexion reviendra."
     },
     "journee": {
+      "erreurPartiellePlusieurs": "Une partie de cette page n'a pas pu être chargée\u00a0: horaires de prière, pauses, ou ce qui reste à terminer. Vos séances affichées sont à jour. Réessayez dans un instant.",
+      "erreurPartiellePoints": "Vos points de fin de séance à écrire n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.",
       "lancer": "Lancer le cours",
       "preflight": "Vérifier avant le cours",
       "titre": "Aujourd'hui",
