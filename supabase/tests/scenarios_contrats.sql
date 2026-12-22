@@ -289,7 +289,8 @@ SELECT pg_temp.vrai((x #>> '{imprime,seances}')::int = 3 AND (x #>> '{imprime,mi
 SELECT pg_temp.vrai(public.verifier_document(current_setting('t.a')::jsonb ->> 'code') ->> 'type' = 'attestation_activite'
   AND public.emettre_attestation_collaboration(pg_temp.u('prof'), 'en', ARRAY['pays', 'nationalite']) ->> 'code' = current_setting('t.a')::jsonb ->> 'code'
   AND public.emettre_attestation_collaboration(pg_temp.u('prof'), 'fr') ->> 'code' <> current_setting('t.a')::jsonb ->> 'code'
-  AND public.verifier_document(current_setting('t.a')::jsonb ->> 'code') ->> 'etat' = 'remplace', '9. une nouvelle attestation remplace la précédente');
+  AND public.verifier_document(current_setting('t.a')::jsonb ->> 'code') ->> 'etat' = 'authentique',
+  '9. une nouvelle attestation ne périme pas la précédente');
 SELECT pg_temp.vrai((x #>> '{imprime,seances}')::int = 3 AND (x #>> '{imprime,minutes}')::int = 148 AND jsonb_array_length(x #> '{imprime,lignes}') = 1,
   '9. le relevé d''activité, mois par mois') FROM (SELECT public.emettre_releve_activite(pg_temp.u('prof'), (now() - interval '1 month')::date, now()::date, 'fr') AS x) r;
 SELECT pg_temp.vrai(x #> '{imprime,totaux}' = '[{"devise": "USD", "montant_mineur": 7205}]'::jsonb AND x #>> '{imprime,lignes,0,reference}' = 'WISE-1'

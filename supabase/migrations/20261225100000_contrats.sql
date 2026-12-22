@@ -865,16 +865,16 @@ AS $function$
     LEFT JOIN private.contrats_identites i ON i.profile_id = x.id AND p_droit = 'soi';
 $function$;
 
--- Le même papier garde son code ; un papier nouveau compte dans le plafond horaire de la personne qui le crée.
-CREATE FUNCTION private.contrat_papier(p_type text, p_espace text, p_personne uuid, p_expire_le timestamptz, p_imprime jsonb, p_remplacer boolean)
+-- Le même papier garde son code ; un papier nouveau compte dans le plafond horaire de la personne qui le crée. Créer un
+-- papier n'en périme jamais un autre : celui qu'une banque a reçu reste vrai jusqu'à la date qu'il porte.
+CREATE FUNCTION private.contrat_papier(p_type text, p_espace text, p_personne uuid, p_expire_le timestamptz, p_imprime jsonb)
 RETURNS public.documents_emis
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO ''
 AS $function$
 DECLARE
-  v_avant public.documents_emis;
-  d       public.documents_emis;
+  d public.documents_emis;
 BEGIN
   PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('papier:' || p_type || p_personne::text, 0));
   SELECT x.* INTO d FROM public.documents_emis x
@@ -887,12 +887,7 @@ BEGIN
                                  public.app_config_int('documents.emissions_par_heure', 30)) THEN
     RAISE EXCEPTION 'trop de documents crees dans l''heure' USING ERRCODE = 'PT429';
   END IF;
-  IF p_remplacer THEN
-    SELECT x.* INTO v_avant FROM public.documents_emis x
-     WHERE x.titulaire_id = p_personne AND x.type = p_type AND x.etat = 'valide' ORDER BY x.emis_le DESC LIMIT 1 FOR UPDATE;
-    UPDATE public.documents_emis SET etat = 'remplace', clos_le = pg_catalog.now(), clos_par = auth.uid() WHERE id = v_avant.id;
-  END IF;
-  d := private.documents_inscrire(p_type, p_espace, p_personne, auth.uid(), p_expire_le, p_imprime, v_avant.id);
+  d := private.documents_inscrire(p_type, p_espace, p_personne, auth.uid(), p_expire_le, p_imprime, NULL);
   PERFORM public.log_sensitive_access('papier_cree', 'documents_emis', d.id::text,
     pg_catalog.jsonb_build_object('profil_id', p_personne, 'type', p_type, 'sorte', p_imprime ->> 'sorte'));
   RETURN d;
@@ -944,8 +939,7 @@ BEGIN
       'parties', pg_catalog.jsonb_strip_nulls(pg_catalog.jsonb_build_object('pays', v_s.parties ->> 'pays',
                    'eleves', CASE v_s.sorte WHEN 'family_service_contract' THEN v_s.parties -> 'eleves' END))
                  || private.contrat_champs(v_s.profile_id, p_champs, v_droit),
-      'chiffres', CASE WHEN p_piece IN ('contrat', 'remuneration') THEN v_s.chiffres END),
-    false);
+      'chiffres', CASE WHEN p_piece IN ('contrat', 'remuneration') THEN v_s.chiffres END));
   -- Un contrat remplacé s'imprime encore, et son papier le dit dès sa création.
   IF v_s.remplacee_le IS NOT NULL AND d.etat = 'valide' THEN
     UPDATE public.documents_emis SET etat = 'remplace', clos_le = pg_catalog.now(), clos_par = auth.uid() WHERE id = d.id;
@@ -1038,7 +1032,7 @@ BEGIN
     v_base || pg_catalog.jsonb_build_object('sorte', 'attestation_collaboration', 'depuis', v_depuis, 'classes', v_classes,
       'du', v_du, 'au', v_jour, 'seances', v_a.seances, 'minutes', v_a.minutes,
       'contrat_signe_le', (v_s.signe_le AT TIME ZONE private.documents_fuseau())::date, 'contrat_version', v_s.version,
-      'valable_jusqu_au', (v_jour + interval '3 months')::date), true));
+      'valable_jusqu_au', (v_jour + interval '3 months')::date)));
 END;
 $function$;
 
@@ -1085,7 +1079,7 @@ BEGIN
     v_base || pg_catalog.jsonb_build_object('sorte', 'releve_activite', 'du', v_p.du, 'au', v_p.fin - 1,
       'arrete_le', private.ge_jour(), 'lignes', v_lignes,
       'seances', (SELECT pg_catalog.sum((l ->> 'seances')::integer) FROM pg_catalog.jsonb_array_elements(v_lignes) l),
-      'minutes', (SELECT pg_catalog.sum((l ->> 'minutes')::integer) FROM pg_catalog.jsonb_array_elements(v_lignes) l)), false));
+      'minutes', (SELECT pg_catalog.sum((l ->> 'minutes')::integer) FROM pg_catalog.jsonb_array_elements(v_lignes) l))));
 END;
 $function$;
 
@@ -1115,7 +1109,7 @@ BEGIN
       'arrete_le', private.ge_jour(), 'lignes', v_lignes,
       'totaux', (SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('devise', t.devise, 'montant_mineur', t.total) ORDER BY t.devise)
                    FROM (SELECT l ->> 'devise' AS devise, pg_catalog.sum((l ->> 'montant_mineur')::bigint) AS total
-                           FROM pg_catalog.jsonb_array_elements(v_lignes) l GROUP BY 1) t)), false));
+                           FROM pg_catalog.jsonb_array_elements(v_lignes) l GROUP BY 1) t))));
 END;
 $function$;
 

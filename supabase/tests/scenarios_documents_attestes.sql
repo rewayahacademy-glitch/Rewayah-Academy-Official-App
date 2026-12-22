@@ -1,6 +1,6 @@
 -- DOCUMENTS-ATTESTES (migration 20261222800000) : 1. droits ; 2. exemplaire d'un engagement signé, texte exact, code stable,
 -- version sans texte refusée ; 3. certificat d'inscription : le tuteur et la direction, une classe obligatoire, le précédent
--- remplacé ; 4. vérification publique, contenu minimal ; 5. reçu d'un paiement. Données fictives. Tout est annulé à la fin.
+-- reste vrai ; 4. vérification publique, contenu minimal ; 5. reçu d'un paiement. Données fictives. Tout est annulé à la fin.
 \o /dev/null
 BEGIN;
 CREATE FUNCTION pg_temp.u(s text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT md5('attestes-' || s)::uuid $$;
@@ -110,10 +110,10 @@ SELECT pg_temp.vrai(public.emettre_certificat_inscription(pg_temp.u('e1'), 'fr')
 SELECT set_config('t.c2', public.emettre_certificat_inscription(pg_temp.u('e1'), 'ar') ->> 'code', true);
 
 -- 4. La vérification publique.
-SELECT pg_temp.vrai(public.verifier_document(current_setting('t.c')::jsonb ->> 'code') ->> 'etat' = 'remplace'
+SELECT pg_temp.vrai(public.verifier_document(current_setting('t.c')::jsonb ->> 'code') ->> 'etat' = 'authentique'
   AND public.verifier_document(current_setting('t.c2')) ->> 'etat' = 'authentique'
   AND public.verifier_document(current_setting('t.c2')) ->> 'type' = 'certificat_inscription'
-  AND public.verifier_document(current_setting('t.e')::jsonb ->> 'code') ->> 'etat' = 'authentique', '4. trois états');
+  AND public.verifier_document(current_setting('t.e')::jsonb ->> 'code') ->> 'etat' = 'authentique', '4. le certificat français reste vrai après l''arabe');
 SELECT pg_temp.vrai(NOT x ?| ARRAY['classe', 'nom', 'signataire', 'texte'] AND NOT x -> 'faits' ?| ARRAY['classe', 'nom', 'individuel']
   AND x -> 'faits' ?& ARRAY['membre_depuis', 'seances', 'minutes'], '4. le rythme, ni classe, ni nom entier')
   FROM (SELECT public.verifier_document(current_setting('t.c2')) AS x) r;
