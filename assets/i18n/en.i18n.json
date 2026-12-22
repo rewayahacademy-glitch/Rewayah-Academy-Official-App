@@ -21599,7 +21599,22 @@
         },
         "depart": {
           "parti": "Left on {date}",
-          "prevu": "Departure planned on {date}"
+          "prevu": "Departure planned on {date}",
+          "enregistrer": "Record a departure",
+          "annuler": "Cancel the departure",
+          "enregistrerTitre": "Record {prenom}'s departure?",
+          "enregistrerPhrase": "On the day of departure, {prenom} leaves their class and moves to “Left”. The family is told in the app. Invoices already made do not change.",
+          "enregistreFait": "{prenom}'s departure is recorded.",
+          "annulerTitre": "Cancel {prenom}'s departure?",
+          "annulerPhrase": "{prenom} becomes a student of the academy again. If they have already left their class, place them in it again.",
+          "annuleFait": "{prenom}'s departure is cancelled.",
+          "date": "Day of departure",
+          "dateAide": "Today, or within three months.",
+          "nature": {
+            "famille": "The family is leaving",
+            "fin": "Course finished",
+            "autre": "Other"
+          }
         },
         "placement": {
           "titre": "Placement",

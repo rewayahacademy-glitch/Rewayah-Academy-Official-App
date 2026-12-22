@@ -87,3 +87,4 @@ lib/features/listes_imprimees/feuille_liste.dart | LISTES-IMPRIMEES : la feuille
 lib/features/listes_imprimees/sources_liste.dart | LISTES-IMPRIMEES : ce que montrent les eleves, les enseignants et l'equipe, avec les mots de leurs ecrans
 lib/features/documents_attestes/dessin_attestes.dart | DOCUMENTS-ATTESTES : la page du certificat et de l'exemplaire signe. Reutilise BilletQr, PiedMedaillon, StylesCarte
 lib/features/documents_attestes/section_attestes.dart | DOCUMENTS-ATTESTES : « Autres documents » sous la carte de membre, au lieu d'une page de plus. Reutilise GroupeReglages et AppBottomSheet
+lib/features/admin_personnes/dossier/depart_dossier.dart | LG-13 (22/12/2026) : enregistrer ou annuler le depart d'un eleve depuis son dossier ; port_placement.dart savait le faire, aucun ecran ne le proposait. Reutilise FeuilleConfirmation, ChampDate, ControleSegmente

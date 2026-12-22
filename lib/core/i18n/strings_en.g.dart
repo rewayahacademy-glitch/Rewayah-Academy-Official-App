@@ -36491,6 +36491,17 @@ class _Traductions$ge$eleves$dossier$depart$en extends Traductions$ge$eleves$dos
 	// Translations
 	@override String parti({required Object date}) => 'Left on ${date}';
 	@override String prevu({required Object date}) => 'Departure planned on ${date}';
+	@override String get enregistrer => 'Record a departure';
+	@override String get annuler => 'Cancel the departure';
+	@override String enregistrerTitre({required Object prenom}) => 'Record ${prenom}\'s departure?';
+	@override String enregistrerPhrase({required Object prenom}) => 'On the day of departure, ${prenom} leaves their class and moves to “Left”. The family is told in the app. Invoices already made do not change.';
+	@override String enregistreFait({required Object prenom}) => '${prenom}\'s departure is recorded.';
+	@override String annulerTitre({required Object prenom}) => 'Cancel ${prenom}\'s departure?';
+	@override String annulerPhrase({required Object prenom}) => '${prenom} becomes a student of the academy again. If they have already left their class, place them in it again.';
+	@override String annuleFait({required Object prenom}) => '${prenom}\'s departure is cancelled.';
+	@override String get date => 'Day of departure';
+	@override String get dateAide => 'Today, or within three months.';
+	@override late final _Traductions$ge$eleves$dossier$depart$nature$en nature = _Traductions$ge$eleves$dossier$depart$nature$en._(_root);
 }
 
 // Path: ge.eleves.dossier.placement
@@ -37657,6 +37668,18 @@ class _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$en extends Traductio
 	@override String get invitant_indisponible => 'the person who sent the invitation no longer had management rights. Give it from their page if needed';
 	@override String get parametre_invalide => 'its limits were no longer valid. Give it again from their page';
 	@override String get autre => 'it could not be given. Give it from their page if needed';
+}
+
+// Path: ge.eleves.dossier.depart.nature
+class _Traductions$ge$eleves$dossier$depart$nature$en extends Traductions$ge$eleves$dossier$depart$nature$fr {
+	_Traductions$ge$eleves$dossier$depart$nature$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get famille => 'The family is leaving';
+	@override String get fin => 'Course finished';
+	@override String get autre => 'Other';
 }
 
 // Path: ge.eleves.dossier.journal.gestes
@@ -56104,6 +56127,19 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.manque.rien' => 'Nothing is missing.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Left on ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Departure planned on ${date}',
+			'ge.eleves.dossier.depart.enregistrer' => 'Record a departure',
+			'ge.eleves.dossier.depart.annuler' => 'Cancel the departure',
+			'ge.eleves.dossier.depart.enregistrerTitre' => ({required Object prenom}) => 'Record ${prenom}\'s departure?',
+			'ge.eleves.dossier.depart.enregistrerPhrase' => ({required Object prenom}) => 'On the day of departure, ${prenom} leaves their class and moves to “Left”. The family is told in the app. Invoices already made do not change.',
+			'ge.eleves.dossier.depart.enregistreFait' => ({required Object prenom}) => '${prenom}\'s departure is recorded.',
+			'ge.eleves.dossier.depart.annulerTitre' => ({required Object prenom}) => 'Cancel ${prenom}\'s departure?',
+			'ge.eleves.dossier.depart.annulerPhrase' => ({required Object prenom}) => '${prenom} becomes a student of the academy again. If they have already left their class, place them in it again.',
+			'ge.eleves.dossier.depart.annuleFait' => ({required Object prenom}) => '${prenom}\'s departure is cancelled.',
+			'ge.eleves.dossier.depart.date' => 'Day of departure',
+			'ge.eleves.dossier.depart.dateAide' => 'Today, or within three months.',
+			'ge.eleves.dossier.depart.nature.famille' => 'The family is leaving',
+			'ge.eleves.dossier.depart.nature.fin' => 'Course finished',
+			'ge.eleves.dossier.depart.nature.autre' => 'Other',
 			'ge.eleves.dossier.placement.titre' => 'Placement',
 			'ge.eleves.dossier.placement.parti' => 'This student has left: they are no longer placed in a class.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'Open the class',
@@ -56233,6 +56269,8 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Class below its minimum size',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'Same course language',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'Different course language',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'Candidate still being recruited: not a teacher yet',
 			'ge.eleves.dossier.raisons.candidatHorsNosEnseignants' => 'Not on the teaching team yet',
 			'ge.eleves.dossier.raisons.creneauEnFormation' => 'Time slot still forming: the class is not open yet',
@@ -56246,8 +56284,6 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.genreIncompatible' => 'Class reserved for the other gender',
 			'ge.eleves.dossier.raisons.genreClasseARegler' => 'The class gender is not set yet',
 			'ge.eleves.dossier.raisons.mixiteEnfantsFermee' => 'Mixed class of children: the setting is off',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.mixiteEnfantsTranche' => 'Mixed class of children: ages 6 to 13 only',
 			'ge.eleves.dossier.raisons.classePleine' => 'Class full',
 			'ge.eleves.dossier.raisons.fratrieMemeClasse' => 'A brother or sister is already in this class',
@@ -56747,6 +56783,8 @@ extension on TraductionsEn {
 			'cy.parCreneau' => 'By slot',
 			'cy.uneParUne' => 'One by one',
 			'cy.vide' => 'No request to handle.',
+			_ => null,
+		} ?? switch (path) {
 			'cy.videDetail' => 'Every new request from a family arrives here, and a notification tells you.',
 			'cy.videCreneau' => 'No slot has an open request.',
 			'cy.videCreneauDetail' => 'Requests for the same slot are grouped here as soon as a family sends one.',
@@ -56760,8 +56798,6 @@ extension on TraductionsEn {
 			'cy.suiteErreur' => 'The next page is not loaded: the server did not answer. Try again.',
 			'cy.aParis' => ({required Object creneau}) => '${creneau} in Paris',
 			'cy.chezFamille' => ({required Object creneau}) => '${creneau} for the family',
-			_ => null,
-		} ?? switch (path) {
 			'cy.jourHeure' => ({required Object jours, required Object heure}) => '${jours} at ${heure}',
 			'cy.creneau.public' => 'Audience',
 			'cy.creneau.langue' => 'Language',
@@ -57261,6 +57297,8 @@ extension on TraductionsEn {
 			'absencePeriode.enseignant.erreurLecture' => 'Your absences could not be read. Try again in a moment.',
 			'absencePeriode.feuille.dejaConfiees' => 'Sessions already handed over for replacement stay with the replacement.',
 			'absencePeriode.feuille.champRetour' => 'New return date',
+			_ => null,
+		} ?? switch (path) {
 			'absencePeriode.feuille.aideRetour' => ({required Object jour}) => 'Before ${jour}, and not before today.',
 			'absencePeriode.feuille.choisirRetour' => 'Choose the new return date.',
 			'absencePeriode.feuille.annuler' => 'Cancel this absence',
@@ -57274,8 +57312,6 @@ extension on TraductionsEn {
 			'absencePeriode.refus.dates' => 'The return date must follow the departure date and cannot be in the past.',
 			'absencePeriode.refus.commencee' => 'This absence has started: it can no longer be cancelled. You can bring your return forward.',
 			'absencePeriode.refus.terminee' => 'This absence is over.',
-			_ => null,
-		} ?? switch (path) {
 			'absencePeriode.refus.introuvable' => 'This absence no longer exists. Reload the page.',
 			'absencePeriode.refus.nonAutorisee' => 'Your account does not allow this action.',
 			'absencePeriode.refus.inconnu' => 'The request did not go through. Try again.',

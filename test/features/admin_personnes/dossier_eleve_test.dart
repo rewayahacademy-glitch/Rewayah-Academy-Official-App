@@ -64,6 +64,7 @@ import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart'
     show dateInsecable;
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/corrections_eleve_dossier.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/depart_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/menu_corrections_dossier.dart';
@@ -203,6 +204,26 @@ class _FauxPlacement extends FauxPlacement {
     'classe': classe,
     'motif': motif,
   });
+
+  @override
+  Future<ReponseGeste> enregistrerDepart(
+    String eleve,
+    DateTime dateEffet,
+    NatureDepart nature, {
+    required String motif,
+    required String cle,
+  }) => _g('depart', <String, Object?>{
+    'eleve': eleve,
+    'nature': nature,
+    'motif': motif,
+  });
+
+  @override
+  Future<ReponseGeste> annulerDepart(
+    String eleve, {
+    required String motif,
+    required String cle,
+  }) => _g('annuler', <String, Object?>{'eleve': eleve, 'motif': motif});
 }
 
 class _FauxSignalements implements PortSignalementsEleve {
@@ -902,6 +923,57 @@ void main() {
       r.pop();
       await tester.pumpAndSettle();
       expect(find.byType(FicheEleveDirectionPage), findsOneWidget);
+    });
+  });
+
+  group('depart (LG-13)', () {
+    testWidgets('enregistrer : la nature choisie et le motif partent', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(
+        tester,
+        dossier: _dossier(phase: PhaseEleve.enClasse),
+      );
+      expect(find.text('Enregistrer un départ'), findsOneWidget);
+      await _toucher(tester, find.byKey(LienDepart.cle));
+      expect(find.byKey(LienDepart.cleDate), findsOneWidget);
+      await _toucher(tester, find.text('Parcours fini'));
+      await tester.enterText(_champsFeuille().last, 'Fin du parcours');
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(m.placement.envois.single, <String, Object?>{
+        'geste': 'depart',
+        'eleve': m.placement.envois.single['eleve'],
+        'nature': NatureDepart.finParcours,
+        'motif': 'Fin du parcours',
+      });
+    });
+
+    testWidgets('un depart ecrit s\'annule', (tester) async {
+      final _Monte m = await _monter(
+        tester,
+        dossier: const DossierEleve(
+          phase: PhaseEleve.parti,
+          signaux: <SignalEleve>[],
+          journal: <LigneJournal>[],
+          depart: DepartEleve(le: '2026-11-20', nature: 'depart_famille'),
+        ),
+      );
+      expect(find.text('Annuler le départ'), findsOneWidget);
+      await _toucher(tester, find.byKey(LienDepart.cle));
+      await tester.enterText(_champsFeuille().last, 'La famille revient');
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(m.placement.envois.single['geste'], 'annuler');
+    });
+
+    testWidgets('sans la capacite : aucun lien', (tester) async {
+      await _monter(
+        tester,
+        capacites: FauxCapacites.liste(<CapaciteDirection>[
+          CapaciteDirection.elevesVoir,
+        ]),
+        dossier: _dossier(phase: PhaseEleve.enClasse),
+      );
+      expect(find.byKey(LienDepart.cle), findsNothing);
     });
   });
 

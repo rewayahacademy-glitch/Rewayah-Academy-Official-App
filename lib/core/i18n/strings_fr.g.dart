@@ -73135,6 +73135,38 @@ class Traductions$ge$eleves$dossier$depart$fr {
 
 	/// fr: 'Départ prévu le {date}'
 	String prevu({required Object date}) => 'Départ prévu le ${date}';
+
+	/// fr: 'Enregistrer un départ'
+	String get enregistrer => 'Enregistrer un départ';
+
+	/// fr: 'Annuler le départ'
+	String get annuler => 'Annuler le départ';
+
+	/// fr: 'Enregistrer le départ de {prenom} ?'
+	String enregistrerTitre({required Object prenom}) => 'Enregistrer le départ de ${prenom} ?';
+
+	/// fr: 'Le jour du départ, {prenom} quitte sa classe et passe dans « Partis ». La famille est prévenue dans l'application. Les factures déjà faites ne changent pas.'
+	String enregistrerPhrase({required Object prenom}) => 'Le jour du départ, ${prenom} quitte sa classe et passe dans « Partis ». La famille est prévenue dans l\'application. Les factures déjà faites ne changent pas.';
+
+	/// fr: 'Le départ de {prenom} est enregistré.'
+	String enregistreFait({required Object prenom}) => 'Le départ de ${prenom} est enregistré.';
+
+	/// fr: 'Annuler le départ de {prenom} ?'
+	String annulerTitre({required Object prenom}) => 'Annuler le départ de ${prenom} ?';
+
+	/// fr: '{prenom} redevient élève de l'académie. Si sa classe est déjà quittée, il faut l'y placer de nouveau.'
+	String annulerPhrase({required Object prenom}) => '${prenom} redevient élève de l\'académie. Si sa classe est déjà quittée, il faut l\'y placer de nouveau.';
+
+	/// fr: 'Le départ de {prenom} est annulé.'
+	String annuleFait({required Object prenom}) => 'Le départ de ${prenom} est annulé.';
+
+	/// fr: 'Jour du départ'
+	String get date => 'Jour du départ';
+
+	/// fr: 'Aujourd'hui, ou dans les trois mois.'
+	String get dateAide => 'Aujourd\'hui, ou dans les trois mois.';
+
+	late final Traductions$ge$eleves$dossier$depart$nature$fr nature = Traductions$ge$eleves$dossier$depart$nature$fr.internal(_root);
 }
 
 // Path: ge.eleves.dossier.placement
@@ -75051,6 +75083,24 @@ class Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr {
 
 	/// fr: 'elle n'a pas pu être donnée. Donnez-la depuis sa page si besoin'
 	String get autre => 'elle n\'a pas pu être donnée. Donnez-la depuis sa page si besoin';
+}
+
+// Path: ge.eleves.dossier.depart.nature
+class Traductions$ge$eleves$dossier$depart$nature$fr {
+	Traductions$ge$eleves$dossier$depart$nature$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La famille part'
+	String get famille => 'La famille part';
+
+	/// fr: 'Parcours fini'
+	String get fin => 'Parcours fini';
+
+	/// fr: 'Autre'
+	String get autre => 'Autre';
 }
 
 // Path: ge.eleves.dossier.journal.gestes
@@ -94070,6 +94120,19 @@ extension on Traductions {
 			'ge.eleves.dossier.manque.rien' => 'Rien ne manque.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Parti le ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Départ prévu le ${date}',
+			'ge.eleves.dossier.depart.enregistrer' => 'Enregistrer un départ',
+			'ge.eleves.dossier.depart.annuler' => 'Annuler le départ',
+			'ge.eleves.dossier.depart.enregistrerTitre' => ({required Object prenom}) => 'Enregistrer le départ de ${prenom} ?',
+			'ge.eleves.dossier.depart.enregistrerPhrase' => ({required Object prenom}) => 'Le jour du départ, ${prenom} quitte sa classe et passe dans « Partis ». La famille est prévenue dans l\'application. Les factures déjà faites ne changent pas.',
+			'ge.eleves.dossier.depart.enregistreFait' => ({required Object prenom}) => 'Le départ de ${prenom} est enregistré.',
+			'ge.eleves.dossier.depart.annulerTitre' => ({required Object prenom}) => 'Annuler le départ de ${prenom} ?',
+			'ge.eleves.dossier.depart.annulerPhrase' => ({required Object prenom}) => '${prenom} redevient élève de l\'académie. Si sa classe est déjà quittée, il faut l\'y placer de nouveau.',
+			'ge.eleves.dossier.depart.annuleFait' => ({required Object prenom}) => 'Le départ de ${prenom} est annulé.',
+			'ge.eleves.dossier.depart.date' => 'Jour du départ',
+			'ge.eleves.dossier.depart.dateAide' => 'Aujourd\'hui, ou dans les trois mois.',
+			'ge.eleves.dossier.depart.nature.famille' => 'La famille part',
+			'ge.eleves.dossier.depart.nature.fin' => 'Parcours fini',
+			'ge.eleves.dossier.depart.nature.autre' => 'Autre',
 			'ge.eleves.dossier.placement.titre' => 'Placement',
 			'ge.eleves.dossier.placement.parti' => 'Cet élève est parti : il n\'est plus placé dans une classe.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'Ouvrir la classe',
@@ -94199,6 +94262,8 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Classe sous son minimum d\'élèves',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'Même langue de cours',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'Langue de cours différente',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'Candidat encore en recrutement : pas encore enseignant',
 			'ge.eleves.dossier.raisons.candidatHorsNosEnseignants' => 'Pas encore dans l\'équipe des enseignants',
 			'ge.eleves.dossier.raisons.creneauEnFormation' => 'Horaire en formation : la classe n\'est pas encore ouverte',
@@ -94212,8 +94277,6 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.genreIncompatible' => 'Classe réservée à l\'autre genre',
 			'ge.eleves.dossier.raisons.genreClasseARegler' => 'Le genre de la classe n\'est pas encore réglé',
 			'ge.eleves.dossier.raisons.mixiteEnfantsFermee' => 'Classe mixte d\'enfants : le réglage est fermé',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.mixiteEnfantsTranche' => 'Classe mixte d\'enfants : réservée aux 6 à 13 ans',
 			'ge.eleves.dossier.raisons.classePleine' => 'Classe pleine',
 			'ge.eleves.dossier.raisons.fratrieMemeClasse' => 'Un frère ou une sœur est déjà dans cette classe',
@@ -94713,6 +94776,8 @@ extension on Traductions {
 			'cy.parCreneau' => 'Par créneau',
 			'cy.uneParUne' => 'Une par une',
 			'cy.vide' => 'Aucune demande à traiter.',
+			_ => null,
+		} ?? switch (path) {
 			'cy.videDetail' => 'Chaque nouvelle demande d\'une famille arrive ici, et une notification vous prévient.',
 			'cy.videCreneau' => 'Aucun créneau n\'a de demande en cours.',
 			'cy.videCreneauDetail' => 'Les demandes d\'un même créneau se regroupent ici dès qu\'une famille en envoie une.',
@@ -94726,8 +94791,6 @@ extension on Traductions {
 			'cy.suiteErreur' => 'La suite n\'a pas pu être chargée : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez.',
 			'cy.aParis' => ({required Object creneau}) => '${creneau} à Paris',
 			'cy.chezFamille' => ({required Object creneau}) => '${creneau} chez la famille',
-			_ => null,
-		} ?? switch (path) {
 			'cy.jourHeure' => ({required Object jours, required Object heure}) => '${jours} à ${heure}',
 			'cy.creneau.public' => 'Public',
 			'cy.creneau.langue' => 'Langue',
@@ -95227,6 +95290,8 @@ extension on Traductions {
 			'absencePeriode.enseignant.erreurLecture' => 'Vos absences n\'ont pas pu être lues. Réessayez dans un instant.',
 			'absencePeriode.feuille.dejaConfiees' => 'Les séances déjà confiées au remplacement restent au remplaçant.',
 			'absencePeriode.feuille.champRetour' => 'Nouvelle date de retour',
+			_ => null,
+		} ?? switch (path) {
 			'absencePeriode.feuille.aideRetour' => ({required Object jour}) => 'Avant le ${jour}, et pas avant aujourd\'hui.',
 			'absencePeriode.feuille.choisirRetour' => 'Choisissez la nouvelle date de retour.',
 			'absencePeriode.feuille.annuler' => 'Annuler cette absence',
@@ -95240,8 +95305,6 @@ extension on Traductions {
 			'absencePeriode.refus.dates' => 'La date de retour doit suivre la date de départ, et ne peut pas être passée.',
 			'absencePeriode.refus.commencee' => 'Cette absence a commencé : elle ne s\'annule plus. Vous pouvez avancer votre retour.',
 			'absencePeriode.refus.terminee' => 'Cette absence est finie.',
-			_ => null,
-		} ?? switch (path) {
 			'absencePeriode.refus.introuvable' => 'Cette absence n\'existe plus. Relisez la page.',
 			'absencePeriode.refus.nonAutorisee' => 'Votre compte ne permet pas ce geste.',
 			'absencePeriode.refus.inconnu' => 'La demande n\'a pas abouti. Réessayez.',

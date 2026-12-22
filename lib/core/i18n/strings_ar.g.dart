@@ -37763,6 +37763,17 @@ class _Traductions$ge$eleves$dossier$depart$ar extends Traductions$ge$eleves$dos
 	// Translations
 	@override String parti({required Object date}) => 'غادر في ⁨${date}⁩';
 	@override String prevu({required Object date}) => 'مغادرة مقرّرة في ⁨${date}⁩';
+	@override String get enregistrer => 'تسجيل مغادرة';
+	@override String get annuler => 'إلغاء المغادرة';
+	@override String enregistrerTitre({required Object prenom}) => 'تسجيل مغادرة ⁨${prenom}⁩؟';
+	@override String enregistrerPhrase({required Object prenom}) => 'في يوم المغادرة يترك ⁨${prenom}⁩ فصله وينتقل إلى «غادروا». تُبلَّغ الأسرة داخل التطبيق. لا تتغير الفواتير الصادرة.';
+	@override String enregistreFait({required Object prenom}) => 'سُجِّلت مغادرة ⁨${prenom}⁩.';
+	@override String annulerTitre({required Object prenom}) => 'إلغاء مغادرة ⁨${prenom}⁩؟';
+	@override String annulerPhrase({required Object prenom}) => 'يعود ⁨${prenom}⁩ طالبًا في الأكاديمية. إن كان قد ترك فصله فيجب وضعه فيه من جديد.';
+	@override String annuleFait({required Object prenom}) => 'أُلغيت مغادرة ⁨${prenom}⁩.';
+	@override String get date => 'يوم المغادرة';
+	@override String get dateAide => 'اليوم، أو خلال ثلاثة أشهر.';
+	@override late final _Traductions$ge$eleves$dossier$depart$nature$ar nature = _Traductions$ge$eleves$dossier$depart$nature$ar._(_root);
 }
 
 // Path: ge.eleves.dossier.placement
@@ -38944,6 +38955,18 @@ class _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$ar extends Traductio
 	@override String get invitant_indisponible => 'الشخص الذي أرسل الدعوة لم تعد له حقوق الإدارة. امنحه إياها من صفحته عند الحاجة';
 	@override String get parametre_invalide => 'حدودها لم تعد صالحة. امنحه إياها من جديد من صفحته';
 	@override String get autre => 'تعذّر منحها. امنحه إياها من صفحته عند الحاجة';
+}
+
+// Path: ge.eleves.dossier.depart.nature
+class _Traductions$ge$eleves$dossier$depart$nature$ar extends Traductions$ge$eleves$dossier$depart$nature$fr {
+	_Traductions$ge$eleves$dossier$depart$nature$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get famille => 'الأسرة تغادر';
+	@override String get fin => 'انتهى المسار';
+	@override String get autre => 'أخرى';
 }
 
 // Path: ge.eleves.dossier.journal.gestes
@@ -57391,6 +57414,19 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.manque.rien' => 'لا ينقص شيء.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'غادر في ⁨${date}⁩',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'مغادرة مقرّرة في ⁨${date}⁩',
+			'ge.eleves.dossier.depart.enregistrer' => 'تسجيل مغادرة',
+			'ge.eleves.dossier.depart.annuler' => 'إلغاء المغادرة',
+			'ge.eleves.dossier.depart.enregistrerTitre' => ({required Object prenom}) => 'تسجيل مغادرة ⁨${prenom}⁩؟',
+			'ge.eleves.dossier.depart.enregistrerPhrase' => ({required Object prenom}) => 'في يوم المغادرة يترك ⁨${prenom}⁩ فصله وينتقل إلى «غادروا». تُبلَّغ الأسرة داخل التطبيق. لا تتغير الفواتير الصادرة.',
+			'ge.eleves.dossier.depart.enregistreFait' => ({required Object prenom}) => 'سُجِّلت مغادرة ⁨${prenom}⁩.',
+			'ge.eleves.dossier.depart.annulerTitre' => ({required Object prenom}) => 'إلغاء مغادرة ⁨${prenom}⁩؟',
+			'ge.eleves.dossier.depart.annulerPhrase' => ({required Object prenom}) => 'يعود ⁨${prenom}⁩ طالبًا في الأكاديمية. إن كان قد ترك فصله فيجب وضعه فيه من جديد.',
+			'ge.eleves.dossier.depart.annuleFait' => ({required Object prenom}) => 'أُلغيت مغادرة ⁨${prenom}⁩.',
+			'ge.eleves.dossier.depart.date' => 'يوم المغادرة',
+			'ge.eleves.dossier.depart.dateAide' => 'اليوم، أو خلال ثلاثة أشهر.',
+			'ge.eleves.dossier.depart.nature.famille' => 'الأسرة تغادر',
+			'ge.eleves.dossier.depart.nature.fin' => 'انتهى المسار',
+			'ge.eleves.dossier.depart.nature.autre' => 'أخرى',
 			'ge.eleves.dossier.placement.titre' => 'الإدراج في حلقة',
 			'ge.eleves.dossier.placement.parti' => 'غادر هذا الطالب: لم يعد مدرجًا في حلقة.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'فتح الحلقة',
@@ -57520,6 +57556,8 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'الحلقة دون الحد الأدنى للطلاب',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'لغة الدروس نفسها',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'لغة الدروس مختلفة',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.candidatEnRecrutement' => 'مرشح ما زال في مرحلة التوظيف: ليس معلمًا بعد',
 			'ge.eleves.dossier.raisons.candidatHorsNosEnseignants' => 'ليس ضمن فريق المعلمين بعد',
 			'ge.eleves.dossier.raisons.creneauEnFormation' => 'موعد قيد التكوين: الفصل لم يُفتح بعد',
@@ -57533,8 +57571,6 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.genreIncompatible' => 'الحلقة مخصّصة للجنس الآخر',
 			'ge.eleves.dossier.raisons.genreClasseARegler' => 'جنس الحلقة لم يُحدَّد بعد',
 			'ge.eleves.dossier.raisons.mixiteEnfantsFermee' => 'حلقة أطفال مختلطة: الإعداد مغلق',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.mixiteEnfantsTranche' => 'فصل أطفال مختلط: مخصص لمن هم بين 6 و13 سنة',
 			'ge.eleves.dossier.raisons.classePleine' => 'الحلقة ممتلئة',
 			'ge.eleves.dossier.raisons.fratrieMemeClasse' => 'أخ أو أخت له في هذه الحلقة',
@@ -58034,6 +58070,8 @@ extension on TraductionsAr {
 			'cy.parCreneau' => 'حسب الموعد',
 			'cy.uneParUne' => 'طلبًا طلبًا',
 			'cy.vide' => 'لا يوجد طلب للمعالجة.',
+			_ => null,
+		} ?? switch (path) {
 			'cy.videDetail' => 'يصل إلى هنا كل طلب جديد من أسرة، ويُعلمك إشعار بذلك.',
 			'cy.videCreneau' => 'لا يوجد موعد عليه طلب جارٍ.',
 			'cy.videCreneauDetail' => 'تُجمع هنا طلبات الموعد نفسه فور أن ترسل أسرة طلبًا.',
@@ -58047,8 +58085,6 @@ extension on TraductionsAr {
 			'cy.suiteErreur' => 'لم تُحمَّل البقية: لم يُجب الخادم. أعد المحاولة.',
 			'cy.aParis' => ({required Object creneau}) => '⁨${creneau}⁩ بتوقيت باريس',
 			'cy.chezFamille' => ({required Object creneau}) => '⁨${creneau}⁩ بتوقيت الأسرة',
-			_ => null,
-		} ?? switch (path) {
 			'cy.jourHeure' => ({required Object jours, required Object heure}) => '⁨${jours}⁩ الساعة ⁨${heure}⁩',
 			'cy.creneau.public' => 'الفئة',
 			'cy.creneau.langue' => 'اللغة',
@@ -58548,6 +58584,8 @@ extension on TraductionsAr {
 			'absencePeriode.enseignant.erreurLecture' => 'تعذّرت قراءة غياباتك. أعد المحاولة بعد قليل.',
 			'absencePeriode.feuille.dejaConfiees' => 'الحصص التي أُسندت إلى الاستبدال تبقى للمعلّم البديل.',
 			'absencePeriode.feuille.champRetour' => 'تاريخ العودة الجديد',
+			_ => null,
+		} ?? switch (path) {
 			'absencePeriode.feuille.aideRetour' => ({required Object jour}) => 'قبل يوم ⁨${jour}⁩، وليس قبل اليوم.',
 			'absencePeriode.feuille.choisirRetour' => 'اختر تاريخ العودة الجديد.',
 			'absencePeriode.feuille.annuler' => 'إلغاء هذا الغياب',
@@ -58561,8 +58599,6 @@ extension on TraductionsAr {
 			'absencePeriode.refus.dates' => 'يجب أن يلي تاريخُ العودة تاريخَ الذهاب، وألّا يكون قد مضى.',
 			'absencePeriode.refus.commencee' => 'بدأ هذا الغياب: لم يعد ممكنًا إلغاؤه. يمكنك تقديم موعد عودتك.',
 			'absencePeriode.refus.terminee' => 'انتهى هذا الغياب.',
-			_ => null,
-		} ?? switch (path) {
 			'absencePeriode.refus.introuvable' => 'هذا الغياب لم يعد موجودًا. أعد تحميل الصفحة.',
 			'absencePeriode.refus.nonAutorisee' => 'حسابك لا يسمح بهذا الإجراء.',
 			'absencePeriode.refus.inconnu' => 'لم يصل الطلب. أعد المحاولة.',

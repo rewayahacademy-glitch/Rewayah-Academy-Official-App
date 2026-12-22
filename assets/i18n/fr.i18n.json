@@ -21587,7 +21587,22 @@
         },
         "depart": {
           "parti": "Parti le {date}",
-          "prevu": "Départ prévu le {date}"
+          "prevu": "Départ prévu le {date}",
+          "enregistrer": "Enregistrer un départ",
+          "annuler": "Annuler le départ",
+          "enregistrerTitre": "Enregistrer le départ de {prenom}\u00a0?",
+          "enregistrerPhrase": "Le jour du départ, {prenom} quitte sa classe et passe dans «\u00a0Partis\u00a0». La famille est prévenue dans l'application. Les factures déjà faites ne changent pas.",
+          "enregistreFait": "Le départ de {prenom} est enregistré.",
+          "annulerTitre": "Annuler le départ de {prenom}\u00a0?",
+          "annulerPhrase": "{prenom} redevient élève de l'académie. Si sa classe est déjà quittée, il faut l'y placer de nouveau.",
+          "annuleFait": "Le départ de {prenom} est annulé.",
+          "date": "Jour du départ",
+          "dateAide": "Aujourd'hui, ou dans les trois mois.",
+          "nature": {
+            "famille": "La famille part",
+            "fin": "Parcours fini",
+            "autre": "Autre"
+          }
         },
         "placement": {
           "titre": "Placement",
