@@ -44,7 +44,7 @@ sa date, sur votre page, bouton « Le plan ». Vous n'avez rien à télécharger
 
 ## Ce que j'ai fait de vos remarques
 
-- **« À exploiter »** : 34 nouvelles vidéos qui creusent les sujets que vous avez aimés. Elles forment des séries, avec leur nom et leur numéro en haut
+- **« À exploiter »** : 38 nouvelles vidéos qui creusent les sujets que vous avez aimés. Elles forment des séries, avec leur nom et leur numéro en haut
   de l'écran.
 - **Bilal et Khadija ont une vie** : ils sont frère et sœur. Khadija a deux enfants, Bilal prépare une ijaza. Leur mère récite par cœur mais ne sait pas
   lire : sept épisodes racontent comment elle apprend (79 à 85). On peut les suivre.
