@@ -237,3 +237,5 @@ isole scenarios_message_recu.sql
 scenarios_documents_verifiables.sql
 # Cours individuel (22/12) : prix par cours, une place, paie, prix change au mois suivant.
 isole scenarios_cours_individuel.sql
+# Liens de promotion (22/12) : passages, inscriptions neuves, paiements par lien ; compte toute la base.
+isole scenarios_liens_promotion.sql

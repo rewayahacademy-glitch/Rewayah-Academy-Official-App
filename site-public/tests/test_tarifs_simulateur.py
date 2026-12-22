@@ -113,6 +113,11 @@ class ValidationStricte(unittest.TestCase):
         with self.assertRaises(TARIFS.TarifsInvalides):
             TARIFS.valider_tarifs({"courante": p, "suivante": None})
 
+    def test_le_delai_de_remboursement_servi_par_la_base_est_accepte(self) -> None:
+        p = politique_valide()
+        p["remboursementDelaiJours"] = 14
+        self.assertEqual(TARIFS.valider_tarifs({"courante": p, "suivante": None})["courante"]["tarifEnfantMineur"], 5500)
+
     def test_types_et_bornes_refuses(self) -> None:
         for cle, valeur in (("tarifEnfantMineur", "55"), ("tarifEnfantMineur", 0), ("tarifAdulteMineur", True),
                             ("ageAdulte", 3), ("devise", "usd"), ("version", "<b>"), ("dateEffet", "2026-13-40"),

@@ -4703,6 +4703,129 @@
     }
   },
   "admin": {
+    "liensPromotion": {
+      "titre": "Liens de promotion",
+      "sousTitre": "Un lien par personne, page ou groupe. Vous voyez qui envoie les visites, les inscriptions et les paiements.",
+      "creer": "Créer des liens",
+      "nommer": "Nommer ce lien",
+      "vide": "Aucun lien pour l'instant.",
+      "rien": "Aucune visite par un lien sur cette période.",
+      "sansLien": "Inscriptions sans lien suivi",
+      "commentCompte": "Une visite compte une fois par jour et par navigateur. Une inscription est un compte neuf\u00a0: elle revient au premier lien ouvert, pendant 30 jours. Les candidats enseignants sont comptés à part, dans la page de chaque lien.",
+      "cacherRanges": "Cacher les liens rangés",
+      "indisponible": "Les liens de promotion seront lisibles dès que le serveur les servira.",
+      "refuse": "Les liens de promotion sont réservés à la direction.",
+      "sansDonnees": "Les liens n'ont pas pu être chargés",
+      "erreur": "Les liens n'ont pas pu être lus. Réessayez dans un instant.",
+      "periode": {
+        "sept": "7\u00a0jours",
+        "trente": "30\u00a0jours",
+        "tout": "Depuis le début"
+      },
+      "colonnes": {
+        "lien": "Lien",
+        "source": "Où",
+        "visites": "Visites",
+        "clics": "Appuis sur S'inscrire",
+        "inscriptions": "Inscriptions",
+        "payes": "Ont payé",
+        "adresse": "Adresse"
+      },
+      "sources": {
+        "whatsapp": "WhatsApp",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "x": "X",
+        "youtube": "YouTube",
+        "courriel": "E-mail",
+        "affiche": "Affiches et QR",
+        "personne": "Personnes",
+        "organisation": "Mosquées et associations",
+        "autre": "Autre",
+        "inconnue": "Liens écrits à la main"
+      },
+      "pages": {
+        "accueil": "Accueil",
+        "familles": "Familles",
+        "tarifs": "Tarifs",
+        "inscription": "Comment s'inscrire",
+        "recrutement": "Recrutement des enseignants"
+      },
+      "lien": {
+        "copier": "Copier le lien",
+        "copie": "Lien copié.",
+        "copieEchec": "Le lien n'a pas été copié\u00a0: appuyez longuement dessus pour le copier.",
+        "partager": "Partager",
+        "partageTitre": "Apprendre le Coran avec Rewayah Academy",
+        "partageEchec": "Le partage ne s'est pas ouvert\u00a0: copiez le lien.",
+        "qr": "QR de ce lien",
+        "telecharger": "Télécharger le QR",
+        "qrEchec": "Le QR n'a pas été enregistré. Réessayez.",
+        "eleves": "Élèves inscrits",
+        "candidats": "Candidats enseignants",
+        "ranger": "Ranger ce lien",
+        "remettre": "Remettre dans la liste",
+        "rangerDetail": "Il continue de marcher et de compter.",
+        "rangerEchec": "Le lien n'a pas été rangé. Réessayez."
+      },
+      "formulaire": {
+        "nom": "Nom de la personne, de la page ou du groupe",
+        "nomAide": "Par exemple\u00a0: Amina, ou Page Coran et famille.",
+        "source": "Où le lien sera-t-il partagé\u00a0?",
+        "page": "Page d'arrivée",
+        "langue": "Langue de la page",
+        "fin": "Fin de l'adresse",
+        "finAide": "Minuscules sans accent, chiffres et tirets.",
+        "envoyer": "Créer le lien",
+        "manqueNom": "Donnez un nom à ce lien.",
+        "manqueSource": "Choisissez où ce lien sera partagé.",
+        "finInvalide": "Écrivez la fin de l'adresse\u00a0: minuscules sans accent, chiffres et tirets.",
+        "finPrise": "Cette fin d'adresse est déjà prise\u00a0: changez-la.",
+        "echec": "Le lien n'a pas été créé\u00a0: la réponse du serveur n'est pas arrivée. Réessayez.",
+        "horsLigne": "Le lien pourra être créé quand la connexion sera revenue.",
+        "noms": "Les noms, un par ligne",
+        "nomsAide": "Une personne, une page ou un groupe par ligne. Chacun reçoit son lien.",
+        "plusieurs": "Créer plusieurs liens d'un coup",
+        "unSeul": "Créer un seul lien",
+        "promotion": "Promotion",
+        "promotionAide": "Pour réunir les liens d'une même campagne, par exemple\u00a0: Inscriptions 2027. Facultatif.",
+        "tropDeNoms": "Cent noms au plus à la fois.",
+        "nomTropLong": "Un nom est trop long\u00a0: 80 signes au plus.",
+        "envoyerPlusieurs(plural, param=n)": {
+          "one": "Créer {n} lien",
+          "other": "Créer {n} liens"
+        }
+      },
+      "montrerRanges(plural, param=n)": {
+        "one": "Montrer {n} lien rangé",
+        "other": "Montrer {n} liens rangés"
+      },
+      "enTeteInscriptions(plural, param=n)": {
+        "one": "En tête\u00a0: {nom}, {n} inscription.",
+        "other": "En tête\u00a0: {nom}, {n} inscriptions."
+      },
+      "enTeteVisites(plural, param=n)": {
+        "one": "En tête\u00a0: {nom}, {n} visite, aucune inscription pour l'instant.",
+        "other": "En tête\u00a0: {nom}, {n} visites, aucune inscription pour l'instant."
+      },
+      "classement": "Classement",
+      "parEndroit": "Par endroit",
+      "toutesPromotions": "Toutes les promotions",
+      "rechercher": "Rechercher un lien",
+      "rechercherAide": "Un nom",
+      "aucunResultat": "Aucun lien ne correspond.",
+      "total": "Total\u00a0: visites {visites}, appuis sur S'inscrire {clics}, inscriptions {inscriptions}, familles qui ont payé {payes}.",
+      "copierLiens": "Copier les noms et les liens",
+      "copierResultats": "Copier les résultats pour un tableau",
+      "liensCopies": "Noms et liens copiés.",
+      "resultatsCopies": "Résultats copiés\u00a0: collez-les dans un tableau.",
+      "copieEchec": "La copie n'a pas abouti. Réessayez.",
+      "crees(plural, param=n)": {
+        "one": "{n} lien créé.",
+        "other": "{n} liens créés."
+      }
+    },
     "personnesPage": {
       "compteFamille": "Cette personne a un compte de famille : il se supprime depuis l'onglet Familles.",
       "triInverse": "{colonne}, ordre inverse",

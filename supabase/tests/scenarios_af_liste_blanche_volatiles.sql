@@ -892,6 +892,14 @@ declare
     -- l'organisation qui a envoye la famille (private.sources_inscription) ;
     -- premiere pose gagnante, n'ecrit rien d'autre.
     'noter_source_inscription(text)',
+    -- LIENS-PROMOTION (20261222600000, 22/12) : ajoute un au compteur d'un lien et d'un jour (deux gestes connus, fin
+    -- d'adresse de 48 signes au plus), sans donnee de personne ; 20 000 par heure au total, 300 fins inconnues au plus.
+    -- Ouverte aussi a anon (voir v_anon_ok).
+    'lien_promotion_passage(text,text)',
+    -- LIENS-PROMOTION : la direction seule (42501 sinon) cree des liens (100 au plus), en range un ou le remet ; journal
+    -- d'acces.
+    'liens_promotion_creer(jsonb,text,text,text,text)',
+    'lien_promotion_ranger(text,boolean)',
     -- GE V1-S-ANTIFUITE (29/11/2026) : lecture tracee du message d'origine d'un
     -- signalement de contact. Garde : private.exiger_capacite
     -- ('messages.signalements_contact') puis motif de 3 a 500 signes. Ecrit une
@@ -1055,7 +1063,9 @@ declare
     'inscription_etape_noter(text,uuid,boolean,text)',
     -- DOCUMENTS-VERIFIABLES : on verifie un papier sans avoir de compte. Un code de 60 bits, un plafond par visiteur et
     -- au total, un contenu minimal (prenom et initiale), aucun texte libre rendu.
-    'verifier_document(text)'];
+    'verifier_document(text)',
+    -- LIENS-PROMOTION : le visiteur du site qui arrive par un lien n'a pas de compte ; un compteur, aucune lecture.
+    'lien_promotion_passage(text,text)'];
   v_hors_liste text;
   v_anon text;
 begin

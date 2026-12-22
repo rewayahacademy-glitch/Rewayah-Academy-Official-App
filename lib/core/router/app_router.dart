@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-
 import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,6 +85,7 @@ import '../../features/admin_journal/incidents_page.dart'
     deferred as d_incidents_page;
 import '../../features/admin_journal/journal_page.dart'
     deferred as d_journal_page;
+import '../../features/admin_liens/liens_page.dart' deferred as d_liens_page;
 import '../../features/admin_observations/observations_admin_page.dart'
     deferred as d_observations_admin_page;
 import '../../features/admin_offres/admin_offres_page.dart'
@@ -396,6 +396,7 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_attribution_page', d_attribution_page.loadLibrary),
   ('d_aujourdhui_page', d_aujourdhui_page.loadLibrary),
   ('d_avis_page', d_avis_page.loadLibrary),
+  ('d_liens_page', d_liens_page.loadLibrary),
   ('d_beneficiaires_page', d_beneficiaires_page.loadLibrary),
   ('d_candidature_page', d_candidature_page.loadLibrary),
   ('d_creneaux_entretien_page', d_creneaux_entretien_page.loadLibrary),
@@ -2500,6 +2501,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             cle: 'd_avis_page',
             charger: d_avis_page.loadLibrary,
             construire: () => d_avis_page.AvisAdminPage(),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: Routes.adminOperationsLiens,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.operations,
+          child: PageDifferee(
+            cle: 'd_liens_page',
+            charger: d_liens_page.loadLibrary,
+            construire: () => d_liens_page.LiensPromotionPage(),
           ),
         ),
       ),

@@ -4703,6 +4703,129 @@
     }
   },
   "admin": {
+    "liensPromotion": {
+      "titre": "Promotion links",
+      "sousTitre": "One link per person, page or group. You see who sends visits, registrations and payments.",
+      "creer": "Create links",
+      "nommer": "Name this link",
+      "vide": "No link yet.",
+      "rien": "No visit through a link over this period.",
+      "sansLien": "Registrations without a tracked link",
+      "commentCompte": "A visit counts once a day per browser. A registration is a new account: it goes to the first link opened, for 30 days. Teacher applicants are counted separately, on each link's page.",
+      "cacherRanges": "Hide filed links",
+      "indisponible": "Promotion links will be readable as soon as the server provides them.",
+      "refuse": "Promotion links are reserved for the management.",
+      "sansDonnees": "The links could not be loaded",
+      "erreur": "The links could not be read. Try again in a moment.",
+      "periode": {
+        "sept": "7 days",
+        "trente": "30 days",
+        "tout": "Since the beginning"
+      },
+      "colonnes": {
+        "lien": "Link",
+        "source": "Where",
+        "visites": "Visits",
+        "clics": "Sign-up presses",
+        "inscriptions": "Registrations",
+        "payes": "Have paid",
+        "adresse": "Address"
+      },
+      "sources": {
+        "whatsapp": "WhatsApp",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "x": "X",
+        "youtube": "YouTube",
+        "courriel": "Email",
+        "affiche": "Posters and QR codes",
+        "personne": "People",
+        "organisation": "Mosques and associations",
+        "autre": "Other",
+        "inconnue": "Hand-written links"
+      },
+      "pages": {
+        "accueil": "Home",
+        "familles": "Families",
+        "tarifs": "Prices",
+        "inscription": "How to register",
+        "recrutement": "Teacher recruitment"
+      },
+      "lien": {
+        "copier": "Copy the link",
+        "copie": "Link copied.",
+        "copieEchec": "The link was not copied: press and hold it to copy it.",
+        "partager": "Share",
+        "partageTitre": "Learn the Quran with Rewayah Academy",
+        "partageEchec": "Sharing did not open: copy the link.",
+        "qr": "QR code of this link",
+        "telecharger": "Download the QR code",
+        "qrEchec": "The QR code was not saved. Try again.",
+        "eleves": "Students registered",
+        "candidats": "Teacher applicants",
+        "ranger": "File this link",
+        "remettre": "Put back in the list",
+        "rangerDetail": "It keeps working and counting.",
+        "rangerEchec": "The link was not filed. Try again."
+      },
+      "formulaire": {
+        "nom": "Name of the person, page or group",
+        "nomAide": "For example: Amina, or Quran and Family page.",
+        "source": "Where will the link be shared?",
+        "page": "Landing page",
+        "langue": "Page language",
+        "fin": "End of the address",
+        "finAide": "Lowercase letters without accents, digits and hyphens.",
+        "envoyer": "Create the link",
+        "manqueNom": "Give this link a name.",
+        "manqueSource": "Choose where this link will be shared.",
+        "finInvalide": "Write the end of the address: lowercase letters without accents, digits and hyphens.",
+        "finPrise": "This address ending is already taken: change it.",
+        "echec": "The link was not created: the server's answer did not arrive. Try again.",
+        "horsLigne": "The link can be created once the connection is back.",
+        "noms": "The names, one per line",
+        "nomsAide": "One person, page or group per line. Each one gets its own link.",
+        "plusieurs": "Create several links at once",
+        "unSeul": "Create a single link",
+        "promotion": "Promotion",
+        "promotionAide": "To gather the links of one campaign, for example: 2027 registrations. Optional.",
+        "tropDeNoms": "One hundred names at most at a time.",
+        "nomTropLong": "A name is too long: 80 characters at most.",
+        "envoyerPlusieurs(plural, param=n)": {
+          "one": "Create {n} link",
+          "other": "Create {n} links"
+        }
+      },
+      "montrerRanges(plural, param=n)": {
+        "one": "Show {n} filed link",
+        "other": "Show {n} filed links"
+      },
+      "enTeteInscriptions(plural, param=n)": {
+        "one": "In the lead: {nom}, {n} registration.",
+        "other": "In the lead: {nom}, {n} registrations."
+      },
+      "enTeteVisites(plural, param=n)": {
+        "one": "In the lead: {nom}, {n} visit, no registration yet.",
+        "other": "In the lead: {nom}, {n} visits, no registration yet."
+      },
+      "classement": "Ranking",
+      "parEndroit": "By place",
+      "toutesPromotions": "All promotions",
+      "rechercher": "Search for a link",
+      "rechercherAide": "A name",
+      "aucunResultat": "No link matches.",
+      "total": "Total: visits {visites}, sign-up presses {clics}, registrations {inscriptions}, families who have paid {payes}.",
+      "copierLiens": "Copy names and links",
+      "copierResultats": "Copy the results for a table",
+      "liensCopies": "Names and links copied.",
+      "resultatsCopies": "Results copied: paste them into a table.",
+      "copieEchec": "Copying did not work. Try again.",
+      "crees(plural, param=n)": {
+        "one": "{n} link created.",
+        "other": "{n} links created."
+      }
+    },
     "personnesPage": {
       "compteFamille": "This person has a family account: it is deleted from the Families tab.",
       "triInverse": "{colonne}, reverse order",
