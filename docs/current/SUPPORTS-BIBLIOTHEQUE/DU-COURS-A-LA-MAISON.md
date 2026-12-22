@@ -70,8 +70,8 @@ donc un numéro d'étape, et ce numéro suffit pour ouvrir le bon endroit partou
 | :--- | :--- | :--- |
 | 1. Les lettres | Les lettres, en très grand | La leçon animée, le son de chaque lettre |
 | 2. Les voyelles | Les lignes à lire | Les mêmes lignes, lues, puis à lire seul |
-| 3 et 4. Le Coran | La page du Coran (existe) | Les versets vus, verset par verset, avec la récitation |
-| Prière, ablutions | Les gestes dessinés | Les gestes et les paroles |
+| 3 et 4. Le Coran | La page du Coran (existe) | Les versets vus, verset par verset, avec la récitation ; aux grands mots, avec Bilal et Khadija ou seulement le texte |
+| Prière, ablutions | Les gestes dessinés | Les gestes et les paroles ; et « Les paroles » seules, à répéter et à dire par cœur (un travail à préparer tout prêt : « Apprendre les deux paroles ») |
 
 ## Les vrais sons
 

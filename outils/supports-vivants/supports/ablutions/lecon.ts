@@ -129,7 +129,7 @@ export class Ablutions extends Support {
     if (!this.court) { if (this.enfant) this.reagit("we31", null, null); else if (this.vous) void this.reagit(null, null, "wd13").then(() => this.reagit(null, null, "wd14")); else this.reagit(null, "wa15", null); } await this.pause(0.5);
     const z = M.zone(), h = svg("g", {}, m.corps); await this.T.silence(this.e, 3.2); this.consigne("Lave tout le visage : du front au menton, d'une oreille à l'autre.", "Lavez tout le visage : du front au menton, d'une oreille à l'autre."); this.lance("we32", null, null); M.visage("sourire", { yeux: 0.12, rieurs: 0.8 }); let q = 0;
     await this.troisFois(z, h, { fixe: true, piege: "cote", oubli: () => { M.visage("gene", { yeux: 0.5 }); this.reagit("we33", "wa37", "wd36", this.enfant ? {} : { seg: 2 }); this.consigne("Il reste un endroit sec, sur le côté.", "Il reste un endroit sec, sur le côté."); }, frotte: (p) => { M.lacet.c = (p.x - 500) / 1600; M.visage("sourire", { yeux: 0.12, rieurs: 0.8 }); if (q++ === 14 && this.enfant) this.bravo(["we91", 2], null, null); } });
-    M.lacet.c = 0; M.visage("amuse"); if (this.enfant && !this.court) { M.visage("gene", { yeux: 0.55 }); await this.dit("we34", null, null, { surMot: { ou: () => { M.lacet.c = 0.5; }, sans: () => { M.lacet.c = -0.5; } } }); M.lacet.c = 0; await this.dit("we35", null, null); }
+    M.lacet.c = 0; M.visage("amuse"); if (this.enfant && !this.court) { h.classList.add("disparait"); /* il va tourner la tête : l'eau ne reste pas en l'air */ M.visage("gene", { yeux: 0.55 }); await this.dit("we34", null, null, { surMot: { ou: () => { M.lacet.c = 0.5; }, sans: () => { M.lacet.c = -0.5; } } }); M.lacet.c = 0; await this.dit("we35", null, null); }
   }
 
   // ═════════ 4. Les bras, coude compris ═════════

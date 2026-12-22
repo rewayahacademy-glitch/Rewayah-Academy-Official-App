@@ -37,7 +37,8 @@ est protégé. L'ordre des leçons reste celui du programme de l'académie.
 | de Graaff et ses collègues, 2007 | L'image aide surtout si on la retire peu à peu | L'image s'efface, la lettre reste |
 | Longcamp et ses collègues, 2005 | Écrire à la main fait mieux reconnaître une lettre que la taper | L'élève écrit la lettre du doigt |
 | James et Engelhardt, 2012 | C'est l'écriture libre qui éveille le circuit de la lecture, plus que repasser sur un trait | Après le modèle, il écrit de mémoire, puis il compare |
-| Roediger et Karpicke, 2006 (https://pubmed.ncbi.nlm.nih.gov/16507066/) | Se tester fait mieux retenir, une semaine plus tard, que relire (chez des étudiants) | Chaque étape finit par une question sans aide, et ce qui résiste revient avant la fin |
+| Roediger et Karpicke, 2006 (https://pubmed.ncbi.nlm.nih.gov/16507066/) | Se tester fait mieux retenir, une semaine plus tard, que relire (chez des étudiants) | Chaque étape finit par une question sans aide, et ce qui résiste revient avant la fin. Une parole se finit « par cœur », les mots cachés |
+| Mayer et Chandler, 2001 (*Journal of Educational Psychology*, 93, p. 390 à 397 ; résultat lu le 22/12/2026 dans une revue des études, https://link.springer.com/article/10.1007/s10758-024-09745-2) | On comprend mieux une explication animée coupée en morceaux qu'on fait avancer soi-même que la même d'un seul trait (chez des étudiants) | Après chaque étape, l'élève décide : refaire, ou continuer |
 
 ## Les vraies voix : d'où elles viennent, et le droit de s'en servir
 
@@ -54,7 +55,13 @@ public, on peut la copier, la modifier et la publier sans rien demander. Pris l�
 la voyelle, est relevée d'environ cinq décibels, pour qu'on l'entende sur un petit téléphone. Vérifié : sa troisième lettre n'est pas un « s » ; entre 6 et 12
 kilohertz, là où siffle un « s », elle est quinze à vingt décibels plus faible que le « س » de la même personne.
 
-- On coupe entre deux paroles, on met à la même force, rien d'autre. Une sourate n'est jamais modifiée.
+**archive.org**, « Hisn Almuslim Azkar Audio Collection », Hamad ad-Durayhim (https://archive.org/details/mp3-smart-muzakir), fiche lue le 22/12/2026 : **Public Domain
+Mark 1.0**, domaine public. Pris là : huit des neuf paroles des ablutions et de la prière (la même lecture est sur IslamHouse, dans une copie moins nette).
+« Allahou akbar » vient d'une invocation où il le dit trois fois, bien séparé. Pour ces paroles, le souffle et l'écho de la pièce sont baissés, de 14 à 24 décibels au
+plus, avec un outil libre (DeepFilterNet 3) qui baisse des fréquences et n'en ajoute aucune ; les aigus sont un peu relevés. Vérifié : ce qu'une machine entend mot par
+mot est pareil avant et après. Mesuré : le souffle est plus bas d'environ dix à vingt décibels ; « Allahou akbar » a gagné dix-neuf décibels d'aigus.
+
+- On coupe entre deux paroles, on met à la même force ; pour ces paroles, on baisse aussi le bruit du lieu ; rien d'autre. Une sourate n'est jamais modifiée.
 - La source est citée sur la page, et le cheikh est nommé quand il récite.
 - **Un enseignant doit écouter chaque voix** avant qu'un élève l'entende.
 - Vérifié et écarté : Al-Housary « enseignant » sur QUL porte la mention « copyright, usage personnel » ; les sons d'EveryAyah n'affichent aucune condition

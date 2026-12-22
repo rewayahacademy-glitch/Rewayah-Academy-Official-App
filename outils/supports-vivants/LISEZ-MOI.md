@@ -8,6 +8,7 @@ Un support a **deux visages et les mêmes étapes** : la **planche**, que l'ense
 
 - La stratégie : `docs/current/SUPPORTS-BIBLIOTHEQUE/DU-COURS-A-LA-MAISON.md`.
 - Où on en est, ce que le directeur a choisi : `LECONS-VIVANTES-ETAT.md`. Ses paroles : `ORDRE-SUPPORTS-VIVANTS-2026-12-22.md`.
+- Les interactions, en mots et en mesures (avant, pendant, après ; les voix ; une parole à apprendre ; le Coran en texte) : `INTERACTIONS-SUPPORTS.md`.
 - Les sources religieuses, les études, le droit de se servir des voix : `REFERENCES-LECONS-VIVANTES.md` (même dossier).
 
 ## Ce qu'il y a ici
@@ -15,12 +16,14 @@ Un support a **deux visages et les mêmes étapes** : la **planche**, que l'ense
 | Dossier | Rôle |
 | :--- | :--- |
 | `moteur/support.ts` | **Le socle de tous les supports** : les étapes, ce qu'on demande à l'élève, les objectifs (les portes), la parole à dire, la main qui montre, la fin, ce qui repart vers l'enseignant. Un support n'écrit que ses scènes. |
-| `moteur/troupe.tsx`, `Presentateur.tsx`, `visages.ts` | Les deux personnages et **la régie** : le geste de l'élève a sa réponse tout de suite, la voix en cours finit son mot, puis la leçon reprend. `recueillir()` : visages calmes pendant une récitation. |
+| `moteur/troupe.tsx`, `Presentateur.tsx`, `visages.ts` | Les deux personnages et **la régie** : jamais deux voix à la fois ; la voix en cours va jusqu'à sa virgule, puis l'autre répond. `silence()` : attendre que personne ne parle. `recueillir()` : visages calmes pendant une récitation. |
+| `moteur/invocation.ts`, `paroles.ts` | **Une parole à apprendre** : écouter, répéter, par cœur. Le texte des neuf paroles, vérifié contre le document validé. |
 | `moteur/voix.ts`, `sons.ts`, `recitation.ts` | Le son. `sons.ts` : les sons du lecteur, prêts en mémoire. `recitation.ts` : le cheikh lit, chaque mot s'allume quand il le dit, les enfants répètent. |
 | `moteur/main.ts`, `scene.ts`, `gestes.ts` | La main qui montre ; le décor et les corps qui bougent ; les gestes communs. |
 | `moteur/planche.ts`, `direct.ts`, `demo.tsx` | La planche de l'enseignant ; ce que la classe partage en direct ; la démonstration à deux rôles. |
 | `moteur/studio.tsx`, `trouvees.tsx` | Le studio où le lecteur enregistre ; les vraies voix trouvées, à écouter. |
 | `supports/<support>/` | `lecon.ts` (l'élève), `planche.ts` (l'enseignant), et ses dessins. La liste : `supports/index.ts`. |
+| `supports/coran/mushaf.ts` | **Le Coran aux grands mots, seulement le texte.** Il sert aussi à la Fatiha de la prière. |
 | `supports/lettres/carnet.ts` | **Ce qui se remplit pendant une leçon de lettres** : le phare (enfant), le mot du Coran (adolescent), le tableau (adulte). Le scénario : `docs/current/SUPPORTS-BIBLIOTHEQUE/SCENARIO-LETTRES.md`. |
 | `lecons/<leçon>/repliques.py` | Ce qu'ils disent, scène par scène et ton par ton. Il écrit `repliques.json`. `lecons/commun` : ce qui sert partout. |
 | `lecons/<leçon>/mesures.json`, `lecteur-mesures.json` | Des nombres seulement : débuts, mots, lèvres. |
@@ -41,8 +44,10 @@ node page/construire.mjs sortie               # sortie/ n'est jamais versionné
 
 ```
 bash essais/tous.sh <adresse> <dossier>       # le robot fait ce que la main lui montre : s'il va au bout, la main montre juste
-PARLE=1 node essais/robot.js <adresse> lettres enfant      # à vitesse normale : jamais un personnage par-dessus la vraie voix (PARLE=2 : il tape sans arrêt)
+PARLE=1 node essais/robot.js <adresse> lettres enfant      # à vitesse normale : jamais deux voix à la fois (PARLE=2 : il tape sans arrêt)
 node essais/rien-ne-se-cache.js <adresse>     # un doigt maladroit glisse les images : aucun point de lettre ne disparaît
+node essais/apprendre.js <adresse>            # trente-huit situations d'élève : réécouter dix fois, bloquer sur un mot, aller au verset 5, perdre la connexion…
+node essais/ecrans.js <adresse>               # sept écrans, 38 sourates, trois grandeurs : aucun mot coupé, aucun bouton hors de vue
 node essais/brusque.js <adresse>             # sauts d'étape au milieu d'une phrase, son coupé, départ : aucune erreur
 node essais/deux-appareils.js <adresse>       # l'enseignant sur un appareil, l'élève sur l'autre
 node essais/studio.js <adresse> <dossier>     # enregistrer, découper une liste, entendre aussitôt
@@ -63,7 +68,8 @@ bash voix/ranger.sh garder sortie             # tout ranger dans le dépôt priv
 
 1. **Le droit d'abord** : la page qui le dit, son adresse, la date de lecture, dans `REFERENCES-LECONS-VIVANTES.md`. Pas de droit écrit, pas de voix.
 2. La source et l'extrait (début, fin) dans `lecons/lecteur.json`. Couper entre deux paroles, jamais dedans.
-3. `python voix/lecteur.py <dossier des sources> sortie`, puis `sortie` se range dans le dépôt privé.
+3. `python voix/lecteur.py <dossier des sources> sortie`, puis `sortie` se range dans le dépôt privé. Une voix prise dans une pièce qui résonne : `net` et `aigus` dans
+   `lecteur.json`, et `NETTOYEUR=<deepfilter.onnx>` (`voix/nettoyer.py` dit où le prendre). Puis `python voix/caler_paroles.py sortie` : chaque mot s'allume quand il se dit.
 4. Pour le Coran, chaque mot se cale sur la voix du cheikh, et **on contrôle avant de s'en servir** (un fichier « sourate 86 » était la sourate 85) :
 
    ```
@@ -86,6 +92,9 @@ bash voix/ranger.sh garder sortie             # tout ranger dans le dépôt priv
    ou une récitation ; aucun prophète, ange ou compagnon.
 6. Pour un débutant, **une seule chose à la fois** : une parole par position, trois ou quatre lignes par page.
 7. **Un seul son à la fois** : tout son du lecteur passe par `lecteurParle` (`moteur/voix.ts`), qui fait taire les personnages et les bruits, puis les laisse
-   reprendre. Un support n'a rien à écrire pour cela.
+   reprendre ; et la régie ne laisse jamais deux personnages parler ensemble. Un support n'a rien à écrire pour cela. Une remarque pour rire : `remarque()`,
+   jamais `reagit()` (elle attend son tour, ou ne se dit pas).
+   **Dans un temps qu'un geste peut couper, tout s'attend sur la même étape** (`f.attend(…)`) : sinon l'ancien temps continue en cachette dans le nouveau.
+   **Un nom de style ne sert qu'à une chose** : `.ecoute` a servi deux fois, et la page du Coran rapetissait pendant la lecture. `essais/ecrans.js` surveille.
 8. **Rien ne recouvre une lettre.** Les points de nos leçons sont ronds (`arabeRond`, `Lettre`) ; ceux du Coran restent ceux de sa police.
 9. Les mots de Rewayah : compétence `mots-rewayah`. Pas de musique, pas de cloche.

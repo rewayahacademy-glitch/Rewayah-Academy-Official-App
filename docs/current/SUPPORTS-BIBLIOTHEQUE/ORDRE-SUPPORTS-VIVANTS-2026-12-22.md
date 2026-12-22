@@ -116,4 +116,22 @@ les 3 points, elles disparaissent. Je ne sais pas aussi si on peut changer la fo
 arrondis. Je ne sais pas si c'est faisable. Et il faut aussi revoir le scénario pour qu'on puisse suivre le jeu, l'avancée, la maîtrise, la reconnaissance, tout
 ça logiquement, adapté à chaque âge. Il faut un vrai scénario, quoi. Je vais revoir les abolitions et les autres documents. »
 
-Ce qui en a été fait, et ce qui ne l'est pas : `LECONS-VIVANTES-ETAT.md`. Le scénario : `SCENARIO-LETTRES.md`. Les sources : `REFERENCES-LECONS-VIVANTES.md`.
+**Après les ablutions** (le 22/12 à 19 h 50 UTC, écrit dans la session des vidéos, qui l'a transmis mot pour mot ; dicté : « l'abolition » est l'ablution).
+« Ok, sur l'abolition aussi, c'est bien. Il faut juste améliorer les interactions entre mon doigt et les gestes et le dialogue, parfois, le chevauchement entre
+les paroles. C'est un peu bizarre. En plus, n'oublie pas que l'élève doit pouvoir lire et relire plusieurs fois les invocations. Le bismillah au début et la
+dernière invocation à la fin. Il doit pouvoir les relire plusieurs fois. Actuellement, quand tu touches une fois, ça lit une fois et ça disparaît. Alors que
+l'objectif, c'est pas que les actions, c'est les invocations. Donc, il doit pouvoir les répéter plusieurs fois, comme on fait avec les lettres, l'alphabet, pour
+qu'il puisse les apprendre et les mémoriser. »
+
+**Après avoir tout revu** (le 22/12 à 20 h 19 UTC, même chemin ; dictés : « le courant » est le Coran, « l'interaction » se lit au pluriel). « J'ai fini de
+revoir le support. C'est bien, il faut juste pousser la perfection, le professionnalisme des interactions avant, pendant et après chaque action. Interaction
+personne, élément, personne. La page elle-même, l'application après, parce qu'on n'oublie pas que sur l'application ça va être un peu différent, vu que ce n'est
+pas le même langage et tout. Ensuite, pour le courant des petits, le courant avec le texte hyper grand, tu dois proposer aussi le texte lui-même, comment il
+s'affiche page par page. Le Coran lui-même, le juz Amma plus la Fatiha. Oui, la lecture, c'est pour les élèves, pas pour l'enseignant. Oui, la voix de Minshawi,
+elle est bonne, elle est bien choisie. C'est les autres voix qui ne sont pas bonnes. À changer si nécessaire. Là aussi, les interactions ne sont pas encore
+mûres. Il faut permettre aux gens, en plus de la gamification, de désactiver les personnages et de lire seulement le texte, comme un Coran normal, mais hyper
+agrandi. On doit pouvoir aussi passer d'un verset à l'autre, sans forcément attendre de finir tout le parcours du jeu sur le même verset. On doit aussi pouvoir
+répéter le même verset plusieurs fois. En tout cas, il faut penser pour tous les scénarios, pas que comme pour un jeu, mais pour un outil d'apprentissage, pour un
+élève jeune, et pour quelqu'un qui aura vraiment besoin de ces supports. » Des deux personnages, il dit : « les voix sont bien, sont bonnes ».
+
+Ce qui en a été fait, et ce qui ne l'est pas : `LECONS-VIVANTES-ETAT.md`. Les interactions, en mots et en mesures : `INTERACTIONS-SUPPORTS.md`. Le scénario : `SCENARIO-LETTRES.md`. Les sources : `REFERENCES-LECONS-VIVANTES.md`.

@@ -7,7 +7,7 @@
  * début d'un mot, l'écrire, la retrouver dans le Coran. Pour chacun : on voit, on essaie avec de l'aide, puis on réussit SANS AIDE, et
  * c'est cette fois-là qui allume. Ce qui dort encore revient avant la fin ; ce qui résiste repart vers l'enseignant.
  */
-import { calme, el, hasard, maintenant, promesse, Pt, svg } from "../../moteur/base";
+import { calme, chaque, el, hasard, maintenant, promesse, Pt, svg } from "../../moteur/base";
 import { Carte, cartes, chercher, Cible, MOT, MotCoran, pageFatiha, suivre, tableau, TRAIT, toucher } from "../../moteur/gestes";
 import type { Geste } from "../../moteur/main";
 import { arabe, arabeRond, Corps, EM, Lettre, LETTRES, Nom, Point, Zone } from "../../moteur/scene";
@@ -335,12 +335,15 @@ export class Lettres extends Support {
     X.forEach((x) => [1, -1].forEach((d) => svg("path", { d: arche(300 * R, 470 * R), transform: `translate(${x + d * 76} ${YR})`, fill: this.enfant ? m.theme.encre : m.theme.accent, opacity: 0.12 }, vides)));
     const B = NOMS.map((n, i) => { const l = new Lettre(m, m.theme.encre, { x: this.enfant ? -500 - i * 330 : X[i], y: Y + (this.enfant ? 0 : 90), k: K, o: this.enfant ? 1 : 0 }, n); l.berce = this.enfant ? 0.7 : 0; setTimeout(() => l.vers({ x: X[i], y: Y, o: 1 }, this.enfant ? 3.6 : 12, 0.95), i * 160); return l; });
     const poser = (c: Image, apres: number): Promise<number> => {
-      const g = this.image(c, 500, -260, 0.8, true), j = NOMS.indexOf(c.n); g.vers({ ...haut, o: 1 }, 13, 0.75); bruit("bulle-1"); void lecteur.jouer(`m-${c.id}`); let faux = 0; this.guide(() => ["glisser", [g.p, faux > 1 ? B[j].p : { x: 500, y: 640 }]], apres);
+      const g = this.image(c, 500, -260, 0.8, true), j = NOMS.indexOf(c.n); g.vers({ ...haut, o: 1 }, 13, 0.75); bruit("bulle-1"); void lecteur.jouer(`m-${c.id}`); let faux = 0;
+      // Même lancée très vite, la carte ne descend jamais sur les points : sa course s'arrête juste au-dessus d'eux.
+      const garde = chaque(() => { const bas = 437 - 235 * g.k.x; if (g.g.parentNode === m.devant && g.y.x > bas) { g.y.x = bas; g.y.v = Math.min(0, g.y.v); g.dessine(); } }); this.e.apres(garde);
+      this.guide(() => ["glisser", [g.p, faux > 1 ? B[j].p : { x: 500, y: 640 }]], apres);
       return this.e.attend(new Promise<number>((ok) => {
         let tenu = false, bouge = false, d: Pt = { x: 0, y: 0 }, vise = -1; const sur = (q: Pt) => (q.y < 440 || q.y > 1000 ? -1 : X.findIndex((x) => Math.abs(q.x - x) < 160));
         const viser = (i: number) => { if (i === vise) return; if (vise >= 0) B[vise].vers({ k: K }); vise = i; if (i >= 0) { B[i].vers({ k: K * 1.13 }); bruit("tic-2", 0.8); } }, rend = () => g.vers({ ...haut }, 14, 0.7);
         const essaie = (i: number) => {
-          viser(-1); if (i === j) { lache(); this.guide(null); m.arriere.append(g.g); const k = rangees[i]++; g.vers({ x: X[i] + (k ? -76 : 76), y: YR, k: R, o: 1 }, 13, 0.8); poses.push(g); B[i].y.v += 200; if (this.enfant) eau(0.6); bruit("pose-1", 1.3); m.eclat({ x: X[i], y: Y - 130 }, 9); ok(faux); return; }
+          viser(-1); if (i === j) { lache(); garde(); this.guide(null); m.arriere.append(g.g); const k = rangees[i]++; g.vers({ x: X[i] + (k ? -76 : 76), y: YR, k: R, o: 1 }, 13, 0.8); poses.push(g); B[i].y.v += 200; if (this.enfant) eau(0.6); bruit("pose-1", 1.3); m.eclat({ x: X[i], y: Y - 130 }, 9); ok(faux); return; }
           faux++; B[i].refuse(); rend(); this.reagit("e142", "a142", "d142"); if (faux > 1) B[j].bondit(1.1);
         };
         const lache = m.prise(this.e, {
@@ -357,7 +360,7 @@ export class Lettres extends Support {
     if (!this.court) await this.recit(async () => {
       if (this.enfant) {
         // Les bateaux reviennent chargés : la cargaison est posée bien au-dessus, on voit toujours les points de la lettre.
-        await this.pause(0.8); P = [0, 2, 4].map((k, i) => { const g = this.image(IMAGES[k], B[i].p.x, 330, 0.3, false); g.ancre = () => ({ x: B[i].p.x, y: B[i].p.y - 232, k: 0.6 }); return g; }); const montre = (i: number) => () => { P[i].vers({ o: 1 }); P[i].bondit(1); bruit("bulle-2"); void lecteur.jouer(`m-${IMAGES[i * 2].id}`); };
+        await this.pause(0.8); P = [0, 2, 4].map((k, i) => { const g = this.image(IMAGES[k], B[i].p.x, 330, 0.3, false); g.ancre = () => ({ x: B[i].p.x, y: B[i].p.y - 256, k: 0.6 }); return g; }); const montre = (i: number) => () => { P[i].vers({ o: 1 }); P[i].bondit(1); bruit("bulle-2"); void lecteur.jouer(`m-${IMAGES[i * 2].id}`); };
         await this.dit("e130", null, null, { surMot: { porte: montre(0) } }); await this.dit("e131", null, null, { surMot: { dattes: montre(1) } }); await this.dit("e132", null, null); await this.dit("e133", null, null); await this.dit("e134", null, null, { surMot: { neige: montre(2) } }); await this.dit("e135", null, null); P.forEach((g) => g.vers({ o: 1 }));
       } else await this.dit(null, "a130", "d130", { surMot: { arabes: () => this.aparte(null, "x01", "x20") } });
       // Le mot écrit : la lettre s'est attachée, ses points n'ont pas bougé.
