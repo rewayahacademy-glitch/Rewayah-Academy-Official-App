@@ -6468,7 +6468,6 @@ class _Traductions$enseignant$profil$ar extends Traductions$enseignant$profil$fr
 	@override String get contratAucun => 'لا عقد مسجَّل';
 	@override String get contratAucunDetail => 'لم يمر ملفك بالتوقيع بعد.';
 	@override String get contratErreur => 'تعذّرت قراءة عقودك.';
-	@override String get contratLectureSeule => 'هذه الوثائق للقراءة فقط.';
 	@override String get personnel => 'إعداداتي';
 	@override String get deconnexionQuestion => 'تسجيل الخروج من هذا الجهاز؟';
 	@override String get deconnexionConfirmer => 'تسجيل خروجي الآن';
@@ -11306,6 +11305,8 @@ class _Traductions$contrats$signe$ar extends Traductions$contrats$signe$fr {
 	@override String get titre => 'تم التوقيع';
 	@override String phrase({required Object date, required Object heure, required Object nom}) => 'في ⁨${date}⁩ الساعة ⁨${heure}⁩، بالاسم ⁨${nom}⁩.';
 	@override String phraseSansNom({required Object date, required Object heure}) => 'في ⁨${date}⁩ الساعة ⁨${heure}⁩.';
+	@override String academie({required Object nom, required Object fonction, required Object date}) => 'عن الأكاديمية: ⁨${nom}⁩، ⁨${fonction}⁩، في ⁨${date}⁩';
+	@override String annexe({required Object date}) => 'وُقّع مع العقد في ⁨${date}⁩';
 	@override String get exemplaire => 'تنزيل أو طباعة';
 	@override String get remplace => 'حلّ محلّه إصدار أحدث';
 	@override String get fini => 'انتهى العقد';
@@ -11411,7 +11412,7 @@ class _Traductions$contrats$direction$ar extends Traductions$contrats$direction$
 	);
 	@override String get echec => 'لم يتأكّد العمل بالعقد. أعيدوا تحميل الصفحة لمعرفة حالته، ثم أعيدوا المحاولة.';
 	@override String get erreur => 'تعذّرت قراءة العقود. أعيدوا المحاولة بعد لحظات.';
-	@override String get personnes => 'من وقّع';
+	@override String get personnes => 'الأشخاص المعنيّون';
 	@override String get pasSigne => 'لم يوقّع بعد';
 	@override String ancien({required Object date}) => 'اتفاق سابق وُقّع في ⁨${date}⁩';
 	@override String get attendre => 'يريد انتظار نهاية مهلة العدول قبل بدء الدروس';

@@ -241,14 +241,14 @@ class SectionDocumentsAttestes extends ConsumerWidget {
     final String titre = piece == PieceContrat.contrat
         ? titreEngagement(t, c.sorte.valeurBase)
         : nomPiece(piece);
+    final String date = dateCarte(t, c.signeLe.toLocal());
     return LigneRubrique(
       cle: ClesAttestes.contrat(c.version, piece),
       icone: AppIcons.fichierPdf,
       libelle: titre,
-      legende: t.contrats.signe.detail(
-        date: dateCarte(t, c.signeLe.toLocal()),
-        version: c.version,
-      ),
+      legende: piece == PieceContrat.contrat
+          ? t.contrats.signe.detail(date: date, version: c.version)
+          : t.contrats.signe.annexe(date: date),
       onPress: () => ouvrirFeuilleDocument(
         context,
         titre: titre,

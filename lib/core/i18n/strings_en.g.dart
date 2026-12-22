@@ -4890,6 +4890,8 @@ class _Traductions$contrats$signe$en extends Traductions$contrats$signe$fr {
 	@override String get titre => 'You have signed';
 	@override String phrase({required Object date, required Object heure, required Object nom}) => 'On ${date} at ${heure}, under the name ${nom}.';
 	@override String phraseSansNom({required Object date, required Object heure}) => 'On ${date} at ${heure}.';
+	@override String academie({required Object nom, required Object fonction, required Object date}) => 'For the academy: ${nom}, ${fonction}, on ${date}';
+	@override String annexe({required Object date}) => 'Signed with the contract, on ${date}';
 	@override String get exemplaire => 'Download or print';
 	@override String get remplace => 'Replaced by a more recent version';
 	@override String get fini => 'Contract ended';
@@ -4974,8 +4976,8 @@ class _Traductions$contrats$direction$en extends Traductions$contrats$direction$
 	@override String get prete => 'Ready. No one is asked to sign it yet.';
 	@override String enVigueur({required Object date, required Object nom}) => 'In force since ${date}, signed by ${nom}.';
 	@override String signatures({required num n, required Object signes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${signes} signature out of ${n} person concerned',
-		other: '${signes} signatures out of ${n} people concerned',
+		one: 'Signatures: ${signes} out of ${n} person concerned',
+		other: 'Signatures: ${signes} out of ${n} people concerned',
 	);
 	@override String get lire => 'Read the text';
 	@override String get lireIntro => 'The figures come from today\'s settings. Names are written at the time of signing.';
@@ -4987,7 +4989,7 @@ class _Traductions$contrats$direction$en extends Traductions$contrats$direction$
 	);
 	@override String get echec => 'The entry into force is not confirmed. Reload the page to see the state of the contract, then try again.';
 	@override String get erreur => 'The contracts could not be read. Try again in a moment.';
-	@override String get personnes => 'Who has signed';
+	@override String get personnes => 'People concerned';
 	@override String get pasSigne => 'Not signed yet';
 	@override String ancien({required Object date}) => 'Earlier agreement signed on ${date}';
 	@override String get attendre => 'Wants to wait until the cancellation period ends before lessons start';
@@ -11105,7 +11107,6 @@ class _Traductions$enseignant$profil$en extends Traductions$enseignant$profil$fr
 	@override String get contratAucun => 'No contract recorded';
 	@override String get contratAucunDetail => 'Your file has not yet gone through signing.';
 	@override String get contratErreur => 'Your contracts could not be loaded.';
-	@override String get contratLectureSeule => 'These documents are read-only.';
 	@override String get personnel => 'My settings';
 	@override String get deconnexionQuestion => 'Sign out of this device?';
 	@override String get deconnexionConfirmer => 'Sign me out now';

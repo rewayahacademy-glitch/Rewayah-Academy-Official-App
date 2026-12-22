@@ -9447,6 +9447,12 @@ class Traductions$contrats$signe$fr {
 	/// fr: 'Le {date} à {heure}.'
 	String phraseSansNom({required Object date, required Object heure}) => 'Le ${date} à ${heure}.';
 
+	/// fr: 'Pour l'académie : {nom}, {fonction}, le {date}'
+	String academie({required Object nom, required Object fonction, required Object date}) => 'Pour l\'académie : ${nom}, ${fonction}, le ${date}';
+
+	/// fr: 'Signée avec le contrat, le {date}'
+	String annexe({required Object date}) => 'Signée avec le contrat, le ${date}';
+
 	/// fr: 'Télécharger ou imprimer'
 	String get exemplaire => 'Télécharger ou imprimer';
 
@@ -9623,10 +9629,10 @@ class Traductions$contrats$direction$fr {
 	/// fr: 'En vigueur depuis le {date}, signé par {nom}.'
 	String enVigueur({required Object date, required Object nom}) => 'En vigueur depuis le ${date}, signé par ${nom}.';
 
-	/// fr: '(one) {{signes} signature sur {n} personne concernée} (other) {{signes} signatures sur {n} personnes concernées}'
+	/// fr: '(one) {Signatures : {signes} sur {n} personne concernée} (other) {Signatures : {signes} sur {n} personnes concernées}'
 	String signatures({required num n, required Object signes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${signes} signature sur ${n} personne concernée',
-		other: '${signes} signatures sur ${n} personnes concernées',
+		one: 'Signatures : ${signes} sur ${n} personne concernée',
+		other: 'Signatures : ${signes} sur ${n} personnes concernées',
 	);
 
 	/// fr: 'Lire le texte'
@@ -9652,8 +9658,8 @@ class Traductions$contrats$direction$fr {
 	/// fr: 'Les contrats n'ont pas pu être lus. Réessayez dans un instant.'
 	String get erreur => 'Les contrats n\'ont pas pu être lus. Réessayez dans un instant.';
 
-	/// fr: 'Qui a signé'
-	String get personnes => 'Qui a signé';
+	/// fr: 'Personnes concernées'
+	String get personnes => 'Personnes concernées';
 
 	/// fr: 'Pas encore signé'
 	String get pasSigne => 'Pas encore signé';
@@ -23429,9 +23435,6 @@ class Traductions$enseignant$profil$fr {
 
 	/// fr: 'Vos contrats n'ont pas pu être lus.'
 	String get contratErreur => 'Vos contrats n\'ont pas pu être lus.';
-
-	/// fr: 'Ces pièces sont en lecture seule.'
-	String get contratLectureSeule => 'Ces pièces sont en lecture seule.';
 
 	/// fr: 'Mes réglages'
 	String get personnel => 'Mes réglages';

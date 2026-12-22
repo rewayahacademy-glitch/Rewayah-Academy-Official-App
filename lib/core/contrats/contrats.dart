@@ -146,6 +146,28 @@ class SignatureAcademie {
   final DateTime le;
 }
 
+/// Un point important d'un contrat.
+typedef PointContrat = ({String titre, String texte});
+
+List<PointContrat> _points(Object? v) => <PointContrat>[
+  if (v is List)
+    for (final Object? p in v)
+      if (p case <Object?, Object?>{
+        'titre': final String titre,
+        'texte': final String texte,
+      })
+        (titre: titre, texte: texte),
+];
+
+/// Ce que la direction relit avant de signer : les points, puis les textes.
+typedef ApercuContrat = ({List<PointContrat> points, List<PieceLue> pieces});
+
+/// Lit la reponse de `contrat_apercu`.
+ApercuContrat apercuDepuis(Object? brut) => (
+  points: _points(brut is Map ? brut['points'] : null),
+  pieces: piecesDepuis(brut),
+);
+
 /// Un contrat a signer, rempli pour la personne connectee.
 @immutable
 class ContratALire {
@@ -155,7 +177,7 @@ class ContratALire {
     required this.langue,
     required this.empreinte,
     required this.pieces,
-    this.points = const <({String titre, String texte})>[],
+    this.points = const <PointContrat>[],
     this.signerAvant,
     this.academie,
     this.nom,
@@ -181,15 +203,7 @@ class ContratALire {
           ),
           empreinte: empreinte,
           pieces: pieces,
-          points: <({String titre, String texte})>[
-            if (m['points'] case final List<Object?> l)
-              for (final Object? p in l)
-                if (p case <Object?, Object?>{
-                  'titre': final String titre,
-                  'texte': final String texte,
-                })
-                  (titre: titre, texte: texte),
-          ],
+          points: _points(m['points']),
           signerAvant: DateTime.tryParse('${m['signer_avant']}'),
           academie: SignatureAcademie._depuis(m),
           nom: partie is Map ? partie['nom'] as String? : null,
@@ -221,7 +235,7 @@ class ContratALire {
   final List<PieceLue> pieces;
 
   /// Les points importants, en quelques phrases.
-  final List<({String titre, String texte})> points;
+  final List<PointContrat> points;
 
   /// Le jour avant lequel la direction attend la signature.
   final DateTime? signerAvant;
@@ -784,8 +798,8 @@ abstract interface class PortContratsDirection {
   /// Les versions et qui a signe. N'ecrit rien.
   Future<ContratsDirection> lire();
 
-  /// Le texte d'une version, rempli avec les reglages du moment.
-  Future<List<PieceLue>> apercu(
+  /// Une version, remplie avec les reglages du moment.
+  Future<ApercuContrat> apercu(
     SorteContratComplet sorte,
     String version,
     LangueCarte langue,
@@ -873,15 +887,15 @@ texteSigneProvider = FutureProvider.autoDispose
 
 /// Le texte d'une version, tel que la direction le relit avant de signer.
 final FutureProviderFamily<
-  List<PieceLue>,
+  ApercuContrat,
   (SorteContratComplet, String, LangueCarte)
 >
 apercuContratProvider = FutureProvider.autoDispose
-    .family<List<PieceLue>, (SorteContratComplet, String, LangueCarte)>(
+    .family<ApercuContrat, (SorteContratComplet, String, LangueCarte)>(
       (Ref ref, (SorteContratComplet, String, LangueCarte) cle) async =>
           await ref
               .watch(portContratsDirectionProvider)
               ?.apercu(cle.$1, cle.$2, cle.$3) ??
-          const <PieceLue>[],
+          (points: const <PointContrat>[], pieces: const <PieceLue>[]),
       retry: (int _, Object _) => null,
     );
