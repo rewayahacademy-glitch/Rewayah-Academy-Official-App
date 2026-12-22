@@ -106,10 +106,6 @@ ALTER TABLE private.studio_ressources ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE private.studio_objectifs, private.studio_remises, private.studio_retours, private.studio_ressources
   FROM PUBLIC, anon, authenticated, service_role;
 
--- Compter les décisions d'une personne sans relire tout l'historique.
-CREATE INDEX candidature_evenements_auteur_idx ON public.candidature_evenements (auteur_id, cree_le)
-  WHERE auteur_id IS NOT NULL;
-
 -- ---------------------------------------------------------------------------------------------------------------------
 -- 2. La notification : une mission confiée, un retour, un dossier laissé à la direction.
 -- ---------------------------------------------------------------------------------------------------------------------
