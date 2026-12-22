@@ -801,6 +801,12 @@ def _sections_par_id(page: dict) -> dict[str, dict]:
     return {s["id"]: s for s in page["sections"]}
 
 
+def phrase_premier_mois() -> str:
+    """Quand la famille paie (VT-PAIEMENT, 11/12/2026) : avec la demande ; gardé, puis rendu si la classe ne commence pas.
+    Directeur, 22/12/2026 : « tu peux changer pour être plus claire »."""
+    return "Le premier mois se paie avec la demande ; il vous est rendu en entier si la classe n’ouvre pas."
+
+
 def phrase_remboursement() -> str:
     """La phrase unique du remboursement (directeur, 02/11 et 06/11/2026), le délai lu dans la décision des tarifs
     (`remboursement_delai_jours`) : ni l’ancienne formule de la semaine, ni « intégral »."""
@@ -822,7 +828,7 @@ def accueil_porte(page: dict, images: dict, cta: str) -> str:
       <h1>{titre_html(page['h1'])}</h1>
       <p class="hero-intro">{texte_html(page.get('intro', ''))}</p>
       <div class="action-row">{cta}{bouton("Voir les tarifs", "/fr/tarifs", "contour")}</div>
-      <p class="rassurance">{texte_html("Rien n’est facturé avant l’ouverture de la classe. " + phrase_remboursement())}</p>
+      <p class="rassurance">{texte_html(phrase_premier_mois() + " " + phrase_remboursement().removeprefix("Vous payez au début. "))}</p>
     </div>
     <div class="porte__cercle">
       <div class="porte__disque" aria-hidden="true"></div>
@@ -988,7 +994,7 @@ QUESTIONS_ACCUEIL = (
     ("Que se passe-t-il si le cours ne convient pas ?",
      "{remboursement} Ensuite, l’abonnement mensuel s’arrête quand vous le souhaitez, à la fin du mois en cours."),
     ("Payons-nous avant l’ouverture de la classe ?",
-     "Non. Une classe ouvre dès trois inscrits. Avant cela, vous êtes en liste d’attente et rien n’est facturé."),
+     "Oui, le premier mois seulement, avec votre demande. Il est gardé pour l’élève et ne commence qu’au premier cours. Si la classe n’ouvre pas, ou si vous retirez votre demande avant, il vous est rendu en entier."),
 )
 
 
