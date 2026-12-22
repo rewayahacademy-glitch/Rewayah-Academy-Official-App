@@ -245,3 +245,5 @@ isole scenarios_listes_imprimees.sql
 scenarios_documents_attestes.sql
 # L'application se surveille (22/12) : constats horaires et alertes à la direction ; compte toute la base.
 isole scenarios_application_se_surveille.sql
+# Le Studio des personnes invitées (22/12) : confier, à faire, laisser, retour, ressources, portes.
+scenarios_studio.sql
