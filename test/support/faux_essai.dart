@@ -1,6 +1,8 @@
 // SALLE-1C : l'attente de l'entree ouvre l'essai de la camera et du micro des
 // l'arrivee. Les tests de la salle qui n'en parlent pas lui donnent cet essai
 // en memoire : il rend ses pistes tout de suite, et rien ne touche le SDK.
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
@@ -84,9 +86,13 @@ class FaussesPistesEssai implements PistesEssai, PistesReglables {
   /// rendre), apres le compte de la fermeture.
   Error? erreurFermeture;
 
+  /// Vrai : le navigateur ne repond jamais a la fermeture.
+  bool fermetureSansReponse = false;
+
   @override
   Future<void> fermer() async {
     fermetures++;
+    if (fermetureSansReponse) await Completer<void>().future;
     final Error? erreur = erreurFermeture;
     if (erreur != null) throw erreur;
   }
@@ -117,6 +123,9 @@ class FauxEssaiMateriel implements EssaiMateriel {
   /// SALLE-UX-1216 : donnee a chaque piste ouverte ([FaussesPistesEssai.erreurFermeture]).
   Error? erreurFermeture;
 
+  /// Donne a chaque piste ouverte ([FaussesPistesEssai.fermetureSansReponse]).
+  bool fermetureSansReponse = false;
+
   @override
   Future<List<AppareilEssai>> appareils() async => liste;
 
@@ -137,6 +146,7 @@ class FauxEssaiMateriel implements EssaiMateriel {
           microId ?? (premiersParDefaut ? premier(camera: false) : null),
     );
     p.erreurFermeture = erreurFermeture;
+    p.fermetureSansReponse = fermetureSansReponse;
     ouvertes.add(p);
     return p;
   }

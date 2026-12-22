@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +47,25 @@ void main() {
         expect(poses, <bool>[true]);
       },
     );
+
+    testWidgets('une lecture qui ne repond jamais ne retient pas la suite', (
+      WidgetTester tester,
+    ) async {
+      final List<bool> dits = <bool>[];
+      bool finie = false;
+      unawaited(
+        relancerSonRecu(
+          demarrer: () => Completer<void>().future,
+          peutJouer: () => false,
+          poser: dits.add,
+        ).then((_) => finie = true),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      expect(finie, isFalse);
+      await tester.pump(const Duration(seconds: 2));
+      expect(finie, isTrue);
+      expect(dits, <bool>[true]);
+    });
 
     test('branche aux trois reprises : SDK, salle neuve, retour a l ecran', () {
       final String source = File('lib/core/video/livekit_session_provider.dart')

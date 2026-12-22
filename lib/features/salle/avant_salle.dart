@@ -30,10 +30,12 @@ import '../../core/observabilite/journal_dev.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/tc_horloge/cadence_seance.dart' show prochaineMinutePleine;
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/video/diagnostic_transport.dart' show signalerEssaiNonRendu;
 import '../../core/video/video_session_provider.dart' show ChoixCamera;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
@@ -601,8 +603,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     if (_pistes != null && AvantSalle.rendreEssaiAvantEntree) {
       // Une piste que le navigateur refuse de rendre n'arrete pas l'entree :
       // sans quoi « Rejoindre » tournerait sans fin.
+      // Une piste qui ne repond pas du tout non plus : l'attente est bornee.
       try {
-        await _arreterEssai();
+        await _arreterEssai().timeout(
+          AppDelais.essaiRenduMax,
+          onTimeout: () => signalerEssaiNonRendu(
+            attenteMs: AppDelais.essaiRenduMax.inMilliseconds,
+          ),
+        );
       } on Object catch (e) {
         journalDev('essai : camera ou micro non rendus avant l entree : $e');
       }

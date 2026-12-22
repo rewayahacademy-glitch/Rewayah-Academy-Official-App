@@ -1456,6 +1456,8 @@ class _Colonne extends ConsumerWidget {
       microOuvert: local.microOuvert,
       cameraAllumee: local.cameraAllumee,
       imageRetenue: local.imageRetenue,
+      microEnAttente: local.microEnAttente,
+      cameraEnAttente: local.cameraEnAttente,
       nommee: true,
       colonne: true,
       raccourcis: raccourcis,

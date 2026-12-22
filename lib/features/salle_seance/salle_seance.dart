@@ -62,6 +62,8 @@ class EtatLocalSeance {
     this.microOuvert = true,
     this.cameraAllumee = true,
     this.imageRetenue = false,
+    this.microEnAttente = false,
+    this.cameraEnAttente = false,
     this.zoom = 1,
     this.agrandi = false,
   });
@@ -74,6 +76,12 @@ class EtatLocalSeance {
   /// commande le dit (« Image non envoyee »), jamais « Camera eteinte » : la
   /// capture peut encore tourner (voyant allume, 2 minutes au plus).
   final bool imageRetenue;
+
+  /// Le micro n'a pas encore repondu a l'appui : son bouton le montre.
+  final bool microEnAttente;
+
+  /// La camera n'a pas encore repondu a l'appui : son bouton le montre.
+  final bool cameraEnAttente;
 
   /// Le zoom local du support (1 = 100 %).
   final double zoom;
@@ -297,6 +305,8 @@ class SalleSeance extends StatelessWidget {
                                   microOuvert: local.microOuvert,
                                   cameraAllumee: local.cameraAllumee,
                                   imageRetenue: local.imageRetenue,
+                                  microEnAttente: local.microEnAttente,
+                                  cameraEnAttente: local.cameraEnAttente,
                                   agrandi: agrandi,
                                 ),
                               ),
@@ -442,6 +452,8 @@ class SalleSeance extends StatelessWidget {
                         microOuvert: local.microOuvert,
                         cameraAllumee: local.cameraAllumee,
                         imageRetenue: local.imageRetenue,
+                        microEnAttente: local.microEnAttente,
+                        cameraEnAttente: local.cameraEnAttente,
                         // Bureau : « Reduire » vit deja dans le zoom local.
                         agrandi:
                             agrandi && !(large && vue.voitZoomLocal(gabarit)),
@@ -1304,6 +1316,8 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
       microOuvert: widget.local.microOuvert,
       cameraAllumee: widget.local.cameraAllumee,
       imageRetenue: widget.local.imageRetenue,
+      microEnAttente: widget.local.microEnAttente,
+      cameraEnAttente: widget.local.cameraEnAttente,
       // TB-4 : en focus, « Reduire » reste dans la barre (TB18), en plus de
       // « Quitter le focus » des Commandes.
       agrandi: _agrandi,

@@ -891,6 +891,18 @@ abstract interface class SonRecuBloque {
   Future<void> activerSon();
 }
 
+/// Le micro ouvert par la personne s'est arrete tout seul (casque debranche,
+/// micro repris par le systeme) et n'a pas pu etre rouvert : sans un mot, elle
+/// parlerait dans le vide.
+abstract interface class MicroPerduDeLaSalle {
+  /// Un evenement par micro perdu a dire ; rien quand il s'est rouvert seul.
+  Stream<void> get microPerdu;
+
+  /// Une pause commence : un micro perdu a l'instant ne revient pas pendant
+  /// qu'elle dure.
+  void oublierMicroPerdu();
+}
+
 /// SYNCHRO-SESSION (13/11/2026, ligne 3.1 de `HARMONIE-2026-11-13.md`) :
 /// l'eleve qui recite, tel que le moteur le lit dans les metadonnees de la
 /// salle, ecrites par le serveur seul (`recitation.ts`). C'est ce que le

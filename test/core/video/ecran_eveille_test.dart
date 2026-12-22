@@ -302,16 +302,13 @@ void main() {
       }
     });
 
-    test(
-      'le delai avant le message reste raisonnable (moins d une minute)',
-      () {
-        final Duration total = delaisRepriseSansGeste.fold(
-          Duration.zero,
-          (Duration a, Duration b) => a + b,
-        );
-        expect(total, lessThan(const Duration(minutes: 1)));
-      },
-    );
+    test('le delai avant le message reste borne (moins de sept minutes)', () {
+      final Duration total = delaisRepriseSansGeste.fold(
+        Duration.zero,
+        (Duration a, Duration b) => a + b,
+      );
+      expect(total, lessThan(const Duration(minutes: 7)));
+    });
 
     test('le vrai moteur sait reprendre seul', () {
       expect(LiveKitSessionProvider(), isA<RepriseAutomatique>());

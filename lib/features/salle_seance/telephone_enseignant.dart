@@ -442,6 +442,8 @@ class BarreCommandesTelephone extends StatelessWidget {
       microOuvert: local.microOuvert,
       cameraAllumee: local.cameraAllumee,
       imageRetenue: local.imageRetenue,
+      microEnAttente: local.microEnAttente,
+      cameraEnAttente: local.cameraEnAttente,
       imageDansLeNom: false,
       nommee: true,
       colonne: true,
