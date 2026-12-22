@@ -33,3 +33,23 @@ Les textes juridiques sont aussi dans l'application (`textes_juridiques.dart`, v
 
 **Relu le 22/12 à 20 h 10 UTC** : le site en ligne dit toujours « Rien n'est facturé avant l'ouverture de la classe ». Le dossier du site n'a pas changé entre
 `23f8b7f97` et `945d6baa2` (`main`) : la correction s'y pose telle quelle.
+
+## Accord du directeur, et ce qui reste (22/12/2026, au soir)
+
+« **Oui, il faut mettre les corrections en ligne sur le site, le numéro et tout.** » Livraison à part, avec le dossier du site seulement : PR 1054, branche
+`claude/site-paiement-whatsapp-1222`. La même phrase et le même numéro que ci-dessus, posés sur `main` `093072b11`.
+
+**Restent deux phrases dans les textes juridiques** (`legal/conditions`, section 1 ; `legal/annulation-remboursement`, section 3). Elles disent encore que rien
+n'est facturé avant l'ouverture. Ce sont les mêmes textes dans l'application (`assets/i18n`, `juridique.conditions` et `juridique.annulation`) : les deux se changent
+ensemble, après l'accord du directeur. Le contrat de la famille (`CONTRATS-1222`, partie 4) dit déjà la vérité. Proposition, à relire :
+
+| Langue | Conditions | Annulation et remboursement |
+| :--- | :--- | :--- |
+| Français | Une Classe ouvre quand assez d'élèves sont inscrits. Le premier mois se paie avec la demande ; il vous est rendu en entier si la Classe n'ouvre pas, ou si vous retirez votre demande avant le premier cours. | Si la Classe n'ouvre pas faute d'inscrits, le premier mois vous est rendu en entier. |
+| Arabe | يُفتتح الفصل متى اكتمل فيه عدد كافٍ من المسجَّلين. ويُدفع الشهر الأول مع الطلب، ويُردّ إليكم كاملًا إن لم يُفتتح الفصل، أو إن سحبتم طلبكم قبل أول درس. | وإذا لم يُفتتح الفصل لقلّة المسجَّلين، يُردّ إليكم الشهر الأول كاملًا. |
+| Anglais | A Class opens when enough students are enrolled. The first month is paid with your request; it is refunded in full if the Class does not open, or if you withdraw your request before the first lesson. | If the Class does not open because not enough students have enrolled, the first month is refunded in full. |
+| Espagnol | Una Clase se abre cuando hay suficientes alumnos inscritos. El primer mes se paga con la solicitud; se le devuelve íntegro si la Clase no se abre, o si usted retira su solicitud antes de la primera sesión. | Si la Clase no se abre por falta de inscritos, el primer mes se le devuelve íntegro. |
+| Portugais | Uma Turma abre quando há alunos inscritos suficientes. O primeiro mês paga-se com o pedido; é-lhe devolvido por inteiro se a Turma não abrir, ou se retirar o pedido antes da primeira aula. | Se a Turma não abrir por falta de inscritos, o primeiro mês é-lhe devolvido por inteiro. |
+
+Version : changer « 2026-11-v2 » demande aussi le réglage serveur `candidatures.confidentialite_version`, le même jour (voir `textes_juridiques.dart`). La livraison 6
+a corrigé ces mêmes textes sans changer la version ; faire pareil, ou décider d'une nouvelle version pour les six textes à la fois.
