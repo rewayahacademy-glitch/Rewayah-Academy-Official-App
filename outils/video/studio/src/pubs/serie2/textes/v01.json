@@ -1,97 +1,21 @@
 {
  "video": "V01",
  "titre": "Trop vieux ?",
- "forme": "seul",
+ "forme": "dialogue",
  "lignes": [
-  {
-   "id": "a1",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Trop vieux pour apprendre le Coran ?",
-   "en": "Too old to learn the Quran?"
-  },
-  {
-   "id": "a2",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Abou Bakr avait presque quarante ans quand le premier verset est descendu.",
-   "en": "Abu Bakr was almost forty when the first verse came down."
-  },
-  {
-   "id": "a3",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Avant ce jour, personne ne connaissait le Coran. Personne.",
-   "en": "Before that day, nobody knew the Quran. Nobody."
-  },
-  {
-   "id": "a4",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Al-Boukhari l'écrit dans son livre : les compagnons ont appris à un âge avancé.",
-   "en": "Al-Bukhari says it in his book: the Companions learned late in life."
-  },
-  {
-   "id": "a5",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Vous commencez tard ? Vous commencez comme eux.",
-   "en": "Starting late? That's how they started."
-  },
-  {
-   "id": "a6",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Et si vous butez sur chaque mot, écoutez ceci.",
-   "en": "And if you stumble on every word, listen to this."
-  },
-  {
-   "id": "a7",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Le Prophète ﷺ a dit : celui qui lit le Coran en butant, avec peine, a deux récompenses.",
-   "dit": "Le Prophète, paix et salut sur lui, a dit : celui qui lit le Coran en butant, avec peine, a deux récompenses.",
-   "en": "The Prophet ﷺ said: whoever reads the Quran haltingly, and finds it hard, gets two rewards."
-  },
-  {
-   "id": "a8",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Deux. Votre effort compte.",
-   "en": "Two. Your struggle counts."
-  },
-  {
-   "id": "a9",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Ce soir, ouvrez-le. Une seule ligne.",
-   "en": "Tonight, open it. Just one line."
-  },
-  {
-   "id": "a10",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Envoyez cette vidéo à quelqu'un qui croit qu'il est trop tard.",
-   "en": "Send this to someone who thinks it's too late."
-  },
-  {
-   "id": "a11",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Et pour apprendre entre adultes : rewayahacademy.com.",
-   "dit": "Et pour apprendre entre adultes : Rewayah academy point com.",
-   "en": "Learn with other adults: rewayahacademy.com"
-  }
+  { "id": "a1", "qui": "k", "texte": "Trop vieux pour apprendre le Coran ?", "en": "Too old to learn the Quran?" },
+  { "id": "a2", "qui": "b", "texte": "Abou Bakr avait presque quarante ans quand le premier verset est descendu.", "en": "Abu Bakr was almost forty when the first verse came down." },
+  { "id": "a3", "qui": "k", "texte": "Presque quarante ans ?", "en": "Almost forty?" },
+  { "id": "a4", "qui": "b", "texte": "Et avant ce jour, personne ne connaissait le Coran. Personne !", "en": "And before that day, nobody knew the Quran. Nobody!" },
+  { "id": "a5", "qui": "k", "texte": "Alors les compagnons ont appris… adultes ?", "en": "So the Companions learned it… as adults?" },
+  { "id": "a6", "qui": "b", "texte": "Al-Boukhari l'écrit dans son livre : ils ont appris à un âge avancé.", "en": "Al-Bukhari says it in his book: they learned late in life." },
+  { "id": "a7", "qui": "k", "texte": "Donc commencer tard, c'est commencer comme eux !", "en": "So starting late means starting like them!" },
+  { "id": "a8", "qui": "b", "texte": "Exactement, ma sœur.", "en": "Exactly, sister." },
+  { "id": "a9", "qui": "k", "texte": "Et si je bute sur chaque mot ?", "en": "And what if I stumble on every word?" },
+  { "id": "a10", "qui": "b", "texte": "Le Prophète ﷺ a dit : celui qui lit le Coran en butant, avec peine, a deux récompenses.", "dit": "Le Prophète, paix et salut sur lui, a dit : celui qui lit le Coran en butant, avec peine, a deux récompenses.", "en": "The Prophet ﷺ said: whoever reads the Quran haltingly, and finds it hard, gets two rewards." },
+  { "id": "a11", "qui": "k", "texte": "Deux ?", "en": "Two?" },
+  { "id": "a12", "qui": "b", "texte": "Deux ! Ce soir, ouvrez-le. Une seule ligne.", "en": "Two! Tonight, open it. Just one line." },
+  { "id": "a13", "qui": "k", "texte": "Envoyez cette vidéo à quelqu'un qui croit qu'il est trop tard.", "en": "Send this to someone who thinks it's too late." },
+  { "id": "a14", "qui": "b", "texte": "Et pour apprendre entre adultes, on est là : rewayahacademy.com.", "dit": "Et pour apprendre entre adultes, on est là : Rewayah academy point com.", "en": "And to learn with other adults, we're here: rewayahacademy.com" }
  ]
 }

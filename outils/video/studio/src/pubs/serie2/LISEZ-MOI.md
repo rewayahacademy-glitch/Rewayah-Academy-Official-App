@@ -63,34 +63,54 @@ recouvert par une arche, un personnage, un appareil ou une baguette.**
 
 ## Dialogue
 
-- Ils se disent « vous ». Celui qui parle est un peu plus grand et net ; l'autre écoute vraiment (il regarde, hoche la
-  tête, réagit une demi-seconde avant de répondre).
-- Sans illustration, la phrase est une bulle de la couleur de celui qui parle, la pointe tournée vers lui : son coupé, on
-  comprend qui parle.
+Réponse du directeur, 22/12/2026, après les deux versions de la vidéo 6 : « J'aime bien les 2 styles surtout le dialogue, il
+faut juste que ça soit plus chaleureux entre les deux, avec une voix moins monotone, et plus naturelle c'est tout. »
+
+- **Le dialogue est la règle** ; une seule voix pour les vidéos 7 et 10 (un rappel sur la mort, une scène racontée).
+- **Ils se disent « tu »**, comme un frère et une sœur (décision de l'agent, annoncée au directeur) ; « mon frère », « ma sœur »
+  ou le prénom, une fois ou deux par vidéo, jamais plus. **À la personne qui regarde, toujours « vous ».**
+- Chacun apporte quelque chose à l'autre ; aucun n'est l'ignorant de service. Ils se répondent, s'étonnent, finissent parfois
+  la phrase de l'autre. Un trait d'humour, jamais de moquerie. Pudeur : chacun reste dans son arche, ils ne se touchent pas.
+- **Aucune chaleur appuyée sur une parole religieuse** : visages calmes, ni rire ni clin d'œil.
+- Visages du dialogue : `tendre`, `invite`, `amuse`, `touche`, `rire` (brefs) ; `elan` penche le buste vers l'autre (0 à 1) ;
+  le geste `coeur` dit « moi » ou « je suis d'accord ». En duo, le geste `salut` de Sayyida sort de l'arche : ne pas l'employer.
+- Celui qui écoute réagit sur les derniers mots de l'autre, une demi-seconde avant de répondre.
+- La dernière réplique se dit à deux, face à la personne ; la fin officielle ne commence qu'avec l'adresse (`finApres`).
+- Sans illustration, la phrase est une bulle de la couleur de celui qui parle : son coupé, on comprend qui parle.
 
 ## Fabriquer une vidéo, dans l'ordre
 
-Tout se lance depuis `outils/video/serie-voix/`, avec `/opt/outils-video/.venv/bin/python`. Le dossier des voix est hors du
-dépôt (il est public) ; la sauvegarde va dans le dépôt Hugging Face **privé**.
+Tout se lance depuis `outils/video/serie-voix/`, avec `/opt/outils-video/.venv/bin/python` (P ci-dessous), sauf `dialogue.py`,
+qui a son propre environnement (`bash installer-dialogue.sh` dans une session neuve). Le dossier des voix est hors du dépôt
+(il est public) ; la sauvegarde va dans le dépôt Hugging Face **privé**.
 
-1. Le texte : `textes/vNN.json` (français, `dit` si la voix lit autre chose, anglais écrit de zéro, `ecart` facultatif).
-2. Les voix : `FILS=2 python voix_lot.py ../studio/src/pubs/serie2/textes/vNN.json <dossier>/vNN 4` : quatre prises par
-   phrase, la meilleure est gardée ; refaire une phrase : effacer son `.wav` et relancer avec son nom. **Deux à la fois au
-   plus, et aucun rendu pendant ce temps** (chacune prend 5 Go).
-3. Les mesures : `python caler2.py vNN <dossier>/vNN` coupe les silences, copie le son dans `public/audio/vNN/` et écrit
-   `mesures/vNN.json` (chaque mot, chaque forme de bouche).
-4. Relire : `python ecoute.py ../studio/public/audio/vNN/*.wav` ; une phrase mal entendue se reformule.
-5. Les images : `VNN.tsx` (la mise en scène, phrase par phrase) et `scenes/vNN.tsx` ; tous les instants viennent d'un mot
+1. Le texte : `textes/vNN.json` (français, `dit` si la voix lit autre chose, anglais écrit de zéro).
+2. **Les voix, d'un seul souffle** : `/opt/outils-video/.venv-dialogue/bin/python dialogue.py ../studio/src/pubs/serie2/textes/vNN.json <prises> 4 21`.
+   La machine dit toute la conversation : les deux voix se répondent, le ton vient tout seul. Quatre prises en six minutes ;
+   deux ou trois séries avec d'autres graines donnent le choix. **Jamais en même temps qu'un rendu.**
+3. Découper et mesurer : `P decouper.py <texte> <prises> <repliques> p01` (une prise à la fois, quatre en parallèle avec
+   `FILS=1`), puis `… tableau`. Garder pour chaque réplique : mots justes à 1, pas d'INTRUS (la mauvaise voix au milieu d'une
+   réplique), mélodie au-dessus de 2,5. Préférer une même prise pour des répliques qui se suivent. Le choix : `choix.json`.
+4. Le son de studio : `P studio_voix.py <texte> <repliques> choix.json <voix>` (garde les écarts naturels, une petite pièce
+   commune aux deux voix).
+5. Les mesures : `P caler2.py vNN <voix>` (chaque mot, chaque forme de bouche), puis relire « à écouter ».
+6. Les images : `VNN.tsx` (la mise en scène, phrase par phrase) et `scenes/vNN.tsx` ; tous les instants viennent d'un mot
    (`m.quand(id, mot)`), jamais d'une seconde écrite à la main. Planche : `node planche.mjs VNN out.png 0.5 270 8`.
-6. Les bruitages : prop `sons` ; `<Bruit nom a />` prend tout seul le volume mesuré (`bruits.json`), plus bas sous une voix.
-   Les sons très courts (bulle, tic, appui, pose…) sont encore baissés de 5 dB : à leur premier volume, leur pic valait
-   celui de la voix. Le souffle des
-   changements de cadre, le « pop » des bulles, le fond et la fin sont déjà posés.
-7. Le rendu : `npx remotion bundle src/index.ts --out-dir /tmp/b --log=error` puis
-   `npx remotion render /tmp/b VNN out/vNN.mp4 --concurrency=3`.
-8. Le son final : `python finir.py ../studio/out/vNN.mp4 <sortie>.mp4` (-14 LUFS, pic -1,5 dBTP, l'image n'est pas
-   réencodée). Les sous-titres à part : `python srt.py vNN`.
-9. Ranger : `bash sauver.sh <dossier> <chemin sous serie-2026-12/>`.
+7. Les bruitages : prop `sons` ; `<Bruit nom a />` prend tout seul le volume mesuré (`bruits.json`), plus bas sous une voix.
+   Le souffle des changements de cadre, le « pop » des bulles, le fond et la fin sont déjà posés.
+8. Le rendu et le son final : `FILS=3 bash rendre.sh VNN` (vérifie le code, rend, règle le volume à -14 LUFS, pic -1,5 dBTP,
+   écrit les sous-titres à part).
+9. Contrôler : `P controle.py ../studio/out/vNN-fini.mp4 ../studio/src/pubs/serie2/textes/vNN.json planche.png` : la machine
+   réécoute la vidéo finie ; regarder la planche.
+10. Ranger : `bash sauver.sh <dossier> <chemin sous serie-2026-12/>`.
+
+**Une autre paire de voix sur la même parole** (la même image, les mêmes lèvres) : `timbre.py` redonne à chaque réplique le
+timbre d'un modèle, `meme_coupe.py` la coupe au même endroit, `autre_voix.sh VNN <dossier>` refait seulement le son. À savoir :
+ce changement de timbre aplatit la mélodie, surtout celle de Sayyida Khadija (son modèle du 21/12 est lui-même presque plat).
+
+L'ancienne méthode (`voix_lot.py`, une phrase à la fois) reste pour les vidéos à une seule voix tant que rien ne la remplace ;
+c'est elle que le directeur a trouvée monotone. Modèle de parole : Kyutai TTS 1.6B (CC-BY 4.0, à citer si l'outil est
+présenté) ; voix de jeu CC0. Une voix de personne réelle ne se clone jamais sans son accord écrit.
 
 ## Vérifier
 

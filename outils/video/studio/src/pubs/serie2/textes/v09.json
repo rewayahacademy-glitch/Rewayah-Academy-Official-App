@@ -3,94 +3,17 @@
  "titre": "Pas toujours",
  "forme": "dialogue",
  "lignes": [
-  {
-   "id": "i1",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Sayyid Bilal, faut-il apprendre le Coran en ligne ?",
-   "en": "Sayyid Bilal, should people learn the Quran online?"
-  },
-  {
-   "id": "i2",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Pas toujours.",
-   "en": "Not always."
-  },
-  {
-   "id": "i3",
-   "qui": "k",
-   "exag": 0.9,
-   "cfg": 0.3,
-   "texte": "Pas toujours ? Mais vous enseignez en ligne !",
-   "en": "Not always? But you teach online!"
-  },
-  {
-   "id": "i4",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Si un bon enseignant est près de chez vous, commencez par lui. Rien ne remplace sa présence.",
-   "en": "If there's a good teacher near you, start with him. Nothing replaces being in the same room."
-  },
-  {
-   "id": "i5",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Et s'il n'y en a pas ?",
-   "en": "And if there isn't one?"
-  },
-  {
-   "id": "i6",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Alors il faut un enseignant en direct, toujours le même, qui vous fait réciter et qui vous corrige.",
-   "en": "Then you need a live teacher, always the same one, who has you recite and corrects you."
-  },
-  {
-   "id": "i7",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Et chez Rewayah ?",
-   "en": "And at Rewayah?"
-  },
-  {
-   "id": "i8",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Trois séances par semaine, en petite classe, avec le même enseignant.",
-   "en": "Three sessions a week, in a small class, with the same teacher."
-  },
-  {
-   "id": "i9",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Et si la classe n'ouvre pas ?",
-   "en": "What if the class doesn't open?"
-  },
-  {
-   "id": "i10",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Alors votre argent vous est rendu, en entier.",
-   "en": "Then you get your money back. All of it."
-  },
-  {
-   "id": "i11",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Alors, commencez : rewayahacademy.com.",
-   "dit": "Alors, commencez : Rewayah academy point com.",
-   "en": "Then get started: rewayahacademy.com"
-  }
+  { "id": "i1", "qui": "k", "texte": "Bilal, franchement : faut-il apprendre le Coran en ligne ?", "en": "Bilal, honestly: should people learn the Quran online?" },
+  { "id": "i2", "qui": "b", "texte": "Pas toujours.", "en": "Not always." },
+  { "id": "i3", "qui": "k", "texte": "Pas toujours ? Mais tu enseignes en ligne !", "en": "Not always? But you teach online!" },
+  { "id": "i4", "qui": "b", "texte": "Oui ! Mais si un bon enseignant est près de chez vous, commencez par lui. Rien ne remplace sa présence.", "en": "I do! But if there's a good teacher near you, start with him. Nothing replaces being in the same room." },
+  { "id": "i5", "qui": "k", "texte": "Et s'il n'y en a pas ?", "en": "And if there isn't one?" },
+  { "id": "i6", "qui": "b", "texte": "Alors il faut un enseignant en direct, toujours le même, qui vous fait réciter et qui vous corrige.", "en": "Then you need a live teacher, always the same one, who has you recite and corrects you." },
+  { "id": "i7", "qui": "k", "texte": "Et chez nous, à Rewayah ?", "en": "And here at Rewayah?" },
+  { "id": "i8", "qui": "b", "texte": "Trois séances par semaine, en petite classe, avec le même enseignant.", "en": "Three sessions a week, in a small class, with the same teacher." },
+  { "id": "i9", "qui": "k", "texte": "Et si la classe n'ouvre pas ?", "en": "What if the class doesn't open?" },
+  { "id": "i10", "qui": "b", "texte": "On vous rend tout votre argent.", "en": "You get all your money back." },
+  { "id": "i11", "qui": "k", "texte": "Voilà, c'est dit franchement ! On commence ?", "en": "There, that's honest! Shall we start?" },
+  { "id": "i12", "qui": "b", "texte": "On vous attend : rewayahacademy.com.", "dit": "On vous attend : Rewayah academy point com.", "en": "We'll be waiting for you: rewayahacademy.com" }
  ]
 }

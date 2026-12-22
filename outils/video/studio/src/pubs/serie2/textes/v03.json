@@ -3,111 +3,19 @@
  "titre": "Cinq minutes",
  "forme": "dialogue",
  "lignes": [
-  {
-   "id": "c1",
-   "qui": "b",
-   "exag": 0.85,
-   "cfg": 0.3,
-   "texte": "Demain, je commence. Une heure de Coran par jour !",
-   "en": "Tomorrow I'm starting. An hour of Quran a day!"
-  },
-  {
-   "id": "c2",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Et la semaine prochaine ?",
-   "en": "And next week?"
-  },
-  {
-   "id": "c3",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "La semaine prochaine…",
-   "en": "Next week..."
-  },
-  {
-   "id": "c4",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Commencez par cinq minutes.",
-   "en": "Start with five minutes."
-  },
-  {
-   "id": "c5",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Cinq minutes ? C'est presque rien.",
-   "en": "Five minutes? That's almost nothing."
-  },
-  {
-   "id": "c6",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Sur une année, c'est plus de trente heures.",
-   "en": "Over a year, that's more than thirty hours."
-  },
-  {
-   "id": "c7",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Et le Prophète ﷺ a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.",
-   "dit": "Et le Prophète, paix et salut sur lui, a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.",
-   "en": "And the Prophet ﷺ said: the deeds Allah loves most are the regular ones, even if they're small."
-  },
-  {
-   "id": "c8",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Donc, petit. Mais chaque jour.",
-   "en": "So: small. But every day."
-  },
-  {
-   "id": "c9",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Et toujours après la même prière. Ainsi, vous n'oubliez pas.",
-   "en": "And always after the same prayer. That way you don't forget."
-  },
-  {
-   "id": "c10",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Et si je rate un jour ?",
-   "en": "And if I miss a day?"
-  },
-  {
-   "id": "c11",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Vous reprenez le lendemain. Cinq minutes. Pas dix.",
-   "en": "You pick it up the next day. Five minutes. Not ten."
-  },
-  {
-   "id": "c12",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Et vous, ce sera après quelle prière ? Écrivez-le en commentaire.",
-   "en": "What about you? After which prayer? Tell us in the comments."
-  },
-  {
-   "id": "c13",
-   "qui": "k",
-   "exag": 0.7,
-   "cfg": 0.35,
-   "texte": "Et pour tenir, à plusieurs : rewayahacademy.com.",
-   "dit": "Et pour tenir, à plusieurs : Rewayah academy point com.",
-   "en": "It's easier together: rewayahacademy.com"
-  }
+  { "id": "c1", "qui": "b", "texte": "Demain, je commence. Une heure de Coran par jour !", "en": "Tomorrow I'm starting. An hour of Quran a day!" },
+  { "id": "c2", "qui": "k", "texte": "Une heure ? Et la semaine prochaine ?", "en": "An hour? And next week?" },
+  { "id": "c3", "qui": "b", "texte": "La semaine prochaine…", "en": "Next week..." },
+  { "id": "c4", "qui": "k", "texte": "Je te comprends, j'ai fait pareil ! Commence par cinq minutes.", "en": "I get it, I did the same! Start with five minutes." },
+  { "id": "c5", "qui": "b", "texte": "Cinq minutes ? C'est presque rien !", "en": "Five minutes? That's almost nothing!" },
+  { "id": "c6", "qui": "k", "texte": "Sur une année, c'est plus de trente heures.", "en": "Over a year, that's more than thirty hours." },
+  { "id": "c7", "qui": "b", "texte": "Trente heures ?", "en": "Thirty hours?" },
+  { "id": "c8", "qui": "k", "texte": "Et le Prophète ﷺ a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.", "dit": "Et le Prophète, paix et salut sur lui, a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.", "en": "And the Prophet ﷺ said: the deeds Allah loves most are the regular ones, even if they're small." },
+  { "id": "c9", "qui": "b", "texte": "Donc, petit. Mais chaque jour.", "en": "So: small. But every day." },
+  { "id": "c10", "qui": "k", "texte": "Et toujours après la même prière. Comme ça, tu n'oublies pas.", "en": "And always after the same prayer. That way you don't forget." },
+  { "id": "c11", "qui": "b", "texte": "Et si je rate un jour ?", "en": "And if I miss a day?" },
+  { "id": "c12", "qui": "k", "texte": "Tu reprends le lendemain. Cinq minutes. Pas dix !", "en": "You pick it up the next day. Five minutes. Not ten!" },
+  { "id": "c13", "qui": "b", "texte": "Promis ! Et vous, ce sera après quelle prière ? Écrivez-le en commentaire.", "en": "Promise! What about you? After which prayer? Tell us in the comments." },
+  { "id": "c14", "qui": "k", "texte": "Et pour tenir, à plusieurs, on est là : rewayahacademy.com.", "dit": "Et pour tenir, à plusieurs, on est là : Rewayah academy point com.", "en": "It's easier together, and we're here: rewayahacademy.com" }
  ]
 }

@@ -1,5 +1,11 @@
 # Stratégie des 11 vidéos (22/12/2026)
 
+**Réponse du directeur, 22/12/2026, après les deux versions de la vidéo 6 : « J'aime bien les 2 styles surtout le dialogue, il
+faut juste que ça soit plus chaleureux entre les deux, avec une voix moins monotone, et plus naturelle c'est tout. »** Appliqué
+le jour même : le dialogue devient la règle (vidéos 1, 2, 3, 4, 5, 6, 8, 9, 11 ; une seule voix pour 7 et 10), ils se disent
+« tu », les voix jouent toute la conversation d'un seul souffle. Les textes de toutes les vidéos sont réécrits dans ce ton.
+En attente de lui : le choix des voix (vidéo 6, version A ou B), les premières phrases, les paroles religieuses.
+
 Réponse à la demande du directeur du 22/12 (`PASSATION-2026-12-22.md` §1). **Rien n'est publié. Rien n'est refait avant
 son accord, sauf deux exemples pour qu'il juge** : la vidéo 6 en deux versions (un présentateur, deux présentateurs) et la
 vidéo 11, la nouvelle « Comment s'inscrire ».
@@ -11,7 +17,7 @@ vidéo 11, la nouvelle « Comment s'inscrire ».
 
 ## 0. Ce qui est faux, bloqué ou non prouvé
 
-- **Le directeur n'a encore rien validé** de cette stratégie : ni les accroches, ni les textes, ni le dialogue.
+- **Le directeur aime le dialogue** (22/12) ; il n'a pas encore validé les accroches, les textes ni les nouvelles voix.
 - **Je n'entends pas les voix.** Elles sont contrôlées par transcription automatique et par mesures. Seule l'oreille du
   directeur prouve qu'une phrase est bien dite.
 - **Le site public et l'application se contredisent**, et cela touche les vidéos 9 et 11 :
@@ -48,9 +54,10 @@ vidéo 11, la nouvelle « Comment s'inscrire ».
 - **Le présentateur ne se présente plus à voix haute.** Son nom et celui de l'académie sont écrits dès la première seconde
   (le logo, l'étiquette). La règle du 19/12 (« vu et dit avant la 5e seconde ») était celle des publicités ; « d'abord
   donner, ensuite inviter » (21/12) est plus récente. Le nom est donc vu tout de suite, et dit à la fin.
-- **À deux quand il y a un doute, seul quand on montre ou qu'on touche.** À deux : l'un dit ce que la personne pense tout
-  bas, l'autre répond ; ils se vouvoient ; aucun n'est ridicule ; la parole de l'un s'écrit dans une bulle à la couleur de
-  son arche.
+- **À deux presque partout** (directeur, 22/12) ; une seule voix pour un rappel grave (7) et une scène racontée (10). À deux :
+  l'un dit ce que la personne pense tout bas, l'autre répond avec le sourire ; ils se disent « tu », comme un frère et une
+  sœur, et « vous » à la personne qui regarde ; aucun n'est ridicule ; la parole de l'un s'écrit dans une bulle à la couleur de
+  son arche. Règles du ton : `LISEZ-MOI.md` du studio, « Dialogue ».
 - **Anglais écrit de zéro**, plus petit, sous le français.
 
 ## 3. Les onze vidéos
@@ -59,15 +66,15 @@ vidéo 11, la nouvelle « Comment s'inscrire ».
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 4 | Laissez-le jouer | valeur | le jeu n'est pas l'ennemi du Coran (al-Ghazâlî) | Votre enfant est fatigué d'apprendre le Coran ? Laissez-le jouer. | dialogue, Khadija mène | envoyer |
 | 7 | Sept versets | valeur | la Fatiha apprise à son enfant se redit plus de 6 000 fois par an | Un jour, vos œuvres s'arrêteront. Sauf trois. | Khadija seule | envoyer |
-| 8 | Un seul signe | valeur | une seule voyelle à la fin de أَنْعَمْتَ change toute la phrase | Dans la Fatiha, un seul petit signe peut changer toute la phrase. | Bilal seul, démonstration | enregistrer |
-| 1 | Trop vieux ? | valeur | les compagnons ont appris adultes | Trop vieux pour apprendre le Coran ? | Bilal seul | envoyer |
-| 6 | Qui vous écoute ? | valeur | on n'entend pas ses propres erreurs | Quand vous récitez le Coran, qui vous écoute ? | **essai : seul et à deux** | envoyer |
-| 2 | Cœur ou chien ? | valeur | une seule lettre, ق, dans chaque Fatiha | En arabe, une seule lettre sépare le mot cœur du mot chien. | Bilal seul, démonstration | enregistrer |
+| 8 | Un seul signe | valeur | une seule voyelle à la fin de أَنْعَمْتَ change toute la phrase | Dans la Fatiha, un seul petit signe peut changer toute la phrase. | dialogue, Bilal montre, Khadija découvre | enregistrer |
+| 1 | Trop vieux ? | valeur | les compagnons ont appris adultes | Trop vieux pour apprendre le Coran ? | dialogue, Khadija demande, Bilal répond | envoyer |
+| 6 | Qui vous écoute ? | valeur | on n'entend pas ses propres erreurs | Quand vous récitez le Coran, qui vous écoute ? | **dialogue, faite** (voix A ou B au choix du directeur) | envoyer |
+| 2 | Cœur ou chien ? | valeur | une seule lettre, ق, dans chaque Fatiha | En arabe, une seule lettre sépare le mot cœur du mot chien. | dialogue, Bilal montre, Khadija n'y croit pas | enregistrer |
 | 3 | Cinq minutes | valeur | on arrête parce qu'on commence trop grand | Demain, je commence. Une heure de Coran par jour ! | dialogue, Bilal rêve, Khadija ramène | commenter |
 | 5 | La question à poser | valeur | « de qui l'avez-vous appris ? » | Avant de choisir un enseignant de Coran, posez-lui une question. | dialogue, Khadija mène | enregistrer |
 | 9 | Pas toujours | promotion | le présentiel d'abord, quand il existe | Faut-il apprendre le Coran en ligne ? « Pas toujours. » | dialogue franc | s'inscrire |
 | 10 | Ce soir, au dîner | promotion | toute la maison apprend, chacun sa classe | Imaginez. Ce soir, au dîner, votre enfant vous corrige. | Khadija raconte | s'inscrire en famille |
-| 11 | Après le bouton | promotion | ce qui se passe vraiment après « S'inscrire » | Des cours de Coran en ligne, d'accord. Mais que se passe-t-il quand on s'inscrit ? | dialogue et téléphone | s'inscrire |
+| 11 | Après le bouton | promotion | ce qui se passe vraiment après « S'inscrire » | Apprendre le Coran en ligne, d'accord. Mais comment ça se passe, en vrai ? | **dialogue et téléphone, faite** | s'inscrire |
 
 **Potentiel de partage (estimation de l'agent, aucune mesure avant publication)** : fort pour 4, 7, 8, 1, 6 et 9 (surprise,
 émotion, ou question qu'on se pose à soi-même) ; moyen pour 2 (il manque une vraie voix pour les deux lettres), 3, 5 et 10 ;
@@ -119,6 +126,6 @@ une lumière. On montre le temps, le texte, l'objet, la personne d'aujourd'hui.
 
 1. Lire les onze premières phrases et dire lesquelles ne lui plaisent pas.
 2. Relire les paroles religieuses (en bas de la page), surtout les deux points du §0.
-3. Dire, après avoir vu la vidéo 6 : un présentateur, ou deux.
+3. Choisir les voix de la vidéo 6 : A (nouvelles voix) ou B (timbres du 21/12). Fait : « surtout le dialogue » (22/12).
 4. Facultatif : un message vocal de dix secondes (« qalb », « kalb », la fin du verset 7), de lui ou d'un enseignant qui
    accepte d'être publié ; aucune voix de synthèse ne prononce bien ces lettres.

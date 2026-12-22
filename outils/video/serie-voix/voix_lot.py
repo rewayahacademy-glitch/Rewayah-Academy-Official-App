@@ -91,7 +91,7 @@ for qui in ("b", "k"):
         med = float(np.median([e["duree"] for e in bons]))
         droits = [e for e in bons if e["duree"] <= med * 1.25] or bons
         court = min(e["duree"] for e in droits)
-        choix = max(droits, key=lambda e: e["note"] * 2 + min(e["vie"], 5) * 0.08 - 0.6 * (e["duree"] / court - 1))
+        choix = max(droits, key=lambda e: e["note"] * 2 + min(e["vie"], 5) * 0.08 - 1.2 * (e["duree"] / court - 1))
         bilan[l["id"]] = {"choix": choix["n"], "essais": tous}
         subprocess.run(["cp", f"{sortie}/prises/{l['id']}.{choix['n']}.wav", f"{sortie}/{l['id']}.wav"], check=True)
         json.dump(bilan, open(f"{sortie}/bilan.json", "w"), ensure_ascii=False, indent=1)

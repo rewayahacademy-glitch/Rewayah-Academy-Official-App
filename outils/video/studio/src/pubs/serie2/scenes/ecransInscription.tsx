@@ -32,12 +32,11 @@ const Avance: React.FC<{ x: number; y: number; w: number; p: number }> = ({ x, y
   <div style={{ position: "absolute", left: x, top: y, width: w, height: 8, borderRadius: 9, backgroundColor: rgba(C.accent, 0.1) }}><div style={{ width: w * p, height: 8, borderRadius: 9, backgroundColor: C.violet }} /></div>
 );
 /** Une ligne à cocher ; `k` : choisie (0 à 1) ; `appui` : le doigt dessus (0 à 1). */
-const Choix: React.FC<{ y: number; h: number; titre: string; detail?: string; k?: number; appui?: number; carre?: boolean; rang?: string }> = ({ y, h, titre, detail, k = 0, appui = 0, carre, rang }) => (
+const Choix: React.FC<{ y: number; h: number; titre: string; detail?: string; k?: number; appui?: number; carre?: boolean }> = ({ y, h, titre, detail, k = 0, appui = 0, carre }) => (
   <div style={{ position: "absolute", left: 16, top: y, width: 358, height: h, borderRadius: 26, backgroundColor: k > 0.5 ? C.lilasPale : C.blanc, boxShadow: `inset 0 0 0 ${1 + k * 0.6}px ${k > 0.5 ? C.accent : "#8F889B"}`, transform: `scale(${1 - 0.025 * appui})`, display: "flex", alignItems: "center", gap: 12, padding: "0 16px" }}>
     <div style={{ width: 24, height: 24, borderRadius: carre ? 8 : 99, flex: "none", backgroundColor: k > 0.5 ? C.accent : "transparent", boxShadow: `inset 0 0 0 2px ${k > 0.5 ? C.accent : "#7C7589"}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <span style={{ transform: `scale(${k})`, display: "inline-flex" }}><I n="coche" c={C.blanc} t={15} /></span>
     </div>
-    {rang && k > 0.5 && <span style={{ fontWeight: 600, fontSize: 15, color: C.lavisTexte }}>{rang}</span>}
     <div>
       <div style={{ fontWeight: 600, fontSize: 17, color: k > 0.5 ? C.lavisTexte : C.encre }}>{titre}</div>
       {detail && <div style={{ fontWeight: 500, fontSize: 13.5, color: C.doux, marginTop: 3 }}>{detail}</div>}
@@ -88,25 +87,26 @@ export const EcranDemande: React.FC<{ accepte?: number }> = ({ accepte = 0 }) =>
 
 const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 const RANGS = ["1er", "2e", "3e"];
-/** 3. « Choisissez votre premier jour » ; `choisis` : avancement de chacun des trois jours (mardi, jeudi, samedi). */
+/** Le haut de chaque jour : la scène y pose le doigt. */
+export const HAUT_JOUR = (i: number) => 250 + i * 66;
+/** 3. « Choisissez vos trois jours » (choisir_classe_page.dart) ; `choisis` : avancement de chacun des trois jours. */
 export const EcranJours: React.FC<{ choisis?: [number, number, number]; appui?: [number, number, number]; jours?: [number, number, number] }> = ({ choisis = [0, 0, 0], appui = [0, 0, 0], jours = [1, 3, 5] }) => {
   const n = choisis.filter((x) => x > 0.5).length;
-  const rangs = jours.slice(0, n).map((j, i) => `${RANGS[i]} : ${JOURS[j]}`).join(" · ");
   return (
     <Page>
       <RondBouton x={16} y={56} n="retour" />
       <Avance x={76} y={75} w={112} p={0.28} />
       <Texte x={204} y={70} w={60} t={14}>1 sur 4</Texte>
       <RondBouton x={262} y={56} n="fermer" creux />
-      <Texte y={122} t={27} g={700} titre lh={1.24}>{n >= 3 ? "Vos trois jours" : `Choisissez votre ${["premier", "deuxième", "troisième"][n]} jour`}</Texte>
-      <Texte y={194} t={14} c={C.doux}>Une classe a trois séances par semaine, à la même heure.</Texte>
-      <Texte y={244} t={16.5} g={600}>{rangs || "\u00a0"}</Texte>
+      <Texte y={120} t={27} g={700} titre lh={1.24}>Choisissez vos trois jours</Texte>
+      <Texte y={160} t={14} c={C.doux}>Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où Yasmine est libre.</Texte>
+      <Texte y={214} t={16.5} g={600}>{jours.slice(0, n).map((j, i) => `${RANGS[i]} : ${JOURS[j]}`).join(" · ") || "\u00a0"}</Texte>
       {JOURS.map((j, i) => {
-        const r = jours.indexOf(i), k = r >= 0 ? choisis[r] : 0;
-        return <Choix key={j} y={278 + i * 64} h={52} titre={j} k={k} appui={r >= 0 ? appui[r] : 0} rang={r >= 0 ? RANGS[r] : undefined} />;
+        const r = jours.indexOf(i);
+        return <Choix key={j} y={HAUT_JOUR(i)} h={50} titre={j} carre k={r >= 0 ? choisis[r] : 0} appui={r >= 0 ? appui[r] : 0} />;
       })}
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 88, backgroundColor: C.blanc, boxShadow: `0 -1px 0 ${C.filet}`, transform: `translateY(${n >= 3 ? 0 : 20}px)` }} />
-      {n >= 3 ? <Bouton y={774} texte="Continuer" pilule /> : <Texte y={798} t={14} c={C.doux} centre>{n === 2 ? "Choisissez encore 1 jour." : `Choisissez encore ${3 - n} jours.`}</Texte>}
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: n >= 3 ? 88 : 60, backgroundColor: C.blanc, boxShadow: `0 -1px 0 ${C.filet}` }} />
+      {n >= 3 ? <Bouton y={774} texte="Continuer" pilule /> : <Texte y={804} t={14} c={C.doux} centre>{n === 2 ? "Choisissez encore 1 jour." : `Choisissez encore ${3 - n} jours.`}</Texte>}
     </Page>
   );
 };

@@ -5,7 +5,7 @@
 set -euo pipefail
 ICI="$(cd "$(dirname "$0")" && pwd)"; STUDIO="$ICI/../studio"; PY=/opt/outils-video/.venv/bin/python
 # (Dans une session cloud, mettre une tâche en pause avec kill -STOP l'arrête pour de bon : on attend, c'est tout.)
-if ps -eo comm,args | awk '$1 ~ /^python/ && /voix_lot.py/' | grep -q .; then echo "Des voix se fabriquent : attendre avant de rendre."; exit 3; fi
+if ps -eo comm,args | awk '$1 ~ /^python/ && /voix_lot.py|dialogue.py|timbre.py/' | grep -q .; then echo "Des voix se fabriquent : attendre avant de rendre."; exit 3; fi
 cd "$STUDIO"; mkdir -p out
 npx tsc --noEmit -p .
 PAQUET="$(mktemp -d)"; trap 'rm -rf "$PAQUET"' EXIT

@@ -1,88 +1,18 @@
 {
  "video": "V08",
  "titre": "Un seul signe",
- "forme": "seul",
+ "forme": "dialogue",
  "lignes": [
-  {
-   "id": "h1",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Dans la Fatiha, un seul petit signe peut changer toute la phrase.",
-   "en": "In Al-Fatiha, one tiny mark can change the whole sentence."
-  },
-  {
-   "id": "h2",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Regardez la fin de ce mot.",
-   "en": "Look at the end of this word."
-  },
-  {
-   "id": "h3",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Le trait est au-dessus. Il veut dire : Toi. Ceux que Tu as comblés.",
-   "en": "The stroke is on top. It means You. Those You have blessed."
-  },
-  {
-   "id": "h4",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Changez ce signe, et vous dites : ceux que j'ai comblés.",
-   "en": "Change that mark, and you're saying: those I have blessed."
-  },
-  {
-   "id": "h5",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Vous parliez à Allah. Et soudain, vous parlez de vous.",
-   "en": "You were talking to Allah. Suddenly you're talking about yourself."
-  },
-  {
-   "id": "h6",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Un grand savant de la récitation donnait déjà cet exemple, il y a six cents ans.",
-   "en": "A great scholar of recitation was already giving this example six hundred years ago."
-  },
-  {
-   "id": "h7",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Vous ne le saviez pas ? Maintenant, vous le savez.",
-   "en": "You didn't know? Now you do."
-  },
-  {
-   "id": "h8",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "À votre prochaine prière, ralentissez sur ce mot.",
-   "en": "Next time you pray, slow down on this word."
-  },
-  {
-   "id": "h9",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Enregistrez la vidéo, et montrez-la à vos enfants.",
-   "en": "Save this video, and show it to your kids."
-  },
-  {
-   "id": "h10",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Et pour qu'on vous écoute : rewayahacademy.com.",
-   "dit": "Et pour qu'on vous écoute : Rewayah academy point com.",
-   "en": "To have someone listen to you: rewayahacademy.com"
-  }
+  { "id": "h1", "qui": "b", "texte": "Dans la Fatiha, un seul petit signe peut changer toute la phrase.", "en": "In Al-Fatiha, one tiny mark can change the whole sentence." },
+  { "id": "h2", "qui": "k", "texte": "Un seul ? Montre-moi !", "en": "Just one? Show me!" },
+  { "id": "h3", "qui": "b", "texte": "Regarde la fin de ce mot. Le trait est au-dessus. Il veut dire : Toi. Ceux que Tu as comblés.", "en": "Look at the end of this word. The stroke is on top. It means You. Those You have blessed." },
+  { "id": "h4", "qui": "k", "texte": "Et si je change le trait ?", "en": "And if I change the stroke?" },
+  { "id": "h5", "qui": "b", "texte": "Tu dis : ceux que j'ai comblés.", "en": "You're saying: those I have blessed." },
+  { "id": "h6", "qui": "k", "texte": "Oh… On parlait à Allah. Et soudain, on parle de soi.", "en": "Oh… We were talking to Allah. And suddenly we're talking about ourselves." },
+  { "id": "h7", "qui": "b", "texte": "Un grand savant de la récitation donnait déjà cet exemple, il y a six cents ans.", "en": "A great scholar of recitation was already giving this example six hundred years ago." },
+  { "id": "h8", "qui": "k", "texte": "Et moi, je ne le savais pas !", "en": "And I didn't know!" },
+  { "id": "h9", "qui": "b", "texte": "Maintenant, tu le sais. À ta prochaine prière, ralentis sur ce mot.", "en": "Now you do. Next time you pray, slow down on this word." },
+  { "id": "h10", "qui": "k", "texte": "Enregistrez la vidéo, et montrez-la à vos enfants.", "en": "Save this video, and show it to your kids." },
+  { "id": "h11", "qui": "b", "texte": "Et pour qu'on vous écoute, on est là : rewayahacademy.com.", "dit": "Et pour qu'on vous écoute, on est là : Rewayah academy point com.", "en": "And to have someone listen to you, we're here: rewayahacademy.com" }
  ]
 }

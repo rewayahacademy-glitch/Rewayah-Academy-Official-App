@@ -90,6 +90,7 @@ os.makedirs(f"{STUDIO}/public/audio/{video}", exist_ok=True)
 os.makedirs(f"{STUDIO}/src/pubs/serie2/mesures", exist_ok=True)
 sortie = f"{STUDIO}/src/pubs/serie2/mesures/{video}.json"
 mesures = {}
+coupes = {}  # ce qu'on a gardé de chaque fichier [début, durée] : une autre voix sur la même parole se coupe pareil
 
 for l in lignes:
     src = f"{voix}/{l['id']}.wav"
@@ -138,6 +139,7 @@ for l in lignes:
         y[-n2:] *= np.linspace(1, 0, n2)[:, None]
         sf.write(f"{STUDIO}/public/audio/{video}/{l['id']}.wav", y, sr, subtype="PCM_16")
         mono = y.mean(1); duree = len(mono) / sr
+    coupes[l["id"]] = [round(a / sr, 4), round(duree, 4)]
     # Un bruit au milieu d'une pause se signale, il ne se coupe pas tout seul.
     for k in range(len(bornes) - 1):
         g0, g1 = fin[bornes[k][1] - 1] + 0.14, deb[bornes[k + 1][0]] - 0.04
@@ -190,5 +192,6 @@ for l in lignes:
     print(f"{l['id']} {duree:.2f}s note={note:.2f} {' '.join(f'{m}@{t[0]:.2f}' for m, t in zip(ecrits, t_ecrits))}", flush=True)
     print("   ", "".join(piste), flush=True)
 
+json.dump(coupes, open(f"{voix}/coupes.json", "w"))
 json.dump(mesures, open(sortie, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("CALE", sortie)

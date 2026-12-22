@@ -3,6 +3,25 @@
 La session qui a produit les 11 vidéos s'arrête ici. Tout ce qu'il faut pour continuer est dans ce fichier, dans le dépôt
 et dans le dépôt Hugging Face **privé** `rewayah/voix-rewayah`. Ne rien redemander au directeur qui soit écrit ici.
 
+## 0. Suite donnée le 22/12/2026 (lire d'abord)
+
+- Stratégie, textes, images prévues, contradictions trouvées : `STRATEGIE-2026-12-22.md`. Page du directeur :
+  https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH (source : `outils/video/serie-voix/page-strategie/`).
+- Nouveau moteur, nouveaux présentateurs, nouvelle chaîne de fabrication : `outils/video/studio/src/pubs/serie2/LISEZ-MOI.md`.
+  Il remplace les §3 et §6 ci-dessous pour toute vidéo refaite ; les vidéos du 21/12 restent dans `src/pubs/serie/`.
+- Premier envoi : la vidéo 6 en deux versions (à deux, un seul). **Réponse du directeur (22/12) : « J'aime bien les 2 styles
+  surtout le dialogue, il faut juste que ça soit plus chaleureux entre les deux, avec une voix moins monotone, et plus
+  naturelle c'est tout. »** Deuxième envoi le même jour : la vidéo 6 à deux, plus chaleureuse, avec deux paires de voix (A :
+  nouvelles voix ; B : timbres du 21/12), et « Comment s'inscrire » dans le même ton. **Il doit encore choisir A ou B ; rien
+  n'est publié.** Les neuf autres (textes déjà réécrits dans ce ton) se font après son choix.
+- La méthode des voix a changé : tout le dialogue d'un seul souffle (`dialogue.py`), plus de phrases lues une par une.
+  La règle « Sayyid Bilal : ref_b, Sayyida Khadija : voix A » du §4 est suspendue à son choix.
+- Dépôt Hugging Face privé, sous `serie-2026-12/` : `studio-public/audio/v06d`, `v06s`, `v11`, `bruits`,
+  `studio-public/silhouette`, `videos-essai-2026-12-22`. `restaurer.sh` les remet en place.
+- Appris ce jour-là : dans une session cloud, mettre une tâche en pause (`kill -STOP`) l'arrête pour de bon ; la voix de
+  synthèse ajoute des bruits après le dernier mot (`caler2.py` les coupe) ; « sourate » se dit mal une fois sur deux
+  (choisir la prise) ; « Même lui avait » s'entend « avec » dans la voix de Sayyid Bilal (écrire « Même lui, il avait »).
+
 ## 1. La demande du directeur, mot pour mot (22/12/2026)
 
 > Ok, je suis, disons, presque satisfait. Maintenant, ce que je veux, que tu transfères tout à une nouvelle session Opus

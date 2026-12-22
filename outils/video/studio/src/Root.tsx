@@ -54,7 +54,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V10" component={V10} durationInFrames={M10.images} {...format} />
     <Composition id="V06S" component={V06S} durationInFrames={M06S.images} {...format} />
     <Composition id="V11" component={V11} durationInFrames={M11.images} {...format} />
-    <Composition id="V06D" component={V06D} durationInFrames={M06D.images} {...format} />
+    <Composition id="V06D" component={V06D} defaultProps={{ dossier: "v06d" }} durationInFrames={M06D.images} {...format} />
     <Composition id="QueVoitUnParent" component={QueVoitUnParent} durationInFrames={DUREE_QUE_VOIT_UN_PARENT} {...format} />
     <Composition id="LaTable" component={LaTable} durationInFrames={DUREE_LA_TABLE} {...format} />
     <Folder name="Apercus">

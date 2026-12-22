@@ -61,6 +61,8 @@ export type Role = {
   lacet?: Cle<number>[];
   tangage?: Cle<number>[];
   roulis?: Cle<number>[];
+  /** Le buste se penche vers l'autre (1) ou s'en éloigne (-1). Par défaut, en duo : celui qui écoute se penche un peu. */
+  elan?: Cle<number>[];
   geste?: [string | 0, NomGeste | null, { x: number; y: number }?][];
 };
 export type Texte = "bulle" | "titre" | "sous" | "aucun";
@@ -91,8 +93,8 @@ const etatDe = (m: Moteur, jeux: Record<string, Jeu>, q: Qui, seul: boolean, t: 
   if (montre < 0.004) return null;
   const haut = val("y", POSE), grandeur = val("taille", POSE);
   const versAutre = q === "k" ? 0.55 : -0.55;
-  const role = (k: "lacet" | "tangage" | "roulis", defaut: (j: Jeu, id: string) => number) =>
-    piste(cles(m, jeux, q, (r, j, id) => r?.[k] ?? [[0, defaut(j, id)]]), t, k === "lacet" ? { vitesse: 12, amorti: 0.85 } : DOUX);
+  const role = (k: "lacet" | "tangage" | "roulis" | "elan", defaut: (j: Jeu, id: string) => number) =>
+    piste(cles(m, jeux, q, (r, j, id) => r?.[k] ?? [[0, defaut(j, id)]]), t, k === "lacet" ? { vitesse: 12, amorti: 0.85 } : k === "elan" ? { vitesse: 8, amorti: 1 } : DOUX);
   const lacet = role("lacet", (j, id) => {
     const parle = m.ligne(id).qui === q;
     if (j.cadre === "gros" || j.cadre === "moyen") return 0;
@@ -101,6 +103,8 @@ const etatDe = (m: Moteur, jeux: Record<string, Jeu>, q: Qui, seul: boolean, t: 
     return parle ? 0 : versAutre * 0.8;
   });
   const parleIci = (id: string) => m.ligne(id).qui === q;
+  // Deux personnes qui s'écoutent se penchent l'une vers l'autre (4 degrés au plus : personne ne sort de son arche).
+  const penche = seul ? 0 : role("elan", (j, id) => (j.cadre === "duo" ? (parleIci(id) ? 0.3 : 0.6) : 0)) * (q === "k" ? 4 : -4);
   const ecoute = piste(m.IDS.map((id) => [m.debutPlan(id), parleIci(id) ? 0 : 1]), t, DOUX);
   // Le visage : chaque réglage est une piste à part.
   const vis = m.IDS.flatMap((id) => (jeux[id][q]?.visages ?? [[0, parleIci(id) ? "neutre" : "neutre"] as Cle<NomExpression>]).map(([w, v]) => [instantDe(m, id, w), EXPRESSIONS[v]] as [number, Visage])).sort((x, y) => x[0] - y[0]);
@@ -118,7 +122,7 @@ const etatDe = (m: Moteur, jeux: Record<string, Jeu>, q: Qui, seul: boolean, t: 
   const bouche = m.boucheDe(q, t), force = m.forceDe(q, t);
   return {
     qui: q, x: val("x", POSE), y: haut, taille: grandeur, base: Math.min(val("base", POSE), haut - 0.026 * grandeur), montre, t: t + (q === "k" ? 40 : 0),
-    lacet, tangage: role("tangage", () => 0), roulis: role("roulis", () => 0), regard: { x: lacet * 0.25, y: 0 }, visage, bouche, force, ecoute, geste,
+    lacet, tangage: role("tangage", () => 0), roulis: role("roulis", () => 0), regard: { x: lacet * 0.25, y: 0 }, visage, bouche, force, ecoute, geste, penche,
   };
 };
 

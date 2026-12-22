@@ -1,88 +1,17 @@
 {
  "video": "V02",
  "titre": "Cœur ou chien ?",
- "forme": "seul",
+ "forme": "dialogue",
  "lignes": [
-  {
-   "id": "b1",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "En arabe, une seule lettre sépare le mot cœur du mot chien.",
-   "en": "In Arabic, a single letter separates the word heart from the word dog."
-  },
-  {
-   "id": "b2",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Ici, le cœur. Là, le chien.",
-   "en": "This one is heart. That one is dog."
-  },
-  {
-   "id": "b3",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Regardez bien la première lettre.",
-   "en": "Look closely at the first letter."
-  },
-  {
-   "id": "b4",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Pour le cœur, c'est tout le fond de la langue qui monte.",
-   "en": "For heart, the very back of your tongue goes up."
-  },
-  {
-   "id": "b5",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Pour le chien, la langue touche un peu plus en avant.",
-   "en": "For dog, your tongue touches a little further forward."
-  },
-  {
-   "id": "b6",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Un tout petit écart. Et le sens n'est plus le même.",
-   "en": "A tiny gap, and it's a different word."
-  },
-  {
-   "id": "b7",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Cette lettre du fond, vous la dites dans chaque Fatiha.",
-   "en": "That back letter? You say it in every Fatiha."
-  },
-  {
-   "id": "b8",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "À votre prochaine prière, écoutez-vous sur ce mot.",
-   "en": "Next time you pray, listen to yourself on this word."
-  },
-  {
-   "id": "b9",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Et enregistrez la vidéo, pour comparer les deux lettres.",
-   "en": "And save this video, so you can compare the two letters."
-  },
-  {
-   "id": "b10",
-   "qui": "b",
-   "exag": 0.65,
-   "cfg": 0.35,
-   "texte": "Pour être écouté et corrigé : rewayahacademy.com.",
-   "dit": "Pour être écouté et corrigé : Rewayah academy point com.",
-   "en": "To be heard and corrected: rewayahacademy.com"
-  }
+  { "id": "b1", "qui": "b", "texte": "En arabe, une seule lettre sépare le mot cœur du mot chien.", "en": "In Arabic, a single letter separates the word heart from the word dog." },
+  { "id": "b2", "qui": "k", "texte": "Une seule lettre ? Tu plaisantes !", "en": "One letter? You're kidding!" },
+  { "id": "b3", "qui": "b", "texte": "Regarde. Ici, le cœur. Là, le chien.", "en": "Look. This one is heart. That one is dog." },
+  { "id": "b4", "qui": "k", "texte": "Ah oui, c'est la première lettre !", "en": "Oh, it's the first letter!" },
+  { "id": "b5", "qui": "b", "texte": "Pour le cœur, c'est tout le fond de la langue qui monte. Pour le chien, elle touche un peu plus en avant.", "en": "For heart, the very back of your tongue goes up. For dog, it touches a little further forward." },
+  { "id": "b6", "qui": "k", "texte": "Un tout petit écart, et le sens n'est plus le même.", "en": "Such a tiny gap, and it's a different word." },
+  { "id": "b7", "qui": "b", "texte": "Et cette lettre du fond, tu la dis dans chaque Fatiha.", "en": "And that back letter? You say it in every Fatiha." },
+  { "id": "b8", "qui": "k", "texte": "Alors, à ma prochaine prière, je m'écoute sur ce mot !", "en": "Then next time I pray, I'll listen to myself on that word!" },
+  { "id": "b9", "qui": "b", "texte": "Enregistrez la vidéo, pour comparer les deux lettres.", "en": "Save this video, so you can compare the two letters." },
+  { "id": "b10", "qui": "k", "texte": "Et pour être écouté et corrigé, on est là : rewayahacademy.com.", "dit": "Et pour être écouté et corrigé, on est là : Rewayah academy point com.", "en": "And to be heard and corrected, we're here: rewayahacademy.com" }
  ]
 }

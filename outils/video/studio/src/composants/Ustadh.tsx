@@ -84,6 +84,14 @@ export const EXPRESSIONS: Record<string, Visage> = {
   enthousiaste: { sourcils: 0.6, arriere: 0, inquiet: 0, yeux: 1.12, rieurs: 0.5, clin: 0, ouvre: 0.5, large: 1.2, courbe: 1, dents: 1, tete: -3, rire: 0 },
   /** Une parole religieuse ou un sujet sérieux : visage calme, aucun sourire, même quand il parle. */
   grave: { sourcils: 0.05, arriere: 0, inquiet: 0.22, yeux: 0.94, rieurs: 0, clin: 0, ouvre: 0, large: 0.94, courbe: -0.08, dents: 0, tete: 0, rire: 0 },
+  /** Pour le dialogue (directeur, 22/12/2026 : « plus chaleureux entre les deux ») : un sourire doux, bouche fermée, tête un peu penchée. */
+  tendre: { sourcils: 0.14, arriere: 0, inquiet: 0.22, yeux: 0.9, rieurs: 0.55, clin: 0, ouvre: 0, large: 1.06, courbe: 0.78, dents: 0, tete: -3, rire: 0 },
+  /** Il pose la question en souriant : on a envie de répondre. */
+  invite: { sourcils: 0.5, arriere: 0, inquiet: 0.12, yeux: 1.04, rieurs: 0.4, clin: 0, ouvre: 0.04, large: 1.06, courbe: 0.68, dents: 0.5, tete: 3, rire: 0 },
+  /** Prêt à rire : le sourire est grand, les yeux plissés, les épaules bougent à peine. */
+  amuse: { sourcils: 0.42, arriere: 0, inquiet: 0.1, yeux: 0.8, rieurs: 0.9, clin: 0, ouvre: 0.2, large: 1.16, courbe: 1, dents: 1, tete: 3, rire: 0.35 },
+  /** Ce qu'il vient d'entendre le touche. */
+  touche: { sourcils: 0.3, arriere: 0, inquiet: 0.62, yeux: 1, rieurs: 0.12, clin: 0, ouvre: 0.04, large: 0.96, courbe: 0.16, dents: 0, tete: 4, rire: 0 },
   gene: { sourcils: 0.4, arriere: 0, inquiet: 1, yeux: 0.95, rieurs: 0.2, clin: 0, ouvre: 0.1, large: 1, courbe: -0.35, dents: 0.7, tete: 7, rire: 0 },
 };
 export type NomExpression = keyof typeof EXPRESSIONS;
