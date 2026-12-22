@@ -93,12 +93,15 @@ heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures 
 
 **Le paiement, vérifié le 22 décembre :** le chemin marche jusqu'à la banque. Sur 45 essais, 3 ont présenté une carte. Deux
 ont été refusés par la banque, faute d'argent sur la carte prépayée ; un autre a échoué à la confirmation. Aucun n'a abouti :
-il faut un essai avec une carte alimentée. Dans Stripe, Google Pay est éteint et l'adresse de l'application n'est pas
-déclarée : ni Apple Pay ni Google Pay ne peuvent apparaître. Le relevé bancaire des familles affiche « PISI-REWAYAH
+il faut un essai avec une carte alimentée. L'adresse de l'application est
+déclarée chez Stripe depuis le 23 décembre (Apple Pay). Google Pay reste à allumer dans votre compte Stripe. Le relevé bancaire des familles affiche « PISI-REWAYAH
 ACADEMY ».
 
-**Les magasins d'applications, étude faite, rien de lancé :** Android est possible sans commission si l'application ne vend
-rien. Sur iPhone, Apple veut sa commission pour les cours en petit groupe. L'étude est dans `ETUDE-MAGASINS-2026-12-22.md`.
+**Les magasins d'applications :** c'est possible sans que l'académie paie de commission. L'application des magasins ne vendra
+rien ; les familles paieront sur le site. Il faut deux comptes à votre nom d'entreprise, chez Google et chez Apple.
+
+**Les supports payants :** leur argent passera par un second compte Stripe, à part des cours. Un achat ouvrira le support à
+toute la famille. Il manque votre second compte et votre accord sur les images.
 
 **À essayer :** ouvrir vous-même un lien de promotion, puis revenir sur la page des liens : la visite doit s'afficher.
 **Pas encore prouvé :** un reçu, tant qu'aucun vrai paiement n'est passé.

@@ -23,7 +23,7 @@ CREATE FUNCTION pg_temp.fichier(s text) RETURNS text LANGUAGE sql AS $$
 CREATE FUNCTION pg_temp.liste(s text) RETURNS boolean LANGUAGE sql AS $$ SELECT private.n4_ressource_lisible(pg_temp.u('r-' || s)) $$;
 CREATE FUNCTION pg_temp.evt(p_id text, p_type text, p_cmd uuid, p_session text, p_pi text, p_statut text, p_montant bigint)
 RETURNS text LANGUAGE sql AS $$
-  SELECT public.support_evenement_stripe(p_id, p_type, 'live', p_cmd, p_session, p_pi, p_statut, p_montant, 'usd') $$;
+  SELECT public.support_evenement_stripe('sp-' || p_id, p_type, 'live', p_cmd, p_session, p_pi, p_statut, p_montant, 'usd') $$;
 
 INSERT INTO auth.users (id, email) SELECT pg_temp.u(n), 'sp-' || n || '@test.invalid'
   FROM unnest(ARRAY['adm', 'mere', 'pere', 'enfant', 'voisine', 'prof', 'compta']) n;
@@ -154,7 +154,8 @@ SELECT pg_temp.vrai(pg_temp.evt('evt_2', 'checkout.session.completed', current_s
   = 'ouvert', '5. payé, ouvert');
 SELECT pg_temp.vrai(pg_temp.evt('evt_2', 'checkout.session.completed', current_setting('sp.cmd')::uuid, 'cs_live_1', 'pi_1', 'paid', 900)
   = 'doublon' AND pg_temp.evt('evt_3', 'checkout.session.completed', current_setting('sp.cmd')::uuid, 'cs_live_1', 'pi_1', 'paid', 900)
-  = 'deja_ouvert' AND (SELECT count(*) = 1 FROM private.supports_droits), '5. un paiement, un seul droit');
+  = 'deja_ouvert', '5. un événement rejoué ne fait rien');
+SELECT pg_temp.vrai((SELECT count(*) = 1 FROM private.supports_droits), '5. un paiement, un seul droit');
 SELECT pg_temp.qui(pg_temp.u('mere'));
 SELECT pg_temp.vrai(pg_temp.liste('a') AND pg_temp.fichier('a') = 'aucun' AND NOT pg_temp.liste('b'), '5. la titulaire lit, rien de plus');
 SELECT pg_temp.vrai((SELECT o -> 1 ->> 'possede' = 'true' AND o -> 0 ->> 'dejaEus' = '1' FROM (SELECT public.supports_en_vente() o) x),
@@ -183,22 +184,26 @@ SELECT pg_temp.qui(pg_temp.u('voisine'));
 SELECT set_config('sp.cmd2', public.support_commander(current_setting('sp.pack')::uuid, pg_temp.u('cle2'), true) ->> 'commandeId', true);
 SELECT public.support_attacher_session(current_setting('sp.cmd2')::uuid, pg_temp.u('voisine'), NULL, 'cs_live_3', 'live');
 SELECT pg_temp.vrai(pg_temp.evt('evt_4', 'checkout.session.completed', current_setting('sp.cmd2')::uuid, 'cs_live_3', 'pi_2', 'paid', 100)
-  = 'montant_incoherent' AND NOT pg_temp.liste('b'), '5. un montant faux n''ouvre rien');
+  = 'montant_incoherent', '5. un montant faux est vu');
+SELECT pg_temp.vrai(NOT pg_temp.liste('b'), '5. un montant faux n''ouvre rien');
 SELECT set_config('sp.cmd3', public.support_commander(current_setting('sp.pack')::uuid, pg_temp.u('cle3'), true) ->> 'commandeId', true);
 SELECT public.support_attacher_session(current_setting('sp.cmd3')::uuid, pg_temp.u('voisine'), NULL, 'cs_live_4', 'live');
 SELECT pg_temp.vrai(pg_temp.evt('evt_5', 'checkout.session.expired', current_setting('sp.cmd3')::uuid, 'cs_live_4', NULL, 'unpaid', 1500)
   = 'perime', '5. une session abandonnée se périme');
 SELECT public.support_attacher_session(current_setting('sp.cmd3')::uuid, pg_temp.u('voisine'), 'cs_live_4', 'cs_live_5', 'live');
 SELECT pg_temp.vrai(pg_temp.evt('evt_6', 'checkout.session.completed', current_setting('sp.cmd3')::uuid, 'cs_live_5', 'pi_3', 'paid', 1500)
-  = 'ouvert' AND pg_temp.liste('a') AND pg_temp.liste('b'), '5. le pack ouvre tous ses supports');
+  = 'ouvert', '5. la session qui remplace est payée');
+SELECT pg_temp.vrai(pg_temp.liste('a') AND pg_temp.liste('b'), '5. le pack ouvre tous ses supports');
 
 -- 6. Remboursement et contestation.
-SELECT pg_temp.vrai(pg_temp.evt('evt_7', 'charge.refunded', NULL, NULL, 'pi_3', NULL, 500) = 'rembourse_en_partie' AND pg_temp.liste('b'),
-  '6. un geste partiel laisse le support ouvert');
-SELECT pg_temp.vrai(pg_temp.evt('evt_8', 'charge.dispute.created', NULL, NULL, 'pi_3', 'needs_response', 1500) = 'conteste'
-  AND NOT pg_temp.liste('b'), '6. une contestation ferme');
-SELECT pg_temp.vrai(pg_temp.evt('evt_9', 'charge.dispute.closed', NULL, NULL, 'pi_3', 'won', 1500) = 'contestation_gagnee'
-  AND pg_temp.liste('b'), '6. gagnée, elle rouvre');
+SELECT pg_temp.vrai(pg_temp.evt('evt_7', 'charge.refunded', NULL, NULL, 'pi_3', NULL, 500) = 'rembourse_en_partie', '6. un geste partiel');
+SELECT pg_temp.vrai(pg_temp.liste('b'), '6. un geste partiel laisse le support ouvert');
+SELECT pg_temp.vrai(pg_temp.evt('evt_8', 'charge.dispute.created', NULL, NULL, 'pi_3', 'needs_response', 1500) = 'conteste',
+  '6. une contestation');
+SELECT pg_temp.vrai(NOT pg_temp.liste('b'), '6. une contestation ferme');
+SELECT pg_temp.vrai(pg_temp.evt('evt_9', 'charge.dispute.closed', NULL, NULL, 'pi_3', 'won', 1500) = 'contestation_gagnee',
+  '6. une contestation gagnée');
+SELECT pg_temp.vrai(pg_temp.liste('b'), '6. gagnée, elle rouvre');
 
 -- 7. Les ventes : 900 à 60 %, puis 1500 dont 500 rendus à 60 %.
 SELECT pg_temp.qui(pg_temp.u('compta'));
@@ -209,7 +214,7 @@ SELECT pg_temp.vrai((SELECT jsonb_array_length(v) = 1 AND v -> 0 ->> 'partenaire
   '7. la part de chacun');
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.commandes_recharge WHERE titulaire IN (pg_temp.u('mere'), pg_temp.u('voisine')))
   AND NOT EXISTS (SELECT 1 FROM public.wallets w WHERE w.household_id IN (pg_temp.u('f1'), pg_temp.u('f2')))
-  AND NOT EXISTS (SELECT 1 FROM public.paiement_webhooks WHERE evenement_id LIKE 'evt\_%'), '7. rien n''est entré chez les cours');
+  AND NOT EXISTS (SELECT 1 FROM public.paiement_webhooks WHERE evenement_id LIKE 'sp-evt\_%'), '7. rien n''est entré chez les cours');
 SELECT pg_temp.vrai(pg_temp.evt('evt_10', 'charge.refunded', NULL, NULL, 'pi_1', NULL, 900) = 'rembourse', '7. tout rendu');
 SELECT pg_temp.qui(pg_temp.u('mere'));
 SELECT pg_temp.vrai(NOT pg_temp.liste('a') AND pg_temp.fichier('a') = '42501', '7. tout rendu, le support se ferme');

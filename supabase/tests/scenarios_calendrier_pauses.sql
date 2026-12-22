@@ -305,7 +305,11 @@ SELECT pg_temp.qui(pg_temp.u('e2'), 'student', pg_temp.u('f1'));
 SET LOCAL ROLE authenticated;
 SELECT public.etape_eleve_lecture(pg_temp.u('e2')) -> 'etape' ->> 'recul_jours' AS dix_ans \gset r7_
 RESET ROLE;
-SELECT pg_temp.vrai(:'r5_tuteur_e1' = '20' AND :'r5_date_e1' = (pg_temp.auj() + 90)::text
+SELECT pg_temp.vrai(:'r5_tuteur_e1' = '20' AND :'r5_date_e1'
+                      -- Depuis le jour d'entrée écrit par la base (jour UTC), pas depuis « aujourd'hui » à Riyad : entre
+                      -- 21 h et minuit UTC, les deux jours diffèrent.
+                      = (SELECT (f.entree_etape_le + 90)::text FROM public.eleve_etape_en_cours f
+                          WHERE f.student_id = pg_temp.u('e1'))
                     AND :'r6_enfant_recul' = 'NUL' AND :'r6_enfant_date' = 'NUL'
                     AND :'r7_dix_ans' = '20',
   'la lecture unique de l''etape montre le recul au tuteur et a l''eleve de 10 ans ; l''enfant de 6 a 9 ans ne recoit ni recul ni date limite');
