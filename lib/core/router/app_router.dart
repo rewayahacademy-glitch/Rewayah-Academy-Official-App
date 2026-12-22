@@ -4909,7 +4909,7 @@ class _CoquilleStudio extends ConsumerWidget {
                   : () => retourBureau(context, repli: Routes.adminStudio),
               child: PagesOuvertesCoquille(
                 chemins: const <String>{Routes.adminPersonnesCandidatures},
-                child: child,
+                child: _BureauRestreint(child: child),
               ),
             ),
           ),

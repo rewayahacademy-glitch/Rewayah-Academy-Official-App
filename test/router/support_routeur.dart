@@ -33,6 +33,7 @@ import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
+import 'package:rewayah_academy/features/compte/espaces_compte.dart';
 
 import '../parcours/faux_service_offres.dart';
 import '../support/harnais.dart';
@@ -219,3 +220,9 @@ String lieu(GoRouter routeur) =>
             ? routeur.routerDelegate.currentConfiguration.uri
             : routeur.state.uri)
         .toString();
+
+/// La coquille ou la direction confie son travail a une personne (le Studio, ou
+/// le bureau quand elle a d'autres droits).
+final Finder coquilleBureau = find.byWidgetPredicate(
+  (Widget w) => w is MarqueContexte && w.espace == EspaceTravail.bureau,
+);

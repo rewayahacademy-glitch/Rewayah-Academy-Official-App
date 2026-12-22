@@ -41,7 +41,6 @@ import 'package:rewayah_academy/core/session/atterrissage_adulte.dart';
 import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
-import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/features/compte/espaces_compte.dart';
 import 'package:rewayah_academy/features/notifications/cloche/annonces_cloche.dart';
@@ -244,7 +243,7 @@ void main() {
         );
         r.go(_bureau);
         await tester.pumpAndSettle();
-        expect(find.byType(AdminShell), findsOneWidget);
+        expect(coquilleBureau, findsOneWidget);
         await _laisserPartirLAvis(tester);
 
         // L'alerte touchee : le travailleur du push mene l'onglet a sa cible
@@ -256,7 +255,7 @@ void main() {
 
         expect(_ici(r), Routes.enseignantJournee);
         expect(find.byType(NavShell), findsOneWidget);
-        expect(find.byType(AdminShell), findsNothing);
+        expect(coquilleBureau, findsNothing);
         expect(_actif(tester), EspaceTravail.enseignement);
         _attendreAnnonce(
           t.nav.espaces.dans.enseignant,
@@ -267,7 +266,7 @@ void main() {
         await tester.tap(find.text(t.nav.espaces.revenir.bureau));
         await tester.pumpAndSettle();
         expect(_ici(r), _bureau);
-        expect(find.byType(AdminShell), findsOneWidget);
+        expect(coquilleBureau, findsOneWidget);
       });
     }
 
@@ -288,7 +287,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Un dossier vous est confié'), findsNothing);
       expect(_ici(r), _bureau);
-      expect(find.byType(AdminShell), findsOneWidget);
+      expect(coquilleBureau, findsOneWidget);
       _attendreAnnonce(
         t.nav.espaces.dans.bureau,
         t.nav.espaces.revenir.enseignant,
@@ -311,7 +310,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(_ici(r), _bureau);
-      expect(find.byType(AdminShell), findsOneWidget);
+      expect(coquilleBureau, findsOneWidget);
       _attendreAnnonce(
         t.nav.espaces.dans.bureau,
         t.nav.espaces.revenir.enseignant,
@@ -348,7 +347,7 @@ void main() {
       await tester.tap(ouvrir);
       await tester.pumpAndSettle();
       expect(_ici(r), _bureau);
-      expect(find.byType(AdminShell), findsOneWidget);
+      expect(coquilleBureau, findsOneWidget);
       // Remplacee, jamais empilee : aucune page de l'enseignant dessous.
       expect(r.canPop(), isFalse);
       _attendreAnnonce(
@@ -375,7 +374,7 @@ void main() {
       await tester.tap(ouvrir);
       await tester.pumpAndSettle();
       expect(_ici(r), _bureau);
-      expect(find.byType(AdminShell), findsOneWidget);
+      expect(coquilleBureau, findsOneWidget);
       expect(r.canPop(), isFalse);
       await tester.tap(find.text(t.nav.espaces.revenir.enseignant));
       await tester.pumpAndSettle();
@@ -422,7 +421,7 @@ void main() {
           await tester.pumpAndSettle();
           r.go(Routes.compte);
           await tester.pumpAndSettle();
-          expect(find.byType(AdminShell), findsOneWidget);
+          expect(coquilleBureau, findsOneWidget);
           final String? garde = onglet.lireDansOnglet(
             RetourFermeFeuille.cleGarde,
           );
@@ -435,8 +434,7 @@ void main() {
           onglet.ecrireDansOnglet(RetourFermeFeuille.cleGarde, garde);
           r = await _monter(tester, Routes.compte, recharge: true);
           expect(_ici(r), Routes.compte);
-          expect(find.byType(AdminShell), findsOneWidget);
-          expect(find.byType(NavShell), findsNothing);
+          expect(coquilleBureau, findsOneWidget);
           expect(_actif(tester), EspaceTravail.bureau);
         },
       );
@@ -453,7 +451,7 @@ void main() {
         );
         await _monter(tester, Routes.compte, recharge: true);
         expect(find.byType(NavShell), findsOneWidget);
-        expect(find.byType(AdminShell), findsNothing);
+        expect(coquilleBureau, findsNothing);
       });
     },
   );
@@ -520,7 +518,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(bureau);
       await tester.pumpAndSettle();
-      expect(find.byType(AdminShell), findsOneWidget);
+      expect(coquilleBureau, findsOneWidget);
       expect(_ici(r), startsWith(Routes.admin));
     });
 

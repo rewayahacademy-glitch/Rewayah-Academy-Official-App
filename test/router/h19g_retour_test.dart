@@ -30,7 +30,6 @@ import 'package:rewayah_academy/core/router/retour_bureau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
-import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
@@ -243,7 +242,8 @@ void main() {
           builder: (BuildContext contexte) => Column(
             children: <Widget>[
               DisqueRetour(
-                onPress: () => retourBureau(contexte, repli: Routes.tuteurFoyer),
+                onPress: () =>
+                    retourBureau(contexte, repli: Routes.tuteurFoyer),
               ),
               OngletsFiche(eleveId: _a1, actif: actif),
             ],
@@ -341,7 +341,9 @@ void main() {
       // que la page montre.
       expect(
         FlecheDePage.affichee(),
-        same(tester.widget<DisqueRetour>(find.byType(DisqueRetour).last).onPress),
+        same(
+          tester.widget<DisqueRetour>(find.byType(DisqueRetour).last).onPress,
+        ),
       );
       await _glisserDuBord(tester);
       expect(_ici(r), Routes.tuteurFoyer);
@@ -414,11 +416,11 @@ void main() {
       WidgetTester tester,
     ) async {
       final GoRouter r = await _enseignantAvecBureau(tester, _bureau);
-      expect(find.byType(AdminShell), findsOneWidget);
+      expect(coquilleBureau, findsOneWidget);
       // L'avis « Vous etes dans le bureau » (H19-E) couvre le haut : il part.
       await tester.pump(const Duration(seconds: 7));
       await tester.pumpAndSettle();
-      tester.widget<AdminShell>(find.byType(AdminShell)).onCompte();
+      tester.widget<NavShell>(find.byType(NavShell)).onAller(Routes.compte);
       await tester.pumpAndSettle();
       expect(_ici(r), Routes.compte);
       expect(r.canPop(), isTrue);
@@ -427,7 +429,7 @@ void main() {
       // Avant H19-G : la premiere page du bureau, par remplacement.
       expect(_ici(r), _bureau);
 
-      tester.widget<AdminShell>(find.byType(AdminShell)).onCompte();
+      tester.widget<NavShell>(find.byType(NavShell)).onAller(Routes.compte);
       await tester.pumpAndSettle();
       expect(_ici(r), Routes.compte);
       await _glisserDuBord(tester);
@@ -436,9 +438,7 @@ void main() {
     });
 
     testWidgets('S3-4 : un retour refuse par la garde le dit, et l historique '
-        'ne recule plus d un cran a chaque appui', (
-      WidgetTester tester,
-    ) async {
+        'ne recule plus d un cran a chaque appui', (WidgetTester tester) async {
       final NavigateurSimule navigateur = NavigateurSimule.installer(tester);
       RetourFermeFeuille.installer();
       RetourFermeFeuille.gardeContextes = true;
