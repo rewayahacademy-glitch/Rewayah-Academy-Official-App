@@ -61,6 +61,10 @@ END $$;
 -- Aujourd'hui : le jour de l'academie, heure de La Mecque (les foyers du test sont a UTC : sans effet) et le premier jour du mois k.
 CREATE FUNCTION pg_temp.auj() RETURNS date LANGUAGE sql AS
   $$ SELECT (pg_catalog.now() AT TIME ZONE 'Asia/Riyadh')::date $$;
+-- Minuit UTC du jour de l'ecole : entre 21 h et minuit UTC, La Mecque est deja au lendemain ; les seances
+-- posees par ce scenario suivent le meme jour que les fermetures.
+CREATE FUNCTION pg_temp.minuit() RETURNS timestamptz LANGUAGE sql AS
+  $$ SELECT pg_temp.auj()::timestamp AT TIME ZONE 'UTC' $$;
 CREATE FUNCTION pg_temp.mois(k integer) RETURNS date LANGUAGE sql AS
   $$ SELECT (pg_catalog.date_trunc('month', pg_temp.auj()) + pg_catalog.make_interval(months => k))::date $$;
 CREATE FUNCTION pg_temp.recul(p text) RETURNS integer LANGUAGE sql AS
@@ -825,10 +829,10 @@ SELECT pg_temp.fermer('g66', 'autre', 66, 66);
 SELECT pg_temp.publier('g66', true);
 RESET ROLE;
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('s_ctrl'), pg_temp.u('b3'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '60 days 10 hours',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '60 days 11 hours', 'child', pg_temp.u('c2'), 'planned'),
-       (pg_temp.u('s_ferme'), pg_temp.u('b3'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '66 days 10 hours',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '66 days 11 hours', 'child', pg_temp.u('c2'), 'planned');
+VALUES (pg_temp.u('s_ctrl'), pg_temp.u('b3'), pg_temp.minuit() + interval '60 days 10 hours',
+        pg_temp.minuit() + interval '60 days 11 hours', 'child', pg_temp.u('c2'), 'planned'),
+       (pg_temp.u('s_ferme'), pg_temp.u('b3'), pg_temp.minuit() + interval '66 days 10 hours',
+        pg_temp.minuit() + interval '66 days 11 hours', 'child', pg_temp.u('c2'), 'planned');
 SELECT pg_temp.vrai((SELECT deleted_at FROM public.sessions WHERE id = pg_temp.u('s_ferme')) IS NOT NULL,
   'la seance creee un jour de fermeture publiee est mise de cote (temoin du scenario des ceintures)');
 UPDATE public.sessions SET deleted_at = NULL WHERE id = pg_temp.u('s_ferme');
@@ -1060,8 +1064,8 @@ SELECT pg_temp.fermer('g14', 'autre', 300, 302);
 SELECT pg_temp.publier('g14', true);
 RESET ROLE;
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('s_rep'), pg_temp.u('b3'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '270 days 10 hours',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '270 days 11 hours', 'child', pg_temp.u('c2'), 'planned');
+VALUES (pg_temp.u('s_rep'), pg_temp.u('b3'), pg_temp.minuit() + interval '270 days 10 hours',
+        pg_temp.minuit() + interval '270 days 11 hours', 'child', pg_temp.u('c2'), 'planned');
 INSERT INTO public.seances_reportees(id, session_id, groupe_id, enseignant_titulaire_id)
 VALUES (pg_temp.u('r_rep'), pg_temp.u('s_rep'), pg_temp.u('c2'), pg_temp.u('b3'));
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
@@ -1085,11 +1089,11 @@ SELECT pg_temp.vrai(:'r14_ouvert' = 'ok'
 -- cote tout de suite (aucune suppression, une ligne dans seances_fermees), meme par un code
 -- qui ne connait pas le calendrier.
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('s_garde1'), pg_temp.u('b3'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '301 days 14 hours',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '301 days 15 hours', 'child', pg_temp.u('c2'), 'planned');
+VALUES (pg_temp.u('s_garde1'), pg_temp.u('b3'), pg_temp.minuit() + interval '301 days 14 hours',
+        pg_temp.minuit() + interval '301 days 15 hours', 'child', pg_temp.u('c2'), 'planned');
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('s_garde2'), pg_temp.u('b3'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '330 days 14 hours',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '330 days 15 hours', 'child', pg_temp.u('c2'), 'planned');
+VALUES (pg_temp.u('s_garde2'), pg_temp.u('b3'), pg_temp.minuit() + interval '330 days 14 hours',
+        pg_temp.minuit() + interval '330 days 15 hours', 'child', pg_temp.u('c2'), 'planned');
 SELECT pg_temp.vrai(
   (SELECT deleted_at FROM public.sessions WHERE id = pg_temp.u('s_garde1')) IS NOT NULL
   AND EXISTS (SELECT 1 FROM public.seances_fermees WHERE session_id = pg_temp.u('s_garde1') AND retablie_le IS NULL)
@@ -1098,8 +1102,8 @@ SELECT pg_temp.vrai(
   'une seance de classe inseree un jour ferme est mise de cote a l''instant (une ligne dans seances_fermees, rien de supprime) ; un jour ouvert, rien ne change');
 -- Deplacee sur un jour ferme (creneau modifie, fusion, alignement) : mise de cote aussi.
 UPDATE public.sessions
-   SET started_at = pg_catalog.date_trunc('day', pg_catalog.now()) + interval '302 days 14 hours',
-       ended_at   = pg_catalog.date_trunc('day', pg_catalog.now()) + interval '302 days 15 hours'
+   SET started_at = pg_temp.minuit() + interval '302 days 14 hours',
+       ended_at   = pg_temp.minuit() + interval '302 days 15 hours'
  WHERE id = pg_temp.u('s_garde2');
 SELECT pg_temp.vrai(
   (SELECT deleted_at FROM public.sessions WHERE id = pg_temp.u('s_garde2')) IS NOT NULL
@@ -1285,13 +1289,13 @@ SELECT pg_temp.fermer('bb', 'autre', 90, 90, 'classe', NULL, 'cB');
 SELECT pg_temp.publier('bb', true);
 RESET ROLE;
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('sB'), pg_temp.u('b7'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '90 days 8 hours',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '90 days 9 hours', 'standard', pg_temp.u('cB'), 'planned');
+VALUES (pg_temp.u('sB'), pg_temp.u('b7'), pg_temp.minuit() + interval '90 days 8 hours',
+        pg_temp.minuit() + interval '90 days 9 hours', 'standard', pg_temp.u('cB'), 'planned');
 -- Un eleve entre dans la classe PENDANT la mise de cote.
 INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at) VALUES (pg_temp.u('cB'), pg_temp.u('e6'), pg_catalog.now());
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('sO'), pg_temp.u('b7'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '90 days 8 hours 30 minutes',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '90 days 9 hours 30 minutes', 'standard', pg_temp.u('cO'), 'planned');
+VALUES (pg_temp.u('sO'), pg_temp.u('b7'), pg_temp.minuit() + interval '90 days 8 hours 30 minutes',
+        pg_temp.minuit() + interval '90 days 9 hours 30 minutes', 'standard', pg_temp.u('cO'), 'planned');
 SELECT pg_temp.vrai((SELECT deleted_at FROM public.sessions WHERE id = pg_temp.u('sB')) IS NOT NULL
                     AND (SELECT deleted_at FROM public.sessions WHERE id = pg_temp.u('sO')) IS NULL
                     AND NOT EXISTS (SELECT 1 FROM public.session_participants WHERE session_id = pg_temp.u('sB') AND profile_id = pg_temp.u('e6')),
@@ -1310,7 +1314,7 @@ SELECT pg_temp.vrai(:'r18_refus' = 'calendrier_retrait_conflits'
 SELECT pg_temp.vrai((:'r18_conflits'::jsonb ->> 'nombre')::int = 1
                     AND :'r18_conflits'::jsonb -> 'conflits' -> 0 ->> 'classe' = 'Retrait CP'
                     AND :'r18_conflits'::jsonb -> 'conflits' -> 0 ->> 'heure' = '11:00'
-                    AND :'r18_conflits'::jsonb -> 'conflits' -> 0 ->> 'jour' = ((pg_catalog.date_trunc('day', pg_catalog.now()) + interval '90 days 8 hours') AT TIME ZONE 'Asia/Riyadh')::date::text
+                    AND :'r18_conflits'::jsonb -> 'conflits' -> 0 ->> 'jour' = ((pg_temp.minuit() + interval '90 days 8 hours') AT TIME ZONE 'Asia/Riyadh')::date::text
                     AND :'r18_conflits'::jsonb -> 'conflits' -> 0 ->> 'enseignant' = 'Titulaire sept CP'
                     AND :'r18_conflits'::jsonb -> 'conflits' -> 0 -> 'autre_cours' ->> 'classe' = 'Autre cours CP'
                     AND :'r18_conflits'::jsonb -> 'conflits' -> 0 -> 'autre_cours' ->> 'heure' = '11:30',
@@ -1354,11 +1358,11 @@ SELECT pg_temp.fermer('bb2', 'autre', 95, 95, 'classe', NULL, 'cB');
 SELECT pg_temp.publier('bb2', true);
 RESET ROLE;
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('sB2'), pg_temp.u('b7'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '95 days 8 hours',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '95 days 9 hours', 'standard', pg_temp.u('cB'), 'planned');
+VALUES (pg_temp.u('sB2'), pg_temp.u('b7'), pg_temp.minuit() + interval '95 days 8 hours',
+        pg_temp.minuit() + interval '95 days 9 hours', 'standard', pg_temp.u('cB'), 'planned');
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('sO2'), pg_temp.u('b7'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '95 days 8 hours 30 minutes',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '95 days 9 hours 30 minutes', 'standard', pg_temp.u('cO'), 'planned');
+VALUES (pg_temp.u('sO2'), pg_temp.u('b7'), pg_temp.minuit() + interval '95 days 8 hours 30 minutes',
+        pg_temp.minuit() + interval '95 days 9 hours 30 minutes', 'standard', pg_temp.u('cO'), 'planned');
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.essai(pg_catalog.format($q$SELECT pg_temp.publier('bb2', false)$q$)) AS bloque \gset r20_
@@ -1413,8 +1417,8 @@ VALUES (pg_temp.u('b7'), 21.42250, 39.82620, 'Asia/Riyadh', 'umm_al_qura', 'shaf
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
  (pg_temp.u('cP'), pg_temp.u('b8'), 'adulte', 5, 'Priere CP', 4, 3, 'UTC');
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('sP'), pg_temp.u('b7'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '100 days 8 hours 30 minutes',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '100 days 9 hours 50 minutes', 'standard', pg_temp.u('cP'), 'planned');
+VALUES (pg_temp.u('sP'), pg_temp.u('b7'), pg_temp.minuit() + interval '100 days 8 hours 30 minutes',
+        pg_temp.minuit() + interval '100 days 9 hours 50 minutes', 'standard', pg_temp.u('cP'), 'planned');
 SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM public.seance_pause_prevue_stock WHERE session_id = pg_temp.u('sP') AND retiree_le IS NULL AND debut_prevu_utc IS NOT NULL),
   'fixture : la seance sP a une pause de priere prevue');
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
@@ -1439,8 +1443,8 @@ SELECT pg_temp.fermer('pri2', 'autre', 101, 101, 'classe', NULL, 'cP');
 SELECT pg_temp.publier('pri2', true);
 RESET ROLE;
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('sP2'), pg_temp.u('b7'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '101 days 8 hours 30 minutes',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '101 days 9 hours 50 minutes', 'standard', pg_temp.u('cP'), 'planned');
+VALUES (pg_temp.u('sP2'), pg_temp.u('b7'), pg_temp.minuit() + interval '101 days 8 hours 30 minutes',
+        pg_temp.minuit() + interval '101 days 9 hours 50 minutes', 'standard', pg_temp.u('cP'), 'planned');
 SELECT pg_temp.vrai((SELECT deleted_at FROM public.sessions WHERE id = pg_temp.u('sP2')) IS NOT NULL
                     AND NOT EXISTS (SELECT 1 FROM public.seance_pause_prevue_stock WHERE session_id = pg_temp.u('sP2') AND retiree_le IS NULL AND debut_prevu_utc IS NOT NULL),
   'une seance creee un jour de fermeture publiee n''a pas de pause de priere prevue');
@@ -1467,12 +1471,12 @@ SELECT pg_temp.fermer('imp1', 'autre', 110, 110, 'classe', NULL, 'cQ');
 SELECT pg_temp.publier('imp1', true);
 RESET ROLE;
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status) VALUES
- (pg_temp.u('s_dem'), pg_temp.u('b7'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '110 days 10 hours',
-  pg_catalog.date_trunc('day', pg_catalog.now()) + interval '110 days 11 hours', 'standard', pg_temp.u('cQ'), 'planned');
+ (pg_temp.u('s_dem'), pg_temp.u('b7'), pg_temp.minuit() + interval '110 days 10 hours',
+  pg_temp.minuit() + interval '110 days 11 hours', 'standard', pg_temp.u('cQ'), 'planned');
 -- (une instruction par seance : la garde met la premiere de cote avant que la seconde ne soit posee)
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status) VALUES
- (pg_temp.u('s_autre'), pg_temp.u('b7'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '110 days 10 hours 30 minutes',
-  pg_catalog.date_trunc('day', pg_catalog.now()) + interval '110 days 11 hours 30 minutes', 'standard', pg_temp.u('cQ'), 'planned');
+ (pg_temp.u('s_autre'), pg_temp.u('b7'), pg_temp.minuit() + interval '110 days 10 hours 30 minutes',
+  pg_temp.minuit() + interval '110 days 11 hours 30 minutes', 'standard', pg_temp.u('cQ'), 'planned');
 SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.sessions WHERE id IN (pg_temp.u('s_dem'), pg_temp.u('s_autre')) AND deleted_at IS NOT NULL) = 2,
   'fixture : les deux seances qui se chevauchent sont de cote par la meme fermeture');
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
@@ -1572,8 +1576,8 @@ SELECT pg_temp.vrai(:'r25_r_arrivee'::int = :'r25_r_avant14'::int AND :'r25_l_ar
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
  (pg_temp.u('cR'), pg_temp.u('b8'), 'adulte', 5, 'Remplacement CP', 6, 4, 'UTC');
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, session_type, groupe_id, status)
-VALUES (pg_temp.u('sR'), pg_temp.u('b7'), pg_catalog.date_trunc('day', pg_catalog.now()) + interval '120 days 10 hours',
-        pg_catalog.date_trunc('day', pg_catalog.now()) + interval '120 days 11 hours', 'standard', pg_temp.u('cR'), 'planned');
+VALUES (pg_temp.u('sR'), pg_temp.u('b7'), pg_temp.minuit() + interval '120 days 10 hours',
+        pg_temp.minuit() + interval '120 days 11 hours', 'standard', pg_temp.u('cR'), 'planned');
 INSERT INTO public.remplacements_seance(id, session_id, evenement, enseignant_titulaire_id, acteur_id, cle_idempotence)
 VALUES (pg_temp.u('absR'), pg_temp.u('sR'), 'absence_declaree', pg_temp.u('b7'), pg_temp.u('b7'), pg_temp.u('cleR'));
 INSERT INTO private.remplacements_acceptations(absence_id, session_id, enseignant_id, rang, cle_idempotence, recu_le)

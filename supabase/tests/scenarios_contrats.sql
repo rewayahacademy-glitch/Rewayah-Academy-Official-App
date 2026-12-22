@@ -109,7 +109,8 @@ SELECT pg_temp.vrai((SELECT count(*) FROM public.notifications n WHERE n.eveneme
 SELECT pg_temp.vrai(NOT public.contrat_mettre_en_vigueur('teacher_service_contract', '2026-12-23', 'Autre Nom', 'directeur') ? 'prevenus'
   AND (SELECT signataire_nom FROM private.contrats_versions WHERE sorte = 'teacher_service_contract' AND version = '2026-12-23') = 'Nom Essai',
   '3. un second toucher ne change rien');
-SELECT pg_temp.vrai(pg_temp.refus($$UPDATE private.contrats_versions SET signataire_nom = 'Faux Nom' WHERE sorte = 'teacher_service_contract'$$) = '42501'
+SELECT pg_temp.vrai(pg_temp.refus($$UPDATE private.contrats_versions SET signataire_nom = 'Faux Nom' WHERE sorte = 'teacher_service_contract' AND version = '2026-12-23'$$) = '42501'
+  AND pg_temp.refus($$UPDATE private.contrats_versions SET signataire_nom = 'Faux Nom' WHERE sorte = 'teacher_service_contract' AND version = '2026-12-22'$$) IN ('42501', '23514')
   AND pg_temp.refus($$UPDATE private.contrats_modeles SET corps = 'x' WHERE langue = 'fr'$$) = '42501', '3. ni la signature ni le texte ne se retouchent');
 
 -- 4. Lire.
