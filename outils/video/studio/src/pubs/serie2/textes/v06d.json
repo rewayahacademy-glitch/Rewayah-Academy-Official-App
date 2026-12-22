@@ -33,7 +33,8 @@
    "exag": 0.65,
    "cfg": 0.35,
    "texte": "Justement. Une erreur répétée cent fois ne s'entend plus.",
-   "en": "That's just it. Repeat a mistake a hundred times and you stop hearing it."
+   "en": "That's just it. Repeat a mistake a hundred times and you stop hearing it.",
+   "apres": 0.25
   },
   {
    "id": "d5",
@@ -49,7 +50,8 @@
    "exag": 0.6,
    "cfg": 0.4,
    "texte": "Sans jamais le savoir.",
-   "en": "And never know."
+   "en": "And never know.",
+   "apres": 0.25
   },
   {
    "id": "d7",
@@ -66,7 +68,8 @@
    "exag": 0.6,
    "cfg": 0.4,
    "texte": "L'ange Jibril. Chaque nuit de Ramadan.",
-   "en": "The angel Jibril. Every night of Ramadan."
+   "en": "The angel Jibril. Every night of Ramadan.",
+   "apres": 0.7
   },
   {
    "id": "d9",
@@ -74,7 +77,8 @@
    "exag": 0.7,
    "cfg": 0.35,
    "texte": "Même lui avait quelqu'un. Et nous ?",
-   "en": "Even he had someone. So what about us?"
+   "en": "Even he had someone. So what about us?",
+   "apres": 0.4
   },
   {
    "id": "d10",

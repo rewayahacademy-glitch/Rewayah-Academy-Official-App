@@ -82,7 +82,9 @@ dépôt (il est public) ; la sauvegarde va dans le dépôt Hugging Face **privé
 4. Relire : `python ecoute.py ../studio/public/audio/vNN/*.wav` ; une phrase mal entendue se reformule.
 5. Les images : `VNN.tsx` (la mise en scène, phrase par phrase) et `scenes/vNN.tsx` ; tous les instants viennent d'un mot
    (`m.quand(id, mot)`), jamais d'une seconde écrite à la main. Planche : `node planche.mjs VNN out.png 0.5 270 8`.
-6. Les bruitages : prop `sons` ; `<Bruit nom a />` prend tout seul le volume mesuré, plus bas sous une voix. Le souffle des
+6. Les bruitages : prop `sons` ; `<Bruit nom a />` prend tout seul le volume mesuré (`bruits.json`), plus bas sous une voix.
+   Les sons très courts (bulle, tic, appui, pose…) sont encore baissés de 5 dB : à leur premier volume, leur pic valait
+   celui de la voix. Le souffle des
    changements de cadre, le « pop » des bulles, le fond et la fin sont déjà posés.
 7. Le rendu : `npx remotion bundle src/index.ts --out-dir /tmp/b --log=error` puis
    `npx remotion render /tmp/b VNN out/vNN.mp4 --concurrency=3`.

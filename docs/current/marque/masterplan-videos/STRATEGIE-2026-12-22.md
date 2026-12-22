@@ -69,6 +69,10 @@ vidéo 11, la nouvelle « Comment s'inscrire ».
 | 10 | Ce soir, au dîner | promotion | toute la maison apprend, chacun sa classe | Imaginez. Ce soir, au dîner, votre enfant vous corrige. | Khadija raconte | s'inscrire en famille |
 | 11 | Après le bouton | promotion | ce qui se passe vraiment après « S'inscrire » | Des cours de Coran en ligne, d'accord. Mais que se passe-t-il quand on s'inscrit ? | dialogue et téléphone | s'inscrire |
 
+**Potentiel de partage (estimation de l'agent, aucune mesure avant publication)** : fort pour 4, 7, 8, 1, 6 et 9 (surprise,
+émotion, ou question qu'on se pose à soi-même) ; moyen pour 2 (il manque une vraie voix pour les deux lettres), 3, 5 et 10 ;
+faible pour 11, et c'est normal : elle sert à inscrire, pas à être partagée.
+
 **Publication** : une vidéo tous les deux jours à partir de son accord : 7, 8, 9, 4, 1, 10, 3, 6, 5, 2. La 11 reste épinglée
 dès le premier jour.
 

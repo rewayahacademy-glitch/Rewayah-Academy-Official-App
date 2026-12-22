@@ -11,7 +11,7 @@ export const M11 = creerMoteur(LIGNES, mesures as unknown as Record<string, Mesu
 
 const JEUX: Record<string, Jeu> = {
   k1: { cadre: "bas", k: { visages: [[0, "neutre"], ["Mais", "interroge"]], lacet: [[0, 0], ["d'accord", 0.4], ["quand", 0]], roulis: [[0, 0], ["Mais", 3]] }, b: { visages: [[0, "sourire"]], lacet: [[0, -0.4], ["Mais", -0.55]] } },
-  k2: { cadre: "bas", b: { visages: [[0, "sourire"], ["qui", "neutre"], ["vous", "sourire"]], lacet: [[0, 0], ["qui", -0.4], ["ou", 0]], tangage: [[0, 0], ["qui", 0.4], ["ou", 0]] }, k: { visages: [[0, "neutre"]], lacet: [[0, 0.4]], tangage: [[0, 0.4]] } },
+  k2: { cadre: "bas", b: { visages: [[0, "sourire"], ["qui", "neutre"], ["ou", "sourire"]], lacet: [[0, 0], ["qui", -0.4], ["ou", 0]], tangage: [[0, 0], ["qui", 0.4], ["ou", 0]] }, k: { visages: [[0, "neutre"]], lacet: [[0, 0.4]], tangage: [[0, 0.4]] } },
   k3: { cadre: "bas", k: { visages: [[0, "interroge"]], lacet: [[0, 0.45]] }, b: { visages: [[0, "sourire"]] } },
   k4: { cadre: "bas", b: { visages: [[0, "neutre"], ["répond", "sourire"]], geste: [[0, "coeur"], ["et", null]], lacet: [[0, 0], ["et", -0.35]] }, k: { visages: [[0, "neutre"], ["répond", "sourire"]], lacet: [[0, 0.5], ["et", 0.3]], tangage: [[0, 0], ["et", 0.4]] } },
   k5: { cadre: "bas", k: { visages: [[0, "interroge"]], lacet: [[0, 0.45]] }, b: { visages: [[0, "neutre"]] } },
@@ -35,7 +35,7 @@ const sons = () => (
     {["vos", "trois", "jours"].map((x, i) => <Bruit key={x} nom={(["tic-1", "tic-2", "tic-3"] as const)[i]} a={q("k6", x) + 0.05} />)}
     <Bruit nom="appui-1" a={q("k6", "heure") + 0.04} />
     <Bruit nom="page-2" a={q("k8", "rendu") - 0.1} plus={-2} />
-    {["choisit", "classe", "prévient", "étape"].map((x, i) => <Bruit key={x} nom={(["tic-4", "tic-2", "tic-1", "tic-3"] as const)[i]} a={q("k10", x)} />)}
+    {["le", "pour", "et", "chaque"].map((x, i) => <Bruit key={x} nom={(["tic-4", "tic-2", "tic-1", "tic-3"] as const)[i]} a={q("k10", x) + (i === 3 ? 0.15 : 0.05)} />)}
   </>
 );
 

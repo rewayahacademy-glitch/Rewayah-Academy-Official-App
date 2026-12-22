@@ -76,9 +76,9 @@ export type Jeu = {
 
 const instantDe = (m: Moteur, id: string, w: string | 0) => (w === 0 ? m.debutPlan(id) : m.quand(id, w) - 0.12);
 
-/** Toutes les clés d'une valeur, phrase après phrase. */
+/** Toutes les clés d'une valeur, dans l'ordre du temps. */
 const cles = (m: Moteur, jeux: Record<string, Jeu>, q: Qui, lit: (r: Role | undefined, j: Jeu, id: string) => Cle<number>[]): [number, number][] =>
-  m.IDS.flatMap((id) => lit(jeux[id]?.[q], jeux[id], id).map(([w, v]) => [instantDe(m, id, w), v] as [number, number]));
+  m.IDS.flatMap((id) => lit(jeux[id]?.[q], jeux[id], id).map(([w, v]) => [instantDe(m, id, w), v] as [number, number])).sort((x, y) => x[0] - y[0]);
 
 const etatDe = (m: Moteur, jeux: Record<string, Jeu>, q: Qui, seul: boolean, t: number): (Etat & Place) | null => {
   // On descend un peu avant la phrase suivante ; on ne monte qu'une fois les sous-titres partis.
@@ -103,11 +103,11 @@ const etatDe = (m: Moteur, jeux: Record<string, Jeu>, q: Qui, seul: boolean, t: 
   const parleIci = (id: string) => m.ligne(id).qui === q;
   const ecoute = piste(m.IDS.map((id) => [m.debutPlan(id), parleIci(id) ? 0 : 1]), t, DOUX);
   // Le visage : chaque réglage est une piste à part.
-  const vis = m.IDS.flatMap((id) => (jeux[id][q]?.visages ?? [[0, parleIci(id) ? "neutre" : "neutre"] as Cle<NomExpression>]).map(([w, v]) => [instantDe(m, id, w), EXPRESSIONS[v]] as [number, Visage]));
+  const vis = m.IDS.flatMap((id) => (jeux[id][q]?.visages ?? [[0, parleIci(id) ? "neutre" : "neutre"] as Cle<NomExpression>]).map(([w, v]) => [instantDe(m, id, w), EXPRESSIONS[v]] as [number, Visage])).sort((x, y) => x[0] - y[0]);
   const visage = {} as Visage;
   (Object.keys(vis[0][1]) as (keyof Visage)[]).forEach((c) => { visage[c] = piste(vis.map(([a, v]) => [a, v[c]]), t, { vitesse: 15, amorti: 0.9 }); });
   // Le geste en cours : il monte, il tient, il redescend.
-  const gs = m.IDS.flatMap((id) => (jeux[id][q]?.geste ?? [[0, null]]).map(([w, nom, cible]) => ({ a: instantDe(m, id, w) - 0.12, nom, cible })));
+  const gs = m.IDS.flatMap((id) => (jeux[id][q]?.geste ?? [[0, null]]).map(([w, nom, cible]) => ({ a: instantDe(m, id, w) - 0.12, nom, cible }))).sort((x, y) => x.a - y.a);
   let geste: Etat["geste"];
   gs.forEach((g, i) => {
     if (!g.nom || t < g.a) return;
@@ -142,7 +142,9 @@ const Presentateurs: React.FC<{ etats: (Etat & Place)[]; seul: boolean; nomsJusq
       // Dans une fenêtre (duo, moyen), le corps reste dans l'arche ; sinon il n'est coupé qu'en bas.
       const fenetre = borne((LOIN - e.base) / 500);
       const g = e.x - r - (1 - fenetre) * 1500, d = e.x + r + (1 - fenetre) * 1500;
-      const coupe = `M ${g} ${e.base} L ${g} ${haut + r * fenetre - (1 - fenetre) * 1500} ${fenetre > 0.98 ? `A ${r} ${r} 0 0 1 ${d} ${haut + r}` : `L ${d} ${haut + r * fenetre - (1 - fenetre) * 1500}`} L ${d} ${e.base} Z`;
+      // En mouvement, la coupe passe au-dessus de la tête ; posé, elle suit l'arrondi de l'arche.
+      const pose = fenetre > 0.98, yh = pose ? haut + r : haut - 60 - (1 - fenetre) * 1500;
+      const coupe = `M ${g} ${e.base} L ${g} ${yh} ${pose ? `A ${r} ${r} 0 0 1 ${d} ${yh}` : `L ${d} ${yh}`} L ${d} ${e.base} Z`;
       return (
         <React.Fragment key={e.qui}>
           <Arche e={e} cote={seul ? 1 : e.qui === "k" ? -1 : 1} />
@@ -455,12 +457,13 @@ export const Video2: React.FC<{
         return ou(x) === "bulle" ? <Bruit key={x} nom={m.ligne(x).qui === "k" ? "bulle-2" : "bulle-1"} a={m.debutPlan(x) - 0.03} /> : null;
       })}
       {sons?.(m)}
-      <Bruit nom="saut-1" a={finA + 0.2} />
-      <Bruit nom="atterrit-1" a={finA + 0.6} />
-      <Bruit nom="saut-2" a={finA + 0.64} />
-      <Bruit nom="atterrit-2" a={finA + 1.0} />
-      <Bruit nom="porte" a={finA + 0.42} />
-      <Bruit nom="lumiere" a={finA + 0.74} />
+      {/* La fin : plus bas, parce que la voix y dit le nom de l'académie. */}
+      <Bruit nom="saut-1" a={finA + 0.2} plus={-3} />
+      <Bruit nom="atterrit-1" a={finA + 0.6} plus={-3} />
+      <Bruit nom="saut-2" a={finA + 0.64} plus={-5} />
+      <Bruit nom="atterrit-2" a={finA + 1.0} plus={-5} />
+      <Bruit nom="porte" a={finA + 0.3} plus={-6} duree={1.05} />
+      <Bruit nom="lumiere" a={finA + 0.66} plus={-9} />
     </AbsoluteFill>
     </MoteurCtx.Provider>
   );

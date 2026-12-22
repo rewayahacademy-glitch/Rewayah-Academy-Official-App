@@ -14,8 +14,8 @@
   {
    "id": "k2",
    "qui": "b",
-   "texte": "Vous dites d'abord qui va apprendre : votre enfant, ou vous.",
-   "en": "First, you say who's learning: your child, or you.",
+   "texte": "D'abord, vous dites pour qui : votre enfant, ou vous.",
+   "en": "First, you say who it's for: your child, or you.",
    "exag": 0.7,
    "cfg": 0.35
   },
@@ -33,7 +33,8 @@
    "texte": "Une vraie personne lit votre demande, et vous répond.",
    "en": "A real person reads your request, and gets back to you.",
    "exag": 0.7,
-   "cfg": 0.35
+   "cfg": 0.35,
+   "apres": 0.3
   },
   {
    "id": "k5",
@@ -62,10 +63,11 @@
   {
    "id": "k8",
    "qui": "b",
-   "texte": "Le premier mois garde votre demande. Si aucune classe n'ouvre, il vous est rendu en entier.",
-   "en": "The first month holds your request. If no class opens, you get it all back.",
+   "texte": "Le premier mois, avec votre demande. Si aucune classe n'ouvre, il vous est rendu en entier.",
+   "en": "The first month, with your request. If no class opens, you get it all back.",
    "exag": 0.7,
-   "cfg": 0.35
+   "cfg": 0.35,
+   "apres": 0.25
   },
   {
    "id": "k9",
@@ -81,7 +83,8 @@
    "texte": "L'académie le choisit pour votre classe, et vous prévient à chaque étape.",
    "en": "The academy picks one for your class, and keeps you posted at every step.",
    "exag": 0.7,
-   "cfg": 0.35
+   "cfg": 0.35,
+   "apres": 0.6
   },
   {
    "id": "k11",

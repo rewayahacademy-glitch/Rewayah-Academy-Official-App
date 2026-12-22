@@ -1,7 +1,7 @@
 /**
  * Illustrations de la vidéo 11, « Après le bouton » : un grand bouton qu'on soulève, puis un téléphone que la caméra suit
  * d'écran en écran. Les écrans sont ceux de l'application (`ecransInscription.tsx`).
- * Zone de l'image : y 272 à 1000.
+ * Zone de l'image : y 272 à 986.
  */
 import React from "react";
 import { Telephone } from "../../../composants/Telephone";
@@ -10,7 +10,7 @@ import { glisse, mix, piste, REBOND, ressort, THEME, vient, VIF } from "../moteu
 import type { Moteur, Ressort } from "../temps";
 import { EcranDemande, EcranJours, EcranPlaces, EcranPremierMois, EcranQui, EcranSuivi } from "./ecransInscription";
 
-const HAUT = 272, BAS = 1000;
+const HAUT = 272, BAS = 986;
 const CAMERA: Ressort = { vitesse: 9.5, amorti: 0.95 };
 
 /** Un doigt : un rond clair qui s'approche, appuie, et laisse une onde. Coordonnées de l'écran (390 × 844). */
@@ -71,7 +71,8 @@ const vues = (m: Moteur) => {
     { a: m.debutPlan("k8") - 0.3, e: 4, w: 940, h: 252 },
     { a: m.debutPlan("k9") + 0.02, e: 5, w: 860, h: 40 },
     { a: q("k10", "le") - 0.05, e: 5, w: 900, h: 196 },
-    { a: q("k10", "chaque") - 0.1, e: 5, w: 900, h: 372 },
+    { a: q("k10", "votre"), e: 5, w: 900, h: 300 },
+    { a: q("k10", "prévient") - 0.1, e: 5, w: 900, h: 404 },
   ];
 };
 
@@ -84,13 +85,13 @@ export const PlanTelephone: React.FC<{ t: number; m: Moteur }> = ({ t, m }) => {
   // Pendant « Et je paie quand ? », les présentateurs prennent toute l'image : le téléphone descend, puis remonte.
   const cache = glisse(t, m.debutPlan("k7") - 0.12, m.debutPlan("k7") + 0.16) * (1 - glisse(t, m.debutPlan("k8") - 0.08, m.debutPlan("k8") + 0.3));
   const sort = glisse(t, fin - 0.1, fin + 0.25);
-  const bas = (1 - entree + cache + sort) * 900;
+  const bas = (1 - entree + cache + sort) * (900 + Math.max(0, h * k));
   if (t < m.debutPlan("k2") - 0.1 || t > fin + 0.4) return null;
   const hautPx = HAUT - h * k + bas;
   const enfant = ressort(t, q("k2", "enfant") - 0.02, VIF), jours = ["vos", "trois", "jours"].map((x) => q("k6", x) + 0.06);
   const j = jours.map((a) => ressort(t, a, VIF)) as [number, number, number], doigtJ = [368, 496, 624];
   const heure = q("k6", "heure") + 0.05, rendu = q("k8", "rendu");
-  const pas = [q("k10", "choisit"), q("k10", "classe"), q("k10", "prévient"), q("k10", "étape")];
+  const pas = [q("k10", "le"), q("k10", "pour"), q("k10", "et"), q("k10", "chaque") + 0.1];
   const etape = 1.6 + pas.reduce((n, a) => n + ressort(t, a, VIF) * 0.85, 0);
   const appui = (a: number) => glisse(t, a - 0.08, a) * (1 - glisse(t, a + 0.05, a + 0.2));
   const ecrans = [
@@ -114,7 +115,15 @@ export const PlanTelephone: React.FC<{ t: number; m: Moteur }> = ({ t, m }) => {
             {i === 1 && <><Surligne x={56} y={318} w={278} h={22} k={glisse(t, q("k4", "personne") - 0.05, q("k4", "demande"))} /></>}
             {i === 2 && jours.map((a, n) => <Doigt key={n} t={t} a={a} x={300} y={doigtJ[n]} />)}
             {i === 3 && <Doigt t={t} a={heure} x={292} y={330} />}
-            {i === 4 && <><Surligne x={222} y={411} w={136} h={23} k={glisse(t, rendu - 0.35, rendu - 0.02)} /><Surligne x={33} y={435} w={126} h={23} k={glisse(t, rendu - 0.02, rendu + 0.4)} /></>}
+            {i === 4 && (
+              <>
+                <Surligne x={33} y={276} w={138} h={30} k={glisse(t, q("k8", "premier") - 0.05, q("k8", "mois"))} />
+                <Surligne x={170} y={364} w={177} k={glisse(t, q("k8", "avec") - 0.05, q("k8", "demande"))} />
+                <Surligne x={33} y={387} w={251} k={glisse(t, q("k8", "aucune") - 0.05, q("k8", "n'ouvre") + 0.3)} />
+                <Surligne x={221} y={411} w={126} k={glisse(t, rendu - 0.45, rendu - 0.02)} />
+                <Surligne x={33} y={434} w={125} k={glisse(t, rendu - 0.02, rendu + 0.45)} />
+              </>
+            )}
           </div>
         ) : null))}
       </Telephone>

@@ -26,7 +26,8 @@
    "exag": 0.65,
    "cfg": 0.35,
    "texte": "Parce qu'une erreur répétée cent fois ne s'entend plus.",
-   "en": "Because when you repeat a mistake a hundred times, you stop hearing it."
+   "en": "Because when you repeat a mistake a hundred times, you stop hearing it.",
+   "apres": 0.2
   },
   {
    "id": "s4",
@@ -34,7 +35,8 @@
    "exag": 0.65,
    "cfg": 0.35,
    "texte": "On peut se tromper pendant des années, sans jamais le savoir.",
-   "en": "You can get it wrong for years and never know."
+   "en": "You can get it wrong for years and never know.",
+   "apres": 0.25
   },
   {
    "id": "s5",
@@ -43,15 +45,17 @@
    "cfg": 0.35,
    "texte": "Chaque nuit de Ramadan, l'ange Jibril étudiait le Coran avec le Prophète ﷺ.",
    "dit": "Chaque nuit de Ramadan, l'ange Jibril étudiait le Coran avec le Prophète, paix et salut sur lui.",
-   "en": "Every night of Ramadan, the angel Jibril studied the Quran with the Prophet ﷺ."
+   "en": "Every night of Ramadan, the angel Jibril studied the Quran with the Prophet ﷺ.",
+   "apres": 0.2
   },
   {
    "id": "s6",
    "qui": "b",
    "exag": 0.65,
    "cfg": 0.35,
-   "texte": "Même lui avait quelqu'un. Et nous ?",
-   "en": "Even he had someone. So what about us?"
+   "texte": "Même lui, il avait quelqu'un. Et nous ?",
+   "en": "Even he had someone. So what about us?",
+   "apres": 0.4
   },
   {
    "id": "s7",
@@ -84,7 +88,8 @@
    "cfg": 0.35,
    "texte": "Et si vous n'avez personne : rewayahacademy.com.",
    "dit": "Et si vous n'avez personne : Rewayah academy point com.",
-   "en": "And if you have no one: rewayahacademy.com"
+   "en": "And if you have no one: rewayahacademy.com",
+   "apres": 0.85
   }
  ]
 }

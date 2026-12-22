@@ -438,7 +438,7 @@ export const Presentateur: React.FC<Etat> = ({
   const epaules = (pose?.epaules ?? 0) * g0;
 
   const ouvre = ouverture(v, bouche);
-  const T = creerTete(lac * LACET_MAX * RAD, Math.sin(tan * TANGAGE_MAX * RAD), ouvre, femme ? 3.1 : 3);
+  const T = creerTete(lac * LACET_MAX * RAD, Math.sin(tan * TANGAGE_MAX * RAD), ouvre, femme ? 2.55 : 3);
   const lacetDeg = lac * LACET_MAX;
 
   // De la tête au buste : elle penche autour du bas du cou, suit un peu le souffle et les épaules.
@@ -517,12 +517,15 @@ export const Presentateur: React.FC<Etat> = ({
     const bg = cap[0], bd = cap[cap.length - 1];
     const cg = { x: 96, y: 590 }, cd = { x: 504, y: 590 };
     const plein = `M${cg.x} ${cg.y} C ${cg.x + 16} ${cg.y - 90}, ${n1(bg.x - 8)} ${n1(bg.y + 96)}, ${n1(bg.x)} ${n1(bg.y)}${courbe(cap, false, true)} C ${n1(bd.x + 8)} ${n1(bd.y + 96)}, ${cd.x - 16} ${cd.y - 90}, ${cd.x} ${cd.y} C 420 630, 180 630, ${cg.x} ${cg.y} Z`;
-    const cote0 = table([[-97, 80], [-76, 95], [-50, 104], [0, 108.5], [50, 105.5], [96, 95], [136, 74]]);
+    const cote0 = table([[-97, 80], [-76, 95], [-50, 104], [0, 109.5], [40, 110]]);
     const bordV: [number, number][] = [[0, -128], [30, -125.5], [58, -115]];
-    for (let Y = -97; Y <= 136; Y += 233 / 14) bordV.push([cote0(Y), Y]);
+    for (let Y = -97; Y <= 40.1; Y += 137 / 9) bordV.push([cote0(Y), Y]);
     const ouvertureD = bordV.map(([bx, by]) => H(T.pv(bx, by, 3)));
     const ouvertureG = bordV.slice(1).map(([bx, by]) => H(T.pv(-bx, by, 3))).reverse();
-    const sousMenton = [H(T.p3(40, 172, 62)), H(T.p3(0, 181, 58)), H(T.p3(-40, 172, 62))];
+    // Sous les joues, le voile épouse le contour du visage, juste en dehors : le menton reste rond et entier, bouche ouverte comprise.
+    const cm = { x: (T.bord(100, 1) + T.bord(100, -1)) / 2, y: T.yTranche(100) };
+    const dehors = (q: Pt): Pt => H({ x: cm.x + (q.x - cm.x) * 1.05, y: cm.y + (q.y - cm.y) * 1.04 + 1.5 });
+    const sousMenton = [...T.droite.filter((q) => q.Y > 58).map(dehors), ...T.gauche.filter((q) => q.Y > 58 && q.Y < BAS - 0.01).map(dehors).reverse()];
     const trou = courbe([...ouvertureD, ...sousMenton, ...ouvertureG], true);
     // Le pli du bandeau : à mi-chemin entre le visage et le bord du voile, toujours à l'intérieur du voile.
     const haut0 = bordV.map(([bx, by]) => T.pv(bx, by, 3)), n0 = T.droite.filter((q) => q.Y <= 30);
@@ -648,7 +651,7 @@ export const Presentateur: React.FC<Etat> = ({
         {/* La tête. */}
         <g transform={`translate(${n1(tx)} ${n1(ty)}) rotate(${n1(roule)} 0 ${COU})`}>
           {!femme && [oreille(-1, false), oreille(1, false)]}
-          <path d={T.contour} fill="url(#p-peau)" stroke={rgba(C.lilas, 0.38)} strokeWidth={3} />
+          <path d={T.contour} fill="url(#p-peau)" stroke={femme ? "none" : rgba(C.lilas, 0.38)} strokeWidth={3} />
           <g clipPath={`url(#p-t-${id})`}>
             {!femme && (
               <>
