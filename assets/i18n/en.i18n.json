@@ -4306,7 +4306,7 @@
         "enregistreClose": "Your answers are saved. You can withdraw them."
       },
       "intro": {
-        "texte": "The academy is growing. It will need help to organize itself, support families, keep its accounts or make itself known. If you can do something else, tell us: we will contact you only if a need matches.",
+        "texte": "The academy is growing. It will need help to organize itself, support families, keep its accounts or make itself known. If you can do something else, tell us: we will contact you only if a need matches, before posting an announcement.",
         "facultatif": {
           "titre": "Optional",
           "texte": "This changes nothing about your teacher application."
@@ -23545,5 +23545,128 @@
     "cetteClasse": "This class",
     "titre": "Keyboard shortcuts in the classroom on a computer",
     "detail": "M microphone, V camera, R Students, B library, Esc closes the panel. The camera is never turned on by a shortcut."
+  },
+  "listesImprimees": {
+    "lien": "Print the list",
+    "titre": "Print the list",
+    "combien": "How many people",
+    "toutes": "The whole list ({n})",
+    "cochees(plural, param=n)": {
+      "one": "The ticked person",
+      "other": "The {n} ticked people"
+    },
+    "premieres": "The first {n}",
+    "plafond": "{n} people at most at a time: the list stops there.",
+    "forme": "In what form",
+    "tableau": "A table",
+    "fiches": "One sheet per person",
+    "quoi": "What is shown",
+    "photo": "Photo",
+    "apercu": "Preview of the first page",
+    "pdf": "Download the PDF",
+    "imprimer": "Print",
+    "tableur": "Download for a spreadsheet",
+    "preparation": "Page {page} of {pages}",
+    "page": "Page {page} of {pages}",
+    "journal": "Printing is noted in the log: who, which list, how many people.",
+    "personnes(plural, param=n)": {
+      "one": "{n} person",
+      "other": "{n} people"
+    },
+    "fait": {
+      "pdf": "The PDF is ready.",
+      "impression": "The print window is open.",
+      "tableur": "The spreadsheet file is ready."
+    },
+    "echec": {
+      "droit": "You do not have access to this data. Remove the email and the phone, then try again.",
+      "autre": "The list could not be prepared. Try again."
+    },
+    "col": {
+      "nom": "Name",
+      "matricule": "Registration number",
+      "reference": "Reference",
+      "genre": "Gender",
+      "age": "Age",
+      "classe": "Class",
+      "enseignant": "Teacher",
+      "situation": "Status",
+      "langue": "Language",
+      "pays": "Country",
+      "famille": "Family",
+      "inscritLe": "Registered on",
+      "courriel": "Email",
+      "telephone": "Phone",
+      "classes": "Classes",
+      "heures": "Hours per week",
+      "recuLe": "Received on",
+      "fonction": "Role",
+      "missions": "Missions",
+      "depuis": "Since"
+    },
+    "genre": {
+      "fille": "Girl",
+      "garcon": "Boy",
+      "femme": "Woman",
+      "homme": "Man"
+    }
+  },
+  "documentsAttestes": {
+    "section": "Other documents",
+    "certificat": {
+      "titre": "Certificate of enrolment",
+      "detail": "Class {classe}. Valid for three months.",
+      "sansClasse": "First place the student in a class."
+    },
+    "engagement": {
+      "detail": "Signed on {date}, version {version}",
+      "sansTexte": "Signed on {date}, version {version}. The text of this version is not kept here: no copy to print."
+    },
+    "sortes": {
+      "contrat": "Teacher contract",
+      "cadre": "Religious and teaching framework",
+      "conduite": "Teacher code of conduct",
+      "remuneration": "Pay conditions",
+      "tuteur": "Guardian terms",
+      "controle": "Audio recording and quality visit"
+    },
+    "langue": "Document language",
+    "pdf": "Download the PDF",
+    "imprimer": "Print",
+    "code": "The document carries a code: anyone can verify it on the academy's website.",
+    "fait": {
+      "pdf": "The document is ready.",
+      "impression": "The print window is open."
+    },
+    "echec": {
+      "acces": "You do not have access to this document.",
+      "introuvable": "Something is missing: the class, the full name or the signed text.",
+      "trop": "Too many documents created this hour. Try again later.",
+      "panne": "The document could not be created. Try again."
+    },
+    "papier": {
+      "atteste": "Rewayah Academy certifies that",
+      "inscrit": "registration number {matricule}, has been enrolled in the academy since {date} and attends an online class.",
+      "inscrite": "registration number {matricule}, has been enrolled in the academy since {date} and attends an online class.",
+      "classe": "Class",
+      "depuis": "In this class since",
+      "rythme": "Schedule",
+      "seances(plural, param=n)": {
+        "one": "{n} session of {minutes} minutes per week",
+        "other": "{n} sessions of {minutes} minutes per week"
+      },
+      "valable": "Valid until",
+      "mention": "Rewayah Academy is a private academy that teaches online. This certificate is not a diploma and gives no right to any visa.",
+      "fait": "Issued on {date}",
+      "signature": "The management of Rewayah Academy",
+      "exemplaire": "Copy of the signed version ({version})",
+      "signeNom": "Signed online on {date} at {heure} (universal time). Name written by the person: {nom}.",
+      "signeAccord": "Accepted online on {date} at {heure} (universal time) by {nom}.",
+      "matricule": "Registration number {matricule}",
+      "empreinte": "Fingerprint of the text (SHA-256): {empreinte}",
+      "verifier": "Verify this document",
+      "scanner": "Scan the code, or type it on",
+      "numero": "No. {code}"
+    }
   }
 }

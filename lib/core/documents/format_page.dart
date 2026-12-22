@@ -29,6 +29,13 @@ class FormatPage {
     unitesParMm: 6,
   );
 
+  /// La feuille A4 couchee, pour un tableau large.
+  static const FormatPage a4Couchee = FormatPage(
+    largeurMm: 297,
+    hauteurMm: 210,
+    unitesParMm: 6,
+  );
+
   /// La largeur, en millimetres.
   final double largeurMm;
 

@@ -239,3 +239,7 @@ scenarios_documents_verifiables.sql
 isole scenarios_cours_individuel.sql
 # Liens de promotion (22/12) : passages, inscriptions neuves, paiements par lien ; compte toute la base.
 isole scenarios_liens_promotion.sql
+# Listes imprimées (22/12) : droits, trace au journal, moyens de joindre selon le périmètre.
+isole scenarios_listes_imprimees.sql
+# Documents attestés (22/12) : exemplaire d'un engagement signé, certificat d'inscription.
+scenarios_documents_attestes.sql

@@ -46,8 +46,25 @@ Future<Uint8List> ecrirePdf({
   required String titre,
   required String langue,
   required DateTime creeLe,
+}) => ecrirePdfPageParPage(
+  nombre: pages.length,
+  page: (int i) async => pages[i],
+  titre: titre,
+  langue: langue,
+  creeLe: creeLe,
+);
+
+/// Le meme, une page a la fois : [page] rend la page demandee, qui est
+/// compressee puis oubliee. Une page A4 a 200 points par pouce pese 15 Mo de
+/// pixels ; une liste de cinquante pages ne tient pas en memoire d'un coup.
+Future<Uint8List> ecrirePdfPageParPage({
+  required int nombre,
+  required Future<PagePdf> Function(int i) page,
+  required String titre,
+  required String langue,
+  required DateTime creeLe,
 }) async {
-  if (pages.isEmpty) throw ArgumentError.value(pages, 'pages', 'aucune page');
+  if (nombre < 1) throw ArgumentError.value(nombre, 'nombre', 'aucune page');
   final _Fichier f = _Fichier()
     ..texte('%PDF-1.7\n')
     // Des octets hauts : un transfert ne prend pas le fichier pour du texte.
@@ -57,7 +74,7 @@ Future<Uint8List> ecrirePdf({
   const int arbre = 2;
   const int infos = 3;
   // Trois objets par page : la page, son contenu, son image.
-  int numero(int page, int objet) => 4 + page * 3 + objet;
+  int numero(int rang, int objet) => 4 + rang * 3 + objet;
 
   f
     // `PrintScaling /None` : l'impression garde la taille reelle, sans que la
@@ -69,8 +86,8 @@ Future<Uint8List> ecrirePdf({
     )
     ..objet(
       arbre,
-      '<< /Type /Pages /Count ${pages.length} /Kids ['
-      '${<String>[for (int i = 0; i < pages.length; i++) '${numero(i, 0)} 0 R'].join(' ')}'
+      '<< /Type /Pages /Count $nombre /Kids ['
+      '${<String>[for (int i = 0; i < nombre; i++) '${numero(i, 0)} 0 R'].join(' ')}'
       '] >>',
     )
     ..objet(
@@ -79,8 +96,8 @@ Future<Uint8List> ecrirePdf({
       '/Creator (Rewayah Academy) /CreationDate (${_date(creeLe)}) >>',
     );
 
-  for (int i = 0; i < pages.length; i++) {
-    final PagePdf p = pages[i];
+  for (int i = 0; i < nombre; i++) {
+    final PagePdf p = await page(i);
     if (p.rvb.length != p.largeur * p.hauteur * 3) {
       throw ArgumentError('page ${i + 1} : ${p.rvb.length} octets');
     }

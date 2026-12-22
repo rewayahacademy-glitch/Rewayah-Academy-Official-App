@@ -55,6 +55,8 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../admin_equipe/feuilles_equipe.dart' show FeuilleAMotif, GesteAMotif;
+import '../listes_imprimees/feuille_liste.dart';
+import '../listes_imprimees/sources_liste.dart';
 import 'feuilles_equipe_direction.dart';
 import 'libelles_equipe_direction.dart';
 import 'section_missions.dart';
@@ -294,8 +296,16 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
                   invitation: t.ge.equipe.collaborateurs.videPhrase,
                   icone: AppIcons.profil,
                 )
-              else
+              else ...<Widget>[
                 _listeCollaborateurs(e.collaborateurs),
+                Ecart.vMd,
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LienImprimerListe(
+                    source: () => sourceEquipe(e.collaborateurs),
+                  ),
+                ),
+              ],
               Ecart.vXl,
               SectionHeader(
                 titre: t.ge.equipe.invitations.titre,

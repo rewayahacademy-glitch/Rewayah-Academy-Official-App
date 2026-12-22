@@ -900,6 +900,9 @@ declare
     -- d'acces.
     'liens_promotion_creer(jsonb,text,text,text,text)',
     'lien_promotion_ranger(text,boolean)',
+    -- LISTES-IMPRIMEES (20261222700000, 22/12) : la direction selon ses capacites (42501 sinon) ; ecrit une trace au
+    -- journal, rend les moyens de joindre de 500 personnes au plus.
+    'preparer_liste(text,uuid[],text[],text)',
     -- GE V1-S-ANTIFUITE (29/11/2026) : lecture tracee du message d'origine d'un
     -- signalement de contact. Garde : private.exiger_capacite
     -- ('messages.signalements_contact') puis motif de 3 a 500 signes. Ecrit une
@@ -1048,6 +1051,11 @@ declare
     -- une ligne de journal. annuler_document : la meme garde ; un code inconnu et le document d'un autre repondent
     -- pareil. Aucun effacement.
     'emettre_carte_membre(uuid,text,text,boolean,boolean)',
+    -- DOCUMENTS-ATTESTES (20261222800000, 22/12) : l'exemplaire d'un engagement signe (sa propre signature, ou la
+    -- direction par private.a_capacite) et le certificat d'inscription (la direction seule) ; les faits sont lus au
+    -- serveur, plafond par heure, journal.
+    'emettre_engagement(uuid,text,text,text)',
+    'emettre_certificat_inscription(uuid,text)',
     'annuler_document(text,text)',
     -- Ouverte aussi a anon (voir v_anon_ok). Volatile parce qu'elle compte les essais (private.plafond_horaire) ;
     -- n'ecrit rien d'autre.

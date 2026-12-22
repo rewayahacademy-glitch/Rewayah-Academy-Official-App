@@ -156,6 +156,8 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$h18$ar h18 = _Traductions$h18$ar._(_root);
 	@override late final _Traductions$lieuxHoraires$ar lieuxHoraires = _Traductions$lieuxHoraires$ar._(_root);
 	@override late final _Traductions$raccourcisSalle$ar raccourcisSalle = _Traductions$raccourcisSalle$ar._(_root);
+	@override late final _Traductions$listesImprimees$ar listesImprimees = _Traductions$listesImprimees$ar._(_root);
+	@override late final _Traductions$documentsAttestes$ar documentsAttestes = _Traductions$documentsAttestes$ar._(_root);
 }
 
 // Path: notifications
@@ -3500,6 +3502,73 @@ class _Traductions$raccourcisSalle$ar extends Traductions$raccourcisSalle$fr {
 	@override String get cetteClasse => 'هذا الفصل';
 	@override String get titre => 'اختصارات لوحة المفاتيح في القاعة على الحاسوب';
 	@override String get detail => '⁨M⁩ الميكروفون، ⁨V⁩ الكاميرا، ⁨R⁩ الطلاب، ⁨B⁩ المكتبة، ⁨Esc⁩ لإغلاق اللوحة. لا تُشغَّل الكاميرا أبدًا باختصار.';
+}
+
+// Path: listesImprimees
+class _Traductions$listesImprimees$ar extends Traductions$listesImprimees$fr {
+	_Traductions$listesImprimees$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get lien => 'طباعة القائمة';
+	@override String get titre => 'طباعة القائمة';
+	@override String get combien => 'عدد الأشخاص';
+	@override String toutes({required Object n}) => 'القائمة كلها (⁨${n}⁩)';
+	@override String cochees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا أحد محدد',
+		one: 'الشخص المحدد',
+		two: 'الشخصان المحددان',
+		few: 'الأشخاص الـ⁨${n}⁩ المحددون',
+		many: 'الأشخاص الـ⁨${n}⁩ المحددون',
+		other: 'الأشخاص الـ⁨${n}⁩ المحددون',
+	);
+	@override String premieres({required Object n}) => 'أول ⁨${n}⁩';
+	@override String plafond({required Object n}) => '⁨${n}⁩ شخص على الأكثر في المرة الواحدة: تتوقف القائمة هنا.';
+	@override String get forme => 'بأي شكل';
+	@override String get tableau => 'جدول';
+	@override String get fiches => 'ورقة لكل شخص';
+	@override String get quoi => 'ما يظهر';
+	@override String get photo => 'الصورة';
+	@override String get apercu => 'معاينة الصفحة الأولى';
+	@override String get pdf => 'تنزيل ملف PDF';
+	@override String get imprimer => 'طباعة';
+	@override String get tableur => 'تنزيل لبرنامج الجداول';
+	@override String preparation({required Object page, required Object pages}) => 'الصفحة ⁨${page}⁩ من ⁨${pages}⁩';
+	@override String page({required Object page, required Object pages}) => 'الصفحة ⁨${page}⁩ من ⁨${pages}⁩';
+	@override String get journal => 'تُسجَّل الطباعة في السجل: من، وأي قائمة، وكم شخصًا.';
+	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا أحد',
+		one: 'شخص واحد',
+		two: 'شخصان',
+		few: '⁨${n}⁩ أشخاص',
+		many: '⁨${n}⁩ شخصًا',
+		other: '⁨${n}⁩ شخص',
+	);
+	@override late final _Traductions$listesImprimees$fait$ar fait = _Traductions$listesImprimees$fait$ar._(_root);
+	@override late final _Traductions$listesImprimees$echec$ar echec = _Traductions$listesImprimees$echec$ar._(_root);
+	@override late final _Traductions$listesImprimees$col$ar col = _Traductions$listesImprimees$col$ar._(_root);
+	@override late final _Traductions$listesImprimees$genre$ar genre = _Traductions$listesImprimees$genre$ar._(_root);
+}
+
+// Path: documentsAttestes
+class _Traductions$documentsAttestes$ar extends Traductions$documentsAttestes$fr {
+	_Traductions$documentsAttestes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'وثائق أخرى';
+	@override late final _Traductions$documentsAttestes$certificat$ar certificat = _Traductions$documentsAttestes$certificat$ar._(_root);
+	@override late final _Traductions$documentsAttestes$engagement$ar engagement = _Traductions$documentsAttestes$engagement$ar._(_root);
+	@override late final _Traductions$documentsAttestes$sortes$ar sortes = _Traductions$documentsAttestes$sortes$ar._(_root);
+	@override String get langue => 'لغة الوثيقة';
+	@override String get pdf => 'تنزيل ملف PDF';
+	@override String get imprimer => 'طباعة';
+	@override String get code => 'تحمل الوثيقة رمزًا: يستطيع أي شخص التحقق منه على موقع الأكاديمية.';
+	@override late final _Traductions$documentsAttestes$fait$ar fait = _Traductions$documentsAttestes$fait$ar._(_root);
+	@override late final _Traductions$documentsAttestes$echec$ar echec = _Traductions$documentsAttestes$echec$ar._(_root);
+	@override late final _Traductions$documentsAttestes$papier$ar papier = _Traductions$documentsAttestes$papier$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -18149,6 +18218,168 @@ class _Traductions$h18$notifications$ar extends Traductions$h18$notifications$fr
 	@override String sansDateClasse({required Object classe}) => 'الحصة المؤجّلة للفصل ⁨${classe}⁩ تنتظر موعدها الجديد: لم يُعثر على وقت فارغ. حدّدوه في الجدول.';
 	@override String get titulaireEnRetardFoyer => 'المعلم ليس في القاعة بعد: يجري البحث عن بديل.';
 	@override String get remplacantArriveFoyer => 'بديل في الطريق لإعطاء الدرس.';
+}
+
+// Path: listesImprimees.fait
+class _Traductions$listesImprimees$fait$ar extends Traductions$listesImprimees$fait$fr {
+	_Traductions$listesImprimees$fait$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get pdf => 'ملف PDF جاهز.';
+	@override String get impression => 'نافذة الطباعة مفتوحة.';
+	@override String get tableur => 'ملف الجدول جاهز.';
+}
+
+// Path: listesImprimees.echec
+class _Traductions$listesImprimees$echec$ar extends Traductions$listesImprimees$echec$fr {
+	_Traductions$listesImprimees$echec$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get droit => 'ليس لديك إذن بالاطلاع على هذه البيانات. أزل البريد الإلكتروني والهاتف ثم أعد المحاولة.';
+	@override String get autre => 'تعذّر تحضير القائمة. أعد المحاولة.';
+}
+
+// Path: listesImprimees.col
+class _Traductions$listesImprimees$col$ar extends Traductions$listesImprimees$col$fr {
+	_Traductions$listesImprimees$col$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'الاسم';
+	@override String get matricule => 'رقم التسجيل';
+	@override String get reference => 'المرجع';
+	@override String get genre => 'الجنس';
+	@override String get age => 'العمر';
+	@override String get classe => 'الفصل';
+	@override String get enseignant => 'المعلم';
+	@override String get situation => 'الوضع';
+	@override String get langue => 'اللغة';
+	@override String get pays => 'البلد';
+	@override String get famille => 'الأسرة';
+	@override String get inscritLe => 'تاريخ التسجيل';
+	@override String get courriel => 'البريد الإلكتروني';
+	@override String get telephone => 'الهاتف';
+	@override String get classes => 'الفصول';
+	@override String get heures => 'ساعات في الأسبوع';
+	@override String get recuLe => 'تاريخ الاستلام';
+	@override String get fonction => 'الوظيفة';
+	@override String get missions => 'المهام';
+	@override String get depuis => 'منذ';
+}
+
+// Path: listesImprimees.genre
+class _Traductions$listesImprimees$genre$ar extends Traductions$listesImprimees$genre$fr {
+	_Traductions$listesImprimees$genre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get fille => 'بنت';
+	@override String get garcon => 'ولد';
+	@override String get femme => 'امرأة';
+	@override String get homme => 'رجل';
+}
+
+// Path: documentsAttestes.certificat
+class _Traductions$documentsAttestes$certificat$ar extends Traductions$documentsAttestes$certificat$fr {
+	_Traductions$documentsAttestes$certificat$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'شهادة تسجيل';
+	@override String detail({required Object classe}) => 'الفصل ⁨${classe}⁩. صالحة ثلاثة أشهر.';
+	@override String get sansClasse => 'ضعوا الطالب في فصل أولًا.';
+}
+
+// Path: documentsAttestes.engagement
+class _Traductions$documentsAttestes$engagement$ar extends Traductions$documentsAttestes$engagement$fr {
+	_Traductions$documentsAttestes$engagement$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String detail({required Object date, required Object version}) => 'وُقّع في ⁨${date}⁩، الإصدار ⁨${version}⁩';
+	@override String sansTexte({required Object date, required Object version}) => 'وُقّع في ⁨${date}⁩، الإصدار ⁨${version}⁩. نص هذا الإصدار غير محفوظ هنا: لا نسخة للطباعة.';
+}
+
+// Path: documentsAttestes.sortes
+class _Traductions$documentsAttestes$sortes$ar extends Traductions$documentsAttestes$sortes$fr {
+	_Traductions$documentsAttestes$sortes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get contrat => 'عقد المعلم';
+	@override String get cadre => 'الإطار الديني والتربوي';
+	@override String get conduite => 'مدونة سلوك المعلم';
+	@override String get remuneration => 'شروط الأجر';
+	@override String get tuteur => 'شروط وليّ الأمر';
+	@override String get controle => 'التسجيل الصوتي وزيارة المراقبة';
+}
+
+// Path: documentsAttestes.fait
+class _Traductions$documentsAttestes$fait$ar extends Traductions$documentsAttestes$fait$fr {
+	_Traductions$documentsAttestes$fait$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get pdf => 'الوثيقة جاهزة.';
+	@override String get impression => 'نافذة الطباعة مفتوحة.';
+}
+
+// Path: documentsAttestes.echec
+class _Traductions$documentsAttestes$echec$ar extends Traductions$documentsAttestes$echec$fr {
+	_Traductions$documentsAttestes$echec$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get acces => 'ليس لديك إذن بالاطلاع على هذه الوثيقة.';
+	@override String get introuvable => 'تنقص معلومة: الفصل أو الاسم الكامل أو النص الموقَّع.';
+	@override String get trop => 'أُنشئت وثائق كثيرة خلال هذه الساعة. أعد المحاولة لاحقًا.';
+	@override String get panne => 'تعذّر إنشاء الوثيقة. أعد المحاولة.';
+}
+
+// Path: documentsAttestes.papier
+class _Traductions$documentsAttestes$papier$ar extends Traductions$documentsAttestes$papier$fr {
+	_Traductions$documentsAttestes$papier$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get atteste => 'تشهد أكاديمية الرواية بأن';
+	@override String inscrit({required Object matricule, required Object date}) => 'رقم التسجيل ⁨${matricule}⁩، مسجَّل في الأكاديمية منذ ⁨${date}⁩ ويتابع فصلًا عبر الإنترنت.';
+	@override String inscrite({required Object matricule, required Object date}) => 'رقم التسجيل ⁨${matricule}⁩، مسجَّلة في الأكاديمية منذ ⁨${date}⁩ وتتابع فصلًا عبر الإنترنت.';
+	@override String get classe => 'الفصل';
+	@override String get depuis => 'في هذا الفصل منذ';
+	@override String get rythme => 'الوتيرة';
+	@override String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا حصص',
+		one: 'حصة واحدة من ⁨${minutes}⁩ دقيقة في الأسبوع',
+		two: 'حصتان من ⁨${minutes}⁩ دقيقة في الأسبوع',
+		few: '⁨${n}⁩ حصص من ⁨${minutes}⁩ دقيقة في الأسبوع',
+		many: '⁨${n}⁩ حصة من ⁨${minutes}⁩ دقيقة في الأسبوع',
+		other: '⁨${n}⁩ حصة من ⁨${minutes}⁩ دقيقة في الأسبوع',
+	);
+	@override String get valable => 'صالحة حتى';
+	@override String get mention => 'أكاديمية الرواية أكاديمية خاصة تعلّم عبر الإنترنت. هذه الشهادة ليست مؤهلًا دراسيًا ولا تعطي حقًا في أي تأشيرة.';
+	@override String fait({required Object date}) => 'حُرّرت في ⁨${date}⁩';
+	@override String get signature => 'إدارة أكاديمية الرواية';
+	@override String exemplaire({required Object version}) => 'نسخة من الإصدار الموقَّع (⁨${version}⁩)';
+	@override String signeNom({required Object date, required Object heure, required Object nom}) => 'وُقّع عبر الإنترنت في ⁨${date}⁩ الساعة ⁨${heure}⁩ (التوقيت العالمي). الاسم الذي كتبه الشخص: ⁨${nom}⁩.';
+	@override String signeAccord({required Object date, required Object heure, required Object nom}) => 'قُبل عبر الإنترنت في ⁨${date}⁩ الساعة ⁨${heure}⁩ (التوقيت العالمي) من ⁨${nom}⁩.';
+	@override String matricule({required Object matricule}) => 'رقم التسجيل ⁨${matricule}⁩';
+	@override String empreinte({required Object empreinte}) => 'بصمة النص (SHA-256): ⁨${empreinte}⁩';
+	@override String get verifier => 'تحقّق من هذه الوثيقة';
+	@override String get scanner => 'امسح الرمز، أو اكتبه في';
+	@override String numero({required Object code}) => 'رقم ⁨${code}⁩';
 }
 
 // Path: commun.etats.recharge1
@@ -58728,6 +58959,96 @@ extension on TraductionsAr {
 			'raccourcisSalle.cetteClasse' => 'هذا الفصل',
 			'raccourcisSalle.titre' => 'اختصارات لوحة المفاتيح في القاعة على الحاسوب',
 			'raccourcisSalle.detail' => '⁨M⁩ الميكروفون، ⁨V⁩ الكاميرا، ⁨R⁩ الطلاب، ⁨B⁩ المكتبة، ⁨Esc⁩ لإغلاق اللوحة. لا تُشغَّل الكاميرا أبدًا باختصار.',
+			'listesImprimees.lien' => 'طباعة القائمة',
+			'listesImprimees.titre' => 'طباعة القائمة',
+			'listesImprimees.combien' => 'عدد الأشخاص',
+			'listesImprimees.toutes' => ({required Object n}) => 'القائمة كلها (⁨${n}⁩)',
+			'listesImprimees.cochees' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا أحد محدد', one: 'الشخص المحدد', two: 'الشخصان المحددان', few: 'الأشخاص الـ⁨${n}⁩ المحددون', many: 'الأشخاص الـ⁨${n}⁩ المحددون', other: 'الأشخاص الـ⁨${n}⁩ المحددون', ), 
+			'listesImprimees.premieres' => ({required Object n}) => 'أول ⁨${n}⁩',
+			'listesImprimees.plafond' => ({required Object n}) => '⁨${n}⁩ شخص على الأكثر في المرة الواحدة: تتوقف القائمة هنا.',
+			'listesImprimees.forme' => 'بأي شكل',
+			'listesImprimees.tableau' => 'جدول',
+			'listesImprimees.fiches' => 'ورقة لكل شخص',
+			'listesImprimees.quoi' => 'ما يظهر',
+			'listesImprimees.photo' => 'الصورة',
+			'listesImprimees.apercu' => 'معاينة الصفحة الأولى',
+			'listesImprimees.pdf' => 'تنزيل ملف PDF',
+			'listesImprimees.imprimer' => 'طباعة',
+			'listesImprimees.tableur' => 'تنزيل لبرنامج الجداول',
+			'listesImprimees.preparation' => ({required Object page, required Object pages}) => 'الصفحة ⁨${page}⁩ من ⁨${pages}⁩',
+			'listesImprimees.page' => ({required Object page, required Object pages}) => 'الصفحة ⁨${page}⁩ من ⁨${pages}⁩',
+			'listesImprimees.journal' => 'تُسجَّل الطباعة في السجل: من، وأي قائمة، وكم شخصًا.',
+			'listesImprimees.personnes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا أحد', one: 'شخص واحد', two: 'شخصان', few: '⁨${n}⁩ أشخاص', many: '⁨${n}⁩ شخصًا', other: '⁨${n}⁩ شخص', ), 
+			'listesImprimees.fait.pdf' => 'ملف PDF جاهز.',
+			'listesImprimees.fait.impression' => 'نافذة الطباعة مفتوحة.',
+			'listesImprimees.fait.tableur' => 'ملف الجدول جاهز.',
+			'listesImprimees.echec.droit' => 'ليس لديك إذن بالاطلاع على هذه البيانات. أزل البريد الإلكتروني والهاتف ثم أعد المحاولة.',
+			'listesImprimees.echec.autre' => 'تعذّر تحضير القائمة. أعد المحاولة.',
+			'listesImprimees.col.nom' => 'الاسم',
+			'listesImprimees.col.matricule' => 'رقم التسجيل',
+			'listesImprimees.col.reference' => 'المرجع',
+			'listesImprimees.col.genre' => 'الجنس',
+			'listesImprimees.col.age' => 'العمر',
+			'listesImprimees.col.classe' => 'الفصل',
+			'listesImprimees.col.enseignant' => 'المعلم',
+			'listesImprimees.col.situation' => 'الوضع',
+			'listesImprimees.col.langue' => 'اللغة',
+			'listesImprimees.col.pays' => 'البلد',
+			'listesImprimees.col.famille' => 'الأسرة',
+			'listesImprimees.col.inscritLe' => 'تاريخ التسجيل',
+			'listesImprimees.col.courriel' => 'البريد الإلكتروني',
+			'listesImprimees.col.telephone' => 'الهاتف',
+			'listesImprimees.col.classes' => 'الفصول',
+			'listesImprimees.col.heures' => 'ساعات في الأسبوع',
+			'listesImprimees.col.recuLe' => 'تاريخ الاستلام',
+			'listesImprimees.col.fonction' => 'الوظيفة',
+			'listesImprimees.col.missions' => 'المهام',
+			'listesImprimees.col.depuis' => 'منذ',
+			'listesImprimees.genre.fille' => 'بنت',
+			'listesImprimees.genre.garcon' => 'ولد',
+			'listesImprimees.genre.femme' => 'امرأة',
+			'listesImprimees.genre.homme' => 'رجل',
+			'documentsAttestes.section' => 'وثائق أخرى',
+			'documentsAttestes.certificat.titre' => 'شهادة تسجيل',
+			'documentsAttestes.certificat.detail' => ({required Object classe}) => 'الفصل ⁨${classe}⁩. صالحة ثلاثة أشهر.',
+			'documentsAttestes.certificat.sansClasse' => 'ضعوا الطالب في فصل أولًا.',
+			'documentsAttestes.engagement.detail' => ({required Object date, required Object version}) => 'وُقّع في ⁨${date}⁩، الإصدار ⁨${version}⁩',
+			'documentsAttestes.engagement.sansTexte' => ({required Object date, required Object version}) => 'وُقّع في ⁨${date}⁩، الإصدار ⁨${version}⁩. نص هذا الإصدار غير محفوظ هنا: لا نسخة للطباعة.',
+			'documentsAttestes.sortes.contrat' => 'عقد المعلم',
+			'documentsAttestes.sortes.cadre' => 'الإطار الديني والتربوي',
+			'documentsAttestes.sortes.conduite' => 'مدونة سلوك المعلم',
+			'documentsAttestes.sortes.remuneration' => 'شروط الأجر',
+			'documentsAttestes.sortes.tuteur' => 'شروط وليّ الأمر',
+			'documentsAttestes.sortes.controle' => 'التسجيل الصوتي وزيارة المراقبة',
+			'documentsAttestes.langue' => 'لغة الوثيقة',
+			'documentsAttestes.pdf' => 'تنزيل ملف PDF',
+			'documentsAttestes.imprimer' => 'طباعة',
+			'documentsAttestes.code' => 'تحمل الوثيقة رمزًا: يستطيع أي شخص التحقق منه على موقع الأكاديمية.',
+			'documentsAttestes.fait.pdf' => 'الوثيقة جاهزة.',
+			'documentsAttestes.fait.impression' => 'نافذة الطباعة مفتوحة.',
+			'documentsAttestes.echec.acces' => 'ليس لديك إذن بالاطلاع على هذه الوثيقة.',
+			'documentsAttestes.echec.introuvable' => 'تنقص معلومة: الفصل أو الاسم الكامل أو النص الموقَّع.',
+			'documentsAttestes.echec.trop' => 'أُنشئت وثائق كثيرة خلال هذه الساعة. أعد المحاولة لاحقًا.',
+			'documentsAttestes.echec.panne' => 'تعذّر إنشاء الوثيقة. أعد المحاولة.',
+			'documentsAttestes.papier.atteste' => 'تشهد أكاديمية الرواية بأن',
+			'documentsAttestes.papier.inscrit' => ({required Object matricule, required Object date}) => 'رقم التسجيل ⁨${matricule}⁩، مسجَّل في الأكاديمية منذ ⁨${date}⁩ ويتابع فصلًا عبر الإنترنت.',
+			'documentsAttestes.papier.inscrite' => ({required Object matricule, required Object date}) => 'رقم التسجيل ⁨${matricule}⁩، مسجَّلة في الأكاديمية منذ ⁨${date}⁩ وتتابع فصلًا عبر الإنترنت.',
+			'documentsAttestes.papier.classe' => 'الفصل',
+			'documentsAttestes.papier.depuis' => 'في هذا الفصل منذ',
+			'documentsAttestes.papier.rythme' => 'الوتيرة',
+			'documentsAttestes.papier.seances' => ({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا حصص', one: 'حصة واحدة من ⁨${minutes}⁩ دقيقة في الأسبوع', two: 'حصتان من ⁨${minutes}⁩ دقيقة في الأسبوع', few: '⁨${n}⁩ حصص من ⁨${minutes}⁩ دقيقة في الأسبوع', many: '⁨${n}⁩ حصة من ⁨${minutes}⁩ دقيقة في الأسبوع', other: '⁨${n}⁩ حصة من ⁨${minutes}⁩ دقيقة في الأسبوع', ), 
+			'documentsAttestes.papier.valable' => 'صالحة حتى',
+			'documentsAttestes.papier.mention' => 'أكاديمية الرواية أكاديمية خاصة تعلّم عبر الإنترنت. هذه الشهادة ليست مؤهلًا دراسيًا ولا تعطي حقًا في أي تأشيرة.',
+			'documentsAttestes.papier.fait' => ({required Object date}) => 'حُرّرت في ⁨${date}⁩',
+			'documentsAttestes.papier.signature' => 'إدارة أكاديمية الرواية',
+			'documentsAttestes.papier.exemplaire' => ({required Object version}) => 'نسخة من الإصدار الموقَّع (⁨${version}⁩)',
+			'documentsAttestes.papier.signeNom' => ({required Object date, required Object heure, required Object nom}) => 'وُقّع عبر الإنترنت في ⁨${date}⁩ الساعة ⁨${heure}⁩ (التوقيت العالمي). الاسم الذي كتبه الشخص: ⁨${nom}⁩.',
+			'documentsAttestes.papier.signeAccord' => ({required Object date, required Object heure, required Object nom}) => 'قُبل عبر الإنترنت في ⁨${date}⁩ الساعة ⁨${heure}⁩ (التوقيت العالمي) من ⁨${nom}⁩.',
+			'documentsAttestes.papier.matricule' => ({required Object matricule}) => 'رقم التسجيل ⁨${matricule}⁩',
+			'documentsAttestes.papier.empreinte' => ({required Object empreinte}) => 'بصمة النص (SHA-256): ⁨${empreinte}⁩',
+			'documentsAttestes.papier.verifier' => 'تحقّق من هذه الوثيقة',
+			'documentsAttestes.papier.scanner' => 'امسح الرمز، أو اكتبه في',
+			'documentsAttestes.papier.numero' => ({required Object code}) => 'رقم ⁨${code}⁩',
 			_ => null,
 		};
 	}

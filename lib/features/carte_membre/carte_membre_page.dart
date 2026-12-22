@@ -46,6 +46,7 @@ import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../admin_personnes/dossier/feuille_confirmation.dart';
+import '../documents_attestes/section_attestes.dart';
 import 'dessin_carte.dart';
 import 'feuille_carte.dart';
 import 'image_partage_carte.dart';
@@ -142,7 +143,17 @@ class CarteMembrePage extends ConsumerWidget {
                         libelleAction: k.aucune.retour,
                         onAction: onRetour,
                       )
-                    : _Cartes(dossier: d, demandee: personneId),
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          _Cartes(dossier: d, demandee: personneId),
+                          SectionDocumentsAttestes(
+                            personneId: d.personneId,
+                            demandee: personneId,
+                          ),
+                        ],
+                      ),
               ),
       ),
     );

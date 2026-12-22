@@ -4306,7 +4306,7 @@
         "enregistreClose": "Vos réponses sont enregistrées. Vous pouvez les retirer."
       },
       "intro": {
-        "texte": "L'académie grandit. Elle aura besoin d'aide pour s'organiser, accompagner les familles, tenir ses comptes ou se faire connaître. Si vous savez faire autre chose, dites-le\u00a0: nous vous contacterons seulement si un besoin correspond.",
+        "texte": "L'académie grandit. Elle aura besoin d'aide pour s'organiser, accompagner les familles, tenir ses comptes ou se faire connaître. Si vous savez faire autre chose, dites-le\u00a0: nous vous contacterons seulement si un besoin correspond, avant de publier une annonce.",
         "facultatif": {
           "titre": "Facultatif",
           "texte": "Cela ne change rien à votre candidature d'enseignant."
@@ -23533,5 +23533,128 @@
     "cetteClasse": "Cette classe",
     "titre": "Raccourcis clavier en salle sur ordinateur",
     "detail": "M micro, V caméra, R Élèves, B bibliothèque, Échap ferme le panneau. La caméra ne s'allume jamais par un raccourci."
+  },
+  "listesImprimees": {
+    "lien": "Imprimer la liste",
+    "titre": "Imprimer la liste",
+    "combien": "Combien de personnes",
+    "toutes": "Toute la liste ({n})",
+    "cochees(plural, param=n)": {
+      "one": "La personne cochée",
+      "other": "Les {n} personnes cochées"
+    },
+    "premieres": "Les {n} premières",
+    "plafond": "{n} personnes au plus à la fois\u00a0: la liste s'arrête là.",
+    "forme": "Sous quelle forme",
+    "tableau": "Un tableau",
+    "fiches": "Une fiche par personne",
+    "quoi": "Ce qui est montré",
+    "photo": "Photo",
+    "apercu": "Aperçu de la première page",
+    "pdf": "Télécharger le PDF",
+    "imprimer": "Imprimer",
+    "tableur": "Télécharger pour un tableur",
+    "preparation": "Page {page} sur {pages}",
+    "page": "Page {page} sur {pages}",
+    "journal": "L'impression est notée au journal\u00a0: qui, quelle liste, combien de personnes.",
+    "personnes(plural, param=n)": {
+      "one": "{n} personne",
+      "other": "{n} personnes"
+    },
+    "fait": {
+      "pdf": "Le PDF est prêt.",
+      "impression": "La fenêtre d'impression est ouverte.",
+      "tableur": "Le fichier pour tableur est prêt."
+    },
+    "echec": {
+      "droit": "Vous n'avez pas accès à ces données. Retirez le courriel et le téléphone, puis réessayez.",
+      "autre": "La liste n'a pas pu être préparée. Réessayez."
+    },
+    "col": {
+      "nom": "Nom",
+      "matricule": "Matricule",
+      "reference": "Référence",
+      "genre": "Genre",
+      "age": "Âge",
+      "classe": "Classe",
+      "enseignant": "Enseignant",
+      "situation": "Situation",
+      "langue": "Langue",
+      "pays": "Pays",
+      "famille": "Famille",
+      "inscritLe": "Inscrit le",
+      "courriel": "Courriel",
+      "telephone": "Téléphone",
+      "classes": "Classes",
+      "heures": "Heures par semaine",
+      "recuLe": "Reçu le",
+      "fonction": "Fonction",
+      "missions": "Missions",
+      "depuis": "Depuis le"
+    },
+    "genre": {
+      "fille": "Fille",
+      "garcon": "Garçon",
+      "femme": "Femme",
+      "homme": "Homme"
+    }
+  },
+  "documentsAttestes": {
+    "section": "Autres documents",
+    "certificat": {
+      "titre": "Certificat d'inscription",
+      "detail": "Classe {classe}. Valable trois mois.",
+      "sansClasse": "Placez d'abord l'élève dans une classe."
+    },
+    "engagement": {
+      "detail": "Signé le {date}, version {version}",
+      "sansTexte": "Signé le {date}, version {version}. Le texte de cette version n'est pas gardé ici\u00a0: pas d'exemplaire à imprimer."
+    },
+    "sortes": {
+      "contrat": "Contrat enseignant",
+      "cadre": "Cadre religieux et pédagogique",
+      "conduite": "Code de conduite de l'enseignant",
+      "remuneration": "Conditions de rémunération",
+      "tuteur": "Conditions du tuteur",
+      "controle": "Enregistrement audio et visite de contrôle"
+    },
+    "langue": "Langue du document",
+    "pdf": "Télécharger le PDF",
+    "imprimer": "Imprimer",
+    "code": "Le document porte un code\u00a0: toute personne peut le vérifier sur le site de l'académie.",
+    "fait": {
+      "pdf": "Le document est prêt.",
+      "impression": "La fenêtre d'impression est ouverte."
+    },
+    "echec": {
+      "acces": "Vous n'avez pas accès à ce document.",
+      "introuvable": "Il manque une information\u00a0: la classe, le nom complet ou le texte signé.",
+      "trop": "Trop de documents créés dans l'heure. Réessayez plus tard.",
+      "panne": "Le document n'a pas pu être créé. Réessayez."
+    },
+    "papier": {
+      "atteste": "Rewayah Academy atteste que",
+      "inscrit": "matricule {matricule}, est inscrit à l'académie depuis le {date} et suit une classe en ligne.",
+      "inscrite": "matricule {matricule}, est inscrite à l'académie depuis le {date} et suit une classe en ligne.",
+      "classe": "Classe",
+      "depuis": "Dans cette classe depuis le",
+      "rythme": "Rythme",
+      "seances(plural, param=n)": {
+        "one": "{n} séance de {minutes} minutes par semaine",
+        "other": "{n} séances de {minutes} minutes par semaine"
+      },
+      "valable": "Valable jusqu'au",
+      "mention": "Rewayah Academy est une académie privée qui enseigne en ligne. Ce certificat n'est pas un diplôme et n'ouvre droit à aucun visa.",
+      "fait": "Fait le {date}",
+      "signature": "La direction de Rewayah Academy",
+      "exemplaire": "Exemplaire de la version signée ({version})",
+      "signeNom": "Signé en ligne le {date} à {heure} (heure universelle). Nom écrit par la personne\u00a0: {nom}.",
+      "signeAccord": "Accepté en ligne le {date} à {heure} (heure universelle) par {nom}.",
+      "matricule": "Matricule {matricule}",
+      "empreinte": "Empreinte du texte (SHA-256)\u00a0: {empreinte}",
+      "verifier": "Vérifiez ce document",
+      "scanner": "Scannez le code, ou saisissez-le sur",
+      "numero": "N° {code}"
+    }
   }
 }

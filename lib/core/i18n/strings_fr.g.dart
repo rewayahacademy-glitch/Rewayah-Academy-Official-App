@@ -158,6 +158,8 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$h18$fr h18 = Traductions$h18$fr.internal(_root);
 	late final Traductions$lieuxHoraires$fr lieuxHoraires = Traductions$lieuxHoraires$fr.internal(_root);
 	late final Traductions$raccourcisSalle$fr raccourcisSalle = Traductions$raccourcisSalle$fr.internal(_root);
+	late final Traductions$listesImprimees$fr listesImprimees = Traductions$listesImprimees$fr.internal(_root);
+	late final Traductions$documentsAttestes$fr documentsAttestes = Traductions$documentsAttestes$fr.internal(_root);
 }
 
 // Path: commun
@@ -6592,6 +6594,118 @@ class Traductions$raccourcisSalle$fr {
 
 	/// fr: 'M micro, V caméra, R Élèves, B bibliothèque, Échap ferme le panneau. La caméra ne s'allume jamais par un raccourci.'
 	String get detail => 'M micro, V caméra, R Élèves, B bibliothèque, Échap ferme le panneau. La caméra ne s\'allume jamais par un raccourci.';
+}
+
+// Path: listesImprimees
+class Traductions$listesImprimees$fr {
+	Traductions$listesImprimees$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Imprimer la liste'
+	String get lien => 'Imprimer la liste';
+
+	/// fr: 'Imprimer la liste'
+	String get titre => 'Imprimer la liste';
+
+	/// fr: 'Combien de personnes'
+	String get combien => 'Combien de personnes';
+
+	/// fr: 'Toute la liste ({n})'
+	String toutes({required Object n}) => 'Toute la liste (${n})';
+
+	/// fr: '(one) {La personne cochée} (other) {Les {n} personnes cochées}'
+	String cochees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'La personne cochée',
+		other: 'Les ${n} personnes cochées',
+	);
+
+	/// fr: 'Les {n} premières'
+	String premieres({required Object n}) => 'Les ${n} premières';
+
+	/// fr: '{n} personnes au plus à la fois : la liste s'arrête là.'
+	String plafond({required Object n}) => '${n} personnes au plus à la fois : la liste s\'arrête là.';
+
+	/// fr: 'Sous quelle forme'
+	String get forme => 'Sous quelle forme';
+
+	/// fr: 'Un tableau'
+	String get tableau => 'Un tableau';
+
+	/// fr: 'Une fiche par personne'
+	String get fiches => 'Une fiche par personne';
+
+	/// fr: 'Ce qui est montré'
+	String get quoi => 'Ce qui est montré';
+
+	/// fr: 'Photo'
+	String get photo => 'Photo';
+
+	/// fr: 'Aperçu de la première page'
+	String get apercu => 'Aperçu de la première page';
+
+	/// fr: 'Télécharger le PDF'
+	String get pdf => 'Télécharger le PDF';
+
+	/// fr: 'Imprimer'
+	String get imprimer => 'Imprimer';
+
+	/// fr: 'Télécharger pour un tableur'
+	String get tableur => 'Télécharger pour un tableur';
+
+	/// fr: 'Page {page} sur {pages}'
+	String preparation({required Object page, required Object pages}) => 'Page ${page} sur ${pages}';
+
+	/// fr: 'Page {page} sur {pages}'
+	String page({required Object page, required Object pages}) => 'Page ${page} sur ${pages}';
+
+	/// fr: 'L'impression est notée au journal : qui, quelle liste, combien de personnes.'
+	String get journal => 'L\'impression est notée au journal : qui, quelle liste, combien de personnes.';
+
+	/// fr: '(one) {{n} personne} (other) {{n} personnes}'
+	String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} personne',
+		other: '${n} personnes',
+	);
+
+	late final Traductions$listesImprimees$fait$fr fait = Traductions$listesImprimees$fait$fr.internal(_root);
+	late final Traductions$listesImprimees$echec$fr echec = Traductions$listesImprimees$echec$fr.internal(_root);
+	late final Traductions$listesImprimees$col$fr col = Traductions$listesImprimees$col$fr.internal(_root);
+	late final Traductions$listesImprimees$genre$fr genre = Traductions$listesImprimees$genre$fr.internal(_root);
+}
+
+// Path: documentsAttestes
+class Traductions$documentsAttestes$fr {
+	Traductions$documentsAttestes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Autres documents'
+	String get section => 'Autres documents';
+
+	late final Traductions$documentsAttestes$certificat$fr certificat = Traductions$documentsAttestes$certificat$fr.internal(_root);
+	late final Traductions$documentsAttestes$engagement$fr engagement = Traductions$documentsAttestes$engagement$fr.internal(_root);
+	late final Traductions$documentsAttestes$sortes$fr sortes = Traductions$documentsAttestes$sortes$fr.internal(_root);
+
+	/// fr: 'Langue du document'
+	String get langue => 'Langue du document';
+
+	/// fr: 'Télécharger le PDF'
+	String get pdf => 'Télécharger le PDF';
+
+	/// fr: 'Imprimer'
+	String get imprimer => 'Imprimer';
+
+	/// fr: 'Le document porte un code : toute personne peut le vérifier sur le site de l'académie.'
+	String get code => 'Le document porte un code : toute personne peut le vérifier sur le site de l\'académie.';
+
+	late final Traductions$documentsAttestes$fait$fr fait = Traductions$documentsAttestes$fait$fr.internal(_root);
+	late final Traductions$documentsAttestes$echec$fr echec = Traductions$documentsAttestes$echec$fr.internal(_root);
+	late final Traductions$documentsAttestes$papier$fr papier = Traductions$documentsAttestes$papier$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -36288,6 +36402,294 @@ class Traductions$h18$notifications$fr {
 
 	/// fr: 'Un remplaçant arrive pour donner le cours.'
 	String get remplacantArriveFoyer => 'Un remplaçant arrive pour donner le cours.';
+}
+
+// Path: listesImprimees.fait
+class Traductions$listesImprimees$fait$fr {
+	Traductions$listesImprimees$fait$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le PDF est prêt.'
+	String get pdf => 'Le PDF est prêt.';
+
+	/// fr: 'La fenêtre d'impression est ouverte.'
+	String get impression => 'La fenêtre d\'impression est ouverte.';
+
+	/// fr: 'Le fichier pour tableur est prêt.'
+	String get tableur => 'Le fichier pour tableur est prêt.';
+}
+
+// Path: listesImprimees.echec
+class Traductions$listesImprimees$echec$fr {
+	Traductions$listesImprimees$echec$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vous n'avez pas accès à ces données. Retirez le courriel et le téléphone, puis réessayez.'
+	String get droit => 'Vous n\'avez pas accès à ces données. Retirez le courriel et le téléphone, puis réessayez.';
+
+	/// fr: 'La liste n'a pas pu être préparée. Réessayez.'
+	String get autre => 'La liste n\'a pas pu être préparée. Réessayez.';
+}
+
+// Path: listesImprimees.col
+class Traductions$listesImprimees$col$fr {
+	Traductions$listesImprimees$col$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Nom'
+	String get nom => 'Nom';
+
+	/// fr: 'Matricule'
+	String get matricule => 'Matricule';
+
+	/// fr: 'Référence'
+	String get reference => 'Référence';
+
+	/// fr: 'Genre'
+	String get genre => 'Genre';
+
+	/// fr: 'Âge'
+	String get age => 'Âge';
+
+	/// fr: 'Classe'
+	String get classe => 'Classe';
+
+	/// fr: 'Enseignant'
+	String get enseignant => 'Enseignant';
+
+	/// fr: 'Situation'
+	String get situation => 'Situation';
+
+	/// fr: 'Langue'
+	String get langue => 'Langue';
+
+	/// fr: 'Pays'
+	String get pays => 'Pays';
+
+	/// fr: 'Famille'
+	String get famille => 'Famille';
+
+	/// fr: 'Inscrit le'
+	String get inscritLe => 'Inscrit le';
+
+	/// fr: 'Courriel'
+	String get courriel => 'Courriel';
+
+	/// fr: 'Téléphone'
+	String get telephone => 'Téléphone';
+
+	/// fr: 'Classes'
+	String get classes => 'Classes';
+
+	/// fr: 'Heures par semaine'
+	String get heures => 'Heures par semaine';
+
+	/// fr: 'Reçu le'
+	String get recuLe => 'Reçu le';
+
+	/// fr: 'Fonction'
+	String get fonction => 'Fonction';
+
+	/// fr: 'Missions'
+	String get missions => 'Missions';
+
+	/// fr: 'Depuis le'
+	String get depuis => 'Depuis le';
+}
+
+// Path: listesImprimees.genre
+class Traductions$listesImprimees$genre$fr {
+	Traductions$listesImprimees$genre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Fille'
+	String get fille => 'Fille';
+
+	/// fr: 'Garçon'
+	String get garcon => 'Garçon';
+
+	/// fr: 'Femme'
+	String get femme => 'Femme';
+
+	/// fr: 'Homme'
+	String get homme => 'Homme';
+}
+
+// Path: documentsAttestes.certificat
+class Traductions$documentsAttestes$certificat$fr {
+	Traductions$documentsAttestes$certificat$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Certificat d'inscription'
+	String get titre => 'Certificat d\'inscription';
+
+	/// fr: 'Classe {classe}. Valable trois mois.'
+	String detail({required Object classe}) => 'Classe ${classe}. Valable trois mois.';
+
+	/// fr: 'Placez d'abord l'élève dans une classe.'
+	String get sansClasse => 'Placez d\'abord l\'élève dans une classe.';
+}
+
+// Path: documentsAttestes.engagement
+class Traductions$documentsAttestes$engagement$fr {
+	Traductions$documentsAttestes$engagement$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Signé le {date}, version {version}'
+	String detail({required Object date, required Object version}) => 'Signé le ${date}, version ${version}';
+
+	/// fr: 'Signé le {date}, version {version}. Le texte de cette version n'est pas gardé ici : pas d'exemplaire à imprimer.'
+	String sansTexte({required Object date, required Object version}) => 'Signé le ${date}, version ${version}. Le texte de cette version n\'est pas gardé ici : pas d\'exemplaire à imprimer.';
+}
+
+// Path: documentsAttestes.sortes
+class Traductions$documentsAttestes$sortes$fr {
+	Traductions$documentsAttestes$sortes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Contrat enseignant'
+	String get contrat => 'Contrat enseignant';
+
+	/// fr: 'Cadre religieux et pédagogique'
+	String get cadre => 'Cadre religieux et pédagogique';
+
+	/// fr: 'Code de conduite de l'enseignant'
+	String get conduite => 'Code de conduite de l\'enseignant';
+
+	/// fr: 'Conditions de rémunération'
+	String get remuneration => 'Conditions de rémunération';
+
+	/// fr: 'Conditions du tuteur'
+	String get tuteur => 'Conditions du tuteur';
+
+	/// fr: 'Enregistrement audio et visite de contrôle'
+	String get controle => 'Enregistrement audio et visite de contrôle';
+}
+
+// Path: documentsAttestes.fait
+class Traductions$documentsAttestes$fait$fr {
+	Traductions$documentsAttestes$fait$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le document est prêt.'
+	String get pdf => 'Le document est prêt.';
+
+	/// fr: 'La fenêtre d'impression est ouverte.'
+	String get impression => 'La fenêtre d\'impression est ouverte.';
+}
+
+// Path: documentsAttestes.echec
+class Traductions$documentsAttestes$echec$fr {
+	Traductions$documentsAttestes$echec$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vous n'avez pas accès à ce document.'
+	String get acces => 'Vous n\'avez pas accès à ce document.';
+
+	/// fr: 'Il manque une information : la classe, le nom complet ou le texte signé.'
+	String get introuvable => 'Il manque une information : la classe, le nom complet ou le texte signé.';
+
+	/// fr: 'Trop de documents créés dans l'heure. Réessayez plus tard.'
+	String get trop => 'Trop de documents créés dans l\'heure. Réessayez plus tard.';
+
+	/// fr: 'Le document n'a pas pu être créé. Réessayez.'
+	String get panne => 'Le document n\'a pas pu être créé. Réessayez.';
+}
+
+// Path: documentsAttestes.papier
+class Traductions$documentsAttestes$papier$fr {
+	Traductions$documentsAttestes$papier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Rewayah Academy atteste que'
+	String get atteste => 'Rewayah Academy atteste que';
+
+	/// fr: 'matricule {matricule}, est inscrit à l'académie depuis le {date} et suit une classe en ligne.'
+	String inscrit({required Object matricule, required Object date}) => 'matricule ${matricule}, est inscrit à l\'académie depuis le ${date} et suit une classe en ligne.';
+
+	/// fr: 'matricule {matricule}, est inscrite à l'académie depuis le {date} et suit une classe en ligne.'
+	String inscrite({required Object matricule, required Object date}) => 'matricule ${matricule}, est inscrite à l\'académie depuis le ${date} et suit une classe en ligne.';
+
+	/// fr: 'Classe'
+	String get classe => 'Classe';
+
+	/// fr: 'Dans cette classe depuis le'
+	String get depuis => 'Dans cette classe depuis le';
+
+	/// fr: 'Rythme'
+	String get rythme => 'Rythme';
+
+	/// fr: '(one) {{n} séance de {minutes} minutes par semaine} (other) {{n} séances de {minutes} minutes par semaine}'
+	String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} séance de ${minutes} minutes par semaine',
+		other: '${n} séances de ${minutes} minutes par semaine',
+	);
+
+	/// fr: 'Valable jusqu'au'
+	String get valable => 'Valable jusqu\'au';
+
+	/// fr: 'Rewayah Academy est une académie privée qui enseigne en ligne. Ce certificat n'est pas un diplôme et n'ouvre droit à aucun visa.'
+	String get mention => 'Rewayah Academy est une académie privée qui enseigne en ligne. Ce certificat n\'est pas un diplôme et n\'ouvre droit à aucun visa.';
+
+	/// fr: 'Fait le {date}'
+	String fait({required Object date}) => 'Fait le ${date}';
+
+	/// fr: 'La direction de Rewayah Academy'
+	String get signature => 'La direction de Rewayah Academy';
+
+	/// fr: 'Exemplaire de la version signée ({version})'
+	String exemplaire({required Object version}) => 'Exemplaire de la version signée (${version})';
+
+	/// fr: 'Signé en ligne le {date} à {heure} (heure universelle). Nom écrit par la personne : {nom}.'
+	String signeNom({required Object date, required Object heure, required Object nom}) => 'Signé en ligne le ${date} à ${heure} (heure universelle). Nom écrit par la personne : ${nom}.';
+
+	/// fr: 'Accepté en ligne le {date} à {heure} (heure universelle) par {nom}.'
+	String signeAccord({required Object date, required Object heure, required Object nom}) => 'Accepté en ligne le ${date} à ${heure} (heure universelle) par ${nom}.';
+
+	/// fr: 'Matricule {matricule}'
+	String matricule({required Object matricule}) => 'Matricule ${matricule}';
+
+	/// fr: 'Empreinte du texte (SHA-256) : {empreinte}'
+	String empreinte({required Object empreinte}) => 'Empreinte du texte (SHA-256) : ${empreinte}';
+
+	/// fr: 'Vérifiez ce document'
+	String get verifier => 'Vérifiez ce document';
+
+	/// fr: 'Scannez le code, ou saisissez-le sur'
+	String get scanner => 'Scannez le code, ou saisissez-le sur';
+
+	/// fr: 'N° {code}'
+	String numero({required Object code}) => 'N° ${code}';
 }
 
 // Path: commun.etats.recharge1
@@ -95236,6 +95638,96 @@ extension on Traductions {
 			'raccourcisSalle.cetteClasse' => 'Cette classe',
 			'raccourcisSalle.titre' => 'Raccourcis clavier en salle sur ordinateur',
 			'raccourcisSalle.detail' => 'M micro, V caméra, R Élèves, B bibliothèque, Échap ferme le panneau. La caméra ne s\'allume jamais par un raccourci.',
+			'listesImprimees.lien' => 'Imprimer la liste',
+			'listesImprimees.titre' => 'Imprimer la liste',
+			'listesImprimees.combien' => 'Combien de personnes',
+			'listesImprimees.toutes' => ({required Object n}) => 'Toute la liste (${n})',
+			'listesImprimees.cochees' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'La personne cochée', other: 'Les ${n} personnes cochées', ), 
+			'listesImprimees.premieres' => ({required Object n}) => 'Les ${n} premières',
+			'listesImprimees.plafond' => ({required Object n}) => '${n} personnes au plus à la fois : la liste s\'arrête là.',
+			'listesImprimees.forme' => 'Sous quelle forme',
+			'listesImprimees.tableau' => 'Un tableau',
+			'listesImprimees.fiches' => 'Une fiche par personne',
+			'listesImprimees.quoi' => 'Ce qui est montré',
+			'listesImprimees.photo' => 'Photo',
+			'listesImprimees.apercu' => 'Aperçu de la première page',
+			'listesImprimees.pdf' => 'Télécharger le PDF',
+			'listesImprimees.imprimer' => 'Imprimer',
+			'listesImprimees.tableur' => 'Télécharger pour un tableur',
+			'listesImprimees.preparation' => ({required Object page, required Object pages}) => 'Page ${page} sur ${pages}',
+			'listesImprimees.page' => ({required Object page, required Object pages}) => 'Page ${page} sur ${pages}',
+			'listesImprimees.journal' => 'L\'impression est notée au journal : qui, quelle liste, combien de personnes.',
+			'listesImprimees.personnes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} personne', other: '${n} personnes', ), 
+			'listesImprimees.fait.pdf' => 'Le PDF est prêt.',
+			'listesImprimees.fait.impression' => 'La fenêtre d\'impression est ouverte.',
+			'listesImprimees.fait.tableur' => 'Le fichier pour tableur est prêt.',
+			'listesImprimees.echec.droit' => 'Vous n\'avez pas accès à ces données. Retirez le courriel et le téléphone, puis réessayez.',
+			'listesImprimees.echec.autre' => 'La liste n\'a pas pu être préparée. Réessayez.',
+			'listesImprimees.col.nom' => 'Nom',
+			'listesImprimees.col.matricule' => 'Matricule',
+			'listesImprimees.col.reference' => 'Référence',
+			'listesImprimees.col.genre' => 'Genre',
+			'listesImprimees.col.age' => 'Âge',
+			'listesImprimees.col.classe' => 'Classe',
+			'listesImprimees.col.enseignant' => 'Enseignant',
+			'listesImprimees.col.situation' => 'Situation',
+			'listesImprimees.col.langue' => 'Langue',
+			'listesImprimees.col.pays' => 'Pays',
+			'listesImprimees.col.famille' => 'Famille',
+			'listesImprimees.col.inscritLe' => 'Inscrit le',
+			'listesImprimees.col.courriel' => 'Courriel',
+			'listesImprimees.col.telephone' => 'Téléphone',
+			'listesImprimees.col.classes' => 'Classes',
+			'listesImprimees.col.heures' => 'Heures par semaine',
+			'listesImprimees.col.recuLe' => 'Reçu le',
+			'listesImprimees.col.fonction' => 'Fonction',
+			'listesImprimees.col.missions' => 'Missions',
+			'listesImprimees.col.depuis' => 'Depuis le',
+			'listesImprimees.genre.fille' => 'Fille',
+			'listesImprimees.genre.garcon' => 'Garçon',
+			'listesImprimees.genre.femme' => 'Femme',
+			'listesImprimees.genre.homme' => 'Homme',
+			'documentsAttestes.section' => 'Autres documents',
+			'documentsAttestes.certificat.titre' => 'Certificat d\'inscription',
+			'documentsAttestes.certificat.detail' => ({required Object classe}) => 'Classe ${classe}. Valable trois mois.',
+			'documentsAttestes.certificat.sansClasse' => 'Placez d\'abord l\'élève dans une classe.',
+			'documentsAttestes.engagement.detail' => ({required Object date, required Object version}) => 'Signé le ${date}, version ${version}',
+			'documentsAttestes.engagement.sansTexte' => ({required Object date, required Object version}) => 'Signé le ${date}, version ${version}. Le texte de cette version n\'est pas gardé ici : pas d\'exemplaire à imprimer.',
+			'documentsAttestes.sortes.contrat' => 'Contrat enseignant',
+			'documentsAttestes.sortes.cadre' => 'Cadre religieux et pédagogique',
+			'documentsAttestes.sortes.conduite' => 'Code de conduite de l\'enseignant',
+			'documentsAttestes.sortes.remuneration' => 'Conditions de rémunération',
+			'documentsAttestes.sortes.tuteur' => 'Conditions du tuteur',
+			'documentsAttestes.sortes.controle' => 'Enregistrement audio et visite de contrôle',
+			'documentsAttestes.langue' => 'Langue du document',
+			'documentsAttestes.pdf' => 'Télécharger le PDF',
+			'documentsAttestes.imprimer' => 'Imprimer',
+			'documentsAttestes.code' => 'Le document porte un code : toute personne peut le vérifier sur le site de l\'académie.',
+			'documentsAttestes.fait.pdf' => 'Le document est prêt.',
+			'documentsAttestes.fait.impression' => 'La fenêtre d\'impression est ouverte.',
+			'documentsAttestes.echec.acces' => 'Vous n\'avez pas accès à ce document.',
+			'documentsAttestes.echec.introuvable' => 'Il manque une information : la classe, le nom complet ou le texte signé.',
+			'documentsAttestes.echec.trop' => 'Trop de documents créés dans l\'heure. Réessayez plus tard.',
+			'documentsAttestes.echec.panne' => 'Le document n\'a pas pu être créé. Réessayez.',
+			'documentsAttestes.papier.atteste' => 'Rewayah Academy atteste que',
+			'documentsAttestes.papier.inscrit' => ({required Object matricule, required Object date}) => 'matricule ${matricule}, est inscrit à l\'académie depuis le ${date} et suit une classe en ligne.',
+			'documentsAttestes.papier.inscrite' => ({required Object matricule, required Object date}) => 'matricule ${matricule}, est inscrite à l\'académie depuis le ${date} et suit une classe en ligne.',
+			'documentsAttestes.papier.classe' => 'Classe',
+			'documentsAttestes.papier.depuis' => 'Dans cette classe depuis le',
+			'documentsAttestes.papier.rythme' => 'Rythme',
+			'documentsAttestes.papier.seances' => ({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} séance de ${minutes} minutes par semaine', other: '${n} séances de ${minutes} minutes par semaine', ), 
+			'documentsAttestes.papier.valable' => 'Valable jusqu\'au',
+			'documentsAttestes.papier.mention' => 'Rewayah Academy est une académie privée qui enseigne en ligne. Ce certificat n\'est pas un diplôme et n\'ouvre droit à aucun visa.',
+			'documentsAttestes.papier.fait' => ({required Object date}) => 'Fait le ${date}',
+			'documentsAttestes.papier.signature' => 'La direction de Rewayah Academy',
+			'documentsAttestes.papier.exemplaire' => ({required Object version}) => 'Exemplaire de la version signée (${version})',
+			'documentsAttestes.papier.signeNom' => ({required Object date, required Object heure, required Object nom}) => 'Signé en ligne le ${date} à ${heure} (heure universelle). Nom écrit par la personne : ${nom}.',
+			'documentsAttestes.papier.signeAccord' => ({required Object date, required Object heure, required Object nom}) => 'Accepté en ligne le ${date} à ${heure} (heure universelle) par ${nom}.',
+			'documentsAttestes.papier.matricule' => ({required Object matricule}) => 'Matricule ${matricule}',
+			'documentsAttestes.papier.empreinte' => ({required Object empreinte}) => 'Empreinte du texte (SHA-256) : ${empreinte}',
+			'documentsAttestes.papier.verifier' => 'Vérifiez ce document',
+			'documentsAttestes.papier.scanner' => 'Scannez le code, ou saisissez-le sur',
+			'documentsAttestes.papier.numero' => ({required Object code}) => 'N° ${code}',
 			_ => null,
 		};
 	}

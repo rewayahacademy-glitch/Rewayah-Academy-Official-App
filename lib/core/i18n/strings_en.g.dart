@@ -156,6 +156,8 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$h18$en h18 = _Traductions$h18$en._(_root);
 	@override late final _Traductions$lieuxHoraires$en lieuxHoraires = _Traductions$lieuxHoraires$en._(_root);
 	@override late final _Traductions$raccourcisSalle$en raccourcisSalle = _Traductions$raccourcisSalle$en._(_root);
+	@override late final _Traductions$listesImprimees$en listesImprimees = _Traductions$listesImprimees$en._(_root);
+	@override late final _Traductions$documentsAttestes$en documentsAttestes = _Traductions$documentsAttestes$en._(_root);
 }
 
 // Path: commun
@@ -3413,6 +3415,65 @@ class _Traductions$raccourcisSalle$en extends Traductions$raccourcisSalle$fr {
 	@override String get cetteClasse => 'This class';
 	@override String get titre => 'Keyboard shortcuts in the classroom on a computer';
 	@override String get detail => 'M microphone, V camera, R Students, B library, Esc closes the panel. The camera is never turned on by a shortcut.';
+}
+
+// Path: listesImprimees
+class _Traductions$listesImprimees$en extends Traductions$listesImprimees$fr {
+	_Traductions$listesImprimees$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get lien => 'Print the list';
+	@override String get titre => 'Print the list';
+	@override String get combien => 'How many people';
+	@override String toutes({required Object n}) => 'The whole list (${n})';
+	@override String cochees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'The ticked person',
+		other: 'The ${n} ticked people',
+	);
+	@override String premieres({required Object n}) => 'The first ${n}';
+	@override String plafond({required Object n}) => '${n} people at most at a time: the list stops there.';
+	@override String get forme => 'In what form';
+	@override String get tableau => 'A table';
+	@override String get fiches => 'One sheet per person';
+	@override String get quoi => 'What is shown';
+	@override String get photo => 'Photo';
+	@override String get apercu => 'Preview of the first page';
+	@override String get pdf => 'Download the PDF';
+	@override String get imprimer => 'Print';
+	@override String get tableur => 'Download for a spreadsheet';
+	@override String preparation({required Object page, required Object pages}) => 'Page ${page} of ${pages}';
+	@override String page({required Object page, required Object pages}) => 'Page ${page} of ${pages}';
+	@override String get journal => 'Printing is noted in the log: who, which list, how many people.';
+	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} person',
+		other: '${n} people',
+	);
+	@override late final _Traductions$listesImprimees$fait$en fait = _Traductions$listesImprimees$fait$en._(_root);
+	@override late final _Traductions$listesImprimees$echec$en echec = _Traductions$listesImprimees$echec$en._(_root);
+	@override late final _Traductions$listesImprimees$col$en col = _Traductions$listesImprimees$col$en._(_root);
+	@override late final _Traductions$listesImprimees$genre$en genre = _Traductions$listesImprimees$genre$en._(_root);
+}
+
+// Path: documentsAttestes
+class _Traductions$documentsAttestes$en extends Traductions$documentsAttestes$fr {
+	_Traductions$documentsAttestes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'Other documents';
+	@override late final _Traductions$documentsAttestes$certificat$en certificat = _Traductions$documentsAttestes$certificat$en._(_root);
+	@override late final _Traductions$documentsAttestes$engagement$en engagement = _Traductions$documentsAttestes$engagement$en._(_root);
+	@override late final _Traductions$documentsAttestes$sortes$en sortes = _Traductions$documentsAttestes$sortes$en._(_root);
+	@override String get langue => 'Document language';
+	@override String get pdf => 'Download the PDF';
+	@override String get imprimer => 'Print';
+	@override String get code => 'The document carries a code: anyone can verify it on the academy\'s website.';
+	@override late final _Traductions$documentsAttestes$fait$en fait = _Traductions$documentsAttestes$fait$en._(_root);
+	@override late final _Traductions$documentsAttestes$echec$en echec = _Traductions$documentsAttestes$echec$en._(_root);
+	@override late final _Traductions$documentsAttestes$papier$en papier = _Traductions$documentsAttestes$papier$en._(_root);
 }
 
 // Path: commun.langue
@@ -17448,6 +17509,164 @@ class _Traductions$h18$notifications$en extends Traductions$h18$notifications$fr
 	@override String sansDateClasse({required Object classe}) => 'The postponed session of class ${classe} is waiting for its new date: no free time found. Set it in the schedule.';
 	@override String get titulaireEnRetardFoyer => 'The teacher is not in the room yet: a replacement is being sought.';
 	@override String get remplacantArriveFoyer => 'A replacement is arriving to give the lesson.';
+}
+
+// Path: listesImprimees.fait
+class _Traductions$listesImprimees$fait$en extends Traductions$listesImprimees$fait$fr {
+	_Traductions$listesImprimees$fait$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get pdf => 'The PDF is ready.';
+	@override String get impression => 'The print window is open.';
+	@override String get tableur => 'The spreadsheet file is ready.';
+}
+
+// Path: listesImprimees.echec
+class _Traductions$listesImprimees$echec$en extends Traductions$listesImprimees$echec$fr {
+	_Traductions$listesImprimees$echec$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get droit => 'You do not have access to this data. Remove the email and the phone, then try again.';
+	@override String get autre => 'The list could not be prepared. Try again.';
+}
+
+// Path: listesImprimees.col
+class _Traductions$listesImprimees$col$en extends Traductions$listesImprimees$col$fr {
+	_Traductions$listesImprimees$col$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'Name';
+	@override String get matricule => 'Registration number';
+	@override String get reference => 'Reference';
+	@override String get genre => 'Gender';
+	@override String get age => 'Age';
+	@override String get classe => 'Class';
+	@override String get enseignant => 'Teacher';
+	@override String get situation => 'Status';
+	@override String get langue => 'Language';
+	@override String get pays => 'Country';
+	@override String get famille => 'Family';
+	@override String get inscritLe => 'Registered on';
+	@override String get courriel => 'Email';
+	@override String get telephone => 'Phone';
+	@override String get classes => 'Classes';
+	@override String get heures => 'Hours per week';
+	@override String get recuLe => 'Received on';
+	@override String get fonction => 'Role';
+	@override String get missions => 'Missions';
+	@override String get depuis => 'Since';
+}
+
+// Path: listesImprimees.genre
+class _Traductions$listesImprimees$genre$en extends Traductions$listesImprimees$genre$fr {
+	_Traductions$listesImprimees$genre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get fille => 'Girl';
+	@override String get garcon => 'Boy';
+	@override String get femme => 'Woman';
+	@override String get homme => 'Man';
+}
+
+// Path: documentsAttestes.certificat
+class _Traductions$documentsAttestes$certificat$en extends Traductions$documentsAttestes$certificat$fr {
+	_Traductions$documentsAttestes$certificat$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Certificate of enrolment';
+	@override String detail({required Object classe}) => 'Class ${classe}. Valid for three months.';
+	@override String get sansClasse => 'First place the student in a class.';
+}
+
+// Path: documentsAttestes.engagement
+class _Traductions$documentsAttestes$engagement$en extends Traductions$documentsAttestes$engagement$fr {
+	_Traductions$documentsAttestes$engagement$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String detail({required Object date, required Object version}) => 'Signed on ${date}, version ${version}';
+	@override String sansTexte({required Object date, required Object version}) => 'Signed on ${date}, version ${version}. The text of this version is not kept here: no copy to print.';
+}
+
+// Path: documentsAttestes.sortes
+class _Traductions$documentsAttestes$sortes$en extends Traductions$documentsAttestes$sortes$fr {
+	_Traductions$documentsAttestes$sortes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get contrat => 'Teacher contract';
+	@override String get cadre => 'Religious and teaching framework';
+	@override String get conduite => 'Teacher code of conduct';
+	@override String get remuneration => 'Pay conditions';
+	@override String get tuteur => 'Guardian terms';
+	@override String get controle => 'Audio recording and quality visit';
+}
+
+// Path: documentsAttestes.fait
+class _Traductions$documentsAttestes$fait$en extends Traductions$documentsAttestes$fait$fr {
+	_Traductions$documentsAttestes$fait$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get pdf => 'The document is ready.';
+	@override String get impression => 'The print window is open.';
+}
+
+// Path: documentsAttestes.echec
+class _Traductions$documentsAttestes$echec$en extends Traductions$documentsAttestes$echec$fr {
+	_Traductions$documentsAttestes$echec$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get acces => 'You do not have access to this document.';
+	@override String get introuvable => 'Something is missing: the class, the full name or the signed text.';
+	@override String get trop => 'Too many documents created this hour. Try again later.';
+	@override String get panne => 'The document could not be created. Try again.';
+}
+
+// Path: documentsAttestes.papier
+class _Traductions$documentsAttestes$papier$en extends Traductions$documentsAttestes$papier$fr {
+	_Traductions$documentsAttestes$papier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get atteste => 'Rewayah Academy certifies that';
+	@override String inscrit({required Object matricule, required Object date}) => 'registration number ${matricule}, has been enrolled in the academy since ${date} and attends an online class.';
+	@override String inscrite({required Object matricule, required Object date}) => 'registration number ${matricule}, has been enrolled in the academy since ${date} and attends an online class.';
+	@override String get classe => 'Class';
+	@override String get depuis => 'In this class since';
+	@override String get rythme => 'Schedule';
+	@override String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} session of ${minutes} minutes per week',
+		other: '${n} sessions of ${minutes} minutes per week',
+	);
+	@override String get valable => 'Valid until';
+	@override String get mention => 'Rewayah Academy is a private academy that teaches online. This certificate is not a diploma and gives no right to any visa.';
+	@override String fait({required Object date}) => 'Issued on ${date}';
+	@override String get signature => 'The management of Rewayah Academy';
+	@override String exemplaire({required Object version}) => 'Copy of the signed version (${version})';
+	@override String signeNom({required Object date, required Object heure, required Object nom}) => 'Signed online on ${date} at ${heure} (universal time). Name written by the person: ${nom}.';
+	@override String signeAccord({required Object date, required Object heure, required Object nom}) => 'Accepted online on ${date} at ${heure} (universal time) by ${nom}.';
+	@override String matricule({required Object matricule}) => 'Registration number ${matricule}';
+	@override String empreinte({required Object empreinte}) => 'Fingerprint of the text (SHA-256): ${empreinte}';
+	@override String get verifier => 'Verify this document';
+	@override String get scanner => 'Scan the code, or type it on';
+	@override String numero({required Object code}) => 'No. ${code}';
 }
 
 // Path: commun.etats.recharge1
@@ -57453,6 +57672,96 @@ extension on TraductionsEn {
 			'raccourcisSalle.cetteClasse' => 'This class',
 			'raccourcisSalle.titre' => 'Keyboard shortcuts in the classroom on a computer',
 			'raccourcisSalle.detail' => 'M microphone, V camera, R Students, B library, Esc closes the panel. The camera is never turned on by a shortcut.',
+			'listesImprimees.lien' => 'Print the list',
+			'listesImprimees.titre' => 'Print the list',
+			'listesImprimees.combien' => 'How many people',
+			'listesImprimees.toutes' => ({required Object n}) => 'The whole list (${n})',
+			'listesImprimees.cochees' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'The ticked person', other: 'The ${n} ticked people', ), 
+			'listesImprimees.premieres' => ({required Object n}) => 'The first ${n}',
+			'listesImprimees.plafond' => ({required Object n}) => '${n} people at most at a time: the list stops there.',
+			'listesImprimees.forme' => 'In what form',
+			'listesImprimees.tableau' => 'A table',
+			'listesImprimees.fiches' => 'One sheet per person',
+			'listesImprimees.quoi' => 'What is shown',
+			'listesImprimees.photo' => 'Photo',
+			'listesImprimees.apercu' => 'Preview of the first page',
+			'listesImprimees.pdf' => 'Download the PDF',
+			'listesImprimees.imprimer' => 'Print',
+			'listesImprimees.tableur' => 'Download for a spreadsheet',
+			'listesImprimees.preparation' => ({required Object page, required Object pages}) => 'Page ${page} of ${pages}',
+			'listesImprimees.page' => ({required Object page, required Object pages}) => 'Page ${page} of ${pages}',
+			'listesImprimees.journal' => 'Printing is noted in the log: who, which list, how many people.',
+			'listesImprimees.personnes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} person', other: '${n} people', ), 
+			'listesImprimees.fait.pdf' => 'The PDF is ready.',
+			'listesImprimees.fait.impression' => 'The print window is open.',
+			'listesImprimees.fait.tableur' => 'The spreadsheet file is ready.',
+			'listesImprimees.echec.droit' => 'You do not have access to this data. Remove the email and the phone, then try again.',
+			'listesImprimees.echec.autre' => 'The list could not be prepared. Try again.',
+			'listesImprimees.col.nom' => 'Name',
+			'listesImprimees.col.matricule' => 'Registration number',
+			'listesImprimees.col.reference' => 'Reference',
+			'listesImprimees.col.genre' => 'Gender',
+			'listesImprimees.col.age' => 'Age',
+			'listesImprimees.col.classe' => 'Class',
+			'listesImprimees.col.enseignant' => 'Teacher',
+			'listesImprimees.col.situation' => 'Status',
+			'listesImprimees.col.langue' => 'Language',
+			'listesImprimees.col.pays' => 'Country',
+			'listesImprimees.col.famille' => 'Family',
+			'listesImprimees.col.inscritLe' => 'Registered on',
+			'listesImprimees.col.courriel' => 'Email',
+			'listesImprimees.col.telephone' => 'Phone',
+			'listesImprimees.col.classes' => 'Classes',
+			'listesImprimees.col.heures' => 'Hours per week',
+			'listesImprimees.col.recuLe' => 'Received on',
+			'listesImprimees.col.fonction' => 'Role',
+			'listesImprimees.col.missions' => 'Missions',
+			'listesImprimees.col.depuis' => 'Since',
+			'listesImprimees.genre.fille' => 'Girl',
+			'listesImprimees.genre.garcon' => 'Boy',
+			'listesImprimees.genre.femme' => 'Woman',
+			'listesImprimees.genre.homme' => 'Man',
+			'documentsAttestes.section' => 'Other documents',
+			'documentsAttestes.certificat.titre' => 'Certificate of enrolment',
+			'documentsAttestes.certificat.detail' => ({required Object classe}) => 'Class ${classe}. Valid for three months.',
+			'documentsAttestes.certificat.sansClasse' => 'First place the student in a class.',
+			'documentsAttestes.engagement.detail' => ({required Object date, required Object version}) => 'Signed on ${date}, version ${version}',
+			'documentsAttestes.engagement.sansTexte' => ({required Object date, required Object version}) => 'Signed on ${date}, version ${version}. The text of this version is not kept here: no copy to print.',
+			'documentsAttestes.sortes.contrat' => 'Teacher contract',
+			'documentsAttestes.sortes.cadre' => 'Religious and teaching framework',
+			'documentsAttestes.sortes.conduite' => 'Teacher code of conduct',
+			'documentsAttestes.sortes.remuneration' => 'Pay conditions',
+			'documentsAttestes.sortes.tuteur' => 'Guardian terms',
+			'documentsAttestes.sortes.controle' => 'Audio recording and quality visit',
+			'documentsAttestes.langue' => 'Document language',
+			'documentsAttestes.pdf' => 'Download the PDF',
+			'documentsAttestes.imprimer' => 'Print',
+			'documentsAttestes.code' => 'The document carries a code: anyone can verify it on the academy\'s website.',
+			'documentsAttestes.fait.pdf' => 'The document is ready.',
+			'documentsAttestes.fait.impression' => 'The print window is open.',
+			'documentsAttestes.echec.acces' => 'You do not have access to this document.',
+			'documentsAttestes.echec.introuvable' => 'Something is missing: the class, the full name or the signed text.',
+			'documentsAttestes.echec.trop' => 'Too many documents created this hour. Try again later.',
+			'documentsAttestes.echec.panne' => 'The document could not be created. Try again.',
+			'documentsAttestes.papier.atteste' => 'Rewayah Academy certifies that',
+			'documentsAttestes.papier.inscrit' => ({required Object matricule, required Object date}) => 'registration number ${matricule}, has been enrolled in the academy since ${date} and attends an online class.',
+			'documentsAttestes.papier.inscrite' => ({required Object matricule, required Object date}) => 'registration number ${matricule}, has been enrolled in the academy since ${date} and attends an online class.',
+			'documentsAttestes.papier.classe' => 'Class',
+			'documentsAttestes.papier.depuis' => 'In this class since',
+			'documentsAttestes.papier.rythme' => 'Schedule',
+			'documentsAttestes.papier.seances' => ({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} session of ${minutes} minutes per week', other: '${n} sessions of ${minutes} minutes per week', ), 
+			'documentsAttestes.papier.valable' => 'Valid until',
+			'documentsAttestes.papier.mention' => 'Rewayah Academy is a private academy that teaches online. This certificate is not a diploma and gives no right to any visa.',
+			'documentsAttestes.papier.fait' => ({required Object date}) => 'Issued on ${date}',
+			'documentsAttestes.papier.signature' => 'The management of Rewayah Academy',
+			'documentsAttestes.papier.exemplaire' => ({required Object version}) => 'Copy of the signed version (${version})',
+			'documentsAttestes.papier.signeNom' => ({required Object date, required Object heure, required Object nom}) => 'Signed online on ${date} at ${heure} (universal time). Name written by the person: ${nom}.',
+			'documentsAttestes.papier.signeAccord' => ({required Object date, required Object heure, required Object nom}) => 'Accepted online on ${date} at ${heure} (universal time) by ${nom}.',
+			'documentsAttestes.papier.matricule' => ({required Object matricule}) => 'Registration number ${matricule}',
+			'documentsAttestes.papier.empreinte' => ({required Object empreinte}) => 'Fingerprint of the text (SHA-256): ${empreinte}',
+			'documentsAttestes.papier.verifier' => 'Verify this document',
+			'documentsAttestes.papier.scanner' => 'Scan the code, or type it on',
+			'documentsAttestes.papier.numero' => ({required Object code}) => 'No. ${code}',
 			_ => null,
 		};
 	}
