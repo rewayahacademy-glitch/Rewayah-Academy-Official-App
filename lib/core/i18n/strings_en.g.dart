@@ -6901,7 +6901,7 @@ class _Traductions$admin$liensPromotion$en extends Traductions$admin$liensPromot
 	@override String get rechercher => 'Search for a link';
 	@override String get rechercherAide => 'A name';
 	@override String get aucunResultat => 'No link matches.';
-	@override String total({required Object visites, required Object clics, required Object inscriptions, required Object payes}) => 'Total: ${visites} visits, ${clics} sign-up presses, ${inscriptions} registrations, ${payes} families have paid.';
+	@override String total({required Object visites, required Object clics, required Object inscriptions, required Object payes}) => 'Total: visits ${visites}, sign-up presses ${clics}, registrations ${inscriptions}, families who have paid ${payes}.';
 	@override String get copierLiens => 'Copy names and links';
 	@override String get copierResultats => 'Copy the results for a table';
 	@override String get liensCopies => 'Names and links copied.';
@@ -41912,7 +41912,7 @@ extension on TraductionsEn {
 			'admin.liensPromotion.rechercher' => 'Search for a link',
 			'admin.liensPromotion.rechercherAide' => 'A name',
 			'admin.liensPromotion.aucunResultat' => 'No link matches.',
-			'admin.liensPromotion.total' => ({required Object visites, required Object clics, required Object inscriptions, required Object payes}) => 'Total: ${visites} visits, ${clics} sign-up presses, ${inscriptions} registrations, ${payes} families have paid.',
+			'admin.liensPromotion.total' => ({required Object visites, required Object clics, required Object inscriptions, required Object payes}) => 'Total: visits ${visites}, sign-up presses ${clics}, registrations ${inscriptions}, families who have paid ${payes}.',
 			'admin.liensPromotion.copierLiens' => 'Copy names and links',
 			'admin.liensPromotion.copierResultats' => 'Copy the results for a table',
 			'admin.liensPromotion.liensCopies' => 'Names and links copied.',

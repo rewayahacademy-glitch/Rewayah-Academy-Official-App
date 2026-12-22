@@ -4800,7 +4800,7 @@
       "rechercher": "Rechercher un lien",
       "rechercherAide": "Un nom",
       "aucunResultat": "Aucun lien ne correspond.",
-      "total": "Total\u00a0: {visites} visites, {clics} appuis sur S'inscrire, {inscriptions} inscriptions, {payes} familles ont payé.",
+      "total": "Total\u00a0: visites {visites}, appuis sur S'inscrire {clics}, inscriptions {inscriptions}, familles qui ont payé {payes}.",
       "copierLiens": "Copier les noms et les liens",
       "copierResultats": "Copier les résultats pour un tableau",
       "liensCopies": "Noms et liens copiés.",

@@ -25,6 +25,7 @@ import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_telechargement/port_enregistrement_fichier.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -350,9 +351,12 @@ class _LiensPromotionPageEtat extends ConsumerState<LiensPromotionPage> {
         ],
         if (ranges > 0) ...<Widget>[
           Ecart.vMd,
-          LienFleche(
-            libelle: _ranges ? l.cacherRanges : l.montrerRanges(n: ranges),
-            onPress: () => setState(() => _ranges = !_ranges),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              libelle: _ranges ? l.cacherRanges : l.montrerRanges(n: ranges),
+              onPress: () => setState(() => _ranges = !_ranges),
+            ),
           ),
         ],
         Ecart.vLg,
@@ -424,8 +428,7 @@ class _LiensPromotionPageEtat extends ConsumerState<LiensPromotionPage> {
   }
 }
 
-/// « 12 liens : 340 visites, 21 appuis sur S'inscrire, 9 inscriptions, 2 ont
-/// payé. »
+/// Le total de plusieurs liens, en une phrase.
 String _phraseTotal(TotalLiens n) {
   final l = t.admin.liensPromotion;
   return l.total(

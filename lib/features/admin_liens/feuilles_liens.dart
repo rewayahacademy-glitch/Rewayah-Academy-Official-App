@@ -15,6 +15,7 @@ class _FeuilleLien extends ConsumerStatefulWidget {
 
 class _FeuilleLienEtat extends ConsumerState<_FeuilleLien> {
   Uint8List? _image;
+  bool _imageDemandee = false;
   bool _enregistre = false;
   bool _range = false;
 
@@ -23,11 +24,15 @@ class _FeuilleLienEtat extends ConsumerState<_FeuilleLien> {
   AvisEphemereControleur get _avis => ref.read(avisEphemereProvider.notifier);
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_imageDemandee) return;
+    _imageDemandee = true;
     // Prête avant le toucher : Safari refuse un partage qui attend un calcul.
     unawaited(
-      imageQr(lien.adresse).then((Uint8List png) {
+      imageQr(lien.adresse, AppPalette.of(context).contenuQr).then((
+        Uint8List png,
+      ) {
         if (mounted) setState(() => _image = png);
       }, onError: (Object _) {}),
     );
@@ -367,6 +372,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
           onChoix: (int i) => _maj(() => _source = SourceLien.values[i]),
         ),
         Ecart.vLg,
+        Text(f.page, style: textes.labelLarge),
+        Ecart.vSm,
         Wrap(
           spacing: AppSpacing.md,
           runSpacing: AppSpacing.md,

@@ -4800,7 +4800,7 @@
       "rechercher": "Search for a link",
       "rechercherAide": "A name",
       "aucunResultat": "No link matches.",
-      "total": "Total: {visites} visits, {clics} sign-up presses, {inscriptions} registrations, {payes} families have paid.",
+      "total": "Total: visits {visites}, sign-up presses {clics}, registrations {inscriptions}, families who have paid {payes}.",
       "copierLiens": "Copy names and links",
       "copierResultats": "Copy the results for a table",
       "liensCopies": "Names and links copied.",

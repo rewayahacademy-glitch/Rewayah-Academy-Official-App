@@ -4,14 +4,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_color_pair.dart';
 
-/// Le QR de [adresse] en PNG, noir sur blanc avec sa marge de silence, assez
-/// grand pour une affiche.
-Future<Uint8List> imageQr(Uri adresse) async {
+/// Le QR de [adresse] en PNG, aux [couleurs] du QR (noir sur blanc dans les deux
+/// thèmes), avec sa marge de silence, assez grand pour une affiche.
+Future<Uint8List> imageQr(Uri adresse, AppColorPair couleurs) async {
   const double cote = 1200;
   const double marge = 120;
-  final couleurs = AppPalette.claire().contenuQr;
   final ui.PictureRecorder enregistreur = ui.PictureRecorder();
   final Canvas toile = Canvas(enregistreur)
     ..drawRect(

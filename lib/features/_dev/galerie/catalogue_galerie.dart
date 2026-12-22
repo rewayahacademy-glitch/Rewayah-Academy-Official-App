@@ -130,6 +130,7 @@ import '../../../core/widgets/porte_lumiere.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/proposition_courriel.dart';
 import '../../../core/widgets/puce_filtre_actif.dart';
+import '../../../core/widgets/qr_lien.dart';
 import '../../../core/widgets/raccourci_tactile.dart';
 import '../../../core/widgets/rangee_filtres.dart';
 import '../../../core/widgets/resume_soldes.dart';
@@ -3702,6 +3703,27 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
             total: 614,
             onPrecedent: _rien,
           ),
+        ),
+      ),
+    ],
+  ),
+  // LIENS-PROMOTION (22/12/2026) : le QR d'un lien public.
+  EntreeGalerie(
+    nom: 'QrLien',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'une adresse du site',
+        (BuildContext _) => const QrLien(
+          lien: 'https://rewayahacademy.com/l/exemple',
+          libelle: 'QR de ce lien',
+        ),
+      ),
+      EtatGalerie(
+        'une adresse longue',
+        (BuildContext _) => const QrLien(
+          lien: 'https://rewayahacademy.com/l/un-nom-de-groupe-long/ar/tarifs',
+          libelle: 'QR de ce lien',
         ),
       ),
     ],

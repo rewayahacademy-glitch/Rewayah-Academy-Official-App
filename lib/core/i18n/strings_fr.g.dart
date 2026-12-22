@@ -13847,8 +13847,8 @@ class Traductions$admin$liensPromotion$fr {
 	/// fr: 'Aucun lien ne correspond.'
 	String get aucunResultat => 'Aucun lien ne correspond.';
 
-	/// fr: 'Total : {visites} visites, {clics} appuis sur S'inscrire, {inscriptions} inscriptions, {payes} familles ont payé.'
-	String total({required Object visites, required Object clics, required Object inscriptions, required Object payes}) => 'Total : ${visites} visites, ${clics} appuis sur S\'inscrire, ${inscriptions} inscriptions, ${payes} familles ont payé.';
+	/// fr: 'Total : visites {visites}, appuis sur S'inscrire {clics}, inscriptions {inscriptions}, familles qui ont payé {payes}.'
+	String total({required Object visites, required Object clics, required Object inscriptions, required Object payes}) => 'Total : visites ${visites}, appuis sur S\'inscrire ${clics}, inscriptions ${inscriptions}, familles qui ont payé ${payes}.';
 
 	/// fr: 'Copier les noms et les liens'
 	String get copierLiens => 'Copier les noms et les liens';
@@ -79359,7 +79359,7 @@ extension on Traductions {
 			'admin.liensPromotion.rechercher' => 'Rechercher un lien',
 			'admin.liensPromotion.rechercherAide' => 'Un nom',
 			'admin.liensPromotion.aucunResultat' => 'Aucun lien ne correspond.',
-			'admin.liensPromotion.total' => ({required Object visites, required Object clics, required Object inscriptions, required Object payes}) => 'Total : ${visites} visites, ${clics} appuis sur S\'inscrire, ${inscriptions} inscriptions, ${payes} familles ont payé.',
+			'admin.liensPromotion.total' => ({required Object visites, required Object clics, required Object inscriptions, required Object payes}) => 'Total : visites ${visites}, appuis sur S\'inscrire ${clics}, inscriptions ${inscriptions}, familles qui ont payé ${payes}.',
 			'admin.liensPromotion.copierLiens' => 'Copier les noms et les liens',
 			'admin.liensPromotion.copierResultats' => 'Copier les résultats pour un tableau',
 			'admin.liensPromotion.liensCopies' => 'Noms et liens copiés.',
