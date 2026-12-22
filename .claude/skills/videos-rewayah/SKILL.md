@@ -211,7 +211,9 @@ télécharge la vidéo.
 - **Où** : **Buffer** porte TikTok, Facebook et YouTube (« My organization », trois réseaux, 10 publications en attente par réseau, qu'on recharge autant
   qu'on veut). **YouTube : une vidéo par vingt-quatre heures au plus** sur l'offre gratuite (relevé le 22/12/2026) : une par jour, à 18 h 30. **Metricool** (blogId
   7521895) reste en réserve : 20 publications par mois, une par réseau, remises à zéro le 1er ; Instagram y est relié, mais le directeur ne l'a pas demandé.
-- **Programmer dans Buffer** : `python3 publication/calendrier.py` dit la suite ; `upload_asset` pour chaque vidéo ; `publication/envoyer_buffer.py` envoie les
+- **Ce qui a le droit de partir** : une vidéo gardée par le directeur. Pour les nouvelles et les refaites, lire la collection `avis` de la page, puis écrire leur nom
+  dans `page-videos/gardees.json`. Celles du paiement (`SITE`) attendent que le site en ligne dise la vérité : l'outil va le vérifier.
+- **Programmer dans Buffer** : `python3 publication/calendrier.py --suite 8 4` dit les prochains créneaux ; `preparer.py --chercher` rapporte les fichiers ; `upload_asset` pour chaque vidéo ; `publication/envoyer_buffer.py` envoie les
   fichiers ; `preparer.py --buffer v74 …` donne les textes, le titre YouTube (`titres_youtube.json`, une question ou une phrase qu'on cherche) et l'image de
   couverture ; `create_post` pour chaque réseau (`mode` customScheduled, `schedulingType` automatic) ; `envoyer_buffer.py --noter` écrit le calendrier.
 - **Programmer dans Metricool** : `python3 publication/preparer.py v69 2026-12-23T09:00` rend l'objet à donner à `createScheduledPost`. L'adresse de la vidéo dure

@@ -1,6 +1,7 @@
 """Prépare une publication : tout ce que l'outil demande, prêt à copier. Aucune vidéo ne passe par le dépôt GitHub.
 
 Usage : python3 preparer.py v69 2026-12-23T09:00        heure de la Guinée (GMT) ; 09:00 le matin, 18:30 le soir
+        python3 preparer.py --chercher v74 v18          rapporte les vidéos du dépôt privé (session neuve), donne leur taille
         python3 preparer.py --buffer v74 v18            ce que demande Buffer : texte, titre, image de couverture
         python3 preparer.py --couvertures planche.png   les images de couverture de toutes les vidéos, à regarder
 Rend l'objet `info` de Metricool (outil createScheduledPost, blogId 7521895). L'adresse de la vidéo vient du dépôt privé
@@ -41,7 +42,13 @@ def tampon(v):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--buffer":
+    if sys.argv[1] == "--chercher":
+        for v in sys.argv[2:]:
+            for f in (f"{v}-fini.mp4", f"{v}.fr.srt"):
+                c = f"{STUDIO}/out/{f}"; os.makedirs(STUDIO + "/out", exist_ok=True)
+                if not os.path.exists(c): subprocess.run(["curl", "-sSfL", "-o", c, DEPOT.format(v).rsplit("/", 1)[0] + "/" + f], check=True)
+            print(v, os.path.getsize(f"{STUDIO}/out/{v}-fini.mp4"), "octets")
+    elif sys.argv[1] == "--buffer":
         for v in sys.argv[2:]: print(v, json.dumps(tampon(v), ensure_ascii=False))
     elif sys.argv[1] == "--couvertures":
         vs = sorted(f[:3] if f[3] in ".-" else f[:4] for f in os.listdir(STUDIO + "/out") if re.match(r"v\d\d\w?-fini\.mp4$", f)); vs = [v for v in vs if texte(v).get("legende")]; d = sys.argv[2] + ".d"; os.makedirs(d, exist_ok=True)
