@@ -1,0 +1,1125 @@
+{
+ "tons": {
+  "enfant": [
+   "e1",
+   "e2",
+   "e3",
+   "e4",
+   "e5",
+   "e6",
+   "e8"
+  ],
+  "adolescent": [
+   "a1",
+   "a2",
+   "a3",
+   "a4"
+  ],
+  "adulte": [
+   "d1",
+   "d2",
+   "d3",
+   "d4"
+  ]
+ },
+ "scenes": {
+  "e1": [
+   {
+    "id": "e01",
+    "qui": "k",
+    "texte": "Te revoilà ! On t'attendait.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e02",
+    "qui": "b",
+    "texte": "La dernière fois, une lettre faisait b. Tu la retrouves ?",
+    "s": "invite"
+   },
+   {
+    "id": "e03",
+    "qui": "k",
+    "texte": "Oui ! C'est elle : un bateau, avec un point dessous.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e04",
+    "qui": "b",
+    "texte": "Aujourd'hui, je t'amène ses deux sœurs. Regarde comme elles sont belles !",
+    "s": "enthousiaste",
+    "g": "ouvertes"
+   },
+   {
+    "id": "e05",
+    "qui": "b",
+    "texte": "Elles sont… ah… ah… atchoum !",
+    "s": "surpris atchoum:gene",
+    "e": "tendre atchoum:surpris"
+   },
+   {
+    "id": "e06",
+    "qui": "b",
+    "texte": "Louange à Allah.",
+    "s": "tendre",
+    "e": "tendre",
+    "g": "coeur",
+    "ar": "الْحَمْدُ لِلَّهِ"
+   },
+   {
+    "id": "e07",
+    "qui": "k",
+    "texte": "Qu'Allah te fasse miséricorde ! Mais, Bilal… les points ! Ils se sont envolés !",
+    "s": "tendre points:surpris",
+    "e": "tendre points:gene",
+    "ar": "يَرْحَمُكَ اللَّهُ"
+   },
+   {
+    "id": "e08",
+    "qui": "b",
+    "texte": "Oups. Et maintenant, laquelle est laquelle ?",
+    "s": "gene",
+    "e": "reflexion",
+    "g": "haussement"
+   },
+   {
+    "id": "e09",
+    "qui": "k",
+    "texte": "Sans leurs points, elles sont toutes pareilles !",
+    "s": "surpris",
+    "e": "surpris"
+   },
+   {
+    "id": "e10",
+    "qui": "b",
+    "texte": "Il faut les remettre. Tu nous aides ?",
+    "s": "invite",
+    "e": "sourire"
+   }
+  ],
+  "e2": [
+   {
+    "id": "e11",
+    "qui": "k",
+    "texte": "Pour la première, un seul point. Il sait nager : mets-le dessous !",
+    "s": "sourire"
+   },
+   {
+    "id": "e12",
+    "qui": "b",
+    "texte": "Un point dessous, c'est un b. B, comme bateau !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e13",
+    "qui": "k",
+    "texte": "À la deuxième ! Deux points, bien au sec : mets-les dessus.",
+    "s": "sourire"
+   },
+   {
+    "id": "e14",
+    "qui": "b",
+    "texte": "Un… | et deux ! | On dirait deux têtes qui dépassent !",
+    "dit": "Un… et deux ! On dirait deux têtes qui dépassent !",
+    "s": "amuse",
+    "e": "sourire"
+   },
+   {
+    "id": "e15",
+    "qui": "k",
+    "texte": "C'est un t ! T, comme tête !",
+    "s": "rire",
+    "e": "amuse"
+   },
+   {
+    "id": "e16",
+    "qui": "b",
+    "texte": "Et la dernière : trois points dessus. On les compte en anglais, d'accord ?",
+    "s": "invite"
+   },
+   {
+    "id": "e17",
+    "qui": "b",
+    "texte": "One… | two… | three !",
+    "dit": "One… two… three !",
+    "son": "θ",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e18",
+    "qui": "k",
+    "texte": "Écoute bien ce mot : il commence par le son de cette lettre !",
+    "s": "enthousiaste",
+    "g": "index"
+   }
+  ],
+  "e3": [
+   {
+    "id": "e20",
+    "qui": "b",
+    "texte": "Dessous ? Attention, il va couler !",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "e21",
+    "qui": "k",
+    "texte": "Dessus ? Mais non, celui-là adore nager. Mets-le dessous !",
+    "s": "amuse",
+    "e": "amuse"
+   },
+   {
+    "id": "e22",
+    "qui": "b",
+    "texte": "Il y en a un de trop. Enlève-le !",
+    "s": "invite"
+   },
+   {
+    "id": "e23",
+    "qui": "k",
+    "texte": "Presque ! On compte encore, tous les deux ?",
+    "s": "tendre"
+   },
+   {
+    "id": "e24",
+    "qui": "b",
+    "texte": "Pas celle-là. Cherche le bateau, avec un point dessous.",
+    "s": "tendre"
+   },
+   {
+    "id": "e25",
+    "qui": "k",
+    "texte": "Regarde bien ses points : dessus, ou dessous ?",
+    "s": "invite"
+   },
+   {
+    "id": "e26",
+    "qui": "b",
+    "texte": "Compte-les : un, deux, ou trois ?",
+    "s": "invite",
+    "g": "index"
+   }
+  ],
+  "e4": [
+   {
+    "id": "e30",
+    "qui": "k",
+    "texte": "Et maintenant, on les fabrique avec la bouche !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e31",
+    "qui": "b",
+    "texte": "Pour b, ferme tes deux lèvres, comme un poisson.",
+    "s": "amuse",
+    "e": "sourire"
+   },
+   {
+    "id": "e32",
+    "qui": "k",
+    "texte": "Pour t, colle ta langue derrière tes dents du haut.",
+    "s": "sourire"
+   },
+   {
+    "id": "e33",
+    "qui": "b",
+    "texte": "Et pour la dernière… sors un petit bout de langue !",
+    "s": "amuse",
+    "e": "tendre langue:surpris"
+   },
+   {
+    "id": "e34",
+    "qui": "k",
+    "texte": "Bilal ! On ne tire pas la langue !",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "e35",
+    "qui": "b",
+    "texte": "Pour cette lettre, on a le droit !",
+    "s": "rire",
+    "e": "amuse",
+    "g": "haussement"
+   },
+   {
+    "id": "e36",
+    "qui": "k",
+    "texte": "C'est vrai. La langue entre les dents, et tu souffles doucement. À toi !",
+    "s": "amuse toi:invite"
+   },
+   {
+    "id": "e37",
+    "qui": "b",
+    "texte": "Moi, je ne te la dis pas : je suis un dessin !",
+    "s": "amuse",
+    "e": "sourire",
+    "g": "coeur"
+   },
+   {
+    "id": "e38",
+    "qui": "k",
+    "texte": "Le vrai son, c'est une vraie voix qui te l'apprendra.",
+    "s": "tendre",
+    "e": "tendre"
+   }
+  ],
+  "e5": [
+   {
+    "id": "e40",
+    "qui": "b",
+    "texte": "À moi ! Je fais un t. Un point, deux points… et voilà !",
+    "s": "enthousiaste",
+    "e": "tendre voila:reflexion"
+   },
+   {
+    "id": "e41",
+    "qui": "k",
+    "texte": "Et toi, qu'est-ce que tu en penses ?",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "e42",
+    "qui": "b",
+    "texte": "Ah, dessus ! Les têtes au sec. Merci !",
+    "s": "surpris tetes:rire",
+    "e": "sourire"
+   },
+   {
+    "id": "e43",
+    "qui": "k",
+    "texte": "À mon tour. Trois points dessus : c'est la troisième sœur !",
+    "s": "sourire"
+   },
+   {
+    "id": "e44",
+    "qui": "b",
+    "texte": "Alors ? Elle s'est trompée ?",
+    "s": "invite",
+    "e": "reflexion"
+   },
+   {
+    "id": "e45",
+    "qui": "k",
+    "texte": "C'est juste ! Merci de me faire confiance.",
+    "s": "sourire",
+    "e": "amuse",
+    "g": "coeur"
+   },
+   {
+    "id": "e47",
+    "qui": "b",
+    "texte": "Encore moi ! Un b : un point dessus, et voilà.",
+    "s": "enthousiaste",
+    "e": "tendre voila:gene"
+   },
+   {
+    "id": "e48",
+    "qui": "k",
+    "texte": "Bilal… tu le fais exprès ?",
+    "s": "amuse",
+    "e": "gene"
+   },
+   {
+    "id": "e49",
+    "qui": "b",
+    "texte": "Un petit peu. Merci, chef !",
+    "s": "rire",
+    "e": "amuse"
+   },
+   {
+    "id": "e50",
+    "qui": "k",
+    "texte": "Bien vu ! Alors montre-lui : déplace ses points.",
+    "s": "enthousiaste",
+    "e": "gene"
+   },
+   {
+    "id": "e51",
+    "qui": "b",
+    "texte": "Tu vois ? … Euh, attends. Ils sont où, mes points ?",
+    "s": "sourire attends:reflexion",
+    "e": "amuse"
+   },
+   {
+    "id": "e46",
+    "qui": "k",
+    "texte": "Recompte : un, deux, trois. Eh oui, c'est juste !",
+    "s": "tendre oui:sourire",
+    "g": "index"
+   }
+  ],
+  "e6": [
+   {
+    "id": "e60",
+    "qui": "k",
+    "texte": "Le soir tombe, les bateaux rentrent au port. Range chacun chez lui !",
+    "s": "tendre",
+    "e": "sourire"
+   },
+   {
+    "id": "e61",
+    "qui": "b",
+    "texte": "Oui, bien vu ! | C'est ça ! | Encore un ! | Et hop, au port !",
+    "dit": "Oui, bien vu ! C'est ça ! Encore un ! Et hop, au port !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e62",
+    "qui": "k",
+    "texte": "Bravo ! | Exactement ! | Tu as l'œil !",
+    "dit": "Bravo ! Exactement ! Tu as l'œil !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e63",
+    "qui": "b",
+    "texte": "Tout le monde est rentré, et personne n'a coulé !",
+    "s": "rire",
+    "e": "rire"
+   },
+   {
+    "id": "e70",
+    "qui": "k",
+    "texte": "À toi d'en dessiner une. Pose ton doigt à droite, et glisse !",
+    "s": "invite"
+   },
+   {
+    "id": "e71",
+    "qui": "b",
+    "texte": "Oh, le beau bateau ! Et maintenant, ses points. C'est toi qui choisis !",
+    "s": "surpris bateau:enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e72",
+    "qui": "k",
+    "texte": "Un b ! | Un t ! | La troisième sœur !",
+    "dit": "Un b ! Un t ! La troisième sœur !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e73",
+    "qui": "b",
+    "texte": "On part de la droite, et on suit le bateau.",
+    "s": "tendre"
+   }
+  ],
+  "e8": [
+   {
+    "id": "e80",
+    "qui": "k",
+    "texte": "Et maintenant, un vrai mot du Coran. Nos trois sœurs y sont !",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "e81",
+    "qui": "b",
+    "texte": "Elles se donnent la main. Trouve d'abord celle qui a trois points.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "e82",
+    "qui": "k",
+    "texte": "Oui ! Et celle qui a un point dessous ?",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "e83",
+    "qui": "b",
+    "texte": "Il en reste une. Deux points dessus !",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "e84",
+    "qui": "k",
+    "texte": "Toutes les trois, dans un seul mot ! Ce mot veut dire : rendre solide.",
+    "s": "sourire mot:touche",
+    "e": "touche"
+   },
+   {
+    "id": "e85",
+    "qui": "b",
+    "texte": "Celle-là a deux points… dessous ! On la rencontrera plus tard.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "e86",
+    "qui": "k",
+    "texte": "Avant, tu voyais des dessins. Maintenant, tu lis trois lettres.",
+    "s": "touche lis:sourire",
+    "e": "sourire",
+    "g": "ouvertes"
+   },
+   {
+    "id": "e87",
+    "qui": "b",
+    "texte": "La prochaine fois, une lettre… qui a avalé son point !",
+    "s": "invite avale:surpris",
+    "e": "tendre avale:surpris"
+   },
+   {
+    "id": "e88",
+    "qui": "k",
+    "texte": "Comment ça, avalé ?",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "e89",
+    "qui": "b",
+    "texte": "Avalé ! Tu verras bien.",
+    "s": "rire",
+    "e": "amuse"
+   }
+  ],
+  "a1": [
+   {
+    "id": "a01",
+    "qui": "k",
+    "texte": "Échauffement. Une seule de ces lettres fait b. Laquelle ?",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "a02",
+    "qui": "b",
+    "texte": "Facile. On passe aux choses sérieuses.",
+    "s": "amuse",
+    "e": "sourire"
+   },
+   {
+    "id": "a03",
+    "qui": "k",
+    "texte": "Voici ses deux sœurs. Tu as cinq secondes pour les retenir.",
+    "s": "invite"
+   },
+   {
+    "id": "a04",
+    "qui": "b",
+    "texte": "Cinq secondes ? Moi, il m'a fallu une semaine.",
+    "s": "surpris semaine:gene",
+    "e": "amuse"
+   },
+   {
+    "id": "a05",
+    "qui": "k",
+    "texte": "Stop. J'enlève les points.",
+    "s": "amuse",
+    "e": "surpris"
+   },
+   {
+    "id": "a06",
+    "qui": "b",
+    "texte": "Hé ! Mais… c'est trois fois le même dessin !",
+    "s": "surpris",
+    "e": "sourire"
+   },
+   {
+    "id": "a07",
+    "qui": "k",
+    "texte": "Exactement. Remets-les, de mémoire.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "a08",
+    "qui": "b",
+    "texte": "Un dessous : b, comme bateau.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "a09",
+    "qui": "k",
+    "texte": "Deux dessus : t, comme deux têtes.",
+    "s": "sourire",
+    "e": "amuse"
+   },
+   {
+    "id": "a10",
+    "qui": "b",
+    "texte": "Trois dessus. One, two… three !",
+    "son": "θ",
+    "s": "sourire three:enthousiaste",
+    "e": "tendre three:sourire"
+   },
+   {
+    "id": "a11",
+    "qui": "k",
+    "texte": "Ce mot commence par le son de la lettre. Voilà, c'est dans ta tête.",
+    "s": "sourire",
+    "e": "sourire",
+    "g": "index"
+   }
+  ],
+  "a2": [
+   {
+    "id": "a12",
+    "qui": "b",
+    "texte": "Le bon nombre, mais pas la bonne place.",
+    "s": "tendre"
+   },
+   {
+    "id": "a13",
+    "qui": "k",
+    "texte": "La bonne place, mais pas le bon nombre.",
+    "s": "tendre"
+   },
+   {
+    "id": "a14",
+    "qui": "b",
+    "texte": "Pas celle-là. Un seul point, en dessous.",
+    "s": "tendre"
+   },
+   {
+    "id": "a15",
+    "qui": "k",
+    "texte": "Le piège, c'est la troisième. Beaucoup disent s à la place.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "a16",
+    "qui": "b",
+    "texte": "Ou t. Ou un mélange des deux, les jours de fatigue.",
+    "s": "gene",
+    "e": "amuse"
+   },
+   {
+    "id": "a17",
+    "qui": "k",
+    "texte": "Prends la langue avec ton doigt. Derrière les dents, c'est t.",
+    "s": "sourire"
+   },
+   {
+    "id": "a18",
+    "qui": "b",
+    "texte": "Pousse encore. Entre les dents… et la voilà !",
+    "s": "sourire voila:enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "a19",
+    "qui": "k",
+    "texte": "Et en vrai, ça donne quoi ? Montre-nous, Bilal.",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "a20",
+    "qui": "b",
+    "texte": "Comme ça. La langue entre les dents, et je souffle.",
+    "s": "sourire",
+    "e": "amuse"
+   },
+   {
+    "id": "a21",
+    "qui": "k",
+    "texte": "C'est ton meilleur profil.",
+    "s": "amuse",
+    "e": "gene"
+   },
+   {
+    "id": "a22",
+    "qui": "b",
+    "texte": "À toi. Mets ta main devant ta bouche : tu dois sentir l'air.",
+    "s": "amuse toi:invite",
+    "e": "sourire"
+   },
+   {
+    "id": "a23",
+    "qui": "k",
+    "texte": "Et pour le vrai son, il faut une vraie voix. Nous, on est des dessins.",
+    "s": "tendre",
+    "e": "sourire"
+   }
+  ],
+  "a3": [
+   {
+    "id": "a30",
+    "qui": "b",
+    "texte": "J'ai recopié six lettres. Zéro faute. Vérifie, si tu veux.",
+    "s": "amuse",
+    "e": "tendre faute:reflexion"
+   },
+   {
+    "id": "a31",
+    "qui": "k",
+    "texte": "Moi, j'en vois deux. Et toi ?",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "a32",
+    "qui": "b",
+    "texte": "Celle-là ? Mais non… Ah, si.",
+    "s": "surpris si:gene",
+    "e": "amuse"
+   },
+   {
+    "id": "a33",
+    "qui": "k",
+    "texte": "Et de deux. Belle confiance, Bilal.",
+    "s": "amuse",
+    "e": "gene"
+   },
+   {
+    "id": "a34",
+    "qui": "b",
+    "texte": "Bon. Revanche ! Dix lettres, toi contre moi.",
+    "s": "reflexion revanche:enthousiaste",
+    "e": "amuse"
+   },
+   {
+    "id": "a35",
+    "qui": "k",
+    "texte": "Le premier qui finit. Attention… partez !",
+    "s": "sourire partez:enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "a36",
+    "qui": "b",
+    "texte": "Aïe, mon doigt a glissé !",
+    "s": "gene",
+    "e": "amuse"
+   },
+   {
+    "id": "a37",
+    "qui": "k",
+    "texte": "Non, celle-là est juste. Recompte ses points.",
+    "s": "tendre"
+   },
+   {
+    "id": "a38",
+    "qui": "b",
+    "texte": "Quoi ? Déjà fini ?",
+    "s": "surpris",
+    "e": "rire"
+   },
+   {
+    "id": "a39",
+    "qui": "k",
+    "texte": "Et il s'entraînait depuis hier.",
+    "s": "amuse",
+    "e": "gene"
+   },
+   {
+    "id": "a40",
+    "qui": "b",
+    "texte": "Gagné ! De justesse, mais gagné. On recommence ?",
+    "s": "rire recommence:invite",
+    "e": "sourire"
+   }
+  ],
+  "a4": [
+   {
+    "id": "a50",
+    "qui": "k",
+    "texte": "Maintenant, écris-la. Un seul trait, de droite à gauche.",
+    "s": "sourire"
+   },
+   {
+    "id": "a51",
+    "qui": "b",
+    "texte": "Propre. Pose les points : c'est toi qui choisis la lettre.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "a52",
+    "qui": "k",
+    "texte": "Et maintenant, une enquête. Voici la Fatiha.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "a53",
+    "qui": "k",
+    "texte": "Une de nos trois lettres n'y est jamais. Laquelle ?",
+    "s": "tendre",
+    "e": "reflexion"
+   },
+   {
+    "id": "a54",
+    "qui": "b",
+    "texte": "Je la récite tous les jours, et je n'ai jamais fait attention !",
+    "s": "touche",
+    "e": "tendre"
+   },
+   {
+    "id": "a55",
+    "qui": "k",
+    "texte": "Exact. Pas une seule fois, dans toute la Fatiha.",
+    "s": "tendre",
+    "e": "touche"
+   },
+   {
+    "id": "a56",
+    "qui": "b",
+    "texte": "Cherche bien : celle-là y est.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "a57",
+    "qui": "k",
+    "texte": "Mais ici, elles y sont toutes les trois. Un seul mot du Coran. Trouve-les.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "a58",
+    "qui": "b",
+    "texte": "Les trois d'un coup ! Et ce mot, il veut dire quoi ?",
+    "s": "sourire mot:tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "a59",
+    "qui": "k",
+    "texte": "Rendre solide. Affermir.",
+    "s": "touche",
+    "e": "touche"
+   },
+   {
+    "id": "a60",
+    "qui": "b",
+    "texte": "Prochaine leçon : une lettre qui a avalé son point.",
+    "s": "invite",
+    "e": "amuse"
+   },
+   {
+    "id": "a61",
+    "qui": "k",
+    "texte": "Et sa jumelle, qui n'en a aucun. Repose tes yeux.",
+    "s": "amuse",
+    "e": "sourire"
+   }
+  ],
+  "d1": [
+   {
+    "id": "d01",
+    "qui": "b",
+    "texte": "Bon retour parmi nous. Une question, pour commencer : laquelle se lit b ?",
+    "s": "sourire question:invite",
+    "e": "sourire"
+   },
+   {
+    "id": "d02",
+    "qui": "k",
+    "texte": "C'est bien elle. Un point, en dessous.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d03",
+    "qui": "b",
+    "texte": "Voici ses deux sœurs. Touchez ce qui ne change pas.",
+    "s": "invite"
+   },
+   {
+    "id": "d04",
+    "qui": "k",
+    "texte": "La forme ! C'est trois fois la même.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "d05",
+    "qui": "b",
+    "texte": "Tout se joue donc dans les points. Je les enlève… à vous de les remettre.",
+    "s": "tendre vous:invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d06",
+    "qui": "k",
+    "texte": "Un dessous : b, comme bateau.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d07",
+    "qui": "b",
+    "texte": "Deux dessus : t, comme deux têtes.",
+    "s": "sourire",
+    "e": "amuse"
+   },
+   {
+    "id": "d08",
+    "qui": "k",
+    "texte": "Trois dessus. Et là, une astuce : comptez-les en anglais.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d09",
+    "qui": "b",
+    "texte": "One, two… three ! Ce dernier mot commence justement par le son de cette lettre.",
+    "son": "θ",
+    "s": "sourire",
+    "e": "surpris"
+   },
+   {
+    "id": "d10",
+    "qui": "k",
+    "texte": "Vingt ans que je cherchais un moyen de m'en souvenir !",
+    "s": "rire",
+    "e": "amuse"
+   }
+  ],
+  "d2": [
+   {
+    "id": "d11",
+    "qui": "b",
+    "texte": "Les points, eux, changent. Regardez plutôt la forme.",
+    "s": "tendre"
+   },
+   {
+    "id": "d12",
+    "qui": "k",
+    "texte": "Le nombre est bon. Vérifiez la place.",
+    "s": "tendre"
+   },
+   {
+    "id": "d13",
+    "qui": "b",
+    "texte": "La place est bonne. Vérifiez le nombre.",
+    "s": "tendre"
+   },
+   {
+    "id": "d14",
+    "qui": "k",
+    "texte": "Pas celle-ci. Cherchez un point, en dessous.",
+    "s": "tendre"
+   },
+   {
+    "id": "d15",
+    "qui": "b",
+    "texte": "Passons à la bouche. Ce troisième son n'existe pas en français.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d16",
+    "qui": "k",
+    "texte": "Alors, souvent, on dit s à la place. Et ce n'est plus la même lettre.",
+    "s": "gene lettre:touche",
+    "e": "tendre"
+   },
+   {
+    "id": "d17",
+    "qui": "b",
+    "texte": "Posez le doigt sur la langue. Derrière les dents, c'est t.",
+    "s": "invite"
+   },
+   {
+    "id": "d18",
+    "qui": "k",
+    "texte": "Avancez-la encore un peu… entre les dents. Voilà.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d19",
+    "qui": "b",
+    "texte": "Le bout dépasse à peine, et l'air passe doucement.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d20",
+    "qui": "k",
+    "texte": "On se sent un peu ridicule, au début…",
+    "s": "gene",
+    "e": "amuse"
+   },
+   {
+    "id": "d21",
+    "qui": "b",
+    "texte": "C'est bon signe : la langue est au bon endroit !",
+    "s": "rire",
+    "e": "rire"
+   },
+   {
+    "id": "d22",
+    "qui": "k",
+    "texte": "Essayez, la main devant la bouche. Vous devez sentir l'air.",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "d23",
+    "qui": "b",
+    "texte": "Nous, nous sommes des dessins. Le vrai son, c'est une vraie voix qui vous l'apprendra.",
+    "s": "tendre",
+    "e": "tendre",
+    "g": "coeur"
+   }
+  ],
+  "d3": [
+   {
+    "id": "d30",
+    "qui": "b",
+    "texte": "J'ai préparé six lettres pour vous. Un peu vite, je l'avoue.",
+    "s": "sourire vite:gene",
+    "e": "tendre vite:amuse"
+   },
+   {
+    "id": "d31",
+    "qui": "k",
+    "texte": "Deux d'entre elles portent le mauvais nom. Lesquelles ?",
+    "s": "invite",
+    "e": "gene"
+   },
+   {
+    "id": "d32",
+    "qui": "b",
+    "texte": "En effet. Je vous l'avais dit : un peu vite.",
+    "s": "gene",
+    "e": "amuse"
+   },
+   {
+    "id": "d33",
+    "qui": "k",
+    "texte": "Et la deuxième ! Rien ne vous échappe.",
+    "s": "enthousiaste",
+    "e": "amuse"
+   },
+   {
+    "id": "d34",
+    "qui": "b",
+    "texte": "Celle-ci est juste. Comptez encore.",
+    "s": "tendre"
+   },
+   {
+    "id": "d35",
+    "qui": "k",
+    "texte": "À vous, maintenant. Neuf lettres, à votre rythme.",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "d36",
+    "qui": "b",
+    "texte": "Oui, exact. | C'est cela. | Très bien. | Parfait.",
+    "dit": "Oui, exact. C'est cela. Très bien. Parfait.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d37",
+    "qui": "k",
+    "texte": "Regardez la place, puis le nombre.",
+    "s": "tendre"
+   },
+   {
+    "id": "d38",
+    "qui": "b",
+    "texte": "Vous voyez ? L'œil s'habitue vite.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d39",
+    "qui": "k",
+    "texte": "Écrivez-la du doigt. En arabe, on part de la droite.",
+    "s": "invite"
+   },
+   {
+    "id": "d40",
+    "qui": "b",
+    "texte": "C'est une belle ligne. Posez les points que vous voulez.",
+    "s": "sourire",
+    "e": "sourire"
+   }
+  ],
+  "d4": [
+   {
+    "id": "d50",
+    "qui": "k",
+    "texte": "Voici la Fatiha, que vous récitez à chaque prière.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d51",
+    "qui": "b",
+    "texte": "Deux de nos trois lettres s'y trouvent. L'une n'y est jamais. Laquelle ?",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d52",
+    "qui": "k",
+    "texte": "C'est cela. Trois points : pas une seule fois.",
+    "s": "sourire",
+    "e": "touche"
+   },
+   {
+    "id": "d53",
+    "qui": "b",
+    "texte": "Celle-là, vous la récitez. Regardez ici.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d54",
+    "qui": "k",
+    "texte": "Mais dans ce mot du Coran, elles sont réunies toutes les trois.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d55",
+    "qui": "b",
+    "texte": "Retrouvez-les. Elles se donnent la main, et gardent leurs points.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d56",
+    "qui": "k",
+    "texte": "Ce mot veut dire : affermir, rendre solide.",
+    "s": "touche",
+    "e": "touche"
+   },
+   {
+    "id": "d57",
+    "qui": "b",
+    "texte": "Une forme, trois lettres. Vous les reconnaîtrez à chaque page, maintenant.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d58",
+    "qui": "k",
+    "texte": "La prochaine fois : une lettre qui a avalé son point.",
+    "s": "invite",
+    "e": "amuse"
+   },
+   {
+    "id": "d59",
+    "qui": "b",
+    "texte": "Cela arrive à des lettres très bien.",
+    "s": "amuse",
+    "e": "rire"
+   }
+  ]
+ }
+}
