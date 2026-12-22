@@ -230,7 +230,6 @@ abstract final class Routes {
   static const String eleveFinancesRechargeResultat =
       '$eleveFinancesRecharge/result';
 
-
   // --- Tuteur -------------------------------------------------------------
 
   /// Accueil famille : l'etat en direct de chaque enfant.

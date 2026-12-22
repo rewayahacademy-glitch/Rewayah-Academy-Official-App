@@ -128,8 +128,10 @@ import '../../features/admin_tirage/tirage_page.dart' deferred as d_tirage_page;
 import '../../features/agent_entree/agent_entree_page.dart';
 import '../../features/alertes/alertes_page.dart';
 import '../../features/alertes/bandeau_alerte_urgente.dart';
-import '../../features/appareils/ajouter_enfant_page.dart';
-import '../../features/appareils/appairage_page.dart';
+import '../../features/appareils/ajouter_enfant_page.dart'
+    deferred as d_ajouter_enfant_page;
+import '../../features/appareils/appairage_page.dart'
+    deferred as d_appairage_page;
 import '../../features/appareils/appareils_eleve_page.dart';
 import '../../features/appareils/appareils_page.dart';
 import '../../features/apprendre/routes_apprendre.dart';
@@ -137,13 +139,17 @@ import '../../features/attente_classe/entree_demandes_attente.dart';
 import '../../features/attente_classe/me_presenter_page.dart';
 import '../../features/attente_classe/presentation_familles_page.dart';
 import '../../features/attente_classe/suivi_attente_page.dart';
-import '../../features/avis_public/avis_public_page.dart';
+import '../../features/avis_public/avis_public_page.dart'
+    deferred as d_avis_public_page;
 import '../../features/bienvenue_enseignant/bienvenue_page.dart';
-import '../../features/cahier/cahier_page.dart';
+import '../../features/cahier/cahier_page.dart' deferred as d_cahier_page;
 import '../../features/candidature/cadre_religieux_page.dart';
-import '../../features/candidature/candidature_page.dart';
+import '../../features/candidature/candidature_page.dart'
+    deferred as d_ma_candidature_page;
 import '../../features/candidature/entretien_candidat_page.dart';
-import '../../features/candidature/lettre/lettre_candidats_page.dart';
+import '../../features/candidature/lettre/lettre_candidats_page.dart'
+    deferred as d_lettre_candidats_page
+    show LettreCandidatsPage;
 import '../../features/carte_membre/carte_membre_page.dart'
     deferred as d_carte_membre_page;
 import '../../features/classe_tuteur/classe_tuteur_page.dart';
@@ -163,7 +169,8 @@ import '../../features/com_messages/messages_page.dart'
     deferred as d_messages_page;
 import '../../features/com_messages/non_lus_messages.dart';
 import '../../features/com_studio/port_studio.dart' show studioOuvertProvider;
-import '../../features/com_studio/studio_page.dart';
+import '../../features/com_studio/studio_page.dart' deferred as d_studio_page;
+import '../../features/com_studio/vue_studio.dart';
 import '../../features/comptable/aujourdhui/aujourdhui_page.dart'
     deferred as d_aujourdhui_page;
 import '../../features/comptable/beneficiaires/beneficiaires_page.dart'
@@ -214,11 +221,13 @@ import '../../features/controleur/compte_rendu_controle.dart'
     show choixObservationDepuis;
 import '../../features/controleur/compte_rendu_controle_page.dart';
 import '../../features/controleur/controle_page.dart';
-import '../../features/controleur/echanges_controleur_page.dart';
+import '../../features/controleur/echanges_controleur_page.dart'
+    deferred as d_echanges_controleur_page;
 import '../../features/controleur/garde_controle.dart';
-import '../../features/controleur/historique_controleur_page.dart';
+import '../../features/controleur/historique_controleur_page.dart'
+    deferred as d_historique_controleur_page;
 import '../../features/controleur/observation_controle_page.dart';
-import '../../features/creneaux/creneaux_page.dart';
+import '../../features/creneaux/creneaux_page.dart' deferred as d_creneaux_page;
 import '../../features/demo/communications/demo_communications_page.dart';
 import '../../features/demo/demo_accessibilite_page.dart';
 import '../../features/demo/demo_adulte_page.dart';
@@ -236,7 +245,8 @@ import '../../features/eleve_connexion/eleve_connexion_page.dart';
 import '../../features/eleve_connexion/saisie_code_page.dart';
 import '../../features/eleve_connexion/scanner_page.dart';
 import '../../features/enseignant_classes/mes_classes_page.dart';
-import '../../features/fiche_groupe/fiche_groupe_page.dart';
+import '../../features/fiche_groupe/fiche_groupe_page.dart'
+    deferred as d_fiche_groupe_page;
 import '../../features/fiche_partage/fiche_partage_page.dart'
     deferred as d_fiche_partage_page;
 import '../../features/foyer/creer_mon_profil_page.dart';
@@ -275,9 +285,12 @@ import '../../features/nos_enseignants/routes_nos_enseignants.dart';
 import '../../features/notifications/halo_salle.dart';
 import '../../features/notifications/non_lues.dart';
 import '../../features/notifications/notifications_page.dart';
-import '../../features/paiements_recus/recevoir_paiements_page.dart';
-import '../../features/parcours_offres/parcours_offres_page.dart';
-import '../../features/partage_offre/partage_offre_page.dart';
+import '../../features/paiements_recus/recevoir_paiements_page.dart'
+    deferred as d_recevoir_paiements_page;
+import '../../features/parcours_offres/parcours_offres_page.dart'
+    deferred as d_parcours_offres_page;
+import '../../features/partage_offre/partage_offre_page.dart'
+    deferred as d_partage_offre_page;
 import '../../features/pause_famille/pause_page.dart';
 import '../../features/point_seance/point_seance_page.dart';
 import '../../features/presentation_tuteur/demandes_presentation_page.dart';
@@ -285,14 +298,18 @@ import '../../features/priere_serveur/lieux_priere_page.dart'
     deferred as d_lieux_priere_page;
 import '../../features/priere_serveur/priere_enseignant_page.dart'
     deferred as d_priere_enseignant_page;
-import '../../features/profil_enseignant/profil_enseignant_page.dart';
+import '../../features/profil_enseignant/profil_enseignant_page.dart'
+    deferred as d_profil_enseignant_page;
 import '../../features/recherche/entree_recherche.dart';
 import '../../features/recherche/page_recherche.dart'
     deferred as d_page_recherche;
 import '../../features/recrutement/invitation_candidat_page.dart';
-import '../../features/remplacements/remplacements_page.dart';
-import '../../features/revenus_enseignant/revenus_enseignant_page.dart';
-import '../../features/revue_groupe/revue_groupe_page.dart';
+import '../../features/remplacements/remplacements_page.dart'
+    deferred as d_remplacements_page;
+import '../../features/revenus_enseignant/revenus_enseignant_page.dart'
+    deferred as d_revenus_enseignant_page;
+import '../../features/revue_groupe/revue_groupe_page.dart'
+    deferred as d_revue_groupe_page;
 import '../../features/salle/salle_page.dart' deferred as d_salle_page;
 import '../../features/salle_seance/portee_outils_salle.dart';
 import '../../features/suivi_demandes/changement_classe_page.dart';
@@ -301,7 +318,7 @@ import '../../features/suivi_foyer/detail_observations_page.dart';
 import '../../features/suivi_foyer/detail_seance_page.dart';
 import '../../features/suivi_foyer/observations_page.dart';
 import '../../features/suivi_foyer/suivi_foyer_page.dart';
-import '../../features/talents/talents_page.dart';
+import '../../features/talents/talents_page.dart' deferred as d_talents_page;
 import '../../features/tc_catalogue/routes_tc_b.dart';
 import '../../features/tc_mes_groupes/routes_tc_a.dart';
 import '../../features/tc_mushaf/mushaf_page.dart' deferred as d_mushaf_page;
@@ -373,13 +390,113 @@ import 'retour_bureau.dart';
 import 'routes.dart';
 import 'routes_gestion_eleves.dart';
 
-/// Tous les morceaux differes de l'application, precharges en silence apres
-/// l'ouverture.
+/// Tous les morceaux differes de l'application.
 List<MorceauDiffere> get morceauxDifferesApplication => <MorceauDiffere>[
   ...morceauxDifferesRouteur,
   ...morceauxDifferesTcC,
+  ...morceauxDifferesTcG,
+  ...morceauxDifferesCandidatsFlux,
+  ...morceauxDifferesApprendre,
+  ...morceauxDifferesAccueilAdulte,
   ...morceauxDifferesDemandesCreneaux,
 ];
+
+/// Ce que chaque role peut ouvrir, hors direction : le reste ne se telecharge
+/// pas chez lui. Un ecran oublie ici s'ouvre quand meme, charge a sa premiere
+/// visite.
+const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
+  AppRole.guardian: <String>{
+    'd_salle_page',
+    'd_messages_page',
+    'd_carte_membre_page',
+    'd_parcours_offres_page',
+    'd_ajouter_enfant_page',
+    'd_appairage_page',
+    'routes_tc_c.d_mushaf_page',
+  },
+  AppRole.student: <String>{
+    'd_salle_page',
+    'd_espace_apprendre_page',
+    'd_mushaf_page',
+    'd_messages_page',
+    'd_carte_membre_page',
+    'routes_accueil_adulte.d_parcours_offres_page',
+    'routes_tc_c.d_mushaf_page',
+  },
+  AppRole.teacher: <String>{
+    'd_salle_page',
+    'd_cahier_page',
+    'd_fiche_groupe_page',
+    'd_messages_page',
+    'd_remplacements_page',
+    'd_revenus_enseignant_page',
+    'd_profil_enseignant_page',
+    'd_priere_enseignant_page',
+    'd_revue_groupe_page',
+    'd_publier_annonce_classe_page',
+    'd_communaute_page',
+    'd_creneaux_page',
+    'd_recevoir_paiements_page',
+    'd_carte_membre_page',
+    'd_ma_candidature_page',
+    'd_lettre_candidats_page',
+    'd_talents_page',
+    'd_partage_offre_page',
+    'routes_tc_c.d_mushaf_page',
+  },
+  AppRole.controller: <String>{
+    'd_salle_page',
+    'd_echanges_controleur_page',
+    'd_historique_controleur_page',
+    'd_recevoir_paiements_page',
+    'd_carte_membre_page',
+    'routes_tc_g.d_entree_observation_page',
+  },
+  AppRole.accountant: <String>{
+    'd_aujourdhui_page',
+    'd_paiements_page',
+    'd_detail_paiement_page',
+    'd_encaissements_page',
+    'd_detail_encaissement_page',
+    'd_rapprochement_page',
+    'd_paiements_familles_page',
+    'd_beneficiaires_page',
+    'd_profil_paiement_page',
+    'd_fil_profil_paiement_page',
+    'd_contractuels_page',
+    'd_obligation_contractuel_page',
+    'd_nouvelle_obligation_page',
+    'd_tresorerie_page',
+    'd_rapports_page',
+    'd_page_recherche',
+    'd_recevoir_paiements_page',
+    'd_carte_membre_page',
+  },
+  AppRole.associe: <String>{
+    'd_candidatures_page',
+    'd_candidature_page',
+    'd_creneaux_entretien_page',
+    'd_carte_membre_page',
+  },
+};
+
+/// Les morceaux charges en silence apres l'ouverture : ceux que le role
+/// [role] peut ouvrir. La direction les ouvre tous ; sans session, aucun.
+List<MorceauDiffere> morceauxAPrecharger(AppRole? role) {
+  if (role == null) return const <MorceauDiffere>[];
+  final Set<String>? cles = _morceauxDuRole[role];
+  if (cles == null) return morceauxDifferesApplication;
+  final Map<String, MorceauDiffere> tous = <String, MorceauDiffere>{
+    for (final MorceauDiffere m in morceauxDifferesApplication) m.$1: m,
+  };
+  // Dans l'ordre de l'usage : la salle d'abord.
+  return <MorceauDiffere>[for (final String c in cles) ?tous[c]];
+}
+
+/// Les cles nommees par role, pour verifier qu'aucune n'est perimee.
+@visibleForTesting
+Iterable<String> get clesDesMorceauxParRole =>
+    _morceauxDuRole.values.expand((Set<String> c) => c);
 
 /// Les ecrans charges a la demande par ce routeur, pour les precharger d'un
 /// coup (`test/flutter_test_config.dart`).
@@ -468,6 +585,25 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_tableau_de_bord_page', d_tableau_de_bord_page.loadLibrary),
   ('d_tirage_page', d_tirage_page.loadLibrary),
   ('d_tresorerie_page', d_tresorerie_page.loadLibrary),
+  ('d_cahier_page', d_cahier_page.loadLibrary),
+  ('d_fiche_groupe_page', d_fiche_groupe_page.loadLibrary),
+  ('d_studio_page', d_studio_page.loadLibrary),
+  ('d_revue_groupe_page', d_revue_groupe_page.loadLibrary),
+  ('d_partage_offre_page', d_partage_offre_page.loadLibrary),
+  ('d_lettre_candidats_page', d_lettre_candidats_page.loadLibrary),
+  ('d_talents_page', d_talents_page.loadLibrary),
+  ('d_ma_candidature_page', d_ma_candidature_page.loadLibrary),
+  ('d_echanges_controleur_page', d_echanges_controleur_page.loadLibrary),
+  ('d_historique_controleur_page', d_historique_controleur_page.loadLibrary),
+  ('d_parcours_offres_page', d_parcours_offres_page.loadLibrary),
+  ('d_profil_enseignant_page', d_profil_enseignant_page.loadLibrary),
+  ('d_revenus_enseignant_page', d_revenus_enseignant_page.loadLibrary),
+  ('d_appairage_page', d_appairage_page.loadLibrary),
+  ('d_ajouter_enfant_page', d_ajouter_enfant_page.loadLibrary),
+  ('d_recevoir_paiements_page', d_recevoir_paiements_page.loadLibrary),
+  ('d_creneaux_page', d_creneaux_page.loadLibrary),
+  ('d_avis_public_page', d_avis_public_page.loadLibrary),
+  ('d_remplacements_page', d_remplacements_page.loadLibrary),
 ];
 
 /// Le routeur de l'application.
@@ -790,8 +926,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // (`Routes.avis`, `deciderRedirection`). Sans connexion.
       GoRouteSure(
         path: '${Routes.avis}/:jeton',
-        builder: (BuildContext _, GoRouterState etat) =>
-            AvisPublicPage(jeton: etat.pathParameters['jeton'] ?? ''),
+        builder: (BuildContext _, GoRouterState etat) => PageDifferee(
+          cle: 'd_avis_public_page',
+          charger: d_avis_public_page.loadLibrary,
+          construire: () => d_avis_public_page.AvisPublicPage(
+            jeton: etat.pathParameters['jeton'] ?? '',
+          ),
+        ),
       ),
       // Installer l'application sur l'ecran d'accueil, atteinte avec le lien
       // d'un courriel ou de l'application (`Routes.installer`,
@@ -804,8 +945,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // par un lien partage (`Routes.lecture`).
       GoRouteSure(
         path: Routes.lettreEnseignants,
-        builder: (BuildContext _, GoRouterState _) =>
-            const _LecturePartagee(child: LettreCandidatsPage()),
+        builder: (BuildContext _, GoRouterState _) => _LecturePartagee(
+          child: PageDifferee(
+            cle: 'd_lettre_candidats_page',
+            charger: d_lettre_candidats_page.loadLibrary,
+            construire: () => d_lettre_candidats_page.LettreCandidatsPage(),
+          ),
+        ),
       ),
       // Le portail d'attente et ses pages. Le sous-arbre entier est ouvert a
       // un compte en attente, la racine seule ne suffirait pas.
@@ -838,7 +984,11 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // jamais une page vide.
       GoRouteSure(
         path: Routes.attenteCandidature,
-        builder: (BuildContext _, GoRouterState _) => const CandidaturePage(),
+        builder: (BuildContext _, GoRouterState _) => PageDifferee(
+          cle: 'd_ma_candidature_page',
+          charger: d_ma_candidature_page.loadLibrary,
+          construire: () => d_ma_candidature_page.CandidaturePage(),
+        ),
       ),
       // Le cadre religieux et pedagogique. Declaree meme sans texte publie : la
       // page dit alors qu'il n'est pas encore publie.
@@ -851,13 +1001,21 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // capacite indisponible.
       GoRouteSure(
         path: Routes.attentePartage,
-        builder: (BuildContext _, GoRouterState _) => const PartageOffrePage(),
+        builder: (BuildContext _, GoRouterState _) => PageDifferee(
+          cle: 'd_partage_offre_page',
+          charger: d_partage_offre_page.loadLibrary,
+          construire: () => d_partage_offre_page.PartageOffrePage(),
+        ),
       ),
       // Declaree meme sans le lot serveur : une adresse tapee montre la phrase
       // de capacite indisponible.
       GoRouteSure(
         path: Routes.attenteTalents,
-        builder: (BuildContext _, GoRouterState _) => const TalentsPage(),
+        builder: (BuildContext _, GoRouterState _) => PageDifferee(
+          cle: 'd_talents_page',
+          charger: d_talents_page.loadLibrary,
+          construire: () => d_talents_page.TalentsPage(),
+        ),
       ),
       // Declaree meme sans le serveur : la page dit alors la capacite
       // indisponible.
@@ -1005,8 +1163,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // seul y modifie ses coordonnees.
       GoRouteSure(
         path: Routes.comptePaiementsRecus,
-        builder: (BuildContext _, GoRouterState _) =>
-            const _CoquilleSecondaire(child: RecevoirPaiementsPage()),
+        builder: (BuildContext _, GoRouterState _) => _CoquilleSecondaire(
+          child: PageDifferee(
+            cle: 'd_recevoir_paiements_page',
+            charger: d_recevoir_paiements_page.loadLibrary,
+            construire: () => d_recevoir_paiements_page.RecevoirPaiementsPage(),
+          ),
+        ),
       ),
 
       // Eleve. Meme arborescence en mode enfant et en mode standard : c'est ce
@@ -1545,11 +1708,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState etat) =>
                           etat.uri.queryParameters['pour'] == 'moi'
                           ? const CreerMonProfilPage()
-                          : AjouterEnfantPage(
-                              depuisAccueilInscrits:
-                                  etat.extra is AjoutDepuisAccueilInscrits
-                                  ? etat.extra! as AjoutDepuisAccueilInscrits
-                                  : null,
+                          : PageDifferee(
+                              cle: 'd_ajouter_enfant_page',
+                              charger: d_ajouter_enfant_page.loadLibrary,
+                              construire: () =>
+                                  d_ajouter_enfant_page.AjouterEnfantPage(
+                                    depuisAccueilInscrits:
+                                        etat.extra is AjoutDepuisAccueilInscrits
+                                        ? etat.extra!
+                                              as AjoutDepuisAccueilInscrits
+                                        : null,
+                                  ),
                             ),
                     ),
                   ),
@@ -1599,8 +1768,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   GoRouteSure(
                     path: 'appairer/:eleveId',
                     pageBuilder: glissee(
-                      (GoRouterState etat) =>
-                          AppairagePage(eleveId: _parametre(etat, 'eleveId')),
+                      (GoRouterState etat) => PageDifferee(
+                        cle: 'd_appairage_page',
+                        charger: d_appairage_page.loadLibrary,
+                        construire: () => d_appairage_page.AppairagePage(
+                          eleveId: _parametre(etat, 'eleveId'),
+                        ),
+                      ),
                     ),
                   ),
                   GoRouteSure(
@@ -1706,12 +1880,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               GoRouteSure(
                 path: '${Routes.tuteurParcours}/:eleveId',
                 pageBuilder: glissee(
-                  (GoRouterState etat) => ParcoursOffresPage(
-                    eleveId: _parametre(etat, 'eleveId'),
-                    // R-04 : un adulte qui s'inscrit lui-meme est tutoye.
-                    soi:
-                        ref.read(sessionProvider).profileId ==
-                        _parametre(etat, 'eleveId'),
+                  (GoRouterState etat) => PageDifferee(
+                    cle: 'd_parcours_offres_page',
+                    charger: d_parcours_offres_page.loadLibrary,
+                    construire: () => d_parcours_offres_page.ParcoursOffresPage(
+                      eleveId: _parametre(etat, 'eleveId'),
+                      // R-04 : un adulte qui s'inscrit lui-meme est tutoye.
+                      soi:
+                          ref.read(sessionProvider).profileId ==
+                          _parametre(etat, 'eleveId'),
+                    ),
                   ),
                 ),
               ),
@@ -1748,8 +1926,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   // remplacements de la Journee.
                   GoRouteSure(
                     path: 'remplacements',
-                    builder: (BuildContext _, GoRouterState _) =>
-                        const RemplacementsPage(),
+                    builder: (BuildContext _, GoRouterState _) => PageDifferee(
+                      cle: 'd_remplacements_page',
+                      charger: d_remplacements_page.loadLibrary,
+                      construire: () =>
+                          d_remplacements_page.RemplacementsPage(),
+                    ),
                   ),
                   // Toutes les « Alertes utiles ».
                   GoRouteSure(
@@ -1849,8 +2031,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             routes: <GoRoute>[
               GoRouteSure(
                 path: Routes.enseignantProfil,
-                builder: (BuildContext _, GoRouterState _) =>
-                    const ProfilEnseignantPage(),
+                builder: (BuildContext _, GoRouterState _) => PageDifferee(
+                  cle: 'd_profil_enseignant_page',
+                  charger: d_profil_enseignant_page.loadLibrary,
+                  construire: () =>
+                      d_profil_enseignant_page.ProfilEnseignantPage(),
+                ),
                 // Les pages du titulaire du compte, communes au tuteur ; le
                 // retour ramene au Compte de l'enseignant.
                 routes: <RouteBase>[
@@ -1899,18 +2085,30 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   // Les trois details du Compte, en routes.
                   GoRouteSure(
                     path: 'identite',
-                    builder: (BuildContext _, GoRouterState _) =>
-                        SousPageCompteEnseignant.identite(),
+                    builder: (BuildContext _, GoRouterState _) => PageDifferee(
+                      cle: 'd_profil_enseignant_page',
+                      charger: d_profil_enseignant_page.loadLibrary,
+                      construire: () => d_profil_enseignant_page
+                          .SousPageCompteEnseignant.identite(),
+                    ),
                   ),
                   GoRouteSure(
                     path: 'contrats',
-                    builder: (BuildContext _, GoRouterState _) =>
-                        SousPageCompteEnseignant.contrats(),
+                    builder: (BuildContext _, GoRouterState _) => PageDifferee(
+                      cle: 'd_profil_enseignant_page',
+                      charger: d_profil_enseignant_page.loadLibrary,
+                      construire: () => d_profil_enseignant_page
+                          .SousPageCompteEnseignant.contrats(),
+                    ),
                   ),
                   GoRouteSure(
                     path: 'publication',
-                    builder: (BuildContext _, GoRouterState _) =>
-                        SousPageCompteEnseignant.publication(),
+                    builder: (BuildContext _, GoRouterState _) => PageDifferee(
+                      cle: 'd_profil_enseignant_page',
+                      charger: d_profil_enseignant_page.loadLibrary,
+                      construire: () => d_profil_enseignant_page
+                          .SousPageCompteEnseignant.publication(),
+                    ),
                   ),
                 ],
               ),
@@ -1918,8 +2116,11 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               // s'ouvre depuis Compte, une pose de sa branche (meme adresse).
               GoRouteSure(
                 path: Routes.enseignantCreneaux,
-                builder: (BuildContext _, GoRouterState _) =>
-                    const CreneauxPage(),
+                builder: (BuildContext _, GoRouterState _) => PageDifferee(
+                  cle: 'd_creneaux_page',
+                  charger: d_creneaux_page.loadLibrary,
+                  construire: () => d_creneaux_page.CreneauxPage(),
+                ),
               ),
               // Mes revenus : une pose de la branche Profil, ou elle s'ouvre ;
               // la barre garde Profil actif. Ouverte depuis Aujourd'hui, le
@@ -1927,15 +2128,20 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               GoRouteSure(
                 path: Routes.enseignantRevenus,
                 builder: (BuildContext contexte, GoRouterState etat) =>
-                    RevenusEnseignantPage(
-                      onRetour:
-                          etat.uri.queryParameters['depuis'] ==
-                              Routes.origineJournee
-                          ? () => retourBureau(
-                              contexte,
-                              repli: Routes.enseignantJournee,
-                            )
-                          : null,
+                    PageDifferee(
+                      cle: 'd_revenus_enseignant_page',
+                      charger: d_revenus_enseignant_page.loadLibrary,
+                      construire: () =>
+                          d_revenus_enseignant_page.RevenusEnseignantPage(
+                            onRetour:
+                                etat.uri.queryParameters['depuis'] ==
+                                    Routes.origineJournee
+                                ? () => retourBureau(
+                                    contexte,
+                                    repli: Routes.enseignantJournee,
+                                  )
+                                : null,
+                          ),
                     ),
               ),
             ],
@@ -1985,17 +2191,27 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: '${Routes.enseignantSeance}/:seanceId/cahier',
         builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
           chemin: etat.uri.path,
-          child: CahierPage(seanceId: etat.pathParameters['seanceId'] ?? ''),
+          child: PageDifferee(
+            cle: 'd_cahier_page',
+            charger: d_cahier_page.loadLibrary,
+            construire: () => d_cahier_page.CahierPage(
+              seanceId: etat.pathParameters['seanceId'] ?? '',
+            ),
+          ),
         ),
       ),
       GoRouteSure(
         path: '${Routes.enseignantGroupe}/:groupeId',
         builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
           chemin: etat.uri.path,
-          child: FicheGroupePage(
-            groupeId: etat.pathParameters['groupeId'] ?? '',
-            // Toute la ligne d'un eleve ouvre sa fiche.
-            onOuvrirEleve: FicheGroupePage.ficheEleve,
+          child: PageDifferee(
+            cle: 'd_fiche_groupe_page',
+            charger: d_fiche_groupe_page.loadLibrary,
+            construire: () => d_fiche_groupe_page.FicheGroupePage(
+              groupeId: etat.pathParameters['groupeId'] ?? '',
+              // Toute la ligne d'un eleve ouvre sa fiche.
+              onOuvrirEleve: d_fiche_groupe_page.FicheGroupePage.ficheEleve,
+            ),
           ),
         ),
       ),
@@ -2003,8 +2219,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: '${Routes.enseignantGroupe}/:groupeId/revue',
         builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
           chemin: etat.uri.path,
-          child: RevueGroupePage(
-            groupeId: etat.pathParameters['groupeId'] ?? '',
+          child: PageDifferee(
+            cle: 'd_revue_groupe_page',
+            charger: d_revue_groupe_page.loadLibrary,
+            construire: () => d_revue_groupe_page.RevueGroupePage(
+              groupeId: etat.pathParameters['groupeId'] ?? '',
+            ),
           ),
         ),
       ),
@@ -2071,8 +2291,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             routes: <GoRoute>[
               GoRouteSure(
                 path: Routes.controleurHistorique,
-                builder: (BuildContext _, GoRouterState _) =>
-                    const HistoriqueControleurPage(),
+                builder: (BuildContext _, GoRouterState _) => PageDifferee(
+                  cle: 'd_historique_controleur_page',
+                  charger: d_historique_controleur_page.loadLibrary,
+                  construire: () =>
+                      d_historique_controleur_page.HistoriqueControleurPage(),
+                ),
               ),
             ],
           ),
@@ -2080,10 +2304,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             routes: <GoRoute>[
               GoRouteSure(
                 path: Routes.controleurEchanges,
-                builder: (BuildContext _, GoRouterState etat) =>
-                    EchangesControleurPage(
-                      missionOuverte: etat.uri.queryParameters['mission'],
-                    ),
+                builder: (BuildContext _, GoRouterState etat) => PageDifferee(
+                  cle: 'd_echanges_controleur_page',
+                  charger: d_echanges_controleur_page.loadLibrary,
+                  construire: () =>
+                      d_echanges_controleur_page.EchangesControleurPage(
+                        missionOuverte: etat.uri.queryParameters['mission'],
+                      ),
+                ),
               ),
             ],
           ),
@@ -2349,8 +2577,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             ).read(studioOuvertProvider)
             ? null
             : Routes.admin,
-        builder: (BuildContext _, GoRouterState _) =>
-            const _ActionsStudio(child: StudioPage()),
+        builder: (BuildContext _, GoRouterState _) => _ActionsStudio(
+          child: PageDifferee(
+            cle: 'd_studio_page',
+            charger: d_studio_page.loadLibrary,
+            construire: () => d_studio_page.StudioPage(),
+          ),
+        ),
       ),
       GoRouteSure(
         path: Routes.adminStudioCanaux,
@@ -2360,7 +2593,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: '${Routes.adminStudioCanaux}/:canalId',
         builder: (BuildContext _, GoRouterState etat) => _ActionsStudio(
-          child: StudioPage(canalId: _parametre(etat, 'canalId')),
+          child: PageDifferee(
+            cle: 'd_studio_page',
+            charger: d_studio_page.loadLibrary,
+            construire: () =>
+                d_studio_page.StudioPage(canalId: _parametre(etat, 'canalId')),
+          ),
         ),
       ),
       // CY-E1 : « A ouvrir » est fondue dans « Demandes de creneaux » (vue

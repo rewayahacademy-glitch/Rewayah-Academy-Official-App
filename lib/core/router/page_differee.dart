@@ -420,14 +420,38 @@ class _EtatPrechargementMorceaux extends ConsumerState<PrechargementMorceaux> {
   bool _enVol = false;
   bool _fini = false;
 
+  /// Vrai pour l'exemplaire qui a lance le prechargement (un par ouverture).
+  bool _mien = false;
+
   @override
   void initState() {
     super.initState();
     if (!widget.actif || PrechargementMorceaux._lance) return;
     PrechargementMorceaux._lance = true;
+    _mien = true;
     widget.ecoute?.addListener(_reprendre);
     _attente = Timer(widget.attente, _reprendre);
   }
+
+  /// La personne s'est connectee, ou a change d'espace : d'autres morceaux.
+  @override
+  void didUpdateWidget(PrechargementMorceaux ancien) {
+    super.didUpdateWidget(ancien);
+    if (!widget.actif || !_mien) return;
+    if (listEquals(_cles(ancien.morceaux), _cles(widget.morceaux))) return;
+    _suivant = 0;
+    if (_fini) {
+      _fini = false;
+      widget.ecoute?.addListener(_reprendre);
+    }
+    // Le nouvel accueil passe avant : la meme attente qu'a l'ouverture.
+    _attente?.cancel();
+    _attente = Timer(widget.attente, _reprendre);
+  }
+
+  static List<String> _cles(List<MorceauDiffere> m) => <String>[
+    for (final MorceauDiffere x in m) x.$1,
+  ];
 
   @override
   void dispose() {

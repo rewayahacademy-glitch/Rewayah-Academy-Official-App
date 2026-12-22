@@ -460,8 +460,37 @@ String libelleEcranDemoAdulte(EcranDemoAdulte ecran) => switch (ecran) {
 };
 
 /// Le libelle d'une situation (doc section 18).
-String libelleEtatDemoAdulte(EtatDemoAdulte etat) =>
-    t['adulte.demo.etats.${etat.name}'] as String;
+String libelleEtatDemoAdulte(EtatDemoAdulte etat) {
+  final e = t.adulte.demo.etats;
+  return switch (etat) {
+    EtatDemoAdulte.adulteSeul => e.adulteSeul,
+    EtatDemoAdulte.titulaireSansConjoint => e.titulaireSansConjoint,
+    EtatDemoAdulte.invitationEnAttente => e.invitationEnAttente,
+    EtatDemoAdulte.invitationExpiree => e.invitationExpiree,
+    EtatDemoAdulte.invitationAnnulee => e.invitationAnnulee,
+    EtatDemoAdulte.conjointActif => e.conjointActif,
+    EtatDemoAdulte.conjointQuitte => e.conjointQuitte,
+    EtatDemoAdulte.conjointRetire => e.conjointRetire,
+    EtatDemoAdulte.delai60 => e.delai60,
+    EtatDemoAdulte.nouvelleDemande => e.nouvelleDemande,
+    EtatDemoAdulte.validationEnAttente => e.validationEnAttente,
+    EtatDemoAdulte.validationRefusee => e.validationRefusee,
+    EtatDemoAdulte.secondDepart => e.secondDepart,
+    EtatDemoAdulte.delai120 => e.delai120,
+    EtatDemoAdulte.departsSuivants => e.departsSuivants,
+    EtatDemoAdulte.repriseDemandee => e.repriseDemandee,
+    EtatDemoAdulte.repriseRefuseeParTitulaire => e.repriseRefuseeParTitulaire,
+    EtatDemoAdulte.repriseSansReponse => e.repriseSansReponse,
+    EtatDemoAdulte.repriseValidee => e.repriseValidee,
+    EtatDemoAdulte.repriseRefusee => e.repriseRefusee,
+    EtatDemoAdulte.dejaDansUnAutreFoyer => e.dejaDansUnAutreFoyer,
+    EtatDemoAdulte.erreurReseau => e.erreurReseau,
+    EtatDemoAdulte.doubleSoumission => e.doubleSoumission,
+    EtatDemoAdulte.notificationDansLApplication =>
+      e.notificationDansLApplication,
+    EtatDemoAdulte.emancipation => e.emancipation,
+  };
+}
 
 /// Les trois destinations de l'eleve adulte en demonstration : le chemin est
 /// l'ecran de la demonstration, la coquille ne le lit pas.

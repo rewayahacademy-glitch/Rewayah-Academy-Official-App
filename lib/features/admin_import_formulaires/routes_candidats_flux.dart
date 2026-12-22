@@ -15,7 +15,8 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/go_route_sure.dart';
-import 'import_formulaires_page.dart';
+import '../../core/router/page_differee.dart';
+import 'import_formulaires_page.dart' deferred as d_import_formulaires_page;
 
 /// Les chemins du lot.
 abstract final class RoutesCandidatsFlux {
@@ -31,7 +32,17 @@ List<RouteBase> routesCandidatsFlux(Widget Function(Widget page) coquille) =>
     <RouteBase>[
       GoRouteSure(
         path: RoutesCandidatsFlux.importFormulaires,
-        builder: (BuildContext _, GoRouterState _) =>
-            coquille(const ImportFormulairesPage()),
+        builder: (BuildContext _, GoRouterState _) => coquille(
+          PageDifferee(
+            cle: 'd_import_formulaires_page',
+            charger: d_import_formulaires_page.loadLibrary,
+            construire: () => d_import_formulaires_page.ImportFormulairesPage(),
+          ),
+        ),
       ),
     ];
+
+/// L'import des formulaires, charge a la demande.
+final List<MorceauDiffere> morceauxDifferesCandidatsFlux = <MorceauDiffere>[
+  ('d_import_formulaires_page', d_import_formulaires_page.loadLibrary),
+];

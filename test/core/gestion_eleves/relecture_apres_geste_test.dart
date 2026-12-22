@@ -18,8 +18,8 @@ import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_entiere.dart';
-import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
-import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
+import 'package:rewayah_academy/features/admin_eleves/requete_eleves.dart';
+import 'package:rewayah_academy/features/admin_familles/requete_familles.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/fournisseurs_dossier.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

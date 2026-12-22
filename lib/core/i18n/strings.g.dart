@@ -108,7 +108,6 @@ enum AppLocale with BaseAppLocale<AppLocale, Traductions> {
 ///
 /// Usage:
 /// String a = t.someKey.anotherKey;
-/// String b = t['someKey.anotherKey']; // Only for edge cases!
 Traductions get t => LocaleSettings.instance.currentTranslations;
 
 /// Method B: Advanced
@@ -125,7 +124,6 @@ Traductions get t => LocaleSettings.instance.currentTranslations;
 /// Step 2:
 /// final t = Traductions.of(context); // Get t variable.
 /// String a = t.someKey.anotherKey; // Use t variable.
-/// String b = t['someKey.anotherKey']; // Only for edge cases!
 class TranslationProvider extends BaseTranslationProvider<AppLocale, Traductions> {
 	TranslationProvider({required super.child}) : super(settings: LocaleSettings.instance);
 

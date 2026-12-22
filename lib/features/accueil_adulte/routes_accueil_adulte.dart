@@ -20,6 +20,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/apprendre/documents_apprendre.dart' show cheminApprendre;
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/go_route_sure.dart';
+import '../../core/router/page_differee.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
@@ -32,12 +33,20 @@ import '../foyer/nos_prix_page.dart';
 import '../foyer/recharge_selon_espace.dart';
 import '../foyer/routes_n2_foyer_adulte.dart' show RoutesN2;
 import '../mon_espace_adulte/mes_finances_page.dart';
-import '../parcours_offres/parcours_offres_page.dart';
+import '../parcours_offres/parcours_offres_page.dart'
+    deferred as d_parcours_offres_page;
 import '../suivi_famille/suivi_famille_page.dart';
 import '../tc_mes_groupes/routes_tc_a.dart' show preparerSalleEleve;
 import 'accueil_adulte_page.dart';
 import 'historique_seances_adulte_page.dart';
 import 'retour_accueil_famille.dart';
+
+const String _cleParcours = 'routes_accueil_adulte.d_parcours_offres_page';
+
+/// Le parcours de l'eleve adulte, charge a la demande.
+final List<MorceauDiffere> morceauxDifferesAccueilAdulte = <MorceauDiffere>[
+  (_cleParcours, d_parcours_offres_page.loadLibrary),
+];
 
 /// Ou mene `/eleve` : l'Accueil adulte quand la capacite est servie, sinon
 /// rien (l'accueil de l'eleve reste). Fonction pure.
@@ -108,14 +117,21 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
   GoRouteSure(
     path: Routes.eleveAdulteParcours,
     builder: (BuildContext contexte, GoRouterState _) => Consumer(
-      builder: (BuildContext _, WidgetRef ref, Widget? _) => ParcoursOffresPage(
-        eleveId:
+      builder: (BuildContext _, WidgetRef ref, Widget? _) {
+        final String eleveId =
             ref.watch(
               sessionProvider.select((SessionState s) => s.profileId),
             ) ??
-            '',
-        soi: true,
-      ),
+            '';
+        return PageDifferee(
+          cle: _cleParcours,
+          charger: d_parcours_offres_page.loadLibrary,
+          construire: () => d_parcours_offres_page.ParcoursOffresPage(
+            eleveId: eleveId,
+            soi: true,
+          ),
+        );
+      },
     ),
   ),
   GoRouteSure(

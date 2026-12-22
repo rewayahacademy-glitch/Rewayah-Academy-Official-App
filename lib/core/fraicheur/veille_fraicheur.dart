@@ -14,11 +14,11 @@ import '../../features/accueil_famille/accueil_famille_page.dart'
     show classeDeLEleveProvider;
 import '../../features/admin_demandes_creneaux/demande_entiere.dart'
     show demandeEntiereProvider;
-import '../../features/admin_eleves/eleves_page.dart'
+import '../../features/admin_eleves/requete_eleves.dart'
     show elevesPremierePageProvider;
 import '../../features/admin_familles/familles_donnees.dart'
     show familleProvider, famillesChoixProvider;
-import '../../features/admin_familles/familles_page.dart'
+import '../../features/admin_familles/requete_familles.dart'
     show famillesPremierePageProvider;
 import '../../features/admin_inscriptions/etat_inscriptions.dart'
     show dossierInscriptionProvider, pageArriveesProvider;

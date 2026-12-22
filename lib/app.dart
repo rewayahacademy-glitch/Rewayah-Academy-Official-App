@@ -152,7 +152,7 @@ class RewayahApp extends ConsumerWidget {
                       // Les morceaux de l'application se chargent d'avance,
                       // en silence, apres l'ouverture (`PageDifferee`).
                       child: PrechargementMorceaux(
-                        morceaux: morceauxDifferesApplication,
+                        morceaux: morceauxAPrecharger(session.role),
                         enSeance: () => seanceEnCours(
                           routeur.routerDelegate.currentConfiguration.uri.path,
                         ),

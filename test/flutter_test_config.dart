@@ -25,10 +25,8 @@ import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
 import 'package:rewayah_academy/core/vivant/entree/praxis_pancarte.dart';
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/scene_attente.dart';
-import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 import 'package:rewayah_academy/features/tc_mushaf/preferences_mushaf.dart'
     show fabriqueStockageMushaf;
-import 'package:rewayah_academy/features/tc_mushaf/routes_tc_c.dart';
 
 import 'support/garde_ancres_execution.dart';
 import 'support/livres_du_site.dart';
@@ -71,11 +69,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // avant LIVRES-2 (Supabase n'est jamais initialise dans les tests) :
   // `test/support/livres_du_site.dart`.
   servirLesLivresParDefaut();
-  for (final (String cle, Future<void> Function() charger) in <MorceauDiffere>[
-    ...morceauxDifferesRouteur,
-    ...morceauxDifferesTcC,
-    ...morceauxDifferesDemandesCreneaux,
-  ]) {
+  for (final (String cle, Future<void> Function() charger)
+      in morceauxDifferesApplication) {
     await PageDifferee.precharger(cle, charger);
   }
   await testMain();

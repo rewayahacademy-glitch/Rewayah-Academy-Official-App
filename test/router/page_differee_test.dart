@@ -12,9 +12,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/page_differee.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
@@ -389,6 +391,54 @@ void main() {
       await tester.pumpWidget(hote(morceaux: morceaux()));
       await tester.pump(const Duration(seconds: 3));
       expect(charges, <String, int>{'p-a': 1, 'p-b': 1, 'p-c': 1});
+    });
+
+    testWidgets('sans session, rien ; connectee, la personne recoit les '
+        'morceaux de son espace, puis ceux du suivant', (
+      WidgetTester tester,
+    ) async {
+      final List<String> charges = <String>[];
+      List<MorceauDiffere> morceaux(List<String> cles) => <MorceauDiffere>[
+        for (final String c in cles) (c, () async => charges.add(c)),
+      ];
+      Future<void> attendre() async {
+        await tester.pump(const Duration(seconds: 2));
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      }
+
+      await tester.pumpWidget(hote(morceaux: morceaux(<String>[])));
+      await attendre();
+      expect(charges, isEmpty);
+      await tester.pumpWidget(hote(morceaux: morceaux(<String>['r-a'])));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(charges, isEmpty, reason: 'le nouvel accueil passe avant');
+      await attendre();
+      expect(charges, <String>['r-a']);
+      await tester.pumpWidget(hote(morceaux: morceaux(<String>['r-a', 'r-b'])));
+      await attendre();
+      expect(charges, <String>['r-a', 'r-b']);
+    });
+
+    test('chaque role recoit ses morceaux, la direction tous', () {
+      final Set<String> tous = <String>{
+        for (final MorceauDiffere m in morceauxDifferesApplication) m.$1,
+      };
+      expect(tous.length, morceauxDifferesApplication.length);
+      expect(tous, containsAll(clesDesMorceauxParRole));
+      expect(morceauxAPrecharger(null), isEmpty);
+      expect(
+        morceauxAPrecharger(AppRole.admin),
+        hasLength(morceauxDifferesApplication.length),
+      );
+      for (final AppRole r in <AppRole>[AppRole.guardian, AppRole.student]) {
+        final List<String> siens = <String>[
+          for (final MorceauDiffere m in morceauxAPrecharger(r)) m.$1,
+        ];
+        expect(siens.first, 'd_salle_page', reason: r.name);
+        expect(siens.length, lessThan(tous.length ~/ 4), reason: r.name);
+      }
     });
 
     testWidgets('en seance : rien ; a la fin de la seance, il reprend', (
