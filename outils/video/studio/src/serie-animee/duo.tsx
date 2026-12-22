@@ -38,10 +38,12 @@ const phrases = (s: string, n: number): string[] => {
 /** Ce qui se dit : une bulle au-dessus de celui qui parle, le mot entendu s'allume. */
 export const Bulles: React.FC<{ T: Temps; gauche: string; cadres: CleCadre[] }> = ({ T, gauche, cadres }) => {
   const t = useCurrentFrame() / 30, dits = T.L.filter((l) => !l.muet);
-  const fin = (l: (typeof dits)[number]) => { const s = dits.find((q) => q.a > l.a); return Math.min(l.b + 0.5, s ? s.a - 0.03 : Infinity); };
+  const quel = (l: (typeof dits)[number]) => [...cadres].reverse().find((q) => q.t <= l.a + 0.1)?.c ?? "scene";
+  // Une bulle s'efface dès que la suivante arrive, ou dès que l'image change de cadre.
+  const fin = (l: (typeof dits)[number]) => { const s = dits.find((q) => q.a > l.a), c = quel(l), coupe = cadres.find((q) => q.t > l.a + 0.1 && q.c !== c)?.t ?? Infinity; return Math.min(l.b + 0.5, s ? s.a - 0.03 : Infinity, Math.max(l.b + 0.06, coupe + 0.04)); };
   const l = dits.find((q) => t >= q.a - 0.07 && t < fin(q));
   if (!l) return null;
-  const c = [...cadres].reverse().find((q) => q.t <= l.a + 0.1)?.c ?? "scene", cote = l.qui === gauche ? "g" : "d", s = BULLE[cote], gros = c === "g" || c === "d";
+  const c = quel(l), cote = l.qui === gauche ? "g" : "d", s = BULLE[cote], gros = c === "g" || c === "d";
   const mc = morceaux(l.mots), k = Math.max(0, mc.findIndex((_, j) => j === mc.length - 1 || t < mc[j + 1][0].a - 0.04)), m = mc[k], long = m.reduce((q, x) => q + x.mot.length + 1, 0), en = mc.length > 1 ? phrases(l.en, mc.length)[k] : l.en;
   const ne = lisse((t - Math.max(l.a - 0.07, k ? m[0].a - 0.04 : 0)) / 0.13), mort = 1 - lisse((t - fin(l) + 0.09) / 0.09);
   const bas = c === "scene" ? 846 : c === "duo" ? 520 : 470, x = gros ? 540 : cote === "g" ? 292 : 788, taille = (long <= 9 ? 84 : long <= 24 ? 68 : 58) + (gros ? 6 : 0);
