@@ -25,7 +25,7 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
 - **Exploiter toutes les vidéos** (directeur, 22/12 au soir : « Metricool et Buffer ne peut pas tout gérer […] je peux pas tout télécharger sur mon téléphone. C'est à toi de voir si tu
   peux les organiser […] avec tout le nécessaire, les hashtags, les descriptions ») : `calendrier.py --plan` donne une date à chacune (`plan.json`, ordre `MATINS` / `SOIRS`) ; la page
   a trois vues (plan, vidéos, répondre à une famille) ; **Drive** : dossier « Rewayah · Vidéos courtes » du compte de l'académie, onze sujets, textes à copier et tableau
-  (`publication/bibliotheque.json`, `publication/drive.py`). Huit vidéos dépassent les 7,5 Mo permis par cet accès (1, 3, 4, 6, 11, 33, 105, 110) : ne pas chercher un autre chemin sans son
+  (`publication/bibliotheque.json`, `publication/drive.py`). Neuf vidéos dépassent les 7,5 Mo permis par cet accès (1, 3, 4, 6, 11, 33, 105, 110, 115) : ne pas chercher un autre chemin sans son
   accord. Après chaque publication, écrire les adresses dans la collection `publie` de la page.
 - **Vidéos 113 à 116** : la suite des 47 et 64, qu'il voulait « exploiter » et qui n'en avaient pas ; elles attendent son « Je garde ».
 - **Paiement, la vérité** : l'application débite la carte **avec la demande** et rend le mois entier si la classe n'ouvre pas ou si la demande est
@@ -45,6 +45,25 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
   `serie-2026-12/videos-2026-12-22/` ; voix choisies `serie-2026-12/studio-public/audio/vNN/` (`restaurer.sh` les remet en place).
 - **Non prouvé** : aucune oreille humaine n'a écouté les nouvelles voix ; les paroles religieuses ajoutées (vidéos 94, 96, 98, 106, 107) sont copiées
   de recueils vérifiés, le directeur les relit avant publication ; aucun chiffre ne dit encore si ces vidéos amènent des inscriptions.
+
+## 00 ter. Contrôle de la journée, demandé par le directeur (22/12/2026 au soir)
+
+« Vérifie bien que tu as fait tout ce qu'on t'a demandé aujourd'hui. » Chaque demande, relue une par une :
+
+| Demande | État, avec sa preuve |
+| :--- | :--- |
+| Dialogue plus chaleureux, voix vivantes, bruits de transition moins forts | fait, approuvé (« Les voix sont bien ») |
+| Au moins cinquante vidéos | fait : 116 |
+| Une compétence pour toutes les sessions futures | écrite ici ; à enregistrer dans son compte (outil SavePlugin, il doit dire oui), car une session qui part de `main` ne la voit pas |
+| Numéro WhatsApp « où c'est nécessaire » | fait dans les vidéos et les textes ; **pas en ligne sur le site** (page contact prête, relu le 22/12) |
+| Facturation plus claire | fait dans les vidéos ; **pas en ligne sur le site**, qui dit encore « Rien n'est facturé avant l'ouverture de la classe » (relu le 22/12 au soir) |
+| « À exploiter » sur vingt vidéos | fait ; les 47 et 64 avaient été oubliées, reprises le soir même (113 à 116) ; Ramadan (39) prévu début janvier |
+| Corriger les 2, 7, 34, 56 | fait ; 7, 34 et 56 attendent son « Je garde » |
+| Publier deux par jour, quotas gratuits | commencé : la 36 est en ligne sur trois réseaux ; dates jusqu'au bout dans `plan.json` |
+| Mots-dièse, descriptions | fait pour toutes ; les titres YouTube manquaient pour 102 vidéos, écrits le soir même |
+| Autres outils gratuits | YouTube relié ; Instagram possible en janvier (vingt par mois avec Metricool), s'il dit oui |
+| Style transmis aux supports, puis ses remarques sur leurs leçons | fait, mot pour mot, le 22/12 au soir |
+| Session de la mini-série | lancée, elle travaille |
 
 ## 00 bis. Le message du directeur du 22/12/2026 (après avoir gardé les 78 vidéos), mot pour mot
 

@@ -38,7 +38,9 @@ sa date, sur votre page, bouton « Le plan ». Vous n'avez rien à télécharger
   texte, les mots-dièse, le titre, le fichier), « Répondre » (une famille vous écrit « Il est timide » : voilà la vidéo à lui envoyer).
 - **Votre Drive** (compte de l'académie), dossier « Rewayah · Vidéos courtes » : onze sujets ; dans chacun, les vidéos et un document avec les textes à copier ; et un tableau de toutes les
   vidéos. Depuis le téléphone : ouvrir la vidéo, « Envoyer une copie », choisir WhatsApp, TikTok ou Facebook.
-- **Pas dans Drive** : huit vidéos trop lourdes pour cet accès (1, 3, 4, 6, 11, 33, 105, 110). Elles se téléchargent sur votre page.
+- **Pas dans Drive** : neuf vidéos trop lourdes pour cet accès (1, 3, 4, 6, 11, 33, 105, 110, 115). Elles se téléchargent sur votre page. À vous de dire si une copie un peu plus
+  légère vous convient.
+- Pour confier le dossier à quelqu'un, partagez-le avec **son adresse**, pas avec un lien ouvert à tous.
 
 ## Ce que j'ai fait de vos remarques
 
