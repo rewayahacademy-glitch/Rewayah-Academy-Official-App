@@ -708,7 +708,7 @@ SELECT pg_temp.vrai(:'r40_avant'::int = 4
   'une fermeture publiee met de cote la seance deja creee qu''elle couvre (une sur quatre pour c5), rien n''est supprime (4 lignes), la direction en voit le nombre');
 SELECT pg_temp.vrai(
   (SELECT pg_catalog.count(*) FROM public.sessions WHERE groupe_id = pg_temp.u('c6')
-     AND (started_at AT TIME ZONE 'UTC')::date BETWEEN pg_temp.auj() + 1 AND pg_temp.auj() + 3) = 0
+     AND (started_at AT TIME ZONE 'Asia/Riyadh')::date BETWEEN pg_temp.auj() + 1 AND pg_temp.auj() + 3) = 0
   AND (SELECT pg_catalog.count(*) FROM public.sessions WHERE groupe_id = pg_temp.u('c6')) >= 3,
   'une classe creee pendant la fermeture : aucune seance les jours fermes, les autres semaines sont creees');
 -- Aucune notification par seance mise de cote (l'annonce de la fermeture est le lot 7).
@@ -726,7 +726,7 @@ SELECT pg_temp.vrai(
   AND (SELECT pg_catalog.count(*) FROM public.seances_fermees WHERE retablie_le IS NULL) = 0
   AND :'r42_rejoue'::int >= 1
   AND (SELECT pg_catalog.count(*) FROM public.sessions WHERE groupe_id = pg_temp.u('c6')
-         AND (started_at AT TIME ZONE 'UTC')::date BETWEEN pg_temp.auj() + 1 AND pg_temp.auj() + 3) = 1,
+         AND (started_at AT TIME ZONE 'Asia/Riyadh')::date BETWEEN pg_temp.auj() + 1 AND pg_temp.auj() + 3) = 1,
   'retirer la fermeture avant son debut retablit la seance de c5 et la generation cree celle de c6 qui manquait');
 -- La fermeture d'une tranche : une classe mixte garde son cours, celle de la tranche ferme.
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
