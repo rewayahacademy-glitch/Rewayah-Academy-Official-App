@@ -7,7 +7,15 @@ on:
   # dans cette branche.
   pull_request:
     branches: [main, 'ccr-1b1bfa0b-m1kvkk', 'ui/**']
+  # Lance a la main sur une branche, le controle peut ne rejouer que la base,
+  # en quelques minutes, avant d'ouvrir la PR. Vers `main`, tout est rejoue.
   workflow_dispatch:
+    inputs:
+      portee:
+        description: Ce qui est rejoue
+        type: choice
+        options: [tout, base]
+        default: tout
 
 # Deux poussees rapprochees : la premiere CI est annulee (economie de minutes).
 concurrency:
@@ -1411,7 +1419,7 @@ jobs:
   # repartit les tests a l'interieur de chaque fichier, donc chaque lot
   # compilerait les 1 080 fichiers. Meme checkout qu'avant (un test lit git).
   flutter-tests:
-    if: github.event_name != 'pull_request' || github.base_ref == 'main'
+    if: (github.event_name != 'pull_request' && inputs.portee != 'base') || github.base_ref == 'main'
     name: Tests Flutter (lot ${{ matrix.lot }} sur 6)
     runs-on: ubuntu-latest
     strategy:
@@ -1479,7 +1487,7 @@ jobs:
   # protection de branche ; celui-ci echoue a la place. Les captures ne sont
   # exigees que sur une PR : sautees ailleurs (Run workflow), elles passent.
   flutter:
-    if: always() && (github.event_name != 'pull_request' || github.base_ref == 'main')
+    if: always() && ((github.event_name != 'pull_request' && inputs.portee != 'base') || github.base_ref == 'main')
     needs: [flutter-tests, flutter-build, captures-r3]
     name: Flutter (web)
     runs-on: ubuntu-latest
@@ -1498,7 +1506,7 @@ jobs:
 
   flutter-build:
     # Les PR backend vers ccr exécutent les migrations/scénarios et Edge; les builds Flutter restent sur les PR main et les lancements manuels.
-    if: github.event_name != 'pull_request' || github.base_ref == 'main'
+    if: (github.event_name != 'pull_request' && inputs.portee != 'base') || github.base_ref == 'main'
     name: Flutter (build ${{ matrix.target }})
     strategy:
       fail-fast: false
@@ -1554,4 +1562,15 @@ jobs:
           dart run tool/verifier_revue.dart --detail
           --regle=cartes-collees,bouton-recompose,libelle-ambigu,mot-interne,erreur-sans-action
 
-      - run: flutter build ${{ matrix.target }}
+      # Depot prive : la machine n'a que 8 Go et la compilation Web en demande
+      # davantage. Le disque prend le relais, et l'essai WebAssembly, qui
+      # compile une seconde fois en parallele, est coupe.
+      - name: Memoire de secours sur le disque
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo fallocate -l 6G /memoire.img && sudo chmod 600 /memoire.img
+          sudo mkswap /memoire.img && sudo swapon /memoire.img
+          free -m
+
+      - run: flutter build ${{ matrix.target }} ${{ matrix.target == 'web' && '--no-wasm-dry-run' || '' }}

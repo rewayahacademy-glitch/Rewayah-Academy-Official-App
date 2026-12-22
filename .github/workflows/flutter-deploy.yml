@@ -136,6 +136,15 @@ jobs:
           dart run slang
           dart run build_runner build --delete-conflicting-outputs
 
+      # Depot prive : la machine n'a que 8 Go et la compilation Web en demande
+      # davantage. Le disque prend le relais, et l'essai WebAssembly, qui
+      # compile une seconde fois en parallele, est coupe.
+      - name: Memoire de secours sur le disque
+        run: |
+          sudo fallocate -l 6G /memoire.img && sudo chmod 600 /memoire.img
+          sudo mkswap /memoire.img && sudo swapon /memoire.img
+          free -m
+
       # Les trois bascules de developpement sont passees EXPLICITEMENT a false.
       # Elles valent deja false par defaut (env.dart:27-41) ; les ecrire quand
       # meme fait que la commande dit ce qu'elle produit, au lieu de s'en
@@ -149,6 +158,7 @@ jobs:
         run: |
           flutter build web \
             --release \
+            --no-wasm-dry-run \
             --build-number=${{ github.run_number }} \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
