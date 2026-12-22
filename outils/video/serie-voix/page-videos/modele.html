@@ -98,7 +98,7 @@ b.onclick=()=>{filtre=c;document.querySelectorAll(".barre button").forEach(x=>x.
 const cartes=V.map((v,i)=>{const li=el("li"),b=el("button","v"),im=el("div","img"),g=el("img"),e=el("span","etat");b.type="button";g.loading="lazy";g.alt="";g.src="apercus/"+v.id+".jpg";e.hidden=true;
 im.append(g,el("span","duree",min(v.s)),e);b.append(im,el("span","t",v.n+". "+v.titre),el("span","q",(v.fam==="inscription"?"Inscription":"Utile")+" · jour "+v.jour+", "+v.moment));b.onclick=()=>ouvrir(i);li.append(b);ol.append(li);return{li,e}});
 function dessiner(){let n=0;V.forEach((v,i)=>{const a=choix(v),c=cartes[i];c.li.hidden=!visible(v);if(!c.li.hidden)n++;c.e.hidden=!a;c.e.className="etat "+a;c.e.textContent=a==="garder"?"Gardée":a==="revoir"?"À revoir":""});
-const g=V.filter(v=>choix(v)==="garder").length,r=V.filter(v=>choix(v)==="revoir").length;$(".compte").textContent=V.length+" vidéos : "+g+" gardées, "+r+" à revoir, "+(V.length-g-r)+" à regarder.";$(".vide").hidden=n>0}
+const g=V.filter(v=>choix(v)==="garder").length,r=V.filter(v=>choix(v)==="revoir").length;$(".compte").textContent=V.length+" vidéos : "+g+(g>1?" gardées, ":" gardée, ")+r+" à revoir, "+(V.length-g-r)+" à regarder.";$(".vide").hidden=n>0}
 function choixVu(){const a=choix(V[ouvert]);$(".g").setAttribute("aria-pressed",a==="garder");$(".r").setAttribute("aria-pressed",a==="revoir")}
 function ouvrir(i){noter();ouvert=i;const v=V[i];vid.src="apercus/"+v.id+".mp4";vid.poster="apercus/"+v.id+".jpg";$("#dt").textContent=v.n+". "+v.titre;
 $("#dq").textContent=(v.fam==="inscription"?"Vidéo d'inscription":"Vidéo utile")+" · "+min(v.s)+" · proposée le jour "+v.jour+", "+v.moment;

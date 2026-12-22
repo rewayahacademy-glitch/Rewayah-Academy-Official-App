@@ -175,6 +175,7 @@ const Nombre: Vue = ({ t, m, s, a, b }) => {
 };
 
 // ---------- lettre : une lettre, un signe, un mot arabe, en très grand ----------
+// ج ح خ ع غ, seules ou à la fin d'un mot, descendent très bas : on les remonte dans la carte.
 const Lettre: Vue = ({ t, m, s, a, b }) => {
   const et = s.etapes as { ar: string; l?: string; n?: string; q: string; coran?: boolean }[], qs = et.map((x) => inst(m, x.q));
   const i = Math.max(0, qs.filter((x) => t >= x).length - 1), e0 = ressort(t, a + 0.05, REBOND), x = et[i], e = ressort(t, i ? qs[i] : a + 0.05, VIF), nb = base(x.ar);
@@ -183,7 +184,7 @@ const Lettre: Vue = ({ t, m, s, a, b }) => {
     <Sortie t={t} b={b}>
       <div style={{ position: "absolute", left: 200, top: 290, width: 680, height: 500, borderRadius: 72, backgroundColor: C.blanc, opacity: borne(e0 * 2), transform: `translateY(${(1 - e0) * 90}px) scale(${mix(0.88, 1, e0)})`, overflow: "hidden" }}>
         {et.map((y, j) => (Math.abs(j - i) > 1 ? null : (
-          <div key={j} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", direction: "rtl", fontFamily: y.coran ? P.coran : P.arabe, fontSize: j === i ? taille : 200, lineHeight: 1.3, color: C.encre, opacity: j === i ? borne(e * 1.6) : j < i ? 1 - borne(e * 3) : 0, transform: j === i ? `scale(${mix(0.8, 1, e)})` : `scale(${1 + e * 0.25})`, paddingBottom: 26 }}>{y.ar}</div>
+          <div key={j} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", direction: "rtl", fontFamily: y.coran ? P.coran : P.arabe, fontSize: j === i ? taille : 200, lineHeight: 1.3, color: C.encre, opacity: j === i ? borne(e * 1.6) : j < i ? 1 - borne(e * 3) : 0, transform: j === i ? `scale(${mix(0.8, 1, e)})` : `scale(${1 + e * 0.25})`, paddingBottom: base(y.ar) <= 2 && /[جحخعغ]$/.test(y.ar) ? 136 : 26 }}>{y.ar}</div>
         )))}
       </div>
       {x.l && <div style={{ position: "absolute", left: 0, right: 0, top: 742, display: "flex", justifyContent: "center" }}><div key={i} style={{ padding: "12px 54px 18px", borderRadius: 999, backgroundColor: C.lilas, ...titre(tient(x.l, 700, 92, 0.52), C.encre), opacity: borne(e * 2), transform: `scale(${mix(0.7, 1, e)})` }}>{x.l}</div></div>}

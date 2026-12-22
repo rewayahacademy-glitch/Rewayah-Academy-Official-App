@@ -47,6 +47,10 @@ bash usine.sh page <dossier>                                # la page où le dir
   (`voix 2 vNN`, puis `mesurer`) ; la meilleure prise est choisie réplique par réplique. **`A REFAIRE`** : un mot manque, ou le modèle a
   prêté la réplique à l'autre voix (cela arrive sur une réplique très courte) ; une prise de plus suffit presque toujours, sinon
   allonger un peu la réplique.
+- Refaire quelques voix seulement : `voix 3 v25:4 v46 v70` (quatre prises pour v25, trois pour les autres, dans le même lot). Une réplique
+  de un ou deux mots dite par la mauvaise voix à chaque prise : l'allonger (« Montre ! » est devenu « Une autre lettre ? Vas-y, montre ! »).
+- Imposer une prise (un mot qui traîne, un nombre mal dit, surtout dans la première phrase) : `$ATELIER/repliques/v46/force.json`,
+  `{"l1": "p02"}`, puis `mesurer v46`.
 - `rendre` refuse une vidéo à laquelle il manque une voix (`complet.py`).
 - Ranger dans le dépôt Hugging Face **privé** : `bash sauver.sh <dossier> <chemin>`. **Le dépôt GitHub est public : jamais de
   voix, de `studio/public/audio/v*` ni de `studio/out/` dans un commit.**
@@ -163,6 +167,7 @@ Une nouvelle image s'ajoute dans `images.tsx` : aplats, arches, couleurs de `jet
 
 0. Relire tous les textes d'une traite, français et anglais côte à côte, **avant** d'enregistrer : c'est là qu'on voit une parole mal placée,
 une tournure lourde, un anglais mot à mot. 1. `verifier.py` sans « NON ». 2. `mesurer` sans « A REFAIRE » qui reste. 3. La planche : texte coupé, arche vide, image absente au bon mot.
+L'image doit montrer quelque chose dès la première seconde de sa phrase : sinon, avancer le premier repère ou ajouter un mot barré.
 4. Après le rendu : force −14 LUFS, pic sous −1,5 dB, aucune image figée hors de la fin. 5. `entendre` : une phrase absente de la vidéo finie
 se voit ici. 6. Une vidéo au moins vue en entier, image par image ; de toutes, la première image (c'est elle qui arrête le pouce).
 

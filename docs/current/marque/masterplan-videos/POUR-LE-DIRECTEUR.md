@@ -7,8 +7,8 @@ les vidéos », puis « à mon réveil je veux au moins une cinquantaine de vid�
 
 - **Rien n'est publié.** Vous seul décidez, vidéo par vidéo, sur cette page : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH
   (c'est l'adresse que vous aviez déjà).
-- **Je n'entends pas les voix comme vous.** Une machine réécoute chaque phrase et vérifie les mots. Elle ne sent pas le ton : c'est à
-  vous de l'écouter.
+- **Je n'entends pas les voix comme vous.** Une machine a réécouté chaque vidéo finie et vérifié les mots. Elle ne sent pas le ton : c'est
+  à vous de l'écouter.
 - **Le site dit le contraire de l'application sur le paiement**, à une dizaine d'endroits, conditions comprises : « rien n'est facturé
   avant l'ouverture de la classe ». L'application, elle, prend le premier mois avec la demande et le rend en entier si la classe n'ouvre
   pas (votre décision du 1er décembre). Trois vidéos en parlent : la 9 (« Pas toujours »), la 11 (« Comment s'inscrire ») et la 52 (« Et
@@ -18,7 +18,7 @@ les vidéos », puis « à mon réveil je veux au moins une cinquantaine de vid�
 
 - **78 vidéos** dans les deux styles que vous avez choisis. 44 sont utiles à tout le monde (un conseil pour ce soir, un verset, une
   lettre à apprendre). 34 parlent des inquiétudes des familles et invitent à s'inscrire.
-- **Les bruits de passage d'une image à l'autre sont deux fois plus bas.**
+- **Les bruits de passage d'une image à l'autre sont plus bas**, comme vous l'avez demandé.
 - **La troisième promotion** est annoncée à la fin des vidéos d'inscription : « Inscriptions 2027 ouvertes ». Quatre vidéos ne parlent que
   de ça.
 - **Votre numéro WhatsApp** est sur l'écran de fin de toutes les vidéos. Il est aussi sur la page de contact du site, dans les cinq
@@ -31,19 +31,20 @@ les vidéos », puis « à mon réveil je veux au moins une cinquantaine de vid�
 
 1. **Ouvrir la page, regarder, et toucher « Je garde » ou « À revoir ».** Vous pouvez écrire ce qui ne va pas : je lis vos réponses et je
    refais ce qu'il faut. Sous chaque vidéo : le texte à coller, les paroles religieuses à relire, et un bouton pour la télécharger.
-2. **Dire quand on publie.** Ma proposition : deux vidéos par jour, une utile le matin, une d'inscription le soir. En un peu plus d'un
-   mois, tout est sorti avant le Ramadan.
+2. **Dire quand on publie.** Ma proposition : deux vidéos par jour, une utile le matin, une d'inscription le soir. En un
+   mois et demi, tout est sorti, juste avant le Ramadan. Votre compte Metricool (Facebook, Instagram, TikTok) peut les programmer.
 3. **Relire deux points religieux** : dans la vidéo 1, j'ai ajouté les voyelles à une phrase d'al-Boukhari ; dans la vidéo 7, j'applique à
    la Fatiha apprise à son enfant le hadith « celui qui indique un bien a la même récompense que celui qui l'accomplit ».
 
 ## Ce que j'ai décidé seul (vous pouvez le changer)
 
 - Bilal et Khadija se disent « tu », comme un frère et une sœur ; à la personne qui regarde, ils disent « vous ».
-- Dans la vidéo 36, la voix dit « ba » et « bab » (la porte), pour faire lire un premier mot. Partout ailleurs, aucune voix de machine ne
-  prononce d'arabe.
+- Dans la vidéo 36, la voix dit « ba » et « bab » (la porte), pour faire lire un premier mot ; dans la vidéo 78, elle dit le
+  salut. Partout ailleurs, aucune voix de machine ne prononce d'arabe, et jamais le Coran.
 - Aucun prix, aucune promesse de durée, aucun témoignage inventé, aucune musique, comme avant.
 
 ## Pour les prochaines fois
 
-Une compétence « videos-rewayah » est écrite : n'importe quelle session peut maintenant fabriquer une vidéo dans ces deux styles, à
-partir d'un seul fichier de texte.
+Une compétence « videos-rewayah » est écrite : elle dit comment écrire et fabriquer une vidéo dans ces deux styles, à partir d'un seul
+fichier de texte. **Aujourd'hui, seule la branche de travail la contient.** Pour que toutes vos sessions la voient, il faut l'enregistrer
+dans votre compte (je vous demande un oui, une seule fois), ou fusionner la branche.

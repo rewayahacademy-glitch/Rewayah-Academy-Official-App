@@ -22,17 +22,17 @@ if len(sys.argv) > 4 and sys.argv[4] == "tableau":
 os.environ.setdefault("HF_TOKEN", "hf_proxyinjectedplaceholder000000000")
 import numpy as np, librosa, soundfile as sf, torch
 from faster_whisper import WhisperModel
+from nombres import en_lettres
 from huggingface_hub import hf_hub_download
 from chatterbox.models.voice_encoder import VoiceEncoder
 
 FILS = int(os.environ.get("FILS", "4")); torch.set_num_threads(FILS)
-CHIFFRES = {"100": "cent", "3": "trois", "1": "un", "2": "deux", "4": "quatre", "5": "cinq", "6": "six", "7": "sept", "8": "huit", "9": "neuf", "10": "dix", "12": "douze", "14": "quatorze", "15": "quinze", "17": "dixsept", "20": "vingt", "28": "vingthuit", "30": "trente", "40": "quarante", "60": "soixante", "105": "centcinq", "600": "sixcents", "2027": "deuxmillevingtsept"}
 
 
 def mots(s):
     s = s.lower().replace("ﷺ", "paix et salut sur lui").replace("œ", "oe").replace("rewayah", "riwaya").replace(".com", " point com")
     s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
-    return [CHIFFRES.get(m, m) for m in re.sub(r"[^\w ]", " ", s).split()]
+    return re.sub(r"[^\w ]", " ", en_lettres(s)).split()
 
 
 def silence(e, seuil, t0, t1, bord):

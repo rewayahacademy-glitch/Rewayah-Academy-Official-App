@@ -9,15 +9,15 @@ Une machine n'entend pas comme une personne : ce contrôle écarte les fautes, i
 """
 import difflib, json, os, re, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
+from nombres import en_lettres
 
-CH = {"100": "cent", "5": "cinq", "4": "quatre", "3": "trois", "2": "deux", "1": "un", "17": "dix sept", "10": "dix", "18h": "dix huit heures", "22h": "vingt deux heures", "2027": "deux mille vingt sept"}
 ff = lambda *a: subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", *a], capture_output=True, text=True).stderr
 
 
 def nu(s):
     s = s.lower().replace("riwaya", "rewayah").replace("rewaya ", "rewayah ").replace("ﷺ", " paix et salut sur lui ").replace(".com", " point com")
     s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
-    return " ".join(CH.get(x, x) for x in re.sub(r"[^a-z0-9 ]", " ", s).split())
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", en_lettres(s)).split())
 
 
 def vite(video):
@@ -46,12 +46,16 @@ def entendre(video, texte, m, seuil=0.9):
     son, _ = sf.read(wav, dtype="float32"); Path(wav).unlink()
     segs, _ = m.transcribe(son, language="fr", beam_size=3, word_timestamps=False)
     entendu = " ".join(s.text.strip() for s in segs)
-    e = nu(entendu).split(); pos = 0; bas = []
-    for l in texte["lignes"]:
-        d = nu(l.get("dit") or l["texte"]).split()
-        meilleur = max(((difflib.SequenceMatcher(None, " ".join(d), " ".join(e[i:i + n])).ratio(), i, n) for i in range(max(0, pos - 3), min(len(e), pos + 12)) for n in range(max(1, len(d) - 2), len(d) + 4)), default=(0, pos, 0))
-        if meilleur[0] >= seuil / 2: pos = meilleur[1] + meilleur[2]
-        if meilleur[0] < seuil: bas.append(f"  à réécouter {l['id']} ({meilleur[0]:.2f}) : « {l['texte']} » entendu « {' '.join(e[meilleur[1]:meilleur[1] + meilleur[2]])} »")
+    # Les mots du texte et les mots entendus, mis face à face d'un bout à l'autre ; chaque phrase prend ce qui est entendu entre ses voisines.
+    e, attendu = nu(entendu).split(), [nu(l.get("dit") or l["texte"]).split() for l in texte["lignes"]]
+    ou = [k for k, d in enumerate(attendu) for _ in d]; vus = [[] for _ in attendu]
+    for x in difflib.SequenceMatcher(None, [m for d in attendu for m in d], e, autojunk=False).get_matching_blocks():
+        for k in range(x.size): vus[ou[x.a + k]].append(x.b + k)
+    bas = []
+    for k, (l, d) in enumerate(zip(texte["lignes"], attendu)):
+        a = max([v[-1] + 1 for v in vus[:k] if v], default=0); b = min([v[0] for v in vus[k + 1:] if v], default=len(e))
+        note = difflib.SequenceMatcher(None, " ".join(d), " ".join(e[a:b])).ratio()
+        if note < seuil: bas.append(f"  à réécouter {l['id']} ({note:.2f}) : « {l['texte']} » entendu « {' '.join(e[a:b])} »")
     return entendu, bas
 
 
