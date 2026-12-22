@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/misc.dart'
 
 import '../coran/service_coran.dart' show pagesMushafMedine;
 import '../coran/vue_lecteur.dart' show CauseEchecPage;
+import '../fraicheur/lectures_vivantes.dart' show lectureFixe;
 import '../livres/chargeur_livres.dart'
     show
         EchecLivre,
@@ -34,6 +35,7 @@ import 'port_layout_mushaf.dart';
 final FutureProvider<List<SourateVM>> souratesCoranProvider =
     FutureProvider<List<SourateVM>>(
       (Ref ref) => ref.watch(portCorpusCoranProvider).sourates(),
+      name: lectureFixe,
     );
 
 /// Les attentes de la reprise quand rien ne les regle : en production,
@@ -100,10 +102,14 @@ Future<T> _avecReprise<T>(Ref ref, Future<T> Function() lire) async {
 
 /// Ce que la source de layout peut promettre, resolu une fois.
 final FutureProvider<DisponibiliteLayout> disponibiliteLayoutProvider =
-    FutureProvider<DisponibiliteLayout>((Ref ref) {
-      final PortLayoutMushaf port = ref.watch(portLayoutMushafProvider);
-      return _avecReprise(ref, port.disponibilite);
-    }, retry: _sansRepriseRiverpod);
+    FutureProvider<DisponibiliteLayout>(
+      (Ref ref) {
+        final PortLayoutMushaf port = ref.watch(portLayoutMushafProvider);
+        return _avecReprise(ref, port.disponibilite);
+      },
+      retry: _sansRepriseRiverpod,
+      name: lectureFixe,
+    );
 
 /// Une page du corpus.
 ///
@@ -113,10 +119,14 @@ final FutureProvider<DisponibiliteLayout> disponibiliteLayoutProvider =
 /// pages du moteur des livres (aucune requete en base) ; le livre entier se
 /// telecharge en tache de fond, au bon moment, jamais pour afficher une page.
 final FutureProviderFamily<PageCorpus?, int> pageCorpusProvider =
-    FutureProvider.family<PageCorpus?, int>((Ref ref, int numero) {
-      final PortCorpusCoran port = ref.watch(portCorpusCoranProvider);
-      return _avecReprise(ref, () => port.page(numero));
-    }, retry: _sansRepriseRiverpod);
+    FutureProvider.family<PageCorpus?, int>(
+      (Ref ref, int numero) {
+        final PortCorpusCoran port = ref.watch(portCorpusCoranProvider);
+        return _avecReprise(ref, () => port.page(numero));
+      },
+      retry: _sansRepriseRiverpod,
+      name: lectureFixe,
+    );
 
 /// PAGES-FLUIDES (directeur, 12/11/2026) : les pages a lire en avance quand
 /// la page [numero] s'affiche, pour que le tour suivant soit immediat : la
@@ -131,10 +141,14 @@ List<int> pagesVoisines(int numero, {int nombrePages = pagesMushafMedine}) =>
 
 /// La mise en page d'une page, quand une source la fournit.
 final FutureProviderFamily<LayoutPage?, int> layoutPageProvider =
-    FutureProvider.family<LayoutPage?, int>((Ref ref, int numero) {
-      final PortLayoutMushaf port = ref.watch(portLayoutMushafProvider);
-      return _avecReprise(ref, () => port.layoutDe(numero));
-    }, retry: _sansRepriseRiverpod);
+    FutureProvider.family<LayoutPage?, int>(
+      (Ref ref, int numero) {
+        final PortLayoutMushaf port = ref.watch(portLayoutMushafProvider);
+        return _avecReprise(ref, () => port.layoutDe(numero));
+      },
+      retry: _sansRepriseRiverpod,
+      name: lectureFixe,
+    );
 
 /// Une page du mushaf, prete a rendre.
 ///
@@ -219,7 +233,7 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
         : DisponibiliteLayout.indisponible,
     layout: layout.hasValue ? layout.value : null,
   );
-});
+}, name: lectureFixe);
 
 /// La cause d'un echec de lecture d'une page, d'apres l'erreur levee par le
 /// corpus ou la mise en page (CHARGEMENT-CODE-1, 03/12/2026, K-59).

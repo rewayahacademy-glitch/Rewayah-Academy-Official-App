@@ -24,6 +24,8 @@ void main() {
 
   List<Override> surcharges() => <Override>[
     serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+    // Le geste relit ce que voit la personne connectee : ici, personne.
+    sansPersonneConnectee(),
     relectureGeneraleProvider.overrideWithValue(() => relectures++),
   ];
 

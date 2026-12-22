@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../fraicheur/lectures_vivantes.dart' show lectureFixe;
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../reseau/service_reseau.dart' show horsLigneProvider;
@@ -67,7 +68,7 @@ final FutureProvider<({String version, String? build})?> versionAppliProvider =
       } on Object {
         return null;
       }
-    });
+    }, name: lectureFixe);
 
 /// La ligne de version, en petit, en bas du Profil ; rien tant qu'elle n'est
 /// pas lue.

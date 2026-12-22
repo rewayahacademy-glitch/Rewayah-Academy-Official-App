@@ -26,6 +26,7 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/candidature/piece_candidature.dart' show GenreFichierPiece;
 import '../../core/dossier/service_validation.dart';
 import '../../core/fichiers/ouvrir_onglet.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show lectureFixe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_palette.dart';
@@ -47,6 +48,7 @@ final FutureProviderFamily<String, String> adressePieceProvider = FutureProvider
       (Ref ref, String documentId) =>
           ref.watch(serviceValidationProvider).apercu(documentId),
       retry: (int _, Object _) => null,
+      name: lectureFixe,
     );
 
 /// La pièce déposée, en vignette.

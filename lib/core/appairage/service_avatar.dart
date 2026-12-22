@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../fichiers/conversion_heic.dart';
 import '../fichiers/formats_admis.dart';
+import '../fraicheur/lectures_vivantes.dart' show lectureFixe;
 
 /// Une photo choisie par le tuteur, prete a partir.
 ///
@@ -218,6 +219,7 @@ final FutureProviderFamily<String, String> avatarUrlProvider =
     FutureProvider.family<String, String>(
       (Ref ref, String cleAvatar) =>
           ref.watch(serviceAvatarProvider).urlSignee(cleAvatar),
+      name: lectureFixe,
     );
 
 /// L'URL signee de la photo publique d'un enseignant, par sa cle (seau
@@ -226,4 +228,5 @@ final FutureProviderFamily<String, String> photoEnseignantUrlProvider =
     FutureProvider.family<String, String>(
       (Ref ref, String cle) =>
           ref.watch(serviceAvatarProvider).urlSigneePhotoEnseignant(cle),
+      name: lectureFixe,
     );

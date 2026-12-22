@@ -4,18 +4,24 @@
 // dans l'application).
 //
 // La relecture est celle de la veille de fraicheur (`veille_fraicheur.dart`) :
-// toutes ses familles (classes, seances, notifications). Une lecture qui doit
-// suivre ce geste s'ajoute a `lecturesVeillees`, comme pour un signal du
-// serveur : c'est la seule liste qui decide de ce qui se relit.
+// toutes ses familles (classes, seances, notifications), et le geste y ajoute
+// ce que l'ecran regarde : les lectures (`lecturesVivantes`), les flux
+// (`fluxRelusAuTirage`) et les pages qui lisent elles-memes leurs donnees
+// (`RelitAuTirage`). `test/core/fraicheur/anneau_relit_chaque_page_test.dart`
+// refuse une page a anneau que rien de cela ne couvre.
 
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 
 import '../session/session_controleur.dart';
+import '../video/pre_vol.dart' show preVolProvider;
+import 'lectures_vivantes.dart';
 import 'port_veille.dart' show FamilleLecture;
-import 'veille_fraicheur.dart' show invaliderFamille, invaliderLecturesDuGeste;
+import 'veille_fraicheur.dart'
+    show fluxRelusAuTirage, invaliderFamille, invaliderLecturesDuGeste;
 
 /// L'intervalle minimal entre deux relectures automatiques (onglet, retour
 /// dans l'application) : passer d'un onglet a l'autre en rafale ne relit pas
@@ -35,6 +41,30 @@ final Provider<void Function()> relectureGeneraleProvider =
         }
         // PE-D12 : et les lectures des accueils, que la veille ne suit pas.
         invaliderLecturesDuGeste(ref);
+      },
+    );
+
+/// Le geste « tirer pour actualiser » : la relecture generale, puis tout ce que
+/// l'ecran regarde ([lecturesVivantes]) et les pages qui lisent elles-memes
+/// leurs donnees ([tirageDePage]). Le retour sur un onglet ou dans
+/// l'application garde la relecture generale seule : la personne n'a rien
+/// demande, une page longue a lire ne doit pas se recharger.
+final Provider<void Function()> relectureDuGesteProvider =
+    Provider<void Function()>(
+      (Ref ref) => () {
+        ref.read(relectureGeneraleProvider)();
+        if (ref.read(sessionProvider).profileId == null) {
+          return;
+        }
+        for (final void Function(Ref) relire in fluxRelusAuTirage) {
+          relire(ref);
+        }
+        // Le test de la camera et du micro ne se relance jamais tout seul.
+        lecturesVivantes.relire(
+          ref.container,
+          sauf: <ProviderBase<Object?>>{preVolProvider},
+        );
+        tirageDePage.signaler();
       },
     );
 
@@ -117,6 +147,12 @@ class _RelectureGeneraleState extends ConsumerState<RelectureGenerale> {
     ref.read(relectureGeneraleProvider)();
   }
 
+  /// Le geste de la personne : relit toujours, et tout ce qui est montre.
+  Future<void> _tirer() async {
+    _derniere = widget.horloge();
+    ref.read(relectureDuGesteProvider)();
+  }
+
   void _relireAuRetour() {
     final DateTime? derniere = _derniere;
     if (derniere != null &&
@@ -129,7 +165,7 @@ class _RelectureGeneraleState extends ConsumerState<RelectureGenerale> {
 
   @override
   Widget build(BuildContext context) => RelecturePage(
-    relire: _relire,
+    relire: _tirer,
     relireAuRetour: _relireAuRetour,
     child: widget.child,
   );
