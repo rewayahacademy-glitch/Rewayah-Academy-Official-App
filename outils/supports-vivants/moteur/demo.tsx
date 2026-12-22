@@ -48,7 +48,7 @@ const Carte = ({ x, k, ouvrir, M, large }: { x: Eleve; k: number; ouvrir: Ouvrir
   return <article class={`eleve-carte ${large ? "large-c" : ""}`}><header><span class="rondi">{x.nom[0]}</span><b>{x.nom}, {x.age} ans</b><span>{x.la}</span></header>
     {c.relances[k] && !c.fait[cle(k, false)] && <p class="rappel">{c.ton === "adulte" ? "Votre enseignant vous le rappelle : le prochain cours approche." : "Ton enseignant te le rappelle : le prochain cours approche."}</p>}
     <Ligne t={x.titre} sous={x.dit} d={x.d} devoir={false} />
-    {c.devoir && <Ligne t={`Devoir : ${c.devoir.t.toLowerCase()}`} sous={c.ton === "adulte" ? "Donné par votre enseignant." : "Donné par ton enseignant."} d={{ mode: "devoir", etapes: c.devoir.etapes }} devoir />}
+    {c.devoir && <Ligne t={`Travail à préparer : ${c.devoir.t.toLowerCase()}`} sous={c.ton === "adulte" ? "Donné par votre enseignant." : "Donné par ton enseignant."} d={{ mode: "devoir", etapes: c.devoir.etapes }} devoir />}
     {c.ton === "enfant" && x.age < 10 && <p class="parent">Un parent reste à côté.</p>}
   </article>;
 };
@@ -85,8 +85,8 @@ const Demo = ({ D, ouvrir }: { D: Donnees; ouvrir: Ouvrir }) => {
       <p class="role">Le cours est fini. Deux touchers, et chaque élève sait quoi faire ce soir.</p>
       <div class="fiche"><h3>La classe s'est arrêtée ici</h3><Etapes M={M} de={0} a={c.arret} choisir={(arret) => direct.changer({ arret, devoir: null })} /><p class="nom-etape"><b>{M[c.arret]}</b> Pas tout à fait ? Touchez la bonne étape.</p>
         <ul class="eleves">{E.map((x) => <li><span class="rondi">{x.nom[0]}</span><b>{x.nom}</b><span>{x.la}</span></li>)}</ul>
-        <h3 class="sous-h">Un devoir ?</h3><div class="devoirs">{devoirs.map((d) => <button type="button" aria-pressed={c.devoir?.t === d.t} onClick={() => direct.changer({ devoir: c.devoir?.t === d.t ? null : d })}>{d.t}</button>)}</div>
-        <button type="button" class="b fort plein" onClick={() => va(2)}>{c.devoir ? "Envoyer à la classe, avec le devoir" : "Envoyer à la classe"}</button></div>
+        <h3 class="sous-h">Un travail à préparer ?</h3><div class="devoirs">{devoirs.map((d) => <button type="button" aria-pressed={c.devoir?.t === d.t} onClick={() => direct.changer({ devoir: c.devoir?.t === d.t ? null : d })}>{d.t}</button>)}</div>
+        <button type="button" class="b fort plein" onClick={() => va(2)}>{c.devoir ? "Envoyer à la classe, avec ce travail" : "Envoyer à la classe"}</button></div>
       <p class="aide conduite">La présence est déjà connue : l'application voit qui entre, qui sort, et à quel moment. L'absent reçoit le cours entier, celui qui est parti reçoit la suite.</p>
     </div>}
     {c.acte === 2 && <div class="acte">
@@ -98,7 +98,7 @@ const Demo = ({ D, ouvrir }: { D: Donnees; ouvrir: Ouvrir }) => {
       <p class="role">Au cours suivant, l'enseignant sait où reprendre, qui a travaillé, et par quoi commencer.</p>
       <div class="fiche"><h3>{c.arret < n - 1 ? "On reprend ici" : "Ce support est terminé"}</h3><Etapes M={M} de={c.arret < n - 1 ? c.arret + 1 : 0} a={c.arret < n - 1 ? c.arret + 1 : n - 1} /><p class="nom-etape"><b>{c.arret < n - 1 ? M[c.arret + 1] : "On révise, puis la suite du programme"}</b></p>
         {pire ? <p class="conseil">Commencez par <b class={/[ء-ي]/.test(pire[0]) ? "ar" : ""}>{pire[0]}</b> : {precis[pire[0]] ? `${[...precis[pire[0]]].slice(0, 2).join(", ")}. ` : ""}{pire[1].join(" et ")} {pire[1].length > 1 ? "hésitent" : "hésite"} encore.</p> : Object.keys(c.fait).length ? <p class="conseil">Personne ne bloque sur un point précis.</p> : null}
-        <ul class="eleves">{E.map((x, k) => { const f = c.fait[cle(k, false)], dv = c.fait[cle(k, true)]; return <li><span class="rondi">{x.nom[0]}</span><span class="suivi"><b>{x.nom}</b>{f ? <span class="ok"><Coche />{x.marque} à {f.h}{f.sur > 0 ? `, ${f.buts} sur ${f.sur}` : ""}{f.renforcer.length ? <> · à renforcer : <em class={/[ء-ي]/.test(f.renforcer.join("")) ? "ar" : ""}>{f.renforcer.join(" ")}</em></> : null}</span> : <span>pas encore fait</span>}{c.devoir && <span class={dv ? "ok" : ""}>{dv ? <><Coche />devoir fait à {dv.h}</> : "devoir : pas encore"}</span>}</span>{!f && <button type="button" class="relance" disabled={!!c.relances[k]} onClick={() => direct.changer({ relances: { ...c.relances, [k]: true } })}>{c.relances[k] ? "Rappel envoyé" : "Rappeler"}</button>}</li>; })}</ul></div>
+        <ul class="eleves">{E.map((x, k) => { const f = c.fait[cle(k, false)], dv = c.fait[cle(k, true)]; return <li><span class="rondi">{x.nom[0]}</span><span class="suivi"><b>{x.nom}</b>{f ? <span class="ok"><Coche />{x.marque} à {f.h}{f.sur > 0 ? `, ${f.buts} sur ${f.sur}` : ""}{f.renforcer.length ? <> · à renforcer : <em class={/[ء-ي]/.test(f.renforcer.join("")) ? "ar" : ""}>{f.renforcer.join(" ")}</em></> : null}</span> : <span>pas encore fait</span>}{c.devoir && <span class={dv ? "ok" : ""}>{dv ? <><Coche />travail fait à {dv.h}</> : "travail : pas encore"}</span>}</span>{!f && <button type="button" class="relance" disabled={!!c.relances[k]} onClick={() => direct.changer({ relances: { ...c.relances, [k]: true } })}>{c.relances[k] ? "Rappel envoyé" : "Rappeler"}</button>}</li>; })}</ul></div>
       <div class="gestes"><button type="button" class="b" onClick={() => va(2)}>Revenir chez les élèves</button><button type="button" class="b" onClick={() => direct.changer({ ...vierge(c.support, c.ton) })}>Recommencer</button></div>
     </div>}
   </div>;

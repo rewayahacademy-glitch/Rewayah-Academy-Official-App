@@ -99,7 +99,7 @@ export class Lettres extends Support {
   }
 
   /** Le vrai son de la lettre, dès qu'elle est faite ou touchée. Il part au doigt ; s'il manque encore, la leçon continue sans rien dire. */
-  private sonne(n: Nom, force = false) { const s = force ? (this.entendre(SONS[AR[n]]) ? 1 : 0) : lecteur.jouer(SONS[AR[n]]); return s ? this.e.pause(Math.min(1.1, s + 0.05)) : Promise.resolve(); }
+  private sonne(n: Nom, force = false) { const s = force ? (this.entendre(SONS[AR[n]]) ? 1 : 0) : lecteur.jouer(SONS[AR[n]]); const p = s ? this.e.pause(Math.min(1.1, s + 0.05)) : Promise.resolve(); p.catch(() => {}); return p; }
   /** Toucher une lettre entière la fait parler, à toutes les étapes. */
   private ecouteurs() { this.monde.prise(this.e, { bas: (q) => { const l = [...this.monde.tous].reverse().find((c): c is Lettre => c instanceof Lettre && !!c.nom && c.o.x > 0.6 && Math.abs(q.x - c.p.x) < 0.5 * EM * c.k.x && Math.abs(q.y - c.p.y) < 0.6 * EM * c.k.x); if (!l) return; if (lecteur.jouer(SONS[AR[l.nom!]])) l.bondit(0.4); } }); }
   /** Si l'élève ne fait rien, un petit signe sur la scène (la main, elle, montre le geste). */

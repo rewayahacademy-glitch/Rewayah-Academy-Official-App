@@ -66,7 +66,7 @@ export abstract class Support {
   private nommer(i: number) { const n = this.moments.length; if (n > 14) return; const t = el("p", "chapitre"); t.setAttribute("aria-hidden", "true"); t.append(el("b", "", String(i + 1)), el("span", "", this.moments[i] ?? "")); this.mains.append(t); setTimeout(() => t.classList.add("part"), 2300); setTimeout(() => t.remove(), 2650); }
   /** Le devoir et le cours manqué commencent par une phrase : l'élève sait pourquoi il est là. */
   private async accueil() {
-    const { mode: m, etapes } = this.demande!; if (m === "reviser") return; const d = el("div", "attend"), l = el("ol"); etapes.slice(0, 7).forEach((k) => l.append(el("li", "", this.moments[k] ?? ""))); if (etapes.length > 7) l.append(el("li", "", `et ${etapes.length - 7} autres`)); d.append(el("b", "", m === "devoir" ? this.t("Ton devoir", "Votre devoir") : this.t("Ce que ta classe a vu", "Ce que votre classe a vu")), l); this.mains.append(d); this.e.apres(() => d.remove());
+    const { mode: m, etapes } = this.demande!; if (m === "reviser") return; const d = el("div", "attend"), l = el("ol"); etapes.slice(0, 7).forEach((k) => l.append(el("li", "", this.moments[k] ?? ""))); if (etapes.length > 7) l.append(el("li", "", `et ${etapes.length - 7} autres`)); d.append(el("b", "", m === "devoir" ? this.t("Ton travail à préparer", "Votre travail à préparer") : this.t("Ce que ta classe a vu", "Ce que votre classe a vu")), l); this.mains.append(d); this.e.apres(() => d.remove());
     await this.recit(async () => { if (m === "devoir") { await this.dit("x30", "x30", "x40"); await this.dit("x31", null, null); } else { await this.dit("x32", "x32", "x41"); await this.dit("x33", "x33", "x42"); } }, false); d.classList.add("part"); await this.e.pause(0.18); d.remove();
   }
   arreter() { this.T.taire(); this.e.finir(); lecteur.taire(); this.main?.fermer(); this.monde.fermer(); this.mains.remove(); }
@@ -83,7 +83,7 @@ export abstract class Support {
     this.T.taire(); this.e.finir(); this.T.cacher(); this.T.mettre("bas"); this.T.consigne(null); this.main?.cacher(); this.modele = null; this.mains.textContent = ""; this.monde.vider(); this.preparer(-1); this.e = new Etape(); const D = this.demande!;
     try {
       this.fin(); const entiere = D.etapes[D.etapes.length - 1] === this.moments.length - 1, s = el("div", "cloture"), R = this.retour();
-      s.append(el("b", "", D.mode === "devoir" ? "Ton devoir est fait.".replace("Ton", this.t("Ton", "Votre")) : entiere ? "La leçon est finie." : this.t("Tu es au même endroit que ta classe.", "Vous êtes au même endroit que votre classe.")), R.renforcer.length ? this.revoir(R) : el("span", "", entiere ? this.t("Relis-la demain, trois minutes.", "Relisez-la demain, trois minutes.") : this.t("La suite, c'est avec ton enseignant.", "La suite, c'est avec votre enseignant."))); this.mains.append(s); this.monde.eclat({ x: 500, y: 330 }, 12);
+      s.append(el("b", "", D.mode === "devoir" ? this.t("Ton travail est fait.", "Votre travail est fait.") : entiere ? "La leçon est finie." : this.t("Tu es au même endroit que ta classe.", "Vous êtes au même endroit que votre classe.")), R.renforcer.length ? this.revoir(R) : el("span", "", entiere ? this.t("Relis-la demain, trois minutes.", "Relisez-la demain, trois minutes.") : this.t("La suite, c'est avec ton enseignant.", "La suite, c'est avec votre enseignant."))); this.mains.append(s); this.monde.eclat({ x: 500, y: 330 }, 12);
       const c = this.boutons([{ v: "ok", t: "Envoyer à l'enseignant" }], "bas"); await c.p; c.oter(); bruit("pose-1", 1.4); this.finie(R); await this.dit("x34", "x34", "x43"); await this.e.pause(0.25); this.quitter();
     } catch (x) { if (!(x instanceof Saut)) console.error(x); }
   }
@@ -151,7 +151,7 @@ export abstract class Support {
   protected boutons<V extends string>(L: { v: V; t: string; fort?: boolean; ar?: string; sous?: string }[], classe = ""): { p: Promise<V>; boites: Record<V, HTMLButtonElement>; oter: () => void } {
     const { p, ok } = promesse<V>(), d = el("div", `rang ${classe}`), boites = {} as Record<V, HTMLButtonElement>;
     L.forEach((x) => { const b = el("button", x.fort === false ? "choix" : "choix fort"); b.type = "button"; if (x.ar) { const a = el("span", "ar"); a.append(lettreRonde(x.ar)); b.append(a); } if (x.t) b.append(el("span", "t", x.t)); if (x.sous) b.append(el("span", "sous", x.sous)); b.addEventListener("click", () => { bruit("appui-1"); b.classList.add("pris"); ok(x.v); }); d.append(b); boites[x.v] = b; });
-    this.mains.append(d); const oter = () => { d.classList.add("part"); setTimeout(() => d.remove(), 200); }; this.e.apres(() => d.remove()); return { p: this.e.attend(p), boites, oter };
+    this.mains.append(d); const oter = () => { d.classList.add("part"); setTimeout(() => d.remove(), 200); }; this.e.apres(() => d.remove()); const reponse = this.e.attend(p); reponse.catch(() => {}); return { p: reponse, boites, oter };
   }
   /** Le bouton pour continuer. */
   protected async continuer(t = "Continuer", classe = "") { const c = this.boutons([{ v: "ok", t }], classe); await c.p; c.oter(); }

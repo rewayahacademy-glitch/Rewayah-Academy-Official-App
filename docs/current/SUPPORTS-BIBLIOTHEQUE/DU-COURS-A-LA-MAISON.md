@@ -58,7 +58,7 @@ donc un numéro d'étape, et ce numéro suffit pour ouvrir le bon endroit partou
 6. **Le ton.** Calculé par le serveur depuis l'âge : 6 à 13 ans, 14 à 17 ans, 18 ans et plus. L'Interface guidée reste ouverte à un adulte. Avant 10 ans, un parent
    est à côté et c'est lui qui appuie sur le bouton de fin (`REGLAGES.md`).
    **Le devoir** (ajouté le 22/12, « quand le prof donne un devoir […] ça doit bien communiquer ») : à la fin du cours, l'enseignant choisit les étapes d'un
-   toucher ; chaque élève le trouve en haut de sa liste, avec une seule phrase : « Ton devoir ». Un rappel part avant le cours suivant, une fois, à celui qui
+   toucher ; chaque élève le trouve en haut de sa liste, avec une seule phrase : « Travail à préparer » (le mot décidé, `mots-rewayah` ; « devoir » reste le mot parlé). Un rappel part avant le cours suivant, une fois, à celui qui
    n'a rien ouvert.
 7. **« J'ai révisé », « J'ai rattrapé ce cours »** : le seul geste qui écrit. Ouvrir la leçon n'écrit rien (contrat de comportement).
 8. **Avant le cours suivant.** Seulement ce qu'il a raté (les lettres « à renforcer » que la leçon a repérées), trois minutes.

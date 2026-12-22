@@ -28,14 +28,14 @@ SCENES = {
     ],
     # Le devoir et le cours manqué : ce qui relie l'élève à son enseignant.
     "x4": [
-        ("x30", "k", "Ton enseignant t'a laissé un devoir. On le fait ensemble ?", dict(s="invite", e="surpris")),
-        ("x31", "b", "Un devoir ? Vite, cache-moi ! Non, je plaisante. On y va.", dict(s="surpris plaisante:amuse", e="amuse", vif=1)),
-        ("x32", "k", "Tu as manqué ce cours. Ce n'est pas grave : on te raconte tout.", dict(s="tendre", e="tendre")),
-        ("x33", "b", "Tu n'as rien raté. Enfin, si… mais ça va aller vite !", dict(s="sourire si:gene", e="amuse", vif=1)),
+        ("x30", "k", "Ton enseignant t'a laissé un travail à préparer. On le fait ensemble ?", dict(s="invite", e="surpris")),
+        ("x31", "b", "Du travail ? Vite, cache-moi ! Non, je plaisante. On y va.", dict(s="surpris plaisante:amuse", e="amuse", vif=1)),
+        ("x32", "k", "Tu as manqué ce cours. On le rattrape ensemble, avant le prochain.", dict(s="tendre", e="tendre")),
+        ("x33", "b", "J'ai tout noté pour toi ! Enfin… presque tout.", dict(s="enthousiaste presque:gene", e="amuse", vif=1)),
         ("x34", "k", "C'est envoyé ! Ton enseignant le verra.", dict(s="enthousiaste", e="sourire")),
     ],
     "x5": [
-        ("x40", "k", "Votre enseignant vous a laissé un devoir. On commence ?", dict(s="invite", e="tendre")),
+        ("x40", "k", "Votre enseignant vous a laissé un travail à préparer. On commence ?", dict(s="invite", e="tendre")),
         ("x41", "k", "Vous avez manqué ce cours. Nous allons le reprendre ensemble.", dict(s="tendre", e="tendre")),
         ("x42", "b", "Et sans nous presser.", dict(s="tendre", e="sourire", vif=1)),
         ("x43", "k", "C'est envoyé. Votre enseignant le verra.", dict(s="sourire", e="sourire")),

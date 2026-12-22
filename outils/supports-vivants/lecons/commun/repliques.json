@@ -129,14 +129,14 @@
    {
     "id": "x30",
     "qui": "k",
-    "texte": "Ton enseignant t'a laissé un devoir. On le fait ensemble ?",
+    "texte": "Ton enseignant t'a laissé un travail à préparer. On le fait ensemble ?",
     "s": "invite",
     "e": "surpris"
    },
    {
     "id": "x31",
     "qui": "b",
-    "texte": "Un devoir ? Vite, cache-moi ! Non, je plaisante. On y va.",
+    "texte": "Du travail ? Vite, cache-moi ! Non, je plaisante. On y va.",
     "s": "surpris plaisante:amuse",
     "e": "amuse",
     "vif": 1
@@ -144,15 +144,15 @@
    {
     "id": "x32",
     "qui": "k",
-    "texte": "Tu as manqué ce cours. Ce n'est pas grave : on te raconte tout.",
+    "texte": "Tu as manqué ce cours. On le rattrape ensemble, avant le prochain.",
     "s": "tendre",
     "e": "tendre"
    },
    {
     "id": "x33",
     "qui": "b",
-    "texte": "Tu n'as rien raté. Enfin, si… mais ça va aller vite !",
-    "s": "sourire si:gene",
+    "texte": "J'ai tout noté pour toi ! Enfin… presque tout.",
+    "s": "enthousiaste presque:gene",
     "e": "amuse",
     "vif": 1
    },
@@ -168,7 +168,7 @@
    {
     "id": "x40",
     "qui": "k",
-    "texte": "Votre enseignant vous a laissé un devoir. On commence ?",
+    "texte": "Votre enseignant vous a laissé un travail à préparer. On commence ?",
     "s": "invite",
     "e": "tendre"
    },
