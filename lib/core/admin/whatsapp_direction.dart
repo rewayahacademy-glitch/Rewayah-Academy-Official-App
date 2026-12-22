@@ -273,14 +273,16 @@ const String paquetWhatsappBusiness = 'com.whatsapp.w4b';
 /// Android, l'adresse `intent:` vers WhatsApp Business, wa.me en repli ;
 /// sur iOS, wa.me ; sur ordinateur, WhatsApp Web. Avec [texte], le message
 /// est pose dans la zone de saisie (`text`) ; sans lui, le lien est celui
-/// d'avant, a l'octet pres.
+/// d'avant, a l'octet pres. [professionnel] faux : la personne n'est pas la
+/// direction ; Android choisit son WhatsApp, l'ordinateur passe par wa.me.
 Uri lienOuvertureWhatsapp(
   String numero,
   SystemeAppareil systeme, {
   String? texte,
+  bool professionnel = true,
 }) {
   final Uri web = lienWhatsapp(numero, texte: texte);
-  if (systeme == SystemeAppareil.autre) {
+  if (systeme == SystemeAppareil.autre && professionnel) {
     // Ordinateur (directeur, 14/12/2026 : « je n'ai pas l'app de bureau,
     // juste le Web ») : WhatsApp Web directement sur la conversation, sans la
     // page intermediaire de wa.me.
@@ -300,7 +302,8 @@ Uri lienOuvertureWhatsapp(
       : '&text=${Uri.encodeComponent(texte)}';
   return Uri.parse(
     'intent://send/?phone=${_chiffres(numero)}$message'
-    '#Intent;scheme=whatsapp;package=$paquetWhatsappBusiness;'
+    '#Intent;scheme=whatsapp;'
+    '${professionnel ? 'package=$paquetWhatsappBusiness;' : ''}'
     'S.browser_fallback_url=$repli;end',
   );
 }
@@ -308,20 +311,29 @@ Uri lienOuvertureWhatsapp(
 /// Ouvre la conversation WhatsApp avec un numero, et, avec [texte], le
 /// message pose dans la zone de saisie (la personne relit et envoie
 /// elle-meme dans WhatsApp).
-typedef OuvreurWhatsapp = Future<void> Function(String numero, {String? texte});
+typedef OuvreurWhatsapp = Future<void> Function(
+  String numero, {
+  String? texte,
+  bool professionnel,
+});
 
 /// L'ouvreur unique d'une conversation WhatsApp : Android dans la fenetre
 /// courante, ailleurs un nouvel onglet ; le lien wa.me copie si rien ne
 /// s'ouvre.
 final Provider<OuvreurWhatsapp> ouvreurWhatsappProvider =
     Provider<OuvreurWhatsapp>((Ref ref) {
-      return (String numero, {String? texte}) async {
+      return (String numero, {String? texte, bool professionnel = true}) async {
         final SystemeAppareil systeme = ref.read(systemeAppareilProvider);
         final OuvreurOnglet ouvrir = systeme == SystemeAppareil.android
             ? ref.read(ouvreurFenetreProvider)
             : ref.read(ouvreurOngletProvider);
         if (!await ouvrir(
-          lienOuvertureWhatsapp(numero, systeme, texte: texte),
+          lienOuvertureWhatsapp(
+            numero,
+            systeme,
+            texte: texte,
+            professionnel: professionnel,
+          ),
         )) {
           await copierLien(lienWhatsapp(numero, texte: texte));
         }

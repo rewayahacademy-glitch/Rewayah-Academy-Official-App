@@ -61,6 +61,9 @@ export interface Contenu {
   /// par une personne dans une autre langue (« Ce message de la direction est écrit en arabe. »). Aucun courriel
   /// n'est plus traduit a l'envoi.
   noteLangue?: string
+  /// Le numero WhatsApp officiel au pied (directeur, 22/12/2026). Jamais dans un message qui peut atteindre un
+  /// candidat : c'est l'envoi qui le pose, selon la categorie.
+  whatsapp?: boolean
   /// Une lettre personnelle (pilote, 25/10/2026 : la copie de test du
   /// courriel d'attente arrivait dans « Promotions » de Gmail) : rendu sobre,
   /// comme un courriel ecrit a la main ; ni image, ni carte, ni titre, police
@@ -194,6 +197,9 @@ function composerLettre(c: Contenu): { html: string; texte: string } {
   return { html, texte }
 }
 
+/// Le numero officiel ; l'application a le sien dans `lib/core/marque/contact_academie.dart`.
+const WHATSAPP = { numero: '+44\u00a020\u00a04620\u00a06465', lien: 'https://wa.me/442046206465' }
+
 export function composer(c: Contenu): { html: string; texte: string } {
   if (c.lettre === true) return composerLettre(c)
   const langue = c.langue ?? 'fr'
@@ -228,7 +234,9 @@ export function composer(c: Contenu): { html: string; texte: string } {
     `<tr><td align="center" style="padding:24px 16px 8px">` +
     `<img src="${IMAGES}/courriel-ornement-violet.png" width="24" height="40" alt="" style="display:block;border:0;width:24px;height:auto"></td></tr>` +
     `<tr><td align="center" style="padding:0 16px 8px;font:400 12px/1.6 ${POLICE};color:${C.attenue}">` +
-    `Rewayah Academy · <a href="${SITE}/fr/" style="color:${C.attenue}">rewayahacademy.com</a><br>${pied}</td></tr>` +
+    `Rewayah Academy · <a href="${SITE}/fr/" style="color:${C.attenue}">rewayahacademy.com</a>` +
+    (c.whatsapp ? ` · <a dir="ltr" href="${WHATSAPP.lien}" style="color:${C.attenue};white-space:nowrap">WhatsApp ${WHATSAPP.numero}</a>` : '') +
+    `<br>${pied}</td></tr>` +
     `</table></td></tr></table></body></html>`
 
   const texte = [
@@ -237,6 +245,7 @@ export function composer(c: Contenu): { html: string; texte: string } {
     ...c.blocs.map(blocTexte).flatMap((t) => [t, '']),
     '--',
     'Rewayah Academy · rewayahacademy.com',
+    c.whatsapp ? `WhatsApp ${WHATSAPP.numero} : ${WHATSAPP.lien}` : '',
     c.noteLangue ?? '',
     c.raison,
     c.desinscription ? `${desinscrire} : ${c.desinscription}` : '',

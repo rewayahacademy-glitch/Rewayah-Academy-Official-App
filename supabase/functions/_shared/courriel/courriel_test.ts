@@ -78,6 +78,15 @@ Deno.test('un message de la direction est echappe, paragraphes conserves', () =>
   assertEquals((html.match(/<p style="margin:0 0 16px;font:400 15px/g) ?? []).length, 2)
 })
 
+Deno.test('le numero WhatsApp au pied, seulement quand l’envoi le demande', () => {
+  const c = contenuPour({ modele: 'classe_validee', categorie: 'inscription', essentielle: true, donnees: {} })
+  const avec = composer({ ...c, whatsapp: true })
+  assert(avec.html.includes('https://wa.me/442046206465'))
+  assert(avec.texte.includes('https://wa.me/442046206465'))
+  const sans = composer(c)
+  assert(!sans.html.includes('wa.me') && !sans.texte.includes('wa.me'))
+})
+
 Deno.test('lien de desinscription seulement hors categorie essentielle', () => {
   const d = { sujet: 'S', corps: 'C', jeton_desinscription: 'abc-def_ghi' }
   assertEquals(contenuPour({ modele: 'nouvelles', categorie: 'nouvelles', essentielle: true, donnees: d }).desinscription,

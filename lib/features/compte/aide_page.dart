@@ -6,6 +6,8 @@ import '../../core/capacites/port_support.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/session/session_controleur.dart';
+import '../../core/session/session_state.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
@@ -13,7 +15,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
-import 'lignes_compte.dart' show ligneCanalAide;
+import 'lignes_compte.dart' show ligneCanalAide, ligneWhatsappAcademie;
 
 /// L'aide et le contact de l'academie (`/tuteur/compte/aide`).
 ///
@@ -56,7 +58,16 @@ class AideComptePage extends ConsumerWidget {
                   phrase: t.compte.tuteur.pageAide.aucunCanal,
                 ),
                 construire: (CanalSupport? valeur) => GroupeReglages(
-                  lignes: <LigneRubrique>[ligneCanalAide(ref, valeur!)],
+                  lignes: <LigneRubrique>[
+                    // Un enfant ecrit par sa famille, jamais lui-meme.
+                    if (ref.watch(
+                      sessionProvider.select(
+                        (SessionState s) => s.eleveAutonome,
+                      ),
+                    ))
+                      ligneWhatsappAcademie(ref),
+                    ligneCanalAide(ref, valeur!),
+                  ],
                 ),
               ),
       ),

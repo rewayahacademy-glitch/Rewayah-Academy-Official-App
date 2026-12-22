@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart' show QrCode;
 
 import '../../core/icons/app_icons.dart';
+import '../../core/marque/contact_academie.dart';
 import '../../core/marque/logo_traces.g.dart';
 import '../../core/marque/peinture_qr.dart';
 import '../../core/marque/trace_svg.dart';
@@ -40,8 +41,12 @@ class PiedMedaillon extends StatelessWidget {
     required this.mention,
     required this.styleReseaux,
     required this.styleMention,
+    this.comptes = reseaux,
     super.key,
   });
+
+  /// La rangee du pied : [reseaux], ou [joindre] sur un papier officiel.
+  final List<(List<AppIcon>, String)> comptes;
 
   /// La couleur du fond de la fiche, au-dessus du pied : celle de l'anneau.
   final AppColorPair fond;
@@ -83,6 +88,14 @@ class PiedMedaillon extends StatelessWidget {
         (<AppIcon>[AppIcons.reseauX], '@rewayahA48452'),
       ];
 
+  /// Comment joindre l'academie : un papier officiel se verifie et s'ecrit,
+  /// il ne se suit pas.
+  static const List<(List<AppIcon>, String)> joindre =
+      <(List<AppIcon>, String)>[
+        (<AppIcon>[AppIcons.langue], ContactAcademie.site),
+        (<AppIcon>[AppIcons.whatsapp], ContactAcademie.whatsapp),
+      ];
+
   /// La cle du pied de page.
   static const Key cle = ValueKey<String>('fiche-pied-medaillon');
 
@@ -113,14 +126,14 @@ class PiedMedaillon extends StatelessWidget {
           key: cleReseaux,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            for (int i = 0; i < reseaux.length; i++) ...<Widget>[
+            for (int i = 0; i < comptes.length; i++) ...<Widget>[
               if (i > 0) const SizedBox(width: AppSpacing.xxxl),
-              for (final AppIcon icone in reseaux[i].$1) ...<Widget>[
+              for (final AppIcon icone in comptes[i].$1) ...<Widget>[
                 pastille(icone),
                 Ecart.hSm,
               ],
               Text(
-                reseaux[i].$2,
+                comptes[i].$2,
                 maxLines: 1,
                 style: AppPaletteFiche.violetProfond.applyTo(
                   styleReseaux.copyWith(fontSize: 22, height: 1),

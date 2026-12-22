@@ -493,8 +493,9 @@ class _ContourPorte extends StatelessWidget {
     foregroundPainter: PeintreTexteDePorte(
       texte: texte,
       ecart: AppSpacing.sm,
-      style: StylesCarte.latin(MesuresCarte.micro)
-          .copyWith(color: robe.bande.background, letterSpacing: 1),
+      style: AppTypography.microDePorte(
+        StylesCarte.latin(MesuresCarte.micro),
+      ).copyWith(color: robe.bande.background),
     ),
     child: child,
   );

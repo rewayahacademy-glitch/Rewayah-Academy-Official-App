@@ -17,6 +17,7 @@ import '../../core/finance/montant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../carte_membre/dessin_carte.dart';
 import '../carte_membre/textes_carte.dart';
 import '../fiche_partage/decor_fiche.dart';
@@ -242,6 +243,7 @@ class _Page extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xxxl),
                   PiedMedaillon(
                     fond: AppPaletteFiche.papier,
+                    comptes: PiedMedaillon.joindre,
                     mention: mentionCarte(a.textes),
                     styleReseaux: StylesCarte.latin(22),
                     styleMention: s.corps(20),
@@ -349,7 +351,7 @@ class _AvecSceau extends StatelessWidget {
       Ecart.hXxl,
       SceauPorte(
         texte: papier._micro,
-        style: StylesCarte.latin(12).copyWith(letterSpacing: 1),
+        style: AppTypography.microDePorte(StylesCarte.latin(12)),
         hauteur: 168,
       ),
     ],

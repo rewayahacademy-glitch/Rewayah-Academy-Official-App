@@ -336,6 +336,18 @@ abstract final class AppTypography {
     );
   }
 
+  /// Le latin et les chiffres poses dans un texte de [communication] en arabe :
+  /// Plus Jakarta Sans, a [taille].
+  static TextStyle latinDansCommunication(
+    TextStyle base, {
+    required double taille,
+  }) => base.copyWith(fontFamily: AppFontFamily.corps, fontSize: taille);
+
+  /// Le micro-texte qui suit le trait d'une porte : un peu d'air entre les
+  /// lettres, que la courbe rapproche.
+  static TextStyle microDePorte(TextStyle base) =>
+      base.copyWith(letterSpacing: 1);
+
   /// VT-F (maquette de la vitrine) : la taille de l'heure d'une carte, plus
   /// grande que les chiffres du theme (36). Un seul endroit.
   static const double tailleHeureCarte = 48;

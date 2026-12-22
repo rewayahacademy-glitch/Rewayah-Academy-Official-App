@@ -429,6 +429,11 @@ class ProfilEnseignantPage extends ConsumerWidget {
             ),
         ],
         SectionCompte.aide: <LigneRubrique>[
+          // Un enseignant admis seulement (directeur, 22/12/2026) : un
+          // candidat ecrit depuis ses messages.
+          if (session.accountStatus == AccountStatus.active ||
+              session.accountStatus == AccountStatus.provisionalActive)
+            ligneWhatsappAcademie(ref),
           ?aide,
           // LETTRE-SERVEUR (directeur, 20/11/2026 : « dans l'espace d'attente,
           // mais aussi dans l'espace enseignant ») : la lettre aux candidats

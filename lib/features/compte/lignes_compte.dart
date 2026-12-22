@@ -17,6 +17,7 @@ import '../../core/capacites/port_support.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/marque/contact_academie.dart';
 import '../../core/preferences/preferences_locales.dart';
 import '../../core/push/port_push.dart';
 import '../../core/push/reglages_push.dart';
@@ -421,6 +422,20 @@ LigneRubrique ligneCanalAide(WidgetRef ref, CanalSupport valeur) {
     },
   );
 }
+
+/// Le WhatsApp de l'academie : toucher ouvre la conversation.
+LigneRubrique ligneWhatsappAcademie(WidgetRef ref) => LigneRubrique(
+  cle: cleLigneWhatsappAcademie,
+  icone: AppIcons.whatsapp,
+  libelle: t.compte.tuteur.pageAide.whatsapp,
+  legende: ContactAcademie.whatsappIsole,
+  onPress: () => unawaited(ref.read(ouvrirWhatsappAcademieProvider)()),
+);
+
+/// La cle de la ligne « WhatsApp de l'academie ».
+const ValueKey<String> cleLigneWhatsappAcademie = ValueKey<String>(
+  'compte-whatsapp-academie',
+);
 
 /// « Informations legales » : les textes juridiques, lisibles par tous.
 LigneRubrique ligneInformationsLegales(BuildContext context) => LigneRubrique(

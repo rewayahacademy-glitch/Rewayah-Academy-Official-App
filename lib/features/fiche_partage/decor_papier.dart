@@ -127,9 +127,9 @@ class TexteMele extends StatelessWidget {
     if (style.fontFamily != AppFontFamily.arabeDocument) {
       return TextSpan(text: texte, style: style);
     }
-    final TextStyle latin = style.copyWith(
-      fontFamily: AppFontFamily.corps,
-      fontSize: (style.fontSize ?? AppSpacing.lg) * _reduction,
+    final TextStyle latin = AppTypography.latinDansCommunication(
+      style,
+      taille: (style.fontSize ?? AppSpacing.lg) * _reduction,
     );
     final List<InlineSpan> l = <InlineSpan>[];
     int fin = 0;
@@ -392,7 +392,7 @@ class SceauPorte extends StatelessWidget {
     return ExcludeSemantics(
       child: Padding(
         key: cle,
-        padding: EdgeInsets.fromLTRB(jeu, jeu, jeu, 0),
+        padding: EdgeInsetsDirectional.fromSTEB(jeu, jeu, jeu, 0),
         child: CustomPaint(
           size: Size(hauteur * ornementPlein.proportion, hauteur),
           painter: _PeintreSceau(BrandLogo.couleur(FondLogo.page)),

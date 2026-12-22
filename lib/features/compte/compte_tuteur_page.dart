@@ -268,6 +268,7 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
               ),
           ],
           SectionCompte.aide: <LigneRubrique>[
+            ligneWhatsappAcademie(ref),
             ?aide,
             ligneInformationsLegales(context),
           ],
