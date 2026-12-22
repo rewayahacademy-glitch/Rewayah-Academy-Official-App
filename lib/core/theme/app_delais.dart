@@ -276,6 +276,26 @@ abstract final class AppDelais {
   /// atteinte est plus ancienne.
   static const Duration ageFilNouveau = Duration(days: 7);
 
+  /// Une coupure plus courte que ceci ne se dit pas : le message paraitrait
+  /// et disparaitrait aussitot.
+  static const Duration repriseAvantAnnonce = Duration(seconds: 2);
+
+  /// Le serveur retire la piste avant de dire le droit retire (pause,
+  /// recitation) : on lui laisse ce temps avant de croire le micro perdu.
+  static const Duration microPerduAvantReprise = Duration(seconds: 1);
+
+  /// Une nouvelle entree attend l'annonce de la sortie d'avant, au plus ce
+  /// temps : sur un reseau qui se reveille, elle peut ne jamais repondre.
+  static const Duration annonceSortieMax = Duration(seconds: 3);
+
+  /// L'entree attend que l'essai rende la camera et le micro, au plus ce
+  /// temps : un navigateur qui ne repond pas ne bloque pas « Rejoindre ».
+  static const Duration essaiRenduMax = Duration(seconds: 2);
+
+  /// La relance du son recu retient la reprise du micro au plus ce temps : la
+  /// lecture d'un flux encore vide peut ne jamais repondre.
+  static const Duration relanceSonMax = Duration(seconds: 3);
+
   /// VIDEO-SOBRE (arbitrage du pilote du 04/12/2026 : « il s'agit d'enfants
   /// et de parents, le voyant doit dire la verite ») : une coupure
   /// automatique de la camera (partage, onglet cache, page quittee) garde la

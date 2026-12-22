@@ -481,6 +481,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
   /// Fin du geste : le delai repart.
   void _surFinContact(PointerEvent evenement) {
     _contacts.remove(evenement.pointer);
+    _surCommandes.remove(evenement.pointer);
     if (_contacts.isEmpty) _armer();
   }
 
@@ -943,9 +944,12 @@ class _MasqueAuToucherState extends State<MasqueAuToucher> {
         e.pointer == _pointeur && (e.position - _depart).distance <= kTouchSlop;
     _pointeur = null;
     if (!widget.actif || !_visibleAvant || !bref) return;
-    context
-        .findAncestorStateOfType<_CommandesMasquablesState>()
-        ?.masquerParToucher(doigt: e.kind != PointerDeviceKind.mouse);
+    final _CommandesMasquablesState? etat = context
+        .findAncestorStateOfType<_CommandesMasquablesState>();
+    // Un appui sur une commande attend sa reponse : effacer la barre la
+    // cacherait (micro qui s'ouvre, attente du bouton).
+    if (etat?._surCommandes.contains(e.pointer) ?? false) return;
+    etat?.masquerParToucher(doigt: e.kind != PointerDeviceKind.mouse);
   }
 
   void _annule(PointerCancelEvent e) {

@@ -30,10 +30,12 @@ import '../../core/observabilite/journal_dev.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/tc_horloge/cadence_seance.dart' show prochaineMinutePleine;
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/video/diagnostic_transport.dart' show signalerEssaiNonRendu;
 import '../../core/video/video_session_provider.dart' show ChoixCamera;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
@@ -158,7 +160,11 @@ class AvantSalleAncree extends ConsumerWidget {
     this.suitLeCours = true,
     this.entree,
     this.nomClasse,
+    this.onMicroChoisi,
   });
+
+  /// Voir [AvantSalle.onMicroChoisi].
+  final ValueChanged<String?>? onMicroChoisi;
 
   /// Voir [AvantSalle.entree].
   final EtapeEntree? entree;
@@ -203,6 +209,7 @@ class AvantSalleAncree extends ConsumerWidget {
         ouvertureUtc: ouvertureUtc,
         testerMateriel: testerMateriel,
         onRejoindre: onRejoindre,
+        onMicroChoisi: onMicroChoisi,
         onRetour: onRetour,
         horloge: ref.watch(horlogeAppareilProvider),
         tutoiement: tutoiement,
@@ -223,6 +230,7 @@ class AvantSalleAncree extends ConsumerWidget {
       ouvertureUtc: ouvertureUtc,
       testerMateriel: testerMateriel,
       onRejoindre: onRejoindre,
+      onMicroChoisi: onMicroChoisi,
       onRetour: onRetour,
       horloge: ref.watch(horlogeAppareilProvider),
       ancre: ancre,
@@ -253,7 +261,13 @@ class AvantSalle extends ConsumerStatefulWidget {
     this.suitLeCours = true,
     this.entree,
     this.nomClasse,
+    this.onMicroChoisi,
   });
+
+  /// Le micro choisi pendant l'essai (`null` : aucun choix), juste avant
+  /// [onRejoindre] : celui que la personne a entendu marcher est celui de la
+  /// salle.
+  final ValueChanged<String?>? onMicroChoisi;
 
   /// Le nom de la Classe de la seance, lu par la salle : montre sous le titre
   /// (R-12, spec D3 §7 : « La classe, l'heure, l'enseignant »). `null` ou
@@ -496,10 +510,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   /// celle que le navigateur a prise), reprise a l'entree en salle.
   String? _cameraChoisie;
 
+  /// Le micro que la personne a choisi elle-meme, de meme.
+  String? _microChoisi;
+
   Future<void> _ouvrirEssai({String? cameraId, String? microId}) {
     // L'entree est partie : l'essai ne rouvre plus la camera.
     if (_entree) return Future<void>.value();
     if (cameraId != null) _cameraChoisie = cameraId;
+    if (microId != null) _microChoisi = microId;
     return _ouvrir(cameraId: cameraId, microId: microId);
   }
 
@@ -601,13 +619,20 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     if (_pistes != null && AvantSalle.rendreEssaiAvantEntree) {
       // Une piste que le navigateur refuse de rendre n'arrete pas l'entree :
       // sans quoi « Rejoindre » tournerait sans fin.
+      // Une piste qui ne repond pas du tout non plus : l'attente est bornee.
       try {
-        await _arreterEssai();
+        await _arreterEssai().timeout(
+          AppDelais.essaiRenduMax,
+          onTimeout: () => signalerEssaiNonRendu(
+            attenteMs: AppDelais.essaiRenduMax.inMilliseconds,
+          ),
+        );
       } on Object catch (e) {
         journalDev('essai : camera ou micro non rendus avant l entree : $e');
       }
     }
     if (!mounted) return;
+    widget.onMicroChoisi?.call(_microChoisi);
     widget.onRejoindre(
       id == null
           ? null

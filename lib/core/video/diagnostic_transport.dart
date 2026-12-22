@@ -291,12 +291,22 @@ void signalerAbsencePage(String evenement, Map<String, Object?> donnees) {
 /// `transport`), [erreur] son type ; **jamais** de jeton, de message brut
 /// d'erreur (il peut porter l'adresse avec le jeton) ni d'identite : seul le
 /// nom opaque de la salle accompagne.
+///
+/// Le premier essai manque part aussi tout de suite : une personne qui
+/// recharge la page au bout de vingt secondes n'atteint jamais l'echec
+/// definitif, et rien ne dirait ce qui l'a arretee. [etape] nomme ou l'entree
+/// s'est arretee, [dureeMs] le temps de cet essai, [secondesDepuisSortie] le
+/// temps depuis qu'elle a quitte la salle (absent : premiere entree).
 void signalerEntreeImpossible({
   required String? salleOpaque,
   required int essai,
   required String nature,
   required String erreur,
+  required String etape,
   required bool definitif,
+  int? dureeMs,
+  bool? auPremierPlan,
+  int? secondesDepuisSortie,
   int? statut,
 }) {
   final Map<String, Object?> donnees = <String, Object?>{
@@ -304,11 +314,15 @@ void signalerEntreeImpossible({
     'essai': essai,
     'nature': nature,
     'erreur': erreur,
+    'etape': etape,
+    'duree_ms': ?dureeMs,
+    'premier_plan': ?auPremierPlan,
+    'secondes_depuis_sortie': ?secondesDepuisSortie,
     'statut': ?statut,
     'definitif': definitif,
   };
   signalerTransport('entree_impossible', donnees);
-  if (definitif) {
+  if (definitif || essai == 1) {
     Supervision.signaler(
       categorie: categorieTransport,
       message: 'entree_impossible',
@@ -354,6 +368,22 @@ void signalerMediaImpossible({
   Supervision.signaler(
     categorie: categorieTransport,
     message: 'media_impossible',
+    donnees: donnees,
+  );
+}
+
+/// L'essai de l'avant-salle n'a pas rendu la camera et le micro a temps :
+/// l'entree est partie quand meme. Sur iPhone, un micro encore tenu est une
+/// cause possible d'une liaison qui ne s'ouvre pas ; ce signal la confirme ou
+/// l'ecarte.
+void signalerEssaiNonRendu({required int attenteMs}) {
+  final Map<String, Object?> donnees = <String, Object?>{
+    'attente_ms': attenteMs,
+  };
+  signalerTransport('essai_non_rendu', donnees);
+  Supervision.signaler(
+    categorie: categorieTransport,
+    message: 'essai_non_rendu',
     donnees: donnees,
   );
 }
