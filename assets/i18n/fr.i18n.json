@@ -12312,6 +12312,18 @@
       "typeReorientation": "Proposition de réorientation"
     },
     "revenus": {
+      "papier": {
+        "telecharger": "Télécharger le détail du mois",
+        "pret": "Le détail du mois est prêt.",
+        "echec": "Le document n'a pas pu être créé. Réessayez.",
+        "titre": "Séances, {mois}",
+        "precision": "{nom} · Estimation\u00a0: {montant}",
+        "colDate": "Séance",
+        "colClasse": "Classe",
+        "colDuree": "Durée payée",
+        "colPresents": "Présents",
+        "colMontant": "Montant"
+      },
       "titre": "Mes revenus",
       "intro": "Ce que vous rapportent vos séances du mois choisi, élève par élève.",
       "introSansChoix": "Ce que vous rapportent vos séances du mois en cours, élève par élève.",
@@ -23268,12 +23280,12 @@
     }
   },
   "carteMembre": {
-    "ligne": "Ma carte de membre",
-    "ligneDetail": "La voir, l'imprimer, la partager",
-    "lignePersonne": "Carte de membre",
-    "lignePersonneDetail": "La voir, l'imprimer, la télécharger",
-    "titre": "Ma carte de membre",
-    "titrePersonne": "Carte {dePrenom}",
+    "ligne": "Mes documents",
+    "ligneDetail": "Carte de membre et autres documents à télécharger",
+    "lignePersonne": "Documents",
+    "lignePersonneDetail": "Carte de membre, certificat d'inscription",
+    "titre": "Mes documents",
+    "titrePersonne": "Documents {dePrenom}",
     "titreRepli": "Carte de membre",
     "sansDonnees": "La carte n'a pas pu être chargée",
     "aucune": {
@@ -23579,6 +23591,7 @@
       "autre": "La liste n'a pas pu être préparée. Réessayez."
     },
     "col": {
+      "rang": "N°",
       "nom": "Nom",
       "matricule": "Matricule",
       "reference": "Référence",

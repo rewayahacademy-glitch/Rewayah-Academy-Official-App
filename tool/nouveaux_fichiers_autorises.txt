@@ -88,3 +88,8 @@ lib/features/listes_imprimees/sources_liste.dart | LISTES-IMPRIMEES : ce que mon
 lib/features/documents_attestes/dessin_attestes.dart | DOCUMENTS-ATTESTES : la page du certificat et de l'exemplaire signe. Reutilise BilletQr, PiedMedaillon, StylesCarte
 lib/features/documents_attestes/section_attestes.dart | DOCUMENTS-ATTESTES : « Autres documents » sous la carte de membre, au lieu d'une page de plus. Reutilise GroupeReglages et AppBottomSheet
 lib/features/admin_personnes/dossier/depart_dossier.dart | LG-13 (22/12/2026) : enregistrer ou annuler le depart d'un eleve depuis son dossier ; port_placement.dart savait le faire, aucun ecran ne le proposait. Reutilise FeuilleConfirmation, ChampDate, ControleSegmente
+lib/core/marque/peinture_qr.dart | QR-ICONE (directeur, 22/12/2026) : le QR d'un lien public avec l'icone du logo, peint une fois pour QrLien, l'image d'un lien de promotion, le billet des papiers, la carte de membre et la carte de partage
+lib/features/fiche_partage/decor_papier.dart | PAPIER (directeur, 22/12/2026) : l'en-tete, la frise des portes, le micro-texte et le sceau communs a tous les papiers ; les formes des affiches restent dans decor_fiche.dart
+lib/features/documents_attestes/mise_en_pages.dart | PAPIER (directeur, 22/12/2026 : « trop de contenu, plus d'une page ») : un texte signe coupe en pages, sans mot perdu
+lib/features/documents_attestes/textes_attestes.dart | Deplacement : le nom d'un engagement, lu par l'ecran sans charger le dessin
+lib/features/revenus_enseignant/detail_papier.dart | DOCUMENTS (directeur, 22/12/2026 : « les users aussi doivent pouvoir télécharger des documents ») : le detail du mois d'un enseignant ; reutilise DessinListe

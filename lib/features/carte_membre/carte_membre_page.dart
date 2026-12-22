@@ -122,7 +122,7 @@ class CarteMembrePage extends ConsumerWidget {
       titre: personneId == null
           ? k.titre
           : lu == null || lu.prenom.isEmpty
-          ? k.titreRepli
+          ? k.lignePersonne
           : k.titrePersonne(
               dePrenom: deDevant(lu.prenom, cle: 'carteMembre.titrePersonne'),
             ),
@@ -147,6 +147,8 @@ class CarteMembrePage extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
+                          SectionHeader(titre: k.titreRepli),
+                          Ecart.vMd,
                           _Cartes(dossier: d, demandee: personneId),
                           SectionDocumentsAttestes(
                             personneId: d.personneId,

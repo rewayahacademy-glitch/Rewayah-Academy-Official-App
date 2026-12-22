@@ -2238,6 +2238,18 @@
       "sansDonnees": "تعذّر تحميل الاستبدالات المطلوب تولّيها"
     },
     "revenus": {
+      "papier": {
+        "telecharger": "تنزيل تفاصيل الشهر",
+        "pret": "تفاصيل الشهر جاهزة.",
+        "echec": "تعذّر إنشاء المستند. أعيدوا المحاولة.",
+        "titre": "حصص \u2068{mois}\u2069",
+        "precision": "\u2068{nom}\u2069 · تقدير: \u2068{montant}\u2069",
+        "colDate": "الحصة",
+        "colClasse": "الفصل",
+        "colDuree": "المدة المدفوعة",
+        "colPresents": "الحاضرون",
+        "colMontant": "المبلغ"
+      },
       "titre": "دخلي",
       "intro": "ما تدرّه عليك حصص الشهر المختار، طالبًا طالبًا.",
       "introSansChoix": "ما تدرّه عليك حصص الشهر الجاري، طالبًا طالبًا.",
@@ -24504,12 +24516,12 @@
     }
   },
   "carteMembre": {
-    "ligne": "بطاقة عضويتي",
-    "ligneDetail": "عرضها وطباعتها ومشاركتها",
-    "lignePersonne": "بطاقة العضوية",
-    "lignePersonneDetail": "عرضها وطباعتها وتنزيلها",
-    "titre": "بطاقة عضويتي",
-    "titrePersonne": "بطاقة ⁨{dePrenom}⁩",
+    "ligne": "وثائقي",
+    "ligneDetail": "بطاقة العضوية ووثائق أخرى للتنزيل",
+    "lignePersonne": "الوثائق",
+    "lignePersonneDetail": "بطاقة العضوية وشهادة التسجيل",
+    "titre": "وثائقي",
+    "titrePersonne": "وثائق \u2068{dePrenom}\u2069",
     "titreRepli": "بطاقة العضوية",
     "sansDonnees": "تعذّر تحميل البطاقة",
     "aucune": {
@@ -24823,6 +24835,7 @@
       "autre": "تعذّر تحضير القائمة. أعد المحاولة."
     },
     "col": {
+      "rang": "م",
       "nom": "الاسم",
       "matricule": "رقم التسجيل",
       "reference": "المرجع",

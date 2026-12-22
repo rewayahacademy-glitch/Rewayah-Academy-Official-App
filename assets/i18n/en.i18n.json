@@ -12324,6 +12324,18 @@
       "typeReorientation": "Reorientation proposal"
     },
     "revenus": {
+      "papier": {
+        "telecharger": "Download this month's details",
+        "pret": "This month's details are ready.",
+        "echec": "The document could not be created. Try again.",
+        "titre": "Sessions, {mois}",
+        "precision": "{nom} · Estimate: {montant}",
+        "colDate": "Session",
+        "colClasse": "Class",
+        "colDuree": "Paid time",
+        "colPresents": "Present",
+        "colMontant": "Amount"
+      },
       "titre": "My income",
       "intro": "What your sessions of the chosen month earn you, student by student.",
       "introSansChoix": "What your sessions of the current month earn you, student by student.",
@@ -23280,12 +23292,12 @@
     }
   },
   "carteMembre": {
-    "ligne": "My membership card",
-    "ligneDetail": "View it, print it, share it",
-    "lignePersonne": "Membership card",
-    "lignePersonneDetail": "View it, print it, download it",
-    "titre": "My membership card",
-    "titrePersonne": "{dePrenom}'s card",
+    "ligne": "My documents",
+    "ligneDetail": "Membership card and other documents to download",
+    "lignePersonne": "Documents",
+    "lignePersonneDetail": "Membership card, certificate of enrolment",
+    "titre": "My documents",
+    "titrePersonne": "{dePrenom}'s documents",
     "titreRepli": "Membership card",
     "sansDonnees": "The card could not be loaded",
     "aucune": {
@@ -23591,6 +23603,7 @@
       "autre": "The list could not be prepared. Try again."
     },
     "col": {
+      "rang": "No.",
       "nom": "Name",
       "matricule": "Registration number",
       "reference": "Reference",

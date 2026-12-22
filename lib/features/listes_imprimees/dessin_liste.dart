@@ -31,6 +31,7 @@ class DessinListe {
     required this.arabe,
     required this.espace,
     this.precision,
+    this.enteteNom,
     this.avecPhotos = false,
     this.photos = const <String, ui.Image>{},
     this.fiches = false,
@@ -41,6 +42,9 @@ class DessinListe {
 
   /// Ce que la vue retient, et le nombre de personnes.
   final String? precision;
+
+  /// L'en-tete de la premiere colonne ; « Nom » sans autre mot.
+  final String? enteteNom;
 
   /// Les donnees montrees.
   final List<DonneeListe> donnees;
@@ -285,8 +289,8 @@ class _Tableau extends StatelessWidget {
                 borderRadius: AppRadius.arrondiSm,
               ),
               children: <Widget>[
-                entete('N°'),
-                entete(t.listesImprimees.col.nom),
+                entete(t.listesImprimees.col.rang),
+                entete(d.enteteNom ?? t.listesImprimees.col.nom),
                 for (final DonneeListe x in d.donnees) entete(x.titre),
               ],
             ),
@@ -319,6 +323,7 @@ class _Tableau extends StatelessWidget {
                         Expanded(
                           child: TexteMele(
                             l.nom,
+                            reduit: true,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppPaletteFiche.papier.applyTo(
@@ -344,6 +349,7 @@ Widget _valeur(LigneListe l, DonneeListe x, TextStyle encre) {
   final String v = l.valeurs[x.cle] ?? '';
   return TexteMele(
     v.isEmpty ? '-' : v,
+    reduit: true,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
     textDirection: x.latine && v.isNotEmpty ? TextDirection.ltr : null,

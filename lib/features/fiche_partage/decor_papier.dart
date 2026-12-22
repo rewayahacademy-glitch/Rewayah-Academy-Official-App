@@ -55,11 +55,16 @@ class TexteMele extends StatelessWidget {
     this.maxLines,
     this.overflow,
     this.textDirection,
+    this.reduit = false,
     super.key,
   });
 
   /// Le texte.
   final String texte;
+
+  /// Vrai : un texte trop long pour [maxLines] rapetisse, jusqu'aux sept
+  /// dixiemes, avant d'etre coupe.
+  final bool reduit;
 
   /// Son style, couleur comprise.
   final TextStyle style;
@@ -81,12 +86,41 @@ class TexteMele extends StatelessWidget {
   static const double _reduction = 1 / 1.2;
 
   @override
-  Widget build(BuildContext context) => Text.rich(
-    morceaux(texte, style),
+  Widget build(BuildContext context) => reduit
+      ? LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints b) => _texte(
+            style.copyWith(
+              fontSize:
+                  (style.fontSize ?? AppSpacing.lg) *
+                  _echelle(textDirection ?? Directionality.of(context), b),
+            ),
+          ),
+        )
+      : _texte(style);
+
+  Widget _texte(TextStyle s) => Text.rich(
+    morceaux(texte, s),
     maxLines: maxLines,
     overflow: overflow,
     textDirection: textDirection,
   );
+
+  double _echelle(TextDirection sens, BoxConstraints b) {
+    for (final double e in const <double>[1, 0.9, 0.8]) {
+      final TextPainter p = TextPainter(
+        text: morceaux(
+          texte,
+          style.copyWith(fontSize: (style.fontSize ?? AppSpacing.lg) * e),
+        ),
+        maxLines: maxLines,
+        textDirection: sens,
+      )..layout(maxWidth: b.maxWidth);
+      final bool tient = !p.didExceedMaxLines;
+      p.dispose();
+      if (tient) return e;
+    }
+    return 0.7;
+  }
 
   /// Le texte tel qu'il se peint, pour qui le mesure avant de le poser.
   static TextSpan morceaux(String texte, TextStyle style) {
