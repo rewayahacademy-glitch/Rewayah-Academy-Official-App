@@ -3,7 +3,7 @@
 //   node essais/robot.js <adresse> <lettres|ablutions|priere|coran> <enfant|adolescent|adulte> [reviser|rattraper|devoir:de-a]
 // Il coupe la parole aux personnages pour aller vite. Sortie : le temps de chaque étape, puis FINI.
 //   PARLE=1 : il les laisse parler, agit pendant qu'ils parlent, et compte à la fin combien de fois un personnage a couvert le lecteur (règle du
-//   directeur, 22/12/2026 : quand la lettre parle, les personnages attendent). Un seul chevauchement est une erreur.
+//   directeur, 22/12/2026 : quand la lettre parle, les personnages attendent). Un seul chevauchement est une erreur. PARLE=2 : il touche les lettres sans arrêt.
 //   VUES=<dossier/nom> : une image toutes les deux ou trois secondes, pour regarder la leçon entière.   DIM=1280x800 : un autre écran.
 const { chromium } = require("playwright");
 (async () => {
@@ -33,14 +33,14 @@ const { chromium } = require("playwright");
       let x = CHOIX.map((c) => s.boutons.find((y) => c.test(y))).find(Boolean); if (support === "lettres" && s.i === 3 && s.boutons.length === 2) x = s.boutons.find((y) => (vus++ ? /C'est juste/ : /trompé/).test(y)); if (support === "lettres" && s.i === 7 && s.boutons.length === 3) x = s.boutons[2];
       if (x === "Terminer") { await p.locator("#mains .rang button", { hasText: x }).last().click({ timeout: 900 }).catch(() => {}); await attend(0.4); break; } await p.locator("#mains .rang button", { hasText: x }).last().click({ timeout: 900 }).catch(() => {}); await attend(0.2);
     } else if (support === "lettres" && s.i === 7 && s.boutons.length === 3) await p.locator(".compteurs .choix").nth(2).click({ timeout: 700 }).catch(() => {});
-    else if (support === "lettres" && s.i === 3 && ton !== "enfant") { await glisse([[500, 260], [501, 260]], 1); await glisse([[500, 700], [501, 700]], 1); }
+    else if (support === "lettres" && s.i === 3 && ton !== "enfant" && !s.g) { await glisse([[500, 260], [501, 260]], 1); await glisse([[500, 700], [501, 700]], 1); }
     else if (s.libre) { if (!s.boutons.length) await glisse([[0.262, -0.3], [0.316, -0.18], [0.2, -0.088], [0, -0.045], [-0.19, -0.046], [-0.312, -0.145], [-0.292, -0.283]].map(([a, c]) => [500 + a * 900, 560 + c * 900]), 5); }
     else if (s.g) { const [g, L] = s.g; if (g === "tenir") { const Q = await pts([L[0]]); await p.mouse.move(...Q[0]); await p.mouse.down(); await attend(2.8); await p.mouse.up(); } else if (g === "toucher") for (const q of L) { await glisse([q, [q[0] + 1, q[1]]], 1); await attend(0.1); } else if (g === "frotter" && s.eau && support === "ablutions" && s.i !== 2) { const [x0, y0, x1, y1] = s.eau, Z = []; for (let y = y0 + 20, k = 0; y <= y1; y += 58, k++) Z.push(k % 2 ? [x1, y] : [x0, y], k % 2 ? [x0, y] : [x1, y]); await glisse(Z, 9); } else await glisse(L, support === "lettres" && s.i === 6 ? 4 : 7); }
     else fait = false;
     if (fait) vide = 0; else if (++vide > 9) { vide = 0; await glisse([[500, 500], [501, 500]], 1); }
-    await attend(PARLE ? 0.5 + Math.random() * 1.6 : 0.2);
+    await attend(process.env.PARLE === "2" ? 0.2 + Math.random() * 0.8 : PARLE ? 0.5 + Math.random() * 1.6 : 0.2);
     // Il touche aussi une lettre au hasard, pour rien : c'est là qu'un personnage risquerait de parler par-dessus.
-    if (PARLE && support === "lettres" && Math.random() < 0.35) { const q = await p.evaluate(() => { const L = window.__lecon.lecon; if (!L) return null; const l = [...L.monde.tous].filter((c) => c.points && c.nom && c.o.x > 0.6); const x = l[Math.floor(Math.random() * l.length)]; return x ? [x.p.x, x.p.y] : null; }); if (q && s.i !== 5 && s.i !== 4) await glisse([q, [q[0] + 1, q[1]]], 1); }
+    if (PARLE && support === "lettres" && Math.random() < (process.env.PARLE === "2" ? 0.85 : 0.35)) { const q = await p.evaluate(() => { const L = window.__lecon.lecon; if (!L) return null; const l = [...L.monde.tous].filter((c) => c.points && c.nom && c.o.x > 0.6); const x = l[Math.floor(Math.random() * l.length)]; return x ? [x.p.x, x.p.y] : null; }); if (q && s.i !== 5 && s.i !== 4) await glisse([q, [q[0] + 1, q[1]]], 1); }
   }
   const S = await p.evaluate(() => { const J = window.__lecon.journal, V = J.filter((x) => x.quoi === "voix" && x.a - x.de > 0.05), Q = J.filter((x) => x.quoi === "lecteur" && x.a - x.de > 0.05), C = []; for (const q of Q) for (const v of V) { const d = Math.min(q.a, v.a) - Math.max(q.de, v.de); if (d > 0.08) C.push([v.id, Math.round(d * 100) / 100]); } return { lus: Q.length, dits: V.length, C }; }).catch(() => null);
   if (S && PARLE) { console.log(`SONS ${nom} ${demande ?? ""} : ${S.lus} sons du lecteur, ${S.dits} répliques, ${S.C.length} chevauchement(s) ${JSON.stringify(S.C.slice(0, 6))}`); if (S.C.length) erreurs++; }

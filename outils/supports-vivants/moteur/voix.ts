@@ -64,16 +64,16 @@ export const charger = async (url: string, poids: number, avance: (k: number) =>
  */
 export const lire = (url: string, id: string, a: number, de: number, duree: number, volume = 1, retard = 0): Lecture => {
   let fini = false, ok!: () => void; const fin = new Promise<void>((r) => (ok = r)), t0 = maintenant() + retard, tampon = tampons.get(url), bout = de + duree;
-  let src: AudioBufferSourceNode | null = null, g: GainNode | null = null, horloge = () => 0, minuterie: ReturnType<typeof setTimeout> | undefined, attente: number | null = null; const clore = () => { fini = true; ok(); };
+  let src: AudioBufferSourceNode | null = null, g: GainNode | null = null, horloge = () => 0, minuterie: ReturnType<typeof setTimeout> | undefined, attente: number | null = null, note: Note | null = null; const clore = () => { fini = true; ok(); };
   const partir = (depuis: number, dans: number, doux: boolean) => {
     if (ctx && gain && tampon && ctx.state === "running") {
       const c = ctx, d0 = c.currentTime + 0.008 + dans; src = c.createBufferSource(); src.buffer = tampon; g = c.createGain(); if (doux) { g.gain.setValueAtTime(0, d0); g.gain.linearRampToValueAtTime(volume, d0 + 0.03); } else g.gain.value = volume; src.connect(g); g.connect(gain); src.start(d0, Math.max(0, a + depuis + (decalages.get(url) ?? 0)), Math.max(0.02, bout - depuis));
       const latence = Math.min(0.2, (c as any).outputLatency || c.baseLatency || 0); horloge = () => c.currentTime - d0 - latence + depuis;
     } else { const t = maintenant() + dans; horloge = () => maintenant() - t + depuis; }
-    clearTimeout(minuterie); minuterie = setTimeout(clore, (dans + bout - depuis) * 1000 + 30); if (!/^[vm]-\d/.test(id)) noter("voix", id, dans, dans + bout - depuis);
+    clearTimeout(minuterie); minuterie = setTimeout(clore, (dans + bout - depuis) * 1000 + 30); if (!/^[vm]-\d/.test(id)) note = noter("voix", id, dans, dans + bout - depuis);
   };
   partir(de, retard, false);
-  const eteindre = (dans: number, fondu: number) => { if (src && g && ctx) { const t = ctx.currentTime + dans; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, fondu / 3); try { src.stop(t + fondu * 1.6); } catch { /* déjà fini */ } } couperNote(id, dans + fondu); };
+  const eteindre = (dans: number, fondu: number) => { if (src && g && ctx) { const t = ctx.currentTime + dans; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, fondu / 3); try { src.stop(t + fondu * 1.6); } catch { /* déjà fini */ } } couperNote(note, dans + fondu); };
   return {
     id, debut: t0, de, duree, fin, temps: () => attente ?? horloge(), get attend() { return attente != null; },
     arreter: (dans = 0, fondu = 0.09) => { if (fini) return; clearTimeout(minuterie); if (attente == null) eteindre(dans, fondu); if (dans + fondu < 0.02) clore(); else minuterie = setTimeout(clore, (dans + fondu * 0.5) * 1000); },
@@ -87,17 +87,18 @@ export const lire = (url: string, id: string, a: number, de: number, duree: numb
  * La règle du directeur (22/12/2026) : « quand la lettre parle, les personnages doivent attendre ». Le son du lecteur passe avant tout : les
  * personnages se taisent, les petits bruits aussi, et rien ne reprend avant qu'il ait fini, plus un souffle.
  */
-let finLecteur = 0; const quandLecteur = new Set<(reste: number) => void>(); const SOUFFLE = 0.22;
+let finLecteur = 0, noteLecteur: Note | null = null; const quandLecteur = new Set<(reste: number) => void>(); const SOUFFLE = 0.22;
 /** Combien de temps encore avant de pouvoir parler (0 : personne ne lit). */
-export const lecteurReste = () => { const r = finLecteur - maintenant(); return r > 0 ? r + SOUFFLE : 0; };
+export const lecteurReste = () => Math.max(0, finLecteur + SOUFFLE - maintenant());
 export const ecouterLecteur = (f: (reste: number) => void) => { quandLecteur.add(f); return () => void quandLecteur.delete(f); };
 /** À appeler à l'instant où un son du lecteur part, pour `d` secondes. */
-export const lecteurParle = (id: string, d: number) => { finLecteur = maintenant() + d; if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(0, t, 0.012); bruits_.gain.setTargetAtTime(1, t + d + 0.1, 0.03); } noter("lecteur", id, 0, d); quandLecteur.forEach((f) => f(d + SOUFFLE)); };
-export const lecteurSeTait = () => { if (finLecteur <= maintenant()) return; finLecteur = maintenant(); if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(1, t, 0.03); } couperNote("", 0, "lecteur"); quandLecteur.forEach((f) => f(SOUFFLE)); };
+export const lecteurParle = (id: string, d: number) => { finLecteur = maintenant() + d; if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(0, t, 0.012); bruits_.gain.setTargetAtTime(1, t + d + 0.1, 0.03); } couperNote(noteLecteur, 0); noteLecteur = noter("lecteur", id, 0, d); quandLecteur.forEach((f) => f(d + SOUFFLE)); };
+export const lecteurSeTait = () => { if (finLecteur <= maintenant()) return; finLecteur = maintenant(); if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(1, t, 0.03); } couperNote(noteLecteur, 0); quandLecteur.forEach((f) => f(SOUFFLE)); };
 /** Ce qui s'est entendu, et quand : pour vérifier que jamais deux sons ne se couvrent (essais/un-seul-son.js). */
-export const journal: { quoi: string; id: string; de: number; a: number }[] = [];
-const noter = (quoi: string, id: string, dans: number, jusque: number) => { const t = maintenant(); journal.push({ quoi, id, de: t + dans, a: t + jusque }); if (journal.length > 900) journal.splice(0, 300); };
-const couperNote = (id: string, dans: number, quoi = "voix") => { const t = maintenant() + dans; for (let i = journal.length - 1; i >= 0 && i > journal.length - 14; i--) { const n = journal[i]; if (n.quoi === quoi && (!id || n.id === id) && n.a > t) { n.a = Math.max(n.de, t); if (n.de > t) n.a = n.de; return; } } };
+type Note = { quoi: string; id: string; de: number; a: number };
+export const journal: Note[] = [];
+const noter = (quoi: string, id: string, dans: number, jusque: number): Note => { const t = maintenant(), n = { quoi, id, de: t + dans, a: t + jusque }; journal.push(n); if (journal.length > 900) journal.splice(0, 300); return n; };
+const couperNote = (n: Note | null, dans: number) => { const t = maintenant() + dans; if (n && n.a > t) n.a = Math.max(n.de, t); };
 
 // ───────── Les sons du lecteur : gardés prêts en mémoire, joués à l'instant du toucher ─────────
 export const decoder = (brut: ArrayBuffer): Promise<AudioBuffer> => { reveiller(); if (!ctx) return Promise.reject(new Error("pas de son")); const c = ctx; return new Promise((ok, non) => { const p = c.decodeAudioData(brut.slice(0), ok, non); if (p && (p as any).catch) (p as any).catch(non); }); };

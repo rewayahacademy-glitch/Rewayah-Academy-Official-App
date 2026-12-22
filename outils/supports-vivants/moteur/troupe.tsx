@@ -91,7 +91,7 @@ type Cle = [number, () => void];
 /** Le fil : ce que dit la leçon. La réaction : la réponse à un geste de l'élève. L'aparté : un petit mot de celui qui écoute, plus bas. */
 export type Genre = "fil" | "reaction" | "aparte";
 export type Dire = { seg?: number; surMot?: Record<string, () => void>; vers?: Vers; ecouteVers?: Vers; garde?: boolean; genre?: Genre };
-type Parole = { id: string; qui: Qui; genre: Genre; l: Lecture; m: Mesure; cles: Cle[]; mots: [number, number][]; bouts: HTMLElement[]; de: number; finMots: number; rendue: boolean; /** Ce qui se montre à l'instant où la voix part. */ entre: (() => void) | null; ok: () => void; h: ReturnType<typeof setTimeout>[] };
+type Parole = { id: string; qui: Qui; genre: Genre; l: Lecture; m: Mesure; cles: Cle[]; mots: [number, number][]; bouts: HTMLElement[]; de: number; finMots: number; rendue: boolean; /** Ce qui se montre à l'instant où la voix part. */ entre: (() => void) | null; ok: () => void; h: ReturnType<typeof setTimeout>[]; /** Combien de fois le lecteur l'a fait taire. */ coupee?: number };
 
 /**
  * La régie. Quatre règles, pour que la voix n'empêche jamais l'élève d'agir, et que rien ne se coupe net :
@@ -115,11 +115,11 @@ export class Troupe {
   }
   /** La leçon se ferme : plus rien ne tourne derrière. */
   fermer: () => void;
-  private reprise: ReturnType<typeof setTimeout> | undefined;
+  private reprise: ReturnType<typeof setTimeout> | undefined; /** Les fins de phrase qui sonnent encore quand la suivante du même personnage est déjà lancée : la lettre les fait taire aussi. */ private queues = new Set<Lecture>();
   /** Le lecteur dit une lettre, un mot, une parole : on se tait, et on reprend quand il a fini. */
   private laisser(reste: number) {
-    clearTimeout(this.reprise); (['k', 'b'] as Qui[]).forEach((q) => {
-      const P = this.voix[q]; if (!P || P.l.attend) return; const t = P.l.temps(); if (P.genre === "aparte" || P.rendue || P.finMots - t < 0.3) { P.entre = null; this.joueCles(P); P.rendue = true; P.ok(); P.l.arreter(0, 0.05); return; }
+    clearTimeout(this.reprise); this.queues.forEach((l) => l.arreter(0, 0.05)); (['k', 'b'] as Qui[]).forEach((q) => {
+      const P = this.voix[q]; if (!P) return; /* Un élève qui touche des lettres sans arrêt : au quatrième son, la phrase en attente est abandonnée, sinon l'histoire ne repartirait jamais. */ const assez = (P.coupee = (P.coupee ?? 0) + 1) > 3; if (P.l.attend && !assez) return; const t = P.l.temps(); if (P.genre === "aparte" || P.rendue || P.finMots - t < 0.3 || assez) { P.entre = null; this.joueCles(P); P.rendue = true; P.ok(); P.l.arreter(0, 0.05); return; }
       const mot = P.mots.reduce((a, [d]) => (d <= t + 0.02 ? d : a), P.de); P.l.suspendre(t < P.de ? P.de : Math.max(P.de, mot - 0.04)); this.a[q].parole = null; this.a[q].vers = "scene";
     });
     this.reprise = setTimeout(() => (['k', 'b'] as Qui[]).forEach((q) => { const P = this.voix[q]; if (!P?.l.attend) return; P.l.reprendre(); if (!P.entre) { this.a[q].parole = { m: P.m, l: P.l }; this.a[q].vers = "toi"; } }), reste * 1000);
@@ -185,7 +185,7 @@ export class Troupe {
       retard = Math.max(0, retard, lecteurReste());
     }
     const l = lire(mesure ? this.piste.fichier : "", id, me.a, debut, fin - debut, genre === "aparte" ? 0.8 : 1, retard), { p, ok } = promesse();
-    const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; this.voix[q] = P;
+    const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; const vieux = this.voix[q]?.l; if (vieux) { this.queues.add(vieux); void vieux.fin.then(() => this.queues.delete(vieux)); } this.voix[q] = P;
     for (let i = i0; i < i1; i++) if (js[i] !== "|") P.mots.push(me.m[i] ?? [0, 0]);
     const quandEllePart = (f: () => void) => { if (retard < 0.05) f(); else P.entre = f; };
     // Le jeu : visages, mains, regards, calés sur les mots.

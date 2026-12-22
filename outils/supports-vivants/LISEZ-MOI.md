@@ -41,7 +41,7 @@ node page/construire.mjs sortie               # sortie/ n'est jamais versionné
 
 ```
 bash essais/tous.sh <adresse> <dossier>       # le robot fait ce que la main lui montre : s'il va au bout, la main montre juste
-PARLE=1 node essais/robot.js <adresse> lettres enfant      # à vitesse normale : jamais un personnage par-dessus la vraie voix
+PARLE=1 node essais/robot.js <adresse> lettres enfant      # à vitesse normale : jamais un personnage par-dessus la vraie voix (PARLE=2 : il tape sans arrêt)
 node essais/rien-ne-se-cache.js <adresse>     # un doigt maladroit glisse les images : aucun point de lettre ne disparaît
 node essais/brusque.js <adresse>             # sauts d'étape au milieu d'une phrase, son coupé, départ : aucune erreur
 node essais/deux-appareils.js <adresse>       # l'enseignant sur un appareil, l'élève sur l'autre
