@@ -1,6 +1,7 @@
-// Le certificat d'inscription, le recu d'un paiement et l'exemplaire d'un
-// engagement signe, dans la langue du document, avec le billet qui mene a la
-// verification publique. Tout ce qui est ecrit vient du serveur.
+// Le certificat d'inscription, le recu d'un paiement, l'exemplaire d'un
+// engagement ou d'un contrat signe et les papiers pour les demarches, dans la
+// langue du document, avec le billet qui mene a la verification publique. Tout
+// ce qui est ecrit vient du serveur.
 //
 // Chaque zone de la page a sa hauteur, ecrite ici une fois : un texte long
 // passe a la page suivante, aucune zone n'en recouvre une autre.
@@ -17,13 +18,15 @@ import '../../core/finance/montant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_typography.dart';
 import '../carte_membre/dessin_carte.dart';
 import '../carte_membre/textes_carte.dart';
 import '../fiche_partage/bandeau_papier.dart';
 import '../fiche_partage/decor_fiche.dart';
 import '../fiche_partage/decor_papier.dart';
 import '../listes_imprimees/dessin_liste.dart' show DessinListe;
+import 'briques_attestes.dart';
+import 'contrat_papier.dart';
+import 'demarches_papier.dart';
 import 'mise_en_pages.dart';
 import 'textes_attestes.dart';
 
@@ -49,19 +52,34 @@ class PapierAtteste {
   /// Met [document] en pages ; [textes] : les mots de sa langue.
   PapierAtteste(this.document, this.textes)
     : styles = StylesCarte(arabe: document.langue == LangueCarte.ar) {
+    tete = switch (TeteContrat(papier: this, largeur: _largeur)) {
+      final TeteContrat t when t.montree => t,
+      _ => null,
+    };
+    final double haut = _haut + (tete?.hauteur ?? 0);
     texte = switch (document.texte) {
       null => null,
       final String t => TexteEnPages.couper(
         t,
         styles: styles,
-        largeur: format.taille.width - 2 * DessinListe.marge,
+        largeur: _largeur,
         hauteurs: HauteursTexte(
-          seule: _corps(haut: _haut, bas: _signature + _billet),
-          premiere: _corps(haut: _haut, bas: _sansBillet),
+          seule: _corps(haut: haut, bas: _signature + _billet),
+          premiere: _corps(haut: haut, bas: _sansBillet),
           suite: _corps(haut: _hautSuite, bas: _sansBillet),
           derniere: _corps(haut: _hautSuite, bas: _signature + _billet),
         ),
       ),
+    };
+    releve = switch (document.sorte) {
+      SorteAttestee.activite || SorteAttestee.versements => RelevePages(
+        this,
+        largeur: _largeur,
+        premiere: _corps(haut: _hautSansRappels, bas: _sansBillet),
+        suite: _corps(haut: _hautSuite, bas: _sansBillet),
+        billet: _billet - _sansBillet,
+      ),
+      _ => null,
     };
   }
 
@@ -77,6 +95,13 @@ class PapierAtteste {
   /// Le texte signe, coupe ; `null` pour un certificat ou un recu.
   late final TexteEnPages? texte;
 
+  /// Les parties et les nombres d'un contrat, au-dessus du texte ; `null` pour
+  /// un autre papier.
+  late final TeteContrat? tete;
+
+  /// Un releve, coupe en pages ; `null` pour un autre papier.
+  late final RelevePages? releve;
+
   /// Le papier.
   static const FormatPage format = FormatPage.a4;
 
@@ -87,7 +112,7 @@ class PapierAtteste {
   static const Key cleCode = ValueKey<String>('atteste-code');
 
   /// Le nombre de pages.
-  int get pages => texte?.pages.length ?? 1;
+  int get pages => texte?.pages.length ?? releve?.coupes.length ?? 1;
 
   /// La page [i], a partir de 0.
   Widget page(int i) => _Page(papier: this, rang: i);
@@ -98,7 +123,14 @@ class PapierAtteste {
   static const double _teteSuite = 72;
   static const double _hautSuite =
       EntetePapier.hauteur + AppSpacing.titreEcran + _teteSuite;
-  static const double _signature = 260;
+
+  static double get _hautSansRappels =>
+      BandeauPapier.hauteur(rappelsMontres: false) + AppSpacing.section;
+
+  static double get _largeur => format.taille.width - 2 * DessinListe.marge;
+
+  double get _signature =>
+      signeDesDeux(document) ? DeuxSignatures.hauteur : 260;
   static const double _billet = 256;
   static const double _sansBillet = 32;
 
@@ -120,6 +152,9 @@ class PapierAtteste {
       ),
       SorteAttestee.recu => d.recu.titre,
       SorteAttestee.certificat => d.certificat.titre,
+      SorteAttestee.collaboration => d.demarches.collaboration.titre,
+      SorteAttestee.activite => d.demarches.activite.titre,
+      SorteAttestee.versements => d.demarches.versements.titre,
     };
   }
 
@@ -129,27 +164,38 @@ class PapierAtteste {
     SorteAttestee.certificat => EspaceCarte.eleve,
     SorteAttestee.recu => EspaceCarte.tuteur,
     SorteAttestee.engagement =>
-      document.fait('sorte') == 'guardian_terms'
+      document.fait('fait') == 'tuteur' ||
+              document.fait('sorte') == 'guardian_terms'
           ? EspaceCarte.tuteur
           : EspaceCarte.enseignant,
+    SorteAttestee.collaboration ||
+    SorteAttestee.activite ||
+    SorteAttestee.versements => EspaceCarte.enseignant,
   };
 
   /// Sous le bandeau d'un engagement, qui l'a signe et quand : la signature est
-  /// a la derniere page. Un certificat et un recu disent deja tout plus bas.
+  /// a la derniere page. Un contrat nomme ses parties juste dessous, il ne les
+  /// repete pas ici. Un certificat et un recu disent deja tout plus bas.
   List<(String, String)> get _rappels {
     final DateTime? signe = document.date('signe_le');
     if (texte == null || signe == null) return const <(String, String)>[];
     final p = textes.documentsAttestes.papier;
+    final bool parties = document.fait('piece') == 'contrat';
     return <(String, String)>[
-      (p.personne, document.nomComplet),
-      (textes.listesImprimees.col.matricule, document.fait('matricule')),
+      if (!parties) ...<(String, String)>[
+        (p.personne, document.nomComplet),
+        (textes.listesImprimees.col.matricule, document.fait('matricule')),
+      ],
       (p.signeLe, dateCarte(textes, signe.toUtc())),
+      if (parties)
+        if (etatPapier(textes, document) case final String etat)
+          (textes.documentsAttestes.contrat.etat, etat),
       (p.delivreLe, dateCarte(textes, document.emisLe.toLocal())),
     ];
   }
 
   /// Le micro-texte : l'academie et le code de ce papier-la.
-  String get _micro => 'REWAYAH ACADEMY ${document.codeLisible}';
+  String get micro => 'REWAYAH ACADEMY ${document.codeLisible}';
 }
 
 class _Page extends StatelessWidget {
@@ -238,6 +284,7 @@ class _Page extends StatelessWidget {
                                 ),
                               ),
                             ),
+                          if (premiere) ?a.tete,
                           Expanded(
                             child: switch (a.document.sorte) {
                               SorteAttestee.engagement => Align(
@@ -252,12 +299,18 @@ class _Page extends StatelessWidget {
                               SorteAttestee.certificat => _Certificat(
                                 papier: a,
                               ),
+                              SorteAttestee.collaboration =>
+                                AttestationCollaboration(papier: a),
+                              SorteAttestee.activite ||
+                              SorteAttestee.versements => a.releve!.page(rang),
                             },
                           ),
                           if (derniere && texte != null)
                             SizedBox(
-                              height: PapierAtteste._signature,
-                              child: _Signataire(papier: a),
+                              height: a._signature,
+                              child: signeDesDeux(a.document)
+                                  ? DeuxSignatures(papier: a)
+                                  : _Signataire(papier: a),
                             ),
                           SizedBox(
                             height: derniere
@@ -267,7 +320,7 @@ class _Page extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: <Widget>[
                                 LigneMicro(
-                                  a._micro,
+                                  a.micro,
                                   style: StylesCarte.latin(9),
                                   couleur: AppPaletteFiche.encreViolette,
                                 ),
@@ -341,157 +394,6 @@ class _Billet extends StatelessWidget {
   }
 }
 
-/// Une signature et le sceau de l'academie, face a face.
-class _AvecSceau extends StatelessWidget {
-  const _AvecSceau({required this.papier, required this.child});
-
-  final PapierAtteste papier;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: <Widget>[
-      Expanded(child: child),
-      Ecart.hXxl,
-      SceauPorte(
-        texte: papier._micro,
-        style: AppTypography.microDePorte(StylesCarte.latin(12)),
-        hauteur: 168,
-      ),
-    ],
-  );
-}
-
-/// La direction signe un certificat ou un recu.
-class _SigneeDirection extends StatelessWidget {
-  const _SigneeDirection({required this.papier});
-
-  final PapierAtteste papier;
-
-  @override
-  Widget build(BuildContext context) {
-    final StylesCarte s = papier.styles;
-    final p = papier.textes.documentsAttestes.papier;
-    return _AvecSceau(
-      papier: papier,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          TexteMele(
-            p.fait(
-              date: dateCarte(papier.textes, papier.document.emisLe.toLocal()),
-            ),
-            style: AppPaletteFiche.papier.applyTo(s.corps(26)),
-          ),
-          TexteMele(
-            p.signature,
-            style: AppPaletteFiche.papier.applyTo(s.valeur(26)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Des lignes « intitule, valeur », le repere de la marque devant chacune. Une
-/// valeur longue passe a la ligne, puis se resserre ; jamais coupee.
-class _Faits extends StatelessWidget {
-  const _Faits({required this.papier, required this.faits, this.serre = false});
-
-  final PapierAtteste papier;
-  final List<(String, String)> faits;
-  final bool serre;
-
-  @override
-  Widget build(BuildContext context) {
-    final StylesCarte s = papier.styles;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        for (final (String k, String v) in faits)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: AppPaletteFiche.lavande.background,
-                  width: 2,
-                ),
-              ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: serre ? AppSpacing.sm : AppSpacing.lg,
-              ),
-              child: Row(
-                children: <Widget>[
-                  RepereArc(
-                    couleur: AppPaletteFiche.encreViolette.asBorderSide().color,
-                    hauteur: 20,
-                  ),
-                  Ecart.hMd,
-                  Expanded(
-                    flex: 2,
-                    child: TexteMele(
-                      k,
-                      style: AppPaletteFiche.encreProfonde.applyTo(s.corps(24)),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 3,
-                    child: TexteMele(
-                      v,
-                      style: AppPaletteFiche.papier.applyTo(
-                        s.valeur(
-                          v.length > 90
-                              ? 18
-                              : v.length > 45
-                              ? 22
-                              : 26,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// Tout ce que porte la page, a l'echelle quand c'est exceptionnellement long :
-/// rien ne deborde sur le billet.
-class _TientDansLaPage extends StatelessWidget {
-  const _TientDansLaPage({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext _, BoxConstraints c) => FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.topStart,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: c.maxWidth,
-          maxWidth: c.maxWidth,
-          minHeight: c.maxHeight,
-        ),
-        child: IntrinsicHeight(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 class _Certificat extends StatelessWidget {
   const _Certificat({required this.papier});
 
@@ -508,7 +410,7 @@ class _Certificat extends StatelessWidget {
       null => '-',
     };
     final String nom = d.nomComplet;
-    return _TientDansLaPage(
+    return TientDansLaPage(
       children: <Widget>[
         TexteMele(p.atteste, style: corps),
         Ecart.vMd,
@@ -540,7 +442,7 @@ class _Certificat extends StatelessWidget {
           style: corps,
         ),
         Ecart.vXxl,
-        _Faits(
+        FaitsAttestes(
           papier: papier,
           faits: <(String, String)>[
             (p.classe, d.fait('classe')),
@@ -557,7 +459,7 @@ class _Certificat extends StatelessWidget {
         ),
         Ecart.vXl,
         const Spacer(),
-        _SigneeDirection(papier: papier),
+        SigneeDirection(papier: papier),
         Ecart.vXl,
         const Spacer(),
         TexteMele(
@@ -584,7 +486,7 @@ class _Recu extends StatelessWidget {
     final List<LigneRecu> lignes = d.lignesRecu;
     final int frais = d.nombre('frais_mineur');
     final DateTime? paye = d.date('paye_le');
-    return _TientDansLaPage(
+    return TientDansLaPage(
       children: <Widget>[
         TexteMele(
           r.phrase(
@@ -595,7 +497,7 @@ class _Recu extends StatelessWidget {
           style: AppPaletteFiche.papier.applyTo(s.corps(28)),
         ),
         Ecart.vXxl,
-        _Faits(
+        FaitsAttestes(
           papier: papier,
           serre: lignes.length > 4,
           faits: <(String, String)>[
@@ -630,7 +532,7 @@ class _Recu extends StatelessWidget {
         ),
         Ecart.vXl,
         const Spacer(),
-        _SigneeDirection(papier: papier),
+        SigneeDirection(papier: papier),
         Ecart.vXl,
         const Spacer(),
         TexteMele(
@@ -673,7 +575,7 @@ class _Signataire extends StatelessWidget {
           color: AppPaletteFiche.lavande.background,
         ),
         Expanded(
-          child: _AvecSceau(
+          child: AvecSceau(
             papier: papier,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

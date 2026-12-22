@@ -170,6 +170,11 @@ SELECT pg_temp.vrai(x ->> 'texte' = pg_temp.piece(current_setting('t.l')::jsonb 
   '6. le texte lu, les deux signatures, les faits') FROM (SELECT current_setting('t.p')::jsonb AS x) r;
 SELECT pg_temp.vrai(public.contrat_imprimer((current_setting('t.s')::jsonb ->> 'id')::uuid) ->> 'code' = current_setting('t.p')::jsonb ->> 'code'
   AND public.verifier_document(current_setting('t.p')::jsonb ->> 'code') ->> 'etat' = 'authentique', '6. le même papier garde son code, vérifiable');
+SELECT pg_temp.vrai(f ->> 'academie_signataire' = x #>> '{imprime,academie_signataire}' AND f ->> 'etat_contrat' = 'en_cours'
+  AND f ->> 'empreinte_texte' = x #>> '{imprime,empreinte_texte}' AND f ->> 'academie_signe_le' ~ '^\d{4}-\d{2}-\d{2}$'
+  AND NOT f ?| ARRAY['parties', 'chiffres', 'signataire', 'contrat_id'],
+  '6. la page publique dit qui a signé pour l''académie et si le contrat court ; ni les parties, ni les taux')
+  FROM (SELECT current_setting('t.p')::jsonb AS x, public.verifier_document(current_setting('t.p')::jsonb ->> 'code') -> 'faits' AS f) r;
 SELECT pg_temp.vrai(public.contrat_imprimer((current_setting('t.s')::jsonb ->> 'id')::uuid, 'conduite', 'fr') #>> '{imprime,sorte}' = 'teacher_conduct_code'
   AND pg_temp.refus(format('SELECT public.contrat_imprimer(%L, %L, %L)', current_setting('t.s')::jsonb ->> 'id', 'contrat', 'en')) = 'P0002',
   '6. une annexe s''imprime ; pas une langue jamais gardée');
@@ -289,8 +294,14 @@ SELECT pg_temp.vrai((x #>> '{imprime,seances}')::int = 3 AND (x #>> '{imprime,mi
   '9. le relevé d''activité, mois par mois') FROM (SELECT public.emettre_releve_activite(pg_temp.u('prof'), (now() - interval '1 month')::date, now()::date, 'fr') AS x) r;
 SELECT pg_temp.vrai(x #> '{imprime,totaux}' = '[{"devise": "USD", "montant_mineur": 7205}]'::jsonb AND x #>> '{imprime,lignes,0,reference}' = 'WISE-1'
   AND public.verifier_document(x ->> 'code') ->> 'type' = 'releve_versements' AND NOT public.verifier_document(x ->> 'code') ?| ARRAY['lignes', 'totaux', 'parties'],
-  '9. le relevé des versements, sans l''annulé ni celui d''un autre ; la vérification ne montre aucun montant')
+  '9. le relevé des versements, sans l''annulé ni celui d''un autre ; la vérification ne détaille rien')
   FROM (SELECT public.emettre_releve_versements(pg_temp.u('prof'), now()::date, now()::date, 'fr') AS x) r;
+SELECT pg_temp.vrai(f -> 'totaux' = '[{"devise": "USD", "montant_mineur": 7205}]'::jsonb AND (f ->> 'nombre_versements')::int >= 1
+  AND NOT f ?| ARRAY['lignes', 'parties', 'nom_complet'], '9. la page publique dit la période, combien de versements et le total')
+  FROM (SELECT public.verifier_document(public.emettre_releve_versements(pg_temp.u('prof'), now()::date, now()::date, 'fr') ->> 'code') -> 'faits' AS f) r;
+SELECT pg_temp.vrai((f ->> 'nombre_seances')::int = 3 AND (f ->> 'duree_minutes')::int = 148 AND f ->> 'sorte' = 'attestation_collaboration'
+  AND f ? 'depuis' AND NOT f ?| ARRAY['parties', 'nom_complet'], '9. la page publique dit les séances et les heures de l''attestation')
+  FROM (SELECT public.verifier_document(public.emettre_attestation_collaboration(pg_temp.u('prof'), 'en', ARRAY['pays', 'nationalite']) ->> 'code') -> 'faits' AS f) r;
 SELECT pg_temp.vrai((SELECT bool_and(pg_temp.refus(format('SELECT public.emettre_releve_activite(%L, %L, %L)', pg_temp.u('prof'), a, b)) = '22023')
   FROM (VALUES ('2026-12-01'::date, '2026-10-01'::date), ('2024-01-01'::date, '2026-10-01'::date), ((now() + interval '2 months')::date, (now() + interval '2 months')::date)) v(a, b)),
   '9. une période valable');

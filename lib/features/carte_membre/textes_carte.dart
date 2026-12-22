@@ -31,10 +31,10 @@ String moisCarte(Traductions t, DateTime d) => _dansUnePhrase(
   ),
 );
 
-/// « 31 décembre 2027 ».
+/// « 31 décembre 2027 », « 1er octobre 2026 ».
 String dateCarte(Traductions t, DateTime d) => _dansUnePhrase(
   t.carteMembre.carte.date(
-    jour: d.day.toString(),
+    jour: d.day == 1 && t.$meta.locale == AppLocale.fr ? '1er' : '${d.day}',
     mois: t.commun.dates.mois[d.month - 1],
     annee: d.year.toString(),
   ),

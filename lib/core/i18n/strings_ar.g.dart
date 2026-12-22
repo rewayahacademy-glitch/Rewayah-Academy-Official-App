@@ -3602,6 +3602,8 @@ class _Traductions$documentsAttestes$ar extends Traductions$documentsAttestes$fr
 	@override late final _Traductions$documentsAttestes$fait$ar fait = _Traductions$documentsAttestes$fait$ar._(_root);
 	@override late final _Traductions$documentsAttestes$echec$ar echec = _Traductions$documentsAttestes$echec$ar._(_root);
 	@override late final _Traductions$documentsAttestes$papier$ar papier = _Traductions$documentsAttestes$papier$ar._(_root);
+	@override late final _Traductions$documentsAttestes$contrat$ar contrat = _Traductions$documentsAttestes$contrat$ar._(_root);
+	@override late final _Traductions$documentsAttestes$demarches$ar demarches = _Traductions$documentsAttestes$demarches$ar._(_root);
 }
 
 // Path: studio
@@ -18776,6 +18778,63 @@ class _Traductions$documentsAttestes$papier$ar extends Traductions$documentsAtte
 	@override String get personne => 'الموقِّع';
 }
 
+// Path: documentsAttestes.contrat
+class _Traductions$documentsAttestes$contrat$ar extends Traductions$documentsAttestes$contrat$fr {
+	_Traductions$documentsAttestes$contrat$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get academie => 'الأكاديمية';
+	@override String get enseignant => 'المعلّم';
+	@override String get enseignante => 'المعلّمة';
+	@override String get famille => 'الأسرة';
+	@override String representee({required Object nom, required Object fonction}) => 'يمثّلها ⁨${nom}⁩، ⁨${fonction}⁩';
+	@override String get siege => 'المقر';
+	@override String get residence => 'بلد الإقامة';
+	@override String get naissance => 'تاريخ الميلاد';
+	@override String get nationalite => 'الجنسية';
+	@override String get adresse => 'العنوان';
+	@override String get pieceFin => 'جواز السفر، آخر أحرفه';
+	@override String get eleves => 'الطلاب المسجّلون';
+	@override String get etat => 'الحالة';
+	@override String get enCours => 'سارٍ';
+	@override String get remplace => 'حلّ محلّه غيره';
+	@override String get fini => 'منتهٍ';
+	@override String get paie => 'الأجر';
+	@override String get prix => 'الأسعار';
+	@override String get capacite => 'أقصى عدد للطلاب';
+	@override String get duree => 'الحصة الواحدة';
+	@override String get part => 'النسبة من السعر المعلن';
+	@override String get taux => 'لكل طالب في الساعة';
+	@override String get semaine => 'الحصص في الأسبوع';
+	@override String get mois => 'في الشهر';
+	@override String get enfants => 'الأطفال (من 6 إلى 17 سنة)';
+	@override String get adultes => 'الكبار (18 سنة فأكثر)';
+	@override String minutes({required Object n}) => '⁨${n}⁩ دقيقة';
+	@override String paieNote({required Object part, required Object jour}) => 'يُحسب الطالب الغائب بنسبة ⁨${part}⁩ إذا كان شهره مدفوعًا. ويُحوَّل المبلغ في موعد أقصاه اليوم ⁨${jour}⁩ من الشهر التالي. الأرقام هي أرقام يوم التوقيع.';
+	@override String prixNote({required Object deux, required Object trois}) => 'في الأسرة الواحدة: خصم ⁨${deux}⁩ للمسجّل الثاني، و⁨${trois}⁩ لكل مسجّل بعده. الأسعار هي أسعار يوم التوقيع.';
+	@override String get pourAcademie => 'عن الأكاديمية';
+	@override String signeLe({required Object date, required Object heure}) => 'وُقّع عبر الإنترنت في ⁨${date}⁩ الساعة ⁨${heure}⁩ (التوقيت العالمي)';
+}
+
+// Path: documentsAttestes.demarches
+class _Traductions$documentsAttestes$demarches$ar extends Traductions$documentsAttestes$demarches$fr {
+	_Traductions$documentsAttestes$demarches$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$documentsAttestes$demarches$collaboration$ar collaboration = _Traductions$documentsAttestes$demarches$collaboration$ar._(_root);
+	@override late final _Traductions$documentsAttestes$demarches$activite$ar activite = _Traductions$documentsAttestes$demarches$activite$ar._(_root);
+	@override late final _Traductions$documentsAttestes$demarches$versements$ar versements = _Traductions$documentsAttestes$demarches$versements$ar._(_root);
+	@override String nombreEtPeriode({required Object n, required Object debut, required Object fin}) => '⁨${n}⁩، من ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String get mois => 'الشهر';
+	@override String get seances => 'الحصص المقدَّمة';
+	@override String get heures => 'الساعات (س:د)';
+	@override String get total => 'المجموع';
+}
+
 // Path: studio.onglets
 class _Traductions$studio$onglets$ar extends Traductions$studio$onglets$fr {
 	_Traductions$studio$onglets$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -33848,6 +33907,55 @@ class _Traductions$carteMembre$carte$roles$ar extends Traductions$carteMembre$ca
 	@override String get controleur => 'مراقب';
 	@override String get controleuse => 'مراقبة';
 	@override String get direction => 'الإدارة';
+}
+
+// Path: documentsAttestes.demarches.collaboration
+class _Traductions$documentsAttestes$demarches$collaboration$ar extends Traductions$documentsAttestes$demarches$collaboration$fr {
+	_Traductions$documentsAttestes$demarches$collaboration$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'شهادة تعاون مستقل';
+	@override String phrase({required Object date}) => 'يتعاون معها بصفته معلّمًا مستقلًا يقدّم خدماته منذ ⁨${date}⁩.';
+	@override String phraseFeminin({required Object date}) => 'تتعاون معها بصفتها معلّمة مستقلة تقدّم خدماتها منذ ⁨${date}⁩.';
+	@override String get mission => 'مجال العمل: تعليم القرآن مباشرة عبر الإنترنت لطلاب الأكاديمية.';
+	@override String get contrat => 'تاريخ توقيع العقد';
+	@override String get classes => 'الفصول المسندة إلى اليوم';
+	@override String get mention => 'يعمل هذا الشخص بصفة مستقلة. وهذه الوثيقة ليست عقد عمل، ولا تَعِد بدخل ولا بعدد من الحصص، ولا تعطي حقًّا في تأشيرة أو إقامة: القرار للجهات الرسمية وحدها.';
+}
+
+// Path: documentsAttestes.demarches.activite
+class _Traductions$documentsAttestes$demarches$activite$ar extends Traductions$documentsAttestes$demarches$activite$fr {
+	_Traductions$documentsAttestes$demarches$activite$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'كشف النشاط';
+	@override String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'الحصص التي قدّمها ⁨${nom}⁩، رقم التسجيل ⁨${matricule}⁩، بصفة مستقلة، من ⁨${debut}⁩ إلى ⁨${fin}⁩.';
+	@override String get source => 'القاعة هي التي تقيس الدقائق، ولا يصرّح بها أحد يدويًّا.';
+	@override String get mention => 'يبيّن هذا الكشف نشاطًا لا دخلًا، ولا يذكر شيئًا عن أنشطة الشخص الأخرى.';
+}
+
+// Path: documentsAttestes.demarches.versements
+class _Traductions$documentsAttestes$demarches$versements$ar extends Traductions$documentsAttestes$demarches$versements$fr {
+	_Traductions$documentsAttestes$demarches$versements$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'كشف التحويلات';
+	@override String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'المبالغ التي أرسلتها أكاديمية الرواية إلى ⁨${nom}⁩، رقم التسجيل ⁨${matricule}⁩، بصفة مستقلة، من ⁨${debut}⁩ إلى ⁨${fin}⁩.';
+	@override String get verseLe => 'تاريخ التحويل';
+	@override String get pour => 'عن شهر';
+	@override String get moyen => 'الوسيلة';
+	@override String get reference => 'المرجع';
+	@override String get montant => 'المبلغ';
+	@override String get virement => 'تحويل مصرفي';
+	@override String get mobile => 'دفع بالهاتف';
+	@override String get autre => 'وسيلة أخرى';
+	@override String get mention => 'هذا الكشف ليس قسيمة راتب. يعمل الشخص بصفة مستقلة، وهو المسؤول عن ضرائبه واشتراكاته. ويبيّن ما أرسلته الأكاديمية، لا ما تسلّمه المصرف.';
 }
 
 // Path: classe.entree.demo.roles

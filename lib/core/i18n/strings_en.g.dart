@@ -3507,6 +3507,8 @@ class _Traductions$documentsAttestes$en extends Traductions$documentsAttestes$fr
 	@override late final _Traductions$documentsAttestes$fait$en fait = _Traductions$documentsAttestes$fait$en._(_root);
 	@override late final _Traductions$documentsAttestes$echec$en echec = _Traductions$documentsAttestes$echec$en._(_root);
 	@override late final _Traductions$documentsAttestes$papier$en papier = _Traductions$documentsAttestes$papier$en._(_root);
+	@override late final _Traductions$documentsAttestes$contrat$en contrat = _Traductions$documentsAttestes$contrat$en._(_root);
+	@override late final _Traductions$documentsAttestes$demarches$en demarches = _Traductions$documentsAttestes$demarches$en._(_root);
 }
 
 // Path: studio
@@ -18033,6 +18035,63 @@ class _Traductions$documentsAttestes$papier$en extends Traductions$documentsAtte
 	@override String get delivreLe => 'Issued on';
 	@override String get signeLe => 'Signed on';
 	@override String get personne => 'Signed by';
+}
+
+// Path: documentsAttestes.contrat
+class _Traductions$documentsAttestes$contrat$en extends Traductions$documentsAttestes$contrat$fr {
+	_Traductions$documentsAttestes$contrat$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get academie => 'The academy';
+	@override String get enseignant => 'The teacher';
+	@override String get enseignante => 'The teacher';
+	@override String get famille => 'The family';
+	@override String representee({required Object nom, required Object fonction}) => 'Represented by ${nom}, ${fonction}';
+	@override String get siege => 'Registered office';
+	@override String get residence => 'Country of residence';
+	@override String get naissance => 'Date of birth';
+	@override String get nationalite => 'Nationality';
+	@override String get adresse => 'Address';
+	@override String get pieceFin => 'Passport, last characters';
+	@override String get eleves => 'Enrolled students';
+	@override String get etat => 'Status';
+	@override String get enCours => 'In force';
+	@override String get remplace => 'Replaced';
+	@override String get fini => 'Ended';
+	@override String get paie => 'The pay';
+	@override String get prix => 'The prices';
+	@override String get capacite => 'Students at most';
+	@override String get duree => 'One session';
+	@override String get part => 'Share of the public price';
+	@override String get taux => 'Per student, per hour';
+	@override String get semaine => 'Sessions per week';
+	@override String get mois => 'Per month';
+	@override String get enfants => 'Children (6 to 17)';
+	@override String get adultes => 'Adults (18 and over)';
+	@override String minutes({required Object n}) => '${n} minutes';
+	@override String paieNote({required Object part, required Object jour}) => 'An absent student counts for ${part} if their month is paid. Paid no later than day ${jour} of the following month. Figures of the day of signing.';
+	@override String prixNote({required Object deux, required Object trois}) => 'Within one family: ${deux} off for the second person enrolled, ${trois} for each one after. Prices of the day of signing.';
+	@override String get pourAcademie => 'For the academy';
+	@override String signeLe({required Object date, required Object heure}) => 'Signed online on ${date} at ${heure} (universal time)';
+}
+
+// Path: documentsAttestes.demarches
+class _Traductions$documentsAttestes$demarches$en extends Traductions$documentsAttestes$demarches$fr {
+	_Traductions$documentsAttestes$demarches$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$documentsAttestes$demarches$collaboration$en collaboration = _Traductions$documentsAttestes$demarches$collaboration$en._(_root);
+	@override late final _Traductions$documentsAttestes$demarches$activite$en activite = _Traductions$documentsAttestes$demarches$activite$en._(_root);
+	@override late final _Traductions$documentsAttestes$demarches$versements$en versements = _Traductions$documentsAttestes$demarches$versements$en._(_root);
+	@override String nombreEtPeriode({required Object n, required Object debut, required Object fin}) => '${n}, from ${debut} to ${fin}';
+	@override String get mois => 'Month';
+	@override String get seances => 'Sessions given';
+	@override String get heures => 'Hours (h:min)';
+	@override String get total => 'Total';
 }
 
 // Path: studio.onglets
@@ -32565,6 +32624,55 @@ class _Traductions$carteMembre$carte$roles$en extends Traductions$carteMembre$ca
 	@override String get controleur => 'Reviewer';
 	@override String get controleuse => 'Reviewer';
 	@override String get direction => 'Management';
+}
+
+// Path: documentsAttestes.demarches.collaboration
+class _Traductions$documentsAttestes$demarches$collaboration$en extends Traductions$documentsAttestes$demarches$collaboration$fr {
+	_Traductions$documentsAttestes$demarches$collaboration$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Certificate of independent collaboration';
+	@override String phrase({required Object date}) => 'has been working with it as an independent teacher providing services since ${date}.';
+	@override String phraseFeminin({required Object date}) => 'has been working with it as an independent teacher providing services since ${date}.';
+	@override String get mission => 'Their work: teaching the Qur\'an online, live, to the academy\'s students.';
+	@override String get contrat => 'Contract signed on';
+	@override String get classes => 'Classes entrusted to date';
+	@override String get mention => 'This person works independently. This paper is not an employment contract. It promises neither an income nor a number of sessions, and gives no right to a visa or residence permit: only the authorities decide.';
+}
+
+// Path: documentsAttestes.demarches.activite
+class _Traductions$documentsAttestes$demarches$activite$en extends Traductions$documentsAttestes$demarches$activite$fr {
+	_Traductions$documentsAttestes$demarches$activite$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Activity statement';
+	@override String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'Sessions given by ${nom}, registration number ${matricule}, working independently, from ${debut} to ${fin}.';
+	@override String get source => 'Minutes are measured by the academy\'s room, never declared by hand.';
+	@override String get mention => 'This statement shows activity, not income. It says nothing about the person\'s other activities.';
+}
+
+// Path: documentsAttestes.demarches.versements
+class _Traductions$documentsAttestes$demarches$versements$en extends Traductions$documentsAttestes$demarches$versements$fr {
+	_Traductions$documentsAttestes$demarches$versements$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Payment statement';
+	@override String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'Sums sent by Rewayah Academy to ${nom}, registration number ${matricule}, working independently, from ${debut} to ${fin}.';
+	@override String get verseLe => 'Paid on';
+	@override String get pour => 'For the month of';
+	@override String get moyen => 'Means';
+	@override String get reference => 'Reference';
+	@override String get montant => 'Amount';
+	@override String get virement => 'Bank transfer';
+	@override String get mobile => 'Mobile payment';
+	@override String get autre => 'Other means';
+	@override String get mention => 'This statement is not a payslip. The person works independently and remains responsible for their taxes and contributions. It shows what the academy sent, not what the bank received.';
 }
 
 // Path: salle.preparation.eleve.guidee

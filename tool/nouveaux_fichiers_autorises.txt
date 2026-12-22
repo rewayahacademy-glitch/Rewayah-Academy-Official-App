@@ -122,3 +122,6 @@ lib/features/contrats/identite_papiers.dart | CONTRATS-1222 : le nom comme sur l
 lib/features/contrats/ligne_contrat.dart | CONTRATS-1222 : la ligne « Mon contrat » et le bandeau d'attente, posés dans les trois Comptes existants
 lib/features/contrats/contrats_direction_page.dart | CONTRATS-1222 : lire les textes, les signer pour l'académie, voir qui a signé ; aucun écran de la direction ne montrait un contrat ; un onglet de la Configuration existante
 lib/features/fiche_partage/bandeau_papier.dart | PAPIERS (directeur, 22/12/2026 : l'ornement « sur les autres documents pour unifier le style ») : le haut commun de tous les papiers
+lib/features/documents_attestes/briques_attestes.dart | CONTRATS-1222 : la signature, les lignes et le tableau communs aux papiers attestés, sortis de dessin_attestes
+lib/features/documents_attestes/contrat_papier.dart | CONTRATS-1222 : les deux parties, les nombres et les deux signatures d'un contrat imprimé
+lib/features/documents_attestes/demarches_papier.dart | CONTRATS-1222 : l'attestation de collaboration, le relevé d'activité et le relevé des versements d'un enseignant

@@ -6765,6 +6765,8 @@ class Traductions$documentsAttestes$fr {
 	late final Traductions$documentsAttestes$fait$fr fait = Traductions$documentsAttestes$fait$fr.internal(_root);
 	late final Traductions$documentsAttestes$echec$fr echec = Traductions$documentsAttestes$echec$fr.internal(_root);
 	late final Traductions$documentsAttestes$papier$fr papier = Traductions$documentsAttestes$papier$fr.internal(_root);
+	late final Traductions$documentsAttestes$contrat$fr contrat = Traductions$documentsAttestes$contrat$fr.internal(_root);
+	late final Traductions$documentsAttestes$demarches$fr demarches = Traductions$documentsAttestes$demarches$fr.internal(_root);
 }
 
 // Path: studio
@@ -37378,6 +37380,135 @@ class Traductions$documentsAttestes$papier$fr {
 	String get personne => 'Signataire';
 }
 
+// Path: documentsAttestes.contrat
+class Traductions$documentsAttestes$contrat$fr {
+	Traductions$documentsAttestes$contrat$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'L'académie'
+	String get academie => 'L\'académie';
+
+	/// fr: 'L'enseignant'
+	String get enseignant => 'L\'enseignant';
+
+	/// fr: 'L'enseignante'
+	String get enseignante => 'L\'enseignante';
+
+	/// fr: 'La famille'
+	String get famille => 'La famille';
+
+	/// fr: 'Représentée par {nom}, {fonction}'
+	String representee({required Object nom, required Object fonction}) => 'Représentée par ${nom}, ${fonction}';
+
+	/// fr: 'Siège'
+	String get siege => 'Siège';
+
+	/// fr: 'Pays de résidence'
+	String get residence => 'Pays de résidence';
+
+	/// fr: 'Date de naissance'
+	String get naissance => 'Date de naissance';
+
+	/// fr: 'Nationalité'
+	String get nationalite => 'Nationalité';
+
+	/// fr: 'Adresse'
+	String get adresse => 'Adresse';
+
+	/// fr: 'Passeport, derniers caractères'
+	String get pieceFin => 'Passeport, derniers caractères';
+
+	/// fr: 'Élèves inscrits'
+	String get eleves => 'Élèves inscrits';
+
+	/// fr: 'État'
+	String get etat => 'État';
+
+	/// fr: 'En cours'
+	String get enCours => 'En cours';
+
+	/// fr: 'Remplacé'
+	String get remplace => 'Remplacé';
+
+	/// fr: 'Terminé'
+	String get fini => 'Terminé';
+
+	/// fr: 'La rémunération'
+	String get paie => 'La rémunération';
+
+	/// fr: 'Les prix'
+	String get prix => 'Les prix';
+
+	/// fr: 'Élèves au plus'
+	String get capacite => 'Élèves au plus';
+
+	/// fr: 'Une séance'
+	String get duree => 'Une séance';
+
+	/// fr: 'Part du prix public'
+	String get part => 'Part du prix public';
+
+	/// fr: 'Par élève et par heure'
+	String get taux => 'Par élève et par heure';
+
+	/// fr: 'Séances par semaine'
+	String get semaine => 'Séances par semaine';
+
+	/// fr: 'Par mois'
+	String get mois => 'Par mois';
+
+	/// fr: 'Enfants (6 à 17 ans)'
+	String get enfants => 'Enfants (6 à 17 ans)';
+
+	/// fr: 'Adultes (18 ans et plus)'
+	String get adultes => 'Adultes (18 ans et plus)';
+
+	/// fr: '{n} minutes'
+	String minutes({required Object n}) => '${n} minutes';
+
+	/// fr: 'Un élève absent compte pour {part} si son mois est payé. Versement au plus tard le {jour} du mois suivant. Nombres du jour de la signature.'
+	String paieNote({required Object part, required Object jour}) => 'Un élève absent compte pour ${part} si son mois est payé. Versement au plus tard le ${jour} du mois suivant. Nombres du jour de la signature.';
+
+	/// fr: 'Dans une même famille : {deux} de remise pour le deuxième inscrit, {trois} pour chaque inscrit suivant. Prix du jour de la signature.'
+	String prixNote({required Object deux, required Object trois}) => 'Dans une même famille : ${deux} de remise pour le deuxième inscrit, ${trois} pour chaque inscrit suivant. Prix du jour de la signature.';
+
+	/// fr: 'Pour l'académie'
+	String get pourAcademie => 'Pour l\'académie';
+
+	/// fr: 'Signé en ligne le {date} à {heure} (heure universelle)'
+	String signeLe({required Object date, required Object heure}) => 'Signé en ligne le ${date} à ${heure} (heure universelle)';
+}
+
+// Path: documentsAttestes.demarches
+class Traductions$documentsAttestes$demarches$fr {
+	Traductions$documentsAttestes$demarches$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$documentsAttestes$demarches$collaboration$fr collaboration = Traductions$documentsAttestes$demarches$collaboration$fr.internal(_root);
+	late final Traductions$documentsAttestes$demarches$activite$fr activite = Traductions$documentsAttestes$demarches$activite$fr.internal(_root);
+	late final Traductions$documentsAttestes$demarches$versements$fr versements = Traductions$documentsAttestes$demarches$versements$fr.internal(_root);
+
+	/// fr: '{n}, du {debut} au {fin}'
+	String nombreEtPeriode({required Object n, required Object debut, required Object fin}) => '${n}, du ${debut} au ${fin}';
+
+	/// fr: 'Mois'
+	String get mois => 'Mois';
+
+	/// fr: 'Séances données'
+	String get seances => 'Séances données';
+
+	/// fr: 'Heures (h:min)'
+	String get heures => 'Heures (h:min)';
+
+	/// fr: 'Total'
+	String get total => 'Total';
+}
+
 // Path: studio.onglets
 class Traductions$studio$onglets$fr {
 	Traductions$studio$onglets$fr.internal(this._root);
@@ -65927,6 +66058,99 @@ class Traductions$carteMembre$carte$roles$fr {
 
 	/// fr: 'Direction'
 	String get direction => 'Direction';
+}
+
+// Path: documentsAttestes.demarches.collaboration
+class Traductions$documentsAttestes$demarches$collaboration$fr {
+	Traductions$documentsAttestes$demarches$collaboration$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Attestation de collaboration indépendante'
+	String get titre => 'Attestation de collaboration indépendante';
+
+	/// fr: 'collabore avec elle comme enseignant indépendant, prestataire de services, depuis le {date}.'
+	String phrase({required Object date}) => 'collabore avec elle comme enseignant indépendant, prestataire de services, depuis le ${date}.';
+
+	/// fr: 'collabore avec elle comme enseignante indépendante, prestataire de services, depuis le {date}.'
+	String phraseFeminin({required Object date}) => 'collabore avec elle comme enseignante indépendante, prestataire de services, depuis le ${date}.';
+
+	/// fr: 'Sa mission : enseigner le Coran en ligne, en direct, à des élèves de l'académie.'
+	String get mission => 'Sa mission : enseigner le Coran en ligne, en direct, à des élèves de l\'académie.';
+
+	/// fr: 'Contrat signé le'
+	String get contrat => 'Contrat signé le';
+
+	/// fr: 'Classes confiées à ce jour'
+	String get classes => 'Classes confiées à ce jour';
+
+	/// fr: 'Cette personne exerce à titre indépendant. Ce papier n'est pas un contrat de travail. Il ne promet ni revenu ni nombre de séances, et ne donne droit à aucun visa ni titre de séjour : seules les autorités décident.'
+	String get mention => 'Cette personne exerce à titre indépendant. Ce papier n\'est pas un contrat de travail. Il ne promet ni revenu ni nombre de séances, et ne donne droit à aucun visa ni titre de séjour : seules les autorités décident.';
+}
+
+// Path: documentsAttestes.demarches.activite
+class Traductions$documentsAttestes$demarches$activite$fr {
+	Traductions$documentsAttestes$demarches$activite$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Relevé d'activité'
+	String get titre => 'Relevé d\'activité';
+
+	/// fr: 'Séances données par {nom}, matricule {matricule}, à titre indépendant, du {debut} au {fin}.'
+	String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'Séances données par ${nom}, matricule ${matricule}, à titre indépendant, du ${debut} au ${fin}.';
+
+	/// fr: 'Les minutes sont mesurées par la salle de l'académie, jamais déclarées à la main.'
+	String get source => 'Les minutes sont mesurées par la salle de l\'académie, jamais déclarées à la main.';
+
+	/// fr: 'Ce relevé montre une activité, pas un revenu. Il ne dit rien des autres activités de la personne.'
+	String get mention => 'Ce relevé montre une activité, pas un revenu. Il ne dit rien des autres activités de la personne.';
+}
+
+// Path: documentsAttestes.demarches.versements
+class Traductions$documentsAttestes$demarches$versements$fr {
+	Traductions$documentsAttestes$demarches$versements$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Relevé des versements'
+	String get titre => 'Relevé des versements';
+
+	/// fr: 'Sommes envoyées par Rewayah Academy à {nom}, matricule {matricule}, à titre indépendant, du {debut} au {fin}.'
+	String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'Sommes envoyées par Rewayah Academy à ${nom}, matricule ${matricule}, à titre indépendant, du ${debut} au ${fin}.';
+
+	/// fr: 'Versé le'
+	String get verseLe => 'Versé le';
+
+	/// fr: 'Pour le mois de'
+	String get pour => 'Pour le mois de';
+
+	/// fr: 'Moyen'
+	String get moyen => 'Moyen';
+
+	/// fr: 'Référence'
+	String get reference => 'Référence';
+
+	/// fr: 'Montant'
+	String get montant => 'Montant';
+
+	/// fr: 'Virement bancaire'
+	String get virement => 'Virement bancaire';
+
+	/// fr: 'Paiement mobile'
+	String get mobile => 'Paiement mobile';
+
+	/// fr: 'Autre moyen'
+	String get autre => 'Autre moyen';
+
+	/// fr: 'Ce relevé n'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l'académie a envoyé, pas ce que la banque a reçu.'
+	String get mention => 'Ce relevé n\'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l\'académie a envoyé, pas ce que la banque a reçu.';
 }
 
 // Path: salle.preparation.eleve.guidee
