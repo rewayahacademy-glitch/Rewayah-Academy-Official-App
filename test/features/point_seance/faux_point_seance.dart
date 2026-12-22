@@ -113,6 +113,8 @@ class FauxPointSeance implements PortPointSeance {
     this.point,
     this.historiqueRendu,
     this.aFaireRendus = const <PointAFaire>[],
+    this.etatsRendus = const EtatsPoints(),
+    this.erreurListe = false,
     this.erreurLecture = false,
     this.refus,
   });
@@ -125,6 +127,12 @@ class FauxPointSeance implements PortPointSeance {
 
   /// Les points a faire.
   List<PointAFaire> aFaireRendus;
+
+  /// La regle et l'etat des seances recentes.
+  EtatsPoints etatsRendus;
+
+  /// Les lectures de l'accueil (points a faire, etats) echouent.
+  bool erreurListe;
 
   /// La lecture echoue.
   bool erreurLecture;
@@ -163,7 +171,16 @@ class FauxPointSeance implements PortPointSeance {
   }
 
   @override
-  Future<List<PointAFaire>> aFaire() async => aFaireRendus;
+  Future<List<PointAFaire>> aFaire() async {
+    if (erreurListe) throw StateError('points a faire');
+    return aFaireRendus;
+  }
+
+  @override
+  Future<EtatsPoints> etats() async {
+    if (erreurListe) throw StateError('etats des points');
+    return etatsRendus;
+  }
 
   @override
   Future<HistoriqueSeances?> historique(String eleveId) async {

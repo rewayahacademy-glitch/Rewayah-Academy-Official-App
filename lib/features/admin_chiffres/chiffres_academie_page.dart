@@ -26,6 +26,7 @@ import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/port_chiffres_academie.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -97,8 +98,11 @@ class ChiffresAcademiePage extends ConsumerStatefulWidget {
 }
 
 class _EtatPage extends ConsumerState<ChiffresAcademiePage>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, RelitAuTirage {
   late final LectureRythmee<ChiffresAcademie> _lecture;
+
+  @override
+  void relireAuTirage() => _lecture.relire();
 
   @override
   void initState() {

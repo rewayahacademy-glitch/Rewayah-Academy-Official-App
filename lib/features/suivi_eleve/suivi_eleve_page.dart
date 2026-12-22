@@ -33,6 +33,7 @@ import '../pause_famille/entree_pause.dart';
 import '../point_seance/historique_seances.dart';
 import '../suivi_foyer/carte_messages_academie.dart';
 import '../suivi_foyer/carte_suivi_pedagogique.dart';
+import '../suivi_foyer/composants_historique.dart' show SuiteHistorique;
 import '../suivi_foyer/filtres_historique.dart' show libelleStatut, statutDe;
 import '../suivi_foyer/vue_suivi_foyer.dart';
 import 'entree_bibliotheque.dart';
@@ -94,6 +95,7 @@ class _SuiviElevePageEtat extends ConsumerState<SuiviElevePage> {
       seances: seances.value ?? const <Seance>[],
       presences: presences.value,
       maintenant: _maintenant,
+      plafond: plafondSuiviFoyer * ref.watch(pagesSuiviProvider),
     );
 
     return PageShell(
@@ -259,23 +261,31 @@ class _Corps extends StatelessWidget {
   }
 }
 
-class _PiedDePage extends StatelessWidget {
+class _PiedDePage extends ConsumerWidget {
   const _PiedDePage({required this.vue});
 
   final VueSuiviFoyer vue;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
     final TextStyle style =
         Theme.of(context).textTheme.bodySmall ?? const TextStyle();
-    return Text(
-      vue.tronquee
-          ? t.eleve.suivi.tronquee(nombre: '${vue.total}')
-          : (vue.total == 1
-                ? t.eleve.suivi.finUn
-                : t.eleve.suivi.fin(nombre: '${vue.total}')),
-      style: palette.inkMuted.applyTo(style),
+    final AsyncValue<List<Seance>> lues = ref.watch(seancesDeMonSuiviProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          vue.tronquee
+              ? t.eleve.suivi.tronquee(nombre: '${vue.total}')
+              : (vue.total == 1
+                    ? t.eleve.suivi.finUn
+                    : t.eleve.suivi.fin(nombre: '${vue.total}')),
+          style: palette.inkMuted.applyTo(style),
+        ),
+        SuiteHistorique(lues: lues),
+      ],
     );
   }
 }

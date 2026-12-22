@@ -10664,6 +10664,7 @@
     "bureauRestreint": "Here is the first page you can open. The management can give you other rights."
   },
   "historique": {
+    "suite": "Show more",
     "titre": "History",
     "detailSeance": "Session details",
     "segments": {
@@ -10739,7 +10740,6 @@
       "videPhraseFoyer": "The past sessions of the student profiles will appear here.",
       "filtreVideTitre": "No session matches",
       "filtreVidePhrase": "Change the filters to find the other sessions.",
-      "tronquee": "The {nombre} most recent sessions are shown.",
       "ouvrir": "Session of {date}, {classe}, {etat}",
       "etatAvecMotif": "{etat}: {motif}"
     },
@@ -11492,6 +11492,8 @@
       "semantique": "Country: {pays}"
     },
     "classes": {
+      "pointAFaire": "End-of-session check to do",
+      "rappelPoint": "An end-of-session check remains to be written",
       "titre": "Classes",
       "vide": "No class assigned",
       "videDetail": "Confirmed classes will appear here.",
@@ -11516,7 +11518,7 @@
       },
       "remplacement": "Replacement",
       "rappelCahier": "A handover notebook remains to be approved",
-      "cahierAValider": "End-of-session check to do",
+      "cahierAValider": "Handover notebook to approve",
       "titreClasse": "Class {nom}",
       "publicEnfants": "Children",
       "publicAdultes": "Adults",
@@ -11649,6 +11651,8 @@
       "horsLigne": "The photo can be sent when the connection is back."
     },
     "journee": {
+      "erreurPartiellePlusieurs": "Part of this page could not be loaded: prayer times, breaks, or what remains to finish. Your sessions shown are up to date. Try again in a moment.",
+      "erreurPartiellePoints": "Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.",
       "lancer": "Start the class",
       "preflight": "Check before the class",
       "titre": "Today",
@@ -12102,6 +12106,9 @@
       "horsLigneFeuille": "This slot cannot be saved now. Your choices stay displayed: come back to save it when sending is possible again."
     },
     "ficheGroupe": {
+      "pointEnvoye": "Sent",
+      "pointAttendu": "To write",
+      "pointTitre": "Last end-of-session check",
       "reglagesClasse": "Class settings",
       "reglagesClasseDetail": "Break during the session, class cards, surahs to withdraw",
       "reglagesDeplier": "Open",
@@ -14166,6 +14173,15 @@
     }
   },
   "suiviDemandes": {
+    "retrait": {
+      "lien": "Withdraw the request",
+      "question": "Withdraw {dePrenom}'s request?",
+      "consequence": "The management will stop working on it. If you have already paid the first month for this request, it is returned to you in full. You can choose another time slot whenever you like.",
+      "confirmer": "Withdraw the request",
+      "garder": "Keep the request",
+      "fait": "{dePrenom}'s request is withdrawn.",
+      "echec": "The request was not withdrawn. It may already have moved forward: check its step, then try again."
+    },
     "garantie": {
       "titre": "First month",
       "etatAPayer": "To pay",
@@ -14562,6 +14578,7 @@
           "retourListe": "Back to the list"
         }
       },
+      "conversationsNonLues(plural, param=n)": {"one": "{n} unread conversation", "other": "{n} unread conversations"},
       "lexique": {
         "messages": "Messages",
         "messagesMetier": "Messages",
@@ -18741,6 +18758,7 @@
       "demandeHoraireRecue": "A new schedule request needs review.",
       "creneauPersonnalise": "A custom schedule is requested.",
       "pieceIdentite": "An ID document needs checking.",
+      "messageRecu": "You have a new message.",
       "messageCandidat": "A candidate has written to you: reply in Messages.",
       "signalementEleve": "A report is waiting for your decision.",
       "suppressionCompte": "An account deletion is requested.",
@@ -22886,6 +22904,10 @@
     }
   },
   "pointSeance": {
+    "voirLecteur": "See the end-of-session check of class {classe}",
+    "voir": "See the end-of-session check",
+    "ecrireLecteur": "Write the end-of-session check of class {classe}",
+    "ecrire": "Write the end-of-session check",
     "titre": "End-of-session check",
     "sousTitre": "{classe}, session of {jour} {numero} {mois}",
     "intro": "Every student present is marked “Followed”. Tap only those who “Need reinforcing”.",

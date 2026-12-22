@@ -203,7 +203,7 @@ const NOUVEAUX = [
   'admission_recue', 'candidature_enseignant_a_examiner', 'demande_horaire_recue', 'creneau_personnalise_demande',
   'piece_identite_deposee', 'signalement_eleve_recu', 'suppression_compte_demandee', 'remplacement_personne_en_salle',
   'paiement_echoue', 'versement_coordonnees_a_valider', 'versement_coordonnees_validees', 'remboursement_demande',
-  'remboursement_echec', 'cahier_en_retard', 'message_candidat_recu',
+  'remboursement_echec', 'cahier_en_retard', 'message_candidat_recu', 'message_recu',
 ]
 // PUSH-TEXTES (07/11/2026) : les evenements du recrutement. Leur contrainte
 // `notifications_evenement_check` est posee par des migrations qui lisent la

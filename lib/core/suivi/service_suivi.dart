@@ -2,17 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../observabilite/journal_dev.dart';
+import '../planning/fenetre_seances.dart';
 import '../planning/service_planning.dart';
 import '../presence/service_presence.dart';
 
-/// Le nombre de cours que le suivi lit d'un coup.
+/// Le nombre de cours d'une page du suivi.
 ///
-/// Une borne, et non une pagination : `TUT-06` repond a « comment se passent les
-/// cours de mes enfants », pas « qu'est-ce qui s'est passe depuis deux ans ». A
-/// raison de deux cours par semaine et par enfant, deux cents lignes couvrent
+/// A raison de deux cours par semaine et par enfant, deux cents lignes couvrent
 /// pres d'un an pour un enfant seul, et deux trimestres pour une fratrie de
-/// trois. Au dela, l'ecran le dit en pied de liste plutot que de laisser croire
-/// a un historique complet.
+/// trois. Au dela, le pied de liste propose « Afficher la suite »
+/// ([pagesSuiviProvider]).
 const int plafondSuiviFoyer = 200;
 
 /// Ce que le suivi lit, et il ne fait que lire.
@@ -39,7 +38,9 @@ abstract interface class ServiceSuivi {
   /// [eleveId] : le profil de l'eleve dont on lit les cours. Donne, la requete
   /// porte `student_id = eleveId` (L2-04). `null` garde la lecture de tout le
   /// foyer, celle du tuteur ; la vue borne deja la lecture cote serveur (L1-04).
-  Future<List<Seance>> seances({String? eleveId});
+  ///
+  /// [pages] : le nombre de pages de [plafondSuiviFoyer] cours a lire.
+  Future<List<Seance>> seances({String? eleveId, int pages = 1});
 
   /// La presence des membres du foyer sur ces memes cours.
   ///
@@ -47,7 +48,7 @@ abstract interface class ServiceSuivi {
   /// refusee, reponse illisible. `null` n'est pas une liste vide -- une liste
   /// vide dit « aucune ligne », `null` dit « je ne sais pas », et l'ecran
   /// affichera l'inconnu plutot qu'une absence (invariant J3).
-  Future<List<PresenceParticipant>?> presences();
+  Future<List<PresenceParticipant>?> presences({int pages = 1});
 }
 
 /// L'implementation reelle.
@@ -58,33 +59,47 @@ class ServiceSuiviSupabase implements ServiceSuivi {
   final SupabaseClient _client;
 
   @override
-  Future<List<Seance>> seances({String? eleveId}) async {
+  Future<List<Seance>> seances({String? eleveId, int pages = 1}) async {
     // Lecture volontaire de tout le foyer (tuteur) quand [eleveId] est nul :
     // la vue filtre par role cote serveur (L1-04). Pour un eleve, le filtre
     // `student_id` est ajoute ici, pas dans l'appelant (L2-04).
-    var requete = _client.from('mes_seances_v').select();
-    if (eleveId != null) {
-      requete = requete.eq('student_id', eleveId);
-    }
-    final List<Map<String, dynamic>> lignes = await requete
-        .order('started_at', ascending: false)
-        .limit(plafondSuiviFoyer);
+    final List<Map<String, dynamic>> lignes = await lireParPages(
+      (int de, int a) {
+        var requete = _client.from('mes_seances_v').select();
+        if (eleveId != null) {
+          requete = requete.eq('student_id', eleveId);
+        }
+        return requete
+            .order('started_at', ascending: false)
+            .order('session_id', ascending: false)
+            .order('student_id', ascending: false)
+            .range(de, a);
+      },
+      taille: plafondSuiviFoyer,
+      pagesMax: pages,
+    );
     return lignes.map(Seance.depuisJson).toList();
   }
 
   @override
-  Future<List<PresenceParticipant>?> presences() async {
+  Future<List<PresenceParticipant>?> presences({int pages = 1}) async {
     try {
       // Le meme ordre et le meme plafond que les seances, pour que les deux
       // lectures couvrent la meme fenetre : une presence lue sur une fenetre
       // plus courte laisserait les lignes les plus anciennes en « inconnu »
       // alors que la base sait y repondre. Un cours sans ligne rendue reste
       // affichable -- il dit l'inconnu, ce qui est exact.
-      final List<Map<String, dynamic>> lignes = await _client
-          .from('presence_seance_v')
-          .select()
-          .order('started_at', ascending: false)
-          .limit(plafondSuiviFoyer);
+      final List<Map<String, dynamic>> lignes = await lireParPages(
+        (int de, int a) => _client
+            .from('presence_seance_v')
+            .select()
+            .order('started_at', ascending: false)
+            .order('session_id', ascending: false)
+            .order('profile_id', ascending: false)
+            .range(de, a),
+        taille: plafondSuiviFoyer,
+        pagesMax: pages,
+      );
       return lignes.map(PresenceParticipant.depuisJson).toList();
     } catch (erreur) {
       // Aucune exception ne remonte a l'ecran : un historique de cours ne
@@ -96,6 +111,23 @@ class ServiceSuiviSupabase implements ServiceSuivi {
   }
 }
 
+/// Combien de pages d'historique sont montrees : une a l'ouverture, une de plus
+/// a chaque « Afficher la suite ». Un autre compte repart d'une page.
+class PagesSuivi extends Notifier<int> {
+  @override
+  int build() {
+    ref.watch(profilCourantProvider);
+    return 1;
+  }
+
+  /// Montre une page de plus.
+  void suite() => state++;
+}
+
+/// Le nombre de pages d'historique montrees.
+final NotifierProvider<PagesSuivi, int> pagesSuiviProvider =
+    NotifierProvider<PagesSuivi, int>(PagesSuivi.new);
+
 /// Les cours de l'eleve connecte, le plus recent d'abord (L2-04).
 ///
 /// Le profil vient de la session, jamais du role. Sans profil, la lecture
@@ -103,7 +135,9 @@ class ServiceSuiviSupabase implements ServiceSuivi {
 final FutureProvider<List<Seance>> seancesDeMonSuiviProvider =
     FutureProvider<List<Seance>>((Ref ref) {
       final String? eleveId = ref.watch(profilCourantProvider);
-      return ref.watch(serviceSuiviProvider).seances(eleveId: eleveId);
+      return ref
+          .watch(serviceSuiviProvider)
+          .seances(eleveId: eleveId, pages: ref.watch(pagesSuiviProvider));
     });
 
 /// Le service de suivi employe par l'application.
@@ -117,11 +151,15 @@ final Provider<ServiceSuivi> serviceSuiviProvider = Provider<ServiceSuivi>(
 /// [seancesDeMonSuiviProvider] (L2-04).
 final FutureProvider<List<Seance>> seancesDuSuiviProvider =
     FutureProvider<List<Seance>>(
-      (Ref ref) => ref.watch(serviceSuiviProvider).seances(),
+      (Ref ref) => ref
+          .watch(serviceSuiviProvider)
+          .seances(pages: ref.watch(pagesSuiviProvider)),
     );
 
 /// La presence du foyer sur ces cours.
 final FutureProvider<List<PresenceParticipant>?> presenceDuSuiviProvider =
     FutureProvider<List<PresenceParticipant>?>(
-      (Ref ref) => ref.watch(serviceSuiviProvider).presences(),
+      (Ref ref) => ref
+          .watch(serviceSuiviProvider)
+          .presences(pages: ref.watch(pagesSuiviProvider)),
     );

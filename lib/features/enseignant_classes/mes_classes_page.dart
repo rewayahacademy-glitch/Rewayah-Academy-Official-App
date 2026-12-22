@@ -23,6 +23,7 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
+import '../../core/point_seance/port_point_seance.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
@@ -55,7 +56,7 @@ import '../admin_groupes/genre_classe_libelles.dart' show libellePublicClasse;
 import '../attente_classe/entree_presentation_classes.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../journee/journee_page.dart'
-    show entrerEnSalle, maintenantJourneeProvider;
+    show entrerEnSalle, maintenantJourneeProvider, sansPointAEcrire;
 import '../suivi_eleve/entree_bibliotheque.dart';
 
 /// Ce que `mes_groupes_v` ne porte pas encore d'une Classe : son niveau, sa
@@ -132,6 +133,7 @@ class ClasseListee {
     this.seance,
     this.detail = const DetailClasse(),
     this.cahierAValider = false,
+    this.pointAEcrire = false,
   });
 
   /// Le groupe, tel que `mes_groupes_v` le rend.
@@ -148,6 +150,12 @@ class ClasseListee {
 
   /// Vrai quand un cahier de seance de cette Classe n'est pas valide (K-45).
   final bool cahierAValider;
+
+  /// Vrai quand une seance de cette Classe attend son point de fin de seance.
+  final bool pointAEcrire;
+
+  /// Vrai quand il reste quelque chose a ecrire apres un cours.
+  bool get aCompleter => pointAEcrire || cahierAValider;
 }
 
 /// Compose les lignes et les trie selon le doc 04 §12.2 :
@@ -164,6 +172,7 @@ List<ClasseListee> classesTriees({
   required List<CahierEnRetard> cahiers,
   required Map<String, DetailClasse> details,
   required DateTime maintenant,
+  List<PointAFaire> points = const <PointAFaire>[],
 }) {
   final Map<String, SeanceEnseignant> prochaines = <String, SeanceEnseignant>{};
   for (final SeanceEnseignant s in seances) {
@@ -177,8 +186,13 @@ List<ClasseListee> classesTriees({
     final SeanceEnseignant? deja = prochaines[id];
     if (deja == null || s.debut.isBefore(deja.debut)) prochaines[id] = s;
   }
+  // Une seance dont le point est attendu n'attend pas aussi son cahier.
   final Set<String?> aValider = <String?>{
-    for (final CahierEnRetard c in cahiers) c.groupeId,
+    for (final CahierEnRetard c in sansPointAEcrire(cahiers, points))
+      c.groupeId,
+  };
+  final Set<String?> aPointer = <String?>{
+    for (final PointAFaire p in points) p.groupeId,
   };
 
   final List<ClasseListee> lignes = <ClasseListee>[
@@ -188,6 +202,7 @@ List<ClasseListee> classesTriees({
         seance: prochaines[g.id],
         detail: details[g.id] ?? const DetailClasse(),
         cahierAValider: aValider.contains(g.id),
+        pointAEcrire: aPointer.contains(g.id),
       ),
   ];
   lignes.sort((ClasseListee a, ClasseListee b) {
@@ -255,6 +270,8 @@ class MesClassesPage extends ConsumerWidget {
           const <SeanceEnseignant>[];
       final List<CahierEnRetard> cahiers =
           ref.watch(cahiersEnRetardProvider).value ?? const <CahierEnRetard>[];
+      final List<PointAFaire> points =
+          ref.watch(pointsAFaireProvider).value ?? const <PointAFaire>[];
       final Map<String, DetailClasse> details = ref.watch(
         detailsClassesProvider,
       );
@@ -294,6 +311,7 @@ class MesClassesPage extends ConsumerWidget {
             cahiers: cahiers,
             details: details,
             maintenant: maintenant,
+            points: points,
           );
           bool enDirectDe(ClasseListee l, DateTime m) =>
               _cta(
@@ -877,17 +895,18 @@ class _CarteClasse extends ConsumerWidget {
                     Ecart.vSm,
                     Text(etape, style: doux),
                   ],
-                  if (classe.cahierAValider ||
+                  if (classe.aCompleter ||
                       onOuvrir != null ||
                       pied != null) ...<Widget>[
                     Ecart.vMd,
                     const FiletCarte(),
                     Ecart.vMd,
-                    if (classe.cahierAValider) const _CahierAValider(),
-                    if (classe.cahierAValider && pied != null) Ecart.vMd,
+                    if (classe.aCompleter)
+                      _ResteAEcrire(point: classe.pointAEcrire),
+                    if (classe.aCompleter && pied != null) Ecart.vMd,
                     if (pied != null)
                       pied!
-                    else if (!classe.cahierAValider)
+                    else if (!classe.aCompleter)
                       _OuvrirClasse(style: textes.labelLarge),
                   ],
                 ],
@@ -1005,11 +1024,12 @@ class _LigneClasse extends ConsumerWidget {
                     ),
                   Text(_joursEtHeure(classe, seances), style: doux),
                   Text(isolerSens(_effectif(classe)), style: doux),
-                  if (classe.cahierAValider ||
+                  if (classe.aCompleter ||
                       classe.detail.remplacement) ...<Widget>[
                     Ecart.vXs,
                     MarquesClasse(
                       cahierAValider: classe.cahierAValider,
+                      pointAEcrire: classe.pointAEcrire,
                       remplacement: classe.detail.remplacement,
                     ),
                   ],
@@ -1196,8 +1216,12 @@ class MarquesClasse extends StatelessWidget {
     required this.cahierAValider,
     required this.remplacement,
     super.key,
+    this.pointAEcrire = false,
     this.enDirect = false,
   });
+
+  /// Une seance de la Classe attend son point de fin de seance.
+  final bool pointAEcrire;
 
   /// La seance de la Classe se tient (« En direct », ON-AIR-1).
   final bool enDirect;
@@ -1220,7 +1244,7 @@ class MarquesClasse extends StatelessWidget {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: <Widget>[
       if (enDirect) const PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
-      if (cahierAValider) const _CahierAValider(),
+      if (pointAEcrire || cahierAValider) _ResteAEcrire(point: pointAEcrire),
       if (remplacement)
         StatusPill(
           libelle: t.enseignant.classes.remplacement,
@@ -1230,30 +1254,39 @@ class MarquesClasse extends StatelessWidget {
   );
 }
 
-/// Le rappel d'un cahier non valide (K-45) : le point **et** le mot
-/// « Cahier a valider », jamais la couleur seule (WCAG 1.4.1, relecture
-/// d'EN-3). Au ton calme : le mot en texte doux, sans alarme. Lu une seule
-/// fois, par sa phrase complete.
-class _CahierAValider extends StatelessWidget {
-  const _CahierAValider();
+/// Ce qui reste a ecrire apres un cours (K-45) : le point de fin de seance, ou
+/// le cahier d'une seance qui n'attend pas de point. La pastille **et** le mot,
+/// jamais la couleur seule (WCAG 1.4.1). Au ton calme, sans alarme. Lu une
+/// seule fois, par sa phrase complete.
+class _ResteAEcrire extends StatelessWidget {
+  const _ResteAEcrire({required this.point});
+
+  final bool point;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
+    final String phrase = point
+        ? t.enseignant.classes.rappelPoint
+        : t.enseignant.classes.rappelCahier;
     return Semantics(
-      key: const ValueKey<String>('classes-cahier-a-valider'),
-      label: t.enseignant.classes.rappelCahier,
+      key: ValueKey<String>(
+        point ? 'classes-point-a-ecrire' : 'classes-cahier-a-valider',
+      ),
+      label: phrase,
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          PointRappel(libelle: t.enseignant.classes.rappelCahier),
+          PointRappel(libelle: phrase),
           Ecart.hXs,
           // Entre les mots, jamais dans « transmission » (lecon 8).
           Flexible(
             child: TexteSansCoupure(
-              t.enseignant.classes.cahierAValider,
+              point
+                  ? t.enseignant.classes.pointAFaire
+                  : t.enseignant.classes.cahierAValider,
               style: palette.inkMuted.applyTo(
                 textes.labelMedium ?? const TextStyle(),
               ),

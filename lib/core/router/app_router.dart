@@ -4206,6 +4206,29 @@ class _CoquilleNavigation extends ConsumerWidget {
     return rang == -1 ? null : rang;
   }
 
+  /// [destinations], l'onglet Messages portant le nombre de conversations non
+  /// lues de la personne.
+  static List<Destination> _avecMessagesNonLus(
+    WidgetRef ref,
+    List<Destination> destinations,
+  ) {
+    bool messages(Destination d) =>
+        d.chemin == Routes.tuteurMessages ||
+        d.chemin == Routes.enseignantMessages;
+    if (!destinations.any(messages)) return destinations;
+    final int nonLus = ref.watch(nonLusMessagesProvider).value ?? 0;
+    if (nonLus == 0) return destinations;
+    return <Destination>[
+      for (final Destination d in destinations)
+        messages(d)
+            ? d.avecCompteur(
+                nonLus,
+                lu: t.com.socle.conversationsNonLues(n: nonLus),
+              )
+            : d,
+    ];
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // WEB-BUREAU : les libelles des destinations viennent de `t.*`, lus a la
@@ -4232,10 +4255,12 @@ class _CoquilleNavigation extends ConsumerWidget {
         sessionProvider.select((SessionState s) => s.eleveAutonome),
       ),
     );
-    final List<Destination> visibles = destinationsPour(
-      role: role,
-      mode: mode,
-      eleveAdulte: eleveAdulte,
+    // Un message attend : son nombre se lit sur l'onglet Messages, partout,
+    // comme chez le candidat et la direction. Sans onglet Messages, rien
+    // n'est lu.
+    final List<Destination> visibles = _avecMessagesNonLus(
+      ref,
+      destinationsPour(role: role, mode: mode, eleveAdulte: eleveAdulte),
     );
     // COM-F-Q5 : sur la page des notifications, la cloche est la seule
     // entree active. La page vit sous une branche (la Journee, l'Accueil),

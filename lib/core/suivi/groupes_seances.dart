@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../observabilite/journal_dev.dart';
+import '../planning/fenetre_seances.dart';
 import 'service_suivi.dart';
 
 /// La classe de chaque seance du foyer : son identifiant et son nom
@@ -39,7 +40,7 @@ abstract interface class ServiceGroupesSeances {
   /// d'abord, plafond [plafondSuiviFoyer]). `null` quand la lecture est
   /// indisponible : l'ecran dit alors « Classe non disponible », jamais une
   /// erreur d'ecran.
-  Future<Map<String, ClasseDUneSeance>?> classesDesSeances();
+  Future<Map<String, ClasseDUneSeance>?> classesDesSeances({int pages = 1});
 }
 
 /// L'implementation reelle, sous RLS.
@@ -51,16 +52,24 @@ class ServiceGroupesSeancesSupabase implements ServiceGroupesSeances {
   final SupabaseClient Function() _client;
 
   @override
-  Future<Map<String, ClasseDUneSeance>?> classesDesSeances() async {
+  Future<Map<String, ClasseDUneSeance>?> classesDesSeances({
+    int pages = 1,
+  }) async {
     try {
       // Le sens du tri s'ecrit : postgrest trie en DESCENDANT sans consigne
       // (registre, section 1 ter bis). Ici le descendant est voulu, pour
       // couvrir la meme fenetre que le suivi.
-      final List<Map<String, dynamic>> lignes = await _client()
-          .from('mes_seances_v')
-          .select('session_id, groupe_id, groupe_libelle')
-          .order('started_at', ascending: false)
-          .limit(plafondSuiviFoyer);
+      final List<Map<String, dynamic>> lignes = await lireParPages(
+        (int de, int a) => _client()
+            .from('mes_seances_v')
+            .select('session_id, groupe_id, groupe_libelle')
+            .order('started_at', ascending: false)
+            .order('session_id', ascending: false)
+            .order('student_id', ascending: false)
+            .range(de, a),
+        taille: plafondSuiviFoyer,
+        pagesMax: pages,
+      );
       return classesDepuisVue(lignes);
     } catch (erreur) {
       journalDev(
@@ -128,5 +137,7 @@ final Provider<ServiceGroupesSeances> serviceGroupesSeancesProvider =
 /// Seance vers classe (identifiant et nom), `null` si indisponible.
 final FutureProvider<Map<String, ClasseDUneSeance>?> groupesDesSeancesProvider =
     FutureProvider<Map<String, ClasseDUneSeance>?>(
-      (Ref ref) => ref.watch(serviceGroupesSeancesProvider).classesDesSeances(),
+      (Ref ref) => ref
+          .watch(serviceGroupesSeancesProvider)
+          .classesDesSeances(pages: ref.watch(pagesSuiviProvider)),
     );

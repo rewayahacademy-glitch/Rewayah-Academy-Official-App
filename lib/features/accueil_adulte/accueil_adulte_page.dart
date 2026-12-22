@@ -43,6 +43,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/apparition_douce.dart';
@@ -147,9 +148,8 @@ final FutureProvider<AccueilAdulteVM> accueilAdulteProvider =
       (Ref ref) => ref
           .watch(portEspaceAdulteProvider)
           .accueil(limite: AccueilAdultePage.limite),
-      // Aucune relance automatique (Riverpod 3) : une capacite absente ne
-      // revient pas en insistant ; « Reessayer » relit a la demande.
-      retry: (int _, Object _) => null,
+      // Une coupure passagere se relance seule ; une capacite absente, jamais.
+      retry: relanceBornee,
     );
 
 /// La capacite « accueil de l'eleve adulte » du compte connecte
@@ -195,7 +195,20 @@ class AccueilAdultePage extends ConsumerWidget {
     this.onVoirMaClasse,
     this.onMesFinances,
     this.onRetourAccueilFamille,
+    this.messagesNonLus = 0,
+    this.onMessages,
   });
+
+  /// Le nombre de conversations non lues. Sa barre n'a pas d'onglet Messages :
+  /// une reponse de l'enseignant ou de la direction s'annonce ici, et
+  /// seulement quand elle attend.
+  final int messagesNonLus;
+
+  /// Ouvre les conversations non lues. Nul : pas de ligne (D9).
+  final VoidCallback? onMessages;
+
+  /// La cle de la ligne des conversations non lues.
+  static const Key messagesKey = Key('adulte.accueil.messages');
 
   /// Revient a l'Accueil famille (ONBOARDING-TUTEUR, 09/11/2026) : le tuteur qui
   /// suit aussi des cours a un foyer a retrouver. Nul : pas de carte (D9).
@@ -252,9 +265,13 @@ class AccueilAdultePage extends ConsumerWidget {
     // Hors ligne se dit une fois (EA-HL-DOUBLE-1) : le bandeau de `PageShell`
     // le dit ; une lecture deja faite reste affichee, et sans elle le bloc dit
     // ce qui manque. Une capacite absente reste dite indisponible.
+    // La veille relit cet accueil a chaque changement de classe ou de seance :
+    // une relecture ratee ne remplace jamais « Rejoindre » par un echec. Seule
+    // une capacite retiree par le serveur ferme la page.
+    final AsyncValue<AccueilAdulteVM> lue = ref.watch(accueilAdulteProvider);
     final AsyncValue<AccueilAdulteVM> lecture = lectureHorsLigne(
-      ref.watch(accueilAdulteProvider),
-      horsLigne: horsLigne,
+      lue,
+      horsLigne: horsLigne || lue.error is! CapaciteIndisponible,
     );
     final AccueilAdulteVM? vue = lecture.value;
     void relire() => ref.invalidate(accueilAdulteProvider);
@@ -294,6 +311,8 @@ class AccueilAdultePage extends ConsumerWidget {
         onMesFinances: onMesFinances,
         onRetourAccueilFamille: onRetourAccueilFamille,
         child: _AvecSuiviAttente(
+          messagesNonLus: messagesNonLus,
+          onMessages: onMessages,
           child: echecHorsLigne
               ? EtatSansDonnees(
                   key: sansDonneesKey,
@@ -323,8 +342,14 @@ class AccueilAdultePage extends ConsumerWidget {
 /// SUIVI-ATTENTE (S6) : le suivi de l'attente de la classe en tete de
 /// l'accueil, tant qu'il n'est pas termine ; silencieux sans demande.
 class _AvecSuiviAttente extends StatelessWidget {
-  const _AvecSuiviAttente({required this.child});
+  const _AvecSuiviAttente({
+    required this.messagesNonLus,
+    required this.onMessages,
+    required this.child,
+  });
 
+  final int messagesNonLus;
+  final VoidCallback? onMessages;
   final Widget child;
 
   @override
@@ -332,6 +357,19 @@ class _AvecSuiviAttente extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
+      if (messagesNonLus > 0 && onMessages != null) ...<Widget>[
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LienFleche(
+            key: AccueilAdultePage.messagesKey,
+            icone: AppIcons.discussion,
+            libelle: t.com.socle.conversationsNonLues(n: messagesNonLus),
+            alignerEnDebut: true,
+            onPress: onMessages,
+          ),
+        ),
+        Ecart.vMd,
+      ],
       const CarteSuiviAttente(chemins: CheminsAttente.adulte),
       // H14-C (directeur, 18/12/2026 : « sans oublier les élèves/famille ») :
       // une ligne discrète sous la salutation, rendue seulement sur un

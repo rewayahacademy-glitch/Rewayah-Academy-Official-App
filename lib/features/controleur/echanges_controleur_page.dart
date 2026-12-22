@@ -7,9 +7,12 @@
 // remplace. Titre d'un fil : « {Classe} · {date de la mission} », jamais un
 // nom de personne (UX_REVIEW_08 question 7).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -58,8 +61,8 @@ class EchangesControleurPage extends ConsumerStatefulWidget {
       _EchangesControleurPageState();
 }
 
-class _EchangesControleurPageState
-    extends ConsumerState<EchangesControleurPage> {
+class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
+    with RelitAuTirage {
   String? _mission;
   AsyncValue<List<FilEchange>> _liste =
       const AsyncValue<List<FilEchange>>.loading();
@@ -78,10 +81,19 @@ class _EchangesControleurPageState
     }
   }
 
-  Future<void> _chargerListe() async {
-    setState(() => _liste = const AsyncValue<List<FilEchange>>.loading());
+  @override
+  void relireAuTirage() {
+    if (_mission == null) unawaited(_chargerListe(silencieux: true));
+  }
+
+  /// [silencieux] : la liste deja lue reste affichee, un echec la garde.
+  Future<void> _chargerListe({bool silencieux = false}) async {
+    if (!silencieux) {
+      setState(() => _liste = const AsyncValue<List<FilEchange>>.loading());
+    }
     final AsyncValue<List<FilEchange>> v = await AsyncValue.guard(_port.fils);
-    if (mounted) setState(() => _liste = v);
+    if (!mounted || (silencieux && v.hasError && _liste.hasValue)) return;
+    setState(() => _liste = v);
   }
 
   Future<void> _ouvrir(String missionId) async {

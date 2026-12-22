@@ -19,6 +19,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../capacites/capacite_indisponible.dart';
 import '../domain/enums.dart';
+import '../fraicheur/lectures_vivantes.dart' show lectureFixe;
 
 /// Le contrat en vigueur pour une sorte.
 @immutable
@@ -466,7 +467,7 @@ final traductionContratProvider = FutureProvider.autoDispose
         cle.version,
         cle.locale,
       );
-    });
+    }, name: lectureFixe);
 
 /// Le nom complet comme le serveur le compose (`concat_ws(' ', btrim(prenom),
 /// btrim(nom))`, migration 20261108400000) : vide si les deux manquent.

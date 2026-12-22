@@ -90,10 +90,30 @@ class PointSeanceSupabase implements PortPointSeance {
         if (e is Map && DateTime.tryParse('${e['debut']}') != null)
           PointAFaire(
             seanceId: '${e['session_id']}',
+            groupeId: e['groupe_id'] as String?,
             classe: e['classe'] as String? ?? '',
             debut: DateTime.parse('${e['debut']}').toLocal(),
           ),
     ];
+  }
+
+  @override
+  Future<EtatsPoints> etats() async {
+    try {
+      return EtatsPoints.depuisLecture(
+        await _client.rpc<Object?>('mes_etats_points_seance'),
+      );
+    } on PostgrestException catch (e) {
+      // Fonction pas encore installee : la liste des points a faire suffit a
+      // ouvrir le point plutot que le cahier.
+      if (e.code != 'PGRST202' && e.code != '42883') rethrow;
+      return EtatsPoints(
+        seances: <String, EtatPoint>{
+          for (final PointAFaire p in await aFaire())
+            p.seanceId: EtatPoint.aEcrire,
+        },
+      );
+    }
   }
 
   @override

@@ -60,6 +60,20 @@ class Destination {
   /// qui sait ce qu'il compte.
   final String? compteurLu;
 
+  /// La meme destination, avec [nombre] en pastille ; [lu] pour le lecteur
+  /// d'ecran.
+  Destination avecCompteur(int nombre, {required String lu}) => Destination(
+    libelle: libelle,
+    icone: icone,
+    chemin: chemin,
+    enPied: enPied,
+    essentielle: essentielle,
+    nouveaute: nouveaute,
+    compte: compte,
+    compteur: nombre,
+    compteurLu: lu,
+  );
+
   /// Vrai quand une pastille de [compteur] est a poser.
   bool get aCompteur => (compteur ?? 0) > 0;
 

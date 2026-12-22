@@ -10,8 +10,10 @@
 /// | avant l'ouverture de la salle                  | [preparer]      |
 /// | salle ouverte, jusqu'a la fin (et au-dela tant  | [rejoindre]     |
 /// | que la salle est ouverte : le cours deborde)   |                 |
-/// | salle fermee, cahier qui la couvre manquant(*)| [remplirCahier] |
-/// | salle fermee, cahier qui la couvre depose (*)  | [voirCahier]    |
+/// | salle fermee, point de fin de seance attendu   | [remplirPoint]  |
+/// | salle fermee, point envoye                     | [voirPoint]     |
+/// | sinon, cahier qui la couvre manquant (*)       | [remplirCahier] |
+/// | sinon, cahier qui la couvre depose (*)         | [voirCahier]    |
 /// | seance annulee ou enseignant absent            | [voirClasse]    |
 ///
 /// (*) La regle est celle du serveur (`private.cahier_semaine_couvert`) : le
@@ -20,6 +22,7 @@
 library;
 
 import '../domain/enums.dart';
+import '../point_seance/port_point_seance.dart' show EtatPoint;
 import '../tc_horloge/fenetre_seance.dart';
 import '../video/pre_vol.dart' show seuleAvantSalleOuverte;
 import 'modeles_enseignant.dart';
@@ -33,6 +36,13 @@ enum EtatCtaSeance {
   /// salle ».
   rejoindre,
 
+  /// Temps ecoule, point de fin de seance attendu : « Ecrire le point de fin
+  /// de seance » (le versement du mois en depend, jamais du cahier).
+  remplirPoint,
+
+  /// Point envoye : « Voir le point de fin de seance », en lien discret.
+  voirPoint,
+
   /// Temps ecoule, cahier non depose : « Remplir le cahier de transmission »
   /// (obligatoire).
   remplirCahier,
@@ -41,7 +51,13 @@ enum EtatCtaSeance {
   voirCahier,
 
   /// La seance n'aura pas lieu : « Voir la Classe ».
-  voirClasse,
+  voirClasse;
+
+  /// Il reste quelque chose a ecrire apres le cours.
+  bool get aCompleter => this == remplirPoint || this == remplirCahier;
+
+  /// Ce qui etait a ecrire apres le cours l'est.
+  bool get complete => this == voirPoint || this == voirCahier;
 }
 
 /// L'etat du bouton, avec ce qu'il faut pour la pastille.
@@ -84,6 +100,11 @@ bool? salleOuverteSelon(StatutSeance? statut) => switch (statut) {
 /// celui que la base a decide : il l'emporte sur l'heure quand il dit que la
 /// salle est ouverte (un cours qui deborde garde « Rejoindre la salle ») ou
 /// close (un cours termine en avance passe au cahier).
+///
+/// [point] : ce que le serveur dit du point de fin de seance. Tant qu'il est
+/// attendu, ou que son etat n'est pas connu alors que la regle s'applique, le
+/// bouton mene au point : envoyer un cahier a sa place laisserait la paie en
+/// attente.
 CtaSeance ctaSeance({
   required DateTime maintenant,
   required DateTime debut,
@@ -92,6 +113,7 @@ CtaSeance ctaSeance({
   required Duration fenetreAcces,
   required Duration graceApresFin,
   StatutSeance? statut,
+  EtatPoint point = EtatPoint.horsRegle,
 }) {
   if ((statut?.estAnnulee ?? false) ||
       statut == StatutSeance.enseignantAbsent) {
@@ -132,13 +154,27 @@ CtaSeance ctaSeance({
       enDirect: true,
     ),
     PhaseSeance.terminee => CtaSeance(
-      etat: cahierDepose
-          ? EtatCtaSeance.voirCahier
-          : EtatCtaSeance.remplirCahier,
+      etat: switch (_pointSelonStatut(point, statut)) {
+        EtatPoint.aEcrire || EtatPoint.inconnu => EtatCtaSeance.remplirPoint,
+        // Le point ne tient lieu de cahier que si le reglage le dit : sinon
+        // le serveur attend encore le cahier.
+        EtatPoint.envoye when cahierDepose => EtatCtaSeance.voirPoint,
+        EtatPoint.envoye || EtatPoint.sansPresent || EtatPoint.horsRegle =>
+          cahierDepose ? EtatCtaSeance.voirCahier : EtatCtaSeance.remplirCahier,
+      },
       enDirect: false,
     ),
   };
 }
+
+/// Eleve absent ou incident technique : le serveur n'attendra jamais de point
+/// pour cette seance ; un etat inconnu n'y mene donc pas, le cahier reste du.
+EtatPoint _pointSelonStatut(EtatPoint point, StatutSeance? statut) =>
+    point == EtatPoint.inconnu &&
+        (statut == StatutSeance.eleveAbsent ||
+            statut == StatutSeance.incidentTechnique)
+    ? EtatPoint.horsRegle
+    : point;
 
 /// C1-FENETRE (revue du pilote, 04/12/2026, point 1) : « Essayer la camera et
 /// le micro » ou « Rejoindre la salle » se decidait a l'heure du SERVEUR
@@ -172,6 +208,7 @@ CtaSeance ctaDeSeance(
   required Duration fenetreAcces,
   required Duration graceApresFin,
   Duration Function(String? groupeId)? graceDe,
+  EtatPoint Function(SeanceEnseignant seance)? pointDe,
 }) => ctaSeance(
   maintenant: maintenant,
   debut: seance.debut,
@@ -183,18 +220,19 @@ CtaSeance ctaDeSeance(
   fenetreAcces: fenetreAcces,
   // S08 : le depassement reglage de la Classe, quand il est lu ; sinon le repli.
   graceApresFin: graceDe?.call(seance.groupeId) ?? graceApresFin,
+  point: pointDe?.call(seance) ?? EtatPoint.horsRegle,
 );
 
 /// La seance que la carte « Prochaine seance » doit montrer.
 ///
 /// Dans l'ordre :
 /// 1. la seance dont la salle est ouverte (en cours, ou qui deborde) ;
-/// 2. la seance du jour dont le temps est ecoule et dont le cahier manque
-///    (obligatoire : il passe avant la suivante, tant que la salle de la
+/// 2. la seance du jour dont le temps est ecoule et dont le point ou le cahier
+///    manque (obligatoire : il passe avant la suivante, tant que la salle de la
 ///    suivante n'est pas ouverte) ;
 /// 3. la prochaine seance a venir ;
-/// 4. a defaut de seance a venir, la derniere seance du jour dont le cahier
-///    est depose (« Voir le cahier »).
+/// 4. a defaut de seance a venir, la derniere seance du jour dont le point ou
+///    le cahier est envoye.
 ///
 /// Une seance annulee n'est jamais retenue, ni un cours sans seance en base
 /// ([SeanceEnseignant.aCreer]) dont le temps est ecoule.
@@ -204,6 +242,7 @@ SeanceEnseignant? seanceDeLaCarte(
   required Duration fenetreAcces,
   required Duration graceApresFin,
   Duration Function(String? groupeId)? graceDe,
+  EtatPoint Function(SeanceEnseignant seance)? pointDe,
 }) {
   Duration graceDeLaSeance(SeanceEnseignant s) =>
       graceDe?.call(s.groupeId) ?? graceApresFin;
@@ -227,6 +266,7 @@ SeanceEnseignant? seanceDeLaCarte(
     fenetreAcces: fenetreAcces,
     graceApresFin: graceApresFin,
     graceDe: graceDe,
+    pointDe: pointDe,
   );
   bool memeJour(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
@@ -235,16 +275,16 @@ SeanceEnseignant? seanceDeLaCarte(
     if (cta(s).etat == EtatCtaSeance.rejoindre) return s;
   }
   SeanceEnseignant? derniereTerminee;
-  SeanceEnseignant? cahierManquant;
+  SeanceEnseignant? aCompleter;
   SeanceEnseignant? prochaine;
   for (final SeanceEnseignant s in retenues) {
     final EtatCtaSeance etat = cta(s).etat;
     if (etat == EtatCtaSeance.preparer) {
       prochaine ??= s;
     } else if (memeJour(s.debut, maintenant)) {
-      if (etat == EtatCtaSeance.remplirCahier) cahierManquant = s;
-      if (etat == EtatCtaSeance.voirCahier) derniereTerminee = s;
+      if (etat.aCompleter) aCompleter = s;
+      if (etat.complete) derniereTerminee = s;
     }
   }
-  return cahierManquant ?? prochaine ?? derniereTerminee;
+  return aCompleter ?? prochaine ?? derniereTerminee;
 }

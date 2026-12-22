@@ -24,6 +24,8 @@ import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../attente_classe/suivi_attente_page.dart';
+import '../com_messages/non_lus_messages.dart';
+import '../com_messages/port_messages_metier.dart' show NonLusFil;
 import '../foyer/nos_prix_page.dart';
 import '../foyer/recharge_selon_espace.dart';
 import '../foyer/routes_n2_foyer_adulte.dart' show RoutesN2;
@@ -62,29 +64,37 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
   GoRouteSure(
     path: Routes.eleveAdulte,
     builder: (BuildContext contexte, GoRouterState etat) => Consumer(
-      builder: (BuildContext contexte, WidgetRef ref, Widget? _) =>
-          AccueilAdultePage(
-            onRejoindre: (GroupSummaryVM groupe) =>
-                preparerSalleEleve(contexte, groupe),
-            onVoirRessources: (String groupeId) =>
-                GoRouter.of(contexte).go(cheminApprendre(groupe: groupeId)),
-            onVoirDernieresSeances: () =>
-                GoRouter.of(contexte).go(Routes.eleveAdulteSeances),
-            onMesFinances: () => GoRouter.of(contexte).go(Routes.eleveFinances),
-            // N2 (E1) : Ma classe, dans la branche Apprendre.
-            onVoirMaClasse: () =>
-                GoRouter.of(contexte).go(RoutesN2.eleveAdulteClasse),
-            // ONBOARDING-TUTEUR : le retour a l'Accueil famille, pour le
-            // tuteur qui suit aussi des cours (jamais pour un compte
-            // « Moi » : le routeur l'y renverrait).
-            // NAV-FAMILLE-ENSEIGNANT : entre depuis la famille (`retour`), il
-            // y revient, sans que la redirection le renvoie ici.
-            onRetourAccueilFamille: _retourFamille(
-              contexte,
-              montre: ref.watch(retourAccueilFamilleProvider),
-              retour: cheminRetourValide(etat.uri.queryParameters['retour']),
-            ),
+      builder: (BuildContext contexte, WidgetRef ref, Widget? _) {
+        final List<NonLusFil> nonLus = _conversationsNonLues(ref);
+        return AccueilAdultePage(
+          messagesNonLus: nonLus.length,
+          onMessages: () => GoRouter.of(contexte).go(
+            nonLus.length == 1
+                ? Routes.tuteurFilPour(nonLus.single.filId)
+                : Routes.tuteurMessages,
           ),
+          onRejoindre: (GroupSummaryVM groupe) =>
+              preparerSalleEleve(contexte, groupe),
+          onVoirRessources: (String groupeId) =>
+              GoRouter.of(contexte).go(cheminApprendre(groupe: groupeId)),
+          onVoirDernieresSeances: () =>
+              GoRouter.of(contexte).go(Routes.eleveAdulteSeances),
+          onMesFinances: () => GoRouter.of(contexte).go(Routes.eleveFinances),
+          // N2 (E1) : Ma classe, dans la branche Apprendre.
+          onVoirMaClasse: () =>
+              GoRouter.of(contexte).go(RoutesN2.eleveAdulteClasse),
+          // ONBOARDING-TUTEUR : le retour a l'Accueil famille, pour le
+          // tuteur qui suit aussi des cours (jamais pour un compte
+          // « Moi » : le routeur l'y renverrait).
+          // NAV-FAMILLE-ENSEIGNANT : entre depuis la famille (`retour`), il
+          // y revient, sans que la redirection le renvoie ici.
+          onRetourAccueilFamille: _retourFamille(
+            contexte,
+            montre: ref.watch(retourAccueilFamilleProvider),
+            retour: cheminRetourValide(etat.uri.queryParameters['retour']),
+          ),
+        );
+      },
     ),
   ),
   // ADULTE-FICHE : son propre parcours, la page du parcours de la famille
@@ -215,3 +225,10 @@ VoidCallback? _retourFamille(
         : retour,
   );
 }
+
+/// Les conversations non lues de l'adulte qui tient un foyer : ses messages
+/// vivent dans l'espace de la famille. Un compte d'eleve sans foyer n'en a pas.
+List<NonLusFil> _conversationsNonLues(WidgetRef ref) =>
+    ref.watch(sessionProvider.select((SessionState s) => s.aUnFoyer))
+    ? ref.watch(nonLusFilsProvider).value ?? const <NonLusFil>[]
+    : const <NonLusFil>[];

@@ -17,6 +17,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/controle_segmente.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/pressable.dart';
@@ -770,4 +771,41 @@ String? parametreRequete(BuildContext context, String cle) {
   }
   final String? valeur = parametreRouteurSur(context, cle);
   return valeur == null || valeur.isEmpty ? null : valeur;
+}
+
+/// « Afficher la suite » sous un historique de seances : une page de plus, vers
+/// le plus ancien. Rien quand tout est deja montre.
+class SuiteHistorique extends ConsumerWidget {
+  /// Cree le lien ; [lues] : les seances lues, avant tout filtre.
+  const SuiteHistorique({required this.lues, super.key});
+
+  /// La lecture des seances.
+  final AsyncValue<List<Seance>> lues;
+
+  /// La cle du lien.
+  static const Key lienKey = ValueKey<String>('historique-suite');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final int pages = ref.watch(pagesSuiviProvider);
+    final int nombre = lues.value?.length ?? 0;
+    // Pendant la lecture de la page suivante, la liste est encore celle d'avant.
+    final bool enChemin =
+        lues.isLoading &&
+        pages > 1 &&
+        nombre >= plafondSuiviFoyer * (pages - 1);
+    if (nombre < plafondSuiviFoyer * pages && !enChemin) {
+      return const SizedBox.shrink();
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: LienFleche(
+        key: lienKey,
+        libelle: t.historique.suite,
+        alignerEnDebut: true,
+        enCours: lues.isLoading,
+        onPress: ref.read(pagesSuiviProvider.notifier).suite,
+      ),
+    );
+  }
 }

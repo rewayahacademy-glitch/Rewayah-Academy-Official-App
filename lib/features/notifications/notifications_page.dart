@@ -324,7 +324,7 @@ class LigneNotification extends StatelessWidget {
       'remplacement_pre_alerte' => mots.gestePrendreSeance,
       'demande_presentation' ||
       // MESSAGERIE-PUSH (14/11/2026) : repondre au candidat.
-      'message_candidat_recu' => mots.gesteRepondre,
+      'message_candidat_recu' || 'message_recu' => mots.gesteRepondre,
       'controle_mission_attribuee' => mots.gesteObserver,
       'litige_ouvert' => mots.gesteTraiterContestation,
       _ => mots.sectionAFaire,

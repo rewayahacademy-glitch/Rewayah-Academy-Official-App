@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/point_seance/brouillon_point.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/chemin_retour.dart';
@@ -117,11 +118,9 @@ class PointSeancePage extends ConsumerWidget {
       );
     } else {
       corps = _Formulaire(
-        // Une page relue (liste des presents changee) repart de zero.
-        key: ValueKey<String>(
-          'point-${point.seanceId}-${point.envoye}-'
-          '${point.eleves.map((ElevePoint e) => e.eleveId).join(',')}',
-        ),
+        // Une page relue garde ce qui est saisi ; seul un point qui passe
+        // d'« a envoyer » a « envoye » repart de ce que le serveur a recu.
+        key: ValueKey<String>('point-${point.seanceId}-${point.envoye}'),
         point: point,
         onRelire: relire,
       );
@@ -160,16 +159,100 @@ class _Formulaire extends ConsumerStatefulWidget {
 }
 
 class _FormulaireState extends ConsumerState<_Formulaire> {
-  late final Map<String, ReponsePoint> _reponses = <String, ReponsePoint>{
-    for (final ElevePoint e in widget.point.eleves)
-      if (e.reponse != null) e.eleveId: e.reponse!,
-  };
-  late final TextEditingController _note = TextEditingController(
-    text: widget.point.note ?? '',
+  /// Ce que la personne a touche ; le reste vient du serveur.
+  final Map<String, ReponsePoint> _touchees = <String, ReponsePoint>{};
+  bool _noteTouchee = false;
+  bool _pageTouchee = false;
+
+  /// Le serveur a recu la saisie : la prochaine lecture fait foi.
+  bool _recu = false;
+  late final TextEditingController _note;
+  late final TextEditingController _page;
+
+  /// Les reponses montrees et envoyees.
+  Map<String, ReponsePoint> get _reponses => fusionnerReponses(
+    widget.point,
+    // Hors delai, l'ecran dit ce que le serveur a, pas une saisie perdue.
+    widget.point.peutEnvoyer ? _touchees : const <String, ReponsePoint>{},
   );
-  late final TextEditingController _page = TextEditingController(
-    text: widget.point.pageArret == null ? '' : '${widget.point.pageArret}',
-  );
+
+  static String _noteDe(PointSeance p) => p.note ?? '';
+  static String _pageDe(PointSeance p) =>
+      p.pageArret == null ? '' : '${p.pageArret}';
+
+  @override
+  void initState() {
+    super.initState();
+    final BrouillonPoint? garde = ref.read(
+      brouillonsPointProvider,
+    )[widget.point.seanceId];
+    final BrouillonPoint? repris =
+        garde != null &&
+            garde.correction == widget.point.envoye &&
+            widget.point.peutEnvoyer
+        ? garde
+        : null;
+    if (repris != null) _touchees.addAll(repris.reponses);
+    _noteTouchee = repris?.note != null;
+    _pageTouchee = repris?.page != null;
+    _note = TextEditingController(text: repris?.note ?? _noteDe(widget.point))
+      ..addListener(_noteChangee);
+    _page = TextEditingController(text: repris?.page ?? _pageDe(widget.point))
+      ..addListener(_pageChangee);
+  }
+
+  @override
+  void didUpdateWidget(_Formulaire ancien) {
+    super.didUpdateWidget(ancien);
+    if (identical(ancien.point, widget.point)) return;
+    if (_recu) {
+      _recu = false;
+      _touchees.clear();
+      _noteTouchee = false;
+      _pageTouchee = false;
+    }
+    // Un champ jamais touche suit le serveur ; un champ touche ne bouge pas.
+    if (!_noteTouchee) _poser(_note, _noteDe(widget.point));
+    if (!_pageTouchee) _poser(_page, _pageDe(widget.point));
+  }
+
+  void _poser(TextEditingController champ, String texte) {
+    if (champ.text != texte) champ.text = texte;
+  }
+
+  void _noteChangee() {
+    if (!_noteTouchee && _note.text == _noteDe(widget.point)) return;
+    _noteTouchee = true;
+    _garder();
+  }
+
+  void _pageChangee() {
+    if (!_pageTouchee && _page.text == _pageDe(widget.point)) return;
+    _pageTouchee = true;
+    _garder();
+  }
+
+  void _toucher(String eleveId, ReponsePoint reponse) {
+    setState(() => _touchees[eleveId] = reponse);
+    _garder();
+  }
+
+  /// Garde la saisie : quitter la page, ou la voir se relire, ne perd rien.
+  void _garder() {
+    if (!widget.point.peutEnvoyer) return;
+    ref
+        .read(brouillonsPointProvider.notifier)
+        .garder(
+          widget.point.seanceId,
+          BrouillonPoint(
+            correction: widget.point.envoye,
+            reponses: Map<String, ReponsePoint>.of(_touchees),
+            note: _noteTouchee ? _note.text : null,
+            page: _pageTouchee ? _page.text : null,
+          ),
+        );
+  }
+
   bool _pageInvalide = false;
   bool _envoi = false;
   String? _echec;
@@ -212,6 +295,13 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
 
   Future<void> _envoyer([Map<String, ReponsePoint>? reponses]) async {
     final PortPointSeance? port = ref.read(portPointSeanceProvider);
+    // Lu avant l'attente : le point recu ne doit plus etre reclame, meme si la
+    // personne a deja quitte la page.
+    final ProviderContainer portee = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final String seanceId = widget.point.seanceId;
     if (port == null || _envoi) return;
     final int? page = _pageSaisie;
     if (page == -1) {
@@ -226,15 +316,15 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     try {
       final String note = _note.text.trim();
       await port.envoyer(
-        widget.point.seanceId,
+        seanceId,
         reponses ?? _reponses,
         note: note.isEmpty ? null : note,
         pageArret: page,
       );
-      if (!mounted) return;
-      ref
-        ..invalidate(pointSeanceProvider(widget.point.seanceId))
-        ..invalidate(pointsAFaireProvider);
+      _recu = true;
+      portee.read(brouillonsPointProvider.notifier).effacer(seanceId);
+      portee.invalidate(pointSeanceProvider(seanceId));
+      relireApresPoint(portee.invalidate);
     } on EchecPointSeance catch (e) {
       if (!mounted) return;
       setState(() => _echec = _phraseRefus(e.refus));
@@ -256,7 +346,8 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     final PointSeance point = widget.point;
     final ElevePoint? tire = _tire;
     final bool modifiable = point.peutEnvoyer;
-    final bool tireRepondu = tire == null || _reponses[tire.eleveId] != null;
+    final Map<String, ReponsePoint> reponses = _reponses;
+    final bool tireRepondu = tire == null || reponses[tire.eleveId] != null;
     final List<ElevePoint> autres = <ElevePoint>[
       for (final ElevePoint e in point.eleves)
         if (!e.tire) e,
@@ -332,14 +423,13 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
                       ],
                       // « Pas eu le temps » n'est pas un segment : aucun des
                       // deux n'est retenu.
-                      valeur: _reponses[tire.eleveId] == ReponsePoint.pasEcoute
+                      valeur: reponses[tire.eleveId] == ReponsePoint.pasEcoute
                           ? null
-                          : _reponses[tire.eleveId],
+                          : reponses[tire.eleveId],
                       modifiable: modifiable,
-                      onChoix: (ReponsePoint r) =>
-                          setState(() => _reponses[tire.eleveId] = r),
+                      onChoix: (ReponsePoint r) => _toucher(tire.eleveId, r),
                     ),
-                    if (_reponses[tire.eleveId] == ReponsePoint.pasEcoute) ...[
+                    if (reponses[tire.eleveId] == ReponsePoint.pasEcoute) ...[
                       Ecart.vMd,
                       Text(
                         t.pointSeance.pasEcoute,
@@ -357,7 +447,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
                         libelle: t.pointSeance.pasEcoute,
                         alignerEnDebut: true,
                         onPress: () => _envoyer(<String, ReponsePoint>{
-                          ..._reponses,
+                          ...reponses,
                           tire.eleveId: ReponsePoint.pasEcoute,
                         }),
                       ),
@@ -381,10 +471,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
                           ReponsePoint.aSuivi,
                           ReponsePoint.aRenforcer,
                         ],
-                        valeur: _reponses[e.eleveId] ?? ReponsePoint.aSuivi,
+                        valeur: reponses[e.eleveId] ?? ReponsePoint.aSuivi,
                         modifiable: modifiable,
-                        onChoix: (ReponsePoint r) =>
-                            setState(() => _reponses[e.eleveId] = r),
+                        onChoix: (ReponsePoint r) => _toucher(e.eleveId, r),
                       ),
                     ],
                   ],

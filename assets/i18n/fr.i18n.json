@@ -10661,6 +10661,7 @@
     "bureauRestreint": "Voici la première page que vous pouvez ouvrir. La direction peut vous donner d'autres droits."
   },
   "historique": {
+    "suite": "Afficher la suite",
     "titre": "Historique",
     "detailSeance": "Détail de la séance",
     "segments": {
@@ -10736,7 +10737,6 @@
       "videPhraseFoyer": "Les séances passées des profils élèves s'afficheront ici.",
       "filtreVideTitre": "Aucune séance ne correspond",
       "filtreVidePhrase": "Changez les filtres pour retrouver les autres séances.",
-      "tronquee": "Les {nombre} séances les plus récentes sont affichées.",
       "ouvrir": "Séance du {date}, {classe}, {etat}",
       "etatAvecMotif": "{etat}\u00a0: {motif}"
     },
@@ -11483,6 +11483,8 @@
       "semantique": "Pays\u00a0: {pays}"
     },
     "classes": {
+      "pointAFaire": "Point de fin de séance à faire",
+      "rappelPoint": "Un point de fin de séance reste à écrire",
       "titre": "Classes",
       "vide": "Aucune classe attribuée",
       "videDetail": "Les classes confirmées apparaîtront ici.",
@@ -11507,7 +11509,7 @@
       },
       "remplacement": "Remplacement",
       "rappelCahier": "Un cahier de transmission reste à valider",
-      "cahierAValider": "Point de fin de séance à faire",
+      "cahierAValider": "Cahier de transmission à valider",
       "titreClasse": "Classe {nom}",
       "publicEnfants": "Enfants",
       "publicAdultes": "Adultes",
@@ -11640,6 +11642,8 @@
       "horsLigne": "La photo pourra être envoyée quand la connexion reviendra."
     },
     "journee": {
+      "erreurPartiellePlusieurs": "Une partie de cette page n'a pas pu être chargée\u00a0: horaires de prière, pauses, ou ce qui reste à terminer. Vos séances affichées sont à jour. Réessayez dans un instant.",
+      "erreurPartiellePoints": "Vos points de fin de séance à écrire n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.",
       "lancer": "Lancer le cours",
       "preflight": "Vérifier avant le cours",
       "titre": "Aujourd'hui",
@@ -12090,6 +12094,9 @@
       "horsLigneFeuille": "Cette plage ne peut pas être enregistrée maintenant. Vos choix restent affichés\u00a0: revenez l'enregistrer quand l'envoi sera de nouveau possible."
     },
     "ficheGroupe": {
+      "pointEnvoye": "Envoyé",
+      "pointAttendu": "À écrire",
+      "pointTitre": "Dernier point de fin de séance",
       "reglagesClasse": "Réglages de la classe",
       "reglagesClasseDetail": "Pause pendant la séance, cartes de la classe, sourates à retirer",
       "reglagesDeplier": "Ouvrir",
@@ -14154,6 +14161,15 @@
     }
   },
   "suiviDemandes": {
+    "retrait": {
+      "lien": "Retirer la demande",
+      "question": "Retirer la demande {dePrenom}\u00a0?",
+      "consequence": "La direction n'y travaillera plus. Si vous avez déjà payé le premier mois pour cette demande, il vous est rendu en entier. Vous pourrez choisir un autre créneau quand vous voulez.",
+      "confirmer": "Retirer la demande",
+      "garder": "Garder la demande",
+      "fait": "Demande {dePrenom} retirée.",
+      "echec": "La demande n'a pas été retirée. Elle a peut-être déjà avancé\u00a0: regardez son étape, puis réessayez."
+    },
     "garantie": {
       "titre": "Premier mois",
       "etatAPayer": "À payer",
@@ -14550,6 +14566,7 @@
           "retourListe": "Retour à la liste"
         }
       },
+      "conversationsNonLues(plural, param=n)": {"one": "{n} conversation non lue", "other": "{n} conversations non lues"},
       "lexique": {
         "messages": "Messages",
         "messagesMetier": "Messages",
@@ -18729,6 +18746,7 @@
       "demandeHoraireRecue": "Une nouvelle demande d'horaire est à examiner.",
       "creneauPersonnalise": "Un horaire personnalisé est demandé.",
       "pieceIdentite": "Une pièce d'identité est à vérifier.",
+      "messageRecu": "Vous avez un nouveau message.",
       "messageCandidat": "Un candidat vous a écrit\u00a0: répondez-lui dans Messages.",
       "signalementEleve": "Un signalement attend votre décision.",
       "suppressionCompte": "Une suppression de compte est demandée.",
@@ -22874,6 +22892,10 @@
     }
   },
   "pointSeance": {
+    "voirLecteur": "Voir le point de fin de séance de la classe {classe}",
+    "voir": "Voir le point de fin de séance",
+    "ecrireLecteur": "Écrire le point de fin de séance de la classe {classe}",
+    "ecrire": "Écrire le point de fin de séance",
     "titre": "Point de fin de séance",
     "sousTitre": "{classe}, séance du {jour} {numero} {mois}",
     "intro": "Tous les présents sont marqués «\u00a0A suivi\u00a0». Touchez seulement ceux qui sont «\u00a0À renforcer\u00a0».",
