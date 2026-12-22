@@ -226,6 +226,8 @@ const H13_PAIE = ['paie_contestation_deposee', 'paie_cours_retenu', 'paie_examen
 // H16-TER (19/12/2026, migration 20261221200000) : la somme qui manquait a un remboursement, a la direction.
 const H16TER = ['somme_a_remettre']
 const H18_REPORTS = ['remplacant_arrive', 'seance_reportee_fixee', 'seance_reportee_sans_date']
+// Un contrat à signer : sa contrainte est relue en place par sa migration, la liste est donc écrite ici.
+const CONTRATS = ['contrat_a_signer']
 const CYCLE_FAMILLE = ['demande_prise_en_charge', 'creneau_contre_propose', 'places_disponibles', 'premier_cours_demain']
 const EVENEMENTS = [
   'seance_annulee', 'seance_deplacee', 'enseignante_absente', 'remplacement_propose', 'remplacement_pris',
@@ -236,6 +238,7 @@ const EVENEMENTS = [
   'paiement_relance', 'acces_suspendu_paiement', 'acces_retabli_paiement', 'paiement_recu', 'remboursement_effectue',
   'litige_ouvert', 'litige_clos', 'message_academie_eleve', ...NOUVEAUX, ...RECRUTEMENT, ...CYCLE_DIRECTION,
   ...CYCLE_FAMILLE.filter((e) => e !== 'premier_cours_demain'), ...ALERTES_SERVEUR, ...H13_PAIE, ...H16TER, ...H18_REPORTS,
+  ...CONTRATS,
 ]
 const PORTEES = ['direction', 'comptable', 'soi', 'foyer', 'classe', 'heure_ete', 'heure_hiver', 'heure_classe', 'conversion_refusee',
   'moment_ouvert', 'sans_moment', 'remplacant_maintenant', 'remplacant', null]

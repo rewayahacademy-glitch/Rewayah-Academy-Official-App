@@ -229,7 +229,7 @@ SELECT pg_temp.qui(pg_temp.u('e1'));
 SELECT pg_temp.vrai(public.contrat_lire('fr') = '{"sorte": null, "a_signer": false, "signature": null}'::jsonb, '8. un enfant n''a rien à signer');
 SELECT pg_temp.qui(pg_temp.u('mere'));
 SELECT set_config('t.f', public.contrat_lire('en')::text, true);
-SELECT pg_temp.vrai(jsonb_array_length(x -> 'pieces') = 1 AND x #>> '{partie,eleves,0,prenom}' = 'Nour'
+SELECT pg_temp.vrai(jsonb_array_length(x -> 'pieces') = 1 AND x #>> '{partie,eleves,0,prenom}' = 'Nour' AND x ->> 'delai_ouvert' = 'true'
   AND pg_temp.piece(x -> 'pieces', 'contrat') LIKE '%Child: $55 per month. Adult: $65 per month.%'
   AND pg_temp.piece(x -> 'pieces', 'contrat') !~ '\{[a-z_0-9]+\}', '8. le contrat de la famille') FROM (SELECT current_setting('t.f')::jsonb AS x) r;
 SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-22', 'en', 'Amina Exemple',
@@ -238,6 +238,16 @@ SELECT pg_temp.vrai(public.contrat_signer('2026-12-22', 'en', 'Amina Exemple', c
   '{"religion": true, "debut_immediat": false}') ->> 'etat' = 'en_cours', '8. la famille signe');
 SELECT pg_temp.vrai((SELECT s.accords FROM private.contrats_signatures s WHERE s.profile_id = pg_temp.u('mere'))
   = '{"religion": true, "debut_immediat": false}'::jsonb, '8. la réponse est gardée, dans les deux sens');
+SELECT pg_temp.qui(pg_temp.u('adm'));
+SELECT pg_temp.vrai((SELECT p ->> 'attendre_delai' FROM jsonb_array_elements(public.contrats_direction() -> 'personnes') p
+  WHERE p ->> 'profil_id' = pg_temp.u('mere')::text) = 'true', '8. la direction voit qu''il faut attendre la fin du délai');
+SELECT pg_temp.vrai(private.contrat_delai_ouvert(pg_temp.u('mere'), 14), '8. sans paiement ancien, le délai est ouvert');
+SELECT set_config('session_replication_role', 'replica', true);
+INSERT INTO public.commandes_recharge (id, reference, recapitulatif_id, titulaire, household_id, cle, devise, total_mineur, etat, environnement, confirme_le, termine_le)
+VALUES (pg_temp.u('cmd'), 'RCH-CT-1', pg_temp.u('recap'), pg_temp.u('mere'), pg_temp.u('f'), pg_temp.u('cle'), 'USD', 5500, 'completed', 'live',
+        now() - interval '15 days', now() - interval '15 days');
+SELECT set_config('session_replication_role', 'origin', true);
+SELECT pg_temp.vrai(NOT private.contrat_delai_ouvert(pg_temp.u('mere'), 14), '8. quinze jours après le premier paiement, il est fermé');
 
 -- 9. Les papiers : seulement ce qui est mesuré ou noté.
 SELECT pg_temp.qui(pg_temp.u('prof'));

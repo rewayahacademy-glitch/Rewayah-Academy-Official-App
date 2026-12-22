@@ -11,8 +11,8 @@
 --
 -- Rien d'une signature ne part sur la page publique de vérification : elle garde sa fonction, qui n'est pas touchée ici.
 --
--- À LIRE AVANT D'INSTALLER : le mot interdit figure trois fois, dans la réécriture de trois CHECK (événements et
--- destinations des notifications, types de documents), seule exception admise.
+-- À LIRE AVANT D'INSTALLER : le mot interdit figure une fois, dans une boucle exécutée trois fois : la réécriture de
+-- trois CHECK (événements et destinations des notifications, types de documents), seule exception admise.
 
 DO $preflight$
 DECLARE
@@ -601,6 +601,18 @@ AS $function$
    WHERE p.id = p_personne;
 $function$;
 
+-- Une famille qui paie depuis longtemps n'a plus à dire si les cours commencent pendant le délai pour changer d'avis.
+CREATE FUNCTION private.contrat_delai_ouvert(p_personne uuid, p_jours integer)
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+  SELECT NOT EXISTS (SELECT 1 FROM public.commandes_recharge c
+                      WHERE c.titulaire = p_personne AND c.environnement = 'live'
+                        AND c.confirme_le < pg_catalog.now() - pg_catalog.make_interval(days => p_jours));
+$function$;
+
 CREATE FUNCTION private.contrat_etat(p_contrat uuid)
 RETURNS text
 LANGUAGE sql
@@ -671,7 +683,9 @@ BEGIN
   RETURN v_base || private.contrat_rendre(v_sorte, v_v.version, p_langue, v_c, v_moi_j ->> 'nom', v_moi_j ->> 'matricule')
     || pg_catalog.jsonb_build_object('version', v_v.version, 'langue', p_langue, 'signer_avant', v_v.signer_avant,
          'academie_nom', v_v.signataire_nom, 'academie_fonction', v_v.signataire_fonction,
-         'academie_signe_le', v_v.en_vigueur_le, 'partie', v_moi_j, 'chiffres', v_c);
+         'academie_signe_le', v_v.en_vigueur_le, 'partie', v_moi_j, 'chiffres', v_c,
+         'delai_ouvert', v_sorte = 'family_service_contract'
+                         AND private.contrat_delai_ouvert(v_moi, (v_c ->> 'retractation')::integer));
 END;
 $function$;
 
@@ -765,6 +779,7 @@ BEGIN
     RETURN private.contrat_signature_json(v_s);
   END IF;
   v_partie := private.contrat_partie(v_moi, v_sorte);
+  v_c := private.contrat_chiffres();
   v_nom := v_partie ->> 'nom';
   IF v_nom IS NULL
      OR pg_catalog.lower(pg_catalog.regexp_replace(pg_catalog.btrim(coalesce(p_nom, '')), '\s+', ' ', 'g')) <> pg_catalog.lower(v_nom) THEN
@@ -773,10 +788,10 @@ BEGIN
   -- L'accord sur la religion se donne à part, jamais noyé dans la signature.
   IF p_accords -> 'religion' IS DISTINCT FROM 'true'::jsonb
      OR (v_sorte = 'family_service_contract'
-         AND pg_catalog.jsonb_typeof(p_accords -> 'debut_immediat') IS DISTINCT FROM 'boolean') THEN
+         AND pg_catalog.jsonb_typeof(p_accords -> 'debut_immediat') IS DISTINCT FROM 'boolean'
+         AND private.contrat_delai_ouvert(v_moi, (v_c ->> 'retractation')::integer)) THEN
     RAISE EXCEPTION 'accord' USING ERRCODE = '22023';
   END IF;
-  v_c := private.contrat_chiffres();
   v_lu := private.contrat_rendre(v_sorte, v_v.version, p_langue, v_c, v_nom, v_partie ->> 'matricule');
   IF v_lu ->> 'empreinte' IS DISTINCT FROM p_empreinte THEN
     RAISE EXCEPTION 'texte_change' USING ERRCODE = 'PT409';
@@ -794,7 +809,8 @@ BEGIN
   VALUES (v_moi, v_sorte, v_v.version, p_langue, v_nom, v_partie ->> 'matricule', v_partie, v_c,
       pg_catalog.jsonb_build_object(p_langue, v_lu -> 'pieces', 'fr', v_fr -> 'pieces'),
       pg_catalog.jsonb_build_object(p_langue, v_lu ->> 'empreinte', 'fr', v_fr ->> 'empreinte'),
-      pg_catalog.jsonb_build_object('religion', true) || CASE v_sorte WHEN 'family_service_contract'
+      pg_catalog.jsonb_build_object('religion', true) || CASE WHEN v_sorte = 'family_service_contract'
+          AND pg_catalog.jsonb_typeof(p_accords -> 'debut_immediat') = 'boolean'
         THEN pg_catalog.jsonb_build_object('debut_immediat', p_accords -> 'debut_immediat') ELSE '{}'::jsonb END,
       v_v.signataire_nom, v_v.signataire_fonction, v_v.en_vigueur_le)
   RETURNING * INTO v_s;
@@ -1176,6 +1192,7 @@ BEGIN
     'personnes', (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('sorte', x.sorte, 'profil_id', p.id,
           'nom', pg_catalog.btrim(coalesce(p.first_name, '') || ' ' || coalesce(p.last_name, '')), 'matricule', p.immutable_id,
           'contrat_id', s.id, 'version', s.version, 'signe_le', s.signe_le, 'langue', s.langue,
+          'attendre_delai', coalesce(s.accords -> 'debut_immediat' = 'false'::jsonb, false),
           'ancien_version', a.version, 'ancien_signe_le', a.accepted_at)
           ORDER BY x.sorte DESC, s.signe_le IS NOT NULL, p.first_name, p.id), '[]'::jsonb)
         FROM (SELECT DISTINCT v.sorte FROM private.contrats_versions v) x
