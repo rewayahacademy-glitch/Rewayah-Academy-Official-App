@@ -17803,7 +17803,6 @@ class _Traductions$studio$retour$en extends Traductions$studio$retour$fr {
 	@override String get bien => 'Well done';
 	@override String get reprendre => 'To redo';
 	@override String candidature({required Object deNom}) => '${deNom}\'s application';
-	@override String get votreReponse => 'Your answer';
 	@override String get direction => 'The management';
 	@override String get revenir => 'Back to my list';
 	@override String get ouvrir => 'Look again';
@@ -18042,6 +18041,7 @@ class _Traductions$studio$direction$en extends Traductions$studio$direction$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get raisonManque => 'Write the reason: the person reads it.';
 	@override String get sousTitre => 'What you entrust, where everyone is, and what you think of it.';
 	@override String get chacun => 'Where everyone is';
 	@override String get aucun => 'Nobody has a mission yet.';
@@ -18083,6 +18083,7 @@ class _Traductions$studio$confier$en extends Traductions$studio$confier$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get manque => 'First choose a person.';
 	@override String get titre => 'Give a mission';
 	@override String get qui => 'To whom?';
 	@override String get quoi => 'To do what?';

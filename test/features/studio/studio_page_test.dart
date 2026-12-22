@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/features/admin_candidature/feuille_geste.dart';
 import 'package:rewayah_academy/features/studio/a_faire_page.dart';
 import 'package:rewayah_academy/features/studio/aides_studio.dart';
+import 'package:rewayah_academy/features/studio/bienvenue_studio.dart';
 import 'package:rewayah_academy/features/studio/libelles_studio.dart';
 import 'package:rewayah_academy/features/studio/suivi_studio_page.dart';
 import 'package:rewayah_academy/features/studio/tache_page.dart';

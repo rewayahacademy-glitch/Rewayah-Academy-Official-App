@@ -55,24 +55,26 @@ class PortesObjectif extends StatelessWidget {
           runSpacing: AppSpacing.sm,
           children: <Widget>[
             for (int i = 0; i < objectif; i++)
-              Container(
+              SizedBox(
                 width: largeur,
                 height: largeur * 1.3,
-                decoration: i < fait
-                    ? plein.decoration(borderRadius: forme)
-                    : BoxDecoration(
-                        borderRadius: forme,
-                        border: Border.fromBorderSide(
-                          palette.borderResting.asBorderSide(width: 1.5),
+                child: DecoratedBox(
+                  decoration: i < fait
+                      ? plein.decoration(borderRadius: forme)
+                      : BoxDecoration(
+                          borderRadius: forme,
+                          border: Border.fromBorderSide(
+                            palette.borderResting.asBorderSide(width: 1.5),
+                          ),
                         ),
-                      ),
-                child: i < fait && !petites
-                    ? Icon(
-                        AppIcons.succes.repos,
-                        size: AppSpacing.lg,
-                        color: plein.onBackground,
-                      )
-                    : null,
+                  child: i < fait && !petites
+                      ? Icon(
+                          AppIcons.succes.repos,
+                          size: AppSpacing.lg,
+                          color: plein.onBackground,
+                        )
+                      : null,
+                ),
               ),
           ],
         ),

@@ -143,7 +143,6 @@ void main() {
           'lib/features/com_annonces',
           'lib/features/com_communaute',
           'lib/features/com_messages',
-          'lib/features/com_studio',
           // Le vocal et le centre de notifications aussi.
           'lib/features/com_vocal',
           'lib/features/notifications',

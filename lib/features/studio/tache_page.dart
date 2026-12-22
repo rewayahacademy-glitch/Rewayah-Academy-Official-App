@@ -46,7 +46,7 @@ import '../admin_candidature/synthese_tete_dossier.dart'
     show elementsComplementManquants;
 import 'aides_studio.dart';
 import 'libelles_studio.dart';
-import 'portes_objectif.dart';
+import 'tache_faite.dart';
 
 /// Une tache du Studio.
 class TacheStudioPage extends ConsumerStatefulWidget {
@@ -122,13 +122,15 @@ class _TacheEtat extends ConsumerState<TacheStudioPage> {
 
   Future<void> _envoyer(
     DetailCandidature detail,
-    CapacitesCandidatures capacites,
-  ) async {
+    CapacitesCandidatures capacites, {
+    required bool horsLigne,
+  }) async {
     final ReponseStudio? choix = _choix;
     if (choix == null) {
       setState(() => _manque = true);
       return;
     }
+    if (horsLigne) return _echoue(t.commun.etats.horsLigne.titre);
     if (choix == ReponseStudio.precision) {
       final SortieFeuille? sortie = await ouvrirFeuilleGeste(
         context,
@@ -194,7 +196,7 @@ class _TacheEtat extends ConsumerState<TacheStudioPage> {
     if (fait != null && tache != null && studio != null) {
       return PageShell(
         onRetour: _revenir,
-        child: _Fait(
+        child: TacheFaite(
           studio: studio,
           nom: tache.nom,
           reponse: fait,
@@ -455,9 +457,9 @@ class _TacheEtat extends ConsumerState<TacheStudioPage> {
                     ? t.studio.avis.continuer
                     : t.studio.avis.envoyer,
                 enCours: _envoi,
-                onPress: horsLigne
-                    ? null
-                    : () => unawaited(_envoyer(detail, capacites)),
+                onPress: () => unawaited(
+                  _envoyer(detail, capacites, horsLigne: horsLigne),
+                ),
               ),
             ],
           ),
@@ -472,123 +474,6 @@ class _TacheEtat extends ConsumerState<TacheStudioPage> {
     ReponseStudio.planifier => t.studio.reponses.planifierDetail,
     ReponseStudio.laisser => t.studio.reponses.laisserDetail,
   };
-}
-
-/// « C'est fait » : ce qui a ete decide, le compte du jour, la suite.
-class _Fait extends StatelessWidget {
-  const _Fait({
-    required this.studio,
-    required this.nom,
-    required this.reponse,
-    required this.suivante,
-    required this.onSuivante,
-    required this.onArreter,
-  });
-
-  final MonStudio studio;
-  final String nom;
-  final ReponseStudio reponse;
-  final TacheStudio? suivante;
-  final void Function(TacheStudio) onSuivante;
-  final VoidCallback onArreter;
-
-  @override
-  Widget build(BuildContext context) {
-    final f = t.studio.fait;
-    final TextTheme textes = Theme.of(context).textTheme;
-    final int? but = studio.objectif?.jour;
-    final int jour = studio.fait.jour;
-    final bool atteint = but != null && jour >= but;
-    final TacheStudio? suite = suivante;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppPage.largeurFormulaire),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Ecart.vLg,
-            if (but != null) ...<Widget>[
-              PortesObjectif(
-                fait: jour,
-                objectif: but,
-                centrees: true,
-                libelle: f.sur(fait: jour, objectif: but),
-              ),
-              Ecart.vXl,
-            ],
-            Semantics(
-              header: true,
-              liveRegion: true,
-              child: Text(
-                atteint ? t.studio.avancement.objectifJour : f.titre,
-                textAlign: TextAlign.center,
-                style: textes.headlineSmall,
-              ),
-            ),
-            Ecart.vXs,
-            Text(
-              libelleFait(reponse, nom),
-              textAlign: TextAlign.center,
-              style: textes.bodyLarge,
-            ),
-            Ecart.vXs,
-            Text(
-              but == null
-                  ? f.compte(fait: jour)
-                  : f.sur(fait: jour, objectif: but),
-              textAlign: TextAlign.center,
-              style: textes.titleSmall,
-            ),
-            Ecart.vXxl,
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  if (suite == null)
-                    Text(t.studio.toutFait.phrase, style: textes.bodyLarge)
-                  else if (atteint)
-                    Text(f.pause, style: textes.bodyLarge)
-                  else ...<Widget>[
-                    TexteDiscret(f.ensuite),
-                    Ecart.vXs,
-                    Text(libelleTache(suite), style: textes.titleMedium),
-                    if (libelleAttente(suite.depuis, DateTime.now())
-                        case final String attente)
-                      TexteDiscret(attente),
-                  ],
-                  Ecart.vLg,
-                  if (suite == null || atteint) ...<Widget>[
-                    ActionPrincipale(libelle: f.maJournee, onPress: onArreter),
-                    if (suite != null) ...<Widget>[
-                      Ecart.vSm,
-                      ActionPrincipale(
-                        key: TacheStudioPage.cleContinuer,
-                        libelle: f.quandMeme,
-                        niveau: NiveauAction.tertiaire,
-                        onPress: () => onSuivante(suite),
-                      ),
-                    ],
-                  ] else ...<Widget>[
-                    ActionPrincipale(
-                      key: TacheStudioPage.cleContinuer,
-                      libelle: f.continuer,
-                      onPress: () => onSuivante(suite),
-                    ),
-                    Ecart.vSm,
-                    ActionPrincipale(
-                      libelle: f.arreter,
-                      niveau: NiveauAction.tertiaire,
-                      onPress: onArreter,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _Squelette extends StatelessWidget {

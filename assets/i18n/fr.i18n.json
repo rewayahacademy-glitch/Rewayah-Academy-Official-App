@@ -23497,7 +23497,6 @@
       "bien": "Bien fait",
       "reprendre": "À reprendre",
       "candidature": "La candidature {deNom}",
-      "votreReponse": "Votre réponse",
       "direction": "La direction",
       "revenir": "Revenir à ma liste",
       "ouvrir": "Reprendre"
@@ -23647,6 +23646,7 @@
       "utilite": "À envoyer à un candidat qui pose des questions."
     },
     "direction": {
+      "raisonManque": "Écrivez la raison\u00a0: la personne la lit.",
       "sousTitre": "Ce que vous confiez, où en est chacun, et ce que vous en pensez.",
       "chacun": "Où en est chacun",
       "aucun": "Personne n'a encore de mission.",
@@ -23681,6 +23681,7 @@
       "decider": "Ouvrir le dossier"
     },
     "confier": {
+      "manque": "Choisissez d'abord une personne.",
       "titre": "Confier une mission",
       "qui": "À qui\u00a0?",
       "quoi": "Pour quoi faire\u00a0?",

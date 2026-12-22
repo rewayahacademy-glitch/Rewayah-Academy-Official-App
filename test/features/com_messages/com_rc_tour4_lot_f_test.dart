@@ -546,7 +546,6 @@ void main() {
         'lib/features/com_communaute/publication_detail.dart',
         'lib/features/com_communaute/communaute_page.dart',
         'lib/features/notifications/notifications_page.dart',
-        'lib/features/com_studio/aujourdhui_page.dart',
         'lib/features/com_annonces/administration_communications_page.dart',
       ]) {
         final String source = File(chemin).readAsStringSync();

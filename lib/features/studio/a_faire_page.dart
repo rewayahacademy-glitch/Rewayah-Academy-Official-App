@@ -40,17 +40,9 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import 'aides_studio.dart';
+import 'bienvenue_studio.dart';
 import 'libelles_studio.dart';
 import 'portes_objectif.dart';
-
-/// La cle retenue quand la premiere arrivee est finie.
-const String vuBienvenueStudio = 'studio.bienvenue';
-
-/// La cle retenue quand le guide est lu depuis la premiere arrivee.
-const String vuGuideStudio = 'studio.guide';
-
-/// La cle retenue quand les points a verifier sont lus.
-const String vuGrilleStudio = 'studio.grille';
 
 /// Combien de taches se montrent sous la premiere avant « Voir les autres ».
 const int _suiteCourte = 3;
@@ -113,7 +105,7 @@ class _AFaireEtat extends ConsumerState<AFairePage> {
         squelette: const _Squelette(),
         erreurVersEtat: _etat,
         construire: (MonStudio v) => bienvenue
-            ? _Bienvenue(studio: v, vus: vus, onTache: _ouvrir)
+            ? BienvenueStudio(studio: v, vus: vus, onTache: _ouvrir)
             : _contenu(v),
       ),
     );
@@ -246,7 +238,7 @@ class _AFaireEtat extends ConsumerState<AFairePage> {
             ),
           if (_tout && apres > 0) ...<Widget>[
             Ecart.vSm,
-            _Muet(t.studio.resteFile(n: apres)),
+            TexteDiscret(t.studio.resteFile(n: apres)),
           ],
         ],
       ),
@@ -280,19 +272,6 @@ class _Pile extends StatelessWidget {
         bloc,
       ],
     ],
-  );
-}
-
-class _Muet extends StatelessWidget {
-  const _Muet(this.texte);
-
-  final String texte;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    texte,
-    style: AppPalette.of(context).inkMuted
-        .applyTo(Theme.of(context).textTheme.bodyMedium ?? const TextStyle()),
   );
 }
 
@@ -439,7 +418,7 @@ class _Avancement extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(nom, style: textes.titleSmall),
-          _Muet(compte),
+          TexteDiscret(compte),
           if (but != null) ...<Widget>[
             Ecart.vSm,
             PortesObjectif(
@@ -544,7 +523,7 @@ class _Retour extends StatelessWidget {
             r.candidature(deNom: deDevant(retour.nom)),
             style: textes.titleSmall,
           ),
-          if (reponse != null) _Muet(libelleReponse(reponse)),
+          if (reponse != null) TexteDiscret(libelleReponse(reponse)),
           if (retour.raison case final String raison) ...<Widget>[
             Ecart.vSm,
             Text(raison, style: textes.bodyMedium),
@@ -640,186 +619,6 @@ class _Rubriques extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// La premiere arrivee : la mission, et trois premiers pas.
-class _Bienvenue extends ConsumerWidget {
-  const _Bienvenue({
-    required this.studio,
-    required this.vus,
-    required this.onTache,
-  });
-
-  final MonStudio studio;
-  final Set<String> vus;
-  final void Function(TacheStudio) onTache;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final b = t.studio.bienvenue;
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
-    final bool etudier = studio.travaux.contains(TravailStudio.etudier);
-    final bool guideLu = vus.contains(vuGuideStudio);
-    final bool grilleLue = vus.contains(vuGrilleStudio);
-    final int pas = !guideLu
-        ? 0
-        : !grilleLue
-        ? 1
-        : 2;
-    final List<(String, String)> etapes = <(String, String)>[
-      (etudier ? b.guide : t.studio.entretien.titre, guideLu ? b.fait : ''),
-      (b.grille, grilleLue ? b.fait : ''),
-      (b.premiere, b.rythme),
-    ];
-    Future<void> avancer() async {
-      final VusDuCompte memoire = ref.read(vusProvider.notifier);
-      switch (pas) {
-        case 0:
-          await ouvrirAideEcrite(
-            context,
-            etudier ? AideEcrite.guide : AideEcrite.entretien,
-          );
-          await memoire.marquer(vuGuideStudio);
-        case 1:
-          await ouvrirAideEcrite(context, AideEcrite.grille);
-          await memoire.marquer(vuGrilleStudio);
-        default:
-          await memoire.marquer(vuBienvenueStudio);
-          if (studio.taches case [final TacheStudio premiere, ...]) {
-            onTache(premiere);
-          }
-      }
-    }
-
-    final ObjectifStudio? objectif = studio.objectif;
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppPage.largeurFormulaire),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              decoration: palette.washAccent.decoration(
-                borderRadius: AppRadius.arrondiMd,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    b.mission,
-                    style: palette.washAccent.applyTo(
-                      textes.titleSmall ?? const TextStyle(),
-                    ),
-                  ),
-                  Ecart.vXs,
-                  Text(
-                    phraseMission(studio),
-                    style: palette.washAccent.applyTo(
-                      textes.titleLarge ?? const TextStyle(),
-                    ),
-                  ),
-                  if (objectif != null) ...<Widget>[
-                    Ecart.vXs,
-                    Text(
-                      t.studio.rythme(
-                        jour: objectif.jour,
-                        semaine: objectif.semaine,
-                      ),
-                      style: palette.washAccent.applyTo(
-                        textes.bodyMedium ?? const TextStyle(),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Ecart.vLg,
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Semantics(
-                    header: true,
-                    child: Text(b.pas, style: textes.titleMedium),
-                  ),
-                  for (final (int i, (String, String) e) in etapes.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.lg),
-                      child: Row(
-                        children: <Widget>[
-                          _Pas(numero: i + 1, fait: i < pas, courant: i == pas),
-                          Ecart.hLg,
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(e.$1, style: textes.titleSmall),
-                                if (e.$2.isNotEmpty) _Muet(e.$2),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  Ecart.vXl,
-                  ActionPrincipale(
-                    key: const ValueKey<String>('studio-premier-pas'),
-                    libelle: etapes[pas].$1,
-                    onPress: () => unawaited(avancer()),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Une petite porte numerotee, pleine quand le pas est fait.
-class _Pas extends StatelessWidget {
-  const _Pas({required this.numero, required this.fait, required this.courant});
-
-  final int numero;
-  final bool fait;
-  final bool courant;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final AppColorPair paire = fait
-        ? palette.surfacePrimary
-        : courant
-        ? palette.washAccent
-        : palette.surfaceRaised;
-    return Container(
-      width: AppSpacing.section,
-      height: AppSpacing.titreEcran,
-      alignment: Alignment.center,
-      decoration: paire.decoration(
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.xl),
-          bottom: Radius.circular(AppSpacing.xs),
-        ),
-        side: fait
-            ? null
-            : (courant ? palette.inkAccent : palette.borderResting)
-                  .asBorderSide(width: 1.5),
-      ),
-      child: fait
-          ? Icon(AppIcons.succes.repos, color: paire.onBackground)
-          : Text(
-              '$numero',
-              style: paire.applyTo(
-                Theme.of(context).textTheme.titleMedium ?? const TextStyle(),
-              ),
-            ),
-    );
-  }
 }
 
 class _Squelette extends StatelessWidget {

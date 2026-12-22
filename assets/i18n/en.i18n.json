@@ -23509,7 +23509,6 @@
       "bien": "Well done",
       "reprendre": "To redo",
       "candidature": "{deNom}'s application",
-      "votreReponse": "Your answer",
       "direction": "The management",
       "revenir": "Back to my list",
       "ouvrir": "Look again"
@@ -23659,6 +23658,7 @@
       "utilite": "To send to a candidate who has questions."
     },
     "direction": {
+      "raisonManque": "Write the reason: the person reads it.",
       "sousTitre": "What you entrust, where everyone is, and what you think of it.",
       "chacun": "Where everyone is",
       "aucun": "Nobody has a mission yet.",
@@ -23693,6 +23693,7 @@
       "decider": "Open the file"
     },
     "confier": {
+      "manque": "First choose a person.",
       "titre": "Give a mission",
       "qui": "To whom?",
       "quoi": "To do what?",

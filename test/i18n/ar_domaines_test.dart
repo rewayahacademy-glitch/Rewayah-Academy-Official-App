@@ -33,6 +33,7 @@ const Map<String, int> _domaines = <String, int>{
   'raccourcisSalle': 2,
   'listesImprimees': 45,
   'documentsAttestes': 41,
+  'studio': 200,
   // Partie B (H5) : la ville de chacun.
   'lieu': 30,
   'tc': 450,

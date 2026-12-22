@@ -3581,13 +3581,21 @@ class _Traductions$studio$ar extends Traductions$studio$fr {
 	@override String get maintenant => 'الآن';
 	@override String get ensuite => 'بعد ذلك';
 	@override String autres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا ملفات أخرى',
 		one: 'عرض الملف الآخر',
-		other: 'عرض البقية (⁨${n}⁩)',
+		two: 'عرض الملفين الآخرين',
+		few: 'عرض ⁨${n}⁩ ملفات أخرى',
+		many: 'عرض ⁨${n}⁩ ملفًا آخر',
+		other: 'عرض ⁨${n}⁩ ملف آخر',
 	);
 	@override String get moins => 'عرض أقل';
 	@override String resteFile({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا شيء بعد هذه.',
 		one: 'وملف واحد بعد هذه.',
-		other: 'وبعد هذه ⁨${n}⁩ من الملفات.',
+		two: 'وملفان بعد هذه.',
+		few: 'و⁨${n}⁩ ملفات بعد هذه.',
+		many: 'و⁨${n}⁩ ملفًا بعد هذه.',
+		other: 'و⁨${n}⁩ ملف بعد هذه.',
 	);
 	@override late final _Traductions$studio$taches$ar taches = _Traductions$studio$taches$ar._(_root);
 	@override late final _Traductions$studio$attente$ar attente = _Traductions$studio$attente$ar._(_root);
@@ -18503,7 +18511,10 @@ class _Traductions$studio$avancement$ar extends Traductions$studio$avancement$fr
 	@override String sansObjectif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا ملفات',
 		one: 'ملف واحد',
-		other: 'عدد الملفات: ⁨${n}⁩',
+		two: 'ملفان',
+		few: '⁨${n}⁩ ملفات',
+		many: '⁨${n}⁩ ملفًا',
+		other: '⁨${n}⁩ ملف',
 	);
 	@override String get objectifJour => 'تحقق هدف اليوم.';
 	@override String get objectifSemaine => 'تحقق هدف الأسبوع.';
@@ -18520,7 +18531,6 @@ class _Traductions$studio$retour$ar extends Traductions$studio$retour$fr {
 	@override String get bien => 'أحسنت';
 	@override String get reprendre => 'للمراجعة';
 	@override String candidature({required Object deNom}) => 'ملف ⁨${deNom}⁩';
-	@override String get votreReponse => 'إجابتك';
 	@override String get direction => 'الإدارة';
 	@override String get revenir => 'العودة إلى قائمتي';
 	@override String get ouvrir => 'مراجعة الملف';
@@ -18609,20 +18619,36 @@ class _Traductions$studio$toutFait$ar extends Traductions$studio$toutFait$fr {
 	@override String get phrase => 'لا شيء ينتظرك. سيظهر هنا كل ملف جديد تلقائيًا.';
 	@override String get bilan => 'ما أنجزته اليوم';
 	@override String accepter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا ملفات مقبولة',
 		one: 'ملف مقبول',
-		other: 'ملفات مقبولة: ⁨${n}⁩',
+		two: 'ملفان مقبولان',
+		few: '⁨${n}⁩ ملفات مقبولة',
+		many: '⁨${n}⁩ ملفًا مقبولًا',
+		other: '⁨${n}⁩ ملف مقبول',
 	);
 	@override String precision({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا طلبات توضيح',
 		one: 'طلب توضيح',
-		other: 'طلبات توضيح: ⁨${n}⁩',
+		two: 'طلبا توضيح',
+		few: '⁨${n}⁩ طلبات توضيح',
+		many: '⁨${n}⁩ طلب توضيح',
+		other: '⁨${n}⁩ طلب توضيح',
 	);
 	@override String planifier({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا مواعيد مقابلات',
 		one: 'موعد مقابلة',
-		other: 'مواعيد مقابلات: ⁨${n}⁩',
+		two: 'موعدا مقابلة',
+		few: '⁨${n}⁩ مواعيد مقابلات',
+		many: '⁨${n}⁩ موعد مقابلة',
+		other: '⁨${n}⁩ موعد مقابلة',
 	);
 	@override String laisser({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا ملفات تُركت للإدارة',
 		one: 'ملف تُرك للإدارة',
-		other: 'ملفات تُركت للإدارة: ⁨${n}⁩',
+		two: 'ملفان تُركا للإدارة',
+		few: '⁨${n}⁩ ملفات تُركت للإدارة',
+		many: '⁨${n}⁩ ملفًا تُرك للإدارة',
+		other: '⁨${n}⁩ ملف تُرك للإدارة',
 	);
 }
 
@@ -18759,6 +18785,7 @@ class _Traductions$studio$direction$ar extends Traductions$studio$direction$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get raisonManque => 'اكتب السبب: سيقرؤه صاحب المهمة.';
 	@override String get sousTitre => 'ما تُسنده، وأين وصل كل واحد، ورأيك في عمله.';
 	@override String get chacun => 'أين وصل كل واحد';
 	@override String get aucun => 'لا مهمة مسندة إلى أحد بعد.';
@@ -18785,8 +18812,12 @@ class _Traductions$studio$direction$ar extends Traductions$studio$direction$fr {
 	@override String dit({required Object nom}) => 'وصل رأيك إلى ⁨${nom}⁩.';
 	@override String get echec => 'لم يُرسل شيء. أعد المحاولة.';
 	@override String suivants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		one: 'وعمل واحد آخر للمراجعة',
-		other: 'أعمال أخرى للمراجعة: ⁨${n}⁩',
+		zero: 'لا أعمال أخرى للمراجعة',
+		one: 'عمل آخر للمراجعة',
+		two: 'عملان آخران للمراجعة',
+		few: '⁨${n}⁩ أعمال أخرى للمراجعة',
+		many: '⁨${n}⁩ عملًا آخر للمراجعة',
+		other: '⁨${n}⁩ عمل آخر للمراجعة',
 	);
 	@override String get laisses => 'القرار لك';
 	@override String laisse({required Object candidat, required Object nom}) => 'القرار متروك لك بشأن ⁨${candidat}⁩، من ⁨${nom}⁩';
@@ -18800,6 +18831,7 @@ class _Traductions$studio$confier$ar extends Traductions$studio$confier$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get manque => 'اختر شخصًا أولًا.';
 	@override String get titre => 'إسناد مهمة';
 	@override String get qui => 'إلى من؟';
 	@override String get quoi => 'لأي عمل؟';

@@ -2573,7 +2573,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // direction qui tape cette adresse ouvre sa page de suivi.
       GoRouteSure(
         path: Routes.adminStudio,
-        redirect: _studioDeLaDirection,
+        redirect: (BuildContext c, GoRouterState _) =>
+            _estLaDirection(c) ? RoutesGestionEleves.studio : null,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
           domaine: null,
           child: PageDifferee(
@@ -2585,7 +2586,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRouteSure(
         path: Routes.adminStudioRessources,
-        redirect: _studioDeLaDirection,
+        redirect: (BuildContext c, GoRouterState _) =>
+            _estLaDirection(c) ? RoutesGestionEleves.studio : null,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
           domaine: null,
           child: PageDifferee(
@@ -2597,7 +2599,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRouteSure(
         path: Routes.adminStudioTache,
-        redirect: _studioDeLaDirection,
+        redirect: (BuildContext c, GoRouterState _) =>
+            _estLaDirection(c) ? RoutesGestionEleves.studio : null,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: null,
           child: PageDifferee(
@@ -4835,14 +4838,12 @@ class _RetourDeCoquilleState extends State<_RetourDeCoquille> {
 
 /// La direction n'a pas de Studio a elle : elle suit celui des autres depuis
 /// Equipe.
-String? _studioDeLaDirection(BuildContext contexte, GoRouterState _) =>
+bool _estLaDirection(BuildContext contexte) =>
     ProviderScope.containerOf(
-          contexte,
-          listen: false,
-        ).read(sessionProvider).role ==
-        AppRole.admin
-    ? RoutesGestionEleves.studio
-    : null;
+      contexte,
+      listen: false,
+    ).read(sessionProvider).role ==
+    AppRole.admin;
 
 /// La coquille du Studio : deux destinations et le compte, dans la teinte du
 /// Studio. Une personne qui n'a qu'une mission y reste partout (le dossier

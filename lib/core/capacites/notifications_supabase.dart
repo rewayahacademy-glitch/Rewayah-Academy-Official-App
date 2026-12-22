@@ -135,6 +135,9 @@ const Set<String> evenementsNotificationConnus = <String>{
   // L'application se releve elle-meme : travaux automatiques, courriels,
   // paiements non rattaches, minutes de visio.
   'application_souci',
+  // Le Studio. A la personne invitee, une mission confiee ou un retour sur son
+  // travail ; a la direction, un dossier qui lui est laisse.
+  'studio',
   // La paie d'une seance examinee. A la direction, un enseignant conteste ; a
   // l'enseignant, la paie d'une de ses seances est retenue, puis la direction a
   // decide. Cloche et push, jamais de courriel.
@@ -200,6 +203,9 @@ const Set<String> _destinationsAutorisees = <String>{
   '/admin/eleves',
   '/admin/familles',
   '/admin/equipe/signalements-contact',
+  // Le Studio de la personne invitee, et celui de la direction.
+  '/admin/studio',
+  '/admin/equipe/studio',
   // La paie des enseignants de la direction (« Seances a decider ») et « Mes
   // revenus » de l'enseignant.
   '/admin/finance/paie',
@@ -922,6 +928,7 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'application_souci' => TypeNotification.evenementOperationnel,
   'cahier_en_retard' => TypeNotification.changementSeance,
   'dossier_attribue' ||
+  'studio' ||
   'capacites_changees' => TypeNotification.decisionDossier,
   'contact_masque' => TypeNotification.messageMetier,
   'fuite_signalee' => TypeNotification.evenementOperationnel,

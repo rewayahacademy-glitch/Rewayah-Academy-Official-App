@@ -36915,9 +36915,6 @@ class Traductions$studio$retour$fr {
 	/// fr: 'La candidature {deNom}'
 	String candidature({required Object deNom}) => 'La candidature ${deNom}';
 
-	/// fr: 'Votre réponse'
-	String get votreReponse => 'Votre réponse';
-
 	/// fr: 'La direction'
 	String get direction => 'La direction';
 
@@ -37374,6 +37371,9 @@ class Traductions$studio$direction$fr {
 
 	// Translations
 
+	/// fr: 'Écrivez la raison : la personne la lit.'
+	String get raisonManque => 'Écrivez la raison : la personne la lit.';
+
 	/// fr: 'Ce que vous confiez, où en est chacun, et ce que vous en pensez.'
 	String get sousTitre => 'Ce que vous confiez, où en est chacun, et ce que vous en pensez.';
 
@@ -37472,6 +37472,9 @@ class Traductions$studio$confier$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Choisissez d'abord une personne.'
+	String get manque => 'Choisissez d\'abord une personne.';
 
 	/// fr: 'Confier une mission'
 	String get titre => 'Confier une mission';

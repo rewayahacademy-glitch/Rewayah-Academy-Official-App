@@ -537,6 +537,19 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'رصد التطبيق مشكلة: اقرؤوا تفاصيلها في التطبيق.',
     en: 'The app has noticed a problem: read which one in the app.',
   },
+  // Le Studio (22/12/2026) : a la personne invitee, une mission ou un retour ; a la direction, un dossier qui lui est
+  // laisse. Lequel se lit dans l'application.
+  studio: {
+    fr: (p) => estStaff(p)
+      ? 'Un dossier vous est laissé : décidez dans l\'application.'
+      : 'Du nouveau pour vous dans le Studio : lisez-le dans l\'application.',
+    ar: (p) => estStaff(p)
+      ? 'تُرك لكم ملف: اتخذوا القرار في التطبيق.'
+      : 'لديكم جديد في الاستوديو: اقرؤوه في التطبيق.',
+    en: (p) => estStaff(p)
+      ? 'A file is left to you: decide in the app.'
+      : 'Something new for you in the Studio: read it in the app.',
+  },
   // H13 (PR 2, migration 20261218600100) : la paie d'une seance examinee.
   // Ni nom, ni montant, ni phrase : le detail est dans l'application.
   paie_contestation_deposee: {

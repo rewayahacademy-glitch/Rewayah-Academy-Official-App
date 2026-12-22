@@ -13,7 +13,6 @@
 // - decision R-28 : un micro a cote d'« Envoyer ».
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -658,22 +657,6 @@ void main() {
         '« Envoyer » du vocal',
       );
     });
-  });
-
-  test('constat 6 : l entree dans le Focus ne se compte pas dans build', () {
-    // Contre-preuve : a 27689f94, `_entreesFocus++` etait dans `build`.
-    final String source = File('lib/features/com_studio/canal_page.dart')
-        .readAsStringSync();
-    final int etat = source.indexOf('class _CanalStudioState');
-    expect(etat, isNonNegative);
-    final int debut = source.indexOf(
-      '  Widget build(BuildContext context)',
-      etat,
-    );
-    expect(debut, isNonNegative);
-    final String build = source.substring(debut);
-    expect(build.contains('_entreesFocus++'), isFalse);
-    expect(source.contains('void _surFocus()'), isTrue);
   });
 
   group('constat 7 : N-1 pour l enseignant et pour le Focus en vue basse', () {

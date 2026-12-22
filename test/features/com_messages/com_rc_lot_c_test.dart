@@ -47,7 +47,6 @@ int _occurrences(List<String> dossiers, Pattern motif) {
 
 const List<String> _dossiersCom = <String>[
   'lib/features/com_messages',
-  'lib/features/com_studio',
   'lib/features/com_communaute',
   'lib/features/com_annonces',
 ];

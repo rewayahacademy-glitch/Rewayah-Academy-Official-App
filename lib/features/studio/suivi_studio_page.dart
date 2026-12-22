@@ -43,7 +43,9 @@ import '../../core/widgets/zone_saisie.dart';
 import 'aides_studio.dart';
 import 'portes_objectif.dart';
 
-part 'feuilles_suivi_studio.dart';
+part 'feuille_confier_studio.dart';
+part 'feuille_raison_studio.dart';
+part 'feuille_ressource_studio.dart';
 
 /// Le Studio vu par la direction.
 class SuiviStudioPage extends ConsumerStatefulWidget {
@@ -219,7 +221,7 @@ class _SuiviEtat extends ConsumerState<SuiviStudioPage> {
         else
           for (final PersonneStudio p in v.personnes)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
               child: AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -351,7 +353,7 @@ class _SuiviEtat extends ConsumerState<SuiviStudioPage> {
         _titre(d.laisses),
         for (final DossierLaisse x in v.laisses)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
             child: AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
