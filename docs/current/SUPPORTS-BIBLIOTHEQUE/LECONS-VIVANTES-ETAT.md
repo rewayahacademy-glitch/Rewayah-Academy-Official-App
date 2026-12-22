@@ -8,7 +8,7 @@ Tenu à jour par la session des supports. Dernière mise à jour : 22/12/2026, a
 - **Aucun vrai élève n'a appris avec**, et aucun vrai téléphone ne l'a encore jouée devant nous. Un élève-robot la joue jusqu'au bout.
 - **Les vraies voix trouvées n'ont pas été écoutées par un enseignant.** Elles ont été contrôlées par ordinateur, son par son.
 - **Les lettres viennent d'une vieille vidéo**, au son moyen : le lecteur de l'académie doit les redire. Six mots (porte, maison, dattes, pommes, neige,
-  habit) et la sourate 86 n'ont encore aucune voix.
+  habit) n'ont encore aucune voix dans la leçon.
 - **Une seule leçon de lettres** (la leçon 2 : ب ت ث). Les treize autres se feront avec le même moteur.
 - **La fin de la prière** (tachahhoud, paroles longues) viendra après : on débute avec une parole par position.
 - **L'application n'écoute pas l'élève.** Elle ne juge jamais une prononciation : c'est l'enseignant.
@@ -35,17 +35,22 @@ reprend. Une main montre le geste quand il attend. Des portes à allumer disent 
 
 | Quoi | Qui | Où |
 | :--- | :--- | :--- |
-| Al-Fatiha et la partie 'Amma | Le cheikh Muhammad Siddîq al-Minshâwî ; des enfants répètent après lui | IslamHouse.com |
+| Al-Fatiha et la partie 'Amma, en entier | Le cheikh Muhammad Siddîq al-Minshâwî ; des enfants répètent après lui | IslamHouse.com ; mp3quran.net pour la sourate 86, la même lecture |
 | Les paroles des ablutions et de la prière | Hamad ad-Durayhim, lecture de Hisn al-Muslim | IslamHouse.com |
 | « Allahou akbar » et le salut | Le livret du cheikh Ibn Baz sur la prière, lu à voix haute | IslamHouse.com |
 | ب ت ث | Un maître de la Qâ'ida Nûrâniyya, leçon filmée | IslamHouse.com |
 
 - **Le droit de s'en servir** est écrit par le site lui-même : `REFERENCES-LECONS-VIVANTES.md`. La source doit toujours être citée.
-- **Chaque mot du Coran s'allume quand le cheikh le dit** (calé par `voix/caler_coran.py`, contrôlé par une seconde méthode qui ne connaît pas la
-  première). Un mot touché se réentend seul.
+- **Chaque mot du Coran s'allume quand le cheikh le dit.** Quand il coupe un long verset et reprend deux ou trois mots, les mots repris se rallument.
+  Un mot touché se réentend seul. Calé par `voix/caler_coran.py`, et contrôlé de quatre façons : la hauteur des voix ; les enfants répètent aussi
+  longtemps que lui (631 phrases, rapport de 1,0) ; aucune voix entendue ne reste sans explication ; et les repères de versets publiés par
+  mp3quran.net pour cette même lecture (570 versets, deux centièmes de seconde d'écart au milieu ; dans les neuf grands écarts, le site a pris les
+  enfants pour le cheikh).
+- **Une page ne se tourne jamais au milieu d'un souffle du cheikh** : à la fin d'un verset, ou là où il s'arrête. Un long verset s'écrit un peu plus
+  petit, seul sur sa page.
 - **Le lecteur de l'académie garde la priorité** : dès qu'il enregistre un son au studio de la page, sa voix prend la place de l'autre, partout.
 - Écartées : les lettres de Wikimedia Commons (libres, mais saturées, et le « tha » n'y est pas net) ; le fichier « sourate 86 » d'IslamHouse (c'est la
-  sourate 85).
+  sourate 85 : celle de mp3quran.net est la bonne).
 
 ## Ce que le directeur a choisi
 

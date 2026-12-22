@@ -44,6 +44,10 @@ est protégé. L'ordre des leçons reste celui du programme de l'académie.
 droits sont **entièrement ouverts** ; le visiteur peut utiliser les contenus et les publier par tous les moyens, **sans changer le contenu, à condition de citer
 la source**. Le détail de chaque extrait (page, fichier, début, fin) : `outils/supports-vivants/lecons/lecteur.json`.
 
+**mp3quran.net**, page « confidentialité » (https://www.mp3quran.net/ar/privacy), lue le 22/12/2026 : « All rights are available to everyone, and we allow any
+visitor or developer to copy any material ». Pris là : la sourate 86, de la même lecture d'al-Minshâwî (la sourate 112 y a la même durée au millième), et
+les repères de versets, qui ont servi de contrôle.
+
 - On coupe entre deux paroles, on met à la même force, rien d'autre. Une sourate n'est jamais modifiée.
 - La source est citée sur la page, et le cheikh est nommé quand il récite.
 - **Un enseignant doit écouter chaque voix** avant qu'un élève l'entende.
