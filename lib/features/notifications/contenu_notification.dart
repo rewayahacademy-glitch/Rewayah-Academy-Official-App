@@ -423,6 +423,20 @@ NotificationContenu contenuNotificationPour(
       params['motif'] == 'delai_depasse'
           ? t.alertesServeur.notifications.remboursementDuDelai
           : t.alertesServeur.notifications.remboursementDu,
+    'application_souci' => switch (params['sujet']) {
+      'taches' => t.alertesServeur.notifications.souciTaches,
+      'courriels' => t.alertesServeur.notifications.souciCourriels(
+        nombre: '${params['nombre'] ?? ''}',
+      ),
+      'paiements' => t.alertesServeur.notifications.souciPaiements,
+      'notifications' => t.alertesServeur.notifications.souciNotifications(
+        nombre: '${params['nombre'] ?? ''}',
+      ),
+      'visio' => t.alertesServeur.notifications.souciVisio(
+        nombre: '${params['nombre'] ?? ''}',
+      ),
+      _ => t.alertesServeur.notifications.souci,
+    },
     'classe_supprimee' => selonPortee(
       soi: evenements.classeSupprimeeSoi,
       foyer: evenements.classeSupprimeeFoyer,

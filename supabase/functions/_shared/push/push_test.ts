@@ -221,7 +221,7 @@ const CYCLE_DIRECTION = [
   'creneaux_reponse_famille', 'creneaux_demande_annulee',
 ]
 // ALERTES-SERVEUR (11/12/2026, migration 20261211294700) : a la direction, poses par le serveur.
-const ALERTES_SERVEUR = ['enseignant_sorti_salle', 'paie_versement_manquant', 'remboursement_du']
+const ALERTES_SERVEUR = ['enseignant_sorti_salle', 'paie_versement_manquant', 'remboursement_du', 'application_souci']
 const H13_PAIE = ['paie_contestation_deposee', 'paie_cours_retenu', 'paie_examen_decide']
 // H16-TER (19/12/2026, migration 20261221200000) : la somme qui manquait a un remboursement, a la direction.
 const H16TER = ['somme_a_remettre']

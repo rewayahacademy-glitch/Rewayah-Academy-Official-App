@@ -17714,6 +17714,12 @@ class _Traductions$alertesServeur$notifications$ar extends Traductions$alertesSe
 	@override String versementManquantPlusieurs({required Object nombre, required Object mois}) => 'لم يُسجَّل أي تحويل لعدد ⁨${nombre}⁩ من المعلّمين عن راتب ⁨${mois}⁩: يُصرف الراتب في اليوم الخامس على الأكثر.';
 	@override String get remboursementDu => 'شهر أول مدفوع لطلب موعد يجب استرداده: أكّدوا الاسترداد في قسم المالية.';
 	@override String get remboursementDuDelai => 'لم يُعثر على فصل في الوقت المحدّد لطلب موعد: يجب استرداد الشهر الأول المدفوع. أكّدوا الاسترداد في قسم المالية.';
+	@override String get souci => 'رصد التطبيق مشكلة. يجب التحقّق منها اليوم.';
+	@override String get souciTaches => 'عمل تلقائي في التطبيق يفشل منذ ساعة (الرسائل أو التنبيهات أو الإعلانات). يجب التحقّق منه اليوم.';
+	@override String souciCourriels({required Object nombre}) => 'رسائل بريد إلكتروني لا تُرسَل: ⁨${nombre}⁩. يجب التحقّق منها اليوم.';
+	@override String get souciPaiements => 'أعلن Stripe عن دفعة لم تُربَط بأي عائلة. تحقّقوا منها في Stripe وفي قسم المالية.';
+	@override String souciNotifications({required Object nombre}) => 'إشعارات لم تُكتَب منذ أمس: ⁨${nombre}⁩. يجب التحقّق منها اليوم.';
+	@override String souciVisio({required Object nombre}) => 'استهلكت حصص هذا الشهر ⁨${nombre}%⁩ من دقائق الفيديو في الباقة. إذا نفدت الباقة فلن يدخل أحد إلى الفصل: راجعوها.';
 }
 
 // Path: fichePartage.formats

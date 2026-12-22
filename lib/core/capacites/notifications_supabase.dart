@@ -131,6 +131,9 @@ const Set<String> evenementsNotificationConnus = <String>{
   // (VT-PAIEMENT).
   'paie_versement_manquant',
   'remboursement_du',
+  // L'application se releve elle-meme : travaux automatiques, courriels,
+  // paiements non rattaches, minutes de visio.
+  'application_souci',
   // La paie d'une seance examinee. A la direction, un enseignant conteste ; a
   // l'enseignant, la paie d'une de ses seances est retenue, puis la direction a
   // decide. Cloche et push, jamais de courriel.
@@ -862,12 +865,12 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'demande_prise_en_charge' ||
   'creneau_contre_propose' ||
   'places_disponibles' => TypeNotification.messageMetier,
-  'message_candidat_recu' ||
-  'message_recu' => TypeNotification.messageMetier,
+  'message_candidat_recu' || 'message_recu' => TypeNotification.messageMetier,
   'push_essai' => TypeNotification.messageMetier,
   'annonce_direction' => TypeNotification.annonceDirection,
   'remplacement_personne_en_salle' => TypeNotification.remplacement,
-  'signalement_eleve_recu' => TypeNotification.evenementOperationnel,
+  'signalement_eleve_recu' ||
+  'application_souci' => TypeNotification.evenementOperationnel,
   'cahier_en_retard' => TypeNotification.changementSeance,
   'dossier_attribue' ||
   'capacites_changees' => TypeNotification.decisionDossier,

@@ -35429,6 +35429,24 @@ class Traductions$alertesServeur$notifications$fr {
 
 	/// fr: 'Aucune classe n'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.'
 	String get remboursementDuDelai => 'Aucune classe n\'a été trouvée à temps pour une demande de créneau : le premier mois payé est à rembourser. Confirmez le remboursement dans Finance.';
+
+	/// fr: 'L'application a relevé un souci. À faire vérifier aujourd'hui.'
+	String get souci => 'L\'application a relevé un souci. À faire vérifier aujourd\'hui.';
+
+	/// fr: 'Un travail automatique de l'application échoue depuis une heure (courriels, alertes ou annonces). À faire vérifier aujourd'hui.'
+	String get souciTaches => 'Un travail automatique de l\'application échoue depuis une heure (courriels, alertes ou annonces). À faire vérifier aujourd\'hui.';
+
+	/// fr: 'Courriels qui ne partent pas : {nombre}. À faire vérifier aujourd'hui.'
+	String souciCourriels({required Object nombre}) => 'Courriels qui ne partent pas : ${nombre}. À faire vérifier aujourd\'hui.';
+
+	/// fr: 'Un paiement annoncé par Stripe n'a pas pu être rattaché à une famille. Vérifiez-le dans Stripe et dans Finance.'
+	String get souciPaiements => 'Un paiement annoncé par Stripe n\'a pas pu être rattaché à une famille. Vérifiez-le dans Stripe et dans Finance.';
+
+	/// fr: 'Notifications qui n'ont pas pu être écrites depuis hier : {nombre}. À faire vérifier aujourd'hui.'
+	String souciNotifications({required Object nombre}) => 'Notifications qui n\'ont pas pu être écrites depuis hier : ${nombre}. À faire vérifier aujourd\'hui.';
+
+	/// fr: 'Les cours du mois ont déjà utilisé {nombre} % des minutes de visio du forfait. Une fois le forfait épuisé, plus personne n'entre en classe : vérifiez-le.'
+	String souciVisio({required Object nombre}) => 'Les cours du mois ont déjà utilisé ${nombre} % des minutes de visio du forfait. Une fois le forfait épuisé, plus personne n\'entre en classe : vérifiez-le.';
 }
 
 // Path: fichePartage.formats

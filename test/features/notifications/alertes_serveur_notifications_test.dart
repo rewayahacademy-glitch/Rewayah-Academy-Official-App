@@ -69,6 +69,35 @@ void main() {
     );
   });
 
+  test('un souci de l application dit lequel, et mene a une page ouverte', () async {
+    expect(evenementsNotificationConnus, contains('application_souci'));
+    expect(destinationNotificationAutorisee('/admin'), true);
+    for (final AppLocale l in AppLocale.values) {
+      await LocaleSettings.setLocale(l);
+      final Set<String> titres = <String>{
+        for (final String sujet in <String>[
+          'taches',
+          'courriels',
+          'paiements',
+          'notifications',
+          'visio',
+          'inconnu',
+        ])
+          _titre('application_souci', <String, dynamic>{
+            'portee': 'direction',
+            'sujet': sujet,
+            'nombre': 72,
+          }),
+      };
+      expect(titres, hasLength(6), reason: l.languageCode);
+      expect(
+        titres.where((String x) => x.contains('72')),
+        hasLength(3),
+        reason: l.languageCode,
+      );
+    }
+  });
+
   test('versement manquant : le nom pour un enseignant, le nombre sinon, '
       'la phrase generale quand le mois ne se lit pas', () {
     LocaleSettings.setLocaleSync(AppLocale.fr);

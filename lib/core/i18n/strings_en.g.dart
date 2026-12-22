@@ -17005,6 +17005,12 @@ class _Traductions$alertesServeur$notifications$en extends Traductions$alertesSe
 	@override String versementManquantPlusieurs({required Object nombre, required Object mois}) => 'No transfer is recorded for ${nombre} teachers for last month\'s pay (${mois}): pay is sent by the 5th at the latest.';
 	@override String get remboursementDu => 'A first month paid for a time slot request is to be refunded: confirm the refund in Finance.';
 	@override String get remboursementDuDelai => 'No class was found in time for a time slot request: the first month paid is to be refunded. Confirm the refund in Finance.';
+	@override String get souci => 'The app has noticed a problem. To be checked today.';
+	@override String get souciTaches => 'An automatic task of the app has been failing for an hour (emails, alerts or announcements). To be checked today.';
+	@override String souciCourriels({required Object nombre}) => 'Emails that are not going out: ${nombre}. To be checked today.';
+	@override String get souciPaiements => 'A payment announced by Stripe could not be linked to a family. Check it in Stripe and in Finance.';
+	@override String souciNotifications({required Object nombre}) => 'Notifications that could not be written since yesterday: ${nombre}. To be checked today.';
+	@override String souciVisio({required Object nombre}) => 'This month\'s lessons have already used ${nombre}% of the video minutes in the plan. Once the plan runs out, nobody can enter a class: check it.';
 }
 
 // Path: fichePartage.formats
