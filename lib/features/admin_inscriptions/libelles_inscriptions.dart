@@ -86,7 +86,9 @@ String phraseCode(String code, [Map<String, Object?> params = const {}]) {
 /// La phrase d'une raison d'un conseil (`ge.moteurs.raisons.<code>`), ou la
 /// phrase generique de son sens : jamais le code lui-meme.
 String phraseRaison(RaisonConseil r) {
-  final Object? connue = texteParCode(t, 'ge.moteurs.raisons.${r.code.toLowerCase()}',
+  final Object? connue = texteParCode(
+    t,
+    'ge.moteurs.raisons.${r.code.toLowerCase()}',
   );
   if (connue is String && connue.isNotEmpty) return connue;
   final inconnue = t.ge.moteurs.raisonInconnue;

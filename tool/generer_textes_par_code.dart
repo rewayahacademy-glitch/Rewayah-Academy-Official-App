@@ -12,6 +12,9 @@ import 'dart:io';
 /// `test/tool/textes_par_code_test.dart` le rappelle.
 const List<String> famillesLuesParCode = <String>[
   'commun.fuseaux',
+  'ge.antifuite.decisions',
+  'ge.antifuite.ligne.types',
+  'ge.antifuite.traiter',
   'ge.codes',
   'ge.eleves.dossier.journal.gestes',
   'ge.eleves.dossier.raisons',
@@ -19,7 +22,9 @@ const List<String> famillesLuesParCode = <String>[
   'ge.equipe.alertes.modes',
   'ge.equipe.alertes.modesAide',
   'ge.equipe.capacites',
+  'ge.equipe.refus',
   'ge.equipe.roles',
+  'ge.equipe.uneEntree.nonDonnee',
   'ge.moteurs.raisons',
   'recrutement.parcours',
   'recrutement.talents',

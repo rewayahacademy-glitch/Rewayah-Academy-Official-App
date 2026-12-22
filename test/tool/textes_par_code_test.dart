@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -36,18 +37,38 @@ void main() {
     },
   );
 
-  test('aucune lecture par code hors des familles de la table', () {
-    final RegExp lecture = RegExp(
-      r"(?:texteParCode|phraseDeCle)\(\s*t,\s*'([a-zA-Z.]+)\.\$",
+  test('aucune cle composee a la volee hors des familles de la table', () {
+    // Une cle ecrite avec un morceau variable (`'ge.codes.$code'`), ou qu'elle
+    // passe ensuite : hors de la table, le texte manquerait sans rien dire.
+    final Map<String, dynamic> textes = jsonDecode(
+      File(cheminTextesFrancais).readAsStringSync(),
+    ) as Map<String, dynamic>;
+    // Le nom d'un widget (`Key('foyer.finances...')`) n'est pas un texte.
+    final RegExp composee = RegExp(
+      r"(?<!Key(?:<String>)?\()'([a-z]\w*(?:\.\w+)+)\.\$",
     );
+    bool estUneFamille(String chemin) {
+      Object? noeud = textes;
+      for (final String pas in chemin.split('.')) {
+        noeud = noeud is Map<String, dynamic> ? noeud[pas] : null;
+      }
+      return noeud is Map<String, dynamic>;
+    }
+
+    final Set<String> lues = <String>{};
     final List<String> ecarts = <String>[];
     for (final File f
         in Directory('lib')
             .listSync(recursive: true)
             .whereType<File>()
-            .where((File f) => f.path.endsWith('.dart'))) {
-      for (final RegExpMatch m in lecture.allMatches(f.readAsStringSync())) {
+            .where(
+              (File f) =>
+                  f.path.endsWith('.dart') && !f.path.endsWith('.g.dart'),
+            )) {
+      for (final RegExpMatch m in composee.allMatches(f.readAsStringSync())) {
         final String famille = m.group(1)!;
+        if (!estUneFamille(famille)) continue;
+        lues.add(famille);
         if (!famillesLuesParCode.any(
           (String x) => famille == x || famille.startsWith('$x.'),
         )) {
@@ -56,5 +77,6 @@ void main() {
       }
     }
     expect(ecarts, isEmpty);
+    expect(lues.length, greaterThan(12), reason: 'la recherche ne lit rien');
   });
 }

@@ -43,6 +43,28 @@ Object? texteParCode(Traductions t, String cle) => switch (cle) {
   'commun.fuseaux.africaBamako' => t.commun.fuseaux.africaBamako,
   'commun.fuseaux.africaNouakchott' => t.commun.fuseaux.africaNouakchott,
   'commun.fuseaux.europeBrussels' => t.commun.fuseaux.europeBrussels,
+  'ge.antifuite.decisions.sans_suite' => t.ge.antifuite.decisions.sans_suite,
+  'ge.antifuite.decisions.rappel_fait' => t.ge.antifuite.decisions.rappel_fait,
+  'ge.antifuite.decisions.a_suivre' => t.ge.antifuite.decisions.a_suivre,
+  'ge.antifuite.ligne.types.telephone' => t.ge.antifuite.ligne.types.telephone,
+  'ge.antifuite.ligne.types.courriel' => t.ge.antifuite.ligne.types.courriel,
+  'ge.antifuite.ligne.types.lien' => t.ge.antifuite.ligne.types.lien,
+  'ge.antifuite.ligne.types.pseudo' => t.ge.antifuite.ligne.types.pseudo,
+  'ge.antifuite.ligne.types.autre' => t.ge.antifuite.ligne.types.autre,
+  'ge.antifuite.traiter.action' => t.ge.antifuite.traiter.action,
+  'ge.antifuite.traiter.titre' => t.ge.antifuite.traiter.titre,
+  'ge.antifuite.traiter.consequence' => t.ge.antifuite.traiter.consequence,
+  'ge.antifuite.traiter.decision' => t.ge.antifuite.traiter.decision,
+  'ge.antifuite.traiter.sans_suiteAide' =>
+    t.ge.antifuite.traiter.sans_suiteAide,
+  'ge.antifuite.traiter.rappel_faitAide' =>
+    t.ge.antifuite.traiter.rappel_faitAide,
+  'ge.antifuite.traiter.a_suivreAide' => t.ge.antifuite.traiter.a_suivreAide,
+  'ge.antifuite.traiter.note' => t.ge.antifuite.traiter.note,
+  'ge.antifuite.traiter.noteAide' => t.ge.antifuite.traiter.noteAide,
+  'ge.antifuite.traiter.envoyer' => t.ge.antifuite.traiter.envoyer,
+  'ge.antifuite.traiter.ok' => t.ge.antifuite.traiter.ok,
+  'ge.antifuite.traiter.choixManquant' => t.ge.antifuite.traiter.choixManquant,
   'ge.codes.langue_inconnue' => t.ge.codes.langue_inconnue,
   'ge.codes.capacite_debutant' => t.ge.codes.capacite_debutant,
   'ge.codes.capacite_sous_effectif' => t.ge.codes.capacite_sous_effectif,
@@ -531,9 +553,81 @@ Object? texteParCode(Traductions t, String cle) => switch (cle) {
     t.ge.equipe.capacites.rubriques.autre.titre,
   'ge.equipe.capacites.inconnue.titre' => t.ge.equipe.capacites.inconnue.titre,
   'ge.equipe.capacites.inconnue.aide' => t.ge.equipe.capacites.inconnue.aide,
+  'ge.equipe.refus.echecTitre' => t.ge.equipe.refus.echecTitre,
+  'ge.equipe.refus.nonConfirmeTitre' => t.ge.equipe.refus.nonConfirmeTitre,
+  'ge.equipe.refus.nonConfirme' => t.ge.equipe.refus.nonConfirme,
+  'ge.equipe.refus.permission' => t.ge.equipe.refus.permission,
+  'ge.equipe.refus.indisponible' => t.ge.equipe.refus.indisponible,
+  'ge.equipe.refus.deja_invite' => t.ge.equipe.refus.deja_invite,
+  'ge.equipe.refus.compte_existant' => t.ge.equipe.refus.compte_existant,
+  'ge.equipe.refus.courriel_invalide' => t.ge.equipe.refus.courriel_invalide,
+  'ge.equipe.refus.capacite_inconnue' => t.ge.equipe.refus.capacite_inconnue,
+  'ge.equipe.refus.capacite_non_delegable' =>
+    t.ge.equipe.refus.capacite_non_delegable,
+  'ge.equipe.refus.capacite_indisponible' =>
+    t.ge.equipe.refus.capacite_indisponible,
+  'ge.equipe.refus.soi_meme' => t.ge.equipe.refus.soi_meme,
+  'ge.equipe.refus.pas_collaborateur' => t.ge.equipe.refus.pas_collaborateur,
+  'ge.equipe.refus.deja_fait' => t.ge.equipe.refus.deja_fait,
+  'ge.equipe.refus.responsable_invalide' =>
+    t.ge.equipe.refus.responsable_invalide,
+  'ge.equipe.refus.deja_decide' => t.ge.equipe.refus.deja_decide,
+  'ge.equipe.refus.deja_decide_par' => t.ge.equipe.refus.deja_decide_par,
+  'ge.equipe.refus.motif_requis' => t.ge.equipe.refus.motif_requis,
+  'ge.equipe.refus.cle_deja_utilisee' => t.ge.equipe.refus.cle_deja_utilisee,
+  'ge.equipe.refus.introuvable' => t.ge.equipe.refus.introuvable,
+  'ge.equipe.refus.etat_incompatible' => t.ge.equipe.refus.etat_incompatible,
+  'ge.equipe.refus.parametre_invalide' => t.ge.equipe.refus.parametre_invalide,
+  'ge.equipe.refus.double_verification_requise' =>
+    t.ge.equipe.refus.double_verification_requise,
+  'ge.equipe.refus.autre' => t.ge.equipe.refus.autre,
+  'ge.equipe.refus.compte_famille' => t.ge.equipe.refus.compte_famille,
+  'ge.equipe.refus.candidat_pas_admis' => t.ge.equipe.refus.candidat_pas_admis,
+  'ge.equipe.refus.compte_pas_actif' => t.ge.equipe.refus.compte_pas_actif,
+  'ge.equipe.refus.capacite_non_detenue' =>
+    t.ge.equipe.refus.capacite_non_detenue,
+  'ge.equipe.refus.invitation_close' => t.ge.equipe.refus.invitation_close,
+  'ge.equipe.refus.invitation_expiree' => t.ge.equipe.refus.invitation_expiree,
+  'ge.equipe.refus.deja_equipe' => t.ge.equipe.refus.deja_equipe,
+  'ge.equipe.refus.mission_reservee' => t.ge.equipe.refus.mission_reservee,
+  'ge.equipe.refus.mission_indisponible' =>
+    t.ge.equipe.refus.mission_indisponible,
+  'ge.equipe.refus.genre_inconnu' => t.ge.equipe.refus.genre_inconnu,
   'ge.equipe.roles.associe' => t.ge.equipe.roles.associe,
   'ge.equipe.roles.teacher' => t.ge.equipe.roles.teacher,
   'ge.equipe.roles.accountant' => t.ge.equipe.roles.accountant,
+  'ge.equipe.uneEntree.nonDonnee.accepte' =>
+    t.ge.equipe.uneEntree.nonDonnee.accepte,
+  'ge.equipe.uneEntree.nonDonnee.refus' =>
+    t.ge.equipe.uneEntree.nonDonnee.refus,
+  'ge.equipe.uneEntree.nonDonnee.ligne' =>
+    t.ge.equipe.uneEntree.nonDonnee.ligne,
+  'ge.equipe.uneEntree.nonDonnee.pourVous.compte_pas_actif' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourVous.compte_pas_actif,
+  'ge.equipe.uneEntree.nonDonnee.pourVous.genre_inconnu' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourVous.genre_inconnu,
+  'ge.equipe.uneEntree.nonDonnee.pourVous.mission_indisponible' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourVous.mission_indisponible,
+  'ge.equipe.uneEntree.nonDonnee.pourVous.invitant_indisponible' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourVous.invitant_indisponible,
+  'ge.equipe.uneEntree.nonDonnee.pourVous.parametre_invalide' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourVous.parametre_invalide,
+  'ge.equipe.uneEntree.nonDonnee.pourVous.autre' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourVous.autre,
+  'ge.equipe.uneEntree.nonDonnee.pourEquipe.compte_pas_actif' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourEquipe.compte_pas_actif,
+  'ge.equipe.uneEntree.nonDonnee.pourEquipe.genre_inconnu' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourEquipe.genre_inconnu,
+  'ge.equipe.uneEntree.nonDonnee.pourEquipe.mission_indisponible' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourEquipe.mission_indisponible,
+  'ge.equipe.uneEntree.nonDonnee.pourEquipe.invitant_indisponible' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourEquipe.invitant_indisponible,
+  'ge.equipe.uneEntree.nonDonnee.pourEquipe.parametre_invalide' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourEquipe.parametre_invalide,
+  'ge.equipe.uneEntree.nonDonnee.pourEquipe.autre' =>
+    t.ge.equipe.uneEntree.nonDonnee.pourEquipe.autre,
+  'ge.equipe.uneEntree.nonDonnee.invitationBloquee' =>
+    t.ge.equipe.uneEntree.nonDonnee.invitationBloquee,
   'ge.moteurs.raisons.horaire_identique' =>
     t.ge.moteurs.raisons.horaire_identique,
   'ge.moteurs.raisons.horaire_proche' => t.ge.moteurs.raisons.horaire_proche,
