@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 
 import '../observabilite/journal_dev.dart';
 import '../theme/app_delais.dart';
+import '../theme/app_gabarit.dart';
 import 'diagnostic_transport.dart';
 import 'fermeture_salle.dart';
 import 'publication_differee.dart';
@@ -47,12 +50,62 @@ const lk.VideoParameters captureCamera = lk.VideoParameters(
   ),
 );
 
+/// Les deux couches basses de la camera, sous les debits standard du SDK (160
+/// et 450 kbit/s) : elles portent les vignettes et les liens faibles, et un
+/// petit lien montant les envoie en plus de la grande quand les deux sont
+/// regardees.
+const List<lk.VideoParameters> couchesBassesCamera = <lk.VideoParameters>[
+  lk.VideoParameters(
+    dimensions: lk.VideoDimensionsPresets.h180_169,
+    encoding: lk.VideoEncoding(maxBitrate: 120000, maxFramerate: 15),
+  ),
+  lk.VideoParameters(
+    dimensions: lk.VideoDimensionsPresets.h360_169,
+    encoding: lk.VideoEncoding(maxBitrate: 300000, maxFramerate: 20),
+  ),
+];
+
+/// La densite demandee au serveur sur un telephone, au plus.
+const double densiteVideoTelephone = 1.5;
+
+/// Un ecran de telephone compte trois points physiques par point : une
+/// vignette y demande une couche bien plus lourde que ce que l'oeil distingue.
+/// L'ordinateur et la tablette gardent leur densite reelle. Un ecran deja sous
+/// le plafond aussi : une valeur fixe l'augmenterait.
+@visibleForTesting
+lk.AdaptiveStreamPixelDensity densiteVideo({
+  required TargetPlatform plateforme,
+  required double petitCote,
+  required double densiteEcran,
+}) {
+  final bool telephone =
+      (plateforme == TargetPlatform.iOS ||
+          plateforme == TargetPlatform.android) &&
+      petitCote < AppGabarit.seuilTablette;
+  return telephone && densiteEcran > densiteVideoTelephone
+      ? const lk.AdaptiveStreamPixelDensity.fixed(densiteVideoTelephone)
+      : lk.AdaptiveStreamPixelDensity.auto;
+}
+
+/// La [densiteVideo] de l'ecran sur lequel l'application s'affiche.
+lk.AdaptiveStreamPixelDensity _densiteVideoIci() {
+  final vues = WidgetsBinding.instance.platformDispatcher.views;
+  if (vues.isEmpty) return lk.AdaptiveStreamPixelDensity.auto;
+  final vue = vues.first;
+  return densiteVideo(
+    plateforme: defaultTargetPlatform,
+    petitCote: vue.physicalSize.shortestSide / vue.devicePixelRatio,
+    densiteEcran: vue.devicePixelRatio,
+  );
+}
+
 /// Les reglages de la salle pour les reseaux faibles (decision du directeur
 /// du 25/10/2026, audit reseau, `docs/current/maquettes/salle/LOT-3-2026-10-25.md`
 /// section 7) : capture 540p (VIDEO-SOBRE, 03/12/2026 ; 720p avant) en
 /// simulcast avec deux couches basses (180p et 360p) pour les liens faibles,
-/// 600 kbit/s et 24 images par seconde au plus, resolution maintenue quand
-/// le reseau faiblit ; `adaptiveStream`
+/// 600 kbit/s et 24 images par seconde au plus ; quand le reseau ou le
+/// processeur faiblit, l'image perd un peu de taille et un peu de cadence,
+/// au lieu de garder sa taille et de saccader ; `adaptiveStream`
 /// pour TOUS les roles (D15 du 24/10/2026, qui le reservait a l'enseignant,
 /// est revu le 25/10/2026) et `dynacast`. Micro et camera restent fermes a
 /// l'entree : ces reglages ne publient rien.
@@ -99,11 +152,8 @@ lk.RoomOptions optionsSalle() => const lk.RoomOptions(
       maxBitrate: debitMaxVideo,
       maxFramerate: imagesParSecondeMax,
     ),
-    videoSimulcastLayers: <lk.VideoParameters>[
-      lk.VideoParametersPresets.h180_169,
-      lk.VideoParametersPresets.h360_169,
-    ],
-    degradationPreference: lk.DegradationPreference.maintainResolution,
+    videoSimulcastLayers: couchesBassesCamera,
+    degradationPreference: lk.DegradationPreference.balanced,
   ),
 );
 
@@ -2205,6 +2255,7 @@ class LiveKitSessionProvider
             piste,
             key: ValueKey<String?>(piste.sid),
             fit: lk.VideoViewFit.cover,
+            adaptiveStreamPixelDensity: _densiteVideoIci(),
           ),
         );
       }
