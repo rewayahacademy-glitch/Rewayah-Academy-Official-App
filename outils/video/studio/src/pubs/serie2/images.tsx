@@ -150,7 +150,7 @@ const Duel: Vue = ({ t, m, s, a, b }) => {
             {c.i && <div style={{ position: "absolute", left: l / 2 - (c.ar ? ti / 2 : 122), top: c.ar ? 54 : 92 }}><Icone nom={c.i} taille={c.ar ? ti : 244} couleur={gagne && v > 0.5 ? C.violet : clair ? C.encre : C.lilas} t={t} /></div>}
             {c.ar && <div style={{ position: "absolute", left: 0, right: 0, top: c.i ? 270 : 96, height: c.i ? 190 : 270, display: "flex", alignItems: "center", justifyContent: "center", direction: "rtl", fontFamily: c.coran ? P.coran : P.arabe, fontSize: (base(c.ar) < 3 ? 210 : base(c.ar) < 5 ? 158 : 112) * (c.i ? 0.8 : 1), lineHeight: 1.3, color: clair ? C.encre : C.blanc }}>{c.ar}</div>}
             <div style={{ position: "absolute", left: 28, right: 28, top: c.i && c.ar ? 468 : c.f || c.ar || c.i ? 372 : 226, textAlign: "center", opacity: c.qt ? borne(ressort(t, inst(m, c.qt), VIF) * 2) : 1 }}>
-              <div style={titre(tient(c.t.split(" ").reduce((x, y) => (y.length > x.length ? y : x), ""), 380, c.t.length > 22 ? 48 : 62, 0.56), clair ? C.encre : C.blanc)}>{c.t}</div>
+              <div style={titre(tient(c.t.split(" ").reduce((x, y) => (y.length > x.length ? y : x), ""), 380, c.t.length > (c.i && c.ar ? 16 : 22) ? 48 : 62, 0.56), clair ? C.encre : C.blanc)}>{c.t}</div>
               {c.s && <div style={{ ...petit(31, clair ? rgba(C.encre, 0.72) : rgba(C.blanc, 0.84)), marginTop: 16 }}>{c.s}</div>}
             </div>
           </div>

@@ -37,6 +37,12 @@ import t_v108 from "./textes/v108.json";
 import m_v108 from "./mesures/v108.json";
 import t_v109 from "./textes/v109.json";
 import m_v109 from "./mesures/v109.json";
+import t_v110 from "./textes/v110.json";
+import m_v110 from "./mesures/v110.json";
+import t_v111 from "./textes/v111.json";
+import m_v111 from "./mesures/v111.json";
+import t_v112 from "./textes/v112.json";
+import m_v112 from "./mesures/v112.json";
 import t_v12 from "./textes/v12.json";
 import m_v12 from "./mesures/v12.json";
 import t_v13 from "./textes/v13.json";
@@ -234,6 +240,9 @@ export const AUTOS: Record<string, { texte: unknown; mesures: unknown }> = {
   v107: { texte: t_v107, mesures: m_v107 },
   v108: { texte: t_v108, mesures: m_v108 },
   v109: { texte: t_v109, mesures: m_v109 },
+  v110: { texte: t_v110, mesures: m_v110 },
+  v111: { texte: t_v111, mesures: m_v111 },
+  v112: { texte: t_v112, mesures: m_v112 },
   v12: { texte: t_v12, mesures: m_v12 },
   v13: { texte: t_v13, mesures: m_v13 },
   v14: { texte: t_v14, mesures: m_v14 },

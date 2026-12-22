@@ -29,14 +29,16 @@
    "type": "duel",
    "de": "l6",
    "g": {
-    "t": "18",
-    "s": "versets, un cœur",
-    "q": "l6:marché"
+    "t": "18 versets",
+    "s": "un cœur",
+    "q": "l6:marché",
+    "i": "heart"
    },
    "d": {
-    "t": "1",
-    "s": "verset, jusqu'au bout",
-    "q": "l6:seul"
+    "t": "1 verset",
+    "s": "jusqu'au bout",
+    "q": "l6:seul",
+    "i": "book-open-text"
    },
    "gagne": {
     "c": "d",
