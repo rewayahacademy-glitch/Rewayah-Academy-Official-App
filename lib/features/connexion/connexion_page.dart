@@ -630,12 +630,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
     );
   }
 
-  Future<void> _entreeEleve() async {
-    final bool saisir = await ouvrirFeuilleAppareilEleve(context);
-    if (saisir && mounted) {
-      GoRouter.of(context).go(Routes.connexionEleve);
-    }
-  }
+  Future<void> _entreeEleve() => entrerParAppareilEleve(context, ref);
 
   @override
   Widget build(BuildContext context) {

@@ -1565,6 +1565,7 @@
     },
     "feuilleAppareil": {
       "pourQui": "For guardians who are already registered. This screen gives a student in your household their own access, on their tablet or phone, without handing over your account.",
+      "adulte": "Do you follow the classes yourself? Close this window and sign in with your email address: no code from the guardian is needed.",
       "etapesTitre": "Where to find the code",
       "etape1": "On your own device, open Household, then Household devices.",
       "etape2": "Tap the student's profile, then Connect a device.",
@@ -2128,6 +2129,9 @@
     "foyer": {
       "titre": "Household devices",
       "phrase": "Each student profile has its own devices. Tap a profile to see its devices, remove one or connect a new one.",
+      "moi": "{prenom} (you)",
+      "moiLegende": "With your own account, no code",
+      "phraseSeul": "To follow your classes on another device, tap your name.",
       "groupeProfils": "Student profiles",
       "aucunAppareil": "No device connected",
       "unAppareil": "1 device connected: {nom}",
@@ -2160,7 +2164,7 @@
       "partageTitre": "Profile choice and personal code",
       "partage": "On a shared device, each student chooses their profile then enters their own personal code, kept on this device.",
       "retraitTitre": "Remove a device",
-      "retrait": "A removed device can no longer sign in again. If it is connected right now, it stays connected until its next sign-out."
+      "retrait": "A removed device can no longer sign in again. If it is open right now, it is signed out within the hour."
     },
     "plateforme": {
       "android": "Android phone or tablet",
@@ -2171,10 +2175,10 @@
     },
     "retrait": {
       "question": "Remove this device?",
-      "consequence": "{appareil} will no longer be able to sign in to {dePrenom}'s profile. If it is connected right now, it stays connected until its next sign-out.",
+      "consequence": "{appareil} will no longer be able to sign in to {dePrenom}'s profile. If it is open right now, it is signed out within the hour.",
       "confirmer": "Remove the device",
       "enCours": "Removing",
-      "reussi": "Device removed. If it is connected right now, it stays connected until its next sign-out.",
+      "reussi": "Device removed. If it is open right now, it is signed out within the hour.",
       "echec": "The removal did not go through. The device is still allowed. Try again in a moment.",
       "horsLigne": "The device was not removed. Try again when the connection is back."
     },
@@ -2182,8 +2186,19 @@
       "titre": "Connect a device",
       "pourEleve": "For {prenom}",
       "consigneTitre": "On the other device",
-      "consigne": "Open Rewayah, tap \"Connect a student's device\", then scan this QR code or enter the code.",
+      "consigne": "Open {adresse}, tap \"Connect a student's device\", then scan this QR code or enter the code.",
       "libelleQr": "Sign-in QR code. The same code is also written on this screen, to enter if the device does not read the QR code.",
+      "ici": {
+        "lien": "{prenom} will use this device",
+        "lienSansPrenom": "The student will use this device",
+        "question": "Connect {prenom} on this device?",
+        "questionSansPrenom": "Connect the student on this device?",
+        "consequence": "Your account closes on this device. The student then chooses their personal code. To come back to your account, tap \"I am the guardian\".",
+        "confirmer": "Connect here",
+        "enCours": "Connecting this device",
+        "echec": "This device was not connected and your account stays open. {cause}",
+        "sortieEchec": "This device is ready for the student, but your account is still open on it. Tap \"Sign out\" at the bottom of your Account."
+      },
       "codeManuel": "Code to enter",
       "codeLu": "Code to enter: {code}",
       "valableJusqua": "Valid until {heure}",
@@ -11140,11 +11155,12 @@
       "aFaireTitre": "To do",
       "ouvrirEspaceEleve": "Open my student space",
       "autreAppareilFeuille": {
-        "phrase": "Your account follows you on all your devices. On the other device, open the app at this address, then sign in with the same sign-in address.",
-        "aucunCode": "No code to enter: it is your own account.",
+        "phrase": "To follow your classes on another device, point its camera at this code, then sign in with the same address: your student space opens.",
+        "libelleQr": "QR code of the sign-in page. The same link can be copied below.",
+        "aucunCode": "No camera? Open the app at this address. If it offers to register, tap \"I already have an account\".",
         "adresseApplication": "App address",
         "adresseConnexion": "Sign-in address",
-        "copier": "Copy the app link",
+        "copier": "Copy the sign-in link",
         "copie": "Link copied"
       },
       "autreAppareil": "Use another device",

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../cache/secure/stockage_securise.dart';
+import '../observabilite/journal_dev.dart';
 import 'profils_locaux.dart';
 
 /// Ce qu'un appairage rend a l'appareil de l'enfant.
@@ -213,6 +214,22 @@ class ServiceEnfantSupabase implements ServiceEnfant {
       'device_token': jetonAppareil,
     });
     await _ouvrirDepuis(corps);
+    unawaited(_rattacher(jetonAppareil));
+  }
+
+  /// Dit au serveur quelle session cet appareil vient d'ouvrir : « Retirer »,
+  /// chez le tuteur, ferme alors celle-ci et pas celle d'un autre appareil de
+  /// l'eleve. Au mieux : sans cette reponse, le retrait ferme toutes les
+  /// sessions de l'eleve, jamais aucune.
+  Future<void> _rattacher(String jetonAppareil) async {
+    try {
+      await _client.rpc<Object?>(
+        'rattacher_session_appareil',
+        params: <String, dynamic>{'p_token': jetonAppareil},
+      );
+    } on Object catch (erreur) {
+      journalDev('session non rattachee a l appareil : $erreur');
+    }
   }
 
   /// Appelle la fonction Edge et traduit ses refus en [AppairageRefuse].
@@ -268,10 +285,13 @@ final Provider<ServiceEnfant> serviceEnfantProvider = Provider<ServiceEnfant>(
 ///
 /// macOS et Linux n'ont pas de valeur a eux : ils se declarent `windows`,
 /// comme avant (C05 section 3.3, point 17).
+///
+/// Dans un navigateur aussi, c'est l'appareil qui est dit, pas « web » :
+/// l'application ne sert que sur le Web, et deux lignes « Navigateur web » ne
+/// permettaient pas au tuteur de savoir laquelle retirer.
+/// `defaultTargetPlatform` y lit le systeme du navigateur (l'iPad qui se
+/// presente comme un Mac compris).
 String plateformeAppareil() {
-  if (kIsWeb) {
-    return 'web';
-  }
   switch (defaultTargetPlatform) {
     case TargetPlatform.android:
       return 'android';

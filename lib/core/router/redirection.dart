@@ -45,6 +45,12 @@ import 'routes_gestion_eleves.dart';
 /// espace, au lieu de rejoindre le Compte de la famille ; et l'ancienne
 /// liste de la Bibliotheque (`/tc/bibliotheque`) le mene a Apprendre, comme
 /// l'eleve.
+///
+/// [appareilEleve] : la derniere session ouverte sur cet appareil est celle
+/// d'un eleve ; sans session, il mene au choix du profil, jamais a la connexion
+/// par e-mail. [espaceEleveDemande] : l'adulte s'est connecte ici « pour ses
+/// cours » ; il atterrit dans son espace d'eleve. Seul l'atterrissage change :
+/// l'accueil de la famille lui reste ouvert.
 String? deciderRedirection({
   required SessionState session,
   required String cheminDemande,
@@ -61,6 +67,8 @@ String? deciderRedirection({
   CapacitesDirection? capacitesBureau,
   bool capacitesBureauEnLecture = false,
   bool espaceEleveOuvert = false,
+  bool appareilEleve = false,
+  bool espaceEleveDemande = false,
 }) {
   // La salle de demonstration passe sans session hors production : donnees
   // fictives, aucun appel serveur (K-28). En production, la route n'existe
@@ -149,7 +157,7 @@ String? deciderRedirection({
       // connexion : plus de pages de presentation avant (directeur, 17/10 ;
       // la page d'accueil du site suffit).
       if (cheminDemande == Routes.racine) {
-        return Routes.connexion;
+        return appareilEleve ? Routes.connexionEleve : Routes.connexion;
       }
       // Session expiree, ou lien profond ouvert sans session : la connexion
       // garde la destination, si c'en est une (R7 : un chemin interne valide,
@@ -157,10 +165,17 @@ String? deciderRedirection({
       final String? destination = cheminRetourValide(
         cheminComplet ?? cheminDemande,
       );
-      return destination == null
-          ? Routes.connexion
+      final String entree = appareilEleve
+          ? Routes.connexionEleve
+          : Routes.connexion;
+      // L'espace de l'eleve s'ouvre de lui-meme apres son code : sa page n'a
+      // pas a voyager. Celle d'un adulte suit « Je suis le tuteur ».
+      return destination == null ||
+              (appareilEleve &&
+                  _dansLeSousArbre(Uri.parse(destination).path, Routes.eleve))
+          ? entree
           : Uri(
-              path: Routes.connexion,
+              path: entree,
               queryParameters: <String, String>{'retour': destination},
             ).toString();
 
@@ -250,7 +265,17 @@ String? deciderRedirection({
       // du tuteur l'y renvoie (la capacite se lit apres la session : il a pu
       // y arriver d'abord).
       final bool adulte = role == AppRole.guardian && atterrissageAdulte;
-      final String racine = adulte
+      final bool pourSesCours = role == AppRole.guardian && espaceEleveDemande;
+      // La capacite d'eleve se lit apres la session : tant qu'elle n'est pas
+      // lue, l'adulte venu « pour ses cours » attend sur la page d'entree au
+      // lieu de voir passer l'accueil de la famille.
+      if (pourSesCours &&
+          session.capaciteEleveEnLecture &&
+          (cheminDemande == Routes.racine ||
+              cheminDemande == Routes.connexion)) {
+        return null;
+      }
+      final String racine = adulte || (pourSesCours && session.eleveAutonome)
           ? Routes.eleveAdulte
           : Routes.racinePour(role);
       // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : seulement a l'atterrissage.

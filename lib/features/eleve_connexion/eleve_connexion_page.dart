@@ -13,6 +13,7 @@ import '../../core/cache/secure/stockage_securise.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -27,6 +28,8 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pin_pad.dart';
 import '../../core/widgets/pressable.dart';
+import '../connexion/ordre_entree.dart'
+    show adresseConnexionDemandee, parametreModeConnexion;
 import 'saisie_code_page.dart';
 
 /// Les moments successifs de `ELV-01`.
@@ -260,8 +263,32 @@ class _EleveConnexionPageState extends ConsumerState<EleveConnexionPage> {
       case MomentConnexionEleve.saisieCode:
       case MomentConnexionEleve.choixProfil:
       case MomentConnexionEleve.vide:
-        _routeur?.go(Routes.connexion);
+        _versTuteur();
     }
+  }
+
+  /// La connexion du tuteur, demandee expressement : sur l'appareil d'un
+  /// eleve, `/connexion` seule ramenerait ici. La page qu'un adulte voulait
+  /// ouvrir (`retour`) le suit.
+  void _versTuteur() {
+    String? retour;
+    try {
+      retour = parametreRouteurSur(context, 'retour');
+    } on Object {
+      retour = null;
+    }
+    final String? destination = cheminRetourValide(retour);
+    _routeur?.go(
+      destination == null
+          ? adresseConnexionDemandee
+          : Uri(
+              path: Routes.connexion,
+              queryParameters: <String, String>{
+                'mode': parametreModeConnexion,
+                'retour': destination,
+              },
+            ).toString(),
+    );
   }
 
   Future<void> _creerCode(String saisie) async {
@@ -451,7 +478,7 @@ class _EleveConnexionPageState extends ConsumerState<EleveConnexionPage> {
         message: _message,
         onProfil: (ProfilLocal p) => unawaited(_choisirProfil(p)),
         onAjouter: () => _versSaisie(depuisProfils: true),
-        onTuteur: () => _routeur?.go(Routes.connexion),
+        onTuteur: _versTuteur,
       ),
       MomentConnexionEleve.vide => EtatSysteme(
         nature: NatureEtat.aucunResultat,

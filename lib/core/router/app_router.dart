@@ -616,6 +616,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         // H19-E (famille S1-01) : le Compte ouvert depuis l'espace eleve de
         // l'adulte y reste ; il ne rejoint pas le Compte de la famille.
         espaceEleveOuvert: RetourFermeFeuille.contexteRetenu == Routes.eleve,
+        appareilEleve: appareilDEleveIci(),
+        espaceEleveDemande: espaceEleveDemandeIci(),
       );
       // H19-E : un renvoi du routeur d'un espace a un autre (l'eleve adulte
       // renvoye de l'accueil de la famille a son espace, une page refusee)
@@ -662,18 +664,22 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         // code d'invitation.
         // ENTREE-ORDRE (05/11/2026) : sans compte connu sur l'appareil, ni
         // lien recu, ni contexte dans l'adresse, le questionnaire d'abord.
-        redirect: (BuildContext _, GoRouterState etat) =>
-            redirectionCreationCompte(
-              etat.uri,
-              questionnaireComplet: ref
-                  .read(questionnaireInscriptionProvider)
-                  .complet,
-            ) ??
-            redirectionVisiteurNouveau(
-              etat.uri,
-              compteConnu: ref.read(compteConnuProvider),
-              lienRecu: ref.read(lienRecuProvider),
-            ),
+        redirect: (BuildContext _, GoRouterState etat) {
+          // L'adulte qui ouvre un autre de ses appareils « pour ses cours ».
+          retenirEspaceEleveDepuisAdresse(etat.uri);
+          return redirectionCreationCompte(
+                etat.uri,
+                questionnaireComplet: ref
+                    .read(questionnaireInscriptionProvider)
+                    .complet,
+              ) ??
+              redirectionVisiteurNouveau(
+                etat.uri,
+                compteConnu: ref.read(compteConnuProvider),
+                lienRecu: ref.read(lienRecuProvider),
+                appareilEleve: appareilDEleveIci(),
+              );
+        },
         builder: (BuildContext _, GoRouterState etat) =>
             ConnexionPage(mode: modeDepuisAdresse(etat.uri)),
       ),

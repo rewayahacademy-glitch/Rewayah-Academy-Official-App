@@ -1565,6 +1565,7 @@
     },
     "feuilleAppareil": {
       "pourQui": "Réservé aux tuteurs déjà inscrits. Cet écran donne à un élève de votre foyer son propre accès, sur sa tablette ou son téléphone, sans lui confier votre compte.",
+      "adulte": "Vous suivez vous-même les cours\u00a0? Fermez cette fenêtre et connectez-vous avec votre adresse e-mail\u00a0: aucun code du tuteur n'est nécessaire.",
       "etapesTitre": "Où trouver le code",
       "etape1": "Sur votre propre appareil, ouvrez Foyer, puis Appareils du foyer.",
       "etape2": "Touchez le profil de l'élève, puis Connecter un appareil.",
@@ -2128,6 +2129,9 @@
     "foyer": {
       "titre": "Appareils du foyer",
       "phrase": "Chaque profil élève a ses propres appareils. Touchez un profil pour voir ses appareils, en retirer un ou en connecter un nouveau.",
+      "moi": "{prenom} (vous)",
+      "moiLegende": "Avec votre propre compte, sans code",
+      "phraseSeul": "Pour suivre vos cours sur un autre appareil, touchez votre nom.",
       "groupeProfils": "Profils élèves",
       "aucunAppareil": "Aucun appareil connecté",
       "unAppareil": "1 appareil connecté\u00a0: {nom}",
@@ -2160,7 +2164,7 @@
       "partageTitre": "Choix du profil et code personnel",
       "partage": "Sur un appareil partagé, chaque élève choisit son profil puis saisit son propre code personnel, gardé sur cet appareil.",
       "retraitTitre": "Retirer un appareil",
-      "retrait": "Un appareil retiré ne peut plus se reconnecter. S'il est connecté en ce moment, il le reste jusqu'à sa prochaine déconnexion."
+      "retrait": "Un appareil retiré ne peut plus se reconnecter. S'il est ouvert en ce moment, il se déconnecte dans l'heure."
     },
     "plateforme": {
       "android": "Téléphone ou tablette Android",
@@ -2171,10 +2175,10 @@
     },
     "retrait": {
       "question": "Retirer cet appareil\u00a0?",
-      "consequence": "{appareil} ne pourra plus se connecter au profil {dePrenom}. S'il est connecté en ce moment, il le reste jusqu'à sa prochaine déconnexion.",
+      "consequence": "{appareil} ne pourra plus se connecter au profil {dePrenom}. S'il est ouvert en ce moment, il se déconnecte dans l'heure.",
       "confirmer": "Retirer l'appareil",
       "enCours": "Retrait en cours",
-      "reussi": "Appareil retiré. S'il est connecté en ce moment, il le reste jusqu'à sa prochaine déconnexion.",
+      "reussi": "Appareil retiré. S'il est ouvert en ce moment, il se déconnecte dans l'heure.",
       "echec": "Le retrait n'a pas abouti. L'appareil est toujours autorisé. Réessayez dans un instant.",
       "horsLigne": "L'appareil n'a pas été retiré. Réessayez quand la connexion sera revenue."
     },
@@ -2182,8 +2186,19 @@
       "titre": "Connecter un appareil",
       "pourEleve": "Pour {prenom}",
       "consigneTitre": "Sur l'autre appareil",
-      "consigne": "Ouvrez Rewayah, touchez «\u00a0Connecter l'appareil d'un élève\u00a0», puis scannez ce QR ou saisissez le code.",
+      "consigne": "Ouvrez {adresse}, touchez «\u00a0Connecter l'appareil d'un élève\u00a0», puis scannez ce QR ou saisissez le code.",
       "libelleQr": "QR de connexion. Le même code est aussi écrit sur cet écran, à saisir si l'appareil ne lit pas le QR.",
+      "ici": {
+        "lien": "{prenom} va utiliser cet appareil-ci",
+        "lienSansPrenom": "L'élève va utiliser cet appareil-ci",
+        "question": "Connecter {prenom} sur cet appareil\u00a0?",
+        "questionSansPrenom": "Connecter l'élève sur cet appareil\u00a0?",
+        "consequence": "Votre compte se ferme sur cet appareil. L'élève choisit ensuite son code personnel. Pour revenir à votre compte, touchez «\u00a0Je suis le tuteur\u00a0».",
+        "confirmer": "Connecter ici",
+        "enCours": "Connexion de cet appareil",
+        "echec": "Cet appareil n'a pas été connecté et votre compte reste ouvert. {cause}",
+        "sortieEchec": "Cet appareil est prêt pour l'élève, mais votre compte y est encore ouvert. Touchez «\u00a0Se déconnecter\u00a0» en bas de votre Compte."
+      },
       "codeManuel": "Code à saisir",
       "codeLu": "Code à saisir\u00a0: {code}",
       "valableJusqua": "Valable jusqu'à {heure}",
@@ -11134,11 +11149,12 @@
       "aFaireTitre": "À faire",
       "ouvrirEspaceEleve": "Ouvrir mon espace élève",
       "autreAppareilFeuille": {
-        "phrase": "Votre compte vous suit sur tous vos appareils. Sur l'autre appareil, ouvrez l'application à cette adresse, puis connectez-vous avec la même adresse de connexion.",
-        "aucunCode": "Aucun code à saisir\u00a0: c'est votre propre compte.",
+        "phrase": "Pour suivre vos cours sur un autre appareil, visez ce code avec son appareil photo, puis connectez-vous avec la même adresse\u00a0: votre espace d'élève s'ouvre.",
+        "libelleQr": "QR code de la page de connexion. Le même lien se copie en dessous.",
+        "aucunCode": "Pas d'appareil photo\u00a0? Ouvrez l'application à cette adresse. Si elle propose l'inscription, touchez «\u00a0J'ai déjà un compte\u00a0».",
         "adresseApplication": "Adresse de l'application",
         "adresseConnexion": "Adresse de connexion",
-        "copier": "Copier le lien de l'application",
+        "copier": "Copier le lien de connexion",
         "copie": "Lien copié"
       },
       "autreAppareil": "Utiliser un autre appareil",

@@ -13,6 +13,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
+import '../../core/session/session_controleur.dart' show sessionProvider;
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -23,6 +24,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../accueil_famille/feuille_autre_appareil.dart';
 import 'liste_appareils_eleve.dart';
 
 /// `/tuteur/foyer/:eleveId/appareils` : les appareils d'un profil eleve.
@@ -143,8 +145,28 @@ class _AppareilsElevePageState extends ConsumerState<AppareilsElevePage> {
     }
   }
 
+  /// L'adulte qui suit lui-meme les cours n'a pas d'appareil a code : la page
+  /// lui montre comment se connecter ailleurs, au lieu d'une liste toujours
+  /// vide et d'un code que le serveur refuse.
+  bool get _estMoi {
+    try {
+      return ref.watch(
+        sessionProvider.select((s) => s.profileId == widget.eleveId),
+      );
+    } on Object {
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_estMoi) {
+      return PageShell(
+        titre: t.tuteur.accueil.autreAppareil,
+        onRetour: _retour,
+        child: const CorpsAutreAppareil(),
+      );
+    }
     final AsyncValue<DonneesAppareilsFoyer> donnees = ref.watch(
       donneesAppareilsFoyerProvider,
     );

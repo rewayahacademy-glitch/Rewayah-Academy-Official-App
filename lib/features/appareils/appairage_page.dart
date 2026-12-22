@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../core/appairage/service_appairage.dart';
+import '../../core/appairage/service_enfant.dart';
 import '../../core/appairage/statut_code_appairage.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/elision.dart';
@@ -16,6 +17,7 @@ import '../../core/router/chemin_retour.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/session/deconnexion.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -24,11 +26,16 @@ import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/ecran_resultat.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../accueil_famille/feuille_autre_appareil.dart';
+import '../connexion/ordre_entree.dart' show retenirAppareilDEleve;
+import '../eleve_connexion/eleve_connexion_page.dart';
+import '../eleve_connexion/saisie_code_page.dart';
 import 'emetteur_qr.dart';
 
 /// L'horloge de l'emetteur, injectable pour les tests (expiration, compte a
@@ -128,6 +135,12 @@ class AppairagePage extends ConsumerStatefulWidget {
   /// L'eleve dont on connecte un appareil.
   final String eleveId;
 
+  /// Le lien « {prenom} va utiliser cet appareil-ci ».
+  static const Key cetAppareilKey = ValueKey<String>('emetteur-cet-appareil');
+
+  /// Pourquoi cet appareil n'a pas pu etre connecte.
+  static const Key echecIciKey = ValueKey<String>('emetteur-echec-ici');
+
   /// Intervalle de scrutation du statut du code : court et borne par
   /// l'expiration (pas de temps reel sur une vue).
   static const Duration intervalleScrutation = Duration(seconds: 3);
@@ -147,6 +160,10 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
   bool _verificationEnVol = false;
   bool _horsLigne = false;
   bool _enArrierePlan = false;
+
+  /// Vrai pendant que CET appareil devient celui de l'eleve.
+  bool _iciEnCours = false;
+  String? _echecIci;
   int _generation = 0;
   late DateTime _maintenant;
   Timer? _horloge;
@@ -427,6 +444,62 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
     ref.invalidate(appareilsDuFoyerProvider);
   }
 
+  /// Le tuteur s'est connecte avec son compte sur l'appareil de l'eleve : le
+  /// code affiche sert ici meme, puis son compte se ferme sur cet appareil.
+  ///
+  /// L'appareil est connecte AVANT la fermeture : un refus du serveur laisse le
+  /// tuteur ou il etait, et l'eleve n'entre jamais dans le compte du tuteur. Le
+  /// routeur mene ensuite au choix du profil ([retenirAppareilDEleve]).
+  Future<void> _connecterIci(String prenom) async {
+    if (_iciEnCours) return;
+    final ici = t.appareils.emetteur.ici;
+    final bool oui = await ConfirmDestructive.demander(
+      context,
+      question: prenom.isEmpty
+          ? ici.questionSansPrenom
+          : ici.question(prenom: prenom),
+      consequence: ici.consequence,
+      libelleConfirmer: ici.confirmer,
+    );
+    final CodeAppairage? code = _code;
+    // Le code a pu expirer pendant la question : l'ecran le dit deja.
+    if (!oui || !mounted || code == null) return;
+    _scrutation?.cancel();
+    setState(() {
+      _iciEnCours = true;
+      _echecIci = null;
+    });
+    try {
+      await connecterDepuisEcran(
+        ref,
+        code.code,
+      ).timeout(EleveConnexionPage.delaiOuverture);
+    } on Object catch (erreur) {
+      if (!mounted) return;
+      setState(() {
+        _iciEnCours = false;
+        _echecIci = ici.echec(
+          cause: libellesRefusAppairage(MotifRefusAppairage.depuis(erreur))
+              .phrase,
+        );
+      });
+      _lancerScrutation();
+      return;
+    }
+    if (!mounted) return;
+    retenirAppareilDEleve();
+    try {
+      await seDeconnecter(context, ref);
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _iciEnCours = false;
+        _confirmer();
+        _echecIci = ici.sortieEchec;
+      });
+    }
+  }
+
   void _surReseau(bool horsLigne) {
     final bool retour = _horsLigne && !horsLigne;
     _horsLigne = horsLigne;
@@ -545,6 +618,7 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
           heure: _heure(code.expireA),
           restant: _mmss(code.restantA(_maintenant)),
           suiviIndisponible: _suiviIndisponible,
+          ici: _cetAppareil(prenom ?? ''),
         );
       case EtapeEmetteur.verification:
         return _Resultat(
@@ -557,11 +631,13 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
           icone: AppIcons.succes,
           ton: TonEtat.succes,
           titre: t.appareils.emetteur.confirme.titre,
-          phrase: prenom == null || prenom.isEmpty
-              ? t.appareils.emetteur.confirme.phraseSansPrenom
-              : t.appareils.emetteur.confirme.phrase(
-                  dePrenom: deDevant(prenom),
-                ),
+          phrase:
+              _echecIci ??
+              (prenom == null || prenom.isEmpty
+                  ? t.appareils.emetteur.confirme.phraseSansPrenom
+                  : t.appareils.emetteur.confirme.phrase(
+                      dePrenom: deDevant(prenom),
+                    )),
           libelleAction: t.appareils.emetteur.confirme.action,
           onAction: _retour,
         );
@@ -611,6 +687,40 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
       case EtapeEmetteur.erreur:
         return _erreur();
     }
+  }
+
+  Widget _cetAppareil(String prenom) {
+    final ici = t.appareils.emetteur.ici;
+    final String? echec = _echecIci;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        LienFleche(
+          key: AppairagePage.cetAppareilKey,
+          libelle: _iciEnCours
+              ? ici.enCours
+              : prenom.isEmpty
+              ? ici.lienSansPrenom
+              : ici.lien(prenom: prenom),
+          icone: AppIcons.appareil,
+          enCours: _iciEnCours,
+          onPress: () => unawaited(_connecterIci(prenom)),
+        ),
+        if (echec != null) ...<Widget>[
+          Ecart.vSm,
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              echec,
+              key: AppairagePage.echecIciKey,
+              style: AppPalette.of(context).inkAlert.applyTo(
+                Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
   Widget _erreur() {
@@ -788,12 +898,16 @@ class _VueActive extends StatelessWidget {
     required this.heure,
     required this.restant,
     required this.suiviIndisponible,
+    required this.ici,
   });
 
   final String code;
   final String heure;
   final String restant;
   final bool suiviIndisponible;
+
+  /// Le chemin de l'appareil que le tuteur tient deja.
+  final Widget ici;
 
   @override
   Widget build(BuildContext context) {
@@ -805,6 +919,7 @@ class _VueActive extends StatelessWidget {
       restant: restant,
       suiviIndisponible: suiviIndisponible,
       bureau: bureau,
+      ici: ici,
     );
 
     if (bureau) {
@@ -886,7 +1001,7 @@ class _Consigne extends StatelessWidget {
         ),
         Ecart.vSm,
         Text(
-          t.appareils.emetteur.consigne,
+          t.appareils.emetteur.consigne(adresse: adresseATaper()),
           textAlign: alignement,
           style: palette.inkMuted.applyTo(
             textes.bodyMedium ?? const TextStyle(),
@@ -904,6 +1019,7 @@ class _Details extends StatelessWidget {
     required this.restant,
     required this.suiviIndisponible,
     required this.bureau,
+    required this.ici,
   });
 
   final String code;
@@ -911,6 +1027,7 @@ class _Details extends StatelessWidget {
   final String restant;
   final bool suiviIndisponible;
   final bool bureau;
+  final Widget ici;
 
   @override
   Widget build(BuildContext context) {
@@ -969,6 +1086,8 @@ class _Details extends StatelessWidget {
             ),
           ),
         ),
+        Ecart.vLg,
+        ici,
       ],
     );
   }
