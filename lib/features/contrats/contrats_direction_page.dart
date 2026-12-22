@@ -96,9 +96,17 @@ class ContratsDirectionPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            t.contrats.direction.intro,
-            style: Theme.of(context).textTheme.bodyMedium,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppPage.largeurFormulaire,
+              ),
+              child: Text(
+                t.contrats.direction.intro,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
           ),
           Ecart.vXl,
           if (sansDonneesHorsLigne(lecture, horsLigne: horsLigne))
@@ -216,6 +224,9 @@ class _Version extends StatelessWidget {
                   child: ActionPrincipale(
                     key: ClesContratsDirection.signer(v.sorte),
                     libelle: d.signer,
+                    // Deux contrats peuvent attendre a la fois : un seul bouton
+                    // plein par page, celui de la feuille.
+                    niveau: NiveauAction.secondaire,
                     pleineLargeur: false,
                     onPress: () => unawaited(
                       AppBottomSheet.ouvrir<void>(
