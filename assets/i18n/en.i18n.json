@@ -4690,7 +4690,7 @@
   "admin": {
     "liensPromotion": {
       "titre": "Promotion links",
-      "sousTitre": "One link per person, page or group. You see who sends visits, registrations and payments.",
+      "sousTitre": "One link per person or page. You see who sends visits, registrations and payments.",
       "creer": "Create links",
       "nommer": "Name this link",
       "vide": "No link yet.",
@@ -4755,7 +4755,7 @@
         "rangerEchec": "The link was not filed. Try again."
       },
       "formulaire": {
-        "nom": "Name of the person, page or group",
+        "nom": "Name of the person or page",
         "nomAide": "For example: Amina, or Quran and Family page.",
         "source": "Where will the link be shared?",
         "page": "Landing page",
@@ -4770,7 +4770,7 @@
         "echec": "The link was not created: the server's answer did not arrive. Try again.",
         "horsLigne": "The link can be created once the connection is back.",
         "noms": "The names, one per line",
-        "nomsAide": "One person, page or group per line. Each one gets its own link.",
+        "nomsAide": "One person or page per line. Each one gets its own link.",
         "plusieurs": "Create several links at once",
         "unSeul": "Create a single link",
         "promotion": "Promotion",
