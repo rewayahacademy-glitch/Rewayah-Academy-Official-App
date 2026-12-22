@@ -19,6 +19,18 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   10 000 lignes de commentaires), premier chargement (`PREMIER-CHARGEMENT-2026-12-22.md`), l'application se surveille
   (migration `20261223100000`), code de conduite imprimable (`20261223200000`), les deux à installer après la fusion ;
   contrôles sautés pour une PR de documents seuls ; notes de la PR #1017 reprises.
+- **PORTAIL DE VÉRIFICATION, SUITE** (directeur, 22/12/2026 : « pas de lien visible […] assez d'infos nécessaires […]
+  ajouter le scan » ; livraison 4, migration `20261223300000`) : lien au menu du téléphone, au pied de page et sur
+  Contact (cinq langues) ; lecteur de code carré par la caméra ou une photo (`site-public/styles/lecteur-qr.js`, chargé à
+  l'appui) ; faits propres à chaque papier (`private.documents_faits_publics`). L'empreinte montrée est celle du papier.
+  Captures : `docs/current/captures/E2E/PORTAIL-1222/`.
+- **PAPIERS, CORRECTIONS DU DIRECTEUR** (22/12/2026, branche `claude/studio-1222`) : trois menus dans « Imprimer la
+  liste », photos dans l'aperçu et sur le papier, en-tête commun `bandeau_papier.dart` (porte gravée, couleurs de la carte
+  de membre, jamais ce que dit déjà le pied de page), une seule entrée « Documents » dans le dossier d'un élève, PDF de la
+  fiche, aucune page qui finit au milieu d'un mot. Le QR reste en bas de la dernière page (sa décision). Captures :
+  `docs/current/captures/E2E/PAPIERS-1222/`.
+- **CONTRATS COMPLETS** (directeur, 22/12/2026 : « le contrat doit être rempli » ; branche `claude/contrats-1222`) : en
+  cours, dossier `docs/current/CONTRATS-1222/`.
 - **LE STUDIO** (directeur, 22/12/2026 : « Je confirme les maquettes, il faut juste changer un peu de thème quand on change
   de space pour faciliter la distinction » ; branche `claude/studio-1222`, migration `20261224100000`) : accueil d'une
   personne invitée, tâches en trois réponses, ressources, page « Le Studio » de la direction (Équipe), une teinte par

@@ -100,7 +100,15 @@ abstract final class ClesCarteMembre {
 /// La page de la carte de membre.
 class CarteMembrePage extends ConsumerWidget {
   /// Cree la page de [personneId], ou de la personne connectee.
-  const CarteMembrePage({required this.onRetour, this.personneId, super.key});
+  const CarteMembrePage({
+    required this.onRetour,
+    this.personneId,
+    this.onFiche,
+    super.key,
+  });
+
+  /// Ouvre la fiche de cette personne, si c'est un eleve ; la direction seule.
+  final ValueChanged<String>? onFiche;
 
   /// La personne demandee : une demande, jamais une autorisation.
   final String? personneId;
@@ -151,6 +159,15 @@ class CarteMembrePage extends ConsumerWidget {
                           SectionDocumentsAttestes(
                             personneId: d.personneId,
                             demandee: personneId,
+                            fiche: switch (onFiche) {
+                              final ValueChanged<String> ouvrir
+                                  when d.places.any(
+                                    (PlaceCarte p) =>
+                                        p.espace == EspaceCarte.eleve,
+                                  ) =>
+                                () => ouvrir(d.personneId),
+                              _ => null,
+                            },
                           ),
                         ],
                       ),

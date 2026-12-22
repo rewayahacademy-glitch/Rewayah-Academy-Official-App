@@ -26,6 +26,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../accessibilite/texte_sans_coupure.dart';
+import '../icons/app_icons.dart';
 import '../theme/app_metriques.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
@@ -284,4 +286,94 @@ class _EtatSeparateurMenu<T> extends State<SeparateurMenu<T>> {
       ),
     );
   }
+}
+
+/// Une entree qu'on coche sans fermer le menu : on en choisit plusieurs de
+/// suite. La coche au bout de la ligne dit ce qui est choisi, comme pour la
+/// section courante d'un selecteur.
+class EntreeCochable<T> extends PopupMenuEntry<T> {
+  /// Cree l'entree.
+  const EntreeCochable({
+    required this.libelle,
+    required this.cochee,
+    required this.onChange,
+    super.key,
+  });
+
+  /// Ce qu'elle dit.
+  final String libelle;
+
+  /// Cochee quand le menu s'ouvre.
+  final bool cochee;
+
+  /// Recoit la valeur voulue, menu ouvert.
+  final ValueChanged<bool> onChange;
+
+  @override
+  double get height => kMinInteractiveDimension;
+
+  @override
+  bool represents(T? value) => false;
+
+  @override
+  State<EntreeCochable<T>> createState() => _EtatEntreeCochable<T>();
+}
+
+class _EtatEntreeCochable<T> extends State<EntreeCochable<T>> {
+  late bool _cochee = widget.cochee;
+
+  void _basculer() {
+    setState(() => _cochee = !_cochee);
+    widget.onChange(_cochee);
+  }
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      checked: _cochee,
+      child: Pressable.selon(
+        onPress: _basculer,
+        libelleSemantique: widget.libelle,
+        constructeur: (BuildContext _, EtatPression _) => ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: AppMetriques.of(context).cibleTactile,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: LibelleCoche(libelle: widget.libelle, cochee: _cochee),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Le libelle d'une entree, et sa coche quand elle est choisie.
+class LibelleCoche extends StatelessWidget {
+  /// Cree la ligne.
+  const LibelleCoche({required this.libelle, required this.cochee, super.key});
+
+  /// Le libelle.
+  final String libelle;
+
+  /// Choisie.
+  final bool cochee;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: <Widget>[
+      Expanded(child: TexteSansCoupure(libelle)),
+      Ecart.hMd,
+      SizedBox.square(
+        dimension: AppSpacing.lg,
+        child: cochee
+            ? Icon(
+                AppIcons.succes.actif,
+                size: AppSpacing.lg,
+                color: AppPalette.of(context).inkAccent.asIconTheme().color,
+              )
+            : null,
+      ),
+    ],
+  );
 }

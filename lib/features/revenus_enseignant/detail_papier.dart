@@ -12,6 +12,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../carte_membre/textes_carte.dart' show dateCarte, moisCarte;
+import '../fiche_partage/bandeau_papier.dart';
 import '../listes_imprimees/dessin_liste.dart';
 
 /// Le papier du mois de [revenus] pour [nom], cree le [jour].
@@ -58,6 +59,7 @@ PapierASortir papierDuMois(
     date: dateCarte(t, jour),
     arabe: LocaleSettings.currentLocale == AppLocale.ar,
     espace: EspaceCarte.enseignant,
+    gravure: BandeauPapier.jourGrave(jour),
   );
   return PapierASortir(
     pages: dessin.pages,

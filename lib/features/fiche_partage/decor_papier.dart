@@ -371,8 +371,20 @@ class SceauPorte extends StatelessWidget {
     required this.texte,
     required this.style,
     required this.hauteur,
+    this.fond = FondLogo.page,
+    this.encre = AppPaletteFiche.encreProfonde,
+    this.photo,
     super.key,
   });
+
+  /// Le fond qui le porte, d'ou la couleur de la porte.
+  final FondLogo fond;
+
+  /// L'encre du micro-texte.
+  final AppInkColor encre;
+
+  /// La personne debout dans la porte ; `null` : la porte entrouverte.
+  final Widget? photo;
 
   /// Le micro-texte.
   final String texte;
@@ -402,17 +414,37 @@ class SceauPorte extends StatelessWidget {
           ),
           child: CustomPaint(
             size: Size(hauteur * ornementPlein.proportion, hauteur),
-            painter: _PeintreSceau(BrandLogo.couleur(FondLogo.page)),
+            painter: photo == null
+                ? _PeintreSceau(BrandLogo.couleur(fond))
+                : null,
             foregroundPainter: PeintreTexteDePorte(
               texte: texte,
-              style: AppPaletteFiche.encreProfonde.applyTo(style),
+              style: encre.applyTo(style),
               ecart: AppSpacing.sm,
             ),
+            child: switch (photo) {
+              final Widget p => SizedBox(
+                width: hauteur * ornementPlein.proportion,
+                height: hauteur,
+                child: ClipPath(clipper: const _DansLaPorte(), child: p),
+              ),
+              null => null,
+            },
           ),
         ),
       ),
     );
   }
+}
+
+class _DansLaPorte extends CustomClipper<Path> {
+  const _DansLaPorte();
+
+  @override
+  Path getClip(Size size) => cheminPorte(size);
+
+  @override
+  bool shouldReclip(_DansLaPorte ancien) => false;
 }
 
 class _PeintreSceau extends CustomPainter {

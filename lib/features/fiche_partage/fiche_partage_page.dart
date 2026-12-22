@@ -1,7 +1,7 @@
 // LOT 7 (plan maitre du 13/12/2026, inventaire 59 a 62) : la page dediee a la
 // fiche d'un eleve (`/admin/eleves/:eleveId/fiche`), ouverte depuis son
-// dossier par le lien « Imprimer ou partager la fiche » (CARTE-CONSEQUENCES
-// §15 : « impression par le navigateur depuis une page de fiche dediee »).
+// page « Documents », avec sa carte et son certificat (CARTE-CONSEQUENCES §15 :
+// « impression par le navigateur depuis une page de fiche dediee »).
 //
 // Deux formats, une seule verite : la feuille A4 (imprimer, enregistrer
 // l'image) et la story (partager, enregistrer l'image). Tout vient des deux
@@ -27,6 +27,7 @@ library;
 
 import 'dart:async';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -35,6 +36,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/admin/fiche_eleve_direction.dart';
 import '../../core/admin/whatsapp_direction.dart';
+import '../../core/documents/ecrivain_pdf.dart';
+import '../../core/documents/format_page.dart';
+import '../../core/documents/rendu_hors_ecran.dart';
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/fiche_partage/impression_fiche.dart';
 import '../../core/fichiers/ouvrir_onglet.dart';
@@ -117,8 +121,10 @@ class FichePartagePage extends ConsumerWidget {
   static const Key cleRefus = ValueKey<String>('fiche-partage-refus');
 
   // Le retour commun (la page fermee ne se rouvre pas).
-  void _retour(BuildContext context) =>
-      retourBureau(context, repli: RoutesGestionEleves.elevePour(eleveId));
+  void _retour(BuildContext context) => retourBureau(
+    context,
+    repli: RoutesGestionEleves.carteMembrePour(eleveId),
+  );
 
   void _relire(WidgetRef ref) {
     ref
@@ -246,6 +252,9 @@ class _Fiche extends ConsumerStatefulWidget {
   /// La cle du bouton « Imprimer ».
   static const Key cleImprimer = ValueKey<String>('fiche-partage-imprimer');
 
+  /// La cle du bouton « Telecharger le PDF ».
+  static const Key clePdf = ValueKey<String>('fiche-partage-pdf');
+
   /// La cle du bouton « Enregistrer l'image ».
   static const Key cleEnregistrer = ValueKey<String>(
     'fiche-partage-enregistrer',
@@ -278,6 +287,9 @@ abstract final class ClesFichePartage {
 
   /// « Imprimer ».
   static const Key imprimer = _Fiche.cleImprimer;
+
+  /// « Telecharger le PDF ».
+  static const Key pdf = _Fiche.clePdf;
 
   /// « Enregistrer l'image ».
   static const Key enregistrer = _Fiche.cleEnregistrer;
@@ -502,6 +514,40 @@ class _FicheState extends ConsumerState<_Fiche> {
         : null;
   }, t.fichePartage.echec.enregistrement);
 
+  /// La feuille A4 en PDF, a sa taille de papier.
+  Future<void> _telechargerPdf() => _geste((Uint8List png) async {
+    final ui.Codec codec = await ui.instantiateImageCodec(png);
+    final PagePeinte page = PagePeinte((await codec.getNextFrame()).image);
+    codec.dispose();
+    final Uint8List pdf;
+    try {
+      pdf = await ecrirePdf(
+        pages: <PagePdf>[
+          PagePdf(
+            largeurMm: FormatPage.a4.largeurMm,
+            hauteurMm: FormatPage.a4.hauteurMm,
+            largeur: page.largeur,
+            hauteur: page.hauteur,
+            rvb: await page.enRvb(),
+          ),
+        ],
+        titre: t.fichePartage.feuille.entete,
+        langue: LocaleSettings.currentLocale.languageCode,
+        creeLe: widget.fiche.emiseLe,
+      );
+    } finally {
+      page.fermer();
+    }
+    final String? destination = await ref
+        .read(portEnregistrementFichierProvider)
+        .enregistrerCopie(
+          octets: pdf,
+          nomFichierPropose: 'rewayah-fiche.pdf',
+          typeMime: 'application/pdf',
+        );
+    return destination != null || kIsWeb ? t.fichePartage.fait.pdf : null;
+  }, t.fichePartage.echec.enregistrement);
+
   Future<void> _partager(Uri lien) => _geste((Uint8List png) async {
     final IssuePartage issue = await ref
         .read(portPartageOffreProvider)
@@ -666,10 +712,16 @@ class _FicheState extends ConsumerState<_Fiche> {
             true,
           ),
         bouton(
+          _Fiche.clePdf,
+          k.actions.pdf,
+          () => unawaited(_telechargerPdf()),
+          imprimer == null,
+        ),
+        bouton(
           _Fiche.cleEnregistrer,
           k.actions.enregistrer,
           () => unawaited(_enregistrer()),
-          imprimer == null,
+          false,
         ),
         if (whatsapp && (!telephone || niveau == NiveauPartage.image))
           ActionPrincipale(

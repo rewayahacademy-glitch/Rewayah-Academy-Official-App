@@ -113,3 +113,4 @@ lib/features/studio/portes_objectif.dart | LE STUDIO : l objectif en petites por
 lib/features/studio/ressources_page.dart | LE STUDIO : ce qui aide, range par tache
 lib/features/studio/suivi_studio_page.dart | LE STUDIO : la page de la direction
 lib/features/studio/tache_page.dart | LE STUDIO : une tache, trois reponses, la suivante
+lib/features/fiche_partage/bandeau_papier.dart | PAPIERS (directeur, 22/12/2026 : l'ornement « sur les autres documents pour unifier le style ») : le haut commun de tous les papiers

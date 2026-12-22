@@ -40,6 +40,15 @@ void main() {
             images: images,
           ),
         ),
+        ('tableau-suite', dessinExemple(donnees: 3, personnes: 40)),
+        (
+          'tableau-arabe',
+          dessinExemple(donnees: 3, personnes: 12, arabe: true),
+        ),
+        (
+          'fiche-sans-photo',
+          dessinExemple(donnees: 6, personnes: 1, fiches: true, photos: true),
+        ),
         (
           'fiche',
           dessinExemple(
@@ -51,7 +60,13 @@ void main() {
           ),
         ),
       ]) {
-        await exporter(tester, nom, d.page(0), d.format, ppp: 100);
+        await exporter(
+          tester,
+          nom,
+          d.page(nom.endsWith('suite') ? 1 : 0),
+          d.format,
+          ppp: 100,
+        );
       }
     });
 
@@ -79,6 +94,11 @@ void main() {
         );
         await stabiliser(tester);
         await capturer(tester, 'feuille-$nom');
+        await tester.tap(find.byKey(ClesListeImprimee.contenu));
+        await stabiliser(tester);
+        await tester.tap(find.byKey(ClesListeImprimee.photos));
+        await stabiliser(tester);
+        await capturer(tester, 'feuille-contenu-$nom');
       });
     }
   });

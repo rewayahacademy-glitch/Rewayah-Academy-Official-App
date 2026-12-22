@@ -12,7 +12,6 @@ import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
 import 'package:rewayah_academy/core/fiche_partage/fiche_partage.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/features/fiche_partage/decor_fiche.dart';
 import 'package:rewayah_academy/features/fiche_partage/feuille_fiche.dart';
 import 'package:rewayah_academy/features/fiche_partage/fiche_partage_page.dart';
 import 'package:rewayah_academy/features/fiche_partage/story_fiche.dart';
@@ -65,7 +64,7 @@ Future<void> _monterAvecPhoto(
 ) async {
   final ImageProvider photo = await _photoFictive(tester);
   await tester.pumpWidget(hoteCapture(fiche(photo)));
-  final Element el = tester.element(find.byType(AvatarArc));
+  final Element el = tester.element(find.byType(Image).first);
   await tester.runAsync(() => precacheImage(photo, el));
   await stabiliser(tester);
 }

@@ -22925,7 +22925,6 @@
   },
   "fichePartage": {
     "titre": "Sheet to share",
-    "lienDossier": "Print or share the sheet",
     "contenu": "The sheet shows the first name, age, situation, schedule, level, attendance and, on the A4 sheet only, this month's payment in one word. No surname, no contact details, no amount.",
     "contenuStory": "The story says nothing about payment.",
     "apercu": "Preview of {dePrenom}'s sheet",
@@ -22938,7 +22937,8 @@
       "enregistrer": "Save the image",
       "partager": "Share",
       "whatsapp": "Send by WhatsApp",
-      "whatsappTexte": "Open the chat (text only)"
+      "whatsappTexte": "Open the chat (text only)",
+      "pdf": "Download the PDF"
     },
     "whatsapp": {
       "message": "Assalamu alaykum {prenomTuteur}, here is {dePrenom}'s sheet.\n#RA_STAFF\nRewayah Academy",
@@ -22954,7 +22954,8 @@
     "fait": {
       "impression": "The browser's print window is open.",
       "enregistrement": "Sheet image saved.",
-      "partage": "Story sent."
+      "partage": "Story sent.",
+      "pdf": "The PDF of the sheet is ready."
     },
     "echec": {
       "rendu": "The sheet could not be drawn. Reload the page to try again.",
@@ -23030,8 +23031,14 @@
         "titre": "Rewayah Academy",
         "phrase": "Scan to find the academy."
       },
-      "mention": "REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644"
-    }
+      "mention": "REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644",
+      "par": "By",
+      "direction": "The management",
+      "ageTitre": "Age",
+      "ageValeur": "{n} years old"
+    },
+    "ligne": "Student sheet",
+    "ligneDetail": "Schedule, level, attendance, payment: to print, download or send."
   },
   "carteMembre": {
     "ligne": "My documents",
@@ -23311,7 +23318,7 @@
   "listesImprimees": {
     "lien": "Print the list",
     "titre": "Print the list",
-    "combien": "How many people",
+    "combien": "People",
     "toutes": "The whole list ({n})",
     "cochees(plural, param=n)": {
       "one": "The ticked person",
@@ -23319,10 +23326,10 @@
     },
     "premieres": "The first {n}",
     "plafond": "{n} people at most at a time: the list stops there.",
-    "forme": "In what form",
+    "forme": "Format",
     "tableau": "A table",
     "fiches": "One sheet per person",
-    "quoi": "What is shown",
+    "quoi": "Content",
     "photo": "Photo",
     "apercu": "Preview of the first page",
     "pdf": "Download the PDF",
@@ -23372,7 +23379,25 @@
       "garcon": "Boy",
       "femme": "Woman",
       "homme": "Man"
-    }
+    },
+    "valeur": {
+      "toutes": "All ({n})",
+      "tableau": "Table",
+      "fiches": "Sheets",
+      "donnees(plural, param=n)": {
+        "one": "{n} item",
+        "other": "{n} items"
+      }
+    },
+    "bandeau": {
+      "faitLe": "Made on",
+      "heure": "{date} at {heure}",
+      "faitPar": "By",
+      "liste": "List",
+      "resume": "Summary",
+      "compte": "{valeur}: {n}"
+    },
+    "interne": "Internal academy document with personal data: do not pass it on."
   },
   "documentsAttestes": {
     "section": "Other documents",
@@ -23444,7 +23469,10 @@
       "empreinte": "Fingerprint of the text (SHA-256): {empreinte}",
       "verifier": "Verify this document",
       "scanner": "Scan the code, or type it on",
-      "numero": "No. {code}"
+      "numero": "No. {code}",
+      "delivreLe": "Issued on",
+      "signeLe": "Signed on",
+      "personne": "Signed by"
     }
   },
   "studio": {
