@@ -18802,7 +18802,7 @@ class _Traductions$documentsAttestes$contrat$ar extends Traductions$documentsAtt
 	@override String get enCours => 'سارٍ';
 	@override String get remplace => 'حلّ محلّه غيره';
 	@override String get fini => 'منتهٍ';
-	@override String get paie => 'الأجر';
+	@override String get paie => 'المكافأة';
 	@override String get prix => 'الأسعار';
 	@override String get capacite => 'أقصى عدد للطلاب';
 	@override String get duree => 'الحصة الواحدة';

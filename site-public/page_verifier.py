@@ -348,7 +348,7 @@ PLUS: dict[str, dict] = {
             "teacher_nda": 'عقد المعلم',
             "teacher_religious_framework": 'الإطار الديني والتربوي',
             "teacher_conduct_code": 'مدونة سلوك المعلم',
-            "teacher_pay_conditions": 'شروط الأجر',
+            "teacher_pay_conditions": 'شروط المكافأة',
             "guardian_terms": 'شروط وليّ الأمر',
             "recording_and_control_notice": 'التسجيل الصوتي وزيارة المراقبة',
         },
