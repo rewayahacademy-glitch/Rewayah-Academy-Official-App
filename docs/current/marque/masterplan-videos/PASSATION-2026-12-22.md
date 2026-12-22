@@ -63,7 +63,7 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
 | Mots-dièse, descriptions | fait pour toutes ; les titres YouTube manquaient pour 102 vidéos, écrits le soir même |
 | Autres outils gratuits | YouTube relié ; Instagram possible en janvier (vingt par mois avec Metricool), s'il dit oui |
 | Style transmis aux supports, puis ses remarques sur leurs leçons | fait, mot pour mot, le 22/12 au soir : lettres, ablutions, Coran (`docs/current/SUPPORTS-BIBLIOTHEQUE/PAROLES-DIRECTEUR-2026-12-22-SOIR.md`) |
-| Session de la mini-série | lancée, elle travaille |
+| Session de la mini-série | lancée. À 21 h (UTC), elle rapporte que le directeur a vu le premier pilote et a écrit « j'ai rien compris. Normalement c'est par ça on commence, non ? » : production arrêtée, elle lui raconte d'abord l'histoire et attend son oui. Rien au calendrier ; les vidéos 79 à 116 ne changent pas |
 
 ## 00 bis. Le message du directeur du 22/12/2026 (après avoir gardé les 78 vidéos), mot pour mot
 
