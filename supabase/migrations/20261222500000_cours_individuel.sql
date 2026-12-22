@@ -323,6 +323,14 @@ BEGIN
   IF NOT private.ind_direction() THEN
     RAISE EXCEPTION 'reserve a la direction' USING ERRCODE = '42501';
   END IF;
+  -- Sans classe : les valeurs de depart d'un nouveau cours.
+  IF p_classe IS NULL THEN
+    RETURN pg_catalog.jsonb_build_object(
+      'devise', v_pol.devise,
+      'prix_mineur', public.app_config_int('individuel.prix_mensuel_mineur', 7900),
+      'duree_minutes', public.app_config_int('individuel.duree_minutes', 30),
+      'seances_par_semaine', public.app_config_int('individuel.seances_par_semaine', 2));
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM public.groupes g WHERE g.id = p_classe AND g.format = 'individuel') THEN
     RETURN NULL;
   END IF;

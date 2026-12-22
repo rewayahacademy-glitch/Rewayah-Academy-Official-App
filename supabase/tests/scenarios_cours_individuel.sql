@@ -133,6 +133,9 @@ SELECT pg_temp.vrai((SELECT x ->> 'prix_mineur' = '7900' AND x ->> 'enseignant_h
   '1. 79 $ par mois, 2 x 30 minutes, 8,20 $ l''heure pour l''enseignant');
 SELECT pg_temp.vrai((SELECT x ->> 'enseignant_heure_mineur' = '1038' FROM public.cours_individuel(pg_temp.c(), 10000) x),
   '1. l''effet d''un prix se lit avant de le poser');
+SELECT pg_temp.vrai((SELECT x ->> 'prix_mineur' = '7900' AND x ->> 'duree_minutes' = '30'
+                            AND x ->> 'seances_par_semaine' = '2' AND x ->> 'devise' = 'USD'
+                       FROM public.cours_individuel(NULL) x), '1. les valeurs de depart d''un nouveau cours');
 SELECT pg_temp.vrai(public.cours_individuel(pg_temp.u('c1')) IS NULL, '1. rien a lire sur une classe de groupe');
 RESET ROLE;
 

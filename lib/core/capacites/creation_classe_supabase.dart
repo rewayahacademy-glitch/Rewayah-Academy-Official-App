@@ -26,6 +26,23 @@ String genreClasseSql(GenreClasse genre) => switch (genre) {
   ),
 };
 
+/// Les creneaux d'une classe nouvelle, dans la forme que le serveur attend.
+List<Map<String, int>> creneauxClasseSql(
+  List<Creneau> creneaux,
+  List<int?> durees,
+) => <Map<String, int>>[
+  for (final (int i, Creneau c) in creneaux.indexed)
+    <String, int>{
+      'jour': c.jour,
+      'heure': c.heure,
+      // HORAIRES-MINUTES (04/12/2026) : 0, 15, 30 ou 45 ; absente, l'heure
+      // pleine (migration 20261210216000).
+      if (c.minute != 0) 'minute': c.minute,
+      // Nulle : la duree de la classe, que le serveur retient seul.
+      if (i < durees.length && durees[i] != null) 'duree': durees[i]!,
+    },
+];
+
 /// L'adaptateur reel de la creation d'une classe.
 class CreationClasseSupabase implements PortCreationClasse {
   /// Cree l'adaptateur.
@@ -63,21 +80,10 @@ class CreationClasseSupabase implements PortCreationClasse {
         'p_libelle': libelle,
         'p_seuil_max': seuilMax,
         'p_timezone_iana': creneau.fuseau,
-        'p_creneaux': <Map<String, int>>[
-          for (final (int i, Creneau c) in <Creneau>[
-            creneau,
-            ...autresCreneaux,
-          ].indexed)
-            <String, int>{
-              'jour': c.jour,
-              'heure': c.heure,
-              // HORAIRES-MINUTES (04/12/2026) : 0, 15, 30 ou 45 ; absente,
-              // l'heure pleine (migration 20261210216000).
-              if (c.minute != 0) 'minute': c.minute,
-              // Nulle : la duree de la classe, que le serveur retient seul.
-              if (i < durees.length && durees[i] != null) 'duree': durees[i]!,
-            },
-        ],
+        'p_creneaux': creneauxClasseSql(<Creneau>[
+          creneau,
+          ...autresCreneaux,
+        ], durees),
         'p_genre': genreClasseSql(genre),
         'p_couleur_jeton': null,
       },
