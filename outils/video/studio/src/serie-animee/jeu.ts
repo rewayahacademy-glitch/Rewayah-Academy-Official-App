@@ -19,6 +19,8 @@ export type Cle = Partial<Record<Nombres | Modes, number>> & {
   t: number;
   /** Plus vif (2) ou plus lent (0,5) à partir d'ici, pour tout le corps. */
   vif?: number;
+  /** Le trajet (x, y) se fait à vitesse égale pendant ce nombre de secondes, au lieu d'un élan. */
+  trajet?: number;
   humeur?: Humeur; v?: Partial<Visage>; regard?: [number, number];
   mainG?: NomMain; mainD?: NomMain; coudeG?: [number, number] | null; coudeD?: [number, number] | null; coudes?: "bas" | "haut";
   gm?: number; dm?: number; gz?: number; dz?: number; tientG?: string; tientD?: string; sansPantoufle?: number;
@@ -56,10 +58,10 @@ export const SILENCE: Parole = () => ({ b: MUET, force: 0 });
 
 /** Un acteur pour un plan : ses poses, dans l'ordre. `duree` en secondes. `parole` : la voix mesurée (bouche et force). `t0` : l'instant du plan dans l'épisode. */
 export const acteur = (nom: Nom, cles: Cle[], duree: number, parole: Parole = SILENCE, t0 = 0): Acteur => {
-  const images = Math.ceil(duree * IPS) + 2, etats: { t: number; e: Etat; v: Visage; m: Record<Modes, number>; vif: number }[] = [];
+  const images = Math.ceil(duree * IPS) + 2, etats: { t: number; e: Etat; v: Visage; m: Record<Modes, number>; vif: number; trajet: number }[] = [];
   let e = DEBOUT(nom), v: Visage = HUMEURS.neutre, m: Record<Modes, number> = { rit: 0, tremble: 0, cadence: 0, leve: 60, balance: 0, pointe: 0, sanglote: 0, foulee: 0 }, vif = 1;
   for (const c of cles) {
-    const { t, vif: vf, humeur, v: vis, regard, mainG, mainD, coudeG, coudeD, coudes, rit, tremble, cadence, leve, balance, pointe, sanglote, foulee, ...reste } = c;
+    const { t, vif: vf, trajet, humeur, v: vis, regard, mainG, mainD, coudeG, coudeD, coudes, rit, tremble, cadence, leve, balance, pointe, sanglote, foulee, ...reste } = c;
     e = { ...e, ...reste };
     if (mainG) e.mainG = MAINS[mainG];
     if (mainD) e.mainD = MAINS[mainD];
@@ -72,7 +74,7 @@ export const acteur = (nom: Nom, cles: Cle[], duree: number, parole: Parole = SI
     if (regard) v = { ...v, rx: regard[0], ry: regard[1] };
     m = { ...m, ...Object.fromEntries(Object.entries({ rit, tremble, cadence, leve, balance, pointe, sanglote, foulee }).filter(([, q]) => q !== undefined)) } as Record<Modes, number>;
     if (vf !== undefined) vif = vf;
-    etats.push({ t, e, v, m, vif });
+    etats.push({ t, e, v, m, vif, trajet: trajet ?? 0 });
   }
   const a = (t: number) => { let i = 0; while (i + 1 < etats.length && etats[i + 1].t <= t) i++; return etats[i]; };
   const vf = (t: number) => a(t).vif, P: Record<string, Float32Array> = {};
@@ -81,6 +83,7 @@ export const acteur = (nom: Nom, cles: Cle[], duree: number, parole: Parole = SI
     if (n === "main") return;
     if (n in HUMEURS.neutre) piste(n, (q) => q.v[n as keyof Visage]);
     else if (n in m) piste(n, (q) => q.m[n as Modes]);
+    else if (n === "x" || n === "y") P[n] = etats.every((q) => q.e[n] === etats[0].e[n]) ? new Float32Array(images).fill(etats[0].e[n]) : integre((t) => { let i = 0; while (i + 1 < etats.length && etats[i + 1].t <= t) i++; const q = etats[i], d = q.trajet, avant = i ? etats[i - 1].e[n] : q.e[n]; return d ? mix(avant, q.e[n], borne((t - q.t) / d)) : q.e[n]; }, etats.some((q) => q.trajet) ? D(3.2, 1) : DYN[n], vf, images);
     else piste(n, (q) => q.e[n as Nombres]);
   });
   const mains = (["mainG", "mainD"] as const).map((c) => Array.from({ length: 24 }, (_, i) => { const lit = (q: (typeof etats)[number]) => mainEnNombres(q.e[c])[i]; return etats.every((q) => lit(q) === lit(etats[0])) ? new Float32Array(images).fill(lit(etats[0])) : integre((t) => lit(a(t)), DYN.main, vf, images); }));

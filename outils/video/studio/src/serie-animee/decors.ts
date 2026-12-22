@@ -11,7 +11,7 @@ const C = (x: number, y: number, r: number, f: string, plus = "") => `<circle cx
 /** L'arche, la forme de la maison : une porte arrondie. */
 const arche = (x: number, y: number, w: number, h: number) => `M${n1(x)} ${n1(y + h)}V${n1(y + w / 2)}A${n1(w / 2)} ${n1(w / 2)} 0 0 1 ${n1(x + w)} ${n1(y + w / 2)}V${n1(y + h)}Z`;
 
-export const CUISINE = { x: -1560, y: -2300, l: 3120, h: 3100, plafond: -2300 };
+export const CUISINE = { x: -1560, y: -2300, l: 3760, h: 3100, plafond: -2300 };
 
 const fenetre = () => {
   const x = -1330, y = -1520, w = 520, h = 760;
@@ -83,6 +83,17 @@ const porte = () => {
   s += `<path d="${arche(x + 54, -h + 80, w - 108, 640)}" fill="#7A54C4"/><path d="${arche(x + 54, -h + 80, w - 108, 640)}" fill="none" stroke="#4F2F92" stroke-width="8"/>` + R(x + 54, -h + 780, w - 108, 360, "#7A54C4", 12, 'stroke="#4F2F92" stroke-width="8"') + C(x + 48, -h * 0.47, 23, "#FFD79A") + C(x + 43, -h * 0.47 - 6, 7, "#FFF3DC") + R(x + 6, -13, w - 12, 13, "#22123F");
   return s;
 };
+/** Au bout du couloir : des manteaux, un parapluie, et la porte d'entrée qu'on devine. */
+const entree = () => {
+  const x = 1580;
+  let s = R(x, -1010, 330, 26, "#8A5433", 10) + [30, 120, 210, 300].map((dx) => L(`M${x + dx} -990v30q0 16 16 16`, "#C98B3C", 9)).join("");
+  s += P(`M${x + 12} -948Q${x + 44} -972 ${x + 78} -948C${x + 116} -900 ${x + 116} -560 ${x + 108} -430H${x - 22}C${x - 26} -560 ${x - 24} -900 ${x + 12} -948Z`, "#5B4A8E") + L(`M${x + 44} -930V-436M${x + 18} -640h22M${x + 52} -640h22`, "#413171", 6, 0.8);
+  s += P(`M${x + 196} -948Q${x + 226} -970 ${x + 256} -948C${x + 290} -900 ${x + 286} -640 ${x + 280} -540H${x + 172}C${x + 168} -640 ${x + 164} -900 ${x + 196} -948Z`, "#C9743F") + L(`M${x + 226} -930V-546`, "#9C5428", 6, 0.8);
+  s += L(`M${x + 318} -960V-500`, "#2C1A63", 11) + P(`M${x + 300} -900Q${x + 318} -930 ${x + 336} -900L${x + 330} -560H${x + 306}Z`, "#4B3A80") + L(`M${x + 318} -960q0 -34 26 -34`, "#8A5433", 12);
+  s += R(x + 20, -96, 270, 96, "#A66B42", 10) + R(x + 36, -76, 238, 26, "#6E4125", 6) + R(x + 36, -40, 238, 26, "#6E4125", 6);
+  s += R(x + 400, -1290, 420, 1290, "#CBB2EE", 14) + R(x + 432, -1250, 400, 1250, "#8A5433", 6);
+  return s;
+};
 /** L'étagère du Coran : haute, à l'écart, dans son étui de tissu. Rien ne s'en approche. */
 const etagere = () => {
   const x = -1200, y = -1880;
@@ -100,8 +111,8 @@ export const cuisine = (): string => {
   // Le sol : des carreaux en légère perspective.
   s += R(x, 0, l, y + h, "#B893DE");
   const rang = [0, 60, 140, 246, 384, 560, 800];
-  for (let j = 0; j < 6; j++) for (let i = -9; i <= 9; i++) { if ((i + j) % 2) continue; const f = (q: number, r: number) => q * (190 + r * 0.32); s += P(`M${f(i, rang[j])} ${rang[j]}H${f(i + 1, rang[j])}L${f(i + 1, rang[j + 1])} ${rang[j + 1]}H${f(i, rang[j + 1])}Z`, "#CFB2EC"); }
-  s += fenetre() + etagere() + frigo() + plan() + placard() + porte();
+  for (let j = 0; j < 6; j++) for (let i = -10; i <= 13; i++) { if ((i + j) % 2) continue; const f = (q: number, r: number) => q * (190 + r * 0.32); s += P(`M${f(i, rang[j])} ${rang[j]}H${f(i + 1, rang[j])}L${f(i + 1, rang[j + 1])} ${rang[j + 1]}H${f(i, rang[j + 1])}Z`, "#CFB2EC"); }
+  s += fenetre() + etagere() + frigo() + plan() + placard() + porte() + entree();
   // Le tapis devant la porte et les ombres au pied des meubles.
   s += [[-690, 420], [-230, 700], [520, 440]].map(([a, b]) => `<ellipse cx="${a + b / 2}" cy="6" rx="${b * 0.56}" ry="17" fill="#3A2378" opacity=".28"/>`).join("");
   return s;
