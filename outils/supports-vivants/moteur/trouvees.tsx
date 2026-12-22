@@ -13,7 +13,7 @@ import { reveiller } from "./voix";
 
 type Ligne = { s: string; titre: string; note?: string; ids: string[] };
 const LIGNES: Ligne[] = [
-  { s: "minshawi", titre: "Le Coran", ids: [], note: "Al-Fatiha et la partie 'Amma. Il manque la sourate 86 : le site l'a confondue avec une autre." },
+  { s: "minshawi", titre: "Le Coran", ids: [], note: "Al-Fatiha et toute la partie 'Amma. La sourate 86 vient de mp3quran.net : c'est la même lecture." },
   { s: "hisn", titre: "Les paroles des ablutions et de la prière", ids: ["p-bismillah", "p-ruku", "p-leve", "p-louange", "p-sujud", "p-pardon"] },
   { s: "livret", titre: "« Allah est le plus grand » et le salut", ids: ["p-takbir", "p-salut"] },
   { s: "nouraniyya", titre: "Les trois lettres", ids: ["l-ba", "l-ta", "l-tha"], note: "Vieille vidéo, son moyen. Votre lecteur les redira mieux." },

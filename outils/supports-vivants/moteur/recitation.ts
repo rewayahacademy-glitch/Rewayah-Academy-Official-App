@@ -21,7 +21,7 @@ export class Recitation {
   /** La récitation de la sourate `s`, ou rien si elle n'est pas là. */
   static de(s: number): Promise<Recitation | null> {
     if (!presentes[s]) return Promise.resolve(null);
-    toutes ??= fetch("lecteur/coran.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))); toutes.catch(() => { toutes = null; });
+    toutes ??= fetch("lecteur/coran.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))); toutes.catch(() => { toutes = null; });
     if (!fiches.has(s)) fiches.set(s, toutes.then((F) => (F[s] ? new Recitation(s, F[s]) : null)).catch(() => { fiches.delete(s); return null; }));
     return fiches.get(s)!;
   }

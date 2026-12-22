@@ -39,14 +39,19 @@ document.addEventListener("visibilitychange", () => { if (ctx && !document.hidde
 /** Charge un fichier de son en montrant où il en est (0 à 1). Rend faux si le son ne vient pas. */
 export const charger = async (url: string, poids: number, avance: (k: number) => void = () => {}): Promise<boolean> => {
   if (tampons.has(url)) { avance(1); return true; }
-  try {
-    const r = await fetch(url); if (!r.ok) throw new Error(String(r.status));
+  const lis = async (frais?: boolean) => {
+    const r = await fetch(url, frais ? { cache: "reload" } : undefined); if (!r.ok) throw new Error(String(r.status));
     let brut: ArrayBuffer;
     if (r.body && (r.body as any).getReader) {
       const lecteur = r.body.getReader(), bouts: Uint8Array[] = []; let n = 0;
       for (;;) { const { done, value } = await lecteur.read(); if (done) break; bouts.push(value); n += value.length; avance(Math.min(0.97, n / Math.max(1, poids))); }
       const tout = new Uint8Array(n); let i = 0; bouts.forEach((b) => { tout.set(b, i); i += b.length; }); brut = tout.buffer;
     } else brut = await r.arrayBuffer();
+    return brut;
+  };
+  try {
+    // Un son qui n'a pas le poids annoncé vient d'une ancienne version, restée dans la mémoire du téléphone : on le redemande.
+    let brut = await lis(); if (poids && brut.byteLength !== poids) brut = await lis(true);
     if (!ctx) return false;
     const c = ctx, t = await new Promise<AudioBuffer>((ok, non) => { const p = c.decodeAudioData(brut, ok, non); if (p && (p as any).catch) (p as any).catch(non); });
     tampons.set(url, t); decalages.set(url, decalageDe(t)); avance(1); return true;

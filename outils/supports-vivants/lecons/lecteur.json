@@ -20,5 +20,5 @@
     "l-ta": ["nouraniyya", "nour/309855.wav", 523.3, 523.92],
     "l-tha": ["nouraniyya", "nour/309855.wav", 524.18, 524.94]
   },
-  "coran": { "source": "minshawi", "absentes": { "86": "le fichier « sourate 86 » du site contient la sourate 85" } }
+  "coran": { "source": "minshawi", "ailleurs": { "86": "mp3quran.net (https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/086.mp3), la même lecture : le fichier « sourate 86 » d'IslamHouse contient la sourate 85. Droits, page https://www.mp3quran.net/ar/privacy, lue le 22/12/2026 : « All rights are available to everyone, and we allow any visitor or developer to copy any material »" } }
 }

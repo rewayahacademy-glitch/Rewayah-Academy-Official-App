@@ -84,10 +84,18 @@ def chemin(K, S):
         e -= B[t, e]
     return deb, fin
 
-def voix(fichier, n):
-    """Où l'on entend quelqu'un, pas par pas (seize décibels sous la voix pleine)."""
+def niveau(fichier, n):
+    """La force de la voix, pas par pas, en décibels sous la voix pleine. Au-dessus de -16 on entend quelqu'un ; sous -18, c'est un silence."""
     x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", fichier, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32); h = int(F * 16000)
-    e = np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1)); e = np.convolve(e, np.ones(3) / 3, "same"); v = e > np.percentile(e, 95) * 10 ** (-16 / 20); return np.pad(v, (0, max(0, n - len(v))))[:n]
+    e = np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1)); e = 20 * np.log10(np.convolve(e, np.ones(3) / 3, "same") + 1e-6); return np.pad(e - np.percentile(e, 95), (0, max(0, n - len(e))), constant_values=-60)[:n]
+
+def depart(E, J, W, mot):
+    """Le premier mot accroché à la voix d'avant : si un silence le coupe, et que ses premiers sons s'entendent bien mieux après, il commence après."""
+    a, z = W[0]; o = np.flatnonzero(np.diff(np.concatenate([[0], (J[a:z] < -18).astype(int), [0]]))); S = suite([[mot]])[:3]
+    for x, y in zip(o[::2], o[1::2]):
+        if y - x >= 10 and y < z - a - 1:
+            if E[a + y:z, 1 + S].max(0).sum() > E[a:a + x + 1, 1 + S].max(0).sum() + 6: W[0][0] = a + int(y)
+            return
 
 def caler(E, blocs):
     """`blocs` : des phrases (listes de mots), dans l'ordre où on les entend. Rend, pour chacune, [début, fin] de chaque mot et sa note."""
@@ -101,7 +109,7 @@ def caler(E, blocs):
 def une(d, s, texte, coupes):
     """Une sourate. Chaque verset est d'abord supposé lu d'un trait ; on cherche ensuite, à l'oreille, où le cheikh l'a coupé, et s'il a repris
     quelques mots avant de continuer. Une phrase = [premier mot, mot d'après le dernier]."""
-    E = entend(np.load(f"{d}/em/{s:03d}.npy").astype(np.float32)); Q = voix(f"{d}/menshawi_{s:03d}.mp3", len(E)); t = texte[str(s)]; joint = coupes[str(s)].get("ensemble") or []
+    E = entend(np.load(f"{d}/em/{s:03d}.npy").astype(np.float32)); J = niveau(f"{d}/menshawi_{s:03d}.mp3", len(E)); Q = J > -16; t = texte[str(s)]; joint = coupes[str(s)].get("ensemble") or []
     G = [("b", 0, t["b"].split())] if s != 1 else [("p", 0, "أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ".split())]
     for i, v in enumerate(t["v"], 1):
         if joint and i == joint[1]: G[-1][2].extend(v.split())
@@ -158,7 +166,7 @@ def une(d, s, texte, coupes):
     if change: R, plan = tout()
     out = {"avant": [], "v": {}}; pire = []
     for k, (n, u) in enumerate(plan):
-        g, i, _ = G[n]; (T, nt), (K, nk) = R[2 * k], R[2 * k + 1]
+        g, i, M = G[n]; (T, nt), (K, nk) = R[2 * k], R[2 * k + 1]; depart(E, J, T, M[u]); depart(E, J, K, M[u])
         x = {"i": u, "m": [[round(a * F, 2), round(b * F, 2)] for a, b in T], "e": [round(K[0][0] * F, 2), round(K[-1][1] * F, 2)], "k": [[round(a * F, 2), round(b * F, 2)] for a, b in K], "n": [round(nt, 2), round(nk, 2)]}
         pire.append((round(nt, 2), i)); c = len(t["v"][i - 1].split()) if g == "v" and joint and i == joint[0] else 0
         if c and len(PH[n]) == 1:  # deux versets lus d'un seul souffle : chacun retrouve ses mots (`j` : la suite est au verset d'après ; `z` : là où les enfants reprennent le tout)
