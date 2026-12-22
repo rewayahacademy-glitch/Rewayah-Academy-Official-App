@@ -5,14 +5,17 @@ Lit   : <dossier>/<video>/bilan.pNN.json (decouper.py) ; écrit : <dossier>/<vid
 
 Une réplique vaut par ses mots justes, puis par sa mélodie ; une voix intruse l'écarte. On garde le plus possible la même
 prise d'un bout à l'autre : c'est ce qui fait qu'ils se répondent vraiment. Sort la liste « A REFAIRE vNN l3 … ».
+Pour imposer une prise (un mot qui traîne, un nombre mal dit) : <dossier>/<video>/force.json, par exemple {"l1": "p02"}.
 """
 import glob, json, os, sys
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../studio/src/pubs/serie2/textes/")
 for v in sys.argv[2:]:
     d = f"{sys.argv[1]}/{v}"; L = json.load(open(f"{D}{v}.json"))["lignes"]; B = {os.path.basename(f)[6:-5]: json.load(open(f)) for f in sorted(glob.glob(d + "/bilan.*.json"))}
+    F = json.load(open(d + "/force.json")) if os.path.exists(d + "/force.json") else {}
 
     def note(p, l):
         e = B[p].get(l["id"])
+        if F.get(l["id"], p) != p: return -50.0
         if not e or not os.path.exists(f"{d}/{l['id']}.{p}.wav"): return -20.0
         n = len((l.get("dit") or l["texte"]).split()); s = e["b"] - e["a"]; debit = n / max(0.2, s)
         r = -7 * (1 - e["justes"]) * (0.3 if n <= 3 and e["justes"] < 0.5 else 1) + 0.55 * min(e["melodie"], 4)  # « Deux ? » : trop court pour que la machine le reconnaisse

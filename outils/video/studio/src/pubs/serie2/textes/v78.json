@@ -33,7 +33,7 @@
   {
    "id": "l2",
    "qui": "b",
-   "texte": "Personne ne parle. Une petite fille regarde sa mère, à côté.",
+   "texte": "Personne ne parle… Une petite fille regarde sa mère, à côté.",
    "en": "Nobody speaks. A little girl looks at her mother beside her.",
    "s": "tendre"
   },
@@ -47,7 +47,7 @@
   {
    "id": "l4",
    "qui": "b",
-   "texte": "Une voix répond. Tout bas.",
+   "texte": "Une voix répond… Tout bas.",
    "en": "One voice answers. Very quietly.",
    "s": "tendre"
   },
@@ -61,21 +61,21 @@
   {
    "id": "l6",
    "qui": "b",
-   "texte": "Elle écrit une lettre. Une seule. Chacun la dit, à son tour.",
+   "texte": "Elle écrit une lettre. Une seule ! Chacun la dit, à son tour.",
    "en": "She writes a letter. Just one. Each of them says it in turn.",
    "s": "sourire"
   },
   {
    "id": "l7",
    "qui": "k",
-   "texte": "Une petite fille se trompe. Elle rougit. Et l'enseignante lui dit : encore une fois, avec moi.",
+   "texte": "Une petite fille se trompe… Elle rougit. Et l'enseignante lui dit : encore une fois, avec moi.",
    "en": "One little girl gets it wrong. She blushes. And the teacher says: once more, with me.",
    "s": "touche encore:tendre"
   },
   {
    "id": "l8",
    "qui": "b",
-   "texte": "Elle réussit. Et là, elle regarde la caméra, comme si elle avait gagné une coupe !",
+   "texte": "Elle réussit ! Et là, elle regarde la caméra, comme si elle avait gagné une coupe !",
    "en": "She gets it. And she looks at the camera as if she'd just won a cup!",
    "s": "rire"
   },

@@ -53,7 +53,7 @@
    "qui": "b",
    "texte": "« Ça se passe bien. » C'est tout ce qu'on vous dit de ses cours ?",
    "dit": "Ça se passe bien. C'est tout ce qu'on vous dit de ses cours ?",
-   "en": "\"It's going well.\" Is that all they tell you about his lessons?",
+   "en": "\"It's going fine.\" Is that all they tell you about his lessons?",
    "s": "invite"
   },
   {
@@ -61,14 +61,14 @@
    "qui": "k",
    "texte": "Et quand je demande : bien comment ? « Bien, bien ! »",
    "dit": "Et quand je demande : bien comment ? Bien, bien !",
-   "en": "And when I ask: well, how? \"Well, well!\"",
+   "en": "And when I ask: fine how? \"Just fine!\"",
    "s": "amuse"
   },
   {
    "id": "l3",
    "qui": "b",
    "texte": "Et lui, il te dit quoi ?",
-   "en": "And him, what does he tell you?",
+   "en": "And what does he say?",
    "s": "invite"
   },
   {
@@ -76,14 +76,14 @@
    "qui": "k",
    "texte": "« Bien. »",
    "dit": "Bien.",
-   "en": "\"Well.\"",
+   "en": "\"Fine.\"",
    "s": "amuse"
   },
   {
    "id": "l5",
    "qui": "b",
    "texte": "Tout le monde dit bien, et personne ne sait rien !",
-   "en": "Everyone says well, and nobody knows a thing!",
+   "en": "Everyone says fine, and nobody knows a thing!",
    "s": "rire"
   },
   {

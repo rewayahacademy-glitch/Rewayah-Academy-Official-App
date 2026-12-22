@@ -53,6 +53,8 @@ import t_v28 from "./textes/v28.json";
 import m_v28 from "./mesures/v28.json";
 import t_v29 from "./textes/v29.json";
 import m_v29 from "./mesures/v29.json";
+import t_v30 from "./textes/v30.json";
+import m_v30 from "./mesures/v30.json";
 import t_v31 from "./textes/v31.json";
 import m_v31 from "./mesures/v31.json";
 import t_v32 from "./textes/v32.json";
@@ -178,6 +180,7 @@ export const AUTOS: Record<string, { texte: unknown; mesures: unknown }> = {
   v27: { texte: t_v27, mesures: m_v27 },
   v28: { texte: t_v28, mesures: m_v28 },
   v29: { texte: t_v29, mesures: m_v29 },
+  v30: { texte: t_v30, mesures: m_v30 },
   v31: { texte: t_v31, mesures: m_v31 },
   v32: { texte: t_v32, mesures: m_v32 },
   v33: { texte: t_v33, mesures: m_v33 },

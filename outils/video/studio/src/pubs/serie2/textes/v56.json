@@ -57,7 +57,7 @@
    "id": "l1",
    "qui": "k",
    "texte": "Avant de payer un cours de Coran, posez une question : ils sont combien ?",
-   "en": "Before you pay for a Quran class, ask one question: how many are they?",
+   "en": "Before you pay for a Quran class, ask one question: how many students?",
    "s": "invite"
   },
   {
@@ -120,7 +120,7 @@
    "id": "l10",
    "qui": "b",
    "texte": "Enregistrez ce calcul. Il marche partout, pas seulement chez nous.",
-   "en": "Save this maths. It works anywhere, not just with us.",
+   "en": "Save this calculation. It works anywhere, not just with us.",
    "v": true,
    "s": "invite"
   },

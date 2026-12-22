@@ -54,8 +54,10 @@ label,.sous{font-size:14.5px;font-weight:600;color:var(--doux)}
 .rel p+p{margin:4px 0 0}
 .rel .fr{font-size:15px}
 .leg{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px;padding:14px;border-radius:16px;background:var(--lilas);font-size:15px}
-.deux,.nav{display:flex;flex-wrap:wrap;gap:10px}
-.deux button,.nav button{flex:1 1 auto}
+.deux{display:flex;flex-wrap:wrap;gap:10px}
+.deux button{flex:1 1 auto}
+.haut{position:sticky;top:0;height:0;z-index:2;text-align:right}
+.haut button{display:inline-grid;place-items:center;width:46px;height:46px;margin:12px 12px 0 0;padding:0;border-radius:50%;border:0;background:rgba(17,14,32,.78);color:#fff}
 .texte .plein{background:var(--violet);border-color:var(--violet);color:var(--sur)}
 .texte .plein[aria-busy="true"]{opacity:.7;cursor:progress}
 @media (min-width:820px){.dedans{grid-template-columns:400px minmax(0,1fr);align-items:start;background:linear-gradient(to right,#110E20 400px,transparent 400px)}video{max-height:none;height:min(711px,100dvh);position:sticky;top:0}.texte{padding:30px 30px 28px}main{padding-top:64px}ol{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:34px 22px}.img{border-radius:110px 110px 18px 18px}}
@@ -71,17 +73,16 @@ label,.sous{font-size:14.5px;font-weight:600;color:var(--doux)}
 <ol></ol>
 <p class="vide" hidden>Aucune vidéo ici pour l'instant.</p>
 </main>
-<dialog aria-labelledby="dt"><div class="dedans">
+<dialog aria-labelledby="dt"><div class="haut"><button type="button" class="fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div class="dedans">
 <video controls playsinline preload="none"></video>
 <div class="texte">
 <div><h2 id="dt"></h2><p class="q" id="dq" style="margin:8px 0 0"></p></div>
 <div class="avant" hidden><b>Avant de la publier</b><span></span></div>
-<div class="choix"><button class="g" type="button" aria-pressed="false">Je garde</button><button class="r" type="button" aria-pressed="false">À revoir</button></div>
+<div class="choix"><button class="g" type="button" aria-pressed="false">Je garde</button><button class="r" type="button" aria-pressed="false">À revoir</button><button type="button" class="av">Précédente</button><button type="button" class="ap">Suivante</button></div>
 <div><label for="note">Ce qu'il faut changer (facultatif)</label><textarea id="note"></textarea><div class="dit" id="dn" aria-live="polite"></div></div>
 <div id="paroles" hidden><div class="sous" style="margin-bottom:10px">Les paroles à relire</div><div></div></div>
 <div><div class="sous">Le texte à coller sous la vidéo</div><div class="leg"></div>
 <div class="deux"><button type="button" class="copier">Copier ce texte</button><button type="button" class="plein" hidden>Télécharger la vidéo</button></div><div class="dit" id="dv" aria-live="polite"></div></div>
-<div class="nav"><button type="button" class="av">Précédente</button><button type="button" class="ap">Suivante</button><button type="button" class="fermer">Fermer</button></div>
 </div></div></dialog>
 <script>
 const V=/*DONNEES*/[],TOTAL=/*TOTAL*/0;
@@ -114,7 +115,7 @@ function noter(){if(!minuteur)return;clearTimeout(minuteur);minuteur=0;garder(V[
 note.oninput=()=>{clearTimeout(minuteur);minuteur=setTimeout(noter,900)};
 $(".copier").onclick=async()=>{try{await navigator.clipboard.writeText(V[ouvert].leg);$(".copier").textContent="Copié"}catch{const r=document.createRange();r.selectNodeContents($(".leg"));const s=getSelection();s.removeAllRanges();s.addRange(r);$(".copier").textContent="Sélectionné : copiez"}};
 plein.onclick=async()=>{if(plein.getAttribute("aria-busy")==="true")return;const v=V[ouvert];plein.setAttribute("aria-busy","true");plein.textContent="Préparation…";dv.textContent="";
-try{const r=await fetch(v.pleine?"/_blob/"+v.pleine:"apercus/"+v.id+".mp4");if(!r.ok)throw 0;await telecharger.save({filename:"Rewayah "+v.n+" "+v.titre.replace(/[^\p{L}\p{N} '-]/gu,"").trim()+".mp4",data:await r.blob()});dv.textContent="Vidéo enregistrée sur votre appareil."}
+try{let r=v.pleine?await fetch("/_blob/"+v.pleine).catch(()=>null):null;if(!r?.ok)r=await fetch("apercus/"+v.id+".mp4");if(!r.ok)throw 0;await telecharger.save({filename:"Rewayah "+v.n+" "+v.titre.replace(/[^\p{L}\p{N} '-]/gu,"").trim()+".mp4",data:await r.blob()});dv.textContent="Vidéo enregistrée sur votre appareil."}
 catch(e){dv.textContent=e?.code==="declined"?"":"La vidéo n'a pas pu être enregistrée ici. Essayez dans un navigateur, ou demandez-la-moi."}
 plein.setAttribute("aria-busy","false");plein.textContent="Télécharger la vidéo"};
 $(".av").onclick=()=>pas(-1);$(".ap").onclick=()=>pas(1);$(".fermer").onclick=()=>dlg.close();

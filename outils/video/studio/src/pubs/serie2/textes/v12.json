@@ -25,11 +25,11 @@
   },
   {
    "type": "citation",
-   "de": "l9",
-   "a": "l10",
+   "de": "l7",
+   "a": "l8",
    "source": "c96_5",
-   "q": "l9:enseigné",
-   "qFin": "l9:fin"
+   "q": "l7:enseigné",
+   "qFin": "l7:fin"
   },
   {
    "type": "lettre",
@@ -83,47 +83,45 @@
   {
    "id": "l6",
    "qui": "k",
-   "texte": "Et le Prophète ﷺ ne savait pas lire !",
-   "dit": "Et le Prophète, paix et salut sur lui, ne savait pas lire !",
-   "en": "And the Prophet ﷺ couldn't read!",
-   "s": "touche"
+   "texte": "Mais moi, l'arabe, je ne sais pas le lire. Et j'ai un peu honte.",
+   "en": "But I can't read Arabic. And I'm a bit ashamed.",
+   "s": "gene"
   },
   {
    "id": "l7",
    "qui": "b",
-   "texte": "Justement. C'est par là que tout a commencé.",
-   "en": "Exactly. That's where it all began.",
-   "s": "tendre",
-   "g": "coeur"
+   "texte": "Alors, écoute la suite : il a enseigné à l'homme ce qu'il ne savait pas.",
+   "en": "Then listen to what comes next: He taught man what he did not know.",
+   "s": "tendre écoute:grave"
   },
   {
    "id": "l8",
-   "qui": "k",
-   "texte": "Alors, ne pas savoir lire l'arabe, ce n'est pas une honte ?",
-   "en": "So not being able to read Arabic is nothing to be ashamed of?",
-   "s": "touche"
-  },
-  {
-   "id": "l9",
-   "qui": "b",
-   "texte": "C'est un point de départ. Écoute la suite : il a enseigné à l'homme ce qu'il ne savait pas.",
-   "en": "It's a starting point. Listen to what follows: He taught man what he did not know.",
-   "s": "tendre Écoute:grave"
-  },
-  {
-   "id": "l10",
    "qui": "k",
    "texte": "Ce qu'il ne savait pas… Ça me parle, ça !",
    "en": "What he did not know… That speaks to me!",
    "s": "touche parle:sourire"
   },
   {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Ne pas savoir, ce n'est pas une honte. C'est un point de départ.",
+   "en": "Not knowing is nothing to be ashamed of. It's a starting point.",
+   "s": "tendre",
+   "g": "coeur"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Et je pars d'où, alors ?",
+   "en": "So where do I start?",
+   "s": "invite"
+  },
+  {
    "id": "l11",
    "qui": "b",
-   "texte": "Ce soir, apprenez une lettre. Une seule.",
-   "en": "Tonight, learn one letter. Just one.",
-   "v": true,
-   "s": "invite",
+   "texte": "D'une lettre. Une seule. Ce soir.",
+   "en": "From one letter. Just one. Tonight.",
+   "s": "sourire",
    "g": "index"
   },
   {

@@ -11,7 +11,7 @@
    "a": "l9",
    "etapes": [
     {
-     "t": "Où la classe s'est arrêtée",
+     "t": "L'endroit exact",
      "q": "l8:arrêtée"
     },
     {
@@ -19,7 +19,7 @@
      "q": "l8:prépare"
     },
     {
-     "t": "Vendredi : à la même ligne",
+     "t": "Vendredi, prêt !",
      "q": "l9:ligne"
     }
    ]

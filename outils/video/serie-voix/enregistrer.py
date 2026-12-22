@@ -1,6 +1,7 @@
 """Enregistre plusieurs vidéos à la fois : chaque texte d'un seul souffle, plusieurs textes dans le même lot.
 
 Usage : python enregistrer.py <dossier des prises> <prises par vidéo> v01 v02 …      (avec .venv-dialogue)
+        « v25:4 » : quatre prises pour celle-là seulement, dans le même lot que les autres.
 Écrit : <dossier>/<video>/pNN.wav et pNN.json, comme `dialogue.py` ; ce qui existe déjà n'est pas refait.
 Réglages : LOT (9 textes ensemble), GRAINE, et ceux de `dialogue.py` (CHALEUR, CFG, NQ, PAD, FILS, VOIX_K, VOIX_B).
 """
@@ -31,9 +32,10 @@ def tours(v):
 
 a_faire = []
 for v in videos:
+    v, _, n = v.partition(":"); n = int(n or N)
     d = f"{out}/{v}"; os.makedirs(d, exist_ok=True)
     deja = len([f for f in os.listdir(d) if f.startswith("p") and f.endswith(".wav")])
-    a_faire += [(v, i + 1, tours(v)) for i in range(deja, N)]
+    a_faire += [(v, i + 1, tours(v)) for i in range(deja, n)]
 # Les textes de même longueur ensemble : un lot dure autant que son texte le plus long.
 a_faire.sort(key=lambda x: (x[1], -sum(map(len, x[2]))))
 if not a_faire: print("RIEN A FAIRE"); sys.exit()

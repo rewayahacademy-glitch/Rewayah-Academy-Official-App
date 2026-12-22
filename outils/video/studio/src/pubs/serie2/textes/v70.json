@@ -55,36 +55,36 @@
   {
    "id": "l1",
    "qui": "k",
-   "texte": "Six heures du matin. La maison dort encore.",
-   "en": "Six in the morning. The house is still asleep.",
-   "s": "tendre"
+   "texte": "Six heures du matin. Toute la maison dort… Enfin, presque !",
+   "en": "Six in the morning. The whole house is asleep… Well, almost!",
+   "s": "tendre Enfin:sourire"
   },
   {
    "id": "l2",
    "qui": "k",
-   "texte": "Et au bout du couloir, vous entendez une petite voix.",
-   "en": "And down the hall, you hear a small voice.",
+   "texte": "Au bout du couloir, vous entendez une petite voix… Qui est déjà debout ?",
+   "en": "Down the hall, you hear a small voice… Who's already up?",
    "s": "invite"
   },
   {
    "id": "l3",
    "qui": "k",
-   "texte": "Vous marchez sans bruit. La porte est entrouverte.",
-   "en": "You walk quietly. The door is ajar.",
+   "texte": "Vous marchez sans bruit. La porte est entrouverte…",
+   "en": "You tiptoe over. The door is ajar…",
    "s": "tendre"
   },
   {
    "id": "l4",
    "qui": "k",
-   "texte": "C'est votre fille. Elle récite. Personne ne le lui a demandé.",
-   "en": "It's your daughter. She's reciting. Nobody asked her to.",
-   "s": "touche"
+   "texte": "C'est votre fille ! Elle récite. Et personne ne le lui a demandé !",
+   "en": "It's your daughter! She's reciting. And nobody asked her to!",
+   "s": "surpris récite:touche"
   },
   {
    "id": "l5",
    "qui": "k",
-   "texte": "Elle bute sur un mot. Elle recommence. Et elle y arrive.",
-   "en": "She stumbles on a word. She tries again. And she gets it.",
+   "texte": "Elle bute sur un mot… Elle recommence… Et elle y arrive !",
+   "en": "She stumbles on a word… She tries again… And she gets it!",
    "s": "tendre arrive:sourire"
   },
   {
@@ -98,9 +98,9 @@
   {
    "id": "l7",
    "qui": "k",
-   "texte": "On ne vous vend pas des cours de Coran. On prépare ce matin-là.",
-   "en": "We're not selling you Quran lessons. We're preparing that morning.",
-   "s": "tendre",
+   "texte": "Vous savez quoi ? On ne vend pas des cours de Coran. On prépare ce matin-là !",
+   "en": "You know what? We don't sell Quran lessons. We prepare that morning!",
+   "s": "invite prépare:tendre",
    "accent": [
     "ce",
     "matin-là"
@@ -116,8 +116,8 @@
   {
    "id": "l9",
    "qui": "k",
-   "texte": "Préparez-le avec nous. Les inscriptions sont ouvertes : rewayahacademy.com.",
-   "dit": "Préparez-le avec nous. Les inscriptions sont ouvertes : Rewayah academy point com.",
+   "texte": "Préparez-le avec nous ! Les inscriptions sont ouvertes : rewayahacademy.com.",
+   "dit": "Préparez-le avec nous ! Les inscriptions sont ouvertes : Rewayah academy point com.",
    "en": "Prepare it with us. Enrolment is open: rewayahacademy.com",
    "v": true,
    "s": "sourire",

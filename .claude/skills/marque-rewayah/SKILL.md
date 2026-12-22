@@ -21,6 +21,8 @@ ouvert), puis `MANIFESTE-MARQUE.md` (le fond) et `CAHIER-DES-CHARGES-VISUEL.md` 
 - Territoire : sérénité, confiance, progression. Ton : ferme et bienveillant (`mots-rewayah`).
 - **PISI est un autre projet. Il n'interfère pas avec Rewayah** : ni identité, ni contenu, ni lien.
 - Le site public est un brouillon : ce n'est pas une référence de marque.
+- WhatsApp officiel : **+44 20 4620 6465** (M-34, 22/12/2026). Inscriptions ouvertes pour 2027 : la **troisième promotion** (M-35).
+- Vidéos courtes : compétence `videos-rewayah` (deux styles approuvés le 22/12/2026, M-36).
 
 ## Ce qui ne l'est pas encore
 

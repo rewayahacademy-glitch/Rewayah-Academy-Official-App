@@ -99,6 +99,9 @@ langues : poular, malinké, français, anglais, portugais et d'autres ; classes 
   La voix dit la traduction de l'article, mot pour mot ou raccourcie sans rien changer au sens.
 - La voix ne prononce jamais l'arabe coranique. `ﷺ` s'écrit après « le Prophète » ; la voix dit « paix et salut sur lui » tout seule.
 - **Aucune figure, aucune silhouette, aucune arche ne représente le Prophète ﷺ, un ange ou un compagnon.**
+- **Une particularité du Prophète ﷺ ne sert jamais d'argument pour excuser ou rassurer quelqu'un** (« lui non plus ne savait pas lire ») : chez
+  lui c'était un signe, pas un manque ; des savants l'ont réprouvé. On prend le verset, pas la comparaison (vidéo 12, réécrite le 22/12/2026).
+  On peut dire ce qu'il a fait et enseigné (« il a allégé la prière »), avec un mot respectueux : « a enseigné », jamais « la recette ».
 - Pendant une parole : visages `grave` ou `touche`, jamais de rire ni de clin d'œil.
 - Femmes voilées ; un homme et une femme ne se touchent jamais ; aucun Coran par terre ; ni musique, ni chant, ni cloche.
 
@@ -158,7 +161,8 @@ Une nouvelle image s'ajoute dans `images.tsx` : aplats, arches, couleurs de `jet
 
 ## 8. Contrôler avant de montrer
 
-1. `verifier.py` sans « NON ». 2. `mesurer` sans « A REFAIRE » qui reste. 3. La planche : texte coupé, arche vide, image absente au bon mot.
+0. Relire tous les textes d'une traite, français et anglais côte à côte, **avant** d'enregistrer : c'est là qu'on voit une parole mal placée,
+une tournure lourde, un anglais mot à mot. 1. `verifier.py` sans « NON ». 2. `mesurer` sans « A REFAIRE » qui reste. 3. La planche : texte coupé, arche vide, image absente au bon mot.
 4. Après le rendu : force −14 LUFS, pic sous −1,5 dB, aucune image figée hors de la fin. 5. `entendre` : une phrase absente de la vidéo finie
 se voit ici. 6. Une vidéo au moins vue en entier, image par image ; de toutes, la première image (c'est elle qui arrête le pouce).
 
