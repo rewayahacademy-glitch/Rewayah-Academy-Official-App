@@ -140,10 +140,7 @@ jobs:
       # davantage. Le disque prend le relais, et l'essai WebAssembly, qui
       # compile une seconde fois en parallele, est coupe.
       - name: Memoire de secours sur le disque
-        run: |
-          sudo fallocate -l 6G /memoire.img && sudo chmod 600 /memoire.img
-          sudo mkswap /memoire.img && sudo swapon /memoire.img
-          free -m
+        run: bash tool/memoire_de_secours.sh
 
       # Les trois bascules de developpement sont passees EXPLICITEMENT a false.
       # Elles valent deja false par defaut (env.dart:27-41) ; les ecrire quand
