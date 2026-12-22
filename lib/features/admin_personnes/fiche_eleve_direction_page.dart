@@ -208,13 +208,7 @@ class _Corps extends ConsumerWidget {
             ),
           ),
         ),
-        // La fiche a imprimer ou a partager, sur sa page.
-        Ecart.vMd,
-        LienFleche(
-          key: const ValueKey<String>('fiche-eleve-fiche-partage'),
-          libelle: t.fichePartage.lienDossier,
-          onPress: () => context.push(RoutesGestionEleves.fichePour(f.id)),
-        ),
+        // Tous ses papiers (carte, fiche, certificat), sur une seule page.
         LienCarteMembre(
           personneId: f.id,
           onPress: () =>

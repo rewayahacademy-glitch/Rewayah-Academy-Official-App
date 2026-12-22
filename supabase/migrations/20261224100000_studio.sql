@@ -86,7 +86,7 @@ CREATE TABLE private.studio_ressources (
   nature      text        NOT NULL CHECK (nature IN ('video', 'document', 'lien')),
   titre       text        NOT NULL CHECK (pg_catalog.length(pg_catalog.btrim(titre)) BETWEEN 1 AND 80),
   utilite     text        CHECK (utilite IS NULL OR pg_catalog.length(pg_catalog.btrim(utilite)) BETWEEN 1 AND 160),
-  adresse     text        NOT NULL CHECK (adresse ~ '^https://[^\s<>"]{4,490}$'),
+  adresse     text        NOT NULL CHECK (adresse ~ '^https://[^\s<>"]{4,}$' AND pg_catalog.length(adresse) <= 500),
   minutes     smallint    CHECK (minutes BETWEEN 1 AND 240),
   cle         uuid        NOT NULL,
   cree_par    uuid        NOT NULL REFERENCES public.profiles (id),

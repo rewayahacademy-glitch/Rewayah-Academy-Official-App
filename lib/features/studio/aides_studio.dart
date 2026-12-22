@@ -15,6 +15,7 @@ import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/studio/modeles_studio.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -215,7 +216,8 @@ class LigneRessource extends ConsumerWidget {
         ?ressource.utilite,
         <String>[
           nature,
-          if (ressource.minutes case final int n) a.minutes(n: n),
+          if (ressource.minutes case final int n)
+            LibellesGroupe.insecable(a.minutes(n: n)),
         ].join(t.admin.candidatures.historique.separateur),
       ].join('\n'),
       controle:

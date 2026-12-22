@@ -252,10 +252,10 @@ SELECT pg_temp.vrai(current_setting('test.vu')::jsonb ->> 'etat' = 'authentique'
   AND current_setting('test.vu')::jsonb ->> 'prenom' = 'Bilal'
   AND current_setting('test.vu')::jsonb ->> 'initiale' = 'E'
   AND current_setting('test.vu')::jsonb ->> 'fait' = 'eleve'
-  AND length(current_setting('test.vu')::jsonb ->> 'empreinte') = 12,
+  AND current_setting('test.vu')::jsonb -> 'faits' = '{}'::jsonb,
   '6. la carte d''un enfant est authentique, telle qu''elle a ete imprimee');
 SELECT pg_temp.vrai((SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(current_setting('test.vu')::jsonb) k)
-  = ARRAY['clos_le', 'emis_le', 'empreinte', 'etat', 'fait', 'fonction', 'genre', 'initiale', 'matricule',
+  = ARRAY['clos_le', 'emis_le', 'etat', 'fait', 'faits', 'fonction', 'genre', 'initiale', 'matricule',
           'prenom', 'type', 'valable_jusqu_au']
   AND current_setting('test.vu') NOT LIKE '%Exemple%',
   '6. rien de plus : ni nom entier, ni photo, ni age, ni classe');

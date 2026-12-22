@@ -16,6 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../core/accessibilite/sens_du_contenu.dart';
+import '../../core/documents/carte_membre.dart' show EspaceCarte;
+import '../../core/documents/format_page.dart';
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/i18n/isolation_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -26,9 +28,9 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/widgets/brand_logo.dart';
+import '../carte_membre/dessin_carte.dart' show StylesCarte;
+import 'bandeau_papier.dart';
 import 'decor_fiche.dart';
-import 'decor_papier.dart';
 import 'textes_fiche.dart';
 
 /// Les styles d'une fiche : ceux du theme standard, passes par
@@ -128,17 +130,17 @@ class FeuilleFiche extends StatelessWidget {
   /// La fiche.
   final FichePartage fiche;
 
-  /// La photo de l'eleve, ou `null` : ses initiales dans l'arc.
+  /// La photo de l'eleve, ou `null` : la porte de l'academie.
   final ImageProvider? photo;
-
-  /// La hauteur du portrait en arc, a cote du prenom.
-  static const double hauteurAvatar = 112;
 
   /// Le lien du QR : l'accueil du site public dans la langue de la fiche.
   final Uri lien;
 
   /// La largeur d'une feuille A4, en points.
   static const double largeur = 595;
+
+  /// La largeur d'une feuille A4, dans la grille des papiers.
+  static final double _largeurPapier = FormatPage.a4.taille.width;
 
   /// La hauteur d'une feuille A4, en points.
   static const double hauteur = 842;
@@ -162,7 +164,7 @@ class FeuilleFiche extends StatelessWidget {
   /// La cle du prenom.
   static const Key clePrenom = ValueKey<String>('fiche-prenom');
 
-  /// La cle de l'age.
+  /// La cle de l'age, sur la story.
   static const Key cleAge = ValueKey<String>('fiche-age');
 
   /// La cle du tableau des horaires.
@@ -194,71 +196,51 @@ class FeuilleFiche extends StatelessWidget {
     final String? precision = precisionSituation(fiche.situation);
     final int? age = fiche.age;
 
-    final Widget entete = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        const BrandLogo(
-          variante: VarianteLogo.horizontal,
-          hauteur: BrandLogo.minimumHorizontal,
-        ),
-        const Spacer(),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Text(
-              k.entete,
-              style: AppPaletteFiche.encreProfonde.applyTo(s.section),
-            ),
-            Text(
-              k.situationAu(date: dateLongue(fiche.emiseLe)),
-              style: papier.applyTo(s.mention),
-            ),
-          ],
-        ),
-      ],
-    );
-
-    final Widget identite = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        TitreAjuste(
-          fiche.prenom,
-          key: clePrenom,
-          // Sur une ligne, de 36 a 18 points ; au-dela, 18 points sur
-          // plusieurs lignes : un prenom de 60 signes laisse la place au
-          // reste de la feuille.
-          lignes: 1,
-          styles: <TextStyle>[
-            papier.applyTo(s.prenomFeuille),
-            papier.applyTo(s.prenomStory),
-            papier.applyTo(s.prenomMoyen),
-            papier.applyTo(s.situation),
-            papier.applyTo(s.prenomPetit),
-          ],
-        ),
-        if (age != null)
-          Text(
-            LibellesGroupe.valeurSeule(k.age(n: age.toString())),
-            key: cleAge,
-            style: AppPaletteFiche.encreProfonde.applyTo(s.age),
+    // Le haut de tous les papiers de l'academie, a l'echelle de cette feuille :
+    // le prenom, la situation, la porte, puis l'age et le jour.
+    final StylesCarte styles = StylesCarte(arabe: arabe);
+    final Widget bandeau = SizedBox(
+      width: largeur,
+      height:
+          BandeauPapier.hauteur(rappelsMontres: true) *
+          largeur /
+          _largeurPapier,
+      child: FittedBox(
+        child: SizedBox(
+          width: _largeurPapier,
+          child: BandeauPapier(
+            espace: EspaceCarte.eleve,
+            textes: t,
+            styles: styles,
+            marge: marge * _largeurPapier / largeur,
+            titre: fiche.prenom,
+            cleTitre: clePrenom,
+            nom: true,
+            bande: libelleSituation(fiche.situation),
+            precision: precision,
+            gravure: BandeauPapier.jourGrave(fiche.emiseLe),
+            photo: photo == null
+                ? null
+                : Image(
+                    image: photo!,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    // En echec, la porte garde son fond : jamais une icone.
+                    errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
+                        const SizedBox.shrink(),
+                  ),
+            infos: <(String, String)>[
+              if (age != null)
+                (
+                  k.ageTitre,
+                  LibellesGroupe.valeurSeule(k.ageValeur(n: age.toString())),
+                ),
+              (t.listesImprimees.bandeau.faitLe, dateLongue(fiche.emiseLe)),
+              (k.par, k.direction),
+            ],
           ),
-        Ecart.vMd,
-        // La precision a cote de la bande, sur la meme ligne
-        // (dessous si elle n'y tient pas).
-        Wrap(
-          spacing: AppSpacing.xl,
-          runSpacing: AppSpacing.md,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: <Widget>[
-            BandeSituation(
-              texte: libelleSituation(fiche.situation),
-              style: s.situation,
-            ),
-            if (precision != null) Text(precision, style: encre),
-          ],
         ),
-      ],
+      ),
     );
 
     // A partir de trois creneaux, deux paires de colonnes (jour, heure) : la
@@ -447,58 +429,21 @@ class FeuilleFiche extends StatelessWidget {
                     teinte: AppPaletteFiche.silhouettePapier,
                   ),
                 ),
-                // La frise des portes, dans la marge du haut : rien ne bouge
-                // dessous.
-                const PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  top: 0,
-                  child: FrisePortes(hauteur: AppSpacing.lg, marge: marge),
-                ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
+                    bandeau,
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsetsDirectional.fromSTEB(
                           marge,
-                          AppSpacing.xxl,
+                          AppSpacing.md,
                           marge,
                           AppSpacing.md,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
-                            entete,
-                            Ecart.vLg,
-                            // Le portrait dans l'arc du logo, a la fin de la
-                            // ligne du prenom (a gauche en arabe) : le prenom
-                            // prend la largeur restante, jamais dessous.
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Expanded(child: identite),
-                                Ecart.hXl,
-                                AvatarArc(
-                                  prenom: fiche.prenom,
-                                  personneId: fiche.personneId,
-                                  photo: photo,
-                                  hauteur: hauteurAvatar,
-                                  lisere: AppPaletteFiche.encreViolette
-                                      .asBorderSide()
-                                      .color,
-                                ),
-                              ],
-                            ),
-                            Ecart.vMd,
-                            // Un filet neutre entre la carte d'identite et
-                            // les tableaux, sur toute la largeur.
-                            Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: AppPaletteFiche.trait.asBorderSide().color,
-                            ),
-                            Ecart.vMd,
                             // Aucune reduction : la premiere mise en page qui
                             // tient, de la plus complete (quatre seances) a la
                             // plus courte (le seul resume de la presence).

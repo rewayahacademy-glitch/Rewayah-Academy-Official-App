@@ -34,6 +34,9 @@ import 'textes_attestes.dart';
 
 /// Les cles de la section, pour les tests.
 abstract final class ClesAttestes {
+  /// La ligne de la fiche de l'eleve.
+  static const Key fiche = ValueKey<String>('atteste-fiche');
+
   /// La ligne du certificat.
   static const Key certificat = ValueKey<String>('atteste-certificat');
 
@@ -85,8 +88,12 @@ class SectionDocumentsAttestes extends ConsumerWidget {
   const SectionDocumentsAttestes({
     required this.personneId,
     required this.demandee,
+    this.fiche,
     super.key,
   });
+
+  /// Ouvre la fiche de l'eleve, pour la direction ; `null` ailleurs.
+  final VoidCallback? fiche;
 
   /// La personne.
   final String personneId;
@@ -102,7 +109,8 @@ class SectionDocumentsAttestes extends ConsumerWidget {
     final PortDocumentsAttestes? port = ref.watch(
       portDocumentsAttestesProvider,
     );
-    if (d == null || port == null || d.estVide) return const SizedBox.shrink();
+    final bool attestes = d != null && port != null && !d.estVide;
+    if (!attestes && fiche == null) return const SizedBox.shrink();
     final k = t.documentsAttestes;
     void ouvrir(
       String titre,
@@ -118,7 +126,15 @@ class SectionDocumentsAttestes extends ConsumerWidget {
           Ecart.vMd,
           GroupeReglages(
             lignes: <LigneRubrique>[
-              if (d.certificat)
+              if (fiche case final VoidCallback ouvrirFiche)
+                LigneRubrique(
+                  cle: ClesAttestes.fiche,
+                  icone: AppIcons.personne,
+                  libelle: t.fichePartage.ligne,
+                  legende: t.fichePartage.ligneDetail,
+                  onPress: ouvrirFiche,
+                ),
+              if (attestes && d.certificat)
                 if (d.classe case final String classe)
                   LigneRubrique(
                     cle: ClesAttestes.certificat,
@@ -140,8 +156,9 @@ class SectionDocumentsAttestes extends ConsumerWidget {
                     libelle: k.certificat.titre,
                     legende: k.certificat.sansClasse,
                   ),
-              for (final EngagementSigne e in d.engagements)
-                _ligneEngagement(e, port, ouvrir),
+              if (attestes)
+                for (final EngagementSigne e in d.engagements)
+                  _ligneEngagement(e, port, ouvrir),
             ],
           ),
         ],

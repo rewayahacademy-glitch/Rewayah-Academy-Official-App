@@ -6437,9 +6437,6 @@ class Traductions$fichePartage$fr {
 	/// fr: 'Fiche à partager'
 	String get titre => 'Fiche à partager';
 
-	/// fr: 'Imprimer ou partager la fiche'
-	String get lienDossier => 'Imprimer ou partager la fiche';
-
 	/// fr: 'La fiche porte le prénom, l'âge, la situation, l'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.'
 	String get contenu => 'La fiche porte le prénom, l\'âge, la situation, l\'horaire, le niveau, la présence et, sur la feuille A4 seulement, le paiement du mois en un mot. Aucun nom de famille, aucun contact, aucun montant.';
 
@@ -6460,6 +6457,12 @@ class Traductions$fichePartage$fr {
 	String get sansDonnees => 'la fiche de l\'élève';
 
 	late final Traductions$fichePartage$feuille$fr feuille = Traductions$fichePartage$feuille$fr.internal(_root);
+
+	/// fr: 'Fiche de l'élève'
+	String get ligne => 'Fiche de l\'élève';
+
+	/// fr: 'Horaire, niveau, présence, paiement : à imprimer, à télécharger ou à envoyer.'
+	String get ligneDetail => 'Horaire, niveau, présence, paiement : à imprimer, à télécharger ou à envoyer.';
 }
 
 // Path: carteMembre
@@ -6605,8 +6608,8 @@ class Traductions$listesImprimees$fr {
 	/// fr: 'Imprimer la liste'
 	String get titre => 'Imprimer la liste';
 
-	/// fr: 'Combien de personnes'
-	String get combien => 'Combien de personnes';
+	/// fr: 'Personnes'
+	String get combien => 'Personnes';
 
 	/// fr: 'Toute la liste ({n})'
 	String toutes({required Object n}) => 'Toute la liste (${n})';
@@ -6623,8 +6626,8 @@ class Traductions$listesImprimees$fr {
 	/// fr: '{n} personnes au plus à la fois : la liste s'arrête là.'
 	String plafond({required Object n}) => '${n} personnes au plus à la fois : la liste s\'arrête là.';
 
-	/// fr: 'Sous quelle forme'
-	String get forme => 'Sous quelle forme';
+	/// fr: 'Forme'
+	String get forme => 'Forme';
 
 	/// fr: 'Un tableau'
 	String get tableau => 'Un tableau';
@@ -6632,8 +6635,8 @@ class Traductions$listesImprimees$fr {
 	/// fr: 'Une fiche par personne'
 	String get fiches => 'Une fiche par personne';
 
-	/// fr: 'Ce qui est montré'
-	String get quoi => 'Ce qui est montré';
+	/// fr: 'Contenu'
+	String get quoi => 'Contenu';
 
 	/// fr: 'Photo'
 	String get photo => 'Photo';
@@ -6669,6 +6672,11 @@ class Traductions$listesImprimees$fr {
 	late final Traductions$listesImprimees$echec$fr echec = Traductions$listesImprimees$echec$fr.internal(_root);
 	late final Traductions$listesImprimees$col$fr col = Traductions$listesImprimees$col$fr.internal(_root);
 	late final Traductions$listesImprimees$genre$fr genre = Traductions$listesImprimees$genre$fr.internal(_root);
+	late final Traductions$listesImprimees$valeur$fr valeur = Traductions$listesImprimees$valeur$fr.internal(_root);
+	late final Traductions$listesImprimees$bandeau$fr bandeau = Traductions$listesImprimees$bandeau$fr.internal(_root);
+
+	/// fr: 'Document interne à l'académie, avec des données personnelles : ne le transmettez pas.'
+	String get interne => 'Document interne à l\'académie, avec des données personnelles : ne le transmettez pas.';
 }
 
 // Path: documentsAttestes
@@ -35511,6 +35519,9 @@ class Traductions$fichePartage$actions$fr {
 
 	/// fr: 'Ouvrir la conversation (texte seul)'
 	String get whatsappTexte => 'Ouvrir la conversation (texte seul)';
+
+	/// fr: 'Télécharger le PDF'
+	String get pdf => 'Télécharger le PDF';
 }
 
 // Path: fichePartage.whatsapp
@@ -35565,6 +35576,9 @@ class Traductions$fichePartage$fait$fr {
 
 	/// fr: 'Story envoyée.'
 	String get partage => 'Story envoyée.';
+
+	/// fr: 'Le PDF de la fiche est prêt.'
+	String get pdf => 'Le PDF de la fiche est prêt.';
 }
 
 // Path: fichePartage.echec
@@ -35664,6 +35678,18 @@ class Traductions$fichePartage$feuille$fr {
 
 	/// fr: 'REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644'
 	String get mention => 'REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644';
+
+	/// fr: 'Par'
+	String get par => 'Par';
+
+	/// fr: 'La direction'
+	String get direction => 'La direction';
+
+	/// fr: 'Âge'
+	String get ageTitre => 'Âge';
+
+	/// fr: '{n} ans'
+	String ageValeur({required Object n}) => '${n} ans';
 }
 
 // Path: carteMembre.aucune
@@ -36552,6 +36578,57 @@ class Traductions$listesImprimees$genre$fr {
 	String get homme => 'Homme';
 }
 
+// Path: listesImprimees.valeur
+class Traductions$listesImprimees$valeur$fr {
+	Traductions$listesImprimees$valeur$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Toutes ({n})'
+	String toutes({required Object n}) => 'Toutes (${n})';
+
+	/// fr: 'Tableau'
+	String get tableau => 'Tableau';
+
+	/// fr: 'Fiches'
+	String get fiches => 'Fiches';
+
+	/// fr: '(one) {{n} donnée} (other) {{n} données}'
+	String donnees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} donnée',
+		other: '${n} données',
+	);
+}
+
+// Path: listesImprimees.bandeau
+class Traductions$listesImprimees$bandeau$fr {
+	Traductions$listesImprimees$bandeau$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Fait le'
+	String get faitLe => 'Fait le';
+
+	/// fr: '{date} à {heure}'
+	String heure({required Object date, required Object heure}) => '${date} à ${heure}';
+
+	/// fr: 'Par'
+	String get faitPar => 'Par';
+
+	/// fr: 'Liste'
+	String get liste => 'Liste';
+
+	/// fr: 'En résumé'
+	String get resume => 'En résumé';
+
+	/// fr: '{valeur} : {n}'
+	String compte({required Object valeur, required Object n}) => '${valeur} : ${n}';
+}
+
 // Path: documentsAttestes.certificat
 class Traductions$documentsAttestes$certificat$fr {
 	Traductions$documentsAttestes$certificat$fr.internal(this._root);
@@ -36757,6 +36834,15 @@ class Traductions$documentsAttestes$papier$fr {
 
 	/// fr: 'N° {code}'
 	String numero({required Object code}) => 'N° ${code}';
+
+	/// fr: 'Délivré le'
+	String get delivreLe => 'Délivré le';
+
+	/// fr: 'Signé le'
+	String get signeLe => 'Signé le';
+
+	/// fr: 'Signataire'
+	String get personne => 'Signataire';
 }
 
 // Path: studio.onglets

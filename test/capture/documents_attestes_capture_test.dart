@@ -41,7 +41,9 @@ void main() {
             ('engagement-accord', engagementJson(signataire: null)),
             (
               'engagement-long-fr',
-              engagementJson(texte: '$_texteLong\n\n$_texteLong\n\n$_texteLong'),
+              engagementJson(
+                texte: '$_texteLong\n\n$_texteLong\n\n$_texteLong',
+              ),
             ),
             ('recu-fr', recuJson()),
             ('recu-ar', recuJson(langue: 'ar')),
@@ -62,12 +64,16 @@ void main() {
     });
 
     testWidgets('section', (WidgetTester tester) async {
-      fixerVueCapture(tester, const Size(390, 520), 1);
+      fixerVueCapture(tester, const Size(390, 640), 1);
       await tester.pumpWidget(
         hoteCapture(
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: SectionDocumentsAttestes(personneId: 'p', demandee: 'p'),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: SectionDocumentsAttestes(
+              personneId: 'p',
+              demandee: 'p',
+              fiche: () {},
+            ),
           ),
           surcharges: <Override>[
             portDocumentsAttestesProvider.overrideWithValue(

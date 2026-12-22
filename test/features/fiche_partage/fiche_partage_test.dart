@@ -11,6 +11,7 @@
 // - 59 : feuille A4 et story, la page dediee, ses gestes et ses refus.
 
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,7 +36,10 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_enregistrement_fichier.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
+import 'package:rewayah_academy/features/fiche_partage/bandeau_papier.dart';
 import 'package:rewayah_academy/features/fiche_partage/decor_fiche.dart';
+import 'package:rewayah_academy/features/fiche_partage/decor_papier.dart'
+    show SceauPorte;
 import 'package:rewayah_academy/features/fiche_partage/feuille_fiche.dart';
 import 'package:rewayah_academy/features/fiche_partage/fiche_partage_page.dart';
 import 'package:rewayah_academy/features/fiche_partage/story_fiche.dart';
@@ -429,7 +433,15 @@ void main() {
           expect(texte.contains(mot), isFalse, reason: '« $mot » sur la fiche');
         }
         expect(find.text('Maryam'), findsOneWidget);
-        expect(find.byKey(FeuilleFiche.cleAge), findsOneWidget);
+        // Le haut de tous les papiers : l'age, le jour et qui l'a faite.
+        expect(
+          find.descendant(
+            of: find.byKey(BandeauPapier.cleRappels),
+            matching: find.textContaining('9'),
+          ),
+          findsWidgets,
+        );
+        expect(find.byType(SceauPorte), findsOneWidget);
         expect(find.byKey(BandeSituation.cle), findsOneWidget);
         expect(find.byKey(PiedMedaillon.cle), findsOneWidget);
         expect(find.byKey(BilletQr.cleQr), findsOneWidget);
@@ -664,6 +676,7 @@ void main() {
       bool impression = true,
       Size taille = const Size(1440, 1000),
       _Whatsapp? whatsapp,
+      Uint8List? png,
     }) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = taille;
@@ -708,7 +721,7 @@ void main() {
               double echelle = 0,
             }) async {
               m.echelles.add(echelle);
-              return Uint8List.fromList(<int>[137, 80, 78, 71]);
+              return png ?? Uint8List.fromList(<int>[137, 80, 78, 71]);
             }),
             imprimerFicheProvider.overrideWithValue(
               impression
@@ -761,6 +774,27 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
     });
 
+    testWidgets('le PDF : une vraie feuille A4', (WidgetTester tester) async {
+      final Uint8List image = (await tester.runAsync(() async {
+        final ui.PictureRecorder r = ui.PictureRecorder();
+        Canvas(r).drawPaint(Paint());
+        final ui.Image i = await r.endRecording().toImage(21, 30);
+        final ByteData? o = await i.toByteData(format: ui.ImageByteFormat.png);
+        return o!.buffer.asUint8List();
+      }))!;
+      final _Monte m = await monter(tester, png: image);
+      await tester.tap(find.byKey(ClesFichePartage.pdf));
+      for (int i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 40)),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(m.enregistrement.appels.single.nom, 'rewayah-fiche.pdf');
+      expect(avis(tester), t.fichePartage.fait.pdf);
+      await tester.pump(const Duration(seconds: 10));
+    });
+
     testWidgets('story : partager, et un refus du menu se dit en haut', (
       WidgetTester tester,
     ) async {
@@ -797,12 +831,13 @@ void main() {
         final Finder bouton = find.byKey(ClesFichePartage.whatsapp);
         expect(bouton, findsOneWidget);
         expect(find.text(t.fichePartage.actions.whatsapp), findsOneWidget);
-        // Rangee : Imprimer, Enregistrer l'image, puis le nouveau bouton.
+        // Rangee : Imprimer, le PDF, l'image, puis WhatsApp.
         final Wrap rangee = tester.widget<Wrap>(
           find.ancestor(of: bouton, matching: find.byType(Wrap)).first,
         );
         expect(rangee.children.map((Widget e) => e.key), <Key?>[
           ClesFichePartage.imprimer,
+          ClesFichePartage.pdf,
           ClesFichePartage.enregistrer,
           ClesFichePartage.whatsapp,
         ]);

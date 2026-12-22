@@ -114,8 +114,14 @@ SELECT pg_temp.vrai(public.verifier_document(current_setting('t.c')::jsonb ->> '
   AND public.verifier_document(current_setting('t.c2')) ->> 'etat' = 'authentique'
   AND public.verifier_document(current_setting('t.c2')) ->> 'type' = 'certificat_inscription'
   AND public.verifier_document(current_setting('t.e')::jsonb ->> 'code') ->> 'etat' = 'authentique', '4. trois états');
-SELECT pg_temp.vrai(NOT public.verifier_document(current_setting('t.c2')) ?| ARRAY['classe', 'nom', 'minutes', 'signataire', 'texte'],
-  '4. ni classe, ni nom entier');
+SELECT pg_temp.vrai(NOT x ?| ARRAY['classe', 'nom', 'signataire', 'texte'] AND NOT x -> 'faits' ?| ARRAY['classe', 'nom', 'individuel']
+  AND x -> 'faits' ?& ARRAY['membre_depuis', 'seances', 'minutes'], '4. le rythme, ni classe, ni nom entier')
+  FROM (SELECT public.verifier_document(current_setting('t.c2')) AS x) r;
+SELECT pg_temp.vrai(x -> 'faits' ->> 'empreinte_texte' = e -> 'imprime' ->> 'empreinte_texte'
+  AND x -> 'faits' ->> 'sorte' = e -> 'imprime' ->> 'sorte' AND x -> 'faits' ->> 'version' = e -> 'imprime' ->> 'version'
+  AND x -> 'faits' ->> 'signe_le' = left(e -> 'imprime' ->> 'signe_le', 10) AND NOT x -> 'faits' ? 'signataire',
+  '4. l''engagement : les faits que porte le papier, sans le nom écrit à la signature')
+  FROM (SELECT public.verifier_document(current_setting('t.e')::jsonb ->> 'code') AS x, current_setting('t.e')::jsonb AS e) r;
 
 -- 5. Le reçu : un paiement entier, confirmé et réel ; ni le voisin, ni un essai, ni un paiement remboursé.
 SELECT set_config('session_replication_role', 'replica', true);
@@ -140,8 +146,9 @@ SELECT pg_temp.vrai((x #>> '{imprime,total_mineur}')::int = 11000 AND jsonb_arra
 SELECT pg_temp.vrai(public.emettre_recu(990002, 'fr') ->> 'code' = current_setting('t.r')::jsonb ->> 'code',
   '5. une ligne ou l''autre : le même reçu');
 SELECT pg_temp.vrai(public.verifier_document(current_setting('t.r')::jsonb ->> 'code') ->> 'etat' = 'authentique'
-  AND NOT public.verifier_document(current_setting('t.r')::jsonb ->> 'code') ?| ARRAY['total_mineur', 'lignes', 'reference'],
-  '5. vérifiable, sans montrer un montant');
+  AND public.verifier_document(current_setting('t.r')::jsonb ->> 'code') -> 'faits' =
+      jsonb_build_object('total_mineur', 11000, 'devise', 'USD', 'paye_le', '2026-12-20', 'reference', 'RCH-ESSAI-1'),
+  '5. vérifiable : le montant entier et sa date, jamais le détail par enfant');
 SELECT pg_temp.vrai(pg_temp.refus('SELECT public.emettre_recu(990003)') = 'P0002', '5. un paiement inconnu');
 SELECT pg_temp.qui(pg_temp.u('prof'));
 SELECT pg_temp.vrai(pg_temp.refus('SELECT public.emettre_recu(990001)') = '42501', '5. jamais le reçu d''une autre personne');

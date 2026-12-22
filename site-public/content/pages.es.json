@@ -1925,6 +1925,19 @@
      ]
     },
     {
+     "id": "verification",
+     "title": "Verificar un documento",
+     "paragraphs": [
+      "Tiene en sus manos un certificado, un recibo, un contrato o un carné de la academia: compruebe aquí que viene de nosotros."
+     ],
+     "links": [
+      {
+       "label": "Verificar un documento",
+       "href": "/fr/verifier.html"
+      }
+     ]
+    },
+    {
      "id": "limites",
      "title": "Cómo comunicarse con nosotros",
      "paragraphs": [

@@ -1925,6 +1925,19 @@
      ]
     },
     {
+     "id": "verification",
+     "title": "Verify a document",
+     "paragraphs": [
+      "You are holding a certificate, a receipt, a contract or a card from the academy: check here that it really comes from us."
+     ],
+     "links": [
+      {
+       "label": "Verify a document",
+       "href": "/fr/verifier.html"
+      }
+     ]
+    },
+    {
      "id": "limites",
      "title": "How to reach us",
      "paragraphs": [

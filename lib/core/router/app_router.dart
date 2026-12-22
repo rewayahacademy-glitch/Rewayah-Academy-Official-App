@@ -3088,6 +3088,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           child: _carteMembre(
             () => retourBureau(contexte, repli: Routes.admin),
             personneId: etat.pathParameters['profilId'] ?? '',
+            onFiche: (String id) =>
+                contexte.push(RoutesGestionEleves.fichePour(id)),
           ),
         ),
       ),
@@ -4015,12 +4017,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
 /// La carte de membre de [personneId], ou de la personne connectee : la meme page
 /// depuis le Compte, la fiche d'un enfant et les dossiers de la direction. Son
 /// dessin ne se charge qu'a l'ouverture.
-Widget _carteMembre(VoidCallback retour, {String? personneId}) => PageDifferee(
+Widget _carteMembre(
+  VoidCallback retour, {
+  String? personneId,
+  ValueChanged<String>? onFiche,
+}) => PageDifferee(
   cle: 'd_carte_membre_page',
   charger: d_carte_membre_page.loadLibrary,
   construire: () => d_carte_membre_page.CarteMembrePage(
     onRetour: retour,
     personneId: personneId,
+    onFiche: onFiche,
   ),
 );
 

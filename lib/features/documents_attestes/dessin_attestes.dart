@@ -8,7 +8,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../core/documents/carte_membre.dart' show LangueCarte;
+import '../../core/documents/carte_membre.dart' show EspaceCarte, LangueCarte;
 import '../../core/documents/documents_attestes.dart';
 import '../../core/documents/format_page.dart';
 import '../../core/documents/sortie_papier.dart';
@@ -20,6 +20,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../carte_membre/dessin_carte.dart';
 import '../carte_membre/textes_carte.dart';
+import '../fiche_partage/bandeau_papier.dart';
 import '../fiche_partage/decor_fiche.dart';
 import '../fiche_partage/decor_papier.dart';
 import '../listes_imprimees/dessin_liste.dart' show DessinListe;
@@ -55,10 +56,10 @@ class PapierAtteste {
         styles: styles,
         largeur: format.taille.width - 2 * DessinListe.marge,
         hauteurs: HauteursTexte(
-          seule: _corps(tete: _tete, bas: _signature + _billet),
-          premiere: _corps(tete: _tete, bas: _sansBillet),
-          suite: _corps(tete: _teteSuite, bas: _sansBillet),
-          derniere: _corps(tete: _teteSuite, bas: _signature + _billet),
+          seule: _corps(haut: _haut, bas: _signature + _billet),
+          premiere: _corps(haut: _haut, bas: _sansBillet),
+          suite: _corps(haut: _hautSuite, bas: _sansBillet),
+          derniere: _corps(haut: _hautSuite, bas: _signature + _billet),
         ),
       ),
     };
@@ -92,8 +93,11 @@ class PapierAtteste {
   Widget page(int i) => _Page(papier: this, rang: i);
 
   // Les zones, de haut en bas.
-  static const double _tete = 204;
+  static double get _haut =>
+      BandeauPapier.hauteur(rappelsMontres: true) + AppSpacing.xxl;
   static const double _teteSuite = 72;
+  static const double _hautSuite =
+      EntetePapier.hauteur + AppSpacing.titreEcran + _teteSuite;
   static const double _signature = 260;
   static const double _billet = 256;
   static const double _sansBillet = 32;
@@ -103,14 +107,8 @@ class PapierAtteste {
       (PiedMedaillon.depassement + PiedMedaillon.bande) /
       PiedMedaillon.largeurAffiche;
 
-  static double _corps({required double tete, required double bas}) =>
-      format.taille.height -
-      EntetePapier.hauteur -
-      AppSpacing.titreEcran -
-      tete -
-      bas -
-      AppSpacing.xxxl -
-      _pied;
+  static double _corps({required double haut, required double bas}) =>
+      format.taille.height - haut - bas - AppSpacing.xxxl - _pied;
 
   /// Le titre du document.
   String get titre {
@@ -123,6 +121,31 @@ class PapierAtteste {
       SorteAttestee.recu => d.recu.titre,
       SorteAttestee.certificat => d.certificat.titre,
     };
+  }
+
+  /// L'espace dont parle le document, d'ou ses couleurs : l'eleve, la famille
+  /// qui paie, l'enseignant qui s'engage.
+  EspaceCarte get _espace => switch (document.sorte) {
+    SorteAttestee.certificat => EspaceCarte.eleve,
+    SorteAttestee.recu => EspaceCarte.tuteur,
+    SorteAttestee.engagement =>
+      document.fait('sorte') == 'guardian_terms'
+          ? EspaceCarte.tuteur
+          : EspaceCarte.enseignant,
+  };
+
+  /// Sous le bandeau d'un engagement, qui l'a signe et quand : la signature est
+  /// a la derniere page. Un certificat et un recu disent deja tout plus bas.
+  List<(String, String)> get _rappels {
+    final DateTime? signe = document.date('signe_le');
+    if (texte == null || signe == null) return const <(String, String)>[];
+    final p = textes.documentsAttestes.papier;
+    return <(String, String)>[
+      (p.personne, document.nomComplet),
+      (textes.listesImprimees.col.matricule, document.fait('matricule')),
+      (p.signeLe, dateCarte(textes, signe.toUtc())),
+      (p.delivreLe, dateCarte(textes, document.emisLe.toLocal())),
+    ];
   }
 
   /// Le micro-texte : l'academie et le code de ce papier-la.
@@ -164,18 +187,39 @@ class _Page extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  EntetePapier(
-                    date: dateCarte(a.textes, a.document.emisLe.toLocal()),
-                    styleDate: s.corps(22),
-                    marge: DessinListe.marge,
-                    precision: a.pages == 1
-                        ? null
-                        : a.textes.listesImprimees.page(
-                            page: '${rang + 1}',
-                            pages: '${a.pages}',
-                          ),
-                  ),
-                  const SizedBox(height: AppSpacing.titreEcran),
+                  if (premiere) ...<Widget>[
+                    BandeauPapier(
+                      espace: a._espace,
+                      textes: a.textes,
+                      styles: s,
+                      marge: DessinListe.marge,
+                      titre: a.titre,
+                      cleTitre: PapierAtteste.cleTitre,
+                      gravure: a.document.codeLisible,
+                      bande: texte == null
+                          ? p.numero(code: a.document.codeLisible)
+                          : p.exemplaire(version: a.document.fait('version')),
+                      precision: a.pages == 1
+                          ? null
+                          : a.textes.listesImprimees.page(
+                              page: '1',
+                              pages: '${a.pages}',
+                            ),
+                      infos: a._rappels,
+                    ),
+                    if (texte == null) Ecart.vSection else Ecart.vXxl,
+                  ] else ...<Widget>[
+                    EntetePapier(
+                      date: dateCarte(a.textes, a.document.emisLe.toLocal()),
+                      styleDate: s.corps(22),
+                      marge: DessinListe.marge,
+                      precision: a.textes.listesImprimees.page(
+                        page: '${rang + 1}',
+                        pages: '${a.pages}',
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.titreEcran),
+                  ],
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -184,18 +228,16 @@ class _Page extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          SizedBox(
-                            height: premiere
-                                ? PapierAtteste._tete
-                                : PapierAtteste._teteSuite,
-                            child: premiere
-                                ? _Titre(papier: a)
-                                : TexteMele(
-                                    '${a.titre} · ${a.document.codeLisible}',
-                                    style: AppPaletteFiche.encreProfonde
-                                        .applyTo(s.valeur(24)),
-                                  ),
-                          ),
+                          if (!premiere)
+                            SizedBox(
+                              height: PapierAtteste._teteSuite,
+                              child: TexteMele(
+                                '${a.titre} · ${a.document.codeLisible}',
+                                style: AppPaletteFiche.encreProfonde.applyTo(
+                                  s.valeur(24),
+                                ),
+                              ),
+                            ),
                           Expanded(
                             child: switch (a.document.sorte) {
                               SorteAttestee.engagement => Align(
@@ -254,43 +296,6 @@ class _Page extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Le titre et sa bande : la version signee, ou le numero.
-class _Titre extends StatelessWidget {
-  const _Titre({required this.papier});
-
-  final PapierAtteste papier;
-
-  @override
-  Widget build(BuildContext context) {
-    final StylesCarte s = papier.styles;
-    final p = papier.textes.documentsAttestes.papier;
-    final bool engagement = papier.texte != null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        TitreAjuste(
-          papier.titre,
-          key: PapierAtteste.cleTitre,
-          lignes: 1,
-          styles: <TextStyle>[
-            for (final double t in <double>[engagement ? 48 : 64, 48, 40, 32])
-              AppPaletteFiche.encreProfonde.applyTo(s.titre(t)),
-          ],
-        ),
-        // Les jambages du Naskh descendent : la bande s'ecarte d'autant.
-        SizedBox(height: s.arabe ? AppSpacing.xl : AppSpacing.md),
-        BandeSituation(
-          texte: engagement
-              ? p.exemplaire(version: papier.document.fait('version'))
-              : p.numero(code: papier.document.codeLisible),
-          style: s.valeur(24),
-          surPapier: true,
-        ),
-      ],
     );
   }
 }

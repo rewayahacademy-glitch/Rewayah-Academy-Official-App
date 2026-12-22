@@ -109,8 +109,10 @@ SELECT pg_temp.vrai(pg_temp.file('h3') = '' AND pg_temp.studio('h3') -> 'travaux
   AND pg_temp.studio('h3') -> 'objectif' = 'null'::jsonb, 'sans mission : un Studio vide, sans objectif');
 SELECT set_config('test.att', pg_temp.en('a1', format('SELECT to_jsonb(public.studio_confier(%L, ''etudier'', 5, 20, %L))',
   pg_temp.u('h1'), pg_temp.k(2))) #>> '{}', true);
-SELECT pg_temp.vrai(pg_temp.en('a1', format('SELECT to_jsonb(public.studio_confier(%L, ''etudier'', 4, 16, %L))',
-    pg_temp.u('h1'), pg_temp.k(3))) #>> '{}' = current_setting('test.att')
+-- Deux ordres : une requete ne voit pas ce que ses propres fonctions viennent d'ecrire.
+SELECT set_config('test.att2', pg_temp.en('a1', format('SELECT to_jsonb(public.studio_confier(%L, ''etudier'', 4, 16, %L))',
+  pg_temp.u('h1'), pg_temp.k(3))) #>> '{}', true);
+SELECT pg_temp.vrai(current_setting('test.att2') = current_setting('test.att')
   AND (SELECT count(*) FROM private.mission_attributions WHERE profile_id = pg_temp.u('h1')) = 1
   AND (SELECT par_jour || '/' || par_semaine FROM private.studio_objectifs WHERE attribution_id = current_setting('test.att')::uuid) = '4/16',
   'confier de nouveau le meme travail ne fait que regler combien');

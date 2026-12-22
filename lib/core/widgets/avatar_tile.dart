@@ -239,6 +239,32 @@ class _PhotoEtat extends State<_Photo> {
   );
 }
 
+/// Les initiales de [nom], celles de tout portrait sans photo : deux lettres au
+/// plus, l'article arabe laisse de cote.
+String initialesDe(String nom) {
+  final List<String> mots = nom
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((String m) => m.isNotEmpty)
+      .toList();
+  if (mots.isEmpty) {
+    return '';
+  }
+  if (mots.length == 1) {
+    return _Initiales._initiale(mots.first).toUpperCase();
+  }
+  final String premiere = _Initiales._initiale(mots.first);
+  final String seconde = _Initiales._initiale(mots[1]);
+  // L'arabe lie ses lettres : deux initiales accolees formeraient un mot («
+  // سيدة مريم » donnait « سم », « poison »). L'antiliant (U+200C) les garde
+  // isolees, lues comme deux initiales.
+  if (_Initiales._arabe.hasMatch(premiere) &&
+      _Initiales._arabe.hasMatch(seconde)) {
+    return '$premiere\u200C$seconde';
+  }
+  return (premiere + seconde).toUpperCase();
+}
+
 class _Initiales extends StatelessWidget {
   const _Initiales({
     required this.prenom,
@@ -250,28 +276,7 @@ class _Initiales extends StatelessWidget {
   final AppColorPair paire;
   final double taille;
 
-  String get _lettres {
-    final List<String> mots = prenom
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((String m) => m.isNotEmpty)
-        .toList();
-    if (mots.isEmpty) {
-      return '';
-    }
-    if (mots.length == 1) {
-      return _initiale(mots.first).toUpperCase();
-    }
-    final String premiere = _initiale(mots.first);
-    final String seconde = _initiale(mots[1]);
-    // L'arabe lie ses lettres : deux initiales accolees formeraient un mot («
-    // سيدة مريم » donnait « سم », « poison »). L'antiliant (U+200C) les garde
-    // isolees, lues comme deux initiales.
-    if (_arabe.hasMatch(premiere) && _arabe.hasMatch(seconde)) {
-      return '$premiere\u200C$seconde';
-    }
-    return (premiere + seconde).toUpperCase();
-  }
+  String get _lettres => initialesDe(prenom);
 
   static final RegExp _arabe = RegExp(r'[\u0600-\u06FF\u0750-\u077F]');
 

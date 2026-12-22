@@ -3398,7 +3398,6 @@ class _Traductions$fichePartage$ar extends Traductions$fichePartage$fr {
 
 	// Translations
 	@override String get titre => 'بطاقة للمشاركة';
-	@override String get lienDossier => 'طباعة البطاقة أو مشاركتها';
 	@override String get contenu => 'تحمل البطاقة الاسم الأول والعمر والوضع والموعد والمستوى والحضور، وعلى ورقة A4 وحدها دفعة الشهر بكلمة واحدة، دون اسم العائلة، ودون أي وسيلة تواصل أو مبلغ.';
 	@override String get contenuStory => 'لا تذكر القصة شيئًا عن الدفع.';
 	@override String apercu({required Object dePrenom}) => 'معاينة بطاقة ⁨${dePrenom}⁩';
@@ -3410,6 +3409,8 @@ class _Traductions$fichePartage$ar extends Traductions$fichePartage$fr {
 	@override late final _Traductions$fichePartage$refus$ar refus = _Traductions$fichePartage$refus$ar._(_root);
 	@override String get sansDonnees => 'بطاقة الطالب';
 	@override late final _Traductions$fichePartage$feuille$ar feuille = _Traductions$fichePartage$feuille$ar._(_root);
+	@override String get ligne => 'بطاقة الطالب';
+	@override String get ligneDetail => 'الموعد والمستوى والحضور والدفع: للطباعة أو التنزيل أو الإرسال.';
 }
 
 // Path: carteMembre
@@ -3508,7 +3509,7 @@ class _Traductions$listesImprimees$ar extends Traductions$listesImprimees$fr {
 	// Translations
 	@override String get lien => 'طباعة القائمة';
 	@override String get titre => 'طباعة القائمة';
-	@override String get combien => 'عدد الأشخاص';
+	@override String get combien => 'الأشخاص';
 	@override String toutes({required Object n}) => 'القائمة كلها (⁨${n}⁩)';
 	@override String cochees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا أحد محدد',
@@ -3520,10 +3521,10 @@ class _Traductions$listesImprimees$ar extends Traductions$listesImprimees$fr {
 	);
 	@override String premieres({required Object n}) => 'أول ⁨${n}⁩';
 	@override String plafond({required Object n}) => '⁨${n}⁩ شخص على الأكثر في المرة الواحدة: تتوقف القائمة هنا.';
-	@override String get forme => 'بأي شكل';
+	@override String get forme => 'الشكل';
 	@override String get tableau => 'جدول';
 	@override String get fiches => 'ورقة لكل شخص';
-	@override String get quoi => 'ما يظهر';
+	@override String get quoi => 'المحتوى';
 	@override String get photo => 'الصورة';
 	@override String get apercu => 'معاينة الصفحة الأولى';
 	@override String get pdf => 'تنزيل ملف PDF';
@@ -3544,6 +3545,9 @@ class _Traductions$listesImprimees$ar extends Traductions$listesImprimees$fr {
 	@override late final _Traductions$listesImprimees$echec$ar echec = _Traductions$listesImprimees$echec$ar._(_root);
 	@override late final _Traductions$listesImprimees$col$ar col = _Traductions$listesImprimees$col$ar._(_root);
 	@override late final _Traductions$listesImprimees$genre$ar genre = _Traductions$listesImprimees$genre$ar._(_root);
+	@override late final _Traductions$listesImprimees$valeur$ar valeur = _Traductions$listesImprimees$valeur$ar._(_root);
+	@override late final _Traductions$listesImprimees$bandeau$ar bandeau = _Traductions$listesImprimees$bandeau$ar._(_root);
+	@override String get interne => 'وثيقة داخلية للأكاديمية فيها بيانات شخصية: لا تنقلها إلى غيرك.';
 }
 
 // Path: documentsAttestes
@@ -17772,6 +17776,7 @@ class _Traductions$fichePartage$actions$ar extends Traductions$fichePartage$acti
 	@override String get partager => 'مشاركة';
 	@override String get whatsapp => 'إرسال عبر واتساب';
 	@override String get whatsappTexte => 'فتح المحادثة (نص فقط)';
+	@override String get pdf => 'تنزيل ملف PDF';
 }
 
 // Path: fichePartage.whatsapp
@@ -17802,6 +17807,7 @@ class _Traductions$fichePartage$fait$ar extends Traductions$fichePartage$fait$fr
 	@override String get impression => 'فُتحت نافذة الطباعة في المتصفح.';
 	@override String get enregistrement => 'تم تسجيل صورة البطاقة.';
 	@override String get partage => 'أُرسلت القصة.';
+	@override String get pdf => 'ملف PDF للبطاقة جاهز.';
 }
 
 // Path: fichePartage.echec
@@ -17856,6 +17862,10 @@ class _Traductions$fichePartage$feuille$ar extends Traductions$fichePartage$feui
 	@override String get mot => 'كلمة المعلم';
 	@override late final _Traductions$fichePartage$feuille$billet$ar billet = _Traductions$fichePartage$feuille$billet$ar._(_root);
 	@override String get mention => 'أكاديمية الرواية، مؤسسة مسجّلة في المملكة المتحدة، رقم 16624644';
+	@override String get par => 'أعدّتها';
+	@override String get direction => 'الإدارة';
+	@override String get ageTitre => 'العمر';
+	@override String ageValeur({required Object n}) => '⁨${n}⁩';
 }
 
 // Path: carteMembre.aucune
@@ -18310,6 +18320,41 @@ class _Traductions$listesImprimees$genre$ar extends Traductions$listesImprimees$
 	@override String get homme => 'رجل';
 }
 
+// Path: listesImprimees.valeur
+class _Traductions$listesImprimees$valeur$ar extends Traductions$listesImprimees$valeur$fr {
+	_Traductions$listesImprimees$valeur$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String toutes({required Object n}) => 'الكل (⁨${n}⁩)';
+	@override String get tableau => 'جدول';
+	@override String get fiches => 'أوراق';
+	@override String donnees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا بيانات',
+		one: 'بيان واحد',
+		two: 'بيانان',
+		few: '⁨${n}⁩ بيانات',
+		many: '⁨${n}⁩ بيانًا',
+		other: '⁨${n}⁩ بيان',
+	);
+}
+
+// Path: listesImprimees.bandeau
+class _Traductions$listesImprimees$bandeau$ar extends Traductions$listesImprimees$bandeau$fr {
+	_Traductions$listesImprimees$bandeau$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get faitLe => 'أُعدّت في';
+	@override String heure({required Object date, required Object heure}) => '⁨${date}⁩، ⁨${heure}⁩';
+	@override String get faitPar => 'أعدّها';
+	@override String get liste => 'القائمة';
+	@override String get resume => 'الخلاصة';
+	@override String compte({required Object valeur, required Object n}) => '⁨${valeur}⁩: ⁨${n}⁩';
+}
+
 // Path: documentsAttestes.certificat
 class _Traductions$documentsAttestes$certificat$ar extends Traductions$documentsAttestes$certificat$fr {
 	_Traductions$documentsAttestes$certificat$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -18431,6 +18476,9 @@ class _Traductions$documentsAttestes$papier$ar extends Traductions$documentsAtte
 	@override String get verifier => 'تحقّق من هذه الوثيقة';
 	@override String get scanner => 'امسح الرمز، أو اكتبه في';
 	@override String numero({required Object code}) => 'رقم ⁨${code}⁩';
+	@override String get delivreLe => 'صدرت في';
+	@override String get signeLe => 'وُقّعت في';
+	@override String get personne => 'الموقِّع';
 }
 
 // Path: studio.onglets
