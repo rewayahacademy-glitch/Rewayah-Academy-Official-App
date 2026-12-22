@@ -1,11 +1,12 @@
 """Ce qui accompagne les vidéos dans Google Drive (dossier « Rewayah · Vidéos courtes », demandé par le directeur le 22/12/2026) :
 un document « Textes à copier » par sujet, et un tableau de toutes les vidéos.
 
-    python3 calendrier.py --plan && python3 drive.py <dossier>      écrit <dossier>/textes-01.html … et <dossier>/tableau.xlsx, puis la liste à envoyer
+    python3 calendrier.py --plan && python3 drive.py <dossier> <drive.json>      écrit <dossier>/textes-01.html … et <dossier>/tableau.xlsx, puis la liste à envoyer
 
 L'envoi se fait avec l'outil create_file du connecteur Google Drive : `base64Content` accepte une référence `sha256:<empreinte>:<chemin>` (jamais le contenu).
 Limite de cet accès, relevée le 22/12/2026 : 7,5 Mo par fichier. Les vidéos plus lourdes n'y sont pas ; elles se téléchargent sur la page.
-bibliotheque.json : les dossiers (nom, numéro, vidéos) et `fichiers` (vidéo → numéro du fichier dans Drive)."""
+bibliotheque.json : les sujets et leurs vidéos. drive.json : les numéros des dossiers et des fichiers dans Drive ; il est privé (dépôt Hugging Face privé,
+`serie-2026-12/videos-2026-12-22/drive.json`), jamais dans ce dépôt public."""
 import hashlib, html, json, os, sys
 from datetime import datetime, timezone
 from openpyxl import Workbook
@@ -15,7 +16,7 @@ ICI = os.path.dirname(os.path.abspath(__file__)); T = ICI + "/../../studio/src/p
 sys.path.insert(0, ICI + "/../page-videos")
 from listes import GARDEES  # noqa: E402
 L = lambda f: json.load(open(f"{ICI}/{f}", encoding="utf-8")); PLAN, BIB, YT, Q = L("plan.json"), L("bibliotheque.json"), L("titres_youtube.json"), L("questions.json")
-out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+out = sys.argv[1]; os.makedirs(out, exist_ok=True); D = json.load(open(sys.argv[2], encoding="utf-8")); FICHIERS = D["fichiers"]
 JOURS, MOIS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split(), "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 num = lambda v: int("".join(c for c in v if c.isdigit()))
 
@@ -27,7 +28,7 @@ def dit(q):
 def fiche(v):
     t = json.load(open(f"{T}/{v}.json", encoding="utf-8")); desc, tags = t["legende"].rsplit("\n\n", 1); p = PLAN[v]
     etat = "Attend votre « Je garde »" if p["attend"] == "garder" else "Attend la correction du site" if p["attend"] == "site" else "En ligne" if p["quand"] < datetime.now(timezone.utc).isoformat() else p["etat"].capitalize()
-    lien = f"https://drive.google.com/file/d/{BIB['fichiers'][v]}/view" if v in BIB["fichiers"] else ""
+    lien = f"https://drive.google.com/file/d/{FICHIERS[v]}/view" if v in FICHIERS else ""
     return {"n": num(v), "titre": t["titre"], "desc": desc, "tags": tags, "yt": YT[v], "quand": dit(p["quand"]), "quand_yt": dit(p["youtube"]), "etat": etat, "lien": lien}
 
 
@@ -40,7 +41,7 @@ for d in BIB["dossiers"]:
         f = F[v]; voir = f'<p><a href="{f["lien"]}">Ouvrir la vidéo</a></p>' if f["lien"] else "<p>Trop lourde pour cet accès à Drive : elle se télécharge sur votre page « Vos vidéos ».</p>"
         corps.append(f"<h2>{f['n']}. {E(f['titre'])}</h2><p>{E(f['desc']).replace(chr(10) * 2, '</p><p>').replace(chr(10), '<br>')}</p><p>{E(f['tags'])}</p><p><b>Titre pour YouTube</b><br>{E(f['yt'])}</p><p>TikTok et Facebook : {f['quand']}<br>YouTube : {f['quand_yt']}</p>{voir}<p>&nbsp;</p>")
     n = f"{out}/textes-{d['nom'][:2]}.html"; open(n, "w", encoding="utf-8").write('<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body>' + "".join(corps) + "</body></html>")
-    envoi.append({"title": "000 · Textes à copier", "parentId": d["id"], "contentMimeType": "text/html", "fichier": n})
+    envoi.append({"title": "000 · Textes à copier", "parentId": D["dossiers"][d["nom"]], "contentMimeType": "text/html", "fichier": n})
 
 SUJET = {v: d["nom"].split(" · ", 1)[1] for d in BIB["dossiers"] for v in d["videos"]}; REPOND = {}
 for g in Q:
@@ -79,6 +80,6 @@ for g in Q:
         for i, v in enumerate([v for v in q["v"] if v in F], 2): pose(b, r, i, f"{F[v]['n']}. {F[v]['titre']}", F[v]["lien"])
         r += 1
 b.freeze_panes = "A2"; w.save(out + "/tableau.xlsx")
-envoi.append({"title": "00 · Toutes les vidéos : dates, textes, mots-dièse", "parentId": BIB["racine"], "contentMimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "fichier": out + "/tableau.xlsx"})
+envoi.append({"title": "00 · Toutes les vidéos : dates, textes, mots-dièse", "parentId": D["racine"], "contentMimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "fichier": out + "/tableau.xlsx"})
 for x in envoi: x["base64Content"] = "sha256:" + hashlib.sha256(open(x["fichier"], "rb").read()).hexdigest() + ":" + os.path.abspath(x.pop("fichier"))
 json.dump(envoi, open(out + "/envoi.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0); print(len(F), "vidéos ;", len(envoi), "fichiers à envoyer ; sans lien Drive :", " ".join(v for v in F if not F[v]["lien"]) or "aucune")

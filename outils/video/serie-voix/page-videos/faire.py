@@ -2,7 +2,8 @@
 
 Usage : python faire.py <dossier de sortie> [v12 v13 …]     (sans nom : toutes celles de VAL et INS qui sont rendues)
 Lit   : studio/out/vNN-fini.mp4, serie2/textes/vNN.json, serie2/sources.json, <sortie>/pleines.json s'il existe, et dans ../publication : plan.json
-        (à refaire avant : python3 calendrier.py --plan), bibliotheque.json (sujets, fichiers dans Drive), titres_youtube.json, questions.json
+        (à refaire avant : python3 calendrier.py --plan), bibliotheque.json (sujets), titres_youtube.json, questions.json ;
+        <sortie>/drive.json : les numéros des fichiers dans Drive (privé, jamais dans le dépôt : un numéro suffit à ouvrir un dossier partagé par lien)
 Écrit : <sortie>/videos.html, <sortie>/polices/, <sortie>/apercus/vNN.mp4 (540 x 960, léger) et vNN.jpg
 Se publie avec l'outil Artifact, à la même adresse : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH
 (capacités db, assets, downloads). Les choix du directeur : collection `avis`, un document par vidéo (choix, note, le). Les liens des vidéos en ligne :
@@ -22,6 +23,7 @@ PLAN, BIB, YT, QUESTIONS = PUB("plan.json"), PUB("bibliotheque.json"), PUB("titr
 SUJET = {v: d["nom"].split(" · ", 1)[1] for d in BIB["dossiers"] for v in d["videos"]}
 SOURCES = json.load(open(S2 + "/sources.json", encoding="utf-8"))
 out = sys.argv[1]; voulues = sys.argv[2:]
+DRIVE = json.load(open(out + "/drive.json", encoding="utf-8"))["fichiers"] if os.path.exists(out + "/drive.json") else {}
 for d in ("/apercus", "/polices"): os.makedirs(out + d, exist_ok=True)
 for a, b in (("UthmanTahaNaskh-Regular.otf", "naskh.otf"), ("UthmanicHafs-v-3.0.ttf", "hafs.ttf")): shutil.copy(f"{STUDIO}/public/polices/{a}", f"{out}/polices/{b}")
 fini = lambda v: f"{STUDIO}/out/{v}-fini.mp4"
@@ -60,7 +62,7 @@ def paroles(v, t):
 def fiche(v):
     t = json.load(open(f"{S2}/textes/{v}.json", encoding="utf-8")); p = pleines.get(v); pl = PLAN[v]; desc, tags = t["legende"].rsplit("\n\n", 1); assert tags.startswith("#"), v
     return {"id": v, "n": int("".join(c for c in v if c.isdigit())), "titre": t["titre"], "sujet": SUJET[v], "quand": pl["quand"], "yt": pl["youtube"], "etat": pl["etat"], "attend": pl["attend"], "neuve": v in NEUVES or v in REFAITES,
-            "refaite": REFAITES.get(v, ""), "depuis": DEPUIS if v in NEUVES or v in REFAITES else "", "s": duree[v], "desc": desc, "tags": tags, "ty": YT[v], "drive": BIB["fichiers"].get(v, ""), "dit": " ".join(l["texte"] for l in t["lignes"]),
+            "refaite": REFAITES.get(v, ""), "depuis": DEPUIS if v in NEUVES or v in REFAITES else "", "s": duree[v], "desc": desc, "tags": tags, "ty": YT[v], "drive": DRIVE.get(v, ""), "dit": " ".join(l["texte"] for l in t["lignes"]),
             "rel": paroles(v, t), "avant": AVANT.get(v, ""), "pleine": p["id"] if p and p["md5"] == empreinte(v) else ""}
 
 

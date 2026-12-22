@@ -203,8 +203,8 @@ et titre à copier, fichier dans Drive ou à télécharger) et **répondre** («
   `AVANT`. Puis `calendrier.py --plan`, `usine.sh page <dossier>`, et publier avec l'outil Artifact à cette adresse (`files` : `apercus/` ; 64 Mo au plus par envoi).
 - **Drive** (directeur, 22/12/2026 : « je peux pas tout télécharger sur mon téléphone […] les organiser […] avec tout le nécessaire ») : dossier « Rewayah · Vidéos
   courtes » du compte de l'académie, onze sujets, un document « Textes à copier » par sujet, un tableau général. L'outil `create_file` prend une référence
-  `sha256:<empreinte>:<chemin>` ; **7,5 Mo au plus par fichier**. `publication/drive.py` refait les textes et le tableau ; noter chaque numéro de fichier dans
-  `bibliotheque.json`. Envois en nombre : un petit modèle, huit à la fois ; puis vérifier soi-même les tailles.
+  `sha256:<empreinte>:<chemin>` ; **7,5 Mo au plus par fichier**. `publication/drive.py` refait les textes et le tableau ; les numéros des fichiers
+  vont dans `drive.json`, **privé** (dépôt Hugging Face privé, à côté des vidéos), jamais dans ce dépôt public. Envois en nombre : un petit modèle, huit à la fois ; puis vérifier soi-même les tailles.
 - **Après chaque publication** : écrire les adresses dans la collection `publie` de la page (un document par vidéo : `tiktok`, `facebook`, `youtube`). La page les montre
   aussitôt, avec « Copier le lien pour WhatsApp ».
 - **Lire ses choix** : outil ArtifactData, collection `avis` (un document par vidéo : `choix` vaut `garder` ou `revoir`, `note`). C'est la
