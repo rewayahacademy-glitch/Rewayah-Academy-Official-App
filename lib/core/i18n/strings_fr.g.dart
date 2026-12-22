@@ -36546,8 +36546,8 @@ class Traductions$documentsAttestes$recu$fr {
 	/// fr: 'Paiement du {date}, {montant}'
 	String detail({required Object date, required Object montant}) => 'Paiement du ${date}, ${montant}';
 
-	/// fr: 'Rewayah Academy a reçu le paiement de {nom}, matricule {matricule}, le {date}.'
-	String phrase({required Object nom, required Object matricule, required Object date}) => 'Rewayah Academy a reçu le paiement de ${nom}, matricule ${matricule}, le ${date}.';
+	/// fr: 'Paiement reçu par Rewayah Academy : {nom}, matricule {matricule}, le {date}.'
+	String phrase({required Object nom, required Object matricule, required Object date}) => 'Paiement reçu par Rewayah Academy : ${nom}, matricule ${matricule}, le ${date}.';
 
 	/// fr: '(one) {{debut}} (other) {{n} mois dès {debut}}'
 	String mois({required num n, required Object debut}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
@@ -95828,7 +95828,7 @@ extension on Traductions {
 			'documentsAttestes.certificat.sansClasse' => 'Disponible dès que l\'élève a une classe.',
 			'documentsAttestes.recu.titre' => 'Reçu de paiement',
 			'documentsAttestes.recu.detail' => ({required Object date, required Object montant}) => 'Paiement du ${date}, ${montant}',
-			'documentsAttestes.recu.phrase' => ({required Object nom, required Object matricule, required Object date}) => 'Rewayah Academy a reçu le paiement de ${nom}, matricule ${matricule}, le ${date}.',
+			'documentsAttestes.recu.phrase' => ({required Object nom, required Object matricule, required Object date}) => 'Paiement reçu par Rewayah Academy : ${nom}, matricule ${matricule}, le ${date}.',
 			'documentsAttestes.recu.mois' => ({required num n, required Object debut}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${debut}', other: '${n} mois dès ${debut}', ), 
 			'documentsAttestes.recu.frais' => 'Frais dus',
 			'documentsAttestes.recu.reference' => 'Référence',

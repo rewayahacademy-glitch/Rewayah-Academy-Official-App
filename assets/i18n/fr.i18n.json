@@ -23631,7 +23631,7 @@
     "recu": {
       "titre": "Reçu de paiement",
       "detail": "Paiement du {date}, {montant}",
-      "phrase": "Rewayah Academy a reçu le paiement de {nom}, matricule {matricule}, le {date}.",
+      "phrase": "Paiement reçu par Rewayah Academy\u00a0: {nom}, matricule {matricule}, le {date}.",
       "mois(plural, param=n)": {
         "one": "{debut}",
         "other": "{n} mois dès {debut}"
