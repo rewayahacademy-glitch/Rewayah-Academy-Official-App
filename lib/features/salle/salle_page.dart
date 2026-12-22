@@ -1914,10 +1914,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             AnnonceGeste(
               cle: const ValueKey<String>('micro-deja-ferme'),
               titre: t.salle.gestes.microDejaFermeTitre(
-                dePrenom: deDevant(
-                  eleve.nom,
-                  cle: 'salle.gestes.microDejaFermeTitre',
-                ),
+                dePrenom: deDevant(eleve.nom),
               ),
               message: t.salle.gestes.microDejaFerme,
             ),
@@ -2160,16 +2157,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ),
         if (p.micro)
           EntreeAction(
-            libelle: t.salle.gestes.couperMicro(
-              dePrenom: deDevant(p.nom, cle: 'salle.gestes.couperMicro'),
-            ),
+            libelle: t.salle.gestes.couperMicro(dePrenom: deDevant(p.nom)),
             onChoix: () => unawaited(_geste(p, GesteSalle.couperMicro)),
           ),
         if (p.camera)
           EntreeAction(
-            libelle: t.salle.gestes.couperCamera(
-              dePrenom: deDevant(p.nom, cle: 'salle.gestes.couperCamera'),
-            ),
+            libelle: t.salle.gestes.couperCamera(dePrenom: deDevant(p.nom)),
             onChoix: () => unawaited(_geste(p, GesteSalle.couperCamera)),
           ),
         EntreeAction(

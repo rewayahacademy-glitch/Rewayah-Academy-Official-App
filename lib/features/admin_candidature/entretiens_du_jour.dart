@@ -197,12 +197,7 @@ class _Ligne extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: LienFleche(
-              libelle: j.voirFiche(
-                deNom: deDevant(
-                  nom,
-                  cle: 'recrutement.entretien.jour.voirFiche',
-                ),
-              ),
+              libelle: j.voirFiche(deNom: deDevant(nom)),
               alignerEnDebut: true,
               // La fiche s'empile ; son retour ramene ici, a la meme position.
               onPress: () => unawaited(

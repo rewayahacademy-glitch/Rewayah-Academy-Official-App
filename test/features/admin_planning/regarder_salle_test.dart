@@ -90,9 +90,8 @@ Future<List<String>> _monter(WidgetTester tester, AppRole role) async {
   return ouvertes;
 }
 
-String _libelle(String classe) => t.admin.planning.o1.regarder(
-  deClasse: deDevant(classe, cle: 'admin.planning.o1.regarder'),
-);
+String _libelle(String classe) =>
+    t.admin.planning.o1.regarder(deClasse: deDevant(classe));
 
 void main() {
   testWidgets('la direction regarde la salle d\'une seance en direct', (

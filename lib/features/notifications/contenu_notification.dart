@@ -588,21 +588,9 @@ String texteFamilleManques(Map<String, dynamic> params) {
     return dossier ? e.familleDossierSoi : e.inconnu;
   }
   return switch ((photo, dossier)) {
-    (true, true) => e.famillePhotoDossier(
-      dePrenom: deDevant(
-        prenom,
-        cle: 'notifications.evenements.famillePhotoDossier',
-      ),
-    ),
-    (true, false) => e.famillePhoto(
-      dePrenom: deDevant(prenom, cle: 'notifications.evenements.famillePhoto'),
-    ),
-    (false, true) => e.familleDossier(
-      dePrenom: deDevant(
-        prenom,
-        cle: 'notifications.evenements.familleDossier',
-      ),
-    ),
+    (true, true) => e.famillePhotoDossier(dePrenom: deDevant(prenom)),
+    (true, false) => e.famillePhoto(dePrenom: deDevant(prenom)),
+    (false, true) => e.familleDossier(dePrenom: deDevant(prenom)),
     (false, false) => e.inconnu,
   };
 }
@@ -748,10 +736,7 @@ String texteSeanceTerminee(
   final String premiere = classe != null && quand != null
       ? evenements.seanceTermineeDe(
           // « de » ou « d' » devant le nom de la Classe (elision.dart).
-          deClasse: deDevant(
-            classe,
-            cle: 'notifications.evenements.seanceTermineeDe',
-          ),
+          deClasse: deDevant(classe),
           quand: quand,
         )
       : evenements.seanceTerminee;
@@ -832,20 +817,8 @@ String _pauseRepondue(Map<String, dynamic> params) {
         : evenements.pauseRepondueRefuseeAdulte(mois: mois);
   }
   return acceptee
-      ? evenements.pauseRepondueAcceptee(
-          dePrenom: deDevant(
-            prenom,
-            cle: 'notifications.evenements.pauseRepondueAcceptee',
-          ),
-          mois: mois,
-        )
-      : evenements.pauseRepondueRefusee(
-          dePrenom: deDevant(
-            prenom,
-            cle: 'notifications.evenements.pauseRepondueRefusee',
-          ),
-          mois: mois,
-        );
+      ? evenements.pauseRepondueAcceptee(dePrenom: deDevant(prenom), mois: mois)
+      : evenements.pauseRepondueRefusee(dePrenom: deDevant(prenom), mois: mois);
 }
 
 /// La fermeture de l'academie, dite a la famille, a l'adulte et a l'enseignant

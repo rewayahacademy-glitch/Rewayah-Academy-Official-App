@@ -169,10 +169,7 @@ class _Planning extends ConsumerWidget {
         nature: NatureEtat.aucunResultat,
         titre: t.classe.pagePlanning.aucune,
         phrase: t.classe.pagePlanning.aucuneDetail(
-          dePrenom: deDevant(
-            contexte.eleve.prenom,
-            cle: 'classe.pagePlanning.aucuneDetail',
-          ),
+          dePrenom: deDevant(contexte.eleve.prenom),
         ),
       ),
       construire: (List<SeanceFamille> seances) => _Liste(

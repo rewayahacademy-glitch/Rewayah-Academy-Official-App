@@ -56,9 +56,7 @@ Future<void> ouvrirFusion(BuildContext context, ClasseListee classe) =>
 Future<void> ouvrirTransfert(BuildContext context, ClasseListee classe) =>
     AppBottomSheet.ouvrir<void>(
       context,
-      titre: t.admin.fusion.transfertTitre(
-        deLibelle: deDevant(classe.nom, cle: 'admin.fusion.transfertTitre'),
-      ),
+      titre: t.admin.fusion.transfertTitre(deLibelle: deDevant(classe.nom)),
       constructeur: (BuildContext _) => FeuilleTransfert(classe: classe),
     );
 
@@ -66,9 +64,7 @@ Future<void> ouvrirTransfert(BuildContext context, ClasseListee classe) =>
 Future<void> ouvrirHistorique(BuildContext context, ClasseListee classe) =>
     AppBottomSheet.ouvrir<void>(
       context,
-      titre: t.admin.fusion.historiqueTitre(
-        deLibelle: deDevant(classe.nom, cle: 'admin.fusion.historiqueTitre'),
-      ),
+      titre: t.admin.fusion.historiqueTitre(deLibelle: deDevant(classe.nom)),
       constructeur: (BuildContext _) => HistoriqueClasse(classe: classe),
     );
 

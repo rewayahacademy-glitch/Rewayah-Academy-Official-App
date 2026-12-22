@@ -165,14 +165,7 @@ void main() {
     );
     await laisser(tester);
     expect(port.refusees, <String>['p2']);
-    expect(
-      find.text(
-        p.refusee(
-          dePrenom: deDevant('Aïcha', cle: 'presentationTuteur.refusee'),
-        ),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(p.refusee(dePrenom: deDevant('Aïcha'))), findsOneWidget);
     expect(find.text(p.ligne(prenom: 'Aïcha')), findsNothing);
   });
 

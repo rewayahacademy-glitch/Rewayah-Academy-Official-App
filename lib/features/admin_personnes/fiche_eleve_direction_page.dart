@@ -200,10 +200,7 @@ class _Corps extends ConsumerWidget {
             AppBottomSheet.ouvrir<void>(
               context,
               titre: t.cy.regles.titre(
-                dePrenom: deDevant(
-                  f.prenom ?? f.libelle,
-                  cle: 'cy.regles.titre',
-                ),
+                dePrenom: deDevant(f.prenom ?? f.libelle),
               ),
               libelleFermer: t.cy.regles.fermer,
               constructeur: (BuildContext _) =>

@@ -1530,12 +1530,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
     if (libres == null) {
       return <Widget>[
         TexteSansCoupure(
-          f.disponibilitesInconnues(
-            deNom: deDevant(
-              e.libelle,
-              cle: 'admin.groupes.formulaire.disponibilitesInconnues',
-            ),
-          ),
+          f.disponibilitesInconnues(deNom: deDevant(e.libelle)),
           style: textes.bodySmall,
         ),
       ];
@@ -1556,12 +1551,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       );
     return <Widget>[
       TexteSansCoupure(
-        f.creneauxLibresDe(
-          deNom: deDevant(
-            e.libelle,
-            cle: 'admin.groupes.formulaire.creneauxLibresDe',
-          ),
-        ),
+        f.creneauxLibresDe(deNom: deDevant(e.libelle)),
         style: textes.labelLarge,
       ),
       Ecart.vSm,

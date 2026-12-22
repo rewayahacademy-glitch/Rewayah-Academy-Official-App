@@ -64,12 +64,7 @@ void main() {
         'prenom': 'Mamadou',
         'manques': <String>['dossier'],
       }),
-      t.notifications.evenements.familleDossier(
-        dePrenom: deDevant(
-          'Mamadou',
-          cle: 'notifications.evenements.familleDossier',
-        ),
-      ),
+      t.notifications.evenements.familleDossier(dePrenom: deDevant('Mamadou')),
     );
   });
 
@@ -99,10 +94,7 @@ void main() {
       expect(
         liste.single.titre,
         t.notifications.evenements.famillePhotoDossier(
-          dePrenom: deDevant(
-            'Mamadou',
-            cle: 'notifications.evenements.famillePhotoDossier',
-          ),
+          dePrenom: deDevant('Mamadou'),
         ),
       );
       expect(liste.single.titre, isNot(contains('texte libre')));

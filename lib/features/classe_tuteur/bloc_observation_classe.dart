@@ -70,13 +70,10 @@ String texteMotif(MotifIndisponibilite motif, {required String prenom}) {
     MotifIndisponibilite.placeEleve => m.placeEleve,
     MotifIndisponibilite.accesSuspendu => m.accesSuspendu,
     MotifIndisponibilite.enfantAbsent => m.enfantAbsent(
-      dePrenom: deDevant(prenom, cle: 'classe.observation.motif.enfantAbsent'),
+      dePrenom: deDevant(prenom),
     ),
     MotifIndisponibilite.presenceEnVerification => m.presenceEnVerification(
-      dePrenom: deDevant(
-        prenom,
-        cle: 'classe.observation.motif.presenceEnVerification',
-      ),
+      dePrenom: deDevant(prenom),
     ),
     MotifIndisponibilite.visiteDejaOuverte => m.visiteDejaOuverte,
     MotifIndisponibilite.garantieServeurAbsente => m.garantieServeurAbsente,

@@ -11,12 +11,13 @@ library;
 import '../../core/candidature/disponibilites_declarees.dart';
 import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/textes_par_code.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 
 /// Un texte de `recrutement.parcours`, ou `null` s'il manque.
 String? texteParcours(String chemin) {
-  final Object? valeur = t.$meta.getTranslation('recrutement.parcours.$chemin');
+  final Object? valeur = texteParCode(t, 'recrutement.parcours.$chemin');
   return valeur is String && valeur.isNotEmpty ? valeur : null;
 }
 

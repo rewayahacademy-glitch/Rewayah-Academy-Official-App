@@ -147,12 +147,7 @@ class _Resultat extends StatelessWidget {
           entete: Semantics(
             header: true,
             child: TexteSansCoupure(
-              c.titre(
-                dePrenom: deDevant(
-                  d.prenom,
-                  cle: 'suiviDemandes.changement.titre',
-                ),
-              ),
+              c.titre(dePrenom: deDevant(d.prenom)),
               style: textes.titleMedium ?? const TextStyle(),
             ),
           ),

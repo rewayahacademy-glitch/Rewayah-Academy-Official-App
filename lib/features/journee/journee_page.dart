@@ -836,22 +836,12 @@ EmplacementEntree emplacementJournee(
       // se remplit apres chaque seance.
       parSeance
           ? t.enseignant.journee.cahierObligatoireSeance(
-              classe: deDevant(
-                nomClasse,
-                cle: 'enseignant.journee.cahierObligatoireSeance',
-              ),
+              classe: deDevant(nomClasse),
             )
-          : t.enseignant.journee.cahierObligatoire(
-              classe: deDevant(
-                nomClasse,
-                cle: 'enseignant.journee.cahierObligatoire',
-              ),
-            ),
+          : t.enseignant.journee.cahierObligatoire(classe: deDevant(nomClasse)),
     ),
     EtatCtaSeance.voirCahier => (
-      t.enseignant.journee.voirCahier(
-        classe: deDevant(nomClasse, cle: 'enseignant.journee.voirCahier'),
-      ),
+      t.enseignant.journee.voirCahier(classe: deDevant(nomClasse)),
       t.enseignant.journee.voirCahierLecteur(classe: nomClasse),
       null,
     ),
@@ -1204,10 +1194,7 @@ class _CarteProchaineSeance extends ConsumerWidget {
                                 'journee-voir-cahier',
                               ),
                               libelle: t.enseignant.journee.voirCahier(
-                                classe: deDevant(
-                                  nom,
-                                  cle: 'enseignant.journee.voirCahier',
-                                ),
+                                classe: deDevant(nom),
                               ),
                               onPress: () => unawaited(
                                 GoRouter.of(context)

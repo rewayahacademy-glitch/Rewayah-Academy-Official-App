@@ -954,20 +954,10 @@ class _ImportInscriptionsPageState
           key: ValueKey<String>('import-retoucher-${f.email}'),
           libelle: r.ouvert
               ? a.foyer.fermer
-              : a.foyer.retoucher(
-                  dePrenom: deDevant(
-                    prenom,
-                    cle: 'admin.importInscriptions.foyer.retoucher',
-                  ),
-                ),
+              : a.foyer.retoucher(dePrenom: deDevant(prenom)),
           libelleSemantique: r.ouvert
               ? a.foyer.fermer
-              : a.foyer.retoucher(
-                  dePrenom: deDevant(
-                    prenom,
-                    cle: 'admin.importInscriptions.foyer.retoucher',
-                  ),
-                ),
+              : a.foyer.retoucher(dePrenom: deDevant(prenom)),
           fleche: false,
           alignerEnDebut: true,
           onPress: () => setState(() => r.ouvert = !r.ouvert),
@@ -977,12 +967,7 @@ class _ImportInscriptionsPageState
           ZoneSaisie(
             controleur: r.accueil,
             cleChamp: ValueKey<String>('import-mot-${f.email}'),
-            libelle: a.foyer.champAccueil(
-              dePrenom: deDevant(
-                prenom,
-                cle: 'admin.importInscriptions.foyer.champAccueil',
-              ),
-            ),
+            libelle: a.foyer.champAccueil(dePrenom: deDevant(prenom)),
             aide: a.foyer.motAide,
             minLignes: 3,
             maxLignes: 6,
@@ -992,12 +977,7 @@ class _ImportInscriptionsPageState
             ZoneSaisie(
               controleur: r.patience,
               cleChamp: ValueKey<String>('import-patience-${f.email}'),
-              libelle: a.foyer.champPatience(
-                dePrenom: deDevant(
-                  prenom,
-                  cle: 'admin.importInscriptions.foyer.champPatience',
-                ),
-              ),
+              libelle: a.foyer.champPatience(dePrenom: deDevant(prenom)),
               aide: a.foyer.motAide,
               minLignes: 3,
               maxLignes: 6,

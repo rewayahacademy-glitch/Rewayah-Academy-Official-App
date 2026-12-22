@@ -160,9 +160,7 @@ class _PausePageEtat extends ConsumerState<PausePage> {
       titre: t.pause.titre,
       sousTitre: prenom == null || prenom.isEmpty
           ? null
-          : t.pause.sousTitre(
-              dePrenom: deDevant(prenom, cle: 'pause.sousTitre'),
-            ),
+          : t.pause.sousTitre(dePrenom: deDevant(prenom)),
       child: sansPort || eleve == null
           ? EmptyState(
               message: t.pause.indisponible,

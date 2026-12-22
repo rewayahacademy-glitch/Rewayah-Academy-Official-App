@@ -10,12 +10,13 @@ library;
 
 import '../../core/candidature/modeles_autres_competences.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/textes_par_code.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/widgets/choice_card_group.dart';
 
 /// Un texte de `recrutement.talents`, ou `null` s'il manque.
 String? texteTalents(String chemin) {
-  final Object? valeur = t.$meta.getTranslation('recrutement.talents.$chemin');
+  final Object? valeur = texteParCode(t, 'recrutement.talents.$chemin');
   return valeur is String && valeur.isNotEmpty ? valeur : null;
 }
 

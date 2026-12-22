@@ -183,9 +183,7 @@ class _RetraitsSectionState extends ConsumerState<RetraitsSection> {
       } else if (x.restaure) {
         echec = false;
         retour = <String>[
-          a.restaure(
-            deNom: deDevant(nom, cle: 'admin.suppressions.retraits.restaure'),
-          ),
+          a.restaure(deNom: deDevant(nom)),
           if (x.classesQuittees > 0) a.classesQuittees(n: x.classesQuittees),
         ].join(' ');
       } else {
@@ -481,12 +479,7 @@ class _CarteRetrait extends StatelessWidget {
             if (r.restaurable && (enCours || !occupe))
               ActionPrincipale(
                 key: RetraitsSection.restaurerKey(r.retraitId),
-                libelle: a.restaurer(
-                  deNom: deDevant(
-                    nom,
-                    cle: 'admin.suppressions.retraits.restaurer',
-                  ),
-                ),
+                libelle: a.restaurer(deNom: deDevant(nom)),
                 niveau: NiveauAction.secondaire,
                 enCours: enCours,
                 onPress: enCours ? null : onRestaurer,

@@ -930,9 +930,7 @@ class _CorpsAccueilA extends ConsumerWidget {
     // rien.
     final Widget finances = CarteAccesFinance(
       key: AccueilFamillePage.financesKey,
-      titre: t.tuteur.accueil.financesTitre(
-        dePrenom: deDevant(profil.prenom, cle: 'tuteur.accueil.financesTitre'),
-      ),
+      titre: t.tuteur.accueil.financesTitre(dePrenom: deDevant(profil.prenom)),
       phrase: t.tuteur.accueil.financesPhrase,
       onPress: () => unawaited(
         routeur.push<void>(Routes.ficheEleveSousPage(eleveId, 'finances')),

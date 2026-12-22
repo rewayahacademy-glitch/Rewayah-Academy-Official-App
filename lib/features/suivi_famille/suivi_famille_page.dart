@@ -211,9 +211,7 @@ class _CarteFrise extends StatelessWidget {
       entete: Semantics(
         header: true,
         child: TexteSansCoupure(
-          t.suiviFamille.carteTitre(
-            dePrenom: deDevant(frise.prenom, cle: 'suiviFamille.carteTitre'),
-          ),
+          t.suiviFamille.carteTitre(dePrenom: deDevant(frise.prenom)),
           style: textes.titleMedium ?? const TextStyle(),
         ),
       ),
@@ -259,9 +257,7 @@ class FriseDemandePage extends ConsumerWidget {
     return PageShell(
       titre: frise == null
           ? t.suiviFamille.titre
-          : t.suiviFamille.detailTitre(
-              dePrenom: deDevant(frise.prenom, cle: 'suiviFamille.detailTitre'),
-            ),
+          : t.suiviFamille.detailTitre(dePrenom: deDevant(frise.prenom)),
       onRetour: () => _retour(context, chemins.liste),
       child: Align(
         alignment: AlignmentDirectional.topStart,

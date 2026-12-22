@@ -235,9 +235,7 @@ class VueAccueilInscrits extends StatelessWidget {
     }
     return SettingRow(
       key: eleveKey(p.id),
-      title: t.accueilInscrits.ajouterProfil(
-        dePrenom: deDevant(p.prenom, cle: 'accueilInscrits.ajouterProfil'),
-      ),
+      title: t.accueilInscrits.ajouterProfil(dePrenom: deDevant(p.prenom)),
       value: t.accueilInscrits.aCompleter,
       lien: true,
       onPress: () => ajouter(p),

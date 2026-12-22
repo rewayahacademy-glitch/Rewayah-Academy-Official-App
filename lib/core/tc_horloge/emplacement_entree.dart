@@ -345,12 +345,7 @@ class EmplacementEntree {
           ? t.avantSalle.essayerLecteur(classe: nomClasse)
           : enseignant
           ? t.enseignant.journee.rejoindreSalleLecteur(classe: nomClasse)
-          : t.classe.entree.rejoindreLecteur(
-              deClasse: deDevant(
-                nomClasse,
-                cle: 'classe.entree.rejoindreLecteur',
-              ),
-            ),
+          : t.classe.entree.rejoindreLecteur(deClasse: deDevant(nomClasse)),
       detail: detail,
       annonce: annonce,
       avisDst: dst,

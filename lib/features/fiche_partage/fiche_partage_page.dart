@@ -769,9 +769,7 @@ class _FicheState extends ConsumerState<_Fiche> {
       cle: _cle,
       format: _format,
       largeurMax: large ? 440 : 340,
-      libelle: k.apercu(
-        dePrenom: deDevant(widget.fiche.prenom, cle: 'fichePartage.apercu'),
-      ),
+      libelle: k.apercu(dePrenom: deDevant(widget.fiche.prenom)),
       child: switch (_format) {
         FormatFiche.a4 => FeuilleFiche(
           fiche: widget.fiche,

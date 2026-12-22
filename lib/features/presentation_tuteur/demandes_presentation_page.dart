@@ -95,9 +95,7 @@ class _DemandesPresentationPageState
       setState(() {
         _retour = accepter
             ? t.presentationTuteur.acceptee(prenom: d.prenom)
-            : t.presentationTuteur.refusee(
-                dePrenom: deDevant(d.prenom, cle: 'presentationTuteur.refusee'),
-              );
+            : t.presentationTuteur.refusee(dePrenom: deDevant(d.prenom));
       });
     } on Object {
       if (!mounted) return;

@@ -63,22 +63,14 @@ String? libelleReference(RegroupementDemandes g) {
   if (heure == null) return null;
   return t.admin.regroupements.heureFuseau(
     heure: heure,
-    deVille: deDevant(
-      nomFuseauClasse(g.fuseau),
-      cle: 'admin.regroupements.heureFuseau',
-    ),
+    deVille: deDevant(nomFuseauClasse(g.fuseau)),
   );
 }
 
 /// « Heure de Paris » : le fuseau de reference, dit seul quand chaque jour a
 /// son heure.
-String libelleFuseau(RegroupementDemandes g) =>
-    t.admin.regroupements.fuseauValeur(
-      deVille: deDevant(
-        nomFuseauClasse(g.fuseau),
-        cle: 'admin.regroupements.fuseauValeur',
-      ),
-    );
+String libelleFuseau(RegroupementDemandes g) => t.admin.regroupements
+    .fuseauValeur(deVille: deDevant(nomFuseauClasse(g.fuseau)));
 
 /// « 12 h a Toronto », « 5 h le lendemain a Paris ».
 String libelleAilleurs(HeureDansFuseau h) {

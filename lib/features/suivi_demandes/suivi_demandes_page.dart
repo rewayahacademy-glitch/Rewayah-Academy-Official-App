@@ -200,9 +200,7 @@ class CarteDemande extends StatelessWidget {
       if (d.changement != null) ...<Widget>[
         Ecart.vLg,
         Text(
-          t.suiviDemandes.changement.titre(
-            dePrenom: deDevant(d.prenom, cle: 'suiviDemandes.changement.titre'),
-          ),
+          t.suiviDemandes.changement.titre(dePrenom: deDevant(d.prenom)),
           key: ValueKey<String>('demande-changement-${d.demandeId}'),
           style: fort,
         ),
@@ -228,9 +226,7 @@ class CarteDemande extends StatelessWidget {
     final Widget titre = Semantics(
       header: true,
       child: TexteSansCoupure(
-        t.suiviDemandes.carteTitre(
-          dePrenom: deDevant(d.prenom, cle: 'suiviDemandes.carteTitre'),
-        ),
+        t.suiviDemandes.carteTitre(dePrenom: deDevant(d.prenom)),
         style: textes.titleMedium ?? const TextStyle(),
       ),
     );
@@ -259,10 +255,7 @@ class CarteDemande extends StatelessWidget {
               key: ValueKey<String>('demande-voir-changement-${d.demandeId}'),
               libelle: t.suiviDemandes.changement.lien,
               libelleSemantique: t.suiviDemandes.changement.lienPour(
-                dePrenom: deDevant(
-                  d.prenom,
-                  cle: 'suiviDemandes.changement.lienPour',
-                ),
+                dePrenom: deDevant(d.prenom),
               ),
               alignerEnFin: true,
               onPress: () => unawaited(

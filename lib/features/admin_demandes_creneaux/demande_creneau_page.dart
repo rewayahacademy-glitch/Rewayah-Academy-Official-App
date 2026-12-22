@@ -222,9 +222,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
       key: ValueKey<String>('cy-detail-page-${widget.demandeId}'),
       titre: d == null
           ? t.cy.titre
-          : t.cy.detail.titre(
-              dePrenom: deDevant(prenomEleve(d.ligne), cle: 'cy.detail.titre'),
-            ),
+          : t.cy.detail.titre(dePrenom: deDevant(prenomEleve(d.ligne))),
       sousTitre: t.cy.detail.contexte,
       onRetour: _retourListe,
       child: BlocAsynchrone<DemandeEntiere?>(

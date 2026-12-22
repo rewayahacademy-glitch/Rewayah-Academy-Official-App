@@ -74,50 +74,19 @@ void main() {
       expect(deDevant('Yvette'), "d'Yvette");
     });
 
-    test('en arabe, une cle traduite recoit le nom seul', () async {
+    test('en arabe, le nom seul', () async {
       // L'arabe est charge a la demande (import differe) : setLocale attend.
       await LocaleSettings.setLocale(AppLocale.ar);
       expect(LocaleSettings.currentLocale, AppLocale.ar);
-      const String cle = 'classe.entree.rejoindreLecteur';
-      expect(deDevant('Al-Badr', cle: cle), 'Al-Badr');
+      expect(deDevant('Al-Badr'), 'Al-Badr');
       expect(
-        t.classe.entree.rejoindreLecteur(
-          deClasse: deDevant('Al-Badr', cle: cle),
-        ),
+        t.classe.entree.rejoindreLecteur(deClasse: deDevant('Al-Badr')),
         'الانضمام إلى حصة \u2068Al-Badr\u2069',
       );
     });
 
-    test('en arabe, sans cle, le nom seul (AR-ENS-1)', () async {
-      await LocaleSettings.setLocale(AppLocale.ar);
-      expect(deDevant('Al-Badr'), 'Al-Badr');
-      expect(queDevant('Nour'), 'Nour');
-    });
-
-    test('en arabe, une cle NON traduite garde l elision francaise', () async {
-      await LocaleSettings.setLocale(AppLocale.ar);
-      // Repli francais : la cle passee n'est pas traduite en arabe. L'arabe n'a
-      // plus aucune cle francaise sans traduction ; la regle se prouve donc sur
-      // une cle absente de l'arabe.
-      const String cle = 'test.cle.absente.de.l.arabe';
-      expect(t.$meta.getTranslation(cle), isNull);
-      expect(deDevant('Aïcha', cle: cle), "d'Aïcha");
-      expect(queDevant('Nour', cle: cle), 'que Nour');
-    });
-
-    test('en francais, la cle ne change rien', () {
-      expect(
-        deDevant('Al-Badr', cle: 'classe.entree.rejoindreLecteur'),
-        "d'Al-Badr",
-      );
-    });
-
-    test('les cles NON traduites en arabe qui recoivent un nom elide passent '
-        'leur cle a deDevant', () {
-      // Reunion de la ligne arabe dans ccr (10/10) : sans `cle:`, l'arabe
-      // recoit le nom seul. Une cle francaise qui porte un parametre
-      // `{de...}` / `{que...}` et que l'arabe ne traduit pas encore tombe
-      // en repli francais : son appel doit passer `cle:`, sinon le repli lirait
+    test('chaque texte qui recoit un nom elide est traduit en arabe', () {
+      // Hors du francais, le nom est rendu seul : un repli francais lirait
       // « Les finances Aïcha ».
       Map<String, String> aplatir(Object? noeud, [String chemin = '']) {
         final Map<String, String> sortie = <String, String>{};
@@ -144,62 +113,7 @@ void main() {
               !traduites.contains(sansForme(e.key)))
             sansForme(e.key),
       };
-      const Set<String> appeleesAvecCle = <String>{
-        'foyer.finances.voirDetailSemantique',
-        'ficheEleve.finances.moisNonFinance',
-        'ficheEleve.finances.indisponiblePhrase',
-        'ficheEleve.finances.erreurTitre',
-        'ficheEleve.finances.voirToutSemantique',
-        'ficheEleve.finances.voirMouvementsSemantique',
-        'ficheEleve.mouvements.contexte',
-        'ficheEleve.mouvements.erreurTitre',
-        'ficheEleve.mouvements.indisponiblePhrase',
-        'admin.groupes.formulaire.creneauxLibresDe',
-        'admin.groupes.formulaire.disponibilitesInconnues',
-        'admin.regroupements.heureFuseau',
-        'admin.regroupements.fuseauValeur',
-        'admin.agents.libelleAuto',
-        'admin.finance.vue.contexte',
-        'admin.finance.vue.graphiqueRepartitionDetail',
-        'admin.finance.vue.topClassesDetail',
-        'suiviDemandes.carteTitre',
-        'suiviFamille.carteTitre',
-        'suiviFamille.detailTitre',
-        'suiviFamille.fuseau',
-        'suiviFamille.notification.enAttente',
-        'suiviFamille.notification.eleveIntegre',
-        'suiviFamille.notification.premiereSeance',
-        'suiviFamille.notification.close',
-        'suiviFamille.notification.dejaEnClasse',
-        'presentationTuteur.refusee',
-        'suiviDemandes.heureFuseau',
-        'suiviDemandes.fuseauValeur',
-        'suiviDemandes.debutValeur',
-        'suiviDemandes.notification.envoyee',
-        'suiviDemandes.notification.classeValidee',
-        'suiviDemandes.notification.enseignantAffecte',
-        'suiviDemandes.notification.close',
-      };
-      // Une cle traduite en sort ; une nouvelle cle en repli y entre.
-      expect(enRepli.difference(appeleesAvecCle), isEmpty);
-      // Et les appels du code passent bien leur cle.
-      final String code = <String>[
-        'lib/features/foyer/foyer_page.dart',
-        'lib/features/foyer/fiche/finances_page.dart',
-        'lib/features/foyer/fiche/mouvements_page.dart',
-        'lib/features/admin_groupes/groupes_page.dart',
-        'lib/features/admin_regroupements/regroupements_libelles.dart',
-        'lib/features/admin_acces_agents/acces_agents_page.dart',
-        'lib/features/admin_finance/vue_globale_finance.dart',
-        'lib/features/suivi_demandes/suivi_demandes_page.dart',
-        'lib/features/suivi_demandes/libelles_suivi_demandes.dart',
-        'lib/features/suivi_famille/libelles_suivi_famille.dart',
-        'lib/features/suivi_famille/suivi_famille_page.dart',
-        'lib/features/presentation_tuteur/demandes_presentation_page.dart',
-      ].map((String f) => File(f).readAsStringSync()).join();
-      for (final String cle in enRepli) {
-        expect(code, contains("cle: '$cle'"), reason: cle);
-      }
+      expect(enRepli, isEmpty);
     });
   });
 

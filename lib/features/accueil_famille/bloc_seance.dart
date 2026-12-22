@@ -129,9 +129,7 @@ class AffichageSeance {
       ville: ville,
       fuseau: ville == null
           ? t.tuteur.accueil.heureAppareil
-          : t.tuteur.accueil.heureDe(
-              deVille: deDevant(ville, cle: 'tuteur.accueil.heureDe'),
-            ),
+          : t.tuteur.accueil.heureDe(deVille: deDevant(ville)),
       date: foyer?.dateLocaleRendue ?? dateDeLAppareil(local),
       duree: LibellesGroupe.dureeSeule(seance.dureePrevue),
       dureeEnPhrase: LibellesGroupe.dureeLisible(seance.dureePrevue),

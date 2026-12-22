@@ -104,32 +104,23 @@ String intervalleEntre(DateTime avant, DateTime apres) {
 String titreNotificationFrise(TypeEtapeFrise type, String prenom) {
   return switch (type) {
     TypeEtapeFrise.envoyee => t.suiviDemandes.notification.envoyee(
-      dePrenom: deDevant(prenom, cle: 'suiviDemandes.notification.envoyee'),
+      dePrenom: deDevant(prenom),
     ),
     TypeEtapeFrise.classeCreee => t.suiviDemandes.notification.classeValidee(
-      dePrenom: deDevant(
-        prenom,
-        cle: 'suiviDemandes.notification.classeValidee',
-      ),
+      dePrenom: deDevant(prenom),
     ),
     TypeEtapeFrise.enseignantAffecte =>
       t.suiviDemandes.notification.enseignantAffecte(
-        dePrenom: deDevant(
-          prenom,
-          cle: 'suiviDemandes.notification.enseignantAffecte',
-        ),
+        dePrenom: deDevant(prenom),
       ),
     TypeEtapeFrise.enAttente => t.suiviFamille.notification.enAttente(
-      dePrenom: deDevant(prenom, cle: 'suiviFamille.notification.enAttente'),
+      dePrenom: deDevant(prenom),
     ),
     TypeEtapeFrise.eleveIntegre => t.suiviFamille.notification.eleveIntegre(
-      dePrenom: deDevant(prenom, cle: 'suiviFamille.notification.eleveIntegre'),
+      dePrenom: deDevant(prenom),
     ),
     TypeEtapeFrise.premiereSeance => t.suiviFamille.notification.premiereSeance(
-      dePrenom: deDevant(
-        prenom,
-        cle: 'suiviFamille.notification.premiereSeance',
-      ),
+      dePrenom: deDevant(prenom),
     ),
   };
 }
@@ -154,13 +145,11 @@ String libelleMotifCloture(
 /// créneau n'est plus proposé. »
 String titreNotificationCloture(MotifClotureFrise motif, String prenom) {
   if (motif == MotifClotureFrise.dejaEnClasse) {
-    return t.suiviFamille.notification.dejaEnClasse(
-      dePrenom: deDevant(prenom, cle: 'suiviFamille.notification.dejaEnClasse'),
-    );
+    return t.suiviFamille.notification.dejaEnClasse(dePrenom: deDevant(prenom));
   }
   final String phrase = libelleMotifCloture(motif, prenom);
   return t.suiviFamille.notification.close(
-    dePrenom: deDevant(prenom, cle: 'suiviFamille.notification.close'),
+    dePrenom: deDevant(prenom),
     motif: phrase.isEmpty
         ? phrase
         : phrase[0].toLowerCase() + phrase.substring(1),

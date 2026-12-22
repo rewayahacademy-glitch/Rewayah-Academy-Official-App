@@ -11,9 +11,10 @@ import '../../core/gestion_eleves/port_contacts_masques.dart'
     show DecisionContact;
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/textes_par_code.g.dart';
 
 String? _cle(String cle) {
-  final Object? v = t.$meta.getTranslation(cle);
+  final Object? v = texteParCode(t, cle);
   return v is String ? v : null;
 }
 

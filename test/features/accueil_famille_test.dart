@@ -664,9 +664,7 @@ void main() {
       expect(carte, findsOneWidget);
       expect(
         find.text(
-          t.tuteur.accueil.financesTitre(
-            dePrenom: deDevant('Élève A1', cle: 'tuteur.accueil.financesTitre'),
-          ),
+          t.tuteur.accueil.financesTitre(dePrenom: deDevant('Élève A1')),
         ),
         findsOneWidget,
       );

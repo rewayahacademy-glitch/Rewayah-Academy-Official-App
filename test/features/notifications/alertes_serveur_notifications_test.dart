@@ -20,6 +20,17 @@ String _titre(String evenement, Map<String, dynamic> params) =>
 
 List<NotificationTuteur> _notifs() => <NotificationTuteur>[
   NotificationTuteur(
+    id: 's0',
+    titre: _titre('application_souci', <String, dynamic>{
+      'portee': 'direction',
+      'sujet': 'courriels',
+      'nombre': 4,
+    }),
+    date: instantCloche.subtract(const Duration(minutes: 2)),
+    lue: false,
+    evenement: 'application_souci',
+  ),
+  NotificationTuteur(
     id: 's1',
     titre: _titre('paie_versement_manquant', <String, dynamic>{
       'portee': 'direction',

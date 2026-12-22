@@ -15,14 +15,8 @@
 // devant h : les prenoms transcrits de l'arabe ont un h aspire (« de Hamza », «
 // de Hana »), comme le faisaient deja les dossiers (textes_dossier.dart).
 //
-// Langue : hors du francais, le nom est rendu seul, la langue cible porte sa
-// propre construction dans sa phrase. Mais l'arabe ne traduit pas encore toutes
-// les cles : les autres s'affichent en francais
-// (`fallback_strategy: base_locale`), et ce texte de repli doit garder « de » /
-// « d' ». L'appelant d'une cle qui peut tomber en repli passe [cle] : la
-// fonction regarde si la langue active la traduit, et garde l'elision francaise
-// sinon. Passer [cle] est toujours juste ; l'omettre suppose la cle traduite
-// dans la langue active.
+// Hors du francais, le nom est rendu seul : la langue porte sa propre
+// construction dans sa phrase (chaque texte est traduit, un test le verifie).
 
 import 'strings.g.dart';
 
@@ -38,13 +32,12 @@ const String _voyelles = 'aeiouàâäéèêëïîôöùûü';
 /// d'Yvette ».
 ///
 /// Hors du francais, [nom] seul (la traduction place le nom ou sa grammaire le
-/// demande). [cle] : la cle du libelle ; si la langue active ne la traduit pas,
-/// le texte affiche est le repli francais, et l'elision francaise s'applique.
-String deDevant(String nom, {String? cle}) => _elide('de', 'd', nom, cle);
+/// demande).
+String deDevant(String nom) => _elide('de', 'd', nom);
 
 /// Compose « que {nom} » ou « qu'{nom} » (LIB-OBJ-1 : « Ce qu'Aya doit
 /// atteindre »), selon la meme regle que [deDevant].
-String queDevant(String nom, {String? cle}) => _elide('que', 'qu', nom, cle);
+String queDevant(String nom) => _elide('que', 'qu', nom);
 
 /// Vrai quand [nom] commence par un son de voyelle, au sens de [deDevant].
 bool commenceParVoyelle(String nom) {
@@ -58,16 +51,7 @@ bool commenceParVoyelle(String nom) {
       : _voyelles.contains(premiere);
 }
 
-/// Vrai quand la langue active n'est pas le francais et que le libelle est
-/// rendu dans cette langue : [cle] omise ou traduite elle-meme (sans repli sur
-/// le francais).
-bool _nomSeul(String? cle) =>
-    LocaleSettings.currentLocale != AppLocale.fr &&
-    (cle == null || t.$meta.getTranslation(cle) != null);
-
-String _elide(String mot, String elide, String nom, String? cle) {
-  if (_nomSeul(cle)) {
-    return nom;
-  }
+String _elide(String mot, String elide, String nom) {
+  if (LocaleSettings.currentLocale != AppLocale.fr) return nom;
   return commenceParVoyelle(nom) ? "$elide'$nom" : '$mot $nom';
 }

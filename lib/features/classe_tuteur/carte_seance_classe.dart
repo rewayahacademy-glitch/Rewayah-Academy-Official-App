@@ -214,10 +214,7 @@ class CarteSeanceClasse extends ConsumerWidget {
         Ecart.vXs,
         Text(
           t.classe.seance.aucuneDetail(
-            dePrenom: deDevant(
-              contexte.eleve.prenom,
-              cle: 'classe.seance.aucuneDetail',
-            ),
+            dePrenom: deDevant(contexte.eleve.prenom),
           ),
           style: discret,
         ),

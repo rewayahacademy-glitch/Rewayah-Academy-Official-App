@@ -328,9 +328,7 @@ class VueGlobaleFinanceContenu extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          vueT.contexte(
-            deMois: deDevant(mois, cle: 'admin.finance.vue.contexte'),
-          ),
+          vueT.contexte(deMois: deDevant(mois)),
           style: palette.inkMuted.applyTo(
             textes.bodyLarge ?? const TextStyle(),
           ),
@@ -534,12 +532,7 @@ List<Widget> _graphiques(VueGlobaleFinance vue, String mois) {
     _Graphique(
       key: VueGlobaleFinanceContenu.graphiqueRepartitionKey,
       titre: vueT.graphiqueRepartition,
-      detail: vueT.graphiqueRepartitionDetail(
-        deMois: deDevant(
-          mois,
-          cle: 'admin.finance.vue.graphiqueRepartitionDetail',
-        ),
-      ),
+      detail: vueT.graphiqueRepartitionDetail(deMois: deDevant(mois)),
       barres: <_Barre>[
         for (int i = 0; i < vue.revenuParType.length; i++)
           _Barre(
@@ -919,9 +912,7 @@ class _TopClasses extends StatelessWidget {
         children: <Widget>[
           _TitreCarte(
             titre: vueT.topClasses,
-            detail: vueT.topClassesDetail(
-              deMois: deDevant(mois, cle: 'admin.finance.vue.topClassesDetail'),
-            ),
+            detail: vueT.topClassesDetail(deMois: deDevant(mois)),
           ),
           Ecart.vMd,
           if (classes.isEmpty)

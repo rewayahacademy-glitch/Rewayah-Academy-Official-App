@@ -943,9 +943,7 @@ class _Seul extends StatelessWidget {
                       ? (tutoie
                             ? t.salle.seulEnseignantTutoie
                             : t.salle.seulEnseignant)
-                      : t.salle.attenteDe(
-                          deNom: deDevant(nom, cle: 'salle.attenteDe'),
-                        ),
+                      : t.salle.attenteDe(deNom: deDevant(nom)),
                   tutoie
                       ? t.salle.seulEnseignantDetailTutoie
                       : t.salle.seulEnseignantDetail,

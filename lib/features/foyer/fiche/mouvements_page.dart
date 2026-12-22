@@ -238,23 +238,14 @@ class _CorpsMouvements extends ConsumerWidget {
     onRelire: () => ref.invalidate(mouvementsProfilProvider(profil.eleveId)),
     textes: (
       contexte: t.ficheEleve.mouvements.contexte(
-        dePrenom: deDevant(
-          profil.prenom,
-          cle: 'ficheEleve.mouvements.contexte',
-        ),
+        dePrenom: deDevant(profil.prenom),
       ),
       indisponibleTitre: t.ficheEleve.mouvements.indisponibleTitre,
       indisponiblePhrase: t.ficheEleve.mouvements.indisponiblePhrase(
-        dePrenom: deDevant(
-          profil.prenom,
-          cle: 'ficheEleve.mouvements.indisponiblePhrase',
-        ),
+        dePrenom: deDevant(profil.prenom),
       ),
       erreurTitre: t.ficheEleve.mouvements.erreurTitre(
-        dePrenom: deDevant(
-          profil.prenom,
-          cle: 'ficheEleve.mouvements.erreurTitre',
-        ),
+        dePrenom: deDevant(profil.prenom),
       ),
       videTitre: t.ficheEleve.mouvements.videTitre,
       videPhrase: t.ficheEleve.mouvements.videPhrase(prenom: profil.prenom),
@@ -406,9 +397,8 @@ class _FiltrePersonne extends ConsumerWidget {
           sansEntreeNouvelle(
             context,
             () => unawaited(
-              GoRouter.of(
-                context,
-              ).replace<void>(Routes.ficheEleveSousPage(id, 'mouvements')),
+              GoRouter.of(context)
+                  .replace<void>(Routes.ficheEleveSousPage(id, 'mouvements')),
             ),
           );
         },

@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../i18n/strings.g.dart';
+import '../i18n/textes_par_code.g.dart';
 
 /// La reponse d'un geste qui a abouti, ou la lecture d'une reponse.
 @immutable
@@ -112,7 +113,7 @@ String phraseDuCode(Traductions t, String code, Map<String, Object?> params) {
 /// Le texte d'une cle de traduction, avec ses valeurs, ou `null` s'il manque
 /// ou ne peut pas s'ecrire.
 String? phraseDeCle(Traductions t, String cle, Map<String, Object?> params) {
-  final Object? brut = t.$meta.getTranslation(cle);
+  final Object? brut = texteParCode(t, cle);
   if (brut is String) {
     return brut.isEmpty ? null : brut;
   }

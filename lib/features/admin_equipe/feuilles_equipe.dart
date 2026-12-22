@@ -536,10 +536,7 @@ class _EtatAMotif extends ConsumerState<FeuilleAMotif>
         case GesteAMotif.retirer:
           await port.retirer(attribution: widget.cible, motif: motif, cle: c);
           return t.admin.equipe.feuille.retirer.retiree(
-            deNom: deDevant(
-              widget.nom,
-              cle: 'admin.equipe.feuille.retirer.retiree',
-            ),
+            deNom: deDevant(widget.nom),
           );
         case GesteAMotif.archiver:
           await port.archiverMission(id: widget.cible, motif: motif, cle: c);
@@ -556,12 +553,7 @@ class _EtatAMotif extends ConsumerState<FeuilleAMotif>
     final f = t.admin.equipe.feuille;
     final (String consequence, String bouton) = switch (widget.geste) {
       GesteAMotif.retirer => (
-        f.retirer.consequence(
-          deNom: deDevant(
-            widget.nom,
-            cle: 'admin.equipe.feuille.retirer.consequence',
-          ),
-        ),
+        f.retirer.consequence(deNom: deDevant(widget.nom)),
         f.retirer.retirer,
       ),
       GesteAMotif.archiver => (f.archiver.consequence, f.archiver.archiver),

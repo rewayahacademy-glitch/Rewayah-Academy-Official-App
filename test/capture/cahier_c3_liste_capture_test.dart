@@ -107,12 +107,7 @@ void main() {
               expect(find.text(ligne), findsNWidgets(2));
             } else {
               final String rappel = t.enseignant.journee
-                  .cahierObligatoireSeance(
-                    classe: deDevant(
-                      'An-Nour',
-                      cle: 'enseignant.journee.cahierObligatoireSeance',
-                    ),
-                  );
+                  .cahierObligatoireSeance(classe: deDevant('An-Nour'));
               // En arabe, la carte isole le detail entier (U+2068).
               expect(find.textContaining(rappel), findsOneWidget);
               await tester.ensureVisible(find.textContaining(rappel));

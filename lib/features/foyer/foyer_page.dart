@@ -806,10 +806,7 @@ class _ListeMembres extends ConsumerWidget {
               key: FoyerPage.voirDetailKey(profil.eleveId),
               libelle: t.foyer.finances.voirDetail,
               libelleSemantique: t.foyer.finances.voirDetailSemantique(
-                dePrenom: deDevant(
-                  profil.prenom,
-                  cle: 'foyer.finances.voirDetailSemantique',
-                ),
+                dePrenom: deDevant(profil.prenom),
               ),
               onPress: () =>
                   aller(Routes.ficheEleveSousPage(profil.eleveId, 'finances')),

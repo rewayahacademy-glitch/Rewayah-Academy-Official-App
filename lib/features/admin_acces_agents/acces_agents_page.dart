@@ -148,10 +148,7 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
     }
     _libelle.text = LibellesGroupe.insecable(
       t.admin.agents.libelleAuto(
-        dePrenom: deDevant(
-          qui.prenom.isEmpty ? qui.identifiant : qui.prenom,
-          cle: 'admin.agents.libelleAuto',
-        ),
+        dePrenom: deDevant(qui.prenom.isEmpty ? qui.identifiant : qui.prenom),
         date: ChampDate.ecrire(ref.read(horlogeFormulairesProvider)()),
         duree: _duree,
       ),

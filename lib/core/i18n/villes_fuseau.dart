@@ -8,6 +8,7 @@
 // renverse pas la phrase arabe qui le porte.
 
 import 'strings.g.dart';
+import 'textes_par_code.g.dart';
 
 final String _debutIsolat = String.fromCharCode(0x2068);
 final String _finIsolat = String.fromCharCode(0x2069);
@@ -39,7 +40,7 @@ String villeDuFuseauLibelle(String iana) {
   final String nu = iana.trim();
   final String? cle = cleVilleFuseau(nu);
   if (cle != null) {
-    final Object? libelle = t.$meta.getTranslation('commun.fuseaux.$cle');
+    final Object? libelle = texteParCode(t, 'commun.fuseaux.$cle');
     if (libelle is String && libelle.isNotEmpty) {
       return libelle;
     }

@@ -157,16 +157,10 @@ class _CorpsFinances extends ConsumerWidget {
       textes: (
         indisponibleTitre: t.ficheEleve.finances.indisponibleTitre,
         indisponiblePhrase: t.ficheEleve.finances.indisponiblePhrase(
-          dePrenom: deDevant(
-            profil.prenom,
-            cle: 'ficheEleve.finances.indisponiblePhrase',
-          ),
+          dePrenom: deDevant(profil.prenom),
         ),
         erreurTitre: t.ficheEleve.finances.erreurTitre(
-          dePrenom: deDevant(
-            profil.prenom,
-            cle: 'ficheEleve.finances.erreurTitre',
-          ),
+          dePrenom: deDevant(profil.prenom),
         ),
         videTitre: t.ficheEleve.finances.videTitre(prenom: profil.prenom),
         videPhrase: t.ficheEleve.finances.videPhrase,
@@ -195,10 +189,7 @@ class _CorpsFinances extends ConsumerWidget {
           );
         },
         semantiqueMouvements: t.ficheEleve.finances.voirMouvementsSemantique(
-          dePrenom: deDevant(
-            finance.prenom,
-            cle: 'ficheEleve.finances.voirMouvementsSemantique',
-          ),
+          dePrenom: deDevant(finance.prenom),
         ),
         onMouvements: () => unawaited(
           GoRouter.of(context).push<void>(
@@ -269,10 +260,7 @@ class _HistoriqueProfil extends ConsumerWidget {
         nature: NatureEtat.indisponible,
         titre: t.ficheEleve.mouvements.indisponibleTitre,
         phrase: t.ficheEleve.mouvements.indisponiblePhrase(
-          dePrenom: deDevant(
-            profil.prenom,
-            cle: 'ficheEleve.mouvements.indisponiblePhrase',
-          ),
+          dePrenom: deDevant(profil.prenom),
         ),
         dependance: erreur.dependance,
       );
@@ -285,10 +273,7 @@ class _HistoriqueProfil extends ConsumerWidget {
           : EtatSysteme(
               nature: NatureEtat.echecServeur,
               titre: t.ficheEleve.mouvements.erreurTitre(
-                dePrenom: deDevant(
-                  profil.prenom,
-                  cle: 'ficheEleve.mouvements.erreurTitre',
-                ),
+                dePrenom: deDevant(profil.prenom),
               ),
               onAction: relire,
             );
@@ -343,10 +328,7 @@ class _HistoriqueProfil extends ConsumerWidget {
                 key: FinancesElevePage.voirToutKey,
                 libelle: t.ficheEleve.finances.voirTout,
                 libelleSemantique: t.ficheEleve.finances.voirToutSemantique(
-                  dePrenom: deDevant(
-                    profil.prenom,
-                    cle: 'ficheEleve.finances.voirToutSemantique',
-                  ),
+                  dePrenom: deDevant(profil.prenom),
                 ),
                 onPress: () => unawaited(
                   GoRouter.of(context).push<void>(
@@ -462,7 +444,7 @@ class EtatsFinancesProfil extends ConsumerWidget {
       ),
     (final String m, null, null) => t.foyer.finances.manque(montant: m),
     (null, _, final String mo) => t.ficheEleve.finances.moisNonFinance(
-      deMois: deDevant(mo, cle: 'ficheEleve.finances.moisNonFinance'),
+      deMois: deDevant(mo),
     ),
     _ => t.ficheEleve.finances.sansManque,
   };

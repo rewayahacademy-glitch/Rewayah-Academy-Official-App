@@ -367,12 +367,7 @@ Future<BilanSuppression?> supprimerComptes(
   final bool oui = await ConfirmDestructive.demander(
     context,
     question: nomDuCompte != null
-        ? r.questionUn(
-            deNom: deDevant(
-              nomDuCompte,
-              cle: 'admin.comptes.retrait.questionUn',
-            ),
-          )
+        ? r.questionUn(deNom: deDevant(nomDuCompte))
         : r.questionPlusieurs(n: comptes.length),
     consequence: r.consequence,
     libelleConfirmer: un

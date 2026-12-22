@@ -238,8 +238,7 @@ class _Jours extends StatelessWidget {
       (s.enCoursA(maintenant) ||
           (s.statut == StatutSeance.planifiee &&
               s.debut.isAfter(maintenant) &&
-              remplacements[s.id]?.etat !=
-                  EtatRemplacementSeance.remplacee));
+              remplacements[s.id]?.etat != EtatRemplacementSeance.remplacee));
 
   @override
   Widget build(BuildContext context) {
@@ -278,10 +277,7 @@ class _Jours extends StatelessWidget {
                         if (_regardable(s, DateTime.now()))
                           EntreeAction(
                             libelle: t.admin.planning.o1.regarder(
-                              deClasse: deDevant(
-                                s.classe,
-                                cle: 'admin.planning.o1.regarder',
-                              ),
+                              deClasse: deDevant(s.classe),
                             ),
                             onChoix: () => onRegarder!(s),
                           ),
