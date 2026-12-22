@@ -170,6 +170,10 @@ import 'core/controle/port_tirage_controle.dart';
 import 'core/controle/port_tirage_controle_supabase.dart';
 import 'core/documents/carte_membre.dart';
 import 'core/documents/carte_membre_supabase.dart';
+import 'core/documents/documents_attestes.dart';
+import 'core/documents/documents_attestes_supabase.dart';
+import 'core/documents/liste_imprimee.dart';
+import 'core/documents/liste_imprimee_supabase.dart';
 import 'core/dossier/port_acces_pieces_kyc.dart';
 import 'core/dossier/port_acces_pieces_kyc_supabase.dart';
 import 'core/dossier/service_validation.dart';
@@ -858,6 +862,16 @@ List<Override> _surchargesAppReelle() => <Override>[
   portCarteMembreProvider.overrideWithValue(
     CarteMembreSupabase(Supabase.instance.client),
   ),
+  // DOCUMENTS-ATTESTES (22/12/2026) : les engagements signes et le certificat
+  // d'inscription (migration 20261222800000).
+  portDocumentsAttestesProvider.overrideWithValue(
+    DocumentsAttestesSupabase(Supabase.instance.client),
+  ),
+  // LISTES-IMPRIMEES (22/12/2026) : la trace d'une impression, et les moyens de
+  // joindre (`preparer_liste`, migration 20261222700000).
+  portListeImprimeeProvider.overrideWithValue(
+    ListeImprimeeSupabase(Supabase.instance.client),
+  ),
   // CAND-06 : le genre du titulaire, lu sur son profil pour choisir la variante
   // de la carte a partager (directeur, 22/10/2026). Jamais devine.
   portGenrePartageurProvider.overrideWithValue(
@@ -1477,6 +1491,11 @@ Future<void> _initialiserSupabase() async {
       // d'une invitation, dans le fragment, ne l'est plus.
       authOptions: const FlutterAuthClientOptions(
         detectSessionInUriPredicate: estRetourAuthentification,
+      ),
+      // LG-9 (22/12/2026) : sans delai, un envoi sur un reseau faible gardait
+      // son bouton en attente sans fin.
+      postgrestOptions: const PostgrestClientOptions(
+        requestTimeout: AppDelais.envoiMax,
       ),
       // Une session finie cote serveur ramene a « Se connecter » (prod du
       // 01/11/2026 : 401 en boucle, ecran sans issue).

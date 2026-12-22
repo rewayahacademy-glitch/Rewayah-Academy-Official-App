@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
+import 'package:rewayah_academy/core/router/retour_bureau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/badge_non_lu.dart';
@@ -322,9 +323,11 @@ void main() {
       await toucherVoirTout(tester);
       expect(find.byType(NotificationsPage), findsOneWidget);
       await _toucher(tester, find.text('Nouveau message de Sayyida Mariam'));
-      expect(_chemin(routeur), Routes.tuteurFilPour('fil-mariam'));
+      // Empilee, comme depuis la cloche : le retour rend la page quittee.
+      expect(cheminAffiche(routeur), Routes.tuteurFilPour('fil-mariam'));
       expect(find.byType(FilDiscussion), findsOneWidget);
-      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 1);
+      // L'onglet d'origine reste allume : c'est la que le retour ramene.
+      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 0);
       expect(tester.takeException(), isNull);
     });
   });

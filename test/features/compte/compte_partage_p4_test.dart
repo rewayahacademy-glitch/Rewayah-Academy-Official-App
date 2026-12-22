@@ -171,7 +171,6 @@ void main() {
         expect(find.byType(SettingRow), findsNothing);
         for (final String inerte in <String>[
           t.compte.nonDisponible,
-          t.compte.confidentialiteDetail,
           t.compte.fuseau,
           t.compte.habilitation,
           t.compte.notificationsCours,

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:qr_flutter/qr_flutter.dart' show QrCode;
 
+import '../marque/peinture_qr.dart';
 import '../theme/app_color_pair.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
+import 'brand_logo.dart';
 
 /// Le QR code d'un lien public de l'application, a viser avec l'appareil photo
 /// d'un autre appareil (page d'installation, « Utiliser un autre appareil »).
@@ -31,13 +33,9 @@ class QrLien extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final QrValidationResult lu = QrValidator.validate(
-      data: lien,
-      errorCorrectionLevel: QrErrorCorrectLevel.M,
-    );
-    final QrCode? code = lu.qrCode;
+    final QrCode? code = PeintreQrMarque.codeDe(lien);
     // Une adresse trop longue pour un QR : le lien en texte suffit.
-    if (!lu.isValid || code == null) return const SizedBox.shrink();
+    if (code == null) return const SizedBox.shrink();
     final AppPalette palette = AppPalette.of(context);
     final AppColorPair couleurs = palette.contenuQr;
     // La marge suit la taille du code (sa version depend de l'adresse).
@@ -56,18 +54,13 @@ class QrLien extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.all(marge),
-              child: QrImageView.withQr(
-                qr: code,
-                padding: EdgeInsets.zero,
-                size: cote - 2 * marge,
-                backgroundColor: couleurs.background,
-                eyeStyle: QrEyeStyle(
-                  eyeShape: QrEyeShape.square,
-                  color: couleurs.onBackground,
-                ),
-                dataModuleStyle: QrDataModuleStyle(
-                  dataModuleShape: QrDataModuleShape.square,
-                  color: couleurs.onBackground,
+              child: CustomPaint(
+                size: Size.square(cote - 2 * marge),
+                painter: PeintreQrMarque(
+                  code: code,
+                  fond: couleurs.background,
+                  encre: couleurs.onBackground,
+                  icone: BrandLogo.couleur(FondLogo.page),
                 ),
               ),
             ),

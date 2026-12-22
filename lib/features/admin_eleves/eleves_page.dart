@@ -27,6 +27,7 @@ import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_comptes.dart' show CompteAdmin;
 import '../../core/admin/service_groupes.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
+import '../../core/documents/liste_imprimee.dart';
 import '../../core/domain/enums.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
@@ -82,6 +83,8 @@ import '../admin_familles/familles_donnees.dart';
 import '../admin_personnes/dossier/feuille_confirmation.dart'
     show messageDeRefus;
 import '../foyer/photo_eleve.dart';
+import '../listes_imprimees/feuille_liste.dart';
+import '../listes_imprimees/sources_liste.dart';
 import 'libelles_eleves.dart';
 import 'noms_a_verifier_ui.dart';
 import 'suppression_compte.dart';
@@ -884,7 +887,33 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     ),
   );
 
-  Widget _commandes(RequeteEleves requete, bool bureau, Widget menus) {
+  /// La liste de l'ecran, a imprimer : memes filtres, meme ordre.
+  SourceListe _sourceImprimee(
+    RequeteEleves requete,
+    PageCurseur<LigneEleve> page,
+  ) => sourceEleves(
+    lues: <LigneEleve>[...page.lignes, ..._suite],
+    total: page.total,
+    cochees: _choisis.values,
+    precision: requete.vue == VueEleves.tous ? null : _libelleVue(requete.vue),
+    page: (String? curseur) => ref
+        .read(portElevesProvider)
+        .lister(
+          requete.vue,
+          recherche: requete.recherche.isEmpty ? null : requete.recherche,
+          filtre: requete.filtre,
+          tri: requete.tri,
+          curseur: curseur,
+          taille: 100,
+        ),
+  );
+
+  Widget _commandes(
+    RequeteEleves requete,
+    bool bureau,
+    Widget menus,
+    PageCurseur<LigneEleve> page,
+  ) {
     final Widget vues = SelecteurSection<VueEleves>(
       key: const ValueKey<String>('eleves-vues'),
       libelle: t.ge.eleves.vues,
@@ -927,6 +956,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         onPress: () => setState(() => _fuseau = !_fuseau),
       ),
     ];
+    // Une liste vide ne s'imprime pas.
+    final Widget imprimer = page.lignes.isEmpty
+        ? const SizedBox.shrink()
+        : LienImprimerListe(source: () => _sourceImprimee(requete, page));
     if (bureau) {
       // La ligne du titre ne garde que les menus (avec la recherche, la coque
       // ecrasait le titre a 1280 et debordait a 1440) ; la recherche et
@@ -949,6 +982,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
                 ),
               ),
               Ecart.hMd,
+              imprimer,
+              Ecart.hMd,
               _boutonVues(requete),
             ],
           ),
@@ -966,9 +1001,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         // rangee ne porte que des puces de filtre.
         recherche,
         Ecart.vSm,
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: _boutonVues(requete),
+        Wrap(
+          spacing: AppSpacing.lg,
+          children: <Widget>[_boutonVues(requete), imprimer],
         ),
         Ecart.vSm,
         // Verificateur de #951 : au telephone, le mode liste (trois puces puis
@@ -1088,7 +1123,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
           ),
           Ecart.vMd,
         ],
-        _commandes(requete, bureau, menus),
+        _commandes(requete, bureau, menus, page),
       ],
     );
 

@@ -15,8 +15,6 @@ library;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
-
 import '../../core/documents/carte_membre.dart';
 import '../../core/documents/format_page.dart';
 import '../../core/i18n/strings.g.dart';
@@ -28,6 +26,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/ornement_marque.dart';
 import '../fiche_partage/decor_fiche.dart';
+import '../fiche_partage/decor_papier.dart';
 import 'textes_carte.dart';
 
 /// Les couleurs d'un espace : le fond, la bande du role et le logo qui s'y lit.
@@ -169,6 +168,10 @@ abstract final class MesuresCarte {
 
   /// Un texte qui ne descend jamais sous 6 points.
   static const double petit = 23;
+
+  /// Le micro-texte grave autour de la porte : un repere, jamais une
+  /// information (le matricule et le code se lisent en grand a cote).
+  static const double micro = 11;
 }
 
 /// Le recto : le logo, le nom, le role, le matricule, et la personne dans la
@@ -211,7 +214,11 @@ class RectoCarte extends StatelessWidget {
           top: MesuresCarte.hautPorte,
           bottom: 0,
           width: MesuresCarte.porte,
-          child: PorteCarte(robe: robe, photo: photo),
+          child: _ContourPorte(
+            robe: robe,
+            texte: 'REWAYAH ACADEMY ${faits.matricule}',
+            child: PorteCarte(robe: robe, photo: photo),
+          ),
         ),
         PositionedDirectional(
           start: m,
@@ -221,7 +228,7 @@ class RectoCarte extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              LogoCarte(hauteur: MesuresCarte.logo, fond: robe.logo),
+              LogoCale(hauteur: MesuresCarte.logo, fond: robe.logo),
               Expanded(
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -321,39 +328,18 @@ class VersoCarte extends StatelessWidget {
           top: MesuresCarte.hautPorte,
           bottom: 0,
           width: MesuresCarte.porte,
-          child: _PorteOuverte(
-            contour: robe.surPapier,
-            child: Column(
-              children: <Widget>[
-                const Expanded(
-                  child: Center(
-                    child: BrandLogo(
-                      variante: VarianteLogo.symbole,
-                      hauteur: MesuresCarte.logo,
-                    ),
-                  ),
-                ),
-                QrImageView(
+          child: _ContourPorte(
+            robe: robe,
+            texte: 'REWAYAH ACADEMY ${faits.codeLisible ?? ''}'.trim(),
+            child: _PorteOuverte(
+              contour: robe.surPapier,
+              child: Center(
+                child: QrPapier(
                   key: cleQr,
-                  data: lienVerification(
-                    faits.langue,
-                    faits.code ?? '',
-                  ).toString(),
-                  padding: EdgeInsets.zero,
-                  size: MesuresCarte.qr,
-                  errorCorrectionLevel: QrErrorCorrectLevel.M,
-                  backgroundColor: AppPaletteFiche.papier.background,
-                  eyeStyle: QrEyeStyle(
-                    eyeShape: QrEyeShape.square,
-                    color: AppPaletteFiche.papier.onBackground,
-                  ),
-                  dataModuleStyle: QrDataModuleStyle(
-                    dataModuleShape: QrDataModuleShape.square,
-                    color: AppPaletteFiche.papier.onBackground,
-                  ),
+                  lien: lienVerification(faits.langue, faits.code ?? ''),
+                  cote: MesuresCarte.qr,
                 ),
-                const SizedBox(height: m),
-              ],
+              ),
             ),
           ),
         ),
@@ -420,39 +406,6 @@ class _FaceCarte extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Le logo cale sur la marge : sa zone de protection deborde dans la marge, le
-/// dessin, lui, s'aligne sur le texte.
-class LogoCarte extends StatelessWidget {
-  /// Cree le logo.
-  const LogoCarte({required this.hauteur, required this.fond, super.key});
-
-  /// La hauteur du dessin.
-  final double hauteur;
-
-  /// Le fond qui le porte.
-  final FondLogo fond;
-
-  @override
-  Widget build(BuildContext context) {
-    final double zone = hauteur * BrandLogo.zoneProtection;
-    final double largeur =
-        hauteur * BrandLogo.dessin(VarianteLogo.horizontal).proportion;
-    return SizedBox(
-      width: largeur,
-      height: hauteur,
-      child: OverflowBox(
-        maxWidth: largeur + 2 * zone,
-        maxHeight: hauteur + 2 * zone,
-        child: BrandLogo(
-          variante: VarianteLogo.horizontal,
-          hauteur: hauteur,
-          fond: fond,
-        ),
-      ),
-    );
-  }
 }
 
 /// La porte du recto : la photo de la personne debout dans l'arche du logo ;
@@ -522,6 +475,32 @@ class OrnementCarte extends StatelessWidget {
   );
 }
 
+/// Le micro-texte grave autour de la porte : le nom de l'academie et le numero
+/// de la carte, en lettres d'un millimetre.
+class _ContourPorte extends StatelessWidget {
+  const _ContourPorte({
+    required this.robe,
+    required this.texte,
+    required this.child,
+  });
+
+  final RobeCarte robe;
+  final String texte;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    foregroundPainter: PeintreTexteDePorte(
+      texte: texte,
+      ecart: AppSpacing.sm,
+      style: AppTypography.microDePorte(
+        StylesCarte.latin(MesuresCarte.micro),
+      ).copyWith(color: robe.bande.background),
+    ),
+    child: child,
+  );
+}
+
 /// La porte blanche du verso.
 class _PorteOuverte extends StatelessWidget {
   const _PorteOuverte({required this.contour, required this.child});
@@ -561,22 +540,6 @@ class _PeintrePorte extends CustomPainter {
 
   @override
   bool shouldRepaint(_PeintrePorte ancien) => ancien.contour != contour;
-}
-
-/// L'arche du logo a la largeur de [taille], ses montants prolonges jusqu'au
-/// bas : la porte se tient debout, sa courbe n'est jamais etiree.
-Path cheminPorte(Size taille) {
-  final double echelle = taille.width / largeurArc;
-  final double pied = hauteurArc * echelle;
-  final Path arche = cheminArcLogo.transform(
-    (Matrix4.identity()..scaleByDouble(echelle, echelle, 1, 1)).storage,
-  );
-  if (pied >= taille.height) return arche;
-  return Path.combine(
-    PathOperation.union,
-    arche,
-    Path()..addRect(Rect.fromLTRB(0, pied - 1, taille.width, taille.height)),
-  );
 }
 
 /// La decoupe d'une photo dans la porte.

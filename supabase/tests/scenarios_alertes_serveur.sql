@@ -55,10 +55,14 @@ SELECT pg_temp.u(x.id), x.mat, x.role::public.app_role, x.prenom, 'ALS', x.statu
    ('b3','ALS-ENS-03','teacher','Bilal','provisional_active','male'),
    ('b4','ALS-ENS-04','teacher','Hamza','provisional_active','male'),
    ('b5','ALS-ENS-05','teacher','Zayd','provisional_active','male')) AS x(id, mat, role, prenom, statut, genre);
-INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
- (pg_temp.u('c1'), pg_temp.u('b1'), 'enfant', 6, 'An-Nour ALS', 1, 8, 'Europe/Paris'),
- (pg_temp.u('c2'), pg_temp.u('b2'), 'enfant', 6, 'Al-Fajr ALS', 2, 8, 'Europe/Paris'),
- (pg_temp.u('c3'), pg_temp.u('b3'), 'enfant', 6, 'Al-Huda ALS', 3, 8, 'Europe/Paris');
+-- Le jour de chaque classe est a trois jours d'aujourd'hui : ses seances creees
+-- d'avance ne tombent jamais sur les cours en cours ci-dessous (22/12/2026 : un
+-- mardi entre 6 h et 8 h, heure universelle, la classe du mardi les croisait).
+INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
+SELECT pg_temp.u(x.id), pg_temp.u(x.enseignant), 'enfant', 6, x.libelle,
+       1 + (extract(isodow FROM now())::integer + 2) % 7, 8, 'Europe/Paris'
+  FROM (VALUES ('c1', 'b1', 'An-Nour ALS'), ('c2', 'b2', 'Al-Fajr ALS'), ('c3', 'b3', 'Al-Huda ALS'))
+       AS x(id, enseignant, libelle);
 
 -- Trois cours en cours (b1, b2, b3), un cours termine (b1), un entretien en cours (b4).
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, status, groupe_id) VALUES

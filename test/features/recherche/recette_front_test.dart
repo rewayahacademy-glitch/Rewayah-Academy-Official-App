@@ -35,13 +35,13 @@ import 'package:rewayah_academy/features/recherche/domaines/classes_supports/mot
 import 'package:rewayah_academy/features/recherche/domaines/enseignants_pedagogie_controle/moteurs_enseignants_pedagogie_controle.dart';
 import 'package:rewayah_academy/features/recherche/domaines/familles_eleves/moteurs_familles_eleves.dart';
 import 'package:rewayah_academy/features/recherche/domaines/familles_eleves/port_resolution_ra.dart';
-import 'package:rewayah_academy/features/recherche/domaines/finance_communications/moteurs_finance_communications.dart';
 
 import '../../support/demo/communications/com_messages_demo.dart';
 import '../../support/demo/communications/com_studio_demo.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
 import '../../support/demo/comptable/encaissements_demo.dart';
 import '../../support/demo/mode_demonstration.dart';
+import '../../support/demo/recherche/moteurs_finance_communications.dart';
 
 final DateTime _maintenant = DateTime(2026, 10, 11, 18);
 

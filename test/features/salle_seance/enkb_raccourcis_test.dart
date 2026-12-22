@@ -8,11 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/features/compte/compte_page.dart';
 import 'package:rewayah_academy/features/salle_seance/actions_seance.dart';
-import 'package:rewayah_academy/features/salle_seance/libelles_salle_b.dart';
 import 'package:rewayah_academy/features/salle_seance/panneau_eleves.dart';
 import 'package:rewayah_academy/features/salle_seance/salle_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/selecteur_ressources.dart';
@@ -258,8 +258,8 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text(LibellesSalleB.raccourcisTitre), findsOneWidget);
-      expect(find.text(LibellesSalleB.raccourcisDetail), findsOneWidget);
+      expect(find.text(t.raccourcisSalle.titre), findsOneWidget);
+      expect(find.text(t.raccourcisSalle.detail), findsOneWidget);
       final Finder bascule = find.descendant(
         of: find.byKey(const ValueKey<String>('reglage-raccourcis-salle')),
         matching: find.byType(Switch),

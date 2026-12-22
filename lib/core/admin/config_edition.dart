@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../i18n/isolat_bidi.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
+import '../reseau/message_serveur.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/action_principale.dart';
 import '../widgets/app_bottom_sheet.dart';
@@ -318,7 +318,7 @@ class _FeuilleEntiereEtat extends State<_FeuilleEntiere> {
       widget.onSucces();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(() => _erreur = widget.erreurEcriture(_message(erreur)));
+      setState(() => _erreur = widget.erreurEcriture(messageServeur(erreur)));
     } finally {
       if (mounted) setState(() => _envoi = false);
     }
@@ -438,7 +438,7 @@ class _ConfigLigneBooleenneEtat extends ConsumerState<ConfigLigneBooleenne> {
       widget.onEcrit();
     } catch (erreur) {
       if (mounted) {
-        setState(() => _erreur = widget.erreurEcriture(_message(erreur)));
+        setState(() => _erreur = widget.erreurEcriture(messageServeur(erreur)));
       }
     }
   }
@@ -469,17 +469,4 @@ class _ConfigLigneBooleenneEtat extends ConsumerState<ConfigLigneBooleenne> {
       ],
     );
   }
-}
-
-String _message(Object erreur) {
-  // Un refus du serveur : son seul message, jamais « code: …, details: Bad
-  // Request, hint: null » (capture R3 de la PR 128, 01/11/2026).
-  if (erreur case PostgrestException(:final String message)) {
-    return message;
-  }
-  final String brut = erreur.toString();
-  final int deuxPoints = brut.indexOf(': ');
-  return deuxPoints >= 0 && deuxPoints + 2 < brut.length
-      ? brut.substring(deuxPoints + 2)
-      : brut;
 }

@@ -46,6 +46,7 @@ import '../../admin_eleves/noms_a_verifier_ui.dart';
 import '../../foyer/fiche_eleve_page.dart' show SurfaceFiche;
 import 'corrections_eleve_dossier.dart'
     show RelancerFamille, ouvrirChangerPhoto;
+import 'depart_dossier.dart';
 import 'fournisseurs_dossier.dart';
 import 'libelles_dossier.dart';
 import 'menu_corrections_dossier.dart' show peutCorriger;
@@ -208,6 +209,12 @@ class TeteDossier extends ConsumerWidget {
             ],
             Ecart.vLg,
             _Manque(dossier: d, fiche: fiche),
+            // LG-13 : le dernier geste de la carte, jamais le premier.
+            LienDepart(
+              eleveId: fiche.id,
+              prenom: fiche.prenom ?? '',
+              depart: d.depart,
+            ),
           ],
         ),
       ),

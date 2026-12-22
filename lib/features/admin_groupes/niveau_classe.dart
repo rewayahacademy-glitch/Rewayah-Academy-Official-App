@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/admin/service_plan_classe.dart';
 import '../../core/admin/service_programme.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/reseau/message_serveur.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -18,8 +19,6 @@ import '../../core/widgets/pressable.dart';
 import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/selecteur_niveau_programme.dart';
 import '../../core/widgets/skeleton.dart';
-import '../admin_pedagogie_programmes/feuille_contenu_niveau.dart'
-    show messageMetier;
 
 /// PLAN-DE-CLASSE A : la ligne « Etape » de la fiche d'une classe, cote
 /// direction. Le serveur dit l'etape de la classe et combien de ses membres
@@ -202,7 +201,7 @@ class ApercuLimite extends ConsumerWidget {
 /// qu'il reste a faire (K-59). Le message brut n'est repris que pour un refus
 /// inconnu.
 String refusPlanClasse(Object erreur, String Function(String brut) generique) {
-  final String message = messageMetier(erreur).trim();
+  final String message = messageServeur(erreur).trim();
   final r = t.admin.planClasse.refus;
   if (message.startsWith('date_future')) return r.dateFuture;
   if (message.startsWith('date_sous_plancher')) {

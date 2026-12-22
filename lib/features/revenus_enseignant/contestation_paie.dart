@@ -297,7 +297,8 @@ class _FeuilleContestationPaieEtat
       });
       _relire();
       await Future<void>.delayed(AppMouvement.reussiteMaintien);
-      if (mounted) Navigator.of(context).maybePop();
+      // Envoye : rien a perdre, la feuille se ferme sans demander.
+      if (mounted) Navigator.of(context).pop();
     } on ExamenPaieRefuse catch (e) {
       if (!mounted) return;
       setState(() {

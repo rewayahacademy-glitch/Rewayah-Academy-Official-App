@@ -188,7 +188,11 @@ class LigneCloche extends StatelessWidget {
                       // Deux lignes de texte au plus (regle 3) : le titre et
                       // sa ligne ; a texte agrandi, le titre peut prendre les
                       // deux, sans ligne de texte.
-                      maxLines: agrandi ? 2 : 1,
+                      // LG-31 : sans ligne de texte dessous, le titre prend
+                      // les deux lignes permises.
+                      maxLines: agrandi || (texte?.trim().isEmpty ?? true)
+                          ? 2
+                          : 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

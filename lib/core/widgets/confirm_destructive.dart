@@ -126,6 +126,7 @@ class ConfirmDestructive extends StatelessWidget {
     final bool? reponse = await AppBottomSheet.ouvrir<bool>(
       context,
       titre: question,
+      gardeSaisie: false,
       constructeur: (BuildContext contexte) => ConfirmDestructive(
         question: question,
         consequence: consequence,

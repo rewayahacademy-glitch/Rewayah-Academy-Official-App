@@ -8,10 +8,12 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:qr_flutter/qr_flutter.dart' show QrCode;
 
 import '../../core/icons/app_icons.dart';
+import '../../core/marque/contact_academie.dart';
 import '../../core/marque/logo_traces.g.dart';
+import '../../core/marque/peinture_qr.dart';
 import '../../core/marque/trace_svg.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
@@ -19,6 +21,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/avatar_tile.dart';
 import '../../core/widgets/brand_logo.dart';
+import 'decor_papier.dart' show TexteMele;
 import 'textes_fiche.dart' show insecableAuTrait;
 
 /// Le pied de page des affiches (skill `affiches-rewayah`, section D.8),
@@ -38,8 +41,12 @@ class PiedMedaillon extends StatelessWidget {
     required this.mention,
     required this.styleReseaux,
     required this.styleMention,
+    this.comptes = reseaux,
     super.key,
   });
+
+  /// La rangee du pied : [reseaux], ou [joindre] sur un papier officiel.
+  final List<(List<AppIcon>, String)> comptes;
 
   /// La couleur du fond de la fiche, au-dessus du pied : celle de l'anneau.
   final AppColorPair fond;
@@ -81,6 +88,14 @@ class PiedMedaillon extends StatelessWidget {
         (<AppIcon>[AppIcons.reseauX], '@rewayahA48452'),
       ];
 
+  /// Comment joindre l'academie : un papier officiel se verifie et s'ecrit,
+  /// il ne se suit pas.
+  static const List<(List<AppIcon>, String)> joindre =
+      <(List<AppIcon>, String)>[
+        (<AppIcon>[AppIcons.langue], ContactAcademie.site),
+        (<AppIcon>[AppIcons.whatsapp], ContactAcademie.whatsapp),
+      ];
+
   /// La cle du pied de page.
   static const Key cle = ValueKey<String>('fiche-pied-medaillon');
 
@@ -111,14 +126,14 @@ class PiedMedaillon extends StatelessWidget {
           key: cleReseaux,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            for (int i = 0; i < reseaux.length; i++) ...<Widget>[
+            for (int i = 0; i < comptes.length; i++) ...<Widget>[
               if (i > 0) const SizedBox(width: AppSpacing.xxxl),
-              for (final AppIcon icone in reseaux[i].$1) ...<Widget>[
+              for (final AppIcon icone in comptes[i].$1) ...<Widget>[
                 pastille(icone),
                 Ecart.hSm,
               ],
               Text(
-                reseaux[i].$2,
+                comptes[i].$2,
                 maxLines: 1,
                 style: AppPaletteFiche.violetProfond.applyTo(
                   styleReseaux.copyWith(fontSize: 22, height: 1),
@@ -272,8 +287,10 @@ class BilletQr extends StatelessWidget {
               child: child,
             ),
           ),
-          SizedBox(
+          Container(
             width: talon,
+            // La plaque blanche ne touche jamais le bord du billet.
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: Center(
               child: DecoratedBox(
                 key: cleQr,
@@ -283,27 +300,44 @@ class BilletQr extends StatelessWidget {
                 child: Padding(
                   // La zone de silence du QR : 12 points de blanc.
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  child: QrImageView(
-                    data: lien.toString(),
-                    padding: EdgeInsets.zero,
-                    size: coteQr,
-                    errorCorrectionLevel: QrErrorCorrectLevel.M,
-                    backgroundColor: AppPaletteFiche.papier.background,
-                    eyeStyle: QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: AppPaletteFiche.papier.onBackground,
-                    ),
-                    dataModuleStyle: QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: AppPaletteFiche.papier.onBackground,
-                    ),
-                  ),
+                  child: QrPapier(lien: lien, cote: coteQr),
                 ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Le QR d'un papier ou d'une affiche, l'icone du logo en son centre ; rien pour
+/// une adresse trop longue (elle est toujours ecrite a cote).
+class QrPapier extends StatelessWidget {
+  /// Cree le QR de [lien].
+  const QrPapier({required this.lien, required this.cote, super.key});
+
+  /// Le lien encode.
+  final Uri lien;
+
+  /// Le cote, sans marge.
+  final double cote;
+
+  @override
+  Widget build(BuildContext context) {
+    final QrCode? code = PeintreQrMarque.codeDe(lien.toString());
+    return SizedBox.square(
+      dimension: cote,
+      child: code == null
+          ? null
+          : CustomPaint(
+              painter: PeintreQrMarque(
+                code: code,
+                fond: AppPaletteFiche.papier.background,
+                encre: AppPaletteFiche.papier.onBackground,
+                icone: BrandLogo.couleur(FondLogo.page),
+              ),
+            ),
     );
   }
 }
@@ -365,8 +399,13 @@ class BandeSituation extends StatelessWidget {
     required this.texte,
     required this.style,
     this.couleur = AppPaletteFiche.lavande,
+    this.surPapier = false,
     super.key,
   });
+
+  /// Vrai sur un papier de l'academie : un code ou un nombre pose dans une
+  /// phrase arabe garde la police latine des papiers.
+  final bool surPapier;
 
   /// Le mot de la situation.
   final String texte;
@@ -400,7 +439,9 @@ class BandeSituation extends StatelessWidget {
             AppSpacing.xl,
             AppSpacing.xs,
           ),
-          child: Text(texte, key: cle, style: couleur.applyTo(style)),
+          child: surPapier
+              ? TexteMele(texte, key: cle, style: couleur.applyTo(style))
+              : Text(texte, key: cle, style: couleur.applyTo(style)),
         ),
       ),
     );

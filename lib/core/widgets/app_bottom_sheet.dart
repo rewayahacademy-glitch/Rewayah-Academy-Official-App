@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 
 import '../accessibilite/effacement_barre_basse.dart';
 import '../accessibilite/texte_sans_coupure.dart';
+import '../formulaires/garde_saisie.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../mouvement/app_transitions.dart';
@@ -91,7 +92,13 @@ class AppBottomSheet extends StatefulWidget {
     this.hauteurPleineSi,
     this.rechercheFixe,
     this.enteteVisibleSi,
+    this.gardeSaisie = true,
   });
+
+  /// LG-7 (22/12/2026) : un texte ecrit par la personne ne se perd pas quand
+  /// la feuille se ferme ([GardeSaisie]). Faux pour une feuille dont le champ
+  /// n'est pas un travail (le mot a recopier d'une confirmation).
+  final bool gardeSaisie;
 
   /// FLUIDITE-2 (arbitrage du pilote du 04/12/2026, point 3a) : quand il
   /// est donne, c'est lui, et non [hauteurPleineSi], qui dit si
@@ -300,6 +307,7 @@ class AppBottomSheet extends StatefulWidget {
     ValueListenable<bool>? hauteurPleineSi,
     ValueListenable<TextEditingValue>? rechercheFixe,
     ValueListenable<bool>? enteteVisibleSi,
+    bool gardeSaisie = true,
   }) {
     final AppPalette palette = AppPalette.of(context);
     // WEB-BUREAU (B9, P2 ; M3 bottom sheets : « Use bottom sheets in compact
@@ -354,6 +362,7 @@ class AppBottomSheet extends StatefulWidget {
               hauteurPleineSi: hauteurPleineSi,
               rechercheFixe: rechercheFixe,
               enteteVisibleSi: enteteVisibleSi,
+              gardeSaisie: gardeSaisie,
               child: constructeur(contexte),
             ),
           ),
@@ -442,6 +451,7 @@ class AppBottomSheet extends StatefulWidget {
               hauteurPleineSi: hauteurPleineSi,
               rechercheFixe: rechercheFixe,
               enteteVisibleSi: enteteVisibleSi,
+              gardeSaisie: gardeSaisie,
               child: constructeur(contexte),
             ),
           ),
@@ -695,10 +705,13 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext contexte, BoxConstraints contraintes) =>
-        _construire(contexte, contraintes.maxHeight),
-  );
+  Widget build(BuildContext context) {
+    final Widget feuille = LayoutBuilder(
+      builder: (BuildContext contexte, BoxConstraints contraintes) =>
+          _construire(contexte, contraintes.maxHeight),
+    );
+    return widget.gardeSaisie ? GardeSaisie(child: feuille) : feuille;
+  }
 
   /// La hauteur mesuree de la colonne de la surface (sans ses marges).
   double? _hauteurColonne;

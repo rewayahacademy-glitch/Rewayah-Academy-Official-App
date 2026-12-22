@@ -329,11 +329,24 @@ abstract final class AppTypography {
         AppFontFamily.arabeInterface,
       ],
       fontWeight: FontWeight.w400,
-      fontVariations: const <FontVariation>[],
+      // Le Naskh n'a pas d'axes : la graisse de [base] ne sert qu'au latin
+      // pose dans une phrase arabe, qui sinon tombait en extra-maigre.
       letterSpacing: 0,
       height: interligne < 1.5 ? 1.5 : interligne,
     );
   }
+
+  /// Le latin et les chiffres poses dans un texte de [communication] en arabe :
+  /// Plus Jakarta Sans, a [taille].
+  static TextStyle latinDansCommunication(
+    TextStyle base, {
+    required double taille,
+  }) => base.copyWith(fontFamily: AppFontFamily.corps, fontSize: taille);
+
+  /// Le micro-texte qui suit le trait d'une porte : un peu d'air entre les
+  /// lettres, que la courbe rapproche.
+  static TextStyle microDePorte(TextStyle base) =>
+      base.copyWith(letterSpacing: 1);
 
   /// VT-F (maquette de la vitrine) : la taille de l'heure d'une carte, plus
   /// grande que les chiffres du theme (36). Un seul endroit.

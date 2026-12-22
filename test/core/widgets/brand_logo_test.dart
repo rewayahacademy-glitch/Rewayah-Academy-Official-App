@@ -244,23 +244,38 @@ void main() {
     });
   });
 
-  testWidgets('jamais retourne en arabe', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      hoteTheme(
-        const Directionality(
-          textDirection: TextDirection.rtl,
-          child: BrandLogo(variante: VarianteLogo.horizontal, hauteur: 32),
+  testWidgets(
+    'en arabe, le symbole passe a droite du nom, sans etre retourne',
+    (WidgetTester tester) async {
+      Future<Size> poser(TextDirection sens) async {
+        await tester.pumpWidget(
+          hoteTheme(
+            Directionality(
+              textDirection: sens,
+              child: const BrandLogo(
+                variante: VarianteLogo.horizontal,
+                hauteur: 32,
+              ),
+            ),
+          ),
+        );
+        return tester.getSize(find.byType(BrandLogo));
+      }
+
+      final Size gauche = await poser(TextDirection.ltr);
+      expect(_peintre(tester).symboleADroite, isFalse);
+      // La meme boite : seuls les deux blocs changent de place.
+      expect(await poser(TextDirection.rtl), gauche);
+      expect(_peintre(tester).symboleADroite, isTrue);
+      expect(
+        find.descendant(
+          of: find.byType(BrandLogo),
+          matching: find.byType(Transform),
         ),
-      ),
-    );
-    expect(
-      find.descendant(
-        of: find.byType(BrandLogo),
-        matching: find.byType(Transform),
-      ),
-      findsNothing,
-    );
-  });
+        findsNothing,
+      );
+    },
+  );
 }
 
 double logoProportion(VarianteLogo v) => BrandLogo.dessin(v).proportion;

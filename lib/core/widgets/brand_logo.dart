@@ -48,8 +48,10 @@ enum FondLogo {
 /// - **zone de protection** : 25 % de la hauteur du logo libres de chaque
 ///   cote, comprise dans la taille du composant ;
 /// - **couleur** lue dans les jetons d'apres [fond], jamais dans l'ecran ;
-/// - **jamais retourne** en arabe : le dessin ne suit pas `Directionality`
-///   (c'est l'appelant qui le pose au debut de ligne, `start`).
+/// - **en arabe, le symbole passe a droite du nom** (directeur, 22/12/2026, et
+///   06/11/2026 pour le site, `site-public/logo_rtl.py`) : les deux blocs du
+///   logo horizontal changent de place, a la meme distance. Aucun trace n'est
+///   retourne ni redessine : la porte et les lettres gardent leur sens.
 ///
 /// Semantique : avec [onAccueil], c'est le logo d'en-tete, seul cliquable, un
 /// lien lu « Rewayah Academy, accueil » ; avec [libelle], une image nommee
@@ -167,6 +169,7 @@ class BrandLogo extends StatelessWidget {
         variante: variante,
         hauteur: hauteur,
         couleur: couleur(fond),
+        symboleADroite: Directionality.maybeOf(context) == TextDirection.rtl,
       ),
     );
     final VoidCallback? accueil = onAccueil;
@@ -195,8 +198,12 @@ class LogoPeint extends LeafRenderObjectWidget {
     required this.variante,
     required this.hauteur,
     required this.couleur,
+    this.symboleADroite = false,
     super.key,
   });
+
+  /// Vrai en arabe : le symbole du logo horizontal se tient a droite du nom.
+  final bool symboleADroite;
 
   /// La variante souhaitee.
   final VarianteLogo variante;
@@ -209,14 +216,15 @@ class LogoPeint extends LeafRenderObjectWidget {
 
   @override
   RenduLogo createRenderObject(BuildContext context) =>
-      RenduLogo(variante, hauteur, couleur);
+      RenduLogo(variante, hauteur, couleur, symboleADroite: symboleADroite);
 
   @override
   void updateRenderObject(BuildContext context, RenduLogo renderObject) {
     renderObject
       ..variante = variante
       ..hauteur = hauteur
-      ..couleur = couleur;
+      ..couleur = couleur
+      ..symboleADroite = symboleADroite;
   }
 }
 
@@ -225,7 +233,20 @@ class LogoPeint extends LeafRenderObjectWidget {
 /// protection, et peint les traces a l'echelle homogene.
 class RenduLogo extends RenderBox {
   /// Cree le rendu.
-  RenduLogo(this._variante, this._hauteur, this._couleur);
+  RenduLogo(
+    this._variante,
+    this._hauteur,
+    this._couleur, {
+    this._symboleADroite = false,
+  });
+
+  /// Les premiers traces du logo horizontal dessinent le symbole, les autres
+  /// le nom ; l'un et l'autre se touchent a ces abscisses du `viewBox` (les
+  /// memes que `site-public/logo_rtl.py`).
+  static const int _tracesSymbole = 2;
+  static const double _finSymbole = 290;
+  static const double _debutNom = 347;
+  static const double _finNom = 1026;
 
   VarianteLogo _variante;
   double _hauteur;
@@ -251,6 +272,22 @@ class RenduLogo extends RenderBox {
     if (valeur == _couleur) return;
     _couleur = valeur;
     markNeedsPaint();
+  }
+
+  /// Vrai en arabe : le symbole a droite du nom.
+  bool get symboleADroite => _symboleADroite;
+  bool _symboleADroite;
+  set symboleADroite(bool valeur) {
+    if (valeur == _symboleADroite) return;
+    _symboleADroite = valeur;
+    markNeedsPaint();
+  }
+
+  /// Le deplacement du trace de rang [i] : nul, sauf pour le logo horizontal en
+  /// arabe, dont le nom puis le symbole changent de place.
+  double _decalage(VarianteLogo rendue, int i) {
+    if (!_symboleADroite || rendue != VarianteLogo.horizontal) return 0;
+    return i < _tracesSymbole ? _finNom - _finSymbole : -_debutNom;
   }
 
   /// La variante reellement rendue a la derniere mise en page.
@@ -312,14 +349,18 @@ class RenduLogo extends RenderBox {
       ..save()
       ..translate(offset.dx + marge, offset.dy + marge)
       ..scale(echelle);
-    for (final String trace in d.traces) {
-      canvas.drawPath(
-        _chemins.putIfAbsent(
-          trace,
-          () => cheminDepuisTrace(trace, pairImpair: d.pairImpair),
-        ),
-        peinture,
-      );
+    for (final (int i, String trace) in d.traces.indexed) {
+      final double dx = _decalage(_rendu.$1, i);
+      canvas
+        ..translate(dx, 0)
+        ..drawPath(
+          _chemins.putIfAbsent(
+            trace,
+            () => cheminDepuisTrace(trace, pairImpair: d.pairImpair),
+          ),
+          peinture,
+        )
+        ..translate(-dx, 0);
     }
     canvas.restore();
   }

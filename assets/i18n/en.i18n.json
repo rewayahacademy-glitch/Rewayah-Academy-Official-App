@@ -1,5 +1,6 @@
 {
   "commun": {
+    "suiteEchec": "The rest did not load. Try again.",
     "nouveau": "New",
     "langue": {
       "systeme": "System",
@@ -37,6 +38,7 @@
     "erreurElement": "This item could not be displayed. Try again in a moment.",
     "reessayer": "Try again",
     "chargement": "Loading",
+    "sansReponse": "the answer did not arrive. Check whether it was saved before trying again.",
     "changementNonConfirme": {
       "reseau": "Change not confirmed: this device's connection is down or too slow. It is back as it was; try again when the connection returns.",
       "indisponible": "Change not confirmed: Rewayah cannot process it right now. It is back as it was; try again in a few minutes.",
@@ -79,7 +81,7 @@
       "erreurEleveTitre": "The student list could not be loaded",
       "erreurEnseignantTitre": "The teacher list could not be loaded",
       "erreurObservableTitre": "The list of people could not be loaded",
-      "erreurDetail": "Probable cause: the connection to the server was interrupted (not confirmed). Try again in a moment.",
+      "erreurDetail": "The connection probably dropped. Try again in a moment.",
       "aucunResultat": "No one matches \"{recherche}\"",
       "aucunResultatDetail": "Check the spelling, or search for part of the name or identifier.",
       "effacerRecherche": "Clear the search",
@@ -92,7 +94,7 @@
         "ouverturePhrase": "Loading was interrupted. Try again; if it keeps happening, reload the page.",
         "repetePhrase": "Loading was interrupted again. Reload the page to open this screen: you stay signed in."
       },
-      "branchementServeur": "Available once the server is connected",
+      "branchementServeur": "Not available yet",
       "chargementProlonge": {
         "titre": "The connection is taking longer than expected",
         "phrase": "You can wait a little longer or try again."
@@ -1365,7 +1367,7 @@
     "suspendu": "Your account is suspended.",
     "contacterAcademie": "Contact the academy",
     "deposeLe": "Submitted on {date}",
-    "delai": "The management will write to you as soon as the check is done.",
+    "delai": "You can follow the progress here.",
     "aFournir": "To provide",
     "pieceIdentite": "An ID document",
     "signatureContrat": "Signing the contract",
@@ -2616,10 +2618,6 @@
       "voirToutSemantique": "See all: {dePrenom}'s movements",
       "voirMouvementsSemantique": "See {dePrenom}'s movements",
       "telechargerRecu": "Download the receipt",
-      "recuIndisponibleTitre": "The receipt is not available yet",
-      "recuIndisponiblePhrase": "Receipt download arrives with the launch of payments. Each payment stays visible in the movements.",
-      "recuEchecTitre": "The receipt could not be prepared",
-      "recuEchecPhrase": "Your request may not have reached Rewayah. Try again in a moment.",
       "sansDonnees": "The finances of this profile could not be loaded"
     },
     "mouvements": {
@@ -2864,7 +2862,7 @@
     },
     "regles": {
       "section": "Prayer",
-      "intro": "The server places the teacher's prayer break when a prayer falls during the session. These settings apply to the whole academy.",
+      "intro": "The teacher's prayer break is placed automatically when a prayer falls during the session. These settings apply to the whole academy.",
       "methode": "Calculation method",
       "methodeDetail": "The Fajr and Isha angles. A teacher can have their own.",
       "ecole": "School for Asr",
@@ -3236,7 +3234,7 @@
       "erreurListe": "The invitations could not be read. Try again in a moment.",
       "sansDonnees": "The invitations cannot be read offline.",
       "indisponibleTitre": "Teacher invitations",
-      "indisponiblePhrase": "This feature will be available once the server is connected.",
+      "indisponiblePhrase": "This feature is not available yet.",
       "etat": {
         "active": "Active",
         "utilisee": "Used",
@@ -3287,12 +3285,12 @@
       "ressaisir": "Enter another code",
       "horsLigne": "The code was not checked. Try again in a moment.",
       "erreur": "The code could not be checked. Try again in a moment.",
-      "indisponible": "Checking invitations will be available once the server is connected.",
+      "indisponible": "Checking invitations is not available yet.",
       "comptable": {
         "titre": "Your accountant code",
         "intro": "To sign up as an accountant, enter the invitation code you received from the management.",
         "valideDetail": "You can create your accountant profile.",
-        "indisponible": "Checking accountant codes will be available once the server is connected."
+        "indisponible": "Checking accountant codes is not available yet."
       }
     },
     "signature": {
@@ -3322,7 +3320,7 @@
       "introuvable": "No contract is published for now. Let the management know.",
       "erreurLecture": "The contract could not be loaded. Try again in a moment.",
       "sansDonnees": "The contract cannot be read offline.",
-      "indisponible": "Signing the contract will be available once the server is connected.",
+      "indisponible": "Signing the contract is not available yet.",
       "retour": "Back"
     },
     "statuts": {
@@ -4304,7 +4302,7 @@
         "enregistreClose": "Your answers are saved. You can withdraw them."
       },
       "intro": {
-        "texte": "The academy is growing. It will need help to organize itself, support families, keep its accounts or make itself known. If you can do something else, tell us: we will contact you first, before posting an announcement.",
+        "texte": "The academy is growing. It will need help to organize itself, support families, keep its accounts or make itself known. If you can do something else, tell us: we will contact you only if a need matches, before posting an announcement.",
         "facultatif": {
           "titre": "Optional",
           "texte": "This changes nothing about your teacher application."
@@ -4713,7 +4711,7 @@
       "sansLien": "Registrations without a tracked link",
       "commentCompte": "A visit counts once a day per browser. A registration is a new account: it goes to the first link opened, for 30 days. Teacher applicants are counted separately, on each link's page.",
       "cacherRanges": "Hide filed links",
-      "indisponible": "Promotion links will be readable as soon as the server provides them.",
+      "indisponible": "Promotion links are not available yet.",
       "refuse": "Promotion links are reserved for the management.",
       "sansDonnees": "The links could not be loaded",
       "erreur": "The links could not be read. Try again in a moment.",
@@ -4782,7 +4780,7 @@
         "manqueSource": "Choose where this link will be shared.",
         "finInvalide": "Write the end of the address: lowercase letters without accents, digits and hyphens.",
         "finPrise": "This address ending is already taken: change it.",
-        "echec": "The link was not created: the server's answer did not arrive. Try again.",
+        "echec": "The link was not created: the answer did not arrive. Try again.",
         "horsLigne": "The link can be created once the connection is back.",
         "noms": "The names, one per line",
         "nomsAide": "One person or page per line. Each one gets its own link.",
@@ -5081,8 +5079,8 @@
             "pause": "Its pause does not allow this action.",
             "etat": "This action is not possible from the status \"{etat}\".",
             "conflit": "It changed in the meantime.",
-            "erreurServeur": "The server could not process it. Try again from its file.",
-            "inconnue": "The server refused this action.",
+            "erreurServeur": "It could not be processed. Try again from its file.",
+            "inconnue": "This action was refused.",
             "controle": "Not yet admissible: \"{controle}\" is not met.",
             "controles": "An admission check is not met.",
             "sansCompte": "This person has no account yet: no conversation is possible.",
@@ -5102,8 +5100,8 @@
               "other": "{n} excluded"
             },
             "refusees": {
-              "one": "{n} refused by the server",
-              "other": "{n} refused by the server"
+              "one": "{n} refused",
+              "other": "{n} refused"
             },
             "rejoue": "This processing had already been done: nothing was written a second time.",
             "bilanRefus": "{reussies}, {refusees}.",
@@ -5368,7 +5366,7 @@
           "aConfirmer": "To confirm",
           "lectureEchec": "The contact could not be read.",
           "whatsappSansIndicatif": "The number on this record has no country code: WhatsApp cannot open it. It can be read under “See the contact”.",
-          "whatsappRefus": "The server does not give you the number on this record."
+          "whatsappRefus": "You do not have access to the number on this record."
         },
         "historiqueVide": "No event yet",
         "plusAnciens": "See older events",
@@ -5435,7 +5433,7 @@
           "aucuneRestriction": "No restriction or pause",
           "pieceValidee": "ID document validated",
           "complementClos": "Additional information closed",
-          "inconnu": "Server check"
+          "inconnu": "Automatic check"
         },
         "causes": {
           "supprime": "Account deleted",
@@ -5532,7 +5530,7 @@
         "leverPause": "The application resumes where it had stopped.",
         "refuser": "The application is closed. The person gets a notification, and an email if they have an address. You can reopen it.",
         "retrait": "The application is closed at the person's request. You can reopen it.",
-        "rouvrir": "The application returns to its original stage, if the server's checks allow it.",
+        "rouvrir": "The application returns to its original stage, if the checks allow it.",
         "responsable": "The manager follows this application.",
         "dispenserEntretien": "The application moves on to the decision, as after a successful interview. An interview already scheduled is cancelled. No message is sent to the person.",
         "restreindre": "The application is restricted: it is no longer offered for assignment. The person is not notified.",
@@ -5549,7 +5547,7 @@
         "modeleLu": "The person will read this template's message.",
         "motifManquant": "Give the reason.",
         "modeleManquant": "Choose the message the person will read.",
-        "enCours": "Sending to the server",
+        "enCours": "Sending",
         "actualiser": "Refresh the application"
       },
       "dispense": {
@@ -5829,7 +5827,7 @@
       "jusquAu": "until {date}",
       "depuisLe": "since {date}",
       "indisponibleTitre": "The team is not available yet.",
-      "indisponiblePhrase": "The server does not return missions yet. Come back later.",
+      "indisponiblePhrase": "Missions are not available yet. Come back later.",
       "menu": {
         "detail": "View details",
         "retirer": "Remove the mission",
@@ -5894,7 +5892,7 @@
           "gestes": "What the person can do",
           "gestesAide": "Tick at least one action. They can do nothing else.",
           "gestesManquants": "Tick at least one action.",
-          "gestesIndisponibles": "The server does not return the list of actions. Reload the page.",
+          "gestesIndisponibles": "The list of actions is not showing. Reload the page.",
           "creer": "Create the mission",
           "creee": "Mission created."
         },
@@ -5963,7 +5961,7 @@
         "parametresInvalides": "These choices are not allowed: check the name, the dates and the limits.",
         "cleDejaUtilisee": "This request has already been used for something else. Start again.",
         "gestesNonAdmis": "One of the actions is not allowed in a mission.",
-        "autre": "The server refused this action. Nothing was written.",
+        "autre": "This action was refused. Nothing was written.",
         "permission": "You are not allowed to do this.",
         "doubleVerification": "This action needs the second sign-in step.",
         "nonConfirme": "The result is not confirmed. Reload the page to see what was saved.",
@@ -6024,11 +6022,11 @@
         "modifier": "Edit the files"
       },
       "serveur": {
-        "titre": "Checked by the server",
-        "foyers": "Households counted by the server",
-        "personnes": "People counted by the server",
-        "refusees": "Rows refused by the server",
-        "indisponible": "The server could not confirm this preview. Go back and start again."
+        "titre": "Checked by the app",
+        "foyers": "Households counted by the app",
+        "personnes": "People counted by the app",
+        "refusees": "Rows refused",
+        "indisponible": "This preview could not be confirmed. Go back and start again."
       },
       "ligne": "{fichier}, row {ligne}: {motif}",
       "fichier": {
@@ -6052,7 +6050,7 @@
         "ageTropJeune": "This person is younger than the minimum age for classes.",
         "adulteTropJeune": "This person, named as an adult, is a minor.",
         "foyerSansAdulte": "No adult is named for this household of minors.",
-        "serveur": "The server refuses this row."
+        "serveur": "This row is refused."
       },
       "mots": {
         "titre": "Welcome messages",
@@ -6095,16 +6093,16 @@
       "echec": {
         "horsLigne": "The import could not be confirmed: run the confirmation again as soon as the network is back. Nothing will be created twice.",
         "refuse": "Nothing was imported: this import requires two-step verification. Turn it on in Account > Security, then try again.",
-        "invalide": "The server cannot read these files. Check the header and the quotation marks, then try again.",
+        "invalide": "These files cannot be read. Check the header and the quotation marks, then try again.",
         "serveur": "The import could not be confirmed. Try again: nothing will be created twice.",
-        "apercu": "The server's dry run did not go through. Try again in a moment."
+        "apercu": "The dry run did not go through. Try again in a moment."
       },
       "acces": {
         "doubleTitre": "Two-step verification required",
         "doublePhrase": "Sign in with your second factor, then come back here to import the registrations."
       },
       "indisponibleTitre": "Registrations import unavailable",
-      "indisponiblePhrase": "This feature will be available once the server is connected.",
+      "indisponiblePhrase": "This feature is not available yet.",
       "erreur": "The import rights could not be read. Try again.",
       "sansDonnees": "the registrations import"
     },
@@ -6364,7 +6362,7 @@
         "plafondClassesSansNombre": "The class is not created: this teacher already holds the maximum number of active classes. Close one of their classes, or raise the maximum in the Rules.",
         "creneaux": "The class is not created: a slot is incomplete or duplicated. Check the week's slots, then press again.",
         "releverMaximum": "Raise the maximum in the Rules",
-        "inconnu": "The class is not created: the server refused these choices. Check the teacher and the slot, then press again."
+        "inconnu": "The class is not created: these choices were refused. Check the teacher and the slot, then press again."
       },
       "c1": {
         "autresCreneauxContexte": "A class usually meets three times a week, on fixed days. Add one line for each other class day; no date to enter.",
@@ -6382,7 +6380,7 @@
         "fuseauEnseignant": "Times in {deVille} time, the teacher's time zone.",
         "fuseauDefaut": "Times in {deVille} time, the time zone kept by default.",
         "fuseauAcademie": "Times in Makkah time.",
-        "fuseauNonTransmis": "Times in {deVille} time, the time zone the server keeps for now. The teacher's time zone will be taken into account as soon as the server accepts it.",
+        "fuseauNonTransmis": "Times in {deVille} time. The teacher's time zone is not taken into account yet.",
         "abandonQuestion": "Abandon the new class?",
         "abandonConsequence": "The choices made in this form (audience, teacher, slots, name) will be lost.",
         "abandonConfirmer": "Abandon the new class",
@@ -6399,7 +6397,7 @@
         "classeDejaClose": "this class is already closed. Reload the classes list.",
         "motifManquant": "the reason is missing. Choose one, then press again.",
         "reservee": "your account is not allowed to do this action. Ask the management for it.",
-        "refusInconnu": "the server refused this action without giving the reason. Check your choices, then press again.",
+        "refusInconnu": "this action was refused for an unknown reason. Check your choices, then press again.",
         "connexion": "the request may not have reached Rewayah. Press again in a moment."
       },
       "detailTitre": "Class {libelle}",
@@ -6507,7 +6505,7 @@
           "other": "The timetable is not changed: the teacher already holds {n} active classes, for a maximum of {maximum}. Close one of their classes, or raise the maximum in the Rules."
         },
         "plafondClassesSansNombre": "The timetable is not changed: the teacher already holds the maximum number of active classes. Close one of their classes, or raise the maximum in the Rules.",
-        "inconnu": "The timetable is not changed: the server refused this choice. Check the teacher and the timetable, then press again.",
+        "inconnu": "The timetable is not changed: this choice was refused. Check the teacher and the timetable, then press again.",
         "seuil": "The ceiling is not changed: this class's timetable shown here is no longer valid for its teacher. Refresh the list, then start again."
       },
       "cloturerTitre": "Close {libelle}",
@@ -6517,7 +6515,7 @@
       "journalisation": "Each creation, addition, removal and closing is written in the audit log.",
       "observationTitre": "Observation: {libelle}",
       "observationErreur": "The setting could not be saved.",
-      "observationCapaciteAbsente": "This installation does not yet have the server update this setting requires (migration 0036). Trying again will change nothing: it must first be applied to the database.",
+      "observationCapaciteAbsente": "This setting is not available yet. Trying again will change nothing: an app update must be installed first.",
       "cahiers": {
         "lien": "See the class handover notebooks",
         "titre": "Class handover notebooks",
@@ -6650,7 +6648,7 @@
         "enregistrer": "Save the price",
         "rienAChanger": "Nothing has changed: choose another price.",
         "prixRefuse": "This price was not accepted. Nothing has changed.",
-        "nonConfirme": "The price is not confirmed: the server's answer did not arrive. Press again.",
+        "nonConfirme": "The price is not confirmed: the answer did not arrive. Press again.",
         "horsLigne": "The price can be changed once the connection is back.",
         "lectureErreur": "The price of this course could not be read.",
         "reessayer": "Try again"
@@ -6689,7 +6687,7 @@
         "genreFemmesDetailSansSource": "Choose for a women's class. Teachers' gender is not yet readable here: check yourself that you choose a woman teacher.",
         "genreGarconsDetailSansSource": "Choose for a boys' class. Teachers' gender is not yet readable here: check yourself that the teacher chosen is a man.",
         "genreFillesDetailSansSource": "Choose for a girls' class. Teachers' gender is not yet readable here: check yourself that you choose a woman teacher.",
-        "genreNonEnregistre": "The gender guides the choice of teacher. It will be saved with the class as soon as the server accepts it: for now, it is not.",
+        "genreNonEnregistre": "The gender guides the choice of teacher. For now, it is not saved with the class.",
         "aideEnseignant": "Teachers are ranked from most to least suitable: class gender, free slot, then fewest classes in progress.",
         "aideEnseignantSansSource": "Teachers are ranked from least to most loaded, and a teacher already in class at this slot cannot be chosen. Their gender and availability are not yet readable here: check them yourself.",
         "plusAdapteCreneau": "First choice: free at this slot, {charge}.",
@@ -6721,7 +6719,7 @@
         "heureMinuteValeur": "{heure}:{minutes}",
         "fuseauEnseignant": "Times read in the {fuseau} time zone, the teacher's.",
         "fuseauDefaut": "Times read in the {fuseau} time zone, kept by default.",
-        "fuseauNonTransmis": "Times read in the {fuseau} time zone, the one the server keeps for now. The teacher's time zone will be taken into account as soon as the server accepts it.",
+        "fuseauNonTransmis": "Times read in the {fuseau} time zone. The teacher's time zone is not taken into account yet.",
         "titreSeuil": "Maximum ceiling",
         "seuilDetail": "The class is full as soon as it reaches this number of students. Suggested: 5 for children, 6 for adults; 6 at most.",
         "seuilValeur": {
@@ -6765,7 +6763,7 @@
           "journalVide": "No action written in this class's log yet.",
           "refuse": "refused",
           "motifFacultatif": "Reason (optional), written in the class log",
-          "nonConfirme": "The action is not confirmed: the server's answer did not arrive. Press again: nothing will be done twice.",
+          "nonConfirme": "The action is not confirmed: the answer did not arrive. Press again: nothing will be done twice.",
           "gestes": {
             "creer": "Class created",
             "changerEnseignant": "Teacher changed",
@@ -6828,7 +6826,7 @@
         "aide": "The teacher must fit the class (language, audience, limits, free times). A declared availability is not required: if it is missing, you are told.",
         "sansDisponibilite": "Teacher assigned. Note: they have not declared availability at this class's time. Let them know.",
         "envoyer": "Assign the teacher",
-        "nonConfirme": "The assignment is not confirmed: the server's answer did not arrive. Press again: nothing will be done twice."
+        "nonConfirme": "The assignment is not confirmed: the answer did not arrive. Press again: nothing will be done twice."
       }
     },
     "offres": {
@@ -6867,7 +6865,7 @@
       "sansDonneesVitrine": "The showcase could not be loaded",
       "retirerCreneauPour": "Remove the slot {resume} from the showcase",
       "nonConfirmee": "The action could not be confirmed: nothing changed. Try again in a moment.",
-      "refusee": "Refused by the server: {motif}",
+      "refusee": "Refused: {motif}",
       "retraitTitre": "Withdraw this offer",
       "retraitExplication": "Requests already made on this offer are kept: the administration must handle them.",
       "motifLibelle": "Reason for withdrawal",
@@ -6908,8 +6906,8 @@
       "titre": "Classes to open",
       "sousTitre": "Requests from families that look alike are grouped: same days, same time, same time zone, same audience, same language.",
       "tri": "Requests ready to open a class first, then the most numerous.",
-      "indisponibleTitre": "Available once the server is connected",
-      "indisponiblePhrase": "Grouped requests will be shown here once the server is connected. Until then, nothing is shown: no request is invented.",
+      "indisponibleTitre": "Not available yet",
+      "indisponiblePhrase": "Grouped requests are not available yet.",
       "erreur": "The grouped requests could not be displayed: the read may not have reached Rewayah. Try again in a moment.",
       "sansDonnees": "The grouped requests could not be loaded",
       "vide": "No request pending",
@@ -6968,7 +6966,7 @@
       "dejaCreee": "Another member of the management has just created this class: nothing was created twice. Close this sheet to see the up-to-date list.",
       "refusee": "The class was not created: {motif}. Check the requests, then press again.",
       "fratrieMotif": "two children of the same household are in this group, and they never share a class",
-      "nonConfirmee": "The creation is not confirmed: the server's answer did not arrive. Press again: the same request will be resumed, with no duplicate class.",
+      "nonConfirmee": "The creation is not confirmed: the answer did not arrive. Press again: the same request will be resumed, with no duplicate class.",
       "creee": {
         "one": "Class {libelle} created: {n} student placed.",
         "other": "Class {libelle} created: {n} students placed."
@@ -6977,7 +6975,7 @@
       "enseignantContexte": "The first choice takes into account the class's gender, their free slots on the same days and at the same time, then the number of their classes. These times are compared as they are, with no time zone conversion: if the teacher lives in another time zone, check with them before confirming. Confirm them or choose another person.",
       "confirmerEnseignant": "Confirm the teacher",
       "enseignantHorsLigne": "The teacher can be confirmed when the connection has returned. Your choice stays displayed.",
-      "affectationNonConfirmee": "The teacher is not confirmed: the server's answer did not arrive. Press again.",
+      "affectationNonConfirmee": "The teacher is not confirmed: the answer did not arrive. Press again.",
       "refusAffectation": {
         "reservee": "The teacher is not confirmed: your account is not allowed to confirm a teacher.",
         "classeIndisponible": "The teacher is not confirmed: this class no longer awaits a teacher. Close this sheet to see the up-to-date list.",
@@ -7636,7 +7634,7 @@
       "sansDonnees": "The deletion requests could not be loaded",
       "refuse": "This action requires two-step verification. Turn it on in Account > Security.",
       "indisponibleTitre": "Account deletions unavailable",
-      "indisponiblePhrase": "This feature will be available once the server is connected.",
+      "indisponiblePhrase": "This feature is not available yet.",
       "etat": {
         "enAttente": "Pending",
         "aTraiter": "To handle",
@@ -7949,15 +7947,15 @@
             "one": "{n} session is still planned with this teacher. Hand it to another teacher, then try again.",
             "other": "{n} sessions are still planned with this teacher. Hand them to another teacher, then try again."
           },
-          "erreur": "the server could not delete it. Try again for this account."
+          "erreur": "the deletion did not go through. Try again for this account."
         },
         "refuse": "This action requires two-step verification. Turn it on in Account > Security.",
-        "indisponible": "Account deletion is not yet installed on the server. Nothing was deleted.",
+        "indisponible": "Account deletion is not available yet. Nothing was deleted.",
         "echec": "The deletion could not be confirmed. Check the list and People, Deletions before trying again.",
         "horsLigne": "Nothing was sent: there is no network. Try again as soon as it returns."
       },
       "plafondTitre": "The list may be incomplete",
-      "plafondMessage": "The server returns at most {nombre} accounts, and the list has as many: the most recent registrations may be missing.",
+      "plafondMessage": "The list stops at {nombre} accounts: the most recent registrations may be missing.",
       "rechercheAide": "Name or identifier",
       "vues": "People shown",
       "vueEnseignants": "Teachers",
@@ -8455,7 +8453,7 @@
         "enVigueur": "In force since {date}",
         "dateEffet": "Effective date: {date}",
         "dateEffetDetail": "The draft will apply from this date, never to an invoice already paid.",
-        "dateEffetReglable": "Adjustable in the draft: it will be applied at publication, once the server is connected.",
+        "dateEffetReglable": "Adjustable in the draft: it will be applied at publication.",
         "changerDate": "Change the effective date",
         "date": "{mois} {jour}, {annee}",
         "differences": {
@@ -8891,7 +8889,7 @@
         "exporter": "Prepare the month's Wise file",
         "noter": "Note a payment made",
         "exportTitre": "Pay Wise file",
-        "exportIntro": "One line per teacher whose details are complete, with the month's remaining amount to pay set by the server. The file is prepared once a month; each preparation is recorded.",
+        "exportIntro": "One line per teacher whose details are complete, with the month's remaining amount to pay set by the app. The file is prepared once a month; each preparation is recorded.",
         "moisPrecedent": "Pay for {mois}",
         "moisPrecedentDetail": "The month just ended: pay is paid before the 5th.",
         "moisEnCours": "Pay for {mois}",
@@ -8963,7 +8961,7 @@
           "one": "Paid less than a day ago: what was paid is returned, minus the sessions attended.",
           "other": "Paid less than {jours} days ago: what was paid is returned, minus the sessions attended."
         },
-        "rembPropose": "Fair amount, calculated by the server",
+        "rembPropose": "Fair amount, calculated by the app",
         "rembFois": "{n} × {prix}",
         "rembMois": "Months begun, at the normal price",
         "rembSeances": "Sessions attended since the payment",
@@ -9104,7 +9102,7 @@
       "videDetail": "Sessions appear here as soon as a class has a timetable this week. Try another week.",
       "sansDonnees": "The planning could not be loaded",
       "erreur": "The planning could not be read: the read may not have reached Rewayah. Try again in a moment.",
-      "indisponiblePhrase": "The planning will be shown here once the server is connected. Until then, nothing is shown: no session is invented.",
+      "indisponiblePhrase": "The planning is not available yet.",
       "statutPrevue": "Planned",
       "statutPreparation": "Being prepared",
       "statutTerminee": "Ended",
@@ -9177,7 +9175,7 @@
       "videDetail": "A session that went into incident, teacher absence or student absence appears here as soon as it changes status.",
       "sansDonnees": "The incidents could not be loaded",
       "erreur": "The incidents could not be read: the read may not have reached Rewayah. Try again in a moment.",
-      "indisponiblePhrase": "Incidents will be shown here once the server is connected. Until then, nothing is shown: no incident is invented."
+      "indisponiblePhrase": "Incidents are not available yet."
     },
     "guideCommentaires": {
       "lien": "Guide comments",
@@ -9263,7 +9261,7 @@
       "sansDonnees": "The academy's numbers could not be loaded",
       "erreur": "The academy's numbers could not be read: the request may not have reached Rewayah. Try again in a moment.",
       "indisponibleTitre": "The numbers are not available yet.",
-      "indisponiblePhrase": "This page will open as soon as the server provides the numbers. Nothing is expected from you.",
+      "indisponiblePhrase": "This page is not available yet. Nothing is expected from you.",
       "sectionEntonnoir": "Where sign-ups stop",
       "entonnoirPhrase": "Distinct people per step, counted without any name or address. Someone who switches browser counts twice until they sign in.",
       "entonnoirColonne7": "7 days",
@@ -9320,8 +9318,8 @@
       "sousTitre": "For each timetable and each audience: classes, how full they are, pending requests, and teachers free or missing.",
       "sansDonnees": "The steering board could not be loaded",
       "erreur": "The steering board could not be read: the read may not have reached Rewayah. Try again in a moment.",
-      "indisponibleTitre": "Available once the server is connected",
-      "indisponiblePhrase": "Steering by timetable will be shown here once the server is connected. Until then, nothing is shown: no figure is invented.",
+      "indisponibleTitre": "Not available yet",
+      "indisponiblePhrase": "Steering by timetable is not available yet.",
       "vide": "No timetable to steer",
       "videDetail": "Timetables will appear here as soon as a class or a request exists.",
       "aucunAvecCeFiltre": "No timetable with this filter",
@@ -9433,7 +9431,7 @@
         "eleveAbsent": "the student is no longer part of this class",
         "inconnu": "Rewayah refused the operation without giving the reason"
       },
-      "fusionNonConfirmee": "The merge is not confirmed: the server's answer did not arrive. Press again: the same request will be resumed, with no duplicate merge.",
+      "fusionNonConfirmee": "The merge is not confirmed: the answer did not arrive. Press again: the same request will be resumed, with no duplicate merge.",
       "manqueCible": "The class that welcomes the students is missing: choose one from the list.",
       "transfertTitre": "Transfer a student {deLibelle}",
       "transfertContexte": "Choose the student, then the parallel class that welcomes them. The transfer is traced, and the family is notified.",
@@ -9450,7 +9448,7 @@
       "refusChevauchement": "{prenom} already attends a class that takes place at the same time as {cible}: a student cannot be in two classes that overlap. Choose another class.",
       "refusClassePleine": "{cible} has no more room. Choose another class.",
       "refusAutre": "The transfer did not take place: {motif}. Check the class, then start again.",
-      "transfertNonConfirme": "The transfer is not confirmed: the server's answer did not arrive. Press again: the same request will be resumed, with no duplicate transfer.",
+      "transfertNonConfirme": "The transfer is not confirmed: the answer did not arrive. Press again: the same request will be resumed, with no duplicate transfer.",
       "historiqueTitre": "{deLibelle} history",
       "historiqueVide": "No movement",
       "historiqueVideDetail": "This class's merges and transfers will appear here.",
@@ -9468,17 +9466,17 @@
     },
     "tirage": {
       "titre": "Review draw",
-      "sousTitre": "The server randomly draws the session each reviewer receives. The management sets the rules; the reviewer never chooses their class.",
+      "sousTitre": "The app randomly draws the session each reviewer receives. The management sets the rules; the reviewer never chooses their class.",
       "sansDonnees": "The draws could not be loaded",
       "erreur": "The draws could not be read: the read may not have reached Rewayah. Try again in a moment.",
-      "indisponibleTitre": "Available once the server is connected",
-      "indisponiblePhrase": "The draw rules and history will be shown here once the server is connected. Until then, nothing is shown: no draw is invented.",
+      "indisponibleTitre": "Not available yet",
+      "indisponiblePhrase": "The draw rules and history are not available yet.",
       "reserveTitre": "This screen is reserved for the management",
       "reservePhrase": "Your account does not have access to the draws: they are reserved for the management, so that no one can predict who will be reviewed. If you need them, ask the management for access.",
       "reglesTitre": "Draw rules",
       "reglesIntro": "These rules apply to the next draws. Missions already assigned do not change. Each save creates a new version; the old ones are kept and never changed, and each is written in the audit log.",
       "frequenceTitre": "Frequency",
-      "frequenceDetail": "The number of missions a reviewer receives per week, at most: from 0 to 50. The server applies this number.",
+      "frequenceDetail": "The number of missions a reviewer receives per week, at most: from 0 to 50.",
       "versionEnVigueur": "Rules in force: version {n}",
       "aucuneVersion": "No rules are saved yet.",
       "zeroPhrase": "With 0, no session is drawn for review.",
@@ -9514,7 +9512,7 @@
       "erreurCandidats": "The list of targets could not be read. Try again in a moment.",
       "enregistrer": "Save the rules",
       "enregistrees": "Rules saved. They apply to the next draws.",
-      "nonConfirmees": "The saving is not confirmed: the server's answer did not arrive. Press again: the same request will be resumed, with no duplicate.",
+      "nonConfirmees": "The saving is not confirmed: the answer did not arrive. Press again: the same request will be resumed, with no duplicate.",
       "refusees": "The rules were not saved: {motif}. Check them, then start again.",
       "horsLigne": "The rules can be saved when the connection has returned. Your choices stay displayed.",
       "lectureSeule": "You can read these rules, but not change them: changing them is reserved for a member of the management who has the right.",
@@ -9562,7 +9560,7 @@
       "erreur": "The catalogue could not be loaded. Try again.",
       "nonAutorise": "You do not have access to the administration library.",
       "indisponibleTitre": "Library not open yet",
-      "indisponiblePhrase": "This feature will be available once the server is connected.",
+      "indisponiblePhrase": "This feature is not available yet.",
       "sansDonnees": "the catalogue",
       "ficheTitre": "Document",
       "retourCatalogue": "Back to the catalogue",
@@ -9803,7 +9801,7 @@
         "formats": {
           "pdf": "Accepted format: PDF.",
           "image": "Accepted formats: PNG, JPEG, WebP.",
-          "json": "Accepted format: structured JSON.",
+          "json": "Accepted format: a structured data file (.json).",
           "audio": "Accepted formats: MP3, M4A, OGG.",
           "lien": "This document is given by a link: no file to submit. A video is given by its link.",
           "aucun": "This type accepts no file."
@@ -9952,7 +9950,7 @@
       },
       "publication": {
         "titre": "Check and publish",
-        "intro": "Each point is checked by the server. Publishing freezes the version.",
+        "intro": "Each point is checked by the app. Publishing freezes the version.",
         "apercuTitre": "Source and file",
         "apercuAucunFichier": "No file is submitted: the rendering cannot be checked.",
         "apercuFichier": "File submitted. Its rendering is checked in the reader for its type; the server says below whether it was tested.",
@@ -9996,7 +9994,7 @@
           "inconnu": "Not evaluated yet"
         },
         "blocagesTitre": "What blocks publication",
-        "aucunBlocage": "All points are validated by the server.",
+        "aucunBlocage": "All points are validated by the app.",
         "publier": "Publish the version",
         "bloque": "This version cannot be published until the server has validated all the points of the check.",
         "confirmerTitre": "Publish version {numero}?",
@@ -10090,7 +10088,7 @@
       "apercuPassee": "With this start day, the deadline for the stage was {date}: it has already passed. The student will appear as late on this stage right away. No message is sent. You can choose a more recent day.",
       "apercuInconnue": "The deadline cannot be calculated for this student (unknown duration or age group).",
       "apercuRefus": "This start day cannot be saved (in the future, or older than the oldest accepted day). Choose another day.",
-      "apercuErreur": "The resulting deadline could not be read. The server calculates it when you save.",
+      "apercuErreur": "The resulting deadline could not be read. It is calculated when you save.",
       "jourErreur": "The reference day could not be read. Try again in a moment.",
       "jourRelire": "Read the day again",
       "placerAction": "Decide their placement",
@@ -10492,7 +10490,7 @@
       "ligneDetail": "Download your data or request the deletion of your account.",
       "copie": {
         "titre": "Download a copy",
-        "intro": "A JSON file with your information, your classes, your sessions and your invoices. If you are a guardian, it also contains those of the students in your household.",
+        "intro": "A file with your information, your classes, your sessions and your invoices. If you are a guardian, it also contains those of the students in your household.",
         "exclus": "It contains no sign-in secret and no internal team note.",
         "action": "Download my data",
         "reussi": "Your copy is saved.",
@@ -10548,7 +10546,6 @@
     "appareils": "Household",
     "appareilsDetail": "The devices and profiles linked to your household",
     "confidentialite": "Privacy",
-    "confidentialiteDetail": "Coming soon",
     "espaces": "Spaces",
     "espacesDetail": "The spaces your account gives access to",
     "espacesMissionEnCours": "To return to your main space, first leave the visit in progress.",
@@ -10618,7 +10615,6 @@
     "francaisDetail": "Interface language",
     "actif": "Active",
     "arabe": "Arabic",
-    "arabeDetail": "Coming soon",
     "fuseauDetail": "Detected automatically",
     "notifications": "Notifications",
     "notificationsCours": "Classes",
@@ -10780,7 +10776,7 @@
         "aucunTitre": "No payment recorded",
         "aucunePhrase": "Payments recorded by the academy will appear here.",
         "paiementDu": "Payment of {date}",
-        "justificatif": "Receipt available",
+        "justificatif": "Receipt to download",
         "statutConfirme": "Confirmed",
         "statutEnConfirmation": "Being confirmed",
         "refusTitre": "Payments handled by the household account holder",
@@ -10791,9 +10787,12 @@
         "notificationsDetail": "What you receive, and how"
       },
       "pageAide": {
+        "copieEchec": "The address could not be copied.",
+        "adresseCopiee": "The address is copied.",
         "titre": "Help and support",
         "indisponibleTitre": "Help not available yet",
         "indisponiblePhrase": "Frequently asked questions and the academy's contact are not yet open in the app.",
+        "whatsapp": "Academy WhatsApp",
         "canalCourriel": "Academy email",
         "canalLien": "Academy help page",
         "aucunCanal": "No help channel is published for now."
@@ -11978,6 +11977,7 @@
       "sansDroitPresentation": "Your access to this session does not allow presenting content."
     },
     "cahier": {
+      "repriseNonEnregistree": "The logbook was sent, but the page to resume from was not saved. Write it down at the next session.",
       "titre": "Handover notebook",
       "obligatoire": "Required",
       "sousTitre": "After each session",
@@ -12325,6 +12325,18 @@
       "typeReorientation": "Reorientation proposal"
     },
     "revenus": {
+      "papier": {
+        "telecharger": "Download this month's details",
+        "pret": "This month's details are ready.",
+        "echec": "The document could not be created. Try again.",
+        "titre": "Sessions, {mois}",
+        "precision": "{nom} · Estimate: {montant}",
+        "colDate": "Session",
+        "colClasse": "Class",
+        "colDuree": "Paid time",
+        "colPresents": "Present",
+        "colMontant": "Amount"
+      },
       "titre": "My income",
       "intro": "What your sessions of the chosen month earn you, student by student.",
       "introSansChoix": "What your sessions of the current month earn you, student by student.",
@@ -12560,11 +12572,11 @@
       "ecrireAdmin": "Write to \u2066@:commun.staff.designation\u2069",
       "visiteEnCours": "Passing the visit on to the administration.",
       "visiteTransmise": "The visit and its automatic log have been passed on to the administration.",
-      "visiteEchec": "Passing on the visit is not confirmed: it may not have reached Rewayah. Try again; the visit's log stays saved on the server.",
+      "visiteEchec": "Passing on the visit is not confirmed: it may not have reached Rewayah. Try again; the visit's log stays saved.",
       "aTerminer": "Report to finish",
       "reprendre": "Resume the report",
       "visiteInconnue": "This report can no longer be resumed here.",
-      "visiteInconnueAide": "This device no longer has the visit in memory, probably after the page was reloaded. The server passes on the visit and its automatic log as soon as you leave the room; this screen cannot confirm it. To add a remark, write to the administration."
+      "visiteInconnueAide": "This device no longer has the visit in memory, probably after the page was reloaded. The visit and its log are sent automatically as soon as you leave the room; this screen cannot confirm it. To add a remark, write to the management."
     },
     "observation": {
       "important": "You are flagging an important point: your text will be required.",
@@ -12920,7 +12932,7 @@
       },
       "actif": {
         "indisponibleTitre": "Presented document not open yet",
-        "indisponible": "Following the presented document will open once the server is connected.",
+        "indisponible": "Following the presented document is not available yet.",
         "sansDonnees": "the presented document",
         "erreur": "The presented document could not be loaded. Try again.",
         "aucun": "No document presented",
@@ -13216,7 +13228,7 @@
     },
     "realtime": {
       "transport": {
-        "partage_indisponible": "Sharing the document is not available on this server. The class continues, but other devices will not follow the page."
+        "partage_indisponible": "Sharing the document is not working right now. The class continues, but other devices will not follow the page."
       },
       "etat": {
         "restauration_impossible": "Cannot find the current document again. Ask the teacher to present it again."
@@ -13337,9 +13349,9 @@
         "supportIndisponible": "The document shared by the teacher appears here.",
         "enseignant": "Teacher",
         "monEnfant": "Your child",
-        "budgetIncertain": "Remaining time not confirmed by the server.",
+        "budgetIncertain": "Remaining time not confirmed.",
         "videoIndisponible": "The session video could not open. Your observation time keeps running.",
-        "sortieNonConfirmee": "The end of your visit could not be confirmed. It will be closed by the server.",
+        "sortieNonConfirmee": "The end of your visit could not be confirmed. It will close by itself.",
         "restantes": "left",
         "decompteLu": "Time left: {duree}",
         "enDirect": "Live",
@@ -13591,8 +13603,6 @@
       "verificationEchecPhrase": "Your choices are kept. You can try again.",
       "recapitulatif": "Summary by profile",
       "montantPaye": "Amount paid",
-      "soldeAttribue": "Balance credited",
-      "statut": "Credit status",
       "total": "Total to pay",
       "payer": "Pay {montant}",
       "horsLignePayer": "You will be able to pay when the connection is back.",
@@ -13784,7 +13794,6 @@
         "lectureEchecPhrase": "The payment is not cancelled for that. Do not pay a second time: try loading again."
       },
       "source": {
-        "avantPaiement": "Waiting for payment",
         "motifs": {
           "paiementRefuse": "The payment was refused by the bank or the card. Nothing was charged.",
           "montantIncoherent": "The amount received does not match the amount requested. Nothing was recorded: the management checks with the provider.",
@@ -14104,6 +14113,12 @@
     }
   },
   "formulaire": {
+    "sortie": {
+      "question": "Discard what you have written?",
+      "consequence": "Your text has not been sent yet. If you close, it will be lost.",
+      "abandonner": "Discard",
+      "continuer": "Keep writing"
+    },
     "courrielPropose(param=adresse)": "Did you mean {adresse}?",
     "motif": {
       "manque": "The reason is missing: choose one from the list, or tap \"Other\" and write it.",
@@ -14285,8 +14300,8 @@
       "aVenir": "Upcoming"
     },
     "motif": {
-      "classesPleines": "All classes for this slot are full. You will be notified as soon as a place opens.",
-      "aucunEnseignantLibre": "No teacher is free for this slot for now. You will be notified as soon as that changes.",
+      "classesPleines": "All classes for this slot are full. The academy will write to you if a place opens.",
+      "aucunEnseignantLibre": "No teacher is free for this slot for now. The academy will write to you if that changes.",
       "inconnu": "Your request is pending. You will be notified as soon as it moves forward."
     },
     "intervalle": {
@@ -14393,7 +14408,7 @@
     "prochaine": {
       "envoyee": "Next step: forming the class",
       "classeValidee": "Next step: the class teacher is appointed. We will let you know as soon as it is done.",
-      "listeAttente": "We will let you know as soon as a place opens. No date is announced until it is known.",
+      "listeAttente": "The academy will write to you if a place opens. No date is given until it is known.",
       "eleveIntegre": "Next step: classes start"
     },
     "debutCours": "Classes start",
@@ -14961,7 +14976,7 @@
         "nonConfirmeToucher": "Not confirmed · Tap to try again",
         "envoiAttente": "This photo has not arrived yet.",
         "abandonReseau": "The photo was not deleted. Try again in a moment.",
-        "abandonServeur": "The photo was not deleted: the server did not allow it for now. Try again in a few minutes.",
+        "abandonServeur": "The photo was not deleted for now. Try again in a few minutes.",
         "abandonDelai": "The deletion was not confirmed in time. Try again in a moment.",
         "abandonEnCours": "The photo was not deleted: it may still be uploading from another device. Try again in a few minutes.",
         "abandonIndisponible": "The photo was not deleted: it is no longer waiting to be sent. Reopen the conversation to see it as it is.",
@@ -14984,10 +14999,10 @@
           "depotIndisponible": "This image upload is no longer valid (too old, or already finished). Write a new message to attach the image.",
           "depotEnCours": "This image may still be uploading from another device. Try again in a few minutes.",
           "contenuDifferent": "This file is not an image of the announced type. Choose a real photo.",
-          "objetIntrouvable": "The image did not arrive whole on the server. Try again.",
+          "objetIntrouvable": "The image did not arrive whole. Try again.",
           "stockageIndisponible": "Image storage is not answering right now: it is not your device. Try again in a few minutes.",
-          "confirmationIndisponible": "Image sending is not yet properly set up on the server: the team must fix it. Your text was sent.",
-          "depotImpossible": "The image is not confirmed: this is a server fault, not yours. Try again in a moment.",
+          "confirmationIndisponible": "Sending images does not work properly yet: the team must fix it. Your text was sent.",
+          "depotImpossible": "The image is not confirmed: the fault is on our side, not yours. Try again in a moment.",
           "envoiStockage": "The image could not be sent. Try again later.",
           "reseau": "The image may not have reached Rewayah. Try again in a moment.",
           "imageTropGrosse": "This photo is over 15 MB, or stays too heavy after shrinking. Choose a lighter one.",
@@ -15916,7 +15931,7 @@
       "sansDonnees": "The charts could not be loaded",
       "exporterRapport": "Export the report",
       "exporterSelection": "Export the selection",
-      "exportIndisponible": "Exports are not available yet: they will open once the server is connected.",
+      "exportIndisponible": "Exports are not available yet.",
       "exportEnCours": "Export being prepared",
       "exportPret": "Export ready: {reference} ({lignes} rows).",
       "exportEchec": "The export could not be prepared: the request may not have reached Rewayah. Try again in a moment."
@@ -16414,7 +16429,7 @@
         "refusPhrase": "Reason: {raison}. Nothing was moved.",
         "erreurEnvoiTitre": "Answer not received",
         "erreurEnvoi": "The answer did not arrive. Check the history before trying again: the same movement will never be counted twice.",
-        "indisponible": "Movements between vaults are not yet connected to the server. Nothing was moved.",
+        "indisponible": "Movements between vaults are not available yet. Nothing was moved.",
         "aucunCouple": "No movement is allowed by the policy for your account."
       },
       "titre": "Cash position and vaults",
@@ -17114,7 +17129,7 @@
     "erreur": "The requests could not be loaded. Try again.",
     "sansDonnees": "the takeover requests",
     "indisponibleTitre": "Household takeovers unavailable",
-    "indisponiblePhrase": "This feature will be available once the server is connected."
+    "indisponiblePhrase": "This feature is not available yet."
   },
   "recherche": {
     "titre": "Search",
@@ -17691,7 +17706,7 @@
       "erreurChargement": "The form could not be opened. Try again in a moment.",
       "sansDonnees": "The form could not be opened",
       "indisponibleTitre": "Feedback unavailable",
-      "indisponiblePhrase": "This feature will be available once the server is connected."
+      "indisponiblePhrase": "This feature is not available yet."
     },
     "admin": {
       "titre": "Reviews",
@@ -17723,7 +17738,7 @@
       "sansDonnees": "The reviews could not be loaded",
       "refuse": "Only the signed-in management reads and decides on reviews. Sign in again with the right account, then try again.",
       "indisponibleTitre": "Reviews unavailable",
-      "indisponiblePhrase": "This feature will be available once the server is connected.",
+      "indisponiblePhrase": "This feature is not available yet.",
       "champs": {
         "lien": "Link",
         "pays": "Country",
@@ -17836,7 +17851,7 @@
       },
       "refuse": "Only the signed-in management writes and follows emails. Sign in again with the right account, then try again.",
       "indisponibleTitre": "Emails unavailable",
-      "indisponiblePhrase": "This feature will be available once the server is connected.",
+      "indisponiblePhrase": "This feature is not available yet.",
       "ecrire": {
         "titre": "New email",
         "intro": "The email is queued, then leaves from the address of its category, within the minute. It is only sent when the list of sendings shows Sent.",
@@ -18043,7 +18058,7 @@
       "motifRequis": "A reason is needed for this action.",
       "adresseInconnue": "This person's email address is not known: no message can be sent.",
       "enfantEnClasse": "A child in this request is already in a class: the acceptance can no longer be undone.",
-      "autre": "The server refused this action. Reopen the request to see its status."
+      "autre": "This action was refused. Reopen the request to see its status."
     },
     "modeles": {
       "general": "No details",
@@ -18070,7 +18085,7 @@
     "finirCompte": "A few questions remain to finish your account.",
     "continuer": "Continue",
     "echecTitre": "Your registration could not be verified",
-    "echecPhrase": "Probable cause: the connection to the server was interrupted (not confirmed). Try again in a moment: nothing is created twice.",
+    "echecPhrase": "The connection probably dropped. Try again in a moment: nothing is created twice.",
     "sansDonnees": "The check of your registration"
   },
   "accueilInvite": {
@@ -18148,7 +18163,7 @@
       "toutesEnvoyees": "All the families have received their invitation or opened their space.",
       "erreurListe": "The imported families could not be read. Try again in a moment.",
       "sansDonnees": "The imported families",
-      "indisponible": "Sending invitations to families is not connected to this server yet."
+      "indisponible": "Sending invitations to families is not available yet."
     },
     "import": {
       "invitationsAide": "Each new family waits for your invitation. The list just below sends it to one family or to all. Nothing is sent automatically."
@@ -18463,7 +18478,7 @@
       "analyse": {
         "echec": "The analysis did not go through.",
         "echecPhrase": "Nothing was saved. Try again in a moment.",
-        "refus": "The server cannot read this file with these names. Check the workbook, the tab and the file, then try again.",
+        "refus": "This file cannot be read with these names. Check the workbook, the tab and the file, then try again.",
         "reessayer": "Try the analysis again"
       },
       "apercu": {
@@ -18651,7 +18666,7 @@
         "jetonPerime": "The file or its settings changed since the preview. Run the analysis again to continue.",
         "choixInvalide": "A duplicate choice no longer matches the file. Run the analysis again, then choose again.",
         "cleReutilisee": "This request cannot be replayed as it is. Run the analysis again to start cleanly.",
-        "refus": "The server refuses this import. Check that you are signed in with two-step verification, then try again.",
+        "refus": "This import was refused. Check that you are signed in with two-step verification, then try again.",
         "titreNonConfirme": "Import not confirmed",
         "titreARefaire": "The analysis must be redone",
         "relancer": "Run the analysis again"
@@ -18849,7 +18864,7 @@
           "other": "Setting saved: {n} messages per day."
         },
         "invalide": "Enter a whole number from 1 to 2,000, without spaces.",
-        "echec": "Setting not confirmed. Probable cause: the connection to the server was interrupted. Try again in a moment."
+        "echec": "Setting not confirmed: the connection probably dropped. Try again in a moment."
       }
     },
     "importDouble": {
@@ -20127,7 +20142,7 @@
       "contactePar": "Contacted on WhatsApp by {par}, on {le} ({modele}).",
       "contacteParSansModele": "Contacted on WhatsApp by {par}, on {le}.",
       "reglagesSection": "WhatsApp messages",
-      "reglagesIntro": "The templates the management opens in WhatsApp. In braces, what the server fills in; in brackets, [guardian form / adult student form].",
+      "reglagesIntro": "The templates the management opens in WhatsApp. In braces, what the app fills in; in brackets, [guardian form / adult student form].",
       "modifier": "Edit",
       "champs": "Fields: {liste}",
       "modifiePar": "Edited by {par}, on {le}.",
@@ -20182,7 +20197,7 @@
     },
     "ecrire": "Write on WhatsApp",
     "absentDossier": "No WhatsApp number given. The student's file lets you request or add it.",
-    "refus": "The server does not give you this family's WhatsApp number.",
+    "refus": "You do not have access to this family's WhatsApp number.",
     "lectureEchec": "The number could not be read. Try again in a moment."
   },
   "ge": {
@@ -21119,7 +21134,7 @@
         "envoyerEteindre": "Turn the setting off",
         "erreur": "The class settings could not be read. Try again in a moment.",
         "sansDonnees": "The class settings could not be read",
-        "nonConfirme": "The setting is not confirmed: the server's answer did not arrive. Press again: nothing will be done twice."
+        "nonConfirme": "The setting is not confirmed: the answer did not arrive. Press again: nothing will be done twice."
       }
     },
     "inscriptions": {
@@ -21590,7 +21605,22 @@
         },
         "depart": {
           "parti": "Left on {date}",
-          "prevu": "Departure planned on {date}"
+          "prevu": "Departure planned on {date}",
+          "enregistrer": "Record a departure",
+          "annuler": "Cancel the departure",
+          "enregistrerTitre": "Record {prenom}'s departure?",
+          "enregistrerPhrase": "On the day of departure, {prenom} leaves their class and moves to “Left”. The family is told in the app. Invoices already made do not change.",
+          "enregistreFait": "{prenom}'s departure is recorded.",
+          "annulerTitre": "Cancel {prenom}'s departure?",
+          "annulerPhrase": "{prenom} becomes a student of the academy again. If they have already left their class, place them in it again.",
+          "annuleFait": "{prenom}'s departure is cancelled.",
+          "date": "Day of departure",
+          "dateAide": "Today, or within three months.",
+          "nature": {
+            "famille": "The family is leaving",
+            "fin": "Course finished",
+            "autre": "Other"
+          }
         },
         "placement": {
           "titre": "Placement",
@@ -22722,7 +22752,7 @@
   },
   "avantSalle": {
     "titre": "Before class",
-    "heureInconnue": "The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
+    "heureInconnue": "The exact time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
     "demanderEntree": "Ask to enter",
     "reglages": {
       "camera": "Camera",
@@ -22757,7 +22787,7 @@
       "microParlez": "Speak: the bar moves if your microphone hears you.",
       "horsLigne": "You are offline. The room cannot open on this device until the connection is back.",
       "entreeEssai": "You can test your camera and microphone. The room opens 5 minutes before; the session starts in {duree}.",
-      "heureInconnue": "The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
+      "heureInconnue": "The exact time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
       "conseils": {
         "calme": "Sit in a quiet place, away from the television and household noise.",
         "ecouteurs": "With headphones, you hear the teacher better, and the class hears no echo.",
@@ -22962,8 +22992,8 @@
   "horairesMinutes": {
     "indice": "For example 21:30",
     "invalide": "Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.",
-    "minuteRefusee": "The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.",
-    "serveurSansMinute": "The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.",
+    "minuteRefusee": "The possible minutes are 00, 15, 30 or 45. Choose one of them.",
+    "serveurSansMinute": "Minutes are not accepted yet. Choose a whole hour, for example 21:00, or try again later.",
     "doublonMinute": "A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days."
   },
   "vtDemandeRang": {
@@ -23263,12 +23293,12 @@
     }
   },
   "carteMembre": {
-    "ligne": "My membership card",
-    "ligneDetail": "View it, print it, share it",
-    "lignePersonne": "Membership card",
-    "lignePersonneDetail": "View it, print it, download it",
-    "titre": "My membership card",
-    "titrePersonne": "{dePrenom}'s card",
+    "ligne": "My documents",
+    "ligneDetail": "Membership card and other documents to download",
+    "lignePersonne": "Documents",
+    "lignePersonneDetail": "Membership card, certificate of enrolment",
+    "titre": "My documents",
+    "titrePersonne": "{dePrenom}'s documents",
     "titreRepli": "Membership card",
     "sansDonnees": "The card could not be loaded",
     "aucune": {
@@ -23344,7 +23374,7 @@
       "acces": "This card is not yours: it was not created.",
       "pasMembre": "The card was not created: the enrolment is not accepted, or it has ended.",
       "tropDeCartes": "Too many cards created within the hour. Try again in an hour.",
-      "panne": "The server did not confirm the card. Try again.",
+      "panne": "The card is not confirmed. Try again.",
       "rendu": "The card could not be drawn. Reload the page, then try again.",
       "impression": "The browser did not open printing. Download the card, then print it.",
       "telechargement": "The card was not downloaded. Try again.",
@@ -23520,6 +23550,160 @@
       "sansDateClasse": "The postponed session of class {classe} is waiting for its new date: no free time found. Set it in the schedule.",
       "titulaireEnRetardFoyer": "The teacher is not in the room yet: a replacement is being sought.",
       "remplacantArriveFoyer": "A replacement is arriving to give the lesson."
+    }
+  },
+  "lieuxHoraires": {
+    "paris": "France, Belgium, Spain",
+    "londres": "United Kingdom, Ireland",
+    "conakry": "Guinea, Senegal, Mali, Mauritania",
+    "casablanca": "Morocco",
+    "abidjan": "Ivory Coast, Burkina Faso, Togo",
+    "lagos": "Nigeria, Niger, Chad, Cameroon",
+    "toronto": "Canada and United States, east coast",
+    "losAngeles": "Canada and United States, west coast"
+  },
+  "raccourcisSalle": {
+    "cetteClasse": "This class",
+    "titre": "Keyboard shortcuts in the classroom on a computer",
+    "detail": "M microphone, V camera, R Students, B library, Esc closes the panel. The camera is never turned on by a shortcut."
+  },
+  "listesImprimees": {
+    "lien": "Print the list",
+    "titre": "Print the list",
+    "combien": "How many people",
+    "toutes": "The whole list ({n})",
+    "cochees(plural, param=n)": {
+      "one": "The ticked person",
+      "other": "The {n} ticked people"
+    },
+    "premieres": "The first {n}",
+    "plafond": "{n} people at most at a time: the list stops there.",
+    "forme": "In what form",
+    "tableau": "A table",
+    "fiches": "One sheet per person",
+    "quoi": "What is shown",
+    "photo": "Photo",
+    "apercu": "Preview of the first page",
+    "pdf": "Download the PDF",
+    "imprimer": "Print",
+    "tableur": "Download for a spreadsheet",
+    "preparation": "Page {page} of {pages}",
+    "page": "Page {page} of {pages}",
+    "journal": "Printing is noted in the log: who, which list, how many people.",
+    "personnes(plural, param=n)": {
+      "one": "{n} person",
+      "other": "{n} people"
+    },
+    "fait": {
+      "pdf": "The PDF is ready.",
+      "impression": "The print window is open.",
+      "tableur": "The spreadsheet file is ready."
+    },
+    "echec": {
+      "droit": "You do not have access to this data. Remove the email and the phone, then try again.",
+      "autre": "The list could not be prepared. Try again."
+    },
+    "col": {
+      "rang": "No.",
+      "nom": "Name",
+      "matricule": "Registration number",
+      "reference": "Reference",
+      "genre": "Gender",
+      "age": "Age",
+      "classe": "Class",
+      "enseignant": "Teacher",
+      "situation": "Status",
+      "langue": "Language",
+      "pays": "Country",
+      "famille": "Family",
+      "inscritLe": "Registered on",
+      "courriel": "Email",
+      "telephone": "Phone",
+      "classes": "Classes",
+      "heures": "Hours per week",
+      "recuLe": "Received on",
+      "fonction": "Role",
+      "missions": "Missions",
+      "depuis": "Since"
+    },
+    "genre": {
+      "fille": "Girl",
+      "garcon": "Boy",
+      "femme": "Woman",
+      "homme": "Man"
+    }
+  },
+  "documentsAttestes": {
+    "section": "Other documents",
+    "certificat": {
+      "titre": "Certificate of enrolment",
+      "detail": "{classe}. Valid for three months.",
+      "sansClasse": "Available as soon as the student has a class."
+    },
+    "recu": {
+      "titre": "Payment receipt",
+      "detail": "Payment of {date}, {montant}",
+      "phrase": "Rewayah Academy received the payment of {nom}, ID {matricule}, on {date}.",
+      "mois(plural, param=n)": {
+        "one": "{debut}",
+        "other": "{n} months from {debut}"
+      },
+      "frais": "Fees due",
+      "reference": "Reference",
+      "moyen": "Payment method",
+      "enLigne": "Card, online",
+      "total": "Total paid",
+      "mention": "Amounts as they were paid. This receipt is not an invoice."
+    },
+    "engagement": {
+      "detail": "Signed on {date}, version {version}",
+      "sansTexte": "Signed on {date}, version {version}. The text of this version is not kept here: no copy to print."
+    },
+    "sortes": {
+      "contrat": "Teacher contract",
+      "cadre": "Religious and teaching framework",
+      "conduite": "Teacher code of conduct",
+      "remuneration": "Pay conditions",
+      "tuteur": "Guardian terms",
+      "controle": "Audio recording and quality visit"
+    },
+    "langue": "Document language",
+    "pdf": "Download the PDF",
+    "imprimer": "Print",
+    "code": "The document carries a code: anyone can verify it on the academy's website.",
+    "fait": {
+      "pdf": "The document is ready.",
+      "impression": "The print window is open."
+    },
+    "echec": {
+      "acces": "You do not have access to this document.",
+      "introuvable": "Something is missing: the class, the full name or the signed text.",
+      "trop": "Too many documents created this hour. Try again later.",
+      "panne": "The document could not be created. Try again."
+    },
+    "papier": {
+      "atteste": "Rewayah Academy certifies that",
+      "inscrit": "registration number {matricule}, has been enrolled in the academy since {date} and attends an online class.",
+      "inscrite": "registration number {matricule}, has been enrolled in the academy since {date} and attends an online class.",
+      "classe": "Class",
+      "depuis": "In this class since",
+      "rythme": "Schedule",
+      "seances(plural, param=n)": {
+        "one": "{n} session of {minutes} minutes per week",
+        "other": "{n} sessions of {minutes} minutes per week"
+      },
+      "valable": "Valid until",
+      "mention": "Rewayah Academy is a private academy that teaches online. This certificate is not a diploma and gives no right to any visa.",
+      "fait": "Issued on {date}",
+      "signature": "The management of Rewayah Academy",
+      "exemplaire": "Copy of the signed version ({version})",
+      "signeNom": "Signed online on {date} at {heure} (universal time). Name written by the person: {nom}.",
+      "signeAccord": "Accepted online on {date} at {heure} (universal time) by {nom}.",
+      "matricule": "Registration number {matricule}",
+      "empreinte": "Fingerprint of the text (SHA-256): {empreinte}",
+      "verifier": "Verify this document",
+      "scanner": "Scan the code, or type it on",
+      "numero": "No. {code}"
     }
   }
 }

@@ -1,10 +1,10 @@
-import '../../../../core/capacites/port_encaissements.dart';
-import '../../../../core/i18n/strings.g.dart';
-import '../../../../core/recherche/budgets_recherche.dart';
-import '../../../../core/recherche/modeles_recherche.dart';
-import '../../../../core/recherche/normalisation_recherche.dart';
-import '../../../../core/recherche/port_recherche.dart';
-import '../classes_supports/pagination_domaine.dart';
+import 'package:rewayah_academy/core/capacites/port_encaissements.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/recherche/budgets_recherche.dart';
+import 'package:rewayah_academy/core/recherche/modeles_recherche.dart';
+import 'package:rewayah_academy/core/recherche/normalisation_recherche.dart';
+import 'package:rewayah_academy/core/recherche/port_recherche.dart';
+import 'package:rewayah_academy/features/recherche/domaines/classes_supports/pagination_domaine.dart';
 
 /// Le moteur « Finance » (RECH-D4, spec RECH-03 §3 « Finance », §12) : les
 /// encaissements que la comptabilite lit deja, par **reference** ou par nom de

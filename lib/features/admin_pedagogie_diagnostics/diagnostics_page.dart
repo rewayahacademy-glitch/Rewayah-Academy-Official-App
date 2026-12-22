@@ -10,6 +10,7 @@ import '../../core/admin/service_programme.dart';
 import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/reseau/message_serveur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -112,8 +113,9 @@ class _DiagnosticsPageEtat extends ConsumerState<DiagnosticsPage> {
         setState(
           () => _erreur = refusPlanClasse(
             erreur,
-            (String brut) =>
-                t.admin.diagnostics.deciderErreur(message: _message(erreur)),
+            (String brut) => t.admin.diagnostics.deciderErreur(
+              message: messageServeur(erreur),
+            ),
           ),
         );
       }
@@ -383,12 +385,4 @@ class _Decision extends StatelessWidget {
       ],
     );
   }
-}
-
-String _message(Object erreur) {
-  final String brut = erreur.toString();
-  final int deuxPoints = brut.indexOf(': ');
-  return deuxPoints >= 0 && deuxPoints + 2 < brut.length
-      ? brut.substring(deuxPoints + 2)
-      : brut;
 }

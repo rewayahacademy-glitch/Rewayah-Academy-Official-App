@@ -155,7 +155,6 @@ void main() {
       'Yasmine',
       'Bilal',
     ]);
-    expect(r.lignes.first.statut, t.adulte.recharge.source.avantPaiement);
   });
 
   test('payer : la commande, la page Stripe ouverte, l adresse de retour '

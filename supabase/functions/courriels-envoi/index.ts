@@ -22,6 +22,10 @@ function egal(a: string, b: string): boolean {
   return d === 0
 }
 
+/// Le numero WhatsApp n'est au pied que des courriels des familles et des enseignants admis (directeur, 22/12/2026 :
+/// « non les candidats actuels, sinon ce sera du spam »). « inscription », « compte » et « direction » en atteignent.
+const AVEC_WHATSAPP = new Set(['classes', 'facturation'])
+
 interface Ligne {
   id: string
   modele: string
@@ -76,7 +80,7 @@ Deno.serve(async (req) => {
         // destinataire. Rien n'est traduit.
         const langue = l.langue ?? 'fr'
         const c = rendre({ modele: l.modele, categorie: l.categorie, donnees: l.donnees, essentielle: l.essentielle }, langue).contenu
-        const { html, texte } = composer(c)
+        const { html, texte } = composer({ ...c, whatsapp: AVEC_WHATSAPP.has(l.categorie) })
         const jeton = typeof l.donnees.jeton_desinscription === 'string' ? l.donnees.jeton_desinscription : null
         pretes.push({
           ligne: l,

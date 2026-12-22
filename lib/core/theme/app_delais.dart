@@ -32,6 +32,11 @@ abstract final class AppDelais {
   /// long, et seulement ensuite que c'est perdu.
   static const Duration requeteMax = Duration(seconds: 20);
 
+  /// LG-9 (22/12/2026) : le delai d'un appel au serveur, envois compris. Plus
+  /// long que [requeteMax] : le serveur borne lui-meme ses calculs, seul un
+  /// reseau perdu va jusque-la.
+  static const Duration envoiMax = Duration(seconds: 30);
+
   /// C6-CHARGEMENT (revue du 04/12/2026) : le temps laisse a la page pour
   /// partir (`pagehide`) apres un rechargement demande ; au-dela, l'ecran
   /// de mise a jour reste et dit « Le chargement est lent… » avec

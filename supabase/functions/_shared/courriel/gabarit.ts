@@ -61,6 +61,9 @@ export interface Contenu {
   /// par une personne dans une autre langue (« Ce message de la direction est écrit en arabe. »). Aucun courriel
   /// n'est plus traduit a l'envoi.
   noteLangue?: string
+  /// Le numero WhatsApp officiel au pied (directeur, 22/12/2026). Jamais dans un message qui peut atteindre un
+  /// candidat : c'est l'envoi qui le pose, selon la categorie.
+  whatsapp?: boolean
   /// Une lettre personnelle (pilote, 25/10/2026 : la copie de test du
   /// courriel d'attente arrivait dans « Promotions » de Gmail) : rendu sobre,
   /// comme un courriel ecrit a la main ; ni image, ni carte, ni titre, police
@@ -194,6 +197,9 @@ function composerLettre(c: Contenu): { html: string; texte: string } {
   return { html, texte }
 }
 
+/// Le numero officiel ; l'application a le sien dans `lib/core/marque/contact_academie.dart`.
+const WHATSAPP = { numero: '+44\u00a020\u00a04620\u00a06465', lien: 'https://wa.me/442046206465' }
+
 export function composer(c: Contenu): { html: string; texte: string } {
   if (c.lettre === true) return composerLettre(c)
   const langue = c.langue ?? 'fr'
@@ -219,7 +225,7 @@ export function composer(c: Contenu): { html: string; texte: string } {
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.fond}"><tr>` +
     `<td align="center" style="padding:24px 12px">` +
     `<table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">` +
-    `<tr><td align="${cote}" style="padding:0 8px 16px"><a href="${SITE}/fr/"><img src="${IMAGES}/courriel-logo-violet.png" width="150" height="43" ` +
+    `<tr><td align="${cote}" style="padding:0 8px 16px"><a href="${SITE}/fr/"><img src="${IMAGES}/courriel-logo-violet${dir === 'rtl' ? '-ar' : ''}.png" width="150" height="43" ` +
     `alt="Rewayah Academy" style="display:block;border:0;width:150px;height:auto;font:600 18px ${POLICE_TITRE};color:${C.violet}"></a></td></tr>` +
     `<tr><td dir="${dir}" align="${cote}" style="background:${C.carte};border:1px solid ${C.filet};border-radius:16px;padding:32px 28px;text-align:${cote}">` +
     `<h1 style="margin:0 0 16px;font:600 22px/1.3 ${POLICE_TITRE};color:${C.encre}">${echapper(c.titre)}</h1>` +
@@ -228,7 +234,9 @@ export function composer(c: Contenu): { html: string; texte: string } {
     `<tr><td align="center" style="padding:24px 16px 8px">` +
     `<img src="${IMAGES}/courriel-ornement-violet.png" width="24" height="40" alt="" style="display:block;border:0;width:24px;height:auto"></td></tr>` +
     `<tr><td align="center" style="padding:0 16px 8px;font:400 12px/1.6 ${POLICE};color:${C.attenue}">` +
-    `Rewayah Academy · <a href="${SITE}/fr/" style="color:${C.attenue}">rewayahacademy.com</a><br>${pied}</td></tr>` +
+    `Rewayah Academy · <a href="${SITE}/fr/" style="color:${C.attenue}">rewayahacademy.com</a>` +
+    (c.whatsapp ? ` · <a dir="ltr" href="${WHATSAPP.lien}" style="color:${C.attenue};white-space:nowrap">WhatsApp ${WHATSAPP.numero}</a>` : '') +
+    `<br>${pied}</td></tr>` +
     `</table></td></tr></table></body></html>`
 
   const texte = [
@@ -237,6 +245,7 @@ export function composer(c: Contenu): { html: string; texte: string } {
     ...c.blocs.map(blocTexte).flatMap((t) => [t, '']),
     '--',
     'Rewayah Academy · rewayahacademy.com',
+    c.whatsapp ? `WhatsApp ${WHATSAPP.numero} : ${WHATSAPP.lien}` : '',
     c.noteLangue ?? '',
     c.raison,
     c.desinscription ? `${desinscrire} : ${c.desinscription}` : '',

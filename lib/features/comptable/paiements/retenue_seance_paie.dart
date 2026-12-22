@@ -244,7 +244,8 @@ class _FeuilleRetenueSeancePaieEtat
       // Le releve, le total du mois et la file suivent.
       _relire();
       await Future<void>.delayed(AppMouvement.reussiteMaintien);
-      if (mounted) Navigator.of(context).maybePop();
+      // Envoye : rien a perdre, la feuille se ferme sans demander.
+      if (mounted) Navigator.of(context).pop();
     } on ExamenPaieRefuse catch (e) {
       if (!mounted) return;
       setState(() {

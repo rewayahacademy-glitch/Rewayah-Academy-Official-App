@@ -1,11 +1,34 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, au matin.
+servent aux agents, pas à vous. Mise à jour : 22 décembre 2026.
 
 ---
 
-## 1. Ce qui a changé cette nuit
+## 0. Le 22 décembre 2026 : la dernière passe avant le lancement
+
+**En ligne :**
+
+- **Liens de promotion** (Opérations). Un lien et un QR code par personne ou par page Facebook, et ce que chacun
+  apporte : visites, inscriptions, élèves, paiements.
+- **Carte de membre** pour chaque personne, avec son matricule et un code que n'importe qui peut vérifier sur le site.
+- **Cours individuel** : une classe d'une place, avec son propre prix, réglable à côté de la classe (79 $ par mois au
+  départ).
+- **Appareil d'un enfant** : « Retirer » déconnecte vraiment l'appareil.
+- **Messages** : la famille, l'enseignant et le candidat sont prévenus quand un message arrive.
+
+**Avec la livraison suivante :**
+
+- **Mes documents**, dans le compte de chacun. La famille : carte, certificat d'inscription, reçus. L'enseignant :
+  carte, contrat, détail du mois. L'élève adulte : carte, certificat, reçus. La direction : tout, plus les listes à
+  imprimer.
+- **Un même papier partout**, avec le logo à droite du nom en arabe, et des pages qui se suivent quand le texte est long.
+- **WhatsApp officiel** dans l'aide des familles et des enseignants admis. Aucun candidat ne le voit.
+
+**À essayer :** ouvrir vous-même un lien de promotion, puis revenir sur la page des liens : la visite doit s'afficher.
+**Pas encore prouvé :** un reçu, tant qu'aucun vrai paiement n'est passé.
+
+## 1. Ce qui avait changé dans la nuit du 17 au 18 décembre
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 

@@ -21,7 +21,6 @@ import 'dart:ui' show PathMetric;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/marque/contour_traces.g.dart';
 import 'package:rewayah_academy/core/partage_offre/personnalisation_carte.dart';
@@ -30,6 +29,8 @@ import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/brand_logo.dart';
+import 'package:rewayah_academy/features/fiche_partage/decor_fiche.dart'
+    show QrPapier;
 import 'package:rewayah_academy/features/partage_offre/branche_fleurie.dart';
 import 'package:rewayah_academy/features/partage_offre/carte_partage.dart';
 import 'package:rewayah_academy/features/partage_offre/decor_carte.dart';
@@ -375,7 +376,7 @@ void main() {
                 variante: variante,
                 direction: sens,
               );
-              expect(find.byType(QrImageView), findsOneWidget);
+              expect(find.byType(QrPapier), findsOneWidget);
               expect(
                 tester.widget<Text>(_cle('carte-lien')).data,
                 'rewayah.test/fr/',

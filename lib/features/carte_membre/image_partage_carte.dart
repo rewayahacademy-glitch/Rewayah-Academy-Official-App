@@ -15,6 +15,7 @@ import '../../core/documents/carte_membre.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_spacing.dart';
 import '../fiche_partage/decor_fiche.dart';
+import '../fiche_partage/decor_papier.dart';
 import 'dessin_carte.dart';
 import 'textes_carte.dart';
 
@@ -136,7 +137,7 @@ class ImagePartageCarte extends StatelessWidget {
                 PositionedDirectional(
                   start: marge,
                   top: marge,
-                  child: LogoCarte(hauteur: 88, fond: robe.logo),
+                  child: LogoCale(hauteur: 88, fond: robe.logo),
                 ),
                 PositionedDirectional(
                   start: marge,
@@ -152,7 +153,7 @@ class ImagePartageCarte extends StatelessWidget {
                 PositionedDirectional(
                   start: marge,
                   top: 160,
-                  child: LogoCarte(hauteur: 104, fond: robe.logo),
+                  child: LogoCale(hauteur: 104, fond: robe.logo),
                 ),
                 PositionedDirectional(
                   start: marge,

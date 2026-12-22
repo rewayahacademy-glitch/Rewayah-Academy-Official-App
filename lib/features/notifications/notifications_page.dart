@@ -13,7 +13,6 @@ import '../../core/fluidite/premier_contenu.dart';
 import '../../core/gestion_eleves/rafraichir_session.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
-import '../../core/navigation/retour_ferme_feuille.dart' show espaceAilleurs;
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -29,6 +28,7 @@ import '../../core/widgets/vue_etat_communication.dart';
 import '../suivi_foyer/composants_historique.dart';
 import '../suivi_foyer/filtres_historique.dart';
 import 'cloche/contenu_cloche.dart';
+import 'cloche/ouvrir_cloche.dart' show ouvrirObjetNotification;
 import 'detail_notification.dart';
 import 'notifications_supabase_provider.dart';
 import 'reglages_push.dart';
@@ -97,18 +97,8 @@ class NotificationsPage extends ConsumerWidget {
               key: cleListe,
               child: ContenuCloche(
                 forme: FormeCloche.page,
-                naviguer: (String chemin) {
-                  // BUREAU-NAV : dans le bureau, l'objet s'empile sur la
-                  // page ; ailleurs, il la remplace. H19-E (regle 2) : une
-                  // page d'un autre espace remplace toujours, le routeur
-                  // l'annonce.
-                  if (espaceAilleurs(chemin) == null &&
-                      chemin.startsWith('${Routes.admin}/')) {
-                    unawaited(routeur.push<void>(chemin));
-                  } else {
-                    routeur.go(chemin);
-                  }
-                },
+                naviguer: (String chemin) =>
+                    ouvrirObjetNotification(routeur, chemin),
               ),
             ),
           ],
@@ -324,7 +314,8 @@ class LigneNotification extends StatelessWidget {
       'remplacement_pre_alerte' => mots.gestePrendreSeance,
       'demande_presentation' ||
       // MESSAGERIE-PUSH (14/11/2026) : repondre au candidat.
-      'message_candidat_recu' || 'message_recu' => mots.gesteRepondre,
+      'message_candidat_recu' ||
+      'message_recu' => mots.gesteRepondre,
       'controle_mission_attribuee' => mots.gesteObserver,
       'litige_ouvert' => mots.gesteTraiterContestation,
       _ => mots.sectionAFaire,

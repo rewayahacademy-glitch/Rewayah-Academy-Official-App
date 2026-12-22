@@ -157,7 +157,6 @@ class GestesPush extends Notifier<GestePush> {
     }
     _fin(message, nature: nature);
   }
-
 }
 
 /// Les gestes de la feuille, partages par le corps et le pied.

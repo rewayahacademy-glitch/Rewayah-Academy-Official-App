@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_contacts_masques.dart';
@@ -102,6 +103,8 @@ class _EtatContactsMasques extends ConsumerState<ContactsMasquesPage> {
       });
     } on Object {
       // La liste reste affichee ; « Afficher la suite » reste disponible.
+      if (!mounted) return;
+      ref.read(avisEphemereProvider.notifier).echec(t.commun.suiteEchec);
     }
   }
 

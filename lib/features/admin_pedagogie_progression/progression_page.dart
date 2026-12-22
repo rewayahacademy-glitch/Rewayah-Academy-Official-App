@@ -8,6 +8,7 @@ import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/reseau/message_serveur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -262,14 +263,6 @@ String _libelleType(TypeExceptionProgression type) => switch (type) {
   TypeExceptionProgression.derogation => t.admin.progression.typeDerogation,
 };
 
-String _message(Object erreur) {
-  final String brut = erreur.toString();
-  final int deuxPoints = brut.indexOf(': ');
-  return deuxPoints >= 0 && deuxPoints + 2 < brut.length
-      ? brut.substring(deuxPoints + 2)
-      : brut;
-}
-
 void _ouvrirPoseException(
   BuildContext context,
   WidgetRef ref,
@@ -388,7 +381,7 @@ class _FeuillePromotionEtat extends ConsumerState<_FeuillePromotion> {
     } catch (erreur) {
       setState(
         () => _erreur = t.admin.progression.promouvoirErreur(
-          message: _message(erreur),
+          message: messageServeur(erreur),
         ),
       );
     } finally {
@@ -544,7 +537,9 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
       widget.onSucces();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(() => _erreur = widget.messageErreur(message: _message(erreur)));
+      setState(
+        () => _erreur = widget.messageErreur(message: messageServeur(erreur)),
+      );
     } finally {
       if (mounted) setState(() => _envoi = false);
     }

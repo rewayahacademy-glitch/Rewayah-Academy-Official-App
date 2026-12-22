@@ -444,8 +444,7 @@ class RemiseRendue {
 }
 
 /// Une ligne du recapitulatif, pour un beneficiaire (F11) : qui recoit, le
-/// montant paye, la quantite de solde attribuee, l'eventuelle remise et le
-/// statut de l'attribution.
+/// montant paye, l'eventuelle remise et les mois couverts.
 @immutable
 class LigneRecapitulatif {
   /// Cree la ligne.
@@ -453,8 +452,6 @@ class LigneRecapitulatif {
     required this.beneficiaireId,
     required this.prenom,
     required this.montantPaye,
-    required this.soldeAttribue,
-    required this.statut,
     this.cleAvatar,
     this.remise,
     this.moisCouverts,
@@ -479,14 +476,8 @@ class LigneRecapitulatif {
   /// Le montant paye pour lui, deja redige.
   final String montantPaye;
 
-  /// La quantite de solde qui lui sera attribuee, deja redigee.
-  final String soldeAttribue;
-
   /// La remise rendue, ou `null` : aucune ligne de remise.
   final RemiseRendue? remise;
-
-  /// Le statut de l'attribution, deja redige.
-  final String statut;
 }
 
 /// Le recapitulatif que le serveur arrete avant le paiement.

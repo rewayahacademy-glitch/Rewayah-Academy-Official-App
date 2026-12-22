@@ -78,6 +78,15 @@ Deno.test('un message de la direction est echappe, paragraphes conserves', () =>
   assertEquals((html.match(/<p style="margin:0 0 16px;font:400 15px/g) ?? []).length, 2)
 })
 
+Deno.test('le numero WhatsApp au pied, seulement quand l’envoi le demande', () => {
+  const c = contenuPour({ modele: 'classe_validee', categorie: 'inscription', essentielle: true, donnees: {} })
+  const avec = composer({ ...c, whatsapp: true })
+  assert(avec.html.includes('https://wa.me/442046206465'))
+  assert(avec.texte.includes('https://wa.me/442046206465'))
+  const sans = composer(c)
+  assert(!sans.html.includes('wa.me') && !sans.texte.includes('wa.me'))
+})
+
 Deno.test('lien de desinscription seulement hors categorie essentielle', () => {
   const d = { sujet: 'S', corps: 'C', jeton_desinscription: 'abc-def_ghi' }
   assertEquals(contenuPour({ modele: 'nouvelles', categorie: 'nouvelles', essentielle: true, donnees: d }).desinscription,
@@ -379,6 +388,10 @@ Deno.test('les autres modeles gardent le gabarit de marque et leurs en-tetes de 
   assertEquals(c.lettre, undefined)
   const { html } = composer(c)
   assert(html.includes('courriel-logo-violet.png') && html.includes('courriel-ornement-violet.png'))
+  // En arabe, le symbole se tient a droite du nom (directeur, 22/12/2026).
+  const arabe = composer(rendre({ modele: 'classe_validee', categorie: 'inscription', essentielle: false,
+    donnees: { prenom: 'Awa', jeton_desinscription: 'j2' } }, 'ar').contenu).html
+  assert(arabe.includes('courriel-logo-violet-ar.png') && !arabe.includes('courriel-logo-violet.png'))
   const lien = lienUnClic({ lettre: c.lettre, essentielle: false, jeton: 'j2', base: 'https://x/fn' })
   assertEquals(lien, 'https://x/fn?jeton=j2')
   const h = entetes({ de: 'a@b', deNom: 'A', repondreA: 'a@b', a: 'c@d', sujet: c.sujet, html, texte: '',

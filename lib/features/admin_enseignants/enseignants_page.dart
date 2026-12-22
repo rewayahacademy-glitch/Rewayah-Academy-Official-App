@@ -68,6 +68,8 @@ import '../admin_candidatures/libelles_candidatures.dart';
 import '../admin_candidatures/lot_candidatures.dart';
 import '../admin_candidatures/menu_ligne_candidature.dart' show iconeDuGeste;
 import '../admin_candidatures/selection_lot.dart';
+import '../listes_imprimees/feuille_liste.dart';
+import '../listes_imprimees/sources_liste.dart';
 
 /// Le geste du moteur (nom du serveur) que l'ecran sait faire, ou `null`.
 /// « Choisir le responsable » n'y est pas : comme dans la liste des
@@ -535,6 +537,15 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
             ),
           ),
         ),
+        if (page.lignes.isNotEmpty)
+          LienImprimerListe(
+            source: () => sourceEnseignants(
+              lue: page,
+              filtre: _filtre,
+              tri: _tri,
+              port: ref.read(portEnseignantsProvider)!,
+            ),
+          ),
         if (selectionPossible)
           LienFleche(
             key: EnseignantsPage.cleSelectionner,

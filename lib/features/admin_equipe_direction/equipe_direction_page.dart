@@ -28,6 +28,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/equipe/port_equipe.dart' show portEquipeProvider;
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
@@ -54,6 +55,8 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../admin_equipe/feuilles_equipe.dart' show FeuilleAMotif, GesteAMotif;
+import '../listes_imprimees/feuille_liste.dart';
+import '../listes_imprimees/sources_liste.dart';
 import 'feuilles_equipe_direction.dart';
 import 'libelles_equipe_direction.dart';
 import 'section_missions.dart';
@@ -293,8 +296,16 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
                   invitation: t.ge.equipe.collaborateurs.videPhrase,
                   icone: AppIcons.profil,
                 )
-              else
+              else ...<Widget>[
                 _listeCollaborateurs(e.collaborateurs),
+                Ecart.vMd,
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LienImprimerListe(
+                    source: () => sourceEquipe(e.collaborateurs),
+                  ),
+                ),
+              ],
               Ecart.vXl,
               SectionHeader(
                 titre: t.ge.equipe.invitations.titre,
@@ -394,6 +405,8 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
       });
     } on Object {
       // La lecture reste affichee ; « Afficher la suite » reste disponible.
+      if (!mounted) return;
+      ref.read(avisEphemereProvider.notifier).echec(t.commun.suiteEchec);
     }
   }
 

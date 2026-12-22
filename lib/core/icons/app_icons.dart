@@ -1324,6 +1324,12 @@ abstract final class AppIcons {
 
   // --- Fiches imprimables (LOT 7) : les reseaux du pied de page -----------
 
+  /// WhatsApp : Phosphor `whatsapp-logo` (0xe5d0).
+  static const AppIcon whatsapp = AppIcon._(
+    IconData(0xe5d0, fontFamily: _repos),
+    IconData(0xe5d0, fontFamily: _actif),
+  );
+
   /// Facebook, au pied de page des fiches comme des affiches : Phosphor
   /// `facebook-logo` (0xe226).
   static const AppIcon facebook = AppIcon._(

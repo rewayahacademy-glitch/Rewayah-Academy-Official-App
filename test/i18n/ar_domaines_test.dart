@@ -29,6 +29,10 @@ const Map<String, int> _domaines = <String, int>{
   'historiqueSeances': 15,
   // DOCUMENTS (22/12/2026) : la carte de membre.
   'carteMembre': 60,
+  'lieuxHoraires': 7,
+  'raccourcisSalle': 2,
+  'listesImprimees': 45,
+  'documentsAttestes': 41,
   // HORLOGE-ET-LIEU, partie B (H5) : la ville de chacun.
   'lieu': 30,
   'tc': 450,
@@ -407,6 +411,10 @@ const Set<String> _motsLatinsAdmis = <String>{
   'Riyadh',
   'Academy',
   'PDF',
+  // LG-18 : l'extension d'un fichier du programme, entre parentheses.
+  'json',
+  // LG-16 : la touche d'un clavier, telle qu'elle y est ecrite.
+  'Esc',
   // IMM-ACCUEIL-FRONT : le format de fichier de l'import des inscriptions.
   'CSV',
   // CPT-SUPPR-EXPORT : le format de la copie des donnees (compte.donnees).
@@ -521,7 +529,7 @@ bool _sansMots(String texte) => texte
     .replaceAll(_parametre, '')
     // FIL-ARIANE : le chevron du fil d'Ariane (« › », miroir en arabe) est
     // une ponctuation, sans mot a traduire.
-    .replaceAll(RegExp('[\u2066\u2068\u2069 ·/%٪،,:()›-]'), '')
+    .replaceAll(RegExp('[\u2066\u2067\u2068\u2069 ·/%٪،,:()›-]'), '')
     .isEmpty;
 
 void main() {

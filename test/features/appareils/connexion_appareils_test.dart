@@ -17,7 +17,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:rewayah_academy/core/appairage/lecteur_qr.dart';
 import 'package:rewayah_academy/core/appairage/profils_locaux.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
@@ -37,6 +36,7 @@ import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/qr_lien.dart';
 import 'package:rewayah_academy/features/appareils/liste_appareils_eleve.dart';
 import 'package:rewayah_academy/features/connexion/connexion_page.dart';
 import 'package:rewayah_academy/features/connexion/ordre_entree.dart';
@@ -501,7 +501,7 @@ void main() {
         expect(find.text('Bocar (vous)'), findsOneWidget);
         await _taper(tester, find.text('Bocar (vous)'));
         expect(find.byKey(const Key('autreAppareil.qr')), findsOneWidget);
-        expect(find.byType(QrImageView), findsOneWidget);
+        expect(find.byType(QrLien), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 

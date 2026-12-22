@@ -1,5 +1,6 @@
 {
   "commun": {
+    "suiteEchec": "La suite ne s'est pas affichée. Réessayez.",
     "nouveau": "Nouveau",
     "langue": {
       "systeme": "Système",
@@ -37,6 +38,7 @@
     "erreurElement": "Cet élément n'a pas pu s'afficher. Réessayez dans un instant.",
     "reessayer": "Réessayer",
     "chargement": "Chargement",
+    "sansReponse": "la réponse n'est pas arrivée. Vérifiez si c'est enregistré avant de recommencer.",
     "changementNonConfirme": {
       "reseau": "Changement non confirmé\u00a0: la connexion de cet appareil est coupée ou trop lente. Il est revenu comme avant\u00a0; réessayez quand la connexion revient.",
       "indisponible": "Changement non confirmé\u00a0: Rewayah ne peut pas le traiter pour le moment. Il est revenu comme avant\u00a0; réessayez dans quelques minutes.",
@@ -79,7 +81,7 @@
       "erreurEleveTitre": "La liste des élèves n'a pas pu être lue",
       "erreurEnseignantTitre": "La liste des enseignants n'a pas pu être lue",
       "erreurObservableTitre": "La liste des personnes n'a pas pu être lue",
-      "erreurDetail": "Cause probable\u00a0: la connexion au serveur s'est interrompue (non confirmé). Réessayez dans un instant.",
+      "erreurDetail": "La connexion a sans doute coupé. Réessayez dans un instant.",
       "aucunResultat": "Personne ne correspond à «\u00a0{recherche}\u00a0»",
       "aucunResultatDetail": "Vérifiez l'orthographe, ou cherchez une partie du nom ou de l'identifiant.",
       "effacerRecherche": "Effacer la recherche",
@@ -92,7 +94,7 @@
         "ouverturePhrase": "Son chargement a été interrompu. Réessayez\u00a0; si cela se répète, rechargez la page.",
         "repetePhrase": "Le chargement a de nouveau été interrompu. Rechargez la page pour ouvrir cet écran\u00a0: vous restez connecté."
       },
-      "branchementServeur": "Disponible au branchement serveur",
+      "branchementServeur": "Pas encore disponible",
       "chargementProlonge": {
         "titre": "La connexion prend plus de temps que prévu",
         "phrase": "Vous pouvez patienter encore un peu ou réessayer."
@@ -1365,7 +1367,7 @@
     "suspendu": "Votre compte est suspendu.",
     "contacterAcademie": "Contacter l'académie",
     "deposeLe": "Déposé le {date}",
-    "delai": "La direction vous écrit dès que la vérification est faite.",
+    "delai": "Vous suivez l'avancement ici.",
     "aFournir": "À fournir",
     "pieceIdentite": "Une pièce d'identité",
     "signatureContrat": "La signature du contrat",
@@ -2616,10 +2618,6 @@
       "voirToutSemantique": "Voir tout\u00a0: mouvements {dePrenom}",
       "voirMouvementsSemantique": "Voir les mouvements {dePrenom}",
       "telechargerRecu": "Télécharger le reçu",
-      "recuIndisponibleTitre": "Le reçu n'est pas encore disponible",
-      "recuIndisponiblePhrase": "Le téléchargement des reçus arrive avec la mise en service des paiements. Chaque paiement reste visible dans les mouvements.",
-      "recuEchecTitre": "Le reçu n'a pas pu être préparé",
-      "recuEchecPhrase": "Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
       "sansDonnees": "Les finances de ce profil n'ont pas pu être chargées"
     },
     "mouvements": {
@@ -2864,7 +2862,7 @@
     },
     "regles": {
       "section": "La prière",
-      "intro": "Le serveur place la pause de prière de l'enseignant quand une prière entre pendant la séance. Ces réglages valent pour toute l'académie.",
+      "intro": "La pause de prière de l'enseignant se place toute seule quand une prière entre pendant la séance. Ces réglages valent pour toute l'académie.",
       "methode": "Méthode de calcul",
       "methodeDetail": "Les angles du Fajr et de l'Isha. Un enseignant peut avoir la sienne.",
       "ecole": "École pour l'Asr",
@@ -3236,7 +3234,7 @@
       "erreurListe": "Les invitations n'ont pas pu être lues. Réessayez dans un instant.",
       "sansDonnees": "Les invitations ne sont pas lisibles hors connexion.",
       "indisponibleTitre": "Invitations d'enseignants",
-      "indisponiblePhrase": "Cette fonction sera disponible au branchement du serveur.",
+      "indisponiblePhrase": "Cette fonction n'est pas encore disponible.",
       "etat": {
         "active": "Active",
         "utilisee": "Utilisée",
@@ -3287,12 +3285,12 @@
       "ressaisir": "Saisir un autre code",
       "horsLigne": "Le code n'a pas été vérifié. Réessayez dans un instant.",
       "erreur": "Le code n'a pas pu être vérifié. Réessayez dans un instant.",
-      "indisponible": "La vérification des invitations sera disponible au branchement du serveur.",
+      "indisponible": "La vérification des invitations n'est pas encore disponible.",
       "comptable": {
         "titre": "Votre code de comptable",
         "intro": "Pour vous inscrire comme comptable, saisissez le code d'invitation reçu de la direction.",
         "valideDetail": "Vous pouvez créer votre profil de comptable.",
-        "indisponible": "La vérification des codes de comptable sera disponible au branchement du serveur."
+        "indisponible": "La vérification des codes de comptable n'est pas encore disponible."
       }
     },
     "signature": {
@@ -3322,7 +3320,7 @@
       "introuvable": "Aucun contrat n'est publié pour le moment. Prévenez la direction.",
       "erreurLecture": "Le contrat n'a pas pu être lu. Réessayez dans un instant.",
       "sansDonnees": "Le contrat n'est pas lisible hors connexion.",
-      "indisponible": "La signature du contrat sera disponible au branchement du serveur.",
+      "indisponible": "La signature du contrat n'est pas encore disponible.",
       "retour": "Retour"
     },
     "statuts": {
@@ -4304,7 +4302,7 @@
         "enregistreClose": "Vos réponses sont enregistrées. Vous pouvez les retirer."
       },
       "intro": {
-        "texte": "L'académie grandit. Elle aura besoin d'aide pour s'organiser, accompagner les familles, tenir ses comptes ou se faire connaître. Si vous savez faire autre chose, dites-le\u00a0: nous vous contacterons d'abord, avant de publier une annonce.",
+        "texte": "L'académie grandit. Elle aura besoin d'aide pour s'organiser, accompagner les familles, tenir ses comptes ou se faire connaître. Si vous savez faire autre chose, dites-le\u00a0: nous vous contacterons seulement si un besoin correspond, avant de publier une annonce.",
         "facultatif": {
           "titre": "Facultatif",
           "texte": "Cela ne change rien à votre candidature d'enseignant."
@@ -4713,7 +4711,7 @@
       "sansLien": "Inscriptions sans lien suivi",
       "commentCompte": "Une visite compte une fois par jour et par navigateur. Une inscription est un compte neuf\u00a0: elle revient au premier lien ouvert, pendant 30 jours. Les candidats enseignants sont comptés à part, dans la page de chaque lien.",
       "cacherRanges": "Cacher les liens rangés",
-      "indisponible": "Les liens de promotion seront lisibles dès que le serveur les servira.",
+      "indisponible": "Les liens de promotion ne sont pas encore disponibles.",
       "refuse": "Les liens de promotion sont réservés à la direction.",
       "sansDonnees": "Les liens n'ont pas pu être chargés",
       "erreur": "Les liens n'ont pas pu être lus. Réessayez dans un instant.",
@@ -4782,7 +4780,7 @@
         "manqueSource": "Choisissez où ce lien sera partagé.",
         "finInvalide": "Écrivez la fin de l'adresse\u00a0: minuscules sans accent, chiffres et tirets.",
         "finPrise": "Cette fin d'adresse est déjà prise\u00a0: changez-la.",
-        "echec": "Le lien n'a pas été créé\u00a0: la réponse du serveur n'est pas arrivée. Réessayez.",
+        "echec": "Le lien n'a pas été créé\u00a0: la réponse n'est pas arrivée. Réessayez.",
         "horsLigne": "Le lien pourra être créé quand la connexion sera revenue.",
         "noms": "Les noms, un par ligne",
         "nomsAide": "Une personne ou une page par ligne. Chacune reçoit son lien.",
@@ -5081,8 +5079,8 @@
             "pause": "Sa pause ne permet pas ce geste.",
             "etat": "Ce geste n'est pas possible depuis l'état « {etat} ».",
             "conflit": "Elle a changé entre-temps.",
-            "erreurServeur": "Le serveur n'a pas pu la traiter. Réessayez depuis son dossier.",
-            "inconnue": "Le serveur a refusé ce geste.",
+            "erreurServeur": "Elle n'a pas pu être traitée. Réessayez depuis son dossier.",
+            "inconnue": "Ce geste a été refusé.",
             "controle": "Pas encore admissible\u00a0: «\u00a0{controle}\u00a0» n'est pas rempli.",
             "controles": "Un contrôle d'admission n'est pas satisfait.",
             "sansCompte": "Cette personne n'a pas encore de compte\u00a0: aucune conversation n'est possible.",
@@ -5102,8 +5100,8 @@
               "other": "{n} exclues"
             },
             "refusees": {
-              "one": "{n} refusée par le serveur",
-              "other": "{n} refusées par le serveur"
+              "one": "{n} refusée",
+              "other": "{n} refusées"
             },
             "rejoue": "Ce traitement avait déjà été fait : rien n'a été écrit une seconde fois.",
             "bilanRefus": "{reussies}, {refusees}.",
@@ -5368,7 +5366,7 @@
           "aConfirmer": "À confirmer",
           "lectureEchec": "Le contact n'a pas pu être lu.",
           "whatsappSansIndicatif": "Le numéro du dossier n'a pas d'indicatif de pays\u00a0: WhatsApp ne peut pas l'ouvrir. Il se lit dans «\u00a0Voir le contact\u00a0».",
-          "whatsappRefus": "Le serveur ne vous donne pas le numéro de ce dossier."
+          "whatsappRefus": "Vous n'avez pas accès au numéro de ce dossier."
         },
         "historiqueVide": "Aucun événement pour le moment",
         "plusAnciens": "Voir les événements plus anciens",
@@ -5435,7 +5433,7 @@
           "aucuneRestriction": "Aucune restriction ni pause",
           "pieceValidee": "Pièce d'identité validée",
           "complementClos": "Complément clos",
-          "inconnu": "Contrôle du serveur"
+          "inconnu": "Contrôle automatique"
         },
         "causes": {
           "supprime": "Compte supprimé",
@@ -5532,7 +5530,7 @@
         "leverPause": "La candidature reprend là où elle s'était arrêtée.",
         "refuser": "La candidature est fermée. La personne reçoit une notification, et un courriel si elle a une adresse. Vous pourrez la rouvrir.",
         "retrait": "La candidature est fermée à la demande de la personne. Vous pourrez la rouvrir.",
-        "rouvrir": "La candidature reprend son étape d'origine, si les contrôles du serveur le permettent.",
+        "rouvrir": "La candidature reprend son étape d'origine, si les contrôles le permettent.",
         "responsable": "Le responsable suit cette candidature.",
         "dispenserEntretien": "La candidature passe à la décision, comme après un entretien tenu et favorable. Un entretien déjà planifié est annulé. Aucun message n'est envoyé à la personne.",
         "restreindre": "La candidature est restreinte\u00a0: elle n'est plus proposée à une affectation. La personne n'est pas prévenue.",
@@ -5549,7 +5547,7 @@
         "modeleLu": "La personne lira le message de ce modèle.",
         "motifManquant": "Indiquez le motif.",
         "modeleManquant": "Choisissez le message que la personne lira.",
-        "enCours": "Envoi au serveur en cours",
+        "enCours": "Envoi en cours",
         "actualiser": "Actualiser la candidature"
       },
       "dispense": {
@@ -5829,7 +5827,7 @@
       "jusquAu": "jusqu'au {date}",
       "depuisLe": "depuis le {date}",
       "indisponibleTitre": "L'équipe n'est pas encore disponible.",
-      "indisponiblePhrase": "Le serveur ne rend pas encore les missions. Revenez plus tard.",
+      "indisponiblePhrase": "Les missions ne sont pas encore disponibles. Revenez plus tard.",
       "menu": {
         "detail": "Voir le détail",
         "retirer": "Retirer la mission",
@@ -5894,7 +5892,7 @@
           "gestes": "Ce que la personne peut faire",
           "gestesAide": "Cochez au moins un geste. Elle ne fait rien d'autre.",
           "gestesManquants": "Cochez au moins un geste.",
-          "gestesIndisponibles": "Le serveur ne rend pas la liste des gestes. Rechargez la page.",
+          "gestesIndisponibles": "La liste des gestes ne s'affiche pas. Rechargez la page.",
           "creer": "Créer la mission",
           "creee": "Mission créée."
         },
@@ -5963,7 +5961,7 @@
         "parametresInvalides": "Les choix ne sont pas admis\u00a0: vérifiez le nom, les dates et les limites.",
         "cleDejaUtilisee": "Cette demande a déjà servi pour autre chose. Recommencez.",
         "gestesNonAdmis": "Un des gestes n'est pas admis dans une mission.",
-        "autre": "Le serveur a refusé ce geste. Rien n'a été écrit.",
+        "autre": "Ce geste a été refusé. Rien n'a été écrit.",
         "permission": "Vous n'avez pas le droit de faire cela.",
         "doubleVerification": "Ce geste demande la seconde étape de connexion.",
         "nonConfirme": "Le résultat n'est pas confirmé. Rechargez la page pour voir ce qui a été enregistré.",
@@ -6024,11 +6022,11 @@
         "modifier": "Modifier les fichiers"
       },
       "serveur": {
-        "titre": "Vérifié par le serveur",
-        "foyers": "Foyers comptés par le serveur",
-        "personnes": "Personnes comptées par le serveur",
-        "refusees": "Lignes refusées par le serveur",
-        "indisponible": "Le serveur n'a pas pu confirmer cet aperçu. Revenez en arrière et recommencez."
+        "titre": "Vérifié par l'application",
+        "foyers": "Foyers comptés par l'application",
+        "personnes": "Personnes comptées par l'application",
+        "refusees": "Lignes refusées",
+        "indisponible": "Cet aperçu n'a pas pu être confirmé. Revenez en arrière et recommencez."
       },
       "ligne": "{fichier}, ligne {ligne}\u00a0: {motif}",
       "fichier": {
@@ -6052,7 +6050,7 @@
         "ageTropJeune": "Cette personne est plus jeune que l'âge minimum des classes.",
         "adulteTropJeune": "Cette personne, nommée comme adulte, est mineure.",
         "foyerSansAdulte": "Aucun adulte n'est nommé pour ce foyer de mineurs.",
-        "serveur": "Le serveur refuse cette ligne."
+        "serveur": "Cette ligne est refusée."
       },
       "mots": {
         "titre": "Mots d'accueil",
@@ -6095,16 +6093,16 @@
       "echec": {
         "horsLigne": "L'import n'a pas pu être confirmé\u00a0: relancez la confirmation dès le retour du réseau. Rien ne sera créé en double.",
         "refuse": "Rien n'a été importé : cet import demande la double vérification. Activez-la dans Compte > Sécurité, puis réessayez.",
-        "invalide": "Le serveur ne peut pas lire ces fichiers. Vérifiez l'en-tête et les guillemets, puis réessayez.",
+        "invalide": "Ces fichiers ne peuvent pas être lus. Vérifiez l'en-tête et les guillemets, puis réessayez.",
         "serveur": "L'import n'a pas pu être confirmé. Réessayez\u00a0: rien ne sera créé en double.",
-        "apercu": "L'essai à blanc du serveur n'a pas abouti. Réessayez dans un instant."
+        "apercu": "L'essai à blanc n'a pas abouti. Réessayez dans un instant."
       },
       "acces": {
         "doubleTitre": "Double vérification requise",
         "doublePhrase": "Connectez-vous avec votre second facteur, puis revenez ici pour importer les inscriptions."
       },
       "indisponibleTitre": "Import des inscriptions indisponible",
-      "indisponiblePhrase": "Cette fonction sera disponible au branchement serveur.",
+      "indisponiblePhrase": "Cette fonction n'est pas encore disponible.",
       "erreur": "Les droits d'import n'ont pas pu être lus. Réessayez.",
       "sansDonnees": "l'import des inscriptions"
     },
@@ -6364,7 +6362,7 @@
         "plafondClassesSansNombre": "La classe n'est pas créée\u00a0: cet enseignant tient déjà le nombre maximum de classes actives. Clôturez une de ses classes, ou relevez le maximum dans les Règles.",
         "creneaux": "La classe n'est pas créée\u00a0: un créneau est incomplet ou en double. Vérifiez les créneaux de la semaine, puis pressez de nouveau.",
         "releverMaximum": "Relever le maximum dans les Règles",
-        "inconnu": "La classe n'est pas créée\u00a0: le serveur a refusé ces choix. Vérifiez l'enseignant et le créneau, puis pressez de nouveau."
+        "inconnu": "La classe n'est pas créée\u00a0: ces choix ont été refusés. Vérifiez l'enseignant et le créneau, puis pressez de nouveau."
       },
       "c1": {
         "autresCreneauxContexte": "Une classe se réunit d'ordinaire trois fois par semaine, à des jours fixes. Ajoutez une ligne par autre jour de cours\u00a0; aucune date à saisir.",
@@ -6382,7 +6380,7 @@
         "fuseauEnseignant": "Heures à l'heure {deVille}, le fuseau de l'enseignant.",
         "fuseauDefaut": "Heures à l'heure {deVille}, le fuseau retenu par défaut.",
         "fuseauAcademie": "Heures à l'heure de La Mecque.",
-        "fuseauNonTransmis": "Heures à l'heure {deVille}, le fuseau que le serveur retient pour l'instant. Le fuseau de l'enseignant sera pris en compte dès que le serveur l'acceptera.",
+        "fuseauNonTransmis": "Heures à l'heure {deVille}. Le fuseau de l'enseignant n'est pas encore pris en compte.",
         "abandonQuestion": "Abandonner la nouvelle classe\u00a0?",
         "abandonConsequence": "Les choix faits dans ce formulaire (public, enseignant, créneaux, nom) seront perdus.",
         "abandonConfirmer": "Abandonner la nouvelle classe",
@@ -6399,7 +6397,7 @@
         "classeDejaClose": "cette classe est déjà clôturée. Rechargez la liste des classes.",
         "motifManquant": "il manque le motif. Choisissez-en un, puis pressez de nouveau.",
         "reservee": "votre compte n'a pas le droit de faire cette action. Demandez-la à la direction.",
-        "refusInconnu": "le serveur a refusé cette action sans en dire la raison. Vérifiez vos choix, puis pressez de nouveau.",
+        "refusInconnu": "cette action a été refusée sans que la raison soit connue. Vérifiez vos choix, puis pressez de nouveau.",
         "connexion": "il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Pressez de nouveau dans un instant."
       },
       "detailTitre": "Classe {libelle}",
@@ -6507,7 +6505,7 @@
           "other": "L'horaire n'est pas changé\u00a0: l'enseignant tient déjà {n} classes actives, pour un maximum de {maximum}. Clôturez une de ses classes, ou relevez le maximum dans les Règles."
         },
         "plafondClassesSansNombre": "L'horaire n'est pas changé\u00a0: l'enseignant tient déjà le nombre maximum de classes actives. Clôturez une de ses classes, ou relevez le maximum dans les Règles.",
-        "inconnu": "L'horaire n'est pas changé\u00a0: le serveur a refusé ce choix. Vérifiez l'enseignant et l'horaire, puis pressez de nouveau.",
+        "inconnu": "L'horaire n'est pas changé\u00a0: ce choix a été refusé. Vérifiez l'enseignant et l'horaire, puis pressez de nouveau.",
         "seuil": "Le seuil n'est pas changé\u00a0: l'horaire de cette classe affiché ici n'est plus valable pour son enseignant. Actualisez la liste, puis recommencez."
       },
       "cloturerTitre": "Clôturer {libelle}",
@@ -6517,7 +6515,7 @@
       "journalisation": "Chaque création, ajout, retrait et clôture est inscrit au journal d'audit.",
       "observationTitre": "Observation\u00a0: {libelle}",
       "observationErreur": "Le réglage n'a pas pu être enregistré.",
-      "observationCapaciteAbsente": "Cette installation n'a pas encore la mise à jour serveur que ce réglage demande (migration 0036). Réessayer n'y changera rien\u00a0: elle doit d'abord être appliquée à la base.",
+      "observationCapaciteAbsente": "Ce réglage n'est pas encore disponible. Réessayer n'y changera rien\u00a0: une mise à jour de l'application doit d'abord être installée.",
       "cahiers": {
         "lien": "Voir les cahiers de la classe",
         "titre": "Cahiers de la classe",
@@ -6650,7 +6648,7 @@
         "enregistrer": "Enregistrer le prix",
         "rienAChanger": "Rien n'a changé\u00a0: choisissez un autre prix.",
         "prixRefuse": "Ce prix n'a pas été accepté. Rien n'a changé.",
-        "nonConfirme": "Le prix n'est pas confirmé\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau.",
+        "nonConfirme": "Le prix n'est pas confirmé\u00a0: la réponse n'est pas arrivée. Pressez de nouveau.",
         "horsLigne": "Le prix pourra être changé quand la connexion sera revenue.",
         "lectureErreur": "Le prix de ce cours n'a pas pu être lu.",
         "reessayer": "Réessayer"
@@ -6689,7 +6687,7 @@
         "genreFemmesDetailSansSource": "À choisir pour une classe de femmes. Le genre des enseignants n'est pas encore lisible ici\u00a0: vérifiez vous-même que vous choisissez une enseignante.",
         "genreGarconsDetailSansSource": "À choisir pour une classe de garçons. Le genre des enseignants n'est pas encore lisible ici\u00a0: vérifiez vous-même que l'enseignant choisi est un homme.",
         "genreFillesDetailSansSource": "À choisir pour une classe de filles. Le genre des enseignants n'est pas encore lisible ici\u00a0: vérifiez vous-même que vous choisissez une enseignante.",
-        "genreNonEnregistre": "Le genre guide le choix de l'enseignant. Il sera enregistré avec la classe dès que le serveur l'acceptera\u00a0: pour l'instant, il ne l'est pas.",
+        "genreNonEnregistre": "Le genre guide le choix de l'enseignant. Pour l'instant, il n'est pas enregistré avec la classe.",
         "aideEnseignant": "Les enseignants sont classés du plus adapté au moins adapté\u00a0: genre de la classe, créneau libre, puis le moins de classes en cours.",
         "aideEnseignantSansSource": "Les enseignants sont classés du moins chargé au plus chargé, et un enseignant déjà en classe à ce créneau ne se choisit pas. Leur genre et leurs disponibilités ne sont pas encore lisibles ici\u00a0: vérifiez-les vous-même.",
         "plusAdapteCreneau": "Premier choix\u00a0: libre à ce créneau, {charge}.",
@@ -6721,7 +6719,7 @@
         "heureMinuteValeur": "{heure}:{minutes}",
         "fuseauEnseignant": "Heures lues dans le fuseau {fuseau}, celui de l'enseignant.",
         "fuseauDefaut": "Heures lues dans le fuseau {fuseau}, retenu par défaut.",
-        "fuseauNonTransmis": "Heures lues dans le fuseau {fuseau}, celui que le serveur retient pour l'instant. Le fuseau de l'enseignant sera pris en compte dès que le serveur l'acceptera.",
+        "fuseauNonTransmis": "Heures lues dans le fuseau {fuseau}. Le fuseau de l'enseignant n'est pas encore pris en compte.",
         "titreSeuil": "Seuil maximal",
         "seuilDetail": "La classe est complète dès qu'elle atteint ce nombre d'élèves. Proposé\u00a0: 5 pour des enfants, 6 pour des adultes\u00a0; 6 au plus.",
         "seuilValeur": {
@@ -6765,7 +6763,7 @@
           "journalVide": "Aucun geste écrit au journal de cette classe pour l'instant.",
           "refuse": "refusé",
           "motifFacultatif": "Motif (facultatif), écrit au journal de la classe",
-          "nonConfirme": "Le geste n'est pas confirmé : la réponse du serveur n'est pas arrivée. Pressez de nouveau : rien ne sera fait deux fois.",
+          "nonConfirme": "Le geste n'est pas confirmé\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois.",
           "gestes": {
             "creer": "Classe créée",
             "changerEnseignant": "Enseignant changé",
@@ -6828,7 +6826,7 @@
         "aide": "L'enseignant doit être compatible avec la classe (langue, public, plafonds, horaires libres). Sa disponibilité déclarée n'est pas exigée : si elle manque, on vous le dit.",
         "sansDisponibilite": "Enseignant affecté. Attention : il n'a pas déclaré de disponibilité à l'horaire de cette classe. Prévenez-le.",
         "envoyer": "Affecter l'enseignant",
-        "nonConfirme": "L'affectation n'est pas confirmée\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
+        "nonConfirme": "L'affectation n'est pas confirmée\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
       }
     },
     "offres": {
@@ -6867,7 +6865,7 @@
       "sansDonneesVitrine": "La vitrine n'a pas pu être chargée",
       "retirerCreneauPour": "Retirer de la vitrine le créneau {resume}",
       "nonConfirmee": "L'action n'a pas pu être confirmée\u00a0: rien n'a changé. Réessayez dans un instant.",
-      "refusee": "Refusé par le serveur\u00a0: {motif}",
+      "refusee": "Refusé\u00a0: {motif}",
       "retraitTitre": "Retirer cette offre",
       "retraitExplication": "Les demandes déjà posées sur cette offre sont conservées\u00a0: l'administration doit les traiter.",
       "motifLibelle": "Motif du retrait",
@@ -6908,8 +6906,8 @@
       "titre": "Classes à ouvrir",
       "sousTitre": "Les demandes des familles qui se ressemblent sont réunies\u00a0: mêmes jours, même heure, même fuseau, même public, même langue.",
       "tri": "Les demandes prêtes à ouvrir une classe d'abord, puis les plus nombreuses.",
-      "indisponibleTitre": "Disponible au branchement serveur",
-      "indisponiblePhrase": "Les demandes réunies s'afficheront ici dès le branchement serveur. D'ici là, rien n'est affiché\u00a0: aucune demande n'est inventée.",
+      "indisponibleTitre": "Pas encore disponible",
+      "indisponiblePhrase": "Les demandes réunies ne sont pas encore disponibles.",
       "erreur": "Les demandes réunies n'ont pas pu être affichées\u00a0: il est possible que la lecture ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
       "sansDonnees": "Les demandes réunies n'ont pas pu être chargées",
       "vide": "Aucune demande en attente",
@@ -6965,7 +6963,7 @@
       "dejaCreee": "Un autre membre de la direction vient de créer cette classe\u00a0: rien n'a été créé en double. Fermez cette feuille pour retrouver la liste à jour.",
       "refusee": "La classe n'a pas été créée\u00a0: {motif}. Vérifiez les demandes, puis pressez de nouveau.",
       "fratrieMotif": "deux enfants d'un même foyer se trouvent dans ce regroupement, et ils ne suivent jamais la même classe",
-      "nonConfirmee": "La création n'est pas confirmée\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau\u00a0: la même demande sera reprise, sans classe en double.",
+      "nonConfirmee": "La création n'est pas confirmée\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: la même demande sera reprise, sans classe en double.",
       "creee": {
         "one": "Classe {libelle} créée\u00a0: {n} élève intégré.",
         "other": "Classe {libelle} créée\u00a0: {n} élèves intégrés."
@@ -6974,7 +6972,7 @@
       "enseignantContexte": "Le premier choix tient compte du genre de la classe, de ses créneaux libres aux mêmes jours et à la même heure, puis du nombre de ses classes. Ces heures sont comparées telles quelles, sans conversion de fuseau\u00a0: si l'enseignant vit dans un autre fuseau, vérifiez avec lui avant de confirmer. Confirmez-le ou choisissez une autre personne.",
       "confirmerEnseignant": "Confirmer l'enseignant",
       "enseignantHorsLigne": "L'enseignant pourra être confirmé quand la connexion sera revenue. Votre choix reste affiché.",
-      "affectationNonConfirmee": "L'enseignant n'est pas confirmé\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau.",
+      "affectationNonConfirmee": "L'enseignant n'est pas confirmé\u00a0: la réponse n'est pas arrivée. Pressez de nouveau.",
       "refusAffectation": {
         "reservee": "L'enseignant n'est pas confirmé\u00a0: votre compte n'a pas le droit de confirmer un enseignant.",
         "classeIndisponible": "L'enseignant n'est pas confirmé\u00a0: cette classe n'attend plus d'enseignant. Fermez cette feuille pour retrouver la liste à jour.",
@@ -7108,7 +7106,7 @@
       "apercuPassee": "Avec ce jour de début, la date limite de l'étape était le {date}\u00a0: elle est déjà passée. L'élève apparaîtra tout de suite en retard sur cette étape. Aucun message n'est envoyé. Vous pouvez choisir un jour plus récent.",
       "apercuInconnue": "La date limite ne peut pas être calculée pour cet élève (durée ou tranche d'âge inconnue).",
       "apercuRefus": "Ce jour de début ne pourra pas être enregistré (à venir, ou plus ancien que le plus ancien jour accepté). Choisissez un autre jour.",
-      "apercuErreur": "La date limite qui en résulte n'a pas pu être lue. Le serveur la calcule à l'enregistrement.",
+      "apercuErreur": "La date limite qui en résulte n'a pas pu être lue. Elle se calcule à l'enregistrement.",
       "jourErreur": "Le jour de référence n'a pas pu être lu. Réessayez dans un instant.",
       "jourRelire": "Relire le jour",
       "placerAction": "Décider son placement",
@@ -7729,7 +7727,7 @@
       "sansDonnees": "Les demandes de suppression n'ont pas pu être chargées",
       "refuse": "Cette action demande la double vérification. Activez-la dans Compte > Sécurité.",
       "indisponibleTitre": "Suppressions de compte indisponibles",
-      "indisponiblePhrase": "Cette fonction sera disponible au branchement serveur.",
+      "indisponiblePhrase": "Cette fonction n'est pas encore disponible.",
       "etat": {
         "enAttente": "En attente",
         "aTraiter": "À traiter",
@@ -8042,15 +8040,15 @@
             "one": "{n} séance est encore prévue avec cet enseignant. Confiez-la à un autre enseignant, puis réessayez.",
             "other": "{n} séances sont encore prévues avec cet enseignant. Confiez-les à un autre enseignant, puis réessayez."
           },
-          "erreur": "le serveur n'a pas pu le supprimer. Réessayez pour ce compte."
+          "erreur": "la suppression n'a pas abouti. Réessayez pour ce compte."
         },
         "refuse": "Cette action demande la double vérification. Activez-la dans Compte > Sécurité.",
-        "indisponible": "La suppression de comptes n'est pas encore installée sur le serveur. Rien n'a été supprimé.",
+        "indisponible": "La suppression de comptes n'est pas encore disponible. Rien n'a été supprimé.",
         "echec": "La suppression n'a pas pu être confirmée. Vérifiez la liste et Personnes, Suppressions avant de réessayer.",
         "horsLigne": "Rien n'est parti : le réseau est absent. Réessayez dès son retour."
       },
       "plafondTitre": "La liste est peut-être incomplète",
-      "plafondMessage": "Le serveur rend au plus {nombre} comptes, et la liste en compte autant : les inscriptions les plus récentes peuvent manquer.",
+      "plafondMessage": "La liste s'arrête à {nombre} comptes\u00a0: les inscriptions les plus récentes peuvent manquer.",
       "rechercheAide": "Nom ou identifiant",
       "vues": "Personnes affichées",
       "vueEnseignants": "Enseignants",
@@ -8548,7 +8546,7 @@
         "enVigueur": "En vigueur depuis le {date}",
         "dateEffet": "Date d'effet\u00a0: {date}",
         "dateEffetDetail": "Le brouillon s'appliquera à partir de cette date, jamais à une facture déjà payée.",
-        "dateEffetReglable": "Réglable dans le brouillon\u00a0: elle sera appliquée à la publication, une fois le serveur branché.",
+        "dateEffetReglable": "Réglable dans le brouillon\u00a0: elle sera appliquée à la publication.",
         "changerDate": "Changer la date d'effet",
         "date": "{jour} {mois} {annee}",
         "differences": {
@@ -8984,7 +8982,7 @@
         "exporter": "Préparer le fichier Wise du mois",
         "noter": "Noter un versement fait",
         "exportTitre": "Fichier Wise de la paie",
-        "exportIntro": "Une ligne par enseignant dont les coordonnées sont complètes, avec le reste à verser du mois arrêté par le serveur. Le fichier se prépare une fois par mois ; chaque préparation est enregistrée.",
+        "exportIntro": "Une ligne par enseignant dont les coordonnées sont complètes, avec le reste à verser du mois arrêté par l'application. Le fichier se prépare une fois par mois\u00a0; chaque préparation est enregistrée.",
         "moisPrecedent": "Paie de {mois}",
         "moisPrecedentDetail": "Le mois terminé : la paie se verse avant le 5.",
         "moisEnCours": "Paie de {mois}",
@@ -9056,7 +9054,7 @@
           "one": "Payé il y a moins d'un jour\u00a0: on rend ce qui a été payé, moins les séances suivies.",
           "other": "Payé il y a moins de {jours} jours\u00a0: on rend ce qui a été payé, moins les séances suivies."
         },
-        "rembPropose": "Montant juste, calculé par le serveur",
+        "rembPropose": "Montant juste, calculé par l'application",
         "rembFois": "{n} × {prix}",
         "rembMois": "Mois commencés, au prix normal",
         "rembSeances": "Séances suivies depuis le paiement",
@@ -9197,7 +9195,7 @@
       "videDetail": "Les séances apparaissent ici dès qu'une classe a un horaire cette semaine. Essayez une autre semaine.",
       "sansDonnees": "Le planning n'a pas pu être chargé",
       "erreur": "Le planning n'a pas pu être lu\u00a0: il est possible que la lecture ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-      "indisponiblePhrase": "Le planning s'affichera ici dès le branchement serveur. D'ici là, rien n'est affiché\u00a0: aucune séance n'est inventée.",
+      "indisponiblePhrase": "Le planning n'est pas encore disponible.",
       "statutPrevue": "Prévue",
       "statutPreparation": "En préparation",
       "statutTerminee": "Terminée",
@@ -9270,7 +9268,7 @@
       "videDetail": "Une séance passée en incident, en absence d'enseignant ou en absence d'élève apparaît ici dès qu'elle change de statut.",
       "sansDonnees": "Les incidents n'ont pas pu être chargés",
       "erreur": "Les incidents n'ont pas pu être lus\u00a0: il est possible que la lecture ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-      "indisponiblePhrase": "Les incidents s'afficheront ici dès le branchement serveur. D'ici là, rien n'est affiché\u00a0: aucun incident n'est inventé."
+      "indisponiblePhrase": "Les incidents ne sont pas encore disponibles."
     },
     "guideCommentaires": {
       "lien": "Commentaires du guide",
@@ -9356,7 +9354,7 @@
       "sansDonnees": "Les chiffres de l'académie n'ont pas pu être chargés",
       "erreur": "Les chiffres de l'académie n'ont pas pu être lus\u00a0: il est possible que la lecture ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
       "indisponibleTitre": "Les chiffres ne sont pas encore disponibles.",
-      "indisponiblePhrase": "Cette page s'ouvrira dès que le serveur fournira les chiffres. Aucune action n'est attendue de votre part.",
+      "indisponiblePhrase": "Cette page n'est pas encore disponible. Aucune action n'est attendue de votre part.",
       "sectionEntonnoir": "Où s'arrêtent les inscriptions",
       "entonnoirPhrase": "Personnes distinctes par étape, comptées sans nom ni adresse. Une personne qui change de navigateur compte pour deux jusqu'à sa connexion.",
       "entonnoirColonne7": "7 jours",
@@ -9413,8 +9411,8 @@
       "sousTitre": "Pour chaque horaire et chaque public : les classes, leur remplissage, les demandes en attente, et les enseignants libres ou manquants.",
       "sansDonnees": "Le tableau de pilotage n'a pas pu être chargé",
       "erreur": "Le tableau de pilotage n'a pas pu être lu : il est possible que la lecture ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-      "indisponibleTitre": "Disponible au branchement serveur",
-      "indisponiblePhrase": "Le pilotage par horaire s'affichera ici dès le branchement serveur. D'ici là, rien n'est affiché : aucun chiffre n'est inventé.",
+      "indisponibleTitre": "Pas encore disponible",
+      "indisponiblePhrase": "Le pilotage par horaire n'est pas encore disponible.",
       "vide": "Aucun horaire à piloter",
       "videDetail": "Les horaires apparaîtront ici dès qu'une classe ou une demande existera.",
       "aucunAvecCeFiltre": "Aucun horaire avec ce filtre",
@@ -9526,7 +9524,7 @@
         "eleveAbsent": "l'élève ne fait plus partie de cette classe",
         "inconnu": "Rewayah a refusé l'opération sans en préciser la raison"
       },
-      "fusionNonConfirmee": "La fusion n'est pas confirmée : la réponse du serveur n'est pas arrivée. Pressez de nouveau : la même demande sera reprise, sans fusion en double.",
+      "fusionNonConfirmee": "La fusion n'est pas confirmée\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: la même demande sera reprise, sans fusion en double.",
       "manqueCible": "Il manque la classe qui accueille les élèves : choisissez-la dans la liste.",
       "transfertTitre": "Transférer un élève {deLibelle}",
       "transfertContexte": "Choisissez l'élève, puis la classe parallèle qui l'accueille. Le transfert est tracé, et la famille en est prévenue.",
@@ -9543,7 +9541,7 @@
       "refusChevauchement": "{prenom} suit déjà un cours qui a lieu en même temps que {cible} : un élève ne peut pas être dans deux classes qui se chevauchent. Choisissez une autre classe.",
       "refusClassePleine": "{cible} n'a plus de place. Choisissez une autre classe.",
       "refusAutre": "Le transfert n'a pas eu lieu : {motif}. Vérifiez la classe, puis recommencez.",
-      "transfertNonConfirme": "Le transfert n'est pas confirmé : la réponse du serveur n'est pas arrivée. Pressez de nouveau : la même demande sera reprise, sans transfert en double.",
+      "transfertNonConfirme": "Le transfert n'est pas confirmé\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: la même demande sera reprise, sans transfert en double.",
       "historiqueTitre": "Historique {deLibelle}",
       "historiqueVide": "Aucun mouvement",
       "historiqueVideDetail": "Les fusions et les transferts de cette classe apparaîtront ici.",
@@ -9561,17 +9559,17 @@
     },
     "tirage": {
       "titre": "Tirage des contrôles",
-      "sousTitre": "Le serveur tire au sort la séance que chaque contrôleur reçoit. La direction fixe les règles ; le contrôleur ne choisit jamais sa classe.",
+      "sousTitre": "L'application tire au sort la séance que chaque contrôleur reçoit. La direction fixe les règles\u00a0; le contrôleur ne choisit jamais sa classe.",
       "sansDonnees": "Les tirages n'ont pas pu être chargés",
       "erreur": "Les tirages n'ont pas pu être lus : il est possible que la lecture ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-      "indisponibleTitre": "Disponible au branchement serveur",
-      "indisponiblePhrase": "Les règles et l'historique des tirages s'afficheront ici dès le branchement serveur. D'ici là, rien n'est affiché : aucun tirage n'est inventé.",
+      "indisponibleTitre": "Pas encore disponible",
+      "indisponiblePhrase": "Les règles et l'historique des tirages ne sont pas encore disponibles.",
       "reserveTitre": "Cet écran est réservé à la direction",
       "reservePhrase": "Votre compte n'a pas accès aux tirages : ils sont réservés à la direction, pour que personne ne puisse prévoir qui sera contrôlé. Si vous en avez besoin, demandez l'accès à la direction.",
       "reglesTitre": "Règles du tirage",
       "reglesIntro": "Ces règles s'appliquent aux prochains tirages. Les missions déjà attribuées ne changent pas. Chaque enregistrement crée une nouvelle version ; les anciennes sont conservées et ne se modifient jamais, et chacune est inscrite au journal d'audit.",
       "frequenceTitre": "Fréquence",
-      "frequenceDetail": "Le nombre de missions qu'un contrôleur reçoit par semaine, au plus : de 0 à 50. Le serveur applique ce nombre.",
+      "frequenceDetail": "Le nombre de missions qu'un contrôleur reçoit par semaine, au plus\u00a0: de 0 à 50.",
       "versionEnVigueur": "Règles en vigueur : version {n}",
       "aucuneVersion": "Aucune règle n'est encore enregistrée.",
       "zeroPhrase": "Avec 0, aucune séance n'est tirée pour contrôle.",
@@ -9607,7 +9605,7 @@
       "erreurCandidats": "La liste des cibles n'a pas pu être lue. Réessayez dans un instant.",
       "enregistrer": "Enregistrer les règles",
       "enregistrees": "Règles enregistrées. Elles s'appliquent aux prochains tirages.",
-      "nonConfirmees": "L'enregistrement n'est pas confirmé : la réponse du serveur n'est pas arrivée. Pressez de nouveau : la même demande sera reprise, sans doublon.",
+      "nonConfirmees": "L'enregistrement n'est pas confirmé\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: la même demande sera reprise, sans doublon.",
       "refusees": "Les règles n'ont pas été enregistrées : {motif}. Vérifiez-les, puis recommencez.",
       "horsLigne": "Les règles pourront être enregistrées quand la connexion sera revenue. Vos choix restent affichés.",
       "lectureSeule": "Vous pouvez lire ces règles, mais pas les modifier : leur modification est réservée à une personne de la direction qui en a le droit.",
@@ -9655,7 +9653,7 @@
       "erreur": "Le catalogue n'a pas pu être chargé. Réessayez.",
       "nonAutorise": "Vous n'avez pas accès à la bibliothèque d'administration.",
       "indisponibleTitre": "Bibliothèque pas encore ouverte",
-      "indisponiblePhrase": "Cette fonction sera disponible au branchement serveur.",
+      "indisponiblePhrase": "Cette fonction n'est pas encore disponible.",
       "sansDonnees": "le catalogue",
       "ficheTitre": "Document",
       "retourCatalogue": "Retour au catalogue",
@@ -9896,7 +9894,7 @@
         "formats": {
           "pdf": "Format accepté : PDF.",
           "image": "Formats acceptés : PNG, JPEG, WebP.",
-          "json": "Format accepté : JSON structuré.",
+          "json": "Format accepté\u00a0: un fichier de données structurées (.json).",
           "audio": "Formats acceptés : MP3, M4A, OGG.",
           "lien": "Ce document se donne par un lien : aucun fichier à déposer. Une vidéo se donne par son lien.",
           "aucun": "Ce type n'accepte pas de fichier."
@@ -10045,7 +10043,7 @@
       },
       "publication": {
         "titre": "Vérifier et publier",
-        "intro": "Chaque point est contrôlé par le serveur. La publication fige la version.",
+        "intro": "Chaque point est contrôlé par l'application. La publication fige la version.",
         "apercuTitre": "Source et fichier",
         "apercuAucunFichier": "Aucun fichier n'est déposé : le rendu ne peut pas être contrôlé.",
         "apercuFichier": "Fichier déposé. Son rendu se contrôle dans le lecteur de son type ; le serveur dit ci-dessous s'il a été testé.",
@@ -10089,7 +10087,7 @@
           "inconnu": "Pas encore évalué"
         },
         "blocagesTitre": "Ce qui bloque la publication",
-        "aucunBlocage": "Tous les points sont validés par le serveur.",
+        "aucunBlocage": "Tous les points sont validés par l'application.",
         "publier": "Publier la version",
         "bloque": "Cette version ne peut pas être publiée tant que le serveur n'a pas validé tous les points du contrôle.",
         "confirmerTitre": "Publier la version {numero} ?",
@@ -10489,7 +10487,7 @@
       "ligneDetail": "Téléchargez vos données ou demandez la suppression de votre compte.",
       "copie": {
         "titre": "Télécharger une copie",
-        "intro": "Un fichier JSON avec vos informations, vos classes, vos séances et vos factures. Si vous êtes tuteur, il contient aussi celles des élèves de votre foyer.",
+        "intro": "Un fichier avec vos informations, vos classes, vos séances et vos factures. Si vous êtes tuteur, il contient aussi celles des élèves de votre foyer.",
         "exclus": "Il ne contient aucun secret de connexion ni note interne de l'équipe.",
         "action": "Télécharger mes données",
         "reussi": "Votre copie est enregistrée.",
@@ -10545,7 +10543,6 @@
     "appareils": "Foyer",
     "appareilsDetail": "Les appareils et profils rattachés à votre foyer",
     "confidentialite": "Confidentialité",
-    "confidentialiteDetail": "Bientôt disponible",
     "espaces": "Espaces",
     "espacesDetail": "Les espaces auxquels votre compte donne accès",
     "espacesMissionEnCours": "Pour revenir à votre espace principal, quittez d'abord la visite en cours.",
@@ -10615,7 +10612,6 @@
     "francaisDetail": "Langue de l'interface",
     "actif": "Actif",
     "arabe": "Arabe",
-    "arabeDetail": "Bientôt disponible",
     "fuseauDetail": "Détecté automatiquement",
     "notifications": "Notifications",
     "notificationsCours": "Cours",
@@ -10777,7 +10773,7 @@
         "aucunTitre": "Aucun paiement enregistré",
         "aucunePhrase": "Les paiements enregistrés par l'académie s'afficheront ici.",
         "paiementDu": "Paiement du {date}",
-        "justificatif": "Justificatif disponible",
+        "justificatif": "Reçu à télécharger",
         "statutConfirme": "Confirmé",
         "statutEnConfirmation": "En cours de confirmation",
         "refusTitre": "Paiements tenus par le titulaire du foyer",
@@ -10788,9 +10784,12 @@
         "notificationsDetail": "Ce que vous recevez, et comment"
       },
       "pageAide": {
+        "copieEchec": "L'adresse n'a pas pu être copiée.",
+        "adresseCopiee": "L'adresse est copiée.",
         "titre": "Aide et support",
         "indisponibleTitre": "Aide pas encore disponible",
         "indisponiblePhrase": "Les questions fréquentes et le contact de l'académie ne sont pas encore ouverts dans l'application.",
+        "whatsapp": "WhatsApp de l'académie",
         "canalCourriel": "Courriel de l'académie",
         "canalLien": "Page d'aide de l'académie",
         "aucunCanal": "Aucun canal d'aide n'est publié pour le moment."
@@ -11966,6 +11965,7 @@
       "sansDroitPresentation": "Votre accès à cette séance ne permet pas de présenter un contenu."
     },
     "cahier": {
+      "repriseNonEnregistree": "Le cahier de transmission est bien envoyé, mais la page où reprendre n'est pas enregistrée. Notez-la à la prochaine séance.",
       "titre": "Cahier de transmission",
       "obligatoire": "Obligatoire",
       "sousTitre": "Après chaque séance",
@@ -12313,6 +12313,18 @@
       "typeReorientation": "Proposition de réorientation"
     },
     "revenus": {
+      "papier": {
+        "telecharger": "Télécharger le détail du mois",
+        "pret": "Le détail du mois est prêt.",
+        "echec": "Le document n'a pas pu être créé. Réessayez.",
+        "titre": "Séances, {mois}",
+        "precision": "{nom} · Estimation\u00a0: {montant}",
+        "colDate": "Séance",
+        "colClasse": "Classe",
+        "colDuree": "Durée payée",
+        "colPresents": "Présents",
+        "colMontant": "Montant"
+      },
       "titre": "Mes revenus",
       "intro": "Ce que vous rapportent vos séances du mois choisi, élève par élève.",
       "introSansChoix": "Ce que vous rapportent vos séances du mois en cours, élève par élève.",
@@ -12548,11 +12560,11 @@
       "ecrireAdmin": "Écrire à \u2066@:commun.staff.designation\u2069",
       "visiteEnCours": "Transmission de la visite à l'administration en cours.",
       "visiteTransmise": "La visite et son relevé automatique sont transmis à l'administration.",
-      "visiteEchec": "La transmission de la visite n'est pas confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez\u00a0; le relevé de la visite reste enregistré sur le serveur.",
+      "visiteEchec": "La transmission de la visite n'est pas confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez\u00a0; le relevé de la visite reste enregistré.",
       "aTerminer": "Compte rendu à terminer",
       "reprendre": "Reprendre le compte rendu",
       "visiteInconnue": "Ce compte rendu ne peut plus être repris ici.",
-      "visiteInconnueAide": "Cet appareil n'a plus la visite en mémoire, sans doute après un rechargement de la page. Le serveur transmet la visite et son relevé automatique dès la sortie de la salle\u00a0; cet écran ne peut pas le confirmer. Pour ajouter une remarque, écrivez à l'administration."
+      "visiteInconnueAide": "Cet appareil n'a plus la visite en mémoire, sans doute après un rechargement de la page. La visite et son relevé partent tout seuls dès la sortie de la salle\u00a0; cet écran ne peut pas le confirmer. Pour ajouter une remarque, écrivez à la direction."
     },
     "observation": {
       "important": "Vous signalez un point important\u00a0: votre texte sera demandé.",
@@ -12908,7 +12920,7 @@
       },
       "actif": {
         "indisponibleTitre": "Document présenté pas encore ouvert",
-        "indisponible": "Le suivi du document présenté s'ouvrira au branchement serveur.",
+        "indisponible": "Le suivi du document présenté n'est pas encore disponible.",
         "sansDonnees": "le document présenté",
         "erreur": "Le document présenté n'a pas pu être chargé. Réessayez.",
         "aucun": "Aucun document présenté",
@@ -13204,7 +13216,7 @@
     },
     "realtime": {
       "transport": {
-        "partage_indisponible": "Le partage du support n’est pas disponible sur ce serveur. Le cours continue, mais les autres appareils ne suivront pas la page."
+        "partage_indisponible": "Le partage du support ne marche pas pour le moment. Le cours continue, mais les autres appareils ne suivront pas la page."
       },
       "etat": {
         "restauration_impossible": "Impossible de retrouver le support en cours. Demandez à l’enseignant de le présenter à nouveau."
@@ -13325,9 +13337,9 @@
         "supportIndisponible": "Le support partagé par l'enseignant s'affiche ici.",
         "enseignant": "Enseignant",
         "monEnfant": "Votre enfant",
-        "budgetIncertain": "Temps restant non confirmé par le serveur.",
+        "budgetIncertain": "Temps restant non confirmé.",
         "videoIndisponible": "La vidéo de la séance n'a pas pu s'ouvrir. Votre temps d'observation continue de s'écouler.",
-        "sortieNonConfirmee": "La fin de votre visite n'a pas pu être confirmée. Elle sera fermée par le serveur.",
+        "sortieNonConfirmee": "La fin de votre visite n'a pas pu être confirmée. Elle se fermera toute seule.",
         "restantes": "restantes",
         "decompteLu": "Temps restant\u00a0: {duree}",
         "enDirect": "En direct",
@@ -13579,8 +13591,6 @@
       "verificationEchecPhrase": "Vos choix sont conservés. Vous pouvez réessayer.",
       "recapitulatif": "Récapitulatif par profil",
       "montantPaye": "Montant payé",
-      "soldeAttribue": "Solde attribué",
-      "statut": "Statut de l'attribution",
       "total": "Total à payer",
       "payer": "Payer {montant}",
       "horsLignePayer": "Vous pourrez payer quand la connexion sera revenue.",
@@ -13772,7 +13782,6 @@
         "lectureEchecPhrase": "Le paiement n'est pas annulé pour autant. Ne payez pas une seconde fois\u00a0: réessayez la lecture."
       },
       "source": {
-        "avantPaiement": "En attente du paiement",
         "motifs": {
           "paiementRefuse": "Le paiement a été refusé par la banque ou la carte. Rien n'a été prélevé.",
           "montantIncoherent": "Le montant reçu ne correspond pas au montant demandé. Rien n'a été enregistré\u00a0: la direction vérifie avec le prestataire.",
@@ -14092,6 +14101,12 @@
     }
   },
   "formulaire": {
+    "sortie": {
+      "question": "Abandonner ce que vous avez écrit\u00a0?",
+      "consequence": "Votre texte n'est pas encore envoyé. Si vous fermez, il sera perdu.",
+      "abandonner": "Abandonner",
+      "continuer": "Continuer à écrire"
+    },
     "courrielPropose(param=adresse)": "Vouliez-vous dire {adresse}\u00a0?",
     "motif": {
       "manque": "Il manque le motif : choisissez-en un dans la liste, ou touchez « Autre » et écrivez-le.",
@@ -14273,8 +14288,8 @@
       "aVenir": "À venir"
     },
     "motif": {
-      "classesPleines": "Toutes les classes de ce créneau sont complètes. Vous serez prévenu dès qu'une place se libère.",
-      "aucunEnseignantLibre": "Aucun enseignant n'est libre sur ce créneau pour le moment. Vous serez prévenu dès que ce changera.",
+      "classesPleines": "Toutes les classes de ce créneau sont complètes. L'académie vous écrit si une place se libère.",
+      "aucunEnseignantLibre": "Aucun enseignant n'est libre sur ce créneau pour le moment. L'académie vous écrit si cela change.",
       "inconnu": "Votre demande est en attente. Vous serez prévenu dès qu'elle avance."
     },
     "intervalle": {
@@ -14381,7 +14396,7 @@
     "prochaine": {
       "envoyee": "Prochaine étape : constitution de la classe",
       "classeValidee": "Prochaine étape : l'enseignant de la classe est désigné. Nous vous prévenons dès que c'est fait.",
-      "listeAttente": "Nous vous prévenons dès qu'une place s'ouvre. Aucune date n'est annoncée tant qu'elle n'est pas connue.",
+      "listeAttente": "L'académie vous écrit si une place s'ouvre. Aucune date n'est annoncée tant qu'elle n'est pas connue.",
       "eleveIntegre": "Prochaine étape : le début des cours"
     },
     "debutCours": "Début des cours",
@@ -14949,7 +14964,7 @@
         "nonConfirmeToucher": "Non confirmé · Toucher pour réessayer",
         "envoiAttente": "Cette photo n'est pas encore arrivée.",
         "abandonReseau": "La photo n'a pas été supprimée. Réessayez dans un instant.",
-        "abandonServeur": "La photo n'a pas été supprimée : le serveur ne l'a pas permis pour le moment. Réessayez dans quelques minutes.",
+        "abandonServeur": "La photo n'a pas été supprimée pour le moment. Réessayez dans quelques minutes.",
         "abandonDelai": "La suppression n'a pas été confirmée à temps. Réessayez dans un instant.",
         "abandonEnCours": "La photo n'a pas été supprimée : son envoi est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.",
         "abandonIndisponible": "La photo n'a pas été supprimée : elle n'est plus en attente d'envoi. Rouvrez la conversation pour la voir telle qu'elle est.",
@@ -14972,10 +14987,10 @@
           "depotIndisponible": "Le dépôt de cette image n'est plus valable (trop ancien, ou déjà terminé). Écrivez un nouveau message pour joindre l'image.",
           "depotEnCours": "Le dépôt de cette image est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.",
           "contenuDifferent": "Ce fichier n'est pas une image du type annoncé. Choisissez une vraie photo.",
-          "objetIntrouvable": "L'image n'est pas arrivée entière sur le serveur. Réessayez.",
+          "objetIntrouvable": "L'image n'est pas arrivée entière. Réessayez.",
           "stockageIndisponible": "Le stockage des images n'a pas pris l'envoi pour le moment\u00a0: ce n'est pas votre appareil. Réessayez dans quelques minutes.",
-          "confirmationIndisponible": "L'envoi d'images n'est pas encore bien réglé sur le serveur\u00a0: l'équipe doit le corriger. Votre texte est bien parti.",
-          "depotImpossible": "L'image n'est pas confirmée\u00a0: c'est une panne du serveur, pas de votre faute. Réessayez dans un instant.",
+          "confirmationIndisponible": "L'envoi d'images ne marche pas encore bien\u00a0: l'équipe doit le corriger. Votre texte est bien parti.",
+          "depotImpossible": "L'image n'est pas confirmée\u00a0: la panne vient de chez nous, pas de vous. Réessayez dans un instant.",
           "envoiStockage": "L'envoi de l'image n'a pas abouti. Réessayez plus tard.",
           "reseau": "Il est possible que l'image ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
           "imageTropGrosse": "Cette photo pèse plus de 15 Mo, ou reste trop lourde après réduction. Choisissez-en une plus légère.",
@@ -15904,7 +15919,7 @@
       "sansDonnees": "Les graphiques n'ont pas pu être chargés",
       "exporterRapport": "Exporter le rapport",
       "exporterSelection": "Exporter la sélection",
-      "exportIndisponible": "Les exports ne sont pas encore disponibles\u00a0: ils s'ouvriront dès le branchement serveur.",
+      "exportIndisponible": "Les exports ne sont pas encore disponibles.",
       "exportEnCours": "Export en préparation",
       "exportPret": "Export prêt\u00a0: {reference} ({lignes} lignes).",
       "exportEchec": "L'export n'a pas pu être préparé\u00a0: la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
@@ -16402,7 +16417,7 @@
         "refusPhrase": "Raison\u00a0: {raison}. Rien n'a été déplacé.",
         "erreurEnvoiTitre": "Réponse non reçue",
         "erreurEnvoi": "La réponse n'est pas arrivée. Consultez l'historique avant de réessayer\u00a0: le même mouvement ne sera jamais compté deux fois.",
-        "indisponible": "Les mouvements entre coffres ne sont pas encore reliés au serveur. Rien n'a été déplacé.",
+        "indisponible": "Les mouvements entre coffres ne sont pas encore disponibles. Rien n'a été déplacé.",
         "aucunCouple": "Aucun mouvement n'est permis par la politique pour votre compte."
       },
       "titre": "Trésorerie et coffres",
@@ -17102,7 +17117,7 @@
     "erreur": "Les demandes n'ont pas pu être chargées. Réessayez.",
     "sansDonnees": "les demandes de reprise",
     "indisponibleTitre": "Reprises de foyer indisponibles",
-    "indisponiblePhrase": "Cette fonction sera disponible au branchement serveur."
+    "indisponiblePhrase": "Cette fonction n'est pas encore disponible."
   },
   "recherche": {
     "titre": "Rechercher",
@@ -17679,7 +17694,7 @@
       "erreurChargement": "Le formulaire n'a pas pu s'ouvrir. Réessayez dans un moment.",
       "sansDonnees": "Le formulaire n'a pas pu s'ouvrir",
       "indisponibleTitre": "Avis indisponibles",
-      "indisponiblePhrase": "Cette fonction sera disponible au branchement serveur."
+      "indisponiblePhrase": "Cette fonction n'est pas encore disponible."
     },
     "admin": {
       "titre": "Avis",
@@ -17711,7 +17726,7 @@
       "sansDonnees": "Les avis n'ont pas pu être chargés",
       "refuse": "Seule la direction connectée lit et décide des avis. Reconnectez-vous avec le bon compte, puis réessayez.",
       "indisponibleTitre": "Avis indisponibles",
-      "indisponiblePhrase": "Cette fonction sera disponible au branchement serveur.",
+      "indisponiblePhrase": "Cette fonction n'est pas encore disponible.",
       "champs": {
         "lien": "Lien",
         "pays": "Pays",
@@ -17824,7 +17839,7 @@
       },
       "refuse": "Seule la direction connectée écrit et suit les e-mails. Reconnectez-vous avec le bon compte, puis réessayez.",
       "indisponibleTitre": "E-mails indisponibles",
-      "indisponiblePhrase": "Cette fonction sera disponible au branchement serveur.",
+      "indisponiblePhrase": "Cette fonction n'est pas encore disponible.",
       "ecrire": {
         "titre": "Nouvel e-mail",
         "intro": "L'e-mail est mis en file, puis part de l'adresse de sa catégorie, dans la minute. Il n'est envoyé que lorsque la liste des envois affiche Envoyé.",
@@ -18031,7 +18046,7 @@
       "motifRequis": "Un motif est nécessaire pour ce geste.",
       "adresseInconnue": "L'adresse e‑mail de cette personne n'est pas connue : aucun message ne peut partir.",
       "enfantEnClasse": "Un enfant de cette demande est déjà dans une classe : l'acceptation ne s'annule plus.",
-      "autre": "Le serveur a refusé ce geste. Rouvrez la demande pour voir son état."
+      "autre": "Ce geste a été refusé. Rouvrez la demande pour voir son état."
     },
     "modeles": {
       "general": "Sans précision",
@@ -18058,7 +18073,7 @@
     "finirCompte": "Il reste quelques questions pour finir votre compte.",
     "continuer": "Continuer",
     "echecTitre": "Votre inscription n'a pas pu être vérifiée",
-    "echecPhrase": "Cause probable\u00a0: la connexion au serveur s'est interrompue (non confirmé). Réessayez dans un instant\u00a0: rien n'est créé en double.",
+    "echecPhrase": "La connexion a sans doute coupé. Réessayez dans un instant\u00a0: rien n'est créé en double.",
     "sansDonnees": "La vérification de votre inscription"
   },
   "accueilInvite": {
@@ -18136,7 +18151,7 @@
       "toutesEnvoyees": "Toutes les familles ont reçu leur invitation ou ouvert leur espace.",
       "erreurListe": "Les familles importées n'ont pas pu être lues. Réessayez dans un instant.",
       "sansDonnees": "Les familles importées",
-      "indisponible": "L'envoi des invitations aux familles n'est pas encore branché sur ce serveur."
+      "indisponible": "L'envoi des invitations aux familles n'est pas encore disponible."
     },
     "import": {
       "invitationsAide": "Chaque nouvelle famille attend votre invitation. La liste juste en dessous l'envoie à une famille ou à toutes. Rien ne part tout seul."
@@ -18451,7 +18466,7 @@
       "analyse": {
         "echec": "L'analyse n'a pas abouti.",
         "echecPhrase": "Rien n'a été enregistré. Réessayez dans un instant.",
-        "refus": "Le serveur ne peut pas lire ce fichier avec ces noms. Vérifiez le classeur, l'onglet et le fichier, puis réessayez.",
+        "refus": "Ce fichier ne peut pas être lu avec ces noms. Vérifiez le classeur, l'onglet et le fichier, puis réessayez.",
         "reessayer": "Réessayer l'analyse"
       },
       "apercu": {
@@ -18639,7 +18654,7 @@
         "jetonPerime": "Le fichier ou ses réglages ont changé depuis l'aperçu. Relancez l'analyse pour continuer.",
         "choixInvalide": "Un choix de doublon ne correspond plus au fichier. Relancez l'analyse, puis choisissez de nouveau.",
         "cleReutilisee": "Cette demande ne peut pas être rejouée telle quelle. Relancez l'analyse pour recommencer proprement.",
-        "refus": "Le serveur refuse cet import. Vérifiez que vous êtes connecté avec la double vérification, puis réessayez.",
+        "refus": "Cet import a été refusé. Vérifiez que vous êtes connecté avec la double vérification, puis réessayez.",
         "titreNonConfirme": "Import non confirmé",
         "titreARefaire": "L'analyse est à refaire",
         "relancer": "Relancer l'analyse"
@@ -18837,7 +18852,7 @@
           "other": "Réglage enregistré\u00a0: {n} messages par jour."
         },
         "invalide": "Écrivez un nombre entier de 1 à 2\u00a0000, sans espace.",
-        "echec": "Réglage non confirmé. Cause probable\u00a0: la connexion au serveur s'est interrompue. Réessayez dans un instant."
+        "echec": "Réglage non confirmé\u00a0: la connexion a sans doute coupé. Réessayez dans un instant."
       }
     },
     "importDouble": {
@@ -20115,7 +20130,7 @@
       "contactePar": "Contacté par WhatsApp par {par}, le {le} ({modele}).",
       "contacteParSansModele": "Contacté par WhatsApp par {par}, le {le}.",
       "reglagesSection": "Messages WhatsApp",
-      "reglagesIntro": "Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que le serveur remplit ; entre crochets, [forme du tuteur / forme de l'élève adulte].",
+      "reglagesIntro": "Les modèles que la direction ouvre dans WhatsApp. Entre accolades, ce que l'application remplit\u00a0; entre crochets, [forme du tuteur / forme de l'élève adulte].",
       "modifier": "Modifier",
       "champs": "Champs : {liste}",
       "modifiePar": "Modifié par {par}, le {le}.",
@@ -20170,7 +20185,7 @@
     },
     "ecrire": "Écrire sur WhatsApp",
     "absentDossier": "Aucun numéro WhatsApp donné. Le dossier de l'élève permet de le demander ou de l'ajouter.",
-    "refus": "Le serveur ne vous donne pas le numéro WhatsApp de cette famille.",
+    "refus": "Vous n'avez pas accès au numéro WhatsApp de cette famille.",
     "lectureEchec": "Le numéro n'a pas pu être lu. Réessayez dans un instant."
   },
   "ge": {
@@ -21107,7 +21122,7 @@
         "envoyerEteindre": "Éteindre le réglage",
         "erreur": "Les réglages des classes n'ont pas pu être lus. Réessayez dans un instant.",
         "sansDonnees": "Les réglages des classes n'ont pas pu être lus",
-        "nonConfirme": "Le réglage n'est pas confirmé\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
+        "nonConfirme": "Le réglage n'est pas confirmé\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
       }
     },
     "inscriptions": {
@@ -21578,7 +21593,22 @@
         },
         "depart": {
           "parti": "Parti le {date}",
-          "prevu": "Départ prévu le {date}"
+          "prevu": "Départ prévu le {date}",
+          "enregistrer": "Enregistrer un départ",
+          "annuler": "Annuler le départ",
+          "enregistrerTitre": "{prenom} quitte l'académie\u00a0?",
+          "enregistrerPhrase": "Le jour du départ, {prenom} quitte sa classe et passe dans «\u00a0Partis\u00a0». La famille est prévenue dans l'application. Les factures déjà faites ne changent pas.",
+          "enregistreFait": "Départ enregistré\u00a0: {prenom}.",
+          "annulerTitre": "{prenom} reste à l'académie\u00a0?",
+          "annulerPhrase": "{prenom} redevient élève de l'académie. Si sa classe est déjà quittée, il faut l'y placer de nouveau.",
+          "annuleFait": "Départ annulé\u00a0: {prenom}.",
+          "date": "Jour du départ",
+          "dateAide": "Aujourd'hui, ou dans les trois mois.",
+          "nature": {
+            "famille": "La famille part",
+            "fin": "Parcours fini",
+            "autre": "Autre"
+          }
         },
         "placement": {
           "titre": "Placement",
@@ -22710,7 +22740,7 @@
   },
   "avantSalle": {
     "titre": "Avant la classe",
-    "heureInconnue": "L'heure du serveur ne se lit pas pour le moment. Vous pouvez demander à entrer : la salle vous laisse passer si elle est ouverte.",
+    "heureInconnue": "L'heure exacte ne se lit pas pour le moment. Vous pouvez demander à entrer\u00a0: la salle vous laisse passer si elle est ouverte.",
     "demanderEntree": "Demander à entrer",
     "reglages": {
       "camera": "Caméra",
@@ -22745,7 +22775,7 @@
       "microParlez": "Parle : la barre bouge si ton micro t'entend.",
       "horsLigne": "Tu es hors ligne. La salle ne pourra pas s'ouvrir sur cet appareil tant que la connexion n'est pas revenue.",
       "entreeEssai": "Tu peux essayer ta caméra et ton micro. La salle ouvre 5 minutes avant ; la séance commence dans {duree}.",
-      "heureInconnue": "L'heure du serveur ne se lit pas pour le moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte.",
+      "heureInconnue": "L'heure exacte ne se lit pas pour le moment. Tu peux demander à entrer\u00a0: la salle te laisse passer si elle est ouverte.",
       "conseils": {
         "calme": "Installe-toi dans un endroit calme, loin de la télévision et des bruits de la maison.",
         "ecouteurs": "Avec des écouteurs, tu entends mieux l'enseignant, et la classe n'entend pas d'écho.",
@@ -22950,8 +22980,8 @@
   "horairesMinutes": {
     "indice": "Par exemple 21:30",
     "invalide": "Écrivez l'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.",
-    "minuteRefusee": "Le serveur n'accepte que les minutes 00, 15, 30 ou 45. Choisissez l'une d'elles.",
-    "serveurSansMinute": "Le serveur n'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.",
+    "minuteRefusee": "Les minutes possibles sont 00, 15, 30 ou 45. Choisissez l'une d'elles.",
+    "serveurSansMinute": "Les minutes ne sont pas encore acceptées. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.",
     "doublonMinute": "Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l'autre d'abord, ou changez les jours."
   },
   "vtDemandeRang": {
@@ -23251,12 +23281,12 @@
     }
   },
   "carteMembre": {
-    "ligne": "Ma carte de membre",
-    "ligneDetail": "La voir, l'imprimer, la partager",
-    "lignePersonne": "Carte de membre",
-    "lignePersonneDetail": "La voir, l'imprimer, la télécharger",
-    "titre": "Ma carte de membre",
-    "titrePersonne": "Carte {dePrenom}",
+    "ligne": "Mes documents",
+    "ligneDetail": "Carte de membre et autres documents à télécharger",
+    "lignePersonne": "Documents",
+    "lignePersonneDetail": "Carte de membre, certificat d'inscription",
+    "titre": "Mes documents",
+    "titrePersonne": "Documents {dePrenom}",
     "titreRepli": "Carte de membre",
     "sansDonnees": "La carte n'a pas pu être chargée",
     "aucune": {
@@ -23332,7 +23362,7 @@
       "acces": "Cette carte n'est pas la vôtre\u00a0: elle n'a pas été créée.",
       "pasMembre": "La carte n'a pas été créée\u00a0: l'inscription n'est pas acceptée, ou elle a pris fin.",
       "tropDeCartes": "Trop de cartes créées dans l'heure. Réessayez dans une heure.",
-      "panne": "Le serveur n'a pas confirmé la carte. Réessayez.",
+      "panne": "La carte n'est pas confirmée. Réessayez.",
       "rendu": "La carte n'a pas pu être dessinée. Rechargez la page, puis réessayez.",
       "impression": "Le navigateur n'a pas ouvert l'impression. Téléchargez la carte, puis imprimez-la.",
       "telechargement": "La carte n'a pas été téléchargée. Réessayez.",
@@ -23508,6 +23538,160 @@
       "sansDateClasse": "La séance reportée de la classe {classe} attend sa nouvelle date\u00a0: aucun moment libre trouvé. Fixez-la dans le planning.",
       "titulaireEnRetardFoyer": "L'enseignant n'est pas encore dans la salle\u00a0: un remplaçant est recherché.",
       "remplacantArriveFoyer": "Un remplaçant arrive pour donner le cours."
+    }
+  },
+  "lieuxHoraires": {
+    "paris": "France, Belgique, Espagne",
+    "londres": "Royaume-Uni, Irlande",
+    "conakry": "Guinée, Sénégal, Mali, Mauritanie",
+    "casablanca": "Maroc",
+    "abidjan": "Côte d'Ivoire, Burkina Faso, Togo",
+    "lagos": "Nigéria, Niger, Tchad, Cameroun",
+    "toronto": "Canada et États-Unis, côte est",
+    "losAngeles": "Canada et États-Unis, côte ouest"
+  },
+  "raccourcisSalle": {
+    "cetteClasse": "Cette classe",
+    "titre": "Raccourcis clavier en salle sur ordinateur",
+    "detail": "M micro, V caméra, R Élèves, B bibliothèque, Échap ferme le panneau. La caméra ne s'allume jamais par un raccourci."
+  },
+  "listesImprimees": {
+    "lien": "Imprimer la liste",
+    "titre": "Imprimer la liste",
+    "combien": "Combien de personnes",
+    "toutes": "Toute la liste ({n})",
+    "cochees(plural, param=n)": {
+      "one": "La personne cochée",
+      "other": "Les {n} personnes cochées"
+    },
+    "premieres": "Les {n} premières",
+    "plafond": "{n} personnes au plus à la fois\u00a0: la liste s'arrête là.",
+    "forme": "Sous quelle forme",
+    "tableau": "Un tableau",
+    "fiches": "Une fiche par personne",
+    "quoi": "Ce qui est montré",
+    "photo": "Photo",
+    "apercu": "Aperçu de la première page",
+    "pdf": "Télécharger le PDF",
+    "imprimer": "Imprimer",
+    "tableur": "Télécharger pour un tableur",
+    "preparation": "Page {page} sur {pages}",
+    "page": "Page {page} sur {pages}",
+    "journal": "L'impression est notée au journal\u00a0: qui, quelle liste, combien de personnes.",
+    "personnes(plural, param=n)": {
+      "one": "{n} personne",
+      "other": "{n} personnes"
+    },
+    "fait": {
+      "pdf": "Le PDF est prêt.",
+      "impression": "La fenêtre d'impression est ouverte.",
+      "tableur": "Le fichier pour tableur est prêt."
+    },
+    "echec": {
+      "droit": "Vous n'avez pas accès à ces données. Retirez le courriel et le téléphone, puis réessayez.",
+      "autre": "La liste n'a pas pu être préparée. Réessayez."
+    },
+    "col": {
+      "rang": "N°",
+      "nom": "Nom",
+      "matricule": "Matricule",
+      "reference": "Référence",
+      "genre": "Genre",
+      "age": "Âge",
+      "classe": "Classe",
+      "enseignant": "Enseignant",
+      "situation": "Situation",
+      "langue": "Langue",
+      "pays": "Pays",
+      "famille": "Famille",
+      "inscritLe": "Inscrit le",
+      "courriel": "Courriel",
+      "telephone": "Téléphone",
+      "classes": "Classes",
+      "heures": "Heures par semaine",
+      "recuLe": "Reçu le",
+      "fonction": "Fonction",
+      "missions": "Missions",
+      "depuis": "Depuis le"
+    },
+    "genre": {
+      "fille": "Fille",
+      "garcon": "Garçon",
+      "femme": "Femme",
+      "homme": "Homme"
+    }
+  },
+  "documentsAttestes": {
+    "section": "Autres documents",
+    "certificat": {
+      "titre": "Certificat d'inscription",
+      "detail": "{classe}. Valable trois mois.",
+      "sansClasse": "Disponible dès que l'élève a une classe."
+    },
+    "recu": {
+      "titre": "Reçu de paiement",
+      "detail": "Paiement du {date}, {montant}",
+      "phrase": "Paiement reçu par Rewayah Academy\u00a0: {nom}, matricule {matricule}, le {date}.",
+      "mois(plural, param=n)": {
+        "one": "{debut}",
+        "other": "{n} mois dès {debut}"
+      },
+      "frais": "Frais dus",
+      "reference": "Référence",
+      "moyen": "Moyen de paiement",
+      "enLigne": "Carte, en ligne",
+      "total": "Total payé",
+      "mention": "Montants tels qu'ils ont été payés. Ce reçu n'est pas une facture."
+    },
+    "engagement": {
+      "detail": "Signé le {date}, version {version}",
+      "sansTexte": "Signé le {date}, version {version}. Le texte de cette version n'est pas gardé ici\u00a0: pas d'exemplaire à imprimer."
+    },
+    "sortes": {
+      "contrat": "Contrat enseignant",
+      "cadre": "Cadre religieux et pédagogique",
+      "conduite": "Code de conduite de l'enseignant",
+      "remuneration": "Conditions de rémunération",
+      "tuteur": "Conditions du tuteur",
+      "controle": "Enregistrement audio et visite de contrôle"
+    },
+    "langue": "Langue du document",
+    "pdf": "Télécharger le PDF",
+    "imprimer": "Imprimer",
+    "code": "Le document porte un code\u00a0: toute personne peut le vérifier sur le site de l'académie.",
+    "fait": {
+      "pdf": "Le document est prêt.",
+      "impression": "La fenêtre d'impression est ouverte."
+    },
+    "echec": {
+      "acces": "Vous n'avez pas accès à ce document.",
+      "introuvable": "Il manque une information\u00a0: la classe, le nom complet ou le texte signé.",
+      "trop": "Trop de documents créés dans l'heure. Réessayez plus tard.",
+      "panne": "Le document n'a pas pu être créé. Réessayez."
+    },
+    "papier": {
+      "atteste": "Rewayah Academy atteste que",
+      "inscrit": "matricule {matricule}, est inscrit à l'académie depuis le {date} et suit une classe en ligne.",
+      "inscrite": "matricule {matricule}, est inscrite à l'académie depuis le {date} et suit une classe en ligne.",
+      "classe": "Classe",
+      "depuis": "Dans cette classe depuis le",
+      "rythme": "Rythme",
+      "seances(plural, param=n)": {
+        "one": "{n} séance de {minutes} minutes par semaine",
+        "other": "{n} séances de {minutes} minutes par semaine"
+      },
+      "valable": "Valable jusqu'au",
+      "mention": "Rewayah Academy est une académie privée qui enseigne en ligne. Ce certificat n'est pas un diplôme et n'ouvre droit à aucun visa.",
+      "fait": "Fait le {date}",
+      "signature": "La direction de Rewayah Academy",
+      "exemplaire": "Exemplaire de la version signée ({version})",
+      "signeNom": "Signé en ligne le {date} à {heure} (heure universelle). Nom écrit par la personne\u00a0: {nom}.",
+      "signeAccord": "Accepté en ligne le {date} à {heure} (heure universelle) par {nom}.",
+      "matricule": "Matricule {matricule}",
+      "empreinte": "Empreinte du texte (SHA-256)\u00a0: {empreinte}",
+      "verifier": "Vérifiez ce document",
+      "scanner": "Scannez le code, ou saisissez-le sur",
+      "numero": "N° {code}"
     }
   }
 }

@@ -265,6 +265,32 @@ Future<void> _ouvrir(WidgetTester tester, Key ligne) async {
 String get _confirmer => t.compte.tuteur.deconnexion.confirmer;
 
 void main() {
+  // Directeur, 22/12/2026 : « seulement ceux qui vont etre admis et non les
+  // candidats actuels, sinon ce sera du spam ».
+  for (final (AccountStatus statut, bool vu) in <(AccountStatus, bool)>[
+    (AccountStatus.active, true),
+    (AccountStatus.pendingKyc, false),
+  ]) {
+    testWidgets(
+      'le WhatsApp de l academie, ${statut.name} : ${vu ? 'montre' : 'jamais'}',
+      (WidgetTester tester) async {
+        await _monter(
+          tester,
+          profil: _profilDeTest(statutCompte: statut),
+          statutSession: statut,
+          sousPages: false,
+        );
+        tester.view.physicalSize = const Size(390, 4000);
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(
+          find.byKey(cleLigneWhatsappAcademie),
+          vu ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+  }
+
   group('ENS-05 : les six lectures du statut de compte', () {
     // Chaque valeur d'`AccountStatus`, plus le cas illisible. Le tableau est la
     // mesure : une valeur ajoutee a l'enumere sans phrase a l'ecran fait

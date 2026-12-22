@@ -491,8 +491,6 @@ LigneRecapitulatif _ligne(Map<String, dynamic> l) {
     prenom: texteJson(l, 'prenom'),
     cleAvatar: texteNullableJson(l, 'cleAvatar'),
     montantPaye: formaterMontant(m),
-    soldeAttribue: formaterMontant(m, signe: true),
-    statut: t.adulte.recharge.source.avantPaiement,
     moisCouverts: moisCouvertsJson(l['moisCouverts']),
     nbMois: _entierNullable(l, 'nbMois'),
   );

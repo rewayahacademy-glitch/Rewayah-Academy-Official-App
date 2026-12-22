@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import '../../core/admin/service_programme.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/tranche_age.dart';
+import '../../core/reseau/message_serveur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -175,7 +176,7 @@ class _FeuilleContenuNiveauEtat extends State<FeuilleContenuNiveau> {
       if (!mounted) return;
       setState(
         () => _erreur = t.admin.programmes.contenu.erreur(
-          message: messageMetier(erreur),
+          message: messageServeur(erreur),
         ),
       );
     } finally {
@@ -374,19 +375,4 @@ class _FeuilleContenuNiveauEtat extends State<FeuilleContenuNiveau> {
       ],
     );
   }
-}
-
-/// Le message metier d'une erreur du serveur, sans son enveloppe.
-String messageMetier(Object erreur) {
-  final String brut = erreur.toString();
-  const String marque = 'message: ';
-  final int debut = brut.indexOf(marque);
-  if (debut >= 0) {
-    final int fin = brut.indexOf(', code:', debut);
-    return brut.substring(debut + marque.length, fin < 0 ? null : fin);
-  }
-  final int deuxPoints = brut.indexOf(': ');
-  return deuxPoints >= 0 && deuxPoints + 2 < brut.length
-      ? brut.substring(deuxPoints + 2)
-      : brut;
 }
