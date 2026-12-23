@@ -126,6 +126,12 @@ B.update({
     "soupir": lambda: piece(coupe(411022, 0.94, 1.76, 0.03, 0.2), R("so"), 0.06),
 })
 
+# Un petit aspirateur : il tourne, il force, il démarre, il s'éteint (un vrai, joué un peu plus vite pour qu'il paraisse petit).
+def moteur(k, a, b, v=1.24): x = coupe(k, a, b, 0.04, 0.04); return bande(np.interp(np.arange(0, len(x) - 1, v), np.arange(len(x)), x), 140, 6200)
+def demarre():
+    x = coupe(28012, 0.2, 3.4); t = np.arange(S(1.1)) / SR; v = 0.35 + 0.89 * np.clip(t / 0.55, 0, 1) ** 1.4; return bande(np.interp(np.cumsum(v), np.arange(len(x)), x) * np.clip(t / 0.2, 0.15, 1), 120, 6200)
+B.update({"robot-tourne": lambda: moteur(28012, 0.2, 3.5), "robot-vite": lambda: moteur(28013, 0.2, 5.6, 1.5), "robot-arret": lambda: moteur(28012, 3.4, 5.3), "robot-demarre": demarre})
+
 # Les rires : une seule femme, un seul homme, pour que chaque narrateur garde le sien.
 RIRES = {"rire-k-1": 241500, "rire-k-2": 241574, "rire-k-long": 241537, "rire-k-doux": 344001, "rire-k-petit": 343991, "rire-b-1": 154507, "rire-b-2": 154504, "rire-b-3": 154580, "rire-b-petit": 154529}
 for nom, k in RIRES.items(): B[nom] = (lambda k=k: piece(bords(bande(son(k), 90, None, 2), 0.01, 0.08), R("rire"), 0.08))

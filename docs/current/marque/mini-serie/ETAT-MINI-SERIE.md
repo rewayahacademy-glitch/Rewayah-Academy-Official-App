@@ -48,9 +48,11 @@ Contrôlé par la machine (chaque mot, les à-coups, les couleurs) et image par 
 film est la couverture : le nom de la série et le numéro sont écrits dans le décor. Pas publié, pas écouté par une oreille humaine.
 
 **L'épisode 2 est monté** (50 secondes, 16 h 32 UTC) : dix-huit plans, un personnage nouveau (la chèvre, `bique.ts`), cinquante minutes entre la première voix et le film. Le pilote a vu douze images et les a acceptées.
+Trois outils sont nés avec lui : `contour.py` (la hauteur d'une voix, mot à mot), `resserre.py` (les silences), et un décor partagé entre les épisodes. Pas publié, pas écouté par une oreille humaine.
 
-**L'épisode 3 est monté** (45 secondes, 17 h 14 UTC) : quatorze plans, les plats et le frigo dans `vivres.ts`, une heure dix entre la première image et le film, parce que les voix avaient été enregistrées d'avance. Le pilote a vu douze images et demandé deux changements, faits. Deux règles nouvelles pour toute la série : **un casque veut dire « maman a cours »**, personne d'autre n'en porte ; **jamais l'âge exact d'un enfant**, même dessiné.
-Trois outils sont nés avec lui : `contour.py` (la hauteur d'une voix, mot à mot), `resserre.py` (les silences), et un décor partagé entre les épisodes. Pas publié, pas écouté par une oreille humaine. L'épisode 3 est en fabrication.
+**L'épisode 3 est monté** (45 secondes, 17 h 14 UTC) : quatorze plans, les plats et le frigo dans `vivres.ts`, une heure dix entre la première image et le film, parce que les voix avaient été enregistrées d'avance. Le pilote a vu douze images et demandé deux changements, faits. Deux règles nouvelles pour toute la série : **un casque veut dire « maman a cours »**, personne d'autre n'en porte ; **jamais l'âge exact d'un enfant**, même dessiné. Pas publié, pas écouté par une oreille humaine.
+
+**L'épisode 4 est monté** (39 secondes, 17 h 34 UTC) : treize plans devant la même porte, un robot (`robot.ts`), une voix de machine (`outils/voix_machine.py`, qui n'imite personne). Dix-huit minutes entre la première ligne et le film, les voix étant prêtes. Pas publié, pas écouté par une oreille humaine. L'épisode 5 est en fabrication.
 
 
 | Quoi | Où en est-on |
