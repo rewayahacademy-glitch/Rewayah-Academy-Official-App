@@ -1901,10 +1901,11 @@ SELECT pg_temp.vrai(pg_temp.lu('d23') #> '{autresCompetences,domaines}' = '{"com
   'la direction lit dans le dossier le code desactive de la reponse ancienne');
 
 -- Le filtre : un code OU une famille, desactives compris.
+-- 18 (compte supprime plus haut) se trie sous « Compte supprimé », donc avant les « Fixture » (DONNEES-1223).
 SELECT pg_temp.vrai(
-      pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit"}') = ARRAY['10', '11', '18', '23']
+      pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit"}') = ARRAY['18', '10', '11', '23']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "juridique_donnees"}') = ARRAY['23']
-  AND pg_temp.filtre('a1', '{"competenceDomaine": "comptabilite"}') = ARRAY['10', '11', '18', '23']
+  AND pg_temp.filtre('a1', '{"competenceDomaine": "comptabilite"}') = ARRAY['18', '10', '11', '23']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit", "competenceNiveauMin": "metier"}') = ARRAY['10']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "juridique_donnees", "competenceNiveauMin": "experience"}') = ARRAY['23']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "juridique_donnees", "competenceNiveauMin": "metier"}') = ARRAY[]::text[]
@@ -1948,7 +1949,7 @@ SELECT pg_temp.vrai(pg_temp.lu('c23r') = '{"version": 4, "inchange": false, "rej
   AND pg_temp.lu('c23b') = '{"erreur": "reponses_invalides", "champs": ["domaines"], "motifs": {"domaines": "domaine_desactive"}}'::jsonb
   AND (SELECT count(*) FROM jsonb_array_elements(pg_temp.lu('l23b') #> '{referentiel,competences}')) = 28
   AND pg_temp.filtre('a1', '{"competenceDomaine": "juridique_donnees"}') = ARRAY[]::text[]
-  AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit"}') = ARRAY['10', '11', '18', '23'],
+  AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit"}') = ARRAY['18', '10', '11', '23'],
   'le code desactive ote de sa reponse, 23 ne peut plus le reprendre et ne le voit plus dans sa liste ; la recherche par ce code ne trouve plus personne, la famille trouve toujours 23 par comptabilite');
 -- Reactiver : tout le monde peut de nouveau le choisir. Un code neuf est offert aussitot.
 SELECT pg_temp.garde('rea_jd', pg_temp.cat('a1', '{"code": "juridique_donnees", "famille": "finances_droit", "libelle": "Juridique et protection des données",
