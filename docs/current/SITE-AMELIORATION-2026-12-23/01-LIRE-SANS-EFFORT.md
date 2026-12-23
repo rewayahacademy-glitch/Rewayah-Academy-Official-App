@@ -37,3 +37,37 @@ peut confirmer ; si le directeur préfère garder la phrase des affiches, elle r
 - Vitesse au téléphone, site servi en local, même machine : accueil français 96 puis 99, arabe 99 puis 99 ; image principale à 2,0 s dans les
   quatre mesures. La page arabe pèse 73 Ko de plus (le naskh, 83 Ko compressé, remplace la koufi).
 - **Pas prouvé** : un vrai téléphone, et la lecture par une personne arabophone.
+
+## Captures
+
+**Premier écran**
+
+![Premier écran](captures/lot-1/1-premier-ecran-fr.jpg)
+
+**Premier écran en arabe**
+
+![Premier écran en arabe](captures/lot-1/2-premier-ecran-ar.jpg)
+
+**Les mots séparés**
+
+![Les mots séparés](captures/lot-1/5-mots-separes.jpg)
+
+**Le prix sur l’accueil**
+
+![Le prix sur l’accueil](captures/lot-1/3-prix-accueil.jpg)
+
+**Les titres restent sombres**
+
+![Les titres restent sombres](captures/lot-1/4-titres-qui-restent-sombres.jpg)
+
+**Les conditions sur Tarifs**
+
+![Les conditions sur Tarifs](captures/lot-1/6-conditions-tarifs.jpg)
+
+**Les questions en arabe**
+
+![Les questions en arabe](captures/lot-1/7-questions-en-arabe.jpg)
+
+**Au téléphone, après**
+
+![Au téléphone, après](captures/lot-1/8-telephone-apres.jpg)
