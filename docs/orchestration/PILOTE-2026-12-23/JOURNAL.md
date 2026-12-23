@@ -13,9 +13,21 @@ Une ligne par décision : la date, la décision, sur quels mots du directeur ell
 | 23/12 10:55 | Vidéos qui promettent une bourse ou une offre qui n'existe pas : retenues | « vérité d'abord » ; aucune promesse que l'académie ne tient pas | les publier quand l'offre existe |
 | 23/12 10:55 | Les deux phrases fausses des conditions seront corrigées par la session Application, en un lot | « Dès la demande, sinon on peut pas affecter un prof » ; « il faut mettre les corrections en ligne » | texte montré au directeur avant fusion |
 | 23/12 10:55 | Le minimum d'ouverture d'une classe se lit dans le réglage, partout | règle 1 de `CLAUDE.md` | — |
+| 23/12 11:15 | Mini-série : elle fabrique son propre outil de montage, sans licence payante, et refait le premier soir avec pour comparer | aucune licence n'a jamais été prise pour l'outil actuel ; « faites attention sur la sécurité » | garder l'ancien outil si le directeur prend la licence |
+| 23/12 11:15 | Vidéos : rien de neuf ne se fabrique avec l'outil actuel tant que la question de la licence n'est pas réglée ; textes et voix seulement | même raison | reprendre dès sa réponse |
+| 23/12 11:15 | Vidéo 79, qu'il avait gardée : retenue quand même jusqu'à la série (il peut renverser) | elle dépense une réplique de la série | la reprogrammer |
+| 23/12 11:30 | Site : premier lot approuvé (lisibilité, promesses fausses) ; aucun nombre d'enseignants ; le minimum d'ouverture lu dans le réglage ; photos des fondateurs intactes ; pages légales hors de sa zone | sa demande du 23/12 ; « vérité d'abord » | brouillon, rien n'est fusionné |
+| 23/12 11:50 | Mini-série, onzième soir : la parole du Prophète (paix et salut sur lui) sort du dialogue et s'écrit sous la vidéo | ses limites religieuses ; il la relit dans tous les cas | — |
+| 23/12 11:50 | Vidéo 83 retenue à son tour : elle sortira après le douzième soir | elle dévoile la fin de la série | la publier seule s'il le veut |
+| 23/12 11:50 | Mini-série : trois retouches avant de tourner (personne à genoux devant quelqu'un ; aucune page du Coran dessinée ; ponctuation arabe) | ses limites religieuses ; règle 11 | — |
 
 ## Questions réservées au directeur (non décidées par le pilote)
 1. Retirer des prénoms d'enfants et des âges de deux anciens fichiers visibles sur GitHub (recommandé : oui).
 2. La parole du Prophète (paix et salut sur lui) du onzième soir de la série : à relire par lui avant publication.
 3. Les chansons pour enfants dans les supports.
 4. Tout ce qui est argent : geste envers une famille, comptes des magasins, Wise.
+5. Combien de personnes travaillent pour l'académie, et sous quelle forme (pour la licence de l'outil des vidéos).
+6. « Aucun verset dans une publicité » : toutes les vidéos, ou seulement les annonces d'inscription ?
+7. La bourse de 30 % doit-elle figurer sur la page des tarifs du site ?
+8. Les photos des fondateurs restent-elles toutes sur le site ?
+9. Les mots arabes dessinés dans la série et la voix de la mère : à relire et écouter par lui sur sa page privée.

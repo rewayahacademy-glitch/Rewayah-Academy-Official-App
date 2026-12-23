@@ -40,19 +40,23 @@ Le mandat du pilote : session `session_0163KjrvNYmMdezYTVhpaEFt`, événement `c
 ## 3. Vidéos courtes
 - **État** : 116 vidéos ; publications programmées jusqu'au 31/12 (YouTube) et au 01/01 (TikTok, Facebook) ; deux
   rappels planifiés (24/12 20 h 20 : nouvelles vidéos ; 30/12 12 h : recharger le calendrier).
-- **Décisions du pilote (23/12)** : 79 à 85 retenues avant la série, sauf la 83 ; rien de nouveau sans « Je garde » ;
+- **Décisions du pilote (23/12)** : 79 à 85 retenues jusqu'à la fin de la série, la 83 comprise (elle sortira après le
+  douzième soir) ; aucune fabrication avec l'outil actuel tant que sa licence n'est pas réglée (textes et voix seulement) ; rien de nouveau sans « Je garde » ;
   les vidéos qui promettent ce que l'académie n'offre pas ne partent pas ; elle ne touche plus au site.
 - **Attend le directeur** : dire « Je garde » sur les vidéos nouvelles (le pilote lui en présente huit) ; relire les
   paroles religieuses de cinq vidéos.
+- **Demandé le 23/12, réponse attendue** : une remplaçante pour la 83 parmi les huit à présenter ; l'origine prouvée d'une
+  des voix employées ; une proposition pour remplacer la publication épinglée devenue fausse.
 - **Ne jamais supprimer** la branche `claude/peaceful-babbage-kw51qm` (toute la fabrique y vit).
 
 ## 4. Mini-série
 - **Décision du pilote (23/12)** : on continue l'histoire actuelle par étapes : tous les textes, puis le deuxième soir
   seul (après la recharge du quota, 24/12 20 h), puis jugement des deux soirs avant les dix autres.
-- **À recevoir** : l'histoire de chaque soir en trois phrases, les textes, la liste des mots arabes à l'écran avec leur
-  image, les droits d'usage de chaque outil et de chaque son, un extrait de la voix de la mère.
-- **Réservé au directeur** : la parole du Prophète (paix et salut sur lui) du onzième soir ; son avis sur le premier
-  soir, s'il veut le donner.
+- **Reçu et relu par le pilote (23/12)** : les douze soirs écrits, les mots arabes dessinés, les droits de chaque outil,
+  dix secondes de la voix de la mère, sur la page privée du directeur. Trois retouches demandées avant de tourner.
+- **En cours** : son propre outil de montage, sans licence payante ; premier soir refait avec, à comparer.
+- **Réservé au directeur** : la parole du Prophète (paix et salut sur lui), désormais sous la vidéo du onzième soir ;
+  les mots arabes et la voix de la mère ; son avis sur le premier soir.
 - Rien de l'histoire dans le dépôt public.
 
 ## 5. Supports
@@ -69,7 +73,8 @@ Le mandat du pilote : session `session_0163KjrvNYmMdezYTVhpaEFt`, événement `c
 ## 6. Site public
 - **Demande** : l'améliorer à 100 %, tous les domaines ; il juge les images mauvaises et certains textes difficiles à
   lire. **Zone** : `site-public/` hors pages légales et page de vérification (n° 1).
-- **À recevoir** : l'audit avec captures, puis une PR en brouillon par lot.
+- **Reçu (23/12)** : l'audit. **Approuvé** : le premier lot (lisibilité, promesses fausses). **À recevoir** : sa PR en
+  brouillon, images montrées au pilote d'abord ; puis le lot de référencement.
 
 ## 7. Accueil de l'enseignant
 - **Demande** : perfectionner l'accueil et ce qui se passe jusqu'à la séance ouverte ; le directeur ne dit pas ce qu'il
