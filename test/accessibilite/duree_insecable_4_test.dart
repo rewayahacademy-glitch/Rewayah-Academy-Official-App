@@ -60,15 +60,17 @@ List<String> _textes(WidgetTester tester, Finder racine) => <String>[
 ];
 
 Widget _hote(Widget enfant, {TextDirection sens = TextDirection.ltr}) =>
-    TranslationProvider(
-      child: MaterialApp(
-        theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
-        builder: (BuildContext _, Widget? app) =>
-            Directionality(textDirection: sens, child: app!),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: enfant,
+    ProviderScope(
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          builder: (BuildContext _, Widget? app) =>
+              Directionality(textDirection: sens, child: app!),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: enfant,
+            ),
           ),
         ),
       ),

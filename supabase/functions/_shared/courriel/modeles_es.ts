@@ -355,7 +355,7 @@ const MODELES: Record<string, Fabrique> = {
     if (d.premier === true) {
       const dias = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} días` : 'días'
       return avis(d, 'Último paso: pagar para reservar la plaza', 'Último paso: pagar',
-        `Sus clases están listas. Recibimos muchas cuentas falsas, spam y estafas, y no podemos contratar a un profesor para una cuenta creada por curiosidad. Pagar antes de la primera clase nos muestra que van en serio. Pueden cancelar dentro de los ${dias} siguientes a su primer pago: reembolsamos lo que no se haya seguido.`,
+        `Sus clases están listas. Recibimos muchas cuentas falsas, spam y estafas, y no podemos guardar una plaza en una clase para una cuenta creada por curiosidad. Pagar antes de la primera clase nos muestra que van en serio. Pueden cancelar dentro de los ${dias} siguientes a su primer pago: reembolsamos lo que no se haya seguido.`,
         'Pagar', '/tuteur/foyer/recharge')
     }
     const j = typeof d.jours_avant === 'number' ? d.jours_avant : null

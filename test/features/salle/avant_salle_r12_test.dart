@@ -60,6 +60,9 @@ Future<void> _monter(
   EtapeEntree? entree,
   String? nomClasse,
   bool tutoiement = false,
+  bool testerMateriel = true,
+  bool suitLeCours = true,
+  Duration ouvreDans = const Duration(minutes: 10),
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -71,8 +74,9 @@ Future<void> _monter(
     hote(
       Scaffold(
         body: AvantSalle(
-          ouvertureUtc: DateTime.now().toUtc().add(const Duration(minutes: 10)),
-          testerMateriel: true,
+          ouvertureUtc: DateTime.now().toUtc().add(ouvreDans),
+          testerMateriel: testerMateriel,
+          suitLeCours: suitLeCours,
           onRejoindre: (_) {},
           onRetour: () {},
           entree: entree,
@@ -115,6 +119,48 @@ String _replique(WidgetTester tester) => tester
 void main() {
   setUpAll(() => LocaleSettings.setLocaleSync(AppLocale.fr));
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+  group('sans essai, la salle ne se dit pas fermee quand elle est ouverte', () {
+    for (final (String, Duration, int) cas in const <(String, Duration, int)>[
+      ('fermee', Duration(minutes: 10), 1),
+      ('ouverte', Duration(minutes: -1), 0),
+    ]) {
+      testWidgets(cas.$1, (WidgetTester tester) async {
+        await _monter(
+          tester,
+          essai: FauxEssaiMateriel(),
+          son: _FauxSon(),
+          testerMateriel: false,
+          ouvreDans: cas.$2,
+        );
+        expect(find.text(t.avantSalle.introSansEssai), findsNWidgets(cas.$3));
+        expect(find.text(t.avantSalle.ouverte), findsNWidgets(1 - cas.$3));
+      });
+    }
+  });
+
+  group('l eleve sait avant d entrer que son micro sera ferme', () {
+    testWidgets('dit a l eleve, tutoye au besoin, jamais a l enseignant', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, essai: FauxEssaiMateriel(), son: _FauxSon());
+      expect(find.text(t.avantSalle.microEleve), findsOneWidget);
+      await _monter(
+        tester,
+        essai: FauxEssaiMateriel(),
+        son: _FauxSon(),
+        tutoiement: true,
+      );
+      expect(find.text(t.avantSalle.tu.microEleve), findsOneWidget);
+      await _monter(
+        tester,
+        essai: FauxEssaiMateriel(),
+        son: _FauxSon(),
+        suitLeCours: false,
+      );
+      expect(find.text(t.avantSalle.microEleve), findsNothing);
+    });
+  });
 
   group('R-12 : l essai de la camera et du micro', () {
     testWidgets('le nom de la Classe est dit sous le titre ; absent, rien', (

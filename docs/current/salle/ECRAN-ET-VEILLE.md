@@ -118,6 +118,10 @@ caméra comme avant, en quelques secondes au plus si la connexion était tombée
   `lib/core/tc_classe`, `lib/features/salle*` ; le seul autre observateur du cycle de vie de la
   salle, le chrono, se recalcule au retour et ne touche pas à l'appel).
 
+**Précision du 23/12/2026 (pilote, au nom du directeur), pour l'enseignant seulement.** La règle du
+25/10 reste entière : rien ne s'ouvre sans geste. Les interrupteurs de la page d'avant la classe
+sont ce geste, et la salle les respecte (`JOURNAL-DECISIONS.md`, D-047).
+
 ## 5. Limites connues
 
 - Application installée Android ou iOS (non web) : le verrou d'écran est **sans effet** ; il

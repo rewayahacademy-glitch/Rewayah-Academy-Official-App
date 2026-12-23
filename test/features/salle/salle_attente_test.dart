@@ -244,7 +244,7 @@ void main() {
       final FausseSalleAttente port = FausseSalleAttente(_cherche)
         ..erreur = const CapaciteIndisponible('test');
       await _seul(tester, port: port);
-      expect(find.text(t.salle.pancarte.enseignantBientot), findsOneWidget);
+      expect(find.text(t.salle.pancarte.enseignantPasEncore), findsOneWidget);
       expect(
         find.text(t.h18.notifications.titulaireEnRetardFoyer),
         findsNothing,
@@ -261,7 +261,7 @@ void main() {
         find.text(t.h18.notifications.titulaireEnRetardFoyer),
         findsOneWidget,
       );
-      expect(find.text(t.salle.pancarte.enseignantBientot), findsNothing);
+      expect(find.text(t.salle.pancarte.enseignantPasEncore), findsNothing);
       // Le titre de la scene ne nomme plus le titulaire.
       expect(find.text(t.salle.seulEnseignant), findsOneWidget);
       expect(find.textContaining('rattrapage'), findsNothing);

@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
+import 'package:rewayah_academy/core/video/garde_fermeture.dart';
 
 class _SourcePilotee implements SourceSession {
   _SourcePilotee(this.flux);
@@ -202,6 +203,35 @@ void main() {
     await pumpEventQueue();
     expect(c.read(avisEphemereProvider), t.com.messages.direct.nouveau);
   });
+
+  test(
+    'pendant une seance, l\'avis attend la sortie, une seule fois',
+    () async {
+      await connecter('p1');
+      // Ferme a la fin du test.
+      // ignore: close_sinks
+      final StreamController<bool> appel = StreamController<bool>();
+      GardeFermeture.suivre(appel.stream, initial: true);
+      addTearDown(GardeFermeture.remettre);
+      for (final String fil in <String>['f1', 'f2']) {
+        veille.ecoutes.last.add(
+          FilABouge(filId: fil, nature: NatureSignalMessages.message),
+        );
+      }
+      await pumpEventQueue();
+      expect(c.read(avisEphemereProvider), isNull);
+      appel.add(false);
+      await pumpEventQueue();
+      expect(c.read(avisEphemereProvider), t.com.messages.direct.nouveau);
+      // Une autre seance sans message : rien n'est redit.
+      c.read(avisEphemereProvider.notifier).effacer();
+      appel
+        ..add(true)
+        ..add(false);
+      await pumpEventQueue();
+      expect(c.read(avisEphemereProvider), isNull);
+    },
+  );
 
   test('canal tombe : enDirect faux, relecture toutes les 30 s, puis retour '
       'au direct', () {

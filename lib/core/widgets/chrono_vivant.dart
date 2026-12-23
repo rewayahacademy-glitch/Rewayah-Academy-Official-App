@@ -308,7 +308,11 @@ class _ChronoVivantEtat extends State<ChronoVivant>
         const SizedBox(width: AppSpacing.sm),
         if (widget.libelleAvant case final String avant)
           Text(
-            avant,
+            // Sur le web, le crenage negatif des grands titres fausse la mesure
+            // d'une ligne arabe qui porte un isolat bidi : elle se croit trop
+            // longue et perd l'heure. Des chiffres seuls se lisent dans l'ordre
+            // sans isolat.
+            avant.replaceAll(RegExp('[\u2066-\u2069]'), ''),
             key: ChronoVivant.cleAvant,
             maxLines: 1,
             softWrap: false,

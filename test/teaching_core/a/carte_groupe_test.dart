@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
+import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_groupe/pastille_groupe.dart';
@@ -69,6 +70,7 @@ GroupSummaryVM _groupe({
       horlogeUtilisateur: _riyad,
       horlogeContrepartie: _conakry,
       seanceOuverte: seanceOuverte,
+      sessionId: 's-1',
     ),
   );
 }
@@ -329,6 +331,44 @@ void main() {
       matchesSemantics(isLiveRegion: true, label: 'Attendez un instant.'),
     );
   });
+
+  for (final bool? present in <bool?>[true, false, null]) {
+    testWidgets('pendant le cours, la meme verite que l accueil : enseignant '
+        '${present ?? 'pas lu'}', (WidgetTester tester) async {
+      await _poser(
+        tester,
+        CarteGroupe(
+          groupe: _groupe(maintenant: DateTime.utc(2026, 9, 21, 15, 10)),
+        ),
+        surcharges: <Override>[
+          enseignantEnClasseProvider.overrideWith(
+            (_, _) => Stream<EtatAttenteSalle?>.value(
+              present == null
+                  ? null
+                  : EtatAttenteSalle(
+                      situation: SituationAttente.attenteTitulaire,
+                      enseignantPresent: present,
+                    ),
+            ),
+          ),
+        ],
+      );
+      await tester.pump();
+      final bool direct = present ?? false;
+      expect(
+        find.text(LibellesGroupe.enDirect),
+        direct ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text(t.etat.cestLHeure),
+        direct ? findsNothing : findsOneWidget,
+      );
+      expect(
+        find.textContaining(t.classe.entree.heureDuCours),
+        direct ? findsNothing : findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('le groupe complet porte un libelle, pas seulement une couleur', (
     WidgetTester tester,

@@ -31,6 +31,7 @@ import 'package:rewayah_academy/core/profil/service_acceptations.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
@@ -74,6 +75,7 @@ import '../parcours/faux_service_offres.dart';
 import '../router/support_routeur.dart';
 import '../support/attente_donnees.dart';
 import '../support/aucun_mot_coupe.dart';
+import '../support/fausse_presence_enseignant.dart';
 import '../support/garde_lumiere.dart';
 import '../support/harnais.dart';
 import '../support/port_horloge_simule.dart';
@@ -1066,6 +1068,30 @@ void main() {
       expect(find.text(t.tuteur.accueil.rienAPreparer), findsNothing);
     });
 
+    for (final bool present in <bool>[true, false]) {
+      testWidgets('l enseignant en classe : $present ; la carte et le '
+          'selecteur disent la meme chose', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          depart: Routes.tuteurAccueil,
+          seances: <SeanceFamille>[
+            _prochaine(avant: const Duration(minutes: -10)),
+          ],
+          autres: <Override>[
+            portSalleAttenteProvider.overrideWithValue(
+              FaussePresenceEnseignant(present: present),
+            ),
+          ],
+        );
+        final p = t.classe.enseignantEnClasse;
+        expect(find.text(present ? p.present : p.pasEncore), findsOneWidget);
+        expect(
+          find.text(present ? t.tc.groupe.temps.enDirect : t.etat.cestLHeure),
+          findsNWidgets(2),
+        );
+      });
+    }
+
     testWidgets('sans horloge serveur : aucune salle ouverte ni compte a '
         'rebours, l heure est dite « de cet appareil »', (
       WidgetTester tester,
@@ -1108,10 +1134,7 @@ void main() {
         );
         expect(find.text(LibellesGroupe.prolongee), findsOneWidget);
         // Le selecteur et la pastille de la carte disent la meme chose.
-        expect(
-          find.text(t.tuteur.accueil.etatCourt.enDirect),
-          findsNWidgets(2),
-        );
+        expect(find.text(t.tc.groupe.temps.enDirect), findsNWidgets(2));
         expect(find.textContaining('-'), findsNothing);
       },
     );

@@ -1098,8 +1098,15 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
             _Ligne(cle: t.vitrine.recapCreneau, valeur: creneauDeCarte(carte)),
           if (langue != null)
             _Ligne(cle: t.vitrine.recapLangue, valeur: langue),
-          if (classe != null)
-            _Ligne(cle: t.vitrine.recapClasse, valeur: classe),
+          _Ligne(
+            cle: t.vitrine.recapClasse,
+            valeur: classeEtTaille(
+              classe,
+              regles: ref.watch(reglesAcademieProvider).value,
+              adulte: c.sujet.typePublic == 'adulte',
+              ouverte: carte?.sorte == SorteCarteVitrine.classe,
+            ),
+          ),
         ],
       ),
     );

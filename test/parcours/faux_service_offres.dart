@@ -20,6 +20,7 @@ class FauxServiceOffres implements ServiceOffres {
       dureeMinutesAdulte: 90,
       pauseMinutesEnfant: 6,
       pauseMinutesAdulte: 0,
+      capacitesLues: true,
     ),
     this.languesRendues = const <LangueCours>[
       LangueCours(code: 'francais', nom: 'Français'),
