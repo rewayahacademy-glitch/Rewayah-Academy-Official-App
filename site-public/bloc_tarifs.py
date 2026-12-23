@@ -368,6 +368,26 @@ MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
 
 
 LANGUE = "fr"   # langue des pages en cours de construction (build_site) : l'anglais ecrit « $55 » et « 12.5% », l'arabe « 4.23 $ »
+MOIS_LANGUES = {"fr": MOIS}   # build_site y pose les mois de chaque langue, les memes que pour les dates des avis
+
+# Une phrase qui porte une date ne se traduit pas mot pour mot : chaque langue a la sienne. Avant le 23/12/2026, ces phrases
+# restaient en francais sur les pages Tarifs des autres langues des que la base annoncait un prix a venir.
+PHRASES_DATE = {
+    "fr": {"tarifs": "Ces tarifs s’appliquent à partir du {date}.", "dates": "Ces dates s’appliquent à partir du {date}.",
+           "jusque_la": "Jusqu’à cette date : {enfant} par mois pour un enfant et {adulte} pour un adulte, hors taxes."},
+    "ar": {"tarifs": "تسري هذه الأسعار ابتداءً من {date}.", "dates": "تسري هذه المواعيد ابتداءً من {date}.",
+           "jusque_la": "وحتى ذلك التاريخ: {enfant} شهريًا للطفل، و{adulte} شهريًا للكبير، غير شاملة الضرائب."},
+    "en": {"tarifs": "These prices apply from {date}.", "dates": "These dates apply from {date}.",
+           "jusque_la": "Until then: {enfant} a month for a child and {adulte} for an adult, before tax."},
+    "es": {"tarifs": "Estos precios se aplican a partir del {date}.", "dates": "Estas fechas se aplican a partir del {date}.",
+           "jusque_la": "Hasta esa fecha: {enfant} al mes por un niño y {adulte} por un adulto, impuestos no incluidos."},
+    "pt": {"tarifs": "Estes preços aplicam-se a partir de {date}.", "dates": "Estas datas aplicam-se a partir de {date}.",
+           "jusque_la": "Até essa data: {enfant} por mês para uma criança e {adulte} para um adulto, sem impostos incluídos."},
+}
+
+
+def phrase_date(nom: str, **valeurs: str) -> str:
+    return PHRASES_DATE.get(LANGUE, PHRASES_DATE["fr"])[nom].format(**valeurs)
 
 
 def fmt_montant(mineur: int, devise: str) -> str:
@@ -390,7 +410,10 @@ def fmt_pour_mille(pour_mille: int) -> str:
 
 def fmt_date(iso: str) -> str:
     d = date.fromisoformat(iso)
-    return f"{'1er' if d.day == 1 else d.day} {MOIS[d.month - 1]} {d.year}"
+    mois = MOIS_LANGUES.get(LANGUE, MOIS)[d.month - 1]
+    if LANGUE in ("es", "pt"):
+        return f"{d.day} de {mois} de {d.year}"
+    return f"{'1er' if d.day == 1 and LANGUE == 'fr' else d.day} {mois} {d.year}"
 
 
 def fmt_rang(n: int) -> str:
@@ -479,12 +502,11 @@ def note_date_effet(tarifs: dict, aujourdhui: date) -> str:
     p = politique_affichee(tarifs)
     if date.fromisoformat(p["dateEffet"]) <= aujourdhui:
         return ""
-    texte = f"Ces tarifs s'appliquent à partir du {fmt_date(p['dateEffet'])}."
+    texte = phrase_date("tarifs", date=fmt_date(p["dateEffet"]))
     if tarifs["suivante"] is not None:
         c = tarifs["courante"]
-        texte += (f" Jusqu'à cette date : {fmt_montant(c['tarifEnfantMineur'], c['devise'])} par mois"
-                  f" pour un enfant et {fmt_montant(c['tarifAdulteMineur'], c['devise'])} pour un adulte,"
-                  " hors taxes.")
+        texte += " " + phrase_date("jusque_la", enfant=fmt_montant(c["tarifEnfantMineur"], c["devise"]),
+                                   adulte=fmt_montant(c["tarifAdulteMineur"], c["devise"]))
     return texte
 
 
@@ -583,7 +605,7 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
         ]
         # Les dates sont celles de la politique affichée : si elle n'est pas encore en vigueur, la page le dit.
         effet = politique_affichee(tarifs)["dateEffet"]
-        note = (f'<p class="price-note">{esc(lie(f"Ces dates s’appliquent à partir du {fmt_date(effet)}."))}</p>'
+        note = (f'<p class="price-note">{esc(lie(phrase_date("dates", date=fmt_date(effet))))}</p>'
                 if date.fromisoformat(effet) > aujourdhui else "")
         return ('<ul class="remises remises--echeances">' + "".join(
             f'<li class="remise"><span class="remise__valeur">{esc(lie(v))}</span><span class="remise__objet">{esc(lie(o))}</span></li>'
