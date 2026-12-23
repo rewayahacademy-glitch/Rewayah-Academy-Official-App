@@ -1886,10 +1886,10 @@ li, dd { text-wrap: wrap; }
 
 /* Les cours en bref (Familles, Cours) : le prix, sa phrase juste dessous, puis les tuiles sur une grille de six colonnes,
    de meme largeur dans une rangee (places calculees au build, bloc_tarifs.places_fiche) ; le choix Enfants / Adultes en
-   haut a droite, a la hauteur du titre de la fiche. */
+   haut, a l'oppose du titre de la fiche et a sa hauteur (a gauche en arabe : pose a droite, il cachait le titre). */
 @media (min-width: 840px) {
   .fiches-bloc { position: relative; }
-  .fiches-bloc .fiches__choix { position: absolute; top: 0; right: 0; margin-top: 0; }
+  .fiches-bloc .fiches__choix { position: absolute; top: 0; inset-inline-end: 0; margin-top: 0; }
   .fiches-bloc .fiche__lignes { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--e-4); row-gap: var(--e-4); align-items: stretch; }
   .fiches-bloc .fiche__lignes li { grid-column: var(--c, span 2); grid-row: var(--r, auto); max-width: none; }
   .fiches-bloc .fiche__lignes li:nth-child(1) { grid-column: var(--c, 1 / -1); grid-row: var(--r, 2); max-width: 46ch; min-height: 0; margin: 0 0 var(--e-6); }
@@ -1902,7 +1902,7 @@ li, dd { text-wrap: wrap; }
    autres ; a droite le texte et le lien, puis les deux autres fondateurs en grand. Les deux colonnes finissent ensemble. */
 .panneau__fondateurs { max-width: calc(624px + 2 * var(--marge)); }
 .panneau__fondateurs .mot__nom { font-size: var(--t-corps); }
-@media (max-width: 839px) { .panneau__fondateurs .mot__nom { min-height: 2lh; } }
+@media (max-width: 599px) { .panneau__fondateurs .mot__nom { min-height: 2lh; } }
 @media (min-width: 840px) {
   .panneau__in, .panneau__photo { grid-row: 1; }
   .panneau > .panneau__fondateurs { grid-column: 2; grid-row: 2; max-width: 624px; padding: 0; column-gap: var(--e-6); }
@@ -2416,11 +2416,11 @@ li, dd { text-wrap: wrap; }
 .avis-auteur > div { display: grid; gap: 2px; min-width: 0; }
 .avis-auteur strong { font-size: var(--t-petit); }
 .avis-auteur span:not(.avis-initiale) { font-size: 16px; color: var(--encre-douce); overflow-wrap: anywhere; }
-.avis-auteur .avis-date { font-size: 15px; opacity: .85; }
+.avis-auteur .avis-date { font-size: 15px; }
 /* Avis repliables (SITE-CORRECTIFS 6, 22/11/2026) : styles/avis-plus.js replie un avis de plus de 4 lignes et montre la liste six par six.
    Sans JavaScript, rien n'est replie : la regle ne vaut que sur l'attribut que pose le script. */
 .avis-texte[data-court] p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
-.avis-lire { align-self: flex-start; min-height: 44px; margin: calc(var(--e-2) * -1) 0 0; padding: 0 var(--e-1); border: 0; background: none; color: var(--encre-accent); font-weight: 700; font-size: var(--t-petit); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.avis-lire { align-self: flex-start; min-height: 44px; margin: calc(var(--e-2) * -1) calc(var(--e-1) * -1) 0; padding: 0 var(--e-1); border: 0; background: none; color: var(--encre-accent); font-weight: 700; font-size: var(--t-petit); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .avis-lire:hover { text-decoration-thickness: 2px; }
 .avis-lire:focus-visible, .avis-carte:focus-visible { outline: 3px solid var(--encre-accent); outline-offset: 3px; border-radius: var(--r-sm); }
 .avis-plus { display: flex; margin: var(--e-8) auto 0; }
@@ -3120,3 +3120,84 @@ html.auto .choix-langue { visibility: hidden; }
 }
 /* Telephone : l'arcade de l'Academie va d'un bord a l'autre de l'ecran, pour que chaque silhouette se voie. */
 @media (max-width: 599px) { .entete-page--libre .entete-page__arche { width: calc(100% + 2 * var(--marge)); justify-self: center; } }
+
+/* La note des familles (lot du 23/12/2026) : la moyenne remplit les etoiles a sa vraie valeur (4,6 ne remplit pas la cinquieme),
+   en grand au-dessus des avis, en une ligne sous les boutons de l'accueil. styles/avis.js pose le meme balisage en direct. */
+.avis-note--moyenne { position: relative; gap: 0; }
+.avis-note__vides, .avis-note__pleines { display: inline-flex; gap: 3px; }
+.avis-note__pleines { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--part, 100%); overflow: hidden; }
+.avis-note--moyenne .etoile { flex: none; }
+.avis-apercu__tete [data-avis-entete] { display: grid; }
+.avis-apercu__tete .avis-moyenne { margin: var(--e-2) 0 0; }
+.avis-apercu__tete .avis-moyenne__chiffre { color: var(--encre); font-size: var(--t-titre); }
+.avis-ligne { margin-top: var(--e-5); }
+.avis-ligne__lien { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); min-height: 44px; color: var(--encre); font-size: var(--t-petit); font-weight: 600; text-decoration: none; }
+.avis-ligne__texte { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.avis-ligne__lien:hover .avis-ligne__texte { text-decoration-thickness: 2px; }
+.avis-ligne .etoile { width: 20px; height: 20px; fill: currentColor; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.avis-ligne .etoile--vide { fill: none; }
+.avis-ligne + .rassurance { margin-top: var(--e-2); }
+
+/* Le prix d'une seance sous « par mois » : une famille compare a la seance. */
+.prix-seance { display: block; margin-top: 2px; font-weight: 400; color: var(--encre-douce); }
+.champ__prix { align-items: end; }
+.champ__periode { line-height: 1.35; padding-bottom: .3em; }
+
+/* Cours, combien de temps : une barre par tranche d'age, a la meme echelle. Le violet dit la duree prevue, le lavande ce qui
+   reste jusqu'a la date limite ; les nombres sont ecrits, la barre n'est jamais seule a les dire. */
+.durees { list-style: none; display: grid; gap: var(--e-8); margin-top: var(--e-8); }
+.duree { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--e-4); }
+.duree p { margin: 0; }
+.duree__age { font-size: var(--t-corps); font-weight: 600; }
+.duree__prevues { font-family: var(--police-titre); font-weight: 600; font-size: clamp(26px, 2.2vw, 34px); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.duree__barre { grid-column: 1 / -1; block-size: 16px; margin-top: var(--e-3); inline-size: calc(var(--limite) / var(--echelle) * 100%); border-radius: 0; border-start-end-radius: 999px; border-end-end-radius: 999px; background: #DCCAFD; }
+.duree__barre span { display: block; block-size: 100%; inline-size: calc(var(--prevues) / var(--limite) * 100%); border-start-end-radius: 999px; border-end-end-radius: 999px; background: #8652E6; }
+.duree__limite { grid-column: 1 / -1; margin-top: var(--e-2) !important; inline-size: calc(var(--limite) / var(--echelle) * 100%); min-inline-size: max-content; text-align: end; font-size: var(--t-petit); color: var(--encre-douce); }
+.section .durees + .price-note { margin-top: var(--e-8); }
+@media (min-width: 840px) {
+  .section--large:has(.durees) .section__titre { grid-column: 1 / span 5; }
+  .section--large:has(.durees) .section__corps { grid-column: 7 / -1; }
+}
+html[lang="ar"] .duree__prevues { font-family: var(--police-titre-arabe); letter-spacing: 0; }
+@media (forced-colors: active) { .duree__barre { border: 1px solid CanvasText; } .duree__barre span { background: CanvasText; } }
+
+/* Accueil au telephone : les trois etapes tiennent sur un ecran, l'arche a cote de son texte (elle grandit toujours d'une etape
+   a l'autre), et deux avis suffisent avant le lien vers tous les avis. */
+@media (max-width: 599px) {
+  .pousse__liste { gap: var(--e-6); }
+  .pousse__etape { display: grid; grid-template-columns: 124px minmax(0, 1fr); column-gap: var(--e-5); align-content: center; }
+  .pousse__etape .pousse__tuile { grid-row: 1 / span 2; justify-content: center; align-self: center; margin: 0; }
+  .pousse__etape--0 .pousse__image { width: 88px; }
+  .pousse__etape--1 .pousse__image { width: 106px; }
+  .pousse__etape--2 .pousse__image { width: 124px; }
+  .pousse__etape h3 { align-self: end; margin: 0; }
+  .pousse__etape p { align-self: start; margin-top: var(--e-1); }
+  .avis-apercu .avis-carte:nth-child(n+3) { display: none; }
+}
+
+/* Contact : l'adresse est le lien ; au telephone elle tient sur une ligne, ou se coupe apres son arobase. */
+@media (max-width: 599px) { .contact-ligne .lien-fleche > span { font-size: clamp(15px, 4.35vw, 20px); overflow-wrap: normal; letter-spacing: -0.03em; } }
+
+/* Tarifs, les remises : quatre remises tiennent sur une rangee au bureau, aucune ne reste seule dessous. */
+@media (min-width: 1100px) { .remises:not(.remises--echeances):has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Deux notes de texte ne touchent jamais la bande lavande qui les suit. */
+.groupe:has(+ .appel--centre) { padding-bottom: var(--respire); }
+
+/* Les plus petits telephones (320 px) : l'en-tete et la derniere ligne du pied tiennent dans l'ecran, dans les cinq langues. */
+@media (max-width: 359px) {
+  .site-header__inner { column-gap: var(--e-2); }
+  .site-header__inscription { padding-inline: var(--e-3); font-size: 16px; }
+  .footer-bottom span, .site-footer .pied-societe .pied-credit span { white-space: normal; }
+}
+
+/* Tablette et petit ordinateur : deux avis cote a cote, jamais une colonne de telephone etiree, ni un avis seul dessous. */
+@media (min-width: 600px) and (max-width: 1099px) {
+  .avis-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-6); }
+  .avis-apercu .avis-carte:nth-child(n+3) { display: none; }
+}
+
+/* Arabe : l'interrupteur du simulateur part de la droite, et un lien se souligne dans le sens de la lecture. */
+[dir="rtl"] .simulator__fields input[type="checkbox"]::before { left: auto; right: 3px; }
+[dir="rtl"] .simulator__fields input[type="checkbox"]:checked::before { transform: translateX(-22px); }
+[dir="rtl"] :is(.lien-fleche > span, .site-nav a)::after { transform-origin: right; }

@@ -243,7 +243,7 @@ class GeneratedSiteQA(unittest.TestCase):
             # Pied de page sombre : logo horizontal blanc.
             self.assertIn('src="/fr/assets/logo-horizontal-white.svg"', pied)
         # Le nom de l'academie est dit dans le premier ecran (sur telephone, l'en-tete ne montre que le symbole) : dans la
-        # phrase sous le titre ; la date et les fondateurs sont dits plus bas, dans le bandeau « Accompagné à chaque étape ».
+        # phrase sous le titre ; la date et les fondateurs sont dits plus bas, dans la bande « Vous savez à qui vous confiez votre enfant ».
         intro = re.search(r'<p class="hero-intro">(.*?)</p>', home.split('class="porte"', 1)[1], re.S).group(1)
         self.assertIn("Rewayah Academy", intro.replace("\u00a0", " "))
         self.assertIn("Fondée le 1er mai 2024 par trois spécialistes", re.sub(r"<[^>]+>", "", home).replace("\u00a0", " "))
@@ -395,7 +395,8 @@ class GeneratedSiteQA(unittest.TestCase):
             with self.subTest(rgb=(r, g, b)):
                 self.assertIn(f"0XFF{int(r):02X}{int(g):02X}{int(b):02X}", palette)
         # Le violet plein n'est jamais le fond d'une bande, d'une carte ou d'une marche : seulement d'un bouton, ou d'un
-        # filigrane presque transparent (arche du fond, carte et symbole du pied, moins de 20 % d'opacite).
+        # filigrane presque transparent (arche du fond, carte et symbole du pied, moins de 20 % d'opacite), ou une barre de
+        # mesure de 16 px (Cours, la duree prevue des bases, 23/12/2026) : un trait qui dit une valeur, pas une surface.
         for selecteurs, corps in re.findall(r"([^{}]+)\{([^{}]*background: #8652E6[^{}]*)\}", bloc):
             selecteur = selecteurs.strip().split("\n")[-1]
             opacite = re.search(r"opacity: ([.\d]+)", corps)
@@ -403,7 +404,7 @@ class GeneratedSiteQA(unittest.TestCase):
                 if opacite:
                     self.assertLess(float(opacite.group(1)), .2)
                 else:
-                    self.assertRegex(selecteur, r"(cta|inscription|appel__bouton)")
+                    self.assertRegex(selecteur, r"(cta|inscription|appel__bouton|duree__barre span)")
         self.assertIn(':root[data-teinte="jour"] {\n  color-scheme: light;', bloc)
 
     def test_apercu_de_partage_est_une_carte_de_marque_lue_par_les_messageries(self) -> None:

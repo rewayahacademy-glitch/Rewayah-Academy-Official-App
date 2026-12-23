@@ -136,6 +136,15 @@
     return conteneur;
   }
 
+  /* Les etoiles d'une moyenne, comme bloc_avis._etoiles_moyenne : 4,6 ne remplit jamais la cinquieme en entier. */
+  function etoilesMoyenne(dixiemes) {
+    var note = el('span', 'avis-note avis-note--moyenne');
+    note.style.setProperty('--part', (dixiemes * 2) + '%');
+    note.appendChild(etoiles(el('span', 'avis-note__vides'), 0));
+    note.appendChild(etoiles(el('span', 'avis-note__pleines'), 5));
+    return note;
+  }
+
   /* Comme bloc_avis.esc_avis : chaque suite arabe d'un texte ecrit par une personne entre dans <bdi lang="ar" dir="rtl">,
    * en textContent (directeur, 16/11/2026). Le texte n'est jamais retouche. */
   var SUITE_ARABE = /[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF](?:[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s]*[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF])?/g;
@@ -167,9 +176,14 @@
     note.setAttribute('role', 'img');
     note.setAttribute('aria-label', remplir(t.note, { n: a.note }));
     art.appendChild(etoiles(note, a.note));
-    if (a.titre) art.appendChild(texteAvis(c, el('h3'), a.titre));
+    if (a.titre) {
+      var h = texteAvis(c, el('h3'), a.titre);
+      h.setAttribute('dir', 'auto');   // un avis en francais se lit de gauche a droite sur la page arabe
+      art.appendChild(h);
+    }
     var bq = el('blockquote', 'avis-texte');
     var p = el('p');
+    p.setAttribute('dir', 'auto');
     a.texte.replace(/\r\n?/g, '\n').split('\n').forEach(function (ligne, i) {
       if (i) p.appendChild(document.createElement('br'));
       texteAvis(c, p, ligne);
@@ -198,7 +212,7 @@
       var ligne = el('p', 'avis-moyenne__note');
       ligne.setAttribute('aria-hidden', 'true');
       ligne.appendChild(el('span', 'avis-moyenne__chiffre', fmtMoyenne(c, avis.moyenne_dixiemes)));
-      ligne.appendChild(etoiles(el('span', 'avis-note'), Math.round(avis.moyenne_dixiemes / 10)));
+      ligne.appendChild(etoilesMoyenne(avis.moyenne_dixiemes));
       bloc.appendChild(ligne);
       var texte = el('p', 'avis-moyenne__texte', remplir(t.moyenne, { n: n }));
       texte.setAttribute('aria-hidden', 'true');
@@ -229,8 +243,24 @@
       var ancienne = apercu.querySelector('.avis-grille');
       var assez = avis.nombre >= c.seuils.apercu && avis.avis.length >= c.seuils.apercu;
       if (ancienne) ancienne.parentNode.replaceChild(grille(c, avis.avis.slice(0, c.seuils.apercu_max), true), ancienne);
+      var tete = apercu.querySelector('[data-avis-entete]');
+      if (tete) {
+        while (tete.firstChild) tete.removeChild(tete.firstChild);
+        tete.appendChild(avis.nombre >= c.seuils.moyenne ? entete(c, avis) : el('p', '', c.textes.sous_titre));
+      }
       apercu.hidden = !assez;
       if (assez) apercu.querySelectorAll('[data-revele]').forEach(function (e) { e.classList.add('est-visible'); });
+    }
+    // La note sous les boutons de l'accueil.
+    var note = document.querySelector('[data-avis-note]');
+    if (note) {
+      var montre = avis.nombre >= c.seuils.moyenne, lien = note.querySelector('a');
+      while (lien.firstChild) lien.removeChild(lien.firstChild);
+      if (montre) {
+        lien.appendChild(etoilesMoyenne(avis.moyenne_dixiemes));
+        lien.appendChild(el('span', 'avis-ligne__texte', remplir(c.textes.note_courte, { m: fmtMoyenne(c, avis.moyenne_dixiemes), n: avis.nombre })));
+      }
+      note.hidden = !montre;
     }
     if (typeof window.ameliorerAvis === 'function') window.ameliorerAvis();   // avis longs repliables, liste par paquets (avis-plus.js)
   }

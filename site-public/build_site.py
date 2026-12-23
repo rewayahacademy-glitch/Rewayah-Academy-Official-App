@@ -43,6 +43,8 @@ tarifs_mod = _load_module("bloc_tarifs")
 # Les images du site : silhouettes.py est l'atelier (les pieces du style Silhouette), dessins.py pose une scene par emplacement.
 silhouettes_mod = _load_module("silhouettes")
 _load_module("dessins")
+# Combien de temps durent les bases, par age (content/programme.json, compare a REGLAGES.md par les tests).
+programme_mod = _load_module("bloc_programme")
 # Avis publies lus dans la base au build (public.avis_publics), repli sur content/avis.json.
 avis_mod = _load_module("bloc_avis")
 # La page « Verifier un document » de chaque langue, legere et autonome.
@@ -455,7 +457,8 @@ def lien_fleche(label: str, href: str) -> str:
               'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     tete, espace, dernier = label.rpartition(" ")
     if "@" in dernier or len(dernier) > 18:
-        return f'<a class="lien-fleche" href="{esc(href)}"><span>{esc(label)}</span>{fleche}</a>'
+        # Sur un petit telephone, une adresse longue se coupe apres son arobase, jamais au milieu de « .com ».
+        return f'<a class="lien-fleche" href="{esc(href)}"><span>{esc(label).replace("@", "@<wbr>")}</span>{fleche}</a>'
     # Un petit mot avant la fin reste avec elle (« des cours », « des enfants »).
     if espace and re.fullmatch(rf"(?i:{_PETITS_TEXTE})", tete.rsplit(" ", 1)[-1]):
         espace = "\u00a0"
@@ -534,7 +537,6 @@ def logo_entete(ambiance: str = "clair", jour: bool = False) -> str:
 # --- Sections generiques --------------------------------------------------------
 
 NOMS_A_TRAIT = re.compile(r"(?<![\w’'])((?:[dl][’'])?A[lnrsz]-[A-ZÀ-Ý][\wÀ-ÿ’']*)")
-MEME = re.compile(r"(?<![\w’'])(\w+-mêmes?)\b")
 
 
 # Texte courant : seuls les mots d'une ou deux lettres se lient au mot suivant (avec les nombres a leur unite).
@@ -547,6 +549,12 @@ PETITS_MOTS_TEXTE = re.compile(rf"(?<![\w’'])((?i:{_PETITS_TEXTE})|\d+(?:,\d+)
 # ni par titre_html ni par texte_html (blocs generes, legendes, lignes de tarifs, citations). Dans le texte visible
 # seulement (ni balise, ni attribut, ni script, ni style, ni texte arabe), une espace ordinaire avant : ; ? ! » ou apres «
 # devient insecable : le signe ne commence jamais une ligne, et le guillemet ne se separe pas de son mot.
+# Une duree reste entiere : « 1 h 30 » ne finit pas une ligne sur « 1 h ».
+_DUREE = re.compile(r"(?<!\d)(\d{1,2})[ \u00a0]h[ \u00a0](\d{2})(?!\d)")
+# Un mot court ne se coupe pas a son trait d'union (« peut-il », « rendez-vous », « vous-même », « e-mail », « é-lhe ») ; pose
+# ici, apres la traduction, pour ne pas couper en morceaux une phrase que l'on cherche encore dans le dictionnaire.
+_MOT_A_TRAIT = re.compile(r"(?<![\w’'@./&;-])((?:\w{1,2}[’'])?[^\W\d_]+(?:-[^\W\d_]+)+(?:[’'‘][^\W\d_]+)?)(?![\w@./’'‘-])")
+_SANS_BALISE = {"title", "option", "text", "tspan", "desc"}   # la ou une balise ne peut pas entrer
 _JETONS_HTML = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<pre\b.*?</pre>|<textarea\b.*?</textarea>|<!--.*?-->|<[^>]+>)",
                           re.S | re.I)
 _VIDES = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -554,7 +562,7 @@ _VIDES = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "m
 
 def typographie_finale(page_html: str) -> str:
     morceaux = _JETONS_HTML.split(page_html)
-    pile: list[tuple[str, bool]] = []
+    pile: list[tuple[str, bool, bool]] = []
     for i, morceau in enumerate(morceaux):
         if i % 2:  # une balise, ou un bloc protege
             m = re.match(r"<(/?)([a-zA-Z][\w:-]*)", morceau)
@@ -567,11 +575,15 @@ def typographie_finale(page_html: str) -> str:
                         del pile[k:]
                         break
             elif nom not in _VIDES and not re.match(r"<(script|style|pre|textarea)\b", morceau, re.I):
-                pile.append((nom, bool(re.search(r'\blang="ar', morceau))))
+                pile.append((nom, bool(re.search(r'\blang="ar', morceau)), nom in _SANS_BALISE or 'class="insecable"' in morceau))
             continue
-        if not morceau.strip() or any(arabe for _, arabe in pile):
+        if not morceau.strip() or any(arabe for _, arabe, _ in pile):
             continue
+        morceau = _DUREE.sub("\\1\u00a0h\u00a0\\2", morceau)
         morceaux[i] = re.sub(r"« ", "« ", re.sub(r" ([:;?!»])", " \\1", morceau))
+        if not any(protege for _, _, protege in pile):
+            morceaux[i] = _MOT_A_TRAIT.sub(lambda m: f'<span class="insecable">{m.group(1)}</span>' if len(m.group(1)) <= 14 else m.group(1),
+                                           morceaux[i])
     return "".join(morceaux)
 
 
@@ -602,9 +614,7 @@ def texte_html(value: str) -> str:
             blocs.append(debut)
         blocs.append(bloc)
     fin = " ".join(blocs)
-    fin = NOMS_A_TRAIT.sub(r'<span class="insecable">\1</span>', esc(fin))
-    # « vous-même » ne se coupe pas a son trait d'union.
-    return MEME.sub(r'<span class="insecable">\1</span>', fin)
+    return NOMS_A_TRAIT.sub(r'<span class="insecable">\1</span>', esc(fin))
 
 
 # Anti-spam (directeur, 23/10/2026) : aucune adresse n'est ecrite telle quelle dans une page, ou un robot
@@ -776,6 +786,10 @@ def corps_genere(section: dict, sid: str, tarifs: dict | None, today: date | Non
         return avis_mod.rendre_avis_section(section["generated"][len("avis-"):], avis)
     if section.get("generated") == "articles":
         return liste_articles()
+    if section.get("generated") == "durees":
+        return programme_mod.rendre_durees(esc, tarifs_mod.lie)
+    if section.get("generated") == "phrase-durees":
+        return f"<p>{texte_html(programme_mod.phrase_durees())}</p><p>{texte_html(programme_mod.PRUDENCE)}</p>"
     if section.get("generated"):
         if tarifs is None:
             raise ValueError(f"Section generated without tarifs: {sid}")
@@ -861,8 +875,9 @@ def phrase_remboursement() -> str:
             " le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.")
 
 
-def accueil_porte(page: dict, images: dict, cta: str) -> str:
-    """Le premier ecran, et la scene signature : on passe la porte, on entre dans le cercle."""
+def accueil_porte(page: dict, images: dict, cta: str, avis: dict | None = None) -> str:
+    """Le premier ecran, et la scene signature : on passe la porte, on entre dans le cercle. Sous les boutons, la note que
+    les familles ont donnee (a partir de bloc_avis.AVIS_MOYENNE_MIN avis, remise a jour en direct par avis.js)."""
     return f'''<section class="porte" id="haut" data-porte>
   <div class="porte__collant">
     <div class="porte__vue">
@@ -874,6 +889,7 @@ def accueil_porte(page: dict, images: dict, cta: str) -> str:
       <h1>{titre_html(page['h1'])}</h1>
       <p class="hero-intro">{texte_html(page.get('intro', ''))}</p>
       <div class="action-row">{cta}{bouton("Voir les tarifs", "/fr/tarifs", "contour")}</div>
+      {avis_mod.rendre_note(avis, "/fr/avis") if avis else ""}
       <p class="rassurance">{texte_html(phrase_premier_mois())}</p>
     </div>
     <div class="porte__cercle">
@@ -915,8 +931,8 @@ def accueil_etapes(page: dict, images: dict) -> str:
     """Les tuiles qui grandissent : l'ordre se lit a la taille, sans numeros."""
     sec = _sections_par_id(page)["fonctionnement"]
     etapes = (
-        ("horaire", "Vous choisissez un horaire", "Parmi les horaires publiés, pour votre enfant ou pour vous."),
-        ("composer", "La direction compose la classe", "Elle nomme l’enseignant et vous écrit à chaque étape."),
+        ("horaire", "Vous choisissez un horaire", "Trois jours et une heure, pour votre enfant ou pour vous."),
+        ("composer", "Nous formons la classe", "Nous nommons l’enseignant et nous vous écrivons à chaque étape."),
         ("commence", "La classe commence", "Vous la rejoignez depuis l’application, à son horaire."),
     )
     tuiles = "".join(
@@ -930,6 +946,12 @@ def accueil_etapes(page: dict, images: dict) -> str:
 </section>'''
 
 
+def prix_seance(politique: dict, cle: str) -> str:
+    """« soit 4,23 $ la séance », a cote du prix du mois : une famille compare des cours a la seance, pas au mois."""
+    montant = tarifs_mod.fmt_montant(tarifs_mod.prix_par_seance(politique[cle]), politique["devise"])
+    return f'<span class="prix-seance">{_t("soit")} {esc(montant)} {_t("la séance")}</span>'
+
+
 def accueil_tarifs(page: dict, tarifs: dict) -> str:
     sec = _sections_par_id(page)["tarifs"]
     p = tarifs_mod.politique_affichee(tarifs)
@@ -937,7 +959,7 @@ def accueil_tarifs(page: dict, tarifs: dict) -> str:
     formules = tarifs_mod.formules_editoriales()
     c = p["classes"]
     rangs = p["remisesFoyer"]
-    intro_remise = _t(f"Les remises du foyer commencent au {tarifs_mod.fmt_rang(rangs[0]['aPartirDuRang'])} membre inscrit."
+    intro_remise = _t(f"Dès le {tarifs_mod.fmt_rang(rangs[0]['aPartirDuRang'])} inscrit de la famille, une remise s’applique."
                        if rangs else "Le tarif est le même pour chaque membre du foyer.")
 
     def duree(cle: str) -> str:
@@ -953,21 +975,22 @@ def accueil_tarifs(page: dict, tarifs: dict) -> str:
     # Ce qui vaut pour les enfants comme pour les adultes (les deux encarts du 18/10 le disent) n'est dit qu'une fois,
     # sous les deux prix ; seule l'observation d'une seance reste propre aux enfants.
     communs = ("Le compte rendu de l’enseignant après chaque séance", "Une séance annulée par l’académie est remplacée",
-               phrase_remboursement(), "Résiliable chaque mois")
+               "Vous payez mois par mois, sans prélèvement automatique, et vous arrêtez quand vous voulez",
+               phrase_remboursement())
     return f'''<section class="deux-champs" id="tarifs" aria-labelledby="tarifs-titre">
   <div class="deux-champs__titre" data-revele><h2 id="tarifs-titre">{titre_html(sec["title"])}</h2>
     <p>{texte_html(tarifs_mod.phrase_monnaie(p))}</p></div>
   <div class="deux-champs__grille">
     <article class="champ champ--enfant" data-revele>
       <h3>{titre_html("Enfants et adolescents")}</h3>
-      <p class="champ__prix"><span class="champ__montant">{esc(enfant)}</span><span class="champ__periode">par mois</span></p>
-      <p class="champ__public">{texte_html(f"De {tarifs_mod.AGE_ENFANT_MIN} à {age - 1} ans. {duree('enfant')}, dans une classe de {c['ouvertureMinimum']} à {c['tailleEnfant']} élèves.")}</p>
-      <p class="champ__plus">{texte_html("Observer une séance en silence : deux visites de deux minutes au plus par séance, soit quatre minutes au plus.")}</p>
+      <p class="champ__prix"><span class="champ__montant">{esc(enfant)}</span><span class="champ__periode">par mois{prix_seance(p, "tarifEnfantMineur")}</span></p>
+      <p class="champ__public">{texte_html(f"De {tarifs_mod.AGE_ENFANT_MIN} à {age - 1} ans. {duree('enfant')}, dans une classe de {c['tailleEnfant']} élèves au plus.")}</p>
+      <p class="champ__plus">{texte_html("Et vous pouvez écouter une séance en silence, quand la classe est ouverte à l’observation.")}</p>
     </article>
     <article class="champ champ--adulte" data-revele>
       <h3>Adultes</h3>
-      <p class="champ__prix"><span class="champ__montant">{esc(adulte)}</span><span class="champ__periode">par mois</span></p>
-      <p class="champ__public">{texte_html(f"{age} ans et plus. {duree('adulte')}, dans une classe de {c['ouvertureMinimum']} à {c['tailleAdulte']} élèves.")}</p>
+      <p class="champ__prix"><span class="champ__montant">{esc(adulte)}</span><span class="champ__periode">par mois{prix_seance(p, "tarifAdulteMineur")}</span></p>
+      <p class="champ__public">{texte_html(f"{age} ans et plus. {duree('adulte')}, dans une classe de {c['tailleAdulte']} élèves au plus.")}</p>
     </article>
   </div>
   <ul class="deux-champs__communs" data-revele-enfants>{"".join(f"<li>{texte_html(l)}</li>" for l in communs)}</ul>
@@ -989,6 +1012,7 @@ def accueil_confiance(page: dict, images: dict, mot: dict | None = None, fondate
         f'<li>{portrait(images, ident, "(max-width: 839px) 40vw, 300px", "portrait--vignette")}<p><span class="mot__nom">{esc(nom)}</span>'
         f'<span class="mot__role">{esc(role)}</span></p></li>' for nom, role, ident in (fondateurs or []))
     rangee = f'\n  <ul class="panneau__fondateurs" data-revele-enfants>{rangee}</ul>' if rangee else ""
+    courte, longue = programme_mod.bornes()
     return f'''<section class="panneau" id="confiance" aria-labelledby="confiance-titre">
   <div class="panneau__in">
     <div class="panneau__tete" data-revele>
@@ -999,9 +1023,9 @@ def accueil_confiance(page: dict, images: dict, mot: dict | None = None, fondate
   </div>
   <div class="panneau__photo" data-revele>{portrait(images, "portrait-directeur-visage", TAILLES_PORTRAIT, "portrait--visage")}</div>{rangee}
   <ul class="panneau__promesses" data-revele-enfants>
-    <li><h3>{titre_html("Un programme qui avance")}</h3><p>{texte_html("Chaque étape a son objectif et sa date limite.")}</p></li>
-    <li><h3>{titre_html("Un suivi pour les familles")}</h3><p>{texte_html("Retrouvez les séances et le travail à préparer dans votre espace familial.")}</p></li>
-    <li><h3>{titre_html("Un tuteur pour chaque enfant")}</h3>{paragraphes(sec)}<p class="panneau__lien">{lien_fleche("Protection des enfants", "/fr/protection-des-enfants")}</p></li>
+    <li><h3>{titre_html("Un programme qui avance")}</h3><p>{texte_html(f"Les bases tiennent en quatre étapes, de {courte} à {longue} semaines selon l’âge. Chacune a son objectif et sa date limite.")}</p><p class="panneau__lien">{lien_fleche("Voir le programme", "/fr/cours")}</p></li>
+    <li><h3>{titre_html("Des enseignants et des enseignantes")}</h3><p>{texte_html("Nous les choisissons parmi des centaines de candidatures, dans plusieurs langues. Chaque classe garde le sien.")}</p><p class="panneau__lien">{lien_fleche("Découvrir l’académie", "/fr/academie")}</p></li>
+    <li><h3>{titre_html("Un adulte responsable pour chaque enfant")}</h3>{paragraphes(sec)}<p class="panneau__lien">{lien_fleche("Protection des enfants", "/fr/protection-des-enfants")}</p></li>
   </ul>
 </section>'''
 
@@ -1019,21 +1043,27 @@ def citation_accueil(mot: dict | None) -> str:
 
 QUESTIONS_ACCUEIL = (
     ("Mon enfant peut-il commencer sans savoir lire ?",
-     "Oui. Les débutants commencent par les bases, avec un parcours adapté à leur niveau."),
-    ("Comment est proposée la classe ?",
-     "Vous choisissez un horaire parmi ceux que nous publions. La direction compose la classe, nomme l’enseignant"
-     " et vous écrit à chaque étape. La classe a ensuite un horaire fixe."),
-    ("Puis-je observer une séance ?",
+     "Oui. Il commence par les lettres, puis il lit avec les voyelles, puis dans le Coran. S’il lit déjà, il ne repart pas"
+     " de zéro : l’enseignant vérifie son niveau à la première séance."),
+    ("Combien de temps durent les bases ?",
+     "{durees}"),
+    ("Faut-il un ordinateur ?",
+     "Une tablette ou un ordinateur, de préférence : la page du Coran s’y lit mieux. Un téléphone convient aussi."),
+    ("Puis-je écouter une séance de mon enfant ?",
      "Oui, deux visites de deux minutes au plus par séance, soit quatre minutes au plus, lorsque la classe est ouverte"
      " à l’observation. Une visite quittée avant la fin compte. Votre micro et votre caméra restent coupés. Votre enfant"
      " et l’enseignant sont prévenus ; les autres élèves ne voient rien."),
     ("Puis-je m’inscrire pour moi-même ?",
-     "Oui. Dès {age_adulte} ans, la formule adulte vous est ouverte : vous vous inscrivez dans l’application."),
-    ("Que se passe-t-il si le cours ne convient pas ?",
-     "{remboursement} Ensuite, vous arrêtez quand vous voulez : les cours continuent jusqu’à la fin du mois déjà payé."),
+     "Oui, dès {age_adulte} ans, dans une classe d’adultes. Vous vous inscrivez dans l’application, comme pour un enfant."),
     ("Payons-nous avant l’ouverture de la classe ?",
      "Oui, le premier mois seulement, avec votre demande. Il est gardé pour l’élève et ne commence qu’au premier cours. Si la classe n’ouvre pas, ou si vous retirez votre demande avant, il vous est rendu en entier."),
+    ("Que se passe-t-il si le cours ne convient pas ?",
+     "{remboursement} Ensuite, vous arrêtez quand vous voulez : les cours continuent jusqu’à la fin du mois déjà payé."),
 )
+
+
+# Le numero WhatsApp officiel de l'academie (directeur, 22/12/2026 : « le numéro et tout »), le meme que sur la page Contact.
+WHATSAPP = "https://wa.me/442046206465"
 
 
 def accueil_faq(page: dict, tarifs: dict) -> str:
@@ -1041,13 +1071,24 @@ def accueil_faq(page: dict, tarifs: dict) -> str:
     (details et summary : sans JavaScript, au clavier et au lecteur d'ecran)."""
     sec = _sections_par_id(page)["faq-articles"]
     age_adulte = str(tarifs_mod.politique_affichee(tarifs)["ageAdulte"])
+
+    phrases = {"{remboursement}": phrase_remboursement(), "{age_adulte}": age_adulte}
+
+    def reponse(texte) -> str:
+        # Une reponse tiree d'une source (les durees des bases) se compose de plusieurs phrases, traduites une a une.
+        if texte == "{durees}":
+            return " ".join(texte_html(x) for x in (programme_mod.phrase_durees(), programme_mod.PRUDENCE))
+        for cle, valeur in phrases.items():
+            texte = texte.replace(cle, valeur)
+        return texte_html(texte)
+
     questions = "".join(
         f'<li class="faq-ouverte__question"><details{" open" if i == 0 else ""}><summary><h3>{titre_html(q)}</h3></summary>'
-        f'<p>{texte_html(r.replace("{age_adulte}", age_adulte).replace("{remboursement}", phrase_remboursement()))}</p></details></li>'
+        f'<p>{reponse(r)}</p></details></li>'
         for i, (q, r) in enumerate(QUESTIONS_ACCUEIL))
     return f'''<section class="faq-ouverte" id="faq-articles" aria-labelledby="faq-titre">
   <div class="faq-ouverte__tete" data-revele><h2 id="faq-titre">{titre_html(sec["title"])}</h2><div class="faq-ouverte__intro">{paragraphes(sec)}
-    <ul class="liste-liens"><li>{lien_fleche("Comprendre le déroulement des cours", "/fr/cours")}</li><li>{lien_fleche("Accompagner son enfant", "/fr/familles")}</li><li>{lien_fleche("Consulter l’aide", "/fr/aide")}</li><li>{lien_fleche("Voir la page des avis", "/fr/avis")}</li></ul></div></div>
+    <ul class="liste-liens"><li>{lien_fleche("Écrire sur WhatsApp", WHATSAPP)}</li><li>{lien_fleche("Toutes les questions", "/fr/aide")}</li></ul></div></div>
   <ul class="faq-ouverte__liste" data-revele-enfants>{questions}</ul>
 </section>'''
 
@@ -1137,16 +1178,18 @@ def render_home(page: dict, images: dict, tarifs: dict, cta: str, mot: dict | No
                 fondateurs: list | None = None, avis: dict | None = None) -> str:
     fin = _sections_par_id(page)["footer"]
     return "".join((
-        accueil_porte(page, images, cta),
+        accueil_porte(page, images, cta, avis),
         accueil_enonce(images, tarifs),
         accueil_chapitres(page, images),
         accueil_etapes(page, images),
+        # Ce que disent les familles vient avant le prix : on compare un prix mieux quand on sait ce qu'il achete.
+        apercu_avis(avis),
         accueil_tarifs(page, tarifs),
         accueil_confiance(page, images, mot, fondateurs),
-        apercu_avis(avis),
         accueil_faq(page, tarifs),
         # Comme les pages principales, l'accueil se referme sur une phrase qui est le lien : elle dit pour qui.
-        bande_finale((fin.get("paragraphs") or [fin["title"]])[0], "L’inscription se fait dans l’application Rewayah.",
+        bande_finale((fin.get("paragraphs") or [fin["title"]])[0],
+                     "L’inscription se fait dans l’application Rewayah : quelques questions, puis votre horaire.",
                      page["cta"]["label"], page["cta"]["href"], seuil=True,
                      arche=scene(images, "bienvenue", "appel__arche")),
     ))
@@ -1178,9 +1221,10 @@ def blocs_prix(tarifs: dict) -> str:
     p = tarifs_mod.politique_affichee(tarifs)
     return "".join(
         f'<p class="entete-prix__bloc"><span class="entete-prix__montant">{esc(tarifs_mod.fmt_montant(montant, p["devise"]))}</span>'
-        f'<span class="entete-prix__periode">par mois</span><span class="entete-prix__public">{texte_html(public)}</span></p>'
-        for montant, public in ((p["tarifEnfantMineur"], f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans"),
-                                (p["tarifAdulteMineur"], f"Adultes, {p['ageAdulte']} ans et plus")))
+        f'<span class="entete-prix__periode">par mois{prix_seance(p, cle)}</span><span class="entete-prix__public">{texte_html(public)}</span></p>'
+        for cle, montant, public in (
+            ("tarifEnfantMineur", p["tarifEnfantMineur"], f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans"),
+            ("tarifAdulteMineur", p["tarifAdulteMineur"], f"Adultes, {p['ageAdulte']} ans et plus")))
 
 
 def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str, status: str,
@@ -1209,12 +1253,13 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
     if haut == "chiffres":
         # Comment ca marche s'ouvre aussi sur la taille des classes, en grands chiffres tires de la grille tarifaire :
         # la phrase de sa bande (direction.json) est dite ici, et la bande n'est plus posee plus bas.
+        # Le maximum seulement : le nombre d'inscrits qui ouvre une classe est un reglage de la direction que
+        # tarifs_publics() ne rend pas a jour (3 au lieu de 4, 23/12/2026) ; le site ne l'annonce plus.
         classes = tarifs_mod.politique_affichee(tarifs)["classes"]
-        ouverture = classes["ouvertureMinimum"]
-        lignes = "".join(f'<p class="entete-chiffres__bloc"><span class="entete-chiffres__nombre">{ouverture}\u00a0{_t("à")}\u00a0{taille}</span>'
-                         f'<span class="entete-chiffres__libelle">{libelle}</span></p>'
-                         for taille, libelle in ((classes["tailleEnfant"], "enfants par classe"),
-                                                 (classes["tailleAdulte"], "adultes par classe")))
+        lignes = "".join(f'<p class="entete-chiffres__bloc"><span class="entete-chiffres__nombre">{taille}</span>'
+                         f'<span class="entete-chiffres__libelle">{esc(libelle)}</span></p>'
+                         for taille, libelle in ((classes["tailleEnfant"], "enfants au plus par classe"),
+                                                 (classes["tailleAdulte"], "adultes au plus par classe")))
         bande = reglage.get("bande") or {}
         sous = f'<p class="entete-chiffres__sous">{texte_html(bande["sous"])}</p>' if bande.get("sous") else ""
         return (f'<section class="entete-page entete-page--haut-chiffres">{texte}'
@@ -1279,7 +1324,7 @@ def schema_classe(schema: dict, tarifs: dict) -> str:
                      for x, y in _places_classe(enfants))
     eleves = "".join(f'<circle r="16" fill="#FFFFFF" style="transform:translate({x}px,{y}px)"/>' for x, y in _places_classe(enfants))
     etapes = "".join(f'<li data-etape="{i}"><strong>{titre_html(e["titre"])}</strong> '
-                     f'<span>{texte_html(e["texte"].format(ouverture=ouverture))}</span></li>'
+                     f'<span>{texte_html(e["texte"])}</span></li>'
                      for i, e in enumerate(schema["etapes"]))
     return (f'<div class="schema-classe" data-schema="classe" data-ouverture="{ouverture}" data-enfants="{enfants}" '
             f'data-adultes="{adultes}">'
@@ -1814,7 +1859,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
      <div class="footer-identity"><a class="brand" href="/fr/" aria-label="Rewayah Academy, accueil"><img src="{ASSETS}/{LOGO["horizontal-encre"][0] if jour else "logo-horizontal-white.svg"}" width="1027" height="287" alt=""></a><p class="pied-accroche">{esc(PIED_ACCROCHE)}</p>{pied_verifier}</div>
     <details class="pied-volet pied-volet--liens" open><summary class="footer-title">Découvrir</summary><nav aria-label="Découvrir Rewayah"><ul>{discovery_links}</ul></nav></details>
     <details class="pied-volet pied-volet--legal" open><summary class="footer-title">Informations légales</summary><div class="pied-legal"><nav class="footer-legal" aria-label="Navigation légale"><ul>{footer_links}</ul></nav>
-      <div class="pied-societe"><p><span>REWAYAH ACADEMY LTD</span> <span>Société\u00a0n°\u00a016624644</span></p><address><span>71-75 Shelton Street</span> <span>Covent Garden, London</span> <span>WC2H 9JQ, Royaume-Uni</span></address><p>{anchor(academy_facebook['label'], academy_facebook['href'])}</p><p>{anchor(academy_instagram['label'], academy_instagram['href'])}</p><p>{anchor(author_facebook['label'], author_facebook['href'])}</p><p class="pied-credit"><span>Français</span> <span>{esc(site['author_credit'])}</span></p></div></div></details>
+      <div class="pied-societe"><p><span>REWAYAH ACADEMY LTD</span> <span>Institution immatriculée au Royaume-Uni, n°\u00a016624644</span></p><address><span>71-75 Shelton Street</span> <span>Covent Garden, London</span> <span>WC2H 9JQ, Royaume-Uni</span></address><p>{anchor(academy_facebook['label'], academy_facebook['href'])}</p><p>{anchor(academy_instagram['label'], academy_instagram['href'])}</p><p>{anchor(author_facebook['label'], author_facebook['href'])}</p><p class="pied-credit"><span>Français</span> <span>{esc(site['author_credit'])}</span></p></div></div></details>
     {selecteur_pied}<p class="footer-bottom"><span>{nom_langue}</span> <span>{esc(site['author_credit'])}</span></p>
   </div></footer>
 </body>

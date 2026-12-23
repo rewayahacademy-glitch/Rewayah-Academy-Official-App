@@ -179,6 +179,16 @@ def _familles_suivi(d: Dessin) -> None:
     d.bab(580, 200, 74, "ecoute", sens=-1)
 
 
+@scene("familles-enseignante", 800, 1000)
+def _familles_enseignante(d: Dessin) -> None:
+    """Une enseignante accueille ses eleves : l'academie a des enseignants et des enseignantes."""
+    d.fenetre(VIOLET)
+    d.arche(616, SOL, 214, 540, rot=-5, femme=True, bras=("M-94 -330 Q-170 -346 -196 -424",))
+    d.arche(74, SOL, 96, 200, rot=3)
+    d.arche(206, SOL, 104, 228, rot=3)
+    d.bab(386, SOL, 72, "saut", saut=60)
+
+
 @scene("familles-inscrire", 800, 1000)
 def _familles_inscrire(d: Dessin) -> None:
     """La porte s'entrouvre : c'est le moment d'inscrire son enfant."""
@@ -207,14 +217,14 @@ def _etape_horaire(d: Dessin) -> None:
     d.bab(626, 890, 88, "deux-bras")
 
 
-@scene("etape-classe", 800, 1000)
-def _etape_classe(d: Dessin) -> None:
-    """Les demandes se rejoignent autour d'une enseignante."""
+@scene("etape-reponse", 800, 1000)
+def _etape_reponse(d: Dessin) -> None:
+    """La reponse de la direction arrive : une mere tend la main vers l'enveloppe, son enfant pres d'elle, et Bab saute de joie."""
     d.fenetre(VIOLET)
-    d.arche(616, SOL, 214, 540, rot=-5, femme=True, bras=("M-94 -330 Q-170 -346 -196 -424",))
-    d.arche(74, SOL, 96, 200, rot=3)
-    d.arche(206, SOL, 104, 228, rot=3)
-    d.bab(386, SOL, 72, "elan")
+    d.enveloppe(450, 300, 380, 6)
+    d.arche(196, SOL, 164, 372, rot=3, femme=True, bras=("M72 -230 Q120 -252 124 -318",))
+    d.arche(396, SOL, 100, 206, rot=3)
+    d.bab(596, SOL, 78, "saut", saut=84)
 
 
 @scene("etape-recevoir", 800, 1000)

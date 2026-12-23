@@ -183,7 +183,9 @@ class LectureDeLaBase(unittest.TestCase):
         self.assertNotIn(f"55{NBSP}$ par mois", texte_fiches)
         recrutement = (sortie / "fr" / "recrutement.html").read_text(encoding="utf-8")
         # La paie des enseignants reste dans l'application (directeur, 06/11/2026) : aucun montant ni pourcentage de paie.
-        self.assertIn("classes de 3 à 6 élèves", recrutement.replace(NBSP, " "))
+        # La taille maximale seulement (23/12/2026) : le nombre d'inscrits qui ouvre une classe est un reglage du directeur
+        # (`groupe.minimum_lancement`, 4) que la base ne publie pas a jour (tarifs_publics rend 3).
+        self.assertIn("classes de 6 élèves au plus", recrutement.replace(NBSP, " "))
         for interdit in ("par mois pour une classe", "47", "550", "141", "avant le 5"):
             self.assertNotIn(interdit, re.sub(r"<[^>]+>", " ", recrutement.split("<main", 1)[1]).replace(NBSP, " "))
         for interdit in (faux.url, "127.0.0.1", "cle-secrete-de-test", "apikey", "rpc/tarifs_publics"):
@@ -229,6 +231,15 @@ class LectureDeLaBase(unittest.TestCase):
         decision = SITE.parent / "docs" / "current" / "tarifs-2026-10-18.json"
         if decision.exists():
             self.assertEqual(decision.read_bytes(), (SITE / "content" / "tarifs.json").read_bytes())
+
+    def test_le_prix_d_une_seance_est_celui_de_la_decision(self) -> None:
+        """Le site le calcule depuis le prix du mois, pour suivre la base : avec les prix d'aujourd'hui, il retombe au centime
+        pres sur les 4,23 $ et 5,00 $ ecrits dans la decision du 18/10/2026."""
+        formules = json.loads((SITE / "content" / "tarifs.json").read_text(encoding="utf-8"))["formules"]
+        for cle in ("enfant", "adulte"):
+            f = formules[cle]
+            with self.subTest(formule=cle):
+                self.assertEqual(TARIFS.prix_par_seance(f["prix_mensuel_mineur"], f["seances_par_semaine"]), f["prix_seance_mineur"])
 
     def test_echappement_html_des_valeurs(self) -> None:
         self.assertEqual(TARIFS.esc("<script>"), "&lt;script&gt;")
@@ -306,8 +317,11 @@ class PageGeneree(unittest.TestCase):
 
     def test_l_accueil_lit_les_memes_donnees(self) -> None:
         self.assertIn(f"55{NBSP}$", self.accueil)
-        self.assertIn("commencent au 2e membre", self.accueil.replace(NBSP, " "))
+        self.assertIn("Dès le 2e inscrit de la famille, une remise s’applique.", self.accueil.replace(NBSP, " "))
         self.assertNotIn("Selon le tarif en vigueur", self.accueil)
+        for page in (self.accueil, self.tarifs_html):
+            self.assertIn(f'<span class="prix-seance">soit 4,23{NBSP}$ la séance</span>', page)
+            self.assertIn(f'<span class="prix-seance">soit 5{NBSP}$ la séance</span>', page)
 
     def test_les_donnees_injectees_sont_celles_du_calcul(self) -> None:
         for page in (self.tarifs_html, self.accueil):

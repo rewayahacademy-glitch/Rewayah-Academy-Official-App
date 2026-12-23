@@ -76,9 +76,19 @@ qui est la porte du logo, et les captures ne se retournent jamais. La page du Co
 - Téléphone : le texte d'abord, l'image ensuite. Le titre de la page fait 1,6 à 1,8 fois un titre de section (24 px) et tient en deux lignes dès 360 px.
 - Tablette (600 à 839 px) : ce n'est pas un téléphone étiré. Le haut de page, les étapes et les paires de sections tiennent en deux colonnes ; une arche ne prend jamais tout l'écran.
 
+## Les preuves (lot du 23/12/2026)
+
+- **La note des familles** : les étoiles se remplissent à la vraie moyenne (4,6 ne remplit pas la cinquième). En une ligne sous les boutons de l'accueil,
+  en grand au-dessus des avis. Rien avant cinq avis (`AVIS_MOYENNE_MIN`). `bloc_avis.py` et `styles/avis.js` posent le même balisage.
+- **Les avis** : trois cartes sur ordinateur, deux côte à côte de 600 à 1099 px, deux l'une sous l'autre au téléphone, puis « Lire tous les avis ».
+- **Les durées** (Cours) : une barre par âge, à la même échelle. Le violet dit la durée prévue, le lavande ce qui reste jusqu'à la date limite. Les nombres
+  sont toujours écrits. Source : `content/programme.json`, copie de `docs/current/pedagogie/REGLAGES.md` (un test compare les deux).
+- **Le prix d'une séance**, sous « par mois », en gris : calculé depuis le prix que donne la base.
+
 ## Texte courant
 
 - Coupure ordinaire (`text-wrap: wrap`), qui remplit chaque ligne. Chrome coupait trop tôt en mode `pretty` : sur l'accueil en grand écran, 38 coupures précoces avant le changement ; 5 après, toutes voulues (titres équilibrés, phrases posées sur deux lignes). `balance` reste réservé aux titres et aux phrases de bande.
+- Un mot court ne se coupe pas à son trait d'union (« peut-il », « rendez-vous »), ni une durée (« 1 h 30 ») : `typographie_finale`, à la toute fin.
 - Espaces insécables posés au build (`texte_html`) : petits mots liés au mot suivant, nombres à leur unité, dernier mot jamais seul. Un bloc insécable ne dépasse pas 24 signes, et le dernier mot ne rejoint le bloc qui le précède que si l'ensemble fait 20 signes au plus.
 - Un lien fléché garde sa flèche contre son dernier mot ; une adresse e-mail garde le droit de se couper.
 

@@ -120,7 +120,7 @@ def deja_traduit(texte: str, langue: str) -> bool:
             return re.search(r"(?<![\w’'])" + re.escape(bout) + r"(?![\w’'])", tout_code) is not None
         # Une phrase assemblee par le code (« Publie le » + une date, un nom + « · » + une duree, une citation entre
         # guillemets, deux paragraphes colles) : chaque morceau, entre deux signes de ponctuation, est deja de cette langue.
-        bouts = [b.strip() for b in re.split(r"[·“”«»():;,.!?]|\d+\S*", cle)]
+        bouts = [b.strip() for b in re.split(r"[·“”«»():;,.!?$€£]|\d+\S*", cle)]
         bouts = [b for b in bouts if re.search(r"[A-Za-zÀ-ÿ]{3,}", b) and not re.fullmatch(r"[A-Za-z]{1,3}", b)]   # « min », « h »
         if len(bouts) > 0 and not connu(cle) and all(connu(b) for b in bouts):
             cache[cle] = True

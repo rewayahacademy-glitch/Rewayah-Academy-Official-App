@@ -242,6 +242,12 @@ def formules_editoriales(chemin: Path = TARIFS_FALLBACK) -> dict:
             for nom in ("enfant", "adulte")}
 
 
+def prix_par_seance(mensuel_mineur: int, seances_par_semaine: int = 3) -> int:
+    """Le prix d'une seance tire du prix du mois affiche : trois seances par semaine sur cinquante-deux semaines, soit treize
+    par mois (la grille de la decision du 18/10 : 4,23 $ et 5 $). Il suit donc la base quand elle publie un autre prix."""
+    return round(mensuel_mineur * 12 / (52 * seances_par_semaine))
+
+
 def places_fiche(phrases: list[str]) -> dict[int, str]:
     """Au bureau, la place de chaque phrase d'un encart dans une grille de six colonnes : le prix, puis sa phrase juste
     dessous ; les phrases longues en tuiles de même largeur sur une rangée, les courtes en tuiles de même largeur sur la
@@ -287,9 +293,19 @@ def calendrier_paiement(chemin: Path = TARIFS_FALLBACK) -> dict:
 
 def encarts_publics(chemin: Path = TARIFS_FALLBACK) -> dict:
     """Les textes que la décision du 18/10 (consigne 3) fait publier tels quels sur les cours, les familles et le recrutement.
-    Seule la typographie change : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas."""
+    Changent seulement : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas, et la taille des
+    classes (taille_au_plus)."""
     f = json.loads(chemin.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-    return {cle: re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte) for cle, texte in f["site_public"].items()}
+    return {cle: taille_au_plus(re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte)) for cle, texte in f["site_public"].items()}
+
+
+def taille_au_plus(texte: str) -> str:
+    """« dans un groupe de 3 à 5 élèves » devient « dans une classe de 5 élèves au plus ». Le 3 de la decision du 18/10 ne vaut
+    plus : l'application ouvre une classe au nombre que le directeur regle (`groupe.minimum_lancement`, 4 au 13/12/2026), et
+    tarifs_publics() rend encore 3. Le site dit donc la taille maximale, vraie dans les deux cas ; et « classe », jamais
+    « groupe » (mots-rewayah)."""
+    texte = re.sub(r"dans un groupe de \d+ à (\d+) (élèves|personnes) avec", r"dans une classe de \1 \2 au plus, avec", texte)
+    return re.sub(r"(classes) de \d+ à (\d+) élèves", r"\1 de \2 élèves au plus,", texte)
 
 
 def encarts_suivis(politique: dict) -> dict:
@@ -306,9 +322,9 @@ def encarts_suivis(politique: dict) -> dict:
         c, age = q["classes"], q["ageAdulte"]
         return [fmt_montant(q["tarifEnfantMineur"], q["devise"]), fmt_montant(q["tarifAdulteMineur"], q["devise"]),
                 f"{AGE_ENFANT_MIN} à {age - 1} ans", f"à partir de {age} ans",
-                f"de {c['ouvertureMinimum']} à {c['tailleEnfant']} élèves",
-                f"de {c['ouvertureMinimum']} à {c['tailleAdulte']} personnes",
-                f"classes de {c['ouvertureMinimum']} à {c['tailleAdulte']} élèves"]
+                f"classe de {c['tailleEnfant']} élèves au plus",
+                f"classe de {c['tailleAdulte']} personnes au plus",
+                f"classes de {c['tailleAdulte']} élèves au plus"]
 
     anciennes, nouvelles = valeurs(fichier), valeurs(politique)
     suivis = {}
