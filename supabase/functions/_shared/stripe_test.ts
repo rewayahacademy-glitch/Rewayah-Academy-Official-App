@@ -254,12 +254,12 @@ Deno.test('PAY-UX : le nom d une ligne dit ce qu on paie, jamais un prenom', () 
   assertEquals(nomLigne({ prenom: 'H', mineur: 1, formule: 'mois', mois: 'n importe' }), 'Mensualité')
 })
 
-function fauxSessions(statut: string, expireRefuse = false) {
+function fauxSessions(statut: string, expireRefuse = false, paiement?: string) {
   const appels: string[] = []
   return {
     appels,
     sessions: {
-      retrieve: (id: string) => { appels.push(`retrieve:${id}`); return Promise.resolve({ id, status: statut }) },
+      retrieve: (id: string) => { appels.push(`retrieve:${id}`); return Promise.resolve({ id, status: statut, payment_status: paiement }) },
       expire: (id: string) => {
         appels.push(`expire:${id}`)
         return expireRefuse ? Promise.reject(new Error('session deja payee')) : Promise.resolve({ id, status: 'expired' })
@@ -277,6 +277,12 @@ Deno.test('PAY-UX : nouveau depart, la session ouverte est expiree puis remplace
 Deno.test('PAY-UX : session payee, aucune expiration, aucune nouvelle session', async () => {
   const f = fauxSessions('complete')
   assertEquals(await fermerAncienneSession(f.sessions, 'cs_a'), 'payee')
+  assertEquals(f.appels, ['retrieve:cs_a'])
+})
+
+Deno.test('PAY-UX : formulaire valide, banque sans reponse : rien n est cree, rien n est dit paye', async () => {
+  const f = fauxSessions('complete', false, 'unpaid')
+  assertEquals(await fermerAncienneSession(f.sessions, 'cs_a'), 'en_cours')
   assertEquals(f.appels, ['retrieve:cs_a'])
 })
 

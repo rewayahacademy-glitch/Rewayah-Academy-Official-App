@@ -135,8 +135,9 @@ export async function gerer(requete: Request): Promise<Response> {
   let ancienne: string | null = null
   if (typeof c.session === 'string' && SESSION.test(c.session)) {
     try {
-      if (await fermerAncienneSession(stripe.checkout.sessions, c.session) === 'payee') {
-        return json({ commandeId, etat: c.etat, payee: true })
+      const depart = await fermerAncienneSession(stripe.checkout.sessions, c.session)
+      if (depart !== 'remplacer') {
+        return json({ commandeId, etat: c.etat, payee: depart === 'payee' })
       }
     } catch (e) {
       console.error('ancienne session de support non fermee', { commandeId, erreur: (e as Error).message })
