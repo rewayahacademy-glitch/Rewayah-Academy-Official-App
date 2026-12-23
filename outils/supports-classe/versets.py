@@ -85,12 +85,26 @@ ATTENDENT = {simple(m).rstrip("\u06e1\u06e2") for m in ATTEND}  # « min », ave
 PORTE, LOIN = ({tuple(map(rang, k.split(" "))): v for k, v in D.items()} for D in (PORTE, LOIN))
 
 
+# Une ligne qui commence la dirait, lue seule, le contraire du verset : son « ne… pas » est reste sur la ligne d'avant. Releve a la main le 23/12/2026 : les 164 lignes du Coran aux grands mots et les 17 de « Lire
+# dans le Coran » qui suivent une negation de la meme phrase ont ete lues une a une (la premiere trouvee par le lecteur des deux regles, dans Al-Ikhlas). Une seule reste sans bonne coupe a la taille des enfants :
+# 80:23, « ma amarah » (« ce qu'Il lui a commande », ou « Il ne lui a pas commande » ?) ; elle est dans les notes de l'enseignant, avec Al-Kafirun.
+RENVERSE = {tuple(map(rang, k.split(" "))): v for k, v in {
+    "لَّهُۥ كُفُوًا": "« un égal, quelqu'un » (112:4)",
+    "يَكُن لَّهُۥ": "« Il a un égal » (112:4)",
+    "يُخۡلَقۡ مِثۡلُهَا": "« sa pareille est dans les pays » (89:8)",
+    "لَمَّا يَقۡضِ": "« il accomplit ce qu'Il lui a commandé » (80:23)",
+    "يَسۡمَعُونَ فِيهَا": "« là, des paroles vaines » (78:35)",
+}.items()}
+
+
 def separe(a, b):
     """Ce que coute une ligne qui finit entre ces deux mots d'un verset, et pourquoi ; (0, None) si elle peut finir la. Une fin de ligne n'est pas un arret, mais un eleve y reprend souvent son souffle :
     ce qu'il vient de lire, ou ce qu'il va lire, ne doit pas dire autre chose. Devant un « sauf », c'est le pire : « ils n'ont recu l'ordre… que d'adorer Allah »."""
     arret, a, b = bool(set(a) & ARRETS), nu(a), nu(b)
     if simple(b) in SAUF:
         return 20, f"la ligne finit juste devant « {b} »"
+    if (a, b) in RENVERSE:
+        return 16, f"la ligne qui commence par « {b} » dirait, lue seule : {RENVERSE[a, b]}"
     if arret or simple(a) == "كَلَّا":
         return 0, None  # un signe d'arret du Mushaf ; « Non ! », qui se tient seul
     if simple(a) in NEGATION or os_de(a).lstrip("وف") in FAMILLES:

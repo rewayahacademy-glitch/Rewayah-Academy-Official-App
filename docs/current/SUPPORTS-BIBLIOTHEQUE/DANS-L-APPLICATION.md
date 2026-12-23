@@ -21,12 +21,12 @@ une copie à part, avec le vrai livre à grands mots, sur 390 et 1280. **Rien n'
 2. **Mettre les livres dans la liste de la salle**, vide aujourd'hui en production, selon l'âge de la classe. L'enseignant peut changer de taille : on garde le verset, pas le numéro de page.
 3. **La phrase de la Bibliothèque** : « La classe voit la page 27 » ne dit rien à personne. Dire la sourate et le verset, la leçon et la ligne, ou le geste : chaque livre porte déjà ces mots, page par page (`debuts` pour le
    Coran, `reperes` dans `livre.json` pour les livres en images ; pour les phrases du Coran, `versets`).
-4. **Ouvrir la bonne page à la bonne séance** : pour les étapes 1 à 3 et les quatre tranches d'âge, `outils/supports-classe/livres/plages.json` dit quelles leçons la classe ouvre à chaque séance. À lire par la salle, quand le plan de la
+4. **Ouvrir la bonne page à la bonne séance** : pour les quatre étapes et les quatre tranches d'âge (312 séances), `outils/supports-classe/livres/plages.json` dit quelles leçons, ou quelles sourates, la classe ouvre à chaque séance. À lire par la salle, quand le plan de la
    classe sera branché.
 5. **Le point de fin de séance** retient une page du grand mushaf : l'application la remplit seule, d'après le verset à l'écran. L'enseignant n'a rien à chercher.
 6. **Ranger les images des six autres livres** (lettres, voyelles, « Lire dans le Coran », ablutions, prière, invocations) avec les fichiers de la Bibliothèque, et les donner à la salle. Le programme qui les fabrique existe
    (`outils/supports-classe/exporter.js`) : une image par page, 1200 sur 2040, environ 200 Ko chacune avant compression. L'âge de la classe choisit la taille ; garçon ou fille, homme ou femme : à choisir au départ, l'enseignant peut changer.
-   En images, le titre reste en français : une langue de plus, c'est une série de plus.
+   En images, une langue de plus, c'est une série de plus : les trois livres illustrés existent en français et en anglais (`--anglais`) ; la langue de la classe choisit la série. Les trois livres de lecture ont leurs petits titres en français seulement.
 7. Une couverture par livre, et les textes dans les cinq langues.
 
 **À regarder sur un téléphone** : quand la caméra de l'enseignant est allumée, sa petite image couvre le coin en bas à droite de la page, donc la fin de la parole. L'élève peut la déplacer ou la replier ; le Coran a le même

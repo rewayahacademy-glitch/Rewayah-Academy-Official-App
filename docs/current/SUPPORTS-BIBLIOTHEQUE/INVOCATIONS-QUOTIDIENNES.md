@@ -27,7 +27,7 @@ al-Muslim. Les leçons du cheikh Ibn Baz sont sur son site (https://binbaz.org.s
 | 7 | Et le premier lui répond | يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ | Yahdîkumu-llâhu wa yuslihu bâlakum | Qu'Allah vous guide et améliore votre état. | Al-Bukhârî 6224 |
 | 8 | Remercier | جَزَاكَ اللَّهُ خَيْرًا | Jazâka-llâhu khayran (à une femme : jazâki) | Qu'Allah te récompense en bien. | At-Tirmidhî 2035, authentique (al-Albânî) |
 
-### Le matin et le soir
+### Au lever et au coucher
 
 | | Quand | On dit | Comment ça se lit | Ce que ça veut dire | D'où ça vient |
 |---|---|---|---|---|---|

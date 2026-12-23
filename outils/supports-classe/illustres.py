@@ -6,6 +6,7 @@ Aucun texte arabe n'est ecrit ici : chaque parole est copiee, mot pour mot, de `
 Les gestes suivent le livret du cheikh Ibn Baz, « La description de la priere du Prophete » (https://risala.prh.gov.sa/az/contents/106, relu le 23/12/2026) :
 le point du livret est note a cote de chaque page de la priere.
 
+Les phrases anglaises sont dans `anglais.py`, ecrites directement en anglais ; les pages, les dessins et les paroles sont les memes.
 Une page est un dessin de 1000 sur 1700, le meme partout. Ce programme choisit, pour chaque age, la taille de la parole et la fin de chaque ligne.
 Il lui faut Pillow avec raqm, pour mesurer l'arabe dans la police du Mushaf.
 
@@ -14,6 +15,8 @@ Il lui faut Pillow avec raqm, pour mesurer l'arabe dans la police du Mushaf.
 import json, os, re, sys
 from itertools import combinations
 from PIL import ImageFont
+
+import anglais
 
 NU = re.compile("[\u064b-\u065f\u0670\u0640\u06e1\u08f0\u200e\u200f،]")
 nu = lambda t: NU.sub("", t).replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا").replace("ى", "ي").replace("ة", "ه")
@@ -51,7 +54,7 @@ COUPEES = {"attestation": 2, "ouverture": 2, "tachahhoud": 4, "salat": 4}
 
 # ───────── Les pages : (moment, dessin, geste, parole, combien de fois, ce qu'on dit en changeant de position, une precision) ─────────
 ABLUTIONS = [
-    ("Au début", "coeur", "L'intention est dans le cœur : on ne la dit pas. On commence en disant :", "bismillah", 0),
+    ("Au début", "coeur", "On fait l'intention dans son cœur, sans la dire. Puis on dit :", "bismillah", 0),
     ("Les mains", "mains", "On se lave les mains, jusqu'aux poignets.", None, 3),
     ("La bouche et le nez", "bouche-nez", "On se rince la bouche, puis on aspire l'eau par le nez, avec la main droite. On la rejette avec la main gauche.", None, 3),
     ("Le visage", "visage", "On se lave le visage : du haut du front au menton, d'une oreille à l'autre.", None, 3),
@@ -67,13 +70,13 @@ ABLUTIONS = [
 ]
 L, S = "En levant les mains, on dit :", "Sans lever les mains, on dit :"
 PRIERE = [
-    ("Debout", "debout", "Debout, face à la Kaaba. L'intention est dans le cœur : on ne la dit pas.", None, 0),  # 2
+    ("Debout", "debout", "Debout, face à la Kaaba. On fait l'intention dans son cœur, sans la dire.", None, 0),  # 2
     ("Debout", "leve", "On lève les mains à la hauteur des épaules ou des oreilles, et on dit :", "takbir", 0),  # 3, 4
     ("Debout", "poitrine", "La main droite sur la main gauche, sur la poitrine. Tout bas, on dit :", "ouverture-1", 0),  # 5, 6
     ("Debout", "poitrine", "Et on continue :", "ouverture-2", 0),
     ("Debout", "poitrine", "Puis, tout bas :", "refuge", 0),
     ("Debout", "poitrine", "Puis, toujours tout bas :", "basmala", 0),
-    ("Debout", "poitrine", "On récite Al-Fatiha, dans chaque unité (rak'a). À la fin, on dit :", "amin", 0),
+    ("Debout", "poitrine", "On récite Al-Fatiha, dans chaque unité (rak'a). Quand on l'a finie, on dit :", "amin", 0, None, "À voix haute si l'on récite à voix haute ; sinon, tout bas."),  # 6
     ("Debout", "poitrine", "Dans les deux premières unités, on récite ensuite une autre sourate.", None, 0),
     ("L'inclinaison", "incline", "On s'incline : le dos droit, la tête au niveau du dos, les mains sur les genoux, doigts écartés. On dit :", "ruku", 3, L),  # 7
     ("Le redressement", "leve", "On se relève en levant les mains. L'imam, et toute personne qui prie seule, disent :", "leve", 0),  # 8
@@ -100,7 +103,7 @@ UNITES = [["L'aube", "al-fajr", 2], ["Le midi", "adh-dhuhr", 4], ["L'après-midi
 # Les invocations : le numero dans la liste, le dessin, et le geste dit en une phrase. Le reste vient de la liste.
 INVOCATIONS = {
     1: ("table", "Avant de manger ou de boire, on dit :"), 2: ("table-oubli", "Si on a oublié de dire « Bismillâh » au début, on dit :"), 3: ("table-finie", "Après avoir mangé ou bu, on dit :"),
-    4: ("saluer", "Quand on rencontre quelqu'un, on dit :"), 5: ("eternuer", "Celui qui éternue dit :"), 6: ("entendre", "Celui qui l'entend lui répond :"), 7: ("repondre", "Et le premier lui répond :"), 8: ("cadeau", "Pour remercier quelqu'un, on dit :"),
+    4: ("saluer", "Quand on rencontre quelqu'un, on dit :"), 5: ("eternuer", "Quand on éternue, on dit :"), 6: ("entendre", "Quand quelqu'un éternue et dit « Al-hamdu lillâh », on lui répond :"), 7: ("repondre", "Celui qui a éternué répond alors :"), 8: ("cadeau", "Pour remercier quelqu'un, on dit :"),
     9: ("reveil", "Au réveil, on dit :"), 10: ("nuit", "Avant de dormir, on dit :"),
     11: ("porte-fermee", "Avant d'entrer aux toilettes, on dit :"), 12: ("porte-ouverte", "En sortant des toilettes, on dit :"), 13: ("maison-sortie", "En sortant de la maison, on dit :"), 14: ("maison-entree", "En rentrant à la maison, on dit :"),
     15: ("mosquee-entree", "En entrant à la mosquée, on dit :"), 16: ("mosquee-sortie", "En sortant de la mosquée, on dit :"),
@@ -222,7 +225,7 @@ def main(depot, sortie):
                 x["passage"] = colle(x["passage"])
             if "note" in x:
                 x["note"] = colle(x["note"])
-    json.dump(dict(quoi="Les pages illustrees, ecrites par illustres.py : ne pas modifier a la main. Rien n'est juste avant la relecture d'un enseignant.", paroles=R, livres=livres, unites=UNITES), open(sortie, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    json.dump(dict(quoi="Les pages illustrees, ecrites par illustres.py : ne pas modifier a la main. Rien n'est juste avant la relecture d'un enseignant.", paroles=R, livres=livres, unites=UNITES, en=anglais.ecrire(livres, R, UNITES)), open(sortie, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     print(len(R), "paroles ;", " ; ".join(f"{L_['titre']} : {len(L_['pages'])} pages" for L_ in livres.values()))
     if "--voir" in sys.argv:
         for n, r in R.items():

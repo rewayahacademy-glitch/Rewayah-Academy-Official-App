@@ -176,7 +176,7 @@ CHOIX = dict(x.split("=") for x in """16:16=1 55:10=1,2 55:6=2 26:79=3 20:25=4 5
 74:56=3 89:4=1 26:90=2 79:3=1 51:3=1 93:11=3 17:65=2 54:49=4 44:51=2 89:27=2 73:8=3,5 1:1=2,3 1:2=2 2:153=2 3:134=1,2 4:79=2 3:123=2 37:159=2 7:54=2 3:132=2,3 3:122=2,3 2:214=4 64:18=2,3 3:2=5
 9:108=1,2 37:182=2 71:19=3 42:5=3,4 3:159=2,3 3:144=2 22:41=1 2:210=2 51:58=2,4 4:122=2 30:17=2,4 2:242=3,4,5 37:180=2,4 2:256=1,2 16:31=3 5:76=2 49:13=2 42:53=3 2:105=1,3 4:125=2 45:36=2,4,6 9:120=2,4 2:189=2
 47:30=2 27:9=1,4 16:98=3,5,7 13:28=3 3:9=4 22:78=2 2:285=2 94:6=3 15:9=4 15:9@enfants=4,5! 19:96=3,5,7 19:96@adolescents=3,5,8! 67:14=4,6 2:222=4 2:222@enfants=2,4,5! 33:56=3,5 14:41=3,5,7 2:43=2,4 2:43@enfants=2,4,5! 10:62=4,7 10:63=2 6:162=3,4,5,6,7 23:2=2,4 23:3=2,4 23:4=2,3
-55:8=2 55:9=2,3,5 23:8=3 110:1=4 109:1=2 108:1=2 95:4=3 105:3=2 105:4=1 105:5=1 111:5=2 112:4=3 22:75=2 23:9=2,4 23:10=1 23:11=3 23:11@enfants=2,3,5! 26:78=2 26:80=2 26:81=2 75:16=4 75:17=2,3 75:18=2 75:19=3""".split())
+55:8=2 55:9=2,3,5 23:8=3 110:1=4 109:1=2 109:1@enfants=1! 108:1=2 95:4=3 38:30=2 105:3=2 108:2=2 105:4=1 105:5=1 111:5=2 112:4=4 101:7=1 11:90=2 22:75=2 97:1=2 98:3=1 23:9=2,4 23:10=1 23:11=3 23:11@enfants=2,3,5! 26:78=2 26:80=2 26:81=2 75:16=4 75:17=2,3 75:18=2 75:19=3""".split())
 COUPES, EXACT = {k: set(map(int, v.rstrip("!").split(","))) for k, v in CHOIX.items()}, {k for k, v in CHOIX.items() if v[-1] == "!"}
 
 
@@ -226,7 +226,8 @@ def rangees(W, ref, age, rosace, large, colles=None):
 
 
 def pages_de_regle(u, H, verset, n):
-    """Les pages d'une regle : elles se comptent en hauteur, a cause des petits titres de chaque cas ; un cas qui continue reprend son titre en haut de la page suivante."""
+    """Les pages d'une regle : elles se comptent en hauteur, a cause des petits titres de chaque cas ; un cas qui continue reprend son titre en haut de la page suivante.
+    Les lignes de signes, au debut, restent ensemble, sous le titre de leurs colonnes."""
     G, N = [g["de"] for g in u["groupes"]], len(H)
 
     def haut(i, j):
@@ -236,8 +237,9 @@ def pages_de_regle(u, H, verset, n):
 
     mieux = {N: (0, 0, ())}
     for i in range(N - 1, -1, -1):
-        T = [(mieux[j][0] + 1, mieux[j][1] + (2 * n - haut(i, j)) ** 2, ((i, j),) + mieux[j][2]) for j in range(i + 1, N + 1) if haut(i, j) <= 2 * n + 1e-6 and j in mieux]
-        mieux[i] = min(T)
+        T = [(mieux[j][0] + 1, mieux[j][1] + (2 * n - haut(i, j)) ** 2, ((i, j),) + mieux[j][2]) for j in range(i + 1, N + 1) if haut(i, j) <= 2 * n + 1e-6 and j in mieux and not 0 < j < G[0] - 1]
+        if T:
+            mieux[i] = min(T)
     return mieux[0][2]
 
 

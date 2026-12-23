@@ -51,7 +51,7 @@ PARLE=1 node essais/robot.js <adresse> lettres enfant      # à vitesse normale 
 node essais/rien-ne-se-cache.js <adresse>     # un doigt maladroit glisse les images : aucun point de lettre ne disparaît
 node essais/apprendre.js <adresse>            # quarante et une situations d'élève : réécouter dix fois, bloquer sur un mot, aller au verset 5, perdre la connexion…
 node essais/ecrans.js <adresse>               # sept écrans, 38 sourates, trois grandeurs : aucun mot coupé, aucun bouton hors de vue
-node essais/classe.js <adresse>               # les sept livres de classe sur sept écrans (1438 pages de texte, 708 pages illustrées, 42 pages de garde) : aucun mot coupé, le Coran entier, les mêmes lignes partout
+node essais/classe.js <adresse>               # les sept livres de classe sur sept écrans (1463 pages de texte, 1416 pages illustrées, 60 pages de garde) : aucun mot coupé, le Coran entier, les mêmes lignes partout, et sur une page anglaise aucun mot français
 node essais/couverture.js <adresse>          # la page de garde de chaque livre : avancer, revenir, sauter, changer d'âge, et retrouver l'endroit
 node essais/a-relire.js <adresse de la page à relire>   # répondre, changer d'avis, signaler un texte, rouvrir ; et la vérité si rien ne s'enregistre
 node essais/brusque.js <adresse>             # sauts d'étape au milieu d'une phrase, son coupé, départ : aucune erreur

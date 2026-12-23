@@ -1140,7 +1140,7 @@
     {
      "moment": "Au début",
      "dessin": "coeur",
-     "geste": "L'intention est dans le cœur : on ne la dit pas. On commence en disant :",
+     "geste": "On fait l'intention dans son cœur, sans la dire. Puis on dit :",
      "groupe": 1,
      "parole": "bismillah"
     },
@@ -1235,7 +1235,7 @@
     {
      "moment": "Debout",
      "dessin": "debout",
-     "geste": "Debout, face à la Kaaba. L'intention est dans le cœur : on ne la dit pas.",
+     "geste": "Debout, face à la Kaaba. On fait l'intention dans son cœur, sans la dire.",
      "groupe": 1
     },
     {
@@ -1276,9 +1276,10 @@
     {
      "moment": "Debout",
      "dessin": "poitrine",
-     "geste": "On récite Al-Fatiha, dans chaque unité (rak'a). À la fin, on dit :",
+     "geste": "On récite Al-Fatiha, dans chaque unité (rak'a). Quand on l'a finie, on dit :",
      "groupe": 1,
-     "parole": "amin"
+     "parole": "amin",
+     "note": "À voix haute si l'on récite à voix haute ; sinon, tout bas."
     },
     {
      "moment": "Debout",
@@ -1460,20 +1461,20 @@
     {
      "moment": "Avec les autres",
      "dessin": "eternuer",
-     "geste": "Celui qui éternue dit :",
+     "geste": "Quand on éternue, on dit :",
      "parole": "inv-5"
     },
     {
      "moment": "Avec les autres",
      "dessin": "entendre",
-     "geste": "Celui qui l'entend lui répond :",
+     "geste": "Quand quelqu'un éternue et dit « Al-hamdu lillâh », on lui répond :",
      "parole": "inv-6",
      "note": "À une femme, on dit : yarhamuki-llâh."
     },
     {
      "moment": "Avec les autres",
      "dessin": "repondre",
-     "geste": "Et le premier lui répond :",
+     "geste": "Celui qui a éternué répond alors :",
      "parole": "inv-7"
     },
     {
@@ -1484,13 +1485,13 @@
      "note": "À une femme, on dit : jazâki-llâhu khayran."
     },
     {
-     "moment": "Le matin et le soir",
+     "moment": "Au lever et au coucher",
      "dessin": "reveil",
      "geste": "Au réveil, on dit :",
      "parole": "inv-9"
     },
     {
-     "moment": "Le matin et le soir",
+     "moment": "Au lever et au coucher",
      "dessin": "nuit",
      "geste": "Avant de dormir, on dit :",
      "parole": "inv-10"
@@ -1582,5 +1583,683 @@
    "al-'ishâ",
    4
   ]
- ]
+ ],
+ "en": {
+  "paroles": {
+   "bismillah": {
+    "sens": "In the name of Allah",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 8",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "attestation-1": {
+    "sens": "I bear witness that none is worthy of worship except Allah, alone, with no partner",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 15",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ],
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 6",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ],
+    "ecart": "Des traductions publiées écrivent « there is no god but Allah ». Nous écrivons « none is worthy of worship except Allah » : c'est le sens exact, comme en français."
+   },
+   "attestation-2": {
+    "sens": "And I bear witness that Muhammad is His servant and His Messenger",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 13",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "takbir": {
+    "sens": "Allah is the Greatest",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 3",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "ouverture-1": {
+    "sens": "Glory and praise be to You, O Allah. Blessed is Your name",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 6",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "ouverture-2": {
+    "sens": "Exalted is Your majesty, and none is worthy of worship except You",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 6",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "refuge": {
+    "sens": "I seek refuge with Allah from Satan, the accursed",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 6",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "basmala": {
+    "sens": "In the name of Allah, the Most Compassionate, the Most Merciful",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 6",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "amin": {
+    "sens": "O Allah, answer our supplication",
+    "sources": [
+     [
+      "The Daily Practices of the Prophet, page 79 du fichier",
+      "https://d1.islamhouse.com/data/en/ih_books/single/en-almenah-al3aleah.pdf"
+     ]
+    ]
+   },
+   "ruku": {
+    "sens": "Glory be to my Lord, the Most Great",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 7",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ],
+     [
+      "Coran 56:74, traduction Rowwad",
+      "https://quranenc.com/en/browse/english_rwwad/56/74"
+     ]
+    ]
+   },
+   "leve": {
+    "sens": "Allah hears whoever praises Him",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 18",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "louange": {
+    "sens": "Our Lord, to You belongs all praise",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 8",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "sujud": {
+    "sens": "Glory be to my Lord, the Most High",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 9",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "pardon": {
+    "sens": "My Lord, forgive me",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 20",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "tachahhoud-1": {
+    "sens": "All greetings, prayers and good things are for Allah",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 13",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "tachahhoud-2": {
+    "sens": "Peace be upon you, O Prophet, and the mercy of Allah and His blessings",
+    "sources": [
+     [
+      "Islam Q&A, réponse 98031",
+      "https://islamqa.info/en/answers/98031"
+     ]
+    ]
+   },
+   "tachahhoud-3": {
+    "sens": "Peace be upon us, and upon the righteous servants of Allah",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 13",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "tachahhoud-4": {
+    "sens": "I bear witness that none is worthy of worship except Allah, and I bear witness that Muhammad is His servant and His Messenger",
+    "sources": [
+     [
+      "Islam Q&A, réponse 98031",
+      "https://islamqa.info/en/answers/98031"
+     ],
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 13",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "salat-1": {
+    "sens": "O Allah, send Your grace upon Muhammad and upon the family of Muhammad",
+    "sources": [
+     [
+      "HadeethEnc, hadith 5377",
+      "https://hadeethenc.com/en/browse/hadith/5377"
+     ]
+    ]
+   },
+   "salat-2": {
+    "sens": "As You sent Your grace upon Ibrahim and upon the family of Ibrahim; indeed, You are worthy of praise, full of glory",
+    "sources": [
+     [
+      "HadeethEnc, hadith 5377",
+      "https://hadeethenc.com/en/browse/hadith/5377"
+     ],
+     [
+      "Islam Q&A, réponse 98031",
+      "https://islamqa.info/en/answers/98031"
+     ]
+    ]
+   },
+   "salat-3": {
+    "sens": "And bless Muhammad and the family of Muhammad",
+    "sources": [
+     [
+      "HadeethEnc, hadith 5377",
+      "https://hadeethenc.com/en/browse/hadith/5377"
+     ]
+    ]
+   },
+   "salat-4": {
+    "sens": "As You blessed Ibrahim and the family of Ibrahim; indeed, You are worthy of praise, full of glory",
+    "sources": [
+     [
+      "HadeethEnc, hadith 5377",
+      "https://hadeethenc.com/en/browse/hadith/5377"
+     ],
+     [
+      "Islam Q&A, réponse 98031",
+      "https://islamqa.info/en/answers/98031"
+     ]
+    ]
+   },
+   "salut": {
+    "sens": "Peace be upon you, and the mercy of Allah",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 13",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "inv-1": {
+    "sens": "In the name of Allah",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 69",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-2": {
+    "sens": "In the name of Allah, at its beginning and at its end",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 69",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-3": {
+    "sens": "Praise be to Allah",
+    "sources": [
+     [
+      "HadeethEnc, hadith 5798",
+      "https://hadeethenc.com/en/browse/hadith/5798"
+     ]
+    ]
+   },
+   "inv-4": {
+    "sens": "Peace be upon you, and the mercy of Allah and His blessings",
+    "sources": [
+     [
+      "HadeethEnc, hadith 3587",
+      "https://hadeethenc.com/en/browse/hadith/3587"
+     ]
+    ]
+   },
+   "inv-5": {
+    "sens": "Praise be to Allah",
+    "sources": [
+     [
+      "HadeethEnc, hadith 3433",
+      "https://hadeethenc.com/en/browse/hadith/3433"
+     ]
+    ]
+   },
+   "inv-6": {
+    "sens": "May Allah have mercy on you",
+    "sources": [
+     [
+      "HadeethEnc, hadith 3433",
+      "https://hadeethenc.com/en/browse/hadith/3433"
+     ]
+    ]
+   },
+   "inv-7": {
+    "sens": "May Allah guide you and set your affairs right",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 77",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-8": {
+    "sens": "May Allah reward you with goodness",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 87",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-9": {
+    "sens": "Praise be to Allah, who gave us life after He caused us to die, and to Him is the resurrection",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 1",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-10": {
+    "sens": "In Your name, O Allah, I die and I live",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 28",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-11": {
+    "sens": "O Allah, I seek refuge with You from the male and female devils",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 6",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-12": {
+    "sens": "I seek Your forgiveness",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 7",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-13": {
+    "sens": "In the name of Allah, I place my trust in Allah; there is no power and no strength except through Allah",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 10",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ],
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 14",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "inv-14": {
+    "sens": "In the name of Allah",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 11",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-15": {
+    "sens": "O Allah, open for me the doors of Your mercy",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 13",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-16": {
+    "sens": "O Allah, I ask You for Your favour",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 14",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-17": {
+    "sens": "I seek refuge with Allah from Satan, the accursed",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 82",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-18": {
+    "sens": "My Lord, have mercy upon them, as they raised me when I was small",
+    "sources": [
+     [
+      "Coran 17:24, traduction Rowwad",
+      "https://quranenc.com/en/browse/english_rwwad/17/24"
+     ]
+    ]
+   },
+   "inv-19": {
+    "sens": "My Lord, increase me in knowledge",
+    "sources": [
+     [
+      "Coran 20:114, traduction Rowwad",
+      "https://quranenc.com/en/browse/english_rwwad/20/114"
+     ]
+    ]
+   }
+  },
+  "livres": {
+   "ablutions": {
+    "titre": "Ablutions",
+    "pages": [
+     {
+      "moment": "At the start",
+      "geste": "Make your intention in your heart, without saying it. Then say:"
+     },
+     {
+      "moment": "The hands",
+      "geste": "Wash your hands, up to the wrists."
+     },
+     {
+      "moment": "The mouth and nose",
+      "geste": "Take water in your right hand. Rinse your mouth, then sniff water into your nose. Blow it out with your left hand."
+     },
+     {
+      "moment": "The face",
+      "geste": "Wash your whole face: from the top of your forehead to your chin, and from ear to ear."
+     },
+     {
+      "moment": "The arms",
+      "geste": "Wash your right arm, from your fingertips to your elbow, elbow included."
+     },
+     {
+      "moment": "The arms",
+      "geste": "Then wash your left arm, in the same way."
+     },
+     {
+      "moment": "The head",
+      "geste": "Wipe your head with wet hands: from the front to the back, then to the front again."
+     },
+     {
+      "moment": "The ears",
+      "geste": "Wipe your ears with your wet fingers, inside and behind."
+     },
+     {
+      "moment": "The feet",
+      "geste": "Wash your right foot, ankle included."
+     },
+     {
+      "moment": "The feet",
+      "geste": "Then wash your left foot, in the same way."
+     },
+     {
+      "moment": "At the end",
+      "geste": "When you have finished, say:"
+     },
+     {
+      "moment": "At the end",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "In order",
+      "geste": "Washing once is enough; three times is best. Wipe the head and ears only once. Keep to this order, without a long break."
+     }
+    ]
+   },
+   "priere": {
+    "titre": "Prayer",
+    "pages": [
+     {
+      "moment": "Standing",
+      "geste": "Stand facing the Kaaba. Make your intention in your heart, without saying it."
+     },
+     {
+      "moment": "Standing",
+      "geste": "Raise your hands to the level of your shoulders or your ears, and say:"
+     },
+     {
+      "moment": "Standing",
+      "geste": "Place your right hand over your left hand, on your chest. Say quietly:"
+     },
+     {
+      "moment": "Standing",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "Standing",
+      "geste": "Then say quietly:"
+     },
+     {
+      "moment": "Standing",
+      "geste": "Then say quietly:"
+     },
+     {
+      "moment": "Standing",
+      "geste": "In every unit (rak'ah), recite Al-Fatiha. When you finish it, say:",
+      "note": "Aloud if you recite aloud; if not, quietly."
+     },
+     {
+      "moment": "Standing",
+      "geste": "In the first two units, recite another surah after Al-Fatiha."
+     },
+     {
+      "moment": "Bowing",
+      "geste": "Bow: back straight, head level with your back, hands on your knees, fingers spread. Say:",
+      "passage": "Raise your hands and say:"
+     },
+     {
+      "moment": "Rising",
+      "geste": "Stand back up, raising your hands. The imam, or anyone praying alone, says:"
+     },
+     {
+      "moment": "Rising",
+      "geste": "Standing, hands on the chest, everyone says:"
+     },
+     {
+      "moment": "Prostration",
+      "geste": "Prostrate, with seven parts of your body on the ground: your forehead with your nose, both hands, both knees, and the toes of both feet. Say:",
+      "passage": "Without raising your hands, say:"
+     },
+     {
+      "moment": "Sitting",
+      "geste": "Sit on your left foot, with your right foot upright and your hands on your thighs. Say:",
+      "passage": "Without raising your hands, say:"
+     },
+     {
+      "moment": "Prostration",
+      "geste": "Prostrate a second time. Say:",
+      "passage": "Without raising your hands, say:"
+     },
+     {
+      "moment": "The second unit",
+      "geste": "Stand up, and do the same again, starting from Al-Fatiha.",
+      "passage": "Without raising your hands, say:"
+     },
+     {
+      "moment": "The tashahhud",
+      "geste": "After the second unit, sit. Close your right hand and point with your index finger, to show that Allah is One. Your left hand stays on your thigh. Say:",
+      "passage": "Without raising your hands, say:"
+     },
+     {
+      "moment": "The tashahhud",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "The tashahhud",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "The tashahhud",
+      "geste": "Finish with the testimony of faith:"
+     },
+     {
+      "moment": "The remaining units",
+      "geste": "In a prayer of three or four units, stand up after the first tashahhud. Raise your hands and say:",
+      "note": "In the remaining units, recite only Al-Fatiha; the actions do not change."
+     },
+     {
+      "moment": "The last sitting",
+      "geste": "In the last sitting, say the tashahhud, then send blessings upon the Prophet ﷺ:"
+     },
+     {
+      "moment": "The last sitting",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "The last sitting",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "The last sitting",
+      "geste": "Finish with:"
+     },
+     {
+      "moment": "The salam",
+      "geste": "Turn your head to the right, and say:"
+     },
+     {
+      "moment": "The salam",
+      "geste": "Then turn your head to the left, and say it again:"
+     },
+     {
+      "moment": "The five prayers",
+      "geste": "Five prayers every day. Here is the number of units (rak'ahs) in each one."
+     }
+    ]
+   },
+   "invocations": {
+    "titre": "Supplications",
+    "pages": [
+     {
+      "moment": "At the table",
+      "geste": "Before eating or drinking, say:"
+     },
+     {
+      "moment": "At the table",
+      "geste": "If you forgot to say “Bismillâh” at the start, say:"
+     },
+     {
+      "moment": "At the table",
+      "geste": "After eating or drinking, say:"
+     },
+     {
+      "moment": "With others",
+      "geste": "When you meet someone, say:"
+     },
+     {
+      "moment": "With others",
+      "geste": "When you sneeze, say:"
+     },
+     {
+      "moment": "With others",
+      "geste": "When someone sneezes and says “Al-hamdu lillâh”, reply:",
+      "note": "To a woman or a girl, say: yarhamuki-llâh."
+     },
+     {
+      "moment": "With others",
+      "geste": "Then the person who sneezed answers:"
+     },
+     {
+      "moment": "With others",
+      "geste": "To thank someone, say:",
+      "note": "To a woman or a girl, say: jazâki-llâhu khayran."
+     },
+     {
+      "moment": "Waking and sleeping",
+      "geste": "When you wake up, say:"
+     },
+     {
+      "moment": "Waking and sleeping",
+      "geste": "Before you go to sleep, say:"
+     },
+     {
+      "moment": "At home",
+      "geste": "Before you go into the bathroom, say:"
+     },
+     {
+      "moment": "At home",
+      "geste": "When you come out of the bathroom, say:"
+     },
+     {
+      "moment": "At home",
+      "geste": "When you leave the house, say:"
+     },
+     {
+      "moment": "At home",
+      "geste": "When you come home, say:",
+      "note": "Then greet the people who are there."
+     },
+     {
+      "moment": "At the mosque",
+      "geste": "When you enter the mosque, say:"
+     },
+     {
+      "moment": "At the mosque",
+      "geste": "When you leave the mosque, say:"
+     },
+     {
+      "moment": "From the heart",
+      "geste": "When you feel anger rising, say:"
+     },
+     {
+      "moment": "From the heart",
+      "geste": "For your parents, say:"
+     },
+     {
+      "moment": "From the heart",
+      "geste": "To ask for knowledge, say:"
+     }
+    ]
+   }
+  },
+  "unites": [
+   "Dawn",
+   "Midday",
+   "Afternoon",
+   "Sunset",
+   "Night"
+  ]
+ }
 }

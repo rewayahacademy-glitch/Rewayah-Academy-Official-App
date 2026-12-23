@@ -28,6 +28,16 @@ Vérifiées le 22/12/2026, une par une, à la source indiquée. Une source nouve
   (`supports/priere/corps.ts`) : aucune scène ne peut le faire descendre.
 - Aucun prophète, ange ou compagnon représenté. Aucune plaisanterie pendant une position de la prière.
 
+### Le sens des paroles, en anglais
+
+Écrit directement en anglais (`outils/supports-classe/anglais.py`), et vérifié le 23/12/2026 dans des traductions publiées. Le numéro de chaque source est dans le programme, et sur la page de relecture.
+- Le livret du cheikh Ibn Baz, traduction anglaise du site officiel des deux saintes mosquées : https://risala.prh.gov.sa/en/contents/118.
+- « Hisn al-Muslim », traduction anglaise du même site : https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf.
+- HadeethEnc, en anglais : 3433 (l'éternuement), 3587 (le salut), 5377 (la prière sur le Prophète), 5798 (après le repas), 3313 (les ablutions).
+- Le tachahhoud, et « None is worthy of worship » : https://islamqa.info/en/answers/98031. Le sens d'« Âmîn » : « O Allah! Respond to our supplication », The Daily Practices of the Prophet, page 79 du fichier (https://d1.islamhouse.com/data/en/ih_books/single/en-almenah-al3aleah.pdf).
+- Le Coran, traduction du centre Rowwad : 17:24, 20:114 et 56:74 (https://quranenc.com/en/browse/english_rwwad/17/24).
+- **À trancher par le directeur** : « Allâhoumma salli 'alâ Mouhammad ». Mot à mot, « send prayers upon » (Islam Q&A) ; HadeethEnc écrit « bestow Your grace upon » ; la traduction du livret, « bestow Your peace upon ». Nous proposons « send Your grace upon ».
+
 ## Les lettres : la Qâ'ida Nûrâniyya et Nour al-Bayân (choix du directeur)
 
 Ce qu'on en suit : les lettres seules d'abord, dites depuis leur point de sortie ; puis la lettre au début, au milieu, à la fin ; puis les voyelles, le
@@ -39,6 +49,13 @@ et la chadda (12). Chez nous, les doubles voyelles viennent après le soukoun. Q
 
 **Le nom arabe des deux règles de l'étape 3**, lu le 23/12/2026. « Lâm lafz al-jalâla » est le nom que donnent les leçons de tajwid (https://hafs.io, https://tilawa.ai, https://qalami.net) : épais au début ou après « a » et « ou », fin après « i ».
 « Al-waqf » est le nom de l'arrêt ; les livres disent, pour la fin d'un verset, « al-waqf 'alâ ru'ûs al-ây » (https://shamela.ws/book/36539). Nous gardons le mot court. À confirmer par le directeur, sur sa page de relecture.
+
+**Les deux règles de l'étape 4**, sources lues le 23/12/2026.
+- Les signes du noun, du tanwin et du petit mim : le texte du comité du Mushaf de Médine, cité dans « al-Muharrar fî 'ouloûm al-Qour'ân », p. 294 à 301 (https://quranpedia.net/book/482/1/295). Le signe ٓ : https://mail.almerja.com/more.php?idm=2286.
+- Le nom « al-madd al-far'î » : Hidâyat al-qârî, tome 1, p. 280 (https://turath.io/book/22869?page=240). Il couvre aussi l'allongement de l'arrêt (Ghâyat al-mourîd, p. 95, https://shamela.ws/book/7311/122) : un enseignant dira s'il le garde.
+  Le nom « ahkâm an-noûn as-sâkina wat-tanwîn » : al-Qawl as-sadîd, p. 40 (https://turath.io/book/38025?page=40).
+- Devant une hamza, quatre temps ou cinq : « les deux sont justes », quatre est « la plus connue et la première à la récitation » (Hidâyat al-qârî, tome 1, p. 281 et 284, https://turath.io/book/22869?page=241). Chez Warch, six (https://quranpedia.net/book/1209/1/3).
+- Entre deux mots, la longue disparaît devant une lettre doublée : Ghâyat al-mourîd, p. 108 (https://shamela.ws/book/7311/139). Dans un seul mot, le noun reste clair devant و et ي : p. 58 (https://shamela.ws/book/7311/74).
 
 **Les points de sortie, dans la révision 7** : l'ordre et les familles suivent le poème d'Ibn al-Jazarî (vers 10 à 18), lu le 23/12/2026 dans une édition commentée (https://ketabonline.com/ar/books/4637/read?part=1&page=23&index=4505265).
 

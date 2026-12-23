@@ -3,6 +3,7 @@
  * Elle ne porte pas de numéro : les pages du livre gardent le leur. Quand un enseignant a relu, on change la phrase ici, et nulle part ailleurs.
  */
 import { el } from "./base";
+import type { Langue, Livre3 } from "./illustre";
 
 type Age = "enfants" | "adolescents" | "adultes";
 /** Pour chaque livre : ce qu'il y a dedans, ce qui attend la relecture, et la clé de lecture s'il en faut une (elle s'écrit sur le fond dont elle parle). */
@@ -16,10 +17,18 @@ export const GARDES: Record<string, { titre: string; sous: string; relire: (a: A
   invocations: { titre: "Les invocations", sous: "Dix-neuf paroles de tous les jours", relire: () => "les paroles, leur lecture et leur sens" },
 };
 
+/** Les trois livres illustrés, en anglais. */
+const EN: Record<Livre3, { titre: string; sous: string; relire: string }> = {
+  ablutions: { titre: "Ablutions", sous: "Wudu, one action per page, in order", relire: "the instructions and the words to say" },
+  priere: { titre: "Prayer", sous: "From the beginning to the salam", relire: "the instructions and the words to say" },
+  invocations: { titre: "Supplications", sous: "Nineteen, for everyday life", relire: "the words, their pronunciation and their meaning" },
+};
+const AGES_EN: Record<Age, string> = { enfants: "Ages 6 to 13", adolescents: "Ages 14 to 17", adultes: "Adults" };
+
 /** La page, large de `W` points, dans les mêmes proportions que les pages illustrées. `dedans` : ce que porte l'arche. */
-export const pageDeGarde = (livre: string, age: Age, nomAge: string, dedans: Node, marque: string, W: number): HTMLElement => {
-  const G = GARDES[livre], z = el("article", "garde-i"), a = el("div", "arche-i"), m = el("div", "marque-i"); z.style.setProperty("--x", `${W / 1000}px`); z.lang = "fr"; z.dir = "ltr";
+export const pageDeGarde = (livre: string, age: Age, nomAge: string, dedans: Node, marque: string, W: number, langue: Langue = "fr"): HTMLElement => {
+  const G = GARDES[livre], E = langue === "en" ? EN[livre as Livre3] : null, titre = E?.titre ?? G.titre, z = el("article", "garde-i"), a = el("div", "arche-i"), m = el("div", "marque-i"); z.style.setProperty("--x", `${W / 1000}px`); z.lang = langue; z.dir = "ltr";
   a.append(dedans); m.innerHTML = marque; m.append(el("span", "", "Rewayah Academy"));
-  const nom = el("p", "nom-i", G.titre); if (G.titre.length > 16) nom.classList.add("long-i"); // un nom long tient sur sa ligne, un peu plus petit
-  z.append(m, nom, el("p", "sous-i", G.sous), a, el("p", "age-i", nomAge), ...(G.cle ? [el("p", "cle-i", G.cle.replaceAll(" :", "\u00a0:"))] : []), el("p", "relire-i", `Pas encore relu par un enseignant\u00a0: ${G.relire(age)}.`)); return z;
+  const nom = el("p", "nom-i", titre); if (titre.length > 16) nom.classList.add("long-i"); // un nom long tient sur sa ligne, un peu plus petit
+  z.append(m, nom, el("p", "sous-i", E?.sous ?? G.sous), a, el("p", "age-i", E ? AGES_EN[age] : nomAge), ...(G.cle ? [el("p", "cle-i", G.cle.replaceAll(" :", "\u00a0:"))] : []), el("p", "relire-i", E ? `Not yet checked by a teacher: ${E.relire}.` : `Pas encore relu par un enseignant\u00a0: ${G.relire(age)}.`)); return z;
 };

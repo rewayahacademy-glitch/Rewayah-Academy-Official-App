@@ -34,7 +34,7 @@ Les pages ne portent que ce qu'on lit. Ce qui suit se dit, ou se montre ; cela n
 - ىٰ se lit « â », au milieu d'un mot aussi (ligne 12).
 
 **Leçon 4 et révision 2 : les signes.**
-- ٓ : on tient plus longtemps, toujours la même longueur.
+- ٓ : on tient plus longtemps ; la même longueur devant chaque hamza.
 - أُوْلَٰٓئِكَ : le premier « ou » est court, son waw ne se lit pas. كُلُواْ : l'alif à la fin ne se lit pas.
 - Ligne 6 : la hamza se pose sur un waw, sur un ya ou sur un trait ; elle se dit toujours pareil.
 - Révision 2 : لَهُۥ est long (ligne 8), لَهُ est court devant un ٱ (ligne 10). Ligne 14 : « anal-ghafoûr ».
@@ -71,7 +71,7 @@ Les pages ne portent que ce qu'on lit. Ce qui suit se dit, ou se montre ; cela n
 **Qui parle ?** Quelques versets sont la parole de quelqu'un. On le dit si l'élève le demande.
 - Ibrâhîm : révision 1, ligne 11 ; révision 2, lignes 9 et 13 ; leçon 9, ligne 11 ; révision 5, lignes 5 à 8.
 - Moûssâ : révision 1, ligne 12 ; leçon 4, ligne 12.
-- Noûh : leçon 8, ligne 5. Chou'ayb : leçon 5, ligne 15.
+- Noûh : leçon 8, ligne 5. Chou'ayb : leçon 5, ligne 15 ; et la ligne 9 de la règle du noun.
 - Les anges : révision 1, ligne 15, « ils glorifient, nuit et jour ».
 
 ## Deux règles, à la fin de « Lire dans le Coran »
@@ -79,21 +79,29 @@ Les pages ne portent que ce qu'on lit. Ce qui suit se dit, ou se montre ; cela n
 La première s'ouvre le jour d'Al-Kâfiroûn, la seconde le jour d'Al-Fîl (étape 4). L'élève les applique déjà, par imitation : ce jour-là, elles reçoivent leur nom. On n'interroge jamais dessus. Ce qui est surligné, c'est l'endroit où la règle s'entend.
 
 **Les allongements longs.**
-- Le signe ٓ le dit toujours. Devant une hamza, quatre ou cinq temps : en choisir un, et le garder (le directeur dira lequel). Devant une lettre doublée, six temps.
-- Ligne 5, « yâ ayyouhâ » : deux mots, que le Mushaf écrit attachés.
-- Ligne 6 : on ne s'arrête jamais après « lâ a'boudou », « je n'adore pas ». Le verset se dit d'un trait.
+- Lignes 1 à 3 : on dit la courte, puis la longue, pour faire entendre la différence.
+- Quand on continue, le signe ٓ le dit toujours. Si l'on s'arrête sur ce mot, et que la hamza est au mot suivant, l'allongement redevient ordinaire : deux temps (Al-'Alaq, 6 à 8).
+- Devant une hamza, quatre ou cinq temps. Les deux sont justes : en choisir un, et le garder à chaque hamza (le directeur dira lequel). Un élève habitué à la lecture de Warch allonge plus : c'est une autre lecture, pas une faute.
+- Devant une lettre doublée, dans le même mot, six temps. Entre deux mots, la longue disparaît : « wala-ddâllîn », dans Al-Fatiha.
+- Ligne 7, « yâ ayyouhâ » : deux mots, que le Mushaf écrit attachés.
+- Ligne 8 : on ne s'arrête jamais après « lâ a'boudou », « je n'adore pas ». Le verset se dit d'un trait.
+- Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, il n'y en a qu'un : « mâlahoû akhladah » (Al-Houmaza, 3). « Quel excellent serviteur » : c'est Soulaymân.
 
 **Le noun sans voyelle et le tanwin.** Le Mushaf écrit ce qu'il faut faire.
-- Le noun porte son soukoun, ou les deux traits du tanwin sont l'un sur l'autre : on l'entend, clair.
-- Le noun n'a pas de signe, ou les deux traits sont en escalier : il change. Une chadda sur la lettre d'après dit qu'il s'y fond. Devant و et ي, il se fond aussi, sans chadda (ligne 8).
-- Un petit mim : on dit « m » (lignes 9 et 10).
-- Fondu, changé en mim ou caché : le son passe par le nez, deux temps. Sauf devant ل et ر : fondu, sans le nez (ligne 7, « yakoul-lahoû »).
-- Un verset montre parfois deux cas ; un seul est surligné. Ligne 7, « koufouwan ahad » est clair. Ligne 12, « bi-hijâratim-min » est fondu.
-- Ligne 12, « tarmîhim bi- » : ce mim aussi passe un peu par le nez. On le fait imiter, sans le nommer.
-- À la fin des lignes 5, 6 et 7, le petit mim ne s'entend pas : on s'arrête. Le Mushaf l'écrit pour qui continue avec la basmala de la sourate suivante.
+- Lignes 1 et 2 : on montre les signes, on ne les lit pas. Un noun seul n'a pas de son.
+- Le noun porte son soukoun, ou les deux traits du tanwin sont l'un sur l'autre : on l'entend, clair. Pour « oun », le signe clair est une damma bouclée ; celui qui change, deux dammas côte à côte (ligne 2).
+- Le noun n'a pas de signe, ou les deux traits sont en escalier : il change. Une chadda sur la lettre d'après dit qu'il s'y fond. Devant و et ي, au mot suivant, il se fond aussi, sans chadda (lignes 9 et 10). Dans un seul mot, il reste clair : « ad-dounyâ ».
+- Un petit mim : on dit « m » (lignes 11 et 12).
+- Fondu, changé en mim ou caché : le son passe par le nez, deux temps. Sauf devant ل et ر : fondu, sans le nez (lignes 7 et 8).
+- Un verset montre parfois deux cas ; un seul est surligné. Ligne 7, « koufouwan ahad » est clair. Ligne 14, « bi-hijâratim-min » est fondu.
+- Ligne 14, « tarmîhim bi- » : ce mim aussi passe par le nez, deux temps. On le fait imiter, sans le nommer.
+- En fin de verset, ni l'escalier ni le petit mim ne se lit : on s'arrête. Le Mushaf les écrit pour qui continue.
+- Trois versets d'Al-Fîl sont ici dans le désordre : 3, 5, puis 4 (lignes 3, 6 et 14). La sourate, elle, s'apprend dans le Coran aux grands mots.
+- Ligne 8, « alors il sera… » : c'est la suite du verset 6 d'Al-Qâri'a, « celui dont la balance sera lourde ».
 
 ## Le Coran aux grands mots
 
 - Le même « la » court ouvre parfois une rangée : « la-fî khousr » (Al-'Asr, 2), « la-chahîd » et « la-chadîd » (Al-'Âdiyât, 7 et 8), « la-chattâ » (Al-Layl, 4). On le dit court.
 - Une fin de rangée n'est pas un arrêt. Si l'élève y reprend son souffle, il repart quelques mots plus haut.
-- Al-Kâfiroûn, versets 2 et 4, dans le livre des enfants : la rangée finit sur « je n'adore pas », « je ne suis pas adorateur ». On ne s'arrête jamais là ; l'élève reprend le verset entier.
+- Al-Kâfiroûn, versets 2 à 5 dans le livre des enfants, 3 et 5 dans celui des 14 à 17 ans : la rangée finit sur « je n'adore pas » ou « vous n'êtes pas adorateurs ». La suivante, « mâ a'boud », lue seule, pourrait dire « je n'adore pas ».
+  On ne s'arrête jamais là ; l'élève reprend le verset entier. De même, chez les enfants, « mâ amarah » ('Abasa, 23) : « ce qu'Il lui a commandé ».
