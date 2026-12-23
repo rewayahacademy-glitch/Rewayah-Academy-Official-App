@@ -209,3 +209,15 @@ Les questions que votre message ne posait pas, avec ma réponse.
 4. **L'ordre de construction** : je propose de commencer par ce qui manque et qui trompe
    (« vous parlez, micro coupé », « votre enseignant a coupé votre micro », l'appel refait), puis la
    ligne unique des messages, puis le journal.
+
+## Livré pour la ligne « Le reste de l'application » (23/12/2026, PR 1070)
+
+Pendant une séance, l'avis « Vous avez reçu un nouveau message. » et les notifications du téléphone sans rapport avec les classes ou
+les remplacements attendent la sortie. L'exception « un message de la direction marqué urgent, montré à l'enseignant seul » n'est pas
+faite : aucune annonce ne porte aujourd'hui de marque « urgent ».
+
+**La migration `20261226210000_push_pendant_seance.sql`, mot par mot** : `DELETE` 0, `DROP` 0, `TRUNCATE` 0, `INSERT` 0. Le mot
+`UPDATE` y est trois fois, dans la fonction d'envoi reprise telle quelle : deux mises à jour de la file des notifications, une clause
+de verrou (`FOR UPDATE`). Rien ne s'exécute sur des données à l'installation. Elle crée deux fonctions privées, fermées aux
+utilisateurs (`push_attend_la_sortie`, `est_en_salle`), et remplace `push_reserver`, dont seule la condition de choix change.
+Aucune table, aucune colonne, aucun droit donné.
