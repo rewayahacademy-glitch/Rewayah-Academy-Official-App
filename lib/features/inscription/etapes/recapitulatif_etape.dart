@@ -530,7 +530,6 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     }
   }
 
-
   final TextEditingController _prenomTitulaire = TextEditingController();
   final TextEditingController _nomTitulaire = TextEditingController();
   Genre? _genreTitulaire;
@@ -1425,7 +1424,7 @@ class _Confidentialite extends StatelessWidget {
         // La version que la case accepte, celle que le lien ouvre et celle que
         // le serveur recoit : une seule (`VersionsJuridiques`).
         Text(
-          ligneVersionJuridique(),
+          ligneVersionJuridique(TexteJuridique.confidentialite),
           key: versionKey,
           textAlign: TextAlign.center,
           style: AppPalette.of(context).inkMuted.applyTo(

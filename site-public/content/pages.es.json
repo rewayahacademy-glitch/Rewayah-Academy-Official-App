@@ -2082,7 +2082,7 @@
    "title": "Condiciones de uso y de venta | Rewayah Academy",
    "description": "Las reglas de uso del servicio y de venta de los cursos de Rewayah Academy.",
    "h1": "Condiciones de uso y de venta",
-   "intro": "Versión 2026-11-v2, texto del 6 de noviembre de 2026. Estas condiciones se aplican desde el momento en que usted crea una cuenta o inscribe a un alumno. Léalas completas, son breves.",
+   "intro": "Versión 2026-12-v1, texto del 23 de diciembre de 2026. Estas condiciones se aplican desde el momento en que usted crea una cuenta o inscribe a un alumno. Léalas completas, son breves.",
    "sections": [
     {
      "id": "s1",
@@ -2090,7 +2090,7 @@
      "paragraphs": [
       "Rewayah Academy ofrece cursos de Corán por videollamada. Cada alumno se coloca en una Clase: un pequeño número de alumnos, un horario recurrente y un profesor asignado.",
       "Hay dos fórmulas: la fórmula infantil, de 6 a 17 años, y la fórmula para adultos, a partir de 18 años. Ningún menor se coloca en una Clase de adultos.",
-      "Una Clase se abre cuando hay suficientes alumnos inscritos. Antes, usted está en lista de espera y no se factura nada."
+      "Una Clase se abre cuando hay suficientes alumnos inscritos. Usted paga el primer mes con su solicitud de horario: se guarda para el alumno y no empieza a contar hasta la primera sesión."
      ]
     },
     {
@@ -2121,8 +2121,8 @@
      "id": "s4",
      "title": "Precio y pago",
      "paragraphs": [
-      "Los precios figuran en la página Precios y en la aplicación, en el momento de elegir una fórmula. Están en dólares estadounidenses y sin impuestos.",
-      "Cada mes es una compra aparte: usted la paga en la aplicación. El sistema calcula los descuentos en la factura del hogar.",
+      "Los precios figuran en la página Precios del sitio. Están en dólares estadounidenses y sin impuestos. Usted ve el importe exacto antes de cada pago.",
+      "Cada mes es una compra aparte. No se cobra nada automáticamente: usted hace cada pago. El sistema calcula los descuentos en la factura del hogar.",
       "El pago se realiza a través de un proveedor de pagos.",
       "No hay prueba gratuita. Usted paga al principio. Si el curso no le conviene, puede dejarlo dentro de los 14 días siguientes al pago: le reembolsamos lo que pagó, menos las sesiones ya cursadas.",
       "Para dejar el curso, obtener un reembolso o pagar con retraso, véase el texto Cancelación y reembolso."
@@ -2178,7 +2178,7 @@
    "title": "Cancelación y reembolso | Rewayah Academy",
    "description": "Dejar el curso, obtener un reembolso y lo que ocurre si un pago no llega.",
    "h1": "Cancelación y reembolso",
-   "intro": "Versión 2026-11-v2, texto del 6 de noviembre de 2026. Puede dejarlo cuando quiera. Esto es lo que se reembolsa, lo que no, y lo que ocurre si un pago no llega.",
+   "intro": "Versión 2026-12-v1, texto del 23 de diciembre de 2026. Puede dejarlo cuando quiera. Esto es lo que se reembolsa, lo que no, y lo que ocurre si un pago no llega.",
    "sections": [
     {
      "id": "s1",
@@ -2204,7 +2204,7 @@
      "paragraphs": [
       "Una plaza no aprovechada no se reembolsa: está reservada para el alumno en una Clase fija.",
       "Una sesión cancelada por la academia o por el profesor se sustituye.",
-      "Si la Clase no se abre por falta de inscritos, no se factura nada."
+      "Si la Clase no se abre, o si usted retira su solicitud antes de la primera sesión, el primer mes se le devuelve íntegro."
      ]
     },
     {

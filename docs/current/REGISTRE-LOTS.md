@@ -45,6 +45,10 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 - **CANAL-SUPPORTS** (directeur, 23/12/2026) : branche `claude/suite-1223`. Base, paiement et webhook du second compte Stripe
   codés et testés ; écrans en maquettes, à valider ; second compte à ouvrir par le directeur. Voir
   `docs/current/CANAL-SUPPORTS/00-LIRE-D-ABORD.md`.
+- **CONDITIONS-PREMIER-MOIS** (directeur, 23/12/2026) : EN ATTENTE DE SON ACCORD sur les phrases, branche `claude/conditions-paiement`,
+  demande en brouillon. Les conditions et l'annulation, site (cinq langues) et application (trois) : le premier mois se paie avec la
+  demande et il est rendu si la classe n'ouvre pas ; aucune phrase ne dit plus de payer dans l'application. Version `2026-12-v1` pour
+  ces deux textes seulement.
 - **MINIMUM-UN-SEUL-REGLAGE** (directeur, 23/12/2026 : « Fais lire le réglage partout ») : À LIVRER, branche
   `claude/conditions-et-minimum`. Le minimum pour ouvrir une classe se lit dans un seul réglage (Configuration, Règles), site
   public compris ; le second champ des politiques commerciales est retiré. Migration `20261226210000`, à installer après fusion,

@@ -3,6 +3,9 @@
 // version et leur date ; rien n'est invente (un champ non donne reste un
 // repere), aucun montant, aucun mot interdit.
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -218,8 +221,45 @@ void main() {
         TexteJuridique.annulation.chemin,
         '/juridique/annulation-remboursement',
       );
-      expect(ligneVersionJuridique(), contains(VersionsJuridiques.version));
-      expect(ligneVersionJuridique(), contains('20 novembre 2026'));
+      for (final TexteJuridique x in TexteJuridique.values) {
+        final bool vente =
+            x == TexteJuridique.conditions || x == TexteJuridique.annulation;
+        expect(
+          ligneVersionJuridique(x),
+          vente
+              ? 'Version 2026-12-v1, texte du 23 décembre 2026'
+              : 'Version 2026-11-v2, texte du 20 novembre 2026',
+        );
+      }
+    });
+
+    test('le premier mois : les memes phrases sur le site et ici', () {
+      final Map<String, dynamic> pages =
+          (jsonDecode(File('site-public/content/pages.json').readAsStringSync())
+                  as Map<String, dynamic>)['pages']
+              as Map<String, dynamic>;
+      String site(String route) =>
+          jsonEncode(pages[route]).replaceAll(RegExp(r'[\u00a0\u202f]'), ' ');
+      final String conditions = site('/fr/legal/conditions');
+      final String annulation = site('/fr/legal/annulation-remboursement');
+      expect(conditions, contains(VersionsJuridiques.versionVente));
+      expect(annulation, contains(VersionsJuridiques.versionVente));
+      String ici(String phrase) => phrase.replaceAll('\u00a0', ' ');
+      expect(conditions, contains(ici(t.juridique.conditions.s1.blocs[2])));
+      expect(conditions, contains(ici(t.juridique.conditions.s4.blocs[0])));
+      expect(conditions, contains(ici(t.juridique.conditions.s4.blocs[1])));
+      expect(annulation, contains(ici(t.juridique.annulation.s3.blocs[2])));
+      // Le premier mois se paie avec la demande (directeur, 11/12 et
+      // 23/12/2026) ; l'application d'un magasin ne prend aucun paiement.
+      for (final String texte in <String>[
+        conditions,
+        annulation,
+        _tout(TexteJuridique.conditions),
+        _tout(TexteJuridique.annulation),
+      ]) {
+        expect(texte, isNot(contains("rien n'est facturé")));
+        expect(texte, isNot(contains("vous-même dans l'application")));
+      }
     });
   });
 
@@ -439,9 +479,10 @@ void main() {
           await tester.pumpWidget(hoteCapture(page, echelleTexte: echelle));
           await stabiliser(tester);
           expect(tester.takeException(), isNull);
+          // Chaque texte porte sa version ; la liste n'en a pas une pour tous.
           expect(
-            find.textContaining(VersionsJuridiques.version),
-            findsOneWidget,
+            find.textContaining(RegExp(r'2026-1[12]-v[12]')),
+            page is TexteJuridiquePage ? findsOneWidget : findsNothing,
           );
           final TextDirection sens = Directionality.of(
             tester.element(find.byType(Scaffold).first),
