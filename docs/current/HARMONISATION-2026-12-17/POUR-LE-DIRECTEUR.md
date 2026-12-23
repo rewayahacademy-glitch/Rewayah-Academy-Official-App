@@ -278,7 +278,7 @@ C'était déjà le cas avant ; je l'ai gardé, car l'autre réglage casse d'autr
 
 ### Ce soir, entre 21 h 40 et 21 h 55 (heure de votre téléphone)
 
-Installé sur le serveur après la fin du cours de Thierno, dans cet ordre. L'application elle-même se met à jour dans
+Installé sur le serveur après la fin du cours de cet élève, dans cet ordre. L'application elle-même se met à jour dans
 les minutes qui suivent ; si rien ne change chez vous, fermez-la et rouvrez-la.
 
 - **Un cours reporté reçoit maintenant une nouvelle date.** Quand ni l'enseignant ni un remplaçant n'entre, le cours
@@ -546,11 +546,11 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   - **un cours reporté n'a jamais de nouvelle date** : votre règle du 3 novembre dit qu'il est rattrapé plus tard avec
     l'enseignant, mais personne ne fixe la date ; aujourd'hui, il faut la fixer à la main. **Correction (16 h)** : j'avais
     écrit qu'aucun vrai élève n'avait perdu de cours ; c'était faux. Sur les 15 cours reportés depuis le 20 novembre,
-    4 sont ceux de Thierno avec vous (les vendredis 20/11, 27/11, 04/12 et 11/12). Ils tombent tous après la
+    4 sont ceux de cet élève avec vous (les vendredis 20/11, 27/11, 04/12 et 11/12). Ils tombent tous après la
     suspension de son compte, le 15 novembre : il ne pouvait plus entrer dans la salle. Les 11 autres sont sur vos
     comptes de test ;
   - une classe dont aucun élève ne peut entrer (compte suspendu) lance quand même l'alerte de remplacement à toute
-    l'équipe, puis le report : c'est le cas de la classe de Thierno chaque vendredi. **Installé ce soir à 21 h 45
+    l'équipe, puis le report : c'est le cas de la classe de cet élève chaque vendredi. **Installé ce soir à 21 h 45
     (heure de votre téléphone)** : quand aucun élève de la classe ne peut entrer, personne n'est
     prévenu, ni l'enseignant, ni l'équipe, ni la famille, ni vous ; 30 minutes après l'heure, la séance est annulée,
     sans report ni nouvelle date. Elle n'est pas payée à l'enseignant, et la facture de la famille ne change pas. Vous
@@ -558,7 +558,7 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
     remplacement ni de report. » Si un élève paie avant la séance, ou pendant, tout redevient normal à la minute
     suivante. Sur 15 cours reportés depuis le 20 novembre, 9 étaient dans ce cas : deux classes dont le seul élève est
     suspendu, et une classe active qui n'a jamais eu d'élève. Il est en place avant la séance de demain de cette
-    classe sans élève. Ce soir, la classe de Thierno est passée une dernière fois par l'ancien circuit (point 6 bis).
+    classe sans élève. Ce soir, la classe de cet élève est passée une dernière fois par l'ancien circuit (point 6 bis).
     **Encore faux** : l'enseignant voit « annulée » sans la
     phrase, aucun de ses écrans ne lit encore le motif ;
   - le « résumé du jour » pour la direction n'existe pas encore : sans notifications sur votre téléphone, vous recevez
@@ -689,11 +689,11 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
 
 Ce que j'ai lu dans l'application, pour votre compte d'enseignant à l'adresse de l'académie :
 
-- **Votre séance de ce soir** (la classe de Thierno, de 21 h à 22 h 30 à votre heure) : vous êtes entré dans la
+- **Votre séance de ce soir** (la classe de cet élève, de 21 h à 22 h 30 à votre heure) : vous êtes entré dans la
   salle à 21 h 13 et en êtes sorti à 21 h 18, sans revenir. Deux minutes plus tard, la règle « un enseignant qui sort
-  et ne revient pas relance la recherche d'un remplaçant » s'est appliquée. Thierno n'est jamais entré (son compte est
+  et ne revient pas relance la recherche d'un remplaçant » s'est appliquée. Cet élève n'est jamais entré (son compte est
   suspendu). À 21 h 30, la salle était vide : la séance a été reportée, sans nouvelle date, car la nouvelle règle de
-  date ne s'installait qu'après ce cours. Vous pouvez fixer une date dans le planning, ou la laisser, puisque Thierno
+  date ne s'installait qu'après ce cours. Vous pouvez fixer une date dans le planning, ou la laisser, puisque cet élève
   ne peut pas entrer.
 - **L'alerte que vous avez acceptée n'était pas pour la même heure.** C'était la séance de **demain samedi, de 19 h à
   20 h** (votre heure), d'une classe de votre compte de test « Sam Tester », qui a déclaré une absence cet après-midi.
@@ -729,6 +729,6 @@ Aucune question ouverte : des choses à faire de votre côté :
 - **Dans Stripe** (le site où arrivent les paiements) : ouvrez Développeurs, puis Webhooks, puis l'adresse déjà
   enregistrée de l'application, et ajoutez trois événements : `refund.failed`, `refund.updated` et
   `charge.refund.updated`. Sans eux, l'application ne saura pas qu'une banque a refusé un remboursement.
-- **Le compte de Thierno Amadou** est suspendu depuis le 15 novembre. Ce jour-là, sa facture de novembre est partie et
+- **Le compte de cet élève** est suspendu depuis le 15 novembre. Ce jour-là, sa facture de novembre est partie et
   l'accès a été coupé le jour même, sans rappel : c'était le défaut corrigé ce matin. Il doit toujours novembre et
   décembre (55 $ chacun). Comme vous l'avez dit, ce compte doit payer : je ne lève pas la suspension.
