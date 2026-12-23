@@ -13247,7 +13247,7 @@
       },
       "sommaire": {
         "titre": "Surahs",
-        "ici": "You are here",
+        "ici": "You are here, page {page}",
         "detail": "{versets} verses · page {page}",
         "allerA": "Go to surah {sourate}, page {page}",
         "indisponible": "The list of surahs could not be read",

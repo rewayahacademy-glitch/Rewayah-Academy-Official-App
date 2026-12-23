@@ -10,6 +10,7 @@ import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
 
 import '../../support/livres_du_site.dart';
+import 'recherches_essai.dart';
 
 /// Une recherche : ce qui est tape, le premier resultat attendu, et ceux qui
 /// doivent aussi s'y trouver. « s18 » : la sourate 18 ; « p50 » : la page 50 ;
@@ -32,7 +33,7 @@ const List<(String, String, List<String>)> recherches =
       ('الله لا إله إلا هو الحي القيوم', '2:255', <String>['3:2']),
       ('ذلك الكتاب لا ريب فيه', '2:2', <String>[]),
       ('آمن الرسول', '2:285', <String>[]),
-      ('إن مع العسر يسرا', '94:5', <String>['94:6']),
+      ('إن مع العسر يسرا', '94:6', <String>['94:5']),
       ('فبأي آلاء ربكما تكذبان', '55:13', <String>['55:77']),
       ('اقرأ باسم ربك', '96:1', <String>[]),
       ('إنا أعطيناك الكوثر', '108:1', <String>[]),
@@ -62,6 +63,9 @@ const List<(String, String, List<String>)> recherches =
       ('التوراة', '3:3', <String>['62:5']),
       ('القرآن', '2:185', <String>['4:82', '7:204']),
       ('يا موسى', '2:55', <String>['20:17']),
+      // Trois sourates le disent : dans l'ordre du mushaf.
+      ('alam tara kayfa', '14:24', <String>['89:6', '105:1']),
+      ('ayat al koursi', '2:255', <String>[]),
       // Des noms de sourates.
       ('الكهف', 's18', <String>['18:9']),
       ('سورة الكهف', 's18', <String>[]),
@@ -121,6 +125,22 @@ void main() {
       expect(trouves.first, premier);
       expect(trouves, containsAll(aussi));
       expect(trouves.toSet(), hasLength(trouves.length));
+    });
+  }
+
+  for (final MapEntry<String, int> e in nomsTapes.entries) {
+    test('nom : « ${e.key} » mene a la sourate ${e.value}', () async {
+      expect((await chercher(e.key)).firstOrNull, 's${e.value}');
+    });
+  }
+
+  for (final MapEntry<String, String> e in phrasesTapees.entries) {
+    test('phrase : « ${e.key} » mene a ${e.value}', () async {
+      final List<String> versets = <String>[
+        for (final String r in await chercher(e.key))
+          if (!r.startsWith('s')) r,
+      ];
+      expect(versets.firstOrNull, e.value);
     });
   }
 

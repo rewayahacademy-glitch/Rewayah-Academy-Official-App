@@ -290,6 +290,29 @@ const double _margeTexte = 0.3;
 /// demandent. Au-dela, la page reste centree plutot que de s'espacer.
 const double _etirementMax = 1.3;
 
+/// La place du ruban du signet, en part de la largeur : entre le juz et le
+/// milieu de la page, que la tete de page laisse libres.
+const double _placeRuban = 0.3;
+
+/// La largeur du ruban, en fraction du corps.
+const double _largeurRuban = 0.62;
+
+/// Un ruban droit, fendu en bas.
+class _FormeRuban extends CustomClipper<Path> {
+  const _FormeRuban();
+
+  @override
+  Path getClip(Size size) => Path()
+    ..lineTo(size.width, 0)
+    ..lineTo(size.width, size.height)
+    ..lineTo(size.width / 2, size.height - size.width / 2)
+    ..lineTo(0, size.height)
+    ..close();
+
+  @override
+  bool shouldReclip(_FormeRuban ancien) => false;
+}
+
 /// La page du Mushaf de Medine, composee d'apres l'edition : quinze lignes
 /// (huit pour les pages 1 et 2), chacune justifiee sur la largeur du cadre par
 /// une mise a l'echelle homothetique, le cadre de sourate et la basmala
@@ -320,8 +343,15 @@ class PageMadina15 extends StatefulWidget {
     this.papier = false,
     this.bornesEnMarge = false,
     this.onVerset,
+    this.signet = false,
     super.key,
   });
+
+  /// Un ruban en haut de la page : la personne y a pose un signet.
+  final bool signet;
+
+  /// La cle du ruban.
+  static const Key cleSignet = ValueKey<String>('mushaf-ruban-signet');
 
   /// La page sur un papier clair (`surfaceRaised`), bord net, sans ombre, et un
   /// cadre ferme sur les quatre cotes. Le lecteur seulement : la salle garde
@@ -602,6 +632,23 @@ class _EtatPageMadina15 extends State<PageMadina15> {
               ],
             ),
           ),
+          // Le ruban du signet pend du bord de la page et s'arrete au-dessus de
+          // la premiere ligne : jamais sur le texte. L'icone de l'en-tete le dit
+          // au lecteur d'ecran.
+          if (widget.signet)
+            Positioned(
+              key: PageMadina15.cleSignet,
+              top: 0,
+              left: largeurPage * _placeRuban,
+              width: corps * _largeurRuban,
+              height: bande + corps * (0.25 + _hauteurEntete),
+              child: ExcludeSemantics(
+                child: ClipPath(
+                  clipper: const _FormeRuban(),
+                  child: ColoredBox(color: violet),
+                ),
+              ),
+            ),
         ],
       ),
     );

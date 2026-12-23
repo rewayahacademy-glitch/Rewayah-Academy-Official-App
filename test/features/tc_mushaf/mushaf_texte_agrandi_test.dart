@@ -201,7 +201,10 @@ void main() {
 
       await tester.tap(find.byKey(MushafPage.optionsKey));
       await tester.pump();
-      expect(find.byType(SelecteurSection<ChoixAffichageMushaf>), findsOneWidget);
+      expect(
+        find.byType(SelecteurSection<ChoixAffichageMushaf>),
+        findsOneWidget,
+      );
       // MOUSHAF-2312 (directeur, 23/12/2026) : l'aide retrecissait la page.
       expect(find.text(t.tc.coran.zoom.renvoiLectureAgrandie), findsNothing);
       verifierEcranSansMotCoupe(tester);
@@ -234,7 +237,10 @@ void main() {
         'gardent leur forme d avant', (WidgetTester tester) async {
       await monter(tester, taille: const Size(1440, 900), echelle: 1);
       expect(find.byKey(MushafPage.optionsKey), findsNothing);
-      expect(find.byType(SelecteurSection<ChoixAffichageMushaf>), findsOneWidget);
+      expect(
+        find.byType(SelecteurSection<ChoixAffichageMushaf>),
+        findsOneWidget,
+      );
       expect(find.text(t.tc.coran.zoom.renvoiLectureAgrandie), findsOneWidget);
       expect(find.text(t.tc.coran.navigation.ouvrir), findsOneWidget);
       expect(tester.takeException(), isNull);

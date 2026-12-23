@@ -96,7 +96,10 @@ void main() {
     // Page 400 : Al-Ankabout (29), a l'ecran sans defiler ; Al-Fatiha est plus
     // haut.
     expect(find.byKey(SommaireSourates.cleLigne(29)).hitTestable(), findsOne);
-    expect(find.text(t.tc.coran.sommaire.ici).hitTestable(), findsOne);
+    expect(
+      find.text(t.tc.coran.sommaire.ici(page: '400')).hitTestable(),
+      findsOne,
+    );
     expect(
       find.byKey(SommaireSourates.cleLigne(1)).hitTestable(),
       findsNothing,

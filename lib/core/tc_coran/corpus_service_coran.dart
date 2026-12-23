@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../coran/service_coran.dart';
 import '../livres/chargeur_livres.dart' show EchecLivre;
 import 'port_corpus_coran.dart';
+import 'recherche_au_son.dart';
 import 'recherche_texte_coran.dart';
 
 /// Le nombre de juz du mushaf.
@@ -220,8 +221,10 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
         ),
       );
     }
-    if (_lettreArabe.hasMatch(propre) && !_titreSourate.hasMatch(propre)) {
-      if (_ayatAlKursi.contains(CleArabe.proche(propre))) {
+    if (!_titreSourate.hasMatch(propre)) {
+      final bool arabe = _lettreArabe.hasMatch(propre);
+      if (_ayatAlKursi.contains(CleArabe.proche(propre)) ||
+          _ayatAlKursiLatin.hasMatch(propre)) {
         final int? page = await _service.pageDe(2, 255);
         if (page != null) {
           resultats.add(
@@ -237,7 +240,8 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
         return resultats;
       }
       final RechercheTexteCoran index = await _indexTexte();
-      for (final VersetCorpus v in index.chercher(propre)) {
+      for (final VersetCorpus v
+          in arabe ? index.chercher(propre) : index.chercherAuSon(propre)) {
         resultats.add(
           ResultatRechercheCoran(
             type: TypeResultatRecherche.texte,
@@ -291,20 +295,10 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
               3,
             );
     }
-    final String cle = CleNomSourate.de(requete);
-    final List<SourateVM> trouvees = _parNom(
-      toutes,
-      cle,
-      (SourateVM s) => CleNomSourate.de(s.nomTranslittere),
-      2,
-    );
-    return trouvees.isNotEmpty
-        ? trouvees
-        : <SourateVM>[
-            for (final SourateVM s in toutes)
-              if (CleNomSourate.proche(cle, s.nomTranslittere)) s,
-          ];
+    return (_noms ??= NomsDesSourates(toutes)).chercher(requete);
   }
+
+  NomsDesSourates? _noms;
 
   /// Le nom entier d'abord, puis ceux qui contiennent [cle] ; un bout de moins
   /// de [lettres] lettres designerait trop de sourates.
@@ -351,7 +345,10 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
   );
 
   static final RegExp _lettreArabe = RegExp('[\u0621-\u064A\u0671]');
-  static final RegExp _titreSourate = RegExp(r'^\s*سور[ةه]\s+');
+  static final RegExp _titreSourate = RegExp(
+    r'^\s*(سور[ةه]|sourate|surate|surah|surat|sourat|sura)\s+',
+    caseSensitive: false,
+  );
   static final RegExp _seulTitre = RegExp(
     r'^(سور[ةه]|sourate|surate|surah|sourat|sura)$',
     caseSensitive: false,
@@ -366,6 +363,11 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
   static const Set<String> _motsDeNavigation = <String>{
     'page', 'p', 'juz', 'hizb', 'verset', 'verse', 'ayah', 'aya', //
   };
+
+  static final RegExp _ayatAlKursiLatin = RegExp(
+    r'^(ayat?|ayatu|ayatoul|verset)\W*(al|ul|el|du|oul)?\W*k(ou|u)rs[iy]y?$',
+    caseSensitive: false,
+  );
 
   /// « آية الكرسي » se cherche par son nom, qui n'est pas dans le texte.
   static const Set<String> _ayatAlKursi = <String>{

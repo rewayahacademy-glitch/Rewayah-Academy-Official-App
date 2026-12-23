@@ -13235,7 +13235,7 @@
       },
       "sommaire": {
         "titre": "Sourates",
-        "ici": "Vous êtes ici",
+        "ici": "Vous êtes ici, page {page}",
         "detail": "{versets} versets · page {page}",
         "allerA": "Aller à la sourate {sourate}, page {page}",
         "indisponible": "La liste des sourates n'a pas pu être lue",
@@ -13244,18 +13244,18 @@
         "absentDetail": "Il n'y a rien à afficher."
       },
       "marquePages": {
-        "poser": "Poser un marque-page sur cette page",
-        "retirer": "Retirer le marque-page de cette page",
-        "vide": "Aucun marque-page",
-        "videDetail": "Touchez le marque-page en haut de l'écran, ou un verset, pour en poser un.",
+        "poser": "Poser un signet sur cette page",
+        "retirer": "Retirer le signet de cette page",
+        "vide": "Aucun signet",
+        "videDetail": "Touchez le signet en haut de l'écran, ou un verset, pour en poser un.",
         "surAppareil": "Gardés sur cet appareil seulement.",
         "reprise": "Reprise, page {page}",
-        "retirerUn": "Retirer le marque-page, {lieu}"
+        "retirerUn": "Retirer le signet, {lieu}"
       },
       "menuVerset": {
         "titre": "{sourate}, verset {verset}",
-        "marquer": "Poser un marque-page ici",
-        "demarquer": "Retirer ce marque-page",
+        "marquer": "Poser un signet ici",
+        "demarquer": "Retirer ce signet",
         "agrandir": "Lire ce verset en grand",
         "copier": "Copier la référence {reference}",
         "copie": "Référence {reference} copiée"

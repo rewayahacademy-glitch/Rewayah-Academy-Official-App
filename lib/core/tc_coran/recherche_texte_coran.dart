@@ -15,6 +15,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'port_corpus_coran.dart';
+import 'recherche_au_son.dart';
 
 /// Les deux ecritures reduites d'un texte arabe.
 abstract final class CleArabe {
@@ -121,6 +122,25 @@ class RechercheTexteCoran {
 
   final List<_VersetIndexe> _versets;
 
+  /// Le meme texte comme il s'entend, prepare a la premiere recherche en
+  /// lettres latines.
+  late final RechercheAuSon _auSon = RechercheAuSon(<VersetCorpus>[
+    for (final _VersetIndexe v in _versets) v.verset,
+  ], _sansBasmala);
+
+  /// Les versets ou s'entend [requete], tapee en lettres latines.
+  List<VersetCorpus> chercherAuSon(String requete) => _auSon.chercher(requete);
+
+  /// Les quatre mots de la basmala d'ouverture ne comptent pas.
+  static String _sansBasmala(VersetCorpus v) {
+    if (v.numero != 1 || v.sourate == 1) return v.texte;
+    final List<String> mots = v.texte.split(' ');
+    return mots.length > 4 &&
+            CleArabe.proche(mots.take(2).join(' ')) == 'بسم الله'
+        ? mots.skip(4).join(' ')
+        : v.texte;
+  }
+
   /// Le nombre de versets indexes.
   int get nombreVersets => _versets.length;
 
@@ -145,13 +165,16 @@ class RechercheTexteCoran {
     );
     if (larges.isNotEmpty) return larges;
     final List<String> mots = large.split(' ');
-    if (mots.length < 2) return const <VersetCorpus>[];
+    if (mots.length < 2) return _aUneFautePres(large);
     final List<VersetCorpus> suite = _surDeuxVersets(large);
-    return suite.isNotEmpty ? suite : _tousLesMots(mots);
+    if (suite.isNotEmpty) return suite;
+    final List<VersetCorpus> tous = _tousLesMots(mots);
+    return tous.isNotEmpty ? tous : _aUneFautePres(large);
   }
 
   List<VersetCorpus> _phrase(String cle, String Function(_VersetIndexe) lire) {
     final List<List<VersetCorpus>> rangs = <List<VersetCorpus>>[
+      <VersetCorpus>[],
       <VersetCorpus>[],
       <VersetCorpus>[],
       <VersetCorpus>[],
@@ -164,14 +187,15 @@ class RechercheTexteCoran {
       final String texte = lire(v);
       final int? rang =
           _rang(texte, cle) ??
-          (pour != null && ' $texte'.contains(pour) ? 1 : null);
+          (pour != null && ' $texte'.contains(pour) ? 2 : null);
       if (rang != null) rangs[rang].add(v.verset);
     }
-    return <VersetCorpus>[...rangs[0], ...rangs[1], ...rangs[2]];
+    return <VersetCorpus>[for (final List<VersetCorpus> r in rangs) ...r];
   }
 
-  /// 0 : des mots entiers (« و », « ف », « ب », « ك » colles acceptes) ;
-  /// 1 : un debut de mot ; 2 : dans un mot ; `null` : absent.
+  /// 0 : des mots entiers (pour un seul mot, « و », « ف », « ب », « ك » colles
+  /// comptent autant) ; 1 : une phrase entiere derriere une de ces lettres ; 2 :
+  /// un debut de mot ; 3 : dans un mot ; `null` : absent.
   static int? _rang(String texte, String cle) {
     int? meilleur;
     final bool partiel = cle.length >= _lettresDebutDeMot;
@@ -185,9 +209,13 @@ class RechercheTexteCoran {
           partiel &&
           'وفبك'.contains(texte[i - 1]) &&
           (i == 1 || texte[i - 2] == ' ');
-      if (finMot && (debutMot || colle)) return 0;
+      if (finMot && (debutMot || (colle && !cle.contains(' ')))) return 0;
       if (partiel) {
-        final int rang = debutMot || colle ? 1 : 2;
+        final int rang = finMot && colle
+            ? 1
+            : debutMot || colle
+            ? 2
+            : 3;
         if (meilleur == null || rang < meilleur) meilleur = rang;
       }
       i = texte.indexOf(cle, i + 1);
@@ -204,68 +232,19 @@ class RechercheTexteCoran {
         _versets[i].verset,
   ];
 
+  /// Une faute permise pour cinq lettres, le verset le plus proche d'abord.
+  List<VersetCorpus> _aUneFautePres(String cle) {
+    if (cle.replaceAll(' ', '').length < 5) return const <VersetCorpus>[];
+    final int max = cle.length ~/ 5;
+    return <VersetCorpus>[
+      for (final _VersetIndexe v in _versets)
+        if (passageProche(v.large, cle, max) != null) v.verset,
+    ];
+  }
+
   /// Tous les mots, dans n'importe quel ordre.
   List<VersetCorpus> _tousLesMots(List<String> mots) => <VersetCorpus>[
     for (final _VersetIndexe v in _versets)
       if (mots.every((String m) => ' ${v.large} '.contains(' $m '))) v.verset,
   ];
-}
-
-/// Les noms des sourates, tels qu'on les tape en lettres latines.
-abstract final class CleNomSourate {
-  static final RegExp _titre = RegExp(
-    r'^(sourate|surate|surah|sourat|sura)\s*',
-  );
-  static const Map<String, String> _accents = <String, String>{
-    'à': 'a', 'â': 'a', 'ä': 'a', 'ā': 'a', 'é': 'e', 'è': 'e', 'ê': 'e', //
-    'ë': 'e', 'î': 'i', 'ï': 'i', 'ī': 'i', 'í': 'i', 'ô': 'o', 'ö': 'o', //
-    'û': 'u', 'ü': 'u', 'ū': 'u', 'ù': 'u', 'ḥ': 'h', 'ṣ': 's', 'ḍ': 'd', //
-    'ṭ': 't', 'ẓ': 'z', 'ç': 's',
-  };
-
-  /// La cle d'un nom : « Yaseen », « Yassin » et « ya sin » se rejoignent.
-  static String de(String nom) {
-    final StringBuffer lettres = StringBuffer();
-    for (final String c in nom.toLowerCase().trim().split('')) {
-      lettres.write(_accents[c] ?? c);
-    }
-    return lettres
-        .toString()
-        .replaceFirst(_titre, '')
-        .replaceAll(RegExp('[^a-z0-9]'), '')
-        .replaceAll('ee', 'i')
-        .replaceAll('oo', 'u')
-        .replaceAll('ou', 'u')
-        .replaceAll('ch', 'sh')
-        .replaceAll('y', 'i')
-        .replaceAllMapped(RegExp(r'(.)\1+'), (Match m) => m[1]!);
-  }
-
-  /// Vrai quand [cle] designe le nom [nom], a une faute de frappe pres.
-  static bool proche(String cle, String nom) {
-    if (cle.length < 4) return false;
-    final String complet = de(nom);
-    final int tiret = nom.indexOf('-');
-    final String court = tiret < 0 ? complet : de(nom.substring(tiret + 1));
-    return _ecart(cle, complet) <= 1 || _ecart(cle, court) <= 1;
-  }
-
-  /// Le nombre de lettres a changer, ajouter ou retirer.
-  static int _ecart(String a, String b) {
-    if ((a.length - b.length).abs() > 1) return 2;
-    List<int> avant = List<int>.generate(b.length + 1, (int i) => i);
-    for (int i = 1; i <= a.length; i++) {
-      final List<int> ligne = List<int>.filled(b.length + 1, i);
-      for (int j = 1; j <= b.length; j++) {
-        final int change = avant[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1);
-        final int ajoute = ligne[j - 1] + 1;
-        final int retire = avant[j] + 1;
-        ligne[j] = change < ajoute
-            ? (change < retire ? change : retire)
-            : (ajoute < retire ? ajoute : retire);
-      }
-      avant = ligne;
-    }
-    return avant[b.length];
-  }
 }

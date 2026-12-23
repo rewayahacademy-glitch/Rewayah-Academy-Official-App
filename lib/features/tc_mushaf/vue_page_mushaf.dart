@@ -316,6 +316,18 @@ class OuvertureMushaf extends ConsumerWidget {
         ? null
         : ref.watch(versetChoisiMushafProvider);
     final Set<String> surlignes = <String>{?choisi};
+    // Les signets de la personne : dans son lecteur seulement, jamais sur la
+    // page que la classe regarde.
+    final Set<int> signets = !papier
+        ? const <int>{}
+        : <int>{
+            for (final MarquePageMushaf m in ref.watch(
+              preferencesMushafProvider.select(
+                (PreferencesMushaf p) => p.marquePages,
+              ),
+            ))
+              m.page,
+          };
     final PlancheMushafVM? planche = _composer(
       droite: vueDroite,
       gauche: vueGauche,
@@ -340,6 +352,7 @@ class OuvertureMushaf extends ConsumerWidget {
             bornesEnMarge: bornesEnMarge,
             onVerset: onVerset,
             versetsSurlignes: surlignes,
+            signets: signets,
           );
         }
         final double utile = math.max(0, contraintes.maxWidth - gouttiere * 2);
@@ -415,7 +428,11 @@ class _OuvertureMadina15 extends StatelessWidget {
     this.bornesEnMarge = false,
     this.onVerset,
     this.versetsSurlignes = const <String>{},
+    this.signets = const <int>{},
   });
+
+  /// Les pages ou la personne a pose un signet.
+  final Set<int> signets;
 
   final PlancheMushafVM planche;
   final BoxConstraints contraintes;
@@ -451,6 +468,7 @@ class _OuvertureMadina15 extends StatelessWidget {
               vue: page,
               largeur: largeur,
               papier: papier,
+              signet: signets.contains(page.numero),
               onVerset: onVerset,
               versetsSurlignes: versetsSurlignes,
             ),
@@ -488,6 +506,7 @@ class _OuvertureMadina15 extends StatelessWidget {
                   largeur: largeurPage,
                   hauteur: hauteur,
                   papier: papier,
+                  signet: signets.contains(page.numero),
                   bornesEnMarge: bornesEnMarge,
                   onVerset: onVerset,
                   versetsSurlignes: versetsSurlignes,

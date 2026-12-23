@@ -53192,8 +53192,8 @@ class Traductions$tc$coran$sommaire$fr {
 	/// fr: 'Sourates'
 	String get titre => 'Sourates';
 
-	/// fr: 'Vous êtes ici'
-	String get ici => 'Vous êtes ici';
+	/// fr: 'Vous êtes ici, page {page}'
+	String ici({required Object page}) => 'Vous êtes ici, page ${page}';
 
 	/// fr: '{versets} versets · page {page}'
 	String detail({required Object versets, required Object page}) => '${versets} versets · page ${page}';
@@ -53222,17 +53222,17 @@ class Traductions$tc$coran$marquePages$fr {
 
 	// Translations
 
-	/// fr: 'Poser un marque-page sur cette page'
-	String get poser => 'Poser un marque-page sur cette page';
+	/// fr: 'Poser un signet sur cette page'
+	String get poser => 'Poser un signet sur cette page';
 
-	/// fr: 'Retirer le marque-page de cette page'
-	String get retirer => 'Retirer le marque-page de cette page';
+	/// fr: 'Retirer le signet de cette page'
+	String get retirer => 'Retirer le signet de cette page';
 
-	/// fr: 'Aucun marque-page'
-	String get vide => 'Aucun marque-page';
+	/// fr: 'Aucun signet'
+	String get vide => 'Aucun signet';
 
-	/// fr: 'Touchez le marque-page en haut de l'écran, ou un verset, pour en poser un.'
-	String get videDetail => 'Touchez le marque-page en haut de l\'écran, ou un verset, pour en poser un.';
+	/// fr: 'Touchez le signet en haut de l'écran, ou un verset, pour en poser un.'
+	String get videDetail => 'Touchez le signet en haut de l\'écran, ou un verset, pour en poser un.';
 
 	/// fr: 'Gardés sur cet appareil seulement.'
 	String get surAppareil => 'Gardés sur cet appareil seulement.';
@@ -53240,8 +53240,8 @@ class Traductions$tc$coran$marquePages$fr {
 	/// fr: 'Reprise, page {page}'
 	String reprise({required Object page}) => 'Reprise, page ${page}';
 
-	/// fr: 'Retirer le marque-page, {lieu}'
-	String retirerUn({required Object lieu}) => 'Retirer le marque-page, ${lieu}';
+	/// fr: 'Retirer le signet, {lieu}'
+	String retirerUn({required Object lieu}) => 'Retirer le signet, ${lieu}';
 }
 
 // Path: tc.coran.menuVerset
@@ -53255,11 +53255,11 @@ class Traductions$tc$coran$menuVerset$fr {
 	/// fr: '{sourate}, verset {verset}'
 	String titre({required Object sourate, required Object verset}) => '${sourate}, verset ${verset}';
 
-	/// fr: 'Poser un marque-page ici'
-	String get marquer => 'Poser un marque-page ici';
+	/// fr: 'Poser un signet ici'
+	String get marquer => 'Poser un signet ici';
 
-	/// fr: 'Retirer ce marque-page'
-	String get demarquer => 'Retirer ce marque-page';
+	/// fr: 'Retirer ce signet'
+	String get demarquer => 'Retirer ce signet';
 
 	/// fr: 'Lire ce verset en grand'
 	String get agrandir => 'Lire ce verset en grand';

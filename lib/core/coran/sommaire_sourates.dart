@@ -106,10 +106,10 @@ class SommaireSourates extends ConsumerWidget {
                   key: cleLigne(sourate.numero),
                   sourate: sourate,
                   page: page,
-                  enCours: true,
+                  ici: t.tc.coran.sommaire.ici(page: '$pageEnCours'),
                   libelleSemantique:
                       '${libelleSemantique(sourate, page)}. '
-                      '${t.tc.coran.sommaire.ici}',
+                      '${t.tc.coran.sommaire.ici(page: '$pageEnCours')}',
                   onPress: () => onChoisir(sourate, page),
                 ),
               )
@@ -179,11 +179,15 @@ class _LigneSourate extends StatelessWidget {
     required this.libelleSemantique,
     required this.onPress,
     super.key,
-    this.enCours = false,
+    this.ici,
   });
 
   /// La sourate de la page ouverte.
-  final bool enCours;
+  bool get enCours => ici != null;
+
+  /// « Vous etes ici, page 400 », sur la sourate de la page ouverte ; `null`
+  /// ailleurs.
+  final String? ici;
 
   final Sourate sourate;
   final int page;
@@ -263,10 +267,7 @@ class _LigneSourate extends StatelessWidget {
                     Ecart.vXs,
                     Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: StatusPill(
-                        libelle: t.tc.coran.sommaire.ici,
-                        ton: TonEtat.accent,
-                      ),
+                      child: StatusPill(libelle: ici!, ton: TonEtat.accent),
                     ),
                   ],
                 ],

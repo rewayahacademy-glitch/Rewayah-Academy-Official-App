@@ -21447,7 +21447,7 @@ class _Traductions$tc$coran$sommaire$ar extends Traductions$tc$coran$sommaire$fr
 
 	// Translations
 	@override String get titre => 'السور';
-	@override String get ici => 'أنت هنا';
+	@override String ici({required Object page}) => 'أنت هنا، الصفحة ⁨${page}⁩';
 	@override String detail({required Object versets, required Object page}) => 'عدد آياتها ⁨${versets}⁩ · الصفحة ⁨${page}⁩';
 	@override String allerA({required Object sourate, required Object page}) => 'الانتقال إلى سورة ⁨${sourate}⁩، الصفحة ⁨${page}⁩';
 	@override String get indisponible => 'تعذّرت قراءة قائمة السور';

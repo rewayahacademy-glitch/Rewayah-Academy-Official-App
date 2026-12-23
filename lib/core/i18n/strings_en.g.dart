@@ -25880,7 +25880,7 @@ class _Traductions$tc$coran$sommaire$en extends Traductions$tc$coran$sommaire$fr
 
 	// Translations
 	@override String get titre => 'Surahs';
-	@override String get ici => 'You are here';
+	@override String ici({required Object page}) => 'You are here, page ${page}';
 	@override String detail({required Object versets, required Object page}) => '${versets} verses · page ${page}';
 	@override String allerA({required Object sourate, required Object page}) => 'Go to surah ${sourate}, page ${page}';
 	@override String get indisponible => 'The list of surahs could not be read';
