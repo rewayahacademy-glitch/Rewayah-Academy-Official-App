@@ -245,7 +245,7 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 def poser_valeurs(tarifs: dict) -> None:
     """Les nombres d'une classe, lus une fois dans les tarifs, pour les phrases de toutes les langues (langues.VALEURS)."""
     c = tarifs_mod.politique_affichee(tarifs)["classes"]
-    langues_mod.poser_valeurs(c["ouvertureMinimum"], c["tailleEnfant"], c["tailleAdulte"])
+    langues_mod.poser_valeurs(c["ouvertureMinimum"], c["tailleEnfant"], c["tailleAdulte"], tarifs_mod.offre_individuelle(tarifs))
 
 
 poser_valeurs(tarifs_mod.tarifs_depuis_fichier())   # avant toute construction (tests, apercu d'une page) : ceux du depot
@@ -362,6 +362,9 @@ def load_direction(pages: dict[str, dict]) -> tuple[dict, dict]:
         raise ValueError("direction.json: teinte jour only applies to the violet ambiance")
     if not isinstance(direction.get("dessins", False), bool):
         raise ValueError("direction.json: dessins must be true or false")
+    if direction.get("demande_individuel") not in DEMANDES_INDIVIDUEL:
+        raise ValueError(f"direction.json: demande_individuel must be one of {sorted(DEMANDES_INDIVIDUEL)}")
+    _DEMANDE_INDIVIDUEL["v"] = direction["demande_individuel"]
     for route, reglage in direction["pages"].items():
         if route not in pages:
             raise ValueError(f"direction.json names an unknown route: {route}")
@@ -770,7 +773,8 @@ def corps_genere(section: dict, sid: str, tarifs: dict | None, today: date | Non
     if section.get("generated"):
         if tarifs is None:
             raise ValueError(f"Section generated without tarifs: {sid}")
-        return tarifs_mod.rendre_tarifs_section(section["generated"], tarifs, today or date.today())
+        rendu = tarifs_mod.rendre_tarifs_section(section["generated"], tarifs, today or date.today())
+        return rendu + (carte_individuel(tarifs) if section["generated"] == "fiches-eleves" else "")
     return ""
 
 
@@ -852,7 +856,7 @@ def phrase_remboursement() -> str:
             " le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.")
 
 
-# Ce que la famille demande en s'inscrivant (directeur, 23/12/2026 : « pour le site, ça doit rester le groupe »). Une mere
+# Ce que la famille demande en s'inscrivant (directeur, 23/12/2026 : « par défaut […] c'est les cours en groupe »). Une mere
 # inscrite croyait avoir demande des cours pour son enfant seul : la phrase est a cote de chaque bouton qui ouvre
 # l'inscription, dans la meme section que lui.
 INSCRIPTION = "/connexion"
@@ -862,6 +866,78 @@ PHRASE_PLACE = "Vous demandez une place dans une petite classe, avec d’autres 
 def note_place(href: str) -> str:
     """La phrase sous un bouton d'inscription ; rien sous un bouton qui mene ailleurs (l'aide, un courriel)."""
     return f'<p class="note-place">{texte_html(PHRASE_PLACE)}</p>' if href == INSCRIPTION else ""
+
+
+# Le cours individuel (directeur, 23/12/2026 : « sur le site public, tu dois aussi ajouter le cours individuel. Mais par
+# défaut […] c'est les cours en groupe. Sur le site, tu dépeins le cours individuel comme du premium »). La classe garde les
+# grands prix ; cette carte vient apres elle, la meme partout, avec son prix et sa duree cote a cote. Tout se lit dans la
+# base (tarifs_publics, cle « individuel ») : sans cette offre, le site n'en dit pas un mot.
+# Comment il se demande (direction.json, demande_individuel) : « contact » tant que l'application ne permet pas de le
+# choisir, « inscription » quand elle le permet. Le site ne promet jamais un geste que l'application n'a pas.
+DEMANDES_INDIVIDUEL = {
+    "contact": "Pour le demander, écrivez-nous. Sans demande, l’élève entre dans une petite classe.",
+    "inscription": "Il se demande à l’inscription. Sans demande, l’élève entre dans une petite classe.",
+}
+_DEMANDE_INDIVIDUEL = {"v": "contact"}
+# Le nombre de seances en toutes lettres pour une et deux : l'arabe a un mot pour chacune.
+_SEANCES_INDIVIDUEL = {1: "Une séance par semaine, de {minutes_ind} minutes au plus",
+                       2: "Deux séances par semaine, de {minutes_ind} minutes au plus chacune"}
+_SEANCES_INDIVIDUEL_N = "{seances_ind} séances par semaine, de {minutes_ind} minutes au plus chacune"
+
+
+def liens_individuel() -> str:
+    return lien_fleche("Nous contacter", "/fr/contact") if _DEMANDE_INDIVIDUEL["v"] == "contact" else ""
+
+
+def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
+    offre = tarifs_mod.offre_individuelle(tarifs)
+    if not offre:
+        return ""
+    p = tarifs_mod.politique_affichee(tarifs)
+    hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
+    prix = "".join(
+        f'<p class="individuel__prix"><span class="individuel__montant">{esc(tarifs_mod.fmt_montant(offre[cle], p["devise"]))}</span>'
+        f'<span class="individuel__periode">par mois, {hors_taxes}</span><span>{texte_html(public)}</span></p>'
+        for cle, public in (("prixEnfantMineur", f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans"),
+                            ("prixAdulteMineur", f"Adultes, {p['ageAdulte']} ans et plus")))
+    rythme = langues_mod.remplir(_SEANCES_INDIVIDUEL.get(offre["seancesParSemaine"], _SEANCES_INDIVIDUEL_N))
+    return f'''<article class="individuel" id="cours-individuel" aria-labelledby="individuel-titre" data-revele>
+  <div class="individuel__texte">
+    <p class="individuel__pastille">{esc("Sur demande")}</p>
+    <h{niveau} id="individuel-titre">{titre_html("Le cours individuel, sur mesure")}</h{niveau}>
+    <p>{texte_html("L’élève est seul avec son enseignant. Toute la séance est pour lui, et il avance à son rythme.")}</p>
+  </div>
+  <div class="individuel__offre">
+    <div class="individuel__deux">{prix}</div>
+    <p class="individuel__rythme">{texte_html(rythme)}</p>
+  </div>
+  <div class="individuel__demande"><p>{texte_html(DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]])}</p>{liens_individuel()}</div>
+</article>'''
+
+
+# Ajoutee a la reponse « L'élève est-il seul avec l'enseignant ? », quand l'offre existe.
+PHRASE_SAUF_INDIVIDUEL = "Pour être seul avec son enseignant, il y a le cours individuel, sur demande."
+
+
+def question_individuel() -> dict:
+    """La question de l'Aide : elle renvoie a Tarifs pour le prix et la duree, dits a un seul endroit."""
+    liens = [{"label": "Voir le prix du cours individuel", "href": "/fr/tarifs#cours-individuel"}]
+    if _DEMANDE_INDIVIDUEL["v"] == "contact":
+        liens.append({"label": "Nous contacter", "href": "/fr/contact"})
+    return {"id": "cours-individuel", "title": "Peut-on demander un cours individuel ?", "links": liens,
+            "paragraphs": ["Oui. L’élève est alors seul avec son enseignant et avance à son rythme.",
+                           DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]]]}
+
+
+def aide_avec_individuel(sections: list[dict]) -> list[dict]:
+    """Dans l'Aide, juste apres la question sur la classe : sa reponse dit l'exception, et la question suivante l'explique."""
+    rendues = []
+    for s in sections:
+        if s["id"] == "en-classe":
+            rendues += [dict(s, paragraphs=[*s["paragraphs"], PHRASE_SAUF_INDIVIDUEL]), question_individuel()]
+        else:
+            rendues.append(s)
+    return rendues
 
 
 def accueil_porte(page: dict, images: dict, cta: str) -> str:
@@ -981,7 +1057,7 @@ def accueil_tarifs(page: dict, tarifs: dict) -> str:
       <p class="champ__prix"><span class="champ__montant">{esc(adulte)}</span><span class="champ__periode">par mois, {hors_taxes}</span></p>
       <p class="champ__public">{texte_html(f"{age} ans et plus. {duree('adulte')}, dans une classe de {c['ouvertureMinimum']} à {c['tailleAdulte']} élèves.")}</p>
     </article>
-  </div>
+  </div>{carte_individuel(tarifs)}
   <ul class="deux-champs__communs" data-revele-enfants>{"".join(f"<li>{texte_html(l)}</li>" for l in communs)}</ul>
   <div class="deux-champs__pied" data-revele>
     <p>{texte_html(intro_remise + (" " + sec["paragraphs"][0] if sec.get("paragraphs") else ""))}</p>
@@ -1056,9 +1132,10 @@ def accueil_faq(page: dict, tarifs: dict) -> str:
     (details et summary : sans JavaScript, au clavier et au lecteur d'ecran)."""
     sec = _sections_par_id(page)["faq-articles"]
     age_adulte = str(tarifs_mod.politique_affichee(tarifs)["ageAdulte"])
+    sauf = " " + texte_html(PHRASE_SAUF_INDIVIDUEL) if tarifs_mod.offre_individuelle(tarifs) else ""
     questions = "".join(
         f'<li class="faq-ouverte__question"><details{" open" if i == 0 else ""}><summary><h3>{titre_html(q)}</h3></summary>'
-        f'<p>{texte_html(langues_mod.remplir(r).replace("{age_adulte}", age_adulte).replace("{remboursement}", phrase_remboursement()))}</p></details></li>'
+        f'<p>{texte_html(langues_mod.remplir(r).replace("{age_adulte}", age_adulte).replace("{remboursement}", phrase_remboursement()))}{sauf if "{enfants}" in r else ""}</p></details></li>'
         for i, (q, r) in enumerate(QUESTIONS_ACCUEIL))
     return f'''<section class="faq-ouverte" id="faq-articles" aria-labelledby="faq-titre">
   <div class="faq-ouverte__tete" data-revele><h2 id="faq-titre">{titre_html(sec["title"])}</h2><div class="faq-ouverte__intro">{paragraphes(sec)}
@@ -1456,6 +1533,8 @@ def render_inner(route: str, page: dict, reglage: dict, images: dict, tarifs: di
     # Une section que la fin de page reprend (fin.note) n'est dite qu'une fois : dans la fin.
     note = (reglage.get("fin") or {}).get("note")
     sections = [s for s in page["sections"] if s["id"] != note]
+    if route == "/fr/aide" and tarifs_mod.offre_individuelle(tarifs):
+        sections = aide_avec_individuel(sections)
     apres = reglage.get("bande", {}).get("apres") if reglage.get("bande") else None
     morceaux = []
     if gabarit == "question":
@@ -1755,7 +1834,9 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
     if en_page:
         # Le simulateur suit les deux prix du haut : on estime son foyer juste apres avoir lu le prix.
         fin_haut = main.index("</section>", main.index("entete-page--haut-prix")) + len("</section>")
-        main = main[:fin_haut] + simulator + main[fin_haut:]
+        individuel = carte_individuel(tarifs, niveau=2)
+        individuel = f'<section class="section-individuel">{individuel}</section>' if individuel else ""
+        main = main[:fin_haut] + simulator + individuel + main[fin_haut:]
         simulator = ""
     # Apercu de partage (reseaux, WhatsApp, messageries) : une carte de marque de 1200 x 630 en JPEG (WhatsApp et Facebook
     # lisent mal le WebP), 70 Ko (WhatsApp demande moins de 300 Ko), la meme pour toutes les pages (directeur, 06/11).

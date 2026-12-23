@@ -1,8 +1,10 @@
-"""EN-CLASSE : près de chaque prix et de chaque bouton d'inscription, le site dit que l'élève entre dans une classe.
+"""EN-CLASSE : près de chaque prix et de chaque bouton d'inscription, le site dit que l'élève entre dans une classe ; le cours
+individuel vient après, sur demande, avec son prix et sa durée.
 
-Directeur, 23/12/2026 : « pour le site, ça doit rester le groupe ». Une mère inscrite croyait avoir demandé des cours pour
-son enfant seul. Les tailles se lisent dans le réglage de la direction : la construction de ce fichier en prend d'autres
-(7 et 9), pour prouver que chaque phrase les suit dans les cinq langues."""
+Directeur, 23/12/2026 : « sur le site public, tu dois aussi ajouter le cours individuel. Mais par défaut […] c'est les cours
+en groupe ». Une mère inscrite croyait avoir demandé des cours pour son enfant seul. Tout se lit dans les réglages de la
+direction : la construction de ce fichier en prend d'autres (7 et 9 élèves ; 81 $, 87 $, 4 séances, 40 minutes), pour prouver
+que chaque phrase les suit dans les cinq langues. Sans l'offre individuelle de la base, le site n'en dit pas un mot."""
 import copy
 import html as html_mod
 import importlib.util
@@ -24,9 +26,11 @@ SPEC.loader.exec_module(B)
 
 LANGUES = ("fr", "ar", "en", "es", "pt")
 ENFANTS, ADULTES = 7, 9
+OFFRE = {"prixEnfantMineur": 8100, "prixAdulteMineur": 8700, "dureeMinutes": 40, "seancesParSemaine": 4}
 # Les pages qui portent un bouton d'inscription, et combien d'endroits le portent.
 PAGES = {"index": 3, "tarifs": 3, "cours": 2, "familles": 2, "comment-ca-marche": 2}
-_SORTIE: dict[str, Path] = {}
+_SORTIE: dict = {}
+INDIVIDUEL = r"(?i)cours (?:individuel|particulier)|one[- ](?:to|on)[- ]one|private (?:class|lesson)|(?:clase|curso)s? (?:individual|particular)|aulas? (?:individua|particular)|(?:ال)?(?:درس|دروس) (?:ال)?(?:فردي|خصوصي)"
 
 
 def _simple(texte: str) -> str:
@@ -35,32 +39,46 @@ def _simple(texte: str) -> str:
     return re.sub(r"\s+", " ", texte.replace("\u2060", "").replace("\u202f", " ").replace("\u00a0", " ")).strip()
 
 
-def sortie() -> Path:
-    if "dossier" not in _SORTIE:
+def sortie(offre: bool = True) -> Path:
+    """Le site construit avec d'autres tailles : avec l'offre individuelle (cinq langues), ou sans (français et arabe)."""
+    if offre not in _SORTIE:
         tarifs = copy.deepcopy(B.tarifs_mod.tarifs_depuis_fichier())
         for politique in (tarifs["courante"], tarifs.get("suivante")):
             if politique:
                 politique["classes"].update(tailleEnfant=ENFANTS, tailleAdulte=ADULTES)
+        tarifs["individuel"] = dict(OFFRE) if offre else None
         dossier = Path(tempfile.mkdtemp(prefix="site-en-classe-"))
         try:
-            with unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
+            with unittest.mock.patch.dict(os.environ, {"RA_LANGUES": "" if offre else "fr,ar"}):
                 B.build(dossier, "https://rewayahacademy.com", True, tarifs=tarifs)
-            _SORTIE["textes"] = {l: B.langues_mod.textes_code(l) for l in LANGUES}
+            if offre:
+                _SORTIE["textes"] = {l: B.langues_mod.textes_code(l) for l in LANGUES}
         finally:
             B.poser_valeurs(B.tarifs_mod.tarifs_depuis_fichier())   # les autres fichiers de tests lisent le même module
-        _SORTIE["dossier"] = dossier
-    return _SORTIE["dossier"]
+        _SORTIE[offre] = dossier
+    return _SORTIE[offre]
 
 
-def lire(langue: str, page: str) -> str:
-    return (sortie() / langue / f"{page}.html").read_text(encoding="utf-8")
+def lire(langue: str, page: str, offre: bool = True) -> str:
+    return (sortie(offre) / langue / f"{page}.html").read_text(encoding="utf-8")
+
+
+def sans_script(page: str) -> str:
+    return re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S)
 
 
 def dite(langue: str, phrase: str) -> str:
     """La phrase française du code, telle que cette langue l'écrit."""
     sortie()
-    phrase = phrase.replace("{enfants}", str(ENFANTS)).replace("{adultes}", str(ADULTES))
+    for jeton, valeur in (("enfants", ENFANTS), ("adultes", ADULTES), ("seances_ind", OFFRE["seancesParSemaine"]), ("minutes_ind", OFFRE["dureeMinutes"])):
+        phrase = phrase.replace("{" + jeton + "}", str(valeur))
     return _simple(phrase if langue == "fr" else _SORTIE["textes"][langue][phrase])
+
+
+def carte(langue: str, page: str) -> str:
+    cartes = re.findall(r'<article class="individuel".*?</article>', lire(langue, page), re.S)
+    assert len(cartes) == 1, f"{langue}/{page} : {len(cartes)} carte(s)"
+    return cartes[0]
 
 
 class _Blocs(HTMLParser):
@@ -129,11 +147,62 @@ class EnClasse(unittest.TestCase):
                 self.assertIsNotNone(libelle, f"{langue}/{page}")
                 self.assertEqual(_simple(libelle.group(1)), dite(langue, "Combien de personnes de votre foyer inscrivez-vous ?"), f"{langue}/{page}")
 
-    def test_aucune_page_d_inscription_ne_nomme_un_cours_individuel(self) -> None:
-        interdits = r"(?i)cours (?:individuel|particulier)|one[- ](?:to|on)[- ]one|private (?:class|lesson)|(?:clase|curso)s? (?:individual|particular)|aulas? (?:individua|particular)|(?:درس|دروس) (?:فردي|خصوصي)"
-        for langue in LANGUES:
+    def test_sans_l_offre_de_la_base_le_site_n_en_dit_pas_un_mot(self) -> None:
+        for langue in ("fr", "ar"):
             for page in (*PAGES, "aide"):
-                self.assertIsNone(re.search(interdits, _simple(re.sub(r"<(script|style)\b.*?</\1>", " ", lire(langue, page), flags=re.S))), f"{langue}/{page}")
+                texte = _simple(sans_script(lire(langue, page, offre=False)))
+                self.assertIsNone(re.search(INDIVIDUEL, texte), f"{langue}/{page}")
+                self.assertNotRegex(texte, r"\{\w+\}", f"{langue}/{page} : jeton oublié")
+            self.assertIn("7", _simple(re.search(r'class="entete-prix__classe">(.*?)<', lire(langue, "tarifs", offre=False)).group(1)))
+
+    def test_le_cours_individuel_vient_apres_la_classe_avec_son_prix_et_sa_duree(self) -> None:
+        for langue in LANGUES:
+            for page, prix_de_classe in (("index", 'class="champ__montant"'), ("tarifs", 'class="entete-prix__montant"'), ("cours", 'class="fiche__montant"'), ("familles", 'class="fiche__montant"')):
+                html, bloc = lire(langue, page), carte(langue, page)
+                self.assertGreater(html.index('class="individuel"'), html.rindex(prix_de_classe), f"{langue}/{page} : la classe d'abord")
+                montants = [_simple(m) for m in re.findall(r'class="individuel__montant">(.*?)<', bloc)]
+                self.assertEqual(montants, ["$81", "$87"] if langue == "en" else ["81 $", "87 $"], f"{langue}/{page}")
+                self.assertIn(dite(langue, B._SEANCES_INDIVIDUEL_N), _simple(bloc), f"{langue}/{page}")
+                self.assertNotRegex(_simple(bloc), r"79|85|45", f"{langue}/{page} : une valeur écrite à la main")
+                self.assertNotRegex(_simple(sans_script(html)), r"\{\w+\}", f"{langue}/{page} : jeton oublié")
+
+    def test_le_titre_de_la_carte_reste_plein(self) -> None:
+        """Les titres loin de la ligne lue s'éclaircissent, sauf dans les cartes : celui-ci pâlissait à côté de son propre texte."""
+        script = (SITE / "styles" / "motion.js").read_text(encoding="utf-8")
+        self.assertRegex(script, r"el\.closest\('a, [^']*\.individuel[^']*'\)\) return;")
+
+    def test_une_et_deux_seances_s_ecrivent_en_toutes_lettres(self) -> None:
+        for langue in LANGUES[1:]:
+            for phrase in B._SEANCES_INDIVIDUEL.values():
+                self.assertIn(str(OFFRE["dureeMinutes"]), dite(langue, phrase))
+
+    def test_la_demande_a_deux_etats_et_ne_promet_rien(self) -> None:
+        """« contact » tant que l'application ne permet pas de choisir un cours individuel ; « inscription » ensuite. Changer
+        ce mot dans direction.json suffit : ce test suit l'état choisi, et vérifie toujours les deux."""
+        etat = json.loads((SITE / "content" / "direction.json").read_text(encoding="utf-8"))["demande_individuel"]
+        for langue in LANGUES:
+            bloc = carte(langue, "tarifs")
+            self.assertIn(dite(langue, B.DEMANDES_INDIVIDUEL[etat]), _simple(bloc))
+            self.assertEqual(f'href="/{langue}/contact"' in bloc, etat == "contact", langue)
+            for phrase in B.DEMANDES_INDIVIDUEL.values():
+                self.assertNotRegex(dite(langue, phrase), r"(?i)garanti|guarant|garant|مضمون|\d")
+        tarifs = dict(B.tarifs_mod.tarifs_depuis_fichier(), individuel=dict(OFFRE))
+        for etat, debut, liens in (("contact", "Pour le demander, écrivez-nous.", ["/fr/tarifs#cours-individuel", "/fr/contact"]),
+                                   ("inscription", "Il se demande à l’inscription.", ["/fr/tarifs#cours-individuel"])):
+            with unittest.mock.patch.dict(B._DEMANDE_INDIVIDUEL, {"v": etat}):
+                bloc = B.carte_individuel(tarifs)
+                self.assertIn(debut, _simple(bloc))
+                self.assertEqual("/contact" in bloc, etat == "contact")
+                self.assertEqual([l["href"] for l in B.question_individuel()["links"]], liens)
+
+    def test_l_aide_explique_le_cours_individuel_et_renvoie_a_son_prix(self) -> None:
+        for langue in LANGUES:
+            aide = lire(langue, "aide")
+            self.assertEqual(_simple(aide).count(dite(langue, "Peut-on demander un cours individuel ?")), 1, langue)
+            self.assertIn(f'href="/{langue}/tarifs#cours-individuel"', aide)
+            self.assertIn('id="cours-individuel"', lire(langue, "tarifs"))
+            for page in ("index", "aide"):
+                self.assertEqual(_simple(lire(langue, page)).count(dite(langue, B.PHRASE_SAUF_INDIVIDUEL)), 1, f"{langue}/{page}")
 
     def test_aucune_taille_de_classe_n_est_ecrite_a_la_main(self) -> None:
         a_la_main = r"\d+ élèves au plus|\d+ students at most|\d+ at most for|\d+ alumnos como máximo|\d+ alunos, no máximo|لا يزيد على \d+ طلاب|\d+ طلاب على الأكثر"

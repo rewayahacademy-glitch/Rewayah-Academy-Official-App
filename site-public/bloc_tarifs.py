@@ -140,11 +140,26 @@ def _politique_valide(brute: object, chemin: str) -> dict:
     return p
 
 
+def _individuel_valide(brut: object) -> dict | None:
+    """L'offre du cours individuel telle que la base la donne (centimes, hors taxes), ou rien."""
+    bornes = {"prixEnfantMineur": (100, 10_000_000), "prixAdulteMineur": (100, 10_000_000),
+              "dureeMinutes": (10, 180), "seancesParSemaine": (1, 7)}
+    try:
+        offre = _cles_exactes(brut, set(bornes), "individuel")
+        return {cle: _entier(offre[cle], f"individuel.{cle}", *bornes[cle]) for cle in bornes}
+    except TarifsInvalides:
+        return None
+
+
+def offre_individuelle(tarifs: dict) -> dict | None:
+    """L'offre du cours individuel, si la base la donne. Le dépôt n'en porte aucune : jamais un prix écrit à la main."""
+    return tarifs.get("individuel")
+
+
 def valider_tarifs(brut: object) -> dict:
     """Vérifie la réponse de `tarifs_publics()` : types, bornes, clés exactes.
-    La base peut y joindre l'offre du cours individuel (`individuel`) : le site ne la dit pas (directeur, 23/12/2026 : « pour
-    le site, ça doit rester le groupe ») et ne la garde pas. Il l'accepte, sinon il refuserait la réponse entière et ne
-    suivrait plus aucun réglage de la direction."""
+    L'offre du cours individuel est facultative : absente ou illisible, elle ne se dit pas, et elle ne fait jamais refuser
+    le reste (le site ne suivrait plus aucun réglage de la direction)."""
     racine = _cles_exactes(brut, {"courante", "suivante", "individuel"}, "réponse", {"individuel"})
     if racine["courante"] is None:
         raise TarifsInvalides("aucune politique en vigueur")
@@ -153,6 +168,7 @@ def valider_tarifs(brut: object) -> dict:
         resultat["suivante"] = _politique_valide(racine["suivante"], "suivante")
         if resultat["suivante"]["dateEffet"] <= resultat["courante"]["dateEffet"]:
             raise TarifsInvalides("la politique suivante doit prendre effet après la courante")
+    resultat["individuel"] = _individuel_valide(racine.get("individuel"))
     return resultat
 
 
@@ -331,6 +347,7 @@ def charger_tarifs(env: dict[str, str] | None = None, ouvrir=None, journal=print
         tarifs = tarifs_depuis_base(env, ouvrir)
         journal("Tarifs : lus dans la base (public.tarifs_publics), version "
                 f"{tarifs['courante']['version']}.")
+        journal("Cours individuel : " + ("affiché." if offre_individuelle(tarifs) else "non affiché (la base n'en donne pas l'offre)."))
         return tarifs, "base"
     except LookupError as erreur:
         raison = f"{erreur}"

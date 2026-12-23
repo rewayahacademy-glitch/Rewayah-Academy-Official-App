@@ -3324,3 +3324,34 @@ html.auto .choix-langue { visibility: hidden; }
   .porte .note-place, .porte .rassurance { font-size: 17px; }
   .porte .rassurance { max-width: 60ch; }
 }
+
+/* --- Le cours individuel (directeur, 23/12/2026) ----------------------------------------------------------------------
+   Apres les prix des classes, et plus discret qu'eux : une seule carte, la meme sur les quatre pages, ou le prix et la duree
+   se lisent cote a cote. L'offre superieure se dit par les mots, pas par un ornement. */
+.individuel { display: grid; gap: var(--e-6); padding: var(--e-8) var(--e-6); border-radius: var(--r-lg); background: #FFFFFF; color: #25113F; }
+.individuel h2, .individuel h3 { font-size: var(--t-moyen); line-height: 1.2; }
+.individuel__texte p { margin-top: var(--e-3); max-width: 46ch; }
+.individuel__texte .individuel__pastille { width: fit-content; margin: 0 0 var(--e-3); padding: var(--e-1) var(--e-3); border-radius: var(--r-full); background: #4E2983; color: #FFFFFF; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.individuel__deux { display: grid; gap: var(--e-4); }
+/* Telephone : chaque prix sur sa ligne, sa periode a cote de lui ; des 600 px, les deux prix cote a cote. */
+.individuel__prix { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--e-3); row-gap: var(--e-1); align-items: baseline; }
+.individuel__prix > :last-child { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  .individuel__deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .individuel__prix { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
+.individuel__montant { font-family: var(--police-titre); font-weight: 600; font-size: var(--t-titre); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.individuel__periode, .individuel__rythme { font-weight: 600; }
+.individuel__rythme { margin-top: var(--e-4); max-width: 46ch; text-wrap: balance; }
+.individuel__demande { display: grid; gap: var(--e-3); justify-items: start; }
+.individuel__demande p { max-width: 46ch; }
+.deux-champs > .individuel { margin: var(--e-12) max(var(--marge), calc((100vw - var(--contenu)) / 2)) 0; }
+.section__corps .individuel, .fiches-bloc + .individuel { margin-top: var(--e-12); }
+.section-individuel { padding-top: var(--e-12); }
+.section-individuel > .individuel { margin-inline: max(var(--marge), calc((100vw - var(--contenu)) / 2)); }
+@media (min-width: 840px) {
+  .individuel { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-12); padding: var(--e-10); }
+  .individuel__texte { grid-column: 1; grid-row: 1; }
+  .individuel__offre { grid-column: 2; grid-row: 1 / span 2; }
+  .individuel__demande { grid-column: 1; grid-row: 2; align-self: end; }
+}

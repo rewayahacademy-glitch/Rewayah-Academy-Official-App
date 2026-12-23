@@ -107,15 +107,22 @@ class ValidationStricte(unittest.TestCase):
         brut = {"courante": politique_valide(), "suivante": None}
         self.assertEqual(TARIFS.valider_tarifs(brut)["courante"]["tarifEnfantMineur"], 5500)
 
-    def test_l_offre_individuelle_de_la_base_est_acceptee_et_jamais_gardee(self) -> None:
-        """La base joint le prix du cours individuel à la même réponse : le site continue de suivre les réglages de la
-        direction, et ne garde rien de cette offre, qu'il ne dit pas (directeur, 23/12/2026)."""
-        sans = {"courante": politique_valide(), "suivante": None}
-        for offre in ({"prixEnfantMineur": 7900, "prixAdulteMineur": 8500, "dureeMinutes": 45, "seancesParSemaine": 3}, None):
-            with FauxServeur(corps={**sans, "individuel": offre}) as serveur:
+    def test_l_offre_individuelle_de_la_base_est_lue_et_ne_fait_jamais_refuser_le_reste(self) -> None:
+        """La base joint l'offre du cours individuel à la même réponse. Absente ou illisible, elle ne se dit pas ; dans tous
+        les cas le site continue de suivre les réglages de la direction (origine « base »)."""
+        politiques = {"courante": politique_valide(), "suivante": None}
+        offre = {"prixEnfantMineur": 7900, "prixAdulteMineur": 8500, "dureeMinutes": 45, "seancesParSemaine": 3}
+        cas = [(offre, offre), (None, None), ({}, None), ({**offre, "autre": 1}, None), ({**offre, "dureeMinutes": "45"}, None),
+               ({**offre, "prixAdulteMineur": None}, None), ({**offre, "seancesParSemaine": 0}, None), ([offre], None)]
+        for envoyee, attendue in cas:
+            with FauxServeur(corps={**politiques, "individuel": envoyee}) as serveur:
                 lus, origine = TARIFS.charger_tarifs({"SUPABASE_URL": serveur.url, "SUPABASE_ANON_KEY": "cle-publiable"}, journal=lambda *_: None)
-            self.assertEqual(origine, "base")
-            self.assertEqual(lus, TARIFS.valider_tarifs(sans))
+            self.assertEqual(origine, "base", envoyee)
+            self.assertEqual(TARIFS.offre_individuelle(lus), attendue, envoyee)
+            self.assertEqual(lus["courante"], politiques["courante"], envoyee)
+
+    def test_le_depot_ne_porte_aucun_prix_individuel(self) -> None:
+        self.assertIsNone(TARIFS.offre_individuelle(TARIFS.tarifs_depuis_fichier()))
 
     def test_cle_inconnue_refusee(self) -> None:
         p = politique_valide()
