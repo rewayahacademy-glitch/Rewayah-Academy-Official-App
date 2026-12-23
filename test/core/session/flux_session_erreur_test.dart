@@ -150,7 +150,7 @@ void main() {
       final int debut = main.indexOf('Future<void> _initialiserSupabase()');
       expect(debut, greaterThan(0));
       final int ligne = main.indexOf(
-        'detectSessionInUriPredicate: estRetourAuthentification',
+        'detectSessionInUriPredicate: detecterRetourConnexion',
       );
       expect(ligne, greaterThan(debut), reason: 'le predicat n est pas pose');
     });

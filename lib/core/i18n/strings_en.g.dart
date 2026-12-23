@@ -599,6 +599,7 @@ class _Traductions$connexion$en extends Traductions$connexion$fr {
 	@override String get inscriptionFermee => 'Sign-ups are currently by invitation only. Did you apply to teach? You will receive a personal email from us: there is nothing for you to do. Are you a family? Sign-ups reopen soon.';
 	@override late final _Traductions$connexion$invitationFoyer$en invitationFoyer = _Traductions$connexion$invitationFoyer$en._(_root);
 	@override String get erreurTropTot => 'A link has just been sent. Wait a moment before requesting another.';
+	@override String get retourNonAbouti => 'Sign-in didn\'t go through. Try again, or request a new link.';
 	@override String get horsLigne => 'The link cannot be sent right now. Try again when the connection is back.';
 	@override late final _Traductions$connexion$controle$en controle = _Traductions$connexion$controle$en._(_root);
 	@override String get probleme => 'Link expired or never received?';

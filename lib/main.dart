@@ -50,6 +50,7 @@ import 'core/auth/agent_utilisateur.dart';
 import 'core/auth/anti_robot.dart';
 import 'core/auth/anti_robot_supabase.dart';
 import 'core/auth/navigateur_integre.dart';
+import 'core/auth/retour_application.dart' show detecterRetourConnexion;
 import 'core/calendrier/calendrier_supabase.dart';
 import 'core/calendrier/pauses_supabase.dart';
 import 'core/calendrier/port_calendrier.dart';
@@ -263,7 +264,6 @@ import 'core/salle_attente/salle_attente_supabase.dart';
 import 'core/session/client_http_garde.dart';
 import 'core/session/port_capacite_eleve.dart';
 import 'core/session/port_capacite_eleve_supabase.dart';
-import 'core/session/retour_auth.dart';
 import 'core/session/session_controleur.dart';
 import 'core/session/session_state.dart';
 import 'core/session/source_session.dart' show terminerSessionRefusee;
@@ -1482,7 +1482,7 @@ Future<void> _initialiserSupabase() async {
       // L1-SESSION (P0-A) : seul un vrai retour PKCE est echange ; le code
       // d'une invitation, dans le fragment, ne l'est plus.
       authOptions: const FlutterAuthClientOptions(
-        detectSessionInUriPredicate: estRetourAuthentification,
+        detectSessionInUriPredicate: detecterRetourConnexion,
       ),
       // Sans delai, un envoi sur un reseau faible gardait son bouton en attente
       // sans fin.

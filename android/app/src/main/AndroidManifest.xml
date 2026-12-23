@@ -61,6 +61,17 @@
                 <data android:scheme="https"/>
                 <data android:host="app.rewayahacademy.com"/>
             </intent-filter>
+            <!-- La page du site qui suit une connexion ouverte dans le
+                 navigateur rouvre l'application par cette adresse
+                 (lib/core/auth/retour_application.dart). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data
+                    android:scheme="com.rewayahacademy.app"
+                    android:host="retour"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
