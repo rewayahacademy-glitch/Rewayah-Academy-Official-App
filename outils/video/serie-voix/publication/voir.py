@@ -1,0 +1,71 @@
+"""Après une publication : la vidéo est-elle vraiment en ligne, et que voit-on ? Ne lit que des pages publiques, n'écrit rien.
+
+    python3 voir.py v75=https://www.tiktok.com/@rewayah.academy/video/7722568805755176978 v75=https://facebook.com/reel/1834322635359813 v69=https://www.youtube.com/shorts/j32mH3cwi-0
+
+Pour chaque adresse : en ligne ou absente, l'heure de sortie, les réactions quand la page les donne, et l'instant du film montré en couverture (si `studio/out/vNN-fini.mp4` est là).
+TikTok relit d'abord une vidéo déclarée promotionnelle : Metricool dit alors `AWAITING_CONFIRMATION` et sa page répond « item doesn't exist ». N'écrire l'adresse sur la page du
+directeur que lorsque cet outil la dit en ligne. (L'adresse `oembed` de TikTok répond oui même pour un numéro inventé : elle ne prouve rien.)
+Code de sortie : 0 si toutes sont en ligne, 1 sinon.
+"""
+import html, io, json, os, re, subprocess, sys, tempfile
+from datetime import datetime, timezone
+ICI = os.path.dirname(os.path.abspath(__file__)); SORTIES = ICI + "/../../studio/out"
+NAVIGATEUR = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+BISCUITS = tempfile.NamedTemporaryFile(suffix=".txt").name       # TikTok ne donne la couverture qu'à celui qui vient de lire la page
+heure = lambda t: datetime.fromtimestamp(int(t), timezone.utc).strftime("%d/%m à %H h %M")
+
+
+def lire(adresse, *plus):
+    return subprocess.run(["curl", "-s", "-L", "-m", "30", "-A", NAVIGATEUR, "-H", "Accept-Language: fr", "-H", "Accept: text/html,*/*", "-H", "Sec-Fetch-Mode: navigate", "-b", BISCUITS, "-c", BISCUITS, *plus, adresse], capture_output=True).stdout
+
+
+def instant(video, image):
+    """L'instant du film qui ressemble le plus à la couverture en ligne."""
+    film = f"{SORTIES}/{video}-fini.mp4"
+    if not image or not os.path.exists(film): return ""
+    try:
+        import numpy as np
+        from PIL import Image
+        i = Image.open(io.BytesIO(image)).convert("L")
+    except Exception: return ""
+    l, h = i.size; c = min(l, h * 9 / 16); i = i.crop(((l - c) / 2, 0, (l + c) / 2, h)).resize((90, 160))       # une vignette large porte le film au milieu
+    a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", film, "-vf", "scale=90:160,format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout, np.uint8).reshape(-1, 160, 90).astype(float)
+    i = np.asarray(i, float); e = np.abs((a - a.mean((1, 2), keepdims=True)) - (i - i.mean())).mean((1, 2)); n = int(e.argmin())      # sans la clarté moyenne : YouTube éclaircit un peu
+    return f" · couverture : {n / 30:.1f} s du film".replace(".", ",") + (" (toute première image)" if n < 2 else "") if e[n] < 6 else " · couverture : aucune image du film ne lui ressemble"
+
+
+def tiktok(v, a):
+    m = re.search(r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', lire(a).decode("utf-8", "replace"), re.S)
+    if not m: return None, "page illisible, réessayer plus tard"
+    d = json.loads(m.group(1))["__DEFAULT_SCOPE__"].get("webapp.video-detail") or {}
+    if d.get("statusCode") or not d.get("itemInfo"): return False, f"TikTok répond « {d.get('statusMsg') or 'rien'} »"
+    x = d["itemInfo"]["itemStruct"]; s = x["stats"]
+    return True, (f"sortie le {heure(x['createTime'])} · vues {s['playCount']}, cœurs {s['diggCount']}, commentaires {s['commentCount']}, partages {s['shareCount']}, enregistrements {s['collectCount']}"
+                  f" · compte : {x['authorStats']['followerCount']} abonnés" + instant(v, lire(x["video"]["originCover"], "-e", "https://www.tiktok.com/")))
+
+
+def facebook(v, a):
+    p = lire(a).decode("utf-8", "replace"); t = re.search(r'<meta property="og:title" content="([^"]*)', p); i = re.search(r'<meta property="og:image" content="([^"]*)', p)
+    if not t or not i: return False, "Facebook ne montre pas la vidéo à une personne qui n'a pas de compte"
+    h = re.search(r'"creation_time":(\d+)', p); n = re.search(r"\d{12,}", a).group(0)
+    # La page porte aussi d'autres vidéos du compte, avec leurs propres comptes : ne lire que le bloc de celle-ci.
+    b = next((x for x in p.split('"RelayPrefetchedStreamCache"') if "FBReelsFeedbackBar_feedback" in x and f'"video":{{"id":"{n}"' in x), "")
+    r = [f"{mot} {m.group(1)}" for mot, m in ((mot, re.search(cle + r'"?(\d+)', b)) for mot, cle in (("j'aime", '"likers":{"count":'), ("commentaires", '"total_comment_count":'), ("partages", '"share_count_reduced":'))) if m]
+    return True, (f"sortie le {heure(h.group(1))}" if h else "heure inconnue") + (" · " + ", ".join(r) if r else "") + instant(v, lire(html.unescape(i.group(1)))) + f" · « {html.unescape(t.group(1))[:60]}… »"
+
+
+def youtube(v, a):
+    n = re.search(r"(?:shorts/|v=|youtu\.be/)([\w-]{11})", a).group(1); r = lire(f"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={n}")
+    try: t = json.loads(r)["title"]
+    except ValueError: return False, f"YouTube répond « {r.decode('utf-8', 'replace')[:60]} »"
+    return True, f"« {t} »" + instant(v, lire(f"https://i.ytimg.com/vi/{n}/oardefault.jpg"))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2 or not all(re.match(r"v\d+=https://", x) for x in sys.argv[1:]): sys.exit(__doc__)
+    tout = True
+    for x in sys.argv[1:]:
+        v, a = x.split("=", 1); nom, f = next(((n, f) for n, f in (("TikTok", tiktok), ("Facebook", facebook), ("YouTube", youtube)) if n.lower().replace("youtube", "youtu") in a), (None, None))
+        ok, mot = f(v, a) if f else (None, "réseau inconnu"); tout &= ok is True
+        print(f"{v} {nom or '?'} : {'EN LIGNE' if ok else 'ABSENTE' if ok is False else 'INCONNU'} · {mot}")
+    sys.exit(0 if tout else 1)

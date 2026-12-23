@@ -213,7 +213,8 @@ et titre à copier, fichier dans Drive ou à télécharger) et **répondre** («
   courtes » du compte de l'académie, onze sujets, un document « Textes à copier » par sujet, un tableau général. L'outil `create_file` prend une référence
   `sha256:<empreinte>:<chemin>` ; **7,5 Mo au plus par fichier**. `publication/drive.py` refait les textes et le tableau ; les numéros des fichiers
   vont dans `drive.json`, **privé** (dépôt Hugging Face privé, à côté des vidéos), jamais dans ce dépôt public. Envois en nombre : un petit modèle, huit à la fois ; puis vérifier soi-même les tailles.
-- **Après chaque publication** : écrire les adresses dans la collection `publie` de la page (un document par vidéo : `tiktok`, `facebook`, `youtube`). La page les montre
+- **Après chaque publication** : `python3 publication/voir.py v75=<adresse> …` dit si la vidéo est vraiment en ligne, ses réactions et l'instant de sa couverture. TikTok relit d'abord une vidéo
+  promotionnelle : son adresse ne vaut rien tant que l'outil la dit absente. Puis écrire les adresses dans la collection `publie` de la page (un document par vidéo : `tiktok`, `facebook`, `youtube`). La page les montre
   aussitôt, avec « Copier le lien pour WhatsApp ».
 - **Lire ses choix** : outil `db_list` (serveur claude-artifacts), collection `avis` (un document par vidéo : `choix` vaut `garder` ou `revoir`, `note`). C'est la
   première chose à faire en ouvrant une session sur les vidéos : ce qui est « à revoir » passe avant toute nouvelle vidéo.
@@ -241,4 +242,5 @@ et titre à copier, fichier dans Drive ou à télécharger) et **répondre** («
   une heure ; Metricool garde aussitôt sa copie. Ensuite `calendrier.py ajoute …`.
 - **Toujours** : voix de synthèse déclarée (`isAigc`, `isAiGenerated`), « contenu promotionnel » déclaré pour une vidéo d'inscription, jamais une vidéo de `ATTEND`.
 - **Les chiffres du 22/12/2026** : TikTok 31 abonnés, 170 à 450 vues par vidéo ; Facebook 1 798 abonnés, dont 61 % en Guinée, 5 % aux États-Unis, 4 % en France,
-  240 à 380 vues, 3 à 10 secondes regardées en moyenne. À comparer dans un mois.
+  240 à 380 vues, 3 à 10 secondes regardées en moyenne. À comparer dans un mois. Premier signe, le 23/12 sur TikTok : la 36 a 42 cœurs en un jour (358 vues), la 69 en a 26 en dix heures (265 vues) ;
+  les anciennes vidéos du compte n'avaient pas dépassé 18 cœurs, même après trois semaines.
