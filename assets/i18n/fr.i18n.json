@@ -357,8 +357,8 @@
     "pancarte": {
       "premierArrive": "Vous êtes le premier arrivé.",
       "premierArriveTutoie": "Tu es le premier arrivé.",
-      "enseignantPasEncore": "Votre enseignant n'est pas encore en classe.",
-      "enseignantPasEncoreTutoie": "Ton enseignant n'est pas encore en classe.",
+      "enseignantPasEncore": "On attend votre enseignant.",
+      "enseignantPasEncoreTutoie": "On attend ton enseignant.",
       "elevesPasEncore": "Vos élèves ne sont pas encore en classe",
       "observation": "Vous observez la séance.",
       "observationDetail": "Votre micro et votre caméra restent fermés.",

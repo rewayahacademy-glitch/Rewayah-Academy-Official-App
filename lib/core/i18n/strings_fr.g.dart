@@ -7695,11 +7695,11 @@ class Traductions$salle$pancarte$fr {
 	/// fr: 'Tu es le premier arrivé.'
 	String get premierArriveTutoie => 'Tu es le premier arrivé.';
 
-	/// fr: 'Votre enseignant n'est pas encore en classe.'
-	String get enseignantPasEncore => 'Votre enseignant n\'est pas encore en classe.';
+	/// fr: 'On attend votre enseignant.'
+	String get enseignantPasEncore => 'On attend votre enseignant.';
 
-	/// fr: 'Ton enseignant n'est pas encore en classe.'
-	String get enseignantPasEncoreTutoie => 'Ton enseignant n\'est pas encore en classe.';
+	/// fr: 'On attend ton enseignant.'
+	String get enseignantPasEncoreTutoie => 'On attend ton enseignant.';
 
 	/// fr: 'Vos élèves ne sont pas encore en classe'
 	String get elevesPasEncore => 'Vos élèves ne sont pas encore en classe';
