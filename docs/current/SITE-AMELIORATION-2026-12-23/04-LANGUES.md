@@ -12,20 +12,11 @@ phrases d'une personne qui écrit ce genre de page. Puis **un second lecteur par
 
 1. **Personne de langue maternelle n'a relu.** Les deux lectures, la mienne et la seconde, sont faites par des agents. L'arabe surtout mérite dix minutes
    d'une personne arabophone avant la fusion.
-2. **Les pages juridiques du site et celles de l'application sont deux rédactions différentes** en anglais et en arabe, sous le même numéro de version. Les
-   règles et les chiffres sont les mêmes ; les phrases, non. C'était déjà vrai avant ce lot. Proposition : une seule source pour les deux.
-3. **Des phrases de l'application se lisent à l'envers**, et le site les avait recopiées. Le site est corrigé, l'application reste à corriger :
-   - Annulation, « Contester un paiement » : les frais de la banque sont « ajoutés au solde de votre foyer » (français, anglais, arabe). On comprend que
-     la famille les reçoit ; elle les doit. Le site dit maintenant « ajoutés à ce que votre foyer doit payer ».
-   - Annulation, en arabe : « تُحتسب الأشهر التي بدأت بالسعر الشهري العادي » se lit « les mois qui ont commencé au prix normal ».
-   - Conditions, en arabe : « تبقى الحصة المختصرة مستحقة » se lit aussi « la séance vous est due ».
-   - L'accueil et le Studio en arabe écrivent « أكاديمية رواية » ; le nom décidé est « أكاديمية الرواية » (registre de la marque, M-27).
-4. **Les 14 jours : à partir de quel paiement ?** La décision des tarifs (23/11) dit « le premier paiement confirmé », comme la page Tarifs. Les pages
-   juridiques disent « le paiement », et chaque mois y est « un achat à part ». Je n'ai rien changé : c'est à trancher, car cela touche un droit.
-5. **Une contradiction corrigée dans les cinq langues** (Annulation, dernière partie) : « vous arrêtez sans donner de raison », puis « écrivez-nous en donnant
-   le nom du compte et la raison ». La raison devient facultative. Et la limite du remboursement du premier mois est dite partout de la même façon :
-   « avant ce cours », le premier.
-6. **Une erreur retirée d'un article signé du directeur** (« Apprendre seul »). L'article disait que « an'amti », dans Al-Fatiha, veut dire « j'ai comblé » :
+2. **Les pages juridiques ne sont pas dans ce lot.** Leurs phrases attendent l'accord du directeur (#1068). Leur réécriture dans les cinq langues est
+   prête ; elle aura sa propre demande, posée sur #1068.
+3. **Le nom en arabe dans l'application.** L'accueil et le Studio y écrivent « أكاديمية رواية » ; le nom décidé est « أكاديمية الرواية » (registre de la
+   marque, M-27). Le site est juste ; l'application reste à corriger.
+4. **Une erreur retirée d'un article signé du directeur** (« Apprendre seul »). L'article disait que « an'amti », dans Al-Fatiha, veut dire « j'ai comblé » :
    c'est le « tu » adressé à une femme. L'exemple faux est retiré dans les cinq langues ; « an'amtu », qui est juste, reste. L'erreur était notée depuis le 06/11.
    Pour le reste, les articles gardent leur sens, leurs versets, leurs hadiths et leurs sources ; seules quelques tournures changent.
 
@@ -46,6 +37,7 @@ phrases d'une personne qui écrit ce genre de page. Puis **un second lecteur par
 | Cinq langues, sourates du programme | « les sourates courtes, d'Al-Fatiha à Az-Zalzalah » | « Al-Fatiha et les sourates courtes, d'An-Nas à Az-Zalzalah » | L'ordre réel du programme ; l'ancienne phrase se lisait « de la 1re à la 99e » |
 | Cinq langues, Cours et Académie | Un paragraphe centré finissait sur un ou deux mots ; les deux liens étaient décalés | Les lignes se partagent le texte ; les liens sont côte à côte | 56 cas mesurés, 0 après |
 | Cinq langues, avis | « 19 décembre / 2026 » coupé en fin de ligne | L'année reste avec le mois | Lisibilité |
+| Cinq langues, nombres | « 4 / to 5 students » coupé en fin de ligne, sauf en français | « 4 to 5 » reste entier | Lisibilité |
 | Pied de page, sur ordinateur | Le mot « Français » affiché dans toutes les langues | Retiré : le choix de la langue est juste au-dessous | Il était faux dans quatre langues |
 
 Rien d'autre ne change de place. Les prix, les remises et les délais sont toujours lus dans la base.
@@ -71,8 +63,38 @@ Rien d'autre ne change de place. Les prix, les remises et les délais sont toujo
 ## Preuves
 
 - Captures avant et après : `captures/lot-4/`. « Avant » est le site avec les lots 1 à 3. Les avis marqués « Avis d'essai » ne servent qu'à montrer la mise en page.
-- 234 tests du site réussis, dont six nouveaux qui gardent ces règles sur toutes les pages : le signe devant le montant en anglais, le point décimal et la
-  ponctuation en arabe, aucune espace à la française ailleurs, les mots écartés, la raison facultative ; et la page écrit un montant comme le simulateur, dans
-  les cinq langues.
+- 235 tests du site réussis, dont six nouveaux qui gardent ces règles sur toutes les pages : le signe devant le montant en anglais, le point décimal et la
+  ponctuation en arabe, aucune espace à la française ailleurs, « 4 à 5 » jamais coupé en fin de ligne, les mots écartés ; et la page écrit un montant comme
+  le simulateur, dans les cinq langues.
 - Quatorze pages, cinq langues, de 320 à 1440 px (280 vues) : aucun texte ne déborde. Dix-huit pages, trois largeurs (270 vues) : aucun texte caché.
 - Accessibilité (axe), trente-huit pages dans les cinq langues, au téléphone ou sur ordinateur : aucune violation.
+
+## Captures
+
+**Anglais, premier écran**
+
+![Anglais, premier écran](captures/lot-4/1-anglais-accueil.jpg)
+
+**Anglais, le prix**
+
+![Anglais, le prix](captures/lot-4/2-anglais-prix.jpg)
+
+**Arabe : l’arrondi regarde le texte**
+
+![Arabe : l’arrondi regarde le texte](captures/lot-4/4-arabe-portrait.jpg)
+
+**Arabe : les cartes se lisent de droite à gauche**
+
+![Arabe : les cartes se lisent de droite à gauche](captures/lot-4/5-arabe-etapes.jpg)
+
+**Espagnol, tarifs**
+
+![Espagnol, tarifs](captures/lot-4/6-espagnol-tarifs.jpg)
+
+**Un paragraphe centré**
+
+![Un paragraphe centré](captures/lot-4/8-paragraphe-centre.jpg)
+
+**Portugais et arabe au téléphone**
+
+![Portugais et arabe au téléphone](captures/lot-4/7-telephone.jpg)

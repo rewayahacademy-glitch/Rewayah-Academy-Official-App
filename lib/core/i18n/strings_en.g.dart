@@ -599,6 +599,7 @@ class _Traductions$connexion$en extends Traductions$connexion$fr {
 	@override String get inscriptionFermee => 'Sign-ups are currently by invitation only. Did you apply to teach? You will receive a personal email from us: there is nothing for you to do. Are you a family? Sign-ups reopen soon.';
 	@override late final _Traductions$connexion$invitationFoyer$en invitationFoyer = _Traductions$connexion$invitationFoyer$en._(_root);
 	@override String get erreurTropTot => 'A link has just been sent. Wait a moment before requesting another.';
+	@override String get retourNonAbouti => 'Sign-in didn\'t go through. Try again, or request a new link.';
 	@override String get horsLigne => 'The link cannot be sent right now. Try again when the connection is back.';
 	@override late final _Traductions$connexion$controle$en controle = _Traductions$connexion$controle$en._(_root);
 	@override String get probleme => 'Link expired or never received?';
@@ -23582,7 +23583,6 @@ class _Traductions$admin$finance$pol$en extends Traductions$admin$finance$pol$fr
 	@override String get erreurTarif => 'A zero rate would make the class free: enter an amount greater than 0.';
 	@override String erreurPlafond({required Object base}) => 'The hourly ceiling is below the base (${base}): enter at least the base. These two values only apply to versions before 19/10/2026.';
 	@override String erreurClassesMax({required Object objectif}) => 'The maximum is below the target (${objectif}): enter at least the target.';
-	@override String erreurMinimum({required Object capacite}) => 'The minimum exceeds the smallest class (${capacite}): it could never open. Enter at most this capacity.';
 	@override String erreurRemise({required Object tarif}) => 'The discount exceeds the rate (${tarif}): the monthly fee would become negative. Enter at most this amount.';
 	@override String parHeure({required Object montant}) => '${montant} / h';
 	@override String suffixeParHeure({required Object symbole}) => '${symbole} / h';
@@ -23702,7 +23702,8 @@ class _Traductions$admin$finance$pol$en extends Traductions$admin$finance$pol$fr
 	@override String get capaciteDebutant => 'Beginners\' class capacity';
 	@override String get capaciteDebutantDetail => 'Smaller, to follow each beginner closely.';
 	@override String get minimum => 'Opening minimum';
-	@override String get minimumDetail => 'Below it, a class does not open and the management is alerted.';
+	@override String get minimumDetail => 'The website and the app read this setting.';
+	@override String get minimumValeur => 'In Settings, Rules';
 	@override String get paiement => 'Payment';
 	@override String get paiementDetail => 'The payment method and the length of time a place is kept.';
 	@override String get railWeb => 'Web payment (Stripe)';

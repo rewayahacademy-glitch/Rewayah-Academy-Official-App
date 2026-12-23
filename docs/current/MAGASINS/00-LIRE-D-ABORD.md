@@ -1,7 +1,8 @@
 # L'application dans les magasins (Play Store, App Store) sans commission
 
-**Rien n'est prouvé sur un vrai téléphone.** La version Android est écrite et passe ses essais automatiques. Personne ne l'a
-encore ouverte sur un appareil. Rien n'a été envoyé à Google ni à Apple, aucun compte n'a été créé.
+**Ouverte sur un vrai Android par le directeur le 23/12/2026 : « App testée sur Android, ça marche. »** Un défaut trouvé :
+« Continuer avec Google » restait dans le navigateur. Corrigé le jour même (voir « Revenir dans l'application »), **à réessayer
+sur son téléphone**. Un cours entier n'a pas encore été essayé. Rien n'a été envoyé à Google ni à Apple, aucun compte créé.
 
 **La connexion par courriel** marche déjà dans le navigateur et dans l'application installée depuis le navigateur. Dans
 l'application d'un magasin, elle demandait une pièce de plus : elle est posée, elle reste à essayer sur un vrai téléphone, et
@@ -107,9 +108,16 @@ flutter build appbundle --release \
 
 **Les liens.** `https://app.rewayahacademy.com/…` s'ouvre dans l'application quand le site sert
 `/.well-known/assetlinks.json` avec le nom `com.rewayahacademy.rewayah_academy` et l'empreinte SHA-256 de la clé (Play Console,
-Intégrité de l'application). Sans ce fichier, le lien du courriel et « Continuer avec Google » finissent dans le navigateur ;
-**le code reçu par courriel, lui, marche sans ce fichier**. `web/vercel.json` renvoie toute adresse inconnue vers l'application :
+Intégrité de l'application). Sans ce fichier, un lien d'invitation s'ouvre dans le navigateur ; la connexion, elle, revient dans
+l'application (paragraphe suivant). `web/vercel.json` renvoie toute adresse inconnue vers l'application :
 vérifier que le fichier est servi tel quel.
+
+**Revenir dans l'application.** Google ne s'ouvre que dans le navigateur. Au retour, le service de connexion mène à
+`web/retour-application.html` (adresse déjà permise), qui rouvre l'application par `com.rewayahacademy.app://retour` avec un code
+à usage unique, sans valeur hors de l'application qui l'a demandé. Le lien du courriel suit le même chemin. Un navigateur peut
+refuser d'ouvrir une application sans un geste : la page porte alors le bouton « Ouvrir l'application ». Code :
+`lib/core/auth/retour_application.dart`. Un choix de compte Google sans navigateur demande la clé de signature : à revoir avec le
+Play Store.
 
 **Le code.** `lib/core/magasin/` : `VersionMagasin` (le seul endroit qui décide), `redirectionMagasin` (les adresses fermées),
 `cheminDuLienMagasin` (les liens). `main.dart` ne branche pas les ports d'argent. Un nouvel écran d'argent est attrapé par
@@ -120,7 +128,8 @@ vérifier que le fichier est servi tel quel.
 
 ## À essayer sur un vrai Android
 
-1. Se connecter avec le courriel : recevoir le message, entrer le code. Puis recommencer sans réseau : la phrase doit le dire.
+1. Se connecter avec le courriel : recevoir le message, entrer le code. Puis avec Google, puis par le lien du courriel : les deux
+   doivent revenir dans l'application. Recommencer sans réseau : la phrase doit le dire.
 2. Une famille à jour : aucun prix, aucun mot de paiement, de l'accueil au Compte.
 3. Une famille en retard : ce qui est écrit plus haut, et un message envoyé à la direction.
 4. Un cours entier : le son, le micro, l'écouteur, un appel reçu pendant le cours, l'écran qui s'éteint.

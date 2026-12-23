@@ -253,8 +253,17 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
+def poser_valeurs(tarifs: dict) -> None:
+    """Les nombres d'une classe, lus une fois dans les tarifs, pour les phrases de toutes les langues (langues.VALEURS)."""
+    c = tarifs_mod.politique_affichee(tarifs)["classes"]
+    langues_mod.poser_valeurs(c["ouvertureMinimum"], c["tailleEnfant"], c["tailleAdulte"])
+
+
+poser_valeurs(tarifs_mod.tarifs_depuis_fichier())   # avant toute construction (tests, apercu d'une page) : ceux du depot
+
+
 def load_content() -> tuple[dict[str, dict], dict]:
-    data = json.loads(CONTENT.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+    data = langues_mod.remplir(json.loads(CONTENT.read_text(encoding="utf-8"), object_pairs_hook=_unique_object))
     pages = data.get("pages")
     site = data.get("site")
     if not isinstance(pages, dict):
@@ -341,7 +350,7 @@ def valider_citations_arabes(route: str, section: dict) -> None:
 
 def load_direction(pages: dict[str, dict]) -> tuple[dict, dict]:
     """Direction artistique et images : chaque image citee existe, chaque route est connue."""
-    direction = json.loads(DIRECTION.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+    direction = langues_mod.remplir(json.loads(DIRECTION.read_text(encoding="utf-8"), object_pairs_hook=_unique_object))
     images = json.loads(IMAGES.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
     connues = images["images"]
     for ident, image in connues.items():
@@ -551,6 +560,8 @@ PETITS_MOTS_TEXTE = re.compile(rf"(?<![\w’'])((?i:{_PETITS_TEXTE})|\d+(?:,\d+)
 # devient insecable : le signe ne commence jamais une ligne, et le guillemet ne se separe pas de son mot.
 # Une duree reste entiere : « 1 h 30 » ne finit pas une ligne sur « 1 h ».
 _DUREE = re.compile(r"(?<!\d)(\d{1,2})[ \u00a0]h[ \u00a0](\d{2})(?!\d)")
+# « de 4 à 5 élèves » ne se coupe entre les deux nombres dans aucune langue (« class of 4 to 5 », « من 4 إلى 5 »).
+_FOURCHETTE = re.compile(r"(?<=\d) (à|to|a|aos|إلى) (?=\d)")
 # Un mot court ne se coupe pas a son trait d'union (« peut-il », « rendez-vous », « vous-même », « e-mail », « é-lhe ») : un
 # caractere invisible (U+2060, « word joiner ») suit le trait. Pas une balise : dans un bouton ou une ligne en flex, elle
 # separait le mot du reste (« Inscreva-sejá »). Pose apres la traduction : le dictionnaire cherche encore la phrase telle quelle.
@@ -577,7 +588,10 @@ def typographie_finale(page_html: str) -> str:
             elif nom not in _VIDES and not re.match(r"<(script|style|pre|textarea)\b", morceau, re.I):
                 pile.append((nom, bool(re.search(r'\blang="ar', morceau))))
             continue
-        if not morceau.strip() or any(arabe for _, arabe in pile):
+        if not morceau.strip():
+            continue
+        morceau = morceaux[i] = _FOURCHETTE.sub("\u00a0\\1\u00a0", morceau)
+        if any(arabe for _, arabe in pile):
             continue
         morceau = re.sub(r"(\d) %", "\\1\u00a0%", _DUREE.sub("\\1\u00a0h\u00a0\\2", morceau))
         morceaux[i] = re.sub(r"« ", "« ", re.sub(r" ([:;?!»])", " \\1", morceau))
@@ -983,13 +997,13 @@ def accueil_tarifs(page: dict, tarifs: dict) -> str:
     <article class="champ champ--enfant" data-revele>
       <h3>{titre_html("Enfants et adolescents")}</h3>
       <p class="champ__prix"><span class="champ__montant">{esc(enfant)}</span><span class="champ__periode">par mois{prix_seance(p, "tarifEnfantMineur")}</span></p>
-      <p class="champ__public">{texte_html(f"De {tarifs_mod.AGE_ENFANT_MIN} à {age - 1} ans. {duree('enfant')}, dans une classe de {c['tailleEnfant']} élèves au plus.")}</p>
+      <p class="champ__public">{texte_html(f"De {tarifs_mod.AGE_ENFANT_MIN} à {age - 1} ans. {duree('enfant')}, dans une classe de {c['ouvertureMinimum']} à {c['tailleEnfant']} élèves.")}</p>
       <p class="champ__plus">{texte_html("Et vous pouvez écouter une séance en silence, quand la classe est ouverte à l’observation.")}</p>
     </article>
     <article class="champ champ--adulte" data-revele>
       <h3>Adultes</h3>
       <p class="champ__prix"><span class="champ__montant">{esc(adulte)}</span><span class="champ__periode">par mois{prix_seance(p, "tarifAdulteMineur")}</span></p>
-      <p class="champ__public">{texte_html(f"{age} ans et plus. {duree('adulte')}, dans une classe de {c['tailleAdulte']} élèves au plus.")}</p>
+      <p class="champ__public">{texte_html(f"{age} ans et plus. {duree('adulte')}, dans une classe de {c['ouvertureMinimum']} à {c['tailleAdulte']} élèves.")}</p>
     </article>
   </div>
   <ul class="deux-champs__communs" data-revele-enfants>{"".join(f"<li>{texte_html(l)}</li>" for l in communs)}</ul>
@@ -1252,13 +1266,12 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
     if haut == "chiffres":
         # Comment ca marche s'ouvre aussi sur la taille des classes, en grands chiffres tires de la grille tarifaire :
         # la phrase de sa bande (direction.json) est dite ici, et la bande n'est plus posee plus bas.
-        # Le maximum seulement : le nombre d'inscrits qui ouvre une classe est un reglage de la direction que
-        # tarifs_publics() ne rend pas a jour (3 au lieu de 4, 23/12/2026) ; le site ne l'annonce plus.
         classes = tarifs_mod.politique_affichee(tarifs)["classes"]
-        lignes = "".join(f'<p class="entete-chiffres__bloc"><span class="entete-chiffres__nombre">{taille}</span>'
+        ouverture = classes["ouvertureMinimum"]
+        lignes = "".join(f'<p class="entete-chiffres__bloc"><span class="entete-chiffres__nombre">{ouverture}\u00a0{_t("à")}\u00a0{taille}</span>'
                          f'<span class="entete-chiffres__libelle">{esc(libelle)}</span></p>'
-                         for taille, libelle in ((classes["tailleEnfant"], "enfants au plus par classe"),
-                                                 (classes["tailleAdulte"], "adultes au plus par classe")))
+                         for taille, libelle in ((classes["tailleEnfant"], "enfants par classe"),
+                                                 (classes["tailleAdulte"], "adultes par classe")))
         bande = reglage.get("bande") or {}
         sous = f'<p class="entete-chiffres__sous">{texte_html(bande["sous"])}</p>' if bande.get("sous") else ""
         return (f'<section class="entete-page entete-page--haut-chiffres">{texte}'
@@ -1878,7 +1891,7 @@ def charger_pages_langue(langue: str, pages_fr: dict[str, dict]) -> dict[str, di
     """Les pages d'une autre langue : memes routes que le francais (en cles), memes sections (memes identifiants, dans le
     meme ordre) : une langue n'existe que complete, jamais de page a moitie traduite. Un article a paraitre, absent du
     francais de cette construction, l'est aussi ici (sa page et les liens qui y menent)."""
-    data = json.loads(langues_mod.fichier_pages(langue).read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+    data = langues_mod.remplir(json.loads(langues_mod.fichier_pages(langue).read_text(encoding="utf-8"), object_pairs_hook=_unique_object))
     toutes = data.get("pages")
     if not isinstance(toutes, dict):
         raise ValueError(f"pages.{langue}.json needs a pages object")
@@ -1916,6 +1929,7 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
     if tarifs is None:
         # Lecture a la construction seulement : le HTML produit ne contient ni adresse ni cle.
         tarifs, _origine = tarifs_mod.charger_tarifs(env=env)
+    poser_valeurs(tarifs)
     if avis is None:
         avis, _origine_avis = avis_mod.charger_avis(env=env)
     _AVIS_SOURCE["v"] = avis_mod.source_directe(env)

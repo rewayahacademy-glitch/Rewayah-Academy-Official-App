@@ -184,9 +184,7 @@ class LectureDeLaBase(unittest.TestCase):
         self.assertNotIn(f"55{NBSP}$ par mois", texte_fiches)
         recrutement = (sortie / "fr" / "recrutement.html").read_text(encoding="utf-8")
         # La paie des enseignants reste dans l'application (directeur, 06/11/2026) : aucun montant ni pourcentage de paie.
-        # La taille maximale seulement (23/12/2026) : le nombre d'inscrits qui ouvre une classe est un reglage du directeur
-        # (`groupe.minimum_lancement`, 4) que la base ne publie pas a jour (tarifs_publics rend 3).
-        self.assertIn("classes de 6 élèves au plus", recrutement.replace(NBSP, " "))
+        self.assertIn("classes de 4 à 6 élèves", recrutement.replace(NBSP, " "))
         for interdit in ("par mois pour une classe", "47", "550", "141", "avant le 5"):
             self.assertNotIn(interdit, re.sub(r"<[^>]+>", " ", recrutement.split("<main", 1)[1]).replace(NBSP, " "))
         for interdit in (faux.url, "127.0.0.1", "cle-secrete-de-test", "apikey", "rpc/tarifs_publics"):

@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../../core/auth/anti_robot.dart';
 import '../../core/auth/navigateur_integre.dart';
+import '../../core/auth/retour_application.dart';
 import '../../core/auth/service_auth.dart';
 import '../../core/config/env.dart';
 import '../../core/i18n/strings.g.dart';
@@ -197,6 +198,11 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   /// tant qu'elle l'est ([_Saisie.googleEnCours]).
   bool _googleDemande = false;
 
+  /// Le bouton de Google attend : la fenetre vient de s'ouvrir, ou
+  /// l'application installee vient d'etre rouverte et la session arrive.
+  bool get _attenteGoogle =>
+      _googleDemande || retourConnexion.value == EtatRetourConnexion.enCours;
+
   /// Au retour sur la page sans session (fenetre de Google fermee, page rendue
   /// par le bouton « Retour » du navigateur), le bouton de Google redevient
   /// pressable au lieu de rester en attente.
@@ -222,7 +228,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
           : SituationEntree.envoye;
     }
     if (_erreur != null) return _praxisErreur ?? SituationEntree.serveur;
-    if (_googleDemande) return SituationEntree.googleOuverte;
+    if (_attenteGoogle) return SituationEntree.googleOuverte;
     if (_praxisReseau != null) return _praxisReseau!;
     if (_courriel.text.isNotEmpty) return SituationEntree.saisie;
     return sessionTermineeParLeServeur.value
@@ -325,6 +331,12 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
         if (_googleDemande && mounted) setState(() => _googleDemande = false);
       },
     );
+    retourConnexion.addListener(_surRetourConnexion);
+    if (retourConnexion.value == EtatRetourConnexion.echec) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (Duration _) => _surRetourConnexion(),
+      );
+    }
     // La page d'entree est vue (sans donnee personnelle).
     ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.accueilVue);
     _controle = ref.read(fabriqueControleurAntiRobotProvider)();
@@ -380,6 +392,26 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
     }
   }
 
+  /// Le retour du navigateur dans l'application installee avance, ou echoue :
+  /// l'echec se dit une fois, la ou la personne se trouve.
+  void _surRetourConnexion() {
+    if (!mounted) return;
+    if (retourConnexion.value != EtatRetourConnexion.echec) {
+      setState(() {});
+      return;
+    }
+    setState(() {
+      _praxisErreur = SituationEntree.serveur;
+      if (_envoye) {
+        _erreurRenvoi = t.connexion.retourNonAbouti;
+      } else {
+        _echecGoogle = true;
+        _erreur = t.connexion.retourNonAbouti;
+      }
+    });
+    retourConnexion.value = EtatRetourConnexion.aucun;
+  }
+
   /// Le controle anti-robot de l'ecran : pose seulement quand une cle publique
   /// est reglee.
   late final ControleurAntiRobot _controle;
@@ -387,6 +419,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   @override
   void dispose() {
     _cycle.dispose();
+    retourConnexion.removeListener(_surRetourConnexion);
     _courriel.dispose();
     _code.dispose();
     _motDePasse.dispose();
@@ -578,7 +611,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
 
   Future<void> _google() async {
     // Un second appui pendant la demande ne relance rien.
-    if (_googleDemande) return;
+    if (_attenteGoogle) return;
     ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.modeGoogle);
     setState(() {
       _erreur = null;
@@ -722,7 +755,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
                   (_praxisErreur == SituationEntree.serveur ||
                       _praxisErreur == SituationEntree.horsLigne),
               envoi: _envoi,
-              googleEnCours: _googleDemande,
+              googleEnCours: _attenteGoogle,
               onChanged: () => setState(() {}),
               onSoumettre: () => unawaited(_soumettre()),
               onGoogle: () => unawaited(_google()),

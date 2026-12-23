@@ -167,7 +167,7 @@
   },
   "/fr/familles": {
    "title": "Aulas de Alcorão online para crianças, a partir dos 6 anos | Rewayah",
-   "description": "Três sessões por semana com o mesmo professor, numa turma de 5 alunos no máximo. Acompanhe os progressos do seu filho a partir do espaço da família.",
+   "description": "Três sessões por semana com o mesmo professor, numa turma de {ouverture} a {enfants} alunos. Acompanhe os progressos do seu filho a partir do espaço da família.",
    "h1": "Aulas de Alcorão para o seu filho",
    "intro": "A partir dos 6 anos, numa turma pequena, sempre com o mesmo professor. E pode acompanhar tudo a partir do telemóvel, esteja onde estiver.",
    "sections": [
@@ -1518,7 +1518,7 @@
      "title": "Como funcionam as turmas da Rewayah Academy",
      "paragraphs": [
       "Foi sobre este princípio que a Rewayah Academy construiu as suas turmas. Cada aluno entra numa turma estável, com o mesmo professor e o mesmo horário todas as semanas. A turma avança em conjunto, etapa a etapa, e cada etapa tem uma duração prevista e um prazo máximo: o programa avança, não se arrasta.",
-      "Para crianças e adolescentes, dos 6 aos 17 anos: três sessões de uma hora por semana, com cinco minutos de pausa incluídos, numa turma de 5 alunos no máximo. Para adultos: três sessões de uma hora e meia por semana, com dez minutos de pausa incluídos, numa turma de 6 alunos no máximo. Uma turma abre quando há inscritos suficientes.",
+      "Para crianças e adolescentes, dos 6 aos 17 anos: três sessões de uma hora por semana, com cinco minutos de pausa incluídos, numa turma de {ouverture} a {enfants} alunos. Para adultos: três sessões de uma hora e meia por semana, com dez minutos de pausa incluídos, numa turma de {ouverture} a {adultes} alunos. Uma turma abre quando há {ouverture} inscritos.",
       "Quem parte do zero começa pelas bases: as letras, a leitura com vogais, a leitura no Alcorão e, depois, Al-Fatiha e as suratas curtas, de An-Nas a Az-Zalzalah. Se o aluno for uma criança e a turma aceitar ouvintes, o pai, a mãe ou o encarregado de educação pode entrar em silêncio: até duas visitas por sessão, de dois minutos no máximo cada uma, ou seja, nunca mais de quatro minutos. Depois de cada sessão, recebe o relatório do professor.",
       "Se a nossa maneira não lhe servir, há outras, a cargo de outras pessoas."
      ],
@@ -2050,64 +2050,64 @@
   },
   "/fr/protection-des-enfants": {
    "title": "Proteção das crianças | Rewayah Academy",
-   "description": "Como a Rewayah Academy protege as crianças nas suas aulas, e como nos falar de uma preocupação.",
+   "description": "Como a Rewayah Academy protege os alunos menores e como comunicar uma preocupação.",
    "h1": "Proteção das crianças",
-   "intro": "Versão 2026-10-v1, de 18 de outubro de 2026. Os menores têm aulas sob a responsabilidade de um adulto. Estas são as regras que aplicamos e a forma de nos falar de uma preocupação.",
+   "intro": "Versão 2026-10-v1, texto de 18 de outubro de 2026. Os alunos menores frequentam as aulas sob a responsabilidade de um adulto. Eis as regras que aplicamos e como nos comunicar uma preocupação.",
    "sections": [
     {
      "id": "s1",
      "title": "Um adulto responsável",
      "paragraphs": [
-      "Nenhuma criança acede às aulas sem um encarregado de educação adulto e autorizado. É ele que trata da inscrição, dos consentimentos e dos pagamentos.",
-      "A modalidade para crianças vai dos 6 aos 17 anos. Nenhum menor entra numa Turma de adultos.",
-      "Dos 6 aos 9 anos, a Interface guiada já vem ativada: ecrãs mais simples, com botões grandes."
+      "Uma criança não acede às aulas sem um responsável adulto autorizado. A inscrição, os acordos e os pagamentos cabem ao responsável.",
+      "A fórmula para crianças vai dos 6 aos 17 anos. Nenhum menor é colocado numa Turma de adultos.",
+      "Dos 6 aos 9 anos, a Interface guiada está ativada por defeito: páginas mais simples, com botões grandes."
      ]
     },
     {
      "id": "s2",
      "title": "Durante as sessões",
      "paragraphs": [
-      "A criança aprende com poucos colegas e com o mesmo professor.",
-      "Nenhuma sala tem um link público. Entra-se com a própria conta, depois de o servidor confirmar o acesso.",
-      "O pai ou a mãe pode assistir em silêncio à sessão do filho. A criança é avisada.",
-      "Um responsável pelo controlo de qualidade pode assistir às sessões. Um aviso na sala lembra essa possibilidade.",
-      "Por agora, as aulas não são gravadas. Se isso mudar, avisamos previamente o encarregado de educação."
+      "A criança tem aulas com um pequeno número de alunos e com o mesmo professor fixo.",
+      "Não há link público para uma sala. Entra-se pela própria conta, com um acesso dado pelo servidor.",
+      "O pai ou a mãe pode observar em silêncio a aula do seu filho. A criança em causa é informada.",
+      "Um responsável pelo controlo de qualidade pode assistir às sessões. Uma indicação lembra-o na sala.",
+      "Atualmente, as aulas não são gravadas. Se isso mudar, o responsável será informado antes."
      ]
     },
     {
      "id": "s3",
      "title": "Os professores",
      "paragraphs": [
-      "Os professores assinam um contrato e uma política de controlo. O documento de identificação fica guardado num espaço privado, separado das fotografias que se veem na aula."
+      "Os professores assinam um contrato e uma política de controlo. O seu documento de identificação é guardado num espaço privado, separado das fotografias visíveis na turma."
      ]
     },
     {
      "id": "s4",
      "title": "As informações da criança",
      "paragraphs": [
-      "As informações de uma criança não são públicas, e as outras famílias não as podem ver.",
-      "O código pessoal do aluno fica guardado no aparelho dele.",
-      "Veja também a página Privacidade."
+      "As informações de uma criança não são públicas nem visíveis para as outras famílias.",
+      "O código pessoal do aluno fica no seu aparelho.",
+      "Ver também o texto Privacidade."
      ]
     },
     {
      "id": "s5",
-     "title": "Se tiver alguma preocupação",
+     "title": "Comunicar uma preocupação",
      "paragraphs": [
-      "Escreva-nos. Conte-nos o que viu, quando e em que Turma.",
+      "Se alguma coisa o preocupar, escreva-nos. Diga o que viu, quando e em que Turma.",
       "Em caso de perigo imediato, contacte primeiro os serviços de emergência do seu país.",
       "Para qualquer questão, escreva para support@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Escrever à nossa equipa",
+       "label": "Escrever ao apoio",
        "href": "mailto:support@rewayahacademy.com"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Escrever à nossa equipa",
+    "label": "Contactar o apoio",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2115,35 +2115,35 @@
   },
   "/fr/legal/mentions": {
    "title": "Aviso legal | Rewayah Academy",
-   "description": "Quem gere a Rewayah Academy e como a contactar.",
+   "description": "Quem explora a Rewayah Academy e como a contactar.",
    "h1": "Aviso legal",
-   "intro": "Versão 2026-10-v1, de 18 de outubro de 2026. Quem gere a Rewayah Academy e como a contactar.",
+   "intro": "Versão 2026-10-v1, texto de 18 de outubro de 2026. Eis quem explora a Rewayah Academy e como a contactar.",
    "sections": [
     {
      "id": "s1",
-     "title": "Quem gere o serviço",
+     "title": "Quem explora o serviço",
      "paragraphs": [
-      "A Rewayah Academy dá aulas de Alcorão por videochamada, em Turmas estáveis: os mesmos alunos, o mesmo horário todas as semanas e o mesmo professor.",
-      "Denominação social: Rewayah Academy Ltd",
+      "A Rewayah Academy oferece aulas de Alcorão por videochamada, em Turmas estáveis: os mesmos alunos, um horário que volta todas as semanas e um professor fixo.",
+      "Empresa: Rewayah Academy Ltd",
       "Número de registo: 16624644, Inglaterra e País de Gales",
       "Sede: 71-75 Shelton Street, Covent Garden, Londres WC2H 9JQ, Reino Unido"
      ]
     },
     {
      "id": "s2",
-     "title": "Como nos contactar",
+     "title": "Contactar-nos",
      "paragraphs": [
-      "Há um único endereço para qualquer pergunta sobre o serviço, sobre estes textos ou sobre as suas informações.",
-      "Escreva para support@rewayahacademy.com."
+      "Um único endereço para as suas questões sobre o serviço, sobre estes textos e sobre as suas informações.",
+      "Para qualquer questão, escreva para support@rewayahacademy.com."
      ]
     },
     {
      "id": "s3",
      "title": "Alojamento e serviços técnicos",
      "paragraphs": [
-      "Recorremos a prestadores de serviços técnicos para o alojamento das páginas web, a base de dados e o início de sessão, a videochamada das sessões, o armazenamento privado dos ficheiros e os pagamentos.",
-      "Base de dados e início de sessão: Supabase Inc. (supabase.com). Aplicação e páginas web: Vercel Inc. (vercel.com). Nome de domínio: Cloudflare, Inc. (cloudflare.com).",
-      "A base de dados está alojada na Irlanda, na União Europeia. Outros prestadores podem tratar certas informações fora do Reino Unido; essas transferências têm as garantias que a lei exige."
+      "O serviço recorre a prestadores técnicos: o alojamento das páginas web, a base de dados e a ligação das contas, a videochamada das sessões, o armazenamento privado dos ficheiros e um prestador de pagamentos.",
+      "Base de dados e ligação das contas: Supabase Inc. (supabase.com). Aplicação e páginas web: Vercel Inc. (vercel.com). Nome de domínio: Cloudflare, Inc. (cloudflare.com).",
+      "A base de dados está alojada na Irlanda, na União Europeia. Outros prestadores podem tratar certas informações fora do Reino Unido: essas transferências seguem as garantias previstas na lei."
      ]
     },
     {
@@ -2158,12 +2158,12 @@
      "id": "s4",
      "title": "Estes textos",
      "paragraphs": [
-      "Cada texto jurídico indica a sua versão e a sua data no topo da página. Quando um texto muda, a nova versão substitui a anterior a partir da data indicada."
+      "Cada texto jurídico indica a sua versão e a sua data, no topo da página. Quando um texto muda, a nova versão substitui a anterior na data indicada."
      ]
     }
    ],
    "cta": {
-    "label": "Escrever à nossa equipa",
+    "label": "Contactar o apoio",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2171,25 +2171,25 @@
   },
   "/fr/legal/conditions": {
    "title": "Condições de utilização e de venda | Rewayah Academy",
-   "description": "As regras para usar a Rewayah Academy e para comprar as suas aulas.",
+   "description": "As regras de utilização do serviço e de venda dos cursos da Rewayah Academy.",
    "h1": "Condições de utilização e de venda",
-   "intro": "Versão 2026-11-v2, de 6 de novembro de 2026, atualizada em 23 de dezembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as por inteiro: são curtas.",
+   "intro": "Versão 2026-11-v2, texto de 6 de novembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as na íntegra: são curtas.",
    "sections": [
     {
      "id": "s1",
      "title": "O serviço",
      "paragraphs": [
-      "A Rewayah Academy dá aulas de Alcorão por videochamada. Cada aluno entra numa Turma: poucos alunos, um horário fixo todas as semanas e o mesmo professor.",
-      "Há duas modalidades: a das crianças, dos 6 aos 17 anos, e a dos adultos, a partir dos 18 anos. Nenhum menor entra numa Turma de adultos.",
-      "Uma Turma abre quando há alunos inscritos em número suficiente. O primeiro mês paga-se ao enviar o pedido; fica guardado para o aluno e só começa a contar a partir da primeira sessão. Devolvemos-lhe esse valor por inteiro se a Turma não chegar a abrir, ou se retirar o pedido antes da primeira sessão."
+      "A Rewayah Academy oferece aulas de Alcorão por videochamada. Cada aluno é colocado numa Turma: um pequeno número de alunos, um horário recorrente e um professor fixo.",
+      "Há duas fórmulas: a fórmula para crianças, dos 6 aos 17 anos, e a fórmula para adultos, a partir dos 18 anos. Nenhum menor é colocado numa Turma de adultos.",
+      "Uma Turma abre quando há alunos inscritos suficientes. Até lá, fica em lista de espera e nada é cobrado."
      ]
     },
     {
      "id": "s2",
      "title": "Conta e acesso",
      "paragraphs": [
-      "Uma criança é inscrita e acompanhada por um encarregado de educação adulto, que decide por ela. Veja Proteção das crianças.",
-      "Deve dar informações exatas e não partilhar os seus dados de acesso. Nas sessões entra-se com a própria conta, nunca por um link público."
+      "Uma criança é inscrita e acompanhada por um responsável adulto, que decide por ela. Ver o texto Proteção das crianças.",
+      "Fornece informações exatas e guarda os seus acessos para si. Entra-se numa sessão pela própria conta, nunca por um link público."
      ],
      "links": [
       {
@@ -2202,25 +2202,25 @@
      "id": "s3",
      "title": "As sessões",
      "paragraphs": [
-      "As sessões realizam-se a uma hora fixa, com o mesmo professor. Estar presente e chegar a horas faz parte do compromisso.",
-      "Uma sessão encurtada continua a ser devida se o aluno tiver estado presente durante tempo suficiente. Uma sessão cancelada pela academia ou pelo professor é substituída por outra.",
-      "Um responsável pelo controlo de qualidade pode assistir às sessões sem ser visto. Por agora, as aulas não são gravadas; se isso mudar, avisamos antes.",
-      "O pai, a mãe ou o encarregado de educação pode assistir em silêncio à sessão da criança quando a turma aceita ouvintes: até duas visitas por sessão, de dois minutos no máximo cada uma, ou seja, nunca mais de quatro minutos. Uma visita interrompida antes do fim também conta. A criança e o professor são avisados; os outros alunos não veem nada."
+      "As sessões decorrem a horário fixo, com o mesmo professor. Estar presente e chegar a horas faz parte do compromisso.",
+      "Uma sessão encurtada continua a ser devida se o aluno esteve presente tempo suficiente. Uma sessão cancelada pela academia ou pelo professor é substituída.",
+      "Um responsável pelo controlo de qualidade pode assistir às sessões sem ser visto. Atualmente, as aulas não são gravadas; se isso mudar, avisá-lo-emos antes.",
+      "O pai ou a mãe pode observar em silêncio a sessão do seu filho, quando a turma está aberta à observação: duas visitas de dois minutos, no máximo, por sessão, ou seja, quatro minutos no máximo. Uma visita interrompida antes do fim conta. A criança e o professor são avisados; os outros alunos não veem nada."
      ]
     },
     {
      "id": "s4",
      "title": "Preço e pagamento",
      "paragraphs": [
-      "Os preços estão na página Preços e na aplicação, ao escolher uma modalidade. Estão em dólares americanos, sem impostos incluídos.",
-      "Cada mês é uma compra à parte, que a própria família paga na aplicação. O sistema calcula os descontos na fatura da família.",
-      "Os pagamentos são tratados por um prestador de serviços de pagamento.",
-      "Não há aula experimental gratuita. Paga-se no início. Se as aulas não forem o que procura, pode parar nos 14 dias seguintes ao pagamento e devolvemos-lhe o que pagou, menos o valor das sessões já frequentadas.",
-      "Para parar, pedir um reembolso ou saber o que acontece com um pagamento em atraso, veja Cancelamento e reembolso."
+      "Os preços constam da página Preços e da aplicação, no momento de escolher uma fórmula. Estão em dólares americanos e sem impostos.",
+      "Cada mês é uma compra à parte: é a família que a paga na aplicação. Os descontos são calculados pelo sistema na fatura da família.",
+      "O pagamento é feito através de um prestador de pagamentos.",
+      "Não há aula experimental gratuita. O pagamento é feito no início. Se a aula não lhe convier, pode parar nos 14 dias seguintes ao pagamento: reembolsamos o que pagou, menos as sessões já frequentadas.",
+      "Para parar, ser reembolsado ou pagar com atraso, ver o texto Cancelamento e reembolso."
      ],
      "links": [
       {
-       "label": "Ver preços",
+       "label": "Ver os preços",
        "href": "/fr/tarifs"
       },
       {
@@ -2233,14 +2233,14 @@
      "id": "s5",
      "title": "Respeito na sessão",
      "paragraphs": [
-      "Todos devem tratar com respeito o professor e os outros alunos, no que dizem e no que fazem."
+      "Cada um comporta-se com respeito para com o professor e os outros alunos, nas palavras como nos gestos."
      ]
     },
     {
      "id": "s6",
      "title": "As suas informações",
      "paragraphs": [
-      "A página Privacidade explica como usamos as suas informações."
+      "A forma como utilizamos as suas informações é explicada no texto Privacidade."
      ],
      "links": [
       {
@@ -2253,13 +2253,13 @@
      "id": "s7",
      "title": "Lei aplicável",
      "paragraphs": [
-      "Estas condições regem-se pela lei de Inglaterra e do País de Gales, e são competentes os tribunais de Inglaterra e do País de Gales. Se for consumidor, mantém a proteção das regras imperativas do país onde reside.",
-      "Direito de livre resolução: pode cancelar nos 14 dias seguintes ao pagamento, sem indicar o motivo. Devolvemos-lhe então o que pagou, menos o valor das sessões já frequentadas (veja Cancelamento e reembolso)."
+      "Lei de Inglaterra e do País de Gales, tribunais de Inglaterra e do País de Gales. Se for consumidor, mantém a proteção das regras imperativas do seu país de residência.",
+      "Direito de desistência: pode cancelar nos 14 dias seguintes ao pagamento, sem indicar motivo. É então reembolsado do que pagou, menos as sessões já frequentadas (ver o texto Cancelamento e reembolso)."
      ]
     }
    ],
    "cta": {
-    "label": "Escrever à nossa equipa",
+    "label": "Contactar o apoio",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2267,83 +2267,83 @@
   },
   "/fr/legal/annulation-remboursement": {
    "title": "Cancelamento e reembolso | Rewayah Academy",
-   "description": "Como deixar as aulas, o que é reembolsado e o que acontece se um pagamento não chegar.",
+   "description": "Parar, ser reembolsado, e o que acontece se um pagamento não chegar.",
    "h1": "Cancelamento e reembolso",
-   "intro": "Versão 2026-11-v2, de 6 de novembro de 2026, atualizada em 23 de dezembro de 2026. Pode parar quando quiser. Explicamos aqui o que reembolsamos, o que não reembolsamos e o que acontece se um pagamento não chegar.",
+   "intro": "Versão 2026-11-v2, texto de 6 de novembro de 2026. Pode parar quando quiser. Eis o que é reembolsado, o que não é, e o que acontece se um pagamento não chegar.",
    "sections": [
     {
      "id": "s1",
-     "title": "Prazo de livre resolução",
+     "title": "Prazo de desistência",
      "paragraphs": [
-      "Paga-se no início. Se as aulas não forem o que procura, pode parar nos 14 dias seguintes ao pagamento e devolvemos-lhe o que pagou, menos o valor das sessões já frequentadas.",
-      "Não há aula experimental gratuita. O prazo de livre resolução conta-se a partir do pagamento, e a sua duração é a que fixa a política de preços em vigor (página Preços).",
-      "Passado esse prazo, o mês que já começou é devido."
+      "O pagamento é feito no início. Se a aula não lhe convier, pode parar nos 14 dias seguintes ao pagamento: reembolsamos o que pagou, menos as sessões já frequentadas.",
+      "Não há aula experimental gratuita. O prazo de desistência conta a partir do pagamento; a sua duração é a da política de preços em vigor (página Preços).",
+      "Depois deste prazo, o mês começado é devido."
      ]
     },
     {
      "id": "s2",
-     "title": "Deixar as aulas",
+     "title": "Parar as aulas",
      "paragraphs": [
-      "Pode deixar as aulas quando quiser, sem dar motivos e sem custos. Continuam até ao fim do mês já pago.",
-      "Se pagou vários meses antecipadamente, mantém o direito de parar depois do prazo de livre resolução. Os meses que já começaram são contados ao preço mensal normal, e devolvemos-lhe o resto.",
-      "Quem se inscreve com o mês já começado paga apenas as sessões que faltam nesse mês."
+      "Pode parar quando quiser, sem dar motivos e sem custos. As aulas continuam até ao fim do mês já pago.",
+      "Depois do prazo de desistência, se pagou vários meses antecipadamente, parar continua a ser um direito. Os meses começados são contados ao preço mensal normal, e o resto é reembolsado.",
+      "Uma inscrição a meio do mês paga apenas as sessões que faltam nesse mês."
      ]
     },
     {
      "id": "s3",
      "title": "Faltas e sessões canceladas",
      "paragraphs": [
-      "Uma sessão a que se falta não é reembolsada: o lugar está reservado para o aluno numa Turma fixa.",
-      "Uma sessão cancelada pela academia ou pelo professor é substituída por outra.",
-      "Se a Turma não chegar a abrir, ou se retirar o pedido antes da primeira sessão, devolvemos-lhe por inteiro o primeiro mês que pagou com o pedido."
+      "Um lugar não utilizado não é reembolsado: está reservado para o aluno numa Turma fixa.",
+      "Uma sessão cancelada pela academia ou pelo professor é substituída.",
+      "Se a Turma não abrir por falta de inscritos, nada é cobrado."
      ]
     },
     {
      "id": "s4",
      "title": "Pagamento em atraso",
      "paragraphs": [
-      "Antes de o mês começar, enviamos-lhe lembretes automáticos.",
-      "Se o mês não for pago, o aluno ainda pode ter aulas nos primeiros dias; depois, deixa de ter acesso às sessões.",
-      "Se o pagamento continuar sem chegar, o acesso às sessões e aos recursos é suspenso. O seu espaço continua aberto para ver o perfil e o histórico, e para pagar. Guardamos o lugar durante algum tempo.",
-      "Depois, o lugar fica livre para quem está na lista de espera. O regresso continua a ser possível, sem custos adicionais, numa nova Turma.",
-      "As datas exatas são as que fixa a política de preços em vigor (página Preços)."
+      "Antes do início do mês, recebe lembretes automáticos.",
+      "Se o mês não for pago, o aluno ainda tem aulas nos primeiros dias; depois, o acesso às sessões para.",
+      "Se o pagamento continuar sem chegar, o acesso às sessões e aos recursos é suspenso. O espaço continua aberto para ver o perfil e o histórico e para pagar. O lugar é guardado durante algum tempo.",
+      "Depois, o lugar fica disponível para a lista de espera. O regresso continua possível sem custos, numa nova Turma.",
+      "As datas exatas são as da política de preços em vigor (página Preços)."
      ]
     },
     {
      "id": "s5",
-     "title": "A passagem para a modalidade de adultos",
+     "title": "Passagem à fórmula para adultos",
      "paragraphs": [
-      "Um aluno que faz 18 anos passa para a modalidade de adultos no mês seguinte. Avisamos o encarregado de educação com antecedência."
+      "Um aluno que faz 18 anos passa à fórmula para adultos no mês seguinte. O pai ou a mãe é avisado com antecedência."
      ]
     },
     {
      "id": "litige",
      "title": "Contestar um pagamento junto do banco",
      "paragraphs": [
-      "Se contestar um pagamento junto do seu banco, o prestador de serviços de pagamento retira o dinheiro à academia logo que a análise começa. Enquanto a análise durar, o acesso dos alunos em causa fica suspenso.",
+      "Se contestar um pagamento junto do seu banco, o prestador de pagamentos retira o dinheiro à academia logo no início da análise. O acesso dos alunos em causa é então suspenso durante a análise.",
       "Se o banco der razão à academia, o acesso é restabelecido.",
-      "Se o banco lhe der razão, o pagamento é tratado como totalmente reembolsado. Os encargos que o prestador de serviços de pagamento cobra à academia pela contestação são acrescentados ao valor que a sua família tem a pagar.",
-      "Antes de contestar, escreva-nos: pedir-nos um reembolso não custa nada."
+      "Se o banco lhe der razão, o pagamento é tratado como reembolsado. As despesas que o prestador de pagamentos cobra à academia pela contestação são acrescentadas ao saldo da sua família.",
+      "Antes de contestar, escreva-nos: um pedido de reembolso feito à academia não custa nada."
      ]
     },
     {
      "id": "s6",
-     "title": "Como fazer o pedido",
+     "title": "Fazer um pedido",
      "paragraphs": [
-      "Para deixar as aulas ou pedir um reembolso, escreva-nos com o nome da conta e, se quiser, o motivo.",
-      "Escreva para support@rewayahacademy.com.",
-      "O reembolso é feito para o meio de pagamento que utilizou, nos 14 dias seguintes ao seu pedido."
+      "Para cancelar ou pedir um reembolso, escreva-nos indicando o nome da conta e o motivo.",
+      "Para qualquer questão, escreva para support@rewayahacademy.com.",
+      "O reembolso é feito no meio de pagamento utilizado, nos 14 dias seguintes ao seu pedido."
      ],
      "links": [
       {
-       "label": "Escrever à nossa equipa",
+       "label": "Escrever ao apoio",
        "href": "mailto:support@rewayahacademy.com"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Escrever à nossa equipa",
+    "label": "Contactar o apoio",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2353,13 +2353,13 @@
    "title": "Privacidade | Rewayah Academy",
    "description": "Que informações a Rewayah Academy guarda, porquê, e os seus direitos.",
    "h1": "Privacidade",
-   "intro": "Versão 2026-11-v2, de 20 de novembro de 2026. Só guardamos o que é preciso para dar as aulas. Aqui dizemos o que guardamos, porquê, e como o pode controlar.",
+   "intro": "Versão 2026-11-v2, texto de 20 de novembro de 2026. Guardamos apenas o que serve para dar as aulas. Eis que informações, porquê e como as controlar.",
    "sections": [
     {
      "id": "s1",
      "title": "Quem é responsável",
      "paragraphs": [
-      "A Rewayah Academy Ltd decide porquê e como as suas informações são utilizadas. Os contactos da academia estão no Aviso legal.",
+      "A Rewayah Academy Ltd decide porquê e como as suas informações são utilizadas. Os seus contactos estão no Aviso legal.",
       "Representante na União Europeia: Rewayah Academy.",
       "Para qualquer questão, escreva para support@rewayahacademy.com."
      ],
@@ -2375,20 +2375,20 @@
      "title": "O que recolhemos",
      "paragraphs": [
       "Para criar uma conta: o nome, o endereço de e-mail, a língua da interface, o país de residência e o fuso horário.",
-      "De um aluno: a data de nascimento, que usamos para escolher a modalidade certa e as regras próprias dos menores.",
+      "Para um aluno: a data de nascimento, que serve para escolher a fórmula certa e as regras próprias dos menores.",
       "Facultativo: fotografia, telefone, morada, nível, preferências de horário.",
-      "Durante as aulas: a presença, o caderno de acompanhamento e os progressos do aluno.",
-      "Para pagar: os meses pagos e as faturas. O pagamento em si é feito através de um prestador de serviços de pagamento.",
+      "Durante as aulas: a presença, o caderno de transmissão e o progresso do aluno.",
+      "Para pagar: os meses pagos e as faturas. O pagamento em si é feito através de um prestador de pagamentos.",
       "Para um professor: um documento de identificação, guardado à parte num espaço privado.",
-      "Os seus consentimentos: a versão de cada texto aceite e a data.",
+      "Os seus acordos: a versão de cada texto aceite e a data.",
       "Relatórios de erros técnicos, sem captura de ecrã, sem nome e sem identidade."
      ]
     },
     {
      "id": "s3",
-     "title": "Para que as utilizamos",
+     "title": "Porque as utilizamos",
      "paragraphs": [
-      "Formar as Turmas e dar as aulas.",
+      "Formar as Turmas e assegurar as aulas.",
       "Acompanhar a presença e o progresso.",
       "Faturar as aulas.",
       "Proteger os alunos e controlar a qualidade das sessões.",
@@ -2402,8 +2402,8 @@
      "paragraphs": [
       "Uma família só vê as suas próprias informações. As informações de uma criança nunca são públicas e nunca são mostradas às outras famílias.",
       "O professor vê os seus alunos e as suas Turmas. A direção vê o que é necessário para gerir as inscrições, as Turmas e os pagamentos. Estes acessos são definidos do lado do servidor.",
-      "Um responsável pelo controlo de qualidade pode assistir às sessões. Os acessos a informações sensíveis ficam registados.",
-      "Um assistente digital chamado Praxis ajuda a academia a responder às famílias e aos candidatos nas mensagens da aplicação. O perfil do Praxis indica que se trata de uma inteligência artificial. O Praxis lê a sua candidatura e as suas mensagens, mas não os seus contactos, o seu documento de identificação, a sua fotografia nem os seus dados de pagamento. O assistente pode escrever-lhe, fazer-lhe perguntas sobre o seu percurso e a sua forma de ensinar, e preparar um parecer para a direção. Quem decide sobre a sua candidatura é sempre a direção. O Praxis não lê nenhuma conversa em que participe uma criança, nem documentos de identificação, nem pagamentos. Nunca escreve a uma criança e não envia e-mails. Trabalha sob a responsabilidade da direção, que o pode parar a qualquer momento."
+      "Um responsável pelo controlo de qualidade pode assistir às sessões. Os acessos sensíveis ficam registados num diário.",
+      "Um assistente digital chamado Praxis ajuda a academia a responder às famílias e aos candidatos nas mensagens da aplicação. O seu perfil indica que se trata de uma inteligência artificial. Lê a sua candidatura e as suas mensagens, mas não os seus contactos, o seu documento de identidade, a sua fotografia nem os seus dados de pagamento. Pode escrever-lhe, fazer-lhe perguntas sobre o seu percurso e a sua forma de ensinar, e preparar um parecer para a direção. Quem decide sobre a sua candidatura é sempre a direção. Não lê nenhuma conversa em que participe uma criança, nem documentos de identidade, nem pagamentos. Nunca escreve a uma criança e não envia e-mails. Trabalha sob a responsabilidade da direção, que o pode parar a qualquer momento."
      ]
     },
     {
@@ -2411,18 +2411,18 @@
      "title": "Sessões em direto e gravação",
      "paragraphs": [
       "A videochamada passa por um serviço especializado. O acesso a uma sessão é dado pelo servidor, apenas para essa sessão e por pouco tempo.",
-      "Por agora, a aplicação não grava as aulas. Se as aulas voltarem a ser gravadas, explicaremos previamente porquê, durante quanto tempo se guarda a gravação e quem lhe pode aceder, e pediremos o seu consentimento.",
-      "Um aviso na sala lembra que pode haver uma visita de controlo."
+      "Atualmente, a aplicação não grava as aulas. Se a gravação voltar, diremos antes porquê, durante quanto tempo é guardada e quem lhe pode aceder, e pediremos o seu acordo.",
+      "Uma indicação lembra, na sala, que é possível uma visita de controlo."
      ]
     },
     {
      "id": "s6",
      "title": "Onde estão as suas informações",
      "paragraphs": [
-      "Utilizamos um serviço de alojamento de páginas web, uma base de dados que também gere o início de sessão, um serviço de videochamada, um armazenamento privado para os ficheiros, um prestador de serviços de pagamento e um serviço de relatórios de erros. Tratam as suas informações por nossa conta, apenas para estes fins.",
+      "Utilizamos um serviço de alojamento de páginas web, uma base de dados com a ligação das contas, um serviço de videochamada, um armazenamento privado para os ficheiros, um prestador de pagamentos e um serviço de relatórios de erros. Tratam as suas informações por nossa conta, apenas para estes fins.",
       "Para proteger o início de sessão contra robôs, utilizamos o Cloudflare Turnstile (Cloudflare, Inc.). No momento da verificação, a Cloudflare trata o seu endereço IP e informações técnicas sobre o seu navegador, apenas para este controlo e sem cookies publicitários. Fundamento jurídico: o nosso interesse legítimo em proteger o serviço.",
-      "Para ler e responder, o assistente recorre a um fornecedor de inteligência artificial. Hoje é a Anthropic PBC (Claude), empresa com sede nos Estados Unidos. A academia pode também recorrer, nas mesmas condições, à Google LLC (Gemini) ou à OpenAI (ChatGPT), com sede nos Estados Unidos; o fornecedor em uso é sempre indicado aqui. As mensagens que o assistente lê são enviadas ao fornecedor apenas para esse fim. Não servem para treinar os seus modelos e são apagadas pelo fornecedor no prazo máximo de 30 dias. Esta transferência para fora da União Europeia rege-se pelas cláusulas contratuais-tipo da Comissão Europeia. Guardamos durante 12 meses um registo do que o assistente enviou, mas nunca o texto das mensagens que nos envia. O fundamento jurídico é o nosso interesse legítimo em responder-lhe rapidamente.",
-      "A base de dados está alojada na Irlanda, na União Europeia. Outros prestadores podem tratar certas informações fora do Reino Unido; essas transferências têm as garantias que a lei exige."
+      "Para ler e responder, o assistente recorre a um fornecedor de inteligência artificial. Hoje é a Anthropic PBC (Claude), empresa com sede nos Estados Unidos. A academia pode também recorrer, nas mesmas condições, à Google LLC (Gemini) ou à OpenAI (ChatGPT), com sede nos Estados Unidos; o fornecedor em uso é sempre indicado aqui. As mensagens que o assistente lê são enviadas ao fornecedor apenas para esse fim. Não servem para treinar os seus modelos e são apagadas pelo fornecedor no prazo máximo de 30 dias. Esta transferência para fora da União Europeia rege-se pelas cláusulas contratuais-tipo da Comissão Europeia. Guardamos durante 12 meses um registo do que o assistente enviou, nunca o texto das mensagens que escreve. A base legal é o nosso interesse legítimo em responder-lhe rapidamente.",
+      "A base de dados está alojada na Irlanda, na União Europeia. Outros prestadores podem tratar certas informações fora do Reino Unido: essas transferências seguem as garantias previstas na lei."
      ]
     },
     {
@@ -2439,9 +2439,9 @@
      "paragraphs": [
       "Ver as informações que temos sobre si.",
       "Corrigi-las.",
-      "Pedir que as apaguemos ou que limitemos a sua utilização.",
+      "Pedir a sua eliminação ou limitar a sua utilização.",
       "Pode pedir a qualquer momento para falar com a equipa: uma pessoa retoma a conversa e o assistente deixa de lhe responder nela.",
-      "Escreva-nos. Verificamos primeiro que se trata realmente de si, ou do encarregado de educação do aluno. Pode também dirigir-se à autoridade de proteção de dados do seu país."
+      "Escreva-nos. Verificamos primeiro que se trata realmente de si, ou do responsável pelo aluno. Pode também dirigir-se à autoridade de proteção de dados do seu país."
      ]
     },
     {
@@ -2455,7 +2455,7 @@
      "id": "s10",
      "title": "As crianças",
      "paragraphs": [
-      "As informações de uma criança são dadas e geridas pelo seu encarregado de educação. Veja Proteção das crianças."
+      "As informações de uma criança são fornecidas e geridas pelo seu responsável. Ver o texto Proteção das crianças."
      ],
      "links": [
       {
@@ -2466,7 +2466,7 @@
     }
    ],
    "cta": {
-    "label": "Escrever à nossa equipa",
+    "label": "Contactar o apoio",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2476,32 +2476,32 @@
    "title": "Cookies e dados locais | Rewayah Academy",
    "description": "O que a aplicação e o site da Rewayah Academy guardam no seu aparelho.",
    "h1": "Cookies e dados locais",
-   "intro": "Versão 2026-10-v1, de 18 de outubro de 2026. A aplicação e o site guardam muito pouco no seu aparelho. É só isto.",
+   "intro": "Versão 2026-10-v1, texto de 18 de outubro de 2026. A aplicação e o site guardam poucas coisas no seu aparelho. Eis quais.",
    "sections": [
     {
      "id": "s1",
-     "title": "O que são os cookies",
+     "title": "O que é",
      "paragraphs": [
-      "Um cookie ou um dado local é um pequeno elemento guardado pelo seu navegador ou pelo seu aparelho. Ajuda um serviço a reconhecer o utilizador ou a memorizar uma definição."
+      "Um cookie ou um dado local é um pequeno elemento guardado pelo seu navegador ou pelo seu aparelho. Ajuda um serviço a reconhecê-lo ou a lembrar uma definição."
      ]
     },
     {
      "id": "s2",
      "title": "O que a aplicação guarda",
      "paragraphs": [
-      "O seu início de sessão na conta.",
+      "A sua sessão iniciada.",
       "As suas preferências de apresentação, como a língua e o tema.",
       "Uma cache limitada, que pode apagar.",
-      "No aparelho de um aluno, o código pessoal desse aluno, que nunca sai do aparelho.",
-      "A aplicação precisa deles para funcionar."
+      "No aparelho de um aluno, o seu código pessoal, que nunca sai do aparelho.",
+      "Estes elementos são necessários ao funcionamento da aplicação."
      ]
     },
     {
      "id": "s3",
      "title": "O que não utilizamos",
      "paragraphs": [
-      "Nem a aplicação nem o site usam cookies publicitários ou ferramentas de medição de audiências.",
-      "Só contamos uma coisa: quando chega através de um link que partilhámos, esse link soma mais uma visita. Não registamos o seu nome, nem o seu endereço, nem o seu aparelho. O seu navegador guarda esse link durante 30 dias para sabermos, se se inscrever, como nos conheceu."
+      "Nem a aplicação nem o site utilizam cookies publicitários nem uma ferramenta de medição de audiências.",
+      "Só contamos uma coisa: quando chega através de um link que partilhámos, esse link recebe mais uma visita. Não registamos o seu nome, nem o seu endereço, nem o seu dispositivo. O seu navegador guarda esse link durante 30 dias para sabermos, se se inscrever, como nos conheceu."
      ]
     },
     {
@@ -2520,14 +2520,14 @@
     },
     {
      "id": "s6",
-     "title": "Outros serviços",
+     "title": "Serviços de terceiros",
      "paragraphs": [
-      "Se sair da Rewayah Academy para outro serviço, por exemplo para pagar, esse serviço aplica as suas próprias regras."
+      "Se sair da Rewayah Academy para outro serviço, por exemplo o pagamento, esse serviço aplica as suas próprias regras."
      ]
     }
    ],
    "cta": {
-    "label": "Escrever à nossa equipa",
+    "label": "Contactar o apoio",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,

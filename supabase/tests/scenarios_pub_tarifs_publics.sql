@@ -105,7 +105,13 @@ SELECT pg_temp.vrai((SELECT (j #>> '{courante,parrainageCreditMineur}')::int FRO
 SELECT pg_temp.vrai((SELECT j #> '{courante,bourse}' FROM pub_b) = '{"pourMille":300,"dureeMois":6}'::jsonb, 'bourse 30 %, 6 mois');
 SELECT pg_temp.vrai((SELECT (j #>> '{courante,cumulMaxPourMille}')::int FROM pub_b) = 250, 'plafond de cumul 25 %');
 SELECT pg_temp.vrai((SELECT j #> '{courante,classes}' FROM pub_b)
-  = '{"tailleEnfant":5,"tailleAdulte":6,"ouvertureMinimum":3}'::jsonb, 'taille des classes');
+  = jsonb_build_object('tailleEnfant', 5, 'tailleAdulte', 6,
+       'ouvertureMinimum', public.app_config_int('groupe.minimum_lancement', 4)), 'taille des classes');
+-- MINIMUM (23/12/2026) : la direction change le reglage, le site le suit ; la politique publiee n'y peut rien.
+UPDATE public.app_config SET value = to_jsonb(3) WHERE key = 'groupe.minimum_lancement';
+SELECT pg_temp.vrai((public.tarifs_publics() #>> '{courante,classes,ouvertureMinimum}')::int = 3, 'minimum : 3 au reglage, 3 au site');
+UPDATE public.app_config SET value = to_jsonb(4) WHERE key = 'groupe.minimum_lancement';
+SELECT pg_temp.vrai((public.tarifs_publics() #>> '{courante,classes,ouvertureMinimum}')::int = 4, 'minimum : 4 au reglage, 4 au site');
 SELECT pg_temp.vrai((SELECT (j #>> '{courante,essaiActif}')::boolean FROM pub_b) IS FALSE, 'pas d''essai gratuit');
 
 -- ------------------------------------------------------------------

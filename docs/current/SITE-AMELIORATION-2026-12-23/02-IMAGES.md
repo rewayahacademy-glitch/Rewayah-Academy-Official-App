@@ -73,3 +73,21 @@ mois se paie avec la demande. Je ne montre pas cet écran.
   (`scene-portrait-*`).
 - `site-public/scene_porte.py`, la porte dessinée des pages d'état, remplacée par deux dessins.
 - Dans `styles/motion.js` et `styles/site.css`, l'animation du tapis, son bouton pause, les mains, et les règles des anciens cadres.
+
+## Captures
+
+**Accueil, avant et après**
+
+![Accueil, avant et après](captures/lot-2/1-accueil.jpg)
+
+**Huit pages, avant et après**
+
+![Huit pages, avant et après](captures/lot-2/2-huit-pages.jpg)
+
+**En arabe**
+
+![En arabe](captures/lot-2/3-arabe.jpg)
+
+**Au téléphone**
+
+![Au téléphone](captures/lot-2/4-telephone.jpg)

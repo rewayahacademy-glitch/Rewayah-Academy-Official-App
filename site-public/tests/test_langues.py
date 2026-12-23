@@ -45,8 +45,10 @@ def site_entier() -> tuple[dict[str, set[str]], dict[str, dict[str, str]]]:
 
 
 def textes_lus(langue: str) -> dict[str, str]:
-    """Ce qu'une personne lit sur chaque page : ni balise, ni script, ni style."""
-    sans = {c: re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->", " ", p, flags=re.S) for c, p in site_entier()[1][langue].items()}
+    """Ce qu'une personne lit sur chaque page : ni balise, ni script, ni style. Les pages juridiques ont leur propre lot, qui
+    attend les phrases du directeur (#1068) : elles entrent dans ces controles avec lui."""
+    pages = {c: p for c, p in site_entier()[1][langue].items() if "/legal/" not in c and "protection-des-enfants" not in c}
+    sans = {c: re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->", " ", p, flags=re.S) for c, p in pages.items()}
     return {c: html.unescape(re.sub(r"<[^>]+>", " ", p)) for c, p in sans.items()}
 
 
@@ -58,6 +60,26 @@ class Base(unittest.TestCase):
         self.assertEqual(L.NOMS, {"fr": "Français", "ar": "العربية", "en": "English", "es": "Español", "pt": "Português"})
         self.assertEqual(L.DIRECTION["ar"], "rtl")
         self.assertTrue(all(L.DIRECTION[l] == "ltr" for l in ("fr", "en", "es", "pt")))
+
+    def test_le_nombre_d_eleves_d_une_classe_vient_du_reglage_dans_toutes_les_langues(self) -> None:
+        """Directeur, 23/12/2026 : le reglage disait 4, le site trois. Aucune phrase n'ecrit le nombre a la main."""
+        contenu = SITE / "content"
+        for fichier in [contenu / "direction.json", *contenu.glob("pages*.json"), *contenu.glob("ui.*.json")]:
+            texte = fichier.read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r"\b[2-6] (?:à|to|a|إلى) [456] (?:élèves|enfants|adultes|personnes|students|people|alumnos|alunos|pessoas|personas|طلاب|أشخاص)", texte), fichier.name)
+            self.assertNotRegex(texte, r"dès (?:deux|trois|quatre|\d) inscrits")
+        avant = dict(B.langues_mod.VALEURS)
+        try:
+            B.langues_mod.poser_valeurs(2, 5, 6)
+            for langue, attendu in (("en", "a class of 2 to 5 students"), ("es", "una clase de 2 a 5 alumnos"), ("pt", "numa turma de 2 a 5 alunos"), ("ar", "من 2 إلى 5 طلاب")):
+                pages = B.charger_pages_langue(langue, B.load_content()[0])
+                self.assertIn(attendu, pages["/fr/familles"]["description"])
+                self.assertIn("De 6 à 17 ans. Trois séances de 1 h par semaine, dont 5 min de pause, dans une classe de 2 à 5 élèves.", B.langues_mod.textes_code(langue))
+            self.assertIn("dans une classe de 2 à 5 élèves", B.load_content()[0]["/fr/familles"]["description"])
+        finally:
+            B.langues_mod.VALEURS.clear()
+            B.langues_mod.VALEURS.update(avant)
+            B.langues_mod._CONNUS.clear()
 
     def test_le_selecteur_est_absent_tant_qu_une_seule_langue_est_en_ligne(self) -> None:
         self.assertEqual(L.selecteur("fr", "/fr/", ["fr"]), "")
@@ -212,17 +234,17 @@ class ChaqueLangueSuitSesRegles(unittest.TestCase):
             self._nulle_part(langue, r"[^\W\d_][ \u00a0]+[:;?!](?=\s)", "une espace avant la ponctuation")
             self._nulle_part(langue, r"«[ \u00a0]|[ \u00a0]»", "une espace dans les guillemets")
 
+    def test_une_fourchette_reste_entiere_dans_chaque_langue(self) -> None:
+        for langue, mot in (("fr", "à"), ("en", "to"), ("ar", "إلى"), ("es", "a"), ("pt", "a")):
+            self._nulle_part(langue, r"\d (?:à|to|a|aos|إلى) \d", "une fourchette qui peut se couper en fin de ligne")
+            self.assertRegex(textes_lus(langue)[f"{langue}/cours.html"], rf"\d\u00a0{mot}\u00a0\d")
+
     def test_les_mots_ecartes_ne_reviennent_pas(self) -> None:
         # Rewayah est une institution ; un adulte se dit « من الكبار » ; l'espagnol vouvoie ; le portugais est celui du Portugal.
         for langue, motif in (("ar", r"شركة أكاديمية|(?<![\u0600-\u06FF])(?:لل|ال)?بالغ(?:ين|ون)?(?![\u0600-\u06FF])"),
                               ("es", r"\b(?:tú|tu|tus|vosotros|vuestr[ao]s?)\b|\bElige un"), ("pt", r"\b(?:você|vocês|celular)\b"),
                               ("en", r"\benroll?(?:ment)?s?\b(?<=ll)|\bmemoriz|\bprogram\b|\be-?\u2060?mails?\b(?<=e-mail)")):
             self._nulle_part(langue, motif, "un mot ecarte")
-
-    def test_donner_une_raison_reste_facultatif(self) -> None:
-        # « Vous arretez quand vous voulez, sans raison » : la page qui explique comment arreter ne peut pas l'exiger.
-        for langue, facultatif in (("fr", "si vous le souhaitez"), ("en", "if you wish"), ("ar", "إن شئتم"), ("es", "si lo desea"), ("pt", "se quiser")):
-            self.assertIn(facultatif, textes_lus(langue)[f"{langue}/legal/annulation-remboursement.html"].replace("\u00a0", " "))
 
 
 class LogoDroiteAGauche(unittest.TestCase):
