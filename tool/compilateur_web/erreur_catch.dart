@@ -1,4 +1,5 @@
-// Erreur du compilateur web (dart2js) aux niveaux 3 et 4 : voir
+// ignore_for_file: avoid_print
+// Défaut du compilateur web (dart2js), signalement dart-lang/sdk 64706 : voir
 // docs/current/COMPILATEUR-WEB-2026-12-23.md. Attendu : « ferme » puis « echec ».
 class Ecran {
   String? erreur;
