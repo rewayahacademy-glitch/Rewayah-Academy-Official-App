@@ -74,11 +74,31 @@ const deFace = (q: Qui, geste: "leve" | "poitrine" | "debout"): string => {
 };
 
 export type Pose = "debout" | "leve" | "poitrine" | "incline" | "prosterne" | "assis" | "doigt" | "droite" | "gauche";
-/** Une posture, dans un carré de 1000. Le sol est à 862 ; debout, on le voit de face. */
-export const posture = (n: Pose, q: Qui): string => {
-  const de: Record<Pose, [keyof typeof POSITIONS, number, boolean]> = { debout: ["debout", 0, false], leve: ["mains", 0, false], poitrine: ["poitrine", 0, false], incline: ["incline", 0, false], prosterne: ["prosterne", 0, false], assis: ["assis", 0, false], doigt: ["assis", 0, true], droite: ["assis", 1, false], gauche: ["assis", -1, false] }, [p, face, doigt] = de[n];
-  const corps = n === "debout" || n === "leve" || n === "poitrine" ? deFace(q, n) : q.femme ? femme(POSITIONS[p], q, face, doigt, p) : homme(POSITIONS[p], q, face, doigt);
-  // Le tapis : il porte le corps, et cache ce qui passerait sous le sol.
-  const [g, d] = n === "prosterne" ? [330, 890] : n === "incline" ? [300, 760] : n === "assis" || n === "doigt" || n === "droite" || n === "gauche" ? [300, 700] : [320, 680];
-  return `${corps}<path d="M${g} 858 H ${d} C ${d + 14} 858, ${d + 14} 886, ${d} 886 H ${g} C ${g - 14} 886, ${g - 14} 858, ${g} 858 Z" fill="#E9E0F9" stroke="#C9BBE6" stroke-width="5"/>`;
+const DE: Record<Pose, [keyof typeof POSITIONS, number, boolean]> = { debout: ["debout", 0, false], leve: ["mains", 0, false], poitrine: ["poitrine", 0, false], incline: ["incline", 0, false], prosterne: ["prosterne", 0, false], assis: ["assis", 0, false], doigt: ["assis", 0, true], droite: ["assis", 1, false], gauche: ["assis", -1, false] };
+/** Où finit le tapis, à gauche et à droite. */
+const TAPIS: Record<string, [number, number]> = { prosterne: [330, 930], incline: [300, 760], debout: [300, 700], leve: [300, 700], poitrine: [300, 700] };
+let no = 0;
+const corpsDe = (n: Pose, q: Qui): string => {
+  const [p, face, doigt] = DE[n], c = n === "debout" || n === "leve" || n === "poitrine" ? deFace(q, n) : q.femme ? femme(POSITIONS[p], q, face, doigt, p) : homme(POSITIONS[p], q, face, doigt), k = `sol-c${++no}`;
+  return `<clipPath id="${k}"><rect x="0" y="-200" width="1200" height="1066"/></clipPath><g clip-path="url(#${k})">${c}</g>`; // rien ne passe sous le sol
 };
+/** Une posture. Le sol est à 862 ; debout, on la voit de face, sinon de côté, tournée vers la droite. */
+export const posture = (n: Pose, q: Qui): string => { const [g, d] = TAPIS[n] ?? [300, 700]; return `${corpsDe(n, q)}<rect x="${g}" y="858" width="${d - g}" height="30" rx="12" fill="#fff" stroke="#A698C2" stroke-width="5"/>`; };
+/** Quelqu'un debout, de côté, tourné vers la droite (`k` négatif : vers la gauche), les pieds en `x`, `y` ; le bras le long du corps, ou levé pour tenir quelque chose (`avec` : ce qu'il tient, dans ses propres mesures). */
+export const TIENT = { rien: POSITIONS.debout, mouchoir: { ...POSITIONS.debout, coude: [508, 398], main: [546, 296], paume: -76 }, cadeau: { ...POSITIONS.debout, tete: 12, coude: [474, 392], main: [574, 404], paume: 6 } } satisfies Record<string, Position>;
+export const deCote = (q: Qui, x: number, y: number, k: number, p: Position = TIENT.rien, avec = ""): string => `<g transform="translate(${x} ${y}) scale(${k} ${Math.abs(k)}) translate(-440 -862)">${q.femme ? femme(p, q, 0, false, "debout") : homme(p, q, 0, false)}${avec}</g>`;
+export const personne = (q: Qui, x: number, y: number, k: number): string => `<g transform="translate(${x} ${y}) scale(${k}) translate(-500 -862)">${deFace(q, "debout")}</g>`;
+/** Ce qu'on montre de chaque posture. */
+export const VUES: Record<Pose, [number, number, number, number]> = { debout: [190, 80, 620, 840], leve: [190, 80, 620, 840], poitrine: [190, 80, 620, 840], incline: [240, 250, 600, 660], prosterne: [290, 400, 680, 510], assis: [230, 280, 540, 630], doigt: [230, 280, 540, 630], droite: [230, 280, 540, 630], gauche: [230, 280, 540, 630] };
+
+const pastille = (x: number, y: number, n: number) => `<circle cx="${x}" cy="${y}" r="24" fill="#6538E4" stroke="#fff" stroke-width="5"/><text x="${x}" y="${y + 11}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="31" fill="#fff">${n}</text>`;
+/** Les sept appuis : le corps de côté, et dessous le tapis vu d'en haut, avec la place du front et du nez (1), des mains (2, 3), des genoux (4, 5), du bout des pieds (6, 7). */
+export const appuis = (q: Qui): string => {
+  const b = points(POSITIONS.prosterne), T = b.tete.x + 30, M = b.main.x + 16, G = b.genou.x + 10, P = b.cheville.x - 6, y = 1082, trace = (x: number, y_: number, rx: number, ry: number) => `<ellipse cx="${x}" cy="${y_}" rx="${rx}" ry="${ry}" fill="#C9BBE6"/>`;
+  return `${corpsDe("prosterne", q)}<rect x="330" y="858" width="${T + 90 - 330}" height="24" rx="10" fill="#fff" stroke="#A698C2" stroke-width="5"/><rect x="330" y="940" width="${T + 90 - 330}" height="284" rx="18" fill="#fff" stroke="#A698C2" stroke-width="5"/><rect x="348" y="958" width="${T + 90 - 366}" height="248" rx="10" fill="none" stroke="#DCCAFD" stroke-width="5"/>
+${trace(T, y, 36, 34)}${[-1, 1].map((s) => trace(M, y + s * 84, 40, 26) + trace(G, y + s * 46, 38, 30) + trace(P, y + s * 46, 24, 20)).join("")}<g stroke="#6538E4" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round" opacity=".75">${[T, M, G, P].map((x) => `<path d="M${n1(x)} 890 V 936"/>`).join("")}</g>${pastille(T, y, 1)}${pastille(M, y - 84, 2)}${pastille(M, y + 84, 3)}${pastille(G, y - 46, 4)}${pastille(G, y + 46, 5)}${pastille(P, y - 46, 6)}${pastille(P, y + 46, 7)}`;
+};
+export const VUE_APPUIS: [number, number, number, number] = [250, 440, 760, 810];
+/** Une unité entière, en six petites postures, dans l'ordre. Toutes à la même échelle : c'est la même personne. */
+export const unite = (q: Qui): string => (["poitrine", "incline", "leve", "prosterne", "assis", "prosterne"] as Pose[]).map((n, i) => { const [g, d] = TAPIS[n] ?? [300, 700], k = 0.52, X = (i % 2) * 460 + 14, y = [470, 470, 920, 920, 1290, 1290][i]; return `<g transform="translate(${X + 236} ${y}) scale(${k}) translate(${-(g + d) / 2} -888)">${posture(n, q)}</g><g transform="translate(${X + 40} ${y - [330, 230, 330, 180, 230, 180][i]}) scale(1.3)">${pastille(0, 0, i + 1)}</g>`; }).join("");
+export const VUE_UNITE: [number, number, number, number] = [0, 40, 960, 1280];

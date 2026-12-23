@@ -3,23 +3,32 @@
 
 Aucun texte arabe n'est ecrit ici : chaque parole est copiee, mot pour mot, de `docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md` et de
 `docs/current/SUPPORTS-BIBLIOTHEQUE/INVOCATIONS-QUOTIDIENNES.md`. Si un de ces textes change, on relance ce programme ; s'il ne retrouve plus une parole, il s'arrete.
-Les gestes suivent le livret du cheikh Ibn Baz, « La description de la priere du Prophete » (https://risala.prh.gov.sa/az/contents/106, lu le 23/12/2026).
+Les gestes suivent le livret du cheikh Ibn Baz, « La description de la priere du Prophete » (https://risala.prh.gov.sa/az/contents/106, relu le 23/12/2026) :
+le point du livret est note a cote de chaque page de la priere.
+
+Une page est un dessin de 1000 sur 1700, le meme partout. Ce programme choisit, pour chaque age, la taille de la parole et la fin de chaque ligne.
+Il lui faut Pillow avec raqm, pour mesurer l'arabe dans la police du Mushaf.
 
     python3 illustres.py ../.. illustres.json
 """
 import json, os, re, sys
+from itertools import combinations
+from PIL import ImageFont
 
-NU = re.compile("[\u064b-\u065f\u0670\u0640\u200e\u200f]")
-nu = lambda t: NU.sub("", t).replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا")
+NU = re.compile("[\u064b-\u065f\u0670\u0640\u06e1\u08f0\u200e\u200f،]")
+nu = lambda t: NU.sub("", t).replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا").replace("ى", "ي").replace("ة", "ه")
 
-# ───────── La priere et les ablutions ─────────
+# ───────── Les paroles de la priere et des ablutions ─────────
 # nom : (premiers mots, sans voyelles ; morceaux a garder, comptes entre les virgules ; la lecture et le sens de ces morceaux, tels qu'ils sont dans le document)
 PAROLES = {
     "bismillah": ("بسم الله", None),
     "attestation-1": ("اشهد ان لا اله الا الله وحده", [0], "Ash-hadu an lâ ilâha illa-llâhu wahdahu lâ sharîka lah", "J'atteste qu'il n'y a de divinité digne d'être adorée qu'Allah, seul, sans associé"),
     "attestation-2": ("اشهد ان لا اله الا الله وحده", [1], "wa ash-hadu anna Muhammadan 'abduhu wa rasûluh.", "et j'atteste que Muhammad est Son serviteur et Son messager."),
     "takbir": ("الله اكبر", None),
+    "ouverture-1": ("سبحانك اللهم وبحمدك", [0, 1], "Subhânaka-llâhumma wa bihamdik, wa tabâraka-smuk", "Gloire à Toi, ô Allah, et louange à Toi. Béni soit Ton nom"),
+    "ouverture-2": ("سبحانك اللهم وبحمدك", [2, 3], "wa ta'âlâ jadduk, wa lâ ilâha ghayruk.", "élevée soit Ta majesté, et il n'y a de divinité digne d'être adorée que Toi."),
     "refuge": ("اعوذ بالله من الشيطان الرجيم", None),
+    "basmala": ("بسم الله الرحمن الرحيم", None),
     "amin": ("امين", None),
     "ruku": ("سبحان ربي العظيم", None),
     "leve": ("سمع الله لمن حمده", None),
@@ -36,98 +45,139 @@ PAROLES = {
     "salat-4": ("اللهم صل علي محمد", [4, 5], "kamâ bârakta 'alâ Ibrâhîma wa 'alâ âli Ibrâhîm, innaka hamîdun majîd.", "comme Tu as béni Ibrâhîm et la famille d'Ibrâhîm ; Tu es digne de louange et de gloire."),
     "salut": ("السلام عليكم ورحمه الله", None),
 }
+COUPEES = {"attestation": 2, "ouverture": 2, "tachahhoud": 4, "salat": 4}
 
-# page : (dessin, geste, parole, combien de fois)
+# ───────── Les pages : (moment, dessin, geste, parole, combien de fois, ce qu'on dit en changeant de position) ─────────
 ABLUTIONS = [
-    ("coeur", "L'intention est dans le cœur : on ne la dit pas. On commence en disant :", "bismillah", 0),
-    ("mains", "On lave les mains, jusqu'aux poignets.", None, 3),
-    ("bouche-nez", "On se rince la bouche, puis on aspire l'eau par le nez et on la rejette.", None, 3),
-    ("visage", "On lave le visage : du haut du front au menton, d'une oreille à l'autre.", None, 3),
-    ("bras-droit", "On lave le bras droit, du bout des doigts au coude compris.", None, 3),
-    ("bras-gauche", "Puis le bras gauche, de la même façon.", None, 3),
-    ("tete", "On passe les mains mouillées sur la tête : du front à la nuque, puis on revient au front.", None, 1),
-    ("oreilles", "On passe les doigts mouillés dans les oreilles, et derrière.", None, 1),
-    ("pied-droit", "On lave le pied droit, la cheville comprise.", None, 3),
-    ("pied-gauche", "Puis le pied gauche, de la même façon.", None, 3),
-    (None, "Quand on a fini, on dit :", "attestation-1", 0),
-    (None, "Et on continue :", "attestation-2", 0),
-    ("ordre", "Les gestes, dans l'ordre. Laver une fois suffit ; trois fois, c'est le plus complet. On enchaîne, sans longue pause.", None, 0),
+    ("Au début", "coeur", "L'intention est dans le cœur : on ne la dit pas. On commence en disant :", "bismillah", 0),
+    ("Les mains", "mains", "On lave les mains, jusqu'aux poignets.", None, 3),
+    ("La bouche et le nez", "bouche-nez", "On se rince la bouche. Puis on aspire l'eau par le nez, et on la rejette.", None, 3),
+    ("Le visage", "visage", "On lave le visage : du haut du front au menton, d'une oreille à l'autre.", None, 3),
+    ("Les bras", "bras-droit", "On lave le bras droit, du bout des doigts au coude compris.", None, 3),
+    ("Les bras", "bras-gauche", "Puis le bras gauche, de la même façon.", None, 3),
+    ("La tête", "tete", "On passe les mains mouillées sur la tête : du front à la nuque, puis on revient au front.", None, 1),
+    ("Les oreilles", "oreilles", "On passe les doigts mouillés dans les oreilles, et derrière.", None, 1),
+    ("Les pieds", "pied-droit", "On lave le pied droit, la cheville comprise.", None, 3),
+    ("Les pieds", "pied-gauche", "Puis le pied gauche, de la même façon.", None, 3),
+    ("À la fin", "fini", "Quand on a fini, on dit :", "attestation-1", 0),
+    ("À la fin", "fini", "Et on continue :", "attestation-2", 0),
+    ("Dans l'ordre", "ordre", "Une fois suffit ; trois fois, c'est le plus complet. On garde cet ordre, sans longue pause.", None, 0),
 ]
+L, S = "En levant les mains, on dit :", "Sans lever les mains, on dit :"
 PRIERE = [
-    ("debout", "Debout, tourné vers la Kaaba. L'intention est dans le cœur : on ne la dit pas.", None, 0),
-    ("leve", "On lève les mains à hauteur des épaules ou des oreilles, et on dit :", "takbir", 0),
-    ("poitrine", "La main droite sur la main gauche, sur la poitrine. On dit tout bas :", "refuge", 0),
-    ("poitrine", "On récite Al-Fatiha, à chaque unité. À la fin, on dit :", "amin", 0),
-    ("poitrine", "Puis, dans les deux premières unités, une sourate que l'on connaît.", None, 0),
-    ("incline", "On lève les mains en disant « Allâhu akbar », et on s'incline : le dos droit, la tête au niveau du dos, les mains sur les genoux. On dit :", "ruku", 3),
-    ("leve", "On se relève en levant les mains. Celui qui prie seul, et l'imam, disent :", "leve", 0),
-    ("poitrine", "Debout, les mains sur la poitrine, tous disent :", "louange", 0),
-    ("appuis", "On dit « Allâhu akbar », sans lever les mains, et on se prosterne sur sept appuis : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds. On dit :", "sujud", 3),
-    ("assis", "On dit « Allâhu akbar » et on s'assoit sur le pied gauche, le pied droit dressé, les mains sur les cuisses. On dit :", "pardon", 0),
-    ("prosterne", "On dit « Allâhu akbar » et on se prosterne une seconde fois. On dit :", "sujud", 3),
-    ("poitrine", "On se relève pour la deuxième unité, et on recommence à Al-Fatiha. En se levant, on dit :", "takbir", 0),
-    ("doigt", "Après la deuxième unité, on s'assoit. La main droite est fermée, l'index montre la direction de la Kaaba. On dit :", "tachahhoud-1", 0),
-    ("doigt", "Puis :", "tachahhoud-2", 0),
-    ("doigt", "Puis :", "tachahhoud-3", 0),
-    ("doigt", "Et l'on termine par l'attestation :", "tachahhoud-4", 0),
-    ("doigt", "Dans la dernière assise, on prie ensuite sur le Prophète :", "salat-1", 0),
-    ("doigt", "Puis :", "salat-2", 0),
-    ("doigt", "Puis :", "salat-3", 0),
-    ("doigt", "Et l'on termine ainsi :", "salat-4", 0),
-    ("droite", "On tourne la tête à droite, et on dit :", "salut", 0),
-    ("gauche", "Puis à gauche, et on dit encore :", "salut", 0),
-    ("unites", "Quand il y a trois ou quatre unités : après la première assise, on se relève en levant les mains, et on ne récite plus qu'Al-Fatiha.", None, 0),
+    ("Debout", "debout", "Debout, tourné vers la Kaaba. L'intention est dans le cœur : on ne la dit pas.", None, 0),  # 2
+    ("Debout", "leve", "On lève les mains à la hauteur des épaules ou des oreilles, et on dit :", "takbir", 0),  # 3, 4
+    ("Debout", "poitrine", "La main droite sur la main gauche, sur la poitrine. Tout bas, on dit :", "ouverture-1", 0),  # 5, 6
+    ("Debout", "poitrine", "Et on continue :", "ouverture-2", 0),
+    ("Debout", "poitrine", "Puis, tout bas :", "refuge", 0),
+    ("Debout", "poitrine", "Et :", "basmala", 0),
+    ("Debout", "poitrine", "On récite Al-Fatiha, dans chaque unité. À la fin, on dit :", "amin", 0),
+    ("Debout", "poitrine", "Dans les deux premières unités, on récite ensuite une autre sourate.", None, 0),
+    ("L'inclinaison", "incline", "On s'incline : le dos droit, la tête au niveau du dos, les mains sur les genoux. On dit :", "ruku", 3, L),  # 7
+    ("Le redressement", "leve", "On se relève en levant les mains. Celui qui prie seul, et l'imam, disent :", "leve", 0),  # 8
+    ("Le redressement", "poitrine", "Debout, les mains sur la poitrine, tous disent :", "louange", 0),  # 8
+    ("La prosternation", "appuis", "On se prosterne sur sept appuis : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds. On dit :", "sujud", 3, S),  # 9
+    ("L'assise", "assis", "On s'assoit sur le pied gauche, le pied droit dressé, les mains sur les cuisses. On dit :", "pardon", 0, S),  # 10
+    ("La prosternation", "prosterne", "On se prosterne une seconde fois. On dit :", "sujud", 3, S),  # 11
+    ("La deuxième unité", "unite", "On se relève, et on refait les mêmes gestes, à partir d'Al-Fatiha.", None, 0, S),  # 12
+    ("Le tachahhoud", "doigt", "Après la deuxième unité, on s'assoit. La main droite est fermée, sauf l'index, qui dit qu'Allah est unique. On dit :", "tachahhoud-1", 0),  # 13
+    ("Le tachahhoud", "doigt", "Puis :", "tachahhoud-2", 0),
+    ("Le tachahhoud", "doigt", "Puis :", "tachahhoud-3", 0),
+    ("Le tachahhoud", "doigt", "Et l'on termine par l'attestation :", "tachahhoud-4", 0),
+    ("S'il reste des unités", "leve", "Dans une prière de trois ou quatre unités, on se relève alors en levant les mains. On ne récite plus qu'Al-Fatiha. On dit :", "takbir", 0),  # 14
+    ("La dernière assise", "doigt", "Dans la dernière assise, après le tachahhoud, on prie sur le Prophète ﷺ :", "salat-1", 0),  # 13, 14
+    ("La dernière assise", "doigt", "Puis :", "salat-2", 0),
+    ("La dernière assise", "doigt", "Puis :", "salat-3", 0),
+    ("La dernière assise", "doigt", "Et l'on termine ainsi :", "salat-4", 0),
+    ("Le salut", "droite", "On tourne la tête à droite, et on dit :", "salut", 0),  # 13
+    ("Le salut", "gauche", "Puis à gauche, et on dit encore :", "salut", 0),
+    ("Les cinq prières", "unites", "Chaque jour, cinq prières. Voici le nombre d'unités de chacune.", None, 0),
 ]
-UNITES = [["L'aube", 2], ["Le midi", 4], ["L'après-midi", 4], ["Le coucher du soleil", 3], ["La nuit", 4]]
+UNITES = [["L'aube", "al-fajr", 2], ["Le midi", "adh-dhuhr", 4], ["L'après-midi", "al-'asr", 4], ["Le coucher du soleil", "al-maghrib", 3], ["La nuit", "al-'ishâ", 4]]
 
-# Les invocations : le numero dans la liste, et le dessin. « Quand » vient de la liste ; ici, seulement le geste, dit en une phrase.
+# Les invocations : le numero dans la liste, le dessin, et le geste dit en une phrase. Le reste vient de la liste.
 INVOCATIONS = {
     1: ("table", "Avant de manger ou de boire, on dit :"), 2: ("table-oubli", "Si on a oublié au début, on dit :"), 3: ("table-finie", "Après avoir mangé ou bu, on dit :"),
-    4: ("salut-mains", "Quand on rencontre quelqu'un, on dit :"), 5: ("eternuer", "Quand on éternue, on dit :"), 6: ("entendre", "Celui qui l'entend lui répond :"), 7: ("repondre", "Et celui qui a éternué lui répond :"), 8: ("cadeau", "Pour remercier quelqu'un, on dit :"),
+    4: ("saluer", "Quand on rencontre quelqu'un, on dit :"), 5: ("eternuer", "Celui qui éternue dit :"), 6: ("entendre", "Celui qui l'entend lui répond :"), 7: ("repondre", "Et le premier lui répond :"), 8: ("cadeau", "Pour remercier quelqu'un, on dit :"),
     9: ("reveil", "Au réveil, on dit :"), 10: ("nuit", "Avant de dormir, on dit :"),
-    11: ("porte-fermee", "Avant d'entrer aux toilettes, on dit :"), 12: ("porte-ouverte", "En sortant des toilettes, on dit :"), 13: ("maison-sortie", "En sortant de la maison, on dit :"), 14: ("maison-entree", "En rentrant à la maison, on dit, puis on salue :"),
+    11: ("porte-fermee", "Avant d'entrer aux toilettes, on dit :"), 12: ("porte-ouverte", "En sortant des toilettes, on dit :"), 13: ("maison-sortie", "En sortant de la maison, on dit :"), 14: ("maison-entree", "En rentrant à la maison, on dit :"),
     15: ("mosquee-entree", "En entrant à la mosquée, on dit :"), 16: ("mosquee-sortie", "En sortant de la mosquée, on dit :"),
     17: ("colere", "Quand la colère monte, on dit :"), 18: ("parents", "Pour ses parents, on dit :"), 19: ("livre", "Avant d'apprendre, on dit :"),
 }
+# Deux lectures portent une precision, a dire a part.
+NOTES = {8: (" (à une femme : jazâki)", "À une femme, on dit : jazâki."), 14: (", puis on salue ceux qui sont là", "Puis on salue ceux qui sont là.")}
+
+# ───────── La taille de la parole et la fin des lignes ─────────
+LARGEUR, INTERLIGNE = 868, 1.66
+# age : (la plus grande taille, la hauteur que la parole peut prendre)
+AGES = {"enfants": (150, 640), "adolescents": (126, 520), "adultes": (106, 440)}
+# On ne finit pas une ligne sur ces mots : ils tiennent au suivant.
+COLLES = set("لا الا ان من علي وعلي ال في رحمه ورحمه عباد بسم باسمك ربي ايها اني يا لمن بعد ما كما رب ولا الذي سمع انك وبارك صل اشهد واشهد وان توكلت".split())
+# Une parole sans virgule, où l'on reprend pourtant son souffle : apres ces mots-la (comptes depuis le debut).
+PAUSES = {"inv-13": (2, 5)}
+
+
+def sans_virgules(ligne):
+    """La virgule n'est pas de la parole, et la police du Mushaf la dessine comme un autre signe : a la fin d'une ligne on l'enleve, au milieu on laisse un blanc plus large."""
+    return ligne.rstrip("،").replace("،", " ")
+
+
+def composer(t, police, pauses=()):
+    """Les lignes de chaque age : le plus grand caractere qui tient, puis des lignes de longueurs proches, coupees de preference a une virgule."""
+    M = t.split(" "); w = lambda x: police.getlength(sans_virgules(x), direction="rtl", language="ar") / 100
+    pause = lambda b: M[b - 1].endswith("،") or b in pauses
+    W = {(i, j): w(" ".join(M[i:j])) for i in range(len(M)) for j in range(i + 1, len(M) + 1)}
+    def cout(B):
+        l = [W[a, b] for a, b in zip(B, B[1:])]; m = max(l)
+        return sum((m - x) ** 2 for x in l) + sum(40 for b in B[1:-1] if nu(M[b - 1]) in COLLES) - sum(6 for b in B[1:-1] if pause(b))
+    R = {}
+    for age, (haut, place) in AGES.items():
+        meilleur = None
+        for n in range(1, min(6, len(M)) + 1):
+            for c in combinations(range(1, len(M)), n - 1):
+                B = (0, *c, len(M)); m = max(W[a, b] for a, b in zip(B, B[1:])); taille = int(min(haut, LARGEUR / m, place / (n * INTERLIGNE)))
+                k = (cout(B) >= 40, -(taille // 8), -sum(pause(b) for b in B[1:-1]), n, cout(B))  # ne rien separer, puis la taille, puis les pauses en fin de ligne, puis peu de lignes, puis l'equilibre
+                if meilleur is None or k < meilleur[0]:
+                    meilleur = (k, taille, [sans_virgules(" ".join(M[a:b])) for a, b in zip(B, B[1:])])
+        R[age] = [meilleur[1], meilleur[2]]
+    return R
 
 
 def blocs(texte):
     """Les paroles du document : trois lignes citees, l'arabe, la lecture, le sens."""
-    B, L = [], texte.split("\n")
-    for i, l in enumerate(L[:-2]):
-        if l.startswith("> ") and re.search("[\u0621-\u064a]", l) and L[i + 1].startswith("> *"):
-            B.append((l[2:].strip(), L[i + 1][2:].strip().strip("*"), L[i + 2][2:].strip()))
+    B, X = [], texte.split("\n")
+    for i, l in enumerate(X[:-2]):
+        if l.startswith("> ") and re.search("[\u0621-\u064a]", l) and X[i + 1].startswith("> *"):
+            B.append((l[2:].strip(), X[i + 1][2:].strip().strip("*"), X[i + 2][2:].strip()))
     return B
 
 
 def paroles(depot):
-    t = open(os.path.join(depot, "docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md"), encoding="utf8").read()
-    B, R = blocs(t), {}
-    plat = lambda x: re.sub(r"[\s]+", " ", x)
+    B, R = blocs(open(os.path.join(depot, "docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md"), encoding="utf8").read()), {}
+    plat = lambda x: re.sub(r"\s+", " ", x).lower()
+    trouver = lambda debut, court: next((b for b in B if nu(b[0]).startswith(debut) and (not court or len(b[0].split()) == len(debut.split()))), None)
     for nom, (debut, morceaux, *sens) in PAROLES.items():
-        c = [b for b in B if nu(b[0]).replace("ى", "ي").replace("ة", "ه").startswith(debut) and (morceaux or len(nu(b[0]).split()) <= len(debut.split()))]
+        c = trouver(debut, not morceaux)
         if not c:
             raise SystemExit(f"parole introuvable dans le document : {nom}")
-        ar, lit, fr = c[0]
+        ar, lit, fr = c
         if morceaux:
-            P = [x.strip() for x in ar.split("،")]
-            ar = "، ".join(P[i] for i in morceaux)
+            P = [x.strip() for x in ar.split("،")]; ar = "، ".join(P[i] for i in morceaux)
             for x, ou in zip(sens, (lit, fr)):
                 if plat(x) not in plat(ou):
                     raise SystemExit(f"{nom} : « {x} » n'est pas dans le document")
             lit, fr = sens
-        R[nom] = dict(ar=ar, lit=lit.rstrip("."), fr=fr.rstrip("."))
-    # Rien d'oublie : les morceaux, mis bout a bout, refont la parole entiere.
-    for base, n in (("attestation", 2), ("tachahhoud", 4), ("salat", 4)):
-        entier = next(b[0] for b in B if nu(b[0]).replace("ى", "ي").replace("ة", "ه").startswith(PAROLES[base + "-1"][0]))
-        if "، ".join(R[f"{base}-{i}"]["ar"] for i in range(1, n + 1)) != entier:
+        maj = lambda x: x[0].upper() + x[1:]
+        R[nom] = dict(ar=ar, lit=maj(lit.rstrip(".")), fr=maj(fr.rstrip(".")))
+    for base, n in COUPEES.items():  # rien d'oublie : les morceaux, mis bout a bout, refont la parole entiere
+        if "، ".join(R[f"{base}-{i}"]["ar"] for i in range(1, n + 1)) != trouver(PAROLES[base + "-1"][0], False)[0]:
             raise SystemExit(f"{base} : il manque un morceau")
     return R
 
 
 def invocations(depot):
     t = open(os.path.join(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/INVOCATIONS-QUOTIDIENNES.md"), encoding="utf8").read()
-    P, moment = [], ""
+    P, R, moment = [], {}, ""
     for l in t.split("\n"):
         if l.startswith("### "):
             moment = l[4:].strip()
@@ -135,25 +185,47 @@ def invocations(depot):
         if not m:
             continue
         n, (_, quand, ar, lit, fr, source) = int(m[1]), [x.strip() for x in l.strip().strip("|").split(" | ")]
-        formes = [re.sub(r"^(Entier|Court|ou) : ", "", x).strip() for x in ar.split("<br>")]
-        dessin, geste = INVOCATIONS[n]
-        P.append(dict(n=n, moment=moment, dessin=dessin, geste=geste, ar=formes[0], lit=lit.split(" ; court")[0].replace(" (ou : khubthi)", ""), fr=fr.rstrip("."), confirmer="à confirmer" in quand, coran="Coran " in source and n in (18, 19)))
-    if [p["n"] for p in P] != list(range(1, 20)):
+        formes = [re.sub(r"^(Entier|Court|ou) : ", "", x).strip() for x in ar.split("<br>")]; dessin, geste = INVOCATIONS[n]; lit, note = lit.split(" ; court")[0].replace(" (ou : khubthi)", ""), ""
+        if n in NOTES:
+            if NOTES[n][0] not in lit:
+                raise SystemExit(f"invocation {n} : la precision a change")
+            lit, note = lit.replace(NOTES[n][0], ""), NOTES[n][1]
+        R[f"inv-{n}"] = dict(ar=formes[0], lit=lit, fr=fr.rstrip("."))
+        P.append(dict(moment=moment, dessin=dessin, geste=geste, parole=f"inv-{n}", **({"note": note} if note else {}), **({"confirmer": True} if "à confirmer" in quand else {})))
+    if [p["parole"] for p in P] != [f"inv-{n}" for n in range(1, 20)]:
         raise SystemExit("la liste des invocations n'a pas ses dix-neuf paroles, dans l'ordre")
-    return P
+    return R, P
 
 
 def main(depot, sortie):
-    R = paroles(depot)
-    page = lambda P: [dict(dessin=d, geste=g, parole=p, fois=f) for d, g, p, f in P]
-    for P in (ABLUTIONS, PRIERE):
-        for _, _, p, _ in P:
-            assert p is None or p in R, p
-    json.dump(dict(quoi="Les pages illustrees, ecrites par illustres.py : ne pas modifier a la main. Rien n'est juste avant la relecture d'un enseignant.",
-                   paroles=R, ablutions=page(ABLUTIONS), priere=page(PRIERE), unites=UNITES, invocations=invocations(depot)),
-              open(sortie, "w", encoding="utf8"), ensure_ascii=False, indent=1)
-    print(len(R), "paroles ;", len(ABLUTIONS), "pages d'ablutions ;", len(PRIERE), "de prière ;", len(INVOCATIONS), "d'invocations")
+    police = ImageFont.truetype(os.path.join(depot, "assets/fonts/UthmanicHafs-v-3.0.ttf"), 100, layout_engine=ImageFont.Layout.RAQM)
+    R = paroles(depot); I, P = invocations(depot); R.update(I)
+    for nom, r in R.items():
+        r["lignes"] = composer(r["ar"], police, PAUSES.get(nom, ()))
+        for age, (_, X) in r["lignes"].items():
+            assert " ".join(" ".join(X).split()) == r["ar"].replace("،", ""), (age, r["ar"])
+    page = lambda T: [dict(moment=m, dessin=d, geste=g, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"passage": x[0]} if x else {})) for m, d, g, p, f, *x in T]
+    livres = dict(ablutions=dict(titre="Les ablutions", pages=page(ABLUTIONS)), priere=dict(titre="La prière", pages=page(PRIERE)), invocations=dict(titre="Les invocations", pages=P))
+    for L_ in livres.values():
+        for x in L_["pages"]:
+            assert "parole" not in x or x["parole"] in R, x
+    # En francais, un signe double ne passe jamais seul a la ligne.
+    colle = lambda x: re.sub(r" ([:;?!»%])", "\u00a0\\1", x).replace("« ", "«\u00a0")
+    for r in R.values():
+        r["fr"] = colle(r["fr"])
+    for L_ in livres.values():
+        for x in L_["pages"]:
+            x["geste"] = colle(x["geste"])
+            if "passage" in x:
+                x["passage"] = colle(x["passage"])
+            if "note" in x:
+                x["note"] = colle(x["note"])
+    json.dump(dict(quoi="Les pages illustrees, ecrites par illustres.py : ne pas modifier a la main. Rien n'est juste avant la relecture d'un enseignant.", paroles=R, livres=livres, unites=UNITES), open(sortie, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    print(len(R), "paroles ;", " ; ".join(f"{L_['titre']} : {len(L_['pages'])} pages" for L_ in livres.values()))
+    if "--voir" in sys.argv:
+        for n, r in R.items():
+            print(n, *[f"\n   {a} {t} : " + " / ".join(X) for a, (t, X) in r["lignes"].items()])
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*[a for a in sys.argv[1:] if not a.startswith("--")][:2])

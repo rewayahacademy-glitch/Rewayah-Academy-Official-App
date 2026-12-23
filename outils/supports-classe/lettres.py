@@ -31,6 +31,8 @@ RESSEMBLENT = ["بتث", "جحخ", "دذ", "رز", "سش", "صض", "طظ", "عغ
 SANS_SUITE = "ادذرزو"
 MOTS = ["شمس قمر", "بحر قلم", "عسل نخل"]  # soleil et lune, mer et crayon, miel et palmiers (dans « bayt », les trois points du bas se suivent : on ne voit plus a qui ils sont)
 GENANTES = "كس زب طز نيك ناك قحب شرم عرص خرا زنا زني لوط بظر فرج سكس جنس خصي خنث لحس مص دبر تف طيز اير زق شخ مني بول حيض اف قح رب الله اله موت قتل كفر خمر نار يهو كلب بز خول علق شرج نهد فخذ عهر سحق نكح وطي قذر بعص فسا ضرط زفت خنز نتن عير جحش حمر تيس بقر قرد خنزر سفل نجس برص جرب جذم عور عرج حمق غبي طيظ زط عبد زنج خرق".split()
+# A l'oreille : les noms ou les sons, dits a la suite, donnent un mot grossier dans un dialecte (relecture du 23/12/2026). Une lettre peut y sonner comme une autre.
+GENANTES += "خر نك فس فص اح كك كث ذب بذ بظ ظب كخ راث قلف جحب".split()
 
 
 def unites_de(n):
@@ -287,11 +289,15 @@ def livres(fichier, dossier):
         P, debuts = [], {}
         for u in U:
             debuts[u["seance"]] = len(P) + 1
-            i, total = 1, len(u["lignes"])
-            while i <= total:
-                place = n - (1 if i == 1 else 0)
-                P.append([u["seance"], i, min(total, i + place - 1)])
-                i += place
+            # Une page de colonnes (« au debut, au milieu, a la fin ») ne porte pas de mots : on tourne la page entre les deux, en gardant des pages pleines.
+            i, total, fin = 1, len(u["lignes"]), (u.get("colonnes") or [1, 0])[1]
+            for de, a in ((1, fin), (fin + 1, total)):
+                reste = a - de + 1
+                while reste > 0:
+                    place = n - (1 if i == 1 else 0); pages = -(-(reste - place) // n) + 1 if reste > place else 1
+                    k = place if i == 1 or pages == 1 else -(-reste // pages); k = min(k, reste)
+                    P.append([u["seance"], i, i + k - 1]); i += k; reste -= k
+            assert i == total + 1
         json.dump(dict(livre=f"lettres-{age}", titre=f"Les lettres, {dit}", lignes=n, debuts=debuts, pages=[1, len(P)], donnees=P),
                   open(f"{dossier}/lettres-{age}.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
         print(age, len(P), "pages")

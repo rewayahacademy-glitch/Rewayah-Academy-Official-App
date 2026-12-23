@@ -1,7 +1,8 @@
-// Les pages pour la classe : chaque page des trois tailles (le Coran, les lettres), sur sept écrans. Rien n'est coupé, rien ne se touche, et chaque
-// verset du Coran s'y trouve entier, dans l'ordre. Une page finit avec un verset, ou à un signe de pause du mushaf, jamais ailleurs.      node essais/classe.js <adresse>
+// Les pages pour la classe : chaque page des trois tailles (le Coran, les lettres, les ablutions, la prière, les invocations), sur sept écrans. Rien n'est coupé, rien ne se touche, et chaque
+// verset du Coran s'y trouve entier, dans l'ordre. Une page finit avec un verset, ou à un signe de pause du mushaf, jamais ailleurs. Les pages illustrées
+// (deux versions du dessin, avec et sans la lecture) sont la même image sur tous les écrans : mêmes lignes, un dessin assez grand, rien ne dépasse.      node essais/classe.js <adresse>
 const { chromium } = require("playwright"); const BOITES = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../../supports-classe/points.json"), "utf8")).boites; const ECRANS = [[320, 568], [360, 640], [390, 844], [844, 390], [768, 1024], [1280, 800], [1920, 1080]];
-(async () => {
+const MEMES = {}; (async () => {
   const b = await chromium.launch(); let n = 0; const dit = (oui, t) => { console.log(oui ? "  oui " : "  NON ", t); if (!oui) n++; };
   for (const [l, h] of ECRANS) {
     const p = await (await b.newContext({ viewport: { width: l, height: h } })).newPage(); p.on("pageerror", (e) => { n++; console.log("ERREUR", e.message.slice(0, 300)); }); await p.goto(process.argv[2]); await p.waitForFunction(() => window.__classe); await p.evaluate(() => document.fonts.load("40px UthmanicHafs", "ب"));
@@ -24,9 +25,23 @@ const { chromium } = require("playwright"); const BOITES = JSON.parse(require("f
         }
         tailles[`${genre} ${age}`] = Math.round(em * 10) / 10; if (genre === "coran") { const vrai = window.__DONNEES.coran.map((s) => s.v.join(" ")).join(" ") + " "; if (suite !== vrai) F.push(`${age} : le texte n'est pas entier, ou pas dans l'ordre`); } else if (suite !== L.unites.flatMap((u) => u.lignes).join(" ") + " ") F.push(`${age} : il manque une ligne de lettres`);
       }
-      z.remove(); return { F, pages, mots, tailles, longues, moins };
+      // Les pages illustrées, en millièmes de la largeur de la page.
+      const formes = {}; let dessins = 0, petit = 1e9; for (const genre of ["ablutions", "priere", "invocations"]) for (const age of ["enfants", "adolescents", "adultes"]) for (const femme of genre === "ablutions" ? [false] : [false, true]) for (const lire of [false, true]) {
+        L.genre = genre; L.age = age; L.femme = femme; L.lecture[age] = lire;
+        for (L.i = 0; L.i < L.total; L.i++) {
+          z.textContent = ""; const f = L.dessiner(l - 12, h - 12); z.append(f); dessins++; const c = f.getBoundingClientRect(), x = c.width / 1000, ici = `${genre} ${age}${femme ? " femme" : ""}${lire ? " avec lecture" : ""} page ${L.i + 1}`, P = L.PI[L.i], M = L.C.illustres.paroles[P.parole];
+          if (Math.abs(c.height / x - 1700) > 2 || c.width > l - 11 || c.height > h - 11) F.push(`${ici} : la page n'a pas sa forme (${Math.round(c.height / x)})`); if (f.scrollHeight > f.clientHeight + 1 || f.scrollWidth > f.clientWidth + 1 + 15 * x) F.push(`${ici} : la page déborde`);
+          const E = [...f.children].map((e) => [e.className, e.getBoundingClientRect()]); for (let k = 1; k < E.length; k++) if (E[k][1].top < E[k - 1][1].bottom - 8 * x - 1) F.push(`${ici} : ${E[k][0]} monte sur ${E[k - 1][0]}`); if (E.at(-1)[1].bottom > c.bottom + 1) F.push(`${ici} : le bas est coupé`);
+          const a = f.querySelector(":scope > .arche-i"); if (a) { const g = a.getBoundingClientRect().height / x; petit = Math.min(petit, g); if (g < 380) F.push(`${ici} : le dessin est trop petit (${Math.round(g)})`); if (!a.querySelector("svg > *")) F.push(`${ici} : pas de dessin`); }
+          for (const e of f.querySelectorAll(".parole-i > div, .lit-i > span, .geste-i, .sens-i, .passage-i > *, .unites-i b")) { const w = document.createRange(); w.selectNodeContents(e); const q = w.getBoundingClientRect(); if (q.left < c.left + 18 * x || q.right > c.right - 18 * x) F.push(`${ici} : ${e.className || e.tagName} touche le bord`); }
+          if (M) { const vu = [...f.querySelectorAll(".parole-i > div")].map((e) => e.textContent).join(" ").replace(/\s+/g, " "); if (vu !== M.ar.replaceAll("،", "")) F.push(`${ici} : la parole n'est pas entière`); } if (/[،]/.test(f.querySelector(".parole-i")?.textContent ?? "")) F.push(`${ici} : une virgule reste dans la parole`);
+          formes[ici] = [...f.querySelectorAll(".geste-i, .lit-i, .sens-i, .note-i")].map((e) => { const w = document.createRange(); w.selectNodeContents(e); return new Set([...w.getClientRects()].map((r) => Math.round(r.top / x / 20))).size; }).join("-");
+        }
+      }
+      z.remove(); return { F, pages, mots, tailles, longues, moins, dessins, petit: Math.round(petit), formes };
     }, [l, h, BOITES]);
-    dit(!R.F.length, `${l} × ${h} : ${R.pages} pages, ${R.mots} mots et lettres ; caractères ${R.tailles["coran enfants"]} / ${R.tailles["coran adolescents"]} / ${R.tailles["coran adultes"]} points ; ${R.longues} pages d'enfant plus longues, au moins ${Math.round(R.moins * 10) / 10}`); R.F.slice(0, 6).forEach((x) => console.log("     ", x)); await p.context().close();
+    for (const [k, v] of Object.entries(R.formes)) { MEMES[k] ??= v; if (MEMES[k] !== v) R.F.push(`${k} : le texte ne va pas à la ligne au même endroit que sur les autres écrans`); }
+    dit(!R.F.length, `${l} × ${h} : ${R.pages} pages, ${R.mots} mots et lettres ; caractères ${R.tailles["coran enfants"]} / ${R.tailles["coran adolescents"]} / ${R.tailles["coran adultes"]} points ; ${R.dessins} pages illustrées, le plus petit dessin ${R.petit} sur 880 ; ${R.longues} pages d'enfant plus longues, au moins ${Math.round(R.moins * 10) / 10}`); R.F.slice(0, 6).forEach((x) => console.log("     ", x)); await p.context().close();
   }
   console.log(n ? `${n} DÉFAUT(S)` : "TOUT PASSE"); await b.close(); process.exit(n ? 1 : 0);
 })().catch((e) => { console.log("ECHEC", e.message.slice(0, 500)); process.exit(1); });
