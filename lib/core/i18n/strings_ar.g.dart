@@ -23647,7 +23647,7 @@ class _Traductions$admin$candidatures$detail$ar extends Traductions$admin$candid
 	@override String get separateurControles => '، ';
 	@override String groupeJours({required Object jours, required Object heures}) => '⁨${jours}⁩: ⁨${heures}⁩';
 	@override late final _Traductions$admin$candidatures$detail$etatsPiece$ar etatsPiece = _Traductions$admin$candidatures$detail$etatsPiece$ar._(_root);
-	@override String pieceFichierEfface({required Object etat, required Object date}) => '${etat}. حُذف الملف في ${date} بعد انقضاء مدة حفظه.';
+	@override String pieceFichierEfface({required Object etat, required Object date}) => '⁨${etat}⁩. حُذف الملف في ⁨${date}⁩ بعد انقضاء مدة حفظه.';
 	@override String get controlesVrai => 'مستوفى';
 	@override String get controlesFaux => 'غير مستوفى';
 	@override late final _Traductions$admin$candidatures$detail$talents$ar talents = _Traductions$admin$candidatures$detail$talents$ar._(_root);

@@ -6381,7 +6381,7 @@
           "aCorriger": "تحتاج إلى تصحيح",
           "validee": "مصادَق عليها"
         },
-        "pieceFichierEfface": "{etat}. حُذف الملف في {date} بعد انقضاء مدة حفظه.",
+        "pieceFichierEfface": "⁨{etat}⁩. حُذف الملف في ⁨{date}⁩ بعد انقضاء مدة حفظه.",
         "controlesVrai": "مستوفى",
         "controlesFaux": "غير مستوفى",
         "talents": {
