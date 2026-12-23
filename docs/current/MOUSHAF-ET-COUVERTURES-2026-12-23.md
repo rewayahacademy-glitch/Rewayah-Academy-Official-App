@@ -55,7 +55,7 @@ en arabe, là pas besoin. Utilise des couleurs différentes pour chaque livre. �
 - **Une couleur par livre**, prise dans la table des couvertures de l'application. Le violet reste au Coran : profond pour le Coran complet, clair pour les grands mots.
 - Format 3 sur 4, le cadre exact de la bibliothèque (`VignetteRessource.rapport`) : une image plus haute y serait coupée en haut et en bas.
 - Jamais de page du Coran, de personne ni d'animal sur une couverture. Aucun logo sur celle du Coran.
-- Les titres arabes sont ceux que propose la session des supports ; **le directeur doit encore les valider, ainsi que leurs traductions**. L'espagnol et le portugais n'ont été relus par personne.
+- Les titres arabes sont ceux que propose la session des supports ; **le directeur doit encore les relire, ainsi que leurs traductions** : en tête de la page de maquettes, avec un crayon « À corriger » (collection `noms`). L'espagnol et le portugais n'ont été relus par personne.
 - La police de son image ressemble à « خط الثلث المزخرف », partagée sur un forum sans licence écrite : elle n'est pas utilisée. Celle des couvertures, « Zakhrfa », vient du complexe du roi Fahd à Médine : usage, copie et diffusion libres,
   vente et modification interdites.
 - Pour refaire une image : `outils/couvertures/LISEZ-MOI.md`.

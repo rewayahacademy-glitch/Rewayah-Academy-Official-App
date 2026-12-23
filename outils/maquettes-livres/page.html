@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vos livres, les maquettes</title>
-<meta name="claude:search" content="Maquettes en images des livres d'une académie de Coran dans son application : le catalogue avec huit couvertures, une couleur par livre et le nom traduit sous le titre arabe, un livre à lire, le même livre en jeu, et le livre partagé en classe. Fond violet en tête, puis grandes captures de téléphone et d'ordinateur, à agrandir d'un toucher.">
+<meta name="claude:search" content="Maquettes en images des livres d'une académie de Coran dans son application. En tête, les couvertures avant et après une retouche, puis huit noms de livres en arabe et en quatre langues, à approuver ou à corriger d'un toucher. Ensuite le catalogue, un livre à lire, le même en jeu, et le livre partagé en classe. Fond violet en tête, grandes captures à agrandir.">
 <style>
 @font-face{font-family:DM;src:url(polices/DMSans-Variable.ttf);font-weight:100 1000;font-display:swap}
+@font-face{font-family:NK;src:url(polices/UthmanTahaNaskh-Regular.otf);font-display:swap}
 @font-face{font-family:PJ;src:url(polices/PlusJakartaSans-Variable.ttf);font-weight:200 800;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#110E20);--ink:light-dark(#110E20,#F6F3FF);--doux:light-dark(#5B5670,#BDB6D4);--bande:light-dark(#F1EAFF,#1D1733);--violet:#8652E6;--profond:#4E2983;--lavande:#DCCAFD;--trait:light-dark(#DCCAFD,#3B2F5C);--lien:light-dark(#6538E4,#C9AEFF)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -28,6 +29,15 @@ figure img{display:block;width:100%;height:auto;border-radius:20px;outline:1px s
 .ordis img,.large img{border-radius:14px}
 figcaption{font-size:15px;line-height:21px;margin-top:10px;color:var(--doux)}figcaption b{display:block;color:var(--ink);font:650 17px/23px DM,sans-serif}
 .choix{background:var(--bande);margin-top:36px;padding:32px 0 36px}.choix h3{margin:0 0 4px;font-size:clamp(24px,3.6vw,32px)}
+.aa{display:grid;grid-template-columns:repeat(2,minmax(0,176px));gap:12px 14px;margin-top:18px}.aa b{font:650 18px/24px DM,sans-serif}.aa img{border-radius:16px;outline:0}
+.ok{appearance:none;border:0;background:var(--violet);color:#fff;font:650 16px/20px PJ,sans-serif;min-height:52px;border-radius:999px;margin-top:16px;padding:0 26px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}.ok[disabled]{opacity:.6;cursor:default}.ok[hidden]{display:none}
+.etat{margin-top:12px;font-weight:600}.etat:empty{display:none}
+.noms{display:grid;gap:14px;margin-top:18px}.noms article{background:var(--bande);border-radius:20px;padding:16px;display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 16px;align-items:start}
+.noms img{width:72px;height:auto;border-radius:8px;display:block;grid-row:span 2}.noms h3{margin:0;font:400 30px/1.35 NK,serif;text-align:right}
+.noms dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:15px;line-height:21px}.noms dt{color:var(--doux)}.noms dd{margin:0;font-weight:600;overflow-wrap:anywhere}.noms dd[dir=rtl]{font:400 19px/24px NK,serif;text-align:right}
+.noms .bas{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.bt{appearance:none;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--violet);background:none;color:var(--lien);font:650 15px/20px PJ,sans-serif;display:inline-flex;gap:8px;align-items:center;cursor:pointer}.bt svg{width:18px;height:18px}.bt[aria-pressed=true]{background:light-dark(#110E20,#F6F3FF);border-color:transparent;color:light-dark(#fff,#110E20)}.bt[disabled]{opacity:.6;cursor:default}
+.noms .dit2{grid-column:1/-1;margin-top:8px;font-size:15px;line-height:21px;white-space:pre-wrap;overflow-wrap:anywhere}.noms form{grid-column:1/-1;margin-top:10px}.noms label{display:block;font-weight:600;margin-bottom:6px}.noms textarea{width:100%;min-height:92px;font:16px/1.45 PJ,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--trait);border-radius:14px;padding:12px;resize:vertical}
+.tete.deux{margin-top:52px;padding:32px 0 36px}
 .jeu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;margin-top:16px}.jeu figcaption{font-size:14.5px;line-height:20px;color:var(--ink)}
 .gagne{display:grid;gap:22px;margin-top:16px}.gagne figure{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:16px;align-items:center}.gagne figcaption{margin:0;font-size:16px;line-height:23px}
 .large{margin-top:18px}.duo{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:14px;margin-top:20px;align-items:start}.duo img{border-radius:12px}
@@ -37,21 +47,38 @@ dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width
 #zone.haut img{max-width:min(100%,560px)}#zone.long img{height:78dvh;width:auto;max-width:none}
 #fermer{position:fixed;right:14px;bottom:18px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#110E20;font:650 16px/20px PJ,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:pointer}
 :focus-visible{outline:3px solid var(--violet);outline-offset:3px}.tete :focus-visible,.vrai :focus-visible{outline-color:#fff}
-@media(min-width:760px){.l{padding:0 28px}.tete{padding:36px 0 40px}.quatre{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px}.file{margin-inline:-28px;padding-inline:28px;scroll-padding:0 28px;gap:20px}.jeu{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}.gagne{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.gagne figure{display:block}.gagne figcaption{margin-top:12px}.duo{grid-template-columns:minmax(0,3.1fr) minmax(0,1fr);gap:28px}section{padding-top:60px}}
+@media(min-width:760px){.aa{grid-template-columns:repeat(6,minmax(0,176px));grid-auto-flow:row}.aa b{display:none}.aa figure::before{content:attr(data-t);display:block;font:650 16px/24px DM,sans-serif;margin-bottom:6px}.noms{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.l{padding:0 28px}.tete{padding:36px 0 40px}.quatre{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px}.file{margin-inline:-28px;padding-inline:28px;scroll-padding:0 28px;gap:20px}.jeu{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}.gagne{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.gagne figure{display:block}.gagne figcaption{margin-top:12px}.duo{grid-template-columns:minmax(0,3.1fr) minmax(0,1fr);gap:28px}section{padding-top:60px}}
 @media(min-width:1080px){.jeu{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}.tels.pleins,.ordis.pleins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin-inline:0;padding-inline:0;gap:28px}.tels.pleins figure,.ordis.pleins figure{width:auto}.tels.pleins button.v{max-width:300px;margin:0 auto}.tels.pleins figcaption{max-width:300px;margin-inline:auto}.cinq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;margin-inline:0;padding-inline:0}.cinq figure{width:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header class="tete"><div class="l">
  <span class="note">Des maquettes : rien n'est encore en ligne</span>
  <h1>Vos livres dans l'application</h1>
- <p>On touche une couverture, le livre s'ouvre. Il se lit, il se joue, et l'enseignant le partage en classe.</p>
+ <p>Vos couvertures corrigées, puis les noms à relire. Le catalogue, la lecture, le jeu et la classe sont juste après.</p>
+</div></header>
+
+<section id="avant-apres"><div class="l">
+ <h2>Des noms plus lisibles</h2>
+ <p class="dit">Votre style, « Le jardin ». Les lettres sont plus grandes et plus épaisses, et leur dessin intérieur est plus doux. Sur un téléphone, c'est la taille réelle.</p>
+ <div class="aa"><b>Avant</b><b>Après</b><figure data-t="Avant"><button class="v" data-g="avant-invocations" aria-label="Agrandir : Les invocations quotidiennes, avant"><img src="images/avant-invocations.webp" alt="Les invocations quotidiennes, avant" width="600" height="800"></button></figure><figure data-t="Après"><button class="v" data-g="apres-invocations" aria-label="Agrandir : Les invocations quotidiennes, après"><img src="images/apres-invocations.webp" alt="Les invocations quotidiennes, après" width="600" height="800"></button></figure><figure data-t="Avant"><button class="v" data-g="avant-voyelles" aria-label="Agrandir : Lire avec les voyelles, avant"><img src="images/avant-voyelles.webp" alt="Lire avec les voyelles, avant" width="600" height="800"></button></figure><figure data-t="Après"><button class="v" data-g="apres-voyelles" aria-label="Agrandir : Lire avec les voyelles, après"><img src="images/apres-voyelles.webp" alt="Lire avec les voyelles, après" width="600" height="800"></button></figure><figure data-t="Avant"><button class="v" data-g="avant-moushaf" aria-label="Agrandir : Le Coran, avant"><img src="images/avant-moushaf.webp" alt="Le Coran, avant" width="600" height="800"></button></figure><figure data-t="Après"><button class="v" data-g="apres-moushaf" aria-label="Agrandir : Le Coran, après"><img src="images/apres-moushaf.webp" alt="Le Coran, après" width="600" height="800"></button></figure></div>
+</div></section>
+
+<section id="noms"><div class="l">
+ <h2>Les noms, à relire</h2>
+ <p class="dit">Huit livres, leur nom en arabe et dans les quatre autres langues. En arabe, la petite ligne n'est pas une traduction : elle dit l'étape, ou « pas à pas ». L'espagnol et le portugais n'ont été relus par personne.</p>
+ <button class="ok" id="tout-bon">Tout est bon</button>
+ <p class="etat" id="etat" role="status"></p>
+ <div class="noms" id="liste"></div>
+</div></section>
+
+<div class="tete deux"><div class="l"><h2>Les quatre maquettes</h2>
  <nav class="quatre" aria-label="Les quatre maquettes">
   <a href="#catalogue"><img src="images/couvertures.webp" alt="Les couvertures des livres dans le catalogue" width="1720" height="1424" style="object-position:0 0"><b>Le catalogue</b><span>Huit couvertures</span></a>
   <a href="#lire"><img src="images/lire-ablutions.webp" alt="Une page des ablutions à lire" width="824" height="1784"><b>Lire</b><span>Le texte, en grand</span></a>
   <a href="#jouer"><img src="images/gagne-1.webp" alt="Le phare du jeu, allumé" width="780" height="1520"><b>Jouer</b><span>Il allume le phare</span></a>
   <a href="#classe"><img src="images/salle-prof.webp" alt="L'écran de l'enseignant en classe" width="2160" height="1350" style="object-position:62% 0"><b>En classe</b><span>Tous sur la même page</span></a>
  </nav>
-</div></header>
+</div></div>
 
 <section id="catalogue"><div class="l">
  <h2>Le catalogue</h2>
@@ -96,7 +123,7 @@ dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width
 <dl><div><dt>Vrai, pris à l'écran</dt><dd>Les pages des livres, le jeu, l'écran de classe. Ils marchent dans nos essais, sur une copie à part.</dd></div>
 <div><dt>Dessiné</dt><dd>Le catalogue avec les nouvelles couvertures, l'écran du parent, et les couvertures posées dans la Bibliothèque de la classe.</dd></div>
 <div><dt>Inventé pour l'exemple</dt><dd>Les prénoms, les classes et les heures.</dd></div>
-<div><dt>Votre accord attendu</dt><dd>Les noms des livres, en arabe et traduits, et les textes à relire. L'espagnol et le portugais n'ont été relus par personne.</dd></div></dl></div></footer>
+<div><dt>Ce qui attend votre relecture</dt><dd>Les noms des livres, plus haut sur cette page, et les textes des livres.</dd></div></dl></div></footer>
 
 <dialog id="grand" aria-label="Image agrandie"><div id="zone"><img alt=""></div><button id="fermer">Fermer</button></dialog>
 <script>
@@ -122,5 +149,19 @@ document.getElementById('fermer').onclick=()=>D.close();Z.onclick=e=>{if(e.targe
 /* les flèches du clavier sur les rangées */
 for(const f of document.querySelectorAll('.file'))f.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();f.scrollBy({left:(e.key==='ArrowRight'?1:-1)*f.clientWidth*.7,behavior:'smooth'})}};
 
+/* les noms à relire : « C'est bon », ou le crayon « À corriger » ; un document par livre, gardé sur la page */
+const NOMS=/*NOMS*/[],LG=[['fr','Français'],['en','Anglais'],['es','Espagnol'],['pt','Portugais'],['ar','Arabe']],CRAYON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.500a2.100 2.100 0 013 3L8 19z"/><path d="M14.500 6.500l3 3"/></svg>',COCHE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+const Li=document.getElementById('liste'),Et=document.getElementById('etat'),Tb=document.getElementById('tout-bon'),R={},att=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('trop long')),ms))]),lire=k=>{try{return localStorage.getItem('nom-'+k)||''}catch(e){return''}},noter=(k,v)=>{try{v?localStorage.setItem('nom-'+k,v):localStorage.removeItem('nom-'+k)}catch(e){}};
+Li.innerHTML=NOMS.map(n=>`<article id="n-${n.k}"><img src="images/livre-${n.k}.webp" alt="" width="240" height="320" loading="lazy"><h3 lang="ar" dir="rtl">${n.titre}</h3><dl>${LG.map(([l,t])=>`<dt>${t}</dt><dd${l==='ar'?' lang="ar" dir="rtl"':` lang="${l}"`}>${n[l]}</dd>`).join('')}${n.dedans?`<dt>Image</dt><dd lang="ar" dir="rtl">${n.dedans}</dd>`:''}</dl><p class="dit2" hidden></p><div class="bas"><button class="bt" data-a="bon" aria-pressed="false">${COCHE}C'est bon</button><button class="bt" data-a="corriger" aria-pressed="false" aria-expanded="false">${CRAYON}À corriger</button></div></article>`).join('');
+const base=(async()=>{try{return window.claude?await claude.use('db'):null}catch(e){return null}})(),art=k=>document.getElementById('n-'+k);
+const peindre=k=>{const a=art(k),r=R[k],p=a.querySelector('.dit2');a.querySelector('[data-a=bon]').setAttribute('aria-pressed',r?.etat==='bon');a.querySelector('[data-a=corriger]').setAttribute('aria-pressed',r?.etat==='corriger');p.hidden=r?.etat!=='corriger';p.textContent=r?.etat==='corriger'?'Votre correction\u00a0: '+(r.texte||''):'';const n=NOMS.filter(x=>R[x.k]).length;Tb.hidden=n===NOMS.length;if(n)Et.textContent=n===NOMS.length?'Les huit noms sont relus. Merci.':`${n} nom${n>1?'s':''} sur huit relu${n>1?'s':''}.`};
+const garder=async(k,v)=>{const d=await att(base,10000);if(!d)throw new Error('absent');const x={...v,quand:new Date().toISOString()};await att(d.doc('noms/'+k).set(x),10000);R[k]=x;peindre(k)};
+const rate=()=>{Et.textContent='Je n\'ai pas pu l\'enregistrer. Votre texte est gardé ici\u00a0; réessayez, ou écrivez-le-moi dans la conversation.'};
+const ouvrir=k=>{const a=art(k);if(a.querySelector('form'))return;a.querySelector('[data-a=corriger]').setAttribute('aria-expanded','true');const f=document.createElement('form');f.innerHTML=`<label for="t-${k}">Le bon nom, ou ce qui ne va pas</label><textarea id="t-${k}" name="correction"></textarea><div class="bas"><button class="bt" aria-pressed="true">Envoyer</button><button type="button" class="bt" data-a="fermer">Fermer</button></div>`;a.append(f);const z=f.querySelector('textarea');z.value=lire(k)||(R[k]?.etat==='corriger'?R[k].texte:'')||'';z.oninput=()=>noter(k,z.value);z.focus();f.onsubmit=async e=>{e.preventDefault();const t=z.value.trim();if(!t){z.focus();return}const b=f.querySelector('button');b.disabled=true;b.textContent='J\'envoie…';try{await garder(k,{etat:'corriger',texte:t});noter(k,'');fermer(k)}catch(e){rate();b.disabled=false;b.textContent='Envoyer'}}};
+const fermer=k=>{art(k).querySelector('form')?.remove();art(k).querySelector('[data-a=corriger]').setAttribute('aria-expanded','false')};
+Li.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.closest('article').id.slice(2);if(b.dataset.a==='corriger')return art(k).querySelector('form')?fermer(k):ouvrir(k);if(b.dataset.a==='fermer')return fermer(k);if(R[k]?.etat==='bon')return;b.disabled=true;try{await garder(k,{etat:'bon',texte:''});fermer(k)}catch(e){rate()}b.disabled=false};
+Tb.onclick=async()=>{Tb.disabled=true;Tb.textContent='J\'enregistre…';try{for(const n of NOMS)if(!R[n.k])await garder(n.k,{etat:'bon',texte:''})}catch(e){rate()}Tb.disabled=false;Tb.textContent='Tout est bon'};
+base.then(d=>{if(d)d.collection('noms').onSnapshot(s=>{for(const x of s.docs){const v=x.data();if(NOMS.some(n=>n.k===x.id)&&(v.etat==='bon'||v.etat==='corriger')){R[x.id]={...v,texte:String(v.texte||'')};peindre(x.id)}}},()=>{})});
+const depart=d=>{if(d?.o&&NOMS.some(n=>n.k===d.o))ouvrir(d.o)};window.claude?.hot?.snapshot?.(()=>({o:Li.querySelector('form')?.closest('article').id.slice(2)||null}));window.claude?.hot?.ready?window.claude.hot.ready(depart):depart(window.claude?.hot?.data);
 }
 </script></body></html>

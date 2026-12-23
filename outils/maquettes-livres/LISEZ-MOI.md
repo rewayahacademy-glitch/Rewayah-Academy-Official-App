@@ -6,6 +6,10 @@ Page privée, sur le compte du directeur : https://claude.ai/artifact/QQLi96Ni3n
 
 **Son choix de couverture : « Le jardin »** (document `choix/couvertures` de cette page, 23/12/2026, 22 h 00 UTC). La page ne montre plus que ce style, avec une couleur par livre et le nom posé dans la bande.
 
+**Les huit noms, à relire** : en tête de la page, après l'avant et l'après. « C'est bon », ou le crayon « À corriger » et un mot. Un document par livre dans la collection `noms` (`moushaf`, `amma`, `lettres`, `voyelles`, `lire`, `ablutions`,
+`priere`, `invocations`) : `etat` = `bon` ou `corriger`, `texte` = sa correction. Une correction se fait dans `../couvertures/collection.cjs`. Titre arabe : refaire l'image. Traduction : corriger aussi `../couvertures/POUR-L-APPLICATION.md` et prévenir
+la session qui tient la carte. Puis `batir.cjs`, et la page.
+
 ## Ce qui est vrai, ce qui est dessiné
 
 | Image | Source |
@@ -24,8 +28,9 @@ node ecrans.cjs <copie de l'application> <ecrans> <classe/lettres-enfants-prof.w
 node lire.cjs <dossier de l'essai construit> <ecrans>
 node ../couvertures/collection.cjs <apercus> 1 jardin toutes
 python3 images.py <ecrans> <captures du jeu> <classe> <apercus> <page>/images
-cp page.html <page>/index.html          # et DM Sans, Plus Jakarta Sans dans <page>/polices/
+node batir.cjs <page>                   # page.html et les noms ; mettre DM Sans, Plus Jakarta Sans et Uthman Taha Naskh dans <page>/polices/
 node voir.cjs <page> <vues>             # quatre tailles, clair et sombre, agrandir ; doit finir par « erreurs [] »
+node essai-noms.cjs <page> <vues>       # approuver, corriger, panne, brouillon gardé, tout approuver
 ```
 
-Les captures ne sont pas dans ce dépôt. Garder les noms des fichiers : la fabrique du film des parents lit ces images par leur nom.
+`livre-<livre>.webp` (240 sur 320) et `avant-`, `apres-` viennent des aperçus de `collection.cjs`. Les captures ne sont pas dans ce dépôt. Garder les noms des fichiers : la fabrique du film des parents lit ces images par leur nom.

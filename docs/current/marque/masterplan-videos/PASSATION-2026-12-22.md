@@ -87,7 +87,7 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - **L'adresse TikTok d'une vidéo** : la lire dans `publicUrl`, quand Metricool dit `PUBLISHED`. Tant qu'il dit `AWAITING_CONFIRMATION`, le numéro qu'il montre est provisoire et faux. Erreur du 23/12 : la 75 était en ligne depuis
   18 h 31 ; je l'ai crue absente pendant une heure, parce que je surveillais ce numéro provisoire.
 - **Les couvertures des huit livres et la page de maquettes** (23/12, demandées par le directeur) : https://claude.ai/artifact/QQLi96Ni3nwZV9itQMjUFc. Il a demandé une couleur par livre et le nom traduit en petit, puis choisi « Le jardin »
-  (22 h 00 UTC) : fait. Les huit images et la consigne pour l'application : `outils/couvertures/`. Il reste à lui faire valider les noms arabes et leurs traductions. Les images de cette page servent aussi au film des parents (la fabrique les lit par
+  (22 h 00 UTC) : fait. Les huit images et la consigne pour l'application : `outils/couvertures/`. Il reste sa relecture des huit noms arabes et de leurs traductions, en tête de cette page : **lire la collection `noms` avec ses autres choix**. Les images de cette page servent aussi au film des parents (la fabrique les lit par
   leur nom). Tout est dans `docs/current/MOUSHAF-ET-COUVERTURES-2026-12-23.md`.
 - **Ranger la série au milieu des courtes** (demande du directeur, 23/12) : décisions du pilote et sources citées dans `RANGEMENT-SERIE-2026-12-23.md`. Aucune date : ne rien réserver, ne rien déplacer.
 - **Le dépôt GitHub est public**, et c'est voulu par le directeur : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
