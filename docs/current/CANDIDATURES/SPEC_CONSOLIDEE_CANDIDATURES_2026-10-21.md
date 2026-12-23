@@ -141,7 +141,7 @@ s'applique, et le lot qui écrit les ports met le contrat à jour.
 | Accords en trois moments | l'écart à la page unique (0.2 bis) | directeur | L2 suit ce document sur la base de test ; rien en production. Le dépôt de pièce suit déjà 2.1 en base (CAND-L1B : salle 2 en cours ou salle 3, toute voie) ; si le directeur garde la page unique, un lot rouvre le dépôt en salle d'examen |
 | Pays de la carte publique | recopier le pays de résidence déclaré dans `teacher_profiles.country`, public sur la carte (`C/ENS-PAYS-1_BR.md:3`) ? | directeur | non recopié ; l'enseignant le pose dans son profil, comme aujourd'hui (2.2) |
 | Personne de B sans courriel | 1 personne (`REVUE §2.4`), sans réponse importée ni ligne : où consigner l'envoi du lien par WhatsApp ? | L3, puis directeur si un geste neuf est nécessaire | l'envoi n'est pas consigné dans l'app ; CAND-L3 (23/10) n'écrit pas de ligne pour elle : sans réponse importée ni ligne, le geste « prévenu » n'a pas de candidature où se poser |
-| Durée de conservation des pièces | point de départ : dépôt (aujourd'hui) ou décision (4.1) | directeur | `purge_at` vaut dépôt plus 90 jours ; aucune purge programmée |
+| Durée de conservation des pièces | **tranchée** : point de départ, la vérification (texte Confidentialité, valeurs du directeur du 19/10 : « 90 jours au plus après la vérification ») | directeur, 19/10 ; codée le 23/12 (DONNEES-1223) | la règle entière est en 4.1 |
 | Forme de `teacher_id` pour la séance d'entretien | `teacher_id` est obligatoire aujourd'hui (6.1) | L4 | L4 n'écrit pas ses scénarios sans elle |
 | `ff` et `poular` | **tranchée** le 22/10 (`C/DECISION-CANDIDATURES-2026-10-21.md`, section 1 ter) : poular, peul et fulfulde sont une seule langue, le code `poular` ; il n'y a plus de `ff` (section 9, `MAP §3.2`) | directeur, 22/10 | plus aucun : l'import convertit `ff`, peul et fulfulde en `poular` |
 | Forme en base du compte candidat | **tranchée** par le complément CAND-L1B (21/10, repris après relecture) : rôle `teacher`, `account_status` `pending_kyc`, fiche `teacher_profiles` vide, la même pour les deux portes ; règle et preuve en 3.1, condition 1 (`supabase/tests/scenarios_cand_l1b_forme_compte.sql`, `supabase/tests/scenarios_cand_l1b_concurrence.sql`) | L1, complément CAND-L1B, sans question au directeur | plus aucun pour la forme : L2 s'écrit sur elle ; `testé localement` seulement, rien sur staging ni en production |
@@ -726,6 +726,17 @@ décision (`status`), que lit `piece_validee`. Sinon, une pièce déposée tôt 
 salle 2 atteindrait `purge_at` avant la fin de l'entretien, et chaque enseignant
 passerait en restriction. Le point de départ de la durée (dépôt ou décision) est
 en 0.3.
+
+**Règle codée le 23/12/2026** (DONNEES-1223, `M/20261226200000_effacement_pieces_identite.sql`), écrite une seule fois en
+base (`private.kyc_piece_echeance`) :
+- pièce décidée : 90 jours au plus après la décision (réglage `kyc_retention_days`, plafonné à 90 par la base) ;
+- pièce en attente d'une candidature en cours, ou d'un compte sans candidature : encore nécessaire, jamais effacée ; la
+  direction en lit le nombre quand elle attend trop longtemps ;
+- pièce en attente devenue inutile (candidature refusée ou retirée, pièce remplacée, dépôt sans fiche) : la même durée
+  depuis le dépôt ;
+- compte supprimé : la nuit suivante ; pièce gelée pour un litige : jamais, tant que le gel dure.
+Le fichier part, la décision reste. Rien ne s'efface tant que la direction n'a pas allumé « Effacement automatique »
+(Conservation des données).
 
 ### 4.2 Transitions
 

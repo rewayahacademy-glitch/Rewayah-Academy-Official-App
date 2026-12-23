@@ -2262,7 +2262,7 @@
    "title": "Privacy | Rewayah Academy",
    "description": "What information Rewayah Academy keeps, why, and your rights.",
    "h1": "Privacy",
-   "intro": "Version 2026-10-v1, text of 18 October 2026. We keep only what is needed to run the classes. Here is what information, why, and how to control it.",
+   "intro": "Version 2026-11-v2, text of 20 November 2026. We keep only what is needed to run the classes. Here is what information, why, and how to control it.",
    "sections": [
     {
      "id": "s1",
@@ -2301,7 +2301,8 @@
       "To follow attendance and progress.",
       "To bill the lessons.",
       "To protect students and check the quality of sessions.",
-      "To fix breakdowns."
+      "To fix breakdowns.",
+      "To answer your messages faster, with the help of a digital assistant (see “Who sees what”)."
      ]
     },
     {
@@ -2310,7 +2311,8 @@
      "paragraphs": [
       "A family sees only its own information. A child’s information is never public and is never shown to other families.",
       "Teachers see their own students and Classes. The management sees what is needed to manage enrolments, Classes and payments. These access rights are set on the server.",
-      "A quality reviewer may attend sessions. Sensitive access is recorded in a log."
+      "A quality reviewer may attend sessions. Sensitive access is recorded in a log.",
+      "A digital assistant, called Praxis, helps the academy answer families and candidates in the app's messaging. Its profile states that it is an artificial intelligence. The academy is helped by an AI assistant. It reads your application and your messages, except your contact details, your identity document, your photo and your payment details. It may write to you, ask you questions about your background and your way of teaching, and prepare an opinion for the management. Every decision on your application is made by the management. It reads no conversation in which a child takes part, nor identity documents, nor payments. It never writes to a child and sends no email. It works under the responsibility of the management, which can stop it at any time."
      ]
     },
     {
@@ -2328,6 +2330,7 @@
      "paragraphs": [
       "We use a web page host, a database with account sign-in, a video service, private file storage, a payment provider and an error-reporting service. They process your information on our behalf, for these reasons only.",
       "To protect sign-in against bots, we use Cloudflare Turnstile (Cloudflare, Inc.). During the check, Cloudflare processes your IP address and technical information about your browser, only for this check and without any advertising cookie. Legal basis: our legitimate interest in securing the service.",
+      "To read and answer, the assistant relies on an artificial intelligence provider. Today, this is Anthropic PBC (Claude), a company established in the United States. The academy may also use, under the same conditions, Google LLC (Gemini) or OpenAI (ChatGPT), both established in the United States; the provider in use is always stated here. The messages the assistant reads are sent to the provider for this reason only. They are not used to train its models and are deleted on its side after 30 days at the latest. This transfer outside the European Union is governed by the standard contractual clauses of the European Commission. We keep for 12 months a record of what the assistant sent, never of the text of the messages you write. The legal basis is our legitimate interest in answering you quickly.",
       "The database is hosted in Ireland, in the European Union. Other providers may process some information outside the United Kingdom: these transfers follow the safeguards provided for by law."
      ]
     },
@@ -2346,6 +2349,7 @@
       "See the information we hold about you.",
       "Correct it.",
       "Ask for it to be deleted or limit its use.",
+      "You may at any time ask to speak to the team: a person takes over the conversation and the assistant no longer answers you in it.",
       "Write to us. We first check that it is really you, or the student’s guardian. You can also contact the data protection authority in your country."
      ]
     },

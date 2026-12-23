@@ -1498,8 +1498,8 @@ class Traductions$kyc$fr {
 	/// fr: 'Votre pièce d'identité'
 	String get titre => 'Votre pièce d\'identité';
 
-	/// fr: 'Photographiez le côté ou la page qui porte votre photo et votre nom. Une photo lisible suffit. Elle est conservée le temps de la vérification, puis effacée.'
-	String get intro => 'Photographiez le côté ou la page qui porte votre photo et votre nom. Une photo lisible suffit. Elle est conservée le temps de la vérification, puis effacée.';
+	/// fr: 'Photographiez le côté ou la page qui porte votre photo et votre nom. Une photo lisible suffit. Elle est effacée 90 jours au plus après sa vérification.'
+	String get intro => 'Photographiez le côté ou la page qui porte votre photo et votre nom. Une photo lisible suffit. Elle est effacée 90 jours au plus après sa vérification.';
 
 	/// fr: 'Votre pièce d'identité se dépose telle quelle : elle n'est jamais publique, seule la direction la consulte, et elle est exigée par la réglementation sur la protection de l'enfance.'
 	String get confidentialite => 'Votre pièce d\'identité se dépose telle quelle : elle n\'est jamais publique, seule la direction la consulte, et elle est exigée par la réglementation sur la protection de l\'enfance.';
@@ -16772,8 +16772,29 @@ class Traductions$admin$conservationDonnees$fr {
 	/// fr: 'Documents d'identité'
 	String get documentsIdentite => 'Documents d\'identité';
 
-	/// fr: 'Le nombre de jours pendant lesquels un document d'identité déposé reste accessible avant sa purge.'
-	String get documentsIdentiteDetail => 'Le nombre de jours pendant lesquels un document d\'identité déposé reste accessible avant sa purge.';
+	/// fr: 'Le nombre de jours pendant lesquels une pièce d'identité est gardée après sa vérification. 90 au plus : la page Confidentialité le promet.'
+	String get documentsIdentiteDetail => 'Le nombre de jours pendant lesquels une pièce d\'identité est gardée après sa vérification. 90 au plus : la page Confidentialité le promet.';
+
+	/// fr: 'Effacement automatique'
+	String get effacement => 'Effacement automatique';
+
+	/// fr: 'Chaque nuit, les pièces d'identité qui ont dépassé cette durée et les fichiers des comptes supprimés sont effacés pour toujours. La décision, validée ou refusée, reste au dossier.'
+	String get effacementActif => 'Chaque nuit, les pièces d\'identité qui ont dépassé cette durée et les fichiers des comptes supprimés sont effacés pour toujours. La décision, validée ou refusée, reste au dossier.';
+
+	/// fr: 'Éteint : rien n'est effacé. Une fois allumé, les pièces d'identité qui ont dépassé cette durée et les fichiers des comptes supprimés s'effacent chaque nuit, pour toujours.'
+	String get effacementEteint => 'Éteint : rien n\'est effacé. Une fois allumé, les pièces d\'identité qui ont dépassé cette durée et les fichiers des comptes supprimés s\'effacent chaque nuit, pour toujours.';
+
+	/// fr: '(one) {{n} fichier a dépassé sa durée.} (other) {{n} fichiers ont dépassé leur durée.}'
+	String effacementDus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} fichier a dépassé sa durée.',
+		other: '${n} fichiers ont dépassé leur durée.',
+	);
+
+	/// fr: '(one) {{n} pièce attend une décision depuis plus longtemps que cette durée : elle n'est pas effacée.} (other) {{n} pièces attendent une décision depuis plus longtemps que cette durée : elles ne sont pas effacées.}'
+	String effacementAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} pièce attend une décision depuis plus longtemps que cette durée : elle n\'est pas effacée.',
+		other: '${n} pièces attendent une décision depuis plus longtemps que cette durée : elles ne sont pas effacées.',
+	);
 
 	/// fr: 'Suppression d'un compte'
 	String get suppressionCompte => 'Suppression d\'un compte';
@@ -43342,6 +43363,9 @@ class Traductions$admin$candidatures$detail$fr {
 	String groupeJours({required Object jours, required Object heures}) => '${jours} : ${heures}';
 
 	late final Traductions$admin$candidatures$detail$etatsPiece$fr etatsPiece = Traductions$admin$candidatures$detail$etatsPiece$fr.internal(_root);
+
+	/// fr: '{etat}. Fichier effacé le {date}, à la fin de sa durée de conservation.'
+	String pieceFichierEfface({required Object etat, required Object date}) => '${etat}. Fichier effacé le ${date}, à la fin de sa durée de conservation.';
 
 	/// fr: 'Satisfait'
 	String get controlesVrai => 'Satisfait';

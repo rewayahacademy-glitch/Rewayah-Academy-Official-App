@@ -800,7 +800,7 @@ class _Traductions$kyc$en extends Traductions$kyc$fr {
 
 	// Translations
 	@override String get titre => 'Your ID document';
-	@override String get intro => 'Photograph the side or page that shows your photo and your name. A readable photo is enough. It is kept for the time of the check, then deleted.';
+	@override String get intro => 'Photograph the side or page that shows your photo and your name. A readable photo is enough. It is deleted 90 days at most after the check.';
 	@override String get confidentialite => 'Your ID document is submitted as it is: it is never public, only the management views it, and it is required by child protection regulations.';
 	@override String get typeQuestion => 'Which document are you submitting?';
 	@override String get carteIdentite => 'ID card';
@@ -8204,7 +8204,18 @@ class _Traductions$admin$conservationDonnees$en extends Traductions$admin$conser
 	@override String get enregistrements => 'Session recordings';
 	@override String get enregistrementsDetail => 'The number of days a session recording stays accessible.';
 	@override String get documentsIdentite => 'ID documents';
-	@override String get documentsIdentiteDetail => 'The number of days a submitted ID document stays accessible before it is purged.';
+	@override String get documentsIdentiteDetail => 'How many days an ID document is kept once it has been checked. 90 at most: the privacy policy says so.';
+	@override String get effacement => 'Automatic erasure';
+	@override String get effacementActif => 'Every night, ID documents past this limit and files from deleted accounts are permanently erased. The decision, approved or rejected, stays on file.';
+	@override String get effacementEteint => 'Off: nothing is erased. Once on, ID documents past this limit and files from deleted accounts are permanently erased every night.';
+	@override String effacementDus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} file is past its limit.',
+		other: '${n} files are past their limit.',
+	);
+	@override String effacementAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} document has been waiting for a decision longer than this: it is not erased.',
+		other: '${n} documents have been waiting for a decision longer than this: they are not erased.',
+	);
 	@override String get suppressionCompte => 'Account deletion';
 	@override String get suppressionCompteDetail => 'The number of days of reflection before the management can process an account deletion request.';
 	@override String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -21278,6 +21289,7 @@ class _Traductions$admin$candidatures$detail$en extends Traductions$admin$candid
 	@override String get separateurControles => ', ';
 	@override String groupeJours({required Object jours, required Object heures}) => '${jours}: ${heures}';
 	@override late final _Traductions$admin$candidatures$detail$etatsPiece$en etatsPiece = _Traductions$admin$candidatures$detail$etatsPiece$en._(_root);
+	@override String pieceFichierEfface({required Object etat, required Object date}) => '${etat}. File erased on ${date}, at the end of its retention period.';
 	@override String get controlesVrai => 'Satisfied';
 	@override String get controlesFaux => 'Not satisfied';
 	@override late final _Traductions$admin$candidatures$detail$talents$en talents = _Traductions$admin$candidatures$detail$talents$en._(_root);

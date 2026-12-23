@@ -17,6 +17,7 @@ import '../../core/candidature/piece_candidature.dart';
 import '../../core/capacites/port_revue_dossiers.dart';
 import '../../core/gestion_eleves/porte_bureau.dart'
     show lecturesDirectionProvider;
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -125,18 +126,28 @@ class PieceSurPlace extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[Text(texte, style: muet)],
     );
+    // Le fichier est parti, la décision reste : les deux se lisent ensemble.
+    final DateTime? effaceLe = piece.fichierEffaceLe?.toLocal();
+    String avecEffacement(String etat) => effaceLe == null
+        ? etat
+        : r.pieceFichierEfface(
+            etat: etat,
+            date: dateDansLaPhrase(
+              '${dateDeLAppareil(effaceLe)} ${effaceLe.year}',
+            ),
+          );
     switch (piece.statut) {
       case StatutPieceCandidature.sansCompte:
         return phrase(r.pieceSansCompte);
       case StatutPieceCandidature.aDeposer:
         return phrase(r.etatsPiece.aDeposer);
       case StatutPieceCandidature.validee:
-        return phrase(r.etatsPiece.validee);
+        return phrase(avecEffacement(r.etatsPiece.validee));
       case StatutPieceCandidature.refusee:
         final String? motif = piece.motifRefus?.trim();
         return phrase(
           motif == null || motif.isEmpty
-              ? r.etatsPiece.aCorriger
+              ? avecEffacement(r.etatsPiece.aCorriger)
               : r.pieceMotif(etat: r.etatsPiece.aCorriger, motif: motif),
         );
       case StatutPieceCandidature.inconnu:

@@ -26,7 +26,7 @@
 -- passage interrompu se reprend le lendemain sans dégât.
 --
 -- CE FICHIER N'EFFACE RIEN À L'INSTALLATION et ne contient aucun mot d'effacement SQL ; aucune ligne existante n'est
--- modifiée. Sans pg_cron, pg_net ou coffre (CI, Postgres nu) : rien n'est planifié, aucune erreur.
+-- modifiée. S'installe après 20261226190000 (private.comptes_effaces). Sans pg_cron, pg_net ou coffre (CI, Postgres nu) : rien n'est planifié, aucune erreur.
 
 -- 1. Les colonnes ---------------------------------------------------------------------------------------------------
 ALTER TABLE public.kyc_documents
@@ -90,6 +90,7 @@ CREATE TABLE IF NOT EXISTS private.effacements_passages (
   comptes_effaces_dus integer NOT NULL DEFAULT 0,
   pieces_effacees integer NOT NULL DEFAULT 0,
   autres_effaces integer NOT NULL DEFAULT 0,
+  comptes_completes integer NOT NULL DEFAULT 0,
   echecs integer NOT NULL DEFAULT 0,
   fini_le timestamptz,
   note text
@@ -104,14 +105,6 @@ CREATE OR REPLACE FUNCTION private.kyc_conservation_jours()
 RETURNS integer
 LANGUAGE sql STABLE SET search_path = '' AS $function$
   SELECT greatest(1, least(coalesce((public.get_config('kyc_retention_days', '90'::jsonb) #>> '{}')::integer, 90), 90));
-$function$;
-
-CREATE OR REPLACE FUNCTION private.comptes_effaces()
-RETURNS TABLE (profil uuid)
-LANGUAGE sql STABLE SET search_path = '' AS $function$
-  SELECT r.profile_id FROM private.retraits_comptes r WHERE r.anonymise_le IS NOT NULL
-  UNION
-  SELECT d.profile_id FROM public.demandes_suppression_compte d WHERE d.statut = 'traitee';
 $function$;
 
 -- NULL : rien à effacer (déjà fait, gelée, ou encore nécessaire).
@@ -211,8 +204,8 @@ BEGIN
 
   -- La confirmation du contenu d'un fichier parti ne permet plus d'inscrire une fiche sur cette clé.
   UPDATE private.kyc_contenus_confirmes c
-     SET object_key = 'efface/' || pg_catalog.gen_random_uuid()::text
-   WHERE NOT pg_catalog.starts_with(c.object_key, 'efface/')
+     SET object_key = c.depose_par::text || '/efface-' || pg_catalog.gen_random_uuid()::text
+   WHERE NOT pg_catalog.starts_with(c.object_key, c.depose_par::text || '/efface-')
      AND c.confirme_le < v_maintenant - interval '1 day'
      AND NOT EXISTS (SELECT 1 FROM public.kyc_documents k WHERE k.object_key = c.object_key)
      AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'kyc' AND o.name = c.object_key);
@@ -245,6 +238,13 @@ BEGIN
          pg_catalog.count(*) FILTER (WHERE d.nature = 'compte_efface')
     FROM private.effacement_objets_dus() d
   RETURNING id, pieces_dues + sans_fiche_dus + comptes_effaces_dus INTO v_id, v_total;
+
+  -- Les comptes effacés avant 20261226190000 : leurs restes en base. Zéro dès le deuxième passage.
+  IF v_actif THEN
+    UPDATE private.effacements_passages SET comptes_completes = (
+      SELECT pg_catalog.count(*) FROM private.comptes_effaces() e WHERE private.cpt_anonymiser_suite(e.profil) > 0)
+     WHERE id = v_id;
+  END IF;
 
   IF NOT v_actif OR v_total = 0 THEN
     UPDATE private.effacements_passages SET fini_le = pg_catalog.clock_timestamp() WHERE id = v_id;
@@ -325,7 +325,7 @@ DECLARE
 BEGIN
   FOREACH f IN ARRAY ARRAY[
     'private.kyc_effacement_depot_trg()', 'private.conservation_reglages_valider()', 'private.kyc_conservation_jours()',
-    'private.comptes_effaces()', 'private.kyc_piece_echeance(public.kyc_documents)', 'private.effacement_objets_dus()',
+    'private.kyc_piece_echeance(public.kyc_documents)', 'private.effacement_objets_dus()',
     'private.effacement_actif()', 'private.effacement_passer()', 'public.effacement_lire(integer)',
     'public.effacement_marquer(bigint, uuid[], integer, integer)', 'public.effacement_etat()',
     'public.geler_effacement_piece(uuid, boolean, text)'

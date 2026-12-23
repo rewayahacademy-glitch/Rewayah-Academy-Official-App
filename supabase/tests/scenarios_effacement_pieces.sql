@@ -63,8 +63,8 @@ SELECT pg_temp.p(n), 'EFF-' || lpad(n::text, 4, '0'), (CASE n WHEN 12 THEN 'admi
   FROM generate_series(1, 12) n;
 INSERT INTO public.candidatures (type_code, profile_id, genre, nom_complet, etape, etat, issue, source)
 SELECT 'enseignant', pg_temp.p(n), 'male', 'Essai' || n || ' Fictif', 'verifications', 'entretien_a_planifier',
-       CASE n WHEN 5 THEN 'refusee' WHEN 6 THEN 'retiree' ELSE 'en_cours' END, 'lien_public'
-  FROM unnest(ARRAY[1, 2, 3, 4, 5, 6, 7, 8]) n;
+       CASE n WHEN 5 THEN 'refusee' WHEN 6 THEN 'retiree' WHEN 9 THEN 'retiree' ELSE 'en_cours' END, 'lien_public'
+  FROM unnest(ARRAY[1, 2, 3, 4, 5, 6, 7, 8, 9]) n;
 -- 9 : compte effacé ; 10 : aucun parcours de candidature, pièce en attente.
 INSERT INTO private.retraits_comptes (profile_id, role_au_retrait, source, acteur, retire_le, anonymiser_le, anonymise_le)
 VALUES (pg_temp.p(9), 'teacher', 'direction', pg_temp.p(12), now() - interval '31 days', now() - interval '1 day', now());
@@ -149,8 +149,9 @@ SELECT pg_temp.refus('UPDATE public.app_config SET value = ''"oui"''::jsonb WHER
 -- D. Le passage réel -------------------------------------------------------------------------------------------------
 UPDATE public.app_config SET value = 'true'::jsonb WHERE key = 'conservation.effacement_actif';
 CREATE TEMP TABLE passage AS SELECT private.effacement_passer() AS id;
-SELECT pg_temp.vrai((SELECT p.mode = 'reel' AND p.pieces_dues = 5 FROM private.effacements_passages p JOIN passage USING (id)),
-  'd1 : actif, le passage est réel');
+SELECT pg_temp.vrai((SELECT p.mode = 'reel' AND p.pieces_dues = 5 AND p.comptes_completes = 1 FROM private.effacements_passages p JOIN passage USING (id))
+  AND (SELECT nom_complet = 'Compte supprimé' FROM public.candidatures WHERE profile_id = pg_temp.p(9)),
+  'd1 : actif, le passage est réel ; il complète le compte effacé avant ce lot');
 SELECT pg_temp.vrai((SELECT count(*) = 8 AND count(*) FILTER (WHERE x ->> 'piece' IS NOT NULL) = 5
                             AND bool_or(x ->> 'seau' = 'avatars') AND bool_or(x ->> 'seau' = 'photos_enseignants')
                        FROM jsonb_array_elements(public.effacement_lire(200)) x),
@@ -179,8 +180,8 @@ SELECT pg_temp.vrai((SELECT bool_and(deleted_at IS NOT NULL) FROM public.kyc_doc
 SELECT pg_temp.vrai((SELECT count(*) = 6 FROM public.kyc_documents WHERE fichier_efface_le IS NULL AND id <> pg_temp.d(20))
   AND (SELECT count(*) = 6 FROM storage.objects WHERE bucket_id = 'kyc' AND name NOT LIKE '%sans-fiche%'),
   'd10 : les six autres pièces et leurs fichiers n''ont pas bougé');
-SELECT pg_temp.vrai((SELECT count(*) = 5 FROM private.kyc_contenus_confirmes WHERE object_key LIKE 'efface/%')
-  AND (SELECT count(*) = 6 FROM private.kyc_contenus_confirmes WHERE object_key NOT LIKE 'efface/%'),
+SELECT pg_temp.vrai((SELECT count(*) = 5 FROM private.kyc_contenus_confirmes WHERE object_key LIKE '%/efface-%')
+  AND (SELECT count(*) = 6 FROM private.kyc_contenus_confirmes WHERE object_key NOT LIKE '%/efface-%'),
   'd11 : un fichier parti ne peut plus servir à inscrire une fiche');
 SELECT pg_temp.vrai(public.effacement_lire(200) = '[]'::jsonb
   AND public.effacement_marquer((SELECT id FROM passage), ARRAY[pg_temp.d(1)], 0, 0) = 0

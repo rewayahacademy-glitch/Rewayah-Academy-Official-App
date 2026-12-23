@@ -2262,7 +2262,7 @@
    "title": "Confidencialidad | Rewayah Academy",
    "description": "Qué información guarda Rewayah Academy, por qué y cuáles son sus derechos.",
    "h1": "Confidencialidad",
-   "intro": "Versión 2026-10-v1, texto del 18 de octubre de 2026. Solo guardamos lo que sirve para impartir los cursos. Aquí se indica qué información, por qué y cómo controlarla.",
+   "intro": "Versión 2026-11-v2, texto del 20 de noviembre de 2026. Solo guardamos lo que sirve para impartir los cursos. Aquí se indica qué información, por qué y cómo controlarla.",
    "sections": [
     {
      "id": "s1",
@@ -2301,7 +2301,8 @@
       "Seguir la asistencia y el progreso.",
       "Facturar los cursos.",
       "Proteger a los alumnos y controlar la calidad de las sesiones.",
-      "Reparar las averías."
+      "Reparar las averías.",
+      "Responder antes a sus mensajes con la ayuda de un asistente digital (véase «Quién ve qué»)."
      ]
     },
     {
@@ -2310,7 +2311,8 @@
      "paragraphs": [
       "Una familia solo ve su propia información. La información de un niño nunca es pública y nunca se muestra a las demás familias.",
       "El profesor ve a sus alumnos y sus Clases. La dirección ve lo necesario para gestionar las inscripciones, las Clases y los pagos. Estos accesos se regulan en el servidor.",
-      "Un controlador de calidad puede asistir a las sesiones. Los accesos sensibles se anotan en un registro."
+      "Un controlador de calidad puede asistir a las sesiones. Los accesos sensibles se anotan en un registro.",
+      "Un asistente digital llamado Praxis ayuda a la academia a contestar a las familias y a los candidatos en la mensajería de la aplicación. Su perfil deja claro que es una inteligencia artificial. Lee su candidatura y sus mensajes, pero no sus datos de contacto, su documento de identidad, su foto ni sus datos de cobro. Puede escribirle, preguntarle por su trayectoria y su manera de enseñar, y preparar una opinión para la dirección. Es siempre la dirección quien decide sobre su candidatura. No lee ninguna conversación en la que participe un niño, ni documentos de identidad, ni pagos. Nunca escribe a un niño ni envía correos electrónicos. Trabaja bajo la responsabilidad de la dirección, que puede detenerlo en cualquier momento."
      ]
     },
     {
@@ -2328,6 +2330,7 @@
      "paragraphs": [
       "Utilizamos un proveedor de alojamiento de páginas web, una base de datos con el inicio de sesión de las cuentas, un servicio de videollamada, un almacenamiento privado para los archivos, un proveedor de pagos y un servicio de informes de errores. Tratan su información por cuenta nuestra, solo por estos motivos.",
       "Para proteger el inicio de sesión contra los robots, utilizamos Cloudflare Turnstile (Cloudflare, Inc.). En el momento de la verificación, Cloudflare trata su dirección IP e información técnica sobre su navegador, únicamente para este control y sin cookies publicitarias. Base jurídica: nuestro interés legítimo en proteger el servicio.",
+      "Para leer y contestar, el asistente recurre a un proveedor de inteligencia artificial. Hoy es Anthropic PBC (Claude), empresa establecida en Estados Unidos. La academia también puede recurrir, en las mismas condiciones, a Google LLC (Gemini) o a OpenAI (ChatGPT), establecidas en Estados Unidos; aquí se indica siempre el proveedor en uso. Los mensajes que lee el asistente se envían al proveedor únicamente con ese fin. No sirven para entrenar sus modelos y el proveedor los borra a los 30 días como máximo. Esta transferencia fuera de la Unión Europea se rige por las cláusulas contractuales tipo de la Comisión Europea. Conservamos durante 12 meses un registro de lo que el asistente ha enviado, nunca el texto de los mensajes que usted escribe. La base jurídica es nuestro interés legítimo en contestarle con rapidez.",
       "La base de datos está alojada en Irlanda, en la Unión Europea. Otros proveedores pueden tratar cierta información fuera del Reino Unido: estas transferencias siguen las garantías previstas por la ley."
      ]
     },
@@ -2346,6 +2349,7 @@
       "Ver la información que tenemos sobre usted.",
       "Corregirla.",
       "Solicitar su eliminación o limitar su uso.",
+      "Puede pedir en cualquier momento hablar con el equipo: una persona retoma la conversación y el asistente deja de contestarle en ella.",
       "Escríbanos. Primero comprobamos que se trata realmente de usted, o del tutor del alumno. También puede dirigirse a la autoridad de protección de datos de su país."
      ]
     },
