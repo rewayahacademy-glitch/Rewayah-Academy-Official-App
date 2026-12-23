@@ -47,9 +47,9 @@ al-Baqarah…) ; **60 phrases sur 61** mettent le bon verset en tête, en arabe 
 ## Les couvertures
 
 **Le style est choisi : « Le jardin »** (le directeur, sur la page de maquettes, 23/12, 22 h 00 UTC). Juste avant, il avait demandé, relayé par le pilote : « c'est bien mais tu dois ajouter une traduction pour chaque nom en petits caractères sauf si l'app est
-en arabe, là pas besoin. Utilise des couleurs différentes pour chaque livre. »
+en arabe, là pas besoin. Utilise des couleurs différentes pour chaque livre. » Puis, à 22 h 05 : « Pour le style que j'ai choisi pour les couvertures il faut juste augmenter un peu la lisibilité des noms. » **Tout est fait.**
 
-- **Les huit images : `outils/couvertures/images/`** (1500 sur 2000, webp, 150 à 205 Ko), une par livre, la même dans toutes les langues et dans les deux thèmes. Chacune garde une bande vide sous le titre arabe.
+- **Les huit images : `outils/couvertures/images/`** (1500 sur 2000, webp, 146 à 202 Ko), une par livre, la même dans toutes les langues et dans les deux thèmes. Chacune garde une bande vide sous le titre arabe.
 - **Le nom traduit est un texte que l'application pose dans cette bande** (décision du pilote) : la place, la taille, la couleur, les mots et les cas où il ne faut pas le poser sont dans `outils/couvertures/POUR-L-APPLICATION.md`. C'est le seul code
   que ces couvertures demandent ; l'application sait déjà montrer une image déposée avec un document.
 - **Une couleur par livre**, prise dans la table des couvertures de l'application. Le violet reste au Coran : profond pour le Coran complet, clair pour les grands mots.

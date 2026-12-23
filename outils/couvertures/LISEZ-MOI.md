@@ -16,6 +16,8 @@ node collection.cjs <dossier> 1 tous fr           # les deux styles écartés au
 
 « c'est bien mais tu dois ajouter une traduction pour chaque nom en petits caractères sauf si l'app est en arabe, là pas besoin. Utilise des couleurs différentes pour chaque livre. »
 
+- **La lisibilité** (22 h 05, sur « Le jardin » : « il faut juste augmenter un peu la lisibilité des noms ») : le titre arabe prend tout le cadre, la lettre est épaissie d'un trait de sa couleur (`gras`), et l'arabesque dessinée dans la lettre est en ton
+  léger. Regardé à la taille réelle d'un téléphone (carte de 182 points), en clair et en sombre. Ne pas remonter la couleur de l'arabesque : c'est elle qui rendait le nom gris en petit.
 - **La traduction** n'est pas dans l'image : l'application la pose dans la bande vide, selon la langue de la personne (décision du pilote : une seule image par livre, toujours nette, et un nom se corrige sans refaire une image).
 - **Les couleurs** ne sont pas inventées : ce sont des paires de la table `teintesIdentite` de l'application (`lib/core/theme/app_palette.dart`), celle que `teinteCouverture` emploie déjà pour les couvertures calculées, plus deux
   violets de la marque. Le violet reste au Coran : profond pour le Coran complet, clair pour les grands mots.
