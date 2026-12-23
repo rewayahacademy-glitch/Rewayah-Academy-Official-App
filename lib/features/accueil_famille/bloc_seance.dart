@@ -296,7 +296,9 @@ class AffichageSeance {
       restant == null
           ? LibellesGroupe.salleOuverteCourt
           : LibellesGroupe.compteARebours(restant!, debut: debutAppareil),
-    EtatSeanceFamille.enDirect => t.tuteur.accueil.seanceEnDirect,
+    // La famille ne sait pas si l'enseignant est entre : l'heure du cours est
+    // la, c'est tout ce qui est sur.
+    EtatSeanceFamille.enDirect => t.classe.entree.heureDuCours,
     EtatSeanceFamille.prolongee => LibellesGroupe.prolongee,
     EtatSeanceFamille.terminee => t.tuteur.accueil.seanceTerminee,
     EtatSeanceFamille.annulee => t.tuteur.accueil.seanceAnnulee,

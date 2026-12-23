@@ -1,0 +1,44 @@
+# Élève et famille, de l'accueil à la séance : les défauts graves corrigés (23/12/2026)
+
+Suite du relevé `00-CE-QUE-JE-VOIS.md`. Ordre du pilote du 23/12.
+
+## Ce qui n'est pas prouvé, d'abord
+
+- Rien n'a été essayé en production ni sur un vrai téléphone. Joué dans la vraie application, sur une copie locale, avec des comptes
+  d'essai, caméra et micro factices.
+- **« En direct » reste écrit** en petite pastille chez la famille et chez l'enfant, dès l'heure du cours, même sans enseignant. Hors de
+  la salle, l'application ne sait pas s'il est entré : il faudrait que le serveur le dise.
+- **« Votre micro s'ouvrira quand votre enseignant sera là »**, dans la salle, n'est pas exact : l'élève doit l'ouvrir lui-même (D-008).
+  Phrase décidée avant, non touchée.
+- Les phrases du remplacement (« un remplaçant est recherché ») existaient déjà dans la salle. Elles sont vérifiées par des tests, pas
+  revues à l'écran.
+
+## Ce qui change
+
+| N° | Avant | Maintenant | Image |
+| :-- | :-- | :-- | :-- |
+| G1 | L'élève adulte ne lisait nulle part que son cours du jour était annulé | Une carte : « Annulée », l'heure barrée, le motif quand la direction l'a écrit | 02, 03 |
+| G2 | Au téléphone, « Rejoindre » passait sous la barre du bas | Il est posé juste au-dessus d'elle, comme sur l'accueil de la famille | 01 |
+| G3 | « Séance en direct » et « Votre enseignant arrive bientôt », sans enseignant | « C'est l'heure du cours » à l'accueil ; « Votre enseignant n'est pas encore en classe » dans la salle. Aucun délai | 05, 06 |
+| G4 | « La salle n'est pas encore ouverte » au-dessus de « La salle est ouverte » | Une seule phrase, la vraie | 07 |
+| G5 | « Sans appareil connecté, Yasmine ne pourra pas entrer en classe » | « À l'heure du cours, Yasmine peut entrer depuis cet appareil, avec vous. Pour utiliser un autre appareil, connectez-le ici. » | 08, 09 |
+| E10 | L'élève découvrait dans la salle que son micro était fermé | Avant d'entrer, sous l'essai du micro : « Votre micro reste fermé à l'entrée. Vous pourrez l'ouvrir quand votre enseignant sera là. » | |
+
+## Les décisions derrière
+
+- **G5** : `PARCOURS-OUVERTURE-2026-11-01.md`, parcours 5, étape 3 (ligne d'arrivée décidée par le directeur le 31/10) : « Élève enfant :
+  sur l'appareil connecté au code du foyer, Accueil, « Rejoindre ». Ou le tuteur, sur son propre Accueil : « Rejoindre la salle avec … ». »
+- **G3** : la règle du remplacement (`DECISION-REMPLACEMENT-2026-11-07.md`) n'est pas touchée. Quand un remplaçant est cherché ou arrive,
+  la salle garde les phrases déjà écrites pour cela.
+- **E10** : `salle/JOURNAL-DECISIONS.md`, D-008 et la règle du 25/10 : rien ne s'ouvre à l'entrée sans un geste.
+
+## Ce qui bouge par rapport à l'application actuelle
+
+| Élément | Bouge ? | Pourquoi |
+| :-- | :-- | :-- |
+| « Rejoindre » de l'élève adulte, au téléphone | Oui, du bas de la carte au bas de l'écran, salle ouverte seulement | Ordre du pilote : « seul « Rejoindre » doit cesser d'être caché par la barre du bas » |
+| La même chose sur tablette et ordinateur | Non | |
+| Carte du cours annulé | S'ajoute au-dessus de « Prochaine séance », le jour même seulement | G1 |
+| Tout le reste | Non | |
+
+Images : `docs/current/captures/E2E/ELEVE-FAMILLE-GRAVES/`.

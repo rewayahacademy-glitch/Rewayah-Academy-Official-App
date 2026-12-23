@@ -113,10 +113,6 @@ void publierActionEpinglee(WidgetRef ref, Widget? action) {
   });
 }
 
-/// La hauteur d'ecran sous laquelle le bouton n'est plus epingle (telephone
-/// couche) : il resterait trop peu de place pour la page.
-const double hauteurMinEpingle = 560;
-
 /// La classe courante d'un eleve (contrat K6), `null` s'il n'en a pas.
 ///
 /// Un eleve n'a qu'une classe active a la fois (`groupe_membres_actif_uidx`,
@@ -831,7 +827,7 @@ class _CorpsAccueilA extends ConsumerWidget {
     final bool epingler =
         actionSeance != null &&
         compact &&
-        MediaQuery.sizeOf(context).height >= hauteurMinEpingle;
+        MediaQuery.sizeOf(context).height >= AppGabarit.hauteurMinEpingle;
 
     // La photo vient de `photoPersonneProvider`, jamais de la cle copiee dans
     // le profil ; posee ailleurs, elle apparait ici sans recharger.

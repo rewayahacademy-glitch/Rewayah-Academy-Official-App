@@ -985,13 +985,13 @@ class _Seul extends StatelessWidget {
                       ? t.salle.pancarte.premierArriveTutoie
                       : t.salle.pancarte.premierArrive,
                   tutoie
-                      ? t.salle.pancarte.enseignantBientotTutoie
-                      : t.salle.pancarte.enseignantBientot,
+                      ? t.salle.pancarte.enseignantPasEncoreTutoie
+                      : t.salle.pancarte.enseignantPasEncore,
                 ),
                 RoleSalle.eleve => (
                   tutoie
-                      ? t.salle.pancarte.enseignantBientotTutoie
-                      : t.salle.pancarte.enseignantBientot,
+                      ? t.salle.pancarte.enseignantPasEncoreTutoie
+                      : t.salle.pancarte.enseignantPasEncore,
                   null,
                 ),
                 RoleSalle.enseignant when eleveInterrompu => null,

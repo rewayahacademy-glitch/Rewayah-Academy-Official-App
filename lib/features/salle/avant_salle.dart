@@ -719,6 +719,12 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   textes.bodyMedium ?? const TextStyle(),
                 ),
               );
+        // Sans essai, la phrase dit que la salle n'est pas encore ouverte :
+        // elle se tait des que la salle est ouverte, ou que l'heure ne se lit
+        // pas (la carte de l'heure dit alors ce qui est vrai).
+        final bool avecIntro =
+            !enEntree &&
+            (widget.testerMateriel || (!_ouverte && widget.heureSure));
         final Widget intro = Text(
           !widget.testerMateriel
               ? t.avantSalle.introSansEssai
@@ -760,7 +766,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                             Ecart.vXs,
                             nomClasse,
                           ],
-                          if (!enEntree) ...<Widget>[Ecart.vSm, intro],
+                          if (avecIntro) ...<Widget>[Ecart.vSm, intro],
                           Ecart.vLg,
                           heure,
                           if (!enEntree) ...<Widget>[Ecart.vLg, praxis],
@@ -827,7 +833,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   Ecart.vMd,
                   titre,
                   if (nomClasse != null) ...<Widget>[Ecart.vXs, nomClasse],
-                  if (!enEntree) ...<Widget>[Ecart.vSm, intro],
+                  if (avecIntro) ...<Widget>[Ecart.vSm, intro],
                   Ecart.vXxl,
                   corps,
                 ],
@@ -1311,6 +1317,18 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               style: discret,
             ),
           ),
+          // L'essai n'ouvre pas le micro dans la salle : l'eleve y entre muet,
+          // et le serveur ne lui rend la parole qu'avec l'enseignant (D-008).
+          if (widget.suitLeCours) ...<Widget>[
+            Ecart.vXs,
+            Text(
+              widget.tutoiement
+                  ? t.avantSalle.tu.microEleve
+                  : t.avantSalle.microEleve,
+              key: const ValueKey<String>('avant-salle-micro-eleve'),
+              style: discret,
+            ),
+          ],
           if (reglable != null && widget.entree == null) ...<Widget>[
             Ecart.vMd,
             _Interrupteur(

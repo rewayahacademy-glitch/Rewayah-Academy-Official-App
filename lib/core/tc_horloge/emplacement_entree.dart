@@ -173,6 +173,12 @@ class EmplacementEntree {
         avisDst: dst,
       );
     }
+    // Hors de la salle, rien ne dit a l'eleve si l'enseignant est entre : «
+    // Séance en direct » serait faux quand il est en retard. L'heure du cours,
+    // elle, est toujours vraie.
+    final String heureDuCours = enseignant
+        ? t.classe.entree.enDirect
+        : t.classe.entree.heureDuCours;
     return switch (horloge.phase) {
       PhaseSeance.attenteAvantT0 => _bouton(
         role,
@@ -206,12 +212,12 @@ class EmplacementEntree {
         EtatEntree.enDirect,
         nomClasse,
         detail: horloge.restant == null
-            ? t.classe.entree.enDirect
+            ? heureDuCours
             : LibellesGroupe.joindre(
-                t.classe.entree.enDirect,
+                heureDuCours,
                 LibellesGroupe.tempsRestant(horloge.restant!),
               ),
-        annonce: t.classe.entree.enDirect,
+        annonce: heureDuCours,
         dst: dst,
       ),
       // Jamais de nombre negatif, « Temps prevu ecoule ».

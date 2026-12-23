@@ -5949,6 +5949,9 @@ class Traductions$avantSalle$fr {
 	/// fr: 'Votre micro est coupé. Personne ne vous entend.'
 	String get microCoupe => 'Votre micro est coupé. Personne ne vous entend.';
 
+	/// fr: 'Votre micro reste fermé à l'entrée. Vous pourrez l'ouvrir quand votre enseignant sera là.'
+	String get microEleve => 'Votre micro reste fermé à l\'entrée. Vous pourrez l\'ouvrir quand votre enseignant sera là.';
+
 	/// fr: 'On vous entend.'
 	String get microEntendu => 'On vous entend.';
 
@@ -7644,11 +7647,11 @@ class Traductions$salle$pancarte$fr {
 	/// fr: 'Tu es le premier arrivé.'
 	String get premierArriveTutoie => 'Tu es le premier arrivé.';
 
-	/// fr: 'Votre enseignant arrive bientôt.'
-	String get enseignantBientot => 'Votre enseignant arrive bientôt.';
+	/// fr: 'Votre enseignant n'est pas encore en classe.'
+	String get enseignantPasEncore => 'Votre enseignant n\'est pas encore en classe.';
 
-	/// fr: 'Ton enseignant arrive bientôt.'
-	String get enseignantBientotTutoie => 'Ton enseignant arrive bientôt.';
+	/// fr: 'Ton enseignant n'est pas encore en classe.'
+	String get enseignantPasEncoreTutoie => 'Ton enseignant n\'est pas encore en classe.';
 
 	/// fr: 'Vos élèves ne sont pas encore en classe'
 	String get elevesPasEncore => 'Vos élèves ne sont pas encore en classe';
@@ -21488,9 +21491,6 @@ class Traductions$tuteur$accueil$fr {
 	/// fr: 'Heure de la classe : {heure} {ville}'
 	String heureClasse({required Object heure, required Object ville}) => 'Heure de la classe : ${heure} ${ville}';
 
-	/// fr: 'Séance en direct'
-	String get seanceEnDirect => 'Séance en direct';
-
 	/// fr: 'Séance terminée'
 	String get seanceTerminee => 'Séance terminée';
 
@@ -21571,11 +21571,11 @@ class Traductions$tuteur$accueil$fr {
 	/// fr: 'Les profils du foyer n'ont pas pu être lus.'
 	String get profilsIllisibles => 'Les profils du foyer n\'ont pas pu être lus.';
 
-	/// fr: 'Aucun appareil prêt pour {prenom}'
-	String blocageAppareilTitre({required Object prenom}) => 'Aucun appareil prêt pour ${prenom}';
+	/// fr: 'Aucun appareil connecté pour {prenom}'
+	String blocageAppareilTitre({required Object prenom}) => 'Aucun appareil connecté pour ${prenom}';
 
-	/// fr: 'Sans appareil connecté, {prenom} ne pourra pas entrer en classe.'
-	String blocageAppareilPhrase({required Object prenom}) => 'Sans appareil connecté, ${prenom} ne pourra pas entrer en classe.';
+	/// fr: 'À l'heure du cours, {prenom} peut entrer depuis cet appareil, avec vous. Pour utiliser un autre appareil, connectez-le ici.'
+	String blocageAppareilPhrase({required Object prenom}) => 'À l\'heure du cours, ${prenom} peut entrer depuis cet appareil, avec vous. Pour utiliser un autre appareil, connectez-le ici.';
 
 	/// fr: 'Connecter un appareil'
 	String get connecterAppareil => 'Connecter un appareil';
@@ -21829,6 +21829,9 @@ class Traductions$classe$entree$fr {
 
 	/// fr: 'Séance en direct'
 	String get enDirect => 'Séance en direct';
+
+	/// fr: 'C'est l'heure du cours'
+	String get heureDuCours => 'C\'est l\'heure du cours';
 
 	/// fr: 'Temps prévu écoulé'
 	String get tempsEcoule => 'Temps prévu écoulé';
@@ -25216,6 +25219,9 @@ class Traductions$adulte$accueil$fr {
 
 	/// fr: 'Prochaine séance'
 	String get prochaineSeance => 'Prochaine séance';
+
+	/// fr: 'Aujourd'hui à {heure}'
+	String annuleeA({required Object heure}) => 'Aujourd\'hui à ${heure}';
 
 	/// fr: 'Mon parcours'
 	String get parcours => 'Mon parcours';
@@ -35384,6 +35390,9 @@ class Traductions$avantSalle$tu$fr {
 
 	/// fr: 'Ton micro est coupé. Personne ne t'entend.'
 	String get microCoupe => 'Ton micro est coupé. Personne ne t\'entend.';
+
+	/// fr: 'Ton micro reste fermé à l'entrée. Tu pourras l'ouvrir quand ton enseignant sera là.'
+	String get microEleve => 'Ton micro reste fermé à l\'entrée. Tu pourras l\'ouvrir quand ton enseignant sera là.';
 
 	/// fr: 'On t'entend.'
 	String get microEntendu => 'On t\'entend.';

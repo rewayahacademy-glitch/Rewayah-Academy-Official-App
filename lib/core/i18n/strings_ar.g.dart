@@ -3180,6 +3180,7 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 	@override late final _Traductions$avantSalle$reglages$ar reglages = _Traductions$avantSalle$reglages$ar._(_root);
 	@override String get cameraCoupee => 'كاميرتك مغلقة. لا أحد يراك.';
 	@override String get microCoupe => 'ميكروفونك مكتوم. لا أحد يسمعك.';
+	@override String get microEleve => 'يبقى ميكروفونك مغلقًا عند الدخول، ويمكنك فتحه حين يحضر معلمك.';
 	@override String get microEntendu => 'نسمعك.';
 	@override String get ecouterSon => 'تشغيل صوت';
 	@override String get sonJoue => 'هل تسمع صوتًا؟ إن لم تسمع، ارفع صوت الجهاز أو تحقّق من مخرج الصوت في إعداداته.';
@@ -4729,6 +4730,7 @@ class _Traductions$classe$entree$ar extends Traductions$classe$entree$fr {
 	@override String attente({required Object duree}) => 'أنت في القاعة. تبدأ الحصة بعد ⁨${duree}⁩.';
 	@override String get attenteImminent => 'أنت في القاعة. تبدأ الحصة بعد أقل من دقيقة.';
 	@override String get enDirect => 'الحصة مباشرة';
+	@override String get heureDuCours => 'حان وقت الحصة';
 	@override String get tempsEcoule => 'انتهى الوقت المقرر';
 	@override String get terminee => 'انتهت الحصة';
 	@override String get annulee => 'أُلغيت الحصة';
@@ -4892,8 +4894,8 @@ class _Traductions$salle$pancarte$ar extends Traductions$salle$pancarte$fr {
 	// Translations
 	@override String get premierArrive => 'أنت أول من وصل.';
 	@override String get premierArriveTutoie => 'أنت أول من وصل.';
-	@override String get enseignantBientot => 'سيصل معلمك قريبًا.';
-	@override String get enseignantBientotTutoie => 'سيصل معلمك قريبًا.';
+	@override String get enseignantPasEncore => 'لم يصل معلمك إلى الحصة بعد.';
+	@override String get enseignantPasEncoreTutoie => 'لم يصل معلمك إلى الحصة بعد.';
 	@override String get elevesPasEncore => 'لم يصل طلابك إلى الحصة بعد';
 	@override String get observation => 'أنت تتابع الحصة.';
 	@override String get observationDetail => 'يبقى الميكروفون والكاميرا مغلقين.';
@@ -6779,7 +6781,6 @@ class _Traductions$tuteur$accueil$ar extends Traductions$tuteur$accueil$fr {
 	@override String heureDe({required Object deVille}) => 'توقيت ⁨${deVille}⁩';
 	@override String get heureAppareil => 'توقيت هذا الجهاز';
 	@override String heureClasse({required Object heure, required Object ville}) => 'توقيت الفصل: ⁨${heure}⁩ ⁨${ville}⁩';
-	@override String get seanceEnDirect => 'حصة مباشرة';
 	@override String get seanceTerminee => 'انتهت الحصة';
 	@override String get seanceAnnulee => 'لن تُعقد هذه الحصة.';
 	@override String get seanceNonTenue => 'تعذّر عقد هذه الحصة.';
@@ -6818,8 +6819,8 @@ class _Traductions$tuteur$accueil$ar extends Traductions$tuteur$accueil$fr {
 	@override String get autreAppareil => 'استخدام جهاز آخر';
 	@override String get ajouterProfil => 'إضافة ملف طالب';
 	@override String get profilsIllisibles => 'تعذّرت قراءة ملفات الأسرة.';
-	@override String blocageAppareilTitre({required Object prenom}) => 'لا جهاز جاهز لـ⁨${prenom}⁩';
-	@override String blocageAppareilPhrase({required Object prenom}) => 'دون جهاز مربوط، لن يستطيع ⁨${prenom}⁩ دخول الفصل.';
+	@override String blocageAppareilTitre({required Object prenom}) => 'لا جهاز مربوط باسم ⁨${prenom}⁩';
+	@override String blocageAppareilPhrase({required Object prenom}) => 'عند موعد الحصة، يمكن الدخول مع ⁨${prenom}⁩ من هذا الجهاز. ولاستعمال جهاز آخر، اربطه من هنا.';
 	@override String get connecterAppareil => 'ربط جهاز';
 	@override String get avantProchainCours => 'قبل الدرس القادم';
 	@override String get voirTout => 'عرض الكل';
@@ -11956,6 +11957,7 @@ class _Traductions$adulte$accueil$ar extends Traductions$adulte$accueil$fr {
 	// Translations
 	@override String salutation({required Object prenom}) => 'مرحبًا ⁨${prenom}⁩';
 	@override String get prochaineSeance => 'الحصة القادمة';
+	@override String annuleeA({required Object heure}) => 'اليوم على الساعة ⁨${heure}⁩';
 	@override String get parcours => 'مساري';
 	@override String get dernieresSeances => 'آخر الحصص';
 	@override String get ressources => 'موارد الفصل';
@@ -17731,6 +17733,7 @@ class _Traductions$avantSalle$tu$ar extends Traductions$avantSalle$tu$fr {
 	// Translations
 	@override String get cameraCoupee => 'كاميرتك مغلقة. لا أحد يراك.';
 	@override String get microCoupe => 'ميكروفونك مكتوم. لا أحد يسمعك.';
+	@override String get microEleve => 'يبقى ميكروفونك مغلقًا عند الدخول، ويمكنك فتحه حين يحضر معلمك.';
 	@override String get microEntendu => 'نسمعك.';
 	@override String get sonJoue => 'هل تسمع صوتًا؟ إن لم تسمع، ارفع صوت الجهاز أو تحقّق من مخرج الصوت في إعداداته.';
 	@override String get sonEchec => 'تعذّر تشغيل الصوت على هذا الجهاز. تحقّق من مستوى الصوت ثم أعد المحاولة.';

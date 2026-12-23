@@ -3093,6 +3093,7 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 	@override late final _Traductions$avantSalle$reglages$en reglages = _Traductions$avantSalle$reglages$en._(_root);
 	@override String get cameraCoupee => 'Your camera is off. No one can see you.';
 	@override String get microCoupe => 'Your microphone is muted. No one can hear you.';
+	@override String get microEleve => 'Your microphone stays off when you join. You can turn it on once your teacher is here.';
 	@override String get microEntendu => 'We can hear you.';
 	@override String get ecouterSon => 'Play a sound';
 	@override String get sonJoue => 'Do you hear a sound? If not, turn up the volume or check the audio output in the device settings.';
@@ -4027,8 +4028,8 @@ class _Traductions$salle$pancarte$en extends Traductions$salle$pancarte$fr {
 	// Translations
 	@override String get premierArrive => 'You are the first to arrive.';
 	@override String get premierArriveTutoie => 'You are the first to arrive.';
-	@override String get enseignantBientot => 'Your teacher will be here soon.';
-	@override String get enseignantBientotTutoie => 'Your teacher will be here soon.';
+	@override String get enseignantPasEncore => 'Your teacher is not in class yet.';
+	@override String get enseignantPasEncoreTutoie => 'Your teacher is not in class yet.';
 	@override String get elevesPasEncore => 'Your students are not in class yet';
 	@override String get observation => 'You are observing the session.';
 	@override String get observationDetail => 'Your microphone and camera stay off.';
@@ -10311,7 +10312,6 @@ class _Traductions$tuteur$accueil$en extends Traductions$tuteur$accueil$fr {
 	@override String get heureAppareil => 'This device\'s time';
 	@override String dateEtFuseau({required Object date, required Object fuseau}) => '${date} · ${fuseau}';
 	@override String heureClasse({required Object heure, required Object ville}) => 'Class time: ${heure} ${ville}';
-	@override String get seanceEnDirect => 'Live session';
 	@override String get seanceTerminee => 'Session ended';
 	@override String get seanceAnnulee => 'This session will not take place.';
 	@override String get seanceNonTenue => 'This session could not be held.';
@@ -10341,8 +10341,8 @@ class _Traductions$tuteur$accueil$en extends Traductions$tuteur$accueil$fr {
 	@override String get autreAppareil => 'Use another device';
 	@override String get ajouterProfil => 'Add a student profile';
 	@override String get profilsIllisibles => 'The household profiles could not be loaded.';
-	@override String blocageAppareilTitre({required Object prenom}) => 'No device ready for ${prenom}';
-	@override String blocageAppareilPhrase({required Object prenom}) => 'Without a connected device, ${prenom} will not be able to join class.';
+	@override String blocageAppareilTitre({required Object prenom}) => 'No device connected for ${prenom}';
+	@override String blocageAppareilPhrase({required Object prenom}) => 'When class starts, ${prenom} can join from this device, with you. To use another device, connect it here.';
 	@override String get connecterAppareil => 'Connect a device';
 	@override String get avantProchainCours => 'Before the next class';
 	@override String get voirTout => 'See all';
@@ -10442,6 +10442,7 @@ class _Traductions$classe$entree$en extends Traductions$classe$entree$fr {
 	@override String attente({required Object duree}) => 'You are in the room. The session starts in ${duree}.';
 	@override String get attenteImminent => 'You are in the room. The session starts in less than a minute.';
 	@override String get enDirect => 'Live session';
+	@override String get heureDuCours => 'It\'s class time';
 	@override String get tempsEcoule => 'Scheduled time elapsed';
 	@override String get terminee => 'Session ended';
 	@override String get annulee => 'Session cancelled';
@@ -11912,6 +11913,7 @@ class _Traductions$adulte$accueil$en extends Traductions$adulte$accueil$fr {
 	// Translations
 	@override String salutation({required Object prenom}) => 'Hello ${prenom}';
 	@override String get prochaineSeance => 'Next session';
+	@override String annuleeA({required Object heure}) => 'Today at ${heure}';
 	@override String get parcours => 'My journey';
 	@override String get dernieresSeances => 'Latest sessions';
 	@override String get ressources => 'Class resources';
@@ -17002,6 +17004,7 @@ class _Traductions$avantSalle$tu$en extends Traductions$avantSalle$tu$fr {
 	// Translations
 	@override String get cameraCoupee => 'Your camera is off. No one can see you.';
 	@override String get microCoupe => 'Your microphone is muted. No one can hear you.';
+	@override String get microEleve => 'Your microphone stays off when you join. You can turn it on once your teacher is here.';
 	@override String get microEntendu => 'We can hear you.';
 	@override String get sonJoue => 'Do you hear a sound? If not, turn up the volume or check the audio output in the device settings.';
 	@override String get sonEchec => 'The sound does not play on this device. Check the volume, then try again.';
