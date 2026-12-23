@@ -19,7 +19,7 @@ import hashlib, json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__)); STUDIO = ICI + "/../../studio"; S2 = STUDIO + "/src/pubs/serie2"
 sys.path.insert(0, ICI)
-from listes import AVANT, DEPUIS, INS, NEUVES, REFAITES, TETE, VAL  # noqa: E402
+from listes import AVANT, DEPUIS, FRANC, INS, NEUVES, PAQUETS, RAISONS, REFAITES, VAL  # noqa: E402
 PUB = lambda f: json.load(open(f"{ICI}/../publication/{f}", encoding="utf-8"))
 PLAN, BIB, YT, QUESTIONS = PUB("plan.json"), PUB("bibliotheque.json"), PUB("titres_youtube.json"), PUB("questions.json")
 SUJET = {v: d["nom"].split(" · ", 1)[1] for d in BIB["dossiers"] for v in d["videos"]}
@@ -65,15 +65,15 @@ def fiche(v):
     t = json.load(open(f"{S2}/textes/{v}.json", encoding="utf-8")); p = pleines.get(v); pl = PLAN[v]; desc, tags = t["legende"].rsplit("\n\n", 1); assert tags.startswith("#"), v
     return {"id": v, "n": int("".join(c for c in v if c.isdigit())), "titre": t["titre"], "sujet": SUJET[v], "quand": pl["quand"], "yt": pl["youtube"], "etat": pl["etat"], "attend": pl["attend"], "neuve": v in NEUVES or v in REFAITES,
             "refaite": REFAITES.get(v, ""), "depuis": DEPUIS if v in NEUVES or v in REFAITES else "", "s": duree[v], "desc": desc, "tags": tags, "ty": YT[v], "drive": DRIVE.get(v, ""), "dit": " ".join(l["texte"] for l in t["lignes"]),
-            "rel": paroles(v, t), "avant": AVANT.get(v, ""), "pleine": p["id"] if p and p["md5"] == empreinte(v) else ""}
+            "rel": paroles(v, t), "avant": AVANT.get(v, ""), "franc": FRANC.get(v, ""), "raison": RAISONS.get(v, ""), "pleine": p["id"] if p and p["md5"] == empreinte(v) else ""}
 
 
 with ThreadPoolExecutor(int(os.environ.get("FILS", "4"))) as p: duree = dict(p.map(apercu, val + ins))
-ordre = {v: i for i, v in enumerate(dict.fromkeys(NEUVES + list(REFAITES) + sorted(PLAN, key=lambda v: PLAN[v]['quand'])))}
+ordre = {v: i for i, v in enumerate(dict.fromkeys(NEUVES + list(REFAITES) + sorted(PLAN, key=lambda v: PLAN[v]['quand'] or '9')))}
 D = [fiche(v) for v in sorted(val + ins, key=ordre.get)]
 modele = open(ICI + "/modele.html", encoding="utf-8").read()
 json_page = lambda x: json.dumps(x, ensure_ascii=False).replace("<", "\\u003c")
-for repere, x in (("/*DONNEES*/[]", D), ("/*QUESTIONS*/[]", QUESTIONS), ("/*SUJETS*/[]", list(dict.fromkeys(SUJET.values()))), ("/*TETE*/[]", [v for v in TETE if rendue(v)])): assert repere in modele; modele = modele.replace(repere, json_page(x))
+for repere, x in (("/*DONNEES*/[]", D), ("/*QUESTIONS*/[]", QUESTIONS), ("/*SUJETS*/[]", list(dict.fromkeys(SUJET.values()))), ("/*PAQUETS*/[]", [p for p in ([v for v in x if rendue(v)] for x in PAQUETS) if p])): assert repere in modele; modele = modele.replace(repere, json_page(x))
 open(out + "/videos.html", "w", encoding="utf-8").write(modele)
 CADRE = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;'
          'padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,'

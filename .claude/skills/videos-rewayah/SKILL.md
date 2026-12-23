@@ -92,6 +92,8 @@ Les trois leçons des « vieux experts » envoyés par le directeur :
   « Inscriptions 2027 ouvertes, troisième promotion d'élèves » (à changer dans `Fin`, `moteur2.tsx`, à la promotion suivante).
 - **Le ton** : ils se disent « tu », comme un frère et une sœur ; à la personne qui regarde, toujours « vous ». Des phrases de la vraie
   vie : « Aïe. », « Attends, je note ! », « Là, tu m'intéresses. » Un trait d'humour, jamais de moquerie. Chacun apporte quelque chose.
+- **Un français que tout le monde comprend** (directeur, 19/12/2026 : « aucune tournure qu'un parent qui parle mal le français ne comprendrait pas » ; et « Rien compris » sur la 116, le 23/12) : jamais une vidéo
+  qui tient sur un jeu de mots ou sur les deux sens d'un mot, ni une première phrase qui demande de connaître déjà une sourate.
 - **Varier** : jamais deux accroches du même genre de suite (question, chiffre, scène, phrase d'enfant, interdit, test, silence).
 
 **Interdit, partout** : un prix ; « garanti », « certifié », « gratuit », « 100 % » ; une durée ou un résultat promis ; un pays ou un
@@ -189,7 +191,7 @@ Une nouvelle image s'ajoute dans `images.tsx` : aplats, arches, couleurs de `jet
 une tournure lourde, un anglais mot à mot. 1. `verifier.py` sans « NON ». 2. `mesurer` sans « A REFAIRE » qui reste. 3. La planche : texte coupé, arche vide, image absente au bon mot.
 L'image doit montrer quelque chose dès la première seconde de sa phrase : sinon, avancer le premier repère ou ajouter un mot barré.
 4. Après le rendu : force −14 LUFS, pic sous −1,5 dB, aucune image figée hors de la fin. 5. `entendre` : une phrase absente de la vidéo finie
-se voit ici. 6. Une vidéo au moins vue en entier, image par image ; de toutes, la première image (c'est elle qui arrête le pouce).
+se voit ici. 6. Une vidéo au moins vue en entier, image par image ; de toutes, la première image (c'est elle qui arrête le pouce, et c'est elle que Facebook montre en couverture, quel que soit l'instant demandé).
 
 Une machine n'entend pas comme une personne : le dire au directeur, et lui demander d'écouter ce qui compte.
 
@@ -203,8 +205,9 @@ et titre à copier, fichier dans Drive ou à télécharger) et **répondre** («
   `publication/bibliotheque.json`, son titre dans `titres_youtube.json`, la question à laquelle elle répond dans `questions.json` ; ce qui doit attendre s'écrit dans
   `AVANT`. Puis `calendrier.py --plan`, `usine.sh page <dossier>`, `node page-videos/essai.cjs <dossier>` (six secondes, zéro faux), et mettre la page à jour avec `publish_files` (serveur
   claude-artifacts ; la marche exacte est en tête de `page-videos/faire.py`).
-- **Ce qu'il doit voir d'abord** : huit vidéos au plus dans `TETE` (`listes.py`). Elles arrivent tout en haut de sa page, « Je garde » sur chaque ligne ; l'encadré s'en va quand elles ont
-  toutes leur réponse. Lui présenter peu, et les plus fortes : il n'a pas le temps d'en voir trente.
+- **Ce qu'il doit voir d'abord** : des paquets de cinq (`PAQUETS`, `listes.py`), les plus fortes en tête, avec un avis franc d'une ligne sous chacune (`FRANC` : ce qu'elle a de bon et son défaut). Le paquet
+  suivant vient quand le premier a toutes ses réponses. Lui présenter peu : il n'a pas le temps d'en voir trente. Retirer d'avance celle qu'on ne publierait pas soi-même.
+- **Mettre une vidéo de côté** : `RETENUES` et sa raison en une phrase simple (`RAISONS`), et la remplacer à sa place dans `MATINS` ou `SOIRS` par une vidéo gardée. Une date affichée est une date vraie : une vidéo mise de côté n'en a pas.
 - **Drive** (directeur, 22/12/2026 : « je peux pas tout télécharger sur mon téléphone […] les organiser […] avec tout le nécessaire ») : dossier « Rewayah · Vidéos
   courtes » du compte de l'académie, onze sujets, un document « Textes à copier » par sujet, un tableau général. L'outil `create_file` prend une référence
   `sha256:<empreinte>:<chemin>` ; **7,5 Mo au plus par fichier**. `publication/drive.py` refait les textes et le tableau ; les numéros des fichiers
@@ -219,10 +222,10 @@ et titre à copier, fichier dans Drive ou à télécharger) et **répondre** («
 
 ## 10. Publier (accord du directeur, 22/12/2026)
 
-- **Quand** : 9 h et 18 h 30, heure de la Guinée (10 h et 19 h 30 en France). Le matin une vidéo utile ; le soir, quand les familles sont là, l'histoire de maman un soir
+- **Quand** : 9 h et 18 h 30, heure de la Guinée (10 h et 19 h 30 en France). Le matin une vidéo utile ; le soir, quand les familles sont là, une vidéo utile un soir
   sur deux, et une vidéo d'inscription l'autre soir. L'ordre exact : `MATINS` et `SOIRS`.
-- **Les outils gratuits suffisent pour toutes les vidéos, par vagues** : dix d'avance par réseau, à recharger tous les quatre jours. Au 22/12/2026, 116 vidéos vont jusqu'au
-  18 février sur TikTok et Facebook, jusqu'au 16 avril sur YouTube.
+- **Les outils gratuits suffisent pour toutes les vidéos, par vagues** : dix d'avance par réseau, à recharger tous les quatre jours. Au 23/12/2026, cent vidéos vont jusqu'au
+  10 février sur TikTok et Facebook, jusqu'au 31 mars sur YouTube.
 - **Le texte** : l'accroche écrite à la main, puis la fin mise par `publication/legendes.py` (la phrase que les gens cherchent, cinq mots-dièse au plus).
   Des mots français : un mot anglais ou un nom de ville amène un public qui ne nous comprend pas.
 - **Où** : **Buffer** porte TikTok, Facebook et YouTube (« My organization », trois réseaux, 10 publications en attente par réseau, qu'on recharge autant

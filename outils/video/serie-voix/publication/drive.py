@@ -22,12 +22,13 @@ num = lambda v: int("".join(c for c in v if c.isdigit()))
 
 
 def dit(q):
+    if not q: return "Pas de date"
     d = datetime.fromisoformat(q); return f"{JOURS[d.weekday()]} {'1er' if d.day == 1 else d.day} {MOIS[d.month - 1]}, {d.hour} h" + (f" {d.minute:02d}" if d.minute else "")
 
 
 def fiche(v):
     t = json.load(open(f"{T}/{v}.json", encoding="utf-8")); desc, tags = t["legende"].rsplit("\n\n", 1); p = PLAN[v]
-    etat = "Attend votre « Je garde »" if p["attend"] == "garder" else "Attend la correction du site" if p["attend"] == "site" else "Attend la mini-série" if p["attend"] == "serie" else "Attend une décision" if p["attend"] == "promesse" else "En ligne" if p["quand"] < datetime.now(timezone.utc).isoformat() else p["etat"].capitalize()
+    etat = "Attend votre « Je garde »" if p["attend"] == "garder" else "Attend la correction du site" if p["attend"] == "site" else "Mise de côté" if not p["quand"] else "En ligne" if p["quand"] < datetime.now(timezone.utc).isoformat() else p["etat"].capitalize()
     lien = f"https://drive.google.com/file/d/{FICHIERS[v]}/view" if v in FICHIERS else ""
     return {"n": num(v), "titre": t["titre"], "desc": desc, "tags": tags, "yt": YT[v], "quand": dit(p["quand"]), "quand_yt": dit(p["youtube"]), "etat": etat, "lien": lien}
 
@@ -65,7 +66,7 @@ def pose(f, r, i, x, lien="", gras=False):
 
 
 tete(a, COL); a.freeze_panes = "C2"
-for r, v in enumerate(sorted(F, key=lambda v: PLAN[v]["quand"]), 2):
+for r, v in enumerate(sorted(F, key=lambda v: PLAN[v]["quand"] or "9"), 2):
     f = F[v]
     for i, x in enumerate([f["n"], f["titre"], SUJET[v], f["quand"], f["quand_yt"], f["etat"], f["desc"], f["tags"], f["yt"], "\n".join(REPOND.get(v, []))], 1): pose(a, r, i, x, gras=i == 2)
     pose(a, r, 11, "Ouvrir la vidéo" if f["lien"] else "Sur votre page", f["lien"])

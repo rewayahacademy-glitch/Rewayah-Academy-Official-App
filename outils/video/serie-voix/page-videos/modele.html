@@ -64,13 +64,15 @@ details.sem:last-child{border-bottom:1px solid var(--filet)}
 .groupe h3{margin-bottom:6px}
 .groupe li{padding:18px 0;border-top:1px solid var(--filet)}
 .groupe li>p{font:800 20px/1.25 "DM Sans",sans-serif;letter-spacing:-.01em;margin:0 0 6px}
-.groupe .ligne,.prem .ligne{grid-template-columns:46px minmax(0,1fr)}
+.groupe .ligne,.prem .ligne,.cote .ligne{grid-template-columns:46px minmax(0,1fr)}
 .tete{margin:0 0 34px;padding:20px 16px 10px;border:1px solid var(--filet);border-radius:26px;background:var(--carte)}
 .tete h2{margin:0 0 6px;font-size:26px;line-height:1.12}
 .tete .intro{font-size:16.5px}
 .prem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .prem .oui{padding:14px 16px;border-radius:999px;border:1.5px solid var(--violet);background:none;color:var(--violet);font-size:15px;white-space:nowrap}
 .prem .oui[aria-pressed="true"]{background:var(--garde);border-color:var(--garde);color:var(--carte)}
+.prem .franc{grid-column:1/-1;margin:-8px 0 14px 58px;font-size:15px;line-height:1.42}
+.tete .apres{display:block;margin:6px 0 10px;padding:14px 18px;border-radius:999px;border:0;background:var(--violet);color:var(--sur)}
 dialog{border:0;padding:0;margin:auto;width:min(980px,100vw);max-width:100vw;max-height:100dvh;background:var(--carte);color:var(--encre);border-radius:26px;overflow:auto}
 dialog::backdrop{background:var(--voile)}
 .dedans{display:grid;grid-template-columns:minmax(0,1fr)}
@@ -119,12 +121,14 @@ label,.sous{font-size:14.5px;font-weight:600;color:var(--doux)}
 <p class="intro">Touchez l'image pour regarder. Elle vous plaît ? Touchez <b>Je garde</b>, elle partira toute seule. Sinon, écrivez pourquoi sous la vidéo.</p>
 <div class="jours"></div>
 <p class="dit" aria-live="polite"></p>
+<p class="q" id="ensuite" hidden></p>
+<button type="button" class="apres" hidden></button>
 </div>
-<p class="intro">Toutes vos vidéos ont une date. <b>Deux par jour sur TikTok et Facebook, jusqu'au <span id="fin1"></span>. Une par jour sur YouTube, jusqu'au <span id="fin2"></span>.</b></p>
+<p class="intro"><span id="nb"></span> vidéos ont une date. <b>Deux par jour sur TikTok et Facebook, jusqu'au <span id="fin1"></span>. Une par jour sur YouTube, jusqu'au <span id="fin2"></span>.</b></p>
 <p class="intro">Les outils gratuits ne prennent pas tout d'un coup : dix vidéos d'avance par réseau. Tous les quatre jours, je remets les suivantes. <b>Vous n'avez rien à télécharger.</b></p>
 <p class="intro">Votre part : toucher <b>Je garde</b> sur les nouvelles. Sans cela, une autre prend leur place.</p>
 <div class="bilan"></div>
-<p class="intro" id="site" style="margin-bottom:34px" hidden><b></b> <span></span> racontent maman, comme la mini-série : elles sortiront après elle. <span></span> parlent d'une bourse ou d'élèves avancés : l'académie doit d'abord pouvoir tenir la promesse.</p>
+<p class="intro" id="cote" style="margin-bottom:34px" hidden><b></b> Elles sont tout en bas, avec la raison.</p>
 <div id="semaines"></div>
 </section>
 
@@ -160,10 +164,12 @@ label,.sous{font-size:14.5px;font-weight:600;color:var(--doux)}
 </div></div></dialog>
 <script>
 const V=/*DONNEES*/[],GROUPES=/*QUESTIONS*/[],SUJETS=/*SUJETS*/[];
-const TETE=/*TETE*/[];
+const PAQUETS=/*PAQUETS*/[],TETE=PAQUETS.flat();
 const FILTRES=[["tete","À voir d'abord"],["neuve","Nouvelles"],["toutes","Toutes"],["avoir","À regarder"],["garder","Gardées"],["revoir","À revoir"],["rel","Paroles à relire"]];
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const $=(s,r=document)=>r.querySelector(s),avis={},liens={},grille=$("#grille"),dlg=$("dialog"),vid=$("video"),note=$("#note"),dn=$("#dn"),dv=$("#dv"),plein=$(".plein");
+// Un guillemet ou un point d'exclamation ne reste jamais seul au bord d'une ligne.
+const lie=t=>t.replace(/« /g,"«\u00a0").replace(/ ([?!:;»])/g,"\u00a0$1");
 const el=(b,c,t)=>{const e=document.createElement(b);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
 const retenir=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 {const rang=v=>(TETE.indexOf(v.id)+1)||99;V.sort((a,b)=>rang(a)-rang(b))}
@@ -175,27 +181,36 @@ const date=q=>new Date(q+":00Z"),heure=q=>{const d=date(q);return d.getUTCHours(
 const premier=n=>n===1?"1er":String(n),jour=q=>{const d=date(q);return JOURS[d.getUTCDay()]+" "+premier(d.getUTCDate())+" "+MOIS[d.getUTCMonth()]};
 const valable=(v,a)=>a?.choix&&!(v.depuis&&(a.le||"")<v.depuis)?a.choix:"",choix=v=>valable(v,avis[v.id]);
 const partie=v=>v.etat==="programmée"&&date(v.quand)<Date.now();
-const etat=v=>partie(v)?["En ligne","garder"]:choix(v)==="revoir"?["À revoir","revoir"]:v.etat==="programmée"?["Programmée",""]:v.attend==="serie"?["Attend la mini-série","revoir"]:v.attend==="promesse"?["Attend une décision","revoir"]:v.attend==="garder"&&choix(v)!=="garder"?["Attend votre « Je garde »","revoir"]:["Prévue",""];
+const etat=v=>partie(v)?["En ligne","garder"]:choix(v)==="revoir"?["À revoir","revoir"]:v.etat==="programmée"?["Programmée",""]:!v.quand?["Mise de côté","revoir"]:v.attend==="garder"&&choix(v)!=="garder"?["Attend votre « Je garde »","revoir"]:["Prévue",""];
 const visible=v=>(!sujet||v.sujet===sujet)&&(!mot||simple(v.n+" "+v.titre+" "+v.dit+" "+v.desc).includes(mot))&&(filtre==="toutes"||(filtre==="tete"?TETE.includes(v.id):filtre==="neuve"?v.neuve:filtre==="avoir"?!choix(v):filtre==="garder"||filtre==="revoir"?choix(v)===filtre:v.rel.length>0));
 const mini=v=>{const m=el("span","mini"),g=el("img");g.loading="lazy";g.alt="";g.src="apercus/"+v.id+".jpg";m.append(g);return m};
 function changer(x){vue=x;retenir("rewayah-vue",x);for(const s of["plan","videos","familles"])$("#"+s).hidden=s!==x;document.querySelectorAll(".vues button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===x));dessiner()}
 document.querySelectorAll(".vues button").forEach(b=>b.onclick=()=>changer(b.dataset.v));
 
-// En tête : celles qu'il doit voir d'abord, avec « Je garde » sur la ligne. L'encadré s'en va quand elles ont toutes leur réponse.
-const NOMBRES="zéro une deux trois quatre cinq six sept huit neuf dix onze douze".split(" "),premieres=[];
-for(const id of TETE){const v=V[parId[id]];if(!v)continue;const d=el("div","prem"),r=el("button","ligne"),x=el("span"),e=el("span","q"),b=el("button","oui","Je garde"),dire=$("#tete .dit");r.type=b.type="button";x.append(el("span","t",v.titre.replace(/ ([?!:;»])/g,"\u00a0$1")),e);r.append(mini(v),x);r.onclick=()=>ouvrir(parId[id],TETE.map(z=>parId[z]).filter(z=>z!=null));
-b.setAttribute("aria-label","Je garde : "+v.titre);b.onclick=async()=>{dire.textContent="";dire.textContent=await garder(id,{choix:choix(v)==="garder"?"":"garder"})};d.append(r,b);$("#tete .jours").append(d);premieres.push([v,e,b])}
-function tete(){let n=0;for(const[v,e,b]of premieres){const a=choix(v);if(!a)n++;b.setAttribute("aria-pressed",a==="garder");e.className="q "+a;e.textContent=a==="garder"?"Gardée":a==="revoir"?"À revoir":v.s+" secondes"}
-const m=NOMBRES[n]||n;$("#tete").hidden=!premieres.length||(!n&&!touche);$("#tete h2").textContent=!n?"C'est fait. Merci !":n===premieres.length?m[0].toUpperCase()+m.slice(1)+(n>1?" vidéos":" vidéo")+" à voir d'abord":"Encore "+m+(n>1?" vidéos":" vidéo")+" à voir"}
+// En tête : un paquet de cinq à la fois, avec « Je garde » et un avis franc. Le paquet fini reste sous les yeux jusqu'à ce qu'il touche « Voir les suivantes ». L'encadré s'en va quand tout a sa réponse.
+const NOMBRES="zéro une deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize".split(" "),premieres=[],mot1=n=>{const m=NOMBRES[n]||String(n);return m[0].toUpperCase()+m.slice(1)};let montre=-1;
+for(const id of TETE){const v=V[parId[id]];if(!v)continue;const d=el("div","prem"),r=el("button","ligne"),x=el("span"),e=el("span","q"),b=el("button","oui","Je garde"),dire=$("#tete .dit");r.type=b.type="button";x.append(el("span","t",lie(v.titre)),e);r.append(mini(v),x);r.onclick=()=>ouvrir(parId[id],TETE.map(z=>parId[z]).filter(z=>z!=null));
+b.setAttribute("aria-label","Je garde : "+v.titre);b.onclick=async()=>{dire.textContent="";dire.textContent=await garder(id,{choix:choix(v)==="garder"?"":"garder"})};d.append(r,b);if(v.franc)d.append(el("p","franc",lie("Mon avis : "+v.franc)));$("#tete .jours").append(d);premieres.push([v,e,b,d,PAQUETS.findIndex(p=>p.includes(id))])}
+const reste=i=>premieres.filter(([v,,,,k])=>k===i&&!choix(v)).length;
+function tete(){if(!touche||montre<0)montre=PAQUETS.findIndex((_,i)=>reste(i));
+for(const[v,e,b,d,k]of premieres){const a=choix(v);d.hidden=k!==montre;b.setAttribute("aria-pressed",a==="garder");e.className="q "+a;e.textContent=a==="garder"?"Gardée":a==="revoir"?"À revoir":v.s+" secondes"}
+$("#tete").hidden=montre<0;if(montre<0)return;const n=reste(montre),total=premieres.filter(x=>x[4]===montre).length,s=n>1?"s":"",autres=PAQUETS.reduce((t,_,i)=>t+(i===montre?0:reste(i)),0),k=PAQUETS.findIndex((_,i)=>i!==montre&&reste(i)),suite=k<0?0:reste(k);
+$("#tete h2").textContent=!n?"C'est fait. Merci !":n===total?mot1(n)+" vidéo"+s+" à voir d'abord":"Encore "+NOMBRES[n]+" vidéo"+s+" à voir";
+$("#ensuite").hidden=!n||!autres;$("#ensuite").textContent="Ensuite : "+(NOMBRES[autres]||autres)+(autres>1?" autres.":" autre.");
+const p=$("#tete .apres");p.hidden=!!n||!suite;p.textContent=suite>1?"Voir les "+NOMBRES[suite]+" suivantes":"Voir la suivante";p.onclick=()=>{montre=k;$("#tete .dit").textContent="";tete();$("#tete").scrollIntoView({block:"start"})}}
 
 // Le plan : une semaine s'ouvre d'un toucher, les deux premières le sont déjà.
 const lignes=[];
-{const P=[...V].sort((a,b)=>a.quand<b.quand?-1:1),der=(k)=>P.map(v=>v[k]).sort().at(-1);$("#fin1").textContent=jour(der("quand")).replace(/^\S+ /,"");$("#fin2").textContent=jour(der("yt")).replace(/^\S+ /,"");
+{const P=V.filter(v=>v.quand).sort((a,b)=>a.quand<b.quand?-1:1),der=(k)=>P.map(v=>v[k]).sort().at(-1);$("#nb").textContent=P.length;$("#fin1").textContent=jour(der("quand")).replace(/^\S+ /,"");$("#fin2").textContent=jour(der("yt")).replace(/^\S+ /,"");
 const lundi=q=>{const d=date(q);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)},S=new Map;for(const v of P){const k=lundi(v.quand);if(!S.has(k))S.set(k,[]);S.get(k).push(v)}
 const auj=lundi(new Date().toISOString().slice(0,16));let ouvertes=0;for(const[k,L]of S){const d=el("details","sem"),s=el("summary"),J=el("div","jours"),D=date(k+"T00:00");s.append(el("h3","","Semaine du "+premier(D.getUTCDate())+" "+MOIS[D.getUTCMonth()]),el("span","",L.length+(L.length>1?" vidéos":" vidéo")));d.append(s,J);if(k>=auj&&ouvertes++<2)d.open=true;
 const parJour=new Map;for(const v of L){const j=v.quand.slice(0,10);if(!parJour.has(j))parJour.set(j,[]);parJour.get(j).push(v)}
 for(const[j,vs]of parJour){const b=el("div","jour"),t=jour(j+"T00:00");b.append(el("h4","",t[0].toUpperCase()+t.slice(1)));for(const v of vs){const r=el("button","ligne"),x=el("span"),e=el("span","q");r.type="button";x.append(el("span","t",v.titre),e);r.append(el("span","h",heure(v.quand)),mini(v),x);r.onclick=()=>ouvrir(parId[v.id],P.map(z=>parId[z.id]));b.append(r);lignes.push([v,e])}J.append(b)}
-$("#semaines").append(d)}}
+$("#semaines").append(d)}
+const C=V.filter(v=>!v.quand),d=el("details","sem"),h=el("summary"),J=el("div","jours");if(C.length){h.append(el("h3","","Mises de côté"),el("span","",C.length+(C.length>1?" vidéos":" vidéo")));d.append(h,J);
+for(const[c,t]of[["reprendre","Un texte ou un dessin à reprendre."],["serie","Elles parlent de maman : elles sortiront avec la mini-série."],["promesse","Elles parlent d'une bourse ou d'élèves avancés : l'académie doit d'abord pouvoir tenir la promesse."]]){const L=C.filter(v=>v.attend===c);if(!L.length)continue;const b=el("div","jour cote");b.append(el("h4","",t));
+for(const v of L){const r=el("button","ligne"),x=el("span");r.type="button";x.append(el("span","t",lie(v.titre)));if(v.raison)x.append(el("span","q",lie(v.raison)));r.append(mini(v),x);r.onclick=()=>ouvrir(parId[v.id],C.map(z=>parId[z.id]));b.append(r)}J.append(b)}
+$("#semaines").append(d);$("#cote").hidden=false;$("#cote b").textContent=mot1(C.length)+(C.length>1?" vidéos sont mises de côté.":" vidéo est mise de côté.")}}
 
 // Les réponses aux familles.
 for(const g of GROUPES){const s=el("div","groupe"),u=el("ul");s.append(el("h3","",g.groupe),u);for(const q of g.questions){const li=el("li");li.append(el("p","","« "+q.q+" »"));for(const id of q.v){const v=V[parId[id]];if(!v)continue;const r=el("button","ligne"),x=el("span"),e=el("span","q");r.type="button";x.append(el("span","t",v.titre),e);r.append(mini(v),x);r.onclick=()=>ouvrir(parId[id],q.v.map(z=>parId[z]).filter(z=>z!=null));li.append(r);lignes.push([v,e])}u.append(li)}$("#groupes").append(s)}
@@ -206,13 +221,13 @@ function poser(c){filtre=c;document.querySelectorAll(".barre button").forEach(x=
 {const s=$("#sujet"),o=el("option","","Tous les sujets");o.value="";s.append(o);for(const x of SUJETS){const o=el("option","",x);o.value=x;s.append(o)}s.onchange=()=>{sujet=s.value;poser("toutes")};let m=0;$("#mot").oninput=e=>{clearTimeout(m);m=setTimeout(()=>{mot=simple(e.target.value.trim());poser("toutes")},200)}}
 const cartes=V.map((v,i)=>{const li=el("li"),b=el("button","v"),im=el("div","img"),g=el("img"),e=el("span","etat"),q=el("span","q");b.type="button";g.loading="lazy";g.alt="";g.src="apercus/"+v.id+".jpg";e.hidden=true;
 im.append(g,el("span","duree",min(v.s)),e);b.append(im,el("span","t",v.n+". "+v.titre),q);b.onclick=()=>ouvrir(i,V.map((_,k)=>k).filter(k=>visible(V[k])));li.append(b);grille.append(li);return{li,e,q}});
-function dessiner(){let n=0;V.forEach((v,i)=>{const a=choix(v),c=cartes[i];c.li.hidden=!visible(v);if(!c.li.hidden)n++;c.e.hidden=!a;c.e.className="etat "+a;c.e.textContent=a==="garder"?"Gardée":a==="revoir"?"À revoir":"";c.q.textContent=(partie(v)?"En ligne depuis le ":"")+jour(v.quand)+", "+heure(v.quand)});
+function dessiner(){let n=0;V.forEach((v,i)=>{const a=choix(v),c=cartes[i];c.li.hidden=!visible(v);if(!c.li.hidden)n++;c.e.hidden=!a;c.e.className="etat "+a;c.e.textContent=a==="garder"?"Gardée":a==="revoir"?"À revoir":"";c.q.textContent=v.quand?(partie(v)?"En ligne depuis le ":"")+jour(v.quand)+", "+heure(v.quand):"Mise de côté"});
 const g=V.filter(v=>choix(v)==="garder").length,r=V.filter(v=>choix(v)==="revoir").length;$(".compte").textContent=(n<V.length?n+(n>1?" vidéos ici, sur ":" vidéo ici, sur "):"")+V.length+(n<V.length?". ":" vidéos. ")+g+(g>1?" gardées, ":" gardée, ")+r+" à revoir, "+(V.length-g-r)+" à regarder.";$(".vide").hidden=n>0;
 tete();for(const[v,e]of lignes){const[t,c]=etat(v);e.textContent=t;e.className="q "+c}
-const L=V.map(v=>etat(v)[0]),k=t=>L.filter(x=>x===t).length,B=[[k("En ligne"),"en ligne"],[k("Programmée"),"programmées, elles partent toutes seules"],[k("Prévue"),"prévues, avec leur date"],[k("Attend votre « Je garde »"),"attendent votre « Je garde »"]],M=k("Attend la mini-série"),A=k("Attend une décision");$("#site").hidden=!M||!A;$("#site b").textContent=M+A+" vidéos sont retenues.";[M,A].forEach((n,i)=>{const m=NOMBRES[n]||String(n);$("#site").querySelectorAll("span")[i].textContent=m[0].toUpperCase()+m.slice(1)});
+const L=V.map(v=>etat(v)[0]),k=t=>L.filter(x=>x===t).length,B=[[k("En ligne"),"en ligne"],[k("Programmée"),"programmées, elles partent toutes seules"],[k("Prévue"),"prévues, avec leur date"],[k("Attend votre « Je garde »"),"attendent votre « Je garde »"]];
 $(".bilan").replaceChildren(...B.map(([a,b])=>{const d=el("div");d.append(el("b","",a),el("span","",b));return d}))}
 function choixVu(){const v=V[ouvert],a=choix(v);$(".g").setAttribute("aria-pressed",a==="garder");$(".r").setAttribute("aria-pressed",a==="revoir");
-const q=$(".quand"),ligne=(t,b)=>{const p=el("p");p.append(t+" : ",el("b","",b));return p};q.replaceChildren(ligne("TikTok et Facebook",jour(v.quand)+", "+heure(v.quand)),ligne("YouTube",jour(v.yt)+", "+heure(v.yt)));const[t,c]=etat(v);q.append(el("p",c||"q",t))}
+const q=$(".quand"),ligne=(t,b)=>{const p=el("p");p.append(t+" : ",el("b","",b));return p};q.replaceChildren(...v.quand?[ligne("TikTok et Facebook",jour(v.quand)+", "+heure(v.quand)),ligne("YouTube",jour(v.yt)+", "+heure(v.yt))]:[]);const[t,c]=etat(v);q.append(el("p",c||"q",t));if(!v.quand)q.append(el("p","",lie(v.raison)||(v.attend==="serie"?"Elle parle de maman : elle sortira avec la mini-série.":"L'académie doit d'abord pouvoir tenir la promesse.")))}
 function enLigne(){const v=V[ouvert],x=liens[v.id]||{},L=[["tiktok","Voir sur TikTok"],["facebook","Voir sur Facebook"],["youtube","Voir sur YouTube"]].filter(([k])=>/^https:\/\//.test(x[k]||""));$("#enligne").hidden=!L.length;
 const D=L.map(([k,t])=>{const a=el("a","b",t);a.href=x[k];a.target="_blank";a.rel="noopener";return a});if(L.length){const u=x.youtube||x.tiktok||x.facebook,b=el("button","","Copier le lien pour WhatsApp");b.type="button";b.onclick=()=>copier(u,b);D.push(b)}$("#enligne .deux").replaceChildren(...D)}
 async function copier(t,b){const a=b.dataset.t||(b.dataset.t=b.textContent);try{await navigator.clipboard.writeText(t);b.textContent="Copié"}catch{const z=el("textarea");z.value=t;b.after(z);z.select();b.textContent="Sélectionné : copiez"}setTimeout(()=>{b.textContent=a},2200)}

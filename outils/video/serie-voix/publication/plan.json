@@ -131,11 +131,11 @@
   "youtube": "2027-01-12T18:30",
   "attend": ""
  },
- "v79": {
+ "v17": {
   "quand": "2027-01-02T18:30",
   "etat": "prévue",
   "youtube": "2027-01-13T18:30",
-  "attend": "serie"
+  "attend": ""
  },
  "v67": {
   "quand": "2027-01-03T09:00",
@@ -155,17 +155,17 @@
   "youtube": "2027-01-16T18:30",
   "attend": ""
  },
- "v80": {
+ "v12": {
   "quand": "2027-01-04T18:30",
   "etat": "prévue",
   "youtube": "2027-01-17T18:30",
-  "attend": "serie"
+  "attend": ""
  },
  "v95": {
   "quand": "2027-01-05T09:00",
   "etat": "prévue",
   "youtube": "2027-01-18T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v62": {
   "quand": "2027-01-05T18:30",
@@ -179,11 +179,11 @@
   "youtube": "2027-01-20T18:30",
   "attend": ""
  },
- "v81": {
+ "v27": {
   "quand": "2027-01-06T18:30",
   "etat": "prévue",
   "youtube": "2027-01-21T18:30",
-  "attend": "serie"
+  "attend": ""
  },
  "v19": {
   "quand": "2027-01-07T09:00",
@@ -195,7 +195,7 @@
   "quand": "2027-01-07T18:30",
   "etat": "prévue",
   "youtube": "2027-01-23T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v93": {
   "quand": "2027-01-08T09:00",
@@ -203,17 +203,17 @@
   "youtube": "2027-01-24T18:30",
   "attend": ""
  },
- "v82": {
+ "v31": {
   "quand": "2027-01-08T18:30",
   "etat": "prévue",
   "youtube": "2027-01-26T18:30",
-  "attend": "serie"
+  "attend": ""
  },
- "v116": {
+ "v04": {
   "quand": "2027-01-09T09:00",
   "etat": "prévue",
   "youtube": "2027-01-27T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v45": {
   "quand": "2027-01-09T18:30",
@@ -227,11 +227,11 @@
   "youtube": "2027-01-29T18:30",
   "attend": "garder"
  },
- "v83": {
+ "v73": {
   "quand": "2027-01-10T18:30",
   "etat": "prévue",
   "youtube": "2027-01-30T18:30",
-  "attend": "serie"
+  "attend": ""
  },
  "v64": {
   "quand": "2027-01-11T09:00",
@@ -249,13 +249,13 @@
   "quand": "2027-01-12T09:00",
   "etat": "prévue",
   "youtube": "2027-02-02T18:30",
-  "attend": "garder"
+  "attend": ""
  },
- "v84": {
+ "v01": {
   "quand": "2027-01-12T18:30",
   "etat": "prévue",
   "youtube": "2027-02-03T18:30",
-  "attend": "serie"
+  "attend": ""
  },
  "v97": {
   "quand": "2027-01-13T09:00",
@@ -275,11 +275,11 @@
   "youtube": "2027-02-07T18:30",
   "attend": ""
  },
- "v85": {
+ "v20": {
   "quand": "2027-01-14T18:30",
   "etat": "prévue",
   "youtube": "2027-02-08T18:30",
-  "attend": "serie"
+  "attend": ""
  },
  "v115": {
   "quand": "2027-01-15T09:00",
@@ -287,17 +287,17 @@
   "youtube": "2027-02-09T18:30",
   "attend": ""
  },
- "v109": {
+ "v05": {
   "quand": "2027-01-15T18:30",
   "etat": "prévue",
   "youtube": "2027-02-10T18:30",
-  "attend": "garder"
+  "attend": ""
  },
- "v87": {
+ "v08": {
   "quand": "2027-01-16T09:00",
   "etat": "prévue",
   "youtube": "2027-02-11T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v49": {
   "quand": "2027-01-16T18:30",
@@ -333,7 +333,7 @@
   "quand": "2027-01-19T09:00",
   "etat": "prévue",
   "youtube": "2027-02-17T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v61": {
   "quand": "2027-01-19T18:30",
@@ -377,17 +377,17 @@
   "youtube": "2027-02-23T18:30",
   "attend": ""
  },
- "v88": {
+ "v68": {
   "quand": "2027-01-23T09:00",
   "etat": "prévue",
   "youtube": "2027-02-24T18:30",
-  "attend": "garder"
+  "attend": ""
  },
- "v96": {
+ "v63": {
   "quand": "2027-01-23T18:30",
   "etat": "prévue",
   "youtube": "2027-02-25T18:30",
-  "attend": "promesse"
+  "attend": ""
  },
  "v13": {
   "quand": "2027-01-24T09:00",
@@ -429,19 +429,19 @@
   "quand": "2027-01-27T09:00",
   "etat": "prévue",
   "youtube": "2027-03-04T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v56": {
   "quand": "2027-01-27T18:30",
   "etat": "prévue",
   "youtube": "2027-03-05T18:30",
-  "attend": "garder"
+  "attend": ""
  },
- "v94": {
+ "v33": {
   "quand": "2027-01-28T09:00",
   "etat": "prévue",
   "youtube": "2027-03-06T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v70": {
   "quand": "2027-01-28T18:30",
@@ -545,154 +545,154 @@
   "youtube": "2027-03-22T18:30",
   "attend": ""
  },
- "v27": {
+ "v06d": {
   "quand": "2027-02-06T09:00",
   "etat": "prévue",
   "youtube": "2027-03-23T18:30",
   "attend": ""
  },
- "v105": {
+ "v90": {
   "quand": "2027-02-06T18:30",
   "etat": "prévue",
   "youtube": "2027-03-24T18:30",
-  "attend": "promesse"
+  "attend": "garder"
  },
- "v06d": {
+ "v22": {
   "quand": "2027-02-07T09:00",
   "etat": "prévue",
   "youtube": "2027-03-25T18:30",
   "attend": ""
  },
- "v31": {
+ "v07": {
   "quand": "2027-02-07T18:30",
   "etat": "prévue",
   "youtube": "2027-03-26T18:30",
-  "attend": ""
+  "attend": "garder"
  },
- "v104": {
+ "v23": {
   "quand": "2027-02-08T09:00",
   "etat": "prévue",
   "youtube": "2027-03-27T18:30",
-  "attend": "promesse"
+  "attend": ""
  },
- "v90": {
+ "v35": {
   "quand": "2027-02-08T18:30",
   "etat": "prévue",
   "youtube": "2027-03-28T18:30",
-  "attend": "garder"
+  "attend": ""
  },
- "v22": {
+ "v03": {
   "quand": "2027-02-09T09:00",
   "etat": "prévue",
   "youtube": "2027-03-29T18:30",
   "attend": ""
  },
- "v07": {
+ "v29": {
   "quand": "2027-02-09T18:30",
   "etat": "prévue",
   "youtube": "2027-03-30T18:30",
-  "attend": "garder"
+  "attend": ""
  },
- "v20": {
+ "v30": {
   "quand": "2027-02-10T09:00",
   "etat": "prévue",
   "youtube": "2027-03-31T18:30",
   "attend": ""
  },
- "v23": {
-  "quand": "2027-02-10T18:30",
-  "etat": "prévue",
-  "youtube": "2027-04-01T18:30",
-  "attend": ""
+ "v79": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "serie"
  },
- "v33": {
-  "quand": "2027-02-11T09:00",
-  "etat": "prévue",
-  "youtube": "2027-04-02T18:30",
-  "attend": ""
+ "v80": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "serie"
  },
- "v08": {
-  "quand": "2027-02-11T18:30",
-  "etat": "prévue",
-  "youtube": "2027-04-03T18:30",
-  "attend": ""
+ "v81": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "serie"
  },
- "v12": {
-  "quand": "2027-02-12T09:00",
-  "etat": "prévue",
-  "youtube": "2027-04-04T18:30",
-  "attend": ""
+ "v82": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "serie"
  },
- "v01": {
-  "quand": "2027-02-12T18:30",
-  "etat": "prévue",
-  "youtube": "2027-04-05T18:30",
-  "attend": ""
+ "v84": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "serie"
  },
- "v35": {
-  "quand": "2027-02-13T09:00",
-  "etat": "prévue",
-  "youtube": "2027-04-06T18:30",
-  "attend": ""
+ "v85": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "serie"
  },
- "v68": {
-  "quand": "2027-02-13T18:30",
-  "etat": "prévue",
-  "youtube": "2027-04-07T18:30",
-  "attend": ""
+ "v83": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "serie"
  },
- "v03": {
-  "quand": "2027-02-14T09:00",
-  "etat": "prévue",
-  "youtube": "2027-04-08T18:30",
-  "attend": ""
+ "v109": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "serie"
  },
- "v106": {
-  "quand": "2027-02-14T18:30",
-  "etat": "prévue",
-  "youtube": "2027-04-09T18:30",
+ "v96": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
   "attend": "promesse"
  },
- "v73": {
-  "quand": "2027-02-15T09:00",
-  "etat": "prévue",
-  "youtube": "2027-04-10T18:30",
-  "attend": ""
+ "v104": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "promesse"
  },
- "v04": {
-  "quand": "2027-02-15T18:30",
-  "etat": "prévue",
-  "youtube": "2027-04-11T18:30",
-  "attend": ""
+ "v105": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "promesse"
  },
- "v05": {
-  "quand": "2027-02-16T09:00",
-  "etat": "prévue",
-  "youtube": "2027-04-12T18:30",
-  "attend": ""
+ "v106": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "promesse"
  },
- "v17": {
-  "quand": "2027-02-16T18:30",
-  "etat": "prévue",
-  "youtube": "2027-04-13T18:30",
-  "attend": ""
+ "v87": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "reprendre"
  },
- "v29": {
-  "quand": "2027-02-17T09:00",
-  "etat": "prévue",
-  "youtube": "2027-04-14T18:30",
-  "attend": ""
+ "v88": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "reprendre"
  },
- "v30": {
-  "quand": "2027-02-17T18:30",
-  "etat": "prévue",
-  "youtube": "2027-04-15T18:30",
-  "attend": ""
+ "v94": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "reprendre"
  },
- "v63": {
-  "quand": "2027-02-18T09:00",
-  "etat": "prévue",
-  "youtube": "2027-04-16T18:30",
-  "attend": ""
+ "v116": {
+  "quand": "",
+  "etat": "de côté",
+  "youtube": "",
+  "attend": "reprendre"
  }
 }

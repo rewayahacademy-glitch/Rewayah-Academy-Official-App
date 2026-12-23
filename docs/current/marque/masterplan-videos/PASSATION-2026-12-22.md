@@ -52,20 +52,26 @@ Le directeur a confié le suivi et les décisions à la session « Coordination 
 arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui rend compte par message** ; elle répond au directeur s'il écrit ici. Décisions reçues le 23/12 :
 
 - Les deux phrases juridiques vont à la session « Lancement final » ; **ne plus toucher au site**, une session dédiée s'en occupe.
-- Retenues, sans date tant que ce n'est pas levé (`RETENUES` dans `listes.py`) : 79, 80, 81, 82, 84 et 85 (elles racontent maman, comme la mini-série « Chut, maman dort ») ;
-  96, 104, 105 et 106 (une bourse, des élèves avancés). **La 83 aussi** (décision du pilote, 10 h 37) : elle dévoile la fin de la
-  mini-série et en sera l'épilogue, après les douze soirs. La 89, « Figue, ou argile ? », la remplace en tête de la page (accord du pilote). Le directeur avait gardé la 79 : le pilote le sait.
-- **À lui montrer d'abord** : 95, 108, 116, 89, 111, 101, 91 et 56. Elles sont en tête de sa page depuis le 23/12 (`TETE` dans `listes.py`), « Je garde » sur chaque
-  ligne. L'encadré s'en va quand elles ont toutes une réponse. À la prochaine fournée, remplacer la liste.
+- **Mises de côté, sans date** (`RETENUES` et `RAISONS` dans `listes.py`), seize au 23/12 à 14 h 30 : 79 à 85 et 109 (elles parlent de maman, comme la mini-série « Chut, maman a cours » ; la 83 en dévoile la fin et en
+  sera l'épilogue ; la 109 en est l'idée même) ; 96, 104, 105 et 106 (une bourse, des élèves avancés) ; 116 (le directeur a gardé, mais écrit « Rien compris » : le pilote l'a retirée) ; 87, 88 et 94 (retirées par cette session, à la
+  demande du pilote : la première phrase de la 87 demande de connaître la sourate Quraysh ; dans la 88 l'aigle est un petit oiseau ; dans la 94 des Corans semblent posés par terre). Ne pas les présenter, ne pas les programmer.
+- **Ce que le directeur a jugé le 23/12, de 13 h 48 à 13 h 53 (UTC)** : gardées 95, 108, 89, 111, 101 et 56 (sa remarque sur la 56 date de la veille et parle de l'ancienne version) ; 116 « Rien compris » ; rien sur la 91. En tout : 89 gardées sur 116.
+- **La leçon de la 116** : une vidéo qui tient sur un jeu de mots français n'est pas comprise. Sa règle du 19/12 le disait déjà : « aucune tournure qu'un parent qui parle mal le français ne comprendrait pas ».
+- **En tête de sa page depuis le 23/12, 14 h 31** (demande du pilote) : des paquets de cinq (`PAQUETS`), les meilleures d'abord, avec un avis franc d'une ligne sous chacune (`FRANC`). Paquet 1 : 92, 112, 99, 97, 91. Paquet 2 : 98, 86, 107,
+  100, 90. Puis 34 et 7, refaites et pas revues. Le paquet suivant s'ouvre par un bouton, quand le premier a toutes ses réponses. À la prochaine fournée, remplacer les deux listes.
+- **Relire ses choix** : le pilote le voudrait toutes les deux heures. Un rappel répété a été refusé : ne pas le contourner. Lecture après chaque publication, et à chaque message du pilote.
 - **D'où viennent les voix** (preuves et mesures : `outils/video/README.md`) : les 116 vidéos emploient deux voix libres de Kyutai. Les anciennes, `jessica_ref24` et `ref_b`, viennent de l'outil Piper ;
   elles ne sont que dans les premières versions du 21/12, jamais publiées. **Plus jamais employées** (pilote, 23/12) ; les fichiers privés restent où ils sont.
 - **La licence de l'outil de montage** : gratuite à trois personnes, payante dès la quatrième, enseignants payés compris (`outils/video/README.md`). Le directeur a répondu : trois fondateurs aujourd'hui, des
   salariés vont arriver. **Décision du pilote (23/12, 10 h 51) : plus rien de neuf ne se fabrique avec cet outil.** Les 116 vidéos faites et les publications programmées ne bougent pas. Les prochaines passeront par
   l'outil libre de la mini-série, quand il sera prouvé ; le pilote dira quand. **Ne pas contacter l'éditeur.**
-- **L'outil libre existe** (23/12, 11 h 09, branche `claude/mini-serie-bilal-khadija`, `outils/video/studio/src/serie-animee/MOTEUR.md`) : `node src/serie-animee/outils/courte.mjs S-v05 film.mp4` refait une vidéo courte sans changer
-  un seul de nos fichiers. Vérifié ici dans leur code : nos vidéos n'appellent que le nom « remotion », et leur moteur met le sien à la place ; rien de l'outil payant ne tourne plus. **Ordre du pilote pour le jeudi 24/12
-  après 20 h, avant toute autre fabrication** : refaire deux vidéos déjà publiées (une avec de l'arabe à l'écran : la 36 ; une avec des plans filmés : aucune de nos vidéos publiées n'en a, prendre `LaSelle` en plus de la 69), les comparer
-  image par image et au son avec les originales, lui dire ce qui diffère. Si c'est bon, toutes les nouvelles vidéos passent par lui. Ne retirer ni remplacer aucune vidéo publiée.
+- **L'outil libre est éprouvé** (23/12, 14 h ; branche `claude/mini-serie-bilal-khadija`, `outils/video/studio/src/serie-animee/MOTEUR.md`). `node src/serie-animee/outils/courte.mjs S-v36 film.mp4` refait une vidéo sans changer un seul de nos
+  fichiers. La 36 et la 69, contre les films publiés : même nombre d'images, ressemblance 0,999 en moyenne et 0,998 au plus bas, son superposable (0,9998), 48 s chacune. **Bon pour nos vidéos dessinées.** Quatre corrections, essayées ici sur une
+  copie et envoyées à la session de la mini-série (à elle de les mettre) : un éclair noir à la fin de chaque plan filmé ; `trimBefore` ignoré (un plan qui commence au milieu repart du début) ; couleurs un cran trop bas (blanc 252, 255, 252) ;
+  fichiers 42 % trop lourds (`crf` 18 pour les courtes). **Ensuite seulement** : prendre ses fichiers tels quels, brancher `usine.sh` (rendre et planche) dessus, et mettre dans le tsconfig `paths: { "remotion": ["src/serie-animee/compatible.tsx"] }` :
+  le contrôle des types trouve alors tout réglage que l'outil ne connaît pas (il ne trouvait que `trimBefore`). Ordre du pilote (11 h 09) : toutes les nouvelles vidéos passeront par lui, l'ancien ne servira plus. Aucune vidéo publiée n'est retirée ni remplacée.
+- **Deux faits mesurés le 23/12** : le violet des vidéos en ligne est un peu plus clair que celui de la marque (137, 96, 236 sur YouTube au lieu de 134, 82, 230 : l'ancien outil n'écrit pas comment lire ses couleurs) ; et **Facebook montre la première
+  image d'une vidéo, pas l'instant de couverture demandé** (la 69) : la première image doit toujours être belle et lisible.
 - **Aucune nouvelle vidéo sur un texte qui n'est pas passé par le pilote** (le directeur, 23/12 : « les gens ne vont jamais abandonner Netflix pour les versions actuelles »). Une session « Écriture » écrit les scénarios ; elle lit la page
   du directeur pour apprendre ses goûts : ne pas changer la page sans prévenir le pilote. Au 23/12, aucun texte n'attend : les 116 sont fabriqués. **La douzaine de jeudi ne s'écrit pas ici.** Le travail de cette session d'ici là : suivre les
   publications programmées, lire les « Je garde » du directeur le jeudi 24/12 après 20 h, vérifier les textes et enregistrer les voix que le pilote envoie.
@@ -73,7 +79,7 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - **L'image « Comment ça marche ? » n'est épinglée nulle part** (vérifié le 23/12 dans Metricool et Buffer : Facebook, Instagram, TikTok ; X et les « À la une » ne se vérifient pas d'ici ; une publication Facebook du 20/12, classée « lien », sans texte ni image, n'a pas pu être lue). C'est un dessin
   du 4 novembre, jamais publié, dans la planche « style Silhouette » (« Épinglé 2 »). Il dit encore « dès trois inscrits » et « rien n'est facturé avant son ouverture » : **ne pas le publier tel quel**.
   Marqué « Ne pas publier. Texte à corriger. » le 23/12, et « trois » retiré ; la phrase du paiement attend celle des conditions, mot pour mot (session Application). À épingler quand elle sort (3 janvier, 18 h 30) : la vidéo 11, « Comment s'inscrire » ; c'est un geste à la main, nos outils n'épinglent pas.
-- Rien de lourd avant le jeudi 24/12 à 20 h. Ce soir-là : ses « Je garde », les adresses des vidéos publiées, puis un nouveau calendrier et le tableau du Drive ; prévenir le pilote avant de changer la page.
+- La pause est levée (le directeur, 23/12, 13 h 56 : il reste 90 % du quota). Il reste à faire : les adresses des vidéos publiées après chaque sortie, et le tableau du Drive (les dates y sont celles du 22/12). Prévenir le pilote quand la page change.
 - **Ranger la série au milieu des courtes** (demande du directeur, 23/12) : décisions du pilote et sources citées dans `RANGEMENT-SERIE-2026-12-23.md`. Aucune date : ne rien réserver, ne rien déplacer.
 - **Le dépôt GitHub est public**, et c'est voulu par le directeur : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
 

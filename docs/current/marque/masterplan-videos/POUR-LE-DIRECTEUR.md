@@ -3,9 +3,10 @@
 Mise à jour : 23/12/2026. Vous avez dit : « Les vidéos, elles sont confirmées. […] Il faut commencer à publier dès maintenant. […]
 Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
 
-## Une seule chose à faire avant jeudi
+## Une seule chose à faire
 
-**Huit vidéos vous attendent tout en haut de votre page** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Touchez l'image pour regarder, puis « Je garde ». Cinq minutes en tout.
+**Cinq vidéos vous attendent tout en haut de votre page** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Sous chacune, il y a mon avis. Touchez l'image pour regarder, puis « Je garde ». Trois minutes en tout.
+Vous en avez déjà jugé sept le 23 décembre : merci. Six partiront en janvier. « Il manque un mot », où vous avez écrit « Rien compris », est retirée.
 
 ## Ce qui est vrai en premier
 
@@ -14,8 +15,8 @@ Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
   phrases dans les conditions de vente : elles seront corrigées sur le site et dans l'application en une fois, par une autre session. Vous n'avez rien à faire.
 - **Votre public Facebook d'aujourd'hui vit surtout en Guinée** (61 sur 100). Les familles que l'académie cherche vivent surtout ailleurs. Vos
   vidéos auront peut-être beaucoup de vues avant d'amener des inscriptions : il faut regarder les deux chiffres.
-- **Onze vidéos sont retenues.** Sept racontent l'histoire de maman, comme la mini-série : elles sortiront après elle. Quatre parlent d'une bourse ou
-  d'élèves avancés, que le site ne propose pas encore.
+- **Seize vidéos sont mises de côté.** Huit parlent de maman, comme la mini-série : elles sortiront avec elle. Quatre parlent d'une bourse ou
+  d'élèves avancés, que le site ne propose pas encore. Quatre ont un texte ou un dessin à reprendre. La raison est écrite sur votre page, tout en bas du plan.
 - **Je n'entends pas les voix comme vous.** Une machine vérifie chaque mot, pas le ton.
 
 ## Ce qui part tout seul
@@ -27,7 +28,7 @@ Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
 | YouTube | 1 vidéo | 18 h 30 | 31 décembre 2026, le soir |
 
 **Et toutes les autres ?** Vous l'avez demandé le 22 au soir. Les outils gratuits ne prennent pas tout d'un coup : dix vidéos d'avance par réseau. On les recharge tous les
-quatre jours, et ils finissent par tout publier. À ce rythme, vos 116 vidéos vont **jusqu'au 18 février** sur TikTok et Facebook, et **jusqu'au 16 avril** sur YouTube. Chacune a
+quatre jours, et ils finissent par tout publier. À ce rythme, cent vidéos vont **jusqu'au 10 février** sur TikTok et Facebook, et **jusqu'au 31 mars** sur YouTube. Chacune a
 sa date, sur votre page, bouton « Le plan ». Vous n'avez rien à télécharger.
 
 - **Le matin**, une vidéo utile. **Le soir**, quand les familles sont là, une vidéo d'inscription.
@@ -67,8 +68,8 @@ sa date, sur votre page, bouton « Le plan ». Vous n'avez rien à télécharger
 
 ## Ce que vous devez faire
 
-1. **Regarder les huit premières** : elles sont en haut de votre page. Les autres nouvelles peuvent attendre. Une remarque seule ne suffit pas : touchez aussi « Je garde ».
-2. **Relire les paroles religieuses** des vidéos 94, 96, 98, 106 et 107 : elles sont écrites sous la vidéo, avec leur source.
+1. **Regarder les cinq premières** : elles sont en haut de votre page. Les suivantes viennent quand vous avez fini. Une remarque seule ne suffit pas : touchez aussi « Je garde ».
+2. **Relire les paroles religieuses** des vidéos 86, 98 et 107 : elles sont écrites sous la vidéo, avec leur source.
 3. **Sur YouTube, une seule fois** : ajoutez l'adresse du site dans les liens du profil de la chaîne. Sous une vidéo courte, on ne peut pas toucher les liens.
 
 **Instagram** est relié à Metricool, qui permet vingt vidéos gratuites par mois, remises à zéro le 1er janvier : dites oui, et les mêmes vidéos y sortent aussi.
