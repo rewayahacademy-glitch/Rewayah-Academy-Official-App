@@ -9,6 +9,9 @@ import 'recherche_texte_coran.dart';
 /// Le nombre de juz du mushaf.
 const int nombreDeJuz = 30;
 
+/// Le nombre de sourates du Coran.
+const int nombreDeSourates = 114;
+
 /// L'adaptateur LECTURE SEULE au-dessus de `ServiceCoran`.
 ///
 /// **Il n'ouvre aucune seconde voie vers le corpus.** Tout passe par le service
@@ -140,7 +143,9 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
     }
 
     final int? juz =
-        lireNombreApresMot(propre, 'juz') ?? _nombreAvecMot(propre, _motJuz);
+        lireNombreApresMot(propre, 'juz') ??
+        _nombreAvecMot(propre, _motJuz) ??
+        _juzParSonNom(propre);
     if (juz != null && juz >= 1 && juz <= nombreDeJuz) {
       final int? page = await pageDeDebutDeJuz(juz);
       if (page != null) {
@@ -240,8 +245,12 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
         return resultats;
       }
       final RechercheTexteCoran index = await _indexTexte();
+      final VersetsTrouves trouves = await (arabe
+          ? index.chercher(propre)
+          : index.chercherAuSon(propre));
+      final bool approchant = trouves.exacts.isEmpty;
       for (final VersetCorpus v
-          in arabe ? index.chercher(propre) : index.chercherAuSon(propre)) {
+          in approchant ? trouves.proches : trouves.exacts) {
         resultats.add(
           ResultatRechercheCoran(
             type: TypeResultatRecherche.texte,
@@ -250,6 +259,7 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
             sourate: v.sourate,
             ayah: v.numero,
             texte: v.texte,
+            approchant: approchant,
           ),
         );
       }
@@ -330,6 +340,33 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
     final List<SourateVM> nommees = await _souratesNommees(nom);
     if (nommees.isEmpty) return null;
     return (sourate: nommees.first.numero, ayah: int.parse(m.group(2)!));
+  }
+
+  /// « juz amma », « juz tabarak » : les deux juz qu'on appelle par leur nom.
+  static int? _juzParSonNom(String requete) {
+    final RegExpMatch? m = _juzNomme.firstMatch(requete);
+    if (m == null) return null;
+    final String nom = m.group(1)!;
+    if (RegExp(r'^(3amma|amma|عم)$', caseSensitive: false).hasMatch(nom)) {
+      return 30;
+    }
+    return RegExp(r'^(tabarak|تبارك)$', caseSensitive: false).hasMatch(nom)
+        ? 29
+        : null;
+  }
+
+  static final RegExp _juzNomme = RegExp(
+    r"^(?:d?jo?uz|جز[ءؤئ])\W*\s+['’‘`]?(\S+)$",
+    caseSensitive: false,
+  );
+
+  /// Vrai pour « sourate 200 » : un numero de sourate qui n'existe pas.
+  static bool sourateHorsBornes(String requete) {
+    final RegExpMatch? m = _titrePuisNombre.firstMatch(
+      _chiffresLatins(requete.trim()),
+    );
+    final int? numero = int.tryParse(m?.group(1) ?? '');
+    return numero != null && (numero < 1 || numero > nombreDeSourates);
   }
 
   static int? _nombreAvecMot(String requete, RegExp mot) {

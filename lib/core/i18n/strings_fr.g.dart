@@ -53331,6 +53331,18 @@ class Traductions$tc$coran$navigation$fr {
 	/// fr: 'Le texte du Coran n'a pas pu être lu sur cet appareil. Réessayez dans un instant.'
 	String get echecDetail => 'Le texte du Coran n\'a pas pu être lu sur cet appareil. Réessayez dans un instant.';
 
+	/// fr: 'Le Coran compte {n} sourates.'
+	String sourateHorsBornes({required Object n}) => 'Le Coran compte ${n} sourates.';
+
+	/// fr: 'Aucun verset ne contient ce mot. Les plus proches :'
+	String get prochesMot => 'Aucun verset ne contient ce mot. Les plus proches :';
+
+	/// fr: 'Aucun verset ne contient ces mots. Les plus proches :'
+	String get prochesMots => 'Aucun verset ne contient ces mots. Les plus proches :';
+
+	/// fr: 'Cet endroit du Coran n'a pas pu s'ouvrir. Réessayez dans un instant.'
+	String get endroitIllisible => 'Cet endroit du Coran n\'a pas pu s\'ouvrir. Réessayez dans un instant.';
+
 	/// fr: '{n} versets trouvés'
 	String versetsTrouves({required Object n}) => '${n} versets trouvés';
 

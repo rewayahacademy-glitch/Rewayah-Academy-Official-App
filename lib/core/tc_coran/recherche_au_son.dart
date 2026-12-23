@@ -137,12 +137,16 @@ int ecartDeLettres(String a, String b) {
 
 /// Le passage de [texte] le plus proche de [cle], a [max] lettres pres, ou
 /// `null`.
-({int debut, int fin})? passageProche(String texte, String cle, int max) {
+({int debut, int fin, int ecart})? passageProche(
+  String texte,
+  String cle,
+  int max,
+) {
   final int n = cle.length;
   List<int> cout = List<int>.generate(n + 1, (int k) => k);
   List<int> debuts = List<int>.filled(n + 1, 0);
   int meilleur = max + 1;
-  ({int debut, int fin})? trouve;
+  ({int debut, int fin, int ecart})? trouve;
   for (int j = 1; j <= texte.length; j++) {
     final List<int> c = List<int>.filled(n + 1, 0);
     final List<int> d = List<int>.filled(n + 1, j);
@@ -165,11 +169,33 @@ int ecartDeLettres(String a, String b) {
     debuts = d;
     if (c[n] < meilleur) {
       meilleur = c[n];
-      trouve = (debut: d[n], fin: j);
+      trouve = (debut: d[n], fin: j, ecart: meilleur);
     }
   }
   return trouve;
 }
+
+/// Ce qu'une recherche dans le texte a trouve : [exacts] contient ce qui est
+/// tape ; sinon [proches] en est a une ou deux lettres, le plus proche d'abord.
+/// Jamais les deux.
+class VersetsTrouves {
+  /// Des versets qui contiennent ce qui est tape.
+  const VersetsTrouves.exacts(this.exacts) : proches = const <VersetCorpus>[];
+
+  /// Des versets qui s'en approchent seulement.
+  const VersetsTrouves.proches(this.proches) : exacts = const <VersetCorpus>[];
+
+  /// Les versets qui contiennent ce qui est tape.
+  final List<VersetCorpus> exacts;
+
+  /// Les versets les plus proches, quand aucun ne le contient.
+  final List<VersetCorpus> proches;
+}
+
+/// Coupe un long calcul : rend la main a l'ecran tous les [pas] tours. Un
+/// navigateur n'a qu'un fil : l'attente animee doit pouvoir avancer.
+Future<void>? laisserPasser(int tour, {int pas = 300}) =>
+    tour > 0 && tour % pas == 0 ? Future<void>.delayed(Duration.zero) : null;
 
 /// Un texte sans espaces, et le mot d'ou vient chaque lettre.
 class _Piste {
@@ -184,42 +210,61 @@ class _Piste {
 
 /// L'index du Coran tel qu'il s'entend.
 class RechercheAuSon {
+  RechercheAuSon._(this._versets);
+
   /// Ecrit chaque verset comme il se dit. [sansBasmala] rend le texte d'un
   /// verset sans la basmala d'ouverture.
-  RechercheAuSon(
-    this._versets,
+  static Future<RechercheAuSon> depuis(
+    List<VersetCorpus> versets,
+    String Function(VersetCorpus verset) sansBasmala,
+  ) async {
+    final RechercheAuSon index = RechercheAuSon._(versets);
+    for (int n = 0; n < versets.length; n++) {
+      if (laisserPasser(n) case final Future<void> pause) await pause;
+      index._ajouter(versets[n], sansBasmala);
+    }
+    return index;
+  }
+
+  void _ajouter(
+    VersetCorpus v,
     String Function(VersetCorpus verset) sansBasmala,
   ) {
-    for (final VersetCorpus v in _versets) {
-      final StringBuffer son = StringBuffer();
-      final List<int> deSon = <int>[];
-      final StringBuffer os = StringBuffer();
-      final List<int> deOs = <int>[];
-      String derniereSon = '';
-      String derniereOs = '';
-      final List<String> mots = sansBasmala(v).split(' ');
-      for (int i = 0; i < mots.length; i++) {
-        final String? ouverture =
-            i == 0 && v.numero <= 2 && !_voyelleBreve.hasMatch(mots[i])
-            ? _ouvertures[mots[i].replaceAll(_horsLettres, '')]
-            : null;
-        final String dit = ouverture ?? _dire(mots[i], debut: i == 0);
-        for (int k = 0; k < dit.length; k++) {
-          final String c = dit[k];
-          if (c != derniereSon) {
-            son.write(c);
-            deSon.add(math.min(i, 255));
-            derniereSon = c;
-          }
-          if (c != 'a' && c != 'i' && c != 'u' && c != derniereOs) {
-            os.write(c);
-            deOs.add(math.min(i, 255));
-            derniereOs = c;
-          }
+    final StringBuffer son = StringBuffer();
+    final List<int> deSon = <int>[];
+    final StringBuffer os = StringBuffer();
+    final List<int> deOs = <int>[];
+    String derniereSon = '';
+    String derniereOs = '';
+    final List<String> mots = sansBasmala(v).split(' ');
+    for (int i = 0; i < mots.length; i++) {
+      final String? ouverture =
+          i == 0 && v.numero <= 2 && !_voyelleBreve.hasMatch(mots[i])
+          ? _ouvertures[mots[i].replaceAll(_horsLettres, '')]
+          : null;
+      final String dit = ouverture ?? _dire(mots[i], debut: i == 0);
+      for (int k = 0; k < dit.length; k++) {
+        final String c = dit[k];
+        if (c != derniereSon) {
+          son.write(c);
+          deSon.add(math.min(i, 255));
+          derniereSon = c;
+        }
+        if (c != 'a' && c != 'i' && c != 'u' && c != derniereOs) {
+          os.write(c);
+          deOs.add(math.min(i, 255));
+          derniereOs = c;
         }
       }
-      _son.add(_Piste(son.toString(), Uint8List.fromList(deSon)));
-      _squelette.add(_Piste(os.toString(), Uint8List.fromList(deOs)));
+    }
+    _son.add(_Piste(son.toString(), Uint8List.fromList(deSon)));
+    _squelette.add(_Piste(os.toString(), Uint8List.fromList(deOs)));
+    final int numero = _son.length - 1;
+    for (final String mot in mots) {
+      for (final String forme in _formesDe[mot] ??= _formes(mot)) {
+        final List<int> versets = _motsEntiers[forme] ??= <int>[];
+        if (versets.isEmpty || versets.last != numero) versets.add(numero);
+      }
     }
   }
 
@@ -227,11 +272,63 @@ class RechercheAuSon {
   final List<_Piste> _son = <_Piste>[];
   final List<_Piste> _squelette = <_Piste>[];
 
+  /// Les versets de chaque mot, comme il se dit seul : une recherche courte («
+  /// allah », « moussa », « sabr ») ne vaut que pour un mot entier.
+  final Map<String, List<int>> _motsEntiers = <String, List<int>>{};
+  final Map<String, Set<String>> _formesDe = <String, Set<String>>{};
+
+  /// En dessous, ce qui s'entend se trouve au milieu de trop de mots.
+  static const int _sonsDansUnMot = 5;
+  static const int _sonsMinimum = 3;
+
+  static final RegExp _finDeMot = RegExp(r'(an|in|un|a|i|u)$');
+  static const String _appel = 'ي\u064E\u0670';
+  static final RegExp _liaison = RegExp('^(ua|fa|bi|ka|ta)');
+
+  /// Un mot dit seul : tel quel, sans sa voyelle de fin, sans ce qui s'y colle
+  /// (« wa », « bi »...), sans l'article.
+  static Set<String> _formes(String mot) {
+    final int alif = mot.indexOf('ٱل');
+    final String entier = _serrer(_dire(mot, debut: true));
+    final Set<String> debuts = <String>{entier};
+    if (alif > 0) {
+      debuts.add(_serrer(_dire(mot.substring(alif), debut: true)));
+    } else if (mot.startsWith(_appel) && entier.startsWith('ia')) {
+      // « يَٰمُوسَىٰ », « يَٰٓـَٔادَمُ » : le mushaf colle « ya » au nom.
+      final String nom = entier.substring(2);
+      debuts.addAll(<String>[nom, 'a$nom']);
+    } else if (_liaison.hasMatch(entier)) {
+      debuts.add(entier.replaceFirst(_liaison, ''));
+    }
+    if (alif >= 0) {
+      // « ٱلصَّبْر » se tape « sabr », sans l'article.
+      debuts.add(
+        _serrer(
+          _dire(
+            mot.substring(alif + 2).replaceFirst('\u0652', ''),
+            debut: false,
+          ),
+        ),
+      );
+    }
+    return <String>{
+      for (final String d in debuts) ...<String>[
+        d,
+        d.replaceFirst(_finDeMot, ''),
+      ],
+    };
+  }
+
   /// Les versets ou s'entend [requete], les plus proches d'abord.
-  List<VersetCorpus> chercher(String requete) {
+  Future<VersetsTrouves> chercher(String requete) async {
     final String son = _serrer(_entendre(requete));
     final String os = _os(son);
-    if (os.length < 2 || son.length < 5) return const <VersetCorpus>[];
+    if (son.length < _sonsMinimum || os.isEmpty) {
+      return const VersetsTrouves.exacts(<VersetCorpus>[]);
+    }
+    if (son.length < _sonsDansUnMot || os.length < 2) {
+      return VersetsTrouves.exacts(_rendre(_motsEntiers[son] ?? const <int>[]));
+    }
     final String sansVoyelle = son.replaceFirst(RegExp('^[aiu]'), '');
     final Map<int, int> rangs = <int, int>{};
     for (final String cle in <String>{son, sansVoyelle}) {
@@ -256,13 +353,14 @@ class RechercheAuSon {
           ..._surPlusieurs(_son, son),
           ..._surPlusieurs(_squelette, os),
         }.toList();
-        if (suite.isNotEmpty) return _rendre(suite);
+        if (suite.isNotEmpty) return VersetsTrouves.exacts(_rendre(suite));
       }
       // Une faute permise pour cinq lettres.
       if (os.length > 4) {
         final int max = math.max(1, os.length ~/ 5);
         for (int i = 0; i < _squelette.length; i++) {
-          final ({int debut, int fin})? p = passageProche(
+          if (laisserPasser(i) case final Future<void> pause) await pause;
+          final ({int debut, int fin, int ecart})? p = passageProche(
             _squelette[i].texte,
             os,
             max,
@@ -271,17 +369,21 @@ class RechercheAuSon {
           final double note = _note(son, i, p.debut, p.fin);
           if (note < 0.55) notes[i] = note;
         }
+        return VersetsTrouves.proches(_rendre(_parNote(notes)));
       }
     }
-    final List<int> proches = notes.keys.toList()
-      ..sort((int a, int b) {
-        final int par = (notes[a]! * 8).round().compareTo(
-          (notes[b]! * 8).round(),
-        );
-        return par != 0 ? par : a.compareTo(b);
-      });
-    return _rendre(<int>{...exacts, ...proches}.toList());
+    return VersetsTrouves.exacts(
+      _rendre(<int>{...exacts, ..._parNote(notes)}.toList()),
+    );
   }
+
+  static List<int> _parNote(Map<int, double> notes) => notes.keys.toList()
+    ..sort((int a, int b) {
+      final int par = (notes[a]! * 8).round().compareTo(
+        (notes[b]! * 8).round(),
+      );
+      return par != 0 ? par : a.compareTo(b);
+    });
 
   List<VersetCorpus> _rendre(List<int> indices) => <VersetCorpus>[
     for (final int i in indices) _versets[i],

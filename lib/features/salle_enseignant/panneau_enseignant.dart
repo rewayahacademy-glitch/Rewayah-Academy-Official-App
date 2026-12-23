@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/service_coran.dart';
 import '../../core/coran/vue_lecteur.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -143,14 +144,20 @@ Future<({int sourate, int verset})?> choisirVersetCoran(
     onAller: (int p) => page = p,
   );
   if (verset != null || page == null) return verset;
+  void dire() => lecteurs
+      .read(avisEphemereProvider.notifier)
+      .echec(t.tc.coran.navigation.endroitIllisible);
   try {
     final PageCoran? lue = await lecteurs.read(pageCoranProvider(page!).future);
     final VersetCoran? premier = lue?.versets.firstOrNull;
-    return premier == null
-        ? null
-        : (sourate: premier.sourateNumero, verset: premier.numero);
+    if (premier == null) {
+      dire();
+      return null;
+    }
+    return (sourate: premier.sourateNumero, verset: premier.numero);
   } on Object {
-    // La page ne s'est pas lue : rien n'est choisi, rien ne change.
+    // La page ne s'est pas lue : rien ne change, et on le dit.
+    dire();
     return null;
   }
 }

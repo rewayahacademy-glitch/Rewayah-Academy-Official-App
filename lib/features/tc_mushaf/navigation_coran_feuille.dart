@@ -8,6 +8,8 @@ import '../../core/coran/sommaire_sourates.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/tc_coran/corpus_service_coran.dart'
+    show CorpusDepuisServiceCoran, nombreDeSourates;
 import '../../core/tc_coran/navigation_coran.dart';
 import '../../core/tc_coran/port_corpus_coran.dart';
 import '../../core/theme/app_metriques.dart';
@@ -389,7 +391,9 @@ class _FeuilleNavigationCoranEtat
     if (resultats.isEmpty) {
       return <Widget>[
         EmptyState(
-          message: t.tc.coran.navigation.aucunResultat,
+          message: CorpusDepuisServiceCoran.sourateHorsBornes(_derniere)
+              ? t.tc.coran.navigation.sourateHorsBornes(n: nombreDeSourates)
+              : t.tc.coran.navigation.aucunResultat,
           invitation: t.tc.coran.navigation.aucunResultatDetail,
           icone: AppIcons.recherche,
         ),
@@ -405,10 +409,17 @@ class _FeuilleNavigationCoranEtat
     final int versets = resultats
         .where((ResultatRechercheCoran r) => r.texte != null)
         .length;
+    final bool approchants = resultats.any(
+      (ResultatRechercheCoran r) => r.approchant,
+    );
     return <Widget>[
-      if (versets > 1) ...<Widget>[
+      if (versets > 1 || approchants) ...<Widget>[
         Text(
-          t.tc.coran.navigation.versetsTrouves(n: versets),
+          approchants
+              ? (_derniere.trim().contains(' ')
+                    ? t.tc.coran.navigation.prochesMots
+                    : t.tc.coran.navigation.prochesMot)
+              : t.tc.coran.navigation.versetsTrouves(n: versets),
           key: FeuilleNavigationCoran.nombreKey,
           style: palette.inkMuted.applyTo(
             AppTypography.tabulaire(textes.bodySmall ?? const TextStyle()),

@@ -21496,6 +21496,10 @@ class _Traductions$tc$coran$navigation$ar extends Traductions$tc$coran$navigatio
 	@override String get aucunResultatDetail => 'جرّب كلمة أخرى من الآية، أو اسم سورة، أو رقمًا مثل 2:255.';
 	@override String get echec => 'تعذّر البحث';
 	@override String get echecDetail => 'لم نتمكّن من قراءة نص القرآن على هذا الجهاز. أعد المحاولة بعد قليل.';
+	@override String sourateHorsBornes({required Object n}) => 'عدد سور القرآن ⁨${n}⁩ سورة.';
+	@override String get prochesMot => 'لا توجد آية فيها هذه الكلمة. أقرب الآيات إليها:';
+	@override String get prochesMots => 'لا توجد آية فيها هذه الكلمات. أقرب الآيات إليها:';
+	@override String get endroitIllisible => 'تعذّر فتح هذا الموضع من المصحف. أعد المحاولة بعد قليل.';
 	@override String versetsTrouves({required Object n}) => 'عدد الآيات: ⁨${n}⁩';
 	@override String get voirSuite => 'عرض المزيد';
 	@override String pageNumero({required Object page}) => 'الصفحة ⁨${page}⁩';

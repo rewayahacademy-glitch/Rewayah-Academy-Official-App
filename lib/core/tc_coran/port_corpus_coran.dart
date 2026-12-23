@@ -129,7 +129,12 @@ class ResultatRechercheCoran {
     this.ayah,
     this.juz,
     this.texte,
+    this.approchant = false,
   });
+
+  /// Vrai quand le verset s'approche seulement de ce qui est cherche : aucun
+  /// verset ne le contient.
+  final bool approchant;
 
   /// Le verset trouve, tel que le corpus le livre ; `null` hors d'une recherche
   /// dans le texte.

@@ -27,6 +27,7 @@ import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_supabase.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/ouvreur_onglet.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/ouvrir_ressource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/recherche_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
@@ -71,6 +72,12 @@ class _Refus extends _Liens {
   @override
   Future<Uri> lienLecture(String resourceVersionId) =>
       Future<Uri>.error(const EchecArtefact('lecture refusee'));
+}
+
+class _Panne extends _Liens {
+  @override
+  Future<Uri> lienLecture(String resourceVersionId) =>
+      Future<Uri>.error(Exception('reseau'));
 }
 
 final List<LibraryResource> _catalogue = <LibraryResource>[
@@ -349,6 +356,84 @@ void main() {
       await stabiliser(tester);
       expect(onglet.gestes, <String>['ferme']);
       expect(chemin(r), '${Routes.tcBibliotheque}/pdf');
+      expect(find.text(t.tc.bibliotheque.rendu.lienIndisponible), findsOne);
+      expect(
+        find.byKey(const ValueKey<String>('rendu-ouvrir')),
+        findsNothing,
+        reason: 'un refus ne porte pas de bouton qui echouerait',
+      );
+    });
+
+    for (final (String cas, String Function() phrase, List<Override> sur)
+        in <(String, String Function(), List<Override>)>[
+          (
+            'hors ligne',
+            () => t.tc.bibliotheque.rendu.lienHorsLigne,
+            _surcharges(
+              depot: _Liens(),
+              horsLigne: true,
+              ouvreur: (Uri _) => fail('ouvert'),
+            ),
+          ),
+          (
+            'l onglet est bloque',
+            () => t.tc.bibliotheque.rendu.lienBloque,
+            _surcharges(depot: _Liens(), ouvreur: (Uri _) => false),
+          ),
+          (
+            'la demande tombe en panne',
+            () => t.tc.bibliotheque.rendu.lienEchec,
+            _surcharges(depot: _Panne(), ouvreur: (Uri _) => fail('ouvert')),
+          ),
+        ]) {
+      for (final AppRole role in <AppRole>[AppRole.teacher, AppRole.student]) {
+        // Hors ligne, la carte de l'enseignant le dit elle-meme (test suivant).
+        if (cas == 'hors ligne' && role == AppRole.teacher) continue;
+        testWidgets('$cas (${role.name}) : la page du document le dit, et '
+            'propose de reessayer', (tester) async {
+          await monterRouteur(
+            tester,
+            role == AppRole.teacher
+                ? Routes.tcBibliotheque
+                : Routes.eleveApprendre,
+            source: FausseSourceSession(sessionActive(role)),
+            taille: const Size(1200, 2600),
+            surcharges: sur,
+          );
+          await tester.tap(find.text('Le livre de lecture'));
+          await stabiliser(tester);
+          expect(find.text(phrase()), findsOne);
+          expect(find.text(t.tc.bibliotheque.rendu.reessayer), findsOne);
+        });
+      }
+    }
+
+    testWidgets('hors ligne, la carte de l enseignant dit pourquoi elle ne '
+        's ouvre pas', (tester) async {
+      final GoRouter r = await monterEnseignant(
+        tester,
+        _surcharges(
+          depot: _Liens(),
+          horsLigne: true,
+          ouvreur: (Uri _) => fail('ouvert'),
+        ),
+      );
+      expect(
+        find.text(t.tc.bibliotheque.message.horsLigneNonTelecharge),
+        findsWidgets,
+      );
+      await tester.tap(find.text('Le livre de lecture'));
+      await stabiliser(tester);
+      expect(chemin(r), Routes.tcBibliotheque);
+    });
+
+    test('la cause ne se lit qu une fois, et pour ce document seulement', () {
+      final CauseOuverture causes = CauseOuverture()
+        ..poser('v1', EchecOuverture.bloque);
+      expect(causes.prendre('v1'), EchecOuverture.bloque);
+      expect(causes.prendre('v1'), isNull);
+      causes.poser('v1', EchecOuverture.echec);
+      expect(causes.prendre('v2'), isNull);
     });
 
     testWidgets('un lien externe : sa page, qui demande avant de quitter '

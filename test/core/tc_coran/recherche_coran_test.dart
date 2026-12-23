@@ -1,6 +1,8 @@
 // Ce qu'un eleve tape dans « Aller a », et ce qu'il doit trouver, sur le texte
 // livre avec l'application (6 236 versets), sans aucune requete en base.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/corpus_tanzil.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
@@ -92,6 +94,18 @@ const List<(String, String, List<String>)> recherches =
       ('juz 5', 'j5', <String>[]),
       ('جزء 30', 'j30', <String>[]),
       ('sourate 18', 's18', <String>[]),
+      ('juz amma', 'j30', <String>[]),
+      ("juz' 'amma", 'j30', <String>[]),
+      ('جزء عم', 'j30', <String>[]),
+      ('juz tabarak', 'j29', <String>[]),
+      // Des mots courts, en lettres latines : le mot entier.
+      ('allah', '1:1', <String>['2:255', '112:1', '112:2']),
+      ('moussa', '2:51', <String>['20:9', '28:7']),
+      ('musa', '2:51', <String>['20:9']),
+      ('sabr', '2:45', <String>['2:153', '103:3']),
+      ('issa', '2:87', <String>['3:45', '19:34']),
+      ('nouh', 's71', <String>['71:1']),
+      ('adam', '2:31', <String>['2:35', '20:115']),
       ('18', 's18', <String>['p18']),
     ];
 
@@ -159,6 +173,49 @@ void main() {
     expect(await chercher('zzzz'), isEmpty);
     expect(await chercher('2:300'), isEmpty);
     expect(await chercher('page 700'), isEmpty);
+  });
+
+  test(
+    'aucun verset ne contient le mot : les plus proches, dits comme tels',
+    () async {
+      final List<ResultatRechercheCoran> r = await corpus.rechercher('مدرسة');
+      expect(r, isNotEmpty);
+      expect(r.every((ResultatRechercheCoran x) => x.approchant), isTrue);
+      for (final String exact in <String>[
+        'الكتاب',
+        'allah',
+        'qoul houwa allah',
+      ]) {
+        expect(
+          (await corpus.rechercher(exact))
+              .any((ResultatRechercheCoran x) => x.approchant),
+          isFalse,
+          reason: exact,
+        );
+      }
+    },
+  );
+
+  test('une recherche approchante rend la main a l ecran', () async {
+    await corpus.rechercher('allah');
+    int tours = 0;
+    final Timer horloge = Timer.periodic(Duration.zero, (_) => tours++);
+    await corpus.rechercher('مدرسة');
+    horloge.cancel();
+    expect(tours, greaterThan(5));
+  });
+
+  test('« sourate 200 » : hors du Coran, « sourate 18 » non', () {
+    for (final String hors in <String>[
+      'sourate 200',
+      'surah 115',
+      'سورة ٢٠٠',
+    ]) {
+      expect(CorpusDepuisServiceCoran.sourateHorsBornes(hors), isTrue);
+    }
+    for (final String dans in <String>['sourate 18', '200', 'page 200']) {
+      expect(CorpusDepuisServiceCoran.sourateHorsBornes(dans), isFalse);
+    }
   });
 
   test('un mot tres court ne rend que des mots entiers', () async {

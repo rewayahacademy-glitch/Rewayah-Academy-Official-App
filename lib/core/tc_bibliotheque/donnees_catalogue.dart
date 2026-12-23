@@ -175,17 +175,21 @@ Future<DonneesCatalogue> lireDonneesCatalogue({
             .onError<Object>(
               (Object erreur, StackTrace trace) => const <LibraryResource>[],
             );
-  final (
-    List<LibraryResource> tous,
-    List<LibraryResource> recents,
-    List<LibraryResource> pourGroupe,
-    ReprisLecture? reprise,
-  ) = await (
-    catalogue.tous(),
-    catalogue.recents(),
+  final Future<List<LibraryResource>> lectureTous = catalogue.tous();
+  final Future<List<LibraryResource>> lectureRecents = catalogue.recents();
+  final Future<ReprisLecture?> lectureReprise = catalogue.derniereLecture();
+  // `Future.wait` rend l'erreur d'origine ; `(...).wait` l'enveloppe dans une
+  // `ParallelWaitError`, que Riverpod ne relance jamais apres une coupure.
+  await Future.wait(<Future<Object?>>[
+    lectureTous,
+    lectureRecents,
     lectureGroupe,
-    catalogue.derniereLecture(),
-  ).wait;
+    lectureReprise,
+  ]);
+  final List<LibraryResource> tous = await lectureTous;
+  final List<LibraryResource> recents = await lectureRecents;
+  final List<LibraryResource> pourGroupe = await lectureGroupe;
+  final ReprisLecture? reprise = await lectureReprise;
 
   // L'etat hors ligne se mesure une fois par ressource citee, pas une fois
   // par carte : la meme ressource apparait dans « Recents » et dans « Tous
