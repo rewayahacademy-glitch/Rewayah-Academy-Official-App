@@ -35,6 +35,7 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
+import '../acces_finance/acces_finance.dart' show accesEnPauseMagasin;
 import '../compte/compte_tuteur_page.dart' show CarteIdentiteCompte;
 import '../compte/donnees_compte.dart'
     show identiteTitulaireProvider, profilEleveTitulaireExisteProvider;
@@ -774,6 +775,7 @@ class _ListeMembres extends ConsumerWidget {
         // pastille de periode dit deja « Financé jusqu'au » ce jour-la,
         // la legende ne repete pas « Accès jusqu'au ».
         avecAcces: !memeEcheance(finance?.periode?.fin, profil.finAcces),
+        enPause: accesEnPauseMagasin(ref, profil.eleveId),
       );
       final Widget carte = CarteMembre(
         profil: profil,

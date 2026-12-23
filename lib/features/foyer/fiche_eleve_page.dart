@@ -35,6 +35,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_financiere.dart';
 import '../../core/widgets/selecteur_couleur_profil.dart';
 import '../../core/widgets/skeleton.dart';
+import '../acces_finance/acces_finance.dart' show accesEnPauseMagasin;
 import '../appareils/liste_appareils_eleve.dart' show EncartAppareils;
 import '../carte_membre/ligne_carte_membre.dart';
 import '../compte/ligne_matricule.dart';
@@ -667,7 +668,11 @@ class ParametresEleve extends ConsumerWidget {
           LigneRubrique(
             icone: AppIcons.verrou,
             libelle: t.ficheEleve.lignes.acces,
-            legende: statutAcces(profil, maintenant),
+            legende: statutAcces(
+              profil,
+              maintenant,
+              enPause: accesEnPauseMagasin(ref, profil.eleveId),
+            ),
             onPress: () => onAller(sousPage('acces')),
           ),
           // FI-6a : la finance du profil, seulement quand une source la

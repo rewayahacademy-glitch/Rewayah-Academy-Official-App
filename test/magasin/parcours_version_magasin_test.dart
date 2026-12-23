@@ -283,9 +283,29 @@ void main() {
         }),
         isNotEmpty,
       );
-      expect(find.byType(EntreeMessagesContexte), findsWidgets);
+      // Le geste se voit et porte son verbe, pas seulement sa place vide.
+      expect(find.byKey(EntreeMessagesContexte.cleObjet), findsOneWidget);
+      expect(
+        lus.where((String s) => s.startsWith('Écrire à')),
+        isNotEmpty,
+        reason: '$lus',
+      );
       expect(find.byKey(BandeauPlace.payerKey), findsNothing);
     });
+
+    for (final (String nom, String adresse, String attendu)
+        in <(String, String, String)>[
+          ('le Foyer', Routes.tuteurFoyer, t.magasin.acces.titre),
+          ('la fiche', Routes.ficheElevePour(enfant.id), t.magasin.acces.titre),
+          ('le Compte', Routes.tuteurCompte, t.magasin.acces.pastille),
+        ]) {
+      testWidgets('lit la meme pause dans $nom', (WidgetTester tester) async {
+        final Set<String> lus = await lire(tester, _parcours[0], adresse);
+        expect(lus, contains(contains(attendu)));
+        expect(lus, isNot(contains(contains('sans échéance'))));
+        expect(lus, isNot(contains('Accès actif')));
+      });
+    }
 
     testWidgets("lit la pause sur l'acces de l'eleve", (
       WidgetTester tester,

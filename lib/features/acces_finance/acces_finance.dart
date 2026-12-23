@@ -67,6 +67,12 @@ accesEleveProvider = Provider.family<AsyncValue<AccesBeneficiaire?>, String>(
       _accesDe(ref.watch(accesFoyerProvider), () => eleveId),
 );
 
+/// Vrai : la version des magasins dit « en pause » a la ligne de [eleveId].
+/// Ailleurs, la pastille d'argent le dit deja, et rien n'est lu en plus.
+bool accesEnPauseMagasin(WidgetRef ref, String eleveId) =>
+    VersionMagasin.active &&
+    (ref.watch(accesEleveProvider(eleveId)).value?.place?.ferme ?? false);
+
 /// L'acces de [eleveId] dans une lecture des acces : en attente tant que
 /// rien n'est rendu, en echec des que la lecture echoue. [eleveId] n'est
 /// demande qu'une fois des acces rendus.

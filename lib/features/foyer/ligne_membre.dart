@@ -88,7 +88,14 @@ String dateEcheance(DateTime date) {
 /// Le calcul « expire » est un calcul **d'affichage** (`etatAccesAffiche`,
 /// contrat K6) : le serveur fait deja foi, et une date passee ne se dit
 /// jamais valide.
-String statutAcces(ProfilEleveFoyer profil, DateTime maintenant) {
+///
+/// [enPause] (`accesEnPauseMagasin`) : la pause passe avant l'echeance.
+String statutAcces(
+  ProfilEleveFoyer profil,
+  DateTime maintenant, {
+  bool enPause = false,
+}) {
+  if (enPause) return t.magasin.acces.titre;
   final DateTime? fin = profil.finAcces;
   return switch (etatAccesAffiche(
     finAcces: fin,
@@ -147,12 +154,13 @@ String legendeMembre({
   required DateTime maintenant,
   EtapeParcours? inscription,
   bool avecAcces = true,
+  bool enPause = false,
 }) {
   final String? classeLue = classe is _Classes || inscription == null
       ? texteClasse(classe)
       : libelleEtapeFiche(inscription);
-  if (!avecAcces) return classeLue ?? '';
-  final String acces = statutAcces(profil, maintenant);
+  if (!avecAcces && !enPause) return classeLue ?? '';
+  final String acces = statutAcces(profil, maintenant, enPause: enPause);
   return classeLue == null ? acces : '$classeLue · $acces';
 }
 
