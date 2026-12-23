@@ -1,0 +1,82 @@
+# Registre des chantiers du pilote (tenu à jour à chaque ronde)
+
+Dernière mise à jour : 23/12/2026, 11 h UTC. Aucune donnée de personne ici (dépôt public). Le détail de chaque fil
+(demandes du directeur mot pour mot, goûts, histoire de la série) est dans des relevés privés, hors du dépôt ; s'ils
+sont perdus, on les refait en relisant le fil de la session (`list_events`, kinds user et assistant).
+
+Le mandat du pilote : session `session_0163KjrvNYmMdezYTVhpaEFt`, événement `c97da812-3405-8b0f-af05-b0f8cb74860e`.
+
+| # | Chantier | Session | Modèle | État au 23/12 |
+| :- | :--- | :--- | :--- | :--- |
+| 1 | Application, lancement final (« DY ») | `session_0163KjrxHYwPLP9rGXRpNnr2` | Opus 5.6 | attend le directeur ; **le pilote ne peut pas lui écrire** (autre type de session) : ses messages passent par le directeur |
+| 2 | Placements des familles et des enseignants | `session_0163Kjryxw3jsyyUokL3ddpb` | Opus 5.6 | attend le directeur ; propose seulement, rien envoyé |
+| 3 | Vidéos courtes et publications | `session_0163KjrubVMZ1afAXDxf41G2` | Opus 5.6 | consignes du pilote envoyées |
+| 4 | Mini-série (« cinéma ») | `session_0163Kjrx51NEGqC4HzpPZKGh` | Opus 5.6 | relancée : écriture des soirs 2 à 12 |
+| 5 | Supports (classe d'abord, jeux côté élève) | `session_0163Kjrvhgw9vMEQ5SQagJeT` | Opus 5.6 | recadrée |
+| 6 | Site public | `session_0163KjrypkRvSzVtHJbkaYJU` | Opus 5.6, effort maximal | lancée le 23/12 : audit puis corrections |
+| 7 | Accueil de l'enseignant jusqu'à la séance | `session_0163KjrvWXyJS3J9g3NcRY27` | Opus 5.6 | lancée le 23/12 : dit ce qu'elle voit, puis corrige |
+| — | Outils vidéo (19/12) | `session_0163KjrydosDkrDUgyf4F3XK` | | doublon du n° 3, question déjà réglée ; à archiver |
+| — | Supports, premier plan (18/12) | `session_0163KjrxjWdbWRFvKVovSidS` | | reprise par le n° 5 ; à archiver quand le n° 5 a repris son plan |
+
+## 1. Application (« DY »)
+- **Tient** : l'application, la base, Stripe, les papiers et contrats, les magasins ; fusionne et met en ligne. Le
+  directeur lui a dit : « c'est à toi que va revenir le dernier mot ».
+- **Fait (fusionné, en ligne, presque rien prouvé par le directeur)** : #1047 à #1053, #1055, #1057 à #1060.
+- **Reste** : essai Android sur un vrai téléphone ; conditions avant l'envoi à Google ; iPhone ; écrans des supports
+  payants ; un vrai paiement suivi en direct ; dettes listées dans sa page de coordination.
+- **Attend le directeur** : retirer des prénoms et des âges de deux anciens fichiers visibles (pilote : oui recommandé,
+  mais c'est son oui).
+- **Lots que le pilote veut lui confier** (à lui transmettre par le directeur) : les deux phrases fausses des
+  conditions ; le minimum d'ouverture lu dans le réglage partout ; dire si le refus « frère et sœur dans la même classe »
+  est une règle ou un défaut ; fusionner les PR des n° 6 et 7 après relecture du pilote.
+
+## 2. Placements
+- **Limite fixée par le directeur** : la session propose, lui seul envoie et place. Lecture seule de la base.
+- **Ses règles** : un élève de référence fixe l'horaire, les autres disent oui ou non ; une tranche d'âge par classe.
+- **Urgent** : une famille a dit oui le 13/12 et attend une réponse. Seule la dernière version du message proposé est
+  bonne (la première mélangeait les âges).
+- **Attend** : la confirmation de l'horaire de l'élève de référence ; le point « frère et sœur ».
+
+## 3. Vidéos courtes
+- **État** : 116 vidéos ; publications programmées jusqu'au 31/12 (YouTube) et au 01/01 (TikTok, Facebook) ; deux
+  rappels planifiés (24/12 20 h 20 : nouvelles vidéos ; 30/12 12 h : recharger le calendrier).
+- **Décisions du pilote (23/12)** : 79 à 85 retenues avant la série, sauf la 83 ; rien de nouveau sans « Je garde » ;
+  les vidéos qui promettent ce que l'académie n'offre pas ne partent pas ; elle ne touche plus au site.
+- **Attend le directeur** : dire « Je garde » sur les vidéos nouvelles (le pilote lui en présente huit) ; relire les
+  paroles religieuses de cinq vidéos.
+- **Ne jamais supprimer** la branche `claude/peaceful-babbage-kw51qm` (toute la fabrique y vit).
+
+## 4. Mini-série
+- **Décision du pilote (23/12)** : on continue l'histoire actuelle par étapes : tous les textes, puis le deuxième soir
+  seul (après la recharge du quota, 24/12 20 h), puis jugement des deux soirs avant les dix autres.
+- **À recevoir** : l'histoire de chaque soir en trois phrases, les textes, la liste des mots arabes à l'écran avec leur
+  image, les droits d'usage de chaque outil et de chaque son, un extrait de la voix de la mère.
+- **Réservé au directeur** : la parole du Prophète (paix et salut sur lui) du onzième soir ; son avis sur le premier
+  soir, s'il veut le donner.
+- Rien de l'histoire dans le dépôt public.
+
+## 5. Supports
+- **Cadrage du directeur (23/12)** : d'abord les supports eux-mêmes, pages normales que l'enseignant partage en classe
+  comme le Mushaf, caractères adaptés aux âges, sans jeu ; les jeux poussés à l'extrême côté élève, pour réviser et
+  rattraper.
+- **Ordre fixé** : Coran aux grands mots (Al-Fatiha, Juz' 'Amma) ; livre des lettres complet ; ablutions et prière ;
+  invocations quotidiennes. Puis « Réviser » et « Rattraper » côté élève.
+- **À recevoir en premier** : trois tailles de caractères en images de vraies pages ; la liste des invocations avec
+  leurs sources ; ce que dit la licence de la récitation sur le découpage.
+- **Piège** : #1056 est bâtie sur la branche des vidéos ; ne jamais la fusionner telle quelle.
+- **Réservé au directeur** : les chansons (point religieux) ; l'enregistrement des paroles de la prière par un lecteur.
+
+## 6. Site public
+- **Demande** : l'améliorer à 100 %, tous les domaines ; il juge les images mauvaises et certains textes difficiles à
+  lire. **Zone** : `site-public/` hors pages légales et page de vérification (n° 1).
+- **À recevoir** : l'audit avec captures, puis une PR en brouillon par lot.
+
+## 7. Accueil de l'enseignant
+- **Demande** : perfectionner l'accueil et ce qui se passe jusqu'à la séance ouverte ; le directeur ne dit pas ce qu'il
+  n'aime pas, il veut voir si la session le voit.
+- **À recevoir** : « ce que je vois » avec captures ; corrections évidentes en PR brouillon ; maquettes pour ce qui bouge.
+
+## Contraintes communes
+- Quota de la semaine en alerte, recharge le 24/12 à 20 h UTC : rien de lourd avant.
+- Minutes GitHub comptées : PR en brouillon. Aucune mise en ligne autour d'une séance réelle.
+- PR ouvertes anciennes à trier avec le n° 1 : #1027, #936 (ne pas publier), #809, #797, #758, #739, #725, #625 à #638.
