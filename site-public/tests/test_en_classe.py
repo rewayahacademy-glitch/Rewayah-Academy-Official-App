@@ -204,8 +204,17 @@ class EnClasse(unittest.TestCase):
             for page in ("index", "aide"):
                 self.assertEqual(_simple(lire(langue, page)).count(dite(langue, B.PHRASE_SAUF_INDIVIDUEL)), 1, f"{langue}/{page}")
 
+    def test_les_encarts_disent_classe_jamais_groupe(self) -> None:
+        """La décision des tarifs écrit « dans un groupe de 4 à 5 élèves » ; le site dit « classe » (mots-rewayah). Seuls les
+        encarts sont lus ici : une famille reste libre d'écrire « groupe » dans son avis."""
+        for langue, mot in (("fr", "dans une classe de"), ("en", "in a class of"), ("ar", "ضمن فصل من"), ("es", "en una clase de"), ("pt", "numa turma de")):
+            for page in ("cours", "familles"):
+                fiches = _simple(" ".join(re.findall(r'<article class="fiche">.*?</article>', lire(langue, page), re.S)))
+                self.assertEqual(fiches.count(mot), 2, f"{langue}/{page}")
+                self.assertNotRegex(fiches, r"(?i)\bgroup|\bgrup|مجموعة", f"{langue}/{page}")
+
     def test_aucune_taille_de_classe_n_est_ecrite_a_la_main(self) -> None:
-        a_la_main = r"\d+ élèves au plus|\d+ students at most|\d+ at most for|\d+ alumnos como máximo|\d+ alunos, no máximo|لا يزيد على \d+ طلاب|\d+ طلاب على الأكثر"
+        a_la_main = r"\d+ élèves au plus|\d+ students at most|\d+ at most for|classes (?:have )?up to \d+|\d+ alumnos como máximo|\d+ alunos, no máximo|لا يزيد على \d+ طلاب|\d+ طلاب على الأكثر"
         contenu = SITE / "content"
         for fichier in (contenu / "direction.json", *contenu.glob("pages*.json"), *contenu.glob("ui.*.json"), SITE / "build_site.py"):
             texte = fichier.read_text(encoding="utf-8")

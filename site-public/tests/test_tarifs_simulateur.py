@@ -8,9 +8,11 @@ Trois familles de controles :
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import http.server
 import importlib.util
+import io
 import itertools
 import json
 import re
@@ -18,6 +20,7 @@ import shutil
 import subprocess
 import threading
 import unittest
+import unittest.mock
 from datetime import date
 from pathlib import Path
 import os as _os
@@ -226,6 +229,9 @@ class LectureDeLaBase(unittest.TestCase):
             "http 500": FauxServeur(statut=500, corps={"message": "boum"}),
             "json invalide": FauxServeur(corps=b"pas du json"),
             "schema invalide": FauxServeur(corps={"courante": {"prix": 1}, "suivante": None}),
+            "schema invalide, offre individuelle presente": FauxServeur(corps={
+                "courante": {"prix": 1}, "suivante": None,
+                "individuel": {"prixEnfantMineur": 7900, "prixAdulteMineur": 8500, "dureeMinutes": 45, "seancesParSemaine": 3}}),
             "redirection": FauxServeur(redirige=True),
         }
         for nom, faux in cas.items():
@@ -235,11 +241,32 @@ class LectureDeLaBase(unittest.TestCase):
                     env={"SUPABASE_URL": faux.url, "SUPABASE_PUBLISHABLE_KEY": "k"}, journal=messages.append)
                 self.assertEqual(origine, "fichier")
                 self.assertTrue(any("repli" in m for m in messages))
+                self.assertIsNone(TARIFS.offre_individuelle(tarifs))
                 self.assertEqual(tarifs["courante"]["tarifEnfantMineur"], 5500)
         messages = []
         _, origine = TARIFS.charger_tarifs(env={}, journal=messages.append)
         self.assertEqual(origine, "fichier")
         self.assertIn("absentes", messages[0])
+
+    def test_la_construction_finit_par_dire_que_le_cours_individuel_n_est_plus_affiche(self) -> None:
+        """Le cours individuel ne vient que de la base. Si une construction ne peut pas la lire, il quitte le site : la dernière
+        ligne du journal le dit en clair, une fois. Quand la base répond, cette alerte n'existe pas."""
+        offre = {"prixEnfantMineur": 7900, "prixAdulteMineur": 8500, "dureeMinutes": 45, "seancesParSemaine": 3}
+        cas = (({"courante": {"prix": 1}, "suivante": None, "individuel": offre}, True),
+               ({"courante": politique_valide(), "suivante": None, "individuel": offre}, False),
+               ({"courante": politique_valide(), "suivante": None}, False))
+        for corps, alerte in cas:
+            with self.subTest(alerte=alerte), FauxServeur(corps=corps) as faux, \
+                    unittest.mock.patch.dict("os.environ", {"SUPABASE_URL": faux.url, "SUPABASE_ANON_KEY": "k"}), \
+                    unittest.mock.patch.object(BUILDER, "build") as construire, \
+                    unittest.mock.patch("sys.argv", ["build_site.py", "--output", "sortie"]), \
+                    contextlib.redirect_stdout(io.StringIO()) as journal:
+                BUILDER.main()
+            lignes = journal.getvalue().strip().splitlines()
+            self.assertEqual(sum("NON AFFICHÉ" in l for l in lignes), int(alerte), lignes)
+            self.assertEqual(lignes[-1].startswith("Cours individuel : NON AFFICHÉ"), alerte, lignes)
+            construire.assert_called_once()
+            self.assertEqual(construire.call_args.kwargs["tarifs"]["courante"]["tarifEnfantMineur"], 5500)
 
     def test_adresse_non_https_distante_refusee(self) -> None:
         with self.assertRaises(ValueError):

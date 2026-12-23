@@ -306,9 +306,15 @@ def calendrier_paiement(chemin: Path = TARIFS_FALLBACK) -> dict:
 
 def encarts_publics(chemin: Path = TARIFS_FALLBACK) -> dict:
     """Les textes que la décision du 18/10 (consigne 3) fait publier tels quels sur les cours, les familles et le recrutement.
-    Seule la typographie change : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas."""
+    Changent seulement : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas, et le mot
+    « classe » (mot_classe)."""
     f = json.loads(chemin.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-    return {cle: re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte) for cle, texte in f["site_public"].items()}
+    return {cle: mot_classe(re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte)) for cle, texte in f["site_public"].items()}
+
+
+def mot_classe(texte: str) -> str:
+    """« dans un groupe de 4 à 5 élèves » se dit « dans une classe de 4 à 5 élèves » (mots-rewayah : classe, jamais groupe)."""
+    return texte.replace("dans un groupe de ", "dans une classe de ")
 
 
 def encarts_suivis(politique: dict) -> dict:

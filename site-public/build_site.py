@@ -2340,7 +2340,12 @@ def main() -> None:
     args = parser.parse_args()
     indexer = args.allow_indexing or production_github(os.environ)
     print("Indexation : ouverte (production)" if indexer else "Indexation : fermee (apercu)")
-    build(args.output, args.canonical_origin, indexer)
+    tarifs, origine = tarifs_mod.charger_tarifs()
+    build(args.output, args.canonical_origin, indexer, tarifs=tarifs)
+    if origine == "fichier":
+        # En derniere ligne du journal : sinon le cours individuel quitterait le site sans que personne ne le voie.
+        print("Cours individuel : NON AFFICHÉ. Son prix ne vient que de la base, que cette construction n'a pas pu lire : s'il"
+              " était en ligne, il disparaît du site jusqu'à la prochaine construction qui la lira.")
 
 
 if __name__ == "__main__":
