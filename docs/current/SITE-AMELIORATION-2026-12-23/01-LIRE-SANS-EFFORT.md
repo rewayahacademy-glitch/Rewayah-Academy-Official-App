@@ -38,6 +38,15 @@ peut confirmer ; si le directeur préfère garder la phrase des affiches, elle r
   quatre mesures. La page arabe pèse 73 Ko de plus (le naskh, 83 Ko compressé, remplace la koufi).
 - **Pas prouvé** : un vrai téléphone, et la lecture par une personne arabophone.
 
+## Corrigé après la relecture du pilote (23/12)
+
+- **Les 14 jours pour arrêter se lisent toujours près des prix** : sur l'accueil, dans le bloc des tarifs et dans les questions ; sur Tarifs, à deux
+  endroits ; sur Cours et Familles, sous chaque prix. Ce lot n'a retiré qu'une répétition, sous le titre de l'accueil (voir la dernière capture).
+- **« Dans plusieurs langues »** pouvait se lire comme des candidatures en plusieurs langues. On lit maintenant que les enseignants donnent cours en
+  plusieurs langues. En anglais, « Each class has its own teacher ».
+- **Les langues de cours** : la page Cours disait « parmi ceux que nous publions » devant six langues, alors que les horaires publiés sont en français et en
+  poular. Elle dit maintenant qu'une classe ouvre dans une langue quand assez d'élèves la demandent.
+
 ## Captures
 
 **Premier écran**
@@ -71,3 +80,7 @@ peut confirmer ; si le directeur préfère garder la phrase des affiches, elle r
 **Au téléphone, après**
 
 ![Au téléphone, après](captures/lot-1/8-telephone-apres.jpg)
+
+**Les 14 jours, près des prix**
+
+![Les 14 jours, près des prix](captures/lot-1/9-quatorze-jours.jpg)
