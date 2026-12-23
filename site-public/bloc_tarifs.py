@@ -457,10 +457,21 @@ def notes_prix(tarifs: dict, aujourdhui: date) -> list[str]:
     return [date_note] + notes if date_note else notes
 
 
+def changement_annonce(tarifs: dict, aujourdhui: date) -> bool:
+    """Vrai si ce que la page montre ne vaut pas encore. Une politique à venir qui ne change rien pour les familles (celle du
+    1er janvier 2027 change la paie des enseignants) ne s'annonce pas : la page disait que les prix valent « à partir du
+    1er janvier », puis redonnait les mêmes « jusqu'à cette date »."""
+    p, c = politique_affichee(tarifs), tarifs["courante"]
+    if date.fromisoformat(p["dateEffet"]) <= aujourdhui:
+        return False
+    pour_les_familles = lambda x: {cle: v for cle, v in x.items() if cle not in ("version", "dateEffet")}
+    return date.fromisoformat(c["dateEffet"]) > aujourdhui or pour_les_familles(p) != pour_les_familles(c)
+
+
 def note_date_effet(tarifs: dict, aujourdhui: date) -> str:
     """Phrase sur la date d'effet quand la politique affichée n'est pas encore en vigueur."""
     p = politique_affichee(tarifs)
-    if date.fromisoformat(p["dateEffet"]) <= aujourdhui:
+    if not changement_annonce(tarifs, aujourdhui):
         return ""
     texte = f"Ces tarifs s'appliquent à partir du {fmt_date(p['dateEffet'])}."
     if tarifs["suivante"] is not None:
@@ -567,7 +578,7 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
         # Les dates sont celles de la politique affichée : si elle n'est pas encore en vigueur, la page le dit.
         effet = politique_affichee(tarifs)["dateEffet"]
         note = (f'<p class="price-note">{esc(lie(f"Ces dates s’appliquent à partir du {fmt_date(effet)}."))}</p>'
-                if date.fromisoformat(effet) > aujourdhui else "")
+                if changement_annonce(tarifs, aujourdhui) else "")
         return ('<ul class="remises remises--echeances">' + "".join(
             f'<li class="remise"><span class="remise__valeur">{esc(lie(v))}</span><span class="remise__objet">{esc(lie(o))}</span></li>'
             for v, o in etapes) + "</ul>" + note)

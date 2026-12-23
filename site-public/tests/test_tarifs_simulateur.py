@@ -181,6 +181,19 @@ class LectureDeLaBase(unittest.TestCase):
         self.assertEqual(faux.requetes[0]["corps"], b"{}")
         self.assertEqual(TARIFS.politique_affichee(tarifs)["tarifEnfantMineur"], 6000)
 
+    def test_une_politique_qui_ne_change_rien_pour_les_familles_ne_s_annonce_pas(self) -> None:
+        """Celle du 1er janvier 2027 change la paie des enseignants : la page Tarifs disait que les prix valent à partir du
+        1er janvier, puis redonnait les mêmes « jusqu'à cette date », en français même dans les autres langues."""
+        jour = date(2026, 12, 23)
+        courante = {**politique_valide(), "dateEffet": "2026-12-01", "version": "v1"}
+        meme = {**courante, "dateEffet": "2027-01-01", "version": "v2"}
+        autre = {**meme, "tarifAdulteMineur": courante["tarifAdulteMineur"] + 500}
+        self.assertEqual(TARIFS.note_date_effet({"courante": courante, "suivante": meme}, jour), "")
+        self.assertNotIn("price-note", TARIFS.rendre_tarifs_section("echeances", {"courante": courante, "suivante": meme}, jour))
+        self.assertIn("1er janvier 2027", TARIFS.note_date_effet({"courante": courante, "suivante": autre}, jour))
+        # Une première politique pas encore en vigueur, elle, se dit toujours.
+        self.assertIn("1er janvier 2027", TARIFS.note_date_effet({"courante": meme, "suivante": None}, jour))
+
     def test_les_prix_du_html_suivent_la_base_et_ni_url_ni_cle_ne_sortent(self) -> None:
         with FauxServeur(corps=self.reponse_v2()) as faux:
             env = {"SUPABASE_URL": faux.url, "SUPABASE_PUBLISHABLE_KEY": "cle-secrete-de-test"}

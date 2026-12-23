@@ -14,8 +14,8 @@ Comparé avec le site en ligne, dans les cinq langues : six pages changent, les 
 
 | Page | Le jour de la fusion | Quand la base donne le cours individuel (après la migration de #1085) |
 | :--- | :--- | :--- |
-| Accueil | « En classe, avec d'autres élèves » sous le bouton du haut et près des deux autres ; une question de plus ; le simulateur demande « Combien de personnes de votre foyer… ? » | La carte du cours individuel après les deux prix ; une phrase de plus dans la réponse « L'élève est-il seul avec l'enseignant ? » |
-| Tarifs | « Le prix d'une place en petite classe » ; « En classe, 5 élèves au plus » sous 55 $, 6 sous 65 $ ; la phrase près des trois boutons ; la question du simulateur | La carte après le simulateur, avant les remises |
+| Accueil | « Vous demandez une place dans une petite classe, avec d'autres élèves » sous le bouton du haut et près des deux autres ; une question de plus ; le simulateur demande « Combien de personnes de votre foyer… ? » | La carte du cours individuel après les deux prix ; une phrase de plus dans la réponse « L'élève est-il seul avec l'enseignant ? » |
+| Tarifs | « Le prix d'une place en petite classe » ; « En classe, 5 élèves au plus » sous 55 $, 6 sous 65 $ ; la phrase près des trois boutons ; la question du simulateur ; les deux phrases sur le 1er janvier 2027 disparaissent | La carte après le simulateur, avant les remises |
 | Cours | La phrase près des deux boutons | La carte après les deux prix |
 | Familles | La phrase près des deux boutons | La carte après les deux prix |
 | Comment ça marche | La phrase près des deux boutons | Rien de plus |
@@ -79,6 +79,7 @@ Les nombres 3 et 45 viennent de la base ; les prix aussi. Aucun n'est écrit dan
 | Questions de l'accueil, page Aide | Pas de réponse à « seul ou en classe ? » | Une question de plus, en deuxième sur l'accueil, en troisième dans l'Aide | C'est la question de cette mère |
 | Accueil, Cours, Familles (après les prix des classes), Tarifs (après le simulateur) | Rien sur le cours individuel | Une carte, la même partout, si la base en donne l'offre | Ordre du directeur : l'offre supérieure, après la classe, sur demande |
 | Questions de l'accueil, page Aide | Rien | « Pour être seul avec son enseignant, il y a le cours individuel, sur demande », et une question dans l'Aide qui mène au prix | La réponse « Non, il apprend en classe » serait incomplète |
+| Tarifs, sous les deux prix et sous les échéances du paiement | « Ces tarifs s'appliquent à partir du 1er janvier 2027. Jusqu'à cette date : 55 $… 65 $ », soit les mêmes prix, et une phrase restée en français sur les pages des quatre autres langues | Rien : la date ne se dit que si quelque chose change pour la famille | Défaut en ligne, trouvé en construisant avec la vraie base. Au 1er janvier, seule la paie des enseignants change. Mêmes lignes que dans le lot 4 (#1077) |
 | Titre de cette carte pendant le défilement | Les titres loin de la ligne lue s'éclaircissent, sauf dans les cartes | La carte rejoint cette exception | Son titre pâlissait à côté de son propre texte |
 | Lecture des prix à la construction (rien à l'écran) | La base ajoute l'offre du cours individuel à sa réponse (#1085) ; le site refuserait alors toute la réponse et reprendrait les valeurs du dépôt | Le site accepte cette offre, présente, absente ou illisible | Sinon un réglage changé par le directeur ne se verrait plus sur le site |
 | Accueil, haut de page sur ordinateur | Le petit texte du paiement touche le ruban violet | Le bloc remonte de la hauteur de la phrase ajoutée : le petit texte reste où il était | La phrase ajoutée ne devait pas le rendre moins lisible |
@@ -90,7 +91,8 @@ cours individuel). La dernière est prise avec la réponse que la base donnera a
 ## Ce qui n'est pas dans ce lot
 
 - L'image de Tarifs (un seul coussin face à un enseignant) : elle attend le oui du directeur sur les dessins du lot 2.
-- « Autres chemins », les pages juridiques et les articles signés : non touchés.
+- « Autres chemins », les pages juridiques et les articles signés : non touchés. « Autres chemins » envoie les familles vers
+  deux autres sites pour un cours individuel : à trancher quand Rewayah affichera le sien.
 - Le simulateur ne calcule que le prix des classes. Le site ne dit pas si les remises valent aussi pour le cours individuel ;
   dans le code de l'application, celle de la fratrie s'y applique.
 - Le petit lien « Commencer mon inscription » de la section « Un horaire fixe, une classe stable » (accueil) et le bouton
@@ -104,7 +106,7 @@ cours individuel). La dernière est prise avec la réponse que la base donnera a
   individuelle (81 $, 87 $, 4 séances, 40 minutes) : la carte la suit partout, après les prix des classes. Sans l'offre, le
   site n'en dit pas un mot.
 - Toute la suite, comme à la mise en ligne (un seul processus), trois fois : avec la base d'aujourd'hui, sans base, et avec
-  la base telle qu'elle répondra après #1085. 217 tests, verts à chaque fois.
+  la base telle qu'elle répondra après #1085. 218 tests, verts à chaque fois.
 - La vraie construction du déploiement, avec la vraie base : elle passe, les fichiers attendus sont là, et le cours individuel
   n'apparaît sur aucune des pages de ce lot, puisque la base ne le donne pas encore.
 - 270 vues comparées avant et après (cinq langues, six pages, neuf largeurs), carte comprise : aucun débordement ajouté, un
