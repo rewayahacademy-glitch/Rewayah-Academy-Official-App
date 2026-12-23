@@ -5393,6 +5393,12 @@ class Traductions$vitrine$fr {
 
 	// Translations
 
+	/// fr: '{n} élèves au plus'
+	String elevesAuPlus({required Object n}) => '${n} élèves au plus';
+
+	/// fr: 'En classe, avec d'autres élèves'
+	String get avecAutres => 'En classe, avec d\'autres élèves';
+
 	/// fr: 'Choisir un créneau'
 	String get titre => 'Choisir un créneau';
 
@@ -5686,23 +5692,23 @@ class Traductions$vitrine$fr {
 	/// fr: '{jours} à {heure}'
 	String creneauTexte({required Object jours, required Object heure}) => '${jours} à ${heure}';
 
-	/// fr: '(one) {{n} enseignant disponible pour ce créneau} (other) {{n} enseignants disponibles pour ce créneau}'
+	/// fr: '(one) {{n} enseignant peut prendre cette classe} (other) {{n} enseignants peuvent prendre cette classe}'
 	String nbEnseignants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} enseignant disponible pour ce créneau',
-		other: '${n} enseignants disponibles pour ce créneau',
+		one: '${n} enseignant peut prendre cette classe',
+		other: '${n} enseignants peuvent prendre cette classe',
 	);
 
-	/// fr: '(one) {{n} enseignante disponible pour ce créneau} (other) {{n} enseignantes disponibles pour ce créneau}'
+	/// fr: '(one) {{n} enseignante peut prendre cette classe} (other) {{n} enseignantes peuvent prendre cette classe}'
 	String nbEnseignantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} enseignante disponible pour ce créneau',
-		other: '${n} enseignantes disponibles pour ce créneau',
+		one: '${n} enseignante peut prendre cette classe',
+		other: '${n} enseignantes peuvent prendre cette classe',
 	);
 
-	/// fr: 'Plus de 20 enseignants disponibles pour ce créneau'
-	String get plusDe20Enseignants => 'Plus de 20 enseignants disponibles pour ce créneau';
+	/// fr: 'Plus de 20 enseignants peuvent prendre cette classe'
+	String get plusDe20Enseignants => 'Plus de 20 enseignants peuvent prendre cette classe';
 
-	/// fr: 'Plus de 20 enseignantes disponibles pour ce créneau'
-	String get plusDe20Enseignantes => 'Plus de 20 enseignantes disponibles pour ce créneau';
+	/// fr: 'Plus de 20 enseignantes peuvent prendre cette classe'
+	String get plusDe20Enseignantes => 'Plus de 20 enseignantes peuvent prendre cette classe';
 
 	/// fr: 'Avant l'envoi'
 	String get photoEtape => 'Avant l\'envoi';
@@ -25554,8 +25560,8 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Si vous contestez un paiement auprès de votre banque, les frais de la contestation sont ajoutés au solde de votre foyer.'
 	String get fraisContestation => 'Si vous contestez un paiement auprès de votre banque, les frais de la contestation sont ajoutés au solde de votre foyer.';
 
-	/// fr: 'Nous recevons beaucoup de faux comptes, de spam et d'arnaques. Nous ne pouvons pas engager un enseignant pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.'
-	String get pourquoiPayer => 'Nous recevons beaucoup de faux comptes, de spam et d\'arnaques. Nous ne pouvons pas engager un enseignant pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.';
+	/// fr: 'Nous recevons beaucoup de faux comptes, de spam et d'arnaques. Nous ne pouvons pas garder une place en classe pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.'
+	String get pourquoiPayer => 'Nous recevons beaucoup de faux comptes, de spam et d\'arnaques. Nous ne pouvons pas garder une place en classe pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.';
 
 	/// fr: '(one) {Vous pouvez annuler dans le {jours} jour qui suit votre premier paiement : nous remboursons ce qui n'a pas été suivi.} (other) {Vous pouvez annuler dans les {jours} jours qui suivent votre premier paiement : nous remboursons ce qui n'a pas été suivi.}'
 	String annulerDansDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
@@ -32300,8 +32306,8 @@ class Traductions$onboarding$accueil$fr {
 	/// fr: 'Bienvenue chez Rewayah Academy'
 	String get titre => 'Bienvenue chez Rewayah Academy';
 
-	/// fr: 'Cours de Coran en direct, en classe stable, avec le même enseignant.'
-	String get sous => 'Cours de Coran en direct, en classe stable, avec le même enseignant.';
+	/// fr: 'Cours de Coran en direct, en petite classe, avec le même enseignant.'
+	String get sous => 'Cours de Coran en direct, en petite classe, avec le même enseignant.';
 
 	/// fr: 'Commencer'
 	String get commencer => 'Commencer';
@@ -33061,8 +33067,8 @@ class Traductions$onboarding$chemin$fr {
 	/// fr: 'Trois séances par semaine, toujours avec le même enseignant. Une absence se rattrape seul, avant la séance suivante, avec les outils que l'académie met à disposition : la lecture enregistrée du programme et les documents de la Bibliothèque.'
 	String get rigueur => 'Trois séances par semaine, toujours avec le même enseignant. Une absence se rattrape seul, avant la séance suivante, avec les outils que l\'académie met à disposition : la lecture enregistrée du programme et les documents de la Bibliothèque.';
 
-	/// fr: 'Vos jours et vos horaires, nous les choisirons ensemble après l'acceptation.'
-	String get horaires => 'Vos jours et vos horaires, nous les choisirons ensemble après l\'acceptation.';
+	/// fr: 'Les cours se donnent en classe, avec d'autres élèves. Après l'acceptation, vous choisissez un créneau parmi ceux qui sont ouverts.'
+	String get horaires => 'Les cours se donnent en classe, avec d\'autres élèves. Après l\'acceptation, vous choisissez un créneau parmi ceux qui sont ouverts.';
 }
 
 // Path: onboarding.recap
@@ -33275,8 +33281,8 @@ class Traductions$onboarding$fin$fr {
 	/// fr: '3. Il ne reste que vos jours et vos horaires. Tout le reste est déjà noté.'
 	String get trois => '3. Il ne reste que vos jours et vos horaires. Tout le reste est déjà noté.';
 
-	/// fr: 'Chaque enfant aura sa propre classe et son propre enseignant : si un enseignant est absent, les autres continuent, et une seule tablette suffit à tour de rôle.'
-	String get fratrie => 'Chaque enfant aura sa propre classe et son propre enseignant : si un enseignant est absent, les autres continuent, et une seule tablette suffit à tour de rôle.';
+	/// fr: 'Chaque enfant aura sa classe, avec d'autres élèves et un enseignant différent : si un enseignant est absent, les autres continuent, et une seule tablette suffit à tour de rôle.'
+	String get fratrie => 'Chaque enfant aura sa classe, avec d\'autres élèves et un enseignant différent : si un enseignant est absent, les autres continuent, et une seule tablette suffit à tour de rôle.';
 
 	/// fr: 'Suivre ma demande'
 	String get suivre => 'Suivre ma demande';

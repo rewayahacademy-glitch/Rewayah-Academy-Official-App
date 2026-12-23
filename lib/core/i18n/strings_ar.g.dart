@@ -2934,6 +2934,8 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String elevesAuPlus({required Object n}) => 'لا يزيد عدد الطلاب على ⁨${n}⁩';
+	@override String get avecAutres => 'في فصل مع طلاب آخرين';
 	@override String get titre => 'اختيار موعد';
 	@override String get publicGarcons => 'أولاد';
 	@override String get publicFilles => 'بنات';
@@ -3045,23 +3047,23 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	@override String get autresAucune => 'لا مقاعد أخرى حاليًا. ارجع لتختار من بين المقاعد الأولى.';
 	@override String creneauTexte({required Object jours, required Object heure}) => '⁨${jours}⁩ في الساعة ⁨${heure}⁩';
 	@override String nbEnseignants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'لا معلّم متاح لهذا الموعد',
-		one: 'معلّم واحد متاح لهذا الموعد',
-		two: 'معلّمان متاحان لهذا الموعد',
-		few: '⁨${n}⁩ معلّمين متاحين لهذا الموعد',
-		many: '⁨${n}⁩ معلّمًا متاحًا لهذا الموعد',
-		other: '⁨${n}⁩ معلّم متاح لهذا الموعد',
+		zero: 'لا معلّم لهذا الفصل بعد',
+		one: 'معلّم واحد يمكنه تدريس هذا الفصل',
+		two: 'معلّمان يمكنهما تدريس هذا الفصل',
+		few: '⁨${n}⁩ معلّمين يمكنهم تدريس هذا الفصل',
+		many: '⁨${n}⁩ معلّمًا يمكنهم تدريس هذا الفصل',
+		other: '⁨${n}⁩ معلّم يمكنهم تدريس هذا الفصل',
 	);
 	@override String nbEnseignantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'لا معلّمة متاحة لهذا الموعد',
-		one: 'معلّمة واحدة متاحة لهذا الموعد',
-		two: 'معلّمتان متاحتان لهذا الموعد',
-		few: '⁨${n}⁩ معلّمات متاحات لهذا الموعد',
-		many: '⁨${n}⁩ معلّمةً متاحةً لهذا الموعد',
-		other: '⁨${n}⁩ معلّمة متاحة لهذا الموعد',
+		zero: 'لا معلّمة لهذا الفصل بعد',
+		one: 'معلّمة واحدة يمكنها تدريس هذا الفصل',
+		two: 'معلّمتان يمكنهما تدريس هذا الفصل',
+		few: '⁨${n}⁩ معلّمات يمكنهنّ تدريس هذا الفصل',
+		many: '⁨${n}⁩ معلّمةً يمكنهنّ تدريس هذا الفصل',
+		other: '⁨${n}⁩ معلّمة يمكنهنّ تدريس هذا الفصل',
 	);
-	@override String get plusDe20Enseignants => 'أكثر من 20 معلّمًا متاحًا لهذا الموعد';
-	@override String get plusDe20Enseignantes => 'أكثر من 20 معلّمة متاحة لهذا الموعد';
+	@override String get plusDe20Enseignants => 'أكثر من 20 معلّمًا يمكنهم تدريس هذا الفصل';
+	@override String get plusDe20Enseignantes => 'أكثر من 20 معلّمة يمكنهنّ تدريس هذا الفصل';
 	@override String get photoEtape => 'قبل الإرسال';
 	@override String photoQuestion({required Object dePrenom}) => 'أضف صورة ⁨${dePrenom}⁩';
 	@override String get photoQuestionSoi => 'أضف صورتك';
@@ -12083,7 +12085,7 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String payer({required Object montant}) => 'دفع ⁨${montant}⁩';
 	@override String get conditionsRemboursement => 'الاسترداد والاعتراض: اقرأ الشروط';
 	@override String get fraisContestation => 'إذا اعترضتم على دفعة لدى بنككم، تُضاف رسوم الاعتراض إلى رصيد أسرتكم.';
-	@override String get pourquoiPayer => 'نتلقى كثيرًا من الحسابات الوهمية والرسائل المزعجة وعمليات الاحتيال. ولا يمكننا تكليف معلّم بحساب جاء من باب الفضول. والدفع قبل الحصة الأولى يُظهر لنا أنكم جادّون.';
+	@override String get pourquoiPayer => 'نتلقى كثيرًا من الحسابات الوهمية والرسائل المزعجة وعمليات الاحتيال. ولا يمكننا حجز مقعد في فصل لحساب جاء من باب الفضول. والدفع قبل الحصة الأولى يُظهر لنا أنكم جادّون.';
 	@override String annulerDansDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours,
 		zero: 'يمكنكم الإلغاء خلال الأيام التي تلي دفعتكم الأولى: نرد ما لم تتابعوه.',
 		one: 'يمكنكم الإلغاء خلال يوم واحد من دفعتكم الأولى: نرد ما لم تتابعوه.',
@@ -16142,7 +16144,7 @@ class _Traductions$onboarding$accueil$ar extends Traductions$onboarding$accueil$
 	// Translations
 	@override String get dit => 'السلام عليكم، أنا براكسيس، مساعد الإدارة. بضعة أسئلة، في دقيقتين تقريبًا، لنحضّر قدومك.';
 	@override String get titre => 'أهلًا بك في أكاديمية رواية';
-	@override String get sous => 'دروس القرآن مباشرة، في فصل ثابت، مع المعلّم نفسه.';
+	@override String get sous => 'دروس القرآن مباشرة، في فصل صغير، مع المعلّم نفسه.';
 	@override String get commencer => 'لنبدأ';
 	@override String get dejaCompte => 'لديّ حساب';
 }
@@ -16507,7 +16509,7 @@ class _Traductions$onboarding$chemin$ar extends Traductions$onboarding$chemin$fr
 	@override String get trois => 'مدة متوقعة بثلاث حصص في الأسبوع. الموعد النهائي ثابت.';
 	@override String get rigueurTitre => 'الانضباط جزء من الدرس.';
 	@override String get rigueur => 'ثلاث حصص في الأسبوع، دائمًا مع المعلّم نفسه. يُستدرك الغياب ذاتيًا قبل الحصة التالية، بالأدوات التي توفّرها الأكاديمية: القراءة المسجّلة للمنهج ووثائق المكتبة.';
-	@override String get horaires => 'أيامك وأوقاتك نختارها معًا بعد القبول.';
+	@override String get horaires => 'تُعطى الدروس في فصل يضمّ طلابًا آخرين. وبعد القبول تختار موعدًا من المواعيد المفتوحة.';
 }
 
 // Path: onboarding.recap
@@ -16611,7 +16613,7 @@ class _Traductions$onboarding$fin$ar extends Traductions$onboarding$fin$fr {
 	@override String get deux => '2. إن قُبل، يُنشأ الملف دون إعادة كتابة أي شيء.';
 	@override String get deuxPlusieurs => '2. إن قُبل، تُنشأ ملفات الطلاب دون إعادة كتابة أي شيء.';
 	@override String get trois => '3. لا يبقى إلا أيامك وأوقاتك. كل ما عدا ذلك مسجّل.';
-	@override String get fratrie => 'لكل طفل فصله الخاص ومعلّمه الخاص: إن غاب معلّم، يكمل الآخرون، ويكفي جهاز لوحي واحد بالتناوب.';
+	@override String get fratrie => 'يدرس كل طفل في فصل مع طلاب آخرين، ولكل فصل معلّم مختلف: إن غاب معلّم، يكمل الآخرون، ويكفي جهاز لوحي واحد بالتناوب.';
 	@override String get suivre => 'تابع طلبي';
 }
 

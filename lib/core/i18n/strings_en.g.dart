@@ -2863,6 +2863,8 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String elevesAuPlus({required Object n}) => '${n} students at most';
+	@override String get avecAutres => 'In a class, with other students';
 	@override String get titre => 'Choose a slot';
 	@override String get publicGarcons => 'Boys';
 	@override String get publicFilles => 'Girls';
@@ -2966,15 +2968,15 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	@override String get autresAucune => 'No other place for now. Go back to choose among the first ones.';
 	@override String creneauTexte({required Object jours, required Object heure}) => '${jours} at ${heure}';
 	@override String nbEnseignants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} teacher available for this slot',
-		other: '${n} teachers available for this slot',
+		one: '${n} teacher can take this class',
+		other: '${n} teachers can take this class',
 	);
 	@override String nbEnseignantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} teacher available for this slot',
-		other: '${n} teachers available for this slot',
+		one: '${n} teacher can take this class',
+		other: '${n} teachers can take this class',
 	);
-	@override String get plusDe20Enseignants => 'More than 20 teachers available for this slot';
-	@override String get plusDe20Enseignantes => 'More than 20 teachers available for this slot';
+	@override String get plusDe20Enseignants => 'More than 20 teachers can take this class';
+	@override String get plusDe20Enseignantes => 'More than 20 teachers can take this class';
 	@override String get photoEtape => 'Before sending';
 	@override String photoQuestion({required Object dePrenom}) => 'Add the photo of ${dePrenom}';
 	@override String get photoQuestionSoi => 'Add your photo';
@@ -12069,7 +12071,7 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String get payerSeul => 'Pay';
 	@override String get conditionsRemboursement => 'Refund and dispute: read the terms';
 	@override String get fraisContestation => 'If you dispute a payment with your bank, the dispute fees are added to your household balance.';
-	@override String get pourquoiPayer => 'We receive a lot of fake accounts, spam and scams. We cannot hire a teacher for an account that came out of curiosity. Paying before the first lesson shows us that you are serious.';
+	@override String get pourquoiPayer => 'We receive a lot of fake accounts, spam and scams. We cannot hold a place in a class for an account that came out of curiosity. Paying before the first lesson shows us that you are serious.';
 	@override String annulerDansDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
 		one: 'You can cancel within ${jours} day of your first payment: we refund what was not attended.',
 		other: 'You can cancel within ${jours} days of your first payment: we refund what was not attended.',
@@ -15503,7 +15505,7 @@ class _Traductions$onboarding$accueil$en extends Traductions$onboarding$accueil$
 	// Translations
 	@override String get dit => 'Hello, I am Praxis, the administration\'s assistant. A few questions, about two minutes, to prepare your arrival.';
 	@override String get titre => 'Welcome to Rewayah Academy';
-	@override String get sous => 'Live Quran classes, in a stable class, with the same teacher.';
+	@override String get sous => 'Live Quran lessons in a small class, with the same teacher.';
 	@override String get commencer => 'Start';
 	@override String get dejaCompte => 'I already have an account';
 }
@@ -15868,7 +15870,7 @@ class _Traductions$onboarding$chemin$en extends Traductions$onboarding$chemin$fr
 	@override String get trois => 'Planned length with 3 sessions a week. The deadline is firm.';
 	@override String get rigueurTitre => 'Rigour is part of the class.';
 	@override String get rigueur => 'Three sessions a week, always with the same teacher. An absence is caught up alone, before the next session, with the tools the academy provides: the recorded reading of the programme and the documents in the Library.';
-	@override String get horaires => 'Your days and times will be chosen together after acceptance.';
+	@override String get horaires => 'Lessons are held in a class, with other students. Once you are accepted, you choose from the slots that are open.';
 }
 
 // Path: onboarding.recap
@@ -15972,7 +15974,7 @@ class _Traductions$onboarding$fin$en extends Traductions$onboarding$fin$fr {
 	@override String get deux => '2. If it is accepted, the profile is created without retyping anything.';
 	@override String get deuxPlusieurs => '2. If it is accepted, the students\' profiles are created without retyping anything.';
 	@override String get trois => '3. Only your days and times remain. Everything else is already noted.';
-	@override String get fratrie => 'Each child will have their own class and their own teacher: if a teacher is absent, the others continue, and one tablet is enough, taking turns.';
+	@override String get fratrie => 'Each child will be in a class with other students, each with a different teacher: if a teacher is absent, the others continue, and one tablet is enough, taking turns.';
 	@override String get suivre => 'Follow my request';
 }
 
