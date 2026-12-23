@@ -5939,6 +5939,8 @@ class Traductions$avantSalle$fr {
 	/// fr: 'Début à {heure}, dans {duree}'
 	String debutDans({required Object heure, required Object duree}) => 'Début à ${heure}, dans ${duree}';
 
+	late final Traductions$avantSalle$entrerez$fr entrerez = Traductions$avantSalle$entrerez$fr.internal(_root);
+
 	/// fr: 'Avant la classe'
 	String get titre => 'Avant la classe';
 
@@ -35382,6 +35384,27 @@ class Traductions$cy$regles$fr {
 
 	/// fr: 'Fermer'
 	String get fermer => 'Fermer';
+}
+
+// Path: avantSalle.entrerez
+class Traductions$avantSalle$entrerez$fr {
+	Traductions$avantSalle$entrerez$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vous entrerez micro et caméra ouverts.'
+	String get deuxOuverts => 'Vous entrerez micro et caméra ouverts.';
+
+	/// fr: 'Vous entrerez micro ouvert, caméra fermée.'
+	String get microSeul => 'Vous entrerez micro ouvert, caméra fermée.';
+
+	/// fr: 'Vous entrerez micro fermé, caméra ouverte.'
+	String get cameraSeule => 'Vous entrerez micro fermé, caméra ouverte.';
+
+	/// fr: 'Vous entrerez micro et caméra fermés.'
+	String get deuxFermes => 'Vous entrerez micro et caméra fermés.';
 }
 
 // Path: avantSalle.reglages

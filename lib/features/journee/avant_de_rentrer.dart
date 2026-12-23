@@ -69,21 +69,28 @@ class AvantDeRentrer extends StatelessWidget {
         ),
         Ecart.vSm,
         if (prevu != null) ...<Widget>[
-          SettingRow(
-            nue: true,
-            icon: AppIcons.objectifs,
-            title: t.enseignant.journee.cePrevu,
-            description: prevu,
+          _information(
+            t.enseignant.journee.cePrevu,
+            prevu!,
+            AppIcons.objectifs,
           ),
           const FiletCarte(),
         ],
-        SettingRow(
-          nue: true,
-          icon: AppIcons.eleves,
-          title: t.enseignant.journee.eleves,
-          description: effectif,
-        ),
+        _information(t.enseignant.journee.eleves, effectif, AppIcons.eleves),
       ],
     );
   }
+
+  /// Une ligne a lire, sans aucun geste : le lecteur d'ecran la dit, sans
+  /// l'annoncer comme une commande grisee.
+  Widget _information(String titre, String detail, AppIcon icone) => Semantics(
+    label: '$titre, $detail',
+    excludeSemantics: true,
+    child: SettingRow(
+      nue: true,
+      icon: icone,
+      title: titre,
+      description: detail,
+    ),
+  );
 }

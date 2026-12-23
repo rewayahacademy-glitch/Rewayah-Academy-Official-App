@@ -139,8 +139,8 @@ enum EtapeEntree {
   connexion,
 }
 
-/// Ce que la personne veut ouvrir en entrant : l'etat de ses deux
-/// interrupteurs, quand elle en a touche au moins un.
+/// Ce que la personne veut ouvrir en entrant : l'etat affiche de ses deux
+/// interrupteurs.
 typedef ReglagesEntree = ({bool micro, bool camera});
 
 /// L'avant-salle, a l'heure du SERVEUR.
@@ -293,7 +293,9 @@ class AvantSalle extends ConsumerStatefulWidget {
   final ValueChanged<String?>? onMicroChoisi;
 
   /// Ce que disent les deux interrupteurs au moment de « Rejoindre la salle »,
-  /// juste avant [onRejoindre] ; `null` si la personne n'y a pas touche.
+  /// juste avant [onRejoindre] ; `null` sans essai ouvert. Donne pour qui la
+  /// salle suit ces reglages (l'enseignant) : la page le dit alors pres du
+  /// bouton.
   final ValueChanged<ReglagesEntree?>? onReglages;
 
   /// Le debut du cours, pour qui enseigne : « Debut a 11:36, dans 4 min », a
@@ -577,8 +579,6 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   Future<void> _ouvrir({String? cameraId, String? microId}) async {
     final PistesEssai? avant = _pistes;
     avant?.niveau.removeListener(_surNiveau);
-    // Un autre appareil : l'essai repart, camera et micro ouverts.
-    _reglagesTouches = false;
     setState(() {
       _essai = EtatEssai.ouverture;
       _pistes = null;
@@ -627,7 +627,6 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
 
   Future<void> _arreterEssai() async {
     final PistesEssai? pistes = _pistes;
-    _reglagesTouches = false;
     pistes?.niveau.removeListener(_surNiveau);
     setState(() {
       _pistes = null;
@@ -637,18 +636,29 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     await pistes?.fermer();
   }
 
-  /// La personne a touche un des deux interrupteurs pendant cet essai.
-  bool _reglagesTouches = false;
-
-  /// L'etat des interrupteurs, tel qu'il est affiche ; `null` sans geste.
+  /// Ce que la salle ouvrira : l'etat affiche des deux interrupteurs. `null`
+  /// quand aucun essai n'est ouvert (refuse, en echec, arrete) : on entre micro
+  /// et camera fermes.
   ReglagesEntree? _reglages() {
     final PistesEssai? pistes = _pistes;
-    if (!_reglagesTouches || pistes is! PistesReglables) return null;
-    final PistesReglables r = pistes as PistesReglables;
+    if (pistes is! PistesReglables) return null;
     return (
-      micro: !r.microCoupe,
-      camera: !r.cameraCoupee && !(pistes?.cameraRefusee ?? false),
+      micro: !(pistes as PistesReglables).microCoupe,
+      camera: pistes?.apercu() != null,
     );
+  }
+
+  /// « Vous entrerez micro et camera ouverts. », pres du bouton, pour qui la
+  /// salle suivra ces reglages ; `null` pendant l'ouverture de l'essai.
+  String? _phraseEntree() {
+    if (widget.onReglages == null || _essai == EtatEssai.ouverture) return null;
+    final ReglagesEntree? r = _reglages();
+    return switch ((r?.micro ?? false, r?.camera ?? false)) {
+      (true, true) => t.avantSalle.entrerez.deuxOuverts,
+      (true, false) => t.avantSalle.entrerez.microSeul,
+      (false, true) => t.avantSalle.entrerez.cameraSeule,
+      (false, false) => t.avantSalle.entrerez.deuxFermes,
+    };
   }
 
   Future<void> _rejoindre() async {
@@ -1065,6 +1075,19 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           ],
           if (_ouverteSure && !horsLigne) ...<Widget>[
             Ecart.vLg,
+            if (_phraseEntree() case final String phrase) ...<Widget>[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  phrase,
+                  key: const ValueKey<String>('avant-salle-entrerez'),
+                  style: palette.inkStrong.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+              ),
+              Ecart.vMd,
+            ],
             // L'action de l'ecran est le bouton plein du parcours (`affirmee`,
             // comme « Continuer »), sur toute la largeur de sa carte au
             // telephone ; plus large, la carte garde sa largeur de lecture et
@@ -1353,7 +1376,6 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   _nomChoisi(cameras, nomsCameras, _cameraChoisie) ?? nomOuvert,
               actif: !cameraCoupee,
               onChange: (bool v) async {
-                _reglagesTouches = true;
                 await reglable.reglerCamera(actif: v);
                 if (mounted) setState(() {});
               },
@@ -1417,7 +1439,6 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               detail: _nomChoisi(micros, nomsMicros, pistes.microId),
               actif: !microCoupe,
               onChange: (bool v) async {
-                _reglagesTouches = true;
                 await reglable.reglerMicro(actif: v);
                 if (mounted) setState(() {});
               },

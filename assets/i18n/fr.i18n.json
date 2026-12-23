@@ -22681,6 +22681,12 @@
   "avantSalle": {
     "debutA": "Début à {heure}",
     "debutDans": "Début à {heure}, dans {duree}",
+    "entrerez": {
+      "deuxOuverts": "Vous entrerez micro et caméra ouverts.",
+      "microSeul": "Vous entrerez micro ouvert, caméra fermée.",
+      "cameraSeule": "Vous entrerez micro fermé, caméra ouverte.",
+      "deuxFermes": "Vous entrerez micro et caméra fermés."
+    },
     "titre": "Avant la classe",
     "heureInconnue": "L'heure exacte ne se lit pas pour le moment. Vous pouvez demander à entrer\u00a0: la salle vous laisse passer si elle est ouverte.",
     "demanderEntree": "Demander à entrer",

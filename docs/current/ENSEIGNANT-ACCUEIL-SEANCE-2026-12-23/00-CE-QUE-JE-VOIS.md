@@ -79,22 +79,23 @@ visio, deux navigateurs), avec des comptes d'essai. Tailles 390, 1280 et 1440 ; 
 | :-- | :-- | :-- |
 | A1, A2, A3, A5, A6, A7, A8, A9, A12, A13, A14, A15, A17, A18 | Corrigé, rejoué dans la copie locale ou testé | Rien n'est prouvé en production |
 | A4 | Corrigé pour l'enseignant et la famille | La question se repose à l'ouverture suivante |
-| A10 | Espace corrigé | « Signaler mon absence » reste proposé hors ligne : la feuille dit déjà honnêtement que rien n'est parti, et le cacher sur une coupure d'une seconde gênerait plus |
-| A11 | Bande ramenée à la taille de ses mots ; en retard, elle est remplacée par la phrase | « En direct » reste écrit dans le titre et la pastille : l'enlever est un choix de dessin |
+| A10 | Espace corrigé | Le reste **sort du lot** : « Signaler mon absence » reste proposé hors ligne (la feuille dit déjà honnêtement que rien n'est parti ; le cacher sur une coupure d'une seconde gênerait plus) |
+| A11 | Bande ramenée à la taille de ses mots ; en retard, elle est remplacée par la phrase | Le reste **sort du lot** : « En direct » écrit dans le titre et la pastille ; c'est un choix de dessin, repris avec les cartes de l'accueil |
 | A16 | **NON FAIT, mon erreur** | La barre grise est la planche de l'étagère, voulue (« supports en étagère ») |
 
-**À vérifier ailleurs.** A7 vient d'un défaut du moteur web : une ligne arabe qui ne doit pas passer à la ligne et contient un
-isolat bidi (l'heure, un nom) y passe quand même, et la fin disparaît. Corrigé dans le chrono seulement ; d'autres
-étiquettes d'une seule ligne peuvent avoir le même défaut.
+**À vérifier ailleurs (cause de A7, mesurée dans un vrai navigateur).** Sur le web, les grands titres (18 et plus) ont leurs
+lettres resserrées. En arabe, ce resserrement fausse la mesure d'une ligne qui contient une heure ou un nom latin protégé par un
+isolat : la ligne se croit trop longue et perd la fin, ou se termine par « … ». Sans resserrement, le défaut disparaît partout.
+Corrigé ici dans l'horloge de la salle seulement. La vraie correction tient en un endroit (aucun resserrement quand l'interface
+est en arabe, ce qui est aussi la règle typographique) et touche tous les rôles : pour la session Application.
 
 ## État de B1 (lot 2, le micro et la caméra à l'entrée)
 
 Fait dans une PR à part, posée sur le lot 1. Décision : `docs/current/salle/JOURNAL-DECISIONS.md`, D-047.
 
-- L'enseignant qui a touché un interrupteur avant d'entrer retrouve la salle comme il l'a laissée ; une phrase en haut le dit.
-- L'enseignant qui n'a touché à rien entre micro et caméra fermés, et la phrase dit quoi toucher.
-- **Reste ouvert, à trancher avec la maquette de B3** : tant qu'il n'a rien touché, la page d'avant affiche « Ouverte » et
-  « On vous entend » (c'est l'essai), alors que la salle s'ouvrira fermée. Seule la phrase d'entrée le détrompe.
+- La salle de l'enseignant s'ouvre toujours comme la page d'avant l'affiche ; cette page l'annonce près du bouton (« Vous
+  entrerez micro et caméra ouverts. ») et une phrase le redit dans la salle.
+- Essai refusé, en échec ou arrêté : il entre micro et caméra fermés, et la phrase dit quoi toucher.
 
 ## B2 à B5 (lot 3)
 

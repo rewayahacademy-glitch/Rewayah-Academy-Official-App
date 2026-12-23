@@ -343,6 +343,13 @@ void main() {
         dejaDansATerminer: (SeanceEnseignant s) => s.id == 'a',
       );
       expect(carte(<SeanceEnseignant>[finie, suivante])?.id, 'b');
+      // Demain ou plus tard : le cahier garde la carte.
+      final SeanceEnseignant demain = seanceDeTest(
+        id: 'd',
+        debut: DateTime(2026, 9, 29, 9),
+        statut: StatutSeance.planifiee,
+      );
+      expect(carte(<SeanceEnseignant>[finie, demain])?.id, 'a');
       // Sans cours a venir, la carte garde le cahier.
       expect(carte(<SeanceEnseignant>[finie])?.id, 'a');
     });

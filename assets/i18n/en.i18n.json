@@ -22693,6 +22693,12 @@
   "avantSalle": {
     "debutA": "Starts at {heure}",
     "debutDans": "Starts at {heure}, in {duree}",
+    "entrerez": {
+      "deuxOuverts": "You will join with your microphone and camera on.",
+      "microSeul": "You will join with your microphone on and your camera off.",
+      "cameraSeule": "You will join with your camera on and your microphone off.",
+      "deuxFermes": "You will join with your microphone and camera off."
+    },
     "titre": "Before class",
     "heureInconnue": "The exact time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
     "demanderEntree": "Ask to enter",

@@ -467,6 +467,19 @@ class _Corps extends ConsumerWidget {
                   c.offre.seanceId == carte.seance.id,
             ));
 
+    // Ce que la grande carte demande deja d'ecrire ne se repete pas dessous.
+    final String? surLaCarte = (carte?.cta.etat.aCompleter ?? false)
+        ? carte?.seance.id
+        : null;
+    final List<CahierEnRetard> resteATerminer = <CahierEnRetard>[
+      for (final CahierEnRetard c in aTerminer)
+        if (c.seanceId != surLaCarte) c,
+    ];
+    final List<PointAFaire> restePoints = <PointAFaire>[
+      for (final PointAFaire p in points)
+        if (p.seanceId != surLaCarte) p,
+    ];
+
     return _Composition(
       // Le remplacement urgent passe avant tout.
       urgent: offres.isEmpty
@@ -512,11 +525,11 @@ class _Corps extends ConsumerWidget {
         maintenant: maintenant,
         salleOuverte: carte?.cta.etat == EtatCtaSeance.rejoindre,
       ),
-      aTerminer: aTerminer.isEmpty && points.isEmpty
+      aTerminer: resteATerminer.isEmpty && restePoints.isEmpty
           ? null
           : _ATerminer(
-              cahiers: aTerminer,
-              points: points,
+              cahiers: resteATerminer,
+              points: restePoints,
               lumiere: lumiere(MotifEnseignant.cahier),
               enFile:
                   ref.watch(cahiersEnFileProvider).value ?? const <String>{},
@@ -1554,6 +1567,15 @@ class _MaJournee extends StatelessWidget {
                     textes.bodySmall ?? const TextStyle(),
                   ),
                 ),
+                if (prochain case final SeanceEnseignant p
+                    when p.debut.isAfter(maintenant)) ...<Widget>[
+                  Ecart.vXs,
+                  Text(
+                    phraseProchainCours(p.debut),
+                    key: const ValueKey<String>('journee-prochain-cours'),
+                    style: textes.bodyMedium,
+                  ),
+                ],
               ],
               // La ligne « Communaute enseignants », dans ce bloc toujours
               // rendu, jamais un cinquieme bloc (K-42). Rien tant que la
@@ -2355,6 +2377,14 @@ class _CarteCoursAnnule extends StatelessWidget {
   }
 }
 
+/// « Votre prochain cours est jeudi a 14:38. », le jour au fuseau du profil,
+/// comme l'heure.
+String phraseProchainCours(DateTime debut) =>
+    t.enseignant.journee.rienAujourdhuiDetail(
+      jour: t.disponibilites.joursLongs[chezMoi(debut).weekday - 1],
+      heure: _hhmm(debut),
+    );
+
 /// Ce que « Ma journee » dit quand elle est vide.
 class _RienAujourdhui extends StatelessWidget {
   const _RienAujourdhui({required this.prochain});
@@ -2374,12 +2404,7 @@ class _RienAujourdhui extends StatelessWidget {
         if (cours != null) ...<Widget>[
           Ecart.vXs,
           Text(
-            t.enseignant.journee.rienAujourdhuiDetail(
-              // Le jour au fuseau du profil, comme l'heure.
-              jour:
-                  t.disponibilites.joursLongs[chezMoi(cours.debut).weekday - 1],
-              heure: _hhmm(cours.debut),
-            ),
+            phraseProchainCours(cours.debut),
             style: palette.inkMuted.applyTo(
               textes.bodyMedium ?? const TextStyle(),
             ),

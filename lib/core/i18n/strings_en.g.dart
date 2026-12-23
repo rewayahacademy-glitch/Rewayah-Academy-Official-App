@@ -3090,6 +3090,7 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 	// Translations
 	@override String debutA({required Object heure}) => 'Starts at ${heure}';
 	@override String debutDans({required Object heure, required Object duree}) => 'Starts at ${heure}, in ${duree}';
+	@override late final _Traductions$avantSalle$entrerez$en entrerez = _Traductions$avantSalle$entrerez$en._(_root);
 	@override String get titre => 'Before class';
 	@override String get heureInconnue => 'The exact time cannot be read right now. You can ask to enter: the room lets you in if it is open.';
 	@override String get demanderEntree => 'Ask to enter';
@@ -16996,6 +16997,19 @@ class _Traductions$cy$regles$en extends Traductions$cy$regles$fr {
 	@override String get lien => 'Student\'s rules';
 	@override String titre({required Object dePrenom}) => '${dePrenom}\'s rules';
 	@override String get fermer => 'Close';
+}
+
+// Path: avantSalle.entrerez
+class _Traductions$avantSalle$entrerez$en extends Traductions$avantSalle$entrerez$fr {
+	_Traductions$avantSalle$entrerez$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get deuxOuverts => 'You will join with your microphone and camera on.';
+	@override String get microSeul => 'You will join with your microphone on and your camera off.';
+	@override String get cameraSeule => 'You will join with your camera on and your microphone off.';
+	@override String get deuxFermes => 'You will join with your microphone and camera off.';
 }
 
 // Path: avantSalle.reglages
