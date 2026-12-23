@@ -1,0 +1,35 @@
+# L'accueil de l'enseignant : ce qui bougerait (proposition, 23/12/2026)
+
+**Pas encore validé.** Rien de cette page ne se met en ligne sans le oui du directeur. Les images « Après » sont de vraies
+images de l'application, sur la copie locale, avec des comptes d'essai ; caméra et micro factices.
+
+Rien n'est dessiné de neuf : mêmes cartes, mêmes couleurs, mêmes boutons, même barre. Des blocs existants changent de place.
+
+## Ce qui bouge par rapport à l'application actuelle
+
+Phrase du directeur, pour les trois : « perfectionner la page d'accueil de l'enseignant, ce qui se passe entre l'accueil et la
+séance lorsqu'elle est ouverte ».
+
+| | Aujourd'hui | Proposé | Pourquoi | Ce qui ne bouge pas |
+| :-- | :-- | :-- | :-- | :-- |
+| **B. Le prochain cours d'abord** | Après un cours, la grande carte parle du cahier (ou du point) à écrire, et « À terminer » le répète juste dessous. Le cours suivant, dans 45 minutes, est une petite ligne plus bas. | La grande carte montre le prochain cours. Le cahier reste dans « À terminer », une seule fois, avec « Obligatoire » et son point rouge. | L'enseignant qui enchaîne deux classes voit d'abord celle qui arrive. | S'il n'y a plus de cours à venir, ou si « À terminer » n'a pas pu être lu, la carte garde le rappel, comme aujourd'hui : il ne se perd jamais. |
+| **C. « Avant la classe » dit où l'on en est** | Une fois la salle ouverte : « La salle est ouverte », sans heure ni élèves. | « Début à 12:46, dans 8 min », puis le bloc « Avant de rentrer » de l'accueil : les élèves attendus et, quand l'application le sait, la page où la classe reprend. En retard : « Votre cours a commencé il y a 7 min. » | Le second « Rejoindre la salle » apporte quelque chose de plus que le premier. | Les deux étapes, le bouton, l'essai de la caméra et du micro, le conseil de Praxis. La page de l'élève. |
+| **D. L'annulation du jour avec les séances** | Au téléphone, « Annulée » se lit tout en bas, sous « Mes revenus ». Sur ordinateur, à droite, sous « Ma journée ». | Avec les séances : au-dessus du prochain cours si elle devait commencer avant lui, juste dessous sinon. | C'est ce qui change la journée. La même règle vaut déjà sur l'accueil de l'élève. | La carte « Annulée » elle-même, son motif, son lien. |
+
+## Images avant/après
+
+Dossier `docs/current/captures/E2E/ENSEIGNANT-ACCUEIL-SEANCE-3/`, en 390, 1280 et 1440.
+
+| | Téléphone | Ordinateur 1280 | Ordinateur 1440 |
+| :-- | :-- | :-- | :-- |
+| B | `B-prochain-cours-390.png` (et `-arabe-390`) | `B-prochain-cours-1280.png` | `B-prochain-cours-1440.png` |
+| C | `C-avant-la-classe-390.png` (et `-arabe-390`) | `C-avant-la-classe-1280.png` | `C-avant-la-classe-1440.png` |
+| D, avant le prochain cours | `D-annulee-avant-390.png` | `D-annulee-avant-1280.png` | `D-annulee-avant-1440.png` |
+| D, après le prochain cours | `D-annulee-apres-390.png` | `D-annulee-apres-1280.png` | `D-annulee-apres-1440.png` |
+
+## À savoir
+
+- La page où la classe reprend n'apparaît pas sur les images : les classes d'essai n'en ont pas. Elle est vérifiée par un test.
+- Les trois changements sont indépendants : le directeur peut dire oui à l'un et non à l'autre.
+- Laissé de côté : sur ordinateur, « Aujourd'hui » et « Retour » se suivent en haut de « Avant la classe ». « Aujourd'hui » est le
+  chemin commun à toutes les pages ; l'enlever ici seulement ferait une exception.

@@ -95,3 +95,8 @@ Fait dans une PR à part, posée sur le lot 1. Décision : `docs/current/salle/J
 - L'enseignant qui n'a touché à rien entre micro et caméra fermés, et la phrase dit quoi toucher.
 - **Reste ouvert, à trancher avec la maquette de B3** : tant qu'il n'a rien touché, la page d'avant affiche « Ouverte » et
   « On vous entend » (c'est l'essai), alors que la salle s'ouvrira fermée. Seule la phrase d'entrée le détrompe.
+
+## B2 à B5 (lot 3)
+
+Maquette faite dans la vraie application, en attente du oui du directeur : `01-PROPOSITION-CE-QUI-BOUGE.md`. B6 suit B4 (la
+carte et « Ma journée » ne disent plus la même chose dès qu'il y a deux cours) ; B7 est laissé de côté, expliqué là-bas.
