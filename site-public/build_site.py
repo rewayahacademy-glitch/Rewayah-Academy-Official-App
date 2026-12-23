@@ -40,7 +40,9 @@ def _load_module(name: str):
 
 # Prix lus dans la base au build (public.tarifs_publics), repli sur la decision.
 tarifs_mod = _load_module("bloc_tarifs")
-porte_mod = _load_module("scene_porte")
+# Les images du site : silhouettes.py est l'atelier (les pieces du style Silhouette), dessins.py pose une scene par emplacement.
+silhouettes_mod = _load_module("silhouettes")
+_load_module("dessins")
 # Avis publies lus dans la base au build (public.avis_publics), repli sur content/avis.json.
 avis_mod = _load_module("bloc_avis")
 # La page « Verifier un document » de chaque langue, legere et autonome.
@@ -343,15 +345,23 @@ def load_direction(pages: dict[str, dict]) -> tuple[dict, dict]:
     for ident, image in connues.items():
         if not re.fullmatch(r"[a-z][a-z0-9-]*", ident):
             raise ValueError(f"Invalid image id: {ident}")
-        for champ in ("largeur", "hauteur", "alt"):
+        for champ in ("largeur", "hauteur", "alt", "photo"):
             if not image.get(champ):
                 raise ValueError(f"Image {ident} needs {champ}")
-        for fichier in fichiers_scene(images, ident):
-            if not (ROOT / "assets" / fichier).is_file():
-                raise ValueError(f"Missing picture file: {fichier}")
-        calques = image.get("calques")
-        if calques and calques.get("anime") not in ("tapis", "mains"):
-            raise ValueError(f"Image {ident}: unknown animation {calques.get('anime')}")
+    fichiers = [f for ident in connues for f in fichiers_photo(images, ident)] + [
+        f for nom in images["captures"] for langue in LANGUES_APPLICATION for f in fichiers_capture(images, nom, langue)]
+    for fichier in fichiers:
+        if not (ROOT / "assets" / fichier).is_file():
+            raise ValueError(f"Missing picture file: {fichier}")
+    # Un dessin a sa scene (dessins.py) et son texte de remplacement (images.json), l'un jamais sans l'autre.
+    if set(images["dessins"]) != set(silhouettes_mod.SCENES):
+        raise ValueError(f"images.json and dessins.py must name the same drawings: {sorted(set(images['dessins']) ^ set(silhouettes_mod.SCENES))}")
+    for ident, alt in images["dessins"].items():
+        taille = silhouettes_mod.SCENES[ident]
+        connues[ident] = {"dessin": True, "largeur": taille["largeur"], "hauteur": taille["hauteur"], "alt": alt}
+        for capture in silhouettes_mod.dessiner(ident).captures:
+            if capture["nom"] not in images["captures"]:
+                raise ValueError(f"Drawing {ident} shows an unknown capture: {capture['nom']}")
     if direction.get("ambiance", "clair") not in ("clair", "violet"):
         raise ValueError("direction.json: ambiance must be clair or violet")
     if direction.get("teinte", "violet") not in ("violet", "jour"):
@@ -394,11 +404,18 @@ def load_direction(pages: dict[str, dict]) -> tuple[dict, dict]:
     return direction, images
 
 
-def fichiers_scene(images: dict, ident: str) -> list[str]:
-    """Tous les fichiers publies d'une illustration : l'image entiere et ses calques animables, a chaque largeur."""
-    calques = images["images"][ident].get("calques", {}).get("noms", [])
-    noms = [ident] + ([f"{ident}-fond"] if calques else []) + [f"{ident}-{calque}" for calque in calques]
-    return [f"scene-{nom}-{largeur}.webp" for nom in noms for largeur in image_largeurs(images, ident)]
+# L'application existe en francais, en arabe et en anglais : une page espagnole ou portugaise montre l'ecran anglais, et le dit.
+LANGUES_APPLICATION = ("fr", "ar", "en")
+
+
+def fichiers_photo(images: dict, ident: str) -> list[str]:
+    """Les fichiers publies d'une photo de personne, a chaque largeur."""
+    return [f"scene-{ident}-{largeur}.webp" for largeur in image_largeurs(images, ident)]
+
+
+def fichiers_capture(images: dict, nom: str, langue: str) -> list[str]:
+    """Les fichiers publies d'une capture de l'application, a chaque largeur."""
+    return [f"app-{nom}-{langue}-{largeur}.webp" for largeur in images["captures"][nom]["largeurs"]]
 
 
 def image_largeurs(images: dict, ident: str) -> list[int]:
@@ -448,48 +465,42 @@ def lien_fleche(label: str, href: str) -> str:
 
 # --- Images ------------------------------------------------------------------
 
-def scene(images: dict, ident: str, tailles: str, css: str = "", prioritaire: bool = False,
-          attributs: str = "") -> str:
-    """Une illustration detouree, en WebP a plusieurs largeurs, legendee comme telle (cahier C.4).
+# Le premier dessin de la page qui montre l'application porte la mention, et lui seul ; remis a zero par render_page.
+_PAGE = {"mention": ""}
+MENTION_CAPTURES = "L’application, avec des données de démonstration."
 
-    Quand l'image a des calques (content/images.json), elle est posee en deux couches : le fond, puis la partie
-    qui bouge. Au repos, les deux couches redonnent exactement l'image entiere ; sans JavaScript ou en mouvement
-    reduit, rien ne bouge."""
-    image = images["images"][ident]
-    largeurs = image_largeurs(images, ident)
-    grande = largeurs[-1]
-    hauteur = round(image["hauteur"] * grande / image["largeur"])
-    chargement = 'fetchpriority="high"' if prioritaire else 'loading="lazy"'
-    porte = image.get("porte")
-    calques = image.get("calques")
-    style = f' style="--fx:{porte[0]};--fy:{porte[1]}"' if porte else ""
-    if image.get("forme") in ("cercle", "arche"):
-        css = f"{css} scene--{image['forme']}".strip()
-    # Un rendu d'un autre style (lot 2) se montre comme un detail, pas comme une scene.
-    if image.get("taille") == "detail":
-        css = f"{css} scene--detail".strip()
 
-    def img(nom: str, alt: str, extra: str = "", charge: str = chargement) -> str:
-        srcset = ", ".join(f"{ASSETS}/scene-{nom}-{w}.webp {w}w" for w in largeurs)
-        return (f'<img{extra} src="{ASSETS}/scene-{nom}-{grande}.webp" srcset="{srcset}" sizes="{esc(tailles)}" '
-                f'width="{grande}" height="{hauteur}" alt="{esc(alt)}" decoding="async" {charge}>')
+def capture(images: dict, c: dict, dessin, prioritaire: bool) -> str:
+    """Une vraie capture de l'application, dans le cadre que le dessin lui a trace : jamais un ecran invente."""
+    # Premier ecran : chargee sans attendre, mais jamais avant les polices (au telephone, c'est le texte qui se lit d'abord).
+    app = images["captures"][c["nom"]]
+    langue = _LANGUE["code"] if _LANGUE["code"] in LANGUES_APPLICATION else "en"
+    fichiers = fichiers_capture(images, c["nom"], langue)
+    srcset = ", ".join(f"{ASSETS}/{f} {w}w" for f, w in zip(fichiers, app["largeurs"]))
+    part = c["l"] / dessin.largeur
+    # La largeur affichee d'un dessin : une arche de 560 px au plus, un dessin large jusqu'a la page entiere.
+    tailles = f"(max-width: 839px) {round(part * 92)}vw, {round(part * (1200 if dessin.largeur >= 1200 else 640))}px"
+    place = ";".join(f"{cle}:{round(100 * v, 3):g}%" for cle, v in (
+        ("left", c["x"] / dessin.largeur), ("top", c["y"] / dessin.hauteur), ("width", part), ("height", c["h"] / dessin.hauteur)))
+    if c["rayon"]:
+        place += f";border-radius:{100 * c['rayon'] / c['l']:.2f}% / {100 * c['rayon'] / c['h']:.2f}%"
+    return (f'<span class="dessin__capture{" dessin__capture--ile" if c["ile"] else ""}" style="{place}">'
+            f'<img src="{ASSETS}/{fichiers[-1]}" srcset="{srcset}" sizes="{tailles}" width="{app["largeur"]}" height="{app["hauteur"]}" '
+            f'alt="{esc(app["alt"])}" decoding="async" {'fetchpriority="auto"' if prioritaire else 'loading="lazy"'}></span>')
 
-    if calques:
-        anime = (f' data-anime="{esc(calques["anime"])}" data-libelle-arret="{esc(_t("Arrêter l’animation du tapis"))}"'
-                 f' data-libelle-relance="{esc(_t("Relancer l’animation du tapis"))}"')
-        zone = calques.get("zone")
-        if zone:
-            style = (style[:-1] + ";" if style else ' style="') + "--zx:{};--zy:{};--zl:{};--zh:{}\"".format(*zone)
-        couches = img(f"{ident}-fond", image["alt"]) + "".join(
-            img(f"{ident}-{nom}", "", f' class="scene__calque scene__calque--{esc(nom)}" aria-hidden="true"')
-            for nom in calques["noms"])
-    else:
-        anime = ""
-        couches = img(ident, image["alt"])
-    # La largeur du fichier le plus grand : un detail cadre ne s'affiche jamais plus grand (il deviendrait flou).
-    style = (style[:-1] + ";" if style else ' style="') + f'--natif:{grande}px"'
-    return (f'<figure class="scene {esc(css)}"{style}{anime}{attributs}><span class="scene__cadre">{couches}</span>'
-            '</figure>')
+
+def scene(images: dict, ident: str, css: str = "", prioritaire: bool = False, attributs: str = "") -> str:
+    """Un dessin de l'academie (style Silhouette, dessins.py), pose dans la page : ni fichier de plus, ni flou, quelle que
+    soit sa taille. S'il montre l'application, la vraie capture vient dans le cadre trace, dans la langue de la page."""
+    dessin = silhouettes_mod.dessiner(ident, miroir=langues_mod.DIRECTION[_LANGUE["code"]] == "rtl")
+    captures = "".join(capture(images, c, dessin, prioritaire) for c in dessin.captures)
+    mention = ""
+    if captures and _PAGE["mention"] in ("", ident):
+        _PAGE["mention"] = ident
+        mention = f'<figcaption class="dessin__mention">{esc(MENTION_CAPTURES)}</figcaption>'
+    trace = dessin.svg(f' role="img" aria-label="{esc(images["images"][ident]["alt"])}"')
+    return (f'<figure class="scene dessin dessin--{ident}{" " + esc(css) if css else ""}"{attributs}><span class="scene__cadre">{trace}{captures}</span>'
+            f'{mention}</figure>')
 
 
 def teinte_jour(direction: dict) -> bool:
@@ -694,7 +705,7 @@ def liste_articles() -> str:
         une = rang == 0
         ident = _ILLUSTRATIONS_ARTICLES.get(route)
         visuel = (f'<div class="article-carte__visuel" aria-hidden="true">'
-                  f'{scene(_IMAGES, ident, "(max-width: 839px) 80vw, 440px" if une else "(max-width: 839px) 70vw, 300px", "article-carte__scene")}'
+                  f'{scene(_IMAGES, ident, "article-carte__scene")}'
                   f'</div>') if ident and _IMAGES else ""
         quand = date_de_parution(route, page) if route in _A_PARAITRE else esc(avis_mod.fmt_date(page["date"]))
         surtitre = '<p class="article-carte__surtitre">Le plus récent</p>' if une else ""
@@ -856,7 +867,7 @@ def accueil_porte(page: dict, images: dict, cta: str) -> str:
   <div class="porte__collant">
     <div class="porte__vue">
       <div class="porte__arche" aria-hidden="true"></div>
-      {scene(images, "chemin", "(max-width: 839px) 150vw, 112vw", "porte__scene", prioritaire=True)}
+      {scene(images, "accueil-porte", "porte__scene", prioritaire=True)}
       <div class="porte__rayons" aria-hidden="true"></div>
     </div>
     <div class="porte__texte" data-lignes>
@@ -868,7 +879,7 @@ def accueil_porte(page: dict, images: dict, cta: str) -> str:
     <div class="porte__cercle">
       <div class="porte__disque" aria-hidden="true"></div>
       <p class="porte__phrase" aria-hidden="true"><span>Une petite classe.</span><br><span>Un enseignant attitré.</span></p>
-      {scene(images, "halqa", "(max-width: 839px) 90vw, 50vw", "porte__halqa")}
+      {scene(images, "accueil-classe", "porte__halqa")}
     </div>
   </div>
 </section>'''
@@ -884,21 +895,15 @@ def accueil_enonce(images: dict, tarifs: dict) -> str:
 def accueil_chapitres(page: dict, images: dict) -> str:
     """Le fondu lent : la porte reste, ceux qui viennent apprendre changent, au rythme du defilement."""
     s = _sections_par_id(page)
-    # Le pere et le fils, la mere a la porte : des details serres ici ; leurs scenes entieres sont a la page Familles.
-    chapitres = (("foyer", "detail-main-epaule"), ("cours", "transmission-lavande"), ("suivi", "detail-mere-dos"))
-    # Les mains sont recadrees dans l'arche (object-fit et scale) : dessinees a environ 1 220 px, elles demandent le
-    # grand fichier, et non celui qui suffit a la largeur de la fenetre.
-    figures = "".join(
-        scene(images, img, "(max-width: 839px) 92vw, 1220px" if (images["images"][img].get("calques") or {}).get("anime") == "mains"
-              else "(max-width: 839px) 92vw, 44vw", "chapitres__image", attributs=f' data-chapitre-image="{i}"')
-        for i, (_, img) in enumerate(chapitres))
+    chapitres = (("foyer", "foyer"), ("cours", "ecoute"), ("suivi", "suivi"))
+    figures = "".join(scene(images, img, "chapitres__image", attributs=f' data-chapitre-image="{i}"') for i, (_, img) in enumerate(chapitres))
     textes = []
     for i, (sid, _) in enumerate(chapitres):
         sec = s[sid]
         textes.append(
             f'<article class="chapitre" id="{esc(sid)}" aria-labelledby="chapitre-{sid}" data-chapitre="{i}">'
             f'<div class="chapitre__texte"><h2 id="chapitre-{sid}">{titre_html(sec["title"])}</h2>{paragraphes(sec)}{liens_section(sec)}</div>'
-            f'<div class="chapitre__image-mobile">{scene(images, chapitres[i][1], "860px" if (images["images"][chapitres[i][1]].get("calques") or {}).get("anime") == "mains" else "92vw", "chapitres__image-mobile")}</div>'
+            f'<div class="chapitre__image-mobile">{scene(images, chapitres[i][1], "chapitres__image-mobile")}</div>'
             '</article>')
     return f'''<section class="chapitres" aria-label="Pour vos enfants et pour vous">
   <div class="chapitres__fenetre" aria-hidden="true"><div class="chapitres__pile">{figures}</div></div>
@@ -909,16 +914,14 @@ def accueil_chapitres(page: dict, images: dict) -> str:
 def accueil_etapes(page: dict, images: dict) -> str:
     """Les tuiles qui grandissent : l'ordre se lit a la taille, sans numeros."""
     sec = _sections_par_id(page)["fonctionnement"]
-    # Trois details du meme chemin (la boucle de la page Academie) : on avance, les chemins se croisent autour d'un
-    # enseignant, puis on passe la porte.
     etapes = (
-        ("detail-famille-chemin", "Vous choisissez un horaire", "Parmi les horaires publiés, pour votre enfant ou pour vous."),
-        ("detail-croisee", "La direction compose la classe", "Elle nomme l’enseignant et vous écrit à chaque étape."),
-        ("detail-entree", "La classe commence", "Vous la rejoignez depuis l’application, à son horaire."),
+        ("horaire", "Vous choisissez un horaire", "Parmi les horaires publiés, pour votre enfant ou pour vous."),
+        ("composer", "La direction compose la classe", "Elle nomme l’enseignant et vous écrit à chaque étape."),
+        ("commence", "La classe commence", "Vous la rejoignez depuis l’application, à son horaire."),
     )
     tuiles = "".join(
         f'<li class="pousse__etape pousse__etape--{i}" data-revele>'
-        f'<div class="pousse__tuile">{scene(images, img, "(max-width: 839px) 90vw, 40vw", "pousse__image")}</div>'
+        f'<div class="pousse__tuile">{scene(images, img, "pousse__image")}</div>'
         f'<h3>{titre_html(titre)}</h3><p>{texte_html(texte)}</p></li>'
         for i, (img, titre, texte) in enumerate(etapes))
     return f'''<section class="pousse" id="fonctionnement" aria-labelledby="pousse-titre">
@@ -1145,7 +1148,7 @@ def render_home(page: dict, images: dict, tarifs: dict, cta: str, mot: dict | No
         # Comme les pages principales, l'accueil se referme sur une phrase qui est le lien : elle dit pour qui.
         bande_finale((fin.get("paragraphs") or [fin["title"]])[0], "L’inscription se fait dans l’application Rewayah.",
                      page["cta"]["label"], page["cta"]["href"], seuil=True,
-                     arche=scene(images, "eleve-enseignante-b", "(max-width: 839px) 72vw, 480px", "appel__arche")),
+                     arche=scene(images, "bienvenue", "appel__arche")),
     ))
 
 
@@ -1224,17 +1227,16 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
                     tarifs_mod.note_date_effet(tarifs, today or date.today())]
         notes = "".join(f'<p class="entete-prix__note">{esc(m)}</p>' for m in mentions if m)
         return (f'<section class="entete-page entete-page--haut-prix">{texte}'
-                f'<div class="entete-page__arche">{scene(images, reglage["image"], "(max-width: 839px) 72vw, 480px", "entete-page__image", prioritaire=True)}</div>'
+                f'<div class="entete-page__arche">{scene(images, reglage["image"], "entete-page__image", prioritaire=True)}</div>'
                 f'<div class="entete-prix" data-revele-enfants>{blocs}{notes}</div></section>')
     if haut == "gros-plan":
         # Un gros plan dans une grande arche qui deborde du bord droit : les personnes, pas la porte entiere.
         return (f'<section class="entete-page entete-page--haut-gros-plan">{texte}'
-                f'<div class="entete-page__panneau">{scene(images, reglage["image"], "(max-width: 839px) 100vw, 56vw", "entete-page__image", prioritaire=True)}</div></section>')
+                f'<div class="entete-page__panneau">{scene(images, reglage["image"], "entete-page__image", prioritaire=True)}</div></section>')
     image = reglage.get("image")
     cote = reglage.get("cote", "droite")
     champ = reglage.get("champ", "lavande")
     cadre = " entete-page--libre" if reglage.get("cadre") == "libre" else ""
-    tailles = "(max-width: 839px) 92vw, min(1200px, 92vw)" if cadre else "(max-width: 839px) 92vw, 52vw"
     if not image:
         return (f'<section class="entete-page entete-page--sobre"><div class="entete-page__texte" data-lignes>'
                 f'<h1>{titre_html(page["h1"])}</h1>{intro}{status}'
@@ -1244,11 +1246,11 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
         return (f'<section class="entete-page entete-page--document entete-page--{esc(champ)}">'
                 f'<div class="entete-page__texte" data-lignes><h1>{titre_html(page["h1"])}</h1></div>'
                 f'<div class="entete-page__suite">{intro}{status}<div class="action-row">{cta}</div></div>'
-                f'<div class="entete-page__arche" data-parallaxe>{scene(images, image, "(max-width: 839px) 92vw, 40vw", "entete-page__image", prioritaire=True)}</div></section>')
+                f'<div class="entete-page__arche" data-parallaxe>{scene(images, image, "entete-page__image", prioritaire=True)}</div></section>')
     return (f'<section class="entete-page entete-page--{esc(cote)} entete-page--{esc(champ)}{cadre}">'
             f'<div class="entete-page__texte{titre_long}" data-lignes><h1>{titre_html(page["h1"])}</h1>'
             f'{intro}{status}<div class="action-row">{cta}</div></div>'
-            f'<div class="entete-page__arche" data-parallaxe>{scene(images, image, tailles, "entete-page__image", prioritaire=True)}</div></section>')
+            f'<div class="entete-page__arche" data-parallaxe>{scene(images, image, "entete-page__image", prioritaire=True)}</div></section>')
 
 
 # Schema « la classe se forme » (planche de style du 21/10) : des points, jamais des personnes dessinees. Les chiffres
@@ -1314,10 +1316,10 @@ def bande_image(reglage: dict, images: dict, tarifs: dict | None = None) -> str:
     if bande.get("fond"):
         # Une phrase en grand et un detail cadre, sur un champ de couleur : la phrase a gauche, l'image a droite.
         return (f'<div class="fond fond--{esc(bande["fond"])}"><div class="bande-image bande-image--detail" data-revele>'
-                f'{scene(images, bande["image"], "(max-width: 839px) 72vw, 420px", "bande-image__scene")}'
+                f'{scene(images, bande["image"], "bande-image__scene")}'
                 f'<div class="bande-image__texte"><p class="bande-phrase__phrase">{titre_html(bande["phrase"])}</p>{sous}</div></div></div>')
     return (f'<div class="bande-image bande-image--{esc(bande.get("forme", "large"))}" data-revele>'
-            f'{scene(images, bande["image"], "100vw", "bande-image__scene")}'
+            f'{scene(images, bande["image"], "bande-image__scene")}'
             + (f'<div class="bande-image__texte"><p class="bande-image__phrase">{titre_html(bande["phrase"])}</p>{sous}</div>'
                if bande.get("phrase") else "") + '</div>')
 
@@ -1341,9 +1343,8 @@ def figure_section(reglage: dict, images: dict, sid: str) -> str:
         return ""
     image = images["images"][ident]
     panorama = " section__figure--panorama" if image["largeur"] / image["hauteur"] > 1.2 else ""
-    tailles = "(max-width: 839px) 92vw, 720px" if panorama else "(max-width: 839px) 86vw, 600px"
     return (f'<div class="section__figure{panorama}" data-revele>'
-            f'{scene(images, ident, tailles, "section__scene")}</div>')
+            f'{scene(images, ident, "section__scene")}</div>')
 
 
 def figure_pleine(reglage: dict, images: dict, sid: str) -> str:
@@ -1352,7 +1353,7 @@ def figure_pleine(reglage: dict, images: dict, sid: str) -> str:
     image = images["images"][ident]
     ratio = round(image["largeur"] / image["hauteur"], 4)
     return (f'<div class="pleine__image" style="--ratio:{ratio}" data-revele>'
-            f'{scene(images, ident, "(max-width: 839px) 92vw, 1200px", "section__scene")}</div>')
+            f'{scene(images, ident, "section__scene")}</div>')
 
 
 def portrait(images: dict, ident: str, tailles: str, variante: str = "") -> str:
@@ -1652,6 +1653,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
         avis, _ = avis_mod.charger_avis(env={}, journal=lambda *_: None)
     if direction is None or images is None:
         direction, images = load_direction(load_content()[0])
+    _PAGE["mention"] = ""
     reglage = sans_dessins(direction["pages"].get(route, {}), direction)
     canonical = origin.rstrip("/") + route
     indexed = page_indexee(route, page, allow_indexing, avis)
@@ -1700,7 +1702,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
             if forme == "image" and fin.get("cote") == "gauche":
                 forme = "image-gauche"
             extra = (blocs_prix(tarifs) if forme == "prix" else
-                     scene(images, fin["image"], "(max-width: 839px) 72vw, 450px", "appel__image") if forme.startswith("image") else
+                     scene(images, fin["image"], "appel__image") if forme.startswith("image") else
                      note_de_fin(_sections_par_id(page)[fin["note"]]) if forme == "note" else "")
             main += bande_finale(fin["titre"], fin["phrase"], fin.get("label", page["cta"]["label"]),
                                  fin.get("href", page["cta"]["href"]), seuil=bool(fin.get("seuil")), forme=forme, extra=extra,
@@ -1734,7 +1736,6 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
         simulator = ""
     # Apercu de partage (reseaux, WhatsApp, messageries) : une carte de marque de 1200 x 630 en JPEG (WhatsApp et Facebook
     # lisent mal le WebP), 70 Ko (WhatsApp demande moins de 300 Ko), la meme pour toutes les pages (directeur, 06/11).
-    image_partage = "chemin"
     url_image_partage = origin.rstrip("/") + ASSETS + "/partage.jpg"
     alt_partage = "Rewayah Academy : le Coran en ligne, en petite classe. Une mère et sa fille marchent vers une porte ouverte en forme de livre."
     meta_partage = (
@@ -2000,11 +2001,11 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
                   'Revenez à l’accueil, ou consultez l’aide : nous vous y guidons.</p>'
                   '<div class="action-row"><a class="cta" href="/fr/">Retour à l’accueil</a>'
                   '<a class="cta cta--secondary" href="/fr/aide">Consulter l’aide</a></div></div>',
-                  porte_mod.porte_lumiere("attente")),
+                  scene(images, "introuvable")),
         encoding="utf-8",
     )
     (output / "fr" / "courriels").mkdir(parents=True, exist_ok=True)
-    (output / "fr" / "courriels" / "desinscription.html").write_text(page_desinscription(direction), encoding="utf-8")
+    (output / "fr" / "courriels" / "desinscription.html").write_text(page_desinscription(direction, images), encoding="utf-8")
     for langue in disponibles:
         (output / langue).mkdir(parents=True, exist_ok=True)
         (output / langue / "verifier.html").write_text(
@@ -2092,7 +2093,7 @@ def page_choix_langue(disponibles: list[str], pages_par_langue: dict, origin: st
 
 
 def page_etat(titre: str, classe: str, direction: dict, contenu: str, figure: str, script: str = "") -> str:
-    """Page d'etat autonome (introuvable, desinscription) : fond de l'ambiance, logo, texte, puis la porte et sa lumiere."""
+    """Page d'etat autonome (introuvable, desinscription) : fond de l'ambiance, logo, texte, puis un dessin."""
     ambiance = direction.get("ambiance", "clair")
     jour = teinte_jour(direction)
     couleurs = ('<meta name="color-scheme" content="light"><meta name="theme-color" content="#F7F5FE">' if jour
@@ -2111,7 +2112,7 @@ def page_etat(titre: str, classe: str, direction: dict, contenu: str, figure: st
         f'{contenu}<div class="etat__scene">{figure}</div></main>{script}</body></html>')
 
 
-def page_desinscription(direction: dict) -> str:
+def page_desinscription(direction: dict, images: dict) -> str:
     etats = (
         '<div data-etat="confirmer" hidden><h1>Ne plus recevoir ces e-mails&nbsp;?</h1>'
         '<p>Vous ne recevrez plus les e-mails de cette catégorie. Les messages liés à votre compte, vos classes '
@@ -2147,11 +2148,8 @@ def page_desinscription(direction: dict) -> str:
         'if(k==="confirmer"){d.querySelector("input[name=jeton]").value=j.slice(0,200);'
         'if(history.replaceState)history.replaceState(null,"",location.pathname)}'
         'd.title=(k==="ok"?"E-mails désactivés":"Désinscription des e-mails")+" | Rewayah Academy"})()</script>')
-    # Deux portes superposees dans le meme cadre : fermee tant qu'on attend, ouverte une fois c'est fait.
-    ouverte = porte_mod.porte_lumiere("ouverte").replace("pl-", "po-")
     return page_etat("Désinscription des e-mails | Rewayah Academy", "page-desinscription", direction,
-                     f'<div class="etat__texte">{etats}{neutre}</div>',
-                     porte_mod.porte_lumiere("attente") + ouverte, script)
+                     f'<div class="etat__texte">{etats}{neutre}</div>', scene(images, "desinscription"), script)
 
 
 def _hote(nom: str) -> list[dict]:

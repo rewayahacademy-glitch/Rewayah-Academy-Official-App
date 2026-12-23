@@ -131,9 +131,13 @@ class GeneratedSiteQA(unittest.TestCase):
 
     def test_only_approved_public_assets_are_copied(self) -> None:
         copied = {path.name for path in (self.output / "fr" / "assets").iterdir() if path.is_file()}
-        # Les illustrations approuvees sont celles du manifeste (content/images.json), a chaque largeur exportee.
+        # Les images approuvees sont celles du manifeste (content/images.json) : les photos des fondateurs et les captures de
+        # l'application, a chaque largeur exportee. Les dessins sont produits dans la page : ils n'ont aucun fichier.
         images = json.loads((SITE / "content" / "images.json").read_text(encoding="utf-8"))
-        scenes = {fichier for ident in images["images"] for fichier in BUILDER_MODULE.fichiers_scene(images, ident)}
+        scenes = {fichier for ident in images["images"] for fichier in BUILDER_MODULE.fichiers_photo(images, ident)
+                  if "portrait-" in ident}
+        scenes |= {fichier for nom in images["captures"] for langue in ("fr", "ar", "en")
+                   for fichier in BUILDER_MODULE.fichiers_capture(images, nom, langue)}
         self.assertEqual(
             copied,
             {
@@ -253,10 +257,15 @@ class GeneratedSiteQA(unittest.TestCase):
             source = self.page_file(route).read_text(encoding="utf-8")
             with self.subTest(route=route):
                 for figure in re.findall(r'<figure class="scene[^"]*"[^>]*>.*?</figure>', source, re.S):
-                    self.assertRegex(figure, r'alt="[^"]{20,}"')
+                    # Un dessin se decrit sur son trace, une photo ou une capture par son texte de remplacement.
+                    self.assertRegex(figure, r'(?:<svg role="img" aria-label|alt)="[^"]{15,}"')
+                    for alt in re.findall(r'<img [^>]*alt="([^"]*)"', figure):
+                        self.assertGreaterEqual(len(alt), 20)
                 self.assertNotIn(">Illustration<", source)
         mentions = self.page_file("/fr/legal/mentions").read_text(encoding="utf-8").replace("\u00a0", " ")
         self.assertIn("Les images de ce site sont des illustrations, sauf les photos des fondateurs.", mentions)
+        # Les captures de l'application sont vraies, leurs donnees ne le sont pas : la page le dit.
+        self.assertIn("Les écrans de l’application sont de vraies captures ; les prénoms, les classes et les horaires", mentions)
         for ident, image in images["images"].items():
             self.assertGreaterEqual(len(image["alt"]), 20, ident)
 
@@ -504,24 +513,18 @@ class GeneratedSiteQA(unittest.TestCase):
         self.assertIn("/fr/", parser.links)
         self.assertIn("/fr/aide", parser.links)
 
-    def test_404_porte_et_lumiere_en_ligne_sans_nouvelle_image(self) -> None:
+    def test_404_un_dessin_en_ligne_sans_nouvelle_image(self) -> None:
         source = (self.output / "404.html").read_text(encoding="utf-8")
-        svg = re.search(r"<svg.*?</svg>", source, re.S)
+        svg = re.search(r'<figure class="scene dessin dessin--introuvable.*?(<svg.*?</svg>)', source, re.S)
         self.assertIsNotNone(svg)
-        self.assertLess(len(svg.group(0).encode("utf-8")), 6000)
+        self.assertLess(len(svg.group(1).encode("utf-8")), 6000)
         self.assertNotIn('<img src="/fr/assets/scene-', source)
-        # Le symbole du logo, tel quel : les deux chemins de assets/symbole.svg.
-        logo = (SITE / "assets" / "symbole.svg").read_text(encoding="utf-8")
-        chemins = re.findall(r' d="([^"]+)"', logo)
-        self.assertEqual(len(chemins), 2)
-        for chemin in chemins:
-            self.assertIn(chemin, svg.group(0))
-        self.assertIn('aria-hidden="true"', svg.group(0))
-        # Seules les teintes des jetons.
-        jetons = {"#FFFFFF", "#E8D8FF", "#BA98FB", "#8652E6", "#6538E4", "#4E2983", "#25113F"}
-        self.assertTrue(set(re.findall(r"#[0-9A-Fa-f]{6}", svg.group(0))) <= jetons)
+        self.assertNotIn("/fr/assets/app-", source)
+        self.assertRegex(svg.group(1), r'^<svg role="img" aria-label="[^"]{15,}"')
+        # Seules les couleurs du style Silhouette ; rien ne bouge en mouvement reduit (la regle generale de la feuille).
+        self.assertTrue(set(re.findall(r"#[0-9A-Fa-f]{6}", svg.group(1))) <= BUILDER_MODULE.silhouettes_mod.COULEURS)
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
-        self.assertRegex(css, r"@media \(prefers-reduced-motion: no-preference\) \{\s*\.pl__faisceau \{ animation")
+        self.assertRegex(css, r"@media \(prefers-reduced-motion: reduce\) \{\s*html \{ scroll-behavior: auto; \}\s*\*, \*::before, \*::after \{ animation: none !important")
 
     def test_desinscription_hors_index_hors_plan_et_sans_action_au_simple_get(self) -> None:
         fichier = self.output / "fr" / "courriels" / "desinscription.html"

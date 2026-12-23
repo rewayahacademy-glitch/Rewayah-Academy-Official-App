@@ -118,10 +118,7 @@
   var imagesChapitres = chapitres ? chapitres.querySelectorAll('[data-chapitre-image]') : [];
   var textesChapitres = chapitres ? chapitres.querySelectorAll('[data-chapitre]') : [];
   var parallaxes = document.querySelectorAll('[data-parallaxe]');
-  var bandes = document.querySelectorAll('.bande-image--large');
   var appels = document.querySelectorAll('.appel__lien');
-  var mains = document.querySelectorAll('.scene[data-anime="mains"]');
-  var entreesChapitres = [];
   var demande = false;
 
   function scenePorte(h) {
@@ -131,7 +128,7 @@
     if (course <= 0) return;
     var p = borne(-r.top / course);
     var z = borne(p / 0.62);
-    /* La classe apparait avant que la porte ne soit tres agrandie : les visages restent petits. */
+    /* La classe s'ouvre avant que l'arche ne soit tres agrandie. */
     var c = adoucie(borne((p - 0.42) / 0.42));
     porte.style.setProperty('--z', z.toFixed(4));
     porte.style.setProperty('--z2', (z * z).toFixed(4));
@@ -152,7 +149,7 @@
     var restes = Array.prototype.map.call(textesChapitres, function (t, i) {
       return i === 0 ? 0 : Math.max(0, t.getBoundingClientRect().top - entete);
     });
-    entreesChapitres = restes.map(function (r, i) { return i === 0 ? 1 : 1 - borne(r / (course * 0.3)); });
+    var entrees = restes.map(function (r, i) { return i === 0 ? 1 : 1 - borne(r / (course * 0.3)); });
     var courante = 0;
     restes.forEach(function (r, i) { if (i > 0 && r <= course * 0.4) courante = i; });
     imagesChapitres.forEach(function (img, j) {
@@ -161,7 +158,7 @@
     Array.prototype.forEach.call(textesChapitres, function (t, i) {
       var bloc = t.querySelector('.chapitre__texte') || t;
       var sortie = i + 1 < restes.length ? borne((restes[i + 1] - course * 0.5) / (course * 0.5)) : 1;
-      var visible = Math.min(entreesChapitres[i], sortie);
+      var visible = Math.min(entrees[i], sortie);
       bloc.style.setProperty('--sortie', visible.toFixed(3));
       bloc.toggleAttribute('data-efface', visible < 0.05);
     });
@@ -173,7 +170,7 @@
   var vueDefilement = 'IntersectionObserver' in window ? new IntersectionObserver(function (entrees) {
     entrees.forEach(function (e) { if (e.isIntersecting) visibles.add(e.target); else visibles.delete(e.target); });
   }, { rootMargin: '100% 0px 100% 0px' }) : null;
-  [parallaxes, bandes, appels].forEach(function (liste) {
+  [parallaxes, appels].forEach(function (liste) {
     liste.forEach(function (el) { if (vueDefilement) vueDefilement.observe(el); else visibles.add(el); });
   });
   function dansEcran(el) { return visibles.has(el); }
@@ -185,13 +182,6 @@
       var r = el.getBoundingClientRect();
       if (r.bottom < 0 || r.top > h) return;
       ecritures.push([el, '--par', ((r.top + r.height / 2 - h / 2) * 0.06).toFixed(1)]);
-    });
-    bandes.forEach(function (el) {
-      if (!dansEcran(el)) return;
-      var r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > h) return;
-      var t = borne((h - r.top) / (h + r.height));
-      ecritures.push([el, '--pan', ((0.5 - t) * 160).toFixed(1)]);
     });
     appels.forEach(function (el) {
       if (!dansEcran(el)) return;
@@ -218,30 +208,6 @@
     dernierY = y;
   }
 
-  /* Les mains de l'eleve montent jusqu'au Coran. En haut de page, le contact se fait sur le premier tiers
-     d'ecran defile ; plus bas, pendant la demi-hauteur d'ecran qui suit l'entree de l'image. */
-  function sceneMains(h) {
-    var y = window.scrollY;
-    mains.forEach(function (fig) {
-      // En haut de page, l'illustration se montre telle qu'elle est faite : les mains tiennent deja le livre.
-      if (fig.closest('.entete-page')) { fig.style.setProperty('--m', '0'); return; }
-      // Dans la fenetre epinglee des chapitres, l'image ne bouge pas : les mains montent pendant que le texte de leur
-      // chapitre apparait, une fois l'image entree.
-      var fenetre = fig.closest('[data-chapitre-image]');
-      if (fenetre && large.matches) {
-        var rang = Array.prototype.indexOf.call(imagesChapitres, fenetre);
-        if (rang >= 0 && entreesChapitres.length > rang) {
-          fig.style.setProperty('--m', (1 - adoucie(entreesChapitres[rang])).toFixed(4));
-          return;
-        }
-      }
-      var haut = fig.getBoundingClientRect().top + y;
-      var debut = haut < h ? 0 : haut - h;
-      var fin = debut + (haut < h ? h * 0.35 : h * 0.5);
-      fig.style.setProperty('--m', (1 - adoucie(borne((y - debut) / (fin - debut)))).toFixed(4));
-    });
-  }
-
   function image() {
     demande = false;
     var h = window.innerHeight;
@@ -251,7 +217,6 @@
     scenePorte(h);
     sceneChapitres(h);
     sceneParallaxes(h);
-    sceneMains(h);
   }
 
   function auDefilement() {
@@ -284,123 +249,6 @@
           if (autre !== d) autre.open = false;
         });
       });
-    });
-  }
-
-  /* Le tapis du chemin ondule doucement, sans fin : une onde qui court vers la porte. Il est dessine dans une toile
-     posee sur sa zone ; le calque d'origine reste dans la page pour qui n'a pas de script. Un bouton l'arrete
-     (WCAG 2.2.2) et le choix est garde. */
-  function preparerTapis() {
-    var figures = Array.prototype.slice.call(document.querySelectorAll('.scene[data-anime="tapis"]'));
-    if (!figures.length || reduit.matches) return;
-    var arret = false;
-    try { arret = window.localStorage.getItem('rewayah-animation') === 'arret'; } catch (e) { arret = false; }
-    var boutons = [];
-    function etiquette() {
-      boutons.forEach(function (bouton) {
-        var figure = bouton.closest('[data-anime]') || figures[0];
-        var texte = arret ? ((figure && figure.dataset.libelleRelance) || 'Relancer l’animation du tapis')
-                          : ((figure && figure.dataset.libelleArret) || 'Arrêter l’animation du tapis');
-        bouton.setAttribute('aria-pressed', arret ? 'true' : 'false');
-        bouton.querySelector('.sr-only').textContent = texte;
-        bouton.title = texte;
-      });
-    }
-    function creerBouton(hote) {
-      var bouton = document.createElement('button');
-      bouton.type = 'button';
-      bouton.className = 'pause-anim';
-      bouton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-anim__pause" d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/><path class="pause-anim__lecture" d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span class="sr-only"></span>';
-      bouton.addEventListener('click', function () {
-        arret = !arret;
-        try { window.localStorage.setItem('rewayah-animation', arret ? 'arret' : 'marche'); } catch (e) { /* choix non garde */ }
-        etiquette();
-        lancer();
-      });
-      hote.appendChild(bouton);
-      boutons.push(bouton);
-    }
-    var scenes = [];
-    var visibles = new Set();
-    var boucle = false;
-    figures.forEach(function (fig) {
-      var calque = fig.querySelector('.scene__calque--tapis');
-      var cadre = fig.querySelector('.scene__cadre');
-      if (!calque || !cadre) return;
-      var cs = getComputedStyle(fig);
-      var zone = ['--zx', '--zy', '--zl', '--zh'].map(function (n) { return parseFloat(cs.getPropertyValue(n)) || 0; });
-      var toile = document.createElement('canvas');
-      toile.className = 'scene__onde';
-      toile.setAttribute('aria-hidden', 'true');
-      var ctx = toile.getContext('2d');
-      if (!ctx) return;
-      var sc = { fig: fig, img: null, cadre: cadre, toile: toile, ctx: ctx, zone: zone, pret: false, l: 0, h: 0 };
-      scenes.push(sc);
-      /* La toile lit les pixels reels du fichier : avec srcset, naturalWidth est corrige par la densite. */
-      var pret = function () {
-        if (!calque.naturalWidth || sc.img) return;
-        var source = new Image();
-        source.decoding = 'async';
-        source.onload = function () { sc.img = source; demarrer(); };
-        source.src = calque.currentSrc || calque.src;
-      };
-      var demarrer = function () {
-        cadre.appendChild(toile);
-        sc.pret = true;
-        dimensionner(sc);
-        fig.setAttribute('data-onde', '');
-        dessiner(sc, performance.now());
-        if (visibles.has(fig)) lancer();
-      };
-      if (calque.complete && calque.naturalWidth) pret(); else calque.addEventListener('load', pret, { once: true });
-    });
-    function dimensionner(sc) {
-      var r = Math.min(window.devicePixelRatio || 1, 2);
-      sc.l = sc.cadre.offsetWidth * sc.zone[2];
-      sc.h = sc.cadre.offsetHeight * sc.zone[3];
-      sc.toile.width = Math.max(1, Math.round(sc.l * r));
-      sc.toile.height = Math.max(1, Math.round(sc.h * r));
-    }
-    function pente(a, b, x) { var t = borne((x - a) / (b - a)); return t * t * (3 - 2 * t); }
-    function dessiner(sc, t) {
-      /* Colonnes de 2 pixels d'ecran, bord a bord : aucun recouvrement, donc aucune bande sombre aux bords. */
-      var ctx = sc.ctx, img = sc.img, z = sc.zone;
-      var nw = img.naturalWidth, nh = img.naturalHeight;
-      var sx0 = z[0] * nw, sy0 = z[1] * nh, sw = z[2] * nw, sh = z[3] * nh;
-      var lp = sc.toile.width, hp = sc.toile.height, r = lp / Math.max(sc.l, 1);
-      var amp = sc.cadre.offsetWidth * 0.0042 * r;
-      var s = t / 1000, col = 2;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, lp, hp);
-      for (var x = 0; x < lp; x += col) {
-        var u = z[0] + (x / lp) * z[2];
-        var force = 1 - pente(0.06, 0.46, u);
-        var onde = 0.5 + 0.37 * Math.sin(2 * Math.PI * (u / 0.2 - s / 7)) + 0.13 * Math.sin(2 * Math.PI * (u / 0.11 - s / 4.3) + 1.3);
-        ctx.drawImage(img, sx0 + (x / lp) * sw, sy0, (col / lp) * sw, sh, x, amp * force * onde, col, hp);
-      }
-    }
-    function tour(t) {
-      if (arret || !visibles.size) { boucle = false; return; }
-      scenes.forEach(function (sc) { if (sc.pret && visibles.has(sc.fig)) dessiner(sc, t); });
-      requestAnimationFrame(tour);
-    }
-    function lancer() { if (!boucle && !arret) { boucle = true; requestAnimationFrame(tour); } }
-    figures.forEach(function (fig) {
-      var porte = fig.closest('.porte');
-      creerBouton(porte ? porte.querySelector('.porte__texte') || fig : fig);
-    });
-    etiquette();
-    if ('IntersectionObserver' in window) {
-      var vue = new IntersectionObserver(function (entrees) {
-        entrees.forEach(function (e) { if (e.isIntersecting) visibles.add(e.target); else visibles.delete(e.target); });
-        lancer();
-      });
-      figures.forEach(function (fig) { vue.observe(fig); });
-    }
-    var attente = null;
-    window.addEventListener('resize', function () {
-      clearTimeout(attente);
-      attente = setTimeout(function () { scenes.forEach(function (sc) { if (sc.pret) { dimensionner(sc); dessiner(sc, performance.now()); } }); }, 150);
     });
   }
 
@@ -843,7 +691,6 @@
   preparerLangue();
   preparerVoyage();
   preparerArches();
-  preparerTapis();
   preparerHalo();
   preparerTitres();
   preparerSommaire();

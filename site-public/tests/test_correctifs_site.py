@@ -61,8 +61,12 @@ class ArabeDeDroiteAGauche(unittest.TestCase):
 
     def test_la_feuille_de_style_pose_rtl_sur_l_entete_et_les_cartes(self) -> None:
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
-        self.assertIn('[dir="rtl"] .entete-page__suite', css)
         self.assertIn('[dir="rtl"] :is(.articles__tete, .article-carte__texte', css)
+        # Lot « images » du 23/12/2026 : la page arabe se retourne en entier. Le sens gauche-droite ne reste que sur des
+        # montants ; aucune composition (haut de page, chapitres, etapes, sections) n'est plus forcee dans ce sens.
+        for regle in re.findall(r"([^{}]+)\{[^{}]*direction: ltr", css):
+            selecteur = re.sub(r"/\*.*?\*/", "", regle, flags=re.S).strip()
+            self.assertRegex(selecteur, r"montant|valeur|prix|cell", selecteur)
 
 
 class ReferencementArabe(unittest.TestCase):

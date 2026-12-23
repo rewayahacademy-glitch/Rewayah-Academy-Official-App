@@ -23,7 +23,27 @@ cinquièmes de son encre. Une nouvelle section n'a rien à déclarer : elle pren
 
 ## Le motif
 
-Un seul motif : l'arche du symbole (M-21 : l'arche est le livre, la porte ouverte est l'accès, le cercle est la halqa). Les 13 illustrations fournies par le directeur le 21/10 portent déjà cette arche ; elles sont détourées, l'arche ramenée au lavande des jetons, et légendées « Illustration ». Aucune autre forme décorative ; aucun dégradé dans la version claire.
+Un seul motif : l'arche du symbole (M-21 : l'arche est le livre, la porte ouverte est l'accès, le cercle est la halqa). Aucune autre forme décorative ; aucun dégradé dans la version claire.
+
+## Les images (lot du 23/12/2026)
+
+Trois sortes d'images, et aucune autre (`content/images.json`) :
+
+- **Les dessins**, au style Silhouette validé par le directeur le 04/11/2026 pour les publications (compétence `style-silhouette-rewayah`,
+  chapitre « Publications » du design system). Une image = une fonction dans `dessins.py`, faite avec les pièces de `silhouettes.py` ; le tracé est
+  posé dans la page, sans fichier. Un aplat par image (violet, lavande ou violet profond), des personnes en arches à l'encre, sans visage, deux
+  bracelets au bras des femmes, le Coran toujours sur un pupitre ou tenu, et Bab : une seule fois par image, toujours la plus petite arche, un
+  geste différent d'une image à la suivante, celui qui apprend et jamais l'enseignant. Aucun drapeau, aucun texte dans le dessin.
+  `silhouettes.controler` refuse ce que le style interdit (`tests/test_silhouettes.py`).
+- **Les captures de l'application**, toujours vraies, dans la langue de la page (français, arabe, anglais ; les pages espagnoles et portugaises
+  montrent l'écran anglais et le disent), avec des données de démonstration. Elles se posent dans le téléphone, l'ordinateur ou la carte que le
+  dessin leur trace ; rien ne passe devant. Une mention par page, sous la première. Comment les refaire :
+  `docs/current/SITE-AMELIORATION-2026-12-23/captures-application/LIRE.md`.
+- **Les photos des fondateurs**, fournies par le directeur, désaturées.
+
+Ajouter une image : écrire sa fonction (`@scene("nom", 800, 1000)`), son texte de remplacement dans `images.json` (« dessins ») et ses quatre
+traductions dans `ui.*.json`, puis la nommer dans `direction.json`. En arabe, le dessin se retourne (on avance vers la gauche) ; la fente de Bab,
+qui est la porte du logo, et les captures ne se retournent jamais. La page du Coran ne se montre que dans la vraie salle, entière, sur la page Cours.
 
 ## Valeurs
 
@@ -42,20 +62,19 @@ Un seul motif : l'arche du symbole (M-21 : l'arche est le livre, la porte ouvert
 - Le haut des pages alterne droite et gauche d'une page à l'autre ; dans une page, les images de section alternent d'une section à l'autre (`alternance()` dans `build_site.py`).
 - Hauts de page (`haut` dans `direction.json`) :
   - **scène**, le texte sur 6 colonnes et l'illustration en grand sur 6 ;
-  - **gros plan** (Familles), une grande arche qui déborde du bord droit, avec un recadrage serré du rendu d'origine et son propre fond ;
+  - **gros plan** (Familles), une grande arche qui déborde du bord de l'écran ;
   - **parcours** (Cours), les quatre arches qui montent ; dans chacune, ce que l'élève lit à cette étape, en arabe (`parcours_arabe`, décoratif) ;
   - **prix** (Tarifs), les deux prix en grand ; au téléphone, ils passent avant l'image ;
   - **texte** (Comment ça marche), le titre à gauche, la phrase et le bouton à droite, les étapes juste dessous ;
-  - **panorama**, le titre et sa phrase sur une ligne, l'illustration sur toute la largeur ;
+  - **panorama** (L'académie), le titre et sa phrase sur une ligne, puis une arcade sur toute la largeur ;
   - **document**, pour les pages légales : le titre traverse la page.
 - Une section sans image garde son titre collé pendant la lecture ; deux sections sans image qui se suivent sont posées côte à côte, en deux champs ; une section avec image pose le texte et la scène côte à côte, dès la tablette.
-- Une illustration ne revient pas deux fois dans une page. Une scène entière n'appartient qu'à une page ; ailleurs, un détail serré, dans un cercle (la halqa) ou dans l'arche du symbole (personnes en pied), chaque fichier une seule fois.
+- Un dessin n'appartient qu'à un endroit du site, sauf celui d'un article, qu'on reconnaît de sa carte à sa page.
 - Fonds (`fonds` dans `direction.json`) : une section par page passe sur la lavande de la salle, une autre sur le prune profond, sur toute la largeur. Une bande sans image est une phrase seule, en grand, sur son fond.
-- Pas d'ombre sous un détail cadré : seule l'illustration détourée qui flotte garde son ombre au sol.
+- Aucune ombre floue sous un dessin : la seule ombre est celle, plate, d'un saut ou d'une carte.
 - La bande d'appel finale porte un mot géant sur l'accueil seulement ; les pages intérieures ferment sur une bande sobre.
 - Téléphone : le texte d'abord, l'image ensuite. Le titre de la page fait 1,6 à 1,8 fois un titre de section (24 px) et tient en deux lignes dès 360 px.
-- Tablette (600 à 839 px) : ce n'est pas un téléphone étiré. Étapes et paires de sections en deux colonnes, image plafonnée, titre de page de 52 à 64 px sur deux lignes.
-- Légende « Illustration » : sous le cadre, à 8 px, alignée à droite, jamais posée sur l'image.
+- Tablette (600 à 839 px) : ce n'est pas un téléphone étiré. Le haut de page, les étapes et les paires de sections tiennent en deux colonnes ; une arche ne prend jamais tout l'écran.
 
 ## Texte courant
 
@@ -67,14 +86,11 @@ Un seul motif : l'arche du symbole (M-21 : l'arche est le livre, la porte ouvert
 
 `styles/motion.js`, sans bibliothèque. Le défilement reste natif ; les scènes lisent la position de la page et posent des variables CSS.
 
-- Accueil : la porte. On s'approche de la porte au défilement, puis le cercle de la halqa s'ouvre. La pièce éclairée finit par un bas arrondi, en miroir de la bande d'appel.
-- Accueil : les chapitres. La fenêtre reste, les illustrations changent, une seule à la fois.
+- Accueil : la porte. L'arche grandit au défilement, puis la classe s'ouvre dans sa lumière. La pièce finit par un bas arrondi, en miroir de la bande d'appel.
+- Accueil : les chapitres. La fenêtre reste, les dessins changent, un seul à la fois. En mouvement réduit ou sans script, rien n'est épinglé : chaque chapitre porte son dessin.
 - Entrées des sections : 220 ms, échelon de 35 ms, au plus 400 ms. Les titres de haut de page montent ligne par ligne.
-- Images de section : construites par étages, de gauche à droite.
+- Dessins : les silhouettes se lèvent l'une après l'autre, en 395 ms au plus ; au survol, Bab fait signe une fois. Les captures ne bougent pas.
 - En-tête : il s'efface en descendant et revient en remontant.
-- Illustrations animées, posées en deux calques (`content/images.json`, clé `calques`) :
-  - le tapis du chemin ondule sans fin, avec un bouton pour l'arrêter ;
-  - les mains de l'élève montent jusqu'au Coran au défilement.
 - Pied de page : en rideau (version claire seulement).
 
 Sans JavaScript, en mouvement réduit et à l'impression, tout le contenu est là, immobile. Le logo ne change jamais.
