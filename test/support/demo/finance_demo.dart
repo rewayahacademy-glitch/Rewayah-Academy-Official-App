@@ -192,7 +192,7 @@ abstract final class DonneesFinanceDemo {
     capaciteEnfant: 5,
     capaciteAdulte: 6,
     capaciteDebutant: 4,
-    minimumOuverture: 3,
+    minimumOuverture: 4,
     classesObjectif: 3,
     classesMax: 4,
     joursConservationPlace: 14,
