@@ -8,6 +8,7 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -62,6 +63,8 @@ class AffichageSeance {
     this.classePublic,
     this.classeGenre,
     this.motifAnnulation,
+    this.seanceId,
+    this.enseignantEnClasse = false,
   });
 
   /// Calcule l'affichage de [seance] a [maintenantServeurUtc].
@@ -90,6 +93,7 @@ class AffichageSeance {
     String? groupeId,
     SessionClockVM? horlogeClasse,
     DateTime? maintenantAppareilUtc,
+    bool enseignantEnClasse = false,
   }) {
     final EtatSeanceFamille brut = etatSeanceFamille(
       seance,
@@ -122,6 +126,8 @@ class AffichageSeance {
       classePublic: seance.classePublic,
       classeGenre: seance.classeGenre,
       motifAnnulation: seance.motifAnnulation,
+      seanceId: seance.seanceId,
+      enseignantEnClasse: enseignantEnClasse,
       debutUtc: seance.debutUtc,
       horlogeFoyer: foyer,
       horlogeClasse: classe,
@@ -187,6 +193,22 @@ class AffichageSeance {
 
   /// Le motif de l'annulation rendu par le serveur.
   final MotifAnnulation? motifAnnulation;
+
+  /// La seance montree.
+  final String? seanceId;
+
+  /// Vrai quand le serveur dit l'enseignant dans la salle : « En direct » est
+  /// alors vrai.
+  final bool enseignantEnClasse;
+
+  /// La seance dont on veut savoir si l'enseignant est en classe : de
+  /// l'ouverture de l'avant-salle a la fin ; `null` sinon.
+  String? get seanceASuivre => switch (etat) {
+    EtatSeanceFamille.salleOuverte ||
+    EtatSeanceFamille.enDirect ||
+    EtatSeanceFamille.prolongee => seanceId,
+    _ => null,
+  };
 
   /// Pourquoi la seance annulee n'a pas lieu, pour la famille, quand le serveur
   /// le dit ; `null` pour une seance qui n'est pas annulee ou sans motif
@@ -296,9 +318,12 @@ class AffichageSeance {
       restant == null
           ? LibellesGroupe.salleOuverteCourt
           : LibellesGroupe.compteARebours(restant!, debut: debutAppareil),
-    // La famille ne sait pas si l'enseignant est entre : l'heure du cours est
-    // la, c'est tout ce qui est sur.
-    EtatSeanceFamille.enDirect => t.classe.entree.heureDuCours,
+    // « Séance en direct » seulement quand le serveur dit l'enseignant en
+    // classe ; autrement, l'heure du cours est la, c'est tout ce qui est sur.
+    EtatSeanceFamille.enDirect =>
+      enseignantEnClasse
+          ? t.classe.entree.enDirect
+          : t.classe.entree.heureDuCours,
     EtatSeanceFamille.prolongee => LibellesGroupe.prolongee,
     EtatSeanceFamille.terminee => t.tuteur.accueil.seanceTerminee,
     EtatSeanceFamille.annulee => t.tuteur.accueil.seanceAnnulee,
@@ -321,7 +346,9 @@ class AffichageSeance {
     if (seance != null) {
       return PastilleEtatSeance(
         etat: seance,
-        libelle: etat == EtatSeanceFamille.enDirect ? t.etat.cestLHeure : null,
+        libelle: etat == EtatSeanceFamille.enDirect && !enseignantEnClasse
+            ? t.etat.cestLHeure
+            : null,
       );
     }
     final ({String libelle, TonEtat ton})? p = pastille;
@@ -335,13 +362,12 @@ class AffichageSeance {
       libelle: salleCourt,
       ton: essaiSeulement ? TonEtat.neutre : TonEtat.succes,
     ),
-    // « En direct » serait faux tant que l'enseignant n'est pas entre, et la
-    // famille ne le sait pas encore (pilote, 23/12/2026).
-    EtatSeanceFamille.enDirect => (
+    // « En direct » seulement quand le serveur dit l'enseignant en classe.
+    EtatSeanceFamille.enDirect when !enseignantEnClasse => (
       libelle: t.etat.cestLHeure,
       ton: TonEtat.succes,
     ),
-    EtatSeanceFamille.prolongee => (
+    EtatSeanceFamille.enDirect || EtatSeanceFamille.prolongee => (
       libelle: LibellesGroupe.enDirect,
       ton: TonEtat.succes,
     ),
@@ -364,7 +390,8 @@ class AffichageSeance {
   String get etatCourt {
     final e = t.tuteur.accueil.etatCourt;
     return switch (etat) {
-      EtatSeanceFamille.enDirect => t.etat.cestLHeure,
+      EtatSeanceFamille.enDirect when !enseignantEnClasse => t.etat.cestLHeure,
+      EtatSeanceFamille.enDirect ||
       EtatSeanceFamille.prolongee => LibellesGroupe.enDirect,
       EtatSeanceFamille.salleOuverte =>
         essaiSeulement ? t.avantSalle.phaseCourt : e.salleOuverte,
@@ -550,6 +577,10 @@ class BlocSeance extends StatelessWidget {
       ],
       Ecart.vLg,
       ligneEtat,
+      LigneEnseignantEnClasse(
+        seanceId: affichage.seanceASuivre,
+        entreePossible: !affichage.essaiSeulement,
+      ),
       // Le motif ecrit sur la seance annulee, resume puis « Lire la suite »
       // quand il est long (regle 7).
       if (affichage.raisonAnnulation case final String raison) ...<Widget>[

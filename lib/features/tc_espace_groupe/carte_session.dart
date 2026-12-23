@@ -5,6 +5,7 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -15,6 +16,7 @@ import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/video/pre_vol.dart' show seuleAvantSalleOuverte;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state.dart';
@@ -121,6 +123,7 @@ class CarteSession extends StatefulWidget {
     bool lectureEchouee = false,
     bool seanceParServeur = false,
     bool tutoiement = false,
+    bool enseignantEnClasse = false,
   }) {
     final SessionClockVM? horloge = espace.horloge;
     final OccurrenceSeance? occurrence = espace.identite.prochaineSeance;
@@ -140,7 +143,24 @@ class CarteSession extends StatefulWidget {
           horloge.sessionId == null &&
           occurrence.sessionId == null,
       tutoiement: tutoiement,
+      enseignantEnClasse: enseignantEnClasse,
     );
+  }
+
+  /// La seance dont l'eleve ou la famille veut savoir si l'enseignant est en
+  /// classe : de l'ouverture de l'avant-salle a la fin. `null` sinon, et pour
+  /// l'enseignant et la direction : rien n'est alors demande au serveur.
+  static String? seanceASuivre(GroupHomeVM espace) {
+    final SessionClockVM? horloge = espace.horloge;
+    if (horloge == null || !espace.estCoteFamille) return null;
+    return switch (horloge.phase) {
+      PhaseSeance.salleOuverte ||
+      PhaseSeance.attenteAvantT0 ||
+      PhaseSeance.enCours ||
+      PhaseSeance.prolongee =>
+        horloge.sessionId ?? espace.identite.prochaineSeance?.sessionId,
+      PhaseSeance.avantFenetre || PhaseSeance.terminee => null,
+    };
   }
 
   /// Ce que fait « Rejoindre ». Nul tant que l'hote ne l'a pas branche :
@@ -291,6 +311,14 @@ class _CarteSessionState extends State<CarteSession> {
                   .applyTo(textes.bodySmall ?? const TextStyle()),
             ),
           ],
+          if (emplacement.etat != EtatEntree.annulee)
+            LigneEnseignantEnClasse(
+              seanceId: CarteSession.seanceASuivre(espace),
+              entreePossible:
+                  horloge.phase != PhaseSeance.salleOuverte ||
+                  !seuleAvantSalleOuverte(horloge.restant),
+              tutoie: widget.tutoiement,
+            ),
           // Le bouton se pose 16 sous le contenu qu'il confirme (R20).
           if (!retire) ...<Widget>[
             Ecart.vLg,
@@ -580,7 +608,10 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
       );
       contenu = <Widget>[
         if (detail != null && widget.partie == PartieEntree.tout) ...<Widget>[
-          _LigneEtat(etat: e.etat, texte: detail),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _LigneEtat(etat: e.etat, texte: detail),
+          ),
           Ecart.vLg,
         ],
         if (mobile) action else _EnFin(child: action),

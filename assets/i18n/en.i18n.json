@@ -11608,6 +11608,16 @@
     }
   },
   "classe": {
+    "enseignantEnClasse": {
+      "present": "Your teacher is in class.",
+      "presentTutoie": "Your teacher is in class.",
+      "remplacant": "A replacement teacher is in class.",
+      "pasEncore": "Your teacher is not in class yet.",
+      "pasEncoreTutoie": "Your teacher is not in class yet.",
+      "sorti": "Your teacher is not in class right now.",
+      "sortiTutoie": "Your teacher is not in class right now.",
+      "remplacantCherche": "The teacher is not in class right now: a replacement is being sought."
+    },
     "entree": {
       "coursDans": "Class in {duree}",
       "coursImminent": "Class in less than a minute",

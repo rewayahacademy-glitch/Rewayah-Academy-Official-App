@@ -430,6 +430,7 @@ class _Traductions$classe$ar extends Traductions$classe$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$classe$enseignantEnClasse$ar enseignantEnClasse = _Traductions$classe$enseignantEnClasse$ar._(_root);
 	@override late final _Traductions$classe$entree$ar entree = _Traductions$classe$entree$ar._(_root);
 	@override String get planning => 'الجدول';
 	@override String get travail => 'قبل الدرس القادم';
@@ -4702,6 +4703,23 @@ class _Traductions$accessibilite$monEspace$ar extends Traductions$accessibilite$
 	@override String get demandeEnvoyee => 'أُرسل طلبك إلى وليّ أمرك.';
 	@override String get demandeHorsLigne => 'لم يُرسل شيء: الشبكة غير متاحة. أعد المحاولة عند عودتها.';
 	@override String get demandeNonConfirmee => 'لم يُؤكَّد الإرسال، غالبًا بسبب الاتصال. تحقّق من اتصالك، ثم المس السطر لإعادة المحاولة. لم يتغير شيء في الأثناء: يبقى العرض كما هو.';
+}
+
+// Path: classe.enseignantEnClasse
+class _Traductions$classe$enseignantEnClasse$ar extends Traductions$classe$enseignantEnClasse$fr {
+	_Traductions$classe$enseignantEnClasse$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get present => 'معلمك حاضر في الحصة.';
+	@override String get presentTutoie => 'معلمك حاضر في الحصة.';
+	@override String get remplacant => 'معلم بديل حاضر في الحصة.';
+	@override String get pasEncore => 'لم يصل معلمك إلى الحصة بعد.';
+	@override String get pasEncoreTutoie => 'لم يصل معلمك إلى الحصة بعد.';
+	@override String get sorti => 'معلمك ليس في الحصة الآن.';
+	@override String get sortiTutoie => 'معلمك ليس في الحصة الآن.';
+	@override String get remplacantCherche => 'المعلم ليس في الحصة الآن، ونبحث عن بديل.';
 }
 
 // Path: classe.entree

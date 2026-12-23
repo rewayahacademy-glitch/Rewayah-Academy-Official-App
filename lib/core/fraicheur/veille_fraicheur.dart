@@ -87,6 +87,8 @@ import '../point_seance/port_point_seance.dart'
     show etatsPointsProvider, pointsAFaireProvider;
 import '../priere/service_priere.dart' show pausePrevueProvider;
 import '../reseau/service_reseau.dart';
+import '../salle_attente/port_salle_attente.dart'
+    show enseignantEnClasseProvider;
 import '../seance_famille/port_seances_famille.dart';
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
@@ -202,6 +204,7 @@ final List<void Function(Ref)> fluxRelusAuTirage = <void Function(Ref)>[
   (Ref ref) => ref.invalidate(suiviDemandesProvider),
   (Ref ref) => ref.invalidate(alertesProvider),
   (Ref ref) => ref.invalidate(horlogeGroupeProvider),
+  (Ref ref) => ref.invalidate(enseignantEnClasseProvider),
 ];
 
 /// Invalide les lectures du geste ([lecturesDuGeste]).

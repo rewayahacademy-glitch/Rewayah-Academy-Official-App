@@ -15,11 +15,17 @@
 /// salle garde alors sa phrase d'avant, jamais un etat invente.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
+import 'package:flutter_riverpod/misc.dart'
+    show FutureProviderFamily, StreamProviderFamily;
 
 import '../capacites/capacite_indisponible.dart';
+import '../communications/visibilite_onglet.dart';
+import '../i18n/strings.g.dart';
+import '../reseau/service_reseau.dart';
 import '../seance_annulee/motif_annulation.dart';
 
 /// Ce qui se passe dans une seance qu'on attend.
@@ -65,6 +71,9 @@ class EtatAttenteSalle {
     this.motif,
     this.nouvelleDebut,
     this.depuis,
+    this.enseignantPresent,
+    this.enseignantVenu = false,
+    this.parRemplacant = false,
   });
 
   /// Lit la reponse de `salle_etat_attente` ; une reponse illisible leve
@@ -88,6 +97,9 @@ class EtatAttenteSalle {
           : null,
       nouvelleDebut: date(json['nouvelle_debut']),
       depuis: date(json['depuis']),
+      enseignantPresent: json['enseignant_present'] as bool?,
+      enseignantVenu: json['enseignant_venu'] == true,
+      parRemplacant: json['par_remplacant'] == true,
     );
   }
 
@@ -104,16 +116,38 @@ class EtatAttenteSalle {
   /// Depuis quand, quand le serveur le sait (jamais affiche comme un delai).
   final DateTime? depuis;
 
+  /// Vrai quand l'enseignant de la seance (le remplacant s'il a pris le cours)
+  /// est dans la salle, par la regle de presence du remplacement ; `null` quand
+  /// le serveur ne le dit pas (seance finie, serveur plus ancien).
+  final bool? enseignantPresent;
+
+  /// Vrai quand il est deja entre au moins une fois.
+  final bool enseignantVenu;
+
+  /// Vrai quand l'enseignant regarde est un remplacant.
+  final bool parRemplacant;
+
   @override
   bool operator ==(Object other) =>
       other is EtatAttenteSalle &&
       other.situation == situation &&
       other.motif == motif &&
       other.nouvelleDebut == nouvelleDebut &&
-      other.depuis == depuis;
+      other.depuis == depuis &&
+      other.enseignantPresent == enseignantPresent &&
+      other.enseignantVenu == enseignantVenu &&
+      other.parRemplacant == parRemplacant;
 
   @override
-  int get hashCode => Object.hash(situation, motif, nouvelleDebut, depuis);
+  int get hashCode => Object.hash(
+    situation,
+    motif,
+    nouvelleDebut,
+    depuis,
+    enseignantPresent,
+    enseignantVenu,
+    parRemplacant,
+  );
 }
 
 /// La lecture de l'etat d'attente d'une seance.
@@ -150,3 +184,104 @@ final FutureProviderFamily<EtatAttenteSalle, String> etatAttenteSalleProvider =
           ref.watch(portSalleAttenteProvider).lire(seanceId),
       retry: (int _, Object _) => null,
     );
+
+/// La cadence de relecture de [enseignantEnClasseProvider], celle de la salle
+/// qui attend et des retards.
+const Duration cadenceEnseignantEnClasse = Duration(seconds: 20);
+
+/// L'enseignant est-il en classe ? L'etat servi d'une seance, tenu a jour pour
+/// les accueils de l'eleve et de la famille (directeur, 23/12/2026 : « comme ça
+/// on n'est pas obligé d'ouvrir la séance à chaque fois pour voir »).
+///
+/// Relu toutes les [cadenceEnseignantEnClasse] tant qu'un ecran le regarde et
+/// que l'application est vue ; relu aussitot au retour. Hors ligne, lecture en
+/// echec ou serveur qui ne le dit pas : `null`, jamais une ancienne reponse.
+final StreamProviderFamily<EtatAttenteSalle?, String>
+enseignantEnClasseProvider = StreamProvider.autoDispose
+    .family<EtatAttenteSalle?, String>((Ref ref, String seanceId) {
+      final StreamController<EtatAttenteSalle?> sortie =
+          StreamController<EtatAttenteSalle?>();
+      ref.onDispose(() => unawaited(sortie.close()));
+      if (ref.watch(horsLigneProvider).value ?? false) {
+        sortie.add(null);
+        return sortie.stream;
+      }
+      final PortSalleAttente port = ref.watch(portSalleAttenteProvider);
+      final PortVisibilite vue = ref.watch(portVisibiliteProvider);
+      Timer? minuterie;
+      // Une reponse arrivee apres une plus recente ne la remplace pas.
+      int rang = 0;
+
+      Future<void> lire() async {
+        final int mien = ++rang;
+        EtatAttenteSalle? lu;
+        try {
+          lu = await port.lire(seanceId);
+        } on CapaciteIndisponible {
+          minuterie?.cancel();
+        } on Object {
+          lu = null;
+        }
+        if (mien == rang && !sortie.isClosed) sortie.add(lu);
+      }
+
+      void suivre({required bool visible}) {
+        minuterie?.cancel();
+        if (!visible) return;
+        minuterie = Timer.periodic(
+          cadenceEnseignantEnClasse,
+          (Timer _) => unawaited(lire()),
+        );
+        unawaited(lire());
+      }
+
+      final StreamSubscription<bool> ecoute = vue.changements().listen(
+        (bool visible) => suivre(visible: visible),
+      );
+      ref.onDispose(() {
+        minuterie?.cancel();
+        unawaited(ecoute.cancel());
+      });
+      suivre(visible: vue.visible);
+      return sortie.stream;
+    }, retry: (int _, Object _) => null);
+
+/// Vrai quand la [lecture] dit l'enseignant en classe. Pure.
+bool estEnClasse(AsyncValue<EtatAttenteSalle?> lecture) =>
+    lecture.value?.enseignantPresent ?? false;
+
+/// La phrase « Votre enseignant est en classe. » et ses variantes ; `null` :
+/// rien a dire. Pure.
+///
+/// [entreePossible] : l'eleve peut entrer. Avant, l'absence de l'enseignant est
+/// normale et ne se dit pas ; sa presence, si. Aucun nom, aucune heure, aucun
+/// delai.
+String? phraseEnseignantEnClasse(
+  EtatAttenteSalle? etat, {
+  required bool tutoie,
+  required bool entreePossible,
+}) {
+  final bool? present = etat?.enseignantPresent;
+  if (etat == null || present == null) return null;
+  final t0 = t.classe.enseignantEnClasse;
+  if (present) {
+    if (etat.parRemplacant) return t0.remplacant;
+    return tutoie ? t0.presentTutoie : t0.present;
+  }
+  if (!entreePossible) return null;
+  return switch (etat.situation) {
+    SituationAttente.remplacantCherche when etat.enseignantVenu =>
+      t0.remplacantCherche,
+    SituationAttente.remplacantCherche =>
+      t.h18.notifications.titulaireEnRetardFoyer,
+    SituationAttente.remplacantArrive when !etat.enseignantVenu =>
+      t.h18.notifications.remplacantArriveFoyer,
+    SituationAttente.attenteTitulaire when !etat.enseignantVenu =>
+      tutoie ? t0.pasEncoreTutoie : t0.pasEncore,
+    SituationAttente.attenteTitulaire ||
+    SituationAttente.remplacantArrive => tutoie ? t0.sortiTutoie : t0.sorti,
+    SituationAttente.reportee ||
+    SituationAttente.annulee ||
+    SituationAttente.terminee => null,
+  };
+}

@@ -3221,6 +3221,7 @@ class Traductions$classe$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$classe$enseignantEnClasse$fr enseignantEnClasse = Traductions$classe$enseignantEnClasse$fr.internal(_root);
 	late final Traductions$classe$entree$fr entree = Traductions$classe$entree$fr.internal(_root);
 
 	/// fr: 'Planning'
@@ -21781,6 +21782,39 @@ class Traductions$tuteur$reglages$fr {
 
 	/// fr: 'L'enregistrement n'a pas abouti : {message}'
 	String erreur({required Object message}) => 'L\'enregistrement n\'a pas abouti : ${message}';
+}
+
+// Path: classe.enseignantEnClasse
+class Traductions$classe$enseignantEnClasse$fr {
+	Traductions$classe$enseignantEnClasse$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre enseignant est en classe.'
+	String get present => 'Votre enseignant est en classe.';
+
+	/// fr: 'Ton enseignant est en classe.'
+	String get presentTutoie => 'Ton enseignant est en classe.';
+
+	/// fr: 'Un remplaçant est en classe.'
+	String get remplacant => 'Un remplaçant est en classe.';
+
+	/// fr: 'Votre enseignant n'est pas encore en classe.'
+	String get pasEncore => 'Votre enseignant n\'est pas encore en classe.';
+
+	/// fr: 'Ton enseignant n'est pas encore en classe.'
+	String get pasEncoreTutoie => 'Ton enseignant n\'est pas encore en classe.';
+
+	/// fr: 'Votre enseignant n'est pas en classe en ce moment.'
+	String get sorti => 'Votre enseignant n\'est pas en classe en ce moment.';
+
+	/// fr: 'Ton enseignant n'est pas en classe en ce moment.'
+	String get sortiTutoie => 'Ton enseignant n\'est pas en classe en ce moment.';
+
+	/// fr: 'L'enseignant n'est pas en classe en ce moment : un remplaçant est recherché.'
+	String get remplacantCherche => 'L\'enseignant n\'est pas en classe en ce moment : un remplaçant est recherché.';
 }
 
 // Path: classe.entree

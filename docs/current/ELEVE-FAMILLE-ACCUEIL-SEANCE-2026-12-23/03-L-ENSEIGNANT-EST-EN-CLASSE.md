@@ -1,7 +1,18 @@
-# « Votre enseignant est en classe » : la chaîne, écrite avant le code (23/12/2026)
+# « Votre enseignant est en classe » (23/12/2026)
 
 Demande du directeur (23/12) : « pourquoi ne pas ajouter un marqueur visible pour l'élève pour lui indiquer que l'enseignant est en
 classe ? comme ça on n'est pas obligé d'ouvrir la séance à chaque fois pour voir. »
+
+La chaîne ci-dessous (1 à 7) a été écrite avant le code et envoyée au pilote.
+
+## 0. Ce qui n'est pas prouvé, d'abord
+
+- La migration n'est pas installée. Tant qu'elle ne l'est pas, rien ne change à l'écran : « C'est l'heure » reste.
+- Rien n'a été essayé en production ni sur un vrai téléphone. Joué dans la vraie application, sur une copie locale, avec de vrais
+  comptes d'essai et une vraie salle : l'enseignant entre puis sort pendant que l'élève et le parent regardent leur accueil.
+- **Mesuré, sans recharger la page** : l'entrée se voit en 15 à 19 secondes ; la sortie en 31 secondes, avec le délai de la copie locale
+  (30 secondes). En production, ce délai est de 60 secondes : compter environ 1 minute 20 au plus.
+- L'enfant sur son propre appareil et le remplaçant : vérifiés par des tests et par le scénario du serveur, pas vus à l'écran.
 
 ## 1. D'où vient l'état
 
@@ -35,7 +46,7 @@ l'état. Rien ne se déplace.
 - **Il entre : 20 secondes au plus.** L'accueil redemande au serveur toutes les 20 secondes, le rythme déjà utilisé dans la salle et pour
   les retards.
 - **Il sort : le délai réglé (60 secondes), plus 20 secondes au plus.** Le délai est voulu, c'est celui du remplacement.
-- L'accueil demande **seulement** de l'ouverture de la page d'essai à la fin prévue, pour la séance affichée, et quand la page est
+- L'accueil demande **seulement** de l'ouverture de la page d'essai à la fin prévue, pour la séance de chaque enfant affiché, et quand la page est
   regardée. Page cachée : rien n'est demandé. On revient dessus : relu aussitôt.
 - Coût : une petite question toutes les 20 secondes par famille qui regarde son accueil pendant ce moment-là. Le reste du jour, zéro.
 
@@ -51,7 +62,7 @@ casse, l'application reste comme dans la PR 1075.
 | :-- | :-- |
 | Élève adulte | La phrase et la vraie pastille sur « Aujourd'hui » et « Ma classe » |
 | Enfant sur son appareil | La phrase à « tu » et la vraie pastille |
-| Parent | La phrase et la vraie pastille sur la carte de l'enfant choisi. Les autres enfants, dans le sélecteur, gardent « C'est l'heure » |
+| Parent | La phrase et la vraie pastille sur la carte de l'enfant choisi, et sur sa classe. Sous chaque portrait, « En direct » ou « C'est l'heure », selon l'enseignant de cet enfant |
 | Enseignant | Rien. Sa carte ne change pas. Il doit savoir que les familles voient s'il est dans la salle (point à décider) |
 | Remplaçant | Rien |
 | Direction, contrôle, comptabilité | Rien. Elles ont leurs propres écrans |
@@ -68,3 +79,14 @@ casse, l'application reste comme dans la PR 1075.
 1. Les familles verront aussi l'absence de l'enseignant sans entrer. C'est le but de la demande ; le guide de l'enseignant devrait le dire
    en une phrase. Le guide n'est pas touché ici.
 2. Après une sortie, « n'est pas en classe en ce moment » plutôt que « est sorti » : la phrase constate, elle n'accuse pas.
+
+## 8. Pour la session qui installe
+
+- `supabase/migrations/20261226230000_enseignant_est_en_classe.sql` : une petite fonction de lecture ajoutée, une fonction réécrite.
+- **Compte des mots, commentaires compris : DELETE 0, DROP 0, TRUNCATE 0, INSERT 0, UPDATE 0.** Aucune donnée écrite.
+- Empreinte de `salle_etat_attente` avant : `bca6855f6ad7673a621bc0ede40aabc6`, lue en production le 23/12 (lecture seule). Après :
+  `b5f960a0ce04beedd0e1f18552f3d346`. Toute autre empreinte arrête l'installation. Rejouable.
+- Ordre libre : l'application marche avant et après l'installation, l'ancienne version de l'application aussi.
+- Scénario : `scenarios_elv2_salle_attente.sql`, partie E (neuf cas) ; déjà rejoué par la CI. Ceux du remplacement (H27, H28) passent.
+
+Images : `docs/current/captures/E2E/ENSEIGNANT-EN-CLASSE/`.

@@ -857,6 +857,16 @@
     }
   },
   "classe": {
+    "enseignantEnClasse": {
+      "present": "معلمك حاضر في الحصة.",
+      "presentTutoie": "معلمك حاضر في الحصة.",
+      "remplacant": "معلم بديل حاضر في الحصة.",
+      "pasEncore": "لم يصل معلمك إلى الحصة بعد.",
+      "pasEncoreTutoie": "لم يصل معلمك إلى الحصة بعد.",
+      "sorti": "معلمك ليس في الحصة الآن.",
+      "sortiTutoie": "معلمك ليس في الحصة الآن.",
+      "remplacantCherche": "المعلم ليس في الحصة الآن، ونبحث عن بديل."
+    },
     "entree": {
       "coursDans": "الدرس بعد ⁨{duree}⁩",
       "coursImminent": "الدرس بعد أقل من دقيقة",

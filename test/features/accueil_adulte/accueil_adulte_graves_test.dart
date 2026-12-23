@@ -10,6 +10,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
@@ -21,6 +22,7 @@ import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 
 import '../../support/demo/classe_demo.dart';
+import '../../support/fausse_presence_enseignant.dart';
 import '../../support/harnais.dart';
 
 const String _classe = 'classe-a1';
@@ -52,6 +54,7 @@ Future<int Function()> _monter(
   Size taille = const Size(390, 844),
   EtatDemoClasse etat = EtatDemoClasse.fenetreOuverte,
   List<Seance> seances = const <Seance>[],
+  bool? enseignant,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -82,6 +85,10 @@ Future<int Function()> _monter(
         horlogeGroupeProvider(_classe)
             .overrideWith((Ref _) => Stream<SessionClockVM>.value(horloge)),
         horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+        if (enseignant != null)
+          portSalleAttenteProvider.overrideWithValue(
+            FaussePresenceEnseignant(present: enseignant),
+          ),
         accesAppelantProvider.overrideWithValue(
           const AsyncData<AccesBeneficiaire?>(null),
         ),
@@ -150,6 +157,31 @@ void main() {
         ],
       );
       expect(annulee, findsNothing);
+    });
+  });
+
+  group('l enseignant est en classe', () {
+    final p = t.classe.enseignantEnClasse;
+    testWidgets(
+      'dit sur la carte ; « Séance en direct » seulement s il est la',
+      (WidgetTester tester) async {
+        await _monter(tester, etat: EtatDemoClasse.enDirect, enseignant: true);
+        expect(find.text(p.present), findsOneWidget);
+        expect(find.textContaining(t.classe.entree.enDirect), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await _monter(tester, etat: EtatDemoClasse.enDirect, enseignant: false);
+        expect(find.text(p.pasEncore), findsOneWidget);
+        expect(
+          find.textContaining(t.classe.entree.heureDuCours),
+          findsOneWidget,
+        );
+        expect(find.textContaining(t.classe.entree.enDirect), findsNothing);
+      },
+    );
+
+    testWidgets('salle fermee : rien', (WidgetTester tester) async {
+      await _monter(tester, etat: EtatDemoClasse.aVenir, enseignant: true);
+      expect(find.text(p.present), findsNothing);
     });
   });
 
