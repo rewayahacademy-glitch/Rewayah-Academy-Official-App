@@ -385,7 +385,7 @@
    "title": "Prices for online Quran classes | Rewayah Academy",
    "description": "Monthly prices, household discounts, paying in advance and a simulator to work out your family’s price, before tax.",
    "h1": "Quran class prices",
-   "intro": "The price per student and per month, before tax, and every discount. The final amount is shown to you before you pay.",
+   "intro": "The price of a place in a small class, per student, per month and before tax, with every discount. You see the final amount before you pay.",
    "sections": [
     {
      "id": "remises",
@@ -1720,6 +1720,13 @@
      "title": "Does choosing a schedule confirm a place?",
      "paragraphs": [
       "No. Choosing a schedule shows your preference, without reserving a place. The management then forms the class, appoints its teacher and writes to you at every step."
+     ]
+    },
+    {
+     "id": "en-classe",
+     "title": "Does each student have the teacher to themselves?",
+     "paragraphs": [
+      "No. Children’s classes have up to {enfants} students, adult classes up to {adultes}. Each student reads or recites in turn, and the teacher corrects them."
      ]
     },
     {
