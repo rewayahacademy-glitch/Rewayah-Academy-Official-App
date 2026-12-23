@@ -6,6 +6,23 @@
 - Valeurs lisibles par un programme : `docs/current/tarifs-2026-10-18.json`. L'application lit ses prix en base (politique commerciale publiée) ; le site public lit ce fichier.
 - Le directeur l'a dit : **c'est le dernier passage sur les tarifs**. Aucun agent ne change une valeur sans nouvelle décision datée.
 
+## Décision du directeur du 23/12/2026 (soir) : le cours individuel, 79 $ pour un enfant, 85 $ pour un adulte
+
+Directeur, 23/12/2026, relayé par le pilote : « C'est 3 séances de 45 minutes max pour $79 pour enfants, 85 pour adultes. » ; « pour le site, ça doit rester le groupe. Le reste, tu dois le proposer en premium, accessible sur demande à l'inscription. Sinon, par défaut, c'est les groupes. » Il décrit la classe d'enfants : « entre 3 et 5 enfants, à $55 par mois ».
+
+| Cours individuel | Décidé | En production le 23/12 | Ce qu'il faut |
+| :--- | :--- | :--- | :--- |
+| Prix, enfant (6-17 ans) | 79 $ par mois, hors taxes | 79 $ | Rien |
+| Prix, adulte | 85 $ par mois, hors taxes | 79 $ : un seul prix pour tous | Un second réglage : migration et page des Règles |
+| Séances | 3 par semaine | 2 | Changer la valeur : migration (réglage sans champ dans les Règles) |
+| Durée | 45 minutes au plus | 30 | Changer la valeur, de la même façon ; refuser plus de 45 |
+
+- **Remplace** le « 79 » unique, les 2 séances et les 30 minutes du 22/12. Rien n'est encore changé en production. En attendant, la direction peut déjà créer un cours aux bonnes valeurs en les écrivant à la main (prix, trois jours, 45 minutes).
+- **La classe reste le choix par défaut.** Le cours individuel est l'offre supérieure, sur demande, à l'inscription ; jamais au même rang. **Le site public le présente aussi, comme l'offre supérieure** (directeur, le même soir, relayé par le pilote à 17:38 UTC ; remplace « pour le site, ça doit rester le groupe ») ; il lit les réglages, jamais un montant écrit dans une page.
+- **La règle de paie ne change pas** (45 % enfant, 47 % adulte, ramené aux heures du mois) : 3,65 $ l'heure pour un enfant, 4,10 $ pour un adulte.
+- **« 3 à 5 enfants » : à confirmer.** Le réglage dit 4 au minimum, 5 places. Voir la décision ci-dessous, du même jour.
+- Parcours, écarts et image : `COURS-INDIVIDUEL/01-CONSTAT-ET-CHAINE.md`.
+
 ## Décision du directeur du 23/12/2026 : le minimum pour ouvrir une classe n'a qu'un réglage
 
 Directeur, 23/12/2026 : « Le minimum pour ouvrir une classe vaut 4 dans le réglage ; le site dit trois, des courriels disaient deux. Fais lire le réglage partout. »
