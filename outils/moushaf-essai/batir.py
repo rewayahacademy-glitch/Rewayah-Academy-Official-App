@@ -2,7 +2,7 @@
 
   python3 batir.py <sortie> <couvertures> <livres>
 
-<couvertures> : les images de `../couvertures/collection.cjs` (reliure-moushaf.png, jardin-lettres.png…).
+<couvertures> : les images de `../couvertures/collection.cjs`, le dossier d'une langue (<dossier>/fr : reliure-moushaf.png, jardin-lettres.png…).
 <livres> : un dossier par livre, exporté par la session des supports (001.png à 008.png, livre.json). Rien de tout cela ne se range dans le dépôt.
 """
 import glob, json, os, shutil, subprocess, sys

@@ -20,9 +20,10 @@ Page privée, sur le compte du directeur : https://claude.ai/artifact/QQLi96Ni3n
 
 ```bash
 export NODE_PATH=/opt/node22/lib/node_modules
+node ../couvertures/collection.cjs <png> 1 tous fr      # puis les convertir en webp, un seul dossier : <couvertures webp>/<style>-<livre>.webp
 node ecrans.cjs <copie de l'application> <couvertures webp> <ecrans> <classe/lettres-enfants-prof.webp>
 node lire.cjs <dossier de l'essai construit> <ecrans>
-python3 images.py <ecrans> <captures du jeu> <classe> <page>/images
+python3 images.py <ecrans> <captures du jeu> <classe> <page>/images   # et langue-<fr|en|es|pt|ar>.webp : une couverture dans les cinq langues
 cp page.html <page>/index.html          # et DM Sans, Plus Jakarta Sans dans <page>/polices/
 node voir.cjs <page> <vues>             # quatre tailles, clair et sombre, agrandir, choisir ; doit finir par « erreurs [] »
 ```

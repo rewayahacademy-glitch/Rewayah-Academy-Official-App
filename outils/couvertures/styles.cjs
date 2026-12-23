@@ -1,10 +1,14 @@
-const c=require('./couv.cjs'),m=require('./motifs.js'),{C,W,H,mot,titre,boite,caler,clip,defs,couronne}=c,{n,P,pt,g}=m,X=W/2,Y=H/2;
+const c=require('./couv.cjs'),m=require('./motifs.js'),{C,W,H,mot,titre,boite,legende,caler,clip,defs,couronne}=c,{n,P,pt,g}=m,X=W/2,Y=H/2;
 /* q : fond, nuit (creux), vif (relief), marque (accent), lav (filets), lav2, blanc */
 const Q={coran:{...C},
  violet:{...C,fond:'#6538E4',nuit:'#4E2983',vif:'#7A4BE6',marque:'#8652E6',lav:'#E8D8FF',papier:'#FBF9FF'},
  marque:{...C,fond:'#8652E6',nuit:'#6538E4',vif:'#7444E5',marque:'#8652E6',lav:'#F1E8FF',papier:'#FBF9FF'},
  lavande:{...C,fond:'#DCCAFD',nuit:'#C9AEFF',vif:'#D0B8FF',marque:'#8652E6',lav:'#4E2983',lav2:'#4E2983',blanc:'#4E2983',papier:'#FBF9FF',orn:'#DCCAFD'},
  nuit:{...C,fond:'#1D1433',nuit:'#110E20',vif:'#3A1F63',marque:'#8652E6',lav:'#DCCAFD'}};
+/* une couleur par livre : une paire (encre, teinte) de la table `teintesIdentite` de l'application (lib/core/theme/app_palette.dart), celle que `teinteCouverture` emploie déjà. Les autres tons en sont des mélanges */
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),melange=(a,b,t)=>'#'+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const paire=(e,t)=>({...C,fond:e,nuit:melange(e,'#000000',.3),vif:melange(e,t,.17),marque:melange(e,t,.42),lav:t,lav2:melange(t,'#ffffff',.4),papier:melange(t,'#ffffff',.72)});
+Object.assign(Q,{terre:paire('#A44422','#F8D9CE'),magenta:paire('#A92385','#F8CEED'),or:paire('#737318','#F8F8CE'),eau:paire('#1F6B97','#CEE9F8'),vert:paire('#197A5A','#CEF8EA'),roi:paire('#2444AE','#AFBFF4')});
 const contours=(cx,cy,a,h,k,e)=>m.egaux(m.amande(cx,cy,a,h,e),k);
 const fleuron=(x,y,q)=>g(`translate(${x} ${y})`,m.guirlande(84,6,2,[q.lav,q.lav,q.marque],2)+g('scale(-1 1)',m.guirlande(84,6,2,[q.lav,q.lav,q.marque],2)))+m.rosace(x,y,22,12,[q.lav,q.marque,q.nuit]);
 const S={
@@ -24,8 +28,13 @@ const S={
   s+=`<path d="${m.lobes(o1,.6)}" fill="${q.lav}"/><path d="${m.lobes(contours(X,Y,a-6,h-6,24,E),.6)}" fill="${q.vif}"/>${m.dansLobes(o1,X,Y,36,40,q.lav,q.lav)}<path d="${m.lobes(o2,.6)}" fill="${q.nuit}" stroke="${q.lav}" stroke-width="3"/>`;
   s+=m.guirlandeSur(m.amande(X,Y,a-72,h-79,E),16,7,[q.marque,q.marque,null,null],2,2);
   s+=`<path d="${m.lobes(o3,.6)}" fill="${q.fond}" stroke="${q.lav}" stroke-width="3"/>`;
-  const td=T.motif&&T.t2;if(T.motif)s+=T.motif(X,Y-(td?192:164),q,(T.kr||.78)*(td?.8:1));
-  s+=td?fleuron(X,Y+246,q)+titre(T.t1,X,Y-34,370,148,q.blanc,q.orn||q.marque)+titre(T.t2,X,Y+98,370,132,q.blanc,q.orn||q.marque):T.t2?fleuron(X,Y-226,q)+fleuron(X,Y+238,q)+titre(T.t1,X,Y-92,366,196,q.blanc,q.orn||q.marque)+titre(T.t2,X,Y+66,366,176,q.blanc,q.orn||q.marque):fleuron(X,Y+238,q)+titre(T.t1,X,Y+40,392,190,q.blanc,q.orn||q.marque);
+  const td=T.motif&&T.t2,o=q.orn||q.marque;
+  if(T.tr){if(T.motif)s+=T.motif(X,Y-(td?210:174),q,(T.kr||.78)*(td?.72:.96));
+   s+=td?titre(T.t1,X,Y-70,370,132,q.blanc,o)+titre(T.t2,X,Y+44,370,118,q.blanc,o)+legende(T.tr,X,Y+162,42,350,q.blanc)+fleuron(X,Y+252,q)
+    :T.t2?fleuron(X,Y-230,q)+titre(T.t1,X,Y-114,366,172,q.blanc,o)+titre(T.t2,X,Y+24,366,154,q.blanc,o)+legende(T.tr,X,Y+141,46,360,q.blanc)+mot(T.sous,X,Y+204,T.sr||32,'naskh',q.lav2)+fleuron(X,Y+251,q)
+    :titre(T.t1,X,Y+14,392,170,q.blanc,o)+legende(T.tr,X,Y+160,44,356,q.blanc)+fleuron(X,Y+248,q);return s}
+  if(T.motif)s+=T.motif(X,Y-(td?192:164),q,(T.kr||.78)*(td?.8:1));
+  s+=td?fleuron(X,Y+246,q)+titre(T.t1,X,Y-34,370,148,q.blanc,o)+titre(T.t2,X,Y+98,370,132,q.blanc,o):T.t2?fleuron(X,Y-226,q)+fleuron(X,Y+238,q)+titre(T.t1,X,Y-92,366,196,q.blanc,o)+titre(T.t2,X,Y+66,366,176,q.blanc,o):fleuron(X,Y+238,q)+titre(T.t1,X,Y+40,392,190,q.blanc,o);
   if(T.sous)s+=mot(T.sous,X,Y+(td?202:186),T.sr||36,'naskh',q.lav2);return s},
  /* 2. d'après son image : filets fins, coins coupés, rameaux, rosaces ; clair ou foncé */
  jardin(T,q=Q.coran,clair=true){const F=clair?q.nuit===C.nuit?C.fond:q.nuit:q.blanc,L=clair?q.marque:q.lav,V=clair?q.lav==='#4E2983'?'#C9AEFF':C.lav:q.marque,P0=clair?q.papier:q.fond,cL=clair?F:q.blanc,cO=clair?C.lav:q.orn||q.marque;let s=`<rect width="${W}" height="${H}" fill="${P0}"/>`;
@@ -38,14 +47,14 @@ const S={
   s+=rameau(158,1)+rameau(H-158,-1);
   const deux=!!T.t2,td=deux&&T.motif,y0=td?238:258,h0=td?560:deux?540:T.motif?540:500;s+=cadre(94,y0,W-188,h0,56)+gir(X,y0+5,320)+gir(X,y0+h0-5,320);
   if(T.motif)s+=T.motif(X,y0+(td?130:156),{...q,lav:L,lav2:F,blanc:cL,fond:P0,vif:clair?C.lav:q.vif,marque:clair?q.marque:q.marque,nuit:clair?P0:q.nuit},td?.84:1);
-  s+=td?titre(T.t1,X,y0+302,540,156,cL,cO)+titre(T.t2,X,y0+450,520,142,cL,cO):deux?titre(T.t1,X,y0+170,500,246,cL,cO)+titre(T.t2,X,y0+378,500,222,cL,cO):titre(T.t1,X,y0+(T.motif?385:250),560,T.motif?200:300,cL,cO);
-  const yb=y0+h0+54;s+=cadre(160,yb,W-320,118,32);if(T.sous)s+=mot(T.sous,X,yb+76,T.ss||50,'naskh',cL);return s},
+  s+=td?titre(T.t1,X,y0+302,540,156,cL,cO)+titre(T.t2,X,y0+450,520,142,cL,cO):deux&&T.tr?titre(T.t1,X,y0+142,500,216,cL,cO)+titre(T.t2,X,y0+326,500,196,cL,cO)+mot(T.sous,X,y0+474,46,'naskh',cL):deux?titre(T.t1,X,y0+170,500,246,cL,cO)+titre(T.t2,X,y0+378,500,222,cL,cO):titre(T.t1,X,y0+(T.motif?385:250),560,T.motif?200:300,cL,cO);
+  const yb=y0+h0+54,xb=T.tr?122:160;s+=cadre(xb,yb,W-2*xb,118,32);if(T.tr)s+=legende(T.tr,X,yb+59,54,W-2*xb-76,cL,true);else if(T.sous)s+=mot(T.sous,X,yb+76,T.ss||50,'naskh',cL);return s},
  /* 3. la trame d'étoiles et le coufique */
  etoiles(T,q=Q.coran){let s=`<rect width="${W}" height="${H}" fill="${q.fond}"/><path d="${m.trame8(W,H,150)}" fill="none" stroke="${q.marque}" stroke-width="3" opacity=".8"/><rect x="16" y="16" width="${W-32}" height="${H-32}" fill="none" stroke="${q.fond}" stroke-width="34"/>`;
   s+=`<rect x="30" y="30" width="${W-60}" height="${H-60}" fill="none" stroke="${q.lav}" stroke-width="5"/><rect x="45" y="45" width="${W-90}" height="${H-90}" fill="none" stroke="${q.lav}" stroke-width="1.6"/>`;
   s+=`<path d="${m.etoile8(X,Y,408,22.5)}" fill="${q.lav}"/><path d="${m.etoile8(X,Y,395,22.5)}" fill="${q.vif}"/><path d="${m.etoile8(X,Y,360,22.5)}" fill="${q.nuit}" stroke="${q.lav}" stroke-width="3"/>`;
   for(let i=0;i<8;i++){const p=P(X,Y,346,45*i);s+=m.rosace(p[0],p[1],15,8,[q.lav,q.marque,q.nuit])}
-  s+=T.t2?boite(X,Y-92,330,190,T.t1,['kufi',q.blanc])+boite(X,Y+62,390,170,T.t2,['kufi',q.blanc]):(T.motif?T.motif(X,Y-150,q,.72):'')+boite(X,Y+(T.motif?50:0),400,190,T.t1,['kufi',q.blanc]);if(T.sous)s+=mot(T.sous,X,Y+186,34,'naskh',q.lav2);return s},
+  s+=T.t2?boite(X,Y-92,330,190,T.t1,['kufi',q.blanc])+boite(X,Y+62,390,170,T.t2,['kufi',q.blanc]):(T.motif?T.motif(X,Y-150,q,.72):'')+boite(X,Y+(T.motif?50:0),400,190,T.t1,['kufi',q.blanc]);if(T.tr)s+=legende(T.tr,X,Y+182,42,380,q.blanc);else if(T.sous)s+=mot(T.sous,X,Y+186,34,'naskh',q.lav2);return s},
  /* 4. la lettre prend toute la page */
  lettre(T,q=Q.coran){let s=`<rect width="${W}" height="${H}" fill="${q.fond}"/><g opacity=".62">${couronne(X,Y+(T.motif?70:0),330,120,8,q.vif,q.vif,q.marque,22.5)}</g>`;
   s+=`<path d="${m.coupe(30,30,W-60,H-60,64)}" fill="none" stroke="${q.lav}" stroke-width="5"/><path d="${m.coupe(46,46,W-92,H-92,58)}" fill="none" stroke="${q.lav}" stroke-width="1.6"/>`;
@@ -53,8 +62,9 @@ const S={
   const fl=(y,z=1)=>g(`translate(${X} ${y})`,m.guirlande(200,11,3,[q.lav,q.lav,q.marque],3)+g('scale(-1 1)',m.guirlande(200,11,3,[q.lav,q.lav,q.marque],3)))+m.rosace(X,y,48,16,[q.lav,q.marque,q.nuit])+m.rosace(X-200,y,15,8,[q.lav,q.marque,q.nuit])+m.rosace(X+200,y,15,8,[q.lav,q.marque,q.nuit]);
   const o=q.orn||q.marque,om=q.ombre===undefined?q.nuit:q.ombre;
   const td=T.motif&&T.t2;if(T.motif)s+=T.motif(X,td?258:300,q,td?1.05:1.25)+fl(H-150);else s+=fl(176)+fl(H-176);
-  s+=td?titre(T.t1,X,Y-32,664,240,q.blanc,o,om)+titre(T.t2,X,Y+190,664,220,q.blanc,o,om):T.t2?titre(T.t1,X,Y-140,664,330,q.blanc,o,om)+titre(T.t2,X,Y+124,664,300,q.blanc,o,om):titre(T.t1,X,Y+(T.motif?90:0),680,330,q.blanc,o,om);
+  s+=td?titre(T.t1,X,Y-32,664,240,q.blanc,o,om)+titre(T.t2,X,Y+190,664,220,q.blanc,o,om):T.t2&&T.tr?titre(T.t1,X,Y-164,664,310,q.blanc,o,om)+titre(T.t2,X,Y+84,664,280,q.blanc,o,om):T.t2?titre(T.t1,X,Y-140,664,330,q.blanc,o,om)+titre(T.t2,X,Y+124,664,300,q.blanc,o,om):titre(T.t1,X,Y+(T.motif?90:0),680,T.tr?316:330,q.blanc,o,om);
+  if(T.tr)return s+legende(T.tr,X,T.motif?948:878,60,690,q.blanc,true,q.fond)+(T.motif?'':mot(T.sous,X,952,42,'naskh',q.lav2));
   if(T.sous)s+=mot(T.sous,X,H-(T.motif?232:262),T.ss||46,'naskh',q.lav2);return s}};
 const rendre=async(L,ech=1,dossier=__dirname+'/sorties')=>{require('fs').mkdirSync(dossier,{recursive:true});const {chromium}=require('playwright'),b=await chromium.launch(),p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:ech});await p.setContent(`<style>${c.css()}body{margin:0}svg{display:block}</style><div id="z"></div>`);
- for(const [nom,f] of L){defs.length=0;const s=f();await p.evaluate(([w,h,d,x])=>{document.getElementById('z').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${d}</defs>${x}</svg>`},[W,H,defs.join(''),s]);await p.evaluate(f=>Promise.all(f.map(x=>document.fonts.load(`20px "${x}"`,'ا'))),['zakhrfa','zakhrfa-pleine','kufi','naskh']);await p.evaluate(caler);await p.waitForTimeout(80);await p.screenshot({path:`${dossier}/${nom}.png`})}await b.close()};
+ for(const [nom,f] of L){defs.length=0;const s=f();await p.evaluate(([w,h,d,x])=>{document.getElementById('z').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${d}</defs>${x}</svg>`},[W,H,defs.join(''),s]);await p.evaluate(f=>Promise.all(f.map(x=>document.fonts.load(`${x==='dm'?600:400} 20px "${x}"`,x==='dm'?'Aé':'ا'))),['zakhrfa','zakhrfa-pleine','kufi','naskh','dm']);await p.evaluate(caler);await p.waitForTimeout(80);await p.screenshot({path:`${dossier}/${nom}.png`})}await b.close()};
 module.exports={S,Q,rendre};

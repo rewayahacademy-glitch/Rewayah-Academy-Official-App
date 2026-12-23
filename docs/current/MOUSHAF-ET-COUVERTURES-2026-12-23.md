@@ -46,13 +46,15 @@ al-Baqarah…) ; **60 phrases sur 61** mettent le bon verset en tête, en arabe 
 
 ## Les couvertures
 
-Fabrique : `outils/couvertures/` (voir son `LISEZ-MOI.md`). Cinq styles pour le Moushaf, trois pour toute la collection. **Avis donné au directeur : « la reliure » pour les deux Corans, « le jardin » pour les autres**, du violet clair
-(les lettres) au violet profond (le Coran), et papier clair pour ce qu'on vit chaque jour (ablutions, prière, invocations).
+Fabrique : `outils/couvertures/` (voir son `LISEZ-MOI.md`). Trois styles pour toute la collection. **Avis donné au directeur : « la reliure » pour les deux Corans, « le jardin » pour les six autres.** Il a répondu (vers 22 h UTC) : « c'est
+bien mais tu dois ajouter une traduction pour chaque nom en petits caractères sauf si l'app est en arabe, là pas besoin. Utilise des couleurs différentes pour chaque livre. » **Fait dans les trois styles** : une couleur par livre, prise dans la
+table des couvertures de l'application ; le violet reste au Coran. Il n'a pas encore choisi le style.
 
+- **Une image par langue** (huit livres, cinq langues) : l'application doit choisir l'image selon la langue de la personne. C'est le seul code que ces couvertures demandent.
 - **Format : 3 sur 4** (1500 sur 2000, webp, 2 Mo au plus). C'est le cadre exact de la bibliothèque (`VignetteRessource.rapport`) : une image plus haute y serait coupée en haut et en bas.
-- L'application sait déjà montrer une image de couverture déposée avec un document : **aucun code n'est nécessaire**.
+- L'application sait déjà montrer une image de couverture déposée avec un document ; il lui manque seulement le choix de la langue (ci-dessus).
 - Jamais de page du Coran, de personne ni d'animal sur une couverture. Aucun logo sur celle du Coran.
-- Les titres arabes sont ceux que propose la session des supports ; **le directeur doit les valider** avec le style.
+- Les titres arabes sont ceux que propose la session des supports ; **le directeur doit les valider** avec le style, ainsi que leurs traductions.
 - La police de son image ressemble à « خط الثلث المزخرف », partagée sur un forum sans licence écrite : elle n'est pas utilisée. Celle des couvertures, « Zakhrfa », vient du complexe du roi Fahd à Médine : usage, copie et diffusion libres,
   vente et modification interdites.
 
