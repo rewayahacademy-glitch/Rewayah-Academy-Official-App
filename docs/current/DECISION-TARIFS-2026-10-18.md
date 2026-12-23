@@ -18,7 +18,7 @@ Directeur, 23/12/2026, relayé par le pilote : « C'est 3 séances de 45 minutes
 | Durée | 45 minutes au plus | 30 | Changer la valeur, de la même façon ; refuser plus de 45 |
 
 - **Remplace** le « 79 » unique, les 2 séances et les 30 minutes du 22/12. Rien n'est encore changé en production. En attendant, la direction peut déjà créer un cours aux bonnes valeurs en les écrivant à la main (prix, trois jours, 45 minutes).
-- **La classe reste le choix par défaut.** Le cours individuel est l'offre supérieure, sur demande, à l'inscription ; jamais au même rang. Le site public ne montre que la classe.
+- **La classe reste le choix par défaut.** Le cours individuel est l'offre supérieure, sur demande, à l'inscription ; jamais au même rang. **Le site public le présente aussi, comme l'offre supérieure** (directeur, le même soir, relayé par le pilote à 17:38 UTC ; remplace « pour le site, ça doit rester le groupe ») ; il lit les réglages, jamais un montant écrit dans une page.
 - **La règle de paie ne change pas** (45 % enfant, 47 % adulte, ramené aux heures du mois) : 3,65 $ l'heure pour un enfant, 4,10 $ pour un adulte.
 - **« 3 à 5 enfants » : à confirmer.** Le réglage dit 4 au minimum, 5 places. Voir la décision ci-dessous, du même jour.
 - Parcours, écarts et image : `COURS-INDIVIDUEL/01-CONSTAT-ET-CHAINE.md`.

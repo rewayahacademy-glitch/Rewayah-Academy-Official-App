@@ -7,7 +7,8 @@ avec. » **Rien n'est codé. Rien ne se code avant son oui.**
 ## 0. Ce qu'il faut savoir d'abord
 
 - **Décidé le 23/12 au soir** : « 3 séances de 45 minutes max pour $79 pour enfants, 85 pour adultes » ; « proposer en premium, accessible sur
-  demande à l'inscription. Sinon, par défaut, c'est les groupes » ; le site public reste sur la classe. Source :
+  demande à l'inscription. Sinon, par défaut, c'est les groupes ». Le site public le présente aussi, comme l'offre supérieure ; la classe y
+  reste le choix par défaut. Réglages prêts, non installés : PR 1085. Source :
   `DECISION-TARIFS-2026-10-18.md`.
 - **En ligne depuis le 22/12, avec d'autres valeurs** : 79 $ pour tous, 2 séances de 30 minutes. Écarts au §1 bis.
 - **La direction peut en créer un. Une famille ne peut ni le voir, ni le demander.** C'est la lacune.
