@@ -213,8 +213,8 @@ et titre à copier, fichier dans Drive ou à télécharger) et **répondre** («
   courtes » du compte de l'académie, onze sujets, un document « Textes à copier » par sujet, un tableau général. L'outil `create_file` prend une référence
   `sha256:<empreinte>:<chemin>` ; **7,5 Mo au plus par fichier**. `publication/drive.py` refait les textes et le tableau ; **quand le plan change, `drive.py --dates`** rend les dates à écrire dans le tableau en ligne (le seul endroit du Drive qui en porte) ; les numéros des fichiers
   vont dans `drive.json`, **privé** (dépôt Hugging Face privé, à côté des vidéos), jamais dans ce dépôt public. Envois en nombre : un petit modèle, huit à la fois ; puis vérifier soi-même les tailles.
-- **Après chaque publication** : `python3 publication/voir.py v75=<adresse> …` dit si la vidéo est vraiment en ligne, ses réactions et l'instant de sa couverture. TikTok relit d'abord une vidéo
-  promotionnelle : son adresse ne vaut rien tant que l'outil la dit absente. Puis écrire les adresses dans la collection `publie` de la page (un document par vidéo : `tiktok`, `facebook`, `youtube`). La page les montre
+- **Après chaque publication** : `python3 publication/voir.py v75=<adresse> …` dit si la vidéo est vraiment en ligne, ses réactions et l'instant de sa couverture. L'adresse TikTok est
+  celle de `publicUrl`, quand Metricool dit `PUBLISHED` ; avant (`AWAITING_CONFIRMATION`), le numéro affiché est provisoire et faux. Puis écrire les adresses dans la collection `publie` de la page (un document par vidéo : `tiktok`, `facebook`, `youtube`). La page les montre
   aussitôt, avec « Copier le lien pour WhatsApp ».
 - **Lire ses choix** : outil `db_list` (serveur claude-artifacts), collection `avis` (un document par vidéo : `choix` vaut `garder` ou `revoir`, `note`). C'est la
   première chose à faire en ouvrant une session sur les vidéos : ce qui est « à revoir » passe avant toute nouvelle vidéo.

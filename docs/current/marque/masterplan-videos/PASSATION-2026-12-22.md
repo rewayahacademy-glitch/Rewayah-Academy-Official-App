@@ -84,8 +84,8 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - La pause est levée (le directeur, 23/12, 13 h 56 : il reste 90 % du quota). Il reste à faire : les adresses des vidéos publiées, après chaque sortie (`publication/voir.py`). Prévenir le pilote quand la page change.
 - **Le Drive dit la même chose que la page** (23/12, 18 h 57 : 116 lignes comparées une à une, aucun écart). Les dates n'y sont plus écrites que dans le tableau ; elles sont sorties des onze documents de textes. Après chaque
   changement du plan : `drive.py --dates` (marche en tête du fichier).
-- **TikTok relit avant de montrer** : en général une minute, parfois quelques heures (« Returned only after the post is published for public viewing and has passed TikTok's moderation », developers.tiktok.com). La 75, première vidéo
-  d'inscription déclarée promotionnelle, attendait encore 25 minutes après son envoi ; la 69 avait mis huit minutes.
+- **L'adresse TikTok d'une vidéo** : la lire dans `publicUrl`, quand Metricool dit `PUBLISHED`. Tant qu'il dit `AWAITING_CONFIRMATION`, le numéro qu'il montre est provisoire et faux. Erreur du 23/12 : la 75 était en ligne depuis
+  18 h 31 ; je l'ai crue absente pendant une heure, parce que je surveillais ce numéro provisoire.
 - **Ranger la série au milieu des courtes** (demande du directeur, 23/12) : décisions du pilote et sources citées dans `RANGEMENT-SERIE-2026-12-23.md`. Aucune date : ne rien réserver, ne rien déplacer.
 - **Le dépôt GitHub est public**, et c'est voulu par le directeur : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
 

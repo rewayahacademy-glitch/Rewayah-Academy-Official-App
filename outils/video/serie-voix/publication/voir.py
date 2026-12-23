@@ -1,10 +1,10 @@
 """Après une publication : la vidéo est-elle vraiment en ligne, et que voit-on ? Ne lit que des pages publiques, n'écrit rien.
 
-    python3 voir.py v75=https://www.tiktok.com/@rewayah.academy/video/7722568805755176978 v75=https://facebook.com/reel/1834322635359813 v69=https://www.youtube.com/shorts/j32mH3cwi-0
+    python3 voir.py v75=https://www.tiktok.com/@rewayah.academy/video/7722568836779642133 v75=https://facebook.com/reel/1834322635359813 v69=https://www.youtube.com/shorts/j32mH3cwi-0
 
 Pour chaque adresse : en ligne ou absente, l'heure de sortie, les réactions quand la page les donne, et l'instant du film montré en couverture (si `studio/out/vNN-fini.mp4` est là).
-TikTok relit d'abord une vidéo déclarée promotionnelle : Metricool dit alors `AWAITING_CONFIRMATION` et sa page répond « item doesn't exist ». N'écrire l'adresse sur la page du
-directeur que lorsque cet outil la dit en ligne. (L'adresse `oembed` de TikTok répond oui même pour un numéro inventé : elle ne prouve rien.)
+L'adresse TikTok à donner est `publicUrl`, quand Metricool dit `PUBLISHED`. Tant qu'il dit `AWAITING_CONFIRMATION`, le numéro qu'il montre est provisoire : sa page répond « item doesn't
+exist » alors que la vidéo est en ligne sous un autre (la 75, le 23/12/2026). L'adresse `oembed` de TikTok répond oui même pour un numéro inventé : elle ne prouve rien.
 Code de sortie : 0 si toutes sont en ligne, 1 sinon.
 """
 import html, io, json, os, re, subprocess, sys, tempfile
