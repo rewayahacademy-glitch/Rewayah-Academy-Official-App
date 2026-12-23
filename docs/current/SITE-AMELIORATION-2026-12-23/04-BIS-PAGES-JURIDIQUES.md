@@ -1,3 +1,5 @@
+**NE PAS FUSIONNER. Les pages juridiques appartiennent à la session Application. Ce brouillon ne sert que de relevé de défauts.**
+
 # Les pages juridiques en mots clairs, dans les cinq langues
 
 Suite du lot 4 (`04-LANGUES.md`), mise à part parce que ces textes engagent l'académie. Elle se pose sur #1068, qui attend l'accord du directeur.
