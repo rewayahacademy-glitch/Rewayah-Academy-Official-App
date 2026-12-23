@@ -1126,6 +1126,9 @@ class Traductions$connexion$fr {
 	/// fr: 'Un lien vient déjà de partir. Attendez un moment avant d'en demander un autre.'
 	String get erreurTropTot => 'Un lien vient déjà de partir. Attendez un moment avant d\'en demander un autre.';
 
+	/// fr: 'La connexion n'a pas abouti. Réessayez, ou demandez un nouveau lien.'
+	String get retourNonAbouti => 'La connexion n\'a pas abouti. Réessayez, ou demandez un nouveau lien.';
+
 	/// fr: 'Le lien ne peut pas partir pour l'instant. Réessayez quand la connexion sera revenue.'
 	String get horsLigne => 'Le lien ne peut pas partir pour l\'instant. Réessayez quand la connexion sera revenue.';
 

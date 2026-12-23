@@ -1726,6 +1726,7 @@
       "plusValablePhrase": "Ask the person who invited you to send it again."
     },
     "erreurTropTot": "A link has just been sent. Wait a moment before requesting another.",
+    "retourNonAbouti": "Sign-in didn't go through. Try again, or request a new link.",
     "horsLigne": "The link cannot be sent right now. Try again when the connection is back.",
     "controle": {
       "libelle": "Security check",
