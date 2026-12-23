@@ -39,4 +39,5 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 
 Une seule lumière pour toute l'image. Les yeux partent avant la tête, la tête avant le corps. Une pose se tient. On ne coupe personne au bord de l'image. Le Coran est en haut, dans son étui, personne ne
 joue à côté. Aucun sous-titre par-dessus l'objet qu'on doit voir. On montre où l'on est avant de se serrer sur les visages (sans la vue de dehors, un inconnu a cru
-qu'ils étaient assis derrière la table). Les mains d'une femme ne passent pas devant un homme, même son frère. Ce qu'on entend d'important se voit aussi : beaucoup regardent sans le son.
+qu'ils étaient assis derrière la table). Les mains d'une femme ne passent pas devant un homme, même son frère. Aucun mot qui a deux sens avec un objet de la
+scène : c'est toujours le mauvais que le spectateur entend. Un dessin du passé au trait seul « fait tutoriel » : lui donner ses couleurs et son décor. Les larmes coulent une ou deux fois par soir, jamais sur un rire. Ce qu'on entend d'important se voit aussi : beaucoup regardent sans le son.
