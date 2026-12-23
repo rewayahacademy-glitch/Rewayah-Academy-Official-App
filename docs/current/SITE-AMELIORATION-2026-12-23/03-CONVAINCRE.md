@@ -60,3 +60,37 @@ Rien d'autre ne change de place. Les prix, les remises et les délais sont toujo
 - Quatorze pages, cinq langues, de 320 à 1440 px (280 vues) : aucun texte ne déborde. Dix-huit pages, cinq langues, trois largeurs (270 vues) : aucun texte
   caché sous un autre élément.
 - Accueil français au téléphone : 12 926 px de haut, contre 13 696 avant, avec plus de réponses.
+
+## Captures
+
+**Premier écran, avant et après**
+
+![Premier écran, avant et après](captures/lot-3/1-premier-ecran.jpg)
+
+**Combien de temps pour les bases**
+
+![Combien de temps pour les bases](captures/lot-3/3-durees.jpg)
+
+**Comment ça marche, avant et après**
+
+![Comment ça marche, avant et après](captures/lot-3/4-comment-ca-marche.jpg)
+
+**Familles, avant et après**
+
+![Familles, avant et après](captures/lot-3/5-familles.jpg)
+
+**Arabe : le choix cachait le titre**
+
+![Arabe : le choix cachait le titre](captures/lot-3/6-arabe-prix.jpg)
+
+**Contact et Recrutement**
+
+![Contact et Recrutement](captures/lot-3/7-contact-recrutement.jpg)
+
+**Accueil au téléphone, avant et après**
+
+![Accueil au téléphone, avant et après](captures/lot-3/2-accueil-telephone.jpg)
+
+**Le dessin nouveau**
+
+![Le dessin nouveau](captures/lot-3/8-dessin-nouveau.jpg)
