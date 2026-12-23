@@ -1383,7 +1383,8 @@ SELECT pg_temp.vrai(:'r20_bloque' = 'calendrier_retrait_conflits' AND :'r20_libe
 -- cM : classe d'adultes de b8, creneau hebdomadaire a 15 h UTC ; ses seances des 4 prochaines semaines existent deja.
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
  (pg_temp.u('cM'), pg_temp.u('b8'), 'adulte', 5, 'Materialiseur CP',
-  EXTRACT(isodow FROM (pg_catalog.now() + interval '8 days') AT TIME ZONE 'UTC')::int, 15, 'UTC');
+  -- Jour de l'ecole (La Mecque), comme cN2, cT et cU : compte en UTC, il tombait la nuit sur celui de cT (16 h).
+  extract(isodow FROM pg_temp.auj() + 8)::int, 15, 'UTC');
 SELECT started_at AS t FROM public.sessions WHERE groupe_id = pg_temp.u('cM') AND started_at > pg_catalog.now() + interval '5 days'
  ORDER BY started_at LIMIT 1 \gset r21_
 SELECT (private.jour_academie_de(:'r21_t'::timestamptz) - pg_temp.auj()) AS dec \gset r21_
