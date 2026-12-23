@@ -1,6 +1,6 @@
 # Les pages de classe : comment elles sont faites
 
-Des pages normales, que l'enseignant partage comme le Coran de l'application : cinq livres, sans jeu et sans son. Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`.
+Des pages normales, que l'enseignant partage comme le Coran de l'application : six livres, sans jeu et sans son. Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`.
 **Rien d'ici n'est dans l'application.** Avant tout code : `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`, et l'accord du pilote.
 
 ## Ce qu'il y a ici
@@ -12,7 +12,9 @@ Des pages normales, que l'enseignant partage comme le Coran de l'application : c
 | `livres/grands-mots-*.json` | Le résultat : 341 pages pour les enfants, 173 pour les adolescents, 93 pour les adultes. Même format que `web/livres/madina15-*`, plus `largeurLigne`, `lignes` et `debuts` (la première page de chaque sourate) |
 | `lettres.json` | **Le livre des lettres**, étape 1 du programme : seize leçons, huit révisions, 400 lignes. Les mêmes lignes pour tous les âges, avec le même numéro. **À relire par un enseignant** |
 | `lettres.py`, `livres/lettres-*.json` | Contrôle le livre, et dit où finissent ses pages : 107 pour les enfants, 78 pour les adolescents, 54 pour les adultes |
-| `points.py`, `points.json` | La place des points ronds de chaque lettre, mesurée sur une image de la lettre. La police n'est ni ouverte ni modifiée |
+| `voyelles.json` | **Le livre des voyelles**, étape 2 du programme : vingt-huit leçons, quatorze révisions, 650 lignes, de la première voyelle à la lettre doublée. **À relire par un enseignant** |
+| `voyelles.py`, `livres/voyelles-*.json` | Contrôle le livre, et dit où finissent ses pages : 173 pour les enfants, 129 pour les adolescents, 87 pour les adultes |
+| `points.py`, `points.json` | La place des points ronds de chaque lettre et de chaque syllabe, et la largeur de chaque mot, mesurées sur une image. La police n'est ni ouverte ni modifiée |
 | `illustres.py`, `illustres.json` | **Les trois livres illustrés** : 13 pages pour les ablutions, 27 pour la prière, 19 pour les invocations. **À relire par un enseignant** |
 | `exporter.js` | Un livre en images, une par page : ce que la salle sait déjà partager |
 | `essai-application/` | L'essai fait sur une copie de l'application, pour photographier la vraie salle. En `.txt` exprès : ce n'est pas du code à livrer |
@@ -59,7 +61,7 @@ Sept pages d'enfant sont plus longues, pour garder le verset entier : 105:1, 89:
 ```
 python3 lettres.py controler lettres.json                 # à lancer après toute correction
 python3 lettres.py livres lettres.json livres             # refait les pages des trois tailles
-<python avec Pillow, numpy et scipy> points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf lettres.json points.json
+<python avec Pillow, numpy et scipy> points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf points.json lettres.json voyelles.json
 ```
 
 **Il se corrige à la main dans `lettres.json`, il ne se recompose plus** : l'enseignant dira « ligne 3 », et ce numéro doit rester. `composer` a servi une seule fois, pour la première version.
@@ -72,6 +74,43 @@ qui manquait : ghayn près de râ (l'élève francophone les confond), hâ près
 
 À dire par l'enseignant, sans rien changer aux pages : l'alif seul n'a pas de son, on dit son nom ; le ḍâd n'est pas un « d » épais, il a son propre point de sortie ; dans la révision 7, une ligne n'est pas toujours un seul
 point de sortie (qâf et kâf sont voisins, pas ensemble).
+
+## Le livre des voyelles
+
+```
+python3 voyelles.py controler voyelles.json points.json    # à lancer après toute correction
+python3 voyelles.py livres voyelles.json livres            # refait les pages des trois tailles
+```
+
+**Il se corrige à la main dans `voyelles.json`.** Un mot ou une syllabe jamais écrits avant demandent d'abord une mesure (`points.py`, plus haut) ; le contrôle le dit.
+
+- **« =mot » : un mot pris dans le Mushaf de l'application, au signe près.** Le programme refuse un mot qui n'y est pas. Le reste, ce sont nos syllabes : une lettre et sa voyelle, une syllabe fermée, un mot coupé en morceaux.
+- **Deux sortes de points.** Nos syllabes ont des points ronds (directeur, 22/12) ; un mot du Mushaf garde ses losanges, parce qu'on ne touche pas à son écriture. L'élève passe ainsi, sans rupture, du livre au Mushaf.
+- **Quinze lignes par séance**, toujours : d'abord ce qui est neuf, seul ; puis à côté de ce qu'on confond ; puis dans des mots ; à la fin, une ou deux lignes d'avant. La leçon 28 prend une ligne à chaque leçon :
+  **sa ligne 14 vient de la leçon 14**, on sait donc où revenir. La révision 14, celle du petit bilan, n'a que des lignes jamais lues, rangées comme les objectifs de l'étape (2.1 à 2.5).
+- **Autant que possible, une ligne est un vrai morceau du Coran** : « a lam tara kayfa », « iyyâka na'budu », « lam yalid wa lam yûlad ». Les autres rapprochent deux mots qui se ressemblent.
+- **Ce qu'on n'y trouve pas** : le nom d'Allah (son lam s'apprend à l'étape 3), un nom de prophète, l'alif de liaison, le ta marbouta, les petites lettres du Mushaf, une fusion entre deux lettres. Une seule exception, voulue par le
+  programme : « mâliki », avec son petit alif, à la leçon 14.
+- **Le ya.** Seul avec sa voyelle, il garde ses deux points, comme dans le livre des lettres ; à la fin d'un mot, il n'en a pas, comme dans le Mushaf. La leçon 9 montre les deux côte à côte. **À confirmer par le directeur.**
+- **Trois règles reçoivent leur nom** ce jour-là, en français et en arabe : « Brève ou longue » (leçon 14), « La qalqala » (17), « La chadda et la nasalisation » (24). Dans le livre des lettres : les révisions 4 et 7.
+
+Ce que le contrôle vérifie : l'ordre des séances est celui du programme ; aucune lettre, aucune voyelle, aucun signe n'arrive avant sa leçon ; chaque syllabe neuve ouvre sa leçon, y revient, et se lit au moins quatre fois dans le livre ; deux
+mots côte à côte se suivent vraiment dans le Mushaf, ou n'y sont jamais écrits l'un après l'autre d'une autre façon ; **lus d'un souffle, les mots gardent le son qu'on apprend** (après un tanwin ou un noun fermé, seulement une lettre de la gorge :
+devant les autres, le son change, et cela s'apprend à l'étape 4) ; **aucune suite de syllabes ne sonne mal**, en arabe, en français, en anglais ou en wolof, dans une ligne ou d'une ligne à la suivante ; toute ligne tient sur la page d'un enfant ; la
+leçon 28 et la révision 14 sont ce qu'elles disent.
+
+**Ce que le contrôle ne voit pas : le sens d'un verset coupé.** Avant de poser un morceau de verset, lire les mots d'avant et d'après : lu seul, dit-il encore ce que dit le Coran ?
+
+**Relu le 23/12 par un second agent, ligne par ligne et à voix haute** : aucune faute de voyelle, aucun mot mal coupé, et trente-neuf remarques, presque toutes suivies le jour même (88 lignes changées, avec celles que cette relecture a fait trouver).
+
+- **Neuf versets étaient coupés au mauvais endroit, et cinq autres prêtaient à confusion.** « Hum yahzanûn », sans son « wa lâ », disait « ils sont affligés » au lieu de « ils ne seront pas affligés » ; « wa huwa bikulli chay' », sans « 'alîm », disait
+  « Il est en toute chose ». Tous les morceaux de versets ont ensuite été relus dans leur contexte, un par un.
+- **Des syllabes sonnaient mal** : un francophone dit le ghayn comme un « r ». Le programme écoute maintenant avec trois oreilles, et d'une ligne à la suivante.
+- **Des trous** : « aw » et « ay » à côté de « oû » et « î » (leçon 15) ; la lettre simple à côté de la lettre doublée, « nazala, nazzala » (21) ; « ba, bâ, ban » (18) ; les lettres qui ne rebondissent pas, à côté de celles
+  qui rebondissent (17) ; « lâ », lettre par lettre (11).
+
+**Un enseignant doit encore le relire**, et une oreille wolof, poular et hassanophone. À dire par l'enseignant, sans rien changer aux pages : « iyyâka » a un y doublé, « î-yâ-ka » change la parole ; « sabab-nâ », de la sourate 80, se
+dit avec un ṣâd : avec un sîn, c'est « nous avons insulté ».
 
 ## Les livres illustrés
 
@@ -118,6 +157,6 @@ Tailles relevées ainsi le 23/12/2026, en points : élève au téléphone (390) 
 
 ## Contrôler
 
-`node outils/supports-vivants/essais/classe.js <adresse de la page>` ouvre les cinq livres sur sept écrans : 846 pages de texte, 708 pages illustrées et 30 pages de garde (toutes les versions). Aucun mot coupé, rien qui se touche, le texte entier et dans l'ordre, aucune page qui finit là où l'on ne s'arrête pas ; pour les pages illustrées, un dessin assez grand et des lignes qui finissent au même endroit partout.
+`node outils/supports-vivants/essais/classe.js <adresse de la page>` ouvre les six livres sur sept écrans : 1 235 pages de texte, 708 pages illustrées et 36 pages de garde (toutes les versions). Aucun mot coupé, rien qui se touche, le texte entier et dans l'ordre, aucune page qui finit là où l'on ne s'arrête pas ; pour les pages illustrées, un dessin assez grand et des lignes qui finissent au même endroit partout.
 
 **Ce que cela ne prouve pas** : qu'un enfant de six ans lit bien à cette taille, sur son téléphone ; qu'il comprend un dessin du premier coup ; que les lignes et les gestes sont justes. Cela, c'est un enfant et un enseignant qui le diront.

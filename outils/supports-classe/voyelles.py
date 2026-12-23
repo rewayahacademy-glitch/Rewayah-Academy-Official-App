@@ -10,8 +10,11 @@ Les lignes sont dans `voyelles.json`, qui fait foi ; on les corrige la, a la mai
 L'ordre est celui de docs/current/pedagogie/PROGRAMME-SEANCE-PAR-SEANCE.md. Rien n'est copie d'un livre. Les regles :
  1. rien avant sa lecon : ni une lettre, ni une voyelle, ni un signe ; 2. chaque syllabe neuve ouvre sa lecon, y revient, et revient dans les revisions ;
  3. la derniere ligne d'une lecon est toujours une ligne d'avant ; 4. jamais deux fois la meme ligne dans une seance ;
- 5. deux mots cote a cote se suivent vraiment dans le Mushaf, ou n'y sont jamais ecrits l'un apres l'autre d'une autre facon ;
- 6. aucune suite genante, a l'oeil ou a l'oreille ; ni le nom d'Allah (l'etape 3 apprend son lam), ni un nom de prophete ; 7. toute ligne tient sur la page d'un enfant.
+ 5. deux mots cote a cote se suivent vraiment dans le Mushaf, ou n'y sont jamais ecrits l'un apres l'autre d'une autre facon ; lus d'un souffle, ils gardent le son qu'on leur
+    apprend : apres un tanwin ou un noun ferme, seulement une lettre de la gorge (les autres changent le son, c'est l'etape 4) ;
+ 6. aucune suite genante, a l'oeil ou a l'oreille, dans une ligne ou d'une ligne a la suivante ; ni le nom d'Allah (l'etape 3 apprend son lam), ni un nom de prophete ;
+ 7. toute ligne tient sur la page d'un enfant ; 8. la lecon 28 prend une ligne a chaque lecon, dans l'ordre ; la revision 14 (le petit bilan) n'a que des lignes jamais lues.
+Ce que ce programme ne voit pas : le sens d'un verset coupe. « La yuhibbu », sans son sujet, ou « bikulli chay' », sans « 'alim », disent autre chose que le Coran. Cela se relit a la main.
 """
 import glob, json, os, sys, unicodedata
 from collections import Counter
@@ -25,16 +28,20 @@ SEANCES = "L1 L2 R1 L3 L4 R2 L5 L6 R3 L7 L8 R4 L9 L10 R5 L11 L12 R6 L13 L14 R7 L
 NEUVES = {1: ("ءبتثجحخ", A), 2: ("دذرزسش", A), 3: (FIN, A), 4: (DEBUT, I), 5: (FIN, I), 6: (DEBUT, U), 7: (FIN, U)}
 SEUL = {"مَٰلِكِ"}  # le seul petit alif de l'etape : le programme le demande a la lecon 14
 # Deux mots tres courts, ecrits ailleurs dans le Mushaf avec une petite lettre ou un autre signe : relus, ils ne trompent personne.
-RELUS = {("بِهِ", "مِنَ"), ("إِنَّا", "إِلَّا"), ("عَلِمَ", "عَلِيمٌ")}
+RELUS = {("إِنَّا", "إِلَّا"), ("عَلِمَ", "عَلِيمٌ")}
 SANS = "ٱللَّه لِلَّه نُوح هُود لُوط شُعَيۡب صَالِح يُوسُف يُونُس ءَادَم مُحَمَّد أَيُّوب يَعۡقُوب مُوس عِيس إِبۡلِيس فِرۡعَوۡن جَهَنَّم سَقَر عَذَاب ثَمُود لَعۡن قَتَل قُتِل كَفَر رَفَث".split()
 # A l'oeil : les suites de `lettres.py`, et ce que des lettres avec leur voyelle ajoutent (mots grossiers, ou tristes, qu'une classe entendrait).
 GENANTES_2 = """زك زن زق فرخ صرم جلق جلخ قود ديث لعن شيط صنم وثن شرك سحر صلب ذبح سرق كذب طبن تبن كحب كهب قهب بغي فجر رجس نحس ظلم حرق قرف دنس خبث غضب بغض هلك ذنب عذب سجن شام باس مرض وجع وسخ قمل دود جيف دفن قبر
 خطف نهب ضرب جرح دمر هدم خسر فشل كسل جهل حقر خجل ندم خوف رعب فزع هرب غرق شنق خنق ذعر جبن بخل طمع حسد غيظ كره مكر غدر خدع زور عيب عار سوا مات شيع يسه يسع""".split()
-# A l'oreille : ce qu'une classe entend si l'on lit la ligne d'un trait (francais, anglais, arabe parle, wolof). Les lettres qu'un debutant confond sonnent pareil.
+# A l'oreille : ce qu'une classe entend si l'on lit la ligne d'un trait (francais, anglais, arabe parle, wolof). Trois oreilles, parce qu'on ne confond pas les memes lettres partout :
+# le debutant francophone (tha = s, ghayn = g) ; l'Afrique de l'Ouest et le Maghreb (tha = t, dhal et dha = d, ghayn = r, qaf = g) ; et tha = t avec dha = z.
 SON = dict(zip("ءبتثجحخدذرزسشصضطظعغفقكلمنهوي", ["", "b", "t", "s", "j", "h", "x", "d", "z", "r", "z", "s", "S", "s", "d", "t", "z", "", "g", "f", "k", "k", "l", "m", "n", "h", "w", "y"]))
+OREILLES = [SON, {**SON, "ث": "t", "ذ": "d", "ظ": "d", "غ": "r", "ق": "g"}, {**SON, "ث": "t", "ذ": "d", "غ": "r"}]
 OREILLE = """kaka kiki zizi zuzu bita biti bitu buta buti Sata Sati Siya Siyi Siyu Sia Sita Siti Situ Sida futa futu futi nika niki niku naka naku nuka nuku kuya kuyi kuyu sida dika diki diku faka faki faku fuka fuki
-fika tita titi titu tuti niga nigi nigu naga nazi nazu kata kati katu kita kuta kusa kusi kusu kasa kisa zuba zubi zubu ziba zibi zibu zaba zabi zabu tiza tizi tizu tuzu taza zuka zuku zuki zika zaka zana zina zuna
+fika tuti niga nigi nigu naga nazi nazu kata kati katu kita kuta kusa kusi kusu kasa kisa zuba zubi zubu ziba zibi zibu zaba zabi zabu tiza tizi tizu tuzu zuka zuku zuki zika zaka zana zina zuna
 bubu baza bazi buza buzu biza bizi jiza jizi juza xara xari xaru xura xiri xaya fasa fasu suka suki siki pipi kaga kagi kugi kiga tufu tafa tafi tufa""".split()
+RIEN = {"بُ بُو", "ذُ ذُو"}  # « boubou », « zouzou » : rien de genant, et ces deux lignes ouvrent la lecon du waw
+GORGE = set("ءأإهعحغخ")
 
 
 def lettres_de(m):
@@ -95,14 +102,27 @@ def niveau_syllabe(x):
     return niveau(x)
 
 
+def syllabe(x):
+    """(la lettre, sa voyelle) d'une syllabe ouverte, courte ou longue ; None pour le reste."""
+    L = lettres_de(x)
+    if x[0] == "=" or L[0][1] not in (A, I, U) or len(L) > 2 or (len(L) == 2 and (L[1][1] or L[1][0] not in "اوي")):
+        return None
+    return ("ء" if L[0][0] in "أإ" else L[0][0], {A: "a", I: "i", U: "u"}[L[0][1]])
+
+
 def genante(l):
-    """Une ligne de syllabes seules : ce qu'elle donne a l'oeil, et a l'oreille."""
-    lettre = lambda x: "ا" if x[0] in "أإء" else x[0]
-    s = "".join(map(lettre, l))
-    son = "".join(SON["ء" if x[0] in "أإ" else x[0]] + {A: "a", I: "i", U: "u"}.get(x[1:2], "") for x in l)
+    """Des syllabes lues l'une apres l'autre : ce qu'elles donnent a l'oeil, et a l'oreille."""
+    s = "".join("ا" if c == "ء" else c for c, _ in l)
     if len(set(s)) == 1:
         s = ""  # la meme lettre, ses trois voyelles : seule l'oreille compte
-    return next((g for g in GENANTES + GENANTES_2 if g in s), None) or next((g for g in OREILLE if g in son), None)
+    vu = next((g for g in GENANTES + GENANTES_2 if g in s), None)
+    return vu or next((g for o in OREILLES for g in OREILLE if g in "".join(o[c] + v for c, v in l)), None)
+
+
+def fin_fermee(m):
+    """La lettre sans voyelle qui finit un mot ; un tanwin finit par un noun."""
+    L = lettres_de(m[:-1] if m.endswith(AN + "ا") else m)
+    return "ن" if set(L[-1][1]) & {AN, IN, UN} else L[-1][0] if S in L[-1][1] else None
 
 
 def mushaf():
@@ -158,9 +178,18 @@ def controler(fichier, points):
                 dit(u, f"ligne {i} : trop large pour la page d'un enfant")
             if all(x[0] != "=" and len(lettres_de(x)) == 1 for x in l):
                 total.update(l)
-                g = genante(l) if not (lecon and k <= 7 and i <= 6) and l != "ق ط ب ج د".split(" ") else None
+            Y = [syllabe(x) for x in l]
+            g = genante(Y) if None not in Y and u["lignes"][i - 1] not in RIEN else None
+            if g:
+                dit(u, f"ligne {i} : une suite genante, {' '.join(l)} ({g})")
+            avant = [syllabe(x) for x in L[i - 2]] if i > 1 else [None]
+            if not g and None not in Y + avant and len({c for c, _ in Y}) > 1 and len({c for c, _ in avant}) > 1:
+                g = next((g for a in (1, 2) for b in (1, 2) for g in [genante(avant[-a:] + Y[:b])] if g), None)
                 if g:
-                    dit(u, f"ligne {i} : une suite genante, {' '.join(l)} ({g})")
+                    dit(u, f"de la ligne {i - 1} a la ligne {i} : une suite genante ({g})")
+            for x, y in zip(l, l[1:]):
+                if x[0] == y[0] == "=" and fin_fermee(x[1:]) == "ن" and y[1] not in GORGE:
+                    dit(u, f"ligne {i} : lu d'un souffle, le noun de {x[1:]} change devant {y[1:]}")
             if len(l) > 1 and all(x[0] == "=" for x in l):
                 W = tuple(x[1:] for x in l)
                 tous += 1
@@ -187,6 +216,9 @@ def controler(fichier, points):
     for n, l in enumerate(par["L28"]["lignes"], 1):
         if l not in par[f"L{n}"]["lignes"]:
             F.append(f"L28 : la ligne {n} ne vient pas de la lecon {n}")
+    for l in par["R14"]["lignes"]:
+        if any(l in u["lignes"] for u in U_ if u["code"] != "R14"):
+            F.append(f"R14 : une ligne deja lue, {l}")
     print("\n".join(F) or f"TOUT PASSE : {len(U_)} seances, {sum(len(u['lignes']) for u in U_)} lignes, {len({x for u in U_ for l in u['lignes'] for x in l.split(' ') if x[0] == '='})} mots du Mushaf ; {vraies} lignes sur {tous} se suivent vraiment dans le Mushaf")
     return not F
 

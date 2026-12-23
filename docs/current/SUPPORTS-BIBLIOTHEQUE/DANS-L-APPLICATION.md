@@ -9,7 +9,7 @@ une copie à part, avec le vrai livre à grands mots, sur 390 et 1280. **Rien n'
 |---|---|---|
 | **Partager n'importe quel document à pages** : l'ouvrir depuis la Bibliothèque de la salle, la classe suit, tourner la page, le pointeur, l'écriture, agrandir | `SupportDeSalle`, `features/salle_seance/lecteur_support.dart` | Chaque support devient un document de cette liste. **Essayé** : le livre à grands mots s'ouvre, l'élève suit, et la page s'arrête au-dessus des boutons du téléphone. Rien à changer dans la salle |
 | **La place exacte de la classe, document par document** | table `classe_position_support`, installée en production (vérifié le 23/12) ; `features/salle/reprise_support.dart` | L'enseignant rouvre à la page exacte. **Essayé** : la classe s'était arrêtée page 27, le livre s'ouvre page 27. La page du grand mushaf n'est pas touchée |
-| **Un lecteur de pages en images** | `SupportDeSalle.images` | Les lettres, les ablutions, la prière et les invocations : tout, sauf le Coran. **Essayé le 23/12 avec les vrais livres, sans changer une ligne de l'application** : ouvrir, suivre, tourner, rouvrir à la bonne page |
+| **Un lecteur de pages en images** | `SupportDeSalle.images` | Les lettres, les voyelles, les ablutions, la prière et les invocations : tout, sauf le Coran. **Essayé le 23/12 avec les vrais livres, sans changer une ligne de l'application** : ouvrir, suivre, tourner, rouvrir à la bonne page |
 | Le dessin d'une page du mushaf : cadre, cartouche, numéros de versets | `features/tc_mushaf/page_madina_15.dart` | Il dessine déjà une page de quatre à huit lignes. On lui donne d'autres pages, pas un autre lecteur |
 | Le moteur des livres : fichiers gardés sur l'appareil | `core/livres/`, `web/livres/` | Trois livres de plus, de 53 à 60 Ko chacun, prêts : `outils/supports-classe/livres/` |
 | L'âge de la classe | la catégorie de la classe | Il choisit la taille au départ |
@@ -22,7 +22,7 @@ une copie à part, avec le vrai livre à grands mots, sur 390 et 1280. **Rien n'
 3. **La phrase de la Bibliothèque** : « La classe voit la page 27 » ne dit rien à personne. Dire la sourate et le verset, la leçon et la ligne, ou le geste : chaque livre porte déjà ces mots, page par page (`debuts` pour le
    Coran, `reperes` dans `livre.json` pour les livres en images).
 4. **Le point de fin de séance** retient une page du grand mushaf : l'application la remplit seule, d'après le verset à l'écran. L'enseignant n'a rien à chercher.
-5. **Ranger les images des quatre autres livres** (lettres, ablutions, prière, invocations) avec les fichiers de la Bibliothèque, et les donner à la salle. Le programme qui les fabrique existe
+5. **Ranger les images des cinq autres livres** (lettres, voyelles, ablutions, prière, invocations) avec les fichiers de la Bibliothèque, et les donner à la salle. Le programme qui les fabrique existe
    (`outils/supports-classe/exporter.js`) : une image par page, 1200 sur 2040, environ 200 Ko chacune avant compression. L'âge de la classe choisit la taille ; garçon ou fille, homme ou femme : à choisir au départ, l'enseignant peut changer.
    En images, le titre reste en français : une langue de plus, c'est une série de plus.
 6. Une couverture par livre, et les textes dans les cinq langues.
@@ -36,7 +36,7 @@ défaut aujourd'hui. La page en image laisse une bande libre en haut : la poser 
 
 | Écran | Aujourd'hui | Proposé | La demande |
 |---|---|---|---|
-| Bibliothèque de la salle | Le Coran, et les documents déposés | S'ajoute « Coran aux grands mots », puis les lettres, la prière et les invocations | « que l'enseignant puisse les partager en classe comme le Moussaf actuel » (23/12) |
+| Bibliothèque de la salle | Le Coran, et les documents déposés | S'ajoute « Coran aux grands mots », puis les lettres, les voyelles, la prière et les invocations | « que l'enseignant puisse les partager en classe comme le Moussaf actuel » (23/12) |
 | Salle, classe d'enfants | Quinze lignes pour tous | Dans Al-Fatiha et le juz 'Amma, les grands mots sont proposés d'abord ; le mushaf reste à côté | « des caractères adaptés aux différents âges » (23/12) |
 | Lecteur du Coran, « Lecture agrandie » | Un texte qui défile, à agrandir soi-même | Pour ces mêmes sourates : des pages à grands mots, qu'on tourne. Ailleurs : rien ne change | « comme un Coran normal, mais hyper agrandi » (22/12) |
 
@@ -54,6 +54,6 @@ défaut aujourd'hui. La page en image laisse une bande libre en haut : la poser 
 
 ## L'ordre proposé, un petit lot à la fois
 
-1. Le Coran aux grands mots dans la salle, en document. 2. Le même dans le lecteur personnel. 3. Les livres en images (lettres, ablutions, prière, invocations), un seul lot, une fois relus par un enseignant. 4. Les couvertures et les cinq langues. 5. L'arrêt exact pour l'élève (base).
+1. Le Coran aux grands mots dans la salle, en document. 2. Le même dans le lecteur personnel. 3. Les livres en images (lettres, voyelles, ablutions, prière, invocations), un seul lot, une fois relus par un enseignant. 4. Les couvertures et les cinq langues. 5. L'arrêt exact pour l'élève (base).
 
 Chaque lot part d'une branche neuve tirée de `main`. Mêmes fichiers que la session de l'application (salle, lecteur) : c'est le pilote qui dit qui passe, et quand.

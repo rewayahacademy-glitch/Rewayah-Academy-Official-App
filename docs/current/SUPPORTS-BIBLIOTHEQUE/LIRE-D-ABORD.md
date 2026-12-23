@@ -20,6 +20,7 @@ Le même message confie le suivi et les décisions de toutes les sessions au pil
 | a | **Le Coran aux grands mots** : Al-Fatiha et le juz 'Amma | Les trois livres sont composés, contrôlés, et photographiés dans la vraie salle (copie à part). La taille est à choisir |
 | b | **Le livre des lettres**, étape 1 du programme | **Complet** : seize leçons et huit révisions, 400 lignes, dans l'ordre du programme ; 107, 78 et 54 pages selon la taille. Contrôlé par programme, relu par un second agent. **Un enseignant doit le relire** |
 | c | **Les ablutions et la prière illustrées**, fin de la prière comprise | **Dessinées** : 13 pages et 27 pages, un geste, un dessin, une parole ; garçon et fille, homme et femme, aux ablutions comme à la prière. Les gestes suivent le livret du cheikh Ibn Baz, point par point. Relues par un second agent : 36 remarques, corrigées. **À relire par un enseignant** |
+| b2 | **Le livre des voyelles**, étape 2 du programme, jusqu'à la chadda (pilote, 23/12, 15 h 32) | **Complet** : vingt-huit leçons et quatorze révisions, 650 lignes ; 173, 129 et 87 pages selon la taille. Les 420 mots sont pris dans le Mushaf de l'application, sans changer un signe ; deux lignes de mots sur trois sont un vrai morceau du Coran. Contrôlé par programme. Relu par un second agent : 39 remarques, 88 lignes changées, dont neuf versets coupés au mauvais endroit. Essayé dans la vraie salle (copie à part). **Un enseignant doit le relire** |
 | d | **Les invocations de tous les jours** | **Dessinées** : 19 pages, une parole chacune, avec un dessin qui dit quand. Trois points « à confirmer » : le salut, la parole d'avant les toilettes, et le petit signe de « Rabbi » (`INVOCATIONS-QUOTIDIENNES.md`) |
 
 Tout se feuillette sur la page privée, « Les pages pour la classe » (https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). **Rien n'est dans l'application**, et aucun enfant n'a essayé.
@@ -34,11 +35,13 @@ lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ic
 1. **La même page pour toute la classe.** Mêmes lignes, sur un téléphone comme sur un ordinateur : quand l'enseignant dit « la troisième ligne », c'est la même pour chacun. La page est
    donc un dessin, mis à l'échelle de l'écran ; elle ne se recompose jamais.
 2. **L'âge change la taille des caractères et le nombre de lignes, jamais le contenu.** Chaque livre retient sa page exacte, classe par classe : l'application sait déjà le faire (`DANS-L-APPLICATION.md`). En
-   changeant de taille, on garde l'endroit : le verset, la ligne de la leçon, la page illustrée. **Dans les lettres, l'endroit se dit « leçon 3, ligne 5 »**, jamais « page 9 » : la page change avec la taille, pas la ligne.
+   changeant de taille, on garde l'endroit : le verset, la ligne de la leçon, la page illustrée. **Dans les lettres et les voyelles, l'endroit se dit « leçon 3, ligne 5 »**, jamais « page 9 » : la page change avec la taille, pas la ligne.
+   **Un écart avec le cahier des charges** (`CONTENUS-ATTENDUS.md`, partie 2) : il voulait un seul livre, des pages numérotées à la suite, et des lignes comptées page par page. Ici, chaque étape est un livre à part, dont les pages
+   repartent de 1, et les lignes se comptent par leçon : avec trois tailles, c'est la seule façon que « ligne 5 » soit la même pour tous. À confirmer par le pilote.
 3. **Elle s'ouvre et se tourne comme le Coran de l'application** : même papier, même cadre, même cartouche, mêmes numéros de versets.
 4. **Une page finit avec un verset.** Un verset plus long qu'une page se coupe seulement à un signe de pause du mushaf ; sans signe, il reste entier, et la page porte quelques lignes de plus. Quatre coupures en tout, chez les
    enfants seulement ; relues le 23/12 (`outils/supports-classe/LISEZ-MOI.md`), à confirmer par un enseignant. En haut de chaque page : la sourate et ses versets.
-5. Le texte du Coran n'est jamais retapé. Les lettres seules ont des points ronds (directeur, 22/12) ; dans le Coran, ils gardent la forme du mushaf.
+5. Le texte du Coran n'est jamais retapé. Les lettres seules et les syllabes ont des points ronds (directeur, 22/12) ; dans le Coran, et dans un mot du Coran, ils gardent la forme du mushaf.
 6. **Une page illustrée : un geste, un dessin, une parole.** Des silhouettes sans yeux ni expression ; aucune parole dans le dessin ; la femme prie comme l'homme (cheikh Ibn Baz, `REFERENCES-LECONS-VIVANTES.md`) ; le
    vêtement d'un homme s'arrête au milieu du tibia ; en bleu, là où l'eau doit passer. Ce qu'on dit en changeant de position est écrit au-dessus du dessin, avec « en levant les mains » ou « sans lever les mains ».
 
@@ -88,7 +91,8 @@ Images : `images/tailles-telephone.webp`, `images/tailles-ordinateur.webp`. À f
 - **La petite leçon après le cours** : sa durée visée (cinq minutes pour les petits) est un réglage de la direction, jamais un chiffre écrit dans le code.
 - **L'élève qui s'enregistre pour que l'enseignant l'écoute** : pas dans la première version.
 - **Son** : l'ordre d'enregistrement est fixé (lettres, voyelles, Al-Fatiha et les trois dernières sourates, paroles de la prière, invocations, puis d'Al-Masad à Az-Zalzalah).
-- **À relire par le directeur** : la place de la hamza dans la première leçon ; le ya isolé, avec ou sans ses points, dans sa leçon (le livre suit le programme : hamza dès la leçon 1, ya avec ses deux points).
+- **À relire par le directeur** : la place de la hamza dans la première leçon ; le ya isolé, avec ou sans ses points, dans sa leçon (le livre suit le programme : hamza dès la leçon 1, ya avec ses deux points). Et pour l'étape 2 : l'ordre des voyelles et des règles (celui du programme) ; le ya sans
+  points à la fin d'un mot, comme dans le Mushaf ; le nom arabe des règles nommées (« al-madd at-tabî'î », « al-qalqala », « ach-chadda wal-ghunna », ou « at-tachdîd wal-ghunna », et, dans les lettres, « at-tafkhîm wat-tarqîq », « makhârij al-hurûf »).
 - **Il devait déposer** dans Google Drive une transcription de Nour al-Bayân, comme modèle de progression seulement (le livre est protégé, on ne le copie pas).
 
 La seule question de ce plan (« le Coran de l'enfant muet, ou une récitation publique ? ») a reçu sa réponse le 22/12 : al-Minshâwî, « elle est bonne ». En classe, les pages sont muettes.
