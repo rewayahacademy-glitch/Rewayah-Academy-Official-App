@@ -87,10 +87,18 @@ qui est la porte du logo, et les captures ne se retournent jamais. La page du Co
 
 ## Texte courant
 
-- Coupure ordinaire (`text-wrap: wrap`), qui remplit chaque ligne. Chrome coupait trop tôt en mode `pretty` : sur l'accueil en grand écran, 38 coupures précoces avant le changement ; 5 après, toutes voulues (titres équilibrés, phrases posées sur deux lignes). `balance` reste réservé aux titres et aux phrases de bande.
+- Coupure ordinaire (`text-wrap: wrap`), qui remplit chaque ligne. Chrome coupait trop tôt en mode `pretty` : sur l'accueil en grand écran, 38 coupures précoces avant le changement ; 5 après, toutes voulues (titres équilibrés, phrases posées sur deux lignes). `balance` reste réservé aux titres, aux phrases de bande et aux paragraphes centrés (23/12/2026 : sans bord pour guider l'œil, une dernière ligne d'un mot se voit).
 - Un mot court ne se coupe pas à son trait d'union (« peut-il », « rendez-vous »), ni une durée (« 1 h 30 ») : `typographie_finale`, à la toute fin.
 - Espaces insécables posés au build (`texte_html`) : petits mots liés au mot suivant, nombres à leur unité, dernier mot jamais seul. Un bloc insécable ne dépasse pas 24 signes, et le dernier mot ne rejoint le bloc qui le précède que si l'ensemble fait 20 signes au plus.
 - Un lien fléché garde sa flèche contre son dernier mot ; une adresse e-mail garde le droit de se couper.
+
+## Une page dans sa langue (lot du 23/12/2026)
+
+- Les textes s'écrivent dans la langue, sans suivre l'ordre du français. Mêmes faits, mêmes chiffres. Vocabulaire : `docs/current/SITE-AMELIORATION-2026-12-23/04-LANGUES.md`.
+- Un montant : « 55 $ » en français, espagnol, portugais et arabe ; « $55 » en anglais. Les centimes : une virgule, un point en anglais et en arabe. `bloc_tarifs.fmt_montant` et `styles/site.js` écrivent pareil (un test compare).
+- Les guillemets : « » avec espaces en français seulement ; «» en arabe, espagnol, portugais ; “ ” en anglais.
+- En arabe, ce qui regarde le texte se retourne : arrondi d'un portrait, d'une carte d'étape, d'un article. Écrire `border-start-start-radius` ou `border-start-end-radius`, jamais un coin « gauche » ou « droit ».
+- `tests/test_langues.py`, classe `ChaqueLangueSuitSesRegles`, vérifie tout cela sur chaque page.
 
 ## Mouvement
 

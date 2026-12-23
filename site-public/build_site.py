@@ -206,8 +206,8 @@ def _t(value: str) -> str:
     return value
 
 
-# Guillemets de chaque langue : l'anglais ecrit “ ”, l'espagnol et le portugais « » sans espace.
-GUILLEMETS = {"fr": ("« ", " »"), "ar": ("« ", " »"), "en": ("“", "”"), "es": ("«", "»"), "pt": ("«", "»")}
+# Guillemets de chaque langue : l'anglais ecrit “ ”, l'espagnol, le portugais et l'arabe « » sans espace.
+GUILLEMETS = {"fr": ("« ", " »"), "ar": ("«", "»"), "en": ("“", "”"), "es": ("«", "»"), "pt": ("«", "»")}
 
 
 def esc(value: object) -> str:
@@ -579,7 +579,7 @@ def typographie_finale(page_html: str) -> str:
             continue
         if not morceau.strip() or any(arabe for _, arabe in pile):
             continue
-        morceau = _DUREE.sub("\\1\u00a0h\u00a0\\2", morceau)
+        morceau = re.sub(r"(\d) %", "\\1\u00a0%", _DUREE.sub("\\1\u00a0h\u00a0\\2", morceau))
         morceaux[i] = re.sub(r"« ", "« ", re.sub(r" ([:;?!»])", " \\1", morceau))
         if not pile or pile[-1][0] not in ("title", "option"):
             morceaux[i] = _MOT_A_TRAIT.sub(lambda m: m.group(1).replace("-", "-\u2060") if len(m.group(1)) <= 14 else m.group(1), morceaux[i])
@@ -1055,7 +1055,7 @@ QUESTIONS_ACCUEIL = (
     ("Puis-je m’inscrire pour moi-même ?",
      "Oui, dès {age_adulte} ans, dans une classe d’adultes. Vous vous inscrivez dans l’application, comme pour un enfant."),
     ("Payons-nous avant l’ouverture de la classe ?",
-     "Oui, le premier mois seulement, avec votre demande. Il est gardé pour l’élève et ne commence qu’au premier cours. Si la classe n’ouvre pas, ou si vous retirez votre demande avant, il vous est rendu en entier."),
+     "Oui, le premier mois seulement, avec votre demande. Il est gardé pour l’élève et ne commence qu’au premier cours. Si la classe n’ouvre pas, ou si vous retirez votre demande avant ce cours, il vous est rendu en entier."),
     ("Que se passe-t-il si le cours ne convient pas ?",
      "{remboursement} Ensuite, vous arrêtez quand vous voulez : les cours continuent jusqu’à la fin du mois déjà payé."),
 )
@@ -1459,7 +1459,7 @@ def section_fondateurs(section: dict, number: int, images: dict | None = None, p
     return (f'<section class="fondateurs" id="{esc(section["id"])}" aria-labelledby="heading-{number}">'
             f'<div class="fondateurs__tete" data-revele><h2 id="heading-{number}">{titre_html(section["title"])}</h2>'
             f'<div class="fondateurs__texte">{paragraphes(section)}{liens_section(section)}</div></div>'
-            + (f'<p class="profils__intro">{texte_html(f"Aux côtés du directeur, {deja} :" if _LANGUE["code"] in ("fr", "ar") else f"{_t('Aux côtés du directeur,').strip()} {deja}:")}</p>' if deja else "")
+            + (f'<p class="profils__intro">{texte_html(f"Aux côtés du directeur, {deja} :" if _LANGUE["code"] == "fr" else f"{_t('Aux côtés du directeur,')} {deja}:")}</p>' if deja else "")
             + f'<ul class="profils" data-revele-enfants>{"".join(profils)}</ul></section>')
 
 
@@ -1707,7 +1707,6 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
     connexion = anchor(NAV[-1][0], NAV[-1][1], "site-header__connexion")
     selecteur_entete = langues_mod.selecteur(_LANGUE["code"], route, _LANGUE["disponibles"])
     selecteur_pied = langues_mod.selecteur(_LANGUE["code"], route, _LANGUE["disponibles"], en_pied=True)
-    nom_langue = langues_mod.NOMS[_LANGUE["code"]]
     contact = anchor("Nous contacter", "/fr/contact", current=route == "/fr/contact")
     footer_links = f'<li class="pied-contact pied-contact--bureau">{contact}</li>' + "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in FOOTER if href.startswith('/fr/legal/') or href in ('/fr/protection-des-enfants', '/fr/accessibilite'))
     # Qui tient un papier de l'academie cherche ou le verifier : le menu du telephone et la tete du pied de page le disent.
@@ -1858,8 +1857,8 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
      <div class="footer-identity"><a class="brand" href="/fr/" aria-label="Rewayah Academy, accueil"><img src="{ASSETS}/{LOGO["horizontal-encre"][0] if jour else "logo-horizontal-white.svg"}" width="1027" height="287" alt=""></a><p class="pied-accroche">{esc(PIED_ACCROCHE)}</p>{pied_verifier}</div>
     <details class="pied-volet pied-volet--liens" open><summary class="footer-title">Découvrir</summary><nav aria-label="Découvrir Rewayah"><ul>{discovery_links}</ul></nav></details>
     <details class="pied-volet pied-volet--legal" open><summary class="footer-title">Informations légales</summary><div class="pied-legal"><nav class="footer-legal" aria-label="Navigation légale"><ul>{footer_links}</ul></nav>
-      <div class="pied-societe"><p><span>REWAYAH ACADEMY LTD</span> <span>Institution immatriculée au Royaume-Uni, n°\u00a016624644</span></p><address><span>71-75 Shelton Street</span> <span>Covent Garden, London</span> <span>WC2H 9JQ, Royaume-Uni</span></address><p>{anchor(academy_facebook['label'], academy_facebook['href'])}</p><p>{anchor(academy_instagram['label'], academy_instagram['href'])}</p><p>{anchor(author_facebook['label'], author_facebook['href'])}</p><p class="pied-credit"><span>Français</span> <span>{esc(site['author_credit'])}</span></p></div></div></details>
-    {selecteur_pied}<p class="footer-bottom"><span>{nom_langue}</span> <span>{esc(site['author_credit'])}</span></p>
+      <div class="pied-societe"><p><span>REWAYAH ACADEMY LTD</span> <span>Institution immatriculée au Royaume-Uni, n°\u00a016624644</span></p><address><span>71-75 Shelton Street</span> <span>Covent Garden, London</span> <span>WC2H 9JQ, Royaume-Uni</span></address><p>{anchor(academy_facebook['label'], academy_facebook['href'])}</p><p>{anchor(academy_instagram['label'], academy_instagram['href'])}</p><p>{anchor(author_facebook['label'], author_facebook['href'])}</p><p class="pied-credit"><span>{esc(site['author_credit'])}</span></p></div></div></details>
+    {selecteur_pied}<p class="footer-bottom"><span>{esc(site['author_credit'])}</span></p>
   </div></footer>
 </body>
 </html>

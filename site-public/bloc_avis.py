@@ -49,36 +49,36 @@ TEXTES = {
            "titre": "Ce que disent nos familles", "sous_titre": "Les mots de nos élèves et de leurs parents, publiés tels qu’ils ont été écrits.",
            "moyenne": "d’après {n} avis, publiés tels qu’ils ont été écrits",
            "note_courte": "{m} sur 5, d’après {n} avis"},
-    "ar": {"parent": "وليّ أمر طالب", "eleve_adulte": "طالب بالغ", "depuis": "معنا منذ {mois}",
-           "publie": "نُشر في {date}", "note": "{n} من 5", "resume": "{m} من 5، {n} من الآراء",
-           "intro1": "عدد الآراء المنشورة حتى الآن: {n}، قرأته الإدارة قبل نشره ولم يُغيَّر فيه شيء.",
-           "intro": "عدد الآراء المنشورة حتى الآن: {n}، قرأتها الإدارة قبل نشرها ولم يُغيَّر فيها شيء.",
-           "vide": "ستُنشر هنا الآراء الأولى قريبًا، بعد أن تقرأها الإدارة.",
-           "titre": "ماذا تقول أسرنا", "sous_titre": "كلمات طلابنا وأوليائهم، تُنشر كما كُتبت.",
-           "moyenne": "استنادًا إلى {n} من الآراء، تُنشر كما كُتبت",
+    "ar": {"parent": "وليّ أمر طالب", "eleve_adulte": "طالب من الكبار", "depuis": "معنا منذ {mois}",
+           "publie": "نُشر في {date}", "note": "{n} من 5", "resume": "{m} من 5، عدد الآراء: {n}",
+           "intro1": "عدد الآراء المنشورة حتى الآن: {n}. نقرأ كل رأي قبل نشره، ولا نغيّر فيه شيئًا.",
+           "intro": "عدد الآراء المنشورة حتى الآن: {n}. نقرأ كل رأي قبل نشره، ولا نغيّر فيه شيئًا.",
+           "vide": "ستُنشر هنا أولى الآراء قريبًا، بعد أن نقرأها.",
+           "titre": "ماذا تقول أسرنا", "sous_titre": "كلمات طلابنا وأولياء أمورهم، ننشرها كما كتبوها.",
+           "moyenne": "بحسب {n} من الآراء، ننشرها كما كُتبت",
            "note_courte": "{m} من 5، عدد الآراء: {n}"},
     "en": {"parent": "Parent of a student", "eleve_adulte": "Adult student", "depuis": "with us since {mois}",
            "publie": "Published on {date}", "note": "{n} out of 5", "resume": "{m} out of 5, {n} reviews",
-           "intro1": "{n} review published so far, read by the management before publication and never edited.",
-           "intro": "{n} reviews published so far, read by the management before publication and never edited.",
-           "vide": "The first reviews will be published here soon, once the management has read them.",
-           "titre": "What our families say", "sous_titre": "The words of our students and their parents, published exactly as they were written.",
+           "intro1": "{n} review published so far. We read each one before it is published, and we never edit it.",
+           "intro": "{n} reviews published so far. We read each one before it is published, and we never edit it.",
+           "vide": "The first reviews will appear here soon, once we have read them.",
+           "titre": "What our families say", "sous_titre": "In the words of our students and their parents, published exactly as they wrote them.",
            "moyenne": "based on {n} reviews, published exactly as they were written",
            "note_courte": "{m} out of 5, from {n} reviews"},
     "es": {"parent": "Padre o madre de un alumno", "eleve_adulte": "Alumno adulto", "depuis": "con nosotros desde {mois}",
            "publie": "Publicado el {date}", "note": "{n} de 5", "resume": "{m} de 5, {n} opiniones",
-           "intro1": "{n} opinión publicada por ahora, leída por la dirección antes de su publicación y nunca retocada.",
-           "intro": "{n} opiniones publicadas por ahora, leídas por la dirección antes de su publicación y nunca retocadas.",
-           "vide": "Las primeras opiniones se publicarán aquí pronto, después de que la dirección las lea.",
-           "titre": "Lo que dicen nuestras familias", "sous_titre": "Las palabras de nuestros alumnos y de sus padres, publicadas tal como fueron escritas.",
-           "moyenne": "según {n} opiniones, publicadas tal como fueron escritas",
+           "intro1": "{n} opinión publicada por ahora. Leemos cada una antes de publicarla y nunca la retocamos.",
+           "intro": "{n} opiniones publicadas por ahora. Leemos cada una antes de publicarla y nunca la retocamos.",
+           "vide": "Las primeras opiniones aparecerán aquí pronto, en cuanto las hayamos leído.",
+           "titre": "Lo que dicen nuestras familias", "sous_titre": "Lo que cuentan nuestros alumnos y sus padres, publicado tal como lo escribieron.",
+           "moyenne": "según {n} opiniones, publicadas tal como se escribieron",
            "note_courte": "{m} de 5, según {n} opiniones"},
     "pt": {"parent": "Pai ou mãe de um aluno", "eleve_adulte": "Aluno adulto", "depuis": "connosco desde {mois}",
            "publie": "Publicado em {date}", "note": "{n} em 5", "resume": "{m} em 5, {n} opiniões",
-           "intro1": "{n} opinião publicada até agora, lida pela direção antes da publicação e nunca alterada.",
-           "intro": "{n} opiniões publicadas até agora, lidas pela direção antes da publicação e nunca alteradas.",
-           "vide": "As primeiras opiniões serão publicadas aqui em breve, depois de lidas pela direção.",
-           "titre": "O que dizem as nossas famílias", "sous_titre": "As palavras dos nossos alunos e dos seus pais, publicadas tal como foram escritas.",
+           "intro1": "{n} opinião publicada até agora. Lemos cada uma antes de a publicar e nunca a alteramos.",
+           "intro": "{n} opiniões publicadas até agora. Lemos cada uma antes de a publicar e nunca a alteramos.",
+           "vide": "As primeiras opiniões vão aparecer aqui em breve, assim que as tivermos lido.",
+           "titre": "O que dizem as nossas famílias", "sous_titre": "O que contam os nossos alunos e os seus pais, publicado tal como o escreveram.",
            "moyenne": "com base em {n} opiniões, publicadas tal como foram escritas",
            "note_courte": "{m} em 5, com base em {n} opiniões"},
 }
@@ -343,18 +343,20 @@ def fmt_resume(avis: dict) -> str:
     return _tx("resume", m=fmt_moyenne(avis['moyenne_dixiemes']), n=n)
 
 
+# L'annee ne passe jamais seule a la ligne (« diciembre de / 2026 ») : l'espace avant elle est insecable, comme celle qui
+# lie le jour au mois. Meme regle dans avis.js.
 def fmt_mois(iso: str) -> str:
     d = date.fromisoformat(iso[:10])
     mois = MOIS_LANGUES.get(LANGUE, MOIS)[d.month - 1]
-    return f"{mois} de {d.year}" if LANGUE in ("es", "pt") else f"{mois} {d.year}"
+    return f"{mois} de\u00a0{d.year}" if LANGUE in ("es", "pt") else f"{mois}\u00a0{d.year}"
 
 
 def fmt_date(iso: str) -> str:
     d = date.fromisoformat(iso[:10])
     if LANGUE == "fr":
-        return f"{'1er' if d.day == 1 else d.day} {MOIS[d.month - 1]} {d.year}"
+        return f"{'1er' if d.day == 1 else d.day}\u00a0{MOIS[d.month - 1]}\u00a0{d.year}"
     mois = MOIS_LANGUES.get(LANGUE, MOIS)[d.month - 1]
-    return f"{d.day} de {mois} de {d.year}" if LANGUE in ("es", "pt") else f"{d.day} {mois} {d.year}"
+    return f"{d.day} de\u00a0{mois} de\u00a0{d.year}" if LANGUE in ("es", "pt") else f"{d.day}\u00a0{mois}\u00a0{d.year}"
 
 
 # Seuils d'honnetete (directeur, 03/11/2026 : « 5,0 sur 5, 2 avis » n'est pas vendeur). Une moyenne sur deux ou trois avis

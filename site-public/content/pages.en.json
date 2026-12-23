@@ -19,20 +19,20 @@
  "pages": {
   "/fr/": {
    "title": "Online Quran classes in small groups | Rewayah Academy",
-   "description": "Three online Quran sessions a week by video, always with the same teacher, in a small class. For children from age 6 and for adults.",
-   "h1": "The Quran online, in a small class.",
+   "description": "Live online Quran classes: three sessions a week by video call, always with the same teacher, in a small class. For children from age 6 and for adults.",
+   "h1": "Learn the Quran online, in a small class.",
    "intro": "Far from a Quran school? With Rewayah Academy, the class comes to you: three sessions a week, always with the same teacher. For children from age 6, and for adults.",
    "sections": [
     {
      "id": "foyer",
      "title": "The whole family in one account.",
      "paragraphs": [
-      "Each child has their own profile, class and teacher. You follow everything from your phone: the next session, the work to prepare, the stage they have reached.",
-      "And you? You can learn too, in a class for adults."
+      "Each child has their own profile, their own class and their own teacher. You keep track of it all from your phone: the next session, what to prepare, the stage they have reached.",
+      "What about you? You can learn too, in a class for adults."
      ],
      "links": [
       {
-       "label": "Discover the family space",
+       "label": "See the family space",
        "href": "/fr/familles"
       }
      ]
@@ -41,11 +41,11 @@
      "id": "cours",
      "title": "A teacher who listens and corrects.",
      "paragraphs": [
-      "In a small class, everyone reads or recites in turn, and the teacher corrects straight away. Before the next session, everyone knows what to prepare."
+      "In a small class, everyone gets to read or recite, and the teacher corrects them on the spot. Everyone leaves knowing what to prepare for next time."
      ],
      "links": [
       {
-       "label": "Discover the classes",
+       "label": "See the classes",
        "href": "/fr/cours"
       }
      ]
@@ -54,38 +54,38 @@
      "id": "suivi",
      "title": "You know how your child is doing.",
      "paragraphs": [
-      "After each session, you receive the teacher’s report: what was worked on, what needs strengthening, what to prepare.",
-      "And when the class is open to observers, you can listen in silently for a few minutes."
+      "After every session you get the teacher’s report: what was worked on, what needs more practice, and what to prepare.",
+      "And when the class is open to observers, you can sit in quietly for a few minutes."
      ],
      "links": [
       {
-       "label": "How to listen to a session",
+       "label": "Sitting in on a session",
        "href": "/fr/familles#observer"
       }
      ]
     },
     {
      "id": "fonctionnement",
-     "title": "A fixed schedule, a stable class.",
+     "title": "Fixed times, the same class.",
      "paragraphs": [
-      "The app shows you the places available, in your own city’s time. After that, the class keeps its days, its time and its teacher."
+      "The app shows you the places available, in your local time. From then on, the class keeps its days, its time and its teacher."
      ],
      "links": [
       {
-       "label": "Start my enrolment",
+       "label": "Enrol now",
        "href": "/connexion"
       },
       {
-       "label": "Enrolment, step by step",
+       "label": "How to enrol, step by step",
        "href": "/fr/comment-ca-marche"
       }
      ]
     },
     {
      "id": "tarifs",
-     "title": "The price, per student and per month.",
+     "title": "What it costs, per student, per month.",
      "paragraphs": [
-      "There is also a referral credit and a bursary. You see the exact amount before you pay."
+      "There is also a referral credit and a bursary. You always see the exact amount before you pay."
      ],
      "links": [
       {
@@ -98,11 +98,11 @@
      "id": "confiance",
      "title": "You know who is teaching your child.",
      "paragraphs": [
-      "You enrol your child and you manage their access. Students join a session through their own account, never through a public link."
+      "You enrol your child, and you stay in charge of their access. They join sessions through your family’s account, never through a public link."
      ],
      "links": [
       {
-       "label": "Discover the academy",
+       "label": "About the academy",
        "href": "/fr/academie"
       },
       {
@@ -113,30 +113,30 @@
     },
     {
      "id": "faq-articles",
-     "title": "Questions from families.",
+     "title": "Questions families ask.",
      "paragraphs": [
-      "What to know before you enrol. Another question? Write to us."
+      "What to know before you enrol. Something else on your mind? Write to us."
      ],
      "links": [
       {
-       "label": "Visit the help page",
+       "label": "Go to the help page",
        "href": "/fr/aide"
       },
       {
-       "label": "See the available articles",
+       "label": "See all articles",
        "href": "/fr/articles"
       }
      ]
     },
     {
      "id": "footer",
-     "title": "Start your enrolment.",
+     "title": "Ready to enrol?",
      "paragraphs": [
       "For your child or for yourself."
      ],
      "links": [
       {
-       "label": "General contact",
+       "label": "General enquiries",
        "href": "mailto:contact@rewayahacademy.com"
       },
       {
@@ -159,7 +159,7 @@
     }
    ],
    "cta": {
-    "label": "Start my enrolment",
+    "label": "Enrol now",
     "href": "/connexion"
    },
    "indexable": true,
@@ -167,21 +167,21 @@
   },
   "/fr/familles": {
    "title": "Online Quran classes for children from age 6 | Rewayah",
-   "description": "Your child attends three sessions a week with the same teacher, in a class of 5 students at most. You follow their progress in your family space.",
-   "h1": "The Quran for your child",
-   "intro": "From age 6, in a small class, always with the same teacher. And you follow everything from your phone, wherever you are.",
+   "description": "Three sessions a week with the same teacher, in a class of no more than 5. You follow your child’s progress from your family space.",
+   "h1": "Quran classes for your child",
+   "intro": "From age 6, in a small class, always with the same teacher. And you can follow it all from your phone, wherever you are.",
    "sections": [
     {
      "id": "profils",
-     "title": "A profile for each student",
+     "title": "Each child has their own profile",
      "paragraphs": [
-      "Each child joins their sessions from their own device. One tablet is enough too, taking turns.",
-      "You are the one who enrols them and manages their access to classes."
+      "Each child joins from their own device. One tablet is enough too, if they take turns.",
+      "You enrol them, and you manage their access to classes."
      ],
      "points": [
       "Their class and their teacher",
-      "Their stage and its deadline",
-      "Their work to prepare"
+      "The stage they have reached, and its deadline",
+      "What they need to prepare"
      ],
      "links": [
       {
@@ -192,44 +192,44 @@
     },
     {
      "id": "suivi",
-     "title": "A report after each session",
+     "title": "A report after every session",
      "paragraphs": [
-      "The teacher tells you what was worked on, what needs strengthening and what to prepare next. You read it in the app.",
-      "Information about the other students in the class is never shown to you."
+      "The teacher tells you what was worked on, what needs more practice and what to prepare next. You read it in the app.",
+      "You never see information about the other students in the class."
      ]
     },
     {
      "id": "organisation",
-     "title": "You choose your days and your time",
+     "title": "You choose the days and the time",
      "paragraphs": [
-      "Three days a week, at the same time, and always in your own city’s time. The app shows you the places available for your child.",
-      "Your choice is not yet a booking: the management confirms the class, appoints the teacher and writes to you at every step."
+      "Three days a week, at the same time, always shown in your local time. The app shows you the places available for your child.",
+      "Choosing a time does not book it yet: we confirm the class, appoint the teacher and write to you at every step."
      ],
      "links": [
       {
-       "label": "Enrolment, step by step",
+       "label": "How to enrol, step by step",
        "href": "/fr/comment-ca-marche"
       }
      ]
     },
     {
      "id": "enseignants",
-     "title": "Teachers, men and women",
+     "title": "Our teachers, men and women",
      "paragraphs": [
-      "We choose them from hundreds of applications, in several languages. From 6 to 13 years old, a class may bring girls and boys together."
+      "We choose them from hundreds of applications, in several languages. Between the ages of 6 and 13, girls and boys may be in the same class."
      ],
      "links": [
       {
-       "label": "Discover the academy",
+       "label": "About the academy",
        "href": "/fr/academie"
       }
      ]
     },
     {
      "id": "observer",
-     "title": "Listening to a session",
+     "title": "Sitting in on a session",
      "paragraphs": [
-      "When the class is open to observers, you can join it silently: two visits of at most two minutes per session, so four minutes at most. A visit you leave early still counts.",
+      "When the class is open to observers, you can sit in silently: no more than two visits per session, of no more than two minutes each, so four minutes at most. A visit counts even if you leave early.",
       "Your microphone and camera stay off. Your child and the teacher are told you are there; the other students see nothing."
      ]
     },
@@ -237,8 +237,8 @@
      "id": "appareils",
      "title": "What you need at home",
      "paragraphs": [
-      "A tablet or a computer is best: the page of the Quran is easier to read. A phone works too.",
-      "You also need an internet connection and a quiet place: your child will be reading aloud."
+      "A tablet or a computer is best, because the page of the Quran is easier to read. A phone works too.",
+      "You will also need an internet connection and a quiet spot: your child will be reading aloud."
      ]
     },
     {
@@ -250,22 +250,22 @@
      "id": "aide",
      "title": "A question about your family?",
      "paragraphs": [
-      "Write to us on WhatsApp, at +44 20 4620 6465, or at support@rewayahacademy.com."
+      "Message us on WhatsApp, on +44 20 4620 6465, or write to support@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Write on WhatsApp",
+       "label": "Message us on WhatsApp",
        "href": "https://wa.me/442046206465"
       },
       {
-       "label": "Visit the help page",
+       "label": "Go to the help page",
        "href": "/fr/aide"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Start my enrolment",
+    "label": "Enrol now",
     "href": "/connexion"
    },
    "indexable": true,
@@ -273,21 +273,21 @@
   },
   "/fr/cours": {
    "title": "Learn to read the Quran online: the programme | Rewayah",
-   "description": "The basics of reading Arabic, reading and reciting the Quran, then memorisation depending on the learning path. For children from age 6 and for adults.",
+   "description": "Start with the Arabic letters, then read and recite the Quran, and go on to memorise it if you choose. Online classes for children from age 6 and for adults.",
    "h1": "Reading the Quran, step by step",
-   "intro": "A beginner starts with the basics: the letters, reading with vowel marks, then reading in the Quran and the short surahs.",
+   "intro": "Beginners start with the basics: the letters, reading with vowel marks, then reading from the Quran itself and the short surahs.",
    "sections": [
     {
      "id": "objectifs",
-     "title": "What the student learns",
+     "title": "What students learn",
      "paragraphs": [
-      "By the end of the basics, the student reads in the Quran and recites the short surahs, from Al-Fatiha to Az-Zalzalah. An exam confirms it; they then choose to memorise the Quran or to read it in full.",
-      "The words of the prayer and the supplications are learned as a secondary subject, stage by stage."
+      "By the end of the basics, students can read from the Quran and recite Al-Fatiha and the short surahs, from An-Nas to Az-Zalzalah. An exam confirms it. Then they choose: memorise the Quran, or read it from beginning to end.",
+      "Alongside the reading, they learn the words of the prayer and the supplications, stage by stage."
      ],
      "points": [
       "The letters",
       "Reading with vowel marks",
-      "Reading in the Quran",
+      "Reading from the Quran",
       "The short surahs, from Al-Fatiha to Az-Zalzalah"
      ]
     },
@@ -295,15 +295,15 @@
      "id": "adultes-enfants",
      "title": "Children and adults",
      "paragraphs": [
-      "A beginner and a student who can already read do not start at the same point: the learning path starts from what the student knows.",
-      "A few questions when you enrol give a starting point; the teacher confirms it at the first session. A child is never placed in a class for adults."
+      "A complete beginner and someone who can already read do not start in the same place: we start from what the student knows.",
+      "A few questions at enrolment suggest a starting point, and the teacher confirms it at the first session. Children are never placed in a class for adults."
      ]
     },
     {
      "id": "duree",
      "title": "How long do the basics take?",
      "paragraphs": [
-      "A planned length, a deadline, and each student’s own regularity. This is what we plan by age, with three sessions a week."
+      "It depends on age, and on how regularly each student attends. Here is what we plan for, with three sessions a week, and the deadline for each age group."
      ],
      "generated": "durees"
     },
@@ -311,25 +311,25 @@
      "id": "methode",
      "title": "Learning with a teacher",
      "paragraphs": [
-      "The student listens, reads or recites in turn, and the teacher corrects them. Before the next session, they have their work to prepare.",
-      "Rigour goes both ways: a student who misses a session catches up before the next one; a session cancelled by the academy is replaced.",
-      "We choose our teachers, men and women, from hundreds of applications in several languages. Each class has its own, who stays with it from one session to the next."
+      "Students listen, then read or recite in turn, and the teacher corrects them. They leave with something to prepare for the next session.",
+      "The commitment goes both ways: a student who misses a session catches up before the next one, and a session cancelled by the academy is replaced.",
+      "We choose our teachers, men and women, from hundreds of applications in several languages. Each class has its own teacher, who stays with it from one session to the next."
      ]
     },
     {
      "id": "groupes",
      "title": "Three sessions a week",
      "paragraphs": [
-      "You choose the language of the explanations: Pular (Fula), Malinké (Mandinka), French, English, Arabic, Portuguese, and other languages depending on our teachers.",
-      "You also choose three days and a time, in your own city’s time. The class then keeps them."
+      "You choose the language your teacher will use for explanations: Pular (Fula), Malinké (Mandinka), French, English, Arabic, Portuguese, and others depending on our teachers.",
+      "You also choose three days and a time, shown in your local time. The class then sticks to them."
      ],
      "links": [
       {
-       "label": "Enrolment, step by step",
+       "label": "How to enrol, step by step",
        "href": "/fr/comment-ca-marche"
       },
       {
-       "label": "See the prices",
+       "label": "See prices",
        "href": "/fr/tarifs"
       }
      ]
@@ -341,55 +341,55 @@
     }
    ],
    "cta": {
-    "label": "Start my enrolment",
+    "label": "Enrol now",
     "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/comment-ca-marche": {
-   "title": "How enrolment in Quran classes works | Rewayah",
-   "description": "A few questions, the management’s answer, your three days and your time, then your class. The first month is refunded in full if the class does not open.",
-   "h1": "From enrolment to the first class",
-   "intro": "You enrol and follow your request in the Rewayah app, in four steps.",
+   "title": "How to enrol in online Quran classes | Rewayah",
+   "description": "Answer a few questions, hear back from us, choose three days and a time, then join your class. The first month is refunded in full if the class does not open.",
+   "h1": "From enrolment to your first session",
+   "intro": "You enrol in the Rewayah app and follow your request there, in four steps.",
    "sections": [
     {
      "id": "connexion",
      "title": "1. Answer a few questions",
      "paragraphs": [
-      "The “Start my enrolment” button opens the app. It takes about two minutes to say who will be learning, their age, their level and the language of the explanations.",
-      "You see a starting point and the planned number of weeks straight away. You give your e-mail address at the end."
+      "The “Enrol now” button opens the app. In about two minutes, you tell us who will be learning, their age, their level and the language the teacher should use for explanations.",
+      "You see straight away where they would start and how many weeks to plan for. You give your email address at the end."
      ]
     },
     {
      "id": "reponse",
-     "title": "2. The management answers you",
+     "title": "2. We reply",
      "paragraphs": [
-      "The management reads every request. As soon as yours is accepted, you receive an e-mail and your account opens, with nothing to type again."
+      "We read every request. Once yours is accepted, you get an email and your account opens: nothing to fill in again."
      ]
     },
     {
      "id": "horaire",
-     "title": "3. Choose your three days and your time",
+     "title": "3. Choose three days and a time",
      "paragraphs": [
-      "The app shows you the places available, in your own city’s time. You choose one and send your request.",
-      "You then pay the first month. It is kept for the student and only starts with the first lesson."
+      "The app shows you the places available, in your local time. Choose one and send your request.",
+      "You then pay for the first month. We hold it for the student, and it only starts with the first session."
      ]
     },
     {
      "id": "classe",
      "title": "4. Join your class",
      "paragraphs": [
-      "The management confirms the class and appoints the teacher. The app then tells you the date and time of the first class.",
-      "You follow your request in the app, and you are notified at every step."
+      "We confirm the class and appoint the teacher. The app then tells you the date and time of the first session.",
+      "You can follow your request in the app, and we let you know at every step."
      ]
     },
     {
      "id": "mineur",
-     "title": "To enrol a child",
+     "title": "Enrolling a child",
      "paragraphs": [
-      "An authorised adult enrols the child, manages their access to classes and remains responsible for them. One account is enough for several children.",
-      "For a question about access, write to support@rewayahacademy.com."
+      "A parent or guardian enrols the child, manages their access to classes and remains responsible for them. One account is enough for several children.",
+      "For help with access, write to support@rewayahacademy.com."
      ],
      "links": [
       {
@@ -400,17 +400,17 @@
     }
    ],
    "cta": {
-    "label": "Start my enrolment",
+    "label": "Enrol now",
     "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/tarifs": {
-   "title": "Prices for online Quran classes | Rewayah Academy",
-   "description": "Online Quran classes: the monthly price for a child and for an adult, family discounts, the bursary, and a calculator to work out yours.",
-   "h1": "Quran class prices",
-   "intro": "The price per student and per month, and every discount. You see the exact amount before you pay.",
+   "title": "Online Quran class prices | Rewayah Academy",
+   "description": "What online Quran classes cost per month for a child and for an adult, the family discounts, the bursary, and a calculator for your own family.",
+   "h1": "What our Quran classes cost",
+   "intro": "The price per student, per month, and every discount we offer. You always see the exact amount before you pay.",
    "sections": [
     {
      "id": "remises",
@@ -430,7 +430,7 @@
      "title": "Payment dates",
      "generated": "echeances",
      "paragraphs": [
-      "You have 14 days after your first payment to change your mind. The full rules are on the Cancellation and refund page."
+      "You have 14 days after your first payment to change your mind. The full rules are on the Cancellations and refunds page."
      ]
     },
     {
@@ -438,22 +438,22 @@
      "title": "Before you pay",
      "paragraphs": [
       "Prices are in US dollars, before tax. The full terms of sale are on the Terms page.",
-      "A question before you pay? Write to us on WhatsApp. For an invoice, write to invoices@rewayahacademy.com."
+      "Any questions before you pay? Message us on WhatsApp. For an invoice, write to invoices@rewayahacademy.com."
      ],
      "points": [
-      "There is no trial. You pay at the start. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
-      "Each month is paid separately. Nothing is charged automatically, and you can stop whenever you want.",
-      "If you enrol partway through the month, you pay only for the remaining sessions.",
-      "A missed session is not refunded: your place stays reserved in a fixed class.",
-      "A session cancelled by the academy is replaced."
+      "There is no free trial. You pay at the start. If the class is not right for you, you can stop within 14 days of paying, and we refund what you paid, less the price of the sessions already attended.",
+      "You pay one month at a time. There are no automatic payments, and you can stop whenever you like.",
+      "Joining partway through a month? You pay only for the sessions left.",
+      "A missed session is not refunded, because your place in the class stays reserved.",
+      "If the academy cancels a session, it is replaced."
      ],
      "links": [
       {
-       "label": "Write on WhatsApp",
+       "label": "Message us on WhatsApp",
        "href": "https://wa.me/442046206465"
       },
       {
-       "label": "Cancellation and refund",
+       "label": "Cancellations and refunds",
        "href": "/fr/legal/annulation-remboursement"
       },
       {
@@ -464,25 +464,25 @@
     }
    ],
    "cta": {
-    "label": "Start my enrolment",
+    "label": "Enrol now",
     "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/academie": {
-   "title": "About Rewayah Academy",
-   "description": "Discover Rewayah Academy’s teaching project and its approach to online Quran classes.",
+   "title": "Rewayah Academy: who we are and what we teach",
+   "description": "Who founded Rewayah Academy, what we teach and how: online Quran classes in small groups, always with the same teacher, since 1 May 2024.",
    "h1": "A Quran academy",
-   "intro": "Rewayah Academy has been teaching the Quran online since 1 May 2024. Every student learns in a small class, with their own appointed teacher.",
+   "intro": "Rewayah Academy has been teaching the Quran online since 1 May 2024. Every student learns in a small class, with the same teacher.",
    "sections": [
     {
      "id": "mot",
      "title": "A word from the director",
      "citation": [
-      "Welcome to Rewayah Academy. I am Abdoulaye Mouhidine Sow, director and founder of the academy.",
+      "Welcome to Rewayah Academy. I am Abdoulaye Mouhidine Sow, its director and founder.",
       "Our goal is for everyone to be able to learn the Quran, wherever they live and whatever their level.",
-      "If you can learn in person, alongside a teacher, we encourage you to do so. If that is not possible, online academies can support you. Ours is one of them, and we would be honoured to welcome you."
+      "If you can learn in person, with a teacher beside you, we encourage you to do so. If you cannot, online academies are there for you. Ours is one of them, and we would be honoured to welcome you."
      ],
      "signature": {
       "nom": "Abdoulaye Mouhidine Sow",
@@ -494,8 +494,8 @@
      "id": "projet",
      "title": "What we teach",
      "paragraphs": [
-      "We teach online: reading Arabic, reading and reciting the Quran, memorisation, and the basics needed for prayer.",
-      "Each step has its goal and its deadline: the programme moves forward, it does not drag on endlessly."
+      "We teach online: reading Arabic, reading and reciting the Quran, memorising it, and the essentials for prayer.",
+      "Each stage has a goal and a deadline, so the programme keeps moving instead of dragging on."
      ]
     },
     {
@@ -503,9 +503,9 @@
      "title": "Three Quran specialists",
      "paragraphs": [
       "Rewayah Academy was founded on 1 May 2024 by three specialists in the Quran and the Islamic sciences: Abdoulaye Mouhidine Sow, its director, Mamadou Alimou Diallo and Ahmad Diallo.",
-      "They do not teach alone. Alongside them are teachers, men and women, chosen from hundreds of applications in several languages.",
-      "The idea was first discussed in Mecca, at the Sacred Mosque.",
-      "Our logo tells the story of passing on the Quran: a circle, like the one students form around their teacher; a book, the Quran, drawn as an arch; and in that book, an open door, because this teaching is open to everyone."
+      "They do not teach alone. With them are teachers, men and women, chosen from hundreds of applications in several languages.",
+      "The idea was first discussed in Makkah, in the Sacred Mosque.",
+      "Our logo tells the story of how the Quran is passed on: a circle, like the one students form around their teacher; a book, the Quran, drawn as an arch; and in the book, an open door, because this teaching is open to everyone."
      ],
      "profils": [
       {
@@ -537,10 +537,10 @@
     },
     {
      "id": "famille",
-     "title": "The family is part of the journey",
+     "title": "Families are part of the journey",
      "paragraphs": [
-      "In your family space, you find each student’s profile: their stage, its deadline, their work to prepare and, after each session, the teacher’s report.",
-      "A child is always enrolled by an authorised adult, who remains responsible for them."
+      "In your family space you find each student’s profile: their stage, its deadline, what they need to prepare and, after every session, the teacher’s report.",
+      "Children are always enrolled by a parent or guardian, who remains responsible for them."
      ]
     },
     {
@@ -558,7 +558,7 @@
     },
     {
      "id": "contact",
-     "title": "Write to Rewayah Academy",
+     "title": "Write to us",
      "paragraphs": [
       "For any question about the academy, write to contact@rewayahacademy.com."
      ],
@@ -571,7 +571,7 @@
     }
    ],
    "cta": {
-    "label": "Discover the classes",
+    "label": "See the classes",
     "href": "/fr/cours"
    },
    "indexable": true,
@@ -579,9 +579,9 @@
   },
   "/fr/articles": {
    "title": "Advice and articles | Rewayah Academy",
-   "description": "Articles for families and adults learning the Quran: passing it on to your children, keeping going over time, learning with a teacher and in a group.",
-   "h1": "Articles and guidance for learning",
-   "intro": "An article appears here only after the academy has reviewed it.",
+   "description": "Articles for families and adults learning the Quran: teaching your children, keeping going over time, learning with a teacher and in a group.",
+   "h1": "Articles on learning the Quran",
+   "intro": "We review every article before we publish it here.",
    "sections": [
     {
      "id": "catalogue",
@@ -593,13 +593,13 @@
     },
     {
      "id": "orientation",
-     "title": "Find an answer now",
+     "title": "Need an answer now?",
      "paragraphs": [
-      "For a question about classes, enrolment or your household, the academy’s pages and the help page can answer you right now."
+      "For questions about classes, enrolment or your family, our pages and the help page can answer you straight away."
      ],
      "links": [
       {
-       "label": "Help and frequently asked questions",
+       "label": "Help and common questions",
        "href": "/fr/aide"
       },
       {
@@ -626,9 +626,9 @@
   },
   "/fr/articles/apprendre-le-coran-a-son-enfant": {
    "title": "Teaching your child the Quran: why and how | Rewayah",
-   "description": "Why pass the Quran on to your child, what tradition built around it for centuries, and how to go about it, close to home or at a distance.",
+   "description": "Why pass the Quran on to your child, what Muslim tradition built around it over the centuries, and how to go about it, close to home or online.",
    "h1": "Teaching your child the Quran: why it matters so much, and how to go about it",
-   "intro": "Passing the Quran on to your child means giving them a language to pray in, a text that will stay with them all their life, and a memory that links them to those who came before. Far from Quran schools, this does not happen by itself any more: it has to be decided. Here is why it matters so much, what Muslim tradition built around it for centuries, and how to put it in place today.",
+   "intro": "Passing the Quran on to your child means giving them a language to pray in, a text that will stay with them all their life, and a memory that links them to those who came before. Far from a Quran school, none of this happens by itself any more: you have to decide on it. Here is why it matters so much, what Muslim tradition built around it over the centuries, and how to make it happen today.",
    "sections": [
     {
      "id": "lis",
@@ -721,18 +721,18 @@
     },
     {
      "id": "choisir",
-     "title": "Close to home or at a distance: how to choose",
+     "title": "Close to home or online: how to choose",
      "paragraphs": [
-      "If good in-person Quran teaching exists near you, start there. Nothing replaces a classroom, a mosque, a teacher your child meets and your family knows. Distance learning is a valuable solution for families for whom this is not possible; it should not be a default choice.",
-      "Either way, look at what the teaching actually organises rather than what it promises: an appointed teacher, who knows your child’s mistakes and follows their progress; a small, stable class, where everyone is heard; a fixed schedule that comes back every week, because regular attendance is built on routine; a step-by-step programme, with dates; visible follow-up, and written terms.",
-      "Ask your questions in writing before you commit. Who will the teacher be, and will they stay the same? What happens if they are absent? How will you be told about progress? Can you sit in on a session? Be wary, on the other hand, of a promise of quick results, of pressure to pay straight away, or of a title put forward without anyone knowing what training it belongs to."
+      "If there is good in-person Quran teaching near you, start there. Nothing replaces a classroom, a mosque, a teacher your child meets and your family knows. Distance learning is a precious solution for families who do not have that choice; it should not be the default.",
+      "Either way, look at what a school actually does rather than what it promises: one teacher, who knows your child’s mistakes and follows their progress; a small, stable class, where everyone is heard; a fixed weekly schedule, because regular attendance is built on routine; a step-by-step programme, with dates; progress you can see, and written terms.",
+      "Ask your questions in writing before you commit. Who will the teacher be, and will they stay the same? What happens if they are absent? How will you hear about progress? Can you sit in on a session? And be wary of promises of quick results, of pressure to pay straight away, or of a title given with no word about the training behind it."
      ]
     },
     {
      "id": "maison",
      "title": "What home can do, every day",
      "paragraphs": [
-      "The teacher teaches; home makes it last. A few minutes a day, at a fixed time, are worth more than a long preparation the night before class. Listen to your child recite; correct a mistake gently, without turning it into a second session, and name their progress.",
+      "The teacher teaches; home makes it last. A few minutes a day, at a fixed time, are worth more than a long preparation the night before class. Listen to your child recite, correct a mistake gently without turning it into a second session, and tell them where they have improved.",
       "And, when you can, let them hear you read. A child also learns from what they see others do: a parent who opens the Quran at home teaches, without a word, that this Book has its place in everyday life."
      ],
      "links": [
@@ -746,7 +746,7 @@
      "id": "notre-maniere",
      "title": "If our way does not suit you",
      "paragraphs": [
-      "At Rewayah Academy, we teach the Quran online, in small, stable classes, with an appointed teacher and a fixed schedule. This way suits many families, but not all. If it does not suit you, others exist, run by other people: we list a few of them, with what they say about themselves."
+      "At Rewayah Academy, we teach the Quran online, in small, stable classes, with the same teacher and at fixed times. This suits many families, but not all. If it does not suit you, there are other ways, run by other people: we list a few of them, with what they say about themselves."
      ],
      "links": [
       {
@@ -817,23 +817,23 @@
     "href": "/fr/academie#mot"
    },
    "cta": {
-    "label": "Discover the classes",
+    "label": "See the classes",
     "href": "/fr/cours"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/articles/enfant-fatigue-assiduite": {
-   "title": "Tired child: regular Quran study without conflict | Rewayah",
+   "title": "My child is tired: Quran study without conflict | Rewayah",
    "description": "Tiredness, boredom or refusal: what your child is going through, what Muslim scholars already said about it, and how to help them keep going, gently.",
    "h1": "My child is tired: how to keep up regular Quran study without conflict",
    "intro": "Three sessions a week, after school, is demanding. One day your child sighs as they open their book, drags their feet before the session or says they can’t take any more, and you wonder whether to insist or let go. Muslim tradition has known this tiredness for a long time, and it has precise things to say about it. Here is how to understand it, and how to help your child keep going, firmly and gently.",
    "sections": [
     {
      "id": "chemin",
-     "title": "A long road, which is sometimes tiring",
+     "title": "A long road, and sometimes a tiring one",
      "paragraphs": [
-      "Learning the Quran does not take a few weeks. A child first learns the letters, then reading with vowel marks, then reading in the Quran and the first surahs, and each step takes months of regular effort. On such a long road, tiredness is not an accident: it is part of the journey, for children as for adults. It does not mean your child is not made for learning; it often means that something in their rhythm needs adjusting.",
+      "Learning the Quran does not take a few weeks. A child first learns the letters, then reading with vowel marks, then reading from the Quran and the first surahs, and each step takes months of regular effort. On such a long road, tiredness is not an accident: it is part of the journey, for children as for adults. It does not mean your child is not made for learning; it often means that something in their rhythm needs adjusting.",
       "The Quran sets a measure every parent can keep in mind: in Surah Al-Baqarah (Quran 2:286), it states that Allah does not burden any soul beyond what it can bear. This verse speaks of what Allah asks of His servants; it also teaches anyone who raises a child a sense of measure. The load given to a child must fit their size: demanding enough for them to progress, never so heavy that it crushes them.",
       "And Surah Ash-Sharh repeats the same promise twice in a row (Quran 94:5-6): with hardship comes ease. The difficulty of a child stumbling over a letter is never alone. Often, the parent’s role is to help them see the ease that comes with it: what they already know, how far they have come, and the next step, which is not so high."
      ],
@@ -871,18 +871,18 @@
      "title": "Tiredness, boredom or refusal: three different situations",
      "paragraphs": [
       "Before acting, you need to know what you are dealing with. Tiredness shows at the end of the day: attention drops, eyes sting, but your child still wants to go. It calls for simple answers: sleep, meals, the time of day.",
-      "Boredom is something else. Your child already knows the material, or on the contrary can no longer keep up. Then you need to talk to the teacher, to check that the level is right. Refusal, finally, shows up before your child has even tried. It often hides a specific cause: fear of making mistakes in front of others, tension at home around the session. Start by listening.",
+      "Boredom is something else. Either your child already knows the material, or they can no longer keep up. Then you need to talk to the teacher, to check that the level is right. Refusal, finally, shows up before your child has even tried. It often hides a specific cause: fear of making mistakes in front of others, tension at home around the session. Start by listening.",
       "If the tiredness lasts, goes beyond learning or comes with anxiety, talk to a health professional. No method replaces their advice."
      ]
     },
     {
      "id": "savants",
-     "title": "What scholars already said about the tired child",
+     "title": "What scholars said long ago about the tired child",
      "paragraphs": [
       "Long before modern studies, Muslim scholars looked closely at the tiredness of a child who is learning. In the 11th century, Imam al-Ghazali devoted a passage of his Revival of the Religious Sciences (Ihya’ ‘ulum ad-din) to the education of children. He writes that after leaving school (the kuttab), a child should be allowed to play a good game that rests them from the fatigue of school, without tiring themselves out playing. For him, keeping a child from playing and forcing them to study without a break deadens their heart, ruins their intelligence and makes their life bitter, to the point that they look for a way to escape study altogether. (Ihya’ ‘ulum ad-din, volume 3, p. 73, Dar al-Ma’rifa edition.)",
       "Al-Ghazali was not a lax educator: the same chapter calls for discipline. But he knew that an exhausted child no longer learns, and that too much pressure eventually makes them run away from what we wanted to pass on. For him, play is not a reward handed out when everything is done; it is the rest that makes it possible to come back the next day.",
       "Three centuries later, Ibn Khaldun devoted a chapter of his Muqaddimah to this question. Its title, in de Slane’s French translation, is blunt: too much severity in teaching harms students. He explains that being too harsh with children, especially when they are still very young, is very harmful to them, because it gives their mind a bad disposition, inclines them to laziness and leads them to lie. And he concludes that a tutor should not be too severe with his students, nor a father with his children. (Les Prolégomènes, French translation by William Mac Guckin de Slane, part three, 1868, pp. 290-291.)",
-      "Ibn Khaldun does not ask us to give up all expectations; he warns against excess. That is the balance every parent is looking for: keeping the appointment, without turning the session into an ordeal."
+      "Ibn Khaldun does not ask us to give up all expectations; he warns against excess. That is the balance every parent is looking for: holding to the session, without turning it into an ordeal."
      ],
      "citations_arabes": [
       {
@@ -923,12 +923,12 @@
     },
     {
      "id": "douceur",
-     "title": "Gentleness, a way of teaching",
+     "title": "Gentleness as a way of teaching",
      "paragraphs": [
       "The Prophet (peace and blessings be upon him) told Aisha that Allah is Gentle and loves gentleness in all things (reported by al-Bukhari, no. 6927). He also said that gentleness is never in anything without making it beautiful, and is never taken out of anything without making it ugly (reported by Muslim, no. 2594).",
       "He lived this gentleness with those around him, and with children. Anas ibn Malik relates that he served the Prophet for ten years, and that he never once said to him so much as “uff”, nor asked him why he had done something or why he had not done it (reported by al-Bukhari, no. 6038, and Muslim, no. 2309). And the Prophet (peace and blessings be upon him) said that he would begin the prayer intending to make it long, then hear a child crying and shorten it, because he disliked causing hardship to the child’s mother (reported by al-Bukhari, no. 707, and Muslim, no. 470). If the Prophet (peace and blessings be upon him) shortened the prayer so as not to burden a mother, a parent can certainly, one evening, shorten an exhausted child’s preparation, without giving up the session.",
       "He even made tenderness towards the young a sign of belonging: he said that whoever does not show mercy to our young and does not honour our elders is not one of us (reported by at-Tirmidhi, no. 1920, and Abu Dawud, no. 4943).",
-      "Firmness and gentleness are therefore not opposites. You keep the appointment of the session; you soften the way you get there."
+      "So firmness and gentleness are not opposites. The session goes ahead; what you soften is the way your child gets there."
      ],
      "citations_arabes": [
       {
@@ -984,10 +984,10 @@
      "id": "maison",
      "title": "What you can do at home",
      "paragraphs": [
-      "Set up a routine: the same time, the same place, the same materials. A fixed framework spares your child a daily negotiation. The session is not up for discussion; the preparation is what you adjust.",
-      "Get what is needed ready the day before, and check the connection ahead of time, so the session starts calmly. Keep preparation short: the work to prepare before the next class, nothing more. And, as al-Ghazali advised, give your child a real moment of play, which rests them without wearing them out.",
-      "You can also correct them, wisely. Ask them to recite what they know to you; if they make a mistake, correct it gently, one at a time, without stopping them at every word, and finish with encouragement. Choose the moment and keep it short: your child should not feel that class follows them everywhere, or that the Quran is a chore. If the same mistake keeps coming back, tell their teacher, who will work on it in class. Finally, name their small victories: a surah finished, a step completed, a reading without hesitation.",
-      "Finally, there is what home does in silence: the parents’ prayer. The Quran relates the prayer of Ibrahim (Quran 14:40), who asks his Lord to make him and some of his descendants steadfast in prayer, and to accept his supplication. And it describes the servants of the Most Merciful (Quran 25:74) as those who ask their Lord to grant them, in their spouses and children, the comfort of their eyes, and to make them an example for the God-fearing. Praying for our children also reminds us that their success does not depend on our efforts alone."
+      "Set up a routine: the same time, the same place, the same materials. It spares your child a daily negotiation. The session is not up for discussion; the preparation is what you adjust.",
+      "Get everything ready the day before, and check the connection ahead of time, so that the session starts calmly. Keep preparation short: what has to be ready for the next class, nothing more. And, as al-Ghazali advised, give your child a real moment of play, which rests them without wearing them out.",
+      "You can also correct them, wisely. Ask them to recite what they know to you; if they make a mistake, correct it gently, one at a time, without stopping them at every word, and finish with encouragement. Choose the moment and keep it short: your child should not feel that class follows them everywhere, or that the Quran is a chore. If the same mistake keeps coming back, tell their teacher, who will work on it in class. And point out their small victories: a surah finished, a step completed, a reading without hesitation.",
+      "Finally, there is what a home does in silence: a parent’s prayer. The Quran relates the prayer of Ibrahim (Quran 14:40), who asks his Lord to make him and some of his descendants steadfast in prayer, and to accept his supplication. And it describes the servants of the Most Merciful (Quran 25:74) as those who ask their Lord to grant them, in their spouses and children, the comfort of their eyes, and to make them an example for the God-fearing. Praying for our children also reminds us that their success does not depend on our efforts alone."
      ],
      "citations_arabes": [
       {
@@ -1034,7 +1034,7 @@
      "id": "en-parler",
      "title": "When to talk to the teacher",
      "paragraphs": [
-      "Talk to them as soon as the tiredness or refusal lasts more than a few weeks, or as soon as your child says they are afraid of the session. Describe what you observe, with facts, and ask for a review. At Rewayah, you can write to support, who will answer you in writing."
+      "Talk to them as soon as the tiredness or refusal lasts more than a few weeks, or as soon as your child says they are afraid of the session. Describe what you have noticed, with facts, and ask to take stock together. At Rewayah, you can write to our support team, who will reply in writing."
      ],
      "links": [
       {
@@ -1167,7 +1167,7 @@
     "href": "/fr/academie#mot"
    },
    "cta": {
-    "label": "Discover the classes",
+    "label": "See the classes",
     "href": "/fr/cours"
    },
    "indexable": true,
@@ -1275,8 +1275,8 @@
      "id": "ce-qu-on-n-entend-pas",
      "title": "What a student on their own cannot hear",
      "paragraphs": [
-      "The first difficulty is not reading, but pronouncing well. Arabic distinguishes sounds that French and English do not tell apart. Qāf and kāf are not pronounced in the same place in the mouth: qalb, with a qāf, means “heart”; kalb, with a kāf, means “dog”. The same gap separates ḥā’ from hā’, ‘ayn from hamza, ṣād from sīn. A single letter in the wrong place can change the meaning of a word.",
-      "The great master of recitation Ibn al-Jazari, who died in 1429, distinguishes two kinds of mistakes. The obvious mistake (al-laḥn al-jaliyy) affects the words, and it can change their meaning: reading an‘amtu or an‘amti instead of an‘amta in Al-Fatiha makes the verse say that the speaker has bestowed favour, instead of You, Allah, having bestowed it. The hidden mistake (al-laḥn al-khafiyy) does not change the meaning, but it spoils the recitation: an r rolled too much, a nasal n, a thickened l. And he points out that only an accomplished and rigorous reciter, who received the recitation from the mouths of teachers, recognises this hidden mistake (at-Tamhid fi ‘ilm at-tajwid, pp. 21-22).",
+      "The first difficulty is not reading, but pronouncing well. Arabic distinguishes sounds that English does not tell apart. Qāf and kāf are not pronounced in the same place in the mouth: qalb, with a qāf, means “heart”; kalb, with a kāf, means “dog”. The same gap separates ḥā’ from hā’, ‘ayn from hamza, ṣād from sīn. A single letter in the wrong place can change the meaning of a word.",
+      "The great master of recitation Ibn al-Jazari, who died in 1429, distinguishes two kinds of mistakes. The obvious mistake (al-laḥn al-jaliyy) affects the words, and it can change their meaning: reading an‘amtu instead of an‘amta in Al-Fatiha makes the verse say that the speaker has bestowed favour, instead of You, Allah, having bestowed it. The hidden mistake (al-laḥn al-khafiyy) does not change the meaning, but it spoils the recitation: an r rolled too much, a nasal n, a thickened l. And he points out that only an accomplished and rigorous reciter, who received the recitation from the mouths of teachers, recognises this hidden mistake (at-Tamhid fi ‘ilm at-tajwid, pp. 21-22).",
       "Finally, there is habit. A mistake repeated a hundred times is no longer heard: it becomes the way you read. The older it is, the longer it takes to correct. That is true of any language; it is even more true of a text you recite every day in prayer."
      ]
     },
@@ -1285,7 +1285,7 @@
      "title": "Apps, videos, Latin letters: good tools, not teachers",
      "paragraphs": [
       "Listening to recognised reciters, revising with an app, following an explanation on video: all of this helps, and many people found their first spark there. But a tool does not know your mistakes. It does not ask you to start again, it does not tell you that you are mixing up two letters, and it does not adapt to your voice.",
-      "Reading in Latin letters raises a particular problem: several Arabic letters have no equivalent in French or English, and transliteration only writes them approximately. Reading the Quran in Latin letters often locks in these approximations. It is better to learn the Arabic letters, even slowly."
+      "Reading in Latin letters raises a problem of its own: several Arabic letters have no equivalent in English, and transliteration only writes them approximately. Reading the Quran in Latin letters often locks in these approximations. It is better to learn the Arabic letters, even slowly."
      ]
     },
     {
@@ -1308,9 +1308,9 @@
      "id": "se-faire-corriger",
      "title": "How to get corrected, even from afar",
      "paragraphs": [
-      "First look for a teacher near you: a mosque, an association, a Quran school. If that is not possible, distance teaching can play this role, provided it makes you recite and corrects you.",
+      "First look for a teacher near you: a mosque, an association, a Quran school. If that is not possible, distance teaching can play this role, provided the teacher makes you recite and corrects you.",
       "Recite at a fixed time, to the same person, and start with what you think you already know: that is where habits hide. Write down the corrections, go back over them, and ask to be heard again. It is slow, and that is how you progress.",
-      "At Rewayah Academy, every student recites to the same teacher, three times a week. If our way does not suit you, others exist, run by other people."
+      "At Rewayah Academy, every student recites to the same teacher, three times a week. If our way does not suit you, there are others, run by other people."
      ],
      "links": [
       {
@@ -1393,7 +1393,7 @@
     "href": "/fr/academie#mot"
    },
    "cta": {
-    "label": "Discover the classes",
+    "label": "See the classes",
     "href": "/fr/cours"
    },
    "indexable": true,
@@ -1407,9 +1407,9 @@
    "sections": [
     {
      "id": "abondance",
-     "title": "Everything is available, and yet we don’t move forward",
+     "title": "Everything is within reach, yet few of us move forward",
      "paragraphs": [
-      "Today the Quran can be opened in a few seconds on a screen, with many recitations and translations. Classes, talks and explanations abound. This abundance is a blessing; it has not made people more learned for all that. Having access to knowledge does not mean acquiring it.",
+      "Today the Quran opens in a few seconds on a screen, with many recitations and translations. Classes, talks and explanations are everywhere. This abundance is a blessing, but it has not made us more learned. Having access to knowledge is not the same as acquiring it.",
       "What is most often missing is not content, but consistency. The Prophet (peace and blessings be upon him) said that the deeds most loved by Allah are those done consistently, even if they are few (reported by al-Bukhari, no. 6464, and Muslim, no. 783 b). These words say exactly what counts when you learn: not one evening’s burst of enthusiasm, but what you are still doing six months later."
      ],
      "citations_arabes": [
@@ -1425,7 +1425,7 @@
      "id": "seul-ensemble",
      "title": "Alone you start fast; together you go far",
      "paragraphs": [
-      "A proverb people often quote puts it simply: alone you go faster; together you go further. Someone who learns alone moves at their own pace, but they carry everything: the desire, the regularity, the correction. The day the enthusiasm fades, nothing holds them back.",
+      "A proverb people often quote puts it simply: alone you go faster; together you go further. Someone who learns alone moves at their own pace, but they carry everything themselves: the motivation, the routine, the correcting. The day the enthusiasm fades, nothing holds them back.",
       "In a group, everyone carries the others a little. You come because you are expected. You prepare because the others will have prepared. You hear a classmate recite a surah you thought was too long, and you tell yourself it can be done."
      ]
     },
@@ -1484,9 +1484,9 @@
      "id": "ambitieux",
      "title": "An ambitious group, not just any group",
      "paragraphs": [
-      "Not every group carries you along. A group that meets without a goal, without a schedule and without a teacher often ends up drifting apart. What makes a class strong is a shared aim, a fixed appointment, and someone who guides and corrects.",
-      "Healthy emulation has its full place there. The Quran says it plainly: in Surah Al-Baqarah (Quran 2:148), it calls on us to race one another in good deeds. And, about the delights promised to believers, Surah Al-Mutaffifin (Quran 83:26) says that this is what those who strive should compete for. Competing in goodness is not comparing yourself to put yourself down; it is pulling one another upwards.",
-      "Size matters too. Too big, and a group lets everyone disappear; too small, and it depends on a single absence. A small class lets every student recite, be heard and be corrected at every session."
+      "Not every group carries you along. A group that meets with no goal, no fixed time and no teacher often ends up drifting apart. What makes a class strong is a shared aim, a time everyone keeps, and someone who guides and corrects.",
+      "Healthy competition belongs here. The Quran says it plainly: in Surah Al-Baqarah (Quran 2:148), it calls on us to race one another in good deeds. And, about the delights promised to believers, Surah Al-Mutaffifin (Quran 83:26) says that this is what those who strive should compete for. Competing in goodness does not mean comparing yourself and feeling small; it means pulling one another upwards.",
+      "Size matters too. In a group that is too big, people can disappear; in one that is too small, a single absence upsets everything. A small class lets every student recite, be heard and be corrected at every session."
      ],
      "citations_arabes": [
       {
@@ -1517,10 +1517,10 @@
      "id": "chez-rewayah",
      "title": "How Rewayah Academy classes work",
      "paragraphs": [
-      "Rewayah Academy built its classes on this principle. Every student joins a stable class, with the same teacher and the same schedule every week. The class progresses together, step by step, and each step has a planned length and a deadline: the programme moves forward, it does not drag on endlessly.",
-      "For children and teenagers aged 6 to 17: three one-hour sessions a week, including a five-minute break, in a class of 5 students at most. For adults: three sessions of an hour and a half a week, including a ten-minute break, in a class of 6 students at most. A class opens as soon as enough students are enrolled.",
-      "For a child, the parent can join the session as a silent observer when the class is open to observers: two visits of at most two minutes per session, so four minutes at most. After each session, the parent receives the teacher’s report. A beginner starts with the basics: the letters, reading with vowel marks, reading in the Quran, then the short surahs, from Al-Fatiha to Az-Zalzalah.",
-      "If this way does not suit you, others exist, run by other people."
+      "Rewayah Academy built its classes on this principle. Every student joins a stable class, with the same teacher and the same times every week. The class moves forward together, stage by stage, and each stage has a planned length and a deadline: the programme keeps moving instead of dragging on.",
+      "For children and teenagers aged 6 to 17: three one-hour sessions a week, including a five-minute break, in a class of no more than 5 students. For adults: three sessions of an hour and a half a week, including a ten-minute break, in a class of no more than 6. A class opens once enough students have enrolled.",
+      "Parents can sit in silently on their child’s session when the class is open to observers: no more than two visits per session, of no more than two minutes each, so four minutes at most. After every session, they get the teacher’s report. Beginners start with the basics: the letters, reading with vowel marks, reading from the Quran, then Al-Fatiha and the short surahs, from An-Nas to Az-Zalzalah.",
+      "If our way does not suit you, there are others, run by other people."
      ],
      "links": [
       {
@@ -1599,7 +1599,7 @@
     "href": "/fr/academie#mot"
    },
    "cta": {
-    "label": "Discover the classes",
+    "label": "See the classes",
     "href": "/fr/cours"
    },
    "indexable": true,
@@ -1607,16 +1607,16 @@
   },
   "/fr/autres-chemins": {
    "title": "Other ways to learn the Quran | Rewayah Academy",
-   "description": "In-person learning first, when possible. Other websites worth knowing, described from what they say about themselves, with no ranking and nothing in return.",
+   "description": "If there is good in-person teaching near you, start there. Then, other websites worth knowing, described from what they say about themselves, with no ranking and nothing in return.",
    "h1": "Other ways to learn the Quran",
-   "intro": "Rewayah is not the only way, and it is not always the first one to choose. If good in-person teaching exists near you, start there. Here are other options, each described from what its website says about itself.",
+   "intro": "Rewayah is not the only way to learn, and not always the first one to choose. If there is good in-person teaching near you, start there. Here are some other options, each described from what its own website says.",
    "sections": [
     {
      "id": "present-d-abord",
      "title": "In person first",
      "paragraphs": [
-      "A classroom, a mosque, a teacher you see in person: nothing replaces that. If this kind of teaching exists near you and suits you, choose it.",
-      "Rewayah exists for families for whom this is not possible: far from a Quran school, or with no teacher available at the right time."
+      "A classroom, a mosque, a teacher sitting in front of you: nothing replaces that. If you have this near you and it suits you, choose it.",
+      "Rewayah is there for families who do not have that choice: too far from a Quran school, or with no teacher available at the right time."
      ],
      "links": [
       {
@@ -1629,11 +1629,11 @@
      "id": "individuel",
      "title": "One-to-one classes, online",
      "paragraphs": [
-      "One teacher for one student: the pace adapts to the student. The two websites below are in Arabic first, with versions in other languages."
+      "One teacher, one student: the pace adapts to the student. The two websites below are mainly in Arabic, with versions in other languages."
      ],
      "points": [
-      "**Noor Elbayan Academy.** Live one-to-one classes, for all ages. The website is in Arabic, with versions in French and English.",
-      "**Quran Web Learning.** One-to-one Quran and Arabic classes, for children and adults, with women teachers for the programmes for women. The website is available in Arabic, English, French and German."
+      "**Noor Elbayan Academy.** Live one-to-one classes, for all ages. The website is in Arabic, with French and English versions.",
+      "**Quran Web Learning.** One-to-one Quran and Arabic classes for children and adults, with women teachers for the women’s programmes. The website is in Arabic, English, French and German."
      ],
      "links": [
       {
@@ -1669,12 +1669,12 @@
     },
     {
      "id": "seul",
-     "title": "For working on your own",
+     "title": "For studying on your own",
      "paragraphs": [
-      "Tools for revising or memorising between sessions, or alongside teaching."
+      "Tools for revising or memorising between sessions, or alongside a teacher."
      ],
      "points": [
-      "**House of Quran.** Online tools for word-by-word recitation and memorisation, usable without installing anything. The interface is available in English, Arabic, Dutch and French."
+      "**House of Quran.** Online tools for word-by-word recitation and memorisation, with nothing to install. The interface is in English, Arabic, Dutch and French."
      ],
      "links": [
       {
@@ -1687,12 +1687,12 @@
      "id": "notre-maniere",
      "title": "Our way",
      "paragraphs": [
-      "A class at Rewayah means an appointed teacher, a fixed schedule and a few students moving forward together. They encourage one another without comparing themselves. The recitation is received by voice, from teacher to student: this is the principle of at-talaqqi.",
-      "This way suits many families, but not all. A one-to-one class, an institute or a tool to use on your own may better fit your situation. Ask your questions before you choose."
+      "At Rewayah, a class means one teacher, fixed times and a few students moving forward together. They encourage one another without comparing themselves. Recitation is passed on by voice, from teacher to student: this is the principle of talaqqi.",
+      "It suits many families, but not all. One-to-one classes, an institute or a tool to use on your own may be a better fit for you. Ask your questions before you choose."
      ],
      "links": [
       {
-       "label": "Rewayah classes",
+       "label": "See the classes",
        "href": "/fr/cours"
       },
       {
@@ -1703,10 +1703,10 @@
     },
     {
      "id": "comment-ecrit",
-     "title": "How this page is written",
+     "title": "How we write this page",
      "paragraphs": [
-      "Each description repeats what the website says about itself, as consulted on 3 November 2026. The websites are grouped by format, then listed in alphabetical order: no ranking, no prices, nothing in return. We do not ask for a link back.",
-      "Is a description inaccurate, or has a website changed? Write to us and we will correct it."
+      "Each description repeats what the website says about itself, as read on 3 November 2026. Websites are grouped by format, then listed alphabetically: no ranking, no prices, nothing in return. We do not ask for a link back.",
+      "Is something inaccurate, or has a website changed? Write to us and we will correct it."
      ],
      "links": [
       {
@@ -1717,50 +1717,50 @@
     }
    ],
    "cta": {
-    "label": "Discover the classes",
+    "label": "See the classes",
     "href": "/fr/cours"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/aide": {
-   "title": "Help and frequently asked questions | Rewayah Academy",
-   "description": "Answers to questions about classes, enrolment, families and Rewayah Academy support.",
-   "h1": "Help and frequently asked questions",
-   "intro": "Answers to the questions families and adults ask, from enrolment to the sessions.",
+   "title": "Help and common questions | Rewayah Academy",
+   "description": "Answers about our online Quran classes: enrolment, payment, sessions, absences, and how to reach us.",
+   "h1": "Help and common questions",
+   "intro": "Questions families and adults ask us, from enrolment to the sessions themselves.",
    "sections": [
     {
      "id": "inscription",
-     "title": "How do I start an enrolment?",
+     "title": "How do I enrol?",
      "paragraphs": [
-      "In the Rewayah app: a few questions about the student, about two minutes, then your e-mail address. The management reads every request and answers you."
+      "In the Rewayah app: a few questions about the student, about two minutes, then your email address. We read every request and reply to you."
      ],
      "links": [
       {
-       "label": "Enrolment, step by step",
+       "label": "How to enrol, step by step",
        "href": "/fr/comment-ca-marche"
       }
      ]
     },
     {
      "id": "horaire",
-     "title": "Does choosing a schedule confirm a place?",
+     "title": "Is my place booked once I choose a time?",
      "paragraphs": [
-      "Not yet. The management confirms the class, appoints its teacher and writes to you at every step."
+      "Not yet. We confirm the class, appoint its teacher and write to you at every step."
      ]
     },
     {
      "id": "premier-mois",
-     "title": "When is the first month paid?",
+     "title": "When do I pay for the first month?",
      "paragraphs": [
-      "With your schedule request. It is kept for the student and only starts with the first lesson. If the class does not open, or if you withdraw your request before then, it is refunded in full."
+      "When you send your request for a class time. We hold it for the student, and it only starts with the first session. If the class does not open, or if you withdraw your request before the first session, you get it back in full."
      ]
     },
     {
      "id": "mineur",
      "title": "Can a child enrol on their own?",
      "paragraphs": [
-      "No. An authorised adult enrols them, manages their access to classes and remains responsible for them."
+      "No. A parent or guardian enrols them, manages their access to classes and remains responsible for them."
      ],
      "links": [
       {
@@ -1774,7 +1774,7 @@
      "title": "How long do the basics take?",
      "links": [
       {
-       "label": "See the lengths and the deadlines",
+       "label": "See the planned lengths and deadlines",
        "href": "/fr/cours#duree"
       }
      ],
@@ -1784,39 +1784,39 @@
      "id": "heure",
      "title": "What time are the sessions?",
      "paragraphs": [
-      "The app always shows them in your own city’s time. The class follows the time in Makkah, which never changes: if your country moves to summer time, the time of the class changes for you."
+      "The app always shows them in your local time. Classes follow Makkah time, which never changes: when the clocks change in your country, your class time changes too."
      ]
     },
     {
      "id": "appareil",
-     "title": "What do we need for the sessions?",
+     "title": "What do I need for the sessions?",
      "paragraphs": [
-      "A tablet or a computer is best: the page of the Quran is easier to read. A phone works too. You need an internet connection and a quiet place."
+      "A tablet or a computer is best: the page of the Quran is easier to read. A phone works too. You also need an internet connection and a quiet place."
      ]
     },
     {
      "id": "absence",
-     "title": "What if the student misses a session?",
+     "title": "What if a student misses a session?",
      "paragraphs": [
-      "They catch up on their own before the next one, with the recorded reading of the programme and the documents in the Library. Their place stays reserved, so the session is not refunded."
+      "They catch up on their own before the next one, with the programme’s recorded recitation and the documents in the Library. Their place stays reserved, so the session is not refunded."
      ]
     },
     {
      "id": "remplacement",
-     "title": "And if the teacher is absent?",
+     "title": "What if the teacher is away?",
      "paragraphs": [
-      "The academy looks for a replacement among its teachers. If the session is cancelled, it is replaced."
+      "We look for a replacement among our teachers. If the session is cancelled, it is replaced."
      ]
     },
     {
      "id": "observation",
-     "title": "Can I listen to one of my child’s sessions?",
+     "title": "Can I sit in on my child’s sessions?",
      "paragraphs": [
       "Yes, silently and for a few minutes, when the class is open to observers."
      ],
      "links": [
       {
-       "label": "How to listen to a session",
+       "label": "How sitting in works",
        "href": "/fr/familles#observer"
       }
      ]
@@ -1825,37 +1825,37 @@
      "id": "tarif",
      "title": "Where can I see the price?",
      "paragraphs": [
-      "On the Prices page, with the family discounts and a calculator. The exact amount is shown before you pay."
+      "On the Prices page, with the family discounts and a calculator. You see the exact amount before you pay."
      ],
      "links": [
       {
-       "label": "See the prices",
+       "label": "See prices",
        "href": "/fr/tarifs"
       }
      ]
     },
     {
      "id": "arreter",
-     "title": "How do we stop the classes?",
+     "title": "How do I stop the classes?",
      "paragraphs": [
-      "You stop whenever you want, without giving a reason and at no cost. Classes continue until the end of the month already paid."
+      "You can stop whenever you like, without giving a reason and at no cost. Classes continue until the end of the month you have already paid for."
      ],
      "links": [
       {
-       "label": "Cancellation and refund",
+       "label": "Cancellations and refunds",
        "href": "/fr/legal/annulation-remboursement"
       }
      ]
     },
     {
      "id": "support",
-     "title": "How do we contact you?",
+     "title": "How do I contact you?",
      "paragraphs": [
-      "On WhatsApp, at +44 20 4620 6465, or at support@rewayahacademy.com. For an invoice: invoices@rewayahacademy.com."
+      "On WhatsApp, on +44 20 4620 6465, or at support@rewayahacademy.com. For an invoice: invoices@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Write on WhatsApp",
+       "label": "Message us on WhatsApp",
        "href": "https://wa.me/442046206465"
       },
       {
@@ -1874,9 +1874,9 @@
   },
   "/fr/avis": {
    "title": "Reviews from families and students | Rewayah Academy",
-   "description": "Reviews from parents and adult students of Rewayah Academy, read by the management before they are published.",
+   "description": "What parents and adult students say about Rewayah Academy. We read every review before it is published, and we never edit it.",
    "h1": "Reviews from families and students",
-   "intro": "The words of the people who learn with us, published exactly as they were written.",
+   "intro": "What the people who learn with us have to say, published exactly as they wrote it.",
    "sections": [
     {
      "id": "avis",
@@ -1887,9 +1887,9 @@
      "id": "transparence",
      "title": "How reviews are collected",
      "paragraphs": [
-      "Reviews are collected through a personal link that the management sends to enrolled families and adult students. It requires no account and no sign-in.",
-      "Every review is read by the management before it is published. The text is never changed: it is published as it is, or it is not published.",
-      "A review is only turned down for one of these reasons: insults, another person’s personal data, advertising, being off topic, or being a duplicate. Negative reviews written respectfully are published.",
+      "We send enrolled families and adult students a personal link. They need no account and do not have to sign in.",
+      "We read every review before it is published. We never change the text: it is published as it is, or not at all.",
+      "We turn a review down only for one of these reasons: insults, someone else’s personal data, advertising, being off topic, or being a duplicate. Negative reviews are published, as long as they are respectful.",
       "To have your review removed, write to support@rewayahacademy.com."
      ],
      "links": [
@@ -1901,17 +1901,17 @@
     }
    ],
    "cta": {
-    "label": "Discover the classes",
+    "label": "See the classes",
     "href": "/fr/cours"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/recrutement": {
-   "title": "Recruitment | Rewayah Academy",
-   "description": "Teaching the Quran with Rewayah Academy, and how to apply.",
-   "h1": "Working with Rewayah Academy",
-   "intro": "Rewayah Academy recruits Quran teachers, men and women. Here is how to teach with us, and how to write to us.",
+   "title": "Teach the Quran online | Rewayah Academy",
+   "description": "Teach the Quran online in small classes: how it works at Rewayah Academy, and how to apply.",
+   "h1": "Work with Rewayah Academy",
+   "intro": "Rewayah Academy recruits Quran teachers, men and women. Here is how teaching with us works, and how to apply.",
    "sections": [
     {
      "id": "postes",
@@ -1923,23 +1923,23 @@
      "id": "enseignants",
      "title": "Your application",
      "paragraphs": [
-      "You apply in the app: at the first question, choose “Teach”. Tell us what you have memorised and studied, and which languages you teach in.",
-      "We read every application. We contact someone when we need them, depending on student enrolments and the language of the classes."
+      "Apply in the app: at the first question, choose “Teach”. Tell us what you have memorised and studied, and which languages you teach in.",
+      "We read every application. We get in touch with someone when we need them, depending on student enrolments and the languages of the classes."
      ]
     },
     {
      "id": "autres-competences",
      "title": "Other skills",
      "paragraphs": [
-      "From time to time, we also look for other skills: communication, administration, teaching methods, technical work. You can tell us about them during your application.",
-      "This is optional: it changes nothing in your teacher application, and it does not promise any assignment. Other needs may come up."
+      "From time to time we also need other skills: communication, administration, teaching methods, technical work. You can mention yours in your application.",
+      "This is optional. It does not affect your application to teach, and it is not a promise of work. Other needs may come up."
      ]
     },
     {
      "id": "candidature",
-     "title": "A question?",
+     "title": "Any questions?",
      "paragraphs": [
-      "Write to recrutement@rewayahacademy.com. Do not send an identity document by e-mail: you will be asked for it later, in the app."
+      "Write to recrutement@rewayahacademy.com. Please do not email an identity document: we will ask you for it later, in the app."
      ],
      "links": [
       {
@@ -1957,29 +1957,29 @@
    "status": "ready"
   },
   "/fr/contact": {
-   "title": "Contact Rewayah Academy",
-   "description": "How to reach Rewayah Academy for general questions, support, recruitment and billing.",
+   "title": "Contact Rewayah Academy: WhatsApp and email",
+   "description": "Reach Rewayah Academy on WhatsApp or by email: a question before you enrol, help with your account, an invoice, recruitment.",
    "h1": "Contact Rewayah Academy",
-   "intro": "Write to us on WhatsApp or by e-mail. Someone from the team will answer you.",
+   "intro": "Message us on WhatsApp or send us an email. Someone from our team will reply.",
    "sections": [
     {
      "id": "whatsapp",
      "title": "A question before you enrol",
      "paragraphs": [
-      "The easiest way is WhatsApp, at +44 20 4620 6465."
+      "The easiest way is WhatsApp, on +44 20 4620 6465."
      ],
      "links": [
       {
-       "label": "Write on WhatsApp",
+       "label": "Message us on WhatsApp",
        "href": "https://wa.me/442046206465"
       }
      ]
     },
     {
      "id": "support",
-     "title": "Your account or your space",
+     "title": "Your account",
      "paragraphs": [
-      "Trouble signing in, a question about a profile or a session."
+      "Trouble signing in, or a question about a profile or a session."
      ],
      "links": [
       {
@@ -1992,7 +1992,7 @@
      "id": "facturation",
      "title": "An invoice or a payment",
      "paragraphs": [
-      "An invoice you need, a payment you want explained."
+      "You need an invoice, or want to understand a payment."
      ],
      "links": [
       {
@@ -2003,9 +2003,9 @@
     },
     {
      "id": "general",
-     "title": "Any other question",
+     "title": "Anything else",
      "paragraphs": [
-      "Mosques, associations, press, partners."
+      "Mosques, associations, press and partners."
      ],
      "links": [
       {
@@ -2031,7 +2031,7 @@
      "id": "verification",
      "title": "Verify a document",
      "paragraphs": [
-      "You are holding a certificate, a receipt, a contract or a card from the academy: check here that it really comes from us."
+      "Holding a certificate, a receipt, a contract or a card from the academy? Check here that it really came from us."
      ],
      "links": [
       {
@@ -2042,7 +2042,7 @@
     }
    ],
    "cta": {
-    "label": "Write on WhatsApp",
+    "label": "Message us on WhatsApp",
     "href": "https://wa.me/442046206465"
    },
    "indexable": true,
@@ -2535,30 +2535,30 @@
   },
   "/fr/accessibilite": {
    "title": "Accessibility | Rewayah Academy",
-   "description": "Status of the accessibility checks on the Rewayah Academy website, and how to report a difficulty.",
+   "description": "Where the accessibility checks on the Rewayah Academy website stand, and how to report a difficulty.",
    "h1": "Accessibility of the Rewayah Academy website",
-   "intro": "We want everyone to be able to read and use this website: with a keyboard, with zoom or with assistive technology.",
+   "intro": "We want everyone to be able to read and use this website, whether with a keyboard, zoomed in or with assistive technology.",
    "sections": [
     {
      "id": "engagement",
      "title": "A website more people can use",
      "paragraphs": [
-      "The text can be read without animations or images. Headings follow in order, every link says where it leads, and the pages can be used with a keyboard.",
-      "If your device asks for reduced motion, the website stops its animations. On a small screen or with zoom, the text reflows."
+      "You can read the text without animations or images. Headings follow a clear order, every link says where it goes, and you can use the pages with a keyboard alone.",
+      "If your device asks for reduced motion, the website stops its animations. On a small screen, or when you zoom in, the text adjusts to fit."
      ]
     },
     {
      "id": "etat",
-     "title": "Status of the checks",
+     "title": "Where the checks stand",
      "paragraphs": [
-      "This website has not yet been fully checked against the WCAG 2.2 level AA standard. If a page causes you trouble, write to support@rewayahacademy.com: we will fix it."
+      "This website has not yet been fully checked against WCAG 2.2, level AA. If a page gives you trouble, write to support@rewayahacademy.com and we will fix it."
      ]
     },
     {
      "id": "contact",
      "title": "Reporting a difficulty",
      "paragraphs": [
-      "Describe the page and the difficulty to support@rewayahacademy.com. Do not send any personal information about a child in your report."
+      "Tell us which page and what went wrong, at support@rewayahacademy.com. Please do not include any personal information about a child."
      ],
      "links": [
       {

@@ -361,14 +361,17 @@ MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
         "septembre", "octobre", "novembre", "décembre")
 
 
-LANGUE = "fr"   # langue des pages en cours de construction (build_site) : l'anglais ecrit « $55 » et « 12.5% »
+LANGUE = "fr"   # langue des pages en cours de construction (build_site) : l'anglais ecrit « $55 » et « 12.5% », l'arabe « 4.23 $ »
 
 
 def fmt_montant(mineur: int, devise: str) -> str:
     dollars, cents = divmod(abs(mineur), 100)
     if LANGUE == "en":
         return f"{'-' if mineur < 0 else ''}{SYMBOLES.get(devise, devise + NBSP)}{dollars:,}" + (f".{cents:02d}" if cents else "")
-    texte = f"{dollars:,}".replace(",", NNBSP) + (f",{cents:02d}" if cents else "")
+    if LANGUE == "ar":   # chiffres latins : le point pour les centimes, comme la note des avis et le simulateur (site.js)
+        texte = f"{dollars:,}" + (f".{cents:02d}" if cents else "")
+    else:
+        texte = f"{dollars:,}".replace(",", NNBSP) + (f",{cents:02d}" if cents else "")
     return f"{'-' if mineur < 0 else ''}{texte}{NBSP}{SYMBOLES.get(devise, devise)}"
 
 
@@ -376,7 +379,7 @@ def fmt_pour_mille(pour_mille: int) -> str:
     entier, reste = divmod(pour_mille, 10)
     if LANGUE == "en":
         return f"{entier}{'.' + str(reste) if reste else ''}%"
-    return f"{entier}{',' + str(reste) if reste else ''}{NBSP}%"
+    return f"{entier}{('.' if LANGUE == 'ar' else ',') + str(reste) if reste else ''}{NBSP}%"
 
 
 def fmt_date(iso: str) -> str:
@@ -595,7 +598,10 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
             m = re.match(r"(\d+(?:,\d+)?[ \u00a0]\$) (.+)$", ph)
             if not m:
                 return f"<li>{esc(lie(ph))}</li>"
-            return f'<li class="fiche__prix"><span class="fiche__montant">{esc(lie(m[1]))}</span> {esc(lie(m[2]))}</li>'
+            # Le montant s'ecrit comme partout ailleurs dans la langue de la page : « 55 $ », « $55 » en anglais.
+            entier, _, centimes = re.sub(r"[^\d,]", "", m[1]).partition(",")
+            montant = fmt_montant(int(entier) * 100 + int((centimes + "00")[:2]), p["devise"])
+            return f'<li class="fiche__prix"><span class="fiche__montant">{esc(montant)}</span> {esc(lie(m[2]))}</li>'
 
         def lignes(texte: str) -> str:
             phrases = re.split(r"(?<=\.) (?=[A-ZÀ-Ý0-9])", texte)

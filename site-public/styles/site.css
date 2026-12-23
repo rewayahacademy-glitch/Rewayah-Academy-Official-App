@@ -751,7 +751,7 @@ li, dd { text-wrap: wrap; }
 @media (min-width: 840px) {
   /* Deux cartes par rangee, de meme hauteur. */
   .etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--e-4); }
-  .etape { border-radius: 200px var(--r-lg) var(--r-lg) var(--r-lg); padding: var(--e-8); }
+  .etape { border-radius: var(--r-lg); border-start-start-radius: 200px; padding: var(--e-8); }
   .etape .section__figure { aspect-ratio: auto; }
   .etape .section__figure .scene { width: 100%; }
   .etape .etape__corps { font-size: var(--t-corps); }
@@ -927,6 +927,7 @@ li, dd { text-wrap: wrap; }
 .pied-societe p, .pied-societe address { margin: 0; font-style: normal; }
 .pied-societe p > span:not(:last-child)::after { content: ' ·'; }
 .pied-societe address span:not(:last-child)::after { content: ','; }
+html[lang="ar"] .pied-societe address span:not(:last-child)::after { content: '،'; }
 .pied-societe a { min-height: 32px; color: var(--sur-pied-doux); text-decoration: underline; }
 .site-footer .site-footer__inner .footer-bottom { display: flex; flex-wrap: wrap; gap: 0 var(--e-5); margin: 0; color: var(--sur-pied-doux); font-size: 16px; }
 .footer-bottom span { white-space: nowrap; }
@@ -940,7 +941,7 @@ li, dd { text-wrap: wrap; }
   .footer-identity { grid-column: 1 / span 4; }
   .pied-volet--liens { grid-column: 6 / -1; }
   .pied-volet--liens ul { grid-template-columns: repeat(3, auto); justify-content: space-between; column-gap: var(--e-8); }
-  .pied-volet--liens a { color: var(--sur-pied); font-size: var(--t-moyen); min-height: 52px; }
+  .pied-volet--liens a { color: var(--sur-pied); font-size: var(--t-moyen); min-height: 52px; white-space: nowrap; }
   .pied-volet--contacts, .footer-bottom { grid-column: 1 / -1; }
   .pied-volet--legal { grid-column: 1 / -1; padding-top: var(--e-8); border-top: 1px solid color-mix(in srgb, var(--sur-pied-doux) 24%, transparent); }
   .pied-legal { gap: var(--e-5); }
@@ -1407,7 +1408,7 @@ li, dd { text-wrap: wrap; }
 .mot { display: grid; row-gap: var(--e-10); padding-top: var(--respire); }
 .portrait { margin: 0; }
 /* La demi-arche en proportions : la meme courbe au telephone et au bureau. */
-.portrait__cadre { display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 0 72% 0 0 / 0 48% 0 0; background: #EEE6FA; }
+.portrait__cadre { display: block; overflow: hidden; aspect-ratio: 4 / 5; border-start-end-radius: 72% 48%; background: #EEE6FA; }
 .portrait__cadre img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 .mot__photo { width: min(88vw, 520px); align-self: end; }
 /* La photo touche le bas de la section ; le texte garde sa marge dessous, comme dessus. */
@@ -1492,7 +1493,7 @@ li, dd { text-wrap: wrap; }
 }
 
 /* Le visage du directeur sur l'accueil : cadre en largeur, la meme courbe d'arche en haut a droite. */
-.portrait--visage .portrait__cadre { aspect-ratio: 5 / 4; border-radius: 0 56% 0 0 / 0 70% 0 0; }
+.portrait--visage .portrait__cadre { aspect-ratio: 5 / 4; border-start-end-radius: 56% 70%; }
 
 /* Fin des pages principales : la page se referme sur un titre de la taille de son ouverture, pose sur le fond, et ce
    titre est le lien. Au telephone, sa taille le fait tenir en deux lignes (8,8 em pour la plus longue ligne). */
@@ -2286,8 +2287,8 @@ li, dd { text-wrap: wrap; }
   .site-footer .pied-societe { column-gap: var(--e-5); }
   .site-footer .pied-societe a { min-height: 32px; }
 }
-/* Au bureau, la langue et le credit rejoignent la ligne des deux pages Facebook (une rangee de moins) ; ailleurs, le
-   credit reste sous les volets, toujours visible. Un seul des deux est affiche, et donc lu. */
+/* Au bureau, le credit rejoint la ligne des deux pages Facebook (une rangee de moins) ; ailleurs, il reste sous les volets,
+   toujours visible. Un seul des deux est affiche, et donc lu. */
 .pied-credit { display: none; }
 @media (min-width: 1100px) {
   .site-footer .pied-societe .pied-credit { display: flex; flex-wrap: wrap; gap: 0 var(--e-5); }
@@ -2346,7 +2347,7 @@ li, dd { text-wrap: wrap; }
   .page-cours :is(#groupes, #methode).section--pleine .pleine__corps, .page-academie :is(#projet, #famille).section--pleine .pleine__corps { display: block; max-width: 60ch; margin-inline: auto; }
   .page-cours :is(#groupes, #methode).section--pleine .pleine__texte, .page-academie :is(#projet, #famille).section--pleine .pleine__texte { columns: auto; }
   .page-cours :is(#groupes, #methode).section--pleine .pleine__texte p, .page-academie :is(#projet, #famille).section--pleine .pleine__texte p { margin-inline: auto; }
-  .page-cours :is(#groupes, #methode).section--pleine .section-links, .page-academie :is(#projet, #famille).section--pleine .section-links { justify-content: center; }
+  .page-cours :is(#groupes, #methode).section--pleine .section-links, .page-academie :is(#projet, #famille).section--pleine .section-links { display: flex; justify-content: center; gap: 0 var(--e-8); }
   .page-cours :is(#groupes, #methode).section--pleine .pleine__image, .page-academie :is(#projet, #famille).section--pleine .pleine__image { order: 3; width: 100%; }
 }
 
@@ -2526,7 +2527,7 @@ li, dd { text-wrap: wrap; }
 /* 2e, 5e… : verre clair en arche ; 3e, 6e… : violet profond ; 4e, 7e… : lavande, un grand coin arrondi. */
 .article-carte:not(.article-carte--une):nth-child(3n+2) { border-radius: 50% 50% 28px 28px / 180px 180px 28px 28px; padding-top: var(--e-12); }
 .article-carte:not(.article-carte--une):nth-child(3n) { border-color: transparent; background: #4E2983; }
-.article-carte:not(.article-carte--une):nth-child(3n+1) { border-radius: 28px 120px 28px 28px; background: #E8D8FF; }
+.article-carte:not(.article-carte--une):nth-child(3n+1) { border-radius: 28px; border-start-end-radius: 120px; background: #E8D8FF; }
 @media (min-width: 840px) {
   .articles-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-10) var(--e-8); }
   .article-carte--une { grid-column: 1 / -1; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; column-gap: clamp(32px, 4vw, 72px); }
@@ -2927,7 +2928,8 @@ html[lang="ar"] * { letter-spacing: 0 !important; }
 html[lang="ar"] :is(h1, h2, h3, .enonce__texte, .porte__phrase) { line-height: 1.5; }
 html[lang="ar"] .porte__texte h1 { max-width: none; font-size: clamp(40px, 4.6vw, 76px); }
 [dir="rtl"] svg:has(> path[d^="M5 12h13"]) { transform: scaleX(-1); }
-[dir="rtl"] :is(.entete-prix__montant, .remise__valeur, .champ__montant, .simulator__prix, .total__montant, td[role="cell"]) { direction: ltr; unicode-bidi: isolate; text-align: start; display: inline-block; }
+/* Un montant arabe se lit de droite a gauche comme la phrase autour : le nombre, puis le signe a sa gauche, partout pareil. */
+[dir="rtl"] :is(.entete-prix__montant, .remise__valeur, .champ__montant, .simulator__prix, .total__montant, td[role="cell"]) { direction: rtl; unicode-bidi: isolate; text-align: start; display: inline-block; }
 [dir="rtl"] td[role="cell"] { display: table-cell; text-align: end; }
 /* En arabe, la page entiere se retourne : le texte a droite, le dessin a gauche (les anciens rendus ne le permettaient pas). */
 [dir="rtl"] .entete-prix__montant { justify-self: start; }
@@ -2965,7 +2967,7 @@ html[lang="ar"] .porte__texte h1 { max-width: none; font-size: clamp(40px, 4.6vw
   .simulator--page .simulator__ligne-eleve input:not([type="checkbox"]) { height: 40px; padding-inline: var(--e-2); text-align: center; }
 }
 .simulator__resume small { display: block; font-family: var(--police-corps); font-size: var(--t-petit); font-weight: 500; }
-[dir="rtl"] .simulator__resume-montant { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+[dir="rtl"] .simulator__resume-montant { direction: rtl; unicode-bidi: isolate; display: inline-block; }
 [dir="rtl"] .simulator__fields select { background-position: left var(--e-4) center; }
 .simulator__resume-montant { font-size: clamp(24px, 7vw, 30px); line-height: 1.2; color: var(--encre); }
 @media (max-width: 839px) { .simulator__ligne-eleve > label:has(input[type="checkbox"]) { font-size: var(--t-petit); white-space: nowrap; } }
@@ -3201,3 +3203,9 @@ html[lang="ar"] .duree__prevues { font-family: var(--police-titre-arabe); letter
 [dir="rtl"] .simulator__fields input[type="checkbox"]::before { left: auto; right: 3px; }
 [dir="rtl"] .simulator__fields input[type="checkbox"]:checked::before { transform: translateX(-22px); }
 [dir="rtl"] :is(.lien-fleche > span, .site-nav a)::after { transform-origin: right; }
+
+/* Un paragraphe centre n'a pas de bord qui guide l'oeil : ses lignes se partagent le texte, la derniere ne finit pas sur
+   un mot seul (mesure du 23/12/2026 : 56 cas sur 240 vues). */
+:is(.appel--centre, .appel--porte, .appel__haut) .appel__phrase, :is(.bande-image--detail, .bande-phrase) .bande-image__sous { text-wrap: balance; }
+@media (min-width: 840px) { .page-cours :is(#groupes, #methode) .pleine__texte p, .page-academie :is(#projet, #famille) .pleine__texte p { text-wrap: balance; } }
+@media (min-width: 1100px) { .pousse .pousse__corps p { text-wrap: balance; } }

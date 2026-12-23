@@ -192,9 +192,9 @@ class Rendu(unittest.TestCase):
         self.assertEqual(AVIS.fmt_resume({"nombre": 0, "moyenne_dixiemes": None, "avis": []}), "")
 
     def test_dates(self) -> None:
-        self.assertEqual(AVIS.fmt_mois("2024-10-01"), "octobre 2024")
-        self.assertEqual(AVIS.fmt_date("2026-10-01T08:30:00+00:00"), "1er octobre 2026")
-        self.assertEqual(AVIS.fmt_date("2026-02-14T23:59:59Z"), "14 février 2026")
+        self.assertEqual(AVIS.fmt_mois("2024-10-01"), "octobre\u00a02024")   # l'année ne passe jamais seule à la ligne
+        self.assertEqual(AVIS.fmt_date("2026-10-01T08:30:00+00:00"), "1er\u00a0octobre\u00a02026")
+        self.assertEqual(AVIS.fmt_date("2026-02-14T23:59:59Z"), "14\u00a0février\u00a02026")
 
     def test_un_avis(self) -> None:
         corps = AVIS.rendre_avis_section("liste", {**reponse(), "nombre": 37})
@@ -202,8 +202,8 @@ class Rendu(unittest.TestCase):
         self.assertIn("Salma B.", corps)
         self.assertIn("France", corps)
         self.assertIn("Parent d’élève", corps)
-        self.assertIn("avec nous depuis octobre 2024", corps)
-        self.assertIn("Publié le 19 octobre 2026", corps)
+        self.assertIn("avec nous depuis octobre\u00a02024", corps)
+        self.assertIn("Publié le 19\u00a0octobre\u00a02026", corps)
         self.assertIn('role="img" aria-label="5 sur 5"', corps)
         cartes = corps.split('class="avis-grille"', 1)[1]  # hors du bloc de moyenne (37 avis annonces)
         self.assertEqual(cartes.count("etoile--pleine"), 5)

@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import threading
 import unittest
+import unittest.mock
 from datetime import date
 from pathlib import Path
 import os as _os
@@ -532,6 +533,19 @@ class CalculJavaScript(unittest.TestCase):
         sortie = lancer_node(d, [{"montant": v} for v in valeurs])
         for v, texte in zip(valeurs, sortie):
             self.assertEqual(texte["texte"], TARIFS.fmt_montant(v, d["devise"]).replace(" ", " "))
+
+    def test_un_montant_s_ecrit_comme_dans_sa_langue_sur_la_page_et_dans_le_simulateur(self) -> None:
+        # « $4.23 » en anglais, « 4.23 $ » en arabe, « 4,23 $ » ailleurs ; la page et le simulateur ecrivent pareil.
+        d = donnees()
+        attendus = {"fr": "4,23 $", "es": "4,23 $", "pt": "4,23 $", "en": "$4.23", "ar": "4.23 $"}
+        espaces = lambda t: " ".join(t.split())
+        for langue, attendu in attendus.items():
+            with self.subTest(langue=langue), unittest.mock.patch.object(TARIFS, "LANGUE", langue):
+                montants, taux = [423, 5500, 6500, 10560, 123456], [80, 125, 300]
+                self.assertEqual(espaces(TARIFS.fmt_montant(423, d["devise"])), attendu)
+                page = [TARIFS.fmt_montant(m, d["devise"]) for m in montants] + [TARIFS.fmt_pour_mille(p) for p in taux]
+                cas = [{"montant": m, "langue": langue} for m in montants] + [{"montant": p, "pourMille": True, "langue": langue} for p in taux]
+                self.assertEqual([espaces(r["texte"]) for r in lancer_node(d, cas)], [espaces(t) for t in page])
 
     def test_la_fourchette_est_le_min_et_le_max_de_tous_les_ordres(self) -> None:
         d = donnees()

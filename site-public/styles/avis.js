@@ -82,14 +82,14 @@
   function fmtMois(c, iso) {
     var d = dateIso(iso);
     var mois = c.mois[d.mois - 1];
-    return c.langue === 'es' || c.langue === 'pt' ? mois + ' de ' + d.annee : mois + ' ' + d.annee;
+    return c.langue === 'es' || c.langue === 'pt' ? mois + ' de\u00a0' + d.annee : mois + '\u00a0' + d.annee;
   }
 
   function fmtDate(c, iso) {
     var d = dateIso(iso);
     var mois = c.mois[d.mois - 1];
-    if (c.langue === 'fr') return (d.jour === 1 ? '1er' : d.jour) + ' ' + mois + ' ' + d.annee;
-    return c.langue === 'es' || c.langue === 'pt' ? d.jour + ' de ' + mois + ' de ' + d.annee : d.jour + ' ' + mois + ' ' + d.annee;
+    if (c.langue === 'fr') return (d.jour === 1 ? '1er' : d.jour) + '\u00a0' + mois + '\u00a0' + d.annee;
+    return c.langue === 'es' || c.langue === 'pt' ? d.jour + ' de\u00a0' + mois + ' de\u00a0' + d.annee : d.jour + '\u00a0' + mois + '\u00a0' + d.annee;
   }
 
   function fmtMoyenne(c, dixiemes) {
