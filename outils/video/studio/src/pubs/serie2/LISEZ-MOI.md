@@ -105,17 +105,17 @@ qui a son propre environnement (`bash installer-dialogue.sh` dans une session ne
    commune aux deux voix).
 5. Les mesures : `P caler2.py vNN <voix>` (chaque mot, chaque forme de bouche), puis relire « à écouter ».
 6. Les images : `VNN.tsx` (la mise en scène, phrase par phrase) et `scenes/vNN.tsx` ; tous les instants viennent d'un mot
-   (`m.quand(id, mot)`), jamais d'une seconde écrite à la main. Planche : `node planche.mjs VNN out.png 0.5 270 8`.
+   (`m.quand(id, mot)`), jamais d'une seconde écrite à la main. Des images fixes, depuis `studio/` : `node src/serie-animee/outils/courte.mjs S-vNN out.png "0.5,3,10" 270`.
 7. Les bruitages : prop `sons` ; `<Bruit nom a />` prend tout seul le volume mesuré (`bruits.json`), plus bas sous une voix.
    Le souffle des changements de cadre, le « pop » des bulles, le fond et la fin sont déjà posés.
-8. Le rendu et le son final : `FILS=3 bash rendre.sh VNN` (vérifie le code, rend, règle le volume à -14 LUFS, pic -1,5 dBTP,
+8. Le film et le son final : `bash usine.sh rendre vNN` (vérifie le code, filme avec notre moteur gratuit, règle le volume à -14 LUFS, pic -1,5 dBTP,
    écrit les sous-titres à part).
 9. Contrôler : `P controle.py ../studio/out/vNN-fini.mp4 ../studio/src/pubs/serie2/textes/vNN.json planche.png` : la machine
    réécoute la vidéo finie ; regarder la planche.
 10. Ranger : `bash sauver.sh <dossier> <chemin sous serie-2026-12/>`.
 
 **Une autre paire de voix sur la même parole** (la même image, les mêmes lèvres) : `timbre.py` redonne à chaque réplique le
-timbre d'un modèle, `meme_coupe.py` la coupe au même endroit, `autre_voix.sh VNN <dossier>` refait seulement le son. À savoir :
+timbre d'un modèle, `meme_coupe.py` la coupe au même endroit ; refaire ensuite le film (une minute). À savoir :
 ce changement de timbre aplatit la mélodie, surtout celle de Sayyida Khadija (son modèle du 21/12 est lui-même presque plat).
 
 L'ancienne méthode (`voix_lot.py`, une phrase à la fois) reste pour les vidéos à une seule voix tant que rien ne la remplace ;
@@ -125,5 +125,5 @@ présenté) ; voix de jeu CC0. Une voix de personne réelle ne se clone jamais s
 ## Vérifier
 
 `cd outils/video/studio && npx tsc --noEmit -p .` ; image fixe :
-`npx remotion still src/index.ts <Composition> /chemin/image.png --frame=N --scale=0.5 --log=error`.
+`node src/serie-animee/outils/courte.mjs <Composition> /chemin/image.png "3.2" 540` (l'instant en secondes).
 **Un seul rendu à la fois** (la machine a quatre cœurs et peu de mémoire). Regarder les images avant de dire que c'est fini.

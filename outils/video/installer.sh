@@ -9,4 +9,4 @@ python3 -m venv "$ICI/.venv"
 "$ICI/.venv/bin/pip" install -q chatterbox-tts==0.1.7 faster-whisper==1.2.1
 (cd "$ICI/studio" && npm ci)
 echo "Prêt. Voix : $ICI/.venv/bin/python -I $ICI/voix.py \"Texte\" voix.wav"
-echo "Vidéo : cd $ICI/studio && npx remotion studio   (rendu : npx remotion render Essai out/essai.mp4)"
+echo "Vidéo : cd $ICI/studio && node src/serie-animee/outils/courte.mjs liste   (un film : … courte.mjs S-v36 film.mp4)"

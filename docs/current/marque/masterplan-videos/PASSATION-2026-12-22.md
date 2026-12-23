@@ -68,8 +68,10 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - **L'outil libre est éprouvé** (23/12, 14 h ; branche `claude/mini-serie-bilal-khadija`, `outils/video/studio/src/serie-animee/MOTEUR.md`). `node src/serie-animee/outils/courte.mjs S-v36 film.mp4` refait une vidéo sans changer un seul de nos
   fichiers. La 36 et la 69, contre les films publiés : même nombre d'images, ressemblance 0,999 en moyenne et 0,998 au plus bas, son superposable (0,9998), 48 s chacune. **Bon pour nos vidéos dessinées.** Quatre corrections, essayées ici sur une
   copie et envoyées à la session de la mini-série (à elle de les mettre) : un éclair noir à la fin de chaque plan filmé ; `trimBefore` ignoré (un plan qui commence au milieu repart du début) ; couleurs un cran trop bas (blanc 252, 255, 252) ;
-  fichiers 42 % trop lourds (`crf` 18 pour les courtes). **Ensuite seulement** : prendre ses fichiers tels quels, brancher `usine.sh` (rendre et planche) dessus, et mettre dans le tsconfig `paths: { "remotion": ["src/serie-animee/compatible.tsx"] }` :
-  le contrôle des types trouve alors tout réglage que l'outil ne connaît pas (il ne trouvait que `trimBefore`). Ordre du pilote (11 h 09) : toutes les nouvelles vidéos passeront par lui, l'ancien ne servira plus. Aucune vidéo publiée n'est retirée ni remplacée.
+  fichiers 42 % trop lourds (`crf` 18 pour les courtes). **Fait le même jour** : `usine.sh` (rendre et planche)
+  passe par lui, avec ses fichiers et les quatre corrections ; le contrôle des types (`paths` dans `studio/tsconfig.json`) arrête tout réglage que l'outil ne connaît pas ; `planche.mjs`, `rendre.sh` et `autre_voix.sh`, qui appelaient l'ancien,
+  sont supprimés. Éprouvé : une planche de quatre vidéos en 4 s, la 86 refaite en entier. **Quand la mini-série pousse sa version** : `git checkout origin/claude/mini-serie-bilal-khadija -- <les sept fichiers de studio/src/serie-animee/>`,
+  puis `npx tsc`, une planche et une vidéo ; elle seule écrit ces fichiers. Personne, à part des machines, n'a regardé ces films : le dire avant la première publication. Aucune vidéo publiée n'est retirée ni remplacée.
 - **Deux faits mesurés le 23/12** : le violet des vidéos en ligne est un peu plus clair que celui de la marque (137, 96, 236 sur YouTube au lieu de 134, 82, 230 : l'ancien outil n'écrit pas comment lire ses couleurs) ; et **Facebook montre la première
   image d'une vidéo, pas l'instant de couverture demandé** (la 69) : la première image doit toujours être belle et lisible.
 - **Aucune nouvelle vidéo sur un texte qui n'est pas passé par le pilote** (le directeur, 23/12 : « les gens ne vont jamais abandonner Netflix pour les versions actuelles »). Une session « Écriture » écrit les scénarios ; elle lit la page
@@ -205,7 +207,7 @@ Whisper, Piper non requis) sont dans `/opt/outils-video` (script de démarrage d
 - Écoute de contrôle (Whisper medium) : `/opt/outils-video/.venv/bin/python ecoute.py a.wav b.wav` ; refaire toute phrase mal dite. Pièges connus : « On » avalé en début de phrase, « vérifiez » entendu « bénéficiez », « Quel » entendu « Telle » ; on reformule plutôt que relancer dix fois.
 - Calage des mots : `/opt/outils-video/.venv/bin/python caler.py <voix/vNN.txt> <dossier wav> <studio/public/audio/vNN> <studio/src/pubs/serie/voix-vNN.ts>` ; `normal()` remet Riwaya→Rewayah, Sayyide→Sayyid, « point comme »→« point com ».
 - Vérifier : `cd outils/video/studio && npx tsc --noEmit -p .`
-- Rendu : `npx remotion bundle src/index.ts --out-dir /tmp/b --log=error` puis `npx remotion render /tmp/b V04 out/v04.mp4 --concurrency=3` ; image fixe : `npx remotion still /tmp/b V04 x.png --frame=300 --scale=0.3` ; planche : `ffmpeg -i x.mp4 -vf "fps=1,scale=120:-1,tile=12x5" -frames:v 1 planche.png`.
+- (Ancien outil, plus employé depuis le 23/12 : voir §00 quater.) Rendu : `npx remotion bundle src/index.ts --out-dir /tmp/b --log=error` puis `npx remotion render /tmp/b V04 out/v04.mp4 --concurrency=3` ; image fixe : `npx remotion still /tmp/b V04 x.png --frame=300 --scale=0.3` ; planche : `ffmpeg -i x.mp4 -vf "fps=1,scale=120:-1,tile=12x5" -frames:v 1 planche.png`.
 - Mémoire : **jamais plus de 2 voix en même temps**, et pas de rendu pendant les voix (un arrêt brutal a eu lieu à 3 voix + un rendu). `ffmpeg` dans une boucle : `-nostdin`.
 
 ## 4. Décisions déjà prises (ne pas les redemander)

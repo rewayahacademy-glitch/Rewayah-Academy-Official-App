@@ -47,6 +47,7 @@ bash usine.sh entendre v80 v81 …                            # réécoute les v
 bash usine.sh page <dossier>                                # la page où le directeur regarde, choisit, télécharge (section 9)
 ```
 
+- **L'image se filme avec notre moteur, gratuit** (depuis le 23/12/2026, `studio/src/serie-animee/MOTEUR.md`) : `usine.sh` s'en sert tout seul. Ne plus lancer `npx remotion` : l'ancien outil devient payant dès la quatrième personne.
 - Pour beaucoup de vidéos : `bash usine.sh file taches.txt` exécute les lignes une par une ; on peut en ajouter pendant ce temps.
 - Durées sur quatre cœurs : 14 textes par lot, dix à douze minutes de voix ; mesures, une demi-minute par prise ; rendu, une minute par
   vidéo. Cinquante vidéos de zéro : cinq heures environ, dont la moitié sans rien faire.

@@ -6,7 +6,7 @@ Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la pag
 
 **Ce qui est prêt.** Trois outils gratuits sont installés et ont marché ici, sur une vraie vidéo d'essai (`exemples/essai-remotion-chatterbox.mp4`, 5 secondes, format story) :
 
-- **L'animation** : c'est l'outil qui fait le gros du travail. La vidéo de CENIT n'est pas faite par une IA qui invente des images : ce sont des cartes, des textes et des icônes qui bougent proprement. C'est exactement ce que demande notre style (aplats violets, arches, Bab qui saute). On le fait avec Remotion. **Licence, relue à la source le 23/12/2026** : gratuit à trois personnes, payant dès la quatrième, enseignants payés compris (texte cité plus bas, « Licence de l'outil de montage »).
+- **L'animation** : c'est l'outil qui fait le gros du travail. La vidéo de CENIT n'est pas faite par une IA qui invente des images : ce sont des cartes, des textes et des icônes qui bougent proprement. C'est exactement ce que demande notre style (aplats violets, arches, Bab qui saute). **Depuis le 23 décembre 2026, on le fait avec notre propre outil, gratuit quel que soit le nombre de personnes.** L'ancien (Remotion) devenait payant dès la quatrième personne, enseignants payés compris.
 - **La voix off** : Chatterbox, l'outil cité dans la vidéo. Il parle français, il marche sans carte graphique, et il peut reprendre une voix à partir de quelques secondes d'enregistrement.
 - **Les sous-titres** : ils sont écrits automatiquement à partir de la voix, mot par mot, comme dans la vidéo de CENIT.
 
@@ -36,7 +36,7 @@ Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la pag
 
 | Rôle | Outil | Version testée | Commande |
 | :--- | :--- | :--- | :--- |
-| Animation, montage, rendu 1080 × 1920 | Remotion | 4.0.550 | `cd studio && npx remotion studio` ; rendu `npx remotion render Essai out/essai.mp4` (5 s rendues en 11 s) |
+| Animation, montage, film 1080 × 1920 | **Notre moteur** (React et esbuild, MIT ; Chromium par Playwright, Apache 2.0 ; ffmpeg), depuis le 23/12/2026 | `studio/src/serie-animee/MOTEUR.md` | `cd studio && node src/serie-animee/outils/courte.mjs liste` ; `… courte.mjs S-v36 film.mp4` (50 s pour une vidéo de 35 s) ; tout le reste par `serie-voix/usine.sh` |
 | Voix off FR | Chatterbox Multilingual (`chatterbox-tts`) | 0.1.7, torch 2.6 CPU | `.venv/bin/python -I voix.py "Texte" voix.wav [ref.wav]` (environ 2 s de calcul par seconde de voix, plus 40 s de chargement) |
 | Sous-titres `.srt` horodatés | faster-whisper (modèle `small`) | 1.2.1 | `.venv/bin/python -I sous_titres.py voix16k.wav sortie.srt` |
 | Effets sonores, ambiances (jamais de musique) | Stable Audio Open 1.0 (diffusers 0.43, `.venv-sons`) | 19/12/2026 | `ETAPES=30 /opt/outils-video/.venv-sons/bin/python -I /opt/outils-video/sons.py "description en anglais" son.wav 2` (environ 7 min, 11 s par étape ; modèle de 5 Go téléchargé au premier usage) |
@@ -45,7 +45,10 @@ Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la pag
 Notes :
 
 - `faster-whisper` 1.2.1 casse avec la version de PyAV installée (`metadata_errors`) : `sous_titres.py` lit le wav lui-même ; convertir d'abord en mono 16 kHz.
-- **Licence de l'outil de montage (Remotion, version 4.0.550, relue le 23/12/2026).** Le texte livré avec l'outil (`studio/node_modules/remotion/LICENSE.md`) donne l'usage gratuit, commerce compris, à « an individual », « a for-profit
+- **L'ancien outil de montage, Remotion, ne sert plus** (pilote des sessions, 23/12/2026). `courte.mjs` met `compatible.tsx` à la place du mot « remotion » quand il assemble la page, et `studio/tsconfig.json` fait pareil pour le contrôle
+  des types : un réglage que notre moteur ne connaît pas arrête `usine.sh rendre`. Le paquet reste installé (esbuild vient avec lui) mais rien ne l'appelle ; le retirer de `package.json` en y mettant `esbuild` est un ménage à faire quand
+  la mini-série aura fini. Les fichiers `studio/src/serie-animee/` appartiennent à la session de la mini-série (branche `claude/mini-serie-bilal-khadija`) : ne pas les modifier ici, reprendre sa version.
+- **Sa licence (Remotion, version 4.0.550, relue le 23/12/2026).** Le texte livré avec l'outil (`studio/node_modules/remotion/LICENSE.md`) donne l'usage gratuit, commerce compris, à « an individual », « a for-profit
   organization with up to 3 employees » et « a non-profit or not-for-profit organization ». Il ne dit pas qui est un « employee ». La page de questions de l'éditeur (remotion.dev/docs/license/faq) compte des personnes : « an organization or
   team of individuals with up to 3 people », « as long as your total headcount is 3 or less ». Les conditions de la version 5, pas encore en vigueur, précisent : « Headcount means all personnel, regardless of whether they use the Remotion
   Software », temps partiel et indépendants compris. **Donc : trois fondateurs, c'est permis ; dès la quatrième personne, un enseignant payé compris, il faut payer.** Prix affichés : 25 $ par mois et par personne qui fabrique elle-même

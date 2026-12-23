@@ -11,10 +11,10 @@ Commandes :
 
 ```
 npm ci
-npx remotion studio                       # régler à l'œil
-npx remotion render Gabarit sortie.mp4    # environ 2 minutes pour 20 secondes, sans carte graphique
-npx remotion still ApercuPraxis praxis.png --frame=75
+node src/serie-animee/outils/courte.mjs liste                                  # toutes les vidéos, avec leur durée
+node src/serie-animee/outils/courte.mjs Gabarit planche.png "0.5,3,10" 540     # des images fixes, pour régler à l'œil
+node src/serie-animee/outils/courte.mjs Gabarit sortie.mp4                     # le film fini : image, son, volume
 npx tsc --noEmit
 ```
 
-Si Remotion ne trouve pas son navigateur : ajouter `--browser-executable=<chrome-headless-shell de /opt/pw-browsers>`.
+Depuis le 23/12/2026, c'est notre moteur, gratuit (`src/serie-animee/MOTEUR.md`). Nos fichiers écrivent toujours `from "remotion"` : le moteur met le sien à la place, l'ancien outil n'est plus appelé.

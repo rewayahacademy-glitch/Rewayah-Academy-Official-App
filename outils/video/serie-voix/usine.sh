@@ -28,13 +28,11 @@ mesurer)
     [ ${#lot[@]} -gt 0 ] && "$PY" caler2.py --serie "$A/studio" "${lot[@]}" | grep -E "à écouter|note=0\.[0-5]|Error" & done; wait
   "$PY" index_autos.py; echo "MESURE_OK $*" ;;
 rendre)
-  cd "$STUDIO"; mkdir -p out; npx tsc --noEmit -p . || exit 1
-  B="$(mktemp -d)"; trap 'rm -rf "$B"' EXIT; npx remotion bundle src/index.ts --out-dir "$B/b" --log=error > /dev/null 2>&1 || { echo "PAQUET RATE"; exit 1; }
+  cd "$STUDIO"; mkdir -p out; npx tsc --noEmit -p . || exit 1   # les types sont ceux de notre moteur : un réglage qu'il ne connaît pas s'arrête ici
   for v in "$@"; do t0=$SECONDS
     "$PY" "$ICI/complet.py" "$v" || { echo "RENDU_RATE $v"; continue; }
     case "$v" in v06d|v11) id="$(echo "$v" | tr a-z A-Z)" ;; *) id="S-$v" ;; esac
-    npx remotion render "$B/b" "$id" "out/$v.mp4" --concurrency="${FILS:-4}" --crf=18 --log=error 2>&1 | grep -v -i "memory\|docker\|cgroup"
-    "$PY" "$ICI/finir.py" "out/$v.mp4" "out/$v-fini.mp4" > /dev/null && rm -f "out/$v.mp4"
+    node src/serie-animee/outils/courte.mjs "$id" "out/$v-fini.mp4" "${FILS:-4}" | grep "À REVOIR"   # l'image, le son, le volume : tout est fait
     "$PY" "$ICI/srt.py" "$v" out > /dev/null
     "$PY" "$ICI/controle.py" "out/$v-fini.mp4" "$T/$v.json" --vite && echo "RENDU_OK $v $((SECONDS - t0)) s" || echo "RENDU_RATE $v"
   done ;;
