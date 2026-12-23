@@ -61,8 +61,8 @@ export const Audio: React.FC<{ src: string; volume?: number | ((f: number) => nu
   const f = useCurrentFrame(), cle = React.useId(); if (!muted) sons.set(cle, { src, f, v: typeof volume === "function" ? volume(f) : volume, boucle: loop, depart: startFrom, vitesse: playbackRate }); return null;
 };
 /** Une image prise dans un film de `public/`, à l'instant voulu : c'est ffmpeg qui la sort (`outils/moteur.mjs`). */
-export const OffthreadVideo: React.FC<{ src: string; muted?: boolean; startFrom?: number; playbackRate?: number; style?: React.CSSProperties; className?: string }> = ({ src, startFrom = 0, playbackRate = 1, style, className }) => {
-  const f = useCurrentFrame(), { fps } = useVideoConfig(); return <img alt="" className={className} style={style} src={`/image-de${src}?t=${((startFrom + f * playbackRate) / fps).toFixed(4)}`} />;
+export const OffthreadVideo: React.FC<{ src: string; muted?: boolean; startFrom?: number; trimBefore?: number; playbackRate?: number; style?: React.CSSProperties; className?: string }> = ({ src, startFrom = 0, trimBefore = startFrom, playbackRate = 1, style, className }) => {
+  const f = useCurrentFrame(), { fps } = useVideoConfig(); return <img alt="" className={className} style={style} src={`/image-de${src}?t=${((trimBefore + f * playbackRate) / fps).toFixed(4)}`} />;
 };
 
 // ─────────── La liste des vidéos ───────────

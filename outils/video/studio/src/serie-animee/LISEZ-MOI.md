@@ -35,14 +35,15 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 1. Écrire `prive/epNN.json` (plans, répliques, durées devinées) et `prive/epNN.tsx` (la mise en scène). Regarder : `node src/serie-animee/outils/planche.mjs epNN planche.png "0,1.5,3" 270 12`.
 2. Les voix, **sans aucun rendu en même temps**. Khadija et Bilal : `serie-voix/dialogue.py`. Les autres : `serie-voix/voix_decrite.py`, toutes les répliques d'une personne d'un seul souffle.
    Puis `outils/decouper.py` (une voix par réplique), `outils/caler.py` (chaque mot, les lèvres). Caler les durées des plans sur les vraies voix.
+   **Écouter à la machine** : `outils/oreille.py prise.wav …` dit les mots, la durée et la hauteur de chaque prise (deux voix qui échangent une réplique se voient à la hauteur). Il ne juge ni le ton ni l'émotion : c'est une oreille humaine qui le fait.
 3. Les bruits : `outils/bruits_vrais.py` (enregistrements du domaine public), posés dans la fiche ; `outils/melange.py` fait tout le son.
    **Avant tout calcul complet, un brouillon** : `node src/serie-animee/outils/brouillon.mjs <épisode> <début> <durée> brouillon.mp4 [son.wav]`. Dix secondes d'animation en dix secondes de calcul, avec une planche d'images à côté.
    **Avant de montrer une image fixe, la faire lire sans un mot** par quelqu'un qui ne sait rien ; à défaut, `outils/oeil_machine.py "question" image.png` (un petit modèle ouvert, sur la machine, rien ne sort). Ce qu'il ne comprend pas mérite un autre dessin ; ce qu'il comprend ne remplace pas un humain.
-4. Rendre, coller le son, finir avec `serie-voix/finir.py`. Un agent qui n'a rien lu regarde. Ranger dans le dépôt privé.
+4. Rendre : `outils/rendre.sh <épisode> <voix coupées> <dossier> tout`, puis un seul plan à la fois (`… plan1,plan2`) ou le son seul (`… son`). Contrôler : `outils/sauts.py film fiche` (les à-coups au milieu d'un plan), `outils/oreille.py` sur le son du film (chaque mot s'entend dans le mélange), puis regarder tout le film, quatre images par seconde. Un agent qui n'a rien lu regarde. Ranger dans le dépôt privé.
 
 ## Règles qui comptent
 
 Une seule lumière pour toute l'image. Les yeux partent avant la tête, la tête avant le corps. Une pose se tient. On ne coupe personne au bord de l'image. Le Coran est en haut, dans son étui, personne ne
 joue à côté. Aucun sous-titre par-dessus l'objet qu'on doit voir. On montre où l'on est avant de se serrer sur les visages (sans la vue de dehors, un inconnu a cru
-qu'ils étaient assis derrière la table). Les mains d'une femme ne passent pas devant un homme, même son frère. Aucun mot qui a deux sens avec un objet de la
+qu'ils étaient assis derrière la table). Les mains d'une femme ne passent pas devant un homme, même son frère ; leurs manches non plus : un vide se voit toujours entre eux. Quelqu'un d'assis montre ses genoux et ses pieds, sinon on le croit debout. Aucun mot qui a deux sens avec un objet de la
 scène : c'est toujours le mauvais que le spectateur entend. Un dessin du passé au trait seul « fait tutoriel » : lui donner ses couleurs et son décor. Les larmes coulent une ou deux fois par soir, jamais sur un rire. Ce qu'on entend d'important se voit aussi : beaucoup regardent sans le son.

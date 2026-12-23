@@ -1,8 +1,9 @@
 // Le cœur de notre moteur : fabrique la page des épisodes (esbuild), la sert sur cette machine, ouvre un navigateur, photographie une image.
 import { createRequire } from "node:module";
 import { execFile, spawn } from "node:child_process";
-import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
+import { createReadStream, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 export const studio = path.resolve(import.meta.dirname, "../../.."), serie = path.join(studio, "src/serie-animee"), IPS = 30;
 const req = createRequire(path.join(studio, "package.json")), { build } = req("esbuild"), { chromium } = (() => { try { return req("playwright"); } catch { return createRequire("/opt/node22/lib/node_modules/")("playwright"); } })();
@@ -12,8 +13,14 @@ const serieEntiere = () => {
   const eps = readdirSync(path.join(serie, "prive")).filter((f) => /^ep.*\.tsx$/.test(f)).map((f) => f.replace(/\.tsx$/, ""));
   return `import { monter } from "./moteur"; import { PORTRAITS } from "./portraits"; ${eps.map((e, i) => `import * as e${i} from "./prive/${e}";`).join(" ")} void monter([...PORTRAITS, ${eps.map((_, i) => `...(e${i}.EPISODES ?? [])`).join(", ")}]);`;
 };
-/** Une image d'un film de `public/`, à l'instant `t` (secondes). */
-const imageDe = (fichier, t) => new Promise((ok, non) => execFile("ffmpeg", ["-nostdin", "-loglevel", "error", "-ss", String(Math.max(0, t - 0.002)), "-i", fichier, "-frames:v", "1", "-f", "image2pipe", "-c:v", "mjpeg", "-q:v", "2", "-"], { encoding: "buffer", maxBuffer: 1 << 26 }, (e, x) => (e ? non(e) : ok(x))));
+/** Un film de `public/` : ses images sortent une seule fois, au premier besoin. Au-delà de la fin, la dernière reste (jamais un trou). */
+const films = new Map(), lance = (c, a) => new Promise((ok, non) => execFile(c, a, { maxBuffer: 1 << 26 }, (e, x) => (e ? non(e) : ok(String(x)))));
+const sortir = (f) => films.get(f) ?? films.set(f, (async () => {
+  const d = mkdtempSync(path.join(os.tmpdir(), "film-")), [n, m = 1] = (await lance("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "default=nw=1:nk=1", f])).trim().split("/").map(Number);
+  await lance("ffmpeg", ["-nostdin", "-loglevel", "error", "-i", f, "-vf", `fps=${n}/${m}`, "-c:v", "mjpeg", "-q:v", "2", path.join(d, "%06d.jpg")]);
+  return { d, ips: n / m, total: readdirSync(d).length };
+})()).get(f);
+const imageDe = async (f, t) => { const { d, ips, total } = await sortir(f), k = Math.min(total, Math.max(0, Math.floor(t * ips + 0.001)) + 1); return readFileSync(path.join(d, `${String(k).padStart(6, "0")}.jpg`)); };
 const fichiers = (d = "") => readdirSync(path.join(studio, "public", d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? fichiers(path.join(d, e.name)) : [path.join(d, e.name)]));
 /**
  * Démarre tout. Rend `{ page(), fin() }` ; chaque `page()` est un navigateur à elle seule : elles travaillent vraiment en même temps.
@@ -37,11 +44,11 @@ export const demarrer = async ({ contents = serieEntiere(), alias = {}, taille =
     const cdp = await p.context().newCDPSession(p), entendu = [];
     return { entendu, taille: (l, h) => p.setViewportSize({ width: l, height: h }), liste: await p.evaluate(() => window.__liste), photo: async (id, f, quality = 96) => { const sons = await p.evaluate(([i, n]) => window.__image(i, n), [id, f]); if (sons?.length) entendu.push([f, sons]); if (soucis.length) throw new Error(soucis.join("\n")); const { data } = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality, optimizeForSpeed: true }); return Buffer.from(data, "base64"); } };
   };
-  return { page, fin: async () => { await Promise.all(navs.map((n) => n.close())); serveur.close(); } };
+  return { page, fin: async () => { await Promise.all(navs.map((n) => n.close())); serveur.close(); for (const x of films.values()) rmSync((await x).d, { recursive: true, force: true }); } };
 };
 /** Filme `n` images de l'épisode `id`, à partir de l'image `a` : chaque photo part aussitôt dans ffmpeg. `filtre` : un recadrage, une taille. */
 export const filmer = async (p, id, a, n, sortie, { crf = 16, filtre = "" } = {}) => {
-  const f = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(IPS), "-c:v", "mjpeg", "-i", "-", "-vf", `${filtre ? `${filtre},` : ""}scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p`, "-c:v", "libx264", "-preset", "medium", "-crf", String(crf), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-video_track_timescale", "15360", sortie], { stdio: ["pipe", "ignore", "inherit"] });
+  const f = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(IPS), "-c:v", "mjpeg", "-i", "-", "-vf", `${filtre ? `${filtre},` : ""}scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_inp+full_chroma_int,format=yuv420p`, "-c:v", "libx264", "-preset", "medium", "-crf", String(crf), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-video_track_timescale", "15360", sortie], { stdio: ["pipe", "ignore", "inherit"] });
   const fini = new Promise((ok, non) => f.on("close", (c) => (c ? non(new Error(`ffmpeg ${c}`)) : ok())));
   for (let i = 0; i < n; i++) if (!f.stdin.write(await p.photo(id, a + i))) await new Promise((ok) => f.stdin.once("drain", ok));
   f.stdin.end(); await fini;

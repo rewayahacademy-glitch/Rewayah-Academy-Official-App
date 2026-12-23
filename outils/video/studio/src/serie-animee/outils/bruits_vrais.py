@@ -96,13 +96,20 @@ B.update({
 })
 for i, k in enumerate((406271, 406273, 406276, 406278)): B[f"toc-{i + 1}"] = (lambda k=k: bords(son(k)[: S(0.34)], 0.002, 0.15))
 
+# Une porte qu'on ferme sans la claquer, une bouchée de biscuit, un doigt sur un téléphone, une nappe qui bat, une semelle qui glisse.
+B.update({
+    "porte-ferme": lambda: piece(coupe(413272, 0.42, 1.5, 0.02, 0.2), R("pf"), 0.1), "croque": lambda: piece(coupe(215639, 0.16, 0.86, 0.01, 0.12), R("cr"), 0.05),
+    "nappe": lambda: bande(coupe(280205, 0.2, 1.0, 0.06, 0.25), 90, 5200), "glisse": lambda: bande(coupe(14186, 0.8, 1.5, 0.05, 0.2), 120, 5000),
+})
+for i in range(5): B[f"touche-{i + 1}"] = (lambda i=i: coups(428634, 5, 0.09, 0.14)[i])
+
 # Les rires : une seule femme, un seul homme, pour que chaque narrateur garde le sien.
 RIRES = {"rire-k-1": 241500, "rire-k-2": 241574, "rire-k-long": 241537, "rire-k-doux": 344001, "rire-k-petit": 343991, "rire-b-1": 154507, "rire-b-2": 154504, "rire-b-3": 154580, "rire-b-petit": 154529}
 for nom, k in RIRES.items(): B[nom] = (lambda k=k: piece(bords(bande(son(k), 90, None, 2), 0.01, 0.08), R("rire"), 0.08))
 
 if __name__ == "__main__":
     SORTIE.mkdir(parents=True, exist_ok=True); noms = sys.argv[1:] or list(B); info()
-    with ThreadPoolExecutor(8) as ex: list(ex.map(son, [419783, 33913, 414848, 184742, 398515, 432913, 405761, 329031, 329033, 341805, 211246, 395265, 389690, 415107, 180935, 413566, 418896, 188204, 260118, 272539, 412865, 404969, 395375, 406271, 406273, 406276, 406278, *RIRES.values()]))
+    with ThreadPoolExecutor(8) as ex: list(ex.map(son, [419783, 33913, 414848, 184742, 398515, 432913, 405761, 329031, 329033, 341805, 211246, 395265, 389690, 415107, 180935, 413566, 418896, 188204, 260118, 272539, 412865, 404969, 395375, 413272, 215639, 280205, 14186, 428634, 406271, 406273, 406276, 406278, *RIRES.values()]))
     for n in noms:
         x = np.asarray(B[n](), float); x = x / (np.abs(x).max() + 1e-9) * 10 ** (-3 / 20); sf.write(SORTIE / f"{n}.wav", x, SR, subtype="PCM_16")
     print(len(noms), "bruits prêts")

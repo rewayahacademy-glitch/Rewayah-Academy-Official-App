@@ -69,7 +69,7 @@ export type Etat = {
   /** Le retard du tissu : bas de la robe, bas du voile (ou capuche, casque). */
   vx: number; vv: number;
   v: Visage; b: Bouche; force: number; t: number;
-  /** 0 sur le nez, 1 sur le front, −1 pendues au cou. */
+  /** 0 sur le nez, 1 sur le front, −0,45 au bout du nez (maman), −1 pendues au cou. */
   lunettes: number;
   /** Ce qu'une main tient, dessiné sous les doigts : du texte SVG dans le repère de la main (0, 0 = poignet). */
   tientG: string; tientD: string;
@@ -168,7 +168,7 @@ const dessinTete = (n: Nom, e: Etat, q: Os, id: string) => {
       const dome = `${courbe(b0)}C${n1(r0.x + 1)} ${n1(r0.y - 0.66 * (r0.y - so.y))} ${n1(so.x + 0.56 * (r0.x - so.x))} ${n1(so.y)} ${n1(so.x)} ${n1(so.y)}C${n1(so.x + 0.56 * (l0.x - so.x))} ${n1(so.y)} ${n1(l0.x - 1)} ${n1(l0.y - 0.66 * (l0.y - so.y))} ${n1(l0.x)} ${n1(l0.y)}Z`;
       let pts = "";
       for (let j = -24; j <= 24; j++) { const psi = j * 9.5 * RAD; if (psi > psi0 - Math.PI + 0.12 && psi < psi0 - 0.12) { const p = an(psi, -10, 111); pts += `<circle cx="${n1(p.x)}" cy="${n1(p.y)}" r="3.4" fill="#8652E6"/>`; } }
-      avant += forme(dome, "#FBF9FE", "#A598C4", 5) + `<path d="${lentille(b0, b1)}" fill="#DDD5EA"/>${pts}` + ligne(`M${n1(b1[3].x + 8)} ${n1(b1[3].y - 40)}C${n1(b1[3].x + 24)} ${n1(so.y + 46)} ${n1(so.x - 50)} ${n1(so.y + 18)} ${n1(so.x - 4)} ${n1(so.y + 15)}`, "#DDD5EA", 6, 0.9);
+      avant += forme(dome, "#FBF9FE", "#A598C4", 5) + `<path d="${lentille(b0, b1)}" fill="#DDD5EA"/>${pts}<clipPath id="${id}cal"><path d="${dome}"/></clipPath><g clip-path="url(#${id}cal)">${ligne(`M${n1(b1[3].x + 8)} ${n1(b1[3].y - 40)}C${n1(b1[3].x + 24)} ${n1(so.y + 46)} ${n1(so.x - 50)} ${n1(so.y + 18)} ${n1(so.x - 4)} ${n1(so.y + 15)}`, "#DDD5EA", 6, 0.9)}</g>`;
     } else {
       // Yahya : cheveux courts et drus, coupés net, et trois poils de moustache dont il est fier.
       const lg: [number, number][] = [[-104, 2], [-101, -40], [-92, -78], [-62, -92], [-20, -97], [20, -97], [62, -92], [92, -78], [101, -40], [104, 2]];
@@ -183,7 +183,7 @@ const dessinTete = (n: Nom, e: Etat, q: Os, id: string) => {
   // Les lunettes.
   let lunettes = "";
   if (n === "bilal" || (n === "maman" && e.lunettes > -0.5)) {
-    const rond = n === "maman", rho = g.M.l + 5, leve = borne(e.lunettes) * (rond ? 72 : 60), cyl = (X: number, Y: number): Pt => { const a = Math.asin(borne(X / rho, -1, 1)) + T.lacet * RAD; return { x: rho * Math.sin(a), y: Y - leve - rho * Math.cos(a) * T.sp * 0.9 }; };
+    const rond = n === "maman", rho = g.M.l + 5, leve = borne(e.lunettes) * (rond ? 72 : 60) + Math.max(-0.5, Math.min(0, e.lunettes)) * (rond ? 58 : 0), cyl = (X: number, Y: number): Pt => { const a = Math.asin(borne(X / rho, -1, 1)) + T.lacet * RAD; return { x: rho * Math.sin(a), y: Y - leve - rho * Math.cos(a) * T.sp * 0.9 }; };
     const cy = g.M.oeil.y + (rond ? 3 : 1), lw = rond ? 43 : 37, lh = rond ? 40 : 27, ex = rond ? 1 : 0.6, cxv = g.M.oeil.x + (rond ? 2 : 0);
     const verre = (cote: number) => courbe(Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a); return cyl(cote * cxv + lw * Math.sign(ca) * Math.pow(Math.abs(ca), ex), cy + lh * Math.sign(sa) * Math.pow(Math.abs(sa), ex)); }), true);
     const br = (cote: number) => { const a = cyl(cote * (cxv + lw), cy - 5), b = T.p3(cote * (g.M.l + 1), cy - leve * 0.55 + 2, -8); return (b.x - a.x) * cote > 1.5 ? `M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}` : ""; };

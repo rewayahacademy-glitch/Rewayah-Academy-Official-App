@@ -18,7 +18,7 @@ if (!sortie.endsWith(".mp4")) {
   ff("-framerate", "1", "-i", path.join(D, "%d.jpg"), "-vf", `scale=${largeur}:-1,tile=${T.length}x1`, "-frames:v", "1", sortie); console.log(sortie, T.length, "images");
 } else {
   const n = Number(quoi ?? 4), pas = Math.ceil(e.images / n), pages = [un, ...(await Promise.all(Array.from({ length: n - 1 }, async () => { const p = await m.page(); await p.taille(e.l, e.h); return p; })))], bout = (k) => path.join(D, `${k}.mp4`);
-  await Promise.all(pages.map((p, k) => filmer(p, id, k * pas, Math.max(0, Math.min(pas, e.images - k * pas)), bout(k))));
+  await Promise.all(pages.map((p, k) => filmer(p, id, k * pas, Math.max(0, Math.min(pas, e.images - k * pas)), bout(k), { crf: 18 })));
   writeFileSync(path.join(D, "liste.txt"), pages.map((_, k) => `file '${bout(k)}'`).join("\n")); writeFileSync(path.join(D, "sons.json"), JSON.stringify({ ips: IPS, images: e.images, entendu: pages.flatMap((p) => p.entendu) }));
   ff("-f", "concat", "-safe", "0", "-i", path.join(D, "liste.txt"), "-c", "copy", "-video_track_timescale", "15360", path.join(D, "image.mp4"));
   const py = "/opt/outils-video/.venv/bin/python"; execFileSync(py, [path.join(serie, "outils/sons_courtes.py"), path.join(D, "sons.json"), path.join(studio, "public"), path.join(D, "son.wav")], { stdio: "inherit" });

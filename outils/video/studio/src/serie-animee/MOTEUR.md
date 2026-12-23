@@ -38,7 +38,9 @@ l'assemblage : l'ajouter dans `compatible.tsx`, d'après son mode d'emploi publi
 | `LaSelle`, avec de vrais plans filmés | 4 images | de 0,94 à 0,99 : l'écart est le grain, posé au hasard | la bonne image au bon instant |
 | Les 144 vidéos de `Root.tsx`, 4 images chacune | 576 | toutes s'ouvrent, aucune erreur | 17 s |
 
-Pas encore fait : comparer les autres vidéos courtes en entier. Avant de basculer, en refaire une ou deux et les regarder.
+**Comparées en entier aux films publiés (session des vidéos courtes, 23/12/2026)** : `S-v36` (1 028 images) et `S-v69` (988) : ressemblance moyenne 0,999, la plus basse 0,998 ; son superposable (0,9998), même volume ; 48 s chacune.
+Quatre défauts trouvés et corrigés : un éclair noir à la fin de chaque plan filmé (passé la dernière image, ffmpeg ne rendait rien) ; `trimBefore` ignoré ; couleurs un cran trop bas (`accurate_rnd`) ; vidéos courtes 42 % trop lourdes (`crf` 18).
+Pour voir tout réglage que le moteur ne connaît pas : `paths: { "remotion": ["src/serie-animee/compatible.tsx"] }` dans le tsconfig, puis `npx tsc --noEmit -p .`.
 
 Ce qui diffère, et qu'il faut savoir : `random` ne rend pas les mêmes nombres (un grain ou une poussière tombe ailleurs) ; les couleurs du fichier sont écrites en BT.709, alors que l'ancien outil, sans réglage, n'écrit pas comment les lire : un
 téléphone peut éclaircir ses films d'environ 4 sur 255.

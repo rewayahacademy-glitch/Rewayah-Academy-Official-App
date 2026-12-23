@@ -36,7 +36,14 @@ actuelles. Il faut aussi garder l'image du branding sur la série, une fois une 
 **23/12/2026, 11 h 07 UTC, décisions du pilote** : l'image est **« dans la marque »** (`marque.ts` : couleurs unies, l'arche et le fil violet, un seul blanc par image). La série change d'histoire et de titre, écrits par la session
 « Écriture » (privé). Le premier épisode ne se tourne qu'à trois conditions : le texte final validé par le pilote, les trois planches acceptées, le quota revenu (24/12, 20 h UTC). Rien avant.
 
-## État (23/12/2026)
+**23/12/2026, 13 h 56 UTC, le pilote** : le directeur a dit qu'il restait assez de quota ; la pause est levée. « Il attend un épisode à regarder aujourd'hui. » Un premier épisode **d'essai** se tourne tout de suite ; il ne
+sera pas publié. **14 h 06 UTC** : l'ordre des épisodes suivants est fixé (privé, `ecriture/CARNET-DE-FABRICATION.md`).
+
+## État (23/12/2026, 15 h UTC)
+
+**Un épisode d'essai entier, dans la marque, est monté** (53 secondes, 14 h 52 UTC) : seize plans, trois voix, de vrais bruits, aucune musique. Une heure du feu vert au film. Il est sur la page privée de la marque, pas publié.
+Contrôlé par la machine (chaque mot, les à-coups, les couleurs) et image par image ; **aucune oreille humaine ne l'a encore écouté**. Le pilote le montre au directeur.
+
 
 | Quoi | Où en est-on |
 | :--- | :--- |
