@@ -46,7 +46,7 @@
  "Puis-je m’inscrire pour moi-même ?": "هل يمكنني التسجيل لنفسي؟",
  "Que se passe-t-il si le cours ne convient pas ?": "ماذا لو لم تناسبنا الدروس؟",
  "Recrutement": "التوظيف",
- "Rewayah Academy : le Coran en ligne, en petite classe. Une mère et sa fille marchent vers une porte ouverte en forme de livre.": "أكاديمية الرواية: القرآن عن بُعد، في فصل صغير. أمٌّ وابنتها تسيران نحو باب مفتوح على هيئة كتاب.",
+ "Rewayah Academy : le Coran en ligne, en petite classe. Un enseignant et quatre élèves, chacun devant le Coran.": "أكاديمية الرواية: تعلّموا القرآن عن بُعد، في فصل صغير. معلّم وأربعة طلاب، وأمام كل طالب مصحف.",
  "Rewayah Academy enseigne le Coran en ligne depuis le 1er mai 2024.": "تعلّم أكاديمية الرواية القرآن عن بُعد منذ 1 مايو 2024.",
  "Se connecter": "تسجيل الدخول",
  "Simuler mon tarif": "احسبوا تكلفتكم",
@@ -261,5 +261,7 @@
  "Un élève lève la main devant un ordinateur où sa classe est réunie.": "طالب يرفع يده أمام حاسوب اجتمع فيه فصله.",
  "La salle de classe : l’enseignant et trois élèves, le temps qui reste, le micro et la caméra.": "قاعة الفصل: المعلّم وثلاثة طلاب، والوقت المتبقّي، والميكروفون والكاميرا.",
  "Nous les choisissons parmi des centaines de candidatures, et ils enseignent en plusieurs langues. Chaque classe garde le sien.": "نختارهم من بين مئات المتقدّمين، وهم يدرّسون بلغات عدّة. ولكل فصل معلّم يلازمه.",
- "Le prix d’une séance est calculé sur 13 séances par mois, en moyenne.": "يُحسب سعر الحصة على أساس 13 حصة في الشهر في المتوسّط."
+ "Le prix d’une séance est calculé sur 13 séances par mois, en moyenne.": "يُحسب سعر الحصة على أساس 13 حصة في الشهر في المتوسّط.",
+ "Cours de Coran en ligne pour enfants et adolescents": "دروس القرآن عبر الإنترنت للأطفال واليافعين",
+ "Cours de Coran en ligne pour adultes": "دروس القرآن عبر الإنترنت للكبار"
 }

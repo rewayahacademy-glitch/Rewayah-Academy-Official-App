@@ -110,6 +110,8 @@ class GeneratedSiteQA(unittest.TestCase):
         for parser in self.parsed_pages().values():
             self.assertEqual(parser.robots, ["noindex,nofollow"])
         self.assertNotIn("https://rewayah-academy.vercel.app/", (self.output / "sitemap.xml").read_text())
+        # La feuille de la page, ecrite dans sa tete (feuille.py), nomme des liens sans en porter : elle n'est pas du contenu.
+        rendered = re.sub(r"<style>.*?</style>", "", rendered, flags=re.S)
         # Anti-spam : aucune adresse ni mailto lisible par un robot ; les quatre alias restent dans la page, en morceaux.
         self.assertEqual(set(re.findall(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", rendered)), set())
         self.assertNotIn("mailto:", rendered)
@@ -178,8 +180,10 @@ class GeneratedSiteQA(unittest.TestCase):
                 "courriel-prospection-fr.png",
                 "courriel-prospection-en.png",
                 "courriel-prospection-ar.png",
-                # Apercu de partage et icone d'ecran d'accueil (directeur, 06/11) : carte de marque 1200 x 630 en JPEG, copie
-                # de web/icons/Icon-192.png (fichier deja produit, jamais rasterise par un agent).
+                # Apercu de partage et icone d'ecran d'accueil (directeur, 06/11) : une carte de marque 1200 x 630 en JPEG par
+                # langue (partage.py) ; copie de web/icons/Icon-192.png (fichier deja produit, jamais rasterise par un agent).
+                # partage.jpg : la carte d'avant le 23/12, gardee pour les liens deja envoyes et pour pouvoir y revenir.
+                "partage-fr.jpg", "partage-ar.jpg", "partage-en.jpg", "partage-es.jpg", "partage-pt.jpg",
                 "partage.jpg",
                 "apple-touch-icon.png",
                 # Selecteur de langue (SITE-LANGUES) : le nom « العربية » seul, une police de 3 Ko reduite a ses 7 lettres.
@@ -410,21 +414,29 @@ class GeneratedSiteQA(unittest.TestCase):
         self.assertIn(':root[data-teinte="jour"] {\n  color-scheme: light;', bloc)
 
     def test_apercu_de_partage_est_une_carte_de_marque_lue_par_les_messageries(self) -> None:
-        carte = SITE / "assets" / "partage.jpg"
-        octets = carte.read_bytes()
-        self.assertEqual(octets[:3], b"\xff\xd8\xff")  # JPEG ; la taille se lit dans l'en-tete (SOF), sans bibliotheque d'images
-        i = 2
-        while octets[i + 1] not in (0xC0, 0xC1, 0xC2):
-            i += 2 + int.from_bytes(octets[i + 2:i + 4], "big")
-        hauteur, largeur = int.from_bytes(octets[i + 5:i + 7], "big"), int.from_bytes(octets[i + 7:i + 9], "big")
-        self.assertEqual((largeur, hauteur), (1200, 630))
-        self.assertLess(carte.stat().st_size, 300 * 1024)  # WhatsApp refuse au-dela
+        for langue in ("fr", "ar", "en", "es", "pt"):
+            with self.subTest(langue=langue):
+                carte = SITE / "assets" / f"partage-{langue}.jpg"
+                octets = carte.read_bytes()
+                self.assertEqual(octets[:3], b"\xff\xd8\xff")  # JPEG ; tout se lit dans l'en-tete, sans bibliotheque d'images
+                i, commentaire = 2, b""
+                while octets[i + 1] not in (0xC0, 0xC1, 0xC2):
+                    longueur = int.from_bytes(octets[i + 2:i + 4], "big")
+                    if octets[i + 1] == 0xFE:
+                        commentaire = octets[i + 4:i + 2 + longueur]
+                    i += 2 + longueur
+                hauteur, largeur = int.from_bytes(octets[i + 5:i + 7], "big"), int.from_bytes(octets[i + 7:i + 9], "big")
+                self.assertEqual((largeur, hauteur), (1200, 630))
+                self.assertLess(carte.stat().st_size, 300 * 1024)  # WhatsApp refuse au-dela
+                # L'image dit le titre de l'accueil : s'il change, refaire les images (python3 site-public/partage.py).
+                self.assertEqual(commentaire.decode("utf-8"), BUILDER_MODULE.partage_mod.titre(langue))
+        self.assertEqual(BUILDER_MODULE.silhouettes_mod.relire(BUILDER_MODULE.partage_mod.dessin()), [])
         self.assertEqual((SITE / "assets" / "apple-touch-icon.png").read_bytes(), (SITE.parent / "web" / "icons" / "Icon-192.png").read_bytes())
         for route in ("/fr/", "/fr/tarifs", "/fr/articles/apprendre-le-coran-a-son-enfant"):
             html = (self.output / "fr" / ("index.html" if route == "/fr/" else route[4:] + ".html")).read_text(encoding="utf-8")
-            for balise in ('property="og:image" content="https://rewayah-academy.vercel.app/fr/assets/partage.jpg"', 'property="og:image:width" content="1200"',
+            for balise in ('property="og:image" content="https://rewayah-academy.vercel.app/fr/assets/partage-fr.jpg"', 'property="og:image:width" content="1200"',
                            'property="og:image:height" content="630"', 'property="og:image:type" content="image/jpeg"', 'name="twitter:card" content="summary_large_image"',
-                           'name="twitter:image" content="https://rewayah-academy.vercel.app/fr/assets/partage.jpg"', 'name="twitter:title"',
+                           'name="twitter:image" content="https://rewayah-academy.vercel.app/fr/assets/partage-fr.jpg"', 'name="twitter:title"',
                            'rel="apple-touch-icon" href="/fr/assets/apple-touch-icon.png"'):
                 self.assertIn(balise, html, route)
 
@@ -595,7 +607,7 @@ class ProductionSiteQA(unittest.TestCase):
             with self.subTest(route=route):
                 parser = PageParser()
                 parser.feed(self.lire(route))
-                self.assertEqual(parser.robots, ["index,follow" if route in attendues else "noindex,follow"])
+                self.assertEqual(parser.robots, ["index,follow,max-image-preview:large" if route in attendues else "noindex,follow"])
                 self.assertEqual(parser.canonicals, [self.origine + route])
         plan = (self.output / "sitemap.xml").read_text(encoding="utf-8")
         self.assertEqual(set(re.findall(r"<loc>([^<]+)</loc>", plan)), {self.origine + r for r in attendues})
@@ -638,6 +650,15 @@ class ProductionSiteQA(unittest.TestCase):
         self.assertEqual(noindex, {"app.rewayahacademy.com", "rewayah-academy.vercel.app"})
         # Les en-tetes de web/vercel.json (cache de index.html, du service worker) restent.
         self.assertTrue(any(r["source"] == "/index.html" for r in self.config["headers"]))
+
+    def test_polices_et_images_gardees_un_jour_feuilles_et_scripts_toujours_verifies(self) -> None:
+        regles = [r for r in self.config["headers"] if r["source"].startswith("/fr/assets/") and any(h["key"] == "Cache-Control" for h in r["headers"])]
+        self.assertEqual(len(regles), 1)
+        self.assertEqual(regles[0]["headers"][0]["value"], "public, max-age=86400, stale-while-revalidate=604800")
+        for nom in ("dm-sans-latin.woff2", "UthmanTahaNaskh-Regular.otf", "partage-ar.jpg", "app-accueil-fr-720.webp", "logo-horizontal.svg"):
+            self.assertRegex("/fr/assets/" + nom, rf"^{regles[0]['source']}$")
+        for chemin in ("/fr/assets/site.css", "/fr/assets/motion.js", "/fr/assets/site.js", "/fr/tarifs", "/fr/"):
+            self.assertNotRegex(chemin, rf"^{regles[0]['source']}$")
 
     def test_production_reconnue_comme_dans_le_workflow(self) -> None:
         prod = BUILDER_MODULE.production_github

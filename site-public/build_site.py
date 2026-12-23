@@ -13,6 +13,7 @@ content/direction.json; the pictures and their alt text in content/images.json.
 from __future__ import annotations
 
 import argparse
+import functools
 import html
 import importlib.util
 import json
@@ -55,6 +56,9 @@ langues_mod = _load_module("langues")
 tarifs_mod.MOIS_LANGUES = avis_mod.MOIS_LANGUES
 langues_mod.TEXTES_DES_MODULES[:] = [avis_mod.TEXTES, avis_mod.TEXTES_REPLI, tarifs_mod.PHRASES_DATE,
                                      {l: {"mois": "\n".join(f"{m}\nde {m} de" for m in mois)} for l, mois in avis_mod.MOIS_LANGUES.items()}]
+# Chaque page porte la seule mise en forme qui peut y jouer, au lieu d'attendre la feuille entiere (23/12/2026).
+feuille_mod = _load_module("feuille")
+partage_mod = _load_module("partage")
 # Contexte de la page en cours de rendu : sa langue, et les langues presentes dans cette construction.
 _LANGUE = {"code": "fr", "disponibles": ["fr"]}
 CONTENT = ROOT / "content" / "pages.json"
@@ -1611,6 +1615,17 @@ def render_inner(route: str, page: dict, reglage: dict, images: dict, tarifs: di
 
 # --- Page complete ---------------------------------------------------------------
 
+@functools.lru_cache(maxsize=None)
+def _style(nom: str) -> str:
+    """Un fichier de styles/, ou rien : un script exterieur au site n'a pas de classe a poser."""
+    fichier = ROOT / "styles" / nom
+    return fichier.read_text(encoding="utf-8") if fichier.is_file() else ""
+
+
+def avec_sa_feuille(page_html: str) -> str:
+    return feuille_mod.poser(page_html, _style("site.css"), lambda src: _style(src.split("?")[0].rsplit("/", 1)[-1]))
+
+
 def output_file(output: Path, route: str) -> Path:
     if route in ("/fr/", "/ar/", "/en/", "/es/", "/pt/"):
         return output / route.strip("/") / "index.html"
@@ -1621,10 +1636,12 @@ def output_file(output: Path, route: str) -> Path:
 NOMS_ALTERNATIFS = ["أكاديمية الرواية", "Académie Rewayah"]
 
 
-def donnees_structurees(origin: str) -> str:
+def donnees_structurees(origin: str, racine: list[str] | None = None) -> str:
     """Organisation educative et site : seulement des faits publies (M-19, M-27). Aucun avis, aucune note, aucune
-    adresse e-mail (anti-spam : un robot lit ces donnees comme la page)."""
+    adresse e-mail (anti-spam : un robot lit ces donnees comme la page). `racine` : les langues du site, pour la page de choix
+    de langue, ou Google lit le nom du site entier."""
     base = origin.rstrip("/")
+    accueil = base + ("/" if racine else "/fr/")
     donnees = {
         "@context": "https://schema.org",
         "@graph": [
@@ -1634,12 +1651,15 @@ def donnees_structurees(origin: str) -> str:
                 "name": "Rewayah Academy",
                 "alternateName": NOMS_ALTERNATIFS,
                 "legalName": "REWAYAH ACADEMY LTD",
-                "url": base + "/fr/",
+                "url": accueil,
                 "logo": base + f"{ASSETS}/logo-horizontal.svg",
+                "foundingDate": "2024-05-01",
                 # Les comptes officiels de l'academie (directeur, 24/10/2026), pour la fiche de Google.
                 "sameAs": [
                     "https://www.facebook.com/share/1CVee2teiN/",
                     "https://www.instagram.com/rewayahacademy/",
+                    "https://www.tiktok.com/@rewayah.academy",
+                    "https://x.com/rewayahA48452",
                 ],
             },
             {
@@ -1647,8 +1667,8 @@ def donnees_structurees(origin: str) -> str:
                 "@id": base + "/#site",
                 "name": "Rewayah Academy",
                 "alternateName": NOMS_ALTERNATIFS,
-                "url": base + "/fr/",
-                "inLanguage": _LANGUE["code"],
+                "url": accueil,
+                "inLanguage": racine or _LANGUE["code"],
                 "publisher": {"@id": base + "/#organisation"},
             },
         ],
@@ -1657,7 +1677,32 @@ def donnees_structurees(origin: str) -> str:
             + json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/") + "</script>")
 
 
-def fil_ariane(route: str, page: dict, origin: str, image: str = "") -> str:
+# Les deux cours, tels que la page les montre, pour les moteurs et les assistants qui lisent ces donnees. Google n'affiche plus de
+# fiche « cours » depuis juin 2025 : on n'en attend qu'une chose, un prix, un age et un rythme justes. Jamais d'avis ni de note.
+NOMS_COURS = {"enfant": "Cours de Coran en ligne pour enfants et adolescents", "adulte": "Cours de Coran en ligne pour adultes"}
+
+
+def donnees_cours(tarifs: dict, page: dict, origin: str) -> list[dict]:
+    base, p, formules = origin.rstrip("/"), tarifs_mod.politique_affichee(tarifs), tarifs_mod.formules_editoriales()
+    cours = []
+    for public, prix, ages in (("enfant", p["tarifEnfantMineur"], f'{formules["enfant"]["age_min"]}-{p["ageAdulte"] - 1}'),
+                               ("adulte", p["tarifAdulteMineur"], f'{p["ageAdulte"]}-')):
+        minutes = formules[public]["seances_par_semaine"] * formules[public]["duree_minutes"]
+        montant = {"price": f"{prix // 100}.{prix % 100:02d}", "priceCurrency": p["devise"]}
+        cours.append({
+            "@type": "Course", "@id": f"{base}/fr/cours#{public}", "name": _t(NOMS_COURS[public]), "description": page["description"],
+            "url": base + "/fr/cours", "typicalAgeRange": ages,
+            "provider": {"@type": "EducationalOrganization", "@id": base + "/#organisation", "name": "Rewayah Academy", "url": base + "/fr/"},
+            "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseSchedule": {
+                "@type": "Schedule", "repeatFrequency": "Weekly", "duration": f"PT{minutes // 60}H" + (f"{minutes % 60}M" if minutes % 60 else "")}},
+            "offers": {"@type": "Offer", "category": "Subscription", "url": base + "/fr/tarifs", **montant, "priceSpecification": {
+                "@type": "UnitPriceSpecification", **montant, "valueAddedTaxIncluded": not p["horsTaxes"],
+                "referenceQuantity": {"@type": "QuantitativeValue", "value": 1, "unitCode": "MON"}}},
+        })
+    return cours
+
+
+def fil_ariane(route: str, page: dict, origin: str, image: str = "", tarifs: dict | None = None) -> str:
     """Fil d'Ariane (accueil, puis la page) pour les pages interieures : Google l'affiche sous le titre, surtout sur
     telephone. Jamais sur /fr/avis : aucun balisage schema.org n'accompagne les avis (decision du 19/10/2026).
     Un article porte en plus son balisage Article : l'auteur est la personne qui le signe (le directeur, 03/11/2026),
@@ -1679,14 +1724,56 @@ def fil_ariane(route: str, page: dict, origin: str, image: str = "") -> str:
         personne = ({"@type": "Person", "name": auteur["nom"], "jobTitle": auteur["role"][:1].upper() + auteur["role"][1:],
                      "url": base + auteur["href"], "worksFor": organisation} if auteur else organisation)
         donnees = {"@context": "https://schema.org", "@graph": [fil, {
-            "@type": "Article", "headline": page["h1"], "description": page["description"], "inLanguage": "fr",
+            "@type": "Article", "headline": page["h1"], "description": page["description"], "inLanguage": _LANGUE["code"],
             "datePublished": page["date"], "dateModified": page["date"], "image": [image],
             "mainEntityOfPage": {"@type": "WebPage", "@id": base + route},
             "author": personne, "publisher": organisation}]}
+    elif route == "/fr/cours" and tarifs:
+        donnees = {"@context": "https://schema.org", "@graph": [fil, *donnees_cours(tarifs, page, origin)]}
     else:
         donnees = {"@context": "https://schema.org", **fil}
     return ('<script type="application/ld+json">'
             + json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+
+
+# Une page offerte aux moteurs : Google peut montrer son image en grand (sans cette mention, il choisit une vignette).
+ROBOTS_OUVERT = "index,follow,max-image-preview:large"
+
+
+def page_suivante() -> str:
+    """La page suivante se charge des que la personne s'arrete sur son lien, ou le touche : au clic, elle est deja la. Chrome et
+    Edge le font, les autres navigateurs ignorent la balise. Jamais l'application, ni un fichier, et aucun script n'y tourne d'avance."""
+    ou = {"and": [{"href_matches": f"/{_LANGUE['code']}/*"}, {"not": {"href_matches": f"{ASSETS}/*"}}]}
+    return ('<script type="speculationrules">'
+            + json.dumps({"prefetch": [{"where": ou, "eagerness": "moderate"}]}, separators=(",", ":")) + "</script>")
+
+
+# --- Apercu de partage ------------------------------------------------------------
+
+# Ce que l'image montre, pour qui ne la voit pas ; les autres langues sont dans content/ui.<langue>.json.
+ALT_PARTAGE = "Rewayah Academy : le Coran en ligne, en petite classe. Un enseignant et quatre élèves, chacun devant le Coran."
+
+
+def image_partage(origin: str) -> str:
+    """L'image de la langue en cours (partage.py la fabrique)."""
+    return origin.rstrip("/") + f"{ASSETS}/{partage_mod.nom(_LANGUE['code'])}"
+
+
+def balises_partage(titre: str, description: str, adresse: str, origin: str) -> str:
+    """Ce que WhatsApp, Facebook et les messageries montrent d'un lien : une carte de 1200 x 630 en JPEG (elles lisent mal le
+    WebP), de moins de 300 Ko, une par langue, la meme pour toutes ses pages (directeur, 06/11 ; partage.py)."""
+    image = esc(image_partage(origin))
+    return (
+        '<meta property="og:type" content="website"><meta property="og:site_name" content="Rewayah Academy">'
+        f'<meta property="og:locale" content="fr_FR"><meta property="og:title" content="{esc(titre)}">'
+        f'<meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(adresse)}">'
+        f'<meta property="og:image" content="{image}"><meta property="og:image:secure_url" content="{image}">'
+        '<meta property="og:image:type" content="image/jpeg">'
+        f'<meta property="og:image:width" content="{partage_mod.LARGEUR}"><meta property="og:image:height" content="{partage_mod.HAUTEUR}">'
+        f'<meta property="og:image:alt" content="{esc(ALT_PARTAGE)}">'
+        '<meta name="twitter:card" content="summary_large_image">'
+        f'<meta name="twitter:title" content="{esc(titre)}"><meta name="twitter:description" content="{esc(description)}">'
+        f'<meta name="twitter:image" content="{image}"><meta name="twitter:image:alt" content="{esc(ALT_PARTAGE)}">')
 
 
 def page_indexee(route: str, page: dict, allow_indexing: bool, avis: dict | None) -> bool:
@@ -1714,7 +1801,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
     canonical = origin.rstrip("/") + route
     indexed = page_indexee(route, page, allow_indexing, avis)
     # En production, une page vide se tient hors de l'index mais laisse suivre ses liens vers les autres pages.
-    robots = "index,follow" if indexed else "noindex,follow" if allow_indexing else "noindex,nofollow"
+    robots = ROBOTS_OUVERT if indexed else "noindex,follow" if allow_indexing else "noindex,nofollow"
     nav_items = "".join(anchor(label, href, current=href == route) for label, href in NAV[:-1])
     connexion = anchor(NAV[-1][0], NAV[-1][1], "site-header__connexion")
     selecteur_entete = langues_mod.selecteur(_LANGUE["code"], route, _LANGUE["disponibles"])
@@ -1789,27 +1876,8 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
         fin_haut = main.index("</section>", main.index("entete-page--haut-prix")) + len("</section>")
         main = main[:fin_haut] + simulator + main[fin_haut:]
         simulator = ""
-    # Apercu de partage (reseaux, WhatsApp, messageries) : une carte de marque de 1200 x 630 en JPEG (WhatsApp et Facebook
-    # lisent mal le WebP), 70 Ko (WhatsApp demande moins de 300 Ko), la meme pour toutes les pages (directeur, 06/11).
-    url_image_partage = origin.rstrip("/") + ASSETS + "/partage.jpg"
-    alt_partage = "Rewayah Academy : le Coran en ligne, en petite classe. Une mère et sa fille marchent vers une porte ouverte en forme de livre."
-    meta_partage = (
-        f'<meta property="og:type" content="website"><meta property="og:site_name" content="Rewayah Academy">'
-        f'<meta property="og:locale" content="fr_FR"><meta property="og:title" content="{esc(page["title"])}">'
-        f'<meta property="og:description" content="{esc(page["description"])}"><meta property="og:url" content="{esc(canonical)}">'
-        f'<meta property="og:image" content="{esc(url_image_partage)}">'
-        f'<meta property="og:image:secure_url" content="{esc(url_image_partage)}">'
-        f'<meta property="og:image:type" content="image/jpeg">'
-        f'<meta property="og:image:width" content="1200">'
-        f'<meta property="og:image:height" content="630">'
-        f'<meta property="og:image:alt" content="{esc(alt_partage)}">'
-        '<meta name="twitter:card" content="summary_large_image">'
-        f'<meta name="twitter:title" content="{esc(page["title"])}">'
-        f'<meta name="twitter:description" content="{esc(page["description"])}">'
-        f'<meta name="twitter:image" content="{esc(url_image_partage)}">'
-        f'<meta name="twitter:image:alt" content="{esc(alt_partage)}">'
-    )
-    jsonld = donnees_structurees(origin) if route == "/fr/" else fil_ariane(route, page, origin, url_image_partage)
+    meta_partage = balises_partage(page["title"], page["description"], canonical, origin)
+    jsonld = donnees_structurees(origin) if route == "/fr/" else fil_ariane(route, page, origin, image_partage(origin), tarifs)
     ambiance = direction.get("ambiance", "clair")
     jour = teinte_jour(direction)
     if ambiance == "violet":
@@ -1841,6 +1909,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
   <link rel="stylesheet" href="{ASSETS}/site.css">
   <script src="{ASSETS}/motion.js" defer></script>
   <script src="{ASSETS}/site.js" defer></script>
+  {page_suivante()}
   {avis_mod.script_replier(ASSETS) if avis and route in PAGES_AVIS_DIRECT else ""}
   {avis_mod.bloc_direct(avis, _AVIS_SOURCE["v"], ASSETS) if avis and route in PAGES_AVIS_DIRECT else ""}
   <link rel="icon" type="image/svg+xml" href="{ASSETS}/symbole.svg">
@@ -1999,7 +2068,7 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
             if langues_mod.DIRECTION.get(langue) == "rtl":
                 # Logo de droite a gauche : symbole a droite, nom a sa gauche (traces officiels deplaces, logo_rtl.py).
                 rendu = re.sub(r'(logo-horizontal(?:-ink|-white)?)\.svg"', r'\1-rtl.svg"', rendu)
-            destination.write_text(typographie_finale(rendu), encoding="utf-8")
+            destination.write_text(avec_sa_feuille(typographie_finale(rendu)), encoding="utf-8")
     _LANGUE["code"] = "fr"
     tarifs_mod.LANGUE = "fr"
     avis_mod.LANGUE = "fr"
@@ -2050,25 +2119,16 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
         + (f"Sitemap: {origin.rstrip('/')}/sitemap.xml\n" if allow_indexing else ""),
         encoding="utf-8",
     )
-    (output / "404.html").write_text(
-        page_etat("Page introuvable | Rewayah Academy", "page-404", direction,
-                  '<div class="etat__texte"><h1>Cette page est introuvable.</h1>'
-                  '<p>Cette porte reste fermée : l’adresse a changé, ou la page n’existe plus. '
-                  'Revenez à l’accueil, ou consultez l’aide : nous vous y guidons.</p>'
-                  '<div class="action-row"><a class="cta" href="/fr/">Retour à l’accueil</a>'
-                  '<a class="cta cta--secondary" href="/fr/aide">Consulter l’aide</a></div></div>',
-                  scene(images, "introuvable")),
-        encoding="utf-8",
-    )
+    (output / "404.html").write_text(typographie_finale(page_introuvable(direction, images, disponibles)), encoding="utf-8")
     (output / "fr" / "courriels").mkdir(parents=True, exist_ok=True)
-    (output / "fr" / "courriels" / "desinscription.html").write_text(page_desinscription(direction, images), encoding="utf-8")
+    (output / "fr" / "courriels" / "desinscription.html").write_text(avec_sa_feuille(page_desinscription(direction, images)), encoding="utf-8")
     for langue in disponibles:
         (output / langue).mkdir(parents=True, exist_ok=True)
         (output / langue / "verifier.html").write_text(
             verifier_mod.page(langue, disponibles, verifier_mod.source_verification(_AVIS_SOURCE["v"]), ASSETS), encoding="utf-8")
     multi = len(disponibles) > 1
     if multi:
-        (output / "langue.html").write_text(page_choix_langue(disponibles, pages_par_langue, origin, allow_indexing, direction), encoding="utf-8")
+        (output / "langue.html").write_text(avec_sa_feuille(page_choix_langue(disponibles, pages_par_langue, origin, allow_indexing, direction)), encoding="utf-8")
     config_path = output / "vercel.json"
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
     # Vercel's documented negative-lookahead syntax leaves unknown /fr paths
@@ -2099,19 +2159,21 @@ ROUTE_DESINSCRIPTION = "/fr/courriels/desinscription"
 FONCTION_DESINSCRIPTION = "https://gggmtelinlpseweouyav.supabase.co/functions/v1/courriel-desinscription"
 
 
-# Racine du site quand plusieurs langues existent (SITE-CORRECTIFS 4, directeur, 22/11/2026) : la racine mene a /langue, une page
-# minimale qui choisit seule la langue d'apres navigator.languages et y redirige tout de suite (arabe, anglais, espagnol,
-# portugais, sinon francais). Sans JavaScript, ou si la redirection n'a pas lieu en 2,5 s, les cinq liens de langue restent
-# visibles ; ils sont toujours dans le HTML (robots, lecteurs d'ecran), marques x-default.
+# Racine du site quand plusieurs langues existent (SITE-CORRECTIFS 4, directeur, 22/11/2026) : chacun arrive tout de suite dans la
+# langue de son navigateur. Le serveur s'en charge (aiguillage_domaine lit la langue demandee) ; /langue ne recoit que les
+# autres : une langue que le site ne parle pas (le script prend la suivante qu'il parle, sinon le francais), ou un robot, qui
+# n'annonce aucune langue. Le robot de Google affiche les pages en anglais des Etats-Unis : quand le script le redirigeait, Google
+# retenait l'accueil anglais, meme pour une famille francaise (constate le 23/12/2026). Le script ne bouge donc plus quand la
+# premiere langue est servie : les cinq liens restent, toujours dans le HTML, marques x-default.
 ROUTE_CHOIX_LANGUE = "/langue"
 CHOISIR = {"fr": "Choisissez votre langue", "ar": "اختاروا لغتكم", "en": "Choose your language",
            "es": "Elija su idioma", "pt": "Escolha o seu idioma"}
 # Les langues du navigateur, dans l'ordre de preference de la personne : la premiere qu'on sert l'emporte.
 SCRIPT_CHOIX_LANGUE = (
-    "(function(){var d=document.documentElement;d.classList.add('auto');"
+    "(function(){var d=document.documentElement;"
     "try{var L=%s,l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'fr'],c='fr';"
-    "for(var i=0;i<l.length;i++){var k=String(l[i]).toLowerCase().split('-')[0];if(L.indexOf(k)>-1){c=k;break}}"
-    "location.replace('/'+c+'/'+location.search)}catch(e){}"
+    "for(var i=0;i<l.length;i++){var k=String(l[i]).toLowerCase().split('-')[0];if(L.indexOf(k)>-1){if(!i)return;c=k;break}}"
+    "d.classList.add('auto');location.replace('/'+c+'/'+location.search)}catch(e){}"
     "setTimeout(function(){d.classList.remove('auto')},2500)})();")
 
 
@@ -2128,19 +2190,25 @@ def page_choix_langue(disponibles: list[str], pages_par_langue: dict, origin: st
         f'<li><a class="choix-langue__lien" href="/{l}/" hreflang="{l}" lang="{l}" dir="{langues_mod.DIRECTION[l]}">'
         f'{langues_mod.NOMS[l]}</a></li>'
         for l in disponibles)
-    description = pages_par_langue["fr"]["/fr/"]["description"]
+    accueil = pages_par_langue["fr"]["/fr/"]
+    description = accueil["description"]
     script = SCRIPT_CHOIX_LANGUE % json.dumps(disponibles)
     return (
         f'<!doctype html><html lang="fr" data-ambiance="{esc(ambiance)}"{attribut_teinte}><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta name="color-scheme" content="light"><meta name="theme-color" content="#F7F5FE">'
-        f'<meta name="robots" content="{"index,follow" if allow_indexing else "noindex,nofollow"}">'
+        f'<meta name="robots" content="{ROBOTS_OUVERT if allow_indexing else "noindex,nofollow"}">'
         f'<link rel="canonical" href="{base}{ROUTE_CHOIX_LANGUE}">{alternates}'
         f'<meta name="description" content="{html.escape(description, quote=True)}">'
+        # WhatsApp et Facebook n'annoncent aucune langue : c'est cette page qu'ils lisent quand quelqu'un envoie rewayahacademy.com.
+        f'{balises_partage(accueil["title"], description, base + ROUTE_CHOIX_LANGUE, origin)}'
+        f'<link rel="icon" type="image/svg+xml" href="{ASSETS}/symbole.svg"><link rel="apple-touch-icon" href="{ASSETS}/apple-touch-icon.png">'
         f'<link rel="preload" href="{ASSETS}/noto-sans-arabic-site.woff2" as="font" type="font/woff2" crossorigin>'
         f'<link rel="stylesheet" href="{ASSETS}/site.css">'
         f'<script>{script}</script>'
-        '<title>Rewayah Academy</title></head><body class="page-choix-langue">'
+        # Pour Google, la racine du domaine mene ici : c'est la qu'il lit le nom du site.
+        f'{donnees_structurees(origin, disponibles)}'
+        f'<title>Rewayah Academy | {NOMS_ALTERNATIFS[0]}</title></head><body class="page-choix-langue">'
         '<main class="choix-langue" id="contenu">'
         f'<img class="choix-langue__logo" src="{ASSETS}/{logo}" width="1027" height="287" alt="Rewayah Academy">'
         f'<h1 class="choix-langue__titre">{consignes}</h1>'
@@ -2166,6 +2234,45 @@ def page_etat(titre: str, classe: str, direction: dict, contenu: str, figure: st
         '<main class="etat" id="contenu"><a class="etat__marque" href="/fr/" aria-label="Rewayah Academy, accueil">'
         f'<img src="{ASSETS}/{logo}" width="1027" height="287" alt=""></a>'
         f'{contenu}<div class="etat__scene">{figure}</div></main>{script}</body></html>')
+
+
+# Titre, grand titre, phrase, les deux gestes, et ce que montre le dessin ; en francais, le dessin est decrit dans images.json.
+INTROUVABLE = {
+    "fr": ("Page introuvable | Rewayah Academy", "Cette page est introuvable.",
+           "Cette porte reste fermée : l’adresse a changé, ou la page n’existe plus. Revenez à l’accueil, ou consultez l’aide : "
+           "nous vous y guidons.", "Retour à l’accueil", "Consulter l’aide", ""),
+    "ar": ("الصفحة غير موجودة | أكاديمية الرواية", "لم نجد هذه الصفحة.",
+           "هذا الباب مغلق: ربما تغيّر العنوان، أو لم تعد الصفحة موجودة. عودوا إلى الصفحة الرئيسية، أو افتحوا صفحة المساعدة تجدوا فيها "
+           "ما يرشدكم.", "الصفحة الرئيسية", "المساعدة", "طفل يصغي إلى ما وراء باب مغلق."),
+    "en": ("Page not found | Rewayah Academy", "We can’t find this page.",
+           "This door stays closed: the address may have changed, or the page is no longer here. Go back to the home page, or open "
+           "the help page and we’ll point you the right way.", "Back to home", "Get help",
+           "A child listens at a closed door."),
+    "es": ("Página no encontrada | Rewayah Academy", "No encontramos esta página.",
+           "Esta puerta sigue cerrada: la dirección ha cambiado o la página ya no existe. Vuelva al inicio o abra la ayuda; "
+           "allí le orientamos.", "Volver al inicio", "Abrir la ayuda", "Un niño escucha junto a una puerta cerrada."),
+    "pt": ("Página não encontrada | Rewayah Academy", "Não encontrámos esta página.",
+           "Esta porta continua fechada: o endereço mudou ou a página já não existe. Volte à página inicial ou abra a ajuda; "
+           "lá indicamos-lhe o caminho.", "Voltar ao início", "Abrir a ajuda", "Uma criança escuta junto a uma porta fechada."),
+}
+
+
+def page_introuvable(direction: dict, images: dict, disponibles: list[str]) -> str:
+    """Vercel ne sert qu'un fichier 404.html pour tout le site : la page est en francais, et un petit script la met dans la langue
+    du debut de l'adresse (/ar/...). Elle garde la feuille entiere du site, puisque sa langue change une fois ouverte."""
+    titre, grand, phrase, accueil, aide, _ = INTROUVABLE["fr"]
+    autres = {l: {"s": langues_mod.DIRECTION[l], "t": INTROUVABLE[l]} for l in disponibles if l != "fr"}
+    script = ("<script>(function(){var l=location.pathname.split('/')[1],x=" + json.dumps(autres, ensure_ascii=False).replace("</", "<\\/") + "[l];"
+              "if(!x)return;var d=document,q=function(s){return d.querySelector(s)};d.documentElement.lang=l;d.documentElement.dir=x.s;"
+              "d.title=x.t[0];q('h1').textContent=x.t[1];q('.etat__texte p').textContent=x.t[2];"
+              "[['.cta','/',3],['.cta--secondary','/aide',4]].forEach(function(b){var a=q(b[0]);a.textContent=x.t[b[2]];a.href='/'+l+b[1]});"
+              "q('.etat__marque').href='/'+l+'/';q('.etat__marque').setAttribute('aria-label',x.t[0].split(' | ')[1]);"
+              "if(x.s==='rtl')q('.etat__marque img').src=q('.etat__marque img').src.replace('.svg','-rtl.svg');"
+              "q('.etat__scene svg').setAttribute('aria-label',x.t[5])})()</script>") if autres else ""
+    return page_etat(titre, "page-404", direction,
+                     f'<div class="etat__texte"><h1>{grand}</h1><p>{phrase}</p>'
+                     f'<div class="action-row"><a class="cta" href="/fr/">{accueil}</a>'
+                     f'<a class="cta cta--secondary" href="/fr/aide">{aide}</a></div></div>', scene(images, "introuvable"), script)
 
 
 def page_desinscription(direction: dict, images: dict) -> str:
@@ -2244,6 +2351,9 @@ def aiguillage_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
         # La racine du domaine : la page de choix de langue des que deux langues sont en ligne, sinon l'accueil francais.
         # Une redirection et non une reecriture : sur Vercel, le fichier index.html de l'application (a la racine de
         # build/web) passe avant toute reecriture ; seule une redirection est lue avant les fichiers.
+        # D'abord la langue que le navigateur demande en premier (« fr-CA,fr;q=0.9,en;q=0.8 » : le francais).
+        *({"source": "/", "has": [*site, {"type": "header", "key": "accept-language", "value": rf"{l}(?:[-,;].*)?"}],
+           "destination": f"/{l}/", "permanent": False} for l in (en_ligne if len(en_ligne) > 1 else [])),
         {"source": "/", "has": site, "destination": ROUTE_CHOIX_LANGUE if len(en_ligne) > 1 else "/fr/", "permanent": False},
         *vers_francais,
         {"source": rf"/:path((?!{servies}(?:/|$)|langue(?:\.html)?$|robots\.txt$|sitemap\.xml$|\.well-known/).+)", "has": site,
@@ -2265,9 +2375,13 @@ def entetes_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
     ]
     # Une seule page du site ouvre la camera, a la demande : celle qui lit le code carre d'un document.
     verifier = [{**x, "value": x["value"].replace("camera=()", "camera=(self)")} for x in securite]
+    # Une police ou une image ne change presque jamais : le navigateur la garde un jour, puis la montre encore pendant qu'il la
+    # verifie, au lieu de la redemander a chaque page. Une feuille ou un script reste verifie a chaque visite : il suit la page.
+    garder = [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]
     return [
         {"source": "/(.*)", "has": _hote(DOMAINE_APP), "headers": noindex},
         {"source": "/(.*)", "has": _hote(ALIAS_VERCEL), "headers": noindex},
+        {"source": rf"{ASSETS}/(.*)\.(woff2|otf|ttf|webp|jpg|png|svg)", "headers": garder},
         *[x for l in langues for x in ({"source": f"/{l}", "headers": securite}, {"source": f"/{l}/((?!verifier(?:\\.html)?$).*)", "headers": securite},
                                          {"source": f"/{l}/verifier(\\.html)?", "headers": verifier})],
     ]

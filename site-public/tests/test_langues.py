@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 import unittest.mock
+from datetime import date
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1]
@@ -39,7 +40,8 @@ def comme_en_ligne():
     tard. Les tests d'avant ne voyaient ni l'un ni l'autre : deux phrases des pages Tarifs sont restees en francais dans quatre
     langues, en ligne (23/12/2026). Aucun reseau ici : un test qui lirait la base changerait de reponse avec elle."""
     tarifs, _ = B.tarifs_mod.charger_tarifs({}, journal=lambda *_: None)
-    tarifs = {"courante": tarifs["courante"], "suivante": {**copy.deepcopy(tarifs["courante"]), "dateEffet": "2099-01-01"}}
+    tarifs = {"courante": tarifs["courante"],
+              "suivante": {**copy.deepcopy(tarifs["courante"]), "dateEffet": "2099-01-01", "tarifEnfantMineur": 6100}}
     # Le titre du premier avis est aussi un mot du site (« Accueil ») : celui de la famille ne se traduit pas.
     avis = {"nombre": 5, "moyenne_dixiemes": 46, "avis": [
         {"nom": f"Essai {i}", "qualite": "parent" if i % 2 else "eleve_adulte", "pays": "FR", "depuis": f"2026-0{i}-01", "note": 4 + i % 2,
@@ -178,10 +180,11 @@ class Base(unittest.TestCase):
         sources = {r["source"]: r["destination"] for r in avec}
         self.assertNotIn("/ar", sources)
         self.assertIn("/en", sources)
-        # La racine du domaine : l'accueil francais tant qu'une seule langue est en ligne, la page de choix ensuite. Une
-        # redirection, car sur Vercel le index.html de l'application passe avant toute reecriture de la racine.
-        self.assertEqual(next(r for r in sans if r["source"] == "/")["destination"], "/fr/")
-        self.assertEqual(next(r for r in avec if r["source"] == "/")["destination"], "/langue")
+        # La racine du domaine : l'accueil francais tant qu'une seule langue est en ligne ; ensuite, l'accueil dans la langue du
+        # navigateur, et la page de choix pour les autres. Une redirection, car sur Vercel le index.html de l'application passe
+        # avant toute reecriture de la racine.
+        self.assertEqual([r["destination"] for r in sans if r["source"] == "/"], ["/fr/"])
+        self.assertEqual([r["destination"] for r in avec if r["source"] == "/"], ["/fr/", "/ar/", "/langue"])
         self.assertTrue(all(r.get("has") for r in avec if r["source"] == "/"))   # jamais sur app. ni sur un apercu
         route_app = next(r for r in avec if r["destination"].startswith("https://app."))
         self.assertIn("(?:fr|ar)", route_app["source"])
@@ -211,6 +214,21 @@ class Base(unittest.TestCase):
                 prix = pages[langue][f"{langue}/tarifs.html"].replace("\u00a0", " ")
                 self.assertEqual(len(re.findall(r'<p class="(?:price-note|entete-prix__note)">[^<]*2099', prix)), 2)
                 self.assertNotRegex(prix, r"Ces (?:tarifs|dates)|Jusqu['’]à cette date")
+
+    def test_une_politique_qui_ne_change_rien_pour_les_familles_ne_s_annonce_pas(self) -> None:
+        """Celle du 1er janvier 2027 change la paie des enseignants : la page disait que les prix valent a partir du 1er janvier,
+        puis redonnait les memes jusqu'a cette date (en ligne, 23/12/2026)."""
+        T, jour = B.tarifs_mod, date(2026, 12, 23)
+        courante = {**T.charger_tarifs({}, journal=lambda *_: None)[0]["courante"], "dateEffet": "2026-12-01", "version": "v1"}
+        meme = {**courante, "dateEffet": "2027-01-01", "version": "v2"}
+        autre = {**meme, "tarifAdulteMineur": courante["tarifAdulteMineur"] + 500}
+        self.assertEqual(T.note_date_effet({"courante": courante, "suivante": meme}, jour), "")
+        self.assertNotIn("price-note", T.rendre_tarifs_section("echeances", {"courante": courante, "suivante": meme}, jour))
+        self.assertIn("1er janvier 2027", T.note_date_effet({"courante": courante, "suivante": autre}, jour))
+        echeances = T.rendre_tarifs_section("echeances", {"courante": courante, "suivante": autre}, jour).replace("\u00a0", " ")
+        self.assertIn("1er janvier 2027", echeances)
+        # Une premiere politique pas encore en vigueur, elle, se dit toujours.
+        self.assertIn("1er janvier 2027", T.note_date_effet({"courante": meme, "suivante": None}, jour))
 
     def test_les_phrases_datees_existent_dans_chaque_langue(self) -> None:
         phrases = B.tarifs_mod.PHRASES_DATE

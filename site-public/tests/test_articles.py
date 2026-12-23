@@ -157,7 +157,7 @@ class Page(unittest.TestCase):
                 self.assertEqual(article["publisher"]["name"], "Rewayah Academy")
                 self.assertIn('class="article-signature"', html)
                 self.assertEqual(len(graphe[0]["itemListElement"]), 3)
-                self.assertIn('content="index,follow"', html)
+                self.assertIn('content="index,follow,max-image-preview:large"', html)
                 self.assertNotIn("AggregateRating", html)
 
     def test_plan_du_site_date_seulement_les_articles(self) -> None:
@@ -232,7 +232,7 @@ class Parution(unittest.TestCase):
         self.construire(True, jour)
         parus, a_venir = ordre[:2], ordre[2:]
         for route in parus:
-            self.assertIn('content="index,follow"', self.html(route))
+            self.assertIn('content="index,follow,max-image-preview:large"', self.html(route))
         for route in a_venir:
             self.assertFalse((OUTPUT / f"{route.lstrip('/')}.html").exists(), route)
         plan = (OUTPUT / "sitemap.xml").read_text(encoding="utf-8")

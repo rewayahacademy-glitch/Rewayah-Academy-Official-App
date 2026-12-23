@@ -490,8 +490,8 @@
       "status": "ready"
     },
     "/fr/academie": {
-      "title": "À propos de Rewayah Academy",
-      "description": "Découvrez le projet pédagogique de Rewayah Academy et son approche des cours de Coran en ligne.",
+      "title": "Rewayah Academy : qui nous sommes et ce que nous enseignons",
+      "description": "Qui a fondé Rewayah Academy, ce que nous enseignons et comment : des cours de Coran en ligne, en petite classe, toujours avec le même enseignant, depuis le 1er mai 2024.",
       "h1": "Une académie du Coran",
       "intro": "Rewayah Academy enseigne le Coran en ligne depuis le 1er mai 2024. Chaque élève y apprend en petite classe, avec un enseignant attitré.",
       "sections": [
@@ -597,7 +597,7 @@
       "status": "ready"
     },
     "/fr/articles": {
-      "title": "Conseils et articles | Rewayah Academy",
+      "title": "Apprendre le Coran : conseils et articles | Rewayah Academy",
       "description": "Articles pour les familles et les adultes qui apprennent le Coran : transmettre à ses enfants, tenir dans la durée, apprendre avec un maître et en groupe.",
       "h1": "Articles et repères pour apprendre",
       "intro": "Un article ne paraît ici qu’après sa relecture par l’académie.",
@@ -1744,7 +1744,7 @@
     },
     "/fr/aide": {
       "title": "Aide et questions fréquentes | Rewayah Academy",
-      "description": "Réponses aux questions sur les cours, l'inscription, les familles et l'assistance Rewayah Academy.",
+      "description": "Les réponses à vos questions sur nos cours de Coran en ligne : l’inscription, le paiement, les séances, les absences, et comment nous joindre.",
       "h1": "Aide et questions fréquentes",
       "intro": "Les réponses aux questions des familles et des adultes, de l’inscription aux séances.",
       "sections": [
@@ -1889,7 +1889,7 @@
     },
     "/fr/avis": {
       "title": "Avis des familles et des élèves | Rewayah Academy",
-      "description": "Les avis des parents et des élèves adultes de Rewayah Academy, lus par la direction avant leur publication.",
+      "description": "Ce que les parents et les élèves adultes disent de Rewayah Academy. La direction lit chaque avis avant de le publier, et n’y change rien.",
       "h1": "Avis des familles et des élèves",
       "intro": "Les mots de celles et ceux qui apprennent avec nous, publiés tels qu’ils ont été écrits.",
       "sections": [
@@ -1923,8 +1923,8 @@
       "status": "ready"
     },
     "/fr/recrutement": {
-      "title": "Recrutement | Rewayah Academy",
-      "description": "Enseigner le Coran avec Rewayah Academy, et comment présenter votre candidature.",
+      "title": "Enseigner le Coran en ligne | Rewayah Academy",
+      "description": "Enseigner le Coran en ligne, en petite classe : comment on travaille avec Rewayah Academy, et comment présenter votre candidature.",
       "h1": "Travailler avec Rewayah Academy",
       "intro": "Rewayah Academy recrute des enseignants et des enseignantes de Coran. Voici comment enseigner avec nous, et comment nous écrire.",
       "sections": [
@@ -1972,8 +1972,8 @@
       "status": "ready"
     },
     "/fr/contact": {
-      "title": "Contacter Rewayah Academy",
-      "description": "Les coordonnées de Rewayah Academy pour les questions générales, l'assistance, le recrutement et la facturation.",
+      "title": "Contacter Rewayah Academy : WhatsApp et e-mail",
+      "description": "Écrivez à Rewayah Academy par WhatsApp ou par e-mail : une question avant de vous inscrire, de l’aide pour votre compte, une facture, ou enseigner avec nous.",
       "h1": "Contacter Rewayah Academy",
       "intro": "Choisissez l'adresse correspondant à votre demande.",
       "sections": [

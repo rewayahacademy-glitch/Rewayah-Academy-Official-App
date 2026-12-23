@@ -100,6 +100,20 @@ qui est la porte du logo, et les captures ne se retournent jamais. La page du Co
 - En arabe, ce qui regarde le texte se retourne : arrondi d'un portrait, d'une carte d'étape, d'un article. Écrire `border-start-start-radius` ou `border-start-end-radius`, jamais un coin « gauche » ou « droit ».
 - `tests/test_langues.py`, classe `ChaqueLangueSuitSesRegles`, vérifie tout cela sur chaque page.
 
+## Un lien partagé (lot du 23/12/2026)
+
+- Une image par langue, la même pour toutes les pages de la langue : `assets/partage-<langue>.jpg`, 1200 × 630, moins de 300 Ko. Aplat violet, logo blanc, le titre de l'accueil, une petite classe.
+- Tout est centré : des messageries n'en gardent que le carré du milieu, où le titre français, le titre arabe et Bab tiennent en entier.
+- `python3 site-public/partage.py` les refait (Chromium et Pillow ; la construction du site n'en a pas besoin). Le titre est écrit dans chaque fichier : un test le compare à celui de la page.
+- WhatsApp et Facebook n'annoncent aucune langue : pour `rewayahacademy.com`, ils lisent `/langue`, qui porte l'image française.
+
+## La mise en forme de chaque page (lot du 23/12/2026)
+
+- `styles/site.css` reste la seule source. La construction (`feuille.py`) écrit dans chaque page les seules règles qui peuvent y jouer. Rien à déclarer.
+- Un script qui pose une classe l'écrit en entier (`'est-visible'`), ou lui donne un début qui finit par un tiret (`'etat--' + nom`). Un nom assemblé autrement serait perdu.
+- La page introuvable garde la feuille entière : sa langue change une fois ouverte.
+- Une police ou une image se garde un jour dans le navigateur. Pour qu'un changement se voie tout de suite, donner un nouveau nom au fichier.
+
 ## Mouvement
 
 `styles/motion.js`, sans bibliothèque. Le défilement reste natif ; les scènes lisent la position de la page et posent des variables CSS.

@@ -491,8 +491,11 @@ def _ecart(a: dict, b: dict) -> float:
 
 
 def controler(ident: str) -> list[str]:
+    return relire(dessiner(ident))
+
+
+def relire(d: Dessin) -> list[str]:
     """Ce que le style interdit, relu sur le dessin lui-meme. Une liste vide : le dessin peut etre montre."""
-    d = dessiner(ident)
     fautes: list[str] = []
     babs = [a for a in d.arches if a["bab"]]
     gens = [a for a in d.arches if not a["bab"]]

@@ -145,6 +145,37 @@ class ReferencementArabe(unittest.TestCase):
             site = next(n for n in graphe if n["@type"] == "WebSite")
             self.assertEqual(site["inLanguage"], dossier)
 
+    @staticmethod
+    def donnees(fichier: str) -> list[dict]:
+        bloc = re.search(r'<script type="application/ld\+json">(.*?)</script>', lire(fichier), re.S).group(1)
+        return json.loads(bloc)["@graph"]
+
+    def test_la_racine_du_site_donne_son_nom_a_google(self) -> None:
+        site = next(n for n in self.donnees("langue.html") if n["@type"] == "WebSite")
+        self.assertEqual((site["name"], site["url"]), ("Rewayah Academy", ORIGINE + "/"))
+        self.assertEqual(site["inLanguage"], ["fr", "ar", "en", "es", "pt"])
+
+    def test_les_deux_cours_disent_le_prix_l_age_et_le_rythme_de_la_politique(self) -> None:
+        # La meme source que la construction de ce fichier : la base a la mise en ligne, la decision ailleurs.
+        tarifs, _ = B.tarifs_mod.charger_tarifs(journal=lambda *_: None)
+        p = B.tarifs_mod.politique_affichee(tarifs)
+        for langue in ("fr", "ar", "en", "es", "pt"):
+            cours = [n for n in self.donnees(f"{langue}/cours.html") if n["@type"] == "Course"]
+            with self.subTest(langue=langue):
+                self.assertEqual([c["offers"]["price"] for c in cours],
+                                 [f"{p[cle] / 100:.2f}" for cle in ("tarifEnfantMineur", "tarifAdulteMineur")])
+                self.assertEqual({c["offers"]["priceCurrency"] for c in cours}, {p["devise"]})
+                self.assertEqual([c["typicalAgeRange"] for c in cours], [f"6-{p['ageAdulte'] - 1}", f"{p['ageAdulte']}-"])
+                self.assertEqual([c["hasCourseInstance"]["courseSchedule"]["duration"] for c in cours], ["PT3H", "PT4H30M"])
+                self.assertEqual(len({c["name"] for c in cours}), 2)
+                self.assertTrue(all(c["url"] == f"{ORIGINE}/{langue}/cours" for c in cours))
+                self.assertNotRegex(json.dumps(cours), r"(?i)rating|review")   # jamais d'avis dans ces donnees
+
+    def test_un_article_traduit_dit_sa_langue(self) -> None:
+        for langue in ("fr", "ar", "en", "es", "pt"):
+            article = next(n for n in self.donnees(f"{langue}/articles/apprendre-le-coran-a-son-enfant.html") if n["@type"] == "Article")
+            self.assertEqual(article["inLanguage"], langue)
+
 
 class RacineChoisitLaLangue(unittest.TestCase):
     def test_la_page_de_la_racine_redirige_d_apres_navigator_languages(self) -> None:
@@ -155,6 +186,9 @@ class RacineChoisitLaLangue(unittest.TestCase):
         self.assertIn("c='fr'", script)   # toute autre langue : le francais
         self.assertIn('["fr", "ar", "en", "es", "pt"]', script)
         self.assertLess(h.index("<script>"), h.index("<body"))   # la redirection part avant le premier affichage
+        # Le robot de Google affiche en anglais et n'annonce aucune langue au serveur : la page ne l'envoie plus vers l'anglais.
+        self.assertIn("if(L.indexOf(k)>-1){if(!i)return;c=k;break}", script)
+        self.assertLess(script.index("return;"), script.index("classList.add('auto')"))   # les cinq liens restent alors visibles
 
     def test_les_cinq_liens_sont_dans_le_html_sans_script(self) -> None:
         h = lire("langue.html")
@@ -164,16 +198,71 @@ class RacineChoisitLaLangue(unittest.TestCase):
         self.assertIn('<link rel="canonical" href="https://rewayahacademy.com/langue">', h)
         self.assertIn("html.auto .choix-langue { visibility: hidden; }", (SITE / "styles" / "site.css").read_text(encoding="utf-8"))
 
+    def test_whatsapp_et_facebook_lisent_un_apercu_quand_on_envoie_le_nom_du_site(self) -> None:
+        # Ils n'annoncent aucune langue : rewayahacademy.com les mene a cette page, qui n'avait aucune image avant le 23/12/2026.
+        h = lire("langue.html")
+        titre = re.search(r"<title>(.*?)</title>", lire("fr/index.html")).group(1)
+        for balise in (f'property="og:title" content="{titre}"', f'property="og:url" content="{ORIGINE}/langue"',
+                       f'property="og:image" content="{ORIGINE}/fr/assets/partage-fr.jpg"', 'name="twitter:card" content="summary_large_image"'):
+            self.assertIn(balise, h)
+
+    def test_chaque_langue_partage_son_image_et_dit_ce_qu_elle_montre(self) -> None:
+        vues = set()
+        for langue in ("fr", "ar", "en", "es", "pt"):
+            for page in ("index", "tarifs", "articles/apprendre-le-coran-a-son-enfant"):
+                h = lire(f"{langue}/{page}.html")
+                image = re.search(r'property="og:image" content="([^"]*)"', h).group(1)
+                self.assertEqual(image, f"{ORIGINE}/fr/assets/partage-{langue}.jpg")
+                self.assertTrue((SITE / "assets" / image.rsplit("/", 1)[1]).is_file())
+                vues.add(re.search(r'property="og:image:alt" content="([^"]*)"', h).group(1))
+        self.assertEqual(len(vues), 5)   # une phrase par langue, ecrite dans cette langue
+        self.assertIn('property="og:locale" content="en_GB"', lire("en/index.html"))
+
+    def test_la_page_suivante_se_charge_au_survol_dans_la_meme_langue_seulement(self) -> None:
+        for langue in ("fr", "ar", "en", "es", "pt"):
+            regles = json.loads(re.search(r'<script type="speculationrules">(.*?)</script>', lire(f"{langue}/tarifs.html")).group(1))
+            self.assertEqual(list(regles), ["prefetch"])   # charger, jamais ouvrir d'avance : aucun compteur ne compte une page non vue
+            ou = regles["prefetch"][0]["where"]["and"]
+            self.assertEqual(ou, [{"href_matches": f"/{langue}/*"}, {"not": {"href_matches": "/fr/assets/*"}}])
+
+    def test_la_page_introuvable_parle_la_langue_de_l_adresse(self) -> None:
+        h = lire("404.html")
+        textes = json.loads(re.search(r"split\('/'\)\[1\],x=(\{.*?\})\[l\];", h, re.S).group(1))
+        self.assertEqual(set(textes), {"ar", "en", "es", "pt"})
+        self.assertEqual(textes["ar"]["s"], "rtl")
+        for langue, t in textes.items():
+            self.assertTrue(all(t["t"]) and len(t["t"]) == 6, langue)
+        # Sa langue change une fois ouverte : elle garde la feuille entiere, polices arabes comprises.
+        self.assertIn('<link rel="stylesheet" href="/fr/assets/site.css">', h)
+
     def test_l_apercu_reste_noindex_et_la_production_comme_avant(self) -> None:
-        self.assertIn('content="index,follow"', lire("langue.html"))
+        self.assertIn('content="index,follow,max-image-preview:large"', lire("langue.html"))
         with tempfile.TemporaryDirectory() as dossier, unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
             B.build(Path(dossier), ORIGINE, False)
             self.assertIn('content="noindex,nofollow"', (Path(dossier) / "langue.html").read_text(encoding="utf-8"))
 
     def test_la_racine_mene_a_la_page_de_choix_dans_la_configuration_generee(self) -> None:
         config = json.loads(lire("vercel.json"))
-        racine = [r for r in config["redirects"] if r["source"] == "/"]
-        self.assertTrue(racine and all(r["destination"] == "/langue" for r in racine))
+        racine = [r for r in config["redirects"] if r["source"] == "/" and any(h["value"] == B.DOMAINE_SITE for h in r["has"])]
+        self.assertEqual([r["destination"] for r in racine], ["/fr/", "/ar/", "/en/", "/es/", "/pt/", "/langue"])
+        self.assertTrue(all(r["permanent"] is False for r in racine))   # une redirection durable resterait dans les navigateurs
+
+        def arrivee(accept_language: str | None) -> str:
+            """La premiere regle qui convient, comme sur Vercel (une valeur s'y lit comme une expression entiere)."""
+            for regle in racine:
+                langue = next((h["value"] for h in regle["has"] if h["type"] == "header"), None)
+                if langue is None or (accept_language is not None and re.fullmatch(langue, accept_language)):
+                    return regle["destination"]
+            raise AssertionError("aucune regle")
+        for demande, attendue in (
+            ("fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7", "/fr/"), ("fr-CA", "/fr/"), ("fr", "/fr/"), ("ar-SA,ar;q=0.9,en;q=0.8", "/ar/"),
+            ("en-GB,en;q=0.9,fr;q=0.8", "/en/"), ("es-419,es;q=0.9", "/es/"), ("pt-BR,pt;q=0.9,en-US;q=0.8", "/pt/"),
+            ("de-DE,de;q=0.9,fr;q=0.8", "/langue"),   # langue non servie : le script de la page prend la suivante
+            ("arn,es;q=0.8", "/langue"),              # le mapudungun n'est pas de l'arabe
+            ("*", "/langue"), (None, "/langue"),      # un robot : la page des cinq langues, sans redirection
+        ):
+            with self.subTest(demande=demande):
+                self.assertEqual(arrivee(demande), attendue)
 
 
 class DefilementLegerDeLAccueil(unittest.TestCase):
@@ -248,7 +337,8 @@ class AvisRepliablesEtParPaquets(unittest.TestCase):
         self.assertIn(".avis-texte[data-court] p { display: -webkit-box;", css)
         self.assertIn("-webkit-line-clamp: 4", css)
         self.assertIn(".avis-lire:focus-visible", css)
-        self.assertNotIn("data-court", lire("fr/avis.html"))   # sans JavaScript, tout est entier
+        contenu = re.sub(r"<style>.*?</style>", "", lire("fr/avis.html"), flags=re.S)   # la feuille de la page n'est pas du contenu
+        self.assertNotIn("data-court", contenu)   # sans JavaScript, tout est entier
 
     def test_les_avis_remis_a_jour_en_direct_repassent_par_le_script(self) -> None:
         self.assertIn("window.ameliorerAvis()", (SITE / "styles" / "avis.js").read_text(encoding="utf-8"))

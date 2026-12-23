@@ -18,7 +18,7 @@ CONFIG = ROOT / "content" / "langues.json"
 
 # Nom de chaque langue ecrit dans sa propre ecriture (W3C : https://www.w3.org/International/questions/qa-navigation-select).
 NOMS = {"fr": "Français", "ar": "العربية", "en": "English", "es": "Español", "pt": "Português"}
-LOCALES = {"fr": "fr_FR", "ar": "ar_AR", "en": "en_US", "es": "es_ES", "pt": "pt_PT"}
+LOCALES = {"fr": "fr_FR", "ar": "ar_AR", "en": "en_GB", "es": "es_ES", "pt": "pt_PT"}
 DIRECTION = {"fr": "ltr", "ar": "rtl", "en": "ltr", "es": "ltr", "pt": "ltr"}
 # Libelle accessible du selecteur, dans la langue de la page.
 LIBELLE_SELECTEUR = {"fr": "Choisir la langue", "ar": "اختيار اللغة", "en": "Choose language", "es": "Elegir idioma", "pt": "Escolher idioma"}
@@ -141,7 +141,14 @@ def deja_traduit(texte: str, langue: str) -> bool:
         tout_code = tout + "\n" + LIBELLE_SELECTEUR[langue] + "\n" + LIBELLE_PIED[langue] + "\n"
 
         def connu(bout: str) -> bool:
-            return re.search(r"(?<![\w’'])" + re.escape(bout) + r"(?![\w’'])", tout_code) is not None
+            """Le morceau s'y trouve, en mots entiers (une recherche simple, cent fois plus rapide qu'une expression)."""
+            i = tout_code.find(bout)
+            while i >= 0:
+                autour = tout_code[i - 1:i] + tout_code[i + len(bout):i + len(bout) + 1]
+                if not any(c.isalnum() or c in "_’'" for c in autour):
+                    return True
+                i = tout_code.find(bout, i + 1)
+            return False
         # Une phrase assemblee par le code (« Publie le » + une date, un nom + « · » + une duree, une citation entre
         # guillemets, deux paragraphes colles) : chaque morceau, entre deux signes de ponctuation, est deja de cette langue.
         bouts = [b.strip() for b in re.split(r"[·“”«»():;,.!?$€£]|\d+\S*", cle)]
