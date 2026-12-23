@@ -71,3 +71,25 @@ Une ligne par décision : la date, la décision, sur quels mots du directeur ell
 14. Cours individuel d'une heure demandé par une famille : 45 minutes pour tous, ou une heure à un autre prix ?
 15. Les cartes de l'élève et de la famille et leurs quatre déplacements ; l'image du choix à l'inscription.
 16. La relecture religieuse des livres (page privée) et l'ordre des voyelles.
+
+## 23/12/2026, soir (19 h à 23 h 40 UTC)
+
+Choix fermés par le directeur ce soir (ne pas les reposer) :
+- Cours individuel : 79 $ enfant, 85 $ adulte, 3 séances de 45 minutes au plus, sur demande ; la classe reste le choix par défaut.
+- Séances « enseignant absent » de décembre : ce sont ses essais avec ses comptes.
+- Film pour les parents : un film qui informe directement, rien d'abstrait ; le scénario narratif est gardé pour plus tard. L'écriture est faite par le pilote, pas déléguée.
+- Couvertures : style « Le jardin », une couleur par livre, nom traduit en petit sous le titre arabe (texte posé par l'application, rien en arabe).
+- Un seul livre « Apprendre à lire » en quatre parties (commande du 13/11).
+- Pages internes : toutes les lignes de bord à bord, Coran compris, comme un Moushaf imprimé (espace entre les mots et allongement des liaisons au dessin ; le texte gardé ne change pas d'un signe). Formes : bandes pour le Coran, tableau pour les lettres, bandes et encadré pour les invocations.
+- Relecture religieuse : ses 14 réponses appliquées à la lettre ; le reste arbitré par le pilote sur délégation (« le reste tu arbitres pour le bien des élèves »), point par point, noté par la session des supports. « Les voyelles » reste fermé jusqu'à une relecture humaine.
+
+Fait et vérifié :
+- #1088 (site) puis #1090 (train de dix lots) fusionnées. Le garde-fou interdit la relance d'un contrôle : la base du train a été rejouée en entier sur un Postgres nu (821 migrations, 516 scénarios, 0 échec, Postgres 16) avant la fusion.
+- Cinq migrations installées dans l'ordre, chacune 0 DELETE/DROP/TRUNCATE, empreintes relues en production à l'identique après chaque installation.
+- Site : la carte du cours individuel est en ligne dans les cinq langues.
+
+En cours : #1091 (Moushaf, corrigée après relecture indépendante) et sa suite (signets sur tous les appareils, couvertures) : une seule sera rendue prête ; #1092 (site, brouillon) ; livres refaits dans les formes choisies puis lot Bibliothèque ; film des parents.
+
+Questions ouvertes au directeur : « hors taxes » alors qu'aucune taxe ne s'ajoute ; offre d'hébergement payante ; cahier d'écriture, sens des sourates, page pour les parents ; adhân et iqâma pour les filles.
+
+À ne pas refaire : poser au directeur une question déjà tranchée (un livre ou trois) ; annoncer une relance que le garde-fou interdit.
