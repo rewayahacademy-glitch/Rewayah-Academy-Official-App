@@ -14,6 +14,10 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
+- **MOUSHAF ET OUVERTURE DES SUPPORTS** (directeur, 23/12/2026 : « le Moushaf toujours, améliorer ses fonctionnalités […]
+  on clique sur une couverture et c'est ouvert ») : À LIVRER, branche `claude/moushaf-supports`, PR en brouillon, aucune
+  migration. Reste : les marque-pages sur tous les appareils (seconde PR, avec migration). Captures :
+  `docs/current/captures/E2E/MOUSHAF-2312/`.
 - **LIVRAISONS DU 22/12/2026 (dernière passe avant le lancement).** Livraison 1 : LIVRÉ (#1047), migration `20261222010000` installée. Livraison 2 (liens de promotion, appareils des enfants, messages, carte de membre, cours individuel) : LIVRÉ (#1049), six migrations installées, empreintes identiques aux fichiers. Livraison 3 (Mes documents, papiers de l'académie, lecture globale LG, WhatsApp officiel) : LIVRÉ (#1050), deux migrations installées (`20261222700000`, `20261222800000`), empreintes identiques aux fichiers. **Non prouvé** : aucun reçu (il faut un premier vrai paiement), le premier cours sur la salle corrigée. **Remis à plus tard, avec sa raison** : le candidat qui lit et supprime ses données (LG-11 : étude juridique) ; le Studio des invités (maquettes à valider par le directeur).
 - **LIVRAISON 4 DU 22/12/2026** (branche `claude/livraison-4-1222`) : ménage du code (165 déclarations mortes, environ
   10 000 lignes de commentaires), premier chargement (`PREMIER-CHARGEMENT-2026-12-22.md`), l'application se surveille

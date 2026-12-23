@@ -299,11 +299,12 @@ class _FeuilleNavigationCoranEtat
       }
     });
     // La recherche part quand la frappe se pose, pas a chaque lettre.
-    if (_cherche)
+    if (_cherche) {
       _minuterie = Timer(
         AppMouvement.delaiFrappe,
         () => unawaited(_chercher(texte)),
       );
+    }
   }
 
   Future<void> _chercher(String requete) async {
