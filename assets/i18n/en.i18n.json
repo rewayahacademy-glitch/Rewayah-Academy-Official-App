@@ -12011,6 +12011,7 @@
       "titre": "Today",
       "prochainCours": "Next class",
       "coursEnCours": "Live session",
+      "seanceCommencee": "Session started",
       "minuteurHeures": "In {heures} h {minutes}",
       "minuteurMinutes": "In {minutes} min",
       "minuteurImminent": "Starting",

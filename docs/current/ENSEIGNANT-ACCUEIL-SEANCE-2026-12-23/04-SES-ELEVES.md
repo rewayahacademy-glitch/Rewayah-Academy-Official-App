@@ -47,7 +47,8 @@ Qui lit : l'enseignant qui assure la séance, et lui seul. Un titulaire remplac�
 | « Avant de rentrer », « 3 élèves » | En bas de la carte | Les élèves eux-mêmes ; la page « Avant la classe » ne change pas |
 | « Rejoindre la salle » | Bouton clair | Bouton plein violet |
 | « Signaler mon absence à cette séance » | Lien et phrase | « Signaler mon absence » ; la phrase se lit dans la feuille qui s'ouvre, avant de déclarer |
-| « En direct » quand l'enseignant n'est pas entré | Affiché | Retiré : c'était faux |
+| « En direct » et le titre « Séance en direct » | Affichés dès l'heure du cours | Seulement quand le serveur dit l'enseignant dans la salle (cet appareil ou un autre). Sinon le titre dit « Séance commencée » : en retard, ou s'il vient de sortir. « Rejoindre la salle » reste dans tous les cas |
+| « Yasmine n'a pas encore rejoint la salle » dans « Alertes utiles » | Sous la carte | Retiré quand la carte dit déjà « Pas encore arrivé » ; la lumière rouge passe autour de la carte. Un élève que la carte ne nomme pas garde son alerte |
 | Annulée | Bouton « Voir la classe » | Lien |
 
 Écart avec la maquette : pendant le cours, « Reste 35 min » au lieu de « jusqu'à 14:41 ». L'application disait déjà le temps restant, et
@@ -64,7 +65,9 @@ Qui lit : l'enseignant qui assure la séance, et lui seul. Un titulaire remplac�
 
 ## 5. La migration
 
-`20261226240000_seance_eleves_a_savoir.sql` : une fonction de lecture nouvelle, rien n'est remplacé. DELETE 0, DROP 0, TRUNCATE 0, INSERT 0,
-UPDATE 0. Scénario : `supabase/tests/scenarios_seance_eleves_a_savoir.sql`, 10 cas.
+`20261226240000_seance_eleves_a_savoir.sql` : deux fonctions de lecture nouvelles, rien n'est remplacé : les élèves à savoir, et
+« suis-je dans la salle ? » (la présence de la séance ne porte que les élèves ; sans cette réponse, « En direct » ne s'afficherait jamais). DELETE 0, DROP 0, TRUNCATE 0, INSERT 0,
+UPDATE 0. Scénario : `supabase/tests/scenarios_seance_eleves_a_savoir.sql`, 17 cas.
+Avant l'installation, « En direct » ne s'affiche pas et le titre dit « Séance commencée » : rien de faux.
 
 Images : `docs/current/captures/E2E/SES-ELEVES/`.

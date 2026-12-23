@@ -5954,6 +5954,7 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 	@override String get titre => 'اليوم';
 	@override String get prochainCours => 'الدرس القادم';
 	@override String get coursEnCours => 'حصة مباشرة';
+	@override String get seanceCommencee => 'بدأت الحصة';
 	@override String minuteurHeures({required Object heures, required Object minutes}) => 'بعد ⁨${heures}⁩ س ⁨${minutes}⁩ د';
 	@override String minuteurMinutes({required Object minutes}) => 'بعد ⁨${minutes}⁩ د';
 	@override String get minuteurImminent => 'يبدأ الآن';

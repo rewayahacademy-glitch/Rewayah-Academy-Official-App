@@ -94,3 +94,27 @@ COMMENT ON FUNCTION public.seance_eleves_a_savoir(uuid) IS
 
 REVOKE ALL ON FUNCTION public.seance_eleves_a_savoir(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.seance_eleves_a_savoir(uuid) TO authenticated;
+
+-- « En direct » se dit à l'enseignant seulement quand il est dans la salle, sur cet appareil ou un autre. La lecture de
+-- présence de la séance ne porte que les élèves : l'enseignant n'y a pas de ligne. Même compte de connexions que
+-- le remplacement (private.enseignant_connexion). Chacun ne lit que sa propre présence. Lecture seule.
+CREATE OR REPLACE FUNCTION public.seance_je_suis_en_salle(p_session_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT coalesce((
+    SELECT c.ouvertes > 0
+      FROM public.sessions s
+     CROSS JOIN LATERAL private.enseignant_connexion(s.id, auth.uid(), pg_catalog.clock_timestamp()) c
+     WHERE s.id = p_session_id AND s.deleted_at IS NULL AND s.status = 'in_progress'
+       AND public.app_account_valid() AND public.app_role() = 'teacher'), false);
+$function$;
+
+COMMENT ON FUNCTION public.seance_je_suis_en_salle(uuid) IS
+  'Accueil de l''enseignant : vrai quand il est lui-même dans la salle de cette séance en cours.';
+
+REVOKE ALL ON FUNCTION public.seance_je_suis_en_salle(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.seance_je_suis_en_salle(uuid) TO authenticated;

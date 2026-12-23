@@ -29,6 +29,9 @@ class _Lecture implements LectureElevesASavoir {
 
   @override
   Future<ElevesASavoir> lire(String seanceId) async => reponse();
+
+  @override
+  Future<bool> jeSuisEnSalle(String seanceId) async => false;
 }
 
 EleveASavoir _e(String prenom, [FaitEleve? fait]) =>

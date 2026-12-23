@@ -12002,6 +12002,7 @@
       "titre": "Aujourd'hui",
       "prochainCours": "Prochain cours",
       "coursEnCours": "Séance en direct",
+      "seanceCommencee": "Séance commencée",
       "minuteurHeures": "Dans {heures} h {minutes}",
       "minuteurMinutes": "Dans {minutes} min",
       "minuteurImminent": "Ça commence",

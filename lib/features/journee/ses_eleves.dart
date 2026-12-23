@@ -37,9 +37,33 @@ bool? estEnSalle(PresenceParticipant? p) => switch (p?.etat) {
   EtatPresence.enRetard ||
   EtatPresence.reconnectee => true,
   EtatPresence.planifiee ||
-  EtatPresence.enAttente when p!.entreLe == null => false,
+  EtatPresence.enAttente ||
+  EtatPresence.absente when p!.entreLe == null => false,
   _ => null,
 };
+
+/// Les eleves que la grande carte nomme : ce que le serveur en dit, sinon les
+/// prenoms seuls ; `null` tant que rien ne se lit.
+List<EleveASavoir>? elevesDeLaCarte(WidgetRef ref, SeanceEnseignant cours) {
+  // Un cours sans seance en base n'a encore rien a lire.
+  if (cours.aCreer) return null;
+  final AsyncValue<ElevesASavoir?> lecture = ref.watch(
+    elevesASavoirProvider(cours.id),
+  );
+  final ElevesASavoir? lu = lecture.value;
+  if (lu != null) return lu.eleves;
+  if (lecture.isLoading && !lecture.hasError) return null;
+  return ref
+      .watch(rosterSeanceProvider(cours.id))
+      .value
+      ?.map(
+        (MembreSeance m) => EleveASavoir(
+          id: m.studentId,
+          prenom: m.prenom?.trim() ?? m.identifiantImmuable,
+        ),
+      )
+      .toList(growable: false);
+}
 
 /// « Yanis, Karim et Bilal ».
 String prenomsEnPhrase(List<String> prenoms) {
@@ -119,16 +143,7 @@ class _SesElevesState extends ConsumerState<SesEleves> {
             (lecture.isLoading && !lecture.hasError)
         ? null
         : ref.watch(rosterSeanceProvider(cours.id));
-    final List<EleveASavoir>? eleves =
-        lu?.eleves ??
-        noms?.value
-            ?.map(
-              (MembreSeance m) => EleveASavoir(
-                id: m.studentId,
-                prenom: m.prenom?.trim() ?? m.identifiantImmuable,
-              ),
-            )
-            .toList(growable: false);
+    final List<EleveASavoir>? eleves = elevesDeLaCarte(ref, cours);
     final bool attente =
         eleves == null &&
         lecture != null &&

@@ -2391,6 +2391,7 @@
       "titre": "اليوم",
       "prochainCours": "الدرس القادم",
       "coursEnCours": "حصة مباشرة",
+      "seanceCommencee": "بدأت الحصة",
       "minuteurHeures": "بعد ⁨{heures}⁩ س ⁨{minutes}⁩ د",
       "minuteurMinutes": "بعد ⁨{minutes}⁩ د",
       "minuteurImminent": "يبدأ الآن",

@@ -22604,6 +22604,9 @@ class Traductions$enseignant$journee$fr {
 	/// fr: 'Séance en direct'
 	String get coursEnCours => 'Séance en direct';
 
+	/// fr: 'Séance commencée'
+	String get seanceCommencee => 'Séance commencée';
+
 	/// fr: 'Dans {heures} h {minutes}'
 	String minuteurHeures({required Object heures, required Object minutes}) => 'Dans ${heures} h ${minutes}';
 

@@ -104,4 +104,42 @@ SELECT pg_temp.egal((public.seance_eleves_a_savoir(pg_temp.u('204')) -> 'reprise
   '42 ' || (now() - interval '3 days')::date, '10 : la page de reprise et son jour, remplacant compris');
 RESET ROLE;
 
+-- « En direct » : l'enseignant est-il dans la salle ?
+CREATE FUNCTION pg_temp.salle(p_qui text, p_role text) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE r boolean;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', pg_temp.u(p_qui)::text, true);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', pg_temp.u(p_qui), 'role', 'authenticated',
+    'app_metadata', jsonb_build_object('role', p_role))::text, true);
+  SET LOCAL ROLE authenticated;
+  r := public.seance_je_suis_en_salle(pg_temp.u('203'));
+  RESET ROLE;
+  RETURN r::text;
+END $$;
+CREATE FUNCTION pg_temp.trace(p_qui text, p_type text, p_il_y_a interval) RETURNS void
+LANGUAGE sql AS $$
+  INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source)
+  VALUES (pg_temp.u('203'), pg_temp.u(p_qui), p_type::public.session_event_type, now() - p_il_y_a, 'livekit_webhook')
+$$;
+SET LOCAL session_replication_role = replica;
+UPDATE public.sessions SET status = 'in_progress', started_at = now() - interval '20 minutes' WHERE id = pg_temp.u('203');
+SELECT pg_temp.trace('11', 'joined', interval '15 minutes');
+SELECT pg_temp.egal(pg_temp.salle('1', 'teacher'), 'false', '11 : un eleve seul est entre, pas l enseignant');
+SELECT pg_temp.trace('1', 'joined', interval '14 minutes');
+SELECT pg_temp.egal(pg_temp.salle('1', 'teacher'), 'true', '12 : il est dans la salle');
+SELECT pg_temp.trace('1', 'joined', interval '10 minutes');
+SELECT pg_temp.trace('1', 'left', interval '9 minutes');
+SELECT pg_temp.egal(pg_temp.salle('1', 'teacher'), 'true', '13 : sorti d un appareil, encore la sur l autre');
+SELECT pg_temp.trace('1', 'left', interval '1 minute');
+SELECT pg_temp.egal(pg_temp.salle('1', 'teacher'), 'false', '14 : il vient de sortir');
+SELECT pg_temp.egal(pg_temp.salle('3', 'teacher') || pg_temp.salle('11', 'student'), 'falsefalse',
+  '15 : un autre enseignant, un eleve : rien');
+SELECT pg_temp.trace('1', 'joined', interval '30 seconds');
+UPDATE public.sessions SET status = 'ended', ended_at = now() WHERE id = pg_temp.u('203');
+SELECT pg_temp.egal(pg_temp.salle('1', 'teacher'), 'false', '16 : seance finie');
+SELECT pg_temp.egal((NOT has_function_privilege('anon', 'public.seance_je_suis_en_salle(uuid)', 'EXECUTE'))::text, 'true',
+  '17 : anon n appelle pas');
+SET LOCAL session_replication_role = origin;
+
 ROLLBACK;

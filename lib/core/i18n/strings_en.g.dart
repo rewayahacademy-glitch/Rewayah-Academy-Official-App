@@ -10816,6 +10816,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get titre => 'Today';
 	@override String get prochainCours => 'Next class';
 	@override String get coursEnCours => 'Live session';
+	@override String get seanceCommencee => 'Session started';
 	@override String minuteurHeures({required Object heures, required Object minutes}) => 'In ${heures} h ${minutes}';
 	@override String minuteurMinutes({required Object minutes}) => 'In ${minutes} min';
 	@override String get minuteurImminent => 'Starting';

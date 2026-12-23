@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../presence/service_presence.dart' show presenceSeanceProvider;
+
 /// La seule chose a savoir d'un eleve.
 enum FaitEleve {
   /// Il n'a encore suivi aucune seance de la Classe.
@@ -118,6 +120,10 @@ class ElevesASavoir {
 abstract interface class LectureElevesASavoir {
   /// Les eleves de [seanceId], pour l'enseignant qui l'assure.
   Future<ElevesASavoir> lire(String seanceId);
+
+  /// Vrai quand la personne connectee est dans la salle de [seanceId], sur
+  /// n'importe lequel de ses appareils.
+  Future<bool> jeSuisEnSalle(String seanceId);
 }
 
 /// La lecture sur le serveur.
@@ -134,6 +140,12 @@ class LectureElevesASavoirSupabase implements LectureElevesASavoir {
       params: <String, dynamic>{'p_session_id': seanceId},
     ),
   );
+
+  @override
+  Future<bool> jeSuisEnSalle(String seanceId) => _client.rpc<bool>(
+    'seance_je_suis_en_salle',
+    params: <String, dynamic>{'p_session_id': seanceId},
+  );
 }
 
 /// Le port : absent hors production (demonstration, tests).
@@ -148,3 +160,12 @@ final FutureProviderFamily<ElevesASavoir?, String> elevesASavoirProvider =
           ref.watch(lectureElevesASavoirProvider)?.lire(seanceId),
       retry: (int _, Object _) => null,
     );
+
+/// L'enseignant connecte est-il dans la salle ? Relu avec la presence des
+/// eleves (toutes les 20 secondes). `null` : on ne sait pas, rien ne s'affirme.
+final FutureProviderFamily<bool?, String> jeSuisEnSalleProvider = FutureProvider
+    .autoDispose
+    .family<bool?, String>((Ref ref, String seanceId) async {
+      ref.watch(presenceSeanceProvider(seanceId));
+      return ref.watch(lectureElevesASavoirProvider)?.jeSuisEnSalle(seanceId);
+    }, retry: (int _, Object _) => null);
