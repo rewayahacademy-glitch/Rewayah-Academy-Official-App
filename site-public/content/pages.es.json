@@ -216,7 +216,7 @@
      "id": "enseignants",
      "title": "Nuestros profesores y profesoras",
      "paragraphs": [
-      "Los elegimos entre cientos de candidaturas, en varios idiomas. Entre los 6 y los 13 años, niñas y niños pueden estar en la misma clase."
+      "Los elegimos entre cientos de candidaturas, y dan clase en varios idiomas. Entre los 6 y los 13 años, niñas y niños pueden estar en la misma clase."
      ],
      "links": [
       {
@@ -250,16 +250,16 @@
      "id": "aide",
      "title": "¿Alguna duda sobre su familia?",
      "paragraphs": [
-      "Escríbanos por WhatsApp, al +44 20 4620 6465, o a support@rewayahacademy.com."
+      "Para una pregunta sobre el acceso o un perfil, escriba a support@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Escríbanos por WhatsApp",
-       "href": "https://wa.me/442046206465"
-      },
-      {
        "label": "Ir a la página de ayuda",
        "href": "/fr/aide"
+      },
+      {
+       "label": "Escribir a nuestro equipo",
+       "href": "mailto:support@rewayahacademy.com"
       }
      ]
     }
@@ -313,14 +313,14 @@
      "paragraphs": [
       "El alumno escucha, y después lee o recita cuando le toca, y el profesor lo corrige. Se marcha sabiendo qué tiene que preparar para la sesión siguiente.",
       "El compromiso es de las dos partes: el alumno que falta a una sesión se pone al día antes de la siguiente, y si la academia cancela una sesión, la sustituye por otra.",
-      "Elegimos a nuestros profesores y profesoras entre cientos de candidaturas, en varios idiomas. Cada clase tiene su profesor o su profesora, que la acompaña de una sesión a otra."
+      "Elegimos a nuestros profesores y profesoras entre cientos de candidaturas, y dan clase en varios idiomas. Cada clase tiene su profesor o su profesora, que la acompaña de una sesión a otra."
      ]
     },
     {
      "id": "groupes",
      "title": "Tres sesiones a la semana",
      "paragraphs": [
-      "Usted elige el idioma de las explicaciones: pular (fula), malinké (mandinka), francés, inglés, árabe, portugués y otros, según los idiomas que hablen nuestros profesores.",
+      "Usted elige el idioma de las explicaciones: pular (fula), malinké (mandinka), francés, inglés, árabe, portugués y otros, según los idiomas que hablen nuestros profesores. Se abre una clase en su idioma cuando la piden suficientes alumnos.",
       "También podrá elegir tres días y una hora, según la hora de su ciudad. A partir de ahí, la clase los mantiene."
      ],
      "links": [
@@ -438,7 +438,7 @@
      "title": "Antes de pagar",
      "paragraphs": [
       "Los precios están en dólares estadounidenses, impuestos no incluidos. Las condiciones de venta completas están en la página Condiciones.",
-      "¿Alguna duda antes de pagar? Escríbanos por WhatsApp. Si necesita una factura, escriba a invoices@rewayahacademy.com."
+      "¿Alguna duda antes de pagar? Escriba a support@rewayahacademy.com. Si necesita una factura, escriba a invoices@rewayahacademy.com."
      ],
      "points": [
       "No hay prueba gratuita. Se paga al principio. Si las clases no le convencen, puede dejarlas en los 14 días siguientes al pago y le devolvemos lo que pagó, menos el importe de las sesiones a las que el alumno ya haya asistido.",
@@ -448,10 +448,6 @@
       "Si la academia cancela una sesión, la sustituye por otra."
      ],
      "links": [
-      {
-       "label": "Escríbanos por WhatsApp",
-       "href": "https://wa.me/442046206465"
-      },
       {
        "label": "Cancelación y reembolso",
        "href": "/fr/legal/annulation-remboursement"
@@ -503,7 +499,7 @@
      "title": "Tres especialistas en el Corán",
      "paragraphs": [
       "Rewayah Academy fue fundada el 1 de mayo de 2024 por tres especialistas en el Corán y en las ciencias islámicas: Abdoulaye Mouhidine Sow, su director, Mamadou Alimou Diallo y Ahmad Diallo.",
-      "No son los únicos que enseñan: junto a ellos hay profesores y profesoras elegidos entre cientos de candidaturas, en varios idiomas.",
+      "No son los únicos que enseñan: junto a ellos hay profesores y profesoras elegidos entre cientos de candidaturas, que dan clase en varios idiomas.",
       "De la idea se habló por primera vez en La Meca, en la Mezquita Sagrada.",
       "Nuestro logotipo cuenta esa transmisión del Corán: un círculo, como el que forman los alumnos alrededor de su profesor; un libro, el Corán, dibujado en forma de arco; y, en el libro, una puerta abierta, porque esta enseñanza está abierta a todos."
      ],
@@ -724,7 +720,7 @@
      "title": "Cerca de casa o a distancia: cómo elegir",
      "paragraphs": [
       "Si cerca de usted existe una buena enseñanza del Corán, presencial, empiece por ella. Nada sustituye a un aula, a una mezquita, a un profesor con quien el niño se cruza y a quien la familia conoce. La enseñanza a distancia es una solución valiosa para las familias para quienes eso no es posible; no debería ser una opción por defecto.",
-      "En ambos casos, fíjese en lo que la enseñanza hace de verdad más que en lo que promete: un mismo profesor, que conoce los errores de su hijo y sigue su progreso; una clase reducida y estable, donde se escucha a cada uno; un horario fijo cada semana, porque la constancia se construye con la costumbre; un programa por etapas, con plazos; un seguimiento que usted pueda ver, y condiciones por escrito.",
+      "En ambos casos, fíjese en lo que la enseñanza organiza más que en lo que promete: un profesor asignado, que conoce los errores de su hijo y sigue su progreso; una clase reducida y estable, donde a cada uno se le escucha; un horario fijo, que vuelve cada semana, porque la constancia se construye sobre un ritual; un programa por etapas, con fechas; un seguimiento visible y condiciones por escrito.",
       "Haga sus preguntas por escrito antes de comprometerse. ¿Quién será el profesor, y seguirá siendo el mismo? ¿Qué pasa si falta? ¿Cómo se le informará de los progresos? ¿Puede asistir a una sesión? Desconfíe, en cambio, de una promesa de resultados rápidos, de una presión para pagar enseguida o de un título destacado sin que se sepa a qué formación corresponde."
      ]
     },
@@ -746,7 +742,7 @@
      "id": "notre-maniere",
      "title": "Si nuestra manera no le conviene",
      "paragraphs": [
-      "En Rewayah Academy enseñamos el Corán en línea, en clases reducidas y estables, con un mismo profesor y un horario fijo. Funciona para muchas familias, no para todas. Si no es su caso, hay otros caminos, a cargo de otras personas: le señalamos algunos, con lo que dicen de sí mismos."
+      "En Rewayah Academy enseñamos el Corán en línea, en clases reducidas y estables, con un profesor asignado y un horario fijo. Esta manera conviene a muchas familias, no a todas. Si no le conviene, existen otras, a cargo de otras personas: citamos algunas, con lo que ellas dicen de sí mismas."
      ],
      "links": [
       {
@@ -754,7 +750,7 @@
        "href": "/fr/autres-chemins"
       },
       {
-       "label": "Las clases de Rewayah",
+       "label": "Los cursos de Rewayah",
        "href": "/fr/cours"
       }
      ]
@@ -817,7 +813,7 @@
     "href": "/fr/academie#mot"
    },
    "cta": {
-    "label": "Ver las clases",
+    "label": "Descubrir los cursos",
     "href": "/fr/cours"
    },
    "indexable": true,
@@ -1167,7 +1163,7 @@
     "href": "/fr/academie#mot"
    },
    "cta": {
-    "label": "Ver las clases",
+    "label": "Descubrir los cursos",
     "href": "/fr/cours"
    },
    "indexable": true,
@@ -1276,7 +1272,7 @@
      "title": "Lo que un alumno solo no puede oír",
      "paragraphs": [
       "La primera dificultad no es leer, sino pronunciar bien. El árabe distingue sonidos que el español confunde. La qaf y la kaf no se pronuncian en el mismo lugar de la boca: qalb, con qaf, quiere decir «corazón»; kalb, con kaf, quiere decir «perro». La misma distancia separa la ha aspirada de la ha suave, la ayn de la hamza, la sad de la sin. Una sola letra mal colocada puede cambiar el sentido de una palabra.",
-      "El gran maestro de la recitación Ibn al-Jazari, fallecido en 1429, distingue dos tipos de faltas. La falta evidente (al-lahn al-jali) afecta a las palabras y puede cambiar su sentido: leer an‘amtu en lugar de an‘amta en Al-Fatiha hace que el verbo diga que es el lector quien ha colmado de gracias, en lugar de Alá. La falta oculta (al-lahn al-jafi) no cambia el sentido, pero altera la recitación: erres demasiado vibradas, enes nasalizadas, eles engrosadas. Y precisa que esta falta oculta solo la reconoce el recitador consumado y riguroso, que ha recibido la recitación de boca de los maestros (at-Tamhid fi ilm at-tajwid, p. 21-22).",
+      "El gran maestro de la recitación Ibn al-Jazari, fallecido en 1429, distingue dos tipos de faltas. La falta evidente (al-lahn al-jali) afecta a las palabras y puede cambiar su sentido: leer an‘amtu o an‘amti en lugar de an‘amta en Al-Fatiha hace que el verbo diga que es el lector quien ha colmado de gracias, en lugar de Alá. La falta oculta (al-lahn al-jafi) no cambia el sentido, pero altera la recitación: erres demasiado vibradas, enes nasalizadas, eles engrosadas. Y precisa que esta falta oculta solo la reconoce el recitador consumado y riguroso, que ha recibido la recitación de boca de los maestros (at-Tamhid fi ilm at-tajwid, p. 21-22).",
       "Está, por último, la costumbre. Un error repetido cien veces ya no se oye: se convierte en la manera de leer. Cuanto más antiguo es, más tiempo hace falta para corregirlo. Es cierto en cualquier lengua; lo es aún más en un texto que se recita cada día en la oración."
      ]
     },
@@ -1393,7 +1389,7 @@
     "href": "/fr/academie#mot"
    },
    "cta": {
-    "label": "Ver las clases",
+    "label": "Descubrir los cursos",
     "href": "/fr/cours"
    },
    "indexable": true,
@@ -1517,14 +1513,14 @@
      "id": "chez-rewayah",
      "title": "Cómo funcionan las clases de Rewayah Academy",
      "paragraphs": [
-      "Rewayah Academy ha construido sus clases sobre este principio. Cada alumno entra en una clase estable, con el mismo profesor y el mismo horario cada semana. La clase avanza unida, etapa por etapa, y cada etapa tiene una duración prevista y un plazo máximo: el programa avanza, no se eterniza.",
-      "Para niños y adolescentes, de 6 a 17 años: tres sesiones de una hora a la semana, con cinco minutos de descanso incluidos, en una clase de {ouverture} a {enfants} alumnos. Para adultos: tres sesiones de una hora y media a la semana, con diez minutos de descanso incluidos, en una clase de {ouverture} a {adultes} alumnos. Una clase se abre cuando hay {ouverture} alumnos inscritos.",
-      "Quien empieza de cero comienza por las bases: las letras, la lectura con vocales, la lectura en el Corán y, después, Al-Fatiha y las suras cortas, de An-Nas a Az-Zalzalah. Si el alumno es un niño y la clase admite oyentes, el padre, la madre o el tutor legal puede entrar en silencio: dos visitas por sesión como máximo, de hasta dos minutos cada una, es decir, cuatro minutos en total como máximo. Después de cada sesión recibe el informe del profesor.",
+      "Sobre este principio construyó Rewayah Academy sus clases. Cada alumno se une a una clase estable, con el mismo profesor y el mismo horario cada semana. La clase avanza unida, etapa por etapa, y cada etapa tiene una duración prevista y una fecha límite: el programa avanza, no se alarga sin fin.",
+      "Para niños y adolescentes, de 6 a 17 años: tres sesiones de una hora por semana, con cinco minutos de pausa, en una clase de {ouverture} a {enfants} alumnos. Para adultos: tres sesiones de una hora y media por semana, con diez minutos de pausa, en una clase de {ouverture} a {adultes} alumnos. Una clase se abre a partir de {ouverture} inscritos.",
+      "El principiante empieza por las bases: las letras, la lectura con las vocales, la lectura en el Corán y, después, las suras cortas, de Al-Fatiha a Az-Zalzalah. En el caso de un niño, el padre o la madre puede entrar en la sesión como observador silencioso, cuando la clase está abierta a la observación: dos visitas de dos minutos como máximo por sesión, es decir, cuatro minutos como máximo. Después de cada sesión, recibe el informe del profesor.",
       "Si esta manera no le conviene, existen otras, a cargo de otras personas."
      ],
      "links": [
       {
-       "label": "Las clases de Rewayah",
+       "label": "Los cursos de Rewayah",
        "href": "/fr/cours"
       },
       {
@@ -1599,7 +1595,7 @@
     "href": "/fr/academie#mot"
    },
    "cta": {
-    "label": "Ver las clases",
+    "label": "Descubrir los cursos",
     "href": "/fr/cours"
    },
    "indexable": true,
@@ -1851,13 +1847,9 @@
      "id": "support",
      "title": "¿Cómo contactamos con ustedes?",
      "paragraphs": [
-      "Por WhatsApp, al +44 20 4620 6465, o en support@rewayahacademy.com. Para una factura: invoices@rewayahacademy.com."
+      "Escriba a support@rewayahacademy.com. Para una factura: invoices@rewayahacademy.com."
      ],
      "links": [
-      {
-       "label": "Escríbanos por WhatsApp",
-       "href": "https://wa.me/442046206465"
-      },
       {
        "label": "Escribir a nuestro equipo",
        "href": "mailto:support@rewayahacademy.com"
@@ -1960,21 +1952,8 @@
    "title": "Contacto: WhatsApp y correo | Rewayah Academy",
    "description": "Contacte con Rewayah Academy por WhatsApp o por correo electrónico: una duda antes de inscribirse, ayuda con su cuenta, una factura o enseñar con nosotros.",
    "h1": "Contacte con Rewayah Academy",
-   "intro": "Escríbanos por WhatsApp o por correo electrónico. Le responderá una persona de nuestro equipo.",
+   "intro": "Elija la dirección que corresponda a su consulta.",
    "sections": [
-    {
-     "id": "whatsapp",
-     "title": "Una duda antes de inscribirse",
-     "paragraphs": [
-      "Lo más sencillo es WhatsApp, al +44 20 4620 6465."
-     ],
-     "links": [
-      {
-       "label": "Escríbanos por WhatsApp",
-       "href": "https://wa.me/442046206465"
-      }
-     ]
-    },
     {
      "id": "support",
      "title": "Su cuenta",
@@ -2039,11 +2018,24 @@
        "href": "/fr/verifier.html"
       }
      ]
+    },
+    {
+     "id": "limites",
+     "title": "Cómo comunicarse con nosotros",
+     "paragraphs": [
+      "Escríbanos por correo electrónico o por WhatsApp, al +44 20 4620 6465."
+     ],
+     "links": [
+      {
+       "label": "Escríbanos por WhatsApp",
+       "href": "https://wa.me/442046206465"
+      }
+     ]
     }
    ],
    "cta": {
-    "label": "Escríbanos por WhatsApp",
-    "href": "https://wa.me/442046206465"
+    "label": "Enviar una consulta general",
+    "href": "mailto:contact@rewayahacademy.com"
    },
    "indexable": true,
    "status": "ready"
@@ -2150,8 +2142,7 @@
      "id": "images",
      "title": "Las imágenes del sitio",
      "paragraphs": [
-      "Las imágenes de este sitio son ilustraciones, salvo las fotos de los fundadores.",
-      "Las pantallas de la aplicación son capturas reales; los nombres, las clases y los horarios que aparecen en ellas son de demostración."
+      "Las imágenes de este sitio son ilustraciones, salvo las fotos de los fundadores."
      ]
     },
     {

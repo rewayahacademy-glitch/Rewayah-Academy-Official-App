@@ -9,6 +9,7 @@ Trois familles de controles :
 from __future__ import annotations
 
 import copy
+import html
 import http.server
 import importlib.util
 import itertools
@@ -321,6 +322,8 @@ class PageGeneree(unittest.TestCase):
         for page in (self.accueil, self.tarifs_html):
             self.assertIn(f'<span class="prix-seance">soit 4,23{NBSP}$ la séance</span>', page)
             self.assertIn(f'<span class="prix-seance">soit 5{NBSP}$ la séance</span>', page)
+            # Et sur quoi il est calcule : un mois peut compter douze ou quatorze seances (pilote, 23/12/2026).
+            self.assertIn("Le prix d’une séance est calculé sur 13 séances par mois, en moyenne.", html.unescape(page).replace(NBSP, " "))
 
     def test_les_donnees_injectees_sont_celles_du_calcul(self) -> None:
         for page in (self.tarifs_html, self.accueil):

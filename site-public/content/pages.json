@@ -239,7 +239,7 @@
           "id": "enseignants",
           "title": "Des enseignants et des enseignantes",
           "paragraphs": [
-            "Nous les choisissons parmi des centaines de candidatures, dans plusieurs langues. De 6 à 13 ans, une classe peut réunir filles et garçons."
+            "Nous les choisissons parmi des centaines de candidatures, et ils enseignent en plusieurs langues. De 6 à 13 ans, une classe peut réunir filles et garçons."
           ],
           "links": [
             {
@@ -273,16 +273,16 @@
           "id": "aide",
           "title": "Une question sur votre famille ?",
           "paragraphs": [
-            "Écrivez-nous sur WhatsApp, au +44 20 4620 6465, ou à support@rewayahacademy.com."
+            "Pour une question sur l'accès ou un profil, écrivez à support@rewayahacademy.com."
           ],
           "links": [
             {
-              "label": "Écrire sur WhatsApp",
-              "href": "https://wa.me/442046206465"
+              "label": "Consulter l'aide",
+              "href": "/fr/aide"
             },
             {
-              "label": "Consulter l’aide",
-              "href": "/fr/aide"
+              "label": "Écrire à l'assistance",
+              "href": "mailto:support@rewayahacademy.com"
             }
           ]
         }
@@ -336,14 +336,14 @@
           "paragraphs": [
             "L’élève écoute, lit ou récite à son tour, et l’enseignant le corrige. Avant la séance suivante, il a son travail à préparer.",
             "La rigueur vaut dans les deux sens : l’élève qui manque une séance la rattrape avant la suivante ; une séance annulée par l’académie est remplacée.",
-            "Nous choisissons nos enseignants et nos enseignantes parmi des centaines de candidatures, dans plusieurs langues. Chaque classe a le sien, qui la suit d’une séance à l’autre."
+            "Nos enseignants et nos enseignantes, choisis parmi des centaines de candidatures, donnent cours en plusieurs langues. Chaque classe a le sien, qui la suit d’une séance à l’autre."
           ]
         },
         {
           "id": "groupes",
           "title": "Trois séances par semaine",
           "paragraphs": [
-            "Vous choisissez la langue des explications : peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d’autres langues selon nos enseignants.",
+            "Vous choisissez la langue des explications : peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d’autres selon nos enseignants. Une classe ouvre dans votre langue quand assez d’élèves la demandent.",
             "Vous choisissez aussi trois jours et une heure, à l’heure de votre ville. La classe les garde ensuite."
           ],
           "links": [
@@ -461,7 +461,7 @@
           "title": "Avant de payer",
           "paragraphs": [
             "Les prix sont en dollars américains, hors taxes. Les conditions de vente complètes sont dans la page Conditions.",
-            "Une question avant de payer ? Écrivez-nous sur WhatsApp. Pour une facture, écrivez à invoices@rewayahacademy.com."
+            "Une question avant de payer ? Écrivez à support@rewayahacademy.com. Pour une facture : invoices@rewayahacademy.com."
           ],
           "points": [
             "Il n’y a pas d’essai. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
@@ -471,10 +471,6 @@
             "Une séance annulée par l’académie est remplacée."
           ],
           "links": [
-            {
-              "label": "Écrire sur WhatsApp",
-              "href": "https://wa.me/442046206465"
-            },
             {
               "label": "Annulation et remboursement",
               "href": "/fr/legal/annulation-remboursement"
@@ -526,7 +522,7 @@
           "title": "Trois spécialistes du Coran",
           "paragraphs": [
             "Rewayah Academy a été fondée le 1er mai 2024 par trois spécialistes du Coran et des sciences islamiques : Abdoulaye Mouhidine Sow, son directeur, Mamadou Alimou Diallo et Ahmad Diallo.",
-            "Ils ne sont pas seuls à enseigner : à leurs côtés, des enseignants et des enseignantes choisis parmi des centaines de candidatures, dans plusieurs langues.",
+            "Ils ne sont pas seuls à enseigner : à leurs côtés, des enseignants et des enseignantes, choisis parmi des centaines de candidatures, donnent cours en plusieurs langues.",
             "L’idée a été discutée pour la première fois à La Mecque, à la Mosquée sacrée.",
             "Notre logo raconte la transmission du Coran : un cercle, comme celui que forment les élèves autour de leur enseignant ; un livre, le Coran, dessiné en arche ; et dans ce livre, une porte ouverte, parce que cet enseignement est ouvert à chacun."
           ],
@@ -1299,7 +1295,7 @@
           "title": "Ce qu’un élève seul ne peut pas entendre",
           "paragraphs": [
             "La première difficulté n’est pas de lire, mais de bien prononcer. L’arabe distingue des sons que le français confond. Le qâf et le kâf ne se prononcent pas au même endroit de la bouche : qalb, avec un qâf, veut dire « cœur » ; kalb, avec un kâf, veut dire « chien ». Le même écart sépare le ḥâ’ du hâ’, le ‘ayn de la hamza, le ṣâd du sîn. Une seule lettre mal placée peut changer le sens d’un mot.",
-            "Le grand maître de la récitation Ibn al-Jazarî, mort en 1429, distingue deux sortes de fautes. La faute apparente (al-laḥn al-jaliyy) touche les mots, et elle peut en changer le sens : lire « an‘amtu » au lieu de « an‘amta » dans Al-Fatiha fait dire « j’ai comblé » au lieu de « Tu as comblé ». La faute cachée (al-laḥn al-khafiyy) ne change pas le sens, mais elle altère la récitation : des r trop roulés, des n nasillés, des l épaissis. Et il précise que cette faute cachée, seul la reconnaît le récitant accompli et rigoureux, qui a reçu la récitation de la bouche des maîtres (at-Tamhîd fî ‘ilm at-tajwîd, p. 21-22 ; traduction du sens).",
+            "Le grand maître de la récitation Ibn al-Jazarî, mort en 1429, distingue deux sortes de fautes. La faute apparente (al-laḥn al-jaliyy) touche les mots, et elle peut en changer le sens : lire « an‘amtu » ou « an‘amti » au lieu de « an‘amta » dans Al-Fatiha fait dire « j’ai comblé » au lieu de « Tu as comblé ». La faute cachée (al-laḥn al-khafiyy) ne change pas le sens, mais elle altère la récitation : des r trop roulés, des n nasillés, des l épaissis. Et il précise que cette faute cachée, seul la reconnaît le récitant accompli et rigoureux, qui a reçu la récitation de la bouche des maîtres (at-Tamhîd fî ‘ilm at-tajwîd, p. 21-22 ; traduction du sens).",
             "Il y a enfin l’habitude. Une erreur répétée cent fois ne s’entend plus : elle devient la manière de lire. Plus elle est ancienne, plus il faut de temps pour la corriger. C’est vrai de toute langue ; ce l’est davantage d’un texte que l’on récite chaque jour dans la prière."
           ]
         },
@@ -1542,7 +1538,7 @@
           "paragraphs": [
             "C’est sur ce principe que Rewayah Academy a construit ses classes. Chaque élève rejoint une classe stable, avec le même enseignant et le même horaire chaque semaine. La classe progresse ensemble, étape par étape, et chaque étape a une durée prévue et une date limite : le programme avance, il ne s’étire pas sans fin.",
             "Pour les enfants et les adolescents, de 6 à 17 ans : trois séances d’une heure par semaine, dont cinq minutes de pause, dans une classe de {ouverture} à {enfants} élèves. Pour les adultes : trois séances d’une heure trente par semaine, dont dix minutes de pause, dans une classe de {ouverture} à {adultes} élèves. Une classe ouvre dès {ouverture} inscrits.",
-            "Le débutant commence par les bases : les lettres, la lecture avec les voyelles, la lecture dans le Coran, puis Al-Fatiha et les sourates courtes, d’An-Nas à Az-Zalzalah. Pour un enfant, le parent peut entrer dans la séance en observateur silencieux, lorsque la classe est ouverte à l’observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Il reçoit après chaque séance le compte rendu de l’enseignant.",
+            "Le débutant commence par les bases : les lettres, la lecture avec les voyelles, la lecture dans le Coran, puis les sourates courtes, d’Al-Fatiha à Az-Zalzalah. Pour un enfant, le parent peut entrer dans la séance en observateur silencieux, lorsque la classe est ouverte à l’observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Il reçoit après chaque séance le compte rendu de l’enseignant.",
             "Si cette manière ne vous convient pas, d’autres existent, tenues par d’autres personnes."
           ],
           "links": [
@@ -1874,13 +1870,9 @@
           "id": "support",
           "title": "Comment nous joindre ?",
           "paragraphs": [
-            "Sur WhatsApp, au +44 20 4620 6465, ou à support@rewayahacademy.com. Pour une facture : invoices@rewayahacademy.com."
+            "Écrivez à support@rewayahacademy.com. Pour une facture : invoices@rewayahacademy.com."
           ],
           "links": [
-            {
-              "label": "Écrire sur WhatsApp",
-              "href": "https://wa.me/442046206465"
-            },
             {
               "label": "Écrire à l’assistance",
               "href": "mailto:support@rewayahacademy.com"
@@ -1983,21 +1975,8 @@
       "title": "Contacter Rewayah Academy",
       "description": "Les coordonnées de Rewayah Academy pour les questions générales, l'assistance, le recrutement et la facturation.",
       "h1": "Contacter Rewayah Academy",
-      "intro": "Écrivez-nous sur WhatsApp ou par e-mail. Une personne de l’équipe vous répond.",
+      "intro": "Choisissez l'adresse correspondant à votre demande.",
       "sections": [
-        {
-          "id": "whatsapp",
-          "title": "Une question avant de vous inscrire",
-          "paragraphs": [
-            "Le plus simple est WhatsApp, au +44 20 4620 6465."
-          ],
-          "links": [
-            {
-              "label": "Écrire sur WhatsApp",
-              "href": "https://wa.me/442046206465"
-            }
-          ]
-        },
         {
           "id": "support",
           "title": "Votre compte ou votre espace",
@@ -2062,11 +2041,24 @@
               "href": "/fr/verifier.html"
             }
           ]
+        },
+        {
+          "id": "limites",
+          "title": "Comment nous joindre",
+          "paragraphs": [
+            "Écrivez-nous par e-mail, ou sur WhatsApp au +44 20 4620 6465."
+          ],
+          "links": [
+            {
+              "label": "Écrire sur WhatsApp",
+              "href": "https://wa.me/442046206465"
+            }
+          ]
         }
       ],
       "cta": {
-        "label": "Écrire sur WhatsApp",
-        "href": "https://wa.me/442046206465"
+        "label": "Écrire pour une question générale",
+        "href": "mailto:contact@rewayahacademy.com"
       },
       "indexable": true,
       "status": "ready"
@@ -2173,8 +2165,7 @@
           "id": "images",
           "title": "Les images du site",
           "paragraphs": [
-            "Les images de ce site sont des illustrations, sauf les photos des fondateurs.",
-            "Les écrans de l’application sont de vraies captures ; les prénoms, les classes et les horaires qu’on y lit servent à la démonstration."
+            "Les images de ce site sont des illustrations, sauf les photos des fondateurs."
           ]
         },
         {
