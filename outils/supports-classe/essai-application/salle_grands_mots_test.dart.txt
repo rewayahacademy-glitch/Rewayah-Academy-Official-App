@@ -1,0 +1,220 @@
+// SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : la Bibliotheque de la salle sur
+// ordinateur, cote enseignant. Les actions du document ouvert, le titre en
+// haut, la page la plus claire. Captures reelles (donnees de demonstration),
+// sautees sans CAPTURE_DIR :
+//   CAPTURE_DIR=docs/current/captures/E2E/SALLE-BIBLIOTHEQUE \
+//     flutter test test/features/salle_seance/bibliotheque_actions_test.dart
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/coran/service_coran.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
+import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
+import 'package:rewayah_academy/core/theme/app_palette.dart';
+import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
+import 'package:rewayah_academy/core/video/pre_vol.dart';
+import 'package:rewayah_academy/core/video/service_video.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/features/salle/salle_page.dart';
+import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart'
+    show TiroirCommandesTelephone;
+import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart' show zzLargeurLigne, zzLettres;
+import 'dart:io';
+
+import '../capture/outil_capture.dart';
+import '../support/harnais.dart';
+import '../support/mushaf_15l.dart'
+    show chargerPoliceMadina15, surchargesMadina15;
+import '../teaching_core/e/faux/faux_classe.dart';
+import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
+import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
+import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
+import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
+import 'grands_mots.dart';
+
+int _page = 582;
+LivreGrandsMots? _livre;
+
+AccesSalle _acces(String role) => AccesSalle(
+  urlServeur: 'wss://exemple.invalid',
+  jeton: 'jeton.signe',
+  nomSalle: 'r_0123456789abcdef0123456789abcdef',
+  fournisseur: FournisseurVideo.cloud,
+  role: role,
+  capacites: CapacitesSalle(
+    peutPublier: true,
+    peutPublierVideo: role == 'teacher',
+    peutPublierDonnees: role == 'teacher',
+    peutRecevoir: true,
+    invisible: false,
+  ),
+  expireLe: DateTime.now().add(const Duration(minutes: 10)),
+);
+
+ParticipantSalle _personne(
+  String id,
+  String role,
+  bool local, {
+  bool camera = false,
+}) => ParticipantSalle(
+  identite: id,
+  nom: '',
+  role: role,
+  estLocal: local,
+  micro: false,
+  camera: camera,
+  parle: false,
+  qualite: QualiteLien.bonne,
+);
+
+PresenceParticipant _ligne(String id, String prenom, String role) =>
+    PresenceParticipant(
+      seanceId: 's1',
+      profilId: id,
+      role: role,
+      prenom: prenom,
+      identifiantImmuable: 'RA-26-$id',
+      etat: EtatPresence.presente,
+      consolide: false,
+      entreLe: DateTime.now(),
+    );
+
+List<Override> _surcharges(
+  String role,
+  FauxMoteurSalle moteur, {
+  bool pageLisible = true,
+}) => <Override>[
+  sourceSessionProvider.overrideWithValue(
+    FausseSourceSession(
+      SessionState(
+        resolue: true,
+        role: role == 'teacher' ? AppRole.teacher : AppRole.student,
+        profileId: role == 'teacher' ? 't1' : 'e1',
+        accountStatus: AccountStatus.active,
+        lectureProfil: LectureProfil.presente,
+      ),
+    ),
+  ),
+  servicePreVolProvider.overrideWithValue(FauxServicePreVol()),
+  serviceVideoProvider.overrideWithValue(
+    FauxServiceVideo(acces0: _acces(role)),
+  ),
+  moteurSalleProvider.overrideWithValue(moteur),
+  servicePresenceProvider.overrideWithValue(
+    FauxServicePresence(
+      lignes: <PresenceParticipant>[
+        _ligne('t1', 'Amina', 'teacher'),
+        _ligne('e1', 'Yasmine', 'student'),
+        _ligne('e2', 'Ilyes', 'student'),
+      ],
+    ),
+  ),
+  portAnnonceObservationEnfantProvider.overrideWithValue(
+    FauxAnnonceObservationEnfant(observe: false),
+  ),
+  portAnnonceObservationProvider.overrideWithValue(
+    FauxAnnonceObservation(lignes: const <AnnonceObservation>[]),
+  ),
+  // La page 42 se lit (sinon son etat d'erreur pose « Reessayer »).
+  ...surchargesMadina15(page: _page, layout: _livre, corpus: _livre == null ? null : CorpusGrandsMots(_livre!)),
+  if (pageLisible)
+    pageCoranProvider.overrideWith(
+      (Ref _, int n) async => PageCoran(
+        numero: n,
+        versets: <VersetCoran>[
+          VersetCoran(
+            sourateNumero: 2,
+            numero: 255,
+            texte: 'verset',
+            pageNumero: n,
+          ),
+        ],
+      ),
+    ),
+];
+
+Future<void> _monter(
+  WidgetTester tester, {
+  String role = 'teacher',
+  Size taille = const Size(1440, 900),
+  double texte = 1,
+  ThemeMode theme = ThemeMode.light,
+  bool pageLisible = true,
+  bool cameraEnseignant = false,
+}) async {
+  fixerVueCapture(tester, taille, 2);
+  final FauxMoteurSalle moteur = FauxMoteurSalle();
+  await tester.pumpWidget(
+    hoteCapture(
+      const SallePage(seanceId: 's1'),
+      surcharges: _surcharges(role, moteur, pageLisible: pageLisible),
+      echelleTexte: texte,
+      themeMode: theme,
+    ),
+  );
+  await tester.pumpAndSettle();
+  moteur.publier(<ParticipantSalle>[
+    _personne('t1', 'teacher', role == 'teacher', camera: cameraEnseignant),
+    _personne('e1', 'student', role == 'student'),
+    _personne('e2', 'student', false),
+  ]);
+  await tester.pumpAndSettle();
+  final ContenuPresente contenu = ContenuPresente(
+    page: _page,
+    sourate: 78,
+    verset: 1,
+    presentePar: 't1',
+    emisLe: DateTime.now(),
+  );
+  // L'enseignant presente ; l'eleve recoit (il ne presente rien : le faux
+  // moteur refuse, comme le vrai, faute de capacite).
+  if (role == 'teacher') {
+    await moteur.presenterContenu(contenu);
+  } else {
+    moteur.publierContenu(contenu);
+  }
+  await tester.pumpAndSettle();
+}
+
+
+void main() {
+  setUpAll(() async {
+    await chargerPolicesDuDepot();
+    await chargerPoliceMadina15();
+    LocaleSettings.setLocaleSync(AppLocale.fr);
+  });
+  final String dossier = Platform.environment['LIVRES']!;
+  final String genre = Platform.environment['GENRE'] ?? 'grands-mots';
+  final int sourate = int.parse(Platform.environment['SOURATE'] ?? '78');
+  final int plus = int.parse(Platform.environment['PLUS'] ?? '0');
+  for (final String nom in (Platform.environment['TAILLES'] ?? 'aujourdhui,enfants,adolescents,adultes').split(',')) {
+    for (final (String ecran, Size taille, String role) in <(String, Size, String)>[
+      ('ordi-enseignant', const Size(1280, 800), 'teacher'),
+      ('ordi-eleve', const Size(1280, 800), 'student'),
+      ('tel-eleve', const Size(390, 844), 'student'),
+      ('tel-enseignant', const Size(390, 844), 'teacher'),
+    ]) {
+      if (!(Platform.environment['ECRANS'] ?? ecran).split(',').contains(ecran)) continue;
+      testWidgets('$nom $ecran', (WidgetTester tester) async {
+        _livre = nom == 'aujourdhui' ? null : await tester.runAsync(() => LivreGrandsMots.lire('$dossier/$genre-$nom.json'));
+        zzLargeurLigne = _livre?.largeur;
+        zzLettres = genre == 'lettres';
+        _page = _livre == null ? (sourate == 1 ? 1 : 582) : _livre!.debut(sourate) + plus;
+        await _monter(tester, taille: taille, theme: ThemeMode.light, role: role);
+        if (role == 'teacher' && taille.width > 900) {
+          await tester.tap(find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')));
+          await tester.pumpAndSettle();
+        }
+        debugPrint('PNG ${await capturer(tester, '$genre-$nom-$ecran${plus == 0 ? '' : '-p${plus + 1}'}')}');
+        zzLargeurLigne = null;
+      });
+    }
+  }
+}

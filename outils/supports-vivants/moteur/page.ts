@@ -5,6 +5,7 @@
 import { SUPPORTS, NomSupport } from "../supports";
 import { Coran } from "../supports/coran/lecon";
 import { borne, el } from "./base";
+import { Classe, poserClasse } from "./classe";
 import { poserDemo } from "./demo";
 import { direct } from "./direct";
 import { icone } from "./icones";
@@ -19,7 +20,7 @@ import { Plan, Replique, Troupe } from "./troupe";
 import { Bruits, charger, chargerBruits, couper, journal, Piste, reveiller, son } from "./voix";
 
 type Voix = { repliques: Record<string, Replique>; piste: Piste; poids: number };
-declare const DONNEES: Donnees & { lecteur: VoixLecteur; supports: Record<NomSupport, Partial<Record<Ton, Voix>>>; bruits: Bruits | null };
+declare const DONNEES: Donnees & { classe: Classe; lecteur: VoixLecteur; supports: Record<NomSupport, Partial<Record<Ton, Voix>>>; bruits: Bruits | null };
 const $ = (s: string) => document.querySelector(s) as HTMLElement, cle = "supports-vivants-2";
 const memoire = { lire: (): Record<string, any> => { try { return JSON.parse(localStorage.getItem(cle) ?? "{}"); } catch { return {}; } }, ecrire: (o: Record<string, any>) => { try { localStorage.setItem(cle, JSON.stringify({ ...memoire.lire(), ...o })); } catch { /* sans mémoire, la page marche */ } } };
 
@@ -89,7 +90,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-vers]").forEach((b) => b.add
 etats();
 
 // ───────── L'élève et l'enseignant, et le studio du lecteur ─────────
-son.planche = true; void document.fonts.load("40px UthmanicHafs", "ب").catch(() => {}).then(() => { poserDemo($("#demo"), DONNEES, (s, t, d, f) => { dernier = document.activeElement as HTMLElement; void ouvrir(s, t, d, f); }); poserTrouvees($("#trouvees"), DONNEES); poserStudio($("#studio"), DONNEES); });
+son.planche = true; void document.fonts.load("40px UthmanicHafs", "ب").catch(() => {}).then(() => { (window as any).__classe = poserClasse($("#classe"), DONNEES.classe, DONNEES.coran); poserDemo($("#demo"), DONNEES, (s, t, d, f) => { dernier = document.activeElement as HTMLElement; void ouvrir(s, t, d, f); }); poserTrouvees($("#trouvees"), DONNEES); poserStudio($("#studio"), DONNEES); });
 
 // ───────── Son avis : gardé avec la page, relu par Claude ─────────
 type Avis = { choix?: string; note?: string; le?: string };

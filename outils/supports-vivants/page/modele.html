@@ -1,6 +1,6 @@
 <title>Du cours à la maison</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Quatre supports animés pour apprendre à la maison ce que la classe a vu : les lettres, les ablutions, la prière, et un Coran aux très grands mots, avec ou sans personnages. Les invocations se répètent et s'apprennent par cœur. Une démonstration relie l'enseignant et l'élève en direct : la planche partagée, le travail à préparer, le cours manqué, et ce qui revient à l'enseignant. Un studio permet d'enregistrer les vrais sons d'un lecteur.">
+<meta name="claude:search" content="Des pages sobres que l'enseignant partage en classe, comme un livre : le Coran aux grands mots (Al-Fatiha et la partie 'Amma) et une leçon de lettres, en trois tailles de caractères selon l'âge, à feuilleter ou à ouvrir en grand. Pour l'élève à la maison : quatre supports animés (lettres, ablutions, prière, Coran), des invocations à apprendre par cœur, une démonstration en direct entre l'enseignant et l'élève, et un studio pour enregistrer les vrais sons d'un lecteur.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500..900&family=Plus+Jakarta+Sans:wght@500..800&display=swap">
 <style>
@@ -369,6 +369,23 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
 .nomc text{transition:opacity .15s}.nomc.tourne text{opacity:0}.nomc.juste text{opacity:1;fill:#199C55}
 [data-ton=adolescent] .nomc.juste text{fill:#70EE9C}
 .naissant{animation:naissant .45s cubic-bezier(.3,1.8,.5,1) backwards}@keyframes naissant{from{opacity:0}}
+/* Les pages pour la classe */
+#classe{display:grid;gap:0 44px}#classe .tons{margin-bottom:10px;max-width:none}.livre-c{margin-top:8px}.place-c{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.feuille-c{background:#fff;color:#110E20;border-radius:12px;box-shadow:inset 0 0 0 1px #DAD2EC;display:flex;flex-direction:column;overflow:hidden;margin:0 auto}
+.bord-c{height:var(--b);flex:none;display:flex;align-items:center;justify-content:center;gap:calc(var(--b)*.24);padding:0 calc(var(--b)*.5);direction:ltr}.bord-c i{flex:1;height:1px;background:#8652E6}.orne{height:80%;width:auto;fill:#8652E6;display:block}.orne.creux{height:56%;fill:none;stroke:#8652E6;stroke-width:44}
+.reperes-c{display:flex;justify-content:space-between;align-items:center;height:calc(var(--r)*1.3);margin:0 auto;width:var(--l);flex:none;color:#655E70;font:400 calc(var(--r)*.62)/1.3 UthmanicHafs}.lettres .reperes-c{font:600 calc(var(--r)*.58)/1.3 var(--texte)}
+.corps-c{flex:1;min-height:0;display:flex;flex-direction:column}.ligne-c{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--e)*.22);font:400 var(--e)/1 UthmanicHafs;white-space:nowrap}.ligne-c>span:not(.rosace-c):not(.rang-c):not(.case-c){line-height:1.9;margin-block:-.45em}
+.basmala>span{font-size:.82em}.feuille-c:not(.enfants) .basmala>span{font-size:1em}
+.rosace-c{width:.9em;height:.9em;border-radius:50%;box-shadow:inset 0 0 0 max(1px,.024em) #6538E4;display:inline-flex;align-items:center;justify-content:center;flex:none}.ligne-c .rosace-c{font-size:1em;line-height:1}.rosace-c{font-family:UthmanicHafs}.ligne-c .rosace-c::first-line{font-size:.62em}
+.pied-c{height:calc(var(--r)*1.4);flex:none;display:flex;align-items:center;justify-content:center;font:400 calc(var(--r)*.74)/1 UthmanicHafs}.pied-c .rosace-c{box-shadow:inset 0 0 0 1px #6538E4}
+.titre-c .cartouche{width:var(--l);height:calc(var(--e)*1.15);background:#EEE6FA;display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--e)*.12);position:relative}.cartouche .orne{height:62%}.cartouche b{font:400 calc(var(--e)*.72)/1.2 UthmanicHafs;color:#4E2983;flex:1;margin:0 calc(var(--e)*.16);align-self:stretch;margin-block:calc(var(--e)*.13);border-block:max(1px,calc(var(--e)*.035)) solid #8652E6;display:flex;align-items:center;justify-content:center}.lettres .cartouche b{font:700 calc(var(--e)*.5)/1 var(--titre)}
+.ligne-c.lettres{width:var(--l);margin:0 auto;gap:0;position:relative;padding-right:calc(var(--e)*.35);padding-left:calc(var(--e)*.35)}.ligne-c.lettres>.case-c{flex:1 1 0;min-width:0;display:flex;justify-content:center;margin:0}.lettres .lettre-ronde{--k:1.72;height:calc(var(--e)*var(--k)*1.18);width:calc(var(--e)*var(--k)*1.2);flex:none;overflow:visible}.adolescents .lettre-ronde{--k:1.56}.adultes .lettre-ronde{--k:1.44}.rang-c{position:absolute;right:0;font:600 calc(var(--l)/26)/1 var(--texte);color:#655E70}
+.nav-p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px auto 0;max-width:420px}.nav-p .b,.livre-c>.b{border:0;background:var(--pale);color:var(--encre);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;font-size:16px}.nav-p .b{flex:1 1 0;min-width:0;padding-inline:8px}.nav-p .ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;flex:none}.ou-c{font-weight:700;font-size:15px;white-space:nowrap}
+.saut-c{display:block;width:100%;max-width:420px;margin:10px auto 0;min-height:50px;border:1px solid #84798F;border-radius:14px;background:#fff;color:var(--encre);font:600 16px/1.2 var(--texte);padding:0 12px}.livre-c>.b.fort{width:100%;max-width:420px;margin:10px auto 0;display:flex;background:var(--accent);color:#fff}
+.dit-c{margin:22px 0 14px;font-weight:600;max-width:34em}.photos-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.photos-c figure{margin:0}.photos-c .ordi{grid-column:1/-1}.photos-c button{all:unset;display:block;cursor:zoom-in;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #DAD2EC}.photos-c button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.photos-c img{width:100%;height:auto;display:block}.photos-c figcaption{font-size:15px;font-weight:600;margin-top:6px;color:var(--doux)}
+@media(min-width:900px){#classe{grid-template-columns:420px minmax(0,1fr);align-items:start}.dit-c{margin-top:8px}.photos-c{grid-template-columns:repeat(4,minmax(0,1fr))}.photos-c .ordi{grid-column:span 4}.photos-c .tel{grid-column:span 2;max-width:230px}}
+.grand-c{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#EFEBF5;display:flex;align-items:center;justify-content:center;gap:14px}.grand-c:not([open]){display:none}.grand-c .place-c{flex:none}.croix-c,.cote-c{border:0;background:#fff;color:var(--encre);border-radius:50%;width:52px;height:52px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px #DAD2EC;flex:none}.croix-c span,.cote-c span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.croix-c .ic,.cote-c .ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2}.croix-c{position:absolute;top:max(8px,env(safe-area-inset-top,0px));right:8px}.cote-c:disabled{opacity:.3}.defile-c{overflow:auto;width:100%;height:100%}.defile-c img{display:block;width:auto;max-width:none;height:auto;margin:0 auto;min-width:min(100%,1280px)}
+@media(max-width:700px){.grand-c .cote-c{position:absolute;bottom:14px}.grand-c .a-gauche{left:14px}.grand-c .a-droite{right:14px}.grand-c .croix-c{top:auto;bottom:14px;left:50%;right:auto;margin-left:-26px}.grand-c{align-items:flex-start;padding-top:6px}}
 @media(prefers-reduced-motion:reduce){.vague,.nuage,.porte.appel,.cible,.marche,.appel-z,#attente .trois i,.faisceau.tourne,.fenetre.dort,.fenetre.eclot{animation:none}.fenetre.dort{opacity:.6}}
 </style>
 
@@ -377,13 +394,25 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
     <div class="large">
       <!--MARQUE-->
       <h1>Du cours à la maison</h1>
-      <p>L'enseignant montre. L'élève refait chez lui, avec Bilal et Khadija, ou avec le texte seul.</p>
+      <p>L'enseignant montre une page. L'élève la refait chez lui, à son rythme.</p>
     </div>
   </header>
 
-  <section class="partie bande blanc" id="demandes"><div class="large">
-    <h2>Ce que vous avez demandé</h2>
-    <p>Chaque bouton ouvre la page au bon endroit. Montez le son.</p>
+  <section class="partie bande blanc" id="pages-classe"><div class="large">
+    <h2>Les pages pour la classe</h2>
+    <p>Des pages normales, que l'enseignant ouvre et tourne, comme le Coran de l'application. Sans jeu, sans personnage, sans son. Choisissez un âge, puis tournez les pages.</p>
+    <div id="classe"></div>
+    <dl class="manque">
+      <div><dt>De vraies photos</dt><dd>Prises dans la salle de l'application, sur une copie à part. L'application de vos élèves n'a pas changé.</dd></div>
+      <div><dt>Aucun mot retapé</dt><dd>Le Coran vient du Mushaf de l'application. Un contrôle compare chaque mot, un par un.</dd></div>
+      <div><dt>La même page pour tous</dt><dd>Sur un téléphone ou un ordinateur, chacun voit les mêmes lignes que l'enseignant.</dd></div>
+      <div><dt>Pas encore fait</dt><dd>Les treize autres leçons de lettres, puis les ablutions, la prière et les invocations en pages.</dd></div>
+    </dl>
+  </div></section>
+
+  <section class="partie bande lila" id="demandes"><div class="large">
+    <h2>Côté élève, pour la suite</h2>
+    <p>Réviser seul, ou rattraper un cours. Rien n'est jeté : ces leçons attendent que les pages de classe soient choisies. Montez le son.</p>
     <ol class="demandes">
       <li><h3>Relire les invocations, et les apprendre</h3><p>La carte ne disparaît plus. On écoute, on répète après le lecteur, puis on la dit par cœur, les mots cachés. Autant de fois qu'on veut. La longue parole de la fin s'apprend en deux morceaux.</p><div class="gestes"><button type="button" class="b" data-va="ablutions,enfant,7">La parole de la fin</button><button type="button" class="b" data-va="priere,enfant,texte">Celles de la prière</button></div></li>
       <li><h3>Le Coran, seulement le texte</h3><p>Sans personnages, page après page, de la Fatiha à An-Nâs. Trois grandeurs de mots, un fond clair ou sombre. On revient toujours au même verset.</p><div class="gestes"><button type="button" class="b" data-va="coran,enfant,texte">Ouvrir le livre</button><button type="button" class="b" data-va="coran,adulte,texte">Pour un adulte</button></div></li>

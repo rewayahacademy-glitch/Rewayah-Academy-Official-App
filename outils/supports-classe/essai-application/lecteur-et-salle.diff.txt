@@ -1,0 +1,254 @@
+diff --git a/lib/features/salle_enseignant/page_coran_salle.dart b/lib/features/salle_enseignant/page_coran_salle.dart
+index 2ff6b3ab6..9dfe55ba5 100644
+--- a/lib/features/salle_enseignant/page_coran_salle.dart
++++ b/lib/features/salle_enseignant/page_coran_salle.dart
+@@ -560,12 +560,14 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
+                 builder: (BuildContext context, BoxConstraints contraintes) =>
+                     FonduAuChangement(
+                       cle: vue.numero,
+-                      child: Center(
++                      child: Align(
++                        alignment: zzLargeurLigne != null && contraintes.maxWidth < 600 && contraintes.maxHeight > contraintes.maxWidth * 2 ? Alignment.topCenter : Alignment.center,
+                         child: PageMadina15(
+                           vue: vue,
+                           largeur: contraintes.maxWidth,
+                           hauteur: contraintes.maxHeight.isFinite
+-                              ? contraintes.maxHeight
++                              // COPIE D'ESSAI : la page a grands mots s'arrete au-dessus des boutons du telephone.
++                              ? (zzLargeurLigne != null ? math.min(contraintes.maxHeight, contraintes.maxWidth * 1.96) : contraintes.maxHeight)
+                               : null,
+                           pleineHauteur: plein,
+                         ),
+diff --git a/lib/features/tc_mushaf/page_madina_15.dart b/lib/features/tc_mushaf/page_madina_15.dart
+index bf0fd3a2e..8deaac26d 100644
+--- a/lib/features/tc_mushaf/page_madina_15.dart
++++ b/lib/features/tc_mushaf/page_madina_15.dart
+@@ -27,6 +27,12 @@ ValueKey<String> cleLigneMadina15(int numero) =>
+ /// du cadre, jamais de l'echelle de texte du systeme.
+ const double _tailleBase = 100;
+ 
++/// COPIE D'ESSAI SEULEMENT : la largeur de ligne d'un livre a grands mots, en corps.
++double? zzLargeurLigne;
++
++/// COPIE D'ESSAI SEULEMENT : le livre des lettres (des lettres seules, des lignes numerotees).
++bool zzLettres = false;
++
+ /// L'ecart minimal entre deux mots, en fraction du corps (la largeur d'un
+ /// espace de l'edition).
+ const double _ecartMinimal = 0.22;
+@@ -427,8 +433,9 @@ class _EtatPageMadina15 extends State<PageMadina15> {
+     // 2 de plus au corps de base (0,1 %) : la marge qui garde la ligne la plus
+     // large de deborder d'un demi-pixel quand le moteur de texte arrondit
+     // autrement que la mesure.
+-    final double reference =
+-        (largeurLogique > 0
++    final double reference = zzLargeurLigne != null
++        ? zzLargeurLigne! * _tailleBase + 2
++        : (largeurLogique > 0
+             ? largeurLogique
+             : mesures.fold<double>(
+                 0,
+@@ -476,10 +483,14 @@ class _EtatPageMadina15 extends State<PageMadina15> {
+         ? parLargeur
+         : math.min(
+             parLargeur,
+-            (widget.hauteur! - 2 * bande) /
++            zzLargeurLigne != null
++                ? (widget.hauteur! - 2 * bande) / ((_fixesParCorps * largeurLogiquePage / _tailleBase / 21 + lignes * _hauteurLigne) * _tailleBase)
++                : (widget.hauteur! - 2 * bande) /
+                 ((_fixesParCorps + lignes * _hauteurLigne) * _tailleBase),
+           );
+     final double corps = _tailleBase * echelle;
++    // Les reperes (nom, juz, numero) gardent la taille qu'ils ont sur la page de quinze lignes.
++    final double corpsReperes = zzLargeurLigne != null ? echelle * largeurLogiquePage / 21 : corps;
+     final double largeurPage = echelle * largeurLogiquePage + 2 * lateral;
+     final double largeurTexte = echelle * reference;
+ 
+@@ -488,7 +499,7 @@ class _EtatPageMadina15 extends State<PageMadina15> {
+     // deux premieres pages, qui occupent le cadre de quinze lignes).
+     final double hauteurDisponible = widget.hauteur ?? hauteurNaturelle;
+     final double demande = lignes * _hauteurLigne * corps;
+-    final double libre = hauteurDisponible - 2 * bande - _fixesParCorps * corps;
++    final double libre = hauteurDisponible - 2 * bande - _fixesParCorps * corpsReperes;
+     final double hauteurCadreTexte = lignes < lignesPageMadina15
+         ? math.max(demande, libre)
+         : (libre / demande).clamp(
+@@ -497,7 +508,7 @@ class _EtatPageMadina15 extends State<PageMadina15> {
+               ) *
+               demande;
+     final double hauteurPage =
+-        2 * bande + _fixesParCorps * corps + hauteurCadreTexte;
++        2 * bande + _fixesParCorps * corpsReperes + hauteurCadreTexte;
+     final double hauteurLigne = hauteurCadreTexte / vue.nombreLignes;
+ 
+     final Map<int, LigneMesureeMadina15> parNumero =
+@@ -530,19 +541,19 @@ class _EtatPageMadina15 extends State<PageMadina15> {
+             child: Column(
+               crossAxisAlignment: CrossAxisAlignment.stretch,
+               children: <Widget>[
+-                SizedBox(height: corps * 0.25),
++                SizedBox(height: corpsReperes * 0.25),
+                 ExcludeSemantics(
+                   child: SizedBox(
+-                    height: corps * _hauteurEntete,
++                    height: corpsReperes * _hauteurEntete,
+                     child: _EntetePage(
+                       vue: vue,
+-                      echelle: echelle,
++                      echelle: corpsReperes / _tailleBase,
+                       palette: palette,
+                       sansHizb: borne != null,
+                     ),
+                   ),
+                 ),
+-                SizedBox(height: corps * 0.3),
++                SizedBox(height: corpsReperes * 0.3),
+                 ExcludeSemantics(
+                   child: SizedBox(
+                     height: hauteurCadreTexte,
+@@ -581,7 +592,7 @@ class _EtatPageMadina15 extends State<PageMadina15> {
+                     ),
+                   ),
+                 ),
+-                SizedBox(height: corps * 0.3),
++                SizedBox(height: corpsReperes * 0.3),
+                 Semantics(
+                   label: t.commun.formats.pageSur(
+                     page: '${vue.numero}',
+@@ -589,10 +600,10 @@ class _EtatPageMadina15 extends State<PageMadina15> {
+                   ),
+                   child: ExcludeSemantics(
+                     child: SizedBox(
+-                      height: corps * _hauteurPied,
++                      height: corpsReperes * _hauteurPied,
+                       child: _NumeroPage(
+                         numero: vue.numero,
+-                        hauteur: corps * _hauteurPied,
++                        hauteur: corpsReperes * _hauteurPied,
+                         palette: palette,
+                       ),
+                     ),
+@@ -763,6 +774,46 @@ class _LigneTexte extends StatelessWidget {
+         _tropVide ||
+         (mesure.ligne.termineLaSourate &&
+             mesure.largeurNaturelle < largeurLogique * _seuilFinDeSourate);
++    if (zzLettres) {
++      final List<ElementLigneMadina15> L = mesure.elements;
++      return Center(
++        child: FittedBox(
++          fit: BoxFit.fitWidth,
++          child: SizedBox(
++            width: largeurLogique,
++            height: _tailleBase * 1.9,
++            child: Stack(
++              children: <Widget>[
++                Row(
++                  children: <Widget>[
++                    const SizedBox(width: _tailleBase * 0.35),
++                    for (final ElementLigneMadina15 e in L)
++                      Expanded(
++                        child: Center(
++                          child: SizedBox(width: _tailleBase * 1.9, height: _tailleBase * 1.9, child: CustomPaint(painter: ZzPeintreLettre(e.mot!, _tailleBase * (largeurLogique < 700 ? 1.72 : largeurLogique < 900 ? 1.56 : 1.44), encre))),
++                        ),
++                      ),
++                    const SizedBox(width: _tailleBase * 0.35),
++                  ],
++                ),
++                Positioned(
++                  right: 0,
++                  top: 0,
++                  bottom: 0,
++                  child: Center(
++                    child: Text(
++                      '${L.first.verset.split(':')[1]}',
++                      textScaler: TextScaler.noScaling,
++                      style: palette.inkMuted.applyTo(Theme.of(context).textTheme.labelLarge!).copyWith(fontSize: _tailleBase * largeurLogique / _tailleBase / 26),
++                    ),
++                  ),
++                ),
++              ],
++            ),
++          ),
++        ),
++      );
++    }
+     final TextStyle style = styleTexteMadina15(encre);
+     final List<Widget> enfants = <Widget>[
+       for (final ElementLigneMadina15 e in mesure.elements)
+@@ -883,7 +934,7 @@ class _CadreSourate extends StatelessWidget {
+   Widget build(BuildContext context) {
+     final double corps = _tailleBase * echelle;
+     return Padding(
+-      padding: EdgeInsets.symmetric(vertical: corps * 0.18),
++      padding: EdgeInsets.symmetric(vertical: corps * (zzLargeurLigne != null ? 0.4 : 0.18)),
+       child: LayoutBuilder(
+         builder: (BuildContext context, BoxConstraints contraintes) {
+           final double reserve = FiletsCartoucheMushaf.reserve(
+@@ -899,11 +950,11 @@ class _CadreSourate extends StatelessWidget {
+                   child: Center(
+                     child: FittedBox(
+                       fit: BoxFit.scaleDown,
+-                      child: Text(
++                      child: zzLettres ? Text('Leçon 2', textScaler: TextScaler.noScaling, style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: corps * 0.5, color: palette.washAccent.onBackground)) : Text(
+                         ReperesMadina15.sourate(nom),
+                         textScaler: TextScaler.noScaling,
+                         style: AppTypography.mushaf15L(
+-                          taille: corps * 1.1,
++                          taille: corps * (zzLargeurLigne != null ? 0.72 : 1.1),
+                           interligne: 1.2,
+                         ).copyWith(color: palette.washAccent.onBackground),
+                       ),
+@@ -990,6 +1041,10 @@ class _EntetePage extends StatelessWidget {
+         interligne: 1.3,
+       ),
+     );
++    if (zzLettres) {
++      final TextStyle s = palette.inkMuted.applyTo(Theme.of(context).textTheme.labelLarge!).copyWith(fontSize: _tailleBase * echelle * 0.52);
++      return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[Text('Leçon 2', textScaler: TextScaler.noScaling, style: s), Text('Les lettres', textScaler: TextScaler.noScaling, style: s)]);
++    }
+     final String? hizb = _reperHizb();
+     // Chaque repere se reduit plutot que de deborder : un nom de sourate long
+     // sur un cadre etroit ne casse jamais la page.
+@@ -1185,3 +1240,42 @@ class _ColonneBorne extends StatelessWidget {
+     ),
+   );
+ }
++
++
++/// COPIE D'ESSAI : une lettre du livre des lettres, dans la police du Coran, avec des points ronds (directeur, 22/12/2026).
++class ZzPeintreLettre extends CustomPainter {
++  ZzPeintreLettre(this.lettre, this.em, this.couleur);
++  final String lettre;
++  final double em;
++  final Color couleur;
++  static const Map<String, List<List<double>>> points = <String, List<List<double>>>{
++    'ب': <List<double>>[<double>[0.005, 0.146, 1]],
++    'ت': <List<double>>[<double>[-0.023, -0.381, 2]],
++    'ث': <List<double>>[<double>[-0.022, -0.38, 2], <double>[-0.04, -0.483, 1]],
++  };
++  @override
++  void paint(Canvas canvas, Size size) {
++    final TextPainter tp = TextPainter(text: TextSpan(text: lettre, style: AppTypography.mushaf15L(taille: em).copyWith(color: couleur)), textDirection: TextDirection.rtl, textScaler: TextScaler.noScaling)..layout();
++    final double base = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic), x = size.width / 2, y = size.height * 0.5 + em * 0.17;
++    final List<List<double>> p = points[lettre] ?? const <List<double>>[];
++    canvas.save();
++    if (p.isNotEmpty) {
++      for (final List<double> d in p) {
++        canvas.clipPath(Path()..fillType = PathFillType.evenOdd..addRect(Rect.fromCenter(center: Offset(x, y), width: em * 6, height: em * 5))..addRect(Rect.fromCenter(center: Offset(x + d[0] * em, y + d[1] * em), width: (d[2] == 2 ? 0.236 : 0.132) * em, height: 0.144 * em)));
++      }
++    }
++    tp.paint(canvas, Offset(x - tp.width / 2, y - base));
++    canvas.restore();
++    final Paint encre = Paint()..color = couleur..isAntiAlias = true;
++    for (final List<double> d in p) {
++      final List<List<double>> r = d[2] == 2 ? <List<double>>[<double>[d[0] + 0.064, d[1] - 0.004], <double>[d[0] - 0.064, d[1] + 0.004]] : (lettre == 'ث' ? <List<double>>[<double>[p[0][0], p[0][1] - 0.114]] : <List<double>>[<double>[d[0], d[1]]]);
++      for (final List<double> q in r) {
++        canvas.drawCircle(Offset(x + q[0] * em, y + q[1] * em), 0.049 * em, encre);
++      }
++    }
++    tp.dispose();
++  }
++
++  @override
++  bool shouldRepaint(ZzPeintreLettre a) => a.lettre != lettre || a.em != em || a.couleur != couleur;
++}

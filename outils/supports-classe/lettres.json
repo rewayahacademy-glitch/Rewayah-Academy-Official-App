@@ -1,0 +1,18 @@
+{
+ "quoi": "Le livre des lettres, ligne par ligne : les memes lignes pour tous les ages. Ecrit pour Rewayah, copie d'aucun livre. Une seule lecon pour l'instant (pour choisir la taille) ; a relire par un enseignant.",
+ "lecons": {
+  "2": [
+   "ت ث",
+   "ب ت ث",
+   "ث ب ت",
+   "ت ث ب",
+   "ا ت ث",
+   "ء ث ت",
+   "ث ا ب",
+   "ت ب ء",
+   "ب ث ا",
+   "ا ء ب",
+   "ب ا ء"
+  ]
+ }
+}

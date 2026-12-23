@@ -82,8 +82,10 @@ const POINTS: Record<string, [number, number, 1 | 2][]> = {
 let decoupe = 0;
 /** Une lettre ou un mot d'une leçon, avec des points ronds. (Jamais un texte du Coran.) */
 export const arabeRond = (t: string, em: number, x: number, y: number, couleur: string, plus = ""): string => {
-  const P = POINTS[t]; if (!P) return arabe(t, em, x, y, couleur, plus); const id = `pr${++decoupe}`, n = (v: number) => (v * em).toFixed(2), trou = P.map(([a, b, k]) => { const l = k === 2 ? 0.118 : 0.066; return `M${n(a - l)} ${n(b - 0.072)} H${n(a + l)} V${n(b + 0.072)} H${n(a - l)} Z`; }).join("");
-  const dessus = P.find((p) => p[2] === 2), R = P.flatMap(([a, b, k]) => (k === 2 ? [[a + 0.064, b - 0.004], [a - 0.064, b + 0.004]] : dessus && b < dessus[1] && Math.abs(a - dessus[0]) < 0.05 ? [[dessus[0], dessus[1] - 0.114]] : [[a, b]]));
+  const P = POINTS[t]; if (!P) return arabe(t, em, x, y, couleur, plus); const id = `pr${++decoupe}`, n = (v: number) => (v * em).toFixed(2), dessus = P.find((p) => p[2] === 2),
+    // Le trou du point du haut s'arrête où commence celui des deux du bas : s'ils se couvraient, une pointe du losange resterait visible.
+    trou = P.map(([a, b, k]) => { const l = k === 2 ? 0.118 : 0.066, bas = k === 1 && dessus && b < dessus[1] && b + 0.072 > dessus[1] - 0.072 && Math.abs(a - dessus[0]) < 0.19 ? dessus[1] - 0.072 : b + 0.072; return `M${n(a - l)} ${n(b - 0.072)} H${n(a + l)} V${n(bas)} H${n(a - l)} Z`; }).join("");
+  const R = P.flatMap(([a, b, k]) => (k === 2 ? [[a + 0.064, b - 0.004], [a - 0.064, b + 0.004]] : dessus && b < dessus[1] && Math.abs(a - dessus[0]) < 0.05 ? [[dessus[0], dessus[1] - 0.114]] : [[a, b]]));
   return `<g transform="translate(${x} ${y})" ${plus}><clipPath id="${id}"><path clip-rule="evenodd" d="M${n(-3)} ${n(-2)} H${n(3)} V${n(2)} H${n(-3)} Z ${trou}"/></clipPath><g clip-path="url(#${id})">${arabe(t, em, 0, 0, couleur)}</g>${R.map(([a, b]) => `<circle cx="${n(a)}" cy="${n(b)}" r="${n(RP)}" fill="${couleur}"/>`).join("")}</g>`;
 };
 /** La même, à poser dans une page (un bouton, une phrase) : elle suit la taille du texte autour. */

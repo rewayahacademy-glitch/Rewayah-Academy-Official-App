@@ -1,0 +1,112 @@
+// COPIE D'ESSAI : un livre a grands mots (meme format que « madina15 ») donne au lecteur de l'application.
+import 'dart:convert';
+import 'dart:io';
+import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
+import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
+import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
+import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
+import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
+import '../support/mushaf_15l.dart';
+
+class LivreGrandsMots implements PortLayoutMushaf {
+  LivreGrandsMots(this.json, this.sommaire);
+  static Future<LivreGrandsMots> lire(String chemin) async => LivreGrandsMots(jsonDecode(File(chemin).readAsStringSync()) as Map<String, Object?>, await layoutMadina15DesTests().sommaire());
+  final Map<String, Object?> json;
+  final SommaireMadina15 sommaire;
+  List<String> get pages => (json['donnees']! as List<Object?>).cast<String>();
+  double get largeur => (json['largeurLigne']! as num).toDouble();
+  int debut(int sourate) => (json['debuts']! as Map<String, Object?>)['$sourate']! as int;
+  @override
+  Future<DisponibiliteLayout> disponibilite() async => DisponibiliteLayout.fidele;
+  @override
+  Future<LayoutPage?> layoutDe(int n) async {
+    if (n < 1 || n > pages.length) return null;
+    final LayoutPage p = analyserPageMadina15(n, pages[n - 1], sommaire: sommaire);
+    return LayoutPage(numeroPage: n, lignes: p.lignes, nombreLignes: json['lignes']! as int, ratioLargeurSurHauteur: p.ratioLargeurSurHauteur, juz: p.juz, hizb: p.hizb, rubDansHizb: p.rubDansHizb, quartsDebutes: const <int>[], nomsSourates: p.nomsSourates, basmala: p.basmala);
+  }
+}
+
+/// Un corpus complet fabrique depuis le layout : les versets d'une page sont
+/// ceux que la mise en page y pose. Le texte est celui de l'edition, pas celui
+/// de Tanzil : il ne sert qu'aux tests.
+class CorpusGrandsMots implements PortCorpusCoran {
+  /// Cree le corpus sur [source]. Avec [tanzilSimple], le texte perd les signes
+  /// propres a l'ecriture uthmanie du KFGQPC (waqf, petites lettres) : il
+  /// figure le texte Tanzil simple de la base, distinct du texte des lignes.
+  CorpusGrandsMots(this.source, {this.tanzilSimple = false});
+
+  /// La source des lignes.
+  final LivreGrandsMots source;
+
+  /// Vrai : le texte des versets est le texte Tanzil simple.
+  final bool tanzilSimple;
+
+  static final RegExp _signesKfgqpc = RegExp(
+    '[\u06D6-\u06DC\u06DE\u06E9\u08D3-\u08FF\u0670]',
+  );
+
+  @override
+  Future<List<SourateVM>> sourates() async {
+    final List<String> noms = source.sommaire.noms;
+    return <SourateVM>[
+      for (int i = 0; i < noms.length; i++)
+        SourateVM(
+          numero: i + 1,
+          nomArabe: noms[i],
+          nomTranslittere: 'Sourate ${i + 1}',
+          mecquoise: true,
+          nombreVersets: 1,
+        ),
+    ];
+  }
+
+  @override
+  Future<PageCorpus?> page(int numeroPage) async {
+    final LayoutPage? p = await source.layoutDe(numeroPage);
+    if (p == null) return null;
+    final Map<String, StringBuffer> textes = <String, StringBuffer>{};
+    final List<String> ordre = <String>[];
+    for (final SectionLigne l in p.lignes) {
+      for (final SegmentVersetLigne s in l.segments) {
+        final String cle = '${s.sourate}:${s.ayah}';
+        if (!textes.containsKey(cle)) {
+          textes[cle] = StringBuffer();
+          ordre.add(cle);
+        } else {
+          textes[cle]!.write(' ');
+        }
+        textes[cle]!.write(s.texte);
+      }
+    }
+    return PageCorpus(
+      numero: numeroPage,
+      juzNumero: p.juz,
+      versets: <VersetCorpus>[
+        for (final String cle in ordre)
+          VersetCorpus(
+            sourate: int.parse(cle.split(':')[0]),
+            numero: int.parse(cle.split(':')[1]),
+            texte: tanzilSimple
+                ? textes[cle].toString().replaceAll(_signesKfgqpc, '')
+                : textes[cle].toString(),
+            pageNumero: numeroPage,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<PageCorpus?> pageDeAyah({required int sourate, required int ayah}) =>
+      Future<PageCorpus?>.value(null);
+
+  @override
+  Future<int?> pageDeDebutDeSourate(int sourate) async => null;
+
+  @override
+  Future<int?> pageDeDebutDeJuz(int juz) async => null;
+
+  @override
+  Future<List<ResultatRechercheCoran>> rechercher(String requete) async =>
+      const <ResultatRechercheCoran>[];
+}
+

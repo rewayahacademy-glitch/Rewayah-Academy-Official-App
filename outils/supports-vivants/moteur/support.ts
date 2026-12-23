@@ -20,7 +20,7 @@ export type Demande = { etapes: number[]; mode: "reviser" | "rattraper" | "devoi
 /** Ce qui repart vers l'enseignant. */
 export type Retour = { renforcer: string[]; /** Pour chaque chose à renforcer, ce qui résiste, en quelques mots (« ses points, la lire »). */ quoi?: Record<string, string>; buts: number; surButs: number };
 export type But = { nom: string; etape: number };
-export type Donnees = { fatiha: string[]; mot: string; verset: { fr: string; ref: string }; mots: Record<string, string>; coran: { s: number; nom: string; v: string[]; basmala: string }[] };
+export type Donnees = { fatiha: string[]; mot: string; verset: { fr: string; ref: string }; mots: Record<string, string>; coran: { s: number; nom: string; titre: string; v: string[]; basmala: string }[] };
 const pioche = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)];
 export const arche = (l: number, h: number) => `M${-l / 2} ${h / 2} V ${-h / 2 + l / 2} A ${l / 2} ${l / 2} 0 0 1 ${l / 2} ${-h / 2 + l / 2} V ${h / 2} Z`;
 type Id = string | null;
