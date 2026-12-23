@@ -54,6 +54,7 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - Les deux phrases juridiques vont à la session « Lancement final » ; **ne plus toucher au site**, une session dédiée s'en occupe.
 - Retenues, sans date tant que ce n'est pas levé (`RETENUES` dans `listes.py`) : 79, 80, 81, 82, 84 et 85 (elles racontent maman, comme la mini-série « Chut, maman dort ») ;
   96, 104, 105 et 106 (une bourse, des élèves avancés). La 83 peut sortir seule, après son « Je garde ». Le directeur avait gardé la 79 : le pilote le sait.
+- **La licence de l'outil de montage n'est pas réglée** (`outils/video/README.md`) : sans réponse du pilote avant jeudi 20 h, écrire les textes et les voix de la douzaine, sans calculer de vidéo.
 - Rien de lourd avant le jeudi 24/12 à 20 h. Ce soir-là : la douzaine de nouvelles vidéos, puis un nouveau calendrier, la page et le Drive en une fois.
 - **Le dépôt GitHub est public** depuis le 22/12 au soir (privé à 21 h 27, public le lendemain) : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
 

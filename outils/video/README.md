@@ -6,7 +6,7 @@ Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la pag
 
 **Ce qui est prêt.** Trois outils gratuits sont installés et ont marché ici, sur une vraie vidéo d'essai (`exemples/essai-remotion-chatterbox.mp4`, 5 secondes, format story) :
 
-- **L'animation** : c'est l'outil qui fait le gros du travail. La vidéo de CENIT n'est pas faite par une IA qui invente des images : ce sont des cartes, des textes et des icônes qui bougent proprement. C'est exactement ce que demande notre style (aplats violets, arches, Bab qui saute). On le fait avec Remotion, gratuit pour une équipe de trois personnes au plus.
+- **L'animation** : c'est l'outil qui fait le gros du travail. La vidéo de CENIT n'est pas faite par une IA qui invente des images : ce sont des cartes, des textes et des icônes qui bougent proprement. C'est exactement ce que demande notre style (aplats violets, arches, Bab qui saute). On le fait avec Remotion. **Licence, à trancher (23/12/2026)** : gratuit pour une personne seule, une société de trois employés au plus ou une organisation sans but lucratif ; au-delà, licence payante (25 $ par mois et par personne, ou 100 $ par mois au moins si la fabrication est automatisée, comme ici). Aucune licence n'a été prise. Le pilote des sessions pose la question au directeur.
 - **La voix off** : Chatterbox, l'outil cité dans la vidéo. Il parle français, il marche sans carte graphique, et il peut reprendre une voix à partir de quelques secondes d'enregistrement.
 - **Les sous-titres** : ils sont écrits automatiquement à partir de la voix, mot par mot, comme dans la vidéo de CENIT.
 
