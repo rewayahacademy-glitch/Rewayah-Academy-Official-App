@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/priere/pause_prevue.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
@@ -34,6 +35,7 @@ import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
 import '../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../support/annonces.dart';
 import '../support/aucun_mot_coupe.dart';
+import '../support/fausse_presence_enseignant.dart';
 import '../support/harnais.dart';
 import '../support/hors_ligne_une_fois.dart';
 
@@ -281,6 +283,40 @@ void main() {
       expect(principal.contourFort, isFalse);
       expect(find.byKey(clePulsationImminente), findsNothing);
     });
+
+    for (final bool present in <bool>[true, false]) {
+      testWidgets('l enfant lit, a « tu », si son enseignant est en classe : '
+          '$present', (WidgetTester tester) async {
+        final FauxServicePlanning planning = FauxServicePlanning()
+          ..seancesRendues = <Seance>[
+            _cours(
+              debut: _maintenant.subtract(const Duration(minutes: 10)),
+              fin: _maintenant.add(const Duration(minutes: 50)),
+            ),
+          ];
+        await tester.pumpWidget(
+          hote(
+            _ecran(),
+            surcharges: <Override>[
+              ..._surcharges(planning: planning),
+              portSalleAttenteProvider.overrideWithValue(
+                FaussePresenceEnseignant(present: present),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        final p = t.classe.enseignantEnClasse;
+        expect(
+          find.text(present ? p.presentTutoie : p.pasEncoreTutoie),
+          findsOneWidget,
+        );
+        expect(
+          find.text(present ? t.etat.enDirect : t.etat.cestLHeure),
+          findsOneWidget,
+        );
+      });
+    }
 
     testWidgets('un cours commence porte Rejoindre et la pastille verte', (
       WidgetTester tester,

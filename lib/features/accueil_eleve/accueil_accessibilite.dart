@@ -28,6 +28,7 @@ import '../../core/fraicheur/relectures_accueil.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -411,29 +412,35 @@ class _Haut extends StatelessWidget {
     final List<Widget> seance = <Widget>[
       SectionHeader(titre: t.accessibilite.accueil.prochaineSeance),
       Ecart.vMd,
-      CarteSession(
-        espace: espace,
-        emplacement: CarteSession.emplacementPour(
+      Consumer(
+        builder: (BuildContext _, WidgetRef ref, Widget? _) => CarteSession(
           espace: espace,
-          horsLigne: horsLigne,
+          emplacement: CarteSession.emplacementPour(
+            espace: espace,
+            horsLigne: horsLigne,
+            tutoiement: tutoiement,
+            enseignantEnClasse: enseignantLuEnClasse(
+              ref,
+              CarteSession.seanceASuivre(espace),
+            ),
+          ),
+          entreeRetiree: accesFerme,
+          // Seances fermees : `entreeRetiree` retire le bouton, jamais grise.
+          onRejoindre: onRejoindre,
           tutoiement: tutoiement,
+          // Hors ligne, l'emplacement devient une ligne d'etat avec
+          // « Reessayer » (D9), jamais un bouton grise ; le bandeau de
+          // `PageShell` dit pourquoi.
+          horsLigne: horsLigne,
+          onReessayer: onReessayer,
+          identite: _IdentiteClasse(identite: espace.identite),
+          actionHorsEntree: mobile
+              ? voirClasse
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[voirClasse],
+                ),
         ),
-        entreeRetiree: accesFerme,
-        // Seances fermees : `entreeRetiree` retire le bouton, jamais grise.
-        onRejoindre: onRejoindre,
-        tutoiement: tutoiement,
-        // Hors ligne, l'emplacement devient une ligne d'etat avec
-        // « Reessayer » (D9), jamais un bouton grise ; le bandeau de
-        // `PageShell` dit pourquoi.
-        horsLigne: horsLigne,
-        onReessayer: onReessayer,
-        identite: _IdentiteClasse(identite: espace.identite),
-        actionHorsEntree: mobile
-            ? voirClasse
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: <Widget>[voirClasse],
-              ),
       ),
     ];
 
@@ -459,11 +466,7 @@ class _Haut extends StatelessWidget {
             gauche: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                ...seance,
-                Ecart.vSection,
-                lireEtAide,
-              ],
+              children: <Widget>[...seance, Ecart.vSection, lireEtAide],
             ),
             droite: _Taches(espace: espace, onTache: onTache),
           )

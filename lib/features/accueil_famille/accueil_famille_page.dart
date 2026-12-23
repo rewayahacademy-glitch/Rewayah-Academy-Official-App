@@ -35,6 +35,8 @@ import '../../core/photos/photo_personne.dart' show photoPersonneProvider;
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
 import '../../core/router/routes.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart'
+    show enseignantLuEnClasse;
 import '../../core/seance_famille/port_seances_famille.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
@@ -1109,10 +1111,15 @@ class _CorpsAccueilA extends ConsumerWidget {
         point: PointStatut.neutre,
       );
     }
-    final AffichageSeance affichage = AffichageSeance.depuis(
-      prochaine,
-      maintenantServeurUtc: maintenantServeurUtc,
-      horlogeClasse: horlogeClasse,
+    AffichageSeance lire({bool enseignantEnClasse = false}) =>
+        AffichageSeance.depuis(
+          prochaine,
+          maintenantServeurUtc: maintenantServeurUtc,
+          horlogeClasse: horlogeClasse,
+          enseignantEnClasse: enseignantEnClasse,
+        );
+    final AffichageSeance affichage = lire(
+      enseignantEnClasse: enseignantLuEnClasse(ref, lire().seanceASuivre),
     );
     return ProfilSelectionnable(
       id: p.eleveId,

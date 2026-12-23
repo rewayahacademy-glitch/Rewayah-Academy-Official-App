@@ -1652,6 +1652,7 @@ class _Traductions$classe$en extends Traductions$classe$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$classe$enseignantEnClasse$en enseignantEnClasse = _Traductions$classe$enseignantEnClasse$en._(_root);
 	@override late final _Traductions$classe$entree$en entree = _Traductions$classe$entree$en._(_root);
 	@override String get planning => 'Schedule';
 	@override String get travail => 'Before the next class';
@@ -10434,6 +10435,23 @@ class _Traductions$tuteur$reglages$en extends Traductions$tuteur$reglages$fr {
 	@override String get aucunEnfant => 'No child in the household';
 	@override String get aucunEnfantDetail => 'Add a child to set their display and camera.';
 	@override String erreur({required Object message}) => 'Saving did not go through: ${message}';
+}
+
+// Path: classe.enseignantEnClasse
+class _Traductions$classe$enseignantEnClasse$en extends Traductions$classe$enseignantEnClasse$fr {
+	_Traductions$classe$enseignantEnClasse$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get present => 'Your teacher is in class.';
+	@override String get presentTutoie => 'Your teacher is in class.';
+	@override String get remplacant => 'A replacement teacher is in class.';
+	@override String get pasEncore => 'Your teacher is not in class yet.';
+	@override String get pasEncoreTutoie => 'Your teacher is not in class yet.';
+	@override String get sorti => 'Your teacher is not in class right now.';
+	@override String get sortiTutoie => 'Your teacher is not in class right now.';
+	@override String get remplacantCherche => 'The teacher is not in class right now: a replacement is being sought.';
 }
 
 // Path: classe.entree

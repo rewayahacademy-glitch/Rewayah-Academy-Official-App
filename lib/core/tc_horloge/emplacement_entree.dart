@@ -91,6 +91,7 @@ class EmplacementEntree {
   /// materialisee (aucun `sessionId`) : on ne peut pas y entrer.
   /// [tutoiement] est vrai pour l'eleve mineur en Mode Accessibilite (MA4) :
   /// les phrases qui s'adressent a lui le tutoient ; un adulte est vouvoye.
+  /// [enseignantEnClasse] : le serveur dit l'enseignant dans la salle.
   factory EmplacementEntree.pour({
     required RoleEntree role,
     required SessionClockVM? horloge,
@@ -101,6 +102,7 @@ class EmplacementEntree {
     bool preparationEnCours = false,
     bool accesInverifiable = false,
     bool tutoiement = false,
+    bool enseignantEnClasse = false,
   }) {
     final String? dst = _avisDst(horloge?.noticeDst);
     if (horsLigne || lectureEchouee) {
@@ -173,10 +175,10 @@ class EmplacementEntree {
         avisDst: dst,
       );
     }
-    // Hors de la salle, rien ne dit a l'eleve si l'enseignant est entre : «
-    // Séance en direct » serait faux quand il est en retard. L'heure du cours,
-    // elle, est toujours vraie.
-    final String heureDuCours = enseignant
+    // « Séance en direct » serait faux quand l'enseignant est en retard :
+    // l'eleve ne le lit que si le serveur dit l'enseignant en classe.
+    // Autrement, l'heure du cours, toujours vraie.
+    final String heureDuCours = enseignant || enseignantEnClasse
         ? t.classe.entree.enDirect
         : t.classe.entree.heureDuCours;
     return switch (horloge.phase) {

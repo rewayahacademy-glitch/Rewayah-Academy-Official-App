@@ -11610,6 +11610,16 @@
     }
   },
   "classe": {
+    "enseignantEnClasse": {
+      "present": "Votre enseignant est en classe.",
+      "presentTutoie": "Ton enseignant est en classe.",
+      "remplacant": "Un remplaçant est en classe.",
+      "pasEncore": "Votre enseignant n'est pas encore en classe.",
+      "pasEncoreTutoie": "Ton enseignant n'est pas encore en classe.",
+      "sorti": "Votre enseignant n'est pas en classe en ce moment.",
+      "sortiTutoie": "Ton enseignant n'est pas en classe en ce moment.",
+      "remplacantCherche": "L'enseignant n'est pas en classe en ce moment : un remplaçant est recherché."
+    },
     "entree": {
       "coursDans": "Cours dans {duree}",
       "coursImminent": "Cours dans moins d'une minute",
