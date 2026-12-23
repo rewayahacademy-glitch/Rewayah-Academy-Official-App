@@ -21530,7 +21530,8 @@ class _Traductions$tc$coran$marquePages$ar extends Traductions$tc$coran$marquePa
 	@override String get retirer => 'أزل العلامة من هذه الصفحة';
 	@override String get vide => 'لا توجد علامات';
 	@override String get videDetail => 'المس العلامة في أعلى الشاشة، أو آية، لتضع علامة.';
-	@override String get surAppareil => 'تبقى على هذا الجهاز فقط.';
+	@override String get dansLeCompte => 'محفوظة في الحساب، وتجدها على كل أجهزتك.';
+	@override String get surAppareil => 'محفوظة على هذا الجهاز، ولم تصل إلى الحساب بعد.';
 	@override String reprise({required Object page}) => 'متابعة القراءة، الصفحة ⁨${page}⁩';
 	@override String retirerUn({required Object lieu}) => 'أزل العلامة، ⁨${lieu}⁩';
 }

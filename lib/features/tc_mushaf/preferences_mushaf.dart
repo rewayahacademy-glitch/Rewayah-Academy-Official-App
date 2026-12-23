@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/preferences/preferences_locales.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/tc_coran/signets_mushaf.dart';
 
 /// L'affichage de la page du mushaf choisi par la personne : une page par
 /// ecran, ou deux pages en vis-a-vis la ou elles tiennent.
@@ -62,21 +63,24 @@ class MarquePageMushaf {
   int get hashCode => Object.hash(page, verset);
 }
 
-/// Les reglages du lecteur gardes sur cet appareil, pour la personne connectee.
+/// Les reglages du lecteur, pour la personne connectee.
 ///
-/// **Gardes sur l'appareil seulement** (consigne du pilote, 11/12/2026 :
-/// aucune migration dans ce lot) : il n'existe aucune table des marque-pages
-/// en base. Ils passent par le stockage des preferences d'affichage
-/// ([stockagePreferencesProvider] : le navigateur sur le web, la base locale
-/// ailleurs), sous une cle propre au profil connecte. Un autre appareil ne les
-/// voit pas. La position de reprise, elle, reste au serveur (migration `0007`).
+/// Le choix d'affichage reste sur l'appareil ([stockagePreferencesProvider],
+/// sous une cle propre au profil). Les signets y sont gardes aussi, pour servir
+/// hors ligne, et suivent le compte d'un appareil a l'autre
+/// ([portSignetsProvider]). La position de reprise a sa propre table.
 @immutable
 class PreferencesMushaf {
   /// Cree les reglages.
   const PreferencesMushaf({
     this.affichage,
     this.marquePages = const <MarquePageMushaf>[],
+    this.dansLeCompte,
   });
+
+  /// Vrai quand le compte a tous les signets ; faux quand des gestes attendent
+  /// encore ; `null` tant qu'on ne sait pas.
+  final bool? dansLeCompte;
 
   /// Le choix d'affichage ; `null` sans choix.
   final AffichagePagesMushaf? affichage;
@@ -92,9 +96,11 @@ class PreferencesMushaf {
   PreferencesMushaf avec({
     AffichagePagesMushaf? affichage,
     List<MarquePageMushaf>? marquePages,
+    bool? dansLeCompte,
   }) => PreferencesMushaf(
     affichage: affichage ?? this.affichage,
     marquePages: marquePages ?? this.marquePages,
+    dansLeCompte: dansLeCompte ?? this.dansLeCompte,
   );
 }
 
@@ -113,32 +119,49 @@ final Provider<StockagePreferences> stockageMushafProvider =
           ref.watch(stockagePreferencesProvider),
     );
 
-/// Le nombre de marque-pages gardes au plus : au-dela, le plus ancien sort.
+/// Le nombre de signets gardes au plus : au-dela, le plus ancien sort (la meme
+/// valeur que `signets_mushaf` au serveur).
 const int marquePagesMaximum = 50;
 
-/// Porte les reglages du lecteur et les garde sur l'appareil.
+/// La date donnee aux signets d'avant les dates : assez ancienne pour qu'un
+/// geste fait depuis, sur un autre appareil, l'emporte.
+final DateTime _avantLesDates = DateTime.utc(2026, 12, 23);
+
+/// Porte les reglages du lecteur, les garde sur l'appareil et echange les
+/// signets avec le compte.
 class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
   bool _choisi = false;
 
+  /// Le dernier geste de chaque signet, retires compris.
+  final Map<String, GesteSignet> _gestes = <String, GesteSignet>{};
+  bool _echange = false;
+  bool _aRefaire = false;
+
   /// Le profil connecte, lu une fois a l'ouverture du lecteur (le reglage
   /// vit le temps de l'ecran : un autre compte relit les siens).
-  late final String _suffixe = () {
+  late final String _suffixe = _profil() ?? 'anonyme';
+
+  String? _profil() {
     try {
-      return ref.read(sessionProvider).profileId ?? 'anonyme';
+      return ref.read(sessionProvider).profileId;
     } on Object {
       // Aucune session lisible (harnais, demarrage) : les reglages de
       // l'appareil sans profil.
-      return 'anonyme';
+      return null;
     }
-  }();
+  }
 
   String get _cleAffichage => 'mushaf.affichage.$_suffixe';
 
+  String get _cleSignets => 'mushaf.signets.$_suffixe';
+
+  /// Les signets d'avant les dates (`page` ou `page|sourate:rang`).
   String get _cleMarques => 'mushaf.marquePages.$_suffixe';
 
   @override
   PreferencesMushaf build() {
     _choisi = false;
+    _gestes.clear();
     unawaited(_lire());
     return const PreferencesMushaf();
   }
@@ -153,23 +176,50 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
 
   Future<void> _lire() async {
     final StockagePreferences? stockage = _stockage;
-    if (stockage == null) return;
-    try {
-      final String? affichage = await stockage.lire(_cleAffichage);
-      final String? marques = await stockage.lire(_cleMarques);
-      if (!ref.mounted || _choisi) return;
-      state = PreferencesMushaf(
-        affichage: AffichagePagesMushaf.depuis(affichage),
-        marquePages: <MarquePageMushaf>[
-          for (final String brut
-              in (marques ?? '').split(',').where((String s) => s.isNotEmpty))
-            ?MarquePageMushaf.depuis(brut),
-        ],
-      );
-    } on Object {
-      // Un stockage illisible laisse les reglages par defaut : le lecteur
-      // s'ouvre quand meme.
+    if (stockage != null) {
+      try {
+        final String? affichage = await stockage.lire(_cleAffichage);
+        final String? signets = await stockage.lire(_cleSignets);
+        final String? marques = signets == null
+            ? await stockage.lire(_cleMarques)
+            : null;
+        if (!ref.mounted) return;
+        final List<GesteSignet> gardes = signets != null
+            ? GesteSignet.lire(signets)
+            : _depuisAvant(marques ?? '');
+        // Un geste fait pendant la lecture est plus recent : il reste.
+        for (final GesteSignet g in gardes) {
+          _gestes.putIfAbsent(g.cle, () => g);
+        }
+        if (!_choisi) {
+          state = state.avec(affichage: AffichagePagesMushaf.depuis(affichage));
+        }
+        _montrer();
+      } on Object {
+        // Un stockage illisible laisse les reglages par defaut : le lecteur
+        // s'ouvre quand meme.
+      }
     }
+    await _echanger();
+  }
+
+  static List<GesteSignet> _depuisAvant(String marques) {
+    final List<MarquePageMushaf> liste = <MarquePageMushaf>[
+      for (final String brut
+          in marques.split(',').where((String s) => s.isNotEmpty))
+        ?MarquePageMushaf.depuis(brut),
+    ];
+    return <GesteSignet>[
+      for (final (int i, MarquePageMushaf m) in liste.indexed)
+        GesteSignet(
+          page: m.page,
+          verset: m.verset,
+          pose: true,
+          // Le plus recent etait en premier : l'ordre se garde.
+          le: _avantLesDates.subtract(Duration(seconds: i)),
+          aEnvoyer: true,
+        ),
+    ];
   }
 
   Future<void> _ecrire(String cle, String valeur) async {
@@ -192,44 +242,134 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
   /// Pose [marque] s'il n'existe pas, le retire sinon. Rend vrai s'il est
   /// pose.
   bool basculer(MarquePageMushaf marque) {
-    _choisi = true;
-    final List<MarquePageMushaf> liste = <MarquePageMushaf>[
-      ...state.marquePages,
-    ];
-    final bool pose = !liste.remove(marque);
-    if (pose) {
-      liste.insert(0, marque);
-      if (liste.length > marquePagesMaximum) {
-        liste.removeRange(marquePagesMaximum, liste.length);
-      }
-    }
-    _poser(liste);
+    final bool pose = !state.marquePages.contains(marque);
+    _noter(<MarquePageMushaf>[marque], pose: pose);
     return pose;
   }
 
   /// Retire tous les marque-pages de la page [page] (l'icone de l'en-tete).
-  void retirerPage(int page) {
-    _choisi = true;
-    _poser(<MarquePageMushaf>[
-      for (final MarquePageMushaf m in state.marquePages)
-        if (m.page != page) m,
-    ]);
-  }
+  void retirerPage(int page) => _noter(<MarquePageMushaf>[
+    for (final MarquePageMushaf m in state.marquePages)
+      if (m.page == page) m,
+  ], pose: false);
 
   /// Retire [marque].
-  void retirer(MarquePageMushaf marque) {
-    _choisi = true;
-    _poser(<MarquePageMushaf>[
-      for (final MarquePageMushaf m in state.marquePages)
-        if (m != marque) m,
-    ]);
+  void retirer(MarquePageMushaf marque) =>
+      _noter(<MarquePageMushaf>[marque], pose: false);
+
+  void _noter(List<MarquePageMushaf> marques, {required bool pose}) {
+    final DateTime maintenant = DateTime.now().toUtc();
+    for (final MarquePageMushaf m in marques) {
+      final GesteSignet neuf = GesteSignet(
+        page: m.page,
+        verset: m.verset,
+        pose: pose,
+        le: maintenant,
+        aEnvoyer: true,
+      );
+      // Sur un appareil dont l'horloge retarde, le geste reste plus recent que
+      // celui qu'il corrige.
+      final DateTime? avant = _gestes[neuf.cle]?.le;
+      _gestes[neuf.cle] = avant == null || maintenant.isAfter(avant)
+          ? neuf
+          : GesteSignet(
+              page: m.page,
+              verset: m.verset,
+              pose: pose,
+              le: avant.add(const Duration(milliseconds: 1)),
+              aEnvoyer: true,
+            );
+    }
+    _montrer();
+    _garder();
+    unawaited(_echanger());
   }
 
-  void _poser(List<MarquePageMushaf> liste) {
-    state = state.avec(marquePages: List<MarquePageMushaf>.unmodifiable(liste));
-    unawaited(
-      _ecrire(_cleMarques, liste.map((MarquePageMushaf m) => m.cle).join(',')),
+  List<GesteSignet> get _enAttente => <GesteSignet>[
+    for (final GesteSignet g in _gestes.values)
+      if (g.aEnvoyer) g,
+  ];
+
+  /// L'ecran suit les gestes ; au-dela de [marquePagesMaximum], le plus ancien
+  /// sort.
+  void _montrer() {
+    List<GesteSignet> poses() =>
+        <GesteSignet>[
+          for (final GesteSignet g in _gestes.values)
+            if (g.pose) g,
+        ]..sort((GesteSignet a, GesteSignet b) {
+          final int par = b.le.compareTo(a.le);
+          return par != 0 ? par : a.cle.compareTo(b.cle);
+        });
+    for (final GesteSignet g in poses().skip(marquePagesMaximum)) {
+      _gestes[g.cle] = GesteSignet(
+        page: g.page,
+        verset: g.verset,
+        pose: false,
+        le: DateTime.now().toUtc(),
+        aEnvoyer: true,
+      );
+    }
+    state = state.avec(
+      marquePages: List<MarquePageMushaf>.unmodifiable(<MarquePageMushaf>[
+        for (final GesteSignet g in poses())
+          MarquePageMushaf(page: g.page, verset: g.verset),
+      ]),
+      dansLeCompte: _enAttente.isEmpty ? null : false,
     );
+  }
+
+  void _garder() =>
+      unawaited(_ecrire(_cleSignets, GesteSignet.ecrire(_gestes.values)));
+
+  /// Envoie les gestes en attente et recoit ceux des autres appareils. Sans
+  /// geste, une simple lecture. Un echec ne perd rien : les gestes attendent le
+  /// prochain geste ou la prochaine ouverture.
+  Future<void> _echanger() async {
+    if (!ref.mounted) return;
+    if (_echange) {
+      _aRefaire = true;
+      return;
+    }
+    // Un autre compte s'est connecte depuis : ces signets ne sont pas les siens.
+    if (_profil() != _suffixe) return;
+    _echange = true;
+    try {
+      final PortSignets port = ref.read(portSignetsProvider);
+      final Map<String, GesteSignet> envoyes = <String, GesteSignet>{
+        for (final GesteSignet g in _enAttente.take(
+          SignetsSupabase.gestesParEnvoi,
+        ))
+          g.cle: g,
+      };
+      final List<GesteSignet>? compte = await port.echanger(
+        envoyes.values.toList(),
+      );
+      if (!ref.mounted || _profil() != _suffixe) return;
+      if (compte == null) return;
+      for (final GesteSignet g in envoyes.values) {
+        if (identical(_gestes[g.cle], g)) {
+          _gestes[g.cle] = g.marque(aEnvoyer: false);
+        }
+      }
+      for (final GesteSignet g in compte) {
+        final GesteSignet? ici = _gestes[g.cle];
+        // Un geste fait ici pendant l'echange attend son tour.
+        if (ici == null || !ici.aEnvoyer) _gestes[g.cle] = g;
+      }
+      _montrer();
+      state = state.avec(dansLeCompte: _enAttente.isEmpty);
+      _garder();
+    } on Object {
+      if (ref.mounted) state = state.avec(dansLeCompte: false);
+      _aRefaire = false;
+    } finally {
+      _echange = false;
+    }
+    if (_aRefaire && ref.mounted) {
+      _aRefaire = false;
+      await _echanger();
+    }
   }
 }
 

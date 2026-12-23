@@ -13283,7 +13283,8 @@
         "retirer": "Retirer le signet de cette page",
         "vide": "Aucun signet",
         "videDetail": "Touchez le signet en haut de l'écran, ou un verset, pour en poser un.",
-        "surAppareil": "Gardés sur cet appareil seulement.",
+        "dansLeCompte": "Gardés dans le compte : ils se retrouvent sur tous les appareils.",
+        "surAppareil": "Gardés sur cet appareil. Ils ne sont pas encore dans le compte.",
         "reprise": "Reprise, page {page}",
         "retirerUn": "Retirer le signet, {lieu}"
       },

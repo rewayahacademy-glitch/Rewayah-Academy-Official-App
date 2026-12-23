@@ -25978,7 +25978,8 @@ class _Traductions$tc$coran$marquePages$en extends Traductions$tc$coran$marquePa
 	@override String get retirer => 'Remove the bookmark from this page';
 	@override String get vide => 'No bookmarks';
 	@override String get videDetail => 'Tap the bookmark at the top of the screen, or a verse, to add one.';
-	@override String get surAppareil => 'Kept on this device only.';
+	@override String get dansLeCompte => 'Saved to the account, on every device.';
+	@override String get surAppareil => 'Saved on this device. Not in the account yet.';
 	@override String reprise({required Object page}) => 'Resume, page ${page}';
 	@override String retirerUn({required Object lieu}) => 'Remove the bookmark, ${lieu}';
 }

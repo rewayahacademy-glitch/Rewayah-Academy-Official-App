@@ -13295,7 +13295,8 @@
         "retirer": "Remove the bookmark from this page",
         "vide": "No bookmarks",
         "videDetail": "Tap the bookmark at the top of the screen, or a verse, to add one.",
-        "surAppareil": "Kept on this device only.",
+        "dansLeCompte": "Saved to the account, on every device.",
+        "surAppareil": "Saved on this device. Not in the account yet.",
         "reprise": "Resume, page {page}",
         "retirerUn": "Remove the bookmark, {lieu}"
       },

@@ -53396,8 +53396,11 @@ class Traductions$tc$coran$marquePages$fr {
 	/// fr: 'Touchez le signet en haut de l'écran, ou un verset, pour en poser un.'
 	String get videDetail => 'Touchez le signet en haut de l\'écran, ou un verset, pour en poser un.';
 
-	/// fr: 'Gardés sur cet appareil seulement.'
-	String get surAppareil => 'Gardés sur cet appareil seulement.';
+	/// fr: 'Gardés dans le compte : ils se retrouvent sur tous les appareils.'
+	String get dansLeCompte => 'Gardés dans le compte : ils se retrouvent sur tous les appareils.';
+
+	/// fr: 'Gardés sur cet appareil. Ils ne sont pas encore dans le compte.'
+	String get surAppareil => 'Gardés sur cet appareil. Ils ne sont pas encore dans le compte.';
 
 	/// fr: 'Reprise, page {page}'
 	String reprise({required Object page}) => 'Reprise, page ${page}';

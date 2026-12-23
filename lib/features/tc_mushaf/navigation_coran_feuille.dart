@@ -593,6 +593,9 @@ class _ListeMarquePages extends ConsumerWidget {
     final List<MarquePageMushaf> marques = ref.watch(
       preferencesMushafProvider.select((PreferencesMushaf p) => p.marquePages),
     );
+    final bool? dansLeCompte = ref.watch(
+      preferencesMushafProvider.select((PreferencesMushaf p) => p.dansLeCompte),
+    );
     final int? reprise = pageReprise;
     return Column(
       key: FeuilleNavigationCoran.marquePagesKey,
@@ -620,13 +623,16 @@ class _ListeMarquePages extends ConsumerWidget {
             icone: AppIcons.signet,
           ),
         const SizedBox(height: AppSpacing.sm),
-        // Dit vrai : aucune table en base, rien ne suit sur un autre appareil.
-        Text(
-          t.tc.coran.marquePages.surAppareil,
-          style: palette.inkMuted.applyTo(
-            textes.labelSmall ?? const TextStyle(),
+        // Dit vrai : dans le compte, ou encore sur cet appareil seulement.
+        if (dansLeCompte != null)
+          Text(
+            dansLeCompte
+                ? t.tc.coran.marquePages.dansLeCompte
+                : t.tc.coran.marquePages.surAppareil,
+            style: palette.inkMuted.applyTo(
+              textes.labelSmall ?? const TextStyle(),
+            ),
           ),
-        ),
       ],
     );
   }
