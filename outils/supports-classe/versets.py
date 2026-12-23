@@ -102,7 +102,7 @@ class Versets:
             depuis, jusque = debut or bool(set(X[i - 1]) & ARRETS), fin or bool(set(X[j]) & ARRETS)
             sorte = "verset" if debut and fin else "phrase" if depuis and jusque else "mots"
             # A sorte egale : un endroit ou rien, juste avant, puis plus haut dans la phrase, ne change le sens ; une fin de verset ; une sourate que la classe apprendra ; la premiere fois.
-            P.append((("verset", "phrase", "mots").index(sorte), i > 0 and self.pese(X[i - 1]) and not depuis, bool(self.plus_haut(k, i)), not jusque, not (k[0] == 1 or k[0] >= 78), k, i + 1, j + 1, sorte))
+            P.append((("verset", "phrase", "mots").index(sorte), i > 0 and self.pese(X[i - 1]) and not depuis, max((1 if simple(m) in CELUI_QUI else 2 for m in self.plus_haut(k, i)), default=0), not jusque, not (k[0] == 1 or k[0] >= 78), k, i + 1, j + 1, sorte))
         if not P:
             return None
         *_, k, i, j, sorte = min(P)

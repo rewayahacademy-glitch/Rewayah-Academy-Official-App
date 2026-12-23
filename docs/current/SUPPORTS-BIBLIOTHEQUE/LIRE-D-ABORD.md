@@ -94,7 +94,7 @@ Images : `images/tailles-telephone.webp`, `images/tailles-ordinateur.webp`. À f
 - **La petite leçon après le cours** : sa durée visée (cinq minutes pour les petits) est un réglage de la direction, jamais un chiffre écrit dans le code.
 - **L'élève qui s'enregistre pour que l'enseignant l'écoute** : pas dans la première version.
 - **Son** : l'ordre d'enregistrement est fixé (lettres, voyelles, Al-Fatiha et les trois dernières sourates, paroles de la prière, invocations, puis d'Al-Masad à Az-Zalzalah).
-- **À relire par le directeur** : la place de la hamza dans la première leçon ; le ya isolé, avec ou sans ses points, dans sa leçon (le livre suit le programme : hamza dès la leçon 1, ya avec ses deux points). Et pour l'étape 2 : l'ordre des voyelles et des règles (celui du programme) ; le ya sans
+- **À relire par le directeur** : la place de la hamza dans la première leçon ; le ya isolé, avec ou sans ses points, dans sa leçon (le livre suit le programme : hamza dès la leçon 1, ya avec ses deux points). Et pour l'étape 2, **posé sur sa page le 23/12** : l'ordre des voyelles (celui du programme ; la Nûrâniyya met les doubles voyelles juste après a, i, ou) ; le ya sans
   points à la fin d'un mot, comme dans le Mushaf ; le nom arabe des règles nommées (« al-madd at-tabî'î », « al-qalqala », « ach-chadda wal-ghunna », ou « at-tachdîd wal-ghunna », et, dans les lettres, « at-tafkhîm wat-tarqîq », « makhârij al-hurûf »).
 - **Il devait déposer** dans Google Drive une transcription de Nour al-Bayân, comme modèle de progression seulement (le livre est protégé, on ne le copie pas).
 
@@ -104,7 +104,7 @@ La seule question de ce plan (« le Coran de l'enfant muet, ou une récitation p
 
 | Fichier | Ce qu'il dit |
 |---|---|
-| **La page « À relire par le directeur »** (https://claude.ai/artifact/CgdA4fsFnvGkPJSuzvDGUB) | Chaque texte arabe des trois livres illustrés, dans l'ordre, avec son dessin et sa source ; huit questions, une réponse en un toucher (pilote, 23/12). Ses réponses se lisent dans la base de la page, collection `relecture`. **Rien n'entre dans l'application avant.** Elle se refait avec `node page/a-relire.mjs <dossier>`, depuis `outils/supports-vivants` |
+| **La page « À relire par le directeur »** (https://claude.ai/artifact/CgdA4fsFnvGkPJSuzvDGUB) | Chaque texte arabe des trois livres illustrés, dans l'ordre, avec son dessin et sa source ; les 182 groupes de mots pris dans un verset, avec le verset autour, en onze lots ; onze questions, une réponse en un toucher (pilote, 23/12). Ses réponses se lisent dans la base de la page, collection `relecture` (un groupe de mots : `v-<sourate>-<verset>-<premier mot>-<dernier mot>`). **Rien n'entre dans l'application avant.** Elle se refait avec `node page/a-relire.mjs <dossier>`, depuis `outils/supports-vivants` |
 | `PRIERE-CINQ-POINTS.md` | Ce que le livret du cheikh Ibn Baz répond aux cinq points « à vérifier par le directeur » |
 | `ORDRE-SUPPORTS-VIVANTS-2026-12-22.md` | Toutes les demandes du directeur, mot pour mot, dans l'ordre |
 | `DANS-L-APPLICATION.md` | Ce que l'application a déjà, ce qui manque, ce qui bouge. À lire avant tout code |

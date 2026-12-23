@@ -22,10 +22,15 @@ export const lignes = (support, ton) => {
   return L;
 };
 
+/** Le Mushaf de l'application, verset par verset : { "2:44": "…" }. Et le sommaire : [numéro, nom arabe, nom latin, lieu, nombre de versets]. */
+export const mushaf = () => {
+  const V = {}; for (const f of readdirSync(join(depot, "web/livres")).filter((x) => x.startsWith("madina15-p")).sort()) for (const page of lis(join(depot, "web/livres", f)).donnees) for (const l of page.split("\n")) if (l.startsWith("T;")) for (const seg of l.split(";").slice(2).join(";").split("¦")) { const [s, v, , ...t] = seg.split(":"), k = `${s}:${v}`; V[k] = V[k] ? `${V[k]} ${t.join(":")}` : t.join(":"); }
+  return V;
+};
+export const sourates = () => lis(join(depot, "web/livres", readdirSync(join(depot, "web/livres")).find((x) => x.startsWith("tanzil-sommaire")))).sourates;
+
 export const donnees = () => {
-  const V = {}; for (const f of readdirSync(join(depot, "web/livres")).filter((x) => x.startsWith("madina15-p")).sort()) for (const page of lis(join(depot, "web/livres", f)).donnees) for (const l of page.split("\n")) if (l.startsWith("T;")) for (const seg of l.split(";").slice(2).join(";").split("¦")) { const [s, v, , ...t] = seg.split(":"); (V[`${s}:${v}`] ??= []).push(t.join(":")); }
-  const verset = (s, v) => { const t = V[`${s}:${v}`]; if (!t) throw new Error(`verset ${s}:${v} introuvable`); return t.join(" "); };
-  const som = readdirSync(join(depot, "web/livres")).find((x) => x.startsWith("tanzil-sommaire")), noms = lis(join(depot, "web/livres", som)).sourates, basmala = verset(1, 1);
+  const V = mushaf(), noms = sourates(), verset = (s, v) => { const t = V[`${s}:${v}`]; if (!t) throw new Error(`verset ${s}:${v} introuvable`); return t; }, basmala = verset(1, 1);
   const voix = lis(join(racine, "lecons/lecteur-mesures.json")) ?? { paroles: null, coran: {} };
   const imprimes = lis(join(depot, "web/livres", readdirSync(join(depot, "web/livres")).find((x) => x.startsWith("madina15-sommaire")))).sourates; const coran = noms.filter(([n]) => n === 1 || n >= 78).map(([n, nom, , , nb]) => ({ s: n, nom, titre: imprimes[n - 1], basmala: n === 1 ? "" : basmala, v: Array.from({ length: nb }, (_, i) => verset(n, i + 1)), ...(voix.coran[n]?.p ? { pauses: voix.coran[n].p } : {}) }));
   if (coran.length !== 38 || coran.reduce((a, s) => a + s.v.length, 0) !== 571) throw new Error("le Coran aux grands mots n'est pas entier");
@@ -47,9 +52,9 @@ export const donnees = () => {
     tailles[age] = { large: L.largeurLigne, n: L.lignes, debuts: L.debuts, P };
   }
   // Les livres de lecture (outils/supports-classe/lettres.py et voyelles.py) : les lignes, les pages de chaque taille, la place des points et des mots.
-  const duMushaf = new Set(Object.values(V).flatMap((t) => t.join(" ").split(" "))), formes = lis(join(dc, "points.json"));
+  const duMushaf = new Set(Object.values(V).flatMap((t) => t.split(" "))), formes = lis(join(dc, "points.json"));
   // Un verset entier, ou une phrase entière (d'un signe d'arrêt à l'autre) : versets.py l'a noté, on le vérifie ici une seconde fois, autrement. Le reste, ce sont des mots.
-  const ARRETS = /[\u06d6\u06d7\u06d8\u06da]/, premier = new Map(); for (const [k, t] of Object.entries(V)) { const M = t.join(" ").split(" ").filter((m) => m !== "\u06de"); M.forEach((m, i) => premier.set(m, [...(premier.get(m) ?? []), [k, M, i]])); }
+  const ARRETS = /[\u06d6\u06d7\u06d8\u06da]/, premier = new Map(); for (const [k, t] of Object.entries(V)) { const M = t.split(" ").filter((m) => m !== "\u06de"); M.forEach((m, i) => premier.set(m, [...(premier.get(m) ?? []), [k, M, i]])); }
   const entiere = (L) => (premier.get(L[0]) ?? []).find(([, M, i]) => L.every((m, k) => M[i + k] === m) && (!i || ARRETS.test(M[i - 1])) && (i + L.length === M.length || ARRETS.test(L.at(-1))))?.[0], notes = lis(join(dc, "livres/morceaux.json")).morceaux;
   const lecture = (nom) => {
     const unites = lis(join(dc, `${nom}.json`)).unites.map(({ seance, code, titre, regle, lettres, colonnes, lignes }) => ({ s: seance, code, titre, regle, lettres, colonnes, lignes })), pages = {};

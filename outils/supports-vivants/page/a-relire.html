@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>À relire par le directeur</title>
-<meta name="claude:search" content="Une page courte pour relire les textes arabes de trois livres illustrés : les ablutions, la prière et les invocations de tous les jours. Chaque texte est montré avec son dessin et sa source, et quelques questions attendent une réponse en un toucher. On peut signaler un texte à corriger et écrire pourquoi. Autres noms : relecture, validation des textes, liste de contrôle.">
+<meta name="claude:search" content="Une page pour relire les textes arabes de cinq livres : les ablutions, la prière, les invocations de tous les jours, les lettres et les voyelles. Chaque texte est montré avec son dessin et sa source ; les mots pris dans un verset du Coran sont montrés avec le verset autour. Quelques questions attendent une réponse en un toucher. On peut signaler un texte à corriger et écrire pourquoi. Autres noms : relecture, validation des textes, liste de contrôle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500..900&family=Plus+Jakarta+Sans:wght@500..800&display=swap">
 <style>
@@ -16,7 +16,7 @@
 html{scroll-padding-top:16px}
 body{margin:0;background:#fff;color:var(--encre);font:500 16px/1.5 var(--texte);overflow-x:clip}
 .large{width:min(1120px,100%);margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
-header button:focus-visible,footer textarea:focus-visible{outline-color:#fff}header{background:var(--violet);color:#fff;padding-block:clamp(28px,6vw,52px) clamp(26px,5vw,44px)}
+header button:focus-visible,header a:focus-visible,footer textarea:focus-visible{outline-color:#fff}header{background:var(--violet);color:#fff;padding-block:clamp(28px,6vw,52px) clamp(26px,5vw,44px)}
 h1{font:800 clamp(34px,8vw,52px)/1.05 var(--titre);margin:0;text-wrap:balance}
 header p{margin:14px 0 0;max-width:34em;font-size:17px;color:#EDE4FB}
 .compte{display:flex;flex-wrap:wrap;gap:10px 36px;margin-top:26px}.compte div{display:flex;align-items:baseline;gap:10px;font-weight:600}.compte b{font:800 40px/1 var(--titre)}
@@ -50,16 +50,23 @@ textarea{display:block;width:100%;min-height:84px;border:1.5px solid #B9A9D8;bor
 .fini{border-top:1px solid var(--trait);padding-block:20px 26px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.fini span{color:var(--doux)}
 footer{background:var(--violet);color:#fff;padding-block:30px 40px;margin-top:20px}footer h2{color:#fff}footer p{margin:0 0 6px;max-width:44em;color:#EDE4FB}footer textarea{border-color:#fff;color:var(--encre);max-width:640px}
 .etat{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--encre);color:#fff;border-radius:12px;padding:10px 18px;font-weight:600;z-index:9;max-width:calc(100vw - 32px)}
+.ou{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px}.ou a{color:#fff;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+/* Les livres de lecture : les noms des règles, et les mots pris dans un verset, lot par lot */
+.noms{margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2px 26px}.noms div{display:flex;align-items:center;justify-content:space-between;gap:12px}.noms dt{font-weight:600}.noms dd{margin:0;flex:none}.question .noms .ar{font-size:27px;white-space:nowrap}
+h3{font:800 24px/1.15 var(--titre);margin:34px 0 6px;color:var(--violet)}h3~p{margin:0 0 12px;max-width:44em}
+.lot{border-top:1px solid var(--trait)}.lot summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:58px;padding-block:8px;cursor:pointer;list-style:none;font-size:17px}.lot summary::-webkit-details-marker{display:none}.lot summary::before{content:"";width:9px;height:9px;border:solid var(--accent);border-width:0 2.4px 2.4px 0;transform:rotate(-45deg);margin-inline:4px 2px;flex:none}.lot[open] summary::before{transform:rotate(45deg)}.lot summary span{margin-left:auto;color:var(--doux);font-weight:600;font-size:15px}.lot em{font-style:normal;color:var(--accent)}.lot summary:focus-visible{outline:3px solid var(--accent);outline-offset:-2px;border-radius:10px}.lot>p{margin:0 0 10px;max-width:44em}
+.mots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 34px}.mots li{display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:12px;align-content:start;align-items:start;border-top:1px solid var(--trait);padding-block:8px 12px}
+.mots .ar{font-size:27px;line-height:1.72;color:#857D94}.mots .ar b{font-weight:400;color:var(--encre)}.mots .ar i{width:auto;font:600 .7em/1 var(--texte)}.mots .signal{margin-top:2px}.mots .source,.porte-m{grid-column:1/-1}.porte-m{margin:0 0 3px;font-size:15px;line-height:1.42}.suite{margin-block:6px 22px}
 @media(min-width:860px){
 .texte{grid-template-columns:104px minmax(0,1fr) minmax(0,1.2fr) 44px;column-gap:26px;padding-block:18px}.dessin{width:104px;height:132px;border-radius:52px 52px 11px 11px}.texte>.dessin{grid-row:1/span 3}
-.quand,.sens,.source{grid-column:2!important}.texte>.ar{grid-column:3;grid-row:1/span 3}.signal{grid-column:4;grid-row:1}.source{margin-top:4px}
-.nu{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px}.nu>.quand,.nu>.sens,.nu>.source{grid-column:1!important}.nu>.ar{grid-column:2}.nu>.signal{grid-column:3}
+.texte>.quand,.texte>.sens,.texte>.source{grid-column:2}.texte>.ar{grid-column:3;grid-row:1/span 3}.texte>.signal{grid-column:4;grid-row:1}.source{margin-top:4px}
+.nu{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px}.nu.texte>.quand,.nu.texte>.sens,.nu.texte>.source{grid-column:1}.nu>.ar{grid-column:2}.nu.texte>.signal{grid-column:3}
 .gestes{grid-template-columns:repeat(9,minmax(0,1fr))}.question .choix button{flex:0 1 auto}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s}}
 </style>
 </head>
 <body>
-<header><div class="large"><h1>À relire par le directeur</h1><p>Les textes arabes, leurs sources et les gestes de trois livres : les ablutions, la prière, les invocations. Rien n'entre dans l'application avant votre accord.</p><div class="compte"><div><b id="n-q">0</b><span id="t-q"></span></div><div><b><!--TEXTES--></b><span>textes à relire</span></div></div><button type="button" id="aller">Voir la première question</button></div></header>
+<header><div class="large"><h1>À relire par le directeur</h1><p>Les textes arabes de cinq livres, avec leurs sources. Rien n'entre dans l'application avant votre accord.</p><div class="compte"><div><b id="n-q">0</b><span id="t-q"></span></div><div><b><!--TEXTES--></b><span>textes à relire</span></div><div><b><!--GROUPES--></b><span>groupes de mots du Coran</span></div></div><button type="button" id="aller">Voir la première question</button><nav class="ou" aria-label="Aller à une partie"><a href="#ablutions">Les ablutions</a><a href="#priere">La prière</a><a href="#invocations">Les invocations</a><a href="#mots">Les lettres et les voyelles</a></nav></div></header>
 <main class="large">
 <div class="faire"><p><b>Une question :</b> touchez votre réponse. La première est celle que nous proposons.</p><p><b>Un texte qui ne va pas :</b> touchez le crayon <!--CRAYON--> et dites pourquoi. S'il est juste, ne touchez rien.</p><button type="button" id="sens" aria-pressed="false">Montrer aussi le sens en français</button></div>
 <!--SECTIONS-->
@@ -69,7 +76,7 @@ footer{background:var(--violet);color:#fff;padding-block:30px 40px;margin-top:20
 <script>
 {
   const $ = (s, z = document) => z.querySelector(s), $$ = (s, z = document) => [...z.querySelectorAll(s)], questions = $$(".question"), notes = {};
-  let base = null, minuteur = 0;
+  let base = null, minuteur = 0, premiere = true; // premiere : au premier chargement seulement, ouvrir le lot où l'on en est ; ensuite, rien ne s'ouvre ni ne se ferme tout seul
   const dire = (t, long) => { const e = $("#etat"); e.textContent = t; e.hidden = false; clearTimeout(minuteur); minuteur = setTimeout(() => { e.hidden = true; }, long ? 6000 : 1600); };
   const sansReponse = (q) => !$(".choix [aria-pressed=true]", q);
   const aller = (q) => { q.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); $(".choix button", q).focus({ preventScroll: true }); };
@@ -77,26 +84,32 @@ footer{background:var(--violet);color:#fff;padding-block:30px 40px;margin-top:20
   const prochaine = (q) => { const i = questions.indexOf(q); return [...questions.slice(i + 1), ...questions.slice(0, Math.max(0, i))].find(sansReponse); };
   const compter = () => { const n = questions.filter(sansReponse).length; $("#aller").hidden = n === 0; $("#aller").textContent = n === questions.length ? "Voir la première question" : "Voir la question suivante"; questions.forEach((q) => { $(".apres", q).hidden = sansReponse(q) || !prochaine(q); }); $("#n-q").textContent = n; $("#t-q").textContent = n === 0 ? "question : vous avez répondu à toutes" : n === 1 ? "question attend votre réponse" : "questions attendent votre réponse"; };
   // Une écriture à la fois par réponse ; si elle échoue, on le dit.
-  const files = {};
+  const files = {}, mots = (b) => (b.dataset.mots ? { mots: b.dataset.mots, ou: b.dataset.ou } : {});
+  /** Le champ « Dites ce qui ne va pas » d'un texte : il n'existe que si on l'a demandé. */
+  const champ = (b) => { const id = b.dataset.id; let t = document.getElementById("note-" + id); if (t) return t; const n = document.createElement("div"); n.className = "note"; n.innerHTML = '<b>À corriger</b><textarea maxlength="1500" aria-label="Ce qui ne va pas" placeholder="Dites ce qui ne va pas"></textarea>'; t = n.lastChild; t.id = "note-" + id; $$(".source", b.parentElement).at(-1).after(n); t.addEventListener("input", () => garder(id, t, { corriger: true, ...mots(b) })); return t; };
   const ecrire = (id, valeur) => { if (!base) { dire("Pas enregistré : dites votre réponse au pilote.", true); return; } files[id] = (files[id] ?? Promise.resolve()).then(() => base.doc("relecture/" + id).set({ ...valeur, le: new Date().toISOString() })).then(() => dire("Enregistré"), () => dire("Pas enregistré. Touchez encore une fois.", true)); };
   const presser = (b, oui) => b.setAttribute("aria-pressed", String(oui));
   $("#aller").addEventListener("click", () => { const q = questions.find(sansReponse); if (q) aller(q); });
   for (const q of questions) $(".apres button", q).addEventListener("click", () => { const p = prochaine(q); if (p) aller(p); });
   for (const q of questions) for (const b of $$(".choix button", q)) b.addEventListener("click", () => { const deja = b.getAttribute("aria-pressed") === "true"; $$(".choix button", q).forEach((x) => presser(x, x === b && !deja)); compter(); ecrire(q.id, { reponse: deja ? "" : b.dataset.v, mots: deja ? "" : b.dataset.t }); });
   const garder = (id, champ, autre = {}) => { clearTimeout(notes[id]); notes[id] = setTimeout(() => ecrire(id, { ...autre, note: champ.value.trim() }), 900); };
-  for (const b of $$(".signal")) { const t = $(`#note-${b.dataset.id}`); b.addEventListener("click", () => { const oui = b.getAttribute("aria-pressed") !== "true"; presser(b, oui); t.parentElement.hidden = !oui; if (oui) t.focus(); ecrire(b.dataset.id, { corriger: oui, note: t.value.trim() }); }); t.addEventListener("input", () => garder(b.dataset.id, t, { corriger: true })); }
+  for (const b of $$(".signal")) b.addEventListener("click", () => { const oui = b.getAttribute("aria-pressed") !== "true", t = champ(b); presser(b, oui); t.parentElement.hidden = !oui; if (oui) t.focus(); const l = b.closest(".lot"); if (l) dirLot(l); ecrire(b.dataset.id, { corriger: oui, note: t.value.trim(), ...mots(b) }); });
+  // Les mots pris dans un verset : un lot relu se ferme, et le premier lot pas encore relu s'ouvre.
+  const lots = $$(".lot"), relu = (l) => $(".suite", l).getAttribute("aria-pressed") === "true", dirLot = (l) => { const n = $$(".signal[aria-pressed=true]", l).length; $("summary em", l).textContent = (relu(l) ? ", relus" : "") + (n ? `, ${n} à corriger` : ""); };
+  for (const l of lots) $(".suite", l).addEventListener("click", () => { const oui = !relu(l); presser($(".suite", l), oui); dirLot(l); ecrire(l.id, { relu: oui }); if (!oui) return; l.open = false; const i = lots.indexOf(l), s = [...lots.slice(i + 1), ...lots.slice(0, i)].find((x) => !relu(x)); if (s) { s.open = true; s.scrollIntoView({ block: "start", behavior: "auto" }); $("summary", s).focus({ preventScroll: true }); } else $('[data-id="relu-mots"]').scrollIntoView({ block: "center" }); });
   for (const b of $$(".fini button")) b.addEventListener("click", () => { const oui = b.getAttribute("aria-pressed") !== "true"; presser(b, oui); $("span", b.parentElement).hidden = !oui; ecrire(b.dataset.id, { relu: oui }); });
   $("#mot").addEventListener("input", () => garder("mot", $("#mot")));
   const remettre = (id, d) => {
     if (id === "mot") { if (document.activeElement !== $("#mot")) $("#mot").value = d.note ?? ""; return; }
     const q = document.getElementById(id); if (q?.classList.contains("question")) { $$(".choix button", q).forEach((b) => presser(b, !!d.reponse && b.dataset.v === d.reponse)); return; }
-    const s = $(`.signal[data-id="${id}"]`); if (s) { const t = $(`#note-${id}`); presser(s, !!d.corriger); t.parentElement.hidden = !d.corriger; if (document.activeElement !== t) t.value = d.note ?? ""; return; }
+    const s = $(`.signal[data-id="${id}"]`); if (s) { if (!d.corriger && !document.getElementById("note-" + id)) return; const t = champ(s); presser(s, !!d.corriger); t.parentElement.hidden = !d.corriger; if (document.activeElement !== t) t.value = d.note ?? ""; return; }
+    const l = lots.find((x) => x.id === id); if (l) { presser($(".suite", l), !!d.relu); return; }
     const f = $(`.fini [data-id="${id}"]`); if (f) { presser(f, !!d.relu); $("span", f.parentElement).hidden = !d.relu; }
   };
   const sens = (oui) => { document.body.classList.toggle("avec-sens", oui); presser($("#sens"), oui); try { localStorage.setItem("sens", oui ? "1" : ""); } catch {} };
   $("#sens").addEventListener("click", () => sens($("#sens").getAttribute("aria-pressed") !== "true")); try { if (localStorage.getItem("sens")) sens(true); } catch {}
   compter();
-  (async () => { try { base = await window.claude?.use?.("db"); } catch { base = null; } if (!base) { dire("Vos réponses ne peuvent pas être gardées ici. Dites-les au pilote.", true); return; } base.collection("relecture").onSnapshot((s) => { s.docs.forEach((d) => remettre(d.id, d.data())); compter(); }, () => dire("Vos réponses d'avant ne se chargent pas. Rouvrez la page.", true)); })();
+  (async () => { try { base = await window.claude?.use?.("db"); } catch { base = null; } if (!base) { dire("Vos réponses ne peuvent pas être gardées ici. Dites-les au pilote.", true); return; } base.collection("relecture").onSnapshot((s) => { s.docs.forEach((d) => remettre(d.id, d.data())); compter(); lots.forEach(dirLot); if (premiere) { premiere = false; const i = lots.findIndex((l) => !relu(l)); lots.forEach((l, k) => { l.open = k === i; }); } }, () => dire("Vos réponses d'avant ne se chargent pas. Rouvrez la page.", true)); })();
 }
 </script>
 </body>
