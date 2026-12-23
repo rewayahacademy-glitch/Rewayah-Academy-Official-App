@@ -13,6 +13,9 @@ extension type _Options._(JSObject _) implements JSObject {
   external JSString? get timeZone;
 }
 
+/// Sur le web, le navigateur le dit sur l'instant : rien a demander d'avance.
+Future<void> chargerFuseauAppareil() async {}
+
 /// Le fuseau IANA de l'appareil (« Europe/Paris »), ou `null` quand le
 /// navigateur ne le donne pas.
 String? fuseauIanaAppareil() {

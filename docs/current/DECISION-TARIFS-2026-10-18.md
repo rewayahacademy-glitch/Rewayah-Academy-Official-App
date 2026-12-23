@@ -6,6 +6,15 @@
 - Valeurs lisibles par un programme : `docs/current/tarifs-2026-10-18.json`. L'application lit ses prix en base (politique commerciale publiée) ; le site public lit ce fichier.
 - Le directeur l'a dit : **c'est le dernier passage sur les tarifs**. Aucun agent ne change une valeur sans nouvelle décision datée.
 
+## Décision du directeur du 23/12/2026 : le minimum pour ouvrir une classe n'a qu'un réglage
+
+Directeur, 23/12/2026 : « Le minimum pour ouvrir une classe vaut 4 dans le réglage ; le site dit trois, des courriels disaient deux. Fais lire le réglage partout. »
+
+- **Un seul réglage** : « Minimum pour ouvrir une classe » (Configuration, Règles ; `groupe.minimum_lancement`, 4 aujourd'hui). Le serveur, l'application et le site public le lisent. Toute autre valeur écrite dans ce document ou ailleurs (3) est caduque.
+- La politique commerciale ne le porte plus : le champ est retiré de sa page, sa valeur enregistrée n'est plus lue pour ouvrir une classe.
+- Le site le lit à sa construction : un réglage changé se voit au prochain déploiement du site. Ses phrases portent `{ouverture}`, `{enfants}` et `{adultes}` dans les cinq langues, jamais un nombre écrit à la main.
+- Les courriels qui disaient deux (12/12) ont été écrits à la main ; aucun modèle de courriel ne porte ce nombre.
+
 ## Décision du directeur du 18/12/2026 : un mois à la fois, plusieurs mois seulement si la direction l'ouvre (H22)
 
 Le directeur l'a dit, le 18/12/2026 (vidéo de la page « Payer pour plusieurs profils ») : « Pour chaque personne, par défaut, il ne peut payer qu'un seul mois. On ne peut pas accumuler. On ne peut pas payer 1 mois, 2 mois, 3 mois. Par défaut. Ça doit être activable pour plusieurs mois dans les réglages de l'admin. »
