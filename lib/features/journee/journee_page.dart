@@ -467,19 +467,6 @@ class _Corps extends ConsumerWidget {
                   c.offre.seanceId == carte.seance.id,
             ));
 
-    // Ce que la grande carte demande deja d'ecrire ne se repete pas dessous.
-    final String? surLaCarte = (carte?.cta.etat.aCompleter ?? false)
-        ? carte?.seance.id
-        : null;
-    final List<CahierEnRetard> resteATerminer = <CahierEnRetard>[
-      for (final CahierEnRetard c in aTerminer)
-        if (c.seanceId != surLaCarte) c,
-    ];
-    final List<PointAFaire> restePoints = <PointAFaire>[
-      for (final PointAFaire p in points)
-        if (p.seanceId != surLaCarte) p,
-    ];
-
     return _Composition(
       // Le remplacement urgent passe avant tout.
       urgent: offres.isEmpty
@@ -525,11 +512,11 @@ class _Corps extends ConsumerWidget {
         maintenant: maintenant,
         salleOuverte: carte?.cta.etat == EtatCtaSeance.rejoindre,
       ),
-      aTerminer: resteATerminer.isEmpty && restePoints.isEmpty
+      aTerminer: aTerminer.isEmpty && points.isEmpty
           ? null
           : _ATerminer(
-              cahiers: resteATerminer,
-              points: restePoints,
+              cahiers: aTerminer,
+              points: points,
               lumiere: lumiere(MotifEnseignant.cahier),
               enFile:
                   ref.watch(cahiersEnFileProvider).value ?? const <String>{},
