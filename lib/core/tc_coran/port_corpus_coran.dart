@@ -128,7 +128,12 @@ class ResultatRechercheCoran {
     this.sourate,
     this.ayah,
     this.juz,
+    this.texte,
   });
+
+  /// Le verset trouve, tel que le corpus le livre ; `null` hors d'une recherche
+  /// dans le texte.
+  final String? texte;
 
   /// Ce qui a permis de trouver.
   final TypeResultatRecherche type;
@@ -150,18 +155,6 @@ class ResultatRechercheCoran {
 }
 
 /// Par quoi un resultat de recherche a ete trouve.
-///
-/// Ce qui manque, c'est le code qui l'interroge : aucune RPC, aucun appel.
-/// C'est un lot produit a part entiere, et `ServiceCoran` est PROTECTED -- le
-/// brancher est une demande, pas une initiative. La valeur [texte] reste donc
-/// declaree mais **jamais produite** aujourd'hui, et l'ecran le dit a l'usager
-/// au lieu de rendre une liste vide qui ressemblerait a « aucun resultat ».
-///
-/// **Le piege, le jour ou quelqu'un branchera la recherche** : le depot fige
-/// `set search_path = ''` sur ses fonctions (voir
-/// `supabase/migrations/0030_tc_socle_durcissement_search_path.sql:12`). Toute
-/// future fonction SQL devra donc ecrire `extensions.similarity(...)`
-/// schema-qualifie, sinon elle ne verra pas l'extension.
 enum TypeResultatRecherche {
   /// Une reference « sourate:verset », « 2:255 ».
   reference,
@@ -175,7 +168,8 @@ enum TypeResultatRecherche {
   /// Un numero de page.
   page,
 
-  /// Une occurrence dans le texte. Indisponible : voir la doc de l'enum.
+  /// Un verset dont le texte contient ce qui est cherche
+  /// (`recherche_texte_coran.dart`).
   texte,
 }
 
@@ -202,6 +196,6 @@ abstract class PortCorpusCoran {
   /// La page ou commence un juz. `null` si le juz n'existe pas.
   Future<int?> pageDeDebutDeJuz(int juz);
 
-  /// Une recherche rapide. Voir [TypeResultatRecherche] pour ses limites.
+  /// Une recherche : reference, page, juz, nom de sourate, mots du texte.
   Future<List<ResultatRechercheCoran>> rechercher(String requete);
 }
