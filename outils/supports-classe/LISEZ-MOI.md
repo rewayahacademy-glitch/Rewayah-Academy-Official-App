@@ -1,7 +1,7 @@
 # Les pages de classe : comment elles sont faites
 
 Des pages normales, que l'enseignant partage comme le Coran de l'application : sept livres, sans jeu et sans son. Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`.
-**Rien d'ici n'est dans l'application.** Avant tout code : `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`, et l'accord du pilote.
+**Ce qui est décidé** (le directeur et le pilote, 23/12/2026) : `docs/current/SUPPORTS-BIBLIOTHEQUE/DECISIONS-2026-12-23.md`. **La mise dans l'application** se fait sur la branche `claude/supports-bibliotheque` : `livres-application.js` y écrit les livres (plus bas).
 
 ## Ce qu'il y a ici
 
@@ -20,9 +20,10 @@ Des pages normales, que l'enseignant partage comme le Coran de l'application : s
 | `versets.py`, `livres/morceaux.json` | **La règle des morceaux de versets, et son contrôle.** Il écrit, pour chaque morceau : le verset, le premier et le dernier mot, ce qui vient avant et après |
 | `plages.py`, `livres/plages.json` | **Quelles lignes de quel livre, à chaque séance**, pour les quatre étapes et les quatre tranches d'âge, 312 séances : la colonne « Plage » du programme, qui disait « à fixer par le livre » |
 | `points.py`, `points.json` | La place des points ronds de chaque lettre et de chaque syllabe, et la largeur de chaque mot, mesurées sur une image. La police n'est ni ouverte ni modifiée |
-| `illustres.py`, `illustres.json` | **Les trois livres illustrés** : 13 pages pour les ablutions, 27 pour la prière, 19 pour les invocations. **À relire par un enseignant** |
+| `illustres.py`, `illustres.json` | **Les trois livres illustrés** : 14 pages pour les ablutions, 27 pour la prière, 19 pour les invocations. La prière et les invocations sont relues par le directeur (23/12/2026) ; les ablutions, pas encore |
 | `anglais.py` | **Leurs phrases en anglais**, écrites directement en anglais, et le sens de chaque parole avec sa source. **À relire par le directeur** |
 | `exporter.js` | Un livre en images, une par page : ce que la salle sait déjà partager |
+| `livres-application.js`, `decrire.js` | **Les livres pour l'application** : chaque page, telle qu'elle est dessinée ici, en quelques milliers d'ordres simples (un mot, un trait, un fond), sans image. `redessiner.js` la redessine et la compare à l'original |
 | `essai-application/` | L'essai fait sur une copie de l'application, pour photographier la vraie salle. En `.txt` exprès : ce n'est pas du code à livrer |
 
 ## Refaire les livres
@@ -225,11 +226,10 @@ python3 plages.py                                          # après toute correc
 ```
 
 Les livres suivent les séances des 6 à 9 ans : une leçon du programme, une leçon du livre. Les plus grands vont plus vite, une séance prend une à trois leçons. Le programme les dit dans les mêmes mots : tout se relie donc sans rien décider.
-Une révision du livre va à la première consolidation où toutes ses leçons ont été faites. Le jour où le programme donne son nom à une règle, la classe ouvre bien la page qui la nomme.
+Une révision du livre va à la première consolidation où toutes ses leçons ont été faites. Le jour où le programme donne son nom à une règle, la classe ouvre bien la page qui la nomme, à tout âge.
 
-**Une exception, qui vient du programme** : après 10 ans, il relit « les 28 lettres » et nomme la règle 1 avant que la classe ait appris toutes les lettres (étape 1, séance 15 pour les 10 à 13 ans, 12 pour les 14 à 17 ans, 6 pour les
-adultes). Le livre attend : cette révision va à la dernière consolidation de l'étape. Le programme ne change que sur une décision datée du directeur (pilote, 23/12) : la question est en tête de sa page de relecture, avec celle de la
-colonne « Plage ».
+**Dès 10 ans, la révision des 28 lettres est à la dernière séance de l'étape 1** (pilote, sur délégation du directeur, 23/12/2026). Avant, le programme la mettait plus tôt, quand la classe n'avait pas encore appris toutes les lettres ; nos livres
+l'y attendaient déjà, la liste des pages n'a donc pas changé. La colonne « Plage » du programme attend, elle, la relecture des « Voyelles ».
 
 **À l'étape 4**, la classe ouvre le Coran aux grands mots, à la page de la sourate ; et, le jour où une règle reçoit son nom, sa page, à la fin de « Lire dans le Coran ».
 
@@ -239,7 +239,7 @@ colonne « Plage ».
 NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <dossier> priere enfants [--femme] [--lecture] [--anglais]
 ```
 
-Des images de 1200 sur 2040, et `livre.json`. **`000.png` est la page de garde** : elle n'a pas de numéro, et dit en une phrase ce qu'aucun enseignant n'a encore relu (pilote, 23/12). Quand c'est relu, la phrase se change
+Des images de 1200 sur 2040, et `livre.json`. **`000.png` est la page de garde** : elle n'a pas de numéro, et dit en une phrase ce qui est relu, ou ce qu'aucun enseignant n'a encore relu (pilote, 23/12). Quand c'est relu, la phrase se change
 dans `outils/supports-vivants/moteur/garde.ts`, et nulle part ailleurs. Pour les livres de lecture et les livres illustrés, **l'application n'a pas une page à dessiner** : la salle montre déjà des images, et retient la page exacte de chaque classe.
 **Essayé le 23/12 dans la salle, sans changer une ligne de l'application** (`essai-application/salle_images_test.dart.txt`) : l'enseignant ouvre le livre, la classe suit, on tourne la page, le livre se rouvre à la bonne page, la page du Coran n'est pas touchée.
 
@@ -259,6 +259,6 @@ Tailles relevées ainsi le 23/12/2026, en points : élève au téléphone (390) 
 
 ## Contrôler
 
-`node outils/supports-vivants/essais/classe.js <adresse de la page>` ouvre les sept livres sur sept écrans : 1 463 pages de texte, 1 416 pages illustrées et 60 pages de garde (toutes les versions, dans les deux langues). Aucun mot coupé, rien qui se touche, le texte entier et dans l'ordre, aucune page qui finit là où l'on ne s'arrête pas ; pour les pages illustrées, un dessin assez grand et des lignes qui finissent au même endroit partout.
+`node outils/supports-vivants/essais/classe.js <adresse de la page>` ouvre les sept livres sur sept écrans : 1 463 pages de texte, 1 440 pages illustrées et 60 pages de garde (toutes les versions, dans les deux langues). Aucun mot coupé, rien qui se touche, le texte entier et dans l'ordre, aucune page qui finit là où l'on ne s'arrête pas ; pour les pages illustrées, un dessin assez grand et des lignes qui finissent au même endroit partout.
 
 **Ce que cela ne prouve pas** : qu'un enfant de six ans lit bien à cette taille, sur son téléphone ; qu'il comprend un dessin du premier coup ; que les lignes et les gestes sont justes. Cela, c'est un enfant et un enseignant qui le diront.

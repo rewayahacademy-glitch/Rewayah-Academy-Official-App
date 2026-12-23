@@ -1,7 +1,7 @@
-# Les invocations de tous les jours : la liste proposée
+# Les invocations de tous les jours
 
-Demande du directeur du 18/12/2026 : « les invocations quotidiennes et la salat, illustrées ». Liste proposée le 23/12/2026 par la session des supports, **à relire
-par le directeur ou par un enseignant avant toute page d'élève**. Les dix-neuf pages de classe sont dessinées depuis le 23/12 ; rien n'est enregistré, rien n'est dans l'application.
+Demande du directeur du 18/12/2026 : « les invocations quotidiennes et la salat, illustrées ». Liste proposée le 23/12/2026 par la session des supports, **relue par
+le directeur le même jour** (ses réponses sont plus bas). Les dix-neuf pages de classe sont dessinées depuis le 23/12 ; rien n'est enregistré, rien n'est dans l'application.
 Toute correction se fait ici d'abord : les pages copient cette liste (`outils/supports-classe/illustres.py`).
 
 **Comment elle a été choisie.** Six moments de la vie d'un enfant, 19 paroles courtes, une seule par geste. D'abord le Coran, puis al-Bukhârî et Muslim ; ailleurs, seulement ce
@@ -14,18 +14,18 @@ al-Muslim. Les leçons du cheikh Ibn Baz sont sur son site (https://binbaz.org.s
 | | Quand | On dit | Comment ça se lit | Ce que ça veut dire | D'où ça vient |
 |---|---|---|---|---|---|
 | 1 | Avant de manger ou de boire | بِسْمِ اللَّهِ | Bismillâh | Au nom d'Allah. | Al-Bukhârî 5376, Muslim 2022 : « dis le nom d'Allah, mange de ta main droite, et de ce qui est devant toi » |
-| 2 | S'il a oublié de le dire au début | بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ | Bismillâhi awwalahu wa âkhirah | Au nom d'Allah, au début et à la fin. | Abû Dâwûd 3767, authentique (al-Albânî) |
+| 2 | S'il a oublié de le dire au début | بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ | Bismillâhi fî awwalihi wa âkhirih | Au nom d'Allah, au début et à la fin. | At-Tirmidhî 1858, « hasan sahîh » ; Ibn Mâjah 3264, authentique (al-Albânî) |
 | 3 | Après avoir mangé ou bu | الْحَمْدُ لِلَّهِ | Al-hamdu lillâh | Louange à Allah. | Muslim 2734 : Allah est satisfait de celui qui Le loue pour une bouchée ou une gorgée |
 
 ### Avec les autres
 
 | | Quand | On dit | Comment ça se lit | Ce que ça veut dire | D'où ça vient |
 |---|---|---|---|---|---|
-| 4 | Saluer (**à confirmer**) | Entier : السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ<br>Court : السَّلَامُ عَلَيْكُمْ | As-salâmu 'alaykum wa rahmatu-llâhi wa barakâtuh ; court : As-salâmu 'alaykum | Que la paix, la miséricorde d'Allah et Ses bénédictions soient sur vous. | Abû Dâwûd 5195 et at-Tirmidhî 2689, authentique (al-Albânî). On répond « wa 'alaykumu-s-salâm », avec la suite, c'est mieux : Coran 4:86 ; cheikh Ibn Baz, leçon 609 |
+| 4 | Saluer | السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ | As-salâmu 'alaykum wa rahmatu-llâhi wa barakâtuh | Que la paix, la miséricorde d'Allah et Ses bénédictions soient sur vous. | Abû Dâwûd 5195 et at-Tirmidhî 2689, authentique (al-Albânî). On répond « wa 'alaykumu-s-salâm », avec la suite, c'est mieux : Coran 4:86 ; cheikh Ibn Baz, leçon 609 |
 | 5 | Éternuer : celui qui éternue dit | الْحَمْدُ لِلَّهِ | Al-hamdu lillâh | Louange à Allah. | Al-Bukhârî 6224 |
-| 6 | Celui qui l'entend répond | يَرْحَمُكَ اللَّهُ | Yarhamuka-llâh (à une femme : yarhamuki-llâh) | Qu'Allah te fasse miséricorde. | Al-Bukhârî 6224 |
+| 6 | Celui qui l'entend répond | يَرْحَمُكَ اللَّهُ<br>À une femme : يَرْحَمُكِ اللَّهُ | Yarhamuka-llâh (à une femme : yarhamuki-llâh) | Qu'Allah te fasse miséricorde. | Al-Bukhârî 6224. À une femme : Comité permanent présidé par le cheikh Ibn Baz, fatwa 15503 ; la forme écrite, Abû Dâwûd 317 |
 | 7 | Et le premier lui répond | يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ | Yahdîkumu-llâhu wa yuslihu bâlakum | Qu'Allah vous guide et améliore votre état. | Al-Bukhârî 6224 |
-| 8 | Remercier | جَزَاكَ اللَّهُ خَيْرًا | Jazâka-llâhu khayran (à une femme : jazâki) | Qu'Allah te récompense en bien. | At-Tirmidhî 2035, authentique (al-Albânî) |
+| 8 | Remercier | جَزَاكَ اللَّهُ خَيْرًا<br>À une femme : جَزَاكِ اللَّهُ خَيْرًا | Jazâka-llâhu khayran (à une femme : jazâki-llâhu khayran) | Qu'Allah te récompense en bien. | At-Tirmidhî 2035, authentique (al-Albânî). À une femme : al-Bukhârî 3773 |
 
 ### Au lever et au coucher
 
@@ -38,7 +38,7 @@ al-Muslim. Les leçons du cheikh Ibn Baz sont sur son site (https://binbaz.org.s
 
 | | Quand | On dit | Comment ça se lit | Ce que ça veut dire | D'où ça vient |
 |---|---|---|---|---|---|
-| 11 | Avant d'entrer aux toilettes (**à confirmer**) | اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ<br>ou : مِنَ الْخُبْثِ وَالْخَبَائِثِ | Allâhumma innî a'ûdhu bika mina-l-khubuthi (ou : khubthi) wa-l-khabâ-ith | Ô Allah, je cherche refuge auprès de Toi contre les démons, mâles et femelles. | Al-Bukhârî 142, Muslim 375 ; cheikh Ibn Baz, leçon 310 |
+| 11 | Avant d'entrer aux toilettes | اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ | Allâhumma innî a'ûdhu bika mina-l-khubuthi wa-l-khabâ-ith | Ô Allah, je cherche refuge auprès de Toi contre les démons, mâles et femelles. | Al-Bukhârî 142, Muslim 375 ; cheikh Ibn Baz, leçon 310 |
 | 12 | En sortant des toilettes | غُفْرَانَكَ | Ghufrânak | Je demande Ton pardon. | Abû Dâwûd 30, at-Tirmidhî 7, authentique (al-Albânî) ; « c'est la sunna » : cheikh Ibn Baz, leçon 310 |
 | 13 | En sortant de la maison | بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ | Bismillâhi tawakkaltu 'ala-llâh, lâ hawla wa lâ quwwata illâ billâh | Au nom d'Allah, je place ma confiance en Allah ; il n'y a de force ni de puissance que par Allah. | Abû Dâwûd 5095, at-Tirmidhî 3426, authentique (al-Albânî) ; cheikh Ibn Baz, leçon 572 |
 | 14 | En rentrant à la maison | بِسْمِ اللَّهِ | Bismillâh, puis on salue ceux qui sont là | Au nom d'Allah. | Muslim 2018 : évoquer Allah en entrant ; saluer : Coran 24:61 |
@@ -55,8 +55,8 @@ al-Muslim. Les leçons du cheikh Ibn Baz sont sur son site (https://binbaz.org.s
 | | Quand | On dit | Comment ça se lit | Ce que ça veut dire | D'où ça vient |
 |---|---|---|---|---|---|
 | 17 | Quand la colère monte | أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ | A'ûdhu billâhi mina-sh-shaytâni-r-rajîm | Je cherche la protection d'Allah contre Satan, le banni. | Al-Bukhârî 6115, Muslim 2610 |
-| 18 | Pour ses parents (**à confirmer**) | رَّبِّ ٱرۡحَمۡهُمَا كَمَا رَبَّيَانِي صَغِيرࣰا | Rabbi-rhamhumâ kamâ rabbayânî saghîrâ | Seigneur, fais-leur miséricorde comme ils m'ont élevé quand j'étais petit. | Coran 17:24 |
-| 19 | Pour demander le savoir (**à confirmer**) | رَّبِّ زِدۡنِي عِلۡمࣰا | Rabbi zidnî 'ilmâ | Seigneur, augmente ma science. | Coran 20:114 |
+| 18 | Pour ses parents | رَبِّ ٱرۡحَمۡهُمَا كَمَا رَبَّيَانِي صَغِيرࣰا | Rabbi-rhamhumâ kamâ rabbayânî saghîrâ | Seigneur, fais-leur miséricorde comme ils m'ont élevé quand j'étais petit. | Coran 17:24 |
+| 19 | Pour demander le savoir | رَبِّ زِدۡنِي عِلۡمࣰا | Rabbi zidnî 'ilmâ | Seigneur, augmente ma science. | Coran 20:114 |
 
 ## Ce qui est laissé pour plus tard, et pourquoi
 
@@ -65,15 +65,21 @@ al-Muslim. Les leçons du cheikh Ibn Baz sont sur son site (https://binbaz.org.s
 - **« Bismillâhi walajnâ… » en rentrant à la maison** : le cheikh Ibn Baz juge ce hadith bon (sur son site, « fatwas », 9871) ; plus court pour un débutant : « Bismillâh », puis le salut.
 - **« Louange à Allah qui a éloigné de moi le mal » en sortant des toilettes** : le cheikh Ibn Baz dit que le hadith est faible (leçon 310) ; on garde « Ghufrânak ».
 
-## Trois points « à confirmer »
+## Les réponses du directeur, le 23/12/2026
 
-Le pilote les porte au directeur. D'ici là, rien n'est choisi.
+Il a relu les dix-neuf paroles sur la page « À relire par le directeur », et marqué cette partie relue.
 
-1. **Numéro 4, pour les plus petits : le salut entier, ou « As-salâmu 'alaykum » seul ?** Les deux sont dans le même hadith (Abû Dâwûd 5195) : dix pour le court, trente pour le salut entier.
-2. **Numéro 11 : « khubuth » ou « khubth » ?** Dans le relevé des recueils, al-Bukhârî (142) porte la première forme, Muslim (375) la seconde. An-Nawawî les dit toutes deux connues : « وأما الخبث فبضم الباء وإسكانها وهما وجهان مشهوران في
-   رواية هذا الحديث » (son commentaire de Muslim, extrait lu le 23/12/2026 : https://www.islamweb.net/ar/library/content/53/1023/).
-3. **Numéros 18 et 19 : le petit signe de « Rabbi ».** Dans le Mushaf, le premier r porte une chadda : elle vient du mot d'avant (« wa qur-rabbi »). Quand on dit la parole seule, on
-   commence par « Rabbi », sans doubler le r. Le texte du Mushaf n'est jamais modifié sans décision : il reste tel quel. Proposition : écrire « رَبِّ » sur ces deux pages.
+1. **Numéro 2, sa correction** : « بسم الله في أوله وآخره », c'est-à-dire « au début et à la fin » avec le petit mot « fî ». C'est le texte d'at-Tirmidhî (1858) et d'Ibn Mâjah (3264), copié de ce dernier avec ses voyelles. Nous avions
+   celui d'Abû Dâwûd (3767), sans « fî », authentique lui aussi.
+2. **Numéro 4** : « Le salut entier, pour tous ». Le salut court, « As-salâmu 'alaykum », est dans le même hadith (Abû Dâwûd 5195) : dix pour le court, trente pour le salut entier.
+3. **Numéro 11** : « "khubuth", comme sur la page ». L'autre forme, « khubth » (مِنَ الْخُبْثِ وَالْخَبَائِثِ), est chez Muslim (375). An-Nawawî les dit toutes deux connues : « وأما الخبث فبضم الباء وإسكانها وهما وجهان مشهوران في رواية هذا الحديث » (son commentaire
+   de Muslim, extrait lu le 23/12/2026 : https://www.islamweb.net/ar/library/content/53/1023/).
+4. **Numéros 18 et 19** : « Oui, l'enlever sur ces deux pages ». Dans le Mushaf, le premier r de « Rabbi » porte une chadda : elle vient du mot d'avant (« wa qur-rabbi »). Quand on dit la parole seule, on commence sans doubler le r. Le reste des deux
+   versets, et le Mushaf partout ailleurs, ne changent pas.
+
+**Pas encore relu par le directeur** : la forme dite à une femme, en arabe, aux numéros 6 et 8 (demandée par le pilote le 23/12/2026 au soir). Le Comité permanent, présidé par le cheikh Ibn Baz, dit qu'on répond à la femme qui éternue comme à
+l'homme ([fatwa 15503](https://www.al-eman.com/%D8%A7%D9%84%D9%83%D8%AA%D8%A8/%D9%81%D8%AA%D8%A7%D9%88%D9%89%20%D8%A7%D9%84%D9%84%D8%AC%D9%86%D8%A9%20%D8%A7%D9%84%D8%AF%D8%A7%D8%A6%D9%85%D8%A9%20%D9%84%D9%84%D8%A8%D8%AD%D9%88%D8%AB%20%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9%20%D9%88%D8%A7%D9%84%D8%A5%D9%81%D8%AA%D8%A7%D8%A1%20%28%D9%86%D8%B3%D8%AE%D8%A9%20%D9%85%D9%86%D9%82%D8%AD%D8%A9%20%D9%85%D8%B1%D8%AA%D8%A8%D8%A9%20%D9%85%D9%81%D9%87%D8%B1%D8%B3%D8%A9%29/%D8%AA%D8%B4%D9%85%D9%8A%D8%AA%20%D8%A7%D9%84%D8%B9%D8%A7%D8%B7%D8%B3%20%D9%85%D9%86%20%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A1:/i766&d1101097&c&p1), lue le 23/12/2026). Les deux formes sont copiées des recueils avec leurs voyelles : Abû Dâwûd 317 et al-Bukhârî 3773, deux paroles dites à
+'Â'icha.
 
 ## La page de classe
 

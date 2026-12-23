@@ -7,8 +7,7 @@ Les livres suivent les seances des 6 a 9 ans : une lecon du programme, une lecon
 (« ج ح · خ, puis… »). Une revision du livre va a la premiere consolidation ou toutes ses lecons ont ete faites ; s'il n'y en a pas, on relit les lecons. Rien ne se repete, rien ne manque, tout reste dans l'ordre.
 Une plage se dit en lecon et en lignes, les memes pour tous ; la page depend de la taille des mots (la premiere page de la lecon, dans le livre de l'age).
 A l'etape 4, la classe ouvre le Coran aux grands mots, a la page du premier verset de la seance.
-Le jour ou le programme donne son nom a une regle, la classe ouvre bien la page qui la nomme. Une seule exception, qui vient du programme : apres 10 ans, il nomme la regle 1 et relit « les 28 lettres » avant
-que la classe les ait toutes apprises (seance 15, 12 ou 6 de l'etape 1). Le livre attend : cette revision va a la derniere consolidation de l'etape.
+Le jour ou le programme donne son nom a une regle, la classe ouvre bien la page qui la nomme, a tout age (depuis le 23/12/2026 : la revision des 28 lettres est a la derniere consolidation de l'etape 1, des 10 ans).
 """
 import json, os, re
 
@@ -93,7 +92,7 @@ def plages():
                 depuis = faites
             for r in nommees:
                 assert "regle" in U[REGLES[r][1]], f"la partie {REGLES[r][1]} du livre {LIVRE[e]} ne nomme plus sa regle"
-                assert any(q.get("partie") == REGLES[r][1] for q in Q) or r == 1 and age != "6-9 ans", f"{age}, etape {e}, seance {seance} : la regle {r} recoit son nom, mais pas dans ce que la classe ouvre"
+                assert any(q.get("partie") == REGLES[r][1] for q in Q), f"{age}, etape {e}, seance {seance} : la regle {r} recoit son nom, mais pas dans ce que la classe ouvre"
             L.append({"seance": seance, "sorte": sorte, "plages": Q})
         assert faites == len(lecons[e]) and f"R{revues + 1}" not in U, f"{age}, etape {e} : il manque {len(lecons[e]) - faites} lecons, ou une revision"
         assert all(x["plages"] for x in L), f"{age}, etape {e} : une seance sans rien a ouvrir"

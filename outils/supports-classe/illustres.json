@@ -27,28 +27,28 @@
    }
   },
   "attestation-1": {
-   "ar": "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+   "ar": "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
    "lit": "Ash-hadu an lâ ilâha illa-llâhu wahdahu lâ sharîka lah",
    "fr": "J'atteste qu'il n'y a de divinité digne d'être adorée qu'Allah, seul, sans associé",
    "lignes": {
     "enfants": [
-     132,
+     128,
      [
-      "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ",
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
       "وَحْدَهُ لَا شَرِيكَ لَهُ"
      ]
     ],
     "adolescents": [
      126,
      [
-      "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ",
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
       "وَحْدَهُ لَا شَرِيكَ لَهُ"
      ]
     ],
     "adultes": [
      106,
      [
-      "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ",
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
       "وَحْدَهُ لَا شَرِيكَ لَهُ"
      ]
     ]
@@ -137,7 +137,7 @@
    }
   },
   "ouverture-2": {
-   "ar": "وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ",
+   "ar": "وَتَعَالَى جَدُّكَ، وَلَا إِلَٰهَ غَيْرُكَ",
    "lit": "Wa ta'âlâ jadduk, wa lâ ilâha ghayruk",
    "fr": "Élevée soit Ta majesté, et il n'y a de divinité digne d'être adorée que Toi",
    "lignes": {
@@ -145,21 +145,21 @@
      150,
      [
       "وَتَعَالَى جَدُّكَ",
-      "وَلَا إِلَهَ غَيْرُكَ"
+      "وَلَا إِلَٰهَ غَيْرُكَ"
      ]
     ],
     "adolescents": [
      126,
      [
       "وَتَعَالَى جَدُّكَ",
-      "وَلَا إِلَهَ غَيْرُكَ"
+      "وَلَا إِلَٰهَ غَيْرُكَ"
      ]
     ],
     "adultes": [
      106,
      [
       "وَتَعَالَى جَدُّكَ",
-      "وَلَا إِلَهَ غَيْرُكَ"
+      "وَلَا إِلَٰهَ غَيْرُكَ"
      ]
     ]
    }
@@ -193,7 +193,7 @@
    }
   },
   "basmala": {
-   "ar": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",
+   "ar": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
    "lit": "Bismi-llâhi-r-rahmâni-r-rahîm",
    "fr": "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux",
    "lignes": {
@@ -201,19 +201,19 @@
      150,
      [
       "بِسْمِ اللَّهِ",
-      "الرَّحْمَنِ الرَّحِيمِ"
+      "الرَّحْمَٰنِ الرَّحِيمِ"
      ]
     ],
     "adolescents": [
-     126,
+     120,
      [
-      "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ"
+      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
      ]
     ],
     "adultes": [
      106,
      [
-      "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ"
+      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
      ]
     ]
    }
@@ -368,6 +368,34 @@
     ]
    }
   },
+  "tawwabin": {
+   "ar": "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ، وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ",
+   "lit": "Allâhumma-j'alnî mina-t-tawwâbîn, wa-j'alnî mina-l-mutatahhirîn",
+   "fr": "Ô Allah, fais de moi l'un de ceux qui se repentent souvent, et fais de moi l'un de ceux qui se purifient",
+   "lignes": {
+    "enfants": [
+     115,
+     [
+      "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ",
+      "وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ"
+     ]
+    ],
+    "adolescents": [
+     115,
+     [
+      "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ",
+      "وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ",
+      "وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ"
+     ]
+    ]
+   }
+  },
   "tachahhoud-1": {
    "ar": "التَّحِيَّاتُ لِلَّهِ، وَالصَّلَوَاتُ، وَالطَّيِّبَاتُ",
    "lit": "At-tahiyyâtu lillâh, wa-s-salawâtu, wa-t-tayyibât",
@@ -455,14 +483,14 @@
    }
   },
   "tachahhoud-4": {
-   "ar": "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
+   "ar": "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
    "lit": "Ash-hadu an lâ ilâha illa-llâh, wa ash-hadu anna Muhammadan 'abduhu wa rasûluh",
    "fr": "J'atteste qu'il n'y a de divinité digne d'être adorée qu'Allah, et j'atteste que Muhammad est Son serviteur et Son messager",
    "lignes": {
     "enfants": [
      128,
      [
-      "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ",
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
       "وَأَشْهَدُ أَنَّ مُحَمَّدًا",
       "عَبْدُهُ وَرَسُولُهُ"
      ]
@@ -470,7 +498,7 @@
     "adolescents": [
      104,
      [
-      "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ",
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
       "وَأَشْهَدُ أَنَّ مُحَمَّدًا",
       "عَبْدُهُ وَرَسُولُهُ"
      ]
@@ -478,7 +506,7 @@
     "adultes": [
      97,
      [
-      "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ",
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
       "وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ"
      ]
     ]
@@ -655,26 +683,27 @@
    }
   },
   "inv-2": {
-   "ar": "بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ",
-   "lit": "Bismillâhi awwalahu wa âkhirah",
+   "ar": "بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ",
+   "lit": "Bismillâhi fî awwalihi wa âkhirih",
    "fr": "Au nom d'Allah, au début et à la fin",
    "lignes": {
     "enfants": [
      150,
      [
-      "بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ"
+      "بِسْمِ اللَّهِ",
+      "فِي أَوَّلِهِ وَآخِرِهِ"
      ]
     ],
     "adolescents": [
      126,
      [
-      "بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ"
+      "بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ"
      ]
     ],
     "adultes": [
      106,
      [
-      "بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ"
+      "بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ"
      ]
     ]
    }
@@ -1080,54 +1109,54 @@
    }
   },
   "inv-18": {
-   "ar": "رَّبِّ ٱرۡحَمۡهُمَا كَمَا رَبَّيَانِي صَغِيرࣰا",
+   "ar": "رَبِّ ٱرۡحَمۡهُمَا كَمَا رَبَّيَانِي صَغِيرࣰا",
    "lit": "Rabbi-rhamhumâ kamâ rabbayânî saghîrâ",
    "fr": "Seigneur, fais-leur miséricorde comme ils m'ont élevé quand j'étais petit",
    "lignes": {
     "enfants": [
      150,
      [
-      "رَّبِّ ٱرۡحَمۡهُمَا",
+      "رَبِّ ٱرۡحَمۡهُمَا",
       "كَمَا رَبَّيَانِي صَغِيرࣰا"
      ]
     ],
     "adolescents": [
      126,
      [
-      "رَّبِّ ٱرۡحَمۡهُمَا",
+      "رَبِّ ٱرۡحَمۡهُمَا",
       "كَمَا رَبَّيَانِي صَغِيرࣰا"
      ]
     ],
     "adultes": [
      106,
      [
-      "رَّبِّ ٱرۡحَمۡهُمَا",
+      "رَبِّ ٱرۡحَمۡهُمَا",
       "كَمَا رَبَّيَانِي صَغِيرࣰا"
      ]
     ]
    }
   },
   "inv-19": {
-   "ar": "رَّبِّ زِدۡنِي عِلۡمࣰا",
+   "ar": "رَبِّ زِدۡنِي عِلۡمࣰا",
    "lit": "Rabbi zidnî 'ilmâ",
    "fr": "Seigneur, augmente ma science",
    "lignes": {
     "enfants": [
      150,
      [
-      "رَّبِّ زِدۡنِي عِلۡمࣰا"
+      "رَبِّ زِدۡنِي عِلۡمࣰا"
      ]
     ],
     "adolescents": [
      126,
      [
-      "رَّبِّ زِدۡنِي عِلۡمࣰا"
+      "رَبِّ زِدۡنِي عِلۡمࣰا"
      ]
     ],
     "adultes": [
      106,
      [
-      "رَّبِّ زِدۡنِي عِلۡمࣰا"
+      "رَبِّ زِدۡنِي عِلۡمࣰا"
      ]
     ]
    }
@@ -1220,6 +1249,13 @@
      "geste": "Et on continue :",
      "groupe": 3,
      "parole": "attestation-2"
+    },
+    {
+     "moment": "À la fin",
+     "dessin": "fini",
+     "geste": "Puis :",
+     "groupe": 3,
+     "parole": "tawwabin"
     },
     {
      "moment": "Dans l'ordre",
@@ -1455,8 +1491,7 @@
      "moment": "Avec les autres",
      "dessin": "saluer",
      "geste": "Quand on rencontre quelqu'un, on dit :",
-     "parole": "inv-4",
-     "confirmer": true
+     "parole": "inv-4"
     },
     {
      "moment": "Avec les autres",
@@ -1469,7 +1504,9 @@
      "dessin": "entendre",
      "geste": "Quand quelqu'un éternue et dit « Al-hamdu lillâh », on lui répond :",
      "parole": "inv-6",
-     "note": "À une femme, on dit : yarhamuki-llâh."
+     "note": "À une femme, on dit :",
+     "noteAr": "يَرْحَمُكِ اللَّهُ",
+     "noteLit": "Yarhamuki-llâh"
     },
     {
      "moment": "Avec les autres",
@@ -1482,7 +1519,9 @@
      "dessin": "cadeau",
      "geste": "Pour remercier quelqu'un, on dit :",
      "parole": "inv-8",
-     "note": "À une femme, on dit : jazâki-llâhu khayran."
+     "note": "À une femme, on dit :",
+     "noteAr": "جَزَاكِ اللَّهُ خَيْرًا",
+     "noteLit": "Jazâki-llâhu khayran"
     },
     {
      "moment": "Au lever et au coucher",
@@ -1500,8 +1539,7 @@
      "moment": "À la maison",
      "dessin": "porte-fermee",
      "geste": "Avant d'entrer aux toilettes, on dit :",
-     "parole": "inv-11",
-     "confirmer": true
+     "parole": "inv-11"
     },
     {
      "moment": "À la maison",
@@ -1544,15 +1582,13 @@
      "moment": "Dans le cœur",
      "dessin": "parents",
      "geste": "Pour ses parents, on dit :",
-     "parole": "inv-18",
-     "confirmer": true
+     "parole": "inv-18"
     },
     {
      "moment": "Dans le cœur",
      "dessin": "livre",
      "geste": "Pour demander le savoir, on dit :",
-     "parole": "inv-19",
-     "confirmer": true
+     "parole": "inv-19"
     }
    ]
   }
@@ -1615,6 +1651,15 @@
      [
       "Livret du cheikh Ibn Baz en anglais, point 13",
       "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "tawwabin": {
+    "sens": "O Allah, make me one of those who constantly repent, and one of those who constantly purify themselves",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 9",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
      ]
     ]
    },
@@ -2043,6 +2088,10 @@
       "geste": "Then continue:"
      },
      {
+      "moment": "At the end",
+      "geste": "Then say:"
+     },
+     {
       "moment": "In order",
       "geste": "Washing once is enough; three times is best. Wipe the head and ears only once. Keep to this order, without a long break."
      }
@@ -2195,7 +2244,7 @@
      {
       "moment": "With others",
       "geste": "When someone sneezes and says “Al-hamdu lillâh”, reply:",
-      "note": "To a woman or a girl, say: yarhamuki-llâh."
+      "note": "To a woman or a girl, say:"
      },
      {
       "moment": "With others",
@@ -2204,7 +2253,7 @@
      {
       "moment": "With others",
       "geste": "To thank someone, say:",
-      "note": "To a woman or a girl, say: jazâki-llâhu khayran."
+      "note": "To a woman or a girl, say:"
      },
      {
       "moment": "Waking and sleeping",

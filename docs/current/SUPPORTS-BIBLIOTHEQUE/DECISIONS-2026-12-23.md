@@ -1,0 +1,56 @@
+# Les supports : ce qui est décidé le 23/12/2026
+
+**À lire avant toute question sur un livre.** Une décision déjà prise ne se redemande jamais. Deux sources :
+
+- **Le directeur**, sur sa page « À relire par le directeur » (https://claude.ai/artifact/CgdA4fsFnvGkPJSuzvDGUB, collection `relecture`), entre 21:06 et 21:11 UTC. Ses mots sont recopiés tels quels.
+- **Le pilote**, à 21:34 UTC, pour le reste, sur délégation du directeur du même soir : « J'ai commenté ce que je pouvais sur le programme, le reste tu arbitres pour le bien des élèves... » (session du pilote, 21:19 UTC, événement
+  `a202ebbf-52b7-8414-aa00-92711227ff22`, relu à la source). Le directeur peut revenir sur chacune : un crayon l'attend à côté, sur sa page.
+
+## 1. Les réponses du directeur, mot pour mot
+
+| La question | Sa réponse | Ce qui est fait |
+|---|---|---|
+| Après l'attestation, faut-il enseigner aussi « Allâhumma-j'alnî mina-t-tawwâbîn… » ? | « Oui, dès le début » | Une page de plus aux ablutions, à tout âge ; groupe 3 des paroles, avec l'attestation |
+| Ajouter le petit alif sur « إِلَٰهَ » et « الرَّحْمَٰنِ » ? | « Oui, l'ajouter » | Partout dans la prière et les ablutions |
+| Dans quel ordre, les six demandes de l'assise ? | « L'ordre du livret » | `CONTENU-PRIERE-ET-ABLUTIONS.md`, 2.5 |
+| « Prie sur Muhammad » : garder cette traduction ? | « Garder « prie sur » » | Rien ne change |
+| La partie « La prière » | « J'ai relu la prière » | Relue |
+| Quand on a oublié « Bismillâh » au début | « à corriger », avec sa note : « بسم الله في أوله وآخره » | La page dit « بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ » (at-Tirmidhî 1858, Ibn Mâjah 3264) |
+| Pour les plus petits : le salut entier, ou « As-salâmu 'alaykum » seul ? | « Le salut entier, pour tous » | La page le disait déjà |
+| « khubuth » ou « khubth » ? | « « khubuth », comme sur la page » | Rien ne change |
+| Enlever le petit signe sur les deux pages « Rabbi » ? | « Oui, l'enlever sur ces deux pages » | Enlevé sur ces deux pages seulement |
+| La partie « Les invocations » | « J'ai relu les invocations » | Relue |
+| Neuf règles portent leur nom arabe : ces noms sont-ils justes ? | « Oui, tous » | Rien ne change |
+| Les mots du livre des voyelles | « À regarder d'abord » (19 groupes), et les leçons 9 et 10 avec la révision 5 (3 groupes) : relus | 22 groupes relus sur 182 ; il en reste 160 |
+| Autre chose à dire ? | « سجود التلاوة. الأذان وكيفيتها، الإقامة. » | Trois contenus à écrire, avec leurs sources, puis à lui faire relire avant toute mise en ligne |
+
+## 2. Les décisions du pilote, sur délégation du directeur
+
+| | Le point | La décision |
+|---|---|---|
+| A | La révision des 28 lettres, dès 10 ans | À la dernière séance de l'étape 1 (`PROGRAMME-SEANCE-PAR-SEANCE.md`) |
+| B | Écrire dans le programme la page à ouvrir à chaque séance | Attendre la relecture des « Voyelles ». L'application se sert de la liste `outils/supports-classe/livres/plages.json` |
+| C | Deux précisions dans le document de la prière | Oui : « Allâhu akbar » avant de s'asseoir pour le tachahhoud ; le tachahhoud en entier d'abord, à la dernière assise |
+| D | L'ordre des voyelles | Celui du programme |
+| E | Le ya à la fin d'un mot | Sans points, comme dans le Mushaf |
+| F | Les trois ajouts de « Lire dans le Coran » | Gardés : commencer par un verbe, les dix chiffres arabes, la hamza posée sur une lettre |
+| G | Devant une hamza | Quatre temps (Hidâyat al-qârî, tome 1, pages 281 et 284 ; cinq est juste aussi) |
+| H | L'anglais | Fermé : seul le français s'ouvre |
+| I | Les ablutions | S'ouvrent en français quand la page « dès le début » y est, et qu'un second agent a comparé chaque parole à sa source |
+| J | Les 160 groupes de mots des voyelles | En tête de la page du directeur, par paquets de vingt. **Le livre reste fermé** jusqu'à leur relecture |
+| K | Al-Bayyina, verset 4 | Entier, tel quel, sur une seule page |
+| L | Les paroles dites à une femme (« yarhamuki-llâh », « jazâki-llâhu khayran ») | Ajoutées en arabe, sous l'autre forme (`INVOCATIONS-QUOTIDIENNES.md`) |
+| M | Al-Mâ'ûn, 7, dans la liste de la règle 8 | Enlevé ; 52 endroits, dont 12 « clair » (`EVALUATIONS.md`) |
+| N | L'adhân, l'iqâma, la prosternation de récitation | À écrire avec leurs sources, puis sur sa page avant toute mise en ligne |
+
+## 3. Ce qui s'ouvre, livre par livre
+
+Chaque livre a sa ligne, visible ou non, dans la Bibliothèque de l'application.
+
+| Livre | Quand il s'ouvre |
+|---|---|
+| Le Coran aux grands mots, Les lettres, Lire dans le Coran, La prière, Les invocations | Dès que le lot est en ligne |
+| Les ablutions | Après la comparaison de la ligne I |
+| Les voyelles | Fermé, jusqu'à la relecture des 160 groupes |
+
+Rien ne fusionne sans le pilote.

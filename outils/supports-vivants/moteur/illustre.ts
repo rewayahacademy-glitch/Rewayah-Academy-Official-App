@@ -12,7 +12,7 @@ import { Moment, moment, MOMENTS } from "../supports/classe/moments";
 
 export type Livre3 = "ablutions" | "priere" | "invocations";
 type Parole = { ar: string; lit: string; fr: string; lignes: Record<string, [number, string[]]> };
-type Page = { moment: string; dessin: string; geste: string; parole?: string; fois?: number; passage?: string; note?: string; confirmer?: boolean };
+type Page = { moment: string; dessin: string; geste: string; parole?: string; fois?: number; passage?: string; note?: string; /** La même parole, dite à une femme. */ noteAr?: string; noteLit?: string };
 /** Les langues des phrases (pilote, 23/12/2026) : le français et l'anglais, écrit directement en anglais (`outils/supports-classe/anglais.py`). Les pages, les dessins, les paroles et leur lecture ne changent pas. */
 export type Langue = "fr" | "en";
 type Phrases = Pick<Page, "moment" | "geste" | "passage" | "note">;
@@ -64,7 +64,7 @@ export const pageIllustree = (I: Illustres, livre: Livre3, langue: Langue, i: nu
   if (P.passage) { const p = el("p", "passage-i"), b = el("b", "", I.paroles.takbir.ar); b.lang = "ar"; b.dir = "rtl"; p.append(el("span", "", P.passage), b); z.append(p); }
   if (P.dessin === "ordre") z.append(ordre(I, q, langue)); else if (P.dessin === "unites") z.append(unites(I, langue)); else { const a = el("div", "arche-i"); a.innerHTML = svg(dessin(P.dessin, q, langue)); z.append(a); }
   z.append(texte(`geste-i${P.parole ? "" : " seul"}`, P.geste));
-  if (P.parole) { const R = I.paroles[P.parole], [taille, X] = R.lignes[age], d = el("div", "parole-i"); d.lang = "ar"; d.dir = "rtl"; d.style.setProperty("--t", String(taille)); X.forEach((l) => d.append(el("div", "", l))); z.append(d); if (P.fois) z.append(fois(P.fois, eau, langue)); if (lecture) z.append(lue(R.lit), texte("sens-i", langue === "fr" ? R.fr : I.en.paroles[P.parole].sens)); if (P.note) z.append(texte("note-i", P.note)); }
+  if (P.parole) { const R = I.paroles[P.parole], [taille, X] = R.lignes[age], d = el("div", "parole-i"); d.lang = "ar"; d.dir = "rtl"; d.style.setProperty("--t", String(taille)); X.forEach((l) => d.append(el("div", "", l))); z.append(d); if (P.fois) z.append(fois(P.fois, eau, langue)); if (lecture) z.append(lue(R.lit), texte("sens-i", langue === "fr" ? R.fr : I.en.paroles[P.parole].sens)); if (P.note) z.append(texte("note-i", P.note)); if (P.noteAr) { const f = el("p", "parole-i femme-i", P.noteAr); f.lang = "ar"; f.dir = "rtl"; z.append(f); if (lecture && P.noteLit) z.append(lue(P.noteLit)); } }
   else if (P.fois) z.append(fois(P.fois, eau, langue));
   const pied = el("div", "pied-i"); pied.append(cadre.numero); z.append(pied, cadre.bord()); return z;
 };

@@ -38,6 +38,7 @@ PAROLES = {
     "louange": ("ربنا ولك الحمد", None),
     "sujud": ("سبحان ربي الاعلي", None),
     "pardon": ("رب اغفر لي", None),
+    "tawwabin": ("اللهم اجعلني من التوابين", [0, 1], "Allâhumma-j'alnî mina-t-tawwâbîn, wa-j'alnî mina-l-mutatahhirîn.", "Ô Allah, fais de moi l'un de ceux qui se repentent souvent, et fais de moi l'un de ceux qui se purifient."),
     "tachahhoud-1": ("التحيات لله", [0, 1, 2], "At-tahiyyâtu lillâh, wa-s-salawâtu, wa-t-tayyibât.", "Les salutations sont à Allah, ainsi que les prières et les bonnes paroles."),
     "tachahhoud-2": ("التحيات لله", [3], "As-salâmu 'alayka ayyuha-n-nabiyyu wa rahmatu-llâhi wa barakâtuh.", "Que la paix soit sur toi, ô Prophète, ainsi que la miséricorde d'Allah et Ses bénédictions."),
     "tachahhoud-3": ("التحيات لله", [4], "As-salâmu 'alaynâ wa 'alâ 'ibâdi-llâhi-s-sâlihîn.", "Que la paix soit sur nous et sur les serviteurs vertueux d'Allah."),
@@ -49,7 +50,7 @@ PAROLES = {
     "salut": ("السلام عليكم ورحمه الله", None),
 }
 # Le livre suit l'ordre de la priere ; l'eleve, lui, apprend le plus court d'abord. Le groupe de chaque parole (CONTENU-PRIERE-ET-ABLUTIONS.md, partie 4) ; la seance de chaque groupe est dans PROGRAMME-SEANCE-PAR-SEANCE.md.
-GROUPES = {"bismillah": 1, "takbir": 1, "amin": 1, "ruku": 2, "sujud": 2, "pardon": 2, "leve": 2, "louange": 2, "salut": 2, "refuge": 3, "basmala": 3, "attestation": 3, "ouverture": 3, "tachahhoud": 4, "salat": 5}
+GROUPES = {"bismillah": 1, "takbir": 1, "amin": 1, "ruku": 2, "sujud": 2, "pardon": 2, "leve": 2, "louange": 2, "salut": 2, "refuge": 3, "basmala": 3, "attestation": 3, "tawwabin": 3, "ouverture": 3, "tachahhoud": 4, "salat": 5}
 COUPEES = {"attestation": 2, "ouverture": 2, "tachahhoud": 4, "salat": 4}
 
 # ───────── Les pages : (moment, dessin, geste, parole, combien de fois, ce qu'on dit en changeant de position, une precision) ─────────
@@ -66,6 +67,7 @@ ABLUTIONS = [
     ("Les pieds", "pied-gauche", "Puis le pied gauche, de la même façon.", None, 3),
     ("À la fin", "fini", "Quand on a fini, on dit :", "attestation-1", 0),
     ("À la fin", "fini", "Et on continue :", "attestation-2", 0),
+    ("À la fin", "fini", "Puis :", "tawwabin", 0),  # « Oui, des le debut » (directeur, 23/12/2026)
     ("Dans l'ordre", "ordre", "Laver une fois suffit ; trois fois, c'est le plus complet. La tête et les oreilles : une seule fois. On garde cet ordre, sans longue pause.", None, 0),
 ]
 L, S = "En levant les mains, on dit :", "Sans lever les mains, on dit :"
@@ -109,8 +111,9 @@ INVOCATIONS = {
     15: ("mosquee-entree", "En entrant à la mosquée, on dit :"), 16: ("mosquee-sortie", "En sortant de la mosquée, on dit :"),
     17: ("colere", "Quand la colère monte, on dit :"), 18: ("parents", "Pour ses parents, on dit :"), 19: ("livre", "Pour demander le savoir, on dit :"),
 }
-# Trois lectures portent une precision, a dire a part.
-NOTES = {6: (" (à une femme : yarhamuki-llâh)", "À une femme, on dit : yarhamuki-llâh."), 8: (" (à une femme : jazâki)", "À une femme, on dit : jazâki-llâhu khayran."), 14: (", puis on salue ceux qui sont là", "Puis on salue ceux qui sont là.")}
+# Trois lectures portent une precision, a dire a part. Aux deux premieres, la forme dite a une femme : son arabe est dans la liste, sous l'autre (« <br>À une femme : »).
+FEMME = "À une femme, on dit :"
+NOTES = {6: (" (à une femme : yarhamuki-llâh)", FEMME), 8: (" (à une femme : jazâki-llâhu khayran)", FEMME), 14: (", puis on salue ceux qui sont là", "Puis on salue ceux qui sont là.")}
 
 # ───────── La taille de la parole et la fin des lignes ─────────
 LARGEUR, INTERLIGNE = 868, 1.66
@@ -120,6 +123,8 @@ AGES = {"enfants": (150, 640), "adolescents": (126, 520), "adultes": (106, 440)}
 COLLES = set("لا الا ان من علي وعلي ال في رحمه ورحمه عباد بسم باسمك ربي ايها اني يا لمن بعد ما كما رب ولا الذي سمع انك وبارك صل اشهد واشهد وان توكلت".split())
 # Une parole sans virgule, où l'on reprend pourtant son souffle : apres ces mots-la (comptes depuis le debut).
 PAUSES = {"inv-13": (2, 5)}
+# Une parole faite de deux demandes : une ligne pour chacune, a tout age, meme si le caractere est un peu plus petit.
+MOITIES = {"tawwabin": (4,)}
 
 
 def sans_virgules(ligne):
@@ -127,7 +132,7 @@ def sans_virgules(ligne):
     return ligne.rstrip("،").replace("،", " ")
 
 
-def composer(t, police, pauses=()):
+def composer(t, police, pauses=(), moities=()):
     """Les lignes de chaque age : le plus grand caractere qui tient, puis des lignes de longueurs proches, coupees de preference a une virgule."""
     M = t.split(" "); w = lambda x: police.getlength(sans_virgules(x), direction="rtl", language="ar") / 100
     pause = lambda b: M[b - 1].endswith("،") or b in pauses
@@ -138,8 +143,8 @@ def composer(t, police, pauses=()):
     R = {}
     for age, (haut, place) in AGES.items():
         meilleur = None
-        for n in range(1, min(6, len(M)) + 1):
-            for c in combinations(range(1, len(M)), n - 1):
+        for n in [len(moities) + 1] if moities else range(1, min(6, len(M)) + 1):
+            for c in [moities] if moities else combinations(range(1, len(M)), n - 1):
                 B = (0, *c, len(M)); m = max(W[a, b] for a, b in zip(B, B[1:])); taille = int(min(haut, LARGEUR / m, place / (n * INTERLIGNE)))
                 k = (cout(B) >= 40, -(taille // 8), -sum(pause(b) for b in B[1:-1]), n, cout(B))  # ne rien separer, puis la taille, puis les pauses en fin de ligne, puis peu de lignes, puis l'equilibre
                 if meilleur is None or k < meilleur[0]:
@@ -190,13 +195,21 @@ def invocations(depot):
         if not m:
             continue
         n, (_, quand, ar, lit, fr, source) = int(m[1]), [x.strip() for x in l.strip().strip("|").split(" | ")]
-        formes = [re.sub(r"^(Entier|Court|ou) : ", "", x).strip() for x in ar.split("<br>")]; dessin, geste = INVOCATIONS[n]; lit, note = lit.split(" ; court")[0].replace(" (ou : khubthi)", ""), ""
+        ar, _, femme = ar.partition("<br>À une femme : "); (dessin, geste), plus = INVOCATIONS[n], {}
         if n in NOTES:
-            if NOTES[n][0] not in lit:
+            entre, note = NOTES[n]
+            if entre not in lit or (note == FEMME) != bool(femme):
                 raise SystemExit(f"invocation {n} : la precision a change")
-            lit, note = lit.replace(NOTES[n][0], ""), NOTES[n][1]
-        R[f"inv-{n}"] = dict(ar=formes[0], lit=lit, fr=fr.rstrip("."))
-        P.append(dict(moment=moment, dessin=dessin, geste=geste, parole=f"inv-{n}", **({"note": note} if note else {}), **({"confirmer": True} if "à confirmer" in quand else {})))
+            lit, plus = lit.replace(entre, ""), dict(note=note)
+            if femme:  # la meme parole, a une voyelle pres : le ka devient ki
+                dit = entre[len(" (à une femme : "):-1]
+                if femme.replace("\u0650", "").replace("\u064e", "") != ar.replace("\u0650", "").replace("\u064e", "") or femme == ar:
+                    raise SystemExit(f"invocation {n} : la forme dite a une femme n'est pas la meme parole")
+                plus |= dict(noteAr=femme, noteLit=dit[0].upper() + dit[1:])
+        if "<br>" in ar or femme and n not in NOTES or "à confirmer" in quand:
+            raise SystemExit(f"invocation {n} : une forme de plus, ou un point a confirmer")
+        R[f"inv-{n}"] = dict(ar=ar, lit=lit, fr=fr.rstrip("."))
+        P.append(dict(moment=moment, dessin=dessin, geste=geste, parole=f"inv-{n}", **plus))
     if [p["parole"] for p in P] != [f"inv-{n}" for n in range(1, 20)]:
         raise SystemExit("la liste des invocations n'a pas ses dix-neuf paroles, dans l'ordre")
     return R, P
@@ -206,7 +219,7 @@ def main(depot, sortie):
     police = ImageFont.truetype(os.path.join(depot, "assets/fonts/UthmanicHafs-v-3.0.ttf"), 100, layout_engine=ImageFont.Layout.RAQM)
     R = paroles(depot); I, P = invocations(depot); R.update(I)
     for nom, r in R.items():
-        r["lignes"] = composer(r["ar"], police, PAUSES.get(nom, ()))
+        r["lignes"] = composer(r["ar"], police, PAUSES.get(nom, ()), MOITIES.get(nom, ()))
         for age, (_, X) in r["lignes"].items():
             assert " ".join(" ".join(X).split()) == r["ar"].replace("،", ""), (age, r["ar"])
     page = lambda T: [dict(moment=m, dessin=d, geste=g, groupe=GROUPES[p.split("-")[0]] if p else 1, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"passage": x[0]} if x and x[0] else {}), **({"note": x[1]} if len(x) > 1 else {})) for m, d, g, p, f, *x in T]

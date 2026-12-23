@@ -1,8 +1,8 @@
 # Le programme des bases, séance par séance
 
 > **ARBITRÉ le 13/11/2026 par l'architecte pédagogique, sur la décision du directeur du même jour. À relire par le directeur.** Le directeur peut corriger toute ligne à tout moment ; une correction datée de sa part l'emporte.
-> Ce fichier est **la commande du livre de lecture** (`CONTENUS-ATTENDUS.md`, partie 2) : le livre se rédige leçon par leçon dans cet ordre, et la colonne « Plage » se remplit quand il existe.
-> **Police (DÉCIDÉ 13/11).** Tout l'arabe de ce programme, et de tout écran qui l'affiche (plan, point de fin de séance, chemin), est de l'arabe de contenu : il s'affiche dans la police du Coran, UthmanicHafs ; seule l'interface garde Noto Sans Arabic (charte, partie 11). Le ya isolé s'y dessine sans points, comme dans le Mushaf : pour la leçon du ya (étape 1), à trancher par le directeur.
+> Ce fichier est **la commande du livre de lecture** (`CONTENUS-ATTENDUS.md`, partie 2) : le livre se rédige leçon par leçon dans cet ordre, et la colonne « Plage » se remplit quand il existe. Les livres existent depuis le 23/12/2026, et la liste des pages aussi (`outils/supports-classe/livres/plages.json`) ; elle s'écrira ici quand « Les voyelles » sera relu (pilote, 23/12/2026).
+> **Police (DÉCIDÉ 13/11).** Tout l'arabe de ce programme, et de tout écran qui l'affiche (plan, point de fin de séance, chemin), est de l'arabe de contenu : il s'affiche dans la police du Coran, UthmanicHafs ; seule l'interface garde Noto Sans Arabic (charte, partie 11). Le ya isolé s'y dessine sans points, comme dans le Mushaf. **DÉCIDÉ le 23/12/2026 par le pilote, sur délégation du directeur** : à la fin d'un mot, le ya reste sans points, comme dans le Mushaf ; seul, dans le livre des lettres, il garde ses deux points.
 > Toutes les valeurs (séances par semaine, leçons avant une consolidation, durée prévue de chaque étape, écart libre) sont dans `REGLAGES.md` ; ce fichier les applique.
 
 ## 1. La décision et ses règles
@@ -25,12 +25,14 @@
 - **Objectif principal** (ARBITRÉ 13/11, après l'audit) : chaque séance en a un seul ; c'est sur lui seul que « A suivi » écrit une observation « Acquis ». Les **objectifs touchés** sont travaillés aussi, mais ne reçoivent aucune observation.
 - **Codes des objectifs** : ceux de `EVALUATIONS.md`, parties 4.2 à 4.5 (l'objectif 1.3, par exemple, est le 3ᵉ objectif de l'étape 1). Étape 1 : 1.1 reconnaître les lettres dans le désordre et distinguer les formes proches ; 1.2 au début, au milieu, à la fin du mot ; 1.3 le point de sortie (règle 1) ; 1.4 épaisses et fines (règle 2). Étape 2 : 2.1 les voyelles brèves, le soukoun, le tanwin ; 2.2 brève ou longue (règle 3) ; 2.3 la chadda et la nasalisation (règle 4) ; 2.4 la qalqala (règle 5) ; 2.5 lire sans épeler. Étape 3 : 3.1 la fin du livre ; 3.2 une page du Mushaf ; 3.3 l'arrêt en fin de verset (règle 6) ; 3.4 le lam du nom d'Allah (règle 7). Étape 4 : 4.1 réciter de mémoire ; 4.2 garder les sourates apprises ; 4.3 les règles 1 à 7 en récitant ; 4.4 le noun sans voyelle et le tanwin (règle 8) ; 4.5 les allongements longs (règle 9).
 - **Règles** : les neuf règles du tajwid des bases (`EVALUATIONS.md`, 4.1 bis). « Imitée » : l'élève la répète sans qu'elle soit nommée ; « nommée » : elle reçoit son nom ce jour-là, **une seule fois par tranche d'âge** (règles 1 et 2 dans une consolidation de l'étape 1, pour toutes les tranches ; règle 9 à Al-Kâfirûn ; règle 8 à Al-Fîl) ; un chiffre seul : elle est pratiquée. Une règle n'est jamais interrogée en théorie.
+- **Les 28 lettres dans le désordre, dès 10 ans : à la dernière séance de l'étape 1 (DÉCIDÉ le 23/12/2026 par le pilote, sur délégation du directeur du même jour : « le reste tu arbitres pour le bien des élèves »).** Avant, cette révision et le nom de la règle 1 tombaient plus tôt (séances 15, 12 et 6), quand la classe n'avait pas encore appris toutes les lettres : il en manquait trois de 10 à 13 ans, cinq de 14 à 17 ans, neuf pour les adultes. Pour les 6 à 9 ans, rien ne change (séance 21).
 - **La hamza (ء)** est placée dans la première leçon, avec l'alif : **à relire par le directeur**.
 - **Matière secondaire** : selon la charte (partie 3.1) et `CONTENU-PRIERE-ET-ABLUTIONS.md`. Pour les 6 à 9 ans, rien avant la chadda ; puis Al-Fatiha, An-Nâs, Al-Falaq, Al-Ikhlâs, puis les paroles de la prière et les ablutions, en cinq groupes, du plus court au plus long. Dès 10 ans, Al-Fatiha dès la première semaine, puis le même ordre (durées plus courtes, laissées à l'enseignant, DÉCIDÉ 13/10 ; celles du tableau sont un repère). Toutes les durées appliquées ici sont celles de `REGLAGES.md` (matière secondaire). Elle se travaille surtout en consolidation, avec un court rappel à la fin des leçons ; elle ne bloque pas les étapes 1 à 3. Quand tout est appris : révision, invocations et adab (contenus attendus du directeur).
 - **Les paroles de la prière** se cochent comme les sourates, par groupe (les cinq groupes de `CONTENU-PRIERE-ET-ABLUTIONS.md`), par l'enseignant, pendant le cours ou depuis la fiche ; « coche du groupe prévue » marque la séance ; « Prêt pour l'examen » lit ces coches. Ce n'est pas une saisie du point de fin de séance (ARBITRÉ 13/11).
 - **« Coche prévue »** : la séance où l'enseignant devrait pouvoir cocher la sourate. À l'étape 4 seulement, une sourate non cochée à cette séance devient « À renforcer » sur l'objectif 4.1, lue à la séance suivante, sans message (charte, partie 5). Avant l'étape 4, une sourate non cochée n'écrit rien.
 - **« Petit bilan »** : placé à la dernière séance des étapes 1 à 3. Le système le propose plus tôt si les objectifs de l'étape sont acquis ; l'enseignant le confirme.
-- **Choix de contenu à relire par le directeur** : l'ordre des voyelles et des règles de l'étape 2 ; les sourates du juz 30 lues dans le Mushaf à l'étape 3 (87, 88, 93 à 98 : hors des 17 sourates, pour garder celles-ci à l'étape 4) ; la coupe d'Al-'Âdiyât en deux leçons pour les 6 à 9 ans.
+- **L'ordre des voyelles** est gardé (pilote, sur délégation du directeur, 23/12/2026).
+- **Choix de contenu à relire par le directeur** : l'ordre des règles de l'étape 2 ; les sourates du juz 30 lues dans le Mushaf à l'étape 3 (87, 88, 93 à 98 : hors des 17 sourates, pour garder celles-ci à l'étape 4) ; la coupe d'Al-'Âdiyât en deux leçons pour les 6 à 9 ans.
 - **Les dates** : jamais dans ce fichier. Le serveur les calcule pour chaque classe ; l'enfant de 6 à 9 ans ne voit ni date de séance ni durée (charte, partie 10 bis).
 
 ## 6-9 ans
@@ -188,10 +190,10 @@
 | 12 | Consolidation | Consolidation : relire les leçons 7, 8 | Leçons de la semaine | 1.1 | 1.3, 1.4 | 1, 2 | Al-Falaq ; coche prévue |
 | 13 | Leçon 9 | ف ق (ق près de ك) · ك ل | à fixer par le livre | 1.1 | 1.3, 1.4 | 2 ; 1 imitée | |
 | 14 | Leçon 10 | م ن | à fixer par le livre | 1.1 | 1.3 | 1 imitée | |
-| 15 | Consolidation | Consolidation : les 28 lettres dans le désordre, par familles de points de sortie ; la règle 1 reçoit son nom | Leçons de la semaine | 1.3 | 1.1, 1.4 | 2 ; 1 nommée | Al-Ikhlâs ; coche prévue |
+| 15 | Consolidation | Consolidation : relire les leçons 9, 10 | Leçons de la semaine | 1.1 | 1.3, 1.4 | 1, 2 | Al-Ikhlâs ; coche prévue |
 | 16 | Leçon 11 | ه و ي (ه près de ح ; le ya isolé : voir la note sur la police) | à fixer par le livre | 1.1 | 1.3 | 1 | |
 | 17 | Leçon 12 | La lettre au début, au milieu, à la fin du mot · Les lettres qui se ressemblent (ب ت ث, ج ح خ, د ذ, ر ز, س ش, ص ض, ط ظ, ع غ, ف ق) | à fixer par le livre | 1.2 | 1.1 |  | |
-| 18 | Consolidation | Révision générale de l'étape et petit bilan | Toute l'étape | 1.1 | 1.2, 1.3, 1.4 | 1, 2 | Prière, groupe 1 (« Allâhu akbar », « Âmîn », « Bismillâh ») ; gestes des ablutions et de la prière ; coche du groupe prévue |
+| 18 | Consolidation | Révision générale de l'étape et petit bilan : les 28 lettres dans le désordre, par familles de points de sortie ; la règle 1 reçoit son nom | Toute l'étape | 1.3 | 1.1, 1.2, 1.4 | 2 ; 1 nommée | Prière, groupe 1 (« Allâhu akbar », « Âmîn », « Bismillâh ») ; gestes des ablutions et de la prière ; coche du groupe prévue |
 
 ### Étape 2 · Lire avec les voyelles : 33 séances (22 leçons, 11 consolidations)
 
@@ -292,10 +294,10 @@
 | 9 | Consolidation | Consolidation : fines et épaisses ; la règle 2 reçoit son nom | Leçons de la semaine | 1.4 | 1.1, 1.3 | 1 ; 2 nommée | An-Nâs ; coche prévue |
 | 10 | Leçon 7 | ع غ (ع près de ء, غ près de خ) · ف ق (ق près de ك) | à fixer par le livre | 1.1 | 1.3, 1.4 | 2 ; 1 imitée | |
 | 11 | Leçon 8 | ك ل | à fixer par le livre | 1.1 | 1.3 | 1 imitée | |
-| 12 | Consolidation | Consolidation : les 28 lettres dans le désordre, par familles de points de sortie ; la règle 1 reçoit son nom | Leçons de la semaine | 1.3 | 1.1, 1.4 | 2 ; 1 nommée | Al-Falaq ; coche prévue |
+| 12 | Consolidation | Consolidation : relire les leçons 7, 8 | Leçons de la semaine | 1.1 | 1.3, 1.4 | 1, 2 | Al-Falaq ; coche prévue |
 | 13 | Leçon 9 | م ن · ه و ي (ه près de ح ; le ya isolé : voir la note sur la police) | à fixer par le livre | 1.1 | 1.3 | 1 | |
 | 14 | Leçon 10 | La lettre au début, au milieu, à la fin du mot · Les lettres qui se ressemblent (ب ت ث, ج ح خ, د ذ, ر ز, س ش, ص ض, ط ظ, ع غ, ف ق) | à fixer par le livre | 1.2 | 1.1 |  | |
-| 15 | Consolidation | Révision générale de l'étape et petit bilan | Toute l'étape | 1.1 | 1.2, 1.3, 1.4 | 1, 2 | Al-Ikhlâs ; coche prévue |
+| 15 | Consolidation | Révision générale de l'étape et petit bilan : les 28 lettres dans le désordre, par familles de points de sortie ; la règle 1 reçoit son nom | Toute l'étape | 1.3 | 1.1, 1.2, 1.4 | 2 ; 1 nommée | Al-Ikhlâs ; coche prévue |
 
 ### Étape 2 · Lire avec les voyelles : 27 séances (18 leçons, 9 consolidations)
 
@@ -381,10 +383,10 @@
 | 3 | Consolidation | Consolidation : relire les leçons 1, 2 | Leçons de la semaine | 1.1 | 1.3, 1.4 | 1, 2 | Al-Fatiha, versets 1 à 4 |
 | 4 | Leçon 3 | ر ز · س ش · ص ض (près de س et د : fines et épaisses côte à côte) | à fixer par le livre | 1.1 | 1.3, 1.4 | 1, 2 imitées | |
 | 5 | Leçon 4 | ط ظ (près de ت et ذ) · ع غ (ع près de ء, غ près de خ) | à fixer par le livre | 1.1 | 1.3, 1.4 | 1, 2 imitées | |
-| 6 | Consolidation | Consolidation : fines et épaisses ; la règle 2 reçoit son nom ; les 28 lettres dans le désordre, par familles de points de sortie ; la règle 1 reçoit son nom | Leçons de la semaine | 1.3 | 1.1, 1.4 | 1, 2 nommées | Al-Fatiha, versets 5 à 7 ; coche prévue |
+| 6 | Consolidation | Consolidation : fines et épaisses ; la règle 2 reçoit son nom | Leçons de la semaine | 1.4 | 1.1, 1.3 | 1 ; 2 nommée | Al-Fatiha, versets 5 à 7 ; coche prévue |
 | 7 | Leçon 5 | ف ق (ق près de ك) · ك ل · م ن | à fixer par le livre | 1.1 | 1.3, 1.4 | 1, 2 | |
 | 8 | Leçon 6 | ه و ي (ه près de ح ; le ya isolé : voir la note sur la police) · La lettre au début, au milieu, à la fin du mot · Les lettres qui se ressemblent (ب ت ث, ج ح خ, د ذ, ر ز, س ش, ص ض, ط ظ, ع غ, ف ق) | à fixer par le livre | 1.1 | 1.2, 1.3 | 1 | |
-| 9 | Consolidation | Révision générale de l'étape et petit bilan | Toute l'étape | 1.1 | 1.2, 1.3, 1.4 | 1, 2 | An-Nâs ; coche prévue |
+| 9 | Consolidation | Révision générale de l'étape et petit bilan : les 28 lettres dans le désordre, par familles de points de sortie ; la règle 1 reçoit son nom | Toute l'étape | 1.3 | 1.1, 1.2, 1.4 | 2 ; 1 nommée | An-Nâs ; coche prévue |
 
 ### Étape 2 · Lire avec les voyelles : 18 séances (12 leçons, 6 consolidations)
 
