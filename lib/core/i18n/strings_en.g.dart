@@ -281,6 +281,7 @@ class _Traductions$salle$en extends Traductions$salle$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$salle$entreeAppareils$en entreeAppareils = _Traductions$salle$entreeAppareils$en._(_root);
 	@override late final _Traductions$salle$pancarte$en pancarte = _Traductions$salle$pancarte$en._(_root);
 	@override late final _Traductions$salle$scenePause$en scenePause = _Traductions$salle$scenePause$en._(_root);
 	@override late final _Traductions$salle$passage$en passage = _Traductions$salle$passage$en._(_root);
@@ -4015,6 +4016,20 @@ class _Traductions$etat$motifs$en extends Traductions$etat$motifs$fr {
 	@override String get aucunEleve => 'The class had no students: no replacement and no postponement.';
 	@override String get classeFermee => 'The class is closed.';
 	@override String classeFermeeAvec({required Object motif}) => 'The class is closed: ${motif}';
+}
+
+// Path: salle.entreeAppareils
+class _Traductions$salle$entreeAppareils$en extends Traductions$salle$entreeAppareils$fr {
+	_Traductions$salle$entreeAppareils$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get deuxOuverts => 'Your microphone and camera are on';
+	@override String get microSeul => 'Your microphone is on, your camera is off';
+	@override String get cameraSeule => 'Your camera is on, your microphone is off';
+	@override String get deuxFermes => 'Your microphone and camera are off';
+	@override String get ouvrirMicro => 'Tap “Microphone” so the class can hear you.';
 }
 
 // Path: salle.pancarte

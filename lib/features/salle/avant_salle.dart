@@ -137,6 +137,10 @@ enum EtapeEntree {
   connexion,
 }
 
+/// Ce que la personne veut ouvrir en entrant : l'etat de ses deux
+/// interrupteurs, quand elle en a touche au moins un.
+typedef ReglagesEntree = ({bool micro, bool camera});
+
 /// L'avant-salle, a l'heure du SERVEUR.
 ///
 /// [ouvertureUtc] est une heure du serveur ; l'appareil peut avancer ou
@@ -157,10 +161,14 @@ class AvantSalleAncree extends ConsumerWidget {
     this.entree,
     this.nomClasse,
     this.onMicroChoisi,
+    this.onReglages,
   });
 
   /// Voir [AvantSalle.onMicroChoisi].
   final ValueChanged<String?>? onMicroChoisi;
+
+  /// Voir [AvantSalle.onReglages].
+  final ValueChanged<ReglagesEntree?>? onReglages;
 
   /// Voir [AvantSalle.entree].
   final EtapeEntree? entree;
@@ -206,6 +214,7 @@ class AvantSalleAncree extends ConsumerWidget {
         testerMateriel: testerMateriel,
         onRejoindre: onRejoindre,
         onMicroChoisi: onMicroChoisi,
+        onReglages: onReglages,
         onRetour: onRetour,
         horloge: ref.watch(horlogeAppareilProvider),
         tutoiement: tutoiement,
@@ -227,6 +236,7 @@ class AvantSalleAncree extends ConsumerWidget {
       testerMateriel: testerMateriel,
       onRejoindre: onRejoindre,
       onMicroChoisi: onMicroChoisi,
+      onReglages: onReglages,
       onRetour: onRetour,
       horloge: ref.watch(horlogeAppareilProvider),
       ancre: ancre,
@@ -258,12 +268,17 @@ class AvantSalle extends ConsumerStatefulWidget {
     this.entree,
     this.nomClasse,
     this.onMicroChoisi,
+    this.onReglages,
   });
 
   /// Le micro choisi pendant l'essai (`null` : aucun choix), juste avant
   /// [onRejoindre] : celui que la personne a entendu marcher est celui de la
   /// salle.
   final ValueChanged<String?>? onMicroChoisi;
+
+  /// Ce que disent les deux interrupteurs au moment de « Rejoindre la salle »,
+  /// juste avant [onRejoindre] ; `null` si la personne n'y a pas touche.
+  final ValueChanged<ReglagesEntree?>? onReglages;
 
   /// Le nom de la Classe de la seance, lu par la salle : montre sous le titre.
   /// `null` ou vide : rien n'est montre, jamais un nom invente.
@@ -538,6 +553,8 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   Future<void> _ouvrir({String? cameraId, String? microId}) async {
     final PistesEssai? avant = _pistes;
     avant?.niveau.removeListener(_surNiveau);
+    // Un autre appareil : l'essai repart, camera et micro ouverts.
+    _reglagesTouches = false;
     setState(() {
       _essai = EtatEssai.ouverture;
       _pistes = null;
@@ -586,6 +603,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
 
   Future<void> _arreterEssai() async {
     final PistesEssai? pistes = _pistes;
+    _reglagesTouches = false;
     pistes?.niveau.removeListener(_surNiveau);
     setState(() {
       _pistes = null;
@@ -595,9 +613,25 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     await pistes?.fermer();
   }
 
+  /// La personne a touche un des deux interrupteurs pendant cet essai.
+  bool _reglagesTouches = false;
+
+  /// L'etat des interrupteurs, tel qu'il est affiche ; `null` sans geste.
+  ReglagesEntree? _reglages() {
+    final PistesEssai? pistes = _pistes;
+    if (!_reglagesTouches || pistes is! PistesReglables) return null;
+    final PistesReglables r = pistes as PistesReglables;
+    return (
+      micro: !r.microCoupe,
+      camera: !r.cameraCoupee && !(pistes?.cameraRefusee ?? false),
+    );
+  }
+
   Future<void> _rejoindre() async {
     if (_entree) return;
     setState(() => _entree = true);
+    // Lu avant tout : sur iOS, l'essai est rendu avant l'entree.
+    final ReglagesEntree? reglages = _reglages();
     // SALLE-UX-1216 (16/12/2026, eleve sur iPhone : jeton rendu cinq fois par
     // le serveur, connexion jamais etablie) : sur iOS, la camera et le micro
     // de l'essai sont rendus AVANT l'entree, et l'entree attend qu'ils le
@@ -623,6 +657,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     }
     if (!mounted) return;
     widget.onMicroChoisi?.call(_microChoisi);
+    widget.onReglages?.call(reglages);
     widget.onRejoindre(
       id == null
           ? null
@@ -1259,6 +1294,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   _nomChoisi(cameras, nomsCameras, _cameraChoisie) ?? nomOuvert,
               actif: !cameraCoupee,
               onChange: (bool v) async {
+                _reglagesTouches = true;
                 await reglable.reglerCamera(actif: v);
                 if (mounted) setState(() {});
               },
@@ -1322,6 +1358,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               detail: _nomChoisi(micros, nomsMicros, pistes.microId),
               actif: !microCoupe,
               onChange: (bool v) async {
+                _reglagesTouches = true;
                 await reglable.reglerMicro(actif: v);
                 if (mounted) setState(() {});
               },

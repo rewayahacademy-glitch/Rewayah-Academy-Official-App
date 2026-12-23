@@ -1085,6 +1085,13 @@
     }
   },
   "salle": {
+    "entreeAppareils": {
+      "deuxOuverts": "الميكروفون والكاميرا مفتوحان",
+      "microSeul": "الميكروفون مفتوح والكاميرا مغلقة",
+      "cameraSeule": "الكاميرا مفتوحة والميكروفون مغلق",
+      "deuxFermes": "الميكروفون والكاميرا مغلقان",
+      "ouvrirMicro": "المس «الميكروفون» ليسمعك الفصل."
+    },
     "pancarte": {
       "premierArrive": "أنت أول من وصل.",
       "premierArriveTutoie": "أنت أول من وصل.",

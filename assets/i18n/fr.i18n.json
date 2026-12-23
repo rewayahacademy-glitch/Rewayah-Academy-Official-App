@@ -346,6 +346,13 @@
     "saisieVide": "Écrivez le prénom {prenom} pour confirmer"
   },
   "salle": {
+    "entreeAppareils": {
+      "deuxOuverts": "Votre micro et votre caméra sont ouverts",
+      "microSeul": "Votre micro est ouvert, votre caméra est fermée",
+      "cameraSeule": "Votre caméra est ouverte, votre micro est fermé",
+      "deuxFermes": "Votre micro et votre caméra sont fermés",
+      "ouvrirMicro": "Touchez «\u00a0Micro\u00a0» pour que la classe vous entende."
+    },
     "pancarte": {
       "premierArrive": "Vous êtes le premier arrivé.",
       "premierArriveTutoie": "Tu es le premier arrivé.",

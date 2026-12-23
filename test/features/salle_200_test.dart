@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart';
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
 import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
 import 'package:rewayah_academy/core/theme/app_gabarit.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
@@ -675,6 +676,10 @@ void main() {
             ),
           ],
         );
+        // Sans aucun geste, la phrase d'entree (« Votre micro et votre camera
+        // sont fermes », 23/12/2026) reste six secondes, puis s'en va.
+        await tester.pump(AppMouvement.annonceGesteMaintien);
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await atteignable(
           tester,

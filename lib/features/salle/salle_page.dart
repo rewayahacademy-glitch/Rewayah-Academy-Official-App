@@ -657,6 +657,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// avant chaque entree.
   String? _microChoisi;
 
+  /// Les interrupteurs de l'avant-salle au moment d'entrer (enseignant) ; `null`
+  /// : aucun geste, rien ne s'ouvre.
+  ReglagesEntree? _reglagesEntree;
+
   void _poserMicroChoisi() {
     if (_moteur case final MicroChoisiDeLaSalle moteur) {
       moteur.microChoisi = _microChoisi;
@@ -1533,6 +1537,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           interfaceGuidee: widget.interfaceGuidee,
         ),
       );
+      if (RoleSalle.depuis(acces.role) == RoleSalle.enseignant) {
+        await _appliquerReglagesEntree();
+      }
     } on EntreeInterrompue {
       // La salle a ete quittee pendant les essais du moteur (sortie, ecran
       // ferme) : ce n'est pas une panne, rien a dire.
@@ -2345,6 +2352,45 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         });
       }
     }
+  }
+
+  /// L'enseignant entre comme il s'est prepare (pilote, 23/12/2026, au nom du
+  /// directeur) : ses interrupteurs de l'avant-salle SONT son geste. Sans
+  /// geste, rien ne s'ouvre (regle du 25/10). Dans tous les cas, l'etat se lit
+  /// en haut, en une phrase : il ne parle jamais dans le vide.
+  Future<void> _appliquerReglagesEntree() async {
+    final ReglagesEntree? voulu = _reglagesEntree;
+    // Une seule fois : une reprise de l'appel garde l'etat de la salle.
+    _reglagesEntree = null;
+    if (voulu?.micro ?? false) await _basculerMicro(false);
+    if (!mounted) return;
+    if (voulu?.camera ?? false) await _basculerCamera(false);
+    // Un echec a deja sa phrase, avec quoi faire : elle ne se recouvre pas.
+    if (!mounted || _causeMicro != null || _erreurCamera != null) return;
+    final bool micro = voulu?.micro ?? false;
+    final bool camera = (voulu?.camera ?? false) && !_cameraAbsente;
+    _annoncer(
+      AnnonceGeste(
+        cle: _cleEtatEntree,
+        titre: switch ((micro, camera)) {
+          (true, true) => t.salle.entreeAppareils.deuxOuverts,
+          (true, false) => t.salle.entreeAppareils.microSeul,
+          (false, true) => t.salle.entreeAppareils.cameraSeule,
+          (false, false) => t.salle.entreeAppareils.deuxFermes,
+        },
+        message: micro ? '' : t.salle.entreeAppareils.ouvrirMicro,
+      ),
+    );
+  }
+
+  static const Key _cleEtatEntree = ValueKey<String>('entree-etat-appareils');
+
+  /// Des qu'il touche l'ecran, il a commence : la phrase d'entree ne recouvre
+  /// pas ce qu'il lit (320 px, texte double).
+  void _retirerEtatEntree() {
+    if (_annonce?.cle != _cleEtatEntree) return;
+    _finAnnonce?.cancel();
+    setState(() => _annonce = null);
   }
 
   Future<void> _basculerMicroUneFois(bool ouvert) async {
@@ -3178,6 +3224,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             vivante?.arreterSonnerie();
             // Le premier toucher relance le son, en silence.
             _debloquerSonAuToucher();
+            _retirerEtatEntree();
           },
           child: CoucheAnnonceGeste(
             // Le son bloque passe avant l'annonce d'un geste.
@@ -4052,6 +4099,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ),
         suitLeCours: _suitLesCours(session),
         onMicroChoisi: (String? micro) => _microChoisi = micro,
+        onReglages: (ReglagesEntree? r) => _reglagesEntree = r,
         onRejoindre: (ChoixCamera? camera) {
           _cameraChoisie = camera;
           setState(() {
