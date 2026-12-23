@@ -14,6 +14,7 @@ import 'package:rewayah_academy/core/capacites/notifications_supabase.dart'
 import 'package:rewayah_academy/core/contrats/contrats.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres/plateforme_livres_autre.dart';
 import 'package:rewayah_academy/core/magasin/portes_magasin.dart';
 import 'package:rewayah_academy/core/magasin/version_magasin.dart';
 import 'package:rewayah_academy/core/router/redirection.dart';
@@ -137,6 +138,15 @@ void main() {
         expect(redirectionMagasin(e.key), e.value);
       });
     }
+
+    test('les livres du Coran viennent du site, sans reglage', () {
+      expect(
+        '${adresseFichierWeb('livres/x.json')}',
+        '${VersionMagasin.origine}/livres/x.json',
+      );
+      VersionMagasin.poserPourEssai(active: false);
+      expect(adresseFichierWeb('livres/x.json'), isNull);
+    });
 
     test('un lien du telephone rend son chemin', () {
       String? chemin(String a) => cheminDuLienMagasin(Uri.parse(a));

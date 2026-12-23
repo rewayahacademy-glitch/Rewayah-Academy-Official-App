@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
+import 'package:rewayah_academy/core/communications/capacites_communication.dart';
+import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
 
+import '../features/com_messages/support_messages.dart';
 import '../fixtures/tuteur/foyers.dart';
 
 AccesBeneficiaire _coupe(String id, String prenom, {bool soi = false}) =>
@@ -40,8 +43,35 @@ class MonAccesCoupe implements PortMonAcces {
       _coupe('p-guardian', 'Yasmine', soi: true);
 }
 
+/// La conversation que le serveur ouvre deja entre une famille et la direction,
+/// sur le dossier de la personne connectee.
+FauxMessagesMetier messagesAvecLaDirection() => FauxMessagesMetier(
+  conversations: <String, List<ConversationPossible>>{
+    cleObjet(TypeObjetLie.dossier, 'p-guardian'): <ConversationPossible>[
+      ConversationPossible(
+        interlocuteur: const Participant(
+          id: 'p-direction',
+          nomAffiche: 'Direction',
+        ),
+        nature: NatureInterlocuteur.administration,
+        objet: ObjetLie(
+          type: TypeObjetLie.dossier,
+          id: 'p-guardian',
+          libelle: 'Dossier',
+        ),
+      ),
+    ],
+  },
+);
+
 /// Les surcharges de la famille en retard.
 List<Override> surchargesFamilleEnRetard() => <Override>[
+  portMessagesMetierProvider.overrideWithValue(messagesAvecLaDirection()),
+  portCapacitesCommunicationsProvider.overrideWithValue(
+    const CapacitesCommunicationsFixes(<CapaciteCommunication>{
+      CapaciteCommunication.ecrireDansFil,
+    }),
+  ),
   elevesDuFoyerProvider.overrideWith((Ref _) async => FoyersFictifs.foyerA),
   portAccesFoyerProvider.overrideWithValue(const AccesFoyerCoupe()),
   portMonAccesProvider.overrideWithValue(const MonAccesCoupe()),
