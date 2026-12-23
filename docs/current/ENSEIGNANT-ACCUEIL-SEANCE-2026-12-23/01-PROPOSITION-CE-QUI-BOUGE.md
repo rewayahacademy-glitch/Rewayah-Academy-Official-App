@@ -12,7 +12,7 @@ séance lorsqu'elle est ouverte ».
 
 | | Aujourd'hui | Proposé | Pourquoi | Ce qui ne bouge pas |
 | :-- | :-- | :-- | :-- | :-- |
-| **B. Le prochain cours d'abord** | Après un cours, la grande carte parle du cahier (ou du point) à écrire, et « À terminer » le répète juste dessous. Le cours suivant, dans 45 minutes, est une petite ligne plus bas. | La grande carte montre le prochain cours. Le cahier reste dans « À terminer », une seule fois, avec « Obligatoire » et son point rouge. | L'enseignant qui enchaîne deux classes voit d'abord celle qui arrive. | S'il n'y a plus de cours à venir, ou si « À terminer » n'a pas pu être lu, la carte garde le rappel, comme aujourd'hui : il ne se perd jamais. |
+| **B. Le prochain cours d'abord, s'il a lieu aujourd'hui** | Après un cours, la grande carte parle du cahier (ou du point) à écrire, et « À terminer » le répète juste dessous. Le cours suivant, dans 45 minutes, est une petite ligne plus bas. | Un autre cours aujourd'hui : il prend la grande carte, et le cahier reste dans « À terminer », avec « Obligatoire » et son point rouge. Prochain cours demain ou plus tard : le cahier garde la grande carte, et « Votre prochain cours est jeudi à 15:16. » se lit sous « Ma journée ». | L'enseignant qui enchaîne deux classes voit d'abord celle qui arrive ; celui qui a fini sa journée voit ce qui lui reste à écrire (précision du pilote, 23/12). | Si « À terminer » n'a pas pu être lu, la carte garde le rappel, comme aujourd'hui : il ne se perd jamais. |
 | **C. « Avant la classe » dit où l'on en est** | Une fois la salle ouverte : « La salle est ouverte », sans heure ni élèves. | « Début à 12:46, dans 8 min », puis le bloc « Avant de rentrer » de l'accueil : les élèves attendus et, quand l'application le sait, la page où la classe reprend. En retard : « Votre cours a commencé il y a 7 min. » | Le second « Rejoindre la salle » apporte quelque chose de plus que le premier. | Les deux étapes, le bouton, l'essai de la caméra et du micro, le conseil de Praxis. La page de l'élève. |
 | **D. L'annulation du jour avec les séances** | Au téléphone, « Annulée » se lit tout en bas, sous « Mes revenus ». Sur ordinateur, à droite, sous « Ma journée ». | Avec les séances : au-dessus du prochain cours si elle devait commencer avant lui, juste dessous sinon. | C'est ce qui change la journée. La même règle vaut déjà sur l'accueil de l'élève. | La carte « Annulée » elle-même, son motif, son lien. |
 
@@ -29,7 +29,10 @@ Dossier `docs/current/captures/E2E/ENSEIGNANT-ACCUEIL-SEANCE-3/`, en 390, 1280 e
 
 ## À savoir
 
-- La page où la classe reprend n'apparaît pas sur les images : les classes d'essai n'en ont pas. Elle est vérifiée par un test.
+- **D'où vient « On reprend page 42 »** : personne ne la saisit. L'application note seule la dernière page du Coran montrée à la
+  classe pendant une séance. Une classe qui n'a encore rien ouvert n'a pas cette ligne ; elle affiche les élèves seuls. Seul le Coran
+  est suivi : un autre document de la bibliothèque ne donne pas de page.
+- Le filet entre les deux lignes d'« Avant de rentrer » touchait le texte, sur l'accueil aussi : il a maintenant de l'air.
 - Les trois changements sont indépendants : le directeur peut dire oui à l'un et non à l'autre.
 - Laissé de côté : sur ordinateur, « Aujourd'hui » et « Retour » se suivent en haut de « Avant la classe ». « Aujourd'hui » est le
   chemin commun à toutes les pages ; l'enlever ici seulement ferait une exception.
