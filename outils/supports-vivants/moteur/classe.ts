@@ -18,9 +18,10 @@ type Page = [number, number[][]];
 type Taille = { large: number; n: number; debuts: Record<string, number>; P: Page[] };
 /**
  * Un livre de lecture (les lettres, puis les voyelles) : les séances du programme, dans l'ordre. `L3` : leçon 3 ; `R2` : révision 2. `regle` : le nom arabe de la règle, le jour où elle
- * le reçoit. `colonnes` : les lignes rangées en début, milieu, fin de mot. Dans une ligne, « =mot » est un mot du Mushaf : il garde son écriture et ses points.
+ * le reçoit. `colonnes` : les lignes rangées en début, milieu, fin de mot. Dans une ligne, « =mot » est un mot du Mushaf : il garde son écriture et ses points. `phrases` : les lignes qui
+ * sont un verset entier, ou une phrase entière du Coran, d'un signe d'arrêt à l'autre (`versets.py`), et leur verset. Tout le reste, ce sont des mots.
  */
-type Unite = { s: number; code: string; titre?: string; regle?: string; lettres?: string; colonnes?: [number, number]; lignes: string[] };
+type Unite = { s: number; code: string; titre?: string; regle?: string; lettres?: string; colonnes?: [number, number]; lignes: string[]; phrases?: Record<string, string> };
 /** Ses pages : séance, première ligne, dernière ligne. Les lignes sont les mêmes pour tous les âges, avec le même numéro. */
 type Lecture = { unites: Unite[]; pages: Record<Age, { n: number; debuts: Record<string, number>; P: [number, number, number][] }> };
 export type Classe = { tailles: Record<Age, Taille>; lettres: Lecture; voyelles: Lecture; formes: { points: Parameters<typeof ajouterPoints>[0]; descend: Parameters<typeof ajouterPoints>[1]; boites: Record<string, Boite> }; illustres: Illustres };
@@ -33,6 +34,8 @@ const enArabe = (n: number) => String(n).replace(/\d/g, (c) => "٠١٢٣٤٥٦٧
 
 const nomUnite = (u: Unite) => `${u.code[0] === "L" ? "Leçon" : "Révision"} ${u.code.slice(1)}`;
 
+/** Le blanc entre deux mots à lire un par un, en cadratins : le double d'un blanc ordinaire. */
+const ECART = 0.5;
 type Feuille = { titre: string | null; sous?: HTMLElement; legende?: string[]; lignes: (HTMLElement | string)[]; reperes: [string, string]; numero: number; arabe: boolean };
 /** Le titre d'une leçon, sous son numéro, sur une ligne : plus il est long, plus il est petit. */
 const sousTitre = (u: Unite) => { if (!u.titre) return undefined; const s = el("span", "sous-c", u.titre); s.style.setProperty("--s", Math.min(0.29, 8.4 / u.titre.length).toFixed(3)); return s; };
@@ -67,7 +70,7 @@ export class Livre {
   feuille(): Feuille {
     if (this.genre !== "coran") {
       const [q, a, b] = this.PL.P[this.i], u = this.unites[q - 1], nom = nomUnite(u), livre = GARDES[this.genre].titre;
-      if (this.genre === "voyelles") return { titre: a === 1 ? nom : null, sous: sousTitre(u), legende: u.regle && a === 1 ? [u.regle] : undefined, reperes: [`${nom} · lignes ${a} à ${b}`, livre], numero: this.i + 1, arabe: false, lignes: u.lignes.slice(a - 1, b).map((l, k) => this.ligne(l, a + k)) };
+      if (this.genre === "voyelles") return { titre: a === 1 ? nom : null, sous: sousTitre(u), legende: u.regle && a === 1 ? [u.regle] : undefined, reperes: [`${nom} · lignes ${a} à ${b}`, livre], numero: this.i + 1, arabe: false, lignes: u.lignes.slice(a - 1, b).map((l, k) => this.ligne(l, a + k, Boolean(u.phrases?.[a + k]))) };
       const lignes = u.lignes.slice(a - 1, b).map((l, k) => { const X = l.split(" "), d = el("div", `ligne-c lettres${X.some((x) => x.replace(/\u200d/g, "").length > 1) ? " mots" : ""}`); d.append(el("span", "rang-c", String(a + k))); X.forEach((x) => { const c = el("span", "case-c"); c.append(lettreRonde(x)); d.append(c); }); return d; });
       return { titre: a === 1 ? nom : null, sous: sousTitre(u), legende: u.colonnes && a <= u.colonnes[1] ? ["au début", "au milieu", "à la fin"] : u.regle && a === 1 ? [u.regle] : undefined, reperes: [`${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`, livre], numero: this.i + 1, arabe: false, lignes };
     }
@@ -80,10 +83,15 @@ export class Livre {
     return { titre: debut ? `سُورَةُ ${S.titre}` : null, reperes: [`سُورَةُ ${S.titre} ${versets}`, s === 1 ? "الجزء ١" : "الجزء ٣٠"], numero: this.i + 1, arabe: true, lignes };
   }
 
-  /** Une ligne du livre des voyelles : des lettres seules avec leur voyelle, plus grandes ; ou des syllabes et des mots, toujours sur la même ligne d'écriture. */
-  private ligne(l: string, rang: number) {
-    const X = l.split(" "), B = X.map((x) => this.C.formes.boites[x]), seules = X.length < 4 && X.every((x) => x[0] !== "=" && [...x].filter((c) => /\p{L}/u.test(c)).length === 1), k = seules ? 1.4 : 1.2;
-    const serre = Math.max(...B.map(([g, , d]) => d - g)) * k > (this.T.large - 0.7) / X.length - 0.4, d = el("div", `ligne-c lettres${serre ? " serre-c" : ""}`); d.style.setProperty("--k", String(k)); d.append(el("span", "rang-c", String(rang)));
+  /**
+   * Une ligne du livre des voyelles, toujours sur la même ligne d'écriture. Des lettres seules avec leur voyelle, plus grandes ; des syllabes et des mots, bien écartés, à lire un par un ;
+   * ou une phrase entière du Coran, d'un trait, sur un fond à elle (pilote, 23/12/2026 : un groupe de mots se présente « comme des mots, et non comme une phrase »).
+   */
+  private ligne(l: string, rang: number, phrase: boolean) {
+    const X = phrase ? [`=${l.split(" ").map((x) => x.slice(1)).join(" ")}`] : l.split(" "), B = X.map((x) => this.C.formes.boites[x]), L = B.map(([g, , d]) => d - g), n = X.length, encre = L.reduce((a, b) => a + b, 0), place = this.T.large - 0.7;
+    const seules = !phrase && n < 4 && X.every((x) => x[0] !== "=" && [...x].filter((c) => /\p{L}/u.test(c)).length === 1), k = seules ? 1.4 : phrase ? Math.min(1.2, (this.T.large - Math.max(0.35, this.T.large / 19) - 0.36) / encre) : Math.min(1.2, (place - ECART * (n - 1)) / encre);
+    // Des colonnes égales, tant que chaque mot tient dans la sienne ; sinon le blanc se partage, avec au moins `ECART` entre deux mots.
+    const serre = !phrase && Math.max(...L) * k > place / n - ECART, d = el("div", `ligne-c lettres${phrase ? " phrase-c" : serre ? " serre-c" : ""}`); d.style.setProperty("--k", k.toFixed(3)); if (serre) d.style.setProperty("--g", Math.max(ECART, (place - encre * k) / n).toFixed(3)); d.append(el("span", "rang-c", String(rang)));
     X.forEach((x, i) => { const c = el("span", "case-c"); c.append(seules ? ecrit(x, B[i], 96, 46) : ecrit(x, B[i], 112, 56)); d.append(c); }); return d;
   }
 
@@ -158,7 +166,7 @@ export const poserClasse = (el_: HTMLElement, C: Classe, coran: Sourate[]) => {
   };
   const peindre = () => {
     genre.peindre(); age.peindre(); version.peindre(); qui.hidden = !L.illustre; const N = version.z.querySelectorAll("button span"), G = L.age === "adultes" ? ["Homme", "Femme"] : ["Garçon", "Fille"]; N.forEach((x, k) => { x.textContent = G[k]; }); lecture.setAttribute("aria-pressed", String(L.lecture[L.age])); const W = Math.min(gauche.clientWidth || 340, 420); place.textContent = ""; place.append(L.dessiner(W, L.illustre ? 1e4 : Math.round(W * 1.72))); ou.textContent = L.i < 0 ? "Couverture" : `${L.i + 1} / ${L.total}`; ou.setAttribute("aria-label", L.i < 0 ? "La couverture" : `Page ${L.i + 1} sur ${L.total}`); suivante.disabled = L.i >= L.total - 1; avant.disabled = L.i < 0; remplir(); saut.value = L.i < 0 ? "garde" : L.chapitre;
-    const [, , fois] = AGES.find((a) => a[0] === L.age)!; dit.textContent = L.illustre ? DIT[L.illustre] : L.genre === "coran" ? `${["", "", "", "", "Quatre", "", "Six", "", "Huit"][L.T.n]} lignes par page, au lieu de quinze. Les mots sont ${fois} plus grands que dans le Coran d'aujourd'hui.` : L.genre === "voyelles" ? `Vingt-huit leçons et quatorze révisions, de la première voyelle à la lettre doublée. Chaque mot est pris dans le Coran de l'application, sans changer un signe. La ligne 3 est la même pour toute la classe.` : `Seize leçons et huit révisions, dans l'ordre du programme. Les mêmes lignes pour tous les âges, avec le même numéro : « ligne 3 » est la même pour toute la classe.`;
+    const [, , fois] = AGES.find((a) => a[0] === L.age)!; dit.textContent = L.illustre ? DIT[L.illustre] : L.genre === "coran" ? `${["", "", "", "", "Quatre", "", "Six", "", "Huit"][L.T.n]} lignes par page, au lieu de quinze. Les mots sont ${fois} plus grands que dans le Coran d'aujourd'hui.` : L.genre === "voyelles" ? `Vingt-huit leçons et quatorze révisions, de la première voyelle à la lettre doublée. Chaque mot est pris dans le Coran de l'application, sans changer un signe. Sur fond violet, une phrase entière du Coran ; sans fond, des mots à lire un par un.` : `Seize leçons et huit révisions, dans l'ordre du programme. Les mêmes lignes pour tous les âges, avec le même numéro : « ligne 3 » est la même pour toute la classe.`;
     const cle = `${L.genre}-${L.age}`, montree = L.illustre ? `${cle}-${L.femme}-${L.lecture[L.age]}` : cle; if (montree !== montre) {
       montre = montree; photos.textContent = ""; tout.textContent = ""; tout.hidden = !L.illustre;
       if (L.illustre) { toutes(); photos.append(photo(`${L.genre}-tel`, 390, 844, "Le téléphone de l'élève"), photo(`${L.genre}-tel-prof`, 390, 844, "Le téléphone de l'enseignant"), photo(`${L.genre}-prof`, 1280, 800, "L'ordinateur de l'enseignant")); }

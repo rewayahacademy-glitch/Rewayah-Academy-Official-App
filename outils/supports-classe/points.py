@@ -2,7 +2,8 @@
 """Ou sont les points de chaque lettre, dans la police du Coran, pour dessiner des ronds a leur place (directeur, 22/12/2026 : « des points ronds »).
 
 La police n'est ni ouverte ni modifiee (sa licence l'interdit) : on dessine la lettre, on regarde l'image, on note ou sont les losanges. La page dessine
-ensuite la lettre sans ses losanges, et pose des ronds. Jamais sur un mot du Mushaf (ecrit « =mot » dans les livres) : de lui, on ne mesure que la largeur.
+ensuite la lettre sans ses losanges, et pose des ronds. Jamais sur un mot du Mushaf (ecrit « =mot » dans les livres) : de lui, on ne mesure que la largeur. Un verset entier, ou une phrase entiere
+(versets.py), s'ecrit d'un trait : il se mesure d'un trait, sous le nom « =mot mot mot ».
 
     python3 points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf points.json lettres.json voyelles.json
 
@@ -12,6 +13,8 @@ import json, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as nd
+
+from versets import Versets
 
 E = 500  # la taille du dessin, en pixels pour un cadratin
 Z = "\u200d"
@@ -52,7 +55,8 @@ def losanges(a, x0, y0):
 
 def main(police, sortie, *livres):
     f = ImageFont.truetype(police, E, layout_engine=ImageFont.Layout.RAQM)
-    tous = [m for l in livres for u in json.load(open(l, encoding="utf8"))["unites"] for x in u["lignes"] for m in x.split(" ")]
+    M, lignes = Versets(), [x.split(" ") for l in livres for u in json.load(open(l, encoding="utf8"))["unites"] for x in u["lignes"]]
+    tous = [m for x in lignes for m in x] + ["=" + p for p in map(M.phrase, lignes) if p]
     notres = ["ء"] + [x for c in SEULES for x in formes(c)] + sorted({m for m in tous if m[0] != "=" and len(m.replace(Z, "")) > 1})
     R, B, D, ecarts = {}, {}, {}, []
     for t in dict.fromkeys(notres + sorted({m for m in tous if m[0] == "="})):

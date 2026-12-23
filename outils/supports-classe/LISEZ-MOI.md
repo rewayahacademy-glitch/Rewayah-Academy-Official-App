@@ -14,6 +14,7 @@ Des pages normales, que l'enseignant partage comme le Coran de l'application : s
 | `lettres.py`, `livres/lettres-*.json` | Contrôle le livre, et dit où finissent ses pages : 107 pour les enfants, 78 pour les adolescents, 54 pour les adultes |
 | `voyelles.json` | **Le livre des voyelles**, étape 2 du programme : vingt-huit leçons, quatorze révisions, 650 lignes, de la première voyelle à la lettre doublée. **À relire par un enseignant** |
 | `voyelles.py`, `livres/voyelles-*.json` | Contrôle le livre, et dit où finissent ses pages : 173 pour les enfants, 129 pour les adolescents, 87 pour les adultes |
+| `versets.py`, `livres/morceaux.json` | **La règle des morceaux de versets, et son contrôle.** Il écrit, pour chaque morceau : le verset, le premier et le dernier mot, ce qui vient avant et après |
 | `points.py`, `points.json` | La place des points ronds de chaque lettre et de chaque syllabe, et la largeur de chaque mot, mesurées sur une image. La police n'est ni ouverte ni modifiée |
 | `illustres.py`, `illustres.json` | **Les trois livres illustrés** : 13 pages pour les ablutions, 27 pour la prière, 19 pour les invocations. **À relire par un enseignant** |
 | `exporter.js` | Un livre en images, une par page : ce que la salle sait déjà partager |
@@ -56,6 +57,27 @@ Sept pages d'enfant sont plus longues, pour garder le verset entier : 105:1, 89:
 
 **Encore à faire relire par un enseignant** : ces quatre coupures, et les pages qui finissent juste avant « sauf » ou « ceux qui » (dix-huit, dont 103:2 et 95:5 chez les enfants). Ce sont toutes des fins de versets.
 
+## La règle des morceaux de versets (pilote, 23/12/2026)
+
+« C'est le risque le plus grave de tout ce chantier : un morceau de verset qui dit autre chose que le Coran. » Elle vaut pour tous les livres de lecture, dès l'écriture.
+
+```
+python3 versets.py controler                              # après toute correction d'un livre de lecture
+```
+
+1. **Un verset entier, ou une phrase coupée à un signe d'arrêt du Mushaf** (du début du verset ou d'un signe d'arrêt, jusqu'à la fin du verset ou à un signe d'arrêt). La page l'écrit d'un trait, sur un fond violet.
+2. **Tout le reste, ce sont des mots**, jamais une phrase : la page les écarte, sans fond, pour qu'on les lise un par un.
+3. **Des mots ne séparent jamais un « ne … pas », un « sauf », un « si » ou une question de ce qu'ils portent.** Le programme refuse ces petits mots dans le morceau ou juste avant lui. S'il en trouve un plus haut dans la même
+   phrase, il demande une relecture à la main, et la raison s'écrit dans `versets.py` (`PORTE`, `LOIN`).
+4. **Une ligne de mots pris à des endroits différents ne ressemble jamais à un verset** : ni un verset avec un mot changé, ni un verset avec un mot sauté. Le programme refuse les deux. Il ne voit pas une phrase née par hasard
+   (« yuhibbûna » puis « rabbanâ » se lisait « ils aiment notre Seigneur ») : ces lignes se relisent à la main.
+5. **Chaque mot est pris dans le Mushaf de l'application, au signe près**, et le programme note où chaque morceau commence et finit.
+6. **Tous les « mots » pris dans un verset vont sur la page « À relire par le directeur »**, avec leur verset : lui seul dit si le sens tient.
+
+**Passée sur les deux livres le 23/12.** Les lettres : aucun morceau de verset. Les voyelles : 35 versets entiers, 30 phrases, 190 groupes de mots, 102 lignes de mots sans suite. 159 lignes ont été refaites ce jour-là. La règle
+a trouvé ce que deux relectures avaient laissé : « yakûnu lî », dont le verset dit « comment serait-il pour moi ? » (3:40) ; « iyyâhu ta'budûn », dont le verset dit « si c'est Lui que vous adorez » (2:172) ; « yablugha majma'a », presque
+« ablugha majma'a » (18:60) ; « na'budu nasta'în », qui sautait « wa iyyâka » (1:5).
+
 ## Le livre des lettres
 
 ```
@@ -88,29 +110,31 @@ python3 voyelles.py livres voyelles.json livres            # refait les pages de
 - **Deux sortes de points.** Nos syllabes ont des points ronds (directeur, 22/12) ; un mot du Mushaf garde ses losanges, parce qu'on ne touche pas à son écriture. L'élève passe ainsi, sans rupture, du livre au Mushaf.
 - **Quinze lignes par séance**, toujours : d'abord ce qui est neuf, seul ; puis à côté de ce qu'on confond ; puis dans des mots ; à la fin, une ou deux lignes d'avant. La leçon 28 prend une ligne à chaque leçon :
   **sa ligne 14 vient de la leçon 14**, on sait donc où revenir. La révision 14, celle du petit bilan, n'a que des lignes jamais lues, rangées comme les objectifs de l'étape (2.1 à 2.5).
-- **Autant que possible, une ligne est un vrai morceau du Coran** : « a lam tara kayfa », « iyyâka na'budu », « lam yalid wa lam yûlad ». Les autres rapprochent deux mots qui se ressemblent.
+- **Dès qu'il sait lire assez, l'élève lit de vraies phrases du Coran**, sur fond violet : « lam yalid wa lam yûlad », « a lam nashrah laka sadrak », « iyyâka na'budu wa iyyâka nasta'în ». Le reste, ce sont des mots, à lire un par un.
 - **Ce qu'on n'y trouve pas** : le nom d'Allah (son lam s'apprend à l'étape 3), un nom de prophète, l'alif de liaison, le ta marbouta, les petites lettres du Mushaf, une fusion entre deux lettres. Une seule exception, voulue par le
   programme : « mâliki », avec son petit alif, à la leçon 14.
 - **Le ya.** Seul avec sa voyelle, il garde ses deux points, comme dans le livre des lettres ; à la fin d'un mot, il n'en a pas, comme dans le Mushaf. La leçon 9 montre les deux côte à côte. **À confirmer par le directeur.**
 - **Trois règles reçoivent leur nom** ce jour-là, en français et en arabe : « Brève ou longue » (leçon 14), « La qalqala » (17), « La chadda et la nasalisation » (24). Dans le livre des lettres : les révisions 4 et 7.
 
-Ce que le contrôle vérifie : l'ordre des séances est celui du programme ; aucune lettre, aucune voyelle, aucun signe n'arrive avant sa leçon ; chaque syllabe neuve ouvre sa leçon, y revient, et se lit au moins quatre fois dans le livre ; deux
-mots côte à côte se suivent vraiment dans le Mushaf, ou n'y sont jamais écrits l'un après l'autre d'une autre façon ; **lus d'un souffle, les mots gardent le son qu'on apprend** (après un tanwin ou un noun fermé, seulement une lettre de la gorge :
+Ce que le contrôle vérifie : l'ordre des séances est celui du programme ; aucune lettre, aucune voyelle, aucun signe n'arrive avant sa leçon ; chaque syllabe neuve ouvre sa leçon, y revient, et se lit au moins quatre fois dans le livre ; **la
+règle des morceaux de versets**, plus haut ; **lus d'un souffle, les mots gardent le son qu'on apprend** (après un tanwin ou un noun fermé, seulement une lettre de la gorge :
 devant les autres, le son change, et cela s'apprend à l'étape 4) ; **aucune suite de syllabes ne sonne mal**, en arabe, en français, en anglais ou en wolof, dans une ligne ou d'une ligne à la suivante ; toute ligne tient sur la page d'un enfant ; la
 leçon 28 et la révision 14 sont ce qu'elles disent.
 
-**Ce que le contrôle ne voit pas : le sens d'un verset coupé.** Avant de poser un morceau de verset, lire les mots d'avant et d'après : lu seul, dit-il encore ce que dit le Coran ?
+**Ce que le contrôle ne voit pas : le sens.** Avant de poser un morceau de verset, lire les mots d'avant et d'après : lu seul, dit-il encore ce que dit le Coran ?
 
 **Relu le 23/12 par un second agent, ligne par ligne et à voix haute** : aucune faute de voyelle, aucun mot mal coupé, et trente-neuf remarques, presque toutes suivies le jour même (88 lignes changées, avec celles que cette relecture a fait trouver).
 
 - **Neuf versets étaient coupés au mauvais endroit, et cinq autres prêtaient à confusion.** « Hum yahzanûn », sans son « wa lâ », disait « ils sont affligés » au lieu de « ils ne seront pas affligés » ; « wa huwa bikulli chay' », sans « 'alîm », disait
-  « Il est en toute chose ». Tous les morceaux de versets ont ensuite été relus dans leur contexte, un par un.
+  « Il est en toute chose ». C'est de là que vient la règle des morceaux de versets.
 - **Des syllabes sonnaient mal** : un francophone dit le ghayn comme un « r ». Le programme écoute maintenant avec trois oreilles, et d'une ligne à la suivante.
 - **Des trous** : « aw » et « ay » à côté de « oû » et « î » (leçon 15) ; la lettre simple à côté de la lettre doublée, « nazala, nazzala » (21) ; « ba, bâ, ban » (18) ; les lettres qui ne rebondissent pas, à côté de celles
   qui rebondissent (17) ; « lâ », lettre par lettre (11).
 
 **Un enseignant doit encore le relire**, et une oreille wolof, poular et hassanophone. À dire par l'enseignant, sans rien changer aux pages : « iyyâka » a un y doublé, « î-yâ-ka » change la parole ; « sabab-nâ », de la sourate 80, se
 dit avec un ṣâd : avec un sîn, c'est « nous avons insulté ».
+
+**La page de garde explique le fond violet**, sur ce même fond : « une phrase entière du Coran ; sans fond, des mots, à lire un par un ».
 
 ## Les livres illustrés
 

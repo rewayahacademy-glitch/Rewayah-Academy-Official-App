@@ -10,16 +10,17 @@ Les lignes sont dans `voyelles.json`, qui fait foi ; on les corrige la, a la mai
 L'ordre est celui de docs/current/pedagogie/PROGRAMME-SEANCE-PAR-SEANCE.md. Rien n'est copie d'un livre. Les regles :
  1. rien avant sa lecon : ni une lettre, ni une voyelle, ni un signe ; 2. chaque syllabe neuve ouvre sa lecon, y revient, et revient dans les revisions ;
  3. la derniere ligne d'une lecon est toujours une ligne d'avant ; 4. jamais deux fois la meme ligne dans une seance ;
- 5. deux mots cote a cote se suivent vraiment dans le Mushaf, ou n'y sont jamais ecrits l'un apres l'autre d'une autre facon ; lus d'un souffle, ils gardent le son qu'on leur
-    apprend : apres un tanwin ou un noun ferme, seulement une lettre de la gorge (les autres changent le son, c'est l'etape 4) ;
+ 5. deux mots cote a cote se suivent vraiment dans le Mushaf, et suivent alors la regle des morceaux de versets (versets.py), ou n'y ressemblent a aucun verset (la meme regle, point 4) ;
+    lus d'un souffle, ils gardent le son qu'on leur apprend : apres un tanwin ou un noun ferme, seulement une lettre de la gorge (les autres changent le son, c'est l'etape 4) ;
  6. aucune suite genante, a l'oeil ou a l'oreille, dans une ligne ou d'une ligne a la suivante ; ni le nom d'Allah (l'etape 3 apprend son lam), ni un nom de prophete ;
- 7. toute ligne tient sur la page d'un enfant ; 8. la lecon 28 prend une ligne a chaque lecon, dans l'ordre ; la revision 14 (le petit bilan) n'a que des lignes jamais lues.
-Ce que ce programme ne voit pas : le sens d'un verset coupe. « La yuhibbu », sans son sujet, ou « bikulli chay' », sans « 'alim », disent autre chose que le Coran. Cela se relit a la main.
+ 7. toute ligne tient sur la page d'un enfant : des mots, assez ecartes pour se lire un par un ; une phrase, d'un trait ; 8. la lecon 28 prend une ligne a chaque lecon, dans l'ordre ; la revision 14 (le petit bilan) n'a que des lignes jamais lues.
+Ce qu'aucun programme ne voit : le sens d'un verset coupe. « Bikulli chay' », sans « 'alim », dit autre chose que le Coran. Chaque groupe de mots se relit donc a la main, dans son verset (livres/morceaux.json).
 """
-import glob, json, os, sys, unicodedata
+import json, sys, unicodedata
 from collections import Counter
 
 from lettres import GENANTES, livres
+from versets import Versets
 
 A, I, U, S, C = "\u064e", "\u0650", "\u064f", "\u06e1", "\u0651"  # fatha, kasra, damma, soukoun, chadda
 AN, IN, UN = "\u064b", "\u064d", "\u064c"
@@ -29,7 +30,7 @@ NEUVES = {1: ("ءبتثجحخ", A), 2: ("دذرزسش", A), 3: (FIN, A), 4: (DEB
 SEUL = {"مَٰلِكِ"}  # le seul petit alif de l'etape : le programme le demande a la lecon 14
 # Deux mots tres courts, ecrits ailleurs dans le Mushaf avec une petite lettre ou un autre signe : relus, ils ne trompent personne.
 RELUS = {("إِنَّا", "إِلَّا"), ("عَلِمَ", "عَلِيمٌ")}
-SANS = "ٱللَّه لِلَّه نُوح هُود لُوط شُعَيۡب صَالِح يُوسُف يُونُس ءَادَم مُحَمَّد أَيُّوب يَعۡقُوب مُوس عِيس إِبۡلِيس فِرۡعَوۡن جَهَنَّم سَقَر عَذَاب ثَمُود لَعۡن قَتَل قُتِل كَفَر رَفَث".split()
+SANS = "ٱللَّه لِلَّه نُوح هُود لُوط شُعَيۡب صَالِح يُوسُف يُونُس ءَادَم مُحَمَّد أَيُّوب يَعۡقُوب مُوسَ عِيسَ إِبۡلِيس فِرۡعَوۡن جَهَنَّم سَقَر عَذَاب ثَمُود لَعۡن قَتَل قُتِل كَفَر رَفَث".split()
 # A l'oeil : les suites de `lettres.py`, et ce que des lettres avec leur voyelle ajoutent (mots grossiers, ou tristes, qu'une classe entendrait).
 GENANTES_2 = """زك زن زق فرخ صرم جلق جلخ قود ديث لعن شيط صنم وثن شرك سحر صلب ذبح سرق كذب طبن تبن كحب كهب قهب بغي فجر رجس نحس ظلم حرق قرف دنس خبث غضب بغض هلك ذنب عذب سجن شام باس مرض وجع وسخ قمل دود جيف دفن قبر
 خطف نهب ضرب جرح دمر هدم خسر فشل كسل جهل حقر خجل ندم خوف رعب فزع هرب غرق شنق خنق ذعر جبن بخل طمع حسد غيظ كره مكر غدر خدع زور عيب عار سوا مات شيع يسه يسع""".split()
@@ -42,6 +43,7 @@ fika tuti niga nigi nigu naga nazi nazu kata kati katu kita kuta kusa kusi kusu 
 bubu baza bazi buza buzu biza bizi jiza jizi juza xara xari xaru xura xiri xaya fasa fasu suka suki siki pipi kaga kagi kugi kiga tufu tafa tafi tufa""".split()
 RIEN = {"بُ بُو", "ذُ ذُو"}  # « boubou », « zouzou » : rien de genant, et ces deux lignes ouvrent la lecon du waw
 GORGE = set("ءأإهعحغخ")
+ECART, MOTS, PHRASE = 0.5, 1.05, 0.7  # entre deux mots, au moins (en cadratins) ; la plus petite taille de mots qui se lisent un par un, et d'une longue phrase, sur la page d'un enfant (1,2 d'ordinaire)
 
 
 def lettres_de(m):
@@ -125,22 +127,10 @@ def fin_fermee(m):
     return "ن" if set(L[-1][1]) & {AN, IN, UN} else L[-1][0] if S in L[-1][1] else None
 
 
-def mushaf():
-    """Les mots du Mushaf de l'application, verset par verset, sans rien retaper."""
-    V = {}
-    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../web/livres/madina15-p*.json"))):
-        for page in json.load(open(f, encoding="utf8"))["donnees"]:
-            for l in page.split("\n"):
-                if l.startswith("T;"):
-                    for seg in ";".join(l.split(";")[2:]).split("¦"):
-                        s, v, _, *t = seg.split(":")
-                        V.setdefault((int(s), int(v)), []).extend(":".join(t).split(" "))
-    return V
-
-
 def controler(fichier, points):
     U_ = json.load(open(fichier, encoding="utf8"))["unites"]
-    boites, V = json.load(open(points, encoding="utf8"))["boites"], mushaf()
+    boites, M = json.load(open(points, encoding="utf8"))["boites"], Versets()
+    V = M.V
     rang = lambda m: unicodedata.normalize("NFC", m)  # le Mushaf ecrit la chadda avant sa voyelle ; un clavier, souvent apres
     relus = {tuple(map(rang, p)) for p in RELUS}
     nu = lambda m: "".join("ا" if c in "أإٱآ" else c for c in m if unicodedata.category(c) == "Lo")
@@ -151,7 +141,7 @@ def controler(fichier, points):
                 suites.setdefault(tuple(X[i:i + n]), f"{s}:{v}")
         for p in zip(X, X[1:]):
             presque.setdefault(tuple(map(nu, p)), f"{' '.join(p)} ({s}:{v})")
-    F, total, vraies, tous = [], Counter(), 0, 0
+    F, total, sortes = [], Counter(), Counter()
     dit = lambda u, t: F.append(f"{u['code']} (seance {u['seance']}) : {t}")
     if [u["code"] for u in U_] != SEANCES or [u["seance"] for u in U_] != list(range(1, 43)):
         F.append("l'ordre des seances n'est pas celui du programme")
@@ -174,7 +164,10 @@ def controler(fichier, points):
                     dit(u, f"ligne {i} : {x.lstrip('=')} arrive trop tot (lecon {n})")
             if any(x not in boites for x in l):
                 dit(u, f"ligne {i} : pas encore mesuree ; relancer points.py")
-            elif sum(boites[x][2] - boites[x][0] for x in l) * 1.2 + 0.26 * (len(l) - 1) > 5.32:
+            phrase, large = M.phrase(l), lambda x: boites[x][2] - boites[x][0]
+            if phrase and ("=" + phrase not in boites or large("=" + phrase) * PHRASE > 5.29):
+                dit(u, f"ligne {i} : cette phrase est trop longue pour la page d'un enfant, ou pas encore mesuree")
+            elif not phrase and all(x in boites for x in l) and sum(map(large, l)) * MOTS + ECART * (len(l) - 1) > 5.32:
                 dit(u, f"ligne {i} : trop large pour la page d'un enfant")
             if all(x[0] != "=" and len(lettres_de(x)) == 1 for x in l):
                 total.update(l)
@@ -192,8 +185,10 @@ def controler(fichier, points):
                     dit(u, f"ligne {i} : lu d'un souffle, le noun de {x[1:]} change devant {y[1:]}")
             if len(l) > 1 and all(x[0] == "=" for x in l):
                 W = tuple(x[1:] for x in l)
-                tous += 1
-                vraies += W in suites
+                lieu = M.situer(W)
+                sortes[lieu[0] if lieu else "liste"] += 1
+                for f in M.fautes(W, lieu) if lieu else M.fautes_liste(W):
+                    dit(u, f"ligne {i}, « {' '.join(W)} »{f' ({lieu[1][0]}:{lieu[1][1]})' if lieu else ''} : {f}")
                 for p in zip(W, W[1:]):
                     if W not in suites and p not in suites and tuple(map(nu, p)) in presque and tuple(map(rang, p)) not in relus:
                         dit(u, f"ligne {i} : le Mushaf ecrit {presque[tuple(map(nu, p))]}")
@@ -219,7 +214,7 @@ def controler(fichier, points):
     for l in par["R14"]["lignes"]:
         if any(l in u["lignes"] for u in U_ if u["code"] != "R14"):
             F.append(f"R14 : une ligne deja lue, {l}")
-    print("\n".join(F) or f"TOUT PASSE : {len(U_)} seances, {sum(len(u['lignes']) for u in U_)} lignes, {len({x for u in U_ for l in u['lignes'] for x in l.split(' ') if x[0] == '='})} mots du Mushaf ; {vraies} lignes sur {tous} se suivent vraiment dans le Mushaf")
+    print("\n".join(F) or f"TOUT PASSE : {len(U_)} seances, {sum(len(u['lignes']) for u in U_)} lignes, {len({x for u in U_ for l in u['lignes'] for x in l.split(' ') if x[0] == '='})} mots du Mushaf ; {sortes['verset']} versets entiers, {sortes['phrase']} phrases entieres, {sortes['mots']} groupes de mots d'un verset, {sortes['liste']} lignes de mots sans suite")
     return not F
 
 
