@@ -1,5 +1,11 @@
 # La carte principale de l'enseignant : trois propositions (23/12/2026)
 
+**Décidé le 23/12/2026 (pilote, à qui le directeur a dit « à toi de voir tout ») : la carte 3, « Ses élèves ».** Le directeur la voit
+avant toute mise en ligne. Code après la recharge du 24/12. Conditions : chaque fait vient du serveur et de ce que l'enseignant a noté
+lui-même ; seulement des faits d'enseignement, neutres (à renforcer, absent la dernière fois, nouveau) ; jamais rien sur le paiement,
+la santé, la famille ni la conduite ; un fait par élève au plus ; un élève sans fait n'a que son prénom ; au-delà de cinq élèves, la
+carte se replie (« Lire la suite ») ; sur ordinateur, jamais une carte de téléphone étirée.
+
 **Maquettes, rien n'est codé.** Demande du directeur (23/12) : « Pour l'enseignant n'oublie pas l'interface […] pour rendre les
 cartes plus intéressantes. » Seule la grande carte est dessinée ; tout le reste de chaque image est l'application actuelle,
 photographiée sur la copie locale. Prénoms des comptes d'essai ; heures, pages et faits sur les élèves inventés pour l'exemple.
@@ -45,12 +51,22 @@ Phrase du directeur : « rendre les cartes plus intéressantes ».
 - **Déjà là** : l'heure, le nom, le genre, le numéro, la page de reprise, la présence en direct, le retard, l'annulation et son motif.
 - **À écrire côté serveur** : une lecture, pour l'enseignant de la classe seulement, de ce qu'il y a à savoir sur chaque élève (absent
   à la dernière séance, à renforcer, nouveau). Ces faits sont déjà enregistrés ; rien de nouveau à saisir.
-- **Règles** : trois élèves au plus, ceux qui ont quelque chose à savoir d'abord, puis « et 3 autres » qui ouvre la classe. Un fait que
+- **Règles** : cinq élèves au plus, ceux qui ont quelque chose à savoir d'abord, puis « Lire la suite : 2 autres élèves », qui déplie sur place. Si un élève a plusieurs faits, un seul s'affiche : nouveau, puis absent la dernière fois, puis à renforcer. Un fait que
   le serveur ne connaît pas ne s'écrit pas : le prénom seul. Une présence inconnue n'est jamais dite « absent ».
 - **Remplaçant** : les prénoms seulement ; les faits restent à l'enseignant de la classe, sauf avis contraire du directeur.
 
-## À décider par le directeur
+## Tous les états
 
-1. Laquelle des trois ?
-2. Les faits sur un élève (« absent la dernière fois », « à renforcer ») peuvent-ils s'afficher sur l'accueil, donc à la vue de qui passe
-   derrière l'enseignant ? S'il préfère non, la carte garde les prénoms et la page.
+`cartes/etats-de-la-carte-3.png` (téléphone), `cartes/etats-ordinateur.png` (la carte à sa largeur de 1280),
+`cartes/etats-chargement-vide-erreur.png`.
+
+| État | Ce que montre la carte |
+| :-- | :-- |
+| Chargement | La forme de la carte, sans mot |
+| Les faits ne se lisent pas | La carte entière, avec les prénoms seuls ; aucun fait supposé |
+| Première séance | Ni page ni fait : l'heure et les prénoms |
+| Hors connexion | Le bandeau de l'application, ce qui était déjà lu, et « Réessayer » à la place de « Rejoindre » |
+| Vide, erreur | Les phrases d'aujourd'hui, inchangées |
+| En retard, en cours | Les faits laissent la place à la présence : « En salle », « Pas encore arrivé ». Présence inconnue : rien |
+| Remplacement | Les prénoms seulement ; les notes restent à l'enseignant de la classe |
+| Annulée | Fond enfoncé, heure barrée, le motif |
