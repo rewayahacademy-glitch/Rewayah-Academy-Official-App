@@ -148,7 +148,7 @@ abstract final class LibellesGroupe {
         ),
       );
 
-  /// Le cours se tient.
+  /// L'heure du cours est la ; rien ne dit encore si l'enseignant est entre.
   static String enCours(String reste) =>
       t.tc.groupe.temps.enCours(reste: reste);
 
@@ -462,9 +462,10 @@ abstract final class LibellesGroupe {
         restant == null ? salleOuverteCourt : compteARebours(restant),
       ),
       PhaseSeance.attenteAvantT0 => attenteAvantDebut,
-      PhaseSeance.enCours => enCours(
-        restant == null ? enDirect : tempsRestant(restant),
-      ),
+      PhaseSeance.enCours =>
+        restant == null
+            ? t.classe.entree.heureDuCours
+            : enCours(tempsRestant(restant)),
       // Aucun nombre ici, et c'est le coeur de la regle : un compte a rebours
       // negatif serait un mensonge.
       PhaseSeance.prolongee => prolongee,

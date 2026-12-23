@@ -312,6 +312,9 @@ le serveur refuserait, une phrase : « Votre micro s'ouvrira quand votre enseign
 apparaît ; **le micro reste fermé** tant que l'élève ne l'ouvre pas lui-même (rien ne s'ouvre seul,
 règle inchangée).
 
+**Mots changés le 23/12/2026 (accord du pilote)** : la phrase laissait croire que le micro s'ouvre tout seul. Elle devient
+« Vous pourrez ouvrir votre micro quand votre enseignant sera là. » La règle ne change pas.
+
 **Décidé ici, à confirmer par le directeur.**
 
 - **Les élèves adultes attendent aussi.** La décision parle des enfants ; appliquer la règle à tous
