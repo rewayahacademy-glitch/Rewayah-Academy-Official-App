@@ -42,7 +42,8 @@ Le texte vient de `web/livres/madina15-*` et n'est jamais retapé. À la fin, le
 4. **S'il n'a pas de signe, il reste entier** : la page porte une à trois lignes de plus. Une fin de ligne n'est pas un arrêt ; une fin de page, si.
 5. **Une ligne ne finit pas n'importe où non plus** (23/12, après la relecture de l'étape 3) : jamais sur un « ne … pas », jamais devant un « sauf » ; le moins possible sur un « si », un « sauf », ou un petit mot qui attend la suite (`coupes`,
    dans `versets.py`). Une fin de ligne n'est pas un arrêt, mais un élève y reprend son souffle : « donc tu n'oublieras / pas » (87:6) disait l'inverse à qui repartait de la ligne suivante. Il y en avait 95 chez les enfants, 46 chez les
-   adolescents, 94 chez les adultes ; il en reste 15, 6 et 1, dans des versets trop longs pour faire mieux. **Al-Fatiha est composée à la main** pour les trois âges (`LIGNES`).
+   adolescents, 94 chez les adultes ; il en reste 15, 6 et 1, dans des versets trop longs pour faire mieux. La plupart finissent
+   sur le « sauf » lui-même : l'élève entend que la suite vient. Un seul verset garde une ligne coupée entre son « ne … pas » et son « sauf », chez les enfants et les adolescents : 98:4, où elle finit sur « ceux qui ». **Al-Fatiha est composée à la main** pour les trois âges (`LIGNES`).
 6. Aucune page ne finit sur « Malheur à ceux qui prient » (107:4) sans la suite. Quand c'est possible, aucune ne finit juste avant « sauf… » ou « ceux qui… ».
 
 Le programme refuse d'écrire un livre qui manque aux règles 3, 5 et 6 ; `essais/classe.js` les contrôle encore sur la page.
