@@ -9,6 +9,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/offres/offre_horaire.dart' show LangueCours;
 import '../../core/offres/vitrine.dart' show CoteVitrine;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
 import '../parcours_offres/libelles_vitrine.dart'
     show
         joindre,
@@ -97,9 +98,9 @@ String attenteEnMots(int? minutes) {
   return LibellesGroupe.insecable(t.cy.ligne.jours(n: minutes ~/ (24 * 60)));
 }
 
-/// Une date courte, a l'heure de l'appareil : « mardi 1 decembre ».
+/// Une date courte, au jour de la personne (le fuseau de son profil) : « mardi 1 decembre ».
 String dateCourte(DateTime d) {
-  final DateTime l = d.toLocal();
+  final DateTime l = chezMoi(d);
   return enTeteArabe(
     t.commun.dates.jourDate(
       jour: t.commun.dates.jours[l.weekday - 1],
@@ -153,7 +154,7 @@ String phrasePriseEnCharge(PriseEnCharge p) {
       : t.cy.detail.phrasePrise(
           nom: p.nom,
           date: dateDansPhrase(le),
-          heure: heureMinute(le.toLocal()),
+          heure: heureMinute(chezMoi(le)),
         );
 }
 

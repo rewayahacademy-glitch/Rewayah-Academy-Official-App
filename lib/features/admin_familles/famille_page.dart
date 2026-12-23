@@ -27,6 +27,7 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
@@ -450,7 +451,7 @@ class _FamillePageState extends ConsumerState<FamillePage> {
                         n: '${f.echanges.nombre}',
                         date: f.echanges.dernierLe == null
                             ? ''
-                            : dateCourte(f.echanges.dernierLe!.toLocal()),
+                            : dateCourte(chezMoi(f.echanges.dernierLe!)),
                       ),
                 style: textes.bodyMedium,
               ),
@@ -476,7 +477,7 @@ class _FamillePageState extends ConsumerState<FamillePage> {
                       vertical: AppSpacing.xs,
                     ),
                     child: Text(
-                      '${l.le == null ? '' : '${dateCourte(l.le!.toLocal())} ${heureMinute(l.le!.toLocal())} · '}'
+                      '${l.le == null ? '' : '${dateCourte(chezMoi(l.le!))} ${heureMinute(chezMoi(l.le!))} · '}'
                       '${t.ge.familles.page.journalLigne(geste: libelleGeste(l.geste), par: l.parAgent ? t.ge.familles.page.journalAgent : l.par)}',
                       style: textes.bodyMedium,
                     ),

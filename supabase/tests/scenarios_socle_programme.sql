@@ -134,11 +134,21 @@ INSERT INTO sp_ids VALUES ('n_prod', public.ajouter_niveau_programme(
   (SELECT id FROM sp_ids WHERE cle = 'v1'), 'bases-lecture', 'Les bases', 'Les bases', 1, NULL));
 RESET ROLE;
 
+-- Les horaires des classes se calculent depuis maintenant : une serie qui tombait dans l'heure du test (un lundi a 18 h,
+-- a Toronto) creait une vraie seance a l'heure des seances posees au §8 bis (dans 1 h, il y a 26 h), et l'enseignant se
+-- retrouvait avec deux seances en meme temps. Deux a cinq jours d'ecart : jamais a moins de 24 heures d'elles.
+CREATE TEMP TABLE sp_horaires AS
+SELECT cle, extract(isodow FROM l)::integer AS jour, extract(hour FROM l)::integer AS heure
+  FROM (VALUES ('c1', 3), ('c2', 4), ('c3', 2)) v(cle, jours),
+       LATERAL (SELECT pg_catalog.timezone('America/Toronto', pg_catalog.now() + v.jours * interval '1 day') AS l) x;
+
 -- Deux classes actives sans etape (le declencheur de classe neuve ne pose rien :
 -- aucun programme publie), des eleves deja membres depuis 3 semaines.
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
- (pg_temp.u('c1'), pg_temp.u('b1'), 'enfant', 5, 'An-Nour SP', 1, 18, 'America/Toronto'),
- (pg_temp.u('c2'), pg_temp.u('b2'), 'adulte', 6, 'Al-Huda SP', 2, 19, 'America/Toronto');
+ (pg_temp.u('c1'), pg_temp.u('b1'), 'enfant', 5, 'An-Nour SP',
+  (SELECT jour FROM sp_horaires WHERE cle = 'c1'), (SELECT heure FROM sp_horaires WHERE cle = 'c1'), 'America/Toronto'),
+ (pg_temp.u('c2'), pg_temp.u('b2'), 'adulte', 6, 'Al-Huda SP',
+  (SELECT jour FROM sp_horaires WHERE cle = 'c2'), (SELECT heure FROM sp_horaires WHERE cle = 'c2'), 'America/Toronto');
 INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at) VALUES
  (pg_temp.u('c1'), pg_temp.u('e1'), pg_catalog.now() - interval '3 weeks'),
  (pg_temp.u('c1'), pg_temp.u('e2'), pg_catalog.now() - interval '3 weeks'),
@@ -316,7 +326,8 @@ SELECT pg_temp.vrai(
       AND programme_niveau_id = (SELECT id FROM sp_ids WHERE cle = 'n1')) = 2,
   'chaque classe active sans etape recoit l''etape 1 des bases');
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
- (pg_temp.u('c3'), pg_temp.u('b1'), 'enfant', 5, 'Ar-Rahma SP', 3, 17, 'America/Toronto');
+ (pg_temp.u('c3'), pg_temp.u('b1'), 'enfant', 5, 'Ar-Rahma SP',
+  (SELECT jour FROM sp_horaires WHERE cle = 'c3'), (SELECT heure FROM sp_horaires WHERE cle = 'c3'), 'America/Toronto');
 SELECT pg_temp.vrai(
   (SELECT programme_niveau_id FROM public.groupes WHERE id = pg_temp.u('c3')) = (SELECT id FROM sp_ids WHERE cle = 'n1'),
   'une classe neuve recoit seule l''etape 1 des bases');
