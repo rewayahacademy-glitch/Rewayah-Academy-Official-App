@@ -78,6 +78,7 @@ export type Etat = {
   /** Une pantoufle manque (maman) : −1 le pied gauche, 1 le droit, 0 aucune. */
   sansPantoufle: number;
   /** Les lunettes de travers (degrés). */ travers?: number;
+  /** « corps » : sans les avant-bras (lui : sans les bras), que le plan dessine lui-même, devant une table par exemple. « bras » : eux seuls. */ couche?: "corps" | "bras";
 };
 export const DEBOUT = (n: Nom): Etat => {
   const g = GENS[n], L = g.bras[0] + g.bras[1];
@@ -224,6 +225,7 @@ export const personnage = (n: Nom, e: Etat, id: string): string => {
     const tenu = mainS ? `<g transform="translate(${n1(p.x)} ${n1(p.y)}) rotate(${n1(a)}) scale(${g.main} ${n1(g.main * mi * 100) / 100})">${mainS}</g>` : "";
     return `<g>${tenu}${dessinMain(p, a, m, mi, g.main, g.P, true)}${ligne(g1 + g2, t.trait, 10)}<path d="${man}" fill="${t.base}"/>${ligne(`M${n1(av.x + nx * l * 0.42)} ${n1(av.y + ny * l * 0.42)}L${n1(av.x - nx * l * 0.42)} ${n1(av.y - ny * l * 0.42)}`, t.ombre, 6)}</g>`;
   };
+  if (e.couche === "bras") return `${s}${g.femme ? (e.gz >= 0 ? avantBras(-1) : "") + (e.dz >= 0 ? avantBras(1) : "") : devant}</g>`;
   if (g.femme) {
     // La robe : des épaules au sol, le bas suit avec un peu de retard et couvre toujours les pieds.
     const og = Math.min(-g.ourlet * mix(1, q.w, 0.35), e.pgx - 34, e.pdx - 34) + sway, od = Math.max(g.ourlet * mix(1, q.w, 0.35), e.pgx + 34, e.pdx + 34) + sway, vw = mix(1, q.w, 0.3);
@@ -258,7 +260,7 @@ export const personnage = (n: Nom, e: Etat, id: string): string => {
     s += ligne(ourl, V.bord, n === "nafi" ? 6 : 4.5, 0.85);
     if (n === "maman" && e.lunettes < -0.5) s += `<g transform="translate(${n1(N.x + q.sf * 20)} ${n1(N.y + 96)})"><path d="M-54 -92C-50 -40 -36 -20 -24 -8M54 -92C50 -40 36 -20 24 -8" fill="none" stroke="#C98B3C" stroke-width="3"/><g fill="#FFFFFF" fill-opacity=".35" stroke="#C98B3C" stroke-width="5"><circle cx="-21" cy="6" r="19"/><circle cx="21" cy="6" r="19"/></g></g>`;
     // L'avant-bras et la main passent devant le voile.
-    s += (e.gz >= 0 ? avantBras(-1) : "") + (e.dz >= 0 ? avantBras(1) : "");
+    if (e.couche !== "corps") s += (e.gz >= 0 ? avantBras(-1) : "") + (e.dz >= 0 ? avantBras(1) : "");
   } else {
     const jambe = (cote: number, loin: boolean) => {
       const H0 = cote < 0 ? q.Hg : q.Hd, G = cote < 0 ? q.genouG : q.genouD, P0 = cote < 0 ? q.piedG : q.piedD, a = cote < 0 ? e.pga : e.pda, dir = e.face < -0.15 ? -1 : e.face > 0.15 ? 1 : cote;
@@ -290,7 +292,7 @@ export const personnage = (n: Nom, e: Etat, id: string): string => {
       // Le casque, posé autour du cou.
       s += `<path d="M${n1(N.x - 66)} ${n1(N.y + 22)}C${n1(N.x - 40)} ${n1(N.y + 74 + e.vv * 0.2)} ${n1(N.x + 40)} ${n1(N.y + 74 - e.vv * 0.2)} ${n1(N.x + 66)} ${n1(N.y + 22)}" fill="none" stroke="#FFB45E" stroke-width="12" stroke-linecap="round"/>` + [-1, 1].map((k) => `<ellipse cx="${n1(N.x + k * 68)}" cy="${n1(N.y + 8)}" rx="19" ry="28" fill="#FFB45E" stroke="#C97A34" stroke-width="5" transform="rotate(${k * 16} ${n1(N.x + k * 68)} ${n1(N.y + 8)})"/>`).join("");
     }
-    s += tt.visage + devant;
+    s += tt.visage + (e.couche === "corps" ? "" : devant);
   }
   void sol; void rgba;
   return s + "</g>";

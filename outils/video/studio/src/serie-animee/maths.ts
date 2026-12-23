@@ -85,12 +85,17 @@ export const os = (a: Pt, b: Pt, l1: number, l2: number) => {
   const d = Math.max(0.01, dist(a, b)), nx = (b.y - a.y) / d, ny = -(b.x - a.x) / d, r1 = l1 / 2, r2 = l2 / 2;
   return `M${n1(a.x + nx * r1)} ${n1(a.y + ny * r1)}L${n1(b.x + nx * r2)} ${n1(b.y + ny * r2)}A${n1(r2)} ${n1(r2)} 0 0 1 ${n1(b.x - nx * r2)} ${n1(b.y - ny * r2)}L${n1(a.x - nx * r1)} ${n1(a.y - ny * r1)}A${n1(r1)} ${n1(r1)} 0 0 1 ${n1(a.x + nx * r1)} ${n1(a.y + ny * r1)}Z`;
 };
+/** Un membre dont le bout est coupé net : rond au coude, droit au poignet. */
+export const bout = (a: Pt, b: Pt, l1: number, l2: number) => {
+  const d = Math.max(0.01, dist(a, b)), nx = (b.y - a.y) / d, ny = -(b.x - a.x) / d, r = l1 / 2, s = l2 / 2;
+  return `M${n1(a.x + nx * r)} ${n1(a.y + ny * r)}L${n1(b.x + nx * s)} ${n1(b.y + ny * s)}L${n1(b.x - nx * s)} ${n1(b.y - ny * s)}L${n1(a.x - nx * r)} ${n1(a.y - ny * r)}A${n1(r)} ${n1(r)} 0 0 1 ${n1(a.x + nx * r)} ${n1(a.y + ny * r)}Z`;
+};
 /** Une manche : l'épaule, le coude, le poignet, d'un seul tenant et souple (largeurs l1, l2, l3). */
 export const manche = (a: Pt, m: Pt, b: Pt, l1: number, l2: number, l3: number) => {
   const u1 = { x: m.x - a.x, y: m.y - a.y }, u2 = { x: b.x - m.x, y: b.y - m.y }, d1 = Math.max(1, Math.hypot(u1.x, u1.y)), d2 = Math.max(1, Math.hypot(u2.x, u2.y));
   const na = { x: -u1.y / d1, y: u1.x / d1 }, nb = { x: -u2.y / d2, y: u2.x / d2 };
   // Un coude très plié : deux os qui se recouvrent, sans pointe.
-  if ((u1.x * u2.x + u1.y * u2.y) / (d1 * d2) < 0.35) return os(a, m, l1, l2) + os(m, b, l2, l3);
+  if ((u1.x * u2.x + u1.y * u2.y) / (d1 * d2) < 0.35) return os(a, m, l1, l2) + bout(m, b, l2, l3);
   let nm = { x: na.x + nb.x, y: na.y + nb.y };
   const dm = Math.hypot(nm.x, nm.y);
   nm = dm < 0.3 ? na : { x: nm.x / dm, y: nm.y / dm };
