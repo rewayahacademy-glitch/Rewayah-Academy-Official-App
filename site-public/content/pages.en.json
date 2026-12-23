@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "The price, per student and per month.",
      "paragraphs": [
-      "The price depends on the student’s age. Paying in advance, referrals and the bursary are explained on the pricing page. The final amount is shown before you pay."
+      "Referral credit and the bursary are explained on the pricing page. You see the exact amount before you pay."
      ],
      "links": [
       {
@@ -288,7 +288,7 @@
      "paragraphs": [
       "The student listens, reads or recites in turn, and the teacher corrects them. Before the next class, they have their work to prepare.",
       "After the basics, the student can memorise the Quran or read it in full. Each step has a planned length and a deadline: the programme moves forward, it does not drag on endlessly.",
-      "We have hundreds of teachers, men and women, in several languages. Each class has its own teacher, who follows it from one session to the next."
+      "We choose our teachers, men and women, from hundreds of applications in several languages. Each class has its own, who stays with it from one session to the next."
      ]
     },
     {
@@ -383,9 +383,9 @@
   },
   "/fr/tarifs": {
    "title": "Prices for online Quran classes | Rewayah Academy",
-   "description": "Monthly prices, household discounts, paying in advance and a simulator to work out your family’s price, before tax.",
+   "description": "Online Quran classes: the monthly price for a child and for an adult, family discounts, the bursary, and a calculator to work out yours.",
    "h1": "Quran class prices",
-   "intro": "The price per student and per month, before tax, and every discount. The final amount is shown to you before you pay.",
+   "intro": "The price per student and per month, and every discount. You see the exact amount before you pay.",
    "sections": [
     {
      "id": "remises",
@@ -474,7 +474,7 @@
      "title": "Three Quran specialists",
      "paragraphs": [
       "Rewayah Academy was founded on 1 May 2024 by three specialists in the Quran and the Islamic sciences: Abdoulaye Mouhidine Sow, its director, Mamadou Alimou Diallo and Ahmad Diallo.",
-      "They do not teach alone: alongside them, hundreds of teachers, men and women, in several languages, are ready to support our students.",
+      "They do not teach alone. Alongside them are teachers, men and women, chosen from hundreds of applications in several languages.",
       "The idea was first discussed in Mecca, at the Sacred Mosque.",
       "Our logo tells the story of passing on the Quran: a circle, like the one students form around their teacher; a book, the Quran, drawn as an arch; and in that book, an open door, because this teaching is open to everyone."
      ],

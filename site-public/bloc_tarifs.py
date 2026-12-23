@@ -424,15 +424,27 @@ def politique_affichee(tarifs: dict) -> dict:
     return tarifs["suivante"] or tarifs["courante"]
 
 
+def phrase_monnaie(politique: dict) -> str:
+    """A cote des prix en grand : de quels dollars il s'agit (« 55 $ » se lit en dollars canadiens au Canada), et les taxes."""
+    return (f"Prix en {NOMS_DEVISES.get(politique['devise'], politique['devise'])}, "
+            + ("hors taxes." if politique["horsTaxes"] else "taxes comprises."))
+
+
+def choix_de_paiement(tarifs: dict) -> bool:
+    """Vrai si l'on peut payer plusieurs mois en une fois (H22 : un seul par defaut). Sinon le simulateur ne montre pas un
+    menu « Paiement » qui n'aurait qu'une reponse."""
+    pre = politique_affichee(tarifs)["prepaiement"] or {}
+    return bool(pre.get("trimestrielPourMille") or pre.get("annuelPourMille"))
+
+
 def notes_prix(tarifs: dict, aujourdhui: date) -> list[str]:
     """Les mentions qui accompagnent les prix : date d'effet s'il y a lieu, puis monnaies et taxes du paiement.
     Les monnaies sont celles de la décision (mentions_sous_la_grille), pas « votre monnaie »."""
     p = politique_affichee(tarifs)
-    hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
     # PAIEMENT-UNIFIE (directeur, 23/11/2026) : une seule devise, les dollars americains. Harmonisation du 17/12/2026 :
     # la phrase sur la conversion par la banque et sur les taxes calculees a l'achat disparait (aucune taxe n'est
     # ajoutee aujourd'hui, l'application ne calcule rien de tel).
-    notes = [f"Prix en {NOMS_DEVISES.get(p['devise'], p['devise'])}, {hors_taxes}."]
+    notes = [phrase_monnaie(p)]
     date_note = note_date_effet(tarifs, aujourdhui)
     return [date_note] + notes if date_note else notes
 

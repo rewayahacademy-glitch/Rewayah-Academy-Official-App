@@ -654,6 +654,8 @@
     var marge = parseFloat(getComputedStyle(racine).getPropertyValue('--marge')) || 16;
     var bord = Math.max(marge, (W - largeur) / 2) / 2;
     var gauche = bord, droite = W - bord;
+    // Au telephone, la marge ne fait que 16 px : au milieu, le fil touchait presque les lettres. Il suit le bord de l'ecran.
+    if (W < 600) { gauche = 4; droite = W - 4; }
     var premier = v.blocs[0], dernier = v.blocs[v.blocs.length - 1];
     var debut = premier.bas - 40;
     var finBloc = dernier.bas - 160;
@@ -730,9 +732,11 @@
         if (!couleur) return;
         var fonds = null;
         for (var n = el; n && n !== contenu.parentElement; n = n.parentElement) { var f = rvb(getComputedStyle(n).backgroundColor); if (f) { fonds = [f]; break; } }
-        var grand = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);
-        var seuil = (grand ? 3 : 4.5) + 0.15;
-        plancher = 0.6;
+        // Un titre loin de la lumiere s'attenue a peine, « mais lisible » (directeur, 04/11/2026) : il garde un contraste de
+        // 7 pour 1 au moins et les quatre cinquiemes de son encre. A 3 pour 1, il semblait desactive (directeur, 23/12/2026 :
+        // « il y a certains textes, c'est difficile de les lire »).
+        var seuil = 7;
+        plancher = 0.8;
         (fonds || FONDS).forEach(function (fond) {
           var o = plancher;
           while (o < 1 && ecart(couleur.map(function (c, i) { return c * o + fond[i] * (1 - o); }), fond) < seuil) o += 0.02;

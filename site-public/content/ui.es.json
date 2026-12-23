@@ -200,10 +200,9 @@
  "Un élève de plus": "Un alumno más",
  "Une petite classe.": "Una clase reducida.",
  "Votre classe commence à l’heure.": "Su clase empieza puntual.",
- "Vous ne tenez plus le rythme seul.": "Ya no tiene que mantener el ritmo solo.",
+ "Le rythme ne repose plus sur vous.": "El ritmo ya no depende solo de usted.",
  "adultes par classe": "adultos por clase",
  "enfants par classe": "niños por clase",
- "par mois, hors taxes": "por mes, sin impuestos",
  "par mois, hors taxes.": "por mes, sin impuestos.",
  "À partir du 4": "A partir del día 4",
  "Aux côtés du directeur,": "Junto al director,",
@@ -222,7 +221,6 @@
  "Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "Si el curso no le conviene, puede dejarlo dentro de los 14 días siguientes al pago: le reembolsamos lo que pagó, menos las sesiones ya cursadas.",
  "Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies. Ensuite, vous arrêtez quand vous voulez : les cours continuent jusqu’à la fin du mois déjà payé.": "Usted paga al principio. Si el curso no le conviene, puede dejarlo dentro de los 14 días siguientes al pago: le reembolsamos lo que pagó, menos las sesiones ya cursadas. Después, usted puede parar cuando quiera: las clases continúan hasta el final del mes ya pagado.",
  "L’inscription se fait dans l’application Rewayah. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "La inscripción se hace en la aplicación Rewayah. Usted paga al principio. Si el curso no le conviene, puede dejarlo dentro de los 14 días siguientes al pago: le reembolsamos lo que pagó, menos las sesiones ya cursadas.",
- "Le premier mois se paie avec la demande ; il vous est rendu en entier si la classe n’ouvre pas. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "El primer mes se paga con la solicitud; se le devuelve íntegro si la clase no se abre. Si el curso no le conviene, puede dejarlo dentro de los 14 días siguientes al pago: le reembolsamos lo que pagó, menos las sesiones ya cursadas.",
  "Observer une séance en silence : deux visites de deux minutes au plus par séance, soit quatre minutes au plus.": "Observar una sesión en silencio: dos visitas de dos minutos como máximo por sesión, es decir, cuatro minutos como máximo.",
  "Oui, deux visites de deux minutes au plus par séance, soit quatre minutes au plus, lorsque la classe est ouverte à l’observation. Une visite quittée avant la fin compte. Votre micro et votre caméra restent coupés. Votre enfant et l’enseignant sont prévenus ; les autres élèves ne voient rien.": "Sí, dos visitas de dos minutos como máximo por sesión, es decir, cuatro minutos como máximo, cuando la clase está abierta a la observación. Una visita abandonada antes del final cuenta. Su micrófono y su cámara permanecen apagados. Su hijo y el profesor reciben un aviso; los demás alumnos no ven nada.",
  "Après le paiement, pour arrêter si le cours ne vous convient pas : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "Después del pago, para dejarlo si el curso no le conviene: le reembolsamos lo que pagó, menos las sesiones ya cursadas.",
@@ -231,5 +229,8 @@
  "Il reçoit après chaque séance le compte rendu de l'enseignant dans l'application.": "Después de cada sesión, recibe el informe del profesor en la aplicación.",
  "Rewayah Academy recrute des enseignants de Coran pour des classes de 3 à 6 élèves en visioconférence, trois fois par semaine. Cours en peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d'autres langues selon nos enseignants. Vous choisissez vos créneaux ; l'académie compose les classes. Les conditions, rémunération comprise, vous sont présentées dans l'application.": "Rewayah Academy busca profesores de Corán para clases de 3 a 6 alumnos por videoconferencia, tres veces por semana. Cursos en pular (fula), malinké (mandinka), francés, inglés, árabe, portugués y otros idiomas según nuestros profesores. Usted elige sus franjas horarias; la academia forma las clases. Las condiciones, remuneración incluida, se le presentan en la aplicación.",
  "Accueil": "Inicio",
- "Contact": "Contacto"
+ "Contact": "Contacto",
+ "par mois": "al mes",
+ "Le premier mois se paie avec la demande ; il vous est rendu en entier si la classe n’ouvre pas.": "El primer mes se paga con la solicitud; se le devuelve íntegro si la clase no se abre.",
+ "Prix en dollars américains, hors taxes.": "Precios en dólares estadounidenses, sin impuestos."
 }

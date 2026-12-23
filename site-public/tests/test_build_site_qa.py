@@ -183,8 +183,6 @@ class GeneratedSiteQA(unittest.TestCase):
                 # Pages arabes : la police du texte (37 Ko), annoncee et chargee seulement par une page arabe.
                 "noto-sans-arabic-site.woff2",
                 "noto-sans-arabic-OFL.txt",
-                # Titres arabes : Reem Kufi (M-31) en 600, lettres arabes seules (9 Ko), chargee par une page arabe.
-                "reem-kufi-titres.woff2",
                 # Logo des pages de droite a gauche : traces officiels deplaces (logo_rtl.py), jamais redessines.
                 "logo-horizontal-rtl.svg",
                 "logo-horizontal-ink-rtl.svg",
@@ -453,7 +451,20 @@ class GeneratedSiteQA(unittest.TestCase):
         # Ce qui s'attenue : les titres de section seulement ; les illustrations restent entieres (SITE-CORRECTIFS 5, 22/11/2026).
         self.assertIn("contenu.querySelectorAll('h2').forEach", motion)
         self.assertIn("if (el.tagName.toLowerCase() !== 'h2' && el.textContent.trim()) return;", motion)
-        self.assertIn("var seuil = (grand ? 3 : 4.5) + 0.15;", motion)
+        # « Mais lisible » (directeur, 04/11/2026) : un titre loin de la lumiere garde un contraste de 7 pour 1 et les quatre
+        # cinquiemes de son encre ; a 3 pour 1 il semblait desactive (directeur, 23/12/2026).
+        self.assertIn("var seuil = 7;", motion)
+        self.assertIn("plancher = 0.8;", motion)
+
+    def test_les_grandes_lignes_arabes_sont_en_naskh_et_l_espace_entre_les_mots_se_voit(self) -> None:
+        css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
+        titres = re.search(r"@font-face \{ font-family: 'Titres arabes';[^}]*\}", css).group(0)
+        self.assertIn("UthmanTahaNaskh-Regular.otf", titres)   # le fichier du Complexe du Roi Fahd, tel quel
+        self.assertIn("--police-titre-arabe: 'Titres arabes'", css)
+        self.assertNotIn("Reem Kufi Titres", css)              # la koufi reste aux arches de Cours (M-31)
+        corps = css.split("\nbody {", 1)[1].split("}", 1)[0]
+        self.assertIn("word-spacing: .07em;", corps)
+        self.assertIn('html[lang="ar"] body { line-height: 1.85; word-spacing: 0; }', css)
 
     def test_bundle_gate_covers_every_local_font_requested_by_css(self) -> None:
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
@@ -465,7 +476,7 @@ class GeneratedSiteQA(unittest.TestCase):
         citations = {nom for nom in BUILDER_MODULE.POLICES_CITATIONS if not nom.endswith(".txt")}
         # Le nom « العربية » du selecteur de langue (SITE-LANGUES, 06/11/2026) : une police de 3 Ko, comme les polices des citations, hors de
         # la liste du workflow (zone du pilote, demande ecrite dans docs/current/SITE-LANGUES-2026-11-05.md) ; le test d'assets la verifie.
-        citations = citations | {"noto-sans-arabic-langue.woff2", "noto-sans-arabic-site.woff2", "reem-kufi-titres.woff2"}
+        citations = citations | {"noto-sans-arabic-langue.woff2", "noto-sans-arabic-site.woff2"}
         self.assertEqual(fonts & citations, citations)
         self.assertEqual(len(fonts - citations), 4)
         for font in fonts - citations:

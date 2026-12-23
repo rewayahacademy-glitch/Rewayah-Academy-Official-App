@@ -83,6 +83,8 @@ def textes_js(langue: str) -> dict[str, str]:
 
 
 _CONNUS: dict[str, tuple[str, dict[str, bool]]] = {}
+# Les textes qu'un module porte deja dans chaque langue ({langue: {cle: texte}}), poses par build_site (les avis).
+TEXTES_DES_MODULES: list[dict[str, dict[str, str]]] = []
 
 
 def deja_traduit(texte: str, langue: str) -> bool:
@@ -106,6 +108,8 @@ def deja_traduit(texte: str, langue: str) -> bool:
         if fichier_pages(langue).exists():
             tous(json.loads(fichier_pages(langue).read_text(encoding="utf-8")).get("pages"))
         tous(list(textes_code(langue).values()))
+        for textes in TEXTES_DES_MODULES:
+            tous(list(textes.get(langue, {}).values()))
         _CONNUS[langue] = ("\n" + "\n".join(morceaux) + "\n", {})
     tout, cache = _CONNUS[langue]
     cle = _cle(texte.replace("**", ""))
@@ -144,8 +148,10 @@ def selecteur(langue: str, route_fr: str, disponibles: list[str], en_pied: bool 
         f'<li><a class="langue__lien" href="{route_langue(route_fr, l)}" hreflang="{l}" lang="{l}" dir="{DIRECTION[l]}"'
         f'{" aria-current=" + chr(34) + "true" + chr(34) if l == langue else ""}><span class="langue__nom">{NOMS[l]}</span>{COCHE if l == langue else ""}</a></li>'
         for l in disponibles)
-    return (f'<details class="langue" data-langue><summary class="langue__bouton" aria-label="{LIBELLE_SELECTEUR[langue]}">{GLOBE}'
-            f'<span class="langue__code" aria-hidden="true">{langue.upper()}</span></summary>'
+    # Le nom lu contient le code affiche (« Choisir la langue, FR ») : qui commande a la voix dit ce qu'il voit (WCAG 2.5.3).
+    return (f'<details class="langue" data-langue><summary class="langue__bouton" '
+            f'aria-label="{LIBELLE_SELECTEUR[langue]}{"، " if langue == "ar" else ", "}{langue.upper()}">{GLOBE}'
+            f'<span class="langue__code">{langue.upper()}</span></summary>'
             f'<ul class="langue__liste">{items}</ul></details>')
 
 
@@ -195,7 +201,7 @@ def localiser(page_html: str, langue: str, route_fr: str, origin: str, disponibl
         if langue == "ar":   # l'academie se cherche en arabe : son nom arabe dans le partage aussi
             h = h.replace('property="og:site_name" content="Rewayah Academy"', 'property="og:site_name" content="أكاديمية الرواية"', 1)
         if langue == "ar":   # la police arabe (37 Ko) n'est annoncee que sur les pages arabes
-            h = h.replace('<link rel="stylesheet"', '<link rel="preload" href="/fr/assets/noto-sans-arabic-site.woff2" as="font" type="font/woff2" crossorigin>\n  <link rel="preload" href="/fr/assets/reem-kufi-titres.woff2" as="font" type="font/woff2" crossorigin>\n  <link rel="stylesheet"', 1)
+            h = h.replace('<link rel="stylesheet"', '<link rel="preload" href="/fr/assets/noto-sans-arabic-site.woff2" as="font" type="font/woff2" crossorigin>\n  <link rel="stylesheet"', 1)
     else:
         h = h.replace('<html lang="fr"', '<html lang="fr" dir="ltr"', 1)
     if langue != "fr":

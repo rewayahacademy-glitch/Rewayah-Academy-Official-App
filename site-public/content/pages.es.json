@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "El precio, por alumno y por mes.",
      "paragraphs": [
-      "El precio depende de la edad del alumno. El pago por adelantado, el padrinazgo y la beca se detallan en la página de precios. El importe final se indica antes del pago."
+      "El padrinazgo y la beca se explican en la página de precios. Usted ve el importe exacto antes de pagar."
      ],
      "links": [
       {
@@ -288,7 +288,7 @@
      "paragraphs": [
       "El alumno escucha, lee o recita por turnos, y el profesor lo corrige. Antes de la próxima sesión, tiene su trabajo que preparar.",
       "Después de las bases, el alumno puede memorizar el Corán o leerlo completo. Cada etapa tiene una duración prevista y una fecha límite: el programa avanza, no se alarga sin fin.",
-      "Nuestros profesores y profesoras se cuentan por centenares, en varios idiomas. Cada clase tiene el suyo, que la acompaña de una sesión a otra."
+      "Elegimos a nuestros profesores y profesoras entre cientos de candidaturas, en varios idiomas. Cada clase tiene el suyo, que la acompaña de una sesión a otra."
      ]
     },
     {
@@ -383,9 +383,9 @@
   },
   "/fr/tarifs": {
    "title": "Precios de las clases de Corán en línea | Rewayah Academy",
-   "description": "Los precios por mes, los descuentos del hogar, el pago por adelantado y un simulador para calcular la tarifa de su familia, sin impuestos.",
+   "description": "Clases de Corán en línea: el precio al mes para un niño y para un adulto, los descuentos para familias, la beca y un simulador para calcular el suyo.",
    "h1": "Precios de los cursos de Corán",
-   "intro": "El precio por alumno y por mes, sin impuestos, y todos los descuentos. El importe final se le indica antes del pago.",
+   "intro": "El precio por alumno y por mes, y todos los descuentos. Usted ve el importe exacto antes de pagar.",
    "sections": [
     {
      "id": "remises",
@@ -474,7 +474,7 @@
      "title": "Tres especialistas del Corán",
      "paragraphs": [
       "Rewayah Academy fue fundada el 1 de mayo de 2024 por tres especialistas del Corán y de las ciencias islámicas: Abdoulaye Mouhidine Sow, su director, Mamadou Alimou Diallo y Ahmad Diallo.",
-      "No son los únicos que enseñan: junto a ellos, centenares de profesores y profesoras, en varios idiomas, están preparados para acompañar a nuestros alumnos.",
+      "No son los únicos que enseñan: junto a ellos hay profesores y profesoras elegidos entre cientos de candidaturas, en varios idiomas.",
       "La idea se habló por primera vez en La Meca, en la Mezquita Sagrada.",
       "Nuestro logotipo cuenta la transmisión del Corán: un círculo, como el que forman los alumnos alrededor de su profesor; un libro, el Corán, dibujado en forma de arco; y en ese libro, una puerta abierta, porque esta enseñanza está abierta a todos."
      ],

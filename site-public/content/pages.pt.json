@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "O preço, por aluno e por mês.",
      "paragraphs": [
-      "O preço depende da idade do aluno. O pagamento antecipado, a recomendação e a bolsa estão explicados na página de preços. O montante final é indicado antes do pagamento."
+      "A recomendação e a bolsa estão explicadas na página de preços. Vê o montante exato antes de pagar."
      ],
      "links": [
       {
@@ -288,7 +288,7 @@
      "paragraphs": [
       "O aluno ouve, lê ou recita na sua vez, e o professor corrige-o. Antes da próxima aula, tem o seu trabalho a preparar.",
       "Depois das bases, o aluno pode memorizar o Alcorão ou lê-lo por inteiro. Cada etapa tem uma duração prevista e uma data-limite: o programa avança, não se arrasta sem fim.",
-      "Os nossos professores e professoras contam-se às centenas, em várias línguas. Cada turma tem o seu, que a acompanha de uma sessão para a outra."
+      "Escolhemos os nossos professores e professoras entre centenas de candidaturas, em várias línguas. Cada turma tem o seu, que a acompanha de uma sessão para a outra."
      ]
     },
     {
@@ -383,9 +383,9 @@
   },
   "/fr/tarifs": {
    "title": "Preços das aulas de Alcorão online | Rewayah Academy",
-   "description": "Os preços por mês, os descontos de família, o pagamento antecipado e um simulador para calcular o preço da sua família, sem impostos.",
+   "description": "Aulas de Alcorão online: o preço por mês para uma criança e para um adulto, os descontos de família, a bolsa e um simulador para calcular o seu.",
    "h1": "Preços das aulas de Alcorão",
-   "intro": "O preço por aluno e por mês, sem impostos, e todos os descontos. O montante final é-lhe indicado antes do pagamento.",
+   "intro": "O preço por aluno e por mês, e todos os descontos. Vê o montante exato antes de pagar.",
    "sections": [
     {
      "id": "remises",
@@ -474,7 +474,7 @@
      "title": "Três especialistas do Alcorão",
      "paragraphs": [
       "A Rewayah Academy foi fundada em 1 de maio de 2024 por três especialistas do Alcorão e das ciências islâmicas: Abdoulaye Mouhidine Sow, o seu diretor, Mamadou Alimou Diallo e Ahmad Diallo.",
-      "Não são os únicos a ensinar: ao lado deles, centenas de professores e professoras, em várias línguas, estão prontos para acompanhar os nossos alunos.",
+      "Não são os únicos a ensinar: ao lado deles há professores e professoras escolhidos entre centenas de candidaturas, em várias línguas.",
       "A ideia foi discutida pela primeira vez em Meca, na Mesquita Sagrada.",
       "O nosso logótipo conta a transmissão do Alcorão: um círculo, como o que os alunos formam à volta do professor; um livro, o Alcorão, desenhado em arco; e, nesse livro, uma porta aberta, porque este ensino está aberto a todos."
      ],

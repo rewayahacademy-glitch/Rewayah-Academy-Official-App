@@ -20,6 +20,16 @@ SPEC_B.loader.exec_module(B)
 ORIGINE = "https://rewayahacademy.com"
 
 
+def autres_langues(sauf: tuple[str, ...] = ("fr",)) -> list[str]:
+    """Les langues du site hors francais. Les autres fichiers de tests posent RA_LANGUES=fr pour tout le processus : sans
+    l'effacer ici, les boucles de ce fichier ne parcouraient aucune langue et passaient sans rien verifier (23/12/2026)."""
+    with unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
+        langues = [l for l in L.langues_construites(False) if l not in sauf]
+    if not langues:
+        raise AssertionError("aucune autre langue construite : ces tests ne verifieraient rien")
+    return langues
+
+
 class Base(unittest.TestCase):
     def test_une_adresse_par_langue_et_chaque_langue_dans_son_ecriture(self) -> None:
         self.assertEqual(L.route_langue("/fr/tarifs", "ar"), "/ar/tarifs")
@@ -40,7 +50,9 @@ class Base(unittest.TestCase):
         self.assertIn('href="/fr/tarifs" hreflang="fr" lang="fr" dir="ltr" aria-current="true"', html)
         self.assertIn('href="/ar/tarifs" hreflang="ar" lang="ar" dir="rtl"', html)
         self.assertIn(">العربية<", html)
-        self.assertIn('aria-label="Choisir la langue"', html)
+        # Le nom lu contient ce qui se voit (« FR ») : une commande vocale trouve le bouton (WCAG 2.5.3).
+        self.assertIn('aria-label="Choisir la langue, FR"', html)
+        self.assertIn('<span class="langue__code">FR</span>', html)
         pied = L.selecteur("ar", "/fr/tarifs", ["fr", "ar"], en_pied=True)
         self.assertIn('<a href="/ar/tarifs" hreflang="ar" lang="ar" aria-current="true">العربية</a>', pied)
         self.assertIn('<a href="/fr/tarifs" hreflang="fr" lang="fr">Français</a>', pied)
@@ -122,23 +134,24 @@ class Base(unittest.TestCase):
         # Une langue n'est mise en ligne que complete : dans ses pages, aucune phrase francaise ne subsiste (ni dans le contenu,
         # ni dans les textes ecrits dans le code). Ce test refuse la construction tant qu'il en reste.
         import tempfile
-        for langue in L.langues_construites(False)[1:]:
-            with tempfile.TemporaryDirectory() as dossier:
-                B._MANQUES.clear()
-                with unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
-                    B.build(Path(dossier), ORIGINE, False)
-                restes = sorted(t for t in B._MANQUES.get(langue, set()) if t not in L.AUTORISES and not re.search(r"[\u0600-\u06FF]", t) and not re.fullmatch(r"[a-z0-9.:/_()-]+", t))
-                self.assertEqual(restes, [], f"{langue} : phrases pas traduites")
-                page = (Path(dossier) / langue / "index.html").read_text(encoding="utf-8")
-                self.assertRegex(page, rf'<html lang="{langue}" dir="(rtl|ltr)"')
-                self.assertIn('hreflang="x-default"', page)
+        with tempfile.TemporaryDirectory() as dossier:
+            B._MANQUES.clear()
+            with unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
+                B.build(Path(dossier), ORIGINE, False)
+            for langue in autres_langues():
+                with self.subTest(langue=langue):
+                    restes = sorted(t for t in B._MANQUES.get(langue, set()) if t not in L.AUTORISES and not re.search(r"[\u0600-\u06FF]", t) and not re.fullmatch(r"[a-z0-9.:/_()-]+", t))
+                    self.assertEqual(restes, [], f"{langue} : phrases pas traduites")
+                    page = (Path(dossier) / langue / "index.html").read_text(encoding="utf-8")
+                    self.assertRegex(page, rf'<html lang="{langue}" dir="(rtl|ltr)"')
+                    self.assertIn('hreflang="x-default"', page)
 
 
     def test_les_textes_du_simulateur_sont_tous_traduits_avec_leurs_marqueurs(self) -> None:
         source = (SITE / "styles" / "site.js").read_text(encoding="utf-8")
         modeles = {m.replace("\\u00a0", "\u00a0").replace("\\'", "'") for m in re.findall(r"\bt\('((?:[^'\\]|\\.)*)'", source)}
         self.assertGreater(len(modeles), 30)
-        for langue in L.langues_construites(False)[1:]:
+        for langue in autres_langues():
             traduits = L.textes_js(langue)
             self.assertEqual(sorted(modeles - set(traduits)), [], f"{langue} : modeles du simulateur sans traduction")
             for modele in modeles:
@@ -147,11 +160,11 @@ class Base(unittest.TestCase):
     def test_chaque_langue_traduit_toutes_les_phrases_du_code(self) -> None:
         # Le dictionnaire arabe, complet, sert de liste : chaque autre langue traduit les memes phrases, ni plus ni moins.
         reference = set(L.textes_code("ar"))
-        for langue in L.langues_construites(False)[2:]:
+        for langue in autres_langues(("fr", "ar")):
             self.assertEqual(sorted(reference ^ set(L.textes_code(langue))), [], f"{langue} : ui.{langue}.json")
 
     def test_une_phrase_francaise_oubliee_est_reconnue_dans_une_langue_en_lettres_latines(self) -> None:
-        for langue in L.langues_construites(False)[2:]:
+        for langue in autres_langues(("fr", "ar")):
             self.assertFalse(L.deja_traduit("Commencer mon inscription", langue), langue)
             self.assertTrue(L.deja_traduit(L.textes_code(langue)["Commencer mon inscription"], langue), langue)
 

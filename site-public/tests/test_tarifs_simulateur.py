@@ -333,8 +333,15 @@ class PageGeneree(unittest.TestCase):
         self.assertIn("Le simulateur demande JavaScript", self.tarifs_html)
         for identifiant in ("sim-total", "sim-paiement", "sim-parrainage", "sim-students", "sim-result"):
             self.assertIn(f'id="{identifiant}"', self.tarifs_html)
-        for libelle in ('<label for="sim-total">Nombre d’élèves', "<label>Paiement", "<label>Parrainage"):
+        for libelle in ('<label for="sim-total">Nombre d’élèves', "<label>Parrainage"):
             self.assertIn(libelle, self.tarifs_html)
+        # Un mois a la fois (H22) : le menu « Paiement » n'a qu'une reponse, il ne se montre pas. Il revient des que la
+        # politique permet de payer un trimestre ou une annee.
+        self.assertIn("<label hidden>Paiement", self.tarifs_html)
+        fermee = TARIFS.tarifs_depuis_fichier()
+        ouverte = {**fermee, "courante": {**fermee["courante"], "prepaiement": {"trimestrielPourMille": 50, "annuelPourMille": 100}}}
+        self.assertFalse(TARIFS.choix_de_paiement(fermee))
+        self.assertTrue(TARIFS.choix_de_paiement(ouverte))
 
     def test_le_simulateur_n_a_aucun_nombre_de_tarif_en_dur(self) -> None:
         source = (SITE / "styles" / "site.js").read_text(encoding="utf-8")

@@ -200,6 +200,8 @@ function initialiserSimulateur(simulator, d) {
     option.textContent = formule ? t('{libelle} (remise de {taux})', { libelle, taux: formaterPourMille(d, formule.pourMille) }) : libelle;
     paiement.appendChild(option);
   });
+  // Un seul mois a la fois (H22) : un menu a une seule reponse n'est pas une question, il ne s'affiche pas.
+  paiement.closest('label').hidden = paiement.options.length < 2;
   if (!d.parrainageCredit) parrainage.closest('label').hidden = true;
 
   function el(tag, text, attrs) {

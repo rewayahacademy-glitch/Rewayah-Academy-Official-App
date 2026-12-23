@@ -19,8 +19,8 @@ Chaque ligne est un défaut. L'ordre est celui de la gravité pour une famille q
 | A3 | **Le site ne ressemble pas à nos publications.** Une famille qui vient de Facebook quitte le style Silhouette (validé le 04/11) et arrive dans un autre univers. | `captures/11-nos-publications-et-le-site.jpg` | 2 |
 | A4 | **L'anglais dit l'inverse.** L'accueil anglais annonce au parent : « You can no longer keep up the pace on your own » (vous n'arrivez plus à suivre). | `captures/06-anglais-contresens.jpg` | 1 |
 | A5 | **La phrase du paiement passe sur le tapis violet**, en gris. En arabe, une ligne entière est illisible. | `captures/03-texte-sur-le-tapis.jpg` | 1 |
-| A6 | **Des titres pâlissent** quand on descend, comme s'ils étaient désactivés. | `captures/04-titres-qui-palissent.jpg` | 1 |
-| A7 | **Les titres arabes sont dans une police d'ornement** (koufi), très dure à lire en petit. La décision M-31 ne la donne qu'aux lettres décoratives de la page Cours. | `captures/05-titres-arabes-koufi.jpg` | 1 |
+| A6 | **Des titres pâlissent** quand on descend, comme s'ils étaient désactivés. L'effet vient d'une demande du directeur (04/11 : « plus elle s'éloigne d'un élément, plus celui-ci s'atténue », « mais lisible ») : on garde l'effet, on relève le plancher. | `captures/04-titres-qui-palissent.jpg` | 1 |
+| A7 | **Les titres arabes sont dans une police d'ornement** (koufi), dure à lire : « نحفظ » s'y lit presque « نغفظ ». Précision du 23/12 : elle avait été étendue aux titres après une remarque du directeur (06/11 : « la police originale est moche dans tous les textes qui sont gros »). On ne revient donc pas à la police d'interface : on prend le naskh des affiches qu'il a validées le 29/11. | `captures/05-titres-arabes-koufi.jpg` | 1 |
 | A8 | **Une promesse fausse.** L'accueil et la description de la page Tarifs dans Google annoncent « le paiement d'avance ». Il n'est plus ouvert depuis le 18/12 (H22). Le simulateur garde un menu « Paiement » à un seul choix. L'accueil arabe parle encore de taxes. | `captures/12-menu-a-un-seul-choix.jpg` ; `pages.json` lignes 125 et 409 | 1 |
 | A9 | **« Des centaines d'enseignants »**, au présent (Cours, Académie) : l'application ne le confirme pas, ce sont surtout des candidatures. Formule proposée, vraie et plus forte : « choisis parmi des centaines de candidatures ». | lecture de la base, chiffres donnés au pilote seulement | 1 |
 | A10 | **On ne voit jamais l'application** où l'on demande de s'inscrire et de payer. | aucune capture de l'application dans tout le site | 3 |
@@ -55,7 +55,7 @@ Chaque ligne est un défaut. L'ordre est celui de la gravité pour une famille q
 
 | N° | Défaut | Mesure | Lot |
 | :-- | :--- | :--- | :-- |
-| D1 | Vitesse au téléphone : bonne, pas excellente. | Lighthouse : accueil 91 (image principale à 3,2 s), arabe 90 (3,4 s), article 88 (3,3 s), Tarifs 97 (2,5 s) | 2, 5 |
+| D1 | Vitesse au téléphone : bonne. Mes premières mesures (accueil 91, arabe 90, article 88) étaient faussées par une machine chargée ; refaites au calme, sur la même version : accueil 96, arabe 99 (image principale à 2,0 s). L'article reste à remesurer. | Lighthouse, profil téléphone, site servi en local | 2, 5 |
 | D2 | La feuille de style pèse 61 Ko compressée, 81 % ne sert pas à la page, et elle bloque l'affichage. | Lighthouse | 5 |
 | D3 | Accessibilité : un seul défaut, le nom du bouton de langue pour les lecteurs d'écran. | axe, 14 pages | 1 |
 | D4 | Rien ne mesure l'audience : on ignore où les familles s'arrêtent. | Vercel : « Web Analytics is not enabled » | décision |

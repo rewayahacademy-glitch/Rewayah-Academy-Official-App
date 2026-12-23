@@ -200,10 +200,9 @@
  "Un élève de plus": "One more student",
  "Une petite classe.": "A small class.",
  "Votre classe commence à l’heure.": "Your class starts on time.",
- "Vous ne tenez plus le rythme seul.": "You can no longer keep up the pace on your own.",
+ "Le rythme ne repose plus sur vous.": "The routine no longer depends on you alone.",
  "adultes par classe": "adults per class",
  "enfants par classe": "children per class",
- "par mois, hors taxes": "per month, before tax",
  "par mois, hors taxes.": "per month, before tax.",
  "À partir du 4": "From the 4th",
  "Aux côtés du directeur,": "Alongside the director,",
@@ -222,7 +221,6 @@
  "Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
  "Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies. Ensuite, vous arrêtez quand vous voulez : les cours continuent jusqu’à la fin du mois déjà payé.": "You pay at the start. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended. After that, you can stop whenever you want: lessons continue until the end of the month already paid.",
  "L’inscription se fait dans l’application Rewayah. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "Enrolment takes place in the Rewayah app. You pay at the start. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
- "Le premier mois se paie avec la demande ; il vous est rendu en entier si la classe n’ouvre pas. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "The first month is paid with your request; it is refunded in full if the class does not open. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
  "Observer une séance en silence : deux visites de deux minutes au plus par séance, soit quatre minutes au plus.": "Observe a session silently: two visits of at most two minutes per session, so four minutes at most.",
  "Oui, deux visites de deux minutes au plus par séance, soit quatre minutes au plus, lorsque la classe est ouverte à l’observation. Une visite quittée avant la fin compte. Votre micro et votre caméra restent coupés. Votre enfant et l’enseignant sont prévenus ; les autres élèves ne voient rien.": "Yes, two visits of at most two minutes per session, so four minutes at most, when the class is open to observers. A visit you leave early still counts. Your microphone and camera stay off. Your child and the teacher are told you are there; the other students see nothing.",
  "Après le paiement, pour arrêter si le cours ne vous convient pas : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "After payment, to stop if the class is not right for you: we refund what you paid, minus the sessions already attended.",
@@ -231,5 +229,8 @@
  "Il reçoit après chaque séance le compte rendu de l'enseignant dans l'application.": "After each session, they receive the teacher’s report in the app.",
  "Rewayah Academy recrute des enseignants de Coran pour des classes de 3 à 6 élèves en visioconférence, trois fois par semaine. Cours en peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d'autres langues selon nos enseignants. Vous choisissez vos créneaux ; l'académie compose les classes. Les conditions, rémunération comprise, vous sont présentées dans l'application.": "Rewayah Academy recruits Quran teachers for classes of 3 to 6 students by video call, three times a week. Classes in Pular (Fula), Malinké (Mandinka), French, English, Arabic, Portuguese, and other languages depending on our teachers. You choose your time slots; the academy forms the classes. The terms, including pay, are presented to you in the app.",
  "Accueil": "Home",
- "Contact": "Contact"
+ "Contact": "Contact",
+ "par mois": "per month",
+ "Le premier mois se paie avec la demande ; il vous est rendu en entier si la classe n’ouvre pas.": "The first month is paid with your request; it is refunded in full if the class does not open.",
+ "Prix en dollars américains, hors taxes.": "Prices in US dollars, before tax."
 }

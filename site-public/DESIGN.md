@@ -17,8 +17,9 @@ page lavande, logo violet. Le violet plein ne reste qu'aux boutons principaux. T
 Le chemin de lumière (directeur, 04/11/2026), en teinte jour seulement : `styles/motion.js` (`preparerVoyage`) pose la classe `voyage-actif`
 sur la racine, crée la couche de fond (`.voyage`) et le fil (`svg.chemin-fil`, avant `.site-main`), mesure la page au chargement et à chaque
 changement de taille, puis ne lit plus que la position de défilement. Chaque section enfant de `.site-main` donne sa teinte par
-`--teinte-voyage` (fin de `site.css`) ; le fil ne traverse la page que dans une bande vide sur toute la largeur ; ce qui s'atténue porte
-`data-attenue` (titres `h2`, illustrations sans texte). Une nouvelle section n'a rien à déclarer : elle prend la teinte de son rang.
+`--teinte-voyage` (fin de `site.css`) ; le fil ne traverse la page que dans une bande vide sur toute la largeur, et suit le bord de l'écran au téléphone ; ce
+qui s'atténue porte `data-attenue` (les titres `h2` seulement), « mais lisible » : jamais sous 7 pour 1 de contraste ni sous les quatre
+cinquièmes de son encre. Une nouvelle section n'a rien à déclarer : elle prend la teinte de son rang.
 
 ## Le motif
 
@@ -28,6 +29,11 @@ Un seul motif : l'arche du symbole (M-21 : l'arche est le livre, la porte ouvert
 
 - Couleurs, rayons, ombres, durées et courbes : les jetons de l'app (`lib/core/theme/`), recopiés dans `styles/site.css` avec leur nom d'origine en commentaire. Clair par défaut, sombre selon le système (jetons LT-THEME, O-05 ouverte).
 - Polices : DM Sans pour les titres, Plus Jakarta Sans pour le reste. Polices locales, quatre fichiers.
+- L'espace entre les mots : celui de Plus Jakarta Sans ne vaut que 0,17 em, les mots se touchaient (directeur, 23/12/2026 : « il y a certains
+  textes, c'est difficile de les lire ») ; `word-spacing: .07em` sur le texte courant le ramène à 0,24, comme DM Sans et Noto.
+- Arabe : Noto Sans Arabic pour le texte et les petits titres (`h3`, questions, cartes) ; **Uthman Taha Naskh pour les titres et toute grande
+  ligne**, le naskh des affiches validées par le directeur le 29/11/2026 (il refuse la police d'interface en grand, 06/11) ; Reem Kufi pour les
+  seules lettres décoratives des arches de Cours (M-31), jamais pour un titre : elle confond des lettres.
 - Seuils : 600, 840 et 1200 px, ceux de `app_gabarit.dart`.
 
 ## Composition

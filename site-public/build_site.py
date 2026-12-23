@@ -47,6 +47,7 @@ avis_mod = _load_module("bloc_avis")
 verifier_mod = _load_module("page_verifier")
 # Langues du site (K-41) : une adresse par langue, pages statiques, aucun script de traduction (fiche SITE-LANGUES).
 langues_mod = _load_module("langues")
+langues_mod.TEXTES_DES_MODULES[:] = [avis_mod.TEXTES, avis_mod.TEXTES_REPLI]
 # Contexte de la page en cours de rendu : sa langue, et les langues presentes dans cette construction.
 _LANGUE = {"code": "fr", "disponibles": ["fr"]}
 CONTENT = ROOT / "content" / "pages.json"
@@ -216,9 +217,15 @@ _PETITS = (r"le|la|les|un|une|des|de|du|à|au|aux|en|et|ou|par|pour|sans|son|sa|
 PETITS_MOTS = re.compile(rf"(?<![\w’'])((?i:{_PETITS})|\d+) (?=\S)")
 
 
+# En arabe, une particule reste avec le mot qu'elle commande (« عن بُعد », « في فصل »).
+PETITS_MOTS_AR = re.compile(r"(?<!\S)(و?(?:في|عن|من|على|إلى|لا|لم|لن|إن|أن|أو|ما|كل|كلّ|بين|مع|بعد|قبل|هل|يا)) (?=\S)")
+
+
 def titre_html(value: str) -> str:
     """Un titre ne finit pas une ligne sur un article, une preposition ou un nombre : espaces insecables."""
     value = _t(value)
+    if _LANGUE["code"] == "ar":
+        return esc(PETITS_MOTS_AR.sub(lambda m: m.group(1) + "\u00a0", value))
     lie = PETITS_MOTS.sub(lambda m: m.group(1) + "\u00a0", re.sub(r" ([:;?!])", "\u00a0\\1", value))
     lie = PETITS_MOTS.sub(lambda m: m.group(1) + "\u00a0", lie)
     lie = lie.replace("Rewayah Academy", "Rewayah\u00a0Academy")
@@ -856,7 +863,7 @@ def accueil_porte(page: dict, images: dict, cta: str) -> str:
       <h1>{titre_html(page['h1'])}</h1>
       <p class="hero-intro">{texte_html(page.get('intro', ''))}</p>
       <div class="action-row">{cta}{bouton("Voir les tarifs", "/fr/tarifs", "contour")}</div>
-      <p class="rassurance">{texte_html(phrase_premier_mois() + " " + phrase_remboursement().removeprefix("Vous payez au début. "))}</p>
+      <p class="rassurance">{texte_html(phrase_premier_mois())}</p>
     </div>
     <div class="porte__cercle">
       <div class="porte__disque" aria-hidden="true"></div>
@@ -870,7 +877,7 @@ def accueil_porte(page: dict, images: dict, cta: str) -> str:
 def accueil_enonce(images: dict, tarifs: dict) -> str:
     return f'''<section class="enonce" aria-labelledby="enonce-titre">
   <h2 id="enonce-titre" class="sr-only">En bref</h2>
-  <p class="enonce__texte" data-revele><span>Votre\u00a0classe commence à\u00a0l’heure.</span> <span>Vous ne\u00a0tenez plus le\u00a0rythme seul.</span></p>
+  <p class="enonce__texte" data-revele><span>Votre\u00a0classe commence à\u00a0l’heure.</span> <span>Le\u00a0rythme ne\u00a0repose plus sur\u00a0vous.</span></p>
 </section>'''
 
 
@@ -929,7 +936,6 @@ def accueil_tarifs(page: dict, tarifs: dict) -> str:
     rangs = p["remisesFoyer"]
     intro_remise = _t(f"Les remises du foyer commencent au {tarifs_mod.fmt_rang(rangs[0]['aPartirDuRang'])} membre inscrit."
                        if rangs else "Le tarif est le même pour chaque membre du foyer.")
-    hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
 
     def duree(cle: str) -> str:
         f = formules[cle]
@@ -946,17 +952,18 @@ def accueil_tarifs(page: dict, tarifs: dict) -> str:
     communs = ("Le compte rendu de l’enseignant après chaque séance", "Une séance annulée par l’académie est remplacée",
                phrase_remboursement(), "Résiliable chaque mois")
     return f'''<section class="deux-champs" id="tarifs" aria-labelledby="tarifs-titre">
-  <h2 id="tarifs-titre" class="deux-champs__titre" data-revele>{titre_html(sec["title"])}</h2>
+  <div class="deux-champs__titre" data-revele><h2 id="tarifs-titre">{titre_html(sec["title"])}</h2>
+    <p>{texte_html(tarifs_mod.phrase_monnaie(p))}</p></div>
   <div class="deux-champs__grille">
     <article class="champ champ--enfant" data-revele>
       <h3>{titre_html("Enfants et adolescents")}</h3>
-      <p class="champ__prix"><span class="champ__montant">{esc(enfant)}</span><span class="champ__periode">par mois, {hors_taxes}</span></p>
+      <p class="champ__prix"><span class="champ__montant">{esc(enfant)}</span><span class="champ__periode">par mois</span></p>
       <p class="champ__public">{texte_html(f"De {tarifs_mod.AGE_ENFANT_MIN} à {age - 1} ans. {duree('enfant')}, dans une classe de {c['ouvertureMinimum']} à {c['tailleEnfant']} élèves.")}</p>
       <p class="champ__plus">{texte_html("Observer une séance en silence : deux visites de deux minutes au plus par séance, soit quatre minutes au plus.")}</p>
     </article>
     <article class="champ champ--adulte" data-revele>
       <h3>Adultes</h3>
-      <p class="champ__prix"><span class="champ__montant">{esc(adulte)}</span><span class="champ__periode">par mois, {hors_taxes}</span></p>
+      <p class="champ__prix"><span class="champ__montant">{esc(adulte)}</span><span class="champ__periode">par mois</span></p>
       <p class="champ__public">{texte_html(f"{age} ans et plus. {duree('adulte')}, dans une classe de {c['ouvertureMinimum']} à {c['tailleAdulte']} élèves.")}</p>
     </article>
   </div>
@@ -1166,10 +1173,9 @@ def libelle_arche(point: str) -> str:
 def blocs_prix(tarifs: dict) -> str:
     """Les deux prix, enfant et adulte, tels que la grille tarifaire les donne (haut et fin de la page des tarifs)."""
     p = tarifs_mod.politique_affichee(tarifs)
-    hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
     return "".join(
         f'<p class="entete-prix__bloc"><span class="entete-prix__montant">{esc(tarifs_mod.fmt_montant(montant, p["devise"]))}</span>'
-        f'<span class="entete-prix__periode">par mois, {hors_taxes}</span><span class="entete-prix__public">{texte_html(public)}</span></p>'
+        f'<span class="entete-prix__periode">par mois</span><span class="entete-prix__public">{texte_html(public)}</span></p>'
         for montant, public in ((p["tarifEnfantMineur"], f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans"),
                                 (p["tarifAdulteMineur"], f"Adultes, {p['ageAdulte']} ans et plus")))
 
@@ -1212,11 +1218,11 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
                 f'<div class="entete-chiffres" data-revele-enfants>{lignes}{sous}</div></section>')
     if haut == "prix":
         blocs = blocs_prix(tarifs)
-        # Les deux prix ouvrent la page et la referment (fin.forme « prix ») ; leurs mentions ne sont dites qu'une fois :
-        # la date d'effet, s'il y en a une, sous les prix du haut ; les monnaies et les taxes dans « À savoir avant de
-        # commander », plus bas sur la page.
-        date_effet = tarifs_mod.note_date_effet(tarifs, today or date.today())
-        notes = f'<p class="entete-prix__note">{esc(date_effet)}</p>' if date_effet else ""
+        # Sous les deux prix, une fois : de quels dollars il s'agit et les taxes (« 55 $ » se lit en dollars canadiens au
+        # Canada), et la date d'effet s'il y en a une.
+        mentions = [tarifs_mod.phrase_monnaie(tarifs_mod.politique_affichee(tarifs)),
+                    tarifs_mod.note_date_effet(tarifs, today or date.today())]
+        notes = "".join(f'<p class="entete-prix__note">{esc(m)}</p>' for m in mentions if m)
         return (f'<section class="entete-page entete-page--haut-prix">{texte}'
                 f'<div class="entete-page__arche">{scene(images, reglage["image"], "(max-width: 839px) 72vw, 480px", "entete-page__image", prioritaire=True)}</div>'
                 f'<div class="entete-prix" data-revele-enfants>{blocs}{notes}</div></section>')
@@ -1710,7 +1716,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
       <p>Indiquez le nombre d’élèves, puis l’âge de chacun, dans l’ordre d’inscription.</p>
       <div class="simulator__fields">
         <div class="simulator__champ"><label for="sim-total">Nombre d’élèves</label><span class="pas"><button type="button" data-pas="-1" aria-label="Un élève de moins">−</button><input type="number" inputmode="numeric" min="1" step="1" value="1" id="sim-total"><button type="button" data-pas="1" aria-label="Un élève de plus">+</button></span></div>
-        <label>Paiement <select id="sim-paiement"></select></label>
+        <label{"" if tarifs_mod.choix_de_paiement(tarifs) else " hidden"}>Paiement <select id="sim-paiement"></select></label>
         <label>Parrainage <input type="checkbox" id="sim-parrainage"></label>
       </div>
       <div class="simulator__fields" id="sim-students"></div>

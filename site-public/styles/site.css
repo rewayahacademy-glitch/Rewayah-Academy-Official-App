@@ -190,12 +190,16 @@ html.js:not([lang="ar"]):not(.polices-citations) { --police-coran: 'Noto Naskh A
 
 * { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--entete) + 16px); }
+/* L'espace entre les mots (directeur, 23/12/2026 : « il y a certains textes, c'est difficile de les lire ») : celui de Plus Jakarta
+   Sans ne vaut que 0,17 em (« Unjour », « parmois ») ; DM Sans et Noto en laissent 0,25. On rend la difference au texte courant ;
+   les titres (DM Sans) et l'arabe (Noto) gardent la leur. Un champ de formulaire n'herite pas de cet espace : il le reprend. */
 body {
   margin: 0;
   background: var(--fond);
   color: var(--encre);
   font-size: var(--t-corps);
   line-height: 1.6;
+  word-spacing: .07em;
   overflow-x: clip;
 }
 img, svg { display: block; max-width: 100%; height: auto; }
@@ -204,12 +208,13 @@ ul, ol { padding: 0; list-style: none; }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
 /* Anti-spam : l'arobase d'une adresse n'est pas dans la page ; sans script, la feuille la dessine (site.js la remet). */
 .arobase::before { content: "@"; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; word-spacing: inherit; }
 button { cursor: pointer; }
 h1, h2, h3 {
   font-family: var(--police-titre);
   font-weight: 600;
   text-wrap: balance;
+  word-spacing: 0;
   font-variation-settings: 'opsz' 40;
 }
 h1 { font-size: var(--t-affiche); line-height: .98; letter-spacing: -0.02em; }
@@ -371,7 +376,7 @@ p { text-wrap: wrap; max-width: 60ch; }
   .js .porte__vue { display: block; position: absolute; inset: 0; }
   .js .porte__disque { position: absolute; inset: 0; background: var(--fond); }
   .js .porte__halqa { position: relative; width: min(41vw, 74svh); margin-inline-start: 54vw; transform: scale(calc(1.18 - var(--c, 0) * .18)); }
-  .js .porte__phrase { display: block; position: absolute; inset-inline-start: max(var(--marge), calc((100vw - var(--contenu)) / 2)); top: 50%; translate: 0 -50%; font-family: var(--police-titre); font-weight: 600; font-size: clamp(38px, 4.3vw, 62px); line-height: 1.04; letter-spacing: -0.025em; color: var(--encre); opacity: var(--c, 0); transform: translateY(calc((1 - var(--c, 0)) * 16px)); }
+  .js .porte__phrase { display: block; position: absolute; inset-inline-start: max(var(--marge), calc((100vw - var(--contenu)) / 2)); top: 50%; translate: 0 -50%; font-family: var(--police-titre); font-weight: 600; font-size: clamp(38px, 4.3vw, 62px); line-height: 1.04; letter-spacing: -0.025em; color: var(--encre); opacity: min(1, calc(var(--c, 0) * 2)); transform: translateY(calc((1 - var(--c, 0)) * 16px)); }
   .js .porte__halqa::before { content: ''; position: absolute; inset: 4% 8% 2% 6%; border-radius: 50%; background: var(--champ); z-index: -1; }
 }
 
@@ -491,6 +496,8 @@ li, dd { text-wrap: wrap; }
 /* --- Deux champs : enfants, adultes --------------------------------------- */
 .deux-champs { padding-top: var(--e-16); }
 .deux-champs__titre { padding-inline: var(--marge); max-width: calc(var(--contenu) + 2 * var(--marge)); margin: 0 auto var(--e-10); }
+/* Sous le titre, une fois pour les deux prix : de quels dollars il s'agit, et les taxes. */
+.deux-champs__titre p { margin-top: var(--e-3); }
 .deux-champs__grille { display: grid; gap: var(--e-4); padding-inline: var(--marge); max-width: calc(var(--contenu) + 2 * var(--marge)); margin-inline: auto; }
 .champ { position: relative; display: flex; flex-direction: column; min-height: 0; padding: var(--e-10) var(--e-6); overflow: hidden; border-radius: var(--r-lg); }
 .champ h3 { font-size: var(--t-titre); line-height: 1.04; letter-spacing: -0.02em; }
@@ -896,6 +903,7 @@ li, dd { text-wrap: wrap; }
 .simulator__close { display: grid; place-items: center; margin-inline-start: auto; width: 48px; height: 48px; border: 2px solid var(--contour); border-radius: 50%; background: transparent; }
 .simulator__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-3); margin-top: var(--e-6); }
 .simulator__fields label, .simulator__champ { display: grid; gap: var(--e-2); font-size: var(--t-petit); font-weight: 600; }
+.simulator__fields [hidden] { display: none !important; }
 .simulator__fields input, .simulator__fields select { width: 100%; min-height: 52px; padding: var(--e-3) var(--e-4); border: 2px solid transparent; border-radius: var(--r-sm); background-color: var(--sous); }
 .simulator__fields input:focus, .simulator__fields select:focus { outline: none; border-color: var(--encre-accent); }
 .pas { display: grid; grid-template-columns: 52px 1fr 52px; gap: var(--e-2); }
@@ -1796,7 +1804,11 @@ li, dd { text-wrap: wrap; }
 
 /* Accueil, premier ecran : la porte un peu plus petite au bureau, pour que son arche ne touche pas l'en-tete ;
    au telephone, la porte et la famille en grand, cadrees sur la moitie droite de la scene. */
-@media (min-width: 840px) { .porte__scene { width: 104vw; inset-inline-end: -9vw; } }
+@media (min-width: 840px) {
+  .porte__scene { width: min(104vw, 166svh); inset-inline-end: -9vw; }
+  /* La phrase du paiement finit au-dessus du tapis, jamais dessus, dans les cinq langues. */
+  .porte__texte { padding-bottom: 7svh; }
+}
 @media (max-width: 599px) { .porte__scene { width: 200vw; margin-inline-start: -100vw; } }
 
 /* Accueil : la page se referme sous le haut d'une arche, comme elle s'ouvre sur une porte ; tout est centre. */
@@ -1982,7 +1994,6 @@ li, dd { text-wrap: wrap; }
 .deux-champs__communs li { position: relative; padding-inline-start: 1.4em; max-width: none; text-wrap: pretty; }
 .deux-champs__communs li::before { content: ''; position: absolute; inset-inline-start: 0; top: .5em; width: .6em; height: .75em; border-radius: var(--arche); background: currentColor; opacity: .55; }
 @media (min-width: 600px) { .deux-champs__communs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .deux-champs__communs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* --- Recette 24 (22/10/2026) ------------------------------------------------------------------------------------- */
 /* Cours : la derniere arche en lavande, et non en blanc pur ; le mot arabe dans sa couleur. */
@@ -2306,7 +2317,7 @@ li, dd { text-wrap: wrap; }
 .remises:not(.remises--echeances), #conditions .points, .deux-champs__communs { align-items: stretch; }
 .remises:not(.remises--echeances) .remise { display: flex; flex-direction: column; gap: var(--e-3); }
 .remises:not(.remises--echeances) .remise__objet { margin-top: auto; }
-#conditions .points li, .deux-champs__communs li { display: flex; align-items: center; }
+#conditions .points li, .deux-champs__communs li { display: flex; align-items: flex-start; }
 .fiches-bloc .fiche__lignes li:nth-child(n+3) { display: flex; flex-direction: column; justify-content: center; }
 
 /* Familles, telephone : la tuile du « 3 » garde une vraie arche (carree, sommet en demi-cercle). */
@@ -2397,7 +2408,7 @@ li, dd { text-wrap: wrap; }
   #conditions .section__corps > .points { order: -1; margin-top: 0; margin-bottom: var(--e-10); row-gap: var(--e-5); }
   #conditions .section__corps > p { max-width: 62ch; }
   #conditions .points .puce { display: none; }
-  #conditions .points li:first-child { grid-column: 1 / -1; margin-bottom: var(--e-6); font-family: var(--police-titre); font-size: clamp(34px, 3.2vw, 46px); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  #conditions .points li:first-child { grid-column: 1 / -1; margin-bottom: var(--e-4); max-width: 52ch; font-family: var(--police-titre); font-size: var(--t-moyen); font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; word-spacing: 0; }
 }
 /* Tarifs, les remises : au bureau, six grands chiffres sur deux rangees de trois, leur phrase dessous. */
 @media (min-width: 840px) {
@@ -3071,8 +3082,8 @@ li, dd { text-wrap: wrap; }
    2. Le fil : un trait violet fin part du bas de l'en-tete de la page, longe une marge et ne traverse la page que dans un vide
       (aucun texte ni image sur toute la largeur) ; il se dessine jusqu'a la ligne de lecture.
    3. La lumiere du fil : sa pointe porte une lumiere blanche, sous le contenu ; elle eclaircit le fond de ce qu'on lit (un
-      texte sombre n'y gagne que du contraste). Les titres et les illustrations eloignes de la pointe s'attenuent : un titre
-      ne descend jamais sous le seuil WCAG AA, calcule pour sa couleur sur le fond le plus fonce du parcours ; le texte
+      texte sombre n'y gagne que du contraste). Les titres eloignes de la pointe s'attenuent un peu : jamais sous 7 pour 1,
+      calcule pour leur couleur sur le fond le plus fonce du parcours, ni sous les quatre cinquiemes de leur encre ; le texte
       courant ne s'attenue jamais.
    4. Deux sections s'ouvrent en arche, qui s'aplanit quand elles montent : le panneau du directeur, de nuit (#25113F, la
       teinte la plus sombre de la marque, avec la lueur d'une porte), et les bandes d'appel de fin, en lavande.
@@ -3185,13 +3196,17 @@ li, dd { text-wrap: wrap; }
    Sources : https://www.w3.org/International/questions/qa-html-dir ; https://rtlstyling.com/posts/rtl-styling. */
 @font-face { font-family: 'Noto Sans Arabic Site'; src: url('../assets/noto-sans-arabic-site.woff2') format('woff2'); font-weight: 400 700; font-display: swap;
   unicode-range: U+0600-06FF, U+200C-200F, U+25CC; }
-/* Titres arabes en Reem Kufi, la koufi illustrative de la marque (M-31, arches de Cours), etendue aux titres sur demande
-   du directeur (06/11) : graisse 600, lettres arabes seules (9 Ko) ; le texte courant reste en Noto Sans Arabic. */
-@font-face { font-family: 'Reem Kufi Titres'; src: url('../assets/reem-kufi-titres.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0600-06FF, U+200C-200F; }
-html[lang="ar"], .choix-langue [lang="ar"] { --police-titre: 'Noto Sans Arabic Site', 'DM Sans', system-ui, sans-serif; --police-titre-arabe: 'Reem Kufi Titres', 'Noto Sans Arabic Site', 'DM Sans', system-ui, sans-serif; --police-corps: 'Noto Sans Arabic Site', 'Plus Jakarta Sans', system-ui, sans-serif; }
-html[lang="ar"] body { line-height: 1.85; }
+/* Grandes lignes arabes en Uthman Taha Naskh, l'arabe des affiches validees par le directeur le 29/11/2026. Le directeur ne veut
+   pas de la police d'interface en grand (06/11 : « la police originale est moche dans tous les textes qui sont gros ») ; la koufi
+   qui l'avait remplacee se lit mal (23/12 : « il y a certains textes, c'est difficile de les lire ») : « نحفظ » s'y lit presque
+   « نغفظ ». Elle reste aux seules lettres decoratives des arches de Cours (M-31). Le fichier du Complexe du Roi Fahd est servi tel
+   quel (sa licence), celui des hadiths des articles : un seul telechargement. size-adjust : ses lettres sont plus petites que
+   celles de Noto a taille egale. Une seule graisse : la taille fait la hierarchie. */
+@font-face { font-family: 'Titres arabes'; src: url('../assets/UthmanTahaNaskh-Regular.otf') format('opentype'); font-weight: 400 700; font-display: swap; size-adjust: 124%; unicode-range: U+0600-06FF, U+200C-200F; }
+html[lang="ar"], .choix-langue [lang="ar"] { --police-titre: 'Noto Sans Arabic Site', 'DM Sans', system-ui, sans-serif; --police-titre-arabe: 'Titres arabes', 'Noto Sans Arabic Site', 'DM Sans', system-ui, sans-serif; --police-corps: 'Noto Sans Arabic Site', 'Plus Jakarta Sans', system-ui, sans-serif; }
+html[lang="ar"] body { line-height: 1.85; word-spacing: 0; }
 html[lang="ar"] * { letter-spacing: 0 !important; }
-html[lang="ar"] :is(h1, h2, h3, .enonce__texte, .porte__phrase) { line-height: 1.4; }
+html[lang="ar"] :is(h1, h2, h3, .enonce__texte, .porte__phrase) { line-height: 1.5; }
 html[lang="ar"] .porte__texte h1 { max-width: none; font-size: clamp(40px, 4.6vw, 76px); }
 [dir="rtl"] svg:has(> path[d^="M5 12h13"]) { transform: scaleX(-1); }
 [dir="rtl"] :is(.entete-prix__montant, .remise__valeur, .champ__montant, .simulator__prix, .total__montant, td[role="cell"]) { direction: ltr; unicode-bidi: isolate; text-align: start; display: inline-block; }
@@ -3199,11 +3214,15 @@ html[lang="ar"] .porte__texte h1 { max-width: none; font-size: clamp(40px, 4.6vw
 @media (min-width: 840px) {
   [dir="rtl"] .porte__collant { direction: ltr; }
   [dir="rtl"] .porte__texte { direction: rtl; text-align: start; padding-inline-start: 0; padding-inline-end: max(0px, calc((100vw - var(--contenu)) / 2 - var(--marge))); }
+  /* En arabe, le texte est contre la porte, donc au-dessus du plus haut du tapis : il remonte pour ne jamais le toucher. */
+  [dir="rtl"] .porte__texte { padding-bottom: 10svh; }
 }
 @media (max-width: 839px) { [dir="rtl"] .porte__scene { margin-inline-start: 0; } }
 /* En-tetes de page : l'illustration est composee pour un texte pose dans son espace vide ; elle ne se retourne pas,
    donc la grille garde la place des blocs du francais (sinon le texte arabe passe sur la scene). Seul le texte est rtl. */
 [dir="rtl"] .entete-page { direction: ltr; }
+[dir="rtl"] .entete-prix { direction: rtl; }
+[dir="rtl"] .entete-prix__montant { justify-self: start; }
 [dir="rtl"] .entete-page__texte, [dir="rtl"] .entete-page__texte > *, [dir="rtl"] .entete-page__suite, [dir="rtl"] .entete-page__suite > * { direction: rtl; text-align: start; }
 /* Titres, descriptions, signatures et cartes des articles : toujours de droite à gauche, la meta (date, durée, nom) isolée pour que les chiffres ne la retournent pas. */
 [dir="rtl"] :is(.articles__tete, .article-carte__texte, .article-signature, .article-carte h3, .article-carte p) { direction: rtl; text-align: start; }
@@ -3253,16 +3272,17 @@ html[lang="ar"] .porte__texte h1 { max-width: none; font-size: clamp(40px, 4.6vw
    de lecture arabe, une hauteur de ligne qui ne colle pas les lignes, et une taille qui tient dans l'arche. */
 [dir="rtl"] .remises--echeances .remise__valeur { direction: rtl; unicode-bidi: normal; line-height: 1.35; font-size: clamp(24px, 2.1vw, 30px); }
 
-html[lang="ar"] :is(h1, h2, h3, .porte__phrase) { font-family: var(--police-titre-arabe); }
-/* Arabe : toute grande ligne d'affichage prend la koufi des titres (directeur, 06/11 soir : « la police originale est
-   moche dans tous les textes qui sont gros »). Les chiffres latins restent en Noto, la koufi ne couvre que l'arabe. */
+/* Arabe : les titres de page et de section et toute grande ligne d'affichage prennent le naskh des affiches ; les petits titres
+   (h3, questions, cartes) restent en Noto, en gras, lisibles a 20 px. Les chiffres latins restent en DM Sans. */
+html[lang="ar"] :is(h1, h2, .porte__phrase) { font-family: var(--police-titre-arabe); }
+html[lang="ar"] .tuile summary h2 { font-family: var(--police-corps); }
 html[lang="ar"] :is(.enonce__texte, .bande-image__phrase, .bande-phrase__phrase, .remise__valeur, .tuile-chiffre__grand, .tuile-chiffre__petit, .fiche__montant, .noms__nom, .panneau__depuis, .entete-chiffres__nombre, #conditions .points li:first-child) { font-family: var(--police-titre-arabe); letter-spacing: 0; }
 /* Grande phrase de l'accueil en arabe : les deux phrases arabes sont plus longues que les francaises ; elles passent a la
    ligne au lieu de deborder (le calcul « largeur / 16,4 » et le nowrap etaient faits pour le francais). */
 html[lang="ar"] .enonce__texte { font-size: clamp(28px, 4.2vw, 58px); line-height: 1.4; text-wrap: balance; }
 html[lang="ar"] .enonce__texte span { white-space: normal; }
 @media (min-width: 840px) { html[lang="ar"] .enonce__texte span + span { margin-top: .25em; } }
-/* Arches : la koufi est plus large que la Noto ; une taille un peu plus petite tient dans l'arche. */
+/* Dates du paiement : des mots dans une arche, a une taille qui y tient. */
 [dir="rtl"] .remises--echeances .remise__valeur { line-height: 1.3; font-size: clamp(24px, 2.2vw, 32px); }
 /* Anglais, espagnol, portugais : la grande phrase de l'accueil est calibree sur la longueur du francais ; elle passe a la
    ligne, equilibree, au lieu de deborder. */
@@ -3280,7 +3300,7 @@ html:is([lang="en"], [lang="es"], [lang="pt"]) .enonce__texte span { white-space
 .choix-langue__lien:hover, .choix-langue__lien:focus-visible { transform: translateY(-2px); box-shadow: var(--ombre-2); }
 .choix-langue__lien:focus-visible { outline: 3px solid var(--encre-accent); outline-offset: 3px; }
 .choix-langue [lang="ar"] { font-family: var(--police-corps); }
-.choix-langue__lien[lang="ar"] { font-family: var(--police-titre-arabe); }
+.choix-langue__lien[lang="ar"] { font-family: var(--police-langue); }
 /* La redirection est immediate : tant qu'elle est en cours, rien n'est montre (pas d'eclair de la page) ; sans JavaScript ou apres 2,5 s, tout l'est. */
 html.auto .choix-langue { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .choix-langue__lien { transition: none; } .choix-langue__lien:hover { transform: none; } }

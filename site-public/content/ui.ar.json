@@ -200,10 +200,9 @@
  "Un élève de plus": "زيادة طالب",
  "Une petite classe.": "فصل صغير.",
  "Votre classe commence à l’heure.": "لفصلكم موعد ثابت، ويبدأ في وقته كلّ مرة.",
- "Vous ne tenez plus le rythme seul.": "ولن تحملوا عبء المواظبة وحدكم بعد اليوم.",
+ "Le rythme ne repose plus sur vous.": "ولن تحملوا عبء المواظبة وحدكم بعد اليوم.",
  "adultes par classe": "كبار في الفصل الواحد",
  "enfants par classe": "أطفال في الفصل الواحد",
- "par mois, hors taxes": "في الشهر، قبل الضرائب",
  "par mois, hors taxes.": "في الشهر، قبل الضرائب.",
  "À partir du 4": "من يوم 4",
  "Aux côtés du directeur,": "إلى جانب المدير، ",
@@ -222,7 +221,6 @@
  "Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "وإن لم يناسبكم الدرس، يمكنكم التوقف خلال 14 يومًا من تاريخ الدفع، فنردّ إليكم ما دفعتموه بعد خصم الحصص التي حضرها الطالب.",
  "Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies. Ensuite, vous arrêtez quand vous voulez : les cours continuent jusqu’à la fin du mois déjà payé.": "تدفعون في البداية. وإن لم يناسبكم الدرس، يمكنكم التوقف خلال 14 يومًا من تاريخ الدفع، فنردّ إليكم ما دفعتموه بعد خصم الحصص التي حضرها الطالب. وبعد ذلك تتوقفون متى شئتم، وتستمر الدروس إلى نهاية الشهر المدفوع.",
  "L’inscription se fait dans l’application Rewayah. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "يكون التسجيل في تطبيق الرواية. تدفعون في البداية. وإن لم يناسبكم الدرس، يمكنكم التوقف خلال 14 يومًا من تاريخ الدفع، فنردّ إليكم ما دفعتموه بعد خصم الحصص التي حضرها الطالب.",
- "Le premier mois se paie avec la demande ; il vous est rendu en entier si la classe n’ouvre pas. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "يُدفع الشهر الأول مع الطلب، ويُردّ إليكم كاملًا إن لم يُفتتح الفصل. وإن لم يناسبكم الدرس، يمكنكم التوقف خلال 14 يومًا من تاريخ الدفع، فنردّ إليكم ما دفعتموه بعد خصم الحصص التي حضرها الطالب.",
  "Observer une séance en silence : deux visites de deux minutes au plus par séance, soit quatre minutes au plus.": "حضور الحصة كمراقب صامت: زيارتان في الحصة، لا تتجاوز كلٌّ منهما دقيقتين، أي أربع دقائق على الأكثر.",
  "Oui, deux visites de deux minutes au plus par séance, soit quatre minutes au plus, lorsque la classe est ouverte à l’observation. Une visite quittée avant la fin compte. Votre micro et votre caméra restent coupés. Votre enfant et l’enseignant sont prévenus ; les autres élèves ne voient rien.": "نعم، زيارتان في الحصة، لا تتجاوز كلٌّ منهما دقيقتين، أي أربع دقائق على الأكثر، إذا كانت الحصة مفتوحة للمراقبة. والزيارة التي تغادرونها قبل نهايتها تُحتسب. ويبقى الميكروفون والكاميرا مغلقَين، ويُخبَر طفلكم والمعلّم بحضوركم، ولا يرى بقية الطلاب شيئًا.",
  "Après le paiement, pour arrêter si le cours ne vous convient pas : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.": "بعد الدفع: لكم أن تتوقفوا إن لم يناسبكم الدرس، فنردّ إليكم ما دفعتموه بعد خصم الحصص التي حضرها الطالب.",
@@ -231,5 +229,8 @@
  "Il reçoit après chaque séance le compte rendu de l'enseignant dans l'application.": "ويصله بعد كل حصة تقرير المعلّم في التطبيق.",
  "Rewayah Academy recrute des enseignants de Coran pour des classes de 3 à 6 élèves en visioconférence, trois fois par semaine. Cours en peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d'autres langues selon nos enseignants. Vous choisissez vos créneaux ; l'académie compose les classes. Les conditions, rémunération comprise, vous sont présentées dans l'application.": "تبحث أكاديمية الرواية عن معلّمين للقرآن الكريم يدرّسون فصولًا من 3 إلى 6 طلاب عبر الاتصال المرئي، ثلاث مرات في الأسبوع. وتُقدَّم الدروس بإحدى هذه اللغات: الفولانية (البولارية)، والمالينكية (الماندينكية)، والفرنسية، والإنجليزية، والعربية، والبرتغالية، وغيرها، بحسب المعلّمين المتاحين. تختارون أنتم مواعيدكم، وتتولّى الأكاديمية تكوين الفصول. أمّا شروط التدريس، ومنها الأجر، فتُعرض عليكم في التطبيق.",
  "Accueil": "الرئيسية",
- "Contact": "التواصل"
+ "Contact": "التواصل",
+ "par mois": "في الشهر",
+ "Le premier mois se paie avec la demande ; il vous est rendu en entier si la classe n’ouvre pas.": "يُدفع الشهر الأول مع الطلب، ويُردّ إليكم كاملًا إن لم يُفتتح الفصل.",
+ "Prix en dollars américains, hors taxes.": "الأسعار بالدولار الأمريكي، قبل الضرائب."
 }
