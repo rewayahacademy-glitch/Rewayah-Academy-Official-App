@@ -42,6 +42,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
 import '../nos_enseignants/ligne_nos_enseignants.dart';
+import '../suivi_demandes/autre_creneau_propose.dart';
 import '../suivi_demandes/libelles_suivi_demandes.dart'
     show deFuseau, joursEtHeuresDemande;
 import '../suivi_famille/suivi_famille_page.dart'
@@ -276,6 +277,10 @@ class _Suivi extends StatelessWidget {
         if (!estSimple(suivi)) const LienNosEnseignants(),
         Ecart.vLg,
         if (suivi.close) ...<Widget>[_Cloture(suivi: suivi), Ecart.vLg],
+        // La direction attend une reponse, avec un delai : avant les etapes.
+        // L'enfant ne repond pas a la place de son tuteur.
+        if (!suivi.close && !chemins.espaceEnfant)
+          AutreCreneauPropose(demandeId: suivi.demandeId),
         FriseAttente(
           suivi: suivi,
           apres: (int numero) => numero == 4 && enseignant != null
