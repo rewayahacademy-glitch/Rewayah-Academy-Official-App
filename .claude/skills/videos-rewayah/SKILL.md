@@ -44,6 +44,7 @@ bash usine.sh mesurer v80 v81 …                             # coupe, choisit l
 bash usine.sh planche planche.png v80 v81 …                 # une image par phrase : TOUJOURS regarder avant de rendre
 bash usine.sh rendre v80 v81 …                              # studio/out/v80-fini.mp4 + sous-titres .srt à part
 bash usine.sh entendre v80 v81 …                            # réécoute les vidéos finies et les compare au texte
+bash usine.sh prononciation v80 v81 …                       # les sons mal dits, que « entendre » ne peut pas entendre
 bash usine.sh page <dossier>                                # la page où le directeur regarde, choisit, télécharge (section 9)
 ```
 
@@ -134,6 +135,9 @@ elle redevient monotone. Voix approuvées, déjà réglées par défaut : Khadij
 - Écrire les nombres en lettres. L'adresse et ﷺ ont leur version parlée (`dit`), faite par `outil.py` ou à la main.
 - Leur origine et leurs droits sont écrits et prouvés dans `outils/video/README.md`. Une voix dont on ne peut pas prouver l'origine et le droit d'usage commercial ne s'emploie pas.
 - Ne jamais changer la hauteur d'une voix. **Jamais la voix clonée du directeur** dans ces vidéos.
+- **Un mot mal dit** (« pluss un bruit », « cinq pleïss », « pas di ») : écrire le son, dans une copie du texte qui ne sert qu'à enregistrer (`"dit": "Au bout du fil, plu zun bruit."`, « Cinq plasses », « Pas disse »), prendre
+  trois prises, choisir avec `usine.sh prononciation --prises v71:l6`, puis `force.json`. Ensuite `mesurer` et `rendre`, sans le `dit`. Le 23/12/2026 : neuf prises justes sur neuf. Dans `force.json`, écrire aussi la prise
+  actuelle de toutes les autres phrases : rien d'autre ne doit bouger dans une vidéo déjà gardée.
 
 ## 6. Le fichier d'une vidéo
 
@@ -192,7 +196,8 @@ Une nouvelle image s'ajoute dans `images.tsx` : aplats, arches, couleurs de `jet
 une tournure lourde, un anglais mot à mot. 1. `verifier.py` sans « NON ». 2. `mesurer` sans « A REFAIRE » qui reste. 3. La planche : texte coupé, arche vide, image absente au bon mot.
 L'image doit montrer quelque chose dès la première seconde de sa phrase : sinon, avancer le premier repère ou ajouter un mot barré.
 4. Après le rendu : force −14 LUFS, pic sous −1,5 dB, aucune image figée hors de la fin. 5. `entendre` : une phrase absente de la vidéo finie
-se voit ici. 6. Une vidéo au moins vue en entier, image par image ; de toutes, la première image (c'est elle qui arrête le pouce, et c'est elle que Facebook montre en couverture, quel que soit l'instant demandé).
+se voit ici. 5 bis. `prononciation` : `entendre` devine les mots et laisse passer « pluss un bruit » ou « ils rien » ; celui-ci compare les sons un par un (23/12/2026 : cinq
+défauts dans 116 vidéos). Un mot signalé s'écoute, il n'est pas toujours faux. 6. Une vidéo au moins vue en entier, image par image ; de toutes, la première image (c'est elle qui arrête le pouce, et c'est elle que Facebook montre en couverture, quel que soit l'instant demandé).
 
 Une machine n'entend pas comme une personne : le dire au directeur, et lui demander d'écouter ce qui compte.
 
