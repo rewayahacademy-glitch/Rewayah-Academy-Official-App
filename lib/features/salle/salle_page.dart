@@ -1635,6 +1635,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       mode: AppMetriques.of(context).mode,
       presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
       monProfil: ref.read(sessionProvider).profileId,
+      nomClasse: _nomClasse(ref, role, ecoute: false),
       // UX-043 : le serveur a dit la seance terminee. Revue adverse finale
       // du 04/12 (point 6) : l'heure dite est celle de la fin de la seance
       // (la fin prevue servie a l'entree, celle de la cloche), jamais celle
@@ -1648,7 +1649,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               bornes: _bornesLues(watch: false),
             )?.finPrevueUtc ??
             ref.read(horlogeChronoProvider)(),
-        cahierACompleter: true,
+        cahierACompleter: _pointAEcrire(
+          ref.read(presenceSeanceProvider(widget.seanceId)).value,
+        ),
       ),
     );
     if (vue != null) setState(() => _finEnseignant = vue);
@@ -1808,9 +1811,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (!accepte || !mounted) {
       return;
     }
-    // Le cours a-t-il eu lieu ? La reponse se lit maintenant, pas apres.
+    // Le cours a-t-il eu lieu ? La reponse se lit maintenant, pas apres. Avant
+    // l'heure du debut, il n'y a rien a ecrire : le serveur n'attend aucun
+    // point, l'ecran ne le reclame pas.
     final bool versLeCahier =
-        vue.role == RoleSalle.enseignant && vue.dansLaSalle;
+        vue.role == RoleSalle.enseignant && vue.dansLaSalle && !_avantLeDebut();
     final bool eleveSorti = vue.role == RoleSalle.eleve && vue.dansLaSalle;
     // Le recapitulatif se fige maintenant, sur la presence deja lue (aucun
     // nouvel appel) ; apres la deconnexion, elle ne dirait plus rien.
@@ -1820,10 +1825,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             mode: AppMetriques.of(context).mode,
             presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
             monProfil: ref.read(sessionProvider).profileId,
+            nomClasse: _nomClasse(ref, vue.role, ecoute: false),
             // Apres « Quitter », la seance continue.
             fin: FinSeance(
               finA: ref.read(horlogeChronoProvider)(),
-              cahierACompleter: true,
+              cahierACompleter: _pointAEcrire(
+                ref.read(presenceSeanceProvider(widget.seanceId)).value,
+              ),
               close: false,
             ),
           )
@@ -1873,6 +1881,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
     _rentrer();
   }
+
+  /// L'heure officielle du debut n'est pas encore passee, a l'horloge du chrono
+  /// (celle du serveur). Bornes inconnues : faux, rien n'est suppose.
+  bool _avantLeDebut() {
+    final BornesChrono? bornes = _bornesLues(watch: false);
+    return bornes != null &&
+        ref.read(horlogeChronoProvider)().isBefore(bornes.debutUtc);
+  }
+
+  /// Un point de fin de seance est-il a ecrire ? Le serveur n'en attend un que
+  /// si un eleve au moins est venu. Presence illisible : oui, comme avant.
+  bool _pointAEcrire(List<PresenceParticipant>? presence) =>
+      presence == null ||
+      presence.any(
+        (PresenceParticipant p) => !p.estEnseignant && p.entreLe != null,
+      );
 
   /// La sortie du controleur, sans fenetre de confirmation (UX_REVIEW_08 n° 4 d
   /// : une sortie normale, sans consequence serieuse).
@@ -2134,6 +2158,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
     return MenuActions(
       points: true,
+      surface: AppPalette.of(context).surfaceVisage,
       libelle: t.salle.gestes.menu(prenom: p.nom),
       actions: <EntreeAction>[
         if (recite)
@@ -2712,6 +2737,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           ? _partageDe(presentee, classe, peutPresenter: vue.peutPresenter)
           : null,
       apresLaFin: _apresLaFin,
+      avantLeDebut: _avantLeDebut(),
     );
     final VideoSessionProvider moteur = ref.watch(moteurSalleProvider);
     final double? plus = palierSuivant(_zoom);
@@ -4124,7 +4150,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           onRetour: _rentrer,
           onNaviguer: (String route) => GoRouter.of(context).go(route),
         ),
-        onOuvrirCahier: _ouvrirCahier,
+        onOuvrirCahier: (fin.fin?.cahierACompleter ?? true)
+            ? _ouvrirCahier
+            : null,
         // Seance close par le serveur, aucun retour propose.
         onRetournerSalle: (fin.fin?.close ?? false)
             ? null

@@ -487,8 +487,8 @@ class Traductions$salle$fr {
 	/// fr: 'En attente {deNom}'
 	String attenteDe({required Object deNom}) => 'En attente ${deNom}';
 
-	/// fr: 'Votre élève n'est pas encore arrivé'
-	String get seulEleve => 'Votre élève n\'est pas encore arrivé';
+	/// fr: 'Personne n'est encore arrivé'
+	String get seulEleve => 'Personne n\'est encore arrivé';
 
 	/// fr: 'Voir la vidéo en grand'
 	String get voirVideoEnGrand => 'Voir la vidéo en grand';
@@ -496,8 +496,8 @@ class Traductions$salle$fr {
 	/// fr: 'Revenir à la page'
 	String get revenirALaPage => 'Revenir à la page';
 
-	/// fr: 'Restez sur cet écran. Vous le verrez apparaître.'
-	String get seulEleveDetail => 'Restez sur cet écran. Vous le verrez apparaître.';
+	/// fr: 'Restez sur cet écran : vos élèves y apparaîtront.'
+	String get seulEleveDetail => 'Restez sur cet écran : vos élèves y apparaîtront.';
 
 	/// fr: 'La connexion de votre élève est perdue'
 	String get seulEleveInterrompu => 'La connexion de votre élève est perdue';
@@ -22778,6 +22778,9 @@ class Traductions$enseignant$journee$fr {
 	/// fr: 'Rejoindre la salle'
 	String get rejoindreSalle => 'Rejoindre la salle';
 
+	/// fr: 'Votre cours a commencé il y a {duree}.'
+	String commenceDepuis({required Object duree}) => 'Votre cours a commencé il y a ${duree}.';
+
 	/// fr: 'Rejoindre la salle de la classe {classe}'
 	String rejoindreSalleLecteur({required Object classe}) => 'Rejoindre la salle de la classe ${classe}';
 
@@ -22858,6 +22861,12 @@ class Traductions$enseignant$remplacements$fr {
 
 	/// fr: 'Remplacement urgent : {jour} {heure}'
 	String urgentTitre({required Object jour, required Object heure}) => 'Remplacement urgent : ${jour} ${heure}';
+
+	/// fr: 'Remplacement urgent : aujourd'hui à {heure}'
+	String urgentAujourdhui({required Object heure}) => 'Remplacement urgent : aujourd\'hui à ${heure}';
+
+	/// fr: 'Remplacement urgent : demain à {heure}'
+	String urgentDemain({required Object heure}) => 'Remplacement urgent : demain à ${heure}';
 
 	/// fr: 'Un enseignant est absent. Assurez cette séance à sa place : elle vous sera payée après validation en fin de mois.'
 	String get urgentPhrase => 'Un enseignant est absent. Assurez cette séance à sa place : elle vous sera payée après validation en fin de mois.';
@@ -39734,6 +39743,9 @@ class Traductions$salle$fin$enseignant$fr {
 
 	/// fr: 'Le point de fin de séance vous attend. Tant qu'il manque, la paie du mois attend.'
 	String get phrase => 'Le point de fin de séance vous attend. Tant qu\'il manque, la paie du mois attend.';
+
+	/// fr: 'Aucun élève n'est venu : vous n'avez rien à écrire.'
+	String get phraseSansEleve => 'Aucun élève n\'est venu : vous n\'avez rien à écrire.';
 
 	/// fr: 'Récapitulatif de la séance'
 	String get recapitulatif => 'Récapitulatif de la séance';

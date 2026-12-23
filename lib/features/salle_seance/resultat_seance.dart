@@ -372,6 +372,12 @@ class FinSeanceEnseignant extends StatelessWidget {
   }
 }
 
+/// Ce que l'ecran de fin dit a l'enseignant : le point a ecrire, ou, si aucun
+/// eleve n'est venu, qu'il n'y a rien a ecrire.
+String _phraseFin(VueSeance vue) => (vue.fin?.cahierACompleter ?? true)
+    ? t.salle.fin.enseignant.phrase
+    : t.salle.fin.enseignant.phraseSansEleve;
+
 class _CorpsFin extends StatelessWidget {
   const _CorpsFin({
     required this.bureau,
@@ -440,7 +446,7 @@ class _CorpsFin extends StatelessWidget {
                   : double.infinity,
             ),
             child: Text(
-              t.salle.fin.enseignant.phrase,
+              _phraseFin(vue),
               textAlign: TextAlign.center,
               style: palette.inkMuted.applyTo(
                 textes.bodyLarge ?? const TextStyle(),
@@ -535,18 +541,21 @@ class _CorpsFin extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(
-            _titreFin(vue),
-            style: palette.inkStrong.applyTo(
-              textes.headlineSmall ?? const TextStyle(),
+        // L'en-tete de l'ordinateur porte deja le titre ([EnteteFinSeance]).
+        if (AppGabarit.de(context) != Gabarit.desktop) ...<Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              _titreFin(vue),
+              style: palette.inkStrong.applyTo(
+                textes.headlineSmall ?? const TextStyle(),
+              ),
             ),
           ),
-        ),
-        Ecart.vSm,
+          Ecart.vSm,
+        ],
         Text(
-          t.salle.fin.enseignant.phrase,
+          _phraseFin(vue),
           style: palette.inkMuted.applyTo(
             textes.bodyMedium ?? const TextStyle(),
           ),
@@ -719,7 +728,9 @@ class _CarteRecapitulatif extends StatelessWidget {
     final List<Widget> lignes = <Widget>[
       // `/salle` ne connait pas encore le nom de la Classe : la ligne porte
       // alors le seul nom de l'enseignant.
-      if (vue.nomClasse.isEmpty)
+      if (vue.nomClasse.isEmpty && vue.nomEnseignant.isEmpty)
+        ...const <Widget>[]
+      else if (vue.nomClasse.isEmpty)
         _LigneRecap(
           icone: AppIcons.livreOuvert,
           haut: Text(vue.nomEnseignant, style: fort),
@@ -740,21 +751,22 @@ class _CarteRecapitulatif extends StatelessWidget {
         haut: Text(libelleConnectes(connectes), style: fort),
         bas: Text(libelleInscrits(inscrits), style: discret),
       ),
-      _LigneRecap(
-        icone: AppIcons.cahier,
-        haut: Text(t.salle.fin.enseignant.cahierSeance, style: simple),
-        bas: fin.cahierACompleter
-            // La pastille du produit, comme partout.
-            ? Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: StatusPill(
-                  key: const ValueKey<String>('fin-cahier-a-completer'),
-                  libelle: t.salle.fin.enseignant.cahierACompleter,
-                  ton: TonEtat.avertissement,
-                ),
-              )
-            : null,
-      ),
+      // Aucun eleve n'est venu : le serveur n'attend aucun point, la ligne n'a
+      // rien a dire.
+      if (fin.cahierACompleter)
+        _LigneRecap(
+          icone: AppIcons.cahier,
+          haut: Text(t.salle.fin.enseignant.cahierSeance, style: simple),
+          // La pastille du produit, comme partout.
+          bas: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StatusPill(
+              key: const ValueKey<String>('fin-cahier-a-completer'),
+              libelle: t.salle.fin.enseignant.cahierACompleter,
+              ton: TonEtat.avertissement,
+            ),
+          ),
+        ),
       // Le systeme dit si la pause a ete prise ou non. Rien n'est rendu quand
       // aucune pause n'etait prevue.
       if (_phrasePause(vue.pause ?? const PauseSeance.nonPrevue())

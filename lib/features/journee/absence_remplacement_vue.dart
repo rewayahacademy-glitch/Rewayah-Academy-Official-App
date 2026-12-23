@@ -13,17 +13,23 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/enseignant/absence_remplacement.dart';
+import '../../core/enseignant/cta_seance.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show depassementClasseProvider;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/app_card.dart';
@@ -281,9 +287,27 @@ class PanneauOffreRemplacement extends StatelessWidget {
 
 /// La carte « Remplacement » d'Aujourd'hui : le mot sur la pastille, pas une
 /// couleur seule (UX_REVIEW_04 ligne 15, c).
-class CarteRemplacement extends StatelessWidget {
+class CarteRemplacement extends ConsumerWidget {
   /// Cree la carte.
-  const CarteRemplacement({required this.offre, required this.date, super.key});
+  const CarteRemplacement({
+    required this.offre,
+    required this.date,
+    this.onRejoindre,
+    this.horloge = DateTime.now,
+    this.niveauPorte = NiveauAction.secondaire,
+    super.key,
+  });
+
+  /// Entre dans la salle de ce remplacement ; `null` : la carte n'offre que
+  /// « Voir la classe ».
+  final VoidCallback? onRejoindre;
+
+  /// L'horloge de l'ecran (les tests la fixent).
+  final DateTime Function() horloge;
+
+  /// Le rang de « Rejoindre la salle » : l'ecran qui pose la carte sait s'il a
+  /// deja son bouton plein (K-56).
+  final NiveauAction niveauPorte;
 
   /// Le remplacement confirme par le serveur.
   final OffreRemplacement offre;
@@ -292,7 +316,29 @@ class CarteRemplacement extends StatelessWidget {
   final String date;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // La porte parait a l'ouverture exacte de la salle, sans recharger.
+    final Duration grace = ref.watch(depassementClasseProvider(offre.groupeId));
+    return CadenceSeance(
+      lire: horloge,
+      instants: basculesSeance(offre.debut, offre.fin, grace: grace),
+      constructeur: (DateTime maintenant) => _carte(
+        context,
+        salleOuverte:
+            ctaSeance(
+              maintenant: maintenant,
+              debut: offre.debut,
+              fin: offre.fin,
+              cahierDepose: true,
+              fenetreAcces: seuilOuvertureSalle,
+              graceApresFin: grace,
+            ).etat ==
+            EtatCtaSeance.rejoindre,
+      ),
+    );
+  }
+
+  Widget _carte(BuildContext context, {required bool salleOuverte}) {
     final TextTheme textes = Theme.of(context).textTheme;
     final List<LigneCleValeur> lignes = lignesRemplacement(offre, date: date);
     final String? groupe = offre.groupeId;
@@ -301,6 +347,18 @@ class CarteRemplacement extends StatelessWidget {
       // `push` : le retour se referme sur Aujourd'hui (R1).
       actions: groupe == null
           ? null
+          : salleOuverte && onRejoindre != null
+          ? ActionPrincipale(
+              key: ValueKey<String>(
+                'journee-carte-remplacement-rejoindre-${offre.seanceId}',
+              ),
+              libelle: t.enseignant.journee.rejoindreSalle,
+              libelleSemantique: t.enseignant.journee.rejoindreSalleLecteur(
+                classe: offre.classeDistincte,
+              ),
+              niveau: niveauPorte,
+              onPress: onRejoindre,
+            )
           : ActionPrincipale(
               key: ValueKey<String>(
                 'journee-carte-remplacement-voir-${offre.seanceId}',

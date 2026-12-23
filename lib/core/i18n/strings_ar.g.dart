@@ -517,10 +517,10 @@ class _Traductions$salle$ar extends Traductions$salle$fr {
 	@override String get seulEnseignantTutoie => 'لم يصل معلمك بعد';
 	@override String get seulEnseignantDetailTutoie => 'ابقَ على هذه الشاشة: تبدأ الحصة فور دخول معلمك.';
 	@override String attenteDe({required Object deNom}) => 'في انتظار ⁨${deNom}⁩';
-	@override String get seulEleve => 'لم يصل طالبك بعد';
+	@override String get seulEleve => 'لم يصل أحد بعد';
 	@override String get voirVideoEnGrand => 'عرض الفيديو بحجم كبير';
 	@override String get revenirALaPage => 'العودة إلى الصفحة';
-	@override String get seulEleveDetail => 'ابقَ على هذه الشاشة. ستراه يظهر.';
+	@override String get seulEleveDetail => 'ابقَ على هذه الشاشة، وسيظهر طلابك هنا.';
 	@override String get seulEleveInterrompu => 'انقطع اتصال طالبك';
 	@override String get seulEleveInterrompuDetail => 'قد يعود من تلقاء نفسه. ابقَ على هذه الشاشة.';
 	@override String get seulObservation => 'لم يدخل أحد هذه القاعة بعد';
@@ -3196,14 +3196,14 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.';
 	@override String get intro => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.';
 	@override String get introSansEssai => 'القاعة لم تُفتح بعد. ستتمكن من الانضمام إليها فور فتحها.';
-	@override String get introEncadrement => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك مع الصف: لا أحد يراك ولا يسمعك.';
+	@override String get introEncadrement => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك مع الفصل: لا أحد يراك ولا يسمعك.';
 	@override late final _Traductions$avantSalle$conseilsEncadrement$ar conseilsEncadrement = _Traductions$avantSalle$conseilsEncadrement$ar._(_root);
 	@override String get retour => 'رجوع';
 	@override String ouvreA({required Object heure}) => 'تُفتح القاعة في ⁨${heure}⁩';
 	@override String get dansUneMinute => 'بعد أقل من دقيقة';
 	@override String dansMinutes({required Object n}) => 'بعد ⁨${n}⁩ د';
 	@override String get ouverte => 'القاعة مفتوحة.';
-	@override String get rejoindre => 'الانضمام إلى القاعة';
+	@override String get rejoindre => 'الدخول إلى القاعة';
 	@override String get horsLigne => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.';
 	@override String get revenirAvant => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح القاعة قبل موعدها بخمس دقائق.';
 	@override String get essaiTitre => 'الكاميرا والميكروفون';
@@ -5779,6 +5779,8 @@ class _Traductions$enseignant$remplacements$ar extends Traductions$enseignant$re
 	@override String get preparationClose => 'انتهى هذا التحضير: وصل معلم الفصل، أو عُرضت الحصة على الجميع.';
 	@override String get titre => 'الاستبدالات';
 	@override String urgentTitre({required Object jour, required Object heure}) => 'استبدال عاجل: ⁨${jour}⁩ ⁨${heure}⁩';
+	@override String urgentAujourdhui({required Object heure}) => 'استبدال عاجل: اليوم الساعة ⁨${heure}⁩';
+	@override String urgentDemain({required Object heure}) => 'استبدال عاجل: غدًا الساعة ⁨${heure}⁩';
 	@override String get urgentPhrase => 'معلّم غائب. تولَّ هذه الحصة بدلًا منه: ستُدفع لك بعد المصادقة في نهاية الشهر.';
 	@override String get vosRemplacements => 'استبدالاتك';
 	@override String get prisTitre => 'أخذه زميل بالفعل';
@@ -5921,6 +5923,7 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 	@override String get erreurPartiellePoints => 'تعذّر تحميل ملخّصات نهاية الحصص المطلوبة: ربما لم يصل الطلب إلى Rewayah. حصصك المعروضة محدَّثة. أعد المحاولة بعد لحظات.';
 	@override String get derniereSeance => 'آخر حصة';
 	@override String get rejoindreSalle => 'الدخول إلى القاعة';
+	@override String commenceDepuis({required Object duree}) => 'بدأ درسك منذ ⁨${duree}⁩.';
 	@override String rejoindreSalleLecteur({required Object classe}) => 'الدخول إلى قاعة الفصل ⁨${classe}⁩';
 	@override String get remplirCahier => 'تعبئة دفتر المتابعة';
 	@override String remplirCahierLecteur({required Object classe}) => 'تعبئة دفتر المتابعة للفصل ⁨${classe}⁩';
@@ -17757,8 +17760,8 @@ class _Traductions$avantSalle$conseilsEncadrement$ar extends Traductions$avantSa
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get ecouteurs => 'بالسماعات لا يسمع الصف أي صدى.';
-	@override String get lumiere => 'اجعل الضوء أمامك لا خلفك: فيرى الصف وجهك.';
+	@override String get ecouteurs => 'بالسماعات لا يسمع الفصل أي صدى.';
+	@override String get lumiere => 'اجعل الضوء أمامك لا خلفك: فيرى الفصل وجهك.';
 }
 
 // Path: avantSalle.entree
@@ -17798,7 +17801,7 @@ class _Traductions$avantSalle$conseils$ar extends Traductions$avantSalle$conseil
 
 	// Translations
 	@override String get calme => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.';
-	@override String get ecouteurs => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.';
+	@override String get ecouteurs => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الفصل أي صدى.';
 	@override String get eau => 'احتفظ بكوب ماء بقربك: التلاوة الطويلة تُتعب الصوت.';
 	@override String get posture => 'اجلس مستقيم الظهر والشاشة بمستوى عينيك: يصل صوتك أوضح.';
 	@override String get lumiere => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.';
@@ -20201,6 +20204,7 @@ class _Traductions$salle$fin$enseignant$ar extends Traductions$salle$fin$enseign
 	// Translations
 	@override String get terminee => 'منتهية';
 	@override String get phrase => 'ملخّص نهاية الحصة بانتظارك. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.';
+	@override String get phraseSansEleve => 'لم يحضر أي طالب، فلا شيء عليك كتابته.';
 	@override String get recapitulatif => 'ملخص الحصة';
 	@override String get fin => 'النهاية';
 	@override String connectes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
@@ -33811,7 +33815,7 @@ class _Traductions$avantSalle$tu$conseils$ar extends Traductions$avantSalle$tu$c
 
 	// Translations
 	@override String get calme => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.';
-	@override String get ecouteurs => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.';
+	@override String get ecouteurs => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الفصل أي صدى.';
 	@override String get eau => 'احتفظ بكوب ماء بقربك: التلاوة الطويلة تُتعب الصوت.';
 	@override String get posture => 'اجلس مستقيم الظهر والشاشة بمستوى عينيك: يصل صوتك أوضح.';
 	@override String get lumiere => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.';
