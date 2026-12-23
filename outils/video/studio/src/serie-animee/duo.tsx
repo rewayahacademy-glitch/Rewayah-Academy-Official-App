@@ -48,7 +48,7 @@ export const Bulles: React.FC<{ T: Temps; gauche: string; cadres: CleCadre[]; sa
   const c = quel(l, t), cote = l.qui === gauche ? "g" : "d", s = BULLE[cote], loin = hors.includes(l.id), gros = (c === "g" || c === "d") && !loin;
   const mc = morceaux(l.mots), k = Math.max(0, mc.findIndex((_, j) => j === mc.length - 1 || t < mc[j + 1][0].a - 0.04)), m = mc[k], long = m.reduce((q, x) => q + x.mot.length + 1, 0), en = mc.length > 1 ? phrases(l.en, mc.length)[k] : l.en;
   const ne = lisse((t - Math.max(l.a - 0.07, k ? m[0].a - 0.04 : 0)) / 0.13), mort = 1 - lisse((t - fin(l) + 0.09) / 0.09);
-  const bas = loin ? 640 : c === "scene" ? 846 : c === "duo" || c === "dehors" ? 520 : 470, x = gros ? 540 : cote === "g" ? 292 : 788, taille = (long <= 9 ? 84 : long <= 24 ? 68 : 58) + (gros ? 6 : 0);
+  const bas = loin ? 512 : c === "scene" ? 846 : c === "duo" || c === "dehors" ? 520 : 470, x = gros ? 540 : cote === "g" ? 292 : 788, taille = (long <= 9 ? 84 : long <= 24 ? 68 : 58) + (gros ? 6 : 0);
   return (
     <div style={{ position: "absolute", left: loin ? 0 : 40, right: 40, bottom: 1920 - bas, display: "flex", justifyContent: gros ? "center" : cote === "g" ? "flex-start" : "flex-end", opacity: mort, transform: `translateY(${k ? 0 : (1 - ne) * 16}px) scale(${k ? 1 : mix(0.93, 1, ne)})`, transformOrigin: `${x - 40}px 100%` }}>
       <div style={{ position: "relative", maxWidth: 940, padding: "20px 32px 22px", borderRadius: loin ? "38px 38px 38px 8px" : 38, backgroundColor: s.fond, boxShadow: `0 10px 34px ${rgba("#160B33", 0.38)}` }}>

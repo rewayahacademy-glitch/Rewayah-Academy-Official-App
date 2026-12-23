@@ -73,7 +73,7 @@ export const poussiere = (a: number, x = 0, n = 26): string => {
 };
 
 /** Les deux ombres, et la toile quand la lampe est allumée derrière. */
-const BUSTE = { voile: "M0 -88C-52 -88 -78 -46 -76 6C-74 50 -112 92 -128 190H128C112 92 74 50 76 6C78 -46 52 -88 0 -88Z", calotte: "M-58 -56C-58 -108 58 -108 58 -56L63 -42V10C63 44 34 70 22 78C70 92 124 104 136 190H-136C-124 104 -70 92 -22 78C-34 70 -63 44 -63 10V-42Z" };
+const BUSTE = { voile: "M0 -88C-52 -88 -78 -46 -76 6C-74 50 -112 92 -128 190L-140 900H140L128 190C112 92 74 50 76 6C78 -46 52 -88 0 -88Z", calotte: "M-58 -56C-58 -108 58 -108 58 -56L63 -42V10C63 44 34 70 22 78C70 92 124 104 136 190L150 900H-150L-136 190C-124 104 -70 92 -22 78C-34 70 -63 44 -63 10V-42Z" };
 const TOILE = `<stop offset="0" stop-color="#FFF0C8"/><stop offset=".42" stop-color="#FFCB85"/><stop offset=".78" stop-color="#D98A6A"/><stop offset="1" stop-color="#8A4F86"/>`;
 
 /**
