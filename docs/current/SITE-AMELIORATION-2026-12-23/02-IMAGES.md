@@ -12,7 +12,7 @@ WhatsApp retrouve sur le site ce qu'elle a vu là-bas.
 - **44 dessins**, faits pour ce lot avec les pièces et les règles du style Silhouette. Aucun logiciel d'images de synthèse, aucune photo, aucun
   visage : du trait, produit par le code du site (`site-public/dessins.py`). Un contrôle refuse tout ce que le style interdit.
 - **8 écrans de l'application**, vrais, en français, en arabe et en anglais, avec des prénoms et des horaires de démonstration. Le site le dit sous
-  la première capture de chaque page et dans les mentions légales. Origine et marche à suivre : `captures-application/LIRE.md`.
+  la première capture de chaque page. Origine et marche à suivre : `captures-application/LIRE.md`.
 - **Les photos des trois fondateurs** ne changent pas.
 
 ## Ce qui bouge par rapport au site actuel
@@ -24,7 +24,7 @@ WhatsApp retrouve sur le site ce qu'elle a vu là-bas.
 | Accueil, en descendant | On passe la porte vers une classe assise | On passe l'arche, puis la petite classe s'ouvre : un enseignant, cinq élèves | Même mouvement ; le nombre d'élèves est celui du site |
 | Accueil, trois chapitres | Trois rendus de la porte | Les profils de la famille, l'élève qui récite, le compte rendu | Le titre et l'image disent la même chose |
 | Accueil, étapes et fin | Trois rendus, puis la porte | Une horloge, une place libre, un ordinateur ; puis la porte ouverte du logo | Même raison |
-| Cours | Quatre rendus | Le Coran sur son pupitre, un enfant et une adulte, **la vraie salle de classe**, la semaine et ses trois jours | Montrer un cours |
+| Cours | Quatre rendus | Le Coran sur son pupitre, un enfant et une adulte, **la vraie salle de classe** (sans verset, à la demande du pilote), la semaine et ses trois jours | Montrer un cours |
 | Familles | Un père et son fils devant la porte | Une maison où l'enfant suit sa classe, les profils, le vrai compte rendu, une porte qui s'entrouvre | Montrer la vie à la maison |
 | Comment ça marche | Quatre rendus | Les vrais écrans : l'accueil avec Praxis, le choix de l'horaire, la classe annoncée | On voit ce qu'on va faire |
 | Tarifs | La porte et un coussin vide | Un calendrier au-dessus d'une famille | Le prix est par élève et par mois |
@@ -38,17 +38,21 @@ WhatsApp retrouve sur le site ce qu'elle a vu là-bas.
 | Mouvement réduit ou sans script, ordinateur | Les trois chapitres de l'accueil gardaient la même image | Chaque chapitre a la sienne | Défaut trouvé en vérifiant |
 | Entrée des images | L'image se découvrait par bandes | Les silhouettes se lèvent l'une après l'autre, 0,4 seconde au plus | Sobre, et seulement si le visiteur accepte le mouvement |
 
-Rien d'autre ne change de place : titres, textes, boutons, prix et menus sont les mêmes. Deux phrases sont ajoutées : la mention sous la première
-capture, et une ligne dans les mentions légales.
+Rien d'autre ne change de place : titres, textes, boutons, prix et menus sont les mêmes. Une phrase est ajoutée, sous la première capture.
 
-## À trancher par le pilote, avant la fusion
+## À trancher, avant la fusion
 
-1. **La page de la sourate Al-Fatiha dans la salle, page Cours.** Le manifeste (§ 16) veut que le texte du Coran ne sorte que des sources validées de
-   l'application, et refuse tout verset dans une publicité. Ici c'est l'application elle-même, la page est entière, lisible, et rien ne passe dessus ;
-   elle n'apparaît nulle part ailleurs. Si vous préférez l'éviter, une seule image est à changer (`cours-seance`).
+1. **L'encre des silhouettes.** Voir la dernière capture. Deux règles se contredisent : le style Silhouette des publications (04/11) impose l'encre pleine
+   `#110E20` et interdit de recolorer une pièce ; la règle des illustrations du site (M-32, 23/10) veut l'encre « en petits détails ; aucun noir ». Les
+   dessins suivent la plus récente. La capture montre la page Familles avec les deux encres ; rien n'est changé sur le site.
+   Ce qu'on y voit : le violet profond est plus doux sur les fonds lavande et violet, mais une silhouette disparaît sur un fond violet profond (trois
+   dessins). Le choisir demande donc de changer ces trois fonds.
 2. **Les anciens rendus** avaient été fournis par le directeur le 21/10. Ils sont retirés du site, pas perdus : ils restent dans l'historique et dans le
    Drive. L'aperçu de partage (WhatsApp, Facebook) montre encore l'ancienne porte ; il change au lot 5, avec une image par langue.
-3. **Pièces nouvelles**, à ajouter à la bibliothèque des figurines si vous les gardez : l'arcade, le calendrier au premier du mois, la semaine de sept
+3. **Une ligne à ajouter aux Mentions légales, par la session Application** : « Les écrans de l'application sont de vraies captures ; les prénoms, les
+   classes et les horaires qu'on y lit servent à la démonstration. » Décision M-30 : une seule mention, à cet endroit. Je l'avais écrite moi-même ; je l'ai
+   retirée, ces pages ne sont pas les miennes.
+4. **Pièces nouvelles**, à ajouter à la bibliothèque des figurines si vous les gardez : l'arcade, le calendrier au premier du mois, la semaine de sept
    jours, l'ordinateur et le téléphone qui reçoivent une vraie capture.
 
 ## À signaler dans l'application (hors de ma zone)
@@ -91,3 +95,11 @@ mois se paie avec la demande. Je ne montre pas cet écran.
 **Au téléphone**
 
 ![Au téléphone](captures/lot-2/4-telephone.jpg)
+
+**Cours : la salle, sans verset (corrigé après la relecture du pilote)**
+
+![Cours : la salle, sans verset](captures/lot-2/6-salle-sans-verset.jpg)
+
+**À trancher : l’encre des silhouettes, page Familles**
+
+![L’encre des silhouettes, comparaison](captures/lot-2/5-encre-comparaison.jpg)

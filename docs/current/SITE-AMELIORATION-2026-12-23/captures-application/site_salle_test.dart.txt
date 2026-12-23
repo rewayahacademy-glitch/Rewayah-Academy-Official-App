@@ -1,5 +1,5 @@
-// Captures pour le site public : la vraie page /salle, vue par un élève à qui
-// l'enseignant donne la parole. Données de démonstration (aucune vraie personne).
+// Captures pour le site public : la vraie page /salle, vue par un élève : la classe
+// et son enseignant, sans page du Coran (aucun verset sur une image du site). Données de démonstration (aucune vraie personne).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +24,7 @@ class _Camarades implements PortCamaradesSalle {
   Future<List<CamaradeSeance>> camarades() async => <CamaradeSeance>[
     (id: 'e2', prenom: ar ? 'إلياس' : 'Ilyes'),
     (id: 'e3', prenom: ar ? 'سارة' : 'Sara'),
+    (id: 'e4', prenom: ar ? 'مريم' : 'Maryam'),
   ];
 }
 
@@ -47,13 +48,11 @@ void main() {
           await tester.runAsync(() => LocaleSettings.setLocale(langue));
           final bool ar = langue == AppLocale.ar;
           final FauxMoteurSalle moteur = await monterSalleSite(
-            tester, role: 'student', taille: cadre, densite: densite, zoneSure: zone,
+            tester, role: 'student', page: false, taille: cadre, densite: densite, zoneSure: zone,
             enseignant: ar ? 'إبراهيم' : 'Ibrahim', eleve: ar ? 'يوسف' : 'Yusuf',
             autres: <Override>[portCamaradesSalleProvider.overrideWithValue(_Camarades(ar))],
           );
-          moteur.publier(<ParticipantSalle>[_p('t1', 'teacher'), _p('e1', 'student', local: true), _p('e2', 'student'), _p('e3', 'student')]);
-          await tester.pumpAndSettle();
-          moteur.publierContenu(ContenuPresente(page: 1, sourate: 1, verset: 1, presentePar: 't1', emisLe: DateTime.now()));
+          moteur.publier(<ParticipantSalle>[_p('t1', 'teacher'), _p('e1', 'student', local: true), _p('e2', 'student'), _p('e3', 'student'), _p('e4', 'student')]);
           await tester.pumpAndSettle();
           debugPrint('PNG ${await capturer(tester, 'salle_${l}_${langue.languageCode}_a')}');
           moteur.recevoirDonnees(PaquetDonnees(
