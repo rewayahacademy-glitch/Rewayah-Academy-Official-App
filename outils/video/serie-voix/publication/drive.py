@@ -3,6 +3,10 @@ un document « Textes à copier » par sujet, et un tableau de toutes les vidéo
 
     python3 calendrier.py --plan && python3 drive.py <dossier> <drive.json>      écrit <dossier>/textes-01.html … et <dossier>/tableau.xlsx, puis la liste à envoyer
 
+    python3 drive.py --dates 36 69 75 …          après un changement du plan : les numéros dans l'ordre du tableau en ligne (colonne A), et il rend les colonnes D à L à écrire
+Les dates ne sont écrites que dans le tableau (et sur la page du directeur), jamais dans les documents de textes : le plan change, un seul endroit à corriger. Tableau en ligne : lire
+A2:A200 (`get_values`), écrire ce que rend `--dates` (`update_values`), puis trier A2:L sur la colonne L et vider L (`update_spreadsheet` : `sortRange`, puis `updateCells`).
+
 L'envoi se fait avec l'outil create_file du connecteur Google Drive : `base64Content` accepte une référence `sha256:<empreinte>:<chemin>` (jamais le contenu).
 Limite de cet accès, relevée le 22/12/2026 : 7,5 Mo par fichier. Les vidéos plus lourdes n'y sont pas ; elles se téléchargent sur la page.
 bibliotheque.json : les sujets et leurs vidéos. drive.json : les numéros des dossiers et des fichiers dans Drive ; il est privé (dépôt Hugging Face privé,
@@ -16,7 +20,9 @@ ICI = os.path.dirname(os.path.abspath(__file__)); T = ICI + "/../../studio/src/p
 sys.path.insert(0, ICI + "/../page-videos")
 from listes import GARDEES  # noqa: E402
 L = lambda f: json.load(open(f"{ICI}/{f}", encoding="utf-8")); PLAN, BIB, YT, Q = L("plan.json"), L("bibliotheque.json"), L("titres_youtube.json"), L("questions.json")
-out = sys.argv[1]; os.makedirs(out, exist_ok=True); D = json.load(open(sys.argv[2], encoding="utf-8")); FICHIERS = D["fichiers"]
+DATES = sys.argv[1] == "--dates"; out = sys.argv[1]
+if DATES: FICHIERS = {}
+else: os.makedirs(out, exist_ok=True); D = json.load(open(sys.argv[2], encoding="utf-8")); FICHIERS = D["fichiers"]
 JOURS, MOIS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split(), "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 num = lambda v: int("".join(c for c in v if c.isdigit()))
 
@@ -33,14 +39,20 @@ def fiche(v):
     return {"n": num(v), "titre": t["titre"], "desc": desc, "tags": tags, "yt": YT[v], "quand": dit(p["quand"]), "quand_yt": dit(p["youtube"]), "etat": etat, "lien": lien}
 
 
+ORDRE = sorted(PLAN, key=lambda v: PLAN[v]["quand"] or "9")       # celles mises de côté à la fin
+if DATES:
+    NOM = {num(v): v for v in PLAN}; lus = [int(n) for n in sys.argv[2:]]
+    if sorted(lus) != sorted(NOM): sys.exit("Le tableau et le plan n'ont pas les mêmes vidéos : " + " ".join(map(str, sorted(set(lus) ^ set(NOM)))))
+    N = [NOM[n] for n in lus]
+    print(json.dumps([[f["quand"], f["quand_yt"], f["etat"], None, None, None, None, None, ORDRE.index(v) + 1] for v, f in ((v, fiche(v)) for v in N)], ensure_ascii=False, separators=(",", ":"))); sys.exit()
 F = {v: fiche(v) for d in BIB["dossiers"] for v in d["videos"] if os.path.exists(f"{ICI}/../../studio/out/{v}-fini.mp4")}
 E = html.escape; envoi = []
 for d in BIB["dossiers"]:
-    sujet = d["nom"].split(" · ", 1)[1]; corps = [f"<h1>{E(sujet)}</h1><p>Pour chaque vidéo : le texte à coller, les mots-dièse, le titre pour YouTube.</p>"]
+    sujet = d["nom"].split(" · ", 1)[1]; corps = [f"<h1>{E(sujet)}</h1><p>Pour chaque vidéo : le texte à coller, les mots-dièse, le titre pour YouTube. Les dates sont dans le tableau « 00 · Toutes les vidéos ».</p>"]
     for v in d["videos"]:
         if v not in F: continue
         f = F[v]; voir = f'<p><a href="{f["lien"]}">Ouvrir la vidéo</a></p>' if f["lien"] else "<p>Trop lourde pour cet accès à Drive : elle se télécharge sur votre page « Vos vidéos ».</p>"
-        corps.append(f"<h2>{f['n']}. {E(f['titre'])}</h2><p>{E(f['desc']).replace(chr(10) * 2, '</p><p>').replace(chr(10), '<br>')}</p><p>{E(f['tags'])}</p><p><b>Titre pour YouTube</b><br>{E(f['yt'])}</p><p>TikTok et Facebook : {f['quand']}<br>YouTube : {f['quand_yt']}</p>{voir}<p>&nbsp;</p>")
+        corps.append(f"<h2>{f['n']}. {E(f['titre'])}</h2><p>{E(f['desc']).replace(chr(10) * 2, '</p><p>').replace(chr(10), '<br>')}</p><p>{E(f['tags'])}</p><p><b>Titre pour YouTube</b><br>{E(f['yt'])}</p>{voir}<p>&nbsp;</p>")
     n = f"{out}/textes-{d['nom'][:2]}.html"; open(n, "w", encoding="utf-8").write('<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body>' + "".join(corps) + "</body></html>")
     envoi.append({"title": "000 · Textes à copier", "parentId": D["dossiers"][d["nom"]], "contentMimeType": "text/html", "fichier": n})
 
@@ -66,7 +78,7 @@ def pose(f, r, i, x, lien="", gras=False):
 
 
 tete(a, COL); a.freeze_panes = "C2"
-for r, v in enumerate(sorted(F, key=lambda v: PLAN[v]["quand"] or "9"), 2):
+for r, v in enumerate([v for v in ORDRE if v in F], 2):
     f = F[v]
     for i, x in enumerate([f["n"], f["titre"], SUJET[v], f["quand"], f["quand_yt"], f["etat"], f["desc"], f["tags"], f["yt"], "\n".join(REPOND.get(v, []))], 1): pose(a, r, i, x, gras=i == 2)
     pose(a, r, 11, "Ouvrir la vidéo" if f["lien"] else "Sur votre page", f["lien"])

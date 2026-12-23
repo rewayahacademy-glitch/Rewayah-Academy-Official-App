@@ -81,7 +81,11 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - **L'image « Comment ça marche ? » n'est épinglée nulle part** (vérifié le 23/12 dans Metricool et Buffer : Facebook, Instagram, TikTok ; X et les « À la une » ne se vérifient pas d'ici ; une publication Facebook du 20/12, classée « lien », sans texte ni image, n'a pas pu être lue). C'est un dessin
   du 4 novembre, jamais publié, dans la planche « style Silhouette » (« Épinglé 2 »). Il dit encore « dès trois inscrits » et « rien n'est facturé avant son ouverture » : **ne pas le publier tel quel**.
   Marqué « Ne pas publier. Texte à corriger. » le 23/12, et « trois » retiré ; la phrase du paiement attend celle des conditions, mot pour mot (session Application). À épingler quand elle sort (3 janvier, 18 h 30) : la vidéo 11, « Comment s'inscrire » ; c'est un geste à la main, nos outils n'épinglent pas.
-- La pause est levée (le directeur, 23/12, 13 h 56 : il reste 90 % du quota). Il reste à faire : les adresses des vidéos publiées après chaque sortie, et le tableau du Drive (les dates y sont celles du 22/12). Prévenir le pilote quand la page change.
+- La pause est levée (le directeur, 23/12, 13 h 56 : il reste 90 % du quota). Il reste à faire : les adresses des vidéos publiées, après chaque sortie (`publication/voir.py`). Prévenir le pilote quand la page change.
+- **Le Drive dit la même chose que la page** (23/12, 18 h 57 : 116 lignes comparées une à une, aucun écart). Les dates n'y sont plus écrites que dans le tableau ; elles sont sorties des onze documents de textes. Après chaque
+  changement du plan : `drive.py --dates` (marche en tête du fichier).
+- **TikTok relit avant de montrer** : en général une minute, parfois quelques heures (« Returned only after the post is published for public viewing and has passed TikTok's moderation », developers.tiktok.com). La 75, première vidéo
+  d'inscription déclarée promotionnelle, attendait encore 25 minutes après son envoi ; la 69 avait mis huit minutes.
 - **Ranger la série au milieu des courtes** (demande du directeur, 23/12) : décisions du pilote et sources citées dans `RANGEMENT-SERIE-2026-12-23.md`. Aucune date : ne rien réserver, ne rien déplacer.
 - **Le dépôt GitHub est public**, et c'est voulu par le directeur : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
 
