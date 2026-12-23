@@ -85,6 +85,10 @@ point de sortie (qâf et kâf sont voisins, pas ensemble).
 - Chaque page de la prière porte, dans le programme, le numéro du point du livret du cheikh Ibn Baz qu'elle suit.
 - Une page est un dessin de 1000 sur 1700, le même partout. Les dessins sont dans `outils/supports-vivants/supports/classe/`, la mise en page dans `moteur/illustre.ts`.
 - **Selon l'âge** : la parole est plus ou moins grande, l'homme devient un garçon (sans barbe), la femme une fille ; la lecture en lettres latines et le sens sont cachés aux enfants et aux adolescents, visibles pour les adultes. Le reste est le même.
+- **La formule ﷺ** vient de `UthmanTahaNaskh`, l'autre police arabe de l'application : celle du français ne l'a pas.
+- **Relus le 23/12 par un second agent** : 36 remarques sur les gestes, les dessins et les phrases, corrigées le même jour (les mains sur la poitrine, les pieds dans l'assise, l'index seul, la main droite pour l'eau, les
+  pieds couverts d'une femme…). **Un enseignant doit encore les relire.**
+- **Les phrases sont en français seulement.** Une classe en anglais ou en poular n'a que le dessin et la parole arabe, tant qu'elles ne sont pas traduites : une phrase par page, dans `illustres.py`.
 
 ## En images, pour la salle
 

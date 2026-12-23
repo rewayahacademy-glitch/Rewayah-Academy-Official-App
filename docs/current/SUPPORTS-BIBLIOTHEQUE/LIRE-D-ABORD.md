@@ -23,6 +23,7 @@ Le même message confie le suivi et les décisions de toutes les sessions au pil
 | d | **Les invocations de tous les jours** | **Dessinées** : 19 pages, une parole chacune, avec un dessin qui dit quand. Trois points « à confirmer » : le salut, la parole d'avant les toilettes, et le petit signe de « Rabbi » (`INVOCATIONS-QUOTIDIENNES.md`) |
 
 Tout se feuillette sur la page privée, « Les pages pour la classe » (https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). **Rien n'est dans l'application**, et aucun enfant n'a essayé.
+**Les phrases des pages illustrées sont en français seulement** : pour une classe en anglais ou en poular, il faudra les traduire (une phrase par page).
 
 **Ensuite seulement**, côté élève : « Réviser » et « Rattraper ce cours », à l'endroit exact où la classe s'est arrêtée, avec les jeux poussés à fond, des objectifs clairs et la voix du
 lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ici là.** Rien n'entre dans l'application sans l'accord du pilote.
