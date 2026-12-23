@@ -636,10 +636,11 @@ class _EtatPageMadina15 extends State<PageMadina15> {
           // la premiere ligne : jamais sur le texte. L'icone de l'en-tete le dit
           // au lecteur d'ecran.
           if (widget.signet)
-            Positioned(
+            // La page se lit de droite a gauche : la fin est a gauche.
+            PositionedDirectional(
               key: PageMadina15.cleSignet,
               top: 0,
-              left: largeurPage * _placeRuban,
+              end: largeurPage * _placeRuban,
               width: corps * _largeurRuban,
               height: bande + corps * (0.25 + _hauteurEntete),
               child: ExcludeSemantics(
