@@ -45,6 +45,8 @@ PAROLES = {
     "salat-4": ("اللهم صل علي محمد", [4, 5], "kamâ bârakta 'alâ Ibrâhîma wa 'alâ âli Ibrâhîm, innaka hamîdun majîd.", "comme Tu as béni Ibrâhîm et la famille d'Ibrâhîm ; Tu es digne de louange et de gloire."),
     "salut": ("السلام عليكم ورحمه الله", None),
 }
+# Le livre suit l'ordre de la priere ; l'eleve, lui, apprend le plus court d'abord. Le groupe de chaque parole (CONTENU-PRIERE-ET-ABLUTIONS.md, partie 4) ; la seance de chaque groupe est dans PROGRAMME-SEANCE-PAR-SEANCE.md.
+GROUPES = {"bismillah": 1, "takbir": 1, "amin": 1, "ruku": 2, "sujud": 2, "pardon": 2, "leve": 2, "louange": 2, "salut": 2, "refuge": 3, "basmala": 3, "attestation": 3, "ouverture": 3, "tachahhoud": 4, "salat": 5}
 COUPEES = {"attestation": 2, "ouverture": 2, "tachahhoud": 4, "salat": 4}
 
 # ───────── Les pages : (moment, dessin, geste, parole, combien de fois, ce qu'on dit en changeant de position, une precision) ─────────
@@ -204,7 +206,7 @@ def main(depot, sortie):
         r["lignes"] = composer(r["ar"], police, PAUSES.get(nom, ()))
         for age, (_, X) in r["lignes"].items():
             assert " ".join(" ".join(X).split()) == r["ar"].replace("،", ""), (age, r["ar"])
-    page = lambda T: [dict(moment=m, dessin=d, geste=g, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"passage": x[0]} if x and x[0] else {}), **({"note": x[1]} if len(x) > 1 else {})) for m, d, g, p, f, *x in T]
+    page = lambda T: [dict(moment=m, dessin=d, geste=g, groupe=GROUPES[p.split("-")[0]] if p else 1, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"passage": x[0]} if x and x[0] else {}), **({"note": x[1]} if len(x) > 1 else {})) for m, d, g, p, f, *x in T]
     livres = dict(ablutions=dict(titre="Les ablutions", pages=page(ABLUTIONS)), priere=dict(titre="La prière", pages=page(PRIERE)), invocations=dict(titre="Les invocations", pages=P))
     for L_ in livres.values():
         for x in L_["pages"]:

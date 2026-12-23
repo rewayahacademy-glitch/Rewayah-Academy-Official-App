@@ -1141,78 +1141,91 @@
      "moment": "Au début",
      "dessin": "coeur",
      "geste": "L'intention est dans le cœur : on ne la dit pas. On commence en disant :",
+     "groupe": 1,
      "parole": "bismillah"
     },
     {
      "moment": "Les mains",
      "dessin": "mains",
      "geste": "On lave les mains, jusqu'aux poignets.",
+     "groupe": 1,
      "fois": 3
     },
     {
      "moment": "La bouche et le nez",
      "dessin": "bouche-nez",
      "geste": "On se rince la bouche. Puis on aspire l'eau par le nez, et on la rejette.",
+     "groupe": 1,
      "fois": 3
     },
     {
      "moment": "Le visage",
      "dessin": "visage",
      "geste": "On lave le visage : du haut du front au menton, d'une oreille à l'autre.",
+     "groupe": 1,
      "fois": 3
     },
     {
      "moment": "Les bras",
      "dessin": "bras-droit",
      "geste": "On lave le bras droit, du bout des doigts au coude compris.",
+     "groupe": 1,
      "fois": 3
     },
     {
      "moment": "Les bras",
      "dessin": "bras-gauche",
      "geste": "Puis le bras gauche, de la même façon.",
+     "groupe": 1,
      "fois": 3
     },
     {
      "moment": "La tête",
      "dessin": "tete",
      "geste": "On passe les mains mouillées sur la tête : du front à la nuque, puis on revient au front.",
+     "groupe": 1,
      "fois": 1
     },
     {
      "moment": "Les oreilles",
      "dessin": "oreilles",
      "geste": "On passe les doigts mouillés dans les oreilles, et derrière.",
+     "groupe": 1,
      "fois": 1
     },
     {
      "moment": "Les pieds",
      "dessin": "pied-droit",
      "geste": "On lave le pied droit, la cheville comprise.",
+     "groupe": 1,
      "fois": 3
     },
     {
      "moment": "Les pieds",
      "dessin": "pied-gauche",
      "geste": "Puis le pied gauche, de la même façon.",
+     "groupe": 1,
      "fois": 3
     },
     {
      "moment": "À la fin",
      "dessin": "fini",
      "geste": "Quand on a fini, on dit :",
+     "groupe": 3,
      "parole": "attestation-1"
     },
     {
      "moment": "À la fin",
      "dessin": "fini",
      "geste": "Et on continue :",
+     "groupe": 3,
      "parole": "attestation-2"
     },
     {
      "moment": "Dans l'ordre",
      "dessin": "ordre",
-     "geste": "Laver une fois suffit ; trois fois, c'est le plus complet. On garde cet ordre, sans longue pause."
+     "geste": "Laver une fois suffit ; trois fois, c'est le plus complet. On garde cet ordre, sans longue pause.",
+     "groupe": 1
     }
    ]
   },
@@ -1222,53 +1235,62 @@
     {
      "moment": "Debout",
      "dessin": "debout",
-     "geste": "Debout, tourné vers la Kaaba. L'intention est dans le cœur : on ne la dit pas."
+     "geste": "Debout, tourné vers la Kaaba. L'intention est dans le cœur : on ne la dit pas.",
+     "groupe": 1
     },
     {
      "moment": "Debout",
      "dessin": "leve",
      "geste": "On lève les mains à la hauteur des épaules ou des oreilles, et on dit :",
+     "groupe": 1,
      "parole": "takbir"
     },
     {
      "moment": "Debout",
      "dessin": "poitrine",
      "geste": "La main droite sur la main gauche, sur la poitrine. Tout bas, on dit :",
+     "groupe": 3,
      "parole": "ouverture-1"
     },
     {
      "moment": "Debout",
      "dessin": "poitrine",
      "geste": "Et on continue :",
+     "groupe": 3,
      "parole": "ouverture-2"
     },
     {
      "moment": "Debout",
      "dessin": "poitrine",
      "geste": "Puis, tout bas :",
+     "groupe": 3,
      "parole": "refuge"
     },
     {
      "moment": "Debout",
      "dessin": "poitrine",
      "geste": "Et l'on dit :",
+     "groupe": 3,
      "parole": "basmala"
     },
     {
      "moment": "Debout",
      "dessin": "poitrine",
      "geste": "On récite Al-Fatiha, dans chaque unité. À la fin, on dit :",
+     "groupe": 1,
      "parole": "amin"
     },
     {
      "moment": "Debout",
      "dessin": "poitrine",
-     "geste": "Dans les deux premières unités, on récite ensuite une autre sourate."
+     "geste": "Dans les deux premières unités, on récite ensuite une autre sourate.",
+     "groupe": 1
     },
     {
      "moment": "L'inclinaison",
      "dessin": "incline",
      "geste": "On s'incline : le dos droit, la tête au niveau du dos, les mains sur les genoux. On dit :",
+     "groupe": 2,
      "parole": "ruku",
      "fois": 3,
      "passage": "En levant les mains, on dit :"
@@ -1277,18 +1299,21 @@
      "moment": "Le redressement",
      "dessin": "leve",
      "geste": "On se relève en levant les mains. Celui qui prie seul, et l'imam, disent :",
+     "groupe": 2,
      "parole": "leve"
     },
     {
      "moment": "Le redressement",
      "dessin": "poitrine",
      "geste": "Debout, les mains sur la poitrine, tous disent :",
+     "groupe": 2,
      "parole": "louange"
     },
     {
      "moment": "La prosternation",
      "dessin": "appuis",
      "geste": "On se prosterne sur sept appuis : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds. On dit :",
+     "groupe": 2,
      "parole": "sujud",
      "fois": 3,
      "passage": "Sans lever les mains, on dit :"
@@ -1297,6 +1322,7 @@
      "moment": "L'assise",
      "dessin": "assis",
      "geste": "On s'assoit sur le pied gauche, le pied droit dressé, les mains sur les cuisses. On dit :",
+     "groupe": 2,
      "parole": "pardon",
      "passage": "Sans lever les mains, on dit :"
     },
@@ -1304,6 +1330,7 @@
      "moment": "La prosternation",
      "dessin": "prosterne",
      "geste": "On se prosterne une seconde fois. On dit :",
+     "groupe": 2,
      "parole": "sujud",
      "fois": 3,
      "passage": "Sans lever les mains, on dit :"
@@ -1312,36 +1339,42 @@
      "moment": "La deuxième unité",
      "dessin": "unite",
      "geste": "On se relève, et on refait les mêmes gestes, à partir d'Al-Fatiha.",
+     "groupe": 1,
      "passage": "Sans lever les mains, on dit :"
     },
     {
      "moment": "Le tachahhoud",
      "dessin": "doigt",
      "geste": "Après la deuxième unité, on s'assoit. La main droite est fermée, sauf l'index, qui dit qu'Allah est unique. On dit :",
+     "groupe": 4,
      "parole": "tachahhoud-1"
     },
     {
      "moment": "Le tachahhoud",
      "dessin": "doigt",
      "geste": "Puis :",
+     "groupe": 4,
      "parole": "tachahhoud-2"
     },
     {
      "moment": "Le tachahhoud",
      "dessin": "doigt",
      "geste": "Puis :",
+     "groupe": 4,
      "parole": "tachahhoud-3"
     },
     {
      "moment": "Le tachahhoud",
      "dessin": "doigt",
      "geste": "Et l'on termine par l'attestation :",
+     "groupe": 4,
      "parole": "tachahhoud-4"
     },
     {
      "moment": "S'il reste des unités",
      "dessin": "leve",
      "geste": "Dans une prière de trois ou quatre unités, on se relève alors. En levant les mains, on dit :",
+     "groupe": 1,
      "parole": "takbir",
      "note": "Dans ces unités, on ne récite qu'Al-Fatiha."
     },
@@ -1349,42 +1382,49 @@
      "moment": "La dernière assise",
      "dessin": "doigt",
      "geste": "Dans la dernière assise, après le tachahhoud, on prie sur le Prophète ﷺ :",
+     "groupe": 5,
      "parole": "salat-1"
     },
     {
      "moment": "La dernière assise",
      "dessin": "doigt",
      "geste": "Puis :",
+     "groupe": 5,
      "parole": "salat-2"
     },
     {
      "moment": "La dernière assise",
      "dessin": "doigt",
      "geste": "Puis :",
+     "groupe": 5,
      "parole": "salat-3"
     },
     {
      "moment": "La dernière assise",
      "dessin": "doigt",
      "geste": "Et l'on termine ainsi :",
+     "groupe": 5,
      "parole": "salat-4"
     },
     {
      "moment": "Le salut",
      "dessin": "droite",
      "geste": "On tourne la tête à droite, et on dit :",
+     "groupe": 2,
      "parole": "salut"
     },
     {
      "moment": "Le salut",
      "dessin": "gauche",
      "geste": "Puis à gauche, et on dit encore :",
+     "groupe": 2,
      "parole": "salut"
     },
     {
      "moment": "Les cinq prières",
      "dessin": "unites",
-     "geste": "Chaque jour, cinq prières. Voici le nombre d'unités de chacune."
+     "geste": "Chaque jour, cinq prières. Voici le nombre d'unités de chacune.",
+     "groupe": 1
     }
    ]
   },

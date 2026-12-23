@@ -40,6 +40,17 @@ lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ic
 6. **Une page illustrée : un geste, un dessin, une parole.** Des silhouettes sans yeux ni expression ; aucune parole dans le dessin ; la femme prie comme l'homme (cheikh Ibn Baz, `REFERENCES-LECONS-VIVANTES.md`) ; le
    vêtement d'un homme s'arrête au milieu du tibia ; en bleu, là où l'eau doit passer. Ce qu'on dit en changeant de position est écrit au-dessus du dessin, avec « en levant les mains » ou « sans lever les mains ».
 
+**Dans quel ordre on montre la prière.** Le livre suit l'ordre de la prière ; l'élève apprend le plus court d'abord (`CONTENU-PRIERE-ET-ABLUTIONS.md`, partie 4), et le programme dit à quelle séance, pour chaque âge. Les
+pages de chaque groupe :
+
+| Groupe | Ce qu'on apprend | Pages de la prière | Pages des ablutions |
+|---|---|---|---|
+| 1 | Les gestes ; « Allâhu akbar », « Âmîn », « Bismillâh » | 1, 2, 7, 8, 15, 20, 27 | 1 à 10, et 13 |
+| 2 | L'inclinaison, le redressement, la prosternation, l'assise, le salut | 9 à 14, 25, 26 | |
+| 3 | La demande de protection, la basmala, l'ouverture, l'attestation | 3 à 6 | 11, 12 |
+| 4 | Le tachahhoud | 16 à 19 | |
+| 5 | La prière sur le Prophète ﷺ | 21 à 24 | |
+
 ## 4. Les trois tailles proposées
 
 | Âge | Lignes par page | Sur un téléphone (390) | Sur un ordinateur (1280) | Une petite lettre, sur le téléphone | Pages en tout |
