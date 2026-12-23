@@ -54,11 +54,11 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - Les deux phrases juridiques vont à la session « Lancement final » ; **ne plus toucher au site**, une session dédiée s'en occupe.
 - Retenues, sans date tant que ce n'est pas levé (`RETENUES` dans `listes.py`) : 79, 80, 81, 82, 84 et 85 (elles racontent maman, comme la mini-série « Chut, maman dort ») ;
   96, 104, 105 et 106 (une bourse, des élèves avancés). **La 83 aussi** (décision du pilote, 10 h 37) : elle dévoile la fin de la
-  mini-série et en sera l'épilogue, après les douze soirs. Remplaçante proposée : la 89, « Figue, ou argile ? ». Le directeur avait gardé la 79 : le pilote le sait.
-- **À lui montrer d'abord** : 95, 108, 116, 111, 101, 91 et 56. Elles sont en tête de sa page depuis le 23/12 (`TETE` dans `listes.py`), « Je garde » sur chaque
+  mini-série et en sera l'épilogue, après les douze soirs. La 89, « Figue, ou argile ? », la remplace en tête de la page (accord du pilote). Le directeur avait gardé la 79 : le pilote le sait.
+- **À lui montrer d'abord** : 95, 108, 116, 89, 111, 101, 91 et 56. Elles sont en tête de sa page depuis le 23/12 (`TETE` dans `listes.py`), « Je garde » sur chaque
   ligne. L'encadré s'en va quand elles ont toutes une réponse. À la prochaine fournée, remplacer la liste.
 - **D'où viennent les voix** (preuves et mesures : `outils/video/README.md`) : les 116 vidéos emploient deux voix libres de Kyutai. Les anciennes, `jessica_ref24` et `ref_b`, viennent de l'outil Piper ;
-  elles ne sont que dans les premières versions du 21/12, jamais publiées. **Ne plus les employer.**
+  elles ne sont que dans les premières versions du 21/12, jamais publiées. **Plus jamais employées** (pilote, 23/12) ; les fichiers privés restent où ils sont.
 - **La licence de l'outil de montage** : gratuite à trois personnes, payante dès la quatrième, enseignants payés compris (`outils/video/README.md`). Le directeur a répondu : trois fondateurs aujourd'hui, des
   salariés vont arriver. **Aucune vidéo calculée** jusqu'à la réponse du pilote ou jusqu'au moteur libre que prépare la session de la mini-série ; **ne pas contacter l'éditeur**.
 - **Aucune nouvelle vidéo sur un texte qui n'est pas passé par le pilote** (le directeur, 23/12 : « les gens ne vont jamais abandonner Netflix pour les versions actuelles »). Une session « Écriture » écrit les scénarios ; elle lit la page

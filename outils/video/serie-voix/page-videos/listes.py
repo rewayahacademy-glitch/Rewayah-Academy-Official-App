@@ -19,7 +19,7 @@ NEUVES = "v116 v115 v113 v114 v110 v79 v80 v81 v82 v83 v84 v85 v95 v103 v111 v89
 REFAITES = {"v07": "Elle parlait trop vite. Ils sont deux maintenant, avec des silences.", "v34": "Le hadith est maintenant celui que tout le monde connaît (al-Boukhari 5534, Muslim 2628).",
             "v56": "Elle décourageait. Elle finit maintenant sur ce que le parent peut faire ce soir, même avec un grand groupe.", "v02": "Le cœur et le chien sont maintenant dessinés."}
 # En tête de la page, dans cet ordre, avec « Je garde » sur la ligne : les plus fortes, choisies par la coordination des sessions le 23/12/2026. À remplacer à chaque fournée.
-TETE = "v95 v108 v116 v111 v101 v91 v56".split()      # la 83 en est sortie le même jour
+TETE = "v95 v108 v116 v89 v111 v101 v91 v56".split()      # la 89 y remplace la 83 depuis le même jour
 RELIRE = "Parole ajoutée aujourd'hui, copiée du recueil et vérifiée. Relisez-la avant qu'elle parte. "
 AVANT = {"v01": "Les voyelles de la phrase d'al-Boukhari ont été ajoutées par nous. Relisez-les.",
          "v07": "Nous appliquons ce hadith à la Fatiha apprise à un enfant. Dites-nous si c'est juste.",

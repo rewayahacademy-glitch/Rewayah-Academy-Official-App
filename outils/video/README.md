@@ -56,7 +56,8 @@ Notes :
   d'accord signé d'elles, seulement cette permission publique. Le modèle Kyutai TTS 1.6B est en CC-BY 4.0. Mesuré : ressemblance de 0,85 à 0,94 avec ces deux voix, jamais plus de 0,75 avec les anciennes.
   **Abandonnées, ne plus les employer** : `jessica_ref24` et `ref_b`, faites avec Piper, voix `fr_FR-upmc-medium` (« jessica », « pierre » ; ressemblance 0,94 et 0,90 avec les échantillons de l'outil). Derrière, deux
   vraies personnes enregistrées pour une université ; licence CC-BY-SA 4.0 : il faut les nommer et partager aux mêmes conditions. Elles ne sont que dans les onze versions du 21/12 (Khadija : 4, 7, 10) et l'essai à deux de
-  la vidéo 6, rangés en privé, jamais publiés. Les scripts `voix_lot.py`, `timbre.py` et `file.sh` les appellent encore : ne plus s'en servir.
+  la vidéo 6, rangés en privé, jamais publiés : ils y restent, et aucune version qui contient ces voix ne sort. `voix_lot.py`, `timbre.py` et `file.sh` refusent désormais de les employer.
+  Sources : huggingface.co/kyutai/tts-voices (README, « unmute-prod-website ») et huggingface.co/rhasspy/piper-voices (`fr/fr_FR/upmc/medium/MODEL_CARD`).
 - Chatterbox : code sous licence MIT ; Resemble a arrêté son offre commerciale en août 2026, le modèle reste ouvert. Chaque fichier porte un filigrane inaudible. Cloner une voix seulement avec l'accord écrit de la personne. Relire la transcription de la voix générée : un mot peut glisser (« le même » entendu « eux-mêmes » à l'essai).
 - Toute vidéo suit `style-silhouette-rewayah` (aplats, Bab, polices DM Sans, Plus Jakarta Sans, Uthman Taha Naskh, fin avec le logo, pas de musique) et `marque-rewayah`. L'essai de `exemples/` est un test technique avec une police système : il n'est pas un modèle à montrer.
 - Le studio de `studio/` est le point de départ des vidéos : une composition par vidéo, dans `src/`.

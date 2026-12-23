@@ -5,6 +5,7 @@ Le modèle de conversion est celui de Chatterbox (licence MIT). La voix de Sayyi
 choisi par le directeur le 21/12) et `vive` (le même timbre, sur une parole animée) : sans le second, sa mélodie s'aplatit,
 parce que l'enregistrement d'origine est lui-même presque plat.
 """
+raise SystemExit("Voix abandonnées le 23/12/2026 (droits : outils/video/README.md). Employer : bash usine.sh voix 2 vNN")
 import os, subprocess, sys, time, warnings
 warnings.filterwarnings("ignore")
 os.environ.setdefault("HF_TOKEN", "hf_proxyinjectedplaceholder000000000")

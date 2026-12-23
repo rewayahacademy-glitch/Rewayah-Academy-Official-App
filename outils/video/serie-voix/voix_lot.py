@@ -7,6 +7,7 @@ Chaque phrase est dite plusieurs fois ; la machine réécoute chaque prise, éca
 traînent, puis garde la plus vivante (hauteur et force qui varient) parmi les bonnes. Toutes les prises restent dans
 <sortie>/prises/ pour pouvoir en choisir une autre à la main (`choix.json` : {"d1": 3}).
 """
+raise SystemExit("Voix abandonnées le 23/12/2026 (droits : outils/video/README.md). Employer : bash usine.sh voix 2 vNN")
 import difflib, json, os, re, subprocess, sys, time, unicodedata
 os.environ.setdefault("HF_TOKEN", "hf_proxyinjectedplaceholder000000000")
 import numpy as np, torch, torchaudio as ta

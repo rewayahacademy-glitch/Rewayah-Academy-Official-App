@@ -5,7 +5,7 @@ Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
 
 ## Une seule chose à faire avant jeudi
 
-**Sept vidéos vous attendent tout en haut de votre page** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Touchez l'image pour regarder, puis « Je garde ». Quatre minutes en tout.
+**Huit vidéos vous attendent tout en haut de votre page** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Touchez l'image pour regarder, puis « Je garde ». Cinq minutes en tout.
 
 ## Ce qui est vrai en premier
 
@@ -67,7 +67,7 @@ sa date, sur votre page, bouton « Le plan ». Vous n'avez rien à télécharger
 
 ## Ce que vous devez faire
 
-1. **Regarder les sept premières** : elles sont en haut de votre page. Les autres nouvelles peuvent attendre. Une remarque seule ne suffit pas : touchez aussi « Je garde ».
+1. **Regarder les huit premières** : elles sont en haut de votre page. Les autres nouvelles peuvent attendre. Une remarque seule ne suffit pas : touchez aussi « Je garde ».
 2. **Relire les paroles religieuses** des vidéos 94, 96, 98, 106 et 107 : elles sont écrites sous la vidéo, avec leur source.
 3. **Sur YouTube, une seule fois** : ajoutez l'adresse du site dans les liens du profil de la chaîne. Sous une vidéo courte, on ne peut pas toucher les liens.
 

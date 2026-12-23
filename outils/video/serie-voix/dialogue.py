@@ -5,7 +5,7 @@ Lit   : studio/src/pubs/serie2/textes/<video>.json (`dit`, sinon `texte` ; `qui`
 Écrit : <dossier>/pNN.wav et pNN.json (les voix, la graine, l'instant de chaque mot)
 
 Modèle : Kyutai TTS 1.6B, français et anglais (licence CC-BY 4.0), entraîné sur de vraies conversations. Les deux voix de jeu
-sont des enregistrements libres (CC0) ; elles ne servent qu'au jeu : `timbre.py` redonne ensuite à chacun sa voix.
+sont des enregistrements libres (CC0) ; ce sont les voix de nos présentateurs depuis le 22/12/2026.
 Quatre prises de 45 s en six minutes, sur quatre cœurs, sans carte graphique. Réglages : CHALEUR (0,6), CFG (2), PAD (0 ; 1
 articule davantage et ralentit), NQ (32), FILS (4). Jamais en même temps qu'un rendu.
 """
