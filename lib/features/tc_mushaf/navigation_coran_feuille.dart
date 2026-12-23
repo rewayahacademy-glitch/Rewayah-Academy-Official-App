@@ -11,6 +11,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/tc_coran/navigation_coran.dart';
 import '../../core/tc_coran/port_corpus_coran.dart';
 import '../../core/theme/app_metriques.dart';
+import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
@@ -237,10 +238,6 @@ class _EnteteAllerA extends StatelessWidget {
 
 class _FeuilleNavigationCoranEtat
     extends ConsumerState<FeuilleNavigationCoran> {
-  /// Le temps laisse entre deux lettres : la recherche part quand la frappe se
-  /// pose, pas a chaque lettre.
-  static const Duration _pose = Duration(milliseconds: 250);
-
   /// Les versets montres d'un coup ; « Voir la suite » en montre autant.
   static const int _parPage = 20;
 
@@ -301,7 +298,12 @@ class _FeuilleNavigationCoranEtat
         _echec = false;
       }
     });
-    if (_cherche) _minuterie = Timer(_pose, () => unawaited(_chercher(texte)));
+    // La recherche part quand la frappe se pose, pas a chaque lettre.
+    if (_cherche)
+      _minuterie = Timer(
+        AppMouvement.delaiFrappe,
+        () => unawaited(_chercher(texte)),
+      );
   }
 
   Future<void> _chercher(String requete) async {
