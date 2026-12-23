@@ -21,6 +21,7 @@ Suite de l'audit (`00-AUDIT.md`), lignes A1, A4 à A9, A11, B2, B4 et D3. Aucune
 | Téléphone | Le fil violet passe à 8 px des lettres | Il suit le bord de l'écran | Il gênait la lecture |
 | Tarifs en arabe | Les deux prix collés à gauche | À droite, comme le reste de la page | Sens de lecture |
 | Bouton de langue | Lu « Choisir la langue » | Lu « Choisir la langue, FR » | Accessibilité : on entend ce qu'on voit |
+| Tarifs en arabe, anglais, espagnol et portugais | Deux phrases en français : « Ces tarifs s'appliquent à partir du 1er janvier 2027 », « Ces dates s'appliquent… » | Écrites dans la langue de la page | Le contrôle qui devait les voir ne lisait aucune langue ; il est réparé |
 
 ## À trancher par le pilote
 
@@ -30,7 +31,7 @@ peut confirmer ; si le directeur préfère garder la phrase des affiches, elle r
 ## Preuves
 
 - Captures avant et après : `captures/lot-1/`.
-- 205 tests du site réussis. Deux nouveaux gardent les promesses : aucun paiement d'avance annoncé tant qu'un seul mois se paie, et les
+- 207 tests du site réussis, tous ensemble comme à la mise en ligne, avec les vrais prix et les vrais avis de la base, puis sans. Deux nouveaux gardent les promesses : aucun paiement d'avance annoncé tant qu'un seul mois se paie, et les
   centaines sont des candidatures. Un troisième, qui devait refuser une phrase française oubliée dans une autre langue, ne vérifiait rien en
   intégration continue (un autre fichier limitait tout au français) : il vérifie de nouveau les quatre langues.
 - axe, huit pages (téléphone et ordinateur, quatre langues) : aucune violation. Avant, une seule : le bouton de langue.
