@@ -2257,3 +2257,22 @@ faux serveur) : le Non de la pause et les prénoms des camarades sur un serveur 
 
 **Limites.** Les deux nouveaux messages sont prouvés par tests, sans capture d'écran. Rien de
 tout cela n'est essayé sur staging, en production ni par le directeur.
+
+## D-047 (23/12/2026). Le micro et la caméra réglés avant la classe suivent l'enseignant dans la salle
+
+Décision du pilote, au nom du directeur. Elle précise la règle du 25/10/2026 (« rien ne s'ouvre à
+l'entrée sans geste ») sans l'effacer.
+
+- **Pour l'enseignant seulement.** Ses interrupteurs d'avant la classe sont son geste : la salle
+  s'ouvre comme il les a laissés. Rien ne change pour l'élève.
+- **L'état affiché compte toujours**, même s'il n'a touché à rien (seconde décision du pilote, le
+  même jour : « un écran qui affiche “Caméra · Ouverte” et “On vous entend” puis ouvre une salle
+  fermée ment »). Pour que ce soit un vrai geste, la page le dit près du bouton d'entrée : « Vous
+  entrerez micro et caméra ouverts. », et la phrase suit les interrupteurs.
+- **Essai refusé par le navigateur, en échec ou arrêté : on entre fermé**, et c'est dit.
+- **L'état se lit dès l'entrée**, en une phrase en haut (« Votre micro et votre caméra sont ouverts »),
+  écrite après la réponse de l'appareil : un micro refusé n'est jamais annoncé ouvert.
+  Elle reste six secondes et part au premier toucher ; elle ne prend aucun geste à sa place : la
+  croix d'un panneau, dessous, répond (vaut pour toute annonce de la salle sans lien).
+
+**Limite.** Rien de cela n'est essayé en production ni par le directeur.

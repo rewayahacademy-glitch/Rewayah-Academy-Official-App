@@ -346,6 +346,13 @@
     "saisieVide": "Write the first name {prenom} to confirm"
   },
   "salle": {
+    "entreeAppareils": {
+      "deuxOuverts": "Your microphone and camera are on",
+      "microSeul": "Your microphone is on, your camera is off",
+      "cameraSeule": "Your camera is on, your microphone is off",
+      "deuxFermes": "Your microphone and camera are off",
+      "ouvrirMicro": "Tap “Microphone” so the class can hear you."
+    },
     "pancarte": {
       "premierArrive": "You are the first to arrive.",
       "premierArriveTutoie": "You are the first to arrive.",
@@ -22684,6 +22691,12 @@
     "relire": "Read the guide again"
   },
   "avantSalle": {
+    "entrerez": {
+      "deuxOuverts": "You will join with your microphone and camera on.",
+      "microSeul": "You will join with your microphone on and your camera off.",
+      "cameraSeule": "You will join with your camera on and your microphone off.",
+      "deuxFermes": "You will join with your microphone and camera off."
+    },
     "titre": "Before class",
     "heureInconnue": "The exact time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
     "demanderEntree": "Ask to enter",

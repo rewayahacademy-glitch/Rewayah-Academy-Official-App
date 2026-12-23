@@ -346,6 +346,13 @@
     "saisieVide": "Écrivez le prénom {prenom} pour confirmer"
   },
   "salle": {
+    "entreeAppareils": {
+      "deuxOuverts": "Votre micro et votre caméra sont ouverts",
+      "microSeul": "Votre micro est ouvert, votre caméra est fermée",
+      "cameraSeule": "Votre caméra est ouverte, votre micro est fermé",
+      "deuxFermes": "Votre micro et votre caméra sont fermés",
+      "ouvrirMicro": "Touchez «\u00a0Micro\u00a0» pour que la classe vous entende."
+    },
     "pancarte": {
       "premierArrive": "Vous êtes le premier arrivé.",
       "premierArriveTutoie": "Tu es le premier arrivé.",
@@ -22672,6 +22679,12 @@
     "relire": "Relire le guide"
   },
   "avantSalle": {
+    "entrerez": {
+      "deuxOuverts": "Vous entrerez micro et caméra ouverts.",
+      "microSeul": "Vous entrerez micro ouvert, caméra fermée.",
+      "cameraSeule": "Vous entrerez micro fermé, caméra ouverte.",
+      "deuxFermes": "Vous entrerez micro et caméra fermés."
+    },
     "titre": "Avant la classe",
     "heureInconnue": "L'heure exacte ne se lit pas pour le moment. Vous pouvez demander à entrer\u00a0: la salle vous laisse passer si elle est ouverte.",
     "demanderEntree": "Demander à entrer",

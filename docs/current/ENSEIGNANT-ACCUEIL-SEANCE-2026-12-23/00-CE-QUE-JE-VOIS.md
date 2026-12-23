@@ -88,3 +88,11 @@ lettres resserrées. En arabe, ce resserrement fausse la mesure d'une ligne qui 
 isolat : la ligne se croit trop longue et perd la fin, ou se termine par « … ». Sans resserrement, le défaut disparaît partout.
 Corrigé ici dans l'horloge de la salle seulement. La vraie correction tient en un endroit (aucun resserrement quand l'interface
 est en arabe, ce qui est aussi la règle typographique) et touche tous les rôles : pour la session Application.
+
+## État de B1 (lot 2, le micro et la caméra à l'entrée)
+
+Fait dans une PR à part, posée sur le lot 1. Décision : `docs/current/salle/JOURNAL-DECISIONS.md`, D-047.
+
+- La salle de l'enseignant s'ouvre toujours comme la page d'avant l'affiche ; cette page l'annonce près du bouton (« Vous
+  entrerez micro et caméra ouverts. ») et une phrase le redit dans la salle.
+- Essai refusé, en échec ou arrêté : il entre micro et caméra fermés, et la phrase dit quoi toucher.

@@ -137,6 +137,10 @@ enum EtapeEntree {
   connexion,
 }
 
+/// Ce que la personne veut ouvrir en entrant : l'etat affiche de ses deux
+/// interrupteurs.
+typedef ReglagesEntree = ({bool micro, bool camera});
+
 /// L'avant-salle, a l'heure du SERVEUR.
 ///
 /// [ouvertureUtc] est une heure du serveur ; l'appareil peut avancer ou
@@ -157,10 +161,14 @@ class AvantSalleAncree extends ConsumerWidget {
     this.entree,
     this.nomClasse,
     this.onMicroChoisi,
+    this.onReglages,
   });
 
   /// Voir [AvantSalle.onMicroChoisi].
   final ValueChanged<String?>? onMicroChoisi;
+
+  /// Voir [AvantSalle.onReglages].
+  final ValueChanged<ReglagesEntree?>? onReglages;
 
   /// Voir [AvantSalle.entree].
   final EtapeEntree? entree;
@@ -206,6 +214,7 @@ class AvantSalleAncree extends ConsumerWidget {
         testerMateriel: testerMateriel,
         onRejoindre: onRejoindre,
         onMicroChoisi: onMicroChoisi,
+        onReglages: onReglages,
         onRetour: onRetour,
         horloge: ref.watch(horlogeAppareilProvider),
         tutoiement: tutoiement,
@@ -227,6 +236,7 @@ class AvantSalleAncree extends ConsumerWidget {
       testerMateriel: testerMateriel,
       onRejoindre: onRejoindre,
       onMicroChoisi: onMicroChoisi,
+      onReglages: onReglages,
       onRetour: onRetour,
       horloge: ref.watch(horlogeAppareilProvider),
       ancre: ancre,
@@ -258,12 +268,19 @@ class AvantSalle extends ConsumerStatefulWidget {
     this.entree,
     this.nomClasse,
     this.onMicroChoisi,
+    this.onReglages,
   });
 
   /// Le micro choisi pendant l'essai (`null` : aucun choix), juste avant
   /// [onRejoindre] : celui que la personne a entendu marcher est celui de la
   /// salle.
   final ValueChanged<String?>? onMicroChoisi;
+
+  /// Ce que disent les deux interrupteurs au moment de « Rejoindre la salle »,
+  /// juste avant [onRejoindre] ; `null` sans essai ouvert. Donne pour qui la
+  /// salle suit ces reglages (l'enseignant) : la page le dit alors pres du
+  /// bouton.
+  final ValueChanged<ReglagesEntree?>? onReglages;
 
   /// Le nom de la Classe de la seance, lu par la salle : montre sous le titre.
   /// `null` ou vide : rien n'est montre, jamais un nom invente.
@@ -595,9 +612,36 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     await pistes?.fermer();
   }
 
+  /// Ce que la salle ouvrira : l'etat affiche des deux interrupteurs. `null`
+  /// quand aucun essai n'est ouvert (refuse, en echec, arrete) : on entre micro
+  /// et camera fermes.
+  ReglagesEntree? _reglages() {
+    final PistesEssai? pistes = _pistes;
+    if (pistes is! PistesReglables) return null;
+    return (
+      micro: !(pistes as PistesReglables).microCoupe,
+      camera: pistes?.apercu() != null,
+    );
+  }
+
+  /// « Vous entrerez micro et camera ouverts. », pres du bouton, pour qui la
+  /// salle suivra ces reglages ; `null` pendant l'ouverture de l'essai.
+  String? _phraseEntree() {
+    if (widget.onReglages == null || _essai == EtatEssai.ouverture) return null;
+    final ReglagesEntree? r = _reglages();
+    return switch ((r?.micro ?? false, r?.camera ?? false)) {
+      (true, true) => t.avantSalle.entrerez.deuxOuverts,
+      (true, false) => t.avantSalle.entrerez.microSeul,
+      (false, true) => t.avantSalle.entrerez.cameraSeule,
+      (false, false) => t.avantSalle.entrerez.deuxFermes,
+    };
+  }
+
   Future<void> _rejoindre() async {
     if (_entree) return;
     setState(() => _entree = true);
+    // Lu avant tout : sur iOS, l'essai est rendu avant l'entree.
+    final ReglagesEntree? reglages = _reglages();
     // SALLE-UX-1216 (16/12/2026, eleve sur iPhone : jeton rendu cinq fois par
     // le serveur, connexion jamais etablie) : sur iOS, la camera et le micro
     // de l'essai sont rendus AVANT l'entree, et l'entree attend qu'ils le
@@ -623,6 +667,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     }
     if (!mounted) return;
     widget.onMicroChoisi?.call(_microChoisi);
+    widget.onReglages?.call(reglages);
     widget.onRejoindre(
       id == null
           ? null
@@ -971,6 +1016,19 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           ],
           if (_ouverteSure && !horsLigne) ...<Widget>[
             Ecart.vLg,
+            if (_phraseEntree() case final String phrase) ...<Widget>[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  phrase,
+                  key: const ValueKey<String>('avant-salle-entrerez'),
+                  style: palette.inkStrong.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+              ),
+              Ecart.vMd,
+            ],
             // L'action de l'ecran est le bouton plein du parcours (`affirmee`,
             // comme « Continuer »), sur toute la largeur de sa carte au
             // telephone ; plus large, la carte garde sa largeur de lecture et

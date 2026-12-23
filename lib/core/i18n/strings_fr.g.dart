@@ -359,6 +359,7 @@ class Traductions$salle$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$salle$entreeAppareils$fr entreeAppareils = Traductions$salle$entreeAppareils$fr.internal(_root);
 	late final Traductions$salle$pancarte$fr pancarte = Traductions$salle$pancarte$fr.internal(_root);
 	late final Traductions$salle$scenePause$fr scenePause = Traductions$salle$scenePause$fr.internal(_root);
 	late final Traductions$salle$passage$fr passage = Traductions$salle$passage$fr.internal(_root);
@@ -5931,6 +5932,7 @@ class Traductions$avantSalle$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$avantSalle$entrerez$fr entrerez = Traductions$avantSalle$entrerez$fr.internal(_root);
 
 	/// fr: 'Avant la classe'
 	String get titre => 'Avant la classe';
@@ -7628,6 +7630,30 @@ class Traductions$etat$motifs$fr {
 
 	/// fr: 'La classe est fermée : {motif}'
 	String classeFermeeAvec({required Object motif}) => 'La classe est fermée : ${motif}';
+}
+
+// Path: salle.entreeAppareils
+class Traductions$salle$entreeAppareils$fr {
+	Traductions$salle$entreeAppareils$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre micro et votre caméra sont ouverts'
+	String get deuxOuverts => 'Votre micro et votre caméra sont ouverts';
+
+	/// fr: 'Votre micro est ouvert, votre caméra est fermée'
+	String get microSeul => 'Votre micro est ouvert, votre caméra est fermée';
+
+	/// fr: 'Votre caméra est ouverte, votre micro est fermé'
+	String get cameraSeule => 'Votre caméra est ouverte, votre micro est fermé';
+
+	/// fr: 'Votre micro et votre caméra sont fermés'
+	String get deuxFermes => 'Votre micro et votre caméra sont fermés';
+
+	/// fr: 'Touchez « Micro » pour que la classe vous entende.'
+	String get ouvrirMicro => 'Touchez « Micro » pour que la classe vous entende.';
 }
 
 // Path: salle.pancarte
@@ -35351,6 +35377,27 @@ class Traductions$cy$regles$fr {
 
 	/// fr: 'Fermer'
 	String get fermer => 'Fermer';
+}
+
+// Path: avantSalle.entrerez
+class Traductions$avantSalle$entrerez$fr {
+	Traductions$avantSalle$entrerez$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vous entrerez micro et caméra ouverts.'
+	String get deuxOuverts => 'Vous entrerez micro et caméra ouverts.';
+
+	/// fr: 'Vous entrerez micro ouvert, caméra fermée.'
+	String get microSeul => 'Vous entrerez micro ouvert, caméra fermée.';
+
+	/// fr: 'Vous entrerez micro fermé, caméra ouverte.'
+	String get cameraSeule => 'Vous entrerez micro fermé, caméra ouverte.';
+
+	/// fr: 'Vous entrerez micro et caméra fermés.'
+	String get deuxFermes => 'Vous entrerez micro et caméra fermés.';
 }
 
 // Path: avantSalle.reglages
