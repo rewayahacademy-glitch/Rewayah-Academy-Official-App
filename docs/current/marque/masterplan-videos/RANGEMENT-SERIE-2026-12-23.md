@@ -38,6 +38,8 @@ qu'il sache bien quel épisode il voit, puisse retrouver une suite parmi tant de
 
 - Buffer et Metricool ne savent ni créer une liste, ni épingler, ni relier un épisode à un autre : aucun champ pour cela. **Tout cela se fait à la main.**
 - Ils savent : l'heure, le titre, le texte, la couverture choisie dans la vidéo (`thumbnailOffset`, `videoCoverMilliseconds`), sauf sur YouTube.
+- **Mesuré le 23/12 sur nos deux premières vidéos (36 et 69, passées par Metricool) : Facebook ne tient pas compte de l'instant demandé, il montre la toute première image.** Par Buffer, on le saura sur la première
+  publication Facebook qui passe par lui (la 74, le 27/12 à 18 h 30). Aucun des deux outils ne prend une image à part. Tant que ce n'est pas démenti : la couverture d'un épisode doit être aussi sa toute première image.
 - Premier commentaire : payant chez Buffer (Facebook, Instagram) ; champ `firstCommentText` chez Metricool, **jamais essayé**. Rien pour TikTok ni YouTube.
 - Une fois : vérifier la chaîne YouTube, créer les listes (YouTube, Facebook), épingler l'épisode 1. Chaque jour : relier l'épisode de la veille au nouveau (YouTube, Instagram), l'ajouter aux listes.
 
