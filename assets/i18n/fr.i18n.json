@@ -13075,7 +13075,7 @@
         "entreeLigne": "Ouvrir la bibliothèque"
       },
       "action": {
-        "details": "À propos de « {titre} »",
+        "details": "À propos de «\u00a0{titre}\u00a0»",
         "detailsCourt": "À propos",
         "telecharger": "Rendre disponible hors ligne",
         "liberer": "Libérer la place",

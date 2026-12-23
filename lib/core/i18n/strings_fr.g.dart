@@ -52724,7 +52724,7 @@ class Traductions$tc$bibliotheque$action$fr {
 	// Translations
 
 	/// fr: 'À propos de « {titre} »'
-	String details({required Object titre}) => 'À propos de « ${titre} »';
+	String details({required Object titre}) => 'À propos de « ${titre} »';
 
 	/// fr: 'À propos'
 	String get detailsCourt => 'À propos';
