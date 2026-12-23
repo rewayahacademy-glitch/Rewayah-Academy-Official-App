@@ -59,7 +59,7 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - **La licence de l'outil de montage n'est pas réglée** (`outils/video/README.md`). Le pilote pose la question au directeur ; **ne pas contacter l'éditeur**. Jeudi soir : textes et voix seulement,
   **aucune vidéo calculée**, jusqu'à la réponse ou jusqu'au moteur libre que prépare la session de la mini-série.
 - **La promesse de la 93** (lire un prénom des commentaires) : à tenir dans la douzaine de jeudi s'il y a un vrai commentaire ; sinon le dire au pilote. Jamais ce prénom dans le dépôt.
-- **L'image « Comment ça marche ? » n'est épinglée nulle part** (vérifié le 23/12 dans Metricool et Buffer : Facebook, Instagram, TikTok ; X et les « À la une » ne se vérifient pas d'ici). C'est un dessin
+- **L'image « Comment ça marche ? » n'est épinglée nulle part** (vérifié le 23/12 dans Metricool et Buffer : Facebook, Instagram, TikTok ; X et les « À la une » ne se vérifient pas d'ici ; une publication Facebook du 20/12, classée « lien », sans texte ni image, n'a pas pu être lue). C'est un dessin
   du 4 novembre, jamais publié, dans la planche « style Silhouette » (« Épinglé 2 »). Il dit encore « dès trois inscrits » et « rien n'est facturé avant son ouverture » : **ne pas le publier tel quel**.
   Correction proposée au pilote. À épingler quand elle sort (3 janvier, 18 h 30) : la vidéo 11, « Comment s'inscrire » ; c'est un geste à la main, nos outils n'épinglent pas.
 - Rien de lourd avant le jeudi 24/12 à 20 h. Ce soir-là : la douzaine de nouvelles vidéos, puis un nouveau calendrier, la page et le Drive en une fois.
