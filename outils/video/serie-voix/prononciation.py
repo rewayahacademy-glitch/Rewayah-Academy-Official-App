@@ -104,6 +104,7 @@ def lectures(mot, avant, apres):
         i, sse, ze = w[0] + "i", w[0] + "isse", w[0] + "ise"
         bon = sse if not re.match(r"[a-zàâéèêîôœ]", suite) else ze if re.match(r"[aeiouyhàâéèêîôœ]", suite) else i
         r += [(f"« {x} »", x, bon) for x in (i, sse, ze) if x != bon]
+    elif w == "point" and suite.startswith("com"): r += [("« ponne »", "paune", None), ("« pan »", "pan", None)]   # l'adresse, à la fin de presque toutes les vidéos
     elif w == "fils": r.append(("« fil »", "fil", "fisse"))
     elif w == "sens": r.append(("« sanss »", "sanse", "sang") if re.search(r"\b(je|tu|me|te)\s$", avant, re.I) else ("« san »", "sang", "sanse"))
     elif w in ("est", "as"): r.append((f"« {w}ss »" if w == "as" else "« esste »", {"est": "este", "as": "asse"}[w], None))
