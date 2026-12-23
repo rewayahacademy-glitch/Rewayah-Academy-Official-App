@@ -3369,6 +3369,10 @@ class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 	@override String get corriger => 'حفظ التصحيح';
 	@override String manqueTire({required Object prenom}) => 'لإرسال الملخّص، المس «مكتسَب» أو «يحتاج إلى تقوية» عن ⁨${prenom}⁩.';
 	@override String get envoyeTitre => 'تم إرسال الملخّص';
+	@override String envoyeA({required Object heure}) => 'أُرسل الملخّص الساعة ⁨${heure}⁩';
+	@override String envoyeLe({required Object numero, required Object mois, required Object heure}) => 'أُرسل الملخّص في ⁨${numero}⁩ ⁨${mois}⁩ الساعة ⁨${heure}⁩';
+	@override String get corrige => 'حُفظ التصحيح';
+	@override String get introUn => 'حضر طالب واحد فقط. المس «مكتسَب» أو «يحتاج إلى تقوية» فيُرسَل الملخّص فورًا. وإن أردت إضافة ملاحظة فاكتبها أولًا.';
 	@override String envoyeCorrigible({required Object numero, required Object mois, required Object heure}) => 'يمكنك تصحيحه حتى ⁨${numero}⁩ ⁨${mois}⁩ الساعة ⁨${heure}⁩.';
 	@override String get envoyeFige => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.';
 	@override String get pasEncoreEnvoye => 'لم يرسل المعلّم ملخّص هذه الحصة بعد.';
@@ -6039,7 +6043,6 @@ class _Traductions$enseignant$ficheGroupe$ar extends Traductions$enseignant$fich
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get pointEnvoye => 'أُرسل';
 	@override String get pointAttendu => 'بانتظار الكتابة';
 	@override String get pointTitre => 'آخر ملخّص لنهاية الحصة';
 	@override String get reglagesClasse => 'إعدادات الفصل';

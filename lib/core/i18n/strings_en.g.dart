@@ -3282,6 +3282,10 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	@override String get corriger => 'Save the correction';
 	@override String manqueTire({required Object prenom}) => 'To send the check, tap “Acquired” or “Needs reinforcing” for ${prenom}.';
 	@override String get envoyeTitre => 'Check sent';
+	@override String envoyeA({required Object heure}) => 'Check sent at ${heure}';
+	@override String envoyeLe({required Object mois, required Object numero, required Object heure}) => 'Check sent on ${mois} ${numero} at ${heure}';
+	@override String get corrige => 'Correction saved';
+	@override String get introUn => 'Only one student was present. Tap “Acquired” or “Needs reinforcing” and the check is sent right away. If you want to add a note, write it first.';
 	@override String envoyeCorrigible({required Object mois, required Object numero, required Object heure}) => 'You can correct it until ${mois} ${numero} at ${heure}.';
 	@override String get envoyeFige => 'The correction period is over. To change an answer, write to the management.';
 	@override String get pasEncoreEnvoye => 'The teacher has not sent the check for this session yet.';
@@ -11264,7 +11268,6 @@ class _Traductions$enseignant$ficheGroupe$en extends Traductions$enseignant$fich
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get pointEnvoye => 'Sent';
 	@override String get pointAttendu => 'To write';
 	@override String get pointTitre => 'Last end-of-session check';
 	@override String get reglagesClasse => 'Class settings';

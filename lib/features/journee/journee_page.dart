@@ -63,6 +63,7 @@ import '../../core/livres/moteur_livres.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/planning/journee.dart';
 import '../../core/planning/service_planning.dart';
+import '../../core/point_seance/phrase_point_envoye.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/presence/retard_en_direct.dart';
 import '../../core/presence/service_presence.dart';
@@ -1174,6 +1175,14 @@ class _CarteProchaineSeance extends ConsumerWidget {
                       !emplacement.reessayer &&
                       absence == null) ...<Widget>[
                     Ecart.vSm,
+                    // Ce que la seance porte : l'envoi et son heure.
+                    if (cta.etat == EtatCtaSeance.voirPoint) ...<Widget>[
+                      Text(
+                        pointEnvoyeDe(ref, cours.id, maintenant: maintenant),
+                        key: const ValueKey<String>('journee-point-envoye'),
+                      ),
+                      Ecart.vSm,
+                    ],
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: cta.etat == EtatCtaSeance.voirPoint
@@ -1467,7 +1476,7 @@ class _AvantDeRentrer extends StatelessWidget {
 }
 
 /// « Ma journee » : cours, pauses et prieres, du haut vers le bas.
-class _MaJournee extends StatelessWidget {
+class _MaJournee extends ConsumerWidget {
   const _MaJournee({
     required this.journee,
     required this.prochain,
@@ -1479,7 +1488,9 @@ class _MaJournee extends StatelessWidget {
   final DateTime maintenant;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final EtatsPoints etats =
+        ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible;
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final List<EntreeJournee> cours = journee
@@ -1509,6 +1520,43 @@ class _MaJournee extends StatelessWidget {
                 for (int i = 0; i < journee.length; i++) ...<Widget>[
                   if (i > 0) Ecart.vMd,
                   TimelineRow(entree: journee[i]),
+                  // La seance finie porte son point ; le lien l'ouvre, pour le
+                  // relire ou le corriger.
+                  if (journee[i].seance case final Seance seance
+                      when etats.seances[seance.id] == EtatPoint.envoye)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppSpacing.xl + AppSpacing.md,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: LienFleche(
+                          key: ValueKey<String>(
+                            'ma-journee-point-${seance.id}',
+                          ),
+                          libelle: pointEnvoyeDe(
+                            ref,
+                            seance.id,
+                            maintenant: maintenant,
+                          ),
+                          libelleSemantique: <String>[
+                            pointEnvoyeDe(
+                              ref,
+                              seance.id,
+                              maintenant: maintenant,
+                            ),
+                            t.pointSeance.voirLecteur(
+                              classe: _nomClasse(seance.elevePrenom),
+                            ),
+                          ].join('. '),
+                          alignerEnDebut: true,
+                          onPress: () => unawaited(
+                            GoRouter.of(context)
+                                .push<void>(Routes.pointSeancePour(seance.id)),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               if (finie) ...<Widget>[
                 Ecart.vMd,
