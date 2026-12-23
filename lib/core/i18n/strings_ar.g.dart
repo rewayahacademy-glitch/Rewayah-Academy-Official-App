@@ -26012,6 +26012,29 @@ class _Traductions$admin$regles$paiementFamilles$ar extends Traductions$admin$re
 	// Translations
 	@override String get individuel => 'سعر الدرس الفردي';
 	@override String get individuelDetail => 'في الشهر، من دون الضرائب. يُقترح لكل درس فردي جديد؛ أما سعر درس قائم فيُغيَّر من صفحة فصله.';
+	@override String get individuelEnfant => 'سعر الدرس الفردي للأطفال';
+	@override String get individuelAdulte => 'سعر الدرس الفردي للكبار';
+	@override String get individuelAdulteDetail => 'في الشهر، من دون الضرائب. يُقترح لكل درس فردي جديد لطالب من الكبار.';
+	@override String get individuelSeances => 'حصص الدرس الفردي';
+	@override String get individuelSeancesDetail => 'عدد الحصص الأسبوعية المقترح لكل درس فردي جديد.';
+	@override String get individuelDuree => 'مدة الحصة الفردية';
+	@override String get individuelDureeDetail => 'المدة المقترحة لكل درس فردي جديد، ولا تتجاوز 45 دقيقة.';
+	@override String seancesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ حصة أسبوعيًا',
+		one: 'حصة واحدة أسبوعيًا',
+		two: 'حصتان أسبوعيًا',
+		few: '⁨${n}⁩ حصص أسبوعيًا',
+		many: '⁨${n}⁩ حصة أسبوعيًا',
+		other: '⁨${n}⁩ حصة أسبوعيًا',
+	);
+	@override String minutesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ دقيقة',
+		one: 'دقيقة واحدة',
+		two: 'دقيقتان',
+		few: '⁨${n}⁩ دقائق',
+		many: '⁨${n}⁩ دقيقة',
+		other: '⁨${n}⁩ دقيقة',
+	);
 	@override String bornesIndividuel({required Object min, required Object max}) => 'من ⁨${min}⁩ إلى ⁨${max}⁩ في الشهر.';
 	@override String refusIndividuel({required Object min, required Object max}) => 'لم يُقبل هذا السعر: يتراوح بين ⁨${min}⁩ و⁨${max}⁩ في الشهر. لم يتغيّر شيء.';
 	@override String get section => 'دفع الأسر';

@@ -7439,6 +7439,21 @@
       "paiementFamilles": {
         "individuel": "Prix d'un cours individuel",
         "individuelDetail": "Par mois, hors taxes. Proposé pour chaque nouveau cours individuel\u00a0; le prix d'un cours déjà créé se change sur la page de sa classe.",
+        "individuelEnfant": "Prix du cours individuel, enfant",
+        "individuelAdulte": "Prix du cours individuel, adulte",
+        "individuelAdulteDetail": "Par mois, hors taxes. Proposé pour chaque nouveau cours individuel d'un adulte.",
+        "individuelSeances": "Séances du cours individuel",
+        "individuelSeancesDetail": "Le nombre de séances par semaine proposé pour un nouveau cours individuel.",
+        "individuelDuree": "Durée d'une séance individuelle",
+        "individuelDureeDetail": "Proposée pour un nouveau cours individuel, 45\u00a0minutes au plus.",
+        "seancesUnite": {
+          "one": "{n}\u00a0par semaine",
+          "other": "{n}\u00a0par semaine"
+        },
+        "minutesUnite": {
+          "one": "{n}\u00a0minute",
+          "other": "{n}\u00a0minutes"
+        },
         "bornesIndividuel": "De {min} à {max} par mois.",
         "refusIndividuel": "Ce prix n'a pas été accepté\u00a0: il va de {min} à {max} par mois. Rien n'a changé.",
         "section": "Paiement des familles",

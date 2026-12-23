@@ -47,6 +47,7 @@ import '../../support/routes_classes_admin.dart';
 import '../support_form_l2.dart';
 
 const Montant _prix79 = Montant(7900, 'USD');
+const Montant _prix85 = Montant(8500, 'USD');
 const String _id = 'cours-1';
 
 /// Le serveur des cours individuels, en memoire.
@@ -73,8 +74,9 @@ class _FauxCours implements PortCoursIndividuel {
       ? throw const CapaciteIndisponible(dependanceIndividuel)
       : const DepartCoursIndividuel(
           prix: _prix79,
-          dureeMinutes: 30,
-          seancesParSemaine: 2,
+          prixAdulte: _prix85,
+          dureeMinutes: 45,
+          seancesParSemaine: 3,
         );
 
   @override
@@ -106,17 +108,26 @@ class _FauxCours implements PortCoursIndividuel {
 }
 
 class _Config implements ServiceConfiguration {
+  _Config({this.absentes = const <String>{}});
+
+  /// Les cles qu'un serveur d'avant ne rend pas.
+  final Set<String> absentes;
+
   final Map<String, Object?> ecrits = <String, Object?>{};
 
   static const Map<String, Object?> _valeurs = <String, Object?>{
     clePaiementMoisMax: 1,
     cleIndividuelPrix: 7900,
+    cleIndividuelPrixAdulte: 8500,
+    cleIndividuelSeances: 3,
+    cleIndividuelDuree: 45,
     cleDeviseReference: 'USD',
   };
 
   @override
   Future<List<ValeurConfig>> lire(List<String> cles) async => <ValeurConfig>[
-    for (final String c in cles) ValeurConfig(cle: c, valeur: _valeurs[c]),
+    for (final String c in cles)
+      ValeurConfig(cle: c, valeur: absentes.contains(c) ? null : _valeurs[c]),
   ];
 
   @override
@@ -137,6 +148,13 @@ Future<void> _presser(WidgetTester tester, Finder f) async {
 }
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
+
+/// Vrai quand la carte de choix [cle] se montre cochee.
+bool _retenue(WidgetTester tester, String cle) => tester
+    .widgetList<Semantics>(
+      find.descendant(of: _cle(cle), matching: find.byType(Semantics)),
+    )
+    .any((Semantics s) => s.properties.checked ?? false);
 
 Future<void> _heure(WidgetTester tester, String champ, int heure) async {
   await _presser(tester, _cle(champ));
@@ -261,7 +279,21 @@ void main() {
           },
         ).depart();
         expect(depart.prix, _prix79);
+        // Un serveur d'avant n'a qu'un prix : il vaut pour tous.
+        expect(depart.prixPour(TypePublicGroupe.adulte), _prix79);
         expect(appels.single.$2, <String, Object?>{'p_classe': null});
+
+        final DepartCoursIndividuel deux = await port(
+          (_) => <String, Object?>{
+            'devise': 'USD',
+            'prix_mineur': 7900,
+            'prix_adulte_mineur': 8500,
+            'duree_minutes': 45,
+            'seances_par_semaine': 3,
+          },
+        ).depart();
+        expect(deux.prixPour(TypePublicGroupe.enfant), _prix79);
+        expect(deux.prixPour(TypePublicGroupe.adulte), _prix85);
 
         final CoursIndividuel? cours = await port(
           (_) => <String, Object?>{
@@ -326,20 +358,28 @@ void main() {
   });
 
   group('creation', () {
-    testWidgets('un cours individuel : deux creneaux de 30 minutes, aucune '
+    testWidgets('un cours individuel : trois creneaux de 45 minutes, aucune '
         'place a choisir, 79 dollars au depart, prix change avant l\'envoi', (
       WidgetTester tester,
     ) async {
       final _FauxCours cours = _FauxCours();
       final FauxCreationClasse creation = FauxCreationClasse();
-      await _ouvrirCreation(tester, cours, creation);
+      await _ouvrirCreation(
+        tester,
+        cours,
+        creation,
+        taille: const Size(1440, 2600),
+      );
       expect(find.text(t.admin.groupes.formulaire.titreSeuil), findsOneWidget);
       expect(find.byType(ChoixPrixCours), findsNothing);
+      // Les choix de depart se voient : une classe, d'enfants.
+      expect(_retenue(tester, 'classe-format-groupe'), isTrue);
+      expect(_retenue(tester, 'classe-public-enfant'), isTrue);
 
       await _presser(tester, _cle('classe-format-individuel'));
       expect(find.text(t.admin.groupes.formulaire.titreSeuil), findsNothing);
       expect(find.byType(ChoixPrixCours), findsOneWidget);
-      expect(_cle('classe-autre-2-retirer'), findsOneWidget);
+      expect(_cle('classe-autre-3-retirer'), findsOneWidget);
 
       await _presser(tester, _cle('classe-genre-femmes'));
       await _presser(tester, _cle('classe-enseignant-sans'));
@@ -347,17 +387,35 @@ void main() {
       await _heure(tester, 'classe-heure', 18);
       await _presser(tester, _cle('classe-autre-2-jour-4'));
       await _heure(tester, 'classe-autre-2-heure', 18);
+      await _presser(tester, _cle('classe-autre-3-jour-6'));
+      await _heure(tester, 'classe-autre-3-heure', 18);
       await _presser(tester, find.byKey(SelecteurEntier.clePuce(89)));
       await _presser(tester, find.text(i.creer));
 
       expect(creation.creations, isEmpty);
       expect(cours.crees.single.prix, const Montant(8900, 'USD'));
-      expect(cours.crees.single.durees, <int?>[30, 30]);
+      expect(cours.crees.single.durees, <int?>[45, 45, 45]);
       expect(
         <int>[for (final Creneau c in cours.crees.single.creneaux) c.jour],
-        <int>[1, 4],
+        <int>[1, 4, 6],
       );
     });
+
+    testWidgets(
+      'le prix suit le public, sauf un prix choisi par la direction',
+      (WidgetTester tester) async {
+        await _ouvrirCreation(tester, _FauxCours(), FauxCreationClasse());
+        Montant prix() =>
+            tester.widget<ChoixPrixCours>(find.byType(ChoixPrixCours)).prix;
+        await _presser(tester, _cle('classe-format-individuel'));
+        expect(prix(), _prix79);
+        await _presser(tester, _cle('classe-public-adulte'));
+        expect(prix(), _prix85);
+        await _presser(tester, find.byKey(SelecteurEntier.clePuce(95)));
+        await _presser(tester, _cle('classe-public-enfant'));
+        expect(prix(), const Montant(9500, 'USD'));
+      },
+    );
 
     testWidgets('revenir a une classe de groupe rend la feuille d\'avant', (
       WidgetTester tester,
@@ -457,6 +515,68 @@ void main() {
     expect(config.ecrits, <String, Object?>{cleIndividuelPrix: 8000});
   });
 
+  Future<_Config> ouvrirRegles(WidgetTester tester, _Config config) async {
+    _vue(tester, const Size(1440, 1600));
+    await tester.pumpWidget(
+      hoteCapture(
+        const ReglesPage(),
+        surcharges: <Override>[
+          serviceConfigurationProvider.overrideWithValue(config),
+          peutReglerPolitiqueKycProvider.overrideWithValue(false),
+        ],
+      ),
+    );
+    await stabiliser(tester);
+    return config;
+  }
+
+  Future<void> toucher(WidgetTester tester, Finder f) async {
+    await tester.ensureVisible(f);
+    await stabiliser(tester);
+    await tester.tap(f);
+    await stabiliser(tester);
+  }
+
+  testWidgets('regles : prix adulte, 3 seances, 45 minutes au plus', (
+    WidgetTester tester,
+  ) async {
+    final p = t.admin.regles.paiementFamilles;
+    final _Config config = await ouvrirRegles(tester, _Config());
+    expect(find.text(p.individuelEnfant), findsOneWidget);
+    expect(find.text(p.individuelAdulte), findsOneWidget);
+
+    await toucher(tester, _cle('regles-$cleIndividuelDuree'));
+    // 45 est le plafond : aucune valeur proposee au-dela.
+    expect(find.byKey(SelecteurEntier.clePuce(60)), findsNothing);
+    await tester.tap(find.byKey(SelecteurEntier.clePuce(30)));
+    await stabiliser(tester);
+    await tester.tap(find.text(t.admin.regles.envoyer).last);
+    await stabiliser(tester);
+    expect(config.ecrits, <String, Object?>{cleIndividuelDuree: 30});
+
+    await toucher(tester, _cle('regles-prix-individuel-adulte'));
+    await tester.tap(find.byTooltip(t.choix.augmenter).last);
+    await stabiliser(tester);
+    await tester.tap(find.text(t.admin.regles.envoyer).last);
+    await stabiliser(tester);
+    expect(config.ecrits[cleIndividuelPrixAdulte], 8600);
+  });
+
+  testWidgets("regles : un serveur d'avant ne montre que le premier prix", (
+    WidgetTester tester,
+  ) async {
+    await ouvrirRegles(
+      tester,
+      _Config(absentes: const <String>{cleIndividuelPrixAdulte}),
+    );
+    expect(
+      find.text(t.admin.regles.paiementFamilles.individuel),
+      findsOneWidget,
+    );
+    expect(_cle('regles-prix-individuel-adulte'), findsNothing);
+    expect(_cle('regles-$cleIndividuelDuree'), findsNothing);
+  });
+
   group('captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -497,6 +617,14 @@ void main() {
         await capturerVue(tester, 'classe-$nom');
         await _presser(tester, find.byKey(PrixCoursIndividuel.cleChanger));
         await capturerVue(tester, 'changer-prix-$nom');
+
+        await tester.pumpWidget(const SizedBox());
+        await ouvrirRegles(tester, _Config());
+        _vue(tester, taille);
+        await stabiliser(tester);
+        await tester.ensureVisible(_cle('regles-$cleIndividuelDuree'));
+        await stabiliser(tester);
+        await capturerVue(tester, 'regles-$nom');
       });
     }
   });

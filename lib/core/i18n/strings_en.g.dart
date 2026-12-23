@@ -22897,6 +22897,21 @@ class _Traductions$admin$regles$paiementFamilles$en extends Traductions$admin$re
 	// Translations
 	@override String get individuel => 'Price of an individual course';
 	@override String get individuelDetail => 'Per month, before tax. Suggested for each new individual course; the price of an existing course is changed on its class page.';
+	@override String get individuelEnfant => 'Individual course price, child';
+	@override String get individuelAdulte => 'Individual course price, adult';
+	@override String get individuelAdulteDetail => 'Per month, before tax. Suggested for each new individual course for an adult.';
+	@override String get individuelSeances => 'Individual course sessions';
+	@override String get individuelSeancesDetail => 'How many sessions per week are suggested for a new individual course.';
+	@override String get individuelDuree => 'Length of an individual session';
+	@override String get individuelDureeDetail => 'Suggested for a new individual course, 45 minutes at most.';
+	@override String seancesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} per week',
+		other: '${n} per week',
+	);
+	@override String minutesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} minute',
+		other: '${n} minutes',
+	);
 	@override String bornesIndividuel({required Object min, required Object max}) => 'From ${min} to ${max} per month.';
 	@override String refusIndividuel({required Object min, required Object max}) => 'This price was not accepted: it ranges from ${min} to ${max} per month. Nothing has changed.';
 	@override String get section => 'Family payments';
