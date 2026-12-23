@@ -43,10 +43,9 @@ abstract interface class VerrouEcranNavigateur {
 /// tant que l'appel est tenu. Aucune erreur visible si le navigateur ne connait
 /// pas l'API ou refuse : on journalise et la seance continue.
 ///
-/// Hors navigateur (application installee Android ou iOS), [_navigateur] est
-/// nul et tout est sans effet : aucune dependance n'est ajoutee (`pubspec.yaml`
-/// est hors de portee de ce lot) ; l'application web est la seule servie en
-/// production.
+/// Dans l'application installee sur Android, le telephone tient l'ecran allume
+/// (`ecran_eveille_natif.dart`). Sur iPhone et sur ordinateur, [_navigateur] est
+/// nul et tout est sans effet.
 class EcranEveille {
   /// Cree le gardien sur [navigateur] (nul hors navigateur).
   EcranEveille(this._navigateur);

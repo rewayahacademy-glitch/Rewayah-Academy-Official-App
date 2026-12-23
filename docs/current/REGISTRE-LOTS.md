@@ -51,7 +51,8 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   puis le site à reconstruire.
 - **MAGASINS** (directeur, 23/12/2026 : y être sans payer 15 à 30 %) : LIVRÉ en partie (#1059). Version sans
   aucun paiement, **ouverte par le directeur sur son Android le 23/12** (« ça marche ») ; le retour de Google dans l'application,
-  qu'il a trouvé cassé, est corrigé (`claude/magasin-retour-google`), à réessayer. Rien envoyé à un magasin.
+  qu'il a trouvé cassé, est corrigé (#1063) et prouvé par lui. Liens, WhatsApp, écran allumé, partage, fuseau dans l'application
+  installée : `claude/application-installee-liens`, à réessayer. Rien envoyé à un magasin.
   Reste : signaler et bloquer (Google le demande aussi), supprimer un compte en attente, notifications du téléphone, iPhone.
   Voir `MAGASINS/00-LIRE-D-ABORD.md`.
 - **LIVRAISONS 4, 5 ET 6 DU 22/12/2026 : LIVRÉ** (#1051, #1052, #1053), dix-huit migrations installées, empreintes identiques aux

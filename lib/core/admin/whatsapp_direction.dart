@@ -13,6 +13,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../auth/agent_utilisateur.dart';
 import '../fichiers/ouvrir_onglet.dart';
 import '../gestion_eleves/reponse_geste.dart';
+import '../magasin/appareil_magasin_natif.dart'
+    if (dart.library.js_interop) '../magasin/appareil_magasin_web.dart';
 import '../recrutement/ouvreur_lien.dart' show copierLien;
 
 /// Ce que la direction lit : le numero d'une demande d'admission, ou celui du
@@ -206,6 +208,8 @@ whatsappDirectionProvider = FutureProvider.family<FicheWhatsapp, CibleWhatsapp>(
 //   copies de WhatsApp Business (double messagerie) : entre elles, c'est lui
 //   qui demande. Si WhatsApp Business manque, le navigateur suit le repli
 //   `S.browser_fallback_url`, `https://wa.me/<chiffres>`.
+//   L'application installee sur Android comprend la meme adresse
+//   (`MainActivity.kt`) et suit le meme repli.
 // - iOS : `https://wa.me/<chiffres>` dans un nouvel onglet, comme avant.
 // - Ordinateur : WhatsApp Web, `https://web.whatsapp.com/send?phone=<chiffres>`,
 //   dans un nouvel onglet (pas d'application de bureau necessaire).
@@ -214,7 +218,8 @@ whatsappDirectionProvider = FutureProvider.family<FicheWhatsapp, CibleWhatsapp>(
 // Ce que ce fichier ne maitrise pas : « Recherche en cours… » puis
 // « Impossible de se connecter » sont affiches par WhatsApp lui-meme, quand
 // il verifie le numero sur ses serveurs.
-/// Le systeme de l'appareil, lu dans l'agent utilisateur du navigateur.
+/// Le systeme de l'appareil : lu dans l'agent utilisateur du navigateur, ou
+/// connu d'avance dans l'application installee.
 enum SystemeAppareil {
   /// Android : l'application s'ouvre par une adresse `intent:`.
   android,
@@ -242,7 +247,15 @@ SystemeAppareil systemeDeLAgent(String? agent) {
 
 /// Le systeme de cet appareil (surchargeable en test).
 final Provider<SystemeAppareil> systemeAppareilProvider =
-    Provider<SystemeAppareil>((Ref _) => systemeDeLAgent(agentUtilisateur()));
+    Provider<SystemeAppareil>((Ref _) => systemeIci());
+
+/// Le systeme de cet appareil : sans navigateur, l'application installee dit
+/// elle-meme si elle est sur Android ou sur iPhone.
+SystemeAppareil systemeIci() {
+  if (surIphone()) return SystemeAppareil.ios;
+  if (surAppareilDesMagasins()) return SystemeAppareil.android;
+  return systemeDeLAgent(agentUtilisateur());
+}
 
 String _chiffres(String numero) => numero.replaceAll(RegExp('[^0-9]'), '');
 

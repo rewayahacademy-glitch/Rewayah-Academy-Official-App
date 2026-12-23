@@ -1,8 +1,9 @@
 # L'application dans les magasins (Play Store, App Store) sans commission
 
 **Ouverte sur un vrai Android par le directeur le 23/12/2026 : « App testée sur Android, ça marche. »** Un défaut trouvé :
-« Continuer avec Google » restait dans le navigateur. Corrigé le jour même (voir « Revenir dans l'application »), **à réessayer
-sur son téléphone**. Un cours entier n'a pas encore été essayé. Rien n'a été envoyé à Google ni à Apple, aucun compte créé.
+« Continuer avec Google » restait dans le navigateur. Corrigé le jour même (voir « Revenir dans l'application ») et **prouvé par
+lui le 23/12 : « Ça marche. »** Second défaut trouvé le même jour : « l'app installée n'ouvre pas whatsapp, contrairement à la
+PWA ». Corrigé (voir « Les gestes du téléphone »), **à réessayer sur son téléphone**. Un cours entier n'a pas encore été essayé. Rien n'a été envoyé à Google ni à Apple, aucun compte créé.
 
 **La connexion par courriel** marche déjà dans le navigateur et dans l'application installée depuis le navigateur. Dans
 l'application d'un magasin, elle demandait une pièce de plus : elle est posée, elle reste à essayer sur un vrai téléphone, et
@@ -66,14 +67,18 @@ Les Conditions disent encore « vous le payez vous-même dans l'application » :
 
 Ces pièces n'existent que dans le navigateur. L'application installée fait sans, ou fait moins bien :
 
-- l'écran peut s'éteindre pendant un cours ;
 - si la personne quitte l'application pendant un cours, Android peut couper son micro ;
-- le fuseau horaire du téléphone n'est pas lu tout seul : il se choisit à la main ;
 - les réponses du questionnaire se perdent si l'application est fermée avant l'envoi ;
-- un lien vers un autre site se copie au lieu de s'ouvrir ;
-- pas d'impression ni de partage d'image ;
+- pas d'impression (un document s'enregistre ou s'ouvre, puis s'imprime depuis le téléphone) ;
 - le Coran se télécharge à chaque ouverture, il n'est pas gardé sur le téléphone ;
 - aucune notification du téléphone (`NOTIFICATIONS.md`) : la cloche et les courriels restent.
+
+**Les gestes du téléphone** (corrigé le 23/12/2026, Android seulement) : ouvrir un lien (WhatsApp, document, contrat, pièce d'un
+candidat, lien d'une annonce), garder l'écran allumé pendant un cours, partager une image, lire le fuseau horaire. Le navigateur
+le faisait sur le web ; dans l'application installée, rien ne le faisait. Aucun paquet ajouté : `MainActivity.kt` et
+`lib/core/telephone/telephone_android.dart`. WhatsApp Business d'abord, WhatsApp sinon, comme sur le web. Un lien de l'académie
+vers un écran s'ouvre dans l'application, où les pages d'argent sont déjà fermées. **Sur iPhone, rien n'est écrit** : un lien y est
+encore copié, l'écran peut s'éteindre.
 
 Les fichiers du Coran portent une empreinte dans leur nom : le site doit garder les anciens tant qu'une ancienne version de
 l'application est installée quelque part.
@@ -132,8 +137,9 @@ Play Store.
    doivent revenir dans l'application. Recommencer sans réseau : la phrase doit le dire.
 2. Une famille à jour : aucun prix, aucun mot de paiement, de l'accueil au Compte.
 3. Une famille en retard : ce qui est écrit plus haut, et un message envoyé à la direction.
-4. Un cours entier : le son, le micro, l'écouteur, un appel reçu pendant le cours, l'écran qui s'éteint.
+4. Un cours entier : le son, le micro, l'écouteur, un appel reçu pendant le cours, l'écran qui reste allumé.
 5. Le Coran s'ouvre. Un lien du courriel s'ouvre.
+6. WhatsApp s'ouvre depuis un dossier, sur la bonne conversation. Un document s'ouvre. Une carte se partage avec son image.
 
 ## Notes pour l'iPhone (pas commencé, sauf un point)
 
@@ -143,7 +149,7 @@ l'application, et les cours en direct à plusieurs élèves doivent passer par l
 cours particuliers). La règle 2.5.19 interdit une fonction cachée. Un refus est donc possible, même sans prix à l'écran.
 Source : developer.apple.com/app-store/review/guidelines.
 
-À faire dans `ios/Runner` : `NSMicrophoneUsageDescription` (absent : l'application se ferme au premier micro) ; le texte de la
+À faire dans `ios/Runner` : les quatre gestes du téléphone (même canal que `MainActivity.kt`) ; `NSMicrophoneUsageDescription` (absent : l'application se ferme au premier micro) ; le texte de la
 caméra en trois langues ; `UIBackgroundModes` = `audio` ; `PrivacyInfo.xcprivacy` ; `associated-domains` et le fichier
 `apple-app-site-association` (demande le Team ID) ; fond violet au lancement. Se construit sur un Mac seulement.
 Textes proposés pour le micro :
