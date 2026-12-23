@@ -107,6 +107,16 @@ class ValidationStricte(unittest.TestCase):
         brut = {"courante": politique_valide(), "suivante": None}
         self.assertEqual(TARIFS.valider_tarifs(brut)["courante"]["tarifEnfantMineur"], 5500)
 
+    def test_l_offre_individuelle_de_la_base_est_acceptee_et_jamais_gardee(self) -> None:
+        """La base joint le prix du cours individuel à la même réponse : le site continue de suivre les réglages de la
+        direction, et ne garde rien de cette offre, qu'il ne dit pas (directeur, 23/12/2026)."""
+        sans = {"courante": politique_valide(), "suivante": None}
+        for offre in ({"prixEnfantMineur": 7900, "prixAdulteMineur": 8500, "dureeMinutes": 45, "seancesParSemaine": 3}, None):
+            with FauxServeur(corps={**sans, "individuel": offre}) as serveur:
+                lus, origine = TARIFS.charger_tarifs({"SUPABASE_URL": serveur.url, "SUPABASE_ANON_KEY": "cle-publiable"}, journal=lambda *_: None)
+            self.assertEqual(origine, "base")
+            self.assertEqual(lus, TARIFS.valider_tarifs(sans))
+
     def test_cle_inconnue_refusee(self) -> None:
         p = politique_valide()
         p["margeEnseignant"] = 1

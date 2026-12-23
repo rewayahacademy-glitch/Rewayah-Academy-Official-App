@@ -1726,7 +1726,7 @@
      "id": "en-classe",
      "title": "Does each student have the teacher to themselves?",
      "paragraphs": [
-      "No. Students learn in a class: up to {enfants} students in children’s classes, up to {adultes} in adult classes. Each one reads or recites in turn, and the teacher corrects them."
+      "No. Students learn in a class: {enfants} at most for children, {adultes} at most for adults. Each one reads or recites in turn, and the teacher corrects them."
      ]
     },
     {

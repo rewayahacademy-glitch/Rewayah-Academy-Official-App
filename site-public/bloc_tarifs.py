@@ -141,8 +141,11 @@ def _politique_valide(brute: object, chemin: str) -> dict:
 
 
 def valider_tarifs(brut: object) -> dict:
-    """Vérifie la réponse de `tarifs_publics()` : types, bornes, clés exactes."""
-    racine = _cles_exactes(brut, {"courante", "suivante"}, "réponse")
+    """Vérifie la réponse de `tarifs_publics()` : types, bornes, clés exactes.
+    La base peut y joindre l'offre du cours individuel (`individuel`) : le site ne la dit pas (directeur, 23/12/2026 : « pour
+    le site, ça doit rester le groupe ») et ne la garde pas. Il l'accepte, sinon il refuserait la réponse entière et ne
+    suivrait plus aucun réglage de la direction."""
+    racine = _cles_exactes(brut, {"courante", "suivante", "individuel"}, "réponse", {"individuel"})
     if racine["courante"] is None:
         raise TarifsInvalides("aucune politique en vigueur")
     resultat = {"courante": _politique_valide(racine["courante"], "courante"), "suivante": None}

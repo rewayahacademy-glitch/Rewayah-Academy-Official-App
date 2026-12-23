@@ -136,7 +136,7 @@ class EnClasse(unittest.TestCase):
                 self.assertIsNone(re.search(interdits, _simple(re.sub(r"<(script|style)\b.*?</\1>", " ", lire(langue, page), flags=re.S))), f"{langue}/{page}")
 
     def test_aucune_taille_de_classe_n_est_ecrite_a_la_main(self) -> None:
-        a_la_main = r"\d+ élèves au plus|up to \d+ students|\d+ alumnos como máximo|\d+ alunos, no máximo|لا يزيد على \d+ طلاب|\d+ طلاب على الأكثر"
+        a_la_main = r"\d+ élèves au plus|\d+ students at most|\d+ at most for|\d+ alumnos como máximo|\d+ alunos, no máximo|لا يزيد على \d+ طلاب|\d+ طلاب على الأكثر"
         contenu = SITE / "content"
         for fichier in (contenu / "direction.json", *contenu.glob("pages*.json"), *contenu.glob("ui.*.json"), SITE / "build_site.py"):
             texte = fichier.read_text(encoding="utf-8")
