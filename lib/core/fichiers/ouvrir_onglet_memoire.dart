@@ -1,18 +1,22 @@
-// Hors du web : pas d'onglet ; l'adresse est copiee (le repli de
-// `ouvreurLienProvider`) et le retour dit qu'elle n'est pas ouverte.
+// Hors du web : dans l'application installee sur Android, le telephone ouvre
+// l'adresse (navigateur, WhatsApp, lecteur de PDF). S'il ne peut pas, ou
+// ailleurs, elle est copiee et le retour dit qu'elle n'est pas ouverte.
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../telephone/telephone_android.dart';
 
 /// Ouvre [lien] dans un nouvel onglet ; `true` si elle est ouverte.
 typedef OuvreurOnglet = Future<bool> Function(Uri lien);
 
-/// Copie [lien] ; rend `false` (rien n'est ouvert).
+/// Ouvre [lien] par le telephone ; a defaut, le copie et rend `false`.
 Future<bool> ouvrirDansUnOnglet(Uri lien) async {
+  if (await TelephoneAndroid.ouvrir(lien)) return true;
   await Clipboard.setData(ClipboardData(text: lien.toString()));
   return false;
 }
 
-/// Hors du web, comme [ouvrirDansUnOnglet] : copie, rend `false`.
+/// Hors du web, comme [ouvrirDansUnOnglet].
 Future<bool> ouvrirDansLaFenetre(Uri lien) => ouvrirDansUnOnglet(lien);
 
 /// L'ouvreur dans la fenetre courante (surchargeable en test).
