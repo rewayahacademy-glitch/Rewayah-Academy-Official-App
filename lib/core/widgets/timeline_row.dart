@@ -71,7 +71,7 @@ class TimelineRow extends StatelessWidget {
           Text(
             // DUREE-INSECABLE-1 : « 45 min » jamais scinde.
             // La meme ecriture que la carte de la seance : « 1 h 30 ».
-            LibellesGroupe.dureeSeule(entree.duree),
+            LibellesGroupe.dureeLisible(entree.duree),
             style: encres.applyTo(textes.bodySmall ?? const TextStyle()),
           ),
         ],
