@@ -1,0 +1,88 @@
+# Les supports de l'académie : par où commencer
+
+Tenu par la session des supports. Mis à jour le 23/12/2026. Ce dossier remplace le plan du 18/12 (branche `claude/keen-thompson-xqu4kj`, PR 1027) : ce qui n'était que là est
+repris ici, au §5.
+
+## 1. Le cap du directeur (23/12/2026, mot pour mot)
+
+« L'objectif, ce n'est pas de tout rendre des jeux. C'est d'abord les supports eux-mêmes. On doit créer les supports eux-mêmes pour que l'enseignant puisse les partager en classe
+comme le Moussaf actuel dans l'application. Donc, ceux-là ne seront pas gamifiés, ce seront des pages normales, mais avec des caractères adaptés aux différents âges. Et maintenant,
+côté enfant, c'est support, ou bien côté élève, c'est là qu'on va développer la gamification à l'extrême pour permettre une révision autonome après, ou bien rattrapage des cours
+ratés. »
+
+Le même message confie le suivi et les décisions de toutes les sessions au pilote. Lu à la source le 23/12 (session « Coordination de toutes les sessions », événement
+`c97da812-3405-8b0f-af05-b0f8cb74860e`, 10:04 UTC).
+
+## 2. L'ordre (pilote, 23/12)
+
+| | Support de classe : des pages normales, sans jeu, sans personnage, sans son | Où on en est |
+|---|---|---|
+| a | **Le Coran aux grands mots** : Al-Fatiha et le juz 'Amma | Les trois livres sont composés, contrôlés, et photographiés dans la vraie salle (copie à part). La taille est à choisir |
+| b | **Le livre des lettres**, étape 1 du programme | Une page de la leçon 2, pour choisir la taille. Les autres leçons restent à écrire, puis à relire par un enseignant |
+| c | **Les ablutions et la prière illustrées**, fin de la prière comprise | Les dessins et neuf paroles existent côté élève ; les pages ne sont pas faites. `pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md` attend la relecture du directeur (cinq points) |
+| d | **Les invocations de tous les jours** | Liste proposée, 19 paroles sourcées : `INVOCATIONS-QUOTIDIENNES.md`. À relire |
+
+**Ensuite seulement**, côté élève : « Réviser » et « Rattraper ce cours », à l'endroit exact où la classe s'est arrêtée, avec les jeux poussés à fond, des objectifs clairs et la voix du
+lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ici là.** Rien n'entre dans l'application sans l'accord du pilote.
+
+## 3. Ce que doit être une page de classe
+
+1. **La même page pour toute la classe.** Mêmes lignes, sur un téléphone comme sur un ordinateur : quand l'enseignant dit « la troisième ligne », c'est la même pour chacun. La page est
+   donc un dessin, mis à l'échelle de l'écran ; elle ne se recompose jamais.
+2. **L'âge change la taille des caractères et le nombre de lignes, jamais le contenu.** La place de la classe se note par le verset, ou par la leçon et la ligne : on change de taille sans
+   se perdre.
+3. **Elle s'ouvre et se tourne comme le Coran de l'application** : même papier, même cadre, même cartouche, mêmes numéros de versets.
+4. **Aucun verset coupé entre deux pages**, sauf s'il est plus long qu'une page ; alors on coupe là où le cheikh al-Minshâwî reprend son souffle, ou à un signe de pause du mushaf.
+   Cela n'arrive que chez les enfants : 11 coupes pour 346 pages. Cinq sont de ma main (`outils/supports-classe/LISEZ-MOI.md`) : à relire par un enseignant.
+5. Le texte du Coran n'est jamais retapé. Les lettres seules ont des points ronds (directeur, 22/12) ; dans le Coran, ils gardent la forme du mushaf.
+
+## 4. Les trois tailles proposées
+
+| Âge | Lignes par page | Sur un téléphone (390) | Sur un ordinateur (1280) | Une petite lettre, sur le téléphone | Pages en tout |
+|---|---|---|---|---|---|
+| Aujourd'hui | 15 | 18 points | 23 points | 0,6 mm | 24 |
+| Adultes | 8 | 32 (presque 2 fois plus) | 43 | 1,1 mm | 93 |
+| 14 à 17 ans | 6 | 41 (plus de 2 fois) | 58 | 1,4 mm | 173 |
+| 6 à 13 ans | 4 | 54 (3 fois) | 85 | 1,8 mm | 346 |
+
+Tailles relevées dans la vraie salle (copie d'essai), côté élève. Une petite lettre : le corps d'un « sin » ou d'un « mim » au milieu d'un mot, un cinquième de la taille, sur un téléphone de 65 mm de large. Sur l'ordinateur de l'enseignant, la page partage l'écran avec la classe : 29, 37 et 48 points, au lieu de 16 aujourd'hui.
+
+**Pourquoi celles-là.** Des chercheurs de la lecture ont mesuré qu'on lit sans effort à partir d'une petite lettre d'environ 1,4 mm à 40 cm, soit 1,1 mm à la distance d'un téléphone, et que
+les plus jeunes ont besoin de plus grand (`REFERENCES-LECONS-VIVANTES.md`). La page d'aujourd'hui est à la moitié ; les adultes arrivent au seuil, les
+adolescents le passent, les enfants sont bien au-dessus. **Limite** : ces études portent sur l'alphabet latin ; le report à l'arabe est de moi. Le vrai test reste un enfant devant son téléphone.
+
+**Pour les enfants et les adolescents, chaque verset commence sa ligne.** Chez les adolescents, six versets sur dix tiennent sur une seule ligne (351 sur 571). Pour les adultes, le texte se suit, comme dans le mushaf.
+
+Images : `images/tailles-telephone.webp`, `images/tailles-ordinateur.webp`. À feuilleter pour de vrai, à la bonne taille : la page privée, « Les pages pour la classe »
+(https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). Fabrication et contrôles : `outils/supports-classe/LISEZ-MOI.md`.
+
+## 5. Ce qui n'était que dans le plan du 18/12, et qu'on garde
+
+- **La demande d'origine** : trois supports à côté du Coran entier (Coran version enfant, alphabet, invocations et salat illustrées), lisibles sur tout appareil, pour tous, légers ; le son pour
+  que l'absent lise et écoute en même temps ; partagés en direct par le code, pas par la vidéo ; découpés en petites leçons après chaque cours. « Ce ne sont pas des consignes, ce sont des
+  demandes à étudier et élargir. »
+- **Un seul lecteur, plusieurs livres** : chaque support est un livre du moteur des livres (`LIVRES-MOTEUR.md`), jamais un second moteur.
+- **Tajwid** : seulement les neuf règles des bases, là où elles apparaissent ; l'enseignant les montre s'il veut. Pas de Coran tout en couleurs.
+- **Selon l'âge, sur les pages** : la lecture en lettres latines et le sens sont cachés pour les 6 à 9 ans (ils apprennent à lire l'arabe), à la demande pour les 10 à 17 ans, visibles pour les
+  adultes, qui peuvent les cacher.
+- **La prière** : deux versions des dessins, garçon et homme, fille et femme ; chaque élève voit la sienne.
+- **« Faire écouter » en classe, plus tard** : chaque appareil joue son propre fichier au même instant ; rien ne passe par le micro de l'enseignant.
+- **« J'ai rattrapé cette leçon »** est un bouton que l'élève touche ; ouvrir la page n'écrit rien.
+- **La petite leçon après le cours** : sa durée visée (cinq minutes pour les petits) est un réglage de la direction, jamais un chiffre écrit dans le code.
+- **L'élève qui s'enregistre pour que l'enseignant l'écoute** : pas dans la première version.
+- **Son** : l'ordre d'enregistrement est fixé (lettres, voyelles, Al-Fatiha et les trois dernières sourates, paroles de la prière, invocations, puis d'Al-Masad à Az-Zalzalah).
+- **À relire par le directeur** : la place de la hamza dans la première leçon ; le ya isolé, avec ou sans ses points, dans sa leçon.
+- **Il devait déposer** dans Google Drive une transcription de Nour al-Bayân, comme modèle de progression seulement (le livre est protégé, on ne le copie pas).
+
+La seule question de ce plan (« le Coran de l'enfant muet, ou une récitation publique ? ») a reçu sa réponse le 22/12 : al-Minshâwî, « elle est bonne ». En classe, les pages sont muettes.
+
+## 6. Les autres fichiers
+
+| Fichier | Ce qu'il dit |
+|---|---|
+| `ORDRE-SUPPORTS-VIVANTS-2026-12-22.md` | Toutes les demandes du directeur, mot pour mot, dans l'ordre |
+| `DANS-L-APPLICATION.md` | Ce que l'application a déjà, ce qui manque, ce qui bouge. À lire avant tout code |
+| `INVOCATIONS-QUOTIDIENNES.md` | La liste proposée, avec la source de chacune |
+| `DU-COURS-A-LA-MAISON.md`, `INTERACTIONS-SUPPORTS.md`, `SCENARIO-LETTRES.md` | Côté élève, pour la suite |
+| `LECONS-VIVANTES-ETAT.md` | L'état des leçons jouées, et ce qui manque |
+| `REFERENCES-LECONS-VIVANTES.md` | Les études, les sources religieuses, les voix et leurs droits |

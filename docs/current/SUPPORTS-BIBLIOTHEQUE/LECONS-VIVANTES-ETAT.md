@@ -1,10 +1,13 @@
 # Les leçons vivantes : où on en est
 
-Tenu à jour par la session des supports. Dernière mise à jour : 22/12/2026, au soir. Tout s'essaie ici : https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi
+Tenu à jour par la session des supports. Dernière mise à jour : 23/12/2026. Tout s'essaie ici : https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi
+
+**Ces leçons attendent.** Depuis le 23/12, le directeur veut d'abord les pages que l'enseignant partage en classe, sans jeu (`LIRE-D-ABORD.md`). Aucun nouveau jeu d'ici là. Celles-ci serviront
+ensuite, côté élève : réviser, ou rattraper un cours.
 
 ## Ce qui n'est pas encore vrai
 
-- **Rien n'est dans l'application.** Tout est sur une page privée, à essayer. Le raccord attend l'accord du directeur.
+- **Rien n'est dans l'application.** Tout est sur une page privée, à essayer. Le raccord attend l'accord du pilote (`DANS-L-APPLICATION.md` dit ce qui existe déjà et ce qui manque).
 - **Aucun vrai élève n'a appris avec**, et aucun vrai téléphone ne l'a encore jouée devant nous. Un élève-robot la joue jusqu'au bout.
 - **Les vraies voix trouvées n'ont pas été écoutées par un enseignant.** Elles ont été contrôlées par ordinateur, son par son.
 - **Aucune nouvelle voix n'est aussi bonne qu'un vrai enregistrement au studio.** Celle des lettres est nette et libre de droits, mais c'est une voix de femme,

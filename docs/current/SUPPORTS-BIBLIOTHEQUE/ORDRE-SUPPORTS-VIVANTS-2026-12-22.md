@@ -135,3 +135,13 @@ répéter le même verset plusieurs fois. En tout cas, il faut penser pour tous 
 élève jeune, et pour quelqu'un qui aura vraiment besoin de ces supports. » Des deux personnages, il dit : « les voix sont bien, sont bonnes ».
 
 Ce qui en a été fait, et ce qui ne l'est pas : `LECONS-VIVANTES-ETAT.md`. Les interactions, en mots et en mesures : `INTERACTIONS-SUPPORTS.md`. Le scénario : `SCENARIO-LETTRES.md`. Les sources : `REFERENCES-LECONS-VIVANTES.md`.
+
+## 8. Le cap du 23/12/2026 : d'abord les supports eux-mêmes (ses mots)
+
+« Sans oublier la session des supports vivants. L'objectif, ce n'est pas de tout rendre des jeux. C'est d'abord les supports eux-mêmes. On doit créer les supports eux-mêmes pour que
+l'enseignant puisse les partager en classe comme le Moussaf actuel dans l'application. Donc, ceux-là ne seront pas gamifiés, ce seront des pages normales, mais avec des caractères adaptés
+aux différents âges. Et maintenant, côté enfant, c'est support, ou bien côté élève, c'est là qu'on va développer la gamification à l'extrême pour permettre une révision autonome après, ou
+bien rattrapage des cours ratés. »
+
+Dit au pilote, à qui il confie le même jour l'arbitrage de toutes les sessions ; lu à la source. **Ce cap prévaut sur l'ordre des paragraphes 1 à 7** : les leçons jouées restent, mais attendent.
+L'ordre du travail et où l'on en est : `LIRE-D-ABORD.md`.

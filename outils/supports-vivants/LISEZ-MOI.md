@@ -22,6 +22,7 @@ Un support a **deux visages et les mêmes étapes** : la **planche**, que l'ense
 | `moteur/main.ts`, `scene.ts`, `gestes.ts` | La main qui montre ; le décor et les corps qui bougent ; les gestes communs. |
 | `moteur/planche.ts`, `direct.ts`, `demo.tsx` | La planche de l'enseignant ; ce que la classe partage en direct ; la démonstration à deux rôles. |
 | `moteur/studio.tsx`, `trouvees.tsx` | Le studio où le lecteur enregistre ; les vraies voix trouvées, à écouter. |
+| `moteur/classe.ts` | **Les pages pour la classe**, à feuilleter aux trois tailles : sans jeu, sans personnage, sans son. Elles sont composées dans `outils/supports-classe/`. |
 | `supports/<support>/` | `lecon.ts` (l'élève), `planche.ts` (l'enseignant), et ses dessins. La liste : `supports/index.ts`. |
 | `supports/coran/mushaf.ts` | **Le Coran aux grands mots, seulement le texte.** Il sert aussi à la Fatiha de la prière. |
 | `supports/lettres/carnet.ts` | **Ce qui se remplit pendant une leçon de lettres** : le phare (enfant), le mot du Coran (adolescent), le tableau (adulte). Le scénario : `docs/current/SUPPORTS-BIBLIOTHEQUE/SCENARIO-LETTRES.md`. |
@@ -48,6 +49,7 @@ PARLE=1 node essais/robot.js <adresse> lettres enfant      # à vitesse normale 
 node essais/rien-ne-se-cache.js <adresse>     # un doigt maladroit glisse les images : aucun point de lettre ne disparaît
 node essais/apprendre.js <adresse>            # quarante et une situations d'élève : réécouter dix fois, bloquer sur un mot, aller au verset 5, perdre la connexion…
 node essais/ecrans.js <adresse>               # sept écrans, 38 sourates, trois grandeurs : aucun mot coupé, aucun bouton hors de vue
+node essais/classe.js <adresse>               # les 619 pages de classe sur sept écrans : aucun mot coupé, le Coran entier et dans l'ordre
 node essais/brusque.js <adresse>             # sauts d'étape au milieu d'une phrase, son coupé, départ : aucune erreur
 node essais/deux-appareils.js <adresse>       # l'enseignant sur un appareil, l'élève sur l'autre
 node essais/studio.js <adresse> <dossier>     # enregistrer, découper une liste, entendre aussitôt

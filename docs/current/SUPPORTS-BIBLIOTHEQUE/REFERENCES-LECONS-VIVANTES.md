@@ -38,6 +38,8 @@ est protégé. L'ordre des leçons reste celui du programme de l'académie.
 | Longcamp et ses collègues, 2005 | Écrire à la main fait mieux reconnaître une lettre que la taper | L'élève écrit la lettre du doigt |
 | James et Engelhardt, 2012 | C'est l'écriture libre qui éveille le circuit de la lecture, plus que repasser sur un trait | Après le modèle, il écrit de mémoire, puis il compare |
 | Roediger et Karpicke, 2006 (https://pubmed.ncbi.nlm.nih.gov/16507066/) | Se tester fait mieux retenir, une semaine plus tard, que relire (chez des étudiants) | Chaque étape finit par une question sans aide, et ce qui résiste revient avant la fin. Une parole se finit « par cœur », les mots cachés |
+| Legge et Bigelow, 2011 (*Journal of Vision*, 11(5), 8 ; https://pmc.ncbi.nlm.nih.gov/articles/PMC3428264, résumé lu le 23/12/2026) | On lit sans effort quand une petite lettre fait de 0,2 à 2 degrés : de 1,4 à 14 mm à 40 cm (alphabet latin) | La taille des caractères des pages de classe, selon l'âge |
+| O'Brien, Mansfield et Legge, 2005 (*Journal of Research in Reading*, 28, p. 332 à 349 ; https://pmc.ncbi.nlm.nih.gov/articles/PMC1427019, résumé lu le 23/12/2026) | De 6 à 8 ans, la plus petite taille qui se lit vite baisse avec l'âge : les plus jeunes ont besoin de plus grand | Quatre lignes par page pour les enfants, six pour les adolescents, huit pour les adultes |
 | Mayer et Chandler, 2001 (*Journal of Educational Psychology*, 93, p. 390 à 397 ; résultat lu le 22/12/2026 dans une revue des études, https://link.springer.com/article/10.1007/s10758-024-09745-2) | On comprend mieux une explication animée coupée en morceaux qu'on fait avancer soi-même que la même d'un seul trait (chez des étudiants) | Après chaque étape, l'élève décide : refaire, ou continuer |
 
 ## Les vraies voix : d'où elles viennent, et le droit de s'en servir
@@ -45,6 +47,19 @@ est protégé. L'ordre des leçons reste celui du programme de l'académie.
 **IslamHouse.com**, foire aux questions (https://d1.islamhouse.com/html/faq.htm), lue le 22/12/2026 : le site ne publie le travail des autres que si leurs
 droits sont **entièrement ouverts** ; le visiteur peut utiliser les contenus et les publier par tous les moyens, **sans changer le contenu, à condition de citer
 la source**. Le détail de chaque extrait (page, fichier, début, fin) : `outils/supports-vivants/lecons/lecteur.json`.
+
+**Ce que dit exactement IslamHouse, et ce que cela change pour l'application** (relu le 23/12/2026, même page). Deux réponses, dans leur langue :
+
+1. À « publiez-vous les œuvres des autres ? » : « أي أنه يحق لزائر الموقع الاستفادة من محتويات الموقع ونشرها بمختلف الوسائل دون تغيير في المحتوى العلمي شرط الإشارة إلى المصدر ». Le visiteur a le droit
+   d'utiliser les contenus et de les publier par divers moyens, « sans changement dans le contenu scientifique, à condition d'indiquer la source ».
+2. À « ai-je le droit de faire commerce de ce que vous publiez ? » : « لا مانع إن كانت المادة من إنتاج المكتب التعاوني […] بحي الربوة في مدينة الرياض، شريطة الإشارة إلى المصدر ودون تغيير في محتوى المادة […]
+   وأما إذا كان مصدر المادة جهة أخرى غير مكتب الربوة فنرجو التباحث معهم ». Oui si le contenu est produit par leur bureau, sans changement ; **si la source est un autre organisme, il faut voir avec lui**.
+
+Le mot « découpage » n'y est pas. Mais deux points restent ouverts : l'académie est payante, et cette récitation n'est pas une production de leur bureau. **Donc, pour l'application : ne pas prendre
+al-Minshâwî chez IslamHouse.** La même lecture, celle où des enfants répètent, existe en entier (114 sourates) sur mp3quran.net (« Rewayat Hafs A'n Assem - Educateur », dossier `muhammad-minshawi/r3`), dont la règle est
+sans condition : « الحقوق: جميع الحقوق متاحة للجميع و يحق لأي زائر أو مطور استخدام اي مادة أو رابط من الموقع » (tous les droits sont ouverts à tous ; tout visiteur ou développeur a le droit d'utiliser tout contenu ou lien du site).
+Comparé le 23/12 : les 38 sourates y sont ; pour la plupart, le fichier dure deux secondes de plus, le silence du début ou de la fin (Al-Fatiha, 87, 88 et 100 : l'écart est autre) ; les repères de temps seront donc à refaire.
+**Et on ne découpe pas** : le fichier reste entier, l'application commence et s'arrête au bon moment. Ce n'est pas l'avis d'un juriste ; un mot à mp3quran.net, avant l'ouverture, coûterait peu.
 
 **mp3quran.net**, page « confidentialité » (https://www.mp3quran.net/ar/privacy), lue le 22/12/2026 : « All rights are available to everyone, and we allow any
 visitor or developer to copy any material ». Pris là : la sourate 86, de la même lecture d'al-Minshâwî (la sourate 112 y a la même durée au millième) ;
