@@ -38,6 +38,11 @@ set local search_path = public, pg_catalog;
 do $$
 declare
   v_liste text[] := array[
+    -- DONNEES-1223 (23/12/2026) : geler l'effacement d'une piece pour un litige. Qui peut appeler : la direction
+    -- (app_role() = 'admin', app_account_valid()) en double verification, sur une piece que read_kyc_documents() lui
+    -- montre. Ce qu'elle ecrit : effacement_gele_le et effacement_gele_motif, une ligne de journal sans le motif.
+    -- Relue par l'agent.
+    'geler_effacement_piece(uuid,boolean,text)',
     -- LOT APPAREILS (22/12/2026) : l'appareil d'un eleve dit quelle session il vient d'ouvrir. Qui peut appeler : un
     -- eleve (app_role() = 'student', app_account_valid()), avec le jeton de SON appareil (profile_id = auth.uid(),
     -- appareil non retire). Ce qu'elle ecrit : devices.auth_session_id, lue dans son propre jeton d'acces. Aucune

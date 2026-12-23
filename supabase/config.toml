@@ -635,3 +635,8 @@ verify_jwt = true
 # (en-tete x-courriels-secret), verifie dans la fonction en temps constant.
 [functions.message-images-purge]
 verify_jwt = false
+
+# DONNEES-1223 : effacement des fichiers dont la duree de conservation est
+# passee (pieces d'identite). Appelee une fois par nuit par pg_cron, meme porte.
+[functions.effacement-donnees]
+verify_jwt = false

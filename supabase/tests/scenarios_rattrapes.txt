@@ -250,3 +250,5 @@ scenarios_studio.sql
 # Contrats : mise en vigueur, lecture, signature, exemplaire, papiers pour les démarches ; compte toute la base.
 isole scenarios_contrats.sql
 scenarios_supports_payants.sql
+# Pièces d'identité effacées à la fin de leur durée (23/12) : essai à blanc, règle, droits ; compte toute la base.
+isole scenarios_effacement_pieces.sql
