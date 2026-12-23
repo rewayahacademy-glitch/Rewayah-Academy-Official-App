@@ -260,21 +260,23 @@ export function retourAutorise(adresse: string, origines: string | undefined): b
 }
 
 /// PAY-UX : ce qu'un nouveau depart fait d'une session integree deja notee
-/// sur la commande. `payee` : la session est `complete`, rien n'est expire ni
-/// cree. `remplacer` : la session etait ouverte et vient d'etre expiree chez
+/// sur la commande. `payee` : la session est `complete` et l'argent est la, rien
+/// n'est expire ni cree. `en_cours` : le formulaire est valide mais la banque n'a
+/// pas encore repondu (moyen de paiement differe) ; rien n'est cree non plus, et
+/// personne ne dit « paye ». `remplacer` : la session etait ouverte et vient d'etre expiree chez
 /// Stripe, ou elle l'etait deja ; une nouvelle peut etre creee. Une
 /// expiration refusee leve l'erreur : l'appelant ne cree alors rien.
 export interface SessionsCheckout {
-  retrieve(id: string): Promise<{ status: string | null }>
+  retrieve(id: string): Promise<{ status: string | null; payment_status?: string | null }>
   expire(id: string): Promise<unknown>
 }
 
 export async function fermerAncienneSession(
   sessions: SessionsCheckout,
   sessionId: string,
-): Promise<'payee' | 'remplacer'> {
+): Promise<'payee' | 'en_cours' | 'remplacer'> {
   const session = await sessions.retrieve(sessionId)
-  if (session.status === 'complete') return 'payee'
+  if (session.status === 'complete') return session.payment_status === 'unpaid' ? 'en_cours' : 'payee'
   if (session.status === 'open') await sessions.expire(sessionId)
   return 'remplacer'
 }

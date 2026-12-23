@@ -205,6 +205,17 @@ SELECT pg_temp.vrai(pg_temp.evt('evt_9', 'charge.dispute.closed', NULL, NULL, 'p
   '6. une contestation gagnée');
 SELECT pg_temp.vrai(pg_temp.liste('b'), '6. gagnée, elle rouvre');
 
+-- Une demande de la banque laisse l'acces ouvert ; perdue, elle ferme (relu apres, puis annule : les ventes du 7 n'en
+-- tiennent pas compte).
+SAVEPOINT perdue;
+SELECT pg_temp.vrai(pg_temp.evt('evt_10', 'charge.dispute.created', NULL, NULL, 'pi_3', 'warning_needs_response', 1500) = 'enquete',
+  '6. une demande de la banque');
+SELECT pg_temp.vrai(pg_temp.liste('b'), '6. une demande laisse le support ouvert');
+SELECT pg_temp.vrai(pg_temp.evt('evt_11', 'charge.dispute.closed', NULL, NULL, 'pi_3', 'lost', 1500) = 'contestation_perdue',
+  '6. la demande devient une contestation perdue');
+SELECT pg_temp.vrai(NOT pg_temp.liste('b'), '6. perdue, elle ferme le support');
+ROLLBACK TO SAVEPOINT perdue;
+
 -- 7. Les ventes : 900 à 60 %, puis 1500 dont 500 rendus à 60 %.
 SELECT pg_temp.qui(pg_temp.u('compta'));
 SELECT pg_temp.vrai((SELECT jsonb_array_length(v) = 1 AND v -> 0 ->> 'partenaire' = 'Atelier Exemple' AND v -> 0 ->> 'ventes' = '2'
