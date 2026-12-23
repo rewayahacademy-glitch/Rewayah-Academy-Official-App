@@ -96,6 +96,13 @@ B.update({
 })
 for i, k in enumerate((406271, 406273, 406276, 406278)): B[f"toc-{i + 1}"] = (lambda k=k: bords(son(k)[: S(0.34)], 0.002, 0.15))
 
+# Une poignée qu'on baisse, une porte qui grince en s'ouvrant, quatre pattes qui se posent, un ronronnement, une laine qu'on tire et qui lâche.
+B.update({
+    "poignee": lambda: piece(coupe(345312, 1.03, 1.5, 0.004, 0.08), R("poignee"), 0.14), "porte-grince": lambda: piece(coupe(352716, 0.36, 1.62, 0.05, 0.25), R("grince"), 0.16),
+    "pof": lambda: piece(coupe(405705, 0.0, 0.4, 0.003, 0.14), R("pof"), 0.1), "ronron": lambda: coupe(401825, 0.9, 7.4, 0.35, 0.5),
+    "laine-tend": lambda: bande(coupe(330247, 0.38, 1.06, 0.05, 0.08), 200, 4200), "laine-claque": lambda: piece(coupe(82802, 0.88, 1.08, 0.003, 0.06), R("laine"), 0.08),
+})
+
 # Une porte qu'on ferme sans la claquer, une bouchée de biscuit, un doigt sur un téléphone, une nappe qui bat, une semelle qui glisse.
 B.update({
     "porte-ferme": lambda: piece(coupe(413272, 0.42, 1.5, 0.02, 0.2), R("pf"), 0.1), "croque": lambda: piece(coupe(215639, 0.16, 0.86, 0.01, 0.12), R("cr"), 0.05),

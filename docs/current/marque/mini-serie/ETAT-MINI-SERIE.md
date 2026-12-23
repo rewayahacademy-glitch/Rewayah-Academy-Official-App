@@ -39,10 +39,13 @@ actuelles. Il faut aussi garder l'image du branding sur la série, une fois une 
 **23/12/2026, 13 h 56 UTC, le pilote** : le directeur a dit qu'il restait assez de quota ; la pause est levée. « Il attend un épisode à regarder aujourd'hui. » Un premier épisode **d'essai** se tourne tout de suite ; il ne
 sera pas publié. **14 h 06 UTC** : l'ordre des épisodes suivants est fixé (privé, `ecriture/CARNET-DE-FABRICATION.md`).
 
-## État (23/12/2026, 15 h UTC)
+## État (23/12/2026, 15 h 45 UTC)
 
 **Un épisode d'essai entier, dans la marque, est monté** (53 secondes, 14 h 52 UTC) : seize plans, trois voix, de vrais bruits, aucune musique. Une heure du feu vert au film. Il est sur la page privée de la marque, pas publié.
 Contrôlé par la machine (chaque mot, les à-coups, les couleurs) et image par image ; **aucune oreille humaine ne l'a encore écouté**. Le pilote le montre au directeur.
+
+**L'épisode 1 est monté** (46 secondes, 15 h 38 UTC) : douze plans, un personnage nouveau (le chat, `minou.ts`), quarante minutes entre la première voix et le film. Le pilote a vu neuf images et les a acceptées. La première image du
+film est la couverture : le nom de la série et le numéro sont écrits dans le décor. Pas publié, pas écouté par une oreille humaine. L'épisode suivant est en fabrication.
 
 
 | Quoi | Où en est-on |

@@ -14,6 +14,7 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 | `mains.ts` | les mains, doigt par doigt |
 | `gens.ts` | les cinq personnages en corps entier : `personnage(nom, etat, id)` ; `pose(nom, { … })` pour écrire une pose |
 | `humeurs.ts` | la bibliothèque des visages (le rire qu'on avale, le regard noir…) |
+| `minou.ts` | le chat de la maison, dans la marque : un corps souple qui passe d'une pose à l'autre (`entrePoses`, `marche`), de dos, pendu, en boule, dans des bras |
 | `objets.ts` | la pantoufle, la boîte, la lettre, la valise, le frigo vu de dedans, et le chat |
 | `decors.ts` | la cuisine, le couloir, la table, la lampe. Après un changement : `node outils/decors.mjs` |
 | `marque.ts` | **l'image retenue (23/12/2026)** : les seules couleurs de l'application, des couleurs unies, l'arche et le fil violet, un seul blanc par image ; `habille` change les habits, jamais la peau ; `enMarque` repeint tout objet étranger ; `membre` dessine un bras en très gros (manche, revers, poignet, main) ; `lisere`, `ombrePlate`, `ombrePortee` : la lumière et les ombres, plates ; `troisPoints` : le fil, signe de la série ; la pantoufle. **Derrière un visage, `ombre`, `nuit` ou `encre` ; jamais `accent` ni `violet`** (même clarté que la peau) |
