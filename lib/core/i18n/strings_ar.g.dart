@@ -3175,6 +3175,7 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$avantSalle$entrerez$ar entrerez = _Traductions$avantSalle$entrerez$ar._(_root);
 	@override String get titre => 'قبل الحصة';
 	@override String get heureInconnue => 'تعذّرت قراءة الوقت الدقيق الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.';
 	@override String get demanderEntree => 'طلب الدخول';
@@ -17723,6 +17724,19 @@ class _Traductions$cy$regles$ar extends Traductions$cy$regles$fr {
 	@override String get lien => 'قواعد الطالب';
 	@override String titre({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩';
 	@override String get fermer => 'إغلاق';
+}
+
+// Path: avantSalle.entrerez
+class _Traductions$avantSalle$entrerez$ar extends Traductions$avantSalle$entrerez$fr {
+	_Traductions$avantSalle$entrerez$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get deuxOuverts => 'ستدخل والميكروفون والكاميرا مفتوحان.';
+	@override String get microSeul => 'ستدخل والميكروفون مفتوح والكاميرا مغلقة.';
+	@override String get cameraSeule => 'ستدخل والكاميرا مفتوحة والميكروفون مغلق.';
+	@override String get deuxFermes => 'ستدخل والميكروفون والكاميرا مغلقان.';
 }
 
 // Path: avantSalle.reglages

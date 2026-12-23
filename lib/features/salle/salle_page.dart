@@ -658,7 +658,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   String? _microChoisi;
 
   /// Les interrupteurs de l'avant-salle au moment d'entrer (enseignant) ; `null`
-  /// : aucun geste, rien ne s'ouvre.
+  /// : aucun essai ouvert, rien ne s'ouvre.
   ReglagesEntree? _reglagesEntree;
 
   /// L'entree en cours vient de « Rejoindre la salle » : son etat se dit une
@@ -2358,10 +2358,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// L'enseignant entre comme il s'est prepare (pilote, 23/12/2026, au nom du
-  /// directeur) : ses interrupteurs de l'avant-salle SONT son geste. Sans
-  /// geste, rien ne s'ouvre (regle du 25/10). Dans tous les cas, l'etat se lit
-  /// en haut, en une phrase : il ne parle jamais dans le vide.
+  /// L'enseignant entre comme sa page d'avant la classe le montre (pilote,
+  /// 23/12/2026, au nom du directeur) : l'etat affiche compte toujours, et la
+  /// page l'a dit pres du bouton. Essai refuse ou en echec : rien ne s'ouvre.
+  /// Dans tous les cas, l'etat se lit en haut, en une phrase : il ne parle
+  /// jamais dans le vide.
   Future<void> _appliquerReglagesEntree() async {
     final ReglagesEntree? voulu = _reglagesEntree;
     final bool dire = _direEtatEntree;
@@ -4105,10 +4106,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ),
         suitLeCours: _suitLesCours(session),
         onMicroChoisi: (String? micro) => _microChoisi = micro,
-        onReglages: (ReglagesEntree? r) {
-          _reglagesEntree = r;
-          _direEtatEntree = true;
-        },
+        // L'enseignant seulement : ses interrupteurs d'avant la classe sont son
+        // geste.
+        onReglages: session.role != AppRole.teacher
+            ? null
+            : (ReglagesEntree? r) {
+                _reglagesEntree = r;
+                _direEtatEntree = true;
+              },
         onRejoindre: (ChoixCamera? camera) {
           _cameraChoisie = camera;
           setState(() {

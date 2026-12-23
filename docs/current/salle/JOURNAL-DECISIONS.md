@@ -2265,13 +2265,14 @@ l'entrée sans geste ») sans l'effacer.
 
 - **Pour l'enseignant seulement.** Ses interrupteurs d'avant la classe sont son geste : la salle
   s'ouvre comme il les a laissés. Rien ne change pour l'élève.
-- **S'il n'a touché à rien avant d'entrer, rien ne s'ouvre.** Dès qu'il a touché un interrupteur,
-  les deux états affichés à ce moment valent.
+- **L'état affiché compte toujours**, même s'il n'a touché à rien (seconde décision du pilote, le
+  même jour : « un écran qui affiche “Caméra · Ouverte” et “On vous entend” puis ouvre une salle
+  fermée ment »). Pour que ce soit un vrai geste, la page le dit près du bouton d'entrée : « Vous
+  entrerez micro et caméra ouverts. », et la phrase suit les interrupteurs.
+- **Essai refusé par le navigateur, en échec ou arrêté : on entre fermé**, et c'est dit.
 - **L'état se lit dès l'entrée**, en une phrase en haut (« Votre micro et votre caméra sont ouverts »),
   écrite après la réponse de l'appareil : un micro refusé n'est jamais annoncé ouvert.
   Elle reste six secondes et part au premier toucher ; elle ne prend aucun geste à sa place : la
   croix d'un panneau, dessous, répond (vaut pour toute annonce de la salle sans lien).
 
-**Limite.** Sans toucher aux interrupteurs, la page d'avant affiche encore ses états d'essai
-(« Ouverte ») alors que la salle s'ouvre micro et caméra fermés ; la phrase d'entrée le dit.
-Rien de cela n'est essayé en production ni par le directeur.
+**Limite.** Rien de cela n'est essayé en production ni par le directeur.

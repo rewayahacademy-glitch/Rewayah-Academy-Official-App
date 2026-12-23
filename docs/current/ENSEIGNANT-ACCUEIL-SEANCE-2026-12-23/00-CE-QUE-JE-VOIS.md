@@ -91,7 +91,6 @@ isolat bidi (l'heure, un nom) y passe quand même, et la fin disparaît. Corrig�
 
 Fait dans une PR à part, posée sur le lot 1. Décision : `docs/current/salle/JOURNAL-DECISIONS.md`, D-047.
 
-- L'enseignant qui a touché un interrupteur avant d'entrer retrouve la salle comme il l'a laissée ; une phrase en haut le dit.
-- L'enseignant qui n'a touché à rien entre micro et caméra fermés, et la phrase dit quoi toucher.
-- **Reste ouvert, à trancher avec la maquette de B3** : tant qu'il n'a rien touché, la page d'avant affiche « Ouverte » et
-  « On vous entend » (c'est l'essai), alors que la salle s'ouvrira fermée. Seule la phrase d'entrée le détrompe.
+- La salle de l'enseignant s'ouvre toujours comme la page d'avant l'affiche ; cette page l'annonce près du bouton (« Vous
+  entrerez micro et caméra ouverts. ») et une phrase le redit dans la salle.
+- Essai refusé, en échec ou arrêté : il entre micro et caméra fermés, et la phrase dit quoi toucher.
