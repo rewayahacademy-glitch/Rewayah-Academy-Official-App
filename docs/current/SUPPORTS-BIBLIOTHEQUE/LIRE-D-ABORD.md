@@ -19,10 +19,11 @@ Le même message confie le suivi et les décisions de toutes les sessions au pil
 |---|---|---|
 | a | **Le Coran aux grands mots** : Al-Fatiha et le juz 'Amma | Les trois livres sont composés, contrôlés, et photographiés dans la vraie salle (copie à part). La taille est à choisir |
 | b | **Le livre des lettres**, étape 1 du programme | **Complet** : seize leçons et huit révisions, 400 lignes, dans l'ordre du programme ; 107, 78 et 54 pages selon la taille. Contrôlé par programme, relu par un second agent. **Un enseignant doit le relire** |
-| c | **Les ablutions et la prière illustrées**, fin de la prière comprise | **Dessinées** : 13 pages et 27 pages, un geste, un dessin, une parole ; garçon et fille, homme et femme. Les gestes suivent le livret du cheikh Ibn Baz, point par point. Relues par un second agent : 36 remarques, corrigées. **À relire par un enseignant** |
+| c | **Les ablutions et la prière illustrées**, fin de la prière comprise | **Dessinées** : 13 pages et 27 pages, un geste, un dessin, une parole ; garçon et fille, homme et femme, aux ablutions comme à la prière. Les gestes suivent le livret du cheikh Ibn Baz, point par point. Relues par un second agent : 36 remarques, corrigées. **À relire par un enseignant** |
 | d | **Les invocations de tous les jours** | **Dessinées** : 19 pages, une parole chacune, avec un dessin qui dit quand. Trois points « à confirmer » : le salut, la parole d'avant les toilettes, et le petit signe de « Rabbi » (`INVOCATIONS-QUOTIDIENNES.md`) |
 
 Tout se feuillette sur la page privée, « Les pages pour la classe » (https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). **Rien n'est dans l'application**, et aucun enfant n'a essayé.
+**Chaque livre a une page de garde** qui dit en une phrase ce qu'aucun enseignant n'a encore relu (pilote, 23/12).
 **Les phrases des pages illustrées sont en français seulement** : pour une classe en anglais ou en poular, il faudra les traduire (une phrase par page).
 
 **Ensuite seulement**, côté élève : « Réviser » et « Rattraper ce cours », à l'endroit exact où la classe s'est arrêtée, avec les jeux poussés à fond, des objectifs clairs et la voix du

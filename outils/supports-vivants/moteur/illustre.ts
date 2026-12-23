@@ -25,12 +25,14 @@ export const dessin = (n: string, q: Qui): Image => {
   if (n === "assise") return { svg: assise(q), vue: VUE_ASSISE };
   if (n === "unite") return { svg: unite(q), vue: VUE_UNITE };
   if (n in VUES) return { svg: posture(n as Pose, q), vue: VUES[n as Pose] };
-  return (GESTES as readonly string[]).includes(n) ? geste(n as Geste) : moment(n as Moment, q);
+  return (GESTES as readonly string[]).includes(n) ? geste(n as Geste, q) : moment(n as Moment, q);
 };
 export const connu = (n: string) => ["appuis", "assise", "unite", "ordre", "unites", ...Object.keys(VUES), ...GESTES, ...MOMENTS].includes(n);
 
 const svg = (g: Image) => `<svg viewBox="${g.vue.join(" ")}" preserveAspectRatio="xMidYMax meet" overflow="visible" aria-hidden="true">${g.svg}</svg>`;
 /** Un texte. La formule ﷺ est un seul signe : elle vient de la police arabe de l'application, que la police du français n'a pas. */
+/** Un dessin seul : pour la page de garde. */
+export const imageDe = (n: string, q: Qui) => svg(dessin(n, q));
 const texte = (c: string, t: string, langue = "") => { const p = el("p", c); t.split("\uFDFA").forEach((x, i) => { if (i) { const s = el("span", "salla", "\uFDFA"); s.lang = "ar"; p.append(s); } p.append(x); }); if (langue) { p.lang = langue; p.dir = langue === "ar" ? "rtl" : "ltr"; } return p; };
 
 /** Les neuf gestes des ablutions, dans l'ordre : le dessin de chaque page, en petit. */
