@@ -338,6 +338,7 @@ import '../admin/sous_liens_coquille.dart';
 import '../admission/port_admissions_direction.dart'
     show DemandeAdmissionAOuvrir, PopulationAdmission;
 import '../alertes/port_alertes.dart';
+import '../auth/retour_application.dart';
 import '../candidature/modeles_candidatures_direction.dart'
     show LigneCandidature;
 import '../capacites/port_delegation_finance.dart'
@@ -744,6 +745,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
     initialLocation: Routes.racine,
     refreshListenable: rafraichisseur,
     redirect: (BuildContext _, GoRouterState etat) {
+      // Le retour d'une connexion ouverte dans le navigateur (Google, lien du
+      // courriel) : jamais une page introuvable.
+      final String? retour = cheminDuRetourApplication(etat.uri);
+      if (retour != null) return retour;
       // Le telephone ouvre `https://app…/#/chemin` : le chemin est dans le
       // fragment, que le navigateur, lui, lit tout seul.
       final String? lien = cheminDuLienMagasin(etat.uri);
@@ -831,7 +836,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               );
         },
         builder: (BuildContext _, GoRouterState etat) =>
-            ConnexionPage(mode: modeDepuisAdresse(etat.uri)),
+            porteCauseDeRetour(etat.uri)
+            // Une page neuve : la cause se lit a l'ouverture.
+            ? ConnexionPage(
+                key: ValueKey<String>('retour-${etat.uri.query}'),
+                mode: modeDepuisAdresse(etat.uri),
+                urlRetour: etat.uri,
+              )
+            : ConnexionPage(mode: modeDepuisAdresse(etat.uri)),
       ),
       GoRouteSure(
         path: Routes.commencer,

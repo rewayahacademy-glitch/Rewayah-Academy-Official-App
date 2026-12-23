@@ -1725,6 +1725,7 @@
       "plusValablePhrase": "Demandez à la personne qui vous a invité de vous la renvoyer."
     },
     "erreurTropTot": "Un lien vient déjà de partir. Attendez un moment avant d'en demander un autre.",
+    "retourNonAbouti": "La connexion n'a pas abouti. Réessayez, ou demandez un nouveau lien.",
     "horsLigne": "Le lien ne peut pas partir pour l'instant. Réessayez quand la connexion sera revenue.",
     "controle": {
       "libelle": "Vérification de sécurité",

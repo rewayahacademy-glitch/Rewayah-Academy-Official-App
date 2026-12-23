@@ -1,0 +1,146 @@
+<!doctype html>
+<!--
+  Le retour dans l'application installée après une connexion ouverte dans le
+  navigateur : « Continuer avec Google », ou le lien du courriel (directeur,
+  23/12/2026 : la connexion restait sur le web).
+
+  Adresse : /retour-application.html?langue=fr&code=…  (posée par le service de
+  connexion). La page rouvre l'application avec ce code ; il ne vaut rien sans la
+  clé gardée par l'application. Elle ne connecte personne et ne garde rien.
+
+  Un navigateur peut refuser d'ouvrir une application sans un geste : la page
+  essaie seule, et le bouton est là.
+
+  Lue avec lib/core/auth/retour_application.dart ; essai :
+  test/core/auth/retour_application_test.dart.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#EDE4FB" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#16161E" media="(prefers-color-scheme: dark)">
+    <title>Rewayah Academy</title>
+    <style>
+      @font-face { font-family: 'DM Sans'; src: url('/assets/assets/fonts/DMSans-Variable.ttf'); font-weight: 100 1000; font-display: swap; }
+      @font-face { font-family: 'Plus Jakarta Sans'; src: url('/assets/assets/fonts/PlusJakartaSans-Variable.ttf'); font-weight: 200 800; font-display: swap; }
+      :root { --fond-1: #EDE4FB; --fond-2: #E4D7FC; --encre: #110E20; --douce: #4A4458; --logo: #8652E6; }
+      @media (prefers-color-scheme: dark) {
+        :root { --fond-1: #16161E; --fond-2: #2C2540; --encre: #F5F2FA; --douce: #C9C2D6; --logo: #FFFFFF; }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; min-height: 100dvh; padding: 32px 24px;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(to bottom, var(--fond-1), var(--fond-2)) fixed;
+        color: var(--encre);
+        font-family: 'Plus Jakarta Sans', 'Noto Sans Arabic', system-ui, sans-serif;
+      }
+      main { width: 100%; max-width: 380px; text-align: center; }
+      svg { width: 64px; height: 63px; display: block; margin: 0 auto 32px; }
+      svg path { fill: var(--logo); }
+      h1 { margin: 0 0 12px; font: 700 28px/1.25 'DM Sans', 'Noto Sans Arabic', system-ui, sans-serif; text-wrap: balance; }
+      p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--douce); text-wrap: pretty; }
+      a {
+        display: flex; align-items: center; justify-content: center;
+        min-height: 56px; margin: 32px 0 16px; padding: 12px 24px; border-radius: 28px;
+        background: #8652E6; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none;
+      }
+      a:active { background: #6538E4; }
+      a:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+      #ensuite { font-size: 15px; }
+      :lang(ar) h1 { line-height: 1.5; }
+      :lang(ar) p { line-height: 1.8; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 716 707" aria-hidden="true"><path d="M358.001 224.899C439.702 224.9 505.934 291.141 505.934 372.856V677.323C474.613 691.913 440.814 702.074 405.34 707V379.088L234.877 349.349L352.825 417.135V641.266L210.066 681.263V372.856C210.066 362.694 209.991 346.678 213.759 337.213C230.829 273.982 289.641 224.899 358.001 224.899Z"/><path d="M358.001 0C555.719 0.000448656 716 159.979 716 357.32C716 398.175 709.132 437.429 696.482 473.993C696.376 474.3 696.266 474.608 696.159 474.915C668.13 555.215 612.201 622.469 539.959 665.107V368.416C539.958 267.907 458.494 186.429 358.001 186.429C257.508 186.429 176.042 267.907 176.041 368.416V665.107C70.6694 602.915 0.000276088 488.355 0 357.32C0.000131573 159.979 160.283 0.000168623 358.001 0Z"/></svg>
+      <h1 id="titre"></h1>
+      <p id="phrase"></p>
+      <a id="ouvrir" href="#" hidden></a>
+      <p id="ensuite" hidden></p>
+    </main>
+    <script>
+      var TEXTES = {
+        fr: {
+          ouvrir: "Ouvrir l’application",
+          ensuite: "Vous pourrez ensuite fermer cette page.",
+          retour: ["Presque terminé", "Touchez le bouton pour revenir dans l’application."],
+          interrompue: ["Connexion interrompue", "Revenez dans l’application pour recommencer."],
+          ailleurs: ["Continuez sur votre téléphone", "Vous avez demandé cette connexion dans l’application, sur votre téléphone. Retournez-y et demandez un nouveau lien : celui-ci a déjà servi."]
+        },
+        en: {
+          ouvrir: "Open the app",
+          ensuite: "You can close this page afterwards.",
+          retour: ["Almost there", "Tap the button to go back to the app."],
+          interrompue: ["Sign-in interrupted", "Go back to the app to try again."],
+          ailleurs: ["Continue on your phone", "You asked to sign in from the app on your phone. Go back to it and request a new link: this one has already been used."]
+        },
+        ar: {
+          ouvrir: "فتح التطبيق",
+          ensuite: "يمكنك بعد ذلك إغلاق هذه الصفحة.",
+          retour: ["بقيت خطوة واحدة", "اضغط الزر للعودة إلى التطبيق."],
+          interrompue: ["لم يكتمل تسجيل الدخول", "ارجع إلى التطبيق وأعد المحاولة."],
+          ailleurs: ["أكمل الدخول من هاتفك", "طلبتَ تسجيل الدخول من التطبيق على هاتفك. ارجع إليه واطلب رابطًا جديدًا، فهذا الرابط استُعمل من قبل."]
+        }
+      };
+
+      // Les mêmes noms que dans l'application (retour_application.dart).
+      var ADRESSE = 'com.rewayahacademy.app';
+      var PAQUET = 'com.rewayahacademy.rewayah_academy';
+      var PASSENT = ['code', 'error', 'error_code', 'error_description'];
+
+      var recus = new URLSearchParams(location.search);
+      var langue = TEXTES[recus.get('langue')] ? recus.get('langue') : 'fr';
+      var textes = TEXTES[langue];
+      document.documentElement.lang = langue;
+      document.documentElement.dir = langue === 'ar' ? 'rtl' : 'ltr';
+
+      // Rien d'autre que ces quatre valeurs ne part vers l'application.
+      var portes = new URLSearchParams();
+      PASSENT.forEach(function (nom) {
+        if (recus.get(nom)) portes.set(nom, recus.get(nom));
+      });
+      var suite = 'retour?' + portes.toString().replace(/\+/g, '%20');
+
+      var android = /Android/i.test(navigator.userAgent);
+      var telephone = android || /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 900);
+      var ailleurs = !telephone || recus.get('ailleurs') === '1';
+
+      function dire(cas) {
+        document.getElementById('titre').textContent = textes[cas][0];
+        document.getElementById('phrase').textContent = textes[cas][1];
+      }
+
+      if (ailleurs) {
+        dire('ailleurs');
+      } else {
+        dire(portes.get('error') ? 'interrompue' : 'retour');
+        var bouton = document.getElementById('ouvrir');
+        bouton.textContent = textes.ouvrir;
+        // Android : l'application est nommée, aucune autre ne peut répondre ;
+        // absente, la page le dit au lieu d'ouvrir le magasin.
+        bouton.href = android
+          ? 'intent://' + suite + '#Intent;scheme=' + ADRESSE + ';package=' + PAQUET +
+            ';S.browser_fallback_url=' +
+            encodeURIComponent(location.origin + location.pathname + '?langue=' + langue + '&ailleurs=1') +
+            ';end'
+          : ADRESSE + '://' + suite;
+        bouton.hidden = false;
+        var ensuite = document.getElementById('ensuite');
+        ensuite.textContent = textes.ensuite;
+        ensuite.hidden = false;
+        // Après le chargement : plus tôt, la page resterait blanche si le
+        // navigateur refuse.
+        window.addEventListener('load', function () {
+          setTimeout(function () { location.href = ADRESSE + '://' + suite; }, 120);
+        });
+      }
+    </script>
+  </body>
+</html>
