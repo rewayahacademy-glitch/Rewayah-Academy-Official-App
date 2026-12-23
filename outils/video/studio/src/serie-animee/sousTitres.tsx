@@ -1,6 +1,6 @@
 /** Mini-série animée : les sous-titres. Français en grand, anglais dessous ; le mot qu'on entend prend la couleur de celui qui parle. */
 import React from "react";
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "./moteur";
 import { C, P } from "../marque/jetons";
 import type { Qui, Temps } from "./episode";
 import { lisse, rgba } from "./maths";

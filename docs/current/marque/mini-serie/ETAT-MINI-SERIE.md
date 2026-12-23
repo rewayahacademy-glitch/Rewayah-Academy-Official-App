@@ -23,16 +23,22 @@ Donc, et cela ne se redemande plus :
    rendez-vous). La liste complète est dans la saison (privée). Un retour en arrière seulement s'il est nécessaire, toujours avec son dessin à lui.
 6. **L'histoire d'abord, l'image ensuite.** Un inconnu doit pouvoir la raconter après une seule lecture, et vouloir la suite.
 
+**23/12/2026, 10 h 04 UTC, message du directeur à la session « Coordination de toutes les sessions »** : « tu prends ma place […] Tu réponds aux questions […] Pour la session cinéma, tu dois être sérieux. […] Il faut arbitrer, il
+faut décider. » (lu dans la session elle-même). Donc **les décisions de la mini-série passent par le pilote** ; la relecture
+de ce qui touche à la religion reste au directeur. Le pilote a répondu : on continue, par étapes ; écrire toute la saison, ne tourner que le deuxième soir, juger les deux ensemble, puis le reste.
+
 ## État (23/12/2026)
 
 | Quoi | Où en est-on |
 | :--- | :--- |
-| L'histoire | **réécrite en entier**, la fin d'abord. Titre : « Chut, maman dort », douze soirs. Le texte qui fait foi : `ecriture/SAISON-SOUS-LA-TABLE.md` (privé) |
+| L'histoire | **réécrite en entier**, la fin d'abord. Titre : « Chut, maman dort », douze soirs. Les textes qui font foi : `ecriture/SAISON-TEXTES.txt` (privé), lus soir après soir par un lecteur neuf (automatique) puis corrigés |
 | Le début, comparé à l'ancien | deux lecteurs automatiques qui ne savaient rien : 8 sur 10 d'envie de voir le lendemain, contre 5 pour l'ancien. **Ce ne sont pas des humains** |
 | Le premier soir | tourné, puis redessiné deux fois après deux spectateurs automatiques (7 sur 10 d'envie de voir le lendemain, restés jusqu'au bout) : voir la page du directeur |
 | Les premières secondes du deuxième | tournées, pour montrer le résumé entre deux épisodes |
 | Les voix | Khadija et Bilal : celles déjà choisies par le directeur. Leurs rires : de vrais rires donnés au domaine public |
-| La suite (soirs 2 à 12) | **ne pas la tourner avant le « Oui, la suite » du directeur** |
+| La suite (soirs 2 à 12) | écrite. Le deuxième soir se tourne après jeudi 24/12, 20 h, heure de la Guinée ; les autres après le jugement du pilote sur les deux premiers |
+| Les droits | vérifiés à la source, un par un : `ecriture/DROITS.md` (privé). Un seul doute, Remotion : la mini-série a son propre moteur (`MOTEUR.md`) |
+| Les mots arabes | tous dessinés sur une planche, sur la page du directeur : **rien ne sort avant leur relecture** |
 
 ## La page du directeur
 
@@ -41,6 +47,6 @@ https://claude.ai/artifact/5BoJ1dSLwPojWQxLJnaEx8. Une question : « Cette histo
 ## Pour la session qui reprend
 
 1. Lire le cahier, puis `ecriture/DECISIONS.md` et `ecriture/SAISON-SOUS-LA-TABLE.md` (privés).
-2. Lire la réponse du directeur sur la page. S'il a écrit une correction, elle passe avant tout.
+2. Lire la réponse du directeur sur la page, puis les messages du pilote. S'il a écrit une correction, elle passe avant tout.
 3. Un épisode se fait dans l'ordre du mode d'emploi. Jamais un rendu pendant l'enregistrement des voix.
-4. Un épisode gardé par le directeur : prévenir la session des vidéos, qui le met dans le calendrier. La mini-série ne publie rien elle-même.
+4. Un épisode gardé : prévenir le pilote et la session des vidéos, qui le met dans le calendrier. La mini-série ne publie rien elle-même.

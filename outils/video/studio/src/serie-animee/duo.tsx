@@ -3,7 +3,7 @@
  * Toute l'attention est sur les deux narrateurs (voix, visages, mains) ; la fenêtre du haut montre ce qu'ils disent, et s'en va quand il ne faut plus regarder qu'eux.
  */
 import React from "react";
-import { useCurrentFrame } from "remotion";
+import { useCurrentFrame } from "./moteur";
 import { P } from "../marque/jetons";
 import type { Temps } from "./episode";
 import { piste } from "./jeu";

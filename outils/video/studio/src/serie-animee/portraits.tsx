@@ -1,6 +1,6 @@
 /** Mini-série animée : chacun en quatre secondes, avec le geste qui dit qui il est. Se répète sans couture (la première pose revient à la fin). Cadré pour être coupé en 4:5, au milieu de l'image (1080 × 1350). */
 import { lampe, PLACARD, table } from "./decors";
-import type { Episode } from "./index";
+import type { Episode } from "./moteur";
 import { acteur, acteurChat, piste } from "./jeu";
 import { filtreLumiere } from "./lumiere";
 import * as O from "./objets";

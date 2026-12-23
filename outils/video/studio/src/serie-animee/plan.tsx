@@ -2,7 +2,7 @@
  * Mini-série animée : un plan de cinéma. Une caméra, un décor, une scène dessinée image par image, et une seule lumière pour tout le monde.
  */
 import React from "react";
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "./moteur";
 import { CUISINE } from "./decors";
 import { piste } from "./jeu";
 import { Heure, voileClair, voileOmbre } from "./lumiere";
