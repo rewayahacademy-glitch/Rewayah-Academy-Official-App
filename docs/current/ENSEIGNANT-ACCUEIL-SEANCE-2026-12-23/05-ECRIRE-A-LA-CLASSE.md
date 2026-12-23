@@ -11,7 +11,8 @@ la chaîne écrite avant le code est dans la PR 1071. **Le directeur voit le ré
   vus à l'écran.
 - Salle réduite : la phrase ne s'y voit pas ; on la lit en rouvrant la salle.
 - Les phrases prêtes sont dans la langue de l'application de l'enseignant, pas dans celle de la classe. Il peut les réécrire avant d'envoyer.
-- La durée de conservation n'est pas décidée (24 mois proposés, comme les messages). Rien ne s'efface aujourd'hui.
+- Durée de garde : 24 mois, comme les messages. **Décision du pilote (23/12), à confirmer par le directeur.** Pas encore appliquée : aujourd'hui,
+  rien ne s'efface.
 
 ## 1. Ce que chacun voit
 
