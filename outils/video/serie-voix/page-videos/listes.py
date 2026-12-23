@@ -9,17 +9,17 @@ INS = "v75 v40 v71 v50 v74 v43 v55 v46 v42 v62 v109 v45 v56 v41 v108 v72 v49 v11
 SOIRS = ("v76 v79 v11 v80 v62 v81 v108 v82 v45 v83 v52 v84 v72 v85 v109 v49 v78 v09 v61 v54 v51 v114 v96 v41 v44 v59 v56 v70 v53 v60 v48 v58 v77 v47 v57 v10").split()
 MATINS = ("v110 v67 v103 v95 v102 v19 v93 v116 v86 v64 v111 v97 v37 v115 v87 v16 v113 v101 v91 v34 v99 v88 v13 v100 v38 v89 v94 v21 v112 v25 v92 v98 v107 v39 v32 v27 v105 v06d v31 "
           "v104 v90 v22 v07 v20 v23 v33 v08 v12 v01 v35 v68 v03 v106 v73 v04 v05 v17 v29 v30 v63").split()
-FEUILLETON = "v79 v80 v81 v82 v84 v85".split()      # jamais un épisode avant le précédent ; v83 peut sortir seule (23/12/2026)
+FEUILLETON = "v79 v80 v81 v82 v84 v85".split()      # jamais un épisode avant le précédent
 # Retenues le 23/12/2026 par la session « Coordination de toutes les sessions », à qui le directeur a confié le suivi et les décisions ce jour-là :
-# « serie » : elles racontent maman, comme la mini-série « Chut, maman dort » ; « promesse » : une bourse ou une offre avancée que l'académie doit pouvoir tenir.
-RETENUES = {v: "serie" for v in FEUILLETON} | {v: "promesse" for v in ("v96", "v104", "v105", "v106")}
+# « serie » : elles racontent maman, comme la mini-série « Chut, maman dort » (la 83 en dévoile la fin : elle sera l'épilogue, après les douze soirs) ; « promesse » : une bourse ou une offre avancée que l'académie doit pouvoir tenir.
+RETENUES = {v: "serie" for v in FEUILLETON + ["v83"]} | {v: "promesse" for v in ("v96", "v104", "v105", "v106")}
 # Les nouvelles et les refaites, à regarder d'abord : un « Je garde » donné avant cette heure ne compte plus pour elles.
 DEPUIS = "2026-12-22T14:00:00Z"
 NEUVES = "v116 v115 v113 v114 v110 v79 v80 v81 v82 v83 v84 v85 v95 v103 v111 v89 v97 v107 v112 v98 v86 v100 v102 v104 v99 v91 v94 v87 v105 v92 v101 v93 v88 v106 v90 v96 v108 v109".split()
 REFAITES = {"v07": "Elle parlait trop vite. Ils sont deux maintenant, avec des silences.", "v34": "Le hadith est maintenant celui que tout le monde connaît (al-Boukhari 5534, Muslim 2628).",
             "v56": "Elle décourageait. Elle finit maintenant sur ce que le parent peut faire ce soir, même avec un grand groupe.", "v02": "Le cœur et le chien sont maintenant dessinés."}
 # En tête de la page, dans cet ordre, avec « Je garde » sur la ligne : les plus fortes, choisies par la coordination des sessions le 23/12/2026. À remplacer à chaque fournée.
-TETE = "v95 v108 v116 v83 v111 v101 v91 v56".split()
+TETE = "v95 v108 v116 v111 v101 v91 v56".split()      # la 83 en est sortie le même jour
 RELIRE = "Parole ajoutée aujourd'hui, copiée du recueil et vérifiée. Relisez-la avant qu'elle parte. "
 AVANT = {"v01": "Les voyelles de la phrase d'al-Boukhari ont été ajoutées par nous. Relisez-les.",
          "v07": "Nous appliquons ce hadith à la Fatiha apprise à un enfant. Dites-nous si c'est juste.",

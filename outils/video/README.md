@@ -45,6 +45,12 @@ Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la pag
 Notes :
 
 - `faster-whisper` 1.2.1 casse avec la version de PyAV installée (`metadata_errors`) : `sous_titres.py` lit le wav lui-même ; convertir d'abord en mono 16 kHz.
+- **D'où viennent les voix des vidéos courtes (vérifié le 23/12/2026).** Aujourd'hui, dans les 116 vidéos : Khadija = `developpeuse-3.wav`, Bilal = `fabieng-enhanced-v2.wav`, dépôt public `kyutai/tts-voices`,
+  dossier `unmute-prod-website`. L'éditeur écrit : « our own recordings and you may use them as CC0 ». Ce sont donc des enregistrements de vraies personnes, libres de droits, commerce compris ; nous n'avons pas
+  d'accord signé d'elles, seulement cette permission publique. Le modèle Kyutai TTS 1.6B est en CC-BY 4.0. Mesuré : ressemblance de 0,85 à 0,94 avec ces deux voix, jamais plus de 0,75 avec les anciennes.
+  **Abandonnées, ne plus les employer** : `jessica_ref24` et `ref_b`, faites avec Piper, voix `fr_FR-upmc-medium` (« jessica », « pierre » ; ressemblance 0,94 et 0,90 avec les échantillons de l'outil). Derrière, deux
+  vraies personnes enregistrées pour une université ; licence CC-BY-SA 4.0 : il faut les nommer et partager aux mêmes conditions. Elles ne sont que dans les onze versions du 21/12 (Khadija : 4, 7, 10) et l'essai à deux de
+  la vidéo 6, rangés en privé, jamais publiés. Les scripts `voix_lot.py`, `timbre.py` et `file.sh` les appellent encore : ne plus s'en servir.
 - Chatterbox : code sous licence MIT ; Resemble a arrêté son offre commerciale en août 2026, le modèle reste ouvert. Chaque fichier porte un filigrane inaudible. Cloner une voix seulement avec l'accord écrit de la personne. Relire la transcription de la voix générée : un mot peut glisser (« le même » entendu « eux-mêmes » à l'essai).
 - Toute vidéo suit `style-silhouette-rewayah` (aplats, Bab, polices DM Sans, Plus Jakarta Sans, Uthman Taha Naskh, fin avec le logo, pas de musique) et `marque-rewayah`. L'essai de `exemples/` est un test technique avec une police système : il n'est pas un modèle à montrer.
 - Le studio de `studio/` est le point de départ des vidéos : une composition par vidéo, dans `src/`.

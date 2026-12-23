@@ -129,6 +129,7 @@ elle redevient monotone. Voix approuvées, déjà réglées par défaut : Khadij
 
 - Ce qui donne du ton : des répliques courtes qui se répondent, « … », « ! », « ? », un vrai échange. Une longue explication s'aplatit.
 - Écrire les nombres en lettres. L'adresse et ﷺ ont leur version parlée (`dit`), faite par `outil.py` ou à la main.
+- Leur origine et leurs droits sont écrits et prouvés dans `outils/video/README.md`. Une voix dont on ne peut pas prouver l'origine et le droit d'usage commercial ne s'emploie pas.
 - Ne jamais changer la hauteur d'une voix. **Jamais la voix clonée du directeur** dans ces vidéos.
 
 ## 6. Le fichier d'une vidéo

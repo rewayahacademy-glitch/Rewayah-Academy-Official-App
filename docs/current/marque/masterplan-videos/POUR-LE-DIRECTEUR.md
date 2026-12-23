@@ -5,7 +5,7 @@ Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
 
 ## Une seule chose à faire avant jeudi
 
-**Huit vidéos vous attendent tout en haut de votre page** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Touchez l'image pour regarder, puis « Je garde ». Cinq minutes en tout.
+**Sept vidéos vous attendent tout en haut de votre page** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Touchez l'image pour regarder, puis « Je garde ». Quatre minutes en tout.
 
 ## Ce qui est vrai en premier
 
@@ -14,7 +14,7 @@ Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
   phrases dans les conditions de vente : elles seront corrigées sur le site et dans l'application en une fois, par une autre session. Vous n'avez rien à faire.
 - **Votre public Facebook d'aujourd'hui vit surtout en Guinée** (61 sur 100). Les familles que l'académie cherche vivent surtout ailleurs. Vos
   vidéos auront peut-être beaucoup de vues avant d'amener des inscriptions : il faut regarder les deux chiffres.
-- **Dix vidéos sont retenues.** Six racontent l'histoire de maman, comme la mini-série : elles attendent que la série soit décidée. Quatre parlent d'une bourse ou
+- **Onze vidéos sont retenues.** Sept racontent l'histoire de maman, comme la mini-série : elles sortiront après elle. Quatre parlent d'une bourse ou
   d'élèves avancés, que le site ne propose pas encore.
 - **Je n'entends pas les voix comme vous.** Une machine vérifie chaque mot, pas le ton.
 
@@ -63,11 +63,11 @@ sa date, sur votre page, bouton « Le plan ». Vous n'avez rien à télécharger
 - **Une mini-série animée**, avec des personnages entiers, une histoire qu'on suit et du suspense : une nouvelle session y travaille. Elle vous montrera d'abord **un seul
   épisode fini**, les personnages redessinés et la saison en dix lignes. La fin sera cachée derrière un bouton : vous choisirez de la lire ou d'attendre comme tout le monde.
 - **Vos « J'adore »** : je les prends pour un oui. « Je reprendrai lundi », « Ne regardez pas cette vidéo » et « Ton prénom » partiront au début de janvier. « Elle triche ! »
-  fait partie des huit à voir d'abord : elle partira seule, dès votre « Je garde ».
+  dévoile la fin de la mini-série : elle sortira après le dernier épisode.
 
 ## Ce que vous devez faire
 
-1. **Regarder les huit premières** : elles sont en haut de votre page. Les autres nouvelles peuvent attendre. Une remarque seule ne suffit pas : touchez aussi « Je garde ».
+1. **Regarder les sept premières** : elles sont en haut de votre page. Les autres nouvelles peuvent attendre. Une remarque seule ne suffit pas : touchez aussi « Je garde ».
 2. **Relire les paroles religieuses** des vidéos 94, 96, 98, 106 et 107 : elles sont écrites sous la vidéo, avec leur source.
 3. **Sur YouTube, une seule fois** : ajoutez l'adresse du site dans les liens du profil de la chaîne. Sous une vidéo courte, on ne peut pas toucher les liens.
 

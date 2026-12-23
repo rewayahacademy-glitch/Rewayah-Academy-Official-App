@@ -53,9 +53,12 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 
 - Les deux phrases juridiques vont à la session « Lancement final » ; **ne plus toucher au site**, une session dédiée s'en occupe.
 - Retenues, sans date tant que ce n'est pas levé (`RETENUES` dans `listes.py`) : 79, 80, 81, 82, 84 et 85 (elles racontent maman, comme la mini-série « Chut, maman dort ») ;
-  96, 104, 105 et 106 (une bourse, des élèves avancés). La 83 peut sortir seule, après son « Je garde ». Le directeur avait gardé la 79 : le pilote le sait.
-- **Les huit à lui montrer d'abord** : 95, 108, 116, 83, 111, 101, 91 et 56. Elles sont en tête de sa page depuis le 23/12 à 10 h 33 (`TETE` dans `listes.py`), « Je garde » sur chaque
-  ligne. L'encadré s'en va quand les huit ont une réponse. À la prochaine fournée, remplacer la liste.
+  96, 104, 105 et 106 (une bourse, des élèves avancés). **La 83 aussi** (décision du pilote, 10 h 37) : elle dévoile la fin de la
+  mini-série et en sera l'épilogue, après les douze soirs. Remplaçante proposée : la 89, « Figue, ou argile ? ». Le directeur avait gardé la 79 : le pilote le sait.
+- **À lui montrer d'abord** : 95, 108, 116, 111, 101, 91 et 56. Elles sont en tête de sa page depuis le 23/12 (`TETE` dans `listes.py`), « Je garde » sur chaque
+  ligne. L'encadré s'en va quand elles ont toutes une réponse. À la prochaine fournée, remplacer la liste.
+- **D'où viennent les voix** (preuves et mesures : `outils/video/README.md`) : les 116 vidéos emploient deux voix libres de Kyutai. Les anciennes, `jessica_ref24` et `ref_b`, viennent de l'outil Piper ;
+  elles ne sont que dans les premières versions du 21/12, jamais publiées. **Ne plus les employer.**
 - **La licence de l'outil de montage n'est pas réglée** (`outils/video/README.md`). Le pilote pose la question au directeur ; **ne pas contacter l'éditeur**. Jeudi soir : textes et voix seulement,
   **aucune vidéo calculée**, jusqu'à la réponse ou jusqu'au moteur libre que prépare la session de la mini-série.
 - **La promesse de la 93** (lire un prénom des commentaires) : à tenir dans la douzaine de jeudi s'il y a un vrai commentaire ; sinon le dire au pilote. Jamais ce prénom dans le dépôt.
@@ -169,7 +172,7 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 | Les 11 vidéos du 21/12 (état « presque satisfait ») | HF privé `rewayah/voix-rewayah`, `serie-2026-12/videos-finales-2026-12-21/` |
 | Studio Remotion (code) | `outils/video/studio/` ; série : `src/pubs/serie/` (`moteur.tsx` = moteur commun, `V01.tsx`…`V10.tsx`, `voix-vNN.ts` = temps des mots) ; `src/pubs/CommentSInscrire.tsx` ; enregistrement dans `src/Root.tsx` |
 | Fichiers du studio non versionnés (voix, sons, logos) | HF privé, `serie-2026-12/studio-public/` → à remettre dans `outils/video/studio/public/` |
-| Références des voix de synthèse | HF privé, `serie-2026-12/references-voix/` : `ref_b-sayyid-bilal.wav`, `jessica_ref24-sayyida-khadija.wav` (voix A choisie par le directeur), `siwis_ref24.wav` (voix B, refusée) |
+| Références des voix de synthèse | HF privé, `serie-2026-12/references-voix/` : `ref_b-sayyid-bilal.wav`, `jessica_ref24-sayyida-khadija.wav` (voix A choisie par le directeur), `siwis_ref24.wav` (voix B, refusée). **Abandonnées le 22/12, ne plus les employer** (droits : `outils/video/README.md`) |
 | Outils de voix de la série | `outils/video/serie-voix/` : `voix3.py`, `file.sh`, `caler.py`, `ecoute.py`, `mots_v4.py`, `restaurer.sh` |
 | Textes dits, phrase par phrase | `docs/current/marque/masterplan-videos/voix/v01.txt`…`v10.txt` (format `id|texte`) ; « Comment s'inscrire » : dans `CommentSInscrire.tsx` |
 | Dossiers par vidéo, synthèse, page du directeur | `docs/current/marque/masterplan-videos/` (`00-SYNTHESE.md`, `V01.md`…, `POUR-LE-DIRECTEUR.md`) |
@@ -200,7 +203,7 @@ Whisper, Piper non requis) sont dans `/opt/outils-video` (script de démarrage d
 - **Présentateurs** : Sayyid Bilal (vidéos 1, 2, 3, 5, 6, 8, 9 et « Comment s'inscrire ») et Sayyida Khadija (4, 7, 10),
   tous deux africains ; « Sayyid / Sayyida » est un titre. La voix dit « Sayyide ». Sayyida est voilée (khimar), tenue
   lilas.
-- **Voix** : uniquement des voix de synthèse. Sayyid Bilal : `ref_b`. Sayyida Khadija : voix A (`jessica_ref24`).
+- **Voix** : uniquement des voix de synthèse. Celles du 21/12 (`ref_b`, `jessica_ref24`) sont **abandonnées** ; les voix approuvées le 22/12 sont dans la compétence `videos-rewayah`, section 5.
   **Jamais la voix clonée du directeur dans ces vidéos**, jamais de voix modifiée en hauteur.
 - La voix dit « Riwaya » (Rewayah), « Coran » écrit tel quel, « point comme » pour « .com » (accepté le 21/12). La voix
   ne prononce jamais l'arabe : il est écrit à l'écran.
