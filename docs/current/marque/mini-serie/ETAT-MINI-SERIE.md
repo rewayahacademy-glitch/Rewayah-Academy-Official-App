@@ -29,7 +29,7 @@ Donc, et cela ne se redemande plus :
 | :--- | :--- |
 | L'histoire | **réécrite en entier**, la fin d'abord. Titre : « Chut, maman dort », douze soirs. Le texte qui fait foi : `ecriture/SAISON-SOUS-LA-TABLE.md` (privé) |
 | Le début, comparé à l'ancien | deux lecteurs automatiques qui ne savaient rien : 8 sur 10 d'envie de voir le lendemain, contre 5 pour l'ancien. **Ce ne sont pas des humains** |
-| Le premier soir | tourné : voir la page du directeur |
+| Le premier soir | tourné, puis redessiné après le regard d'un inconnu (automatique) qui les croyait assis derrière la table : voir la page du directeur |
 | Les premières secondes du deuxième | tournées, pour montrer le résumé entre deux épisodes |
 | Les voix | Khadija et Bilal : celles déjà choisies par le directeur. Leurs rires : de vrais rires donnés au domaine public |
 | La suite (soirs 2 à 12) | **ne pas la tourner avant le « Oui, la suite » du directeur** |

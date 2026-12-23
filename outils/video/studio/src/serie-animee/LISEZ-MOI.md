@@ -23,7 +23,7 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 | `episode.ts` | la fiche d'un épisode (plans, répliques, bruits) : l'image et le son lisent la même. `comme` : dans la scène, qui bouge les lèvres sur la voix du narrateur |
 | `sousTitres.tsx` | français et anglais, titre de la série, signature |
 | `duo.tsx` | **le format retenu par le directeur** : deux narrateurs en grand, la scène dans une fenêtre au-dessus (`Fenetre`), une bulle par personne où le mot entendu s'allume (`Bulles`), une caméra qui va de l'un à l'autre (`cameraDuo`) |
-| `cachette.ts` | le décor des narrateurs : par terre, sous une table, la nuit, une lampe de poche entre eux. `bois(u, v)` place un point sur le dessous de la table ; `nappeDevant` est la porte d'entrée de chaque épisode |
+| `cachette.ts` | le décor des narrateurs : par terre, sous une table, la nuit, une lampe de poche entre eux. `bois(u, v)` place un point sur le dessous de la table, `genoux` assied quelqu'un en tailleur ; `tableDehors` et `lueurDehors` montrent la même table vue de la cuisine, la nappe allumée et leurs deux ombres ; `nappeDevant` est la même toile qui se lève : c'est la porte d'entrée de chaque épisode |
 | `carnet.ts` | le passé : du papier de patron, un trait de crayon qui tremble et se trace tout seul. Dès qu'on voit ce papier, on sait qu'on est en arrière |
 | `portraits.tsx` | chacun en quatre secondes, avec le geste qui dit qui il est |
 
@@ -38,4 +38,5 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 ## Règles qui comptent
 
 Une seule lumière pour toute l'image. Les yeux partent avant la tête, la tête avant le corps. Une pose se tient. On ne coupe personne au bord de l'image. Le Coran est en haut, dans son étui, personne ne
-joue à côté. Aucun sous-titre par-dessus l'objet qu'on doit voir. Ce qu'on entend d'important se voit aussi : beaucoup regardent sans le son.
+joue à côté. Aucun sous-titre par-dessus l'objet qu'on doit voir. On montre où l'on est avant de se serrer sur les visages (sans la vue de dehors, un inconnu a cru
+qu'ils étaient assis derrière la table). Les mains d'une femme ne passent pas devant un homme, même son frère. Ce qu'on entend d'important se voit aussi : beaucoup regardent sans le son.

@@ -12,8 +12,8 @@ import { Plan, PlanDef } from "./plan";
 
 /** Hauteur de la fenêtre du haut. */
 export const HAUT = 690;
-/** Le cadre des deux narrateurs : sous la scène, à deux, ou un seul en gros. */
-export type Cadre = "scene" | "duo" | "g" | "d";
+/** Le cadre des deux narrateurs : sous la scène, à deux, un seul en gros, ou vus du dehors (on ne voit que leurs ombres). */
+export type Cadre = "scene" | "duo" | "g" | "d" | "dehors";
 export type CleCadre = { t: number; c: Cadre; vif?: number; /** Un peu plus près que le cadre normal. */ z?: number };
 
 /** Une couleur de bulle par narrateur : la même que dans les vidéos courtes (lilas pour elle, violet de nuit pour lui). */
@@ -38,22 +38,24 @@ const phrases = (s: string, n: number): string[] => {
 /** Ce qui se dit : une bulle au-dessus de celui qui parle, le mot entendu s'allume. `sans` : les répliques qui n'ont pas de bulle ; `hors` : celles qu'on entend de loin, hors de l'image. */
 export const Bulles: React.FC<{ T: Temps; gauche: string; cadres: CleCadre[]; sans?: string[]; hors?: string[] }> = ({ T, gauche, cadres, sans = [], hors = [] }) => {
   const t = useCurrentFrame() / 30, dits = T.L.filter((l) => !l.muet && !sans.includes(l.id));
-  const quel = (l: (typeof dits)[number]) => [...cadres].reverse().find((q) => q.t <= l.a + 0.1)?.c ?? "scene";
+  const cadreA = (x: number) => [...cadres].reverse().find((q) => q.t <= x)?.c ?? "scene";
+  // La bulle suit la coupe : si l'image change pendant que la phrase se dit, elle change de place avec elle.
+  const quel = (l: (typeof dits)[number], x: number) => cadreA(Math.min(Math.max(x, l.a + 0.1), l.b));
   // Une bulle s'efface dès que la suivante arrive, ou dès que l'image change de cadre.
-  const fin = (l: (typeof dits)[number]) => { const s = dits.find((q) => q.a > l.a), c = quel(l), coupe = cadres.find((q) => q.t > l.a + 0.1 && q.c !== c)?.t ?? Infinity; return Math.min(l.b + 0.5, s ? s.a - 0.03 : Infinity, Math.max(l.b + 0.06, coupe + 0.04)); };
+  const fin = (l: (typeof dits)[number]) => { const s = dits.find((q) => q.a > l.a), c = cadreA(l.b), coupe = cadres.find((q) => q.t > l.b && q.c !== c)?.t ?? Infinity; return Math.min(l.b + 0.5, s ? s.a - 0.03 : Infinity, Math.max(l.b + 0.06, coupe + 0.04)); };
   const l = dits.find((q) => t >= q.a - 0.07 && t < fin(q));
   if (!l) return null;
-  const c = quel(l), cote = l.qui === gauche ? "g" : "d", s = BULLE[cote], loin = hors.includes(l.id), gros = (c === "g" || c === "d") && !loin;
+  const c = quel(l, t), cote = l.qui === gauche ? "g" : "d", s = BULLE[cote], loin = hors.includes(l.id), gros = (c === "g" || c === "d") && !loin;
   const mc = morceaux(l.mots), k = Math.max(0, mc.findIndex((_, j) => j === mc.length - 1 || t < mc[j + 1][0].a - 0.04)), m = mc[k], long = m.reduce((q, x) => q + x.mot.length + 1, 0), en = mc.length > 1 ? phrases(l.en, mc.length)[k] : l.en;
   const ne = lisse((t - Math.max(l.a - 0.07, k ? m[0].a - 0.04 : 0)) / 0.13), mort = 1 - lisse((t - fin(l) + 0.09) / 0.09);
-  const bas = loin ? 640 : c === "scene" ? 846 : c === "duo" ? 520 : 470, x = gros ? 540 : cote === "g" ? 292 : 788, taille = (long <= 9 ? 84 : long <= 24 ? 68 : 58) + (gros ? 6 : 0);
+  const bas = loin ? 640 : c === "scene" ? 846 : c === "duo" || c === "dehors" ? 520 : 470, x = gros ? 540 : cote === "g" ? 292 : 788, taille = (long <= 9 ? 84 : long <= 24 ? 68 : 58) + (gros ? 6 : 0);
   return (
     <div style={{ position: "absolute", left: loin ? 0 : 40, right: 40, bottom: 1920 - bas, display: "flex", justifyContent: gros ? "center" : cote === "g" ? "flex-start" : "flex-end", opacity: mort, transform: `translateY(${k ? 0 : (1 - ne) * 16}px) scale(${k ? 1 : mix(0.93, 1, ne)})`, transformOrigin: `${x - 40}px 100%` }}>
       <div style={{ position: "relative", maxWidth: 940, padding: "20px 32px 22px", borderRadius: loin ? "38px 38px 38px 8px" : 38, backgroundColor: s.fond, boxShadow: `0 10px 34px ${rgba("#160B33", 0.38)}` }}>
         <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: taille, lineHeight: 1.16, letterSpacing: -1.2, color: s.texte, textWrap: "balance", textAlign: gros ? "center" : "left" }}>
           {m.map((w, j) => { const actif = t >= w.a - 0.04 && t < Math.max(w.b, w.a + 0.18) + 0.03, dit = t >= w.a - 0.04; return <React.Fragment key={j}>{j > 0 && " "}<span style={{ color: actif ? s.sur : s.texte, opacity: dit ? 1 : 0.42, backgroundColor: actif ? s.actif : "transparent", borderRadius: 14, padding: "0 9px", margin: "0 -9px", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{w.mot}</span></React.Fragment>; })}
         </div>
-        {en.replace(/[^A-Za-z]/g, "").toLowerCase() !== m.map((w) => w.mot).join("").replace(/[^A-Za-z]/g, "").toLowerCase() && <div style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 34, lineHeight: 1.2, marginTop: 5, color: s.en, textAlign: gros ? "center" : "left", textWrap: "balance" }}>{en}</div>}
+        {en.replace(/[^A-Za-z]/g, "").toLowerCase() !== m.map((w) => w.mot).join("").replace(/[^A-Za-z]/g, "").toLowerCase() && <div style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 38, lineHeight: 1.2, marginTop: 5, color: s.en, textAlign: gros ? "center" : "left", textWrap: "balance" }}>{en}</div>}
         <svg width={64} height={34} viewBox="0 0 64 34" style={{ display: loin ? "none" : undefined, position: "absolute", bottom: -30, left: gros ? "50%" : cote === "g" ? "min(210px, calc(50% - 32px))" : undefined, right: gros ? undefined : cote === "d" ? "min(210px, calc(50% - 32px))" : undefined, marginLeft: gros ? -32 : 0, overflow: "visible" }}><path d="M4 0H60C44 6 38 16 34 32C26 18 18 6 4 0Z" fill={s.fond} /></svg>
       </div>
     </div>
@@ -74,6 +76,6 @@ export const Fenetre: React.FC<{ scenes: Scene[]; montre: [number, number, numbe
 
 /** Où regarde la caméra des narrateurs, selon le cadre. `g`, `d` : le milieu de leur visage. */
 export const cameraDuo = (cadres: CleCadre[], g: { x: number; y: number }, d: { x: number; y: number }) => {
-  const haut = (g.y + d.y) / 2, pose = (c: Cadre, z = 1) => { const [x, y, k, ou] = c === "scene" ? [0, haut, 1.64, 1176] : c === "duo" ? [0, haut, 2.0, 930] : c === "g" ? [g.x, g.y, 3.0, 960] : [d.x, d.y, 2.9, 960]; const q = k * z; return { x, y: y - (ou - 960) / q, z: q }; };
+  const haut = (g.y + d.y) / 2, pose = (c: Cadre, z = 1) => { const [x, y, k, ou] = c === "scene" ? [0, haut, 1.64, 1176] : c === "duo" || c === "dehors" ? [0, haut, 2.0, 930] : c === "g" ? [g.x, g.y, 3.0, 960] : [d.x, d.y, 2.9, 960]; const q = k * z; return { x, y: y - (ou - 960) / q, z: q }; };
   return cadres.map((c) => ({ t: c.t, ...pose(c.c, c.z), ...(c.vif ? { vif: c.vif } : {}) }));
 };
