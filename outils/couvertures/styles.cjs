@@ -47,8 +47,9 @@ const S={
   s+=rameau(158,1)+rameau(H-158,-1);
   const deux=!!T.t2,td=deux&&T.motif,y0=td?238:258,h0=td?560:deux?540:T.motif?540:500;s+=cadre(94,y0,W-188,h0,56)+gir(X,y0+5,320)+gir(X,y0+h0-5,320);
   if(T.motif)s+=T.motif(X,y0+(td?130:156),{...q,lav:L,lav2:F,blanc:cL,fond:P0,vif:clair?C.lav:q.vif,marque:clair?q.marque:q.marque,nuit:clair?P0:q.nuit},td?.84:1);
-  s+=td?titre(T.t1,X,y0+302,540,156,cL,cO)+titre(T.t2,X,y0+450,520,142,cL,cO):deux&&T.tr?titre(T.t1,X,y0+142,500,216,cL,cO)+titre(T.t2,X,y0+326,500,196,cL,cO)+mot(T.sous,X,y0+474,46,'naskh',cL):deux?titre(T.t1,X,y0+170,500,246,cL,cO)+titre(T.t2,X,y0+378,500,222,cL,cO):titre(T.t1,X,y0+(T.motif?385:250),560,T.motif?200:300,cL,cO);
-  const yb=y0+h0+54,xb=T.tr?122:160;s+=cadre(xb,yb,W-2*xb,118,32);if(T.tr)s+=legende(T.tr,X,yb+59,54,W-2*xb-76,cL,true);else if(T.sous)s+=mot(T.sous,X,yb+76,T.ss||50,'naskh',cL);return s},
+  s+=td?titre(T.t1,X,y0+302,540,156,cL,cO)+titre(T.t2,X,y0+450,520,142,cL,cO):deux?titre(T.t1,X,y0+142,500,216,cL,cO)+titre(T.t2,X,y0+326,500,196,cL,cO)+mot(T.sous,X,y0+474,46,'naskh',cL):titre(T.t1,X,y0+(T.motif?385:250),560,T.motif?200:300,cL,cO);
+  /* la bande : toujours au même endroit (852 à 970 sur 1200), aussi large que le cadre. Vide dans l'image que l'application reçoit : c'est elle qui y pose le nom, dans la langue de la personne */
+  const yb=852;s+=cadre(94,yb,W-188,118,32);if(T.bande)return s;s+=T.arabe?mot(T.tr,X,yb+76,50,'naskh',cL):legende(T.tr||'',X,yb+59,54,600,cL,true);return s},
  /* 3. la trame d'étoiles et le coufique */
  etoiles(T,q=Q.coran){let s=`<rect width="${W}" height="${H}" fill="${q.fond}"/><path d="${m.trame8(W,H,150)}" fill="none" stroke="${q.marque}" stroke-width="3" opacity=".8"/><rect x="16" y="16" width="${W-32}" height="${H-32}" fill="none" stroke="${q.fond}" stroke-width="34"/>`;
   s+=`<rect x="30" y="30" width="${W-60}" height="${H-60}" fill="none" stroke="${q.lav}" stroke-width="5"/><rect x="45" y="45" width="${W-90}" height="${H-90}" fill="none" stroke="${q.lav}" stroke-width="1.6"/>`;

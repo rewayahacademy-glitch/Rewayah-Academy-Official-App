@@ -46,22 +46,24 @@ al-Baqarah…) ; **60 phrases sur 61** mettent le bon verset en tête, en arabe 
 
 ## Les couvertures
 
-Fabrique : `outils/couvertures/` (voir son `LISEZ-MOI.md`). Trois styles pour toute la collection. **Avis donné au directeur : « la reliure » pour les deux Corans, « le jardin » pour les six autres.** Il a répondu (vers 22 h UTC) : « c'est
-bien mais tu dois ajouter une traduction pour chaque nom en petits caractères sauf si l'app est en arabe, là pas besoin. Utilise des couleurs différentes pour chaque livre. » **Fait dans les trois styles** : une couleur par livre, prise dans la
-table des couvertures de l'application ; le violet reste au Coran. Il n'a pas encore choisi le style.
+**Le style est choisi : « Le jardin »** (le directeur, sur la page de maquettes, 23/12, 22 h 00 UTC). Juste avant, il avait demandé, relayé par le pilote : « c'est bien mais tu dois ajouter une traduction pour chaque nom en petits caractères sauf si l'app est
+en arabe, là pas besoin. Utilise des couleurs différentes pour chaque livre. »
 
-- **Une image par langue** (huit livres, cinq langues) : l'application doit choisir l'image selon la langue de la personne. C'est le seul code que ces couvertures demandent.
-- **Format : 3 sur 4** (1500 sur 2000, webp, 2 Mo au plus). C'est le cadre exact de la bibliothèque (`VignetteRessource.rapport`) : une image plus haute y serait coupée en haut et en bas.
-- L'application sait déjà montrer une image de couverture déposée avec un document ; il lui manque seulement le choix de la langue (ci-dessus).
+- **Les huit images : `outils/couvertures/images/`** (1500 sur 2000, webp, 150 à 205 Ko), une par livre, la même dans toutes les langues et dans les deux thèmes. Chacune garde une bande vide sous le titre arabe.
+- **Le nom traduit est un texte que l'application pose dans cette bande** (décision du pilote) : la place, la taille, la couleur, les mots et les cas où il ne faut pas le poser sont dans `outils/couvertures/POUR-L-APPLICATION.md`. C'est le seul code
+  que ces couvertures demandent ; l'application sait déjà montrer une image déposée avec un document.
+- **Une couleur par livre**, prise dans la table des couvertures de l'application. Le violet reste au Coran : profond pour le Coran complet, clair pour les grands mots.
+- Format 3 sur 4, le cadre exact de la bibliothèque (`VignetteRessource.rapport`) : une image plus haute y serait coupée en haut et en bas.
 - Jamais de page du Coran, de personne ni d'animal sur une couverture. Aucun logo sur celle du Coran.
-- Les titres arabes sont ceux que propose la session des supports ; **le directeur doit les valider** avec le style, ainsi que leurs traductions.
+- Les titres arabes sont ceux que propose la session des supports ; **le directeur doit encore les valider, ainsi que leurs traductions**. L'espagnol et le portugais n'ont été relus par personne.
 - La police de son image ressemble à « خط الثلث المزخرف », partagée sur un forum sans licence écrite : elle n'est pas utilisée. Celle des couvertures, « Zakhrfa », vient du complexe du roi Fahd à Médine : usage, copie et diffusion libres,
   vente et modification interdites.
+- Pour refaire une image : `outils/couvertures/LISEZ-MOI.md`.
 
-## La page de maquettes, à montrer au directeur (23/12, 22 h UTC)
+## La page de maquettes
 
-https://claude.ai/artifact/QQLi96Ni3nwZV9itQMjUFc : le catalogue (élève, famille, enseignant ; téléphone et ordinateur), un livre à lire, le même en jeu, le livre partagé en classe, et quatre habillages de couvertures avec « Je choisis ce
-style ». Son choix se lit dans le document `choix/couvertures` de cette page. Ce qui est vrai et ce qui est dessiné, et comment la refaire : `outils/maquettes-livres/LISEZ-MOI.md`.
+https://claude.ai/artifact/QQLi96Ni3nwZV9itQMjUFc : le catalogue avec les nouvelles couvertures (élève, famille, enseignant ; téléphone et ordinateur), une couverture dans les cinq langues, un livre à lire, le même en jeu, le livre partagé
+en classe. Ce qui est vrai et ce qui est dessiné, et comment la refaire : `outils/maquettes-livres/LISEZ-MOI.md`.
 
 ## Pas encore vérifié
 

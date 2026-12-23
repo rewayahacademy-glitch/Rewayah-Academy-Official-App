@@ -4,7 +4,7 @@ Demandée par le directeur (relayée par le pilote, 23/12/2026) : « j'attends t
 
 Page privée, sur le compte du directeur : https://claude.ai/artifact/QQLi96Ni3nwZV9itQMjUFc (`bd847132-a152-4eec-8e0b-43c330b6d48b`). Images fixes. Rien n'est en ligne dans l'application.
 
-**Son choix de couverture** est gardé sur cette page : document `choix/couvertures`, champ `style` = `conseil` (reliure pour les deux Corans, jardin pour les six autres), `reliure`, `jardin` ou `lettre`.
+**Son choix de couverture : « Le jardin »** (document `choix/couvertures` de cette page, 23/12/2026, 22 h 00 UTC). La page ne montre plus que ce style, avec une couleur par livre et le nom posé dans la bande.
 
 ## Ce qui est vrai, ce qui est dessiné
 
@@ -20,12 +20,12 @@ Page privée, sur le compte du directeur : https://claude.ai/artifact/QQLi96Ni3n
 
 ```bash
 export NODE_PATH=/opt/node22/lib/node_modules
-node ../couvertures/collection.cjs <png> 1 tous fr      # puis les convertir en webp, un seul dossier : <couvertures webp>/<style>-<livre>.webp
-node ecrans.cjs <copie de l'application> <couvertures webp> <ecrans> <classe/lettres-enfants-prof.webp>
+node ecrans.cjs <copie de l'application> <ecrans> <classe/lettres-enfants-prof.webp>   # les couvertures viennent de ../couvertures/images
 node lire.cjs <dossier de l'essai construit> <ecrans>
-python3 images.py <ecrans> <captures du jeu> <classe> <page>/images   # et langue-<fr|en|es|pt|ar>.webp : une couverture dans les cinq langues
+node ../couvertures/collection.cjs <apercus> 1 jardin toutes
+python3 images.py <ecrans> <captures du jeu> <classe> <apercus> <page>/images
 cp page.html <page>/index.html          # et DM Sans, Plus Jakarta Sans dans <page>/polices/
-node voir.cjs <page> <vues>             # quatre tailles, clair et sombre, agrandir, choisir ; doit finir par « erreurs [] »
+node voir.cjs <page> <vues>             # quatre tailles, clair et sombre, agrandir ; doit finir par « erreurs [] »
 ```
 
-Les images ne sont pas dans ce dépôt. S'il choisit un autre style : `STYLE=jardin node ecrans.cjs …` (ou `reliure`, `lettre`), puis la suite ; garder les mêmes noms de fichiers, la fabrique du film des parents lit ces images par leur nom.
+Les captures ne sont pas dans ce dépôt. Garder les noms des fichiers : la fabrique du film des parents lit ces images par leur nom.

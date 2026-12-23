@@ -2,7 +2,7 @@
 
   python3 batir.py <sortie> <couvertures> <livres>
 
-<couvertures> : les images de `../couvertures/collection.cjs`, le dossier d'une langue (<dossier>/fr : reliure-moushaf.png, jardin-lettres.png…).
+<couvertures> : les images de `../couvertures/collection.cjs`, le dossier d'une langue (<dossier>/fr : jardin-moushaf.png, jardin-lettres.png…).
 <livres> : un dossier par livre, exporté par la session des supports (001.png à 008.png, livre.json). Rien de tout cela ne se range dans le dépôt.
 """
 import glob, json, os, shutil, subprocess, sys
@@ -18,8 +18,7 @@ def webp(src, dst, largeur, qualite):
 pages = [p for f in sorted(glob.glob(LIVRES + "madina15-p*.json")) for p in json.load(open(f, encoding="utf-8"))["donnees"]]; assert len(pages) == 604
 madina = json.load(open(glob.glob(LIVRES + "madina15-sommaire-*.json")[0], encoding="utf-8")); tanzil = json.load(open(glob.glob(LIVRES + "tanzil-sommaire-*.json")[0], encoding="utf-8"))
 NOMS = {"moushaf": None, "amma": "coran", "lettres": "lettres", "voyelles": "voyelles", "lire": "lecture", "ablutions": "ablutions", "priere": "priere", "invocations": "invocations"}
-for style in ("reliure", "jardin", "lettre"):
-    for k in NOMS: webp(f"{couvertures}/{style}-{k}.png", f"{sortie}/couv/{style}-{k}.webp", 600, 84)
+for k in NOMS: webp(f"{couvertures}/jardin-{k}.png", f"{sortie}/couv/jardin-{k}.webp", 600, 86)
 en_pages = {}
 for k, d in NOMS.items():
     if not d: continue
