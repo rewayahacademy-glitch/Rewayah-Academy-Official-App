@@ -1,4 +1,5 @@
 import '../i18n/strings.g.dart';
+import '../magasin/version_magasin.dart';
 import '../tc_groupe/libelles_tc_groupe.dart';
 import '../tc_horloge/mon_horloge.dart' show heureChezMoi;
 import 'disponibilite_observation.dart';
@@ -28,7 +29,10 @@ String libelleRefusObservation(
     t.tc.observation.refus.seanceNonActive,
   MotifRefusObservation.horsFenetre => t.tc.observation.refus.horsFenetre,
   MotifRefusObservation.placeEleve => t.tc.observation.refus.placeEleve,
-  MotifRefusObservation.accesSuspendu => t.tc.observation.refus.accesSuspendu,
+  MotifRefusObservation.accesSuspendu =>
+    VersionMagasin.active
+        ? t.magasin.acces.observation
+        : t.tc.observation.refus.accesSuspendu,
 };
 
 /// Le message qui correspond a une fin de visite.
@@ -126,8 +130,12 @@ String visitesRestantesLisible({required int restantes, required int max}) {
       phrase: d.placeEleve,
     ),
     MotifIndisponibilite.accesSuspendu => (
-      titre: d.accesSuspenduTitre,
-      phrase: d.accesSuspendu,
+      titre: VersionMagasin.active
+          ? t.magasin.acces.titre
+          : d.accesSuspenduTitre,
+      phrase: VersionMagasin.active
+          ? t.magasin.acces.observation
+          : d.accesSuspendu,
     ),
     MotifIndisponibilite.enfantAbsent => (
       titre: d.enfantAbsentTitre,

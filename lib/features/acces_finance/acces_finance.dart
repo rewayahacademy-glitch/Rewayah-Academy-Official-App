@@ -29,18 +29,23 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_acces_foyer.dart';
+import '../../core/communications/modeles_communication.dart' show TypeObjetLie;
 import '../../core/finance/finances_profil.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/bandeau_attention.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pastille_financiere.dart';
 import '../../core/widgets/status_pill.dart';
+import '../com_messages/entree_messages_contexte.dart';
 import '../compte/donnees_compte.dart' show accesFoyerProvider, dateLongue;
 import '../foyer/finances_foyer.dart' show financesFoyerProvider;
 
@@ -243,6 +248,8 @@ String? phraseConservation(FinancesProfil finances) {
 String? phrasePlace(AccesBeneficiaire? acces, {String? prenom}) {
   final EtatPlace? place = acces?.place;
   if (place == null) return null;
+  // La version des magasins dit la pause, jamais sa cause ni quoi payer.
+  if (VersionMagasin.active && place.ferme) return phrasePause(prenom);
   final DateTime? jour = acces?.datePlace;
   final String? date = jour == null ? null : dateLongue(jour);
   return switch ((place, prenom, date)) {
@@ -267,6 +274,13 @@ String? phrasePlace(AccesBeneficiaire? acces, {String? prenom}) {
     (EtatPlace.reactivee, null, null) => t.argent.acces.reactiveAdulteSansDate,
   };
 }
+
+/// Ce que la version des magasins dit d'un acces ferme, a la place de la cause
+/// et du paiement : l'acces de [prenom] (ou le sien) est en pause, un message a
+/// ete envoye.
+String phrasePause(String? prenom) => prenom == null
+    ? t.magasin.acces.soi
+    : t.magasin.acces.tuteur(dePrenom: deDevant(prenom));
 
 /// Le bandeau de la place pour le tuteur ou l'adulte autonome : « Accès
 /// suspendu » (place liberee) ou « Accès réactivé ». Rien sans etat de place
@@ -299,7 +313,8 @@ class BandeauPlace extends StatelessWidget {
     final bool suspendu = acces.place.ferme;
     // Le paiement du mois manque : le tuteur (ou l'adulte autonome) peut le
     // regler d'ici, vers la recharge existante. Jamais montre a l'enfant.
-    final Widget? payer = acces.place == EtatPlace.suspenduPaiement
+    final Widget? payer =
+        acces.place == EtatPlace.suspenduPaiement && !VersionMagasin.active
         ? LienFleche(
             key: payerKey,
             libelle: t.adulte.recharge.payerSeul,
@@ -321,14 +336,54 @@ class BandeauPlace extends StatelessWidget {
             },
           )
         : null;
-    return BandeauAttention(
+    final Widget bandeau = BandeauAttention(
       key: suspendu ? suspenduKey : reactiveKey,
       titre: suspendu
-          ? t.argent.acces.suspenduTitre
+          ? (VersionMagasin.active
+                ? t.magasin.acces.titre
+                : t.argent.acces.suspenduTitre)
           : t.argent.acces.reactiveTitre,
       message: phrasePlace(acces, prenom: prenom) ?? '',
       ton: suspendu ? TonEtat.avertissement : TonEtat.succes,
       action: payer,
+    );
+    return suspendu && VersionMagasin.active
+        ? AvecEcrireAcademie(bandeau: bandeau)
+        : bandeau;
+  }
+}
+
+/// Un acces en pause dans la version des magasins : le [bandeau], puis de quoi
+/// ecrire a l'academie, par la conversation que le serveur ouvre deja sur le
+/// dossier de la personne. Rien ne dit d'aller payer ailleurs.
+///
+/// Sans conversation possible (le serveur n'en rend pas), le bandeau reste
+/// seul. Jamais montre a un enfant.
+class AvecEcrireAcademie extends ConsumerWidget {
+  /// Cree le bloc.
+  const AvecEcrireAcademie({required this.bandeau, super.key});
+
+  /// Le bandeau de la pause.
+  final Widget bandeau;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String? moi = ref.watch(
+      sessionProvider.select((SessionState s) => s.profileId),
+    );
+    if (moi == null) return bandeau;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        bandeau,
+        EntreeMessagesContexte(
+          type: TypeObjetLie.dossier,
+          objetId: moi,
+          liste: Routes.tuteurMessages,
+          ecartAvant: Ecart.vLg,
+        ),
+      ],
     );
   }
 }
@@ -367,12 +422,21 @@ class BandeauAccesAdulte extends StatelessWidget {
   static const Key cle = Key('acces.adulte.ferme');
 
   @override
-  Widget build(BuildContext context) => BandeauAttention(
-    key: cle,
-    titre: t.argent.acces.seancesFermeesTitre,
-    message: t.argent.acces.adulteSeancesFermees,
-    ton: TonEtat.accent,
-  );
+  Widget build(BuildContext context) => VersionMagasin.active
+      ? AvecEcrireAcademie(
+          bandeau: BandeauAttention(
+            key: cle,
+            titre: t.magasin.acces.titre,
+            message: phrasePause(null),
+            ton: TonEtat.accent,
+          ),
+        )
+      : BandeauAttention(
+          key: cle,
+          titre: t.argent.acces.seancesFermeesTitre,
+          message: t.argent.acces.adulteSeancesFermees,
+          ton: TonEtat.accent,
+        );
 }
 
 /// La copie de l'enfant quand ses seances sont fermees : neutre, sans cause,

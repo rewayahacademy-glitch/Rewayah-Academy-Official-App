@@ -7,8 +7,25 @@
          l'application les porte elle-meme (phase 0c1, chantier Tuteur V1). -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <!-- Internet : la version de developpement le recevait toute seule, la
+         version publiee n'en avait pas (MAGASINS-1223). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- La salle (LiveKit) : le micro, le choix du haut-parleur et l'ecouteur
+         sans fil. Rien d'autre : ni stockage, ni position, ni contacts. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- allowBackup : la session est gardee chiffree avec une cle qui ne quitte
+         pas le telephone ; une sauvegarde rendrait un coffre illisible. -->
     <application
-        android:label="rewayah_academy"
+        android:label="Rewayah Academy"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -31,6 +48,18 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Un lien de l'application (courriel de connexion, invitation)
+                 s'ouvre dans l'application. Android le verifie par
+                 https://app.rewayahacademy.com/.well-known/assetlinks.json,
+                 a poser une fois la cle de signature connue
+                 (docs/current/MAGASINS/00-LIRE-D-ABORD.md). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="app.rewayahacademy.com"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

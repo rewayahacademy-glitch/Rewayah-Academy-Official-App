@@ -16,6 +16,7 @@ import '../../core/capacites/port_support.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/marque/contact_academie.dart';
 import '../../core/preferences/preferences_locales.dart';
 import '../../core/push/port_push.dart';
@@ -36,6 +37,7 @@ import 'donnees_compte.dart' show valeurConnexion;
 /// du Compte.
 final FutureProvider<bool> notificationsAutoriseesProvider =
     FutureProvider.autoDispose<bool>((Ref ref) async {
+      if (!VersionMagasin.notificationsAppareil) return false;
       try {
         return (await ref.watch(reglagesPushProvider.future)).serveur.autorise;
       } on Object {

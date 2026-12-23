@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../magasin/version_magasin.dart';
 import 'montant.dart';
 
 /// Les prix mensuels publics, hors taxes, de la politique en vigueur.
@@ -73,6 +74,8 @@ final Provider<PortTarifsPublics> portTarifsPublicsProvider =
 /// carte n'a alors pas de ligne de prix).
 final FutureProvider<PrixPublics?> prixPublicsProvider =
     FutureProvider<PrixPublics?>((Ref ref) async {
+      // La version des magasins ne montre aucun prix : il n'est pas demande.
+      if (VersionMagasin.active) return null;
       try {
         return prixDepuisTarifs(
           await ref.watch(portTarifsPublicsProvider).lire(),

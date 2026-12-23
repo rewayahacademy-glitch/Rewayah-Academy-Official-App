@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/offres/contre_proposition_famille.dart';
 import '../../core/offres/port_suivi_demandes.dart';
 import '../../core/theme/app_palette.dart';
@@ -46,7 +47,9 @@ class _RetraitDemandeEtat extends ConsumerState<RetraitDemande> {
     final bool confirme = await ConfirmDestructive.demander(
       context,
       question: mots.question(dePrenom: dePrenom),
-      consequence: mots.consequence,
+      consequence: VersionMagasin.active
+          ? t.magasin.retraitDemande
+          : mots.consequence,
       libelleConfirmer: mots.confirmer,
       libelleAnnuler: mots.garder,
     );

@@ -10,6 +10,7 @@ import '../../../core/accessibilite/mode_accessibilite.dart';
 import '../../../core/domain/enums.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/i18n/villes_fuseau.dart';
+import '../../../core/magasin/version_magasin.dart';
 import '../../../core/offres/offre_horaire.dart';
 import '../../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../../core/theme/app_mouvement.dart';
@@ -813,8 +814,11 @@ CoquilleOnboarding interludeRecap(
               children: <Widget>[
                 Text(r.direction, style: textes.bodyMedium),
                 Ecart.vSm,
-                Text(r.rembourse, style: textes.bodyMedium),
-                Ecart.vSm,
+                // La version des magasins ne parle pas de payer.
+                if (!VersionMagasin.active) ...<Widget>[
+                  Text(r.rembourse, style: textes.bodyMedium),
+                  Ecart.vSm,
+                ],
                 Text(r.corriger, style: textes.bodyMedium),
               ],
             ),

@@ -213,6 +213,7 @@ import 'core/import_inscriptions/port_import_inscriptions.dart';
 import 'core/import_inscriptions/port_reclamation_preinscription.dart';
 import 'core/import_inscriptions/reclamation_preinscription_supabase.dart';
 import 'core/livres/prechargement_livres.dart';
+import 'core/magasin/version_magasin.dart';
 import 'core/mesure/entonnoir.dart';
 import 'core/mesure/entonnoir_lecture.dart';
 import 'core/mouvement/retour_navigateur.dart';
@@ -390,7 +391,79 @@ final TelechargementSupabase _ouvertureBibliotheque = TelechargementSupabase(
   _versionsBibliotheque,
 );
 
+/// L'argent des familles : ce qu'elles doivent, paient et ont paye, les prix,
+/// et ce que la direction en regle. La version des magasins n'en branche aucun
+/// port : les ports par defaut rendent « indisponible », et l'application n'y
+/// lit ni prix ni montant (`VersionMagasin`).
+List<Override> _surchargesArgentDesFamilles() => <Override>[
+  // VT-PAIEMENT : le premier mois paye des l'envoi d'une demande de creneau.
+  portGarantieDemandeProvider.overrideWithValue(
+    GarantieDemandeSupabase(Supabase.instance.client),
+  ),
+  portMesFinancesProvider.overrideWithValue(
+    MesFinancesSupabase(Supabase.instance.client),
+  ),
+  // La dette de la famille, lue par `ma_dette_famille()`.
+  portDetteFamilleProvider.overrideWithValue(
+    DetteFamilleSupabase(Supabase.instance.client),
+  ),
+  portPaiementsFoyerProvider.overrideWithValue(
+    PaiementsFoyerSupabase(Supabase.instance.client),
+  ),
+  // Politique commerciale versionnee : lecture par la direction et la
+  // comptabilite, publication par la direction en double verification.
+  portPolitiquesCommercialesProvider.overrideWithValue(
+    PolitiquesCommercialesSupabase(Supabase.instance.client),
+  ),
+  // Ce qu'une famille lit de la politique (TRANSPARENCE, migration
+  // 20261031100000) : tarifs publics, essai, remises, moyens de paiement et
+  // repartition en pourcentages ; ni paie, ni marge, ni budget.
+  portPolitiqueFamilleProvider.overrideWithValue(
+    PolitiqueFamilleSupabase(Supabase.instance.client),
+  ),
+  // Saisie des paiements recus (FAC-C-01, migration 20261017172000) : la
+  // direction et la comptabilite, attribues a un eleve.
+  // Recharge des familles payee chez Stripe (FI-BR-06, migration
+  // 20261018100000, fonctions `recharge-payer` et `stripe-webhook`) : le
+  // chemin par defaut ; la saisie a la main reste un recours.
+  portRechargeFoyerProvider.overrideWithValue(
+    RechargeFoyerSupabase(
+      Supabase.instance.client,
+      // H19-F (S1-02) : payee depuis l'espace de l'eleve adulte, la
+      // recharge y ramene (la route courante est dans le `#`).
+      adresseRetour: () => adresseApplication(
+        resultatApresPaiement(
+          Uri.base.fragment,
+          RechargeFoyerSupabase.marqueCommande,
+        ),
+      ),
+      ouvrirPage: ouvrirPagePaiement,
+    ),
+  ),
+  portPaiementsSaisisProvider.overrideWithValue(
+    PaiementsSaisisSupabase(Supabase.instance.client),
+  ),
+  portTarifsParticuliersProvider.overrideWithValue(
+    TarifsParticuliersSupabase(Supabase.instance.client),
+  ),
+  // « Rembourser » de la direction (FN-115c, migration 20261105100000 et
+  // fonction Edge remboursement-stripe) : montant propose et plafond arretes
+  // par le serveur.
+  portRemboursementsDirectionProvider.overrideWithValue(
+    RemboursementsDirectionSupabase(Supabase.instance.client),
+  ),
+  // Validations de la direction : un paiement saisi par la comptabilite est
+  // credite apres validation.
+  portValidationsFinanceProvider.overrideWithValue(
+    ValidationsFinanceSupabase(Supabase.instance.client),
+  ),
+  portSeriesTresorerieProvider.overrideWithValue(
+    SeriesTresorerieSupabase(Supabase.instance.client),
+  ),
+];
+
 List<Override> _surchargesAppReelle() => <Override>[
+  if (!VersionMagasin.active) ..._surchargesArgentDesFamilles(),
   // Defaut 1.8 : le brouillon de l'inscription se garde sur l'appareil le
   // temps de l'inscription (un rechargement ne perd plus le prenom).
   persistanceBrouillonProvider.overrideWithValue(true),
@@ -729,10 +802,6 @@ List<Override> _surchargesAppReelle() => <Override>[
   portSuiviDemandesProvider.overrideWithValue(
     DemandesSuiviSupabase(Supabase.instance.client),
   ),
-  // VT-PAIEMENT : le premier mois paye des l'envoi d'une demande de creneau.
-  portGarantieDemandeProvider.overrideWithValue(
-    GarantieDemandeSupabase(Supabase.instance.client),
-  ),
   // VT-F : « Choisir la classe », la vitrine des classes pour la famille.
   portVitrineProvider.overrideWithValue(
     VitrineSupabase(Supabase.instance.client),
@@ -909,9 +978,6 @@ List<Override> _surchargesAppReelle() => <Override>[
   portEnseignantsProvider.overrideWithValue(
     EnseignantsSupabase(Supabase.instance.client),
   ),
-  portSeriesTresorerieProvider.overrideWithValue(
-    SeriesTresorerieSupabase(Supabase.instance.client),
-  ),
   // Finance hors administration (BF1, migrations 20261017160000 et
   // 20261017160100) : revenus de l'enseignant connecte, finances de l'eleve
   // adulte sur son profil, finance et paiements du foyer pour le titulaire.
@@ -933,16 +999,6 @@ List<Override> _surchargesAppReelle() => <Override>[
   portExamensPaieProvider.overrideWithValue(
     ExamensPaieSupabase(Supabase.instance.client),
   ),
-  portMesFinancesProvider.overrideWithValue(
-    MesFinancesSupabase(Supabase.instance.client),
-  ),
-  // La dette de la famille, lue par `ma_dette_famille()`.
-  portDetteFamilleProvider.overrideWithValue(
-    DetteFamilleSupabase(Supabase.instance.client),
-  ),
-  portPaiementsFoyerProvider.overrideWithValue(
-    PaiementsFoyerSupabase(Supabase.instance.client),
-  ),
   // Acces des eleves : suspension pour paiement le jour fixe par la politique ;
   // l'enfant n'en lit jamais la cause.
   portAccesFoyerProvider.overrideWithValue(
@@ -950,39 +1006,6 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portMonAccesProvider.overrideWithValue(
     MonAccesSupabase(Supabase.instance.client),
-  ),
-  // Politique commerciale versionnee : lecture par la direction et la
-  // comptabilite, publication par la direction en double verification.
-  portPolitiquesCommercialesProvider.overrideWithValue(
-    PolitiquesCommercialesSupabase(Supabase.instance.client),
-  ),
-  // Ce qu'une famille lit de la politique (TRANSPARENCE, migration
-  // 20261031100000) : tarifs publics, essai, remises, moyens de paiement et
-  // repartition en pourcentages ; ni paie, ni marge, ni budget.
-  portPolitiqueFamilleProvider.overrideWithValue(
-    PolitiqueFamilleSupabase(Supabase.instance.client),
-  ),
-  // Saisie des paiements recus (FAC-C-01, migration 20261017172000) : la
-  // direction et la comptabilite, attribues a un eleve.
-  // Recharge des familles payee chez Stripe (FI-BR-06, migration
-  // 20261018100000, fonctions `recharge-payer` et `stripe-webhook`) : le
-  // chemin par defaut ; la saisie a la main reste un recours.
-  portRechargeFoyerProvider.overrideWithValue(
-    RechargeFoyerSupabase(
-      Supabase.instance.client,
-      // H19-F (S1-02) : payee depuis l'espace de l'eleve adulte, la
-      // recharge y ramene (la route courante est dans le `#`).
-      adresseRetour: () => adresseApplication(
-        resultatApresPaiement(
-          Uri.base.fragment,
-          RechargeFoyerSupabase.marqueCommande,
-        ),
-      ),
-      ouvrirPage: ouvrirPagePaiement,
-    ),
-  ),
-  portPaiementsSaisisProvider.overrideWithValue(
-    PaiementsSaisisSupabase(Supabase.instance.client),
   ),
   // Socle Dart : les capacites de la direction lues sur
   // `public.mes_capacites()` (aucun ecran ne les lit encore).
@@ -999,24 +1022,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   portVersementsPaieProvider.overrideWithValue(
     VersementsPaieSupabase(Supabase.instance.client),
   ),
-  portTarifsParticuliersProvider.overrideWithValue(
-    TarifsParticuliersSupabase(Supabase.instance.client),
-  ),
-  // « Rembourser » de la direction (FN-115c, migration 20261105100000 et
-  // fonction Edge remboursement-stripe) : montant propose et plafond arretes
-  // par le serveur.
-  portRemboursementsDirectionProvider.overrideWithValue(
-    RemboursementsDirectionSupabase(Supabase.instance.client),
-  ),
   // Paie des enseignants par mois (B2.5, migration 20261102200000) : lecture
   // seule, direction et comptabilite ; montants arretes par le serveur.
   portObligationsPayablesProvider.overrideWithValue(
     ObligationsPayablesSupabase(Supabase.instance.client),
-  ),
-  // Validations de la direction : un paiement saisi par la comptabilite est
-  // credite apres validation.
-  portValidationsFinanceProvider.overrideWithValue(
-    ValidationsFinanceSupabase(Supabase.instance.client),
   ),
   // N3, S2 : la pause programmee de la classe, sur les cinq fonctions `pause_*`
   // de `20261012061517_x2_22_pause_seance.sql`.

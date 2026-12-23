@@ -9,6 +9,7 @@ import '../../core/finance/explication_recharge.dart' show nomDuMois;
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -121,6 +122,10 @@ class PrixCoursIndividuel extends ConsumerWidget {
         );
       }
       return const SizedBox.shrink();
+    }
+    // La version des magasins dit le format, jamais le prix.
+    if (VersionMagasin.active) {
+      return LigneCleValeur(cle: i.formatTitre, valeur: i.nom);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

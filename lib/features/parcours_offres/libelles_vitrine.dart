@@ -3,6 +3,7 @@
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/vitrine.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -120,7 +121,7 @@ String phraseRefus(
         ? t.vitrine.prerequis.dejaClasseSoi
         : t.vitrine.prerequis.dejaClasse(prenom: prenom),
   RefusChoixVitrine.compteNonValide => t.vitrine.prerequis.compte,
-  RefusChoixVitrine.familleEnDette => t.vitrine.prerequis.dette,
+  RefusChoixVitrine.familleEnDette => phraseDemandeEnPause(),
   RefusChoixVitrine.photoManquante =>
     soi
         ? t.vitrine.prerequis.photoSoi
@@ -144,7 +145,7 @@ String? phrasePrerequisBloquant(
   bool soi = false,
 }) => switch (p) {
   PrerequisVitrine.ficheACompleter || PrerequisVitrine.photoManquante => null,
-  PrerequisVitrine.familleEnDette => t.vitrine.prerequis.dette,
+  PrerequisVitrine.familleEnDette => phraseDemandeEnPause(),
   PrerequisVitrine.compteNonValide => t.vitrine.prerequis.compte,
   PrerequisVitrine.dossierAVerifier => t.vitrine.prerequis.dossier,
   PrerequisVitrine.pasEncoreAccepte =>
@@ -194,3 +195,8 @@ String? nomLangueVitrine(String? code, List<LangueCours> lues) {
       ?.nom;
   return lu == null || lu.isEmpty ? null : lu.toLowerCase();
 }
+
+/// Une famille qui doit encore un mois : la version des magasins dit la pause,
+/// jamais le paiement.
+String phraseDemandeEnPause() =>
+    VersionMagasin.active ? t.magasin.acces.demande : t.vitrine.prerequis.dette;

@@ -7,6 +7,7 @@ import '../../../core/foyer/selection_eleve.dart';
 import '../../../core/i18n/elision.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
+import '../../../core/magasin/version_magasin.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/bandeau_attention.dart';
@@ -109,6 +110,15 @@ class _Acces extends ConsumerWidget {
           )
         : !fermeSansRegulariser
         ? place
+        : VersionMagasin.active
+        ? AvecEcrireAcademie(
+            bandeau: BandeauAttention(
+              key: AccesElevePage.bandeauFermeKey,
+              titre: t.magasin.acces.titre,
+              message: phrasePause(profil.prenom),
+              ton: TonEtat.accent,
+            ),
+          )
         : BandeauAttention(
             key: AccesElevePage.bandeauFermeKey,
             titre: t.argent.acces.seancesFermeesTitre,
@@ -194,7 +204,9 @@ class _Acces extends ConsumerWidget {
                 if (acces?.place.ferme ?? false)
                   StatusPill(
                     key: AccesElevePage.pastilleSuspenduKey,
-                    libelle: t.argent.acces.pastilleSuspendu,
+                    libelle: VersionMagasin.active
+                        ? t.magasin.acces.pastille
+                        : t.argent.acces.pastilleSuspendu,
                     ton: TonEtat.avertissement,
                   )
                 else if (regulariser)

@@ -15,6 +15,7 @@ import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -268,7 +269,10 @@ class _Corps extends StatelessWidget {
     // Le plafond d'un montant fixe pour une seance, en unite mineure, dit dans
     // la devise de reference. Sans l'une ou l'autre (serveur d'avant le lot),
     // la ligne n'est pas montree.
-    final Montant? plafond = _montantDe(valeurs, clePaieSeanceMontantMax);
+    // La version des magasins ne montre aucun montant.
+    final Montant? plafond = VersionMagasin.active
+        ? null
+        : _montantDe(valeurs, clePaieSeanceMontantMax);
     // Quand un enseignant est paye pour une seance. Un serveur d'avant H13 ne
     // rend pas les trois cles nouvelles, et n'y lit pas la duree des enfants :
     // aucune ligne, plutot qu'une phrase que la paie ne tiendrait pas.
@@ -323,7 +327,8 @@ class _Corps extends StatelessWidget {
     // mois dans les reglages de l'admin ») : les mois qu'une famille peut
     // payer en une fois, en fin de page (rien d'existant ne se deplace). Un
     // serveur d'avant H22 ne rend pas la cle : la section n'est pas montree.
-    final List<Widget> paiementFamilles = absentes.contains(clePaiementMoisMax)
+    final List<Widget> paiementFamilles =
+        VersionMagasin.active || absentes.contains(clePaiementMoisMax)
         ? const <Widget>[]
         : _sectionPaiementFamilles(
             textes,

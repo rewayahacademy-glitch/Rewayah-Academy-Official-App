@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/contrats/contrats.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/router/routes.dart';
 import '../../core/widgets/bandeau_attention.dart';
 import '../../core/widgets/groupe_reglages.dart';
@@ -26,11 +27,17 @@ const Key cleLigneContrat = ValueKey<String>('compte-contrat');
 /// La cle du bandeau.
 const Key cleAttenteContrat = ValueKey<String>('compte-contrat-attente');
 
+/// Le contrat d'une famille porte ses prix : la version des magasins ne le
+/// montre pas. Celui d'un enseignant ne vend rien : il reste ouvert.
+bool contratFermeEnMagasin(SorteContratComplet? sorte) =>
+    VersionMagasin.active && sorte == SorteContratComplet.famille;
+
 EtatContrat? _etat(WidgetRef ref) {
   final AsyncValue<EtatContrat> lu = ref.watch(
     contratProvider(langueDeLecture()),
   );
-  return lu.hasError ? null : lu.value;
+  final EtatContrat? etat = lu.hasError ? null : lu.value;
+  return contratFermeEnMagasin(etat?.sorte) ? null : etat;
 }
 
 void _ouvrir(BuildContext context) =>
