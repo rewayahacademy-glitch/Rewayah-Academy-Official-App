@@ -6,7 +6,7 @@ Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la pag
 
 **Ce qui est prêt.** Trois outils gratuits sont installés et ont marché ici, sur une vraie vidéo d'essai (`exemples/essai-remotion-chatterbox.mp4`, 5 secondes, format story) :
 
-- **L'animation** : c'est l'outil qui fait le gros du travail. La vidéo de CENIT n'est pas faite par une IA qui invente des images : ce sont des cartes, des textes et des icônes qui bougent proprement. C'est exactement ce que demande notre style (aplats violets, arches, Bab qui saute). On le fait avec Remotion. **Licence, à trancher (23/12/2026)** : gratuit pour une personne seule, une société de trois employés au plus ou une organisation sans but lucratif ; au-delà, licence payante (25 $ par mois et par personne, ou 100 $ par mois au moins si la fabrication est automatisée, comme ici). Aucune licence n'a été prise. Le pilote des sessions pose la question au directeur.
+- **L'animation** : c'est l'outil qui fait le gros du travail. La vidéo de CENIT n'est pas faite par une IA qui invente des images : ce sont des cartes, des textes et des icônes qui bougent proprement. C'est exactement ce que demande notre style (aplats violets, arches, Bab qui saute). On le fait avec Remotion. **Licence, relue à la source le 23/12/2026** : gratuit à trois personnes, payant dès la quatrième, enseignants payés compris (texte cité plus bas, « Licence de l'outil de montage »).
 - **La voix off** : Chatterbox, l'outil cité dans la vidéo. Il parle français, il marche sans carte graphique, et il peut reprendre une voix à partir de quelques secondes d'enregistrement.
 - **Les sous-titres** : ils sont écrits automatiquement à partir de la voix, mot par mot, comme dans la vidéo de CENIT.
 
@@ -45,6 +45,12 @@ Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la pag
 Notes :
 
 - `faster-whisper` 1.2.1 casse avec la version de PyAV installée (`metadata_errors`) : `sous_titres.py` lit le wav lui-même ; convertir d'abord en mono 16 kHz.
+- **Licence de l'outil de montage (Remotion, version 4.0.550, relue le 23/12/2026).** Le texte livré avec l'outil (`studio/node_modules/remotion/LICENSE.md`) donne l'usage gratuit, commerce compris, à « an individual », « a for-profit
+  organization with up to 3 employees » et « a non-profit or not-for-profit organization ». Il ne dit pas qui est un « employee ». La page de questions de l'éditeur (remotion.dev/docs/license/faq) compte des personnes : « an organization or
+  team of individuals with up to 3 people », « as long as your total headcount is 3 or less ». Les conditions de la version 5, pas encore en vigueur, précisent : « Headcount means all personnel, regardless of whether they use the Remotion
+  Software », temps partiel et indépendants compris. **Donc : trois fondateurs, c'est permis ; dès la quatrième personne, un enseignant payé compris, il faut payer.** Prix affichés : 25 $ par mois et par personne qui fabrique elle-même
+  (« AI agents. Only the people using them need a Seat »), 100 $ par mois au moins quand un programme lance les vidéos (« owning code that programmatically calls […] npx remotion render »), ce que fait notre fabrique. Rien n'oblige à
+  retirer une vidéo faite avant. Aucune licence n'a été prise ; ne pas contacter l'éditeur (pilote des sessions, 23/12).
 - **D'où viennent les voix des vidéos courtes (vérifié le 23/12/2026).** Aujourd'hui, dans les 116 vidéos : Khadija = `developpeuse-3.wav`, Bilal = `fabieng-enhanced-v2.wav`, dépôt public `kyutai/tts-voices`,
   dossier `unmute-prod-website`. L'éditeur écrit : « our own recordings and you may use them as CC0 ». Ce sont donc des enregistrements de vraies personnes, libres de droits, commerce compris ; nous n'avons pas
   d'accord signé d'elles, seulement cette permission publique. Le modèle Kyutai TTS 1.6B est en CC-BY 4.0. Mesuré : ressemblance de 0,85 à 0,94 avec ces deux voix, jamais plus de 0,75 avec les anciennes.

@@ -59,12 +59,14 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
   ligne. L'encadré s'en va quand elles ont toutes une réponse. À la prochaine fournée, remplacer la liste.
 - **D'où viennent les voix** (preuves et mesures : `outils/video/README.md`) : les 116 vidéos emploient deux voix libres de Kyutai. Les anciennes, `jessica_ref24` et `ref_b`, viennent de l'outil Piper ;
   elles ne sont que dans les premières versions du 21/12, jamais publiées. **Ne plus les employer.**
-- **La licence de l'outil de montage n'est pas réglée** (`outils/video/README.md`). Le pilote pose la question au directeur ; **ne pas contacter l'éditeur**. Jeudi soir : textes et voix seulement,
-  **aucune vidéo calculée**, jusqu'à la réponse ou jusqu'au moteur libre que prépare la session de la mini-série.
+- **La licence de l'outil de montage** : gratuite à trois personnes, payante dès la quatrième, enseignants payés compris (`outils/video/README.md`). Le directeur a répondu : trois fondateurs aujourd'hui, des
+  salariés vont arriver. **Aucune vidéo calculée** jusqu'à la réponse du pilote ou jusqu'au moteur libre que prépare la session de la mini-série ; **ne pas contacter l'éditeur**.
+- **Aucune nouvelle vidéo sur un texte qui n'est pas passé par le pilote** (le directeur, 23/12 : « les gens ne vont jamais abandonner Netflix pour les versions actuelles »). Une session « Écriture » écrit les scénarios ; elle lit la page
+  du directeur pour apprendre ses goûts : ne pas changer la page sans prévenir le pilote. Au 23/12, aucun texte n'attend : les 116 sont fabriqués. **La douzaine de jeudi ne s'écrit donc pas ici, sauf ordre du pilote.** Ce qui est déjà programmé ne change pas.
 - **La promesse de la 93** (lire un prénom des commentaires) : à tenir dans la douzaine de jeudi s'il y a un vrai commentaire ; sinon le dire au pilote. Jamais ce prénom dans le dépôt.
 - **L'image « Comment ça marche ? » n'est épinglée nulle part** (vérifié le 23/12 dans Metricool et Buffer : Facebook, Instagram, TikTok ; X et les « À la une » ne se vérifient pas d'ici ; une publication Facebook du 20/12, classée « lien », sans texte ni image, n'a pas pu être lue). C'est un dessin
   du 4 novembre, jamais publié, dans la planche « style Silhouette » (« Épinglé 2 »). Il dit encore « dès trois inscrits » et « rien n'est facturé avant son ouverture » : **ne pas le publier tel quel**.
-  Correction proposée au pilote. À épingler quand elle sort (3 janvier, 18 h 30) : la vidéo 11, « Comment s'inscrire » ; c'est un geste à la main, nos outils n'épinglent pas.
+  Marqué « Ne pas publier. Texte à corriger. » le 23/12, et « trois » retiré ; la phrase du paiement attend celle des conditions, mot pour mot (session Application). À épingler quand elle sort (3 janvier, 18 h 30) : la vidéo 11, « Comment s'inscrire » ; c'est un geste à la main, nos outils n'épinglent pas.
 - Rien de lourd avant le jeudi 24/12 à 20 h. Ce soir-là : la douzaine de nouvelles vidéos, puis un nouveau calendrier, la page et le Drive en une fois.
 - **Le dépôt GitHub est public**, et c'est voulu par le directeur : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
 
