@@ -46798,6 +46798,39 @@ class Traductions$admin$regles$paiementFamilles$fr {
 	/// fr: 'Par mois, hors taxes. Proposé pour chaque nouveau cours individuel ; le prix d'un cours déjà créé se change sur la page de sa classe.'
 	String get individuelDetail => 'Par mois, hors taxes. Proposé pour chaque nouveau cours individuel ; le prix d\'un cours déjà créé se change sur la page de sa classe.';
 
+	/// fr: 'Prix du cours individuel, enfant'
+	String get individuelEnfant => 'Prix du cours individuel, enfant';
+
+	/// fr: 'Prix du cours individuel, adulte'
+	String get individuelAdulte => 'Prix du cours individuel, adulte';
+
+	/// fr: 'Par mois, hors taxes. Proposé pour chaque nouveau cours individuel d'un adulte.'
+	String get individuelAdulteDetail => 'Par mois, hors taxes. Proposé pour chaque nouveau cours individuel d\'un adulte.';
+
+	/// fr: 'Séances du cours individuel'
+	String get individuelSeances => 'Séances du cours individuel';
+
+	/// fr: 'Le nombre de séances par semaine proposé pour un nouveau cours individuel.'
+	String get individuelSeancesDetail => 'Le nombre de séances par semaine proposé pour un nouveau cours individuel.';
+
+	/// fr: 'Durée d'une séance individuelle'
+	String get individuelDuree => 'Durée d\'une séance individuelle';
+
+	/// fr: 'Proposée pour un nouveau cours individuel, 45 minutes au plus.'
+	String get individuelDureeDetail => 'Proposée pour un nouveau cours individuel, 45 minutes au plus.';
+
+	/// fr: '(one) {{n} par semaine} (other) {{n} par semaine}'
+	String seancesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} par semaine',
+		other: '${n} par semaine',
+	);
+
+	/// fr: '(one) {{n} minute} (other) {{n} minutes}'
+	String minutesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} minute',
+		other: '${n} minutes',
+	);
+
 	/// fr: 'De {min} à {max} par mois.'
 	String bornesIndividuel({required Object min, required Object max}) => 'De ${min} à ${max} par mois.';
 

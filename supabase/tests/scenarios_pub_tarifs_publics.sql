@@ -125,7 +125,9 @@ SELECT pg_temp.vrai(NOT EXISTS (
      'parrainageCreditMineur','bourse','dureeMois','cumulMaxPourMille','classes','tailleEnfant',
      'tailleAdulte','ouvertureMinimum',
      -- REMB-14 (02/11/2026) : le delai de retractation, public par decision.
-     'remboursementDelaiJours')),
+     'remboursementDelaiJours',
+     -- Cours individuel (directeur, 23/12/2026) : l'offre que le site presente.
+     'individuel','prixEnfantMineur','prixAdulteMineur','dureeMinutes','seancesParSemaine')),
   'liste blanche : aucune cle hors liste');
 SELECT pg_temp.vrai(NOT EXISTS (
   SELECT 1 FROM (SELECT j::text AS t FROM pub_a UNION ALL SELECT j::text FROM pub_b) x

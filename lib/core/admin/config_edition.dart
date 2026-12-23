@@ -120,6 +120,17 @@ reglagesEntiersProposes = <String, ReglageEntierPropose>{
     proposees: <int>[1, 3, 6, 12],
     max: 12,
   ),
+  // Le cours individuel : 3 seances de 45 minutes au plus (directeur,
+  // 23/12/2026, 20261226260000) ; 2 et 30, valeurs du 22/12 (20261222500000).
+  // Plafonds : ceux du declencheur serveur.
+  'individuel.seances_par_semaine': ReglageEntierPropose(
+    proposees: <int>[2, 3, 4],
+    max: 7,
+  ),
+  'individuel.duree_minutes': ReglageEntierPropose(
+    proposees: <int>[30, 45],
+    max: 45,
+  ),
 };
 
 /// Une ligne Configuration qui edite un entier de `app_config` par une

@@ -7337,6 +7337,21 @@
       "paiementFamilles": {
         "individuel": "Price of an individual course",
         "individuelDetail": "Per month, before tax. Suggested for each new individual course; the price of an existing course is changed on its class page.",
+        "individuelEnfant": "Individual course price, child",
+        "individuelAdulte": "Individual course price, adult",
+        "individuelAdulteDetail": "Per month, before tax. Suggested for each new individual course for an adult.",
+        "individuelSeances": "Individual course sessions",
+        "individuelSeancesDetail": "How many sessions per week are suggested for a new individual course.",
+        "individuelDuree": "Length of an individual session",
+        "individuelDureeDetail": "Suggested for a new individual course, 45 minutes at most.",
+        "seancesUnite": {
+          "one": "{n} per week",
+          "other": "{n} per week"
+        },
+        "minutesUnite": {
+          "one": "{n} minute",
+          "other": "{n} minutes"
+        },
         "bornesIndividuel": "From {min} to {max} per month.",
         "refusIndividuel": "This price was not accepted: it ranges from {min} to {max} per month. Nothing has changed.",
         "section": "Family payments",

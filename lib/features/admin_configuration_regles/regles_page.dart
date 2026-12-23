@@ -333,7 +333,16 @@ class _Corps extends StatelessWidget {
         : _sectionPaiementFamilles(
             textes,
             v[clePaiementMoisMax] ?? 1,
-            _montantDe(valeurs, cleIndividuelPrix),
+            (
+              enfant: _montantDe(valeurs, cleIndividuelPrix),
+              adulte: _montantDe(valeurs, cleIndividuelPrixAdulte),
+              seances: absentes.contains(cleIndividuelPrixAdulte)
+                  ? null
+                  : v[cleIndividuelSeances],
+              duree: absentes.contains(cleIndividuelPrixAdulte)
+                  ? null
+                  : v[cleIndividuelDuree],
+            ),
             erreurEcriture,
             onEcrit,
           );
@@ -628,7 +637,7 @@ List<Widget> _sectionClasses(
 List<Widget> _sectionPaiementFamilles(
   TextTheme textes,
   int valeur,
-  Montant? prixIndividuel,
+  ({Montant? enfant, Montant? adulte, int? seances, int? duree}) individuel,
   String Function(String message) erreurEcriture,
   VoidCallback onEcrit,
 ) {
@@ -669,29 +678,108 @@ List<Widget> _sectionPaiementFamilles(
               : erreurEcriture(message),
           onEcrit: onEcrit,
         ),
-        // Le prix de depart ; celui de chaque cours se change sur la page de sa
-        // classe.
-        if (prixIndividuel case final Montant prix)
-          _ligneMontant(
-            key: const ValueKey<String>('regles-prix-individuel'),
-            titre: p.individuel,
-            description: p.individuelDetail,
-            cle: cleIndividuelPrix,
-            montant: prix,
-            minMineur: 1000,
-            maxMineur: 100000,
-            bornes: (String min, String max) =>
-                p.bornesIndividuel(min: min, max: max),
-            refus: (String min, String max, String message) =>
-                message.contains(cleIndividuelPrix)
-                ? p.refusIndividuel(min: min, max: max)
-                : erreurEcriture(message),
+        // L'offre de depart du cours individuel ; le prix de chaque cours se
+        // change sur la page de sa classe. Un serveur d'avant le prix adulte ne
+        // montre que le premier prix.
+        for (final (
+              String cle,
+              String nom,
+              String titre,
+              String detail,
+              Montant? montant,
+            )
+            in <(String, String, String, String, Montant?)>[
+              (
+                cleIndividuelPrix,
+                'regles-prix-individuel',
+                individuel.adulte == null ? p.individuel : p.individuelEnfant,
+                p.individuelDetail,
+                individuel.enfant,
+              ),
+              (
+                cleIndividuelPrixAdulte,
+                'regles-prix-individuel-adulte',
+                p.individuelAdulte,
+                p.individuelAdulteDetail,
+                individuel.adulte,
+              ),
+            ])
+          if (montant != null)
+            _ligneMontant(
+              key: ValueKey<String>(nom),
+              titre: titre,
+              description: detail,
+              cle: cle,
+              montant: montant,
+              minMineur: 1000,
+              maxMineur: 100000,
+              bornes: (String min, String max) =>
+                  p.bornesIndividuel(min: min, max: max),
+              refus: (String min, String max, String message) =>
+                  message.contains(cle)
+                  ? p.refusIndividuel(min: min, max: max)
+                  : erreurEcriture(message),
+              onEcrit: onEcrit,
+            ),
+        if (individuel.seances case final int seances)
+          _ligneIndividuel(
+            titre: p.individuelSeances,
+            description: p.individuelSeancesDetail,
+            cle: cleIndividuelSeances,
+            valeur: seances,
+            bornes: bornesIndividuelSeances,
+            affichage: (int n) => p.seancesUnite(n: n),
+            erreurEcriture: erreurEcriture,
+            onEcrit: onEcrit,
+          ),
+        if (individuel.duree case final int duree)
+          _ligneIndividuel(
+            titre: p.individuelDuree,
+            description: p.individuelDureeDetail,
+            cle: cleIndividuelDuree,
+            valeur: duree,
+            bornes: bornesIndividuelDuree,
+            affichage: (int n) => p.minutesUnite(n: n),
+            erreurEcriture: erreurEcriture,
             onEcrit: onEcrit,
           ),
       ],
     ),
   ];
 }
+
+/// Un entier du cours individuel, avec les bornes du declencheur serveur.
+Widget _ligneIndividuel({
+  required String titre,
+  required String description,
+  required String cle,
+  required int valeur,
+  required ({int min, int max}) bornes,
+  required String Function(int n) affichage,
+  required String Function(String message) erreurEcriture,
+  required VoidCallback onEcrit,
+}) => ConfigLigneEntiere(
+  key: ValueKey<String>('regles-$cle'),
+  titre: titre,
+  description: description,
+  cle: cle,
+  valeur: valeur,
+  min: bornes.min,
+  max: bornes.max,
+  affichage: (int n) => LibellesGroupe.insecable(affichage(n)),
+  champValeur: t.admin.regles.champValeur,
+  envoyer: t.admin.regles.envoyer,
+  valeurInvalide: t.admin.regles.valeurInvalide,
+  erreurEcriture: (String message) => message.contains(cle)
+      ? LibellesGroupe.insecable(
+          t.formulaire.entier.horsBornes(
+            min: affichage(bornes.min),
+            max: affichage(bornes.max),
+          ),
+        )
+      : erreurEcriture(message),
+  onEcrit: onEcrit,
+);
 
 /// La section « Sorties de l'application pendant une seance ». Le journal
 /// s'allume seulement apres la validation des textes de l'accord ; le serveur
