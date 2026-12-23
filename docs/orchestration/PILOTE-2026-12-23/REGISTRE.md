@@ -59,6 +59,12 @@ Le mandat du pilote : session `session_0163KjrvNYmMdezYTVhpaEFt`, événement `c
   les mots arabes et la voix de la mère ; son avis sur le premier soir.
 - Rien de l'histoire dans le dépôt public.
 
+## 4 bis. Écriture (créée le 23/12, `session_0163Kjrx93i1KKys6vDw4fBs`)
+- **Pourquoi** : le directeur juge les histoires et les scénarios pas encore au niveau.
+- **À recevoir** : un diagnostic franc de la série ; les deux premiers soirs réécrits ; la marque dans l'image ; une
+  bible d'écriture qui deviendra une compétence. Textes sur une page privée, rien dans le dépôt.
+- **Règle** : la session de la série fabrique, celle-ci écrit ; rien ne se tourne sur un texte non validé par le pilote.
+
 ## 5. Supports
 - **Cadrage du directeur (23/12)** : d'abord les supports eux-mêmes, pages normales que l'enseignant partage en classe
   comme le Mushaf, caractères adaptés aux âges, sans jeu ; les jeux poussés à l'extrême côté élève, pour réviser et

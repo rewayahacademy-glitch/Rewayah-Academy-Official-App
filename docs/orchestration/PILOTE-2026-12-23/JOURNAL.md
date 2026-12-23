@@ -20,13 +20,15 @@ Une ligne par décision : la date, la décision, sur quels mots du directeur ell
 | 23/12 11:50 | Mini-série, onzième soir : la parole du Prophète (paix et salut sur lui) sort du dialogue et s'écrit sous la vidéo | ses limites religieuses ; il la relit dans tous les cas | — |
 | 23/12 11:50 | Vidéo 83 retenue à son tour : elle sortira après le douzième soir | elle dévoile la fin de la série | la publier seule s'il le veut |
 | 23/12 11:50 | Mini-série : trois retouches avant de tourner (personne à genoux devant quelqu'un ; aucune page du Coran dessinée ; ponctuation arabe) | ses limites religieuses ; règle 11 | — |
+| 23/12 12:00 | Session « Écriture » créée (autre modèle qu'Opus) : elle juge et réécrit les histoires ; plus rien ne se tourne sur un texte non validé par le pilote ; le deuxième soir attend | directeur, 23/12 : « les histoires et les scénarios des vidéos (à produire) ne sont pas encore au top... Les gens ne vont jamais abandonner Netflix pour les versions actuelles » | reprendre les textes actuels |
+| 23/12 12:00 | La marque doit se voir dans la série ; un carnet de fabrication est tenu pour devenir une compétence quand une version est acceptée | même message : « garder l'image du branding […] on écrit des skills qui la reproduisent à l'infini » | — |
 
 ## Questions réservées au directeur (non décidées par le pilote)
 1. Retirer des prénoms d'enfants et des âges de deux anciens fichiers visibles sur GitHub (recommandé : oui).
 2. La parole du Prophète (paix et salut sur lui) du onzième soir de la série : à relire par lui avant publication.
 3. Les chansons pour enfants dans les supports.
 4. Tout ce qui est argent : geste envers une famille, comptes des magasins, Wise.
-5. Combien de personnes travaillent pour l'académie, et sous quelle forme (pour la licence de l'outil des vidéos).
+5. (Répondu le 23/12 : trois fondateurs, des salariés arriveront.)
 6. « Aucun verset dans une publicité » : toutes les vidéos, ou seulement les annonces d'inscription ?
 7. La bourse de 30 % doit-elle figurer sur la page des tarifs du site ?
 8. Les photos des fondateurs restent-elles toutes sur le site ?
