@@ -385,7 +385,7 @@
    "title": "Preços das aulas de Alcorão online | Rewayah Academy",
    "description": "Os preços por mês, os descontos de família, o pagamento antecipado e um simulador para calcular o preço da sua família, sem impostos.",
    "h1": "Preços das aulas de Alcorão",
-   "intro": "O preço por aluno e por mês, sem impostos, e todos os descontos. O montante final é-lhe indicado antes do pagamento.",
+   "intro": "O preço de um lugar numa turma pequena, por aluno e por mês, sem impostos, e todos os descontos. O montante final é-lhe indicado antes do pagamento.",
    "sections": [
     {
      "id": "remises",
@@ -1720,6 +1720,13 @@
      "title": "A escolha de um horário confirma um lugar?",
      "paragraphs": [
       "Não. Escolher um horário indica a sua preferência, sem reservar lugar. A direção forma depois a turma, designa o professor e escreve-lhe em cada etapa."
+     ]
+    },
+    {
+     "id": "en-classe",
+     "title": "O aluno está sozinho com o professor?",
+     "paragraphs": [
+      "Não. Aprende numa turma: {enfants} alunos, no máximo, para as crianças e {adultes}, no máximo, para os adultos. Cada um lê ou recita na sua vez, e o professor corrige-o."
      ]
     },
     {

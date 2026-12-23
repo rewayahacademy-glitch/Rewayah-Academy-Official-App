@@ -852,6 +852,18 @@ def phrase_remboursement() -> str:
             " le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.")
 
 
+# Ce que la famille demande en s'inscrivant (directeur, 23/12/2026 : « pour le site, ça doit rester le groupe »). Une mere
+# inscrite croyait avoir demande des cours pour son enfant seul : la phrase est a cote de chaque bouton qui ouvre
+# l'inscription, dans la meme section que lui.
+INSCRIPTION = "/connexion"
+PHRASE_PLACE = "Vous demandez une place dans une petite classe, avec d’autres élèves."
+
+
+def note_place(href: str) -> str:
+    """La phrase sous un bouton d'inscription ; rien sous un bouton qui mene ailleurs (l'aide, un courriel)."""
+    return f'<p class="note-place">{texte_html(PHRASE_PLACE)}</p>' if href == INSCRIPTION else ""
+
+
 def accueil_porte(page: dict, images: dict, cta: str) -> str:
     """Le premier ecran, et la scene signature : on passe la porte, on entre dans le cercle."""
     return f'''<section class="porte" id="haut" data-porte>
@@ -865,6 +877,7 @@ def accueil_porte(page: dict, images: dict, cta: str) -> str:
       <h1>{titre_html(page['h1'])}</h1>
       <p class="hero-intro">{texte_html(page.get('intro', ''))}</p>
       <div class="action-row">{cta}{bouton("Voir les tarifs", "/fr/tarifs", "contour")}</div>
+      {note_place(page["cta"]["href"])}
       <p class="rassurance">{texte_html(phrase_premier_mois() + " " + phrase_remboursement().removeprefix("Vous payez au début. "))}</p>
     </div>
     <div class="porte__cercle">
@@ -1019,6 +1032,9 @@ def citation_accueil(mot: dict | None) -> str:
 QUESTIONS_ACCUEIL = (
     ("Mon enfant peut-il commencer sans savoir lire ?",
      "Oui. Les débutants commencent par les bases, avec un parcours adapté à leur niveau."),
+    ("L’élève est-il seul avec l’enseignant ?",
+     "Non. Il apprend en classe : {enfants} élèves au plus pour les enfants, {adultes} au plus pour les adultes."
+     " Chacun lit ou récite à son tour, et l’enseignant le corrige."),
     ("Comment est proposée la classe ?",
      "Vous choisissez un horaire parmi ceux que nous publions. La direction compose la classe, nomme l’enseignant"
      " et vous écrit à chaque étape. La classe a ensuite un horaire fixe."),
@@ -1042,7 +1058,7 @@ def accueil_faq(page: dict, tarifs: dict) -> str:
     age_adulte = str(tarifs_mod.politique_affichee(tarifs)["ageAdulte"])
     questions = "".join(
         f'<li class="faq-ouverte__question"><details{" open" if i == 0 else ""}><summary><h3>{titre_html(q)}</h3></summary>'
-        f'<p>{texte_html(r.replace("{age_adulte}", age_adulte).replace("{remboursement}", phrase_remboursement()))}</p></details></li>'
+        f'<p>{texte_html(langues_mod.remplir(r).replace("{age_adulte}", age_adulte).replace("{remboursement}", phrase_remboursement()))}</p></details></li>'
         for i, (q, r) in enumerate(QUESTIONS_ACCUEIL))
     return f'''<section class="faq-ouverte" id="faq-articles" aria-labelledby="faq-titre">
   <div class="faq-ouverte__tete" data-revele><h2 id="faq-titre">{titre_html(sec["title"])}</h2><div class="faq-ouverte__intro">{paragraphes(sec)}
@@ -1076,11 +1092,12 @@ def bande_finale(titre: str, phrase: str, label: str, href: str, identifiant: st
       qui n'est plus posee plus haut : une seule fin, et non deux bandes a la suite.
     - Autres pages : une bande sobre et son bouton."""
     externe = href.startswith("mailto:")
+    phrase = (texte_html(PHRASE_PLACE) + " " if href == INSCRIPTION else "") + texte_html(phrase)
     messagerie = '<span class="sr-only"> (ouvre votre messagerie)</span>' if externe else ""
     if forme == "centre":
         return f'''<section class="appel appel--centre" id="{esc(identifiant)}" aria-labelledby="appel-titre">
   <h2 id="appel-titre" class="appel__titre" data-revele>{titre_html(titre)}</h2>
-  <p class="appel__phrase" data-revele>{texte_html(phrase)}</p>
+  <p class="appel__phrase" data-revele>{phrase}</p>
   <div class="action-row" data-revele>{bouton(label, href)}</div>
 </section>'''
     if forme in ("prix", "image", "note", "image-gauche"):
@@ -1088,7 +1105,7 @@ def bande_finale(titre: str, phrase: str, label: str, href: str, identifiant: st
         return f'''<section class="appel {classes}" id="{esc(identifiant)}" aria-labelledby="appel-titre">
   <div class="appel__texte">
     <h2 id="appel-titre" class="appel__titre" data-revele>{titre_html(titre)}</h2>
-    <p class="appel__phrase" data-revele>{texte_html(phrase)}</p>
+    <p class="appel__phrase" data-revele>{phrase}</p>
     <div class="action-row" data-revele>{bouton(label, href)}</div>
   </div>
   <div class="appel__extra" data-revele-enfants>{extra}</div>
@@ -1097,7 +1114,7 @@ def bande_finale(titre: str, phrase: str, label: str, href: str, identifiant: st
         # L'accueil se referme sous une arche entiere, sur son titre, sa phrase et un vrai bouton (et non un titre lien).
         return f'''<section class="appel appel--seuil appel--porte" id="{esc(identifiant)}" aria-labelledby="appel-titre">{arche}
   <h2 id="appel-titre" class="appel__titre" data-revele>{titre_html(titre)}</h2>
-  <p class="appel__phrase" data-revele>{texte_html(phrase)}</p>
+  <p class="appel__phrase" data-revele>{phrase}</p>
   <div class="action-row" data-revele>{bouton(label, href)}</div>
 </section>'''
     if seuil:
@@ -1107,11 +1124,11 @@ def bande_finale(titre: str, phrase: str, label: str, href: str, identifiant: st
         action = "" if label.rstrip(".").casefold() == titre.rstrip(".").casefold() else f'<span class="sr-only"> ({esc(label)})</span>'
         return f'''<section class="appel appel--seuil{" appel--sombre" if forme == "sombre" else ""}" id="{esc(identifiant)}" aria-labelledby="appel-titre">
   <h2 id="appel-titre" class="appel__titre" data-revele><a class="appel__titre-lien" href="{esc(href)}">{texte}{action}{messagerie}</a></h2>
-  <p class="appel__phrase" data-revele>{texte_html(phrase)}</p>
+  <p class="appel__phrase" data-revele>{phrase}</p>
 </section>'''
     return f'''<section class="appel appel--sobre" id="{esc(identifiant)}" aria-labelledby="appel-titre">
   <a class="appel__lien" href="{esc(href)}">
-    <div class="appel__haut"><h2 id="appel-titre">{titre_html(titre)}</h2><p class="appel__phrase">{texte_html(phrase)}</p><span class="appel__bouton">{esc(label)}{messagerie}{FLECHE}</span></div>
+    <div class="appel__haut"><h2 id="appel-titre">{titre_html(titre)}</h2><p class="appel__phrase">{phrase}</p><span class="appel__bouton">{esc(label)}{messagerie}{FLECHE}</span></div>
   </a>
 </section>'''
 
@@ -1173,14 +1190,17 @@ def libelle_arche(point: str) -> str:
 
 
 def blocs_prix(tarifs: dict) -> str:
-    """Les deux prix, enfant et adulte, tels que la grille tarifaire les donne (haut et fin de la page des tarifs)."""
+    """Les deux prix, enfant et adulte, tels que la grille tarifaire les donne (haut et fin de la page des tarifs), et ce
+    qu'ils paient : une place en classe, avec le nombre d'eleves que la direction a regle."""
     p = tarifs_mod.politique_affichee(tarifs)
     hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
     return "".join(
         f'<p class="entete-prix__bloc"><span class="entete-prix__montant">{esc(tarifs_mod.fmt_montant(montant, p["devise"]))}</span>'
-        f'<span class="entete-prix__periode">par mois, {hors_taxes}</span><span class="entete-prix__public">{texte_html(public)}</span></p>'
-        for montant, public in ((p["tarifEnfantMineur"], f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans"),
-                                (p["tarifAdulteMineur"], f"Adultes, {p['ageAdulte']} ans et plus")))
+        f'<span class="entete-prix__periode">par mois, {hors_taxes}</span><span class="entete-prix__public">{texte_html(public)}'
+        f'<span class="entete-prix__classe">{texte_html(f"En classe, {taille} élèves au plus")}</span></span></p>'
+        for montant, public, taille in (
+            (p["tarifEnfantMineur"], f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans", p["classes"]["tailleEnfant"]),
+            (p["tarifAdulteMineur"], f"Adultes, {p['ageAdulte']} ans et plus", p["classes"]["tailleAdulte"])))
 
 
 def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str, status: str,
@@ -1188,8 +1208,9 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
     intro = signature_article(page, route) + (f'<p class="hero-intro">{texte_html(page["intro"])}</p>' if page.get("intro") else "")
     haut = reglage.get("haut")
     titre_long = (" entete-page__texte--long" if len(page["h1"]) > 22 else "") + (" entete-page__texte--tres-long" if len(page["h1"]) > 33 else "")
+    place = note_place(page["cta"]["href"])
     texte = (f'<div class="entete-page__texte{titre_long}" data-lignes><h1>{titre_html(page["h1"])}</h1>'
-             f'{intro}{status}<div class="action-row">{cta}</div></div>')
+             f'{intro}{status}<div class="action-row">{cta}</div>{place}</div>')
     # Chaque page interieure s'ouvre sur son propre sujet : les etapes, le parcours, ou le prix.
     if haut == "texte":
         return f'<section class="entete-page entete-page--haut-texte">{texte}</section>'
@@ -1241,16 +1262,16 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
     if not image:
         return (f'<section class="entete-page entete-page--sobre"><div class="entete-page__texte" data-lignes>'
                 f'<h1>{titre_html(page["h1"])}</h1>{intro}{status}'
-                f'<div class="action-row">{cta}</div></div>'
+                f'<div class="action-row">{cta}</div>{place}</div>'
                 f'<img class="entete-page__ornement" src="{ASSETS}/ornement-contour.svg" width="494" height="777" alt=""></section>')
     if reglage.get("gabarit") == "lecture":
         return (f'<section class="entete-page entete-page--document entete-page--{esc(champ)}">'
                 f'<div class="entete-page__texte" data-lignes><h1>{titre_html(page["h1"])}</h1></div>'
-                f'<div class="entete-page__suite">{intro}{status}<div class="action-row">{cta}</div></div>'
+                f'<div class="entete-page__suite">{intro}{status}<div class="action-row">{cta}</div>{place}</div>'
                 f'<div class="entete-page__arche" data-parallaxe>{scene(images, image, "(max-width: 839px) 92vw, 40vw", "entete-page__image", prioritaire=True)}</div></section>')
     return (f'<section class="entete-page entete-page--{esc(cote)} entete-page--{esc(champ)}{cadre}">'
             f'<div class="entete-page__texte{titre_long}" data-lignes><h1>{titre_html(page["h1"])}</h1>'
-            f'{intro}{status}<div class="action-row">{cta}</div></div>'
+            f'{intro}{status}<div class="action-row">{cta}</div>{place}</div>'
             f'<div class="entete-page__arche" data-parallaxe>{scene(images, image, tailles, "entete-page__image", prioritaire=True)}</div></section>')
 
 
@@ -1716,9 +1737,9 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
                  '      <form method="dialog"><button class="simulator__close" aria-label="Fermer le simulateur"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>')
     simulator = f'''{ouverture}
       <h2 id="simulator-title">Estimez le tarif de votre foyer</h2>
-      <p>Indiquez le nombre d’élèves, puis l’âge de chacun, dans l’ordre d’inscription.</p>
+      <p>Indiquez le nombre d’élèves de votre foyer, puis l’âge de chacun, dans l’ordre d’inscription.</p>
       <div class="simulator__fields">
-        <div class="simulator__champ"><label for="sim-total">Nombre d’élèves</label><span class="pas"><button type="button" data-pas="-1" aria-label="Un élève de moins">−</button><input type="number" inputmode="numeric" min="1" step="1" value="1" id="sim-total"><button type="button" data-pas="1" aria-label="Un élève de plus">+</button></span></div>
+        <div class="simulator__champ"><label for="sim-total">Combien de personnes de votre foyer inscrivez-vous ?</label><span class="pas"><button type="button" data-pas="-1" aria-label="Un élève de moins">−</button><input type="number" inputmode="numeric" min="1" step="1" value="1" id="sim-total"><button type="button" data-pas="1" aria-label="Un élève de plus">+</button></span></div>
         <label>Paiement <select id="sim-paiement"></select></label>
         <label>Parrainage <input type="checkbox" id="sim-parrainage"></label>
       </div>
@@ -1727,6 +1748,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
       <div class="simulator__result" role="status" aria-live="polite" aria-atomic="true" id="sim-result"><p>Le simulateur demande JavaScript.</p></div>
       <script type="application/json" id="tarifs-data">{tarifs_mod.donnees_simulateur(tarifs)}</script>
       <p class="simulator__note">Prix hors taxes, pour un mois complet.</p>
+      {note_place(INSCRIPTION)}
       <a class="cta" href="/connexion">Commencer mon inscription</a>
       </div>
     {"</section>" if en_page else "</dialog>"}''' if route in ("/fr/", "/fr/tarifs") else ""
