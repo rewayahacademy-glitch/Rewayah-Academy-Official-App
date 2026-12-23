@@ -88,6 +88,13 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
   18 h 31 ; je l'ai crue absente pendant une heure, parce que je surveillais ce numéro provisoire.
 - **Ranger la série au milieu des courtes** (demande du directeur, 23/12) : décisions du pilote et sources citées dans `RANGEMENT-SERIE-2026-12-23.md`. Aucune date : ne rien réserver, ne rien déplacer.
 - **Le dépôt GitHub est public**, et c'est voulu par le directeur : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
+- **Le contrôle des sons a deux machines** (23/12, 20 h 30) : une faute n'en est une que si les deux l'entendent. La première, seule, avait donné une fausse alerte sur l'adresse du site, corrigée auprès du directeur et de la mini-série.
+  Rejoué sur les 1 397 phrases des 116 vidéos : deux vraies fautes restent, la 35 (« l'enseignent » dit « l'enseignant ») et la 83 (« ils rient » dit « ils rien » ; elle est de côté, la version illustrée la remplacera).
+- **Cinq vidéos corrigées** (71, 77, 57, 3, 10) : sur la page du directeur, sur le Drive (sauf la 3, trop lourde) et, pour la 71, dans les deux publications programmées. Les anciennes versions sont dans le dépôt privé, `videos-2026-12-22/`.
+- **La 35 attend le oui du directeur** (hadith, prévue le 8 février) : la version corrigée est rangée à part, dans le dépôt privé, `serie-2026-12/videos-corrigees-2026-12-23/attente-v35/`. L'ancienne reste partout tant qu'il n'a pas répondu.
+- **Le Moushaf, l'ouverture des livres et leurs couvertures** (le directeur, 23/12, 20 h 50 ; hors des vidéos, mais demandé ici) : sa phrase entière, la proposition et l'essai à toucher sont dans
+  `docs/current/MOUSHAF-ET-COUVERTURES-2026-12-23.md`. Partage décidé par le pilote : cette session fait les échantillons et l'essai, **ne touche pas à l'application** ; le pilote fait coder et met les supports en ligne.
+- **Plus de nouvelles sessions** (ordre du directeur, 23/12 au soir, dit par le pilote).
 
 ## 00 ter. Contrôle de la journée, demandé par le directeur (22/12/2026 au soir)
 

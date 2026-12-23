@@ -196,8 +196,8 @@ Une nouvelle image s'ajoute dans `images.tsx` : aplats, arches, couleurs de `jet
 une tournure lourde, un anglais mot à mot. 1. `verifier.py` sans « NON ». 2. `mesurer` sans « A REFAIRE » qui reste. 3. La planche : texte coupé, arche vide, image absente au bon mot.
 L'image doit montrer quelque chose dès la première seconde de sa phrase : sinon, avancer le premier repère ou ajouter un mot barré.
 4. Après le rendu : force −14 LUFS, pic sous −1,5 dB, aucune image figée hors de la fin. 5. `entendre` : une phrase absente de la vidéo finie
-se voit ici. 5 bis. `prononciation` : `entendre` devine les mots et laisse passer « pluss un bruit » ou « ils rien » ; celui-ci compare les sons un par un (23/12/2026 : cinq
-défauts dans 116 vidéos). Un mot signalé s'écoute, il n'est pas toujours faux. 6. Une vidéo au moins vue en entier, image par image ; de toutes, la première image (c'est elle qui arrête le pouce, et c'est elle que Facebook montre en couverture, quel que soit l'instant demandé).
+se voit ici. 5 bis. `prononciation` : `entendre` devine les mots et laisse passer « pluss un bruit » ou « ils rien » ; celui-ci compare les sons un par un, avec
+**deux machines : une faute n'en est une que si les deux l'entendent** (23/12/2026 : la première, seule, disait l'adresse du site mal dite dans douze vidéos ; c'était faux). Un mot signalé s'écoute. 6. Une vidéo au moins vue en entier, image par image ; de toutes, la première image (c'est elle qui arrête le pouce, et c'est elle que Facebook montre en couverture, quel que soit l'instant demandé).
 
 Une machine n'entend pas comme une personne : le dire au directeur, et lui demander d'écouter ce qui compte.
 
