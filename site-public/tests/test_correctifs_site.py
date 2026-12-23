@@ -85,10 +85,11 @@ class RienNeSeCacheNiNeSeCoupeMal(unittest.TestCase):
 
     def test_une_duree_et_un_mot_court_a_trait_d_union_ne_se_coupent_pas(self) -> None:
         self.assertEqual(B.typographie_finale("<p>de 1 h 30 par semaine</p>"), "<p>de 1\u00a0h\u00a030 par semaine</p>")
-        self.assertEqual(B.typographie_finale("<p>Mon enfant peut-il venir</p>"), '<p>Mon enfant <span class="insecable">peut-il</span> venir</p>')
-        # Ni dans le titre de l'onglet, ni dans une adresse, ni deux fois, ni un mot long.
-        for intact in ("<title>Puis-je venir</title>", "<p>voir rewayah-academy.com/mon-compte</p>", "<p>institut-assahaba-lyon</p>",
-                       '<p><span class="insecable">Az-Zalzalah</span></p>'):
+        self.assertEqual(B.typographie_finale("<p>Mon enfant peut-il venir</p>"), "<p>Mon enfant peut-\u2060il venir</p>")
+        # Jamais une balise : dans un bouton en flex, elle avalait l'espace qui suit (« Inscreva-sejá »).
+        self.assertEqual(B.typographie_finale("<a>Inscreva-se já</a>"), "<a>Inscreva-\u2060se já</a>")
+        # Ni dans le titre de l'onglet, ni dans une adresse, ni un mot long.
+        for intact in ("<title>Puis-je venir</title>", "<p>voir rewayah-academy.com/mon-compte</p>", "<p>institut-assahaba-lyon</p>"):
             self.assertEqual(B.typographie_finale(intact), intact)
         for langue in ("fr", "en", "es", "pt"):
             page = lire(f"{langue}/index.html")

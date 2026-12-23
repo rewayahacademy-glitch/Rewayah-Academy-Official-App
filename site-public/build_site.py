@@ -551,10 +551,10 @@ PETITS_MOTS_TEXTE = re.compile(rf"(?<![\w’'])((?i:{_PETITS_TEXTE})|\d+(?:,\d+)
 # devient insecable : le signe ne commence jamais une ligne, et le guillemet ne se separe pas de son mot.
 # Une duree reste entiere : « 1 h 30 » ne finit pas une ligne sur « 1 h ».
 _DUREE = re.compile(r"(?<!\d)(\d{1,2})[ \u00a0]h[ \u00a0](\d{2})(?!\d)")
-# Un mot court ne se coupe pas a son trait d'union (« peut-il », « rendez-vous », « vous-même », « e-mail », « é-lhe ») ; pose
-# ici, apres la traduction, pour ne pas couper en morceaux une phrase que l'on cherche encore dans le dictionnaire.
+# Un mot court ne se coupe pas a son trait d'union (« peut-il », « rendez-vous », « vous-même », « e-mail », « é-lhe ») : un
+# caractere invisible (U+2060, « word joiner ») suit le trait. Pas une balise : dans un bouton ou une ligne en flex, elle
+# separait le mot du reste (« Inscreva-sejá »). Pose apres la traduction : le dictionnaire cherche encore la phrase telle quelle.
 _MOT_A_TRAIT = re.compile(r"(?<![\w’'@./&;-])((?:\w{1,2}[’'])?[^\W\d_]+(?:-[^\W\d_]+)+(?:[’'‘][^\W\d_]+)?)(?![\w@./’'‘-])")
-_SANS_BALISE = {"title", "option", "text", "tspan", "desc"}   # la ou une balise ne peut pas entrer
 _JETONS_HTML = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<pre\b.*?</pre>|<textarea\b.*?</textarea>|<!--.*?-->|<[^>]+>)",
                           re.S | re.I)
 _VIDES = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -562,7 +562,7 @@ _VIDES = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "m
 
 def typographie_finale(page_html: str) -> str:
     morceaux = _JETONS_HTML.split(page_html)
-    pile: list[tuple[str, bool, bool]] = []
+    pile: list[tuple[str, bool]] = []
     for i, morceau in enumerate(morceaux):
         if i % 2:  # une balise, ou un bloc protege
             m = re.match(r"<(/?)([a-zA-Z][\w:-]*)", morceau)
@@ -575,15 +575,14 @@ def typographie_finale(page_html: str) -> str:
                         del pile[k:]
                         break
             elif nom not in _VIDES and not re.match(r"<(script|style|pre|textarea)\b", morceau, re.I):
-                pile.append((nom, bool(re.search(r'\blang="ar', morceau)), nom in _SANS_BALISE or 'class="insecable"' in morceau))
+                pile.append((nom, bool(re.search(r'\blang="ar', morceau))))
             continue
-        if not morceau.strip() or any(arabe for _, arabe, _ in pile):
+        if not morceau.strip() or any(arabe for _, arabe in pile):
             continue
         morceau = _DUREE.sub("\\1\u00a0h\u00a0\\2", morceau)
         morceaux[i] = re.sub(r"« ", "« ", re.sub(r" ([:;?!»])", " \\1", morceau))
-        if not any(protege for _, _, protege in pile):
-            morceaux[i] = _MOT_A_TRAIT.sub(lambda m: f'<span class="insecable">{m.group(1)}</span>' if len(m.group(1)) <= 14 else m.group(1),
-                                           morceaux[i])
+        if not pile or pile[-1][0] not in ("title", "option"):
+            morceaux[i] = _MOT_A_TRAIT.sub(lambda m: m.group(1).replace("-", "-\u2060") if len(m.group(1)) <= 14 else m.group(1), morceaux[i])
     return "".join(morceaux)
 
 
