@@ -28,7 +28,7 @@ const { chromium } = require("playwright");
   { const p = await ouvrir(1280), G = await p.$$eval(".mots li", (L) => L.map((l) => ({ id: l.querySelector(".signal").dataset.id, noir: l.querySelector("b").textContent, dit: l.querySelector(".signal").dataset.mots, tout: l.querySelector(".ar").textContent.replace(/…/g, "").trim().replace(/\s+/g, " ") }))); await p.context().close();
     const faux = G.filter((g) => { const [, s, v] = g.id.split("-"); return g.noir !== g.dit || !(` ${M[`${s}:${v}`].replace(/\u06de /g, "")} `).includes(` ${g.tout} `) || !(` ${g.tout} `).includes(` ${g.noir} `); });
     dit(!faux.length && attendus.every((m) => G.some((g) => g.id === `v-${m.verset.replace(":", "-")}-${m.de}-${m.a}` && g.noir === m.mots)), `les ${attendus.length} groupes de mots du livre sont tous là, au signe près, chacun dans son verset ${faux.slice(0, 2).map((g) => g.id)}`); }
-  let p = await ouvrir(390); const reste = () => p.textContent("#n-q"); dit((await reste()) === "11", "onze questions attendent"); await p.click("#aller");
+  let p = await ouvrir(390); const reste = () => p.textContent("#n-q"); dit((await reste()) === "12", "douze questions attendent"); await p.click("#aller");
   dit(await p.evaluate(() => { const r = document.querySelector("#q-tawwabin").getBoundingClientRect(); return r.top > -200 && r.top < innerHeight; }), "« Voir la première question » y mène");
   const ids = await p.$$eval(".question", (Q) => Q.map((q) => q.id));
   for (const [i, id] of ids.entries()) { await p.click(`#${id} .choix button:nth-child(${i % 2 ? 2 : 1})`); if (i < ids.length - 1) await p.click(`#${id} .apres button`); }

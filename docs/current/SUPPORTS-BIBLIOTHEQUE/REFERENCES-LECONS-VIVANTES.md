@@ -37,6 +37,9 @@ est protégé. L'ordre des leçons reste celui du programme de l'académie.
 **Où notre programme s'écarte de la Nûrâniyya** (ses dix-sept leçons, lues le 23/12/2026 : https://alkottab.org/ar/noorani-qaida) : elle met les doubles voyelles (tanwin, leçon 5) juste après a, i, ou (leçon 4), puis les longues (8), le soukoun (10)
 et la chadda (12). Chez nous, les doubles voyelles viennent après le soukoun. Question posée au directeur le 23/12, sur sa page de relecture. L'ordre exact de Nour al-Bayân n'a pas été vérifié.
 
+**Le nom arabe des deux règles de l'étape 3**, lu le 23/12/2026. « Lâm lafz al-jalâla » est le nom que donnent les leçons de tajwid (https://hafs.io, https://tilawa.ai, https://qalami.net) : épais au début ou après « a » et « ou », fin après « i ».
+« Al-waqf » est le nom de l'arrêt ; les livres disent, pour la fin d'un verset, « al-waqf 'alâ ru'ûs al-ây » (https://shamela.ws/book/36539). Nous gardons le mot court. À confirmer par le directeur, sur sa page de relecture.
+
 **Les points de sortie, dans la révision 7** : l'ordre et les familles suivent le poème d'Ibn al-Jazarî (vers 10 à 18), lu le 23/12/2026 dans une édition commentée (https://ketabonline.com/ar/books/4637/read?part=1&page=23&index=4505265).
 
 **La police** : UthmanicHafs, du Complexe du roi Fahd. Sa licence interdit de la modifier ; on ne l'ouvre pas. On dessine la lettre, on mesure où sont ses points sur l'image, et la page pose des ronds par-dessus.

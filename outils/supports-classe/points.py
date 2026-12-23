@@ -3,13 +3,13 @@
 
 La police n'est ni ouverte ni modifiee (sa licence l'interdit) : on dessine la lettre, on regarde l'image, on note ou sont les losanges. La page dessine
 ensuite la lettre sans ses losanges, et pose des ronds. Jamais sur un mot du Mushaf (ecrit « =mot » dans les livres) : de lui, on ne mesure que la largeur. Un verset entier, ou une phrase entiere
-(versets.py), s'ecrit d'un trait : il se mesure d'un trait, sous le nom « =mot mot mot ».
+(versets.py), s'ecrit d'un trait : il se mesure d'un trait, sous le nom « =mot mot mot » ; et, s'il va a la ligne (lecture.py), rangee par rangee.
 
-    python3 points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf points.json lettres.json voyelles.json
+    python3 points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf points.json lettres.json voyelles.json lecture.json
 
 Une forme s'ecrit avec un liant invisible (U+200D) la ou elle s'attache : « b- » au debut, « -b- » au milieu, « -b » a la fin.
 """
-import json, sys
+import glob, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as nd
@@ -21,7 +21,7 @@ Z = "\u200d"
 SEULES = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"  # les 28 lettres
 SANS_SUITE = set("ادذرزو")  # elles ne s'attachent jamais a la suivante
 NOMBRE = dict(zip("بتثجخذزشضظغفقني", (1, 2, 3, 1, 1, 1, 1, 3, 1, 1, 1, 1, 2, 1, 2)))
-SIGNES = {chr(c) for c in range(0x64B, 0x653)} | {"\u06e1"}
+SIGNES = {chr(c) for c in range(0x64B, 0x654)} | {"\u06e1", "\u0670", "\u06e5", "\u06e6"}
 
 
 def formes(c):
@@ -56,7 +56,14 @@ def losanges(a, x0, y0):
 def main(police, sortie, *livres):
     f = ImageFont.truetype(police, E, layout_engine=ImageFont.Layout.RAQM)
     M, lignes = Versets(), [x.split(" ") for l in livres for u in json.load(open(l, encoding="utf8"))["unites"] for x in u["lignes"]]
-    tous = [m for x in lignes for m in x] + ["=" + p for p in map(M.phrase, lignes) if p]
+    tous = [m for x in lignes for m in x if m[0] != "۝"] + ["=" + p for p in map(M.phrase, lignes) if p]
+    for l in livres:  # les longs versets de l'etape 3 : chaque rangee, dans chaque taille
+        U = {u["seance"]: u["lignes"] for u in json.load(open(l, encoding="utf8"))["unites"]}
+        for f_ in glob.glob(os.path.join(os.path.dirname(os.path.abspath(l)), "livres", os.path.basename(l).replace(".json", "-*.json"))):
+            for cle, c in json.load(open(f_, encoding="utf8")).get("rangees", {}).items():
+                s, i = map(int, cle.split(":"))
+                X = [x[1:] for x in U[s][i - 1].split(" ")]
+                tous += ["=" + " ".join(X[a:b]) for a, b in zip([0] + c, c + [len(X)])]
     notres = ["ء"] + [x for c in SEULES for x in formes(c)] + sorted({m for m in tous if m[0] != "=" and len(m.replace(Z, "")) > 1})
     R, B, D, ecarts = {}, {}, {}, []
     for t in dict.fromkeys(notres + sorted({m for m in tous if m[0] == "="})):

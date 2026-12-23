@@ -9,14 +9,16 @@ Un morceau de verset, dans un livre, est une suite exacte de mots du Mushaf de l
 Des mots ne portent jamais une exception, ni une condition : elles attendent la suite. Ils ne portent une negation qu'avec ce qu'elle nie, relu a la main (PORTE), et jamais ce qu'une negation, une
 exception ou une condition ecrite juste avant change. S'il y en a une plus haut dans la meme phrase, ils se relisent a la main aussi (LOIN), avec la raison. Ils ne finissent pas sur un petit mot qui
 attend le suivant.
- 4. Une ligne de mots pris a des endroits differents n'est pas un morceau de verset, et ne doit pas en avoir l'air : jamais un verset dont un mot a change, ni un verset dont un mot a saute. Le programme
+ 4. Un verset entier peut, lui aussi, attendre celui d'avant (« sauf… », « ceux qui… », « pour que… »), ou rapporter une parole : celle de qui ? Il n'est la que juste derriere le verset qu'il attend, ou relu a
+    la main, avec la raison (ENTIERS). Une phrase entiere aussi.
+ 5. Une ligne de mots pris a des endroits differents n'est pas un morceau de verset, et ne doit pas en avoir l'air : jamais un verset dont un mot a change, ni un verset dont un mot a saute. Le programme
     refuse les deux ; il ne voit pas une phrase nee par hasard (« ils aiment, notre Seigneur ») : ces lignes se relisent a la main.
 Le programme note de chaque morceau ou il commence et ou il finit. Tous les « mots » vont sur la page « A relire par le directeur » : lui seul dit si le sens tient.
 """
 import glob, json, os, sys, unicodedata
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-LIVRES = ("lettres", "voyelles")  # les livres de lecture ; l'etape 3 s'ajoutera ici
+LIVRES = ("lettres", "voyelles", "lecture")  # les livres de lecture
 ARRETS = set("\u06da\u06d6\u06d7\u06d8")  # jim, sala, qala, mim : la ou le Mushaf de l'application permet, prefere ou demande l'arret. Les trois points vont par deux : on ne s'en sert pas.
 # Les petits mots qui changent le sens de ce qui les suit, compares sans leur signe d'arret, sans madda et sans la chadda d'une liaison (« lla » est « la »). « * » : avec ou sans « et », « alors », « est-ce que » devant.
 DEVANT = ["", "وَ", "فَ", "أَ", "أَفَ", "أَوَ"]
@@ -26,8 +28,8 @@ CONDITION = "*إِنۡ *إِن *إِنِ لَئِنۡ لَئِن وَلَئِن�
 CELUI_QUI = "مَنۡ مَن مَنِ لِمَنۡ لِمَن لِمَنِ وَلِمَنۡ وَلِمَن كَمَنۡ كَمَن"  # « a celui qui a cru… » : ce n'est plus « si quelqu'un » ; juste avant des mots, il se relit seulement
 QUESTION = "*هَلۡ *هَلِ *هَل *كَيۡفَ *أَيۡنَ مَتَىٰ أَيَّانَ *أَنَّىٰ *مَاذَا *لِمَ *بِمَ عَمَّ مِمَّ فِيمَ *كَمۡ *كَم *أَيُّ *أَيَّ *أَيِّ أَيُّهُمۡ أَيُّكُمۡ أَيُّهُم"  # « comment y aurait-il pour moi… » : la question fait dire autre chose a ce qui la suit
 FAMILLES = {"ليس", "ليست", "ليسوا", "لست", "لستم", "لستن", "لسنا", "غير", "دون"}  # avec toutes leurs terminaisons : « pas », « autre que », « en dehors de »
-ATTEND = """فِي وَفِي مِنۡ مِنَ وَمِنۡ وَمِنَ عَنۡ عَنِ عَلَى إِلَى أَوۡ أَمۡ أَنَّ أَنۡ وَأَنَّ وَأَنۡ إِنَّ وَإِنَّ فَإِنَّ بِأَنَّ كَأَنَّ لَعَلَّ مَعَ كُلَّ كُلِّ كُلُّ وَكُلَّ بِكُلِّ لِكُلِّ بَعۡضَ بَعۡضُ بَعۡضِ ثُمَّ
-هَلۡ فَهَلۡ قَدۡ لَقَدۡ وَلَقَدۡ وَقَدۡ فَقَدۡ حِينَ قَبۡلَ بَعۡدَ بَعۡدِ قَبۡلِ بَيۡنَ عِندَ يَوۡمَ لِمَا بِمَا مِمَّا عَمَّا كَمَا فِيمَا سَوۡفَ فَسَوۡفَ كَيۡفَ فَكَيۡفَ ٱلَّذِي ٱلَّذِينَ ٱلَّتِي""".split()
+ATTEND = """فِي وَفِي مِنۡ مِنَ وَمِنۡ وَمِنَ عَنۡ عَنِ عَلَى عَلَىٰ إِلَى إِلَىٰ حَتَّىٰ أَوۡ أَمۡ أَنَّ أَنۡ وَأَنَّ وَأَنۡ إِنَّ وَإِنَّ فَإِنَّ بِأَنَّ كَأَنَّ لَعَلَّ مَعَ كُلَّ كُلِّ كُلُّ وَكُلَّ بِكُلِّ لِكُلِّ بَعۡضَ بَعۡضُ بَعۡضِ ثُمَّ
+هَلۡ فَهَلۡ قَدۡ لَقَدۡ وَلَقَدۡ وَقَدۡ فَقَدۡ حِينَ قَبۡلَ بَعۡدَ بَعۡدِ قَبۡلِ بَيۡنَ بَيۡنِ عِندَ يَوۡمَ لِمَا بِمَا مِمَّا عَمَّا كَمَا فِيمَا سَوۡفَ فَسَوۡفَ كَيۡفَ فَكَيۡفَ ٱلَّذِي ٱلَّذِينَ ٱلَّتِي""".split()
 # Les negations gardees dans des « mots », relues une a une le 23/12/2026 : ce qu'elles portent est la.
 PORTE = {
     "مَا لَمۡ يَعۡلَمۡ": "« ce qu'il ne savait pas » : la négation et son verbe, jusqu'à la fin du verset",
@@ -53,6 +55,17 @@ LOIN = {
     "فَوۡزًا عَظِيمًا": "« une immense réussite » : un nom et sa qualité, jusqu'à la fin du verset",
     "سَمِعۡنَا وَأَطَعۡنَا": "« nous avons entendu et nous avons obéi » : la parole entière des croyants ; au verset 2:285, le Mushaf permet l'arrêt juste après",
 }
+# Le premier mot d'un verset qui attend celui d'avant ; et les mots qui annoncent une parole, sans voyelles, avec ou sans « et » ou « alors ».
+SUITE = "إِلَّا إِلَّآ ٱلَّذِي ٱلَّذِينَ ٱلَّتِي وَٱلَّذِي وَٱلَّذِينَ وَٱلَّتِي أَلَّا أَن أَنۡ أَنِ أَوۡ أَمۡ كَيۡ لِكَيۡ حَتَّىٰ حَتَّىٰٓ".split()
+PAROLE = "قال قالا قالوا قالت قيل قل يقول يقولون نقول تقول تقولون اقول".split()
+ENTIERS = {
+    "23:85": "« dis » : ce qu'Allah ordonne à Son Prophète de répondre",
+    "6:162": "« dis » : ce qu'Allah ordonne à Son Prophète de dire ; le verset est entier",
+    "20:25": "la demande de Moûssâ à son Seigneur",
+    "23:8": "la suite des croyants de 23:1 à 23:4, lus à la leçon d'avant ; l'enseignant redit d'abord « les croyants ont réussi »",
+    "26:78": "la parole d'Ibrâhîm : « Celui qui m'a créé, c'est Lui qui me guide » ; la phrase est entière",
+    "26:79": "la parole d'Ibrâhîm : « et c'est Lui qui me nourrit et m'abreuve » ; rien n'y trompe",
+}
 rang = lambda m: unicodedata.normalize("NFC", m)  # le Mushaf ecrit la chadda avant sa voyelle ; un clavier, souvent apres
 nu = lambda m: "".join(c for c in rang(m) if c not in ARRETS)
 
@@ -63,9 +76,47 @@ def simple(m):
     return m[0] + m[1:3].replace("\u0651", "") + m[3:]
 
 
+SUITE = set(map(rang, SUITE))
 NEGATION, EXCEPTION, CONDITION, QUESTION, CELUI_QUI = ({simple(d + m.lstrip("*")) for m in L.split() for d in (DEVANT if m[0] == "*" else [""])} for L in (NEGATION, EXCEPTION, CONDITION, QUESTION, CELUI_QUI))
+SAUF = {simple(d + "إِلَّا") for d in DEVANT}
 ATTEND = set(map(rang, ATTEND))
+ATTENDENT = {simple(m).rstrip("\u06e1\u06e2") for m in ATTEND}  # « min », avec son soukoun, sans lui, ou avec son petit mim
 PORTE, LOIN = ({tuple(map(rang, k.split(" "))): v for k, v in D.items()} for D in (PORTE, LOIN))
+
+
+def separe(a, b):
+    """Ce que coute une ligne qui finit entre ces deux mots d'un verset, et pourquoi ; (0, None) si elle peut finir la. Une fin de ligne n'est pas un arret, mais un eleve y reprend souvent son souffle :
+    ce qu'il vient de lire, ou ce qu'il va lire, ne doit pas dire autre chose. Devant un « sauf », c'est le pire : « ils n'ont recu l'ordre… que d'adorer Allah »."""
+    arret, a, b = bool(set(a) & ARRETS), nu(a), nu(b)
+    if simple(b) in SAUF:
+        return 20, f"la ligne finit juste devant « {b} »"
+    if arret or simple(a) == "كَلَّا":
+        return 0, None  # un signe d'arret du Mushaf ; « Non ! », qui se tient seul
+    if simple(a) in NEGATION or os_de(a).lstrip("وف") in FAMILLES:
+        return 12, f"la ligne finit sur « {a} », loin de ce qu'il porte"
+    if simple(a) in CONDITION | QUESTION:
+        return 8, f"la ligne finit sur « {a} », loin de ce qu'il porte"
+    if simple(a) in EXCEPTION:
+        return 5, f"la ligne finit sur « {a} », loin de ce qu'il porte"
+    if simple(a).rstrip("\u06e1\u06e2") in ATTENDENT:
+        return 6, f"la ligne finit sur « {a} », qui attend le mot suivant"
+    return 0, None
+
+
+def coupes(W):
+    """Pour chaque mot d'un verset, sauf le dernier : ce que coute une ligne qui finit sur lui, et pourquoi. Entre un « ne… pas » et le « sauf » qui le suit, on ne coupe pas non plus : « nul ne le dement », sans
+    « que le transgresseur », dirait le contraire. Si le verset est trop long, la ligne finit sur le « sauf » lui-meme : l'eleve entend que la suite vient."""
+    C = [separe(a, b) for a, b in zip(W, W[1:])]
+    for e, m in enumerate(W):
+        if simple(nu(m)) in SAUF:
+            for n in range(e - 1, -1, -1):
+                if set(W[n]) & ARRETS:
+                    break
+                if simple(nu(W[n])) in NEGATION or os_de(W[n]).lstrip("وف") in FAMILLES:
+                    for i in range(n, e):
+                        C[i] = max(C[i], (14, f"la ligne finit entre « {W[n]} » et « {m} »"))
+                    break
+    return C
 
 
 def mushaf():
@@ -93,8 +144,8 @@ class Versets:
         n = len(W)
         return [(k, i) for k, i in self.ou.get(W[0], []) if tuple(self.V[k][i:i + n]) == tuple(W)]
 
-    def situer(self, W):
-        """L'endroit qui convient le mieux : [sorte, verset, premier mot, dernier mot], en comptant les mots depuis 1. None si ces mots ne se suivent nulle part."""
+    def situer(self, W, voisins=()):
+        """L'endroit qui convient le mieux : [sorte, verset, premier mot, dernier mot], en comptant les mots depuis 1. None si ces mots ne se suivent nulle part. `voisins` : les versets a preferer, pour une phrase entiere."""
         P = []
         for k, i in self.places(W):
             X, j = self.V[k], i + len(W) - 1
@@ -102,16 +153,26 @@ class Versets:
             depuis, jusque = debut or bool(set(X[i - 1]) & ARRETS), fin or bool(set(X[j]) & ARRETS)
             sorte = "verset" if debut and fin else "phrase" if depuis and jusque else "mots"
             # A sorte egale : un endroit ou rien, juste avant, puis plus haut dans la phrase, ne change le sens ; une fin de verset ; une sourate que la classe apprendra ; la premiere fois.
-            P.append((("verset", "phrase", "mots").index(sorte), i > 0 and self.pese(X[i - 1]) and not depuis, max((1 if simple(m) in CELUI_QUI else 2 for m in self.plus_haut(k, i)), default=0), not jusque, not (k[0] == 1 or k[0] >= 78), k, i + 1, j + 1, sorte))
+            P.append((("verset", "phrase", "mots").index(sorte), sorte != "mots" and k not in voisins, i > 0 and self.pese(X[i - 1]) and not depuis, max((1 if simple(m) in CELUI_QUI else 2 for m in self.plus_haut(k, i)), default=0), not jusque, not (k[0] == 1 or k[0] >= 78), k, i + 1, j + 1, sorte))
         if not P:
             return None
         *_, k, i, j, sorte = min(P)
         return sorte, k, i, j
 
+    def lieux(self, lignes):
+        """Le lieu de chaque ligne d'une seance ; None : des mots pris a des endroits differents, ou nos syllabes. Une phrase que le Coran dit a plusieurs endroits prend celui qui suit la ligne d'avant, ou qui precede celle d'apres."""
+        W = [[x[1:] for x in X] if all(x[0] == "=" for x in X) else None for X in (l.split(" ") for l in lignes)]
+        L = [self.situer(w) if w else None for w in W]
+        for i, w in enumerate(W):
+            V = {(s, v + d) for j, d in ((i - 1, 1), (i + 1, -1)) if 0 <= j < len(L) and L[j] for s, v in [L[j][1]]}
+            if L[i] and V:
+                L[i] = self.situer(w, V)
+        return L
+
     def phrase(self, X):
         """Le texte d'une ligne (ses morceaux, « =mot ») si elle est un verset entier ou une phrase entiere ; None sinon."""
-        lieu = self.situer([x[1:] for x in X]) if len(X) > 1 and all(x[0] == "=" for x in X) else None
-        return " ".join(x[1:] for x in X) if lieu and lieu[0] != "mots" else None
+        lieu = self.situer([x[1:] for x in X]) if all(x[0] == "=" for x in X) else None
+        return " ".join(x[1:] for x in X) if lieu and (lieu[0] == "verset" or lieu[0] == "phrase" and len(X) > 1) else None
 
     @staticmethod
     def pese(m):
@@ -126,11 +187,13 @@ class Versets:
             a -= 1
         return [m for m in X[a:i] if self.pese(m)]
 
-    def fautes(self, W, lieu):
-        """Ce que la regle refuse dans des « mots » qui se suivent dans le Mushaf."""
+    def fautes(self, W, lieu, avant=None):
+        """Ce que la regle refuse dans un verset entier, une phrase entiere, ou des « mots » qui se suivent dans le Mushaf. `avant` : le verset de la ligne d'avant."""
         sorte, k, i, j = lieu
         if sorte != "mots":
-            return []
+            if f"{k[0]}:{k[1]}" in ENTIERS or avant == (k[0], k[1] - 1):
+                return []
+            return ["le verset attend celui d'avant (ENTIERS)"] * (rang(W[0]) in SUITE) + ["une parole rapportee : celle de qui ? (ENTIERS)"] * any(os_de(m).lstrip("وف") in PAROLE for m in W)
         N, X, F = [nu(m) for m in W], self.V[k], []
         F += [f"une exception separee de ce qu'elle porte ({m})" for m in N if simple(m) in EXCEPTION]
         F += [f"une condition separee de ce qu'elle porte ({m})" for m in N if simple(m) in CONDITION]
@@ -180,14 +243,15 @@ def ecart(a, b):
 
 
 def morceaux(livre, M):
-    """[(l'unite, le numero de la ligne, les mots, le lieu)] : toutes les lignes faites de mots qui se suivent dans le Mushaf."""
-    R = []
+    """[(l'unite, le numero de la ligne, les mots, le lieu, le verset de la ligne d'avant)] : toutes les lignes faites de mots du Mushaf."""
+    R, avant = [], None
     for u in json.load(open(os.path.join(ICI, f"{livre}.json"), encoding="utf8"))["unites"]:
-        for n, l in enumerate(u["lignes"], 1):
+        for n, (l, lieu) in enumerate(zip(u["lignes"], M.lieux(u["lignes"])), 1):
             X = l.split(" ")
-            if len(X) > 1 and all(x[0] == "=" for x in X):
-                W = [x[1:] for x in X]
-                R.append((u, n, W, M.situer(W)))
+            W = [x[1:] for x in X]
+            if all(x[0] == "=" for x in X) and (len(X) > 1 or lieu and lieu[0] == "verset"):
+                R.append((u, n, W, lieu, avant if n > 1 else None))
+            avant = lieu[1] if lieu and lieu[0] != "mots" else None
     return R
 
 
@@ -195,17 +259,17 @@ def controler():
     M, F, sortie, compte = Versets(), [], [], {}
     for livre in LIVRES:
         C = compte[livre] = {"verset": 0, "phrase": 0, "mots": 0, "liste": 0}
-        for u, n, W, lieu in morceaux(livre, M):
+        for u, n, W, lieu, avant in morceaux(livre, M):
             if lieu is None:
                 C["liste"] += 1  # des mots qui ne se suivent nulle part dans le Mushaf : ce n'est pas un morceau de verset
                 F += [f"{livre}, {u['code']} ligne {n}, « {' '.join(W)} » : {f}" for f in M.fautes_liste(W)]
                 continue
             sorte, k, i, j = lieu
             C[sorte] += 1
-            F += [f"{livre}, {u['code']} ligne {n}, « {' '.join(W)} » ({k[0]}:{k[1]}) : {f}" for f in M.fautes(W, lieu)]
+            F += [f"{livre}, {u['code']} ligne {n}, « {' '.join(W)} » ({k[0]}:{k[1]}) : {f}" for f in M.fautes(W, lieu, avant)]
             X = M.V[k]
             sortie.append({"livre": livre, "seance": u["seance"], "code": u["code"], "ligne": n, "mots": " ".join(W), "sorte": sorte, "verset": f"{k[0]}:{k[1]}", "de": i, "a": j, "sur": len(X),
-                           "avant": " ".join(X[max(0, i - 4):i - 1]), "apres": " ".join(X[j:j + 3]), **({"porte": (PORTE | LOIN)[tuple(map(nu, W))]} if sorte == "mots" and tuple(map(nu, W)) in PORTE | LOIN else {})})
+                           "avant": " ".join(X[max(0, i - 4):i - 1]), "apres": " ".join(X[j:j + 3]), **({"porte": (PORTE | LOIN)[tuple(map(nu, W))]} if sorte == "mots" and tuple(map(nu, W)) in PORTE | LOIN else {"porte": ENTIERS[f"{k[0]}:{k[1]}"]} if sorte != "mots" and f"{k[0]}:{k[1]}" in ENTIERS else {})})
     json.dump({"quoi": "Chaque morceau de verset des livres de lecture, ecrit par versets.py : sa sorte, le verset, son premier et son dernier mot (comptes depuis 1), sur combien, et les mots d'avant et d'apres.", "morceaux": sortie},
               open(os.path.join(ICI, "livres/morceaux.json"), "w", encoding="utf8"), ensure_ascii=False, indent=0)
     print("\n".join(F) or "TOUT PASSE")

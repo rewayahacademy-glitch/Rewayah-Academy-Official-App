@@ -9,9 +9,12 @@ que « madina15 » : le lecteur de l'application le dessine avec le meme cadre, 
 
 Quatre regles : toute la classe a la meme page, quel que soit l'ecran ; chaque sourate commence en haut d'une page ; une page finit avec un verset, ou
 a un signe de pause du mushaf, jamais ailleurs ; si un verset n'a pas de signe et ne tient pas, la page porte une, deux ou trois lignes de plus. Pour les
-enfants et les adolescents, chaque verset commence aussi sa ligne.
+enfants et les adolescents, chaque verset commence aussi sa ligne. Et une ligne ne finit pas sur un « ne… pas », un « sauf », un « si », ni juste devant un « sauf »
+(versets.py, `coupes`), tant que la page le permet : ce n'est pas un arret, mais un eleve y reprend son souffle.
 """
-import functools, glob, json, os, sys
+import functools, glob, itertools, json, os, sys
+
+from versets import coupes, os_de, separe
 
 ECART, ROSACE = 0.22, 0.9  # les cotes de page_madina_15.dart, en corps
 TAILLES = {  # largeur de la ligne en corps, lignes par page, un verset commence-t-il sa ligne ?
@@ -27,9 +30,14 @@ EN_PLUS = 3  # les lignes de plus qu'une page peut porter plutot que de couper l
 # « sauf », « ceux qui » ou « celui qui » : la suite est sous les yeux.
 JAMAIS = {(107, 4)}
 SUITE = ("إلا", "الذين", "الذي", "التي")
-# Des retours a la ligne choisis par le sens, pour quatre versets d'enfant qui restent entiers (rang du premier mot de la ligne suivante). Une fin de ligne
-# n'est pas un arret ; une fin de page, si.
-LIGNES = {(85, 10): (3, 4, 5, 9, 12), (89, 15): (2, 6, 8, 10), (98, 5): (3, 5, 8, 9, 11, 13, 15), (105, 1): (3, 5)}
+# Des retours a la ligne choisis par le sens (rang du premier mot de la ligne suivante). Une fin de ligne n'est pas un arret ; une fin de page, si.
+# Al-Fatiha, la sourate la plus lue, est composee a la main pour les trois ages : chaque verset ouvre sa ligne, « autre que » reste avec « ceux qui ont
+# encouru Ta colere ». Elle tient ainsi sur une page d'adulte, qui prend deux lignes de plus, et sa derniere page d'enfant en prend une.
+LIGNES = {
+    "enfants": {(1, 5): (2,), (1, 7): (2, 4, 6, 7), (107, 5): (2, 4), (85, 10): (3, 4, 5, 9, 12), (89, 15): (2, 6, 8, 10), (98, 5): (3, 5, 8, 9, 11, 13, 14), (105, 1): (2, 5)},
+    "adolescents": {(1, 5): (2,), (1, 7): (2, 4, 7), (98, 8): (3, 5, 9, 13, 17)},
+    "adultes": {**{(1, v): () for v in range(1, 7)}, (1, 7): (4, 7)},
+}
 
 
 def lire(depot):
@@ -72,8 +80,8 @@ def liee(s, b, V):
     return 5 if mot in SUITE else 0
 
 
-def couper(mots, M, large, n=None, phrase=0.25):
-    """Coupe des mots en lignes. `n` : exactement tant de lignes ; `phrase` : ce que coute une ligne qui finit au milieu d'une phrase."""
+def couper(mots, M, large, n=None, phrase=0.25, colle={}):
+    """Coupe des mots en lignes. `n` : exactement tant de lignes ; `phrase` : ce que coute une ligne qui finit au milieu d'une phrase ; `colle` : ce que coute, en plus, une ligne qui finit sur le mot de ce rang."""
     N = len(mots)
 
     @functools.lru_cache(None)
@@ -93,6 +101,7 @@ def couper(mots, M, large, n=None, phrase=0.25):
             if j < N and not fin:
                 cout += 0 if souffle or any(p in m for p in PAUSES) else phrase  # couper dans la phrase, un peu moins bien qu'a une pause
             cout += 16 * phrase * sum(x[2] for x in mots[i:j - 1])  # le cheikh reprend son souffle au milieu de la ligne
+            cout += colle.get(j - 1, 0)
             if j - i == 1 and not fin and M.m[m] < 1.7:
                 cout += 1.2  # un petit mot tout seul sur sa ligne
             c, L = suite(j, None if reste is None else reste - 1)
@@ -104,13 +113,22 @@ def couper(mots, M, large, n=None, phrase=0.25):
     return suite(0, n)
 
 
+def colles(v):
+    """Ce que coute, en plus, une ligne qui finit sur chaque mot d'un verset. Un peu, aussi, entre un nom et celui qui le complete (« le Seigneur / des mondes ») ; un verbe et son sujet se voient pareil, sans dommage.
+    « Ton Seigneur » est complet, lui, et « celui qui » ouvre bien une ligne."""
+    os_ = [os_de(m) for m in v]
+    lie = [v[i][-1] in "\u064e\u064f\u0650" and os_[i][-1] not in "هك" and "ال" not in os_[i][:3] and v[i + 1].startswith("ٱل") and os_[i + 1] not in SUITE for i in range(len(v) - 1)]
+    return [c or 1.5 * x for (c, _), x in zip(coupes(v), lie)]
+
+
 def pages_enfants(versets, M, large, lignes, tete, souffles, s, choisies):
     """Chaque verset commence sa ligne. Une page prend des versets entiers ; un verset plus long qu'une page se coupe a un signe de pause du mushaf, ou ne se coupe pas."""
     blocs = []
     for k, v in enumerate(versets):
         mots = [(m, i == len(v) - 1, i in souffles.get(k + 1, ())) for i, m in enumerate(v)]
         place = lignes - (tete if k == 0 else 0)
-        C = couper(mots, M, large)[1]
+        colle = dict(enumerate(colles(v)))
+        C = couper(mots, M, large, colle=colle)[1]
         if (s, k + 1) in choisies:
             bornes = (0, *choisies[(s, k + 1)], len(mots))
             C = tuple(zip(bornes, bornes[1:]))
@@ -119,10 +137,10 @@ def pages_enfants(versets, M, large, lignes, tete, souffles, s, choisies):
             signes = [i + 1 for i, m in enumerate(v[:-1]) if any(p in m for p in FIN_DE_PAGE)]
             if signes:  # une page pourra finir la : le signe finit sa ligne
                 bornes = [0] + signes + [len(mots)]
-                C = [(a + i, a + j) for a, b in zip(bornes, bornes[1:]) for i, j in couper(mots[a:b], M, large)[1]]
+                C = [(a + i, a + j) for a, b in zip(bornes, bornes[1:]) for i, j in couper(mots[a:b], M, large, colle={i - a: c for i, c in colle.items() if a <= i < b - 1})[1]]
             else:  # le verset restera entier : le moins de lignes possible
                 n = next(n for n in range(1, len(C) + 1) if couper(mots, M, large, n=n)[0] < 1e8)
-                C = couper(mots, M, large, n=n)[1]
+                C = couper(mots, M, large, n=n, colle=colle)[1]
         blocs.append([[(k + 1, *x) for x in mots[i:j]] for i, j in C])
     # Chaque ligne, et si elle ouvre un verset ; puis si le verset est plus long qu'une page (alors seulement, on peut le couper).
     L = [(l, k == 0, len(bl) > lignes) for bl in blocs for k, l in enumerate(bl)]
@@ -158,17 +176,22 @@ def pages_enfants(versets, M, large, lignes, tete, souffles, s, choisies):
     return [[L[k][0] for k in range(i, j)] for i, j in P]
 
 
-def pages_suivies(versets, M, large, lignes, tete, souffles, s, _):
-    """Le texte se suit, comme dans le mushaf ; chaque page finit avec un verset et remplit ses lignes."""
+def pages_suivies(versets, M, large, lignes, tete, souffles, s, choisies):
+    """Le texte se suit, comme dans le mushaf ; chaque page finit avec un verset et remplit ses lignes. Une sourate composee a la main tient sur une page."""
     V = [[(k + 1, m, i == len(v) - 1, i in souffles.get(k + 1, ())) for i, m in enumerate(v)] for k, v in enumerate(versets)]
     n = len(V)
+    if (s, 1) in choisies:
+        L = [v[a:b] for k, v in enumerate(V) for c in [choisies[(s, k + 1)]] for a, b in zip((0, *c), (*c, len(v)))]
+        assert all(M.ligne([x[1:] for x in l]) <= large + 1e-6 for l in L), f"une ligne choisie est trop large : sourate {s}"
+        return [L]
 
     @functools.lru_cache(None)
     def page(i, j, place):
         mots = [x for v in V[i:j] for x in v]
+        colle = {d + i: 3 * c for d, v in zip(itertools.accumulate((len(v) for v in V[i:j]), initial=0), versets[i:j]) for i, c in enumerate(colles(v))}
         mieux = (1e9, ())
         for k in range(1, place + 1):
-            c, C = couper([x[1:] for x in mots], M, large, n=k, phrase=0.03)
+            c, C = couper([x[1:] for x in mots], M, large, n=k, phrase=0.03, colle=colle)
             if c >= 1e8:
                 continue
             c += (place - k) ** 2 * (0.2 if j == n else 0.8)
@@ -216,7 +239,7 @@ def composer(depot, largeurs, sortie):
             tete = 1 if s == 1 else 2  # le nom, puis la basmala (dans Al-Fatiha, elle est le premier verset)
             f = pages_enfants if T["verset_a_la_ligne"] else pages_suivies
             debuts[s] = len(P) + 1
-            pages = f(V[s], M, T["largeur"], T["lignes"], tete, souffles.get(s, {}), s, LIGNES if nom == "enfants" else {})
+            pages = f(V[s], M, T["largeur"], T["lignes"], tete, souffles.get(s, {}), s, LIGNES[nom])
             for k, lignes in enumerate(pages):
                 v0 = lignes[0][0][0]
                 L = [";".join(repere[(s, v0)]) + ";"]
@@ -269,6 +292,10 @@ def verifier(P, V):
         fin = p.split("\n")[-1].split("¦")[-1]
         assert tuple(int(x) for x in fin.split(";")[-1].split(":")[:2]) not in JAMAIS or int(fin.split(":")[2]) < 2, "une page finit sur 107:4 : " + fin
         assert int(fin.split(":")[2]) >= 2 or any(x in fin.split(" ")[-1] for x in FIN_DE_PAGE), "une page finit la ou l'on ne s'arrete pas : " + fin
+        S = [l.split(";", 2)[2].split("¦") for l in p.split("\n") if l.startswith("T;")]
+        for l, m in zip(S, S[1:]):
+            (a, d), (b, e) = ((x.split(":", 3)[:2], x.split(":", 3)[3].split(" ")) for x in (l[-1], m[0]))
+            assert a != b or separe(d[-1], e[0])[0] < 12, f"{':'.join(a)} : {separe(d[-1], e[0])[1]}"
         for l in p.split("\n")[1:]:
             if l.startswith("T;"):
                 for s in l.split(";", 2)[2].split("¦"):

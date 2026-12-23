@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>À relire par le directeur</title>
-<meta name="claude:search" content="Une page pour relire les textes arabes de cinq livres : les ablutions, la prière, les invocations de tous les jours, les lettres et les voyelles. Chaque texte est montré avec son dessin et sa source ; les mots pris dans un verset du Coran sont montrés avec le verset autour. Quelques questions attendent une réponse en un toucher. On peut signaler un texte à corriger et écrire pourquoi. Autres noms : relecture, validation des textes, liste de contrôle.">
+<meta name="claude:search" content="Une page pour relire les textes arabes de six livres : les ablutions, la prière, les invocations de tous les jours, les lettres, les voyelles et « Lire dans le Coran ». Chaque texte est montré avec son dessin et sa source ; les mots pris dans un verset du Coran sont montrés avec le verset autour. Quelques questions attendent une réponse en un toucher. On peut signaler un texte à corriger et écrire pourquoi. Autres noms : relecture, validation des textes, liste de contrôle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500..900&family=Plus+Jakarta+Sans:wght@500..800&display=swap">
 <style>
@@ -51,6 +51,7 @@ textarea{display:block;width:100%;min-height:84px;border:1.5px solid #B9A9D8;bor
 footer{background:var(--violet);color:#fff;padding-block:30px 40px;margin-top:20px}footer h2{color:#fff}footer p{margin:0 0 6px;max-width:44em;color:#EDE4FB}footer textarea{border-color:#fff;color:var(--encre);max-width:640px}
 .etat{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--encre);color:#fff;border-radius:12px;padding:10px 18px;font-weight:600;z-index:9;max-width:calc(100vw - 32px)}
 .ou{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px}.ou a{color:#fff;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.fin-v{display:inline-flex;align-items:center;justify-content:center;width:1.36em;height:1.36em;border-radius:50%;box-shadow:inset 0 0 0 1px var(--accent);line-height:1;margin:3px 2px}
 /* Les livres de lecture : les noms des règles, et les mots pris dans un verset, lot par lot */
 .noms{margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2px 26px}.noms div{display:flex;align-items:center;justify-content:space-between;gap:12px}.noms dt{font-weight:600}.noms dd{margin:0;flex:none}.question .noms .ar{font-size:27px;white-space:nowrap}
 h3{font:800 24px/1.15 var(--titre);margin:34px 0 6px;color:var(--violet)}h3~p{margin:0 0 12px;max-width:44em}
@@ -66,7 +67,7 @@ h3{font:800 24px/1.15 var(--titre);margin:34px 0 6px;color:var(--violet)}h3~p{ma
 </style>
 </head>
 <body>
-<header><div class="large"><h1>À relire par le directeur</h1><p>Les textes arabes de cinq livres, avec leurs sources. Rien n'entre dans l'application avant votre accord.</p><div class="compte"><div><b id="n-q">0</b><span id="t-q"></span></div><div><b><!--TEXTES--></b><span>textes à relire</span></div><div><b><!--GROUPES--></b><span>groupes de mots du Coran</span></div></div><button type="button" id="aller">Voir la première question</button><nav class="ou" aria-label="Aller à une partie"><a href="#ablutions">Les ablutions</a><a href="#priere">La prière</a><a href="#invocations">Les invocations</a><a href="#mots">Les lettres et les voyelles</a></nav></div></header>
+<header><div class="large"><h1>À relire par le directeur</h1><p>Les textes arabes de six livres, avec leurs sources. Rien n'entre dans l'application avant votre accord.</p><div class="compte"><div><b id="n-q">0</b><span id="t-q"></span></div><div><b><!--TEXTES--></b><span>textes à relire</span></div><div><b><!--GROUPES--></b><span>groupes de mots du Coran</span></div></div><button type="button" id="aller">Voir la première question</button><nav class="ou" aria-label="Aller à une partie"><a href="#ablutions">Les ablutions</a><a href="#priere">La prière</a><a href="#invocations">Les invocations</a><a href="#mots">Les lettres et les voyelles</a></nav></div></header>
 <main class="large">
 <div class="faire"><p><b>Une question :</b> touchez votre réponse. La première est celle que nous proposons.</p><p><b>Un texte qui ne va pas :</b> touchez le crayon <!--CRAYON--> et dites pourquoi. S'il est juste, ne touchez rien.</p><button type="button" id="sens" aria-pressed="false">Montrer aussi le sens en français</button></div>
 <!--SECTIONS-->
