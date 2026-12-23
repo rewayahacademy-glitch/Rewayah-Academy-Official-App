@@ -19,7 +19,7 @@ import hashlib, json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__)); STUDIO = ICI + "/../../studio"; S2 = STUDIO + "/src/pubs/serie2"
 sys.path.insert(0, ICI)
-from listes import AVANT, DEPUIS, FRANC, INS, NEUVES, PAQUETS, RAISONS, REFAITES, VAL  # noqa: E402
+from listes import AVANT, COMPARER, DEPUIS, FRANC, INS, NEUVES, PAQUETS, RAISONS, REFAITES, VAL  # noqa: E402
 PUB = lambda f: json.load(open(f"{ICI}/../publication/{f}", encoding="utf-8"))
 PLAN, BIB, YT, QUESTIONS = PUB("plan.json"), PUB("bibliotheque.json"), PUB("titres_youtube.json"), PUB("questions.json")
 SUJET = {v: d["nom"].split(" · ", 1)[1] for d in BIB["dossiers"] for v in d["videos"]}
@@ -49,6 +49,15 @@ def apercu(v):
     return v, round(d)
 
 
+def corrigee(c):
+    """Le film corrigé qui attend sa réponse (rangé hors du dépôt, dans <sortie>/attente/), et la phrase seule, avant et après : deux petits films, pour ne dépendre d'aucun saut dans le temps."""
+    neuf = f"{out}/attente/{c['v']}-fini.mp4"
+    for src, fin, coupe in ((neuf, "", None), (fini(c["v"]), "-ancienne", c["ancienne"]), (neuf, "-corrigee", c["corrigee"])):
+        mp4 = f"{out}/apercus/{c['id']}{fin}.mp4"
+        if os.path.exists(mp4) and os.path.getmtime(mp4) > os.path.getmtime(src): continue
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", src, *(["-ss", str(coupe[0]), "-to", str(coupe[1])] if coupe else []), "-vf", "scale=540:-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "112k", "-movflags", "+faststart", mp4], check=True)
+
+
 def paroles(v, t):
     """Les textes religieux de la vidéo : l'arabe montré, la source, et ce que la voix dit en français."""
     ids = [l["id"] for l in t["lignes"]]; dit = {l["id"]: l["texte"] for l in t["lignes"]}
@@ -71,9 +80,10 @@ def fiche(v):
 with ThreadPoolExecutor(int(os.environ.get("FILS", "4"))) as p: duree = dict(p.map(apercu, val + ins))
 ordre = {v: i for i, v in enumerate(dict.fromkeys(NEUVES + list(REFAITES) + sorted(PLAN, key=lambda v: PLAN[v]['quand'] or '9')))}
 D = [fiche(v) for v in sorted(val + ins, key=ordre.get)]
+for c in COMPARER: corrigee(c)
 modele = open(ICI + "/modele.html", encoding="utf-8").read()
 json_page = lambda x: json.dumps(x, ensure_ascii=False).replace("<", "\\u003c")
-for repere, x in (("/*DONNEES*/[]", D), ("/*QUESTIONS*/[]", QUESTIONS), ("/*SUJETS*/[]", list(dict.fromkeys(SUJET.values()))), ("/*PAQUETS*/[]", [p for p in ([v for v in x if rendue(v)] for x in PAQUETS) if p])): assert repere in modele; modele = modele.replace(repere, json_page(x))
+for repere, x in (("/*DONNEES*/[]", D), ("/*COMPARER*/[]", COMPARER), ("/*QUESTIONS*/[]", QUESTIONS), ("/*SUJETS*/[]", list(dict.fromkeys(SUJET.values()))), ("/*PAQUETS*/[]", [p for p in ([v for v in x if rendue(v)] for x in PAQUETS) if p])): assert repere in modele; modele = modele.replace(repere, json_page(x))
 open(out + "/videos.html", "w", encoding="utf-8").write(modele)
 CADRE = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;'
          'padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,'

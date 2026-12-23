@@ -72,6 +72,15 @@ details.sem:last-child{border-bottom:1px solid var(--filet)}
 .prem .oui{padding:14px 16px;border-radius:999px;border:1.5px solid var(--violet);background:none;color:var(--violet);font-size:15px;white-space:nowrap}
 .prem .oui[aria-pressed="true"]{background:var(--garde);border-color:var(--garde);color:var(--carte)}
 .prem .franc{grid-column:1/-1;margin:-8px 0 14px 58px;font-size:15px;line-height:1.42}
+.paire{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center;margin:14px 0 14px}
+.paire video{width:100%;height:auto;max-height:none;aspect-ratio:9/16;object-fit:cover;border-radius:56px 56px 14px 14px;position:static}
+.paire div{display:grid;gap:10px}
+#comparer button{padding:14px 16px;border-radius:999px;border:1.5px solid var(--violet);background:none;color:var(--violet);font-size:15.5px}
+#comparer button[aria-pressed="true"]{background:var(--violet);color:var(--sur)}
+#comparer .cg[aria-pressed="true"]{background:var(--garde);border-color:var(--garde);color:var(--carte)}
+#comparer .tout{border:0;padding:6px;text-decoration:underline;text-underline-offset:3px}
+#comparer.grand .paire{grid-template-columns:minmax(0,1fr)}
+#comparer.grand video{max-width:340px;margin:0 auto;border-radius:22px}
 .tete .apres{display:block;margin:6px 0 10px;padding:14px 18px;border-radius:999px;border:0;background:var(--violet);color:var(--sur)}
 dialog{border:0;padding:0;margin:auto;width:min(980px,100vw);max-width:100vw;max-height:100dvh;background:var(--carte);color:var(--encre);border-radius:26px;overflow:auto}
 dialog::backdrop{background:var(--voile)}
@@ -116,6 +125,13 @@ label,.sous{font-size:14.5px;font-weight:600;color:var(--doux)}
 <div class="vues" role="group" aria-label="Que voulez-vous voir ?"><button type="button" data-v="plan">Le plan</button><button type="button" data-v="videos">Les vidéos</button><button type="button" data-v="familles">Répondre</button></div>
 
 <section id="plan" hidden>
+<div class="tete" id="comparer" hidden>
+<h2>Une phrase corrigée, à comparer</h2>
+<p class="intro"></p>
+<div class="paire"><video playsinline preload="none"></video><div><button type="button" data-k="ancienne" aria-pressed="false">Écouter l'ancienne</button><button type="button" data-k="corrigee" aria-pressed="false">Écouter la corrigée</button><button type="button" class="tout">Voir toute la vidéo corrigée</button></div></div>
+<div class="choix"><button type="button" class="cg" aria-pressed="false">Je garde la corrigée</button><button type="button" class="ca" aria-pressed="false">Je garde l'ancienne</button></div>
+<p class="dit" aria-live="polite"></p>
+</div>
 <div class="tete" id="tete" hidden>
 <h2></h2>
 <p class="intro">Touchez l'image pour regarder. Elle vous plaît ? Touchez <b>Je garde</b>, elle partira toute seule. Sinon, écrivez pourquoi sous la vidéo.</p>
@@ -167,7 +183,7 @@ const V=/*DONNEES*/[],GROUPES=/*QUESTIONS*/[],SUJETS=/*SUJETS*/[];
 const PAQUETS=/*PAQUETS*/[],TETE=PAQUETS.flat();
 const FILTRES=[["tete","À voir d'abord"],["neuve","Nouvelles"],["toutes","Toutes"],["avoir","À regarder"],["garder","Gardées"],["revoir","À revoir"],["rel","Paroles à relire"]];
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-const $=(s,r=document)=>r.querySelector(s),avis={},liens={},grille=$("#grille"),dlg=$("dialog"),vid=$("video"),note=$("#note"),dn=$("#dn"),dv=$("#dv"),plein=$(".plein");
+const $=(s,r=document)=>r.querySelector(s),avis={},liens={},grille=$("#grille"),dlg=$("dialog"),vid=$("dialog video"),note=$("#note"),dn=$("#dn"),dv=$("#dv"),plein=$(".plein");
 // Un guillemet ou un point d'exclamation ne reste jamais seul au bord d'une ligne.
 const lie=t=>t.replace(/« /g,"«\u00a0").replace(/ ([?!:;»])/g,"\u00a0$1");
 const el=(b,c,t)=>{const e=document.createElement(b);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
@@ -191,6 +207,16 @@ document.querySelectorAll(".vues button").forEach(b=>b.onclick=()=>changer(b.dat
 const NOMBRES="zéro une deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize".split(" "),premieres=[],mot1=n=>{const m=NOMBRES[n]||String(n);return m[0].toUpperCase()+m.slice(1)};let montre=-1;
 for(const id of TETE){const v=V[parId[id]];if(!v)continue;const d=el("div","prem"),r=el("button","ligne"),x=el("span"),e=el("span","q"),b=el("button","oui","Je garde"),dire=$("#tete .dit");r.type=b.type="button";x.append(el("span","t",lie(v.titre)),e);r.append(mini(v),x);r.onclick=()=>ouvrir(parId[id],TETE.map(z=>parId[z]).filter(z=>z!=null));
 b.setAttribute("aria-label","Je garde : "+v.titre);b.onclick=async()=>{dire.textContent="";dire.textContent=await garder(id,{choix:choix(v)==="garder"?"":"garder"})};d.append(r,b);if(v.franc)d.append(el("p","franc",lie("Mon avis : "+v.franc)));$("#tete .jours").append(d);premieres.push([v,e,b,d,PAQUETS.findIndex(p=>p.includes(id))])}
+// Une phrase corrigée dans une vidéo déjà gardée : il écoute l'ancienne et la neuve, puis il choisit. Rien n'est remplacé avant sa réponse.
+let comparer=()=>{};
+for(const c of /*COMPARER*/[]){const B=$("#comparer"),film=$("video",B),L=[...B.querySelectorAll("[data-k]")],dire=$(".dit",B),G=$(".cg",B),A=$(".ca",B);let dit="",lue=false;
+$(".intro",B).textContent=lie(c.ligne);film.poster="apercus/"+c.v+".jpg";
+const taire=()=>L.forEach(b=>b.setAttribute("aria-pressed",false)),jouer=(f,b)=>{taire();if(b)b.setAttribute("aria-pressed",true);film.src="apercus/"+c.id+f+".mp4";film.play().catch(taire)};film.onended=taire;
+L.forEach(b=>b.onclick=()=>jouer("-"+b.dataset.k,b));$(".tout",B).onclick=()=>{B.classList.add("grand");film.controls=true;jouer("")};
+comparer=()=>{const x=dit||avis[c.id]?.choix||"";B.hidden=!lue||!dit&&!!x;G.setAttribute("aria-pressed",x==="corrigee");A.setAttribute("aria-pressed",x==="ancienne")};
+const poserC=async x=>{const avant=dit;dit=x;film.pause();taire();comparer();dire.textContent="Enregistrement…";await pret;try{if(!db)throw"Vos choix ne peuvent pas être enregistrés ici : ouvrez la page dans votre compte Claude.";if(!frais)throw 0;
+const d={choix:x,note:"",le:new Date().toISOString()};await db.doc("avis/"+c.id).set(d);avis[c.id]=d;dire.textContent=x==="corrigee"?"C'est noté. La version corrigée prendra la place de l'ancienne.":"C'est noté. L'ancienne reste."}catch(e){dit=avant;comparer();dire.textContent=typeof e==="string"?e:"Pas enregistré. Réessayez dans un instant."}};
+G.onclick=()=>poserC("corrigee");A.onclick=()=>poserC("ancienne");setTimeout(()=>pret.then(()=>{lue=true;comparer()}))}
 const reste=i=>premieres.filter(([v,,,,k])=>k===i&&!choix(v)).length;
 function tete(){if(!touche||montre<0)montre=PAQUETS.findIndex((_,i)=>reste(i));
 for(const[v,e,b,d,k]of premieres){const a=choix(v);d.hidden=k!==montre;b.setAttribute("aria-pressed",a==="garder");e.className="q "+a;e.textContent=a==="garder"?"Gardée":a==="revoir"?"À revoir":v.s+" secondes"}
@@ -223,7 +249,7 @@ const cartes=V.map((v,i)=>{const li=el("li"),b=el("button","v"),im=el("div","img
 im.append(g,el("span","duree",min(v.s)),e);b.append(im,el("span","t",v.n+". "+v.titre),q);b.onclick=()=>ouvrir(i,V.map((_,k)=>k).filter(k=>visible(V[k])));li.append(b);grille.append(li);return{li,e,q}});
 function dessiner(){let n=0;V.forEach((v,i)=>{const a=choix(v),c=cartes[i];c.li.hidden=!visible(v);if(!c.li.hidden)n++;c.e.hidden=!a;c.e.className="etat "+a;c.e.textContent=a==="garder"?"Gardée":a==="revoir"?"À revoir":"";c.q.textContent=v.quand?(partie(v)?"En ligne depuis le ":"")+jour(v.quand)+", "+heure(v.quand):"Mise de côté"});
 const g=V.filter(v=>choix(v)==="garder").length,r=V.filter(v=>choix(v)==="revoir").length;$(".compte").textContent=(n<V.length?n+(n>1?" vidéos ici, sur ":" vidéo ici, sur "):"")+V.length+(n<V.length?". ":" vidéos. ")+g+(g>1?" gardées, ":" gardée, ")+r+" à revoir, "+(V.length-g-r)+" à regarder.";$(".vide").hidden=n>0;
-tete();for(const[v,e]of lignes){const[t,c]=etat(v);e.textContent=t;e.className="q "+c}
+tete();comparer();for(const[v,e]of lignes){const[t,c]=etat(v);e.textContent=t;e.className="q "+c}
 const L=V.map(v=>etat(v)[0]),k=t=>L.filter(x=>x===t).length,B=[[k("En ligne"),"en ligne"],[k("Programmée"),"programmées, elles partent toutes seules"],[k("Prévue"),"prévues, avec leur date"],[k("Attend votre « Je garde »"),"attendent votre « Je garde »"]];
 $(".bilan").replaceChildren(...B.map(([a,b])=>{const d=el("div");d.append(el("b","",a),el("span","",b));return d}))}
 function choixVu(){const v=V[ouvert],a=choix(v);$(".g").setAttribute("aria-pressed",a==="garder");$(".r").setAttribute("aria-pressed",a==="revoir");
