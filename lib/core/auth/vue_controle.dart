@@ -14,7 +14,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -155,9 +155,14 @@ class _VueNativeState extends State<_VueNative> {
   bool _reglee = false;
   bool _absente = false;
 
+  /// Le fond de l'ecran, sans opacite : la case de Cloudflare se pose dessus.
+  Color? _fond;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_fond != null) return;
+    _fond = Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0);
     widget.surPret(_relancer);
     unawaited(_ouvrir());
   }
@@ -176,7 +181,7 @@ class _VueNativeState extends State<_VueNative> {
     // Cloudflare demande JavaScript, et un agent de navigateur jamais change :
     // celui du telephone reste donc tel quel.
     await _vue.setJavaScriptMode(JavaScriptMode.unrestricted);
-    await _vue.setBackgroundColor(const Color(0x00000000));
+    await _vue.setBackgroundColor(_fond!);
     await _vue.addJavaScriptChannel(
       'Rewayah',
       onMessageReceived: (JavaScriptMessage m) => widget.surMessage(m.message),

@@ -314,6 +314,11 @@ class BandeauPlace extends StatelessWidget {
   static BandeauPlace? pour(AccesBeneficiaire? acces, {String? prenom}) =>
       acces?.place == null ? null : BandeauPlace(acces: acces!, prenom: prenom);
 
+  /// Vrai : la page pose sous ce bandeau de quoi ecrire a l'academie
+  /// ([AvecEcrireAcademie]). La page, pas le bandeau : la lumiere de l'accueil
+  /// entoure le bandeau seul.
+  bool get avecEcrire => VersionMagasin.active && acces.place.ferme;
+
   @override
   Widget build(BuildContext context) {
     final bool suspendu = acces.place.ferme;
@@ -342,7 +347,7 @@ class BandeauPlace extends StatelessWidget {
             },
           )
         : null;
-    final Widget bandeau = BandeauAttention(
+    return BandeauAttention(
       key: suspendu ? suspenduKey : reactiveKey,
       titre: suspendu
           ? (VersionMagasin.active
@@ -353,9 +358,6 @@ class BandeauPlace extends StatelessWidget {
       ton: suspendu ? TonEtat.avertissement : TonEtat.succes,
       action: payer,
     );
-    return suspendu && VersionMagasin.active
-        ? AvecEcrireAcademie(bandeau: bandeau)
-        : bandeau;
   }
 }
 

@@ -61,7 +61,12 @@ import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/selecteur_profils.dart';
 import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart'
-    show BandeauPlace, OuvertureSeances, accesEleveProvider, ouvertureSeances;
+    show
+        AvecEcrireAcademie,
+        BandeauPlace,
+        OuvertureSeances,
+        accesEleveProvider,
+        ouvertureSeances;
 import '../acces_finance/carte_acces_finance.dart';
 import '../classe_tuteur/rejoindre_avec_eleve.dart';
 import '../foyer/foyer_second_adulte.dart';
@@ -981,15 +986,18 @@ class _CorpsAccueilA extends ConsumerWidget {
         const LigneBibliothequeClasse(),
       ],
     );
+    final Widget? alerteEclairee = alerte == null
+        ? null
+        : LumiereAutour(
+            nature:
+                lumierePourFamille(signaux, MotifFamille.acces) ??
+                lumierePourFamille(signaux, MotifFamille.salle),
+            child: SizedBox(width: double.infinity, child: alerte),
+          );
     final Widget pile = PileAFaire(
-      alerte: alerte == null
-          ? null
-          : LumiereAutour(
-              nature:
-                  lumierePourFamille(signaux, MotifFamille.acces) ??
-                  lumierePourFamille(signaux, MotifFamille.salle),
-              child: SizedBox(width: double.infinity, child: alerte),
-            ),
+      alerte: alerteEclairee != null && (bandeauPlace?.avecEcrire ?? false)
+          ? AvecEcrireAcademie(bandeau: alerteEclairee)
+          : alerteEclairee,
     );
     final Widget cartePreparation = LumiereAutour(
       nature: lumierePourFamille(signaux, MotifFamille.preparer),
