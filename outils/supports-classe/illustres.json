@@ -1594,6 +1594,566 @@
    ]
   }
  },
+ "attente": {
+  "paroles": {
+   "chahada-1": {
+    "ar": "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+    "lit": "Ash-hadu an lâ ilâha illa-llâh",
+    "fr": "J'atteste qu'il n'y a de divinité digne d'être adorée qu'Allah",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "أَشْهَدُ أَنْ لَا إِلَٰهَ",
+       "إِلَّا اللَّهُ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ"
+      ]
+     ]
+    }
+   },
+   "chahada-2": {
+    "ar": "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ",
+    "lit": "Ash-hadu anna Muhammadan rasûlu-llâh",
+    "fr": "J'atteste que Muhammad est le messager d'Allah",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "أَشْهَدُ أَنَّ مُحَمَّدًا",
+       "رَسُولُ اللَّهِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "أَشْهَدُ أَنَّ مُحَمَّدًا",
+       "رَسُولُ اللَّهِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ"
+      ]
+     ]
+    }
+   },
+   "hayya-1": {
+    "ar": "حَيَّ عَلَى الصَّلَاةِ",
+    "lit": "Hayya 'ala-s-salâh",
+    "fr": "Venez à la prière",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "حَيَّ عَلَى الصَّلَاةِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "حَيَّ عَلَى الصَّلَاةِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "حَيَّ عَلَى الصَّلَاةِ"
+      ]
+     ]
+    }
+   },
+   "hayya-2": {
+    "ar": "حَيَّ عَلَى الْفَلَاحِ",
+    "lit": "Hayya 'ala-l-falâh",
+    "fr": "Venez à la réussite",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "حَيَّ عَلَى الْفَلَاحِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "حَيَّ عَلَى الْفَلَاحِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "حَيَّ عَلَى الْفَلَاحِ"
+      ]
+     ]
+    }
+   },
+   "aube": {
+    "ar": "الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ",
+    "lit": "As-salâtu khayrun mina-n-nawm",
+    "fr": "La prière est meilleure que le sommeil",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "الصَّلَاةُ خَيْرٌ",
+       "مِنَ النَّوْمِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ"
+      ]
+     ]
+    }
+   },
+   "tahlil": {
+    "ar": "لَا إِلَٰهَ إِلَّا اللَّهُ",
+    "lit": "Lâ ilâha illa-llâh",
+    "fr": "Il n'y a de divinité digne d'être adorée qu'Allah",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ"
+      ]
+     ]
+    }
+   },
+   "hawla": {
+    "ar": "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+    "lit": "Lâ hawla wa lâ quwwata illâ billâh",
+    "fr": "Il n'y a de force ni de puissance que par Allah",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "لَا حَوْلَ وَلَا قُوَّةَ",
+       "إِلَّا بِاللَّهِ"
+      ]
+     ],
+     "adolescents": [
+      121,
+      [
+       "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
+      ]
+     ]
+    }
+   },
+   "iqama": {
+    "ar": "قَدْ قَامَتِ الصَّلَاةُ",
+    "lit": "Qad qâmati-s-salâh",
+    "fr": "La prière va commencer",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "قَدْ قَامَتِ الصَّلَاةُ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "قَدْ قَامَتِ الصَّلَاةُ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "قَدْ قَامَتِ الصَّلَاةُ"
+      ]
+     ]
+    }
+   },
+   "apres-1": {
+    "ar": "اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ",
+    "lit": "Allâhumma rabba hâdhihi-d-da'wati-t-tâmmah, wa-s-salâti-l-qâ'imah",
+    "fr": "Ô Allah, Seigneur de cet appel parfait et de la prière qui va s'accomplir",
+    "lignes": {
+     "enfants": [
+      132,
+      [
+       "اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ",
+       "التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ",
+       "التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ",
+       "التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ"
+      ]
+     ]
+    }
+   },
+   "apres-2": {
+    "ar": "آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ",
+    "lit": "Âti Muhammadani-l-wasîlata wa-l-fadîlah, wa-b'ath-hu maqâman mahmûdani-lladhî wa'adtah",
+    "fr": "Donne à Muhammad al-wasîla et al-fadîla, et ressuscite-le au rang digne de louange que Tu lui as promis",
+    "lignes": {
+     "enfants": [
+      128,
+      [
+       "آتِ مُحَمَّدًا الْوَسِيلَةَ",
+       "وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا",
+       "مَحْمُودًا الَّذِي وَعَدْتَهُ"
+      ]
+     ],
+     "adolescents": [
+      104,
+      [
+       "آتِ مُحَمَّدًا الْوَسِيلَةَ",
+       "وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا",
+       "مَحْمُودًا الَّذِي وَعَدْتَهُ"
+      ]
+     ],
+     "adultes": [
+      90,
+      [
+       "آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ",
+       "وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ"
+      ]
+     ]
+    }
+   }
+  },
+  "pages": [
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "L'adhân annonce l'heure de la prière. Debout, face à la qibla, un doigt dans chaque oreille, on appelle à voix haute. On s'arrête après chaque phrase.",
+    "note": "Loin d'une mosquée, on le fait chez soi, même seul.",
+    "femme": {
+     "dessin": "minaret",
+     "geste": "L'adhân annonce l'heure de la prière. Ce sont les hommes qui le font. Quand on l'entend, on s'arrête, et on répète chaque phrase.",
+     "note": ""
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "On dit :",
+    "parole": "takbir",
+    "fois": 4,
+    "femme": {
+     "dessin": "minaret",
+     "geste": "Le muezzin dit, et l'on répète :"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "Puis :",
+    "parole": "chahada-1",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "Puis :",
+    "parole": "chahada-2",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel-droite",
+    "geste": "On tourne la tête à droite, sans bouger le corps, et on dit :",
+    "parole": "hayya-1",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret",
+     "geste": "Puis il dit :"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel-gauche",
+    "geste": "Puis la tête à gauche, et on dit :",
+    "parole": "hayya-2",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret",
+     "geste": "Puis :"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "À l'aube seulement, on ajoute :",
+    "parole": "aube",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret",
+     "geste": "À l'aube seulement, il ajoute, et l'on répète :"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "De nouveau :",
+    "parole": "takbir",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "Et l'on termine :",
+    "parole": "tahlil",
+    "fois": 1,
+    "femme": {
+     "dessin": "minaret",
+     "geste": "Et il termine :"
+    }
+   },
+   {
+    "moment": "Quand on l'entend",
+    "dessin": "ecoute",
+    "geste": "On s'arrête, et on répète chaque phrase après le muezzin. Mais après « Hayya 'ala-s-salâh » et « Hayya 'ala-l-falâh », on dit :",
+    "parole": "hawla"
+   },
+   {
+    "moment": "Quand il est fini",
+    "dessin": "ecoute",
+    "geste": "On prie sur le Prophète ﷺ, comme à la dernière assise de la prière. Puis on dit :",
+    "parole": "apres-1"
+   },
+   {
+    "moment": "Quand il est fini",
+    "dessin": "ecoute",
+    "geste": "Et l'on continue :",
+    "parole": "apres-2",
+    "note": "Al-wasîla et al-fadîla : un très haut degré, au Paradis."
+   },
+   {
+    "moment": "L'iqâma",
+    "dessin": "debout",
+    "geste": "L'iqâma annonce que la prière va commencer. On la dit debout, plus vite que l'adhân, en s'arrêtant après chaque phrase.",
+    "femme": {
+     "geste": "L'iqâma annonce que la prière va commencer. Ce sont les hommes qui la font. Une femme, une fille, commence sa prière sans adhân ni iqâma."
+    }
+   },
+   {
+    "moment": "L'iqâma",
+    "dessin": "debout",
+    "geste": "Une seule phrase est nouvelle :",
+    "parole": "iqama",
+    "fois": 2,
+    "note": "Quand on l'entend, on la répète."
+   },
+   {
+    "moment": "La prosternation de récitation",
+    "dessin": "lecteur",
+    "geste": "Dans quinze versets du Coran, on se prosterne. Dans le Mushaf, ce signe les montre : ۩. Quand on lit un de ces versets, on se prosterne. Quand on écoute quelqu'un le lire, on se prosterne avec lui."
+   },
+   {
+    "moment": "La prosternation de récitation",
+    "dessin": "prosterne",
+    "geste": "Là où l'on est, assis ou debout, on dit :",
+    "parole": "takbir",
+    "note": "Et l'on se prosterne, une seule fois."
+   },
+   {
+    "moment": "La prosternation de récitation",
+    "dessin": "prosterne",
+    "geste": "En prosternation, on dit :",
+    "parole": "sujud",
+    "fois": 3,
+    "note": "Une fois suffit."
+   },
+   {
+    "moment": "La prosternation de récitation",
+    "dessin": "lecteur",
+    "geste": "On se relève sans rien dire, et on continue sa lecture.",
+    "note": "Pendant la prière, on dit « Allâhu akbar » en se prosternant et en se relevant."
+   },
+   {
+    "moment": "La prosternation de récitation",
+    "dessin": "lecteur",
+    "geste": "C'est une sunna : on est récompensé si on la fait, et ne pas la faire n'est pas un péché. C'est mieux avec ses ablutions, et face à la qibla.",
+    "femme": {
+     "geste": "C'est une sunna : on est récompensée si on la fait, et ne pas la faire n'est pas un péché. C'est mieux avec ses ablutions, face à la qibla, et avec son voile."
+    }
+   }
+  ],
+  "adhan": [
+   [
+    "takbir",
+    4
+   ],
+   [
+    "chahada-1",
+    2
+   ],
+   [
+    "chahada-2",
+    2
+   ],
+   [
+    "hayya-1",
+    2
+   ],
+   [
+    "hayya-2",
+    2
+   ],
+   [
+    "takbir",
+    2
+   ],
+   [
+    "tahlil",
+    1
+   ]
+  ],
+  "iqama": [
+   [
+    "takbir",
+    2
+   ],
+   [
+    "chahada-1",
+    1
+   ],
+   [
+    "chahada-2",
+    1
+   ],
+   [
+    "hayya-1",
+    1
+   ],
+   [
+    "hayya-2",
+    1
+   ],
+   [
+    "iqama",
+    2
+   ],
+   [
+    "takbir",
+    2
+   ],
+   [
+    "tahlil",
+    1
+   ]
+  ],
+  "versets": [
+   [
+    7,
+    206
+   ],
+   [
+    13,
+    15
+   ],
+   [
+    16,
+    50
+   ],
+   [
+    17,
+    109
+   ],
+   [
+    19,
+    58
+   ],
+   [
+    22,
+    18
+   ],
+   [
+    22,
+    77
+   ],
+   [
+    25,
+    60
+   ],
+   [
+    27,
+    26
+   ],
+   [
+    32,
+    15
+   ],
+   [
+    38,
+    24
+   ],
+   [
+    41,
+    38
+   ],
+   [
+    53,
+    62
+   ],
+   [
+    84,
+    21
+   ],
+   [
+    96,
+    19
+   ]
+  ]
+ },
  "unites": [
   [
    "L'aube",

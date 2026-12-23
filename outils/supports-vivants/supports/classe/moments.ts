@@ -2,7 +2,7 @@
  * Les moments de la journée, pour les pages des invocations : un petit dessin qui dit quand. Des objets, et des silhouettes sans visage.
  * Pas de croissant sur la mosquée, pas de livre par terre, pas de parole écrite dans le dessin : la parole est sous le dessin.
  */
-import { deCote, personne, Qui, TIENT } from "./figures";
+import { deCote, personne, posture, Qui, TIENT } from "./figures";
 import type { Image } from "./gestes";
 
 const T = "#5B4A8F", W = "#FFFFFF", L1 = "#F7F5FA", L2 = "#DCCAFD", L3 = "#C9BBE6", V = "#8652E6", F = "#6538E4", BOIS = "#D3A67A", BOIS_F = "#B98757", BOIS_T = "#7A5433", EAU = "#86D0FF", EAU_T = "#2F86C5", CREME = "#FFF6E3", CREME_T = "#C9A66B", BRUN = "#6E432D", BRUN_T = "#4A2A1B", OR = "#FFD98A", OR_T = "#D49A32", NUIT = "#4E2983", PEAU = "#8A5A3F", PEAU_T = "#54301F";
@@ -55,6 +55,17 @@ const maisonSortie = () => maison(va("M500 760 C 470 830, 380 890, 230 900", 216
 const mosquee = (fleche: string): Image => ({ svg: `${sol(500, 872, 470, 30)}${bloc(800, 300, 96, 570, 8, W)}${bloc(780, 372, 136, 34, 10, L2)}${p("M800 300 C 800 230, 830 200, 848 160 C 866 200, 896 230, 896 300 Z", V, NUIT)}<circle cx="848" cy="142" r="12" fill="${OR}" stroke="${OR_T}" stroke-width="6"/>${bloc(828, 480, 40, 96, 20, "#CDEBFF", T, 7)}${bloc(120, 470, 650, 400, 10, W)}${p("M232 470 C 226 330, 330 270, 445 206 C 560 270, 664 330, 658 470 Z", V, NUIT, 11)}<circle cx="445" cy="186" r="14" fill="${OR}" stroke="${OR_T}" stroke-width="6"/>${ligne("M330 440 C 330 370, 372 330, 420 300", "#A98BEF", 14)}${bloc(104, 452, 682, 40, 10, L2)}${p("M350 870 V 680 C 350 590, 410 560, 445 530 C 480 560, 540 590, 540 680 V 870 Z", "#4E2983", NUIT, 9)}${p("M386 870 V 694 C 386 624, 424 604, 445 582 C 466 604, 504 624, 504 694 V 870 Z", "#FFE9B8", NUIT, 7)}${[200, 640].map((x) => p(`M${x - 40} 760 V 660 C ${x - 40} 620, ${x - 16} 604, ${x} 586 C ${x + 16} 604, ${x + 40} 620, ${x + 40} 660 V 760 Z`, "#CDEBFF", T, 8)).join("")}${fleche}`, vue: [44, 110, 912, 888] });
 const mosqueeEntree = () => mosquee(va("M150 912 C 330 906, 420 880, 440 790", 443, 776, -80)), mosqueeSortie = () => mosquee(va("M445 780 C 440 860, 340 910, 176 912", 162, 912, 180));
 
+// ───────── L'appel à la prière, la récitation ─────────
+/** Le son qui part du haut du minaret, des deux côtés. */
+const appelDuMinaret = (x: number, y: number, k: number) => `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${F}" stroke-width="13" stroke-linecap="round">${[1, -1].map((s) => `<g transform="scale(${s} 1)"><path d="M74 -26 A 40 40 0 0 1 74 26 M106 -54 A 80 80 0 0 1 106 54 M140 -82 A 122 122 0 0 1 140 82"/></g>`).join("")}</g>`;
+const minaret = (): Image => ({ svg: `<g transform="translate(-60 0)">${mosquee("").svg}</g>${appelDuMinaret(788, 262, 1)}`, vue: [30, 90, 930, 830] });
+/** Quelqu'un s'arrête et écoute : l'appel entre par la fenêtre. */
+const ecoute = (q: Qui): Image => ({ svg: `${sol(420, 872, 380)}${fenetre("#CDEBFF", `${bloc(690, 250, 60, 260, 6, W, T, 8)}${bloc(674, 300, 92, 24, 8, L2, T, 7)}${p("M690 250 C 690 206, 710 184, 720 156 C 730 184, 750 206, 750 250 Z", V, NUIT, 8)}<circle cx="720" cy="144" r="8" fill="${OR}" stroke="${OR_T}" stroke-width="5"/><rect x="540" y="404" width="380" height="80" fill="#BFE3C0"/>${appelDuMinaret(720, 226, 0.62)}`)}${deCote(q, 300, 872, q.enfant ? 0.8 : 0.92)}`, vue: [60, 20, 900, 890] });
+/** Le Mushaf ouvert sur son pupitre, vu de côté : il n'est jamais par terre. `lignes` : ce qui est écrit n'est pas recopié. */
+const pupitre = (x: number, y: number, k: number) => `<g transform="translate(${x} ${y}) scale(${k})">${ligne("M-86 0 L 74 -170", BOIS_T, 34)}${ligne("M-86 0 L 74 -170", BOIS_F, 20)}${ligne("M86 0 L -74 -170", BOIS_T, 34)}${ligne("M86 0 L -74 -170", BOIS, 20)}${p("M0 -146 C -30 -184, -84 -204, -146 -214 L -128 -262 C -72 -252, -24 -230, 0 -196 C 24 -230, 72 -252, 128 -262 L 146 -214 C 84 -204, 30 -184, 0 -146 Z", V, NUIT, 8)}${p("M0 -164 C -28 -198, -80 -218, -134 -226 L -122 -268 C -72 -260, -24 -240, 0 -208 C 24 -240, 72 -260, 122 -268 L 134 -226 C 80 -218, 28 -198, 0 -164 Z", W, T, 7)}</g>`;
+/** Quelqu'un lit, assis devant le Mushaf. */
+const lecteur = (q: Qui): Image => ({ svg: `${posture("assis", q)}${pupitre(800, 860, 1)}`, vue: [230, 260, 740, 650] });
+
 // ───────── Dans le cœur ─────────
 /** La colère monte : deux personnes se disputent (al-Bukhârî 6115). Au-dessus de chacune, un nœud de traits. */
 const noeud = (x: number, y: number, k: number) => `<g transform="translate(${x} ${y}) scale(${k} ${Math.abs(k)})">${ligne("M-66 26 C -96 -30, -40 -72, 6 -52 C 60 -30, 56 36, 6 40 C -50 44, -72 -8, -30 -34 C 14 -60, 84 -44, 78 4 C 74 48, 10 62, -22 30 C -50 2, -18 -30, 18 -22 C 52 -14, 50 22, 20 22 C 0 22, -6 6, 8 0 M58 40 C 80 54, 96 48, 104 34", NUIT, 11)}</g>`;
@@ -65,7 +76,7 @@ const crayon = (x: number, y: number, a: number, c: string, t: string) => `<g tr
 /** Pour demander le savoir : un cahier ouvert sur la table, les crayons rangés à côté. */
 const livre = (): Image => ({ svg: `${sol(500, 868, 400)}${bloc(120, 700, 760, 44, 16, BOIS, BOIS_T, 10)}${bloc(180, 744, 44, 124, 10, BOIS_F, BOIS_T, 9)}${bloc(776, 744, 44, 124, 10, BOIS_F, BOIS_T, 9)}<g transform="translate(-52 34) scale(.95)">${p("M500 660 C 430 610, 320 600, 210 622 L 210 330 C 320 306, 430 318, 500 372 C 570 318, 680 306, 790 330 L 790 622 C 680 600, 570 610, 500 660 Z", W, T, 11)}${p("M210 622 L 176 650 C 300 632, 430 646, 500 694 C 570 646, 700 632, 824 650 L 790 622 C 680 600, 570 610, 500 660 C 430 610, 320 600, 210 622 Z", V, NUIT, 9)}<path d="M500 376 V 656" stroke="${T}" stroke-width="9"/>${ligne("M262 392 C 330 378, 400 386, 448 412 M262 452 C 330 438, 400 446, 448 472 M262 512 C 330 498, 400 506, 448 532 M552 412 C 600 386, 670 378, 738 392 M552 472 C 600 446, 670 438, 738 452 M552 532 C 600 506, 650 500, 690 506", L3, 13)}</g>${crayon(812, 470, -9, OR, OR_T)}${crayon(858, 486, 10, L2, NUIT)}${p("M778 560 H 896 L 884 700 H 790 Z", V, NUIT, 9)}`, vue: [60, 230, 880, 670] });
 
-const DESSINS = { table, "table-oubli": tableOubli, "table-finie": tableFinie, saluer, eternuer, entendre, repondre, cadeau, reveil, nuit, "porte-fermee": porteFermee, "porte-ouverte": porteOuverte, "maison-sortie": maisonSortie, "maison-entree": maisonEntree, "mosquee-entree": mosqueeEntree, "mosquee-sortie": mosqueeSortie, colere, parents, livre };
+const DESSINS = { table, "table-oubli": tableOubli, "table-finie": tableFinie, saluer, eternuer, entendre, repondre, cadeau, reveil, nuit, "porte-fermee": porteFermee, "porte-ouverte": porteOuverte, "maison-sortie": maisonSortie, "maison-entree": maisonEntree, "mosquee-entree": mosqueeEntree, "mosquee-sortie": mosqueeSortie, colere, parents, livre, minaret, ecoute, lecteur };
 export type Moment = keyof typeof DESSINS;
 export const MOMENTS = Object.keys(DESSINS) as Moment[];
 export const moment = (n: Moment, q: Qui): Image => DESSINS[n](q);

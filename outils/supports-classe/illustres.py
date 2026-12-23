@@ -115,6 +115,46 @@ INVOCATIONS = {
 FEMME = "À une femme, on dit :"
 NOTES = {6: (" (à une femme : yarhamuki-llâh)", FEMME), 8: (" (à une femme : jazâki-llâhu khayran)", FEMME), 14: (", puis on salue ceux qui sont là", "Puis on salue ceux qui sont là.")}
 
+# ───────── En attente : l'adhan, l'iqama, la prosternation de recitation ─────────
+# Demandes par le directeur le 23/12/2026, ecrits dans `docs/current/SUPPORTS-BIBLIOTHEQUE/APPEL-ET-PROSTERNATION.md`, avec la source de chaque page. RIEN N'ENTRE DANS UN LIVRE AVANT SA RELECTURE :
+# ces pages sont a part (`attente` dans le fichier), et seule sa page de relecture les montre. Relues, elles iront a la fin du livre « La priere », et les pages deja ouvertes garderont leur numero.
+# Les femmes et les filles ne font ni l'adhan ni l'iqama (cheikh Ibn Baz, reponse 3933) ; elles repondent au muezzin : le dernier element d'une page dit ce qui change pour elles.
+DIT = dict(dessin="minaret")
+APPEL = [
+    ("L'adhân", "appel", "L'adhân annonce l'heure de la prière. Debout, face à la qibla, un doigt dans chaque oreille, on appelle à voix haute. On s'arrête après chaque phrase.", None, 0, "Loin d'une mosquée, on le fait chez soi, même seul.", dict(dessin="minaret", geste="L'adhân annonce l'heure de la prière. Ce sont les hommes qui le font. Quand on l'entend, on s'arrête, et on répète chaque phrase.", note="")),
+    ("L'adhân", "appel", "On dit :", "takbir", 4, None, dict(dessin="minaret", geste="Le muezzin dit, et l'on répète :")),
+    ("L'adhân", "appel", "Puis :", "chahada-1", 2, None, DIT),
+    ("L'adhân", "appel", "Puis :", "chahada-2", 2, None, DIT),
+    ("L'adhân", "appel-droite", "On tourne la tête à droite, sans bouger le corps, et on dit :", "hayya-1", 2, None, dict(dessin="minaret", geste="Puis il dit :")),
+    ("L'adhân", "appel-gauche", "Puis la tête à gauche, et on dit :", "hayya-2", 2, None, dict(dessin="minaret", geste="Puis :")),
+    ("L'adhân", "appel", "À l'aube seulement, on ajoute :", "aube", 2, None, dict(dessin="minaret", geste="À l'aube seulement, il ajoute, et l'on répète :")),
+    ("L'adhân", "appel", "De nouveau :", "takbir", 2, None, DIT),
+    ("L'adhân", "appel", "Et l'on termine :", "tahlil", 1, None, dict(dessin="minaret", geste="Et il termine :")),
+    ("Quand on l'entend", "ecoute", "On s'arrête, et on répète chaque phrase après le muezzin. Mais après « Hayya 'ala-s-salâh » et « Hayya 'ala-l-falâh », on dit :", "hawla", 0),
+    ("Quand il est fini", "ecoute", "On prie sur le Prophète ﷺ, comme à la dernière assise de la prière. Puis on dit :", "apres-1", 0),
+    ("Quand il est fini", "ecoute", "Et l'on continue :", "apres-2", 0, "Al-wasîla et al-fadîla : un très haut degré, au Paradis."),
+    ("L'iqâma", "debout", "L'iqâma annonce que la prière va commencer. On la dit debout, plus vite que l'adhân, en s'arrêtant après chaque phrase.", None, 0, None, dict(geste="L'iqâma annonce que la prière va commencer. Ce sont les hommes qui la font. Une femme, une fille, commence sa prière sans adhân ni iqâma.")),
+    ("L'iqâma", "debout", "Une seule phrase est nouvelle :", "iqama", 2, "Quand on l'entend, on la répète."),
+]
+PROSTERNATION = [
+    ("La prosternation de récitation", "lecteur", "Dans quinze versets du Coran, on se prosterne. Dans le Mushaf, ce signe les montre : ۩. Quand on lit un de ces versets, on se prosterne. Quand on écoute quelqu'un le lire, on se prosterne avec lui.", None, 0),
+    ("La prosternation de récitation", "prosterne", "Là où l'on est, assis ou debout, on dit :", "takbir", 0, "Et l'on se prosterne, une seule fois."),
+    ("La prosternation de récitation", "prosterne", "En prosternation, on dit :", "sujud", 3, "Une fois suffit."),
+    ("La prosternation de récitation", "lecteur", "On se relève sans rien dire, et on continue sa lecture.", None, 0, "Pendant la prière, on dit « Allâhu akbar » en se prosternant et en se relevant."),
+    ("La prosternation de récitation", "lecteur", "C'est une sunna : on est récompensé si on la fait, et ne pas la faire n'est pas un péché. C'est mieux avec ses ablutions, et face à la qibla.", None, 0, None, dict(geste="C'est une sunna : on est récompensée si on la fait, et ne pas la faire n'est pas un péché. C'est mieux avec ses ablutions, face à la qibla, et avec son voile.")),
+]
+# L'adhan et l'iqama en entier, dans l'ordre : (la parole, combien de fois). Quinze phrases, onze phrases (reponses 12155 et 13687).
+ADHAN_ENTIER = [("takbir", 4), ("chahada-1", 2), ("chahada-2", 2), ("hayya-1", 2), ("hayya-2", 2), ("takbir", 2), ("tahlil", 1)]
+IQAMA_ENTIERE = [("takbir", 2), ("chahada-1", 1), ("chahada-2", 1), ("hayya-1", 1), ("hayya-2", 1), ("iqama", 2), ("takbir", 2), ("tahlil", 1)]
+# Les quinze versets : leur place vient du Mushaf de l'application (le signe), comparee ici a la liste de la reponse 19855.
+SOURATES_19855 = [7, 13, 16, 17, 19, 22, 22, 25, 27, 32, 38, 41, 53, 84, 96]
+PAROLES_ATTENTE = {
+    "chahada-1": ("اشهد ان لا اله الا الله", None), "chahada-2": ("اشهد ان محمدا رسول الله", None), "hayya-1": ("حي علي الصلاه", None), "hayya-2": ("حي علي الفلاح", None), "aube": ("الصلاه خير من النوم", None), "tahlil": ("لا اله الا الله", None),
+    "hawla": ("لا حول ولا قوه الا بالله", None), "iqama": ("قد قامت الصلاه", None),
+    "apres-1": ("اللهم رب هذه الدعوه التامه", [0], "Allâhumma rabba hâdhihi-d-da'wati-t-tâmmah, wa-s-salâti-l-qâ'imah", "Ô Allah, Seigneur de cet appel parfait et de la prière qui va s'accomplir"),
+    "apres-2": ("اللهم رب هذه الدعوه التامه", [1], "âti Muhammadani-l-wasîlata wa-l-fadîlah, wa-b'ath-hu maqâman mahmûdani-lladhî wa'adtah.", "donne à Muhammad al-wasîla et al-fadîla, et ressuscite-le au rang digne de louange que Tu lui as promis."),
+}
+
 # ───────── La taille de la parole et la fin des lignes ─────────
 LARGEUR, INTERLIGNE = 868, 1.66
 # age : (la plus grande taille, la hauteur que la parole peut prendre)
@@ -162,11 +202,11 @@ def blocs(texte):
     return B
 
 
-def paroles(depot):
-    B, R = blocs(open(os.path.join(depot, "docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md"), encoding="utf8").read()), {}
+def paroles(depot, document="docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md", liste=None, coupees=None):
+    B, R = blocs(open(os.path.join(depot, document), encoding="utf8").read()), {}
     plat = lambda x: re.sub(r"\s+", " ", x).lower()
     trouver = lambda debut, court: next((b for b in B if nu(b[0]).startswith(debut) and (not court or len(b[0].split()) == len(debut.split()))), None)
-    for nom, (debut, morceaux, *sens) in PAROLES.items():
+    for nom, (debut, morceaux, *sens) in (liste or PAROLES).items():
         c = trouver(debut, not morceaux)
         if not c:
             raise SystemExit(f"parole introuvable dans le document : {nom}")
@@ -179,8 +219,8 @@ def paroles(depot):
             lit, fr = sens
         maj = lambda x: x[0].upper() + x[1:]
         R[nom] = dict(ar=ar, lit=maj(lit.rstrip(".")), fr=maj(fr.rstrip(".")))
-    for base, n in COUPEES.items():  # rien d'oublie : les morceaux, mis bout a bout, refont la parole entiere
-        if "، ".join(R[f"{base}-{i}"]["ar"] for i in range(1, n + 1)) != trouver(PAROLES[base + "-1"][0], False)[0]:
+    for base, n in (COUPEES if coupees is None else coupees).items():  # rien d'oublie : les morceaux, mis bout a bout, refont la parole entiere
+        if "، ".join(R[f"{base}-{i}"]["ar"] for i in range(1, n + 1)) != trouver((liste or PAROLES)[base + "-1"][0], False)[0]:
             raise SystemExit(f"{base} : il manque un morceau")
     return R
 
@@ -215,6 +255,19 @@ def invocations(depot):
     return R, P
 
 
+def versets_du_signe(depot):
+    """Les versets qui portent le signe de la prosternation, lus dans le Mushaf de l'application."""
+    import glob
+    for f in sorted(glob.glob(os.path.join(depot, "web/livres/madina15-p*.json"))):
+        for page in json.load(open(f, encoding="utf8"))["donnees"]:
+            for ligne in page.split("\n"):
+                if ligne.startswith("T;"):
+                    for m in ligne.split(";", 2)[2].split("¦"):
+                        s, a, _, mots = m.split(":", 3)
+                        if "\u06e9" in mots:
+                            yield [int(s), int(a)]
+
+
 def main(depot, sortie):
     police = ImageFont.truetype(os.path.join(depot, "assets/fonts/UthmanicHafs-v-3.0.ttf"), 100, layout_engine=ImageFont.Layout.RAQM)
     R = paroles(depot); I, P = invocations(depot); R.update(I)
@@ -227,6 +280,17 @@ def main(depot, sortie):
     for L_ in livres.values():
         for x in L_["pages"]:
             assert "parole" not in x or x["parole"] in R, x
+    # En attente de sa relecture : a part, jamais dans un livre.
+    RA = paroles(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/APPEL-ET-PROSTERNATION.md", PAROLES_ATTENTE, {"apres": 2})
+    for nom, r in RA.items():
+        r["lignes"] = composer(r["ar"], police)
+    P_ = [dict(moment=m, dessin=d, geste=g, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"note": x[0]} if x and x[0] else {}), **({"femme": x[1]} if len(x) > 1 else {})) for m, d, g, p, f, *x in APPEL + PROSTERNATION]
+    for x in P_:
+        assert "parole" not in x or x["parole"] in RA or x["parole"] in R, x
+    signes = [s for s in versets_du_signe(depot)]
+    if [s for s, _ in signes] != SOURATES_19855:
+        raise SystemExit("les versets de prosternation ne sont plus ceux de la reponse 19855")
+    attente = dict(paroles=RA, pages=P_, adhan=ADHAN_ENTIER, iqama=IQAMA_ENTIERE, versets=signes)
     # En francais, un signe double ne passe jamais seul a la ligne.
     colle = lambda x: re.sub(r" ([:;?!»%])", "\u00a0\\1", x).replace("« ", "«\u00a0")
     for r in R.values():
@@ -238,8 +302,15 @@ def main(depot, sortie):
                 x["passage"] = colle(x["passage"])
             if "note" in x:
                 x["note"] = colle(x["note"])
-    json.dump(dict(quoi="Les pages illustrees, ecrites par illustres.py : ne pas modifier a la main. Rien n'est juste avant la relecture d'un enseignant.", paroles=R, livres=livres, unites=UNITES, en=anglais.ecrire(livres, R, UNITES)), open(sortie, "w", encoding="utf8"), ensure_ascii=False, indent=1)
-    print(len(R), "paroles ;", " ; ".join(f"{L_['titre']} : {len(L_['pages'])} pages" for L_ in livres.values()))
+    for r in RA.values():
+        r["fr"] = colle(r["fr"])
+    for x in P_:
+        for z in (x, x.get("femme", {})):
+            for k in ("geste", "note"):
+                if z.get(k):
+                    z[k] = colle(z[k])
+    json.dump(dict(quoi="Les pages illustrees, ecrites par illustres.py : ne pas modifier a la main. Rien n'est juste avant la relecture d'un enseignant.", paroles=R, livres=livres, attente=attente, unites=UNITES, en=anglais.ecrire(livres, R, UNITES)), open(sortie, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    print(len(R), "paroles ;", " ; ".join(f"{L_['titre']} : {len(L_['pages'])} pages" for L_ in livres.values()), f"; en attente de sa relecture : {len(P_)} pages")
     if "--voir" in sys.argv:
         for n, r in R.items():
             print(n, *[f"\n   {a} {t} : " + " / ".join(X) for a, (t, X) in r["lignes"].items()])

@@ -99,8 +99,20 @@ La première s'ouvre le jour d'Al-Kâfiroûn, la seconde le jour d'Al-Fîl (éta
 - Trois versets d'Al-Fîl sont ici dans le désordre : 3, 5, puis 4 (lignes 3, 6 et 14). La sourate, elle, s'apprend dans le Coran aux grands mots.
 - Ligne 8, « alors il sera… » : c'est la suite du verset 6 d'Al-Qâri'a, « celui dont la balance sera lourde ».
 
+## L'adhân, l'iqâma, la prosternation de récitation
+
+Ces pages attendent la relecture du directeur. La source de chaque ligne est dans `APPEL-ET-PROSTERNATION.md`.
+
+- On apprend l'adhân phrase par phrase, à voix normale. On ne le fait qu'une fois l'heure de la prière entrée.
+- Chaque phrase finit sans voyelle : « akbar », pas « akbarou ». On ne dit pas « akbâr », qui veut dire autre chose. « Rasoûlou-llâh », pas « rasoûla-llâh ».
+- Le corps reste face à la qibla : seule la tête tourne. Avec un micro, ce n'est plus nécessaire.
+- Loin d'une mosquée, un homme ou un garçon fait l'adhân et l'iqâma chez lui, même seul. Si l'adhân d'une mosquée proche suffit, il fait seulement l'iqâma. Une femme, une fille, ni l'un ni l'autre ; elle répond au muezzin.
+- On ne répond pas au muezzin pendant sa propre prière.
+- Quand un élève lit un verset de prosternation : l'enseignant se prosterne, et les élèves avec lui. S'il ne le fait pas, il n'y a pas de mal. L'élève qui répète le verset pour l'apprendre se prosterne la première fois ; cela suffit.
+
 ## Le Coran aux grands mots
 
+- **Un trait plus long ne change pas la lecture.** Pour que chaque ligne aille d'un bord à l'autre, certains traits entre deux lettres sont allongés, comme dans un Moushaf imprimé. On ne tient pas la voix plus longtemps.
 - Le même « la » court ouvre parfois une rangée : « la-fî khousr » (Al-'Asr, 2), « la-chahîd » et « la-chadîd » (Al-'Âdiyât, 7 et 8), « la-chattâ » (Al-Layl, 4). On le dit court.
 - Une fin de rangée n'est pas un arrêt. Si l'élève y reprend son souffle, il repart quelques mots plus haut.
 - Al-Kâfiroûn, versets 2 à 5 dans le livre des enfants, 3 et 5 dans celui des 14 à 17 ans : la rangée finit sur « je n'adore pas » ou « vous n'êtes pas adorateurs ». La suivante, « mâ a'boud », lue seule, pourrait dire « je n'adore pas ».

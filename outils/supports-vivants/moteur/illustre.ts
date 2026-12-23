@@ -6,7 +6,7 @@
  * la salle, comme une image. Les textes et la fin des lignes viennent de `outils/supports-classe/illustres.py` ; aucune parole n'est écrite ici.
  */
 import { el } from "./base";
-import { appuis, assise, Pose, posture, Qui, unite, VUE_APPUIS, VUE_ASSISE, VUE_UNITE, VUES } from "../supports/classe/figures";
+import { APPEL, appel, appuis, assise, Pose, posture, Qui, unite, VUE_APPEL, VUE_APPUIS, VUE_ASSISE, VUE_UNITE, VUES } from "../supports/classe/figures";
 import { geste, Geste, GESTES, Image } from "../supports/classe/gestes";
 import { Moment, moment, MOMENTS } from "../supports/classe/moments";
 
@@ -35,9 +35,10 @@ export const dessin = (n: string, q: Qui, langue: Langue = "fr"): Image => {
   if (n === "assise") return { svg: assise(q, langue === "en" ? ["left", "right"] : undefined), vue: VUE_ASSISE };
   if (n === "unite") return { svg: unite(q), vue: VUE_UNITE };
   if (n in VUES) return { svg: posture(n as Pose, q), vue: VUES[n as Pose] };
+  if ((APPEL as readonly string[]).includes(n)) return { svg: appel(n as (typeof APPEL)[number], q), vue: VUE_APPEL };
   return (GESTES as readonly string[]).includes(n) ? geste(n as Geste, q) : moment(n as Moment, q);
 };
-export const connu = (n: string) => ["appuis", "assise", "unite", "ordre", "unites", ...Object.keys(VUES), ...GESTES, ...MOMENTS].includes(n);
+export const connu = (n: string) => ["appuis", "assise", "unite", "ordre", "unites", ...APPEL, ...Object.keys(VUES), ...GESTES, ...MOMENTS].includes(n);
 
 const svg = (g: Image) => `<svg viewBox="${g.vue.join(" ")}" preserveAspectRatio="xMidYMax meet" overflow="visible" aria-hidden="true">${g.svg}</svg>`;
 /** Un dessin seul : pour la page de garde. */

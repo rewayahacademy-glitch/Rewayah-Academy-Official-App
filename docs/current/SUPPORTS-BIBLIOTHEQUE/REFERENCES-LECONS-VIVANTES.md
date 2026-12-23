@@ -2,6 +2,8 @@
 
 Vérifiées le 22/12/2026, une par une, à la source indiquée. Une source nouvelle se vérifie avant d'être ajoutée ici ; rien de mémoire.
 
+L'adhân, l'iqâma et la prosternation de récitation ont leurs sources, adresses entières comprises, dans leur propre document : `APPEL-ET-PROSTERNATION.md`.
+
 ## La prière et les ablutions : cheikh Ibn Baz (choix du directeur)
 
 | Ce que la leçon montre | Source |

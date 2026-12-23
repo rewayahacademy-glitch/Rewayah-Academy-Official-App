@@ -80,4 +80,20 @@ Ses trois messages, mot pour mot, lus dans la session du pilote :
 - Aujourd'hui, chaque verset commence sa ligne : les lignes ne sont remplies qu'aux deux tiers (65 % pour les enfants), et rien ne comble cela joliment. Les versets se suivent donc sur la ligne, comme dans le Moushaf.
 - Calcul sur tout le livre : 787 lignes sur 799 se remplissent bien pour les enfants, 591 sur 592 pour les adolescents, toutes pour les adultes. Les 13 autres se règlent à la main. Les mots des enfants sont d'un dixième plus petits qu'avant.
 
-**En attente du directeur** : la page « Les pages intérieures, trois propositions » (privée), https://claude.ai/artifact/Kjx7R3NUQG3JK3ME37zjFd. Il y choisit une proposition (le cahier, le tableau, les bandes), puis un seul livre « Apprendre à lire » en trois parties, ou trois livres. Ses choix sont gardés sur la page (`choix/pages`, `choix/livres`, `choix/remarque`). **Les livres ne se refont pas avant.** Le lot de la Bibliothèque se construit pour que les deux restent possibles sans réécrire une ligne.
+**En attente du directeur** : la page « Les pages intérieures, trois propositions » (privée), https://claude.ai/artifact/Kjx7R3NUQG3JK3ME37zjFd. Il y choisit une proposition : le cahier, le tableau ou les bandes. Son choix est gardé sur la page (`choix/pages`, `choix/remarque`). **Les livres ne se refont pas avant.** Le lot de la Bibliothèque se construit pour que la forme des pages change sans toucher au code.
+
+## 5. Les décisions du pilote du 23/12/2026, 22 h 19 et 22 h 21 UTC
+
+| Le point | La décision |
+|---|---|
+| Un livre ou trois pour apprendre à lire ? | **Un seul, « Apprendre à lire », en quatre parties**, pages numérotées du début à la fin : la commande du 13/11 (`CONTENUS-ATTENDUS.md`, partie 2) le disait déjà. 1. Les lettres ; 2. Les voyelles ; 3. Lire dans le Coran ; 4. Les sourates courtes. La page « Tout l'alphabet » l'ouvre. Une ligne se nomme toujours « leçon 3, ligne 5 », dans sa partie |
+| La partie « Les voyelles » | Reste fermée dans ce livre jusqu'à la relecture des 160 groupes |
+| « Un trait plus long ne change pas la lecture » | Écrit une fois au début du livre, et dans la feuille de l'enseignant |
+| « al-lâ » ou « an lâ » | Rien ne change sans le directeur. La question est sur sa page, pour les ablutions, la prière et l'adhân |
+| Les ablutions | S'ouvrent en français : les trois ajouts et la question sont sur sa page |
+| Les 12 lignes à régler à la main (les enfants) | À montrer au pilote avant de les figer |
+| La feuille de l'enseignant | Entre dans l'application, pour les enseignants seulement, dans le lot de la Bibliothèque |
+| Les livres qui manquent, dans cet ordre | 1. Les sourates courtes, leçon par leçon (la quatrième partie du livre) ; 2. l'adhân, l'iqâma et la prosternation de récitation ; 3. après la prière ; 4. l'adab ; 5. les invocations du matin et du soir ; 6. les neuf règles |
+| Écrire à la main, le sens des 17 sourates, réviser chez soi, le reste du Coran en grands mots, le tajwid avancé, les versets qui se ressemblent | Le pilote pose la question au directeur |
+
+**L'adhân, l'iqâma et la prosternation de récitation** sont écrits, avec leurs sources (`APPEL-ET-PROSTERNATION.md`), et sur la page du directeur depuis le 23/12 à 22 h 38 UTC. Relus, ils iront à la fin du livre « La prière » : les pages déjà ouvertes garderont leur numéro.
