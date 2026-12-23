@@ -195,6 +195,8 @@ const Map<String, int> _domaines = <String, int>{
   'fichePartage': 50,
   // La page « Installer l'application », arabe des l'origine.
   'installer': 35,
+  // MAGASINS-1223 : la version des magasins, sans aucun paiement.
+  'magasin': 20,
   'paieExamen': 80,
   // La seance reportee et sa nouvelle date (famille, enseignant, planning,
   // cloche), arabe des l'origine.
