@@ -62,6 +62,9 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - **La licence de l'outil de montage** : gratuite à trois personnes, payante dès la quatrième, enseignants payés compris (`outils/video/README.md`). Le directeur a répondu : trois fondateurs aujourd'hui, des
   salariés vont arriver. **Décision du pilote (23/12, 10 h 51) : plus rien de neuf ne se fabrique avec cet outil.** Les 116 vidéos faites et les publications programmées ne bougent pas. Les prochaines passeront par
   l'outil libre de la mini-série, quand il sera prouvé ; le pilote dira quand. **Ne pas contacter l'éditeur.**
+- **L'outil libre existe** (23/12, 11 h 09, branche `claude/mini-serie-bilal-khadija`, `outils/video/studio/src/serie-animee/MOTEUR.md`) : `node src/serie-animee/outils/courte.mjs S-v05 film.mp4` refait une vidéo courte sans changer
+  un seul de nos fichiers. Vérifié ici dans leur code : nos vidéos n'appellent que le nom « remotion », et leur moteur met le sien à la place ; rien de l'outil payant ne tourne plus. **Pas encore adopté** : refaire deux autres
+  vidéos en entier et les regarder, puis attendre le mot du pilote.
 - **Aucune nouvelle vidéo sur un texte qui n'est pas passé par le pilote** (le directeur, 23/12 : « les gens ne vont jamais abandonner Netflix pour les versions actuelles »). Une session « Écriture » écrit les scénarios ; elle lit la page
   du directeur pour apprendre ses goûts : ne pas changer la page sans prévenir le pilote. Au 23/12, aucun texte n'attend : les 116 sont fabriqués. **La douzaine de jeudi ne s'écrit pas ici.** Le travail de cette session d'ici là : suivre les
   publications programmées, lire les « Je garde » du directeur le jeudi 24/12 après 20 h, vérifier les textes et enregistrer les voix que le pilote envoie.
