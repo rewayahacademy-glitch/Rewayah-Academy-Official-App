@@ -11,6 +11,8 @@ qu'il sache bien quel épisode il voit, puisse retrouver une suite parmi tant de
 4. Couverture : le principe est transmis à la session de la mini-série, qui la dessine ; un seul gabarit pour les deux sessions. **Fait (12 h 41)** : page https://claude.ai/artifact/Rr5tBw9EN1mruFiPAZBmSu,
    partie « On reconnaît la série tout de suite ». Une arche sur fond encre, un numéro géant, le nom dessous, la pantoufle ; seul le numéro change. C'est la première image du carton de fin, tenue au moins une seconde ; la session
    donnera la seconde exacte de chaque épisode, à mettre comme couverture dans l'outil de publication. En haut de l'épisode, tout le temps : « Chut, maman a cours · 3 ». À la fin : « Épisode 4, demain ».
+   **Aussi en toute première image du film** (pilote, 14 h 55 : « c'est ce qui permet à l'abonné de retrouver la série parmi les autres vidéos ») : une seule image, un trentième de seconde, puis la scène, parce que Facebook
+   montre la première image et ignore l'instant demandé. Deux conditions avant le premier soir : une personne regarde et ne voit pas d'éclair ; une publication d'essai prouve que Facebook la prend (la même que celle du point 5).
 5. Avant le premier soir, **quand le pilote le dira** : essayer le premier commentaire posé par l'outil sur une publication sans enjeu, et dire en trois lignes ce que YouTube demande pour vérifier la chaîne (sources : pages 9890437 et 6084043).
 
 ## La proposition (avant ces décisions)
