@@ -48,7 +48,10 @@ l'état. Rien ne se déplace.
 - **Il sort : le délai réglé (60 secondes), plus 20 secondes au plus.** Le délai est voulu, c'est celui du remplacement.
 - L'accueil demande **seulement** de l'ouverture de la page d'essai à la fin prévue, pour la séance de chaque enfant affiché, et quand la page est
   regardée. Page cachée : rien n'est demandé. On revient dessus : relu aussitôt.
-- Coût : une petite question toutes les 20 secondes par famille qui regarde son accueil pendant ce moment-là. Le reste du jour, zéro.
+- Dès que l'élève entre dans la salle, son accueil ne demande plus rien, même s'il reste ouvert dessous.
+- Coût : **3 petites questions par minute et par écran qui regarde l'accueil**. Une classe de six élèves, un écran chacun, tous sur
+  l'accueil en même temps : 18 par minute au plus. Si un parent regarde aussi de son côté : 36 au plus. Un par un, ils entrent en
+  salle et ce nombre tombe à zéro. En dehors de ce moment : zéro (testé).
 
 ## 4. Hors connexion, ou quand le serveur ne répond pas
 
@@ -77,7 +80,12 @@ casse, l'application reste comme dans la PR 1075.
 ## 7. À décider par le pilote ou le directeur
 
 1. Les familles verront aussi l'absence de l'enseignant sans entrer. C'est le but de la demande ; le guide de l'enseignant devrait le dire
-   en une phrase. Le guide n'est pas touché ici.
+   en une phrase. Le guide n'est pas touché ici. **Phrase proposée**, après « 20 minutes avant le cours, la salle s'ouvre » :
+   « Dès que vous entrez dans la salle, vos élèves et leurs familles lisent « Votre enseignant est en classe » sur leur accueil ; à
+   l'heure du cours, si vous n'y êtes pas, ils le lisent aussi. »
+   En arabe : « ما إن تدخل القاعة حتى يقرأ طلابك وأسرهم على صفحتهم الرئيسية أن معلّمهم في الفصل؛ وإن حان وقت الدرس ولم تدخل، قرؤوا ذلك أيضًا. »
+   En anglais : “As soon as you enter the room, your students and their families see on their home page that their teacher is in class.
+   If the session starts and you are not there, they see that too.”
 2. Après une sortie, « n'est pas en classe en ce moment » plutôt que « est sorti » : la phrase constate, elle n'accuse pas.
 
 ## 8. Pour la session qui installe

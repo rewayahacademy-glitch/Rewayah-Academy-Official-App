@@ -194,7 +194,8 @@ const Duration cadenceEnseignantEnClasse = Duration(seconds: 20);
 /// on n'est pas obligé d'ouvrir la séance à chaque fois pour voir »).
 ///
 /// Relu toutes les [cadenceEnseignantEnClasse] tant qu'un ecran le regarde et
-/// que l'application est vue ; relu aussitot au retour. Hors ligne, lecture en
+/// que l'application est vue ; un ecran couvert par un autre ne demande rien ;
+/// relu aussitot au retour. Hors ligne, lecture en
 /// echec ou serveur qui ne le dit pas : `null`, jamais une ancienne reponse.
 final StreamProviderFamily<EtatAttenteSalle?, String>
 enseignantEnClasseProvider = StreamProvider.autoDispose
@@ -211,6 +212,7 @@ enseignantEnClasseProvider = StreamProvider.autoDispose
       Timer? minuterie;
       // Une reponse arrivee apres une plus recente ne la remplace pas.
       int rang = 0;
+      bool couvert = false;
 
       Future<void> lire() async {
         final int mien = ++rang;
@@ -227,7 +229,7 @@ enseignantEnClasseProvider = StreamProvider.autoDispose
 
       void suivre({required bool visible}) {
         minuterie?.cancel();
-        if (!visible) return;
+        if (!visible || couvert) return;
         minuterie = Timer.periodic(
           cadenceEnseignantEnClasse,
           (Timer _) => unawaited(lire()),
@@ -242,6 +244,17 @@ enseignantEnClasseProvider = StreamProvider.autoDispose
         minuterie?.cancel();
         unawaited(ecoute.cancel());
       });
+      // Un autre ecran par-dessus (l'eleve est entre dans la salle) : l'accueil
+      // reste monte dessous, plus rien n'est demande ; relu au retour.
+      ref
+        ..onCancel(() {
+          couvert = true;
+          minuterie?.cancel();
+        })
+        ..onResume(() {
+          couvert = false;
+          suivre(visible: vue.visible);
+        });
       suivre(visible: vue.visible);
       return sortie.stream;
     }, retry: (int _, Object _) => null);

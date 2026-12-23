@@ -250,6 +250,43 @@ void main() {
       expect(find.text(p.present), findsOneWidget);
     });
 
+    // L'eleve est entre dans la salle : son accueil reste monte dessous.
+    testWidgets('un autre ecran par-dessus : rien n est demande ; au retour, '
+        'tout de suite', (WidgetTester tester) async {
+      await monter(tester);
+      final NavigatorState pile = tester.state(find.byType(Navigator).first);
+      unawaited(
+        pile.push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext _) => const Scaffold(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final int avant = port.lectures;
+      // L'onglet cache puis revu, toujours couvert : rien non plus.
+      vue
+        ..change(vue: false)
+        ..change(vue: true);
+      await tester.pump(cadenceEnseignantEnClasse * 5);
+      expect(port.lectures, avant);
+      port.etat = _etat(present: true, venu: true);
+      pile.pop();
+      await tester.pumpAndSettle();
+      expect(find.text(p.present), findsOneWidget);
+    });
+
+    testWidgets('trois lectures par minute et par ecran, pas plus', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester);
+      final int avant = port.lectures;
+      for (int i = 0; i < 60; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(port.lectures - avant, 3);
+    });
+
     testWidgets('sans seance, ou sans source : rien, et plus de question', (
       WidgetTester tester,
     ) async {
