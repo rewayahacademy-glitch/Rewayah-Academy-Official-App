@@ -15,7 +15,7 @@ if sys.argv[1:2] == ["ajoute"]:
     v, quand, outil, num = sys.argv[2:6]; avant = next((x for x in C if x["video"] == v), {}); C = [x for x in C if x["video"] != v] + [{**avant, "video": v, "quand": quand, "outil": outil, "numero": num}]
     json.dump(sorted(C, key=lambda x: x["quand"]), open(F, "w", encoding="utf-8"), ensure_ascii=False, indent=1); sys.exit()
 sys.path.insert(0, ICI + "/../page-videos")
-from listes import ATTEND, INS, MATINS, SITE, SOIRS, VAL, suite, suite_youtube  # noqa: E402
+from listes import ATTEND, INS, MATINS, RETENUES, SITE, SOIRS, VAL, suite, suite_youtube  # noqa: E402
 
 
 def site_dit_vrai():
@@ -25,7 +25,7 @@ def site_dit_vrai():
     return "se paie avec la demande" in " ".join(html.unescape(page).split())     # le site met des espaces insécables
 
 
-pris = {x["video"] for x in C if x.get("quand")}; attend_site = set() if site_dit_vrai() else set(SITE); bloque = set(ATTEND) | attend_site
+pris = {x["video"] for x in C if x.get("quand")}; attend_site = set() if site_dit_vrai() else set(SITE); bloque = set(ATTEND) | attend_site | set(RETENUES)
 libres = lambda L: [v for v in L if v not in pris and v not in bloque]
 dernier = datetime.fromisoformat(max(x["quand"] for x in C if x.get("quand"))); dernier_yt = datetime.fromisoformat(max(x["youtube"]["quand"] for x in C if x.get("youtube")))
 if sys.argv[1:2] == ["--plan"]:
@@ -35,7 +35,7 @@ if sys.argv[1:2] == ["--plan"]:
         if v: P[v] = {"quand": t.isoformat(timespec="minutes"), "etat": "prévue"}
     yt = {x["video"]: x["youtube"]["quand"] for x in C if x.get("youtube")}
     for t, v in suite_youtube(sorted((v for v in P if v not in yt), key=lambda v: P[v]["quand"]), dernier_yt, 999): yt[v] = t.isoformat(timespec="minutes")
-    for v, x in P.items(): x["youtube"] = yt[v]; x["attend"] = "" if x["etat"] == "programmée" else "site" if v in attend_site else "garder" if v in ATTEND else ""
+    for v, x in P.items(): x["youtube"] = yt[v]; x["attend"] = "" if x["etat"] == "programmée" else RETENUES[v] if v in RETENUES else "site" if v in attend_site else "garder" if v in ATTEND else ""
     json.dump(dict(sorted(P.items(), key=lambda x: x[1]["quand"])), open(ICI + "/plan.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     d = sorted(x["quand"] for x in P.values()); print(len(P), "vidéos ; TikTok et Facebook jusqu'au", d[-1], "; YouTube jusqu'au", max(yt.values())); sys.exit()
 if sys.argv[1:2] == ["--suite"]:
@@ -47,4 +47,4 @@ if sys.argv[1:2] == ["--suite"]:
 for x in C: print(x["quand"].replace("T", " à "), x["video"], x["outil"], "· YouTube " + x["youtube"]["quand"].replace("T", " à ") if x.get("youtube") else "")
 print("Pas encore sur YouTube (une par jour au plus) :", " ".join(x["video"] for x in C if not x.get("youtube")))
 for nom, L in (("Le matin", MATINS), ("Le soir", SOIRS)): print(nom, "à programmer :", " ".join(libres(L)))
-print("Attendent son « Je garde » :", " ".join(ATTEND), "| attendent le site :", " ".join(v for v in SITE if v in attend_site) or "aucune")
+print("Retenues :", " ".join(f"{v} ({r})" for v, r in RETENUES.items())); print("Attendent son « Je garde » :", " ".join(v for v in ATTEND if v not in RETENUES), "| attendent le site :", " ".join(v for v in SITE if v in attend_site) or "aucune")

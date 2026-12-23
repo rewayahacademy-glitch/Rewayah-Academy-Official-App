@@ -46,6 +46,17 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
 - **Non prouvé** : aucune oreille humaine n'a écouté les nouvelles voix ; les paroles religieuses ajoutées (vidéos 94, 96, 98, 106, 107) sont copiées
   de recueils vérifiés, le directeur les relit avant publication ; aucun chiffre ne dit encore si ces vidéos amènent des inscriptions.
 
+## 00 quater. Un pilote pour toutes les sessions (23/12/2026)
+
+Le directeur a confié le suivi et les décisions à la session « Coordination de toutes les sessions » (`session_0163KjrvNYmMdezYTVhpaEFt`) : « tu prends ma place […] il faut
+arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui rend compte par message** ; elle répond au directeur s'il écrit ici. Décisions reçues le 23/12 :
+
+- Les deux phrases juridiques vont à la session « Lancement final » ; **ne plus toucher au site**, une session dédiée s'en occupe.
+- Retenues, sans date tant que ce n'est pas levé (`RETENUES` dans `listes.py`) : 79, 80, 81, 82, 84 et 85 (elles racontent maman, comme la mini-série « Chut, maman dort ») ;
+  96, 104, 105 et 106 (une bourse, des élèves avancés). La 83 peut sortir seule, après son « Je garde ». Le directeur avait gardé la 79 : le pilote le sait.
+- Rien de lourd avant le jeudi 24/12 à 20 h. Ce soir-là : la douzaine de nouvelles vidéos, puis un nouveau calendrier, la page et le Drive en une fois.
+- **Le dépôt GitHub est public** depuis le 22/12 au soir (privé à 21 h 27, public le lendemain) : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
+
 ## 00 ter. Contrôle de la journée, demandé par le directeur (22/12/2026 au soir)
 
 « Vérifie bien que tu as fait tout ce qu'on t'a demandé aujourd'hui. » Chaque demande, relue une par une :

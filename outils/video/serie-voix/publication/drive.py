@@ -27,7 +27,7 @@ def dit(q):
 
 def fiche(v):
     t = json.load(open(f"{T}/{v}.json", encoding="utf-8")); desc, tags = t["legende"].rsplit("\n\n", 1); p = PLAN[v]
-    etat = "Attend votre « Je garde »" if p["attend"] == "garder" else "Attend la correction du site" if p["attend"] == "site" else "En ligne" if p["quand"] < datetime.now(timezone.utc).isoformat() else p["etat"].capitalize()
+    etat = "Attend votre « Je garde »" if p["attend"] == "garder" else "Attend la correction du site" if p["attend"] == "site" else "Attend la mini-série" if p["attend"] == "serie" else "Attend une décision" if p["attend"] == "promesse" else "En ligne" if p["quand"] < datetime.now(timezone.utc).isoformat() else p["etat"].capitalize()
     lien = f"https://drive.google.com/file/d/{FICHIERS[v]}/view" if v in FICHIERS else ""
     return {"n": num(v), "titre": t["titre"], "desc": desc, "tags": tags, "yt": YT[v], "quand": dit(p["quand"]), "quand_yt": dit(p["youtube"]), "etat": etat, "lien": lien}
 
