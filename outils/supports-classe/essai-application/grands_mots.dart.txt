@@ -1,6 +1,7 @@
 // COPIE D'ESSAI : un livre a grands mots (meme format que « madina15 ») donne au lecteur de l'application.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
@@ -22,7 +23,7 @@ class LivreGrandsMots implements PortLayoutMushaf {
   Future<LayoutPage?> layoutDe(int n) async {
     if (n < 1 || n > pages.length) return null;
     final LayoutPage p = analyserPageMadina15(n, pages[n - 1], sommaire: sommaire);
-    return LayoutPage(numeroPage: n, lignes: p.lignes, nombreLignes: json['lignes']! as int, ratioLargeurSurHauteur: p.ratioLargeurSurHauteur, juz: p.juz, hizb: p.hizb, rubDansHizb: p.rubDansHizb, quartsDebutes: const <int>[], nomsSourates: p.nomsSourates, basmala: p.basmala);
+    return LayoutPage(numeroPage: n, lignes: p.lignes, nombreLignes: math.max(json['lignes']! as int, p.lignes.length), ratioLargeurSurHauteur: p.ratioLargeurSurHauteur, juz: p.juz, hizb: p.hizb, rubDansHizb: p.rubDansHizb, quartsDebutes: const <int>[], nomsSourates: p.nomsSourates, basmala: p.basmala);
   }
 }
 

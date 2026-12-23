@@ -49,7 +49,7 @@ PARLE=1 node essais/robot.js <adresse> lettres enfant      # à vitesse normale 
 node essais/rien-ne-se-cache.js <adresse>     # un doigt maladroit glisse les images : aucun point de lettre ne disparaît
 node essais/apprendre.js <adresse>            # quarante et une situations d'élève : réécouter dix fois, bloquer sur un mot, aller au verset 5, perdre la connexion…
 node essais/ecrans.js <adresse>               # sept écrans, 38 sourates, trois grandeurs : aucun mot coupé, aucun bouton hors de vue
-node essais/classe.js <adresse>               # les 619 pages de classe sur sept écrans : aucun mot coupé, le Coran entier et dans l'ordre
+node essais/classe.js <adresse>               # les 614 pages de classe sur sept écrans : aucun mot coupé, le Coran entier, aucune page finie là où l'on ne s'arrête pas
 node essais/brusque.js <adresse>             # sauts d'étape au milieu d'une phrase, son coupé, départ : aucune erreur
 node essais/deux-appareils.js <adresse>       # l'enseignant sur un appareil, l'élève sur l'autre
 node essais/studio.js <adresse> <dossier>     # enregistrer, découper une liste, entendre aussitôt

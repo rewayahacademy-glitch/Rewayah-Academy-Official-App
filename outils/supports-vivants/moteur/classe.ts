@@ -43,18 +43,18 @@ export class Livre {
       const P = pagesLettres(this.C.lettres["2"], this.T.n), avant = P.slice(0, this.i).reduce((a, p) => a + p.length, 0);
       return { titre: this.i ? null : "Leçon 2", reperes: ["Leçon 2", "Les lettres"], numero: this.i + 1, arabe: false, lignes: P[this.i].map((l, k) => { const d = el("div", "ligne-c lettres"); d.append(el("span", "rang-c", String(avant + k + 1))); l.split(" ").forEach((x) => { const c = el("span", "case-c"); c.append(lettreRonde(x)); d.append(c); }); return d; }) };
     }
-    const [s, L] = this.T.P[this.i], S = this.coran.find((x) => x.s === s)!, debut = this.T.debuts[s] === this.i + 1, lignes: HTMLElement[] = [];
+    const [s, L] = this.T.P[this.i], S = this.coran.find((x) => x.s === s)!, debut = this.T.debuts[s] === this.i + 1, lignes: HTMLElement[] = [], v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, versets = v1 === v2 ? enArabe(v1) : `${enArabe(v1)} - ${enArabe(v2)}`; // en haut : la sourate et ses versets, pour s'y retrouver sans numéro de page
     if (debut && S.basmala) { const b = el("div", "ligne-c basmala"); b.append(el("span", "", S.basmala)); lignes.push(b); }
     for (const l of L) {
       const d = el("div", "ligne-c"); for (let k = 0; k < l.length; k += 3) { const [v, de, a] = [l[k], l[k + 1], l[k + 2]], M = S.v[v - 1].split(" "); M.slice(de, a).forEach((m) => d.append(el("span", "", m))); if (a === M.length) d.append(el("span", "rosace-c", enArabe(v))); }
       lignes.push(d);
     }
-    return { titre: debut ? `سُورَةُ ${S.titre}` : null, reperes: [`سُورَةُ ${S.titre}`, s === 1 ? "الجزء ١" : "الجزء ٣٠"], numero: this.i + 1, arabe: true, lignes };
+    return { titre: debut ? `سُورَةُ ${S.titre}` : null, reperes: [`سُورَةُ ${S.titre} ${versets}`, s === 1 ? "الجزء ١" : "الجزء ٣٠"], numero: this.i + 1, arabe: true, lignes };
   }
 
-  /** La page, dans une place de `W` sur `H` : le plus grand caractère pour lequel la largeur et la hauteur tiennent. */
+  /** La page, dans une place de `W` sur `H` : le plus grand caractère pour lequel la largeur et la hauteur tiennent. Quelques pages portent une à trois lignes de plus : un verset qu'on ne coupe pas. */
   dessiner(W: number, H: number): HTMLElement {
-    const { large, n } = this.T, F = this.feuille(), page = large + 0.6, bande = H * 0.02, em = Math.min(W / page, (H - 2 * bande) / ((2.6 * page) / 21 + n * 1.95)), rep = (em * page) / 21, z = el("article", `feuille-c ${this.genre} ${this.age}`);
+    const { large } = this.T, F = this.feuille(), n = Math.max(this.T.n, F.lignes.length + (F.titre ? 1 : 0)), page = large + 0.6, bande = H * 0.02, em = Math.min(W / page, (H - 2 * bande) / ((2.6 * page) / 21 + n * 1.95)), rep = (em * page) / 21, z = el("article", `feuille-c ${this.genre} ${this.age}`);
     z.style.cssText = `width:${W}px;height:${H}px;--e:${em.toFixed(2)}px;--r:${rep.toFixed(2)}px;--b:${bande.toFixed(1)}px;--l:${(em * large).toFixed(1)}px`; z.lang = F.arabe ? "ar" : "fr"; z.dir = "rtl";
     const bord = () => { const b = el("div", "bord-c"); b.innerHTML = `<i></i>${ornement("creux")}${ornement()}${ornement("creux")}<i></i>`; return b; }, reperes = el("div", "reperes-c"), corps = el("div", "corps-c"), pied = el("div", "pied-c");
     reperes.append(el("span", "", F.reperes[0]), el("span", "", F.reperes[1])); pied.append(el("span", "rosace-c", enArabe(F.numero)));

@@ -29,11 +29,11 @@ lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ic
 
 1. **La même page pour toute la classe.** Mêmes lignes, sur un téléphone comme sur un ordinateur : quand l'enseignant dit « la troisième ligne », c'est la même pour chacun. La page est
    donc un dessin, mis à l'échelle de l'écran ; elle ne se recompose jamais.
-2. **L'âge change la taille des caractères et le nombre de lignes, jamais le contenu.** La place de la classe se note par le verset, ou par la leçon et la ligne : on change de taille sans
-   se perdre.
+2. **L'âge change la taille des caractères et le nombre de lignes, jamais le contenu.** Chaque livre retient sa page exacte, classe par classe : l'application sait déjà le faire (`DANS-L-APPLICATION.md`). En
+   changeant de taille, on garde le verset.
 3. **Elle s'ouvre et se tourne comme le Coran de l'application** : même papier, même cadre, même cartouche, mêmes numéros de versets.
-4. **Aucun verset coupé entre deux pages**, sauf s'il est plus long qu'une page ; alors on coupe là où le cheikh al-Minshâwî reprend son souffle, ou à un signe de pause du mushaf.
-   Cela n'arrive que chez les enfants : 11 coupes pour 346 pages. Cinq sont de ma main (`outils/supports-classe/LISEZ-MOI.md`) : à relire par un enseignant.
+4. **Une page finit avec un verset.** Un verset plus long qu'une page se coupe seulement à un signe de pause du mushaf ; sans signe, il reste entier, et la page porte quelques lignes de plus. Quatre coupures en tout, chez les
+   enfants seulement ; relues le 23/12 (`outils/supports-classe/LISEZ-MOI.md`), à confirmer par un enseignant. En haut de chaque page : la sourate et ses versets.
 5. Le texte du Coran n'est jamais retapé. Les lettres seules ont des points ronds (directeur, 22/12) ; dans le Coran, ils gardent la forme du mushaf.
 
 ## 4. Les trois tailles proposées
@@ -43,9 +43,9 @@ lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ic
 | Aujourd'hui | 15 | 18 points | 23 points | 0,6 mm | 24 |
 | Adultes | 8 | 32 (presque 2 fois plus) | 43 | 1,1 mm | 93 |
 | 14 à 17 ans | 6 | 41 (plus de 2 fois) | 58 | 1,4 mm | 173 |
-| 6 à 13 ans | 4 | 54 (3 fois) | 85 | 1,8 mm | 346 |
+| 6 à 13 ans | 4 | 54 (3 fois) | 85 | 1,8 mm | 341 |
 
-Tailles relevées dans la vraie salle (copie d'essai), côté élève. Une petite lettre : le corps d'un « sin » ou d'un « mim » au milieu d'un mot, un cinquième de la taille, sur un téléphone de 65 mm de large. Sur l'ordinateur de l'enseignant, la page partage l'écran avec la classe : 29, 37 et 48 points, au lieu de 16 aujourd'hui.
+Tailles relevées dans la vraie salle (copie d'essai), côté élève. Une petite lettre : le corps d'un « sin » ou d'un « mim » au milieu d'un mot, un cinquième de la taille, sur un téléphone de 65 mm de large. Sept pages d'enfant ont cinq à sept lignes, et des mots un peu plus petits. Sur l'ordinateur de l'enseignant, la page partage l'écran avec la classe : 29, 37 et 48 points, au lieu de 16 aujourd'hui.
 
 **Pourquoi celles-là.** Des chercheurs de la lecture ont mesuré qu'on lit sans effort à partir d'une petite lettre d'environ 1,4 mm à 40 cm, soit 1,1 mm à la distance d'un téléphone, et que
 les plus jeunes ont besoin de plus grand (`REFERENCES-LECONS-VIVANTES.md`). La page d'aujourd'hui est à la moitié ; les adultes arrivent au seuil, les

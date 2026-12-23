@@ -20,7 +20,7 @@ al-Muslim. Les leçons du cheikh Ibn Baz sont sur son site (https://binbaz.org.s
 
 | | Quand | On dit | Comment ça se lit | Ce que ça veut dire | D'où ça vient |
 |---|---|---|---|---|---|
-| 4 | Saluer | السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ | As-salâmu 'alaykum wa rahmatu-llâhi wa barakâtuh | Que la paix, la miséricorde d'Allah et Ses bénédictions soient sur vous. | Abû Dâwûd 5195 et at-Tirmidhî 2689, authentique (al-Albânî). On répond « wa 'alaykumu-s-salâm », avec la suite, c'est mieux : Coran 4:86 ; cheikh Ibn Baz, leçon 609 |
+| 4 | Saluer (**à confirmer**) | Entier : السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ<br>Court : السَّلاَمُ عَلَيْكُمْ | As-salâmu 'alaykum wa rahmatu-llâhi wa barakâtuh ; court : As-salâmu 'alaykum | Que la paix, la miséricorde d'Allah et Ses bénédictions soient sur vous. | Abû Dâwûd 5195 et at-Tirmidhî 2689, authentique (al-Albânî). On répond « wa 'alaykumu-s-salâm », avec la suite, c'est mieux : Coran 4:86 ; cheikh Ibn Baz, leçon 609 |
 | 5 | Éternuer : celui qui éternue dit | الْحَمْدُ لِلَّهِ | Al-hamdu lillâh | Louange à Allah. | Al-Bukhârî 6224 |
 | 6 | Celui qui l'entend répond | يَرْحَمُكَ اللَّهُ | Yarhamuka-llâh | Qu'Allah te fasse miséricorde. | Al-Bukhârî 6224 |
 | 7 | Et le premier lui répond | يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ | Yahdîkumu-llâhu wa yuslihu bâlakum | Qu'Allah vous guide et améliore votre état. | Al-Bukhârî 6224 |
@@ -37,7 +37,7 @@ al-Muslim. Les leçons du cheikh Ibn Baz sont sur son site (https://binbaz.org.s
 
 | | Quand | On dit | Comment ça se lit | Ce que ça veut dire | D'où ça vient |
 |---|---|---|---|---|---|
-| 11 | Avant d'entrer aux toilettes | اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ | Allâhumma innî a'ûdhu bika mina-l-khubuthi wa-l-khabâ'ith | Ô Allah, je cherche refuge auprès de Toi contre les démons, mâles et femelles. | Al-Bukhârî 142, Muslim 375 ; cheikh Ibn Baz, leçon 310 |
+| 11 | Avant d'entrer aux toilettes (**à confirmer**) | اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ<br>ou : مِنَ الْخُبْثِ وَالْخَبَائِثِ | Allâhumma innî a'ûdhu bika mina-l-khubuthi (ou : khubthi) wa-l-khabâ'ith | Ô Allah, je cherche refuge auprès de Toi contre les démons, mâles et femelles. | Al-Bukhârî 142, Muslim 375 ; cheikh Ibn Baz, leçon 310 |
 | 12 | En sortant des toilettes | غُفْرَانَكَ | Ghufrânak | Je demande Ton pardon. | Abû Dâwûd 30, at-Tirmidhî 7, authentique (al-Albânî) ; « c'est la sunna » : cheikh Ibn Baz, leçon 310 |
 | 13 | En sortant de la maison | بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ | Bismillâhi tawakkaltu 'ala-llâh, lâ hawla wa lâ quwwata illâ billâh | Au nom d'Allah, je place ma confiance en Allah ; il n'y a de force ni de puissance que par Allah. | Abû Dâwûd 5095, at-Tirmidhî 3426, authentique (al-Albânî) ; cheikh Ibn Baz, leçon 572 |
 | 14 | En rentrant à la maison | بِسْمِ اللَّهِ | Bismillâh, puis on salue ceux qui sont là | Au nom d'Allah. | Muslim 2018 : évoquer Allah en entrant ; saluer : Coran 24:61 |
@@ -64,10 +64,13 @@ al-Muslim. Les leçons du cheikh Ibn Baz sont sur son site (https://binbaz.org.s
 - **« Bismillâhi walajnâ… » en rentrant à la maison** : le cheikh Ibn Baz juge ce hadith bon (sur son site, « fatwas », 9871) ; plus court pour un débutant : « Bismillâh », puis le salut.
 - **« Louange à Allah qui a éloigné de moi le mal » en sortant des toilettes** : le cheikh Ibn Baz dit que le hadith est faible (leçon 310) ; on garde « Ghufrânak ».
 
-## À trancher en relisant
+## Deux points « à confirmer »
 
-1. Numéro 4 : le salut entier, ou « As-salâmu 'alaykum » seul pour les plus petits ?
-2. Numéro 11 : le mot du milieu se lit « khubuth » ou « khubth » ; les deux sont rapportés. Lequel enseigne-t-on ?
+Le pilote les porte au directeur. D'ici là, les deux formes restent écrites, et rien n'est choisi.
+
+1. **Numéro 4, pour les plus petits : le salut entier, ou « As-salâmu 'alaykum » seul ?** Les deux sont dans le même hadith (Abû Dâwûd 5195) : dix pour le court, trente pour le salut entier.
+2. **Numéro 11 : « khubuth » ou « khubth » ?** Dans le relevé des recueils, al-Bukhârî (142) porte la première forme, Muslim (375) la seconde. An-Nawawî les dit toutes deux connues : « وأما الخبث فبضم الباء وإسكانها وهما وجهان مشهوران في
+   رواية هذا الحديث » (son commentaire de Muslim, extrait lu le 23/12/2026 : https://www.islamweb.net/ar/library/content/53/1023/).
 
 ## La page de classe
 

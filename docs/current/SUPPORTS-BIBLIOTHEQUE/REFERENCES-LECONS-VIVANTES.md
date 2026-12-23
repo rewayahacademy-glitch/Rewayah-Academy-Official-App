@@ -62,7 +62,8 @@ Comparé le 23/12 : les 38 sourates y sont ; pour la plupart, le fichier dure de
 **Et on ne découpe pas** : le fichier reste entier, l'application commence et s'arrête au bon moment. Ce n'est pas l'avis d'un juriste ; un mot à mp3quran.net, avant l'ouverture, coûterait peu.
 
 **mp3quran.net**, page « confidentialité » (https://www.mp3quran.net/ar/privacy), lue le 22/12/2026 : « All rights are available to everyone, and we allow any
-visitor or developer to copy any material ». Pris là : la sourate 86, de la même lecture d'al-Minshâwî (la sourate 112 y a la même durée au millième) ;
+visitor or developer to copy any material ». **La preuve, à garder** : relue le 23/12/2026, la même phrase est en bas de la page, en arabe et en anglais ; les archives du Web
+en annoncent une copie du 19/12/2026 (http://web.archive.org/web/20261219210528/https://www.mp3quran.net/ar/privacy), que je n'ai pas pu ouvrir d'ici. Pris là : la sourate 86, de la même lecture d'al-Minshâwî (la sourate 112 y a la même durée au millième) ;
 le premier souffle du verset 14:27, pour la leçon des lettres ; et les repères de versets, qui ont servi de contrôle.
 
 **archive.org**, « The Arabic Alphabet 2 », Rima Bitar, 2016 (https://archive.org/details/TheArabicAlphabet2), fiche lue le 22/12/2026 : **CC0 1.0**, domaine
