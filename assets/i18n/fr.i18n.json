@@ -13066,7 +13066,6 @@
         "titre": "Document",
         "lecture": "Lecture du Coran",
         "ecole": "École juridique suivie",
-        "capacites": "Ce que ce document permet",
         "niveaux": "Niveaux",
         "sansVersion": "Aucune version publiée\u00a0: rien à ouvrir pour le moment.",
         "apercuIndisponible": "L’aperçu de ce format n’est pas encore disponible dans l’application. Vous pouvez en enregistrer une copie.",
@@ -13076,6 +13075,8 @@
         "entreeLigne": "Ouvrir la bibliothèque"
       },
       "action": {
+        "details": "À propos de « {titre} »",
+        "detailsCourt": "À propos",
         "telecharger": "Rendre disponible hors ligne",
         "liberer": "Libérer la place",
         "enregistrerCopie": "Enregistrer une copie"
@@ -13217,11 +13218,13 @@
       "navigation": {
         "titre": "Aller à",
         "ouvrir": "Aller à une page",
-        "champ": "Page, sourate, juz ou référence",
-        "indice": "Par exemple 18, Al-Kahf, juz 15, 2:255",
-        "limite": "La recherche porte sur les numéros de page, les juz, les références et les noms de sourate.",
-        "aucunResultat": "Aucune référence trouvée",
-        "aucunResultatDetail": "Essayez un numéro de page, un nom de sourate, ou une référence comme 2:255.",
+        "champ": "Mot, verset, sourate ou page",
+        "aucunResultat": "Aucun résultat",
+        "aucunResultatDetail": "Essayez un autre mot du verset, un nom de sourate, ou une référence comme 2:255.",
+        "echec": "La recherche n'a pas abouti",
+        "echecDetail": "Le texte du Coran n'a pas pu être lu sur cet appareil. Réessayez dans un instant.",
+        "versetsTrouves": "{n} versets trouvés",
+        "voirSuite": "Voir la suite",
         "pageNumero": "Page {page}",
         "onglets": {
           "choisir": "Parcourir",
@@ -13232,6 +13235,7 @@
       },
       "sommaire": {
         "titre": "Sourates",
+        "ici": "Vous êtes ici",
         "detail": "{versets} versets · page {page}",
         "allerA": "Aller à la sourate {sourate}, page {page}",
         "indisponible": "La liste des sourates n'a pas pu être lue",
@@ -13242,8 +13246,6 @@
       "marquePages": {
         "poser": "Poser un marque-page sur cette page",
         "retirer": "Retirer le marque-page de cette page",
-        "pose": "Marque-page posé",
-        "retire": "Marque-page retiré",
         "vide": "Aucun marque-page",
         "videDetail": "Touchez le marque-page en haut de l'écran, ou un verset, pour en poser un.",
         "surAppareil": "Gardés sur cet appareil seulement.",

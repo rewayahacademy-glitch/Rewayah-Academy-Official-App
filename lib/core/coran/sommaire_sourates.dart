@@ -21,11 +21,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../theme/app_palette.dart';
+import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/pressable.dart';
 import '../widgets/skeleton.dart';
+import '../widgets/status_pill.dart';
 import 'pages_depart_sourates.dart';
 import 'service_coran.dart';
 
@@ -37,7 +39,12 @@ class SommaireSourates extends ConsumerWidget {
     required this.libelleSemantique,
     super.key,
     this.invitationIndisponible,
+    this.pageEnCours,
   });
+
+  /// La page ouverte : la table s'ouvre sur sa sourate, marquee « Vous etes
+  /// ici ». `null` : elle part d'Al-Fatiha, sans marque.
+  final int? pageEnCours;
 
   /// Appele au toucher d'une sourate, avec la page ou elle commence.
   final void Function(Sourate sourate, int page) onChoisir;
@@ -82,6 +89,8 @@ class SommaireSourates extends ConsumerWidget {
       );
     }
 
+    final int? enCours = _sourateDe(ref, pageEnCours);
+
     // L'ordre du mushaf, quel que soit l'ordre de la lecture.
     final List<Sourate> ordonnees = <Sourate>[...liste]
       ..sort((Sourate a, Sourate b) => a.numero.compareTo(b.numero));
@@ -91,16 +100,74 @@ class SommaireSourates extends ConsumerWidget {
       children: <Widget>[
         for (final Sourate sourate in ordonnees)
           if (pageDeDepartDeLaSourate(sourate.numero) case final int page)
-            _LigneSourate(
-              key: cleLigne(sourate.numero),
-              sourate: sourate,
-              page: page,
-              libelleSemantique: libelleSemantique(sourate, page),
-              onPress: () => onChoisir(sourate, page),
-            ),
+            if (sourate.numero == enCours)
+              _AmenerDansLaVue(
+                child: _LigneSourate(
+                  key: cleLigne(sourate.numero),
+                  sourate: sourate,
+                  page: page,
+                  enCours: true,
+                  libelleSemantique:
+                      '${libelleSemantique(sourate, page)}. '
+                      '${t.tc.coran.sommaire.ici}',
+                  onPress: () => onChoisir(sourate, page),
+                ),
+              )
+            else
+              _LigneSourate(
+                key: cleLigne(sourate.numero),
+                sourate: sourate,
+                page: page,
+                libelleSemantique: libelleSemantique(sourate, page),
+                onPress: () => onChoisir(sourate, page),
+              ),
       ],
     );
   }
+
+  /// La sourate de la page [page] : celle de son premier verset, comme
+  /// l'en-tete du lecteur ; si le texte n'est pas lu, la derniere commencee
+  /// avant elle.
+  static int? _sourateDe(WidgetRef ref, int? page) {
+    if (page == null) return null;
+    final AsyncValue<PageCoran?> lue = ref.watch(pageCoranProvider(page));
+    if (lue.value?.versets.firstOrNull case final VersetCoran premier) {
+      return premier.sourateNumero;
+    }
+    if (lue.isLoading && !lue.hasError) return null;
+    int? derniere;
+    for (int s = 1; s <= 114; s++) {
+      final int? depart = pageDeDepartDeLaSourate(s);
+      if (depart != null && depart <= page) derniere = s;
+    }
+    return derniere;
+  }
+}
+
+/// Amene son contenu dans la vue, une fois, quand il apparait.
+class _AmenerDansLaVue extends StatefulWidget {
+  const _AmenerDansLaVue({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_AmenerDansLaVue> createState() => _AmenerDansLaVueEtat();
+}
+
+class _AmenerDansLaVueEtat extends State<_AmenerDansLaVue> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted) return;
+      // Un tiers de la hauteur au-dessus : la sourate d'avant reste visible.
+      Scrollable.maybeOf(context)?.position
+          .ensureVisible(context.findRenderObject()!, alignment: 0.3);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Une sourate de la table : nom arabe, puis numero, nom translittere,
@@ -112,7 +179,11 @@ class _LigneSourate extends StatelessWidget {
     required this.libelleSemantique,
     required this.onPress,
     super.key,
+    this.enCours = false,
   });
+
+  /// La sourate de la page ouverte.
+  final bool enCours;
 
   final Sourate sourate;
   final int page;
@@ -127,11 +198,14 @@ class _LigneSourate extends StatelessWidget {
       AppTypography.tabulaire(textes.bodySmall ?? const TextStyle()),
     );
 
-    return Pressable(
+    final Widget ligne = Pressable(
       libelleSemantique: libelleSemantique,
       onPress: onPress,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: EdgeInsets.symmetric(
+          vertical: AppSpacing.sm,
+          horizontal: enCours ? AppSpacing.md : 0,
+        ),
         child: Row(
           children: <Widget>[
             Expanded(
@@ -185,6 +259,16 @@ class _LigneSourate extends StatelessWidget {
                     ),
                     style: discret,
                   ),
+                  if (enCours) ...<Widget>[
+                    Ecart.vXs,
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: StatusPill(
+                        libelle: t.tc.coran.sommaire.ici,
+                        ton: TonEtat.accent,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -193,6 +277,15 @@ class _LigneSourate extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (!enCours) return ligne;
+    // Un fond doux sur toute la ligne : la sourate ouverte se trouve d'un coup
+    // d'oeil dans la table.
+    return DecoratedBox(
+      decoration: palette.surfaceSunken.decoration(
+        borderRadius: AppRadius.arrondiMd,
+      ),
+      child: ligne,
     );
   }
 

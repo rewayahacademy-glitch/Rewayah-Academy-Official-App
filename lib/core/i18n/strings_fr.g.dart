@@ -52693,9 +52693,6 @@ class Traductions$tc$bibliotheque$detail$fr {
 	/// fr: 'École juridique suivie'
 	String get ecole => 'École juridique suivie';
 
-	/// fr: 'Ce que ce document permet'
-	String get capacites => 'Ce que ce document permet';
-
 	/// fr: 'Niveaux'
 	String get niveaux => 'Niveaux';
 
@@ -52725,6 +52722,12 @@ class Traductions$tc$bibliotheque$action$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'À propos de « {titre} »'
+	String details({required Object titre}) => 'À propos de « ${titre} »';
+
+	/// fr: 'À propos'
+	String get detailsCourt => 'À propos';
 
 	/// fr: 'Rendre disponible hors ligne'
 	String get telecharger => 'Rendre disponible hors ligne';
@@ -53151,20 +53154,26 @@ class Traductions$tc$coran$navigation$fr {
 	/// fr: 'Aller à une page'
 	String get ouvrir => 'Aller à une page';
 
-	/// fr: 'Page, sourate, juz ou référence'
-	String get champ => 'Page, sourate, juz ou référence';
+	/// fr: 'Mot, verset, sourate ou page'
+	String get champ => 'Mot, verset, sourate ou page';
 
-	/// fr: 'Par exemple 18, Al-Kahf, juz 15, 2:255'
-	String get indice => 'Par exemple 18, Al-Kahf, juz 15, 2:255';
+	/// fr: 'Aucun résultat'
+	String get aucunResultat => 'Aucun résultat';
 
-	/// fr: 'La recherche porte sur les numéros de page, les juz, les références et les noms de sourate.'
-	String get limite => 'La recherche porte sur les numéros de page, les juz, les références et les noms de sourate.';
+	/// fr: 'Essayez un autre mot du verset, un nom de sourate, ou une référence comme 2:255.'
+	String get aucunResultatDetail => 'Essayez un autre mot du verset, un nom de sourate, ou une référence comme 2:255.';
 
-	/// fr: 'Aucune référence trouvée'
-	String get aucunResultat => 'Aucune référence trouvée';
+	/// fr: 'La recherche n'a pas abouti'
+	String get echec => 'La recherche n\'a pas abouti';
 
-	/// fr: 'Essayez un numéro de page, un nom de sourate, ou une référence comme 2:255.'
-	String get aucunResultatDetail => 'Essayez un numéro de page, un nom de sourate, ou une référence comme 2:255.';
+	/// fr: 'Le texte du Coran n'a pas pu être lu sur cet appareil. Réessayez dans un instant.'
+	String get echecDetail => 'Le texte du Coran n\'a pas pu être lu sur cet appareil. Réessayez dans un instant.';
+
+	/// fr: '{n} versets trouvés'
+	String versetsTrouves({required Object n}) => '${n} versets trouvés';
+
+	/// fr: 'Voir la suite'
+	String get voirSuite => 'Voir la suite';
 
 	/// fr: 'Page {page}'
 	String pageNumero({required Object page}) => 'Page ${page}';
@@ -53182,6 +53191,9 @@ class Traductions$tc$coran$sommaire$fr {
 
 	/// fr: 'Sourates'
 	String get titre => 'Sourates';
+
+	/// fr: 'Vous êtes ici'
+	String get ici => 'Vous êtes ici';
 
 	/// fr: '{versets} versets · page {page}'
 	String detail({required Object versets, required Object page}) => '${versets} versets · page ${page}';
@@ -53215,12 +53227,6 @@ class Traductions$tc$coran$marquePages$fr {
 
 	/// fr: 'Retirer le marque-page de cette page'
 	String get retirer => 'Retirer le marque-page de cette page';
-
-	/// fr: 'Marque-page posé'
-	String get pose => 'Marque-page posé';
-
-	/// fr: 'Marque-page retiré'
-	String get retire => 'Marque-page retiré';
 
 	/// fr: 'Aucun marque-page'
 	String get vide => 'Aucun marque-page';

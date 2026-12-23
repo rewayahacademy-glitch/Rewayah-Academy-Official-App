@@ -155,8 +155,8 @@ Future<DonneesCatalogue> lireDonneesCatalogue({
   required PortEtatOffline offline,
   String? groupeId,
 }) async {
-  final List<LibraryResource> tous = await catalogue.tous();
-  final List<LibraryResource> recents = await catalogue.recents();
+  // Les quatre lectures partent ensemble : l'attente est celle de la plus
+  // longue, plus leur somme.
   // Des quatre lectures, une seule peut etre REFUSEE : cote serveur,
   // `ressources_du_groupe` (migration 0033) LEVE sur un groupe qui n'est
   // pas celui de l'appelant, elle ne rend pas une liste vide. Et le groupe
@@ -168,28 +168,42 @@ Future<DonneesCatalogue> lireDonneesCatalogue({
   // n'est encore ecrit, et rien ne garantit la forme de ce qu'il levera.
   // Une section vide disparait, elle ne se remplit pas d'autre chose
   // (`surface_bibliotheque.dart`).
-  final List<LibraryResource> pourGroupe = groupeId == null
-      ? const <LibraryResource>[]
-      : await catalogue
+  final Future<List<LibraryResource>> lectureGroupe = groupeId == null
+      ? Future<List<LibraryResource>>.value(const <LibraryResource>[])
+      : catalogue
             .pourGroupe(groupeId)
             .onError<Object>(
               (Object erreur, StackTrace trace) => const <LibraryResource>[],
             );
-  final ReprisLecture? reprise = await catalogue.derniereLecture();
+  final (
+    List<LibraryResource> tous,
+    List<LibraryResource> recents,
+    List<LibraryResource> pourGroupe,
+    ReprisLecture? reprise,
+  ) = await (
+    catalogue.tous(),
+    catalogue.recents(),
+    lectureGroupe,
+    catalogue.derniereLecture(),
+  ).wait;
 
   // L'etat hors ligne se mesure une fois par ressource citee, pas une fois
   // par carte : la meme ressource apparait dans « Recents » et dans « Tous
   // les supports », et deux mesures pourraient diverger a l'ecran.
-  final Map<String, EtatOffline> etats = <String, EtatOffline>{};
-  for (final LibraryResource r in <LibraryResource>[
-    ...tous,
-    ...recents,
-    ...pourGroupe,
-    if (reprise != null) reprise.ressource,
-  ]) {
-    if (etats.containsKey(r.id)) continue;
-    etats[r.id] = await offline.etatDe(r.id);
-  }
+  final List<String> ids = <String>{
+    for (final LibraryResource r in <LibraryResource>[
+      ...tous,
+      ...recents,
+      ...pourGroupe,
+      if (reprise != null) reprise.ressource,
+    ])
+      r.id,
+  }.toList();
+  final List<EtatOffline> mesures = await Future.wait(ids.map(offline.etatDe));
+  final Map<String, EtatOffline> etats = Map<String, EtatOffline>.fromIterables(
+    ids,
+    mesures,
+  );
 
   return DonneesCatalogue(
     tous: tous,

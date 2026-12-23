@@ -192,12 +192,17 @@ void main() {
               tester.getSize(find.byKey(MushafPage.commandesKey)).height,
               lessThanOrEqualTo(48),
             );
-            // L'en-tete porte maintenant les deux boutons de taille ; son titre
-            // peut passer sur deux lignes a 320 x2.
+            // MOUSHAF-2312 (directeur, 23/12/2026) : le titre se cassait en
+            // trois lignes. Deux rangees d'une cible tactile : le nom de la
+            // sourate et ses boutons, puis le lieu et la taille du texte. La
+            // part des versets, plus haut, ne baisse pas sous son seuil.
             expect(
               tester.getSize(find.byKey(MushafPage.enteteKey)).height,
-              lessThanOrEqualTo(48 + 16),
+              lessThanOrEqualTo(2 * 48 + 8),
             );
+            // Le marque-page reste la aussi au plus etroit : c'est lui qui dit
+            // que la page est marquee.
+            expect(find.byKey(MushafPage.marquePageKey), findsOneWidget);
             expect(find.text(t.eleve.coran.agrandir), findsNothing);
             // Le juz, que ces rendus n'ont nulle part ailleurs.
             expect(

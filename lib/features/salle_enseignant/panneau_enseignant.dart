@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/service_coran.dart';
-import '../../core/coran/sommaire_sourates.dart';
 import '../../core/coran/vue_lecteur.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
@@ -18,10 +17,10 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/video/video_session_provider.dart';
 import '../../core/widgets/action_principale.dart';
-import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/barre_precedent_suivant.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/local_feedback.dart';
+import '../tc_mushaf/navigation_coran_feuille.dart';
 import '../tc_mushaf/page_non_arrivee.dart';
 import 'page_coran_salle.dart';
 import 'presentation_coran.dart';
@@ -114,15 +113,47 @@ class PanneauEnseignantSalle extends ConsumerWidget {
   }
 }
 
-/// La bibliotheque du Coran de la salle (sourate, verset), ou `null` si
-/// rien n'est choisi. S0 : aussi ouverte depuis la scene video au premier
-/// plan, ou le panneau n'est pas a l'ecran.
-Future<({int sourate, int verset})?> choisirVersetCoran(BuildContext context) =>
-    AppBottomSheet.ouvrir<({int sourate, int verset})>(
-      context,
-      titre: t.enseignant.salle.bibliotheque,
-      constructeur: (BuildContext _) => const _Bibliotheque(),
-    );
+/// Le choix d'un endroit du Coran dans la salle (sourate, verset), ou `null` si
+/// rien n'est choisi : la meme feuille « Aller a » que le lecteur (sourates,
+/// juz, signets, recherche), ouverte sur la sourate de [pageEnCours].
+///
+/// Elle rend une reference, pas une page : c'est le presentateur qui situe
+/// « 2:1 » dans le mushaf. Une page ou un juz choisi rend le premier verset de
+/// sa page.
+Future<({int sourate, int verset})?> choisirVersetCoran(
+  BuildContext context, {
+  int? pageEnCours,
+}) async {
+  final ProviderContainer lecteurs = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
+  ({int sourate, int verset})? verset;
+  int? page;
+  await FeuilleNavigationCoran.ouvrir(
+    context,
+    titre: t.enseignant.salle.bibliotheque,
+    pageEnCours: pageEnCours,
+    souratesIndisponibles: t.enseignant.salle.souratesIndisponiblesDetail,
+    // Le libelle parle dit l'ACTE : ici, presenter le debut de cette sourate.
+    libelleSourate: (Sourate sourate) => t.enseignant.salle.presenterSourate(
+      deSourate: deDevant(sourate.nomTranslittere),
+    ),
+    onVerset: (int s, int v, int _) => verset = (sourate: s, verset: v),
+    onAller: (int p) => page = p,
+  );
+  if (verset != null || page == null) return verset;
+  try {
+    final PageCoran? lue = await lecteurs.read(pageCoranProvider(page!).future);
+    final VersetCoran? premier = lue?.versets.firstOrNull;
+    return premier == null
+        ? null
+        : (sourate: premier.sourateNumero, verset: premier.numero);
+  } on Object {
+    // La page ne s'est pas lue : rien n'est choisi, rien ne change.
+    return null;
+  }
+}
 
 /// Le corps du panneau, et le seul endroit qui porte un etat local.
 ///
@@ -180,6 +211,7 @@ class _CorpsEtat extends ConsumerState<_Corps> {
   Future<void> _ouvrirBibliotheque() async {
     final ({int sourate, int verset})? choix = await choisirVersetCoran(
       context,
+      pageEnCours: widget.vue.contenu?.page,
     );
     if (choix == null || !mounted) {
       return;
@@ -533,27 +565,4 @@ class _Commandes extends StatelessWidget {
       ],
     );
   }
-}
-
-/// La bibliotheque : la table des sourates, pour presenter un debut de sourate.
-///
-/// Elle rend une reference, pas une page : c'est le presentateur qui situe «
-/// 2:1 » dans le mushaf, et lui seul, parce qu'une page ne se devine pas d'un
-/// numero de sourate.
-///
-/// La table est celle du core (`SommaireSourates`), la meme que dans le lecteur
-/// de l'eleve : numero, nom arabe, nom translittere, page de depart.
-class _Bibliotheque extends StatelessWidget {
-  const _Bibliotheque();
-
-  @override
-  Widget build(BuildContext context) => SommaireSourates(
-    invitationIndisponible: t.enseignant.salle.souratesIndisponiblesDetail,
-    // Le libelle parle dit l'ACTE, parce qu'un element se lit par ce qu'il
-    // declenche : ici, presenter le debut de cette sourate a tout le groupe.
-    libelleSemantique: (Sourate sourate, int _) => t.enseignant.salle
-        .presenterSourate(deSourate: deDevant(sourate.nomTranslittere)),
-    onChoisir: (Sourate sourate, int _) =>
-        Navigator.of(context).pop((sourate: sourate.numero, verset: 1)),
-  );
 }

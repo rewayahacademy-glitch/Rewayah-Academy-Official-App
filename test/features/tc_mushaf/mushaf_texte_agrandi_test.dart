@@ -193,8 +193,8 @@ void main() {
       }
     }
 
-    testWidgets('le bouton de l en-tete deplie le choix du rendu et la '
-        'mention, et le choix change le rendu', (WidgetTester tester) async {
+    testWidgets('le bouton de l en-tete deplie le choix du rendu, sans mention '
+        'qui prenne la place de la page', (WidgetTester tester) async {
       await monter(tester, taille: const Size(320, 568), echelle: 2);
       expect(find.byType(SelecteurSection<ChoixAffichageMushaf>), findsNothing);
       expect(find.byTooltip(t.tc.coran.modes.choisir), findsOneWidget);
@@ -202,7 +202,8 @@ void main() {
       await tester.tap(find.byKey(MushafPage.optionsKey));
       await tester.pump();
       expect(find.byType(SelecteurSection<ChoixAffichageMushaf>), findsOneWidget);
-      expect(find.text(t.tc.coran.zoom.renvoiLectureAgrandie), findsOneWidget);
+      // MOUSHAF-2312 (directeur, 23/12/2026) : l'aide retrecissait la page.
+      expect(find.text(t.tc.coran.zoom.renvoiLectureAgrandie), findsNothing);
       verifierEcranSansMotCoupe(tester);
 
       // Replie de nouveau : la place revient aux versets.

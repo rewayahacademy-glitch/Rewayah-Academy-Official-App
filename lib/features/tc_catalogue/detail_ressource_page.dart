@@ -322,22 +322,6 @@ class _Corps extends StatelessWidget {
           Ecart.vSm,
           Text(r.levelScope.join(' · '), style: textes.bodyMedium),
         ],
-        if (r.capabilities.isNotEmpty) ...<Widget>[
-          Ecart.vSection,
-          SectionHeader(
-            titre: t.tc.bibliotheque.detail.capacites,
-            compteur: r.capabilities.length,
-          ),
-          Ecart.vSm,
-          Text(
-            r.capabilities
-                .map((CapaciteRessource c) => c.valeurSql)
-                .join(' · '),
-            style: palette.inkMuted.applyTo(
-              textes.bodySmall ?? const TextStyle(),
-            ),
-          ),
-        ],
         Ecart.vSection,
         ..._actions(context),
         Ecart.vLg,
@@ -395,7 +379,8 @@ class _Corps extends StatelessWidget {
           onPress: () => onEnregistrerCopie(detail),
         ),
       );
-    } else {
+    } else if (detail.ressource.resourceType != TypeRessource.quran) {
+      // Le Coran se lit dans son lecteur : rien n'y manque a telecharger.
       final AppPalette palette = AppPalette.of(context);
       sortie.add(
         Text(
@@ -409,10 +394,10 @@ class _Corps extends StatelessWidget {
     return sortie;
   }
 
+  /// Le type et la rubrique, comme sur la carte. Le code de l'edition et celui
+  /// de la langue sont pour la machine : ils ne s'affichent pas.
   static String _sousTitre(LibraryResource r) => <String>[
     libelleTypeRessource(r.resourceType),
     if (r.category.isNotEmpty) r.category,
-    if (r.edition != null) r.edition!,
-    r.language,
   ].join(' · ');
 }

@@ -35,6 +35,7 @@ import '../mouvement/apparition_douce.dart';
 import '../tc_bibliotheque/contenu_arabe.dart';
 import '../tc_bibliotheque/library_resource.dart'
     show RayonBibliotheque, codeRayonCours, codeRayonPlusLoin;
+import '../tc_bibliotheque/ouvrir_ressource.dart' show ouvrirVersion;
 import '../theme/app_gabarit.dart';
 import '../theme/app_metriques.dart';
 import '../theme/app_palette.dart';
@@ -283,6 +284,8 @@ class _PlancheEtat extends ConsumerState<PlancheDocuments> {
         affichage: affichage,
         premierRang: premierRang,
         ouvrir: _ouvrir,
+        details: _details,
+        enOuverture: _enOuverture,
       );
     }
     return <Widget>[
@@ -305,6 +308,16 @@ class _PlancheEtat extends ConsumerState<PlancheDocuments> {
     ];
   }
 
+  /// L'identifiant du document en train de s'ouvrir.
+  String? _enOuverture;
+
+  /// La page du document : son niveau, sa copie, hors ligne.
+  void _details(DocumentPlanche document) {
+    if (document.ouverture case OuvrirDansLApplication(:final String chemin)) {
+      context.go(chemin);
+    }
+  }
+
   Future<void> _ouvrir(DocumentPlanche document) async {
     final ValueChanged<DocumentPlanche>? surOuvrir = widget.surOuvrir;
     if (surOuvrir != null) {
@@ -312,7 +325,17 @@ class _PlancheEtat extends ConsumerState<PlancheDocuments> {
       return;
     }
     switch (document.ouverture) {
-      case OuvrirDansLApplication(:final String chemin):
+      case OuvrirDansLApplication(:final String chemin, :final String? version):
+        // Toucher la couverture ouvre le document ; sa page prend la suite
+        // quand il ne s'ouvre pas, et dit pourquoi.
+        if (version != null) {
+          if (_enOuverture != null) return;
+          setState(() => _enOuverture = document.id);
+          final bool ouvert = await ouvrirVersion(ref, version);
+          if (!mounted) return;
+          setState(() => _enOuverture = null);
+          if (ouvert) return;
+        }
         // `go`, comme la Bibliotheque d'origine et l'accueil : l'adresse
         // change, le retour est celui de la fiche (`?retour=`). Un lien
         // externe s'ouvre aussi par SA fiche : elle relit l'adresse et
@@ -413,7 +436,15 @@ class _CorpsRayon extends StatelessWidget {
     required this.affichage,
     required this.premierRang,
     required this.ouvrir,
+    required this.details,
+    required this.enOuverture,
   });
+
+  /// Ouvre la page d'un document que sa couverture, elle, ouvre directement.
+  final void Function(DocumentPlanche) details;
+
+  /// L'identifiant du document en train de s'ouvrir, ou `null`.
+  final String? enOuverture;
 
   final List<DocumentPlanche> documents;
   final AffichagePlanche affichage;
@@ -437,7 +468,13 @@ class _CorpsRayon extends StatelessWidget {
               index: premierRang + i,
               child: d.type == TypeDocumentPlanche.lienExterne
                   ? _CarteLien(document: d, ouvrir: ouvrir)
-                  : _LigneDocument(document: d, ouvrir: ouvrir),
+                  : _AvecDetails(
+                      document: d,
+                      details: details,
+                      enCours: enOuverture == d.id,
+                      surCouverture: false,
+                      child: _LigneDocument(document: d, ouvrir: ouvrir),
+                    ),
             ),
         ],
       );
@@ -479,7 +516,13 @@ class _CorpsRayon extends StatelessWidget {
                     ElementEchelonne(
                       key: PlancheDocuments.cleDocument(d.id),
                       index: premierRang + i,
-                      child: _TuileDocument(document: d, ouvrir: ouvrir),
+                      child: _AvecDetails(
+                        document: d,
+                        details: details,
+                        enCours: enOuverture == d.id,
+                        surCouverture: true,
+                        child: _TuileDocument(document: d, ouvrir: ouvrir),
+                      ),
                     ),
                 ],
               ),
@@ -551,6 +594,59 @@ String _semantiqueDocument(DocumentPlanche d) {
   final String? description = d.description;
   final String? horsLigne = d.horsLigne?.libelle;
   return <String>[base, ?description, ?horsLigne].join('. ');
+}
+
+/// Un document qui s'ouvre d'un toucher garde sa page (son niveau, sa copie,
+/// hors ligne) derriere un petit bouton : pose sur la couverture d'une tuile, a
+/// cote d'une ligne. Les autres documents n'en ont pas : leur carte y mene deja.
+class _AvecDetails extends StatelessWidget {
+  const _AvecDetails({
+    required this.document,
+    required this.details,
+    required this.enCours,
+    required this.surCouverture,
+    required this.child,
+  });
+
+  final DocumentPlanche document;
+  final void Function(DocumentPlanche) details;
+  final bool enCours;
+  final bool surCouverture;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool direct = switch (document.ouverture) {
+      OuvrirDansLApplication(:final String? version) => version != null,
+    };
+    if (!direct) return child;
+    final Widget bouton = BoutonIcone(
+      icone: AppIcons.info,
+      forme: surCouverture ? FormeBoutonIcone.disque : FormeBoutonIcone.nue,
+      enCours: enCours,
+      libelle: t.tc.bibliotheque.action.details(titre: document.titre),
+      infobulle: t.tc.bibliotheque.action.detailsCourt,
+      onPress: () => details(document),
+    );
+    if (surCouverture) {
+      return Stack(
+        children: <Widget>[
+          child,
+          PositionedDirectional(
+            top: AppSpacing.xs,
+            end: AppSpacing.xs,
+            child: bouton,
+          ),
+        ],
+      );
+    }
+    return Row(
+      children: <Widget>[
+        Expanded(child: child),
+        bouton,
+      ],
+    );
+  }
 }
 
 /// Une tuile de la grille : la vignette, puis le titre et une ligne.

@@ -2851,6 +2851,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       onRanger: enseignant && presentee != null
           ? () => unawaited(_fermerDocument(presentee, classe))
           : null,
+      // Aller a une sourate, un verset ou un signet du Coran ouvert : la page
+      // choisie suit la regle de « Page suivante » (pour la classe si elle voit
+      // la meme page, sinon pour l'enseignant seul).
+      onAllerA: enseignant && presentee != null && presentee.estCoran
+          ? () => unawaited(_allerDansLeCoran(presentee, classe, supportOuvert))
+          : null,
       onContexte: (ContexteOuvert c) => setState(() {
         _contexte = c;
         if (c != ContexteOuvert.aucun && _panneau == PanneauOuvert.commandes) {
@@ -3464,6 +3470,24 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       return;
     }
     _ouvrirPourSoi(_contenuCoran(page));
+  }
+
+  Future<void> _allerDansLeCoran(
+    ContenuPresente lue,
+    ContenuPresente? classe,
+    SupportDeSalle? support,
+  ) async {
+    final ({int sourate, int verset})? choix = await choisirVersetCoran(
+      context,
+      pageEnCours: lue.page,
+    );
+    if (choix == null || !mounted) return;
+    final int? page = await ref.read(
+      pageDuVersetProvider((sourate: choix.sourate, verset: choix.verset))
+          .future,
+    );
+    if (page == null || page == lue.page || !mounted) return;
+    await _tournerLue(lue, classe, support, page);
   }
 
   /// L'etat du partage du document [lue] que l'enseignant regarde, face a ce

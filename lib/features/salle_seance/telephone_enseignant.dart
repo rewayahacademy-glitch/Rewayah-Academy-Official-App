@@ -632,6 +632,9 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
   /// La ligne « Changer de camera ».
   static const Key cleChangerCamera = LigneChangerCamera.cle;
 
+  /// La cle de « Aller a » (le Coran ouvert).
+  static const Key cleAllerA = ValueKey<String>('tiroir-aller-a');
+
   /// La cle de « Ranger le support » (fiche 1, ligne 9).
   static const Key cleRanger = ValueKey<String>('salle-ranger-support');
 
@@ -747,11 +750,19 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
         supports: media?.supports ?? const <SupportBibliotheque>[],
         entete: <Widget>[
           if (avecPartage ||
+              actions.onAllerA != null ||
               tableau != null ||
               ranger != null ||
               changerCamera != null) ...<Widget>[
             CarteLignes(
               lignes: <Widget>[
+                if (actions.onAllerA case final VoidCallback allerA)
+                  SettingRow(
+                    key: TiroirCommandesTelephone.cleAllerA,
+                    icon: AppIcons.recherche,
+                    title: t.tc.coran.navigation.titre,
+                    onPress: allerA,
+                  ),
                 ...lignesGestePartage(partage),
                 // Camera ouverte seulement ; la phrase d'un echec reste sous le
                 // titre, jamais un bouton grise.

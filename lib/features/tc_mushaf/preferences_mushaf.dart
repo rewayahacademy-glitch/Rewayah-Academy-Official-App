@@ -249,6 +249,12 @@ class ControleurVersetChoisi extends Notifier<String?> {
 
   /// Pose (ou efface, avec `null`) le verset choisi.
   void poser(String? verset) => state = verset;
+
+  /// Efface le verset choisi, si le controleur vit encore (l'ecran s'est ferme
+  /// pendant le surlignage).
+  void effacerSiMonte() {
+    if (ref.mounted) state = null;
+  }
 }
 
 /// Voir [ControleurVersetChoisi].

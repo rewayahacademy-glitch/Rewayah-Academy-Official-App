@@ -236,17 +236,17 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   }
 
   /// L'icone de l'en-tete : pose un marque-page sur la page lue, ou retire ceux
-  /// qu'elle porte.
+  /// qu'elle porte. Aucun message : l'icone pleine, sous le doigt, dit que la
+  /// page est marquee, et elle le dit tant qu'elle l'est (un avis en haut de
+  /// l'ecran la couvrait).
   void _basculerMarquePage(int page) {
     final ControleurPreferencesMushaf marques = ref.read(
       preferencesMushafProvider.notifier,
     );
     if (ref.read(preferencesMushafProvider).pageMarquee(page)) {
       marques.retirerPage(page);
-      _dire(t.tc.coran.marquePages.retire);
     } else {
       marques.basculer(MarquePageMushaf(page: page));
-      _dire(t.tc.coran.marquePages.pose);
     }
   }
 
@@ -283,6 +283,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     final ControleurVersetChoisi choisi = ref.read(
       versetChoisiMushafProvider.notifier,
     );
+    _versetTrouve?.cancel();
     choisi.poser(reference);
     final ActionVerset? action = await ouvrirMenuVerset(
       context,
@@ -298,12 +299,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     choisi.poser(null);
     switch (action) {
       case ActionVerset.marquePage:
-        final bool pose = ref
-            .read(preferencesMushafProvider.notifier)
-            .basculer(marque);
-        _dire(
-          pose ? t.tc.coran.marquePages.pose : t.tc.coran.marquePages.retire,
-        );
+        ref.read(preferencesMushafProvider.notifier).basculer(marque);
       case ActionVerset.agrandir:
         _allerA(page, origine: OrigineNavigation.personnelle);
         ref
@@ -335,6 +331,12 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     // lit.
     _enregistrement?.cancel();
     _repriseMinuterie?.cancel();
+    if (_versetTrouve?.isActive ?? false) {
+      _versetTrouve?.cancel();
+      // Hors de la construction en cours.
+      final ControleurVersetChoisi? choisi = _choisi;
+      scheduleMicrotask(() => choisi?.effacerSiMonte());
+    }
     super.dispose();
   }
 
@@ -366,6 +368,26 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   void _allerA(int page, {required OrigineNavigation origine}) {
     ref.read(lectureCoranProvider.notifier).allerA(page, origine: origine);
     _planifierEnregistrement();
+  }
+
+  /// Le temps ou un verset trouve par la recherche reste surligne.
+  static const Duration _dureeVersetTrouve = Duration(seconds: 4);
+  Timer? _versetTrouve;
+  ControleurVersetChoisi? _choisi;
+
+  /// Ouvre la page du verset et le surligne un instant : on l'a cherche, on le
+  /// trouve sans relire la page. Le debut d'une sourate se voit seul.
+  void _allerAuVerset(int sourate, int verset, int page) {
+    _allerA(page, origine: OrigineNavigation.personnelle);
+    if (verset == 1) return;
+    final ControleurVersetChoisi choisi = ref.read(
+      versetChoisiMushafProvider.notifier,
+    );
+    _choisi = choisi..poser('$sourate:$verset');
+    _versetTrouve?.cancel();
+    _versetTrouve = Timer(_dureeVersetTrouve, () {
+      if (mounted) choisi.poser(null);
+    });
   }
 
   void _planifierEnregistrement() {
@@ -506,10 +528,12 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
       FeuilleNavigationCoran.ouvrir(
         context,
         onAller: (int p) => _allerA(p, origine: OrigineNavigation.personnelle),
+        onVerset: _allerAuVerset,
         onAPropos: madina15
             ? () => unawaited(FeuilleAProposEdition.ouvrir(context))
             : null,
         pageReprise: _positionPersonnelle?.page,
+        pageEnCours: etat.page,
       ),
     );
     final Widget reglage = _ReglageTaille(zoom: etat.zoomLocal, onZoom: zoomer);
@@ -1030,10 +1054,6 @@ class _EnteteCompact extends StatefulWidget {
   State<_EnteteCompact> createState() => _EnteteCompactEtat();
 }
 
-/// En lecture agrandie, sous cette largeur, l'en-tete serre n'a pas la place
-/// du marque-page (CORAN-320-1b : le nom de la sourate ne se coupe jamais).
-const double _largeurMarquePageAgrandie = 400;
-
 class _EnteteCompactEtat extends State<_EnteteCompact> {
   bool _deplie = false;
 
@@ -1059,46 +1079,24 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
             Row(
               children: <Widget>[
                 Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      text: sourate?.nomTranslittere ?? t.eleve.coran.titre,
-                      children: <InlineSpan>[
-                        if (widget.mode != ModeRenduCoran.mushaf &&
-                            vue?.juzNumero != null)
-                          TextSpan(
-                            text:
-                                ' . '
-                                '${t.eleve.coran.juz(juz: '${vue!.juzNumero}')}'
-                                '${plageVersets(vue) == null ? '' : ' . ${plageVersets(vue)}'}',
-                            style: palette.inkMuted.applyTo(
-                              AppTypography.tabulaire(
-                                textes.bodySmall ?? const TextStyle(),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    style: palette.inkStrong.applyTo(
-                      textes.titleMedium ?? const TextStyle(),
+                  // Le nom de la sourate, sur une ligne, jamais coupe : au plus
+                  // etroit il se reduit.
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        sourate?.nomTranslittere ?? t.eleve.coran.titre,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: palette.inkStrong.applyTo(
+                          textes.titleMedium ?? const TextStyle(),
+                        ),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
-                if (widget.onReduire != null &&
-                    widget.onAgrandir != null) ...<Widget>[
-                  BoutonIcone(
-                    key: MushafPage.reduireKey,
-                    icone: AppIcons.zoomMoins,
-                    libelle: t.eleve.coran.reduire,
-                    onPress: widget.onReduire!,
-                  ),
-                  BoutonIcone(
-                    key: MushafPage.agrandirKey,
-                    icone: AppIcons.zoomPlus,
-                    libelle: t.eleve.coran.agrandir,
-                    onPress: widget.onAgrandir!,
-                  ),
-                ],
                 if (widget.onReprise != null)
                   BoutonIcone(
                     key: MushafPage.signetRepriseKey,
@@ -1106,14 +1104,9 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
                     libelle: t.salle.coranEleve.retrouverReprise,
                     onPress: widget.onReprise!,
                   ),
-                // Au plus etroit, en lecture agrandie (deux boutons de taille
-                // de plus), la ligne ne tient pas un bouton de plus sans
-                // couper le nom de la sourate : le marque-page se pose alors
-                // depuis la page du mushaf.
-                if (widget.onMarquePage != null &&
-                    (widget.onReduire == null ||
-                        MediaQuery.sizeOf(context).width >=
-                            _largeurMarquePageAgrandie))
+                // Toujours la, dans les deux rendus : c'est lui qui dit que la
+                // page est marquee.
+                if (widget.onMarquePage != null)
                   _BoutonMarquePage(
                     marquee: widget.marquee,
                     onPress: widget.onMarquePage!,
@@ -1138,19 +1131,52 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
                 ),
               ],
             ),
+            // En lecture agrandie, une seconde ligne : ou l'on est (juz,
+            // versets) et la taille du texte. Le nom de la sourate garde la
+            // premiere pour lui.
+            if (widget.mode != ModeRenduCoran.mushaf)
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      <String>[
+                        if (vue?.juzNumero != null)
+                          t.eleve.coran.juz(juz: '${vue!.juzNumero}'),
+                        ?plageVersets(vue),
+                      ].join(' · '),
+                      style: palette.inkMuted.applyTo(
+                        AppTypography.tabulaire(
+                          textes.bodySmall ?? const TextStyle(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (widget.onReduire != null &&
+                      widget.onAgrandir != null) ...<Widget>[
+                    BoutonIcone(
+                      key: MushafPage.reduireKey,
+                      icone: AppIcons.zoomMoins,
+                      libelle: t.eleve.coran.reduire,
+                      onPress: widget.onReduire!,
+                    ),
+                    BoutonIcone(
+                      key: MushafPage.agrandirKey,
+                      icone: AppIcons.zoomPlus,
+                      libelle: t.eleve.coran.agrandir,
+                      onPress: widget.onAgrandir!,
+                    ),
+                  ],
+                ],
+              ),
             if (_deplie) ...<Widget>[
               const SizedBox(height: AppSpacing.xs),
-              _ChoixMode(mode: widget.mode),
-              const SizedBox(height: AppSpacing.xs),
-              if (widget.mode == ModeRenduCoran.mushaf)
-                Text(
-                  t.tc.coran.zoom.renvoiLectureAgrandie,
-                  textAlign: TextAlign.center,
-                  style: palette.inkFaint.applyTo(
-                    textes.labelSmall ?? const TextStyle(),
-                  ),
-                )
-              else
+              // Choisir referme le panneau : la page reprend toute la place.
+              _ChoixMode(
+                mode: widget.mode,
+                onChoisi: () => setState(() => _deplie = false),
+              ),
+              if (widget.mode != ModeRenduCoran.mushaf) ...<Widget>[
+                const SizedBox(height: AppSpacing.xs),
                 // La valeur du reglage de taille, que les deux boutons de
                 // l'en-tete font varier. Isolee : sans lettre, « 100 % » se
                 // lisait « % 100 » en arabe.
@@ -1167,6 +1193,7 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
                     ),
                   ),
                 ),
+              ],
             ],
           ],
         ),
@@ -1187,6 +1214,7 @@ class _BoutonMarquePage extends StatelessWidget {
     key: MushafPage.marquePageKey,
     icone: AppIcons.signet,
     selectionne: marquee,
+    rempliSiSelectionne: true,
     libelle: marquee
         ? t.tc.coran.marquePages.retirer
         : t.tc.coran.marquePages.poser,
@@ -1214,7 +1242,10 @@ enum ChoixAffichageMushaf {
 /// pour la personne ([preferencesMushafProvider]) ; une page recue de la
 /// classe s'affiche toujours en page du mushaf.
 class _ChoixMode extends ConsumerWidget {
-  const _ChoixMode({required this.mode});
+  const _ChoixMode({required this.mode, this.onChoisi});
+
+  /// Appele apres un choix (le telephone referme son panneau).
+  final VoidCallback? onChoisi;
 
   final ModeRenduCoran mode;
 
@@ -1270,6 +1301,7 @@ class _ChoixMode extends ConsumerWidget {
           case ChoixAffichageMushaf.lectureAgrandie:
             lecture.changerMode(ModeRenduCoran.versetAgrandi);
         }
+        onChoisi?.call();
       },
     );
   }
