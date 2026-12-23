@@ -318,7 +318,12 @@ class AffichageSeance {
   /// `null` quand l'etat n'en porte pas.
   Widget? get widgetPastille {
     final EtatPastilleSeance? seance = etatPastille;
-    if (seance != null) return PastilleEtatSeance(etat: seance);
+    if (seance != null) {
+      return PastilleEtatSeance(
+        etat: seance,
+        libelle: etat == EtatSeanceFamille.enDirect ? t.etat.cestLHeure : null,
+      );
+    }
     final ({String libelle, TonEtat ton})? p = pastille;
     return p == null ? null : StatusPill(libelle: p.libelle, ton: p.ton);
   }
@@ -330,7 +335,13 @@ class AffichageSeance {
       libelle: salleCourt,
       ton: essaiSeulement ? TonEtat.neutre : TonEtat.succes,
     ),
-    EtatSeanceFamille.enDirect || EtatSeanceFamille.prolongee => (
+    // « En direct » serait faux tant que l'enseignant n'est pas entre, et la
+    // famille ne le sait pas encore (pilote, 23/12/2026).
+    EtatSeanceFamille.enDirect => (
+      libelle: t.etat.cestLHeure,
+      ton: TonEtat.succes,
+    ),
+    EtatSeanceFamille.prolongee => (
       libelle: LibellesGroupe.enDirect,
       ton: TonEtat.succes,
     ),
@@ -353,7 +364,8 @@ class AffichageSeance {
   String get etatCourt {
     final e = t.tuteur.accueil.etatCourt;
     return switch (etat) {
-      EtatSeanceFamille.enDirect || EtatSeanceFamille.prolongee => e.enDirect,
+      EtatSeanceFamille.enDirect => t.etat.cestLHeure,
+      EtatSeanceFamille.prolongee => LibellesGroupe.enDirect,
       EtatSeanceFamille.salleOuverte =>
         essaiSeulement ? t.avantSalle.phaseCourt : e.salleOuverte,
       EtatSeanceFamille.aVenir => _dans(restant),

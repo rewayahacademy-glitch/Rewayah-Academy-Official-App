@@ -755,6 +755,7 @@
   },
   "etat": {
     "enDirect": "مباشر",
+    "cestLHeure": "حان الوقت",
     "seanceAnnulee": "ملغاة",
     "annuleeValeur": "ملغاة: ⁨{valeur}⁩",
     "motifNonCommunique": "السبب غير متوفر",
@@ -2150,7 +2151,7 @@
       "coranDetail": "اقرأه متى شئت",
       "coranEcouter": "استمع: القرآن",
       "prochainCours": "الدرس القادم",
-      "coursEnDirect": "بدأ درسك",
+      "coursEnDirect": "حان وقت درسك",
       "avec": "مع ⁨{prenom}⁩",
       "dansMinutes": "بعد ⁨{minutes}⁩ د",
       "dansHeures": "بعد ⁨{heures}⁩ س ⁨{minutes}⁩ د",
@@ -3448,7 +3449,6 @@
       "pastilleNonTenue": "لم تُعقد",
       "pastilleTerminee": "منتهية",
       "etatCourt": {
-        "enDirect": "مباشر",
         "salleOuverte": "القاعة مفتوحة",
         "dansMinutes": "بعد ⁨{minutes}⁩ د",
         "dansHeures": "بعد ⁨{heures}⁩ س ⁨{minutes}⁩ د",
@@ -3759,7 +3759,7 @@
         "enSalle": "في القاعة",
         "resteMinutes": "المتبقي ⁨{minutes}⁩ د",
         "resteHeures": "المتبقي ⁨{heures}⁩ س ⁨{minutes}⁩ د",
-        "enCours": "حصة مباشرة · ⁨{reste}⁩",
+        "enCours": "حان وقت الحصة · ⁨{reste}⁩",
         "enDirect": "مباشر",
         "prolongee": "الحصة ما زالت مباشرة",
         "depassement": "تجاوز الوقت",

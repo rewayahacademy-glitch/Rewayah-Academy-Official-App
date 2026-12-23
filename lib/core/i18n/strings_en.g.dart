@@ -249,6 +249,7 @@ class _Traductions$etat$en extends Traductions$etat$fr {
 
 	// Translations
 	@override String get enDirect => 'Live';
+	@override String get cestLHeure => 'It\'s time';
 	@override String get imminent => 'Soon';
 	@override String get annule => 'Cancelled';
 	@override String get enAttente => 'Pending';
@@ -10214,7 +10215,7 @@ class _Traductions$eleve$accueil$en extends Traductions$eleve$accueil$fr {
 	@override String get coranDetail => 'To read whenever you want';
 	@override String get coranEcouter => 'Listen: The Quran';
 	@override String get prochainCours => 'Next class';
-	@override String get coursEnDirect => 'Your class has started';
+	@override String get coursEnDirect => 'It\'s time for your class';
 	@override String avec({required Object prenom}) => 'With ${prenom}';
 	@override String dansMinutes({required Object minutes}) => 'In ${minutes} min';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'In ${heures} h ${minutes}';
@@ -25012,7 +25013,6 @@ class _Traductions$tuteur$accueil$etatCourt$en extends Traductions$tuteur$accuei
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get enDirect => 'Live';
 	@override String get salleOuverte => 'Room open';
 	@override String dansMinutes({required Object minutes}) => 'In ${minutes} min';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'In ${heures} h ${minutes}';
@@ -25432,7 +25432,7 @@ class _Traductions$tc$groupe$temps$en extends Traductions$tc$groupe$temps$fr {
 	@override String get enSalle => 'In the room';
 	@override String resteMinutes({required Object minutes}) => '${minutes} min left';
 	@override String resteHeures({required Object heures, required Object minutes}) => '${heures} h ${minutes} left';
-	@override String enCours({required Object reste}) => 'Live session · ${reste}';
+	@override String enCours({required Object reste}) => 'It\'s class time · ${reste}';
 	@override String get enDirect => 'Live';
 	@override String get prolongee => 'Session still live';
 	@override String get depassement => 'Running over';

@@ -593,9 +593,12 @@ class _CoursEnDirect extends StatelessWidget {
         // La pastille verte de la fiche produit, portee par le composant d'etat
         // : une pastille pleine `surfaceSuccess` et son mot, jamais la couleur
         // seule.
-        const Align(
+        Align(
           alignment: AlignmentDirectional.centerStart,
-          child: PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
+          child: PastilleEtatSeance(
+            etat: EtatPastilleSeance.enDirect,
+            libelle: t.etat.cestLHeure,
+          ),
         ),
         Ecart.vSm,
         AudioLabel(cle: ClesAudio.eleveAccueilCoursEnDirect, surface: paire),

@@ -301,6 +301,9 @@ class Traductions$etat$fr {
 	/// fr: 'En direct'
 	String get enDirect => 'En direct';
 
+	/// fr: 'C'est l'heure'
+	String get cestLHeure => 'C\'est l\'heure';
+
 	/// fr: 'C'est bientôt'
 	String get imminent => 'C\'est bientôt';
 
@@ -21263,8 +21266,8 @@ class Traductions$eleve$accueil$fr {
 	/// fr: 'Prochain cours'
 	String get prochainCours => 'Prochain cours';
 
-	/// fr: 'Ton cours a commencé'
-	String get coursEnDirect => 'Ton cours a commencé';
+	/// fr: 'C'est l'heure de ton cours'
+	String get coursEnDirect => 'C\'est l\'heure de ton cours';
 
 	/// fr: 'Avec {prenom}'
 	String avec({required Object prenom}) => 'Avec ${prenom}';
@@ -51555,9 +51558,6 @@ class Traductions$tuteur$accueil$etatCourt$fr {
 
 	// Translations
 
-	/// fr: 'En direct'
-	String get enDirect => 'En direct';
-
 	/// fr: 'Salle ouverte'
 	String get salleOuverte => 'Salle ouverte';
 
@@ -52342,8 +52342,8 @@ class Traductions$tc$groupe$temps$fr {
 	/// fr: 'Reste {heures} h {minutes}'
 	String resteHeures({required Object heures, required Object minutes}) => 'Reste ${heures} h ${minutes}';
 
-	/// fr: 'Séance en direct · {reste}'
-	String enCours({required Object reste}) => 'Séance en direct · ${reste}';
+	/// fr: 'C'est l'heure du cours · {reste}'
+	String enCours({required Object reste}) => 'C\'est l\'heure du cours · ${reste}';
 
 	/// fr: 'En direct'
 	String get enDirect => 'En direct';

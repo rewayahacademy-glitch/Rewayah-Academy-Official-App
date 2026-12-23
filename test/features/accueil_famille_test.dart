@@ -1108,10 +1108,7 @@ void main() {
         );
         expect(find.text(LibellesGroupe.prolongee), findsOneWidget);
         // Le selecteur et la pastille de la carte disent la meme chose.
-        expect(
-          find.text(t.tuteur.accueil.etatCourt.enDirect),
-          findsNWidgets(2),
-        );
+        expect(find.text(t.tc.groupe.temps.enDirect), findsNWidgets(2));
         expect(find.textContaining('-'), findsNothing);
       },
     );

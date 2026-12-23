@@ -392,6 +392,7 @@ class _Traductions$etat$ar extends Traductions$etat$fr {
 
 	// Translations
 	@override String get enDirect => 'مباشر';
+	@override String get cestLHeure => 'حان الوقت';
 	@override String get seanceAnnulee => 'ملغاة';
 	@override String annuleeValeur({required Object valeur}) => 'ملغاة: ⁨${valeur}⁩';
 	@override String get motifNonCommunique => 'السبب غير متوفر';
@@ -5689,7 +5690,7 @@ class _Traductions$eleve$accueil$ar extends Traductions$eleve$accueil$fr {
 	@override String get coranDetail => 'اقرأه متى شئت';
 	@override String get coranEcouter => 'استمع: القرآن';
 	@override String get prochainCours => 'الدرس القادم';
-	@override String get coursEnDirect => 'بدأ درسك';
+	@override String get coursEnDirect => 'حان وقت درسك';
 	@override String avec({required Object prenom}) => 'مع ⁨${prenom}⁩';
 	@override String dansMinutes({required Object minutes}) => 'بعد ⁨${minutes}⁩ د';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'بعد ⁨${heures}⁩ س ⁨${minutes}⁩ د';
@@ -20782,7 +20783,6 @@ class _Traductions$tuteur$accueil$etatCourt$ar extends Traductions$tuteur$accuei
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get enDirect => 'مباشر';
 	@override String get salleOuverte => 'القاعة مفتوحة';
 	@override String dansMinutes({required Object minutes}) => 'بعد ⁨${minutes}⁩ د';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'بعد ⁨${heures}⁩ س ⁨${minutes}⁩ د';
@@ -20995,7 +20995,7 @@ class _Traductions$tc$groupe$temps$ar extends Traductions$tc$groupe$temps$fr {
 	@override String get enSalle => 'في القاعة';
 	@override String resteMinutes({required Object minutes}) => 'المتبقي ⁨${minutes}⁩ د';
 	@override String resteHeures({required Object heures, required Object minutes}) => 'المتبقي ⁨${heures}⁩ س ⁨${minutes}⁩ د';
-	@override String enCours({required Object reste}) => 'حصة مباشرة · ⁨${reste}⁩';
+	@override String enCours({required Object reste}) => 'حان وقت الحصة · ⁨${reste}⁩';
 	@override String get enDirect => 'مباشر';
 	@override String get prolongee => 'الحصة ما زالت مباشرة';
 	@override String get depassement => 'تجاوز الوقت';

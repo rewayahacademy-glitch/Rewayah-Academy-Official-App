@@ -387,7 +387,12 @@ class _ProchaineSeance extends StatelessWidget {
           // Une seance en cours se reconnait au premier coup d'oeil ; la ligne
           // d'etat garde le temps restant.
           if (horloge.enDirect) ...<Widget>[
-            const PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
+            PastilleEtatSeance(
+              etat: EtatPastilleSeance.enDirect,
+              libelle: horloge.phase == PhaseSeance.enCours
+                  ? t.etat.cestLHeure
+                  : null,
+            ),
             Ecart.vSm,
           ],
           Text(

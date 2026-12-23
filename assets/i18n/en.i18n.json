@@ -321,6 +321,7 @@
   },
   "etat": {
     "enDirect": "Live",
+    "cestLHeure": "It's time",
     "imminent": "Soon",
     "annule": "Cancelled",
     "enAttente": "Pending",
@@ -11402,7 +11403,7 @@
       "coranDetail": "To read whenever you want",
       "coranEcouter": "Listen: The Quran",
       "prochainCours": "Next class",
-      "coursEnDirect": "Your class has started",
+      "coursEnDirect": "It's time for your class",
       "avec": "With {prenom}",
       "dansMinutes": "In {minutes} min",
       "dansHeures": "In {heures} h {minutes}",
@@ -11533,7 +11534,6 @@
       "derniereIllisible": "The last session could not be loaded.",
       "dateEtDuree": "{date} · {duree}",
       "etatCourt": {
-        "enDirect": "Live",
         "salleOuverte": "Room open",
         "dansMinutes": "In {minutes} min",
         "dansHeures": "In {heures} h {minutes}",
@@ -12965,7 +12965,7 @@
         "enSalle": "In the room",
         "resteMinutes": "{minutes} min left",
         "resteHeures": "{heures} h {minutes} left",
-        "enCours": "Live session · {reste}",
+        "enCours": "It's class time · {reste}",
         "enDirect": "Live",
         "prolongee": "Session still live",
         "depassement": "Running over",

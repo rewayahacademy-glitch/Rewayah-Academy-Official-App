@@ -321,6 +321,7 @@
   },
   "etat": {
     "enDirect": "En direct",
+    "cestLHeure": "C'est l'heure",
     "imminent": "C'est bientôt",
     "annule": "Annulé",
     "enAttente": "En attente",
@@ -11396,7 +11397,7 @@
       "coranDetail": "À lire quand tu veux",
       "coranEcouter": "Écouter\u00a0: Le Coran",
       "prochainCours": "Prochain cours",
-      "coursEnDirect": "Ton cours a commencé",
+      "coursEnDirect": "C'est l'heure de ton cours",
       "avec": "Avec {prenom}",
       "dansMinutes": "Dans {minutes} min",
       "dansHeures": "Dans {heures} h {minutes}",
@@ -11527,7 +11528,6 @@
       "derniereIllisible": "La dernière séance n'a pas pu être lue.",
       "dateEtDuree": "{date} · {duree}",
       "etatCourt": {
-        "enDirect": "En direct",
         "salleOuverte": "Salle ouverte",
         "dansMinutes": "Dans {minutes} min",
         "dansHeures": "Dans {heures} h {minutes}",
@@ -12953,7 +12953,7 @@
         "enSalle": "En salle",
         "resteMinutes": "Reste {minutes} min",
         "resteHeures": "Reste {heures} h {minutes}",
-        "enCours": "Séance en direct · {reste}",
+        "enCours": "C'est l'heure du cours · {reste}",
         "enDirect": "En direct",
         "prolongee": "Séance toujours en direct",
         "depassement": "En dépassement",

@@ -6,8 +6,9 @@ Suite du relevé `00-CE-QUE-JE-VOIS.md`. Ordre du pilote du 23/12.
 
 - Rien n'a été essayé en production ni sur un vrai téléphone. Joué dans la vraie application, sur une copie locale, avec des comptes
   d'essai, caméra et micro factices.
-- **« En direct » reste écrit** en petite pastille chez la famille et chez l'enfant, dès l'heure du cours, même sans enseignant. Hors de
-  la salle, l'application ne sait pas s'il est entré : il faudrait que le serveur le dise.
+- **La famille et l'élève ne lisent plus « En direct » avant la fin prévue**, même quand le cours a vraiment commencé : hors de la salle,
+  l'application ne sait pas si l'enseignant est entré. Le vrai « En direct » reviendra avec une petite migration, après la recharge du
+  24/12 (accord du pilote).
 - Les phrases du remplacement (« un remplaçant est recherché ») existaient déjà dans la salle. Elles sont vérifiées par des tests, pas
   revues à l'écran.
 
@@ -18,6 +19,7 @@ Suite du relevé `00-CE-QUE-JE-VOIS.md`. Ordre du pilote du 23/12.
 | G1 | L'élève adulte ne lisait nulle part que son cours du jour était annulé | Une carte : « Annulée », l'heure barrée, le motif quand la direction l'a écrit | 02, 03 |
 | G2 | Au téléphone, « Rejoindre » passait sous la barre du bas | Il est posé juste au-dessus d'elle, comme sur l'accueil de la famille | 01 |
 | G3 | « Séance en direct » et « Votre enseignant arrive bientôt », sans enseignant | « C'est l'heure du cours » à l'accueil ; « Votre enseignant n'est pas encore en classe » dans la salle. Aucun délai | 05, 06 |
+| Pastille | « En direct » chez l'élève et la famille dès l'heure du cours, même sans enseignant | « C'est l'heure », même pastille, même place ; l'enfant lit « C'est l'heure de ton cours ». L'enseignant et la direction gardent « En direct » | 10 |
 | G4 | « La salle n'est pas encore ouverte » au-dessus de « La salle est ouverte » | Une seule phrase, la vraie | 07 |
 | G5 | « Sans appareil connecté, Yasmine ne pourra pas entrer en classe » | « À l'heure du cours, Yasmine peut entrer depuis cet appareil, avec vous. Pour utiliser un autre appareil, connectez-le ici. » | 08, 09 |
 | Micro | Dans la salle : « Votre micro s'ouvrira quand votre enseignant sera là », alors qu'il doit l'ouvrir lui-même | « Vous pourrez ouvrir votre micro quand votre enseignant sera là. » (accord du pilote, 23/12) | 06 |
