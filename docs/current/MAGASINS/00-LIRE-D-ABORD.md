@@ -20,9 +20,9 @@ lien, ni phrase qui mène à un paiement.
 
 1. Sur l'accueil, à la place de la carte des finances et du bouton de paiement : « Accès en pause », puis « L'accès d'Amina est en
    pause. Un message vous a été envoyé. »
-2. Sur la page « Accès » de l'enfant : la pastille « En pause » et la même phrase.
+2. La même pause au Foyer, sur la fiche de l'enfant, sur sa page « Accès » et dans le Compte.
 3. Pas de bouton pour rejoindre le cours, aucun bouton pour payer, aucun montant, aucun lien vers le site.
-4. Juste en dessous : l'entrée des messages, pour écrire à la direction.
+4. Juste en dessous, « Échanger sur ce dossier » : écrire à la direction, dans la messagerie de l'application.
 5. Le courriel de l'académie, qui existe déjà, porte le lien de paiement. C'est lui qui fait payer, pas l'application.
 
 L'élève adulte lit : « Votre accès est en pause. Un message vous a été envoyé. »
@@ -157,4 +157,22 @@ Textes proposés pour le micro :
 
 ## Preuves
 
-PREUVES_ICI
+Le 23/12/2026, sur le poste de l'agent :
+
+- **Construction Android** : réussie (`app-release.aab`, 82 Mo, puces arm64 seulement, clé de développement, sans les adresses de
+  la base). Cible 36, minimum 24 (Android 7). Droits demandés : Internet, état du réseau, micro, réglages du son, Bluetooth (pour
+  l'écouteur), caméra non exigée. Rien d'autre : ni position, ni stockage, ni contacts, ni identifiant publicitaire. Pages de
+  mémoire de 16 Ko respectées. **Jamais ouverte sur un téléphone.** La construction pour toutes les puces n'a pas été essayée.
+- **Aucun mot de paiement** : le vrai routeur, six personnes, trois langues, toutes les adresses de la table des routes. Limite :
+  les données sont fausses, et le questionnaire n'est lu qu'à son début.
+- **La page du contrôle** : essayée dans Chrome avec les trois clés d'essai que Cloudflare publie (accepte, refuse, demande un
+  geste) et sans réseau. Pas dans la vue web d'un téléphone.
+- **Le jeton** arrive au service de connexion, essayé avec une vue de mémoire.
+- **Captures** : `docs/current/captures/E2E/MAGASINS-1223/`, une famille en retard, en français et en arabe.
+
+Cloudflare ne dit pas les cookies tiers obligatoires dans la vue web, mais son exemple Android les ouvre. Ils restent fermés,
+parce que les ouvrir demande un second paquet. Si la vérification échoue sur un vrai téléphone, c'est la première piste
+(developers.cloudflare.com/turnstile/get-started/mobile-implementation).
+
+La construction a besoin d'environ 6 Go de mémoire ; la première fois, elle installe la plateforme Android 37 et s'arrête : la
+relancer.
