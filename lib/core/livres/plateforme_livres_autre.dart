@@ -2,6 +2,7 @@ import 'dart:io' show SocketException;
 import 'dart:typed_data';
 
 import '../config/env.dart';
+import '../magasin/version_magasin.dart';
 import 'ressource_livre.dart';
 
 /// Hors navigateur, les fichiers de l'application sont dans le paquet
@@ -14,11 +15,15 @@ const bool fichiersAppSurLAppareil = true;
 DepotLivres depotLivresDeLaPlateforme() => DepotLivresMemoire();
 
 /// Hors navigateur, un fichier statique du deploiement web se telecharge depuis
-/// le site declare a la compilation (`SITE_URL`, en https). Sans lui, aucune
-/// adresse : le livre ne s'ouvre pas et l'ecran propose « Reessayer ». Aucune
-/// application installee n'est publiee aujourd'hui.
+/// le site declare a la compilation (`SITE_URL`, en https). L'application d'un
+/// magasin les prend, sans reglage, la ou l'application web les sert
+/// (MAGASINS-1223) : un reglage oublie fermerait le Coran. Ailleurs, sans
+/// adresse, le livre ne s'ouvre pas et l'ecran propose « Reessayer ».
 Uri? adresseFichierWeb(String chemin) {
-  final Uri? site = Uri.tryParse(Env.siteUrl.trim());
+  final String regle = Env.siteUrl.trim();
+  final Uri? site = Uri.tryParse(
+    regle.isEmpty && VersionMagasin.active ? VersionMagasin.origine : regle,
+  );
   if (site == null || site.scheme != 'https' || site.host.isEmpty) {
     return null;
   }

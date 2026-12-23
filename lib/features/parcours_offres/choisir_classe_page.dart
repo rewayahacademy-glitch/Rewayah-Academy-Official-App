@@ -32,6 +32,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/mesure/entonnoir.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/port_vitrine.dart';
@@ -445,7 +446,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       return _pageEtat(
         _Bloque(
           texte: bloque,
-          dette: sujet.prerequis.contains(PrerequisVitrine.familleEnDette),
+          dette:
+              !VersionMagasin.active &&
+              sujet.prerequis.contains(PrerequisVitrine.familleEnDette),
           // H19-F (S1-05) : pour soi, ses paiements dans son espace d'eleve
           // (la fiche de la famille changeait d'espace, et la fleche s'y
           // bloquait).
@@ -1114,7 +1117,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       (t.vitrine.suite.recue, true),
       (t.vitrine.suite.confirmee, fait(3)),
       (t.vitrine.suite.enseignant, fait(4)),
-      (t.vitrine.suite.mois, fait(5)),
+      if (!VersionMagasin.active) (t.vitrine.suite.mois, fait(5)),
       (t.vitrine.suite.pret, fait(5)),
     ];
     final int enCours = etapes.indexWhere(((String, bool) e) => !e.$2);

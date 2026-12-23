@@ -11,6 +11,7 @@ import '../agent/recharger_adresse.dart';
 import '../auth/anti_robot.dart';
 import '../auth/rendu_turnstile.dart';
 import '../i18n/strings.g.dart';
+import '../magasin/version_magasin.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
@@ -172,14 +173,16 @@ class _ControleAntiRobotState extends State<ControleAntiRobot> {
                         onPress: widget.controleur.relancer,
                       ),
                     ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: LienFleche(
-                        key: ControleAntiRobot.cleRecharger,
-                        libelle: t.connexion.controle.rechargerPage,
-                        onPress: rechargerAdresse,
+                    // L'application d'un magasin n'a pas de page a recharger.
+                    if (!VersionMagasin.active)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: LienFleche(
+                          key: ControleAntiRobot.cleRecharger,
+                          libelle: t.connexion.controle.rechargerPage,
+                          onPress: rechargerAdresse,
+                        ),
                       ),
-                    ),
                   ],
                 ],
               ),
@@ -195,13 +198,27 @@ class _ControleAntiRobotState extends State<ControleAntiRobot> {
 /// echec sans cause precise, elle propose un autre navigateur (le navigateur
 /// d'une application de messagerie est la premiere cause connue d'echec de
 /// Cloudflare Turnstile).
+///
+/// Dans l'application d'un magasin, il n'y a ni page a recharger ni autre
+/// navigateur : la phrase propose de rouvrir l'application.
 String phraseEchecControle(CauseEchecAntiRobot cause, int echecs) =>
     switch (cause) {
       CauseEchecAntiRobot.horloge => t.connexion.controle.erreurHorloge,
       CauseEchecAntiRobot.reglage => t.connexion.controle.erreurReglage,
+      _ when VersionMagasin.active => t.magasin.controle.echec,
       CauseEchecAntiRobot.navigateur => t.connexion.controle.erreurNavigateur,
       CauseEchecAntiRobot.inconnue || CauseEchecAntiRobot.delai =>
         echecs >= 2
             ? t.connexion.controle.erreurNavigateur
             : t.connexion.controle.erreur,
     };
+
+/// La phrase d'un envoi parti sans jeton : la verification a manque.
+String get phraseControleManquant => VersionMagasin.active
+    ? t.magasin.controle.echec
+    : t.connexion.controle.erreur;
+
+/// La phrase d'un jeton que le serveur a refuse.
+String get phraseControleRefuse => VersionMagasin.active
+    ? t.magasin.controle.refuse
+    : t.connexion.controle.refuse;

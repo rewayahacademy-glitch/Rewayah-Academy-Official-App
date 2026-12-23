@@ -3,6 +3,7 @@ import '../gestion_eleves/capacites_effectives.dart' show capacitesToutes;
 import '../gestion_eleves/porte_bureau.dart' show pageBureauPermise;
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
+import '../magasin/version_magasin.dart';
 import '../router/routes.dart';
 import '../router/routes_gestion_eleves.dart';
 
@@ -147,7 +148,9 @@ List<AdminDomaine> domainesAdmin({
     if (tout) ...<AdminDomaine>[
       AdminDomaine.operations,
       AdminDomaine.pedagogie,
-      AdminDomaine.finance,
+      // La version des magasins ne montre aucun montant : la Finance se tient
+      // sur ordinateur (`portes_magasin.dart`).
+      if (!VersionMagasin.active) AdminDomaine.finance,
       AdminDomaine.configuration,
       AdminDomaine.securite,
     ],

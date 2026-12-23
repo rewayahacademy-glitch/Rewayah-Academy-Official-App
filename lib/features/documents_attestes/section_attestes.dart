@@ -33,6 +33,7 @@ import '../../core/widgets/section_header.dart';
 import '../carte_membre/preparation_carte.dart' show motsCarteProvider;
 import '../carte_membre/textes_carte.dart' show dateCarte;
 import '../contrats/contrat_signe.dart' show aSesChamps, champsDuPapier;
+import '../contrats/ligne_contrat.dart' show contratFermeEnMagasin;
 import '../contrats/texte_contrat.dart' show nomPiece;
 // Le dessin (portes, QR, mise en pages) ne se charge qu'au moment de creer un
 // document : la page Paiements et les fiches n'en portent pas le poids.
@@ -226,9 +227,11 @@ class SectionDocumentsAttestes extends ConsumerWidget {
         const <ContratSigne>[];
     return <LigneRubrique>[
       for (final ContratSigne c in contrats)
-        for (final PieceContrat p in c.pieces)
-          if (p == PieceContrat.contrat || c.etat != EtatContratSigne.remplace)
-            _ligneContrat(context, port, c, p),
+        if (!contratFermeEnMagasin(c.sorte))
+          for (final PieceContrat p in c.pieces)
+            if (p == PieceContrat.contrat ||
+                c.etat != EtatContratSigne.remplace)
+              _ligneContrat(context, port, c, p),
     ];
   }
 

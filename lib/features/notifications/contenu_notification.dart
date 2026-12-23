@@ -13,6 +13,7 @@ import '../../core/capacites/notifications_supabase.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../admin_demandes_creneaux/libelles_demandes_creneaux.dart'
@@ -154,6 +155,25 @@ String? conversionRefuseeDepuis(Map<String, dynamic> params) {
   );
 }
 
+/// La phrase d'un evenement d'argent dans la version des magasins ; `null` :
+/// l'evenement n'en est pas un.
+String? _titreSansArgent(String evenement, {required bool gestion}) {
+  final n = t.magasin.notification;
+  return switch (evenement) {
+    'acces_suspendu_paiement' => gestion ? n.direction : n.pause,
+    'acces_retabli_paiement' => gestion ? n.direction : n.retabli,
+    'paiement_relance' ||
+    'paiement_recu' ||
+    'paiement_echoue' ||
+    'remboursement_effectue' ||
+    'remboursement_demande' ||
+    'remboursement_echec' ||
+    'litige_ouvert' ||
+    'litige_clos' => gestion ? n.direction : n.courriel,
+    _ => null,
+  };
+}
+
 /// Résout uniquement des libellés traduits; les paramètres SQL restent cachés.
 NotificationContenu contenuNotificationPour(
   String evenement,
@@ -180,6 +200,13 @@ NotificationContenu contenuNotificationPour(
     'classe' => classe,
     _ => sinon,
   };
+
+  // La version des magasins dit qu'un message est parti, jamais ce qu'il faut
+  // payer.
+  if (VersionMagasin.active) {
+    final String? neutre = _titreSansArgent(evenement, gestion: gestion);
+    if (neutre != null) return NotificationContenu(titre: neutre);
+  }
 
   // L'annonce de la direction, son titre et son debut tels que la direction les
   // a ecrits.

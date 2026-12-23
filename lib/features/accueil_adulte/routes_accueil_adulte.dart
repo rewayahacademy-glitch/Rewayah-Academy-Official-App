@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/apprendre/documents_apprendre.dart' show cheminApprendre;
+import '../../core/magasin/version_magasin.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/go_route_sure.dart';
 import '../../core/router/page_differee.dart';
@@ -93,7 +94,10 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
               GoRouter.of(contexte).go(cheminApprendre(groupe: groupeId)),
           onVoirDernieresSeances: () =>
               GoRouter.of(contexte).go(Routes.eleveAdulteSeances),
-          onMesFinances: () => GoRouter.of(contexte).go(Routes.eleveFinances),
+          // La version des magasins ne montre aucun montant.
+          onMesFinances: VersionMagasin.active
+              ? null
+              : () => GoRouter.of(contexte).go(Routes.eleveFinances),
           // N2 (E1) : Ma classe, dans la branche Apprendre.
           onVoirMaClasse: () =>
               GoRouter.of(contexte).go(RoutesN2.eleveAdulteClasse),

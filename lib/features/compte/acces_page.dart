@@ -5,6 +5,7 @@ import '../../core/capacites/port_acces_foyer.dart';
 import '../../core/finance/finances_profil.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
@@ -104,7 +105,9 @@ class AccesComptePage extends ConsumerWidget {
           : place ?? _echeance(a),
       controle: liberee
           ? StatusPill(
-              libelle: t.argent.acces.pastilleSuspendu,
+              libelle: VersionMagasin.active
+                  ? t.magasin.acces.pastille
+                  : t.argent.acces.pastilleSuspendu,
               ton: TonEtat.avertissement,
             )
           : regulariser

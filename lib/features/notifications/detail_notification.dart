@@ -14,6 +14,7 @@ import '../../core/capacites/port_notifications.dart';
 import '../../core/communications/modeles_communication.dart'
     show IndicateurAttention;
 import '../../core/i18n/strings.g.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -32,7 +33,8 @@ String libelleTypeNotification(TypeNotification type) {
     TypeNotification.decisionDossier => n.decisionDossier,
     TypeNotification.messageMetier => n.messageMetier,
     TypeNotification.reponseAttendue => n.reponseAttendue,
-    TypeNotification.accesFinance => n.accesFinance,
+    TypeNotification.accesFinance =>
+      VersionMagasin.active ? t.magasin.acces.section : n.accesFinance,
     TypeNotification.observation => n.observation,
     TypeNotification.travailRessource => n.travailRessource,
     TypeNotification.annonceDirection => n.annonceDirection,

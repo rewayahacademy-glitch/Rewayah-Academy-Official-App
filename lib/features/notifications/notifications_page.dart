@@ -13,6 +13,7 @@ import '../../core/fluidite/premier_contenu.dart';
 import '../../core/gestion_eleves/rafraichir_session.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -75,17 +76,19 @@ class NotificationsPage extends ConsumerWidget {
           children: <Widget>[
             // Les Reglages des notifications sur l'appareil, atteints par tous
             // les roles.
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: LienFleche(
-                key: cleReglagesPush,
-                libelle: t.push1.reglages.lien,
-                icone: AppIcons.notifications,
-                alignerEnDebut: true,
-                onPress: () => unawaited(ouvrirReglagesPush(context)),
+            if (VersionMagasin.notificationsAppareil) ...<Widget>[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LienFleche(
+                  key: cleReglagesPush,
+                  libelle: t.push1.reglages.lien,
+                  icone: AppIcons.notifications,
+                  alignerEnDebut: true,
+                  onPress: () => unawaited(ouvrirReglagesPush(context)),
+                ),
               ),
-            ),
-            Ecart.vMd,
+              Ecart.vMd,
+            ],
             KeyedSubtree(
               key: cleListe,
               child: ContenuCloche(
@@ -273,6 +276,12 @@ class LigneNotification extends StatelessWidget {
         destination.startsWith('/admin') ||
         destination.startsWith('/comptable');
     return switch (n.evenement) {
+      // La version des magasins ne paie rien : la ligne se lit.
+      'paiement_relance' ||
+      'acces_suspendu_paiement' ||
+      'paiement_echoue' ||
+      'remboursement_echec' when VersionMagasin.active =>
+        t.magasin.notification.geste,
       'paiement_relance' || 'acces_suspendu_paiement' => mots.gesteRecharger,
       // Les gestes attendus, par role.
       'paiement_echoue' => gestion ? gestes.voirPaiement : mots.gesteRecharger,

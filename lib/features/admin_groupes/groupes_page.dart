@@ -23,6 +23,7 @@ import '../../core/gestion_eleves/lecture_classes.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/planning/heures_classe.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
 import '../../core/router/retour_bureau.dart';
@@ -1096,7 +1097,9 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
 
         // Le format d'abord, il decide des places, de la duree et du prix.
         // Absent quand le serveur ne sert que des classes.
-        if (depart != null) ...<Widget>[
+        // La version des magasins ne montre aucun prix : le cours individuel se
+        // cree sur ordinateur.
+        if (depart != null && !VersionMagasin.active) ...<Widget>[
           TitreChamp(
             individuel.formatTitre,
             style: textes.titleMedium,

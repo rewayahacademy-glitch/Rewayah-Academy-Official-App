@@ -28,6 +28,7 @@ import '../../core/widgets/bandeau_attention.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/carte_groupee.dart' show FiletCarte;
 import '../../core/widgets/choice_card_group.dart';
+import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_compte.dart' show ColonneSousPage;
@@ -40,6 +41,7 @@ import '../carte_membre/textes_carte.dart' show dateCarte;
 import '../consentements/texte_observation.dart' show CaseAccordTexte;
 import 'contrat_signe.dart';
 import 'identite_papiers.dart';
+import 'ligne_contrat.dart' show contratFermeEnMagasin;
 import 'texte_contrat.dart';
 
 /// Les cles de la page, pour les tests.
@@ -109,7 +111,9 @@ class _EtatContratPage extends ConsumerState<ContratPage> {
       final ContratSigne s => EtatContrat(sorte: s.sorte, signature: s),
       null => lecture.hasError ? null : _lu,
     };
-    final ContratALire? aLire = montre?.aLire;
+    final ContratALire? aLire = contratFermeEnMagasin(montre?.sorte)
+        ? null
+        : montre?.aLire;
 
     return PageShell(
       titre: t.contrats.titre,
@@ -138,6 +142,13 @@ class _EtatContratPage extends ConsumerState<ContratPage> {
   }
 
   Widget _contenu(EtatContrat e) {
+    if (contratFermeEnMagasin(e.sorte)) {
+      return EtatSysteme(
+        nature: NatureEtat.aucunResultat,
+        titre: t.magasin.contrat.titre,
+        phrase: t.magasin.contrat.phrase,
+      );
+    }
     if (e.aLire case final ContratALire c) {
       return _ContratASigner(
         contrat: c,

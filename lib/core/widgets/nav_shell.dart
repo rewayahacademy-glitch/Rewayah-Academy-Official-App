@@ -11,6 +11,7 @@ import '../domain/enums.dart';
 import '../gestion_eleves/porte_bureau.dart' show EntreeEspace;
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
+import '../magasin/version_magasin.dart';
 import '../nouveautes/nouveautes.dart';
 import '../preferences/preferences_locales.dart';
 import '../router/routes.dart';
@@ -321,16 +322,20 @@ List<Destination> destinationsPour({
         icone: AppIcons.journee,
         chemin: Routes.comptable,
       ),
-      Destination(
-        libelle: t.comptable.nav.paiements,
-        icone: AppIcons.paiements,
-        chemin: Routes.comptablePaiements,
-      ),
-      Destination(
-        libelle: t.comptable.nav.tresorerie,
-        icone: AppIcons.coffre,
-        chemin: Routes.comptableTresorerie,
-      ),
+      // La version des magasins ne montre aucun montant : la comptabilite se
+      // tient sur ordinateur (`portes_magasin.dart`).
+      if (!VersionMagasin.active) ...<Destination>[
+        Destination(
+          libelle: t.comptable.nav.paiements,
+          icone: AppIcons.paiements,
+          chemin: Routes.comptablePaiements,
+        ),
+        Destination(
+          libelle: t.comptable.nav.tresorerie,
+          icone: AppIcons.coffre,
+          chemin: Routes.comptableTresorerie,
+        ),
+      ],
       Destination(
         libelle: t.comptable.nav.compte,
         icone: AppIcons.profil,

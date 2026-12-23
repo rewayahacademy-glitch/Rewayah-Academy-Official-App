@@ -24035,5 +24035,43 @@
       "reprendre": "The management asks you to look at a file again.",
       "laisse": "A file is left to you: it is yours to decide."
     }
+  },
+  "magasin": {
+    "acces": {
+      "section": "Access",
+      "titre": "Access on hold",
+      "pastille": "On hold",
+      "tuteur": "{dePrenom}'s access is on hold. We have sent you a message.",
+      "soi": "Your access is on hold. We have sent you a message.",
+      "observation": "You can't observe this class: the student's access is on hold. We have sent you a message.",
+      "demande": "New requests are on hold. We have sent you a message."
+    },
+    "notification": {
+      "pause": "Access is on hold. We have sent you a message.",
+      "retabli": "Access is back.",
+      "courriel": "The academy has written to you about your enrolment. Check your email.",
+      "direction": "There is an update for the management. Read it on a computer.",
+      "montantAilleurs": "Check the amount on a computer.",
+      "geste": "Read the message",
+      "categorie": "Enrolment",
+      "categorieDetail": "Access put on hold or restored, messages from the academy."
+    },
+    "ordinateur": {
+      "titre": "Your workspace opens on a computer",
+      "phrase": "The academy's accounts are kept in a web browser, on a computer. You can still open your profile here."
+    },
+    "contrat": {
+      "titre": "Your contract can't be shown here",
+      "phrase": "Write to the management and they will send you a copy."
+    },
+    "controle": {
+      "echec": "The security check did not go through. Tap \"Try again\". If it still fails, close the app and open it again.",
+      "refuse": "The security check was turned down. Tap the button again in a few seconds. If that keeps happening, close the app and open it again."
+    },
+    "retraitDemande": "The management will stop working on it. You can choose another slot whenever you like.",
+    "suppression": {
+      "suiteTitre": "Your enrolment is still open",
+      "suiteDetail": "You can still ask for your account to be deleted. The management will write to you about your enrolment."
+    }
   }
 }

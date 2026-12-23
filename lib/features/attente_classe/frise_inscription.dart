@@ -24,6 +24,7 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/attente_classe/modele_attente.dart' show EtatEtapeAttente;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/tc_horloge/quand_avec_fuseau.dart';
@@ -90,7 +91,8 @@ class EtapeInscription {
 }
 
 /// Le nombre d'etapes de la frise de l'inscription.
-const int nombreEtapesInscription = 8;
+int get nombreEtapesInscription =>
+    CleEtapeInscription.values.length - (VersionMagasin.active ? 1 : 0);
 
 /// Les etapes d'une demande **en cours ou a completer** (une demande refusee a
 /// son propre ecran, sans frise). Pur : ne calcule rien que le serveur n'ait
@@ -119,7 +121,8 @@ List<EtapeInscription> etapesInscription({
     for (final CleEtapeInscription c in <CleEtapeInscription>[
       CleEtapeInscription.formation,
       CleEtapeInscription.confirmee,
-      CleEtapeInscription.paiement,
+      // La version des magasins ne parle pas de payer.
+      if (!VersionMagasin.active) CleEtapeInscription.paiement,
       CleEtapeInscription.enseignant,
       CleEtapeInscription.pret,
     ])

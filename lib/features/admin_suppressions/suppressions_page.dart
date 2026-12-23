@@ -27,6 +27,7 @@ import '../../core/i18n/identifiant_insecable.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/theme/app_palette.dart';
@@ -126,9 +127,14 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
     final String consequence = <String>[
       a.confirmerConsequence,
       if (s != null && s.soldeDu)
-        a.confirmerSolde(
-          montant: enchainer(s.montantsDus.map<String>(formaterMontant), ' · '),
-        ),
+        VersionMagasin.active
+            ? '${a.soldeTitre}. ${t.magasin.notification.montantAilleurs}'
+            : a.confirmerSolde(
+                montant: enchainer(
+                  s.montantsDus.map<String>(formaterMontant),
+                  ' · ',
+                ),
+              ),
     ].join(' ');
     final bool oui = await ConfirmDestructive.demander(
       context,
@@ -447,12 +453,14 @@ class _CarteSuppression extends StatelessWidget {
               Ecart.vLg,
               BandeauAttention(
                 titre: a.soldeTitre,
-                message: a.soldeDetail(
-                  montant: enchainer(
-                    s.montantsDus.map<String>(formaterMontant),
-                    ' · ',
-                  ),
-                ),
+                message: VersionMagasin.active
+                    ? t.magasin.notification.montantAilleurs
+                    : a.soldeDetail(
+                        montant: enchainer(
+                          s.montantsDus.map<String>(formaterMontant),
+                          ' · ',
+                        ),
+                      ),
               ),
             ],
             if (s != null && s.seancesAVenir > 0) ...<Widget>[

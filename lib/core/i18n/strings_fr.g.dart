@@ -157,6 +157,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$listesImprimees$fr listesImprimees = Traductions$listesImprimees$fr.internal(_root);
 	late final Traductions$documentsAttestes$fr documentsAttestes = Traductions$documentsAttestes$fr.internal(_root);
 	late final Traductions$studio$fr studio = Traductions$studio$fr.internal(_root);
+	late final Traductions$magasin$fr magasin = Traductions$magasin$fr.internal(_root);
 }
 
 // Path: commun
@@ -6842,6 +6843,25 @@ class Traductions$studio$fr {
 	late final Traductions$studio$confier$fr confier = Traductions$studio$confier$fr.internal(_root);
 	late final Traductions$studio$ajout$fr ajout = Traductions$studio$ajout$fr.internal(_root);
 	late final Traductions$studio$notifications$fr notifications = Traductions$studio$notifications$fr.internal(_root);
+}
+
+// Path: magasin
+class Traductions$magasin$fr {
+	Traductions$magasin$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$magasin$acces$fr acces = Traductions$magasin$acces$fr.internal(_root);
+	late final Traductions$magasin$notification$fr notification = Traductions$magasin$notification$fr.internal(_root);
+	late final Traductions$magasin$ordinateur$fr ordinateur = Traductions$magasin$ordinateur$fr.internal(_root);
+	late final Traductions$magasin$contrat$fr contrat = Traductions$magasin$contrat$fr.internal(_root);
+	late final Traductions$magasin$controle$fr controle = Traductions$magasin$controle$fr.internal(_root);
+
+	/// fr: 'La direction n'y travaillera plus. Vous pourrez choisir un autre créneau quand vous voulez.'
+	String get retraitDemande => 'La direction n\'y travaillera plus. Vous pourrez choisir un autre créneau quand vous voulez.';
+
+	late final Traductions$magasin$suppression$fr suppression = Traductions$magasin$suppression$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -38390,6 +38410,129 @@ class Traductions$studio$notifications$fr {
 
 	/// fr: 'Un dossier vous est laissé : c'est à vous de décider.'
 	String get laisse => 'Un dossier vous est laissé : c\'est à vous de décider.';
+}
+
+// Path: magasin.acces
+class Traductions$magasin$acces$fr {
+	Traductions$magasin$acces$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Accès'
+	String get section => 'Accès';
+
+	/// fr: 'Accès en pause'
+	String get titre => 'Accès en pause';
+
+	/// fr: 'En pause'
+	String get pastille => 'En pause';
+
+	/// fr: 'L'accès {dePrenom} est en pause. Un message vous a été envoyé.'
+	String tuteur({required Object dePrenom}) => 'L\'accès ${dePrenom} est en pause. Un message vous a été envoyé.';
+
+	/// fr: 'Votre accès est en pause. Un message vous a été envoyé.'
+	String get soi => 'Votre accès est en pause. Un message vous a été envoyé.';
+
+	/// fr: 'L'observation est fermée : l'accès de l'élève est en pause. Un message vous a été envoyé.'
+	String get observation => 'L\'observation est fermée : l\'accès de l\'élève est en pause. Un message vous a été envoyé.';
+
+	/// fr: 'Les nouvelles demandes sont en pause. Un message vous a été envoyé.'
+	String get demande => 'Les nouvelles demandes sont en pause. Un message vous a été envoyé.';
+}
+
+// Path: magasin.notification
+class Traductions$magasin$notification$fr {
+	Traductions$magasin$notification$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un accès est en pause. Un message vous a été envoyé.'
+	String get pause => 'Un accès est en pause. Un message vous a été envoyé.';
+
+	/// fr: 'L'accès est rétabli.'
+	String get retabli => 'L\'accès est rétabli.';
+
+	/// fr: 'L'académie vous a écrit au sujet de votre inscription. Lisez vos e-mails.'
+	String get courriel => 'L\'académie vous a écrit au sujet de votre inscription. Lisez vos e-mails.';
+
+	/// fr: 'Une information attend la direction. Elle se lit sur ordinateur.'
+	String get direction => 'Une information attend la direction. Elle se lit sur ordinateur.';
+
+	/// fr: 'Le montant se lit sur ordinateur.'
+	String get montantAilleurs => 'Le montant se lit sur ordinateur.';
+
+	/// fr: 'Lire le message'
+	String get geste => 'Lire le message';
+
+	/// fr: 'Inscription'
+	String get categorie => 'Inscription';
+
+	/// fr: 'Accès mis en pause ou rétabli, message de l'académie.'
+	String get categorieDetail => 'Accès mis en pause ou rétabli, message de l\'académie.';
+}
+
+// Path: magasin.ordinateur
+class Traductions$magasin$ordinateur$fr {
+	Traductions$magasin$ordinateur$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre espace s'ouvre sur ordinateur'
+	String get titre => 'Votre espace s\'ouvre sur ordinateur';
+
+	/// fr: 'La comptabilité de l'académie se tient dans le navigateur d'un ordinateur. Votre compte, lui, s'ouvre ici.'
+	String get phrase => 'La comptabilité de l\'académie se tient dans le navigateur d\'un ordinateur. Votre compte, lui, s\'ouvre ici.';
+}
+
+// Path: magasin.contrat
+class Traductions$magasin$contrat$fr {
+	Traductions$magasin$contrat$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre contrat ne s'affiche pas ici'
+	String get titre => 'Votre contrat ne s\'affiche pas ici';
+
+	/// fr: 'Écrivez à la direction pour en recevoir une copie.'
+	String get phrase => 'Écrivez à la direction pour en recevoir une copie.';
+}
+
+// Path: magasin.controle
+class Traductions$magasin$controle$fr {
+	Traductions$magasin$controle$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La vérification de sécurité n'a pas abouti. Touchez « Réessayer ». Si elle échoue encore, fermez l'application et rouvrez-la.'
+	String get echec => 'La vérification de sécurité n\'a pas abouti. Touchez « Réessayer ». Si elle échoue encore, fermez l\'application et rouvrez-la.';
+
+	/// fr: 'La vérification de sécurité n'a pas été acceptée. Touchez de nouveau le bouton dans quelques secondes. Si cela recommence, fermez l'application et rouvrez-la.'
+	String get refuse => 'La vérification de sécurité n\'a pas été acceptée. Touchez de nouveau le bouton dans quelques secondes. Si cela recommence, fermez l\'application et rouvrez-la.';
+}
+
+// Path: magasin.suppression
+class Traductions$magasin$suppression$fr {
+	Traductions$magasin$suppression$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre inscription n'est pas close'
+	String get suiteTitre => 'Votre inscription n\'est pas close';
+
+	/// fr: 'Vous pouvez demander la suppression. La direction vous écrira au sujet de votre inscription.'
+	String get suiteDetail => 'Vous pouvez demander la suppression. La direction vous écrira au sujet de votre inscription.';
 }
 
 // Path: commun.etats.recharge1

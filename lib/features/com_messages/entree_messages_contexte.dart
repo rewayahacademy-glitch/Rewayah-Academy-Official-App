@@ -118,10 +118,16 @@ class EntreeMessagesContexte extends ConsumerStatefulWidget {
     this.ecartAvant,
     this.ecartApres,
     this.onOuvrirEnPlace,
+    this.liste,
   }) : assert(
          (type == null) == (objetId == null),
          'Un objet lie porte son type et son identifiant, ou aucun des deux.',
        );
+
+  /// La liste des Messages ou mener, quand la page hote vit dans une coquille
+  /// qui n'en a pas (l'eleve adulte, dont les Messages sont ceux de son compte).
+  /// `null` : lue sur l'adresse de la page hote.
+  final String? liste;
 
   /// La nature de l'objet de la page hote.
   final TypeObjetLie? type;
@@ -366,7 +372,7 @@ class _EntreeMessagesContexteState
       etatVeilleMessagesProvider.select((EtatVeilleMessages e) => e.rang),
       (int? _, int _) => unawaited(_charger(silencieux: true)),
     );
-    final String? liste = _cheminMessages(context);
+    final String? liste = widget.liste ?? _cheminMessages(context);
     if (liste == null) return const SizedBox.shrink();
     final Widget? contenu = _general
         ? _entreeGenerale(liste)

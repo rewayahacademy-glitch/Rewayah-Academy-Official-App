@@ -38,6 +38,7 @@ import '../../../core/gestion_eleves/reponse_geste.dart';
 import '../../../core/gestion_eleves/retour_geste.dart';
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
+import '../../../core/magasin/version_magasin.dart';
 import '../../../core/offres/offre_horaire.dart'
     show LangueCours, NiveauDeclare;
 import '../../../core/offres/service_offres.dart' show languesCoursProvider;
@@ -1121,7 +1122,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     return <String>[
       if (n('classesQuittees') case final int c when c > 0)
         k.classesQuittees(n: c),
-      if (factures.isNotEmpty)
+      if (factures.isNotEmpty && !VersionMagasin.active)
         ...factures
       else if (n('facturesAnnulees') case final int c when c > 0)
         k.facturesAnnulees(n: c),
