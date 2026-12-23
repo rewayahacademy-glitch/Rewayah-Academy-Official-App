@@ -31,5 +31,5 @@ for (const k of Object.keys(P)) met(`<!--PORTE-${k}-->`, P[k]);
 met("/*CODE*/", code);
 // Les espaces insécables du français, dans le texte seulement (jamais dans les styles ni dans le code).
 { const i = html.indexOf("<main"), j = html.indexOf("</main>"); html = html.slice(0, i) + html.slice(i, j).replace(/>[^<]+</g, (t) => t.replace(/« /g, "«\u00a0").replace(/ (?=[»?!:;])/g, "\u00a0")) + html.slice(j); }
-mkdirSync(join(sortie, "polices"), { recursive: true }); copyFileSync(join(depot, "assets/fonts/UthmanicHafs-v-3.0.ttf"), join(sortie, "polices/UthmanicHafs-v-3.0.ttf")); writeFileSync(join(sortie, "index.html"), html);
+mkdirSync(join(sortie, "polices"), { recursive: true }); for (const f of ["UthmanicHafs-v-3.0.ttf", "UthmanTahaNaskh-Regular.otf"]) copyFileSync(join(depot, "assets/fonts", f), join(sortie, "polices", f)); writeFileSync(join(sortie, "index.html"), html);
 console.log("PAGE", Math.round(statSync(join(sortie, "index.html")).size / 1024), "Ko ; moteur", Math.round(js.outputFiles[0].text.length / 1024), "Ko ;", donnees.coran.length, "sourates");

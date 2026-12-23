@@ -35,7 +35,9 @@ const MEMES = {}; (async () => {
           const a = f.querySelector(":scope > .arche-i"); if (a) { const g = a.getBoundingClientRect().height / x; petit = Math.min(petit, g); if (g < 380) F.push(`${ici} : le dessin est trop petit (${Math.round(g)})`); if (!a.querySelector("svg > *")) F.push(`${ici} : pas de dessin`); }
           for (const e of f.querySelectorAll(".parole-i > div, .lit-i > span, .geste-i, .sens-i, .passage-i > *, .unites-i b")) { const w = document.createRange(); w.selectNodeContents(e); const q = w.getBoundingClientRect(); if (q.left < c.left + 18 * x || q.right > c.right - 18 * x) F.push(`${ici} : ${e.className || e.tagName} touche le bord`); }
           if (M) { const vu = [...f.querySelectorAll(".parole-i > div")].map((e) => e.textContent).join(" ").replace(/\s+/g, " "); if (vu !== M.ar.replaceAll("،", "")) F.push(`${ici} : la parole n'est pas entière`); } if (/[،]/.test(f.querySelector(".parole-i")?.textContent ?? "")) F.push(`${ici} : une virgule reste dans la parole`);
-          formes[ici] = [...f.querySelectorAll(".geste-i, .lit-i, .sens-i, .note-i")].map((e) => { const w = document.createRange(); w.selectNodeContents(e); return new Set([...w.getClientRects()].map((r) => Math.round(r.top / x / 20))).size; }).join("-");
+          formes[ici] = [...f.querySelectorAll(".geste-i, .lit-i, .sens-i, .note-i")].map((e) => { // les mots de chaque ligne : deux mots sont sur la même ligne quand leurs milieux sont à la même hauteur
+            const w = document.createRange(), t = document.createTreeWalker(e, 4), B = [[]]; let y = null; while (t.nextNode()) for (const m of t.currentNode.textContent.matchAll(/\S+/g)) { w.setStart(t.currentNode, m.index); w.setEnd(t.currentNode, m.index + m[0].length); const r = w.getClientRects()[0], Y = (r.top + r.bottom) / 2 / x; if (y !== null && Y - y > 20) B.push([]); y = Y; B.at(-1).push(m[0]); }
+            return B.map((l) => l.join(" ")).join(" / "); }).join(" | ");
         }
       }
       z.remove(); return { F, pages, mots, tailles, longues, moins, dessins, petit: Math.round(petit), formes };

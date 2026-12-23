@@ -705,28 +705,28 @@
    }
   },
   "inv-4": {
-   "ar": "السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",
+   "ar": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",
    "lit": "As-salâmu 'alaykum wa rahmatu-llâhi wa barakâtuh",
    "fr": "Que la paix, la miséricorde d'Allah et Ses bénédictions soient sur vous",
    "lignes": {
     "enfants": [
      150,
      [
-      "السَّلاَمُ عَلَيْكُمْ",
+      "السَّلَامُ عَلَيْكُمْ",
       "وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ"
      ]
     ],
     "adolescents": [
      126,
      [
-      "السَّلاَمُ عَلَيْكُمْ",
+      "السَّلَامُ عَلَيْكُمْ",
       "وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ"
      ]
     ],
     "adultes": [
      106,
      [
-      "السَّلاَمُ عَلَيْكُمْ",
+      "السَّلَامُ عَلَيْكُمْ",
       "وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ"
      ]
     ]
@@ -812,7 +812,7 @@
   "inv-8": {
    "ar": "جَزَاكَ اللَّهُ خَيْرًا",
    "lit": "Jazâka-llâhu khayran",
-   "fr": "Qu'Allah te récompense par un bien",
+   "fr": "Qu'Allah te récompense en bien",
    "lignes": {
     "enfants": [
      150,
@@ -837,7 +837,7 @@
   "inv-9": {
    "ar": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
    "lit": "Al-hamdu lillâhi-lladhî ahyânâ ba'da mâ amâtanâ wa ilayhi-n-nushûr",
-   "fr": "Louange à Allah qui nous a rendu la vie après nous avoir fait mourir ; c'est vers Lui la résurrection",
+   "fr": "Louange à Allah qui nous a rendu la vie après nous avoir fait mourir, et c'est vers Lui que nous serons ressuscités",
    "lignes": {
     "enfants": [
      128,
@@ -892,7 +892,7 @@
   },
   "inv-11": {
    "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",
-   "lit": "Allâhumma innî a'ûdhu bika mina-l-khubuthi wa-l-khabâ'ith",
+   "lit": "Allâhumma innî a'ûdhu bika mina-l-khubuthi wa-l-khabâ-ith",
    "fr": "Ô Allah, je cherche refuge auprès de Toi contre les démons, mâles et femelles",
    "lignes": {
     "enfants": [
@@ -944,7 +944,7 @@
    }
   },
   "inv-13": {
-   "ar": "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ",
+   "ar": "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
    "lit": "Bismillâhi tawakkaltu 'ala-llâh, lâ hawla wa lâ quwwata illâ billâh",
    "fr": "Au nom d'Allah, je place ma confiance en Allah ; il n'y a de force ni de puissance que par Allah",
    "lignes": {
@@ -953,21 +953,21 @@
      [
       "بِسْمِ اللَّهِ",
       "تَوَكَّلْتُ عَلَى اللَّهِ",
-      "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ"
+      "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
      ]
     ],
     "adolescents": [
      121,
      [
       "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ",
-      "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ"
+      "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
      ]
     ],
     "adultes": [
      106,
      [
       "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ",
-      "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ"
+      "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
      ]
     ]
    }
@@ -1026,7 +1026,7 @@
   },
   "inv-16": {
    "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",
-   "lit": "Allâhumma innî as'aluka min fadlik",
+   "lit": "Allâhumma innî as-aluka min fadlik",
    "fr": "Ô Allah, je Te demande de Ta grâce",
    "lignes": {
     "enfants": [
@@ -1054,7 +1054,7 @@
   "inv-17": {
    "ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
    "lit": "A'ûdhu billâhi mina-sh-shaytâni-r-rajîm",
-   "fr": "Je cherche refuge auprès d'Allah contre le diable maudit",
+   "fr": "Je cherche la protection d'Allah contre Satan, le banni",
    "lignes": {
     "enfants": [
      147,
@@ -1147,28 +1147,28 @@
     {
      "moment": "Les mains",
      "dessin": "mains",
-     "geste": "On lave les mains, jusqu'aux poignets.",
+     "geste": "On se lave les mains, jusqu'aux poignets.",
      "groupe": 1,
      "fois": 3
     },
     {
      "moment": "La bouche et le nez",
      "dessin": "bouche-nez",
-     "geste": "On se rince la bouche. Puis on aspire l'eau par le nez, et on la rejette.",
+     "geste": "On se rince la bouche, puis on aspire l'eau par le nez, avec la main droite. On la rejette avec la main gauche.",
      "groupe": 1,
      "fois": 3
     },
     {
      "moment": "Le visage",
      "dessin": "visage",
-     "geste": "On lave le visage : du haut du front au menton, d'une oreille à l'autre.",
+     "geste": "On se lave le visage : du haut du front au menton, d'une oreille à l'autre.",
      "groupe": 1,
      "fois": 3
     },
     {
      "moment": "Les bras",
      "dessin": "bras-droit",
-     "geste": "On lave le bras droit, du bout des doigts au coude compris.",
+     "geste": "On se lave le bras droit, du bout des doigts au coude compris.",
      "groupe": 1,
      "fois": 3
     },
@@ -1196,7 +1196,7 @@
     {
      "moment": "Les pieds",
      "dessin": "pied-droit",
-     "geste": "On lave le pied droit, la cheville comprise.",
+     "geste": "On se lave le pied droit, la cheville comprise.",
      "groupe": 1,
      "fois": 3
     },
@@ -1224,7 +1224,7 @@
     {
      "moment": "Dans l'ordre",
      "dessin": "ordre",
-     "geste": "Laver une fois suffit ; trois fois, c'est le plus complet. On garde cet ordre, sans longue pause.",
+     "geste": "Laver une fois suffit ; trois fois, c'est le plus complet. La tête et les oreilles : une seule fois. On garde cet ordre, sans longue pause.",
      "groupe": 1
     }
    ]
@@ -1235,7 +1235,7 @@
     {
      "moment": "Debout",
      "dessin": "debout",
-     "geste": "Debout, tourné vers la Kaaba. L'intention est dans le cœur : on ne la dit pas.",
+     "geste": "Debout, face à la Kaaba. L'intention est dans le cœur : on ne la dit pas.",
      "groupe": 1
     },
     {
@@ -1269,14 +1269,14 @@
     {
      "moment": "Debout",
      "dessin": "poitrine",
-     "geste": "Et l'on dit :",
+     "geste": "Puis, toujours tout bas :",
      "groupe": 3,
      "parole": "basmala"
     },
     {
      "moment": "Debout",
      "dessin": "poitrine",
-     "geste": "On récite Al-Fatiha, dans chaque unité. À la fin, on dit :",
+     "geste": "On récite Al-Fatiha, dans chaque unité (rak'a). À la fin, on dit :",
      "groupe": 1,
      "parole": "amin"
     },
@@ -1289,7 +1289,7 @@
     {
      "moment": "L'inclinaison",
      "dessin": "incline",
-     "geste": "On s'incline : le dos droit, la tête au niveau du dos, les mains sur les genoux. On dit :",
+     "geste": "On s'incline : le dos droit, la tête au niveau du dos, les mains sur les genoux, doigts écartés. On dit :",
      "groupe": 2,
      "parole": "ruku",
      "fois": 3,
@@ -1298,7 +1298,7 @@
     {
      "moment": "Le redressement",
      "dessin": "leve",
-     "geste": "On se relève en levant les mains. Celui qui prie seul, et l'imam, disent :",
+     "geste": "On se relève en levant les mains. L'imam, et toute personne qui prie seule, disent :",
      "groupe": 2,
      "parole": "leve"
     },
@@ -1312,7 +1312,7 @@
     {
      "moment": "La prosternation",
      "dessin": "appuis",
-     "geste": "On se prosterne sur sept appuis : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds. On dit :",
+     "geste": "On se prosterne sur sept parties du corps : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds. On dit :",
      "groupe": 2,
      "parole": "sujud",
      "fois": 3,
@@ -1320,7 +1320,7 @@
     },
     {
      "moment": "L'assise",
-     "dessin": "assis",
+     "dessin": "assise",
      "geste": "On s'assoit sur le pied gauche, le pied droit dressé, les mains sur les cuisses. On dit :",
      "groupe": 2,
      "parole": "pardon",
@@ -1345,9 +1345,10 @@
     {
      "moment": "Le tachahhoud",
      "dessin": "doigt",
-     "geste": "Après la deuxième unité, on s'assoit. La main droite est fermée, sauf l'index, qui dit qu'Allah est unique. On dit :",
+     "geste": "Après la deuxième unité, on s'assoit. La main droite se ferme, sauf l'index, qui montre qu'Allah est unique. La gauche reste sur la cuisse. On dit :",
      "groupe": 4,
-     "parole": "tachahhoud-1"
+     "parole": "tachahhoud-1",
+     "passage": "Sans lever les mains, on dit :"
     },
     {
      "moment": "Le tachahhoud",
@@ -1376,12 +1377,12 @@
      "geste": "Dans une prière de trois ou quatre unités, on se relève alors. En levant les mains, on dit :",
      "groupe": 1,
      "parole": "takbir",
-     "note": "Dans ces unités, on ne récite qu'Al-Fatiha."
+     "note": "Dans les unités qui restent, on ne récite qu'Al-Fatiha ; les gestes ne changent pas."
     },
     {
      "moment": "La dernière assise",
      "dessin": "doigt",
-     "geste": "Dans la dernière assise, après le tachahhoud, on prie sur le Prophète ﷺ :",
+     "geste": "À la dernière assise, on dit le tachahhoud, puis on prie sur le Prophète ﷺ :",
      "groupe": 5,
      "parole": "salat-1"
     },
@@ -1423,7 +1424,7 @@
     {
      "moment": "Les cinq prières",
      "dessin": "unites",
-     "geste": "Chaque jour, cinq prières. Voici le nombre d'unités de chacune.",
+     "geste": "Chaque jour, cinq prières. Voici le nombre d'unités (rak'a) de chacune.",
      "groupe": 1
     }
    ]
@@ -1440,7 +1441,7 @@
     {
      "moment": "À table",
      "dessin": "table-oubli",
-     "geste": "Si on a oublié au début, on dit :",
+     "geste": "Si on a oublié de dire « Bismillâh » au début, on dit :",
      "parole": "inv-2"
     },
     {
@@ -1466,7 +1467,8 @@
      "moment": "Avec les autres",
      "dessin": "entendre",
      "geste": "Celui qui l'entend lui répond :",
-     "parole": "inv-6"
+     "parole": "inv-6",
+     "note": "À une femme, on dit : yarhamuki-llâh."
     },
     {
      "moment": "Avec les autres",
@@ -1479,7 +1481,7 @@
      "dessin": "cadeau",
      "geste": "Pour remercier quelqu'un, on dit :",
      "parole": "inv-8",
-     "note": "À une femme, on dit : jazâki."
+     "note": "À une femme, on dit : jazâki-llâhu khayran."
     },
     {
      "moment": "Le matin et le soir",
@@ -1541,13 +1543,15 @@
      "moment": "Dans le cœur",
      "dessin": "parents",
      "geste": "Pour ses parents, on dit :",
-     "parole": "inv-18"
+     "parole": "inv-18",
+     "confirmer": true
     },
     {
      "moment": "Dans le cœur",
      "dessin": "livre",
-     "geste": "Avant d'apprendre, on dit :",
-     "parole": "inv-19"
+     "geste": "Pour demander le savoir, on dit :",
+     "parole": "inv-19",
+     "confirmer": true
     }
    ]
   }

@@ -79,7 +79,8 @@ export const tete = (manche: string, bord: string): Dessin & { oreille: Rond; de
 
 // ───────── Le robinet et le lavabo ─────────
 export const robinet = (c: { metal: string; ombre: string; clair: string }) => `<path d="M452 -400 H 548 V 62 H 452 Z" fill="${c.metal}"/><path d="M476 -400 V 56" stroke="${c.clair}" stroke-width="14" stroke-linecap="round" opacity=".8"/><rect x="430" y="42" width="140" height="62" rx="24" fill="${c.metal}"/><rect x="450" y="92" width="100" height="26" rx="12" fill="${c.ombre}"/>`;
-export const poignee = (c: { metal: string; ombre: string; clair: string }) => `<rect x="-26" y="-12" width="52" height="24" rx="12" fill="${c.ombre}"/>${[0, 90].map((a) => `<rect x="-62" y="-17" width="124" height="34" rx="17" fill="${c.metal}" transform="rotate(${a})"/>`).join("")}<circle r="22" fill="${c.clair}"/>`;
+/** Une manette d'un seul tenant : jamais une croix. */
+export const poignee = (c: { metal: string; ombre: string; clair: string }) => `<rect x="-26" y="-12" width="52" height="24" rx="12" fill="${c.ombre}"/><rect x="-66" y="-18" width="132" height="36" rx="18" fill="${c.metal}"/><circle r="22" fill="${c.clair}"/>`;
 export const lavabo = (c: { metal: string; ombre: string; clair: string }, eau: string) => `<path d="M-40 896 H 1040 C 1040 960, 990 1000, 910 1000 H 90 C 10 1000, -40 960, -40 896 Z" fill="${c.metal}"/><rect x="-70" y="876" width="1140" height="42" rx="21" fill="${c.clair}"/><path d="M30 918 H 970 C 962 944, 940 958, 910 962 H 90 C 60 958, 38 944, 30 918 Z" fill="${eau}" opacity=".9"/>`;
 
 // ───────── Les six gestes, en petit, pour les remettre dans l'ordre ─────────

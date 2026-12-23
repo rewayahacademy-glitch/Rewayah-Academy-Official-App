@@ -12,14 +12,16 @@ Vérifiées le 22/12/2026, une par une, à la source indiquée. Une source nouve
 | La prosternation : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds | al-Boukhârî 812, Mouslim 490 |
 | On descend les genoux d'abord, puis les mains, si c'est facile ; le ventre loin des cuisses, les avant-bras décollés du sol | Le livret, point 9 |
 | L'assise : assis sur le pied gauche couché, le pied droit dressé, les mains sur les cuisses et les genoux | Le livret, points 10 et 13 |
-| Le tachahhoud : la main droite sur la cuisse droite, tous les doigts repliés sauf l'index, « avec lequel il montre l'unicité d'Allah » ; la gauche sur la cuisse et le genou gauches | Le livret, point 13 |
-| La femme prie comme l'homme : mêmes gestes, mêmes postures | Ibn Baz, https://binbaz.org.sa/fatwas/4025/, lu le 23/12/2026 |
+| Le tachahhoud : la main droite sur la cuisse droite, tous les doigts repliés sauf l'index, « avec lequel il montre l'unicité d'Allah » ; la gauche sur la cuisse et le genou gauches | Le livret, point 13 ; et la main droite seule montre, [réponse 7688](https://binbaz.org.sa/fatwas/7688/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D8%A7%D8%B4%D8%A7%D8%B1%D8%A9-%D8%A8%D8%A7%D9%84%D8%B3%D8%A8%D8%A7%D8%A8%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D8%AA%D8%B4%D9%87%D8%AF-%D9%88%D9%83%D9%8A%D9%81%D9%8A%D8%A9-%D8%B0%D9%84%D9%83) |
+| La femme prie comme l'homme : mêmes gestes, mêmes postures | Ibn Baz, [réponse 4025](https://binbaz.org.sa/fatwas/4025/%D9%84%D9%8A%D8%B3-%D8%A8%D9%8A%D9%86-%D8%B5%D9%84%D8%A7%D8%A9-%D8%A7%D9%84%D8%B1%D8%AC%D9%84-%D9%88%D8%B5%D9%84%D8%A7%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D8%A9-%D9%81%D8%B1%D9%82), lue le 23/12/2026 |
 | Le moment où l'on est le plus proche de son Seigneur | Mouslim 482 |
-| Les ablutions, geste par geste : l'ordre, les nombres, du front au menton et d'une oreille à l'autre, les coudes et les chevilles compris, la tête une seule fois | Ibn Baz, Majmû' al-fatâwâ, t. 11, p. 22 |
+| Les ablutions, geste par geste : l'ordre, les nombres, du front au menton et d'une oreille à l'autre, les coudes et les chevilles compris, la tête une seule fois | Ibn Baz, Majmû' al-fatâwâ, t. 11, p. 22 ; et [réponse 13505](https://binbaz.org.sa/fatwas/13505/%D9%81%D8%B1%D9%88%D8%B6-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1-%D9%88%D8%B3%D9%86%D9%86%D9%87) : la tête et les oreilles, jamais répétées |
+| La bouche et le nez avec la même eau, trois fois (deux poignées, c'est permis aussi) ; on aspire avec la main droite, on rejette avec la gauche | Ibn Baz, réponses [17402](https://binbaz.org.sa/fatwas/17402/%D9%83%D9%8A%D9%81%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%B6%D9%85%D8%B6%D8%A9-%D9%88%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%86%D8%B4%D8%A7%D9%82) et [24721](https://binbaz.org.sa/fatwas/24721/%D9%85%D8%A7-%D8%A7%D9%84%D8%B3%D9%86%D8%A9-%D9%81%D9%8A-%D8%B5%D9%81%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%86%D8%B4%D8%A7%D9%82-%D9%88%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%86%D8%AB%D8%A7%D8%B1) |
+| Aux ablutions, des paroles seulement au début (« Bismillâh ») et à la fin (l'attestation), jamais à chaque membre | Ibn Baz, [réponse 2841](https://binbaz.org.sa/fatwas/2841/%D8%B0%D9%83%D8%B1-%D8%A7%D9%84%D8%A7%D8%AF%D8%B9%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9%D8%A9-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1) |
 | Les paroles | `docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md` ; la page refuse de se construire si un mot arabe n'y est pas |
 
 - Une adresse notée d'abord (« fatwa 10166 » de binbaz.org.sa) ouvre une autre question : elle a été retirée, le livret la remplace. Moralité : rouvrir chaque
-  adresse avant de la citer.
+  adresse avant de la citer. **Sur ce site, un numéro seul ouvre une autre page** : il faut l'adresse entière, avec le titre, comme ci-dessus.
 - **On débute avec une seule parole par position**, répétée trois fois (directeur, 22/12). Les autres viendront plus tard.
 - **Le vêtement d'un homme s'arrête au milieu du tibia**, dans toutes les postures (directeur, 22/12, selon la sunna). Le réglage est dans le dessin lui-même
   (`supports/priere/corps.ts`) : aucune scène ne peut le faire descendre.

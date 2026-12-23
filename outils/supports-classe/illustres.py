@@ -52,62 +52,62 @@ COUPEES = {"attestation": 2, "ouverture": 2, "tachahhoud": 4, "salat": 4}
 # ───────── Les pages : (moment, dessin, geste, parole, combien de fois, ce qu'on dit en changeant de position, une precision) ─────────
 ABLUTIONS = [
     ("Au début", "coeur", "L'intention est dans le cœur : on ne la dit pas. On commence en disant :", "bismillah", 0),
-    ("Les mains", "mains", "On lave les mains, jusqu'aux poignets.", None, 3),
-    ("La bouche et le nez", "bouche-nez", "On se rince la bouche. Puis on aspire l'eau par le nez, et on la rejette.", None, 3),
-    ("Le visage", "visage", "On lave le visage : du haut du front au menton, d'une oreille à l'autre.", None, 3),
-    ("Les bras", "bras-droit", "On lave le bras droit, du bout des doigts au coude compris.", None, 3),
+    ("Les mains", "mains", "On se lave les mains, jusqu'aux poignets.", None, 3),
+    ("La bouche et le nez", "bouche-nez", "On se rince la bouche, puis on aspire l'eau par le nez, avec la main droite. On la rejette avec la main gauche.", None, 3),
+    ("Le visage", "visage", "On se lave le visage : du haut du front au menton, d'une oreille à l'autre.", None, 3),
+    ("Les bras", "bras-droit", "On se lave le bras droit, du bout des doigts au coude compris.", None, 3),
     ("Les bras", "bras-gauche", "Puis le bras gauche, de la même façon.", None, 3),
     ("La tête", "tete", "On passe les mains mouillées sur la tête : du front à la nuque, puis on revient au front.", None, 1),
     ("Les oreilles", "oreilles", "On passe les doigts mouillés dans les oreilles, et derrière.", None, 1),
-    ("Les pieds", "pied-droit", "On lave le pied droit, la cheville comprise.", None, 3),
+    ("Les pieds", "pied-droit", "On se lave le pied droit, la cheville comprise.", None, 3),
     ("Les pieds", "pied-gauche", "Puis le pied gauche, de la même façon.", None, 3),
     ("À la fin", "fini", "Quand on a fini, on dit :", "attestation-1", 0),
     ("À la fin", "fini", "Et on continue :", "attestation-2", 0),
-    ("Dans l'ordre", "ordre", "Laver une fois suffit ; trois fois, c'est le plus complet. On garde cet ordre, sans longue pause.", None, 0),
+    ("Dans l'ordre", "ordre", "Laver une fois suffit ; trois fois, c'est le plus complet. La tête et les oreilles : une seule fois. On garde cet ordre, sans longue pause.", None, 0),
 ]
 L, S = "En levant les mains, on dit :", "Sans lever les mains, on dit :"
 PRIERE = [
-    ("Debout", "debout", "Debout, tourné vers la Kaaba. L'intention est dans le cœur : on ne la dit pas.", None, 0),  # 2
+    ("Debout", "debout", "Debout, face à la Kaaba. L'intention est dans le cœur : on ne la dit pas.", None, 0),  # 2
     ("Debout", "leve", "On lève les mains à la hauteur des épaules ou des oreilles, et on dit :", "takbir", 0),  # 3, 4
     ("Debout", "poitrine", "La main droite sur la main gauche, sur la poitrine. Tout bas, on dit :", "ouverture-1", 0),  # 5, 6
     ("Debout", "poitrine", "Et on continue :", "ouverture-2", 0),
     ("Debout", "poitrine", "Puis, tout bas :", "refuge", 0),
-    ("Debout", "poitrine", "Et l'on dit :", "basmala", 0),
-    ("Debout", "poitrine", "On récite Al-Fatiha, dans chaque unité. À la fin, on dit :", "amin", 0),
+    ("Debout", "poitrine", "Puis, toujours tout bas :", "basmala", 0),
+    ("Debout", "poitrine", "On récite Al-Fatiha, dans chaque unité (rak'a). À la fin, on dit :", "amin", 0),
     ("Debout", "poitrine", "Dans les deux premières unités, on récite ensuite une autre sourate.", None, 0),
-    ("L'inclinaison", "incline", "On s'incline : le dos droit, la tête au niveau du dos, les mains sur les genoux. On dit :", "ruku", 3, L),  # 7
-    ("Le redressement", "leve", "On se relève en levant les mains. Celui qui prie seul, et l'imam, disent :", "leve", 0),  # 8
+    ("L'inclinaison", "incline", "On s'incline : le dos droit, la tête au niveau du dos, les mains sur les genoux, doigts écartés. On dit :", "ruku", 3, L),  # 7
+    ("Le redressement", "leve", "On se relève en levant les mains. L'imam, et toute personne qui prie seule, disent :", "leve", 0),  # 8
     ("Le redressement", "poitrine", "Debout, les mains sur la poitrine, tous disent :", "louange", 0),  # 8
-    ("La prosternation", "appuis", "On se prosterne sur sept appuis : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds. On dit :", "sujud", 3, S),  # 9
-    ("L'assise", "assis", "On s'assoit sur le pied gauche, le pied droit dressé, les mains sur les cuisses. On dit :", "pardon", 0, S),  # 10
+    ("La prosternation", "appuis", "On se prosterne sur sept parties du corps : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds. On dit :", "sujud", 3, S),  # 9
+    ("L'assise", "assise", "On s'assoit sur le pied gauche, le pied droit dressé, les mains sur les cuisses. On dit :", "pardon", 0, S),  # 10
     ("La prosternation", "prosterne", "On se prosterne une seconde fois. On dit :", "sujud", 3, S),  # 11
     ("La deuxième unité", "unite", "On se relève, et on refait les mêmes gestes, à partir d'Al-Fatiha.", None, 0, S),  # 12
-    ("Le tachahhoud", "doigt", "Après la deuxième unité, on s'assoit. La main droite est fermée, sauf l'index, qui dit qu'Allah est unique. On dit :", "tachahhoud-1", 0),  # 13
+    ("Le tachahhoud", "doigt", "Après la deuxième unité, on s'assoit. La main droite se ferme, sauf l'index, qui montre qu'Allah est unique. La gauche reste sur la cuisse. On dit :", "tachahhoud-1", 0, S),  # 13
     ("Le tachahhoud", "doigt", "Puis :", "tachahhoud-2", 0),
     ("Le tachahhoud", "doigt", "Puis :", "tachahhoud-3", 0),
     ("Le tachahhoud", "doigt", "Et l'on termine par l'attestation :", "tachahhoud-4", 0),
-    ("S'il reste des unités", "leve", "Dans une prière de trois ou quatre unités, on se relève alors. En levant les mains, on dit :", "takbir", 0, None, "Dans ces unités, on ne récite qu'Al-Fatiha."),  # 14
-    ("La dernière assise", "doigt", "Dans la dernière assise, après le tachahhoud, on prie sur le Prophète ﷺ :", "salat-1", 0),  # 13, 14
+    ("S'il reste des unités", "leve", "Dans une prière de trois ou quatre unités, on se relève alors. En levant les mains, on dit :", "takbir", 0, None, "Dans les unités qui restent, on ne récite qu'Al-Fatiha ; les gestes ne changent pas."),  # 14
+    ("La dernière assise", "doigt", "À la dernière assise, on dit le tachahhoud, puis on prie sur le Prophète ﷺ :", "salat-1", 0),  # 13, 14
     ("La dernière assise", "doigt", "Puis :", "salat-2", 0),
     ("La dernière assise", "doigt", "Puis :", "salat-3", 0),
     ("La dernière assise", "doigt", "Et l'on termine ainsi :", "salat-4", 0),
     ("Le salut", "droite", "On tourne la tête à droite, et on dit :", "salut", 0),  # 13
     ("Le salut", "gauche", "Puis à gauche, et on dit encore :", "salut", 0),
-    ("Les cinq prières", "unites", "Chaque jour, cinq prières. Voici le nombre d'unités de chacune.", None, 0),
+    ("Les cinq prières", "unites", "Chaque jour, cinq prières. Voici le nombre d'unités (rak'a) de chacune.", None, 0),
 ]
 UNITES = [["L'aube", "al-fajr", 2], ["Le midi", "adh-dhuhr", 4], ["L'après-midi", "al-'asr", 4], ["Le coucher du soleil", "al-maghrib", 3], ["La nuit", "al-'ishâ", 4]]
 
 # Les invocations : le numero dans la liste, le dessin, et le geste dit en une phrase. Le reste vient de la liste.
 INVOCATIONS = {
-    1: ("table", "Avant de manger ou de boire, on dit :"), 2: ("table-oubli", "Si on a oublié au début, on dit :"), 3: ("table-finie", "Après avoir mangé ou bu, on dit :"),
+    1: ("table", "Avant de manger ou de boire, on dit :"), 2: ("table-oubli", "Si on a oublié de dire « Bismillâh » au début, on dit :"), 3: ("table-finie", "Après avoir mangé ou bu, on dit :"),
     4: ("saluer", "Quand on rencontre quelqu'un, on dit :"), 5: ("eternuer", "Celui qui éternue dit :"), 6: ("entendre", "Celui qui l'entend lui répond :"), 7: ("repondre", "Et le premier lui répond :"), 8: ("cadeau", "Pour remercier quelqu'un, on dit :"),
     9: ("reveil", "Au réveil, on dit :"), 10: ("nuit", "Avant de dormir, on dit :"),
     11: ("porte-fermee", "Avant d'entrer aux toilettes, on dit :"), 12: ("porte-ouverte", "En sortant des toilettes, on dit :"), 13: ("maison-sortie", "En sortant de la maison, on dit :"), 14: ("maison-entree", "En rentrant à la maison, on dit :"),
     15: ("mosquee-entree", "En entrant à la mosquée, on dit :"), 16: ("mosquee-sortie", "En sortant de la mosquée, on dit :"),
-    17: ("colere", "Quand la colère monte, on dit :"), 18: ("parents", "Pour ses parents, on dit :"), 19: ("livre", "Avant d'apprendre, on dit :"),
+    17: ("colere", "Quand la colère monte, on dit :"), 18: ("parents", "Pour ses parents, on dit :"), 19: ("livre", "Pour demander le savoir, on dit :"),
 }
-# Deux lectures portent une precision, a dire a part.
-NOTES = {8: (" (à une femme : jazâki)", "À une femme, on dit : jazâki."), 14: (", puis on salue ceux qui sont là", "Puis on salue ceux qui sont là.")}
+# Trois lectures portent une precision, a dire a part.
+NOTES = {6: (" (à une femme : yarhamuki-llâh)", "À une femme, on dit : yarhamuki-llâh."), 8: (" (à une femme : jazâki)", "À une femme, on dit : jazâki-llâhu khayran."), 14: (", puis on salue ceux qui sont là", "Puis on salue ceux qui sont là.")}
 
 # ───────── La taille de la parole et la fin des lignes ─────────
 LARGEUR, INTERLIGNE = 868, 1.66

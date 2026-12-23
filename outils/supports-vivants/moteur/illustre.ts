@@ -6,7 +6,7 @@
  * la salle, comme une image. Les textes et la fin des lignes viennent de `outils/supports-classe/illustres.py` ; aucune parole n'est écrite ici.
  */
 import { el } from "./base";
-import { appuis, Pose, posture, Qui, unite, VUE_APPUIS, VUE_UNITE, VUES } from "../supports/classe/figures";
+import { appuis, assise, Pose, posture, Qui, unite, VUE_APPUIS, VUE_ASSISE, VUE_UNITE, VUES } from "../supports/classe/figures";
 import { geste, Geste, GESTES, Image } from "../supports/classe/gestes";
 import { Moment, moment, MOMENTS } from "../supports/classe/moments";
 
@@ -22,14 +22,16 @@ const goutte = '<svg viewBox="-13 -20 26 38" aria-hidden="true"><path d="M0 -17 
 /** Le dessin d'une page, dans sa version (homme ou garçon, femme ou fille). */
 export const dessin = (n: string, q: Qui): Image => {
   if (n === "appuis") return { svg: appuis(q), vue: VUE_APPUIS };
+  if (n === "assise") return { svg: assise(q), vue: VUE_ASSISE };
   if (n === "unite") return { svg: unite(q), vue: VUE_UNITE };
   if (n in VUES) return { svg: posture(n as Pose, q), vue: VUES[n as Pose] };
   return (GESTES as readonly string[]).includes(n) ? geste(n as Geste) : moment(n as Moment, q);
 };
-export const connu = (n: string) => ["appuis", "unite", "ordre", "unites", ...Object.keys(VUES), ...GESTES, ...MOMENTS].includes(n);
+export const connu = (n: string) => ["appuis", "assise", "unite", "ordre", "unites", ...Object.keys(VUES), ...GESTES, ...MOMENTS].includes(n);
 
 const svg = (g: Image) => `<svg viewBox="${g.vue.join(" ")}" preserveAspectRatio="xMidYMax meet" overflow="visible" aria-hidden="true">${g.svg}</svg>`;
-const texte = (c: string, t: string, langue = "") => { const p = el("p", c, t); if (langue) { p.lang = langue; p.dir = langue === "ar" ? "rtl" : "ltr"; } return p; };
+/** Un texte. La formule ﷺ est un seul signe : elle vient de la police arabe de l'application, que la police du français n'a pas. */
+const texte = (c: string, t: string, langue = "") => { const p = el("p", c); t.split("\uFDFA").forEach((x, i) => { if (i) { const s = el("span", "salla", "\uFDFA"); s.lang = "ar"; p.append(s); } p.append(x); }); if (langue) { p.lang = langue; p.dir = langue === "ar" ? "rtl" : "ltr"; } return p; };
 
 /** Les neuf gestes des ablutions, dans l'ordre : le dessin de chaque page, en petit. */
 const ordre = (I: Illustres, q: Qui) => {
@@ -37,7 +39,7 @@ const ordre = (I: Illustres, q: Qui) => {
   I.livres.ablutions.pages.filter((p) => p.dessin in NOMS).forEach((p, i) => { const c = el("div", "pas-i"), a = el("div", "arche-i"); a.innerHTML = svg(dessin(p.dessin, q)); const n = el("p", "", `${i + 1}. ${NOMS[p.dessin]}`), f = el("p", "fois-i"); f.innerHTML = goutte.repeat(p.fois ?? 0); c.append(a, n, f); z.append(c); });
   return z;
 };
-/** Les cinq prières : une petite arche par unité. */
+/** Les cinq prières : un rond par unité. */
 const unites = (I: Illustres) => { const z = el("div", "unites-i"); I.unites.forEach(([nom, nomAr, n]) => { const l = el("div", ""), t = el("p", ""); t.append(el("b", "", nom), el("span", "", nomAr)); const u = el("div", "rangee-i"); u.innerHTML = "<i></i>".repeat(n); l.append(t, u, el("strong", "", String(n))); z.append(l); }); return z; };
 
 /** La lecture en lettres latines : un mot ne se coupe pas à son trait d'union. */

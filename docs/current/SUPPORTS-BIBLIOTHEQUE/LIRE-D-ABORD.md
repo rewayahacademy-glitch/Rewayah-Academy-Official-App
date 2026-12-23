@@ -19,8 +19,8 @@ Le même message confie le suivi et les décisions de toutes les sessions au pil
 |---|---|---|
 | a | **Le Coran aux grands mots** : Al-Fatiha et le juz 'Amma | Les trois livres sont composés, contrôlés, et photographiés dans la vraie salle (copie à part). La taille est à choisir |
 | b | **Le livre des lettres**, étape 1 du programme | **Complet** : seize leçons et huit révisions, 400 lignes, dans l'ordre du programme ; 107, 78 et 54 pages selon la taille. Contrôlé par programme, relu par un second agent. **Un enseignant doit le relire** |
-| c | **Les ablutions et la prière illustrées**, fin de la prière comprise | **Dessinées** : 13 pages et 27 pages, un geste, un dessin, une parole ; garçon et fille, homme et femme. Les gestes suivent le livret du cheikh Ibn Baz, point par point. **À relire par un enseignant** |
-| d | **Les invocations de tous les jours** | **Dessinées** : 19 pages, une parole chacune, avec un dessin qui dit quand. Deux paroles « à confirmer » : le salut, et celle d'avant les toilettes |
+| c | **Les ablutions et la prière illustrées**, fin de la prière comprise | **Dessinées** : 13 pages et 27 pages, un geste, un dessin, une parole ; garçon et fille, homme et femme. Les gestes suivent le livret du cheikh Ibn Baz, point par point. Relues par un second agent : 36 remarques, corrigées. **À relire par un enseignant** |
+| d | **Les invocations de tous les jours** | **Dessinées** : 19 pages, une parole chacune, avec un dessin qui dit quand. Trois points « à confirmer » : le salut, la parole d'avant les toilettes, et le petit signe de « Rabbi » (`INVOCATIONS-QUOTIDIENNES.md`) |
 
 Tout se feuillette sur la page privée, « Les pages pour la classe » (https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). **Rien n'est dans l'application**, et aucun enfant n'a essayé.
 
