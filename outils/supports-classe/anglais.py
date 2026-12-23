@@ -75,20 +75,20 @@ ECARTS = {
 L, S = "Raise your hands and say:", "Without raising your hands, say:"
 PAGES = {
     "ablutions": [
-        ("At the start", "Make your intention in your heart, without saying it. Then say:"),
+        ("At the start", "Make your intention in your heart, without saying it. Then say:", None, "First, remove anything that stops water from reaching your skin, such as nail polish or glue."),
         ("The hands", "Wash your hands, up to the wrists."),
         ("The mouth and nose", "Take water in your right hand. Rinse your mouth, then sniff water into your nose. Blow it out with your left hand."),
         ("The face", "Wash your whole face: from the top of your forehead to your chin, and from ear to ear."),
         ("The arms", "Wash your right arm, from your fingertips to your elbow, elbow included."),
         ("The arms", "Then wash your left arm, in the same way."),
-        ("The head", "Wipe your head with wet hands: from the front to the back, then to the front again."),
+        ("The head", "Wipe your whole head with wet hands: from your forehead to where your hair ends at the back, then to the front again."),
         ("The ears", "Wipe your ears with your wet fingers, inside and behind."),
-        ("The feet", "Wash your right foot, ankle included."),
+        ("The feet", "Wash your right foot, heel and ankle included."),
         ("The feet", "Then wash your left foot, in the same way."),
         ("At the end", "When you have finished, say:"),
         ("At the end", "Then continue:"),
         ("At the end", "Then say:"),
-        ("In order", "Washing once is enough; three times is best. Wipe the head and ears only once. Keep to this order, without a long break."),
+        ("In order", "Washing once is enough, if the water has reached the whole part; three times is best. Wipe the head and ears only once. Keep to this order, without a long break."),
     ],
     "priere": [
         ("Standing", "Stand facing the Kaaba. Make your intention in your heart, without saying it."),

@@ -55,20 +55,20 @@ COUPEES = {"attestation": 2, "ouverture": 2, "tachahhoud": 4, "salat": 4}
 
 # ───────── Les pages : (moment, dessin, geste, parole, combien de fois, ce qu'on dit en changeant de position, une precision) ─────────
 ABLUTIONS = [
-    ("Au début", "coeur", "On fait l'intention dans son cœur, sans la dire. Puis on dit :", "bismillah", 0),
+    ("Au début", "coeur", "On fait l'intention dans son cœur, sans la dire. Puis on dit :", "bismillah", 0, None, "Avant, on enlève ce qui empêche l'eau de toucher la peau, comme le vernis à ongles ou la colle."),
     ("Les mains", "mains", "On se lave les mains, jusqu'aux poignets.", None, 3),
-    ("La bouche et le nez", "bouche-nez", "On se rince la bouche, puis on aspire l'eau par le nez, avec la main droite. On la rejette avec la main gauche.", None, 3),
+    ("La bouche et le nez", "bouche-nez", "On se rince la bouche, puis on aspire l'eau par le nez, avec la main droite. On la rejette du nez avec la main gauche.", None, 3),
     ("Le visage", "visage", "On se lave le visage : du haut du front au menton, d'une oreille à l'autre.", None, 3),
     ("Les bras", "bras-droit", "On se lave le bras droit, du bout des doigts au coude compris.", None, 3),
     ("Les bras", "bras-gauche", "Puis le bras gauche, de la même façon.", None, 3),
-    ("La tête", "tete", "On passe les mains mouillées sur la tête : du front à la nuque, puis on revient au front.", None, 1),
+    ("La tête", "tete", "On passe les mains mouillées sur toute la tête : du front jusqu'au bas des cheveux, puis on revient au front.", None, 1),
     ("Les oreilles", "oreilles", "On passe les doigts mouillés dans les oreilles, et derrière.", None, 1),
-    ("Les pieds", "pied-droit", "On se lave le pied droit, la cheville comprise.", None, 3),
+    ("Les pieds", "pied-droit", "On se lave le pied droit, talon et cheville compris.", None, 3),
     ("Les pieds", "pied-gauche", "Puis le pied gauche, de la même façon.", None, 3),
     ("À la fin", "fini", "Quand on a fini, on dit :", "attestation-1", 0),
     ("À la fin", "fini", "Et on continue :", "attestation-2", 0),
     ("À la fin", "fini", "Puis :", "tawwabin", 0),  # « Oui, des le debut » (directeur, 23/12/2026)
-    ("Dans l'ordre", "ordre", "Laver une fois suffit ; trois fois, c'est le plus complet. La tête et les oreilles : une seule fois. On garde cet ordre, sans longue pause.", None, 0),
+    ("Dans l'ordre", "ordre", "Laver une fois suffit, si l'eau a touché toute la partie ; trois fois, c'est le plus complet. La tête et les oreilles : une seule fois. On garde cet ordre, sans longue pause.", None, 0),
 ]
 L, S = "En levant les mains, on dit :", "Sans lever les mains, on dit :"
 PRIERE = [

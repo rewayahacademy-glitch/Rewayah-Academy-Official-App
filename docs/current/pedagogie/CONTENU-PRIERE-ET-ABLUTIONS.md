@@ -28,16 +28,21 @@ Il a aussi répondu « Oui, l'ajouter » pour **le petit alif** de « إِلَٰ
 | 0 | L'intention, dans le cœur ; elle ne se dit pas à voix haute | |
 | 1 | Dire « Bismillâh » (ci-dessous) | Une fois |
 | 2 | Laver les mains jusqu'aux poignets | Trois fois |
-| 3 | Se rincer la bouche, puis aspirer l'eau par le nez et la rejeter | Trois fois |
+| 3 | Se rincer la bouche, puis aspirer l'eau par le nez avec la main droite, et la rejeter du nez avec la main gauche | Trois fois |
 | 4 | Laver le visage, du haut du front au menton, d'une oreille à l'autre | Trois fois |
 | 5 | Laver le bras droit, de la main au coude compris, puis le bras gauche | Trois fois chacun |
-| 6 | Passer les mains mouillées sur la tête, du front à la nuque, puis revenir au front | Une fois |
+| 6 | Passer les mains mouillées sur toute la tête, du front jusqu'au bas des cheveux, puis revenir au front ; le cou n'en fait pas partie | Une fois |
 | 7 | Passer les doigts mouillés dans les oreilles et derrière elles | Une fois |
-| 8 | Laver le pied droit jusqu'à la cheville comprise, puis le pied gauche | Trois fois chacun |
+| 8 | Laver le pied droit, talon et cheville compris, puis le pied gauche | Trois fois chacun |
 | 9 | Dire l'attestation après les ablutions (ci-dessous) | Une fois |
 
-- Laver une fois chaque partie suffit ; trois fois est la manière la plus complète. On garde cet ordre et on enchaîne sans longue pause.
+- **Avant de commencer**, on enlève ce qui empêche l'eau de toucher la peau : le vernis à ongles, la colle. C'est une condition des ablutions.
+- Laver une fois chaque partie suffit, **si l'eau a touché toute la partie** ; trois fois est la manière la plus complète. On garde cet ordre et on enchaîne sans longue pause.
 - Les gestes se montrent en pratique et par les illustrations validées par le directeur (`CONTENUS-ATTENDUS.md`, n° 3).
+
+**Comparé mot à mot à ses sources le 23/12/2026, par un second agent.** L'arabe, les gestes, l'ordre et les nombres sont ceux du cheikh Ibn Baz (réponse 4021). Trois choses qu'il rend obligatoires manquaient, et sont ajoutées ci-dessus : ce qui empêche l'eau (« Les leçons importantes pour tous », p. 19 ; réponses 3611 et 8638) ; toute la partie, talon compris (réponse 4021, leçon 318) ; toute la tête, sans le cou (réponses 16721 et 7033). Les adresses entières sont dans `docs/current/SUPPORTS-BIBLIOTHEQUE/REFERENCES-LECONS-VIVANTES.md`.
+
+**À trancher par le directeur** : au début de l'attestation, le « n » se fond dans le « l » quand on parle, « al-lâ ilâha » (Ibn Baz, réponses 2557 et 2329). Nos lettres latines écrivent « an lâ », ici et dans le tachahhoud, qu'il a relu. L'arabe, lui, ne change pas. Rien ne change avant sa réponse, sur sa page de relecture.
 
 **Au début**
 
