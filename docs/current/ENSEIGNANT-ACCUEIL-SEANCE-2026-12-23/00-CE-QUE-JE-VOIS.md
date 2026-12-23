@@ -83,10 +83,11 @@ visio, deux navigateurs), avec des comptes d'essai. Tailles 390, 1280 et 1440 ; 
 | A11 | Bande ramenée à la taille de ses mots ; en retard, elle est remplacée par la phrase | Le reste **sort du lot** : « En direct » écrit dans le titre et la pastille ; c'est un choix de dessin, repris avec les cartes de l'accueil |
 | A16 | **NON FAIT, mon erreur** | La barre grise est la planche de l'étagère, voulue (« supports en étagère ») |
 
-<<<<<<< HEAD
-**À vérifier ailleurs.** A7 vient d'un défaut du moteur web : une ligne arabe qui ne doit pas passer à la ligne et contient un
-isolat bidi (l'heure, un nom) y passe quand même, et la fin disparaît. Corrigé dans le chrono seulement ; d'autres
-étiquettes d'une seule ligne peuvent avoir le même défaut.
+**À vérifier ailleurs (cause de A7, mesurée dans un vrai navigateur).** Sur le web, les grands titres (18 et plus) ont leurs
+lettres resserrées. En arabe, ce resserrement fausse la mesure d'une ligne qui contient une heure ou un nom latin protégé par un
+isolat : la ligne se croit trop longue et perd la fin, ou se termine par « … ». Sans resserrement, le défaut disparaît partout.
+Corrigé ici dans l'horloge de la salle seulement. La vraie correction tient en un endroit (aucun resserrement quand l'interface
+est en arabe, ce qui est aussi la règle typographique) et touche tous les rôles : pour la session Application.
 
 ## État de B1 (lot 2, le micro et la caméra à l'entrée)
 
@@ -95,10 +96,3 @@ Fait dans une PR à part, posée sur le lot 1. Décision : `docs/current/salle/J
 - La salle de l'enseignant s'ouvre toujours comme la page d'avant l'affiche ; cette page l'annonce près du bouton (« Vous
   entrerez micro et caméra ouverts. ») et une phrase le redit dans la salle.
 - Essai refusé, en échec ou arrêté : il entre micro et caméra fermés, et la phrase dit quoi toucher.
-=======
-**À vérifier ailleurs (cause de A7, mesurée dans un vrai navigateur).** Sur le web, les grands titres (18 et plus) ont leurs
-lettres resserrées. En arabe, ce resserrement fausse la mesure d'une ligne qui contient une heure ou un nom latin protégé par un
-isolat : la ligne se croit trop longue et perd la fin, ou se termine par « … ». Sans resserrement, le défaut disparaît partout.
-Corrigé ici dans l'horloge de la salle seulement. La vraie correction tient en un endroit (aucun resserrement quand l'interface
-est en arabe, ce qui est aussi la règle typographique) et touche tous les rôles : pour la session Application.
->>>>>>> claude/enseignant-accueil-seance
