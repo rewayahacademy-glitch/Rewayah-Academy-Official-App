@@ -11813,6 +11813,7 @@ class _Traductions$tc$bibliotheque$en extends Traductions$tc$bibliotheque$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$tc$bibliotheque$couvertures$en couvertures = _Traductions$tc$bibliotheque$couvertures$en._(_root);
 	@override String get titre => 'Library';
 	@override String get rechercheIndication => 'Title, level, surah or page';
 	@override String get rechercheLibelle => 'Search for a document';
@@ -25605,6 +25606,21 @@ class _Traductions$tc$groupe$emplacement$en extends Traductions$tc$groupe$emplac
 	// Translations
 	@override String get nonBranche => 'Coming soon';
 	@override String get nonBrancheDetail => 'This content will be attached to this space soon.';
+}
+
+// Path: tc.bibliotheque.couvertures
+class _Traductions$tc$bibliotheque$couvertures$en extends Traductions$tc$bibliotheque$couvertures$fr {
+	_Traductions$tc$bibliotheque$couvertures$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get moushaf => 'The Quran';
+	@override String get amma => 'Juz \'Amma in large print';
+	@override String get apprendre => 'Learning to read';
+	@override String get ablutions => 'The ablutions';
+	@override String get priere => 'The prayer';
+	@override String get invocations => 'Daily invocations';
 }
 
 // Path: tc.bibliotheque.filtre

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/icons/app_icons.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../core/tc_bibliotheque/couvertures_livres.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
 import '../../core/tc_bibliotheque/vignettes_ressource.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -10,6 +11,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/couverture_support.dart';
+import '../../core/widgets/image_livre.dart';
 
 /// La couverture d'une ressource.
 ///
@@ -35,8 +37,14 @@ class VignetteRessource extends StatelessWidget {
     required this.couverture,
     super.key,
     this.image,
+    this.livre,
     this.compacte = false,
   });
+
+  /// La couverture dessinee du livre, quand il en a une. Elle se pose sur le
+  /// dessin par defaut, sous [image] : une vignette deposee par la direction
+  /// passe devant.
+  final CouvertureLivre? livre;
 
   /// La couverture calculee ou deposee.
   final CouvertureRessource couverture;
@@ -68,6 +76,7 @@ class VignetteRessource extends StatelessWidget {
               fit: StackFit.expand,
               children: <Widget>[
                 CouvertureSupport(titre: '', couverture: couverture),
+                if (livre case final CouvertureLivre l) ImageLivre(livre: l),
                 ?image,
               ],
             ),
@@ -132,6 +141,7 @@ class VignetteRessource extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (livre case final CouvertureLivre l) ImageLivre(livre: l),
                 ?image,
               ],
             ),

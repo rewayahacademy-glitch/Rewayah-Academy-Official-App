@@ -276,7 +276,10 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
               page: m.page,
               verset: m.verset,
               pose: pose,
-              le: avant.add(const Duration(milliseconds: 1)),
+              le: DateTime.fromMicrosecondsSinceEpoch(
+                avant.microsecondsSinceEpoch + 1000,
+                isUtc: true,
+              ),
               aEnvoyer: true,
             );
     }

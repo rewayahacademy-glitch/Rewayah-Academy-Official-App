@@ -13059,6 +13059,7 @@
       }
     },
     "bibliotheque": {
+      "couvertures": {"moushaf": "The Quran", "amma": "Juz 'Amma in large print", "apprendre": "Learning to read", "ablutions": "The ablutions", "priere": "The prayer", "invocations": "Daily invocations"},
       "titre": "Library",
       "rechercheIndication": "Title, level, surah or page",
       "rechercheLibelle": "Search for a document",

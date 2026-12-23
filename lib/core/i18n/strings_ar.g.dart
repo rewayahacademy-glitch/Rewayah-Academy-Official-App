@@ -7117,6 +7117,7 @@ class _Traductions$tc$bibliotheque$ar extends Traductions$tc$bibliotheque$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$tc$bibliotheque$couvertures$ar couvertures = _Traductions$tc$bibliotheque$couvertures$ar._(_root);
 	@override late final _Traductions$tc$bibliotheque$sections$ar sections = _Traductions$tc$bibliotheque$sections$ar._(_root);
 	@override String get titre => 'المكتبة';
 	@override String get rechercheIndication => 'العنوان أو المستوى أو السورة أو الصفحة';
@@ -21157,6 +21158,21 @@ class _Traductions$tc$groupe$emplacement$ar extends Traductions$tc$groupe$emplac
 	// Translations
 	@override String get nonBranche => 'قريبًا';
 	@override String get nonBrancheDetail => 'سيُربط هذا المحتوى بهذه المساحة قريبًا.';
+}
+
+// Path: tc.bibliotheque.couvertures
+class _Traductions$tc$bibliotheque$couvertures$ar extends Traductions$tc$bibliotheque$couvertures$fr {
+	_Traductions$tc$bibliotheque$couvertures$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get moushaf => 'مصحف المدينة';
+	@override String get amma => 'بخطّ كبير، مع سورة الفاتحة';
+	@override String get apprendre => 'من الحروف إلى السور القصيرة';
+	@override String get ablutions => 'خطوة بخطوة';
+	@override String get priere => 'خطوة بخطوة';
+	@override String get invocations => 'من الاستيقاظ إلى النوم';
 }
 
 // Path: tc.bibliotheque.sections

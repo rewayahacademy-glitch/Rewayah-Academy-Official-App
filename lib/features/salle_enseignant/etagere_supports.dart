@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../core/tc_bibliotheque/couvertures_livres.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -546,6 +547,7 @@ class _Livre extends StatelessWidget {
       key: ValueKey<String>('bibliotheque-support-${support.id}'),
       titre: support.titre,
       couverture: support.couverture,
+      livre: CouvertureLivre.de(id: support.id, type: support.couverture.type),
       mention: support.aValider ? t.salle.etagere.aValider : null,
       repere: support.repere,
     );
@@ -725,6 +727,10 @@ class _Dernier extends StatelessWidget {
               key: ValueKey<String>('bibliotheque-support-${support.id}'),
               titre: support.titre,
               couverture: support.couverture,
+              livre: CouvertureLivre.de(
+                id: support.id,
+                type: support.couverture.type,
+              ),
               mention: support.aValider ? t.salle.etagere.aValider : null,
               repere: support.repere,
             ),

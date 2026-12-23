@@ -3842,6 +3842,7 @@
       }
     },
     "bibliotheque": {
+      "couvertures": {"moushaf": "مصحف المدينة", "amma": "بخطّ كبير، مع سورة الفاتحة", "apprendre": "من الحروف إلى السور القصيرة", "ablutions": "خطوة بخطوة", "priere": "خطوة بخطوة", "invocations": "من الاستيقاظ إلى النوم"},
       "sections": {
         "groupe": "الوثائق المعروضة",
         "continuer": "متابعة",

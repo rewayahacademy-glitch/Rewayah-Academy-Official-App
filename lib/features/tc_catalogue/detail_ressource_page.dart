@@ -10,6 +10,7 @@ import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_bibliotheque/contenu_arabe.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../core/tc_bibliotheque/couvertures_livres.dart';
 import '../../core/tc_bibliotheque/donnees_catalogue.dart';
 import '../../core/tc_bibliotheque/lecture_coran.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
@@ -241,6 +242,7 @@ class _Corps extends StatelessWidget {
                 width: CarteRessource.largeurVignettePour(context),
                 child: VignetteRessource(
                   couverture: CouvertureRessource.pour(r),
+                  livre: CouvertureLivre.de(id: r.id, type: r.resourceType),
                   image: r.aVignette
                       ? ImageVignetteDeposee(resourceId: r.id)
                       : null,

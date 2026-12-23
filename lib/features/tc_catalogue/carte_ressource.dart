@@ -5,6 +5,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/tc_bibliotheque/contenu_arabe.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../core/tc_bibliotheque/couvertures_livres.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
 import '../../core/tc_telechargement/port_etat_offline.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -90,6 +91,10 @@ class CarteRessource extends StatelessWidget {
       width: largeur,
       child: VignetteRessource(
         couverture: CouvertureRessource.pour(ressource),
+        livre: CouvertureLivre.de(
+          id: ressource.id,
+          type: ressource.resourceType,
+        ),
         image:
             couvertureDeposee ??
             (ressource.aVignette

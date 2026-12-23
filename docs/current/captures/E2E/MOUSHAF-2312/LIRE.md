@@ -9,7 +9,8 @@ c'est ouvert. »
 
 - **Rien n'est prouvé en production.** Ces images viennent des tests (vraies polices, vrai thème, comptes fictifs), pas
   d'un téléphone.
-- **Les signets restent sur l'appareil.** Les garder sur tous les appareils demande une migration : seconde PR.
+- **Les signets sur tous les appareils** : seconde PR (plus bas) ; ils ne suivent le compte qu'une fois la migration
+  `20261226290000` installée. Avant, ils restent sur l'appareil et la page le dit.
 - **Un PDF s'ouvre dans un nouvel onglet du navigateur**, comme avant. L'onglet s'ouvre maintenant sous le doigt, pour
   que le navigateur ne le bloque pas ; à essayer sur un vrai iPhone.
 - **Une image, une vidéo et un lien externe gardent leur page** : l'image s'y lit ; la vidéo et le lien quittent
@@ -42,3 +43,21 @@ n'a pas de ruban : seule l'icône dit le signet.
 ## Les images
 
 Avant à gauche, après à droite ; téléphone 390 x 844, thème sombre. `8-` : après seulement, ordinateur, en arabe.
+
+## Seconde PR : signets partout, couvertures, une seule flèche
+
+- **Signets** : posés sur un appareil, ils se retrouvent sur les autres. Rien ne s'écrit quand on ouvre une page : seul
+  le geste de poser ou d'ôter un signet part au compte. Migration `20261226290000_signets_moushaf.sql`, à installer.
+- **Couvertures** : les six livres choisis par le directeur (« Le jardin »). Même image partout ; l'application écrit le
+  nom dans la bande, dans la langue de la personne. Bibliothèque de l'enseignant, de l'élève, et étagère de la salle.
+  Les noms se corrigent dans les textes ; **le directeur ne les a pas encore relus**. Seul le Coran est déjà dans la
+  Bibliothèque : les cinq autres arrivent avec le lot des supports et prennent alors leur couverture toutes seules.
+- **« Un aperçu de son apprentissage »** : une seule flèche de retour (il y en avait deux, l'une sous l'autre).
+
+| Image | Ce qu'on y voit |
+| :--- | :--- |
+| `12-` | Téléphone, avant puis après : élève, puis enseignant |
+| `13-` | L'étagère de la salle, avant puis après |
+| `14-` | Ordinateur, après : élève, puis enseignant |
+| `15-` | Les six couvertures quand l'application est en arabe |
+| `16-` | « Un aperçu de son apprentissage », avant puis après |

@@ -13047,6 +13047,7 @@
       }
     },
     "bibliotheque": {
+      "couvertures": {"moushaf": "Le Coran", "amma": "Juz 'Amma en grands mots", "apprendre": "Apprendre à lire", "ablutions": "Les ablutions", "priere": "La prière", "invocations": "Les invocations quotidiennes"},
       "titre": "Bibliothèque",
       "rechercheIndication": "Titre, niveau, sourate ou page",
       "rechercheLibelle": "Rechercher un document",

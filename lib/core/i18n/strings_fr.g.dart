@@ -25144,6 +25144,7 @@ class Traductions$tc$bibliotheque$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$tc$bibliotheque$couvertures$fr couvertures = Traductions$tc$bibliotheque$couvertures$fr.internal(_root);
 
 	/// fr: 'Bibliothèque'
 	String get titre => 'Bibliothèque';
@@ -52674,6 +52675,33 @@ class Traductions$tc$groupe$emplacement$fr {
 
 	/// fr: 'Ce contenu sera rattaché à cet espace prochainement.'
 	String get nonBrancheDetail => 'Ce contenu sera rattaché à cet espace prochainement.';
+}
+
+// Path: tc.bibliotheque.couvertures
+class Traductions$tc$bibliotheque$couvertures$fr {
+	Traductions$tc$bibliotheque$couvertures$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le Coran'
+	String get moushaf => 'Le Coran';
+
+	/// fr: 'Juz 'Amma en grands mots'
+	String get amma => 'Juz \'Amma en grands mots';
+
+	/// fr: 'Apprendre à lire'
+	String get apprendre => 'Apprendre à lire';
+
+	/// fr: 'Les ablutions'
+	String get ablutions => 'Les ablutions';
+
+	/// fr: 'La prière'
+	String get priere => 'La prière';
+
+	/// fr: 'Les invocations quotidiennes'
+	String get invocations => 'Les invocations quotidiennes';
 }
 
 // Path: tc.bibliotheque.filtre
