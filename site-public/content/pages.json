@@ -2204,7 +2204,7 @@
           "paragraphs": [
             "Rewayah Academy propose des cours de Coran en visio. Chaque élève est placé dans une Classe : un petit nombre d'élèves, un horaire récurrent et un enseignant attitré.",
             "Il y a deux formules : la formule enfant, de 6 à 17 ans, et la formule adulte, à partir de 18 ans. Aucun mineur n'est placé dans une Classe d'adultes.",
-            "Une Classe ouvre quand assez d'élèves sont inscrits. Vous payez le premier mois avec votre demande ; il est gardé pour l'élève et ne commence qu'au premier cours. Il vous est rendu en entier si la Classe n'ouvre pas, ou si vous retirez votre demande avant."
+            "Une Classe ouvre quand assez d'élèves sont inscrits. Vous payez le premier mois avec votre demande ; il est gardé pour l'élève et ne commence qu'au premier cours. Il vous est rendu en entier si la Classe n'ouvre pas, ou si vous retirez votre demande avant ce cours."
           ]
         },
         {
@@ -2345,7 +2345,7 @@
           "paragraphs": [
             "Si vous contestez un paiement auprès de votre banque, le prestataire de paiement reprend l'argent à l'académie dès le début de l'examen. L'accès des élèves concernés est alors suspendu pendant l'examen.",
             "Si la banque donne raison à l'académie, l'accès revient.",
-            "Si la banque vous donne raison, le paiement est traité comme un remboursement total. Les frais que le prestataire de paiement facture à l'académie pour la contestation sont ajoutés au solde de votre foyer.",
+            "Si la banque vous donne raison, le paiement est traité comme un remboursement total. Les frais que le prestataire de paiement facture à l'académie pour la contestation sont ajoutés à ce que votre foyer doit payer.",
             "Avant de contester, écrivez-nous : une demande de remboursement auprès de l'académie ne coûte rien."
           ]
         },
@@ -2353,7 +2353,7 @@
           "id": "s6",
           "title": "Faire une demande",
           "paragraphs": [
-            "Pour arrêter ou demander un remboursement, écrivez-nous en donnant le nom du compte et la raison.",
+            "Pour arrêter ou demander un remboursement, écrivez-nous en donnant le nom du compte et, si vous le souhaitez, la raison.",
             "Pour toute question, écrivez à support@rewayahacademy.com.",
             "Le remboursement se fait sur le moyen de paiement utilisé, dans les 14 jours qui suivent votre demande."
           ],

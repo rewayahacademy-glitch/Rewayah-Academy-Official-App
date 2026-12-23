@@ -1,9 +1,12 @@
 """SITE-LANGUES : la base technique du site en plusieurs langues (adresses, hreflang, selecteur, redirections)."""
+import functools
+import html
 import importlib.util
 import json
 import os
 import re
 import sys
+import tempfile
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -28,6 +31,23 @@ def autres_langues(sauf: tuple[str, ...] = ("fr",)) -> list[str]:
     if not langues:
         raise AssertionError("aucune autre langue construite : ces tests ne verifieraient rien")
     return langues
+
+
+@functools.lru_cache(maxsize=1)
+def site_entier() -> tuple[dict[str, set[str]], dict[str, dict[str, str]]]:
+    """Le site construit une seule fois dans ses cinq langues : les phrases restees sans traduction, et chaque page."""
+    with tempfile.TemporaryDirectory() as dossier, unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
+        B._MANQUES.clear()
+        B.build(Path(dossier), ORIGINE, False)
+        pages = {l: {str(f.relative_to(dossier)): f.read_text(encoding="utf-8") for f in sorted((Path(dossier) / l).rglob("*.html"))}
+                 for l in ("fr", *autres_langues())}
+        return {l: set(v) for l, v in B._MANQUES.items()}, pages
+
+
+def textes_lus(langue: str) -> dict[str, str]:
+    """Ce qu'une personne lit sur chaque page : ni balise, ni script, ni style."""
+    sans = {c: re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->", " ", p, flags=re.S) for c, p in site_entier()[1][langue].items()}
+    return {c: html.unescape(re.sub(r"<[^>]+>", " ", p)) for c, p in sans.items()}
 
 
 class Base(unittest.TestCase):
@@ -133,19 +153,14 @@ class Base(unittest.TestCase):
     def test_chaque_langue_presente_est_complete_aucun_texte_francais_ne_reste(self) -> None:
         # Une langue n'est mise en ligne que complete : dans ses pages, aucune phrase francaise ne subsiste (ni dans le contenu,
         # ni dans les textes ecrits dans le code). Ce test refuse la construction tant qu'il en reste.
-        import tempfile
-        with tempfile.TemporaryDirectory() as dossier:
-            B._MANQUES.clear()
-            with unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
-                B.build(Path(dossier), ORIGINE, False)
-            for langue in autres_langues():
-                with self.subTest(langue=langue):
-                    restes = sorted(t for t in B._MANQUES.get(langue, set()) if t not in L.AUTORISES and not re.search(r"[\u0600-\u06FF]", t) and not re.fullmatch(r"[a-z0-9.:/_()-]+", t))
-                    self.assertEqual(restes, [], f"{langue} : phrases pas traduites")
-                    page = (Path(dossier) / langue / "index.html").read_text(encoding="utf-8")
-                    self.assertRegex(page, rf'<html lang="{langue}" dir="(rtl|ltr)"')
-                    self.assertIn('hreflang="x-default"', page)
-
+        manques, pages = site_entier()
+        for langue in autres_langues():
+            with self.subTest(langue=langue):
+                restes = sorted(t for t in manques.get(langue, set()) if t not in L.AUTORISES and not re.search(r"[\u0600-\u06FF]", t) and not re.fullmatch(r"[a-z0-9.:/_()-]+", t))
+                self.assertEqual(restes, [], f"{langue} : phrases pas traduites")
+                page = pages[langue][f"{langue}/index.html"]
+                self.assertRegex(page, rf'<html lang="{langue}" dir="(rtl|ltr)"')
+                self.assertIn('hreflang="x-default"', page)
 
     def test_les_textes_du_simulateur_sont_tous_traduits_avec_leurs_marqueurs(self) -> None:
         source = (SITE / "styles" / "site.js").read_text(encoding="utf-8")
@@ -171,6 +186,43 @@ class Base(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChaqueLangueSuitSesRegles(unittest.TestCase):
+    """Directeur, 23/12/2026 : une page s'ecrit dans sa langue. Ce qui se verifie par une machine l'est ici, sur toutes les
+    pages : les montants, les nombres, les espaces de la ponctuation, et les mots que le lot des langues a ecartes."""
+
+    def _nulle_part(self, langue: str, motif: str, pourquoi: str) -> None:
+        for chemin, texte in textes_lus(langue).items():
+            trouve = re.search(motif, texte)
+            self.assertIsNone(trouve, f"{chemin} : {pourquoi} : « {texte[max(0, trouve.start() - 40):trouve.end() + 40] if trouve else ''} »")
+
+    def test_un_montant_anglais_commence_par_son_signe(self) -> None:
+        self._nulle_part("en", r"\d[\s\u00a0\u202f]?\$", "l'anglais ecrit $55")
+        for page in ("cours", "familles", "tarifs"):
+            self.assertRegex(textes_lus("en")[f"en/{page}.html"], r"\$\d")
+
+    def test_l_arabe_a_ses_nombres_et_sa_ponctuation(self) -> None:
+        self._nulle_part("ar", r"\d,\d", "l'arabe ecrit 4.23")
+        self._nulle_part("ar", r"«[ \u00a0]|[ \u00a0]»|[\u0600-\u06FF][ \u00a0]+[:؛؟!،]", "une espace a la francaise")
+        self._nulle_part("ar", r"[\u0600-\u06FF],", "une virgule latine")
+
+    def test_l_anglais_l_espagnol_et_le_portugais_n_ont_pas_l_espace_francaise(self) -> None:
+        for langue in ("en", "es", "pt"):
+            self._nulle_part(langue, r"[^\W\d_][ \u00a0]+[:;?!](?=\s)", "une espace avant la ponctuation")
+            self._nulle_part(langue, r"«[ \u00a0]|[ \u00a0]»", "une espace dans les guillemets")
+
+    def test_les_mots_ecartes_ne_reviennent_pas(self) -> None:
+        # Rewayah est une institution ; un adulte se dit « من الكبار » ; l'espagnol vouvoie ; le portugais est celui du Portugal.
+        for langue, motif in (("ar", r"شركة أكاديمية|(?<![\u0600-\u06FF])(?:لل|ال)?بالغ(?:ين|ون)?(?![\u0600-\u06FF])"),
+                              ("es", r"\b(?:tú|tu|tus|vosotros|vuestr[ao]s?)\b|\bElige un"), ("pt", r"\b(?:você|vocês|celular)\b"),
+                              ("en", r"\benroll?(?:ment)?s?\b(?<=ll)|\bmemoriz|\bprogram\b|\be-?\u2060?mails?\b(?<=e-mail)")):
+            self._nulle_part(langue, motif, "un mot ecarte")
+
+    def test_donner_une_raison_reste_facultatif(self) -> None:
+        # « Vous arretez quand vous voulez, sans raison » : la page qui explique comment arreter ne peut pas l'exiger.
+        for langue, facultatif in (("fr", "si vous le souhaitez"), ("en", "if you wish"), ("ar", "إن شئتم"), ("es", "si lo desea"), ("pt", "se quiser")):
+            self.assertIn(facultatif, textes_lus(langue)[f"{langue}/legal/annulation-remboursement.html"].replace("\u00a0", " "))
 
 
 class LogoDroiteAGauche(unittest.TestCase):
