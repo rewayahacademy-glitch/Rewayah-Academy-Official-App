@@ -31,7 +31,7 @@ export const enMarque = (s: string, garde: Record<string, string> = {}) => s.rep
 /** Leurs habits. La peau et le visage ne sont pas dans cette liste : ils ne changent jamais. */
 const bord = (c: string) => melange(c, "#110E20", 0.35).toUpperCase(); // le contour du voile, calculé dans `gens.ts`
 const HABITS: Record<Nom, Record<string, string>> = {
-  khadija: { [bord("#351670")]: M.lav, "#6F48C9": M.lav, "#43278E": M.violet },
+  khadija: { [bord("#351670")]: M.lav, "#6F48C9": M.lav, "#43278E": M.violet, "#C98B3C": M.violet },
   bilal: { "#F3EEF9": M.lilas, "#FBF9FE": M.pale, "#CBC0DE": M.lav, "#DDD5EA": M.lilas, "#CFC4E2": M.lav, "#A598C4": M.violet, "#9C8DBD": M.violet, "#AA9FC3": M.lav },
   maman: { [bord("#CDB9B4")]: M.violet, "#F1E7DA": M.lilas, "#D9C3A8": M.lav, "#CDB9B4": M.lav, "#FFF3E0": M.pale, "#8B3F7D": M.accent, "#4C1B47": M.ombre, "#64285B": M.prof, "#AE5D9D": M.violet, "#D98BC4": M.violet, "#C98B3C": M.violet, "#C9743F": M.violet, "#E29A63": M.lav, "#F7C58B": M.lilas, "#FFB45E": M.lav, "#8B7D80": M.lav, "#F3D9B8": M.lilas, "#B98F66": M.lav },
   nafi: { [bord("#D9803A")]: M.accent, "#FFB45E": M.lav, "#D9803A": M.violet, "#FFD79A": M.lilas, "#FFF3E0": M.lilas, "#D9C3A8": M.lav },

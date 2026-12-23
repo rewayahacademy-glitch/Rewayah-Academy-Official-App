@@ -23,7 +23,7 @@ export type Cle = Partial<Record<Nombres | Modes, number>> & {
   trajet?: number;
   humeur?: Humeur; v?: Partial<Visage>; regard?: [number, number];
   mainG?: NomMain; mainD?: NomMain; coudeG?: [number, number] | null; coudeD?: [number, number] | null; coudes?: "bas" | "haut";
-  gm?: number; dm?: number; gz?: number; dz?: number; tientG?: string; tientD?: string; sansPantoufle?: number; reflet?: string; travers?: number; couche?: "corps" | "bras";
+  gm?: number; dm?: number; gz?: number; dz?: number; tientG?: string; tientD?: string; sansPantoufle?: number; reflet?: string; travers?: number; dort?: number; sansLunettes?: boolean; rondes?: boolean; couche?: "corps" | "bras";
 };
 
 const D = (f: number, z: number, r = 0): Dyn => ({ f, z, r });

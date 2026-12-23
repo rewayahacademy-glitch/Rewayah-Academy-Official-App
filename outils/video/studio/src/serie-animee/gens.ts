@@ -78,6 +78,8 @@ export type Etat = {
   /** Une pantoufle manque (maman) : −1 le pied gauche, 1 le droit, 0 aucune. */
   sansPantoufle: number;
   /** Le garçon : rien autour du cou (son casque est sur ses oreilles, le plan le dessine). */ sansCasque?: boolean;
+  /** Les yeux fermés pour de bon (1) : il dort. */ dort?: number;
+  /** Bilal sans ses lunettes. */ sansLunettes?: boolean; /** Les lunettes rondes de maman, sur un autre nez : on l'imite. */ rondes?: boolean;
   /** Les lunettes de travers (degrés). */ travers?: number;
   /** « corps » : sans les avant-bras (lui : sans les bras), que le plan dessine lui-même, devant une table par exemple. « bras » : eux seuls. */ couche?: "corps" | "bras";
 };
@@ -139,8 +141,8 @@ const dessinTete = (n: Nom, e: Etat, q: Os, id: string) => {
   const T = creerTete(M, borne(e.lacet, -62, 62), borne(e.tangage - e.force * 2.6, -34, 34), borne(v.o + e.b.ouvre * 0.5, 0, 1.3));
   const kt = g.kt, r = e.roulis, sx = kt * (1 - e.etire * 0.12), sy = kt * (1 + e.etire * 0.12), o = { x: q.tete.x, y: q.tete.y + souffle * 0.8 };
   const H = (p: Pt): Pt => { const u = tourne({ x: p.x * sx, y: p.y * sy }, r); return { x: o.x + u.x, y: o.y + u.y }; };
-  const c = Math.max(cligne(e.t, g.epaule * 0.37), 0) * (v.oeil > 1.2 ? 0 : 1) * (v.rieur > 0.5 ? 0 : 1);
-  const loupe = n === "maman" ? mix(1.24, 1, borne(Math.abs(e.lunettes))) : 1;
+  const c = Math.max(e.dort ?? 0, Math.max(cligne(e.t, g.epaule * 0.37), 0) * (v.oeil > 1.2 ? 0 : 1) * (v.rieur > 0.5 ? 0 : 1));
+  const loupe = n === "maman" || e.rondes ? mix(1.24, 1, borne(Math.abs(e.lunettes))) : 1;
   const m = bouche(T, g.P, v, e.b, g.femme, id);
   const yeux = oeil(T, g.P, -1, v, c, g.femme, `${id}a`, loupe) + oeil(T, g.P, 1, v, c, g.femme, `${id}c`, loupe);
   const poil = n === "maman" ? "#8C7F8E" : g.poil;
@@ -183,8 +185,8 @@ const dessinTete = (n: Nom, e: Etat, q: Os, id: string) => {
   }
   // Les lunettes.
   let lunettes = "";
-  if (n === "bilal" || (n === "maman" && e.lunettes > -0.5)) {
-    const rond = n === "maman", rho = g.M.l + 5, leve = borne(e.lunettes) * (rond ? 72 : 60) + Math.max(-0.5, Math.min(0, e.lunettes)) * (rond ? 58 : 0), cyl = (X: number, Y: number): Pt => { const a = Math.asin(borne(X / rho, -1, 1)) + T.lacet * RAD; return { x: rho * Math.sin(a), y: Y - leve - rho * Math.cos(a) * T.sp * 0.9 }; };
+  if ((n === "bilal" && !e.sansLunettes) || (n === "maman" && e.lunettes > -0.5) || e.rondes) {
+    const rond = n === "maman" || !!e.rondes, rho = g.M.l + 5, leve = borne(e.lunettes) * (rond ? 72 : 60) + Math.max(-0.5, Math.min(0, e.lunettes)) * (rond ? 58 : 0), cyl = (X: number, Y: number): Pt => { const a = Math.asin(borne(X / rho, -1, 1)) + T.lacet * RAD; return { x: rho * Math.sin(a), y: Y - leve - rho * Math.cos(a) * T.sp * 0.9 }; };
     const cy = g.M.oeil.y + (rond ? 3 : 1), lw = rond ? 43 : 37, lh = rond ? 40 : 27, ex = rond ? 1 : 0.6, cxv = g.M.oeil.x + (rond ? 2 : 0);
     const verre = (cote: number) => courbe(Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a); return cyl(cote * cxv + lw * Math.sign(ca) * Math.pow(Math.abs(ca), ex), cy + lh * Math.sign(sa) * Math.pow(Math.abs(sa), ex)); }), true);
     const br = (cote: number) => { const a = cyl(cote * (cxv + lw), cy - 5), b = T.p3(cote * (g.M.l + 1), cy - leve * 0.55 + 2, -8); return (b.x - a.x) * cote > 1.5 ? `M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}` : ""; };

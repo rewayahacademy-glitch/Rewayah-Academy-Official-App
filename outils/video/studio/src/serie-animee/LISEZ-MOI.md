@@ -18,11 +18,12 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 | `bique.ts` | la chèvre, dans la marque : une tête de face dont la mâchoire tourne (`mache`), en deux couches pour glisser ce qu'elle mange entre les dents ; debout avec son collier ; endormie |
 | `vivres.ts` | ce qui se mange : riz, marmite, pain, yaourt, dattes, une assiette couverte qu'on soulève, un frigo qui s'ouvre ; `reste` vide un plat peu à peu |
 | `robot.ts` | un robot aspirateur, dans la marque : deux fentes de lumière lui font un regard, son bouton est une arche (`boutonRobot` dit où appuyer, `boutonPres` le montre de tout près) |
+| `salon.ts` | un salon la nuit, dans la marque : la fenêtre et son rideau qui respire, un canapé où l'on dort, un coussin, une pince à linge, un téléphone, des lunettes pliées |
 | `objets.ts` | la pantoufle, la boîte, la lettre, la valise, le frigo vu de dedans, et le chat |
 | `decors.ts` | la cuisine, le couloir, la table, la lampe. Après un changement : `node outils/decors.mjs` |
 | `marque.ts` | **l'image retenue (23/12/2026)** : les seules couleurs de l'application, des couleurs unies, l'arche et le fil violet, un seul blanc par image ; `habille` change les habits, jamais la peau ; `enMarque` repeint tout objet étranger ; `membre` dessine un bras en très gros (manche, revers, poignet, main) ; `lisere`, `ombrePlate`, `ombrePortee` : la lumière et les ombres, plates ; `troisPoints` : le fil, signe de la série ; la pantoufle. **Derrière un visage, `ombre`, `nuit` ou `encre` ; jamais `accent` ni `violet`** (même clarté que la peau) ; `paume` montre le creux de la main, pour une main qui demande |
 | `lumiere.ts` | la lumière du soir, de la nuit, du jour, posée d'un coup sur le décor et les gens |
-| `jeu.ts` | `acteur(nom, cles, duree, parole, debut)` : des poses datées, le reste vient tout seul (élan, rebond, tissu en retard, marche, rire, sanglot) |
+| `jeu.ts` | `acteur(nom, cles, duree, parole, debut)` : des poses datées, le reste vient tout seul (élan, rebond, tissu en retard, marche, rire, sanglot). `dort`, `sansLunettes` ; `rondes` : les lunettes rondes de maman sur un autre nez, quand quelqu'un l'imite. Une main droite levée s'écrit 270, pas −90 : sinon elle tourne par le bas |
 | `plan.tsx` | un plan de cinéma : caméra, décor, lumière, premier plan flou |
 | `moteur.tsx`, `outils/moteur.mjs` | notre moteur d'images, sans Remotion (droits : `MOTEUR.md`) |
 | `compatible.tsx`, `outils/courte.mjs` | les vidéos courtes avec ce même moteur, sans changer leurs fichiers (`MOTEUR.md`) |
@@ -45,7 +46,7 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 3. Les bruits : `outils/bruits_vrais.py` (enregistrements du domaine public), posés dans la fiche ; `outils/melange.py` fait tout le son.
    **Avant tout calcul complet, un brouillon** : `node src/serie-animee/outils/brouillon.mjs <épisode> <début> <durée> brouillon.mp4 [son.wav]`. Dix secondes d'animation en dix secondes de calcul, avec une planche d'images à côté.
    **Avant de montrer une image fixe, la faire lire sans un mot** par quelqu'un qui ne sait rien ; à défaut, `outils/oeil_machine.py "question" image.png` (un petit modèle ouvert, sur la machine, rien ne sort). Ce qu'il ne comprend pas mérite un autre dessin ; ce qu'il comprend ne remplace pas un humain.
-4. Rendre : `outils/rendre.sh <épisode> <voix coupées> <dossier> tout`, puis un seul plan à la fois (`… plan1,plan2`) ou le son seul (`… son`). Contrôler : `outils/sauts.py film fiche` (les à-coups au milieu d'un plan), `outils/oreille.py` sur le son du film (chaque mot s'entend dans le mélange), puis regarder tout le film, quatre images par seconde. Un agent qui n'a rien lu regarde. Ranger dans le dépôt privé.
+4. Rendre : `outils/rendre.sh <épisode> <voix coupées> <dossier> tout`, puis un seul plan à la fois (`… plan1,plan2`) ou le son seul (`… son`). Contrôler : `outils/sauts.py film fiche` (les à-coups au milieu d'un plan), `outils/oreille.py` sur le son du film (chaque mot s'entend dans le mélange), puis regarder tout le film, quatre images par seconde. **Deux narrateurs, une femme et un homme : mesurer l'écart entre leurs bras et leurs mains sur chaque image**, l'œil ne le voit pas. Un agent qui n'a rien lu regarde. Ranger dans le dépôt privé.
 
 ## Règles qui comptent
 

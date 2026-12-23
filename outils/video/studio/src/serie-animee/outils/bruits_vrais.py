@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from huggingface_hub import hf_hub_download
 from scipy.signal import resample_poly
-from bruits import SR, S, SORTIE, attaque, bande, bords, mou, piece, pose
+from bruits import SR, S, SORTIE, attaque, bande, bords, mou, piece, pose, souffle
 
 DEPOT, CLE, ICI = "Fhrozen/FSD50k", "hf_proxyinjectedplaceholder000000000", os.environ.get("FSD", "/tmp/fsd50k")
 _info, _sons = {}, {}
@@ -131,6 +131,20 @@ def moteur(k, a, b, v=1.24): x = coupe(k, a, b, 0.04, 0.04); return bande(np.int
 def demarre():
     x = coupe(28012, 0.2, 3.4); t = np.arange(S(1.1)) / SR; v = 0.35 + 0.89 * np.clip(t / 0.55, 0, 1) ** 1.4; return bande(np.interp(np.cumsum(v), np.arange(len(x)), x) * np.clip(t / 0.2, 0.15, 1), 120, 6200)
 B.update({"robot-tourne": lambda: moteur(28012, 0.2, 3.5), "robot-vite": lambda: moteur(28013, 0.2, 5.6, 1.5), "robot-arret": lambda: moteur(28012, 3.4, 5.3), "robot-demarre": demarre})
+
+# Quelqu'un qui dort tout près : trois ronflements, l'air qui ressort, les mêmes dans un coussin ou sous un chat, un nez pincé qui siffle, des joues pleines qui lâchent.
+def ralenti(x, v): return np.interp(np.arange(0, len(x) - 1, v), np.arange(len(x)), x)
+def siffle(k, d=0.92):
+    r = R(f"siffle{k}"); n = S(d); t = np.arange(n) / SR; c = np.interp(t, [0, 0.16, 0.62, d], [[1750, 2250, 2150, 1650], [1850, 2500, 2380, 1700]][k]); h = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.6 * (1 + 0.22 * np.sin(2 * np.pi * 8.5 * t + k))
+    return piece((souffle(n, r, c, 0.13) * 1.0 + souffle(n, r, 5200, 1.1) * 0.16) * h, r, 0.08)
+def pfff(k, a, b, v):
+    x = ralenti(coupe(k, a, b, 0.02, 0.12), v); t = np.arange(len(x)) / SR; return piece(x * (1 - 0.34 * (0.5 + 0.5 * np.sin(2 * np.pi * 27 * t))), R("pf"), 0.07)
+for i, (a, b) in enumerate(((0.24, 1.56), (5.0, 6.34), (10.8, 12.14))):
+    B[f"ronfle-gros-{i + 1}"] = (lambda a=a, b=b: piece(coupe(432996, a, b, 0.05, 0.12), R("rg"), 0.1)); B[f"ronfle-doux-{i + 1}"] = (lambda a=a, b=b: bande(piece(coupe(432996, a, b, 0.05, 0.12), R("rd"), 0.05), 60, 620, 3))
+B.update({"souffle-dort": lambda: piece(coupe(432996, 2.46, 3.4, 0.08, 0.2), R("sd"), 0.06), "siffle-nez-1": lambda: siffle(0), "siffle-nez-2": lambda: siffle(1), "pfff-1": lambda: pfff(406648, 2.28, 2.8, 0.82), "pfff-2": lambda: pfff(406643, 1.18, 1.72, 0.86)})
+
+# Une gorgée qu'on avale de travers : seulement la gorge, tout près.
+B["gloup"] = lambda: piece(coupe(320139, 1.64, 2.0, 0.004, 0.08), R("gloup"), 0.06)
 
 # Les rires : une seule femme, un seul homme, pour que chaque narrateur garde le sien.
 RIRES = {"rire-k-1": 241500, "rire-k-2": 241574, "rire-k-long": 241537, "rire-k-doux": 344001, "rire-k-petit": 343991, "rire-b-1": 154507, "rire-b-2": 154504, "rire-b-3": 154580, "rire-b-petit": 154529}

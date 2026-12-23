@@ -39,7 +39,7 @@ actuelles. Il faut aussi garder l'image du branding sur la série, une fois une 
 **23/12/2026, 13 h 56 UTC, le pilote** : le directeur a dit qu'il restait assez de quota ; la pause est levée. « Il attend un épisode à regarder aujourd'hui. » Un premier épisode **d'essai** se tourne tout de suite ; il ne
 sera pas publié. **14 h 06 UTC** : l'ordre des épisodes suivants est fixé (privé, `ecriture/CARNET-DE-FABRICATION.md`).
 
-## État (23/12/2026, 15 h 45 UTC)
+## Ce qui a été fait (23/12/2026)
 
 **Un épisode d'essai entier, dans la marque, est monté** (53 secondes, 14 h 52 UTC) : seize plans, trois voix, de vrais bruits, aucune musique. Une heure du feu vert au film. Il est sur la page privée de la marque, pas publié.
 Contrôlé par la machine (chaque mot, les à-coups, les couleurs) et image par image ; **aucune oreille humaine ne l'a encore écouté**. Le pilote le montre au directeur.
@@ -52,7 +52,16 @@ Trois outils sont nés avec lui : `contour.py` (la hauteur d'une voix, mot à mo
 
 **L'épisode 3 est monté** (45 secondes, 17 h 14 UTC) : quatorze plans, les plats et le frigo dans `vivres.ts`, une heure dix entre la première image et le film, parce que les voix avaient été enregistrées d'avance. Le pilote a vu douze images et demandé deux changements, faits. Deux règles nouvelles pour toute la série : **un casque veut dire « maman a cours »**, personne d'autre n'en porte ; **jamais l'âge exact d'un enfant**, même dessiné. Pas publié, pas écouté par une oreille humaine.
 
-**L'épisode 4 est monté** (39 secondes, 17 h 34 UTC) : treize plans devant la même porte, un robot (`robot.ts`), une voix de machine (`outils/voix_machine.py`, qui n'imite personne). Dix-huit minutes entre la première ligne et le film, les voix étant prêtes. Pas publié, pas écouté par une oreille humaine. L'épisode 5 est en fabrication.
+**L'épisode 4 est monté** (39 secondes, 17 h 34 UTC) : treize plans devant la même porte, un robot (`robot.ts`), une voix de machine (`outils/voix_machine.py`, qui n'imite personne). Dix-huit minutes entre la première ligne et le film, les voix étant prêtes. Pas publié, pas écouté par une oreille humaine.
+
+**L'épisode 5 est monté** (42 secondes, 18 h 11 UTC) : douze plans, un salon (`salon.ts`), de vrais ronflements, un personnage qui dort. Trente-trois minutes de dessin et de film, les voix étant prêtes. Pas publié, pas écouté par une oreille humaine.
+
+## La série s'arrête, le format des deux narrateurs revient (23/12/2026, 18 h 08 UTC)
+
+**Le directeur, transmis mot pour mot par le pilote** : « Pour les films c'est nul. Le scénario est nul, les images bonnes. Je pense que je préfère la version narrative avec les 2 personnages mais illustrée comme je les dit. »
+
+- **« Chut, maman a cours » est arrêtée** à l'épisode 5 : aucun nouvel épisode, aucune retouche. Les personnages, les décors, le moteur et le carnet restent, ils servent à la suite.
+- **La suite : les vidéos à deux narrateurs, illustrées.** Khadija et Bilal racontent et jouent, en grand, mains comprises ; la scène est dessinée au-dessus d'eux. Le premier essai reprend le texte d'une vidéo courte que le directeur avait aimée, mot pour mot (choix du pilote, 18 h 12 UTC). Il est privé ; le format est décrit au chapitre 17 du carnet de fabrication (privé).
 
 
 | Quoi | Où en est-on |
