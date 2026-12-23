@@ -231,9 +231,14 @@ def rire_nez(r):
 def declic(r): return piece(modes(0.1, [980, 1730, 2900], [0.012, 0.008, 0.004], [1, 0.7, 0.4], r, 0.03) + 0.6 * attaque(0.1, r, 800, 6000, 0.004), r, 0.1)
 
 
+def bip_frigo(r):
+    """Le petit bip d'un frigo resté ouvert : un seul, sec, électronique."""
+    t = T(0.2); y = np.sin(2 * np.pi * 2093 * t) + 0.22 * np.sin(2 * np.pi * 6279 * t); return piece(bords(y * (t < 0.15), 0.004, 0.05) * np.clip((0.155 - t) / 0.012, 0, 1), r, 0.07)
+
+
 BRUITS = {"pantoufle-ralenti": pantoufle_ralenti, "pantoufle-vol": pantoufle_vol, "pantoufle-choc": pantoufle_choc, "boite-vacille": boite_vacille, "boite-tombe": boite_tombe, "bobines": bobines_roulent, "bouton": bouton_roule,
           "craie": craie_roule, "ronfle": ronfle, "ronfle-coupe": ronfle_coupe, "pas-claque": pas_claque, "papier": papier, "papier-court": lambda r: papier(r, 0.6, 70), "chaise": chaise, "horloge": horloge, "ambiance": ambiance,
-          "marmite": marmite, "soulagement": soulagement, "souffle-retenu": souffle_retenu, "rire-nez": rire_nez, "declic": declic}
+          "marmite": marmite, "soulagement": soulagement, "souffle-retenu": souffle_retenu, "rire-nez": rire_nez, "declic": declic, "bip-frigo": bip_frigo}
 for i in range(1, 5): BRUITS[f"pas-doux-{i}"] = pas_doux(i); BRUITS[f"cuillere-{i}"] = cuillere(i); BRUITS[f"couteau-{i}"] = couteau(i); BRUITS[f"tissu-{i}"] = tissu(i)
 for i in range(1, 4): BRUITS[f"ciseaux-{i}"] = ciseaux(i)
 

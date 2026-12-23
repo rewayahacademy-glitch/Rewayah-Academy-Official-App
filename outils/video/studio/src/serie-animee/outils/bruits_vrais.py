@@ -117,6 +117,15 @@ B.update({
 })
 for i in range(4): B[f"mache-{i + 1}"] = (lambda i=i: piece(bande(coups(389654, 4, 0.2, 0.3)[i], 120, 6500), R("m"), 0.05))
 
+# Un frigo qu'on ouvre et qu'on referme (les bouteilles tremblent), des assiettes qu'on pose et qu'on fait glisser, un couvercle, un vrai soupir.
+B.update({
+    "frigo-ouvre": lambda: piece(coupe(427089, 1.18, 1.96, 0.02, 0.2), R("fo"), 0.08), "frigo-ferme": lambda: piece(couches(0.9, (coupe(427089, 4.6, 5.24, 0.003, 0.2), 0, 1.0), (coupe(344364, 3.6, 4.06, 0.003, 0.14), 0, 0.5)), R("ff"), 0.1),
+    "assiette-pose": lambda: piece(coupe(418523, 2.2, 2.62, 0.003, 0.12), R("ap"), 0.08), "assiette-pose-2": lambda: piece(coupe(418523, 2.38, 2.62, 0.003, 0.1), R("ap2"), 0.08),
+    "assiette-glisse": lambda: piece(coupe(418513, 2.24, 3.04, 0.05, 0.2), R("ag"), 0.06), "assiette-glisse-2": lambda: piece(coupe(418513, 2.86, 3.48, 0.05, 0.16), R("ag2"), 0.06), "assiette-glisse-3": lambda: piece(coupe(418513, 2.56, 3.2, 0.05, 0.16), R("ag3"), 0.06),
+    "couvercle": lambda: piece(coupe(389685, 1.06, 1.5, 0.004, 0.14), R("cv"), 0.1), "couvercle-leve": lambda: piece(coupe(389685, 0.78, 1.04, 0.004, 0.1), R("cv2"), 0.1),
+    "soupir": lambda: piece(coupe(411022, 0.94, 1.76, 0.03, 0.2), R("so"), 0.06),
+})
+
 # Les rires : une seule femme, un seul homme, pour que chaque narrateur garde le sien.
 RIRES = {"rire-k-1": 241500, "rire-k-2": 241574, "rire-k-long": 241537, "rire-k-doux": 344001, "rire-k-petit": 343991, "rire-b-1": 154507, "rire-b-2": 154504, "rire-b-3": 154580, "rire-b-petit": 154529}
 for nom, k in RIRES.items(): B[nom] = (lambda k=k: piece(bords(bande(son(k), 90, None, 2), 0.01, 0.08), R("rire"), 0.08))

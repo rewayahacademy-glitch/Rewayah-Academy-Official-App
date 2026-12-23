@@ -77,6 +77,7 @@ export type Etat = {
   reflet: string; brille: number;
   /** Une pantoufle manque (maman) : −1 le pied gauche, 1 le droit, 0 aucune. */
   sansPantoufle: number;
+  /** Le garçon : rien autour du cou (son casque est sur ses oreilles, le plan le dessine). */ sansCasque?: boolean;
   /** Les lunettes de travers (degrés). */ travers?: number;
   /** « corps » : sans les avant-bras (lui : sans les bras), que le plan dessine lui-même, devant une table par exemple. « bras » : eux seuls. */ couche?: "corps" | "bras";
 };
@@ -290,7 +291,7 @@ export const personnage = (n: Nom, e: Etat, id: string): string => {
       s += forme(`M${n1(c1.x)} ${n1(c1.y)}L${n1(N.x - 30)} ${n1(N.y + 14)}Q${n1(N.x)} ${n1(N.y + 36)} ${n1(N.x + 30)} ${n1(N.y + 14)}L${n1(c2.x)} ${n1(c2.y)}Z`, g.P.ombre, melange(g.P.ombre, "#241B1E", 0.4), 4) + `<path d="M${n1(N.x - 44)} ${n1(N.y - 4)}C${n1(N.x - 24)} ${n1(N.y + 46)} ${n1(N.x + 24)} ${n1(N.y + 46)} ${n1(N.x + 44)} ${n1(N.y - 4)}" fill="none" stroke="${t.clair}" stroke-width="13" stroke-linecap="round"/>`;
       s += [-1, 1].map((k) => ligne(`M${n1(N.x + k * 17 + px)} ${n1(N.y + 38)}Q${n1(N.x + k * 20 + px + e.vv * 0.3)} ${n1(N.y + 70)} ${n1(N.x + k * 18 + px + e.vv * 0.6)} ${n1(N.y + 104)}`, "#DCCAFD", 5)).join("");
       // Le casque, posé autour du cou.
-      s += `<path d="M${n1(N.x - 66)} ${n1(N.y + 22)}C${n1(N.x - 40)} ${n1(N.y + 74 + e.vv * 0.2)} ${n1(N.x + 40)} ${n1(N.y + 74 - e.vv * 0.2)} ${n1(N.x + 66)} ${n1(N.y + 22)}" fill="none" stroke="#FFB45E" stroke-width="12" stroke-linecap="round"/>` + [-1, 1].map((k) => `<ellipse cx="${n1(N.x + k * 68)}" cy="${n1(N.y + 8)}" rx="19" ry="28" fill="#FFB45E" stroke="#C97A34" stroke-width="5" transform="rotate(${k * 16} ${n1(N.x + k * 68)} ${n1(N.y + 8)})"/>`).join("");
+      if (!e.sansCasque) s += `<path d="M${n1(N.x - 66)} ${n1(N.y + 22)}C${n1(N.x - 40)} ${n1(N.y + 74 + e.vv * 0.2)} ${n1(N.x + 40)} ${n1(N.y + 74 - e.vv * 0.2)} ${n1(N.x + 66)} ${n1(N.y + 22)}" fill="none" stroke="#FFB45E" stroke-width="12" stroke-linecap="round"/>` + [-1, 1].map((k) => `<ellipse cx="${n1(N.x + k * 68)}" cy="${n1(N.y + 8)}" rx="19" ry="28" fill="#FFB45E" stroke="#C97A34" stroke-width="5" transform="rotate(${k * 16} ${n1(N.x + k * 68)} ${n1(N.y + 8)})"/>`).join("");
     }
     s += tt.visage + (e.couche === "corps" ? "" : devant);
   }

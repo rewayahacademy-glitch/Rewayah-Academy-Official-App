@@ -35,7 +35,7 @@ const HABITS: Record<Nom, Record<string, string>> = {
   bilal: { "#F3EEF9": M.lilas, "#FBF9FE": M.pale, "#CBC0DE": M.lav, "#DDD5EA": M.lilas, "#CFC4E2": M.lav, "#A598C4": M.violet, "#9C8DBD": M.violet, "#AA9FC3": M.lav },
   maman: { [bord("#CDB9B4")]: M.violet, "#F1E7DA": M.lilas, "#D9C3A8": M.lav, "#CDB9B4": M.lav, "#FFF3E0": M.pale, "#8B3F7D": M.accent, "#4C1B47": M.ombre, "#64285B": M.prof, "#AE5D9D": M.violet, "#D98BC4": M.violet, "#C98B3C": M.violet, "#C9743F": M.violet, "#E29A63": M.lav, "#F7C58B": M.lilas, "#FFB45E": M.lav, "#8B7D80": M.lav, "#F3D9B8": M.lilas, "#B98F66": M.lav },
   nafi: { [bord("#D9803A")]: M.accent, "#FFB45E": M.lav, "#D9803A": M.violet, "#FFD79A": M.lilas, "#FFF3E0": M.lilas, "#D9C3A8": M.lav },
-  yahya: { "#FFB45E": M.lav, "#C97A34": M.violet },
+  yahya: { "#FFB45E": M.lilas, "#C97A34": M.violet, "#3A2C78": M.prof, "#251A55": M.ombre, "#170F3A": M.lav, "#54439E": M.violet, "#7D6FB0": M.lav, "#4B3F7C": M.violet, [melange("#7D6FB0", "#251A55", 0.22).toUpperCase()]: M.violet },
 };
 export const habille = (n: Nom, s: string) => s.replace(/#[0-9A-Fa-f]{6}\b/g, (h) => HABITS[n][h.toUpperCase()] ?? h);
 
@@ -70,13 +70,13 @@ export const TISSU: Record<"bilal" | "khadija" | "maman", { base: string; trait:
 type P2 = [number, number];
 /**
  * Un bras en très gros : l'épaule, le coude, le poignet, la main. La manche a un revers et s'arrête avant le poignet : on voit la peau, puis la main.
- * `l` : ses largeurs à l'épaule, au coude, au revers. `fondu` : le coude se perd dans un corps déjà dessiné (l'épaule ne sert qu'à donner la direction).
+ * `l` : ses largeurs à l'épaule, au coude, au revers. `paume` : on voit le creux de la main, plus clair, ses lignes, pas les ongles. `fondu` : le coude se perd dans un corps déjà dessiné (l'épaule ne sert qu'à donner la direction).
  */
-export const membre = (n: keyof typeof TISSU, S: P2, C: P2, P: P2, angle: number, m: PoseMain, miroir: 1 | -1, k: number, l: P3, fondu = false) => {
-  const T = TISSU[n], q = GENS[n].P, d = Math.hypot(P[0] - C[0], P[1] - C[1]) || 1, u = [(P[0] - C[0]) / d, (P[1] - C[1]) / d], v = [-u[1], u[0]], a = angle * RAD, main = [Math.cos(a), Math.sin(a)];
+export const membre = (n: keyof typeof TISSU, S: P2, C: P2, P: P2, angle: number, m: PoseMain, miroir: 1 | -1, k: number, l: P3, fondu = false, paume = false) => {
+  const T = TISSU[n], q0 = GENS[n].P, q = q0, qm = paume ? { ...q0, base: melange(q0.base, "#E0AC86", 0.42) } : q0, d = Math.hypot(P[0] - C[0], P[1] - C[1]) || 1, u = [(P[0] - C[0]) / d, (P[1] - C[1]) / d], v = [-u[1], u[0]], a = angle * RAD, main = [Math.cos(a), Math.sin(a)];
   const sur = (r: number) => ({ x: P[0] - u[0] * r * k, y: P[1] - u[1] * r * k }), fin = sur(21), s = { x: S[0], y: S[1] }, c = { x: C[0], y: C[1] }, avant = (r: number) => ({ x: P[0] + main[0] * r * k, y: P[1] + main[1] * r * k });
   // La main d'abord, puis le poignet par-dessus (il cache la racine de la paume), puis un aplat qui efface son trait dans la paume.
-  const e = Math.max(m.l, 0.86), peau = `${dessinMain({ x: P[0], y: P[1] }, angle, m, miroir, k, q, true)}<path d="${manche(sur(46), sur(0), avant(17), 38 * k, 37 * k * e, 41 * k * m.l)}" fill="${q.base}" stroke="${q.ombre}" stroke-width="${n1(5 * k)}" stroke-linejoin="round" paint-order="stroke"/><path d="${os(sur(3), avant(25), 34 * k * e, 37 * k * m.l)}" fill="${q.base}"/>`;
+  const e = Math.max(m.l, 0.86), lignes = paume ? `<g transform="translate(${n1(P[0])} ${n1(P[1])}) rotate(${n1(angle)}) scale(${n1(k * 100) / 100} ${n1(k * miroir * 100) / 100})" fill="none" stroke="${q0.ombre}" stroke-width="2.6" stroke-linecap="round" opacity=".55"><path d="M16 -15C28 -8 33 4 30 17M27 -19C36 -12 44 -8 52 -9M24 21C32 10 42 4 52 3M66 -19v5M68 -8v5M67 5v5M58 16v4"/></g>` : "", peau = `${dessinMain({ x: P[0], y: P[1] }, angle, m, miroir, k, qm, !paume)}${lignes}<path d="${manche(sur(46), sur(0), avant(17), 38 * k, 37 * k * e, 41 * k * m.l)}" fill="${qm.base}" stroke="${q.ombre}" stroke-width="${n1(5 * k)}" stroke-linejoin="round" paint-order="stroke"/><path d="${os(sur(3), avant(25), 34 * k * e, 37 * k * m.l)}" fill="${qm.base}"/>`;
   const robe = `fill="${T.base}" stroke="${T.trait}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"`;
   const tissu = fondu ? `<path d="${bout(c, fin, l[1], l[2])}" ${robe}/>${rond(c.x + (s.x - c.x) * 0.07, c.y + (s.y - c.y) * 0.07, l[1] / 2 - 1, T.base)}` : `<path d="${manche(s, c, fin, l[0], l[1], l[2])}" ${robe}/>`;
   const travers = (r: number, e: number) => { const o = sur(r); return `M${n1(o.x + v[0] * e)} ${n1(o.y + v[1] * e)}L${n1(o.x - v[0] * e)} ${n1(o.y - v[1] * e)}`; }, w = l[2] / 2;
