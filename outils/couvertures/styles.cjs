@@ -47,8 +47,8 @@ const S={
   s+=rameau(144,1)+rameau(H-144,-1);
   /* le nom d'abord (le directeur, 23/12/2026, sur ce style : « il faut juste augmenter un peu la lisibilité des noms ») : le même cadre pour les huit livres, le titre aussi grand que le cadre le permet, épaissi, et l'arabesque des lettres en ton léger */
   const td=T.t2&&T.motif;s+=cadre(94,226,W-188,582,56)+gir(X,231,320)+gir(X,803,320);
-  if(T.motif)s+=T.motif(X,td?324:350,{...q,lav:L,lav2:F,blanc:cL,fond:P0,vif:clair?C.lav:q.vif,marque:clair?q.marque:q.marque,nuit:clair?P0:q.nuit},td?.6:.8);
-  s+=td?nom(T.t1,476,620,178)+nom(T.t2,662,620,176):T.t2?nom(T.t1,386,600,226)+nom(T.t2,598,600,202)+mot(T.sous,X,749,44,'naskh',cL):nom(T.t1,604,640,272);
+  if(T.motif)s+=T.motif(X,td?T.haut||324:350,{...q,lav:L,lav2:F,blanc:cL,fond:P0,vif:clair?C.lav:q.vif,marque:clair?q.marque:q.marque,nuit:clair?P0:q.nuit},td?.6:.8);
+  const [y1,h1,y2,h2]=T.pose||[476,178,662,176];s+=td?nom(T.t1,y1,620,h1)+nom(T.t2,y2,620,h2):T.t2?nom(T.t1,386,600,226)+nom(T.t2,598,600,202)+mot(T.sous,X,749,44,'naskh',cL):nom(T.t1,604,640,272);
   /* la bande : toujours au même endroit (852 à 970 sur 1200), aussi large que le cadre. Vide dans l'image que l'application reçoit : c'est elle qui y pose le nom, dans la langue de la personne */
   const yb=852;s+=cadre(94,yb,W-188,118,32);if(T.bande)return s;s+=T.arabe?mot(T.tr,X,yb+76,50,'naskh',cL):legende(T.tr||'',X,yb+59,60,624,cL,true);return s},
  /* 3. la trame d'étoiles et le coufique */

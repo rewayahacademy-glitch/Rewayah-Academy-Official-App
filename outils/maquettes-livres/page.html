@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vos livres, les maquettes</title>
-<meta name="claude:search" content="Maquettes en images des livres d'une académie de Coran dans son application. En tête, les couvertures avant et après une retouche, puis huit noms de livres en arabe et en quatre langues, à approuver ou à corriger d'un toucher. Ensuite le catalogue, un livre à lire, le même en jeu, et le livre partagé en classe. Fond violet en tête, grandes captures à agrandir.">
+<meta name="claude:search" content="Maquettes en images des livres d'une académie de Coran dans son application. En tête, les couvertures avant et après une retouche, puis six noms de livres en arabe et en quatre langues, à approuver ou à corriger d'un toucher. Ensuite le catalogue, un livre à lire, le même en jeu, et le livre partagé en classe. Fond violet en tête, grandes captures à agrandir.">
 <style>
 @font-face{font-family:DM;src:url(polices/DMSans-Variable.ttf);font-weight:100 1000;font-display:swap}
 @font-face{font-family:NK;src:url(polices/UthmanTahaNaskh-Regular.otf);font-display:swap}
@@ -60,12 +60,12 @@ dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width
 <section id="avant-apres"><div class="l">
  <h2>Des noms plus lisibles</h2>
  <p class="dit">Votre style, « Le jardin ». Les lettres sont plus grandes et plus épaisses, et leur dessin intérieur est plus doux. Sur un téléphone, c'est la taille réelle.</p>
- <div class="aa"><b>Avant</b><b>Après</b><figure data-t="Avant"><button class="v" data-g="avant-invocations" aria-label="Agrandir : Les invocations quotidiennes, avant"><img src="images/avant-invocations.webp" alt="Les invocations quotidiennes, avant" width="600" height="800"></button></figure><figure data-t="Après"><button class="v" data-g="apres-invocations" aria-label="Agrandir : Les invocations quotidiennes, après"><img src="images/apres-invocations.webp" alt="Les invocations quotidiennes, après" width="600" height="800"></button></figure><figure data-t="Avant"><button class="v" data-g="avant-voyelles" aria-label="Agrandir : Lire avec les voyelles, avant"><img src="images/avant-voyelles.webp" alt="Lire avec les voyelles, avant" width="600" height="800"></button></figure><figure data-t="Après"><button class="v" data-g="apres-voyelles" aria-label="Agrandir : Lire avec les voyelles, après"><img src="images/apres-voyelles.webp" alt="Lire avec les voyelles, après" width="600" height="800"></button></figure><figure data-t="Avant"><button class="v" data-g="avant-moushaf" aria-label="Agrandir : Le Coran, avant"><img src="images/avant-moushaf.webp" alt="Le Coran, avant" width="600" height="800"></button></figure><figure data-t="Après"><button class="v" data-g="apres-moushaf" aria-label="Agrandir : Le Coran, après"><img src="images/apres-moushaf.webp" alt="Le Coran, après" width="600" height="800"></button></figure></div>
+ <div class="aa"><b>Avant</b><b>Après</b><figure data-t="Avant"><button class="v" data-g="avant-invocations" aria-label="Agrandir : Les invocations quotidiennes, avant"><img src="images/avant-invocations.webp" alt="Les invocations quotidiennes, avant" width="600" height="800"></button></figure><figure data-t="Après"><button class="v" data-g="apres-invocations" aria-label="Agrandir : Les invocations quotidiennes, après"><img src="images/apres-invocations.webp" alt="Les invocations quotidiennes, après" width="600" height="800"></button></figure><figure data-t="Avant"><button class="v" data-g="avant-ablutions" aria-label="Agrandir : Les ablutions, avant"><img src="images/avant-ablutions.webp" alt="Les ablutions, avant" width="600" height="800"></button></figure><figure data-t="Après"><button class="v" data-g="apres-ablutions" aria-label="Agrandir : Les ablutions, après"><img src="images/apres-ablutions.webp" alt="Les ablutions, après" width="600" height="800"></button></figure><figure data-t="Avant"><button class="v" data-g="avant-moushaf" aria-label="Agrandir : Le Coran, avant"><img src="images/avant-moushaf.webp" alt="Le Coran, avant" width="600" height="800"></button></figure><figure data-t="Après"><button class="v" data-g="apres-moushaf" aria-label="Agrandir : Le Coran, après"><img src="images/apres-moushaf.webp" alt="Le Coran, après" width="600" height="800"></button></figure></div>
 </div></section>
 
 <section id="noms"><div class="l">
  <h2>Les noms, à relire</h2>
- <p class="dit">Huit livres, leur nom en arabe et dans les quatre autres langues. En arabe, la petite ligne n'est pas une traduction : elle dit l'étape, ou « pas à pas ». L'espagnol et le portugais n'ont été relus par personne.</p>
+ <p class="dit">Six livres, leur nom en arabe et dans les quatre autres langues. Les trois livres pour apprendre à lire n'en font plus qu'un, en quatre parties. En arabe, la petite ligne n'est pas une traduction : elle dit l'étape, ou « pas à pas ». L'espagnol et le portugais n'ont été relus par personne.</p>
  <button class="ok" id="tout-bon">Tout est bon</button>
  <p class="etat" id="etat" role="status"></p>
  <div class="noms" id="liste"></div>
@@ -73,7 +73,7 @@ dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width
 
 <div class="tete deux"><div class="l"><h2>Les quatre maquettes</h2>
  <nav class="quatre" aria-label="Les quatre maquettes">
-  <a href="#catalogue"><img src="images/couvertures.webp" alt="Les couvertures des livres dans le catalogue" width="1720" height="1424" style="object-position:0 0"><b>Le catalogue</b><span>Huit couvertures</span></a>
+  <a href="#catalogue"><img src="images/couvertures.webp" alt="Les couvertures des livres dans le catalogue" width="1720" height="1424" style="object-position:0 0"><b>Le catalogue</b><span>Six couvertures</span></a>
   <a href="#lire"><img src="images/lire-ablutions.webp" alt="Une page des ablutions à lire" width="824" height="1784"><b>Lire</b><span>Le texte, en grand</span></a>
   <a href="#jouer"><img src="images/gagne-1.webp" alt="Le phare du jeu, allumé" width="780" height="1520"><b>Jouer</b><span>Il allume le phare</span></a>
   <a href="#classe"><img src="images/salle-prof.webp" alt="L'écran de l'enseignant en classe" width="2160" height="1350" style="object-position:62% 0"><b>En classe</b><span>Tous sur la même page</span></a>
@@ -82,7 +82,7 @@ dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width
 
 <section id="catalogue"><div class="l">
  <h2>Le catalogue</h2>
- <p class="dit">Huit livres, huit couvertures. Chacun les retrouve là où il cherche déjà ses documents. Touchez une image pour l'agrandir.</p>
+ <p class="dit">Six livres, six couvertures. Chacun les retrouve là où il cherche déjà ses documents. Touchez une image pour l'agrandir.</p>
  <div class="file tels pleins" tabindex="0" aria-label="Le catalogue sur téléphone" data-f="tels"></div>
  <div class="file ordis pleins" tabindex="0" aria-label="Le catalogue sur ordinateur" data-f="ordis"></div>
 </div>
@@ -105,7 +105,7 @@ dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width
 
 <section id="jouer"><div class="l">
  <h2>Jouer</h2>
- <p class="dit">Le même livre, en jeu. L'élève révise seul à la maison, avec Bilal et Khadija. Ici : Les lettres, leçon 2. Seul le Coran complet n'a pas de jeu : il se lit.</p>
+ <p class="dit">Le même livre, en jeu. L'élève révise seul à la maison, avec Bilal et Khadija. Ici : Apprendre à lire, leçon 2. Seul le Coran complet n'a pas de jeu : il se lit.</p>
  <h3>Ce que l'élève fait</h3>
  <div class="jeu" data-f="jeu"></div>
  <h3>Ce qu'il gagne, et ce que voit le parent</h3>
@@ -129,16 +129,16 @@ dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width
 <script>
 {
 const F={
- tels:[['cat-eleve-tel','L\'élève','« Continuer » en haut, ses huit livres dessous.',824,1830,'cat-eleve-tel-entier'],['cat-famille-tel','La famille','Pour chaque enfant, la leçon où il en est.',824,1830],['cat-prof-tel','L\'enseignant','Les mêmes livres qu\'en salle, et où chaque classe s\'est arrêtée.',824,1830]],
- ordis:[['cat-eleve-ordi','L\'élève, sur ordinateur','Les livres à gauche, ce qui est à faire à droite.',2160,1350],['cat-famille-ordi','La famille, sur ordinateur','Les livres, et où en est l\'enfant choisi.',2160,1350],['cat-prof-ordi','L\'enseignant, sur ordinateur','Les huit livres d\'un coup d\'œil, la reprise à droite.',2160,1350]],
+ tels:[['cat-eleve-tel','L\'élève','« Continuer » en haut, ses six livres dessous.',824,1830,'cat-eleve-tel-entier'],['cat-famille-tel','La famille','Pour chaque enfant, la leçon où il en est.',824,1830],['cat-prof-tel','L\'enseignant','Les mêmes livres qu\'en salle, et où chaque classe s\'est arrêtée.',824,1830]],
+ ordis:[['cat-eleve-ordi','L\'élève, sur ordinateur','Les livres à gauche, ce qui est à faire à droite.',2160,1350],['cat-famille-ordi','La famille, sur ordinateur','Les livres, et où en est l\'enfant choisi.',2160,1350],['cat-prof-ordi','L\'enseignant, sur ordinateur','Les six livres d\'un coup d\'œil, la reprise à droite.',2160,1350]],
  couvertures:[['couvertures','','',1720,1424]],
  langues:[['langue-fr','En français','',600,800],['langue-en','En anglais','',600,800],['langue-es','En espagnol','',600,800],['langue-pt','En portugais','',600,800],['langue-ar','En arabe','',600,800]],
- lire:[['lire-lettres','Les lettres','Leçon 2, page 6',824,1784],['lire-ablutions','Les ablutions','Un geste par page',824,1784],['lire-priere','La prière','Le geste, puis la parole',824,1784],['lire-invocations','Les invocations','Une situation, une parole',824,1784],['lire-amma','Le Coran aux grands mots','Al-Fatiha et le juz \'Amma',824,1784]],
+ lire:[['lire-lettres','Apprendre à lire','Les lettres, leçon 2',824,1784],['lire-ablutions','Les ablutions','Un geste par page',824,1784],['lire-priere','La prière','Le geste, puis la parole',824,1784],['lire-invocations','Les invocations','Une situation, une parole',824,1784],['lire-amma','Le Coran aux grands mots','Al-Fatiha et le juz \'Amma',824,1784]],
  jeu:[['jeu-1','','1. Le phare est éteint. À lui de le rallumer.',780,1520],['jeu-2','','2. Il remet les points sur les lettres.',780,1520],['jeu-3','','3. Il place la langue pour bien la dire.',780,1520],['jeu-4','','4. Il trouve la lettre qui commence le mot.',780,1520],['jeu-5','','5. Il dessine la lettre du doigt.',780,1520],['jeu-6','','6. Il la retrouve dans un mot du Coran.',780,1520]],
  gagne:[['gagne-1','Le phare s\'allume','Une fenêtre à chaque réussite sans aide. Ce qui résiste revient avant la fin.',780,1520],['gagne-2','Ses lettres s\'allument','Quatre sur vingt-huit. Jamais de note, jamais de classement.',780,1520],['parent-tel','Le parent voit où il en est','Lettre par lettre : « Acquis » ou « À renforcer ». L\'enseignante reçoit la même liste.',824,1830]],
  prof:[['salle-prof','L\'écran de l\'enseignant','Au milieu, la page partagée. À droite, sa Bibliothèque.',2160,1350]],
  eleves:[['salle-eleve-ordi','L\'élève, sur ordinateur','La même page, en grand.',2160,1350],['salle-eleve-tel','L\'élève, sur téléphone','La page suit l\'enseignant toute seule.',780,1688]]};
-const fig=([n,t,s,w,h,g])=>`<figure><button class="v" data-g="${g||n}" aria-label="Agrandir : ${t||s||'les huit couvertures'}"><img src="images/${n}.webp" alt="${t||s||'Les huit couvertures'}" width="${w}" height="${h}" loading="lazy" decoding="async"></button>${t||s?`<figcaption>${t?`<b>${t}</b>`:''}${s}</figcaption>`:''}</figure>`;
+const fig=([n,t,s,w,h,g])=>`<figure><button class="v" data-g="${g||n}" aria-label="Agrandir : ${t||s||'les six couvertures'}"><img src="images/${n}.webp" alt="${t||s||'Les six couvertures'}" width="${w}" height="${h}" loading="lazy" decoding="async"></button>${t||s?`<figcaption>${t?`<b>${t}</b>`:''}${s}</figcaption>`:''}</figure>`;
 for(const z of document.querySelectorAll('[data-f]'))z.innerHTML=F[z.dataset.f].map(fig).join('');
 
 /* agrandir */
@@ -154,7 +154,7 @@ const NOMS=/*NOMS*/[],LG=[['fr','Français'],['en','Anglais'],['es','Espagnol'],
 const Li=document.getElementById('liste'),Et=document.getElementById('etat'),Tb=document.getElementById('tout-bon'),R={},att=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('trop long')),ms))]),lire=k=>{try{return localStorage.getItem('nom-'+k)||''}catch(e){return''}},noter=(k,v)=>{try{v?localStorage.setItem('nom-'+k,v):localStorage.removeItem('nom-'+k)}catch(e){}};
 Li.innerHTML=NOMS.map(n=>`<article id="n-${n.k}"><img src="images/livre-${n.k}.webp" alt="" width="240" height="320" loading="lazy"><h3 lang="ar" dir="rtl">${n.titre}</h3><dl>${LG.map(([l,t])=>`<dt>${t}</dt><dd${l==='ar'?' lang="ar" dir="rtl"':` lang="${l}"`}>${n[l]}</dd>`).join('')}${n.dedans?`<dt>Image</dt><dd lang="ar" dir="rtl">${n.dedans}</dd>`:''}</dl><p class="dit2" hidden></p><div class="bas"><button class="bt" data-a="bon" aria-pressed="false">${COCHE}C'est bon</button><button class="bt" data-a="corriger" aria-pressed="false" aria-expanded="false">${CRAYON}À corriger</button></div></article>`).join('');
 const base=(async()=>{try{return window.claude?await claude.use('db'):null}catch(e){return null}})(),art=k=>document.getElementById('n-'+k);
-const peindre=k=>{const a=art(k),r=R[k],p=a.querySelector('.dit2');a.querySelector('[data-a=bon]').setAttribute('aria-pressed',r?.etat==='bon');a.querySelector('[data-a=corriger]').setAttribute('aria-pressed',r?.etat==='corriger');p.hidden=r?.etat!=='corriger';p.textContent=r?.etat==='corriger'?'Votre correction\u00a0: '+(r.texte||''):'';const n=NOMS.filter(x=>R[x.k]).length;Tb.hidden=n===NOMS.length;if(n)Et.textContent=n===NOMS.length?'Les huit noms sont relus. Merci.':`${n} nom${n>1?'s':''} sur huit relu${n>1?'s':''}.`};
+const peindre=k=>{const a=art(k),r=R[k],p=a.querySelector('.dit2');a.querySelector('[data-a=bon]').setAttribute('aria-pressed',r?.etat==='bon');a.querySelector('[data-a=corriger]').setAttribute('aria-pressed',r?.etat==='corriger');p.hidden=r?.etat!=='corriger';p.textContent=r?.etat==='corriger'?'Votre correction\u00a0: '+(r.texte||''):'';const n=NOMS.filter(x=>R[x.k]).length;Tb.hidden=n===NOMS.length;if(n)Et.textContent=n===NOMS.length?'Les six noms sont relus. Merci.':`${n} nom${n>1?'s':''} sur six relu${n>1?'s':''}.`};
 const garder=async(k,v)=>{const d=await att(base,10000);if(!d)throw new Error('absent');const x={...v,quand:new Date().toISOString()};await att(d.doc('noms/'+k).set(x),10000);R[k]=x;peindre(k)};
 const rate=()=>{Et.textContent='Je n\'ai pas pu l\'enregistrer. Votre texte est gardé ici\u00a0; réessayez, ou écrivez-le-moi dans la conversation.'};
 const ouvrir=k=>{const a=art(k);if(a.querySelector('form'))return;a.querySelector('[data-a=corriger]').setAttribute('aria-expanded','true');const f=document.createElement('form');f.innerHTML=`<label for="t-${k}">Le bon nom, ou ce qui ne va pas</label><textarea id="t-${k}" name="correction"></textarea><div class="bas"><button class="bt" aria-pressed="true">Envoyer</button><button type="button" class="bt" data-a="fermer">Fermer</button></div>`;a.append(f);const z=f.querySelector('textarea');z.value=lire(k)||(R[k]?.etat==='corriger'?R[k].texte:'')||'';z.oninput=()=>noter(k,z.value);z.focus();f.onsubmit=async e=>{e.preventDefault();const t=z.value.trim();if(!t){z.focus();return}const b=f.querySelector('button');b.disabled=true;b.textContent='J\'envoie…';try{await garder(k,{etat:'corriger',texte:t});noter(k,'');fermer(k)}catch(e){rate();b.disabled=false;b.textContent='Envoyer'}}};
