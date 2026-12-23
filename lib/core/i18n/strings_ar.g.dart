@@ -5130,8 +5130,8 @@ class _Traductions$salle$microAttente$ar extends Traductions$salle$microAttente$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get phrase => 'سيُفتح ميكروفونك عند حضور معلمك.';
-	@override String get phraseTutoie => 'سيُفتح ميكروفونك عند حضور معلمك.';
+	@override String get phrase => 'يمكنك فتح ميكروفونك حين يحضر معلمك.';
+	@override String get phraseTutoie => 'يمكنك فتح ميكروفونك حين يحضر معلمك.';
 	@override String get guidee => 'ميكروفونك ينتظر معلمك.';
 	@override String get pause => 'استراحة: يعود ميكروفونك عند استئناف الحصة.';
 	@override String get pauseTutoie => 'استراحة: يعود ميكروفونك عند استئناف الحصة.';

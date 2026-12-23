@@ -4264,8 +4264,8 @@ class _Traductions$salle$microAttente$en extends Traductions$salle$microAttente$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get phrase => 'Your microphone will open when your teacher is here.';
-	@override String get phraseTutoie => 'Your microphone will open when your teacher is here.';
+	@override String get phrase => 'You can turn on your microphone once your teacher is here.';
+	@override String get phraseTutoie => 'You can turn on your microphone once your teacher is here.';
 	@override String get guidee => 'Your microphone is waiting for your teacher.';
 	@override String get pause => 'Break: your microphone comes back when the class resumes.';
 	@override String get pauseTutoie => 'Break: your microphone comes back when the class resumes.';

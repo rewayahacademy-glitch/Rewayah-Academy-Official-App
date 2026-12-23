@@ -8,8 +8,6 @@ Suite du relevé `00-CE-QUE-JE-VOIS.md`. Ordre du pilote du 23/12.
   d'essai, caméra et micro factices.
 - **« En direct » reste écrit** en petite pastille chez la famille et chez l'enfant, dès l'heure du cours, même sans enseignant. Hors de
   la salle, l'application ne sait pas s'il est entré : il faudrait que le serveur le dise.
-- **« Votre micro s'ouvrira quand votre enseignant sera là »**, dans la salle, n'est pas exact : l'élève doit l'ouvrir lui-même (D-008).
-  Phrase décidée avant, non touchée.
 - Les phrases du remplacement (« un remplaçant est recherché ») existaient déjà dans la salle. Elles sont vérifiées par des tests, pas
   revues à l'écran.
 
@@ -22,6 +20,7 @@ Suite du relevé `00-CE-QUE-JE-VOIS.md`. Ordre du pilote du 23/12.
 | G3 | « Séance en direct » et « Votre enseignant arrive bientôt », sans enseignant | « C'est l'heure du cours » à l'accueil ; « Votre enseignant n'est pas encore en classe » dans la salle. Aucun délai | 05, 06 |
 | G4 | « La salle n'est pas encore ouverte » au-dessus de « La salle est ouverte » | Une seule phrase, la vraie | 07 |
 | G5 | « Sans appareil connecté, Yasmine ne pourra pas entrer en classe » | « À l'heure du cours, Yasmine peut entrer depuis cet appareil, avec vous. Pour utiliser un autre appareil, connectez-le ici. » | 08, 09 |
+| Micro | Dans la salle : « Votre micro s'ouvrira quand votre enseignant sera là », alors qu'il doit l'ouvrir lui-même | « Vous pourrez ouvrir votre micro quand votre enseignant sera là. » (accord du pilote, 23/12) | 06 |
 | E10 | L'élève découvrait dans la salle que son micro était fermé | Avant d'entrer, sous l'essai du micro : « Votre micro reste fermé à l'entrée. Vous pourrez l'ouvrir quand votre enseignant sera là. » | |
 
 ## Les décisions derrière
@@ -34,11 +33,11 @@ Suite du relevé `00-CE-QUE-JE-VOIS.md`. Ordre du pilote du 23/12.
 
 ## Ce qui bouge par rapport à l'application actuelle
 
-| Élément | Bouge ? | Pourquoi |
-| :-- | :-- | :-- |
-| « Rejoindre » de l'élève adulte, au téléphone | Oui, du bas de la carte au bas de l'écran, salle ouverte seulement | Ordre du pilote : « seul « Rejoindre » doit cesser d'être caché par la barre du bas » |
-| La même chose sur tablette et ordinateur | Non | |
-| Carte du cours annulé | S'ajoute au-dessus de « Prochaine séance », le jour même seulement | G1 |
-| Tout le reste | Non | |
+| Élément | Avant | Après | Pourquoi |
+| :-- | :-- | :-- | :-- |
+| « Rejoindre » de l'élève adulte, au téléphone, salle ouverte | En bas de la carte de la séance ; sur un téléphone de 390 x 844, caché par la barre du bas | Posé juste au-dessus de la barre du bas, visible sans défiler ; la carte garde sa phrase, sans second bouton (image 01) | Ordre du pilote : « seul « Rejoindre » doit cesser d'être caché par la barre du bas ». À montrer au directeur avec B, C et D |
+| « Rejoindre », tablette, ordinateur, téléphone couché | Dans la carte | Dans la carte, inchangé (image 04) | |
+| Carte du cours annulé | Absente | Au-dessus de « Prochaine séance », le jour même seulement (images 02, 03) | G1 |
+| Tout le reste | | Inchangé | |
 
 Images : `docs/current/captures/E2E/ELEVE-FAMILLE-GRAVES/`.

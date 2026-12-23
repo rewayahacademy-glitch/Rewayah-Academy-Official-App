@@ -532,8 +532,8 @@
     },
     "retourner": "Retourner dans la salle",
     "microAttente": {
-      "phrase": "Votre micro s'ouvrira quand votre enseignant sera là.",
-      "phraseTutoie": "Ton micro s'ouvrira quand ton enseignant sera là.",
+      "phrase": "Vous pourrez ouvrir votre micro quand votre enseignant sera là.",
+      "phraseTutoie": "Tu pourras ouvrir ton micro quand ton enseignant sera là.",
       "guidee": "Ton micro attend ton enseignant.",
       "pause": "Pause : votre micro revient à la reprise.",
       "pauseTutoie": "Pause : ton micro revient à la reprise.",

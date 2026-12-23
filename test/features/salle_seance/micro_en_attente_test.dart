@@ -20,8 +20,9 @@ import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 import '../../capture/outil_capture.dart';
 import '../../support/demo/seance_demo.dart';
 
-const String _vous = 'Votre micro s\'ouvrira quand votre enseignant sera là.';
-const String _tu = 'Ton micro s\'ouvrira quand ton enseignant sera là.';
+const String _vous =
+    'Vous pourrez ouvrir votre micro quand votre enseignant sera là.';
+const String _tu = 'Tu pourras ouvrir ton micro quand ton enseignant sera là.';
 const String _guidee = 'Ton micro attend ton enseignant.';
 
 final Finder _statut = find.byKey(
@@ -166,7 +167,7 @@ void main() {
       await LocaleSettings.setLocale(AppLocale.ar);
       expect(
         _vue(RoleSeance.eleve, tutoiement: false).texteMicroEnAttente,
-        'سيُفتح ميكروفونك عند حضور معلمك.',
+        'يمكنك فتح ميكروفونك حين يحضر معلمك.',
       );
       expect(
         _vue(RoleSeance.guidee).texteMicroEnAttente,

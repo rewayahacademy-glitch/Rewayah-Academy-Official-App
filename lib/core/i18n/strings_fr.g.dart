@@ -8135,11 +8135,11 @@ class Traductions$salle$microAttente$fr {
 
 	// Translations
 
-	/// fr: 'Votre micro s'ouvrira quand votre enseignant sera là.'
-	String get phrase => 'Votre micro s\'ouvrira quand votre enseignant sera là.';
+	/// fr: 'Vous pourrez ouvrir votre micro quand votre enseignant sera là.'
+	String get phrase => 'Vous pourrez ouvrir votre micro quand votre enseignant sera là.';
 
-	/// fr: 'Ton micro s'ouvrira quand ton enseignant sera là.'
-	String get phraseTutoie => 'Ton micro s\'ouvrira quand ton enseignant sera là.';
+	/// fr: 'Tu pourras ouvrir ton micro quand ton enseignant sera là.'
+	String get phraseTutoie => 'Tu pourras ouvrir ton micro quand ton enseignant sera là.';
 
 	/// fr: 'Ton micro attend ton enseignant.'
 	String get guidee => 'Ton micro attend ton enseignant.';

@@ -720,7 +720,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     setState(() => _hauteurBasScene = h);
   }
 
-  /// « votre micro s'ouvrira quand votre enseignant sera la » doit pouvoir se
+  /// « vous pourrez ouvrir votre micro quand votre enseignant sera la » doit pouvoir se
   /// lire. Les commandes restent visibles [AppMouvement.ilePassage] quand la
   /// phrase apparait, puis suivent le masquage habituel.
   bool _microAttente = false;
