@@ -8,9 +8,10 @@ Demande du directeur (23/12), après les cartes de l'enseignant : « c'est pas m
 - **Les données existent déjà** : la page où l'on reprend, l'étape, les sourates validées, « A suivi » ou « À renforcer », le travail
   donné. Le serveur les donne déjà à l'élève et au parent. Seul « Votre enseignant est en classe » demande une migration, celle de sa
   propre PR.
-- **Mais elles sont presque vides aujourd'hui.** Totaux lus en production le 23/12 : 5 classes ouvertes, 4 ont une page de reprise ; 7
-  élèves ont une étape ; **2 points de fin de séance seulement**. Tant que les enseignants ne remplissent pas ce point, le parent ne lira
-  pas « Yasmine a suivi ». La carte se tait alors : elle n'invente pas.
+- **Elles se remplissent avec les séances.** Une classe qui débute n'a ni page de reprise ni « Yasmine a suivi ». La carte se tait alors :
+  elle n'invente pas.
+- **La vignette violette est la couverture du Coran déjà présente dans l'application** (Bibliothèque et salle), reprise telle quelle : une
+  couverture, jamais une page redessinée.
 - « Réviser » et « Ouvrir la page » mènent au Coran de l'application, qui existe. Aucun son n'est promis.
 
 ## Les trois idées (image 01)
@@ -30,7 +31,8 @@ Demande du directeur (23/12), après les cartes de l'enseignant : « c'est pas m
   qu'ils peuvent relire **ensemble** avant le cours.
 - **L'enfant sur son appareil** : trois choses seulement. Dans combien de temps, si son enseignant est là, et ses sourates validées, une par
   une. À « tu », sans date, sans mot de reproche.
-- **Sur ordinateur** (1440), deux colonnes : la colonne de droite, vide aujourd'hui, porte le chemin. Pas de carte de téléphone étirée.
+- **Sur ordinateur** (1440), deux cartes de même hauteur : à gauche, le rendez-vous, avec « On reprend » et « À revoir » côte à côte ; à
+  droite, le chemin. Pas de carte de téléphone étirée.
 
 ## Ce que la carte ne dit jamais
 
@@ -39,7 +41,11 @@ renforcer ». Les mots sont ceux de l'académie : « sourates validées », « A
 
 ## Tous les états (image 04)
 
-Plus tard dans la semaine ; enseignant pas encore là ; à renforcer ; première séance ; étape sans sourate (les trois premières étapes
+**L'enseignant n'est pas encore là** : la carte dit quoi faire. « Vous pouvez déjà entrer et l'attendre dans la salle. » À l'enfant : « Tu peux
+déjà entrer et l'attendre. » C'est vrai : la salle s'ouvre à l'élève 5 minutes avant, que l'enseignant y soit ou non. Avant l'ouverture,
+cette phrase ne s'écrit pas ; si un remplaçant est cherché ou arrive, sa phrase la remplace.
+
+Les autres : plus tard dans la semaine ; à renforcer ; première séance ; étape sans sourate (les trois premières étapes
 n'en ont pas : le chemin montre alors les quatre étapes) ; annulée. À quoi s'ajoutent, comme aujourd'hui : chargement, hors connexion (la
 dernière lecture reste, sauf « est en classe »), erreur avec « Réessayer ». Une ligne sans donnée disparaît ; si tout manque, il reste
 l'heure et l'enseignant.
@@ -51,7 +57,8 @@ l'heure et l'enseignant.
 | Nom de la classe et enseignant (adulte) | Au-dessus de la carte, avec un grand portrait | Une ligne dans la carte |
 | « 4 élèves sur 6 places » (adulte) | Sous l'enseignant | Enlevé : c'est une information de vente, il est déjà inscrit |
 | Heure | Petite, à droite | En grand, à gauche |
-| Heure de La Mecque, durée | Dans la carte | Sur la page de la classe. **À décider** : la règle demande l'heure de La Mecque « en second » ; si elle doit rester ici, elle tient en une ligne sous l'heure |
+| Heure de La Mecque | Dans la carte | Une ligne discrète sous l'heure (retenu par le pilote) |
+| Durée | Dans la carte | Sur la page de la classe |
 | « Tablette ou ordinateur conseillé » | Toujours affiché | Seulement avant le jour du cours |
 | « Parcours à personnaliser » | Au-dessus de la séance | Sous le chemin, tant qu'il reste à faire |
 | « Avant le prochain cours » | Une carte à part | Sa première tâche passe dans la carte du rendez-vous ; les autres restent où elles sont |
@@ -59,8 +66,7 @@ l'heure et l'enseignant.
 | « Dernière séance » (parent) | Une carte plus bas | Une ligne dans la carte, qui ouvre la même page |
 | Bibliothèque, messages, paiements, sélecteur d'enfants, couleurs de chaque profil | | Inchangés |
 
-## À décider
+## Où en est la décision
 
-1. La 1 avec le chemin, ou une autre ?
-2. L'heure de La Mecque : dans la carte, ou sur la page de la classe ? Je recommande une ligne discrète dans la carte.
-3. L'ordre des 17 sourates du chemin est celui du programme. Je le reprends tel quel.
+- Le pilote retient la 1 avec le chemin, l'heure de La Mecque en une ligne, et l'ordre des 17 sourates du programme.
+- **Rien ne se code avant le oui du directeur.**
