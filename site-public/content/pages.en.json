@@ -2173,7 +2173,7 @@
    "title": "Terms of use and sale | Rewayah Academy",
    "description": "The rules for using the service and for the sale of Rewayah Academy courses.",
    "h1": "Terms of use and sale",
-   "intro": "Version 2026-11-v2, text of 6 November 2026. These terms apply as soon as you create an account or enrol a student. Read them in full; they are short.",
+   "intro": "Version 2026-12-v1, text of 23 December 2026. These terms apply as soon as you create an account or enrol a student. Read them in full; they are short.",
    "sections": [
     {
      "id": "s1",
@@ -2181,7 +2181,7 @@
      "paragraphs": [
       "Rewayah Academy offers Quran classes by video. Each student is placed in a Class: a small number of students, a recurring schedule and an appointed teacher.",
       "There are two plans: the child plan, from 6 to 17 years old, and the adult plan, from 18 years old. No minor is placed in an adult Class.",
-      "A Class opens when enough students are enrolled. Until then, you are on the waiting list and nothing is charged."
+      "A Class opens when enough students are enrolled. You pay for the first month with your request for a time slot: it is kept for the student and only starts with the first lesson."
      ]
     },
     {
@@ -2212,8 +2212,8 @@
      "id": "s4",
      "title": "Prices and payment",
      "paragraphs": [
-      "Prices are shown on the Prices page and in the app, when you choose a plan. They are in US dollars and before tax.",
-      "Each month is a separate purchase: you pay for it yourself in the app. Discounts are calculated by the system on the household’s invoice.",
+      "Prices are shown on the Prices page of the website. They are in US dollars and before tax. You see the exact amount before each payment.",
+      "Each month is a separate purchase. Nothing is charged automatically: you make each payment yourself. Discounts are calculated by the system on the household’s invoice.",
       "Payment goes through a payment provider.",
       "There is no free trial. You pay at the start. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
       "To stop, get a refund or pay late, see the Cancellation and refund text."
@@ -2269,7 +2269,7 @@
    "title": "Cancellation and refund | Rewayah Academy",
    "description": "Stopping, getting a refund, and what happens if a payment does not arrive.",
    "h1": "Cancellation and refund",
-   "intro": "Version 2026-11-v2, text of 6 November 2026. You can stop whenever you want. Here is what is refunded, what is not, and what happens if a payment does not arrive.",
+   "intro": "Version 2026-12-v1, text of 23 December 2026. You can stop whenever you want. Here is what is refunded, what is not, and what happens if a payment does not arrive.",
    "sections": [
     {
      "id": "s1",
@@ -2295,7 +2295,7 @@
      "paragraphs": [
       "A missed place is not refunded: it is reserved for the student in a fixed Class.",
       "A session cancelled by the academy or by the teacher is replaced.",
-      "If the Class does not open because not enough students have enrolled, nothing is charged."
+      "If the Class does not open, or if you withdraw your request before the first lesson, the first month is refunded in full."
      ]
     },
     {

@@ -17261,7 +17261,7 @@
         "blocs": [
           "Rewayah Academy offers Quran classes by video. Each student is placed in a Class: a small number of students, a recurring timetable and an assigned Teacher.",
           "There are two plans: the child plan, from 6 to 17 years, and the adult plan, from 18 years. No minor shall be placed in an adults' Class.",
-          "A Class opens when enough students are registered. Until then, you are on the waiting list and nothing is invoiced."
+          "A Class opens when enough students are enrolled. You pay for the first month with your request for a time slot: it is kept for the student and only starts with the first lesson."
         ]
       },
       "s2": {
@@ -17283,8 +17283,8 @@
       "s4": {
         "titre": "4. Prices and payment",
         "blocs": [
-          "Prices appear on the Prices page and in the app, when choosing a plan. They are in US dollars and exclude tax.",
-          "Each month is a separate purchase: you pay for it yourself in the app. Discounts are calculated by the system on the household’s invoice.",
+          "Prices are shown on the Prices page of the website. They are in US dollars and before tax. You see the exact amount before each payment.",
+          "Each month is a separate purchase. Nothing is charged automatically: you make each payment yourself. Discounts are calculated by the system on the household’s invoice.",
           "Payment goes through a payment provider.",
           "There is no free trial. During the withdrawal period, which runs from payment, you are refunded what you paid, except for sessions already attended (see the Cancellation and refund text).",
           "Without payment, the student no longer has access to sessions or resources. Their space stays open to see their profile, their history and to pay.",
@@ -17340,7 +17340,7 @@
         "blocs": [
           "A missed place is not refunded: it is reserved for the student in a fixed Class.",
           "A session cancelled by the Academy or by the Teacher is replaced.",
-          "If the Class does not open for lack of registrations, nothing is invoiced."
+          "If the Class does not open, or if you withdraw your request before the first lesson, the first month is refunded in full."
         ]
       },
       "s4": {

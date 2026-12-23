@@ -2173,7 +2173,7 @@
    "title": "Condições de utilização e de venda | Rewayah Academy",
    "description": "As regras de utilização do serviço e de venda dos cursos da Rewayah Academy.",
    "h1": "Condições de utilização e de venda",
-   "intro": "Versão 2026-11-v2, texto de 6 de novembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as na íntegra: são curtas.",
+   "intro": "Versão 2026-12-v1, texto de 23 de dezembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as na íntegra: são curtas.",
    "sections": [
     {
      "id": "s1",
@@ -2181,7 +2181,7 @@
      "paragraphs": [
       "A Rewayah Academy oferece aulas de Alcorão por videochamada. Cada aluno é colocado numa Turma: um pequeno número de alunos, um horário recorrente e um professor fixo.",
       "Há duas fórmulas: a fórmula para crianças, dos 6 aos 17 anos, e a fórmula para adultos, a partir dos 18 anos. Nenhum menor é colocado numa Turma de adultos.",
-      "Uma Turma abre quando há alunos inscritos suficientes. Até lá, fica em lista de espera e nada é cobrado."
+      "Uma Turma abre quando há alunos inscritos suficientes. O primeiro mês paga-se com o pedido de horário: fica guardado para o aluno e só começa a contar na primeira aula."
      ]
     },
     {
@@ -2212,8 +2212,8 @@
      "id": "s4",
      "title": "Preço e pagamento",
      "paragraphs": [
-      "Os preços constam da página Preços e da aplicação, no momento de escolher uma fórmula. Estão em dólares americanos e sem impostos.",
-      "Cada mês é uma compra à parte: é a família que a paga na aplicação. Os descontos são calculados pelo sistema na fatura da família.",
+      "Os preços constam da página Preços do site. Estão em dólares americanos e sem impostos. O valor exato é mostrado antes de cada pagamento.",
+      "Cada mês é uma compra à parte. Nada é cobrado automaticamente: é a família que faz cada pagamento. Os descontos são calculados pelo sistema na fatura da família.",
       "O pagamento é feito através de um prestador de pagamentos.",
       "Não há aula experimental gratuita. O pagamento é feito no início. Se a aula não lhe convier, pode parar nos 14 dias seguintes ao pagamento: reembolsamos o que pagou, menos as sessões já frequentadas.",
       "Para parar, ser reembolsado ou pagar com atraso, ver o texto Cancelamento e reembolso."
@@ -2269,7 +2269,7 @@
    "title": "Cancelamento e reembolso | Rewayah Academy",
    "description": "Parar, ser reembolsado, e o que acontece se um pagamento não chegar.",
    "h1": "Cancelamento e reembolso",
-   "intro": "Versão 2026-11-v2, texto de 6 de novembro de 2026. Pode parar quando quiser. Eis o que é reembolsado, o que não é, e o que acontece se um pagamento não chegar.",
+   "intro": "Versão 2026-12-v1, texto de 23 de dezembro de 2026. Pode parar quando quiser. Eis o que é reembolsado, o que não é, e o que acontece se um pagamento não chegar.",
    "sections": [
     {
      "id": "s1",
@@ -2295,7 +2295,7 @@
      "paragraphs": [
       "Um lugar não utilizado não é reembolsado: está reservado para o aluno numa Turma fixa.",
       "Uma sessão cancelada pela academia ou pelo professor é substituída.",
-      "Se a Turma não abrir por falta de inscritos, nada é cobrado."
+      "Se a Turma não abrir, ou se retirar o pedido antes da primeira aula, o primeiro mês é-lhe devolvido por inteiro."
      ]
     },
     {
