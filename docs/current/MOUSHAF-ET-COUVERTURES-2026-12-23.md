@@ -56,6 +56,11 @@ Fabrique : `outils/couvertures/` (voir son `LISEZ-MOI.md`). Cinq styles pour le 
 - La police de son image ressemble à « خط الثلث المزخرف », partagée sur un forum sans licence écrite : elle n'est pas utilisée. Celle des couvertures, « Zakhrfa », vient du complexe du roi Fahd à Médine : usage, copie et diffusion libres,
   vente et modification interdites.
 
+## La page de maquettes, à montrer au directeur (23/12, 22 h UTC)
+
+https://claude.ai/artifact/QQLi96Ni3nwZV9itQMjUFc : le catalogue (élève, famille, enseignant ; téléphone et ordinateur), un livre à lire, le même en jeu, le livre partagé en classe, et quatre habillages de couvertures avec « Je choisis ce
+style ». Son choix se lit dans le document `choix/couvertures` de cette page. Ce qui est vrai et ce qui est dessiné, et comment la refaire : `outils/maquettes-livres/LISEZ-MOI.md`.
+
 ## Pas encore vérifié
 
 Un vrai téléphone ; une vraie salle avec deux appareils ; un écran d'ordinateur (l'essai garde le format du téléphone) ; la vitesse de la recherche sur un téléphone lent ; les grands textes à 200 %.

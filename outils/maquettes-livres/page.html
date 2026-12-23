@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vos livres, les maquettes</title>
+<meta name="claude:search" content="Maquettes en images des livres d'une académie de Coran dans son application : le catalogue avec huit couvertures, un livre à lire, le même livre en jeu, et le livre partagé en classe. On compare quatre habillages de couvertures et on en choisit un d'un toucher. Fond violet en tête, puis grandes captures de téléphone et d'ordinateur.">
+<style>
+@font-face{font-family:DM;src:url(polices/DMSans-Variable.ttf);font-weight:100 1000;font-display:swap}
+@font-face{font-family:PJ;src:url(polices/PlusJakartaSans-Variable.ttf);font-weight:200 800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#110E20);--ink:light-dark(#110E20,#F6F3FF);--doux:light-dark(#5B5670,#BDB6D4);--bande:light-dark(#F1EAFF,#1D1733);--violet:#8652E6;--profond:#4E2983;--lavande:#DCCAFD;--trait:light-dark(#DCCAFD,#3B2F5C);--lien:light-dark(#6538E4,#C9AEFF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 PJ,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:DM,system-ui,sans-serif;text-wrap:balance}
+h1{font-size:clamp(32px,6.4vw,52px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4.4vw,40px);line-height:1.1;font-weight:700}
+h3{font-size:21px;line-height:1.25;font-weight:650}
+.l{max-width:1240px;margin:0 auto;padding:0 16px}
+.tete{background:var(--profond);color:#fff;padding:22px 0 28px}.tete p{color:#E9DDFF;max-width:56ch;margin-top:10px}.tete .note{display:inline-block;background:#fff;color:#110E20;font-weight:650;font-size:14px;line-height:20px;padding:6px 14px;border-radius:999px;margin:0 0 14px}
+.quatre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.quatre a{display:block;color:#fff;text-decoration:none;border-radius:20px;background:#3A1F63;overflow:hidden}
+.quatre img{display:block;width:100%;height:auto;aspect-ratio:1/.98;object-fit:cover;object-position:50% 0}
+.quatre b{display:block;font:650 18px/24px DM,sans-serif;padding:10px 14px 0}.quatre span{display:block;font-size:14px;line-height:19px;color:#E0D1FF;padding:1px 14px 12px}
+section{padding:44px 0 8px}section .dit{color:var(--doux);max-width:62ch;margin-top:8px}
+section h3{margin:32px 0 4px}
+.file{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -16px 0;padding:0 16px 10px;scroll-padding:0 16px}
+.file figure{flex:none;scroll-snap-align:start}.tels figure{width:min(66vw,280px)}.ordis figure{width:min(88vw,600px)}
+figure button.v{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:20px}
+figure img{display:block;width:100%;height:auto;border-radius:20px;outline:1px solid var(--trait)}
+.ordis img,.large img{border-radius:14px}
+figcaption{font-size:15px;line-height:21px;margin-top:10px;color:var(--doux)}figcaption b{display:block;color:var(--ink);font:650 17px/23px DM,sans-serif}
+.choix{background:var(--bande);margin-top:36px;padding:32px 0 36px}.choix h3{margin:0 0 4px;font-size:clamp(24px,3.6vw,32px)}
+.styles{display:grid;gap:28px;margin-top:20px}
+.styles article{display:flex;flex-direction:column}.styles figure img{outline:0}.styles h4{margin:14px 0 0;font:650 20px/26px DM,sans-serif}.styles p{color:var(--doux);font-size:15px;line-height:21px;flex:1}
+.ok{appearance:none;border:0;background:var(--violet);color:#fff;font:650 16px/20px PJ,sans-serif;min-height:52px;border-radius:999px;margin-top:14px;padding:0 22px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.ok[aria-pressed=true]{background:light-dark(#110E20,#F6F3FF);color:light-dark(#fff,#110E20)}.ok[disabled]{opacity:.65;cursor:default}
+.ok svg{width:20px;height:20px;flex:none}
+.etat{margin-top:18px;font-weight:600}
+.jeu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;margin-top:16px}.jeu figcaption{font-size:14.5px;line-height:20px;color:var(--ink)}
+.gagne{display:grid;gap:22px;margin-top:16px}.gagne figure{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:16px;align-items:center}.gagne figcaption{margin:0;font-size:16px;line-height:23px}
+.large{margin-top:18px}.duo{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:14px;margin-top:20px;align-items:start}.duo img{border-radius:12px}
+.vrai{background:var(--profond);color:#fff;margin-top:48px;padding:32px 0 40px}.vrai h2{font-size:26px}.vrai dl{margin:16px 0 0;display:grid;gap:14px}.vrai dt{font:650 17px/23px DM,sans-serif}.vrai dd{margin:2px 0 0;color:#E9DDFF;max-width:70ch}
+dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width:none;max-height:none;color:#fff}dialog::backdrop{background:#110E20}
+#zone{position:absolute;inset:0;overflow:auto;display:flex}#zone img{flex:none;margin:auto;display:block;max-width:100%;border-radius:0}
+#zone.haut img{max-width:min(100%,560px)}#zone.long img{height:78dvh;width:auto;max-width:none}
+#fermer{position:fixed;right:14px;bottom:18px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#110E20;font:650 16px/20px PJ,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:pointer}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}.tete :focus-visible,.vrai :focus-visible{outline-color:#fff}
+@media(min-width:760px){.l{padding:0 28px}.tete{padding:36px 0 40px}.quatre{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px}.file{margin-inline:-28px;padding-inline:28px;scroll-padding:0 28px;gap:20px}.styles{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}.jeu{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}.gagne{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.gagne figure{display:block}.gagne figcaption{margin-top:12px}.duo{grid-template-columns:minmax(0,3.1fr) minmax(0,1fr);gap:28px}section{padding-top:60px}}
+@media(min-width:1080px){.jeu{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}.tels.pleins,.ordis.pleins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin-inline:0;padding-inline:0;gap:28px}.tels.pleins figure,.ordis.pleins figure{width:auto}.tels.pleins button.v{max-width:300px;margin:0 auto}.tels.pleins figcaption{max-width:300px;margin-inline:auto}.tels.cinq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;margin-inline:0;padding-inline:0}.tels.cinq figure{width:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="tete"><div class="l">
+ <span class="note">Des maquettes : rien n'est encore en ligne</span>
+ <h1>Vos livres dans l'application</h1>
+ <p>On touche une couverture, le livre s'ouvre. Il se lit, il se joue, et l'enseignant le partage en classe.</p>
+ <nav class="quatre" aria-label="Les quatre maquettes">
+  <a href="#catalogue"><img src="images/style-conseil.webp" alt="Les couvertures des livres dans le catalogue" width="1720" height="1424" style="object-position:0 0"><b>Le catalogue</b><span>Huit couvertures</span></a>
+  <a href="#lire"><img src="images/lire-ablutions.webp" alt="Une page des ablutions à lire" width="824" height="1784"><b>Lire</b><span>Le texte, en grand</span></a>
+  <a href="#jouer"><img src="images/gagne-1.webp" alt="Le phare du jeu, allumé" width="780" height="1520"><b>Jouer</b><span>Il allume le phare</span></a>
+  <a href="#classe"><img src="images/salle-prof.webp" alt="L'écran de l'enseignant en classe" width="2160" height="1350" style="object-position:62% 0"><b>En classe</b><span>Tous sur la même page</span></a>
+ </nav>
+</div></header>
+
+<section id="catalogue"><div class="l">
+ <h2>Le catalogue</h2>
+ <p class="dit">Huit livres, huit couvertures. Chacun les retrouve là où il cherche déjà ses documents. Touchez une image pour l'agrandir.</p>
+ <div class="file tels pleins" tabindex="0" aria-label="Le catalogue sur téléphone" data-f="tels"></div>
+ <div class="file ordis pleins" tabindex="0" aria-label="Le catalogue sur ordinateur" data-f="ordis"></div>
+</div>
+<div class="choix" id="couvertures"><div class="l">
+ <h3>Quelle couverture gardez-vous ?</h3>
+ <p class="dit">Le même catalogue, habillé de quatre façons. Les titres sont en lettres ornées, comme sur votre image.</p>
+ <div class="styles"></div>
+ <p class="etat" id="etat" role="status"></p>
+</div></div></section>
+
+<section id="lire"><div class="l">
+ <h2>Lire</h2>
+ <p class="dit">Le texte seul, en grand. On tourne la page du doigt, et le livre rouvre là où l'élève s'est arrêté. Chaque livre a cette version.</p>
+ <div class="file tels cinq" tabindex="0" aria-label="Cinq livres ouverts" data-f="lire"></div>
+</div></section>
+
+<section id="jouer"><div class="l">
+ <h2>Jouer</h2>
+ <p class="dit">Le même livre, en jeu. L'élève révise seul à la maison, avec Bilal et Khadija. Ici : Les lettres, leçon 2. Seul le Coran complet n'a pas de jeu : il se lit.</p>
+ <h3>Ce que l'élève fait</h3>
+ <div class="jeu" data-f="jeu"></div>
+ <h3>Ce qu'il gagne, et ce que voit le parent</h3>
+ <div class="gagne" data-f="gagne"></div>
+</div></section>
+
+<section id="classe"><div class="l">
+ <h2>En classe</h2>
+ <p class="dit">L'enseignant ouvre sa Bibliothèque et touche un livre : toute la classe est sur la même page. Il tourne la page, il pointe un mot, il écrit dessus.</p>
+ <div class="large" data-f="prof"></div>
+ <div class="duo" data-f="eleves"></div>
+</div></section>
+
+<footer class="vrai"><div class="l"><h2>Ce qui est vrai, ce qui est dessiné</h2>
+<dl><div><dt>Vrai, pris à l'écran</dt><dd>Les pages des livres, le jeu, l'écran de classe. Ils marchent dans nos essais, sur une copie à part.</dd></div>
+<div><dt>Dessiné</dt><dd>Le catalogue avec les nouvelles couvertures, l'écran du parent, et les couvertures posées dans la Bibliothèque de la classe.</dd></div>
+<div><dt>Inventé pour l'exemple</dt><dd>Les prénoms, les classes et les heures.</dd></div>
+<div><dt>Vos deux accords attendus</dt><dd>La couverture, ici. Et les titres arabes des livres, avec les textes à relire.</dd></div></dl></div></footer>
+
+<dialog id="grand" aria-label="Image agrandie"><div id="zone"><img alt=""></div><button id="fermer">Fermer</button></dialog>
+<script>
+{
+const F={
+ tels:[['cat-eleve-tel','L\'élève','« Continuer » en haut, ses huit livres dessous.',824,1830,'cat-eleve-tel-entier'],['cat-famille-tel','La famille','Pour chaque enfant, la leçon où il en est.',824,1830],['cat-prof-tel','L\'enseignant','Les mêmes livres qu\'en salle, et où chaque classe s\'est arrêtée.',824,1830]],
+ ordis:[['cat-eleve-ordi','L\'élève, sur ordinateur','Les livres à gauche, ce qui est à faire à droite.',2160,1350],['cat-famille-ordi','La famille, sur ordinateur','Les livres, et où en est l\'enfant choisi.',2160,1350],['cat-prof-ordi','L\'enseignant, sur ordinateur','Les huit livres d\'un coup d\'œil, la reprise à droite.',2160,1350]],
+ lire:[['lire-lettres','Les lettres','Leçon 2, page 6',824,1784],['lire-ablutions','Les ablutions','Un geste par page',824,1784],['lire-priere','La prière','Le geste, puis la parole',824,1784],['lire-invocations','Les invocations','Une situation, une parole',824,1784],['lire-amma','Le Coran aux grands mots','Al-Fatiha et le juz \'Amma',824,1784]],
+ jeu:[['jeu-1','','1. Le phare est éteint. À lui de le rallumer.',780,1520],['jeu-2','','2. Il remet les points sur les lettres.',780,1520],['jeu-3','','3. Il place la langue pour bien la dire.',780,1520],['jeu-4','','4. Il trouve la lettre qui commence le mot.',780,1520],['jeu-5','','5. Il dessine la lettre du doigt.',780,1520],['jeu-6','','6. Il la retrouve dans un mot du Coran.',780,1520]],
+ gagne:[['gagne-1','Le phare s\'allume','Une fenêtre à chaque réussite sans aide. Ce qui résiste revient avant la fin.',780,1520],['gagne-2','Ses lettres s\'allument','Quatre sur vingt-huit. Jamais de note, jamais de classement.',780,1520],['parent-tel','Le parent voit où il en est','Lettre par lettre : « Acquis » ou « À renforcer ». L\'enseignante reçoit la même liste.',824,1830]],
+ prof:[['salle-prof','L\'écran de l\'enseignant','Au milieu, la page partagée. À droite, sa Bibliothèque.',2160,1350]],
+ eleves:[['salle-eleve-ordi','L\'élève, sur ordinateur','La même page, en grand.',2160,1350],['salle-eleve-tel','L\'élève, sur téléphone','La page suit l\'enseignant toute seule.',780,1688]]};
+const fig=([n,t,s,w,h,g])=>`<figure><button class="v" data-g="${g||n}" aria-label="Agrandir : ${t||s}"><img src="images/${n}.webp" alt="${t||s}" width="${w}" height="${h}" loading="lazy" decoding="async"></button><figcaption>${t?`<b>${t}</b>`:''}${s}</figcaption></figure>`;
+for(const z of document.querySelectorAll('[data-f]'))z.innerHTML=F[z.dataset.f].map(fig).join('');
+
+const S=[['conseil','Mon conseil','La reliure pour les deux Corans, le jardin pour les six autres : le Coran se distingue tout de suite.'],['reliure','La reliure','Un médaillon et des coins ornés, comme un Coran relié.'],['jardin','Le jardin','Un cadre fleuri, clair et doux.'],['lettre','La grande lettre','Le titre arabe prend toute la place. Le plus lisible en petit.']];
+const COCHE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>';
+document.querySelector('.styles').innerHTML=S.map(([k,t,s])=>`<article><figure><button class="v" data-g="style-${k}" aria-label="Agrandir : ${t}"><img src="images/style-${k}.webp" alt="Les huit couvertures, style ${t}" width="1720" height="1424" loading="lazy" decoding="async"></button></figure><h4>${t}</h4><p>${s}</p><button class="ok" id="ok-${k}" data-k="${k}" aria-pressed="false">Je choisis ce style</button></article>`).join('');
+
+/* agrandir */
+const D=document.getElementById('grand'),Z=document.getElementById('zone'),I=Z.querySelector('img');
+document.addEventListener('click',e=>{const b=e.target.closest('button.v');if(!b)return;const p=b.querySelector('img');I.src=`images/${b.dataset.g}.webp`;I.alt=p.alt;const large=p.width>p.height;Z.className=large?(innerWidth<760?'long':''):'haut';D.showModal();Z.scrollTo(0,0)});
+document.getElementById('fermer').onclick=()=>D.close();Z.onclick=e=>{if(e.target===Z)D.close()};
+
+/* les flèches du clavier sur les rangées */
+for(const f of document.querySelectorAll('.file'))f.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();f.scrollBy({left:(e.key==='ArrowRight'?1:-1)*f.clientWidth*.7,behavior:'smooth'})}};
+
+/* le choix, gardé sur la page */
+const etat=document.getElementById('etat'),B=[...document.querySelectorAll('.ok')];let choisi=null,db=null,occupe=false;
+const peindre=(k,attente)=>B.forEach(b=>{const ici=b.dataset.k===k;b.setAttribute('aria-pressed',ici&&!attente);b.disabled=!!attente;b.innerHTML=ici?(attente?'J\'enregistre…':COCHE+'Style choisi'):'Je choisis ce style'});
+const nom=k=>(S.find(x=>x[0]===k)||[])[1]||'';
+const attendre=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('trop long')),ms))]);
+const base=(async()=>{try{return window.claude?await claude.use('db'):null}catch(e){return null}})();
+base.then(d=>{db=d;if(!d)return;d.doc('choix/couvertures').onSnapshot(s=>{if(occupe||!s.exists)return;const v=s.data();if(!nom(v.style))return;choisi=v.style;peindre(choisi);etat.textContent=`Votre choix : ${nom(choisi)}. Vous pouvez encore changer.`},()=>{})});
+B.forEach(b=>b.onclick=async()=>{const k=b.dataset.k;if(occupe||k===choisi)return;occupe=true;peindre(k,true);etat.textContent='';
+ try{const d=db||await attendre(base,10000);if(!d)throw new Error('absent');await attendre(d.doc('choix/couvertures').set({style:k,nom:nom(k),quand:new Date().toISOString()}),10000);choisi=k;etat.textContent=`C'est noté : ${nom(k)}. Vous pouvez encore changer.`}
+ catch(e){etat.textContent=`Je n'ai pas pu l'enregistrer. Écrivez-moi simplement « ${nom(k)} » dans la conversation.`}
+ occupe=false;peindre(choisi)});
+}
+</script></body></html>

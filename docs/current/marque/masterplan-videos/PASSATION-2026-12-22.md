@@ -86,6 +86,8 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
   changement du plan : `drive.py --dates` (marche en tête du fichier).
 - **L'adresse TikTok d'une vidéo** : la lire dans `publicUrl`, quand Metricool dit `PUBLISHED`. Tant qu'il dit `AWAITING_CONFIRMATION`, le numéro qu'il montre est provisoire et faux. Erreur du 23/12 : la 75 était en ligne depuis
   18 h 31 ; je l'ai crue absente pendant une heure, parce que je surveillais ce numéro provisoire.
+- **La page de maquettes des livres** (23/12, demandée par le directeur : « j'attends toujours les maquettes pour les livres y compris le catalogue ») : https://claude.ai/artifact/QQLi96Ni3nwZV9itQMjUFc. Lire `choix/couvertures` avec les
+  autres choix ; puis exporter les huit couvertures (1500 sur 2000) pour la session des supports. Les images servent aussi au film des parents (la fabrique les lit par leur nom). Détail : `outils/maquettes-livres/LISEZ-MOI.md`.
 - **Ranger la série au milieu des courtes** (demande du directeur, 23/12) : décisions du pilote et sources citées dans `RANGEMENT-SERIE-2026-12-23.md`. Aucune date : ne rien réserver, ne rien déplacer.
 - **Le dépôt GitHub est public**, et c'est voulu par le directeur : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
 - **Le contrôle des sons a deux machines** (23/12, 20 h 30) : une faute n'en est une que si les deux l'entendent. La première, seule, avait donné une fausse alerte sur l'adresse du site, corrigée auprès du directeur et de la mini-série.

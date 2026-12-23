@@ -1,0 +1,7 @@
+/* Les écrans « lire » : pris dans l'essai à toucher (outils/moushaf-essai). node lire.cjs <dossier de l'essai construit> <sortie> */
+const {chromium}=require('playwright'),fs=require('fs'),[,,D,OUT]=process.argv,T={html:'text/html',js:'text/javascript',json:'application/json',webp:'image/webp',woff2:'font/woff2',ttf:'font/ttf',otf:'font/otf'};
+const serveur=require('http').createServer((q,r)=>{const f=D+decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html');if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'text/plain'});r.end(fs.readFileSync(f))}).listen(0,'127.0.0.1');
+(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:412,height:892},hasTouch:true,isMobile:true,deviceScaleFactor:2,locale:'fr-FR'}),p=await c.newPage();
+ await p.goto(`http://127.0.0.1:${serveur.address().port}/`);await p.waitForSelector('.livre');await p.addStyleTag({content:'#essai{display:none!important}'});await p.waitForTimeout(400);
+ for(const [i,n,nom] of [[2,6,'lire-lettres'],[5,4,'lire-ablutions'],[1,2,'lire-amma'],[7,3,'lire-invocations'],[6,3,'lire-priere']]){await p.evaluate(()=>{montrer('biblio');biblio()});await p.locator('.livre').nth(i).tap();await p.waitForTimeout(600);await p.evaluate(n=>{nI=n;feuilleterI();const r=$('#rgi');r.max=D.livres[livreOuvert][0];r.value=n},n);await p.waitForTimeout(350);await p.screenshot({path:`${OUT}/${nom}.png`});console.log(nom)}
+ await b.close();serveur.close()})().catch(e=>{console.error(e);process.exit(1)});
