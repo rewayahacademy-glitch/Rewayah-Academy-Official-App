@@ -9,10 +9,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/attente_classe/modele_attente.dart'
+    show suivisAttenteProvider;
+import '../../core/fraicheur/avis_ephemere.dart' show avisEphemereProvider;
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/contre_proposition_famille.dart';
+import '../../core/offres/port_frise_demande.dart' show frisesDemandesProvider;
 import '../../core/offres/port_suivi_demandes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -39,6 +43,10 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
   bool _echec = false;
 
   Future<void> _repondre(bool accepte) async {
+    final ProviderContainer portee = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     setState(() {
       _enCours = accepte;
       _retour = null;
@@ -48,11 +56,16 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
       await ref
           .read(portContrePropositionProvider)
           .repondre(widget.demande.demandeId, accepte: accepte, cle: _cle);
+      final String dit = accepte ? t.cy.famille.acceptee : t.cy.famille.refusee;
+      // Le bloc s'en va a la relecture : l'avis redit la reponse, et le creneau
+      // accepte se lit sur la demande.
+      portee.read(avisEphemereProvider.notifier).reussite(dit);
+      portee
+        ..invalidate(suiviDemandesProvider)
+        ..invalidate(suivisAttenteProvider)
+        ..invalidate(frisesDemandesProvider);
       if (!mounted) return;
-      setState(
-        () => _retour = accepte ? t.cy.famille.acceptee : t.cy.famille.refusee,
-      );
-      ref.invalidate(suiviDemandesProvider);
+      setState(() => _retour = dit);
     } on Object catch (e) {
       if (!mounted) return;
       setState(() {
@@ -75,10 +88,7 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final k = t.cy.famille;
-    final String creneau = creneauEnMots(<JourHeure>[
-      for (int i = 0; i < c.jours.length; i++)
-        JourHeure(jour: c.jours[i], heure: c.heures[i], minute: c.minuteAu(i)),
-    ]);
+    final String creneau = creneauPropose(c);
     final bool repondu = _retour != null && !_echec;
     return Column(
       key: ValueKey<String>('demande-contre-proposition-${d.demandeId}'),
@@ -167,4 +177,15 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
       ],
     );
   }
+}
+
+/// Les jours et les heures proposes, au milieu d'une phrase.
+String creneauPropose(ContrePropositionFamille c) {
+  final String s = creneauEnMots(<JourHeure>[
+    for (int i = 0; i < c.jours.length; i++)
+      JourHeure(jour: c.jours[i], heure: c.heures[i], minute: c.minuteAu(i)),
+  ]);
+  // Un nom de jour prend une minuscule en francais, pas en anglais.
+  if (LocaleSettings.currentLocale != AppLocale.fr || s.isEmpty) return s;
+  return s[0].toLowerCase() + s.substring(1);
 }

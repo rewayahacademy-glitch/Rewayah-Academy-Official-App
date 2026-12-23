@@ -23,10 +23,18 @@ class DepartCoursIndividuel {
     required this.prix,
     required this.dureeMinutes,
     required this.seancesParSemaine,
+    this.prixAdulte,
   });
 
-  /// Le prix par mois, hors taxes.
+  /// Le prix par mois d'un enfant, hors taxes.
   final Montant prix;
+
+  /// Celui d'un adulte ; nul sur un serveur qui n'a qu'un prix.
+  final Montant? prixAdulte;
+
+  /// Le prix de depart selon le public du cours.
+  Montant prixPour(TypePublicGroupe type) =>
+      type == TypePublicGroupe.adulte ? prixAdulte ?? prix : prix;
 
   /// La duree d'une seance.
   final int dureeMinutes;

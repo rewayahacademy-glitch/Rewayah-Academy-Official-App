@@ -49,16 +49,21 @@ import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/apparition_douce.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart' show parcoursFoyerProvider;
+import '../../core/planning/journee.dart' show seanceAnnuleeDuJour;
 import '../../core/planning/service_planning.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
+import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
+import '../../core/tc_groupe/concierge_seance.dart' show refusEntreeProvider;
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
+import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_gabarit.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
@@ -70,11 +75,14 @@ import '../../core/widgets/grille_bento.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../acces_finance/acces_finance.dart';
 import '../acces_finance/carte_acces_finance.dart';
+import '../accueil_famille/ancre_horloge_serveur.dart'
+    show horlogeAppareilProvider;
 import '../accueil_famille/carte_choisir_classe.dart';
 import '../accueil_famille/carte_entree_espace.dart';
 import '../accueil_famille/seances_reportees_famille.dart';
@@ -82,7 +90,10 @@ import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../installer/installer_page.dart' show LienInstallerApplication;
 import '../parcours_offres/libelles_parcours.dart' show detailEtape, titreEtape;
+import '../tc_espace_groupe/carte_session.dart'
+    show EmplacementEntreeVue, LargeurLectureCarte, PartieEntree;
 import '../tc_espace_groupe/emplacements_groupe.dart';
+import '../tc_espace_groupe/entree_groupe.dart';
 import '../tc_espace_groupe/espace_groupe_page.dart'
     show LecteurGroupe, LectureGroupe;
 import 'port_espace_adulte.dart';
@@ -238,6 +249,12 @@ class AccueilAdultePage extends ConsumerWidget {
   /// Le nombre de dernieres seances et de ressources montrees.
   static const int limite = 3;
 
+  /// La cle de « Rejoindre » epingle au-dessus de la barre du bas.
+  static const Key rejoindreEpingleKey = Key('adulte.accueil.rejoindreEpingle');
+
+  /// La cle de la seance d'aujourd'hui annulee.
+  static const Key annuleeKey = Key('adulte.accueil.annulee');
+
   /// La cle du corps de l'accueil (une colonne, ou deux sur grand ecran).
   static const Key corpsKey = Key('adulte.accueil.corps');
 
@@ -290,7 +307,26 @@ class AccueilAdultePage extends ConsumerWidget {
             onNotifications: onNotifications,
           )
         : null;
-    return PageShell(
+    final String? groupeId = lecture.hasError ? null : vue?.groupeId;
+    final EntreeCarte? entree = groupeId == null
+        ? null
+        : ref.watch(
+            entreeGroupeProvider((
+              groupeId: groupeId,
+              role: RoleEspaceGroupe.eleve,
+              tutoiement: false,
+              seanceParServeur: onRejoindre != null,
+            )),
+          );
+    // Au telephone, « Rejoindre » passait sous la barre du bas : il est epingle
+    // juste au-dessus d'elle, comme sur l'Accueil de la famille. Rien d'autre
+    // ne change de place.
+    final bool epingler =
+        onRejoindre != null &&
+        (entree?.rejoignable ?? false) &&
+        AppGabarit.de(context) == Gabarit.mobile &&
+        MediaQuery.sizeOf(context).height >= AppGabarit.hauteurMinEpingle;
+    final Widget page = PageShell(
       entete: entete,
       // Sans lecture de l'accueil (indisponible, echec), la cloche reste : le
       // centre de notifications ne depend pas de cette lecture.
@@ -317,6 +353,7 @@ class AccueilAdultePage extends ConsumerWidget {
                   construire: (AccueilAdulteVM vue) => _Corps(
                     vue: vue,
                     acces: acces,
+                    epingle: epingler,
                     onRejoindre: onRejoindre,
                     onVoirRessources: onVoirRessources,
                     onVoirDernieresSeances: onVoirDernieresSeances,
@@ -325,6 +362,40 @@ class AccueilAdultePage extends ConsumerWidget {
                 ),
         ),
       ),
+    );
+    final MediaQueryData media = MediaQuery.of(context);
+    // Le meme arbre avec et sans le bouton : la page garde son defilement.
+    return Column(
+      children: <Widget>[
+        Expanded(
+          child: MediaQuery(
+            data: epingler ? media.removePadding(removeBottom: true) : media,
+            child: page,
+          ),
+        ),
+        if (epingler)
+          ColoredBox(
+            color: AppPalette.of(context).surfaceCanvas.background,
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.sm + media.padding.bottom,
+              ),
+              child: EmplacementEntreeVue(
+                key: rejoindreEpingleKey,
+                emplacement: entree!.emplacement!,
+                partie: PartieEntree.bouton,
+                onEntrer: () => onRejoindre!(entree.groupe),
+                motifAttente: entree.enLecture
+                    ? t.tc.groupe.carte.entreeSePrepare
+                    : null,
+                refus: ref.watch(refusEntreeProvider)[groupeId],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -459,6 +530,7 @@ class _Corps extends StatelessWidget {
   const _Corps({
     required this.vue,
     required this.acces,
+    required this.epingle,
     this.onRejoindre,
     this.onVoirRessources,
     this.onVoirDernieresSeances,
@@ -467,6 +539,9 @@ class _Corps extends StatelessWidget {
 
   final AccueilAdulteVM vue;
   final ({bool ferme, bool enLecture}) acces;
+
+  /// Vrai quand la page porte « Rejoindre » elle-meme, epingle.
+  final bool epingle;
   final void Function(GroupSummaryVM groupe)? onRejoindre;
   final void Function(String groupeId)? onVoirRessources;
 
@@ -497,6 +572,7 @@ class _Corps extends StatelessWidget {
         groupeId: groupeId,
         lecture: lecture,
         acces: acces,
+        epingle: epingle,
         onRejoindre: onRejoindre,
         onVoirRessources: onVoirRessources,
         onVoirDernieresSeances: onVoirDernieresSeances,
@@ -661,12 +737,92 @@ class CartePersonnaliserAdulte extends StatelessWidget {
   }
 }
 
+/// La seance d'aujourd'hui, annulee : son heure barree, « Annulée » et
+/// pourquoi. La carte de seance, elle, montre deja le cours suivant : sans ce
+/// bloc, l'eleve ne savait nulle part que son cours n'aurait pas lieu. Rien
+/// sinon, ni pendant la lecture, ni quand elle echoue.
+class _SeanceAnnuleeAujourdhui extends ConsumerWidget {
+  const _SeanceAnnuleeAujourdhui();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final List<Seance> annulees = <Seance>[
+      for (final Seance s
+          in ref.watch(seancesProvider).value ?? const <Seance>[])
+        if (s.statut?.estAnnulee ?? false) s,
+    ];
+    if (annulees.isEmpty) return const SizedBox.shrink();
+    return CadenceSeance(
+      lire: ref.watch(horlogeAppareilProvider),
+      instants: <DateTime>[for (final Seance s in annulees) s.fin],
+      constructeur: (DateTime maintenant) {
+        final Seance? annulee = seanceAnnuleeDuJour(annulees, maintenant);
+        return annulee == null
+            ? const SizedBox.shrink()
+            : _CarteAnnulee(seance: annulee);
+      },
+    );
+  }
+}
+
+class _CarteAnnulee extends StatelessWidget {
+  const _CarteAnnulee({required this.seance});
+
+  final Seance seance;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      child: LargeurLectureCarte(
+        child: AppCard(
+          key: AccueilAdultePage.annuleeKey,
+          surface: surfaceCarteSeance(palette, annulee: true),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PastilleEtatSeance(etat: EtatPastilleSeance.annulee),
+              ),
+              Ecart.vMd,
+              TexteHeureSeance(
+                heure: t.adulte.accueil.annuleeA(
+                  heure: heureChezMoi(seance.debut),
+                ),
+                annulee: true,
+                style: palette.inkStrong.applyTo(
+                  textes.titleMedium ?? const TextStyle(),
+                ),
+              ),
+              Ecart.vXs,
+              Text(t.tuteur.accueil.seanceAnnulee, style: textes.bodyMedium),
+              Ecart.vXs,
+              LigneRaisonSeance(
+                raison: phraseMotifAnnulation(
+                  seance.motifAnnulation,
+                  pour: LecteurMotif.famille,
+                ),
+                repliable: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Sections extends StatelessWidget {
   const _Sections({
     required this.vue,
     required this.groupeId,
     required this.lecture,
     required this.acces,
+    required this.epingle,
     this.onRejoindre,
     this.onVoirRessources,
     this.onVoirDernieresSeances,
@@ -677,6 +833,9 @@ class _Sections extends StatelessWidget {
   final String groupeId;
   final LectureGroupe lecture;
   final ({bool ferme, bool enLecture}) acces;
+
+  /// Vrai quand la page porte « Rejoindre » elle-meme, epingle.
+  final bool epingle;
   final void Function(GroupSummaryVM groupe)? onRejoindre;
   final void Function(String groupeId)? onVoirRessources;
 
@@ -695,12 +854,16 @@ class _Sections extends StatelessWidget {
 
     final List<Widget> seance = <Widget>[
       if (acces.ferme) ...<Widget>[const BandeauAccesAdulte(), Ecart.vLg],
+      const _SeanceAnnuleeAujourdhui(),
       SectionHeader(
         key: const ValueKey<String>('accueil-adulte-prochaine-seance'),
         titre: t.adulte.accueil.prochaineSeance,
       ),
       Ecart.vMd,
-      ...lecture.identiteEtCarte(onRejoindre: onRejoindre),
+      ...lecture.identiteEtCarte(
+        onRejoindre: onRejoindre,
+        boutonEpingle: epingle,
+      ),
       // Une seance que personne n'a donnee, et sa nouvelle date, sous la carte
       // de la seance ; rien sinon.
       const BlocSeancesReporteesFamille(),

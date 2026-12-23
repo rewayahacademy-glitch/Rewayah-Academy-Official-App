@@ -19,7 +19,7 @@ const String _pause = 'Pause : votre micro revient à la reprise.';
 const String _pauseTu = 'Pause : ton micro revient à la reprise.';
 const String _pauseGuidee = 'Pause : ton micro revient après.';
 const String _attente =
-    'Votre micro s\'ouvrira quand votre enseignant sera là.';
+    'Vous pourrez ouvrir votre micro quand votre enseignant sera là.';
 
 final Finder _boutonMicro = find.byKey(const ValueKey<String>('bouton-micro'));
 

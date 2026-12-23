@@ -8,6 +8,7 @@ import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -299,7 +300,7 @@ class _Identite extends StatelessWidget {
 
 /// La partie seance de la carte : le bloc seance, ou l'etat honnete qui le
 /// remplace (chargement, echec, capacite absente, aucune seance).
-class _Seance extends StatelessWidget {
+class _Seance extends ConsumerWidget {
   const _Seance({
     required this.groupeId,
     required this.profil,
@@ -321,7 +322,7 @@ class _Seance extends StatelessWidget {
   final VoidCallback? onRecharger;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final TextStyle discret = palette.inkMuted.applyTo(
@@ -370,11 +371,16 @@ class _Seance extends StatelessWidget {
         ],
       );
     }
-    final AffichageSeance affichage = AffichageSeance.depuis(
-      laSeance,
-      maintenantServeurUtc: maintenantServeurUtc,
-      groupeId: groupeId,
-      horlogeClasse: horlogeClasse,
+    AffichageSeance lire({bool enseignantEnClasse = false}) =>
+        AffichageSeance.depuis(
+          laSeance,
+          maintenantServeurUtc: maintenantServeurUtc,
+          groupeId: groupeId,
+          horlogeClasse: horlogeClasse,
+          enseignantEnClasse: enseignantEnClasse,
+        );
+    final AffichageSeance affichage = lire(
+      enseignantEnClasse: enseignantLuEnClasse(ref, lire().seanceASuivre),
     );
     final Widget bloc = BlocSeance(
       affichage: affichage,

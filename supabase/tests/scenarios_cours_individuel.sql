@@ -9,6 +9,8 @@
 --      des 23 minutes tenues, au prorata en dessous ; la classe de groupe reste a 1,90 $ l'heure ;
 --   5. un prix change ne touche jamais un mois deja facture : il vaut au mois suivant ; sans facture, tout de suite ;
 --   6. un remboursement compte chaque seance au prix de la classe ou elle a eu lieu.
+--   7. l'offre (23/12/2026, 20261226260000) : lue sans compte, 45 minutes au plus, un prix par public ; 3,65 $ l'heure
+--      pour un enfant et 4,10 $ pour un adulte a 3 x 45 minutes, le taux de la paie etant inchange.
 -- Dates des politiques fixees par le scenario, comme scenarios_paie_45_47.sql. Tout est annule a la fin.
 \o /dev/null
 BEGIN;
@@ -133,9 +135,10 @@ SELECT pg_temp.vrai((SELECT x ->> 'prix_mineur' = '7900' AND x ->> 'enseignant_h
   '1. 79 $ par mois, 2 x 30 minutes, 8,20 $ l''heure pour l''enseignant');
 SELECT pg_temp.vrai((SELECT x ->> 'enseignant_heure_mineur' = '1038' FROM public.cours_individuel(pg_temp.c(), 10000) x),
   '1. l''effet d''un prix se lit avant de le poser');
-SELECT pg_temp.vrai((SELECT x ->> 'prix_mineur' = '7900' AND x ->> 'duree_minutes' = '30'
-                            AND x ->> 'seances_par_semaine' = '2' AND x ->> 'devise' = 'USD'
-                       FROM public.cours_individuel(NULL) x), '1. les valeurs de depart d''un nouveau cours');
+SELECT pg_temp.vrai((SELECT x ->> 'prix_mineur' = '7900' AND x ->> 'prix_adulte_mineur' = '8500'
+                            AND x ->> 'duree_minutes' = '45' AND x ->> 'seances_par_semaine' = '3' AND x ->> 'devise' = 'USD'
+                       FROM public.cours_individuel(NULL) x),
+  '1. les valeurs de depart : 79 $ enfant, 85 $ adulte, 3 x 45 minutes (directeur, 23/12/2026)');
 SELECT pg_temp.vrai(public.cours_individuel(pg_temp.u('c1')) IS NULL, '1. rien a lire sur une classe de groupe');
 RESET ROLE;
 
@@ -248,5 +251,47 @@ SELECT pg_temp.vrai(private.fac_tarif_profil(pg_temp.u('e1'), pg_temp.pol()) = 7
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.factures_mensuelles f
                                  WHERE f.profile_id = pg_temp.u('e1') AND f.total_mineur <> 7900),
   '5. la facture emise n''a pas change');
+
+-- ------------------------------------------------------------------
+-- 7. L'offre publique et ses reglages
+-- ------------------------------------------------------------------
+SET LOCAL ROLE anon;
+SELECT pg_temp.vrai(public.tarifs_publics() -> 'individuel' = pg_catalog.jsonb_build_object(
+  'prixEnfantMineur', 7900, 'prixAdulteMineur', 8500, 'dureeMinutes', 45, 'seancesParSemaine', 3),
+  '7. le site lit l''offre sans compte');
+SELECT pg_temp.vrai(public.tarifs_publics() ? 'courante' AND public.tarifs_publics() ? 'suivante',
+  '7. les tarifs des classes sont toujours rendus');
+RESET ROLE;
+SELECT pg_temp.vrai(pg_temp.refuse(
+  'UPDATE public.app_config SET value = ''46'' WHERE key = ''individuel.duree_minutes''', '22023'),
+  '7. 46 minutes : refuse');
+SELECT pg_temp.vrai(pg_temp.refuse(
+  'UPDATE public.app_config SET value = ''8'' WHERE key = ''individuel.seances_par_semaine''', '22023'),
+  '7. 8 seances par semaine : refuse');
+SELECT pg_temp.vrai(pg_temp.refuse(
+  'UPDATE public.app_config SET value = ''900'' WHERE key = ''individuel.prix_mensuel_adulte_mineur''', '22023'),
+  '7. un prix adulte de 9 $ : refuse');
+UPDATE public.app_config SET value = '9000' WHERE key = 'individuel.prix_mensuel_adulte_mineur';
+SELECT pg_temp.vrai(public.tarifs_publics() #>> '{individuel,prixAdulteMineur}' = '9000',
+  '7. un prix change par la direction se lit aussitot sur le site');
+UPDATE public.app_config SET value = '8500' WHERE key = 'individuel.prix_mensuel_adulte_mineur';
+SET LOCAL ROLE authenticated;
+DO $paie$
+DECLARE
+  v uuid;
+BEGIN
+  PERFORM pg_temp.qui(pg_temp.u('a1'), 'admin');
+  v := public.creer_cours_individuel(NULL, 'enfant', 'Cours enfant 3 x 45', 'Europe/Paris',
+    '[{"jour":1,"heure":14,"duree":45},{"jour":3,"heure":14,"duree":45},{"jour":5,"heure":14,"duree":45}]', 'femmes', 7900);
+  PERFORM pg_temp.vrai(public.cours_individuel(v) ->> 'enseignant_heure_mineur' = '365', '7. enfant, 3 x 45 : 3,65 $ l''heure');
+  v := public.creer_cours_individuel(NULL, 'adulte', 'Cours adulte 3 x 45', 'Europe/Paris',
+    '[{"jour":1,"heure":16,"duree":45},{"jour":3,"heure":16,"duree":45},{"jour":5,"heure":16,"duree":45}]', 'femmes', 8500);
+  PERFORM pg_temp.vrai(public.cours_individuel(v) ->> 'enseignant_heure_mineur' = '410', '7. adulte, 3 x 45 : 4,10 $ l''heure');
+  PERFORM pg_catalog.set_config('test.adulte', v::text, true);
+END $paie$;
+RESET ROLE;
+DELETE FROM private.prix_cours_individuel WHERE groupe_id = pg_catalog.current_setting('test.adulte')::uuid;
+SELECT pg_temp.vrai(private.ind_prix(pg_catalog.current_setting('test.adulte')::uuid, pg_temp.mois()) = 8500,
+  '7. sans prix pose, un cours d''adulte part du prix adulte');
 
 ROLLBACK;

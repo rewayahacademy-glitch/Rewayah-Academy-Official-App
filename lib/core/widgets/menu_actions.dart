@@ -78,6 +78,7 @@ class MenuActions extends StatelessWidget {
     this.objet,
     this.libelle,
     this.points = false,
+    this.surface,
     this.fermetureNette = false,
     this.icone,
     this.declencheur,
@@ -118,6 +119,10 @@ class MenuActions extends StatelessWidget {
   /// Vrai pour le declencheur « ... » au lieu de l'icone de menu : le menu d'un
   /// panneau, **et le menu d'une ligne de table ou d'une carte**.
   final bool points;
+
+  /// La surface sur laquelle les trois points se posent, quand ce n'est pas
+  /// celle de la page (l'image d'un eleve en salle) : ils prennent son encre.
+  final AppColorPair? surface;
 
   /// Les actions proposees.
   final List<EntreeAction> actions;
@@ -233,9 +238,11 @@ class MenuActions extends StatelessWidget {
               child: Center(
                 child: points
                     ? _TroisPoints(
-                        couleur: palette.inkStrong
-                            .asIconTheme(size: AppSpacing.xs)
-                            .color,
+                        couleur:
+                            surface?.onBackground ??
+                            palette.inkStrong
+                                .asIconTheme(size: AppSpacing.xs)
+                                .color,
                       )
                     : Icon((icone ?? AppIcons.menu).repos),
               ),

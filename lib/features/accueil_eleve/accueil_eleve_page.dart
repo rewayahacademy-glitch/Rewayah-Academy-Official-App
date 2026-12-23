@@ -22,6 +22,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
@@ -32,7 +33,8 @@ import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
+import '../../core/video/pre_vol.dart'
+    show seuilOuvertureSalle, seuleAvantSalleOuverte;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/audio_label.dart';
 import '../../core/widgets/bento_tile.dart';
@@ -504,6 +506,13 @@ class _CoursAVenir extends StatelessWidget {
           t.eleve.accueil.avec(prenom: seance.enseignantPrenom),
           style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
         ),
+        if (salleOuverte && !accesFerme)
+          LigneEnseignantEnClasse(
+            seanceId: seance.aCreer ? null : seance.id,
+            entreePossible: !seuleAvantSalleOuverte(reste),
+            tutoie: true,
+            encre: AppInkColor(paire.onBackground),
+          ),
         _Interruptions(interruptions: interruptions, paire: paire),
         if (salleOuverte && !accesFerme) ...<Widget>[
           Ecart.vLg,
@@ -558,7 +567,7 @@ void _entrerEnSalle(BuildContext context, Seance seance) {
 }
 
 /// Le cours commence, avec ou sans reseau pour y entrer.
-class _CoursEnDirect extends StatelessWidget {
+class _CoursEnDirect extends ConsumerWidget {
   const _CoursEnDirect({
     required this.seance,
     required this.paire,
@@ -584,8 +593,10 @@ class _CoursEnDirect extends StatelessWidget {
   final bool accesEnLecture;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme textes = Theme.of(context).textTheme;
+
+    final String? suivie = seance.aCreer || accesFerme ? null : seance.id;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -593,9 +604,14 @@ class _CoursEnDirect extends StatelessWidget {
         // La pastille verte de la fiche produit, portee par le composant d'etat
         // : une pastille pleine `surfaceSuccess` et son mot, jamais la couleur
         // seule.
-        const Align(
+        Align(
           alignment: AlignmentDirectional.centerStart,
-          child: PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
+          child: PastilleEtatSeance(
+            etat: EtatPastilleSeance.enDirect,
+            libelle: enseignantLuEnClasse(ref, suivie)
+                ? null
+                : t.etat.cestLHeure,
+          ),
         ),
         Ecart.vSm,
         AudioLabel(cle: ClesAudio.eleveAccueilCoursEnDirect, surface: paire),
@@ -603,6 +619,11 @@ class _CoursEnDirect extends StatelessWidget {
         Text(
           t.eleve.accueil.avec(prenom: seance.enseignantPrenom),
           style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
+        ),
+        LigneEnseignantEnClasse(
+          seanceId: suivie,
+          entreePossible: true,
+          tutoie: true,
         ),
         _Interruptions(interruptions: interruptions, paire: paire),
         if (!accesFerme) ...<Widget>[

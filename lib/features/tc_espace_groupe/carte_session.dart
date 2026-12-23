@@ -5,6 +5,7 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -15,6 +16,7 @@ import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/video/pre_vol.dart' show seuleAvantSalleOuverte;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state.dart';
@@ -51,7 +53,13 @@ class CarteSession extends StatefulWidget {
     this.seanceParServeur = false,
     this.refusEntree,
     this.numero,
+    this.boutonEpingle = false,
   });
+
+  /// Vrai quand l'ecran porte « Rejoindre » lui-meme, epingle au-dessus de la
+  /// barre du bas (telephone) : la carte garde la ligne d'etat, sans un second
+  /// bouton.
+  final bool boutonEpingle;
 
   /// Le rang de la seance dans la classe (« Seance 14 »), rendu par le serveur.
   /// Nul : la ligne n'est pas rendue.
@@ -115,6 +123,7 @@ class CarteSession extends StatefulWidget {
     bool lectureEchouee = false,
     bool seanceParServeur = false,
     bool tutoiement = false,
+    bool enseignantEnClasse = false,
   }) {
     final SessionClockVM? horloge = espace.horloge;
     final OccurrenceSeance? occurrence = espace.identite.prochaineSeance;
@@ -134,7 +143,24 @@ class CarteSession extends StatefulWidget {
           horloge.sessionId == null &&
           occurrence.sessionId == null,
       tutoiement: tutoiement,
+      enseignantEnClasse: enseignantEnClasse,
     );
+  }
+
+  /// La seance dont l'eleve ou la famille veut savoir si l'enseignant est en
+  /// classe : de l'ouverture de l'avant-salle a la fin. `null` sinon, et pour
+  /// l'enseignant et la direction : rien n'est alors demande au serveur.
+  static String? seanceASuivre(GroupHomeVM espace) {
+    final SessionClockVM? horloge = espace.horloge;
+    if (horloge == null || !espace.estCoteFamille) return null;
+    return switch (horloge.phase) {
+      PhaseSeance.salleOuverte ||
+      PhaseSeance.attenteAvantT0 ||
+      PhaseSeance.enCours ||
+      PhaseSeance.prolongee =>
+        horloge.sessionId ?? espace.identite.prochaineSeance?.sessionId,
+      PhaseSeance.avantFenetre || PhaseSeance.terminee => null,
+    };
   }
 
   /// Ce que fait « Rejoindre ». Nul tant que l'hote ne l'a pas branche :
@@ -285,6 +311,14 @@ class _CarteSessionState extends State<CarteSession> {
                   .applyTo(textes.bodySmall ?? const TextStyle()),
             ),
           ],
+          if (emplacement.etat != EtatEntree.annulee)
+            LigneEnseignantEnClasse(
+              seanceId: CarteSession.seanceASuivre(espace),
+              entreePossible:
+                  horloge.phase != PhaseSeance.salleOuverte ||
+                  !seuleAvantSalleOuverte(horloge.restant),
+              tutoie: widget.tutoiement,
+            ),
           // Le bouton se pose 16 sous le contenu qu'il confirme (R20).
           if (!retire) ...<Widget>[
             Ecart.vLg,
@@ -293,6 +327,9 @@ class _CarteSessionState extends State<CarteSession> {
               // Le tuteur ne rejoint pas la classe de son enfant : il
               // l'observe. Son emplacement reste une ligne d'etat.
               sansBouton: espace.role == RoleEspaceGroupe.tuteur,
+              partie: widget.boutonEpingle
+                  ? PartieEntree.etat
+                  : PartieEntree.tout,
               onEntrer: widget.onRejoindre,
               motifAttente: widget.attenteEntree,
               refus: widget.refusEntree,
@@ -412,6 +449,19 @@ class NoticeChangementHeure extends StatelessWidget {
   }
 }
 
+/// Ce qu'un [EmplacementEntreeVue] rend : la ligne d'etat et le bouton, ou l'un
+/// des deux quand le bouton est epingle en bas de l'ecran.
+enum PartieEntree {
+  /// La ligne d'etat puis le bouton.
+  tout,
+
+  /// La ligne d'etat seule : le bouton est epingle ailleurs.
+  etat,
+
+  /// Le bouton seul (et ce qu'il repond), epingle.
+  bouton,
+}
+
 /// L'emplacement d'entree unique (R4) : une ligne d'etat ou un bouton, au meme
 /// endroit, avec la hauteur du bouton (52) reservee dans tous les etats.
 ///
@@ -435,7 +485,11 @@ class EmplacementEntreeVue extends StatefulWidget {
     this.focusRetour,
     this.motifAttente,
     this.refus,
+    this.partie = PartieEntree.tout,
   });
+
+  /// Ce que cet emplacement rend du bouton et de sa ligne d'etat.
+  final PartieEntree partie;
 
   /// La phrase dite sous le bouton apres un appui qui n'a pas pu entrer
   /// (region live, encre d'alerte). Le bouton reste actif.
@@ -513,7 +567,16 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
     final String? detail = e.detail;
 
     final List<Widget> contenu;
-    if (bouton && entrer == null) {
+    if (bouton && widget.partie == PartieEntree.etat) {
+      // Le bouton est epingle ailleurs : seule la ligne d'etat reste ici.
+      contenu = <Widget>[
+        if (detail != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _LigneEtat(etat: e.etat, texte: detail),
+          ),
+      ];
+    } else if (bouton && entrer == null) {
       // Rien de branche : pas de bouton grise. La hauteur du bouton reste
       // reservee, la ligne d'etat dit ce qui est connu.
       contenu = <Widget>[
@@ -544,8 +607,12 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
         ),
       );
       contenu = <Widget>[
-        if (detail != null) ...<Widget>[
-          _LigneEtat(etat: e.etat, texte: detail),
+        if (detail != null && widget.partie == PartieEntree.tout) ...<Widget>[
+          // La largeur de ses mots, jamais celle de la carte.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _LigneEtat(etat: e.etat, texte: detail),
+          ),
           Ecart.vLg,
         ],
         if (mobile) action else _EnFin(child: action),
@@ -589,6 +656,8 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
             ),
           ),
         ),
+        // 16 sous la phrase, comme tout bouton sous ce qu'il concerne (R20).
+        if (e.reessayer && widget.onReessayer != null) Ecart.vLg,
         if (e.reessayer && widget.onReessayer != null)
           if (mobile)
             ActionPrincipale(
@@ -612,12 +681,14 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // La region live : le seul texte des changements d'etat.
-        Semantics(
-          liveRegion: true,
-          label: _annonce,
-          child: const SizedBox.shrink(),
-        ),
+        // La region live : le seul texte des changements d'etat. Le bouton
+        // epingle ne la redit pas, la carte la porte deja.
+        if (widget.partie != PartieEntree.bouton)
+          Semantics(
+            liveRegion: true,
+            label: _annonce,
+            child: const SizedBox.shrink(),
+          ),
         ...contenu,
       ],
     );

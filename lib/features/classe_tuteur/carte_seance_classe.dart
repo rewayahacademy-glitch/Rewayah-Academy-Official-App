@@ -9,6 +9,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -221,12 +222,17 @@ class CarteSeanceClasse extends ConsumerWidget {
       ];
     }
 
-    final AffichageSeance affichage = AffichageSeance.depuis(
-      laSeance,
-      maintenantServeurUtc: maintenantServeurUtc,
-      groupeId: contexte.classeId,
-      // Le bandeau suit l'horloge qui ouvre le bouton du dessous.
-      horlogeClasse: horlogeClasse,
+    AffichageSeance lire({bool enseignantEnClasse = false}) =>
+        AffichageSeance.depuis(
+          laSeance,
+          maintenantServeurUtc: maintenantServeurUtc,
+          groupeId: contexte.classeId,
+          // Le bandeau suit l'horloge qui ouvre le bouton du dessous.
+          horlogeClasse: horlogeClasse,
+          enseignantEnClasse: enseignantEnClasse,
+        );
+    final AffichageSeance affichage = lire(
+      enseignantEnClasse: enseignantLuEnClasse(ref, lire().seanceASuivre),
     );
     final EtatPresence? presence = presenceUtile(affichage.etat)
         ? maPresence(
@@ -252,6 +258,10 @@ class CarteSeanceClasse extends ConsumerWidget {
         ton: bandeau.ton,
         compact: compact,
         etat: affichage.etatPastille,
+      ),
+      LigneEnseignantEnClasse(
+        seanceId: affichage.seanceASuivre,
+        entreePossible: !affichage.essaiSeulement,
       ),
       // L'ouverture ne se verifie pas a l'heure du cours : quoi faire.
       if (affichage.aRecharger) ...<Widget>[
