@@ -499,6 +499,8 @@ LANGUAGE sql AS $$
      AND p.prosrc LIKE '%candidature_autres_competences%';
 $$;
 SELECT pg_temp.vrai(pg_temp.citeurs() = ARRAY[
+    -- DONNEES-1223 (23/12/2026) : l'anonymisation d'un compte supprime vide le texte libre et l'accord de contact.
+    'private.cpt_anonymiser_suite',
     'public.enregistrer_autres_competences',
     'public.lire_autres_competences',
     'public.lire_candidature',
@@ -1469,20 +1471,20 @@ DELETE FROM public.candidatures WHERE id = pg_temp.c('30');
 SELECT pg_temp.vrai((SELECT count(*) FROM public.candidature_autres_competences WHERE candidature_id = pg_temp.c('30')) = 0,
   'la ligne suit la candidature : supprimee avec elle (ON DELETE CASCADE)');
 
--- ECART CONNU (C9, CAND-Q21, CAND-BR-14), epingle : l'anonymisation existante
--- ne touche pas cette table, et l'export des donnees ne la cite pas. Ce
--- controle doit basculer quand le lot de conservation etendra cpt_anonymiser
--- et mes_donnees_export.
+-- L'ecart C9 (CAND-Q21, CAND-BR-14) est ferme pour l'anonymisation depuis
+-- DONNEES-1223 (20261226190000) : l'accord de contact et le texte libre partent,
+-- les domaines (codes du catalogue) restent. ECART CONNU qui reste, epingle :
+-- l'export des donnees ne cite pas cette table.
 SELECT pg_temp.talents('18', '{"comptabilite": "experience"}', NULL, 'plus', true);
 DO $anonymise$
 BEGIN
   PERFORM private.cpt_anonymiser(pg_temp.p('18'));
   PERFORM pg_temp.vrai(
-    (SELECT domaines = '{"comptabilite": "experience"}'::jsonb AND accord_contact
+    (SELECT domaines = '{"comptabilite": "experience"}'::jsonb AND NOT accord_contact AND accord_le IS NULL
        FROM public.candidature_autres_competences WHERE candidature_id = pg_temp.c('18'))
     AND (SELECT gender FROM public.profiles WHERE id = pg_temp.p('18')) IS NULL
     AND pg_get_functiondef('public.mes_donnees_export()'::regprocedure) NOT LIKE '%autres_competences%',
-    'ECART CONNU CAND-Q21 : les reponses survivent a l''anonymisation du compte et sont absentes de l''export (prealable a la production)');
+    'CAND-Q21 : l''accord de contact part avec le compte ; ECART CONNU : les reponses sont absentes de l''export');
 END $anonymise$;
 
 -- ------------------------------------------------------------

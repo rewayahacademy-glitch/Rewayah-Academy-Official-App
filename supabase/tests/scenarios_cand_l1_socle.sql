@@ -1052,9 +1052,9 @@ END $fuseaux$;
 RESET TimeZone;
 RESET ROLE;
 
--- ECART CONNU (C1, CAND-Q21, CAND-BR-14), epingle : l'anonymisation existante
--- ne touche pas la candidature. Ce controle doit basculer quand le lot de
--- conservation etendra cpt_anonymiser et mes_donnees_export.
+-- L'ecart C1 (CAND-Q21, CAND-BR-14) est ferme pour l'anonymisation depuis
+-- DONNEES-1223 (20261226190000) : elle vide la candidature. ECART CONNU qui
+-- reste, epingle : mes_donnees_export ne rend pas encore la candidature.
 DO $anonymise$
 DECLARE
   v_genre public.gender;
@@ -1067,13 +1067,13 @@ BEGIN
     AND (SELECT gender FROM public.profiles WHERE id = 'ca1d0000-0000-4000-8000-0000000000c1') IS NULL,
     'compte anonymise (genre efface) : la candidature s''ecrit encore et garde le dernier genre connu');
   PERFORM pg_temp.vrai(
-    (SELECT nom_complet FROM public.candidatures WHERE id = 'ca1dcccc-0000-4000-8000-000000000002') = 'Élodie Maryam Exemple'
-    AND (SELECT courriel FROM public.candidature_contacts
-          WHERE candidature_id = 'ca1dcccc-0000-4000-8000-000000000002') = 'maryam.exemple@test.invalid'
-    AND (SELECT count(*) FROM public.candidature_reponses
-          WHERE candidature_id = 'ca1dcccc-0000-4000-8000-000000000002') = 2
+    (SELECT nom_complet FROM public.candidatures WHERE id = 'ca1dcccc-0000-4000-8000-000000000002') = 'Compte supprimé'
+    AND (SELECT coalesce(courriel, courriel_brut, telephone, telephone_brut) IS NULL FROM public.candidature_contacts
+          WHERE candidature_id = 'ca1dcccc-0000-4000-8000-000000000002')
+    AND (SELECT count(*) = 2 AND bool_and(reponses = '{}'::jsonb) FROM public.candidature_reponses
+          WHERE candidature_id = 'ca1dcccc-0000-4000-8000-000000000002')
     AND pg_get_functiondef('public.mes_donnees_export()'::regprocedure) NOT LIKE '%candidature%',
-    'ECART CONNU CAND-Q21 : nom, contact et reponses survivent a l''anonymisation, absents de l''export (prealable a la production)');
+    'CAND-Q21 : nom, contact et reponses partent avec le compte, aucune ligne retiree ; ECART CONNU : absents de l''export');
 END $anonymise$;
 
 DO $fin$

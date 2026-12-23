@@ -78,14 +78,13 @@ SELECT pg_temp.vrai((SELECT count(*) = 3 FROM public.candidature_contacts WHERE 
   'b2 : aucune ligne n''est retirée');
 SELECT pg_temp.vrai(private.cpt_anonymiser_suite(pg_temp.p(1)) = 0, 'b3 : rejoué, zéro ligne changée');
 UPDATE public.courriels_sortants SET statut = 'envoye', envoye_le = now() WHERE destinataire_profil = pg_temp.p(1) AND statut = 'en_attente';
-SELECT pg_temp.vrai(private.cpt_anonymiser_suite(pg_temp.p(1)) = 1 AND pg_temp.tout(1) !~* 'zahra',
-  'b4 : le courriel parti ensuite se vide au passage suivant');
+SELECT pg_temp.vrai(private.cpt_anonymiser_suite(pg_temp.p(1)) = 1, 'b4 : le courriel parti ensuite se vide au passage suivant');
+SELECT pg_temp.vrai(pg_temp.tout(1) !~* 'zahra', 'b4 bis : le prénom ne se lit plus nulle part');
 
 -- Un compte effacé avant ce lot : l'adresse de connexion est déjà partie.
 UPDATE auth.users SET email = 'efface-' || pg_temp.p(3) || '@invalide.rewayah.invalid' WHERE id = pg_temp.p(3);
-SELECT pg_temp.vrai(private.cpt_anonymiser_suite(pg_temp.p(3)) > 0
-  AND (SELECT nom_complet = 'Compte supprimé' FROM public.candidatures WHERE id = pg_temp.c(3)),
-  'c1 : un compte effacé avant ce lot se complète');
+SELECT pg_temp.vrai(private.cpt_anonymiser_suite(pg_temp.p(3)) > 0, 'c1 : un compte effacé avant ce lot se complète');
+SELECT pg_temp.vrai((SELECT nom_complet = 'Compte supprimé' FROM public.candidatures WHERE id = pg_temp.c(3)), 'c1 bis : son nom est parti');
 SELECT pg_temp.vrai(private.cpt_anonymiser_suite(NULL) = 0, 'c2 : sans personne, rien');
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM unnest(ARRAY['anon', 'authenticated', 'service_role']) r
     WHERE has_function_privilege(r, 'private.cpt_anonymiser_suite(uuid)', 'EXECUTE')), 'c3 : aucune porte cliente');
