@@ -204,6 +204,45 @@ class EnClasse(unittest.TestCase):
             for page in ("index", "aide"):
                 self.assertEqual(_simple(lire(langue, page)).count(dite(langue, B.PHRASE_SAUF_INDIVIDUEL)), 1, f"{langue}/{page}")
 
+    def test_contact_nomme_la_demande_d_un_cours_individuel(self) -> None:
+        """La carte envoie la famille sur Contact : elle doit y trouver sa demande, et l'adresse a qui l'ecrire."""
+        for langue in LANGUES:
+            contact = _simple(re.search(r'id="general".*?</section>', lire(langue, "contact"), re.S).group(0))
+            self.assertIn(dite(langue, B.CONTACT_INDIVIDUEL["title"]), contact, langue)
+            avant_l_adresse = dite(langue, B.CONTACT_INDIVIDUEL["paragraphs"][0]).split("contact@")[0].strip()
+            self.assertIn(avant_l_adresse, contact, langue)
+        # Quand l'application permettra de le demander a l'inscription, Contact redevient ce qu'il etait.
+        sections = [{"id": "general", "title": "T", "paragraphs": ["P"]}]
+        with unittest.mock.patch.dict(B._DEMANDE_INDIVIDUEL, {"v": "inscription"}):
+            self.assertEqual(B.avec_individuel("/fr/contact", sections), sections)
+
+    def test_autres_chemins_dit_que_rewayah_en_propose_un_sans_prix(self) -> None:
+        for langue in LANGUES:
+            page = lire(langue, "autres-chemins")
+            texte = _simple(sans_script(page))
+            for phrase in (B.CHEMINS_INDIVIDUEL, B.CHEMINS_MANIERE, B.CHEMINS_LIEN["label"]):
+                self.assertEqual(texte.count(dite(langue, phrase)), 1, f"{langue} : {phrase[:40]}")
+            self.assertIn(f'href="/{langue}/tarifs#cours-individuel"', page)
+            self.assertNotRegex(texte, r"\$|\b(?:81|87)\b", f"{langue} : aucun prix sur cette page")
+            for site in ("noorelbayanacademy.com", "quranweblearning.com"):
+                self.assertIn(f"https://{site}", page, langue)
+
+    def test_sans_l_offre_contact_et_autres_chemins_restent_comme_avant(self) -> None:
+        for langue in ("fr", "ar"):
+            self.assertIsNone(re.search(INDIVIDUEL, _simple(sans_script(lire(langue, "contact", offre=False)))), langue)
+            chemins = _simple(sans_script(lire(langue, "autres-chemins", offre=False)))
+            for phrase in (B.CHEMINS_INDIVIDUEL, B.CHEMINS_MANIERE, B.CHEMINS_LIEN["label"]):
+                self.assertNotIn(dite(langue, phrase), chemins, langue)
+
+    def test_le_titre_de_l_accueil_dit_classe_jamais_groupe(self) -> None:
+        """Le titre que Google et les messageries affichent."""
+        for langue in LANGUES:
+            page = lire(langue, "index")
+            for titre in (re.search(r"<title>(.*?)</title>", page, re.S), re.search(r'property="og:title" content="([^"]*)"', page)):
+                texte = html_mod.unescape(titre.group(1))
+                self.assertNotRegex(texte, r"(?i)\bgroup|\bgrup|مجموع", langue)
+                self.assertLessEqual(len(texte), 60, langue)
+
     def test_les_encarts_disent_classe_jamais_groupe(self) -> None:
         """La décision des tarifs écrit « dans un groupe de 4 à 5 élèves » ; le site dit « classe » (mots-rewayah). Seuls les
         encarts sont lus ici : une famille reste libre d'écrire « groupe » dans son avis."""
