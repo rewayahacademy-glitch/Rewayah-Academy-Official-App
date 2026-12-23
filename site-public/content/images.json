@@ -55,7 +55,7 @@
     "bienvenue": "Un parent et ses enfants vont vers une porte ouverte, d’où sort la lumière.",
     "cours-livre": "Le Coran ouvert sur son pupitre ; un élève lève la main.",
     "cours-ages": "Un enfant et une adulte, chacun devant son pupitre.",
-    "cours-seance": "Un élève lève la main devant un ordinateur où sa classe lit la sourate Al-Fatiha.",
+    "cours-seance": "Un élève lève la main devant un ordinateur où sa classe est réunie.",
     "cours-semaine": "Les sept jours de la semaine ; trois sont des jours de classe.",
     "familles-maison": "À la maison, un enfant suit sa classe sur l’ordinateur ; sa mère est à côté de lui.",
     "familles-profils": "Deux élèves, chacun dans le rond de son profil.",
@@ -128,7 +128,7 @@
       ]
     },
     "salle": {
-      "alt": "La salle de classe : la page de la sourate Al-Fatiha, et le message « C’est à vous de réciter ».",
+      "alt": "La salle de classe : l’enseignant et trois élèves, le temps qui reste, le micro et la caméra.",
       "largeur": 1440,
       "hauteur": 900,
       "largeurs": [

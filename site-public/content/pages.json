@@ -239,7 +239,7 @@
           "id": "enseignants",
           "title": "Des enseignants et des enseignantes",
           "paragraphs": [
-            "Nous les choisissons parmi des centaines de candidatures, dans plusieurs langues. De 6 à 13 ans, une classe peut réunir filles et garçons."
+            "Nous les choisissons parmi des centaines de candidatures, et ils enseignent en plusieurs langues. De 6 à 13 ans, une classe peut réunir filles et garçons."
           ],
           "links": [
             {
@@ -273,16 +273,16 @@
           "id": "aide",
           "title": "Une question sur votre famille ?",
           "paragraphs": [
-            "Écrivez-nous sur WhatsApp, au +44 20 4620 6465, ou à support@rewayahacademy.com."
+            "Pour une question sur l'accès ou un profil, écrivez à support@rewayahacademy.com."
           ],
           "links": [
             {
-              "label": "Écrire sur WhatsApp",
-              "href": "https://wa.me/442046206465"
+              "label": "Consulter l'aide",
+              "href": "/fr/aide"
             },
             {
-              "label": "Consulter l’aide",
-              "href": "/fr/aide"
+              "label": "Écrire à l'assistance",
+              "href": "mailto:support@rewayahacademy.com"
             }
           ]
         }
@@ -336,14 +336,14 @@
           "paragraphs": [
             "L’élève écoute, lit ou récite à son tour, et l’enseignant le corrige. Avant la séance suivante, il a son travail à préparer.",
             "La rigueur vaut dans les deux sens : l’élève qui manque une séance la rattrape avant la suivante ; une séance annulée par l’académie est remplacée.",
-            "Nous choisissons nos enseignants et nos enseignantes parmi des centaines de candidatures, dans plusieurs langues. Chaque classe a le sien, qui la suit d’une séance à l’autre."
+            "Nos enseignants et nos enseignantes, choisis parmi des centaines de candidatures, donnent cours en plusieurs langues. Chaque classe a le sien, qui la suit d’une séance à l’autre."
           ]
         },
         {
           "id": "groupes",
           "title": "Trois séances par semaine",
           "paragraphs": [
-            "Vous choisissez la langue des explications : peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d’autres langues selon nos enseignants.",
+            "Vous choisissez la langue des explications : peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d’autres selon nos enseignants. Une classe ouvre dans votre langue quand assez d’élèves la demandent.",
             "Vous choisissez aussi trois jours et une heure, à l’heure de votre ville. La classe les garde ensuite."
           ],
           "links": [
@@ -461,7 +461,7 @@
           "title": "Avant de payer",
           "paragraphs": [
             "Les prix sont en dollars américains, hors taxes. Les conditions de vente complètes sont dans la page Conditions.",
-            "Une question avant de payer ? Écrivez-nous sur WhatsApp. Pour une facture, écrivez à invoices@rewayahacademy.com."
+            "Une question avant de payer ? Écrivez à support@rewayahacademy.com. Pour une facture : invoices@rewayahacademy.com."
           ],
           "points": [
             "Il n’y a pas d’essai. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
@@ -471,10 +471,6 @@
             "Une séance annulée par l’académie est remplacée."
           ],
           "links": [
-            {
-              "label": "Écrire sur WhatsApp",
-              "href": "https://wa.me/442046206465"
-            },
             {
               "label": "Annulation et remboursement",
               "href": "/fr/legal/annulation-remboursement"
@@ -526,7 +522,7 @@
           "title": "Trois spécialistes du Coran",
           "paragraphs": [
             "Rewayah Academy a été fondée le 1er mai 2024 par trois spécialistes du Coran et des sciences islamiques : Abdoulaye Mouhidine Sow, son directeur, Mamadou Alimou Diallo et Ahmad Diallo.",
-            "Ils ne sont pas seuls à enseigner : à leurs côtés, des enseignants et des enseignantes choisis parmi des centaines de candidatures, dans plusieurs langues.",
+            "Ils ne sont pas seuls à enseigner : à leurs côtés, des enseignants et des enseignantes, choisis parmi des centaines de candidatures, donnent cours en plusieurs langues.",
             "L’idée a été discutée pour la première fois à La Mecque, à la Mosquée sacrée.",
             "Notre logo raconte la transmission du Coran : un cercle, comme celui que forment les élèves autour de leur enseignant ; un livre, le Coran, dessiné en arche ; et dans ce livre, une porte ouverte, parce que cet enseignement est ouvert à chacun."
           ],
@@ -1874,13 +1870,9 @@
           "id": "support",
           "title": "Comment nous joindre ?",
           "paragraphs": [
-            "Sur WhatsApp, au +44 20 4620 6465, ou à support@rewayahacademy.com. Pour une facture : invoices@rewayahacademy.com."
+            "Écrivez à support@rewayahacademy.com. Pour une facture : invoices@rewayahacademy.com."
           ],
           "links": [
-            {
-              "label": "Écrire sur WhatsApp",
-              "href": "https://wa.me/442046206465"
-            },
             {
               "label": "Écrire à l’assistance",
               "href": "mailto:support@rewayahacademy.com"
@@ -1983,21 +1975,8 @@
       "title": "Contacter Rewayah Academy",
       "description": "Les coordonnées de Rewayah Academy pour les questions générales, l'assistance, le recrutement et la facturation.",
       "h1": "Contacter Rewayah Academy",
-      "intro": "Écrivez-nous sur WhatsApp ou par e-mail. Une personne de l’équipe vous répond.",
+      "intro": "Choisissez l'adresse correspondant à votre demande.",
       "sections": [
-        {
-          "id": "whatsapp",
-          "title": "Une question avant de vous inscrire",
-          "paragraphs": [
-            "Le plus simple est WhatsApp, au +44 20 4620 6465."
-          ],
-          "links": [
-            {
-              "label": "Écrire sur WhatsApp",
-              "href": "https://wa.me/442046206465"
-            }
-          ]
-        },
         {
           "id": "support",
           "title": "Votre compte ou votre espace",
@@ -2062,11 +2041,24 @@
               "href": "/fr/verifier.html"
             }
           ]
+        },
+        {
+          "id": "limites",
+          "title": "Comment nous joindre",
+          "paragraphs": [
+            "Écrivez-nous par e-mail, ou sur WhatsApp au +44 20 4620 6465."
+          ],
+          "links": [
+            {
+              "label": "Écrire sur WhatsApp",
+              "href": "https://wa.me/442046206465"
+            }
+          ]
         }
       ],
       "cta": {
-        "label": "Écrire sur WhatsApp",
-        "href": "https://wa.me/442046206465"
+        "label": "Écrire pour une question générale",
+        "href": "mailto:contact@rewayahacademy.com"
       },
       "indexable": true,
       "status": "ready"
@@ -2173,8 +2165,7 @@
           "id": "images",
           "title": "Les images du site",
           "paragraphs": [
-            "Les images de ce site sont des illustrations, sauf les photos des fondateurs.",
-            "Les écrans de l’application sont de vraies captures ; les prénoms, les classes et les horaires qu’on y lit servent à la démonstration."
+            "Les images de ce site sont des illustrations, sauf les photos des fondateurs."
           ]
         },
         {

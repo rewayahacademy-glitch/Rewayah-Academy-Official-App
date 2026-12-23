@@ -15,7 +15,7 @@ ECRANS = {
     "arrivee": ("inscription_arrivee_{l}", 3, None, (390, 780)),
     "places": ("inscription_places_{l}", 3, None, (390, 780)),
     "compte-rendu-page": ("famille_compte_rendu_tel_{l}", 3, None, (390, 780)),
-    "salle": ("salle_ordi_{l}_b", 2, None, (720, 1440)),
+    "salle": ("salle_ordi_{l}_a", 2, None, (720, 1440)),
     "profils": ("famille_accueil_{l}", 3, {"fr": (4, 134, 236, 252), "en": (4, 134, 236, 252), "ar": (154, 134, 386, 252)}, (360, 696)),
     "compte-rendu": ("famille_compte_rendu_tel_{l}", 3, {"fr": (4, 232, 386, 578), "en": (4, 232, 386, 578), "ar": (4, 242, 386, 588)}, (380, 760)),
     "classe": ("famille_classe_annoncee_{l}", 3, {l: (10, 259, 380, 763) for l in LANGUES}, (370, 740)),

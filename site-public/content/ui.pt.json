@@ -168,7 +168,7 @@
  "Un parent et ses enfants vont vers une porte ouverte, d’où sort la lumière.": "Um pai e os filhos caminham para uma porta aberta, de onde sai a luz.",
  "Le Coran ouvert sur son pupitre ; un élève lève la main.": "O Alcorão aberto no atril; um aluno levanta a mão.",
  "Un enfant et une adulte, chacun devant son pupitre.": "Uma criança e uma mulher, cada uma diante do seu atril.",
- "Un élève lève la main devant un ordinateur où sa classe lit la sourate Al-Fatiha.": "Um aluno levanta a mão diante de um computador onde a turma lê a surata Al-Fatiha.",
+ "Un élève lève la main devant un ordinateur où sa classe est réunie.": "Um aluno levanta a mão diante de um computador onde a sua turma está reunida.",
  "Les sept jours de la semaine ; trois sont des jours de classe.": "Os sete dias da semana; três são dias de aula.",
  "À la maison, un enfant suit sa classe sur l’ordinateur ; sa mère est à côté de lui.": "Em casa, uma criança acompanha a aula no computador, com a mãe ao lado.",
  "Deux élèves, chacun dans le rond de son profil.": "Dois alunos, cada um no círculo do seu perfil.",
@@ -204,7 +204,7 @@
  "Les profils d’une famille : Adam, dont la salle est ouverte, Maryam, et le bouton « Ajouter ».": "Os perfis de uma família, em inglês: Adam, com a sala aberta, Maryam e o botão para acrescentar alguém.",
  "Le compte rendu d’une séance : ce qui a été travaillé, l’appréciation, ce qu’il faut renforcer et ce qu’il faut préparer.": "O relatório de uma sessão, em inglês: o que foi trabalhado, a apreciação, o que reforçar e o que preparar.",
  "La page d’une séance : la présence d’Adam, puis le compte rendu de son enseignant.": "A página de uma sessão, em inglês: a presença do Adam e, depois, o relatório do professor.",
- "La salle de classe : la page de la sourate Al-Fatiha, et le message « C’est à vous de réciter ».": "A sala de aula, em inglês: a página da surata Al-Fatiha e a mensagem que dá a palavra ao aluno.",
+ "La salle de classe : l’enseignant et trois élèves, le temps qui reste, le micro et la caméra.": "A sala de aula, em inglês: o professor e três alunos, o tempo que falta, o microfone e a câmara.",
  "Le premier écran de l’application : Praxis souhaite la bienvenue, bouton « Commencer ».": "O primeiro ecrã da aplicação, em inglês: o Praxis dá as boas-vindas, com um botão para começar.",
  "Le choix d’un horaire : le lundi, le mercredi et le samedi, à 18:00 ou à 19:00.": "A escolha de um horário, em inglês: segunda-feira, quarta-feira e sábado, às 18:00 ou às 19:00.",
  "La classe d’Adam est annoncée : classe An-Nour, l’enseignant Ibrahim, lundi 11 janvier.": "A turma do Adam é anunciada, em inglês: turma An-Nour, o professor Ibrahim, segunda-feira, 11 de janeiro.",
@@ -220,7 +220,7 @@
  "Les bases tiennent en quatre étapes, de 15 à 37 semaines selon l’âge. Chacune a son objectif et sa date limite.": "As bases têm quatro etapas, de 15 a 37 semanas conforme a idade. Cada uma tem o seu objetivo e a sua data-limite.",
  "Voir le programme": "Ver o programa",
  "Des enseignants et des enseignantes": "Professores e professoras",
- "Nous les choisissons parmi des centaines de candidatures, dans plusieurs langues. Chaque classe garde le sien.": "Escolhemo-los entre centenas de candidaturas, em várias línguas. Cada turma mantém o seu.",
+ "Nous les choisissons parmi des centaines de candidatures, et ils enseignent en plusieurs langues. Chaque classe garde le sien.": "Escolhemo-los entre centenas de candidaturas, e dão aulas em várias línguas. Cada turma mantém o seu.",
  "Découvrir l’académie": "Conhecer a academia",
  "Un adulte responsable pour chaque enfant": "Um adulto responsável por cada criança",
  "L’inscription se fait dans l’application Rewayah : quelques questions, puis votre horaire.": "A inscrição faz-se na aplicação Rewayah: algumas perguntas e, depois, o seu horário.",
@@ -230,7 +230,6 @@
  "Une tablette ou un ordinateur, de préférence : la page du Coran s’y lit mieux. Un téléphone convient aussi.": "De preferência, um tablet ou um computador: a página do Alcorão lê-se melhor. Um telemóvel também serve.",
  "Puis-je écouter une séance de mon enfant ?": "Posso ouvir uma sessão do meu filho?",
  "Oui, dès 18 ans, dans une classe d’adultes. Vous vous inscrivez dans l’application, comme pour un enfant.": "Sim, a partir dos 18 anos, numa turma de adultos. Inscreve-se na aplicação, tal como para uma criança.",
- "Écrire sur WhatsApp": "Escrever pelo WhatsApp",
  "Toutes les questions": "Todas as perguntas",
  "15 semaines": "15 semanas",
  "24 semaines": "24 semanas",
@@ -261,5 +260,6 @@
  "Rewayah Academy recrute des enseignants de Coran pour des classes de {ouverture} à {adultes} élèves en visioconférence, trois fois par semaine. Cours en peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d'autres langues selon nos enseignants. Vous choisissez vos créneaux ; l'académie compose les classes. Les conditions, rémunération comprise, vous sont présentées dans l'application.": "A Rewayah Academy recruta professores de Alcorão para turmas de {ouverture} a {adultes} alunos por videoconferência, três vezes por semana. Aulas em pular (fula), malinké (mandinga), francês, inglês, árabe, português e noutras línguas, conforme os nossos professores. Escolhe os seus horários; a academia forma as turmas. As condições, incluindo a remuneração, são-lhe apresentadas na aplicação.",
  "adultes par classe": "adultos por turma",
  "enfants par classe": "crianças por turma",
- "à": "a"
+ "à": "a",
+ "Le prix d’une séance est calculé sur 13 séances par mois, en moyenne.": "O preço por sessão é calculado com base em 13 sessões por mês, em média."
 }

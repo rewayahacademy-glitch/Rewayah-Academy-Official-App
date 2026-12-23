@@ -242,10 +242,20 @@ def formules_editoriales(chemin: Path = TARIFS_FALLBACK) -> dict:
             for nom in ("enfant", "adulte")}
 
 
+def seances_par_mois(par_semaine: int = 3) -> int:
+    """Trois seances par semaine sur cinquante-deux semaines : treize par mois, en moyenne (decision du 18/10)."""
+    return 52 * par_semaine // 12
+
+
 def prix_par_seance(mensuel_mineur: int, seances_par_semaine: int = 3) -> int:
-    """Le prix d'une seance tire du prix du mois affiche : trois seances par semaine sur cinquante-deux semaines, soit treize
-    par mois (la grille de la decision du 18/10 : 4,23 $ et 5 $). Il suit donc la base quand elle publie un autre prix."""
-    return round(mensuel_mineur * 12 / (52 * seances_par_semaine))
+    """Le prix d'une seance tire du prix du mois affiche (la grille de la decision du 18/10 : 4,23 $ et 5 $). Il suit donc la
+    base quand elle publie un autre prix."""
+    return round(mensuel_mineur / seances_par_mois(seances_par_semaine))
+
+
+def phrase_seance() -> str:
+    """Sur quoi ce prix est calcule : sans cela, un mois de douze ou de quatorze seances le ferait paraitre faux."""
+    return f"Le prix d’une séance est calculé sur {seances_par_mois()} séances par mois, en moyenne."
 
 
 def places_fiche(phrases: list[str]) -> dict[int, str]:

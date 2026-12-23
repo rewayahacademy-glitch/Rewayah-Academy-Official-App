@@ -11,7 +11,7 @@ démonstration : aucune vraie personne.
 | `profils` | Même écran, la rangée des profils | Accueil, « Un espace pour toute la famille » |
 | `compte-rendu` | Compte rendu d'une séance, le cadre seul | Accueil, « Suivre son parcours » |
 | `compte-rendu-page` | Compte rendu d'une séance, l'écran entier | Familles, « Suivre le parcours de votre enfant » |
-| `salle` | La salle, vue par l'élève à qui l'on donne la parole (page 1 du Coran, entière) | Cours, « Apprendre avec un enseignant » |
+| `salle` | La salle, vue par un élève : l'enseignant et trois camarades, caméras éteintes, sans page du Coran (pilote, 23/12 : aucun verset sur une image du site) | Cours, « Apprendre avec un enseignant » |
 | `arrivee` | Premier écran de l'inscription, avec Praxis | Comment ça marche, étape 1 |
 | `places` | Choix d'un horaire publié | Comment ça marche, étape 2 |
 | `classe` | Classe annoncée au parent | Comment ça marche, étape 4 |

@@ -987,7 +987,7 @@ def accueil_tarifs(page: dict, tarifs: dict) -> str:
                phrase_remboursement())
     return f'''<section class="deux-champs" id="tarifs" aria-labelledby="tarifs-titre">
   <div class="deux-champs__titre" data-revele><h2 id="tarifs-titre">{titre_html(sec["title"])}</h2>
-    <p>{texte_html(tarifs_mod.phrase_monnaie(p))}</p></div>
+    <p>{texte_html(tarifs_mod.phrase_monnaie(p))} {texte_html(tarifs_mod.phrase_seance())}</p></div>
   <div class="deux-champs__grille">
     <article class="champ champ--enfant" data-revele>
       <h3>{titre_html("Enfants et adolescents")}</h3>
@@ -1032,7 +1032,7 @@ def accueil_confiance(page: dict, images: dict, mot: dict | None = None, fondate
   <div class="panneau__photo" data-revele>{portrait(images, "portrait-directeur-visage", TAILLES_PORTRAIT, "portrait--visage")}</div>{rangee}
   <ul class="panneau__promesses" data-revele-enfants>
     <li><h3>{titre_html("Un programme qui avance")}</h3><p>{texte_html(f"Les bases tiennent en quatre étapes, de {courte} à {longue} semaines selon l’âge. Chacune a son objectif et sa date limite.")}</p><p class="panneau__lien">{lien_fleche("Voir le programme", "/fr/cours")}</p></li>
-    <li><h3>{titre_html("Des enseignants et des enseignantes")}</h3><p>{texte_html("Nous les choisissons parmi des centaines de candidatures, dans plusieurs langues. Chaque classe garde le sien.")}</p><p class="panneau__lien">{lien_fleche("Découvrir l’académie", "/fr/academie")}</p></li>
+    <li><h3>{titre_html("Des enseignants et des enseignantes")}</h3><p>{texte_html("Nous les choisissons parmi des centaines de candidatures, et ils enseignent en plusieurs langues. Chaque classe garde le sien.")}</p><p class="panneau__lien">{lien_fleche("Découvrir l’académie", "/fr/academie")}</p></li>
     <li><h3>{titre_html("Un adulte responsable pour chaque enfant")}</h3>{paragraphes(sec)}<p class="panneau__lien">{lien_fleche("Protection des enfants", "/fr/protection-des-enfants")}</p></li>
   </ul>
 </section>'''
@@ -1070,10 +1070,6 @@ QUESTIONS_ACCUEIL = (
 )
 
 
-# Le numero WhatsApp officiel de l'academie (directeur, 22/12/2026 : « le numéro et tout »), le meme que sur la page Contact.
-WHATSAPP = "https://wa.me/442046206465"
-
-
 def accueil_faq(page: dict, tarifs: dict) -> str:
     """Les questions des familles en accordeon, sur une colonne : la premiere ouverte, les autres se deplient
     (details et summary : sans JavaScript, au clavier et au lecteur d'ecran)."""
@@ -1096,7 +1092,7 @@ def accueil_faq(page: dict, tarifs: dict) -> str:
         for i, (q, r) in enumerate(QUESTIONS_ACCUEIL))
     return f'''<section class="faq-ouverte" id="faq-articles" aria-labelledby="faq-titre">
   <div class="faq-ouverte__tete" data-revele><h2 id="faq-titre">{titre_html(sec["title"])}</h2><div class="faq-ouverte__intro">{paragraphes(sec)}
-    <ul class="liste-liens"><li>{lien_fleche("Écrire sur WhatsApp", WHATSAPP)}</li><li>{lien_fleche("Toutes les questions", "/fr/aide")}</li></ul></div></div>
+    <ul class="liste-liens"><li>{lien_fleche("Toutes les questions", "/fr/aide")}</li><li>{lien_fleche("Nous contacter", "/fr/contact")}</li></ul></div></div>
   <ul class="faq-ouverte__liste" data-revele-enfants>{questions}</ul>
 </section>'''
 
@@ -1275,7 +1271,7 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
         blocs = blocs_prix(tarifs)
         # Sous les deux prix, une fois : de quels dollars il s'agit et les taxes (« 55 $ » se lit en dollars canadiens au
         # Canada), et la date d'effet s'il y en a une.
-        mentions = [tarifs_mod.phrase_monnaie(tarifs_mod.politique_affichee(tarifs)),
+        mentions = [tarifs_mod.phrase_monnaie(tarifs_mod.politique_affichee(tarifs)), tarifs_mod.phrase_seance(),
                     tarifs_mod.note_date_effet(tarifs, today or date.today())]
         notes = "".join(f'<p class="entete-prix__note">{esc(m)}</p>' for m in mentions if m)
         return (f'<section class="entete-page entete-page--haut-prix">{texte}'

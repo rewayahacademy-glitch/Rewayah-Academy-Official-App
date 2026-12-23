@@ -216,7 +216,7 @@
      "id": "enseignants",
      "title": "Teachers, men and women",
      "paragraphs": [
-      "We choose them from hundreds of applications, in several languages. From 6 to 13 years old, a class may bring girls and boys together."
+      "We choose them from hundreds of applications, and they teach in several languages. From 6 to 13 years old, a class may bring girls and boys together."
      ],
      "links": [
       {
@@ -250,16 +250,16 @@
      "id": "aide",
      "title": "A question about your family?",
      "paragraphs": [
-      "Write to us on WhatsApp, at +44 20 4620 6465, or at support@rewayahacademy.com."
+      "For a question about access or a profile, write to support@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Write on WhatsApp",
-       "href": "https://wa.me/442046206465"
-      },
-      {
        "label": "Visit the help page",
        "href": "/fr/aide"
+      },
+      {
+       "label": "Write to support",
+       "href": "mailto:support@rewayahacademy.com"
       }
      ]
     }
@@ -313,14 +313,14 @@
      "paragraphs": [
       "The student listens, reads or recites in turn, and the teacher corrects them. Before the next session, they have their work to prepare.",
       "Rigour goes both ways: a student who misses a session catches up before the next one; a session cancelled by the academy is replaced.",
-      "We choose our teachers, men and women, from hundreds of applications in several languages. Each class has its own, who stays with it from one session to the next."
+      "Our teachers, men and women, are chosen from hundreds of applications and teach in several languages. Each class has its own teacher, who stays with it from one session to the next."
      ]
     },
     {
      "id": "groupes",
      "title": "Three sessions a week",
      "paragraphs": [
-      "You choose the language of the explanations: Pular (Fula), Malinké (Mandinka), French, English, Arabic, Portuguese, and other languages depending on our teachers.",
+      "You choose the language of the explanations: Pular (Fula), Malinké (Mandinka), French, English, Arabic, Portuguese, and others depending on our teachers. A class opens in your language once enough students ask for it.",
       "You also choose three days and a time, in your own city’s time. The class then keeps them."
      ],
      "links": [
@@ -438,7 +438,7 @@
      "title": "Before you pay",
      "paragraphs": [
       "Prices are in US dollars, before tax. The full terms of sale are on the Terms page.",
-      "A question before you pay? Write to us on WhatsApp. For an invoice, write to invoices@rewayahacademy.com."
+      "A question before you pay? Write to support@rewayahacademy.com. For an invoice: invoices@rewayahacademy.com."
      ],
      "points": [
       "There is no trial. You pay at the start. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
@@ -448,10 +448,6 @@
       "A session cancelled by the academy is replaced."
      ],
      "links": [
-      {
-       "label": "Write on WhatsApp",
-       "href": "https://wa.me/442046206465"
-      },
       {
        "label": "Cancellation and refund",
        "href": "/fr/legal/annulation-remboursement"
@@ -503,7 +499,7 @@
      "title": "Three Quran specialists",
      "paragraphs": [
       "Rewayah Academy was founded on 1 May 2024 by three specialists in the Quran and the Islamic sciences: Abdoulaye Mouhidine Sow, its director, Mamadou Alimou Diallo and Ahmad Diallo.",
-      "They do not teach alone. Alongside them are teachers, men and women, chosen from hundreds of applications in several languages.",
+      "They do not teach alone. Alongside them are teachers, men and women, chosen from hundreds of applications, who teach in several languages.",
       "The idea was first discussed in Mecca, at the Sacred Mosque.",
       "Our logo tells the story of passing on the Quran: a circle, like the one students form around their teacher; a book, the Quran, drawn as an arch; and in that book, an open door, because this teaching is open to everyone."
      ],
@@ -1851,13 +1847,9 @@
      "id": "support",
      "title": "How do we contact you?",
      "paragraphs": [
-      "On WhatsApp, at +44 20 4620 6465, or at support@rewayahacademy.com. For an invoice: invoices@rewayahacademy.com."
+      "Write to support@rewayahacademy.com. For an invoice: invoices@rewayahacademy.com."
      ],
      "links": [
-      {
-       "label": "Write on WhatsApp",
-       "href": "https://wa.me/442046206465"
-      },
       {
        "label": "Write to support",
        "href": "mailto:support@rewayahacademy.com"
@@ -1960,21 +1952,8 @@
    "title": "Contact Rewayah Academy",
    "description": "How to reach Rewayah Academy for general questions, support, recruitment and billing.",
    "h1": "Contact Rewayah Academy",
-   "intro": "Write to us on WhatsApp or by e-mail. Someone from the team will answer you.",
+   "intro": "Choose the address that matches your request.",
    "sections": [
-    {
-     "id": "whatsapp",
-     "title": "A question before you enrol",
-     "paragraphs": [
-      "The easiest way is WhatsApp, at +44 20 4620 6465."
-     ],
-     "links": [
-      {
-       "label": "Write on WhatsApp",
-       "href": "https://wa.me/442046206465"
-      }
-     ]
-    },
     {
      "id": "support",
      "title": "Your account or your space",
@@ -2039,11 +2018,24 @@
        "href": "/fr/verifier.html"
       }
      ]
+    },
+    {
+     "id": "limites",
+     "title": "How to reach us",
+     "paragraphs": [
+      "Write to us by e-mail, or on WhatsApp at +44 20 4620 6465."
+     ],
+     "links": [
+      {
+       "label": "Write on WhatsApp",
+       "href": "https://wa.me/442046206465"
+      }
+     ]
     }
    ],
    "cta": {
-    "label": "Write on WhatsApp",
-    "href": "https://wa.me/442046206465"
+    "label": "Write with a general question",
+    "href": "mailto:contact@rewayahacademy.com"
    },
    "indexable": true,
    "status": "ready"
@@ -2150,8 +2142,7 @@
      "id": "images",
      "title": "Images on this website",
      "paragraphs": [
-      "The images on this website are illustrations, except for the photos of the founders.",
-      "The app screens are real screenshots; the names, classes and times shown in them are for demonstration only."
+      "The images on this website are illustrations, except for the photos of the founders."
      ]
     },
     {

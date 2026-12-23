@@ -85,6 +85,14 @@ class PagesDuSite(unittest.TestCase):
                 with self.subTest(page=str(page.relative_to(SORTIE))):
                     self.assertIsNone(re.search(motif, page.read_text(encoding="utf-8").replace("\u00a0", " ")))
 
+    def test_le_numero_whatsapp_ne_se_voit_que_sur_la_page_contact(self) -> None:
+        """Registre de la marque, M-36 (directeur, 22/12/2026) : il craint les spams. La page Contact a son accord (#1054) ;
+        l'ajouter ailleurs demande une decision ecrite."""
+        for page in SORTIE.rglob("*.html"):
+            if page.name != "contact.html":
+                with self.subTest(page=str(page.relative_to(SORTIE))):
+                    self.assertIsNone(re.search(r"wa\.me|4620[ \u00a0]6465", page.read_text(encoding="utf-8")))
+
     def test_rien_n_est_facture_avant_l_ouverture_ne_se_dit_plus(self) -> None:
         """Depuis le 22/12/2026, le premier mois se paie avec la demande et se rend en entier si la classe n'ouvre pas : aucune
         page ne dit encore que rien n'est facture avant l'ouverture. Les Conditions et l'Annulation le disent jusqu'a leur

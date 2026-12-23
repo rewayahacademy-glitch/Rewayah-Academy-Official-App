@@ -264,8 +264,10 @@ class GeneratedSiteQA(unittest.TestCase):
                 self.assertNotIn(">Illustration<", source)
         mentions = self.page_file("/fr/legal/mentions").read_text(encoding="utf-8").replace("\u00a0", " ")
         self.assertIn("Les images de ce site sont des illustrations, sauf les photos des fondateurs.", mentions)
-        # Les captures de l'application sont vraies, leurs donnees ne le sont pas : la page le dit.
-        self.assertIn("Les écrans de l’application sont de vraies captures ; les prénoms, les classes et les horaires", mentions)
+        # Les captures de l'application sont vraies, leurs donnees ne le sont pas : la page qui les montre le dit.
+        for route in ("/fr/", "/fr/cours", "/fr/familles", "/fr/comment-ca-marche"):
+            page = self.page_file(route).read_text(encoding="utf-8").replace("\u00a0", " ")
+            self.assertRegex(page, r"L[’']application, avec des données de démonstration", route)
         for ident, image in images["images"].items():
             self.assertGreaterEqual(len(image["alt"]), 20, ident)
 

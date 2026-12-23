@@ -168,7 +168,7 @@
  "Un parent et ses enfants vont vers une porte ouverte, d’où sort la lumière.": "A parent and two children walk towards an open door with light streaming out.",
  "Le Coran ouvert sur son pupitre ; un élève lève la main.": "The Quran open on its stand; a student raises a hand.",
  "Un enfant et une adulte, chacun devant son pupitre.": "A child and a woman, each at their own reading stand.",
- "Un élève lève la main devant un ordinateur où sa classe lit la sourate Al-Fatiha.": "A student raises a hand in front of a laptop, where the class is reading Surah Al-Fatiha.",
+ "Un élève lève la main devant un ordinateur où sa classe est réunie.": "A student raises a hand in front of a laptop where the class is gathered.",
  "Les sept jours de la semaine ; trois sont des jours de classe.": "The seven days of the week; three are class days.",
  "À la maison, un enfant suit sa classe sur l’ordinateur ; sa mère est à côté de lui.": "At home, a child follows his class on a laptop, with his mother beside him.",
  "Deux élèves, chacun dans le rond de son profil.": "Two students, each in the circle of their own profile.",
@@ -204,7 +204,7 @@
  "Les profils d’une famille : Adam, dont la salle est ouverte, Maryam, et le bouton « Ajouter ».": "A family’s profiles: Adam, whose room is open, Maryam, and the “Add” button.",
  "Le compte rendu d’une séance : ce qui a été travaillé, l’appréciation, ce qu’il faut renforcer et ce qu’il faut préparer.": "A session report: what was worked on, the assessment, what to reinforce and what to prepare.",
  "La page d’une séance : la présence d’Adam, puis le compte rendu de son enseignant.": "A session page: Adam’s attendance, then his teacher’s report.",
- "La salle de classe : la page de la sourate Al-Fatiha, et le message « C’est à vous de réciter ».": "The classroom: the page of Surah Al-Fatiha, and the message “It’s your turn to recite”.",
+ "La salle de classe : l’enseignant et trois élèves, le temps qui reste, le micro et la caméra.": "The classroom: the teacher and three students, the time left, the microphone and the camera.",
  "Le premier écran de l’application : Praxis souhaite la bienvenue, bouton « Commencer ».": "The app’s first screen: Praxis says hello, with a “Start” button.",
  "Le choix d’un horaire : le lundi, le mercredi et le samedi, à 18:00 ou à 19:00.": "Choosing a schedule: Monday, Wednesday and Saturday, at 18:00 or 19:00.",
  "La classe d’Adam est annoncée : classe An-Nour, l’enseignant Ibrahim, lundi 11 janvier.": "Adam’s class is announced: An-Nour class, teacher Ibrahim, Monday 11 January.",
@@ -220,7 +220,7 @@
  "Les bases tiennent en quatre étapes, de 15 à 37 semaines selon l’âge. Chacune a son objectif et sa date limite.": "The basics come in four stages, from 15 to 37 weeks depending on age. Each stage has its goal and its deadline.",
  "Voir le programme": "See the programme",
  "Des enseignants et des enseignantes": "Teachers, men and women",
- "Nous les choisissons parmi des centaines de candidatures, dans plusieurs langues. Chaque classe garde le sien.": "We choose them from hundreds of applications, in several languages. Each class keeps its own.",
+ "Nous les choisissons parmi des centaines de candidatures, et ils enseignent en plusieurs langues. Chaque classe garde le sien.": "We choose them from hundreds of applications, and they teach in several languages. Each class keeps its own.",
  "Découvrir l’académie": "Discover the academy",
  "Un adulte responsable pour chaque enfant": "A responsible adult for every child",
  "L’inscription se fait dans l’application Rewayah : quelques questions, puis votre horaire.": "You enrol in the Rewayah app: a few questions, then your schedule.",
@@ -230,7 +230,6 @@
  "Une tablette ou un ordinateur, de préférence : la page du Coran s’y lit mieux. Un téléphone convient aussi.": "A tablet or a computer is best: the page of the Quran is easier to read. A phone works too.",
  "Puis-je écouter une séance de mon enfant ?": "Can I listen to one of my child’s sessions?",
  "Oui, dès 18 ans, dans une classe d’adultes. Vous vous inscrivez dans l’application, comme pour un enfant.": "Yes, from age 18, in a class for adults. You enrol in the app, just as you would for a child.",
- "Écrire sur WhatsApp": "Write on WhatsApp",
  "Toutes les questions": "All the questions",
  "15 semaines": "15 weeks",
  "24 semaines": "24 weeks",
@@ -261,5 +260,6 @@
  "Rewayah Academy recrute des enseignants de Coran pour des classes de {ouverture} à {adultes} élèves en visioconférence, trois fois par semaine. Cours en peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d'autres langues selon nos enseignants. Vous choisissez vos créneaux ; l'académie compose les classes. Les conditions, rémunération comprise, vous sont présentées dans l'application.": "Rewayah Academy recruits Quran teachers for classes of {ouverture} to {adultes} students by video call, three times a week. Classes in Pular (Fula), Malinké (Mandinka), French, English, Arabic, Portuguese, and other languages depending on our teachers. You choose your time slots; the academy forms the classes. The terms, including pay, are presented to you in the app.",
  "adultes par classe": "adults per class",
  "enfants par classe": "children per class",
- "à": "to"
+ "à": "to",
+ "Le prix d’une séance est calculé sur 13 séances par mois, en moyenne.": "The price per session is based on 13 sessions a month, on average."
 }

@@ -216,7 +216,7 @@
      "id": "enseignants",
      "title": "Professores e professoras",
      "paragraphs": [
-      "Escolhemo-los entre centenas de candidaturas, em várias línguas. Dos 6 aos 13 anos, uma turma pode juntar raparigas e rapazes."
+      "Escolhemo-los entre centenas de candidaturas, e dão aulas em várias línguas. Dos 6 aos 13 anos, uma turma pode juntar raparigas e rapazes."
      ],
      "links": [
       {
@@ -250,16 +250,16 @@
      "id": "aide",
      "title": "Uma pergunta sobre a sua família?",
      "paragraphs": [
-      "Escreva-nos pelo WhatsApp, no +44 20 4620 6465, ou para support@rewayahacademy.com."
+      "Para uma questão sobre o acesso ou um perfil, escreva para support@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Escrever pelo WhatsApp",
-       "href": "https://wa.me/442046206465"
-      },
-      {
        "label": "Consultar a ajuda",
        "href": "/fr/aide"
+      },
+      {
+       "label": "Escrever ao apoio",
+       "href": "mailto:support@rewayahacademy.com"
       }
      ]
     }
@@ -313,14 +313,14 @@
      "paragraphs": [
       "O aluno ouve, lê ou recita na sua vez, e o professor corrige-o. Antes da sessão seguinte, tem o seu trabalho a preparar.",
       "O rigor vale nos dois sentidos: o aluno que falta a uma sessão recupera-a antes da seguinte; uma sessão cancelada pela academia é substituída.",
-      "Escolhemos os nossos professores e professoras entre centenas de candidaturas, em várias línguas. Cada turma tem o seu, que a acompanha de uma sessão para a outra."
+      "Escolhemos os nossos professores e professoras entre centenas de candidaturas, e dão aulas em várias línguas. Cada turma tem o seu, que a acompanha de uma sessão para a outra."
      ]
     },
     {
      "id": "groupes",
      "title": "Três sessões por semana",
      "paragraphs": [
-      "Escolhe a língua das explicações: pular (fula), malinké (mandinga), francês, inglês, árabe, português e outras línguas, conforme os nossos professores.",
+      "Escolhe a língua das explicações: pular (fula), malinké (mandinga), francês, inglês, árabe, português e outras, conforme os nossos professores. Uma turma abre na sua língua quando há alunos suficientes a pedi-la.",
       "Escolhe também três dias e uma hora, à hora da sua cidade. Depois, a turma mantém-nos."
      ],
      "links": [
@@ -438,7 +438,7 @@
      "title": "Antes de pagar",
      "paragraphs": [
       "Os preços são em dólares americanos, sem impostos. As condições de venda completas estão na página Condições.",
-      "Uma pergunta antes de pagar? Escreva-nos pelo WhatsApp. Para uma fatura, escreva para invoices@rewayahacademy.com."
+      "Uma pergunta antes de pagar? Escreva para support@rewayahacademy.com. Para uma fatura: invoices@rewayahacademy.com."
      ],
      "points": [
       "Não há aula experimental. O pagamento é feito no início. Se a aula não lhe convier, pode parar nos 14 dias seguintes ao pagamento: reembolsamos o que pagou, menos as sessões já frequentadas.",
@@ -448,10 +448,6 @@
       "Uma sessão cancelada pela academia é substituída."
      ],
      "links": [
-      {
-       "label": "Escrever pelo WhatsApp",
-       "href": "https://wa.me/442046206465"
-      },
       {
        "label": "Cancelamento e reembolso",
        "href": "/fr/legal/annulation-remboursement"
@@ -503,7 +499,7 @@
      "title": "Três especialistas do Alcorão",
      "paragraphs": [
       "A Rewayah Academy foi fundada em 1 de maio de 2024 por três especialistas do Alcorão e das ciências islâmicas: Abdoulaye Mouhidine Sow, o seu diretor, Mamadou Alimou Diallo e Ahmad Diallo.",
-      "Não são os únicos a ensinar: ao lado deles há professores e professoras escolhidos entre centenas de candidaturas, em várias línguas.",
+      "Não são os únicos a ensinar: ao lado deles há professores e professoras escolhidos entre centenas de candidaturas, que dão aulas em várias línguas.",
       "A ideia foi discutida pela primeira vez em Meca, na Mesquita Sagrada.",
       "O nosso logótipo conta a transmissão do Alcorão: um círculo, como o que os alunos formam à volta do professor; um livro, o Alcorão, desenhado em arco; e, nesse livro, uma porta aberta, porque este ensino está aberto a todos."
      ],
@@ -1851,13 +1847,9 @@
      "id": "support",
      "title": "Como nos contactar?",
      "paragraphs": [
-      "Pelo WhatsApp, no +44 20 4620 6465, ou em support@rewayahacademy.com. Para uma fatura: invoices@rewayahacademy.com."
+      "Escreva para support@rewayahacademy.com. Para uma fatura: invoices@rewayahacademy.com."
      ],
      "links": [
-      {
-       "label": "Escrever pelo WhatsApp",
-       "href": "https://wa.me/442046206465"
-      },
       {
        "label": "Escrever ao apoio",
        "href": "mailto:support@rewayahacademy.com"
@@ -1960,21 +1952,8 @@
    "title": "Contactar a Rewayah Academy",
    "description": "Os contactos da Rewayah Academy para as questões gerais, o apoio, o recrutamento e a faturação.",
    "h1": "Contactar a Rewayah Academy",
-   "intro": "Escreva-nos pelo WhatsApp ou por e-mail. Responde-lhe uma pessoa da equipa.",
+   "intro": "Escolha o endereço que corresponde ao seu pedido.",
    "sections": [
-    {
-     "id": "whatsapp",
-     "title": "Uma pergunta antes da inscrição",
-     "paragraphs": [
-      "O mais simples é o WhatsApp, no +44 20 4620 6465."
-     ],
-     "links": [
-      {
-       "label": "Escrever pelo WhatsApp",
-       "href": "https://wa.me/442046206465"
-      }
-     ]
-    },
     {
      "id": "support",
      "title": "A sua conta ou o seu espaço",
@@ -2039,11 +2018,24 @@
        "href": "/fr/verifier.html"
       }
      ]
+    },
+    {
+     "id": "limites",
+     "title": "Como nos contactar",
+     "paragraphs": [
+      "Escreva-nos por e-mail, ou pelo WhatsApp, no +44 20 4620 6465."
+     ],
+     "links": [
+      {
+       "label": "Escrever pelo WhatsApp",
+       "href": "https://wa.me/442046206465"
+      }
+     ]
     }
    ],
    "cta": {
-    "label": "Escrever pelo WhatsApp",
-    "href": "https://wa.me/442046206465"
+    "label": "Escrever com uma questão geral",
+    "href": "mailto:contact@rewayahacademy.com"
    },
    "indexable": true,
    "status": "ready"
@@ -2150,8 +2142,7 @@
      "id": "images",
      "title": "As imagens do site",
      "paragraphs": [
-      "As imagens deste site são ilustrações, exceto as fotografias dos fundadores.",
-      "Os ecrãs da aplicação são capturas reais; os nomes, as turmas e os horários que neles aparecem são de demonstração."
+      "As imagens deste site são ilustrações, exceto as fotografias dos fundadores."
      ]
     },
     {
