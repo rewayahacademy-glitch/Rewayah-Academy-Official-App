@@ -1,4 +1,5 @@
 """SITE-LANGUES : la base technique du site en plusieurs langues (adresses, hreflang, selecteur, redirections)."""
+import copy
 import importlib.util
 import json
 import os
@@ -28,6 +29,20 @@ def autres_langues(sauf: tuple[str, ...] = ("fr",)) -> list[str]:
     if not langues:
         raise AssertionError("aucune autre langue construite : ces tests ne verifieraient rien")
     return langues
+
+
+def comme_en_ligne():
+    """Ce que la base donne le jour d'une mise en ligne : des avis de familles, dans leur langue, et un prix annonce pour plus
+    tard. Les tests d'avant ne voyaient ni l'un ni l'autre : deux phrases des pages Tarifs sont restees en francais dans quatre
+    langues, en ligne (23/12/2026). Aucun reseau ici : un test qui lirait la base changerait de reponse avec elle."""
+    tarifs, _ = B.tarifs_mod.charger_tarifs({}, journal=lambda *_: None)
+    tarifs = {"courante": tarifs["courante"], "suivante": {**copy.deepcopy(tarifs["courante"]), "dateEffet": "2099-01-01"}}
+    # Le titre du premier avis est aussi un mot du site (« Accueil ») : celui de la famille ne se traduit pas.
+    avis = {"nombre": 5, "moyenne_dixiemes": 46, "avis": [
+        {"nom": f"Essai {i}", "qualite": "parent" if i % 2 else "eleve_adulte", "pays": "FR", "depuis": f"2026-0{i}-01", "note": 4 + i % 2,
+         "titre": "Accueil" if i == 1 else None, "texte": f"Un avis d’essai, numéro {i}, écrit en français.\nIl reste tel quel.",
+         "publie_le": f"2026-12-{10 + i}"} for i in range(1, 6)]}
+    return tarifs, B.avis_mod.valider_avis(avis)
 
 
 class Base(unittest.TestCase):
@@ -154,9 +169,12 @@ class Base(unittest.TestCase):
         # Une langue n'est mise en ligne que complete : dans ses pages, aucune phrase francaise ne subsiste (ni dans le contenu,
         # ni dans les textes ecrits dans le code). Ce test refuse la construction tant qu'il en reste.
         import tempfile
+        tarifs, avis = comme_en_ligne()
         with tempfile.TemporaryDirectory() as dossier:
             B._MANQUES.clear()
-            with unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
+            with (unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}),
+                  unittest.mock.patch.object(B.tarifs_mod, "charger_tarifs", return_value=(tarifs, "essai")),
+                  unittest.mock.patch.object(B.avis_mod, "charger_avis", return_value=(avis, "essai"))):
                 B.build(Path(dossier), ORIGINE, False)
             for langue in autres_langues():
                 with self.subTest(langue=langue):
@@ -165,6 +183,26 @@ class Base(unittest.TestCase):
                     page = (Path(dossier) / langue / "index.html").read_text(encoding="utf-8")
                     self.assertRegex(page, rf'<html lang="{langue}" dir="(rtl|ltr)"')
                     self.assertIn('hreflang="x-default"', page)
+                    # Les mots des familles, eux, ne changent pas d'une lettre, meme quand le site emploie les memes.
+                    self.assertIn(">Accueil</h3>", page)
+                    for a in avis["avis"][:3]:
+                        self.assertIn(a["texte"].replace("\n", "<br>"), page.replace("\u00a0", " "))
+                    prix = (Path(dossier) / langue / "tarifs.html").read_text(encoding="utf-8").replace("\u00a0", " ")
+                    self.assertEqual(len(re.findall(r'<p class="(?:price-note|entete-prix__note)">[^<]*2099', prix)), 2)
+                    self.assertNotRegex(prix, r"Ces (?:tarifs|dates)|Jusqu['’]à cette date")
+
+    def test_les_phrases_datees_existent_dans_chaque_langue(self) -> None:
+        phrases = B.tarifs_mod.PHRASES_DATE
+        self.assertEqual(set(phrases), {"fr", "ar", "en", "es", "pt"})
+        for langue, textes in phrases.items():
+            self.assertEqual({nom: sorted(re.findall(r"\{(\w+)\}", t)) for nom, t in textes.items()},
+                             {"tarifs": ["date"], "dates": ["date"], "jusque_la": ["adulte", "enfant"]}, langue)
+        dates = {}
+        for langue in phrases:
+            with unittest.mock.patch.object(B.tarifs_mod, "LANGUE", langue):
+                dates[langue] = B.tarifs_mod.fmt_date("2027-01-01").replace("\u00a0", " ")
+        self.assertEqual(dates, {"fr": "1er janvier 2027", "ar": "1 يناير 2027", "en": "1 January 2027",
+                                 "es": "1 de enero de 2027", "pt": "1 de janeiro de 2027"})
 
 
     def test_les_textes_du_simulateur_sont_tous_traduits_avec_leurs_marqueurs(self) -> None:

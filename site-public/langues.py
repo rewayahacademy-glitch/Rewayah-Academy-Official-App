@@ -240,7 +240,10 @@ def localiser(page_html: str, langue: str, route_fr: str, origin: str, disponibl
     return h
 
 
-_SEGMENTS = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->|<[^>]+>)", re.S | re.I)
+# Une carte d'avis passe entiere, comme un script : ses mentions sont deja dans la langue de la page, et les mots de la famille
+# restent les siens, jamais traduits ni comptes comme un oubli (DECISION-AVIS-2026-10-19).
+_CARTE_AVIS = '<article class="avis-carte'
+_SEGMENTS = re.compile(rf'({_CARTE_AVIS}.*?</article>|<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->|<[^>]+>)', re.S | re.I)
 _ATTRIBUTS = re.compile(r'(\b(?:alt|aria-label|title)=")([^"]*)(")')
 _PHRASE = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
 
@@ -280,7 +283,7 @@ def traduire_noeuds(page_html: str, dictionnaire: dict[str, str], manques: set[s
     morceaux = _SEGMENTS.split(page_html)
     for i, m in enumerate(morceaux):
         if i % 2:
-            if m.startswith("<") and not m.lower().startswith(("<script", "<style", "<!--")):
+            if m.startswith("<") and not m.lower().startswith(("<script", "<style", "<!--", _CARTE_AVIS)):
                 morceaux[i] = _ATTRIBUTS.sub(lambda a: a.group(1) + _html.escape(une(a.group(2), True), quote=True) + a.group(3), m)
         else:
             morceaux[i] = une(m)

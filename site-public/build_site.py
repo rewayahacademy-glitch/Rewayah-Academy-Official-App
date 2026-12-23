@@ -51,7 +51,10 @@ avis_mod = _load_module("bloc_avis")
 verifier_mod = _load_module("page_verifier")
 # Langues du site (K-41) : une adresse par langue, pages statiques, aucun script de traduction (fiche SITE-LANGUES).
 langues_mod = _load_module("langues")
-langues_mod.TEXTES_DES_MODULES[:] = [avis_mod.TEXTES, avis_mod.TEXTES_REPLI]
+# Les dates s'ecrivent partout de la meme facon : les mois viennent des avis, et une phrase datee est reconnue comme traduite.
+tarifs_mod.MOIS_LANGUES = avis_mod.MOIS_LANGUES
+langues_mod.TEXTES_DES_MODULES[:] = [avis_mod.TEXTES, avis_mod.TEXTES_REPLI, tarifs_mod.PHRASES_DATE,
+                                     {l: {"mois": "\n".join(f"{m}\nde {m} de" for m in mois)} for l, mois in avis_mod.MOIS_LANGUES.items()}]
 # Contexte de la page en cours de rendu : sa langue, et les langues presentes dans cette construction.
 _LANGUE = {"code": "fr", "disponibles": ["fr"]}
 CONTENT = ROOT / "content" / "pages.json"
