@@ -317,6 +317,10 @@ class _Corps extends StatelessWidget {
             erreurEcriture,
             onEcrit,
           );
+    // « Ecrire a la classe » : un serveur d'avant le lot ne rend pas ces cles.
+    final List<Widget> phrases = clesPhraseClasse.any(absentes.contains)
+        ? const <Widget>[]
+        : _sectionPhraseClasse(textes, v, erreurEcriture, onEcrit);
     // Le minimum pour ouvrir une classe et ses trois maximums, en fin de page
     // (rien d'existant ne se deplace). Un serveur qui ne rend pas l'une des
     // quatre cles ne montre pas la section.
@@ -354,6 +358,7 @@ class _Corps extends StatelessWidget {
           generales,
           ...pause,
           ...sorties,
+          ...phrases,
           ...entretiens,
           ...paie,
           ...priere,
@@ -497,6 +502,7 @@ class _Corps extends StatelessWidget {
         ),
         ...pause,
         ...sorties,
+        ...phrases,
         ...entretiens,
         ...paie,
         ...priere,
@@ -740,6 +746,70 @@ List<Widget> _sectionSorties(
           valeur: journalActif,
           erreurEcriture: erreurEcriture,
           onEcrit: onEcrit,
+        ),
+      ],
+    ),
+  ];
+}
+
+/// La section « Ecrire a la classe » : la longueur et le nombre des phrases.
+List<Widget> _sectionPhraseClasse(
+  TextTheme textes,
+  Map<String, int> v,
+  String Function(String message) erreurEcriture,
+  VoidCallback onEcrit,
+) {
+  final r = t.salle.phraseClasse.reglages;
+  ConfigLigneEntiere ligne(
+    String titre,
+    String detail,
+    String cle,
+    int min,
+    int max,
+    String aide,
+  ) => ConfigLigneEntiere(
+    key: ValueKey<String>('regles-$cle'),
+    titre: titre,
+    description: detail,
+    cle: cle,
+    valeur: v[cle] ?? 0,
+    min: min,
+    max: max,
+    aideBornes: aide,
+    affichage: (int n) => LibellesGroupe.valeurSeule('$n'),
+    champValeur: t.admin.regles.champValeur,
+    envoyer: t.admin.regles.envoyer,
+    valeurInvalide: t.admin.regles.valeurInvalide,
+    erreurEcriture: erreurEcriture,
+    onEcrit: onEcrit,
+  );
+  return <Widget>[
+    Ecart.vXl,
+    Text(
+      r.section,
+      key: const ValueKey<String>('regles-phrase-classe'),
+      style: textes.titleMedium,
+    ),
+    Ecart.vSm,
+    Text(r.intro, style: textes.bodyMedium),
+    Ecart.vMd,
+    CarteLignes(
+      lignes: <Widget>[
+        ligne(
+          r.longueur,
+          r.longueurDetail,
+          clePhraseClasseLongueur,
+          20,
+          1000,
+          r.longueurBornes,
+        ),
+        ligne(
+          r.nombre,
+          r.nombreDetail,
+          clePhraseClasseNombre,
+          1,
+          200,
+          r.nombreBornes,
         ),
       ],
     ),

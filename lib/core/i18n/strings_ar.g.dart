@@ -459,6 +459,7 @@ class _Traductions$salle$ar extends Traductions$salle$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$salle$phraseClasse$ar phraseClasse = _Traductions$salle$phraseClasse$ar._(_root);
 	@override late final _Traductions$salle$pancarte$ar pancarte = _Traductions$salle$pancarte$ar._(_root);
 	@override late final _Traductions$salle$scenePause$ar scenePause = _Traductions$salle$scenePause$ar._(_root);
 	@override late final _Traductions$salle$passage$ar passage = _Traductions$salle$passage$ar._(_root);
@@ -3396,6 +3397,15 @@ class _Traductions$historiqueSeances$ar extends Traductions$historiqueSeances$fr
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String ecritClasse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم يكتب المعلم إلى الفصل',
+		one: 'كتب المعلم عبارة واحدة إلى الفصل',
+		two: 'كتب المعلم عبارتين إلى الفصل',
+		few: 'كتب المعلم ⁨${n}⁩ عبارات إلى الفصل',
+		many: 'كتب المعلم ⁨${n}⁩ عبارة إلى الفصل',
+		other: 'كتب المعلم ⁨${n}⁩ عبارة إلى الفصل',
+	);
+	@override String get ecritTitre => 'ما كُتب إلى الفصل';
 	@override String get titre => 'الحصص السابقة';
 	@override String aRenforcerDepuis({required Object numero, required Object mois}) => 'يحتاج إلى تقوية منذ درس ⁨${numero}⁩ ⁨${mois}⁩';
 	@override String get rienARenforcer => 'لا شيء يحتاج إلى تقوية';
@@ -4881,6 +4891,36 @@ class _Traductions$classe$cartes$ar extends Traductions$classe$cartes$fr {
 	@override late final _Traductions$classe$cartes$typesDetail$ar typesDetail = _Traductions$classe$cartes$typesDetail$ar._(_root);
 	@override late final _Traductions$classe$cartes$modeles$ar modeles = _Traductions$classe$cartes$modeles$ar._(_root);
 	@override late final _Traductions$classe$cartes$feuille$ar feuille = _Traductions$classe$cartes$feuille$ar._(_root);
+}
+
+// Path: salle.phraseClasse
+class _Traductions$salle$phraseClasse$ar extends Traductions$salle$phraseClasse$fr {
+	_Traductions$salle$phraseClasse$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الكتابة إلى الفصل';
+	@override String get quiLit => 'تظهر عبارتك للفصل كله في أعلى القاعة، وتبقى في سجل الحصص لتقرأها العائلات والإدارة.';
+	@override String get champ => 'عبارتك';
+	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم يبق أي حرف',
+		one: 'بقي حرف واحد',
+		two: 'بقي حرفان',
+		few: 'بقيت ⁨${n}⁩ أحرف',
+		many: 'بقي ⁨${n}⁩ حرفًا',
+		other: 'بقي ⁨${n}⁩ حرف',
+	);
+	@override String get envoyer => 'إرسال إلى الفصل';
+	@override String get vide => 'اكتب عبارة أولًا.';
+	@override String tropLongue({required Object max}) => 'العبارة طويلة: الحد الأقصى ⁨${max}⁩ حرفًا.';
+	@override String get tropDePhrases => 'بلغت العدد المسموح به من العبارات في هذه الحصة.';
+	@override String get echec => 'لم تُرسل العبارة. حاول مرة أخرى.';
+	@override String vueDepuis({required Object heure}) => 'ظاهرة للفصل كله منذ ⁨${heure}⁩';
+	@override String get retirer => 'إزالة';
+	@override String get retirerEchec => 'تعذرت إزالة العبارة. حاول مرة أخرى.';
+	@override late final _Traductions$salle$phraseClasse$pretes$ar pretes = _Traductions$salle$phraseClasse$pretes$ar._(_root);
+	@override late final _Traductions$salle$phraseClasse$reglages$ar reglages = _Traductions$salle$phraseClasse$reglages$ar._(_root);
 }
 
 // Path: salle.pancarte
@@ -19712,6 +19752,35 @@ class _Traductions$classe$cartes$feuille$ar extends Traductions$classe$cartes$fe
 	@override String get envoiNonConfirme => 'لم يتأكد حفظ البطاقة: لم يصل الرد. احفظ من جديد بعد قليل.';
 	@override String get retraitNonConfirme => 'لم يتأكد الحذف: لم يصل الرد. أعد المحاولة بعد قليل.';
 	@override late final _Traductions$classe$cartes$feuille$defauts$ar defauts = _Traductions$classe$cartes$feuille$defauts$ar._(_root);
+}
+
+// Path: salle.phraseClasse.pretes
+class _Traductions$salle$phraseClasse$pretes$ar extends Traductions$salle$phraseClasse$pretes$fr {
+	_Traductions$salle$phraseClasse$pretes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String page({required Object page}) => 'افتحوا الصفحة ⁨${page}⁩.';
+	@override String get repetez => 'رددوا بعدي.';
+	@override String get micro => 'أغلقوا الميكروفون.';
+}
+
+// Path: salle.phraseClasse.reglages
+class _Traductions$salle$phraseClasse$reglages$ar extends Traductions$salle$phraseClasse$reglages$fr {
+	_Traductions$salle$phraseClasse$reglages$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'الكتابة إلى الفصل';
+	@override String get intro => 'يستطيع المعلم أن يكتب عبارة للفصل كله أثناء الحصة.';
+	@override String get longueur => 'طول العبارة';
+	@override String get longueurDetail => 'أقصى عدد من الأحرف.';
+	@override String get longueurBornes => 'من ⁨20⁩ إلى ⁨1000⁩.';
+	@override String get nombre => 'عدد العبارات في الحصة';
+	@override String get nombreDetail => 'عدد العبارات التي يستطيع المعلم إرسالها في الحصة الواحدة.';
+	@override String get nombreBornes => 'من ⁨1⁩ إلى ⁨200⁩.';
 }
 
 // Path: salle.scenePause.tu

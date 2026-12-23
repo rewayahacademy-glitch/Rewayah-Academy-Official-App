@@ -346,6 +346,38 @@
     "saisieVide": "Write the first name {prenom} to confirm"
   },
   "salle": {
+    "phraseClasse": {
+      "titre": "Write to the class",
+      "quiLit": "The whole class reads your message at the top of the room. Families and the management can read it again in the session history.",
+      "champ": "Your message",
+      "reste(param=n)": {
+        "one": "{n} character left",
+        "other": "{n} characters left"
+      },
+      "envoyer": "Send to the class",
+      "vide": "Write a message first.",
+      "tropLongue": "Too long: {max} characters at most.",
+      "tropDePhrases": "You have reached the number of messages allowed for this session.",
+      "echec": "Your message was not sent. Try again.",
+      "vueDepuis": "On everyone's screen since {heure}",
+      "retirer": "Remove",
+      "retirerEchec": "We could not remove the message. Try again.",
+      "pretes": {
+        "page": "Open page {page}.",
+        "repetez": "Repeat after me.",
+        "micro": "Mute your microphone."
+      },
+      "reglages": {
+        "section": "Write to the class",
+        "intro": "During a session, the teacher can write a message to the whole class.",
+        "longueur": "Message length",
+        "longueurDetail": "The most characters a message can have.",
+        "longueurBornes": "From 20 to 1000.",
+        "nombre": "Messages per session",
+        "nombreDetail": "How many messages a teacher can send during one session.",
+        "nombreBornes": "From 1 to 200."
+      }
+    },
     "pancarte": {
       "premierArrive": "You are the first to arrive.",
       "premierArriveTutoie": "You are the first to arrive.",
@@ -23083,6 +23115,11 @@
     }
   },
   "historiqueSeances": {
+    "ecritClasse(param=n)": {
+      "one": "The teacher wrote {n} message to the class",
+      "other": "The teacher wrote {n} messages to the class"
+    },
+    "ecritTitre": "Written to the class",
     "titre": "Session history",
     "aRenforcerDepuis": "Needs reinforcing since the class of {mois} {numero}",
     "rienARenforcer": "Nothing to reinforce",

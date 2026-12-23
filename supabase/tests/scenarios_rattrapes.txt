@@ -254,3 +254,5 @@ scenarios_supports_payants.sql
 isole scenarios_effacement_pieces.sql
 # Un compte supprimé l'est en entier (23/12) : candidature, contrats, versement, courriels ; la personne d'à côté ne bouge pas.
 scenarios_compte_efface_en_entier.sql
+# « Écrire à la classe » (23/12) : l'enseignant de la séance seul écrit ; participants, famille et direction relisent.
+scenarios_ecrire_a_la_classe.sql

@@ -346,6 +346,38 @@
     "saisieVide": "Écrivez le prénom {prenom} pour confirmer"
   },
   "salle": {
+    "phraseClasse": {
+      "titre": "Écrire à la classe",
+      "quiLit": "Toute la classe lit votre phrase en haut de la salle. Les familles et la direction la relisent dans l'historique.",
+      "champ": "Votre phrase",
+      "reste(param=n)": {
+        "one": "Encore {n} caractère",
+        "other": "Encore {n} caractères"
+      },
+      "envoyer": "Envoyer à la classe",
+      "vide": "Écrivez une phrase.",
+      "tropLongue": "Phrase trop longue : {max} caractères au plus.",
+      "tropDePhrases": "Vous avez déjà envoyé toutes les phrases permises pour cette séance.",
+      "echec": "La phrase n'est pas partie. Réessayez.",
+      "vueDepuis": "Vue par toute la classe depuis {heure}",
+      "retirer": "Retirer",
+      "retirerEchec": "La phrase n'a pas pu être retirée. Réessayez.",
+      "pretes": {
+        "page": "Ouvrez la page {page}.",
+        "repetez": "Répétez après moi.",
+        "micro": "Coupez votre micro."
+      },
+      "reglages": {
+        "section": "Écrire à la classe",
+        "intro": "L'enseignant peut écrire une phrase à toute la classe pendant la séance.",
+        "longueur": "Longueur d'une phrase",
+        "longueurDetail": "Le nombre de caractères au plus.",
+        "longueurBornes": "De 20 à 1000.",
+        "nombre": "Phrases par séance",
+        "nombreDetail": "Le nombre de phrases qu'un enseignant peut envoyer pendant une séance.",
+        "nombreBornes": "De 1 à 200."
+      }
+    },
     "pancarte": {
       "premierArrive": "Vous êtes le premier arrivé.",
       "premierArriveTutoie": "Tu es le premier arrivé.",
@@ -23071,6 +23103,11 @@
     }
   },
   "historiqueSeances": {
+    "ecritClasse(param=n)": {
+      "one": "L'enseignant a écrit {n} phrase à la classe",
+      "other": "L'enseignant a écrit {n} phrases à la classe"
+    },
+    "ecritTitre": "Écrit à la classe",
     "titre": "Historique des séances",
     "aRenforcerDepuis": "À renforcer depuis le cours du {numero} {mois}",
     "rienARenforcer": "Rien à renforcer",

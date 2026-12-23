@@ -1313,6 +1313,8 @@ class _Colonne extends ConsumerWidget {
     final bool tableau =
         actions.onTableau != null && dock(CommandeDock.tableau);
 
+    final VoidCallback? ecrire = actions.onEcrireClasse;
+
     // Les noms des tuiles, groupe par groupe (la mesure de la colonne).
     final List<List<String>> nomsDebut = <List<String>>[
       <String>[
@@ -1320,7 +1322,10 @@ class _Colonne extends ConsumerWidget {
         if (actions.onCamera != null && dock(CommandeDock.camera))
           t.salle.camera,
       ],
-      if (lesEleves != null) <String>[t.salle.seance.eleves],
+      <String>[
+        if (lesEleves != null) t.salle.seance.eleves,
+        if (ecrire != null) t.salle.phraseClasse.titre,
+      ],
       if (outils)
         <String>[t.salle.seance.outils.pointeur, t.salle.seance.outils.ecrire],
       <String>[
@@ -1431,19 +1436,28 @@ class _Colonne extends ConsumerWidget {
             CommandeDock.camera,
           ]),
         ]),
-      if (lesEleves != null)
+      if (lesEleves != null || ecrire != null)
         groupe(cleClasse, t.salle.barre.groupes.classe, <Widget>[
-          BoutonAppel(
-            key: const ValueKey<String>('salle-eleves'),
-            icone: AppIcons.eleves,
-            libelle: t.salle.seance.eleves,
-            nom: t.salle.seance.eleves,
-            ouvert: eleves,
-            selectionne: eleves,
-            iconePleine: eleves,
-            raccourci: touche('R'),
-            onPress: lesEleves,
-          ),
+          if (lesEleves != null)
+            BoutonAppel(
+              key: const ValueKey<String>('salle-eleves'),
+              icone: AppIcons.eleves,
+              libelle: t.salle.seance.eleves,
+              nom: t.salle.seance.eleves,
+              ouvert: eleves,
+              selectionne: eleves,
+              iconePleine: eleves,
+              raccourci: touche('R'),
+              onPress: lesEleves,
+            ),
+          if (ecrire != null)
+            BoutonAppel(
+              key: const ValueKey<String>('bouton-ecrire-classe'),
+              icone: AppIcons.envoyerMessage,
+              libelle: t.salle.phraseClasse.titre,
+              nom: t.salle.phraseClasse.titre,
+              onPress: ecrire,
+            ),
         ]),
       groupe(cleSupport, t.salle.barre.groupes.support, <Widget>[
         if (livres != null)

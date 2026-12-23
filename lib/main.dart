@@ -244,6 +244,7 @@ import 'core/pause_seance/pause_seance_supabase.dart';
 import 'core/pause_seance/port_pause_seance.dart';
 import 'core/photos/photo_personne.dart';
 import 'core/photos/photos_supabase.dart';
+import 'core/phrase_classe/port_phrase_classe.dart';
 import 'core/point_seance/point_seance_supabase.dart';
 import 'core/point_seance/port_point_seance.dart';
 import 'core/preferences/preferences_compte.dart' show portThemeCompteProvider;
@@ -1030,6 +1031,9 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   // N3, S2 : la pause programmee de la classe, sur les cinq fonctions `pause_*`
   // de `20261012061517_x2_22_pause_seance.sql`.
+  portPhraseClasseProvider.overrideWithValue(
+    PhraseClasseSupabase(Supabase.instance.client),
+  ),
   portPauseSeanceProvider.overrideWithValue(
     PauseSeanceSupabase(Supabase.instance.client),
   ),

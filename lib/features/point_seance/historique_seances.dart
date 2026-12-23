@@ -9,14 +9,18 @@
 // chacun lit (la note et le tirage : enseignant et direction seuls ; rien pour
 // le compte d'un enfant de 6 a 9 ans).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import 'point_seance_page.dart' show libelleReponsePoint;
@@ -77,6 +81,28 @@ class BlocHistoriqueSeances extends ConsumerWidget {
     PresencePoint.absente => t.historiqueSeances.absent,
     PresencePoint.inconnue => t.historiqueSeances.inconnu,
   };
+
+  /// Sans phrase, la ligne se lit seulement, comme avant.
+  VoidCallback? _ouvrirPhrases(BuildContext context, List<String> phrases) {
+    if (phrases.isEmpty) return null;
+    return () => unawaited(_lirePhrases(context, phrases));
+  }
+
+  Future<void> _lirePhrases(BuildContext context, List<String> phrases) =>
+      AppBottomSheet.ouvrir<void>(
+        context,
+        titre: t.historiqueSeances.ecritTitre,
+        constructeur: (BuildContext feuille) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (final (int i, String p) in phrases.indexed) ...<Widget>[
+              if (i > 0) Ecart.vMd,
+              Text(isolerSens(p), style: Theme.of(feuille).textTheme.bodyLarge),
+            ],
+          ],
+        ),
+      );
 
   String? _jointes(List<String> lignes) =>
       lignes.isEmpty ? null : lignes.join('\n');
@@ -146,7 +172,10 @@ class BlocHistoriqueSeances extends ConsumerWidget {
           for (final SeancePassee s
               in histo.seances
                   .where(
-                    (SeancePassee s) => !seulementPoints || s.reponse != null,
+                    (SeancePassee s) =>
+                        !seulementPoints ||
+                        s.reponse != null ||
+                        s.phrases.isNotEmpty,
                   )
                   .take(lignesMax))
             LigneRubrique(
@@ -161,7 +190,10 @@ class BlocHistoriqueSeances extends ConsumerWidget {
                 if (s.pageArret case final int page) h.arret(page: '$page'),
                 if (s.tire) h.ecoute,
                 if ((s.note ?? '').isNotEmpty) h.noteDe(note: s.note!),
+                if (s.phrases.isNotEmpty) h.ecritClasse(n: s.phrases.length),
               ]),
+              // Toutes les phrases se lisent d'un toucher.
+              onPress: _ouvrirPhrases(context, s.phrases),
             ),
         ];
       }

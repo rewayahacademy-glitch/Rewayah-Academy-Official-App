@@ -281,6 +281,7 @@ class _Traductions$salle$en extends Traductions$salle$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$salle$phraseClasse$en phraseClasse = _Traductions$salle$phraseClasse$en._(_root);
 	@override late final _Traductions$salle$pancarte$en pancarte = _Traductions$salle$pancarte$en._(_root);
 	@override late final _Traductions$salle$scenePause$en scenePause = _Traductions$salle$scenePause$en._(_root);
 	@override late final _Traductions$salle$passage$en passage = _Traductions$salle$passage$en._(_root);
@@ -3309,6 +3310,11 @@ class _Traductions$historiqueSeances$en extends Traductions$historiqueSeances$fr
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String ecritClasse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'The teacher wrote ${n} message to the class',
+		other: 'The teacher wrote ${n} messages to the class',
+	);
+	@override String get ecritTitre => 'Written to the class';
 	@override String get titre => 'Session history';
 	@override String aRenforcerDepuis({required Object mois, required Object numero}) => 'Needs reinforcing since the class of ${mois} ${numero}';
 	@override String get rienARenforcer => 'Nothing to reinforce';
@@ -4016,6 +4022,32 @@ class _Traductions$etat$motifs$en extends Traductions$etat$motifs$fr {
 	@override String get aucunEleve => 'The class had no students: no replacement and no postponement.';
 	@override String get classeFermee => 'The class is closed.';
 	@override String classeFermeeAvec({required Object motif}) => 'The class is closed: ${motif}';
+}
+
+// Path: salle.phraseClasse
+class _Traductions$salle$phraseClasse$en extends Traductions$salle$phraseClasse$fr {
+	_Traductions$salle$phraseClasse$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Write to the class';
+	@override String get quiLit => 'The whole class reads your message at the top of the room. Families and the management can read it again in the session history.';
+	@override String get champ => 'Your message';
+	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} character left',
+		other: '${n} characters left',
+	);
+	@override String get envoyer => 'Send to the class';
+	@override String get vide => 'Write a message first.';
+	@override String tropLongue({required Object max}) => 'Too long: ${max} characters at most.';
+	@override String get tropDePhrases => 'You have reached the number of messages allowed for this session.';
+	@override String get echec => 'Your message was not sent. Try again.';
+	@override String vueDepuis({required Object heure}) => 'On everyone\'s screen since ${heure}';
+	@override String get retirer => 'Remove';
+	@override String get retirerEchec => 'We could not remove the message. Try again.';
+	@override late final _Traductions$salle$phraseClasse$pretes$en pretes = _Traductions$salle$phraseClasse$pretes$en._(_root);
+	@override late final _Traductions$salle$phraseClasse$reglages$en reglages = _Traductions$salle$phraseClasse$reglages$en._(_root);
 }
 
 // Path: salle.pancarte
@@ -18798,6 +18830,35 @@ class _Traductions$commun$etats$actions$en extends Traductions$commun$etats$acti
 	@override String get voirDossier => 'See my file';
 	@override String get reinitialiserFiltres => 'Reset filters';
 	@override String get revenir => 'Go back';
+}
+
+// Path: salle.phraseClasse.pretes
+class _Traductions$salle$phraseClasse$pretes$en extends Traductions$salle$phraseClasse$pretes$fr {
+	_Traductions$salle$phraseClasse$pretes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String page({required Object page}) => 'Open page ${page}.';
+	@override String get repetez => 'Repeat after me.';
+	@override String get micro => 'Mute your microphone.';
+}
+
+// Path: salle.phraseClasse.reglages
+class _Traductions$salle$phraseClasse$reglages$en extends Traductions$salle$phraseClasse$reglages$fr {
+	_Traductions$salle$phraseClasse$reglages$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'Write to the class';
+	@override String get intro => 'During a session, the teacher can write a message to the whole class.';
+	@override String get longueur => 'Message length';
+	@override String get longueurDetail => 'The most characters a message can have.';
+	@override String get longueurBornes => 'From 20 to 1000.';
+	@override String get nombre => 'Messages per session';
+	@override String get nombreDetail => 'How many messages a teacher can send during one session.';
+	@override String get nombreBornes => 'From 1 to 200.';
 }
 
 // Path: salle.scenePause.tu

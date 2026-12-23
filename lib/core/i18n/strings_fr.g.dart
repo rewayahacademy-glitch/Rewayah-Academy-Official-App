@@ -359,6 +359,7 @@ class Traductions$salle$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$salle$phraseClasse$fr phraseClasse = Traductions$salle$phraseClasse$fr.internal(_root);
 	late final Traductions$salle$pancarte$fr pancarte = Traductions$salle$pancarte$fr.internal(_root);
 	late final Traductions$salle$scenePause$fr scenePause = Traductions$salle$scenePause$fr.internal(_root);
 	late final Traductions$salle$passage$fr passage = Traductions$salle$passage$fr.internal(_root);
@@ -6423,6 +6424,15 @@ class Traductions$historiqueSeances$fr {
 
 	// Translations
 
+	/// fr: '(one) {L'enseignant a écrit {n} phrase à la classe} (other) {L'enseignant a écrit {n} phrases à la classe}'
+	String ecritClasse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'L\'enseignant a écrit ${n} phrase à la classe',
+		other: 'L\'enseignant a écrit ${n} phrases à la classe',
+	);
+
+	/// fr: 'Écrit à la classe'
+	String get ecritTitre => 'Écrit à la classe';
+
 	/// fr: 'Historique des séances'
 	String get titre => 'Historique des séances';
 
@@ -7628,6 +7638,57 @@ class Traductions$etat$motifs$fr {
 
 	/// fr: 'La classe est fermée : {motif}'
 	String classeFermeeAvec({required Object motif}) => 'La classe est fermée : ${motif}';
+}
+
+// Path: salle.phraseClasse
+class Traductions$salle$phraseClasse$fr {
+	Traductions$salle$phraseClasse$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Écrire à la classe'
+	String get titre => 'Écrire à la classe';
+
+	/// fr: 'Toute la classe lit votre phrase en haut de la salle. Les familles et la direction la relisent dans l'historique.'
+	String get quiLit => 'Toute la classe lit votre phrase en haut de la salle. Les familles et la direction la relisent dans l\'historique.';
+
+	/// fr: 'Votre phrase'
+	String get champ => 'Votre phrase';
+
+	/// fr: '(one) {Encore {n} caractère} (other) {Encore {n} caractères}'
+	String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Encore ${n} caractère',
+		other: 'Encore ${n} caractères',
+	);
+
+	/// fr: 'Envoyer à la classe'
+	String get envoyer => 'Envoyer à la classe';
+
+	/// fr: 'Écrivez une phrase.'
+	String get vide => 'Écrivez une phrase.';
+
+	/// fr: 'Phrase trop longue : {max} caractères au plus.'
+	String tropLongue({required Object max}) => 'Phrase trop longue : ${max} caractères au plus.';
+
+	/// fr: 'Vous avez déjà envoyé toutes les phrases permises pour cette séance.'
+	String get tropDePhrases => 'Vous avez déjà envoyé toutes les phrases permises pour cette séance.';
+
+	/// fr: 'La phrase n'est pas partie. Réessayez.'
+	String get echec => 'La phrase n\'est pas partie. Réessayez.';
+
+	/// fr: 'Vue par toute la classe depuis {heure}'
+	String vueDepuis({required Object heure}) => 'Vue par toute la classe depuis ${heure}';
+
+	/// fr: 'Retirer'
+	String get retirer => 'Retirer';
+
+	/// fr: 'La phrase n'a pas pu être retirée. Réessayez.'
+	String get retirerEchec => 'La phrase n\'a pas pu être retirée. Réessayez.';
+
+	late final Traductions$salle$phraseClasse$pretes$fr pretes = Traductions$salle$phraseClasse$pretes$fr.internal(_root);
+	late final Traductions$salle$phraseClasse$reglages$fr reglages = Traductions$salle$phraseClasse$reglages$fr.internal(_root);
 }
 
 // Path: salle.pancarte
@@ -38764,6 +38825,57 @@ class Traductions$commun$etats$actions$fr {
 
 	/// fr: 'Revenir en arrière'
 	String get revenir => 'Revenir en arrière';
+}
+
+// Path: salle.phraseClasse.pretes
+class Traductions$salle$phraseClasse$pretes$fr {
+	Traductions$salle$phraseClasse$pretes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ouvrez la page {page}.'
+	String page({required Object page}) => 'Ouvrez la page ${page}.';
+
+	/// fr: 'Répétez après moi.'
+	String get repetez => 'Répétez après moi.';
+
+	/// fr: 'Coupez votre micro.'
+	String get micro => 'Coupez votre micro.';
+}
+
+// Path: salle.phraseClasse.reglages
+class Traductions$salle$phraseClasse$reglages$fr {
+	Traductions$salle$phraseClasse$reglages$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Écrire à la classe'
+	String get section => 'Écrire à la classe';
+
+	/// fr: 'L'enseignant peut écrire une phrase à toute la classe pendant la séance.'
+	String get intro => 'L\'enseignant peut écrire une phrase à toute la classe pendant la séance.';
+
+	/// fr: 'Longueur d'une phrase'
+	String get longueur => 'Longueur d\'une phrase';
+
+	/// fr: 'Le nombre de caractères au plus.'
+	String get longueurDetail => 'Le nombre de caractères au plus.';
+
+	/// fr: 'De 20 à 1000.'
+	String get longueurBornes => 'De 20 à 1000.';
+
+	/// fr: 'Phrases par séance'
+	String get nombre => 'Phrases par séance';
+
+	/// fr: 'Le nombre de phrases qu'un enseignant peut envoyer pendant une séance.'
+	String get nombreDetail => 'Le nombre de phrases qu\'un enseignant peut envoyer pendant une séance.';
+
+	/// fr: 'De 1 à 200.'
+	String get nombreBornes => 'De 1 à 200.';
 }
 
 // Path: salle.scenePause.tu

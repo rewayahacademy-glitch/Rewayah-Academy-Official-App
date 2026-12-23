@@ -30,6 +30,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/passage_salle.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/pause_seance/port_pause_seance.dart';
+import '../../core/phrase_classe/port_phrase_classe.dart';
 import '../../core/planning/service_planning.dart' show seancesProvider;
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
@@ -141,6 +142,7 @@ import '../salle_seance/marque_chrono.dart';
 import '../salle_seance/media_salle.dart';
 import '../salle_seance/notes_deposees.dart';
 import '../salle_seance/panneau_bibliotheque_salle.dart';
+import '../salle_seance/phrase_classe.dart';
 import '../salle_seance/pilote_dynamique.dart';
 import '../salle_seance/presentation_observee.dart';
 import '../salle_seance/resultat_seance.dart';
@@ -2827,6 +2829,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // ordinateur, la ligne n'existe pas. L'eleve et l'adulte autonome aussi ;
       // la barre de l'eleve porte le bouton a cote de la camera, l'enseignant
       // garde la ligne de « Plus ».
+      onEcrireClasse:
+          ref.watch(phraseClasseProvider(widget.seanceId)).value?.peutEcrire ??
+              false
+          ? () => unawaited(
+              ouvrirEcrireALaClasse(
+                context,
+                seanceId: widget.seanceId,
+                page: page,
+              ),
+            )
+          : null,
       onChangerCamera:
           (moi?.camera ?? false) &&
               _appareilMobile &&
@@ -3153,32 +3166,36 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             // Le premier toucher relance le son, en silence.
             _debloquerSonAuToucher();
           },
-          child: CoucheAnnonceGeste(
-            // Le son bloque passe avant l'annonce d'un geste.
-            annonce: _annonce,
-            child: Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                SalleSeance(
-                  key: const ValueKey<String>('salle-de-seance'),
-                  vue: seance,
-                  actions: actions,
-                  local: EtatLocalSeance(
-                    microOuvert: moi?.micro ?? false,
-                    cameraAllumee: moi?.camera ?? false,
-                    imageRetenue: _coupureCamera != null,
-                    microEnAttente: _commandesEnAttente.contains(
-                      CommandeDock.micro,
+          child: AvecPhraseClasse(
+            seanceId: widget.seanceId,
+            grande: widget.interfaceGuidee,
+            child: CoucheAnnonceGeste(
+              // Le son bloque passe avant l'annonce d'un geste.
+              annonce: _annonce,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  SalleSeance(
+                    key: const ValueKey<String>('salle-de-seance'),
+                    vue: seance,
+                    actions: actions,
+                    local: EtatLocalSeance(
+                      microOuvert: moi?.micro ?? false,
+                      cameraAllumee: moi?.camera ?? false,
+                      imageRetenue: _coupureCamera != null,
+                      microEnAttente: _commandesEnAttente.contains(
+                        CommandeDock.micro,
+                      ),
+                      cameraEnAttente: _commandesEnAttente.contains(
+                        CommandeDock.camera,
+                      ),
+                      zoom: _zoom,
+                      agrandi: _agrandi,
                     ),
-                    cameraEnAttente: _commandesEnAttente.contains(
-                      CommandeDock.camera,
-                    ),
-                    zoom: _zoom,
-                    agrandi: _agrandi,
                   ),
-                ),
-                ?_avisSon,
-              ],
+                  ?_avisSon,
+                ],
+              ),
             ),
           ),
         ),
@@ -4481,7 +4498,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             vue: vue,
             onQuitter: () => unawaited(_quitter(vue)),
           ),
-          bandeau: _Bandeaux(vue: vue),
+          bandeau: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _Bandeaux(vue: vue),
+              BandePhraseClasse(seanceId: widget.seanceId),
+            ],
+          ),
           child: presentation != null
               ? _CorpsDocument(
                   vue: vue,
@@ -4538,7 +4562,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // AVANT que le micro puisse s'ouvrir.
         bandeau: enImpasse
             ? null
-            : _Bandeaux(vue: vue, encreAccessible: encreAccessible),
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  _Bandeaux(vue: vue, encreAccessible: encreAccessible),
+                  // Le tuteur qui observe lit la phrase en meme temps.
+                  BandePhraseClasse(seanceId: widget.seanceId),
+                ],
+              ),
         commandes: enImpasse
             ? null
             : _Commandes(

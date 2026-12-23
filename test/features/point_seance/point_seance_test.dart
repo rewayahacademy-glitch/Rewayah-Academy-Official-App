@@ -392,6 +392,35 @@ void main() {
       expect(find.byKey(BlocHistoriqueSeances.contenuKey), findsOneWidget);
     });
 
+    testWidgets('ce que l enseignant a ecrit a la classe se relit, l absent '
+        'compris', (WidgetTester tester) async {
+      final Map<String, Object?> brut = historiqueBrut();
+      // La seance ou l'eleve etait absent, sans aucune reponse du point.
+      (brut['seances']! as List<Object?>)[1] = <String, Object?>{
+        'session_id': 's3',
+        'debut': '2026-11-10T17:00:00Z',
+        'presence': 'absente',
+        'point': true,
+        'phrases': <String>['Ouvrez la page 42.', 'Répétez après moi.'],
+      };
+      await monterRouteur(
+        tester,
+        Routes.eleveSuivi,
+        source: FausseSourceSession(sessionActive(AppRole.student)),
+        taille: const Size(390, 2400),
+        surcharges: _avec(FauxPointSeance(historiqueRendu: brut)),
+      );
+      await stabiliser(tester);
+      final Finder ligne = find.textContaining(
+        t.historiqueSeances.ecritClasse(n: 2),
+      );
+      expect(ligne, findsOneWidget);
+      await tester.tap(ligne);
+      await stabiliser(tester);
+      expect(find.text('\u2068Ouvrez la page 42.\u2069'), findsOneWidget);
+      expect(find.text('\u2068Répétez après moi.\u2069'), findsOneWidget);
+    });
+
     testWidgets('lecture en echec : une ligne le dit et relit au toucher', (
       WidgetTester tester,
     ) async {

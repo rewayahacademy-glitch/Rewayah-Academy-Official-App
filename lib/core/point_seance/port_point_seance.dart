@@ -377,7 +377,11 @@ class SeancePassee {
     this.tire = false,
     this.note,
     this.pageArret,
+    this.phrases = const <String>[],
   });
+
+  /// Ce que l'enseignant a ecrit a la classe ce jour-la, dans l'ordre.
+  final List<String> phrases;
 
   /// La seance.
   final String seanceId;
@@ -470,6 +474,11 @@ class HistoriqueSeances {
               tire: e['tire'] == true,
               note: e['note'] as String?,
               pageArret: (e['page_arret'] as num?)?.toInt(),
+              phrases: <String>[
+                for (final Object? f
+                    in e['phrases'] as List<Object?>? ?? const <Object?>[])
+                  '$f',
+              ],
             ),
       ],
     );
