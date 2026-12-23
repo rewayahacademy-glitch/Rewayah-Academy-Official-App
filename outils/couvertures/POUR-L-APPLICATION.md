@@ -47,8 +47,8 @@ Tout se compte en parts de la carte (largeur L, hauteur H = L × 4/3) : la règl
 | `invocations` | Les invocations quotidiennes | Daily invocations | Las invocaciones diarias | As invocações diárias | من الاستيقاظ إلى النوم |
 
 - **En arabe, ce n'est pas une traduction** : c'est une courte précision (« des lettres aux sourates courtes », « pas à pas »), pour que la bande ne reste pas vide. La même place, le même code : un mot par langue.
-- Le français et l'anglais reprennent les mots déjà écrits dans l'application quand ils existent. **L'espagnol et le portugais n'ont été relus par personne** ; l'application ne les a pas encore. Les titres et ces précisions en arabe attendent la relecture
-  du directeur. Un nom se corrige ici et dans les textes de l'application, sans refaire une image.
+- Le français et l'anglais reprennent les mots déjà écrits dans l'application quand ils existent. **L'espagnol et le portugais n'ont été relus par personne** ; l'application ne les a pas encore. **Les six noms, titres et précisions en arabe compris, sont
+  approuvés par le directeur** (23/12/2026, 23 h 19 UTC). Un nom se corrige ici et dans les textes de l'application, sans refaire une image.
 
 ## Un exemple, à adapter (écrit ici, pas essayé dans l'application)
 

@@ -56,6 +56,8 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
   sera l'épilogue ; la 109 en est l'idée même) ; 96, 104, 105 et 106 (une bourse, des élèves avancés) ; 116 (le directeur a gardé, mais écrit « Rien compris » : le pilote l'a retirée) ; 87, 88 et 94 (retirées par cette session, à la
   demande du pilote : la première phrase de la 87 demande de connaître la sourate Quraysh ; dans la 88 l'aigle est un petit oiseau ; dans la 94 des Corans semblent posés par terre). Ne pas les présenter, ne pas les programmer.
 - **Ce que le directeur a jugé le 23/12, de 13 h 48 à 13 h 53 (UTC)** : gardées 95, 108, 89, 111, 101 et 56 (sa remarque sur la 56 date de la veille et parle de l'ancienne version) ; 116 « Rien compris » ; rien sur la 91. En tout : 89 gardées sur 116.
+- **Le même jour, de 20 h 51 à 20 h 57 (UTC)** : gardées 86, 90, 91, 92, 97, 98, 99, 100, 107 et 112, et les 7 et 34 corrigées (leurs deux remarques datent de la veille et parlent des anciennes versions). En tout : **99 gardées sur 116, et plus aucune vidéo prévue n'attend son accord** (il reste à choisir la version de la 35)
+  (93, 102 et 103 : « J'adore », sans toucher le bouton). À faire à la prochaine mise à jour de sa page, après avoir prévenu le pilote : les retirer de `NEUVES`/`ATTEND` (`page-videos/listes.py`).
 - **La leçon de la 116** : une vidéo qui tient sur un jeu de mots français n'est pas comprise. Sa règle du 19/12 le disait déjà : « aucune tournure qu'un parent qui parle mal le français ne comprendrait pas ».
 - **En tête de sa page depuis le 23/12, 14 h 31** (demande du pilote) : des paquets de cinq (`PAQUETS`), les meilleures d'abord, avec un avis franc d'une ligne sous chacune (`FRANC`). Paquet 1 : 92, 112, 99, 97, 91. Paquet 2 : 98, 86, 107,
   100, 90. Puis 34 et 7, refaites et pas revues. Le paquet suivant s'ouvre par un bouton, quand le premier a toutes ses réponses. À la prochaine fournée, remplacer les deux listes.
@@ -113,7 +115,7 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 | Numéro WhatsApp « où c'est nécessaire » | fait dans les vidéos et les textes, et **en ligne sur le site** depuis le 22/12 à 23 h 04 (page Contact, cinq langues, relue le 23/12) |
 | Facturation plus claire | fait dans les vidéos, et **en ligne sur le site** depuis le 22/12 à 23 h 04 (cinq langues, relu le 23/12). Restent deux phrases juridiques, qui attendent son accord : `SITE-A-METTRE-EN-LIGNE-2026-12-22.md` |
 | « À exploiter » sur vingt vidéos | fait ; les 47 et 64 avaient été oubliées, reprises le soir même (113 à 116) ; Ramadan (39) prévu début janvier |
-| Corriger les 2, 7, 34, 56 | fait ; 7, 34 et 56 attendent son « Je garde » |
+| Corriger les 2, 7, 34, 56 | fait ; la 56 est gardée le 23/12 à 13 h 53, la 7 et la 34 à 20 h 57 (UTC) |
 | Publier deux par jour, quotas gratuits | commencé : la 36 est en ligne sur trois réseaux ; dates jusqu'au bout dans `plan.json` |
 | Mots-dièse, descriptions | fait pour toutes ; les titres YouTube manquaient pour 102 vidéos, écrits le soir même |
 | Autres outils gratuits | YouTube relié ; Instagram possible en janvier (vingt par mois avec Metricool), s'il dit oui |

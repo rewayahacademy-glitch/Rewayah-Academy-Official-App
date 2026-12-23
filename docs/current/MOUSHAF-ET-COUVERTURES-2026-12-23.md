@@ -55,7 +55,10 @@ en arabe, là pas besoin. Utilise des couleurs différentes pour chaque livre. �
 - **Une couleur par livre**, prise dans la table des couvertures de l'application. Le violet reste au Coran : profond pour le Coran complet, clair pour les grands mots.
 - Format 3 sur 4, le cadre exact de la bibliothèque (`VignetteRessource.rapport`) : une image plus haute y serait coupée en haut et en bas.
 - Jamais de page du Coran, de personne ni d'animal sur une couverture. Aucun logo sur celle du Coran.
-- Les titres arabes sont ceux que propose la session des supports ; **le directeur doit encore les relire, ainsi que leurs traductions** : en tête de la page de maquettes, avec un crayon « À corriger » (collection `noms`). L'espagnol et le portugais n'ont été relus par personne.
+- **Les six noms sont approuvés par le directeur**, un par un, sans remarque, le 23/12/2026 à 23 h 19 UTC (collection `noms` de la page de maquettes) : titre arabe, français, anglais, espagnol, portugais et petite ligne arabe. **Ne plus les redemander.** Aucune personne
+  qui parle espagnol ou portugais ne les a relus.
+- **Choix fermés, à rendre dans l'application** (pilote, 23/12, 23 h 31 ; le directeur : « tout ce qui est confirmé comme choix doit être rendu ») : couvertures « Le jardin », six livres ; pages intérieures en bandes pour le Coran, en tableau pour les lettres, en bandes avec
+  un encadré pour les invocations (la session Supports refait les livres). Plus aucune maquette sans ordre du pilote.
 - La police de son image ressemble à « خط الثلث المزخرف », partagée sur un forum sans licence écrite : elle n'est pas utilisée. Celle des couvertures, « Zakhrfa », vient du complexe du roi Fahd à Médine : usage, copie et diffusion libres,
   vente et modification interdites.
 - Pour refaire une image : `outils/couvertures/LISEZ-MOI.md`.
