@@ -3,7 +3,7 @@
 > Écrit le 23/12/2026, à la demande du directeur (page de relecture, 21:11 : « سجود التلاوة. الأذان وكيفيتها، الإقامة. »). **Pas encore relu par lui : rien n'entre dans un livre avant sa relecture.**
 > **La place.** À la fin du livre « La prière », en trois parties, après les pages déjà relues : les pages ouvertes aux élèves ne changent pas de numéro.
 > **La source.** Le cheikh Ibn Baz, lu sur son site officiel le 23/12/2026 ; le numéro entre parenthèses est celui de sa réponse ou de sa leçon, l'adresse entière est à la fin. Les textes arabes sont copiés des recueils de hadiths, jamais tapés, puis comparés mot à mot à ses réponses ; le petit alif est ajouté, comme le directeur l'a voulu pour la prière.
-> **Pour les filles et les femmes.** Elles ne font ni l'adhân ni l'iqâma (3933) ; elles répondent au muezzin, comme les hommes (leçon 1872). Leurs pages le disent, et montrent un autre dessin.
+> **Pour les filles et les femmes : à trancher par le directeur** (pilote, 23/12/2026, 22 h 47). Le cheikh dit qu'elles ne font ni l'adhân ni l'iqâma (3933), et qu'elles répondent au muezzin, comme les hommes (leçon 1872). Notre proposition : leurs pages montrent la mosquée et ce qu'elles répondent. La question est sur sa page ; rien n'est figé avant sa réponse.
 
 ## 1. L'adhân
 

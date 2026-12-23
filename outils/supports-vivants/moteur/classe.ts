@@ -43,6 +43,9 @@ type Feuille = { titre: string | null; sous?: HTMLElement; legendes?: string[][]
 /** Le titre d'une leçon, sous son numéro, sur une ligne : plus il est long, plus il est petit. */
 const sousTitre = (u: Unite) => { if (!u.titre) return undefined; const s = el("span", "sous-c", u.titre); s.dir = "ltr"; s.style.setProperty("--s", Math.min(0.29, 8.4 / u.titre.length).toFixed(3)); return s; };
 
+/** Les parties du livre « Apprendre à lire », dans l'ordre du programme. */
+export const PARTIES = ["lettres", "voyelles", "lecture"] as const;
+
 export class Livre {
   constructor(private C: Classe, private coran: Sourate[]) { ajouterPoints(C.formes.points, C.formes.descend); }
   genre: "coran" | "lettres" | "voyelles" | "lecture" | Livre3 = "coran"; age: Age = "enfants"; /** La page ouverte, en comptant depuis zéro ; -1 : la page de garde. */ i = 0;
@@ -58,6 +61,8 @@ export class Livre {
   get PL() { return this.lecteur.pages[this.age]; }
   get unites() { return this.lecteur.unites; }
   get total() { return this.illustre ? this.PI.length : this.genre === "coran" ? this.T.P.length : this.PL.P.length; }
+  /** Le numéro écrit au bas de la première page. « Apprendre à lire » est un seul livre (pilote, 23/12/2026) : ses parties se suivent, et ses pages se comptent du début à la fin. */
+  get premier() { let n = 1; for (const p of PARTIES) { if (p === this.genre) return n; n += this.C[p].pages[this.age].P.length; } return 1; }
   /** Où commence un chapitre : une sourate, une séance d'un livre de lecture, un moment de la prière. */
   debut(c: string) { return c === "garde" ? -1 : this.illustre ? Number(c) : (this.genre === "coran" ? this.T.debuts[c] : this.PL.debuts[c]) - 1; }
   get chapitre() { const i = Math.max(0, this.i); return String(this.illustre ? this.moments.filter(([k]) => k <= i).at(-1)![0] : this.genre === "coran" ? this.T.P[i][0] : this.PL.P[i][0]); }
@@ -82,9 +87,9 @@ export class Livre {
       const [q, a, b] = this.PL.P[this.i], u = this.unites[q - 1], nom = nomUnite(u), livre = u.passages ? this.versets() : GARDES[this.genre].titre, legendes = [u.regle && a === 1 ? [u.regle] : [], u.colonnes && a <= u.colonnes[1] ? u.entete ?? ["au début", "au milieu", "à la fin"] : []].filter((x) => x.length), rangs = u.lignes.slice(a - 1, b).reduce((n, _, k) => n + 1 + (this.PL.rangees?.[`${q}:${a + k}`]?.length ?? 0), 0);
       // Une page de règle : un petit titre au-dessus de chaque cas ; il revient en haut de la page, si le cas continue.
       const titres = (n: number) => { const g = u.groupes?.filter(([d]) => d <= n).at(-1); return g && (g[0] === n || n === a) ? [el("div", "legende-c groupe-c", g[1])] : []; };
-      if (this.genre !== "lettres") return { titre: a === 1 ? (u.court ? "Règle" : nom) : null, sous: sousTitre(u), legendes, rangs, reperes: [`${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`, livre], numero: this.i + 1, arabe: false, lignes: u.lignes.slice(a - 1, b).flatMap((l, k) => [...titres(a + k), this.ligne(l, a + k, u)]) };
+      if (this.genre !== "lettres") return { titre: a === 1 ? (u.court ? "Règle" : nom) : null, sous: sousTitre(u), legendes, rangs, reperes: [`${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`, livre], numero: this.premier + this.i, arabe: false, lignes: u.lignes.slice(a - 1, b).flatMap((l, k) => [...titres(a + k), this.ligne(l, a + k, u)]) };
       const lignes = u.lignes.slice(a - 1, b).map((l, k) => { const X = l.split(" "), d = el("div", `ligne-c lettres${X.some((x) => x.replace(/\u200d/g, "").length > 1) ? " mots" : ""}`); d.append(el("span", "rang-c", String(a + k))); X.forEach((x) => { const c = el("span", "case-c"); c.append(lettreRonde(x)); d.append(c); }); return d; });
-      return { titre: a === 1 ? nom : null, sous: sousTitre(u), legendes, rangs, reperes: [`${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`, livre], numero: this.i + 1, arabe: false, lignes };
+      return { titre: a === 1 ? nom : null, sous: sousTitre(u), legendes, rangs, reperes: [`${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`, livre], numero: this.premier + this.i, arabe: false, lignes };
     }
     const [s, L] = this.T.P[this.i], S = this.coran.find((x) => x.s === s)!, debut = this.T.debuts[s] === this.i + 1, lignes: HTMLElement[] = [], v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, versets = v1 === v2 ? enArabe(v1) : `${enArabe(v1)} - ${enArabe(v2)}`; // en haut : la sourate et ses versets, pour s'y retrouver sans numéro de page
     if (debut && S.basmala) { const b = el("div", "ligne-c basmala"); b.append(el("span", "", S.basmala)); lignes.push(b); }
@@ -92,7 +97,7 @@ export class Livre {
       const d = el("div", "ligne-c"); for (let k = 0; k < l.length; k += 3) { const [v, de, a] = [l[k], l[k + 1], l[k + 2]], M = S.v[v - 1].split(" "); M.slice(de, a).forEach((m) => d.append(el("span", "", m))); if (a === M.length) d.append(el("span", "rosace-c", enArabe(v))); }
       lignes.push(d);
     }
-    return { titre: debut ? `سُورَةُ ${S.titre}` : null, rangs: lignes.length, reperes: [`سُورَةُ ${S.titre} ${versets}`, s === 1 ? "الجزء ١" : "الجزء ٣٠"], numero: this.i + 1, arabe: true, lignes };
+    return { titre: debut ? `سُورَةُ ${S.titre}` : null, rangs: lignes.length, reperes: [`سُورَةُ ${S.titre} ${versets}`, s === 1 ? "الجزء ١" : "الجزء ٣٠"], numero: this.premier + this.i, arabe: true, lignes };
   }
 
   /**

@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 /**
- * Les sept livres de classe, pour l'application : un petit fichier par livre et par taille, que le moteur des livres (`lib/core/livres/`) sert et garde sur l'appareil.
+ * Les livres de classe, pour l'application : un petit fichier par partie de livre et par taille, que le moteur des livres (`lib/core/livres/`) sert et garde sur l'appareil.
  * L'application redessine chaque page à l'identique (`lib/features/supports_classe/`). Le texte est celui des pages contrôlées ; aucun calcul de mise en page n'est refait.
  *
- *   NODE_PATH=/opt/node22/lib/node_modules node livres-application.js <adresse de la page> <web/livres> [--catalogue <catalogue_classe.g.dart>] [--livre coran] [--langues fr] [--verifier <dossier des différences>] [--pas 6]
+ *   NODE_PATH=/opt/node22/lib/node_modules node livres-application.js <adresse de la page> <web/livres> [--catalogue <catalogue_classe.g.dart>] [--livre coran] [--fermees voyelles] [--langues fr] [--verifier <dossier des différences>] [--pas 6]
  *
+ * `--fermees` : les parties pas encore ouvertes (`voyelles`, tant que le directeur ne l'a pas relue). Leurs pages comptent dans la numérotation du livre, mais aucun fichier n'est écrit : personne ne peut les lire, même en connaissant l'adresse.
  * `--langues` : `fr` seulement, tant que l'anglais n'est pas relu (pilote, 23/12/2026) ; puis `fr,en`.
  * `--catalogue` : écrit le catalogue de l'application (empreinte, taille, nombre de pages de chaque fichier).
  * `--verifier` : redessine chaque page depuis le fichier écrit, dans une toile du navigateur, et la compare à la page d'origine.
  */
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), crypto = require("crypto");
-const [, , adresse, dossier, ...reste] = process.argv, option = (o) => (reste.includes(o) ? reste[reste.indexOf(o) + 1] : null), seul = option("--livre"), verif = option("--verifier"), catalogue = option("--catalogue");
+const [, , adresse, dossier, ...reste] = process.argv, option = (o) => (reste.includes(o) ? reste[reste.indexOf(o) + 1] : null), seul = option("--livre"), verif = option("--verifier"), catalogue = option("--catalogue"), FERMEES = (option("--fermees") ?? "").split(",").filter(Boolean);
 const LARGE = 1000, HAUT = 1700, AGES = ["enfants", "adolescents", "adultes"], LECTURE = ["coran", "lettres", "voyelles", "lecture"], DESSINES = ["ablutions", "priere", "invocations"];
 /** Un fichier par livre et par taille ; pour un livre dessiné, un par taille et par personne (`h` : garçon, homme ; `f` : fille, femme), avec ses versions du texte : sans et avec la lecture et le sens, dans chaque langue. */
 const LANGUES = (option("--langues") ?? "fr").split(","), FICHIERS = [...LECTURE.flatMap((l) => AGES.map((a) => ({ livre: l, age: a, nom: `${l}-${a}`, versions: [["", {}]] }))),
@@ -24,6 +25,8 @@ const LANGUES = (option("--langues") ?? "fr").split(","), FICHIERS = [...LECTURE
   await p.evaluate(() => { const s = document.createElement("style"); s.textContent = "#sortie{position:fixed;inset:0;z-index:99999;background:#fff}#sortie>*{border-radius:0!important;box-shadow:none!important;margin:0!important}"; const z = document.createElement("div"); z.id = "sortie"; document.head.append(s); document.body.append(z); });
   fs.mkdirSync(dossier, { recursive: true }); let total = 0; const bilan = [];
   for (const F of FICHIERS) {
+    const suite = await p.evaluate(([l, a]) => { const L = window.__classe; L.genre = l; L.age = a; return [L.premier, L.total]; }, [F.livre, F.age]);
+    if (FERMEES.includes(F.livre)) { for (const x of fs.readdirSync(dossier)) if (x.startsWith(`classe-${F.nom}-`)) fs.rmSync(path.join(dossier, x)); bilan.push({ nom: F.nom, premier: suite[0], pages: suite[1], livre: F.livre, age: F.age }); console.log(`${F.nom} : fermée, ${suite[1]} pages comptées, aucun fichier`); continue; }
     const D = await p.evaluate(([F, W, H]) => {
       const L = window.__classe, z = document.querySelector("#sortie"), X = window.__decrire; X.vide(); L.genre = F.livre; L.age = F.age; L.femme = !!F.femme; const versions = {};
       const lieu = () => { const i = L.i; if (L.illustre) return [L.moments.filter(([k]) => k <= i).length - 1]; if (L.genre === "coran") { const [s, l] = L.T.P[i]; return [s, l[0][0], l.at(-1).at(-3)]; } return L.PL.P[i]; };
@@ -38,7 +41,7 @@ const LANGUES = (option("--langues") ?? "fr").split(","), FICHIERS = [...LECTURE
     }, [F, LARGE, HAUT]);
     const texte = JSON.stringify(D), emp = crypto.createHash("sha256").update(texte).digest("hex"), nom = `classe-${F.nom}-${emp.slice(0, 8)}.json`;
     for (const x of fs.readdirSync(dossier)) if (x.startsWith(`classe-${F.nom}-`) && /^[0-9a-f]{8}\.json$/.test(x.slice(`classe-${F.nom}-`.length)) && x !== nom) fs.rmSync(path.join(dossier, x));
-    fs.writeFileSync(path.join(dossier, nom), texte); const pages = Object.values(D.versions)[0].pages.length; total += texte.length; bilan.push({ nom: F.nom, fichier: nom, empreinte: emp, taille: Buffer.byteLength(texte), pages, livre: F.livre, age: F.age, ...(D.personne ? { personne: D.personne } : {}) });
+    fs.writeFileSync(path.join(dossier, nom), texte); const pages = Object.values(D.versions)[0].pages.length; total += texte.length; bilan.push({ nom: F.nom, fichier: nom, empreinte: emp, taille: Buffer.byteLength(texte), premier: suite[0], pages, livre: F.livre, age: F.age, ...(D.personne ? { personne: D.personne } : {}) });
     let ecart = ""; if (verif) ecart = await verifier(p, D, F, verif); console.log(`${F.nom} : ${pages} pages, ${Math.round(texte.length / 1024)} Ko, ${D.formes.length} dessins partagés${ecart}`);
   }
   if (catalogue) fs.writeFileSync(catalogue, dart(bilan)); console.log(`EN TOUT ${bilan.length} fichiers, ${Math.round(total / 1024)} Ko`); await b.close();
@@ -66,12 +69,13 @@ function dart(B) {
 // relus sur les fichiers par test/core/livres_classe/catalogue_classe_test.dart.
 
 import '../livres/ressource_livre.dart';
+import 'livre_classe.dart' show FichierLivre;
 
-/// Les fichiers des livres de classe : un par livre et par taille ; pour un
+/// Les fichiers des livres de classe : un par partie et par taille ; pour un
 /// livre dessine, un par taille et par personne.
-const Map<String, ({int pages, RessourceLivre ressource})>
-fichiersLivresClasse = <String, ({int pages, RessourceLivre ressource})>{
-${B.map((f) => `  '${f.nom}': (
+const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
+${B.map((f) => f.fichier ? `  '${f.nom}': FichierLivre(
+    premier: ${f.premier},
     pages: ${f.pages},
     ressource: RessourceLivre(
       id: 'classe/${f.nom}',
@@ -81,7 +85,7 @@ ${B.map((f) => `  '${f.nom}': (
           '${f.empreinte}',
       taille: ${f.taille},
     ),
-  ),`).join("\n")}
+  ),` : `  '${f.nom}': FichierLivre(premier: ${f.premier}, pages: ${f.pages}),`).join("\n")}
 };
 `;
 }
