@@ -1,9 +1,17 @@
 # Ranger la série « Chut, maman a cours » au milieu des vidéos courtes (proposition, 23/12/2026)
 
 Demande du directeur, transmise par le pilote le 23/12 : « il y aura d'autres vidéos qui seront partagées en même temps, donc faire en sorte que l'abonné ne se perde pas entre les types de vidéos,
-qu'il sache bien quel épisode il voit, puisse retrouver une suite parmi tant de vidéos. » Page à montrer : https://claude.ai/artifact/TUy8xdPgWtxPozjAVhsr8E. **Rien n'est décidé, rien n'est changé sur les comptes.**
+qu'il sache bien quel épisode il voit, puisse retrouver une suite parmi tant de vidéos. » Page à montrer : https://claude.ai/artifact/TUy8xdPgWtxPozjAVhsr8E. **Rien n'est changé sur les comptes.**
 
-## La proposition
+## Décisions du pilote (23/12, 11 h 22), qui priment sur la proposition ci-dessous
+
+1. Le matin une vidéo courte, le soir la série, rien d'autre le soir pendant la série : **oui**.
+2. **Aucune date.** La série commence quand tous ses épisodes sont tournés et acceptés par le directeur ; le pilote choisira alors. Ne réserver aucun créneau, ne déplacer aucune publication programmée.
+3. Le nombre d'épisodes n'est pas arrêté : écrire `Chut, maman a cours · Épisode 3 · titre` ; « sur 12 » seulement quand le nombre est sûr.
+4. Couverture : le principe est transmis à la session de la mini-série, qui la dessine ; un seul gabarit pour les deux sessions.
+5. Avant le premier soir, **quand le pilote le dira** : essayer le premier commentaire posé par l'outil sur une publication sans enjeu, et dire en trois lignes ce que YouTube demande pour vérifier la chaîne (sources : pages 9890437 et 6084043).
+
+## La proposition (avant ces décisions)
 
 - **Le soir, c'est la série ; le matin, une vidéo courte.** 9 h : une courte. 18 h 30 (Guinée ; 19 h 30 en France) : l'épisode, et rien d'autre le soir. Metricool donne 18 h comme meilleur moment du soir sur TikTok
   (1 378 le jeudi, contre 838 à 20 h) et l'un des meilleurs sur Facebook.
