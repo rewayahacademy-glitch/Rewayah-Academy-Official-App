@@ -21,7 +21,7 @@ Z = "\u200d"
 SEULES = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"  # les 28 lettres
 SANS_SUITE = set("ادذرزو")  # elles ne s'attachent jamais a la suivante
 NOMBRE = dict(zip("بتثجخذزشضظغفقني", (1, 2, 3, 1, 1, 1, 1, 3, 1, 1, 1, 1, 2, 1, 2)))
-SIGNES = {chr(c) for c in range(0x64B, 0x654)} | {"\u06e1", "\u0670", "\u06e5", "\u06e6"}
+SIGNES = {chr(c) for c in range(0x64B, 0x654)} | {"\u06e1", "\u06e2", "\u0670", "\u06e5", "\u06e6", "\u08f0", "\u08f1", "\u08f2"}
 
 
 def formes(c):

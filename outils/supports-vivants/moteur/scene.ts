@@ -98,10 +98,11 @@ export const arabeRond = (t: string, em: number, x: number, y: number, couleur: 
 export const lettreRonde = (t: string): SVGSVGElement => { const nu = t.replace(/\u200d/g, ""), mot = nu.length > 1, v = svg("svg", { viewBox: mot ? "-110 -72 220 118" : "-60 -72 120 118", class: mot ? "lettre-ronde mot-rond" : "lettre-ronde", role: "img", "aria-label": nu }); v.innerHTML = arabeRond(t, 100, 0, 0, "currentColor"); return v; };
 /** La place d'une forme, en cadratins : gauche, haut, droite, bas (outils/supports-classe/points.py). */
 export type Boite = [number, number, number, number];
-/** Une syllabe, ou un mot du Mushaf (« =mot » : tel quel, avec ses points à lui). Toutes ont la même hauteur, donc la même ligne : `haut` et `bas`, en centièmes de cadratin. */
-export const ecrit = (x: string, [g, , d]: Boite, haut: number, bas: number): SVGSVGElement => {
+/** Une syllabe, ou un mot du Mushaf (« =mot » : tel quel, avec ses points à lui). Toutes ont la même hauteur, donc la même ligne : `haut` et `bas`, en centièmes de cadratin. `fonds` : ce qui est surligné,
+ * de gauche à droite, en cadratins depuis le milieu ; un fond derrière les lettres, jamais un signe (outils/supports-classe/regles.py). */
+export const ecrit = (x: string, [g, , d]: Boite, haut: number, bas: number, fonds: [number, number][] = []): SVGSVGElement => {
   const mot = x[0] === "=", t = mot ? x.slice(1) : x, v = svg("svg", { viewBox: `${Math.round(g * 100 - 2)} ${-haut} ${Math.round((d - g) * 100 + 4)} ${haut + bas}`, class: "ecrit", role: "img", "aria-label": t });
-  v.style.setProperty("--w", ((d - g) + 0.04).toFixed(2)); v.style.setProperty("--h", ((haut + bas) / 100).toFixed(2)); v.innerHTML = mot ? arabe(t, 100, 0, 0, "currentColor") : arabeRond(t, 100, 0, 0, "currentColor"); return v;
+  v.style.setProperty("--w", ((d - g) + 0.04).toFixed(2)); v.style.setProperty("--h", ((haut + bas) / 100).toFixed(2)); v.innerHTML = fonds.map(([a, b]) => `<rect class="fond-c" x="${Math.round(a * 100)}" y="-101" width="${Math.round((b - a) * 100)}" height="142" rx="17"/>`).join("") + (mot ? arabe(t, 100, 0, 0, "currentColor") : arabeRond(t, 100, 0, 0, "currentColor")); return v;
 };
 
 export class Point extends Corps {

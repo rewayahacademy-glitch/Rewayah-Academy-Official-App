@@ -28,11 +28,11 @@ const { chromium } = require("playwright");
   { const p = await ouvrir(1280), G = await p.$$eval(".mots li", (L) => L.map((l) => ({ id: l.querySelector(".signal").dataset.id, noir: l.querySelector("b").textContent, dit: l.querySelector(".signal").dataset.mots, tout: l.querySelector(".ar").textContent.replace(/…/g, "").trim().replace(/\s+/g, " ") }))); await p.context().close();
     const faux = G.filter((g) => { const [, s, v] = g.id.split("-"); return g.noir !== g.dit || !(` ${M[`${s}:${v}`].replace(/\u06de /g, "")} `).includes(` ${g.tout} `) || !(` ${g.tout} `).includes(` ${g.noir} `); });
     dit(!faux.length && attendus.every((m) => G.some((g) => g.id === `v-${m.verset.replace(":", "-")}-${m.de}-${m.a}` && g.noir === m.mots)), `les ${attendus.length} groupes de mots du livre sont tous là, au signe près, chacun dans son verset ${faux.slice(0, 2).map((g) => g.id)}`); }
-  let p = await ouvrir(390); const reste = () => p.textContent("#n-q"); dit((await reste()) === "12", "douze questions attendent"); await p.click("#aller");
-  dit(await p.evaluate(() => { const r = document.querySelector("#q-tawwabin").getBoundingClientRect(); return r.top > -200 && r.top < innerHeight; }), "« Voir la première question » y mène");
+  let p = await ouvrir(390); const reste = () => p.textContent("#n-q"); dit((await reste()) === "15", "quinze questions attendent"); await p.click("#aller");
+  dit(await p.evaluate(() => { const r = document.querySelector("#q-revision").getBoundingClientRect(); return r.top > -200 && r.top < innerHeight; }), "« Voir la première question » y mène");
   const ids = await p.$$eval(".question", (Q) => Q.map((q) => q.id));
   for (const [i, id] of ids.entries()) { await p.click(`#${id} .choix button:nth-child(${i % 2 ? 2 : 1})`); if (i < ids.length - 1) await p.click(`#${id} .apres button`); }
-  await p.waitForTimeout(100); dit((await reste()) === "0" && ids.every((id, i) => garde[id] && garde[id].reponse === (i % 2 ? "autre" : "proposee") && garde[id].mots), "onze réponses, onze enregistrées, avec leurs mots");
+  await p.waitForTimeout(100); dit((await reste()) === "0" && ids.every((id, i) => garde[id] && garde[id].reponse === (i % 2 ? "autre" : "proposee") && garde[id].mots), "une réponse par question, toutes enregistrées, avec leurs mots");
   dit((await p.isHidden("#aller")) && (await p.isHidden(`#${ids.at(-1)} .apres`)), "plus rien à voir ensuite");
   const premier = `#${ids[0]} .choix button:nth-child(1)`, second = `#${ids[0]} .choix button:nth-child(2)`;
   await p.click(second); await p.waitForTimeout(60); dit(garde[ids[0]].reponse === "autre" && (await p.getAttribute(premier, "aria-pressed")) === "false", "changer d'avis");

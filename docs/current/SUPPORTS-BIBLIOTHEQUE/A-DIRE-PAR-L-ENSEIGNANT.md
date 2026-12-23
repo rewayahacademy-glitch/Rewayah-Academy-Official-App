@@ -74,7 +74,26 @@ Les pages ne portent que ce qu'on lit. Ce qui suit se dit, ou se montre ; cela n
 - Noûh : leçon 8, ligne 5. Chou'ayb : leçon 5, ligne 15.
 - Les anges : révision 1, ligne 15, « ils glorifient, nuit et jour ».
 
+## Deux règles, à la fin de « Lire dans le Coran »
+
+La première s'ouvre le jour d'Al-Kâfiroûn, la seconde le jour d'Al-Fîl (étape 4). L'élève les applique déjà, par imitation : ce jour-là, elles reçoivent leur nom. On n'interroge jamais dessus. Ce qui est surligné, c'est l'endroit où la règle s'entend.
+
+**Les allongements longs.**
+- Le signe ٓ le dit toujours. Devant une hamza, quatre ou cinq temps : en choisir un, et le garder (le directeur dira lequel). Devant une lettre doublée, six temps.
+- Ligne 5, « yâ ayyouhâ » : deux mots, que le Mushaf écrit attachés.
+- Ligne 6 : on ne s'arrête jamais après « lâ a'boudou », « je n'adore pas ». Le verset se dit d'un trait.
+
+**Le noun sans voyelle et le tanwin.** Le Mushaf écrit ce qu'il faut faire.
+- Le noun porte son soukoun, ou les deux traits du tanwin sont l'un sur l'autre : on l'entend, clair.
+- Le noun n'a pas de signe, ou les deux traits sont en escalier : il change. Une chadda sur la lettre d'après dit qu'il s'y fond. Devant و et ي, il se fond aussi, sans chadda (ligne 8).
+- Un petit mim : on dit « m » (lignes 9 et 10).
+- Fondu, changé en mim ou caché : le son passe par le nez, deux temps. Sauf devant ل et ر : fondu, sans le nez (ligne 7, « yakoul-lahoû »).
+- Un verset montre parfois deux cas ; un seul est surligné. Ligne 7, « koufouwan ahad » est clair. Ligne 12, « bi-hijâratim-min » est fondu.
+- Ligne 12, « tarmîhim bi- » : ce mim aussi passe un peu par le nez. On le fait imiter, sans le nommer.
+- À la fin des lignes 5, 6 et 7, le petit mim ne s'entend pas : on s'arrête. Le Mushaf l'écrit pour qui continue avec la basmala de la sourate suivante.
+
 ## Le Coran aux grands mots
 
 - Le même « la » court ouvre parfois une rangée : « la-fî khousr » (Al-'Asr, 2), « la-chahîd » et « la-chadîd » (Al-'Âdiyât, 7 et 8), « la-chattâ » (Al-Layl, 4). On le dit court.
 - Une fin de rangée n'est pas un arrêt. Si l'élève y reprend son souffle, il repart quelques mots plus haut.
+- Al-Kâfiroûn, versets 2 et 4, dans le livre des enfants : la rangée finit sur « je n'adore pas », « je ne suis pas adorateur ». On ne s'arrête jamais là ; l'élève reprend le verset entier.

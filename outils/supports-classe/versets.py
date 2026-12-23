@@ -62,6 +62,7 @@ ENTIERS = {
     "23:85": "« dis » : ce qu'Allah ordonne à Son Prophète de répondre",
     "6:162": "« dis » : ce qu'Allah ordonne à Son Prophète de dire ; le verset est entier",
     "20:25": "la demande de Moûssâ à son Seigneur",
+    "109:1": "« dis » : ce qu'Allah ordonne à Son Prophète de dire ; la suite de la sourate le dit",
     "23:8": "la suite des croyants de 23:1 à 23:4, lus à la leçon d'avant ; l'enseignant redit d'abord « les croyants ont réussi »",
     "26:78": "la parole d'Ibrâhîm : « Celui qui m'a créé, c'est Lui qui me guide » ; la phrase est entière",
     "26:79": "la parole d'Ibrâhîm : « et c'est Lui qui me nourrit et m'abreuve » ; rien n'y trompe",
