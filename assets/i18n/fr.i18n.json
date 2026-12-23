@@ -13919,7 +13919,7 @@
       "payerSeul": "Payer",
       "conditionsRemboursement": "Remboursement et contestation\u00a0: lire les conditions",
       "fraisContestation": "Si vous contestez un paiement auprès de votre banque, les frais de la contestation sont ajoutés au solde de votre foyer.",
-      "pourquoiPayer": "Nous recevons beaucoup de faux comptes, de spam et d'arnaques. Nous ne pouvons pas engager un enseignant pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.",
+      "pourquoiPayer": "Nous recevons beaucoup de faux comptes, de spam et d'arnaques. Nous ne pouvons pas garder une place en classe pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.",
       "annulerDansDelai(param=jours)": {
         "one": "Vous pouvez annuler dans le {jours}\u00a0jour qui suit votre premier paiement\u00a0: nous remboursons ce qui n'a pas été suivi.",
         "other": "Vous pouvez annuler dans les {jours}\u00a0jours qui suivent votre premier paiement\u00a0: nous remboursons ce qui n'a pas été suivi."
@@ -19624,7 +19624,7 @@
     "accueil": {
       "dit": "Bonjour, je suis Praxis, l'assistant de la direction. Quelques questions, environ deux minutes, pour préparer votre arrivée.",
       "titre": "Bienvenue chez Rewayah Academy",
-      "sous": "Cours de Coran en direct, en classe stable, avec le même enseignant.",
+      "sous": "Cours de Coran en direct, en petite classe, avec le même enseignant.",
       "commencer": "Commencer",
       "dejaCompte": "J'ai déjà un compte"
     },
@@ -19913,7 +19913,7 @@
       "trois": "Durée prévue avec 3 séances par semaine. La date limite est ferme.",
       "rigueurTitre": "La rigueur fait partie du cours.",
       "rigueur": "Trois séances par semaine, toujours avec le même enseignant. Une absence se rattrape seul, avant la séance suivante, avec les outils que l'académie met à disposition\u00a0: la lecture enregistrée du programme et les documents de la Bibliothèque.",
-      "horaires": "Vos jours et vos horaires, nous les choisirons ensemble après l'acceptation."
+      "horaires": "Les cours se donnent en classe, avec d'autres élèves. Après l'acceptation, vous choisissez un créneau parmi ceux qui sont ouverts."
     },
     "recap": {
       "dit": "Voici ce que j'ai compris. Rien n'est engagé\u00a0: la direction lit chaque demande.",
@@ -20008,7 +20008,7 @@
       "deux": "2. Si elle est acceptée, le profil est créé sans rien ressaisir.",
       "deuxPlusieurs": "2. Si elle est acceptée, les profils des élèves sont créés sans rien ressaisir.",
       "trois": "3. Il ne reste que vos jours et vos horaires. Tout le reste est déjà noté.",
-      "fratrie": "Chaque enfant aura sa propre classe et son propre enseignant\u00a0: si un enseignant est absent, les autres continuent, et une seule tablette suffit à tour de rôle.",
+      "fratrie": "Chaque enfant aura sa classe, avec d'autres élèves et un enseignant différent\u00a0: si un enseignant est absent, les autres continuent, et une seule tablette suffit à tour de rôle.",
       "suivre": "Suivre ma demande"
     }
   },
@@ -22115,6 +22115,8 @@
     }
   },
   "vitrine": {
+    "elevesAuPlus": "{n} élèves au plus",
+    "avecAutres": "En classe, avec d'autres élèves",
     "titre": "Choisir un créneau",
     "publicGarcons": "Garçons",
     "publicFilles": "Filles",
@@ -22225,15 +22227,15 @@
     "autresAucune": "Aucune autre place pour l'instant. Revenez en arrière pour choisir parmi les premières.",
     "creneauTexte": "{jours} à {heure}",
     "nbEnseignants(param=n)": {
-      "one": "{n} enseignant disponible pour ce créneau",
-      "other": "{n} enseignants disponibles pour ce créneau"
+      "one": "{n} enseignant peut prendre cette classe",
+      "other": "{n} enseignants peuvent prendre cette classe"
     },
     "nbEnseignantes(param=n)": {
-      "one": "{n} enseignante disponible pour ce créneau",
-      "other": "{n} enseignantes disponibles pour ce créneau"
+      "one": "{n} enseignante peut prendre cette classe",
+      "other": "{n} enseignantes peuvent prendre cette classe"
     },
-    "plusDe20Enseignants": "Plus de 20 enseignants disponibles pour ce créneau",
-    "plusDe20Enseignantes": "Plus de 20 enseignantes disponibles pour ce créneau",
+    "plusDe20Enseignants": "Plus de 20 enseignants peuvent prendre cette classe",
+    "plusDe20Enseignantes": "Plus de 20 enseignantes peuvent prendre cette classe",
     "photoEtape": "Avant l'envoi",
     "photoQuestion": "Ajoutez la photo {dePrenom}",
     "photoQuestionSoi": "Ajoutez votre photo",

@@ -13931,7 +13931,7 @@
       "payerSeul": "Pay",
       "conditionsRemboursement": "Refund and dispute: read the terms",
       "fraisContestation": "If you dispute a payment with your bank, the dispute fees are added to your household balance.",
-      "pourquoiPayer": "We receive a lot of fake accounts, spam and scams. We cannot hire a teacher for an account that came out of curiosity. Paying before the first lesson shows us that you are serious.",
+      "pourquoiPayer": "We receive a lot of fake accounts, spam and scams. We cannot hold a place in a class for an account that came out of curiosity. Paying before the first lesson shows us that you are serious.",
       "annulerDansDelai(param=jours)": {
         "one": "You can cancel within {jours} day of your first payment: we refund what was not attended.",
         "other": "You can cancel within {jours} days of your first payment: we refund what was not attended."
@@ -19636,7 +19636,7 @@
     "accueil": {
       "dit": "Hello, I am Praxis, the administration's assistant. A few questions, about two minutes, to prepare your arrival.",
       "titre": "Welcome to Rewayah Academy",
-      "sous": "Live Quran classes, in a stable class, with the same teacher.",
+      "sous": "Live Quran lessons in a small class, with the same teacher.",
       "commencer": "Start",
       "dejaCompte": "I already have an account"
     },
@@ -19925,7 +19925,7 @@
       "trois": "Planned length with 3 sessions a week. The deadline is firm.",
       "rigueurTitre": "Rigour is part of the class.",
       "rigueur": "Three sessions a week, always with the same teacher. An absence is caught up alone, before the next session, with the tools the academy provides: the recorded reading of the programme and the documents in the Library.",
-      "horaires": "Your days and times will be chosen together after acceptance."
+      "horaires": "Lessons are held in a class, with other students. Once you are accepted, you choose from the slots that are open."
     },
     "recap": {
       "dit": "Here is what I understood. Nothing is committed: the administration reads every request.",
@@ -20020,7 +20020,7 @@
       "deux": "2. If it is accepted, the profile is created without retyping anything.",
       "deuxPlusieurs": "2. If it is accepted, the students' profiles are created without retyping anything.",
       "trois": "3. Only your days and times remain. Everything else is already noted.",
-      "fratrie": "Each child will have their own class and their own teacher: if a teacher is absent, the others continue, and one tablet is enough, taking turns.",
+      "fratrie": "Each child will be in a class with other students, each with a different teacher: if a teacher is absent, the others continue, and one tablet is enough, taking turns.",
       "suivre": "Follow my request"
     }
   },
@@ -22127,6 +22127,8 @@
     }
   },
   "vitrine": {
+    "elevesAuPlus": "{n} students at most",
+    "avecAutres": "In a class, with other students",
     "titre": "Choose a slot",
     "publicGarcons": "Boys",
     "publicFilles": "Girls",
@@ -22237,15 +22239,15 @@
     "autresAucune": "No other place for now. Go back to choose among the first ones.",
     "creneauTexte": "{jours} at {heure}",
     "nbEnseignants(param=n)": {
-      "one": "{n} teacher available for this slot",
-      "other": "{n} teachers available for this slot"
+      "one": "{n} teacher can take this class",
+      "other": "{n} teachers can take this class"
     },
     "nbEnseignantes(param=n)": {
-      "one": "{n} teacher available for this slot",
-      "other": "{n} teachers available for this slot"
+      "one": "{n} teacher can take this class",
+      "other": "{n} teachers can take this class"
     },
-    "plusDe20Enseignants": "More than 20 teachers available for this slot",
-    "plusDe20Enseignantes": "More than 20 teachers available for this slot",
+    "plusDe20Enseignants": "More than 20 teachers can take this class",
+    "plusDe20Enseignantes": "More than 20 teachers can take this class",
     "photoEtape": "Before sending",
     "photoQuestion": "Add the photo of {dePrenom}",
     "photoQuestionSoi": "Add your photo",
