@@ -24740,7 +24740,6 @@ class _Traductions$admin$finance$pol$ar extends Traductions$admin$finance$pol$fr
 	@override String get erreurTarif => 'التعرفة الصفرية تجعل الدرس مجانيًا: أدخل مبلغًا أكبر من 0.';
 	@override String erreurPlafond({required Object base}) => 'السقف الساعي أقل من الأساس (⁨${base}⁩): أدخل الأساس على الأقل. لا تُستعمل هاتان القيمتان إلا في إصدارات ما قبل 19/10/2026.';
 	@override String erreurClassesMax({required Object objectif}) => 'الحد الأقصى أقل من الهدف (⁨${objectif}⁩): أدخل الهدف على الأقل.';
-	@override String erreurMinimum({required Object capacite}) => 'الحد الأدنى يتجاوز أصغر فصل (⁨${capacite}⁩): لن يمكن فتحه أبدًا. أدخل هذه السعة على الأكثر.';
 	@override String erreurRemise({required Object tarif}) => 'الخصم يتجاوز التعرفة (⁨${tarif}⁩): سيصبح القسط الشهري سالبًا. أدخل هذا المبلغ على الأكثر.';
 	@override String suffixeParHeure({required Object symbole}) => '⁨${symbole}⁩ / س';
 	@override String suffixeRemise({required Object symbole}) => 'خصم ⁨${symbole}⁩';
@@ -24820,7 +24819,8 @@ class _Traductions$admin$finance$pol$ar extends Traductions$admin$finance$pol$fr
 	@override String get capaciteDebutant => 'سعة فصل المبتدئين';
 	@override String get capaciteDebutantDetail => 'أصغر، لمتابعة كل مبتدئ عن قرب.';
 	@override String get minimum => 'الحد الأدنى للافتتاح';
-	@override String get minimumDetail => 'دونه لا يُفتح الفصل وتُنبَّه الإدارة.';
+	@override String get minimumDetail => 'يعتمد الموقع والتطبيق هذا الإعداد.';
+	@override String get minimumValeur => 'في الإعدادات العامة، القواعد';
 	@override String get paiement => 'الدفع';
 	@override String get paiementDetail => 'وسيلة الدفع ومدة الاحتفاظ بالمقعد.';
 	@override String get railWeb => 'الدفع عبر الويب (Stripe)';

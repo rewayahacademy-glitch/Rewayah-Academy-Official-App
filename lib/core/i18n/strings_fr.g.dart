@@ -48488,9 +48488,6 @@ class Traductions$admin$finance$pol$fr {
 	/// fr: 'Le maximum est sous l'objectif ({objectif}) : saisissez au moins l'objectif.'
 	String erreurClassesMax({required Object objectif}) => 'Le maximum est sous l\'objectif (${objectif}) : saisissez au moins l\'objectif.';
 
-	/// fr: 'Le minimum dépasse la plus petite classe ({capacite}) : elle ne pourrait jamais ouvrir. Saisissez au plus cette capacité.'
-	String erreurMinimum({required Object capacite}) => 'Le minimum dépasse la plus petite classe (${capacite}) : elle ne pourrait jamais ouvrir. Saisissez au plus cette capacité.';
-
 	/// fr: 'La remise dépasse le tarif ({tarif}) : la mensualité deviendrait négative. Saisissez au plus ce montant.'
 	String erreurRemise({required Object tarif}) => 'La remise dépasse le tarif (${tarif}) : la mensualité deviendrait négative. Saisissez au plus ce montant.';
 
@@ -48812,8 +48809,11 @@ class Traductions$admin$finance$pol$fr {
 	/// fr: 'Minimum d'ouverture'
 	String get minimum => 'Minimum d\'ouverture';
 
-	/// fr: 'En dessous, une classe ne s'ouvre pas et la direction en est alertée.'
-	String get minimumDetail => 'En dessous, une classe ne s\'ouvre pas et la direction en est alertée.';
+	/// fr: 'Le site et l'application lisent ce réglage.'
+	String get minimumDetail => 'Le site et l\'application lisent ce réglage.';
+
+	/// fr: 'Dans Configuration, Règles'
+	String get minimumValeur => 'Dans Configuration, Règles';
 
 	/// fr: 'Paiement'
 	String get paiement => 'Paiement';

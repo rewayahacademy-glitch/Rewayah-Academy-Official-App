@@ -17,9 +17,9 @@
 // Une saisie est refusee sur sa forme (un nombre entier, ou dollars et
 // centimes pour la paie par eleve present) puis sur sa
 // coherence (capacite d'au moins 1, tarif non nul, plafond pas sous la base,
-// maximum pas sous l'objectif, minimum pas au-dessus de la plus petite
-// classe, remise pas au-dessus du tarif) : une phrase par refus, sous le
-// champ (LOT F8, erreur de champ). Une comparaison, jamais un calcul.
+// maximum pas sous l'objectif, remise pas au-dessus du tarif) : une phrase
+// par refus, sous le champ (LOT F8, erreur de champ). Une comparaison, jamais
+// un calcul.
 //
 // « Publier » appelle le port, qui rend `CapaciteIndisponible` en production
 // comme en demonstration : l'ecran le dit honnetement, rien n'est ecrit.
@@ -492,22 +492,6 @@ class _PolitiquesCommercialesContenuState
             when s < objectif) {
           return pol.erreurClassesMax(objectif: pol.classes(n: objectif));
         }
-      case 'minimum':
-        final List<int> capacites = <int>[
-          for (final String id in <String>[
-            'capaciteEnfant',
-            'capaciteAdulte',
-            'capaciteDebutant',
-          ])
-            if (autre(id) case final int n) n,
-        ];
-        final int plusPetite = capacites.reduce(
-          (int a, int b) => a < b ? a : b,
-        );
-        // Une capacite nulle porte deja sa propre erreur.
-        if (plusPetite >= 1 && s > plusPetite) {
-          return pol.erreurMinimum(capacite: pol.eleves(n: plusPetite));
-        }
       case 'margeObjectif' || 'margeForte' || 'margeStretch':
         if (s > 100) return pol.erreurMargeMax;
         if (c.id == 'margeForte') {
@@ -574,7 +558,6 @@ class _PolitiquesCommercialesContenuState
     for (final MapEntry<String, TextEditingController> e in _saisies.entries)
       '${e.key}=${e.value.text}',
   ].join(';');
-
 
   List<_Champ> _tarifs() {
     final pol = t.admin.finance.pol;
@@ -857,14 +840,6 @@ class _PolitiquesCommercialesContenuState
         lue: _lue.capaciteDebutant,
         active: a.capaciteDebutant,
       ),
-      _Champ(
-        id: 'minimum',
-        libelle: pol.minimum,
-        consequence: pol.minimumDetail,
-        nature: _Nature.eleves,
-        lue: _lue.minimumOuverture,
-        active: a.minimumOuverture,
-      ),
     ];
   }
 
@@ -982,7 +957,8 @@ class _PolitiquesCommercialesContenuState
       capaciteEnfant: v['capaciteEnfant']! as int,
       capaciteAdulte: v['capaciteAdulte']! as int,
       capaciteDebutant: v['capaciteDebutant']! as int,
-      minimumOuverture: v['minimum']! as int,
+      // Gardee telle quelle : plus personne ne la lit pour ouvrir une classe.
+      minimumOuverture: b.minimumOuverture,
       classesObjectif: v['classesObjectif']! as int,
       classesMax: v['classesMax']! as int,
       joursConservationPlace: v['conservation']! as int,
@@ -1120,6 +1096,15 @@ class _PolitiquesCommercialesContenuState
       ]),
       _section(pol.sectionClasses, pol.sectionClassesDetail, <Widget>[
         for (final _Champ c in _classes()) _ligne(c),
+        // Le minimum n'est pas de cette page : un seul reglage le porte (Regles),
+        // que le serveur, l'application et le site lisent. Un champ ici en
+        // publierait un second, qui a deja dit 3 quand les classes ouvraient
+        // a 4 (directeur, 23/12/2026).
+        LigneCleValeur(
+          cle: pol.minimum,
+          detailCle: pol.minimumDetail,
+          valeur: pol.minimumValeur,
+        ),
       ]),
       _section(pol.paiement, pol.paiementDetail, <Widget>[
         _ligneRailWeb(),

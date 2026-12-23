@@ -45,6 +45,10 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 - **CANAL-SUPPORTS** (directeur, 23/12/2026) : branche `claude/suite-1223`. Base, paiement et webhook du second compte Stripe
   codés et testés ; écrans en maquettes, à valider ; second compte à ouvrir par le directeur. Voir
   `docs/current/CANAL-SUPPORTS/00-LIRE-D-ABORD.md`.
+- **MINIMUM-UN-SEUL-REGLAGE** (directeur, 23/12/2026 : « Fais lire le réglage partout ») : À LIVRER, branche
+  `claude/conditions-et-minimum`. Le minimum pour ouvrir une classe se lit dans un seul réglage (Configuration, Règles), site
+  public compris ; le second champ des politiques commerciales est retiré. Migration `20261226210000`, à installer après fusion,
+  puis le site à reconstruire.
 - **MAGASINS** (directeur, 23/12/2026 : y être sans payer 15 à 30 %) : LIVRÉ en partie (#1059). Version sans
   aucun paiement, **ouverte par le directeur sur son Android le 23/12** (« ça marche ») ; le retour de Google dans l'application,
   qu'il a trouvé cassé, est corrigé (`claude/magasin-retour-google`), à réessayer. Rien envoyé à un magasin.

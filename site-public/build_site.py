@@ -242,8 +242,17 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
+def poser_valeurs(tarifs: dict) -> None:
+    """Les nombres d'une classe, lus une fois dans les tarifs, pour les phrases de toutes les langues (langues.VALEURS)."""
+    c = tarifs_mod.politique_affichee(tarifs)["classes"]
+    langues_mod.poser_valeurs(c["ouvertureMinimum"], c["tailleEnfant"], c["tailleAdulte"])
+
+
+poser_valeurs(tarifs_mod.tarifs_depuis_fichier())   # avant toute construction (tests, apercu d'une page) : ceux du depot
+
+
 def load_content() -> tuple[dict[str, dict], dict]:
-    data = json.loads(CONTENT.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+    data = langues_mod.remplir(json.loads(CONTENT.read_text(encoding="utf-8"), object_pairs_hook=_unique_object))
     pages = data.get("pages")
     site = data.get("site")
     if not isinstance(pages, dict):
@@ -330,7 +339,7 @@ def valider_citations_arabes(route: str, section: dict) -> None:
 
 def load_direction(pages: dict[str, dict]) -> tuple[dict, dict]:
     """Direction artistique et images : chaque image citee existe, chaque route est connue."""
-    direction = json.loads(DIRECTION.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+    direction = langues_mod.remplir(json.loads(DIRECTION.read_text(encoding="utf-8"), object_pairs_hook=_unique_object))
     images = json.loads(IMAGES.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
     connues = images["images"]
     for ident, image in connues.items():
@@ -1828,7 +1837,7 @@ def charger_pages_langue(langue: str, pages_fr: dict[str, dict]) -> dict[str, di
     """Les pages d'une autre langue : memes routes que le francais (en cles), memes sections (memes identifiants, dans le
     meme ordre) : une langue n'existe que complete, jamais de page a moitie traduite. Un article a paraitre, absent du
     francais de cette construction, l'est aussi ici (sa page et les liens qui y menent)."""
-    data = json.loads(langues_mod.fichier_pages(langue).read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+    data = langues_mod.remplir(json.loads(langues_mod.fichier_pages(langue).read_text(encoding="utf-8"), object_pairs_hook=_unique_object))
     toutes = data.get("pages")
     if not isinstance(toutes, dict):
         raise ValueError(f"pages.{langue}.json needs a pages object")
@@ -1866,6 +1875,7 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
     if tarifs is None:
         # Lecture a la construction seulement : le HTML produit ne contient ni adresse ni cle.
         tarifs, _origine = tarifs_mod.charger_tarifs(env=env)
+    poser_valeurs(tarifs)
     if avis is None:
         avis, _origine_avis = avis_mod.charger_avis(env=env)
     _AVIS_SOURCE["v"] = avis_mod.source_directe(env)

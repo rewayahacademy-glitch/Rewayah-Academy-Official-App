@@ -183,7 +183,7 @@ class LectureDeLaBase(unittest.TestCase):
         self.assertNotIn(f"55{NBSP}$ par mois", texte_fiches)
         recrutement = (sortie / "fr" / "recrutement.html").read_text(encoding="utf-8")
         # La paie des enseignants reste dans l'application (directeur, 06/11/2026) : aucun montant ni pourcentage de paie.
-        self.assertIn("classes de 3 à 6 élèves", recrutement.replace(NBSP, " "))
+        self.assertIn("classes de 4 à 6 élèves", recrutement.replace(NBSP, " "))
         for interdit in ("par mois pour une classe", "47", "550", "141", "avant le 5"):
             self.assertNotIn(interdit, re.sub(r"<[^>]+>", " ", recrutement.split("<main", 1)[1]).replace(NBSP, " "))
         for interdit in (faux.url, "127.0.0.1", "cle-secrete-de-test", "apikey", "rpc/tarifs_publics"):
