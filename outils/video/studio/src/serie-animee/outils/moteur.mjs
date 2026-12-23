@@ -1,31 +1,41 @@
 // Le cœur de notre moteur : fabrique la page des épisodes (esbuild), la sert sur cette machine, ouvre un navigateur, photographie une image.
 import { createRequire } from "node:module";
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 export const studio = path.resolve(import.meta.dirname, "../../.."), serie = path.join(studio, "src/serie-animee"), IPS = 30;
 const req = createRequire(path.join(studio, "package.json")), { build } = req("esbuild"), { chromium } = (() => { try { return req("playwright"); } catch { return createRequire("/opt/node22/lib/node_modules/")("playwright"); } })();
 const GENRES = { ".png": "image/png", ".svg": "image/svg+xml", ".ttf": "font/ttf", ".otf": "font/otf", ".jpg": "image/jpeg" };
-/** Démarre tout. Rend `{ page(), liste, fin() }` ; chaque `page()` est un navigateur à elle seule : elles travaillent vraiment en même temps. */
-export const demarrer = async () => {
+/** Ce que la page doit monter : sans rien, tous les épisodes de la mini-série. */
+const serieEntiere = () => {
   const eps = readdirSync(path.join(serie, "prive")).filter((f) => /^ep.*\.tsx$/.test(f)).map((f) => f.replace(/\.tsx$/, ""));
-  const contents = `import { monter } from "./moteur"; import { PORTRAITS } from "./portraits"; ${eps.map((e, i) => `import * as e${i} from "./prive/${e}";`).join(" ")} void monter([...PORTRAITS, ${eps.map((_, i) => `...(e${i}.EPISODES ?? [])`).join(", ")}]);`;
-  const r = await build({ stdin: { contents, resolveDir: serie, loader: "tsx" }, bundle: true, write: false, format: "iife", jsx: "automatic", target: "chrome120", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "error" }), js = Buffer.from(r.outputFiles[0].contents);
-  const html = '<!DOCTYPE html><meta charset="utf-8"><style>*{box-sizing:border-box}html,body{margin:0;background:#000}#image{position:relative;width:1080px;height:1920px;overflow:hidden}</style><div id="image"></div><script src="/page.js"></script>';
+  return `import { monter } from "./moteur"; import { PORTRAITS } from "./portraits"; ${eps.map((e, i) => `import * as e${i} from "./prive/${e}";`).join(" ")} void monter([...PORTRAITS, ${eps.map((_, i) => `...(e${i}.EPISODES ?? [])`).join(", ")}]);`;
+};
+/** Une image d'un film de `public/`, à l'instant `t` (secondes). */
+const imageDe = (fichier, t) => new Promise((ok, non) => execFile("ffmpeg", ["-nostdin", "-loglevel", "error", "-ss", String(Math.max(0, t - 0.002)), "-i", fichier, "-frames:v", "1", "-f", "image2pipe", "-c:v", "mjpeg", "-q:v", "2", "-"], { encoding: "buffer", maxBuffer: 1 << 26 }, (e, x) => (e ? non(e) : ok(x))));
+const fichiers = (d = "") => readdirSync(path.join(studio, "public", d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? fichiers(path.join(d, e.name)) : [path.join(d, e.name)]));
+/**
+ * Démarre tout. Rend `{ page(), fin() }` ; chaque `page()` est un navigateur à elle seule : elles travaillent vraiment en même temps.
+ * `contents` : le petit programme de la page ; `alias` : un module mis à la place d'un autre ; `taille` : la fenêtre.
+ */
+export const demarrer = async ({ contents = serieEntiere(), alias = {}, taille = { width: 1080, height: 1920 } } = {}) => {
+  const r = await build({ stdin: { contents, resolveDir: serie, loader: "tsx" }, alias, bundle: true, write: false, format: "iife", jsx: "automatic", target: "chrome120", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "error" }), js = Buffer.from(r.outputFiles[0].contents);
+  const html = '<!DOCTYPE html><meta charset="utf-8"><style>*{box-sizing:border-box}html,body{margin:0;background:#000}#image{position:relative;width:100vw;height:100vh;overflow:hidden}</style><div id="image"></div><script>window.__fichiers=' + JSON.stringify(fichiers()) + '</script><script src="/page.js"></script>';
   const serveur = http.createServer((q, s) => {
     const u = decodeURIComponent(new URL(q.url, "http://x").pathname); if (u === "/") return s.writeHead(200, { "content-type": "text/html" }).end(html); if (u === "/page.js") return s.writeHead(200, { "content-type": "text/javascript" }).end(js);
-    const f = path.join(studio, u); if (!f.startsWith(path.join(studio, "public") + path.sep) || !existsSync(f) || !statSync(f).isFile()) return s.writeHead(404).end();
+    const film = u.startsWith("/image-de/"), f = path.join(studio, film ? u.slice(9) : u); if (!f.startsWith(path.join(studio, "public") + path.sep) || !existsSync(f) || !statSync(f).isFile()) return s.writeHead(404).end();
+    if (film) return imageDe(f, Number(new URL(q.url, "http://x").searchParams.get("t"))).then((x) => s.writeHead(200, { "content-type": "image/jpeg", "cache-control": "max-age=9999" }).end(x), () => s.writeHead(500).end());
     s.writeHead(200, { "content-type": GENRES[path.extname(f)] ?? "application/octet-stream", "cache-control": "max-age=9999" }); createReadStream(f).pipe(s);
   });
   await new Promise((ok) => serveur.listen(0, "127.0.0.1", ok));
   const navs = [], adresse = `http://127.0.0.1:${serveur.address().port}/`;
   const page = async () => {
     const nav = await chromium.launch({ args: ["--force-color-profile=srgb", "--disable-lcd-text", "--hide-scrollbars"] }); navs.push(nav);
-    const p = await nav.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 }), soucis = []; p.on("pageerror", (e) => soucis.push(e.message)); p.on("response", (x) => x.status() >= 400 && soucis.push(`introuvable : ${x.url()}`));
+    const p = await nav.newPage({ viewport: taille, deviceScaleFactor: 1 }), soucis = []; p.on("pageerror", (e) => soucis.push(e.message)); p.on("response", (x) => x.status() >= 400 && soucis.push(`introuvable : ${x.url()}`));
     await p.goto(adresse); await p.waitForFunction(() => window.__liste, null, { timeout: 30000 }).catch(() => { throw new Error(soucis.join("\n") || "la page ne démarre pas"); });
-    const cdp = await p.context().newCDPSession(p);
-    return { liste: await p.evaluate(() => window.__liste), photo: async (id, f, quality = 96) => { await p.evaluate(([i, n]) => window.__image(i, n), [id, f]); if (soucis.length) throw new Error(soucis.join("\n")); const { data } = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality, optimizeForSpeed: true }); return Buffer.from(data, "base64"); } };
+    const cdp = await p.context().newCDPSession(p), entendu = [];
+    return { entendu, taille: (l, h) => p.setViewportSize({ width: l, height: h }), liste: await p.evaluate(() => window.__liste), photo: async (id, f, quality = 96) => { const sons = await p.evaluate(([i, n]) => window.__image(i, n), [id, f]); if (sons?.length) entendu.push([f, sons]); if (soucis.length) throw new Error(soucis.join("\n")); const { data } = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality, optimizeForSpeed: true }); return Buffer.from(data, "base64"); } };
   };
   return { page, fin: async () => { await Promise.all(navs.map((n) => n.close())); serveur.close(); } };
 };

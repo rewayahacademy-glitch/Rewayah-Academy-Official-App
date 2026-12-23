@@ -7,7 +7,8 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
 export type Episode = { id: string; duree: number; Vue: React.FC };
-const Numero = React.createContext(0), PLEIN: React.CSSProperties = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%", display: "flex", flexDirection: "column" };
+export const Numero = React.createContext(0);
+const PLEIN: React.CSSProperties = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, width: "100%", height: "100%", display: "flex", flexDirection: "column" };
 export const useCurrentFrame = () => React.useContext(Numero);
 export const AbsoluteFill: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ style, ...r }) => <div {...r} style={{ ...PLEIN, ...style }} />;
 export const Img: React.FC<React.ImgHTMLAttributes<HTMLImageElement>> = (p) => <img {...p} />;
@@ -17,7 +18,7 @@ export const staticFile = (f: string) => `/public/${f}`;
 export const Sequence: React.FC<{ from: number; durationInFrames?: number; children?: React.ReactNode }> = ({ from, durationInFrames = Infinity, children }) => { const f = useCurrentFrame() - from; return f < 0 || f >= durationInFrames ? null : <Numero.Provider value={f}><AbsoluteFill>{children}</AbsoluteFill></Numero.Provider>; };
 
 const POLICES: [string, string, string][] = [["DM Sans", "polices/DMSans-Variable.ttf", "100 1000"], ["Plus Jakarta Sans", "polices/PlusJakartaSans-Variable.ttf", "200 800"], ["Uthman Taha Naskh", "polices/UthmanTahaNaskh-Regular.otf", "400"]];
-declare global { interface Window { __liste?: { id: string; images: number }[]; __image?: (id: string, f: number) => Promise<void> } }
+declare global { interface Window { __liste?: { id: string; images: number; l?: number; h?: number }[]; __image?: (id: string, f: number) => Promise<unknown> } }
 /** Appelé une fois par la page que fabrique `outils/moteur.mjs`, avec tous les épisodes du dossier privé. */
 export const monter = async (tous: Episode[]) => {
   await Promise.all(POLICES.map(async ([famille, fichier, graisse]) => document.fonts.add(await new FontFace(famille, `url(${staticFile(fichier)})`, { weight: graisse }).load())));

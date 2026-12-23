@@ -27,16 +27,24 @@ Donc, et cela ne se redemande plus :
 faut décider. » (lu dans la session elle-même). Donc **les décisions de la mini-série passent par le pilote** ; la relecture
 de ce qui touche à la religion reste au directeur. Le pilote a répondu : on continue, par étapes ; écrire toute la saison, ne tourner que le deuxième soir, juger les deux ensemble, puis le reste.
 
+**23/12/2026, 10 h 38 UTC, le directeur, transmis par le pilote** : « les histoires et les scénarios des vidéos (à produire) ne sont pas encore au top... Les gens ne vont jamais abandonner Netflix pour les versions
+actuelles. Il faut aussi garder l'image du branding sur la série, une fois une version suffisamment bonne obtenue on écrit des skills qui la reproduisent à l'infini. » Donc :
+
+- **Aucune version n'est acceptée.** Les textes passent à une session dédiée (« Écriture ») ; cette session-ci n'écrit plus d'histoire et ne tourne rien avant un texte validé par le pilote.
+- Cette session est **la fabrique** : l'outil d'images, la planche « dans la marque », le carnet de fabrication (privé, `ecriture/CARNET-DE-FABRICATION.md`), qui deviendra la compétence quand une version sera acceptée.
+
 ## État (23/12/2026)
 
 | Quoi | Où en est-on |
 | :--- | :--- |
-| L'histoire | **réécrite en entier**, la fin d'abord. Titre : « Chut, maman dort », douze soirs. Les textes qui font foi : `ecriture/SAISON-TEXTES.txt` (privé), lus soir après soir par un lecteur neuf (automatique) puis corrigés |
+| L'histoire | **pas encore au niveau** (directeur, 23/12) : elle est entre les mains de la session « Écriture ». Ce qui existe : une saison entière, la fin d'abord. Titre : « Chut, maman dort », douze soirs. Les textes qui font foi : `ecriture/SAISON-TEXTES.txt` (privé), lus soir après soir par un lecteur neuf (automatique) puis corrigés |
 | Le début, comparé à l'ancien | deux lecteurs automatiques qui ne savaient rien : 8 sur 10 d'envie de voir le lendemain, contre 5 pour l'ancien. **Ce ne sont pas des humains** |
 | Le premier soir | tourné, puis redessiné deux fois après deux spectateurs automatiques (7 sur 10 d'envie de voir le lendemain, restés jusqu'au bout) : voir la page du directeur |
 | Les premières secondes du deuxième | tournées, pour montrer le résumé entre deux épisodes |
 | Les voix | Khadija et Bilal : celles déjà choisies par le directeur. Leurs rires : de vrais rires donnés au domaine public |
-| La suite (soirs 2 à 12) | écrite. Le deuxième soir se tourne après jeudi 24/12, 20 h, heure de la Guinée ; les autres après le jugement du pilote sur les deux premiers |
+| La suite (soirs 2 à 12) | un premier texte existe. **Rien ne se tourne** avant un texte validé par le pilote |
+| L'image et la marque | trois images fixes redessinées avec les seules couleurs de l'application (la nappe s'écarte en arche, comme la porte du logo ; un fil de couture la suit) : page privée « Le soir 1 dans la marque ». Le choix est au pilote |
+| L'outil d'images | le nôtre remplace l'ancien pour la série : soir 1 comparé image par image, 2 632 images, ressemblance moyenne 0,991. Il filme aussi les vidéos courtes sans changer leurs fichiers (`MOTEUR.md`) |
 | Les droits | vérifiés à la source, un par un : `ecriture/DROITS.md` (privé). Un seul doute, Remotion : la mini-série a son propre moteur (`MOTEUR.md`) |
 | Les mots arabes | tous dessinés sur une planche, sur la page du directeur : **rien ne sort avant leur relecture** |
 

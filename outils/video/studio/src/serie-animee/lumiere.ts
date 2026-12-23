@@ -5,7 +5,8 @@
 import { CUISINE, LAMPE } from "./decors";
 import { n1 } from "./maths";
 
-export type Heure = "soir" | "nuit" | "jour";
+/** `plat` : aucun éclairage, des aplats (l'essai « dans la marque »). */
+export type Heure = "soir" | "nuit" | "jour" | "plat";
 const cadre = `x="${CUISINE.x - 600}" y="${CUISINE.y - 600}" width="${CUISINE.l + 1200}" height="${CUISINE.h + 1200}"`;
 /** `k` : la force de la lampe (1 allumée). `o` : le point éclairé (par défaut sous la lampe). */
 export const voileOmbre = (heure: Heure, id: string, o = { x: LAMPE.x, y: LAMPE.y + 430 }, r = 1620): string => {
@@ -13,6 +14,7 @@ export const voileOmbre = (heure: Heure, id: string, o = { x: LAMPE.x, y: LAMPE.
     soir: [[0, "#FFF6E6"], [0.22, "#FFE7C8"], [0.42, "#F0C6B6"], [0.62, "#BC90CC"], [0.82, "#8260C0"], [1, "#5F43A6"]],
     nuit: [[0, "#A99BE8"], [0.3, "#8272D0"], [0.6, "#5546A8"], [1, "#2E2270"]],
     jour: [[0, "#FFFFFF"], [0.6, "#FBEFFA"], [1, "#D9C3EE"]],
+    plat: [[0, "#FFFFFF"], [1, "#FFFFFF"]],
   };
   return `<defs><radialGradient id="${id}o" gradientUnits="userSpaceOnUse" cx="${n1(o.x)}" cy="${n1(o.y)}" r="${r}">${g[heure].map(([q, c]) => `<stop offset="${q}" stop-color="${c}"/>`).join("")}</radialGradient></defs><rect ${cadre} fill="url(#${id}o)"/>`;
 };
