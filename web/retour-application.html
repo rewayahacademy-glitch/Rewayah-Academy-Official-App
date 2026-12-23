@@ -108,8 +108,10 @@
       var suite = 'retour?' + portes.toString().replace(/\+/g, '%20');
 
       var android = /Android/i.test(navigator.userAgent);
+      // Un grand iPad se présente comme un Mac ; aucun Mac n'a d'écran tactile.
       var telephone = android || /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-        (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 900);
+        (navigator.maxTouchPoints > 1 && (/Macintosh/i.test(navigator.userAgent) ||
+          Math.min(screen.width, screen.height) < 900));
       var ailleurs = !telephone || recus.get('ailleurs') === '1';
 
       function dire(cas) {
