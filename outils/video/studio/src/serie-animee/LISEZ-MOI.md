@@ -23,6 +23,8 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 | `episode.ts` | la fiche d'un épisode (plans, répliques, bruits) : l'image et le son lisent la même. `comme` : dans la scène, qui bouge les lèvres sur la voix du narrateur |
 | `sousTitres.tsx` | français et anglais, titre de la série, signature |
 | `duo.tsx` | **le format retenu par le directeur** : deux narrateurs en grand, la scène dans une fenêtre au-dessus (`Fenetre`), une bulle par personne où le mot entendu s'allume (`Bulles`), une caméra qui va de l'un à l'autre (`cameraDuo`) |
+| `cachette.ts` | le décor des narrateurs : par terre, sous une table, la nuit, une lampe de poche entre eux. `bois(u, v)` place un point sur le dessous de la table ; `nappeDevant` est la porte d'entrée de chaque épisode |
+| `carnet.ts` | le passé : du papier de patron, un trait de crayon qui tremble et se trace tout seul. Dès qu'on voit ce papier, on sait qu'on est en arrière |
 | `portraits.tsx` | chacun en quatre secondes, avec le geste qui dit qui il est |
 
 ## Faire un épisode

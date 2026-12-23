@@ -79,6 +79,19 @@ B = {
 }
 for nom, k, n, d in (("pas-claque", 260118, 6, 0.3), ("pas-doux", 272539, 6, 0.26), ("ciseaux", 412865, 4, 0.42), ("couteau", 404969, 5, 0.3), ("claque", 395375, 3, 0.35)):
     for i in range(n): B[f"{nom}-{i + 1}"] = (lambda k=k, n=n, d=d, i=i: coups(k, n, d)[i])
+def gorgee():
+    """Une longue gorgée de thé brûlant : l'air qu'on aspire (un vrai), qui monte et qui frise, puis on avale."""
+    d = 0.8; x = coupe(344002, 0.1, 0.1 + d, 0.04, 0.03); t = np.arange(len(x)) / SR; u = t / d
+    y = (bande(x, 520, 1700) * (1 - u) * 1.3 + bande(x, 1500, 5200) * u) * (0.45 + 0.55 * np.clip(np.sin(2 * np.pi * (20 + 9 * u) * t), 0, 1)) * u ** 0.6
+    z = np.zeros(S(1.5)); pose(z, y / (np.abs(y).max() + 1e-9), 0, 1.0); pose(z, coupe(320139, 1.64, 2.0, 0.004, 0.08), d + 0.1, 0.3); return piece(z, R("gorgee"), 0.09)
+
+
+# De quoi faire une nuit : du bois qui craque, du thé, une lampe de poche, des grillons dehors.
+B.update({
+    "bois-craque": lambda: piece(coupe(264156, 0.0, 0.72, 0.004, 0.12), R("bois"), 0.16), "bois-craque-2": lambda: piece(coupe(264154, 0.0, 0.53, 0.004, 0.1), R("bois2"), 0.16),
+    "gorgee": gorgee,
+    "verre-pose": lambda: piece(coupe(272022, *_env(272022, 0.4)), R("verre"), 0.12), "lampe-clic": lambda: piece(coupe(249931, 0.68, 0.98, 0.003, 0.05), R("clic"), 0.06), "grillons": lambda: bande(coupe(395222, 0.2, 13.4, 0.8, 0.8), 1800, 9000),
+})
 for i, k in enumerate((406271, 406273, 406276, 406278)): B[f"toc-{i + 1}"] = (lambda k=k: bords(son(k)[: S(0.34)], 0.002, 0.15))
 
 # Les rires : une seule femme, un seul homme, pour que chaque narrateur garde le sien.
