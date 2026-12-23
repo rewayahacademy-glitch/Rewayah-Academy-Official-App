@@ -6,9 +6,9 @@ Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
 ## Ce qui est vrai en premier
 
 - **La carte est débitée dès la demande** : vous l'avez décidé le 22 décembre, « sinon on peut pas affecter un prof ». Le mois est rendu en entier si la classe
-  n'ouvre pas. Le site, lui, dit encore « rien n'est facturé avant l'ouverture ». La phrase corrigée est prête, dans les cinq langues ; la session « Lancement
-  final » doit la mettre en ligne. Il faudra aussi relire une nouvelle version des conditions. Les cinq vidéos qui parlent de paiement (9, 11, 52, 96, 108)
-  attendent ce moment.
+  n'ouvre pas. **Le site le dit enfin**, dans les cinq langues, et la page Contact donne le WhatsApp (en ligne depuis le 22 décembre au soir). Il reste deux
+  phrases dans les conditions de vente, sur le site et dans l'application : elles attendent votre oui. Les vidéos 9, 11 et 52 ne sont plus bloquées ; la 96 et la
+  108 attendent votre « Je garde ».
 - **Votre public Facebook d'aujourd'hui vit surtout en Guinée** (61 sur 100). Les familles que l'académie cherche vivent surtout ailleurs. Vos
   vidéos auront peut-être beaucoup de vues avant d'amener des inscriptions : il faut regarder les deux chiffres.
 - **Pour les élèves avancés (ijaza, plusieurs lectures), le site ne propose encore rien.** Trois vidéos sont prêtes pour eux (104, 105, 106). Si une

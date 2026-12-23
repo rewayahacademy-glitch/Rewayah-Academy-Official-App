@@ -68,3 +68,8 @@ a corrigé ces mêmes textes sans changer la version ; faire pareil, ou décider
 - Quand elle est faite : relire les cinq langues (`/fr/tarifs`, `/fr/contact`), puis `calendrier.py --plan`, la page des vidéos et le tableau du Drive : les vidéos 9,
   11 et 52 deviennent libres, 96 et 108 attendent encore « Je garde ».
 
+## En ligne (22/12/2026, 23 h 04 UTC)
+
+Le directeur a débloqué GitHub et relancé la mise en ligne. Relu le 23/12 à 0 h 03 UTC sur le vrai site, dans les cinq langues : accueil, tarifs, « Comment ça marche »,
+familles et contact disent la phrase vraie et donnent le numéro. L'application répond normalement. **Il ne reste que les deux phrases juridiques** ci-dessus, qui attendent
+son accord. Un navigateur automatique voit parfois une image refusée (403, `x-vercel-mitigated: challenge`) : c'est la protection contre les robots, pas un défaut du site.
