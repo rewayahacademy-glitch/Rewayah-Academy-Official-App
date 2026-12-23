@@ -52,13 +52,14 @@ Sept pages d'enfant sont plus longues, pour garder le verset entier : 105:1, 89:
 
 ## Mesurer, photographier
 
-Dans une **copie à part** de l'application (`git worktree add --detach <dossier> origin/main`), jamais ici : appliquer `essai-application/lecteur-et-salle.diff.txt`, puis poser les trois fichiers Dart (sans leur `.txt`)
-dans `test/zz/`.
+Dans une **copie à part** de l'application (`git worktree add --detach <dossier> origin/main`), jamais ici : appliquer `essai-application/lecteur-et-salle.diff.txt`, puis poser les fichiers Dart (sans leur `.txt`) dans
+`test/zz/`. `salle_livre_support_test` prouve que la salle partage déjà le livre comme un document ordinaire, et qu'il se rouvre à la page exacte.
 
 ```
 SORTIE=<dossier>/largeurs.json flutter test test/zz/largeurs_test.dart
 LIVRES=<dossier>/livres CAPTURE_DIR=<dossier>/images TAILLES=aujourdhui,enfants,adolescents,adultes flutter test test/zz/salle_grands_mots_test.dart
 LIVRES=… CAPTURE_DIR=… GENRE=lettres SOURATE=2 TAILLES=enfants,adolescents,adultes flutter test test/zz/salle_grands_mots_test.dart
+LIVRES=… CAPTURE_DIR=… flutter test test/zz/salle_livre_support_test.dart
 ```
 
 Tailles relevées ainsi le 23/12/2026, en points : élève au téléphone (390) 18 aujourd'hui, puis 32, 41 et 54 ; élève à l'ordinateur (1280) 23, puis 43, 58 et 85 ; enseignant à l'ordinateur 16, puis 29, 37 et 48.
