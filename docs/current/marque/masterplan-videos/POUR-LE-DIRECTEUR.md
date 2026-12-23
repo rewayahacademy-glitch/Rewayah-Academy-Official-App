@@ -1,18 +1,21 @@
 # Les vidéos courtes : où on en est (page pour le directeur)
 
-Mise à jour : 22/12/2026, soir. Vous avez dit : « Les vidéos, elles sont confirmées. […] Il faut commencer à publier dès maintenant. […]
+Mise à jour : 23/12/2026. Vous avez dit : « Les vidéos, elles sont confirmées. […] Il faut commencer à publier dès maintenant. […]
 Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
+
+## Une seule chose à faire avant jeudi
+
+**Huit vidéos vous attendent tout en haut de votre page** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Touchez l'image pour regarder, puis « Je garde ». Cinq minutes en tout.
 
 ## Ce qui est vrai en premier
 
 - **La carte est débitée dès la demande** : vous l'avez décidé le 22 décembre, « sinon on peut pas affecter un prof ». Le mois est rendu en entier si la classe
   n'ouvre pas. **Le site le dit enfin**, dans les cinq langues, et la page Contact donne le WhatsApp (en ligne depuis le 22 décembre au soir). Il reste deux
-  phrases dans les conditions de vente, sur le site et dans l'application : elles attendent votre oui. Les vidéos 9, 11 et 52 ne sont plus bloquées ; la 96 et la
-  108 attendent votre « Je garde ».
+  phrases dans les conditions de vente : elles seront corrigées sur le site et dans l'application en une fois, par une autre session. Vous n'avez rien à faire.
 - **Votre public Facebook d'aujourd'hui vit surtout en Guinée** (61 sur 100). Les familles que l'académie cherche vivent surtout ailleurs. Vos
   vidéos auront peut-être beaucoup de vues avant d'amener des inscriptions : il faut regarder les deux chiffres.
-- **Pour les élèves avancés (ijaza, plusieurs lectures), le site ne propose encore rien.** Trois vidéos sont prêtes pour eux (104, 105, 106). Si une
-  personne avancée écrit, il faut savoir quoi lui répondre.
+- **Dix vidéos sont retenues.** Six racontent l'histoire de maman, comme la mini-série : elles attendent que la série soit décidée. Quatre parlent d'une bourse ou
+  d'élèves avancés, que le site ne propose pas encore.
 - **Je n'entends pas les voix comme vous.** Une machine vérifie chaque mot, pas le ton.
 
 ## Ce qui part tout seul
@@ -27,7 +30,7 @@ Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
 quatre jours, et ils finissent par tout publier. À ce rythme, vos 116 vidéos vont **jusqu'au 18 février** sur TikTok et Facebook, et **jusqu'au 16 avril** sur YouTube. Chacune a
 sa date, sur votre page, bouton « Le plan ». Vous n'avez rien à télécharger.
 
-- **Le matin**, une vidéo utile. **Le soir**, quand les familles sont là : l'histoire de maman un soir sur deux, et une vidéo d'inscription l'autre soir.
+- **Le matin**, une vidéo utile. **Le soir**, quand les familles sont là, une vidéo d'inscription.
 - « Au prochain Ramadan » et « Quatre pages » sortent juste avant le Ramadan (vers le 8 février). « Décembre 2027 » sort le soir du 1er janvier.
 - **Ce qui peut arrêter ce plan** : une vidéo nouvelle sans votre « Je garde » (une autre prend sa place) ; et personne pour recharger les outils. Un rappel ramène cette session le
   30 décembre.
@@ -59,12 +62,12 @@ sa date, sur votre page, bouton « Le plan ». Vous n'avez rien à télécharger
 
 - **Une mini-série animée**, avec des personnages entiers, une histoire qu'on suit et du suspense : une nouvelle session y travaille. Elle vous montrera d'abord **un seul
   épisode fini**, les personnages redessinés et la saison en dix lignes. La fin sera cachée derrière un bouton : vous choisirez de la lire ou d'attendre comme tout le monde.
-- **Vos « J'adore »** : je les prends pour un oui. « Je reprendrai lundi », « Ne regardez pas cette vidéo » et « Ton prénom » partiront au début de janvier. « Elle triche ! » est
-  le cinquième épisode de l'histoire de maman : elle partira quand vous aurez gardé les quatre premiers.
+- **Vos « J'adore »** : je les prends pour un oui. « Je reprendrai lundi », « Ne regardez pas cette vidéo » et « Ton prénom » partiront au début de janvier. « Elle triche ! »
+  fait partie des huit à voir d'abord : elle partira seule, dès votre « Je garde ».
 
 ## Ce que vous devez faire
 
-1. **Regarder les nouvelles vidéos** : sur votre page, « Les vidéos », puis « Nouvelles ». Touchez « Je garde » ou « À revoir ». Une remarque seule ne suffit pas.
+1. **Regarder les huit premières** : elles sont en haut de votre page. Les autres nouvelles peuvent attendre. Une remarque seule ne suffit pas : touchez aussi « Je garde ».
 2. **Relire les paroles religieuses** des vidéos 94, 96, 98, 106 et 107 : elles sont écrites sous la vidéo, avec leur source.
 3. **Sur YouTube, une seule fois** : ajoutez l'adresse du site dans les liens du profil de la chaîne. Sous une vidéo courte, on ne peut pas toucher les liens.
 

@@ -4,8 +4,10 @@ Usage : python faire.py <dossier de sortie> [v12 v13 …]     (sans nom : toutes
 Lit   : studio/out/vNN-fini.mp4, serie2/textes/vNN.json, serie2/sources.json, <sortie>/pleines.json s'il existe, et dans ../publication : plan.json
         (à refaire avant : python3 calendrier.py --plan), bibliotheque.json (sujets), titres_youtube.json, questions.json ;
         <sortie>/drive.json : les numéros des fichiers dans Drive (privé, jamais dans le dépôt : un numéro suffit à ouvrir un dossier partagé par lien)
-Écrit : <sortie>/videos.html, <sortie>/polices/, <sortie>/apercus/vNN.mp4 (540 x 960, léger) et vNN.jpg
-Se publie avec l'outil Artifact, à la même adresse : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH
+Écrit : <sortie>/index.html (la page complète, celle qu'on envoie), <sortie>/videos.html (la même sans son cadre), <sortie>/polices/, <sortie>/apercus/vNN.mp4 (540 x 960, léger) et vNN.jpg
+Se met à jour à la même adresse, https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH : outil `publish_files` du serveur claude-artifacts, avec
+        slug e894ed12-86b1-4dd9-9d0b-5d88fd702724, base_version (celle que rend `get_artifact`), files [{as: "index.html", path: "<sortie>/index.html"}]
+        et, pour une vidéo nouvelle ou refaite, ses deux fichiers d'apercus/ (32 Mo par fichier, 64 Mo par envoi). Ce qu'on ne nomme pas est gardé.
 (capacités db, assets, downloads). Les choix du directeur : collection `avis`, un document par vidéo (choix, note, le). Les liens des vidéos en ligne :
 collection `publie`, un document par vidéo (tiktok, facebook, youtube), à écrire après chaque publication ; la page les montre sans être refaite.
 Les vidéos en pleine définition s'envoient comme fichiers de l'artefact (asset: true, 25 par appel) ; on note leur numéro avec
@@ -17,7 +19,7 @@ import hashlib, json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__)); STUDIO = ICI + "/../../studio"; S2 = STUDIO + "/src/pubs/serie2"
 sys.path.insert(0, ICI)
-from listes import AVANT, DEPUIS, INS, NEUVES, REFAITES, VAL  # noqa: E402
+from listes import AVANT, DEPUIS, INS, NEUVES, REFAITES, TETE, VAL  # noqa: E402
 PUB = lambda f: json.load(open(f"{ICI}/../publication/{f}", encoding="utf-8"))
 PLAN, BIB, YT, QUESTIONS = PUB("plan.json"), PUB("bibliotheque.json"), PUB("titres_youtube.json"), PUB("questions.json")
 SUJET = {v: d["nom"].split(" · ", 1)[1] for d in BIB["dossiers"] for v in d["videos"]}
@@ -71,6 +73,10 @@ ordre = {v: i for i, v in enumerate(dict.fromkeys(NEUVES + list(REFAITES) + sort
 D = [fiche(v) for v in sorted(val + ins, key=ordre.get)]
 modele = open(ICI + "/modele.html", encoding="utf-8").read()
 json_page = lambda x: json.dumps(x, ensure_ascii=False).replace("<", "\\u003c")
-for repere, x in (("/*DONNEES*/[]", D), ("/*QUESTIONS*/[]", QUESTIONS), ("/*SUJETS*/[]", list(dict.fromkeys(SUJET.values())))): assert repere in modele; modele = modele.replace(repere, json_page(x))
+for repere, x in (("/*DONNEES*/[]", D), ("/*QUESTIONS*/[]", QUESTIONS), ("/*SUJETS*/[]", list(dict.fromkeys(SUJET.values()))), ("/*TETE*/[]", [v for v in TETE if rendue(v)])): assert repere in modele; modele = modele.replace(repere, json_page(x))
 open(out + "/videos.html", "w", encoding="utf-8").write(modele)
+CADRE = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;'
+         'padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,'
+         'BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
+open(out + "/index.html", "w", encoding="utf-8").write(CADRE + modele + "\n</body></html>")
 print(len(D), "vidéos,", len(val), "utiles et", len(ins), "d'inscription ;", sum(os.path.getsize(f"{out}/apercus/{x['id']}.mp4") for x in D) // 1000000, "Mo d'aperçus ; pleine définition à envoyer :", " ".join(x["id"] for x in D if not x["pleine"]) or "aucune")

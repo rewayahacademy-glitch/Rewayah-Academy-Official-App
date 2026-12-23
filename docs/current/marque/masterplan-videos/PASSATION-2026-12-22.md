@@ -19,7 +19,7 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
   `videos-rewayah`, section 10. Rien n'est automatique : un rappel ramène la session des vidéos le 30/12 à midi ; si elle n'existe plus, une autre session reprend.
 - **34 nouvelles vidéos (79 à 112) et 4 refaites (2, 7, 34, 56)** : sur la page « Vos vidéos, à valider »,
   https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH, onglet « Nouvelles ». Personnages, séries, suite de l'histoire :
-  `SAISON-1-BILAL-ET-KHADIJA.md`. **Une nouvelle vidéo ne part jamais avant son « Je garde »** (outil ArtifactData, collection `avis`, un document par
+  `SAISON-1-BILAL-ET-KHADIJA.md`. **Une nouvelle vidéo ne part jamais avant son « Je garde »** (outil `db_list` du serveur claude-artifacts, collection `avis`, un document par
   vidéo ; un choix fait avant le 22/12 14 h UTC ne compte pas pour les refaites). Quand il a gardé : la retirer de `NEUVES`/`ATTEND`
   (`page-videos/listes.py`), puis la programmer.
 - **Exploiter toutes les vidéos** (directeur, 22/12 au soir : « Metricool et Buffer ne peut pas tout gérer […] je peux pas tout télécharger sur mon téléphone. C'est à toi de voir si tu
@@ -54,9 +54,13 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - Les deux phrases juridiques vont à la session « Lancement final » ; **ne plus toucher au site**, une session dédiée s'en occupe.
 - Retenues, sans date tant que ce n'est pas levé (`RETENUES` dans `listes.py`) : 79, 80, 81, 82, 84 et 85 (elles racontent maman, comme la mini-série « Chut, maman dort ») ;
   96, 104, 105 et 106 (une bourse, des élèves avancés). La 83 peut sortir seule, après son « Je garde ». Le directeur avait gardé la 79 : le pilote le sait.
-- **La licence de l'outil de montage n'est pas réglée** (`outils/video/README.md`) : sans réponse du pilote avant jeudi 20 h, écrire les textes et les voix de la douzaine, sans calculer de vidéo.
+- **Les huit à lui montrer d'abord** : 95, 108, 116, 83, 111, 101, 91 et 56. Elles sont en tête de sa page depuis le 23/12 à 10 h 33 (`TETE` dans `listes.py`), « Je garde » sur chaque
+  ligne. L'encadré s'en va quand les huit ont une réponse. À la prochaine fournée, remplacer la liste.
+- **La licence de l'outil de montage n'est pas réglée** (`outils/video/README.md`). Le pilote pose la question au directeur ; **ne pas contacter l'éditeur**. Jeudi soir : textes et voix seulement,
+  **aucune vidéo calculée**, jusqu'à la réponse ou jusqu'au moteur libre que prépare la session de la mini-série.
+- **La promesse de la 93** (lire un prénom des commentaires) : à tenir dans la douzaine de jeudi s'il y a un vrai commentaire ; sinon le dire au pilote. Jamais ce prénom dans le dépôt.
 - Rien de lourd avant le jeudi 24/12 à 20 h. Ce soir-là : la douzaine de nouvelles vidéos, puis un nouveau calendrier, la page et le Drive en une fois.
-- **Le dépôt GitHub est public** depuis le 22/12 au soir (privé à 21 h 27, public le lendemain) : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
+- **Le dépôt GitHub est public**, et c'est voulu par le directeur : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
 
 ## 00 ter. Contrôle de la journée, demandé par le directeur (22/12/2026 au soir)
 

@@ -200,14 +200,17 @@ et titre à copier, fichier dans Drive ou à télécharger) et **répondre** («
 
 - **Ajouter une vidéo** : son nom dans `VAL` ou `INS` **et** dans `NEUVES`, `MATINS` ou `SOIRS` (`page-videos/listes.py`), son sujet dans
   `publication/bibliotheque.json`, son titre dans `titres_youtube.json`, la question à laquelle elle répond dans `questions.json` ; ce qui doit attendre s'écrit dans
-  `AVANT`. Puis `calendrier.py --plan`, `usine.sh page <dossier>`, et publier avec l'outil Artifact à cette adresse (`files` : `apercus/` ; 64 Mo au plus par envoi).
+  `AVANT`. Puis `calendrier.py --plan`, `usine.sh page <dossier>`, `node page-videos/essai.cjs <dossier>` (six secondes, zéro faux), et mettre la page à jour avec `publish_files` (serveur
+  claude-artifacts ; la marche exacte est en tête de `page-videos/faire.py`).
+- **Ce qu'il doit voir d'abord** : huit vidéos au plus dans `TETE` (`listes.py`). Elles arrivent tout en haut de sa page, « Je garde » sur chaque ligne ; l'encadré s'en va quand elles ont
+  toutes leur réponse. Lui présenter peu, et les plus fortes : il n'a pas le temps d'en voir trente.
 - **Drive** (directeur, 22/12/2026 : « je peux pas tout télécharger sur mon téléphone […] les organiser […] avec tout le nécessaire ») : dossier « Rewayah · Vidéos
   courtes » du compte de l'académie, onze sujets, un document « Textes à copier » par sujet, un tableau général. L'outil `create_file` prend une référence
   `sha256:<empreinte>:<chemin>` ; **7,5 Mo au plus par fichier**. `publication/drive.py` refait les textes et le tableau ; les numéros des fichiers
   vont dans `drive.json`, **privé** (dépôt Hugging Face privé, à côté des vidéos), jamais dans ce dépôt public. Envois en nombre : un petit modèle, huit à la fois ; puis vérifier soi-même les tailles.
 - **Après chaque publication** : écrire les adresses dans la collection `publie` de la page (un document par vidéo : `tiktok`, `facebook`, `youtube`). La page les montre
   aussitôt, avec « Copier le lien pour WhatsApp ».
-- **Lire ses choix** : outil ArtifactData, collection `avis` (un document par vidéo : `choix` vaut `garder` ou `revoir`, `note`). C'est la
+- **Lire ses choix** : outil `db_list` (serveur claude-artifacts), collection `avis` (un document par vidéo : `choix` vaut `garder` ou `revoir`, `note`). C'est la
   première chose à faire en ouvrant une session sur les vidéos : ce qui est « à revoir » passe avant toute nouvelle vidéo.
 - « Je garde » sur une vidéo = elle peut entrer au calendrier (section 10).
 - Lui écrire en phrases simples, jamais un nom de fichier ni un mot technique ; ce qui est faux ou non prouvé en premier. Puis tenir à
