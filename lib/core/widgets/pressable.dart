@@ -365,9 +365,7 @@ class _PressableState extends State<Pressable>
     return Semantics(
       button: _pressable && !widget.lien,
       link: widget.lien,
-      // Une ligne qui n'a aucun geste n'est pas un bouton grise : le lecteur
-      // d'ecran la lit, sans l'annoncer comme une commande.
-      enabled: widget.actif && widget.onPress == null ? null : _pressable,
+      enabled: _pressable,
       selected: widget.selectionne,
       checked: widget.coche,
       label: widget.libelleSemantique,
