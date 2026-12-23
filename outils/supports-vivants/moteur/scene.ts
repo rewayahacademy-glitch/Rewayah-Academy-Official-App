@@ -80,7 +80,9 @@ const POINTS: Record<string, [number, number, 1 | 2][]> = {
   "ثَلْج": [[0.412, -0.402, 2], [0.394, -0.5, 1], [-0.227, 0.09, 1]], "ثَوْب": [[0.509, -0.402, 2], [0.492, -0.5, 1], [-0.268, 0.146, 1]],
 };
 /** Les points des autres formes (début, milieu, fin, mots du livre des lettres) : mesurés par outils/supports-classe/points.py. */
-export const ajouterPoints = (p: Record<string, [number, number, 1 | 2][]>) => { for (const t in p) POINTS[t] ??= p[t]; };
+export const ajouterPoints = (p: Record<string, [number, number, 1 | 2][]>, descend: typeof DESCEND = {}) => { for (const t in p) POINTS[t] ??= p[t]; Object.assign(DESCEND, descend); };
+/** Ce qui doit descendre pour laisser la place à nos points : [sous quelle hauteur, de combien]. Un seul cas : la kasra du yâ seul. */
+const DESCEND: Record<string, [number, number]> = {};
 let decoupe = 0;
 /** Une lettre ou un mot d'une leçon, avec des points ronds. (Jamais un texte du Coran.) */
 export const arabeRond = (t: string, em: number, x: number, y: number, couleur: string, plus = ""): string => {
@@ -88,10 +90,19 @@ export const arabeRond = (t: string, em: number, x: number, y: number, couleur: 
     // Le trou du point du haut s'arrête où commence celui des deux du bas : s'ils se couvraient, une pointe du losange resterait visible.
     trou = P.map(([a, b, k]) => { const l = k === 2 ? 0.118 : 0.066, bas = k === 1 && dessus && b < dessus[1] && b + 0.072 > dessus[1] - 0.072 && Math.abs(a - dessus[0]) < 0.19 ? dessus[1] - 0.072 : b + 0.072; return `M${n(a - l)} ${n(b - 0.072)} H${n(a + l)} V${n(bas)} H${n(a - l)} Z`; }).join("");
   const R = P.flatMap(([a, b, k]) => (k === 2 ? [[a + 0.064, b - 0.004], [a - 0.064, b + 0.004]] : dessus && b < dessus[1] && Math.abs(a - dessus[0]) < 0.05 ? [[dessus[0], dessus[1] - 0.114]] : [[a, b]]));
-  return `<g transform="translate(${x} ${y})" ${plus}><clipPath id="${id}"><path clip-rule="evenodd" d="M${n(-3)} ${n(-2)} H${n(3)} V${n(2)} H${n(-3)} Z ${trou}"/></clipPath><g clip-path="url(#${id})">${arabe(t, em, 0, 0, couleur)}</g>${R.map(([a, b]) => `<circle cx="${n(a)}" cy="${n(b)}" r="${n(RP)}" fill="${couleur}"/>`).join("")}</g>`;
+  const lettre = arabe(t, em, 0, 0, couleur), D = DESCEND[t], pan = (i: string, h: number, b: number) => `<clipPath id="${i}"><path d="M${n(-3)} ${n(h)} H${n(3)} V${n(b)} H${n(-3)} Z"/></clipPath>`;
+  const corps = D ? `${pan(id, -2, D[0])}${pan(`${id}b`, D[0], 2)}<g clip-path="url(#${id})">${lettre}</g><g transform="translate(0 ${n(D[1])})"><g clip-path="url(#${id}b)">${lettre}</g></g>` : `<clipPath id="${id}"><path clip-rule="evenodd" d="M${n(-3)} ${n(-2)} H${n(3)} V${n(2)} H${n(-3)} Z ${trou}"/></clipPath><g clip-path="url(#${id})">${lettre}</g>`;
+  return `<g transform="translate(${x} ${y})" ${plus}>${corps}${R.map(([a, b]) => `<circle cx="${n(a)}" cy="${n(b)}" r="${n(RP)}" fill="${couleur}"/>`).join("")}</g>`;
 };
 /** La même, à poser dans une page (un bouton, une phrase) : elle suit la taille du texte autour. */
 export const lettreRonde = (t: string): SVGSVGElement => { const nu = t.replace(/\u200d/g, ""), mot = nu.length > 1, v = svg("svg", { viewBox: mot ? "-110 -72 220 118" : "-60 -72 120 118", class: mot ? "lettre-ronde mot-rond" : "lettre-ronde", role: "img", "aria-label": nu }); v.innerHTML = arabeRond(t, 100, 0, 0, "currentColor"); return v; };
+/** La place d'une forme, en cadratins : gauche, haut, droite, bas (outils/supports-classe/points.py). */
+export type Boite = [number, number, number, number];
+/** Une syllabe, ou un mot du Mushaf (« =mot » : tel quel, avec ses points à lui). Toutes ont la même hauteur, donc la même ligne : `haut` et `bas`, en centièmes de cadratin. */
+export const ecrit = (x: string, [g, , d]: Boite, haut: number, bas: number): SVGSVGElement => {
+  const mot = x[0] === "=", t = mot ? x.slice(1) : x, v = svg("svg", { viewBox: `${Math.round(g * 100 - 2)} ${-haut} ${Math.round((d - g) * 100 + 4)} ${haut + bas}`, class: "ecrit", role: "img", "aria-label": t });
+  v.style.setProperty("--w", ((d - g) + 0.04).toFixed(2)); v.style.setProperty("--h", ((haut + bas) / 100).toFixed(2)); v.innerHTML = mot ? arabe(t, 100, 0, 0, "currentColor") : arabeRond(t, 100, 0, 0, "currentColor"); return v;
+};
 
 export class Point extends Corps {
   libre = true; chez: { l: Lettre; z: Zone } | null = null; maison: Pt = { x: 500, y: 930 };

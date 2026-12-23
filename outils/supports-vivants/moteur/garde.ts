@@ -9,6 +9,7 @@ type Age = "enfants" | "adolescents" | "adultes";
 export const GARDES: Record<string, { titre: string; sous: string; relire: (a: Age) => string }> = {
   coran: { titre: "Le Coran", sous: "Al-Fatiha et la partie 'Amma", relire: (a) => (a === "enfants" ? "la fin des lignes, et quatre versets coupés" : "la fin des lignes") },
   lettres: { titre: "Les lettres", sous: "Seize leçons et huit révisions", relire: () => "le choix et l'ordre des lignes" },
+  voyelles: { titre: "Les voyelles", sous: "Vingt-huit leçons et quatorze révisions", relire: () => "l'ordre des leçons, le choix des lignes et des mots" },
   ablutions: { titre: "Les ablutions", sous: "Un geste par page, dans l'ordre", relire: () => "les gestes, les phrases et les paroles" },
   priere: { titre: "La prière", sous: "Du début jusqu'au salut", relire: () => "les gestes, les phrases et les paroles" },
   invocations: { titre: "Les invocations", sous: "Dix-neuf paroles de tous les jours", relire: () => "les paroles, leur lecture et leur sens" },

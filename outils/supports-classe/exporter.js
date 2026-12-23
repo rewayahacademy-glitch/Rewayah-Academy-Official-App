@@ -3,7 +3,7 @@
  * Un livre de classe en images, une par page, toutes aux mêmes dimensions : ce que la salle de l'application sait déjà partager (`SupportDeSalle.images`).
  * Tous les livres sauf le Coran, qui reste du texte dans le lecteur de l'application.
  *
- *   NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <dossier> <lettres|ablutions|priere|invocations> <enfants|adolescents|adultes> [--femme] [--lecture] [--pages 5,6,7]
+ *   NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <dossier> <lettres|voyelles|ablutions|priere|invocations> <enfants|adolescents|adultes> [--femme] [--lecture] [--pages 5,6,7]
  *
  * Écrit `000.png` (la page de garde, sans numéro : elle dit ce qui attend la relecture d'un enseignant), `001.png`, `002.png`… et `livre.json` : identifiant, titre, nombre de pages, largeur, hauteur, et ce que porte chaque page (« Leçon 3 · lignes 4 à 7 », « L'inclinaison »),
  * pour que l'application dise l'endroit à une personne, et le retrouve quand on change de taille. Les images ne vont pas dans le dépôt : on les refait.
@@ -22,7 +22,7 @@ const LARGE = 1000, HAUT = 1700, FIN = 1.2; // 1200 sur 2040 : net sur un télé
   }, [livre, age, femme, lecture]);
   fs.mkdirSync(dossier, { recursive: true }); const pages = choix ?? Array.from({ length: total + 1 }, (_, i) => i); // 0 : la page de garde
   for (const n of pages) { await p.evaluate(([n, l, h]) => { const L = window.__classe, z = document.querySelector("#sortie"); L.i = n - 1; z.textContent = ""; z.append(L.dessiner(l, h)); }, [n, LARGE, HAUT]); await p.screenshot({ path: path.join(dossier, `${String(n).padStart(3, "0")}.png`) }); }
-  const titre = { lettres: "Les lettres", ablutions: "Les ablutions", priere: "La prière", invocations: "Les invocations" }[livre];
+  const titre = { lettres: "Les lettres", voyelles: "Les voyelles", ablutions: "Les ablutions", priere: "La prière", invocations: "Les invocations" }[livre];
   fs.writeFileSync(path.join(dossier, "livre.json"), JSON.stringify({ garde: "000.png", id: `${livre}-${age}${femme ? "-femme" : ""}${lecture ? "-lecture" : ""}`, titre, pages: total, largeur: LARGE * FIN, hauteur: HAUT * FIN, reperes }));
   console.log(`${titre}, ${age} : ${pages.filter(Boolean).length} pages sur ${total}${pages.includes(0) ? ", et la page de garde" : ""}`); await b.close();
 })().catch((e) => { console.log("ECHEC", e.message.slice(0, 400)); process.exit(1); });

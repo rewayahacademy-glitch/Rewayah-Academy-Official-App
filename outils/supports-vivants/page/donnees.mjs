@@ -46,12 +46,18 @@ export const donnees = () => {
     if (coran.some((x) => x.v.some((v, i) => ou[`${x.s}:${i + 1}`] !== v.split(" ").length))) throw new Error(`page de classe, ${age} : il manque un mot`);
     tailles[age] = { large: L.largeurLigne, n: L.lignes, debuts: L.debuts, P };
   }
-  // Le livre des lettres (outils/supports-classe/lettres.py) : les lignes, les pages de chaque taille, la place des points.
-  const unites = lis(join(dc, "lettres.json")).unites.map(({ seance, code, lettres, colonnes, lignes }) => ({ s: seance, code, lettres, colonnes, lignes })), pages = {};
-  for (const age of ["enfants", "adolescents", "adultes"]) { const L = lis(join(dc, `livres/lettres-${age}.json`)); pages[age] = { n: L.lignes, debuts: L.debuts, P: L.donnees }; const lues = L.donnees.flatMap(([s, a, b]) => unites[s - 1].lignes.slice(a - 1, b)); if (lues.join("/") !== unites.flatMap((u) => u.lignes).join("/")) throw new Error(`livre des lettres, ${age} : une ligne manque, ou n'est pas à sa place`); }
+  // Les livres de lecture (outils/supports-classe/lettres.py et voyelles.py) : les lignes, les pages de chaque taille, la place des points et des mots.
+  const duMushaf = new Set(Object.values(V).flatMap((t) => t.join(" ").split(" "))), formes = lis(join(dc, "points.json"));
+  const lecture = (nom) => {
+    const unites = lis(join(dc, `${nom}.json`)).unites.map(({ seance, code, titre, regle, lettres, colonnes, lignes }) => ({ s: seance, code, titre, regle, lettres, colonnes, lignes })), pages = {};
+    for (const age of ["enfants", "adolescents", "adultes"]) { const L = lis(join(dc, `livres/${nom}-${age}.json`)); pages[age] = { n: L.lignes, debuts: L.debuts, P: L.donnees }; const lues = L.donnees.flatMap(([s, a, b]) => unites[s - 1].lignes.slice(a - 1, b)); if (lues.join("/") !== unites.flatMap((u) => u.lignes).join("/")) throw new Error(`${nom}, ${age} : une ligne manque, ou n'est pas à sa place`); }
+    for (const x of unites.flatMap((u) => u.lignes.flatMap((l) => l.split(" ")))) { if (x[0] === "=" && !duMushaf.has(x.slice(1))) throw new Error(`${nom} : un mot n'est plus dans le Mushaf, ${x}`); if (nom === "voyelles" && !formes.boites[x]) throw new Error(`${nom} : ${x} n'est pas mesuré (points.py)`); }
+    return { unites, pages };
+  };
+  const lettres = lecture("lettres"), voyelles = lecture("voyelles"), ecrits = new Set(voyelles.unites.flatMap((u) => u.lignes.flatMap((l) => l.split(" "))));
   // Les pages illustrées (outils/supports-classe/illustres.py) : chaque parole doit encore se trouver, au signe près, dans les documents.
   const illustres = lis(join(dc, "illustres.json")), liste = readFileSync(join(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/INVOCATIONS-QUOTIDIENNES.md"), "utf8"); for (const [nom, p] of Object.entries(illustres.paroles)) { if (!(nom.startsWith("inv-") ? liste : doc).includes(p.ar)) throw new Error("page illustrée : la parole a changé, " + nom); for (const [age, [, L]] of Object.entries(p.lignes)) if (L.join(" ").replace(/\s+/g, " ") !== p.ar.replaceAll("،", "")) throw new Error(`page illustrée, ${age} : il manque un mot à ${nom}`); }
-  const classe = { tailles, illustres: { paroles: illustres.paroles, livres: illustres.livres, unites: illustres.unites }, lettres: { unites, pages, points: lis(join(dc, "points.json")).points } };
+  const classe = { tailles, illustres: { paroles: illustres.paroles, livres: illustres.livres, unites: illustres.unites }, lettres, voyelles, formes: { points: formes.points, descend: formes.descend, boites: Object.fromEntries(Object.entries(formes.boites).filter(([x]) => ecrits.has(x))) } };
   // Traduction publiée (King Fahd / Montada, quranenc.com, lue le 22/12/2026) : seulement le début du verset.
   const lecteur = { ...voix, sources: lis(join(racine, "lecons/lecteur.json")).sources };
   return { supports, bruits, lecteur, fatiha, mot, verset: { fr: "Allah affermit les croyants par la parole ferme…", ref: "Coran, sourate Ibrâhîm (14), verset 27" }, mots: {}, coran, classe };

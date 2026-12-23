@@ -282,7 +282,7 @@ def controler(fichier, liste=None):
 TAILLES = {"enfants": ("6 à 13 ans", 4), "adolescents": ("14 à 17 ans", 6), "adultes": ("adultes", 8)}
 
 
-def livres(fichier, dossier):
+def livres(fichier, dossier, nom="lettres", titre="Les lettres"):
     """Les pages des trois tailles : [seance, premiere ligne, derniere ligne]. La premiere page d'une seance porte aussi son titre, qui prend une ligne."""
     U = json.load(open(fichier, encoding="utf8"))["unites"]
     for age, (dit, n) in TAILLES.items():
@@ -298,8 +298,8 @@ def livres(fichier, dossier):
                     k = place if i == 1 or pages == 1 else -(-reste // pages); k = min(k, reste)
                     P.append([u["seance"], i, i + k - 1]); i += k; reste -= k
             assert i == total + 1
-        json.dump(dict(livre=f"lettres-{age}", titre=f"Les lettres, {dit}", lignes=n, debuts=debuts, pages=[1, len(P)], donnees=P),
-                  open(f"{dossier}/lettres-{age}.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+        json.dump(dict(livre=f"{nom}-{age}", titre=f"{titre}, {dit}", lignes=n, debuts=debuts, pages=[1, len(P)], donnees=P),
+                  open(f"{dossier}/{nom}-{age}.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
         print(age, len(P), "pages")
 
 
