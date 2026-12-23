@@ -4,10 +4,12 @@ Le controle du style vit dans silhouettes.controler (section H de la competence 
 image, le plus petit, de proportion 4 x 7 ; de l'air entre les personnes ; rien devant une capture ; le livre sur un pupitre ou
 tenu ; les deux bracelets des femmes ; un aplat, les seules couleurs de la marque, ni degrade, ni flou, ni texte."""
 import json
+import os
 import re
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
@@ -70,7 +72,8 @@ class PagesEtImages(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.dossier = tempfile.TemporaryDirectory()
         cls.sortie = Path(cls.dossier.name)
-        with redirect_stdout(StringIO()):
+        # D'autres fichiers de tests restreignent la construction au francais, pour tout le processus : ici, les cinq langues.
+        with redirect_stdout(StringIO()), unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
             build_site.build(cls.sortie, "https://exemple.test", False)
         cls.images = json.loads((SITE / "content" / "images.json").read_text(encoding="utf-8"))
         cls.pages = {f: f.read_text(encoding="utf-8") for f in sorted(cls.sortie.rglob("*.html"))}

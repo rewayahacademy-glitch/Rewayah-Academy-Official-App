@@ -3,10 +3,12 @@ et jamais une promesse. Et une classe n'annonce que sa taille maximale."""
 from __future__ import annotations
 
 import importlib.util
+import os
 import re
 import shutil
 import sys
 import unittest
+import unittest.mock
 from datetime import date
 from pathlib import Path
 
@@ -56,7 +58,9 @@ class PagesDuSite(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         shutil.rmtree(SORTIE, ignore_errors=True)
-        BUILDER.build(SORTIE, "https://exemple.test", False, env={}, today=date(2026, 12, 23))
+        # D'autres fichiers de tests restreignent la construction au francais, pour tout le processus : ici, les cinq langues.
+        with unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
+            BUILDER.build(SORTIE, "https://exemple.test", False, env={}, today=date(2026, 12, 23))
 
     @classmethod
     def tearDownClass(cls) -> None:
