@@ -100,7 +100,9 @@ class _Acces extends ConsumerWidget {
     // tout, elle dit ce qui a change ; la reactivation ne masque ni un nouveau
     // manque ni des seances de nouveau fermees.
     final BandeauPlace? place = BandeauPlace.pour(acces, prenom: profil.prenom);
-    final Widget? bandeau = acces?.place.ferme ?? false
+    final Widget? bandeau = place?.avecEcrire ?? false
+        ? AvecEcrireAcademie(bandeau: place!)
+        : acces?.place.ferme ?? false
         ? place
         : causeRendue
         ? BandeauAttention(
