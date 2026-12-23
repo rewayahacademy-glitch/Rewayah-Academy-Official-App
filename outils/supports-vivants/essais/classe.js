@@ -1,11 +1,11 @@
 // Les pages pour la classe : chaque page des trois tailles (le Coran, les lettres), sur sept écrans. Rien n'est coupé, rien ne se touche, et chaque
 // verset du Coran s'y trouve entier, dans l'ordre. Une page finit avec un verset, ou à un signe de pause du mushaf, jamais ailleurs.      node essais/classe.js <adresse>
-const { chromium } = require("playwright"); const ECRANS = [[320, 568], [360, 640], [390, 844], [844, 390], [768, 1024], [1280, 800], [1920, 1080]];
+const { chromium } = require("playwright"); const BOITES = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "../../supports-classe/points.json"), "utf8")).boites; const ECRANS = [[320, 568], [360, 640], [390, 844], [844, 390], [768, 1024], [1280, 800], [1920, 1080]];
 (async () => {
   const b = await chromium.launch(); let n = 0; const dit = (oui, t) => { console.log(oui ? "  oui " : "  NON ", t); if (!oui) n++; };
   for (const [l, h] of ECRANS) {
     const p = await (await b.newContext({ viewport: { width: l, height: h } })).newPage(); p.on("pageerror", (e) => { n++; console.log("ERREUR", e.message.slice(0, 300)); }); await p.goto(process.argv[2]); await p.waitForFunction(() => window.__classe); await p.evaluate(() => document.fonts.load("40px UthmanicHafs", "ب"));
-    const R = await p.evaluate(([l, h]) => {
+    const R = await p.evaluate(([l, h, BOITES]) => {
       const L = window.__classe, z = document.createElement("div"); z.style.cssText = "position:fixed;left:0;top:0;visibility:hidden"; document.body.append(z); const H = h - 12, W = Math.min(l - 12, H * 0.75), hh = Math.min(H, W * 1.96), F = [], tailles = {}; let pages = 0, mots = 0, moins = 99, longues = 0;
       for (const genre of ["coran", "lettres"]) for (const age of ["enfants", "adolescents", "adultes"]) {
         L.genre = genre; L.age = age; let suite = "", em = 0;
@@ -13,12 +13,19 @@ const { chromium } = require("playwright"); const ECRANS = [[320, 568], [360, 64
         for (L.i = 0; L.i < L.total; L.i++) {
           z.textContent = ""; const f = L.dessiner(W, hh); z.append(f); pages++; const e = parseFloat(f.style.getPropertyValue("--e")); em = Math.max(em, e); if (genre === "coran" && age === "enfants" && f.querySelectorAll(".ligne-c").length > L.T.n) { longues++; moins = Math.min(moins, e); } const c = f.getBoundingClientRect(); let bas = 0;
           for (const g of f.querySelectorAll(".ligne-c")) { const E = [...g.querySelectorAll(":scope > span, :scope .lettre-ronde")].filter((x) => !x.classList.contains("case-c") && !x.classList.contains("rang-c")).map((x) => x.getBoundingClientRect()).sort((a, b) => a.left - b.left); if (!E.length) continue; mots += E.length; const q = g.getBoundingClientRect(); if (q.top < bas - 1) F.push(`${genre} ${age} page ${L.i + 1} : deux lignes se couvrent`); bas = q.bottom; if (E[0].left < c.left + 1 || E[E.length - 1].right > c.right - 1) F.push(`${genre} ${age} page ${L.i + 1} : une ligne dépasse`); if (genre === "coran") for (let k = 1; k < E.length; k++) if (E[k].left < E[k - 1].right - 1) F.push(`${genre} ${age} page ${L.i + 1} : deux mots se touchent`); }
+          if (genre === "lettres") {
+            // Chaque lettre, avec sa vraie forme (points compris) : rien ne se touche, d'une ligne à l'autre non plus.
+            const [q, a, fin] = L.PL.P[L.i], X = L.unites[q - 1].lignes.slice(a - 1, fin).flatMap((x) => x.split(" ")), S = [...f.querySelectorAll(".case-c svg")], N = [...f.querySelectorAll(".cartouche, .legende-c span, .rang-c, .reperes-c, .pied-c .rosace-c")].map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, x.className]; });
+            if (X.length !== S.length) F.push(`${genre} ${age} page ${L.i + 1} : il manque une lettre`); suite += X.join(" ") + " ";
+            const E = S.map((x, k) => { const r = x.getBoundingClientRect(), s = r.height / 1.18, cx = (r.left + r.right) / 2, y = r.top + s * 0.72, B = BOITES[X[k]]; return [cx + B[0] * s, y + B[1] * s, cx + B[2] * s, y + B[3] * s, X[k]]; }), T = [...N, ...E];
+            for (let i = N.length; i < T.length; i++) { const A = T[i]; if (A[0] < c.left + 2 || A[2] > c.right - 2 || A[1] < c.top || A[3] > c.bottom) F.push(`${genre} ${age} page ${L.i + 1} : ${A[4]} dépasse`); for (let j = 0; j < i; j++) { const B = T[j]; if (A[0] < B[2] - 0.5 && B[0] < A[2] - 0.5 && A[1] < B[3] - 0.5 && B[1] < A[3] - 0.5) F.push(`${genre} ${age} page ${L.i + 1} : ${A[4]} touche ${B[4]}`); } }
+          }
           if (genre === "coran") for (const g of f.querySelectorAll(".ligne-c:not(.titre-c):not(.basmala)")) for (const x of g.querySelectorAll(":scope > span:not(.rosace-c)")) suite += x.textContent + " ";
         }
-        tailles[`${genre} ${age}`] = Math.round(em * 10) / 10; if (genre === "coran") { const vrai = window.__DONNEES.coran.map((s) => s.v.join(" ")).join(" ") + " "; if (suite !== vrai) F.push(`${age} : le texte n'est pas entier, ou pas dans l'ordre`); }
+        tailles[`${genre} ${age}`] = Math.round(em * 10) / 10; if (genre === "coran") { const vrai = window.__DONNEES.coran.map((s) => s.v.join(" ")).join(" ") + " "; if (suite !== vrai) F.push(`${age} : le texte n'est pas entier, ou pas dans l'ordre`); } else if (suite !== L.unites.flatMap((u) => u.lignes).join(" ") + " ") F.push(`${age} : il manque une ligne de lettres`);
       }
       z.remove(); return { F, pages, mots, tailles, longues, moins };
-    }, [l, h]);
+    }, [l, h, BOITES]);
     dit(!R.F.length, `${l} × ${h} : ${R.pages} pages, ${R.mots} mots et lettres ; caractères ${R.tailles["coran enfants"]} / ${R.tailles["coran adolescents"]} / ${R.tailles["coran adultes"]} points ; ${R.longues} pages d'enfant plus longues, au moins ${Math.round(R.moins * 10) / 10}`); R.F.slice(0, 6).forEach((x) => console.log("     ", x)); await p.context().close();
   }
   console.log(n ? `${n} DÉFAUT(S)` : "TOUT PASSE"); await b.close(); process.exit(n ? 1 : 0);

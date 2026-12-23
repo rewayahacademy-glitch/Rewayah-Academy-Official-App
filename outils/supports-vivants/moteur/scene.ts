@@ -79,6 +79,8 @@ const POINTS: Record<string, [number, number, 1 | 2][]> = {
   "بَاب": [[0.452, 0.149, 1], [-0.233, 0.146, 1]], "بَيْت": [[0.513, 0.143, 1], [0.237, 0.142, 2], [-0.311, -0.31, 2]], "تَمْر": [[0.4, -0.423, 2]], "تُفَّاح": [[0.619, -0.423, 2], [0.303, -0.459, 1]],
   "ثَلْج": [[0.412, -0.402, 2], [0.394, -0.5, 1], [-0.227, 0.09, 1]], "ثَوْب": [[0.509, -0.402, 2], [0.492, -0.5, 1], [-0.268, 0.146, 1]],
 };
+/** Les points des autres formes (début, milieu, fin, mots du livre des lettres) : mesurés par outils/supports-classe/points.py. */
+export const ajouterPoints = (p: Record<string, [number, number, 1 | 2][]>) => { for (const t in p) POINTS[t] ??= p[t]; };
 let decoupe = 0;
 /** Une lettre ou un mot d'une leçon, avec des points ronds. (Jamais un texte du Coran.) */
 export const arabeRond = (t: string, em: number, x: number, y: number, couleur: string, plus = ""): string => {
@@ -89,7 +91,7 @@ export const arabeRond = (t: string, em: number, x: number, y: number, couleur: 
   return `<g transform="translate(${x} ${y})" ${plus}><clipPath id="${id}"><path clip-rule="evenodd" d="M${n(-3)} ${n(-2)} H${n(3)} V${n(2)} H${n(-3)} Z ${trou}"/></clipPath><g clip-path="url(#${id})">${arabe(t, em, 0, 0, couleur)}</g>${R.map(([a, b]) => `<circle cx="${n(a)}" cy="${n(b)}" r="${n(RP)}" fill="${couleur}"/>`).join("")}</g>`;
 };
 /** La même, à poser dans une page (un bouton, une phrase) : elle suit la taille du texte autour. */
-export const lettreRonde = (t: string): SVGSVGElement => { const v = svg("svg", { viewBox: "-60 -72 120 118", class: "lettre-ronde", role: "img", "aria-label": t }); v.innerHTML = arabeRond(t, 100, 0, 0, "currentColor"); return v; };
+export const lettreRonde = (t: string): SVGSVGElement => { const nu = t.replace(/\u200d/g, ""), mot = nu.length > 1, v = svg("svg", { viewBox: mot ? "-110 -72 220 118" : "-60 -72 120 118", class: mot ? "lettre-ronde mot-rond" : "lettre-ronde", role: "img", "aria-label": nu }); v.innerHTML = arabeRond(t, 100, 0, 0, "currentColor"); return v; };
 
 export class Point extends Corps {
   libre = true; chez: { l: Lettre; z: Zone } | null = null; maison: Pt = { x: 500, y: 930 };

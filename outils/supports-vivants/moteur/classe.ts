@@ -8,13 +8,17 @@
 import { el } from "./base";
 import { icone } from "./icones";
 import { retenir, retenu } from "./memoire";
-import { lettreRonde } from "./scene";
+import { ajouterPoints, lettreRonde } from "./scene";
 
 export type Age = "enfants" | "adolescents" | "adultes";
 /** Une page : la sourate, puis chaque ligne : verset, premier mot, dernier mot exclu, et ainsi de suite si la ligne porte plusieurs versets. */
 type Page = [number, number[][]];
 type Taille = { large: number; n: number; debuts: Record<string, number>; P: Page[] };
-export type Classe = { tailles: Record<Age, Taille>; lettres: Record<string, string[]> };
+/** Le livre des lettres : les séances du programme, dans l'ordre. `L3` : leçon 3 ; `R2` : révision 2. `colonnes` : les lignes rangées en début, milieu, fin de mot. */
+type Unite = { s: number; code: string; lettres?: string; colonnes?: [number, number]; lignes: string[] };
+/** Ses pages : séance, première ligne, dernière ligne. Les lignes sont les mêmes pour tous les âges, avec le même numéro. */
+type PagesLettres = { n: number; debuts: Record<string, number>; P: [number, number, number][] };
+export type Classe = { tailles: Record<Age, Taille>; lettres: { unites: Unite[]; pages: Record<Age, PagesLettres>; points: Parameters<typeof ajouterPoints>[0] } };
 type Sourate = { s: number; nom: string; /** Le nom tel que le mushaf l'imprime. */ titre: string; basmala: string; v: string[] };
 
 export const AGES: [Age, string, string][] = [["enfants", "6 à 13 ans", "trois fois"], ["adolescents", "14 à 17 ans", "plus de deux fois"], ["adultes", "Adultes", "presque deux fois"]];
@@ -22,26 +26,33 @@ const TRACE = "M228.502 0C354.698 0 457 102.213 457 228.299V698.096C408.62 720.6
 const ornement = (classe = "") => `<svg class="orne ${classe}" viewBox="-30 -30 517 804" aria-hidden="true"><path d="${TRACE}"/></svg>`;
 const enArabe = (n: number) => String(n).replace(/\d/g, (c) => "٠١٢٣٤٥٦٧٨٩"[Number(c)]);
 
-/** Le livre des lettres, coupé en pages : la première porte le titre de la leçon. */
-const pagesLettres = (L: string[], n: number) => { const P: string[][] = []; let i = 0; while (i < L.length) { const place = n - (P.length ? 0 : 1); P.push(L.slice(i, i + place)); i += place; } return P; };
+const nomUnite = (u: Unite) => `${u.code[0] === "L" ? "Leçon" : "Révision"} ${u.code.slice(1)}`;
 
-type Feuille = { titre: string | null; lignes: (HTMLElement | string)[]; reperes: [string, string]; numero: number; arabe: boolean };
+type Feuille = { titre: string | null; legende?: string[]; lignes: (HTMLElement | string)[]; reperes: [string, string]; numero: number; arabe: boolean };
 
 export class Livre {
-  constructor(private C: Classe, private coran: Sourate[]) {}
+  constructor(private C: Classe, private coran: Sourate[]) { ajouterPoints(C.lettres.points); }
   genre: "coran" | "lettres" = "coran"; age: Age = "enfants"; i = 0;
   get T() { return this.C.tailles[this.age]; }
-  get total() { return this.genre === "coran" ? this.T.P.length : pagesLettres(this.C.lettres["2"], this.T.n).length; }
+  get PL() { return this.C.lettres.pages[this.age]; }
+  get unites() { return this.C.lettres.unites; }
+  get total() { return this.genre === "coran" ? this.T.P.length : this.PL.P.length; }
+  /** Où commence un chapitre : une sourate, ou une séance du livre des lettres. */
+  debut(c: string) { return (this.genre === "coran" ? this.T.debuts[c] : this.PL.debuts[c]) - 1; }
+  get chapitre() { return String(this.genre === "coran" ? this.T.P[this.i][0] : this.PL.P[this.i][0]); }
   /** Où l'on est, en verset : en changeant de taille, on garde l'endroit, pas le numéro de la page. */
   ou(): [number, number] { const [s, L] = this.T.P[Math.min(this.i, this.T.P.length - 1)]; return [s, L[0][0]]; }
   versVerset(s: number, v: number) { const k = this.T.P.findIndex((p) => p[0] === s && p[1].some((l) => l.some((x, j) => j % 3 === 0 && x === v))); this.i = Math.max(0, k); }
-  changer(age: Age) { const lieu = this.ou(), L = this.ligne(); this.age = age; if (this.genre === "coran") this.versVerset(...lieu); else { let n = 0; this.i = Math.max(0, pagesLettres(this.C.lettres["2"], this.T.n).findIndex((p) => (n += p.length) >= L)); } }
-  private ligne() { return this.genre === "lettres" ? pagesLettres(this.C.lettres["2"], this.T.n).slice(0, this.i).reduce((a, p) => a + p.length, 0) + 1 : 1; }
+  changer(age: Age) {
+    if (this.genre === "coran") { const lieu = this.ou(); this.age = age; this.versVerset(...lieu); return; }
+    const [u, a] = this.PL.P[Math.min(this.i, this.total - 1)]; this.age = age; this.i = Math.max(0, this.PL.P.findIndex(([x, , b]) => x === u && b >= a));
+  }
 
   feuille(): Feuille {
     if (this.genre === "lettres") {
-      const P = pagesLettres(this.C.lettres["2"], this.T.n), avant = P.slice(0, this.i).reduce((a, p) => a + p.length, 0);
-      return { titre: this.i ? null : "Leçon 2", reperes: ["Leçon 2", "Les lettres"], numero: this.i + 1, arabe: false, lignes: P[this.i].map((l, k) => { const d = el("div", "ligne-c lettres"); d.append(el("span", "rang-c", String(avant + k + 1))); l.split(" ").forEach((x) => { const c = el("span", "case-c"); c.append(lettreRonde(x)); d.append(c); }); return d; }) };
+      const [q, a, b] = this.PL.P[this.i], u = this.unites[q - 1], nom = nomUnite(u);
+      const lignes = u.lignes.slice(a - 1, b).map((l, k) => { const X = l.split(" "), d = el("div", `ligne-c lettres${X.some((x) => x.replace(/\u200d/g, "").length > 1) ? " mots" : ""}`); d.append(el("span", "rang-c", String(a + k))); X.forEach((x) => { const c = el("span", "case-c"); c.append(lettreRonde(x)); d.append(c); }); return d; });
+      return { titre: a === 1 ? nom : null, legende: u.colonnes && a <= u.colonnes[1] ? ["au début", "au milieu", "à la fin"] : undefined, reperes: [`${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`, "Les lettres"], numero: this.i + 1, arabe: false, lignes };
     }
     const [s, L] = this.T.P[this.i], S = this.coran.find((x) => x.s === s)!, debut = this.T.debuts[s] === this.i + 1, lignes: HTMLElement[] = [], v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, versets = v1 === v2 ? enArabe(v1) : `${enArabe(v1)} - ${enArabe(v2)}`; // en haut : la sourate et ses versets, pour s'y retrouver sans numéro de page
     if (debut && S.basmala) { const b = el("div", "ligne-c basmala"); b.append(el("span", "", S.basmala)); lignes.push(b); }
@@ -59,6 +70,7 @@ export class Livre {
     const bord = () => { const b = el("div", "bord-c"); b.innerHTML = `<i></i>${ornement("creux")}${ornement()}${ornement("creux")}<i></i>`; return b; }, reperes = el("div", "reperes-c"), corps = el("div", "corps-c"), pied = el("div", "pied-c");
     reperes.append(el("span", "", F.reperes[0]), el("span", "", F.reperes[1])); pied.append(el("span", "rosace-c", enArabe(F.numero)));
     if (F.titre) { const l = el("div", "ligne-c titre-c"), c = el("div", "cartouche"); c.innerHTML = `${ornement()}<b></b>${ornement()}`; c.querySelector("b")!.textContent = F.titre; l.append(c); corps.append(l); }
+    if (F.legende) { const l = el("div", "legende-c"); F.legende.forEach((t) => l.append(el("span", "", t))); corps.append(l); }
     F.lignes.forEach((l) => corps.append(l)); for (let k = F.lignes.length + (F.titre ? 1 : 0); k < n; k++) corps.append(el("div", "ligne-c")); z.append(bord(), reperes, corps, pied, bord()); return z;
   }
 }
@@ -72,14 +84,16 @@ const tourner = (hote: HTMLElement, livre: Livre, apres: () => void) => {
 const bouton = (classe: string, i: Parameters<typeof icone>[0] | null, t: string, a: () => void, avant = true) => { const b = el("button", classe); b.type = "button"; const s = el("span", "", t); if (i) b.innerHTML = icone(i); if (avant) b.append(s); else b.prepend(s); b.addEventListener("click", a); return b; };
 
 export const poserClasse = (el_: HTMLElement, C: Classe, coran: Sourate[]) => {
-  const M = retenu<{ genre?: string; age?: Age; i?: number }>("classe", {}), L = new Livre(C, coran); if (M.genre === "lettres") L.genre = "lettres"; if (M.age && M.age in C.tailles) L.age = M.age; L.i = Math.max(0, Math.min(L.total - 1, M.i ?? (L.genre === "coran" ? L.T.debuts["78"] - 1 : 0)));
+  const M = retenu<{ genre?: string; age?: Age; i?: number }>("classe", {}), L = new Livre(C, coran); if (M.genre === "lettres") L.genre = "lettres"; if (M.age && M.age in C.tailles) L.age = M.age; L.i = Math.max(0, Math.min(L.total - 1, M.i ?? (L.genre === "coran" ? L.debut("78") : 0)));
   const choix = (nom: string, X: [string, string][], pris: () => string, a: (v: string) => void) => { const z = el("div", "tons"); z.setAttribute("role", "group"); z.setAttribute("aria-label", nom); const B = X.map(([v, t]) => { const b = bouton("", null, t, () => { a(v); peindre(); }); z.append(b); return [v, b] as const; }); return { z, peindre: () => B.forEach(([v, b]) => b.setAttribute("aria-pressed", String(v === pris()))) }; };
-  const genre = choix("Le livre", [["coran", "Le Coran"], ["lettres", "Les lettres"]], () => L.genre, (v) => { if (v === L.genre) return; L.genre = v as Livre["genre"]; L.i = v === "coran" ? L.T.debuts["78"] - 1 : 0; });
+  const genre = choix("Le livre", [["coran", "Le Coran"], ["lettres", "Les lettres"]], () => L.genre, (v) => { if (v === L.genre) return; L.genre = v as Livre["genre"]; L.i = v === "coran" ? L.debut("78") : 0; });
   const age = choix("L'âge", AGES.map(([a, t]) => [a, t]), () => L.age, (v) => L.changer(v as Age));
-  const place = el("div", "place-c"), dit = el("p", "dit-c"), ou = el("span", "ou-c"), nav = el("div", "nav-p"), sourate = el("select", "saut-c"), photos = el("div", "photos-c"); dit.setAttribute("aria-live", "polite"); sourate.setAttribute("aria-label", "Aller à une sourate"); coran.forEach((s) => { const o = el("option", "", `${s.s}. ${s.titre}`); o.value = String(s.s); sourate.append(o); });
-  sourate.addEventListener("change", () => { L.i = L.T.debuts[sourate.value] - 1; peindre(); });
+  const place = el("div", "place-c"), dit = el("p", "dit-c"), ou = el("span", "ou-c"), nav = el("div", "nav-p"), saut = el("select", "saut-c"), photos = el("div", "photos-c"); dit.setAttribute("aria-live", "polite"); let sauts = "";
+  /** Aller à une sourate, ou à une leçon. */
+  const remplir = () => { if (sauts === L.genre) return; sauts = L.genre; saut.textContent = ""; const X: [number, string][] = L.genre === "coran" ? coran.map((s) => [s.s, `${s.s}. ${s.titre}`]) : L.unites.map((u) => [u.s, `${nomUnite(u)}${u.lettres ? ` : \u2067${u.lettres}\u2069` : u.code === "L15" ? " : au début, au milieu, à la fin" : u.code === "L16" ? " : celles qui se ressemblent" : ""}`]); X.forEach(([v, t]) => { const o = el("option", "", t); o.value = String(v); saut.append(o); }); saut.setAttribute("aria-label", L.genre === "coran" ? "Aller à une sourate" : "Aller à une leçon"); };
+  saut.addEventListener("change", () => { L.i = L.debut(saut.value); peindre(); });
   const va = tourner(place, L, () => peindre()), suivante = bouton("b", "gauche", "Page suivante", () => va(1)), avant = bouton("b", "droite", "Page d'avant", () => va(-1), false); nav.append(suivante, ou, avant);
-  const plein = bouton("b fort", null, "En grand, comme dans la classe", () => ouvrir()), gauche = el("div", "livre-c"), droite = el("div", "salle-c"); gauche.append(genre.z, age.z, place, nav, sourate, plein); droite.append(dit, photos); el_.append(gauche, droite);
+  const plein = bouton("b fort", null, "En grand, comme dans la classe", () => ouvrir()), gauche = el("div", "livre-c"), droite = el("div", "salle-c"); gauche.append(genre.z, age.z, place, nav, saut, plein); droite.append(dit, photos); el_.append(gauche, droite);
 
   // ───────── En grand : la page prend tout l'écran, à la taille qu'elle a dans la salle ─────────
   const ouvrir = (image?: string, alt = "") => {
@@ -93,8 +107,8 @@ export const poserClasse = (el_: HTMLElement, C: Classe, coran: Sourate[]) => {
   const photo = (f: string, l: number, h: number, t: string) => { const z = el("figure", l > h ? "ordi" : "tel"), b = el("button"), i = el("img"), alt = `${t}. ${L.genre === "coran" ? "Le Coran, sourate An-Naba'" : "Les lettres, leçon 2"}.`; b.type = "button"; b.setAttribute("aria-label", `Agrandir : ${alt}`); i.src = `classe/${f}.webp`; i.width = l; i.height = h; i.alt = alt; i.loading = "lazy"; b.append(i); b.addEventListener("click", () => ouvrir(i.src, alt)); z.append(b, el("figcaption", "", t)); return z; };
   let montre = "";
   const peindre = () => {
-    genre.peindre(); age.peindre(); const W = Math.min(gauche.clientWidth || 340, 420); place.textContent = ""; place.append(L.dessiner(W, Math.round(W * 1.72))); ou.textContent = `${L.i + 1} / ${L.total}`; ou.setAttribute("aria-label", `Page ${L.i + 1} sur ${L.total}`); suivante.disabled = L.i >= L.total - 1; avant.disabled = L.i <= 0; sourate.hidden = L.genre !== "coran"; if (L.genre === "coran") sourate.value = String(L.T.P[L.i][0]);
-    const [, , fois] = AGES.find((a) => a[0] === L.age)!; dit.textContent = L.genre === "coran" ? `${["", "", "", "", "Quatre", "", "Six", "", "Huit"][L.T.n]} lignes par page, au lieu de quinze. Les mots sont ${fois} plus grands que dans le Coran d'aujourd'hui.` : `Les mêmes lignes pour tous les âges, avec le même numéro : « ligne 3 » est la même pour toute la classe. ${L.age === "enfants" ? "Pour les petits, peu de lignes et de très grandes lettres." : ""}`;
+    genre.peindre(); age.peindre(); const W = Math.min(gauche.clientWidth || 340, 420); place.textContent = ""; place.append(L.dessiner(W, Math.round(W * 1.72))); ou.textContent = `${L.i + 1} / ${L.total}`; ou.setAttribute("aria-label", `Page ${L.i + 1} sur ${L.total}`); suivante.disabled = L.i >= L.total - 1; avant.disabled = L.i <= 0; remplir(); saut.value = L.chapitre;
+    const [, , fois] = AGES.find((a) => a[0] === L.age)!; dit.textContent = L.genre === "coran" ? `${["", "", "", "", "Quatre", "", "Six", "", "Huit"][L.T.n]} lignes par page, au lieu de quinze. Les mots sont ${fois} plus grands que dans le Coran d'aujourd'hui.` : `Seize leçons et huit révisions, dans l'ordre du programme. Les mêmes lignes pour tous les âges, avec le même numéro : « ligne 3 » est la même pour toute la classe.`;
     const cle = `${L.genre}-${L.age}`; if (cle !== montre) { montre = cle; photos.textContent = ""; photos.append(photo(`${cle}-tel`, 390, 844, "Le téléphone de l'élève"), L.genre === "coran" ? photo("aujourdhui-tel", 390, 844, "La page d'aujourd'hui, pour comparer") : photo(`${cle}-tel-prof`, 390, 844, "Le téléphone de l'enseignant"), photo(`${cle}-ordi`, 1280, 800, "L'ordinateur de l'élève"), photo(`${cle}-prof`, 1280, 800, "L'ordinateur de l'enseignant")); }
     retenir("classe", { genre: L.genre, age: L.age, i: L.i });
   };
