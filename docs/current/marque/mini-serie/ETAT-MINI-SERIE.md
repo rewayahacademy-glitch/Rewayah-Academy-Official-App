@@ -46,7 +46,7 @@ actuelles. Il faut aussi garder l'image du branding sur la série, une fois une 
 | Les premières secondes du deuxième | tournées, pour montrer le résumé entre deux épisodes |
 | Les voix | Khadija et Bilal : celles déjà choisies par le directeur. Leurs rires : de vrais rires donnés au domaine public |
 | La suite (soirs 2 à 12) | un premier texte existe. **Rien ne se tourne** avant un texte validé par le pilote |
-| L'image et la marque | l'image « dans la marque » est **choisie par le pilote**. Planches du premier épisode : **acceptées sur le principe** (23/12, 11 h 36 UTC), avec cinq corrections de dessin, refaites le même jour et relues sans un mot par une machine ; en attente de son oui. Un brouillon animé de onze secondes et une voix à écouter sont sur la page privée de la marque |
+| L'image et la marque | l'image « dans la marque » est **choisie par le pilote**. Planches du premier épisode : **acceptées sur le principe** (23/12, 11 h 36 UTC), avec cinq corrections de dessin, refaites et relues sans un mot par une machine, puis **acceptées** (23/12, 12 h 42 UTC). Il ne manque que le texte final et la recharge. Un brouillon animé de onze secondes et une voix à écouter sont sur la page privée de la marque |
 | L'outil d'images | le nôtre remplace l'ancien pour la série : soir 1 comparé image par image, 2 632 images, ressemblance moyenne 0,991. Il filme aussi les vidéos courtes sans changer leurs fichiers (`MOTEUR.md`) |
 | Les droits | vérifiés à la source, un par un : `ecriture/DROITS.md` (privé). Un seul doute, Remotion : la mini-série a son propre moteur (`MOTEUR.md`) |
 | Les mots arabes | tous dessinés sur une planche, sur la page du directeur : **rien ne sort avant leur relecture** |

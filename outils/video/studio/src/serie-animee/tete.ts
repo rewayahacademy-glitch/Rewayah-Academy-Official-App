@@ -95,7 +95,7 @@ export const oeil = (T: Tete, P: Peau, cote: number, v: Visage, cligne: number, 
   const haut = pas.map((q) => ({ x: q * l, y: mix(clos(q), hautO(q), k) })), bas = pas.map((q) => ({ x: q * l, y: Math.max(mix(clos(q), basO(q), k), mix(clos(q), hautO(q), k)) }));
   const orbite = pas.map((q) => ({ x: q * l * 1.03, y: -h * (1.04 + grand * 0.6) * Math.pow(1 - Math.pow(Math.abs(q), 2.4), 0.7) + penche(q) - 1 }));
   const forme = lentille(haut, bas), r = E.r * loupe * v.iris;
-  const ix = borne(v.rx, -1.4, 1.4) * l * 0.36, iy = borne(v.ry, -1.4, 1.4) * h * 0.36 + (v.rieur > 0.3 ? -2 : 0) + v.lourd * 2;
+  const ix = borne(v.rx, -1.4, 1.4) * l * 0.36, iy = borne(v.ry, -1.4, 2) * h * 0.36 + (v.rieur > 0.3 ? -2 : 0) + v.lourd * 2;
   // Le bord des cils : plus épais au milieu, avec une petite pointe dehors pour une femme.
   const ep = femme ? 5.2 : 4.2, trait = pas.map((q, i) => ({ x: haut[i].x, y: haut[i].y - ep * (0.35 + 0.65 * (1 - q * q)) - (femme && cote * q > 0.8 ? 2 : 0) }));
   const pointe = cote * (l + (femme ? 8 : 2.5)), bout = { x: pointe, y: haut[cote > 0 ? 8 : 0].y - (femme ? 7 : 1.5) };
