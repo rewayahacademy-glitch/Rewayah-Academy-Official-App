@@ -4935,8 +4935,8 @@ class _Traductions$salle$pancarte$ar extends Traductions$salle$pancarte$fr {
 	// Translations
 	@override String get premierArrive => 'أنت أول من وصل.';
 	@override String get premierArriveTutoie => 'أنت أول من وصل.';
-	@override String get enseignantPasEncore => 'لم يصل معلمك إلى الحصة بعد.';
-	@override String get enseignantPasEncoreTutoie => 'لم يصل معلمك إلى الحصة بعد.';
+	@override String get enseignantPasEncore => 'في انتظار معلمك.';
+	@override String get enseignantPasEncoreTutoie => 'في انتظار معلمك.';
 	@override String get elevesPasEncore => 'لم يصل طلابك إلى الحصة بعد';
 	@override String get observation => 'أنت تتابع الحصة.';
 	@override String get observationDetail => 'يبقى الميكروفون والكاميرا مغلقين.';
@@ -12000,7 +12000,7 @@ class _Traductions$adulte$accueil$ar extends Traductions$adulte$accueil$fr {
 	// Translations
 	@override String salutation({required Object prenom}) => 'مرحبًا ⁨${prenom}⁩';
 	@override String get prochaineSeance => 'الحصة القادمة';
-	@override String annuleeA({required Object heure}) => 'اليوم على الساعة ⁨${heure}⁩';
+	@override String annuleeA({required Object heure}) => 'اليوم الساعة ⁨${heure}⁩';
 	@override String get parcours => 'مساري';
 	@override String get dernieresSeances => 'آخر الحصص';
 	@override String get ressources => 'موارد الفصل';
@@ -17722,10 +17722,10 @@ class _Traductions$cy$famille$ar extends Traductions$cy$famille$fr {
 	@override String echeance({required Object date}) => 'أجيبوا قبل ⁨${date}⁩.';
 	@override String get accepter => 'قبول هذا الموعد';
 	@override String get refuser => 'رفض هذا الموعد';
-	@override String accepteePar({required Object date, required Object par, required Object creneau}) => 'قُبل الموعد الآخر يوم ⁨${date}⁩ (الرد من ⁨${par}⁩): ⁨${creneau}⁩.';
-	@override String refuseePar({required Object date, required Object par, required Object creneau}) => 'رُفض الموعد الآخر يوم ⁨${date}⁩ (الرد من ⁨${par}⁩): ⁨${creneau}⁩.';
-	@override String accepteeCreneau({required Object creneau}) => 'قُبل الموعد الآخر: ⁨${creneau}⁩.';
-	@override String refuseeCreneau({required Object creneau}) => 'رُفض الموعد الآخر: ⁨${creneau}⁩.';
+	@override String accepteePar({required Object creneau, required Object par, required Object date}) => 'قُبل الموعد المقترح: ⁨${creneau}⁩. وصل الرد من ⁨${par}⁩ بتاريخ ⁨${date}⁩.';
+	@override String refuseePar({required Object creneau, required Object par, required Object date}) => 'رُفض الموعد المقترح: ⁨${creneau}⁩. وصل الرد من ⁨${par}⁩ بتاريخ ⁨${date}⁩.';
+	@override String accepteeCreneau({required Object creneau}) => 'قُبل الموعد المقترح: ⁨${creneau}⁩.';
+	@override String refuseeCreneau({required Object creneau}) => 'رُفض الموعد المقترح: ⁨${creneau}⁩.';
 	@override String accepterPour({required Object prenom}) => 'قبول الموعد المقترح لـ⁨${prenom}⁩';
 	@override String refuserPour({required Object prenom}) => 'رفض الموعد المقترح لـ⁨${prenom}⁩';
 	@override String get acceptee => 'قُبل الموعد. يتابع الطلب مساره بهذا الموعد.';

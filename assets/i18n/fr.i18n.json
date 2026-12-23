@@ -11633,7 +11633,7 @@
       "pasEncoreTutoie": "Ton enseignant n'est pas encore en classe.",
       "sorti": "Votre enseignant n'est pas en classe en ce moment.",
       "sortiTutoie": "Ton enseignant n'est pas en classe en ce moment.",
-      "remplacantCherche": "L'enseignant n'est pas en classe en ce moment : un remplaçant est recherché."
+      "remplacantCherche": "L'enseignant n'est pas en classe en ce moment\u00a0: un remplaçant est recherché."
     },
     "entree": {
       "coursDans": "Cours dans {duree}",
@@ -23089,7 +23089,7 @@
     "envoyeA": "Point envoyé à {heure}",
     "envoyeLe": "Point envoyé le {numero} {mois} à {heure}",
     "corrige": "Correction enregistrée",
-    "introUn": "Un seul élève était présent. Touchez « Acquis » ou « À renforcer » : le point part aussitôt. Pour ajouter une note, écrivez-la avant.",
+    "introUn": "Un seul élève était présent. Touchez «\u00a0Acquis\u00a0» ou «\u00a0À renforcer\u00a0»\u00a0: le point part aussitôt. Pour ajouter une note, écrivez-la avant.",
     "envoyeCorrigible": "Vous pouvez le corriger jusqu'au {numero} {mois} à {heure}.",
     "envoyeFige": "Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.",
     "pasEncoreEnvoye": "L'enseignant n'a pas encore envoyé le point de cette séance.",

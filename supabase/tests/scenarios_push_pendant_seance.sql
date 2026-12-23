@@ -29,11 +29,17 @@ VALUES (pg_temp.u('9'), pg_temp.u('1'), pg_temp.u('8'), 'Essai');
 INSERT INTO public.push_sortants (notification_id, destinataire, evenement, destination)
 SELECT gen_random_uuid(), pg_temp.u('1'), e, '/enseignant/journee'
   FROM unnest(ARRAY['annonce_direction', 'message_recu', 'paiement_recu', 'remplacement_propose', 'seance_annulee',
-                    'push_essai']) e;
+                    'push_essai', 'signalement_eleve_recu', 'application_souci', 'litige_ouvert']) e;
 
 SELECT pg_temp.vrai(private.est_en_salle(pg_temp.u('1')), 'la personne est en salle');
-SELECT pg_temp.vrai(pg_temp.passage() = ARRAY['push_essai', 'remplacement_propose', 'seance_annulee'],
-  'en salle : seuls la seance, le remplacement et l''essai partent');
+-- Les trois alertes ont une ligne et une categorie qui attendrait : sans l'exception, elles seraient retenues.
+SELECT pg_temp.vrai((SELECT count(*) = 3 AND bool_and(categorie NOT IN ('classes', 'remplacements'))
+                       FROM private.push_evenements
+                      WHERE evenement IN ('signalement_eleve_recu', 'application_souci', 'litige_ouvert')),
+  'signalement, panne et litige : connus, hors des classes et des remplacements');
+SELECT pg_temp.vrai(pg_temp.passage() = ARRAY['application_souci', 'litige_ouvert', 'push_essai', 'remplacement_propose',
+                                              'seance_annulee', 'signalement_eleve_recu'],
+  'en salle : la seance, le remplacement, l''essai, le signalement, la panne et le litige partent tout de suite');
 SELECT pg_temp.vrai((SELECT count(*) = 3 AND bool_and(tentatives = 0) FROM public.push_sortants
                       WHERE statut = 'en_attente'), 'annonce, message et paiement attendent, sans tentative perdue');
 SELECT pg_temp.vrai(pg_temp.passage() = '{}', 'encore en salle : toujours rien');

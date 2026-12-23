@@ -4052,8 +4052,8 @@ class _Traductions$salle$pancarte$en extends Traductions$salle$pancarte$fr {
 	// Translations
 	@override String get premierArrive => 'You are the first to arrive.';
 	@override String get premierArriveTutoie => 'You are the first to arrive.';
-	@override String get enseignantPasEncore => 'Your teacher is not in class yet.';
-	@override String get enseignantPasEncoreTutoie => 'Your teacher is not in class yet.';
+	@override String get enseignantPasEncore => 'Waiting for your teacher.';
+	@override String get enseignantPasEncoreTutoie => 'Waiting for your teacher.';
 	@override String get elevesPasEncore => 'Your students are not in class yet';
 	@override String get observation => 'You are observing the session.';
 	@override String get observationDetail => 'Your microphone and camera stay off.';
@@ -16993,8 +16993,8 @@ class _Traductions$cy$famille$en extends Traductions$cy$famille$fr {
 	@override String echeance({required Object date}) => 'Answer before ${date}.';
 	@override String get accepter => 'Accept this slot';
 	@override String get refuser => 'Decline this slot';
-	@override String accepteePar({required Object par, required Object date, required Object creneau}) => '${par} accepted the other slot on ${date}: ${creneau}.';
-	@override String refuseePar({required Object par, required Object date, required Object creneau}) => '${par} declined the other slot on ${date}: ${creneau}.';
+	@override String accepteePar({required Object creneau, required Object par, required Object date}) => 'Other slot accepted: ${creneau}. ${par} answered on ${date}.';
+	@override String refuseePar({required Object creneau, required Object par, required Object date}) => 'Other slot declined: ${creneau}. ${par} answered on ${date}.';
 	@override String accepteeCreneau({required Object creneau}) => 'Other slot accepted: ${creneau}.';
 	@override String refuseeCreneau({required Object creneau}) => 'Other slot declined: ${creneau}.';
 	@override String accepterPour({required Object prenom}) => 'Accept the slot proposed for ${prenom}';

@@ -213,7 +213,7 @@ Les questions que votre message ne posait pas, avec ma réponse.
 ## Livré pour la ligne « Le reste de l'application » (23/12/2026, PR 1070)
 
 Pendant une séance, l'avis « Vous avez reçu un nouveau message. » et les notifications du téléphone sans rapport avec les classes ou
-les remplacements attendent la sortie. L'exception « un message de la direction marqué urgent, montré à l'enseignant seul » n'est pas
+les remplacements attendent la sortie. Trois n'attendent jamais : signalement d'un élève, panne de l'application, litige de paiement. L'exception « un message de la direction marqué urgent, montré à l'enseignant seul » n'est pas
 faite : aucune annonce ne porte aujourd'hui de marque « urgent ».
 
 **La migration `20261226215000_push_pendant_seance.sql`, mot par mot** : `DELETE` 0, `DROP` 0, `TRUNCATE` 0, `INSERT` 0. Le mot

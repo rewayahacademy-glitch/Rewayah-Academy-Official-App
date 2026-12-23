@@ -15,7 +15,7 @@ Directeur, 23/12/2026 : « C'est 3 séances de 45 minutes max pour $79 pour enfa
 
 ## La migration
 
-`20261226260000_cours_individuel_tarifs.sql`, md5 `b154cafe18d8299b8c624327b4b93d95`, ASCII, rejouable, contrôles avant et après. **0 DELETE, 0 DROP, 0 TRUNCATE.**
+`20261226260000_cours_individuel_tarifs.sql`, md5 `dbfc7f8774a5c31a66ebe4539ee5b9ea`, ASCII, contrôles avant et après. Rejouée, elle ne touche plus aucun réglage. **0 DELETE, 0 DROP, 0 TRUNCATE.**
 Un réglage ajouté (prix adulte) ; deux réglages changés (durée 30 vers 45, séances 2 vers 3) seulement s'ils ont encore leur valeur du 22/12.
 Les quatre fonctions remplacées ont été relues en production le 23/12 : identiques à ce que la migration attend.
 

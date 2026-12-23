@@ -8,7 +8,8 @@
 --   3. la direction lit les deux prix de depart ;
 --   4. l'offre est publique, comme les tarifs des classes : le site et l'inscription lisent ces reglages, sans compte.
 --
--- La paie ne change pas (45 % enfant, 47 % adulte, ramene aux heures du cours). Rejouable.
+-- La paie ne change pas (45 % enfant, 47 % adulte, ramene aux heures du cours). Rejouable : une
+-- seconde fois, aucun reglage ne change.
 
 DO $avant$
 DECLARE
@@ -50,11 +51,19 @@ BEGIN
 END;
 $function$;
 
--- 2. Les valeurs. Une valeur que la direction a deja changee reste la sienne.
-INSERT INTO public.app_config (key, value) VALUES ('individuel.prix_mensuel_adulte_mineur', '8500'::jsonb)
-ON CONFLICT (key) DO NOTHING;
-UPDATE public.app_config SET value = '45'::jsonb WHERE key = 'individuel.duree_minutes' AND value = '30'::jsonb;
-UPDATE public.app_config SET value = '3'::jsonb WHERE key = 'individuel.seances_par_semaine' AND value = '2'::jsonb;
+-- 2. Les valeurs, posees une seule fois : tant que le prix adulte n'existe pas. Rejouee, la migration ne touche plus aucun
+-- reglage, meme si la direction a remis 30 minutes ou 2 seances. A la premiere fois, une valeur qu'elle a deja changee
+-- reste la sienne.
+DO $valeurs$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.app_config WHERE key = 'individuel.prix_mensuel_adulte_mineur') THEN
+    RETURN;
+  END IF;
+  INSERT INTO public.app_config (key, value) VALUES ('individuel.prix_mensuel_adulte_mineur', '8500'::jsonb);
+  UPDATE public.app_config SET value = '45'::jsonb WHERE key = 'individuel.duree_minutes' AND value = '30'::jsonb;
+  UPDATE public.app_config SET value = '3'::jsonb WHERE key = 'individuel.seances_par_semaine' AND value = '2'::jsonb;
+END
+$valeurs$;
 
 -- 3. L'offre, lue a un seul endroit : la direction, le site et l'inscription disent les memes valeurs.
 CREATE OR REPLACE FUNCTION private.offre_individuelle()

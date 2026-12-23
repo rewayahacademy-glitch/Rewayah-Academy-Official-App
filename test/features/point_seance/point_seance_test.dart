@@ -182,6 +182,11 @@ void main() {
         ),
         findsOneWidget,
       );
+      // Le point tient lieu de cahier : la page n'y renvoie jamais.
+      expect(
+        find.textContaining(RegExp('cahier', caseSensitive: false)),
+        findsNothing,
+      );
       // Rien n'a change : le meme point ne peut pas repartir.
       expect(_cle('point-seance-envoyer'), findsNothing);
       await _choisir(tester, 'e2', t.pointSeance.aSuivi);

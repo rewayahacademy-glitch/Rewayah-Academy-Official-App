@@ -444,7 +444,13 @@ abstract final class LibellesGroupe {
   /// **Un seul endroit decide de cette phrase.** La carte de « Mes groupes » et
   /// la Session Card de l'Espace Groupe lisent la meme : deux formulations pour
   /// le meme instant feraient douter de laquelle croire.
-  static String ligneEtat(SessionClockVM horloge) {
+  ///
+  /// [enseignantEnClasse] : le serveur dit l'enseignant dans la salle, « Séance
+  /// en direct » est alors vrai ; autrement, l'heure du cours.
+  static String ligneEtat(
+    SessionClockVM horloge, {
+    bool enseignantEnClasse = false,
+  }) {
     final Duration? restant = horloge.restant;
     return switch (horloge.phase) {
       PhaseSeance.avantFenetre =>
@@ -462,6 +468,10 @@ abstract final class LibellesGroupe {
         restant == null ? salleOuverteCourt : compteARebours(restant),
       ),
       PhaseSeance.attenteAvantT0 => attenteAvantDebut,
+      PhaseSeance.enCours when enseignantEnClasse =>
+        restant == null
+            ? t.classe.entree.enDirect
+            : joindre(t.classe.entree.enDirect, tempsRestant(restant)),
       PhaseSeance.enCours =>
         restant == null
             ? t.classe.entree.heureDuCours

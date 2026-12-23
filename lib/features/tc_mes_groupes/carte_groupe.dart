@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/signaler_manque.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart'
+    show enseignantLuEnClasse;
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/pastille_groupe.dart';
@@ -366,17 +369,23 @@ class _Enseignant extends StatelessWidget {
 }
 
 /// Le jour, la date, l'heure, la duree et le compte a rebours.
-class _ProchaineSeance extends StatelessWidget {
+class _ProchaineSeance extends ConsumerWidget {
   const _ProchaineSeance({required this.groupe, required this.horloge});
 
   final GroupSummaryVM groupe;
   final SessionClockVM horloge;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final OccurrenceSeance occurrence = groupe.prochaineSeance!;
+    // La meme verite que l'accueil : « En direct » quand le serveur dit
+    // l'enseignant en classe, sinon « C'est l'heure ».
+    final bool enseignantEnClasse = enseignantLuEnClasse(
+      ref,
+      horloge.phase == PhaseSeance.enCours ? occurrence.sessionId : null,
+    );
     final HorlogeAffichee mienne = horloge.horlogeUtilisateur;
 
     return MergeSemantics(
@@ -389,7 +398,8 @@ class _ProchaineSeance extends StatelessWidget {
           if (horloge.enDirect) ...<Widget>[
             PastilleEtatSeance(
               etat: EtatPastilleSeance.enDirect,
-              libelle: horloge.phase == PhaseSeance.enCours
+              libelle:
+                  horloge.phase == PhaseSeance.enCours && !enseignantEnClasse
                   ? t.etat.cestLHeure
                   : null,
             ),
@@ -421,7 +431,10 @@ class _ProchaineSeance extends StatelessWidget {
           Text(
             LibellesGroupe.joindre(
               LibellesGroupe.dureeCarte(occurrence.duree),
-              LibellesGroupe.ligneEtat(horloge),
+              LibellesGroupe.ligneEtat(
+                horloge,
+                enseignantEnClasse: enseignantEnClasse,
+              ),
             ),
             style: palette.inkMuted.applyTo(
               textes.bodySmall ?? const TextStyle(),
