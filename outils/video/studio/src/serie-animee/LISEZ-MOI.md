@@ -16,6 +16,7 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 | `humeurs.ts` | la bibliothèque des visages (le rire qu'on avale, le regard noir…) |
 | `objets.ts` | la pantoufle, la boîte, la lettre, la valise, le frigo vu de dedans, et le chat |
 | `decors.ts` | la cuisine, le couloir, la table, la lampe. Après un changement : `node outils/decors.mjs` |
+| `marque.ts` | **l'image retenue (23/12/2026)** : les seules couleurs de l'application, des couleurs unies, l'arche et le fil violet, un seul blanc par image ; `habille` change les habits, jamais la peau ; `enMarque` repeint tout objet étranger ; la pantoufle |
 | `lumiere.ts` | la lumière du soir, de la nuit, du jour, posée d'un coup sur le décor et les gens |
 | `jeu.ts` | `acteur(nom, cles, duree, parole, debut)` : des poses datées, le reste vient tout seul (élan, rebond, tissu en retard, marche, rire, sanglot) |
 | `plan.tsx` | un plan de cinéma : caméra, décor, lumière, premier plan flou |
@@ -35,6 +36,7 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 2. Les voix, **sans aucun rendu en même temps**. Khadija et Bilal : `serie-voix/dialogue.py`. Les autres : `serie-voix/voix_decrite.py`, toutes les répliques d'une personne d'un seul souffle.
    Puis `outils/decouper.py` (une voix par réplique), `outils/caler.py` (chaque mot, les lèvres). Caler les durées des plans sur les vraies voix.
 3. Les bruits : `outils/bruits_vrais.py` (enregistrements du domaine public), posés dans la fiche ; `outils/melange.py` fait tout le son.
+   **Avant tout calcul complet, un brouillon** : `node src/serie-animee/outils/brouillon.mjs <épisode> <début> <durée> brouillon.mp4 [son.wav]`. Dix secondes d'animation en dix secondes de calcul, avec une planche d'images à côté.
 4. Rendre, coller le son, finir avec `serie-voix/finir.py`. Un agent qui n'a rien lu regarde. Ranger dans le dépôt privé.
 
 ## Règles qui comptent

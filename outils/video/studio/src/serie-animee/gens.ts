@@ -77,6 +77,7 @@ export type Etat = {
   reflet: string; brille: number;
   /** Une pantoufle manque (maman) : −1 le pied gauche, 1 le droit, 0 aucune. */
   sansPantoufle: number;
+  /** Les lunettes de travers (degrés). */ travers?: number;
 };
 export const DEBOUT = (n: Nom): Etat => {
   const g = GENS[n], L = g.bras[0] + g.bras[1];
@@ -193,7 +194,7 @@ const dessinTete = (n: Nom, e: Etat, q: Os, id: string) => {
   const tr = `translate(${n1(o.x)} ${n1(o.y)}) rotate(${n1(r)}) scale(${n1(sx * 1000) / 1000} ${n1(sy * 1000) / 1000})`;
   const defs = `<radialGradient id="${id}j"><stop offset="0" stop-color="${g.P.joue}" stop-opacity=".75"/><stop offset="1" stop-color="${g.P.joue}" stop-opacity="0"/></radialGradient><linearGradient id="${id}p" gradientUnits="userSpaceOnUse" x1="${-g.M.l}" x2="${g.M.l}" y1="-60" y2="80"><stop offset="0" stop-color="${melange(g.P.base, g.P.lumiere, 0.75)}"/><stop offset=".5" stop-color="${g.P.base}"/><stop offset="1" stop-color="${melange(g.P.base, g.P.ombre, 0.55)}"/></linearGradient><clipPath id="${id}t"><path d="${T.contour}"/></clipPath>`;
   const visage = `<g transform="${tr}"><defs>${defs}</defs>${devant}<path d="${T.contour}" fill="url(#${id}p)" stroke="${g.P.ombre}" stroke-width="${g.femme ? 0 : 5}" paint-order="stroke"/><g clip-path="url(#${id}t)">${bj(-1)}${bj(1)}${dessus}${rides}${gonfle}</g>`
-    + `${m.svg}${n === "bilal" ? `<path d="${moustache(T, m, g.poil).split('"')[1]}" fill="${g.poil}"/>` : ""}${nez(T, g.P, v.rieur + v.fronce * 0.6)}<g clip-path="url(#${id}t)">${yeux}${sourcil(T, -1, v, poil, e.force, g.femme)}${sourcil(T, 1, v, poil, e.force, g.femme)}</g>${avant}${lunettes}${larmes}${sueur}</g>`;
+    + `${m.svg}${n === "bilal" ? `<path d="${moustache(T, m, g.poil).split('"')[1]}" fill="${g.poil}"/>` : ""}${nez(T, g.P, v.rieur + v.fronce * 0.6)}<g clip-path="url(#${id}t)">${yeux}${sourcil(T, -1, v, poil, e.force, g.femme)}${sourcil(T, 1, v, poil, e.force, g.femme)}</g>${avant}${e.travers ? `<g transform="rotate(${n1(e.travers)} 0 -12)">${lunettes}</g>` : lunettes}${larmes}${sueur}</g>`;
   return { T, H, visage, m };
 };
 

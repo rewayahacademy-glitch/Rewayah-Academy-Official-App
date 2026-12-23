@@ -90,6 +90,8 @@ def gorgee():
 B.update({
     "bois-craque": lambda: piece(coupe(264156, 0.0, 0.72, 0.004, 0.12), R("bois"), 0.16), "bois-craque-2": lambda: piece(coupe(264154, 0.0, 0.53, 0.004, 0.1), R("bois2"), 0.16),
     "gorgee": gorgee,
+    # Un trousseau : il glisse sur la table (trois fois, jamais le même), il tombe dans une main.
+    "cles-1": lambda: piece(coupe(336204, 0, 0.6), R("cles"), 0.14), "cles-2": lambda: piece(coupe(336198, 0, 0.5), R("cles"), 0.14), "cles-3": lambda: piece(coupe(336199, 0, 0.6), R("cles"), 0.14), "cles-main": lambda: piece(coupe(405698, 0, 1.6), R("cles"), 0.1),
     "verre-pose": lambda: piece(coupe(272022, *_env(272022, 0.4)), R("verre"), 0.12), "lampe-clic": lambda: piece(coupe(249931, 0.68, 0.98, 0.003, 0.05), R("clic"), 0.06), "grillons": lambda: bande(coupe(395222, 0.2, 13.4, 0.8, 0.8), 1800, 9000),
 })
 for i, k in enumerate((406271, 406273, 406276, 406278)): B[f"toc-{i + 1}"] = (lambda k=k: bords(son(k)[: S(0.34)], 0.002, 0.15))

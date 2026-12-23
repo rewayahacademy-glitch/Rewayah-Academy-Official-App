@@ -33,6 +33,9 @@ actuelles. Il faut aussi garder l'image du branding sur la série, une fois une 
 - **Aucune version n'est acceptée.** Les textes passent à une session dédiée (« Écriture ») ; cette session-ci n'écrit plus d'histoire et ne tourne rien avant un texte validé par le pilote.
 - Cette session est **la fabrique** : l'outil d'images, la planche « dans la marque », le carnet de fabrication (privé, `ecriture/CARNET-DE-FABRICATION.md`), qui deviendra la compétence quand une version sera acceptée.
 
+**23/12/2026, 11 h 07 UTC, décisions du pilote** : l'image est **« dans la marque »** (`marque.ts` : couleurs unies, l'arche et le fil violet, un seul blanc par image). La série change d'histoire et de titre, écrits par la session
+« Écriture » (privé). Le premier épisode ne se tourne qu'à trois conditions : le texte final validé par le pilote, les trois planches acceptées, le quota revenu (24/12, 20 h UTC). Rien avant.
+
 ## État (23/12/2026)
 
 | Quoi | Où en est-on |
@@ -43,7 +46,7 @@ actuelles. Il faut aussi garder l'image du branding sur la série, une fois une 
 | Les premières secondes du deuxième | tournées, pour montrer le résumé entre deux épisodes |
 | Les voix | Khadija et Bilal : celles déjà choisies par le directeur. Leurs rires : de vrais rires donnés au domaine public |
 | La suite (soirs 2 à 12) | un premier texte existe. **Rien ne se tourne** avant un texte validé par le pilote |
-| L'image et la marque | trois images fixes redessinées avec les seules couleurs de l'application (la nappe s'écarte en arche, comme la porte du logo ; un fil de couture la suit) : page privée « Le soir 1 dans la marque ». Le choix est au pilote |
+| L'image et la marque | trois images fixes redessinées avec les seules couleurs de l'application (la nappe s'écarte en arche, comme la porte du logo ; un fil de couture la suit) : **choisi par le pilote**. Trois planches du nouvel épisode, un brouillon animé de dix secondes et une voix à écouter sont sur la page privée de la marque |
 | L'outil d'images | le nôtre remplace l'ancien pour la série : soir 1 comparé image par image, 2 632 images, ressemblance moyenne 0,991. Il filme aussi les vidéos courtes sans changer leurs fichiers (`MOTEUR.md`) |
 | Les droits | vérifiés à la source, un par un : `ecriture/DROITS.md` (privé). Un seul doute, Remotion : la mini-série a son propre moteur (`MOTEUR.md`) |
 | Les mots arabes | tous dessinés sur une planche, sur la page du directeur : **rien ne sort avant leur relecture** |
