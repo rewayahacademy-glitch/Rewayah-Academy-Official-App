@@ -45,7 +45,7 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 - **CANAL-SUPPORTS** (directeur, 23/12/2026) : branche `claude/suite-1223`. Base, paiement et webhook du second compte Stripe
   codés et testés ; écrans en maquettes, à valider ; second compte à ouvrir par le directeur. Voir
   `docs/current/CANAL-SUPPORTS/00-LIRE-D-ABORD.md`.
-- **MAGASINS** (directeur, 23/12/2026 : y être sans payer 15 à 30 %) : À LIVRER, branche `claude/magasins-1223`. Version sans
+- **MAGASINS** (directeur, 23/12/2026 : y être sans payer 15 à 30 %) : À LIVRER, branche `claude/magasins-android`. Version sans
   aucun paiement codée et essayée, application Android construite, **jamais ouverte sur un téléphone**, rien envoyé à un magasin.
   Reste : signaler et bloquer (Google le demande aussi), supprimer un compte en attente, notifications du téléphone, iPhone.
   Voir `MAGASINS/00-LIRE-D-ABORD.md`.
