@@ -38,6 +38,22 @@ Une ligne par décision : la date, la décision, sur quels mots du directeur ell
 | 23/12 13:20 | Annonces dans la salle (PR 1070) : elles attendent la sortie ; le pilote n'installe pas la migration, la session Application fusionne et installe | contrat de comportement ; un seul agent installe | brouillon |
 | 23/12 13:20 | Conditions : les quatre phrases proposées par la session Application sont conformes au contrat des familles déjà validé ; recommandé au directeur de répondre oui | `CONTRATS-1222` | — |
 
+| 23/12 14:00 | Pause levée : les sessions travaillent sans attendre le 24/12 | directeur, 23/12 : « il nous reste 90% du quota hebdomadaire » | — |
+| 23/12 14:00 | Promotion : une session dresse la liste des créateurs de contenu de la communauté et un message prêt pour chacun ; le directeur envoie, aucune dépense sans lui ; la liste reste sur une page privée | directeur, 23/12 : « ratisser large » | — |
+| 23/12 15:00 | Contrat de l'enseignant : clause de non-sollicitation des familles pendant douze mois, à écrire par la session Application en trois langues | directeur, 23/12 : « Oui, ajoute la clause avec douze mois » | à coller par le directeur |
+| 23/12 15:00 | Élève et famille : marqueur « Votre enseignant est en classe » sur l'accueil (PR 1079) ; l'accueil cesse d'interroger le serveur dès l'entrée en salle | directeur, 23/12 : « un marqueur visible pour l'élève » | brouillon |
+| 23/12 16:00 | Enseignant : « Ses élèves » (PR 1080), « Écrire à la classe » (PR 1082, conservation 24 mois à confirmer), point de fin de séance qui se ferme et laisse sa trace (PR 1083) ; cartes de l'élève et de la famille en images seulement (PR 1072) | « À toi de voir tout » | brouillons ; le oui du directeur pour les cartes |
+| 23/12 16:00 | Construction web : ne pas toucher au réglage de construction ; protéger le seul endroit désigné par la note de la PR 1082 ; passer à la version stable suivante quand elle portera le correctif | une proposition non vérifiée avait été relayée trop tôt : attendre la preuve avant de donner une ligne à coller | — |
+| 23/12 16:00 | Leçon : les contrôles se rejouent comme le déploiement les joue (tous ensemble, avec les vrais prix et avis) | le site aurait cassé la mise en ligne | — |
+| 23/12 17:00 | Supports : un morceau de verset est un verset entier, ou coupé à un signe d'arrêt, ou des mots isolés présentés comme des mots ; jamais une négation, une exception, une condition ou une question séparée de ce qu'elle porte ; contrôle automatique, liste entière sur la page de relecture du directeur | des coupes changeaient le sens | relecture du directeur |
+| 23/12 17:00 | Série : jamais d'âge exact d'un enfant, même dessiné ; le casque veut dire « maman a cours » | règles de protection ; marque | — |
+| 23/12 17:30 | Cours individuel : la classe reste le choix par défaut partout ; l'individuel est l'offre supérieure, sur demande à l'inscription, et figure aussi sur le site ; 3 séances par semaine de 45 minutes au plus, 79 $ enfant, 85 $ adulte | directeur, 23/12 au soir, après le malentendu d'une famille | PR 1084 à 1088 en brouillon |
+| 23/12 17:30 | Erreur du pilote : prix du cours individuel redemandé alors qu'il était décidé depuis le 22/12 ; chercher dans la page du directeur et les réglages avant toute question | règle 1 | — |
+| 23/12 18:00 | Ordre d'installation : la PR du site (1088) avant la migration des réglages de l'individuel (1085), sinon le site ne suit plus les réglages | vérifié par un test de la session du site | à coller par le directeur |
+| 23/12 18:00 | Inscription : phrases trompeuses corrigées et « élèves au plus » lu dans le réglage (PR 1086) ; écran pour répondre à un autre créneau proposé (PR 1087) | constat PR 1084 | brouillons |
+| 23/12 18:10 | Série « Chut, maman a cours » arrêtée (cinq films rangés) : les images sont gardées, les histoires non ; retour au format validé, Khadija et Bilal racontent et l'image montre la scène ; un seul essai, « Elle triche ! » | directeur, 23/12 : « Le scénario est nul, les images bonnes » ; ses mots du 22/12 | essai en cours |
+| 23/12 18:10 | La note de lecteurs automatiques ne sert plus à décider d'un texte ; au mieux à repérer une phrase confuse | cinq textes notés 8 et 9, refusés par le directeur | — |
+
 ## Questions réservées au directeur (non décidées par le pilote)
 1. Retirer des prénoms d'enfants et des âges de deux anciens fichiers visibles sur GitHub (recommandé : oui).
 2. La parole du Prophète (paix et salut sur lui) du onzième soir de la série : à relire par lui avant publication.
@@ -50,3 +66,8 @@ Une ligne par décision : la date, la décision, sur quels mots du directeur ell
 9. Les mots arabes dessinés dans la série et la voix de la mère : à relire et écouter par lui sur sa page privée.
 10. Les trois déplacements sur l'accueil de l'enseignant (prochain cours d'abord, écran d'avant la classe, séance annulée en haut).
 11. Les images du site : nouvelles, anciennes ou un mélange.
+12. Cours individuel : la part de l'enseignant (aujourd'hui il gagnerait moins qu'avec une petite classe).
+13. Une classe d'enfants s'ouvre-t-elle à 3 ou à 4 élèves (le réglage dit 4) ?
+14. Cours individuel d'une heure demandé par une famille : 45 minutes pour tous, ou une heure à un autre prix ?
+15. Les cartes de l'élève et de la famille et leurs quatre déplacements ; l'image du choix à l'inscription.
+16. La relecture religieuse des livres (page privée) et l'ordre des voyelles.
