@@ -24023,5 +24023,39 @@
       "reprendre": "La direction vous demande de reprendre un dossier.",
       "laisse": "Un dossier vous est laissé\u00a0: c'est à vous de décider."
     }
+  },
+  "magasin": {
+    "acces": {
+      "section": "Accès",
+      "titre": "Accès en pause",
+      "pastille": "En pause",
+      "tuteur": "L'accès {dePrenom} est en pause. Un message vous a été envoyé.",
+      "soi": "Votre accès est en pause. Un message vous a été envoyé.",
+      "observation": "L'observation est fermée\u00a0: l'accès de l'élève est en pause. Un message vous a été envoyé.",
+      "demande": "Les nouvelles demandes sont en pause. Un message vous a été envoyé."
+    },
+    "notification": {
+      "pause": "Un accès est en pause. Un message vous a été envoyé.",
+      "retabli": "L'accès est rétabli.",
+      "courriel": "L'académie vous a écrit au sujet de votre inscription. Lisez vos e-mails.",
+      "direction": "Une information attend la direction. Elle se lit sur ordinateur.",
+      "montantAilleurs": "Le montant se lit sur ordinateur.",
+      "geste": "Lire le message",
+      "categorie": "Inscription",
+      "categorieDetail": "Accès mis en pause ou rétabli, message de l'académie."
+    },
+    "ordinateur": {
+      "titre": "Votre espace s'ouvre sur ordinateur",
+      "phrase": "La comptabilité de l'académie se tient dans le navigateur d'un ordinateur. Votre compte, lui, s'ouvre ici."
+    },
+    "contrat": {
+      "titre": "Votre contrat ne s'affiche pas ici",
+      "phrase": "Écrivez à la direction pour en recevoir une copie."
+    },
+    "retraitDemande": "La direction n'y travaillera plus. Vous pourrez choisir un autre créneau quand vous voulez.",
+    "suppression": {
+      "suiteTitre": "Votre inscription n'est pas close",
+      "suiteDetail": "Vous pouvez demander la suppression. La direction vous écrira au sujet de votre inscription."
+    }
   }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Le violet du logo : le fond de l'icône (assets/brand/logo/README.md). -->
+    <color name="violet_icone">#8652E6</color>
+    <!-- Le violet de l'ouverture, le même que web/manifest.json et web/index.html. -->
+    <color name="violet_ouverture">#6538E4</color>
+</resources>

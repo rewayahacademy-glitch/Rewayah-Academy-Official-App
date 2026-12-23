@@ -363,6 +363,7 @@ import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../import_inscriptions/accueil_inscrits.dart';
 import '../lieu/lieu.dart';
+import '../magasin/version_magasin.dart';
 import '../mouvement/transitions.dart';
 import '../navigation/retour_ferme_feuille.dart'
     show ChangementDEspace, RetourFermeFeuille, revenirA, vousEtesDans;
@@ -382,6 +383,7 @@ import '../widgets/admin_shell.dart';
 import '../widgets/bandeau_attention.dart';
 import '../widgets/bascule_theme.dart';
 import '../widgets/entete_page.dart';
+import '../widgets/etat_systeme.dart';
 import '../widgets/halo_compte.dart';
 import '../widgets/nav_shell.dart';
 import '../widgets/page_shell.dart';
@@ -392,6 +394,7 @@ import 'etats_routeur.dart';
 import 'fil_ariane.dart';
 import 'go_route_sure.dart';
 import 'page_differee.dart';
+import 'page_etat.dart';
 import 'redirection.dart';
 import 'retour_bureau.dart';
 import 'routes.dart';
@@ -3689,13 +3692,29 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             routes: <GoRoute>[
               GoRouteSure(
                 path: Routes.comptable,
-                builder: (BuildContext _, GoRouterState etat) => PageDifferee(
-                  cle: 'd_aujourdhui_page',
-                  charger: d_aujourdhui_page.loadLibrary,
-                  construire: () => d_aujourdhui_page.AujourdhuiComptablePage(
-                    vue: etat.uri.queryParameters[Routes.parametreVueComptable],
-                  ),
-                ),
+                // La version des magasins ne montre aucun montant : la
+                // comptabilite se tient sur ordinateur.
+                builder: (BuildContext _, GoRouterState etat) =>
+                    VersionMagasin.active
+                    ? Builder(
+                        builder: (BuildContext context) => PageEtat(
+                          nature: NatureEtat.indisponible,
+                          titre: t.magasin.ordinateur.titre,
+                          phrase: t.magasin.ordinateur.phrase,
+                          libelleAction: t.comptable.nav.compte,
+                          onAction: () => context.go(Routes.compte),
+                        ),
+                      )
+                    : PageDifferee(
+                        cle: 'd_aujourdhui_page',
+                        charger: d_aujourdhui_page.loadLibrary,
+                        construire: () =>
+                            d_aujourdhui_page.AujourdhuiComptablePage(
+                              vue:
+                                  etat.uri.queryParameters[Routes
+                                      .parametreVueComptable],
+                            ),
+                      ),
               ),
             ],
           ),

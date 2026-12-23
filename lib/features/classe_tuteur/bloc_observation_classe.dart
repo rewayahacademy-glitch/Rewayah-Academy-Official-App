@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/router/routes.dart';
 import '../../core/seance_famille/seance_famille.dart';
@@ -68,7 +69,8 @@ String texteMotif(MotifIndisponibilite motif, {required String prenom}) {
     MotifIndisponibilite.observationDesactivee => m.observationDesactivee,
     MotifIndisponibilite.lienAbsent => m.lienAbsent,
     MotifIndisponibilite.placeEleve => m.placeEleve,
-    MotifIndisponibilite.accesSuspendu => m.accesSuspendu,
+    MotifIndisponibilite.accesSuspendu =>
+      VersionMagasin.active ? t.magasin.acces.observation : m.accesSuspendu,
     MotifIndisponibilite.enfantAbsent => m.enfantAbsent(
       dePrenom: deDevant(prenom),
     ),

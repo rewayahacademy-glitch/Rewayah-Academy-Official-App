@@ -24,6 +24,7 @@ import '../../core/foyer/selection_eleve.dart';
 import '../../core/gestion_eleves/classes_attente_foyer.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/mouvement/bascule_etat.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/port_suivi_demandes.dart'
@@ -928,14 +929,21 @@ class _CorpsAccueilA extends ConsumerWidget {
     // qu'il reste a financer). Aucun chiffre ici : la fiche Finances est la
     // seule lecture, et dit « pas encore publie » tant que le serveur ne rend
     // rien.
-    final Widget finances = CarteAccesFinance(
-      key: AccueilFamillePage.financesKey,
-      titre: t.tuteur.accueil.financesTitre(dePrenom: deDevant(profil.prenom)),
-      phrase: t.tuteur.accueil.financesPhrase,
-      onPress: () => unawaited(
-        routeur.push<void>(Routes.ficheEleveSousPage(eleveId, 'finances')),
-      ),
-    );
+    // La version des magasins n'en a pas : elle ne montre aucun montant.
+    final Widget? finances = VersionMagasin.active
+        ? null
+        : CarteAccesFinance(
+            key: AccueilFamillePage.financesKey,
+            titre: t.tuteur.accueil.financesTitre(
+              dePrenom: deDevant(profil.prenom),
+            ),
+            phrase: t.tuteur.accueil.financesPhrase,
+            onPress: () => unawaited(
+              routeur.push<void>(
+                Routes.ficheEleveSousPage(eleveId, 'finances'),
+              ),
+            ),
+          );
 
     // L2 (maquettes famille, accueil.html) : sur ordinateur, deux colonnes ; a
     // gauche la carte de la seance (qui porte le temporaire) et la
@@ -1018,8 +1026,7 @@ class _CorpsAccueilA extends ConsumerWidget {
                 colonnePreparation,
                 Ecart.vXl,
                 colonneDerniere,
-                Ecart.vXl,
-                finances,
+                if (finances != null) ...<Widget>[Ecart.vXl, finances],
                 // Le bouton epingle couvre le bas de la page : la fin du
                 // contenu se lit au-dessus de lui (E06).
                 if (epingler)
@@ -1046,7 +1053,10 @@ class _CorpsAccueilA extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(flex: 3, child: colonneDerniere),
                   const SizedBox(width: GrilleBento.ecart),
-                  Expanded(flex: 2, child: finances),
+                  if (finances == null)
+                    const Spacer(flex: 2)
+                  else
+                    Expanded(flex: 2, child: finances),
                 ],
               ),
             ],

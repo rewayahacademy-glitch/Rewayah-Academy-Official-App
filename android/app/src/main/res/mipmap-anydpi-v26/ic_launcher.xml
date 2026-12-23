@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'icône adaptative : l'image est celle du site (web/icons/Icon-maskable-512.png),
+     copiée telle quelle. Android n'en montre que les deux tiers du centre : le
+     retrait la ramène entière dans cette fenêtre, sur le même violet. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/violet_icone" />
+    <foreground>
+        <inset
+            android:drawable="@drawable/ic_launcher_premier_plan"
+            android:inset="16.7%" />
+    </foreground>
+</adaptive-icon>

@@ -79,7 +79,12 @@ class PageCompte extends StatelessWidget {
     this.sousDeconnexion,
     this.apresEntete,
     this.deuxColonnes = false,
+    this.titresSections = const <SectionCompte, String>{},
   });
+
+  /// Le titre d'une section quand ses lignes n'ont pas celui de
+  /// [SectionCompte] : « Accès » sans page de paiement (version des magasins).
+  final Map<SectionCompte, String> titresSections;
 
   /// Ce que la page pose juste sous l'en-tete, avant les sections : ce qu'il
   /// faut regler. Nul : rien.
@@ -285,7 +290,7 @@ class PageCompte extends StatelessWidget {
     if (prefs == null && blocs.isEmpty) {
       return GroupeReglages(
         key: cleSection(section),
-        titre: section.titre,
+        titre: titresSections[section] ?? section.titre,
         lignes: lignes,
       );
     }
@@ -295,7 +300,7 @@ class PageCompte extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        TitreGroupeReglages(section.titre),
+        TitreGroupeReglages(titresSections[section] ?? section.titre),
         Ecart.vSm,
         for (int i = 0; i < morceaux.length; i++) ...<Widget>[
           if (i > 0) Ecart.vLg,

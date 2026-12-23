@@ -31,6 +31,7 @@ import '../../core/gestion_eleves/corrections_dossier.dart'
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
 import '../../core/i18n/strings.g.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/offres/offre_horaire.dart'
     show NiveauDeclare, ObjectifApprentissage;
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -168,7 +169,9 @@ class _Corps extends ConsumerWidget {
         // ferme par defaut.
         _Details(fiche: f),
         Ecart.vXxl,
-        if (f.paiement case final PaiementFiche paiement) ...<Widget>[
+        // La version des magasins ne montre aucun montant.
+        if (f.paiement case final PaiementFiche paiement
+            when !VersionMagasin.active) ...<Widget>[
           SectionPaiementFiche(
             eleveId: f.id,
             prenom: f.prenom ?? '',

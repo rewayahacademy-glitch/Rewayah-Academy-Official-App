@@ -25,6 +25,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/fluidite/action_anticipee.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/push/port_push.dart';
 import '../../core/push/reglages_push.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -304,7 +305,10 @@ class ReglagesPushVue extends ConsumerWidget {
   String _libelle(CategoriePush c) => switch (c) {
     CategoriePush.classes => t.push1.reglages.classes,
     CategoriePush.remplacements => t.push1.reglages.remplacements,
-    CategoriePush.paiements => t.push1.reglages.paiements,
+    CategoriePush.paiements =>
+      VersionMagasin.active
+          ? t.magasin.notification.categorie
+          : t.push1.reglages.paiements,
     CategoriePush.admissions => t.push1.reglages.admissions,
     CategoriePush.suivi => t.push1.reglages.suivi,
   };
@@ -312,7 +316,10 @@ class ReglagesPushVue extends ConsumerWidget {
   String _legende(CategoriePush c) => switch (c) {
     CategoriePush.classes => t.push1.reglages.classesDetail,
     CategoriePush.remplacements => t.push1.reglages.remplacementsDetail,
-    CategoriePush.paiements => t.push1.reglages.paiementsDetail,
+    CategoriePush.paiements =>
+      VersionMagasin.active
+          ? t.magasin.notification.categorieDetail
+          : t.push1.reglages.paiementsDetail,
     CategoriePush.admissions => t.push1.reglages.admissionsDetail,
     CategoriePush.suivi => t.push1.reglages.suiviDetail,
   };

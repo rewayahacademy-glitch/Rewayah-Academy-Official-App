@@ -11,6 +11,7 @@ import '../../core/auth/service_auth.dart';
 import '../../core/config/env.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/marque/logo_google.dart';
 import '../../core/mesure/entonnoir.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -638,7 +639,11 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
             cle: cle,
             controleur: _controle,
             envoiEnCours: enCours,
-            googlePropose: !_envoye && !_demo && !integre,
+            googlePropose:
+                !_envoye &&
+                !_demo &&
+                !integre &&
+                VersionMagasin.connexionGoogle,
           );
     // La porte s'eteint quand l'appareil perd la connexion, et se rallume quand
     // elle revient.
@@ -1134,10 +1139,11 @@ class _Saisie extends StatelessWidget {
           ),
           // Google refuse la connexion depuis le navigateur d'une
           // application : le bouton n'est pas rendu la ou il ne peut pas
-          // aboutir.
+          // aboutir. Sur iPhone, il obligerait a proposer aussi celui d'Apple :
+          // le lien et le code par courriel suffisent.
           secondaire: demo
               ? null
-              : integre
+              : integre || !VersionMagasin.connexionGoogle
               ? (eleve == null ? null : KeyedSubtree(key: pli, child: eleve))
               : ActionPrincipale(
                   key: pli,
@@ -1165,7 +1171,7 @@ class _Saisie extends StatelessWidget {
           // Dans le navigateur d'une application, l'entree de l'eleve prend
           // la place de Google (sans action secondaire, [ActionsEntree] ne
           // pose pas la tierce).
-          tierce: integre ? null : eleve,
+          tierce: integre || !VersionMagasin.connexionGoogle ? null : eleve,
         ),
       ],
     );

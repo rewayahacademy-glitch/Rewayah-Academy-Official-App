@@ -12,6 +12,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/identite/port_matricule.dart';
 import '../../core/journal_sorties/port_journal_sorties.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/photos/photo_personne.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
@@ -148,6 +149,12 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
           ],
         ),
         deuxColonnes: true,
+        // La version des magasins n'a pas de page de paiement : la section ne
+        // porte que l'acces des eleves.
+        titresSections: <SectionCompte, String>{
+          if (VersionMagasin.active)
+            SectionCompte.paiements: t.magasin.acces.section,
+        },
         sousDeconnexion: _echecDeconnexion
             ? Semantics(
                 liveRegion: true,

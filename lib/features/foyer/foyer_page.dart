@@ -15,6 +15,7 @@ import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -531,7 +532,7 @@ class _ActionsUtiles extends ConsumerWidget {
       // Une ligne vers la page des paiements du foyer, sur tous les gabarits.
       // Les soldes ne sont plus repetes ici : la synthese et les cartes des
       // enfants les portent.
-      if (adulte)
+      if (adulte && !VersionMagasin.active)
         LigneRubrique(
           cle: paiementsFoyerKey,
           icone: AppIcons.finance,

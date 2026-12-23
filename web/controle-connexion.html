@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  Le contrôle « je ne suis pas un robot » de la connexion, pour l'application du
+  téléphone (MAGASINS-1223). Cloudflare ne tourne que dans une page web : la vue
+  web de l'application charge celle-ci, servie par app.rewayahacademy.com, et
+  reçoit le jeton. C'est le même contrôle que sur le site, vérifié par le même
+  serveur : rien n'est affaibli.
+
+  Adresse : /controle-connexion.html?cle=<clé publique du site>&langue=fr
+  Ce qu'elle dit à l'application, en JSON, par le canal « Rewayah » :
+    {"quoi":"jeton","valeur":"…"}   un jeton, bon pour un seul envoi
+    {"quoi":"erreur","valeur":"…"}  le code d'erreur de Cloudflare
+    {"quoi":"horsLigne"}            le script n'est pas arrivé
+    {"quoi":"expire"}               le jeton ne vaut plus, un autre arrive
+    {"quoi":"visible"} / {"quoi":"cachee"}  la case demande un geste, ou plus
+  Ce que l'application lui demande : relancer(true) à neuf, relancer(false) sinon.
+
+  Ouverte dans un navigateur, sans ce canal, elle ne sert à rien et ne dit rien.
+  Lue par lib/core/auth/rendu_turnstile_memoire.dart ; essai :
+  test/core/auth/controle_telephone_test.dart.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Rewayah Academy</title>
+    <style>
+      html, body { margin: 0; background: transparent; }
+      #case { display: block; width: 100%; overflow: hidden; border-radius: 12px; }
+    </style>
+    <script>
+      var reglages = new URLSearchParams(location.search);
+      var numero = null;
+
+      function dire(quoi, valeur) {
+        if (!window.Rewayah || !window.Rewayah.postMessage) return;
+        window.Rewayah.postMessage(
+          JSON.stringify({ quoi: quoi, valeur: valeur ? String(valeur) : '' }));
+      }
+
+      function poser() {
+        try {
+          numero = turnstile.render('#case', {
+            sitekey: reglages.get('cle') || '',
+            language: reglages.get('langue') || 'auto',
+            appearance: 'interaction-only',
+            theme: 'light',
+            size: 'flexible',
+            callback: function (jeton) { dire('jeton', jeton); },
+            'error-callback': function (code) { dire('erreur', code); return true; },
+            'expired-callback': function () { dire('expire'); relancer(false); },
+            'before-interactive-callback': function () { dire('visible'); },
+            'after-interactive-callback': function () { dire('cachee'); }
+          });
+        } catch (e) {
+          dire('erreur');
+        }
+      }
+
+      // À neuf après un échec : un widget en panne remis à zéro rend la même
+      // panne (PE-A5). Après un envoi, une remise à zéro suffit.
+      function relancer(aNeuf) {
+        if (typeof turnstile === 'undefined') { location.reload(); return; }
+        if (numero === null) { poser(); return; }
+        if (aNeuf) {
+          turnstile.remove(numero);
+          numero = null;
+          poser();
+        } else {
+          turnstile.reset(numero);
+        }
+      }
+    </script>
+    <script
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=poser"
+      async defer onerror="dire('horsLigne')"></script>
+  </head>
+  <body>
+    <div id="case"></div>
+  </body>
+</html>

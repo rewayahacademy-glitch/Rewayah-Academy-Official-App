@@ -4,6 +4,8 @@ import '../config/env.dart';
 import '../domain/enums.dart';
 import '../gestion_eleves/capacites_direction.dart';
 import '../gestion_eleves/porte_bureau.dart';
+import '../magasin/portes_magasin.dart';
+import '../magasin/version_magasin.dart';
 import '../session/session_state.dart';
 import 'billet_salle.dart';
 import 'chemin_retour.dart';
@@ -104,6 +106,13 @@ String? deciderRedirection({
       (cheminDemande == Routes.galerie ||
           cheminDemande.startsWith('${Routes.galerie}/'))) {
     return null;
+  }
+
+  // La version des magasins ne vend rien : les adresses de l'argent menent a
+  // une page ouverte, dans tous les etats de la session.
+  if (VersionMagasin.active) {
+    final String? ferme = redirectionMagasin(cheminDemande);
+    if (ferme != null) return ferme;
   }
 
   // Les textes juridiques se lisent dans tous les etats de la session : sans

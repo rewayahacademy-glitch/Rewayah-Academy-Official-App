@@ -11,6 +11,7 @@ import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
@@ -479,13 +480,18 @@ class _CarteSuppression extends StatelessWidget {
         if (situation.soldeDu) ...<Widget>[
           Ecart.vLg,
           BandeauAttention(
-            titre: s.soldeTitre,
-            message: s.soldeDetail(
-              montant: enchainer(
-                situation.montantsDus.map<String>(formaterMontant),
-                ' · ',
-              ),
-            ),
+            // La version des magasins ne montre aucun montant.
+            titre: VersionMagasin.active
+                ? t.magasin.suppression.suiteTitre
+                : s.soldeTitre,
+            message: VersionMagasin.active
+                ? t.magasin.suppression.suiteDetail
+                : s.soldeDetail(
+                    montant: enchainer(
+                      situation.montantsDus.map<String>(formaterMontant),
+                      ' · ',
+                    ),
+                  ),
           ),
         ],
         if (situation.seancesAVenir > 0) ...<Widget>[

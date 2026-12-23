@@ -17,6 +17,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/identite/lien_titulaire.dart' show ChoixNomEnfant;
 import '../../core/identite/nom_a_verifier.dart';
 import '../../core/identite/question_nom.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
@@ -568,7 +569,10 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
     MotifRefusCreation.titulaire => t.foyer.ajout.refus.titulaire,
     MotifRefusCreation.adulte => t.foyer.ajout.refus.adulte,
     MotifRefusCreation.genreRequis => t.foyer.ajout.erreurs.genreRequis,
-    MotifRefusCreation.detteFamille => t.foyer.dette.achatBloque,
+    MotifRefusCreation.detteFamille =>
+      VersionMagasin.active
+          ? t.magasin.acces.demande
+          : t.foyer.dette.achatBloque,
     MotifRefusCreation.refuse => t.foyer.ajout.refus.refuse,
   };
 

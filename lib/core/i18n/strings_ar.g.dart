@@ -155,6 +155,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$listesImprimees$ar listesImprimees = _Traductions$listesImprimees$ar._(_root);
 	@override late final _Traductions$documentsAttestes$ar documentsAttestes = _Traductions$documentsAttestes$ar._(_root);
 	@override late final _Traductions$studio$ar studio = _Traductions$studio$ar._(_root);
+	@override late final _Traductions$magasin$ar magasin = _Traductions$magasin$ar._(_root);
 }
 
 // Path: notifications
@@ -3661,6 +3662,21 @@ class _Traductions$studio$ar extends Traductions$studio$fr {
 	@override late final _Traductions$studio$confier$ar confier = _Traductions$studio$confier$ar._(_root);
 	@override late final _Traductions$studio$ajout$ar ajout = _Traductions$studio$ajout$ar._(_root);
 	@override late final _Traductions$studio$notifications$ar notifications = _Traductions$studio$notifications$ar._(_root);
+}
+
+// Path: magasin
+class _Traductions$magasin$ar extends Traductions$magasin$fr {
+	_Traductions$magasin$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$magasin$acces$ar acces = _Traductions$magasin$acces$ar._(_root);
+	@override late final _Traductions$magasin$notification$ar notification = _Traductions$magasin$notification$ar._(_root);
+	@override late final _Traductions$magasin$ordinateur$ar ordinateur = _Traductions$magasin$ordinateur$ar._(_root);
+	@override late final _Traductions$magasin$contrat$ar contrat = _Traductions$magasin$contrat$ar._(_root);
+	@override String get retraitDemande => 'لن تتابع الإدارة هذا الطلب، ويمكنكم اختيار موعد آخر متى شئتم.';
+	@override late final _Traductions$magasin$suppression$ar suppression = _Traductions$magasin$suppression$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -19319,6 +19335,72 @@ class _Traductions$studio$notifications$ar extends Traductions$studio$notificati
 	@override String get bien => 'راجعت الإدارة عملك: أحسنت.';
 	@override String get reprendre => 'تطلب منك الإدارة مراجعة ملف.';
 	@override String get laisse => 'تُرك لك ملف: القرار لك.';
+}
+
+// Path: magasin.acces
+class _Traductions$magasin$acces$ar extends Traductions$magasin$acces$fr {
+	_Traductions$magasin$acces$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'الدخول إلى الدروس';
+	@override String get titre => 'الدخول متوقف مؤقتًا';
+	@override String get pastille => 'متوقف مؤقتًا';
+	@override String tuteur({required Object dePrenom}) => 'دخول ⁨${dePrenom}⁩ إلى الدروس متوقف مؤقتًا، وقد أرسلنا إليكم رسالة.';
+	@override String get soi => 'دخولكم إلى الدروس متوقف مؤقتًا، وقد أرسلنا إليكم رسالة.';
+	@override String get observation => 'لا يمكن متابعة الدرس الآن لأن دخول الطالب متوقف مؤقتًا، وقد أرسلنا إليكم رسالة.';
+	@override String get demande => 'تقديم طلب جديد متوقف مؤقتًا، وقد أرسلنا إليكم رسالة.';
+}
+
+// Path: magasin.notification
+class _Traductions$magasin$notification$ar extends Traductions$magasin$notification$fr {
+	_Traductions$magasin$notification$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get pause => 'توقف الدخول إلى الدروس مؤقتًا، وقد أرسلنا إليكم رسالة.';
+	@override String get retabli => 'عاد الدخول إلى الدروس كما كان.';
+	@override String get courriel => 'راسلتكم الأكاديمية بشأن التسجيل. تجدون الرسالة في بريدكم الإلكتروني.';
+	@override String get direction => 'لدى الإدارة أمر جديد يُقرأ من الحاسوب.';
+	@override String get montantAilleurs => 'يُقرأ المبلغ من الحاسوب.';
+	@override String get geste => 'قراءة الرسالة';
+	@override String get categorie => 'التسجيل';
+	@override String get categorieDetail => 'توقف الدخول أو عودته، ورسائل الأكاديمية.';
+}
+
+// Path: magasin.ordinateur
+class _Traductions$magasin$ordinateur$ar extends Traductions$magasin$ordinateur$fr {
+	_Traductions$magasin$ordinateur$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'مساحة عملكم تُفتح من الحاسوب';
+	@override String get phrase => 'تُدار حسابات الأكاديمية من متصفح الحاسوب، أما حسابكم الشخصي فيُفتح من هنا.';
+}
+
+// Path: magasin.contrat
+class _Traductions$magasin$contrat$ar extends Traductions$magasin$contrat$fr {
+	_Traductions$magasin$contrat$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'لا يُعرض عقدكم هنا';
+	@override String get phrase => 'اكتبوا إلى الإدارة لتصلكم نسخة منه.';
+}
+
+// Path: magasin.suppression
+class _Traductions$magasin$suppression$ar extends Traductions$magasin$suppression$fr {
+	_Traductions$magasin$suppression$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get suiteTitre => 'ما زال تسجيلكم قائمًا';
+	@override String get suiteDetail => 'يمكنكم طلب حذف الحساب، وستراسلكم الإدارة بشأن التسجيل.';
 }
 
 // Path: commun.etats.recharge1

@@ -23,6 +23,7 @@ import '../../../core/auth/anti_robot.dart';
 import '../../../core/auth/navigateur_integre.dart';
 import '../../../core/auth/service_auth.dart';
 import '../../../core/i18n/strings.g.dart';
+import '../../../core/magasin/version_magasin.dart';
 import '../../../core/marque/logo_google.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_palette.dart';
@@ -347,8 +348,9 @@ class _EcranAccesQuestionnaireState
           pleineLargeur: !bureau,
         ),
         // Google refuse la connexion depuis un navigateur integre : le bouton
-        // n'est pas rendu la ou il ne peut pas aboutir.
-        secondaire: integre
+        // n'est pas rendu la ou il ne peut pas aboutir. Sur iPhone, il
+        // obligerait a proposer aussi celui d'Apple.
+        secondaire: integre || !VersionMagasin.connexionGoogle
             ? null
             : ActionPrincipale(
                 key: const ValueKey<String>('questionnaire-acces-google'),
