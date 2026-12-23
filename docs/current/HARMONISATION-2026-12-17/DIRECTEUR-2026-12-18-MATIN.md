@@ -9,7 +9,7 @@ dans `CLAUDE.md` (le seul fichier que chaque session reçoit).
 ## 1. Ce que le directeur a dit (citations)
 
 - « Tu m'as laissé des questions mais des fausses questions... Les comptes qui doivent payer sont les miens (test) sauf
-  celui de Thierno Amadou mais rien n'empêche de corriger... Pour le reste tu fais le nécessaire je viens de me réveiller
+  celui de [un élève] mais rien n'empêche de corriger... Pour le reste tu fais le nécessaire je viens de me réveiller
   je ne peux pas tout rattraper. »
 - « Pour mon tableau de bord tu le simplifies car il affiche des doublons (une donnée mais de deux manières différentes
   j'ai l'impression). »
@@ -66,7 +66,7 @@ dans `CLAUDE.md` (le seul fichier que chaque session reçoit).
 ## 4. Les sommes dues en production (lecture du 18/12, matin)
 
 8 factures « à financer » (315,90 $ en tout) : toutes sur des comptes de test du directeur, sauf la famille de
-**Thierno Amadou Barry** (vraie famille) : 55 $ pour novembre, 55 $ pour décembre. Faits : classe rejointe le 30/10,
+**une vraie famille** : 55 $ pour novembre, 55 $ pour décembre. Faits : classe rejointe le 30/10,
 **aucune séance suivie**, accès suspendu le 15/11 (le jour même de l'émission de la facture de novembre), 3 relances
 pour décembre (24/11, 28/11, 30/11), aucune connexion du parent depuis le 30/10, aucune tentative de paiement.
 Rien ne la bloque techniquement ; la règle du mois réservé (`A-HARMONISER-REGLES-ARGENT-ET-ARRET.md`) laisse les

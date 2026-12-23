@@ -194,7 +194,7 @@ Quatre agents au plus en même temps : H1, H2, H3, H5-H6 d'abord ; H7, H8, H9 en
 6. **Un report d'avant H18 reste à la direction seule** (18/12, 16 h) : les 15 reports sans échéance lus le 18/12
    n'apparaissent ni dans « Aujourd'hui » de l'enseignant ni sur l'accueil de la famille ; la direction les lit dans le
    planning et peut les dater. Raison : l'application ne leur a promis aucune date ; quatre sont ceux de la classe de
-   Thierno (vraie famille, compte suspendu depuis le 15/11, vendredis 20/11 à 11/12). Contrôle : scénario H18 « D bis ».
+   une vraie famille (compte suspendu depuis le 15/11, vendredis 20/11 à 11/12). Contrôle : scénario H18 « D bis ».
 7. **Une séance dont aucun élève ne peut entrer (tous suspendus ou partis) ne lance ni alerte de remplacement ni
    report** (18/12, 16 h ; à coder, lot suivant des séances, avant le vendredi 25/12) : sans élève, il n'y a pas de cours
    à rattraper, et l'alerte à toute l'équipe est du bruit. La direction garde la ligne dans le planning.
