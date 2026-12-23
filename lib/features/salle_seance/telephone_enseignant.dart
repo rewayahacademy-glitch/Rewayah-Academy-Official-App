@@ -750,19 +750,11 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
         supports: media?.supports ?? const <SupportBibliotheque>[],
         entete: <Widget>[
           if (avecPartage ||
-              actions.onAllerA != null ||
               tableau != null ||
               ranger != null ||
               changerCamera != null) ...<Widget>[
             CarteLignes(
               lignes: <Widget>[
-                if (actions.onAllerA case final VoidCallback allerA)
-                  SettingRow(
-                    key: TiroirCommandesTelephone.cleAllerA,
-                    icon: AppIcons.recherche,
-                    title: t.tc.coran.navigation.titre,
-                    onPress: allerA,
-                  ),
                 ...lignesGestePartage(partage),
                 // Camera ouverte seulement ; la phrase d'un echec reste sous le
                 // titre, jamais un bouton grise.

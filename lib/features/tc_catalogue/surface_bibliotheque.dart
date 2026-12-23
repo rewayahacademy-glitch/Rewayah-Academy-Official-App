@@ -416,6 +416,7 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
       onDetails:
           widget.onDetails == null ||
               !ouvrable ||
+              ref.watch(aSonLecteurProvider)(r.id) ||
               !(r.resourceType == TypeRessource.quran ||
                   lisibleParLien(r.resourceType))
           ? null

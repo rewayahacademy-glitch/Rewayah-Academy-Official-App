@@ -15,6 +15,15 @@ import 'donnees_catalogue.dart' show portTelechargementProvider;
 import 'library_resource.dart';
 import 'ouvreur_onglet.dart';
 
+/// Vrai pour un document qui a son lecteur dans l'application (un livre de
+/// classe) : son adresse l'ouvre tout de suite, sans fichier ni nouvel onglet.
+/// Aucun aujourd'hui ; le lot qui livre un lecteur le declare ici.
+final Provider<bool Function(String resourceId)> aSonLecteurProvider =
+    Provider<bool Function(String)>(
+      (Ref _) =>
+          (String _) => false,
+    );
+
 /// Vrai pour un type qui se lit par un lien de lecture court. Une image se lit
 /// sur la page du document ; un lien externe et une video demandent d'abord
 /// l'accord de quitter l'application : tous passent par cette page.

@@ -2933,7 +2933,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       pleinCadre: true,
       supports: enseignant && vue.peutPresenter
           ? <SupportBibliotheque>[
-              _coranDeLaBibliotheque(pageCoranClasse),
+              _coranDeLaBibliotheque(
+                pageCoranClasse,
+                onAllerA: actions.onAllerA,
+              ),
               // PARTAGE-GENERIQUE : les autres supports que la salle sait
               // partager (aucun en production le 11/11/2026).
               for (final SupportDeSalle s in supportsConnus)
@@ -3390,13 +3393,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// la page que la classe voit, sinon a la page ou elle s'est arretee, sinon
   /// au choix de la sourate et du verset. [pageClasse] : la page du Coran que
   /// la classe voit, ou `null`.
-  SupportBibliotheque _coranDeLaBibliotheque(int? pageClasse) {
+  SupportBibliotheque _coranDeLaBibliotheque(
+    int? pageClasse, {
+    VoidCallback? onAllerA,
+  }) {
     final int? retenue = _pageRetenue(ecoute: true);
     final int? arret = pageClasse ?? retenue;
     return SupportBibliotheque(
       id: 'coran',
       // Partage veut dire que la classe voit une page du Coran.
       partage: pageClasse != null,
+      onAllerA: onAllerA,
       titre: t.salle.supports.coran,
       detail: retenue == null
           ? t.salle.etagere.jamaisOuvert

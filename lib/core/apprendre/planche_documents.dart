@@ -35,7 +35,8 @@ import '../mouvement/apparition_douce.dart';
 import '../tc_bibliotheque/contenu_arabe.dart';
 import '../tc_bibliotheque/library_resource.dart'
     show RayonBibliotheque, codeRayonCours, codeRayonPlusLoin;
-import '../tc_bibliotheque/ouvrir_ressource.dart' show ouvrirVersion;
+import '../tc_bibliotheque/ouvrir_ressource.dart'
+    show aSonLecteurProvider, ouvrirVersion;
 import '../theme/app_gabarit.dart';
 import '../theme/app_metriques.dart';
 import '../theme/app_palette.dart';
@@ -328,7 +329,7 @@ class _PlancheEtat extends ConsumerState<PlancheDocuments> {
       case OuvrirDansLApplication(:final String chemin, :final String? version):
         // Toucher la couverture ouvre le document ; sa page prend la suite
         // quand il ne s'ouvre pas, et dit pourquoi.
-        if (version != null) {
+        if (version != null && !ref.read(aSonLecteurProvider)(document.id)) {
           if (_enOuverture != null) return;
           setState(() => _enOuverture = document.id);
           final bool ouvert = await ouvrirVersion(ref, version);
@@ -599,7 +600,7 @@ String _semantiqueDocument(DocumentPlanche d) {
 /// Un document qui s'ouvre d'un toucher garde sa page (son niveau, sa copie,
 /// hors ligne) derriere un petit bouton : pose sur la couverture d'une tuile, a
 /// cote d'une ligne. Les autres documents n'en ont pas : leur carte y mene deja.
-class _AvecDetails extends StatelessWidget {
+class _AvecDetails extends ConsumerWidget {
   const _AvecDetails({
     required this.document,
     required this.details,
@@ -615,11 +616,11 @@ class _AvecDetails extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final bool direct = switch (document.ouverture) {
       OuvrirDansLApplication(:final String? version) => version != null,
     };
-    if (!direct) return child;
+    if (!direct || ref.watch(aSonLecteurProvider)(document.id)) return child;
     final Widget bouton = BoutonIcone(
       icone: AppIcons.info,
       forme: surCouverture ? FormeBoutonIcone.disque : FormeBoutonIcone.nue,

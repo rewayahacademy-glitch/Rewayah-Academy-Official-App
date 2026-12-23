@@ -223,6 +223,11 @@ class _Corps extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final LibraryResource r = detail.ressource;
+    // Un code interne (« F1 », « E_LETTRES ») ne s'affiche jamais.
+    final List<String> niveaux = <String>[
+      for (final String n in r.levelScope)
+        if (!_codeInterne.hasMatch(n)) n,
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -316,11 +321,11 @@ class _Corps extends StatelessWidget {
               valeur: r.ecolePriere!,
             ),
         ],
-        if (r.levelScope.isNotEmpty) ...<Widget>[
+        if (niveaux.isNotEmpty) ...<Widget>[
           Ecart.vSection,
           SectionHeader(titre: t.tc.bibliotheque.detail.niveaux),
           Ecart.vSm,
-          Text(r.levelScope.join(' · '), style: textes.bodyMedium),
+          Text(niveaux.join(' · '), style: textes.bodyMedium),
         ],
         Ecart.vSection,
         ..._actions(context),
@@ -393,6 +398,8 @@ class _Corps extends StatelessWidget {
     }
     return sortie;
   }
+
+  static final RegExp _codeInterne = RegExp(r'^[A-Z][A-Z0-9_-]*$');
 
   /// Le type et la rubrique, comme sur la carte. Le code de l'edition et celui
   /// de la langue sont pour la machine : ils ne s'affichent pas.

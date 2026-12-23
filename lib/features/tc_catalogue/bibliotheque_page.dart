@@ -59,7 +59,9 @@ class _BibliothequeEtat extends ConsumerState<BibliothequePage> {
       return;
     }
     final String? version = r.currentVersionId;
-    if (version == null || !lisibleParLien(r.resourceType)) {
+    if (version == null ||
+        !lisibleParLien(r.resourceType) ||
+        ref.read(aSonLecteurProvider)(r.id)) {
       _details(r);
       return;
     }

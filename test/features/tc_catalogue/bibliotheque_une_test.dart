@@ -33,6 +33,7 @@ import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/vignettes_supabase.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_telechargement.dart';
 import 'package:rewayah_academy/core/tc_telechargement/telechargement_supabase.dart';
+import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 
 import '../../router/support_routeur.dart';
 import '../../support/harnais.dart' hide FauxServiceReseau;
@@ -52,6 +53,24 @@ class _Liens extends ArtefactsLocaux {
     demandes++;
     return Future<Uri>.value(_lecture);
   }
+}
+
+/// Un onglet ouvert d'avance, dont les gestes se lisent.
+class _Onglet implements OngletEnAttente {
+  final List<String> gestes = <String>[];
+
+  @override
+  void mener(Uri lien) => gestes.add('$lien');
+
+  @override
+  void fermer() => gestes.add('ferme');
+}
+
+/// Un serveur qui refuse la lecture.
+class _Refus extends _Liens {
+  @override
+  Future<Uri> lienLecture(String resourceVersionId) =>
+      Future<Uri>.error(const EchecArtefact('lecture refusee'));
 }
 
 final List<LibraryResource> _catalogue = <LibraryResource>[
@@ -255,6 +274,111 @@ void main() {
       );
       expect(find.text('Le livre de lecture'), findsOneWidget);
       expect(find.text('Un site de reference'), findsOneWidget);
+    });
+  });
+
+  // MOUSHAF-2312 (directeur, 23/12/2026 : « on clique sur une couverture et
+  // c'est ouvert »).
+  group('toucher une carte ouvre le document', () {
+    String chemin(GoRouter r) => r.routerDelegate.currentConfiguration.uri.path;
+
+    Future<GoRouter> monterEnseignant(
+      WidgetTester tester,
+      List<Override> surcharges,
+    ) => monterRouteur(
+      tester,
+      Routes.tcBibliotheque,
+      source: FausseSourceSession(sessionActive(AppRole.teacher)),
+      taille: const Size(1200, 2600),
+      surcharges: surcharges,
+    );
+
+    testWidgets('le Coran : le lecteur, sans page intermediaire', (
+      tester,
+    ) async {
+      final GoRouter r = await monterEnseignant(tester, _surcharges());
+      await tester.tap(find.text('Le Coran'));
+      await stabiliser(tester);
+      expect(find.byType(MushafPage), findsOneWidget);
+      expect(chemin(r), isNot('${Routes.tcBibliotheque}/coran'));
+    });
+
+    testWidgets('un PDF : son lien de lecture, demande une fois', (
+      tester,
+    ) async {
+      final _Liens depot = _Liens();
+      final List<Uri> ouverts = <Uri>[];
+      final GoRouter r = await monterEnseignant(
+        tester,
+        _surcharges(
+          depot: depot,
+          ouvreur: (Uri lien) {
+            ouverts.add(lien);
+            return true;
+          },
+        ),
+      );
+      await tester.tap(find.text('Le livre de lecture'));
+      await stabiliser(tester);
+      expect(ouverts, <Uri>[_lecture]);
+      expect(depot.demandes, 1);
+      expect(chemin(r), Routes.tcBibliotheque);
+    });
+
+    testWidgets('l onglet s ouvre sous le doigt, puis recoit le lien', (
+      tester,
+    ) async {
+      final _Onglet onglet = _Onglet();
+      await monterEnseignant(tester, <Override>[
+        ..._surcharges(depot: _Liens(), ouvreur: (Uri _) => false),
+        ongletEnAttenteProvider.overrideWithValue(() => onglet),
+      ]);
+      await tester.tap(find.text('Le livre de lecture'));
+      await stabiliser(tester);
+      expect(onglet.gestes, <String>['$_lecture']);
+    });
+
+    testWidgets('le serveur refuse (droit absent, non achete) : rien ne '
+        's ouvre, la page du document le dit', (tester) async {
+      final _Onglet onglet = _Onglet();
+      final GoRouter r = await monterEnseignant(tester, <Override>[
+        ..._surcharges(depot: _Refus(), ouvreur: (Uri _) => fail('ouvert')),
+        ongletEnAttenteProvider.overrideWithValue(() => onglet),
+      ]);
+      await tester.tap(find.text('Le livre de lecture'));
+      await stabiliser(tester);
+      expect(onglet.gestes, <String>['ferme']);
+      expect(chemin(r), '${Routes.tcBibliotheque}/pdf');
+    });
+
+    testWidgets('un lien externe : sa page, qui demande avant de quitter '
+        'l application', (tester) async {
+      final GoRouter r = await monterEnseignant(
+        tester,
+        _surcharges(ouvreur: (Uri _) => fail('ouvert sans accord')),
+      );
+      await tester.tap(find.text('Un site de reference'));
+      await stabiliser(tester);
+      expect(chemin(r), '${Routes.tcBibliotheque}/lien');
+    });
+
+    testWidgets('« A propos » mene a la page du document, sans mot technique', (
+      tester,
+    ) async {
+      final GoRouter r = await monterEnseignant(tester, _surcharges());
+      await tester.tap(
+        find.bySemanticsLabel(
+          t.tc.bibliotheque.action.details(titre: 'Le Coran'),
+        ),
+      );
+      await stabiliser(tester);
+      expect(chemin(r), '${Routes.tcBibliotheque}/coran');
+      final RegExp technique = RegExp('pageable|searchable|madina|hafs-604');
+      expect(_textes(tester).where(technique.hasMatch), isEmpty);
+      expect(
+        find.text(t.tc.bibliotheque.message.aucunTelechargement),
+        findsNothing,
+      );
     });
   });
 

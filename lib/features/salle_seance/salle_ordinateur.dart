@@ -308,7 +308,7 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
       if (allerA != null)
         ActionDocument(
           cle: TiroirCommandesTelephone.cleAllerA,
-          icone: AppIcons.recherche,
+          icone: AppIcons.menu,
           libelle: t.tc.coran.navigation.titre,
           onPress: allerA,
         ),
