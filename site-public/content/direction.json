@@ -85,7 +85,7 @@
       "champ": "blanc",
       "gabarit": "etapes",
       "bande": {
-        "phrase": "Des classes de 3 à 5 enfants, ou de 3 à 6 adultes.",
+        "phrase": "Des classes de {ouverture} à {enfants} enfants, ou de {ouverture} à {adultes} adultes.",
         "sous": "Le premier mois se paie avec la demande. Il est gardé pour l’élève, ne commence qu’au premier cours, et vous est rendu en entier si la classe n’ouvre pas.",
         "fond": "lavande",
         "schema": {
