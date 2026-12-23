@@ -948,7 +948,7 @@ CONTACT_INDIVIDUEL = {
     "paragraphs": ["Pour une question générale ou institutionnelle, ou pour demander un cours individuel : contact@rewayahacademy.com."],
 }
 CHEMINS_INDIVIDUEL = ("Un enseignant pour un élève : le rythme s’adapte à l’élève. Rewayah en propose aussi, sur demande. Les deux sites"
-                      " ci-dessous sont en arabe d’abord, avec des versions dans d’autres langues.")
+                      " suivants sont en arabe d’abord, avec des versions dans d’autres langues.")
 CHEMINS_MANIERE = ("Cette manière convient à beaucoup de familles, pas à toutes. Un cours individuel, chez nous ou ailleurs, un institut"
                    " ou un outil à utiliser seul peut mieux répondre à votre situation. Posez vos questions avant de choisir.")
 CHEMINS_LIEN = {"label": "Le cours individuel de Rewayah", "href": "/fr/tarifs#cours-individuel"}
