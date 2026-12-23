@@ -26,6 +26,17 @@ Une ligne par décision : la date, la décision, sur quels mots du directeur ell
 | 23/12 12:30 | Outil de montage sous licence : plus rien de neuf avec lui (gratuit jusqu'à trois personnes, payant dès la quatrième, un enseignant payé compte) ; l'existant ne bouge pas | « On est 3 fondateurs... Mais les salariés vont arriver » | payer la licence |
 | 23/12 12:30 | Accueil de l'enseignant : micro et caméra choisis avant la classe restent ouverts en entrant (enseignant seulement) ; trois déplacements à montrer au directeur avant fusion | règle du 25/10 respectée (son geste) ; règle du 03/12 (rien ne se déplace sans son ordre) | PR en brouillon |
 | 23/12 12:30 | Site : « choisis parmi des centaines de candidatures » remplace « se comptent par centaines » ; anciennes voix de synthèse écartées pour toujours | vérité d'abord ; licence non respectée | une ligne à remettre |
+| 23/12 13:00 | Le pilote décide de tout, sauf ses six cas réservés, et vise plus haut | directeur, 23/12 : « À toi de voir tout... J'attends la perfection » | — |
+| 23/12 13:00 | Série : rien ne se tourne avant un texte noté 8 sur 10 par trois lecteurs neufs sur quatre, des planches acceptées et la recharge du 24/12 à 20 h UTC ; l'écriture tient le texte, la fabrique tient l'image ; aucune date de sortie tant que tous les épisodes ne sont pas acceptés | son jugement sur les histoires | — |
+| 23/12 13:00 | Série, repérage : un titre fixe (nom de la série, numéro, titre), une couverture distincte des vidéos courtes, le numéro visible dans l'image, « épisode suivant » à la fin ; le matin une vidéo courte, le soir la série | directeur, 23/12 : « qu'il sache bien quel épisode il voit, puisse retrouver une suite parmi tant de vidéos » | — |
+| 23/12 13:00 | Enseignant : la mission s'étend aux cartes de l'accueil, aux annonces dans la salle, à l'écriture aux élèves pendant la séance, puis au côté élève et famille | directeur, 23/12 : « n'oublie pas l'interface […] rendre les cartes plus intéressantes. Après ce rôle il peut voir aussi côté élève /famille » | — |
+| 23/12 13:00 | Micro et caméra (révisé) : pour l'enseignant, l'état affiché avant la classe compte toujours et il est dit près du bouton ; essai refusé ou en panne : on entre fermé, et c'est dit | la première condition faisait mentir l'écran | PR 1065 en brouillon |
+| 23/12 13:00 | Supports : trois tailles de caractères selon l'âge ; la récitation est prise entière chez sa source, citée, rien de coupé ; aucun jeu nouveau avant les pages | sa demande du 23/12 | PR 1056 jamais fusionnée telle quelle |
+| 23/12 13:20 | Accueil de l'enseignant, PR 1066 : le prochain cours ne passe devant le cahier que s'il a lieu aujourd'hui ; les trois déplacements attendent le oui du directeur | règle du 03/12 | brouillon |
+| 23/12 13:20 | Site, PR 1069 (images) : pas de fusion sans le oui du directeur (changement de goût) ; l'écran qui montrait une sourate est remplacé par un écran sans verset ; essai d'une encre moins noire | question 6 non tranchée : on prend le côté sûr | revenir image par image |
+| 23/12 13:20 | Carte de l'enseignant : la troisième proposition, « Ses élèves » (un seul fait d'enseignement par élève, jamais paiement, santé, famille ni conduite ; repli au-delà de cinq ou six) ; « Écrire à la classe » accepté dans son principe (une phrase, toute la classe, un seul sens, relue par la famille et la direction) | « À toi de voir tout » ; règles de protection des enfants | PR 1071, propositions sans code |
+| 23/12 13:20 | Annonces dans la salle (PR 1070) : elles attendent la sortie ; le pilote n'installe pas la migration, la session Application fusionne et installe | contrat de comportement ; un seul agent installe | brouillon |
+| 23/12 13:20 | Conditions : les quatre phrases proposées par la session Application sont conformes au contrat des familles déjà validé ; recommandé au directeur de répondre oui | `CONTRATS-1222` | — |
 
 ## Questions réservées au directeur (non décidées par le pilote)
 1. Retirer des prénoms d'enfants et des âges de deux anciens fichiers visibles sur GitHub (recommandé : oui).
@@ -37,3 +48,5 @@ Une ligne par décision : la date, la décision, sur quels mots du directeur ell
 7. La bourse de 30 % doit-elle figurer sur la page des tarifs du site ?
 8. Les photos des fondateurs restent-elles toutes sur le site ?
 9. Les mots arabes dessinés dans la série et la voix de la mère : à relire et écouter par lui sur sa page privée.
+10. Les trois déplacements sur l'accueil de l'enseignant (prochain cours d'abord, écran d'avant la classe, séance annulée en haut).
+11. Les images du site : nouvelles, anciennes ou un mélange.

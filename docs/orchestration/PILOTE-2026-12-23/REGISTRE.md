@@ -30,6 +30,8 @@ Le mandat du pilote : session `session_0163KjrvNYmMdezYTVhpaEFt`, événement `c
   conditions ; le minimum d'ouverture lu dans le réglage partout ; dire si le refus « frère et sœur dans la même classe »
   est une règle ou un défaut ; fusionner les PR des n° 6 et 7 après relecture du pilote.
 
+État au 23/12, 12 h 10 UTC : PR 1060 et 1063 fusionnées (connexion Google sur Android, à prouver sur son téléphone) ; PR 1067 (minimum d'ouverture lu dans le réglage) prévue en ligne après 13 h 40 UTC ; les quatre phrases des conditions attendent le oui du directeur. Frère et sœur dans la même classe : refus voulu, règle du 22/11.
+
 ## 2. Placements
 - **Limite fixée par le directeur** : la session propose, lui seul envoie et place. Lecture seule de la base.
 - **Ses règles** : un élève de référence fixe l'horaire, les autres disent oui ou non ; une tranche d'âge par classe.
@@ -82,10 +84,14 @@ Le mandat du pilote : session `session_0163KjrvNYmMdezYTVhpaEFt`, événement `c
 - **Reçu (23/12)** : l'audit. **Approuvé** : le premier lot (lisibilité, promesses fausses). **À recevoir** : sa PR en
   brouillon, images montrées au pilote d'abord ; puis le lot de référencement.
 
+État au 23/12, 12 h 30 UTC : PR 1062 (lisibilité, promesses) en brouillon, trois corrections demandées ; PR 1069 (images, part de 1062) en brouillon, attend le goût du directeur. Lot 3 (textes) en cours.
+
 ## 7. Accueil de l'enseignant
 - **Demande** : perfectionner l'accueil et ce qui se passe jusqu'à la séance ouverte ; le directeur ne dit pas ce qu'il
   n'aime pas, il veut voir si la session le voit.
 - **À recevoir** : « ce que je vois » avec captures ; corrections évidentes en PR brouillon ; maquettes pour ce qui bouge.
+
+État au 23/12, 12 h 30 UTC : quatre PR en brouillon. 1064 (défauts graves), 1065 (micro et caméra, décision révisée), 1066 (trois déplacements, attend le directeur), 1070 (annonces qui attendent la sortie de la salle, une migration à installer par la session Application), 1071 (propositions : carte « Ses élèves » retenue, « Écrire à la classe »). Ordre de fusion : 1064, 1065, 1066. Suite : constat élève et famille, puis le code de la carte après la recharge.
 
 ## Contraintes communes
 - Quota de la semaine en alerte, recharge le 24/12 à 20 h UTC : rien de lourd avant.
