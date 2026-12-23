@@ -110,6 +110,13 @@ B.update({
 })
 for i in range(5): B[f"touche-{i + 1}"] = (lambda i=i: coups(428634, 5, 0.09, 0.14)[i])
 
+# Une vraie chèvre, des bouchées molles, un coton qui se déchire.
+B.update({
+    "belement": lambda: piece(np.tanh(2.4 * coupe(273911, 0.46, 1.4, 0.008, 0.16)), R("be"), 0.1),
+    "dechire-1": lambda: piece(coupe(389805, 0.72, 0.94, 0.004, 0.06), R("d1"), 0.08), "dechire-2": lambda: piece(coupe(389805, 0.38, 0.58, 0.004, 0.05), R("d2"), 0.08), "dechire-3": lambda: piece(coupe(389805, 2.02, 2.16, 0.004, 0.05), R("d3"), 0.08),
+})
+for i in range(4): B[f"mache-{i + 1}"] = (lambda i=i: piece(bande(coups(389654, 4, 0.2, 0.3)[i], 120, 6500), R("m"), 0.05))
+
 # Les rires : une seule femme, un seul homme, pour que chaque narrateur garde le sien.
 RIRES = {"rire-k-1": 241500, "rire-k-2": 241574, "rire-k-long": 241537, "rire-k-doux": 344001, "rire-k-petit": 343991, "rire-b-1": 154507, "rire-b-2": 154504, "rire-b-3": 154580, "rire-b-petit": 154529}
 for nom, k in RIRES.items(): B[nom] = (lambda k=k: piece(bords(bande(son(k), 90, None, 2), 0.01, 0.08), R("rire"), 0.08))

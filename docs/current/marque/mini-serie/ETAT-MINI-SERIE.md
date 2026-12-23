@@ -45,7 +45,10 @@ sera pas publié. **14 h 06 UTC** : l'ordre des épisodes suivants est fixé (pr
 Contrôlé par la machine (chaque mot, les à-coups, les couleurs) et image par image ; **aucune oreille humaine ne l'a encore écouté**. Le pilote le montre au directeur.
 
 **L'épisode 1 est monté** (46 secondes, 15 h 38 UTC) : douze plans, un personnage nouveau (le chat, `minou.ts`), quarante minutes entre la première voix et le film. Le pilote a vu neuf images et les a acceptées. La première image du
-film est la couverture : le nom de la série et le numéro sont écrits dans le décor. Pas publié, pas écouté par une oreille humaine. L'épisode suivant est en fabrication.
+film est la couverture : le nom de la série et le numéro sont écrits dans le décor. Pas publié, pas écouté par une oreille humaine.
+
+**L'épisode 2 est monté** (50 secondes, 16 h 32 UTC) : dix-huit plans, un personnage nouveau (la chèvre, `bique.ts`), cinquante minutes entre la première voix et le film. Le pilote a vu douze images et les a acceptées.
+Trois outils sont nés avec lui : `contour.py` (la hauteur d'une voix, mot à mot), `resserre.py` (les silences), et un décor partagé entre les épisodes. Pas publié, pas écouté par une oreille humaine. L'épisode 3 est en fabrication.
 
 
 | Quoi | Où en est-on |
