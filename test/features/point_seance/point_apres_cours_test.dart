@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/point_seance/phrase_point_envoye.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
@@ -79,16 +80,55 @@ void main() {
     await stabiliser(tester);
     expect(find.byType(PointSeancePage), findsOneWidget);
 
-    // Le point part : le serveur le compte comme cahier.
+    // Le point part : le serveur le compte comme cahier. L'enseignant ne
+    // touche pas « Retour » : la page se ferme seule.
     port.etatsRendus = _etats(<String, EtatPoint>{'s1': EtatPoint.envoye});
     service.seancesRendues = _service(cahier: true).seancesRendues;
-    routeur.pop();
+    final Finder acquis = find.descendant(
+      of: find.byKey(const ValueKey<String>('point-seance-choix-e1')),
+      matching: find.text(t.pointSeance.acquis),
+    );
+    await tester.ensureVisible(acquis);
+    await tester.tap(acquis);
+    await tester.pump();
+    final Finder envoyer = find.byKey(
+      const ValueKey<String>('point-seance-envoyer'),
+    );
+    await tester.ensureVisible(envoyer);
+    await tester.tap(envoyer);
     await stabiliser(tester);
+    expect(find.byType(PointSeancePage), findsNothing);
+    expect(
+      routeur.routeInformationProvider.value.uri.path,
+      Routes.enseignantJournee,
+    );
     expect(ecrire, findsNothing);
     expect(
       find.byKey(const ValueKey<String>('journee-voir-point')),
       findsOneWidget,
     );
+    // La seance porte l'envoi et son heure, sur la carte et dans « Ma journee »
+    // ; le lien de la journee rouvre le point.
+    final String phrase = phrasePointEnvoye(
+      DateTime.utc(2026, 11, 12, 18, 5),
+      maintenant: _apres,
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(const ValueKey<String>('journee-point-envoye')),
+          )
+          .data,
+      phrase,
+    );
+    final Finder lien = find.byKey(
+      const ValueKey<String>('ma-journee-point-s1'),
+    );
+    expect(lien, findsOneWidget);
+    await tester.ensureVisible(lien);
+    await tester.tap(lien);
+    await stabiliser(tester);
+    expect(find.byType(PointSeancePage), findsOneWidget);
   });
 
   testWidgets('etats illisibles : le bouton mene au point, jamais au cahier', (
@@ -128,5 +168,44 @@ void main() {
     );
     expect(cahier, findsOneWidget);
     expect(ecrire, findsNothing);
+  });
+
+  testWidgets('la Classe porte « Point envoyé » et son heure, et ouvre le '
+      'point', (WidgetTester tester) async {
+    final String groupe = DonneesEnseignantDemo.groupes().first.id;
+    final FauxPointSeance port = FauxPointSeance(
+      point: pointAFaireBrut(envoye: true),
+      etatsRendus: _etats(<String, EtatPoint>{'s1': EtatPoint.envoye}),
+    );
+    final GoRouter routeur = await _accueil(
+      tester,
+      port,
+      FauxServiceEnseignant()
+        ..groupesRendus = DonneesEnseignantDemo.groupes()
+        ..seancesRendues = <SeanceEnseignant>[
+          seanceDeTest(
+            debut: _debut,
+            duree: const Duration(hours: 1),
+            statut: StatutSeance.terminee,
+            cahierDepose: true,
+            nbParticipants: 3,
+            groupeId: groupe,
+            groupeLibelle: 'An-Nour',
+          ),
+        ],
+    );
+    routeur.go(Routes.groupePour(groupe));
+    await stabiliser(tester);
+    final Finder phrase = find.text(
+      phrasePointEnvoye(
+        DateTime.utc(2026, 11, 12, 18, 5),
+        maintenant: DateTime.now(),
+      ),
+    );
+    expect(phrase, findsOneWidget);
+    await tester.ensureVisible(phrase);
+    await tester.tap(phrase);
+    await stabiliser(tester);
+    expect(find.byType(PointSeancePage), findsOneWidget);
   });
 }

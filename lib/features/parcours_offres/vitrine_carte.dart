@@ -51,6 +51,8 @@ List<(AppIcon, String, String)> lignesCarteVitrine({
   required List<LangueCours> langues,
   required String? tranche,
   required Montant? prix,
+  ReglesAcademie? regles,
+  bool adulte = false,
 }) {
   final String? langue = nomLangueVitrine(carte.langue, langues);
   final bool feminin =
@@ -68,7 +70,16 @@ List<(AppIcon, String, String)> lignesCarteVitrine({
   return <(AppIcon, String, String)>[
     if (langue != null)
       (AppIcons.langue, 'langue', t.vitrine.enLangue(langue: langue)),
-    if (ligneTranche != null) (AppIcons.eleves, 'public', ligneTranche),
+    (
+      AppIcons.eleves,
+      'public',
+      classeEtTaille(
+        ligneTranche,
+        regles: regles,
+        adulte: adulte,
+        ouverte: carte.sorte == SorteCarteVitrine.classe,
+      ),
+    ),
     if (enseignants != null) (AppIcons.personne, 'enseignants', enseignants),
     if (duree != null)
       (
@@ -142,6 +153,8 @@ class CarteVitrineVue extends ConsumerWidget {
       langues: ref.watch(languesCoursProvider).value ?? const <LangueCours>[],
       tranche: tranche,
       prix: ref.watch(prixPublicsProvider).value?.pour(adulte: adulte),
+      regles: ref.watch(reglesAcademieProvider).value,
+      adulte: adulte,
     );
     final int heure = carte.creneaux.firstOrNull?.heure ?? 12;
     final IconThemeData encreDouce = palette.inkMuted.asIconTheme(

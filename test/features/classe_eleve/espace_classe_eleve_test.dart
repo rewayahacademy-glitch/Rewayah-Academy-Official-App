@@ -106,8 +106,8 @@ void main() {
   ) async {
     await avecLargeur(tester, largeurMobile, () async {
       await _poser(tester, EtatDemoClasse.enDirect);
-      // « Séance en direct · Reste {n} min ».
-      expect(find.textContaining(t.classe.entree.enDirect), findsOneWidget);
+      // « C'est l'heure du cours · Reste {n} min ».
+      expect(find.textContaining(t.classe.entree.heureDuCours), findsOneWidget);
       expect(_rejoindre, findsOneWidget);
     });
   });

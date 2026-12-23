@@ -141,7 +141,9 @@ Future<GoRouter> monterCompte(
       child: TranslationProvider(
         child: Consumer(
           builder: (BuildContext _, WidgetRef ref, Widget? _) {
-            routeur = ref.read(routeurProvider);
+            // Suivi, comme dans l'application (`app.dart`) : lu une fois, il
+            // n'entendrait pas une lecture du serveur qui finit apres lui.
+            routeur = ref.watch(routeurProvider);
             return MaterialApp.router(
               theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
               routerConfig: routeur,

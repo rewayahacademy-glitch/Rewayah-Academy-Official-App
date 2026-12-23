@@ -125,7 +125,7 @@ void main() {
     await _seul(tester, role: 'student', taille: bureau);
     expect(find.byType(PraxisPancarte), findsOneWidget);
     expect(find.text(t.salle.pancarte.premierArrive), findsOneWidget);
-    expect(find.text(t.salle.pancarte.enseignantBientot), findsOneWidget);
+    expect(find.text(t.salle.pancarte.enseignantPasEncore), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -161,7 +161,7 @@ void main() {
     // L'enseignant ressort : l'eleve est seul, mais plus le premier.
     moteur.publier(const <ParticipantSalle>[_eleve]);
     await tester.pumpAndSettle();
-    expect(find.text(t.salle.pancarte.enseignantBientot), findsOneWidget);
+    expect(find.text(t.salle.pancarte.enseignantPasEncore), findsOneWidget);
     expect(find.text(t.salle.pancarte.premierArrive), findsNothing);
   });
 

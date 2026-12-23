@@ -738,7 +738,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
   /// posees par le cours individuel partent avec lui.
   void _choisirFormat(DepartCoursIndividuel? depart) => _maj(() {
     _individuel = depart;
-    _prix = depart?.prix;
+    _prix = depart?.prixPour(_type);
     _duree = depart?.dureeMinutes;
     if (depart == null) {
       _autres.removeWhere(
@@ -1107,6 +1107,9 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
           ),
           Ecart.vMd,
           ChoiceCardGroup(
+            // Une cle par choix : le format n'arrive qu'une fois lu, et prenait
+            // sinon la carte retenue du public.
+            key: const ValueKey<String>('classe-choix-format'),
             autoriserSaisieLibre: false,
             valeurInitiale: ReponseChoix(
               valeurs: <String>{_individuel == null ? 'groupe' : 'individuel'},
@@ -1136,6 +1139,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         TitreChamp(f.titrePublic, style: textes.titleMedium, obligatoire: true),
         Ecart.vMd,
         ChoiceCardGroup(
+          key: const ValueKey<String>('classe-choix-public'),
           autoriserSaisieLibre: false,
           valeurInitiale: ReponseChoix(valeurs: <String>{_type.name}),
           options: <OptionChoix>[
@@ -1159,6 +1163,11 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
                 .firstOrNull;
             if (type == null) return;
             _maj(() {
+              // Un prix que la direction n'a pas change suit le public.
+              if (_individuel case final DepartCoursIndividuel depart
+                  when _prix == depart.prixPour(_type)) {
+                _prix = depart.prixPour(type);
+              }
               _type = type;
               if (!_seuilChoisi) _seuil = _seuilParDefaut(type);
             });
@@ -1170,6 +1179,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         TitreChamp(f.titreGenre, style: textes.titleMedium, obligatoire: true),
         Ecart.vMd,
         ChoiceCardGroup(
+          key: const ValueKey<String>('classe-choix-genre'),
           autoriserSaisieLibre: false,
           options: <OptionChoix>[
             // Une classe nouvelle a un genre, ou elle est rendue mixte
@@ -1411,7 +1421,9 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
           TexteSansCoupure(individuel.prixDetail, style: textes.bodySmall),
           Ecart.vMd,
           ChoixPrixCours(
-            depart: _individuel!.prix,
+            // Les raccourcis et le champ repartent du prix de ce public.
+            key: ValueKey<String>('classe-prix-${_type.name}'),
+            depart: _individuel!.prixPour(_type),
             prix: prix,
             onChange: (Montant p) => _maj(() => _prix = p),
           ),

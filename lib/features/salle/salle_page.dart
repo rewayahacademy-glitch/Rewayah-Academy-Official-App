@@ -657,6 +657,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// avant chaque entree.
   String? _microChoisi;
 
+  /// Les interrupteurs de l'avant-salle au moment d'entrer (enseignant) ; `null`
+  /// : aucun essai ouvert, rien ne s'ouvre.
+  ReglagesEntree? _reglagesEntree;
+
+  /// L'entree en cours vient de « Rejoindre la salle » : son etat se dit une
+  /// fois. Une reprise de l'appel garde l'etat de la salle, sans phrase.
+  bool _direEtatEntree = false;
+
   void _poserMicroChoisi() {
     if (_moteur case final MicroChoisiDeLaSalle moteur) {
       moteur.microChoisi = _microChoisi;
@@ -1533,6 +1541,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           interfaceGuidee: widget.interfaceGuidee,
         ),
       );
+      if (RoleSalle.depuis(acces.role) == RoleSalle.enseignant) {
+        await _appliquerReglagesEntree();
+      }
     } on EntreeInterrompue {
       // La salle a ete quittee pendant les essais du moteur (sortie, ecran
       // ferme) : ce n'est pas une panne, rien a dire.
@@ -1635,6 +1646,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       mode: AppMetriques.of(context).mode,
       presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
       monProfil: ref.read(sessionProvider).profileId,
+      nomClasse: _nomClasse(ref, role, ecoute: false),
       // UX-043 : le serveur a dit la seance terminee. Revue adverse finale
       // du 04/12 (point 6) : l'heure dite est celle de la fin de la seance
       // (la fin prevue servie a l'entree, celle de la cloche), jamais celle
@@ -1648,7 +1660,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               bornes: _bornesLues(watch: false),
             )?.finPrevueUtc ??
             ref.read(horlogeChronoProvider)(),
-        cahierACompleter: true,
+        cahierACompleter: _pointAEcrire(
+          ref.read(presenceSeanceProvider(widget.seanceId)).value,
+        ),
       ),
     );
     if (vue != null) setState(() => _finEnseignant = vue);
@@ -1808,9 +1822,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (!accepte || !mounted) {
       return;
     }
-    // Le cours a-t-il eu lieu ? La reponse se lit maintenant, pas apres.
+    // Le cours a-t-il eu lieu ? La reponse se lit maintenant, pas apres. Avant
+    // l'heure du debut, il n'y a rien a ecrire : le serveur n'attend aucun
+    // point, l'ecran ne le reclame pas.
     final bool versLeCahier =
-        vue.role == RoleSalle.enseignant && vue.dansLaSalle;
+        vue.role == RoleSalle.enseignant && vue.dansLaSalle && !_avantLeDebut();
     final bool eleveSorti = vue.role == RoleSalle.eleve && vue.dansLaSalle;
     // Le recapitulatif se fige maintenant, sur la presence deja lue (aucun
     // nouvel appel) ; apres la deconnexion, elle ne dirait plus rien.
@@ -1820,10 +1836,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             mode: AppMetriques.of(context).mode,
             presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
             monProfil: ref.read(sessionProvider).profileId,
+            nomClasse: _nomClasse(ref, vue.role, ecoute: false),
             // Apres « Quitter », la seance continue.
             fin: FinSeance(
               finA: ref.read(horlogeChronoProvider)(),
-              cahierACompleter: true,
+              cahierACompleter: _pointAEcrire(
+                ref.read(presenceSeanceProvider(widget.seanceId)).value,
+              ),
               close: false,
             ),
           )
@@ -1873,6 +1892,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
     _rentrer();
   }
+
+  /// L'heure officielle du debut n'est pas encore passee, a l'horloge du chrono
+  /// (celle du serveur). Bornes inconnues : faux, rien n'est suppose.
+  bool _avantLeDebut() {
+    final BornesChrono? bornes = _bornesLues(watch: false);
+    return bornes != null &&
+        ref.read(horlogeChronoProvider)().isBefore(bornes.debutUtc);
+  }
+
+  /// Un point de fin de seance est-il a ecrire ? Le serveur n'en attend un que
+  /// si un eleve au moins est venu. Presence illisible : oui, comme avant.
+  bool _pointAEcrire(List<PresenceParticipant>? presence) =>
+      presence == null ||
+      presence.any(
+        (PresenceParticipant p) => !p.estEnseignant && p.entreLe != null,
+      );
 
   /// La sortie du controleur, sans fenetre de confirmation (UX_REVIEW_08 n° 4 d
   /// : une sortie normale, sans consequence serieuse).
@@ -2134,6 +2169,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
     return MenuActions(
       points: true,
+      surface: AppPalette.of(context).surfaceVisage,
       libelle: t.salle.gestes.menu(prenom: p.nom),
       actions: <EntreeAction>[
         if (recite)
@@ -2320,6 +2356,48 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         });
       }
     }
+  }
+
+  /// L'enseignant entre comme sa page d'avant la classe le montre (pilote,
+  /// 23/12/2026, au nom du directeur) : l'etat affiche compte toujours, et la
+  /// page l'a dit pres du bouton. Essai refuse ou en echec : rien ne s'ouvre.
+  /// Dans tous les cas, l'etat se lit en haut, en une phrase : il ne parle
+  /// jamais dans le vide.
+  Future<void> _appliquerReglagesEntree() async {
+    final ReglagesEntree? voulu = _reglagesEntree;
+    final bool dire = _direEtatEntree;
+    _reglagesEntree = null;
+    _direEtatEntree = false;
+    if (!dire) return;
+    if (voulu?.micro ?? false) await _basculerMicro(false);
+    if (!mounted) return;
+    if (voulu?.camera ?? false) await _basculerCamera(false);
+    // Un echec a deja sa phrase, avec quoi faire : elle ne se recouvre pas.
+    if (!mounted || _causeMicro != null || _erreurCamera != null) return;
+    final bool micro = voulu?.micro ?? false;
+    final bool camera = (voulu?.camera ?? false) && !_cameraAbsente;
+    _annoncer(
+      AnnonceGeste(
+        cle: _cleEtatEntree,
+        titre: switch ((micro, camera)) {
+          (true, true) => t.salle.entreeAppareils.deuxOuverts,
+          (true, false) => t.salle.entreeAppareils.microSeul,
+          (false, true) => t.salle.entreeAppareils.cameraSeule,
+          (false, false) => t.salle.entreeAppareils.deuxFermes,
+        },
+        message: micro ? '' : t.salle.entreeAppareils.ouvrirMicro,
+      ),
+    );
+  }
+
+  static const Key _cleEtatEntree = ValueKey<String>('entree-etat-appareils');
+
+  /// Des qu'il touche l'ecran, il a commence : la phrase d'entree ne recouvre
+  /// pas ce qu'il lit (320 px, texte double).
+  void _retirerEtatEntree() {
+    if (_annonce?.cle != _cleEtatEntree) return;
+    _finAnnonce?.cancel();
+    setState(() => _annonce = null);
   }
 
   Future<void> _basculerMicroUneFois(bool ouvert) async {
@@ -2712,6 +2790,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           ? _partageDe(presentee, classe, peutPresenter: vue.peutPresenter)
           : null,
       apresLaFin: _apresLaFin,
+      avantLeDebut: _avantLeDebut(),
     );
     final VideoSessionProvider moteur = ref.watch(moteurSalleProvider);
     final double? plus = palierSuivant(_zoom);
@@ -3161,6 +3240,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             vivante?.arreterSonnerie();
             // Le premier toucher relance le son, en silence.
             _debloquerSonAuToucher();
+            _retirerEtatEntree();
           },
           child: CoucheAnnonceGeste(
             // Le son bloque passe avant l'annonce d'un geste.
@@ -4057,6 +4137,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ),
         suitLeCours: _suitLesCours(session),
         onMicroChoisi: (String? micro) => _microChoisi = micro,
+        // L'enseignant seulement : ses interrupteurs d'avant la classe sont son
+        // geste.
+        onReglages: session.role != AppRole.teacher
+            ? null
+            : (ReglagesEntree? r) {
+                _reglagesEntree = r;
+                _direEtatEntree = true;
+              },
         onRejoindre: (ChoixCamera? camera) {
           _cameraChoisie = camera;
           setState(() {
@@ -4155,7 +4243,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           onRetour: _rentrer,
           onNaviguer: (String route) => GoRouter.of(context).go(route),
         ),
-        onOuvrirCahier: _ouvrirCahier,
+        onOuvrirCahier: (fin.fin?.cahierACompleter ?? true)
+            ? _ouvrirCahier
+            : null,
         // Seance close par le serveur, aucun retour propose.
         onRetournerSalle: (fin.fin?.close ?? false)
             ? null

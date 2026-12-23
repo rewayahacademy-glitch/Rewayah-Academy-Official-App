@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/port_vitrine.dart';
+import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -259,6 +260,10 @@ Widget _ecran({
   themeMode: themeMode,
   surcharges: <Override>[
     portVitrineProvider.overrideWithValue(port),
+    // Le nombre d'eleves au plus vient du reglage.
+    reglesAcademieProvider.overrideWith(
+      (Ref _) => FauxServiceOffres().regles(),
+    ),
     if (suivis != null) portSuiviAttenteProvider.overrideWithValue(suivis),
     horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
     elevesDuFoyerProvider.overrideWith((Ref _) async => _eleves),

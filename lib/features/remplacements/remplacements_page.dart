@@ -33,10 +33,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/enseignant/absence_remplacement.dart';
 import '../../core/enseignant/port_remplacements.dart';
+import '../../core/enseignant/service_enseignant.dart'
+    show seancesEnseignantProvider;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -59,16 +62,47 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../journee/absence_remplacement_vue.dart'
     show CarteRemplacement, PanneauOffreRemplacement, hhmmAbsence;
-import '../journee/journee_page.dart' show dateLisible, trierRemplacements;
+import '../journee/journee_page.dart'
+    show
+        dateLisible,
+        entrerEnSalle,
+        maintenantJourneeProvider,
+        trierRemplacements;
 
 /// « Remplacement urgent : mardi 29 septembre 18:00 ».
-String titreRemplacementUrgent(DateTime debut) {
+///
+/// Le jour meme et le lendemain se disent « aujourd'hui a », « demain a » :
+/// personne ne calcule une date pour un cours qui commence dans douze minutes.
+/// [maintenant] : l'horloge de l'ecran (les tests la fixent).
+String titreRemplacementUrgent(DateTime debut, {DateTime? maintenant}) =>
+    _jourProche(debut, maintenant ?? DateTime.now()) ??
+    t.enseignant.remplacements.urgentTitre(
+      jour: _jourDansPhrase(debut),
+      heure: hhmmAbsence(debut),
+    );
+
+/// Au milieu d'une phrase, le jour s'ecrit en minuscule.
+String _jourDansPhrase(DateTime debut) {
   final String date = dateLisible(debut);
-  return t.enseignant.remplacements.urgentTitre(
-    // Au milieu d'une phrase, le jour s'ecrit en minuscule.
-    jour: date.isEmpty ? date : date[0].toLowerCase() + date.substring(1),
-    heure: hhmmAbsence(debut),
-  );
+  return date.isEmpty ? date : date[0].toLowerCase() + date.substring(1);
+}
+
+/// Le titre d'un remplacement d'aujourd'hui ou de demain, a l'heure du profil ;
+/// `null` pour un autre jour.
+String? _jourProche(DateTime debut, DateTime maintenant) {
+  final DateTime d = chezMoi(debut);
+  final DateTime m = chezMoi(maintenant);
+  final int jours = DateTime.utc(
+    d.year,
+    d.month,
+    d.day,
+  ).difference(DateTime.utc(m.year, m.month, m.day)).inDays;
+  final String heure = hhmmAbsence(debut);
+  return switch (jours) {
+    0 => t.enseignant.remplacements.urgentAujourdhui(heure: heure),
+    1 => t.enseignant.remplacements.urgentDemain(heure: heure),
+    _ => null,
+  };
 }
 
 /// « Remplacement en préparation : mardi 29 septembre 18:00 » (A3).
@@ -196,6 +230,9 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
     // La carte « Remplacement » de la Journee n'apparait que sur la
     // confirmation du serveur (E7), comme depuis l'Alerte utile.
     if (reponse == ResultatPriseRemplacement.acceptee) {
+      // La seance est desormais la sienne : la Journee la montre, avec la porte
+      // de la salle, sans attendre un rechargement.
+      ref.invalidate(seancesEnseignantProvider);
       final List<OffreRemplacement> deja = ref.read(
         remplacementsConfirmesProvider,
       );
@@ -203,6 +240,22 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
         ref.read(remplacementsConfirmesProvider.notifier).confirmer(offre);
       }
     }
+  }
+
+  /// Un remplacement a moi : la porte de la salle des qu'elle est ouverte.
+  Widget _carteConfirmee(OffreRemplacement o, {bool principale = false}) {
+    final String? groupe = o.groupeId;
+    return CarteRemplacement(
+      offre: o,
+      date: dateLisible(o.debut),
+      horloge: ref.watch(maintenantJourneeProvider),
+      niveauPorte: principale
+          ? NiveauAction.principale
+          : NiveauAction.secondaire,
+      onRejoindre: groupe == null
+          ? null
+          : () => entrerEnSalle(GoRouter.of(context), o.seanceId, groupe),
+    );
   }
 
   void _retour() => retourBureau(context, repli: Routes.enseignantJournee);
@@ -229,7 +282,7 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
             titre: t.enseignant.remplacements.vosRemplacements,
             cartes: <Widget>[
               for (final OffreRemplacement o in trierRemplacements(confirmes))
-                CarteRemplacement(offre: o, date: dateLisible(o.debut)),
+                _carteConfirmee(o),
             ],
           );
 
@@ -359,6 +412,7 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
             ).indexed)
               _CarteUrgente(
                 offre: o,
+                maintenant: ref.watch(maintenantJourneeProvider)(),
                 principale: i == 0,
                 enCours: _enCours.contains(o.seanceId),
                 sansReponse: _sansReponse.contains(o.seanceId),
@@ -383,6 +437,7 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
             ).indexed)
               _CarteUrgente(
                 offre: o,
+                maintenant: ref.watch(maintenantJourneeProvider)(),
                 preparation: true,
                 principale: ouvertes.isEmpty && i == 0,
                 enCours: _enCours.contains(o.seanceId),
@@ -423,7 +478,15 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
               : null,
           cartes: <Widget>[
             for (final OffreRemplacement o in vosRemplacements)
-              CarteRemplacement(offre: o, date: dateLisible(o.debut)),
+              _carteConfirmee(
+                o,
+                // Un seul bouton plein (K-56) : l'offre ouverte ou la
+                // preparation d'abord, sinon la porte de la plus proche.
+                principale:
+                    ouvertes.isEmpty &&
+                    preparations.isEmpty &&
+                    identical(o, vosRemplacements.first),
+              ),
           ],
         ),
       if (prises.isNotEmpty || pretsCollegues.isNotEmpty)
@@ -544,6 +607,7 @@ class _CartesEnColonnes extends StatelessWidget {
 class _CarteUrgente extends StatelessWidget {
   const _CarteUrgente({
     required this.offre,
+    required this.maintenant,
     this.preparation = false,
     this.close = false,
     required this.principale,
@@ -555,6 +619,9 @@ class _CarteUrgente extends StatelessWidget {
   });
 
   final OffreRemplacement offre;
+
+  /// L'heure de l'ecran : un cours du jour se dit « aujourd'hui ».
+  final DateTime maintenant;
 
   /// Le refus du serveur, en mots ; nul sinon.
   final String? refus;
@@ -602,7 +669,10 @@ class _CarteUrgente extends StatelessWidget {
               child: TexteSansCoupure(
                 preparation
                     ? titreRemplacementPreparation(offre.debut)
-                    : titreRemplacementUrgent(offre.debut),
+                    : titreRemplacementUrgent(
+                        offre.debut,
+                        maintenant: maintenant,
+                      ),
                 style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
               ),
             ),
