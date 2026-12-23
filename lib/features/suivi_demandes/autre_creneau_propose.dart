@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/port_suivi_demandes.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/etat_systeme.dart';
@@ -38,6 +39,62 @@ String ligneAutreCreneau(SuiviDemande d) {
     else if (fin != null)
       t.cy.famille.echeance(date: dateDansPhrase(fin)),
   ].join(' ');
+}
+
+/// « Autre créneau refusé par Bilal le mercredi 23 décembre : mardi à 18:00. »,
+/// ou `null` tant que la famille n'a pas repondu.
+String? ligneAutreCreneauRepondu(SuiviDemande d) {
+  final ContrePropositionFamille? c = d.autreCreneauRepondu;
+  final ReponseAutreCreneau? r = c?.reponse;
+  if (c == null || r == null) return null;
+  final k = t.cy.famille;
+  final String creneau = creneauPropose(c);
+  return switch ((r.par, r.le)) {
+    (final String par, final DateTime le) =>
+      r.acceptee
+          ? k.accepteePar(par: par, date: dateDansPhrase(le), creneau: creneau)
+          : k.refuseePar(par: par, date: dateDansPhrase(le), creneau: creneau),
+    _ =>
+      r.acceptee
+          ? k.accepteeCreneau(creneau: creneau)
+          : k.refuseeCreneau(creneau: creneau),
+  };
+}
+
+/// La demande [demandeId] a laquelle la famille a deja repondu, sinon `null`.
+SuiviDemande? demandeAutreCreneauRepondu(WidgetRef ref, String demandeId) {
+  if (ref.watch(portSuiviDemandesProvider) == null) return null;
+  for (final SuiviDemande d
+      in ref.watch(suiviDemandesProvider).value ?? const <SuiviDemande>[]) {
+    if (d.demandeId == demandeId && d.autreCreneauRepondu != null) return d;
+  }
+  return null;
+}
+
+/// La reponse deja donnee, dite sur la demande ; rien avant.
+class AutreCreneauRepondu extends ConsumerWidget {
+  /// Cree la phrase de la demande [demandeId].
+  const AutreCreneauRepondu({required this.demandeId, super.key});
+
+  /// La demande suivie.
+  final String demandeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final SuiviDemande? d = demandeAutreCreneauRepondu(ref, demandeId);
+    final String? ligne = d == null ? null : ligneAutreCreneauRepondu(d);
+    if (ligne == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: TexteSansCoupure(
+        ligne,
+        key: ValueKey<String>('autre-creneau-repondu-$demandeId'),
+        style: AppPalette.of(context).inkStrong.applyTo(
+          Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+        ),
+      ),
+    );
+  }
 }
 
 /// La carte qui porte le creneau propose et les deux reponses ; rien quand

@@ -241,6 +241,9 @@ class _CarteFrise extends ConsumerWidget {
           if (autre != null) ...<Widget>[
             Ecart.vLg,
             BlocContreProposition(demande: autre),
+          ] else ...<Widget>[
+            Ecart.vMd,
+            AutreCreneauRepondu(demandeId: frise.demandeId),
           ],
         ],
       ),

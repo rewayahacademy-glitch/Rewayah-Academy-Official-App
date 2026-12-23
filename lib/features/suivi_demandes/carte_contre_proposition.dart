@@ -88,10 +88,7 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final k = t.cy.famille;
-    final String creneau = creneauEnMots(<JourHeure>[
-      for (int i = 0; i < c.jours.length; i++)
-        JourHeure(jour: c.jours[i], heure: c.heures[i], minute: c.minuteAu(i)),
-    ]);
+    final String creneau = creneauPropose(c);
     final bool repondu = _retour != null && !_echec;
     return Column(
       key: ValueKey<String>('demande-contre-proposition-${d.demandeId}'),
@@ -180,4 +177,15 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
       ],
     );
   }
+}
+
+/// Les jours et les heures proposes, au milieu d'une phrase.
+String creneauPropose(ContrePropositionFamille c) {
+  final String s = creneauEnMots(<JourHeure>[
+    for (int i = 0; i < c.jours.length; i++)
+      JourHeure(jour: c.jours[i], heure: c.heures[i], minute: c.minuteAu(i)),
+  ]);
+  // Un nom de jour prend une minuscule en francais, pas en anglais.
+  if (LocaleSettings.currentLocale != AppLocale.fr || s.isEmpty) return s;
+  return s[0].toLowerCase() + s.substring(1);
 }

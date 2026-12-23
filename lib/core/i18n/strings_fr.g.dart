@@ -35295,6 +35295,18 @@ class Traductions$cy$famille$fr {
 	/// fr: 'Refuser ce créneau'
 	String get refuser => 'Refuser ce créneau';
 
+	/// fr: 'Autre créneau accepté par {par} le {date} : {creneau}.'
+	String accepteePar({required Object par, required Object date, required Object creneau}) => 'Autre créneau accepté par ${par} le ${date} : ${creneau}.';
+
+	/// fr: 'Autre créneau refusé par {par} le {date} : {creneau}.'
+	String refuseePar({required Object par, required Object date, required Object creneau}) => 'Autre créneau refusé par ${par} le ${date} : ${creneau}.';
+
+	/// fr: 'Autre créneau accepté : {creneau}.'
+	String accepteeCreneau({required Object creneau}) => 'Autre créneau accepté : ${creneau}.';
+
+	/// fr: 'Autre créneau refusé : {creneau}.'
+	String refuseeCreneau({required Object creneau}) => 'Autre créneau refusé : ${creneau}.';
+
 	/// fr: 'Accepter le créneau proposé pour {prenom}'
 	String accepterPour({required Object prenom}) => 'Accepter le créneau proposé pour ${prenom}';
 

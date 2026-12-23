@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/offres/contre_proposition_famille.dart';
 import 'package:rewayah_academy/core/offres/port_suivi_demandes.dart';
 import 'package:rewayah_academy/features/attente_classe/carte_suivi_attente.dart';
 import 'package:rewayah_academy/features/attente_classe/suivi_attente_page.dart';
+import 'package:rewayah_academy/features/suivi_demandes/autre_creneau_propose.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
@@ -136,6 +137,48 @@ void main() {
       expect(find.text(t.cy.famille.acceptee), findsNothing);
     },
   );
+
+  test('la reponse du serveur : qui, quoi, depuis quand', () {
+    SuiviDemande demande(Map<String, Object?> plus) => SuiviDemande(
+      demandeId: 'd1',
+      eleveId: 'e1',
+      prenom: 'Yusuf',
+      etape: EtapeDemande.envoyee,
+      creneau: creneauDeTest(),
+      fuseauIana: 'Europe/Paris',
+      contreProposition: ContrePropositionFamille.depuisJson(<String, Object?>{
+        'jours': <int>[2],
+        'heures_locales': <int>[18],
+        ...plus,
+      }),
+    );
+    final SuiviDemande refusee = demande(const <String, Object?>{
+      'reponse': 'refusee',
+      'repondu_le': '2026-12-23T12:00:00.000000Z',
+      'repondu_par': 'Bilal',
+    });
+    // Repondu : plus rien n'est demande, la reponse reste dite.
+    expect(refusee.contreProposition, isNull);
+    final String dit = ligneAutreCreneauRepondu(refusee)!;
+    expect(dit, contains('refusé par Bilal le mercredi 23 décembre'));
+    expect(dit, contains('mardi'));
+    expect(
+      ligneAutreCreneauRepondu(
+        demande(const <String, Object?>{'reponse': 'acceptee'}),
+      ),
+      startsWith('Autre créneau accepté'),
+    );
+    // Rien de repondu ; ou une reponse inconnue : rien n'est demande ni dit.
+    expect(
+      ligneAutreCreneauRepondu(demande(const <String, Object?>{})),
+      isNull,
+    );
+    final SuiviDemande inconnue = demande(const <String, Object?>{
+      'reponse': 'autre',
+    });
+    expect(inconnue.contreProposition, isNull);
+    expect(inconnue.autreCreneauRepondu, isNull);
+  });
 
   testWidgets('rien de propose : aucune carte', (WidgetTester tester) async {
     await _monter(tester, _Serveur(propose: false));

@@ -17677,6 +17677,10 @@ class _Traductions$cy$famille$ar extends Traductions$cy$famille$fr {
 	@override String echeance({required Object date}) => 'أجيبوا قبل ⁨${date}⁩.';
 	@override String get accepter => 'قبول هذا الموعد';
 	@override String get refuser => 'رفض هذا الموعد';
+	@override String accepteePar({required Object date, required Object par, required Object creneau}) => 'قُبل الموعد الآخر يوم ⁨${date}⁩ (الرد من ⁨${par}⁩): ⁨${creneau}⁩.';
+	@override String refuseePar({required Object date, required Object par, required Object creneau}) => 'رُفض الموعد الآخر يوم ⁨${date}⁩ (الرد من ⁨${par}⁩): ⁨${creneau}⁩.';
+	@override String accepteeCreneau({required Object creneau}) => 'قُبل الموعد الآخر: ⁨${creneau}⁩.';
+	@override String refuseeCreneau({required Object creneau}) => 'رُفض الموعد الآخر: ⁨${creneau}⁩.';
 	@override String accepterPour({required Object prenom}) => 'قبول الموعد المقترح لـ⁨${prenom}⁩';
 	@override String refuserPour({required Object prenom}) => 'رفض الموعد المقترح لـ⁨${prenom}⁩';
 	@override String get acceptee => 'قُبل الموعد. يتابع الطلب مساره بهذا الموعد.';

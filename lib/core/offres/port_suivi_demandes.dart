@@ -221,15 +221,18 @@ class ContrePropositionFamille {
     this.minutes = const <int>[],
     this.echeance,
     this.echeanceDepassee = false,
+    this.reponse,
   });
 
-  /// Lit la contre-proposition du serveur ; `null` sans jours lisibles, ou
-  /// deja repondue.
+  /// Lit la contre-proposition du serveur ; `null` sans jours lisibles.
   static ContrePropositionFamille? depuisJson(
     Object? brut, {
     Object? echeance,
   }) {
-    if (brut is! Map || brut['reponse'] != null) return null;
+    if (brut is! Map) return null;
+    final ReponseAutreCreneau? reponse = ReponseAutreCreneau.depuisJson(brut);
+    // Une reponse que l'application ne connait pas : rien a demander ni a dire.
+    if (brut['reponse'] != null && reponse == null) return null;
     final Object? jours = brut['jours'];
     final Object? heures = brut['heures_locales'];
     if (jours is! List || heures is! List || jours.isEmpty) return null;
@@ -252,6 +255,7 @@ class ContrePropositionFamille {
           : const <int>[],
       echeance: fin is String ? DateTime.tryParse(fin) : null,
       echeanceDepassee: brut['echeance_depassee'] == true,
+      reponse: reponse,
     );
   }
 
@@ -275,6 +279,38 @@ class ContrePropositionFamille {
 
   /// Vrai quand le delai est passe.
   final bool echeanceDepassee;
+
+  /// La reponse deja donnee ; nulle tant qu'elle est attendue.
+  final ReponseAutreCreneau? reponse;
+}
+
+/// La reponse de la famille a un autre creneau propose.
+@immutable
+class ReponseAutreCreneau {
+  /// Cree la reponse.
+  const ReponseAutreCreneau({required this.acceptee, this.le, this.par});
+
+  /// Lit la reponse portee par la contre-proposition [brut].
+  static ReponseAutreCreneau? depuisJson(Map<dynamic, dynamic> brut) {
+    final Object? valeur = brut['reponse'];
+    if (valeur != 'acceptee' && valeur != 'refusee') return null;
+    final Object? le = brut['repondu_le'];
+    final Object? par = brut['repondu_par'];
+    return ReponseAutreCreneau(
+      acceptee: valeur == 'acceptee',
+      le: le is String ? DateTime.tryParse(le) : null,
+      par: par is String && par.trim().isNotEmpty ? par.trim() : null,
+    );
+  }
+
+  /// Vrai quand la famille a accepte, faux quand elle a refuse.
+  final bool acceptee;
+
+  /// Quand (instant du serveur).
+  final DateTime? le;
+
+  /// Le prenom de la personne du foyer qui a repondu.
+  final String? par;
 }
 
 /// Une demande de creneau d'un eleve du foyer, et ou elle en est.
@@ -304,8 +340,14 @@ class SuiviDemande {
     Map<EtapeDemande, DateTime> jalons = const <EtapeDemande, DateTime>{},
     this.changement,
     this.priseEnCharge = false,
-    this.contreProposition,
-  }) : assert(
+    ContrePropositionFamille? contreProposition,
+  }) : contreProposition = contreProposition?.reponse == null
+           ? contreProposition
+           : null,
+       autreCreneauRepondu = contreProposition?.reponse == null
+           ? null
+           : contreProposition,
+       assert(
          debutCours == null || !debutCours.isUtc,
          'debutCours est une heure murale du fuseau du foyer, jamais UTC',
        ),
@@ -376,6 +418,9 @@ class SuiviDemande {
   /// CY-S1 : un autre creneau propose par la direction, en attente de la
   /// reponse de la famille.
   final ContrePropositionFamille? contreProposition;
+
+  /// L'autre creneau auquel la famille a deja repondu, avec sa reponse.
+  final ContrePropositionFamille? autreCreneauRepondu;
 }
 
 /// Le port du suivi des demandes de creneau du foyer connecte.

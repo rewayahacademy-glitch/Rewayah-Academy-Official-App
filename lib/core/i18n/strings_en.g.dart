@@ -16948,6 +16948,10 @@ class _Traductions$cy$famille$en extends Traductions$cy$famille$fr {
 	@override String echeance({required Object date}) => 'Answer before ${date}.';
 	@override String get accepter => 'Accept this slot';
 	@override String get refuser => 'Decline this slot';
+	@override String accepteePar({required Object par, required Object date, required Object creneau}) => '${par} accepted the other slot on ${date}: ${creneau}.';
+	@override String refuseePar({required Object par, required Object date, required Object creneau}) => '${par} declined the other slot on ${date}: ${creneau}.';
+	@override String accepteeCreneau({required Object creneau}) => 'Other slot accepted: ${creneau}.';
+	@override String refuseeCreneau({required Object creneau}) => 'Other slot declined: ${creneau}.';
 	@override String accepterPour({required Object prenom}) => 'Accept the slot proposed for ${prenom}';
 	@override String refuserPour({required Object prenom}) => 'Decline the slot proposed for ${prenom}';
 	@override String get acceptee => 'Slot accepted. The request goes on with this slot.';

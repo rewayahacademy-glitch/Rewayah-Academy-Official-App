@@ -281,6 +281,7 @@ class _Suivi extends StatelessWidget {
         // L'enfant ne repond pas a la place de son tuteur.
         if (!suivi.close && !chemins.espaceEnfant)
           AutreCreneauPropose(demandeId: suivi.demandeId),
+        if (!suivi.close) AutreCreneauRepondu(demandeId: suivi.demandeId),
         FriseAttente(
           suivi: suivi,
           apres: (int numero) => numero == 4 && enseignant != null
