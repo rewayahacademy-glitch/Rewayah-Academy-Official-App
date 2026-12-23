@@ -1725,6 +1725,7 @@
       "plusValablePhrase": "Demandez à la personne qui vous a invité de vous la renvoyer."
     },
     "erreurTropTot": "Un lien vient déjà de partir. Attendez un moment avant d'en demander un autre.",
+    "retourNonAbouti": "La connexion n'a pas abouti. Réessayez, ou demandez un nouveau lien.",
     "horsLigne": "Le lien ne peut pas partir pour l'instant. Réessayez quand la connexion sera revenue.",
     "controle": {
       "libelle": "Vérification de sécurité",
@@ -8755,7 +8756,6 @@
         "erreurTarif": "Un tarif nul rendrait le cours gratuit\u00a0: saisissez un montant supérieur à 0.",
         "erreurPlafond": "Le plafond horaire est sous la base ({base})\u00a0: saisissez au moins la base. Ces deux valeurs ne servent qu'aux versions d'avant le 19/10/2026.",
         "erreurClassesMax": "Le maximum est sous l'objectif ({objectif})\u00a0: saisissez au moins l'objectif.",
-        "erreurMinimum": "Le minimum dépasse la plus petite classe ({capacite})\u00a0: elle ne pourrait jamais ouvrir. Saisissez au plus cette capacité.",
         "erreurRemise": "La remise dépasse le tarif ({tarif})\u00a0: la mensualité deviendrait négative. Saisissez au plus ce montant.",
         "parHeure": "{montant} / h",
         "suffixeParHeure": "{symbole} / h",
@@ -8875,7 +8875,8 @@
         "capaciteDebutant": "Capacité d'une classe de débutants",
         "capaciteDebutantDetail": "Plus petite, pour suivre chaque débutant de près.",
         "minimum": "Minimum d'ouverture",
-        "minimumDetail": "En dessous, une classe ne s'ouvre pas et la direction en est alertée.",
+        "minimumDetail": "Le site et l'application lisent ce réglage.",
+        "minimumValeur": "Dans Configuration, Règles",
         "paiement": "Paiement",
         "paiementDetail": "Le moyen de paiement et le délai de conservation d'une place.",
         "railWeb": "Paiement web (Stripe)",

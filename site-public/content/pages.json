@@ -190,7 +190,7 @@
     },
     "/fr/familles": {
       "title": "Cours de Coran en ligne pour enfants, dès 6 ans | Rewayah",
-      "description": "Votre enfant suit trois séances par semaine avec le même enseignant, dans une classe de 5 élèves au plus. Vous suivez son parcours dans votre espace familial.",
+      "description": "Votre enfant suit trois séances par semaine avec le même enseignant, dans une classe de {ouverture} à {enfants} élèves. Vous suivez son parcours dans votre espace familial.",
       "h1": "Le Coran pour votre enfant",
       "intro": "Dès 6 ans, en petite classe, toujours avec le même enseignant. Et vous suivez tout depuis votre téléphone, où que vous soyez.",
       "sections": [
@@ -1541,7 +1541,7 @@
           "title": "Comment fonctionnent les classes de Rewayah Academy",
           "paragraphs": [
             "C’est sur ce principe que Rewayah Academy a construit ses classes. Chaque élève rejoint une classe stable, avec le même enseignant et le même horaire chaque semaine. La classe progresse ensemble, étape par étape, et chaque étape a une durée prévue et une date limite : le programme avance, il ne s’étire pas sans fin.",
-            "Pour les enfants et les adolescents, de 6 à 17 ans : trois séances d’une heure par semaine, dont cinq minutes de pause, dans une classe de 5 élèves au plus. Pour les adultes : trois séances d’une heure trente par semaine, dont dix minutes de pause, dans une classe de 6 élèves au plus. Une classe ouvre dès qu’il y a assez d’inscrits.",
+            "Pour les enfants et les adolescents, de 6 à 17 ans : trois séances d’une heure par semaine, dont cinq minutes de pause, dans une classe de {ouverture} à {enfants} élèves. Pour les adultes : trois séances d’une heure trente par semaine, dont dix minutes de pause, dans une classe de {ouverture} à {adultes} élèves. Une classe ouvre dès {ouverture} inscrits.",
             "Le débutant commence par les bases : les lettres, la lecture avec les voyelles, la lecture dans le Coran, puis les sourates courtes, d’Al-Fatiha à Az-Zalzalah. Pour un enfant, le parent peut entrer dans la séance en observateur silencieux, lorsque la classe est ouverte à l’observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Il reçoit après chaque séance le compte rendu de l’enseignant.",
             "Si cette manière ne vous convient pas, d’autres existent, tenues par d’autres personnes."
           ],
@@ -2196,7 +2196,7 @@
       "title": "Conditions d'utilisation et de vente | Rewayah Academy",
       "description": "Les règles d'utilisation du service et de vente des cours de Rewayah Academy.",
       "h1": "Conditions d'utilisation et de vente",
-      "intro": "Version 2026-11-v2, texte du 6 novembre 2026, mis à jour le 23 décembre 2026. Ces conditions s'appliquent dès que vous créez un compte ou que vous inscrivez un élève. Lisez-les en entier, elles sont courtes.",
+      "intro": "Version 2026-11-v2, texte du 6 novembre 2026. Ces conditions s'appliquent dès que vous créez un compte ou que vous inscrivez un élève. Lisez-les en entier, elles sont courtes.",
       "sections": [
         {
           "id": "s1",
@@ -2204,7 +2204,7 @@
           "paragraphs": [
             "Rewayah Academy propose des cours de Coran en visio. Chaque élève est placé dans une Classe : un petit nombre d'élèves, un horaire récurrent et un enseignant attitré.",
             "Il y a deux formules : la formule enfant, de 6 à 17 ans, et la formule adulte, à partir de 18 ans. Aucun mineur n'est placé dans une Classe d'adultes.",
-            "Une Classe ouvre quand assez d'élèves sont inscrits. Vous payez le premier mois avec votre demande ; il est gardé pour l'élève et ne commence qu'au premier cours. Il vous est rendu en entier si la Classe n'ouvre pas, ou si vous retirez votre demande avant."
+            "Une Classe ouvre quand assez d'élèves sont inscrits. Avant, vous êtes en liste d'attente et rien n'est facturé."
           ]
         },
         {
@@ -2292,7 +2292,7 @@
       "title": "Annulation et remboursement | Rewayah Academy",
       "description": "Arrêter, être remboursé, et ce qui se passe si un paiement n'arrive pas.",
       "h1": "Annulation et remboursement",
-      "intro": "Version 2026-11-v2, texte du 6 novembre 2026, mis à jour le 23 décembre 2026. Vous pouvez arrêter quand vous voulez. Voici ce qui est remboursé, ce qui ne l'est pas, et ce qui se passe si un paiement n'arrive pas.",
+      "intro": "Version 2026-11-v2, texte du 6 novembre 2026. Vous pouvez arrêter quand vous voulez. Voici ce qui est remboursé, ce qui ne l'est pas, et ce qui se passe si un paiement n'arrive pas.",
       "sections": [
         {
           "id": "s1",
@@ -2318,7 +2318,7 @@
           "paragraphs": [
             "Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe.",
             "Une séance annulée par l'académie ou par l'enseignant est remplacée.",
-            "Si la Classe n'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois payé avec la demande vous est rendu en entier."
+            "Si la Classe n'ouvre pas faute d'inscrits, rien n'est facturé."
           ]
         },
         {

@@ -1126,6 +1126,9 @@ class Traductions$connexion$fr {
 	/// fr: 'Un lien vient déjà de partir. Attendez un moment avant d'en demander un autre.'
 	String get erreurTropTot => 'Un lien vient déjà de partir. Attendez un moment avant d\'en demander un autre.';
 
+	/// fr: 'La connexion n'a pas abouti. Réessayez, ou demandez un nouveau lien.'
+	String get retourNonAbouti => 'La connexion n\'a pas abouti. Réessayez, ou demandez un nouveau lien.';
+
 	/// fr: 'Le lien ne peut pas partir pour l'instant. Réessayez quand la connexion sera revenue.'
 	String get horsLigne => 'Le lien ne peut pas partir pour l\'instant. Réessayez quand la connexion sera revenue.';
 
@@ -48485,9 +48488,6 @@ class Traductions$admin$finance$pol$fr {
 	/// fr: 'Le maximum est sous l'objectif ({objectif}) : saisissez au moins l'objectif.'
 	String erreurClassesMax({required Object objectif}) => 'Le maximum est sous l\'objectif (${objectif}) : saisissez au moins l\'objectif.';
 
-	/// fr: 'Le minimum dépasse la plus petite classe ({capacite}) : elle ne pourrait jamais ouvrir. Saisissez au plus cette capacité.'
-	String erreurMinimum({required Object capacite}) => 'Le minimum dépasse la plus petite classe (${capacite}) : elle ne pourrait jamais ouvrir. Saisissez au plus cette capacité.';
-
 	/// fr: 'La remise dépasse le tarif ({tarif}) : la mensualité deviendrait négative. Saisissez au plus ce montant.'
 	String erreurRemise({required Object tarif}) => 'La remise dépasse le tarif (${tarif}) : la mensualité deviendrait négative. Saisissez au plus ce montant.';
 
@@ -48809,8 +48809,11 @@ class Traductions$admin$finance$pol$fr {
 	/// fr: 'Minimum d'ouverture'
 	String get minimum => 'Minimum d\'ouverture';
 
-	/// fr: 'En dessous, une classe ne s'ouvre pas et la direction en est alertée.'
-	String get minimumDetail => 'En dessous, une classe ne s\'ouvre pas et la direction en est alertée.';
+	/// fr: 'Le site et l'application lisent ce réglage.'
+	String get minimumDetail => 'Le site et l\'application lisent ce réglage.';
+
+	/// fr: 'Dans Configuration, Règles'
+	String get minimumValeur => 'Dans Configuration, Règles';
 
 	/// fr: 'Paiement'
 	String get paiement => 'Paiement';

@@ -167,7 +167,7 @@
   },
   "/fr/familles": {
    "title": "Clases de Corán en línea para niños desde 6 años | Rewayah",
-   "description": "Su hijo sigue tres sesiones por semana con el mismo profesor, en una clase de 5 alumnos como máximo. Usted sigue su recorrido en su espacio familiar.",
+   "description": "Su hijo sigue tres sesiones por semana con el mismo profesor, en una clase de {ouverture} a {enfants} alumnos. Usted sigue su recorrido en su espacio familiar.",
    "h1": "El Corán para su hijo",
    "intro": "Desde los 6 años, en una clase reducida, siempre con el mismo profesor. Y usted lo sigue todo desde el teléfono, esté donde esté.",
    "sections": [
@@ -1518,7 +1518,7 @@
      "title": "Cómo funcionan las clases de Rewayah Academy",
      "paragraphs": [
       "Sobre este principio construyó Rewayah Academy sus clases. Cada alumno se une a una clase estable, con el mismo profesor y el mismo horario cada semana. La clase avanza unida, etapa por etapa, y cada etapa tiene una duración prevista y una fecha límite: el programa avanza, no se alarga sin fin.",
-      "Para niños y adolescentes, de 6 a 17 años: tres sesiones de una hora por semana, con cinco minutos de pausa, en una clase de 5 alumnos como máximo. Para adultos: tres sesiones de una hora y media por semana, con diez minutos de pausa, en una clase de 6 alumnos como máximo. Una clase se abre en cuanto hay suficientes inscritos.",
+      "Para niños y adolescentes, de 6 a 17 años: tres sesiones de una hora por semana, con cinco minutos de pausa, en una clase de {ouverture} a {enfants} alumnos. Para adultos: tres sesiones de una hora y media por semana, con diez minutos de pausa, en una clase de {ouverture} a {adultes} alumnos. Una clase se abre a partir de {ouverture} inscritos.",
       "El principiante empieza por las bases: las letras, la lectura con las vocales, la lectura en el Corán y, después, las suras cortas, de Al-Fatiha a Az-Zalzalah. En el caso de un niño, el padre o la madre puede entrar en la sesión como observador silencioso, cuando la clase está abierta a la observación: dos visitas de dos minutos como máximo por sesión, es decir, cuatro minutos como máximo. Después de cada sesión, recibe el informe del profesor.",
       "Si esta manera no le conviene, existen otras, a cargo de otras personas."
      ],
@@ -2173,7 +2173,7 @@
    "title": "Condiciones de uso y de venta | Rewayah Academy",
    "description": "Las reglas de uso del servicio y de venta de los cursos de Rewayah Academy.",
    "h1": "Condiciones de uso y de venta",
-   "intro": "Versión 2026-11-v2, texto del 6 de noviembre de 2026, actualizado el 23 de diciembre de 2026. Estas condiciones se aplican desde el momento en que usted crea una cuenta o inscribe a un alumno. Léalas completas, son breves.",
+   "intro": "Versión 2026-11-v2, texto del 6 de noviembre de 2026. Estas condiciones se aplican desde el momento en que usted crea una cuenta o inscribe a un alumno. Léalas completas, son breves.",
    "sections": [
     {
      "id": "s1",
@@ -2181,7 +2181,7 @@
      "paragraphs": [
       "Rewayah Academy ofrece cursos de Corán por videollamada. Cada alumno se coloca en una Clase: un pequeño número de alumnos, un horario recurrente y un profesor asignado.",
       "Hay dos fórmulas: la fórmula infantil, de 6 a 17 años, y la fórmula para adultos, a partir de 18 años. Ningún menor se coloca en una Clase de adultos.",
-      "Una Clase se abre cuando hay suficientes alumnos inscritos. Usted paga el primer mes con su solicitud; se guarda para el alumno y no empieza a contar hasta la primera sesión. Se le devuelve íntegro si la Clase no se abre, o si usted retira su solicitud antes."
+      "Una Clase se abre cuando hay suficientes alumnos inscritos. Antes, usted está en lista de espera y no se factura nada."
      ]
     },
     {
@@ -2269,7 +2269,7 @@
    "title": "Cancelación y reembolso | Rewayah Academy",
    "description": "Dejar el curso, obtener un reembolso y lo que ocurre si un pago no llega.",
    "h1": "Cancelación y reembolso",
-   "intro": "Versión 2026-11-v2, texto del 6 de noviembre de 2026, actualizado el 23 de diciembre de 2026. Puede dejarlo cuando quiera. Esto es lo que se reembolsa, lo que no, y lo que ocurre si un pago no llega.",
+   "intro": "Versión 2026-11-v2, texto del 6 de noviembre de 2026. Puede dejarlo cuando quiera. Esto es lo que se reembolsa, lo que no, y lo que ocurre si un pago no llega.",
    "sections": [
     {
      "id": "s1",
@@ -2295,7 +2295,7 @@
      "paragraphs": [
       "Una plaza no aprovechada no se reembolsa: está reservada para el alumno en una Clase fija.",
       "Una sesión cancelada por la academia o por el profesor se sustituye.",
-      "Si la Clase no se abre, o si usted retira su solicitud antes de la primera sesión, el primer mes pagado con la solicitud se le devuelve íntegro."
+      "Si la Clase no se abre por falta de inscritos, no se factura nada."
      ]
     },
     {

@@ -192,7 +192,7 @@ abstract final class DonneesFinanceDemo {
     capaciteEnfant: 5,
     capaciteAdulte: 6,
     capaciteDebutant: 4,
-    minimumOuverture: 3,
+    minimumOuverture: 4,
     classesObjectif: 3,
     classesMax: 4,
     joursConservationPlace: 14,
@@ -1252,7 +1252,9 @@ abstract final class DonneesFinanceDemo {
         nom: 'As-Salam',
         minutes: 360,
         capacite: p.capaciteAdulte,
-        eligibles: p.minimumOuverture,
+        // Trois eleves presents ce mois-la : un effectif de la demonstration, pas
+        // le minimum pour ouvrir une classe.
+        eligibles: 3,
         manques: const <Montant>[],
         adulte: true,
         type: TypeClasseRevenus.adultes,

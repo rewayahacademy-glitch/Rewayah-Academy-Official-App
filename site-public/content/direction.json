@@ -86,7 +86,7 @@
       "champ": "blanc",
       "gabarit": "etapes",
       "bande": {
-        "phrase": "Des classes de 5 enfants au plus, ou de 6 adultes au plus.",
+        "phrase": "Des classes de {ouverture} à {enfants} enfants, ou de {ouverture} à {adultes} adultes.",
         "sous": "Le premier mois se paie avec la demande. Il est gardé pour l’élève, ne commence qu’au premier cours, et vous est rendu en entier si la classe n’ouvre pas.",
         "fond": "lavande",
         "schema": {
@@ -104,7 +104,7 @@
             },
             {
               "titre": "La direction crée la classe",
-              "texte": "Dès qu’il y a assez d’inscrits. Sinon, votre premier mois vous est rendu en entier."
+              "texte": "Dès {ouverture} inscrits. Sinon, votre premier mois vous est rendu en entier."
             },
             {
               "titre": "La classe est complète",

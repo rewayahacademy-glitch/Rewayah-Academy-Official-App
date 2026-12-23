@@ -100,11 +100,13 @@ INSERT INTO public.groupes (id, teacher_id, etat, type_public, seuil_max, libell
   'francais', 'indetermine', 'debut_lettres', now() - interval '1 day'),
  (pg_temp.u('ca'), pg_temp.u('t1'), 'active', 'adulte', 5, 'H19D Adultes samedi', 6, 10, 'Europe/Paris',
   'francais', 'femmes', 'debut_lettres', now() - interval '1 day');
+-- A 3 h UTC, loin de l'heure des deux classes : l'heure du jour heurtait la seance du samedi quand le controle passait un
+-- mercredi entre 8 h et 10 h UTC (23/12/2026).
 INSERT INTO public.sessions (id, teacher_id, groupe_id, started_at, ended_at, status) VALUES
- (pg_temp.u('sk'), pg_temp.u('t1'), pg_temp.u('ck'), date_trunc('hour', now()) + interval '2 days',
-  date_trunc('hour', now()) + interval '2 days 1 hour', 'planned'),
- (pg_temp.u('sa'), pg_temp.u('t1'), pg_temp.u('ca'), date_trunc('hour', now()) + interval '3 days',
-  date_trunc('hour', now()) + interval '3 days 1 hour', 'planned');
+ (pg_temp.u('sk'), pg_temp.u('t1'), pg_temp.u('ck'), date_trunc('day', now()) + interval '2 days 3 hours',
+  date_trunc('day', now()) + interval '2 days 4 hours', 'planned'),
+ (pg_temp.u('sa'), pg_temp.u('t1'), pg_temp.u('ca'), date_trunc('day', now()) + interval '3 days 3 hours',
+  date_trunc('day', now()) + interval '3 days 4 hours', 'planned');
 
 -- Les eleves nes de l'acceptation ont une photo (sinon aucun placement ne peut aboutir).
 CREATE FUNCTION public.h19d_photo_auto() RETURNS trigger LANGUAGE plpgsql AS $$

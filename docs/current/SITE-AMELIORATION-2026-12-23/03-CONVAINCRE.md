@@ -8,17 +8,14 @@ Il répond maintenant à ces questions, dans cet ordre, dans les cinq langues.
 
 ## D'abord, ce qui est faux, bloqué ou à trancher
 
-1. **L'application dit encore l'inverse du site.** Ses Conditions (partie 1) et sa page Annulation (partie 3) écrivent « rien n'est facturé » avant
-   l'ouverture de la classe. La règle en vigueur est : le premier mois se paie avec la demande, et il est rendu en entier si la classe n'ouvre pas.
-   Le site le dit ; l'application est à corriger, dans ses trois langues. Ce n'est pas ma zone.
-2. **Le nombre qui ouvre une classe a deux valeurs.** Le réglage du directeur dit 4 ; ce que la base donne au site dit 3, comme les affiches du 29/11.
-   Le site n'annonce donc plus ce nombre : il dit la taille maximale, 5 enfants ou 6 adultes, qui ne change pas. La base est à aligner.
-3. **Deux phrases juridiques ont changé sur le site, à relire avant la fusion.** Conditions, partie 1 : « Avant, vous êtes en liste d'attente et rien
-   n'est facturé » devient « Vous payez le premier mois avec votre demande ; il est gardé pour l'élève et ne commence qu'au premier cours. Il vous est
-   rendu en entier si la Classe n'ouvre pas, ou si vous retirez votre demande avant. » Annulation, partie 3 : même règle, en une phrase. Les deux pages
-   disent « mis à jour le 23 décembre 2026 ».
-4. **Le prénom d'un des fondateurs** s'écrit de deux façons, sur le site et sur les affiches (question O-21 du registre de la marque). Pas changé.
-5. **Pas prouvé** : un vrai téléphone, le site en production, et la lecture de l'arabe par une personne arabophone.
+1. **Les Conditions et la page Annulation disent encore « rien n'est facturé »** avant l'ouverture de la classe, sur le site et dans l'application.
+   La règle en vigueur est : le premier mois se paie avec la demande, et il est rendu en entier si la classe n'ouvre pas. La correction existe, pour
+   les deux à la fois : la demande #1068, qui attend l'accord du directeur sur ses phrases. Ce lot ne touche donc pas aux pages juridiques. Les autres
+   pages du site disent déjà la vraie règle.
+2. **Le nombre qui ouvre une classe : réglé.** Il avait deux valeurs, 4 dans le réglage du directeur et 3 dans ce que la base donnait au site. Depuis
+   #1067, le site lit le réglage, et ce lot aussi : « de 4 à 5 élèves », « dès 4 inscrits ». Si le directeur change le réglage, toutes les pages suivent.
+3. **Le prénom d'un des fondateurs** s'écrit de deux façons, sur le site et sur les affiches (question O-21 du registre de la marque). Pas changé.
+4. **Pas prouvé** : un vrai téléphone, le site en production, et la lecture de l'arabe par une personne arabophone.
 
 ## Ce qui bouge par rapport au site actuel
 
@@ -35,7 +32,6 @@ Il répond maintenant à ces questions, dans cet ordre, dans les cinq langues.
 | Cours | Une date limite, sans jamais dire la durée | Une section « Combien de temps pour les bases ? » : 37, 28, 24 ou 15 semaines selon l'âge, avec la date limite | Durées décidées le 14/10 ; dites comme une durée prévue, jamais une promesse |
 | Familles | Trois sections | Trois de plus : les enseignants et les enseignantes, écouter une séance, ce qu'il faut à la maison | Trois questions sans réponse |
 | Comment ça marche | Quatre étapes qui oubliaient que la direction lit la demande et l'accepte | Les quatre vraies étapes : répondre aux questions, la direction répond, choisir ses jours et payer le premier mois, rejoindre la classe | Conforme à l'application. Un dessin nouveau (voir plus bas) |
-| Toutes, taille des classes | « 3 à 5 », « 3 à 6 », « dès trois inscrits » | « 5 élèves au plus », « 6 élèves au plus » | Voir le point 2 plus haut |
 | Tarifs | « À savoir avant de commander », en paragraphes juridiques ; trois remises, puis une seule dessous | « Avant de payer », en points courts ; un lien WhatsApp et un lien vers les Conditions ; les quatre remises sur une rangée | Rassurer au moment de payer |
 | L'académie, et le pied de toutes les pages | « La société exploitante », « Société n° » | « Une institution immatriculée », « Institution immatriculée au Royaume-Uni, n° 16624644 » | Règle des affiches : « institution », jamais « société » |
 | Aide | Six réponses | Treize, de l'inscription à l'arrêt : premier mois, durée, heure, appareil, absence, remplacement, observation | Une réponse avant d'avoir à écrire |
@@ -55,9 +51,9 @@ Rien d'autre ne change de place. Les prix, les remises et les délais sont toujo
 
 - Captures avant et après : `captures/lot-3/`. « Avant » est le site avec les lots 1 et 2. Les avis qu'on y voit sont marqués « Avis d'essai » : ils ne
   servent qu'à montrer la mise en page, et ne sont écrits nulle part dans le site.
-- 228 tests du site réussis, dont douze nouveaux : les durées sont celles de la décision, dans les cinq langues ; aucune page ne dit plus « rien n'est
-  facturé » ni ne promet une ouverture « dès trois inscrits » ; le prix d'une séance tombe au centime sur la décision ; la note ne s'affiche qu'à partir de
-  cinq avis.
+- 229 tests du site réussis, dont douze nouveaux : les durées sont celles de la décision, dans les cinq langues ; aucune page ne dit plus « rien n'est
+  facturé » (les deux pages juridiques seront contrôlées d'elles-mêmes dès que #1068 sera en ligne) ; le prix d'une séance tombe au centime sur la
+  décision ; la note ne s'affiche qu'à partir de cinq avis.
 - Les avis arrivés après la mise en ligne : la note, les étoiles et les cartes se mettent à jour seules, vérifié en français et en arabe avec cinq, trois et
   zéro avis.
 - Accessibilité (axe), vingt pages dans les cinq langues, au téléphone et sur ordinateur : aucune violation.
