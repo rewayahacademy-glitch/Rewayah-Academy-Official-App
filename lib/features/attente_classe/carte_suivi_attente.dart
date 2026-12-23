@@ -16,11 +16,13 @@ import 'package:go_router/go_router.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/attente_classe/modele_attente.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/offres/port_suivi_demandes.dart' show SuiviDemande;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pile_cartes.dart';
+import '../suivi_demandes/autre_creneau_propose.dart';
 import 'libelles_attente.dart';
 import 'suivi_attente_page.dart' show CheminsAttente;
 
@@ -131,12 +133,36 @@ class CarteSuiviAttente extends ConsumerWidget {
                         GoRouter.maybeOf(context)
                             ?.go(chemins.detail(s.demandeId)),
                   ),
-                  child: TexteSansCoupure(
-                    ligneCarte(s),
-                    key: ValueKey<String>('carte-attente-ligne-${s.demandeId}'),
-                    style: palette.inkStrong.applyTo(
-                      textes.bodyMedium ?? const TextStyle(),
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      TexteSansCoupure(
+                        ligneCarte(s),
+                        key: ValueKey<String>(
+                          'carte-attente-ligne-${s.demandeId}',
+                        ),
+                        style: palette.inkStrong.applyTo(
+                          textes.bodyMedium ?? const TextStyle(),
+                        ),
+                      ),
+                      // Une reponse attendue se lit des l'accueil ; elle se
+                      // donne dans le suivi.
+                      if (!chemins.espaceEnfant)
+                        if (demandeAvecAutreCreneau(ref, s.demandeId)
+                            case final SuiviDemande d) ...<Widget>[
+                          Ecart.vSm,
+                          TexteSansCoupure(
+                            ligneAutreCreneau(d),
+                            key: ValueKey<String>(
+                              'carte-attente-autre-creneau-${s.demandeId}',
+                            ),
+                            style: palette.inkWarning.applyTo(
+                              textes.titleSmall ?? const TextStyle(),
+                            ),
+                          ),
+                        ],
+                    ],
                   ),
                 ),
           ],
