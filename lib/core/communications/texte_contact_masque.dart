@@ -91,8 +91,7 @@ class _PastilleMasque extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color encre =
-        style.color ?? DefaultTextStyle.of(context).style.color!;
+    final Color encre = style.color ?? DefaultTextStyle.of(context).style.color!;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: encre.withValues(alpha: 0.14),
