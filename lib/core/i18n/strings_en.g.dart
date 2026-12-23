@@ -341,10 +341,10 @@ class _Traductions$salle$en extends Traductions$salle$fr {
 	@override String get seulEnseignantTutoie => 'Your teacher has not arrived yet';
 	@override String get seulEnseignantDetailTutoie => 'Stay on this screen: the session starts as soon as your teacher enters.';
 	@override String attenteDe({required Object deNom}) => 'Waiting for ${deNom}';
-	@override String get seulEleve => 'Your student has not arrived yet';
+	@override String get seulEleve => 'No one is here yet';
 	@override String get voirVideoEnGrand => 'See the video larger';
 	@override String get revenirALaPage => 'Back to the page';
-	@override String get seulEleveDetail => 'Stay on this screen. You will see them appear.';
+	@override String get seulEleveDetail => 'Stay on this screen: your students will appear here.';
 	@override String get seulEleveInterrompu => 'Your student\'s connection is lost';
 	@override String get seulEleveInterrompuDetail => 'They may come back on their own. Stay on this screen.';
 	@override String get seulObservation => 'No one has entered this room yet';
@@ -10868,6 +10868,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String preparerSeanceLecteur({required Object classe}) => 'Prepare the session ${classe}';
 	@override String get derniereSeance => 'Last session';
 	@override String get rejoindreSalle => 'Join the room';
+	@override String commenceDepuis({required Object duree}) => 'Your session started ${duree} ago.';
 	@override String rejoindreSalleLecteur({required Object classe}) => 'Join the room of class ${classe}';
 	@override String get remplirCahier => 'Fill in the handover notebook';
 	@override String remplirCahierLecteur({required Object classe}) => 'Fill in the handover notebook of class ${classe}';
@@ -10906,6 +10907,8 @@ class _Traductions$enseignant$remplacements$en extends Traductions$enseignant$re
 	@override String secondes({required Object n}) => '${n} s';
 	@override String get contexte => 'Priority goes to a teacher of the same gender as the class, then one who speaks its language; otherwise, the first available, because a replacement is temporary.';
 	@override String urgentTitre({required Object jour, required Object heure}) => 'Urgent replacement: ${jour} ${heure}';
+	@override String urgentAujourdhui({required Object heure}) => 'Urgent replacement: today at ${heure}';
+	@override String urgentDemain({required Object heure}) => 'Urgent replacement: tomorrow at ${heure}';
 	@override String get urgentPhrase => 'A teacher is absent. Take this session in their place: you will be paid for it after approval at the end of the month.';
 	@override String get vosRemplacements => 'Your replacements';
 	@override String get prisTitre => 'Already taken by a colleague';
@@ -19296,6 +19299,7 @@ class _Traductions$salle$fin$enseignant$en extends Traductions$salle$fin$enseign
 	// Translations
 	@override String get terminee => 'Ended';
 	@override String get phrase => 'The end-of-session check is waiting for you. As long as it is missing, the month\'s pay waits.';
+	@override String get phraseSansEleve => 'No student came, so there is nothing to write.';
 	@override String get recapitulatif => 'Session summary';
 	@override String get fin => 'End';
 	@override String connectes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,

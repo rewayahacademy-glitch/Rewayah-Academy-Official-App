@@ -34,7 +34,6 @@ class TimelineRow extends StatelessWidget {
     final AppInkColor encres = palette.encreSecondaireSur(
       palette.surfaceCanvas,
     );
-    final int minutes = entree.duree.inMinutes;
 
     // Une seance se lit d'un tenant : plage, libelle, eleves et duree (W-243).
     return MergeSemantics(
@@ -71,9 +70,8 @@ class TimelineRow extends StatelessWidget {
           Ecart.hSm,
           Text(
             // DUREE-INSECABLE-1 : « 45 min » jamais scinde.
-            LibellesGroupe.insecable(
-              t.commun.formats.minutes(minutes: '$minutes'),
-            ),
+            // La meme ecriture que la carte de la seance : « 1 h 30 ».
+            LibellesGroupe.dureeSeule(entree.duree),
             style: encres.applyTo(textes.bodySmall ?? const TextStyle()),
           ),
         ],

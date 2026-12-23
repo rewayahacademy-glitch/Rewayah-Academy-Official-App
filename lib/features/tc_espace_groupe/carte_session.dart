@@ -545,7 +545,11 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
       );
       contenu = <Widget>[
         if (detail != null) ...<Widget>[
-          _LigneEtat(etat: e.etat, texte: detail),
+          // La largeur de ses mots, jamais celle de la carte.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _LigneEtat(etat: e.etat, texte: detail),
+          ),
           Ecart.vLg,
         ],
         if (mobile) action else _EnFin(child: action),
@@ -589,6 +593,8 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
             ),
           ),
         ),
+        // 16 sous la phrase, comme tout bouton sous ce qu'il concerne (R20).
+        if (e.reessayer && widget.onReessayer != null) Ecart.vLg,
         if (e.reessayer && widget.onReessayer != null)
           if (mobile)
             ActionPrincipale(

@@ -35,7 +35,7 @@ visio, deux navigateurs), avec des comptes d'essai. Tailles 390, 1280 et 1440 ; 
 | A7 | En arabe, dans la salle, l'horloge dit « تبدأ في » et s'arrête là : l'heure manque. | Moyen | Montrer l'heure | 08 |
 | A8 | Trois élèves attendus : la pancarte dit « Vos élèves ne sont pas encore en classe », juste dessous « Votre élève n'est pas encore arrivé ». | Moyen | Le pluriel quand la classe a plusieurs élèves | 04 |
 | A9 | Après être sorti, la première ligne du récapitulatif est une icône de livre, sans rien à côté. Le titre est écrit deux fois. | Moyen | Le nom de la classe, ou pas de ligne | 02 |
-| A10 | Sans connexion, la phrase touche le bouton « Réessayer ». On me propose aussi de signaler mon absence, ce qui ne peut pas partir. | Moyen | L'espace normal ; pas de geste impossible | 09 |
+| A10 | Sans connexion, la phrase touche le bouton « Réessayer ». On me propose aussi de signaler mon absence, ce qui ne peut pas partir. | Moyen | L'espace normal | 09 |
 | A11 | La bande verte « Séance en direct » s'étire sur toute la largeur pour quatre mots, sous une pastille et un titre qui disent la même chose. | Moyen | Une pastille à la taille de ses mots, avec le seul temps restant | 03 |
 | A12 | La même durée s'écrit « 1 h 30 » à gauche et « 90 min » à droite. | Léger | Une seule façon | 12 |
 | A13 | « 1 cours donné aujourd'hui » alors que la salle est encore ouverte. | Léger | Compter après la fermeture | (texte lu) |
@@ -62,3 +62,27 @@ visio, deux navigateurs), avec des comptes d'essai. Tailles 390, 1280 et 1440 ; 
 1. **Micro à l'entrée** (B1) : la règle du 25/10 et les interrupteurs du 15/12 se contredisent.
 2. **Cahier avant prochain cours** (B4) : la règle actuelle est écrite dans le code (« obligatoire : il passe avant la
    suivante, tant que la salle de la suivante n'est pas ouverte »). Je la crois mauvaise pour qui enchaîne deux classes.
+
+## Réponses du pilote (23/12/2026)
+
+- **B1 : oui, pour l'enseignant seulement.** Ses interrupteurs d'avant la classe sont son geste ; l'état se lit en une phrase à
+  l'entrée ; s'il n'a touché à rien, rien ne s'ouvre ; rien ne change pour l'élève.
+- **B4 : oui** : le prochain cours d'abord, le cahier dans « À terminer », sans que son rappel se perde.
+- **B5 : oui sur le principe.** B3, B4 et B5 déplacent des choses : maquette et tableau « Ce qui bouge » dans une PR à part ;
+  rien ne se fusionne sans le oui du directeur.
+- **L'argent (A2)** : vérifié, la base ne retient rien. Un point n'est attendu que si la séance est finie **et** qu'un élève au
+  moins était présent (`point_seance_attendu`, lu par la paie). Seul le texte était faux.
+
+## État des défauts A (lot 1)
+
+| N° | État | À savoir |
+| :-- | :-- | :-- |
+| A1, A2, A3, A5, A6, A7, A8, A9, A12, A13, A14, A15, A17, A18 | Corrigé, rejoué dans la copie locale ou testé | Rien n'est prouvé en production |
+| A4 | Corrigé pour l'enseignant et la famille | La question se repose à l'ouverture suivante |
+| A10 | Espace corrigé | « Signaler mon absence » reste proposé hors ligne : la feuille dit déjà honnêtement que rien n'est parti, et le cacher sur une coupure d'une seconde gênerait plus |
+| A11 | Bande ramenée à la taille de ses mots ; en retard, elle est remplacée par la phrase | « En direct » reste écrit dans le titre et la pastille : l'enlever est un choix de dessin |
+| A16 | **NON FAIT, mon erreur** | La barre grise est la planche de l'étagère, voulue (« supports en étagère ») |
+
+**À vérifier ailleurs.** A7 vient d'un défaut du moteur web : une ligne arabe qui ne doit pas passer à la ligne et contient un
+isolat bidi (l'heure, un nom) y passe quand même, et la fin disparaît. Corrigé dans le chrono seulement ; d'autres
+étiquettes d'une seule ligne peuvent avoir le même défaut.

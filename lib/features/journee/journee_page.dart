@@ -55,7 +55,8 @@ import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/i18n/elision.dart';
-import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
+import '../../core/i18n/isolat_bidi.dart'
+    show enTeteArabe, isolerSens, phraseAvecValeur;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/lieu/ligne_ecart_ville.dart';
@@ -448,24 +449,51 @@ class _Corps extends ConsumerWidget {
     );
     final bool sansClasse = classes.hasValue && classes.requireValue.isEmpty;
 
+    // La seance dont le bouton agit maintenant (salle ouverte, cahier manquant,
+    // a venir, cahier depose), pas seulement la suivante.
+    final CarteSeanceEnseignant? carte = ref.watch(
+      carteSeanceEnseignantProvider(maintenant),
+    );
+    // Une seance prise en remplacement : le serveur le dit (tableau commun), ou
+    // l'acceptation de cette ouverture.
+    final bool enRemplacement =
+        carte != null &&
+        (confirmes.any(
+              (OffreRemplacement o) => o.seanceId == carte.seance.id,
+            ) ||
+            (lectureOffres.value ?? const <OffreCommune>[]).any(
+              (OffreCommune c) =>
+                  c.etat == EtatOffreCommune.priseParMoi &&
+                  c.offre.seanceId == carte.seance.id,
+            ));
+
     return _Composition(
       // Le remplacement urgent passe avant tout.
       urgent: offres.isEmpty
           ? null
           : _BandeauUrgent(
               offres: offres,
+              maintenant: maintenant,
               lumiere: lumiere(MotifEnseignant.remplacement),
             ),
       bienvenue: sansClasse ? const CarteBienvenueEquipe() : null,
       prochaine: _CarteProchaineSeance(
-        // La seance dont le bouton agit maintenant (salle ouverte, cahier
-        // manquant, a venir, cahier depose), pas seulement la suivante.
-        carte: ref.watch(carteSeanceEnseignantProvider(maintenant)),
+        carte: carte,
+        enRemplacement: enRemplacement,
         maintenant: maintenant,
       ),
       // Trois au plus, les plus proches d'abord ; au dela, « Voir tout » sous
       // la troisieme.
-      remplacements: _cartesRemplacements(trierRemplacements(confirmes)),
+      // Celui que la grande carte montre deja ne se repete pas dessous.
+      remplacements: _cartesRemplacements(
+        trierRemplacements(<OffreRemplacement>[
+          for (final OffreRemplacement o in confirmes)
+            if (o.seanceId != carte?.seance.id) o,
+        ]),
+        horloge: ref.watch(maintenantJourneeProvider),
+        rejoindre: (String seance, String groupe) =>
+            entrerEnSalle(GoRouter.of(context), seance, groupe),
+      ),
       // Chaque seance reportee de l'enseignant, avec la date proposee ; rien
       // quand il n'y en a pas.
       nouvellesDates: blocNouvellesDates(ref),
@@ -473,6 +501,7 @@ class _Corps extends ConsumerWidget {
         journee: journee,
         prochain: dominant,
         maintenant: maintenant,
+        salleOuverte: carte?.cta.etat == EtatCtaSeance.rejoindre,
       ),
       aTerminer: aTerminer.isEmpty && points.isEmpty
           ? null
@@ -611,22 +640,29 @@ List<OffreRemplacement> trierRemplacements(List<OffreRemplacement> offres) =>
 
 /// Les tuiles de remplacement de la Journee : [maximumRemplacements] au plus ;
 /// au dela, la derniere porte « Voir tout » vers la liste entiere.
-List<Widget> _cartesRemplacements(List<OffreRemplacement> tries) {
+List<Widget> _cartesRemplacements(
+  List<OffreRemplacement> tries, {
+  required DateTime Function() horloge,
+  required void Function(String seance, String groupe) rejoindre,
+}) {
+  CarteRemplacement carte(OffreRemplacement o) => CarteRemplacement(
+    offre: o,
+    date: dateLisible(o.debut),
+    horloge: horloge,
+    onRejoindre: switch (o.groupeId) {
+      null => null,
+      final String groupe => () => rejoindre(o.seanceId, groupe),
+    },
+  );
   final int montres = tries.length < maximumRemplacements
       ? tries.length
       : maximumRemplacements;
   return <Widget>[
     for (int i = 0; i < montres; i++)
       if (i == montres - 1 && tries.length > maximumRemplacements)
-        _AvecVoirTousRemplacements(
-          nombre: tries.length,
-          child: CarteRemplacement(
-            offre: tries[i],
-            date: dateLisible(tries[i].debut),
-          ),
-        )
+        _AvecVoirTousRemplacements(nombre: tries.length, child: carte(tries[i]))
       else
-        CarteRemplacement(offre: tries[i], date: dateLisible(tries[i].debut)),
+        carte(tries[i]),
   ];
 }
 
@@ -791,6 +827,7 @@ EmplacementEntree emplacementJournee(
   EtatAbsence? absence,
   bool parSeance = false,
   bool essaiSeulement = false,
+  Duration? retard,
 }) {
   // Une absence declaree (hors « Demande annulee », ou l'enseignant assure de
   // nouveau la seance) ne laisse que « Voir la Classe ».
@@ -798,7 +835,17 @@ EmplacementEntree emplacementJournee(
   if (base.reessayer || base.etat == EtatEntree.preparation) {
     return base;
   }
-  final String? contexte = base.estBouton ? base.detail : base.libelle;
+  // Le cours a commence sans l'enseignant : l'heure de debut passee se dit, a la
+  // place du calme « Seance en direct » (la pastille le dit deja).
+  final bool enRetard = retard != null && retard.inMinutes >= 1;
+  final String? contexte = enRetard
+      ? phraseAvecValeur(
+          (String d) => t.enseignant.journee.commenceDepuis(duree: d),
+          LibellesGroupe.dureeLisible(retard),
+        )
+      : base.estBouton
+      ? base.detail
+      : base.libelle;
   final EtatCtaSeance voulu = absent ? EtatCtaSeance.voirClasse : cta;
   final bool essai = essaiSeulement && voulu == EtatCtaSeance.rejoindre;
   final (String libelle, String lecteur, String? detail) = switch (voulu) {
@@ -866,7 +913,11 @@ EmplacementEntree emplacementJournee(
   }
   return EmplacementEntree(
     role: base.role,
-    etat: voulu.aCompleter ? EtatEntree.terminee : base.etat,
+    etat: voulu.aCompleter
+        ? EtatEntree.terminee
+        : enRetard && voulu == EtatCtaSeance.rejoindre
+        ? EtatEntree.attente
+        : base.etat,
     forme: FormeEntree.bouton,
     libelle: libelle,
     libelleLecteur: lecteur,
@@ -880,9 +931,18 @@ EmplacementEntree emplacementJournee(
 /// La carte « Prochaine seance » : peu de choses (E12), un seul emplacement
 /// (E11), au style de la carte de seance CL-4.
 class _CarteProchaineSeance extends ConsumerWidget {
-  const _CarteProchaineSeance({required this.carte, required this.maintenant});
+  const _CarteProchaineSeance({
+    required this.carte,
+    required this.maintenant,
+    this.enRemplacement = false,
+  });
 
   final CarteSeanceEnseignant? carte;
+
+  /// La seance d'un collegue, prise en remplacement : la pastille le dit, et
+  /// l'absence ne s'y declare pas (seul le titulaire le peut).
+  final bool enRemplacement;
+
   final DateTime maintenant;
 
   @override
@@ -937,6 +997,7 @@ class _CarteProchaineSeance extends ConsumerWidget {
         declaration != null &&
         absence == null &&
         !enCours &&
+        !enRemplacement &&
         !cours.aCreer &&
         cours.statut == StatutSeance.planifiee &&
         cours.debut.isAfter(maintenant);
@@ -997,6 +1058,15 @@ class _CarteProchaineSeance extends ConsumerWidget {
       cta: cta.etat,
       essaiSeulement: cta.essaiSeulement,
       absence: absence,
+      // Le serveur ouvre la seance quand l'enseignant y entre : passe l'heure,
+      // une seance encore prevue dit qu'il n'y est pas.
+      retard:
+          enCours &&
+              (cours.statut == StatutSeance.planifiee ||
+                  cours.statut == StatutSeance.preflight) &&
+              maintenant.isBefore(cours.fin)
+          ? maintenant.difference(cours.debut)
+          : null,
       // La regle de CETTE seance, rendue par le serveur.
       parSeance:
           ref
@@ -1040,6 +1110,12 @@ class _CarteProchaineSeance extends ConsumerWidget {
                   style: textes.titleLarge ?? const TextStyle(),
                 ),
               ),
+              if (enRemplacement)
+                StatusPill(
+                  key: const ValueKey<String>('journee-carte-remplacement'),
+                  libelle: t.enseignant.classes.remplacement,
+                  ton: TonEtat.accent,
+                ),
               if (enCours)
                 const PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
             ],
@@ -1472,7 +1548,11 @@ class _MaJournee extends StatelessWidget {
     required this.journee,
     required this.prochain,
     required this.maintenant,
+    this.salleOuverte = false,
   });
+
+  /// Une salle est encore ouverte : la journee n'est pas « donnee ».
+  final bool salleOuverte;
 
   final List<EntreeJournee> journee;
   final SeanceEnseignant? prochain;
@@ -1486,6 +1566,7 @@ class _MaJournee extends StatelessWidget {
         .where((EntreeJournee entree) => entree.sorte == SorteEntree.cours)
         .toList(growable: false);
     final bool finie =
+        !salleOuverte &&
         cours.isNotEmpty &&
         cours.every((EntreeJournee entree) => !maintenant.isBefore(entree.fin));
 
@@ -2163,9 +2244,14 @@ class _AlertesUtiles extends StatelessWidget {
 /// a l'ecran commun des remplacements, la ou l'offre s'accepte (premier arrive,
 /// premier servi) ; aucun bouton plein ici (K-56).
 class _BandeauUrgent extends StatelessWidget {
-  const _BandeauUrgent({required this.offres, this.lumiere});
+  const _BandeauUrgent({
+    required this.offres,
+    required this.maintenant,
+    this.lumiere,
+  });
 
   final List<OffreRemplacement> offres;
+  final DateTime maintenant;
 
   /// La lumiere « remplacement », ou `null`.
   final NatureHalo? lumiere;
@@ -2184,7 +2270,7 @@ class _BandeauUrgent extends StatelessWidget {
               surface: palette.washAlert,
               lien: true,
               libelleSemantique:
-                  '${titreRemplacementUrgent(offre.debut)}. ${offre.classe}',
+                  '${titreRemplacementUrgent(offre.debut, maintenant: maintenant)}. ${offre.classe}',
               onPress: () => unawaited(
                 GoRouter.of(context).push<void>(Routes.enseignantRemplacements),
               ),
@@ -2196,7 +2282,10 @@ class _BandeauUrgent extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         TexteSansCoupure(
-                          titreRemplacementUrgent(offre.debut),
+                          titreRemplacementUrgent(
+                            offre.debut,
+                            maintenant: maintenant,
+                          ),
                           style: palette.washAlert.applyTo(
                             textes.titleSmall ?? const TextStyle(),
                           ),
