@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../auth/retour_application.dart' show terminerRetourConnexion;
 import '../domain/enums.dart';
 import '../observabilite/journal_dev.dart';
 import '../observabilite/supervision.dart';
@@ -70,11 +71,19 @@ class SourceSessionSupabase implements SourceSession {
     // serveur laissait l'ecran sur « Lien envoye », et le code retape etait
     // refuse. L'erreur est journalisee, le flux continue.
     await for (final AuthState evenement
-        in _client.auth.onAuthStateChange.handleError(
-          journaliserErreurFluxSession,
-        )) {
-      yield await _resoudre(evenement.session);
+        in _client.auth.onAuthStateChange.handleError(_surErreur)) {
+      final SessionState etat = await _resoudre(evenement.session);
+      if (evenement.session != null) terminerRetourConnexion(ouverte: true);
+      yield etat;
     }
+  }
+
+  /// Une erreur du flux : journalisee, et dite par la page de connexion quand
+  /// c'est le retour du navigateur qui echoue. Un code deja echange (la page du
+  /// site rouvre l'application une seconde fois) ne dit rien : la session est la.
+  void _surErreur(Object erreur, [StackTrace? trace]) {
+    journaliserErreurFluxSession(erreur, trace);
+    terminerRetourConnexion(ouverte: _client.auth.currentSession != null);
   }
 
   @override

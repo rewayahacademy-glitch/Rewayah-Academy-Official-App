@@ -7,11 +7,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../cache/secure/stockage_securise.dart'
     show AppareilMemorise, MemoireAppareil, memoireAppareilProvider;
 import '../i18n/strings.g.dart';
-import '../magasin/version_magasin.dart';
 import '../observabilite/journal_dev.dart';
 import '../session/claims_jwt.dart';
 import '../session/client_http_garde.dart' show retenirRevocation;
 import 'adresse_retour.dart';
+import 'retour_application.dart';
 
 /// Ce que l'application sait faire de l'authentification.
 ///
@@ -75,17 +75,16 @@ class ServiceAuthSupabase implements ServiceAuth {
   /// elle, Supabase retombe sur son propre « Site URL » : une valeur reglee une
   /// fois dans un tableau de bord, invisible depuis le depot, et qui renvoie
   /// tout le monde au meme endroit quel que soit le domaine d'ou l'on est parti
-  /// -- une preproduction comprise. Dans l'application d'un magasin, il n'y a pas
-  /// d'origine servie : le lien ramene a l'adresse publique, que le telephone
-  /// ouvre dans l'application une fois le lien verifie (MAGASINS-1223).
+  /// -- une preproduction comprise. Dans l'application installee, il n'y a pas
+  /// d'origine servie : le retour passe par la page du site qui rouvre
+  /// l'application (`retour_application.dart`).
   ///
   /// Elle garde la marque du candidat (`candidature=1`, ou l'invitation) de la
   /// page d'ou la demande part, pour que le lien ouvert dans un autre
   /// navigateur reprenne le bon parcours (`adresse_retour.dart`).
-  String? get _retour => adresseRetourConnexion(
-    courante: Uri.base,
-    origine: kIsWeb ? Uri.base.origin : VersionMagasin.origine,
-  );
+  String? get _retour => kIsWeb
+      ? adresseRetourConnexion(courante: Uri.base, origine: Uri.base.origin)
+      : adresseRetourApplication(LocaleSettings.currentLocale.languageCode);
 
   /// La langue de l'interface voyage avec la demande (`data.langue` : fr, ar,
   /// en), pour que le courriel d'un compte tout neuf parte dans sa langue (les

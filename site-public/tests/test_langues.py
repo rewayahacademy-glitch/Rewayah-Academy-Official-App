@@ -39,6 +39,26 @@ class Base(unittest.TestCase):
         self.assertEqual(L.DIRECTION["ar"], "rtl")
         self.assertTrue(all(L.DIRECTION[l] == "ltr" for l in ("fr", "en", "es", "pt")))
 
+    def test_le_nombre_d_eleves_d_une_classe_vient_du_reglage_dans_toutes_les_langues(self) -> None:
+        """Directeur, 23/12/2026 : le reglage disait 4, le site trois. Aucune phrase n'ecrit le nombre a la main."""
+        contenu = SITE / "content"
+        for fichier in [contenu / "direction.json", *contenu.glob("pages*.json"), *contenu.glob("ui.*.json")]:
+            texte = fichier.read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r"\b[2-6] (?:à|to|a|إلى) [456] (?:élèves|enfants|adultes|personnes|students|people|alumnos|alunos|pessoas|personas|طلاب|أشخاص)", texte), fichier.name)
+            self.assertNotRegex(texte, r"dès (?:deux|trois|quatre|\d) inscrits")
+        avant = dict(B.langues_mod.VALEURS)
+        try:
+            B.langues_mod.poser_valeurs(2, 5, 6)
+            for langue, attendu in (("en", "a class of 2 to 5 students"), ("es", "una clase de 2 a 5 alumnos"), ("pt", "numa turma de 2 a 5 alunos"), ("ar", "من 2 إلى 5 طلاب")):
+                pages = B.charger_pages_langue(langue, B.load_content()[0])
+                self.assertIn(attendu, pages["/fr/familles"]["description"])
+                self.assertIn("De 6 à 17 ans. Trois séances de 1 h par semaine, dont 5 min de pause, dans une classe de 2 à 5 élèves.", B.langues_mod.textes_code(langue))
+            self.assertIn("dans une classe de 2 à 5 élèves", B.load_content()[0]["/fr/familles"]["description"])
+        finally:
+            B.langues_mod.VALEURS.clear()
+            B.langues_mod.VALEURS.update(avant)
+            B.langues_mod._CONNUS.clear()
+
     def test_le_selecteur_est_absent_tant_qu_une_seule_langue_est_en_ligne(self) -> None:
         self.assertEqual(L.selecteur("fr", "/fr/", ["fr"]), "")
         self.assertEqual(L.selecteur("fr", "/fr/", ["fr"], en_pied=True), "")

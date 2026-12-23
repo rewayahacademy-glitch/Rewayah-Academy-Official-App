@@ -575,12 +575,9 @@ void main() {
         0,
         (int s, RevenusClasse c) => s + DonneesFinanceDemo.siegesFinancesDe(c),
       );
-      // An-Nour pleine, Al-Huda moins la place a regulariser, As-Salam au
-      // minimum d'ouverture.
-      expect(
-        sieges,
-        pol.capaciteEnfant + (pol.capaciteEnfant - 1) + pol.minimumOuverture,
-      );
+      // An-Nour pleine, Al-Huda moins la place a regulariser, trois eleves a
+      // As-Salam.
+      expect(sieges, pol.capaciteEnfant + (pol.capaciteEnfant - 1) + 3);
       final int enfants = r.classes
           .where((RevenusClasse c) => c.type == TypeClasseRevenus.enfants)
           .fold<int>(

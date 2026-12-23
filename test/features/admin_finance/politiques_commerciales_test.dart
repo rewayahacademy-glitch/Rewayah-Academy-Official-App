@@ -389,7 +389,6 @@ const Set<String> _reglables = <String>{
   'capaciteEnfant',
   'capaciteAdulte',
   'capaciteDebutant',
-  'minimum',
   'conservation',
   // FI-Q21.1 : les trois reperes de la marge de reference.
   'margeObjectif',
@@ -432,10 +431,12 @@ void main() {
       expect(find.text(pol.classes(n: 3)), findsOneWidget);
       expect(find.text(pol.classes(n: 4)), findsOneWidget);
       expect(find.text(pol.internetNonFixee), findsOneWidget);
-      // Classes : 5 enfants, 6 adultes, 4 debutants, minimum 4.
+      // Classes : 5 enfants, 6 adultes, 4 debutants ; le minimum d'ouverture se
+      // regle ailleurs, et la page le dit.
       expect(find.text(pol.eleves(n: 5)), findsOneWidget);
       expect(find.text(pol.eleves(n: 6)), findsOneWidget);
-      expect(find.text(pol.eleves(n: 4)), findsNWidgets(2));
+      expect(find.text(pol.eleves(n: 4)), findsOneWidget);
+      expect(find.text(pol.minimumValeur), findsOneWidget);
       // Essai, place conservee.
       expect(find.text(pol.seances(n: 2)), findsOneWidget);
       // Insecable a l'ecran.
@@ -556,7 +557,6 @@ void main() {
         'capaciteEnfant': '5',
         'capaciteAdulte': '6',
         'capaciteDebutant': '4',
-        'minimum': '4',
         'conservation': '7',
       };
       for (final MapEntry<String, String> e in attendu.entries) {
@@ -721,7 +721,7 @@ void main() {
     });
 
     testWidgets('coherence : plafond sous la base, maximum sous l objectif, '
-        'minimum au-dessus de la plus petite classe, capacite ou tarif nul, '
+        'capacite ou tarif nul, '
         'remise au-dessus du tarif ; chacun sa phrase, Publier refuse', (
       WidgetTester tester,
     ) async {
@@ -755,16 +755,9 @@ void main() {
       );
       await tester.enterText(_champ('classesMax'), '4');
 
-      await tester.enterText(_champ('minimum'), '5');
-      await tester.pump();
-      expect(erreur('minimum'), pol.erreurMinimum(capacite: pol.eleves(n: 4)));
-      await tester.enterText(_champ('minimum'), '4');
-
       await tester.enterText(_champ('capaciteAdulte'), '0');
       await tester.pump();
       expect(erreur('capaciteAdulte'), pol.erreurCapacite);
-      // La capacite nulle porte seule l'erreur, pas le minimum.
-      expect(erreur('minimum'), isNull);
       await tester.enterText(_champ('capaciteAdulte'), '6');
 
       await tester.enterText(_champ('tarifAdulte'), '0');

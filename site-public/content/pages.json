@@ -204,7 +204,7 @@
     },
     "/fr/familles": {
       "title": "Cours de Coran en ligne pour enfants, dès 6 ans | Rewayah",
-      "description": "Votre enfant suit trois séances par semaine avec le même enseignant, dans une classe de 3 à 5 élèves. Vous suivez son parcours dans votre espace familial.",
+      "description": "Votre enfant suit trois séances par semaine avec le même enseignant, dans une classe de {ouverture} à {enfants} élèves. Vous suivez son parcours dans votre espace familial.",
       "h1": "Le Coran pour votre enfant",
       "intro": "Dès 6 ans, en petite classe. Dans votre espace familial, vous retrouvez chaque élève inscrit dans votre foyer, ses séances et son travail à préparer.",
       "sections": [
@@ -1513,7 +1513,7 @@
           "title": "Comment fonctionnent les classes de Rewayah Academy",
           "paragraphs": [
             "C’est sur ce principe que Rewayah Academy a construit ses classes. Chaque élève rejoint une classe stable, avec le même enseignant et le même horaire chaque semaine. La classe progresse ensemble, étape par étape, et chaque étape a une durée prévue et une date limite : le programme avance, il ne s’étire pas sans fin.",
-            "Pour les enfants et les adolescents, de 6 à 17 ans : trois séances d’une heure par semaine, dont cinq minutes de pause, dans une classe de 3 à 5 élèves. Pour les adultes : trois séances d’une heure trente par semaine, dont dix minutes de pause, dans une classe de 3 à 6 élèves. Une classe ouvre dès trois inscrits.",
+            "Pour les enfants et les adolescents, de 6 à 17 ans : trois séances d’une heure par semaine, dont cinq minutes de pause, dans une classe de {ouverture} à {enfants} élèves. Pour les adultes : trois séances d’une heure trente par semaine, dont dix minutes de pause, dans une classe de {ouverture} à {adultes} élèves. Une classe ouvre dès {ouverture} inscrits.",
             "Le débutant commence par les bases : les lettres, la lecture avec les voyelles, la lecture dans le Coran, puis les sourates courtes, d’Al-Fatiha à Az-Zalzalah. Pour un enfant, le parent peut entrer dans la séance en observateur silencieux, lorsque la classe est ouverte à l’observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Il reçoit après chaque séance le compte rendu de l’enseignant.",
             "Si cette manière ne vous convient pas, d’autres existent, tenues par d’autres personnes."
           ],

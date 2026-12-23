@@ -181,7 +181,7 @@
   },
   "/fr/familles": {
    "title": "Aulas de Alcorão online para crianças, a partir dos 6 anos | Rewayah",
-   "description": "O seu filho tem três sessões por semana com o mesmo professor, numa turma de 3 a 5 alunos. Acompanha o percurso dele no espaço da família.",
+   "description": "O seu filho tem três sessões por semana com o mesmo professor, numa turma de {ouverture} a {enfants} alunos. Acompanha o percurso dele no espaço da família.",
    "h1": "O Alcorão para o seu filho",
    "intro": "A partir dos 6 anos, em turma pequena. No espaço da família, encontra cada aluno inscrito na sua família, as suas sessões e o seu trabalho a preparar.",
    "sections": [
@@ -1490,7 +1490,7 @@
      "title": "Como funcionam as turmas da Rewayah Academy",
      "paragraphs": [
       "Foi sobre este princípio que a Rewayah Academy construiu as suas turmas. Cada aluno entra numa turma estável, com o mesmo professor e o mesmo horário todas as semanas. A turma avança em conjunto, etapa a etapa, e cada etapa tem uma duração prevista e uma data-limite: o programa avança, não se arrasta sem fim.",
-      "Para crianças e adolescentes, dos 6 aos 17 anos: três sessões de uma hora por semana, com cinco minutos de pausa, numa turma de 3 a 5 alunos. Para adultos: três sessões de uma hora e meia por semana, com dez minutos de pausa, numa turma de 3 a 6 alunos. Uma turma abre a partir de três inscritos.",
+      "Para crianças e adolescentes, dos 6 aos 17 anos: três sessões de uma hora por semana, com cinco minutos de pausa, numa turma de {ouverture} a {enfants} alunos. Para adultos: três sessões de uma hora e meia por semana, com dez minutos de pausa, numa turma de {ouverture} a {adultes} alunos. Uma turma abre a partir de {ouverture} inscritos.",
       "O principiante começa pelas bases: as letras, a leitura com as vogais, a leitura no Alcorão e, depois, as suratas curtas, de Al-Fatiha a Az-Zalzalah. No caso de uma criança, o pai ou a mãe pode entrar na sessão como observador silencioso, quando a turma está aberta à observação: duas visitas de dois minutos, no máximo, por sessão, ou seja, quatro minutos no máximo. Depois de cada sessão, recebe o relatório do professor.",
       "Se esta forma não lhe convier, existem outras, mantidas por outras pessoas."
      ],
