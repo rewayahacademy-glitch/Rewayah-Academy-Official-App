@@ -138,6 +138,21 @@ void main() {
       });
     }
 
+    test('un lien du telephone rend son chemin', () {
+      String? chemin(String a) => cheminDuLienMagasin(Uri.parse(a));
+      const String o = VersionMagasin.origine;
+      expect(
+        chemin('$o/#/connexion?mode=creer&invitation=1&code=AB-12'),
+        '/connexion?mode=creer&invitation=1&code=AB-12',
+      );
+      expect(chemin('$o/?code=retour-de-connexion'), isNull);
+      expect(chemin('$o/#access_token=x'), isNull);
+      expect(chemin('$o/#//exemple.test/'), isNull);
+      expect(chemin('/tuteur'), isNull);
+      VersionMagasin.poserPourEssai(active: false);
+      expect(chemin('$o/#/tuteur'), isNull);
+    });
+
     test('le routeur les applique, et seulement dans cette version', () {
       String? renvoi() => deciderRedirection(
         session: sessionActive(AppRole.guardian),

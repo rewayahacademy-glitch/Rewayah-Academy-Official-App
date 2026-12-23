@@ -184,7 +184,7 @@ String phraseEchecEnvoi(IssueEnvoiLien issue) => switch (issue) {
   IssueEnvoiLien.tropTot => t.connexion.erreurTropTot,
   IssueEnvoiLien.horsLigne => t.connexion.horsLigne,
   IssueEnvoiLien.inscriptionFermee => t.connexion.inscriptionFermee,
-  IssueEnvoiLien.verificationNonAboutie => t.connexion.controle.refuse,
+  IssueEnvoiLien.verificationNonAboutie => phraseControleRefuse,
   IssueEnvoiLien.serveur => t.connexion.erreurServeur,
   IssueEnvoiLien.erreur => t.connexion.erreurEnvoi,
 };

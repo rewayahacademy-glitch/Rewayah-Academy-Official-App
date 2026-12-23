@@ -3572,6 +3572,7 @@ class _Traductions$magasin$en extends Traductions$magasin$fr {
 	@override late final _Traductions$magasin$notification$en notification = _Traductions$magasin$notification$en._(_root);
 	@override late final _Traductions$magasin$ordinateur$en ordinateur = _Traductions$magasin$ordinateur$en._(_root);
 	@override late final _Traductions$magasin$contrat$en contrat = _Traductions$magasin$contrat$en._(_root);
+	@override late final _Traductions$magasin$controle$en controle = _Traductions$magasin$controle$en._(_root);
 	@override String get retraitDemande => 'The management will stop working on it. You can choose another slot whenever you like.';
 	@override late final _Traductions$magasin$suppression$en suppression = _Traductions$magasin$suppression$en._(_root);
 }
@@ -18603,6 +18604,17 @@ class _Traductions$magasin$contrat$en extends Traductions$magasin$contrat$fr {
 	// Translations
 	@override String get titre => 'Your contract can\'t be shown here';
 	@override String get phrase => 'Write to the management and they will send you a copy.';
+}
+
+// Path: magasin.controle
+class _Traductions$magasin$controle$en extends Traductions$magasin$controle$fr {
+	_Traductions$magasin$controle$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get echec => 'The security check did not go through. Tap "Try again". If it still fails, close the app and open it again.';
+	@override String get refuse => 'The security check was turned down. Tap the button again in a few seconds. If that keeps happening, close the app and open it again.';
 }
 
 // Path: magasin.suppression

@@ -3675,6 +3675,7 @@ class _Traductions$magasin$ar extends Traductions$magasin$fr {
 	@override late final _Traductions$magasin$notification$ar notification = _Traductions$magasin$notification$ar._(_root);
 	@override late final _Traductions$magasin$ordinateur$ar ordinateur = _Traductions$magasin$ordinateur$ar._(_root);
 	@override late final _Traductions$magasin$contrat$ar contrat = _Traductions$magasin$contrat$ar._(_root);
+	@override late final _Traductions$magasin$controle$ar controle = _Traductions$magasin$controle$ar._(_root);
 	@override String get retraitDemande => 'لن تتابع الإدارة هذا الطلب، ويمكنكم اختيار موعد آخر متى شئتم.';
 	@override late final _Traductions$magasin$suppression$ar suppression = _Traductions$magasin$suppression$ar._(_root);
 }
@@ -19371,6 +19372,17 @@ class _Traductions$magasin$contrat$ar extends Traductions$magasin$contrat$fr {
 	// Translations
 	@override String get titre => 'لا يُعرض عقدكم هنا';
 	@override String get phrase => 'اكتبوا إلى الإدارة لتصلكم نسخة منه.';
+}
+
+// Path: magasin.controle
+class _Traductions$magasin$controle$ar extends Traductions$magasin$controle$fr {
+	_Traductions$magasin$controle$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get echec => 'لم يكتمل التحقق الأمني. المس «إعادة المحاولة»، فإن تكرر ذلك فأغلق التطبيق ثم افتحه من جديد.';
+	@override String get refuse => 'لم يُقبل التحقق الأمني. انتظر ثواني ثم المس الزر مرة أخرى، فإن تكرر ذلك فأغلق التطبيق ثم افتحه من جديد.';
 }
 
 // Path: magasin.suppression

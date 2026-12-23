@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../magasin/version_magasin.dart';
 import '../theme/app_delais.dart';
 import 'port_securite_compte.dart';
 
@@ -21,7 +22,7 @@ class SecuriteCompteSupabase implements PortSecuriteCompte {
   /// (`new_email`, `email_change_sent_at`).
   ///
   /// Le lien ramene a l'origine de l'application, comme le lien de connexion
-  /// (`service_auth.dart`) ; hors du web, le service garde son adresse.
+  /// (`service_auth.dart`) ; hors du web, a son adresse publique.
   @override
   Future<DemandeCourriel> demanderChangementCourriel(String nouvelle) async {
     final String adresse = nouvelle.trim();
@@ -30,7 +31,7 @@ class SecuriteCompteSupabase implements PortSecuriteCompte {
       reponse = await _client.auth
           .updateUser(
             UserAttributes(email: adresse),
-            emailRedirectTo: kIsWeb ? Uri.base.origin : null,
+            emailRedirectTo: kIsWeb ? Uri.base.origin : VersionMagasin.origine,
           )
           .timeout(AppDelais.requeteMax);
     } on AuthException catch (erreur) {

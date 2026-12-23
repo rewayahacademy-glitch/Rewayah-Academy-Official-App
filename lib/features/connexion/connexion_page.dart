@@ -549,7 +549,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
       } else {
         final ({String? jeton, bool ok}) controle = await _jetonControle();
         if (!controle.ok) {
-          if (mounted) setState(() => _erreur = t.connexion.controle.erreur);
+          if (mounted) setState(() => _erreur = phraseControleManquant);
           return;
         }
         await ref

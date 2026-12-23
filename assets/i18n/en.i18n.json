@@ -24052,6 +24052,10 @@
       "titre": "Your contract can't be shown here",
       "phrase": "Write to the management and they will send you a copy."
     },
+    "controle": {
+      "echec": "The security check did not go through. Tap \"Try again\". If it still fails, close the app and open it again.",
+      "refuse": "The security check was turned down. Tap the button again in a few seconds. If that keeps happening, close the app and open it again."
+    },
     "retraitDemande": "The management will stop working on it. You can choose another slot whenever you like.",
     "suppression": {
       "suiteTitre": "Your enrolment is still open",

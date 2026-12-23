@@ -130,7 +130,7 @@ class _EcranAccesQuestionnaireState
     try {
       final ({String? jeton, bool ok}) controle = await _jetonControle();
       if (!controle.ok) {
-        if (mounted) setState(() => _erreur = t.connexion.controle.erreur);
+        if (mounted) setState(() => _erreur = phraseControleManquant);
         return;
       }
       await ref
@@ -166,7 +166,7 @@ class _EcranAccesQuestionnaireState
       final ({String? jeton, bool ok}) controle = await _jetonControle();
       if (!controle.ok) {
         if (mounted) {
-          setState(() => _erreurRenvoi = t.connexion.controle.erreur);
+          setState(() => _erreurRenvoi = phraseControleManquant);
         }
         return;
       }

@@ -363,6 +363,7 @@ import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../import_inscriptions/accueil_inscrits.dart';
 import '../lieu/lieu.dart';
+import '../magasin/portes_magasin.dart';
 import '../magasin/version_magasin.dart';
 import '../mouvement/transitions.dart';
 import '../navigation/retour_ferme_feuille.dart'
@@ -743,6 +744,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
     initialLocation: Routes.racine,
     refreshListenable: rafraichisseur,
     redirect: (BuildContext _, GoRouterState etat) {
+      // Le telephone ouvre `https://app…/#/chemin` : le chemin est dans le
+      // fragment, que le navigateur, lui, lit tout seul.
+      final String? lien = cheminDuLienMagasin(etat.uri);
+      if (lien != null) return lien;
       final SessionState session = ref.read(sessionProvider);
       final String? renvoi = deciderRedirection(
         session: session,
