@@ -291,6 +291,9 @@ abstract final class Supervision {
         level: SentryLevel.warning,
         withScope: (Scope portee) {
           portee.setTag('categorie', categorie);
+          // Sans elle, chaque livraison change les noms du code compile et
+          // Sentry annonce le meme avertissement comme un nouveau probleme.
+          portee.fingerprint = <String>[categorie, message];
           for (final MapEntry<String, Object?> d in donnees.entries) {
             portee.setTag(d.key, '${d.value}');
           }

@@ -182,9 +182,10 @@ class _EtatContratASigner extends ConsumerState<_ContratASigner> {
   final FocusNode _focusReligion = FocusNode(debugLabel: 'contrat-religion');
   final FocusNode _focusNom = FocusNode(debugLabel: 'contrat-nom');
 
-  /// Les langues dans lesquelles le texte du contrat a ete ouvert : on ne
-  /// declare pas lu ce qui n'a pas ete ouvert.
-  final Set<LangueCarte> _ouverts = <LangueCarte>{};
+  /// Les textes ouverts, par empreinte de contrat : on ne declare pas lu ce
+  /// qui n'a pas ete ouvert, annexes comprises. Une autre empreinte (une autre
+  /// langue, un nombre change) redemande tout.
+  final Set<(String, PieceContrat)> _ouverts = <(String, PieceContrat)>{};
   bool _lu = false;
   bool _religion = false;
   bool? _debut;
@@ -212,10 +213,21 @@ class _EtatContratASigner extends ConsumerState<_ContratASigner> {
 
   String? _phrase(_Manque m) => _manque?.$1 == m ? _manque?.$2 : null;
 
+  bool _estOuverte(PieceLue p) =>
+      _ouverts.contains((widget.contrat.empreinte, p.piece));
+
+  /// Le premier texte pas encore ouvert, dans l'ordre de la page.
+  PieceLue? get _aOuvrir =>
+      widget.contrat.pieces.where((PieceLue p) => !_estOuverte(p)).firstOrNull;
+
+  /// Ce qui manque pour cocher « j'ai lu » : le texte a ouvrir, par son nom.
+  String get _phraseLu => switch (_aOuvrir) {
+    final PieceLue p => t.contrats.manque.ouvrir(piece: nomPiece(p.piece)),
+    null => t.contrats.manque.cocher,
+  };
+
   Future<void> _ouvrir(PieceLue p) async {
-    if (p.piece == PieceContrat.contrat) {
-      _ouverts.add(widget.contrat.langue);
-    }
+    setState(() => _ouverts.add((widget.contrat.empreinte, p.piece)));
     await ouvrirTexteContrat(
       context,
       titre: nomPiece(p.piece),
@@ -228,11 +240,7 @@ class _EtatContratASigner extends ConsumerState<_ContratASigner> {
   (_Manque, String, FocusNode?)? _cherche() {
     final m = t.contrats.manque;
     if (!_lu) {
-      return (
-        _Manque.lu,
-        _ouverts.contains(widget.contrat.langue) ? m.cocher : m.ouvrir,
-        _focusLu,
-      );
+      return (_Manque.lu, _phraseLu, _focusLu);
     }
     if (!_religion) return (_Manque.religion, m.cocher, _focusReligion);
     if (widget.contrat.demandeDebut && _debut == null) {
@@ -368,7 +376,9 @@ class _EtatContratASigner extends ConsumerState<_ContratASigner> {
                 cle: ClesContrat.piece(p.piece),
                 icone: AppIcons.document,
                 libelle: nomPiece(p.piece),
-                legende: t.contrats.version(version: p.version),
+                legende: _estOuverte(p)
+                    ? t.contrats.versionOuverte(version: p.version)
+                    : t.contrats.version(version: p.version),
                 onPress: () => unawaited(_ouvrir(p)),
               ),
           ],
@@ -419,11 +429,9 @@ class _EtatContratASigner extends ConsumerState<_ContratASigner> {
           onChanged: _envoi
               ? null
               : (bool v) => setState(() {
-                  final bool ouvert = _ouverts.contains(c.langue);
+                  final bool ouvert = _aOuvrir == null;
                   _lu = v && ouvert;
-                  _manque = v && !ouvert
-                      ? (_Manque.lu, t.contrats.manque.ouvrir)
-                      : null;
+                  _manque = v && !ouvert ? (_Manque.lu, _phraseLu) : null;
                 }),
         ),
         Ecart.vLg,

@@ -96,13 +96,24 @@ Future<void> _contrat(
   ],
 );
 
-/// Ouvre le texte du contrat, puis referme la lecture.
-Future<void> _lire(WidgetTester tester) async {
-  await _toucher(tester, find.byKey(ClesContrat.piece(PieceContrat.contrat)));
+/// Ouvre un texte, puis referme la lecture.
+Future<void> _ouvrirPiece(WidgetTester tester, PieceContrat p) async {
+  await _toucher(tester, find.byKey(ClesContrat.piece(p)));
   expect(find.byType(TexteContrat), findsOneWidget);
   await tester.binding.handlePopRoute();
   await _attendre(tester);
 }
+
+/// Ouvre chaque texte de la page, le contrat et ses annexes.
+Future<void> _lire(WidgetTester tester) async {
+  for (final PieceContrat p in PieceContrat.values) {
+    if (find.byKey(ClesContrat.piece(p)).evaluate().isEmpty) continue;
+    await _ouvrirPiece(tester, p);
+  }
+}
+
+/// « Ouvrez d'abord ce texte. »
+String _aOuvrir(PieceContrat p) => t.contrats.manque.ouvrir(piece: nomPiece(p));
 
 void main() {
   setUpAll(() async {
@@ -146,10 +157,15 @@ void main() {
 
       // On ne declare pas lu ce qui n'a pas ete ouvert.
       await _toucher(tester, find.byKey(ClesContrat.lu));
-      expect(find.text(m.ouvrir), findsOneWidget);
+      expect(find.text(_aOuvrir(PieceContrat.contrat)), findsOneWidget);
+      // Le contrat seul ne suffit pas : la case parle aussi des annexes.
+      await _ouvrirPiece(tester, PieceContrat.contrat);
+      await _toucher(tester, find.byKey(ClesContrat.lu));
+      expect(find.text(_aOuvrir(PieceContrat.conduite)), findsOneWidget);
+      expect(find.textContaining('Texte ouvert'), findsOneWidget);
       await _lire(tester);
       await _toucher(tester, find.byKey(ClesContrat.lu));
-      expect(find.text(m.ouvrir), findsNothing);
+      expect(find.textContaining("Ouvrez d'abord"), findsNothing);
 
       await _toucher(tester, find.byKey(ClesContrat.signer));
       expect(find.text(m.cocher), findsOneWidget);
@@ -182,7 +198,28 @@ void main() {
       await _toucher(tester, find.text('العربية'));
       expect(find.text('أنت مستقل'), findsOneWidget);
       await _toucher(tester, find.byKey(ClesContrat.signer));
-      expect(find.text(t.contrats.manque.ouvrir), findsOneWidget);
+      expect(find.text(_aOuvrir(PieceContrat.contrat)), findsOneWidget);
+      expect(port.signatures, isEmpty);
+    });
+
+    testWidgets('un autre texte arrive pendant la lecture : tout se rouvre', (
+      WidgetTester tester,
+    ) async {
+      String empreinte = 'e1';
+      final FauxPortContrats port = FauxPortContrats(
+        lu: (LangueCarte l) =>
+            contratALireJson(langue: l.name, empreinte: empreinte),
+      );
+      await _contrat(tester, port);
+      await _lire(tester);
+      await _toucher(tester, find.byKey(ClesContrat.lu));
+      empreinte = 'e2';
+      ProviderScope.containerOf(tester.element(find.byType(ContratPage)))
+          .invalidate(contratProvider);
+      await _attendre(tester);
+      await _toucher(tester, find.byKey(ClesContrat.lu));
+      expect(find.text(_aOuvrir(PieceContrat.contrat)), findsOneWidget);
+      expect(find.textContaining('Texte ouvert'), findsNothing);
       expect(port.signatures, isEmpty);
     });
 
@@ -224,7 +261,7 @@ void main() {
       // La case ne vaut plus : il faut relire.
       port.refusSignature = null;
       await _toucher(tester, find.byKey(ClesContrat.signer));
-      expect(find.text(t.contrats.manque.ouvrir), findsOneWidget);
+      expect(find.text(_aOuvrir(PieceContrat.contrat)), findsOneWidget);
       expect(port.signatures, isEmpty);
     });
 

@@ -227,17 +227,34 @@ class _Mesure {
     }
     // Le premier caractere de la ligne qui passe a la page suivante, demande a sa
     // place : la fin d'une ligne se lit autrement d'un moteur de rendu a l'autre.
-    final int o = debutDeMot(
+    final double ligne = p.height / lignes;
+    int coupe(int apres) => debutDeMot(
       x,
       p
           .getPositionForOffset(
-            Offset(
-              styles.arabe ? largeur : 0,
-              p.height / lignes * (tient + 0.5),
-            ),
+            Offset(styles.arabe ? largeur : 0, ligne * (apres + 0.5)),
           )
           .offset,
     );
+    int o = coupe(tient);
+    // La fin d'un alinea (« المدة. ») ne part jamais seule en haut de la page
+    // suivante : l'alinea y passe entier, s'il reste deux lignes avant lui ; sinon
+    // une ligne de plus l'accompagne, ou l'article entier change de page.
+    final TextStyle style = TexteEnPages.styleCorps(styles, t);
+    final int alinea = o > 0 ? x.lastIndexOf('\n', o - 1) : -1;
+    final int fin = x.indexOf('\n', o);
+    final String seul = x.substring(o, fin < 0 ? x.length : fin).trim();
+    if (seul.isNotEmpty &&
+        x.substring(alinea + 1, o).trim().isNotEmpty &&
+        _de(seul, style) < ligne * 1.5) {
+      if (alinea > 0 && _de(x.substring(0, alinea), style) > ligne * 1.5) {
+        o = alinea;
+      } else if (tient > 2) {
+        o = coupe(tient - 1);
+      } else if (!force) {
+        o = 0;
+      }
+    }
     p.dispose();
     return (x.substring(0, o).trimRight(), x.substring(o).trimLeft());
   }

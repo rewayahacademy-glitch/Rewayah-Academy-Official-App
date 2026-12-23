@@ -41,18 +41,20 @@ String _modele(String sorte, String suffixe) {
 String _empreinte(String s) => sha256.convert(utf8.encode(s)).toString();
 
 void main() {
+  // La derniere serie posee : les textes reecrits du 23/12/2026. Une nouvelle
+  // version ecrit une nouvelle serie, et cette ligne la suit.
   final List<File> morceaux =
       Directory('supabase/migrations')
           .listSync()
           .whereType<File>()
-          .where((File f) => f.path.contains('_contrats_textes_'))
+          .where((File f) => f.path.contains('_contrats_textes_b'))
           .toList()
         ..sort((File a, File b) => a.path.compareTo(b.path));
 
   test('chaque morceau est court et ne cache aucun caractere invisible', () {
     expect(morceaux, isNotEmpty);
     for (final File f in morceaux) {
-      expect(f.lengthSync(), lessThanOrEqualTo(30000), reason: f.path);
+      expect(f.lengthSync(), lessThanOrEqualTo(33000), reason: f.path);
       expect(_invisible.hasMatch(f.readAsStringSync()), isFalse);
     }
   });

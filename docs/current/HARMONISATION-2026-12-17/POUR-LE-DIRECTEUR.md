@@ -1,8 +1,25 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 22 décembre 2026. Dans la partie 1, les
+servent aux agents, pas à vous. Mise à jour : 23 décembre 2026. Dans la partie 1, les
 heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures de moins que votre téléphone.
+
+---
+
+## 0 bis. Le 23 décembre 2026
+
+**Le compte Stripe des cours est réglé** : nom, adresse, numéro et courriel de l'académie, nom sur les relevés des familles,
+facture, Google Pay, secteur « enseignement », alertes à chaque paiement. Les paiements en plusieurs fois et les moyens
+coréens sont coupés. Les virements vers votre banque portent « REWAYAH COURS ».
+
+**Les supports payants ont leur propre compte Stripe**, rempli et prêt à envoyer. Stripe y sera le vendeur officiel : la TVA
+de chaque pays est son affaire.
+
+**Les contrats et les papiers en arabe et en anglais sont réécrits**, dans leur langue, et non plus traduits. Une phrase ne
+finit plus seule en haut d'une page.
+
+**À faire par vous :** relire les contrats du 23 décembre avant de les signer pour l'académie ; un vrai paiement avec une
+carte approvisionnée, que nous rembourserons ensuite.
 
 ---
 
@@ -26,7 +43,7 @@ heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures 
 - **Un même papier partout**, avec le logo à droite du nom en arabe, et des pages qui se suivent quand le texte est long.
 - **WhatsApp officiel** dans l'aide des familles et des enseignants admis. Aucun candidat ne le voit.
 
-**Avec la livraison suivante :**
+**En ligne depuis le soir du 22 décembre (livraisons 4, 5 et 6) :**
 
 - **L'application s'ouvre plus légère.** Chaque texte était téléchargé deux fois, et la salle de cours partait chez tout
   le monde dès la première seconde. Une famille télécharge maintenant environ un tiers de moins en tout.
@@ -90,6 +107,18 @@ heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures 
 - **Corrigé au passage** : une personne invitée ne pouvait rien cocher en demandant une précision ; et elle ne peut plus
   étudier sa propre candidature.
 - **Pas fait** : le Studio du comptable (il n'y a aujourd'hui aucun comptable actif). Les vidéos sont à ajouter par vous.
+
+**Le paiement, vérifié le 22 décembre :** le chemin marche jusqu'à la banque. Sur 45 essais, 3 ont présenté une carte. Deux
+ont été refusés par la banque, faute d'argent sur la carte prépayée ; un autre a échoué à la confirmation. Aucun n'a abouti :
+il faut un essai avec une carte alimentée. L'adresse de l'application est
+déclarée chez Stripe depuis le 23 décembre (Apple Pay). Google Pay reste à allumer dans votre compte Stripe. Le relevé bancaire des familles affiche « PISI-REWAYAH
+ACADEMY ».
+
+**Les magasins d'applications :** c'est possible sans que l'académie paie de commission. L'application des magasins ne vendra
+rien ; les familles paieront sur le site. Il faut deux comptes à votre nom d'entreprise, chez Google et chez Apple.
+
+**Les supports payants :** leur argent passera par un second compte Stripe, à part des cours. Un achat ouvrira le support à
+toute la famille. Il manque votre second compte et votre accord sur les images.
 
 **À essayer :** ouvrir vous-même un lien de promotion, puis revenir sur la page des liens : la visite doit s'afficher.
 **Pas encore prouvé :** un reçu, tant qu'aucun vrai paiement n'est passé.

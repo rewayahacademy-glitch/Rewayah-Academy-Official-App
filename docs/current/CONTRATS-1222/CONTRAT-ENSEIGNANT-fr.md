@@ -1,6 +1,6 @@
 # Contrat de prestation de services d'enseignement
 
-*Version 2026-12-22, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
+*Version 2026-12-23, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
 
 ## Les points importants
 
@@ -249,10 +249,10 @@ Ce contrat existe en français, en anglais et en arabe. Vous le signez dans la l
 
 Ces textes font partie du contrat. Vous les lisez avant de signer et vous pouvez les imprimer :
 
-- annexe 1 : le code de conduite, version 2026-12-22 ;
+- annexe 1 : le code de conduite, version 2026-12-23 ;
 - annexe 2 : le cadre religieux et pédagogique, version 2026-11-07 ;
-- annexe 3 : les conditions de rémunération, version 2026-12-22 ;
-- annexe 4 : l'information sur les visites, les mesures et l'enregistrement, version 2026-12-22.
+- annexe 3 : les conditions de rémunération, version 2026-12-23 ;
+- annexe 4 : l'information sur les visites, les mesures et l'enregistrement, version 2026-12-23.
 
 Si une annexe contredit le contrat, le contrat l'emporte.
 

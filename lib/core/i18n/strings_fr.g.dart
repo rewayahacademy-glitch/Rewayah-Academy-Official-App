@@ -904,6 +904,9 @@ class Traductions$contrats$fr {
 	/// fr: 'Version {version}'
 	String version({required Object version}) => 'Version ${version}';
 
+	/// fr: 'Version {version} · Texte ouvert'
+	String versionOuverte({required Object version}) => 'Version ${version} · Texte ouvert';
+
 	late final Traductions$contrats$pieces$fr pieces = Traductions$contrats$pieces$fr.internal(_root);
 	late final Traductions$contrats$parties$fr parties = Traductions$contrats$parties$fr.internal(_root);
 	late final Traductions$contrats$fonctions$fr fonctions = Traductions$contrats$fonctions$fr.internal(_root);
@@ -9396,8 +9399,8 @@ class Traductions$contrats$manque$fr {
 
 	// Translations
 
-	/// fr: 'Ouvrez d'abord le texte du contrat, puis cochez cette case.'
-	String get ouvrir => 'Ouvrez d\'abord le texte du contrat, puis cochez cette case.';
+	/// fr: 'Ouvrez d'abord « {piece} », puis cochez cette case.'
+	String ouvrir({required Object piece}) => 'Ouvrez d\'abord « ${piece} », puis cochez cette case.';
 
 	/// fr: 'Cochez cette case pour signer.'
 	String get cocher => 'Cochez cette case pour signer.';
@@ -69980,6 +69983,9 @@ class Traductions$admin$bibliotheque$libelles$visibilite$fr {
 
 	/// fr: 'Enseignant seul'
 	String get enseignantSeul => 'Enseignant seul';
+
+	/// fr: 'Familles qui l'ont payé'
+	String get achat => 'Familles qui l\'ont payé';
 
 	/// fr: 'Administration seule'
 	String get admin => 'Administration seule';

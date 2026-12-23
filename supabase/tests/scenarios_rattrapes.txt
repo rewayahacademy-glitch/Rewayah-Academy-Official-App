@@ -249,3 +249,4 @@ isole scenarios_application_se_surveille.sql
 scenarios_studio.sql
 # Contrats : mise en vigueur, lecture, signature, exemplaire, papiers pour les démarches ; compte toute la base.
 isole scenarios_contrats.sql
+scenarios_supports_payants.sql

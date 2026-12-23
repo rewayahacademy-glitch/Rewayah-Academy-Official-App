@@ -519,6 +519,11 @@ verify_jwt = false
 [functions.recharge-payer]
 verify_jwt = true
 
+# CANAL-SUPPORTS (23/12/2026) : le titulaire connecte ouvre le paiement d'un
+# support de la Bibliotheque, chez le second compte Stripe.
+[functions.support-payer]
+verify_jwt = true
+
 [functions.remboursement-stripe]
 verify_jwt = true
 

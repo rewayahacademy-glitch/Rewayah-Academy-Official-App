@@ -899,6 +899,11 @@ declare
     -- LIENS-PROMOTION : la direction seule (42501 sinon) cree des liens (100 au plus), en range un ou le remet ; journal
     -- d'acces.
     'liens_promotion_creer(jsonb,text,text,text,text)',
+    -- CANAL-SUPPORTS (23/12/2026) : achat réservé au titulaire du foyer ; gestion réservée à la direction.
+    'support_commander(uuid,uuid,boolean)',
+    'support_partenaire_enregistrer(uuid,text,numeric)',
+    'support_offre_enregistrer(uuid,jsonb)',
+    'support_offre_etat(uuid,boolean)',
     'lien_promotion_ranger(text,boolean)',
     -- LISTES-IMPRIMEES (20261222700000, 22/12) : la direction selon ses capacites (42501 sinon) ; ecrit une trace au
     -- journal, rend les moyens de joindre de 500 personnes au plus.

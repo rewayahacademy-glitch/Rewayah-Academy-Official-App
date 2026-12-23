@@ -1,263 +1,263 @@
-# Contract for teaching services
+# Teaching services agreement
 
-*Version 2026-12-22, ready but not yet in force. The figures are those of the settings on 22/12/2026.*
+*Version 2026-12-23, ready but not yet in force. Figures as set on 22/12/2026.*
 
-## The main points
+## Key points
 
-- **You are independent** : You choose the hours you offer and you may say no to a class. Your taxes, your social contributions and your right to work in your country remain your responsibility.
-- **You are paid per student** : 45% of the price for a child, that is $1.90 per hour. 47% for an adult, that is $1.57 per hour. An absent student counts for 50% if their month is paid.
-- **Paid no later than day 5** : Every month, the academy pays the sending fees. You may contest a session up to 30 days after the end of the month.
-- **No income promised** : You may go months without a class, and so without pay. Do not give up another activity for this contract.
-- **On time for every session** : After 8 minutes of lateness, the session is offered to another teacher, who is then paid for it.
-- **Visits without telling you when** : A person from the academy may follow a session live. They record nothing.
-- **No private contact** : Never a number, a message or a meeting with a student or a family outside the app. No images, no recording.
-- **You may leave** : 14 days of notice, on both sides. Everything owed to you is paid.
+- **You are self-employed** : You choose the hours you offer and can turn down any class. Tax, social security and your right to work in your country are your responsibility.
+- **You are paid per student** : 45% of the price for a child, which is $1.90 an hour, and 47% for an adult, which is $1.57 an hour. An absent student counts for 50% if their month has been paid for.
+- **Paid by day 5 of the next month** : We cover the transfer fee. You can query a session up to 30 days after the end of the month.
+- **No guaranteed income** : You may go for months without a class, and so without pay. Please don't give up other work for this agreement.
+- **On time, every time** : If you are 8 minutes late, the session is offered to another teacher, who is then paid for it.
+- **Unannounced visits** : Someone from the academy may sit in on a live session. They record nothing.
+- **No private contact** : No phone numbers, messages or meetings with a student or family outside the app. No photos and no recordings.
+- **You can leave at any time** : Either side only needs to say so 14 days in advance. You are paid everything you are owed.
 
 ## The full text
 
-This contract binds the academy and an independent teacher. It is written to be understood without a lawyer. The figures in it are those of the day of signature: they are fixed in your copy.
+This agreement sets out the terms on which you provide teaching services to Rewayah Academy as an independent contractor. The rates and time limits shown are those that apply on the day you sign, and they stay fixed in your copy.
 
-### 1. The two parties
+### 1. Parties
 
-The academy: Rewayah Academy Ltd, a company registered in England and Wales under number 16624644. Its registered office is 71-75 Shelton Street, Covent Garden, London WC2H 9JQ, United Kingdom. It is represented by [name of the person signing for the academy], [their role].
+Rewayah Academy Ltd is a company registered in England and Wales (company number 16624644). Its registered office is at 71-75 Shelton Street, Covent Garden, London WC2H 9JQ, United Kingdom. It is represented by [name of the person signing for the academy], [their role].
 
-The teacher: [name in Latin letters, as on the passport], registration number [registration number]. Their country of residence and any other information they chose to give are written at the top of this contract.
+The teacher is [name in Latin letters, as on the passport], registration number [registration number]. Your country of residence and any other details you have chosen to give appear at the top of this agreement.
 
-In this text, "the academy" means the company, "you" means the teacher, and "the management" means the people who run the academy.
+In this agreement, "we", "us" and "the academy" mean Rewayah Academy Ltd, "you" means the teacher, and "the management" means the people who run the academy.
 
-### 2. Your work
+### 2. The services
 
-You teach the Qur'an online, in the classroom of the academy's app, to a class or to a single student in an individual course. Your tasks are:
+You teach the Quran online, in the classroom inside our app, either to a class or to one student in private lessons. You agree to:
 
-- to give the sessions of the classes you have accepted, on the days and at the times set;
-- to have each student read and recite, and to correct them;
-- to follow the stages, goals and dates of the academy's programme;
-- to fill in the end-of-session check: what the class covered and where it stopped;
-- to tell the management when a student, a session or a child's safety is a concern.
+- teach the sessions of each class you have accepted, on the agreed days and at the agreed times;
+- listen to each student read and recite, and correct their recitation;
+- follow the stages, objectives and dates of our programme;
+- complete the end-of-session check, recording what the class covered and where it stopped;
+- tell the management about any concern over a student, a session or a child's safety.
 
-How you explain is up to you. The other Islamic sciences are not part of this work.
+How you explain the material is up to you. Teaching other Islamic subjects is not part of the services.
 
-### 3. Your independent status
+### 3. Independent contractor status
 
-You are an independent teacher providing services. This contract is not an employment contract.
+You are self-employed and provide services to us as an independent contractor. Nothing in this agreement makes you our employee.
 
-You choose the hours you offer. You may turn down a class or a replacement, without giving a reason and without any consequence. You may teach elsewhere and work for others, as long as two lessons do not fall at the same time.
+You decide which hours to offer. You may turn down any class or cover session without giving a reason, and doing so will not count against you. You are free to teach elsewhere and to work for others, provided you never have two lessons at the same time.
 
-You use your own equipment: a computer or tablet with a camera and microphone, a good connection and a quiet place. The academy provides the classroom and the programme, at no cost to you.
+You use your own equipment: a computer or tablet with a camera and microphone, a reliable internet connection and a quiet place to teach. We provide the online classroom and the programme at no cost to you.
 
-You declare and pay your own taxes and social contributions in your country. The academy withholds nothing and pays nothing on your behalf. It provides no paid leave, health insurance or pension.
+You are responsible for declaring your income and paying any tax and social security contributions due in your country. We make no deductions and no payments on your behalf, and we do not provide holiday pay, sick pay, health insurance or a pension.
 
-The law of some countries may see your situation differently. If so, this contract takes away none of the rights that law gives you.
+The law in some countries may treat your status differently. Where it does, nothing in this agreement takes away any right that law gives you.
 
 ### 4. Your right to work
 
-Before your first session, check that you are allowed to do this work where you live: residence permit, licence, authorisation or registration as self-employed. This check is yours to make, because the rules differ from one country to another. If your right changes, you tell the management.
+Before your first session, you must make sure that you are allowed to do this work where you live, whether that calls for a residence permit, a licence, an authorisation or registration as self-employed. The rules vary from country to country, so this check is yours to make. Let the management know if your position changes.
 
-The academy can give you papers that describe your actual work (article 24). It does not sponsor visas and does not promise any residence permit: only the authorities decide.
+We can provide documents describing the work you actually do for us (see clause 24). We do not sponsor visas or promise residence status, which only the authorities can grant.
 
-### 5. How long it lasts
+### 5. Start and duration
 
-This contract starts on the day you sign it. It has no end date and there is no trial period. Either side may end it under article 22.
+This agreement starts on the day you sign it. It has no end date and no probationary period, and either of us may end it under clause 22.
 
-It replaces the agreement you signed during your application. That earlier agreement stays in your documents, exactly as you signed it.
+It replaces the agreement you signed when you applied to us. That earlier agreement remains in your documents exactly as you signed it.
 
-### 6. Your classes and your hours
+### 6. Classes and timetable
 
-You enter in the app the days and hours when you are free. The academy entrusts a class to you only if its hours suit you.
+You enter the days and times you are available in the app. We will only offer you a class whose timetable suits you.
 
-A class keeps its students, its days and its time every week. A children's class (ages 6 to 17) has at most 5 students and its sessions last 60 minutes. An adult class has at most 6 students and its sessions last 90 minutes. The break is included.
+Each class keeps the same students, days and time every week. A children's class (ages 6 to 17) has no more than 5 students, and its sessions last 60 minutes. An adult class has no more than 6 students, and its sessions last 90 minutes. These times include the break.
 
-When you accept a class, you commit to keeping it. The academy may ask you for a different time; you may say no.
+Once you accept a class, you commit to teaching it. We may ask whether you can move to another time, and you are free to say no.
 
-Times are set on Makkah time, which is the academy's clock, and also shown in your own time.
+Session times are set in Makkah time, which is the academy's time, and are also shown in your own time zone.
 
-### 7. What the academy does not promise
+### 7. No guaranteed work
 
-The academy promises neither a number of classes, nor a number of students, nor an income. This depends on enrolments, and on the students' language, gender and hours. You may go months without a class. During that time, neither side owes the other anything.
+We do not guarantee any number of classes or students, or any level of income. That depends on enrolments and on the students' language, gender and availability. You may go for months without a class, and during that time neither of us owes the other anything.
 
-We advise you not to give up any other activity for this contract.
+We advise you not to give up any other work on the strength of this agreement.
 
-### 8. Your pay
+### 8. Your fees
 
-You are paid per student and per hour of session:
+We pay you for each student and for each hour taught:
 
-- children's class (ages 6 to 17): 45% of the public price, that is $1.90 per student per hour;
-- adult class (18 and over): 47% of the public price, that is $1.57 per student per hour;
-- individual course: 45% for a child or 47% for an adult, of the monthly price of that course, brought down to the hour.
+- children's classes (ages 6 to 17): 45% of the published price, which is $1.90 per student per hour;
+- adult classes (ages 18 and over): 47% of the published price, which is $1.57 per student per hour;
+- private lessons: 45% of the monthly price for a child or 47% for an adult, worked out per hour.
 
-For a month of 13 sessions, a student who attends every session brings you about $24 if they are a child and $30 if they are an adult. This is an example, not a promise.
+By way of example, in a month of 13 sessions, a student who attends every session earns you about $24 if they are a child and $30 if they are an adult. This is an illustration, not a promise.
 
-Amounts are in US dollars (USD). The discounts the academy gives families never lower your share. You pay the academy nothing, neither to join, nor to be trained, nor to teach.
+Fees are paid in US dollars (USD). Discounts we give to families never reduce your fees. You pay us nothing to join, to be trained or to teach.
 
-### 9. How a session is counted
+### 9. How sessions are counted
 
-A student is present once they have spent 10 minutes in the room. They then count in full.
+A student who spends at least 10 minutes in the classroom counts as present, and you are paid for them in full.
 
-An absent student counts for 50% of your share if their month is paid. If their month is not paid, they do not count.
+An absent student counts for 50% of your share if their month has been paid for, and for nothing if it has not.
 
-You are paid for the whole session from 45 minutes of presence in a children's class and from 70 minutes in an adult class. Below that, you are paid for the minutes you were there. In an individual course, the whole session is paid from three quarters of its length.
+You are paid for the whole session if you are present for at least 45 minutes of a children's class or 70 minutes of an adult class. If you are there for less time, you are paid for the minutes you were present. In private lessons, you are paid for the whole session once you have been present for three quarters of it.
 
-If no student comes, the absent students count as above, provided that you came in no later than 8 minutes after the start time and stayed at least 15 minutes.
+If no students turn up, they are counted as absent in the way set out above, provided you joined no later than 8 minutes after the start time and stayed for at least 15 minutes.
 
-If a substitute gives part of the session, the pay is shared according to each one's minutes. If they give all of it, all of it goes to them.
+If another teacher covers part of a session, the fee is split according to the minutes each of you taught. If they cover all of it, the whole fee is theirs.
 
-A session cancelled before it starts, a closure of the academy and a month when a student is on a break are not paid. If a breakdown on the academy's side stops a session, the management decides what is owed to you and writes it on the session.
+No fee is due for a session cancelled before it starts, for periods when the academy is closed, or for a student who has paused for the month. If a fault on our side cuts a session short, the management decides what you are owed and records it against the session.
 
-Minutes are measured by the room, never declared by hand.
+Minutes are measured by the classroom itself and are never entered by hand.
 
-### 10. When and how you are paid
+### 10. Payment
 
-After each session, the app works out what you have earned. You read it in "My income", session by session.
+After each session, the app works out what you have earned and shows it, session by session, under "My income".
 
-The total for a month is sent to you no later than day 5 of the following month, by Wise or by another means allowed in your country, to the account you entered in the app. The academy pays the sending fees. Your bank may apply its own fees and exchange rate.
+We pay each month's total by day 5 of the following month, through Wise or another method permitted in your country, to the account you have registered in the app. We cover the transfer fee. Your bank may apply its own charges and exchange rate.
 
-As long as an end-of-session check is missing, the month's payment waits. Nothing is lost: it goes out as soon as the check is done. The management may set a minimum amount for paying out replacements; below it, the money remains yours and carries over to the next month.
+If an end-of-session check is missing, that month's payment is held until you complete it. You lose nothing, and the payment goes out as soon as the check is done. The management may set a minimum amount for paying cover sessions. Anything below it remains yours and is carried over to the next month.
 
-The academy draws up the monthly statement on your behalf, and that statement serves as your invoice. If you prefer to send your own invoice, tell the management.
+We prepare your monthly statement for you, and it serves as your invoice. If you would rather send your own invoice, let the management know.
 
-If a payment is late, the management tells you why and when it will go out. You lose no money.
+If a payment is late, the management will tell you why and when it will be sent. You will not lose any of the money.
 
-### 11. Contesting a session
+### 11. Queries about a session
 
-You may contest the pay for a session, in one sentence, up to 30 days after the end of that session's month. The management goes back over the minutes measured by the room, decides, and writes its reason under the session.
+If you disagree with the fee for a session, you may query it in a sentence up to 30 days after the end of the month in which it took place. The management will check the minutes recorded by the classroom, make a decision and give its reason under the session.
 
-If a session is reported, its pay waits for the management's decision. The rest of the month is paid as usual.
+If a session has been reported, its fee is held until the management has decided. The rest of the month is paid as normal.
 
-### 12. If the rates change
+### 12. Changes to rates
 
-The management may review the rates. It writes to you at least 30 days beforehand. A new rate always starts on the first day of a month. A month already worked never changes.
+The management may review the rates and will tell you in writing at least 30 days before any change. A new rate always starts on the first day of a month and never applies to a month you have already worked.
 
-If the new rate does not suit you, you may stop before it starts. In that case, the old rate applies until your last session.
+If you do not accept the new rate, you may end this agreement before it takes effect. The old rate then applies until your last session.
 
-### 13. Being on time, being late, being replaced
+### 13. Punctuality and cover
 
-At lesson time, there is a teacher in the room. The room opens 20 minutes earlier.
+There must be a teacher in the classroom when the session is due to start. The classroom opens 20 minutes beforehand.
 
-If you have not come in, you get a reminder at the start time, then a warning 3 minutes later. After 8 minutes, the session is offered to another teacher. If they have taken it and come in, you do not give that session. The class remains yours.
+If you have not joined, you will receive a reminder at the start time and a warning 3 minutes later. After 8 minutes, the session is offered to another teacher. If they accept it and join, they teach that session instead of you. The class remains yours.
 
-If you leave the room for more than 60 seconds during a lesson, a substitute may also be called.
+Cover may also be called in if you leave the classroom for more than 60 seconds during a lesson.
 
-Being replaced once without having given notice has no consequence. After that, you get a warning each time. After 2 warnings within 90 days, the management may entrust the class to another teacher. You keep your place at the academy.
+The first time you have to be covered without notice, nothing follows. After that, you receive a formal warning each time. After 2 warnings within 90 days, the management may give the class to another teacher. You keep your place at the academy.
 
-### 14. Being away
+### 14. Time off
 
-You may take time away. Say so in the app at least 1 day beforehand, with the date you leave and the date you return. An announced absence lasts at most 30 days. In case of illness or emergency, let us know as soon as you can.
+You may take time off. Tell us in the app at least 1 day in advance, giving the date you will be away from and the date you will be back. Planned time off may last no more than 30 days. If you are ill or have an emergency, let us know as soon as you can.
 
-A teacher checked by the academy gives your sessions and is paid for them. When you return, you take back your class. If you do not return on the date you gave, the class may be entrusted to someone else. You keep your place at the academy.
+A teacher we have vetted will take your sessions and will be paid for them. You take your class back when you return. If you do not return on the date you gave, the class may be given to someone else. You keep your place at the academy.
 
-You never send another person in your place. Only a teacher checked by the academy enters a class: this is a rule that protects children.
+You must never send someone in your place. Only teachers we have vetted may enter a class, for the protection of the children.
 
 ### 15. Visits and quality
 
-A person from the academy may visit a session without telling you when. They see and hear the lesson, with no microphone or camera, and record nothing. When a woman is teaching, the visit is made by a woman. A parent may also watch their child's session for a few minutes, without speaking. A reminder stays on display in the room.
+Someone from the academy may sit in on a session without telling you when. They can see and hear the lesson, but have no microphone or camera and record nothing. Where the teacher is a woman, the visitor will be a woman. A parent may also observe their own child's session for a few minutes, without speaking. A notice to this effect is always shown in the classroom.
 
-A visit report is not used to work out your pay. If it leads to a decision, the management tells you why. You may answer in writing and ask to read what concerns you.
+Visit reports are never used to work out your fees. If a report leads to a decision, the management will tell you why. You may reply in writing and ask to see what has been written about you.
 
-The app measures when you come in, when you leave and the quality of your connection. These measures are used to count sessions and to understand a breakdown. Details are in annex 4.
+The app records when you join and leave and the quality of your connection. We use this to count sessions and to find the cause of technical faults. Annex 4 gives the details.
 
 ### 16. Recording
 
-Today, the academy does not record sessions. If it ever does, it will record sound only, never images. It will tell you beforehand, and the room will show it during the lesson. A recording will be erased after 30 days, unless a report is being looked into.
+We do not currently record sessions. If we ever do, we will record sound only, never video. We will tell you beforehand, and the classroom will show that recording is in progress. Recordings will be erased after 30 days, unless a report is still being looked into.
 
-For your part, you do not film, record or photograph a session. This rule has no exception.
+You must never film, record or photograph a session. There are no exceptions.
 
-### 17. Protecting children
+### 17. Safeguarding children
 
-Some of your students are only 6. You follow the code of conduct (annex 1). You never ask a student or their family for a way to reach them, and you never speak to them outside the app.
+Some of your students are as young as 6. You must follow the code of conduct (annex 1). Never ask a student or their family for contact details, and never speak to them outside the app.
 
-If a child's safety worries you, report it the same day in the app: "Report a need", then "A child's safety".
+If you are worried about a child's safety, report it the same day in the app: "Report a need", then "A child's safety".
 
-You declare that you have never been convicted, or banned from working, for acts against a child. If this changes, you tell the management straight away.
+You confirm that you have never been convicted of an offence against a child or barred from working because of one. If that changes, you must tell the management immediately.
 
 ### 18. Confidentiality
 
-What you learn about a student, a family, another teacher or the academy stays private. You do not publish it and you keep no copy of it. This rule goes on after the contract ends.
+You must keep private anything you learn about a student, a family, another teacher or the academy. Do not publish it or keep a copy of it. This duty continues after this agreement ends.
 
-It never prevents you from reporting a danger or an illegal act to an authority, or from showing this contract to an adviser, a public office or your bank.
+It never prevents you from reporting a danger or a crime to the authorities, or from showing this agreement to an adviser, a public body or your bank.
 
-### 19. Your personal information
+### 19. Your personal data
 
-The academy uses your information to manage this contract, pay you, protect students and obey the law. It follows British data protection law (UK GDPR and Data Protection Act 2018) and, where it applies, the European GDPR.
+We use your personal data to manage this agreement, pay you, protect students and meet our legal obligations. We comply with UK data protection law (the UK GDPR and the Data Protection Act 2018) and, where it applies, the EU GDPR.
 
-Teaching the Qur'an may reveal your religion, which the law gives special protection. Your agreement is asked for separately, when you sign. You may withdraw it at any time; the academy will then no longer be able to entrust a class to you.
+Teaching the Quran may reveal your religion, which the law treats as especially sensitive information. We ask for your consent to this separately when you sign. You may withdraw it at any time, but we will then no longer be able to offer you classes.
 
-Your identity document is kept apart, and only the management sees it. It is never shown to students or families.
+Your identity document is stored separately, and only the management can see it. It is never shown to students or families.
 
-The database is in Ireland. Some technical providers work in other countries, with the safeguards the law requires.
+Our database is hosted in Ireland. Some of our technical suppliers work in other countries, with the safeguards the law requires.
 
-You may ask to see, correct, erase or limit your information: write to support@rewayahacademy.com. The academy answers within one month. You may also complain to the authority in your country or, in the United Kingdom, to the ICO.
+You may ask to see, correct, erase or restrict the use of your data by writing to support@rewayahacademy.com. We will reply within one month. You may also complain to the data protection authority in your country or, in the UK, to the ICO.
 
-Payments and their supporting records are kept for 6 years, as British accounting law requires. The "Privacy" text in the app explains the rest.
+We keep payment records for 6 years, as UK accounting law requires. The "Privacy" page in the app explains the rest.
 
-### 20. Materials, your name and your image
+### 20. Materials, name and photo
 
-The academy's programme, documents and app belong to it. You use them for your sessions at the academy, not elsewhere.
+Our programme, documents and app belong to us. You may use them for your sessions with us, and not elsewhere.
 
-Material you created remains yours. If you upload it to the app, you allow the academy to use it with its students free of charge, even after the contract ends. You may ask for your name to be taken off it.
+Materials you create remain yours. By uploading them to the app, you allow us to use them with our students free of charge, including after this agreement ends. You may ask us to remove your name from them.
 
-The families of your classes see your name and photo. The academy does not use them for its advertising without your written agreement.
+Families in your classes can see your name and photo. We will not use either in our advertising without your written consent.
 
 ### 21. Families
 
-Families are enrolled with the academy. You set no price with them and you never receive money from them.
+Families are enrolled with the academy. You must not agree prices with them or accept any money from them.
 
-During this contract and for 6 months after it ends, you do not offer paid lessons, outside the academy, to a student or a family you met through it. This rule concerns no one else: you remain free to teach whoever you want, wherever you want. The management may agree to an exception in writing.
+While this agreement is in force and for 6 months after it ends, you must not offer paid lessons outside the academy to any student or family you met through us. This does not apply to anyone else: you remain free to teach whoever you like, wherever you like. The management may agree to an exception in writing.
 
-### 22. Ending the contract
+### 22. Ending this agreement
 
-You may stop whenever you want, without giving a reason. Tell the management 14 days beforehand, so that it has time to find a teacher for your students.
+You may end this agreement at any time, without giving a reason, by telling the management 14 days in advance, so that we can find a teacher for your students.
 
-The academy may also stop, 14 days beforehand, telling you why.
+We may also end it by telling you 14 days in advance and explaining why.
 
-The contract ends at once in case of serious misconduct: putting a child in danger, contacting a student or a family privately, filming or recording a session, lying about your identity or background, letting someone else teach in your place, asking a family for money, insulting or humiliating a student, teaching against the religious framework in annex 2.
+We may end it immediately for serious misconduct, which means: putting a child at risk, contacting a student or family privately, filming or recording a session, lying about your identity or background, letting someone else teach in your place, asking a family for money, insulting or humiliating a student, or teaching contrary to the religious framework in annex 2.
 
-You may also stop at once if the academy commits a serious wrong against you, or if a sum owed to you is still unpaid 30 days after your written request.
+You may also end it immediately if we commit a serious breach towards you, or if money we owe you is still unpaid 30 days after you asked for it in writing.
 
-### 23. Suspending while checks are made
+### 23. Suspension
 
-If a child's safety or serious misconduct is at stake, the management may suspend your sessions while it checks. It tells you why, unless that puts someone in danger. You may answer. It decides as soon as the checks are finished. Sessions already given remain owed to you.
+Where a child's safety or serious misconduct is in question, the management may suspend your sessions while it looks into the matter. It will tell you why, unless doing so would put someone at risk, and you will have the chance to respond. It will make its decision as soon as its enquiries are complete. You will still be paid for sessions you have already taught.
 
-### 24. What you receive
+### 24. When this agreement ends, and your documents
 
-When the contract ends, the academy pays you everything owed, on the usual dates. It keeps nothing back as a penalty. For your part, you return or erase the academy's documents and what you noted about students.
+When this agreement ends, we will pay you everything you are owed on the usual dates and will hold nothing back as a penalty. You must return or erase the academy's documents and any notes you have made about students.
 
-At any time, you may ask for dated papers that can be checked: a certificate of independent collaboration, the statement of your sessions and the statement of your payments. They say only what is true and measured.
+At any time, you may ask for dated documents that can be verified: a letter confirming your work with us as an independent contractor, a statement of your sessions and a statement of your payments. They state only what is true and on record.
 
-### 25. What each side answers for
+### 25. Liability
 
-Each side answers for the harm caused by its own fault. No one answers for an internet or power cut, or for an event they could not prevent.
+Each of us is liable for damage caused by our own fault. Neither of us is liable for a loss of internet or power, or for events beyond our reasonable control.
 
-What either side may owe the other in compensation does not exceed the total paid and owed over the last 12 months of this contract. This limit does not touch your pay, fraud, a child put in danger, or the cases where the law forbids any limit.
+The most either of us can owe the other in compensation is the total paid and payable under this agreement over the previous 12 months. This limit does not apply to your fees, to fraud, to putting a child at risk, or to any liability that cannot be limited by law.
 
-### 26. Changing this contract
+### 26. Changes to this agreement
 
-A new version binds you only if you sign it. If you do not sign it, this one goes on, until either side ends it under article 22.
+A new version of this agreement binds you only if you sign it. If you do not, this version continues until one of us ends it under clause 22.
 
-The management may adjust the time limits in articles 9, 13 and 14. It tells you beforehand, and a new limit never applies to a session already given.
+The management may adjust the time limits in clauses 9, 13 and 14. It will tell you beforehand, and a new limit will never apply to a session you have already taught.
 
-### 27. If we disagree
+### 27. Disputes and governing law
 
-Write to the management first, in the app's messages or at support@rewayahacademy.com. It answers in writing within 30 days. You may then choose a mediator together.
+If something goes wrong, please write to the management first, through the app's messages or at support@rewayahacademy.com. You will have a written reply within 30 days. We may then agree on a mediator together.
 
-This contract follows the law of England and Wales, whose courts may be used. You keep the mandatory protections given by the law of the country where you live and work.
+This agreement is governed by the law of England and Wales, and claims may be brought in its courts. You keep any mandatory protection given by the law of the country where you live and work.
 
 ### 28. Languages
 
-This contract exists in French, English and Arabic. You sign it in the language you read best, and the French copy is kept with yours. If two versions contradict each other, the French version prevails. The academy cannot blame you for having followed in good faith the version you signed.
+This agreement is available in English, French and Arabic. You sign it in the language you read best, and the French version is kept alongside your copy. If the versions differ, the French version prevails. We will not hold it against you if you acted in good faith on the version you signed.
 
-### 29. The annexes
+### 29. Annexes
 
-These texts are part of the contract. You read them before signing and you can print them:
+The following documents form part of this agreement. Please read them before you sign. You can print them at any time:
 
-- annex 1: the code of conduct, version 2026-12-22;
-- annex 2: the religious and teaching framework, version 2026-11-07;
-- annex 3: the pay conditions, version 2026-12-22;
-- annex 4: the notice on visits, measures and recording, version 2026-12-22.
+- annex 1: Code of Conduct, version 2026-12-23;
+- annex 2: Religious and Teaching Framework, version 2026-11-07;
+- annex 3: Fees and Payment, version 2026-12-23;
+- annex 4: Visits, Monitoring and Recording, version 2026-12-23.
 
-If an annex contradicts the contract, the contract prevails.
+If an annex conflicts with this agreement, this agreement prevails.
 
-### 30. Signatures and checking
+### 30. Signature and verification
 
-The academy signed this text first, through [name of the person signing for the academy], [their role]. You sign in the app by writing your full name. The server notes the date, the time, the language you read and the fingerprint of the text.
+We have already signed this agreement, through [name of the person signing for the academy], [their role]. You sign it in the app by typing your full name. We record the date and time, the language you read it in and a digital fingerprint of the text.
 
-Each printed copy carries a code and a QR code. Anyone can try them at rewayahacademy.com/en/verifier: the page says whether the academy issued this paper, on what date, and whether it is still valid. It shows neither your contact details nor your amounts.
+Every printed copy carries a code and a QR code that anyone can check at rewayahacademy.com/en/verifier. The page confirms whether we issued the document, when we issued it and whether it is still valid. It does not show your contact details or any amounts.

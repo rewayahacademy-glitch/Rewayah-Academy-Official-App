@@ -1,23 +1,23 @@
-You are independent
-You choose the hours you offer and you may say no to a class. Your taxes, your social contributions and your right to work in your country remain your responsibility.
+You are self-employed
+You choose the hours you offer and can turn down any class. Tax, social security and your right to work in your country are your responsibility.
 
 You are paid per student
-{part_enfant} of the price for a child, that is {taux_enfant} per hour. {part_adulte} for an adult, that is {taux_adulte} per hour. An absent student counts for {part_absent} if their month is paid.
+{part_enfant} of the price for a child, which is {taux_enfant} an hour, and {part_adulte} for an adult, which is {taux_adulte} an hour. An absent student counts for {part_absent} if their month has been paid for.
 
-Paid no later than day {jour_paie}
-Every month, the academy pays the sending fees. You may contest a session up to {contestation} after the end of the month.
+Paid by day {jour_paie} of the next month
+We cover the transfer fee. You can query a session up to {contestation} after the end of the month.
 
-No income promised
-You may go months without a class, and so without pay. Do not give up another activity for this contract.
+No guaranteed income
+You may go for months without a class, and so without pay. Please don't give up other work for this agreement.
 
-On time for every session
-After {perte} of lateness, the session is offered to another teacher, who is then paid for it.
+On time, every time
+If you are {perte} late, the session is offered to another teacher, who is then paid for it.
 
-Visits without telling you when
-A person from the academy may follow a session live. They record nothing.
+Unannounced visits
+Someone from the academy may sit in on a live session. They record nothing.
 
 No private contact
-Never a number, a message or a meeting with a student or a family outside the app. No images, no recording.
+No phone numbers, messages or meetings with a student or family outside the app. No photos and no recordings.
 
-You may leave
-{preavis_fin} of notice, on both sides. Everything owed to you is paid.
+You can leave at any time
+Either side only needs to say so {preavis_fin} in advance. You are paid everything you are owed.

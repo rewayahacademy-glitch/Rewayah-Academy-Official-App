@@ -38,30 +38,6 @@ class $ProfilsFoyerTable extends ProfilsFoyer
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _modeInterfaceMeta = const VerificationMeta(
-    'modeInterface',
-  );
-  @override
-  late final GeneratedColumn<String> modeInterface = GeneratedColumn<String>(
-    'mode_interface',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('standard'),
-  );
-  static const VerificationMeta _politiqueCameraMeta = const VerificationMeta(
-    'politiqueCamera',
-  );
-  @override
-  late final GeneratedColumn<String> politiqueCamera = GeneratedColumn<String>(
-    'politique_camera',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('forbidden'),
-  );
   static const VerificationMeta _cleAvatarCacheMeta = const VerificationMeta(
     'cleAvatarCache',
   );
@@ -89,8 +65,6 @@ class $ProfilsFoyerTable extends ProfilsFoyer
     id,
     identifiantImmuable,
     prenom,
-    modeInterface,
-    politiqueCamera,
     cleAvatarCache,
     synchroniseA,
   ];
@@ -129,24 +103,6 @@ class $ProfilsFoyerTable extends ProfilsFoyer
       );
     } else if (isInserting) {
       context.missing(_prenomMeta);
-    }
-    if (data.containsKey('mode_interface')) {
-      context.handle(
-        _modeInterfaceMeta,
-        modeInterface.isAcceptableOrUnknown(
-          data['mode_interface']!,
-          _modeInterfaceMeta,
-        ),
-      );
-    }
-    if (data.containsKey('politique_camera')) {
-      context.handle(
-        _politiqueCameraMeta,
-        politiqueCamera.isAcceptableOrUnknown(
-          data['politique_camera']!,
-          _politiqueCameraMeta,
-        ),
-      );
     }
     if (data.containsKey('cle_avatar_cache')) {
       context.handle(
@@ -189,14 +145,6 @@ class $ProfilsFoyerTable extends ProfilsFoyer
         DriftSqlType.string,
         data['${effectivePrefix}prenom'],
       )!,
-      modeInterface: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}mode_interface'],
-      )!,
-      politiqueCamera: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}politique_camera'],
-      )!,
       cleAvatarCache: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}cle_avatar_cache'],
@@ -225,14 +173,8 @@ class ProfilsFoyerData extends DataClass
   /// Prenom.
   final String prenom;
 
-  /// Mode d'interface, valeur SQL (`child` ou `standard`).
-  final String modeInterface;
-
-  /// Politique camera, valeur SQL (`allowed` ou `forbidden`).
-  final String politiqueCamera;
-
   /// Cle du fichier avatar dans le cache media. Jamais l'URL signee, qui
-  /// expire, ni l'original, qui n'est jamais transporte (ADR-012).
+  /// expire, ni l'original, qui n'est jamais transporte.
   final String? cleAvatarCache;
 
   /// Derniere synchronisation.
@@ -241,8 +183,6 @@ class ProfilsFoyerData extends DataClass
     required this.id,
     required this.identifiantImmuable,
     required this.prenom,
-    required this.modeInterface,
-    required this.politiqueCamera,
     this.cleAvatarCache,
     required this.synchroniseA,
   });
@@ -252,8 +192,6 @@ class ProfilsFoyerData extends DataClass
     map['id'] = Variable<String>(id);
     map['identifiant_immuable'] = Variable<String>(identifiantImmuable);
     map['prenom'] = Variable<String>(prenom);
-    map['mode_interface'] = Variable<String>(modeInterface);
-    map['politique_camera'] = Variable<String>(politiqueCamera);
     if (!nullToAbsent || cleAvatarCache != null) {
       map['cle_avatar_cache'] = Variable<String>(cleAvatarCache);
     }
@@ -266,8 +204,6 @@ class ProfilsFoyerData extends DataClass
       id: Value(id),
       identifiantImmuable: Value(identifiantImmuable),
       prenom: Value(prenom),
-      modeInterface: Value(modeInterface),
-      politiqueCamera: Value(politiqueCamera),
       cleAvatarCache: cleAvatarCache == null && nullToAbsent
           ? const Value.absent()
           : Value(cleAvatarCache),
@@ -286,8 +222,6 @@ class ProfilsFoyerData extends DataClass
         json['identifiantImmuable'],
       ),
       prenom: serializer.fromJson<String>(json['prenom']),
-      modeInterface: serializer.fromJson<String>(json['modeInterface']),
-      politiqueCamera: serializer.fromJson<String>(json['politiqueCamera']),
       cleAvatarCache: serializer.fromJson<String?>(json['cleAvatarCache']),
       synchroniseA: serializer.fromJson<DateTime>(json['synchroniseA']),
     );
@@ -299,8 +233,6 @@ class ProfilsFoyerData extends DataClass
       'id': serializer.toJson<String>(id),
       'identifiantImmuable': serializer.toJson<String>(identifiantImmuable),
       'prenom': serializer.toJson<String>(prenom),
-      'modeInterface': serializer.toJson<String>(modeInterface),
-      'politiqueCamera': serializer.toJson<String>(politiqueCamera),
       'cleAvatarCache': serializer.toJson<String?>(cleAvatarCache),
       'synchroniseA': serializer.toJson<DateTime>(synchroniseA),
     };
@@ -310,16 +242,12 @@ class ProfilsFoyerData extends DataClass
     String? id,
     String? identifiantImmuable,
     String? prenom,
-    String? modeInterface,
-    String? politiqueCamera,
     Value<String?> cleAvatarCache = const Value.absent(),
     DateTime? synchroniseA,
   }) => ProfilsFoyerData(
     id: id ?? this.id,
     identifiantImmuable: identifiantImmuable ?? this.identifiantImmuable,
     prenom: prenom ?? this.prenom,
-    modeInterface: modeInterface ?? this.modeInterface,
-    politiqueCamera: politiqueCamera ?? this.politiqueCamera,
     cleAvatarCache: cleAvatarCache.present
         ? cleAvatarCache.value
         : this.cleAvatarCache,
@@ -332,12 +260,6 @@ class ProfilsFoyerData extends DataClass
           ? data.identifiantImmuable.value
           : this.identifiantImmuable,
       prenom: data.prenom.present ? data.prenom.value : this.prenom,
-      modeInterface: data.modeInterface.present
-          ? data.modeInterface.value
-          : this.modeInterface,
-      politiqueCamera: data.politiqueCamera.present
-          ? data.politiqueCamera.value
-          : this.politiqueCamera,
       cleAvatarCache: data.cleAvatarCache.present
           ? data.cleAvatarCache.value
           : this.cleAvatarCache,
@@ -353,8 +275,6 @@ class ProfilsFoyerData extends DataClass
           ..write('id: $id, ')
           ..write('identifiantImmuable: $identifiantImmuable, ')
           ..write('prenom: $prenom, ')
-          ..write('modeInterface: $modeInterface, ')
-          ..write('politiqueCamera: $politiqueCamera, ')
           ..write('cleAvatarCache: $cleAvatarCache, ')
           ..write('synchroniseA: $synchroniseA')
           ..write(')'))
@@ -366,8 +286,6 @@ class ProfilsFoyerData extends DataClass
     id,
     identifiantImmuable,
     prenom,
-    modeInterface,
-    politiqueCamera,
     cleAvatarCache,
     synchroniseA,
   );
@@ -378,8 +296,6 @@ class ProfilsFoyerData extends DataClass
           other.id == this.id &&
           other.identifiantImmuable == this.identifiantImmuable &&
           other.prenom == this.prenom &&
-          other.modeInterface == this.modeInterface &&
-          other.politiqueCamera == this.politiqueCamera &&
           other.cleAvatarCache == this.cleAvatarCache &&
           other.synchroniseA == this.synchroniseA);
 }
@@ -388,8 +304,6 @@ class ProfilsFoyerCompanion extends UpdateCompanion<ProfilsFoyerData> {
   final Value<String> id;
   final Value<String> identifiantImmuable;
   final Value<String> prenom;
-  final Value<String> modeInterface;
-  final Value<String> politiqueCamera;
   final Value<String?> cleAvatarCache;
   final Value<DateTime> synchroniseA;
   final Value<int> rowid;
@@ -397,8 +311,6 @@ class ProfilsFoyerCompanion extends UpdateCompanion<ProfilsFoyerData> {
     this.id = const Value.absent(),
     this.identifiantImmuable = const Value.absent(),
     this.prenom = const Value.absent(),
-    this.modeInterface = const Value.absent(),
-    this.politiqueCamera = const Value.absent(),
     this.cleAvatarCache = const Value.absent(),
     this.synchroniseA = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -407,8 +319,6 @@ class ProfilsFoyerCompanion extends UpdateCompanion<ProfilsFoyerData> {
     required String id,
     required String identifiantImmuable,
     required String prenom,
-    this.modeInterface = const Value.absent(),
-    this.politiqueCamera = const Value.absent(),
     this.cleAvatarCache = const Value.absent(),
     required DateTime synchroniseA,
     this.rowid = const Value.absent(),
@@ -420,8 +330,6 @@ class ProfilsFoyerCompanion extends UpdateCompanion<ProfilsFoyerData> {
     Expression<String>? id,
     Expression<String>? identifiantImmuable,
     Expression<String>? prenom,
-    Expression<String>? modeInterface,
-    Expression<String>? politiqueCamera,
     Expression<String>? cleAvatarCache,
     Expression<DateTime>? synchroniseA,
     Expression<int>? rowid,
@@ -431,8 +339,6 @@ class ProfilsFoyerCompanion extends UpdateCompanion<ProfilsFoyerData> {
       if (identifiantImmuable != null)
         'identifiant_immuable': identifiantImmuable,
       if (prenom != null) 'prenom': prenom,
-      if (modeInterface != null) 'mode_interface': modeInterface,
-      if (politiqueCamera != null) 'politique_camera': politiqueCamera,
       if (cleAvatarCache != null) 'cle_avatar_cache': cleAvatarCache,
       if (synchroniseA != null) 'synchronise_a': synchroniseA,
       if (rowid != null) 'rowid': rowid,
@@ -443,8 +349,6 @@ class ProfilsFoyerCompanion extends UpdateCompanion<ProfilsFoyerData> {
     Value<String>? id,
     Value<String>? identifiantImmuable,
     Value<String>? prenom,
-    Value<String>? modeInterface,
-    Value<String>? politiqueCamera,
     Value<String?>? cleAvatarCache,
     Value<DateTime>? synchroniseA,
     Value<int>? rowid,
@@ -453,8 +357,6 @@ class ProfilsFoyerCompanion extends UpdateCompanion<ProfilsFoyerData> {
       id: id ?? this.id,
       identifiantImmuable: identifiantImmuable ?? this.identifiantImmuable,
       prenom: prenom ?? this.prenom,
-      modeInterface: modeInterface ?? this.modeInterface,
-      politiqueCamera: politiqueCamera ?? this.politiqueCamera,
       cleAvatarCache: cleAvatarCache ?? this.cleAvatarCache,
       synchroniseA: synchroniseA ?? this.synchroniseA,
       rowid: rowid ?? this.rowid,
@@ -472,12 +374,6 @@ class ProfilsFoyerCompanion extends UpdateCompanion<ProfilsFoyerData> {
     }
     if (prenom.present) {
       map['prenom'] = Variable<String>(prenom.value);
-    }
-    if (modeInterface.present) {
-      map['mode_interface'] = Variable<String>(modeInterface.value);
-    }
-    if (politiqueCamera.present) {
-      map['politique_camera'] = Variable<String>(politiqueCamera.value);
     }
     if (cleAvatarCache.present) {
       map['cle_avatar_cache'] = Variable<String>(cleAvatarCache.value);
@@ -497,8 +393,6 @@ class ProfilsFoyerCompanion extends UpdateCompanion<ProfilsFoyerData> {
           ..write('id: $id, ')
           ..write('identifiantImmuable: $identifiantImmuable, ')
           ..write('prenom: $prenom, ')
-          ..write('modeInterface: $modeInterface, ')
-          ..write('politiqueCamera: $politiqueCamera, ')
           ..write('cleAvatarCache: $cleAvatarCache, ')
           ..write('synchroniseA: $synchroniseA, ')
           ..write('rowid: $rowid')
@@ -2061,8 +1955,6 @@ typedef $$ProfilsFoyerTableCreateCompanionBuilder =
       required String id,
       required String identifiantImmuable,
       required String prenom,
-      Value<String> modeInterface,
-      Value<String> politiqueCamera,
       Value<String?> cleAvatarCache,
       required DateTime synchroniseA,
       Value<int> rowid,
@@ -2072,8 +1964,6 @@ typedef $$ProfilsFoyerTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> identifiantImmuable,
       Value<String> prenom,
-      Value<String> modeInterface,
-      Value<String> politiqueCamera,
       Value<String?> cleAvatarCache,
       Value<DateTime> synchroniseA,
       Value<int> rowid,
@@ -2100,16 +1990,6 @@ class $$ProfilsFoyerTableFilterComposer
 
   ColumnFilters<String> get prenom => $composableBuilder(
     column: $table.prenom,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get modeInterface => $composableBuilder(
-    column: $table.modeInterface,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get politiqueCamera => $composableBuilder(
-    column: $table.politiqueCamera,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2148,16 +2028,6 @@ class $$ProfilsFoyerTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get modeInterface => $composableBuilder(
-    column: $table.modeInterface,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get politiqueCamera => $composableBuilder(
-    column: $table.politiqueCamera,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get cleAvatarCache => $composableBuilder(
     column: $table.cleAvatarCache,
     builder: (column) => ColumnOrderings(column),
@@ -2188,16 +2058,6 @@ class $$ProfilsFoyerTableAnnotationComposer
 
   GeneratedColumn<String> get prenom =>
       $composableBuilder(column: $table.prenom, builder: (column) => column);
-
-  GeneratedColumn<String> get modeInterface => $composableBuilder(
-    column: $table.modeInterface,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get politiqueCamera => $composableBuilder(
-    column: $table.politiqueCamera,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<String> get cleAvatarCache => $composableBuilder(
     column: $table.cleAvatarCache,
@@ -2244,8 +2104,6 @@ class $$ProfilsFoyerTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> identifiantImmuable = const Value.absent(),
                 Value<String> prenom = const Value.absent(),
-                Value<String> modeInterface = const Value.absent(),
-                Value<String> politiqueCamera = const Value.absent(),
                 Value<String?> cleAvatarCache = const Value.absent(),
                 Value<DateTime> synchroniseA = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -2253,8 +2111,6 @@ class $$ProfilsFoyerTableTableManager
                 id: id,
                 identifiantImmuable: identifiantImmuable,
                 prenom: prenom,
-                modeInterface: modeInterface,
-                politiqueCamera: politiqueCamera,
                 cleAvatarCache: cleAvatarCache,
                 synchroniseA: synchroniseA,
                 rowid: rowid,
@@ -2264,8 +2120,6 @@ class $$ProfilsFoyerTableTableManager
                 required String id,
                 required String identifiantImmuable,
                 required String prenom,
-                Value<String> modeInterface = const Value.absent(),
-                Value<String> politiqueCamera = const Value.absent(),
                 Value<String?> cleAvatarCache = const Value.absent(),
                 required DateTime synchroniseA,
                 Value<int> rowid = const Value.absent(),
@@ -2273,8 +2127,6 @@ class $$ProfilsFoyerTableTableManager
                 id: id,
                 identifiantImmuable: identifiantImmuable,
                 prenom: prenom,
-                modeInterface: modeInterface,
-                politiqueCamera: politiqueCamera,
                 cleAvatarCache: cleAvatarCache,
                 synchroniseA: synchroniseA,
                 rowid: rowid,
