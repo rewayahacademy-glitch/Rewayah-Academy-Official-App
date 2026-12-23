@@ -53,6 +53,7 @@ node essais/apprendre.js <adresse>            # quarante et une situations d'él
 node essais/ecrans.js <adresse>               # sept écrans, 38 sourates, trois grandeurs : aucun mot coupé, aucun bouton hors de vue
 node essais/classe.js <adresse>               # les cinq livres de classe sur sept écrans (846 pages de texte, 708 pages illustrées, 30 pages de garde) : aucun mot coupé, le Coran entier, les mêmes lignes partout
 node essais/couverture.js <adresse>          # la page de garde de chaque livre : avancer, revenir, sauter, changer d'âge, et retrouver l'endroit
+node essais/a-relire.js <adresse de la page à relire>   # répondre, changer d'avis, signaler un texte, rouvrir ; et la vérité si rien ne s'enregistre
 node essais/brusque.js <adresse>             # sauts d'étape au milieu d'une phrase, son coupé, départ : aucune erreur
 node essais/deux-appareils.js <adresse>       # l'enseignant sur un appareil, l'élève sur l'autre
 node essais/studio.js <adresse> <dossier>     # enregistrer, découper une liste, entendre aussitôt

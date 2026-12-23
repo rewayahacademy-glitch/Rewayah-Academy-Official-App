@@ -97,6 +97,7 @@ La seule question de ce plan (« le Coran de l'enfant muet, ou une récitation p
 
 | Fichier | Ce qu'il dit |
 |---|---|
+| **La page « À relire par le directeur »** (https://claude.ai/artifact/CgdA4fsFnvGkPJSuzvDGUB) | Chaque texte arabe des trois livres illustrés, dans l'ordre, avec son dessin et sa source ; huit questions, une réponse en un toucher (pilote, 23/12). Ses réponses se lisent dans la base de la page, collection `relecture`. **Rien n'entre dans l'application avant.** Elle se refait avec `node page/a-relire.mjs <dossier>`, depuis `outils/supports-vivants` |
 | `PRIERE-CINQ-POINTS.md` | Ce que le livret du cheikh Ibn Baz répond aux cinq points « à vérifier par le directeur » |
 | `ORDRE-SUPPORTS-VIVANTS-2026-12-22.md` | Toutes les demandes du directeur, mot pour mot, dans l'ordre |
 | `DANS-L-APPLICATION.md` | Ce que l'application a déjà, ce qui manque, ce qui bouge. À lire avant tout code |
