@@ -17,8 +17,8 @@ import '../../core/widgets/sous_navigation_domaine.dart';
 
 /// Deux delais aujourd'hui : les enregistrements de seance
 /// (`recording_retention_days`) et les documents d'identite deposes
-/// (`kyc_retention_days`, `kyc_documents.purge_at` s'en deduit a chaque depot,
-/// migration `0004`), plus le delai de reflexion avant le traitement d'une
+/// (`kyc_retention_days`, comptes depuis la verification) et l'effacement de nuit
+/// qui les fait respecter (migration `20261226200000`), plus le delai de reflexion avant le traitement d'une
 /// demande de suppression de compte (`compte.suppression_delai_jours`,
 /// migration `20261018150000`).
 class ConservationDonneesPage extends ConsumerWidget {
@@ -48,7 +48,11 @@ class ConservationDonneesPage extends ConsumerWidget {
           switch (valeurs) {
             AsyncValue<List<ValeurConfig>>(hasValue: true) => _Corps(
               valeurs: valeurs.requireValue,
-              onEcrit: () => ref.invalidate(valeursConservationDonneesProvider),
+              effacement: ref.watch(etatEffacementProvider).value,
+              onEcrit: () {
+                ref.invalidate(valeursConservationDonneesProvider);
+                ref.invalidate(etatEffacementProvider);
+              },
             ),
             AsyncValue<List<ValeurConfig>>(hasError: true) => EmptyState(
               message: t.admin.conservationDonnees.erreur,
@@ -66,9 +70,16 @@ class ConservationDonneesPage extends ConsumerWidget {
 }
 
 class _Corps extends StatelessWidget {
-  const _Corps({required this.valeurs, required this.onEcrit});
+  const _Corps({
+    required this.valeurs,
+    required this.effacement,
+    required this.onEcrit,
+  });
 
   final List<ValeurConfig> valeurs;
+
+  /// `null` : pas encore lu, ou serveur sans l'effacement.
+  final EtatEffacement? effacement;
   final VoidCallback onEcrit;
 
   @override
@@ -76,6 +87,9 @@ class _Corps extends StatelessWidget {
     final Map<String, int> v = <String, int>{
       for (final ValeurConfig c in valeurs) c.cle: c.versEntier,
     };
+    final bool effacementActif = valeurs.any(
+      (ValeurConfig c) => c.cle == cleEffacementActif && c.versBooleen,
+    );
     String erreurEcriture(String message) =>
         t.admin.conservationDonnees.erreurEcriture(message: message);
 
@@ -109,6 +123,26 @@ class _Corps extends StatelessWidget {
           erreurEcriture: erreurEcriture,
           onEcrit: onEcrit,
         ),
+        if (effacement case final EtatEffacement e)
+          ConfigLigneBooleenne(
+            titre: t.admin.conservationDonnees.effacement,
+            description: <String>[
+              if (effacementActif)
+                t.admin.conservationDonnees.effacementActif
+              else
+                t.admin.conservationDonnees.effacementEteint,
+              if (e.dus > 0)
+                t.admin.conservationDonnees.effacementDus(n: e.dus),
+              if (e.attenteTropLongue > 0)
+                t.admin.conservationDonnees.effacementAttente(
+                  n: e.attenteTropLongue,
+                ),
+            ].join(' '),
+            cle: cleEffacementActif,
+            valeur: effacementActif,
+            erreurEcriture: erreurEcriture,
+            onEcrit: onEcrit,
+          ),
         ConfigLigneEntiere(
           titre: t.admin.conservationDonnees.suppressionCompte,
           description: t.admin.conservationDonnees.suppressionCompteDetail,

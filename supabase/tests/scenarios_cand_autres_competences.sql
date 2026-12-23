@@ -499,6 +499,8 @@ LANGUAGE sql AS $$
      AND p.prosrc LIKE '%candidature_autres_competences%';
 $$;
 SELECT pg_temp.vrai(pg_temp.citeurs() = ARRAY[
+    -- DONNEES-1223 (23/12/2026) : l'anonymisation d'un compte supprime vide le texte libre et l'accord de contact.
+    'private.cpt_anonymiser_suite',
     'public.enregistrer_autres_competences',
     'public.lire_autres_competences',
     'public.lire_candidature',
@@ -1469,20 +1471,20 @@ DELETE FROM public.candidatures WHERE id = pg_temp.c('30');
 SELECT pg_temp.vrai((SELECT count(*) FROM public.candidature_autres_competences WHERE candidature_id = pg_temp.c('30')) = 0,
   'la ligne suit la candidature : supprimee avec elle (ON DELETE CASCADE)');
 
--- ECART CONNU (C9, CAND-Q21, CAND-BR-14), epingle : l'anonymisation existante
--- ne touche pas cette table, et l'export des donnees ne la cite pas. Ce
--- controle doit basculer quand le lot de conservation etendra cpt_anonymiser
--- et mes_donnees_export.
+-- L'ecart C9 (CAND-Q21, CAND-BR-14) est ferme pour l'anonymisation depuis
+-- DONNEES-1223 (20261226190000) : l'accord de contact et le texte libre partent,
+-- les domaines (codes du catalogue) restent. ECART CONNU qui reste, epingle :
+-- l'export des donnees ne cite pas cette table.
 SELECT pg_temp.talents('18', '{"comptabilite": "experience"}', NULL, 'plus', true);
 DO $anonymise$
 BEGIN
   PERFORM private.cpt_anonymiser(pg_temp.p('18'));
   PERFORM pg_temp.vrai(
-    (SELECT domaines = '{"comptabilite": "experience"}'::jsonb AND accord_contact
+    (SELECT domaines = '{"comptabilite": "experience"}'::jsonb AND NOT accord_contact AND accord_le IS NULL
        FROM public.candidature_autres_competences WHERE candidature_id = pg_temp.c('18'))
     AND (SELECT gender FROM public.profiles WHERE id = pg_temp.p('18')) IS NULL
     AND pg_get_functiondef('public.mes_donnees_export()'::regprocedure) NOT LIKE '%autres_competences%',
-    'ECART CONNU CAND-Q21 : les reponses survivent a l''anonymisation du compte et sont absentes de l''export (prealable a la production)');
+    'CAND-Q21 : l''accord de contact part avec le compte ; ECART CONNU : les reponses sont absentes de l''export');
 END $anonymise$;
 
 -- ------------------------------------------------------------
@@ -1899,14 +1901,15 @@ SELECT pg_temp.vrai(pg_temp.lu('d23') #> '{autresCompetences,domaines}' = '{"com
   'la direction lit dans le dossier le code desactive de la reponse ancienne');
 
 -- Le filtre : un code OU une famille, desactives compris.
+-- 18 (compte supprime plus haut) se trie sous « Compte supprimé », donc avant les « Fixture » (DONNEES-1223).
 SELECT pg_temp.vrai(
-      pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit"}') = ARRAY['10', '11', '18', '23']
+      pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit"}') = ARRAY['18', '10', '11', '23']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "juridique_donnees"}') = ARRAY['23']
-  AND pg_temp.filtre('a1', '{"competenceDomaine": "comptabilite"}') = ARRAY['10', '11', '18', '23']
+  AND pg_temp.filtre('a1', '{"competenceDomaine": "comptabilite"}') = ARRAY['18', '10', '11', '23']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit", "competenceNiveauMin": "metier"}') = ARRAY['10']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "juridique_donnees", "competenceNiveauMin": "experience"}') = ARRAY['23']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "juridique_donnees", "competenceNiveauMin": "metier"}') = ARRAY[]::text[]
-  AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit", "competenceDisponibilite": "plus", "competenceAccord": true}') = ARRAY['11', '18', '23']
+  AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit", "competenceDisponibilite": "plus", "competenceAccord": true}') = ARRAY['11', '23'] -- 18 : compte supprime, plus d'accord (DONNEES-1223)
   AND pg_temp.filtre('a1', '{"competenceDomaine": "communication"}') = ARRAY['01', '07', '12']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "administration"}') = ARRAY['02']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "technique"}') = ARRAY['06', '12']
@@ -1946,7 +1949,7 @@ SELECT pg_temp.vrai(pg_temp.lu('c23r') = '{"version": 4, "inchange": false, "rej
   AND pg_temp.lu('c23b') = '{"erreur": "reponses_invalides", "champs": ["domaines"], "motifs": {"domaines": "domaine_desactive"}}'::jsonb
   AND (SELECT count(*) FROM jsonb_array_elements(pg_temp.lu('l23b') #> '{referentiel,competences}')) = 28
   AND pg_temp.filtre('a1', '{"competenceDomaine": "juridique_donnees"}') = ARRAY[]::text[]
-  AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit"}') = ARRAY['10', '11', '18', '23'],
+  AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit"}') = ARRAY['18', '10', '11', '23'],
   'le code desactive ote de sa reponse, 23 ne peut plus le reprendre et ne le voit plus dans sa liste ; la recherche par ce code ne trouve plus personne, la famille trouve toujours 23 par comptabilite');
 -- Reactiver : tout le monde peut de nouveau le choisir. Un code neuf est offert aussitot.
 SELECT pg_temp.garde('rea_jd', pg_temp.cat('a1', '{"code": "juridique_donnees", "famille": "finances_droit", "libelle": "Juridique et protection des données",

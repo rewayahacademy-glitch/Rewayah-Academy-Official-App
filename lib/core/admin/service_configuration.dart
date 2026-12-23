@@ -440,10 +440,35 @@ const List<String> clesObservation = <String>[
   'observation.max_seconds_per_visit',
 ];
 
+/// L'effacement de nuit des fichiers dont la duree est passee est-il allume ?
+const String cleEffacementActif = 'conservation.effacement_actif';
+
+/// Ce que l'effacement a devant lui (`effacement_etat`,
+/// `20261226200000_effacement_pieces_identite.sql`).
+typedef EtatEffacement = ({int dus, int attenteTropLongue});
+
+/// L'etat de l'effacement ; `null` : serveur d'avant ce lot, la ligne n'est pas
+/// montree.
+final FutureProvider<EtatEffacement?> etatEffacementProvider =
+    FutureProvider<EtatEffacement?>((Ref ref) async {
+      try {
+        final Map<String, dynamic> lu = await Supabase.instance.client
+            .rpc<Map<String, dynamic>>('effacement_etat');
+        return (
+          dus: (lu['aEffacer'] as num).toInt(),
+          attenteTropLongue: (lu['enAttenteTropLongue'] as num).toInt(),
+        );
+      } on PostgrestException catch (e) {
+        if (e.code == 'PGRST202') return null;
+        rethrow;
+      }
+    });
+
 /// Les cles du domaine Configuration > Conservation des donnees.
 const List<String> clesConservationDonnees = <String>[
   'recording_retention_days',
   'kyc_retention_days',
+  cleEffacementActif,
   'compte.suppression_delai_jours',
 ];
 

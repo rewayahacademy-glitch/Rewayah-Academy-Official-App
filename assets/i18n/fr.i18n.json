@@ -2292,7 +2292,7 @@
   },
   "kyc": {
     "titre": "Votre pièce d'identité",
-    "intro": "Photographiez le côté ou la page qui porte votre photo et votre nom. Une photo lisible suffit. Elle est conservée le temps de la vérification, puis effacée.",
+    "intro": "Photographiez le côté ou la page qui porte votre photo et votre nom. Une photo lisible suffit. Elle est effacée 90\u00a0jours au plus après sa vérification.",
     "confidentialite": "Votre pièce d'identité se dépose telle quelle\u00a0: elle n'est jamais publique, seule la direction la consulte, et elle est exigée par la réglementation sur la protection de l'enfance.",
     "typeQuestion": "Quelle pièce déposez-vous\u00a0?",
     "carteIdentite": "Carte d'identité",
@@ -5566,6 +5566,7 @@
           "aCorriger": "À corriger",
           "validee": "Validée"
         },
+        "pieceFichierEfface": "{etat}. Fichier effacé le {date}, à la fin de sa durée de conservation.",
         "controlesVrai": "Satisfait",
         "controlesFaux": "Non satisfait",
         "talents": {
@@ -7544,7 +7545,18 @@
       "enregistrements": "Enregistrements de séance",
       "enregistrementsDetail": "Le nombre de jours pendant lesquels un enregistrement de séance reste accessible.",
       "documentsIdentite": "Documents d'identité",
-      "documentsIdentiteDetail": "Le nombre de jours pendant lesquels un document d'identité déposé reste accessible avant sa purge.",
+      "documentsIdentiteDetail": "Le nombre de jours pendant lesquels une pièce d'identité est gardée après sa vérification. 90 au plus\u00a0: la page Confidentialité le promet.",
+      "effacement": "Effacement automatique",
+      "effacementActif": "Chaque nuit, les pièces d'identité qui ont dépassé cette durée et les fichiers des comptes supprimés sont effacés pour toujours. La décision, validée ou refusée, reste au dossier.",
+      "effacementEteint": "Éteint\u00a0: rien n'est effacé. Une fois allumé, les pièces d'identité qui ont dépassé cette durée et les fichiers des comptes supprimés s'effacent chaque nuit, pour toujours.",
+      "effacementDus(param=n)": {
+        "one": "{n}\u00a0fichier a dépassé sa durée.",
+        "other": "{n}\u00a0fichiers ont dépassé leur durée."
+      },
+      "effacementAttente(param=n)": {
+        "one": "{n}\u00a0pièce attend une décision depuis plus longtemps que cette durée\u00a0: elle n'est pas effacée.",
+        "other": "{n}\u00a0pièces attendent une décision depuis plus longtemps que cette durée\u00a0: elles ne sont pas effacées."
+      },
       "suppressionCompte": "Suppression d'un compte",
       "suppressionCompteDetail": "Le nombre de jours de réflexion avant que la direction puisse traiter une demande de suppression de compte.",
       "uniteJours": {

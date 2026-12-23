@@ -17,7 +17,8 @@ d'ouvrir un compte. Possible plus tard ; la part de chacun est déjà calculée 
 
 - Base : `20261226100000_acces_par_achat.sql`, `20261226110000_supports_payants.sql`, scénario `scenarios_supports_payants.sql`.
   Un document « achat » est fermé partout par défaut ; seul un achat l'ouvre, au foyer entier, sans date de fin. Un mois de
-  cours impayé ne le ferme pas. Remboursement complet ou contestation : il se ferme.
+  cours impayé ne le ferme pas. Remboursement complet ou contestation : il se ferme, y compris quand une simple demande de la
+  banque finit perdue (#1057, installé le 23/12).
 - Paiement : fonction `support-payer`. Webhook : `stripe-webhook?canal=supports`. Clés : `STRIPE_SUPPORTS_SECRET_KEY`,
   `STRIPE_SUPPORTS_PUBLISHABLE_KEY`, `STRIPE_SUPPORTS_WEBHOOK_SECRET`. Sans elles, ou si ce sont celles du compte des cours, la
   vente est impossible : jamais de repli.
@@ -25,8 +26,9 @@ d'ouvrir un compte. Possible plus tard ; la part de chacun est déjà calculée 
 
 ## Ce qui manque
 
-1. Le second compte Stripe est rempli (nuit du 23/12) : il reste au directeur « Accepter et envoyer », puis les trois clés à
-   poser dans Supabase. Un compte bancaire à part se change ensuite dans ce compte.
+1. Le second compte Stripe est ouvert et relié (nuit du 23/12) : adresse d'événements `stripe-webhook?canal=supports` active avec
+   ses sept événements, domaine de paiement `app.rewayahacademy.com`, libellé de relevé « REWAYAH SUPPORTS », image de marque.
+   Reste au directeur : coller lui-même les trois clés dans Supabase. Aucun agent ne les lit ni ne les écrit.
 2. Son accord sur les maquettes, puis les écrans (famille, enfant, direction, comptable), la notification et le reçu.
 3. Le contrat avec chaque partenaire : sa part, et qui supporte les frais de Stripe (aujourd'hui, la part se compte sur le prix
    payé moins les remboursements, avant frais).
@@ -38,6 +40,8 @@ d'ouvrir un compte. Possible plus tard ; la part de chacun est déjà calculée 
      `txcd_20060358` cours écrit) ;
    - ni `automatic_tax`, ni `payment_method_types`, ni description de paiement propre au relevé ;
    - la taxe et la devise locale s'ajoutent au prix : le webhook compare le prix hors taxe, pas le total ;
+   - la mise en route chez Stripe s'arrête à « Créer un produit » (catégorie choisie : livre électronique) : à finir avec le
+     premier vrai support, jamais avec un produit inventé ;
    - Stripe peut rembourser de lui-même dans les 60 jours : `charge.refunded` ferme déjà le support.
    Sources : docs.stripe.com/payments/managed-payments/eligibility et /update-checkout (lues le 23/12).
 5. Un remboursement refusé par la banque après coup est seulement journalisé, pas annoncé à la direction.

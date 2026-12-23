@@ -1614,7 +1614,7 @@ class _Traductions$kyc$ar extends Traductions$kyc$fr {
 
 	// Translations
 	@override String get titre => 'وثيقة هويتك';
-	@override String get intro => 'صوّر الوجه أو الصفحة التي تحمل صورتك واسمك. تكفي صورة مقروءة. تُحفظ مدة التحقق، ثم تُحذف.';
+	@override String get intro => 'صوّر الوجه أو الصفحة التي تحمل صورتك واسمك. تكفي صورة مقروءة. وتُحذف في موعد أقصاه 90 يومًا من التحقق منها.';
 	@override String get confidentialite => 'تُودَع وثيقة هويتك كما هي: ليست عامة أبدًا، ولا يطلع عليها إلا الإدارة، وتشترطها قوانين حماية الطفولة.';
 	@override String get typeQuestion => 'أي وثيقة تودع؟';
 	@override String get carteIdentite => 'بطاقة هوية';
@@ -8138,7 +8138,26 @@ class _Traductions$admin$conservationDonnees$ar extends Traductions$admin$conser
 	@override String get enregistrements => 'تسجيلات الحصص';
 	@override String get enregistrementsDetail => 'عدد الأيام التي يبقى فيها تسجيل الحصة متاحًا.';
 	@override String get documentsIdentite => 'وثائق الهوية';
-	@override String get documentsIdentiteDetail => 'عدد الأيام التي تبقى فيها وثيقة الهوية المودعة متاحة قبل حذفها.';
+	@override String get documentsIdentiteDetail => 'كم يومًا تُحفظ وثيقة الهوية بعد التحقق منها. أقصاها 90 يومًا وفق ما تعهّدت به صفحة الخصوصية.';
+	@override String get effacement => 'الحذف التلقائي';
+	@override String get effacementActif => 'تُحذف كل ليلة حذفًا نهائيًا وثائق الهوية التي انقضت مدتها وملفات الحسابات المحذوفة. أما القرار، قبولًا أو رفضًا، فيبقى في الملف.';
+	@override String get effacementEteint => 'متوقف، فلا يُحذف شيء. وعند تشغيله تُحذف كل ليلة حذفًا نهائيًا وثائق الهوية التي انقضت مدتها وملفات الحسابات المحذوفة.';
+	@override String effacementDus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا ملفات انقضت مدتها.',
+		one: 'ملف واحد انقضت مدته.',
+		two: 'ملفان انقضت مدتهما.',
+		few: '⁨${n}⁩ ملفات انقضت مدتها.',
+		many: '⁨${n}⁩ ملفًا انقضت مدتها.',
+		other: '⁨${n}⁩ ملف انقضت مدتها.',
+	);
+	@override String effacementAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا وثائق تأخّر البتّ فيها.',
+		one: 'وثيقة واحدة تأخّر البتّ فيها عن هذه المدة، ولن تُحذف.',
+		two: 'وثيقتان تأخّر البتّ فيهما عن هذه المدة، ولن تُحذفا.',
+		few: '⁨${n}⁩ وثائق تأخّر البتّ فيها عن هذه المدة، ولن تُحذف.',
+		many: '⁨${n}⁩ وثيقة تأخّر البتّ فيها عن هذه المدة، ولن تُحذف.',
+		other: '⁨${n}⁩ وثيقة تأخّر البتّ فيها عن هذه المدة، ولن تُحذف.',
+	);
 	@override String get suppressionCompte => 'حذف الحساب';
 	@override String get suppressionCompteDetail => 'عدد أيام التفكير قبل أن تتمكن الإدارة من معالجة طلب حذف حساب.';
 	@override String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
@@ -23628,6 +23647,7 @@ class _Traductions$admin$candidatures$detail$ar extends Traductions$admin$candid
 	@override String get separateurControles => '، ';
 	@override String groupeJours({required Object jours, required Object heures}) => '⁨${jours}⁩: ⁨${heures}⁩';
 	@override late final _Traductions$admin$candidatures$detail$etatsPiece$ar etatsPiece = _Traductions$admin$candidatures$detail$etatsPiece$ar._(_root);
+	@override String pieceFichierEfface({required Object etat, required Object date}) => '⁨${etat}⁩. حُذف الملف في ⁨${date}⁩ بعد انقضاء مدة حفظه.';
 	@override String get controlesVrai => 'مستوفى';
 	@override String get controlesFaux => 'غير مستوفى';
 	@override late final _Traductions$admin$candidatures$detail$talents$ar talents = _Traductions$admin$candidatures$detail$talents$ar._(_root);

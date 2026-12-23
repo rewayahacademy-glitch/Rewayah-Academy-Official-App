@@ -98,6 +98,12 @@ Deno.serve(async (requete: Request) => {
       statut: 'refuse',
       dureeMs: Date.now() - debut,
     })
+    // DONNEES-1223 : le fichier a ete efface a la fin de sa duree de
+    // conservation. Rendu seulement apres la porte de lecture : l'appelant voit
+    // deja cette fiche.
+    if (error?.message?.includes('piece_effacee')) {
+      return refus('piece effacee', 410)
+    }
     return refus('acces a la piece refuse', 403)
   }
 

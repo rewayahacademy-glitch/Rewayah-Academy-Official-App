@@ -51,6 +51,7 @@ class PieceCandidature {
     this.motifRefus,
     this.genre,
     this.typeContenu,
+    this.fichierEffaceLe,
   });
 
   /// Lit la reponse de `piece_dossier_candidat` ; `null` hors de portee.
@@ -76,6 +77,9 @@ class PieceCandidature {
         _ => null,
       },
       typeContenu: brut['typeContenu'] as String?,
+      fichierEffaceLe: DateTime.tryParse(
+        brut['fichierEffaceLe'] as String? ?? '',
+      ),
     );
   }
 
@@ -96,6 +100,10 @@ class PieceCandidature {
 
   /// Le type MIME enregistre au depot (`typeContenu`) ; `null` : inconnu.
   final String? typeContenu;
+
+  /// Le jour où le fichier a été effacé, à la fin de sa durée de conservation ;
+  /// `null` : il est toujours là. La décision, elle, reste.
+  final DateTime? fichierEffaceLe;
 }
 
 /// La lecture ; `null` : capacite indisponible (la fiche garde alors son
