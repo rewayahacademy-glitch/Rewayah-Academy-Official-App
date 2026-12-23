@@ -5,6 +5,8 @@ repris ici, au §5.
 
 **Tout ce qui est décidé, par le directeur et par le pilote, est dans `DECISIONS-2026-12-23.md`.** À lire avant toute question.
 
+**Règle la plus récente (directeur, 23/12/2026, 21 h 56 UTC) : toutes les lignes vont d'un bord à l'autre, le Coran compris**, comme dans un Moushaf imprimé (`DECISIONS-2026-12-23.md`, partie 4). Elle remplace « chaque verset commence sa ligne » et toute page dont les lignes n'ont pas la même longueur.
+
 ## 1. Le cap du directeur (23/12/2026, mot pour mot)
 
 « L'objectif, ce n'est pas de tout rendre des jeux. C'est d'abord les supports eux-mêmes. On doit créer les supports eux-mêmes pour que l'enseignant puisse les partager en classe

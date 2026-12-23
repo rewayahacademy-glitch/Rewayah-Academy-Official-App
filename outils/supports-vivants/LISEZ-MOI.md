@@ -35,6 +35,12 @@ Un support a **deux visages et les mêmes étapes** : la **planche**, que l'ense
 | `page/` | La page que le directeur ouvre. `donnees.mjs` vérifie le Coran (38 sourates, 571 versets) et chaque mot arabe des paroles. |
 | `essais/` | L'élève-robot, les deux appareils, le studio. |
 
+## Les maquettes des pages intérieures (23/12/2026)
+
+`maquettes/pages.ts` dessine cinq pages (le Coran, les lettres, tout l'alphabet, les voyelles, une invocation) en trois propositions, claires et sombres. `moteur/ligne.ts` remplit une ligne d'un bord à
+l'autre : l'espace entre les mots, et l'allongement des liaisons, au dessin seulement ; ses règles sont écrites en tête du fichier. `node maquettes/photos.mjs <sortie>` fait les images ;
+`maquettes/page.html` est la page où le directeur choisit. Quand il aura choisi, la proposition retenue passe dans `moteur/classe.ts`, et ce dossier s'en va.
+
 ## Refaire la page
 
 ```

@@ -30,7 +30,7 @@ export type Classe = { tailles: Record<Age, Taille>; lettres: Lecture; voyelles:
 type Sourate = { s: number; nom: string; /** Le nom tel que le mushaf l'imprime. */ titre: string; basmala: string; v: string[] };
 
 export const AGES: [Age, string, string][] = [["enfants", "6 à 13 ans", "trois fois"], ["adolescents", "14 à 17 ans", "plus de deux fois"], ["adultes", "Adultes", "presque deux fois"]];
-const TRACE = "M228.502 0C354.698 0 457 102.213 457 228.299V698.096C408.62 720.609 356.414 736.289 301.62 743.89V237.916L38.32 192.029L220.509 296.623V642.457L0 704.176V228.299C0 212.619 -.114 187.909 5.705 173.305C32.073 75.739 122.912 0 228.502 0Z";
+export const TRACE = "M228.502 0C354.698 0 457 102.213 457 228.299V698.096C408.62 720.609 356.414 736.289 301.62 743.89V237.916L38.32 192.029L220.509 296.623V642.457L0 704.176V228.299C0 212.619 -.114 187.909 5.705 173.305C32.073 75.739 122.912 0 228.502 0Z";
 const ornement = (classe = "") => `<svg class="orne ${classe}" viewBox="-30 -30 517 804" aria-hidden="true"><path d="${TRACE}"/></svg>`;
 const enArabe = (n: number) => String(n).replace(/\d/g, (c) => "٠١٢٣٤٥٦٧٨٩"[Number(c)]);
 

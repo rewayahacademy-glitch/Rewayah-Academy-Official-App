@@ -54,3 +54,30 @@ Chaque livre a sa ligne, visible ou non, dans la Bibliothèque de l'application.
 | Les voyelles | Fermé, jusqu'à la relecture des 160 groupes |
 
 Rien ne fusionne sans le pilote.
+
+## 4. Les pages intérieures : toutes les lignes d'un bord à l'autre (directeur, 23/12/2026, de 21 h 49 à 21 h 56 UTC)
+
+Ses trois messages, mot pour mot, lus dans la session du pilote :
+
+> « J'aime bien... Pour les couvertures c'est bien mais tu dois ajouter une traduction pour chaque nom en petits caractères sauf si l'app est en arabe, là pas besoin. Utilise des couleurs différentes pour chaque livre... Le problème c'est les pages internes, ça doit avoir des guides visuels agréables avec la lecture allongée... Des linges séparateices, des tableaux au besoin... Je veux des maquettes. Pour l'alignement, je n'aime pas quand ça n'est pas bien aligné de bord à bord... Il faut trouver le moyen qu'une ligne prenne toute la place, moi j'utilise un trait exemple : الي____يوم. Mais je suis sûr que toi tu as la solution standard pour que toutes lignes aient la même longueur partout tout le temps mais sans déformer les mots ni le style global. »
+
+> « Pourquoi l'alphabet n'est pas dans un seul livre ? »
+
+> « Voici l'alignement que j'attends pour tous, y compris le coran, sinon c'est moche et se sera contraire aux standards ce qui va tromper les gens. » (avec l'image d'un Moushaf à grands caractères, sourate An-Naba')
+
+**La règle qui en sort (pilote, 21 h 56 UTC).** Toutes les lignes, Coran compris, vont du bord droit au bord gauche, comme dans un Moushaf imprimé :
+
+- par l'espace entre les mots, et par l'allongement des liaisons entre deux lettres, celui du calligraphe, **au dessin seulement** ;
+- le texte gardé reste celui du Moushaf, signe pour signe, et le contrôle continue de comparer le texte ;
+- aucune lettre déformée, écrasée ni étirée ; la même taille sur toutes les lignes d'une page ;
+- jamais d'allongement après une lettre qui ne se lie pas, ni dans le nom d'Allah, ni d'une façon qui ferait lire une autre lettre ;
+- la dernière ligne d'une sourate peut rester au milieu.
+
+**Ce qui a été vérifié le soir même.**
+
+- La police du Moushaf de l'application (UthmanicHafs, complexe du roi Fahd) ne porte aucune forme allongée à elle : aucun de ses réglages ne change la largeur d'un mot. Mais elle raccorde sans défaut un trait posé entre deux lettres. Pas besoin d'une autre police.
+- Les 465 liaisons du juz 'Amma ont été mesurées une par une. On n'allonge jamais après kâf, ni devant jîm, hâ et khâ, ni entre lâm et alif : la forme des lettres y changerait. Les règles sont dans `outils/supports-vivants/moteur/ligne.ts`.
+- Aujourd'hui, chaque verset commence sa ligne : les lignes ne sont remplies qu'aux deux tiers (65 % pour les enfants), et rien ne comble cela joliment. Les versets se suivent donc sur la ligne, comme dans le Moushaf.
+- Calcul sur tout le livre : 787 lignes sur 799 se remplissent bien pour les enfants, 591 sur 592 pour les adolescents, toutes pour les adultes. Les 13 autres se règlent à la main. Les mots des enfants sont d'un dixième plus petits qu'avant.
+
+**En attente du directeur** : la page « Les pages intérieures, trois propositions » (privée), https://claude.ai/artifact/Kjx7R3NUQG3JK3ME37zjFd. Il y choisit une proposition (le cahier, le tableau, les bandes), puis un seul livre « Apprendre à lire » en trois parties, ou trois livres. Ses choix sont gardés sur la page (`choix/pages`, `choix/livres`, `choix/remarque`). **Les livres ne se refont pas avant.** Le lot de la Bibliothèque se construit pour que les deux restent possibles sans réécrire une ligne.

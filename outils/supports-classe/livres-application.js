@@ -3,17 +3,18 @@
  * Les sept livres de classe, pour l'application : un petit fichier par livre et par taille, que le moteur des livres (`lib/core/livres/`) sert et garde sur l'appareil.
  * L'application redessine chaque page à l'identique (`lib/features/supports_classe/`). Le texte est celui des pages contrôlées ; aucun calcul de mise en page n'est refait.
  *
- *   NODE_PATH=/opt/node22/lib/node_modules node livres-application.js <adresse de la page> <web/livres> [--catalogue <catalogue_classe.g.dart>] [--livre coran] [--verifier <dossier des différences>] [--pas 6]
+ *   NODE_PATH=/opt/node22/lib/node_modules node livres-application.js <adresse de la page> <web/livres> [--catalogue <catalogue_classe.g.dart>] [--livre coran] [--langues fr] [--verifier <dossier des différences>] [--pas 6]
  *
+ * `--langues` : `fr` seulement, tant que l'anglais n'est pas relu (pilote, 23/12/2026) ; puis `fr,en`.
  * `--catalogue` : écrit le catalogue de l'application (empreinte, taille, nombre de pages de chaque fichier).
  * `--verifier` : redessine chaque page depuis le fichier écrit, dans une toile du navigateur, et la compare à la page d'origine.
  */
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const [, , adresse, dossier, ...reste] = process.argv, option = (o) => (reste.includes(o) ? reste[reste.indexOf(o) + 1] : null), seul = option("--livre"), verif = option("--verifier"), catalogue = option("--catalogue");
 const LARGE = 1000, HAUT = 1700, AGES = ["enfants", "adolescents", "adultes"], LECTURE = ["coran", "lettres", "voyelles", "lecture"], DESSINES = ["ablutions", "priere", "invocations"];
-/** Un fichier par livre et par taille ; pour un livre dessiné, un par taille et par personne (`h` : garçon, homme ; `f` : fille, femme), avec ses quatre versions du texte. */
-const FICHIERS = [...LECTURE.flatMap((l) => AGES.map((a) => ({ livre: l, age: a, nom: `${l}-${a}`, versions: [["", {}]] }))),
-  ...DESSINES.flatMap((l) => AGES.flatMap((a) => ["h", "f"].map((q) => ({ livre: l, age: a, femme: q === "f", nom: `${l}-${a}-${q}`, versions: [["fr", {}], ["fr-lecture", { lecture: true }], ["en", { langue: "en" }], ["en-lecture", { langue: "en", lecture: true }]] }))))].filter((f) => !seul || f.livre === seul || f.nom === seul);
+/** Un fichier par livre et par taille ; pour un livre dessiné, un par taille et par personne (`h` : garçon, homme ; `f` : fille, femme), avec ses versions du texte : sans et avec la lecture et le sens, dans chaque langue. */
+const LANGUES = (option("--langues") ?? "fr").split(","), FICHIERS = [...LECTURE.flatMap((l) => AGES.map((a) => ({ livre: l, age: a, nom: `${l}-${a}`, versions: [["", {}]] }))),
+  ...DESSINES.flatMap((l) => AGES.flatMap((a) => ["h", "f"].map((q) => ({ livre: l, age: a, femme: q === "f", nom: `${l}-${a}-${q}`, versions: LANGUES.flatMap((langue) => [[langue, { langue }], [`${langue}-lecture`, { langue, lecture: true }]]) }))))].filter((f) => !seul || f.livre === seul || f.nom === seul);
 
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: LARGE, height: HAUT } })).newPage(); p.on("pageerror", (e) => { console.log("ERREUR", e.message.slice(0, 300)); process.exitCode = 1; });
