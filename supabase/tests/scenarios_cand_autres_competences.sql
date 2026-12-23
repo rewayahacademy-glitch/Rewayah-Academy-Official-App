@@ -1908,7 +1908,7 @@ SELECT pg_temp.vrai(
   AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit", "competenceNiveauMin": "metier"}') = ARRAY['10']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "juridique_donnees", "competenceNiveauMin": "experience"}') = ARRAY['23']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "juridique_donnees", "competenceNiveauMin": "metier"}') = ARRAY[]::text[]
-  AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit", "competenceDisponibilite": "plus", "competenceAccord": true}') = ARRAY['11', '18', '23']
+  AND pg_temp.filtre('a1', '{"competenceDomaine": "finances_droit", "competenceDisponibilite": "plus", "competenceAccord": true}') = ARRAY['11', '23'] -- 18 : compte supprime, plus d'accord (DONNEES-1223)
   AND pg_temp.filtre('a1', '{"competenceDomaine": "communication"}') = ARRAY['01', '07', '12']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "administration"}') = ARRAY['02']
   AND pg_temp.filtre('a1', '{"competenceDomaine": "technique"}') = ARRAY['06', '12']
