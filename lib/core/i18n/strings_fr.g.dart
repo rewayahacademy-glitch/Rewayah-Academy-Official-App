@@ -6372,6 +6372,18 @@ class Traductions$pointSeance$fr {
 	/// fr: 'Point envoyé'
 	String get envoyeTitre => 'Point envoyé';
 
+	/// fr: 'Point envoyé à {heure}'
+	String envoyeA({required Object heure}) => 'Point envoyé à ${heure}';
+
+	/// fr: 'Point envoyé le {numero} {mois} à {heure}'
+	String envoyeLe({required Object numero, required Object mois, required Object heure}) => 'Point envoyé le ${numero} ${mois} à ${heure}';
+
+	/// fr: 'Correction enregistrée'
+	String get corrige => 'Correction enregistrée';
+
+	/// fr: 'Un seul élève était présent. Touchez « Acquis » ou « À renforcer » : le point part aussitôt. Pour ajouter une note, écrivez-la avant.'
+	String get introUn => 'Un seul élève était présent. Touchez « Acquis » ou « À renforcer » : le point part aussitôt. Pour ajouter une note, écrivez-la avant.';
+
 	/// fr: 'Vous pouvez le corriger jusqu'au {numero} {mois} à {heure}.'
 	String envoyeCorrigible({required Object numero, required Object mois, required Object heure}) => 'Vous pouvez le corriger jusqu\'au ${numero} ${mois} à ${heure}.';
 
@@ -23896,9 +23908,6 @@ class Traductions$enseignant$ficheGroupe$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
-
-	/// fr: 'Envoyé'
-	String get pointEnvoye => 'Envoyé';
 
 	/// fr: 'À écrire'
 	String get pointAttendu => 'À écrire';

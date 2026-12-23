@@ -8,11 +8,16 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
+    show avisEphemereProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/point_seance/phrase_point_envoye.dart';
 import 'package:rewayah_academy/core/point_seance/point_seance_supabase.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart'
+    show heureChezMoi;
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
@@ -50,6 +55,28 @@ Future<void> _ouvrir(
 }
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
+
+/// « Point envoyé le 12 novembre à … », l'heure que le serveur a ecrite.
+String get _envoyeLe => phrasePointEnvoye(
+  DateTime.utc(2026, 11, 12, 18, 5),
+  maintenant: DateTime.now(),
+);
+
+/// L'avis en haut de l'ecran.
+String? _avis(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(Navigator).first))
+        .read(avisEphemereProvider);
+
+/// Touche [libelle] sur la ligne de [eleve].
+Future<void> _choisir(WidgetTester tester, String eleve, String libelle) async {
+  final Finder choix = find.descendant(
+    of: _cle('point-seance-choix-$eleve'),
+    matching: find.text(libelle),
+  );
+  await tester.ensureVisible(choix);
+  await tester.tap(choix);
+  await tester.pump();
+}
 
 void main() {
   group('SALF-03g : apres le point de fin de seance, retour a l origine', () {
@@ -136,17 +163,100 @@ void main() {
         expect(faux.notes.single, isNull);
         // La page notee par la salle part avec le point, sans toucher.
         expect(faux.pages.single, 14);
-        // Apres l'envoi : confirme et corrigible ; le point tient lieu de
-        // cahier, aucun renvoi vers le cahier.
-        expect(_cle('point-seance-envoye'), findsOneWidget);
-        expect(find.text(t.pointSeance.envoyeTitre), findsOneWidget);
-        expect(_cle('point-seance-vers-cahier'), findsNothing);
-        expect(
-          find.widgetWithText(ActionPrincipale, t.pointSeance.corriger),
-          findsOneWidget,
-        );
+        // Apres l'envoi, la page se ferme ; l'avis redit l'envoi et son heure.
+        expect(find.byType(PointSeancePage), findsNothing);
+        expect(_avis(tester), _envoyeLe);
       },
     );
+
+    testWidgets('point deja envoye : l\'heure, et la correction seulement '
+        'apres un changement', (WidgetTester tester) async {
+      final FauxPointSeance faux = FauxPointSeance(
+        point: pointAFaireBrut(envoye: true),
+      );
+      await _ouvrir(tester, faux);
+      expect(
+        find.descendant(
+          of: _cle('point-seance-envoye'),
+          matching: find.text(_envoyeLe),
+        ),
+        findsOneWidget,
+      );
+      // Rien n'a change : le meme point ne peut pas repartir.
+      expect(_cle('point-seance-envoyer'), findsNothing);
+      await _choisir(tester, 'e2', t.pointSeance.aSuivi);
+      expect(
+        find.widgetWithText(ActionPrincipale, t.pointSeance.corriger),
+        findsOneWidget,
+      );
+      // Remis comme avant : le bouton s'en va.
+      await _choisir(tester, 'e2', t.pointSeance.aRenforcer);
+      expect(_cle('point-seance-envoyer'), findsNothing);
+      // Une note changee suffit.
+      await tester.enterText(_cle('point-seance-note'), 'Bilal progresse.');
+      await tester.pump();
+      await tester.ensureVisible(_cle('point-seance-envoyer'));
+      await tester.tap(_cle('point-seance-envoyer'));
+      await stabiliser(tester);
+      expect(faux.envois, hasLength(1));
+      expect(faux.notes.single, 'Bilal progresse.');
+      expect(find.byType(PointSeancePage), findsNothing);
+      expect(_avis(tester), t.pointSeance.corrige);
+    });
+
+    for (final (String, ReponsePoint) cas in <(String, ReponsePoint)>[
+      (t.pointSeance.acquis, ReponsePoint.acquis),
+      (t.pointSeance.aRenforcer, ReponsePoint.aRenforcer),
+    ]) {
+      testWidgets('un seul present : « ${cas.$1} » envoie le point', (
+        WidgetTester tester,
+      ) async {
+        final FauxPointSeance faux = FauxPointSeance(
+          point: pointUnSeulPresent(),
+        );
+        await _ouvrir(tester, faux);
+        expect(find.text(t.pointSeance.introUn), findsOneWidget);
+        expect(find.text(t.pointSeance.intro), findsNothing);
+        expect(_cle('point-seance-presents'), findsNothing);
+        expect(_cle('point-seance-manque-tire'), findsNothing);
+        await _choisir(tester, 'e1', cas.$1);
+        await stabiliser(tester);
+        expect(faux.envois.single, <String, ReponsePoint>{'e1': cas.$2});
+        expect(faux.pages.single, 14);
+        expect(find.byType(PointSeancePage), findsNothing);
+      });
+    }
+
+    testWidgets('un seul present, envoi refuse : la reponse reste, le bouton '
+        'permet de renvoyer', (WidgetTester tester) async {
+      final FauxPointSeance faux = FauxPointSeance(
+        point: pointUnSeulPresent(),
+        refus: RefusPoint.reseau,
+      );
+      await _ouvrir(tester, faux);
+      await _choisir(tester, 'e1', t.pointSeance.acquis);
+      await stabiliser(tester);
+      expect(find.byType(PointSeancePage), findsOneWidget);
+      expect(find.text(t.pointSeance.refusReseau), findsWidgets);
+      faux.refus = null;
+      await tester.ensureVisible(_cle('point-seance-envoyer'));
+      await tester.tap(_cle('point-seance-envoyer'));
+      await stabiliser(tester);
+      expect(faux.envois.single['e1'], ReponsePoint.acquis);
+      expect(find.byType(PointSeancePage), findsNothing);
+    });
+
+    testWidgets('un seul present, point deja envoye : un toucher ne renvoie '
+        'rien', (WidgetTester tester) async {
+      final FauxPointSeance faux = FauxPointSeance(
+        point: pointUnSeulPresent(envoye: true),
+      );
+      await _ouvrir(tester, faux);
+      await _choisir(tester, 'e1', t.pointSeance.aRenforcer);
+      await stabiliser(tester);
+      expect(faux.envois, isEmpty);
+      expect(_cle('point-seance-envoyer'), findsOneWidget);
+    });
 
     testWidgets(
       '« Pas eu le temps de l\'ecouter » envoie le point d\'un toucher',
@@ -213,6 +323,7 @@ void main() {
         refus: RefusPoint.delaiDepasse,
       );
       await _ouvrir(tester, faux);
+      await _choisir(tester, 'e2', t.pointSeance.aSuivi);
       await tester.ensureVisible(_cle('point-seance-envoyer'));
       await tester.tap(_cle('point-seance-envoyer'));
       await stabiliser(tester);
@@ -270,6 +381,7 @@ void main() {
                 echelle: echelle,
                 theme: theme,
               );
+              await _choisir(tester, 'e2', t.pointSeance.aSuivi);
               expect(tester.takeException(), isNull);
               verifierUnSeulBoutonPlein(tester);
               verifierAucuneCarteCollee(
@@ -408,6 +520,26 @@ void main() {
   });
 
   group('Point de fin de seance : contrat', () {
+    test('« Point envoyé » : l\'heure le jour meme, le jour ensuite', () {
+      final DateTime envoi = DateTime(2026, 12, 23, 14, 43);
+      expect(
+        phrasePointEnvoye(envoi, maintenant: DateTime(2026, 12, 23, 20)),
+        t.pointSeance.envoyeA(heure: heureChezMoi(envoi)),
+      );
+      expect(
+        phrasePointEnvoye(envoi, maintenant: DateTime(2026, 12, 25, 9)),
+        t.pointSeance.envoyeLe(
+          numero: '23',
+          mois: t.commun.dates.mois[11],
+          heure: heureChezMoi(envoi),
+        ),
+      );
+      expect(
+        phrasePointEnvoye(null, maintenant: envoi),
+        t.pointSeance.envoyeTitre,
+      );
+    });
+
     test('la reponse du serveur se lit', () {
       final PointSeance p = PointSeance.depuisLecture(pointAFaireBrut())!;
       expect(p.eleves.first.tire, isTrue);

@@ -12472,7 +12472,6 @@
       "horsLigneFeuille": "This slot cannot be saved now. Your choices stay displayed: come back to save it when sending is possible again."
     },
     "ficheGroupe": {
-      "pointEnvoye": "Sent",
       "pointAttendu": "To write",
       "pointTitre": "Last end-of-session check",
       "reglagesClasse": "Class settings",
@@ -23078,6 +23077,10 @@
     "corriger": "Save the correction",
     "manqueTire": "To send the check, tap “Acquired” or “Needs reinforcing” for {prenom}.",
     "envoyeTitre": "Check sent",
+    "envoyeA": "Check sent at {heure}",
+    "envoyeLe": "Check sent on {mois} {numero} at {heure}",
+    "corrige": "Correction saved",
+    "introUn": "Only one student was present. Tap “Acquired” or “Needs reinforcing” and the check is sent right away. If you want to add a note, write it first.",
     "envoyeCorrigible": "You can correct it until {mois} {numero} at {heure}.",
     "envoyeFige": "The correction period is over. To change an answer, write to the management.",
     "pasEncoreEnvoye": "The teacher has not sent the check for this session yet.",

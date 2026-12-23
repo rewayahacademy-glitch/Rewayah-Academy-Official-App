@@ -116,6 +116,7 @@ class PointSeance {
     required this.peutEnvoyer,
     required this.eleves,
     this.horsPoint = const <EleveHorsPoint>[],
+    this.envoyeLe,
     this.modifiableJusqua,
     this.note,
     this.pageArret,
@@ -147,6 +148,9 @@ class PointSeance {
   /// Les absents et les presents en partie.
   final List<EleveHorsPoint> horsPoint;
 
+  /// L'instant du premier envoi ; nul tant que le point n'est pas envoye.
+  final DateTime? envoyeLe;
+
   /// La fin du delai de correction d'un point envoye.
   final DateTime? modifiableJusqua;
 
@@ -177,6 +181,7 @@ class PointSeance {
       tenue: lecture['tenue'] == true,
       envoye: lecture['envoye'] == true,
       peutEnvoyer: lecture['peut_envoyer'] == true,
+      envoyeLe: DateTime.tryParse('${lecture['envoye_le']}')?.toLocal(),
       modifiableJusqua: DateTime.tryParse('${lecture['modifiable_jusqua']}')
           ?.toLocal(),
       note: lecture['note'] as String?,

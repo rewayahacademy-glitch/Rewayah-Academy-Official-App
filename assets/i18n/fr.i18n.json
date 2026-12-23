@@ -12460,7 +12460,6 @@
       "horsLigneFeuille": "Cette plage ne peut pas être enregistrée maintenant. Vos choix restent affichés\u00a0: revenez l'enregistrer quand l'envoi sera de nouveau possible."
     },
     "ficheGroupe": {
-      "pointEnvoye": "Envoyé",
       "pointAttendu": "À écrire",
       "pointTitre": "Dernier point de fin de séance",
       "reglagesClasse": "Réglages de la classe",
@@ -23066,6 +23065,10 @@
     "corriger": "Enregistrer la correction",
     "manqueTire": "Pour envoyer le point, touchez «\u00a0Acquis\u00a0» ou «\u00a0À renforcer\u00a0» pour {prenom}.",
     "envoyeTitre": "Point envoyé",
+    "envoyeA": "Point envoyé à {heure}",
+    "envoyeLe": "Point envoyé le {numero} {mois} à {heure}",
+    "corrige": "Correction enregistrée",
+    "introUn": "Un seul élève était présent. Touchez « Acquis » ou « À renforcer » : le point part aussitôt. Pour ajouter une note, écrivez-la avant.",
     "envoyeCorrigible": "Vous pouvez le corriger jusqu'au {numero} {mois} à {heure}.",
     "envoyeFige": "Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.",
     "pasEncoreEnvoye": "L'enseignant n'a pas encore envoyé le point de cette séance.",
