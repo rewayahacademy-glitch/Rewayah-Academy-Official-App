@@ -38,22 +38,77 @@ bool lisibleParLien(TypeRessource type) => switch (type) {
   TypeRessource.lienExterne => false,
 };
 
+/// Pourquoi un document ne s'est pas ouvert.
+enum EchecOuverture {
+  /// L'appareil est hors ligne : aucune demande n'est partie.
+  horsLigne,
+
+  /// Le navigateur a bloque l'onglet.
+  bloque,
+
+  /// Le serveur refuse ce document (droit absent, support non achete).
+  indisponible,
+
+  /// La demande n'a pas abouti (reseau, panne).
+  echec,
+}
+
+/// La cause du dernier document qui ne s'est pas ouvert d'un toucher : posee
+/// par [ouvrirVersion], prise une seule fois par la page du document, qui la
+/// dit.
+class CauseOuverture {
+  String? _versionId;
+  EchecOuverture? _cause;
+
+  /// Garde [cause] pour la page de [versionId].
+  void poser(String versionId, EchecOuverture cause) {
+    _versionId = versionId;
+    _cause = cause;
+  }
+
+  /// La cause pour [versionId], ou `null` ; elle ne se lit qu'une fois.
+  EchecOuverture? prendre(String versionId) {
+    final EchecOuverture? cause = _versionId == versionId ? _cause : null;
+    _versionId = null;
+    _cause = null;
+    return cause;
+  }
+}
+
+/// La cause en attente de sa page.
+final Provider<CauseOuverture> causeOuvertureProvider =
+    Provider<CauseOuverture>((Ref _) => CauseOuverture());
+
 /// Ouvre la version [versionId] dans un nouvel onglet ; faux quand elle ne
-/// s'est pas ouverte (la page du document prend la suite).
+/// s'est pas ouverte : la page du document prend la suite et dit la cause
+/// ([causeOuvertureProvider]).
 Future<bool> ouvrirVersion(WidgetRef ref, String versionId) async {
   final OuvreurOnglet? ouvreur = ref.read(ouvreurOngletProvider);
   final PortTelechargement port = ref.read(portTelechargementProvider);
   if (ouvreur == null || !port.lienLectureServi) return false;
-  if (ref.read(horsLigneProvider).value ?? false) return false;
+  final CauseOuverture causes = ref.read(causeOuvertureProvider);
+  bool rate(EchecOuverture cause) {
+    causes.poser(versionId, cause);
+    return false;
+  }
+
+  if (ref.read(horsLigneProvider).value ?? false) {
+    return rate(EchecOuverture.horsLigne);
+  }
   // Sous le doigt, avant toute attente.
   final OngletEnAttente? onglet = ref.read(ongletEnAttenteProvider)();
   try {
     final Uri lien = await port.lienLecture(versionId);
-    if (onglet == null) return ouvreur(lien);
+    if (onglet == null) {
+      return ouvreur(lien) || rate(EchecOuverture.bloque);
+    }
     onglet.mener(lien);
     return true;
+  } on EchecArtefact {
+    onglet?.fermer();
+    return rate(EchecOuverture.indisponible);
   } on Object {
     onglet?.fermer();
-    return false;
+    return rate(EchecOuverture.echec);
   }
 }

@@ -31,6 +31,11 @@ c'est ouvert. »
 | Salle : « Aller à » sur le Coran ouvert, la même feuille que le lecteur | « pour ce que le prof partage » |
 | Bibliothèque : l'attente se voit tout de suite, les lectures partent ensemble ; l'avatar garde sa photo d'une page à l'autre | défaut 7 de sa vidéo |
 
+Après la relecture du 23/12 : un document qui ne s'ouvre pas dit pourquoi sur sa page (droit absent, hors ligne, onglet
+bloqué, panne) ; la Bibliothèque relance seule après une coupure ; un mot court se cherche (« allah », « moussa ») ; quand
+aucun verset ne contient le mot, l'écran le dit avant de montrer les plus proches ; « juz amma » ouvre le juz 30 et
+« sourate 200 » dit que le Coran compte 114 sourates.
+
 Le texte affiché du Coran ne change pas d'une lettre : la recherche compare des clés calculées à côté. Ses contrôles :
 `test/core/tc_coran/recherche_coran_test.dart` : 212 façons d'écrire un nom de sourate et plus de 130 phrases ou lieux,
 chacun avec son résultat attendu. La recherche au son et ces 212 noms viennent de l'essai de la session Vidéos

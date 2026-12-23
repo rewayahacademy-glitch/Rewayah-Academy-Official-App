@@ -36,6 +36,8 @@ import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
 import '../../core/tc_bibliotheque/donnees_catalogue.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
 import '../../core/tc_bibliotheque/ouvreur_onglet.dart';
+import '../../core/tc_bibliotheque/ouvrir_ressource.dart'
+    show EchecOuverture, causeOuvertureProvider;
 import '../../core/tc_telechargement/download_asset.dart';
 import '../../core/tc_telechargement/port_telechargement.dart';
 import '../../core/theme/app_metriques.dart';
@@ -72,12 +74,16 @@ class RenduRessource extends ConsumerWidget {
       ),
       TypeRessource.pdf ||
       TypeRessource.texteStructure ||
-      TypeRessource.lecon => _RenduLecture(versionId: detail.version!.id),
+      TypeRessource.lecon => _RenduLecture(
+        versionId: detail.version!.id,
+        versionTouchee: r.currentVersionId,
+      ),
       // Audio : l'URL signee s'ouvre dans le lecteur du navigateur (web). Le
       // lecteur audio de l'application est le lot LECTEUR : en attendant,
       // l'ecran le dit, et ne pose aucun bouton qui ferait semblant.
       TypeRessource.audio => _RenduLecture(
         versionId: detail.version!.id,
+        versionTouchee: r.currentVersionId,
         phraseSansLecteur: t.tc.bibliotheque.rendu.sansLecteur,
       ),
       // Video et lien externe : une petite carte avec l'adresse, qui s'ouvre
@@ -135,9 +141,16 @@ enum _EtatLecture { repos, chargement, horsLigne, bloque, echec, indisponible }
 /// PDF, texte structure, lecon : « Ouvrir » dans un nouvel onglet, avec un
 /// lien de lecture court demande au port a chaque ouverture (jamais garde).
 class _RenduLecture extends ConsumerStatefulWidget {
-  const _RenduLecture({required this.versionId, this.phraseSansLecteur});
+  const _RenduLecture({
+    required this.versionId,
+    required this.versionTouchee,
+    this.phraseSansLecteur,
+  });
 
   final String versionId;
+
+  /// La version que la carte a essaye d'ouvrir.
+  final String? versionTouchee;
 
   /// La phrase quand aucun lecteur n'est servi ; par defaut celle des formats
   /// dont on peut enregistrer une copie.
@@ -149,6 +162,21 @@ class _RenduLecture extends ConsumerStatefulWidget {
 
 class _EtatRenduLecture extends ConsumerState<_RenduLecture> {
   _EtatLecture _etat = _EtatLecture.repos;
+
+  @override
+  void initState() {
+    super.initState();
+    // La carte vient d'essayer et n'a pas pu : la page dit pourquoi.
+    _etat = switch (ref
+        .read(causeOuvertureProvider)
+        .prendre(widget.versionTouchee ?? widget.versionId)) {
+      null => _EtatLecture.repos,
+      EchecOuverture.horsLigne => _EtatLecture.horsLigne,
+      EchecOuverture.bloque => _EtatLecture.bloque,
+      EchecOuverture.indisponible => _EtatLecture.indisponible,
+      EchecOuverture.echec => _EtatLecture.echec,
+    };
+  }
 
   Future<void> _ouvrir() async {
     if (_etat == _EtatLecture.chargement) return;

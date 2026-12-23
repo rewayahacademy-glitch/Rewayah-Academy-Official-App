@@ -24,6 +24,7 @@ import '../../core/enseignant/modeles_enseignant.dart'
     show GroupeEnseignant, SeanceEnseignant;
 import '../../core/enseignant/service_enseignant.dart'
     show groupesEnseignantProvider, seancesEnseignantProvider;
+import '../../core/fraicheur/avis_ephemere.dart' show avisEphemereProvider;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -3547,16 +3548,29 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       context,
     );
     if (choix == null || !mounted) return;
-    final int? page = await ref.read(
-      pageDuVersetProvider((sourate: choix.sourate, verset: choix.verset))
-          .future,
-    );
+    final int? page = await _pageDuChoix(choix);
     if (page == null || !mounted) return;
     if (partager) {
       _ouvrirEtPartager(_contenuCoran(page));
       return;
     }
     _ouvrirPourSoi(_contenuCoran(page));
+  }
+
+  /// La page de l'endroit choisi ; illisible, un avis le dit et rien ne bouge.
+  Future<int?> _pageDuChoix(({int sourate, int verset}) choix) async {
+    int? page;
+    try {
+      page = await ref.read(pageDuVersetProvider(choix).future);
+    } on Object {
+      page = null;
+    }
+    if (page == null && mounted) {
+      ref
+          .read(avisEphemereProvider.notifier)
+          .echec(t.tc.coran.navigation.endroitIllisible);
+    }
+    return page;
   }
 
   Future<void> _allerDansLeCoran(
@@ -3569,10 +3583,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       pageEnCours: lue.page,
     );
     if (choix == null || !mounted) return;
-    final int? page = await ref.read(
-      pageDuVersetProvider((sourate: choix.sourate, verset: choix.verset))
-          .future,
-    );
+    final int? page = await _pageDuChoix(choix);
     if (page == null || page == lue.page || !mounted) return;
     await _tournerLue(lue, classe, support, page);
   }

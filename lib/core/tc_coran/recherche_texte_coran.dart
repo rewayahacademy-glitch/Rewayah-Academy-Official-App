@@ -124,12 +124,14 @@ class RechercheTexteCoran {
 
   /// Le meme texte comme il s'entend, prepare a la premiere recherche en
   /// lettres latines.
-  late final RechercheAuSon _auSon = RechercheAuSon(<VersetCorpus>[
-    for (final _VersetIndexe v in _versets) v.verset,
-  ], _sansBasmala);
+  late final Future<RechercheAuSon> _auSon = RechercheAuSon.depuis(
+    <VersetCorpus>[for (final _VersetIndexe v in _versets) v.verset],
+    _sansBasmala,
+  );
 
   /// Les versets ou s'entend [requete], tapee en lettres latines.
-  List<VersetCorpus> chercherAuSon(String requete) => _auSon.chercher(requete);
+  Future<VersetsTrouves> chercherAuSon(String requete) async =>
+      (await _auSon).chercher(requete);
 
   /// Les quatre mots de la basmala d'ouverture ne comptent pas.
   static String _sansBasmala(VersetCorpus v) {
@@ -147,9 +149,17 @@ class RechercheTexteCoran {
   /// En dessous, un debut de mot ne se cherche pas : trop de versets.
   static const int _lettresDebutDeMot = 3;
 
-  /// Les versets ou se trouve [requete], les plus proches d'abord, puis dans
-  /// l'ordre du mushaf.
-  List<VersetCorpus> chercher(String requete) {
+  /// Les versets ou se trouve [requete], dans l'ordre du mushaf ; aucun, les
+  /// plus proches, dits comme tels.
+  Future<VersetsTrouves> chercher(String requete) async {
+    final List<VersetCorpus> exacts = _contenant(requete);
+    if (exacts.isNotEmpty) return VersetsTrouves.exacts(exacts);
+    return VersetsTrouves.proches(
+      await _aUneFautePres(CleArabe.large(CleArabe.proche(requete))),
+    );
+  }
+
+  List<VersetCorpus> _contenant(String requete) {
     final String proche = CleArabe.proche(requete);
     if (proche.isEmpty) return const <VersetCorpus>[];
     final List<VersetCorpus> exacts = _phrase(
@@ -165,11 +175,10 @@ class RechercheTexteCoran {
     );
     if (larges.isNotEmpty) return larges;
     final List<String> mots = large.split(' ');
-    if (mots.length < 2) return _aUneFautePres(large);
+    if (mots.length < 2) return const <VersetCorpus>[];
     final List<VersetCorpus> suite = _surDeuxVersets(large);
     if (suite.isNotEmpty) return suite;
-    final List<VersetCorpus> tous = _tousLesMots(mots);
-    return tous.isNotEmpty ? tous : _aUneFautePres(large);
+    return _tousLesMots(mots);
   }
 
   List<VersetCorpus> _phrase(String cle, String Function(_VersetIndexe) lire) {
@@ -233,12 +242,31 @@ class RechercheTexteCoran {
   ];
 
   /// Une faute permise pour cinq lettres, le verset le plus proche d'abord.
-  List<VersetCorpus> _aUneFautePres(String cle) {
+  /// A egalite, un mot entier passe avant un bout de mot.
+  Future<List<VersetCorpus>> _aUneFautePres(String cle) async {
     if (cle.replaceAll(' ', '').length < 5) return const <VersetCorpus>[];
     final int max = cle.length ~/ 5;
+    final List<(int, int)> notes = <(int, int)>[];
+    for (int i = 0; i < _versets.length; i++) {
+      if (laisserPasser(i) case final Future<void> pause) await pause;
+      final String texte = _versets[i].large;
+      final ({int debut, int fin, int ecart})? p = passageProche(
+        texte,
+        cle,
+        max,
+      );
+      if (p == null) continue;
+      final bool motsEntiers =
+          (p.debut == 0 || texte[p.debut - 1] == ' ') &&
+          (p.fin == texte.length || texte[p.fin] == ' ');
+      notes.add((p.ecart * 2 + (motsEntiers ? 0 : 1), i));
+    }
+    notes.sort(((int, int) a, (int, int) b) {
+      final int par = a.$1.compareTo(b.$1);
+      return par != 0 ? par : a.$2.compareTo(b.$2);
+    });
     return <VersetCorpus>[
-      for (final _VersetIndexe v in _versets)
-        if (passageProche(v.large, cle, max) != null) v.verset,
+      for (final (int, int) n in notes) _versets[n.$2].verset,
     ];
   }
 

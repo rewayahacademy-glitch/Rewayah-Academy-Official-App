@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/corpus_tanzil.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/coran/sommaire_sourates.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
@@ -77,6 +78,9 @@ Future<void> _taper(WidgetTester tester, String texte) async {
   await tester.enterText(find.byType(TextField), texte);
   await tester.pump(const Duration(milliseconds: 400));
   await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+  // Une recherche approchante rend la main a l'ecran plusieurs fois.
+  await stabiliser(tester);
+  await stabiliser(tester);
   await stabiliser(tester);
 }
 
@@ -191,6 +195,75 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await stabiliser(tester);
     expect(find.byKey(FeuilleNavigationCoran.nombreKey), findsOne);
+  });
+
+  testWidgets('aucun verset ne contient le mot : la feuille le dit avant de '
+      'montrer les plus proches', (WidgetTester tester) async {
+    await _monter(tester);
+    await _ouvrir(tester);
+    await _taper(tester, 'مدرسة');
+    expect(find.text(t.tc.coran.navigation.prochesMot), findsOne);
+    expect(find.text(t.tc.coran.navigation.versetsTrouves(n: 3)), findsNothing);
+  });
+
+  testWidgets('« sourate 200 » : le Coran en compte 114', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester);
+    await _ouvrir(tester);
+    await _taper(tester, 'sourate 200');
+    expect(
+      find.text(t.tc.coran.navigation.sourateHorsBornes(n: 114)),
+      findsOne,
+    );
+  });
+
+  testWidgets('la salle : une page illisible : rien n est choisi, et un avis '
+      'le dit', (WidgetTester tester) async {
+    fixerVueCapture(tester, const Size(390, 844), 1);
+    bool rendu = false;
+    ({int sourate, int verset})? choix;
+    late ProviderContainer lecteurs;
+    await tester.pumpWidget(
+      hoteCapture(
+        Scaffold(
+          body: Builder(
+            builder: (BuildContext c) {
+              lecteurs = ProviderScope.containerOf(c);
+              return TextButton(
+                onPressed: () async {
+                  choix = await choisirVersetCoran(c, pageEnCours: 400);
+                  rendu = true;
+                },
+                child: const Text('Ouvrir'),
+              );
+            },
+          ),
+        ),
+        surcharges: <Override>[
+          serviceCoranProvider.overrideWithValue(_service),
+          portNavigationCoranProvider.overrideWithValue(_Navigation()),
+          pageCoranProvider.overrideWith(
+            (Ref _, int n) => Future<PageCoran?>.error(StateError('illisible')),
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.text('Ouvrir'));
+    await stabiliser(tester);
+    await _taper(tester, 'page 50');
+    await tester.tap(find.byKey(FeuilleNavigationCoran.cleResultat('50')));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    // Riverpod relance d'abord une lecture en echec.
+    for (int i = 0; i < 200 && !rendu; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(rendu, isTrue);
+    expect(choix, isNull);
+    expect(
+      lecteurs.read(avisEphemereProvider),
+      t.tc.coran.navigation.endroitIllisible,
+    );
   });
 
   testWidgets('la salle : une page choisie rend son premier verset', (
