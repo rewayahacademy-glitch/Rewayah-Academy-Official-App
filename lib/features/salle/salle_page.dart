@@ -661,6 +661,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// : aucun geste, rien ne s'ouvre.
   ReglagesEntree? _reglagesEntree;
 
+  /// L'entree en cours vient de « Rejoindre la salle » : son etat se dit une
+  /// fois. Une reprise de l'appel garde l'etat de la salle, sans phrase.
+  bool _direEtatEntree = false;
+
   void _poserMicroChoisi() {
     if (_moteur case final MicroChoisiDeLaSalle moteur) {
       moteur.microChoisi = _microChoisi;
@@ -2360,8 +2364,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// en haut, en une phrase : il ne parle jamais dans le vide.
   Future<void> _appliquerReglagesEntree() async {
     final ReglagesEntree? voulu = _reglagesEntree;
-    // Une seule fois : une reprise de l'appel garde l'etat de la salle.
+    final bool dire = _direEtatEntree;
     _reglagesEntree = null;
+    _direEtatEntree = false;
+    if (!dire) return;
     if (voulu?.micro ?? false) await _basculerMicro(false);
     if (!mounted) return;
     if (voulu?.camera ?? false) await _basculerCamera(false);
@@ -4099,7 +4105,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ),
         suitLeCours: _suitLesCours(session),
         onMicroChoisi: (String? micro) => _microChoisi = micro,
-        onReglages: (ReglagesEntree? r) => _reglagesEntree = r,
+        onReglages: (ReglagesEntree? r) {
+          _reglagesEntree = r;
+          _direEtatEntree = true;
+        },
         onRejoindre: (ChoixCamera? camera) {
           _cameraChoisie = camera;
           setState(() {
