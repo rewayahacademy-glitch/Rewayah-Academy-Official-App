@@ -22690,6 +22690,8 @@
     "relire": "Read the guide again"
   },
   "avantSalle": {
+    "debutA": "Starts at {heure}",
+    "debutDans": "Starts at {heure}, in {duree}",
     "titre": "Before class",
     "heureInconnue": "The exact time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
     "demanderEntree": "Ask to enter",

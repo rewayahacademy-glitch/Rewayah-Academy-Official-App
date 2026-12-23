@@ -241,6 +241,7 @@ SeanceEnseignant? seanceDeLaCarte(
   required Duration graceApresFin,
   Duration Function(String? groupeId)? graceDe,
   EtatPoint Function(SeanceEnseignant seance)? pointDe,
+  bool Function(SeanceEnseignant seance)? dejaDansATerminer,
 }) {
   Duration graceDeLaSeance(SeanceEnseignant s) =>
       graceDe?.call(s.groupeId) ?? graceApresFin;
@@ -284,5 +285,14 @@ SeanceEnseignant? seanceDeLaCarte(
       if (etat.complete) derniereTerminee = s;
     }
   }
-  return aCompleter ?? prochaine ?? derniereTerminee;
+  // Le prochain cours d'abord (pilote, 23/12/2026) : ce qui reste a ecrire se
+  // lit dans « A terminer », une seule fois. Si « A terminer » ne le montre pas
+  // (pas encore lu, lecture en echec), la carte garde le rappel : il ne se perd
+  // jamais.
+  final bool rappele =
+      aCompleter != null && (dejaDansATerminer?.call(aCompleter) ?? false);
+  return (rappele ? prochaine : null) ??
+      aCompleter ??
+      prochaine ??
+      derniereTerminee;
 }

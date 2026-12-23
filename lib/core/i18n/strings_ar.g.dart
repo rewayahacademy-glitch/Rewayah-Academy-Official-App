@@ -3174,6 +3174,8 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String debutA({required Object heure}) => 'تبدأ الحصة في ⁨${heure}⁩';
+	@override String debutDans({required Object heure, required Object duree}) => 'تبدأ الحصة في ⁨${heure}⁩، بعد ⁨${duree}⁩';
 	@override String get titre => 'قبل الحصة';
 	@override String get heureInconnue => 'تعذّرت قراءة الوقت الدقيق الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.';
 	@override String get demanderEntree => 'طلب الدخول';

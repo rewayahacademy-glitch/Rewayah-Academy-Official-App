@@ -5930,6 +5930,12 @@ class Traductions$avantSalle$fr {
 
 	// Translations
 
+	/// fr: 'Début à {heure}'
+	String debutA({required Object heure}) => 'Début à ${heure}';
+
+	/// fr: 'Début à {heure}, dans {duree}'
+	String debutDans({required Object heure, required Object duree}) => 'Début à ${heure}, dans ${duree}';
+
 	/// fr: 'Avant la classe'
 	String get titre => 'Avant la classe';
 

@@ -3087,6 +3087,8 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String debutA({required Object heure}) => 'Starts at ${heure}';
+	@override String debutDans({required Object heure, required Object duree}) => 'Starts at ${heure}, in ${duree}';
 	@override String get titre => 'Before class';
 	@override String get heureInconnue => 'The exact time cannot be read right now. You can ask to enter: the room lets you in if it is open.';
 	@override String get demanderEntree => 'Ask to enter';

@@ -107,7 +107,6 @@ import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/point_rappel.dart';
 import '../../core/widgets/section_header.dart';
-import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/timeline_row.dart';
@@ -127,6 +126,7 @@ import '../remplacements/remplacements_page.dart' show titreRemplacementUrgent;
 import '../revenus_enseignant/entree_revenus.dart';
 import '../tc_espace_groupe/carte_session.dart' show EmplacementEntreeVue;
 import 'absence_remplacement_vue.dart';
+import 'avant_de_rentrer.dart';
 import 'carte_nouvelle_date.dart';
 
 /// Combien de cahiers « A terminer » montre au plus (planche 1).
@@ -497,6 +497,15 @@ class _Corps extends ConsumerWidget {
       // Chaque seance reportee de l'enseignant, avec la date proposee ; rien
       // quand il n'y en a pas.
       nouvellesDates: blocNouvellesDates(ref),
+      annulee: switch (_retrouverParId(toutes, annulee)) {
+        null => null,
+        final SeanceEnseignant s => _CarteCoursAnnule(cours: s),
+      },
+      // Le prochain rendez-vous d'abord, tenu ou non : la regle de l'accueil de
+      // l'eleve (`etatAccueilEleve`).
+      annuleeAvant:
+          annulee != null &&
+          (carte == null || annulee.debut.isBefore(carte.seance.debut)),
       maJournee: _MaJournee(
         journee: journee,
         prochain: dominant,
@@ -512,8 +521,7 @@ class _Corps extends ConsumerWidget {
               enFile:
                   ref.watch(cahiersEnFileProvider).value ?? const <String>{},
             ),
-      alertes:
-          alertes.isEmpty && !offresIllisibles && annulee == null && !partielle
+      alertes: alertes.isEmpty && !offresIllisibles && !partielle
           ? null
           : _AlertesUtiles(
               alertes: alertes.take(maximumAlertes).toList(growable: false),
@@ -524,7 +532,6 @@ class _Corps extends ConsumerWidget {
               // ([_BandeauUrgent]) ; ici, ce qui reste a savoir.
               offresIllisibles: offresIllisibles,
               lumiere: lumiere(MotifEnseignant.absents),
-              coursAnnule: _retrouverParId(toutes, annulee),
               phrasePartielle: phrasePartielle,
               onReessayerPartiel: partielle
                   ? () {
@@ -728,6 +735,8 @@ class _Composition extends StatelessWidget {
     this.remplacements = const <Widget>[],
     this.bienvenue,
     this.nouvellesDates,
+    this.annulee,
+    this.annuleeAvant = false,
   });
 
   /// La largeur utile, a texte 100 %, a partir de laquelle le volet d'appui se
@@ -745,6 +754,11 @@ class _Composition extends StatelessWidget {
   final Widget? urgent;
 
   final Widget prochaine;
+
+  /// Le cours annule du jour, ou `null` : avec les seances, jamais sous les
+  /// revenus. [annuleeAvant] : il devait commencer avant la seance de la carte.
+  final Widget? annulee;
+  final bool annuleeAvant;
   final List<Widget> remplacements;
 
   /// Les seances reportees qui attendent leur nouvelle date, apres les
@@ -762,7 +776,9 @@ class _Composition extends StatelessWidget {
     final List<Widget> pile = <Widget>[
       ?urgent,
       ?bienvenue,
+      if (annuleeAvant) ?annulee,
       prochaine,
+      if (!annuleeAvant) ?annulee,
       ...remplacements,
       ?reportees,
       ?cahiers,
@@ -1233,7 +1249,9 @@ class _CarteProchaineSeance extends ConsumerWidget {
                       duree: LibellesGroupe.dureeSeule(
                         cours.fin.difference(cours.debut),
                       ),
-                      eleves: avant ? null : _effectif(cours.nbParticipants),
+                      eleves: avant
+                          ? null
+                          : effectifLisible(cours.nbParticipants),
                     ),
                   // Le bouton se pose 16 sous le contenu qu'il confirme (R20).
                   Ecart.vLg,
@@ -1357,9 +1375,9 @@ class _CarteProchaineSeance extends ConsumerWidget {
                   ],
                   if (avant) ...<Widget>[
                     Ecart.vXl,
-                    _AvantDeRentrer(
+                    AvantDeRentrer(
                       prevu: prevu,
-                      effectif: _effectif(cours.nbParticipants),
+                      effectif: effectifLisible(cours.nbParticipants),
                     ),
                   ],
                 ],
@@ -1407,23 +1425,6 @@ class _CarteProchaineSeance extends ConsumerWidget {
     // `push` : le retour de l'Espace Classe se referme sur Aujourd'hui (R1).
     await routeur.push<void>(Routes.groupePour(idGroupe));
   }
-}
-
-/// Ce que la preparation dit de la prochaine seance, en lignes (position de
-/// reprise, support prevu, objectif), ou `null` quand rien n'est renseigne :
-/// un bloc sans contenu ne se rend pas.
-String? textePrevu(PreparationSeance preparation) {
-  final List<String> lignes = <String>[
-    if (preparation.positionReprise?.trim().isNotEmpty ?? false)
-      preparation.positionReprise!.trim()
-    else if (preparation.pageReprise != null)
-      t.cahierC1.onReprendPage(page: preparation.pageReprise!),
-    if (preparation.supportPrevu?.trim().isNotEmpty ?? false)
-      preparation.supportPrevu!.trim(),
-    if (preparation.objectif?.trim().isNotEmpty ?? false)
-      preparation.objectif!.trim(),
-  ];
-  return lignes.isEmpty ? null : lignes.join('\n');
 }
 
 /// L'heure et la duree (et, une fois la seance finie, les eleves) dans un
@@ -1488,56 +1489,6 @@ class _PanneauHoraire extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// « Avant de rentrer » : ce qu'il faut savoir avant d'entrer en salle, avec
-/// seulement ce que le serveur sait (ce qui est prevu, les eleves attendus).
-/// Pleine largeur de la carte, une ligne par chose (icone, titre, precision)
-/// separees par un filet fin (maquette Aujourd'hui). Le test de la camera et du
-/// micro attend le lot C1 : aucune ligne n'est inventee a sa place.
-class _AvantDeRentrer extends StatelessWidget {
-  const _AvantDeRentrer({required this.effectif, this.prevu});
-
-  final String effectif;
-  final String? prevu;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
-    return Column(
-      key: const ValueKey<String>('journee-avant-de-rentrer'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(
-            t.enseignant.journee.avantDeRentrer,
-            style: palette.inkStrong.applyTo(
-              textes.titleSmall ?? const TextStyle(),
-            ),
-          ),
-        ),
-        Ecart.vSm,
-        if (prevu != null) ...<Widget>[
-          SettingRow(
-            nue: true,
-            icon: AppIcons.objectifs,
-            title: t.enseignant.journee.cePrevu,
-            description: prevu,
-          ),
-          const FiletCarte(),
-        ],
-        SettingRow(
-          nue: true,
-          icon: AppIcons.eleves,
-          title: t.enseignant.journee.eleves,
-          description: effectif,
-        ),
-      ],
     );
   }
 }
@@ -2468,7 +2419,7 @@ Seance _versSeance(SeanceEnseignant seance) => Seance(
   // Le nom de la Classe tel que la carte « Prochaine seance » le dit
   // ([_nomClasse]) : jamais « Classe » devant un nom qui le porte deja.
   elevePrenom: _nomClasse(seance.groupeLibelle),
-  eleveIdentifiant: _effectif(seance.nbParticipants),
+  eleveIdentifiant: effectifLisible(seance.nbParticipants),
   enseignantId: '',
   enseignantPrenom: '',
   enseignantIdentifiant: '',
@@ -2478,11 +2429,6 @@ Seance _versSeance(SeanceEnseignant seance) => Seance(
 /// Le nom d'une Classe, « Classe » quand la base n'en donne pas.
 String _nomClasse(String? libelle) =>
     libelle == null || libelle.isEmpty ? t.enseignant.journee.classe : libelle;
-
-/// Combien d'eleves, au singulier ou au pluriel.
-String _effectif(int nombre) => nombre == 1
-    ? t.enseignant.journee.effectifUn
-    : t.enseignant.journee.effectif(nombre: nombre);
 
 /// Comment nommer un eleve dans une alerte : son prenom, sinon son identifiant
 /// immuable. **Jamais un nom de famille.**

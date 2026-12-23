@@ -906,6 +906,36 @@ void main() {
       expect(find.text(t.etat.motifNonCommunique), findsNothing);
     });
 
+    // Le prochain rendez-vous d'abord, tenu ou non (regle de l'accueil de
+    // l'eleve) ; jamais sous « Ma journee » et les revenus.
+    for (final (String quoi, int heure, bool avant) in <(String, int, bool)>[
+      ('avant le prochain cours : au-dessus de sa carte', 19, true),
+      ('apres le prochain cours : juste dessous', 16, false),
+    ]) {
+      testWidgets('un cours annule $quoi', (WidgetTester tester) async {
+        final DateTime debut = DateTime(2026, 9, 28, heure);
+        await _ouvrir(
+          tester,
+          enseignant: FauxServiceEnseignant()
+            ..groupesRendus = DonneesEnseignantDemo.groupes()
+            ..seancesRendues = <SeanceEnseignant>[
+              _anNour(statut: StatutSeance.annulee),
+              seanceDeTest(
+                id: 'autre',
+                debut: debut,
+                groupeId: 'g-autre',
+                groupeLibelle: 'Al-Kawthar',
+              ),
+            ],
+        );
+        double y(String cle) =>
+            tester.getTopLeft(find.byKey(ValueKey<String>(cle))).dy;
+        final double annule = y('journee-cours-annule');
+        expect(annule < y('journee-carte-classe'), avant);
+        expect(annule, lessThan(y('journee-ma-journee')));
+      });
+    }
+
     // La carte nomme sa Classe et y mene.
     testWidgets('nomme la Classe, « Voir la Classe » y mene', (
       WidgetTester tester,
