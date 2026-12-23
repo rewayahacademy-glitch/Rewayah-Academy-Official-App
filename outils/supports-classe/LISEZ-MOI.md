@@ -1,6 +1,6 @@
 # Les pages de classe : comment elles sont faites
 
-Des pages normales, que l'enseignant partage comme le Coran de l'application : sans jeu, sans personnage, sans son. Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`.
+Des pages normales, que l'enseignant partage comme le Coran de l'application : cinq livres, sans jeu et sans son. Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`.
 **Rien d'ici n'est dans l'application.** Avant tout code : `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`, et l'accord du pilote.
 
 ## Ce qu'il y a ici
@@ -10,7 +10,11 @@ Des pages normales, que l'enseignant partage comme le Coran de l'application : s
 | `grands_mots.py` | Compose les trois livres du Coran aux grands mots. Il choisit seulement où finissent les lignes et les pages |
 | `largeurs.json` | La largeur de chacun des 1 493 mots, mesurée par l'application elle-même |
 | `livres/grands-mots-*.json` | Le résultat : 341 pages pour les enfants, 173 pour les adolescents, 93 pour les adultes. Même format que `web/livres/madina15-*`, plus `largeurLigne`, `lignes` et `debuts` (la première page de chaque sourate) |
-| `lettres.json`, `livres/lettres-*.json` | Une seule leçon de lettres, onze lignes, pour choisir la taille, et ses pages aux trois tailles. **À relire par un enseignant** |
+| `lettres.json` | **Le livre des lettres**, étape 1 du programme : seize leçons, huit révisions, 400 lignes. Les mêmes lignes pour tous les âges, avec le même numéro. **À relire par un enseignant** |
+| `lettres.py`, `livres/lettres-*.json` | Contrôle le livre, et dit où finissent ses pages : 107 pour les enfants, 78 pour les adolescents, 54 pour les adultes |
+| `points.py`, `points.json` | La place des points ronds de chaque lettre, mesurée sur une image de la lettre. La police n'est ni ouverte ni modifiée |
+| `illustres.py`, `illustres.json` | **Les trois livres illustrés** : 13 pages pour les ablutions, 27 pour la prière, 19 pour les invocations. **À relire par un enseignant** |
+| `exporter.js` | Un livre en images, une par page : ce que la salle sait déjà partager |
 | `essai-application/` | L'essai fait sur une copie de l'application, pour photographier la vraie salle. En `.txt` exprès : ce n'est pas du code à livrer |
 
 ## Refaire les livres
@@ -50,6 +54,47 @@ Sept pages d'enfant sont plus longues, pour garder le verset entier : 105:1, 89:
 
 **Encore à faire relire par un enseignant** : ces quatre coupures, et les pages qui finissent juste avant « sauf » ou « ceux qui » (dix-huit, dont 103:2 et 95:5 chez les enfants). Ce sont toutes des fins de versets.
 
+## Le livre des lettres
+
+```
+python3 lettres.py controler lettres.json                 # à lancer après toute correction
+python3 lettres.py livres lettres.json livres             # refait les pages des trois tailles
+<python avec Pillow, numpy et scipy> points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf lettres.json points.json
+```
+
+**Il se corrige à la main dans `lettres.json`, il ne se recompose plus** : l'enseignant dira « ligne 3 », et ce numéro doit rester. `composer` a servi une seule fois, pour la première version.
+
+Ce que le contrôle vérifie : l'ordre des séances est celui de `PROGRAMME-SEANCE-PAR-SEANCE.md` ; aucune lettre n'apparaît avant sa leçon ; chaque lettre neuve revient au moins sept fois et à toutes les places ; les deux
+dernières lignes d'une leçon sont des lettres d'avant ; les vingt-huit formes sont complètes ; aucune ligne ne revient deux fois ; **aucune suite de lettres ne forme un mot gênant**, à l'œil ou à l'oreille.
+
+**Relu le 23/12 par un second agent, lettre par lettre et à voix haute** : treize suites sonnaient mal dans un dialecte (khâ puis râ, nûn puis kâf…). Elles sont remplacées, et le programme les refuse. Il a aussi trouvé ce
+qui manquait : ghayn près de râ (l'élève francophone les confond), hâ près de ḥâ, qâf près de la hamza, et les six lettres qui ne s'attachent pas à la suivante. **Un enseignant doit encore le relire**, un hassanophone aussi.
+
+À dire par l'enseignant, sans rien changer aux pages : l'alif seul n'a pas de son, on dit son nom ; le ḍâd n'est pas un « d » épais, il a son propre point de sortie ; dans la révision 7, une ligne n'est pas toujours un seul
+point de sortie (qâf et kâf sont voisins, pas ensemble).
+
+## Les livres illustrés
+
+```
+<python avec Pillow et raqm> illustres.py ../.. illustres.json --voir
+```
+
+- **Aucune parole n'est écrite dans le programme** : il copie l'arabe, la lecture et le sens de `CONTENU-PRIERE-ET-ABLUTIONS.md` et de `INVOCATIONS-QUOTIDIENNES.md`. Une parole longue se coupe seulement là où le document met une virgule ;
+  les morceaux mis bout à bout doivent refaire la parole entière, sinon le programme s'arrête.
+- **La virgule arabe ne s'affiche jamais** : dans la police du Mushaf, elle se dessine comme un autre signe. En fin de ligne on l'enlève ; au milieu, on laisse un blanc.
+- Chaque page de la prière porte, dans le programme, le numéro du point du livret du cheikh Ibn Baz qu'elle suit.
+- Une page est un dessin de 1000 sur 1700, le même partout. Les dessins sont dans `outils/supports-vivants/supports/classe/`, la mise en page dans `moteur/illustre.ts`.
+- **Selon l'âge** : la parole est plus ou moins grande, l'homme devient un garçon (sans barbe), la femme une fille ; la lecture en lettres latines et le sens sont cachés aux enfants et aux adolescents, visibles pour les adultes. Le reste est le même.
+
+## En images, pour la salle
+
+```
+NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <dossier> priere enfants [--femme] [--lecture]
+```
+
+Des images de 1200 sur 2040, et `livre.json`. Pour les lettres et les livres illustrés, **l'application n'a pas une page à dessiner** : la salle montre déjà des images, et retient la page exacte de chaque classe.
+**Essayé le 23/12 dans la salle, sans changer une ligne de l'application** (`essai-application/salle_images_test.dart.txt`) : l'enseignant ouvre le livre, la classe suit, on tourne la page, le livre se rouvre à la bonne page, la page du Coran n'est pas touchée.
+
 ## Mesurer, photographier
 
 Dans une **copie à part** de l'application (`git worktree add --detach <dossier> origin/main`), jamais ici : appliquer `essai-application/lecteur-et-salle.diff.txt`, puis poser les fichiers Dart (sans leur `.txt`) dans
@@ -58,14 +103,14 @@ Dans une **copie à part** de l'application (`git worktree add --detach <dossier
 ```
 SORTIE=<dossier>/largeurs.json flutter test test/zz/largeurs_test.dart
 LIVRES=<dossier>/livres CAPTURE_DIR=<dossier>/images TAILLES=aujourdhui,enfants,adolescents,adultes flutter test test/zz/salle_grands_mots_test.dart
-LIVRES=… CAPTURE_DIR=… GENRE=lettres SOURATE=2 TAILLES=enfants,adolescents,adultes flutter test test/zz/salle_grands_mots_test.dart
 LIVRES=… CAPTURE_DIR=… flutter test test/zz/salle_livre_support_test.dart
+LIVRES_IMAGES=<dossier>/priere:9,<dossier>/ablutions:4 CAPTURE_DIR=… flutter test test/zz/salle_images_test.dart      # sans le diff : l'application telle quelle
 ```
 
 Tailles relevées ainsi le 23/12/2026, en points : élève au téléphone (390) 18 aujourd'hui, puis 32, 41 et 54 ; élève à l'ordinateur (1280) 23, puis 43, 58 et 85 ; enseignant à l'ordinateur 16, puis 29, 37 et 48.
 
 ## Contrôler
 
-`node outils/supports-vivants/essais/classe.js <adresse de la page>` ouvre les 614 pages des trois tailles sur sept écrans : aucun mot coupé, aucun mot qui en touche un autre, le texte entier et dans l'ordre, aucune page qui finit là où l'on ne s'arrête pas.
+`node outils/supports-vivants/essais/classe.js <adresse de la page>` ouvre les cinq livres sur sept écrans : 846 pages de texte et 630 pages illustrées (toutes les versions). Aucun mot coupé, rien qui se touche, le texte entier et dans l'ordre, aucune page qui finit là où l'on ne s'arrête pas ; pour les pages illustrées, un dessin assez grand et des lignes qui finissent au même endroit partout.
 
-**Ce que cela ne prouve pas** : qu'un enfant de six ans lit bien à cette taille, sur son téléphone. Cela, c'est un enfant qui le dira.
+**Ce que cela ne prouve pas** : qu'un enfant de six ans lit bien à cette taille, sur son téléphone ; qu'il comprend un dessin du premier coup ; que les lignes et les gestes sont justes. Cela, c'est un enfant et un enseignant qui le diront.

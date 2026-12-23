@@ -1,0 +1,354 @@
+// Le partage en direct est commun a tout support.
+//
+// 1. Le message de presentation : compatibilite dans les deux sens (une
+// application ancienne lit un message nouveau, une application nouvelle lit un
+// message ancien), paquet abime.
+// 2. Le support presente : Coran, support connu, support inconnu.
+// 3. De bout en bout, dans la vraie `SallePage` : l'enseignant partage le
+// support de demonstration, l'eleve le voit, tourner la page suit, le pointeur
+// s'y pose au meme endroit de la page.
+// 4. La reprise : par Classe et par support, jamais dans la memoire du Coran ;
+// sans la migration, une phrase, pas une erreur.
+// 5. Le lecteur simple de pages d'images.
+//
+// Captures seulement avec CAPTURE_DIR.
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/coran/service_coran.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
+import 'package:rewayah_academy/core/tc_realtime/codec_message_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_realtime/port_realtime_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_realtime/types_message.dart';
+import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
+import 'package:rewayah_academy/core/video/pre_vol.dart';
+import 'package:rewayah_academy/core/video/service_video.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/features/salle/position_reprise.dart';
+import 'package:rewayah_academy/features/salle/reprise_support.dart';
+import 'package:rewayah_academy/features/salle/reprise_support_supabase.dart';
+import 'package:rewayah_academy/features/salle/salle_page.dart';
+import 'package:rewayah_academy/features/salle/synchro_salle.dart';
+import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
+import 'package:rewayah_academy/features/salle_seance/lecteur_support.dart';
+import 'package:rewayah_academy/features/salle_seance/surface_page_fixe.dart';
+import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart';
+
+import 'dart:io';
+import 'package:rewayah_academy/core/tc_bibliotheque/couverture_ressource.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart' show TypeRessource;
+import '../capture/outil_capture.dart';
+import '../support/harnais.dart';
+import '../support/mushaf_15l.dart'
+    show chargerPoliceMadina15, surchargesMadina15;
+import '../teaching_core/e/faux/faux_classe.dart';
+
+/// Le decodeur d'AVANT ce lot, recopie tel quel : ce que fait une application
+/// d'eleve pas encore mise a jour d'un paquet recu.
+({int page, int sourate, int verset}) _ancienneApplication(
+  Map<String, dynamic> json,
+) => (
+  page: json['p'] as int? ?? 1,
+  sourate: json['s'] as int? ?? 1,
+  verset: json['v'] as int? ?? 1,
+);
+
+/// Le paquet tel qu'il arrive : encode puis decode, comme sur le reseau.
+Map<String, dynamic> _parLeReseau(ContenuPresente contenu) =>
+    jsonDecode(jsonEncode(contenu.versJson())) as Map<String, dynamic>;
+
+AccesSalle _acces(String role) => AccesSalle(
+  urlServeur: 'wss://exemple.invalid',
+  jeton: 'jeton.signe',
+  nomSalle: 'r_0123456789abcdef0123456789abcdef',
+  fournisseur: FournisseurVideo.cloud,
+  role: role,
+  capacites: CapacitesSalle(
+    peutPublier: true,
+    peutPublierVideo: role == 'teacher',
+    peutPublierDonnees: role == 'teacher',
+    peutRecevoir: true,
+    invisible: false,
+  ),
+  expireLe: DateTime.now().add(const Duration(minutes: 10)),
+);
+
+ParticipantSalle _personne(String id, String role, bool local) =>
+    ParticipantSalle(
+      identite: id,
+      nom: '',
+      role: role,
+      estLocal: local,
+      micro: false,
+      camera: role == 'teacher',
+      parle: false,
+      qualite: QualiteLien.bonne,
+    );
+
+PresenceParticipant _ligne(String id, String prenom, String role) =>
+    PresenceParticipant(
+      seanceId: 's1',
+      profilId: id,
+      role: role,
+      prenom: prenom,
+      identifiantImmuable: 'RA-26-$id',
+      etat: EtatPresence.presente,
+      consolide: false,
+      entreLe: DateTime.now(),
+    );
+
+/// La position du Coran, espionnee : rien ne doit y arriver d'un autre
+/// support.
+class _CoranEspion extends PositionRepriseAbsente {
+  final List<int> pages = <int>[];
+
+  @override
+  Future<void> enregistrer({
+    required String sessionId,
+    required int page,
+  }) async => pages.add(page);
+}
+
+/// La reprise des supports, espionnee. [retient] : le serveur sait retenir
+/// (migration installee) ou non.
+class _RepriseEspion implements PortRepriseSupport {
+  _RepriseEspion({required this.retient, this.connues = const <String, int>{}});
+
+  final bool retient;
+  final Map<String, int> connues;
+  final List<({String support, String version, int page, int pages})> ecrites =
+      <({String support, String version, int page, int pages})>[];
+
+  @override
+  Future<Map<String, int>> pagesDeLaSeance(String sessionId) async => connues;
+
+  @override
+  Future<bool> enregistrer({
+    required String sessionId,
+    required String support,
+    required String version,
+    required int page,
+    required int pages,
+  }) async {
+    ecrites.add((support: support, version: version, page: page, pages: pages));
+    return retient;
+  }
+}
+
+List<Override> _surcharges(
+  FauxMoteurSalle moteur, {
+  required String role,
+  List<SupportDeSalle>? supports,
+  PortRepriseSupport? reprise,
+  PortPositionReprise? coran,
+}) => <Override>[
+  sourceSessionProvider.overrideWithValue(
+    FausseSourceSession(
+      SessionState(
+        resolue: true,
+        role: role == 'teacher' ? AppRole.teacher : AppRole.student,
+        profileId: role == 'teacher' ? 't1' : 'e1',
+        accountStatus: AccountStatus.active,
+        lectureProfil: LectureProfil.presente,
+      ),
+    ),
+  ),
+  servicePreVolProvider.overrideWithValue(FauxServicePreVol()),
+  serviceVideoProvider.overrideWithValue(
+    FauxServiceVideo(acces0: _acces(role)),
+  ),
+  moteurSalleProvider.overrideWithValue(moteur),
+  servicePresenceProvider.overrideWithValue(
+    FauxServicePresence(
+      lignes: <PresenceParticipant>[
+        _ligne('t1', 'Amina', 'teacher'),
+        _ligne('e1', 'Yasmine', 'student'),
+      ],
+    ),
+  ),
+  portAnnonceObservationEnfantProvider.overrideWithValue(
+    FauxAnnonceObservationEnfant(observe: false),
+  ),
+  portAnnonceObservationProvider.overrideWithValue(
+    FauxAnnonceObservation(lignes: const <AnnonceObservation>[]),
+  ),
+  ...surchargesMadina15(page: 42),
+  pageCoranProvider.overrideWith(
+    (Ref _, int n) async => PageCoran(
+      numero: n,
+      versets: <VersetCoran>[
+        VersetCoran(
+          sourateNumero: 2,
+          numero: 255,
+          texte: 'verset',
+          pageNumero: n,
+        ),
+      ],
+    ),
+  ),
+  // Le support de demonstration n'existe que sous PLAYGROUND et ici.
+  if (supports != null) supportsDeSalleProvider.overrideWithValue(supports),
+  if (reprise != null) portRepriseSupportProvider.overrideWithValue(reprise),
+  if (coran != null) portPositionRepriseProvider.overrideWithValue(coran),
+];
+
+Future<FauxMoteurSalle> _monter(
+  WidgetTester tester, {
+  required String role,
+  required Size taille,
+  List<SupportDeSalle>? supports,
+  PortRepriseSupport? reprise,
+  PortPositionReprise? coran,
+  ThemeMode theme = ThemeMode.light,
+}) async {
+  // Une salle neuve a chaque montage : l'ancienne (un autre appareil) est
+  // demontee d'abord.
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump();
+  fixerVueCapture(tester, taille, 2);
+  final FauxMoteurSalle moteur = FauxMoteurSalle();
+  await tester.pumpWidget(
+    hoteCapture(
+      SallePage(key: ValueKey<String>('salle-$role'), seanceId: 's1'),
+      surcharges: _surcharges(
+        moteur,
+        role: role,
+        supports: supports,
+        reprise: reprise,
+        coran: coran,
+      ),
+      themeMode: theme,
+    ),
+  );
+  await tester.pumpAndSettle();
+  moteur.publier(<ParticipantSalle>[
+    _personne('t1', 'teacher', role == 'teacher'),
+    _personne('e1', 'student', role != 'teacher'),
+  ]);
+  moteur.publierQualite(QualiteLien.bonne);
+  await tester.pumpAndSettle();
+  return moteur;
+}
+
+Future<void> _toucherCle(WidgetTester tester, String cle) async {
+  final Finder f = find.byKey(ValueKey<String>(cle));
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+/// La capture, seulement avec CAPTURE_DIR.
+Future<void> _capture(WidgetTester tester, String nom) async {
+  if (dossierCapture == null) return;
+  await capturer(tester, nom);
+}
+
+Finder _pageDemo(int numero) =>
+    find.byKey(ValueKey<String>('page-demonstration-$numero'));
+
+/// Un PNG d'un point, valide.
+final Uint8List _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
+  '60e6kgAAAABJRU5ErkJggg==',
+);
+
+/// COPIE D'ESSAI : un livre de classe en images (outils/supports-classe/exporter.js), dans la salle de l'application telle quelle, sans une ligne changee dans lib/.
+class _Livre {
+  _Livre(this.support, this.octets);
+  final SupportDeSalle support;
+  final Map<int, Uint8List> octets;
+}
+
+_Livre _lire(String dossier) {
+  final Map<String, dynamic> d = jsonDecode(File('$dossier/livre.json').readAsStringSync()) as Map<String, dynamic>;
+  final Map<int, Uint8List> octets = <int, Uint8List>{
+    for (final FileSystemEntity f in Directory(dossier).listSync())
+      if (f.path.endsWith('.png')) int.parse(f.uri.pathSegments.last.split('.').first): File(f.path).readAsBytesSync(),
+  };
+  return _Livre(
+    SupportDeSalle.images(
+      id: d['id'] as String, version: '2026-12-23', titre: d['titre'] as String, pages: d['pages'] as int,
+      largeurPage: (d['largeur'] as num).toInt(), hauteurPage: (d['hauteur'] as num).toInt(),
+      charger: (int n) async => octets[n],
+      couverture: const CouvertureRessource(indexTeinte: 0, motif: MotifCouverture.lignes, monogramme: 'P', type: TypeRessource.texteStructure),
+    ),
+    octets,
+  );
+}
+
+/// L'image se decode hors du temps simule des essais.
+Future<void> _montrer(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.runAsync(() async {
+    for (final Element e in find.byType(Image).evaluate()) {
+      await precacheImage((e.widget as Image).image, e);
+    }
+  });
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(() async {
+    await chargerPolicesDuDepot();
+    await chargerPoliceMadina15();
+    LocaleSettings.setLocaleSync(AppLocale.fr);
+  });
+
+  // LIVRES_IMAGES : dossier:page[:nom], separes par des virgules.
+  for (final String choix in (Platform.environment['LIVRES_IMAGES'] ?? '').split(',').where((String x) => x.isNotEmpty)) {
+    final List<String> c = choix.split(':');
+    final int page = int.parse(c[1]);
+    final String nom = c.length > 2 ? c[2] : c[0].split('/').last;
+    testWidgets('$nom : la classe reprend a la page $page, la tourne, et l eleve suit', (WidgetTester tester) async {
+      final _Livre livre = _lire(c[0]);
+      final Finder contenu = find.byKey(const ValueKey<String>('page-image-contenu'));
+      final _CoranEspion coran = _CoranEspion();
+      late ContenuPresente partage, suivante;
+      for (final (String appareil, Size taille) in <(String, Size)>[('prof', const Size(1280, 800)), ('tel-prof', const Size(390, 844))]) {
+        final _RepriseEspion reprise = _RepriseEspion(retient: true, connues: <String, int>{livre.support.id: page});
+        final FauxMoteurSalle prof = await _monter(tester, role: 'teacher', taille: taille, supports: <SupportDeSalle>[livre.support], reprise: reprise, coran: coran);
+        if (appareil == 'tel-prof') {
+          await prof.presenterContenu(partage); // le meme partage, vu de son telephone
+        } else {
+          await _toucherCle(tester, 'bibliotheque-ouvrir-${livre.support.id}');
+        }
+        await _montrer(tester);
+        expect(contenu, findsOneWidget);
+        expect(prof.contenusPresentesDemandes.last.page, page);
+        await _capture(tester, '$nom-$appareil');
+        if (appareil == 'prof') {
+          partage = prof.contenusPresentesDemandes.last;
+          await tester.tap(find.bySemanticsLabel(t.salle.seance.pageSuivante).last);
+          await _montrer(tester);
+          suivante = prof.contenusPresentesDemandes.last;
+          expect(suivante.page, page + 1);
+          expect(reprise.ecrites.map((e) => e.page), <int>[page, page + 1]);
+        }
+        expect(coran.pages, isEmpty);
+      }
+      for (final (String appareil, Size taille) in <(String, Size)>[('tel', const Size(390, 844)), ('ordi', const Size(1280, 800))]) {
+        final FauxMoteurSalle eleve = await _monter(tester, role: 'student', taille: taille, supports: <SupportDeSalle>[livre.support]);
+        eleve.publierContenu(ContenuPresente.depuisJson(_parLeReseau(partage)));
+        await _montrer(tester);
+        expect(find.byKey(ValueKey<String>('page-image-${livre.support.id}-2026-12-23-$page')), findsOneWidget);
+        expect(contenu, findsOneWidget);
+        await _capture(tester, '$nom-$appareil');
+        eleve.publierContenu(ContenuPresente.depuisJson(_parLeReseau(suivante)));
+        await _montrer(tester);
+        expect(find.byKey(ValueKey<String>('page-image-${livre.support.id}-2026-12-23-${page + 1}')), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

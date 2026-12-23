@@ -6,12 +6,14 @@ Vérifiées le 22/12/2026, une par une, à la source indiquée. Une source nouve
 
 | Ce que la leçon montre | Source |
 | :--- | :--- |
-| Toute la prière : le takbir, les mains, les positions, les paroles | Ibn Baz, livret « La description de la prière du Prophète ﷺ » : https://islamhouse.com/ar/books/62675/ (texte) et https://islamhouse.com/ar/audios/213201/ (lu à voix haute) |
+| Toute la prière : le takbir, les mains, les positions, les paroles | Ibn Baz, livret « La description de la prière du Prophète ﷺ » : https://islamhouse.com/ar/books/62675/ (texte) et https://islamhouse.com/ar/audios/213201/ (lu à voix haute). **Texte arabe entier, relu le 23/12/2026 sur le site officiel des deux saintes mosquées** : https://risala.prh.gov.sa/az/contents/106 |
 | Les mains se lèvent au niveau des épaules ou des oreilles ; debout, avant et après l'inclinaison, elles sont sur la poitrine, la droite sur la gauche | Le livret, points 4, 5, 7 et 8 ; Ibn Baz, Majmû' al-fatâwâ, t. 11, p. 152 à 156 |
 | L'inclinaison : la tête au niveau du dos, mains sur les genoux, doigts écartés | Le livret, point 7 |
 | La prosternation : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds | al-Boukhârî 812, Mouslim 490 |
 | On descend les genoux d'abord, puis les mains, si c'est facile ; le ventre loin des cuisses, les avant-bras décollés du sol | Le livret, point 9 |
 | L'assise : assis sur le pied gauche couché, le pied droit dressé, les mains sur les cuisses et les genoux | Le livret, points 10 et 13 |
+| Le tachahhoud : la main droite sur la cuisse droite, tous les doigts repliés sauf l'index, « avec lequel il montre l'unicité d'Allah » ; la gauche sur la cuisse et le genou gauches | Le livret, point 13 |
+| La femme prie comme l'homme : mêmes gestes, mêmes postures | Ibn Baz, https://binbaz.org.sa/fatwas/4025/, lu le 23/12/2026 |
 | Le moment où l'on est le plus proche de son Seigneur | Mouslim 482 |
 | Les ablutions, geste par geste : l'ordre, les nombres, du front au menton et d'une oreille à l'autre, les coudes et les chevilles compris, la tête une seule fois | Ibn Baz, Majmû' al-fatâwâ, t. 11, p. 22 |
 | Les paroles | `docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md` ; la page refuse de se construire si un mot arabe n'y est pas |
@@ -28,6 +30,10 @@ Vérifiées le 22/12/2026, une par une, à la source indiquée. Une source nouve
 Ce qu'on en suit : les lettres seules d'abord, dites depuis leur point de sortie ; puis la lettre au début, au milieu, à la fin ; puis les voyelles, le
 tanwin, les allongements, le soukoun, la chadda ; **une seule difficulté nouvelle par leçon** ; syllabe par syllabe. Aucune page n'est recopiée : Nour al-Bayân
 est protégé. L'ordre des leçons reste celui du programme de l'académie.
+
+**Les points de sortie, dans la révision 7** : l'ordre et les familles suivent le poème d'Ibn al-Jazarî (vers 10 à 18), lu le 23/12/2026 dans une édition commentée (https://ketabonline.com/ar/books/4637/read?part=1&page=23&index=4505265).
+
+**La police** : UthmanicHafs, du Complexe du roi Fahd. Sa licence interdit de la modifier ; on ne l'ouvre pas. On dessine la lettre, on mesure où sont ses points sur l'image, et la page pose des ronds par-dessus.
 
 ## Apprendre quand on débute : ce que disent les études, et ce qu'on en a fait
 

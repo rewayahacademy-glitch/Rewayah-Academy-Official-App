@@ -1,7 +1,8 @@
 # Les invocations de tous les jours : la liste proposée
 
 Demande du directeur du 18/12/2026 : « les invocations quotidiennes et la salat, illustrées ». Liste proposée le 23/12/2026 par la session des supports, **à relire
-par le directeur ou par un enseignant avant toute page d'élève**. Rien n'est encore dessiné ni enregistré.
+par le directeur ou par un enseignant avant toute page d'élève**. Les dix-neuf pages de classe sont dessinées depuis le 23/12 ; rien n'est enregistré, rien n'est dans l'application.
+Toute correction se fait ici d'abord : les pages copient cette liste (`outils/supports-classe/illustres.py`).
 
 **Comment elle a été choisie.** Six moments de la vie d'un enfant, 19 paroles courtes, une seule par geste. D'abord le Coran, puis al-Bukhârî et Muslim ; ailleurs, seulement ce
 que des savants du hadith ont jugé authentique. Chaque texte arabe a été copié de son recueil par un programme, jamais retapé ; les deux versets viennent du Mushaf de l'application.

@@ -47,7 +47,7 @@ PAROLES = {
 }
 COUPEES = {"attestation": 2, "ouverture": 2, "tachahhoud": 4, "salat": 4}
 
-# ───────── Les pages : (moment, dessin, geste, parole, combien de fois, ce qu'on dit en changeant de position) ─────────
+# ───────── Les pages : (moment, dessin, geste, parole, combien de fois, ce qu'on dit en changeant de position, une precision) ─────────
 ABLUTIONS = [
     ("Au début", "coeur", "L'intention est dans le cœur : on ne la dit pas. On commence en disant :", "bismillah", 0),
     ("Les mains", "mains", "On lave les mains, jusqu'aux poignets.", None, 3),
@@ -70,7 +70,7 @@ PRIERE = [
     ("Debout", "poitrine", "La main droite sur la main gauche, sur la poitrine. Tout bas, on dit :", "ouverture-1", 0),  # 5, 6
     ("Debout", "poitrine", "Et on continue :", "ouverture-2", 0),
     ("Debout", "poitrine", "Puis, tout bas :", "refuge", 0),
-    ("Debout", "poitrine", "Et :", "basmala", 0),
+    ("Debout", "poitrine", "Et l'on dit :", "basmala", 0),
     ("Debout", "poitrine", "On récite Al-Fatiha, dans chaque unité. À la fin, on dit :", "amin", 0),
     ("Debout", "poitrine", "Dans les deux premières unités, on récite ensuite une autre sourate.", None, 0),
     ("L'inclinaison", "incline", "On s'incline : le dos droit, la tête au niveau du dos, les mains sur les genoux. On dit :", "ruku", 3, L),  # 7
@@ -84,7 +84,7 @@ PRIERE = [
     ("Le tachahhoud", "doigt", "Puis :", "tachahhoud-2", 0),
     ("Le tachahhoud", "doigt", "Puis :", "tachahhoud-3", 0),
     ("Le tachahhoud", "doigt", "Et l'on termine par l'attestation :", "tachahhoud-4", 0),
-    ("S'il reste des unités", "leve", "Dans une prière de trois ou quatre unités, on se relève alors en levant les mains. On ne récite plus qu'Al-Fatiha. On dit :", "takbir", 0),  # 14
+    ("S'il reste des unités", "leve", "Dans une prière de trois ou quatre unités, on se relève alors. En levant les mains, on dit :", "takbir", 0, None, "Dans ces unités, on ne récite qu'Al-Fatiha."),  # 14
     ("La dernière assise", "doigt", "Dans la dernière assise, après le tachahhoud, on prie sur le Prophète ﷺ :", "salat-1", 0),  # 13, 14
     ("La dernière assise", "doigt", "Puis :", "salat-2", 0),
     ("La dernière assise", "doigt", "Puis :", "salat-3", 0),
@@ -204,7 +204,7 @@ def main(depot, sortie):
         r["lignes"] = composer(r["ar"], police, PAUSES.get(nom, ()))
         for age, (_, X) in r["lignes"].items():
             assert " ".join(" ".join(X).split()) == r["ar"].replace("،", ""), (age, r["ar"])
-    page = lambda T: [dict(moment=m, dessin=d, geste=g, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"passage": x[0]} if x else {})) for m, d, g, p, f, *x in T]
+    page = lambda T: [dict(moment=m, dessin=d, geste=g, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"passage": x[0]} if x and x[0] else {}), **({"note": x[1]} if len(x) > 1 else {})) for m, d, g, p, f, *x in T]
     livres = dict(ablutions=dict(titre="Les ablutions", pages=page(ABLUTIONS)), priere=dict(titre="La prière", pages=page(PRIERE)), invocations=dict(titre="Les invocations", pages=P))
     for L_ in livres.values():
         for x in L_["pages"]:

@@ -1251,7 +1251,7 @@
     {
      "moment": "Debout",
      "dessin": "poitrine",
-     "geste": "Et :",
+     "geste": "Et l'on dit :",
      "parole": "basmala"
     },
     {
@@ -1341,8 +1341,9 @@
     {
      "moment": "S'il reste des unités",
      "dessin": "leve",
-     "geste": "Dans une prière de trois ou quatre unités, on se relève alors en levant les mains. On ne récite plus qu'Al-Fatiha. On dit :",
-     "parole": "takbir"
+     "geste": "Dans une prière de trois ou quatre unités, on se relève alors. En levant les mains, on dit :",
+     "parole": "takbir",
+     "note": "Dans ces unités, on ne récite qu'Al-Fatiha."
     },
     {
      "moment": "La dernière assise",

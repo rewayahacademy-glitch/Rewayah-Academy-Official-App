@@ -18,9 +18,11 @@ Le même message confie le suivi et les décisions de toutes les sessions au pil
 | | Support de classe : des pages normales, sans jeu, sans personnage, sans son | Où on en est |
 |---|---|---|
 | a | **Le Coran aux grands mots** : Al-Fatiha et le juz 'Amma | Les trois livres sont composés, contrôlés, et photographiés dans la vraie salle (copie à part). La taille est à choisir |
-| b | **Le livre des lettres**, étape 1 du programme | Une page de la leçon 2, pour choisir la taille. Les autres leçons restent à écrire, puis à relire par un enseignant |
-| c | **Les ablutions et la prière illustrées**, fin de la prière comprise | Les dessins et neuf paroles existent côté élève ; les pages ne sont pas faites. `pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md` attend la relecture du directeur (cinq points) |
-| d | **Les invocations de tous les jours** | Liste proposée, 19 paroles sourcées : `INVOCATIONS-QUOTIDIENNES.md`. À relire |
+| b | **Le livre des lettres**, étape 1 du programme | **Complet** : seize leçons et huit révisions, 400 lignes, dans l'ordre du programme ; 107, 78 et 54 pages selon la taille. Contrôlé par programme, relu par un second agent. **Un enseignant doit le relire** |
+| c | **Les ablutions et la prière illustrées**, fin de la prière comprise | **Dessinées** : 13 pages et 27 pages, un geste, un dessin, une parole ; garçon et fille, homme et femme. Les gestes suivent le livret du cheikh Ibn Baz, point par point. **À relire par un enseignant** |
+| d | **Les invocations de tous les jours** | **Dessinées** : 19 pages, une parole chacune, avec un dessin qui dit quand. Deux paroles « à confirmer » : le salut, et celle d'avant les toilettes |
+
+Tout se feuillette sur la page privée, « Les pages pour la classe » (https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). **Rien n'est dans l'application**, et aucun enfant n'a essayé.
 
 **Ensuite seulement**, côté élève : « Réviser » et « Rattraper ce cours », à l'endroit exact où la classe s'est arrêtée, avec les jeux poussés à fond, des objectifs clairs et la voix du
 lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ici là.** Rien n'entre dans l'application sans l'accord du pilote.
@@ -30,11 +32,13 @@ lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ic
 1. **La même page pour toute la classe.** Mêmes lignes, sur un téléphone comme sur un ordinateur : quand l'enseignant dit « la troisième ligne », c'est la même pour chacun. La page est
    donc un dessin, mis à l'échelle de l'écran ; elle ne se recompose jamais.
 2. **L'âge change la taille des caractères et le nombre de lignes, jamais le contenu.** Chaque livre retient sa page exacte, classe par classe : l'application sait déjà le faire (`DANS-L-APPLICATION.md`). En
-   changeant de taille, on garde le verset.
+   changeant de taille, on garde l'endroit : le verset, la ligne de la leçon, la page illustrée. **Dans les lettres, l'endroit se dit « leçon 3, ligne 5 »**, jamais « page 9 » : la page change avec la taille, pas la ligne.
 3. **Elle s'ouvre et se tourne comme le Coran de l'application** : même papier, même cadre, même cartouche, mêmes numéros de versets.
 4. **Une page finit avec un verset.** Un verset plus long qu'une page se coupe seulement à un signe de pause du mushaf ; sans signe, il reste entier, et la page porte quelques lignes de plus. Quatre coupures en tout, chez les
    enfants seulement ; relues le 23/12 (`outils/supports-classe/LISEZ-MOI.md`), à confirmer par un enseignant. En haut de chaque page : la sourate et ses versets.
 5. Le texte du Coran n'est jamais retapé. Les lettres seules ont des points ronds (directeur, 22/12) ; dans le Coran, ils gardent la forme du mushaf.
+6. **Une page illustrée : un geste, un dessin, une parole.** Des silhouettes sans yeux ni expression ; aucune parole dans le dessin ; la femme prie comme l'homme (cheikh Ibn Baz, `REFERENCES-LECONS-VIVANTES.md`) ; le
+   vêtement d'un homme s'arrête au milieu du tibia ; en bleu, là où l'eau doit passer. Ce qu'on dit en changeant de position est écrit au-dessus du dessin, avec « en levant les mains » ou « sans lever les mains ».
 
 ## 4. Les trois tailles proposées
 
@@ -71,7 +75,7 @@ Images : `images/tailles-telephone.webp`, `images/tailles-ordinateur.webp`. À f
 - **La petite leçon après le cours** : sa durée visée (cinq minutes pour les petits) est un réglage de la direction, jamais un chiffre écrit dans le code.
 - **L'élève qui s'enregistre pour que l'enseignant l'écoute** : pas dans la première version.
 - **Son** : l'ordre d'enregistrement est fixé (lettres, voyelles, Al-Fatiha et les trois dernières sourates, paroles de la prière, invocations, puis d'Al-Masad à Az-Zalzalah).
-- **À relire par le directeur** : la place de la hamza dans la première leçon ; le ya isolé, avec ou sans ses points, dans sa leçon.
+- **À relire par le directeur** : la place de la hamza dans la première leçon ; le ya isolé, avec ou sans ses points, dans sa leçon (le livre suit le programme : hamza dès la leçon 1, ya avec ses deux points).
 - **Il devait déposer** dans Google Drive une transcription de Nour al-Bayân, comme modèle de progression seulement (le livre est protégé, on ne le copie pas).
 
 La seule question de ce plan (« le Coran de l'enfant muet, ou une récitation publique ? ») a reçu sa réponse le 22/12 : al-Minshâwî, « elle est bonne ». En classe, les pages sont muettes.
@@ -80,6 +84,7 @@ La seule question de ce plan (« le Coran de l'enfant muet, ou une récitation p
 
 | Fichier | Ce qu'il dit |
 |---|---|
+| `PRIERE-CINQ-POINTS.md` | Ce que le livret du cheikh Ibn Baz répond aux cinq points « à vérifier par le directeur » |
 | `ORDRE-SUPPORTS-VIVANTS-2026-12-22.md` | Toutes les demandes du directeur, mot pour mot, dans l'ordre |
 | `DANS-L-APPLICATION.md` | Ce que l'application a déjà, ce qui manque, ce qui bouge. À lire avant tout code |
 | `INVOCATIONS-QUOTIDIENNES.md` | La liste proposée, avec la source de chacune |
