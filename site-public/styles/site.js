@@ -120,12 +120,13 @@ function formaterPourMille(d, pm) {
   const parPourcent = d.echelle / d.pourcent;
   const entier = Math.floor(pm / parPourcent);
   const reste = pm % parPourcent;
-  const en = typeof document !== 'undefined' && (document.documentElement.lang || '').startsWith('en');
-  return en ? entier + (reste ? '.' + String(reste) : '') + '%' : entier + (reste ? ',' + String(reste) : '') + '\u00a0%';
+  const langue = typeof document === 'undefined' ? 'fr' : (document.documentElement.lang || 'fr').slice(0, 2);
+  const decimales = reste ? (langue === 'en' || langue === 'ar' ? '.' : ',') + String(reste) : '';
+  return entier + decimales + (langue === 'en' ? '%' : '\u00a0%');
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calculer, fourchette, formaterMontant, diviserArrondi };
+  module.exports = { calculer, fourchette, formaterMontant, formaterPourMille, diviserArrondi };
 }
 
 if (typeof document !== 'undefined') {
@@ -200,6 +201,8 @@ function initialiserSimulateur(simulator, d) {
     option.textContent = formule ? t('{libelle} (remise de {taux})', { libelle, taux: formaterPourMille(d, formule.pourMille) }) : libelle;
     paiement.appendChild(option);
   });
+  // Un seul mois a la fois (H22) : un menu a une seule reponse n'est pas une question, il ne s'affiche pas.
+  paiement.closest('label').hidden = paiement.options.length < 2;
   if (!d.parrainageCredit) parrainage.closest('label').hidden = true;
 
   function el(tag, text, attrs) {

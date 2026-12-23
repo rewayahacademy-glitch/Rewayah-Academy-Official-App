@@ -242,6 +242,12 @@ def formules_editoriales(chemin: Path = TARIFS_FALLBACK) -> dict:
             for nom in ("enfant", "adulte")}
 
 
+def prix_par_seance(mensuel_mineur: int, seances_par_semaine: int = 3) -> int:
+    """Le prix d'une seance tire du prix du mois affiche : trois seances par semaine sur cinquante-deux semaines, soit treize
+    par mois (la grille de la decision du 18/10 : 4,23 $ et 5 $). Il suit donc la base quand elle publie un autre prix."""
+    return round(mensuel_mineur * 12 / (52 * seances_par_semaine))
+
+
 def places_fiche(phrases: list[str]) -> dict[int, str]:
     """Au bureau, la place de chaque phrase d'un encart dans une grille de six colonnes : le prix, puis sa phrase juste
     dessous ; les phrases longues en tuiles de même largeur sur une rangée, les courtes en tuiles de même largeur sur la
@@ -287,9 +293,15 @@ def calendrier_paiement(chemin: Path = TARIFS_FALLBACK) -> dict:
 
 def encarts_publics(chemin: Path = TARIFS_FALLBACK) -> dict:
     """Les textes que la décision du 18/10 (consigne 3) fait publier tels quels sur les cours, les familles et le recrutement.
-    Seule la typographie change : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas."""
+    Changent seulement : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas, et le mot
+    « classe » (mot_classe)."""
     f = json.loads(chemin.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-    return {cle: re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte) for cle, texte in f["site_public"].items()}
+    return {cle: mot_classe(re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte)) for cle, texte in f["site_public"].items()}
+
+
+def mot_classe(texte: str) -> str:
+    """« dans un groupe de 4 à 5 élèves » se dit « dans une classe de 4 à 5 élèves » (mots-rewayah : classe, jamais groupe)."""
+    return texte.replace("dans un groupe de ", "dans une classe de ")
 
 
 def encarts_suivis(politique: dict) -> dict:
@@ -345,14 +357,17 @@ MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
         "septembre", "octobre", "novembre", "décembre")
 
 
-LANGUE = "fr"   # langue des pages en cours de construction (build_site) : l'anglais ecrit « $55 » et « 12.5% »
+LANGUE = "fr"   # langue des pages en cours de construction (build_site) : l'anglais ecrit « $55 » et « 12.5% », l'arabe « 4.23 $ »
 
 
 def fmt_montant(mineur: int, devise: str) -> str:
     dollars, cents = divmod(abs(mineur), 100)
     if LANGUE == "en":
         return f"{'-' if mineur < 0 else ''}{SYMBOLES.get(devise, devise + NBSP)}{dollars:,}" + (f".{cents:02d}" if cents else "")
-    texte = f"{dollars:,}".replace(",", NNBSP) + (f",{cents:02d}" if cents else "")
+    if LANGUE == "ar":   # chiffres latins : le point pour les centimes, comme la note des avis et le simulateur (site.js)
+        texte = f"{dollars:,}" + (f".{cents:02d}" if cents else "")
+    else:
+        texte = f"{dollars:,}".replace(",", NNBSP) + (f",{cents:02d}" if cents else "")
     return f"{'-' if mineur < 0 else ''}{texte}{NBSP}{SYMBOLES.get(devise, devise)}"
 
 
@@ -360,7 +375,7 @@ def fmt_pour_mille(pour_mille: int) -> str:
     entier, reste = divmod(pour_mille, 10)
     if LANGUE == "en":
         return f"{entier}{'.' + str(reste) if reste else ''}%"
-    return f"{entier}{',' + str(reste) if reste else ''}{NBSP}%"
+    return f"{entier}{('.' if LANGUE == 'ar' else ',') + str(reste) if reste else ''}{NBSP}%"
 
 
 def fmt_date(iso: str) -> str:
@@ -424,15 +439,27 @@ def politique_affichee(tarifs: dict) -> dict:
     return tarifs["suivante"] or tarifs["courante"]
 
 
+def phrase_monnaie(politique: dict) -> str:
+    """A cote des prix en grand : de quels dollars il s'agit (« 55 $ » se lit en dollars canadiens au Canada), et les taxes."""
+    return (f"Prix en {NOMS_DEVISES.get(politique['devise'], politique['devise'])}, "
+            + ("hors taxes." if politique["horsTaxes"] else "taxes comprises."))
+
+
+def choix_de_paiement(tarifs: dict) -> bool:
+    """Vrai si l'on peut payer plusieurs mois en une fois (H22 : un seul par defaut). Sinon le simulateur ne montre pas un
+    menu « Paiement » qui n'aurait qu'une reponse."""
+    pre = politique_affichee(tarifs)["prepaiement"] or {}
+    return bool(pre.get("trimestrielPourMille") or pre.get("annuelPourMille"))
+
+
 def notes_prix(tarifs: dict, aujourdhui: date) -> list[str]:
     """Les mentions qui accompagnent les prix : date d'effet s'il y a lieu, puis monnaies et taxes du paiement.
     Les monnaies sont celles de la décision (mentions_sous_la_grille), pas « votre monnaie »."""
     p = politique_affichee(tarifs)
-    hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
     # PAIEMENT-UNIFIE (directeur, 23/11/2026) : une seule devise, les dollars americains. Harmonisation du 17/12/2026 :
     # la phrase sur la conversion par la banque et sur les taxes calculees a l'achat disparait (aucune taxe n'est
     # ajoutee aujourd'hui, l'application ne calcule rien de tel).
-    notes = [f"Prix en {NOMS_DEVISES.get(p['devise'], p['devise'])}, {hors_taxes}."]
+    notes = [phrase_monnaie(p)]
     date_note = note_date_effet(tarifs, aujourdhui)
     return [date_note] + notes if date_note else notes
 
@@ -567,7 +594,10 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
             m = re.match(r"(\d+(?:,\d+)?[ \u00a0]\$) (.+)$", ph)
             if not m:
                 return f"<li>{esc(lie(ph))}</li>"
-            return f'<li class="fiche__prix"><span class="fiche__montant">{esc(lie(m[1]))}</span> {esc(lie(m[2]))}</li>'
+            # Le montant s'ecrit comme partout ailleurs dans la langue de la page : « 55 $ », « $55 » en anglais.
+            entier, _, centimes = re.sub(r"[^\d,]", "", m[1]).partition(",")
+            montant = fmt_montant(int(entier) * 100 + int((centimes + "00")[:2]), p["devise"])
+            return f'<li class="fiche__prix"><span class="fiche__montant">{esc(montant)}</span> {esc(lie(m[2]))}</li>'
 
         def lignes(texte: str) -> str:
             phrases = re.split(r"(?<=\.) (?=[A-ZÀ-Ý0-9])", texte)

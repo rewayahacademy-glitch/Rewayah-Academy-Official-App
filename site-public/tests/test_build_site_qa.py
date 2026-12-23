@@ -131,9 +131,13 @@ class GeneratedSiteQA(unittest.TestCase):
 
     def test_only_approved_public_assets_are_copied(self) -> None:
         copied = {path.name for path in (self.output / "fr" / "assets").iterdir() if path.is_file()}
-        # Les illustrations approuvees sont celles du manifeste (content/images.json), a chaque largeur exportee.
+        # Les images approuvees sont celles du manifeste (content/images.json) : les photos des fondateurs et les captures de
+        # l'application, a chaque largeur exportee. Les dessins sont produits dans la page : ils n'ont aucun fichier.
         images = json.loads((SITE / "content" / "images.json").read_text(encoding="utf-8"))
-        scenes = {fichier for ident in images["images"] for fichier in BUILDER_MODULE.fichiers_scene(images, ident)}
+        scenes = {fichier for ident in images["images"] for fichier in BUILDER_MODULE.fichiers_photo(images, ident)
+                  if "portrait-" in ident}
+        scenes |= {fichier for nom in images["captures"] for langue in ("fr", "ar", "en")
+                   for fichier in BUILDER_MODULE.fichiers_capture(images, nom, langue)}
         self.assertEqual(
             copied,
             {
@@ -183,8 +187,6 @@ class GeneratedSiteQA(unittest.TestCase):
                 # Pages arabes : la police du texte (37 Ko), annoncee et chargee seulement par une page arabe.
                 "noto-sans-arabic-site.woff2",
                 "noto-sans-arabic-OFL.txt",
-                # Titres arabes : Reem Kufi (M-31) en 600, lettres arabes seules (9 Ko), chargee par une page arabe.
-                "reem-kufi-titres.woff2",
                 # Logo des pages de droite a gauche : traces officiels deplaces (logo_rtl.py), jamais redessines.
                 "logo-horizontal-rtl.svg",
                 "logo-horizontal-ink-rtl.svg",
@@ -241,7 +243,7 @@ class GeneratedSiteQA(unittest.TestCase):
             # Pied de page sombre : logo horizontal blanc.
             self.assertIn('src="/fr/assets/logo-horizontal-white.svg"', pied)
         # Le nom de l'academie est dit dans le premier ecran (sur telephone, l'en-tete ne montre que le symbole) : dans la
-        # phrase sous le titre ; la date et les fondateurs sont dits plus bas, dans le bandeau « Accompagné à chaque étape ».
+        # phrase sous le titre ; la date et les fondateurs sont dits plus bas, dans la bande « Vous savez à qui vous confiez votre enfant ».
         intro = re.search(r'<p class="hero-intro">(.*?)</p>', home.split('class="porte"', 1)[1], re.S).group(1)
         self.assertIn("Rewayah Academy", intro.replace("\u00a0", " "))
         self.assertIn("Fondée le 1er mai 2024 par trois spécialistes", re.sub(r"<[^>]+>", "", home).replace("\u00a0", " "))
@@ -255,10 +257,15 @@ class GeneratedSiteQA(unittest.TestCase):
             source = self.page_file(route).read_text(encoding="utf-8")
             with self.subTest(route=route):
                 for figure in re.findall(r'<figure class="scene[^"]*"[^>]*>.*?</figure>', source, re.S):
-                    self.assertRegex(figure, r'alt="[^"]{20,}"')
+                    # Un dessin se decrit sur son trace, une photo ou une capture par son texte de remplacement.
+                    self.assertRegex(figure, r'(?:<svg role="img" aria-label|alt)="[^"]{15,}"')
+                    for alt in re.findall(r'<img [^>]*alt="([^"]*)"', figure):
+                        self.assertGreaterEqual(len(alt), 20)
                 self.assertNotIn(">Illustration<", source)
         mentions = self.page_file("/fr/legal/mentions").read_text(encoding="utf-8").replace("\u00a0", " ")
         self.assertIn("Les images de ce site sont des illustrations, sauf les photos des fondateurs.", mentions)
+        # Les captures de l'application sont vraies, leurs donnees ne le sont pas : la page le dit.
+        self.assertIn("Les écrans de l’application sont de vraies captures ; les prénoms, les classes et les horaires", mentions)
         for ident, image in images["images"].items():
             self.assertGreaterEqual(len(image["alt"]), 20, ident)
 
@@ -388,7 +395,8 @@ class GeneratedSiteQA(unittest.TestCase):
             with self.subTest(rgb=(r, g, b)):
                 self.assertIn(f"0XFF{int(r):02X}{int(g):02X}{int(b):02X}", palette)
         # Le violet plein n'est jamais le fond d'une bande, d'une carte ou d'une marche : seulement d'un bouton, ou d'un
-        # filigrane presque transparent (arche du fond, carte et symbole du pied, moins de 20 % d'opacite).
+        # filigrane presque transparent (arche du fond, carte et symbole du pied, moins de 20 % d'opacite), ou une barre de
+        # mesure de 16 px (Cours, la duree prevue des bases, 23/12/2026) : un trait qui dit une valeur, pas une surface.
         for selecteurs, corps in re.findall(r"([^{}]+)\{([^{}]*background: #8652E6[^{}]*)\}", bloc):
             selecteur = selecteurs.strip().split("\n")[-1]
             opacite = re.search(r"opacity: ([.\d]+)", corps)
@@ -396,7 +404,7 @@ class GeneratedSiteQA(unittest.TestCase):
                 if opacite:
                     self.assertLess(float(opacite.group(1)), .2)
                 else:
-                    self.assertRegex(selecteur, r"(cta|inscription|appel__bouton)")
+                    self.assertRegex(selecteur, r"(cta|inscription|appel__bouton|duree__barre span)")
         self.assertIn(':root[data-teinte="jour"] {\n  color-scheme: light;', bloc)
 
     def test_apercu_de_partage_est_une_carte_de_marque_lue_par_les_messageries(self) -> None:
@@ -453,7 +461,20 @@ class GeneratedSiteQA(unittest.TestCase):
         # Ce qui s'attenue : les titres de section seulement ; les illustrations restent entieres (SITE-CORRECTIFS 5, 22/11/2026).
         self.assertIn("contenu.querySelectorAll('h2').forEach", motion)
         self.assertIn("if (el.tagName.toLowerCase() !== 'h2' && el.textContent.trim()) return;", motion)
-        self.assertIn("var seuil = (grand ? 3 : 4.5) + 0.15;", motion)
+        # « Mais lisible » (directeur, 04/11/2026) : un titre loin de la lumiere garde un contraste de 7 pour 1 et les quatre
+        # cinquiemes de son encre ; a 3 pour 1 il semblait desactive (directeur, 23/12/2026).
+        self.assertIn("var seuil = 7;", motion)
+        self.assertIn("plancher = 0.8;", motion)
+
+    def test_les_grandes_lignes_arabes_sont_en_naskh_et_l_espace_entre_les_mots_se_voit(self) -> None:
+        css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
+        titres = re.search(r"@font-face \{ font-family: 'Titres arabes';[^}]*\}", css).group(0)
+        self.assertIn("UthmanTahaNaskh-Regular.otf", titres)   # le fichier du Complexe du Roi Fahd, tel quel
+        self.assertIn("--police-titre-arabe: 'Titres arabes'", css)
+        self.assertNotIn("Reem Kufi Titres", css)              # la koufi reste aux arches de Cours (M-31)
+        corps = css.split("\nbody {", 1)[1].split("}", 1)[0]
+        self.assertIn("word-spacing: .07em;", corps)
+        self.assertIn('html[lang="ar"] body { line-height: 1.85; word-spacing: 0; }', css)
 
     def test_bundle_gate_covers_every_local_font_requested_by_css(self) -> None:
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
@@ -465,7 +486,7 @@ class GeneratedSiteQA(unittest.TestCase):
         citations = {nom for nom in BUILDER_MODULE.POLICES_CITATIONS if not nom.endswith(".txt")}
         # Le nom « العربية » du selecteur de langue (SITE-LANGUES, 06/11/2026) : une police de 3 Ko, comme les polices des citations, hors de
         # la liste du workflow (zone du pilote, demande ecrite dans docs/current/SITE-LANGUES-2026-11-05.md) ; le test d'assets la verifie.
-        citations = citations | {"noto-sans-arabic-langue.woff2", "noto-sans-arabic-site.woff2", "reem-kufi-titres.woff2"}
+        citations = citations | {"noto-sans-arabic-langue.woff2", "noto-sans-arabic-site.woff2"}
         self.assertEqual(fonts & citations, citations)
         self.assertEqual(len(fonts - citations), 4)
         for font in fonts - citations:
@@ -493,24 +514,18 @@ class GeneratedSiteQA(unittest.TestCase):
         self.assertIn("/fr/", parser.links)
         self.assertIn("/fr/aide", parser.links)
 
-    def test_404_porte_et_lumiere_en_ligne_sans_nouvelle_image(self) -> None:
+    def test_404_un_dessin_en_ligne_sans_nouvelle_image(self) -> None:
         source = (self.output / "404.html").read_text(encoding="utf-8")
-        svg = re.search(r"<svg.*?</svg>", source, re.S)
+        svg = re.search(r'<figure class="scene dessin dessin--introuvable.*?(<svg.*?</svg>)', source, re.S)
         self.assertIsNotNone(svg)
-        self.assertLess(len(svg.group(0).encode("utf-8")), 6000)
+        self.assertLess(len(svg.group(1).encode("utf-8")), 6000)
         self.assertNotIn('<img src="/fr/assets/scene-', source)
-        # Le symbole du logo, tel quel : les deux chemins de assets/symbole.svg.
-        logo = (SITE / "assets" / "symbole.svg").read_text(encoding="utf-8")
-        chemins = re.findall(r' d="([^"]+)"', logo)
-        self.assertEqual(len(chemins), 2)
-        for chemin in chemins:
-            self.assertIn(chemin, svg.group(0))
-        self.assertIn('aria-hidden="true"', svg.group(0))
-        # Seules les teintes des jetons.
-        jetons = {"#FFFFFF", "#E8D8FF", "#BA98FB", "#8652E6", "#6538E4", "#4E2983", "#25113F"}
-        self.assertTrue(set(re.findall(r"#[0-9A-Fa-f]{6}", svg.group(0))) <= jetons)
+        self.assertNotIn("/fr/assets/app-", source)
+        self.assertRegex(svg.group(1), r'^<svg role="img" aria-label="[^"]{15,}"')
+        # Seules les couleurs du style Silhouette ; rien ne bouge en mouvement reduit (la regle generale de la feuille).
+        self.assertTrue(set(re.findall(r"#[0-9A-Fa-f]{6}", svg.group(1))) <= BUILDER_MODULE.silhouettes_mod.COULEURS)
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
-        self.assertRegex(css, r"@media \(prefers-reduced-motion: no-preference\) \{\s*\.pl__faisceau \{ animation")
+        self.assertRegex(css, r"@media \(prefers-reduced-motion: reduce\) \{\s*html \{ scroll-behavior: auto; \}\s*\*, \*::before, \*::after \{ animation: none !important")
 
     def test_desinscription_hors_index_hors_plan_et_sans_action_au_simple_get(self) -> None:
         fichier = self.output / "fr" / "courriels" / "desinscription.html"

@@ -59294,7 +59294,7 @@ class Traductions$juridique$conditions$s1$fr {
 	List<String> get blocs => [
 		'Rewayah Academy propose des cours de Coran en visio. Chaque élève est placé dans une Classe : un petit nombre d\'élèves, un horaire récurrent et un enseignant attitré.',
 		'Il y a deux formules : la formule enfant, de 6 à 17 ans, et la formule adulte, à partir de 18 ans. Aucun mineur n\'est placé dans une Classe d\'adultes.',
-		'Une Classe ouvre quand assez d\'élèves sont inscrits. Avant, vous êtes en liste d\'attente et rien n\'est facturé.',
+		'Une Classe ouvre quand assez d\'élèves sont inscrits. Vous payez le premier mois avec votre demande de créneau : il est gardé pour l\'élève et ne commence qu\'au premier cours.',
 	];
 }
 
@@ -59346,8 +59346,8 @@ class Traductions$juridique$conditions$s4$fr {
 	String get titre => '4. Prix et paiement';
 
 	List<String> get blocs => [
-		'Les prix figurent sur la page Tarifs et dans l\'application, au moment de choisir une formule. Ils sont en dollars américains et hors taxes.',
-		'Chaque mois est un achat à part : vous le payez vous-même dans l\'application. Les remises sont calculées par le système sur la facture du foyer.',
+		'Les prix figurent sur la page Tarifs du site. Ils sont en dollars américains et hors taxes. Vous voyez le montant exact avant chaque paiement.',
+		'Chaque mois est un achat à part. Rien n\'est prélevé automatiquement : vous faites chaque paiement vous-même. Les remises sont calculées par le système sur la facture du foyer.',
 		'Le paiement passe par un prestataire de paiement.',
 		'Il n\'y a pas d\'essai gratuit. Pendant le délai de rétractation, qui court à partir du paiement, vous êtes remboursé de ce que vous avez payé, sauf les séances déjà suivies (voir le texte Annulation et remboursement).',
 		'Sans paiement, l\'élève n\'a plus accès aux séances ni aux ressources. Son espace reste ouvert pour voir son profil, son historique et payer.',
@@ -59462,7 +59462,7 @@ class Traductions$juridique$annulation$s3$fr {
 	List<String> get blocs => [
 		'Une place manquée n\'est pas remboursée : elle est réservée pour l\'élève dans une Classe fixe.',
 		'Une séance annulée par l\'académie ou par l\'enseignant est remplacée.',
-		'Si la Classe n\'ouvre pas faute d\'inscrits, rien n\'est facturé.',
+		'Si la Classe n\'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier.',
 	];
 }
 

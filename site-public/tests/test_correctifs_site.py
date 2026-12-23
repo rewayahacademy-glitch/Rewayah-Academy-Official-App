@@ -61,8 +61,39 @@ class ArabeDeDroiteAGauche(unittest.TestCase):
 
     def test_la_feuille_de_style_pose_rtl_sur_l_entete_et_les_cartes(self) -> None:
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
-        self.assertIn('[dir="rtl"] .entete-page__suite', css)
         self.assertIn('[dir="rtl"] :is(.articles__tete, .article-carte__texte', css)
+        # Lot « images » du 23/12/2026 : la page arabe se retourne en entier. Le sens gauche-droite ne reste que sur des
+        # montants ; aucune composition (haut de page, chapitres, etapes, sections) n'est plus forcee dans ce sens.
+        for regle in re.findall(r"([^{}]+)\{[^{}]*direction: ltr", css):
+            selecteur = re.sub(r"/\*.*?\*/", "", regle, flags=re.S).strip()
+            self.assertRegex(selecteur, r"montant|valeur|prix|cell", selecteur)
+
+
+class RienNeSeCacheNiNeSeCoupeMal(unittest.TestCase):
+    """Defauts vus en relisant les cinq langues, 23/12/2026."""
+
+    def test_le_choix_enfants_adultes_est_a_l_oppose_du_titre_dans_les_deux_sens(self) -> None:
+        # Pose a droite dans toutes les langues, il cachait en arabe le titre « الأطفال واليافعون ».
+        css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
+        regle = re.search(r"\.fiches-bloc \.fiches__choix \{ position: absolute;[^}]*\}", css).group(0)
+        self.assertIn("inset-inline-end: 0", regle)
+        self.assertNotRegex(regle, r"[ ;{](left|right):")
+
+    def test_deux_avis_cote_a_cote_sur_tablette(self) -> None:
+        css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"@media \(min-width: 600px\) and \(max-width: 1099px\) \{\s*\.avis-grille \{ grid-template-columns: repeat\(2,")
+
+    def test_une_duree_et_un_mot_court_a_trait_d_union_ne_se_coupent_pas(self) -> None:
+        self.assertEqual(B.typographie_finale("<p>de 1 h 30 par semaine</p>"), "<p>de 1\u00a0h\u00a030 par semaine</p>")
+        self.assertEqual(B.typographie_finale("<p>Mon enfant peut-il venir</p>"), "<p>Mon enfant peut-\u2060il venir</p>")
+        # Jamais une balise : dans un bouton en flex, elle avalait l'espace qui suit (« Inscreva-sejá »).
+        self.assertEqual(B.typographie_finale("<a>Inscreva-se já</a>"), "<a>Inscreva-\u2060se já</a>")
+        # Ni dans le titre de l'onglet, ni dans une adresse, ni un mot long.
+        for intact in ("<title>Puis-je venir</title>", "<p>voir rewayah-academy.com/mon-compte</p>", "<p>institut-assahaba-lyon</p>"):
+            self.assertEqual(B.typographie_finale(intact), intact)
+        for langue in ("fr", "en", "es", "pt"):
+            page = lire(f"{langue}/index.html")
+            self.assertNotRegex(re.sub(r"<[^>]+>", " ", page), r"\d[ \u00a0]h \d\d")
 
 
 class ReferencementArabe(unittest.TestCase):

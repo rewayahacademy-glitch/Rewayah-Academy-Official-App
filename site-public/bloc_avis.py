@@ -47,35 +47,40 @@ TEXTES = {
            "intro": "{n} avis publiés pour l’instant, lus par la direction avant publication et jamais retouchés.",
            "vide": "Les premiers avis seront publiés ici bientôt, après lecture par la direction.",
            "titre": "Ce que disent nos familles", "sous_titre": "Les mots de nos élèves et de leurs parents, publiés tels qu’ils ont été écrits.",
-           "moyenne": "d’après {n} avis, publiés tels qu’ils ont été écrits"},
-    "ar": {"parent": "وليّ أمر طالب", "eleve_adulte": "طالب بالغ", "depuis": "معنا منذ {mois}",
-           "publie": "نُشر في {date}", "note": "{n} من 5", "resume": "{m} من 5، {n} من الآراء",
-           "intro1": "عدد الآراء المنشورة حتى الآن: {n}، قرأته الإدارة قبل نشره ولم يُغيَّر فيه شيء.",
-           "intro": "عدد الآراء المنشورة حتى الآن: {n}، قرأتها الإدارة قبل نشرها ولم يُغيَّر فيها شيء.",
-           "vide": "ستُنشر هنا الآراء الأولى قريبًا، بعد أن تقرأها الإدارة.",
-           "titre": "ماذا تقول أسرنا", "sous_titre": "كلمات طلابنا وأوليائهم، تُنشر كما كُتبت.",
-           "moyenne": "استنادًا إلى {n} من الآراء، تُنشر كما كُتبت"},
+           "moyenne": "d’après {n} avis, publiés tels qu’ils ont été écrits",
+           "note_courte": "{m} sur 5, d’après {n} avis"},
+    "ar": {"parent": "وليّ أمر طالب", "eleve_adulte": "طالب من الكبار", "depuis": "معنا منذ {mois}",
+           "publie": "نُشر في {date}", "note": "{n} من 5", "resume": "{m} من 5، عدد الآراء: {n}",
+           "intro1": "عدد الآراء المنشورة حتى الآن: {n}. نقرأ كل رأي قبل نشره، ولا نغيّر فيه شيئًا.",
+           "intro": "عدد الآراء المنشورة حتى الآن: {n}. نقرأ كل رأي قبل نشره، ولا نغيّر فيه شيئًا.",
+           "vide": "ستُنشر هنا أولى الآراء قريبًا، بعد أن نقرأها.",
+           "titre": "ماذا تقول أسرنا", "sous_titre": "كلمات طلابنا وأولياء أمورهم، ننشرها كما كتبوها.",
+           "moyenne": "بحسب {n} من الآراء، ننشرها كما كُتبت",
+           "note_courte": "{m} من 5، عدد الآراء: {n}"},
     "en": {"parent": "Parent of a student", "eleve_adulte": "Adult student", "depuis": "with us since {mois}",
            "publie": "Published on {date}", "note": "{n} out of 5", "resume": "{m} out of 5, {n} reviews",
-           "intro1": "{n} review published so far, read by the management before publication and never edited.",
-           "intro": "{n} reviews published so far, read by the management before publication and never edited.",
-           "vide": "The first reviews will be published here soon, once the management has read them.",
-           "titre": "What our families say", "sous_titre": "The words of our students and their parents, published exactly as they were written.",
-           "moyenne": "based on {n} reviews, published exactly as they were written"},
+           "intro1": "{n} review published so far. We read each one before it is published, and we never edit it.",
+           "intro": "{n} reviews published so far. We read each one before it is published, and we never edit it.",
+           "vide": "The first reviews will appear here soon, once we have read them.",
+           "titre": "What our families say", "sous_titre": "In the words of our students and their parents, published exactly as they wrote them.",
+           "moyenne": "based on {n} reviews, published exactly as they were written",
+           "note_courte": "{m} out of 5, from {n} reviews"},
     "es": {"parent": "Padre o madre de un alumno", "eleve_adulte": "Alumno adulto", "depuis": "con nosotros desde {mois}",
            "publie": "Publicado el {date}", "note": "{n} de 5", "resume": "{m} de 5, {n} opiniones",
-           "intro1": "{n} opinión publicada por ahora, leída por la dirección antes de su publicación y nunca retocada.",
-           "intro": "{n} opiniones publicadas por ahora, leídas por la dirección antes de su publicación y nunca retocadas.",
-           "vide": "Las primeras opiniones se publicarán aquí pronto, después de que la dirección las lea.",
-           "titre": "Lo que dicen nuestras familias", "sous_titre": "Las palabras de nuestros alumnos y de sus padres, publicadas tal como fueron escritas.",
-           "moyenne": "según {n} opiniones, publicadas tal como fueron escritas"},
+           "intro1": "{n} opinión publicada por ahora. Leemos cada una antes de publicarla y nunca la retocamos.",
+           "intro": "{n} opiniones publicadas por ahora. Leemos cada una antes de publicarla y nunca la retocamos.",
+           "vide": "Las primeras opiniones aparecerán aquí pronto, en cuanto las hayamos leído.",
+           "titre": "Lo que dicen nuestras familias", "sous_titre": "Lo que cuentan nuestros alumnos y sus padres, publicado tal como lo escribieron.",
+           "moyenne": "según {n} opiniones, publicadas tal como se escribieron",
+           "note_courte": "{m} de 5, según {n} opiniones"},
     "pt": {"parent": "Pai ou mãe de um aluno", "eleve_adulte": "Aluno adulto", "depuis": "connosco desde {mois}",
            "publie": "Publicado em {date}", "note": "{n} em 5", "resume": "{m} em 5, {n} opiniões",
-           "intro1": "{n} opinião publicada até agora, lida pela direção antes da publicação e nunca alterada.",
-           "intro": "{n} opiniões publicadas até agora, lidas pela direção antes da publicação e nunca alteradas.",
-           "vide": "As primeiras opiniões serão publicadas aqui em breve, depois de lidas pela direção.",
-           "titre": "O que dizem as nossas famílias", "sous_titre": "As palavras dos nossos alunos e dos seus pais, publicadas tal como foram escritas.",
-           "moyenne": "com base em {n} opiniões, publicadas tal como foram escritas"},
+           "intro1": "{n} opinião publicada até agora. Lemos cada uma antes de a publicar e nunca a alteramos.",
+           "intro": "{n} opiniões publicadas até agora. Lemos cada uma antes de a publicar e nunca a alteramos.",
+           "vide": "As primeiras opiniões vão aparecer aqui em breve, assim que as tivermos lido.",
+           "titre": "O que dizem as nossas famílias", "sous_titre": "O que contam os nossos alunos e os seus pais, publicado tal como o escreveram.",
+           "moyenne": "com base em {n} opiniões, publicadas tal como foram escritas",
+           "note_courte": "{m} em 5, com base em {n} opiniões"},
 }
 # Les boutons de styles/avis-plus.js (SITE-CORRECTIFS 6, 22/11/2026), ecrits dans chaque langue : lire la suite d'un avis long,
 # le replier, montrer six avis de plus. « avis » reste le mot du site (reviews, opiniones, opiniões, آراء).
@@ -338,18 +343,20 @@ def fmt_resume(avis: dict) -> str:
     return _tx("resume", m=fmt_moyenne(avis['moyenne_dixiemes']), n=n)
 
 
+# L'annee ne passe jamais seule a la ligne (« diciembre de / 2026 ») : l'espace avant elle est insecable, comme celle qui
+# lie le jour au mois. Meme regle dans avis.js.
 def fmt_mois(iso: str) -> str:
     d = date.fromisoformat(iso[:10])
     mois = MOIS_LANGUES.get(LANGUE, MOIS)[d.month - 1]
-    return f"{mois} de {d.year}" if LANGUE in ("es", "pt") else f"{mois} {d.year}"
+    return f"{mois} de\u00a0{d.year}" if LANGUE in ("es", "pt") else f"{mois}\u00a0{d.year}"
 
 
 def fmt_date(iso: str) -> str:
     d = date.fromisoformat(iso[:10])
     if LANGUE == "fr":
-        return f"{'1er' if d.day == 1 else d.day} {MOIS[d.month - 1]} {d.year}"
+        return f"{'1er' if d.day == 1 else d.day}\u00a0{MOIS[d.month - 1]}\u00a0{d.year}"
     mois = MOIS_LANGUES.get(LANGUE, MOIS)[d.month - 1]
-    return f"{d.day} de {mois} de {d.year}" if LANGUE in ("es", "pt") else f"{d.day} {mois} {d.year}"
+    return f"{d.day} de\u00a0{mois} de\u00a0{d.year}" if LANGUE in ("es", "pt") else f"{d.day}\u00a0{mois}\u00a0{d.year}"
 
 
 # Seuils d'honnetete (directeur, 03/11/2026 : « 5,0 sur 5, 2 avis » n'est pas vendeur). Une moyenne sur deux ou trois avis
@@ -370,6 +377,12 @@ def _etoiles_svg(pleines: int) -> str:
     return "".join(_ETOILE.format(etat="etoile--pleine" if i < pleines else "etoile--vide") for i in range(5))
 
 
+def _etoiles_moyenne(dixiemes: int) -> str:
+    """Les etoiles d'une moyenne : 4,6 remplit quatre etoiles et un peu plus de la moitie de la cinquieme, jamais cinq."""
+    return (f'<span class="avis-note avis-note--moyenne" style="--part: {dixiemes * 2}%"><span class="avis-note__vides">{_etoiles_svg(0)}</span>'
+            f'<span class="avis-note__pleines">{_etoiles_svg(5)}</span></span>')
+
+
 def etoiles(note: int) -> str:
     """Cinq etoiles dessinees ; le texte « N sur 5 » reste lu par les lecteurs d'ecran (role=img)."""
     return f'<span class="avis-note" role="img" aria-label="{esc(_tx('note', n=note))}">{_etoiles_svg(note)}</span>'
@@ -385,10 +398,11 @@ def _initiale(nom: str) -> str:
 def _un_avis(a: dict) -> str:
     """Une carte d'avis : les etoiles, le titre, la citation (jamais retouchee), puis qui parle."""
     pays = nom_pays(a["pays"])
-    titre = f"<h3>{esc_avis(a['titre'])}</h3>" if a["titre"] else ""
+    # dir="auto" : un avis ecrit en francais se lit de gauche a droite sur la page arabe, et l'inverse.
+    titre = f"<h3 dir=\"auto\">{esc_avis(a['titre'])}</h3>" if a["titre"] else ""
     texte = esc_avis(a["texte"].replace("\r\n", "\n").replace("\r", "\n")).replace("\n", "<br>")
     return (f'<article class="avis-carte"><span class="avis-guillemet" aria-hidden="true">“</span>{etoiles(a["note"])}{titre}'
-            f'<blockquote class="avis-texte"><p>{texte}</p></blockquote>'
+            f'<blockquote class="avis-texte"><p dir="auto">{texte}</p></blockquote>'
             f'<footer class="avis-auteur"><span class="avis-initiale" aria-hidden="true">{esc_avis(_initiale(a["nom"]))}</span>'
             f'<div><strong>{esc_avis(a["nom"])}</strong>'
             f'<span>{esc(pays)} · {esc(_tx(a["qualite"]))}{"، " if LANGUE == "ar" else ", "}{esc(_tx("depuis", mois=fmt_mois(a["depuis"])))}</span>'
@@ -402,9 +416,20 @@ def _entete_page(avis: dict) -> str:
         moyenne = avis["moyenne_dixiemes"]
         return (f'<div class="avis-moyenne" role="group" aria-label="{esc(fmt_resume(avis))}">'
                 f'<p class="avis-moyenne__note" aria-hidden="true"><span class="avis-moyenne__chiffre">{esc(fmt_moyenne(moyenne))}</span>'
-                f'<span class="avis-note">{_etoiles_svg(int(round(moyenne / 10)))}</span></p>'
+                f'{_etoiles_moyenne(moyenne)}</p>'
                 f'<p class="avis-moyenne__texte" aria-hidden="true">{esc(_tx("moyenne", n=n))}</p></div>')
     return f'<p class="avis-intro">{esc(_tx("intro" if n > 1 else "intro1", n=n))}</p>'
+
+
+def rendre_note(avis: dict, href: str) -> str:
+    """Une ligne sous les boutons de l'accueil : la note moyenne, sur combien d'avis, et le lien vers les avis eux-memes.
+    Sous AVIS_MOYENNE_MIN avis, la ligne est la, vide et cachee : avis.js la remplit quand le seuil est atteint."""
+    n = avis["nombre"]
+    assez = n >= AVIS_MOYENNE_MIN
+    contenu = (f'{_etoiles_moyenne(avis["moyenne_dixiemes"])}<span class="avis-ligne__texte">'
+               f'{esc(_tx("note_courte", m=fmt_moyenne(avis["moyenne_dixiemes"]), n=n))}</span>') if assez else ""
+    return (f'<p class="avis-ligne" data-avis-note{"" if assez else " hidden"}>'
+            f'<a class="avis-ligne__lien" href="{esc(href)}">{contenu}</a></p>')
 
 
 def rendre_avis_section(nom: str, avis: dict) -> str:
@@ -418,6 +443,10 @@ def rendre_avis_section(nom: str, avis: dict) -> str:
             + "".join(_un_avis(a) for a in avis["avis"]) + "</div></div>")
 
 
+def _sous_titre() -> str:
+    return f'<p>{esc(_tx("sous_titre"))}</p>'
+
+
 def rendre_avis_apercu(avis: dict, lien_html: str) -> str:
     """L'apercu des pages du site : les trois avis les plus recents. Vide tant qu'il y a moins de AVIS_APERCU_MIN avis publies."""
     # Sous le seuil, la section est la, cachee : avis.js la montre des qu'un avis est publie, sans mise en production.
@@ -425,7 +454,8 @@ def rendre_avis_apercu(avis: dict, lien_html: str) -> str:
     cartes = "".join(_un_avis(a) for a in avis["avis"][:AVIS_APERCU_MAX]) if assez else ""
     return (f'<section class="avis-apercu" id="avis-apercu" aria-labelledby="avis-apercu-titre" data-avis-apercu{"" if assez else " hidden"}>'
             f'<div class="avis-apercu__tete" data-revele><h2 id="avis-apercu-titre">{esc(_tx("titre"))}</h2>'
-            f'<p>{esc(_tx("sous_titre"))}</p></div>'
+            # La note moyenne, avec le nombre d'avis, des que le seuil est atteint ; avant, la phrase qui dit d'ou ils viennent.
+            f'<div data-avis-entete>{_entete_page(avis) if avis["nombre"] >= AVIS_MOYENNE_MIN else _sous_titre()}</div></div>'
             f'<div class="avis-grille" data-revele-enfants>{cartes}</div>'
             f'<p class="avis-apercu__lien" data-revele>{lien_html}</p></section>')
 

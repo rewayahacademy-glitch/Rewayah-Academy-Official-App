@@ -190,12 +190,16 @@ html.js:not([lang="ar"]):not(.polices-citations) { --police-coran: 'Noto Naskh A
 
 * { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--entete) + 16px); }
+/* L'espace entre les mots (directeur, 23/12/2026 : « il y a certains textes, c'est difficile de les lire ») : celui de Plus Jakarta
+   Sans ne vaut que 0,17 em (« Unjour », « parmois ») ; DM Sans et Noto en laissent 0,25. On rend la difference au texte courant ;
+   les titres (DM Sans) et l'arabe (Noto) gardent la leur. Un champ de formulaire n'herite pas de cet espace : il le reprend. */
 body {
   margin: 0;
   background: var(--fond);
   color: var(--encre);
   font-size: var(--t-corps);
   line-height: 1.6;
+  word-spacing: .07em;
   overflow-x: clip;
 }
 img, svg { display: block; max-width: 100%; height: auto; }
@@ -204,12 +208,13 @@ ul, ol { padding: 0; list-style: none; }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
 /* Anti-spam : l'arobase d'une adresse n'est pas dans la page ; sans script, la feuille la dessine (site.js la remet). */
 .arobase::before { content: "@"; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; word-spacing: inherit; }
 button { cursor: pointer; }
 h1, h2, h3 {
   font-family: var(--police-titre);
   font-weight: 600;
   text-wrap: balance;
+  word-spacing: 0;
   font-variation-settings: 'opsz' 40;
 }
 h1 { font-size: var(--t-affiche); line-height: .98; letter-spacing: -0.02em; }
@@ -241,43 +246,6 @@ p { text-wrap: wrap; max-width: 60ch; }
 .scene img { width: 100%; height: auto; }
 /* Le cadre d'une illustration ; quand elle a des calques, la partie qui bouge est posee exactement sur le fond. */
 .scene__cadre { position: relative; display: block; }
-.scene[data-anime] .scene__cadre { overflow: clip; }
-.scene .scene__calque { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Gros plans : un cercle (la halqa du symbole), ouvert sur la lumiere de la salle. */
-/* Le sol lavande d'un detail cadre est la depuis le debut : ce n'est pas un fond ajoute (directeur, 21/10). */
-.scene--cercle .scene__cadre { aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #EEE6FA; }
-/* Un detail cadre ne depasse jamais la largeur de son fichier (--natif, pose par le build) : agrandi, il deviendrait flou. */
-.section__figure .scene--cercle, .section__figure .scene--arche, .pleine__image .scene--cercle, .pleine__image .scene--arche { max-width: var(--natif, none); margin-inline: auto; }
-.chapitres__image.scene--cercle > .scene__cadre { max-width: var(--natif, none); }
-/* Un cercle en bande pleine reste un detail : 520 px au plus, 260 px au telephone. */
-.pleine__image .scene--cercle { max-width: min(var(--natif, 520px), 520px); }
-@media (max-width: 599px) { .pleine__image .scene--cercle { max-width: min(var(--natif, 260px), 260px); } }
-.section__figure:has(.scene--cercle) { background: none; padding: 0; border-radius: 0; }
-/* Details en pied : l'arche du symbole (le haut est un demi-cercle sur toute la largeur), ouverte sur la lumiere. */
-.scene--arche .scene__cadre { aspect-ratio: 4 / 5; border-radius: 50% 50% 0 0 / 40% 40% 0 0; overflow: hidden; background: #EEE6FA; }
-.section__figure:has(.scene--arche) { background: none; padding: 0; border-radius: 0; width: min(100%, 460px); }
-/* Un rendu d'un autre style (images.json, taille « detail ») reste a la taille d'un detail : 280 px au telephone, 420 px ailleurs. */
-.section__figure:has(.scene--detail) { width: min(100%, 280px); justify-self: center; margin-inline: auto; }
-@media (min-width: 600px) { .section__figure:has(.scene--detail) { width: min(100%, 420px); } }
-/* La manche de l'eleve ne s'arrete pas net : l'image s'efface sur ses bords gauche et bas. */
-/* Les manches sortent par un vrai bord : le bord de l'ecran (haut de page) ou celui de la carte (etapes).
-   Seule la fenetre des chapitres, sans bord visible, garde un fondu court. */
-.chapitres__image[data-anime="mains"] .scene__cadre img { -webkit-mask: linear-gradient(90deg, transparent 0, #000 5%), linear-gradient(0deg, transparent 0, #000 5%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent 0, #000 5%), linear-gradient(0deg, transparent 0, #000 5%); mask-composite: intersect; }
-.chapitres__image[data-anime="mains"] { inset: 4% 4% 4% 0; }
-/* La manche sort franchement par le bord (24 px au-dela) : un arret pile sur le bord se lirait comme une marge ratee. */
-.entete-page:has(.scene[data-anime="mains"]) .entete-page__arche { justify-self: start; margin-inline-start: calc(var(--marge) * -1 - 24px); width: calc(100% + var(--marge) + 24px); }
-.etape:has(.scene[data-anime="mains"]) { overflow: hidden; }
-.etape .section__figure:has(.scene[data-anime="mains"]) { margin-inline-start: calc(var(--e-6) * -1); width: calc(100% + var(--e-6)); }
-.scene__onde { position: absolute; left: calc(var(--zx) * 100%); top: calc(var(--zy) * 100%); width: calc(var(--zl) * 100%); height: calc(var(--zh) * 100%); pointer-events: none; }
-.scene[data-onde] .scene__calque--tapis { visibility: hidden; }
-/* Arreter le mouvement continu du tapis (WCAG 2.2.2) : un bouton dans l'illustration qu'il commande. */
-.pause-anim { position: absolute; z-index: 3; inset-inline-start: var(--e-3); bottom: var(--e-3); display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--contour); border-radius: 50%; background: var(--fond); color: var(--encre); transition: background-color var(--mv-micro) var(--mv-entree); }
-.porte__texte .pause-anim { position: static; margin-top: var(--e-6); }
-.pause-anim:hover { background: var(--champ); }
-.pause-anim svg { width: 18px; height: 18px; }
-.pause-anim .pause-anim__lecture, .pause-anim[aria-pressed="true"] .pause-anim__pause { display: none; }
-.pause-anim[aria-pressed="true"] .pause-anim__lecture { display: inline; }
-/* Une seule regle pour la legende « Illustration » : petite, alignee sur le bord droit de son image. */
 
 /* --- Boutons et liens : une seule forme, la pilule ------------------------- */
 .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); margin-top: var(--e-8); }
@@ -343,22 +311,15 @@ p { text-wrap: wrap; max-width: 60ch; }
 .porte__texte h1 { font-size: clamp(44px, 5.4vw, 88px); max-width: 12ch; }
 /* Petits telephones : le titre de l'accueil garde trois lignes au plus. */
 @media (max-width: 380px) { .porte__texte h1 { font-size: 10.6vw; max-width: none; } }
-.porte__arche { position: absolute; z-index: 0; inset-inline-end: 3vw; bottom: -14svh; width: min(44vw, 760px); aspect-ratio: .82; border-radius: var(--arche); background: var(--champ-fort); transform-origin: 50% 100%; }
-.porte__scene { position: absolute; z-index: 1; inset-inline-end: -12vw; bottom: 3svh; width: 112vw; max-width: none; transform-origin: calc(var(--fx, .7) * 100%) calc(var(--fy, .5) * 100%); }
-/* La legende du haut de l'accueil est posee dans la colonne du contenu, pas sur l'image qui deborde de l'ecran :
-   alignee sur le bord droit du contenu, sous la scene ; elle s'efface quand on passe la porte. */
-/* Le bas de la scene du haut s'efface au lieu de finir sur une coupe nette : le tapis et le sol se fondent dans la page. */
-.porte__scene .scene__cadre { -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent); }
+
 .porte__cercle, .porte__phrase { display: none; }
 .porte__vue { display: contents; }
-@media (min-width: 840px) and (max-height: 760px) { .porte__scene { bottom: -11svh; } }
 
 /* La scene animee n'existe que si JavaScript tourne, que l'ecran est large et que le mouvement est accepte. */
 @media (min-width: 840px) and (prefers-reduced-motion: no-preference) {
   .js .porte { height: 250svh; }
   .js .porte__collant { position: sticky; top: 0; height: 100svh; min-height: 0; }
-  .js .porte__arche { transform: scale(calc(1 + var(--z, 0) * 2.6)); }
-  .js .porte__scene { transform: scale(calc(1 + var(--z2, 0) * 1.7)); will-change: transform; }
+
   .js .porte__texte { transform: translateY(calc(var(--z, 0) * -14svh)); opacity: calc(1 - var(--z, 0) * 3.6); }
   .js .porte[data-passee] .porte__texte, .js .porte:not([data-cercle]) .porte__phrase { visibility: hidden; }
   .js .porte__cercle { display: grid; place-items: center; position: absolute; inset: 0; z-index: 4; pointer-events: none; clip-path: circle(calc(var(--c, 0) * 150vmax) at 68% 56%); }
@@ -370,9 +331,8 @@ p { text-wrap: wrap; max-width: 60ch; }
   .js .porte[data-plein] .porte__vue { visibility: hidden; }
   .js .porte__vue { display: block; position: absolute; inset: 0; }
   .js .porte__disque { position: absolute; inset: 0; background: var(--fond); }
-  .js .porte__halqa { position: relative; width: min(41vw, 74svh); margin-inline-start: 54vw; transform: scale(calc(1.18 - var(--c, 0) * .18)); }
-  .js .porte__phrase { display: block; position: absolute; inset-inline-start: max(var(--marge), calc((100vw - var(--contenu)) / 2)); top: 50%; translate: 0 -50%; font-family: var(--police-titre); font-weight: 600; font-size: clamp(38px, 4.3vw, 62px); line-height: 1.04; letter-spacing: -0.025em; color: var(--encre); opacity: var(--c, 0); transform: translateY(calc((1 - var(--c, 0)) * 16px)); }
-  .js .porte__halqa::before { content: ''; position: absolute; inset: 4% 8% 2% 6%; border-radius: 50%; background: var(--champ); z-index: -1; }
+  
+  .js .porte__phrase { display: block; position: absolute; inset-inline-start: max(var(--marge), calc((100vw - var(--contenu)) / 2)); top: 50%; translate: 0 -50%; font-family: var(--police-titre); font-weight: 600; font-size: clamp(38px, 4.3vw, 62px); line-height: 1.04; letter-spacing: -0.025em; color: var(--encre); opacity: min(1, calc(var(--c, 0) * 2)); transform: translateY(calc((1 - var(--c, 0)) * 16px)); }
 }
 
 /* --- Enonce : une phrase, des fenetres en arche dans la ligne ---------------- */
@@ -399,26 +359,25 @@ li, dd { text-wrap: wrap; }
 .section__grille > *, .contact-ligne > *, .entete-page > *, .groupe > *, .faq-ouverte > * { min-width: 0; }
 .chapitres { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--e-6); padding: 0 var(--marge) var(--respire); max-width: calc(var(--contenu) + 2 * var(--marge)); margin-inline: auto; }
 .chapitres__fenetre { grid-column: 1 / span 6; position: sticky; top: calc(var(--entete) + 4svh); height: calc(100svh - var(--entete) - 8svh); display: none; }
-.chapitres__pile { position: relative; height: 100%; border-radius: var(--arche); background: var(--champ); overflow: hidden; }
+
 .chapitres__image { position: absolute; inset: 4%; display: flex; flex-direction: column; justify-content: center; opacity: var(--o, 0); transform: translateY(calc((1 - var(--o, 0)) * 16px)); transition: opacity var(--mv-navigation) var(--mv-entree), transform var(--mv-navigation) var(--mv-entree); }
 .chapitres__image:first-child { --o: 1; }
-.chapitres__image.scene--cercle > .scene__cadre { flex: none; align-self: center; width: min(100%, calc((100svh - var(--entete) - 8svh) * .92)); }
+
 /* Les arches de la fenetre (rapport 4/5) : jamais plus larges que leur fichier, ni plus hautes que la fenetre. */
-.chapitres__image.scene--arche > .scene__cadre { flex: none; align-self: center; width: min(100%, var(--natif, 100%), calc((100svh - var(--entete) - 8svh) * .92 * .8)); }
+
 .chapitres__textes { grid-column: 1 / -1; }
 .chapitre { padding-block: var(--e-16); }
 .chapitre h2 { max-width: 20ch; margin-bottom: var(--e-6); font-size: var(--t-titre); }
 .chapitre p { max-width: 46ch; }
 .chapitre p + p { margin-top: var(--e-4); }
 .chapitre__image-mobile { margin-top: var(--e-8); }
-/* Les mains : la manche sort par le bord gauche de l'ecran, au lieu de finir coupee dans le vide. */
-.chapitre__image-mobile:has(.scene[data-anime="mains"]) { margin-inline-start: calc(var(--marge) * -1); }
+
 /* Sous 840 px, chaque image se pose juste au-dessus de son titre, alignee sur le texte ; les chapitres se suivent sans vide. */
 @media (max-width: 839px) {
   .chapitre { display: flex; flex-direction: column; padding-block: var(--e-10); }
   .chapitre__image-mobile { order: -1; margin: 0 0 var(--e-6); }
 }
-.chapitre__image-mobile .scene { border-radius: var(--arche); background: var(--champ); padding: 12% 4% 4%; }
+
 @media (min-width: 840px) {
   .chapitres__fenetre { display: block; }
   /* Le texte des chapitres part du meme bord que les autres paires de la page (colonne 7). */
@@ -429,12 +388,6 @@ li, dd { text-wrap: wrap; }
      et son image sont alignes et quittent l'ecran ensemble, au lieu que l'image parte pendant qu'on lit. */
   .chapitre:last-child { min-height: calc(100svh - var(--entete) - 8svh); padding-block: 0; }
   .chapitre__image-mobile { display: none; }
-  /* Les mains sortent par le coin de l'ecran : la manche file hors du bord gauche et son ourlet sous le bas de
-     l'ecran, au lieu d'une petite image fondue au milieu du violet. La fenetre est collee pendant tout ce chapitre :
-     ces deux bords sont toujours ceux de l'ecran. */
-  [data-ambiance="violet"] .chapitres__pile { overflow: visible; }
-  [data-ambiance="violet"] .chapitres__image[data-anime="mains"] { inset: auto auto -4svh calc(-1 * max(var(--marge), (100vw - var(--contenu)) / 2) - 24px); display: block; width: min(calc((100% + max(var(--marge), (100vw - var(--contenu)) / 2) + 24px) * 1.2), 130svh); translate: -15% 13%; }
-  [data-ambiance="violet"] .chapitres__image[data-anime="mains"] .scene__cadre img { -webkit-mask: none; mask: none; }
 }
 
 /* --- Points : la puce est une petite arche ------------------------------------- */
@@ -448,23 +401,10 @@ li, dd { text-wrap: wrap; }
 .pousse__entete h2 { max-width: 16ch; }
 .pousse__entete p { max-width: 52ch; margin-top: var(--e-4); }
 .pousse__liste { grid-column: 1 / -1; display: grid; gap: var(--e-8); }
-.pousse__tuile { border-radius: var(--arche); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; padding: 0 6% 6%; }
-.pousse__etape--0 .pousse__tuile { background: var(--champ); height: 52vw; }
-.pousse__etape--1 .pousse__tuile { background: var(--champ-fort); height: 66vw; }
-.pousse__etape--2 .pousse__tuile { background: var(--marque); height: 82vw; }
-/* Le cercle tient dans sa tuile, sous l'arrondi : il ne remonte jamais sur les liens au-dessus. */
-.pousse__image { width: min(100%, 60vw); }
-.pousse__etape--0 .pousse__image { width: min(100%, 36vw); }
-.pousse__etape--1 .pousse__image { width: min(100%, 48vw); }
-.pousse__tuile { position: relative; overflow: visible; }
-/* La legende sort de l'arche : 8 px sous la tuile, a droite, dans l'espace du titre de l'etape. */
-.pousse__image { position: static; }
-.pousse__etape h3 { margin-top: var(--e-16); }
+
+.pousse__etape h3 { margin-top: var(--e-8); }
 .pousse__etape p { margin-top: var(--e-2); max-width: 32ch; }
-/* Au telephone, les etapes s'empilent : la montee des hauteurs ne se lit plus, les trois tuiles prennent la meme taille. */
-@media (max-width: 599px) { .pousse__liste .pousse__etape .pousse__tuile { height: 64vw; } .pousse__liste .pousse__etape .pousse__image { width: min(100%, 46vw); } }
-/* Au telephone, la legende « Illustration » d'une etape ne touche pas le titre qui suit. */
-@media (max-width: 599px) { .etapes .etape .section__figure { margin-bottom: var(--e-16); } }
+
 @media (min-width: 840px) {
   .pousse__entete { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; align-items: start; }
   .pousse__entete h2 { grid-column: 1 / span 6; }
@@ -474,23 +414,22 @@ li, dd { text-wrap: wrap; }
   .pousse__etape--0 { grid-column: 1 / span 4; }
   .pousse__etape--1 { grid-column: 5 / span 4; }
   .pousse__etape--2 { grid-column: 9 / span 4; }
-  .pousse__etape--0 .pousse__tuile { height: 42svh; }
-  .pousse__etape--1 .pousse__tuile { height: 53svh; }
-  .pousse__etape--2 .pousse__tuile { height: 64svh; }
+
   /* Le detail tient dans sa tuile : il ne depasse jamais l'arche, meme dans la plus basse. */
-  .pousse__image, .pousse__etape--0 .pousse__image, .pousse__etape--1 .pousse__image { width: min(100%, 34svh); }
+  
   .pousse__liste { padding-top: 0; }
   .pousse__entete { position: relative; z-index: 1; }
   .pousse { grid-template-rows: auto auto; }
   .pousse__liste { margin-top: 0; }
   .pousse__liste { grid-template-rows: auto auto auto; row-gap: 0; }
   .pousse__etape { grid-row: span 3; display: grid; grid-template-rows: subgrid; }
-  .pousse__etape .pousse__tuile { align-self: end; }
 }
 
 /* --- Deux champs : enfants, adultes --------------------------------------- */
 .deux-champs { padding-top: var(--e-16); }
 .deux-champs__titre { padding-inline: var(--marge); max-width: calc(var(--contenu) + 2 * var(--marge)); margin: 0 auto var(--e-10); }
+/* Sous le titre, une fois pour les deux prix : de quels dollars il s'agit, et les taxes. */
+.deux-champs__titre p { margin-top: var(--e-3); }
 .deux-champs__grille { display: grid; gap: var(--e-4); padding-inline: var(--marge); max-width: calc(var(--contenu) + 2 * var(--marge)); margin-inline: auto; }
 .champ { position: relative; display: flex; flex-direction: column; min-height: 0; padding: var(--e-10) var(--e-6); overflow: hidden; border-radius: var(--r-lg); }
 .champ h3 { font-size: var(--t-titre); line-height: 1.04; letter-spacing: -0.02em; }
@@ -620,7 +559,6 @@ li, dd { text-wrap: wrap; }
 /* Tablette : l'illustration du haut prend toute la largeur du cadre (la regle vient apres la regle de base). */
 @media (min-width: 600px) and (max-width: 839px) { .entete-page__arche, .entete-page--document .entete-page__arche { width: 100%; } }
 .entete-page__image { transform: translateY(calc(var(--par, 0) * -1px)); }
-/* La legende passe sous le cadre, a 8 px, alignee a droite : jamais posee sur l'image. */
 .entete-page--sobre { min-height: 0; padding-bottom: var(--e-12); background: var(--fond); }
 .entete-page--sobre h1 { max-width: 22ch; }
 .entete-page__ornement { position: absolute; inset-inline-end: 6vw; top: 50%; translate: 0 -46%; width: clamp(120px, 16vw, 240px); opacity: .14; pointer-events: none; }
@@ -639,17 +577,13 @@ li, dd { text-wrap: wrap; }
   .entete-page--document .entete-page__suite { grid-column: 1 / span 6; grid-row: 2; align-self: start; }
   .entete-page--document .entete-page__arche { grid-column: 8 / -1; grid-row: 2; width: 100%; }
   /* Panorama : le titre et sa phrase sur une ligne, la scene sur toute la largeur du contenu dessous. */
-  .entete-page--libre { min-height: 0; row-gap: var(--e-12); }
-  .entete-page--libre .entete-page__texte { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; row-gap: var(--e-6); }
-  .entete-page--libre .entete-page__texte > * { grid-column: 9 / -1; }
-  .entete-page--libre .entete-page__texte > h1 { grid-column: 1 / span 8; grid-row: 1 / span 3; max-width: none; font-size: clamp(40px, 5vw, 76px); }
-  .entete-page--libre .hero-intro { font-size: clamp(18px, 1.5vw, 22px); margin-top: 0; }
+  .entete-page--libre { min-height: 0; row-gap: var(--e-10); }
+  .entete-page--libre .entete-page__texte { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; align-items: end; row-gap: var(--e-5); }
+  .entete-page--libre .entete-page__texte > * { grid-column: 7 / -1; }
+  .entete-page--libre .entete-page__texte > h1 { grid-column: 1 / span 6; grid-row: 1 / span 2; max-width: none; }
+  .entete-page--libre .hero-intro { margin-top: 0; max-width: 46ch; }
   .entete-page--libre .action-row { margin-top: 0; }
   .entete-page--libre .entete-page__arche { grid-column: 1 / -1; grid-row: 2; width: 100%; }
-  .entete-page--libre:has(.scene[data-anime="mains"]) .entete-page__arche { margin-inline-start: calc(-1 * max(var(--marge), (100vw - var(--contenu)) / 2) - 24px); width: calc(100% + max(var(--marge), (100vw - var(--contenu)) / 2) + 24px); }
-  .entete-page--libre .entete-page__image img { max-height: 78svh; object-fit: contain; object-position: center bottom; }
-  .entete-page--libre.entete-page--droite .entete-page__image img { object-position: center bottom; }
-  .entete-page--libre.entete-page--gauche .entete-page__image img { object-position: left bottom; }
 }
 
 /* --- Sections editoriales --------------------------------------------------- */
@@ -790,23 +724,18 @@ li, dd { text-wrap: wrap; }
 
 /* Bande d'image entre deux sections */
 .bande-image { position: relative; margin: var(--respire) auto 0; padding-inline: var(--marge); max-width: 1440px; }
-.bande-image--arche .scene { width: min(100%, 720px); margin-inline: auto; border-radius: var(--arche); background: var(--champ); padding: 16% 5% 0; }
-.bande-image--large { padding: 0; max-width: none; background: var(--champ); overflow: clip; }
-.bande-image--large .scene { width: min(1500px, 120vw); margin-inline: auto; padding-block: var(--e-16); }
-.bande-image--large .scene__cadre { translate: calc(var(--pan, 0) * 1px) 0; }
-@media (max-width: 839px) { .bande-image--large .scene { width: 100%; padding-block: var(--e-10) var(--e-12); } .bande-image--large .scene__cadre { translate: none; } }
+
 .bande-image--cercle .scene { width: min(86vw, 720px); margin-inline: auto; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--champ); padding: 6%; }
 .bande-image--cercle .scene__cadre { width: 92%; }
-.bande-image--large .scene { position: static; }
+
 .bande-image__texte { margin-top: var(--e-8); }
 .bande-image__phrase { font-family: var(--police-titre); font-weight: 600; font-size: max(22px, var(--t-moyen)); line-height: 1.1; letter-spacing: -0.02em; max-width: 30ch; text-wrap: balance; }
 .bande-image__sous { margin-top: var(--e-4); max-width: 44ch; }
-.bande-image--large .bande-image__texte { padding-inline: var(--marge); }
+
 @media (min-width: 840px) {
   .bande-image:has(.bande-image__phrase):not(.bande-image--large) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--e-6); align-items: center; max-width: calc(var(--contenu) + 2 * var(--marge)); }
   .bande-image:has(.bande-image__phrase):not(.bande-image--large) .bande-image__texte { grid-column: 1 / span 6; grid-row: 1; margin-top: 0; }
   .bande-image:has(.bande-image__phrase):not(.bande-image--large) .scene { grid-column: 7 / -1; grid-row: 1; width: min(100%, 720px); }
-  .bande-image--large .bande-image__texte { position: absolute; z-index: 1; top: var(--e-16); inset-inline-start: max(var(--marge), calc((100vw - var(--contenu)) / 2)); margin: 0; padding: 0; }
 }
 
 /* Etapes : l'ordre se lit a la taille, sans numeros */
@@ -822,7 +751,7 @@ li, dd { text-wrap: wrap; }
 @media (min-width: 840px) {
   /* Deux cartes par rangee, de meme hauteur. */
   .etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--e-4); }
-  .etape { border-radius: 200px var(--r-lg) var(--r-lg) var(--r-lg); padding: var(--e-8); }
+  .etape { border-radius: var(--r-lg); border-start-start-radius: 200px; padding: var(--e-8); }
   .etape .section__figure { aspect-ratio: auto; }
   .etape .section__figure .scene { width: 100%; }
   .etape .etape__corps { font-size: var(--t-corps); }
@@ -832,7 +761,7 @@ li, dd { text-wrap: wrap; }
 @media (min-width: 600px) {
   .etape { display: flex; flex-direction: column; justify-content: flex-start; }
   /* L'arche au centre de la carte, a la taille du plus petit fichier (380 px) : pas de vide a cote d'elle. */
-  .etape .section__figure { width: min(100%, 380px); margin: 0 auto var(--e-16); }
+  .etape .section__figure { width: min(100%, 380px); margin: 0 auto var(--e-10); }
   .etape h2 { align-self: stretch; padding-top: 0; }
   .etape .etape__corps { max-width: 56ch; }
 }
@@ -896,6 +825,7 @@ li, dd { text-wrap: wrap; }
 .simulator__close { display: grid; place-items: center; margin-inline-start: auto; width: 48px; height: 48px; border: 2px solid var(--contour); border-radius: 50%; background: transparent; }
 .simulator__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-3); margin-top: var(--e-6); }
 .simulator__fields label, .simulator__champ { display: grid; gap: var(--e-2); font-size: var(--t-petit); font-weight: 600; }
+.simulator__fields [hidden] { display: none !important; }
 .simulator__fields input, .simulator__fields select { width: 100%; min-height: 52px; padding: var(--e-3) var(--e-4); border: 2px solid transparent; border-radius: var(--r-sm); background-color: var(--sous); }
 .simulator__fields input:focus, .simulator__fields select:focus { outline: none; border-color: var(--encre-accent); }
 .pas { display: grid; grid-template-columns: 52px 1fr 52px; gap: var(--e-2); }
@@ -997,6 +927,7 @@ li, dd { text-wrap: wrap; }
 .pied-societe p, .pied-societe address { margin: 0; font-style: normal; }
 .pied-societe p > span:not(:last-child)::after { content: ' ·'; }
 .pied-societe address span:not(:last-child)::after { content: ','; }
+html[lang="ar"] .pied-societe address span:not(:last-child)::after { content: '،'; }
 .pied-societe a { min-height: 32px; color: var(--sur-pied-doux); text-decoration: underline; }
 .site-footer .site-footer__inner .footer-bottom { display: flex; flex-wrap: wrap; gap: 0 var(--e-5); margin: 0; color: var(--sur-pied-doux); font-size: 16px; }
 .footer-bottom span { white-space: nowrap; }
@@ -1010,7 +941,7 @@ li, dd { text-wrap: wrap; }
   .footer-identity { grid-column: 1 / span 4; }
   .pied-volet--liens { grid-column: 6 / -1; }
   .pied-volet--liens ul { grid-template-columns: repeat(3, auto); justify-content: space-between; column-gap: var(--e-8); }
-  .pied-volet--liens a { color: var(--sur-pied); font-size: var(--t-moyen); min-height: 52px; }
+  .pied-volet--liens a { color: var(--sur-pied); font-size: var(--t-moyen); min-height: 52px; white-space: nowrap; }
   .pied-volet--contacts, .footer-bottom { grid-column: 1 / -1; }
   .pied-volet--legal { grid-column: 1 / -1; padding-top: var(--e-8); border-top: 1px solid color-mix(in srgb, var(--sur-pied-doux) 24%, transparent); }
   .pied-legal { gap: var(--e-5); }
@@ -1047,30 +978,19 @@ li, dd { text-wrap: wrap; }
   .footer-contacts a { font-size: 16px; }
 }
 
-/* --- Pages d'etat : introuvable, desinscription (la porte et sa lumiere, scene_porte.py) ------------------- */
-.etat { position: relative; min-height: 100svh; display: grid; align-content: center; gap: var(--e-8); padding: var(--e-6) var(--marge) var(--e-12); max-width: var(--contenu); margin-inline: auto; }
+/* --- Pages d'etat : introuvable, desinscription (un dessin, un texte, deux gestes) ------------------- */
+.etat { position: relative; min-height: 100svh; display: grid; align-content: center; gap: var(--e-8); padding: var(--e-6) var(--marge) 0; max-width: var(--contenu); margin-inline: auto; }
 .etat__marque { order: -2; display: block; width: 168px; justify-self: start; }
 .etat__marque img { display: block; width: 100%; height: auto; }
 .etat h1 { font-size: var(--t-titre); line-height: 1.08; text-wrap: balance; }
 .etat p { margin-top: var(--e-4); max-width: 46ch; }
-.etat__scene { display: grid; justify-items: center; }
-.etat__scene > .pl { grid-area: 1 / 1; }
-.pl { display: block; width: 100%; max-width: 560px; height: auto; overflow: visible; }
-/* Desinscription : la porte reste fermee tant qu'on n'a rien confirme ; elle s'ouvre quand c'est fait. */
-.pl:nth-of-type(2) { display: none; }
-[data-etat="ok"] .pl:nth-of-type(1) { display: none; }
-[data-etat="ok"] .pl:nth-of-type(2) { display: block; }
+.etat__scene { display: grid; justify-items: center; align-self: end; }
+.etat__scene .dessin { width: min(100%, 300px, 44svh); }
 .etat [hidden] { display: none; }
 .etat form.action-row { margin-top: var(--e-8); }
 .etat button.cta { cursor: pointer; font: inherit; font-weight: 600; line-height: 1.2; min-height: 52px; }
-@media (max-width: 839px) { .etat__scene { order: -1; } .etat__scene .pl { max-width: 340px; } .etat { gap: var(--e-4); align-content: start; } }
-@media (min-width: 840px) { .etat { grid-template-columns: 1fr 1fr; align-items: center; column-gap: var(--e-16); } .etat__marque { grid-column: 1 / -1; position: absolute; top: var(--e-8); } .etat__texte { grid-column: 1; grid-row: 1; } .etat__scene { grid-column: 2; grid-row: 1; } }
-/* La lumiere respire, tres lentement (7 s) ; sans mouvement accepte, elle reste fixe. */
-@media (prefers-reduced-motion: no-preference) {
-  .pl__faisceau { animation: pl-respire 7s ease-in-out infinite; }
-  .pl__halo { animation: pl-respire 5s ease-in-out infinite; }
-}
-@keyframes pl-respire { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
+@media (max-width: 839px) { .etat { grid-template-rows: auto auto 1fr; gap: var(--e-8); align-content: start; } }
+@media (min-width: 840px) { .etat { grid-template-columns: 1fr 1fr; align-items: center; column-gap: var(--e-16); } .etat__marque { grid-column: 1 / -1; position: absolute; top: var(--e-8); } .etat__texte { grid-column: 1; grid-row: 1; } .etat__scene { grid-column: 2; grid-row: 1; } .etat__scene .dessin { width: min(100%, 560px, 68svh); } }
 
 /* --- Responsive : en-tete ------------------------------------------------------- */
 @media (max-width: 839px) {
@@ -1080,15 +1000,13 @@ li, dd { text-wrap: wrap; }
   .site-header__brand img { height: 32px; }
   .porte__collant { display: flex; flex-direction: column; align-items: stretch; padding-bottom: 0; }
   .porte__texte { display: contents; }
-  .porte__scene { order: 1; }
-  .porte .rassurance, .porte__texte .pause-anim { order: 2; }
+  
+  .porte .rassurance{ order: 2; }
   .porte .rassurance { margin-top: var(--e-6); }
   .porte__cercle { order: 3; display: grid; gap: var(--e-6); margin: var(--e-10) calc(var(--marge) * -1) 0; padding: var(--e-12) var(--marge) var(--e-16); border-radius: 0 0 50% 50% / 0 0 64px 64px; background: var(--champ); }
   /* Centree comme au bureau, a la taille du titre quand elle tient : chaque vers reste sur une ligne (le plus long
      mesure 9,9 em), donc 33 px a 390 px et la taille du titre (57 px) a 768 px. */
   .porte__phrase { display: block; text-align: center; font-family: var(--police-titre); font-weight: 600; font-size: min(clamp(44px, 7.4vw, 62px), calc((100vw - 2 * var(--marge)) / 10.5)); line-height: 1.04; letter-spacing: -0.02em; }
-  .porte__arche { display: none; }
-  .porte__scene { position: relative; width: 150vw; max-width: none; margin-inline-start: -50vw; margin-top: var(--e-6); bottom: 0; }
 }
 @media (max-width: 599px) {
   .site-header__brand img { height: 36px; }
@@ -1096,12 +1014,6 @@ li, dd { text-wrap: wrap; }
   .simulator { padding: var(--e-5); }
   .action-row .cta { flex: 1 1 100%; }
 }
-
-@property --et1 { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
-@property --et2 { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
-@property --et3 { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
-@property --et4 { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
-@property --et5 { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
 
 /* --- Mouvement : entrees des sections (JS seulement, et si le mouvement est accepte) --- */
 @media (prefers-reduced-motion: no-preference) {
@@ -1111,19 +1023,10 @@ li, dd { text-wrap: wrap; }
   .js [data-revele-enfants] > * { opacity: 0; transform: translateY(12px); transition: opacity var(--mv-navigation) var(--mv-entree), transform var(--mv-navigation) var(--mv-entree); transition-delay: calc(var(--rang, 0) * var(--mv-echelon)); }
   .js [data-revele-enfants].est-visible > * { opacity: 1; transform: none; }
   .js .entete-page__arche { clip-path: inset(100% -30% 0 -30% round 9999px 9999px 0 0); animation: porte-ouvre 1 both var(--mv-plafond) var(--mv-accentuee); }
-  .js .scene.est-ouverte img, .js [data-revele] .scene img { clip-path: inset(0 0 0 0); }
-  /* Images de section : batie par etages, de gauche a droite, en 360 ms au plus. */
-  .js .section__figure[data-revele] { opacity: 1; transform: none; }
-  /* Par etages : cinq bandes du masque s'ouvrent de gauche a droite, 220 ms + 4 x 35 ms = 360 ms. */
-  .js .section__figure[data-revele] .scene__cadre {
-    --et1: 0%; --et2: 0%; --et3: 0%; --et4: 0%; --et5: 0%;
-    -webkit-mask: linear-gradient(#000 0 0) 0 0 / var(--et1) 20.4% no-repeat, linear-gradient(#000 0 0) 0 25% / var(--et2) 20.4% no-repeat, linear-gradient(#000 0 0) 0 50% / var(--et3) 20.4% no-repeat, linear-gradient(#000 0 0) 0 75% / var(--et4) 20.4% no-repeat, linear-gradient(#000 0 0) 0 100% / var(--et5) 20.4% no-repeat;
-    mask: linear-gradient(#000 0 0) 0 0 / var(--et1) 20.4% no-repeat, linear-gradient(#000 0 0) 0 25% / var(--et2) 20.4% no-repeat, linear-gradient(#000 0 0) 0 50% / var(--et3) 20.4% no-repeat, linear-gradient(#000 0 0) 0 75% / var(--et4) 20.4% no-repeat, linear-gradient(#000 0 0) 0 100% / var(--et5) 20.4% no-repeat;
-    transition: --et1 var(--mv-navigation) var(--mv-accentuee), --et2 var(--mv-navigation) var(--mv-accentuee) var(--mv-echelon), --et3 var(--mv-navigation) var(--mv-accentuee) calc(2 * var(--mv-echelon)), --et4 var(--mv-navigation) var(--mv-accentuee) calc(3 * var(--mv-echelon)), --et5 var(--mv-navigation) var(--mv-accentuee) calc(4 * var(--mv-echelon));
-  }
-  .js .section__figure.est-visible .scene__cadre { --et1: 100%; --et2: 100%; --et3: 100%; --et4: 100%; --et5: 100%; }
-  /* Les mains de l'eleve montent jusqu'au Coran au fil du defilement (--m : 1 ecartees, 0 au contact). */
-  .js .scene[data-anime="mains"] .scene__calque--mains { transform: translate(calc(var(--m, 0) * -4.5%), calc(var(--m, 0) * 3.7%)); }
+  /* Un dessin entre avec sa section, puis ses silhouettes se levent l'une apres l'autre : 220 ms, echelon 35 ms, rang
+     plafonne a 5 (silhouettes.py), donc 395 ms au plus. Les captures de l'application, elles, ne bougent pas. */
+  .js :is([data-revele], [data-revele-enfants]) .piece { opacity: 0; transform: translateY(36px); transition: opacity var(--mv-navigation) var(--mv-entree), transform var(--mv-navigation) var(--mv-accentuee); transition-delay: calc(var(--i, 0) * var(--mv-echelon)); }
+  .js .est-visible .piece { opacity: 1; transform: none; }
   .js .ligne { display: block; overflow: clip; padding-bottom: .08em; margin-bottom: -.08em; }
   .js .ligne__in { display: block; transform: translateY(105%); transition: transform var(--mv-navigation) var(--mv-accentuee); transition-delay: calc(var(--rang, 0) * var(--mv-echelon)); }
   .js .est-dit .ligne__in { transform: none; }
@@ -1141,7 +1044,6 @@ li, dd { text-wrap: wrap; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .cta:active { transform: none; }
 }
-
 
 /* --- Ambiance violette ------------------------------------------------------------
    Essai demande par le directeur le 21/10/2026 : le violet en fond, une lumiere et une ombre douces en degrade,
@@ -1183,7 +1085,6 @@ li, dd { text-wrap: wrap; }
 [data-ambiance="violet"] .entete-page--lavande,
 [data-ambiance="violet"] .entete-page--blanc,
 [data-ambiance="violet"] .entete-page--sobre,
-[data-ambiance="violet"] .bande-image--large,
 
 [data-ambiance="violet"] .porte .rassurance,
 [data-ambiance="violet"] .porte .cta--secondary { background: transparent; }
@@ -1194,23 +1095,14 @@ li, dd { text-wrap: wrap; }
 @media (max-width: 839px) { [data-ambiance="violet"] .porte__cercle { background: #EEE6FA; color: #25113F; } }
 /* Les illustrations flottent, comme dans les affiches de reference : ni fenetre ni puits de lumiere derriere elles,
    seulement le fond eclaire et une ombre portee dessous. */
-[data-ambiance="violet"] .porte__arche,
-[data-ambiance="violet"] .chapitres__pile,
-[data-ambiance="violet"] .chapitre__image-mobile .scene,
-[data-ambiance="violet"] .bande-image--arche .scene,
-[data-ambiance="violet"] .bande-image--cercle .scene,
-[data-ambiance="violet"].js .porte__halqa::before { background: none; }
+[data-ambiance="violet"] .bande-image--cercle .scene{ background: none; }
 [data-ambiance="violet"] .section__figure { background: none; padding: 6% 0 0; }
-[data-ambiance="violet"] .section__figure::after,
-[data-ambiance="violet"] .entete-page__arche::after { content: ''; position: absolute; z-index: -1; left: 12%; right: 12%; bottom: -1%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(37 17 63 / .5), rgb(37 17 63 / 0)); }
-[data-ambiance="violet"] .entete-page--libre .entete-page__arche::after, [data-ambiance="violet"] .entete-page__arche:has(.scene--cercle, .scene--arche)::after { display: none; }
+
 [data-ambiance="violet"] .section__figure--panorama::after { display: none; }
-[data-ambiance="violet"] .section__figure:has(.scene--cercle, .scene--arche)::after, [data-ambiance="violet"] .section__figure--noms::after { display: none; }
+[data-ambiance="violet"] .section__figure--noms::after { display: none; }
 /* Etapes, tuiles et prix : du plus profond au plus clair, comme une progression. */
 [data-ambiance="violet"] .etape:nth-child(3) { background: #BA98FB; color: #25113F; }
-[data-ambiance="violet"] .pousse__etape--0 .pousse__tuile { background: #4E2983; }
-[data-ambiance="violet"] .pousse__etape--1 .pousse__tuile { background: #8652E6; }
-[data-ambiance="violet"] .pousse__etape--2 .pousse__tuile { background: #BA98FB; }
+
 [data-ambiance="violet"] .tuile[open] { background: #8652E6; }
 [data-ambiance="violet"] .panneau { background: #25113F; }
 
@@ -1245,16 +1137,12 @@ li, dd { text-wrap: wrap; }
 
 /* --- Duo : deux sections cote a cote, chacune avec son detail au-dessus de son texte --- */
 .duo { padding: var(--respire) var(--marge) 0; max-width: calc(var(--contenu) + 2 * var(--marge)); margin-inline: auto; display: grid; gap: var(--e-12); }
-.duo__carte .section__figure { width: min(100%, 360px); margin: 0 0 var(--e-16); }
+.duo__carte .section__figure { width: min(100%, 360px); margin: 0 0 var(--e-10); }
 .duo__carte h2 { font-size: max(26px, var(--t-moyen)); margin-bottom: var(--e-6); max-width: 18ch; }
 .duo__carte p + p { margin-top: var(--e-4); }
 .duo__carte .points, .duo__carte .section-links { margin-top: var(--e-6); }
 @media (min-width: 600px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-8); align-items: start; } }
 @media (min-width: 840px) { .duo { column-gap: var(--e-12); } }
-/* Une arche a cote d'un cercle : meme boite pour les deux images, posees en bas, pour que les titres partagent une ligne. */
-@media (min-width: 600px) { .duo:has(.scene--arche) .duo__carte .section__figure { aspect-ratio: 20 / 27; display: flex; flex-direction: column; justify-content: flex-end; } .duo:has(.scene--arche) .duo__carte .section__figure > .scene { width: 100%; } }
-/* Au telephone, un detail reste un detail : il ne prend pas tout l'ecran. */
-@media (max-width: 599px) { .section__figure:has(.scene--arche) { width: min(100%, 260px); } .section__figure:has(.scene--cercle) { width: min(100%, 300px); } }
 
 /* --- Fiches du 18/10 : un choix Enfants / Adultes, une fiche a la fois (a toutes les largeurs depuis la recette 22) */
 .fiches__choix { display: none; }
@@ -1292,12 +1180,6 @@ li, dd { text-wrap: wrap; }
   .entete-page:not(.entete-page--document) .entete-page__texte--tres-long h1 { font-size: clamp(28px, 8.6vw, 34px); }
 }
 
-/* --- Academie : la boucle file hors du bord droit, au lieu d'y etre coupee net ---------- */
-@media (min-width: 840px) {
-  .entete-page--libre:has(.scene:not([data-anime])) .entete-page__arche { margin-inline-end: calc(-1 * max(var(--marge), (100vw - var(--contenu)) / 2) - 24px); width: calc(100% + max(var(--marge), (100vw - var(--contenu)) / 2) + 24px); }
-  /* La legende reste dans la marge de la page, pas dans le debord. */
-}
-
 /* --- Phrase seule : centree, elle ne laisse pas une moitie d'ecran vide -------------------- */
 .bande-phrase { text-align: center; }
 .bande-phrase__phrase, .bande-phrase .bande-image__sous { margin-inline: auto; }
@@ -1320,8 +1202,7 @@ li, dd { text-wrap: wrap; }
   background: #25113F; color: #FFFFFF;
   --sous: #4E2983; --champ: #4E2983; --champ-fort: #8652E6;
 }
-[data-ambiance="violet"] .fond--lavande .scene--cercle .scene__cadre, [data-ambiance="violet"] .fond--lavande .scene--arche .scene__cadre { background: #FFFFFF; }
-[data-ambiance="violet"] .fond--lavande .section__figure::after, [data-ambiance="violet"] .fond--lavande .pleine__image::after { opacity: .5; }
+
 [data-ambiance="violet"] .fond--prune .fiche { background: #4E2983; }
 [data-ambiance="violet"] .fond--prune .fiche:nth-child(2) { background: #FFFFFF; color: #25113F; }
 .fond--lavande .lien-fleche { color: inherit; }
@@ -1352,10 +1233,9 @@ li, dd { text-wrap: wrap; }
 
 /* --- Impression : tout le contenu, immobile ------------------------------------- */
 @media print {
-  [data-revele], [data-revele-enfants] > *, .ligne__in, .entete-page__arche, .porte__texte, .porte__scene, .entete-page__image { opacity: 1 !important; transform: none !important; clip-path: none !important; animation: none !important; transition: none !important; }
-  .pause-anim, .scene__onde, .halo, .mobile-menu, .skip-link, .porte__arche, .porte__phrase, .porte__cercle { display: none !important; }
-  .scene__cadre { -webkit-mask: none !important; mask: none !important; }
-  .scene .scene__calque { transform: none !important; visibility: visible !important; }
+  [data-revele], [data-revele-enfants] > *, .piece, .ligne__in, .entete-page__arche, .porte__texte, .porte__scene, .entete-page__image { opacity: 1 !important; transform: none !important; clip-path: none !important; animation: none !important; transition: none !important; }
+  .halo, .mobile-menu, .skip-link, .porte__phrase, .porte__cercle { display: none !important; }
+  
   .site-header, .site-footer, .porte__collant, .lecture__sommaire, .section__titre { position: static !important; }
   .porte { height: auto !important; }
   .appel__lien { min-height: 0; border-radius: 0; }
@@ -1372,7 +1252,7 @@ li, dd { text-wrap: wrap; }
   .entete-page--haut-gros-plan .entete-page__texte { grid-column: 1 / span 6; align-self: center; padding-bottom: var(--e-12); }
   .entete-page--haut-gros-plan .entete-page__panneau { grid-column: 7 / -1; grid-row: 1; display: flex; margin-inline: 0 calc(-1 * max(var(--marge), (100vw - var(--contenu)) / 2)); }
   .entete-page__panneau .entete-page__image { flex: 1; display: flex; flex-direction: column; transform: none; }
-  .entete-page__panneau .scene__cadre { flex: 1; aspect-ratio: auto; min-height: 0; border-radius: min(26vw, 380px) 0 0 0 / min(22vw, 320px) 0 0 0; }
+  .entete-page__panneau .scene__cadre { flex: 1; aspect-ratio: auto; min-height: 0; border-radius: 0; border-start-start-radius: min(26vw, 380px) min(22vw, 320px); }
 }
 
 /* --- Tablette : le titre de la page sur deux lignes, en grand, au lieu d'une ligne de telephone --- */
@@ -1386,7 +1266,6 @@ li, dd { text-wrap: wrap; }
   .entete-page--haut-prix .entete-page__texte { grid-column: 1 / -1; }
   .entete-page--haut-prix .entete-page__arche { grid-column: 1; width: 100%; justify-self: start; }
   .entete-page--haut-prix .entete-prix { grid-column: 2; }
-  /* Cartes de prix cote a cote, plus compactes qu'au bureau. */
   /* La bande d'appel ne garde pas un ecran de vide entre la phrase et le grand mot. */
   .appel__lien { min-height: 0; }
   /* Titres de section a 38 px ; images plafonnees ; pied de page en trois colonnes. */
@@ -1400,16 +1279,11 @@ li, dd { text-wrap: wrap; }
   .chapitre { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--e-8); align-items: center; padding-block: var(--e-12); }
   .chapitre__image-mobile { grid-column: 1; grid-row: 1 / span 8; margin: 0; }
   .chapitre > :not(.chapitre__image-mobile) { grid-column: 2; }
-  .chapitre__image-mobile .scene { width: 100%; }
+  
   /* Les trois etapes de l'accueil cote a cote, comme au bureau, en tuiles plus basses. */
   .pousse__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto; column-gap: var(--e-4); row-gap: 0; }
   .pousse__etape { grid-row: span 3; display: grid; grid-template-rows: subgrid; }
-  .pousse__etape .pousse__tuile { align-self: end; }
-  .pousse__etape--0 .pousse__tuile { height: 30vw; }
-  .pousse__etape--1 .pousse__tuile { height: 38vw; }
-  .pousse__etape--2 .pousse__tuile { height: 46vw; }
-  .pousse__etape--0 .pousse__image { width: min(100%, 21vw); }
-  .pousse__etape--1 .pousse__image, .pousse__etape--2 .pousse__image { width: min(100%, 26vw); }
+
   .pousse__etape h3 { font-size: var(--t-moyen); }
 }
 
@@ -1478,24 +1352,10 @@ li, dd { text-wrap: wrap; }
   /* La phrase du zoom, a la taille du titre de l'accueil, au-dessus de la classe vue d'en haut : une image, une phrase. */
   .js .porte__cercle { grid-template-rows: auto minmax(0, 1fr); align-content: start; row-gap: 2svh; padding: calc(var(--entete) + 3svh) var(--marge) 4svh; }
   .js .porte__phrase { position: relative; inset: auto; top: auto; translate: none; grid-row: 1; text-align: center; font-size: var(--t-accueil); line-height: 1.02; }
-  .js .porte__halqa { grid-row: 2; align-self: start; width: min(48vw, calc(100svh - var(--entete) - 2.1 * var(--t-accueil) - 4svh)); margin-inline: auto; }
 }
 @media (min-width: 840px) {
   /* Une seule arche pour les trois chapitres, de la meme taille : 540 px au plus, jamais plus haute que la fenetre. */
   .chapitres { --arche-chapitre: min(100%, 540px, calc((100svh - var(--entete) - 8svh) * .92 * .8)); }
-  .chapitres__image.scene--arche > .scene__cadre { width: min(var(--natif, 100%), var(--arche-chapitre)); }
-  /* Les mains entrent dans la meme arche, sur le sol lavande de leur rendu ; elles montent toujours vers le Coran. */
-  [data-ambiance="violet"] .chapitres__image[data-anime="mains"] { inset: 4%; display: flex; width: auto; translate: none; }
-  .chapitres__image[data-anime="mains"] > .scene__cadre { flex: none; align-self: center; width: var(--arche-chapitre); aspect-ratio: 4 / 5; border-radius: 50% 50% 0 0 / 40% 40% 0 0; overflow: hidden; background: #EEE6FA; }
-  .chapitres__image[data-anime="mains"] > .scene__cadre img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; scale: 1.35; transform-origin: 46% 57%; -webkit-mask: none; mask: none; }
-}
-
-/* Les tuiles de l'accueil : une arche dans l'arche, qui grandit avec la tuile ; jamais plus grande que son fichier. */
-.pousse__image { max-width: var(--natif, none); }
-@media (min-width: 840px) {
-  .pousse__etape--0 .pousse__image { width: min(100%, 28svh); }
-  .pousse__etape--1 .pousse__image { width: min(100%, 34svh); }
-  .pousse__etape--2 .pousse__image { width: min(100%, 40svh); }
 }
 
 /* Les encarts du 18/10, mot pour mot : deux colonnes egales sur le meme fond, sans carte ; au bureau, les lignes de
@@ -1542,16 +1402,13 @@ li, dd { text-wrap: wrap; }
   .entete-prix__montant { grid-row: auto; margin-bottom: var(--e-2); }
 }
 
-/* Deux arches cote a cote : la meme taille, la meme hauteur. */
-@media (min-width: 600px) { .duo .duo__carte .section__figure:has(.scene--arche) { width: min(100%, 440px); } }
-
 /* --- Academie : le mot du directeur et les fondateurs -------------------------------------------
    Une vraie photo, desaturee vers le noir et blanc dans les teintes de l'ambiance, calee au bord gauche de l'ecran :
    elle est coupee a gauche, et ce bord se confond avec celui de l'ecran. Le haut droit s'arrondit comme l'arche. */
 .mot { display: grid; row-gap: var(--e-10); padding-top: var(--respire); }
 .portrait { margin: 0; }
 /* La demi-arche en proportions : la meme courbe au telephone et au bureau. */
-.portrait__cadre { display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 0 72% 0 0 / 0 48% 0 0; background: #EEE6FA; }
+.portrait__cadre { display: block; overflow: hidden; aspect-ratio: 4 / 5; border-start-end-radius: 72% 48%; background: #EEE6FA; }
 .portrait__cadre img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 .mot__photo { width: min(88vw, 520px); align-self: end; }
 /* La photo touche le bas de la section ; le texte garde sa marge dessous, comme dessus. */
@@ -1608,11 +1465,6 @@ li, dd { text-wrap: wrap; }
 /* Accueil, sous 840 px : l'enonce centre, une phrase par ligne, a la plus grande taille qui la fait tenir (16,4 em). */
 @media (max-width: 839px) {
   .enonce__texte { text-align: center; font-size: min(48px, calc((100vw - 2 * var(--marge)) / 16.4)); }
-  /* Les mains dans leur arche, comme au bureau, au lieu de deborder par le bord de l'ecran. */
-  .chapitre__image-mobile:has(.scene[data-anime="mains"]) { margin-inline-start: 0; }
-  .chapitre__image-mobile .scene[data-anime="mains"] { background: none; }
-  .chapitre__image-mobile .scene[data-anime="mains"] > .scene__cadre { width: min(100%, 380px); aspect-ratio: 4 / 5; border-radius: 50% 50% 0 0 / 40% 40% 0 0; overflow: hidden; background: #EEE6FA; }
-  .chapitre__image-mobile .scene[data-anime="mains"] > .scene__cadre img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; scale: 1.35; transform-origin: 46% 57%; -webkit-mask: none; mask: none; }
 }
 /* Tarifs : la scene de la place qui attend, plus grande, sur la hauteur du haut de page. */
 @media (min-width: 840px) {
@@ -1641,7 +1493,7 @@ li, dd { text-wrap: wrap; }
 }
 
 /* Le visage du directeur sur l'accueil : cadre en largeur, la meme courbe d'arche en haut a droite. */
-.portrait--visage .portrait__cadre { aspect-ratio: 5 / 4; border-radius: 0 56% 0 0 / 0 70% 0 0; }
+.portrait--visage .portrait__cadre { aspect-ratio: 5 / 4; border-start-end-radius: 56% 70%; }
 
 /* Fin des pages principales : la page se referme sur un titre de la taille de son ouverture, pose sur le fond, et ce
    titre est le lien. Au telephone, sa taille le fait tenir en deux lignes (8,8 em pour la plus longue ligne). */
@@ -1678,7 +1530,7 @@ li, dd { text-wrap: wrap; }
 @media (min-width: 840px) {
   .entete-page--haut-prix { align-items: start; row-gap: var(--e-10); }
   .entete-page--haut-prix .entete-page__texte { grid-column: 1 / span 6; grid-row: 1; }
-  .entete-page--haut-prix .entete-page__arche { grid-column: 7 / -1; grid-row: 1 / span 2; width: min(100%, 600px); justify-self: end; align-self: start; }
+  .entete-page--haut-prix .entete-page__arche { grid-column: 7 / -1; grid-row: 1 / span 2; width: min(100%, 600px, (100svh - var(--entete) - var(--e-10) - var(--e-4)) * .8); justify-self: end; align-self: start; }
   .entete-prix { grid-column: 1 / span 6; grid-row: 2; align-self: end; }
   .entete-prix__note { grid-column: 1 / -1; }
 }
@@ -1694,13 +1546,6 @@ li, dd { text-wrap: wrap; }
 /* Au telephone, la fin de l'accueil a la taille de la phrase du zoom et de l'enonce : sa ligne la plus longue,
    « ou pour vous-meme. » et sa fleche, mesure 10,5 em. */
 @media (max-width: 599px) { .page-accueil .appel__titre { font-size: min(44px, calc((100vw - 2 * var(--marge)) / 10.5)); } }
-
-/* Academie, haut de page : le titre, sa phrase et son bouton dans une seule colonne a gauche ; la boucle dessous. */
-@media (min-width: 840px) {
-  .entete-page--libre .entete-page__texte { align-items: start; }
-  .entete-page--libre .entete-page__texte > *, .entete-page--libre .entete-page__texte > h1 { grid-column: 1 / span 7; grid-row: auto; }
-  .entete-page--libre .hero-intro { max-width: 46ch; }
-}
 
 /* Academie : le parcours du directeur sous sa signature ; les deux autres fondateurs cote a cote. */
 .mot__parcours { margin-top: var(--e-6); }
@@ -1788,21 +1633,17 @@ li, dd { text-wrap: wrap; }
   .page-tarifs #conditions .section__titre { grid-column: 1 / -1; position: static; margin-bottom: var(--e-8); }
   .page-tarifs #conditions .section__corps { grid-column: 1 / -1; max-width: none; columns: 2; column-gap: var(--e-6); }
   .page-tarifs #conditions .section__corps > * { break-inside: avoid; }
-  /* Academie : la boucle remonte dans le premier ecran, sous et a cote du titre, et s'y arrete entiere. */
-  .entete-page--libre .entete-page__texte { position: relative; z-index: 2; grid-row: 1; }
-  .entete-page--libre .entete-page__arche { grid-row: 1 / span 2; align-self: end; }
-  .entete-page--libre .entete-page__image img { max-height: calc(100svh - var(--entete) - var(--e-12)); }
 }
 
-/* Accueil, premier ecran : la porte un peu plus petite au bureau, pour que son arche ne touche pas l'en-tete ;
-   au telephone, la porte et la famille en grand, cadrees sur la moitie droite de la scene. */
-@media (min-width: 840px) { .porte__scene { width: 104vw; inset-inline-end: -9vw; } }
-@media (max-width: 599px) { .porte__scene { width: 200vw; margin-inline-start: -100vw; } }
+/* Accueil, premier ecran au bureau. */
+@media (min-width: 840px) {
+  /* La phrase du paiement finit au-dessus de la mention des captures, dans les cinq langues. */
+  .porte__texte { padding-bottom: 7svh; }
+}
 
 /* Accueil : la page se referme sous le haut d'une arche, comme elle s'ouvre sur une porte ; tout est centre. */
 .appel--porte { display: block; text-align: center; }
 .appel--porte .appel__arche { width: min(72%, 480px); margin: 0 auto var(--e-8); }
-/* La legende dans le coin vide, en haut a droite de l'arche : le titre passe sous l'arche, pas sur la legende. */
 .appel--porte .appel__titre { position: relative; max-width: 11em; margin-inline: auto; }
 .appel--porte .appel__phrase { margin: var(--e-6) auto 0; max-width: 46ch; padding: 0; }
 @media (min-width: 840px) { .page-accueil .appel--porte { display: block; } .page-accueil .appel--porte .appel__phrase { grid-column: auto; } }
@@ -1828,10 +1669,7 @@ li, dd { text-wrap: wrap; }
   /* Tarifs : le resultat du simulateur part de la 7e colonne, comme le texte des autres sections. */
   .simulator--page > .simulator__result, .simulator--page > .simulator__note, .simulator--page > .cta { grid-column: 7 / -1; }
 }
-/* Accueil : les deux bouts du sol (le tapis a gauche, le socle a droite) s'effacent au lieu de s'arreter net. */
-.porte__scene { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%); mask-image: linear-gradient(to right, transparent 0, #000 9%); }
 .portrait--profil { width: min(100%, 300px); }
-
 
 /* --- Recette 22 (22/10/2026) : chaque page finit a sa facon, les hauts de page remplis ------------------------------ */
 /* Fins de page : les tarifs se referment sur leurs deux prix, Familles sur une porte ouverte ; le titre et son bouton
@@ -1916,16 +1754,6 @@ li, dd { text-wrap: wrap; }
   .pousse .pousse__corps { grid-column: 7 / -1; max-width: none; }
 }
 
-/* Academie : le bout droit du chemin s'efface au lieu de s'arreter net au bord de l'image (tablette et telephone). */
-@media (max-width: 1099px) {
-  .entete-page--libre .entete-page__image { -webkit-mask-image: linear-gradient(to left, transparent 0, #000 14%); mask-image: linear-gradient(to left, transparent 0, #000 14%); }
-}
-
-/* Accueil : la scene grandit d'une fois et demie au plus ; la classe s'ouvre avant que les visages ne grandissent. */
-@media (min-width: 840px) and (prefers-reduced-motion: no-preference) {
-  .js .porte__scene { transform: scale(calc(1 + var(--z2, 0) * .5)); }
-}
-
 /* Cours : les lettres arabes des arches s'ecrivent, arche apres arche (demande du directeur, 22/10/2026). Les lettres
    separees paraissent une a une, de droite a gauche ; un mot lie s'ecrit d'un trait, de droite a gauche, sans que ses
    lettres soient separees. Avant d'etre ecrit, chaque mot est deja la en filigrane (18 %) : aucune arche n'est vide,
@@ -1982,7 +1810,6 @@ li, dd { text-wrap: wrap; }
 .deux-champs__communs li { position: relative; padding-inline-start: 1.4em; max-width: none; text-wrap: pretty; }
 .deux-champs__communs li::before { content: ''; position: absolute; inset-inline-start: 0; top: .5em; width: .6em; height: .75em; border-radius: var(--arche); background: currentColor; opacity: .55; }
 @media (min-width: 600px) { .deux-champs__communs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .deux-champs__communs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* --- Recette 24 (22/10/2026) ------------------------------------------------------------------------------------- */
 /* Cours : la derniere arche en lavande, et non en blanc pur ; le mot arabe dans sa couleur. */
@@ -2014,11 +1841,6 @@ li, dd { text-wrap: wrap; }
 @media (min-width: 840px) {
   .chapitre { min-height: 72svh; }
   .chapitre h2 + p { font-size: var(--t-moyen); line-height: 1.35; }
-}
-
-/* Accueil : la porte grandit d'un quart au plus, autour de l'entree, et reste au centre de son cadre. */
-@media (min-width: 840px) and (prefers-reduced-motion: no-preference) {
-  .js .porte__scene { transform: scale(calc(1 + var(--z2, 0) * .25)); }
 }
 
 /* --- Recette 25 (22/10/2026) ------------------------------------------------------------------------------------- */
@@ -2055,7 +1877,6 @@ li, dd { text-wrap: wrap; }
 .portrait--vignette img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 839px) { .panneau__fondateurs { order: 4; } }
 
-
 /* --- Recette 27 (22/10/2026) ------------------------------------------------------------------------------------- */
 /* Accueil, les chapitres : le titre plus grand tient sur deux lignes ; la fenetre de l'arche cede une colonne au texte. */
 @media (min-width: 840px) {
@@ -2066,10 +1887,10 @@ li, dd { text-wrap: wrap; }
 
 /* Les cours en bref (Familles, Cours) : le prix, sa phrase juste dessous, puis les tuiles sur une grille de six colonnes,
    de meme largeur dans une rangee (places calculees au build, bloc_tarifs.places_fiche) ; le choix Enfants / Adultes en
-   haut a droite, a la hauteur du titre de la fiche. */
+   haut, a l'oppose du titre de la fiche et a sa hauteur (a gauche en arabe : pose a droite, il cachait le titre). */
 @media (min-width: 840px) {
   .fiches-bloc { position: relative; }
-  .fiches-bloc .fiches__choix { position: absolute; top: 0; right: 0; margin-top: 0; }
+  .fiches-bloc .fiches__choix { position: absolute; top: 0; inset-inline-end: 0; margin-top: 0; }
   .fiches-bloc .fiche__lignes { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--e-4); row-gap: var(--e-4); align-items: stretch; }
   .fiches-bloc .fiche__lignes li { grid-column: var(--c, span 2); grid-row: var(--r, auto); max-width: none; }
   .fiches-bloc .fiche__lignes li:nth-child(1) { grid-column: var(--c, 1 / -1); grid-row: var(--r, 2); max-width: 46ch; min-height: 0; margin: 0 0 var(--e-6); }
@@ -2082,7 +1903,7 @@ li, dd { text-wrap: wrap; }
    autres ; a droite le texte et le lien, puis les deux autres fondateurs en grand. Les deux colonnes finissent ensemble. */
 .panneau__fondateurs { max-width: calc(624px + 2 * var(--marge)); }
 .panneau__fondateurs .mot__nom { font-size: var(--t-corps); }
-@media (max-width: 839px) { .panneau__fondateurs .mot__nom { min-height: 2lh; } }
+@media (max-width: 599px) { .panneau__fondateurs .mot__nom { min-height: 2lh; } }
 @media (min-width: 840px) {
   .panneau__in, .panneau__photo { grid-row: 1; }
   .panneau > .panneau__fondateurs { grid-column: 2; grid-row: 2; max-width: 624px; padding: 0; column-gap: var(--e-6); }
@@ -2092,10 +1913,6 @@ li, dd { text-wrap: wrap; }
 
 /* Texte secondaire : 20 px au bureau, 18 px en dessous ; le pied de page reste a 18 px. */
 @media (min-width: 840px) { :root { --t-petit: 20px; } .site-footer__inner, .site-footer .footer-identity p, .site-footer .footer-identity address, .footer-legal, .footer-bottom { font-size: 18px; } }
-
-/* Accueil : le bouton qui arrete le tapis dit ce qu'il fait, en toutes lettres. */
-.porte__texte .pause-anim { width: auto; height: 44px; padding: 0 var(--e-5) 0 var(--e-4); grid-auto-flow: column; gap: var(--e-2); border-radius: var(--r-full); background: transparent; color: inherit; font-size: var(--t-petit); font-weight: 600; justify-self: start; }
-.porte__texte .pause-anim .sr-only { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; }
 
 /* Fins de page a une colonne (telephone) : la colonne ne s'elargit pas a la mesure d'une adresse e-mail (360 px). */
 @media (max-width: 839px) { .appel--prix, .appel--image, .appel--note { grid-template-columns: minmax(0, 1fr); } }
@@ -2123,10 +1940,6 @@ li, dd { text-wrap: wrap; }
   .section--pleine:has(.pleine__texte > p:nth-child(2):last-child):not(:has(.pleine__plus)) .pleine__texte { columns: auto; font-size: clamp(20px, 1.55vw, 23px); }
 }
 
-/* Accueil : le bouton d'arret du tapis, plus discret que les deux boutons d'action (un texte avec son signe, sans bord). */
-.porte__texte .pause-anim { height: 36px; padding: 0 var(--e-2) 0 0; border: 0; font-size: 16px; font-weight: 500; opacity: .85; }
-.porte__texte .pause-anim:hover { background: transparent; opacity: 1; text-decoration: underline; }
-
 /* --- Recette 29 (22/10/2026) ------------------------------------------------------------------------------------- */
 /* Accueil : chaque chapitre a la hauteur de la fenetre de l'arche ; le titre du suivant n'entre plus dans l'image. Le
    second paragraphe, plus grand, ne se lit plus comme une note. */
@@ -2134,9 +1947,6 @@ li, dd { text-wrap: wrap; }
   .chapitre { min-height: calc(100svh - var(--entete) - 8svh); }
   .chapitre p + p { font-size: clamp(19px, 1.45vw, 22px); }
 }
-
-/* Telephone et tablette : le bouton du tapis garde son signe et son mot ensemble, au bord du texte. */
-.porte__texte .pause-anim { display: inline-flex; align-items: center; justify-content: flex-start; align-self: flex-start; gap: var(--e-2); }
 
 /* Tarifs, les remises : chaque remise dans une tuile coiffee d'une arche, le chiffre au centre. */
 .remises:not(.remises--echeances) .remise { padding: var(--e-10) var(--e-6) var(--e-8); border-radius: 50% 50% var(--r-lg) var(--r-lg) / 72px 72px var(--r-lg) var(--r-lg); background: #4E2983; text-align: center; justify-items: center; }
@@ -2204,9 +2014,6 @@ li, dd { text-wrap: wrap; }
 @media (min-width: 840px) {
   #conditions .points { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-6) var(--e-10); }
 }
-
-/* Accueil : le mot du bouton du tapis un peu plus grand. */
-.porte__texte .pause-anim { font-size: 18px; }
 
 /* --- Recette 31 (22/10/2026) ------------------------------------------------------------------------------------- */
 /* Les cours en bref, a toutes les largeurs : les phrases longues en tuiles, les courtes en pastilles calees a gauche,
@@ -2299,14 +2106,13 @@ li, dd { text-wrap: wrap; }
   .remises--echeances .remise { grid-template-columns: 200px minmax(0, 1fr); }
 }
 
-
 /* --- Recette 34 (23/10/2026) ------------------------------------------------------------------------------------- */
 /* Tuiles : dans une rangee, la meme hauteur ; le chiffre en haut, la phrase en bas (remises) ; le texte au milieu
    quand il n'y a pas de chiffre (notes, cours en bref). */
 .remises:not(.remises--echeances), #conditions .points, .deux-champs__communs { align-items: stretch; }
 .remises:not(.remises--echeances) .remise { display: flex; flex-direction: column; gap: var(--e-3); }
 .remises:not(.remises--echeances) .remise__objet { margin-top: auto; }
-#conditions .points li, .deux-champs__communs li { display: flex; align-items: center; }
+#conditions .points li, .deux-champs__communs li { display: flex; align-items: flex-start; }
 .fiches-bloc .fiche__lignes li:nth-child(n+3) { display: flex; flex-direction: column; justify-content: center; }
 
 /* Familles, telephone : la tuile du « 3 » garde une vraie arche (carree, sommet en demi-cercle). */
@@ -2397,7 +2203,7 @@ li, dd { text-wrap: wrap; }
   #conditions .section__corps > .points { order: -1; margin-top: 0; margin-bottom: var(--e-10); row-gap: var(--e-5); }
   #conditions .section__corps > p { max-width: 62ch; }
   #conditions .points .puce { display: none; }
-  #conditions .points li:first-child { grid-column: 1 / -1; margin-bottom: var(--e-6); font-family: var(--police-titre); font-size: clamp(34px, 3.2vw, 46px); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  #conditions .points li:first-child { grid-column: 1 / -1; margin-bottom: var(--e-4); max-width: 52ch; font-family: var(--police-titre); font-size: var(--t-moyen); font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; word-spacing: 0; }
 }
 /* Tarifs, les remises : au bureau, six grands chiffres sur deux rangees de trois, leur phrase dessous. */
 @media (min-width: 840px) {
@@ -2436,11 +2242,6 @@ li, dd { text-wrap: wrap; }
   .page-cours #groupes .pleine__texte { grid-column: 1 / -1; columns: auto; }
   .page-cours #groupes .section-links { display: grid; justify-items: start; gap: var(--e-2); }
 }
-
-/* Accueil : le bouton d'arret du tapis devient un rond avec son seul signe ; son nom reste lu et s'affiche au survol. */
-.porte__texte .pause-anim { display: inline-grid; place-items: center; justify-content: center; align-content: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid rgb(255 255 255 / .7); border-radius: 50%; background: rgb(255 255 255 / .14); opacity: 1; }
-.porte__texte .pause-anim:hover { background: rgb(255 255 255 / .24); text-decoration: none; }
-.porte__texte .pause-anim .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* --- Recette 39 (23/10/2026) ------------------------------------------------------------------------------------- */
 /* Accueil, chapitres : chaque chapitre se colle sous l'en-tete, a la hauteur de l'ecran, son texte au milieu de
@@ -2486,8 +2287,8 @@ li, dd { text-wrap: wrap; }
   .site-footer .pied-societe { column-gap: var(--e-5); }
   .site-footer .pied-societe a { min-height: 32px; }
 }
-/* Au bureau, la langue et le credit rejoignent la ligne des deux pages Facebook (une rangee de moins) ; ailleurs, le
-   credit reste sous les volets, toujours visible. Un seul des deux est affiche, et donc lu. */
+/* Au bureau, le credit rejoint la ligne des deux pages Facebook (une rangee de moins) ; ailleurs, il reste sous les volets,
+   toujours visible. Un seul des deux est affiche, et donc lu. */
 .pied-credit { display: none; }
 @media (min-width: 1100px) {
   .site-footer .pied-societe .pied-credit { display: flex; flex-wrap: wrap; gap: 0 var(--e-5); }
@@ -2546,10 +2347,9 @@ li, dd { text-wrap: wrap; }
   .page-cours :is(#groupes, #methode).section--pleine .pleine__corps, .page-academie :is(#projet, #famille).section--pleine .pleine__corps { display: block; max-width: 60ch; margin-inline: auto; }
   .page-cours :is(#groupes, #methode).section--pleine .pleine__texte, .page-academie :is(#projet, #famille).section--pleine .pleine__texte { columns: auto; }
   .page-cours :is(#groupes, #methode).section--pleine .pleine__texte p, .page-academie :is(#projet, #famille).section--pleine .pleine__texte p { margin-inline: auto; }
-  .page-cours :is(#groupes, #methode).section--pleine .section-links, .page-academie :is(#projet, #famille).section--pleine .section-links { justify-content: center; }
+  .page-cours :is(#groupes, #methode).section--pleine .section-links, .page-academie :is(#projet, #famille).section--pleine .section-links { display: flex; justify-content: center; gap: 0 var(--e-8); }
   .page-cours :is(#groupes, #methode).section--pleine .pleine__image, .page-academie :is(#projet, #famille).section--pleine .pleine__image { order: 3; width: 100%; }
 }
-
 
 /* === Profondeur (directeur, 03/11/2026) =====================================================================
    Trois calques de fond, du plus loin au plus proche, puis des cartes qui flottent. Ambiance violette seulement (l'ambiance
@@ -2598,7 +2398,6 @@ li, dd { text-wrap: wrap; }
   [data-ambiance="violet"] .cta:active { translate: 0 0; box-shadow: none; }
 }
 
-
 /* === Avis (directeur, 03/11/2026) =============================================================================
    « 5,0 sur 5, 2 avis » etait froid : des etoiles dessinees, la citation en vedette, qui parle. Les couleurs sont celles des
    jetons de l'ambiance (--sous, --champ, --champ-encre) ; les seuils d'affichage sont dans bloc_avis.py. Une grille,
@@ -2618,11 +2417,11 @@ li, dd { text-wrap: wrap; }
 .avis-auteur > div { display: grid; gap: 2px; min-width: 0; }
 .avis-auteur strong { font-size: var(--t-petit); }
 .avis-auteur span:not(.avis-initiale) { font-size: 16px; color: var(--encre-douce); overflow-wrap: anywhere; }
-.avis-auteur .avis-date { font-size: 15px; opacity: .85; }
+.avis-auteur .avis-date { font-size: 15px; }
 /* Avis repliables (SITE-CORRECTIFS 6, 22/11/2026) : styles/avis-plus.js replie un avis de plus de 4 lignes et montre la liste six par six.
    Sans JavaScript, rien n'est replie : la regle ne vaut que sur l'attribut que pose le script. */
 .avis-texte[data-court] p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
-.avis-lire { align-self: flex-start; min-height: 44px; margin: calc(var(--e-2) * -1) 0 0; padding: 0 var(--e-1); border: 0; background: none; color: var(--encre-accent); font-weight: 700; font-size: var(--t-petit); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.avis-lire { align-self: flex-start; min-height: 44px; margin: calc(var(--e-2) * -1) calc(var(--e-1) * -1) 0; padding: 0 var(--e-1); border: 0; background: none; color: var(--encre-accent); font-weight: 700; font-size: var(--t-petit); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .avis-lire:hover { text-decoration-thickness: 2px; }
 .avis-lire:focus-visible, .avis-carte:focus-visible { outline: 3px solid var(--encre-accent); outline-offset: 3px; border-radius: var(--r-sm); }
 .avis-plus { display: flex; margin: var(--e-8) auto 0; }
@@ -2642,7 +2441,6 @@ li, dd { text-wrap: wrap; }
   .avis-guillemet { font-size: 96px; }
   .avis-apercu { padding-block: var(--e-16); }
 }
-
 
 /* === Jonctions entre les bandes de couleur, version 2 (directeur, 03/11/2026) ===================================
    « Ca reste tres fort » : la premiere version fondait sur ~100 px. Ici la transition est tres large (200 a 400 px) et
@@ -2673,7 +2471,6 @@ li, dd { text-wrap: wrap; }
   [data-ambiance="violet"] :is(.fond--lavande, .appel--centre) { background: var(--bande-couleur); }
 }
 
-
 /* === Articles (directeur, 03/11/2026) : signature sous le titre, liste du hub en cartes ===================== */
 /* Citation arabe d'un article : le texte original suit le paragraphe qui le cite en francais. Un filet d'accent a son
    debut (a droite, sens de l'arabe), l'arabe grand et aere pour ses voyelles, la legende en francais, discrete. */
@@ -2701,7 +2498,7 @@ li, dd { text-wrap: wrap; }
 .article-carte__texte { display: grid; gap: var(--e-3); align-content: start; }
 .article-carte__visuel { display: grid; place-items: center; }
 .article-carte__scene { width: min(100%, 340px); transition: transform var(--mv-navigation) var(--mv-entree); }
-.article-carte__scene.scene--cercle { width: min(72%, 250px); }
+
 .article-carte h3 { margin: 0; font-family: var(--police-titre); font-size: var(--t-moyen); line-height: 1.2; text-wrap: balance; }
 .article-carte h3 a { color: inherit; text-decoration: none; }
 /* Toute la carte est cliquable, par son seul lien (un seul arret au clavier). */
@@ -2725,21 +2522,18 @@ li, dd { text-wrap: wrap; }
 .article-carte--une { padding: clamp(24px, 4vw, 56px); background: #EEE6FA; }
 .article-carte--une h3 { font-size: clamp(28px, 2.9vw, 44px); line-height: 1.1; }
 .article-carte--une .article-carte__scene { width: min(100%, 440px); }
-.article-carte--une .article-carte__scene.scene--cercle { width: min(80%, 360px); }
-.article-carte--une .scene--cercle .scene__cadre { background: #FFFFFF; }
+
 .article-carte--une:has(a:focus-visible), .article-carte:nth-child(3n+1):has(a:focus-visible) { outline-color: #25113F; }
 /* 2e, 5e… : verre clair en arche ; 3e, 6e… : violet profond ; 4e, 7e… : lavande, un grand coin arrondi. */
 .article-carte:not(.article-carte--une):nth-child(3n+2) { border-radius: 50% 50% 28px 28px / 180px 180px 28px 28px; padding-top: var(--e-12); }
 .article-carte:not(.article-carte--une):nth-child(3n) { border-color: transparent; background: #4E2983; }
-.article-carte:not(.article-carte--une):nth-child(3n+1) { border-radius: 28px 120px 28px 28px; background: #E8D8FF; }
+.article-carte:not(.article-carte--une):nth-child(3n+1) { border-radius: 28px; border-start-end-radius: 120px; background: #E8D8FF; }
 @media (min-width: 840px) {
   .articles-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-10) var(--e-8); }
   .article-carte--une { grid-column: 1 / -1; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; column-gap: clamp(32px, 4vw, 72px); }
   /* Une carte seule sur sa ligne s'etend : son image a cote du texte. */
   .article-carte:not(.article-carte--une):nth-child(even):last-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; column-gap: var(--e-10); }
 }
-
-
 
 /* === Pied de page lisible (directeur, 03/11/2026, soir : « presque illisible, il faut que l'arriere-plan soit moins fonce ») ===
    Le fond passe du prune #25113F au violet profond #4E2983 (jeton : encre de surfacePrimary) : texte blanc a 10,7:1, texte
@@ -2759,7 +2553,6 @@ li, dd { text-wrap: wrap; }
     mask-image: linear-gradient(to bottom, transparent 0, transparent 30%, #000 52%, rgb(0 0 0 / .3) 70%, transparent 82%); }
 }
 
-
 /* === Lumiere lointaine et lumieres animees (directeur, 03/11/2026, soir) =========================================
    « L'effet de flottaison ne se remarque pas : ajouter une lumiere lointaine a travers la porte » ; « que le contenu flotte
    au-dessus d'arriere-plans qui donnent l'impression d'une grande profondeur » ; « des lumieres animees pour souligner ce qui
@@ -2773,46 +2566,6 @@ li, dd { text-wrap: wrap; }
    la transformation bougent (composites, sans repeindre). En mouvement reduit, la regle generale (animation: none !important)
    arrete tout : les lumieres restent, immobiles. */
 
-/* 1. La porte de l'accueil : une lumiere derriere l'arche (elle deborde autour du livre, tres loin), une lueur dans
-      l'embrasure et une flaque de lumiere sur le sol, devant la porte. Les calques suivent l'illustration quand on passe la
-      porte (ils sont dans la figure, qui grandit). */
-[data-ambiance="violet"] .porte__scene::before,
-[data-ambiance="violet"] .porte__scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
-[data-ambiance="violet"] .porte__scene::before { z-index: -1;
-  background: radial-gradient(25% 44% at calc(var(--fx, .7) * 100%) calc(var(--fy, .5) * 100%), rgb(255 255 255 / .9), rgb(255 255 255 / .7) 26%, rgb(232 216 255 / .42) 52%, rgb(232 216 255 / .14) 78%, rgb(232 216 255 / 0) 100%); }
-/* Bureau : le grand halo de la porte, dans le conteneur du haut de page (il ne bute plus contre le cadre de l'image). Centre sur
-   la porte (illustration a 104vw, decalee de 9vw : porte a 75,9vw du bord gauche et a 3svh + 27,2vw du bas), il grandit avec elle
-   quand on passe la porte. Sous les liens de l'en-tete, il reste sous 10 % de lavande (texte blanc au-dessus de 5:1). */
-@media (min-width: 840px) {
-  [data-ambiance="violet"] .porte__collant::before { content: ''; position: absolute; z-index: 0; pointer-events: none;
-    left: 45.9vw; width: 60vw; bottom: calc(3svh + 27.2vw - 35vw); height: 70vw;
-    background: radial-gradient(closest-side, rgb(255 255 255 / .55), rgb(232 216 255 / .4) 30%, rgb(232 216 255 / .2) 56%, rgb(232 216 255 / .08) 80%, rgb(232 216 255 / 0) 100%);
-    transform-origin: 50% 50%; }
-  .js[data-ambiance="violet"] .porte__collant::before { transform: scale(calc(1 + var(--z2, 0) * 1.7)); }
-}
-@media (min-width: 840px) and (max-height: 760px) { [data-ambiance="violet"] .porte__collant::before { bottom: calc(-11svh + 27.2vw - 35vw); } }
-/* Les rayons qui sortent de la porte et tombent sur le chemin, vers nous (bureau). Leur sommet est au bas de l'embrasure
-   (75vw du bord gauche, 3svh + 16,4vw du bas) ; ils s'ouvrent vers le bas et la gauche, de 195 a 245 degres : le plus plat
-   passe sous le texte du haut de page. Ils s'effacent avec la distance et quand on passe la porte. */
-.porte__rayons { display: none; }
-@media (min-width: 840px) {
-  [data-ambiance="violet"] .porte__rayons { display: block; position: absolute; z-index: 2; pointer-events: none; mix-blend-mode: screen;
-    left: 5vw; width: 70vw; bottom: 0; height: calc(3svh + 16.4vw);
-    background: conic-gradient(from 195deg at 100% 0%, rgb(232 216 255 / 0) 0deg, rgb(232 216 255 / .34) 5deg, rgb(232 216 255 / 0) 11deg,
-      rgb(232 216 255 / .22) 17deg, rgb(232 216 255 / 0) 24deg, rgb(255 255 255 / .3) 31deg, rgb(232 216 255 / 0) 38deg,
-      rgb(232 216 255 / .18) 44deg, rgb(232 216 255 / 0) 50deg, rgb(232 216 255 / 0) 360deg);
-    -webkit-mask-image: radial-gradient(100% 120% at 100% 0%, #000 0%, rgb(0 0 0 / .55) 45%, transparent 85%);
-    mask-image: radial-gradient(100% 120% at 100% 0%, #000 0%, rgb(0 0 0 / .55) 45%, transparent 85%);
-    transform-origin: 100% 0; filter: blur(6px); }
-  .js[data-ambiance="violet"] .porte__rayons { opacity: calc(1 - var(--z, 0) * 4); }
-}
-@media (min-width: 840px) and (max-height: 760px) { [data-ambiance="violet"] .porte__rayons { height: calc(-11svh + 16.4vw); } }
-[data-ambiance="violet"] .porte__scene::after { z-index: 2; mix-blend-mode: screen;
-  background:
-    radial-gradient(9% 19% at calc(var(--fx, .7) * 100% - .6%) calc(var(--fy, .5) * 100% + 2%), rgb(255 255 255 / .45), rgb(255 255 255 / 0) 100%),
-    radial-gradient(15% 5% at calc(var(--fx, .7) * 100% - 14%) calc(var(--fy, .5) * 100% + 32%), rgb(232 216 255 / .5), rgb(232 216 255 / 0) 100%),
-    radial-gradient(30% 7% at calc(var(--fx, .7) * 100% - 30%) calc(var(--fy, .5) * 100% + 37%), rgb(232 216 255 / .3), rgb(232 216 255 / 0) 100%); }
-
 /* 2. Une porte de lumiere tres loin, dans l'axe de la grande arche du fond, avec ses rayons qui descendent vers nous.
       Fixe : le contenu passe devant, et elle recule un peu quand on descend. 12 % de blanc au plus. */
 .fond-lumiere { display: none; }
@@ -2825,11 +2578,6 @@ li, dd { text-wrap: wrap; }
     transparent 35deg, rgb(232 216 255 / .055) 45deg, transparent 53deg, rgb(232 216 255 / .04) 61deg, transparent 70deg, transparent 360deg);
   -webkit-mask-image: radial-gradient(60% 70% at 50% 0%, #000, transparent); mask-image: radial-gradient(60% 70% at 50% 0%, #000, transparent); }
 @media (max-width: 839px) { [data-ambiance="violet"] .fond-lumiere { right: -4vw; top: 8vh; width: 34vw; } }
-
-/* 3. Les illustrations flottent : leur ombre portee, vers le bas a gauche (la lumiere vient de la porte lointaine, en haut a
-      droite). Aucune lueur derriere elles : les puits de lumiere du premier essai avaient ete retires (UX_REVIEW_SITE-MOUV-1,
-      V4 : « le fond eclaire seul, et une ombre portee dessous ») ; la lumiere n'entre que par les portes. */
-[data-ambiance="violet"] .scene:not(.porte__scene):not(.porte__halqa) .scene__cadre { filter: drop-shadow(-14px 30px 34px rgb(37 17 63 / .34)); }
 
 /* 4. Les cartes flottent : un liseré de lumiere sur les bords qui regardent la porte (haut et droite), une ombre portee nette
       et une ombre lointaine, vers le bas a gauche. */
@@ -2851,10 +2599,6 @@ li, dd { text-wrap: wrap; }
   transform: translateX(-110%); }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-ambiance="violet"] .porte__scene::before { animation: lumiere-respire 7s ease-in-out infinite alternate; }
-  [data-ambiance="violet"] .porte__collant::before { animation: lumiere-lointaine 9s ease-in-out infinite alternate; }
-  [data-ambiance="violet"] .porte__rayons { animation: rayons-bougent 11s ease-in-out infinite alternate; }
-  [data-ambiance="violet"] .porte__scene::after { animation: lueur-porte 6s ease-in-out infinite alternate; }
   [data-ambiance="violet"] .fond-lumiere { animation: lumiere-lointaine 9s ease-in-out infinite alternate; }
   [data-ambiance="violet"] .cta:not(.cta--secondary)::after { animation: reflet-bouton 8s cubic-bezier(.4, 0, .2, 1) infinite; animation-delay: 1.5s; }
 }
@@ -2872,10 +2616,9 @@ li, dd { text-wrap: wrap; }
   }
 }
 @media print, (forced-colors: active) {
-  .fond-lumiere, .porte__rayons, [data-ambiance="violet"] .porte__scene::before, [data-ambiance="violet"] .porte__scene::after, [data-ambiance="violet"] .porte__collant::before,
+  .fond-lumiere,
   [data-ambiance="violet"] .cta::after { display: none; }
 }
-
 
 /* === Teinte « jour » (directeur, 04/11/2026) =====================================================================
    « Le theme violet ne permet pas la lecture facile. Peux-tu changer le theme du site entier au mode clair utilise par l'app ?
@@ -2931,8 +2674,7 @@ li, dd { text-wrap: wrap; }
 
 /* Boutons : le principal en violet, le secondaire en contour neutre. */
 [data-teinte="jour"] .porte .cta--secondary:hover, [data-teinte="jour"] .cta--secondary:hover { background: #EEE6FA; color: #110E20; }
-[data-teinte="jour"] .porte__texte .pause-anim { border-color: #84798F; background: rgb(255 255 255 / .7); }
-[data-teinte="jour"] .porte__texte .pause-anim:hover { background: #FFFFFF; }
+
 [data-teinte="jour"] .appel--centre .cta { background: #8652E6; border-color: #8652E6; color: #FFFFFF; }
 [data-teinte="jour"] .appel--centre .cta:hover, [data-teinte="jour"] .appel--centre .cta:focus-visible { background: #6538E4; border-color: #6538E4; }
 /* Bande d'appel (toute la bande est le lien) : la lavande, et son bouton en violet. */
@@ -2941,20 +2683,13 @@ li, dd { text-wrap: wrap; }
 [data-teinte="jour"] .appel__bouton { background: #8652E6; color: #FFFFFF; }
 [data-teinte="jour"] .simulator__fields select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23110E20' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
-/* Illustrations : la meme ombre portee, plus legere sur le clair. */
-[data-teinte="jour"] .section__figure::after,
-[data-teinte="jour"] .entete-page__arche::after { background: radial-gradient(closest-side, rgb(37 17 63 / .16), rgb(37 17 63 / 0)); }
-[data-teinte="jour"] .scene:not(.porte__scene):not(.porte__halqa) .scene__cadre { filter: drop-shadow(-14px 30px 34px rgb(37 17 63 / .14)); }
-
 /* Progressions (etapes, tuiles qui grandissent, parcours, echeances) : du blanc vers le lilas, sans aplat violet (le violet
    plein reste aux boutons). */
 [data-teinte="jour"] .etape:nth-child(1) { background: #FFFFFF; }
 [data-teinte="jour"] .etape:nth-child(2) { background: #EEE6FA; }
 [data-teinte="jour"] .etape:nth-child(3) { background: #DCCAFD; color: #110E20; }
 [data-teinte="jour"] .etape:nth-child(4) { background: #BA98FB; color: #110E20; }
-[data-teinte="jour"] .pousse__etape--0 .pousse__tuile { background: #FFFFFF; }
-[data-teinte="jour"] .pousse__etape--1 .pousse__tuile { background: #EEE6FA; }
-[data-teinte="jour"] .pousse__etape--2 .pousse__tuile { background: #DCCAFD; }
+
 [data-teinte="jour"] .parcours__etape:nth-child(1) { background: #FFFFFF; }
 [data-teinte="jour"] .parcours__etape:nth-child(2) { background: #EEE6FA; }
 [data-teinte="jour"] .parcours__etape:nth-child(3) { background: #DCCAFD; color: #110E20; }
@@ -2990,7 +2725,7 @@ li, dd { text-wrap: wrap; }
   --action: #8652E6; --sur-action: #FFFFFF; --action-survol: #6538E4; --sur-action-survol: #FFFFFF;
   --sous: #FFFFFF; --champ: #FFFFFF; --champ-fort: #DCCAFD; --marque: #8652E6; --sur-marque: #FFFFFF; --avant: #FFFFFF;
 }
-[data-teinte="jour"] .fond--lavande .section__figure::after, [data-teinte="jour"] .fond--lavande .pleine__image::after { opacity: 1; }
+
 [data-teinte="jour"] .fond--prune {
   background: #FFFFFF; color: #110E20;
   --sous: #F7F5FE; --champ: #EEE6FA; --champ-fort: #DCCAFD; --avant: #F7F5FE;
@@ -3040,12 +2775,7 @@ li, dd { text-wrap: wrap; }
 
 /* Lumieres : la porte de l'accueil s'ouvre sur une lumiere blanche cerclee de lilas ; la porte lointaine du fond aussi. Les
    rayons et la lueur de l'embrasure, poses sur l'illustration, ne changent pas. */
-[data-teinte="jour"] .porte__scene::before {
-  background: radial-gradient(25% 44% at calc(var(--fx, .7) * 100%) calc(var(--fy, .5) * 100%), rgb(255 255 255 / .95), rgb(255 255 255 / .8) 26%, rgb(220 202 253 / .5) 52%, rgb(220 202 253 / .16) 78%, rgb(220 202 253 / 0) 100%); }
-@media (min-width: 840px) {
-  [data-teinte="jour"] .porte__collant::before {
-    background: radial-gradient(closest-side, rgb(255 255 255 / .95), rgb(255 255 255 / .7) 30%, rgb(220 202 253 / .32) 56%, rgb(220 202 253 / .1) 80%, rgb(220 202 253 / 0) 100%); }
-}
+
 [data-teinte="jour"] .fond-lumiere {
   background: radial-gradient(70% 60% at 50% 62%, rgb(255 255 255 / .95), rgb(255 255 255 / .6) 58%, rgb(238 230 250 / .5) 100%);
   box-shadow: 0 0 90px 30px rgb(220 202 253 / .45), inset 0 0 0 1px rgb(220 202 253 / .5); }
@@ -3071,8 +2801,8 @@ li, dd { text-wrap: wrap; }
    2. Le fil : un trait violet fin part du bas de l'en-tete de la page, longe une marge et ne traverse la page que dans un vide
       (aucun texte ni image sur toute la largeur) ; il se dessine jusqu'a la ligne de lecture.
    3. La lumiere du fil : sa pointe porte une lumiere blanche, sous le contenu ; elle eclaircit le fond de ce qu'on lit (un
-      texte sombre n'y gagne que du contraste). Les titres et les illustrations eloignes de la pointe s'attenuent : un titre
-      ne descend jamais sous le seuil WCAG AA, calcule pour sa couleur sur le fond le plus fonce du parcours ; le texte
+      texte sombre n'y gagne que du contraste). Les titres eloignes de la pointe s'attenuent un peu : jamais sous 7 pour 1,
+      calcule pour leur couleur sur le fond le plus fonce du parcours, ni sous les quatre cinquiemes de leur encre ; le texte
       courant ne s'attenue jamais.
    4. Deux sections s'ouvrent en arche, qui s'aplanit quand elles montent : le panneau du directeur, de nuit (#25113F, la
       teinte la plus sombre de la marque, avec la lueur d'une porte), et les bandes d'appel de fin, en lavande.
@@ -3185,32 +2915,27 @@ li, dd { text-wrap: wrap; }
    Sources : https://www.w3.org/International/questions/qa-html-dir ; https://rtlstyling.com/posts/rtl-styling. */
 @font-face { font-family: 'Noto Sans Arabic Site'; src: url('../assets/noto-sans-arabic-site.woff2') format('woff2'); font-weight: 400 700; font-display: swap;
   unicode-range: U+0600-06FF, U+200C-200F, U+25CC; }
-/* Titres arabes en Reem Kufi, la koufi illustrative de la marque (M-31, arches de Cours), etendue aux titres sur demande
-   du directeur (06/11) : graisse 600, lettres arabes seules (9 Ko) ; le texte courant reste en Noto Sans Arabic. */
-@font-face { font-family: 'Reem Kufi Titres'; src: url('../assets/reem-kufi-titres.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0600-06FF, U+200C-200F; }
-html[lang="ar"], .choix-langue [lang="ar"] { --police-titre: 'Noto Sans Arabic Site', 'DM Sans', system-ui, sans-serif; --police-titre-arabe: 'Reem Kufi Titres', 'Noto Sans Arabic Site', 'DM Sans', system-ui, sans-serif; --police-corps: 'Noto Sans Arabic Site', 'Plus Jakarta Sans', system-ui, sans-serif; }
-html[lang="ar"] body { line-height: 1.85; }
+/* Grandes lignes arabes en Uthman Taha Naskh, l'arabe des affiches validees par le directeur le 29/11/2026. Le directeur ne veut
+   pas de la police d'interface en grand (06/11 : « la police originale est moche dans tous les textes qui sont gros ») ; la koufi
+   qui l'avait remplacee se lit mal (23/12 : « il y a certains textes, c'est difficile de les lire ») : « نحفظ » s'y lit presque
+   « نغفظ ». Elle reste aux seules lettres decoratives des arches de Cours (M-31). Le fichier du Complexe du Roi Fahd est servi tel
+   quel (sa licence), celui des hadiths des articles : un seul telechargement. size-adjust : ses lettres sont plus petites que
+   celles de Noto a taille egale. Une seule graisse : la taille fait la hierarchie. */
+@font-face { font-family: 'Titres arabes'; src: url('../assets/UthmanTahaNaskh-Regular.otf') format('opentype'); font-weight: 400 700; font-display: swap; size-adjust: 124%; unicode-range: U+0600-06FF, U+200C-200F; }
+html[lang="ar"], .choix-langue [lang="ar"] { --police-titre: 'Noto Sans Arabic Site', 'DM Sans', system-ui, sans-serif; --police-titre-arabe: 'Titres arabes', 'Noto Sans Arabic Site', 'DM Sans', system-ui, sans-serif; --police-corps: 'Noto Sans Arabic Site', 'Plus Jakarta Sans', system-ui, sans-serif; }
+html[lang="ar"] body { line-height: 1.85; word-spacing: 0; }
 html[lang="ar"] * { letter-spacing: 0 !important; }
-html[lang="ar"] :is(h1, h2, h3, .enonce__texte, .porte__phrase) { line-height: 1.4; }
+html[lang="ar"] :is(h1, h2, h3, .enonce__texte, .porte__phrase) { line-height: 1.5; }
 html[lang="ar"] .porte__texte h1 { max-width: none; font-size: clamp(40px, 4.6vw, 76px); }
 [dir="rtl"] svg:has(> path[d^="M5 12h13"]) { transform: scaleX(-1); }
-[dir="rtl"] :is(.entete-prix__montant, .remise__valeur, .champ__montant, .simulator__prix, .total__montant, td[role="cell"]) { direction: ltr; unicode-bidi: isolate; text-align: start; display: inline-block; }
+/* Un montant arabe se lit de droite a gauche comme la phrase autour : le nombre, puis le signe a sa gauche, partout pareil. */
+[dir="rtl"] :is(.entete-prix__montant, .remise__valeur, .champ__montant, .simulator__prix, .total__montant, td[role="cell"]) { direction: rtl; unicode-bidi: isolate; text-align: start; display: inline-block; }
 [dir="rtl"] td[role="cell"] { display: table-cell; text-align: end; }
-@media (min-width: 840px) {
-  [dir="rtl"] .porte__collant { direction: ltr; }
-  [dir="rtl"] .porte__texte { direction: rtl; text-align: start; padding-inline-start: 0; padding-inline-end: max(0px, calc((100vw - var(--contenu)) / 2 - var(--marge))); }
-}
-@media (max-width: 839px) { [dir="rtl"] .porte__scene { margin-inline-start: 0; } }
-/* En-tetes de page : l'illustration est composee pour un texte pose dans son espace vide ; elle ne se retourne pas,
-   donc la grille garde la place des blocs du francais (sinon le texte arabe passe sur la scene). Seul le texte est rtl. */
-[dir="rtl"] .entete-page { direction: ltr; }
-[dir="rtl"] .entete-page__texte, [dir="rtl"] .entete-page__texte > *, [dir="rtl"] .entete-page__suite, [dir="rtl"] .entete-page__suite > * { direction: rtl; text-align: start; }
+/* En arabe, la page entiere se retourne : le texte a droite, le dessin a gauche (les anciens rendus ne le permettaient pas). */
+[dir="rtl"] .entete-prix__montant { justify-self: start; }
 /* Titres, descriptions, signatures et cartes des articles : toujours de droite à gauche, la meta (date, durée, nom) isolée pour que les chiffres ne la retournent pas. */
 [dir="rtl"] :is(.articles__tete, .article-carte__texte, .article-signature, .article-carte h3, .article-carte p) { direction: rtl; text-align: start; }
 [dir="rtl"] :is(.article-carte__meta, .article-signature__meta) { unicode-bidi: plaintext; }
-@media (min-width: 840px) {
-  [dir="rtl"] :is(.entete-page--libre, .entete-page--haut-texte, .entete-page--haut-parcours) .entete-page__texte { direction: ltr; }
-}
 
 /* Simulateur (directeur, 06/11) : les reglages et le total tiennent dans le meme ecran. Une ligne compacte par eleve
    (age et bourse), sur deux colonnes au bureau ; le resultat reste colle en haut pendant qu'on regle ; le detail par
@@ -3242,7 +2967,7 @@ html[lang="ar"] .porte__texte h1 { max-width: none; font-size: clamp(40px, 4.6vw
   .simulator--page .simulator__ligne-eleve input:not([type="checkbox"]) { height: 40px; padding-inline: var(--e-2); text-align: center; }
 }
 .simulator__resume small { display: block; font-family: var(--police-corps); font-size: var(--t-petit); font-weight: 500; }
-[dir="rtl"] .simulator__resume-montant { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+[dir="rtl"] .simulator__resume-montant { direction: rtl; unicode-bidi: isolate; display: inline-block; }
 [dir="rtl"] .simulator__fields select { background-position: left var(--e-4) center; }
 .simulator__resume-montant { font-size: clamp(24px, 7vw, 30px); line-height: 1.2; color: var(--encre); }
 @media (max-width: 839px) { .simulator__ligne-eleve > label:has(input[type="checkbox"]) { font-size: var(--t-petit); white-space: nowrap; } }
@@ -3253,16 +2978,17 @@ html[lang="ar"] .porte__texte h1 { max-width: none; font-size: clamp(40px, 4.6vw
    de lecture arabe, une hauteur de ligne qui ne colle pas les lignes, et une taille qui tient dans l'arche. */
 [dir="rtl"] .remises--echeances .remise__valeur { direction: rtl; unicode-bidi: normal; line-height: 1.35; font-size: clamp(24px, 2.1vw, 30px); }
 
-html[lang="ar"] :is(h1, h2, h3, .porte__phrase) { font-family: var(--police-titre-arabe); }
-/* Arabe : toute grande ligne d'affichage prend la koufi des titres (directeur, 06/11 soir : « la police originale est
-   moche dans tous les textes qui sont gros »). Les chiffres latins restent en Noto, la koufi ne couvre que l'arabe. */
+/* Arabe : les titres de page et de section et toute grande ligne d'affichage prennent le naskh des affiches ; les petits titres
+   (h3, questions, cartes) restent en Noto, en gras, lisibles a 20 px. Les chiffres latins restent en DM Sans. */
+html[lang="ar"] :is(h1, h2, .porte__phrase) { font-family: var(--police-titre-arabe); }
+html[lang="ar"] .tuile summary h2 { font-family: var(--police-corps); }
 html[lang="ar"] :is(.enonce__texte, .bande-image__phrase, .bande-phrase__phrase, .remise__valeur, .tuile-chiffre__grand, .tuile-chiffre__petit, .fiche__montant, .noms__nom, .panneau__depuis, .entete-chiffres__nombre, #conditions .points li:first-child) { font-family: var(--police-titre-arabe); letter-spacing: 0; }
 /* Grande phrase de l'accueil en arabe : les deux phrases arabes sont plus longues que les francaises ; elles passent a la
    ligne au lieu de deborder (le calcul « largeur / 16,4 » et le nowrap etaient faits pour le francais). */
 html[lang="ar"] .enonce__texte { font-size: clamp(28px, 4.2vw, 58px); line-height: 1.4; text-wrap: balance; }
 html[lang="ar"] .enonce__texte span { white-space: normal; }
 @media (min-width: 840px) { html[lang="ar"] .enonce__texte span + span { margin-top: .25em; } }
-/* Arches : la koufi est plus large que la Noto ; une taille un peu plus petite tient dans l'arche. */
+/* Dates du paiement : des mots dans une arche, a une taille qui y tient. */
 [dir="rtl"] .remises--echeances .remise__valeur { line-height: 1.3; font-size: clamp(24px, 2.2vw, 32px); }
 /* Anglais, espagnol, portugais : la grande phrase de l'accueil est calibree sur la longueur du francais ; elle passe a la
    ligne, equilibree, au lieu de deborder. */
@@ -3280,7 +3006,7 @@ html:is([lang="en"], [lang="es"], [lang="pt"]) .enonce__texte span { white-space
 .choix-langue__lien:hover, .choix-langue__lien:focus-visible { transform: translateY(-2px); box-shadow: var(--ombre-2); }
 .choix-langue__lien:focus-visible { outline: 3px solid var(--encre-accent); outline-offset: 3px; }
 .choix-langue [lang="ar"] { font-family: var(--police-corps); }
-.choix-langue__lien[lang="ar"] { font-family: var(--police-titre-arabe); }
+.choix-langue__lien[lang="ar"] { font-family: var(--police-langue); }
 /* La redirection est immediate : tant qu'elle est en cours, rien n'est montre (pas d'eclair de la page) ; sans JavaScript ou apres 2,5 s, tout l'est. */
 html.auto .choix-langue { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .choix-langue__lien { transition: none; } .choix-langue__lien:hover { transform: none; } }
@@ -3294,3 +3020,192 @@ html.auto .choix-langue { visibility: hidden; }
   .langue { order: 2; }
   .mobile-menu { order: 3; margin-inline-start: 0; }
 }
+
+/* === Les dessins du site (style Silhouette, lot « images » du 23/12/2026) ==========================================
+   Une image = un dessin vectoriel pose dans la page (dessins.py) : une fenetre en arche d'un seul aplat, des silhouettes a
+   l'encre et, quand on parle de l'application, sa vraie capture dans le cadre trace. Ni degrade ni ombre floue : la seule
+   ombre est celle, plate, du dessin. Ce qui depasse de l'arche (un bras, un telephone, Bab) a le droit d'en sortir. */
+.dessin { margin: 0; }
+.dessin > .scene__cadre { width: 100%; }
+.dessin svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dessin__capture { position: absolute; overflow: hidden; background: #F1EFF4; }
+.dessin .dessin__capture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+/* L'ilot du haut d'un telephone (affiches validees le 29/11/2026) : dans la marge vide de l'ecran, jamais sur un texte. */
+.dessin__capture--ile::after { content: ''; position: absolute; top: 1.7%; left: 50%; width: 30%; height: 3.3%; translate: -50% 0; border-radius: 99px; background: #110E20; }
+/* La mention des captures, une seule fois par page, sous la premiere. */
+.dessin__mention { margin-top: var(--e-3); font-size: 15px; line-height: 1.4; color: var(--encre-douce); }
+
+/* Au survol d'un dessin, Bab fait signe, une fois. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dessin .bab .bras { transform-box: fill-box; transform-origin: 50% 100%; }
+  .dessin:hover .bab .bras { animation: bab-fait-signe var(--mv-plafond) ease-in-out; }
+}
+@keyframes bab-fait-signe { 35% { transform: rotate(-14deg); } 70% { transform: rotate(9deg); } }
+
+/* Accueil, premier ecran : l'arche est posee sur le bas de l'ecran, comme une porte sur son sol. */
+.porte__scene { order: 1; width: calc(100% + 2 * var(--marge)); max-width: 560px; margin: var(--e-8) auto 0; align-self: center; }
+.porte__scene .dessin__mention { margin-inline: var(--marge); }
+.porte__halqa { width: 100%; }
+[data-ambiance="violet"].js .porte__disque { background: #DCCAFD; }
+@media (max-width: 839px) {
+  [data-ambiance="violet"] .porte__cercle { background: #DCCAFD; }
+  .porte__collant { overflow: visible; }
+  .porte__scene { margin-inline: calc(var(--marge) * -1); }
+  .porte__cercle { gap: var(--e-10); }
+}
+@media (min-width: 840px) {
+  .porte__collant { padding-bottom: 0; }
+  /* L'arche commence juste apres la colonne du texte (670 px au plus), jamais dessous, a toutes les largeurs. */
+  .porte__scene { --l: min(43vw, 720px, (100svh - var(--entete) - 4svh) / 1.18); position: absolute; z-index: 1; bottom: 0; margin: 0; max-width: none; width: calc(var(--l));
+    inset-inline-end: max(-1vw, calc(100vw - max(var(--marge), (100vw - var(--contenu)) / 2) - 670px - var(--l) * .96)); transform-origin: 50% 100%; }
+  /* La mention tient dans la marge de l'arche, a cote d'elle, sans la soulever. */
+  .porte__scene .dessin__mention { position: absolute; inset-inline-end: calc(100% + var(--e-2)); bottom: var(--e-6); margin: 0; width: 22ch; text-align: end; }
+}
+/* On passe la porte : l'arche grandit jusqu'a remplir l'ecran, puis la classe s'ouvre dans sa lumiere. */
+@media (min-width: 840px) and (prefers-reduced-motion: no-preference) {
+  .js .porte__scene { transform: scale(calc(1 + var(--z2, 0) * 1.7)); will-change: transform; }
+  /* La mention s'efface des qu'on avance vers la porte : elle ne grandit pas avec elle. */
+  .js .porte__scene .dessin__mention { opacity: calc(1 - var(--z, 0) * 8); }
+  .js .porte__halqa { grid-row: 2; align-self: end; margin-inline: auto;
+    width: min(1180px, 90vw, calc((100svh - var(--entete) - 2.1 * var(--t-accueil) - 11svh) * 2.06)); transform: scale(calc(1.08 - var(--c, 0) * .08)); transform-origin: 50% 100%; }
+}
+
+/* Accueil, chapitres : une seule arche, de la meme taille pour les trois. */
+.chapitres__pile { position: relative; height: 100%; }
+.chapitre__image-mobile .dessin { width: min(100%, 420px); margin-inline: auto; }
+@media (min-width: 840px) { .chapitres__image.dessin > .scene__cadre { flex: none; align-self: center; width: var(--arche-chapitre); } }
+
+/* Mouvement reduit, ou sans script : rien n'epingle l'arche ni n'en change l'image ; chaque chapitre porte donc la sienne. */
+@media (min-width: 840px) and (prefers-reduced-motion: reduce) {
+  .chapitres__fenetre { display: none; }
+  .chapitres__textes { grid-column: 1 / -1; }
+  .chapitre, .chapitre:is(:first-child, :last-child) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--e-12); align-items: center; min-height: 0; padding-block: var(--e-10); }
+  .chapitre .chapitre__image-mobile { display: block; grid-column: 1; grid-row: 1; margin: 0; }
+  .chapitre .chapitre__texte { grid-column: 2; grid-row: 1; position: static; translate: none; }
+}
+@media (min-width: 840px) {
+  html:not(.js) .chapitres__fenetre { display: none; }
+  html:not(.js) .chapitres__textes { grid-column: 1 / -1; }
+  html:not(.js) .chapitre, html:not(.js) .chapitre:is(:first-child, :last-child) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--e-12); align-items: center; min-height: 0; padding-block: var(--e-10); }
+  html:not(.js) .chapitre .chapitre__image-mobile { display: block; grid-column: 1; grid-row: 1; margin: 0; }
+  html:not(.js) .chapitre .chapitre__texte { grid-column: 2; grid-row: 1; position: static; translate: none; }
+}
+
+/* Accueil, etapes : l'ordre se lit a la taille des arches, posees sur la meme ligne. */
+.pousse__tuile { display: flex; align-items: flex-end; }
+.pousse__etape--0 .pousse__image { width: 62%; }
+.pousse__etape--1 .pousse__image { width: 74%; }
+.pousse__etape--2 .pousse__image { width: 86%; }
+@media (min-width: 600px) {
+  .pousse__etape .pousse__tuile { align-self: end; }
+  .pousse__etape--0 .pousse__image { width: 66%; }
+  .pousse__etape--1 .pousse__image { width: 83%; }
+  .pousse__etape--2 .pousse__image { width: 100%; }
+}
+
+/* Hauts de page, sections, etapes, fins : l'arche prend la place que la composition lui donne, sans cadre autour. */
+[data-ambiance="violet"] .section__figure:has(.dessin) { width: min(100%, 460px); padding: 0; border-radius: 0; background: none; }
+[data-ambiance="violet"] .duo__carte .section__figure:has(.dessin) { width: min(100%, 440px); }
+[data-ambiance="violet"] .section__figure--panorama:has(.dessin) { width: 100%; }
+[data-ambiance="violet"] .etape .section__figure:has(.dessin) { width: min(100%, 420px); }
+.entete-page__panneau .dessin svg { height: 100%; }
+@media (max-width: 599px) { [data-ambiance="violet"] .section__figure:has(.dessin) { width: min(100%, 320px); } }
+/* Tablette : le haut de page tient cote a cote, comme au bureau ; une arche ne prend jamais tout l'ecran. */
+@media (min-width: 600px) and (max-width: 839px) {
+  .entete-page:is(.entete-page--gauche, .entete-page--droite, .entete-page--haut-gros-plan):not(.entete-page--libre) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-6); }
+  .entete-page:is(.entete-page--gauche, .entete-page--droite, .entete-page--haut-gros-plan):not(.entete-page--libre) .entete-page__texte h1 { font-size: clamp(34px, 5.5vw, 46px); }
+  .entete-page--gauche:not(.entete-page--libre) .entete-page__texte { order: 2; }
+  .entete-page--haut-gros-plan .entete-page__panneau { margin-inline: 0 calc(var(--marge) * -1); }
+  .entete-page--haut-gros-plan .entete-page__panneau .scene__cadre { border-radius: 0; border-start-start-radius: 26vw 22vw; }
+  .entete-page--document { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-6); align-items: start; padding-bottom: var(--e-8); }
+  .entete-page--document .entete-page__texte { grid-column: 1 / -1; }
+}
+/* Telephone : l'arcade de l'Academie va d'un bord a l'autre de l'ecran, pour que chaque silhouette se voie. */
+@media (max-width: 599px) { .entete-page--libre .entete-page__arche { width: calc(100% + 2 * var(--marge)); justify-self: center; } }
+
+/* La note des familles (lot du 23/12/2026) : la moyenne remplit les etoiles a sa vraie valeur (4,6 ne remplit pas la cinquieme),
+   en grand au-dessus des avis, en une ligne sous les boutons de l'accueil. styles/avis.js pose le meme balisage en direct. */
+.avis-note--moyenne { position: relative; gap: 0; }
+.avis-note__vides, .avis-note__pleines { display: inline-flex; gap: 3px; }
+.avis-note__pleines { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--part, 100%); overflow: hidden; }
+.avis-note--moyenne .etoile { flex: none; }
+.avis-apercu__tete [data-avis-entete] { display: grid; }
+.avis-apercu__tete .avis-moyenne { margin: var(--e-2) 0 0; }
+.avis-apercu__tete .avis-moyenne__chiffre { color: var(--encre); font-size: var(--t-titre); }
+.avis-ligne { margin-top: var(--e-5); }
+.avis-ligne__lien { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); min-height: 44px; color: var(--encre); font-size: var(--t-petit); font-weight: 600; text-decoration: none; }
+.avis-ligne__texte { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.avis-ligne__lien:hover .avis-ligne__texte { text-decoration-thickness: 2px; }
+.avis-ligne .etoile { width: 20px; height: 20px; fill: currentColor; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.avis-ligne .etoile--vide { fill: none; }
+.avis-ligne + .rassurance { margin-top: var(--e-2); }
+
+/* Le prix d'une seance sous « par mois » : une famille compare a la seance. */
+.prix-seance { display: block; margin-top: 2px; font-weight: 400; color: var(--encre-douce); }
+.champ__prix { align-items: end; }
+.champ__periode { line-height: 1.35; padding-bottom: .3em; }
+
+/* Cours, combien de temps : une barre par tranche d'age, a la meme echelle. Le violet dit la duree prevue, le lavande ce qui
+   reste jusqu'a la date limite ; les nombres sont ecrits, la barre n'est jamais seule a les dire. */
+.durees { list-style: none; display: grid; gap: var(--e-8); margin-top: var(--e-8); }
+.duree { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--e-4); }
+.duree p { margin: 0; }
+.duree__age { font-size: var(--t-corps); font-weight: 600; }
+.duree__prevues { font-family: var(--police-titre); font-weight: 600; font-size: clamp(26px, 2.2vw, 34px); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.duree__barre { grid-column: 1 / -1; block-size: 16px; margin-top: var(--e-3); inline-size: calc(var(--limite) / var(--echelle) * 100%); border-radius: 0; border-start-end-radius: 999px; border-end-end-radius: 999px; background: #DCCAFD; }
+.duree__barre span { display: block; block-size: 100%; inline-size: calc(var(--prevues) / var(--limite) * 100%); border-start-end-radius: 999px; border-end-end-radius: 999px; background: #8652E6; }
+.duree__limite { grid-column: 1 / -1; margin-top: var(--e-2) !important; inline-size: calc(var(--limite) / var(--echelle) * 100%); min-inline-size: max-content; text-align: end; font-size: var(--t-petit); color: var(--encre-douce); }
+.section .durees + .price-note { margin-top: var(--e-8); }
+@media (min-width: 840px) {
+  .section--large:has(.durees) .section__titre { grid-column: 1 / span 5; }
+  .section--large:has(.durees) .section__corps { grid-column: 7 / -1; }
+}
+html[lang="ar"] .duree__prevues { font-family: var(--police-titre-arabe); letter-spacing: 0; }
+@media (forced-colors: active) { .duree__barre { border: 1px solid CanvasText; } .duree__barre span { background: CanvasText; } }
+
+/* Accueil au telephone : les trois etapes tiennent sur un ecran, l'arche a cote de son texte (elle grandit toujours d'une etape
+   a l'autre), et deux avis suffisent avant le lien vers tous les avis. */
+@media (max-width: 599px) {
+  .pousse__liste { gap: var(--e-6); }
+  .pousse__etape { display: grid; grid-template-columns: 124px minmax(0, 1fr); column-gap: var(--e-5); align-content: center; }
+  .pousse__etape .pousse__tuile { grid-row: 1 / span 2; justify-content: center; align-self: center; margin: 0; }
+  .pousse__etape--0 .pousse__image { width: 88px; }
+  .pousse__etape--1 .pousse__image { width: 106px; }
+  .pousse__etape--2 .pousse__image { width: 124px; }
+  .pousse__etape h3 { align-self: end; margin: 0; }
+  .pousse__etape p { align-self: start; margin-top: var(--e-1); }
+  .avis-apercu .avis-carte:nth-child(n+3) { display: none; }
+}
+
+/* Contact : l'adresse est le lien ; au telephone elle tient sur une ligne, ou se coupe apres son arobase. */
+@media (max-width: 599px) { .contact-ligne .lien-fleche > span { font-size: clamp(15px, 4.35vw, 20px); overflow-wrap: normal; letter-spacing: -0.03em; } }
+
+/* Tarifs, les remises : quatre remises tiennent sur une rangee au bureau, aucune ne reste seule dessous. */
+@media (min-width: 1100px) { .remises:not(.remises--echeances):has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Deux notes de texte ne touchent jamais la bande lavande qui les suit. */
+.groupe:has(+ .appel--centre) { padding-bottom: var(--respire); }
+
+/* Les plus petits telephones (320 px) : l'en-tete et la derniere ligne du pied tiennent dans l'ecran, dans les cinq langues. */
+@media (max-width: 359px) {
+  .site-header__inner { column-gap: var(--e-2); }
+  .site-header__inscription { padding-inline: var(--e-3); font-size: 16px; }
+  .footer-bottom span, .site-footer .pied-societe .pied-credit span { white-space: normal; }
+}
+
+/* Tablette et petit ordinateur : deux avis cote a cote, jamais une colonne de telephone etiree, ni un avis seul dessous. */
+@media (min-width: 600px) and (max-width: 1099px) {
+  .avis-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-6); }
+  .avis-apercu .avis-carte:nth-child(n+3) { display: none; }
+}
+
+/* Arabe : l'interrupteur du simulateur part de la droite, et un lien se souligne dans le sens de la lecture. */
+[dir="rtl"] .simulator__fields input[type="checkbox"]::before { left: auto; right: 3px; }
+[dir="rtl"] .simulator__fields input[type="checkbox"]:checked::before { transform: translateX(-22px); }
+[dir="rtl"] :is(.lien-fleche > span, .site-nav a)::after { transform-origin: right; }
+
+/* Un paragraphe centre n'a pas de bord qui guide l'oeil : ses lignes se partagent le texte, la derniere ne finit pas sur
+   un mot seul (mesure du 23/12/2026 : 56 cas sur 240 vues). */
+:is(.appel--centre, .appel--porte, .appel__haut) .appel__phrase, :is(.bande-image--detail, .bande-phrase) .bande-image__sous { text-wrap: balance; }
+@media (min-width: 840px) { .page-cours :is(#groupes, #methode) .pleine__texte p, .page-academie :is(#projet, #famille) .pleine__texte p { text-wrap: balance; } }
+@media (min-width: 1100px) { .pousse .pousse__corps p { text-wrap: balance; } }
