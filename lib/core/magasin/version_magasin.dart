@@ -26,6 +26,11 @@ import 'appareil_magasin_natif.dart'
 
 /// Ce que la version des magasins ferme.
 abstract final class VersionMagasin {
+  /// L'adresse servie de l'application web : celle des liens des courriels, et
+  /// de la page du controle de connexion (`controle-connexion.html`). Hors du
+  /// web, `Uri.base` n'est pas une adresse.
+  static const String origine = 'https://app.rewayahacademy.com';
+
   /// Le reglage de construction.
   static const bool demandee = bool.fromEnvironment('MAGASIN');
 

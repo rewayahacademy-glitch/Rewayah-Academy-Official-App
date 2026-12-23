@@ -10,7 +10,7 @@
 // Les ports d'argent sont ceux de cette version : ceux que `main.dart` ne
 // branche pas. `version_magasin_test.dart` tient cette liste.
 
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -193,6 +193,58 @@ void main() {
     final String tout = _raison(r.fuites);
     expect(r.fuites.keys, contains(startsWith(Routes.tuteurFoyerPrix)));
     expect(tout, contains('payer'));
+  });
+
+  // Un lien d'un courriel arrive au telephone tel qu'il est ecrit : le chemin
+  // dans le fragment. Le message est celui que Flutter envoie au routeur.
+  group('un lien ouvert par le telephone', () {
+    Future<GoRouter> ouvrir(
+      WidgetTester tester,
+      SessionState session,
+      String lien,
+    ) async {
+      final GoRouter routeur = await monterRouteur(
+        tester,
+        Routes.racine,
+        source: FausseSourceSession(session),
+        taille: const Size(1000, 3000),
+      );
+      await stabiliser(tester);
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'flutter/navigation',
+        const JSONMethodCodec().encodeMethodCall(
+          MethodCall('pushRouteInformation', <String, Object?>{
+            'location': lien,
+            'state': null,
+          }),
+        ),
+        (_) {},
+      );
+      await stabiliser(tester);
+      return routeur;
+    }
+
+    testWidgets('mene a la page ecrite dans le lien', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await ouvrir(
+        tester,
+        _parcours[0].session,
+        '${VersionMagasin.origine}/#${Routes.tuteurCompte}',
+      );
+      expect(lieu(routeur), Routes.tuteurCompte);
+    });
+
+    testWidgets('ne mene jamais a une page de paiement', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await ouvrir(
+        tester,
+        _parcours[0].session,
+        '${VersionMagasin.origine}/#${Routes.tuteurFoyerRecharge}',
+      );
+      expect(lieu(routeur), Routes.tuteurFoyer);
+    });
   });
 
   group('une famille dont le mois manque', () {

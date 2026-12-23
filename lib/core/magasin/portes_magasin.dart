@@ -6,6 +6,7 @@
 library;
 
 import '../router/routes.dart';
+import 'version_magasin.dart';
 
 /// Les sous-pages d'argent de la fiche d'un eleve.
 const Set<String> _finFicheEleve = <String>{'finances', 'mouvements'};
@@ -47,6 +48,21 @@ String? redirectionMagasin(String chemin) {
   }
   if (_sous(chemin, Routes.installer)) return Routes.racine;
   return null;
+}
+
+/// Le chemin d'un lien `https://app.rewayahacademy.com/#/chemin` recu par le
+/// telephone ; `null` : l'adresse est deja un chemin.
+///
+/// Les liens des courriels portent le chemin dans le fragment, parce que
+/// l'application web route ainsi. Dans un navigateur, cette adresse n'arrive
+/// jamais ici ; dans l'application d'un magasin, sans cette lecture, chaque lien
+/// ouvrirait l'accueil.
+String? cheminDuLienMagasin(Uri adresse) {
+  if (!VersionMagasin.active) return null;
+  final String fragment = adresse.fragment;
+  return fragment.startsWith('/') && !fragment.startsWith('//')
+      ? fragment
+      : null;
 }
 
 bool _sous(String chemin, String racine) =>

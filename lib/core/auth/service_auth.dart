@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../cache/secure/stockage_securise.dart'
     show AppareilMemorise, MemoireAppareil, memoireAppareilProvider;
 import '../i18n/strings.g.dart';
+import '../magasin/version_magasin.dart';
 import '../observabilite/journal_dev.dart';
 import '../session/claims_jwt.dart';
 import '../session/client_http_garde.dart' show retenirRevocation;
@@ -74,15 +75,16 @@ class ServiceAuthSupabase implements ServiceAuth {
   /// elle, Supabase retombe sur son propre « Site URL » : une valeur reglee une
   /// fois dans un tableau de bord, invisible depuis le depot, et qui renvoie
   /// tout le monde au meme endroit quel que soit le domaine d'ou l'on est parti
-  /// -- une preproduction comprise. Sur mobile, il n'y a pas d'origine : le
-  /// schema d'application reste celui que le paquet declare, donc `null`.
+  /// -- une preproduction comprise. Dans l'application d'un magasin, il n'y a pas
+  /// d'origine servie : le lien ramene a l'adresse publique, que le telephone
+  /// ouvre dans l'application une fois le lien verifie (MAGASINS-1223).
   ///
   /// Elle garde la marque du candidat (`candidature=1`, ou l'invitation) de la
   /// page d'ou la demande part, pour que le lien ouvert dans un autre
   /// navigateur reprenne le bon parcours (`adresse_retour.dart`).
   String? get _retour => adresseRetourConnexion(
     courante: Uri.base,
-    origine: kIsWeb ? Uri.base.origin : null,
+    origine: kIsWeb ? Uri.base.origin : VersionMagasin.origine,
   );
 
   /// La langue de l'interface voyage avec la demande (`data.langue` : fr, ar,

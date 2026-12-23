@@ -6856,6 +6856,7 @@ class Traductions$magasin$fr {
 	late final Traductions$magasin$notification$fr notification = Traductions$magasin$notification$fr.internal(_root);
 	late final Traductions$magasin$ordinateur$fr ordinateur = Traductions$magasin$ordinateur$fr.internal(_root);
 	late final Traductions$magasin$contrat$fr contrat = Traductions$magasin$contrat$fr.internal(_root);
+	late final Traductions$magasin$controle$fr controle = Traductions$magasin$controle$fr.internal(_root);
 
 	/// fr: 'La direction n'y travaillera plus. Vous pourrez choisir un autre créneau quand vous voulez.'
 	String get retraitDemande => 'La direction n\'y travaillera plus. Vous pourrez choisir un autre créneau quand vous voulez.';
@@ -38502,6 +38503,21 @@ class Traductions$magasin$contrat$fr {
 
 	/// fr: 'Écrivez à la direction pour en recevoir une copie.'
 	String get phrase => 'Écrivez à la direction pour en recevoir une copie.';
+}
+
+// Path: magasin.controle
+class Traductions$magasin$controle$fr {
+	Traductions$magasin$controle$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La vérification de sécurité n'a pas abouti. Touchez « Réessayer ». Si elle échoue encore, fermez l'application et rouvrez-la.'
+	String get echec => 'La vérification de sécurité n\'a pas abouti. Touchez « Réessayer ». Si elle échoue encore, fermez l\'application et rouvrez-la.';
+
+	/// fr: 'La vérification de sécurité n'a pas été acceptée. Touchez de nouveau le bouton dans quelques secondes. Si cela recommence, fermez l'application et rouvrez-la.'
+	String get refuse => 'La vérification de sécurité n\'a pas été acceptée. Touchez de nouveau le bouton dans quelques secondes. Si cela recommence, fermez l\'application et rouvrez-la.';
 }
 
 // Path: magasin.suppression
