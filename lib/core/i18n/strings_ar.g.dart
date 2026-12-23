@@ -3371,7 +3371,7 @@ class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 	@override String get envoyeTitre => 'تم إرسال الملخّص';
 	@override String envoyeA({required Object heure}) => 'أُرسل الملخّص الساعة ⁨${heure}⁩';
 	@override String envoyeLe({required Object numero, required Object mois, required Object heure}) => 'أُرسل الملخّص في ⁨${numero}⁩ ⁨${mois}⁩ الساعة ⁨${heure}⁩';
-	@override String get corrige => 'حُفظ التصحيح';
+	@override String get corrige => 'صُحِّح الملخّص';
 	@override String get introUn => 'حضر طالب واحد فقط. المس «مكتسَب» أو «يحتاج إلى تقوية» فيُرسَل الملخّص فورًا. وإن أردت إضافة ملاحظة فاكتبها أولًا.';
 	@override String envoyeCorrigible({required Object numero, required Object mois, required Object heure}) => 'يمكنك تصحيحه حتى ⁨${numero}⁩ ⁨${mois}⁩ الساعة ⁨${heure}⁩.';
 	@override String get envoyeFige => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.';
