@@ -254,3 +254,5 @@ scenarios_supports_payants.sql
 isole scenarios_effacement_pieces.sql
 # Un compte supprimé l'est en entier (23/12) : candidature, contrats, versement, courriels ; la personne d'à côté ne bouge pas.
 scenarios_compte_efface_en_entier.sql
+# « Ses élèves », carte de l'enseignant (23/12) : un fait au plus par élève ; remplaçant sans fait ; les autres refusés.
+scenarios_seance_eleves_a_savoir.sql

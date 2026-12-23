@@ -435,7 +435,16 @@ class EmplacementEntreeVue extends StatefulWidget {
     this.focusRetour,
     this.motifAttente,
     this.refus,
+    this.affirmee = false,
+    this.accompagnement,
   });
+
+  /// Le bouton en aplat violet, comme « Avant la classe » : la salle s'ouvre.
+  final bool affirmee;
+
+  /// Un geste discret : sous le bouton et centre sur telephone, au bord de
+  /// debut de sa ligne sur ordinateur.
+  final Widget? accompagnement;
 
   /// La phrase dite sous le bouton apres un appui qui n'a pas pu entrer
   /// (region live, encre d'alerte). Le bouton reste actif.
@@ -541,8 +550,10 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
           libelleSemantique: e.libelleLecteur,
           onPress: appui,
           pleineLargeur: mobile,
+          affirmee: widget.affirmee,
         ),
       );
+      final Widget? cote = widget.accompagnement;
       contenu = <Widget>[
         if (detail != null) ...<Widget>[
           // La largeur de ses mots, jamais celle de la carte.
@@ -552,7 +563,19 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
           ),
           Ecart.vLg,
         ],
-        if (mobile) action else _EnFin(child: action),
+        if (mobile) ...<Widget>[
+          action,
+          if (cote != null) ...<Widget>[Ecart.vSm, Center(child: cote)],
+        ] else if (cote == null)
+          _EnFin(child: action)
+        else
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.sm,
+            children: <Widget>[cote, action],
+          ),
         if (_attenteDite && motif != null) ...<Widget>[
           Ecart.vSm,
           Semantics(
@@ -611,6 +634,15 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
                 onPress: widget.onReessayer,
               ),
             ),
+        if (widget.accompagnement case final Widget cote) ...<Widget>[
+          Ecart.vSm,
+          Align(
+            alignment: mobile
+                ? Alignment.center
+                : AlignmentDirectional.centerStart,
+            child: cote,
+          ),
+        ],
       ];
     }
 

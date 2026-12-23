@@ -240,7 +240,7 @@ void main() {
     });
   });
 
-  group('LIB-ABS-1 : la suite de l absence, sous le bouton', () {
+  group('LIB-ABS-1 : la suite de l absence, dans la feuille', () {
     testWidgets('journee-absence-contexte : le texte, mot pour mot', (
       WidgetTester tester,
     ) async {
@@ -252,6 +252,8 @@ void main() {
       );
       await stabiliser(tester);
       expect(_cle('journee-declarer-absence'), findsOneWidget);
+      await tester.tap(_cle('journee-declarer-absence'));
+      await stabiliser(tester);
       final Finder contexte = _cle('journee-absence-contexte');
       expect(contexte, findsOneWidget);
       expect(

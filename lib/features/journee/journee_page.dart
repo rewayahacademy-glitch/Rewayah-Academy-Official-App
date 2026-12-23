@@ -86,6 +86,7 @@ import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show depassementClasseProvider;
 import '../../core/tc_horloge/session_clock_vm.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -99,7 +100,6 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/halo_lumiere.dart';
 import '../../core/widgets/lien_fleche.dart';
-import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/lumiere_autour.dart';
 import '../../core/widgets/page_shell.dart';
@@ -126,8 +126,9 @@ import '../remplacements/remplacements_page.dart' show titreRemplacementUrgent;
 import '../revenus_enseignant/entree_revenus.dart';
 import '../tc_espace_groupe/carte_session.dart' show EmplacementEntreeVue;
 import 'absence_remplacement_vue.dart';
-import 'avant_de_rentrer.dart';
+import 'avant_de_rentrer.dart' show effectifLisible;
 import 'carte_nouvelle_date.dart';
+import 'ses_eleves.dart';
 
 /// Combien de cahiers « A terminer » montre au plus (planche 1).
 const int maximumATerminer = 3;
@@ -1017,15 +1018,6 @@ class _CarteProchaineSeance extends ConsumerWidget {
         !cours.aCreer &&
         cours.statut == StatutSeance.planifiee &&
         cours.debut.isAfter(maintenant);
-    // Avant le geste, ce que le serveur dit de la seance (un eleve peut-il
-    // entrer ?). Sans port (demonstration), la phrase d'avant. Pendant la
-    // lecture, l'attente ; si la lecture echoue, une phrase vraie et «
-    // Reessayer », jamais une suite peut-etre fausse.
-    final _ContexteAbsence? contexteAbsence = !peutDeclarer
-        ? null
-        : ref.watch(lectureSansEleveProvider) == null
-        ? _contexteAbsence(const AsyncData<bool?>(false))
-        : _contexteAbsence(ref.watch(seanceSansEleveProvider(cours.id)));
     // Tant que la reponse est inconnue, l'appareil est repute en ligne.
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final SessionClockVM horloge = SessionClockVM.depuisFenetre(
@@ -1061,8 +1053,17 @@ class _CarteProchaineSeance extends ConsumerWidget {
     final PreparationSeance? preparation = avant && idGroupe != null
         ? ref.watch(preparationSeanceProvider(idGroupe))
         : null;
-    final String? prevu = preparation == null ? null : textePrevu(preparation);
-    final EmplacementEntree emplacement = emplacementJournee(
+    // Le serveur ouvre la seance quand l'enseignant y entre : passe l'heure, une
+    // seance encore prevue dit qu'il n'y est pas.
+    final Duration? retard =
+        enCours &&
+            (cours.statut == StatutSeance.planifiee ||
+                cours.statut == StatutSeance.preflight) &&
+            maintenant.isBefore(cours.fin)
+        ? maintenant.difference(cours.debut)
+        : null;
+    final bool enRetard = retard != null && retard.inMinutes >= 1;
+    final EmplacementEntree lu = emplacementJournee(
       EmplacementEntree.pour(
         role: RoleEntree.enseignant,
         horloge: horloge,
@@ -1074,15 +1075,7 @@ class _CarteProchaineSeance extends ConsumerWidget {
       cta: cta.etat,
       essaiSeulement: cta.essaiSeulement,
       absence: absence,
-      // Le serveur ouvre la seance quand l'enseignant y entre : passe l'heure,
-      // une seance encore prevue dit qu'il n'y est pas.
-      retard:
-          enCours &&
-              (cours.statut == StatutSeance.planifiee ||
-                  cours.statut == StatutSeance.preflight) &&
-              maintenant.isBefore(cours.fin)
-          ? maintenant.difference(cours.debut)
-          : null,
+      retard: retard,
       // La regle de CETTE seance, rendue par le serveur.
       parSeance:
           ref
@@ -1093,6 +1086,11 @@ class _CarteProchaineSeance extends ConsumerWidget {
               ) ??
           false,
     );
+    // Le temps se lit en tete de la carte, a cote de l'heure : la phrase au-
+    // dessus du bouton ne le redit pas.
+    final EmplacementEntree emplacement = avant || seanceAnnulee
+        ? lu.sansDetail()
+        : lu;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1110,31 +1108,49 @@ class _CarteProchaineSeance extends ConsumerWidget {
           surface: seanceAnnulee
               ? surfaceCarteSeance(palette, annulee: true)
               : null,
-          // La pastille passe sous le nom quand elle ne tient pas a cote : a
-          // 320 px et en texte x2, rien ne deborde (K-54).
-          entete: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: <Widget>[
-              Semantics(
-                header: true,
-                child: Text(
-                  nom,
-                  key: const ValueKey<String>('journee-carte-classe'),
-                  style: textes.titleLarge ?? const TextStyle(),
-                ),
-              ),
-              if (enRemplacement)
-                StatusPill(
-                  key: const ValueKey<String>('journee-carte-remplacement'),
-                  libelle: t.enseignant.classes.remplacement,
-                  ton: TonEtat.accent,
-                ),
-              if (enCours)
-                const PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
-            ],
+          entete: _EnTeteSeance(
+            nom: nom,
+            precision: <String>[
+              ?libellePublicClasse(cours.typePublic, cours.groupeGenre),
+              // P6-SEANCE-NUMERO : sans rang, rien (jamais « Seance 0 »).
+              if (cours.numero != null && cours.numero! > 0)
+                t.tc.groupe.carte.seanceRang(n: cours.numero!),
+            ].map(isolerSens).join(' · '),
+            // La date seulement si ce n'est pas aujourd'hui : l'en-tete de la
+            // page la dit deja (K-42).
+            date: _memeJour(cours.debut, maintenant)
+                ? null
+                : horloge.horlogeUtilisateur.dateLocaleRendue,
+            // En retard, l'enseignant n'est pas en salle : rien n'est « en
+            // direct » pour lui.
+            pastille: seanceAnnulee && absence != EtatAbsence.seanceAnnulee
+                ? EtatPastilleSeance.annulee
+                : enCours && !enRetard
+                ? EtatPastilleSeance.enDirect
+                : null,
+            remplacement: enRemplacement,
+            heure: terminee ? null : _hhmm(cours.debut),
+            annulee: seanceAnnulee,
+            alerte: enRetard,
+            enCours: enCours,
+            temps: !avant
+                ? null
+                : enRetard
+                ? phraseAvecValeur(
+                    (String d) =>
+                        t.enseignant.journee.sesEleves.depuis(duree: d),
+                    LibellesGroupe.dureeLisible(retard),
+                  )
+                : enCours
+                ? (maintenant.isBefore(cours.fin)
+                      ? LibellesGroupe.tempsRestant(
+                          cours.fin.difference(maintenant),
+                        )
+                      : t.classe.entree.tempsEcoule)
+                : dansEnseignant(
+                    _positive(cours.debut.difference(maintenant)),
+                    chezMoi(cours.debut),
+                  ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1181,87 +1197,92 @@ class _CarteProchaineSeance extends ConsumerWidget {
                 ),
                 Ecart.vMd,
               ],
-              if (libellePublicClasse(cours.typePublic, cours.groupeGenre)
-                  case final String publicClasse) ...<Widget>[
-                Text(
-                  isolerSens(publicClasse),
-                  key: const ValueKey<String>('journee-carte-public'),
-                  style: palette.inkMuted.applyTo(
-                    textes.bodyMedium ?? const TextStyle(),
-                  ),
+              if (avant) ...<Widget>[
+                SesEleves(
+                  cours: cours,
+                  enCours: enCours,
+                  retard: enRetard,
+                  remplacement: enRemplacement,
+                  preparation: preparation,
+                  maintenant: maintenant,
                 ),
-                Ecart.vXs,
+                Ecart.vXl,
               ],
-              // P6-SEANCE-NUMERO : « Seance 14 », rendu par le serveur ; sans
-              // rang, rien (jamais « Seance 0 »).
-              if (cours.numero != null && cours.numero! > 0) ...<Widget>[
-                Text(
-                  key: const ValueKey<String>('journee-carte-numero'),
-                  t.tc.groupe.carte.seanceRang(n: cours.numero!),
-                  style: palette.inkMuted.applyTo(
-                    textes.bodyMedium ?? const TextStyle(),
+              if (terminee && !seanceAnnulee) ...<Widget>[
+                _PanneauHoraire(
+                  heure: t.enseignant.journee.plage(
+                    debut: _hhmm(cours.debut),
+                    fin: _hhmm(cours.fin),
                   ),
-                ),
-                Ecart.vMd,
-              ],
-              // La date seulement si ce n'est pas aujourd'hui : l'en-tete de
-              // la page la dit deja (un element en moins, K-42).
-              if (!_memeJour(cours.debut, maintenant)) ...<Widget>[
-                Text(
-                  horloge.horlogeUtilisateur.dateLocaleRendue,
-                  style: palette.inkMuted.applyTo(
-                    textes.bodyMedium ?? const TextStyle(),
+                  duree: LibellesGroupe.dureeSeule(
+                    cours.fin.difference(cours.debut),
                   ),
+                  eleves: effectifLisible(cours.nbParticipants),
                 ),
-                Ecart.vMd,
+                Ecart.vLg,
               ],
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  // L'heure et la duree dans un panneau enfonce, cote a cote
-                  // (maquette Aujourd'hui) ; une seance annulee garde ses
-                  // lignes.
-                  if (seanceAnnulee) ...<Widget>[
-                    LigneCleValeur(
-                      cle: t.enseignant.journee.heure,
-                      valeur: t.enseignant.journee.plage(
-                        debut: _hhmm(cours.debut),
-                        fin: _hhmm(cours.fin),
+                  // Une seance annulee n'a plus rien a faire : sa classe
+                  // s'ouvre par un lien, jamais un bouton plein.
+                  if (seanceAnnulee && emplacement.estBouton)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: LienFleche(
+                        libelle: emplacement.libelle,
+                        libelleSemantique: emplacement.libelleLecteur,
+                        alignerEnDebut: true,
+                        onPress: () =>
+                            _agir(context, ref, cours, emplacement, cta.etat),
                       ),
-                      chiffres: true,
-                      annulee: true,
-                    ),
-                    Ecart.vSm,
-                    LigneCleValeur(
-                      cle: LibellesGroupe.dureeLibelle,
-                      valeur: LibellesGroupe.dureeSeule(
-                        cours.fin.difference(cours.debut),
-                      ),
-                      chiffres: true,
-                    ),
-                  ] else
-                    _PanneauHoraire(
-                      heure: t.enseignant.journee.plage(
-                        debut: _hhmm(cours.debut),
-                        fin: _hhmm(cours.fin),
-                      ),
-                      duree: LibellesGroupe.dureeSeule(
-                        cours.fin.difference(cours.debut),
-                      ),
-                      eleves: avant
+                    )
+                  else
+                    EmplacementEntreeVue(
+                      emplacement: emplacement,
+                      onEntrer: () =>
+                          _agir(context, ref, cours, emplacement, cta.etat),
+                      onReessayer: () =>
+                          ref.invalidate(seancesEnseignantProvider),
+                      affirmee:
+                          cta.etat == EtatCtaSeance.rejoindre &&
+                          !cta.essaiSeulement &&
+                          !seanceAnnulee,
+                      // L'absence s'ouvre depuis sa seance (E3), une fois, avant
+                      // la seance. Ensuite, l'etat rendu par le serveur reste
+                      // lisible sur la pastille.
+                      accompagnement: !peutDeclarer
                           ? null
-                          : effectifLisible(cours.nbParticipants),
+                          : ActionPrincipale(
+                              key: const ValueKey<String>(
+                                'journee-declarer-absence',
+                              ),
+                              libelle: t.enseignant.journee.absence.ouvrir,
+                              niveau: NiveauAction.tertiaire,
+                              pleineLargeur: false,
+                              affleurant:
+                                  AppGabarit.de(context) != Gabarit.mobile,
+                              onPress: () async {
+                                final EtatAbsence? etat =
+                                    await ouvrirFeuilleAbsence(
+                                      context,
+                                      port: declaration,
+                                      seanceId: cours.id,
+                                      classe: nom,
+                                      debut: cours.debut,
+                                      fin: cours.fin,
+                                      date: dateLisible(cours.debut),
+                                      suite: SuiteAbsence(seanceId: cours.id),
+                                    );
+                                if (etat != null) {
+                                  ref
+                                      .read(etatsAbsenceProvider.notifier)
+                                      .retenir(cours.id, etat);
+                                }
+                              },
+                            ),
                     ),
-                  // Le bouton se pose 16 sous le contenu qu'il confirme (R20).
-                  Ecart.vLg,
-                  EmplacementEntreeVue(
-                    emplacement: emplacement,
-                    onEntrer: () =>
-                        _agir(context, ref, cours, emplacement, cta.etat),
-                    onReessayer: () =>
-                        ref.invalidate(seancesEnseignantProvider),
-                  ),
                   // Point ou cahier envoye, le revoir est un lien discret,
                   // jamais un bouton plein (K-56).
                   if (cta.etat.complete &&
@@ -1295,89 +1316,6 @@ class _CarteProchaineSeance extends ConsumerWidget {
                                     .push<void>(Routes.cahierPour(cours.id)),
                               ),
                             ),
-                    ),
-                  ],
-                  // L'absence s'ouvre depuis sa seance (E3), une fois, avant la
-                  // seance. Ensuite, l'etat rendu par le serveur reste lisible
-                  // sur la pastille.
-                  if (peutDeclarer) ...<Widget>[
-                    Ecart.vSm,
-                    // Au bord de debut, a largeur naturelle (contrat B).
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: IntrinsicWidth(
-                        child: ActionPrincipale(
-                          key: const ValueKey<String>(
-                            'journee-declarer-absence',
-                          ),
-                          libelle: t.enseignant.journee.absence.ouvrir,
-                          niveau: NiveauAction.tertiaire,
-                          pleineLargeur: false,
-                          onPress: () async {
-                            final EtatAbsence? etat =
-                                await ouvrirFeuilleAbsence(
-                                  context,
-                                  port: declaration,
-                                  seanceId: cours.id,
-                                  classe: nom,
-                                  debut: cours.debut,
-                                  fin: cours.fin,
-                                  date: dateLisible(cours.debut),
-                                );
-                            if (etat != null) {
-                              ref
-                                  .read(etatsAbsenceProvider.notifier)
-                                  .retenir(cours.id, etat);
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                    // La suite de l'absence, dite sous le bouton. La vraie
-                    // suite ; quand aucun eleve ne peut entrer, personne ne
-                    // sera recherche. L'attente pendant la lecture ; si elle
-                    // echoue, une phrase vraie et « Reessayer », pour ne jamais
-                    // dire une suite fausse.
-                    if (contexteAbsence != null) ...<Widget>[
-                      Ecart.vXs,
-                      if (contexteAbsence.texte case final String texte)
-                        Text(
-                          texte,
-                          key: ValueKey<String>(contexteAbsence.cle),
-                          style: palette.inkMuted.applyTo(
-                            textes.bodyMedium ?? const TextStyle(),
-                          ),
-                        )
-                      else
-                        Semantics(
-                          label: t.commun.chargement,
-                          child: Skeleton.texte(
-                            key: ValueKey<String>(contexteAbsence.cle),
-                            lignes: 1,
-                          ),
-                        ),
-                      if (contexteAbsence.echec)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: LienFleche(
-                            key: const ValueKey<String>(
-                              'journee-absence-contexte-reessayer',
-                            ),
-                            libelle: t.commun.reessayer,
-                            alignerEnDebut: true,
-                            enCours: contexteAbsence.enCours,
-                            onPress: () => ref.invalidate(
-                              seanceSansEleveProvider(cours.id),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ],
-                  if (avant) ...<Widget>[
-                    Ecart.vXl,
-                    AvantDeRentrer(
-                      prevu: prevu,
-                      effectif: effectifLisible(cours.nbParticipants),
                     ),
                   ],
                 ],
@@ -1424,6 +1362,127 @@ class _CarteProchaineSeance extends ConsumerWidget {
     }
     // `push` : le retour de l'Espace Classe se referme sur Aujourd'hui (R1).
     await routeur.push<void>(Routes.groupePour(idGroupe));
+  }
+}
+
+/// La tete de la grande carte : le nom et sa precision au bord de debut,
+/// l'heure et le temps qui reste au bord de fin. A 320 px ou en texte x2,
+/// l'heure passe dessous : rien ne deborde (K-54).
+class _EnTeteSeance extends StatelessWidget {
+  const _EnTeteSeance({
+    required this.nom,
+    required this.precision,
+    required this.date,
+    required this.pastille,
+    required this.remplacement,
+    required this.heure,
+    required this.temps,
+    required this.annulee,
+    required this.alerte,
+    required this.enCours,
+  });
+
+  final bool enCours;
+  final String nom;
+  final String precision;
+  final String? date;
+  final EtatPastilleSeance? pastille;
+  final bool remplacement;
+  final String? heure;
+  final String? temps;
+  final bool annulee;
+  final bool alerte;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    final TextStyle titre = textes.titleLarge ?? const TextStyle();
+    final TextStyle discret = palette.inkMuted.applyTo(
+      textes.bodyMedium ?? const TextStyle(),
+    );
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: AppSpacing.lg,
+      runSpacing: AppSpacing.sm,
+      children: <Widget>[
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              children: <Widget>[
+                Semantics(
+                  header: true,
+                  child: Text(
+                    nom,
+                    key: const ValueKey<String>('journee-carte-classe'),
+                    style: titre,
+                  ),
+                ),
+                if (pastille case final EtatPastilleSeance p)
+                  PastilleEtatSeance(etat: p),
+              ],
+            ),
+            if (precision.isNotEmpty) ...<Widget>[
+              Ecart.vXs,
+              Text(
+                precision,
+                key: const ValueKey<String>('journee-carte-precision'),
+                style: discret,
+              ),
+            ],
+            if (date case final String d) ...<Widget>[
+              Ecart.vXs,
+              Text(d, style: discret),
+            ],
+            if (remplacement) ...<Widget>[
+              Ecart.vSm,
+              StatusPill(
+                key: const ValueKey<String>('journee-carte-remplacement'),
+                libelle: t.enseignant.classes.remplacement,
+                ton: TonEtat.accent,
+              ),
+            ],
+          ],
+        ),
+        if (heure case final String h)
+          Column(
+            key: const ValueKey<String>('journee-carte-heure'),
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                h,
+                style: (annulee ? palette.inkMuted.applyTo(titre) : titre)
+                    .copyWith(
+                      decoration: annulee ? TextDecoration.lineThrough : null,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+              ),
+              if (temps case final String reste) ...<Widget>[
+                Ecart.vXs,
+                Text(
+                  reste,
+                  key: const ValueKey<String>('journee-carte-temps'),
+                  style:
+                      (alerte
+                              ? palette.inkAlert
+                              : enCours
+                              ? palette.inkMuted
+                              : palette.inkAccent)
+                          .applyTo(textes.titleSmall ?? const TextStyle()),
+                ),
+              ],
+            ],
+          ),
+      ],
+    );
   }
 }
 
@@ -2460,6 +2519,8 @@ String dateLisible(DateTime instant) {
   );
 }
 
+Duration _positive(Duration d) => d.isNegative ? Duration.zero : d;
+
 /// Vrai quand deux instants tombent le meme jour civil, a l'heure du profil.
 bool _memeJour(DateTime a, DateTime b) {
   final DateTime x = chezMoi(a);
@@ -2469,55 +2530,6 @@ bool _memeJour(DateTime a, DateTime b) {
 
 /// L'heure d'un instant, a l'heure du profil ([heureChezMoi]).
 String _hhmm(DateTime quand) => heureChezMoi(quand);
-
-/// Ce qui se dit sous « Signaler mon absence ».
-///
-/// [texte] nul : la lecture est en cours, l'attente se voit ([Skeleton]).
-/// [echec] : la lecture n'a pas abouti ; la phrase le dit, vraie dans les deux
-/// cas, et « Reessayer » relance la lecture ([enCours] pendant la relance).
-@immutable
-class _ContexteAbsence {
-  const _ContexteAbsence({
-    required this.cle,
-    this.texte,
-    this.echec = false,
-    this.enCours = false,
-  });
-
-  final String? texte;
-  final String cle;
-  final bool echec;
-  final bool enCours;
-}
-
-/// La phrase sous « Signaler mon absence ». Aucun eleve ne peut entrer :
-/// l'absence sera ecrite, personne ne sera recherche, la seance sera annulee a
-/// son heure (H18-BIS). Un eleve peut entrer : un remplacant sera recherche.
-/// Pendant la premiere lecture, l'attente ; une lecture en erreur, ou sans
-/// reponse (`null`), ne dit plus « un remplacant sera recherche », qui serait
-/// faux pour une seance sans eleve : une phrase vraie et « Reessayer ».
-_ContexteAbsence _contexteAbsence(AsyncValue<bool?> sansEleve) {
-  if (sansEleve.isLoading && !sansEleve.hasValue && !sansEleve.hasError) {
-    return const _ContexteAbsence(cle: 'journee-absence-contexte-lecture');
-  }
-  final bool? valeur = sansEleve.hasError ? null : sansEleve.value;
-  return switch (valeur) {
-    true => _ContexteAbsence(
-      texte: t.enseignant.journee.absence.ouvrirContexteSansEleve,
-      cle: 'journee-absence-contexte-sans-eleve',
-    ),
-    false => _ContexteAbsence(
-      texte: t.enseignant.journee.absence.ouvrirContexte,
-      cle: 'journee-absence-contexte',
-    ),
-    null => _ContexteAbsence(
-      texte: t.enseignant.journee.absence.ouvrirContexteEchec,
-      cle: 'journee-absence-contexte-echec',
-      echec: true,
-      enCours: sansEleve.isLoading,
-    ),
-  };
-}
 
 /// « Rejoindre la salle » de la seance [cours] : le seul geste, partage par la
 /// carte de la Journee et la feuille « En ce moment » du halo vert. Sans

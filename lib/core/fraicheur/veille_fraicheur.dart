@@ -59,6 +59,7 @@ import '../candidature/entretien_candidat.dart' show monEntretienProvider;
 import '../capacites/consentements_supabase.dart' show accordsTitulaireProvider;
 import '../communications/visibilite_onglet.dart';
 import '../dossier/service_dossier.dart' show etatDossierProvider;
+import '../enseignant/eleves_a_savoir.dart';
 import '../enseignant/port_remplacements.dart' show offresCommunesProvider;
 import '../enseignant/service_enseignant.dart';
 import '../foyer/selection_eleve.dart' show profilsElevesFoyerProvider;
@@ -137,6 +138,7 @@ final Map<FamilleLecture, List<void Function(Ref)>> lecturesVeillees =
         (Ref ref) => ref.invalidate(seancesProvider),
         (Ref ref) => ref.invalidate(seancesEnseignantProvider),
         (Ref ref) => ref.invalidate(rosterSeanceProvider),
+        (Ref ref) => ref.invalidate(elevesASavoirProvider),
         (Ref ref) => ref.invalidate(cahiersEnRetardProvider),
         // Une seance qui se termine attend son point : le bouton de l'accueil
         // et « A terminer » le disent sans geste.

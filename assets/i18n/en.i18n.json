@@ -12096,7 +12096,7 @@
       "aucuneSeanceDetail": "Your next sessions will appear here.",
       "date": "{jour} {mois} {numero}",
       "absence": {
-        "ouvrir": "Report my absence from this session",
+        "ouvrir": "Report my absence",
         "ouvrirContexte": "A replacement will be sought for your students.",
         "ouvrirContexteSansEleve": "No student can enter this session: your absence will be recorded, without looking for a replacement. If nothing changes, the session will be cancelled at its time, without postponement.",
         "ouvrirContexteEchec": "What follows your absence could not be read: your request may not have reached Rewayah. Try again to read it before reporting your absence.",
@@ -12125,6 +12125,35 @@
       "cahiersEnvoyes(param=n)": {
         "one": "{n} handover notebook sent",
         "other": "{n} handover notebooks sent"
+      },
+      "sesEleves": {
+        "absent": "Missed the last session",
+        "absente": "Missed the last session",
+        "aRenforcer": "Needs reinforcing",
+        "nouveau": "New to the class",
+        "nouvelle": "New to the class",
+        "pasArrivee": "Not arrived yet",
+        "onReprend": "Pick up at",
+        "page": "Page {page}",
+        "pageSourate": "Page {page}, {sourate}",
+        "vuAujourdhui": "Seen today",
+        "vuJour": "Seen on {jour}",
+        "vuDate": "Seen on {jour} {mois}",
+        "commence": "Your session has started.",
+        "depuis": "Started {duree} ago",
+        "attendent(param=n)": {
+          "one": "{prenoms} is waiting for you.",
+          "other": "{prenoms} are waiting for you."
+        },
+        "attendentNombre(param=n)": {
+          "one": "{n} student is waiting for you.",
+          "other": "{n} students are waiting for you."
+        },
+        "suite(param=n)": {
+          "one": "Read more: {n} more student",
+          "other": "Read more: {n} more students"
+        },
+        "aRenforcerElle": "Needs reinforcing"
       },
       "effectif(param=nombre)": {
         "one": "{nombre} student",

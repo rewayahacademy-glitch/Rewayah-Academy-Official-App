@@ -436,6 +436,7 @@ void main() {
       EtatAbsence? absenceServeur,
       LectureSansEleve? lecture,
       bool attendre = true,
+      bool feuille = false,
     }) async {
       _fenetre(tester, const Size(390, 2400));
       await tester.pumpWidget(
@@ -457,6 +458,15 @@ void main() {
               lectureSansEleveProvider.overrideWithValue(lecture),
           ],
         ),
+      );
+      if (attendre) await tester.pumpAndSettle();
+      if (!feuille) return;
+      // La suite se lit dans la feuille, avant de declarer.
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(
+        find.byKey(const ValueKey<String>('journee-declarer-absence')),
       );
       if (attendre) await tester.pumpAndSettle();
     }
@@ -517,7 +527,11 @@ void main() {
     testWidgets('avant le geste, sans eleve : aucune recherche promise', (
       WidgetTester tester,
     ) async {
-      await monter(tester, lecture: const _LectureSansEleve(true));
+      await monter(
+        tester,
+        lecture: const _LectureSansEleve(true),
+        feuille: true,
+      );
       expect(declarer, findsOneWidget);
       expect(contexteSansEleve, findsOneWidget);
       expect(
@@ -534,7 +548,11 @@ void main() {
     testWidgets('avant le geste, des eleves peuvent entrer : la recherche', (
       WidgetTester tester,
     ) async {
-      await monter(tester, lecture: const _LectureSansEleve(false));
+      await monter(
+        tester,
+        lecture: const _LectureSansEleve(false),
+        feuille: true,
+      );
       expect(declarer, findsOneWidget);
       expect(
         find.text(t.enseignant.journee.absence.ouvrirContexte),
@@ -551,6 +569,7 @@ void main() {
         tester,
         lecture: _LectureSansEleve.attendue(reponse.future),
         attendre: false,
+        feuille: true,
       );
       for (int i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -576,7 +595,7 @@ void main() {
         StateError('reseau'),
         true,
       ]);
-      await monter(tester, lecture: port);
+      await monter(tester, lecture: port, feuille: true);
       expect(contexte, findsNothing);
       expect(contexteSansEleve, findsNothing);
       expect(echec, findsOneWidget);
@@ -610,7 +629,7 @@ void main() {
         null,
         relance.future,
       ]);
-      await monter(tester, lecture: port);
+      await monter(tester, lecture: port, feuille: true);
       await tester.tap(reessayer);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -625,7 +644,7 @@ void main() {
     testWidgets('demonstration, sans lecture : la phrase d avant', (
       WidgetTester tester,
     ) async {
-      await monter(tester);
+      await monter(tester, feuille: true);
       expect(contexte, findsOneWidget);
       expect(echec, findsNothing);
       expect(lecture, findsNothing);
