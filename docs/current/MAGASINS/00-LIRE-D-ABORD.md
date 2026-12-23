@@ -159,10 +159,14 @@ Textes proposés pour le micro :
 
 Le 23/12/2026, sur le poste de l'agent :
 
-- **Construction Android** : réussie (`app-release.aab`, 82 Mo, puces arm64 seulement, clé de développement, sans les adresses de
-  la base). Cible 36, minimum 24 (Android 7). Droits demandés : Internet, état du réseau, micro, réglages du son, Bluetooth (pour
-  l'écouteur), caméra non exigée. Rien d'autre : ni position, ni stockage, ni contacts, ni identifiant publicitaire. Pages de
-  mémoire de 16 Ko respectées. **Jamais ouverte sur un téléphone.** La construction pour toutes les puces n'a pas été essayée.
+- **Construction Android** : réussie avec la commande ci-dessus, pour toutes les puces (`app-release.aab`, 180 Mo à envoyer ; un
+  téléphone n'en télécharge que sa part). Signée avec la clé de développement et sans les adresses de la base : elle ne sert qu'à
+  prouver la construction. Cible 36, minimum 24 (Android 7). Droits demandés : Internet, état du réseau, micro, réglages du son,
+  Bluetooth (pour l'écouteur), caméra non exigée. Rien d'autre : ni position, ni stockage, ni contacts, ni identifiant
+  publicitaire. Pages de mémoire de 16 Ko respectées (puces 64 bits). **Jamais ouverte sur un téléphone.**
+- **Essais des dossiers touchés** : tous verts, un par un. `test/core/widgets` s'est arrêté faute de mémoire après 677 essais
+  sans échec ; ses essais du Compte et de la navigation ont été repassés. La suite entière n'a pas été rejouée ici.
+- **Posée sur la branche principale** (`0af12ea2e`, sans #1058) : analyse sans remarque, essais des magasins verts.
 - **Aucun mot de paiement** : le vrai routeur, six personnes, trois langues, toutes les adresses de la table des routes. Limite :
   les données sont fausses, et le questionnaire n'est lu qu'à son début.
 - **La page du contrôle** : essayée dans Chrome avec les trois clés d'essai que Cloudflare publie (accepte, refuse, demande un
@@ -176,3 +180,8 @@ parce que les ouvrir demande un second paquet. Si la vérification échoue sur u
 
 La construction a besoin d'environ 6 Go de mémoire ; la première fois, elle installe la plateforme Android 37 et s'arrête : la
 relancer.
+
+**Fusionner.** La branche part de `33ee5ab15` (tête de `claude/suite-1223`, depuis fusionnée en un seul commit). Une fusion directe
+montre des conflits qui ne sont pas de ce lot. `git rebase --onto origin/main 33ee5ab15` pose ses seuls commits, sans conflit au
+23/12. Après #1058, ou tout écran de vente des supports, repasser `test/magasin` : il lit les nouvelles adresses tout seul, et le
+port de la vente se range dans `_surchargesArgentDesFamilles()` de `main.dart`.
