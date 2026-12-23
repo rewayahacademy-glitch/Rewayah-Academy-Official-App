@@ -61,7 +61,7 @@ ABLUTIONS = [
     ("Les pieds", "pied-gauche", "Puis le pied gauche, de la même façon.", None, 3),
     ("À la fin", "fini", "Quand on a fini, on dit :", "attestation-1", 0),
     ("À la fin", "fini", "Et on continue :", "attestation-2", 0),
-    ("Dans l'ordre", "ordre", "Une fois suffit ; trois fois, c'est le plus complet. On garde cet ordre, sans longue pause.", None, 0),
+    ("Dans l'ordre", "ordre", "Laver une fois suffit ; trois fois, c'est le plus complet. On garde cet ordre, sans longue pause.", None, 0),
 ]
 L, S = "En levant les mains, on dit :", "Sans lever les mains, on dit :"
 PRIERE = [

@@ -19,7 +19,8 @@ une copie à part, avec le vrai livre à grands mots, sur 390 et 1280. **Rien n'
 1. **Le dessin d'une page à grands mots** : la largeur de ligne fixée par le livre ; en haut, la sourate et ses versets (« An-Naba' 38 - 40 ») ; les petits repères qui gardent leur taille. L'essai tient en une cinquantaine de
    lignes (`outils/supports-classe/essai-application/`) ; c'est un essai, pas le code à livrer.
 2. **Mettre les livres dans la liste de la salle**, vide aujourd'hui en production, selon l'âge de la classe. L'enseignant peut changer de taille : on garde le verset, pas le numéro de page.
-3. **La phrase de la Bibliothèque** : « La classe voit la page 27 » ne dit rien à personne. Dire la sourate et le verset.
+3. **La phrase de la Bibliothèque** : « La classe voit la page 27 » ne dit rien à personne. Dire la sourate et le verset, la leçon et la ligne, ou le geste : chaque livre porte déjà ces mots, page par page (`debuts` pour le
+   Coran, `reperes` dans `livre.json` pour les livres en images).
 4. **Le point de fin de séance** retient une page du grand mushaf : l'application la remplit seule, d'après le verset à l'écran. L'enseignant n'a rien à chercher.
 5. **Ranger les images des quatre autres livres** (lettres, ablutions, prière, invocations) avec les fichiers de la Bibliothèque, et les donner à la salle. Le programme qui les fabrique existe
    (`outils/supports-classe/exporter.js`) : une image par page, 1200 sur 2040, environ 200 Ko chacune avant compression. L'âge de la classe choisit la taille ; garçon ou fille, homme ou femme : à choisir au départ, l'enseignant peut changer.
