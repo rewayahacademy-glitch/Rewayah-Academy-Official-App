@@ -283,10 +283,12 @@ export async function gerer(requete: Request): Promise<Response> {
     }
     if (!integre || !clePublique) return json({ commandeId, url: null })
     try {
-      if (await fermerAncienneSession(clientStripe(cleSecrete).checkout.sessions, sessionId) === 'payee') {
-        // Deja payee : jamais d'expiration ni de nouvelle session ; la page
-        // de resultat relit l'etat (le webhook credite).
-        return json({ commandeId, url: null, payee: true })
+      const depart = await fermerAncienneSession(clientStripe(cleSecrete).checkout.sessions, sessionId)
+      if (depart !== 'remplacer') {
+        // Deja payee, ou la banque n'a pas encore repondu : jamais d'expiration
+        // ni de nouvelle session ; la page de resultat relit l'etat (le webhook
+        // credite).
+        return json({ commandeId, url: null, payee: depart === 'payee' })
       }
     } catch (e) {
       // Expiration refusee (la session vient d'etre payee, ou Stripe ne
