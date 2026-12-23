@@ -74,6 +74,7 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
   du 4 novembre, jamais publié, dans la planche « style Silhouette » (« Épinglé 2 »). Il dit encore « dès trois inscrits » et « rien n'est facturé avant son ouverture » : **ne pas le publier tel quel**.
   Marqué « Ne pas publier. Texte à corriger. » le 23/12, et « trois » retiré ; la phrase du paiement attend celle des conditions, mot pour mot (session Application). À épingler quand elle sort (3 janvier, 18 h 30) : la vidéo 11, « Comment s'inscrire » ; c'est un geste à la main, nos outils n'épinglent pas.
 - Rien de lourd avant le jeudi 24/12 à 20 h. Ce soir-là : ses « Je garde », les adresses des vidéos publiées, puis un nouveau calendrier et le tableau du Drive ; prévenir le pilote avant de changer la page.
+- **Ranger la série au milieu des courtes** (demande du directeur, 23/12) : proposition, sources citées et limites dans `RANGEMENT-SERIE-2026-12-23.md`. Rien n'est décidé.
 - **Le dépôt GitHub est public**, et c'est voulu par le directeur : aucune voix, aucune vidéo, aucun prénom d'une vraie personne.
 
 ## 00 ter. Contrôle de la journée, demandé par le directeur (22/12/2026 au soir)
