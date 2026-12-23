@@ -45,10 +45,8 @@ def site_entier() -> tuple[dict[str, set[str]], dict[str, dict[str, str]]]:
 
 
 def textes_lus(langue: str) -> dict[str, str]:
-    """Ce qu'une personne lit sur chaque page : ni balise, ni script, ni style. Les pages juridiques ont leur propre lot, qui
-    attend les phrases du directeur (#1068) : elles entrent dans ces controles avec lui."""
-    pages = {c: p for c, p in site_entier()[1][langue].items() if "/legal/" not in c and "protection-des-enfants" not in c}
-    sans = {c: re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->", " ", p, flags=re.S) for c, p in pages.items()}
+    """Ce qu'une personne lit sur chaque page : ni balise, ni script, ni style."""
+    sans = {c: re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->", " ", p, flags=re.S) for c, p in site_entier()[1][langue].items()}
     return {c: html.unescape(re.sub(r"<[^>]+>", " ", p)) for c, p in sans.items()}
 
 
@@ -245,6 +243,20 @@ class ChaqueLangueSuitSesRegles(unittest.TestCase):
                               ("es", r"\b(?:tú|tu|tus|vosotros|vuestr[ao]s?)\b|\bElige un"), ("pt", r"\b(?:você|vocês|celular)\b"),
                               ("en", r"\benroll?(?:ment)?s?\b(?<=ll)|\bmemoriz|\bprogram\b|\be-?\u2060?mails?\b(?<=e-mail)")):
             self._nulle_part(langue, motif, "un mot ecarte")
+
+    def test_une_version_ou_une_adresse_ne_s_affiche_pas_a_l_envers_en_arabe(self) -> None:
+        # Sans ces deux signes, « 2026-12-v1 » se lit « v1-12-2026 » et « 71-75 » passe apres « Shelton Street ».
+        trouves = 0
+        for chemin, texte in textes_lus("ar").items():
+            for m in re.finditer(r"\d{4}-\d{2}-v\d+|71[-–]75[ \u00a0]Shelton Street", texte):
+                trouves += 1
+                self.assertEqual(texte[m.start() - 1], "\u2066", f"{chemin} : {m[0]}")
+        self.assertGreaterEqual(trouves, 7)
+
+    def test_donner_une_raison_reste_facultatif(self) -> None:
+        # « Vous arretez quand vous voulez, sans raison » : la page qui explique comment arreter ne peut pas l'exiger.
+        for langue, facultatif in (("fr", "si vous le souhaitez"), ("en", "if you wish"), ("ar", "إن شئتم"), ("es", "si lo desea"), ("pt", "se quiser")):
+            self.assertIn(facultatif, textes_lus(langue)[f"{langue}/legal/annulation-remboursement.html"].replace("\u00a0", " "))
 
 
 class LogoDroiteAGauche(unittest.TestCase):

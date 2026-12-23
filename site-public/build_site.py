@@ -562,6 +562,9 @@ PETITS_MOTS_TEXTE = re.compile(rf"(?<![\w’'])((?i:{_PETITS_TEXTE})|\d+(?:,\d+)
 _DUREE = re.compile(r"(?<!\d)(\d{1,2})[ \u00a0]h[ \u00a0](\d{2})(?!\d)")
 # « de 4 à 5 élèves » ne se coupe entre les deux nombres dans aucune langue (« class of 4 to 5 », « من 4 إلى 5 »).
 _FOURCHETTE = re.compile(r"(?<=\d) (à|to|a|aos|إلى) (?=\d)")
+# Dans une phrase arabe, une version (« 2026-12-v1 ») ou une adresse (« 71-75 Shelton Street ») s'affichait a l'envers : le
+# nombre passait apres les lettres latines. Deux signes invisibles (U+2066, U+2069) gardent le groupe de gauche a droite.
+_GROUPE_LATIN = re.compile(r"\d{4}-\d{2}-v\d+|(?<![\w-])\d+(?:[-–]\d+)?[ \u00a0][A-Z][A-Za-z]+(?:,?[ \u00a0][A-Za-z0-9]+)*")
 # Un mot court ne se coupe pas a son trait d'union (« peut-il », « rendez-vous », « vous-même », « e-mail », « é-lhe ») : un
 # caractere invisible (U+2060, « word joiner ») suit le trait. Pas une balise : dans un bouton ou une ligne en flex, elle
 # separait le mot du reste (« Inscreva-sejá »). Pose apres la traduction : le dictionnaire cherche encore la phrase telle quelle.
@@ -592,6 +595,8 @@ def typographie_finale(page_html: str) -> str:
             continue
         morceau = morceaux[i] = _FOURCHETTE.sub("\u00a0\\1\u00a0", morceau)
         if any(arabe for _, arabe in pile):
+            if pile[-1][0] not in ("title", "option"):
+                morceaux[i] = _GROUPE_LATIN.sub("\u2066\\g<0>\u2069", morceau)
             continue
         morceau = re.sub(r"(\d) %", "\\1\u00a0%", _DUREE.sub("\\1\u00a0h\u00a0\\2", morceau))
         morceaux[i] = re.sub(r"« ", "« ", re.sub(r" ([:;?!»])", " \\1", morceau))
