@@ -140,9 +140,27 @@ def _politique_valide(brute: object, chemin: str) -> dict:
     return p
 
 
+def _individuel_valide(brut: object) -> dict | None:
+    """L'offre du cours individuel telle que la base la donne (centimes, hors taxes), ou rien."""
+    bornes = {"prixEnfantMineur": (100, 10_000_000), "prixAdulteMineur": (100, 10_000_000),
+              "dureeMinutes": (10, 180), "seancesParSemaine": (1, 7)}
+    try:
+        offre = _cles_exactes(brut, set(bornes), "individuel")
+        return {cle: _entier(offre[cle], f"individuel.{cle}", *bornes[cle]) for cle in bornes}
+    except TarifsInvalides:
+        return None
+
+
+def offre_individuelle(tarifs: dict) -> dict | None:
+    """L'offre du cours individuel, si la base la donne. Le dépôt n'en porte aucune : jamais un prix écrit à la main."""
+    return tarifs.get("individuel")
+
+
 def valider_tarifs(brut: object) -> dict:
-    """Vérifie la réponse de `tarifs_publics()` : types, bornes, clés exactes."""
-    racine = _cles_exactes(brut, {"courante", "suivante"}, "réponse")
+    """Vérifie la réponse de `tarifs_publics()` : types, bornes, clés exactes.
+    L'offre du cours individuel est facultative : absente ou illisible, elle ne se dit pas, et elle ne fait jamais refuser
+    le reste (le site ne suivrait plus aucun réglage de la direction)."""
+    racine = _cles_exactes(brut, {"courante", "suivante", "individuel"}, "réponse", {"individuel"})
     if racine["courante"] is None:
         raise TarifsInvalides("aucune politique en vigueur")
     resultat = {"courante": _politique_valide(racine["courante"], "courante"), "suivante": None}
@@ -150,6 +168,7 @@ def valider_tarifs(brut: object) -> dict:
         resultat["suivante"] = _politique_valide(racine["suivante"], "suivante")
         if resultat["suivante"]["dateEffet"] <= resultat["courante"]["dateEffet"]:
             raise TarifsInvalides("la politique suivante doit prendre effet après la courante")
+    resultat["individuel"] = _individuel_valide(racine.get("individuel"))
     return resultat
 
 
@@ -287,9 +306,15 @@ def calendrier_paiement(chemin: Path = TARIFS_FALLBACK) -> dict:
 
 def encarts_publics(chemin: Path = TARIFS_FALLBACK) -> dict:
     """Les textes que la décision du 18/10 (consigne 3) fait publier tels quels sur les cours, les familles et le recrutement.
-    Seule la typographie change : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas."""
+    Changent seulement : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas, et le mot
+    « classe » (mot_classe)."""
     f = json.loads(chemin.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-    return {cle: re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte) for cle, texte in f["site_public"].items()}
+    return {cle: mot_classe(re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte)) for cle, texte in f["site_public"].items()}
+
+
+def mot_classe(texte: str) -> str:
+    """« dans un groupe de 4 à 5 élèves » se dit « dans une classe de 4 à 5 élèves » (mots-rewayah : classe, jamais groupe)."""
+    return texte.replace("dans un groupe de ", "dans une classe de ")
 
 
 def encarts_suivis(politique: dict) -> dict:
@@ -328,6 +353,7 @@ def charger_tarifs(env: dict[str, str] | None = None, ouvrir=None, journal=print
         tarifs = tarifs_depuis_base(env, ouvrir)
         journal("Tarifs : lus dans la base (public.tarifs_publics), version "
                 f"{tarifs['courante']['version']}.")
+        journal("Cours individuel : " + ("affiché." if offre_individuelle(tarifs) else "non affiché (la base n'en donne pas l'offre)."))
         return tarifs, "base"
     except LookupError as erreur:
         raison = f"{erreur}"
@@ -437,10 +463,21 @@ def notes_prix(tarifs: dict, aujourdhui: date) -> list[str]:
     return [date_note] + notes if date_note else notes
 
 
+def changement_annonce(tarifs: dict, aujourdhui: date) -> bool:
+    """Vrai si ce que la page montre ne vaut pas encore. Une politique à venir qui ne change rien pour les familles (celle du
+    1er janvier 2027 change la paie des enseignants) ne s'annonce pas : la page disait que les prix valent « à partir du
+    1er janvier », puis redonnait les mêmes « jusqu'à cette date »."""
+    p, c = politique_affichee(tarifs), tarifs["courante"]
+    if date.fromisoformat(p["dateEffet"]) <= aujourdhui:
+        return False
+    pour_les_familles = lambda x: {cle: v for cle, v in x.items() if cle not in ("version", "dateEffet")}
+    return date.fromisoformat(c["dateEffet"]) > aujourdhui or pour_les_familles(p) != pour_les_familles(c)
+
+
 def note_date_effet(tarifs: dict, aujourdhui: date) -> str:
     """Phrase sur la date d'effet quand la politique affichée n'est pas encore en vigueur."""
     p = politique_affichee(tarifs)
-    if date.fromisoformat(p["dateEffet"]) <= aujourdhui:
+    if not changement_annonce(tarifs, aujourdhui):
         return ""
     texte = f"Ces tarifs s'appliquent à partir du {fmt_date(p['dateEffet'])}."
     if tarifs["suivante"] is not None:
@@ -547,7 +584,7 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
         # Les dates sont celles de la politique affichée : si elle n'est pas encore en vigueur, la page le dit.
         effet = politique_affichee(tarifs)["dateEffet"]
         note = (f'<p class="price-note">{esc(lie(f"Ces dates s’appliquent à partir du {fmt_date(effet)}."))}</p>'
-                if date.fromisoformat(effet) > aujourdhui else "")
+                if changement_annonce(tarifs, aujourdhui) else "")
         return ('<ul class="remises remises--echeances">' + "".join(
             f'<li class="remise"><span class="remise__valeur">{esc(lie(v))}</span><span class="remise__objet">{esc(lie(o))}</span></li>'
             for v, o in etapes) + "</ul>" + note)

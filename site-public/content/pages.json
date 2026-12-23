@@ -408,7 +408,7 @@
       "title": "Tarifs des cours de Coran en ligne | Rewayah Academy",
       "description": "Les prix par mois, les remises du foyer, le paiement d'avance et un simulateur pour calculer le tarif de votre famille, hors taxes.",
       "h1": "Tarifs des cours de Coran",
-      "intro": "Le prix par élève et par mois, hors taxes, et toutes les remises. Le montant final vous est indiqué avant le paiement.",
+      "intro": "Le prix d’une place en petite classe, par élève et par mois, hors taxes, et toutes les remises. Le montant final vous est indiqué avant le paiement.",
       "sections": [
         {
           "id": "remises",
@@ -1743,6 +1743,13 @@
           "title": "Le choix d'un horaire confirme-t-il une place ?",
           "paragraphs": [
             "Non. Choisir un horaire indique votre préférence, sans réserver de place. La direction compose ensuite la classe, nomme son enseignant et vous écrit à chaque étape."
+          ]
+        },
+        {
+          "id": "en-classe",
+          "title": "L’élève est-il seul avec l’enseignant ?",
+          "paragraphs": [
+            "Non. Il apprend en classe : {enfants} élèves au plus pour les enfants, {adultes} au plus pour les adultes. Chacun lit ou récite à son tour, et l’enseignant le corrige."
           ]
         },
         {

@@ -385,7 +385,7 @@
    "title": "Precios de las clases de Corán en línea | Rewayah Academy",
    "description": "Los precios por mes, los descuentos del hogar, el pago por adelantado y un simulador para calcular la tarifa de su familia, sin impuestos.",
    "h1": "Precios de los cursos de Corán",
-   "intro": "El precio por alumno y por mes, sin impuestos, y todos los descuentos. El importe final se le indica antes del pago.",
+   "intro": "El precio de una plaza en una clase reducida, por alumno y por mes, sin impuestos, y todos los descuentos. El importe final se le indica antes del pago.",
    "sections": [
     {
      "id": "remises",
@@ -1720,6 +1720,13 @@
      "title": "¿Elegir un horario confirma una plaza?",
      "paragraphs": [
       "No. Elegir un horario indica su preferencia, sin reservar plaza. La dirección forma luego la clase, nombra a su profesor y le escribe en cada etapa."
+     ]
+    },
+    {
+     "id": "en-classe",
+     "title": "¿El alumno está solo con el profesor?",
+     "paragraphs": [
+      "No. Aprende en una clase: {enfants} alumnos como máximo para los niños y {adultes} como máximo para los adultos. Cada uno lee o recita cuando le toca, y el profesor lo corrige."
      ]
     },
     {
