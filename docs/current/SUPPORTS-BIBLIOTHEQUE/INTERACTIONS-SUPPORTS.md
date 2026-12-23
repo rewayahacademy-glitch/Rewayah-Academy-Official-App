@@ -16,6 +16,7 @@ le même langage : ce qui compte, c'est ce que la personne voit, entend et peut 
 - Un geste fini ne répond plus, même si le doigt est encore posé. Si l'action suivante est la même (laver une deuxième fois), le doigt resté posé la continue.
 - Quitter une étape l'arrête vraiment : rien de l'ancienne ne parle ni n'écrit dans la nouvelle. (Un défaut ancien, trouvé et corrigé le 22/12.)
 - Un seul bouton est plein à la fois : c'est la suite conseillée. Les autres restent possibles.
+- « Refaire » ramène au geste tout de suite : l'histoire du début ne se raconte pas une deuxième fois.
 
 ## 2. Les voix
 
@@ -39,6 +40,8 @@ La carte ne se ferme jamais toute seule. En haut, trois temps, dans l'ordre qu'o
 - « Continuer » est toujours là. Il devient plein quand elle a été répétée, ou dite par cœur si l'enseignant l'a donnée à préparer.
 - **« Les paroles »** (le bouton en haut) : la liste, sans les gestes ni les personnages, avec « Acquis » ou « À renforcer ». Ce qui est « À renforcer » repart vers
   l'enseignant avec le reste.
+- **Réviser : on interroge d'abord.** La carte s'ouvre sur « Par cœur », les mots cachés, avant toute voix. S'il a oublié, il touche un mot, ou « Écouter ». Dans une
+  première leçon, ou pour rattraper un cours, elle s'ouvre sur « Écouter ».
 - L'application n'écoute pas l'élève et ne juge pas sa voix.
 
 ## 4. Le Coran aux grands mots, seulement le texte

@@ -15,7 +15,7 @@ export const MOMENTS = ["Debout", "On s'incline", "On se redresse", "On se prost
 export const decorSalle = (m: Monde) => {
   const d = m.decor, c = m.ton === "enfant" ? ["#7A48DA", "#6C3DCB", "#C9AEFF", "#8F60EA"] : m.ton === "adolescent" ? ["#25153F", "#1E1034", "#8257D6", "#33205A"] : ["#F1EAFB", "#E4D8F8", "#BA98FB", "#E6DAF8"], a = (x: number, l: number, h: number, k: string) => svg("path", { d: `M${x - l / 2} 862 V ${862 - h + l / 2} A ${l / 2} ${l / 2} 0 0 1 ${x + l / 2} ${862 - h + l / 2} V 862 Z`, fill: k }, d);
   a(500, 1180, 1000, c[0]); a(-900, 900, 800, c[0]); a(1900, 900, 800, c[0]); a(836, 250, 560, c[1]); a(836, 190, 500, c[3]);
-  svg("rect", { x: -6000, y: 862, width: 13000, height: 6000, fill: m.theme.sol }, d); svg("rect", { x: 330, y: 856, width: 610, height: 15, rx: 7, fill: c[2] }, d); for (let i = 0; i < 6; i++) { svg("path", { d: `M${326 - i * 0.1} ${859 + i * 2} h -14`, stroke: c[2], "stroke-width": 1.6 }, d); svg("path", { d: `M941 ${859 + i * 2} h 14`, stroke: c[2], "stroke-width": 1.6 }, d); }
+  svg("rect", { x: -6000, y: 862, width: 13000, height: 6000, fill: m.theme.sol }, d); const t = svg("g", { class: "tapis" }, d); svg("rect", { x: 330, y: 856, width: 610, height: 15, rx: 7, fill: c[2] }, t); for (let i = 0; i < 6; i++) { svg("path", { d: `M${326 - i * 0.1} ${859 + i * 2} h -14`, stroke: c[2], "stroke-width": 1.6 }, t); svg("path", { d: `M941 ${859 + i * 2} h 14`, stroke: c[2], "stroke-width": 1.6 }, t); }
 };
 
 /** Le corps vivant : une suite de positions, et où il en est. */
@@ -73,7 +73,7 @@ export class Priere extends Support {
 
   // ═════════ 0. Debout ═════════
   private async debout() {
-    if (!this.demande) { this.sobre = false; this.F.c.pose({ o: 0 }); await this.annoncerButs(async () => { await this.dit("pe01", "pa01", "pd01", { surMot: { guide: () => this.aparte("x01", "x01", null) } }); await this.dit("pe02", "pa02", "pd02"); await this.dit("pe03", null, null); await this.dit("pe04", null, null); }); this.sobre = true; this.F.c.vers({ o: 1 }); }
+    if (!this.demande && !this.refait) { this.sobre = false; this.F.c.pose({ o: 0 }); await this.annoncerButs(async () => { await this.dit("pe01", "pa01", "pd01", { surMot: { guide: () => this.aparte("x01", "x01", null) } }); await this.dit("pe02", "pa02", "pd02"); await this.dit("pe03", null, null); await this.dit("pe04", null, null); }); this.sobre = true; this.F.c.vers({ o: 1 }); }
     this.T.mettre("k-seule"); await this.e.pause(0.3); this.lance("pe05", "pa03", "pd03");
     await this.mener(["debout", "mains"], "main", { tu: "Lève ses mains.", vous: "Levez ses mains." }); await this.dire("takbir");
     await this.mener(["mains", "poitrine"], "main", { tu: "Pose ses mains sur la poitrine.", vous: "Posez les mains sur la poitrine." }); await this.dit("pe06", null, null); await this.fatiha("Continuer la prière");

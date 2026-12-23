@@ -108,12 +108,12 @@ export class Lettres extends Support {
 
   // ═════════ 1. On se souvient ═════════
   private async souvenir() {
-    const m = this.monde, L: Carte[] = [{ ar: "ا", dy: 0.32 }, { ar: "ب", bonne: true, dy: 0.1 }, { ar: "ء", dy: 0.13 }], ordre = this.enfant ? [0, 2, 1] : [1, 0, 2], x = [820, 500, 180]; if (!this.demande && !this.vous) await this.ouverture();
+    const m = this.monde, L: Carte[] = [{ ar: "ا", dy: 0.32 }, { ar: "ب", bonne: true, dy: 0.1 }, { ar: "ء", dy: 0.13 }], ordre = this.enfant ? [0, 2, 1] : [1, 0, 2], x = [820, 500, 180]; if (!this.demande && !this.refait && !this.vous) await this.ouverture();
     const G = cartes(m, ordre.map((i) => L[i]), x.map((v) => [v, 500] as [number, number]), 270, 420, 260); if (this.enfant) G.forEach((g) => (g.berce = 0.5)); this.lance("e02", "a01", "d01"); let faux = 0;
     this.consigne("Touche la lettre qui fait b.", "Touchez la lettre qui se lit b."); this.guide(() => ["toucher", [faux ? G.find((g) => g.c.bonne)!.p : { x: 500, y: 620 }]], this.vous ? 5 : 3.2);
     const g = await toucher(m, this.e, G, 270, 420, (c) => { this.agit(); if (c.c.bonne) return true; faux++; c.refuse(); bruit("appui-2"); this.reagit("e24", "a14", "d14"); if (faux > 1) setTimeout(() => G.find((q) => q.c.bonne)?.bondit(1), 700); return false; });
     this.guide(null); this.consigne(null); G.forEach((q) => { if (q !== g) q.vers({ y: 760, o: 0, k: 0.7 }); }); g.vers({ x: 500, y: 470, k: 1.25 }); m.rond({ x: 500, y: 470 }, m.theme.accent, 120, 330); m.eclat({ x: 500, y: 330 }, 10); bruit("pose-1", 1.5); await this.sonne("ba"); await this.dit("e03", "a02", "d02"); g.vers({ y: -500 }, 9, 1); await this.e.pause(0.2);
-    if (this.vous && !this.demande) await this.ouverture();
+    if (this.vous && !this.demande && !this.refait) await this.ouverture();
   }
 
   // ═════════ 2. Les points ═════════

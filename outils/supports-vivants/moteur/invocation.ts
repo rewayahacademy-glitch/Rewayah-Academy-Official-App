@@ -26,7 +26,7 @@ export type Hote = {
   avouer: () => void;
 };
 export type Bilan = { /** Combien de fois il l'a dite. */ dites: number; /** Il a essayé de mémoire. */ essaye: boolean; /** Dite de mémoire, sans regarder (ou presque). */ sue: boolean };
-type Reglage = { fois: number; /** Déjà rencontrée dans cette leçon : on commence par répéter. */ connue?: boolean; /** Le mot du bouton pour quitter la carte. */ fin?: string; /** On quitte la carte quand on l'a dite de mémoire (un travail à préparer, ou « Les paroles »). */ parCoeur?: boolean; /** Le geste pendant lequel on la dit, dessiné. */ image?: string };
+type Reglage = { fois: number; /** En révision, on interroge d'abord : la carte s'ouvre les mots cachés. */ interroge?: boolean; /** Déjà rencontrée dans cette leçon : on commence par répéter. */ connue?: boolean; /** Le mot du bouton pour quitter la carte. */ fin?: string; /** On quitte la carte quand on l'a dite de mémoire (un travail à préparer, ou « Les paroles »). */ parCoeur?: boolean; /** Le geste pendant lequel on la dit, dessiné. */ image?: string };
 
 const NOMS: Record<Temps, [string, NomIcone]> = { ecoute: ["Écouter", "ecoute"], repete: ["Répéter", "repete"], memoire: ["Par cœur", "memoire"] };
 export const enDeux = (t: string) => t.split("|").map((x) => x.trim());
@@ -36,7 +36,7 @@ export const apprendre = (H: Hote, nom: NomParole, o: Reglage): Promise<Bilan> =
   const { p, ok } = promesse<Bilan>(), d = el("section", `invoc${longue ? " longue" : ""}`), choix = el("div", "temps"), feuille = el("div", "feuille-i"), dedans = el("div", "dedans-i"), ar = el("p", "ar"), tr = el("p", "tr"), fr = el("p", "fr"), quand = el("p", "quand-i"), pied = el("div", "fois-i"), points = el("span", "points-i"), dit = el("span", "dit-i"), actions = el("div", "actions-i"), sortie = el("button", "sortie-i");
   /** Répéter : trois fois au moins ; une longue parole, chaque moitié deux fois, puis le tout. */
   const suite: [number, number][] = longue ? [[0, coupe], [0, coupe], [coupe + 1, fin], [coupe + 1, fin], [0, fin]] : Array.from({ length: Math.max(3, o.fois) }, () => [0, fin] as [number, number]);
-  let ici: Temps = o.connue ? "repete" : "ecoute", f = new Etape(), joue = false, entendue = 0, dites = 0, rang = 0, repetee = false, regardes = 0, verifiee = false, essaye = false, /** Sue au moins une fois ; et cette fois-ci. */ sue = false, juste = false, clos = false;
+  let ici: Temps = o.interroge ? "memoire" : o.connue ? "repete" : "ecoute", f = new Etape(), joue = false, entendue = 0, dites = 0, rang = 0, repetee = false, regardes = 0, verifiee = false, essaye = false, /** Sue au moins une fois ; et cette fois-ci. */ sue = false, juste = false, clos = false;
   // ───────── La feuille : l'arabe en grand, comment ça se lit, ce que ça veut dire ─────────
   ar.lang = "ar"; ar.dir = "rtl"; const M = mots.map((m, k) => { const b = el("button", "mot-i"), s = el("span"); b.type = "button"; m.split(/(،)/).forEach((x) => (x === "،" ? s.append(el("span", "virgule", "،")) : s.append(x))); b.append(s); b.addEventListener("click", () => toucher(k)); ar.append(b, " "); return b; });
   const ecrire = (z: HTMLElement, L: string[]) => { z.textContent = ""; L.forEach((x, k) => z.append(el("span", `part-${k}`, x), " ")); }; ecrire(tr, TR); ecrire(fr, FR);
@@ -91,7 +91,7 @@ export const apprendre = (H: Hote, nom: NomParole, o: Reglage): Promise<Bilan> =
     const plein = [...actions.children].some((b) => b.textContent === (o.fin ?? "Continuer")); sortie.classList.toggle("absent", plein || joue); sortie.classList.toggle("prete", pret() && !plein); H.consigne(phrase?.[0] ?? null, phrase?.[1] ?? null); if (autre) ajuster(); if (!joue) H.montre(() => actions.querySelector<HTMLElement>(".fort"), entendue || rang ? 5 : 2.6);
   };
   const aller = (k: Temps) => { couper(); M.forEach((_, j) => montrer(j)); M.forEach((b) => b.classList.remove("vu")); ici = k; if (k !== "memoire") d.classList.remove("sue"); if (k === "ecoute") ecouter(); else if (k === "repete") repeter(); else { cacher(); void H.dit("memoire"); peindre(); } };
-  sortie.addEventListener("click", () => { bruit("appui-1"); partir(); }); compter(); peindre(); ajuster(); if (!o.connue) void H.dit("ecoute");
+  sortie.addEventListener("click", () => { bruit("appui-1"); partir(); }); compter(); if (o.interroge) { cacher(); void H.dit("memoire"); } peindre(); ajuster(); if (!o.connue && !o.interroge) void H.dit("ecoute");
   // L'écran s'éteint, un appel arrive : on s'arrête là, sans perdre sa place.
   e.ecoute(document, "visibilitychange", () => { if (document.hidden && joue) { couper(); peindre(); } });
   e.apres(() => { f.finir(); taille.disconnect(); d.remove(); }); return e.attend(p).then(async (r) => { H.montre(null); H.consigne(null); d.classList.add("part"); await e.pause(0.2); taille.disconnect(); d.remove(); return r; });

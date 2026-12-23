@@ -18,6 +18,13 @@ const { chromium } = require("playwright"); (async () => {
   await clic(p, "#simple"); await p.waitForFunction(() => window.__lecon.lecon.i === 0 && !window.__lecon.lecon.seul); dit(true, "retour aux gestes, avec Bilal et Khadija");
   // Sauter d'une étape à l'autre au milieu d'une phrase : rien de l'ancienne ne continue dans la nouvelle.
   { let sales = 0; for (let k = 0; k < 9; k++) { await p.evaluate(() => void window.__lecon.lecon.aller(0)); await attend(p, 0.5 + k * 0.45); await p.evaluate(() => void window.__lecon.lecon.aller(7)); await attend(p, 1.5); const t = await p.evaluate(() => [document.querySelector(".consigne")?.textContent ?? "", document.querySelectorAll("#mains .buts").length, window.__lecon.troupe.bulle.textContent]); if (/intention|missions/i.test(t[0] + t[2]) || t[1]) sales++; } dit(!sales, `neuf sauts au milieu d'une phrase : ${sales} fuite`); }
+  // « Refaire » une étape : tout de suite le geste, sans raconter l'histoire une deuxième fois.
+  { const but = () => p.evaluate(() => [document.querySelectorAll("#mains .buts").length, document.querySelector(".consigne")?.textContent ?? ""]); await p.evaluate(() => void window.__lecon.lecon.aller(0)); await attend(p, 1.8); const a = await but(); await p.evaluate(() => void window.__lecon.lecon.aller(0, true)); await p.waitForFunction(() => /intention/.test(document.querySelector(".consigne")?.textContent ?? ""), null, { timeout: 6000 }).catch(() => {}); const r = await but(); dit(a[0] === 1 && r[0] === 0 && /intention/.test(r[1]), "« Refaire » : le geste tout de suite, sans redire l'histoire"); }
+  await p.context().close();
+  // Réviser : on interroge d'abord. Les mots sont cachés, le lecteur n'a encore rien dit ; un mot touché aide.
+  p = await ouvrir(); await p.mouse.click(5, 5); await p.evaluate(() => void window.__lecon.ouvrir("ablutions", "enfant", { mode: "reviser", etapes: [7] }, () => {})); await p.waitForSelector(".invoc", { timeout: 30000 }); await attend(p, 1.4);
+  { const t = await p.locator(".mot-i").count(), c = await p.locator(".mot-i.cache").count(); dit(t > 10 && c === t && (await lus(p)) === 0 && /Par cœur/.test(await p.locator('.un-temps[aria-pressed="true"]').textContent()), `réviser : on interroge d'abord, ${c} mots cachés sur ${t}`); await p.locator(".mot-i").first().click(); await attend(p, 0.8); dit((await p.locator(".mot-i.cache").count()) === t - 1 && (await lus(p)) === 1, "réviser : un mot touché se montre et se dit"); }
+
   await p.context().close();
 
   // ───────── Le Coran, seulement le texte ─────────

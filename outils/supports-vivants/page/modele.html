@@ -181,6 +181,7 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
 @keyframes entre{from{transform:scale(.9) translateY(8px);opacity:.3}}
 .bulle .pointe{position:absolute;bottom:-9px;left:50%;width:22px;height:22px;margin-left:-11px;background:inherit;transform:rotate(45deg);border-radius:4px}
 .bulle.libre .pointe{display:none}[data-vue=carte] .bulle{font-size:clamp(15.5px,4.1vw,20px);padding:5px 16px}
+.tapis{transition:opacity .25s}[data-vue=carte] .tapis{opacity:0}
 .bulle .dit{position:relative;z-index:1;text-wrap:balance}
 .bulle .mot{white-space:nowrap;border-radius:7px;padding:0 .13em;margin:0 -.13em;transition:background .09s,color .09s}
 .bulle .mot.avant{opacity:.62}.bulle .mot.dit{background:#DCCAFD;color:#110E20}.bulle[data-qui=k] .mot.dit{background:#6538E4;color:#fff}

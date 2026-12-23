@@ -67,11 +67,13 @@ export abstract class Support {
   protected enchaine(_i: number) { return false; }
   /** L'étape d'après, ou rien : la leçon, ou ce que l'enseignant a demandé, est finie. */
   private apres(i: number) { const L = this.demande?.etapes; return L ? L.find((x) => x > i) ?? null : i < this.moments.length - 1 ? i + 1 : null; }
-  async aller(i: number) {
-    this.vider(); this.preparer(i); this.nommer(i); if (this.seul) { this.seul = false; this.quandSeul(false); }
+  /** L'élève a demandé à refaire cette étape : on ne raconte pas l'histoire une seconde fois. */
+  protected refait = false;
+  async aller(i: number, refait = false) {
+    this.refait = refait; this.vider(); this.preparer(i); this.nommer(i); if (this.seul) { this.seul = false; this.quandSeul(false); }
     const e = (this.e = new Etape()), premiere = this.i < 0; this.i = i; this.quandMoment(i); this.surveiller();
     const suite = () => { const n = this.apres(i); if (n !== null) void this.aller(n); else if (this.demande) void this.cloture(); else void this.bilan(); };
-    try { if (premiere && this.demande) await this.accueil(); await this.scene(i); if (e.vivante && this.demande && this.apres(i) === null) await this.avantLaFin(); if (e.vivante) { const n = this.apres(i); if (n !== null && !this.enchaine(i)) { if ((await this.finEtape(n)) === "refaire") { void this.aller(i); return; } } else await e.pause(0.12); suite(); } } catch (x) { if (!(x instanceof Saut)) { console.error(x); if (e.vivante) suite(); } }
+    try { if (premiere && this.demande) await this.accueil(); await this.scene(i); if (e.vivante && this.demande && this.apres(i) === null) await this.avantLaFin(); if (e.vivante) { const n = this.apres(i); if (n !== null && !this.enchaine(i)) { if ((await this.finEtape(n)) === "refaire") { void this.aller(i, true); return; } } else await e.pause(0.12); suite(); } } catch (x) { if (!(x instanceof Saut)) { console.error(x); if (e.vivante) suite(); } }
   }
   /**
    * Après chaque étape (directeur, 22/12/2026 : « le professionnalisme des interactions avant, pendant et après chaque action ») : ce qu'il a fait
@@ -243,7 +245,7 @@ export abstract class Support {
   /** Ouvre la carte d'une parole. Elle reste là tant que l'élève en a besoin : c'est lui qui continue. */
   protected async parole(nom: NomParole, o: { fois?: number; image?: string } = {}) {
     this.guide(null); this.consigne(null); this.T.recueillir(true); this.e.apres(() => this.T.recueillir(false)); this.voir("carte");
-    const r = await apprendre(this.hote(), nom, { fois: o.fois ?? PAROLES[nom].fois, connue: !!this.bilans[nom], parCoeur: this.demande?.mode === "devoir", image: o.image }); this.noterParole(nom, r); this.T.recueillir(false); this.guide(null); this.consigne(null); this.voir("scene"); return r;
+    const r = await apprendre(this.hote(), nom, { fois: o.fois ?? PAROLES[nom].fois, connue: !!this.bilans[nom], interroge: this.court && !this.bilans[nom], parCoeur: this.demande?.mode === "devoir", image: o.image }); this.noterParole(nom, r); this.T.recueillir(false); this.guide(null); this.consigne(null); this.voir("scene"); return r;
   }
   /** Le lecteur n'a pas encore enregistré ce son : on le dit une fois, simplement, et la leçon continue. */
   protected avouer(hp?: HTMLElement) { hp?.classList.add("tremble"); setTimeout(() => hp?.classList.remove("tremble"), 400); if (this.avoue) return; this.avoue = true; const s = el("p", "aveu", "Ici, la voix du lecteur. Elle n'est pas encore enregistrée."); this.mains.append(s); setTimeout(() => s.remove(), 3600); }
