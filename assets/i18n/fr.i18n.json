@@ -24053,7 +24053,7 @@
       "phrase": "Écrivez à la direction pour en recevoir une copie."
     },
     "controle": {
-      "echec": "La vérification de sécurité n'a pas abouti. Touchez « Réessayer ». Si elle échoue encore, fermez l'application et rouvrez-la.",
+      "echec": "La vérification de sécurité n'a pas abouti. Touchez «\u00a0Réessayer\u00a0». Si elle échoue encore, fermez l'application et rouvrez-la.",
       "refuse": "La vérification de sécurité n'a pas été acceptée. Touchez de nouveau le bouton dans quelques secondes. Si cela recommence, fermez l'application et rouvrez-la."
     },
     "retraitDemande": "La direction n'y travaillera plus. Vous pourrez choisir un autre créneau quand vous voulez.",

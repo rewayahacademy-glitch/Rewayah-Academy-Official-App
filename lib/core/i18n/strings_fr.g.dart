@@ -38514,7 +38514,7 @@ class Traductions$magasin$controle$fr {
 	// Translations
 
 	/// fr: 'La vérification de sécurité n'a pas abouti. Touchez « Réessayer ». Si elle échoue encore, fermez l'application et rouvrez-la.'
-	String get echec => 'La vérification de sécurité n\'a pas abouti. Touchez « Réessayer ». Si elle échoue encore, fermez l\'application et rouvrez-la.';
+	String get echec => 'La vérification de sécurité n\'a pas abouti. Touchez « Réessayer ». Si elle échoue encore, fermez l\'application et rouvrez-la.';
 
 	/// fr: 'La vérification de sécurité n'a pas été acceptée. Touchez de nouveau le bouton dans quelques secondes. Si cela recommence, fermez l'application et rouvrez-la.'
 	String get refuse => 'La vérification de sécurité n\'a pas été acceptée. Touchez de nouveau le bouton dans quelques secondes. Si cela recommence, fermez l\'application et rouvrez-la.';
