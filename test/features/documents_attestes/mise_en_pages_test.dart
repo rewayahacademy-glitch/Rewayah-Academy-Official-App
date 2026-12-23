@@ -147,6 +147,40 @@ void main() {
     }
   });
 
+  testWidgets(
+    'la fin du premier alinea d un article ne part pas seule non plus',
+    (WidgetTester tester) async {
+      // L'alinea coupe est le premier de son article : aucun autre ne le precede.
+      for (final bool arabe in <bool>[false, true]) {
+        for (int decalage = 0; decalage < 12; decalage++) {
+          final String phrase = arabe
+              ? 'هذه جملة من نص يوقّعه المعلم قبل بدء العمل. '
+              : 'Une phrase que la famille lit avant de signer. ';
+          final String texte = <String>[
+            'Mot ' * (decalage * 7 + 1),
+            for (int i = 0; i < 24; i++)
+              '${i + 1}. Titre\n1) ${phrase * (5 + i % 4)}\n2) ${phrase * 4}',
+          ].join('\n\n');
+          final DocumentAtteste d = DocumentAtteste.depuis(
+            engagementJson(langue: arabe ? 'ar' : 'fr', texte: texte),
+          )!;
+          final PapierAtteste p = PapierAtteste(d, textesDe(d.langue));
+          expect(p.pages, greaterThan(1));
+          expect(_mots(_rendu(p)), _mots(texte), reason: 'aucun mot perdu');
+          for (final List<MorceauTexte> page in p.texte!.pages.skip(1)) {
+            if (page.first.titre != null) continue;
+            final String tete = page.first.corps.split('\n').first;
+            expect(
+              tete.length > 50 || RegExp(r'^\d+\) ').hasMatch(tete),
+              isTrue,
+              reason: 'une ligne seule en haut de page : $tete',
+            );
+          }
+        }
+      }
+    },
+  );
+
   testWidgets('un seul paragraphe plus long qu une page se coupe entre deux '
       'lignes', (WidgetTester tester) async {
     final String texte = 'Une phrase sans fin de paragraphe. ' * 260;
