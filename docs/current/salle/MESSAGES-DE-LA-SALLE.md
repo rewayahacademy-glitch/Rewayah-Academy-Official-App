@@ -216,7 +216,7 @@ Pendant une séance, l'avis « Vous avez reçu un nouveau message. » et les not
 les remplacements attendent la sortie. L'exception « un message de la direction marqué urgent, montré à l'enseignant seul » n'est pas
 faite : aucune annonce ne porte aujourd'hui de marque « urgent ».
 
-**La migration `20261226210000_push_pendant_seance.sql`, mot par mot** : `DELETE` 0, `DROP` 0, `TRUNCATE` 0, `INSERT` 0. Le mot
+**La migration `20261226215000_push_pendant_seance.sql`, mot par mot** : `DELETE` 0, `DROP` 0, `TRUNCATE` 0, `INSERT` 0. Le mot
 `UPDATE` y est trois fois, dans la fonction d'envoi reprise telle quelle : deux mises à jour de la file des notifications, une clause
 de verrou (`FOR UPDATE`). Rien ne s'exécute sur des données à l'installation. Elle crée deux fonctions privées, fermées aux
 utilisateurs (`push_attend_la_sortie`, `est_en_salle`), et remplace `push_reserver`, dont seule la condition de choix change.

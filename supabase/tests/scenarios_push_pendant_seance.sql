@@ -1,5 +1,5 @@
 -- Pendant une seance, une notification du telephone qui ne la concerne pas attend la sortie (directeur, 23/12/2026).
--- Migration 20261226210000. Rejeu : stub_auth.sql, toutes les migrations, puis ce fichier (ROLLBACK).
+-- Migration 20261226215000. Rejeu : stub_auth.sql, toutes les migrations, puis ce fichier (ROLLBACK).
 BEGIN;
 SET CONSTRAINTS ALL IMMEDIATE;
 CREATE FUNCTION pg_temp.vrai(p_condition boolean, p_label text) RETURNS void
